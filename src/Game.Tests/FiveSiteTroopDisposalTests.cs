@@ -1831,12 +1831,12 @@ public sealed class FiveSiteTroopDisposalTests
         terror.Generate(liveAllyUnit);
         if (terror.TargetIds.IndexOf(liveEnemyUnit.Id) == -1)
         {
-            _ = terror.TargetIds.Add(liveEnemyUnit.Id);
+            terror.TargetIds.Add(liveEnemyUnit.Id);
         }
 
         if (terror.TargetIds.IndexOf(summonedEnemyUnit.Id) == -1)
         {
-            _ = terror.TargetIds.Add(summonedEnemyUnit.Id);
+            terror.TargetIds.Add(summonedEnemyUnit.Id);
         }
 
         // Retire both summoned targets after the multi-target actions were generated.
@@ -6691,9 +6691,9 @@ public sealed class FiveSiteTroopDisposalTests
             }
 
             Map.TurnOrder.Clear();
-            _ = Map.TurnOrder.Add(0);
-            _ = Map.TurnOrder.Add(1);
-            _ = Map.TurnOrder.Add(2);
+            Map.TurnOrder.Add(0);
+            Map.TurnOrder.Add(1);
+            Map.TurnOrder.Add(2);
             PlayerCommunicationControl localComm = new(EngineFixture.Engine);
             _ = localComm.Setup(Map.Players.Count);
             _ = Map.PlayerCommunicator!.ActivatePlayerCommunicationControl(localComm);
