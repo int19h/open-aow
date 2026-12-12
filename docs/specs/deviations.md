@@ -565,3 +565,31 @@ selected, so it stays.
 | product tests | `CampaignTransferAutoTests.RemoveAfterAutoLeavesTheRefilledSelection` selects items 0 and 1, selects item 1 on the right, refills with points for item 0 alone, and Remove keeps item 0 |
 | oracle, scenarios, frames | unaffected. The drivers and the headless host call `AutoSelect` on the transfer settings and never press the dialog's buttons |
 | persistence | unaffected. The dialog selection is not stored |
+
+## 21. A unit answers invalid for a field with no terrain (issue 501)
+
+**Original.** `TAbstractUnit.ValidTerrain` (`Unit.PAS` 993 to 1003) reads
+`MovePointTables[mask][TerrainType, OverlayType]` with no range check. A field with no terrain
+stores -1, and the read then takes the byte one row before the selected movement table. The
+movement init fills every table with -1 and writes a cost only where a template has one, and the
+last terrain row of every template is -1. For every non-empty move set the byte is therefore the
+last row of the table before it, -1, and the unit is invalid. For the empty move set the byte lies
+before the table array, in unrelated memory, and its answer depends on that memory. The callers that
+this change reaches are the army gate of a terrain change (`Army.PAS` 3065) and the army's terrain
+notice (`Army.PAS` 730). A crushed hero drops its items, and `TItem.PlaceOnMap` compares the stored
+terrain number with the border number (`Army.PAS` 4479), so -1 passes and the field takes the items.
+
+**Port.** `Troop.ValidTerrain` answers invalid for terrain -1 before the table read, for every move
+set. A non-empty move set gets the original's answer. The empty move set gets the same answer in
+place of the read of unrelated memory. The clear-terrain brush over an army with a walking unit
+fails the army gate and keeps the field's terrain. A removal that leaves no terrain under an
+activated army marks its units, as the original does for a non-empty move set. The game
+crushes them (`Army.PAS` 737 to 781), and the editor keeps them. `Item.PlaceOnMap` compares the
+stored terrain number with the border number as the original does, so the items of a crushed hero
+land on the empty field.
+
+| layer | handling |
+|---|---|
+| product tests | `EmptyTerrainNoticeTests.TheClearTerrainBrushWithALandUnitOnTheFieldKeepsTheFieldAndTheUnit` runs the brush with -1 over an army with one walking unit, and the brush keeps grass and the unit. `ARemovalNoticeInTheEditorWithALandUnitOnTheFieldKeepsTheUnit` removes the terrain object under the same army in the editor, the notice carries -1, and the unit stays at its hit points because the editor skips the crush. `FiveSiteTroopDisposalTests.ATerrainLossInPlayCrushesTheWalkingUnitOfTheArmy` re-reads a grass field with no terrain sprite under a play army, and the unit is killed and retired with one crushed event at icon 2. `ATerrainLossInPlayDropsTheItemOfACrushedHeroOnTheField` crushes a hero with an item, and an item sprite on the field holds the item |
+| oracle, scenarios, frames | unaffected. No compared run clears the terrain of a field that holds an army |
+| persistence | unaffected. The change adds no stored state |

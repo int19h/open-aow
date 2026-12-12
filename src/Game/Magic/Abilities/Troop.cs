@@ -1867,6 +1867,13 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
         // { Original retrieves the movement set twice and retains the first dead store. }
         _ = GetMoveTypes();
         int moveTypesToInt32 = (byte)GetMoveTypes();
+        // Issue 501 (docs/specs/deviations.md section 21): terrain -1 is invalid. Unit.PAS:1000 reads one row
+        // before the table there, an original bug.
+        if (terrainType == -1)
+        {
+            return false;
+        }
+
         int cost = MovementTables.MovePointTables[moveTypesToInt32][terrainType][overlayType - MovementTables.FirstOverlay];
         return cost != -1 && cost <= Moves;
     }
@@ -1945,10 +1952,10 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
         }
     }
 
-    // Unit.PAS:1066
+    // Unit.PAS:1066. The original tests the stored terrain number, and -1 falls outside 6 and 13.
     public void PathOfFrostTerrainChanged(MapField mapField, sbyte originalTerrainType, sbyte originalOverlayType)
     {
-        if (mapField.Terrain is TerrainType.Ice or TerrainType.UndergroundIce && (byte)originalTerrainType is not (6 or 13))
+        if (mapField.TerrainNumber is (sbyte)TerrainType.Ice or (sbyte)TerrainType.UndergroundIce && (byte)originalTerrainType is not (6 or 13))
         {
             FrozenWaterHexSprite ice = mapField.FindOwnedHexSprite<FrozenWaterHexSprite>();
             if (ice is null)

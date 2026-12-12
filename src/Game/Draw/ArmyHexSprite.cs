@@ -80,8 +80,9 @@ public partial class ArmyHexSprite : UnitHexSprite, IFieldOwner, INegotiationPar
     // Army.PAS:2740
     public override bool GetSelected() => Army.Status.Contains(ArmyStatuses.Selected);
 
-    // Army.PAS:3060
-    public override bool CanChangeTerrain(in HexSpriteSenderInfo info) => info.HexNumber != 0 || (info.MapField.Terrain == TerrainType.Water && info.Sender is not null && (((EngineObject)info.Sender).EngineClass.ClassId == FireStorm.ClassId || ((EngineObject)info.Sender).EngineClass.ClassId == FrozenWaterHexSprite.ClassId)) || Army.ValidTerrain(terrainType: info.MapField.TerrainNumber, overlayType: info.MapField.OverlayType.ToOriginal());
+    // Army.PAS:3060. The water test reads the stored number, as Army.PAS:3063 does, so a field with no
+    // terrain (-1) fails it and ValidTerrain decides.
+    public override bool CanChangeTerrain(in HexSpriteSenderInfo info) => info.HexNumber != 0 || (info.MapField.TerrainNumber == TerrainType.Water.ToOriginal() && info.Sender is not null && (((EngineObject)info.Sender).EngineClass.ClassId == FireStorm.ClassId || ((EngineObject)info.Sender).EngineClass.ClassId == FrozenWaterHexSprite.ClassId)) || Army.ValidTerrain(terrainType: info.MapField.TerrainNumber, overlayType: info.MapField.OverlayType.ToOriginal());
 
     // Army.PAS:3069
     public override void TerrainChanged(in HexSpriteTerrainInfo info)
