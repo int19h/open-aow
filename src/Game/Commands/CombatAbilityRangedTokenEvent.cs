@@ -15,7 +15,6 @@ using Aow.Game.World.Map;
 using Aow.Rtl;
 using static Aow.Rtl.DelphiRandom;
 using static Aow.Rtl.DelphiRounding;
-using static Aow.Rtl.RtlHost;
 
 namespace Aow.Game.Commands;
 
@@ -262,9 +261,9 @@ public class CombatAbilityRangedTokenEvent(CustomNode? owner) : TokenEvent(owner
                             _state += 1;
                         }
                     }
-                    catch
+                    catch (Exception exception)
                     {
-                        _ = MessageBox(0, text: "Error during Token Start", caption: $"Error - TCRangedToken {AbilityIdExtensions.ToOriginal(AbilityId).ToString(CultureInfo.InvariantCulture)}/{SpellId.ToString(CultureInfo.InvariantCulture)}", flags: 0);
+                        TacticalArithmetic.HandleMessageOnlyCatch(exception, dialogText: "Error during Token Start", caption: $"Error - TCRangedToken {AbilityIdExtensions.ToOriginal(AbilityId).ToString(CultureInfo.InvariantCulture)}/{SpellId.ToString(CultureInfo.InvariantCulture)}");
                     }
 
                     break;
@@ -849,7 +848,7 @@ public class CombatAbilityRangedTokenEvent(CustomNode? owner) : TokenEvent(owner
                                     _delay = GetEngine().StrategicMap.Random(3) + 4;
                                 }
 
-                                _delay -= 1;
+                                TacticalArithmetic.SubtractFrom(ref _delay, amount: 1, procedure: "TCAbRangedTE.Execute");
                                 if (_delay == 0)
                                 {
                                     NextStrike();
@@ -857,9 +856,9 @@ public class CombatAbilityRangedTokenEvent(CustomNode? owner) : TokenEvent(owner
                             }
                         }
                     }
-                    catch
+                    catch (Exception exception)
                     {
-                        _ = MessageBox(0, text: "Error during Token Execute", caption: $"Error - TCRangedToken {AbilityIdExtensions.ToOriginal(AbilityId).ToString(CultureInfo.InvariantCulture)}/{SpellId.ToString(CultureInfo.InvariantCulture)}", flags: 0);
+                        TacticalArithmetic.HandleMessageOnlyCatch(exception, dialogText: "Error during Token Execute", caption: $"Error - TCRangedToken {AbilityIdExtensions.ToOriginal(AbilityId).ToString(CultureInfo.InvariantCulture)}/{SpellId.ToString(CultureInfo.InvariantCulture)}");
                     }
 
                     break;
@@ -887,9 +886,9 @@ public class CombatAbilityRangedTokenEvent(CustomNode? owner) : TokenEvent(owner
                 }
             }
         }
-        catch
+        catch (Exception exception)
         {
-            _ = MessageBox(0, text: "Error during Token", caption: $"Error - TCRangedToken {AbilityIdExtensions.ToOriginal(AbilityId).ToString(CultureInfo.InvariantCulture)}/{SpellId.ToString(CultureInfo.InvariantCulture)}", flags: 0);
+            TacticalArithmetic.HandleMessageOnlyCatch(exception, dialogText: "Error during Token", caption: $"Error - TCRangedToken {AbilityIdExtensions.ToOriginal(AbilityId).ToString(CultureInfo.InvariantCulture)}/{SpellId.ToString(CultureInfo.InvariantCulture)}");
         }
 
         return result;
@@ -1206,7 +1205,7 @@ public class CombatAbilityRangedTokenEvent(CustomNode? owner) : TokenEvent(owner
                     }
                     else
                     {
-                        i += 1;
+                        TacticalArithmetic.AddTo(ref i, amount: 1, procedure: "TCAbRangedTE.NextStrike");
                     }
                 }
 
