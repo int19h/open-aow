@@ -23,7 +23,7 @@ public sealed partial class AIExecutor(CustomNode owner) : EngineObject(owner)
 
     public int ProcessCycles { get; set; }
 
-    private readonly ByteList _players = [];
+    private readonly List<byte> _players = [];
 
     public PlayerId? Player { get; private set; } = null;
 
@@ -94,7 +94,7 @@ public sealed partial class AIExecutor(CustomNode owner) : EngineObject(owner)
     {
         if (_players.IndexOf((byte)PlayerIdExtensions.ToOriginal(player)) == -1)
         {
-            _ = _players.Add(PlayerIdExtensions.ToOriginal(player).TruncateToByte());
+            _players.Add(PlayerIdExtensions.ToOriginal(player).TruncateToByte());
             Status |= AIExecutorStatuses.Enabled;
             GetEngine().StrategicMap.Players.GetPlayers(player).AIControl.Activate(this);
             Player ??= player;
@@ -219,7 +219,8 @@ public sealed partial class AIExecutor(CustomNode owner) : EngineObject(owner)
                                         index = 0;
                                     }
 
-                                    Player = PlayerId.FromOriginal((sbyte)_players[index]);
+                                    // After the last driven player the index is Count, and the read past the end gives player 0, as TByteList.Get does.
+                                    Player = PlayerId.FromOriginal((sbyte)_players.ItemOrDefault(index, defaultValue: (byte)0));
                                 }
                             }
 

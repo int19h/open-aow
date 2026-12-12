@@ -3,7 +3,6 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using Aow.Engine;
-using Aow.Engine.Collections;
 using Aow.Engine.Nodes;
 using Aow.Formats;
 using Aow.Formats.Tree;
@@ -106,7 +105,13 @@ public sealed partial class StrategicMap : GameMap, IPlayerListObserver
 
     public StrategicMapTurnOrderMode TurnOrderMode { get; private set; }
 
-    public ByteList TurnOrder { get; }
+    public List<byte> TurnOrder { get; }
+
+    /// <summary>
+    /// The stored default of <see cref="TurnOrder"/>, 0 from the constructor. A read past the end
+    /// of the turn order returns it.
+    /// </summary>
+    public byte TurnOrderDefault { get; private set; }
 
     public int Day { get; set; }
 
@@ -431,7 +436,7 @@ public sealed partial class StrategicMap : GameMap, IPlayerListObserver
         _independentAIMode = persister.Enum("IndependentAIMode", value: _independentAIMode);
         CurrentPlayer = persister.OptionalPlayer(name: "CurrentPlayer", value: CurrentPlayer, width: IdWidth.UnsignedByte, fallback: 0);
         TurnOrderMode = persister.Enum("TurnOrderMode", value: TurnOrderMode);
-        persister.ByteList(name: "TurnOrder", list: TurnOrder);
+        TurnOrderDefault = persister.ByteList(name: "TurnOrder", list: TurnOrder, defaultValue: TurnOrderDefault);
         Day = persister.Int32("Day", value: Day);
         _sessionName = persister.String("SessionName", value: _sessionName);
         persister.Object("Players", objectValue: Players);
@@ -938,7 +943,7 @@ public sealed partial class StrategicMap : GameMap, IPlayerListObserver
         {
             for (int i = 0, last = Players.Count - 1; i <= last; i++)
             {
-                _ = TurnOrder.Add(i.TruncateToByte());
+                TurnOrder.Add(i.TruncateToByte());
             }
         }
 
@@ -2057,20 +2062,21 @@ public sealed partial class StrategicMap : GameMap, IPlayerListObserver
     // AoWHSMap.PAS:2723
     public void GenerateNewTurnOrder()
     {
-        ByteList list = [];
+        List<byte> list = [];
         for (int i = 1, last = Players.Count - 1; i <= last; i++)
         {
-            _ = list.Add(i.TruncateToByte());
+            list.Add(i.TruncateToByte());
         }
 
         TurnOrder.Clear();
-        _ = TurnOrder.Add(0);
+        TurnOrder.Add(0);
         while (list.Count != 0)
         {
+            // The draw is below the count, so the read stays inside the scratch list.
             int index = Random(list.Count);
             int item = list[index];
-            _ = TurnOrder.Add(item.TruncateToByte());
-            list.Delete(index);
+            TurnOrder.Add(item.TruncateToByte());
+            list.RemoveAt(index);
         }
     }
 

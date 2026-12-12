@@ -295,11 +295,11 @@ public sealed partial class AIPlayerControl : EngineObject, IMapRelease
     }
 
     // AI.pas:290
-    public void ListPeaceWarUnknownPlayers(ByteList peace, ByteList war, ByteList unknown)
+    public void ListPeaceWarUnknownPlayers(List<byte> peace, List<byte> war, List<byte> unknown)
     {
         peace.Clear();
         war.Clear();
-        _ = peace.Add(PlayerIdExtensions.ToOriginal(Player.PlayerIndex).TruncateToByte());
+        peace.Add(PlayerIdExtensions.ToOriginal(Player.PlayerIndex).TruncateToByte());
         StrategicMap strategicMap = GetEngine().StrategicMap;
         for (int i = 1, last = strategicMap.Players.Count - 1; i <= last; i++)
         {
@@ -310,13 +310,13 @@ public sealed partial class AIPlayerControl : EngineObject, IMapRelease
                     DiplomaticRelation relation = strategicMap.Players.GetDiplomaticRelation(Player.PlayerIndex, otherPlayer: PlayerId.FromOriginal((sbyte)i));
                     if (relation is DiplomaticRelation.Peace or DiplomaticRelation.Alliance)
                     {
-                        _ = peace.Add(i.TruncateToByte());
+                        peace.Add(i.TruncateToByte());
                     }
                     else
                     {
                         if (relation == DiplomaticRelation.War)
                         {
-                            _ = war.Add(i.TruncateToByte());
+                            war.Add(i.TruncateToByte());
                         }
                         else
                         {
@@ -324,7 +324,7 @@ public sealed partial class AIPlayerControl : EngineObject, IMapRelease
                             {
                                 if (Player.GetFirstDaySeen(PlayerId.FromOriginal((sbyte)i)) != -1)
                                 {
-                                    _ = unknown.Add(i.TruncateToByte());
+                                    unknown.Add(i.TruncateToByte());
                                 }
                             }
                         }
@@ -336,7 +336,7 @@ public sealed partial class AIPlayerControl : EngineObject, IMapRelease
 
     // AI.pas:311
     // The original checks player status. Unknown is not cleared before appending.
-    public void ListIdealPeaceWarPlayers(ByteList peace, ByteList war)
+    public void ListIdealPeaceWarPlayers(List<byte> peace, List<byte> war)
     {
         peace.Clear();
         war.Clear();
@@ -405,13 +405,13 @@ public sealed partial class AIPlayerControl : EngineObject, IMapRelease
         // The first half, in stored order. Add appends into the byte list.
         foreach (PlayerPriority entry in priorities.Take(priorities.Count / 2))
         {
-            _ = peace.Add(entry.PlayerIndex.TruncateToByte());
+            peace.Add(entry.PlayerIndex.TruncateToByte());
         }
 
         // The second half from the end, so the higher index is added first.
         foreach (PlayerPriority entry in Enumerable.Reverse(priorities).Take(priorities.Count / 2))
         {
-            _ = war.Add(entry.PlayerIndex.TruncateToByte());
+            war.Add(entry.PlayerIndex.TruncateToByte());
         }
 
         if ((priorities.Count & 1) != 0)
@@ -423,7 +423,7 @@ public sealed partial class AIPlayerControl : EngineObject, IMapRelease
             Player? players = engineStrategicMap.Players.GetPlayers(middlePlayer);
             Player? fPlayersPlayers = engineStrategicMap.Players.GetPlayers(Player.PlayerIndex);
             Status defaultRaceRelation = engineStrategicMap.Races.GetRace(fPlayersPlayers.PlayerRace).GetDefaultRaceRelation(players.PlayerRace);
-            _ = (defaultRaceRelation is Status.Hostile or Status.Wary ? war : peace).Add(middlePlayer.TruncateToByte());
+            (defaultRaceRelation is Status.Hostile or Status.Wary ? war : peace).Add(middlePlayer.TruncateToByte());
         }
     }
 
@@ -433,16 +433,16 @@ public sealed partial class AIPlayerControl : EngineObject, IMapRelease
         bool result;
         if (!(Player.DiplomaticRelations.GetHistory(player).GetRelationOnDay(0) == DiplomaticRelation.War && Player.DiplomaticRelations.GetDiplomaticRelation(player) == DiplomaticRelation.War))
         {
-            ByteList idealPeace = [];
-            ByteList idealWar = [];
-            ByteList peace = [];
-            ByteList war = [];
-            ByteList unknown = [];
+            List<byte> idealPeace = [];
+            List<byte> idealWar = [];
+            List<byte> peace = [];
+            List<byte> war = [];
+            List<byte> unknown = [];
             ListPeaceWarUnknownPlayers(peace, war, unknown);
             ListIdealPeaceWarPlayers(idealPeace, war: idealWar);
-            _ = war.Remove(PlayerIdExtensions.ToOriginal(player));
-            _ = unknown.Remove(PlayerIdExtensions.ToOriginal(player));
-            _ = peace.Remove(PlayerIdExtensions.ToOriginal(player));
+            _ = war.Remove((byte)PlayerIdExtensions.ToOriginal(player));
+            _ = unknown.Remove((byte)PlayerIdExtensions.ToOriginal(player));
+            _ = peace.Remove((byte)PlayerIdExtensions.ToOriginal(player));
             int peaceCount = peace.Count;
             int warCount = war.Count;
             int peaceIndex = idealPeace.IndexOf((byte)PlayerIdExtensions.ToOriginal(player));
@@ -503,16 +503,16 @@ public sealed partial class AIPlayerControl : EngineObject, IMapRelease
         bool result;
         if (!(Player.DiplomaticRelations.GetHistory(player).GetRelationOnDay(0) == DiplomaticRelation.Peace && Player.DiplomaticRelations.GetDiplomaticRelation(player) == DiplomaticRelation.Peace))
         {
-            ByteList idealPeace = [];
-            ByteList idealWar = [];
-            ByteList peace = [];
-            ByteList war = [];
-            ByteList unknown = [];
+            List<byte> idealPeace = [];
+            List<byte> idealWar = [];
+            List<byte> peace = [];
+            List<byte> war = [];
+            List<byte> unknown = [];
             ListPeaceWarUnknownPlayers(peace, war, unknown);
             ListIdealPeaceWarPlayers(idealPeace, war: idealWar);
-            _ = peace.Remove(PlayerIdExtensions.ToOriginal(player));
-            _ = unknown.Remove(PlayerIdExtensions.ToOriginal(player));
-            _ = war.Remove(PlayerIdExtensions.ToOriginal(player));
+            _ = peace.Remove((byte)PlayerIdExtensions.ToOriginal(player));
+            _ = unknown.Remove((byte)PlayerIdExtensions.ToOriginal(player));
+            _ = war.Remove((byte)PlayerIdExtensions.ToOriginal(player));
             int peaceCount = peace.Count;
             int warCount = war.Count;
             int peaceIndex = idealPeace.IndexOf((byte)PlayerIdExtensions.ToOriginal(player));
