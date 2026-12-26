@@ -46,11 +46,11 @@ public class AIGroupControl : EngineObject
     public MapCoordinate Location { get; private set; }
     // Validate finds it on the field of the group. A group whose units left the map has none.
     [AllowNull]
-    public Army Army { get => field!; private set; }
+    public Army Army { get; private set; }
 
     // Validate finds it on the field of the group. A field without an army gives none.
     [AllowNull]
-    public ArmyHexSprite ArmyHexSprite { get => field!; private set; }
+    public ArmyHexSprite ArmyHexSprite { get; private set; }
 
     public int Selection { get; private set; }
 
@@ -368,7 +368,7 @@ public class AIGroupControl : EngineObject
             {
                 Troop? troop = Group.Units.GetUnit(i);
                 _immunityTypes = troop.GetImmunityTypes() & _immunityTypes;
-                troop.CreateMovePointTable(out MovePointTable troopTable);
+                MovePointTable troopTable = troop.CreateMovePointTable();
                 MovePointTable groupTable = MovePointTable;
                 groupTable.Maximize(troopTable);
                 MovePointTable = groupTable;

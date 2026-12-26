@@ -24,7 +24,6 @@ public class Campaign : EngineObject
     // Diplomacy.pas:2246
     public Campaign(CustomNode? owner) : base(owner)
     {
-        Stream = new MemoryStream();
         TransferSettings = new CampaignTransferSettings(null) { Holder = CreationHolder() };
         Scenarios = new AoWCampaignScenarioList(null) { Holder = CreationHolder() };
         CompletedScenarios = [];
@@ -38,7 +37,8 @@ public class Campaign : EngineObject
 
     private string _name = "";
 
-    public MemoryStream Stream { get; }
+    /// <summary>The map of a started scenario as the campaign file holds it, or null. A load reads the live map from it.</summary>
+    public NestedDocumentNode? Map { get; set; }
     public AoWCampaignScenarioList Scenarios { get; }
     public List<int> CompletedScenarios { get; }
 
@@ -67,30 +67,26 @@ public class Campaign : EngineObject
     // Diplomacy.pas:2261
     public override void Dispose()
     {
-        Stream.Dispose();
+        Map = null;
         TransferSettings.Dispose();
         Scenarios.Dispose();
         base.Dispose();
     }
 
     // Diplomacy.pas:2295
-    // The map is the bytes the stream holds (ids 5 and 6). A representable map is the compressed
-    // HSM image. A map the image cannot carry is the map's own document. Both are a nested
-    // world-hsm document on the tree. An absent map loads as an empty stream, as a stored size
-    // of 0 does.
+    // The map (ids 5 and 6) is a nested world-hsm document on the tree. An absent map loads as
+    // null, as a stored size of 0 does.
     public override void PersistFields(IPersister persister)
     {
         base.PersistFields(persister);
         if (persister.Loading)
         {
-            byte[] image = persister.NestedDocument("Map", profile: "world-hsm", image: []);
-            Stream.SetLength(image.Length);
-            image.CopyTo(Stream.GetBuffer().AsSpan(start: 0, length: image.Length));
+            Map = persister.NestedDocument("Map", profile: "world-hsm", document: null);
         }
         else if (!persister.Translating())
         {
             // The original ReadWrite leaves out the map under text only (the translate stream).
-            _ = persister.NestedDocument("Map", profile: "world-hsm", image: Stream.GetBuffer().AsSpan(start: 0, length: (int)Stream.Length).ToArray());
+            _ = persister.NestedDocument("Map", profile: "world-hsm", document: Map);
         }
 
         persister.Object("TransferSettings", objectValue: TransferSettings);
@@ -124,7 +120,7 @@ public class Campaign : EngineObject
     public override void Clear()
     {
         base.Clear();
-        Stream.Clear();
+        Map = null;
         TransferSettings.Clear();
         Scenarios.Clear();
         CurrentScenarioId = NoScenario;
@@ -148,7 +144,7 @@ public class Campaign : EngineObject
     // Diplomacy.pas:2336
     public virtual void StartScenario(int id, Action<object, int, int>? progress)
     {
-        Stream.Clear();
+        Map = null;
         NextScenarioId = NoScenario;
         CurrentScenarioId = id;
     }
@@ -301,7 +297,7 @@ public class Campaign : EngineObject
         ScenarioStarted = false;
         CompletedScenarios.Add(CurrentScenarioId);
         TransferSettings.Retrieve();
-        Stream.Clear();
+        Map = null;
         StrategicMap strategicMap = GetEngine().StrategicMap;
         sbyte humanPlayerNumber = (sbyte)(strategicMap.Players.Count - 1);
         while (humanPlayerNumber > 1 && strategicMap.Players.GetPlayers(humanPlayerNumber).PlayerType != PlayerType.Human)
@@ -326,7 +322,7 @@ public class Campaign : EngineObject
         CurrentScenarioId = CompletedScenarios.Count != 0 ? CompletedScenarios[^1] : 0;
 
         ScenarioStarted = false;
-        Stream.Clear();
+        Map = null;
     }
 
     // Diplomacy.pas:2285
@@ -339,7 +335,7 @@ public class Campaign : EngineObject
     }
 
     // Diplomacy.pas:2292
-    public bool ContainsMap => Stream.Length != 0;
+    public bool ContainsMap => Map is not null;
 }
 
 public enum CampaignDifficultyLevel : byte

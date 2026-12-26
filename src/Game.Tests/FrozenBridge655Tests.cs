@@ -315,7 +315,7 @@ public sealed class FrozenBridge655Tests : IClassFixture<PublishedMapInstallGuar
             CombatMoveControlSettings settings = new(null) { Holder = session.Engine, ArmyHexSprite = unit.UnitHexSprite, MoveFlags = CombatMoveModes.Move, Player = unit.GetPlayer(), MovePointsMax = 200 };
             settings.SetSourcePosition(unit.UnitHexSprite.HexX, unit.UnitHexSprite.HexY, 0);
             settings.SetDestinationPosition(x, y, 0);
-            unit.Troop.CreateMovePointTable(out MovePointTable table);
+            MovePointTable table = unit.Troop.CreateMovePointTable();
             settings.MovePointTable = table;
             combatMap.MoveControl.ProcessMove(settings);
             if (settings.Path.Count > 0)
@@ -537,21 +537,14 @@ public sealed class FrozenBridge655Tests : IClassFixture<PublishedMapInstallGuar
     private sealed class BattleHost : IDisposable
     {
         private readonly HexSpriteMapViewer _viewer;
-        private readonly bool _wasTactical = HeadlessHooks.Tactical;
-        private readonly int _tacticalBattles = HeadlessHooks.TacticalBattles;
-        private readonly int _tacticalSelections = HeadlessHooks.TacticalSelections;
-        private readonly int _tacticalExecutions = HeadlessHooks.TacticalExecutions;
-        private readonly bool _wasDrivingHumanSeats = HeadlessHooks.DriveHumanSeats;
 
         public BattleHost(PublishedMapSession session, bool isTactical)
         {
             StrategicMap map = session.Map;
             _viewer = new HexSpriteMapViewer(null) { HexSpriteMap = map, SceneWidth = 1_024, SceneHeight = 768 };
-            HeadlessHooks.Tactical = isTactical;
-            HeadlessHooks.TacticalBattles = 0;
-            HeadlessHooks.TacticalSelections = 0;
-            HeadlessHooks.TacticalExecutions = 0;
-            HeadlessHooks.DriveHumanSeats = true;
+            EngineHooks hooks = map.GetEngine().Hooks;
+            hooks.Tactical = isTactical;
+            hooks.DriveHumanSeats = true;
             map.CombatMapCreated += (_, _) =>
             {
                 CombatMap combatMap = map.CombatMap!;
@@ -562,14 +555,6 @@ public sealed class FrozenBridge655Tests : IClassFixture<PublishedMapInstallGuar
             map.Activate();
         }
 
-        public void Dispose()
-        {
-            _viewer.Dispose();
-            HeadlessHooks.Tactical = _wasTactical;
-            HeadlessHooks.TacticalBattles = _tacticalBattles;
-            HeadlessHooks.TacticalSelections = _tacticalSelections;
-            HeadlessHooks.TacticalExecutions = _tacticalExecutions;
-            HeadlessHooks.DriveHumanSeats = _wasDrivingHumanSeats;
-        }
+        public void Dispose() => _viewer.Dispose();
     }
 }

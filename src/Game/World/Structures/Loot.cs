@@ -25,16 +25,12 @@ public sealed record Loot : ProductionOrder
     public override string NameProgressive(ProductionControl control)
         => control.ProductionCity() is not null ? AbilityRules.TranslateResourceString(control.GetEngine(), S: s_lootingText) : base.NameProgressive(control);
 
-    public override bool CanExecute(ProductionControl control, ref string reason)
+    public override Verdict CanExecute(ProductionControl control)
     {
         City? city = control.ProductionCity();
-        if (city is null)
-        {
-            return base.CanExecute(control, ref reason);
-        }
-
-        (bool isAllowed, reason) = city.CanLoot();
-        return isAllowed;
+        return city is null
+            ? base.CanExecute(control)
+            : city.CanLoot().Allowed ? Verdict.Allow : new Verdict.Refused();
     }
 
     public override void Executed(ProductionControl control)
@@ -76,14 +72,13 @@ public sealed record Loot : ProductionOrder
             return;
         }
 
-        control.BeginUpdate();
+        using HeldLock update = control.BeginUpdate();
         Log(control, city, text: Format(AbilityRules.TranslateResourceString(control.GetEngine(), S: s_cityLootedFormat), args: [city.GetName(), (city.Income * 3).ToString(CultureInfo.InvariantCulture)]));
         StrategicMap strategicMap = control.GetEngine().StrategicMap;
         Player? playerGems = strategicMap.Players.GetPlayers(control.GetPlayer());
         strategicMap.Players.GetPlayers(control.GetPlayer()).SetGems(playerGems.Gems + (city.Income * 3));
         city.Overlay.SetMode(CityOverlayHexSprite.OverlayMode.Idle);
         city.SetRazed(true);
-        control.EndUpdate();
     }
 
     public override void Cancel(ProductionControl control)

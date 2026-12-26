@@ -1,5 +1,5 @@
-#nullable disable warnings
 // Translated from AoWTC.pas.
+using System.Diagnostics.CodeAnalysis;
 using Aow.Engine.Nodes;
 
 using Aow.Game.Combat;
@@ -13,18 +13,23 @@ using Aow.Game.Units;
 using Aow.Game.World.Map;
 using Aow.Rtl;
 
-using static Aow.Rtl.DelphiRandom;
 using static Aow.Rtl.DelphiRounding;
 
 namespace Aow.Game.Draw;
 
 // Unit. UnitGraphics. Frame. OffsetX. OffsetY. SequenceIndex. SequenceFrame
-public sealed class TacticalBattleCorpseHexSprite(CustomNode owner) : SingleHexSprite(owner)
+public sealed class TacticalBattleCorpseHexSprite(CustomNode? owner) : SingleHexSprite(owner)
 {
     public new const int ClassId = 2_228_488;
 
+    // The unit that dies sets both before it places the corpse. A corpse on a map from a file has no unit, and
+    // its spells ask UnitOrNull.
+    [AllowNull]
     public TacticalBattleUnit Unit { get; set; }
-    public UnitGraphicsResource? UnitGraphics { get; init; }
+
+    public TacticalBattleUnit? UnitOrNull => Unit;
+
+    public UnitGraphicsResource UnitGraphics { get; init; } = null!;
     public int Frame { get; set; }
     public int OffsetX { get; set; }
     public int OffsetY { get; set; }
@@ -57,7 +62,7 @@ public sealed class TacticalBattleCorpseHexSprite(CustomNode owner) : SingleHexS
         ImageSequence? sequence;
         if (SequenceIndex > -1)
         {
-            sequence = GamePack.Current.ImageSequences.ImageSequences[SequenceIndex];
+            sequence = GetEngine().GamePack.ImageSequences.GetImageSequence(SequenceIndex);
             while (sequence is not null)
             {
                 frame = sequence.GetUnloopedFrameIndex(_sequenceFrame);
@@ -74,7 +79,7 @@ public sealed class TacticalBattleCorpseHexSprite(CustomNode owner) : SingleHexS
             }
         }
 
-        sequence = UnitGraphics.Sequences.ImageSequences[30];
+        sequence = UnitGraphics.Sequences.GetImageSequence(30);
         while (sequence is not null)
         {
             frame = sequence.GetUnloopedFrameIndex(Frame);
@@ -92,18 +97,20 @@ public sealed class TacticalBattleCorpseHexSprite(CustomNode owner) : SingleHexS
     // AoWTC.pas:4025
     public void BeginResurrection(SpellId? spellId, MapFieldVisit visit)
     {
-        if (visit.HexNumber != 0 || Unit is null)
+        if (visit.HexNumber != 0 || UnitOrNull is null)
         {
             return;
         }
 
         int hexY = HexY;
         int hexX = HexX;
-        if (CombatMap.Current.MapContainer.MapLevels[0].Field[hexX, hexY].FindOwnedChild(TacticalBattleUnitHexSprite.ClassId) is null)
+        GameEngine engine = GetEngine();
+        CombatMap combatMap = engine.CombatMap;
+        if (combatMap.MapContainer.MapLevels[0].Field[hexX, hexY].FindOwnedChild(TacticalBattleUnitHexSprite.ClassId) is null)
         {
             int hexY2 = HexY;
             int hexX2 = HexX;
-            CombatMap.Current.MakeVisible(hexX2, hexY2, 0, radius: 5);
+            combatMap.MakeVisible(hexX2, hexY2, 0, radius: 5);
             int hexY3 = HexY;
             HexGeometry.HexToPixel(HexX, hexY3, out int x, out int y);
             for (int ring = 1; ring <= 3; ring++)
@@ -113,7 +120,7 @@ public sealed class TacticalBattleCorpseHexSprite(CustomNode owner) : SingleHexS
                 int deltaY = PresentationRandom.Draw(20) + (ring * 30);
                 for (int particle = 0; particle <= 17; particle++)
                 {
-                    BattleEffectSprite effect = CombatMap.Current.AddEffect(BattleEffectType.GeyserWater);
+                    BattleEffectSprite effect = engine.CombatMap.AddEffect(BattleEffectType.GeyserWater);
                     effect.AbilityIndex = AbilityId.SpellCasting;
                     effect.SpellIndex = SpellIdExtensions.ToOriginal(spellId);
                     deltaX = -deltaX;
@@ -136,28 +143,29 @@ public sealed class TacticalBattleCorpseHexSprite(CustomNode owner) : SingleHexS
     // AoWTC.pas:4025
     public void EndResurrection(CombatUnit caster, SpellId? spellId, MapFieldVisit visit)
     {
-        if (visit.HexNumber != 0 || Unit is null)
+        if (visit.HexNumber != 0 || UnitOrNull is null)
         {
             return;
         }
 
         int hexY = HexY;
         int hexX = HexX;
-        if (CombatMap.Current.MapContainer.MapLevels[0].Field[hexX, hexY].FindOwnedChild(TacticalBattleUnitHexSprite.ClassId) is null)
+        GameEngine engine = GetEngine();
+        if (engine.CombatMap.MapContainer.MapLevels[0].Field[hexX, hexY].FindOwnedChild(TacticalBattleUnitHexSprite.ClassId) is null)
         {
             int hexY2 = HexY;
             HexGeometry.HexToPixel(HexX, hexY2, out int x, out int y);
             // Spawn count and vertical speed set the arc point count. MakeArcPath stops on height.
-            int particleCount = Random(6) + 25;
+            int particleCount = engine.Random.Next(6) + 25;
             for (int particle = 1; particle <= particleCount - 1; particle++)
             {
-                BattleEffectSprite effect = CombatMap.Current.AddEffect(BattleEffectType.GeyserWater);
+                BattleEffectSprite effect = engine.CombatMap.AddEffect(BattleEffectType.GeyserWater);
                 effect.AbilityIndex = AbilityId.SpellCasting;
                 effect.SpellIndex = SpellIdExtensions.ToOriginal(spellId);
                 // AoWTC.pas:4064,4066. AoWTCPCK.dpl 0x0042414C holds 0.1 for both horizontal and vertical speed.
                 float speed = (float)((PresentationRandom.Draw(10) + 10) * 0.1);
                 float gravity = (float)0.5;
-                float verticalSpeed = (float)((Random(50) + 50) * 0.1);
+                float verticalSpeed = (float)((engine.Random.Next(50) + 50) * 0.1);
                 float height = 0;
                 Point3DList path = effect.Path;
                 EffectPaths.MakeArcPath(x + 16, y + 16, angle: particle * 360 / particleCount, z: ref height, speed, vz: ref verticalSpeed, gravity, list: path);
@@ -166,15 +174,17 @@ public sealed class TacticalBattleCorpseHexSprite(CustomNode owner) : SingleHexS
 
             if (spellId == SpellId.AnimateDead)
             {
-                RandSeed = StrategicMap.Current.Random(16_777_215);
-                CombatAction? animateAction = GamePack.Current.SpellControl[SpellId.AnimateDead].CreateCombatAction(caster, target: Unit, chargeMana: false);
-                RefCountedInitialization.HandOffAndRelease(animateAction, handOff: () => CombatMap.Current.Combat.ExecuteCombatAction(animateAction));
+                engine.Random.Seed = engine.StrategicMap.Random(16_777_215);
+                // Animate Dead has an action for every corpse.
+                CombatAction animateAction = engine.GamePack.SpellControl[SpellId.AnimateDead].CreateCombatAction(caster, target: Unit, chargeMana: false)!;
+                RefCountedInitialization.HandOffAndRelease(animateAction, handOff: () => GetEngine().CombatMap.Combat.ExecuteCombatAction(animateAction));
             }
             else if (spellId == SpellId.RecallSpirits)
             {
-                RandSeed = StrategicMap.Current.Random(16_777_215);
-                CombatAction? raiseAction = GamePack.Current.SpellControl[SpellId.RecallSpirits].CreateCombatAction(caster, target: Unit, chargeMana: false);
-                RefCountedInitialization.HandOffAndRelease(raiseAction, handOff: () => CombatMap.Current.Combat.ExecuteCombatAction(raiseAction));
+                engine.Random.Seed = engine.StrategicMap.Random(16_777_215);
+                // Recall Spirits has an action for every corpse.
+                CombatAction raiseAction = engine.GamePack.SpellControl[SpellId.RecallSpirits].CreateCombatAction(caster, target: Unit, chargeMana: false)!;
+                RefCountedInitialization.HandOffAndRelease(raiseAction, handOff: () => GetEngine().CombatMap.Combat.ExecuteCombatAction(raiseAction));
             }
 
             if (Unit.GetEnabled())
@@ -184,7 +194,7 @@ public sealed class TacticalBattleCorpseHexSprite(CustomNode owner) : SingleHexS
                 unitHexSprite.SetDirection((PresentationRandom.Draw(6) + 1).TruncateToByte());
                 int hexY3 = HexY;
                 int hexX2 = HexX;
-                _ = CombatMap.Current.PlaceHex(unitHexSprite, hexX2, hexY3, L: 0);
+                _ = engine.CombatMap.PlaceHex(unitHexSprite, hexX2, hexY3, L: 0);
             }
 
             Dispose();
@@ -197,7 +207,7 @@ public sealed class TacticalBattleCorpseHexSprite(CustomNode owner) : SingleHexS
         base.Activate();
         if (SequenceIndex > -1)
         {
-            CombatMap.Current.FrameStarted += NewFrame;
+            GetEngine().CombatMap.FrameStarted += NewFrame;
         }
 
         _ = UnitGraphics.AddRef();
@@ -207,15 +217,21 @@ public sealed class TacticalBattleCorpseHexSprite(CustomNode owner) : SingleHexS
     // AoWTC.pas:3966
     public override void Deactivate()
     {
-        CombatMap.Current.FrameStarted -= NewFrame;
-        _ = UnitGraphics.Release();
+        // The battle can be over before the corpse goes. Then nothing calls the corpse any more.
+        FindEngine()?.CombatMapOrNull?.FrameStarted -= NewFrame;
+        // Activate took the reference, and a second disposal has none to give back.
+        if (Activated())
+        {
+            _ = UnitGraphics.Release();
+        }
+
         base.Deactivate();
     }
 
     // AoWTC.pas:3978
     public void NewFrame(object? sender, EventArgs e)
     {
-        ImageSequence? sequence = GamePack.Current.ImageSequences.ImageSequences[SequenceIndex];
+        ImageSequence sequence = GetEngine().GamePack.ImageSequences.ImageSequences[SequenceIndex];
         int totalSequenceFrames = sequence.TotalSequenceFrames;
         if (_sequenceFrame + 1 < totalSequenceFrames)
         {

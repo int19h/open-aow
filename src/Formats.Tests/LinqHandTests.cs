@@ -60,7 +60,10 @@ public sealed class LinqHandTests : FormatsTest
     {
         RunListCodec codec = new(4);
         ByteBuffer buffer = new();
-        codec.EncodeRuns(7, items: [5, 7, 7], data: buffer);
+        EncodeContext context = new(FormatSchema.Current, engine: "game", profile: "world-hsm", file: "runs.json", limits: FormatLimits.Default);
+        SchemaProperty property = FormatSchema.Current.Get("ProductionItem").Properties[0];
+        ImageFrame frame = new() { Property = property, Id = 0, Path = DocumentNodePath.Root };
+        codec.WriteImage(new DefaultListNode(4, defaultValue: 7, items: [5, 7, 7]), context, data: buffer, frame);
         byte[] expected = [7, 0, 0, 0, 3, 0, 0, 0, 5, 0, 0, 0, 7, 0, 0, 0, 2, 0, 0, 0];
         Assert.Equal(expected, buffer.ToArray());
     }
@@ -80,9 +83,9 @@ public sealed class LinqHandTests : FormatsTest
         JsonObject target = new();
         target.Members.Add(new JsonMember("Kind", new JsonInteger(11)));
         target.Members.Add(new JsonMember("$class", new JsonString("ProductionItem")));
-        target.Members.Add(new JsonMember("$slot", new JsonInteger(2)));
+        target.Members.Add(new JsonMember("$original", new JsonObject()));
         CaseCodec.ToDocument(classValue, mapping: classValue.Mapping!, target: target, site: site);
-        Assert.Equal(["$class", "$case", "$slot"], target.Members.Select(member => member.Name));
+        Assert.Equal(["$class", "$case", "$original"], target.Members.Select(member => member.Name));
         Assert.Equal("Upgrade", ((JsonString)target["$case"]!).Value);
 
         JsonObject appended = new();

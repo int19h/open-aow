@@ -60,7 +60,7 @@ public sealed class ClassRegistryTests
             Assert.NotEmpty(rules);
             foreach (string? member in rules.SelectMany(r => r.Members))
             {
-                Assert.True(member == "Children" ? classValue.KeepsChildren : classValue.PropertyByName(member) is not null, userMessage: $"{name} has no member {member}.");
+                Assert.True(classValue.PropertyByName(member) is not null, userMessage: $"{name} has no member {member}.");
             }
         }
         foreach (string name in FormatVersions.FlatMappings)
@@ -166,11 +166,7 @@ public sealed class ClassRegistryTests
         [typeof(ArmyView)] = typeof(NullReferenceException),
         [typeof(CombatParty)] = typeof(NullReferenceException),
         [typeof(HuntAIGroupControl)] = typeof(NullReferenceException),
-        [typeof(WorldEffectHexSprite)] = typeof(NullReferenceException),
-        [typeof(TacticalBattleCorpseHexSprite)] = typeof(NullReferenceException),
-        [typeof(TacticalBattleItemHexSprite)] = typeof(NullReferenceException),
         [typeof(TacticalBattleUnitHexSprite)] = typeof(NullReferenceException),
-        [typeof(BattleEffectSprite)] = typeof(NullReferenceException),
         [typeof(BehaviorAIGroupControl)] = typeof(NullReferenceException),
         [typeof(AggressorAIGroupControl)] = typeof(NullReferenceException),
         [typeof(DefenderAIGroupControl)] = typeof(NullReferenceException),
@@ -183,7 +179,6 @@ public sealed class ClassRegistryTests
         [typeof(PrisonersArmy)] = typeof(NullReferenceException),
         [typeof(DefendersArmy)] = typeof(NullReferenceException),
         [typeof(ExplorationSite)] = typeof(NullReferenceException),
-        [typeof(WatcherHexSprite)] = typeof(NullReferenceException),
         [typeof(GuardAIGroupControl)] = typeof(NullReferenceException),
         [typeof(GuardAreaAIGroupControl)] = typeof(NullReferenceException),
         [typeof(PatrolAIGroupControl)] = typeof(NullReferenceException),

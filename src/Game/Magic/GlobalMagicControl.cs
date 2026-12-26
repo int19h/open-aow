@@ -49,6 +49,12 @@ public sealed class GlobalMagicControl : EngineObject
         base.PersistFields(persister);
         persister.Object("Enchantments", Enchantments);
         NextEnchantmentId = persister.Int32("NextEnchantmentId", NextEnchantmentId);
+        if (NextEnchantmentId == 0 && persister.Loading && !persister.EmulatesOriginalBugs())
+        {
+            // 38 stock maps store no counter, and 0 is the id of an enchantment without one (deviations.md section 276).
+            NextEnchantmentId = 1;
+        }
+
         persister.Int32Array(name: "DoubleSphereManaCount", values: DoubleSphereManaCount);
         UpdateActiveEnchantments();
     }
@@ -153,7 +159,11 @@ public sealed class GlobalMagicControl : EngineObject
     }
 
     // Spells.PAS:2692
-    public void BeginUpdate() => _updateCount += 1;
+    public HeldLock BeginUpdate()
+    {
+        _updateCount += 1;
+        return new HeldLock("global magic control update", release: EndUpdate);
+    }
 
     // Spells.PAS:2694
     public void EndUpdate()

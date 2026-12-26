@@ -82,6 +82,7 @@ public class MapObjectResource : EngineResource, IEngineAttachment, IEditorDropT
     public virtual void AttachToEngineAfterChildren(GameEngine engine)
     {
         Engine = engine;
+        ImageLibrary.GameEngine = engine;
         if (ImageSequenceList is not null)
         {
             ImageSequenceList.ImageLibraryManager = Engine.GamePack.ImageLibraryManager;
@@ -288,7 +289,7 @@ public class MapObjectResource : EngineResource, IEngineAttachment, IEditorDropT
     // The engine activates every resource of its game set before the rules read one. A reader that runs
     // before the activation asks EngineOrNull.
     [AllowNull]
-    public GameEngine Engine { get => field!; private set; }
+    public GameEngine Engine { get; private set; }
     public GameEngine? EngineOrNull => Engine;
     public int ShowPriorityOffset { get; private set; }
     public ImageLibrary ImageLibrary { get; }

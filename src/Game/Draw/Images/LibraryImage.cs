@@ -1,8 +1,5 @@
-#nullable disable warnings
 // Translated from ImageLib.pas.
 using System.Globalization;
-using Aow.Game.Combat;
-using Aow.Game.World.Map;
 using Aow.Graphics;
 using Aow.Rtl;
 
@@ -19,7 +16,7 @@ public class LibraryImage : Persistent, ILibraryImageClass
     static byte ILibraryImageClass.ClassVersion => 3;
     static string ILibraryImageClass.Name => "Abstract Library Image";
 
-    static LibraryImage ILibraryImageClass.CreateInstance(CustomImageLibrary owner) => new(owner);
+    static LibraryImage ILibraryImageClass.CreateInstance(CustomImageLibrary? owner) => new(owner);
 
     public LibraryImageClass ImageClass => field ??= LibraryImageClass.Of(GetType());
 
@@ -180,7 +177,7 @@ public class LibraryImage : Persistent, ILibraryImageClass
     // reopen the library. The editor drops them after the draw that loaded them.
     protected void ReleaseAfterDraw()
     {
-        if (_loadMode != LoadMode.LoadFreeOnDemand || !MapIsEditing())
+        if (_loadMode != LoadMode.LoadFreeOnDemand || !MapIsEditing)
         {
             return;
         }
@@ -188,12 +185,7 @@ public class LibraryImage : Persistent, ILibraryImageClass
         ReleaseDiscardableImageData();
     }
 
-    // Play and the title keep pixels after the last link drops. The editor drops them.
-    internal static bool MapIsEditing()
-    {
-        return (StrategicMap.Current is { } strategic && strategic.Status.Contains(HexSpriteMapStatuses.Editting))
-            || (CombatMap.Current is { } combat && combat.Status.Contains(HexSpriteMapStatuses.Editting));
-    }
+    private bool MapIsEditing => _owner?.GameEngine?.MapIsEditing == true;
 
     // ImageLib.pas:1761
     public virtual void LoadDiscardableImageData()
@@ -210,7 +202,7 @@ public class LibraryImage : Persistent, ILibraryImageClass
         // not editing, and a loaded file name. SetLoadMode takes this path only for LoadAlways.
         // Both SaveToStream paths take it, and each releases this image again after the write
         // when the mode is LoadFreeOnDemand. The title screen takes this path, and so does a draw.
-        if (_owner is { Reloading: true } owner && !MapIsEditing() && owner.LoadedFileName.Length > 0)
+        if (_owner is { Reloading: true } owner && !MapIsEditing && owner.LoadedFileName.Length > 0)
         {
             owner.LoadRemainingDiscardableImageData();
             if (DataLoaded)
@@ -229,14 +221,15 @@ public class LibraryImage : Persistent, ILibraryImageClass
             return;
         }
 
-        Stream stream = new FastLoadFileStream(_owner.LoadedFileName);
+        // Only an image of a library that reloads from its file runs here with no data.
+        Stream stream = new FastLoadFileStream(_owner!.LoadedFileName);
         try
         {
             ReadDiscardableFrom(stream);
         }
         finally
         {
-            stream?.Dispose();
+            stream.Dispose();
         }
     }
 
@@ -247,7 +240,8 @@ public class LibraryImage : Persistent, ILibraryImageClass
             return;
         }
 
-        _ = stream.Seek(_dataPosition + _owner.DataOffset, origin: SeekOrigin.Begin);
+        // The library reads its own images.
+        _ = stream.Seek(_dataPosition + _owner!.DataOffset, origin: SeekOrigin.Begin);
         ReadDiscardableImageData(stream);
         DataLoaded = true;
     }
@@ -257,8 +251,16 @@ public class LibraryImage : Persistent, ILibraryImageClass
     {
         int savedPosition = _dataPosition;
         _dataPosition = (int)dataStream.Position;
-        WriteImageData(stream);
-        _dataPosition = savedPosition;
+        try
+        {
+            WriteImageData(stream);
+        }
+        finally
+        {
+            // The image reads its data from this position later.
+            _dataPosition = savedPosition;
+        }
+
         if (!DataLoaded)
         {
             LoadDiscardableImageData();
@@ -284,7 +286,8 @@ public class LibraryImage : Persistent, ILibraryImageClass
             {
                 if (_dataPosition != -1)
                 {
-                    dataStream.Position = _owner.DataOffset + _dataPosition;
+                    // Only an image that a library wrote has a data position.
+                    dataStream.Position = _owner!.DataOffset + _dataPosition;
                     ReadDiscardableImageData(dataStream);
                 }
                 else
@@ -357,17 +360,18 @@ public class LibraryImage : Persistent, ILibraryImageClass
     public virtual LibraryImage Copy()
     {
         MemoryStream stream = new();
-        LibraryImage? result;
+        LibraryImage result;
         try
         {
             WriteImageToStream(this, stream);
             stream.Position = 0;
-            result = ImageStreams.ReadImageFromStream(stream, _owner);
+            // The stream holds the image that the line above wrote.
+            result = ImageStreams.ReadImageFromStream(stream, _owner)!;
             result.SetOwner(null);
         }
         finally
         {
-            stream?.Dispose();
+            stream.Dispose();
         }
 
         return result;
@@ -378,8 +382,15 @@ public class LibraryImage : Persistent, ILibraryImageClass
     {
         int savedPosition = _dataPosition;
         _dataPosition = -1;
-        WriteImageData(stream);
-        _dataPosition = savedPosition;
+        try
+        {
+            WriteImageData(stream);
+        }
+        finally
+        {
+            _dataPosition = savedPosition;
+        }
+
         if (!DataLoaded)
         {
             LoadDiscardableImageData();
@@ -421,7 +432,8 @@ public class LibraryImage : Persistent, ILibraryImageClass
                 if (_dataPosition != -1)
                 {
                     int savedPosition = (int)stream.Position;
-                    stream.Position = _owner.DataOffset + _dataPosition;
+                    // Only an image that a library wrote has a data position.
+                    stream.Position = _owner!.DataOffset + _dataPosition;
                     ReadDiscardableImageData(stream);
                     stream.Position = savedPosition;
                 }

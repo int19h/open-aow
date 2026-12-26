@@ -44,11 +44,7 @@ public abstract record ProductionOrder
     public virtual string NameProgressive(ProductionControl control) => AbilityRules.TranslateResourceString(control.GetEngine(), S: GameTables.UnknownText);
 
     // Whether Control can start the order now, with the reason when it cannot (Structur.PAS:361).
-    public virtual bool CanExecute(ProductionControl control, ref string reason)
-    {
-        Waiting(control, ref reason);
-        return false;
-    }
+    public virtual Verdict CanExecute(ProductionControl control) => new Verdict.Refused(WaitingNote(control));
 
     // Starts the order inside the control's update bracket (Structur.PAS:392).
     public virtual void Execute(ProductionControl control)
@@ -100,15 +96,16 @@ public abstract record ProductionOrder
     // The info window's lines for the order at the head of Control's queue (AoWInfoWin.pas:439, 496).
     public virtual void ActivityLines(ProductionControl control, DelphiStringCollection lines) => lines.Text = NameProgressive(control);
 
-    // The base control's waiting note, which every arm of the base control sets first. The
-    // original continues checking costs after assigning the waiting text.
-    protected static void Waiting(ProductionControl control, ref string reason)
-    {
-        if (control.Status == ProductionControlStatus.Waiting)
-        {
-            reason = $"({LowerCase(AbilityRules.TranslateResourceString(control.GetEngine(), S: s_waitingText))})";
-        }
-    }
+    // The base control's waiting note, or null when the control does not wait. The original sets it
+    // first and continues with the costs, so an order that can start keeps it and a missing cost replaces it.
+    private static string? WaitingNote(ProductionControl control)
+        => control.Status == ProductionControlStatus.Waiting
+            ? $"({LowerCase(AbilityRules.TranslateResourceString(control.GetEngine(), S: s_waitingText))})"
+            : null;
+
+    // The answer for an order that Control can pay.
+    protected static Verdict AllowWithWaitingNote(ProductionControl control)
+        => WaitingNote(control) is { } note ? new Verdict.AllowedWithNote(note) : Verdict.Allow;
 
     // Changes the relation of City's race to the control's player by Change.
     protected static void ChangeRelation(ProductionControl control, City city, int change)

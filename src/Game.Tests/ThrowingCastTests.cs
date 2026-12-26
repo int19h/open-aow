@@ -1,4 +1,3 @@
-#nullable disable warnings
 using Aow.Game.AI.Groups;
 using Aow.Game.Combat;
 using Aow.Game.Commands;
@@ -27,7 +26,7 @@ public sealed class ThrowingCastTests
 {
     private sealed class MapScope : IDisposable
     {
-        private readonly IDisposable _previousScope = EngineFixture.UseMap(StrategicMap.Current);
+        private readonly IDisposable _previousScope = EngineFixture.UseMap(EngineFixture.Engine.StrategicMapOrNull);
 
         public MapScope()
         {
@@ -109,7 +108,7 @@ public sealed class ThrowingCastTests
         scope.Map.AbilityActivated += (_, e) =>
         {
             UnitSelectionActivation info = (UnitSelectionActivation)e.Activation;
-            source = info.UnitSelector.SourceUnitId;
+            source = info.UnitSelector!.SourceUnitId;
             count = info.UnitSelector.Units.GetCount();
         };
         HealingAbility ability = new(null, holder: EngineFixture.Engine);
@@ -159,7 +158,7 @@ public sealed class ThrowingCastTests
     [Fact]
     public void SharedWallIdSkipsAStructureAndKeepsADoor()
     {
-        IDisposable previousScope = EngineFixture.UseCombatMap(CombatMap.Current);
+        IDisposable previousScope = EngineFixture.UseCombatMap(EngineFixture.Engine.CombatMapOrNull);
         CombatMap map = new(null, holder: EngineFixture.Engine);
         try
         {
@@ -178,14 +177,15 @@ public sealed class ThrowingCastTests
             field.StoredCount = 1;
             BattleAI ai = new(EngineFixture.Engine);
             int value = 7;
-            ai.EvalHex(null, ability: AbilityId.Walking, spell: null, 0, 0, moveValue: ref value, hitWalls: true, friendly: false, unit: null, ignoreWall: null);
+            // The hex has no unit, so the attacker is not read.
+            ai.EvalHex(null, ability: AbilityId.Walking, spell: null, 0, 0, moveValue: ref value, hitWalls: true, friendly: false, unit: null!, ignoreWall: null);
             Assert.Equal(7, value);
 
             CityWallDoor door = new(null) { Holder = EngineFixture.Engine };
             door.SetOwnerWithoutNotify(field);
             field.HexSpriteList[0] = door;
             value = 7;
-            ai.EvalHex(null, ability: AbilityId.Walking, spell: null, 0, 0, moveValue: ref value, hitWalls: true, friendly: false, unit: null, ignoreWall: null);
+            ai.EvalHex(null, ability: AbilityId.Walking, spell: null, 0, 0, moveValue: ref value, hitWalls: true, friendly: false, unit: null!, ignoreWall: null);
             Assert.Equal(7, value);
         }
         finally
@@ -197,7 +197,7 @@ public sealed class ThrowingCastTests
     [Fact]
     public void OnlyTheItemsOfTheSiteAreLaidOut()
     {
-        IDisposable previousScope = EngineFixture.UseCombatMap(CombatMap.Current);
+        IDisposable previousScope = EngineFixture.UseCombatMap(EngineFixture.Engine.CombatMapOrNull);
         using MapScope scope = new();
         try
         {
@@ -275,7 +275,7 @@ public sealed class ThrowingCastTests
         Assert.True(scope.Map.MoveControl.Activate(world));
         Assert.Same(army, scope.Map.MoveControl.ArmyHexSprite);
 
-        IDisposable previousScope = EngineFixture.UseCombatMap(CombatMap.Current);
+        IDisposable previousScope = EngineFixture.UseCombatMap(EngineFixture.Engine.CombatMapOrNull);
         CombatMap combatMap = new(null, holder: EngineFixture.Engine);
         try
         {

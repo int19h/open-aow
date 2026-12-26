@@ -4,6 +4,7 @@ using Aow.Engine.Collections;
 using Aow.Engine.Nodes;
 using Aow.Formats.Tree;
 using Aow.Game.Magic.Abilities;
+using Aow.Rtl;
 
 namespace Aow.Game.Units;
 
@@ -25,7 +26,7 @@ public sealed class ItemControl(CustomNode? owner) : EngineObject(owner)
     // Army.PAS:4647
     public override void Dispose()
     {
-        BeginUpdate();
+        BeginUpdate().KeepRaised();
         for (int i = _items.Count - 1; i >= 0; i--)
         {
             UnregisterItem(_items[i]);
@@ -113,10 +114,14 @@ public sealed class ItemControl(CustomNode? owner) : EngineObject(owner)
     }
 
     // Army.PAS:4743
-    public void BeginUpdate() => _updateLock += 1;
+    public HeldLock BeginUpdate()
+    {
+        _updateLock += 1;
+        return new HeldLock("item control update", release: EndUpdate);
+    }
 
     // Army.PAS:4748
-    public void EndUpdate()
+    private void EndUpdate()
     {
         _updateLock -= 1;
         if (_updateLock == 0)
@@ -152,13 +157,11 @@ public sealed class ItemControl(CustomNode? owner) : EngineObject(owner)
     // Army.PAS:4771
     public void UpdateLibraryItems()
     {
-        BeginUpdate();
+        using HeldLock update = BeginUpdate();
         for (int i = GetCount() - 1; i >= 0; i--)
         {
             _items[i].UpdateFromLibrary();
         }
-
-        EndUpdate();
     }
 
     // Army.PAS:4779
@@ -231,7 +234,7 @@ public sealed class ItemControl(CustomNode? owner) : EngineObject(owner)
             }
         }
 
-        Item? result = list.Count != 0 ? list[list.PickWeightedIndex(weight: offer => offer.Availability, bonus: 1)].Item : null;
+        Item? result = list.Count != 0 ? list[list.PickWeightedIndex(weight: offer => offer.Availability, bonus: 1, generator: GetEngine().Random)].Item : null;
         return result;
     }
 
@@ -250,10 +253,11 @@ public sealed class ItemControl(CustomNode? owner) : EngineObject(owner)
             }
         }
 
+        DelphiRandomGenerator generator = GetEngine().Random;
         bool done = false;
         while (!done && list.Count != 0)
         {
-            Item? candidate = list[list.PickWeightedIndex(weight: offer => offer.Availability, bonus: 1)].Item;
+            Item? candidate = list[list.PickWeightedIndex(weight: offer => offer.Availability, bonus: 1, generator: generator)].Item;
             int itemValue = candidate.ObtainValue;
             if (itemValue > budget)
             {
@@ -261,7 +265,7 @@ public sealed class ItemControl(CustomNode? owner) : EngineObject(owner)
                 int difference = Math.Abs(itemValue - budget);
                 do
                 {
-                    item = list[list.PickWeightedIndex(weight: offer => offer.Availability, bonus: 1)].Item;
+                    item = list[list.PickWeightedIndex(weight: offer => offer.Availability, bonus: 1, generator: generator)].Item;
                     int distance = Math.Abs(item.ObtainValue - budget);
                     if (distance < difference)
                     {

@@ -234,7 +234,7 @@ public partial class ReflectingPool(CustomNode? owner) : PlayerStructure(owner)
     {
         if (_centerFrame is not null)
         {
-            GetEngine().StrategicMap.FrameStarted -= NewFrame;
+            FindEngine()?.StrategicMapOrNull?.FrameStarted -= NewFrame;
             _centerFrame = null;
         }
     }

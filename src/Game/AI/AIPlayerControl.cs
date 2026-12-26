@@ -31,7 +31,7 @@ public sealed partial class AIPlayerControl : EngineObject, IMapRelease
     // The constructor makes it. Only a disposed control has none, and a reader that asks for that state reads the
     // nullable twin.
     [AllowNull]
-    public AIPlayerActionList Actions { get => field!; private set; }
+    public AIPlayerActionList Actions { get; private set; }
     public AIPlayerActionList? ActionsOrNull => Actions;
 
     private AIPlayerAction? _action;
@@ -41,7 +41,7 @@ public sealed partial class AIPlayerControl : EngineObject, IMapRelease
     // The constructor makes it. Only a disposed control has none, and a reader that asks for that state reads the
     // nullable twin.
     [AllowNull]
-    public AIMoveExecutor MoveExecutor { get => field!; private set; }
+    public AIMoveExecutor MoveExecutor { get; private set; }
     public AIMoveExecutor? MoveExecutorOrNull => MoveExecutor;
     public AIPlayerProcessPhase Phase { get; private set; }
 
@@ -50,27 +50,35 @@ public sealed partial class AIPlayerControl : EngineObject, IMapRelease
     // AI.pas:92
     public override void Dispose()
     {
-        Reset();
+        try
+        {
+            Reset();
+        }
+        catch (Exception error)
+        {
+            HostLog.FallbackAtCallSite(RtlHost.Logger, error: error);
+        }
+
         try
         {
             ActionsOrNull?.Dispose();
-            Actions = null;
         }
         catch (Exception error)
         {
             HostLog.FallbackAtCallSite(RtlHost.Logger, error: error);
         }
 
+        Actions = null;
         try
         {
             MoveExecutorOrNull?.Dispose();
-            MoveExecutor = null;
         }
         catch (Exception error)
         {
             HostLog.FallbackAtCallSite(RtlHost.Logger, error: error);
         }
 
+        MoveExecutor = null;
         base.Dispose();
     }
 

@@ -1,4 +1,3 @@
-#nullable disable warnings // Enabled before the stage 1 annotations of issue 315.
 // Translated from AoWE.pas.
 using Aow.Engine;
 using Aow.Engine.Nodes;
@@ -58,17 +57,19 @@ public class FrozenWaterHexSprite(CustomNode? owner) : SingleHexSprite(owner), I
         int hexX = HexX;
         int hexY2 = HexY;
         int hexY3 = HexY;
-        GamePack.Current.ImageSequences.ShowLooped(70, x, y, StrategicMap.Current.Frame, offset: hexX + hexY2 + (hexY3 * 2), lockedSurface);
+        GameEngine engine = GetEngine();
+        engine.GamePack.ImageSequences.ShowLooped(70, x, y, engine.StrategicMap.Frame, offset: hexX + hexY2 + (hexY3 * 2), lockedSurface);
     }
 
     // Structur.PAS:4494
     public void MeltIce()
     {
+        GameEngine engine = GetEngine();
         if (Owner.TerrainNumber == TerrainType.Ice.ToOriginal())
         {
             int hexY = HexY;
             int hexX = HexX;
-            _ = StrategicMap.Current.ChangeTerrain(this, hexX, hexY, L: HexLevel, radius: 0, terrainType: 0);
+            _ = engine.StrategicMap.ChangeTerrain(this, hexX, hexY, L: HexLevel, radius: 0, terrainType: 0);
         }
         else
         {
@@ -76,7 +77,7 @@ public class FrozenWaterHexSprite(CustomNode? owner) : SingleHexSprite(owner), I
             {
                 int hexY = HexY;
                 int hexX = HexX;
-                _ = StrategicMap.Current.ChangeTerrain(this, hexX, hexY, L: HexLevel, radius: 0, terrainType: 10);
+                _ = engine.StrategicMap.ChangeTerrain(this, hexX, hexY, L: HexLevel, radius: 0, terrainType: 10);
             }
             else
             {

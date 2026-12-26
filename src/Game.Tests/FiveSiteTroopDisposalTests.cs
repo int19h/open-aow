@@ -70,7 +70,7 @@ public sealed class FiveSiteTroopDisposalTests
 
         // Seed 1 yields Random(100) < dispelChance (DispelMana >= 25 vs resistance 0 -> chance >= 90).
         world.Map.DefendersSeed = 1;
-        DelphiRandom.RandSeed = 1;
+        EngineFixture.Engine.Random.Seed = 1;
 
         UnitSpellTokenEvent spellEvent = new(null) { Holder = EngineFixture.Engine };
         using UnitUserList targets = new(null) { Holder = EngineFixture.Engine };
@@ -232,8 +232,8 @@ public sealed class FiveSiteTroopDisposalTests
         int chosenSeed = 0;
         for (int seed = 1; seed < 1_000; seed++)
         {
-            DelphiRandom.RandSeed = seed;
-            if (DelphiRandom.Random(100) < 50)
+            EngineFixture.Engine.Random.Seed = seed;
+            if (EngineFixture.Engine.Random.Next(100) < 50)
             {
                 chosenSeed = seed;
                 break;
@@ -242,7 +242,7 @@ public sealed class FiveSiteTroopDisposalTests
 
         Assert.NotEqual(0, chosenSeed);
         world.Map.DefendersSeed = chosenSeed;
-        DelphiRandom.RandSeed = chosenSeed;
+        EngineFixture.Engine.Random.Seed = chosenSeed;
 
         EngineWalk.Walk<ITurnCycle>(
             army,
@@ -1807,7 +1807,7 @@ public sealed class FiveSiteTroopDisposalTests
         };
 
         TacticalBattleTerrorCombatAction tacticalTerror = new(null!) { Holder = EngineFixture.Engine };
-        DelphiRandom.RandSeed = 1;
+        EngineFixture.Engine.Random.Seed = 1;
         tacticalTerror.Generate(sourceUnit, target: targetUnit);
 
         // Target retires before any queued action executes.
@@ -2925,7 +2925,7 @@ public sealed class FiveSiteTroopDisposalTests
         summonedEnchantment.DispelResistance = 0;
 
         world.Map.DefendersSeed = 1;
-        DelphiRandom.RandSeed = 1;
+        EngineFixture.Engine.Random.Seed = 1;
 
         DispelMagicAbilityTokenEvent tokenEvent = new(null)
         {
@@ -3734,10 +3734,10 @@ public sealed class FiveSiteTroopDisposalTests
     }
 
     [Fact]
-    public void LeaderActivateLeavesAnOwnedLeaderInPlayWhenTheArmyUpdateThrows()
+    public void LeaderActivateEndsALeaderThatLeftItsArmyWhenTheArmyUpdateThrows()
     {
-        // Package 5 fold. SetOwner throws from the army update after the army drops the child and
-        // before the owner field changes. The army still owns the leader, so the throw leaves it in play.
+        // Package 5 fold. SetOwner throws from the army update after the army drops the child. The owner field
+        // follows the list (deviations.md section 260), so nobody holds the leader and it ends. The throw goes on.
         using DisposalWorld world = new();
         using Army army = new(null) { Holder = EngineFixture.Engine };
         Leader leader = new(null)
@@ -3766,9 +3766,8 @@ public sealed class FiveSiteTroopDisposalTests
         {
             InvalidOperationException error = Assert.Throws<InvalidOperationException>(leader.Activate);
             Assert.Equal("Army update.", error.Message);
-            Assert.False(leader.IsRetired);
-            Assert.False(leader.IsDisposed);
-            Assert.Same(army, leader.Owner);
+            Assert.Equal(-1, army.Units.IndexOf(leader));
+            Assert.True(leader.IsRetired);
         }
         finally
         {

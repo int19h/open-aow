@@ -53,7 +53,7 @@ public sealed class MainForm : IGameHost, IDisplayEvents, IDisposable
     /// <summary>Starts the game on a host.</summary>
     /// <param name="playIntro">True for the played game. A test or a fixture leaves the film out and starts
     /// on the title scene, whatever the settings say.</param>
-    public static MainForm Create(IDisplayHost host, string argument = "", bool mute = true, bool audioOutput = false, bool playIntro = false)
+    public static MainForm Create(IDisplayHost host, string argument = "", bool mute = true, bool audioOutput = false, bool playIntro = false, Action<GameEngine>? engineCreated = null)
     {
         VideoDialog.DesktopSize = () => host.DesktopSize;
         VideoDialog.FullscreenSizes = () => host.FullscreenSizes;
@@ -61,6 +61,7 @@ public sealed class MainForm : IGameHost, IDisplayEvents, IDisposable
         // The engine takes the input before the context exists, and the input reads the context at each choice.
         UIContext? ui = null;
         GameEngine engine = Startup.CreateEngine(new Game.UI.LocalPlayerInput(() => ui));
+        engineCreated?.Invoke(engine);
         SdlSoundSystem.Install(mute, audioOutput);
         LayoutSession layouts = new();
         ui = new(engine);
@@ -222,7 +223,7 @@ public sealed class MainForm : IGameHost, IDisplayEvents, IDisposable
     private void FormShow(string argument)
     {
         // The startup has installed the sound host.
-        AudioHost.SongPlayer!.SetSongChangeHandler(_ => UI.SoundDialog.SongChange());
+        AudioHost.SongPlayer.SetSongChangeHandler(_ => UI.SoundDialog.SongChange());
         UI.Engine.OutputDebugString($"ParamStr: {argument}");
         if (argument.Length != 0 && RtlHost.Files.FileExists(argument) && IsSaveName(argument))
         {
@@ -291,7 +292,7 @@ public sealed class MainForm : IGameHost, IDisplayEvents, IDisposable
         switch (GameHost.DeferredSetupAction)
         {
             // The setup screen asks for this action, and it has its control while it is open.
-            case 1: GameHost.DeferredSetupAction = 0; _ = UI.ScenarioSetup.SetupControl!.PlayerSetupDone(); break;
+            case 1: GameHost.DeferredSetupAction = 0; _ = UI.ScenarioSetup.SetupControl.PlayerSetupDone(); break;
             case 2: GameHost.DeferredSetupAction = 0; FileDialogWindow.OpenSelectedGame(UI.FileDialogWindow); break;
             default:
                 break;
@@ -330,11 +331,13 @@ public sealed class MainForm : IGameHost, IDisplayEvents, IDisposable
             {
                 int x = -1, y = -1;
                 Display.GetMousePosition(ref x, ref y);
+                // The map scrolls at a finger too, but only a mouse has a cursor.
+                int cursorX = _host.CursorShown ? x : -1;
                 bool haveRectangle = false;
                 Rect rectangle = default;
                 try
                 {
-                    rectangle = GetCursorRectangle(x, y);
+                    rectangle = GetCursorRectangle(cursorX, y);
                     haveRectangle = true;
                 }
                 catch (Exception error)
@@ -384,13 +387,13 @@ public sealed class MainForm : IGameHost, IDisplayEvents, IDisposable
                 if (haveRectangle)
                 {
                     LockedSurface descriptor = default;
-                    if (x != -1 && back.Lock(ref descriptor) >= 0)
+                    if (cursorX != -1 && back.Lock(ref descriptor) >= 0)
                     {
                         try
                         {
                             try
                             {
-                                DrawCursor(x, y, surface: descriptor);
+                                DrawCursor(cursorX, y, surface: descriptor);
                             }
                             catch (Exception error)
                             {
@@ -420,6 +423,12 @@ public sealed class MainForm : IGameHost, IDisplayEvents, IDisposable
                         throw;
                     }
                 }
+            }
+
+            UI.PyreScreen.EndFailedScreen();
+            if (_host.TextInputShown && UI.General.Manager.FocusedTextField() is null)
+            {
+                _host.HideTextInput();
             }
 
             StrategicMap? engineStrategicMap = UI.Engine.StrategicMapOrNull;
@@ -555,6 +564,54 @@ public sealed class MainForm : IGameHost, IDisplayEvents, IDisposable
         }
     }
 
+    // What the fingers moved the map that made no whole step yet.
+    private int _panX, _panY;
+
+    private bool MapFollowsFingers => UI.Engine.StrategicMapOrNull is not null && !General.HasModalWindow(UI.General);
+
+    /// <summary>One finger moves the map or the list under it. Elsewhere it is the left button of a mouse.</summary>
+    public FingerDrag DragAt(int x, int y)
+        => UI.General.Manager.WheelStepHeight(x, y) is > 0 and var stepHeight
+            ? new FingerDrag(FingerDragTarget.List, stepHeight)
+            : MapFollowsFingers && ReferenceEquals(UI.General.Manager.WindowUnder(x, y), objB: UI.MapWindow.MainWindow)
+                ? new FingerDrag(FingerDragTarget.Map)
+                : default;
+
+    /// <summary>The map follows the fingers, where no dialog is above it.</summary>
+    public void Pan(int x, int y)
+    {
+        if (!MapFollowsFingers)
+        {
+            return;
+        }
+
+        // The fog and the shadows are a checkerboard of single pixels that belongs to the map. A move by
+        // an odd number of pixels swaps its two colors on the screen, which flickers.
+        const int Grain = 2;
+        _panX += x;
+        _panY += y;
+        (int stepsX, _panX) = Math.DivRem(_panX, Grain);
+        (int stepsY, _panY) = Math.DivRem(_panY, Grain);
+        UI.MapWindow.MapViewer.SceneX -= stepsX * Grain;
+        UI.MapWindow.MapViewer.SceneY -= stepsY * Grain;
+        UI.ScannerWindow.Scanner.SetTLeft((UI.MapWindow.MapViewer.SceneX / 32) - 6);
+        UI.ScannerWindow.Scanner.SetTTop((UI.MapWindow.MapViewer.SceneY / 32) - 6);
+    }
+
+    // The on-screen keyboard opens for a click in a text field, not for a field that a dialog
+    // focuses by itself, and closes when the field loses the focus or its window closes.
+    private void ShowTextInput(int x, int y)
+    {
+        if (UI.General.Manager.FocusedTextField() is { Window: { } window } field)
+        {
+            int left = window.AbsoluteLeft + field.WinLeft, top = window.AbsoluteTop + field.WinTop;
+            if (x >= left && x < left + field.WinWidth && y >= top && y < top + field.WinHeight)
+            {
+                _host.ShowTextInput(top, bottom: top + field.WinHeight);
+            }
+        }
+    }
+
     public void MouseDown(MouseButton button, ShiftStates shift, int x, int y)
     {
         Display.MouseButtons = shift;
@@ -567,6 +624,10 @@ public sealed class MainForm : IGameHost, IDisplayEvents, IDisposable
         try
         {
             UI.General.Manager.CheckMouseUp(button, shift, x, y);
+            if (button == MouseButton.Left)
+            {
+                ShowTextInput(x, y);
+            }
         }
         finally
         {

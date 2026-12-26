@@ -51,7 +51,7 @@ public class AIGroupProductionControl : AIGroupTask
     // The constructor makes it. Only a disposed control has none, and a reader that asks for that state reads the
     // nullable twin.
     [AllowNull]
-    public AIGroupUnitProductionList Productions { get => field!; private set; }
+    public AIGroupUnitProductionList Productions { get; private set; }
     public AIGroupUnitProductionList? ProductionsOrNull => Productions;
 
     // The constructor makes it, and only Dispose drops it, so the readers below read on.
@@ -80,11 +80,13 @@ public class AIGroupProductionControl : AIGroupTask
     public override void Dispose()
     {
         // A task whose constructor threw is released half built, so this test is live.
-        ProductionsOrNull?.Dispose();
+        TeardownSequence teardown = new();
+        teardown.Step("productions", step: () => ProductionsOrNull?.Dispose());
         Productions = null;
-        _producibleUnits?.Dispose();
+        teardown.Step("producible units", step: () => _producibleUnits?.Dispose());
         _producibleUnits = null;
-        base.Dispose();
+        teardown.Step("production control", step: base.Dispose);
+        teardown.Finish();
     }
 
     // AIGroup.pas:2471

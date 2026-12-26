@@ -11,7 +11,6 @@ using Aow.Game.Draw;
 using Aow.Game.Draw.Animations;
 using Aow.Game.Draw.Images;
 using Aow.Game.Events;
-using Aow.Game.Host;
 using Aow.Game.Magic.Abilities;
 using Aow.Game.Magic.Spells;
 using Aow.Game.Net;
@@ -845,9 +844,9 @@ public sealed class StormFinish676Tests(ITestOutputHelper output)
         Sample sound = Sample.Create(data);
         CombatAbilityRangedTokenEvent tokenEvent = new(null) { Holder = form.UI.Engine.StrategicMap };
         Sound(tokenEvent) = sound;
-        Assert.Contains(sound, collection: AudioHost.SampleList!);
+        Assert.Contains(sound, collection: AudioHost.SampleList);
         _ = tokenEvent.Release();
-        bool isPlaying = AudioHost.SampleList!.Contains(sound);
+        bool isPlaying = AudioHost.SampleList.Contains(sound);
         _ = report.AppendLine($"sound after the event: {isPlaying}");
         Assert.False(isPlaying);
     });
@@ -1328,7 +1327,7 @@ public sealed class StormFinish676Tests(ITestOutputHelper output)
             using MainForm form = MainForm.Create(display, argument: InstalledSave.Stage(user.FullName), mute: true, audioOutput: false);
             LegacyApplication.MessageHandler = text => report.AppendLine($"message: {text}");
             Run(form, count: 10);
-            HeadlessHooks.SuppressAI = true;
+            form.UI.Engine.Hooks.SuppressAI = true;
             form.UI.NewTurnDialog.Window.Visible = false;
             Run(form, count: 5);
             play(form, report);

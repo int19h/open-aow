@@ -195,13 +195,11 @@ public partial class ArmyCombatMoveTokenEvent(CustomNode? owner) : MoveArmyToken
             SendCombatAnswer(request.AttackerPlayer, isBattleWanted: _combatType != CombatType.None);
             if (_combatType != CombatType.None)
             {
-                ArmyHexSprite? armyHexSprite = ArmyHexSprite;
-                int selection = Selection;
                 // The request that starts a new move names its army.
-                bool isStored = request.ArmyId!.RetrieveArmy(ref armyHexSprite, ref selection);
-                ArmyHexSprite = armyHexSprite;
-                Selection = selection;
-                if (isStored)
+                (ArmyHexSprite Sprite, int Selection)? army = request.ArmyId!.RetrieveArmy();
+                ArmyHexSprite = army?.Sprite;
+                Selection = army?.Selection ?? 0;
+                if (ArmyHexSprite is not null)
                 {
                     while (Path.Count > 2)
                     {
@@ -213,7 +211,7 @@ public partial class ArmyCombatMoveTokenEvent(CustomNode? owner) : MoveArmyToken
                         Path.List[1] = Path.List[1] with { MoveCost = 0 };
                     }
 
-                    ArmyCombatMoveTokenEvent move = ArmyHexSprite.CreateArmyCombatMoveTokenEvent(ArmyHexSprite, selection: Selection, path: Path, mode: ArmyMoveModes.None);
+                    ArmyCombatMoveTokenEvent? move = ArmyHexSprite.CreateArmyCombatMoveTokenEvent(ArmyHexSprite, selection: Selection, path: Path, mode: ArmyMoveModes.None);
                     if (move is not null)
                     {
                         RefCountedInitialization.HandOffAndRelease(move, handOff: () =>
@@ -830,9 +828,15 @@ public partial class ArmyCombatMoveTokenEvent(CustomNode? owner) : MoveArmyToken
             }
 
             GetEngine().StrategicMap.SynchronizeBegin();
-            // The battle creates its logbook in its constructor.
-            DistributeCombatEvent(combat.Logbook!, execute: false);
-            GetEngine().StrategicMap.SynchronizeEnd();
+            try
+            {
+                // The battle creates its logbook in its constructor.
+                DistributeCombatEvent(combat.Logbook, execute: false);
+            }
+            finally
+            {
+                GetEngine().StrategicMap.SynchronizeEnd();
+            }
         }
     }
 

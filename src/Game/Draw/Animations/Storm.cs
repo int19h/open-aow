@@ -1,4 +1,3 @@
-#nullable disable warnings // Enabled before the stage 1 annotations of issue 315.
 // Translated from Storms.pas.
 using Aow.Engine.Nodes;
 using Aow.Game.Combat;
@@ -11,7 +10,7 @@ using Aow.Rtl;
 namespace Aow.Game.Draw.Animations;
 
 // player
-public class Storm(CustomNode owner) : Animation(owner)
+public class Storm(CustomNode? owner) : Animation(owner)
 {
     public PlayerId? Player { get; private set; } = PlayerId.Independent;
 
@@ -33,7 +32,7 @@ public class Storm(CustomNode owner) : Animation(owner)
     {
         Player = player;
         AnimationLevel = 28;
-        StrategicMap map = StrategicMap.Current;
+        StrategicMap map = GetEngine().StrategicMap;
         map.LockExecuteEventLog();
         _lockedMap = map;
         map.MapDestroying += EndWithMap;
@@ -81,7 +80,7 @@ public class Storm(CustomNode owner) : Animation(owner)
     public void ShowTargetSelection(TargetSelectionControl selection, int hexNumber, int x, int y, in LockedSurface lockedSurface)
     {
         hexNumber = HexGeometry.HexNumberToRadius(hexNumber);
-        int intensity = (Math.Abs(((StrategicMap.Current.Frame + hexNumber) % 9) - 4) * 20) + 20;
+        int intensity = (Math.Abs(((GetEngine().StrategicMap.Frame + hexNumber) % 9) - 4) * 20) + 20;
         BlendTable lookupTable = GraphicsState.IntensityBlendTable.GetLookupTables(intensity);
         ImageDraw.Required(selection.ImageLibrary, index: 0).ShowBlended(x - 8, y, lockedSurface, table: lookupTable);
     }
@@ -89,7 +88,7 @@ public class Storm(CustomNode owner) : Animation(owner)
     // Storms.pas:242
     public bool GetBestTarget(PlayerId? player, int x, int y, int mapLevel, int range, out MapCoordinate target, out StormDamageInfo info)
     {
-        GameEngine engine = GetEngine()!;
+        GameEngine engine = GetEngine();
         MapLevel level = engine.StrategicMap.MapContainer.MapLevels[mapLevel];
         target = MapCoordinate.None;
         bool result = false;
@@ -100,7 +99,7 @@ public class Storm(CustomNode owner) : Animation(owner)
         {
             if (walk.X >= 0 && walk.Y >= 0 && walk.X < level.Width && walk.Y < level.Height)
             {
-                ArmyHexSprite armyHexSprite = level.Field[walk.X, walk.Y].GetArmyHexSprite();
+                ArmyHexSprite? armyHexSprite = level.Field[walk.X, walk.Y].GetArmyHexSprite();
                 if (armyHexSprite is not null && armyHexSprite.Army.Player != PlayerId.Independent && AbilityRules.ValidAttackRelation(player, independentRelation: 0, targetPlayer: armyHexSprite.Army.Player, targetRace: 0, engine: engine))
                 {
                     candidate = GetTargetDamageInfo(player, walk.X.TruncateToSByte(), walk.Y.TruncateToSByte(), mapLevel: mapLevel.TruncateToSByte(), info: candidate);

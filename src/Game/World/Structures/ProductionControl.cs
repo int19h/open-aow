@@ -156,14 +156,14 @@ public partial class ProductionControl : EngineObject
     // Structur.PAS:392
     public virtual bool ExecuteProduction(ProductionItem item)
     {
-        string reason = "";
-        if (CanExecuteProduction(item, ref reason))
+        if (CanExecuteProduction(item).IsAllowed)
         {
-            BeginUpdate();
-            ExecuteCancelProduction();
-            Status = ProductionControlStatus.Waiting;
-            item.Order.Execute(this);
-            EndUpdate();
+            using (BeginUpdate())
+            {
+                ExecuteCancelProduction();
+                Status = ProductionControlStatus.Waiting;
+                item.Order.Execute(this);
+            }
             item.Order.Executed(this);
             return true;
         }
@@ -177,21 +177,19 @@ public partial class ProductionControl : EngineObject
     // Structur.PAS:450
     public virtual void ExecuteAddProduction(ProductionItem item)
     {
-        BeginUpdate();
+        using HeldLock update = BeginUpdate();
         ProductionItem newItem = item.Copy<ProductionItem>(GetEngine());
         newItem.SetOwner(Queue);
         if (Queue.Count == 1)
         {
             _ = ExecuteProduction(newItem);
         }
-
-        EndUpdate();
     }
 
     // Structur.PAS:461
     public virtual void ExecuteDeleteProduction(int index)
     {
-        BeginUpdate();
+        using HeldLock update = BeginUpdate();
         if (index == 0)
         {
             ExecuteCancelProduction();
@@ -209,17 +207,14 @@ public partial class ProductionControl : EngineObject
         {
             Queue.GetItemOrNull(index)?.Dispose();
         }
-
-        EndUpdate();
     }
 
     // Structur.PAS:475
     public virtual void ExecuteDeleteProductions()
     {
-        BeginUpdate();
+        using HeldLock update = BeginUpdate();
         ExecuteCancelProduction();
         Queue.Clear();
-        EndUpdate();
     }
 
     // Structur.PAS:514
@@ -228,15 +223,17 @@ public partial class ProductionControl : EngineObject
         switch (tokenEvent.Command)
         {
             case 0:
-                BeginUpdate();
-                if (!tokenEvent.Queue)
+                using (BeginUpdate())
                 {
-                    ExecuteDeleteProductions();
+                    if (!tokenEvent.Queue)
+                    {
+                        ExecuteDeleteProductions();
+                    }
+
+                    // This command carries the item to add.
+                    ExecuteAddProduction(tokenEvent.Item!);
                 }
 
-                // This command carries the item to add.
-                ExecuteAddProduction(tokenEvent.Item!);
-                EndUpdate();
                 break;
             case 1:
                 ExecuteDeleteProduction(tokenEvent.Index);
@@ -403,7 +400,7 @@ public partial class ProductionControl : EngineObject
     }
 
     // Structur.PAS:361
-    public virtual bool CanExecuteProduction(ProductionItem item, ref string reason) => item.Order.CanExecute(this, ref reason);
+    public virtual Verdict CanExecuteProduction(ProductionItem item) => item.Order.CanExecute(this);
 
     // Structur.PAS:710
     public virtual bool DeleteProduction(int index)
@@ -548,25 +545,15 @@ public partial class ProductionControl : EngineObject
     }
 
     // Structur.PAS:660
-    public virtual bool CanResearchUnit(int index, bool queue, ref string reason)
-    {
-        if (!queue || Queue.IndexOf(new ResearchSpell(index)) == -1)
-        {
-            return true;
-        }
-        else
-        {
-            reason = AbilityRules.TranslateResourceString(GetEngine(), S: s_actionAlreadyQueuedText);
-        }
-
-        return false;
-    }
+    public virtual Verdict CanResearchUnit(int index, bool queue)
+        => !queue || Queue.IndexOf(new ResearchSpell(index)) == -1
+            ? Verdict.Allow
+            : new Verdict.Refused(AbilityRules.TranslateResourceString(GetEngine(), S: s_actionAlreadyQueuedText));
 
     // Structur.PAS:670
     public virtual bool ResearchUnit(int index, bool queue)
     {
-        string reason = "";
-        bool canResearch = CanResearchUnit(index, queue, ref reason);
+        bool canResearch = CanResearchUnit(index, queue).IsAllowed;
         if (canResearch)
         {
             sbyte playerNumber = (sbyte)PlayerIdExtensions.ToOriginal(GetPlayer());
@@ -598,10 +585,14 @@ public partial class ProductionControl : EngineObject
     }
 
     // Structur.PAS:210
-    public void BeginUpdate() => UpdateCount += 1;
+    public HeldLock BeginUpdate()
+    {
+        UpdateCount += 1;
+        return new HeldLock("production update", release: EndUpdate);
+    }
 
     // Structur.PAS:213
-    public void EndUpdate()
+    private void EndUpdate()
     {
         UpdateCount -= 1;
         if (UpdateCount == 0)
@@ -677,7 +668,7 @@ public partial class ProductionControl : EngineObject
         }
         if (canRetry)
         {
-            if (CanExecuteProduction(Queue.GetItem(0), ref reason))
+            if (CanExecuteProduction(Queue.GetItem(0)).IsAllowedElse(ref reason))
             {
                 ProductionTokenEvent tokenEvent = CreateProductionTokenEvent();
                 RefCountedInitialization.HandOffAndRelease(tokenEvent, handOff: () =>
@@ -730,7 +721,7 @@ public partial class ProductionControl : EngineObject
     // Structur.PAS:793
     public void ProductionDone()
     {
-        BeginUpdate();
+        using HeldLock update = BeginUpdate();
         if (LoopQueue && LoopableProduction(Queue.GetItem(0)))
         {
             int count = Queue.Count;
@@ -758,8 +749,6 @@ public partial class ProductionControl : EngineObject
 
             Status = ProductionControlStatus.Idle;
         }
-
-        EndUpdate();
     }
 
     private readonly record struct ResearchProduction(int ProductionIndex, int Priority);

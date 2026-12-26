@@ -6,7 +6,6 @@ using Aow.Formats.Tree;
 using Aow.Game.AI.Groups;
 using Aow.Game.Combat;
 using Aow.Game.Draw;
-using Aow.Game.Host;
 using Aow.Game.Magic.Abilities;
 using Aow.Game.Net;
 using Aow.Game.Session;
@@ -36,7 +35,7 @@ public class MoveArmyTokenEvent(CustomNode? owner) : MoveTokenEvent(owner)
     // that, for a rejected move and after the army left its field, for which a reader asks
     // ArmyHexSpriteOrNull.
     [AllowNull]
-    public ArmyHexSprite ArmyHexSprite { get => field!; protected set; }
+    public ArmyHexSprite ArmyHexSprite { get; protected set; }
     public ArmyHexSprite? ArmyHexSpriteOrNull => ArmyHexSprite;
 
     private PlayerId? _player = PlayerId.Independent;
@@ -132,7 +131,7 @@ public class MoveArmyTokenEvent(CustomNode? owner) : MoveTokenEvent(owner)
                     // A human move is checked on explored terrain only. A CPU move is not. A driven
                     // human is checked the way a CPU seat is.
                     StrategicMap strategicMap = GetEngine().StrategicMap;
-                    if (!HeadlessHooks.HandSeatToAI(strategicMap.Players.GetPlayers(ArmyHexSprite.Army.Player).PlayerType) && strategicMap.ExplorationEnabled)
+                    if (!GetEngine().Hooks.HandSeatToAI(strategicMap.Players.GetPlayers(ArmyHexSprite.Army.Player).PlayerType) && strategicMap.ExplorationEnabled)
                     {
                         settings.Mode |= MoveModes.ExploredTerrainOnly;
                     }
@@ -159,9 +158,9 @@ public class MoveArmyTokenEvent(CustomNode? owner) : MoveTokenEvent(owner)
         // A rejected CPU move invalidates the executor so the group picks another. A driven human
         // does the same. A human who plays the turn leaves the executor alone.
         // The player creates the executor with its AI control.
-        if (!result && HeadlessHooks.HandSeatToAI(GetEngine().StrategicMap.Players.GetPlayers(_player).PlayerType) && GetEngine().StrategicMap.Players.GetPlayers(_player).AIControl.MoveExecutor!.Status == AIMoveExecutorStatus.Busy)
+        if (!result && GetEngine().Hooks.HandSeatToAI(GetEngine().StrategicMap.Players.GetPlayers(_player).PlayerType) && GetEngine().StrategicMap.Players.GetPlayers(_player).AIControl.MoveExecutor.Status == AIMoveExecutorStatus.Busy)
         {
-            GetEngine().StrategicMap.Players.GetPlayers(_player).AIControl.MoveExecutor!.InvalidateMove(ArmyHexSpriteOrNull, Selection);
+            GetEngine().StrategicMap.Players.GetPlayers(_player).AIControl.MoveExecutor.InvalidateMove(ArmyHexSpriteOrNull, Selection);
         }
 
         return result;
@@ -178,12 +177,21 @@ public class MoveArmyTokenEvent(CustomNode? owner) : MoveTokenEvent(owner)
         if (Selection != validateSelection)
         {
             ArmyHexSprite armyHexSprite = new(null) { Holder = CreationHolder() };
-            armyHexSprite.Army.SetPlayer(ArmyHexSprite.Army.Player);
-            _ = armyHexSprite.Army.AddUnitSelection(ArmyHexSprite.Army.Units, Selection);
-            PathStep stepForLevel = Path[last];
-            PathStep stepForY = Path[last];
-            PathStep stepForX = Path[last];
-            _ = armyHexSprite.PlacePrivate(GetEngine().StrategicMap.MapContainer, stepForX.Location.X, stepForY.Location.Y, hexLevel: stepForLevel.Location.MapLevel);
+            try
+            {
+                armyHexSprite.Army.SetPlayer(ArmyHexSprite.Army.Player);
+                _ = armyHexSprite.Army.AddUnitSelection(ArmyHexSprite.Army.Units, Selection);
+                PathStep stepForLevel = Path[last];
+                PathStep stepForY = Path[last];
+                PathStep stepForX = Path[last];
+                _ = armyHexSprite.PlacePrivate(GetEngine().StrategicMap.MapContainer, stepForX.Location.X, stepForY.Location.Y, hexLevel: stepForLevel.Location.MapLevel);
+            }
+            catch
+            {
+                armyHexSprite.GiveUnitsBack(ArmyHexSprite.Army);
+                throw;
+            }
+
             ArmyHexSprite.Army.ResetDestinationPosition();
             if (ArmyHexSprite.GetSelected())
             {
@@ -269,7 +277,7 @@ public class MoveArmyTokenEvent(CustomNode? owner) : MoveTokenEvent(owner)
     // The army on the hex of this one that does not move.
     private ArmyHexSprite? FindRestingArmy()
     {
-        MapField field = ArmyHexSprite.Owner!;
+        MapField field = ArmyHexSprite.Owner;
         ArmyHexSprite.SetOwner(null);
         ArmyHexSprite? restingArmyHexSprite = GetNoneMovingArmyHexSprite(field);
         ArmyHexSprite.SetOwner(field);

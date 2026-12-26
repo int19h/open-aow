@@ -20,7 +20,7 @@ public class BlessedEnchantment : UnitEnchantmentAbility
     {
         // { Original assumes the ability data and enchantment exist. }
         UnitEnchantmentAbilityData unitEnchantmentAbilityData = owner.GetAbilityData<UnitEnchantmentAbilityData>(AbilityId);
-        return unitEnchantmentAbilityData.Enchantment.Source == Enchantment.LifeMasterySource
+        return unitEnchantmentAbilityData.Enchantment.Source == Enchantment.MasterySource
             ? AbilityRules.TranslateResourceString(GetEngine(), S: GameText.LifeMasteryText)
             : base.GetSourceName(owner);
     }

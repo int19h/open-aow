@@ -1,4 +1,3 @@
-#nullable disable warnings // Enabled before the stage 1 annotations of issue 315.
 using Aow.Game.Draw;
 using Aow.Game.Draw.Images;
 using LibraryImage = Aow.Game.Draw.Images.LibraryImage;
@@ -17,7 +16,7 @@ public sealed class GraphicsArrayTests
     [Fact]
     public void LibraryItemsGrowInBlocksOfEightAndShift()
     {
-        using ImageLibrary library = new(null!);
+        using ImageLibrary library = new(null);
         library.SetImageReference(0, reference: 5);
         Assert.Equal(1, library.Count);
         Assert.Equal(7, library.Capacity);

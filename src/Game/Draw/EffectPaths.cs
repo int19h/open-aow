@@ -1,11 +1,8 @@
-#nullable disable warnings
 using Aow.Game.Combat;
 
 using Aow.Game.World.Map;
 
 using Aow.Game.World.Terrain;
-
-using Aow.Rtl;
 
 using static Aow.Rtl.DelphiRounding;
 
@@ -76,7 +73,7 @@ internal static class EffectPaths
         while (!(total >= 360));
     }
 
-    internal static void MakeLightningPath(int startX, int startY, int endX, int endY, Point3DList list)
+    internal static void MakeLightningPath(int startX, int startY, int endX, int endY, Point3DList list, GameEngine engine)
     {
         int previousX = startX;
         int previousY = startY;
@@ -84,11 +81,11 @@ internal static class EffectPaths
         float segmentAngle = angle;
         int length = Round(Math.Sqrt(((endX - startX) * (endX - startX)) + ((endY - startY) * (endY - startY))));
         int distance = 0;
-        int segmentLength = DelphiRandom.Random(15) + 5;
+        int segmentLength = engine.Random.Next(15) + 5;
         while (distance + segmentLength < length)
         {
             // The jitter changes the projected segment, the loop count and the later draw count.
-            segmentAngle = (double)segmentAngle > angle ? (float)((double)angle - double.DegreesToRadians(DelphiRandom.Random(40) + 40)) : (float)((double)angle + double.DegreesToRadians(DelphiRandom.Random(40) + 40));
+            segmentAngle = (double)segmentAngle > angle ? (float)((double)angle - double.DegreesToRadians(engine.Random.Next(40) + 40)) : (float)((double)angle + double.DegreesToRadians(engine.Random.Next(40) + 40));
 
             double lineCosine = Math.Cos(angle);
             double segmentCosine = Math.Cos(segmentAngle);
@@ -101,7 +98,7 @@ internal static class EffectPaths
             previousY = nextY;
             segmentLength = Math.Abs(Round((double)Math.Cos((double)segmentAngle - angle) * segmentLength));
             distance += segmentLength;
-            segmentLength = DelphiRandom.Random(15) + 5;
+            segmentLength = engine.Random.Next(15) + 5;
         }
 
         MakeLinePath(previousX, previousY, endX, endY, steps: length - distance, list);
@@ -175,22 +172,24 @@ internal static class EffectPaths
         return result;
     }
 
-    internal static void CreateFire(int chance, int hexX, int hexY, GameEngine? engine)
+    internal static void CreateFire(int chance, int hexX, int hexY, GameEngine engine)
     {
-        if (CombatMap.Current.MapContainer.GetMapLevel(0).GetField(hexX, hexY).TerrainNumber != TerrainType.Border.ToOriginal())
+        CombatMap combatMap = engine.CombatMap;
+        if (combatMap.MapContainer.GetMapLevel(0).GetField(hexX, hexY).TerrainNumber != TerrainType.Border.ToOriginal())
         {
-            if (CombatMap.Current.MapContainer.GetMapLevel(0).GetField(hexX, hexY).FindOwnedChild(CombatFire.ClassId) is null)
+            if (combatMap.MapContainer.GetMapLevel(0).GetField(hexX, hexY).FindOwnedChild(CombatFire.ClassId) is null)
             {
-                if (StrategicMap.Current.Random(100) < chance)
+                if (engine.StrategicMap.Random(100) < chance)
                 {
                     bool canBurn = false;
-                    if (CombatMap.Current.MapContainer.GetMapLevel(0).GetField(hexX, hexY).GetDecorationType() is 9 or 1 or 2 or 3)
+                    if (engine.CombatMap.MapContainer.GetMapLevel(0).GetField(hexX, hexY).GetDecorationType() is 9 or 1 or 2 or 3)
                     {
                         canBurn = true;
                     }
                     else
                     {
-                        CombatImageLibraryTerrain terrain = CombatMap.Current.MapContainer.GetMapLevel(0).GetField(hexX, hexY).FindOwnedChild<CombatImageLibraryTerrain>(CombatImageLibraryTerrain.ClassId);
+                        CombatMap engineCombatMap = engine.CombatMap;
+                        CombatImageLibraryTerrain? terrain = engineCombatMap.MapContainer.GetMapLevel(0).GetField(hexX, hexY).FindOwnedChild<CombatImageLibraryTerrain>(CombatImageLibraryTerrain.ClassId);
                         if (terrain is not null)
                         {
                             if (terrain.BurnValue > 0)
@@ -199,7 +198,7 @@ internal static class EffectPaths
                             }
                         }
 
-                        CityWall wall = CombatMap.Current.MapContainer.GetMapLevel(0).GetField(hexX, hexY).FindOwnedChild<CityWall>(CityWall.ClassId);
+                        CityWall? wall = engineCombatMap.MapContainer.GetMapLevel(0).GetField(hexX, hexY).FindOwnedChild<CityWall>(CityWall.ClassId);
                         if (wall is not null)
                         {
                             if (wall.WallType == 1)
@@ -215,9 +214,9 @@ internal static class EffectPaths
                     if (canBurn)
                     {
                         CombatFire fire = new(null) { Holder = engine };
-                        if (!CombatMap.Current.PlaceHex(fire, hexX, hexY, L: 0))
+                        if (!engine.CombatMap.PlaceHex(fire, hexX, hexY, L: 0))
                         {
-                            fire?.Dispose();
+                            fire.Dispose();
                         }
                     }
                 }

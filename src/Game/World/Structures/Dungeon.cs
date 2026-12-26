@@ -14,7 +14,6 @@ using Aow.Game.Session;
 using Aow.Game.Units;
 using Aow.Game.World.Map;
 using static Aow.Rtl.DelphiFormat;
-using static Aow.Rtl.DelphiRandom;
 
 namespace Aow.Game.World.Structures;
 
@@ -170,14 +169,13 @@ public partial class Dungeon : ExplorationSite
     // Dungeon.pas:156
     public void GeneratePrisoners()
     {
-        RandSeed = GetEngine().StrategicMap.DefendersSeed;
+        GetEngine().Random.Seed = GetEngine().StrategicMap.DefendersSeed;
         if (_prisonersMode == DungeonPrisonersMode.Random)
         {
-            _prisonersMode = (DungeonPrisonersMode)(Random(3) + 1);
+            _prisonersMode = (DungeonPrisonersMode)(GetEngine().Random.Next(3) + 1);
         }
 
-        int collectionIndex = GetResource<Resource>().PrisonerCollections.GetRandomCollection();
-        if (collectionIndex != -1)
+        if (GetResource<Resource>().PrisonerCollections.GetRandomCollection(GetEngine().Random) is { } collectionIndex)
         {
             UnitIndexList list = new();
             UnitIndexListCollection collections = GetResource<Resource>().PrisonerCollections;
@@ -247,12 +245,20 @@ public partial class Dungeon : ExplorationSite
             EventLog.DistributeLocationEventLog(y: HexY, level: HexLevel, log: armyLog, player: null, x: HexX, execute: false);
         });
         ArmyHexSprite armyHexSprite = new(null) { Holder = CreationHolder() };
-        using (armyHexSprite.Army.BeginUpdate())
+        try
         {
-            armyHexSprite.Army.SetPlayer(player);
-            _ = armyHexSprite.Army.AddUnits(Prisoners.Units);
-            _ = armyHexSprite.Place(mapLevel: HexLevel, y: HexY, x: HexX, mode: ArmyPlaceModes.Safe | ArmyPlaceModes.ScanArea);
-            armyHexSprite.Activate();
+            using (armyHexSprite.Army.BeginUpdate())
+            {
+                armyHexSprite.Army.SetPlayer(player);
+                _ = armyHexSprite.Army.AddUnits(Prisoners.Units);
+                _ = armyHexSprite.Place(mapLevel: HexLevel, y: HexY, x: HexX, mode: ArmyPlaceModes.Safe | ArmyPlaceModes.ScanArea);
+                armyHexSprite.Activate();
+            }
+        }
+        catch when (armyHexSprite.OwnerOrNull is null && armyHexSprite.ArmyOrNull is not null)
+        {
+            armyHexSprite.GiveUnitsBack(Prisoners);
+            throw;
         }
     }
 

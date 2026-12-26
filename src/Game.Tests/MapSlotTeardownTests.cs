@@ -1,5 +1,4 @@
 using System.Diagnostics.CodeAnalysis;
-using System.Reflection;
 using Aow.Engine;
 using Aow.Engine.Nodes;
 using Aow.Formats;
@@ -9,7 +8,6 @@ using Aow.Game.Combat;
 using Aow.Game.Commands;
 using Aow.Game.Draw;
 using Aow.Game.Events;
-using Aow.Game.Host;
 using Aow.Game.Magic.Abilities;
 using Aow.Game.Session;
 using Aow.Game.Units;
@@ -104,7 +102,6 @@ public sealed class MapSlotTeardownTests : IDisposable
             spare = new CombatMap(owner: null, holder: Engine);
             CombatMap thrownCombat = Assert.IsType<CombatMap>(thrown);
             Engine.CombatMap = thrownCombat;
-            CombatMap.Current = thrownCombat;
             RequireEmptySlotThenLoad(thrown, message: "exception occurred during CloseHSM", next: next, release: () => Engine.InstallReadMap(spare));
         }
         finally
@@ -178,8 +175,7 @@ public sealed class MapSlotTeardownTests : IDisposable
         {
             Engine.NewCampaign(campaignClass.ClassId);
             thrown = Engine.Campaign ?? throw new InvalidOperationException("NewCampaign installed no campaign.");
-            FieldInfo streamField = MemberNames.Field(typeof(Campaign), name: "Stream") ?? throw new InvalidOperationException("Campaign.Stream has no backing field.");
-            streamField.SetValue(thrown, value: new ThrowOnceStream());
+            new ThrowOnceScenario(null) { Holder = Engine }.SetOwner(thrown.Scenarios);
             InvalidOperationException error = Assert.Throws<InvalidOperationException>(Engine.CloseCampaign);
             Assert.Equal("dispose failed", error.Message);
             // The base keeps the half-disposed campaign, because the dispose throw skips the clear.
@@ -197,7 +193,8 @@ public sealed class MapSlotTeardownTests : IDisposable
             else if (thrown is not null)
             {
                 Engine.CloseCampaign();
-                thrown.Dispose();
+                // The throw stopped the first dispose at the scenarios.
+                thrown.Scenarios.Dispose();
             }
 
             if (registeredHere)
@@ -234,7 +231,6 @@ public sealed class MapSlotTeardownTests : IDisposable
             // The base keeps the field, the combat pointers and the owner, so the next battle returns at once.
             Assert.Null(world.CombatMap);
             Assert.Null(Engine.CombatMap);
-            Assert.Null(CombatMap.Current);
             Assert.Null(thrown.Owner);
             bool started = world.InitializeCombatMap(null!, fileName: "battle.ohsm");
             Assert.True(started);
@@ -358,7 +354,10 @@ public sealed class MapSlotTeardownTests : IDisposable
             mapScope = EngineFixture.UseMap(world);
             thrown = world.CreateCombat(FastBattle.ClassId);
             thrown.Status |= CombatStatuses.Activated;
-            thrown.CombatData.AddObject(new ThrowOnceObject(owner: null));
+            ThrowOnceObject thrower = new(owner: null);
+            thrown.CombatData.AddObject(thrower);
+            // The battle passes over an object that never joined it (deviations.md section 260).
+            thrower.Initialize(thrown);
             InvalidOperationException error = Assert.Throws<InvalidOperationException>(world.DestroyCombat);
             Assert.Equal("deactivate failed", error.Message);
             // The base keeps the battle, so the next CreateCombat throws Combat already created.
@@ -380,7 +379,7 @@ public sealed class MapSlotTeardownTests : IDisposable
     }
 
     [Fact]
-    public void DisposingAnOlderCombatMapLeavesTheNewerMapInBothPointers()
+    public void DisposingAnOlderCombatMapLeavesTheNewerMapInTheSlot()
     {
         CombatMap? previousCombat = Engine.CombatMap;
         CombatMap? newer = null;
@@ -389,8 +388,6 @@ public sealed class MapSlotTeardownTests : IDisposable
             CombatMap older = new(owner: null, holder: Engine);
             newer = new CombatMap(owner: null, holder: Engine);
             older.Dispose();
-            // The base clears the static even though the newer map holds it.
-            Assert.Same(newer, CombatMap.Current);
             Assert.Same(newer, Engine.CombatMap);
         }
         finally
@@ -555,7 +552,6 @@ public sealed class MapSlotTeardownTests : IDisposable
         // The base keeps the half-disposed map in the hex slot, the combat pointers and the child list.
         Assert.Null(Engine.HexSpriteMap);
         Assert.Null(Engine.CombatMap);
-        Assert.Null(CombatMap.Current);
         Assert.Null(thrown.Owner);
         Engine.LoadHsm(next, edit: true, progress: null, profile: GameProfile.TacticalMap);
         Assert.NotSame(thrown, Engine.HexSpriteMap);
@@ -599,19 +595,19 @@ public sealed class MapSlotTeardownTests : IDisposable
 
     private static GameEngine Engine => EngineFixture.Engine;
 
-    private sealed class ThrowOnceStream : MemoryStream
+    private sealed class ThrowOnceScenario(CustomNode? owner) : CampaignScenario(owner)
     {
         private bool _armed = true;
 
-        protected override void Dispose(bool disposing)
+        public override void Dispose()
         {
-            if (_armed && disposing)
+            if (_armed)
             {
                 _armed = false;
                 throw new InvalidOperationException("dispose failed");
             }
 
-            base.Dispose(disposing);
+            base.Dispose();
         }
     }
 
@@ -785,7 +781,6 @@ public sealed class MapSlotTeardownTests : IDisposable
         private readonly IDisposable _restore;
         private readonly SoundSystem? _sound;
         private readonly bool _tactical;
-        private readonly bool _fixtureTactical;
         private readonly bool _synchronized;
         private bool _disposed;
 
@@ -795,13 +790,11 @@ public sealed class MapSlotTeardownTests : IDisposable
             Map = new StrategicMap(owner: null, holder: Engine);
             _restore = EngineFixture.UseMap(Map);
             _sound = AudioHost.SoundSystem;
-            _tactical = HeadlessHooks.Tactical;
-            _fixtureTactical = FrameFixtureInputs.Tactical;
+            _tactical = EngineFixture.Engine.Hooks.Tactical;
             try
             {
                 AudioHost.SoundSystem = null;
-                HeadlessHooks.Tactical = false;
-                FrameFixtureInputs.Tactical = false;
+                EngineFixture.Engine.Hooks.Tactical = false;
                 Map.Status |= HexSpriteMapStatuses.Activated;
                 Map.Day = 1;
                 Map.SetupPlayerControl(PlayMode.Turn, connection: PlayerConnectionType.Local);
@@ -932,8 +925,7 @@ public sealed class MapSlotTeardownTests : IDisposable
             finally
             {
                 AudioHost.SoundSystem = _sound;
-                HeadlessHooks.Tactical = _tactical;
-                FrameFixtureInputs.Tactical = _fixtureTactical;
+                EngineFixture.Engine.Hooks.Tactical = _tactical;
                 _restore.Dispose();
             }
         }
@@ -944,7 +936,7 @@ public sealed class MapSlotTeardownTests : IDisposable
             Army army = sprite.Army ?? throw new InvalidOperationException("The army is missing.");
             army.SetPlayer(player);
             Assert.True(army.AddUnit(new FixedTroop(owner: null) { Holder = Engine }));
-            MapContainer container = StrategicMap.Current?.MapContainer ?? throw new InvalidOperationException("The map has no container.");
+            MapContainer container = EngineFixture.Engine.StrategicMapOrNull?.MapContainer ?? throw new InvalidOperationException("The map has no container.");
             MapField field = container.GetField(x, y, level: 0);
             sprite.SetOwnerWithoutNotify(field);
             _ = field.AddHexSprite(sprite, hexNumber: 0);
@@ -983,28 +975,16 @@ public sealed class MapSlotTeardownTests : IDisposable
 
     private static JsonObject TacticalDocument()
     {
-        JsonArray rows = new();
-        for (int y = 0; y < 2; y++)
-        {
-            JsonArray row = new();
-            for (int x = 0; x < 3; x++)
-            {
-                _ = row.Add(new JsonObject().Add("FieldFlags", new JsonInteger((x * 10) + y + 1)));
-            }
-
-            _ = rows.Add(row);
-        }
-
         JsonObject level = new JsonObject()
-            .Add("$class", new JsonString("CombatMapLevel")).Add("$slot", new JsonInteger(0))
-            .Add("Width", new JsonInteger(3)).Add("Height", new JsonInteger(2)).Add("Fields", rows).Add("Children", new JsonArray());
+            .Add("$class", new JsonString("CombatMapLevel"))
+            .Add("Explored", LevelPictures.Explored(3, 2, static (x, y) => (x * 10) + y + 1));
         JsonObject container = new JsonObject()
-            .Add("$class", new JsonString("MapContainer")).Add("$slot", new JsonInteger(6))
-            .Add("Width", new JsonInteger(3)).Add("Height", new JsonInteger(2)).Add("LevelCount", new JsonInteger(1))
-            .Add("Children", new JsonArray().Add(level));
+            .Add("$class", new JsonString("MapContainer"))
+            .Add("Width", new JsonInteger(3)).Add("Height", new JsonInteger(2))
+            .Add("Levels", new JsonObject().Add("Surface", level));
         JsonObject root = new JsonObject()
             .Add("$class", new JsonString("CombatMap")).Add("ViewPixelX", new JsonInteger(12)).Add("ViewPixelY", new JsonInteger(8))
-            .Add("Children", new JsonArray().Add(container));
+            .Add("Map", container);
         return new JsonObject()
             .Add("$format", new JsonString(OwnFormat.FormatName)).Add("$version", new JsonInteger(OwnFormat.CurrentVersion)).Add("$kind", new JsonString("map"))
             .Add("$container", new JsonObject().Add("profile", new JsonString("tactical-hsm")).Add("compression", new JsonString("cfs")).Add("level", new JsonInteger(2)))

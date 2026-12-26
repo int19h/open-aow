@@ -311,6 +311,15 @@ public sealed class CombatUnitSelectionControl : MoveSelector
     {
         MoveSettings moveSettings = MoveSettingsList.GetMoveSettings(index);
         DelphiList<MovementHexSprite> movements = [];
+        // The marks stand on the map while the path is found. A path that fails takes them away too, because a mark
+        // that stays blocks its hex (deviations.md section 274).
+        using HeldLock marks = new("path marks", release: () =>
+        {
+            for (int i = 0, last = movements.Count - 1; i <= last; i++)
+            {
+                (movements[i] as IDisposable)?.Dispose();
+            }
+        });
         if (MoveSettingsList.GetCount() > 0)
         {
             for (int i = 0, last = MoveSettingsList.GetCount() - 1; i <= last; i++)
@@ -358,7 +367,7 @@ public sealed class CombatUnitSelectionControl : MoveSelector
         MoveControlSettings.Selection = 0;
         MoveControlSettings.SetDestinationPosition(x, y, mapLevel);
         _ = MoveControlSettings.MovePointTable;
-        unitHexSprite.Unit.Troop.CreateMovePointTable(out MovePointTable movePointTable);
+        MovePointTable movePointTable = unitHexSprite.Unit.Troop.CreateMovePointTable();
         MoveControlSettings.MovePointTable = movePointTable;
         Creator.GetEngine().CombatMap.MoveControl.ProcessMove(MoveControlSettings);
         MoveSettingsList.GetMoveSettings(index).Path.Assign(MoveControlSettings.Path);
@@ -401,11 +410,6 @@ public sealed class CombatUnitSelectionControl : MoveSelector
 
             moveSettings.PathMovePoints = moveSettings.Path.PositionToMovePoints(0);
             MoveControlSettings.Path.Clear();
-        }
-
-        for (int i = 0, last = movements.Count - 1; i <= last; i++)
-        {
-            (movements[i] as IDisposable)?.Dispose();
         }
     }
 
@@ -1367,7 +1371,7 @@ public sealed class CombatUnitSelectionControl : MoveSelector
         if (TacticalBattleUnitHexSprite is not null)
         {
             _ = MoveControlSettings.MovePointTable;
-            TacticalBattleUnitHexSprite.Unit.Troop.CreateMovePointTable(out MovePointTable movePointTable);
+            MovePointTable movePointTable = TacticalBattleUnitHexSprite.Unit.Troop.CreateMovePointTable();
             MoveControlSettings.MovePointTable = movePointTable;
         }
 

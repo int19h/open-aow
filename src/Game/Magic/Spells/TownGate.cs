@@ -33,17 +33,15 @@ public class TownGate : CityTargetSpell
     {
         // TownGate.CreateTokenEvent constructs TownGateTokenEvent.
         TownGateTokenEvent townGateEvent = (TownGateTokenEvent)tokenEvent;
-        int selection = default;
-        ArmyHexSprite? armyHexSprite = default;
         MapCoordinate location = source.GetLocation();
         int x = location.X;
         int y = location.Y;
         int mapLevel = location.MapLevel;
         // The validation of the event found the army by this id.
-        _ = townGateEvent.ArmyId!.RetrieveArmy(ref armyHexSprite, ref selection);
+        (ArmyHexSprite armyHexSprite, int selection) = townGateEvent.ArmyId!.RetrieveArmy()!.Value;
         StrategicMap strategicMap = GetEngine().StrategicMap;
         MapField field = strategicMap.MapContainer.GetFieldMapCoordinate(townGateEvent.TeleportLocation);
-        armyHexSprite!.Army.ResetDestinationPosition();
+        armyHexSprite.Army.ResetDestinationPosition();
         if (strategicMap.SelectedArmy.ArmyHexSprite == armyHexSprite)
         {
             strategicMap.SelectedArmy.Select(armyHexSprite);
@@ -55,9 +53,17 @@ public class TownGate : CityTargetSpell
         if (!isJoining && armyHexSprite.Army.ValidateSelection(selection) != armyHexSprite.Army.ValidateSelection(255))
         {
             ArmyHexSprite newArmyHexSprite = new(null) { Holder = CreationHolder() };
-            newArmyHexSprite.Army.SetPlayer(armyHexSprite.Army.Player);
-            _ = newArmyHexSprite.Army.AddUnitSelection(armyHexSprite.Army.Units, selection);
-            _ = GetEngine().StrategicMap.PlaceHex(newArmyHexSprite, townGateEvent.TeleportLocation.X, townGateEvent.TeleportLocation.Y, L: townGateEvent.TeleportLocation.MapLevel);
+            try
+            {
+                newArmyHexSprite.Army.SetPlayer(armyHexSprite.Army.Player);
+                _ = newArmyHexSprite.Army.AddUnitSelection(armyHexSprite.Army.Units, selection);
+                _ = GetEngine().StrategicMap.PlaceHex(newArmyHexSprite, townGateEvent.TeleportLocation.X, townGateEvent.TeleportLocation.Y, L: townGateEvent.TeleportLocation.MapLevel);
+            }
+            catch
+            {
+                newArmyHexSprite.GiveUnitsBack(armyHexSprite.Army);
+                throw;
+            }
         }
         else
         {

@@ -34,7 +34,7 @@ public class BurningAbility : DurationAbility
 
                 if (combatObject.AbilityOwner is Troop troop)
                 {
-                    if (HitChance.HitRole(4 - troop.GetResistance()))
+                    if (HitChance.HitRole(4 - troop.GetResistance(), engine: GetEngine()))
                     {
                         _ = combatObject.ExecuteDamage(1);
                     }

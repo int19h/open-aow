@@ -1,4 +1,5 @@
 using Aow.Formats.Json;
+using Aow.Formats.Mapping;
 using Aow.Formats.Schema;
 using Aow.Formats.Tree;
 
@@ -74,8 +75,16 @@ internal sealed partial class MapFieldsCodec
             : (TreeValue)new GridNode(width, height, fields);
     }
 
-    internal override JsonValue? WriteTree(TreeValue value, DocumentSite site)
+    internal override IReadOnlyList<string> DocumentMembers(SchemaClass ownerClass) => LevelDocument.Members(ownerClass);
+
+    internal override void WriteMembers(TreeValue? value, JsonObject json, Residue residue, DocumentSite site)
     {
+        if (value is null)
+        {
+            residue.AddAbsent(site.Property!.Name);
+            return;
+        }
+
         if (value is not GridNode grid)
         {
             throw site.Mismatch("Fields is a grid of fields.");
@@ -83,72 +92,23 @@ internal sealed partial class MapFieldsCodec
 
         int width = NodeDimension(site.Parent, name: "Width"), height = NodeDimension(site.Parent, name: "Height");
         CheckGrid(grid, width, height, (code, message, stated, constraint) => site.Fail(code, message, at: null, value: stated, constraint));
-        SchemaClass fieldClass = TreeFieldClass(site.Schema, site.OwnerClass, site.Property!);
-        JsonArray rows = new() { Layout = ArrayLayout.RowsOnLines };
-        for (int y = 0; y < height; y++)
-        {
-            JsonArray row = new();
-            for (int x = 0; x < width; x++)
-            {
-                _ = row.Add(DocumentBackend.WriteObject(grid.Fields[(y * width) + x], classValue: fieldClass, site: site.At(site.Path.Item(y).Item(x), element: false), created: false, slotted: false));
-            }
-
-            _ = rows.Add(row);
-        }
-        return rows;
+        new LevelWriter(grid, fieldClass: TreeFieldClass(site.Schema, site.OwnerClass, site.Property!), site).Write(json, residue);
     }
 
-    internal override TreeValue? ReadTree(JsonValue value, DocumentSite site)
+    internal override TreeValue? ReadMembers(JsonObject document, StoredResidue residue, DocumentSite site)
     {
-        int width = site.Owner is { } owner ? Dimension(owner, name: "Width") : 0;
-        int height = site.Owner is { } level ? Dimension(level, name: "Height") : 0;
-        if (value is not JsonArray rows)
+        if (residue.IsAbsent(site.Property!.Name) && !LevelDocument.Members(site.OwnerClass!).Any(name => document.Find(name) is not null))
         {
-            throw site.Mismatch("Fields is an array of rows.", at: value);
+            return null;
         }
 
-        if (rows.Items.Count != height)
-        {
-            throw site.Fail(Codes.Dimensions, message: $"Fields has {rows.Items.Count} rows and Height is {height}.", at: rows, value: Text(rows.Items.Count), constraint: $"{height} rows");
-        }
-
-        if (width < 0 || height < 0)
-        {
-            throw site.Fail(Codes.Dimensions, message: "The map dimensions are negative.", at: rows, value: $"{width} by {height}", constraint: "non-negative dimensions");
-        }
-
-        if ((long)width * height > site.Context.Limits.CollectionItems)
-        {
-            throw site.Fail(Codes.Limit, message: "The map has too many fields.", at: rows, value: Text((long)width * height));
-        }
-
-        SchemaClass fieldClass = TreeFieldClass(site.Schema, site.OwnerClass, site.Property!);
-        ObjectNode[] fields = new ObjectNode[width * height];
-        for (int y = 0; y < height; y++)
-        {
-            DocumentSite rowSite = site.At(site.Path.Item(y), element: false);
-            if (rows.Items[y] is not JsonArray row)
-            {
-                throw rowSite.Mismatch("A row is an array of fields.", at: rows.Items[y]);
-            }
-
-            if (row.Items.Count != width)
-            {
-                throw rowSite.Fail(Codes.Dimensions, message: $"Row {y} has {row.Items.Count} fields and Width is {width}.", at: row, value: Text(row.Items.Count), constraint: $"{width} fields");
-            }
-
-            for (int x = 0; x < width; x++)
-            {
-                DocumentSite fieldSite = site.At(site.Path.Item(y).Item(x), element: false);
-                if (row.Items[x] is not JsonObject field)
-                {
-                    throw fieldSite.Mismatch("A field is an object.", at: row.Items[x]);
-                }
-
-                fields[(y * width) + x] = DocumentBackend.ReadObject(field, classValue: fieldClass, site: fieldSite, created: false, slotted: false);
-            }
-        }
-        return new GridNode(width, height, fields);
+        int width = Dimension(site, name: "Width"), height = Dimension(site, name: "Height");
+        DocumentSite level = site.At(site.Holder!.Path, element: false);
+        return width < 0 || height < 0
+            ? throw level.Fail(Codes.Dimensions, message: "The map dimensions are negative.", at: document, value: $"{width} by {height}", constraint: "non-negative dimensions")
+            : (long)width * height > site.Context.Limits.CollectionItems
+            ? throw level.Fail(Codes.Limit, message: "The map has too many fields.", at: document, value: Text((long)width * height))
+            : new LevelReader(document, fieldClass: TreeFieldClass(site.Schema, site.OwnerClass, site.Property), width, height, site).Read();
     }
 
     private static void CheckGrid(GridNode grid, int width, int height, Func<string, string, string?, string?, ConversionException> fail)
@@ -183,14 +143,19 @@ internal sealed partial class CampaignMapCodec
 {
     internal override void WriteMemberImage(TreeValue value, EncodeContext context, ObjectWriter writer, ImageFrame frame)
     {
-        byte[] image = Image(value, (code, message) => context.Fail(code, message, at: null, frame.Path));
-        // An own document is not an image. A strict export refuses port-only state and names the member.
-        // A lossy export drops a member whose projection is drop and still refuses one with no projection.
-        if (IsOwnDocument(image))
+        (NestedDocumentNode map, SchemaClass classValue) = Map(value, context.Schema, (code, message) => context.Fail(code, message, at: null, frame.Path));
+        // The nested map uses the caller's lossy flag. A strict caller refuses the first port-only member and names it.
+        EncodeContext nested = new(context.Schema, Nested.Engine, profile: Nested.Name, context.File, context.Limits, context.AllowLossy, context.Losses, context.Probe);
+        ByteBuffer body = new(1 << 16);
+        ImageTree.WriteBody(map.Root, classValue, context: nested, data: body, path: frame.Path.Member("root"), allowIdentity: false);
+        if (nested.FirstRefusal is { } refusal)
         {
-            image = ExportOwnDocument(image, context, frame.Path);
+            context.Refuse(refusal);
+            return;
         }
 
+        byte[] payload = Nested.WrapRootImage(body.ToArray(), classValue, context: nested);
+        byte[] image = map.CompressionLevel is int level ? Cfs.Wrap(payload, level) : payload;
         writer.Begin(frame.Property.Id!.Value, prop: frame.Property);
         writer.Data.Int32(image.Length);
         writer.End();
@@ -212,29 +177,32 @@ internal sealed partial class CampaignMapCodec
         }
 
         int length = context.Int32(size.Start);
-        return length <= 0 || length != bytes.End - bytes.Start
-            ? throw context.Fail(Codes.Corrupt, message: $"The campaign map size {length} differs from its {bytes.End - bytes.Start} stored bytes.", offset: size.Start, frame.Path)
-            : (TreeValue)new NestedDocumentNode(Nested.Name, image: context.Data.AsSpan(bytes.Start, length).ToArray());
+        if (length <= 0 || length != bytes.End - bytes.Start)
+        {
+            throw context.Fail(Codes.Corrupt, message: $"The campaign map size {length} differs from its {bytes.End - bytes.Start} stored bytes.", offset: size.Start, frame.Path);
+        }
+
+        // The map shares the limits, the budget and the legacy rules of its file.
+        ImportSession session = new()
+        {
+            Schema = context.Schema,
+            Limits = context.Limits,
+            LegacyRules = context.LegacyRules,
+            File = context.File,
+            Nested = frame.Path.ToString(),
+            Budget = context.Budget,
+        };
+        (ObjectNode root, SchemaClass classValue, int? level) = Nested.ReadFile(context.Data.AsSpan(bytes.Start, length).ToArray(), session);
+        return new NestedDocumentNode(Nested.Name, className: classValue.Name, root, compressionLevel: level);
     }
 
     internal override JsonValue? WriteTree(TreeValue value, DocumentSite site)
     {
-        byte[] image = Image(value, (code, message) => site.Fail(code, message));
-        if (IsOwnDocument(image))
-        {
-            return NestedOwnDocument(image, site);
-        }
-
-        ImportSession session = new()
-        {
-            Schema = site.Schema,
-            Limits = site.Context.Limits,
-            LegacyRules = [with(StringComparer.Ordinal)],
-            File = site.Context.File,
-            Nested = site.Path.ToString(),
-        };
-        (JsonObject? container, JsonObject? root) = Nested.Import(image, session);
-        return new JsonObject().Add("$container", container).Add("root", root);
+        (NestedDocumentNode map, SchemaClass classValue) = Map(value, site.Schema, (code, message) => site.Fail(code, message));
+        EncodeContext nested = new(site.Schema, Nested.Engine, profile: Nested.Name, site.Context.File, site.Context.Limits) { RepairsCopies = site.Context.RepairsCopies };
+        return new JsonObject()
+            .Add("$container", Nested.Container(map.CompressionLevel))
+            .Add("root", Nested.WriteRoot(map.Root, classValue, context: nested, path: site.Path.Member("root")));
     }
 
     internal override TreeValue? ReadTree(JsonValue value, DocumentSite site)
@@ -259,45 +227,25 @@ internal sealed partial class CampaignMapCodec
             throw site.At(site.Path.Member("$container").Member("profile"), element: false).Fail(Codes.Profile, message: "A campaign map has profile world-hsm.", at: container["profile"] ?? container);
         }
 
-        EncodeContext nested = new(site.Schema, Nested.Engine, profile: Nested.Name, site.Context.File, site.Context.Limits, probe: true);
-        byte[] payload = Nested.ExportPayload(container, root, context: nested, out string compression, out int level);
-        if (nested.FirstRefusal is not null)
+        EncodeContext nested = new(site.Schema, Nested.Engine, profile: Nested.Name, site.Context.File, site.Context.Limits);
+        FileProfile.CheckContainer(nested, container, "profile", "compression", "level");
+        string compression = FileProfile.CompressionOf(nested, container, out int level);
+        DocumentNodePath path = site.Path.Member("root");
+        if (root is not JsonObject rootObject)
         {
-            if (root is not JsonObject rootObject)
-            {
-                throw nested.FirstRefusal;
-            }
-
-            AcceptNestedMap(rootObject, site);
-            return new NestedDocumentNode(Nested.Name, image: OwnDocument(container, root: rootObject));
+            throw nested.Fail(Codes.Type, message: "root is an object.", at: root, path);
         }
 
-        return new NestedDocumentNode(Nested.Name, image: compression == "cfs" ? Cfs.Wrap(payload, level) : payload);
+        SchemaClass classValue = Nested.RootClass(nested, root: rootObject, path);
+        return new NestedDocumentNode(Nested.Name, className: classValue.Name, root: Nested.ReadRoot(rootObject, classValue, context: nested, path), compressionLevel: compression == "cfs" ? level : null) { Own = true };
     }
 
-    private static byte[] Image(TreeValue value, Func<string, string, ConversionException> fail)
-    {
-        return value is not NestedDocumentNode node
+    private static (NestedDocumentNode, SchemaClass Class) Map(TreeValue value, FormatSchema schema, Func<string, string, ConversionException> fail)
+        => value is not NestedDocumentNode node
             ? throw fail(Codes.Type, "Map is a nested document.")
             : node.Profile != Nested.Name
             ? throw fail(Codes.Profile, "A campaign map has profile world-hsm.")
-            : node.Image.Length == 0 ? throw fail(Codes.Corrupt, "A stored campaign map is not empty.") : node.Image;
-    }
-
-    // CFS and HSM images stay on the import path. Anything else that parses as an own document
-    // is the map document a campaign save stores when the image cannot carry the map.
-    private static bool IsOwnDocument(byte[] image) => !Cfs.HasMagic(image) && (image.Length < 8 || !image.AsSpan(4, length: 4).SequenceEqual(HsmProfile.Magic)) && (GameFiles.IsGzip(image) || GameFiles.IsJsonCandidate(image));
-
-    private static JsonObject NestedOwnDocument(byte[] image, DocumentSite site)
-    {
-        ReadResult read = GameFiles.Read(image, fileName: site.Context.File);
-        (FileProfile? profile, _, JsonObject? container, JsonValue? root) = GameFiles.Envelope(read.Document, fileName: site.Context.File);
-        return profile.Name != Nested.Name
-            ? throw site.At(site.Path.Member("$container").Member("profile"), element: false).Fail(Codes.Profile, message: "A campaign map has profile world-hsm.", at: container["profile"] ?? container)
-            : root is not JsonObject rootObject
-            ? throw site.At(site.Path.Member("root"), element: false).Fail(Codes.Type, message: "Map root is an object.", at: root)
-            : new JsonObject().Add("$container", container).Add("root", rootObject);
-    }
+            : (node, schema.Find(node.ClassName) ?? throw fail(Codes.UnknownClass, $"Unknown class {node.ClassName}."));
 
     /// <summary>
     /// True when the map JSON holds a member whose schema projection is drop. A fixed object
@@ -339,7 +287,7 @@ internal sealed partial class CampaignMapCodec
                 continue;
             }
 
-            SchemaProperty? property = classValue?.PropertyByName(member.Name);
+            SchemaProperty? property = classValue?.PropertyByDocumentName(member.Name);
             if (property?.Projection == "drop")
             {
                 return true;
@@ -353,43 +301,5 @@ internal sealed partial class CampaignMapCodec
         }
 
         return false;
-    }
-
-    private static void AcceptNestedMap(JsonObject root, DocumentSite site)
-    {
-        EncodeContext nested = new(site.Schema, Nested.Engine, profile: Nested.Name, site.Context.File, site.Context.Limits);
-        SchemaClass classValue = Nested.RootClass(nested, root);
-        JsonObject body = new() { Span = root.Span };
-        body.Members.AddRange(root.Members.Where(item => item.Name != "$class"));
-        _ = DocumentBackend.Read(body, classValue: classValue, schema: site.Schema, engine: Nested.Engine, path: site.Path.Member("root"), file: site.Context.File);
-    }
-
-    private static byte[] OwnDocument(JsonObject container, JsonObject root)
-        => GameFiles.Write(GameFiles.NewDocument(GameProfile.WorldMap.WriteKind, container: container, root: root));
-
-    private static byte[] ExportOwnDocument(byte[] image, EncodeContext context, DocumentNodePath path)
-    {
-        ReadResult read = GameFiles.Read(image, fileName: context.File);
-        (FileProfile? profile, string _, JsonObject? container, JsonValue? root) = GameFiles.Envelope(read.Document, fileName: context.File);
-        if (profile.Name != Nested.Name)
-        {
-            throw context.Fail(Codes.Profile, message: "A campaign map has profile world-hsm.", at: container["profile"] ?? container, path);
-        }
-
-        if (root is not JsonObject rootObject)
-        {
-            throw context.Fail(Codes.Type, message: "root is an object.", at: root, path);
-        }
-
-        // The nested map uses the caller's lossy flag. A strict caller still refuses the first port member.
-        EncodeContext nested = new(context.Schema, engine: Nested.Engine, profile: Nested.Name, file: context.File, limits: context.Limits, allowLossy: context.AllowLossy, losses: context.Losses, probe: context.Probe);
-        byte[] payload = Nested.ExportPayload(container, root: rootObject, context: nested, out string compression, out int level);
-        if (nested.FirstRefusal is { } refusal)
-        {
-            context.Refuse(refusal);
-            return [];
-        }
-
-        return compression == "cfs" ? Cfs.Wrap(payload, level) : payload;
     }
 }

@@ -291,7 +291,7 @@ public sealed class NullNode : TreeValue
 
 /// <summary>
 /// One object. <see cref="ClassName"/> is set for a created object and a child. <see cref="Slot"/>
-/// is the child's $slot. Members stay in call order. The document backend reorders them.
+/// is the child's slot. Members stay in call order. The document backend reorders them.
 /// </summary>
 public sealed class ObjectNode(string? className, int? slot) : TreeValue
 {
@@ -305,6 +305,19 @@ public sealed class ObjectNode(string? className, int? slot) : TreeValue
         => other is ObjectNode node && node.ClassName == ClassName && node.Slot == Slot && MembersEqual(Members, node.Members);
 
     internal void Add(string name, TreeValue value) => _members.Add((name, value));
+
+    /// <summary>Adds a member at its place in the order that <paramref name="ordinal"/> gives. The members are in that order.</summary>
+    internal void Insert(string name, TreeValue value, Func<string, int> ordinal)
+    {
+        int index = _members.Count;
+        int own = ordinal(name);
+        while (index > 0 && ordinal(_members[index - 1].Name) > own)
+        {
+            index--;
+        }
+
+        _members.Insert(index, item: (name, value));
+    }
 
     internal bool Remove(string name)
     {
@@ -650,20 +663,6 @@ public sealed class SequenceNode(IReadOnlyList<TreeValue> items) : TreeValue
             }
         }
     }
-}
-
-/// <summary>
-/// A whole original file nested in an object (Delphi <c>TAoWCampaign</c> ids 5 and 6, the campaign
-/// map): the file's bytes and the name of the profile that reads them. The document holds the
-/// file as a nested document of that profile.
-/// </summary>
-public sealed class NestedDocumentNode(string profile, byte[] image) : TreeValue
-{
-    public string Profile { get; } = profile;
-    internal byte[] Image { get; } = image;
-
-    public override bool ValueEquals(TreeValue other)
-        => other is NestedDocumentNode node && node.Profile == Profile && node.Image.AsSpan().SequenceEqual(Image);
 }
 
 /// <summary>A variable-length list. Version 1 refuses it. It is not the children of a node.</summary>

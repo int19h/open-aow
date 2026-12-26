@@ -25,7 +25,7 @@ public class TacticalBattleUnit(CustomNode? owner) : CombatUnit(owner)
     // The sprite of a unit on the battle map. Null before the unit is placed and after it left the map,
     // for which a reader asks UnitHexSpriteOrNull.
     [AllowNull]
-    public TacticalBattleUnitHexSprite UnitHexSprite { get => field!; set; }
+    public TacticalBattleUnitHexSprite UnitHexSprite { get; set; }
     public TacticalBattleUnitHexSprite? UnitHexSpriteOrNull => UnitHexSprite;
     public byte PositionIndex { get; set; }
     public byte PositionGroup { get; set; }
@@ -116,7 +116,7 @@ public class TacticalBattleUnit(CustomNode? owner) : CombatUnit(owner)
                             // Horizontal speed does not change the arc point count. MakeArcPath stops on height.
                             float speed = (float)((PresentationRandom.Draw(50) + 50) * 0.1);
                             float gravity = (float)1.5;
-                            float verticalSpeed = (float)((DelphiRandom.Random(25) + 25) * 0.1);
+                            float verticalSpeed = (float)((GetEngine().Random.Next(25) + 25) * 0.1);
                             float height = 0;
                             int pointCountForY = effect.Path.Count;
                             Point3D? lastPointForY = effect.Path[pointCountForY - 1];
@@ -152,7 +152,7 @@ public class TacticalBattleUnit(CustomNode? owner) : CombatUnit(owner)
                             UnitGraphics = UnitHexSprite.UnitGraphicsResource
                         };
                         // The initializer above sets the graphics.
-                        ImageSequence? sequence = corpse.UnitGraphics!.Sequences.ImageSequences[30];
+                        ImageSequence? sequence = corpse.UnitGraphics.Sequences.GetImageSequence(30);
                         if (sequence is not null)
                         {
                             corpse.Frame = PresentationRandom.Draw(sequence.TotalSequenceFrames);
@@ -205,8 +205,15 @@ public class TacticalBattleUnit(CustomNode? owner) : CombatUnit(owner)
                 int topHexY = UnitHexSprite.HexY;
                 Rect changedRectangle = new(UnitHexSprite.HexX, topHexY, rightHexX + 1, bottomHexY + 1);
                 GetEngine().CombatMap.UnitSelection.RemoveMoveObject(UnitHexSprite);
-                UnitHexSpriteOrNull?.Dispose();
-                UnitHexSprite = null;
+                try
+                {
+                    UnitHexSpriteOrNull?.Dispose();
+                }
+                finally
+                {
+                    UnitHexSprite = null;
+                }
+
                 GetEngine().CombatMap.TriggerMapChangedEvent(changedRectangle, L: 0);
             }
         }

@@ -1,8 +1,8 @@
-#nullable disable warnings // Enabled before the stage 1 annotations of issue 315.
 using System.Diagnostics;
 using System.Reflection;
 using System.Text.Json;
 using Aow.Engine.Nodes;
+using Aow.Game;
 using Aow.Game.Draw.Images;
 using Aow.Game.Host;
 using Aow.Game.UI.Dialogs;
@@ -17,25 +17,32 @@ internal sealed class FrameDiagnostics : IDisposable
 {
     private readonly string _output;
     private readonly StreamWriter _writer;
-    private readonly Action<RandomTraceEvent>? _previousRandom;
-    private readonly Action<int, int>? _previousCost;
+    private readonly Func<StrategicMap?> _currentMap;
+    private DelphiRandomGenerator? _generator;
+    private EngineHooks? _hooks;
 
-    private FrameDiagnostics(string output)
+    private FrameDiagnostics(string output, Func<StrategicMap?> currentMap)
     {
+        _currentMap = currentMap;
         _output = output;
         _writer = new(Path.Combine(output, "diagnostic-trace.jsonl")) { NewLine = "\n", AutoFlush = true };
-        _previousRandom = DelphiRandom.RandomTrace;
-        _previousCost = HeadlessHooks.ProcessCost;
-        DelphiRandom.RandomTrace = Random;
-        HeadlessHooks.ProcessCost = Cost;
     }
 
-    public static FrameDiagnostics? Start(string output)
-        => Environment.GetEnvironmentVariable("AOW_FRAME_DIAGNOSTICS") == "1" ? new(output) : null;
+    public static FrameDiagnostics? Start(string output, Func<StrategicMap?> currentMap)
+        => Environment.GetEnvironmentVariable("AOW_FRAME_DIAGNOSTICS") == "1" ? new(output, currentMap) : null;
+
+    // The form creates the engine after the diagnostics start, and loads its resources after this call.
+    public void Attach(GameEngine engine)
+    {
+        _generator = engine.Random;
+        _generator.Trace = Random;
+        _hooks = engine.Hooks;
+        _hooks.ProcessCost = Cost;
+    }
 
     private void Random(RandomTraceEvent entry)
     {
-        if (entry.Kind == "random" && (StrategicMap.Current is null or { Day: 1, Frame: <= 1 }))
+        if (entry.Kind == "random" && (_currentMap() is null or { Day: 1, Frame: <= 1 }))
         {
             _writer.WriteLine(JsonSerializer.Serialize(new
             {
@@ -50,7 +57,7 @@ internal sealed class FrameDiagnostics : IDisposable
             }));
         }
 
-        if (StrategicMap.Current is not { Day: 2 } map || entry.Kind != "random")
+        if (_currentMap() is not { Day: 2 } map || entry.Kind != "random")
         {
             return;
         }
@@ -78,7 +85,7 @@ internal sealed class FrameDiagnostics : IDisposable
 
     private void Cost(int cost, int used)
     {
-        if (StrategicMap.Current is not { Day: 2 } map)
+        if (_currentMap() is not { Day: 2 } map)
         {
             return;
         }
@@ -99,7 +106,7 @@ internal sealed class FrameDiagnostics : IDisposable
 
     public void Snapshot(string name, UIContext ui)
     {
-        if (ui.Engine.StrategicMap is not { } map)
+        if (ui.Engine.StrategicMapOrNull is not { } map)
         {
             return;
         }
@@ -122,8 +129,9 @@ internal sealed class FrameDiagnostics : IDisposable
                 MapField field = level.GetField(x, y);
                 for (int i = 0; i < field.GetCount(); i++)
                 {
-                    EngineObject child = field.GetChild(i);
-                    MapObjectResource? resource = (child as MapObject)?.Resource;
+                    // A field keeps no empty slot below its count.
+                    EngineObject child = field.GetChild(i)!;
+                    MapObjectResource? resource = (child as MapObject)?.ResourceOrNull;
                     List<object> sequences = [];
                     if (resource?.ImageSequenceList is { } list)
                     {
@@ -173,8 +181,8 @@ internal sealed class FrameDiagnostics : IDisposable
 
     public void Dispose()
     {
-        DelphiRandom.RandomTrace = _previousRandom;
-        HeadlessHooks.ProcessCost = _previousCost;
+        _generator?.Trace = null;
+        _hooks?.ProcessCost = null;
         _writer.Dispose();
     }
 }

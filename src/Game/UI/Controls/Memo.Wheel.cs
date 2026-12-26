@@ -15,7 +15,7 @@ public sealed partial class Memo
             return false;
         }
 
-        VerticalScrollBar bar = WheelScrollBar ?? _verticalScrollBar;
+        VerticalScrollBar? bar = WheelScrollBar ?? _verticalScrollBar;
         if (bar is null || !bar.HasWheelRange())
         {
             return false;
@@ -24,4 +24,7 @@ public sealed partial class Memo
         bar.ScrollSteps(steps);
         return true;
     }
+
+    public override int WheelStepHeight(int X, int Y)
+        => ContainsPoint(X, Y) && (WheelScrollBar ?? _verticalScrollBar) is { } bar && bar.HasWheelRange() ? ItemHeight * bar.SmallChange : 0;
 }

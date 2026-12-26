@@ -22,21 +22,14 @@ public sealed record Fortify : ProductionOrder
     public override string NameProgressive(ProductionControl control)
         => control.ProductionCity() is not null ? AbilityRules.TranslateResourceString(control.GetEngine(), S: s_fortifyingText) : base.NameProgressive(control);
 
-    public override bool CanExecute(ProductionControl control, ref string reason)
+    public override Verdict CanExecute(ProductionControl control)
     {
         City? city = control.ProductionCity();
-        if (city is null)
-        {
-            return base.CanExecute(control, ref reason);
-        }
-
-        if (control.GetEngine().StrategicMap.Players.GetPlayers(control.GetPlayer()).Gems >= city.FortifyCost())
-        {
-            return true;
-        }
-
-        reason = AbilityRules.TranslateResourceString(control.GetEngine(), S: GameText.NotEnoughGoldText);
-        return false;
+        return city is null
+            ? base.CanExecute(control)
+            : control.GetEngine().StrategicMap.Players.GetPlayers(control.GetPlayer()).Gems >= city.FortifyCost()
+                ? Verdict.Allow
+                : new Verdict.Refused(AbilityRules.TranslateResourceString(control.GetEngine(), S: GameText.NotEnoughGoldText));
     }
 
     public override void Executed(ProductionControl control)
@@ -70,7 +63,7 @@ public sealed record Fortify : ProductionOrder
             return;
         }
 
-        control.BeginUpdate();
+        using HeldLock update = control.BeginUpdate();
         switch (city.WallType)
         {
             case (byte)WallType.None:
@@ -87,7 +80,6 @@ public sealed record Fortify : ProductionOrder
         city.UpdateImages();
         ChangeRelation(control, city, change: 5);
         control.ProductionDone();
-        control.EndUpdate();
     }
 
     public override bool Loopable(ProductionControl control) => control.ProductionCity() is null;

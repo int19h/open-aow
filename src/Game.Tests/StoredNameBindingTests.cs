@@ -1,4 +1,3 @@
-#nullable disable warnings // Enabled before the stage 1 annotations of issue 315.
 using System.Reflection;
 using Aow.Engine;
 using Aow.Engine.Nodes;
@@ -7,7 +6,6 @@ using Aow.Formats.Json;
 using Aow.Formats.Original;
 using Aow.Formats.Schema;
 using Aow.Formats.Tree;
-using Aow.Game.Combat;
 using Aow.Game.Session;
 using Xunit.Abstractions;
 using EngineReferenceNode = Aow.Engine.Nodes.ReferenceNode;
@@ -34,7 +32,6 @@ public sealed class StoredNameBindingTests(ITestOutputHelper output)
         [("AIGroup", "UnitOrder")] = "the unit ids of the group, a local list copied into _pendingUnitOrder",
         [("Battle", "AttackerSide")] = "Sides[CombatSideIndex.Attacker]",
         [("Battle", "DefenderSide")] = "Sides[CombatSideIndex.Defender]",
-        [("Campaign", "Map")] = "the map stream of the campaign, written through a local",
         [("ChangePlayerMagicTokenEvent", "ExtraValue")] = "Delphi TChangePlayerMagicTE.FExtraValue (id 23), always 0 (omitted) and never read",
         [("DiplomaticAction", "Gold")] = "Proposal.ToFields().Gold",
         [("DiplomaticAction", "Mana")] = "Proposal.ToFields().Mana",
@@ -135,7 +132,7 @@ public sealed class StoredNameBindingTests(ITestOutputHelper output)
         List<string> failures = [];
         List<string> skipped = [];
         int objects = 0, values = 0;
-        IDisposable combatMapScope = EngineFixture.UseCombatMap(CombatMap.Current);
+        IDisposable combatMapScope = EngineFixture.UseCombatMap(EngineFixture.Engine.CombatMapOrNull);
         foreach (EngineClass? engineClass in EngineClass.All)
         {
             SchemaClass? classValue = schema.Find(engineClass.StorageKey);

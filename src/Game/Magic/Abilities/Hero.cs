@@ -21,7 +21,6 @@ using Aow.Graphics;
 using Aow.Rtl;
 using Aow.Rtl.Host;
 using static Aow.Rtl.DelphiAssert;
-using static Aow.Rtl.DelphiRandom;
 using static Aow.Rtl.DelphiStrings;
 
 namespace Aow.Game.Magic.Abilities;
@@ -39,7 +38,7 @@ public partial class Hero : Troop, IPlayerListObserver, IEditorDropTarget
     // SetHeroResourceIndex or the load sets it before the hero is read. A reader that runs for a
     // hero without one asks HeroResourceOrNull.
     [AllowNull]
-    public HeroResource HeroResource { get => field!; set; }
+    public HeroResource HeroResource { get; set; }
     public HeroResource? HeroResourceOrNull => HeroResource;
 
     public int HeroResourceIndex { get; set; }
@@ -875,11 +874,11 @@ public partial class Hero : Troop, IPlayerListObserver, IEditorDropTarget
                 if ((!GetAbilityEnabled(AbilityId.Resurrected) || player != _deathPlayer) && (Group is null || Group.GroupClass.Behavior != GroupBehavior.Refuge))
                 {
                     int chance = playerLocal.GetHeroJoinChance(GetLevel());
-                    int seed = RandSeed;
+                    int seed = GetEngine().Random.Seed;
                     StrategicMap strategicMap = GetEngine().StrategicMap;
-                    RandSeed = (strategicMap.InitialRandomSeed + strategicMap.Day + (UnitId * 16)) & 0b1111_1111_1000;
-                    result = Random(100) < chance;
-                    RandSeed = seed;
+                    GetEngine().Random.Seed = (strategicMap.InitialRandomSeed + strategicMap.Day + (UnitId * 16)) & 0b1111_1111_1000;
+                    result = GetEngine().Random.Next(100) < chance;
+                    GetEngine().Random.Seed = seed;
                 }
                 else
                 {
@@ -941,8 +940,13 @@ public partial class Hero : Troop, IPlayerListObserver, IEditorDropTarget
                 }
             }
 
-            _deathDay = GetEngine().StrategicMap.Players.GetPlayers(Player).Day;
-            _deathPlayer = Player;
+            // A death that failed runs again (deviations.md section 260), and the hero can have lost its player by then.
+            if (Player is not null || GateSwitches.EmulateOriginalBugs)
+            {
+                _deathDay = GetEngine().StrategicMap.Players.GetPlayers(Player).Day;
+                _deathPlayer = Player;
+            }
+
             // Retire before Troop.Killed when no battle unit holds this hero.
             // Its virtual SetPlayer detaches a Leader through SetOwner.
             // RetireForLeavePlay also drops the AI group before the retire.
@@ -1025,9 +1029,16 @@ public partial class Hero : Troop, IPlayerListObserver, IEditorDropTarget
             if (hero is not null)
             {
                 int id = UnitId;
-                Mode |= HeroModes.UpdatingFromLibrary;
-                Assign(hero, engine: GetEngine());
-                Mode &= ~HeroModes.UpdatingFromLibrary;
+                UpdateFromLibraryBegin();
+                try
+                {
+                    Assign(hero, engine: GetEngine());
+                }
+                finally
+                {
+                    UpdateFromLibraryEnd();
+                }
+
                 UnitId = id;
                 Changed();
             }
@@ -1097,10 +1108,15 @@ public partial class Hero : Troop, IPlayerListObserver, IEditorDropTarget
         int otherGroupId = hero.GroupId;
         hero.GroupId = 0;
         GroupId = 0;
-        bool result = hero.Compare(this, engine: GetEngine());
-        hero.GroupId = otherGroupId;
-        GroupId = groupId;
-        return result;
+        try
+        {
+            return hero.Compare(this, engine: GetEngine());
+        }
+        finally
+        {
+            hero.GroupId = otherGroupId;
+            GroupId = groupId;
+        }
     }
 
     // Hero.PAS:1006
@@ -1469,8 +1485,8 @@ public partial class Hero : Troop, IPlayerListObserver, IEditorDropTarget
 
             if (choices.Count != 0)
             {
-                RandSeed = GetEngine().StrategicMap.Random(16777215);
-                int index = choices.PickWeightedIndex(weight: option => option.Weight, bonus: 0);
+                GetEngine().Random.Seed = GetEngine().StrategicMap.Random(16777215);
+                int index = choices.PickWeightedIndex(weight: option => option.Weight, bonus: 0, generator: GetEngine().Random);
                 UpgradeOption choice = choices[index];
                 switch (choice.Kind)
                 {

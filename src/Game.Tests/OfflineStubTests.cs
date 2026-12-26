@@ -1,4 +1,3 @@
-#nullable disable warnings // Enabled before the stage 1 annotations of issue 315.
 using System.Reflection;
 using Aow.Engine.Nodes;
 using Aow.Game.Audio;
@@ -35,7 +34,7 @@ public sealed class OfflineStubTests
     private sealed class SavedGlobals : IDisposable
     {
         private readonly object?[] _values = [.. s_globals.Select(field => field.GetValue(null))];
-        private readonly IDisposable _mapScope = EngineFixture.UseMap(StrategicMap.Current);
+        private readonly IDisposable _mapScope = EngineFixture.UseMap(EngineFixture.Engine.StrategicMapOrNull);
         private readonly TextControl _text = EngineFixture.Engine.GamePack.TextControl;
         private readonly HeroResourceList _heroes = EngineFixture.Engine.GamePack.HeroResources;
 
@@ -144,7 +143,7 @@ public sealed class OfflineStubTests
         Assert.True(done);
         Assert.Equal(LeaderSetupControl.LeaderSetupStatus.Done, control.Status);
         Assert.Equal("Gorbag", control.OriginalLeader.HeroName);
-        Assert.Null(window.Setup);
+        Assert.Null(window.SetupOrNull);
         Assert.False(window.LeaderPanel.Visible);
         Assert.Equal("No Name", events.DirectPlay.PlayerName);
 
@@ -222,7 +221,7 @@ public sealed class OfflineStubTests
         setup.ExitGameClick();
 
         Assert.False(setup.ScenarioSetupPanel.Visible);
-        Assert.Null(setup.SetupControl);
+        Assert.Null(setup.SetupControlOrNull);
         Assert.True(window.MultiPanel.Visible);
         Assert.True(window.TcpButton.Visible);
     }
@@ -284,7 +283,7 @@ public sealed class OfflineStubTests
         menu.SelectedItem = 2;
         popups.HelpMenuSelect(menu);
         Assert.Equal(["http://www.ageofwonders.com"], shell.Urls);
-        text?.Dispose();
+        text.Dispose();
     }
 
     // Row 5: GlobalEnchantmentSpells.pas:1890 walks each view column one row at a time and

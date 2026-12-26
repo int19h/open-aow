@@ -1,7 +1,7 @@
 namespace Aow.Game;
 
 /// <summary>
-/// The answer of a rule that allows an order or refuses it. A refusal carries the text for the player.
+/// The answer of a rule that allows an order or refuses it. The answer can carry a text for the player.
 /// </summary>
 public abstract record Verdict
 {
@@ -16,7 +16,15 @@ public abstract record Verdict
 
     public static Verdict Allow { get; } = new Allowed();
 
-    public bool IsAllowed => this is Allowed;
+    public bool IsAllowed => this is Allowed or AllowedWithNote;
+
+    /// <summary>The text for the player, or null.</summary>
+    public string? Text => this switch
+    {
+        AllowedWithNote { Note: string note } => note,
+        Refused { Reason: string reason } => reason,
+        _ => null,
+    };
 
     /// <summary>
     /// Whether the order is allowed, for a caller that still hands on the text by reference. A verdict
@@ -24,7 +32,7 @@ public abstract record Verdict
     /// </summary>
     internal bool IsAllowedElse(ref string reason)
     {
-        if (this is Refused { Reason: { } text })
+        if (Text is { } text)
         {
             reason = text;
         }
@@ -34,6 +42,9 @@ public abstract record Verdict
 
     /// <summary>The rules allow the order.</summary>
     public sealed record Allowed : Verdict;
+
+    /// <summary>The rules allow the order, and the player still gets a text.</summary>
+    public sealed record AllowedWithNote(string Note) : Verdict;
 
     /// <summary>The rules refuse the order. <paramref name="Reason"/> is null when the player gets no text.</summary>
     public sealed record Refused(string? Reason = null) : Verdict;

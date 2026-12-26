@@ -12,14 +12,13 @@ namespace Aow.Game.Magic;
 // (ID, source, upkeep, signed dispel resistance)
 public class Enchantment(CustomNode? owner) : EngineObject(owner)
 {
-
     public int EnchantmentId { get; set; }
 
     /// <summary>The <see cref="Source"/> of an enchantment that no player holds.</summary>
     public const int NoSource = -1;
 
-    /// <summary>The <see cref="Source"/> of an enchantment that comes from Life Mastery.</summary>
-    public const int LifeMasterySource = -2;
+    /// <summary>The <see cref="Source"/> of an enchantment that comes from a mastery (Life, Fire or Earth).</summary>
+    public const int MasterySource = -2;
 
     // The number of the player that holds the enchantment, or one of the two numbers above.
     public int Source { get; set; } = NoSource;
@@ -56,16 +55,21 @@ public class Enchantment(CustomNode? owner) : EngineObject(owner)
     }
 
     // Spells.PAS:1742
-    public virtual void SetSource(PlayerId? player)
+    public virtual void SetSource(PlayerId? player) => ChangeSource(PlayerIdExtensions.ToOriginal(player));
+
+    /// <summary>Gives the enchantment to a mastery, so no player pays for it.</summary>
+    internal void SetMasterySource() => ChangeSource(MasterySource);
+
+    private void ChangeSource(int source)
     {
-        if (PlayerIdExtensions.ToOriginal(player) != Source)
+        if (source != Source)
         {
             if (Source > NoSource)
             {
                 _ = GetEngine().StrategicMap.Players.GetPlayers(Source).MagicControl.UnregisterEnchantment(this);
             }
 
-            Source = PlayerIdExtensions.ToOriginal(player);
+            Source = source;
             if (Source > NoSource)
             {
                 _ = GetEngine().StrategicMap.Players.GetPlayers(Source).MagicControl.RegisterEnchantment(this);
