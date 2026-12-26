@@ -917,10 +917,11 @@ public sealed partial class StrategicMap : GameMap, IPlayerListObserver
         }
     }
 
-    // A save can hold more than one army on a hex. When it says that one of them was moving, that
-    // one steps aside and an army that was not moving keeps the hex. Otherwise the army that the
-    // map shows stays. Each crowded hex is separated once, so the walk order does not leave an
-    // extra army behind (deviations.md sections 220 and 320).
+    // A save can hold more than one army on a hex. When the army the hex shows was moving and
+    // another army on it was not, that resting army keeps the hex. Two movers and one army that
+    // rested follow the same rule. The count of movers is not part of it. Otherwise the army
+    // that the map shows stays. Each crowded hex is separated once, so the walk order does not
+    // leave an extra army behind (deviations.md sections 220 and 320).
     private void SeparateArmies()
     {
         List<MapField> separated = [];
@@ -951,21 +952,16 @@ public sealed partial class StrategicMap : GameMap, IPlayerListObserver
 
                 separated.Add(field);
                 ArmyHexSprite keeper = shown;
-                int movingCount = 0;
                 ArmyHexSprite? resting = null;
                 foreach (ArmyHexSprite sprite in occupants)
                 {
-                    if (sprite.Army.WasMovingWhenStored)
-                    {
-                        movingCount++;
-                    }
-                    else
+                    if (!sprite.Army.HadStoredMove())
                     {
                         resting ??= sprite;
                     }
                 }
 
-                if (movingCount == 1 && resting is not null && shown.Army.WasMovingWhenStored)
+                if (resting is not null && shown.Army.HadStoredMove())
                 {
                     keeper = resting;
                 }

@@ -669,6 +669,94 @@ public sealed class StormFinish676Tests(ITestOutputHelper output)
         Assert.NotEqual(middle, actual: new MapCoordinate(loadedMover.HexX, loadedMover.HexY, loadedMover.HexLevel));
     });
 
+    // Two armies were moving and one was standing. The hex shows a mover. After the load the army
+    // that was standing keeps the hex (issue 688, deviations.md section 320).
+    [InstalledCreateFact]
+    public Task ALoadedHexWithTwoMovingArmiesKeepsTheOneThatRested() => RunAlone(static (form, report) =>
+    {
+        UIContext ui = form.UI;
+        StrategicMap map = ui.Engine.StrategicMap;
+        City? town = null;
+        ArmyHexSprite? garrison = null;
+        MapCoordinate start = default;
+        MapCoordinate beyond = default;
+        for (int playerIndex = 1; town is null && playerIndex < map.Players.Count; playerIndex++)
+        {
+            PlayerId player = PlayerId.FromInt32(playerIndex);
+            if (map.Players.GetPlayers(player).Status != PlayerStatus.Playing)
+            {
+                continue;
+            }
+
+            foreach (City city in map.Players.GetPlayers(player).Structures.OfType<City>())
+            {
+                if (city.Owner is null || city.HexLevel != 0)
+                {
+                    continue;
+                }
+
+                ArmyHexSprite? standing = city.Owner.GetArmyHexSprite();
+                if (standing is not null && standing.Army.Player != player)
+                {
+                    continue;
+                }
+
+                MapCoordinate place = new(city.HexX, city.HexY, city.HexLevel);
+                List<MapCoordinate> neighbours = OpenNeighbours(map, center: place);
+                if (neighbours.Count < 2)
+                {
+                    continue;
+                }
+
+                town = city;
+                start = neighbours[0];
+                beyond = neighbours[1];
+                garrison = standing ?? PlaceArmyAt(map, player: player, place: place);
+                break;
+            }
+        }
+
+        Assert.NotNull(town);
+        Assert.NotNull(garrison);
+        MapCoordinate middle = new(town.HexX, town.HexY, town.HexLevel);
+        PlayerId owner = garrison.Army.Player!.Value;
+        ArmyHexSprite mover = PlaceArmyAt(map, player: owner, place: start);
+        int garrisonUnit = garrison.Army.Units.GetUnit(0).UnitId;
+        int moverUnit = mover.Army.Units.GetUnit(0).UnitId;
+        WaitingMove move = new(1) { Holder = map };
+        Cross(map, army: mover, move: move, way: [start, middle, beyond]);
+        Run(form, count: 100);
+        Assert.True(move.IsWaiting);
+        Assert.True(mover.Army.Mode.Contains(ArmyModes.Moving));
+        Assert.False(garrison.Army.Mode.Contains(ArmyModes.Moving));
+        ArmyHexSprite extra = PlaceArmyAt(map, player: owner, place: start);
+        int extraUnit = extra.Army.Units.GetUnit(0).UnitId;
+        MapField townField = map.MapContainer.GetField(middle.X, middle.Y, level: middle.MapLevel);
+        Assert.True(extra.MoveTo(townField, moveCost: 0));
+        extra.Army.Mode |= ArmyModes.Moving;
+        List<ArmyHexSprite> stacked = [.. townField.HexSpriteList.OfType<ArmyHexSprite>().Where(sprite => sprite.Owner == townField)];
+        ArmyHexSprite shown = townField.GetArmyHexSprite()!;
+        int restingCount = stacked.Count(sprite => !sprite.Army.Mode.Contains(ArmyModes.Moving));
+        _ = report.AppendLine($"stacked {stacked.Count}, resting {restingCount}, shown moving {shown.Army.Mode.Contains(ArmyModes.Moving)}");
+        Assert.Equal(3, actual: stacked.Count);
+        Assert.Equal(1, actual: restingCount);
+        Assert.True(shown.Army.Mode.Contains(ArmyModes.Moving));
+        map.FileName = SaveName(ui);
+        MessageEventLog yes = new(null, holder: map);
+        _ = yes.Yes();
+        map.PlayerControl.SaveGameOnExitCallback(yes);
+        Assert.True(map.ExitPending);
+        Load(ui, name: map.FileName);
+        map = ui.Engine.StrategicMap;
+        ArmyHexSprite loadedGarrison = SpriteOf(map, unitId: garrisonUnit);
+        ArmyHexSprite loadedMover = SpriteOf(map, unitId: moverUnit);
+        ArmyHexSprite loadedExtra = SpriteOf(map, unitId: extraUnit);
+        _ = report.AppendLine($"loaded garrison {loadedGarrison.HexX},{loadedGarrison.HexY} mover {loadedMover.HexX},{loadedMover.HexY} extra {loadedExtra.HexX},{loadedExtra.HexY} town {middle.X},{middle.Y}");
+        Assert.Equal(middle, actual: new MapCoordinate(loadedGarrison.HexX, loadedGarrison.HexY, loadedGarrison.HexLevel));
+        Assert.NotEqual(middle, actual: new MapCoordinate(loadedMover.HexX, loadedMover.HexY, loadedMover.HexLevel));
+        Assert.NotEqual(middle, actual: new MapCoordinate(loadedExtra.HexX, loadedExtra.HexY, loadedExtra.HexLevel));
+    });
+
     private static List<MapCoordinate> OpenNeighbours(StrategicMap map, MapCoordinate center)
     {
         List<MapCoordinate> found = [];

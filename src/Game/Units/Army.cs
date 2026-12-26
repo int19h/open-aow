@@ -87,30 +87,11 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
     private bool _hasPendingIndependentRelation;
     private int _pendingIndependentRelation;
 
-    // The load clears Moving, as the original does. The mark stays until the map separates
-    // crowded hexes. It is not an instance field, because the construction census lists every
-    // one, and the armies are matched by reference (deviations.md section 320).
-    private static readonly List<WeakReference<Army>> s_wasMovingWhenStored = [];
-    private static readonly Lock s_storedMoveGate = new();
+    // Set when a load reads Moving, read while crowded hexes are separated, then cleared
+    // (deviations.md section 320).
+    private bool _wasMovingWhenStored;
 
-    internal bool WasMovingWhenStored
-    {
-        get
-        {
-            lock (s_storedMoveGate)
-            {
-                for (int i = 0; i < s_wasMovingWhenStored.Count; i++)
-                {
-                    if (s_wasMovingWhenStored[i].TryGetTarget(out Army? army) && ReferenceEquals(army, this))
-                    {
-                        return true;
-                    }
-                }
-            }
-
-            return false;
-        }
-    }
+    internal bool HadStoredMove() => _wasMovingWhenStored;
 
     // Army.PAS:1898
     public override void PersistFields(IPersister persister)
@@ -132,14 +113,10 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
         // The translate stream's mode holds read, so the original clears the flag there too.
         if (persister.Loading || persister.Translating())
         {
-            if (Mode.Contains(ArmyModes.Moving))
+            _wasMovingWhenStored = Mode.Contains(ArmyModes.Moving);
+            if (_wasMovingWhenStored)
             {
-                RememberStoredMove();
                 Mode &= ~ArmyModes.Moving;
-            }
-            else
-            {
-                ForgetStoredMove();
             }
         }
 
@@ -150,35 +127,7 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
             storeWhen: IndependentRelation != -1);
     }
 
-    private void RememberStoredMove()
-    {
-        lock (s_storedMoveGate)
-        {
-            for (int i = 0; i < s_wasMovingWhenStored.Count; i++)
-            {
-                if (s_wasMovingWhenStored[i].TryGetTarget(out Army? army) && ReferenceEquals(army, this))
-                {
-                    return;
-                }
-            }
-
-            s_wasMovingWhenStored.Add(new WeakReference<Army>(this));
-        }
-    }
-
-    internal void ForgetStoredMove()
-    {
-        lock (s_storedMoveGate)
-        {
-            for (int i = s_wasMovingWhenStored.Count - 1; i >= 0; i--)
-            {
-                if (!s_wasMovingWhenStored[i].TryGetTarget(out Army? army) || ReferenceEquals(army, this))
-                {
-                    s_wasMovingWhenStored.RemoveAt(i);
-                }
-            }
-        }
-    }
+    internal void ForgetStoredMove() => _wasMovingWhenStored = false;
 
     internal void ApplyStoredLoad()
     {
@@ -318,6 +267,7 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
         IndependentRelation = -1;
         _hasPendingIndependentRelation = false;
         _pendingIndependentRelation = -1;
+        _wasMovingWhenStored = false;
     }
 
     // Unit.PAS:2184
