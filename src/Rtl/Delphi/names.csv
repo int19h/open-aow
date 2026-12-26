@@ -1055,7 +1055,6 @@ type,TFleeLocationResource,Aow.Game.World.FleeLocation.Resource
 type,TFlood,Aow.Game.Magic.Spells.Flood
 type,TFloodControl,Aow.Game.Magic.Spells.FloodControl
 type,TFloodEnchantment,Aow.Game.Magic.Spells.FloodEnchantment
-type,TFogExplorationChangedElement,Aow.Game.World.Map.FogExplorationChanges,FogExplorationChangedElement
 type,TFontModule,Aow.Game.UI.Dialogs.UIFonts
 type,TFortifyAG,Aow.Game.AI.Groups.FortifyAIGroup
 type,TFortifyAGC,Aow.Game.AI.Groups.FortifyAIGroupControl
@@ -3088,8 +3087,6 @@ member,TFireType.ftLarge,Aow.Game.World.Terrain.FireType.Large
 member,TFireType.ftSmall,Aow.Game.World.Terrain.FireType.Small
 member,TFlagEventTriggerMode.etmInstant,Aow.Game.World.FlagEventTriggerMode.Instant
 member,TFlagEventTriggerMode.etmNewTurn,Aow.Game.World.FlagEventTriggerMode.NewTurn
-member,TFogExplorationChangedElement.feExploration,Aow.Game.World.Map.FogExplorationChanges.Exploration
-member,TFogExplorationChangedElement.feFog,Aow.Game.World.Map.FogExplorationChanges.Fog
 member,TFrameType.frFilledBox,Aow.Game.UI.Controls.FrameType.FilledBox
 member,TFrameType.frHollowBox,Aow.Game.UI.Controls.FrameType.HollowBox
 member,TFrameType.frHorizLine,Aow.Game.UI.Controls.FrameType.HorizontalLine
