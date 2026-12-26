@@ -59,7 +59,7 @@ public class TouchAbility : AdjustableAbility
             info.Attack = 0;
         }
 
-        info.Damage = -1;
+        info.Damage = AbilityCombatInfo.None;
         info.DamageTypes = DamageTypes.None;
         info.RepeatCount = 1;
         info.TargetTypes = CombatTargetTypes.Enemy;

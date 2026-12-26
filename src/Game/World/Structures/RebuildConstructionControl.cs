@@ -38,7 +38,7 @@ public class RebuildConstructionControl(CustomNode? owner) : ConstructionControl
         {
             string editName = structure.EditName();
             text = AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), S: s_rebuildFormat), arguments: [editName]);
-            structure.GetRebuildInfo(out gold, time: out days);
+            (gold, days) = structure.GetRebuildInfo();
         }
         else
         {

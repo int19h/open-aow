@@ -31,7 +31,7 @@ public sealed record BreakAlliance : DiplomaticProposal
             action.GetEngine().StrategicMap.ShowMessage(allianceBroken);
         }
 
-        Broadcast(action, excludedPlayerNumber: -1, viewer: action.Target);
+        Broadcast(action, excludedPlayer: null, viewer: action.Target);
     }
 
     public override int RelationModifier(DiplomaticAction action, PlayerId? player, int raceIndex)

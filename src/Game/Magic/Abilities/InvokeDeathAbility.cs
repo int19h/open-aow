@@ -121,7 +121,7 @@ public class InvokeDeathAbility : TouchAbility
     {
         int touchAttack = GetTouchAttack(1);
         info.Attack = (sbyte)touchAttack;
-        info.Damage = -1;
+        info.Damage = AbilityCombatInfo.None;
         info.DamageTypes = DamageTypes.Death;
         info.RepeatCount = 1;
         info.TargetTypes = CombatTargetTypes.Enemy;

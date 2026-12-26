@@ -30,7 +30,7 @@ public sealed partial class ArmyId(CustomNode? owner) : EngineObject(owner)
     public bool Valid()
     {
         bool result;
-        if (Location.X != -1)
+        if (Location.IsPlaced)
         {
             ArmyHexSprite? armyHexSprite = GetEngine().StrategicMap.MapContainer.GetField(Location.X, Location.Y, Location.MapLevel).GetArmyHexSprite();
             if (armyHexSprite is not null && armyHexSprite.Army.Player == Player)
@@ -61,7 +61,7 @@ public sealed partial class ArmyId(CustomNode? owner) : EngineObject(owner)
     public bool RetrieveArmy(ref ArmyHexSprite? armyHexSprite, ref int selection)
     {
         bool result;
-        if (Location.X != -1)
+        if (Location.IsPlaced)
         {
             selection = 0;
             armyHexSprite = GetEngine().StrategicMap.MapContainer.GetField(Location.X, Location.Y, Location.MapLevel).GetArmyHexSprite();

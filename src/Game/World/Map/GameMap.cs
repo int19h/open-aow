@@ -403,10 +403,10 @@ public partial class GameMap : OwningNode, IEngineAttachment
     public virtual void ChangeViewTo(int pixelX, int pixelY, int mapLevel) => _changeView?.Invoke(pixelX, pixelY, mapLevel);
 
     // HSMAP.PAS:579
-    public virtual void GetViewCenter(out int hexX, out int hexY, out int hexLevel)
+    public virtual MapCoordinate GetViewCenter()
     {
-        HexGeometry.PixelToHex(ViewPixelX + (ViewWidth >>> 1), vertical: ViewPixelY + (ViewHeight >>> 1), out hexX, out hexY);
-        hexLevel = ViewMapLevel;
+        HexGeometry.PixelToHex(ViewPixelX + (ViewWidth >>> 1), vertical: ViewPixelY + (ViewHeight >>> 1), out int hexX, out int hexY);
+        return new MapCoordinate(hexX, hexY, ViewMapLevel);
     }
 
     // HSMAP.PAS:134
@@ -1227,7 +1227,7 @@ public partial class GameMap : OwningNode, IEngineAttachment
         int x = coordinate31.X;
         int y = coordinate31.Y;
         int l = coordinate31.MapLevel;
-        if (x != -1)
+        if (coordinate31.IsPlaced)
         {
             ItemHexSprite? items = GetEngine().StrategicMap.MapContainer.GetField(x, y, l).FindOwnedChild<ItemHexSprite>(ItemHexSprite.ClassId);
             if (items is not null)

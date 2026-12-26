@@ -166,7 +166,7 @@ public sealed class QuantityWrapTests
         using OwnerCombat combat = new(owner);
         try
         {
-            ability.NewCombatTurn(combat, player: PlayerId.Player1);
+            ability.NewCombatTurn(combat, combatPlayer: new CombatPlayerId(1));
         }
         catch (NullReferenceException)
         {
@@ -185,7 +185,7 @@ public sealed class QuantityWrapTests
         using OwnerCombat combat = new(owner);
         try
         {
-            ability.NewCombatTurn(combat, player: PlayerId.Player1);
+            ability.NewCombatTurn(combat, combatPlayer: new CombatPlayerId(1));
         }
         catch (NullReferenceException)
         {
@@ -217,7 +217,7 @@ public sealed class QuantityWrapTests
         {
             Holder = EngineFixture.Engine,
             EnchantmentDuration = -1,
-            EnchantmentPlayerIndex = PlayerId.Player1,
+            EnchantmentPlayerIndex = new CombatPlayerId(1),
             EnchantmentAbilityId = (ushort)AbilityId.Walking.Value,
         };
         owner.AddAbilityData(data);
@@ -233,7 +233,7 @@ public sealed class QuantityWrapTests
         {
             Holder = EngineFixture.Engine,
             EnchantmentDuration = 2,
-            EnchantmentPlayerIndex = PlayerId.Player1,
+            EnchantmentPlayerIndex = new CombatPlayerId(1),
             EnchantmentAbilityId = (ushort)AbilityId.Walking.Value,
         };
         owner.AddAbilityData(data);
@@ -601,7 +601,7 @@ public sealed class QuantityWrapTests
         {
             Holder = EngineFixture.Engine,
             Duration = duration,
-            PlayerIndex = PlayerId.Player1,
+            PlayerIndex = new CombatPlayerId(1),
             AbilityId = (ushort)abilityId.Value,
         };
         owner.AddAbilityData(data);

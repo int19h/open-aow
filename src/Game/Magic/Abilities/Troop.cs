@@ -2736,7 +2736,7 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
         if (active.Contains(DamageTypes.Cold) && ExpandAbility(AbilityId.Frozen))
         {
             UnitEnchantmentAbilityData? data = FindAbilityData<UnitEnchantmentAbilityData>(AbilityId.Frozen);
-            data?.EnchantmentPlayerIndex = PlayerId.FromOriginal((sbyte)combat.CombatData.CurrentPlayer);
+            data?.EnchantmentPlayerIndex = CombatPlayerId.FromOriginal(combat.CombatData.CurrentPlayer);
 
             _ = RemoveAbility(AbilityId.Burning);
             result |= DamageTypes.Cold;
@@ -2744,7 +2744,7 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
         if (active.Contains(DamageTypes.Lightning) && ExpandAbility(AbilityId.Stunned))
         {
             DurationAbilityData? data = FindAbilityData<DurationAbilityData>(AbilityId.Stunned);
-            data?.PlayerIndex = PlayerId.FromInt32(combat.CombatData.CurrentPlayer);
+            data?.PlayerIndex = CombatPlayerId.FromInt32(combat.CombatData.CurrentPlayer);
 
             result |= DamageTypes.Lightning;
         }

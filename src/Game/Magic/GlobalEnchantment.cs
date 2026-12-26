@@ -258,7 +258,7 @@ public class GlobalEnchantment(CustomNode? owner) : EngineObject(owner)
         if (!EnchantmentMode.Contains(GlobalEnchantmentModes.TrueGlobal) && player != PlayerIndex)
         {
             MapCoordinate location = GetLocation();
-            return location.X != -1 && GetEngine().StrategicMap.VisibleForPlayer(location.X, location.Y, location.MapLevel, player);
+            return location.IsPlaced && GetEngine().StrategicMap.VisibleForPlayer(location.X, location.Y, location.MapLevel, player);
         }
         else
         {
@@ -270,7 +270,7 @@ public class GlobalEnchantment(CustomNode? owner) : EngineObject(owner)
     public virtual void CenterToLocation()
     {
         MapCoordinate location = GetLocation();
-        if (location.X != -1)
+        if (location.IsPlaced)
         {
             GetEngine().StrategicMap.CenterViewTo(location.X, location.Y, location.MapLevel);
             GetEngine().StrategicMap.PlayCenterAnimation(location.X, location.Y, L: location.MapLevel);

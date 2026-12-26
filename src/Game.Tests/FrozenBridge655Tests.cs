@@ -465,7 +465,7 @@ public sealed class FrozenBridge655Tests : IClassFixture<PublishedMapInstallGuar
     // The two land hexes that the bridge joins.
     private static (MapCoordinate Start, MapCoordinate End) Heads(PublishedMapSession session, MapCoordinate location)
     {
-        int direction = BridgeAt(session, location: location).Direction;
+        int direction = BridgeAt(session, location: location).Direction!.Value;
         return (Neighbor(location, hexNumber: direction + 1), Neighbor(location, hexNumber: direction + 4));
     }
 

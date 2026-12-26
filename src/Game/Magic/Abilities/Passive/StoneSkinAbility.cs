@@ -17,7 +17,7 @@ public class StoneSkinAbility : UnitEnchantmentAbility
     {
         // { Original assumes the ability data and enchantment exist. }
         UnitEnchantmentAbilityData unitEnchantmentAbilityData = owner.GetAbilityData<UnitEnchantmentAbilityData>(AbilityId);
-        return unitEnchantmentAbilityData.Enchantment.Source == -2
+        return unitEnchantmentAbilityData.Enchantment.Source == Enchantment.LifeMasterySource
             ? AbilityRules.TranslateResourceString(GetEngine(), S: GameText.EarthMasteryText)
             : base.GetSourceName(owner);
     }

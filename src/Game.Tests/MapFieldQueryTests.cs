@@ -454,7 +454,7 @@ public sealed class MapFieldQueryTests
         _ = field.AddHexSprite(bottomFinal, hexNumber: 0);
         _ = field.AddHexSprite(topPartial, hexNumber: 0);
 
-        field.GetDefenseRequirements(PlayerId.Player1, requirements: out DefenseRequirements requirements);
+        DefenseRequirements requirements = field.GetDefenseRequirements(PlayerId.Player1);
 
         Assert.Equal(75, bottomFinal.ObservedIncomingStrength);
         Assert.Equal(100, requirements.Strength);
@@ -557,7 +557,7 @@ public sealed class MapFieldQueryTests
         RecordingDefenseStructure defenseSpy = new(priority: 200) { Holder = EngineFixture.Engine };
         defenseSpy.SetResource(structureResource);
         _ = field.AddHexSprite(defenseSpy, hexNumber: 0);
-        field.GetDefenseRequirements(new PlayerId(-1), requirements: out _);
+        _ = field.GetDefenseRequirements(new PlayerId(-1));
         Assert.True(defenseSpy.Called);
         Assert.Null(defenseSpy.LastPlayer);
 
@@ -602,7 +602,7 @@ public sealed class MapFieldQueryTests
 
         Assert.Equal((int)DefensePriority.Low, field.GetDefensePriority());
 
-        field.GetDefenseRequirements(PlayerId.Player1, requirements: out DefenseRequirements requirements);
+        DefenseRequirements requirements = field.GetDefenseRequirements(PlayerId.Player1);
         Assert.Equal(420, requirements.Strength);
     }
 

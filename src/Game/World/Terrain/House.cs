@@ -29,12 +29,7 @@ public class House(CustomNode? owner) : CombatStructure(owner)
             {
                 _race = structure is City city ? city.Race : 0;
 
-                _flagId = structure.Player is null ? -1 : strategicMap.Players.GetPlayers(structure.Player).PlayerRace;
-
-                if (_flagId == -1)
-                {
-                    _flagId = 32;
-                }
+                _flagId = OriginalFlag.Of(structure.Player, strategicMap);
             }
         }
     }

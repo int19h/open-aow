@@ -143,11 +143,14 @@ public partial class EventLog : EngineObject, IOwned<EventLogList>, IOwnedSink<E
         }
     }
 
+    /// <summary>The icon number of an entry without that icon.</summary>
+    public const int NoIcon = -1;
+
     // EventLog.pas:393
-    public virtual int MiddleIcon => -1;
+    public virtual int MiddleIcon => NoIcon;
 
     // EventLog.pas:398
-    public virtual int RightIcon => -1;
+    public virtual int RightIcon => NoIcon;
 
     // EventLog.pas:366
     public virtual bool Visible => true;
@@ -202,7 +205,7 @@ public partial class EventLog : EngineObject, IOwned<EventLogList>, IOwnedSink<E
         int x = location.X;
         int y = location.Y;
         int mapLevel = location.MapLevel;
-        if (x != -1)
+        if (location.IsPlaced)
         {
             GetEngine().StrategicMap.CenterViewTo(x, y, mapLevel);
             GetEngine().StrategicMap.PlayCenterAnimation(x, y, L: mapLevel);

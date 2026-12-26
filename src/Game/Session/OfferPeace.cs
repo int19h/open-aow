@@ -36,7 +36,7 @@ public sealed record OfferPeace(int Gold = 0, int Mana = 0) : OfferProposal(Gold
     public override void Accepted(DiplomaticAction action)
     {
         action.GetEngine().StrategicMap.Players.SetDiplomaticRelation(action.Source, otherPlayer: action.Target, relation: DiplomaticRelation.Peace);
-        Broadcast(action, excludedPlayerNumber: -1, viewer: action.Source);
+        Broadcast(action, excludedPlayer: null, viewer: action.Source);
         RemoveTargetLog(action);
     }
 

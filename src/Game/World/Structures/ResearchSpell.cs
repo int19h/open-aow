@@ -79,7 +79,7 @@ public sealed record ResearchSpell(int Index) : ProductionOrder
 
     public override int ActivityImage(City city) => 5;
 
-    public override int? CitySequence(City city, int row) => -1;
+    public override int? CitySequence(City city, int row) => NoCityPicture;
 
     public override string RealmActivity(City city) => "5";
 

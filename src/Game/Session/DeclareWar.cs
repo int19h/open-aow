@@ -36,7 +36,7 @@ public sealed record DeclareWar : DiplomaticProposal
             action.GetEngine().StrategicMap.ShowMessage(warDeclared);
         }
 
-        Broadcast(action, excludedPlayerNumber: -1, viewer: action.Target);
+        Broadcast(action, excludedPlayer: null, viewer: action.Target);
     }
 
     public override void AnswerAI(DiplomaticAction action, PlayerId? player, DiplomaticRelation relation, List<byte> idealPeace, List<byte> idealWar)

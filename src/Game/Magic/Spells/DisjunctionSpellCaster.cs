@@ -123,11 +123,14 @@ public class DisjunctionSpellCaster(CustomNode? owner) : SpellCaster(owner)
         return index != -1 ? GetEngine().StrategicMap.GlobalMagicControl.Enchantments.GetEnchantments(index) : null;
     }
 
+    /// <summary>The mana of a disjunction whose enchantment is gone.</summary>
+    public const int NoEnchantmentMana = -1;
+
     // GlobalSpells.pas:828
     public int GetMana()
     {
         GlobalEnchantment? enchantment = SelectedEnchantment();
-        return enchantment is not null ? Round((double)(enchantment.DispelMana * 0.02) * DispelChance) : -1;
+        return enchantment is not null ? Round((double)(enchantment.DispelMana * 0.02) * DispelChance) : NoEnchantmentMana;
     }
 
     // GlobalSpells.pas:839

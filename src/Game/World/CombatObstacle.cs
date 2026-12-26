@@ -56,7 +56,7 @@ public class CombatObstacle(CustomNode? owner) : MultiHexMapObject(owner)
         {
             if (base.Resource.TerrainList.GetOverlay(info.HexNumber).Value == OverlayType.Obstacle)
             {
-                moveResult.Code = -1;
+                moveResult.Code = MovePoints.Impassable;
                 moveResult.Done = true;
             }
         }

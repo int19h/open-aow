@@ -155,7 +155,7 @@ public class CallHero : Spell
 
     // The test of the owner says that the army is there.
     private static bool IsCallableOnMap(Hero hero)
-        => hero.Player == PlayerId.Independent && hero.Owner is Army && hero.ArmyOwner!.Location.X != -1;
+        => hero.Player == PlayerId.Independent && hero.Owner is Army && hero.ArmyOwner!.Location.IsPlaced;
 
     private static bool IsCallableOffMap(Hero hero)
         => !hero.UnitStatus.Contains(UnitStatuses.Killed) && PlayerIdExtensions.ToOriginal(hero.Player) <= 0 && hero.Owner is null;

@@ -14,7 +14,15 @@ public class Enchantment(CustomNode? owner) : EngineObject(owner)
 {
 
     public int EnchantmentId { get; set; }
-    public int Source { get; set; } = -1;
+
+    /// <summary>The <see cref="Source"/> of an enchantment that no player holds.</summary>
+    public const int NoSource = -1;
+
+    /// <summary>The <see cref="Source"/> of an enchantment that comes from Life Mastery.</summary>
+    public const int LifeMasterySource = -2;
+
+    // The number of the player that holds the enchantment, or one of the two numbers above.
+    public int Source { get; set; } = NoSource;
     public int Upkeep { get; set; } = 1;
     public int DispelResistance { get; set; } = 10;
 
@@ -40,7 +48,7 @@ public class Enchantment(CustomNode? owner) : EngineObject(owner)
         if (value != Upkeep)
         {
             Upkeep = value;
-            if (Source > -1)
+            if (Source > NoSource)
             {
                 GetEngine().StrategicMap.Players.GetPlayers(Source).MagicControl.Update();
             }
@@ -52,13 +60,13 @@ public class Enchantment(CustomNode? owner) : EngineObject(owner)
     {
         if (PlayerIdExtensions.ToOriginal(player) != Source)
         {
-            if (Source > -1)
+            if (Source > NoSource)
             {
                 _ = GetEngine().StrategicMap.Players.GetPlayers(Source).MagicControl.UnregisterEnchantment(this);
             }
 
             Source = PlayerIdExtensions.ToOriginal(player);
-            if (Source > -1)
+            if (Source > NoSource)
             {
                 _ = GetEngine().StrategicMap.Players.GetPlayers(Source).MagicControl.RegisterEnchantment(this);
             }
@@ -78,7 +86,7 @@ public class Enchantment(CustomNode? owner) : EngineObject(owner)
         int x = coordinate22.X;
         int y = coordinate22.Y;
         int l = coordinate22.MapLevel;
-        if (x != -1)
+        if (coordinate22.IsPlaced)
         {
             StrategicMap strategicMap = GetEngine().StrategicMap;
             if (strategicMap.Visible(x, y, l, radius: 0))

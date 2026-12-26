@@ -212,11 +212,11 @@ public sealed class LinqHandSessionTests
     public void PlayerCollectionRaceSearchStartsAfterTheIndependentSlotAndThrowsOnAnEmptyList()
     {
         PlayerCollection players = new(null) { Holder = EngineFixture.Engine };
-        Assert.Equal(-1, players.RaceToPlayer(-1));
-        Assert.Equal(1, players.RaceToPlayer(0));
-        Assert.Equal(2, players.RaceToPlayer(1));
+        Assert.Null(players.RaceToPlayer(-1));
+        Assert.Equal(new PlayerId(1), players.RaceToPlayer(0));
+        Assert.Equal(new PlayerId(2), players.RaceToPlayer(1));
         players[2].PlayerRace = 0;
-        Assert.Equal(1, players.RaceToPlayer(0));
+        Assert.Equal(new PlayerId(1), players.RaceToPlayer(0));
         players.ClearChildren();
         _ = Assert.Throws<ArgumentOutOfRangeException>(() => players.RaceToPlayer(0));
 

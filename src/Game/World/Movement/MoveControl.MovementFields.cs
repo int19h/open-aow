@@ -38,7 +38,7 @@ public partial class MoveControl
 
                 bool isSource = neighbor.HexX == Source.X && neighbor.HexY == Source.Y && neighbor.HexLevel == Source.MapLevel;
                 int over = isSource || (neighbor.FieldFlags & MapField.MoveOverFlag) == 0 ? 1 : neighbor.CanMoveOver(this);
-                found = over != 0 && ((field.FieldFlags & MapField.MoveOnFlag) == 0 || field.CanMoveOn(this, defaultCode: cost, moveOverCode: over) != -1);
+                found = over != 0 && ((field.FieldFlags & MapField.MoveOnFlag) == 0 || field.CanMoveOn(this, defaultCode: cost, moveOverCode: over) != MovePoints.Impassable);
             }
             MapField? previous;
             if (found)

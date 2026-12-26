@@ -92,7 +92,7 @@ public class UnitEnchantmentAbility : AdjustableAbility
             UnitEnchantmentAbilityData? data = owner.FindAbilityData<UnitEnchantmentAbilityData>(AbilityId);
             if (data is not null)
             {
-                if (data.EnchantmentDuration > 0 && player == data.EnchantmentPlayerIndex)
+                if (data.EnchantmentDuration > 0 && data.CountsTurnsOf(player))
                 {
                     data.EnchantmentDuration = CountDomain.StepDownSigned(data.EnchantmentDuration);
                     if (data.EnchantmentDuration == 0)
@@ -156,7 +156,7 @@ public class UnitEnchantmentAbility : AdjustableAbility
         {
             // The removal runs for the owner's engine, and a guard on the global map tests that engine's map.
             StrategicMap? strategicMap = owner.FindEngine()?.StrategicMapOrNull;
-            if (strategicMap is not null && data.Enchantment.Source > -1)
+            if (strategicMap is not null && data.Enchantment.Source > Enchantment.NoSource)
             {
                 _ = strategicMap.Players.GetPlayers(data.Enchantment.Source).MagicControl.UnregisterEnchantment(data.Enchantment);
             }
@@ -174,7 +174,7 @@ public class UnitEnchantmentAbility : AdjustableAbility
     }
 
     // AoWAb.PAS:970
-    public override void NewCombatTurn(CombatObject combatObject, PlayerId player)
+    public override void NewCombatTurn(CombatObject combatObject, CombatPlayerId combatPlayer)
     {
         if (GetDurationMode() == DurationMode.CombatTurn)
         {
@@ -182,7 +182,7 @@ public class UnitEnchantmentAbility : AdjustableAbility
             UnitEnchantmentAbilityData? data = combatObject.AbilityOwner!.FindAbilityData<UnitEnchantmentAbilityData>(AbilityId);
             if (data is not null)
             {
-                if (data.EnchantmentDuration > 0 && player == data.EnchantmentPlayerIndex)
+                if (data.EnchantmentDuration > 0 && data.CountsTurnsOf(combatPlayer))
                 {
                     data.EnchantmentDuration = CountDomain.StepDownSigned(data.EnchantmentDuration);
                     if (data.EnchantmentDuration == 0)

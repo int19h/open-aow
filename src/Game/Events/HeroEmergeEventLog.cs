@@ -80,7 +80,7 @@ public partial class HeroEmergeEventLog(CustomNode? owner, EngineObject holder) 
             int x = location.X;
             int y = location.Y;
             int mapLevel = location.MapLevel;
-            if (x != -1)
+            if (location.IsPlaced)
             {
                 CenterViewTo(x, y, mapLevel);
             }
@@ -115,7 +115,7 @@ public partial class HeroEmergeEventLog(CustomNode? owner, EngineObject holder) 
                 () => new HeroJoinEventLog(null, holder: CreationHolder()),
                 initialize: built =>
                 {
-                    built.JoinIndex = Id;
+                    built.JoinIndex = EventLogId.FromOriginal(Id);
                     switch (_mode)
                     {
                         case HeroJoinMode.Emerged:

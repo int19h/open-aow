@@ -212,18 +212,17 @@ public class CityAIPlayerAction(CustomNode? owner) : AIPlayerAction(owner), IAIP
             index = GetEngine().StrategicMap.Random(index + 1);
             city = cities[index].City;
             RandSeed = GetEngine().StrategicMap.Random(16777215);
-            index = cities[index].City.Production.FindOptimalResearchProduction(null, gold: researchBudget.Gold + upgradeBudget.Gold);
-            if (index != -1)
+            if (cities[index].City.Production.FindOptimalResearchProduction(null, gold: researchBudget.Gold + upgradeBudget.Gold) is { } productionIndex)
             {
                 city.Production.ExecuteDeleteProductions();
                 ProductionItem production = new(null)
                 {
                     Holder = CreationHolder(),
-                    Order = new ResearchSpell(index)
+                    Order = new ResearchSpell(productionIndex)
                 };
                 city.Production.ExecuteAddProduction(production);
                 production.Dispose();
-                index = city.ResearchCost(index);
+                index = city.ResearchCost(productionIndex);
                 if (index > researchBudget.Gold)
                 {
                     index -= researchBudget.Gold;

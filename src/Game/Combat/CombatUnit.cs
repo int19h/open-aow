@@ -459,7 +459,7 @@ public class CombatUnit : CombatObject
         Troop? troop = TroopOrNull;
         if (troop is { IsRetired: false })
         {
-            troop.TriggerNewCombatTurn(this, player: PlayerId.FromInt32((sbyte)combatPlayerIndex));
+            troop.TriggerNewCombatTurn(this, combatPlayer: CombatPlayerId.FromInt32(combatPlayerIndex));
         }
     }
 

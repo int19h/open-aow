@@ -114,7 +114,8 @@ public sealed partial class StrategicMap : GameMap, IPlayerListObserver
 
     private int _turnTimeElapsed;
     private int _turnTimeBeep;
-    private int _turnTimerStart;
+    // The clock when the turn timer started to run, and null while it stands still.
+    private int? _turnTimerStart;
 
     public StrategicMapTurnOrderMode TurnOrderMode { get; private set; }
 
@@ -593,7 +594,7 @@ public sealed partial class StrategicMap : GameMap, IPlayerListObserver
         GlobalMagicControl = new GlobalMagicControl(null) { Holder = CreationHolder() };
         MapName = "noname";
         _author = "";
-        _turnTimerStart = -1;
+        _turnTimerStart = null;
         SphereCount = 5;
         VictoryGold = 5_000;
         VictoryMana = 5_000;
@@ -1701,10 +1702,10 @@ public sealed partial class StrategicMap : GameMap, IPlayerListObserver
     {
         // The lock covers the completed entries too, so an entry that their callbacks add only joins the queue.
         AILockCount += 1;
-        int index;
+        int? next;
         try
         {
-            index = SkipPassedEventLogs();
+            next = SkipPassedEventLogs();
         }
         catch
         {
@@ -1714,7 +1715,7 @@ public sealed partial class StrategicMap : GameMap, IPlayerListObserver
             throw;
         }
 
-        if (index == -1)
+        if (next is not { } index)
         {
             AILockCount -= 1;
             return;
@@ -2138,7 +2139,7 @@ public sealed partial class StrategicMap : GameMap, IPlayerListObserver
             {
                 player.GetLeaderLocation(out int locationX, out int locationY, L: out int locationMapLevel);
                 location = new MapCoordinate((sbyte)locationX, (sbyte)locationY, (sbyte)locationMapLevel);
-                if (location.X == -1)
+                if (!location.IsPlaced)
                 {
                     if (player.Armies.Count == 0)
                     {
@@ -2397,7 +2398,7 @@ public sealed partial class StrategicMap : GameMap, IPlayerListObserver
         if (SeatedPlayer is not null)
         {
             Player? player = Players.GetPlayers(SeatedPlayer);
-            GetViewCenter(out int x, out int y, out int l);
+            (int x, int y, int l) = GetViewCenter();
             player.View = new MapCoordinate(unchecked((sbyte)(byte)x), unchecked((sbyte)(byte)y), unchecked((sbyte)(byte)l));
         }
 
@@ -2624,7 +2625,7 @@ public sealed partial class StrategicMap : GameMap, IPlayerListObserver
     {
         _turnTimeElapsed = TurnTime * 1_000 * 60;
         _turnTimeBeep = 11;
-        _turnTimerStart = -1;
+        _turnTimerStart = null;
     }
 
     // AoWHSMap.PAS:3086
@@ -2633,10 +2634,10 @@ public sealed partial class StrategicMap : GameMap, IPlayerListObserver
         get
         {
             int left = _turnTimeElapsed;
-            if (_turnTimerStart != -1)
+            if (_turnTimerStart is { } start)
             {
                 int time = PixelFormats.ElapsedMilliseconds;
-                left = time >= _turnTimerStart ? left - (time - _turnTimerStart) : 0;
+                left = time >= start ? left - (time - start) : 0;
             }
 
             if (left < 0)
@@ -2649,13 +2650,13 @@ public sealed partial class StrategicMap : GameMap, IPlayerListObserver
     }
 
     // AoWHSMap.PAS:3102
-    public bool TurnTimerEnabled => TurnTime > 0 && _turnTimerStart != -1;
+    public bool TurnTimerEnabled => TurnTime > 0 && _turnTimerStart is not null;
 
     // AoWHSMap.PAS:3108
     public void EnableTurnTimer()
     {
         // The timer stands still while a combat request is open (docs/specs/deviations.md section 210).
-        if (_turnTimerStart == -1 && TurnTime > 0 && _combatRequest is null)
+        if (_turnTimerStart is null && TurnTime > 0 && _combatRequest is null)
         {
             _turnTimerStart = PixelFormats.ElapsedMilliseconds;
         }
@@ -2666,18 +2667,19 @@ public sealed partial class StrategicMap : GameMap, IPlayerListObserver
     {
         // The original counts the time since the start of the PC when the timer stands still already
         // (docs/specs/deviations.md section 212).
-        if (_turnTimerStart == -1 && !GateSwitches.EmulateOriginalBugs)
+        if (_turnTimerStart is null && !GateSwitches.EmulateOriginalBugs)
         {
             return;
         }
 
-        int time = PixelFormats.ElapsedMilliseconds - _turnTimerStart;
+        // The original's number of a timer that stands still is -1.
+        int time = PixelFormats.ElapsedMilliseconds - (_turnTimerStart ?? -1);
         if (time > 0)
         {
             _turnTimeElapsed -= time;
         }
 
-        _turnTimerStart = -1;
+        _turnTimerStart = null;
     }
 
     // AoWHSMap.PAS:3124
@@ -2869,11 +2871,14 @@ public sealed partial class StrategicMap : GameMap, IPlayerListObserver
     public sealed class MapCampaignSettings(CustomNode? owner) : EngineObject(owner)
     {
 
+        private const int NoHeroLevelMax = -1;
+
         public bool AlliedVictory { get; private set; }
         public int TransferPointsMax { get; private set; } = 1_000;
         public int TransferGoldMax { get; private set; } = 100;
         public int TransferManaMax { get; private set; } = 100;
-        public int HeroLevelMax { get; private set; } = -1;
+        // The highest hero level of the campaign, and null for no limit of its own. A file stores null as -1.
+        public int? HeroLevelMax { get; private set; }
 
         // Diplomacy.pas:1726
         public override void PersistFields(IPersister persister)
@@ -2882,7 +2887,7 @@ public sealed partial class StrategicMap : GameMap, IPlayerListObserver
             TransferPointsMax = persister.Int32("TransferPointsMax", value: TransferPointsMax);
             TransferGoldMax = persister.Int32("TransferGoldMax", value: TransferGoldMax);
             TransferManaMax = persister.Int32("TransferManaMax", value: TransferManaMax);
-            HeroLevelMax = persister.Int32("HeroLevelMax", value: HeroLevelMax);
+            HeroLevelMax = persister.Int32("HeroLevelMax", value: HeroLevelMax ?? NoHeroLevelMax) is var stored and not NoHeroLevelMax ? stored : null;
             AlliedVictory = persister.Boolean("AlliedVictory", value: AlliedVictory);
         }
     }

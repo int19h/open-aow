@@ -496,7 +496,7 @@ public partial class ProductionPlace : PlayerStructure, IMasteryWatcher
     {
         if (sphere == GetMagicSphere() && PlayerIdExtensions.ToOriginal(Player) > 0)
         {
-            int unitIndex = sphere switch
+            int? masteryUnit = sphere switch
             {
                 MagicSphere.Life => 216,
                 MagicSphere.Death => 217,
@@ -504,9 +504,9 @@ public partial class ProductionPlace : PlayerStructure, IMasteryWatcher
                 MagicSphere.Fire => 226,
                 MagicSphere.Earth => 225,
                 MagicSphere.Air => 224,
-                MagicSphere.Cosmos or MagicSphere.Secret or MagicSphere.None or _ => -1,
+                MagicSphere.Cosmos or MagicSphere.Secret or MagicSphere.None or _ => null,
             };
-            if (unitIndex != -1)
+            if (masteryUnit is { } unitIndex)
             {
                 Unit unit = new(null) { Holder = CreationHolder() };
                 unit.SetUnitResource(GetEngine().GamePack.UnitResources.GetUnitResource(unitIndex));

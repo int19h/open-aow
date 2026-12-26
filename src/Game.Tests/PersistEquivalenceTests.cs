@@ -58,6 +58,45 @@ public sealed partial class PersistEquivalenceTests
         Check("Enchantment", new Enchantment(null) { Holder = EngineFixture.Engine, DispelResistance = -128, Source = 0, Upkeep = int.MaxValue, EnchantmentId = int.MinValue });
     }
 
+    // An absent number is null in the game and stays the original's -1 in a file.
+    [Theory]
+    [InlineData(-1, null)]
+    [InlineData(0, 0)]
+    [InlineData(20, 20)]
+    public void AnAbsentHeroLevelLimitStaysMinusOneInAFile(int stored, int? expected)
+    {
+        const string ClassName = "StrategicMap.MapCampaignSettings";
+        JsonObject document = DocumentBackend.Write(TreeWriter.Write(Blank(ClassName), factory: Factory), classValue: s_schema.Get(ClassName), schema: s_schema, engine: "game");
+        JsonMember member = document.Find("HeroLevelMax")!;
+        Assert.Equal(-1L, ((JsonInteger)member.Value).Value);
+        member.Value = new JsonInteger(stored);
+        byte[] image = PilotImage.Encode(document, ClassName);
+        using StrategicMap.MapCampaignSettings settings = (StrategicMap.MapCampaignSettings)Blank(ClassName);
+        Load(settings, image: image);
+        Assert.Equal(expected, settings.HeroLevelMax);
+        // An image leaves out a number that is zero.
+        Assert.Equal(stored, (PilotImage.Decode(Image(settings), ClassName)["HeroLevelMax"] as JsonInteger)?.Value ?? 0L);
+    }
+
+    // The number -1 is the default of the member, so a file leaves it out.
+    [Theory]
+    [InlineData(null, null)]
+    [InlineData(0, 0L)]
+    [InlineData(int.MaxValue, (long)int.MaxValue)]
+    public void AJoinWithoutALogbookEntryStaysOutOfAFile(int? entry, long? stored)
+    {
+        const string ClassName = "HeroJoinEventLog";
+        EventLogId? joinIndex = entry is { } id ? new EventLogId(id) : null;
+        using HeroJoinEventLog log = new(null, holder: EngineFixture.Engine) { JoinIndex = joinIndex };
+        JsonObject document = DocumentBackend.Write(TreeWriter.Write(log, factory: Factory), classValue: s_schema.Get(ClassName), schema: s_schema, engine: "game");
+        Assert.Equal(stored, (document["JoinIndex"] as JsonInteger)?.Value);
+        byte[] image = Image(log);
+        using HeroJoinEventLog loaded = (HeroJoinEventLog)Blank(ClassName);
+        Load(loaded, image: image);
+        Assert.Equal(joinIndex, loaded.JoinIndex);
+        Check(ClassName, new HeroJoinEventLog(null, holder: EngineFixture.Engine) { JoinIndex = joinIndex });
+    }
+
     [Fact]
     public void EventLogMatchesTheConverter()
     {
@@ -486,7 +525,7 @@ public sealed partial class PersistEquivalenceTests
         {
             Holder = EngineFixture.Engine,
             EnchantmentAbilityId = 65535,
-            EnchantmentPlayerIndex = PlayerId.Independent,
+            EnchantmentPlayerIndex = new CombatPlayerId(0),
             EnchantmentDuration = -1,
             Enchantment = new CosmagicSurgeryEnchantment(null) { Holder = EngineFixture.Engine, FaceIndex = 3, UnitId = int.MinValue },
         };
@@ -495,7 +534,7 @@ public sealed partial class PersistEquivalenceTests
         {
             Holder = EngineFixture.Engine,
             EnchantmentAbilityId = 1,
-            EnchantmentPlayerIndex = PlayerId.FromOriginal(127),
+            EnchantmentPlayerIndex = new CombatPlayerId(127),
             EnchantmentDuration = 127,
             Enchantment = new UnitEnchantment(null) { Holder = EngineFixture.Engine, EnchantmentAbilityId = AbilityId.FromInt32(int.MaxValue) },
         };
@@ -822,7 +861,7 @@ public sealed partial class PersistEquivalenceTests
 
         item.AddAbilityData(new MultiLevelAbilityData(null) { Holder = EngineFixture.Engine, Level = 3, LevelAbilityId = 12 });
         item.AddAbilityData(Commanding(defaultValue: 0, 1, 0, 0, 2));
-        item.AddAbilityData(new DurationAbilityData(null) { Holder = EngineFixture.Engine, AbilityId = 7, Duration = 2, PlayerIndex = PlayerId.Player1, Source = -1 });
+        item.AddAbilityData(new DurationAbilityData(null) { Holder = EngineFixture.Engine, AbilityId = 7, Duration = 2, PlayerIndex = new CombatPlayerId(1), Source = -1 });
         item.AddAbilityData(new UnitEnchantmentAbilityData(null) { Holder = EngineFixture.Engine, EnchantmentAbilityId = 9, Enchantment = new UnitEnchantment(null) { Holder = EngineFixture.Engine, UnitId = 4 } });
         item.AddAbilityData(new LeadershipAbilityData(null) { Holder = EngineFixture.Engine, LevelAbilityId = 20, Level = 1, ExternalLevel = 1, ExternalSource = "banner" });
         item.AddAbilityData(new HealingAbilityData(null) { Holder = EngineFixture.Engine, Enabled = true });

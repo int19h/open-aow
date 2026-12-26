@@ -87,8 +87,11 @@ public abstract record ProductionOrder
     // The production screen's activity image (AoWProdScreen.pas:719).
     public virtual int ActivityImage(ProductionPlace place) => 4;
 
+    /// <summary>The answer of <see cref="CitySequence"/> for a part of the city that shows no image.</summary>
+    public const int NoCityPicture = -1;
+
     // The image sequence of City's map image while the order runs, Row 0 to 2 from the top
-    // (City.pas:2503, 2539, 2575): null for the race image, -1 for no image.
+    // (City.pas:2503, 2539, 2575): null for the race image, NoCityPicture for no image.
     public virtual int? CitySequence(City city, int row) => null;
 
     // The activity column of the realm screen (AoWRealm.pas).

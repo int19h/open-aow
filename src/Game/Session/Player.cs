@@ -203,11 +203,14 @@ public sealed class Player : EngineObject, IOwned<PlayerCollection>, IOwnedSink<
     /// <summary>The day each player was first seen, by player index. A player not yet seen is -1.</summary>
     public List<int> FirstDaySeen { get; }
 
+    /// <summary>The first and the last day on which this player saw a player that it never met.</summary>
+    public const int NeverSeen = -1;
+
     /// <summary>
     /// The stored default of <see cref="FirstDaySeen"/>, -1 from the constructor. A negative index
     /// reads it, and a growing write fills the gap with it.
     /// </summary>
-    public int FirstDaySeenDefault { get; set; } = -1;
+    public int FirstDaySeenDefault { get; set; } = NeverSeen;
 
     private readonly List<int> _lastDaySeen;
 
@@ -215,7 +218,7 @@ public sealed class Player : EngineObject, IOwned<PlayerCollection>, IOwnedSink<
     /// The stored default of the last-day list, -1 from the constructor. A negative index reads it,
     /// and a growing write fills the gap with it.
     /// </summary>
-    public int LastDaySeenDefault { get; set; } = -1;
+    public int LastDaySeenDefault { get; set; } = NeverSeen;
 
     // The constructor sets it. Only a disposed player has none, and a reader that asks for that state reads
     // the nullable twin.
@@ -440,8 +443,7 @@ public sealed class Player : EngineObject, IOwned<PlayerCollection>, IOwnedSink<
             StrategicMap strategicMap = GetEngine().StrategicMap;
             if (strategicMap.SeatedPlayer == PlayerIndex && strategicMap.ConnectionType != PlayerConnectionType.Network)
             {
-                strategicMap.GetViewCenter(out int x, out int y, out int mapLevel);
-                View = new MapCoordinate(x, y, mapLevel);
+                View = strategicMap.GetViewCenter();
                 View = persister.Coordinate(name: "View", value: View, width: CoordinateWidth.Byte);
             }
         }
@@ -749,7 +751,7 @@ public sealed class Player : EngineObject, IOwned<PlayerCollection>, IOwnedSink<
 
         if (GetEngine().StrategicMap.Day == 0)
         {
-            View = new MapCoordinate(-1, -1, -1);
+            View = MapCoordinate.None;
         }
     }
 
@@ -1709,11 +1711,11 @@ public sealed class Player : EngineObject, IOwned<PlayerCollection>, IOwnedSink<
 
     // Player.PAS:1108
     // No player (index -1) passes the count test and reads the stored default. An index past the end returns -1, as this method did.
-    public int GetFirstDaySeen(PlayerId? player) => player != PlayerIndex ? PlayerIdExtensions.ToOriginal(player) < FirstDaySeen.Count ? FirstDaySeen.ItemOrDefault(PlayerIdExtensions.ToOriginal(player), defaultValue: FirstDaySeenDefault) : -1 : 0;
+    public int GetFirstDaySeen(PlayerId? player) => player != PlayerIndex ? PlayerIdExtensions.ToOriginal(player) < FirstDaySeen.Count ? FirstDaySeen.ItemOrDefault(PlayerIdExtensions.ToOriginal(player), defaultValue: FirstDaySeenDefault) : NeverSeen : 0;
 
     // Player.PAS:1116
     // The none player (index -1) passes the count test and reads the stored default. An index past the end returns -1, as this method did.
-    public int GetLastDaySeen(PlayerId player) => player != PlayerIndex ? player.Value < _lastDaySeen.Count ? _lastDaySeen.ItemOrDefault(player.Value, defaultValue: LastDaySeenDefault) : -1 : GetEngine().StrategicMap.Day;
+    public int GetLastDaySeen(PlayerId player) => player != PlayerIndex ? player.Value < _lastDaySeen.Count ? _lastDaySeen.ItemOrDefault(player.Value, defaultValue: LastDaySeenDefault) : NeverSeen : GetEngine().StrategicMap.Day;
 
     // Player.PAS:1124
     public void PlayerSeen(PlayerId? player)
@@ -1724,7 +1726,7 @@ public sealed class Player : EngineObject, IOwned<PlayerCollection>, IOwnedSink<
         {
             // A player seen for the first time grows the list, and the gap takes the stored default.
             _lastDaySeen.SetGrowing(PlayerIdExtensions.ToOriginal(player), value: strategicMap.Day, fill: LastDaySeenDefault);
-            if (GetFirstDaySeen(player) == -1)
+            if (GetFirstDaySeen(player) == NeverSeen)
             {
                 FirstDaySeen.SetGrowing(PlayerIdExtensions.ToOriginal(player), value: strategicMap.Day, fill: FirstDaySeenDefault);
             }
@@ -1843,7 +1845,7 @@ public sealed class Player : EngineObject, IOwned<PlayerCollection>, IOwnedSink<
     public int ListDiplomaticActions(PlayerId? player, DiplomaticActionList actions)
     {
         int count;
-        if (player != PlayerIndex && GetFirstDaySeen(player) != -1)
+        if (player != PlayerIndex && GetFirstDaySeen(player) != NeverSeen)
         {
             count = actions.Count;
             StrategicMap strategicMap = GetEngine().StrategicMap;
@@ -1913,7 +1915,7 @@ public sealed class Player : EngineObject, IOwned<PlayerCollection>, IOwnedSink<
             {
                 if (otherPlayerNumber != PlayerIdExtensions.ToOriginal(player) && otherPlayerNumber != PlayerIdExtensions.ToOriginal(PlayerIndex) && GetEngine().StrategicMap.Players.GetPlayers(otherPlayerNumber).Status == PlayerStatus.Playing)
                 {
-                    bool canSuggestWar = !DiplomaticActionAlreadySend(SuggestWarDeclaration.Kind, target: player, other: PlayerId.FromOriginal(otherPlayerNumber.TruncateToSByte())) && GetEngine().StrategicMap.Players.GetPlayers(PlayerIndex).GetFirstDaySeen(PlayerId.FromOriginal((sbyte)otherPlayerNumber)) != -1 && GetEngine().StrategicMap.Players.GetPlayers(player).GetFirstDaySeen(PlayerId.FromOriginal((sbyte)otherPlayerNumber)) != -1;
+                    bool canSuggestWar = !DiplomaticActionAlreadySend(SuggestWarDeclaration.Kind, target: player, other: PlayerId.FromOriginal(otherPlayerNumber.TruncateToSByte())) && GetEngine().StrategicMap.Players.GetPlayers(PlayerIndex).GetFirstDaySeen(PlayerId.FromOriginal((sbyte)otherPlayerNumber)) != NeverSeen && GetEngine().StrategicMap.Players.GetPlayers(player).GetFirstDaySeen(PlayerId.FromOriginal((sbyte)otherPlayerNumber)) != NeverSeen;
                     if (canSuggestWar)
                     {
                         DiplomaticRelation diplomaticRelation = GetEngine().StrategicMap.Players.GetDiplomaticRelation(player, otherPlayer: PlayerId.FromOriginal((sbyte)otherPlayerNumber));
@@ -1935,7 +1937,7 @@ public sealed class Player : EngineObject, IOwned<PlayerCollection>, IOwnedSink<
             {
                 if (otherPlayerNumber != PlayerIdExtensions.ToOriginal(player) && otherPlayerNumber != PlayerIdExtensions.ToOriginal(PlayerIndex) && GetEngine().StrategicMap.Players.GetPlayers(otherPlayerNumber).Status == PlayerStatus.Playing)
                 {
-                    if (!DiplomaticActionAlreadySend(SuggestAllianceBreak.Kind, target: player, other: PlayerId.FromOriginal(otherPlayerNumber.TruncateToSByte())) && GetEngine().StrategicMap.Players.GetPlayers(PlayerIndex).GetFirstDaySeen(PlayerId.FromOriginal((sbyte)otherPlayerNumber)) != -1 && GetEngine().StrategicMap.Players.GetPlayers(player).GetFirstDaySeen(PlayerId.FromOriginal((sbyte)otherPlayerNumber)) != -1 && GetEngine().StrategicMap.Players.GetDiplomaticRelation(player, otherPlayer: PlayerId.FromOriginal((sbyte)otherPlayerNumber)) == DiplomaticRelation.Alliance)
+                    if (!DiplomaticActionAlreadySend(SuggestAllianceBreak.Kind, target: player, other: PlayerId.FromOriginal(otherPlayerNumber.TruncateToSByte())) && GetEngine().StrategicMap.Players.GetPlayers(PlayerIndex).GetFirstDaySeen(PlayerId.FromOriginal((sbyte)otherPlayerNumber)) != NeverSeen && GetEngine().StrategicMap.Players.GetPlayers(player).GetFirstDaySeen(PlayerId.FromOriginal((sbyte)otherPlayerNumber)) != NeverSeen && GetEngine().StrategicMap.Players.GetDiplomaticRelation(player, otherPlayer: PlayerId.FromOriginal((sbyte)otherPlayerNumber)) == DiplomaticRelation.Alliance)
                     {
                         action = CreateDiplomaticAction(new SuggestAllianceBreak(), target: player, other: PlayerId.FromOriginal(otherPlayerNumber.TruncateToSByte()));
                         if (action is not null)
@@ -1953,7 +1955,7 @@ public sealed class Player : EngineObject, IOwned<PlayerCollection>, IOwnedSink<
                     if (otherPlayerNumber != PlayerIdExtensions.ToOriginal(player) && otherPlayerNumber != PlayerIdExtensions.ToOriginal(PlayerIndex) && GetEngine().StrategicMap.Players.GetPlayers(otherPlayerNumber).Status == PlayerStatus.Playing && GetEngine().StrategicMap.Players.GetPlayers(otherPlayerNumber).PlayerType == PlayerType.Human)
                     {
                         StrategicMap engineStrategicMap = GetEngine().StrategicMap;
-                        if (engineStrategicMap.Players.GetPlayers(PlayerIndex).GetFirstDaySeen(PlayerId.FromOriginal((sbyte)otherPlayerNumber)) != -1 && engineStrategicMap.Players.GetPlayers(player).GetFirstDaySeen(PlayerId.FromOriginal((sbyte)otherPlayerNumber)) != -1 && engineStrategicMap.Players.GetPlayers(otherPlayerNumber).GetFirstDaySeen(player) != -1)
+                        if (engineStrategicMap.Players.GetPlayers(PlayerIndex).GetFirstDaySeen(PlayerId.FromOriginal((sbyte)otherPlayerNumber)) != NeverSeen && engineStrategicMap.Players.GetPlayers(player).GetFirstDaySeen(PlayerId.FromOriginal((sbyte)otherPlayerNumber)) != NeverSeen && engineStrategicMap.Players.GetPlayers(otherPlayerNumber).GetFirstDaySeen(player) != NeverSeen)
                         {
                             action = CreateDiplomaticAction(new ImpersonatedMessage(), target: player, other: PlayerId.FromOriginal(otherPlayerNumber.TruncateToSByte()));
                             if (action is not null)

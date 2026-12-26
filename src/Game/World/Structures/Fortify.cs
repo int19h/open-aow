@@ -98,7 +98,7 @@ public sealed record Fortify : ProductionOrder
     {
         0 => 30 + row,
         1 => 48 + row,
-        _ => -1,
+        _ => NoCityPicture,
     };
 
     public override string RealmActivity(City city) => city.WallType == 1 ? "1" : "0";

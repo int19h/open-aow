@@ -2,7 +2,6 @@
 using Aow.Engine.Nodes;
 using Aow.Formats.Tree;
 using Aow.Game.Magic.Abilities;
-using Aow.Game.Session;
 using Aow.Game.Units;
 using Aow.Rtl;
 
@@ -48,7 +47,7 @@ public class StrikeCombatAction(CustomNode? owner) : DamageCombatAction(owner)
         {
             _ = GetEngine().GamePack.AbilityControl[AbilityId.Entangled].Expand(entangledTarget.Troop);
             UnitEnchantmentAbilityData? data = entangledTarget.Troop.FindAbilityData<UnitEnchantmentAbilityData>(AbilityId.Entangled);
-            data?.EnchantmentPlayerIndex = PlayerId.FromOriginal(source.CombatPlayer);
+            data?.EnchantmentPlayerIndex = CombatPlayerId.FromOriginal(source.CombatPlayer);
         }
     }
 

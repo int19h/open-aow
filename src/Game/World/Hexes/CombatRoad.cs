@@ -39,7 +39,7 @@ public class CombatRoad(CustomNode? owner) : AbstractRoad(owner)
         ImageDraw.Required(images, index: _images[0]).Show(x, y, lockedSurface);
         for (int i = 1; i <= 6; i++)
         {
-            if (_images[i] != 255)
+            if (_images[i] != NoTransition)
             {
                 int difference4 = TacticalArithmetic.Subtract(y, right: 16, procedure: "TCombatRoad.Show");
                 int difference3 = TacticalArithmetic.Subtract(x, right: 8, procedure: "TCombatRoad.Show");
@@ -122,10 +122,13 @@ public class CombatRoad(CustomNode? owner) : AbstractRoad(owner)
             }
             else
             {
-                _images[hexNumber] = 255;
+                _images[hexNumber] = NoTransition;
             }
         }
     }
+
+    // The picture number of a side without a transition.
+    private const byte NoTransition = 255;
 
     public new class Resource(CustomNode? owner) : AbstractRoadResource(owner)
     {
