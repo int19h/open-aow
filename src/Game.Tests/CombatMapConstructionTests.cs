@@ -1,4 +1,3 @@
-#nullable disable warnings // Enabled before the stage 1 annotations of issue 315.
 using System.Diagnostics;
 
 using System.Text;
@@ -7,8 +6,6 @@ using System.Text.Json.Nodes;
 using Aow.Engine.Nodes;
 using Aow.Game.Combat;
 using Aow.Game.Draw.Images;
-
-using Aow.Game.World.Map;
 using Xunit.Sdk;
 
 namespace Aow.Game.Tests;
@@ -21,14 +18,14 @@ public sealed class CombatMapConstructionTests
     {
         internal List<bool> PublishedAtInsertion { get; } = [];
 
-        public override int AddChild(EngineObject child)
+        public override int AddChild(EngineObject? child)
         {
             _ = base.AddChild(child);
-            PublishedAtInsertion.Add(ReferenceEquals(EngineFixture.GlobalCombatMap, child));
+            PublishedAtInsertion.Add(ReferenceEquals(EngineFixture.Engine.CombatMapOrNull, child));
             return reject ? throw new InvalidDataException("owner rejects after insertion") : Members.Count - 1;
         }
 
-        public override int RemoveChild(EngineObject child) => base.RemoveChild(child) < 0 ? -1 : 0;
+        public override int RemoveChild(EngineObject? child) => base.RemoveChild(child) < 0 ? -1 : 0;
     }
 
     // On the base commit set AOW_COMBAT_MAP_RECORD to the baseline's full path to regenerate.
@@ -36,7 +33,7 @@ public sealed class CombatMapConstructionTests
     [Fact]
     public void RoutesStateOwnerPublicationOffsetsAndFixtureFailuresMatchBaseCommit()
     {
-        IDisposable previousScope = EngineFixture.UseCombatMap(CombatMap.Current);
+        IDisposable previousScope = EngineFixture.UseCombatMap(EngineFixture.Engine.CombatMapOrNull);
         JsonObject actual = [];
         bool plain = EngineClassCreation.OwnerConstructor(typeof(CombatMap)) is not null;
         try
@@ -50,7 +47,7 @@ public sealed class CombatMapConstructionTests
                         using OrderingRecording.Fixture fixture = new(typeof(CombatMap));
                         ImageLibraryManagerObject entry = fixture.Manager.DiskList.AddImageLibraryFile("TargHex.ILB");
                         entry.ImageLibrary = new ImageLibrary(null!);
-                        IDisposable setScope = EngineFixture.UsePack(GamePack.Current);
+                        IDisposable setScope = EngineFixture.UsePack(EngineFixture.Engine.GamePackOrNull);
                         if (failure == 2)
                         {
                             EngineFixture.SetPack(null!);
@@ -75,7 +72,9 @@ public sealed class CombatMapConstructionTests
                             setScope.Dispose();
                         }
                         Assert.Equal(failure == 0, actual: value is not null);
-                        CombatMap published = EngineFixture.GlobalCombatMap;
+                        // The last route creates the map through the bare engine, which takes it when no owner reaches another engine.
+                        GameEngine mapEngine = route == 3 && owner is null ? fixture.Engine : EngineFixture.Engine;
+                        CombatMap? published = mapEngine.CombatMapOrNull;
                         Assert.NotNull(published);
                         if (owner is not null)
                         {
@@ -103,7 +102,7 @@ public sealed class CombatMapConstructionTests
                             Assert.Contains("RectangleSelectEvent", record["FieldGraph"]!.ToJsonString());
                             value.SetOwner(null!);
                             value.Dispose();
-                            Assert.Null(EngineFixture.GlobalCombatMap);
+                            Assert.Null(mapEngine.CombatMapOrNull);
                             Assert.Equal(0, entry.RefCount);
                         }
                         else

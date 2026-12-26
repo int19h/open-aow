@@ -65,7 +65,7 @@ public class GamePack : EngineNode, IChildList<GamePackChild>
         MapObjectResourceList.SetControlStyle(EngineServices.Stored | EngineServices.Shared);
         ResourceEditSettings = new ResourceEditSettings(this);
         ResourceEditSettings.SetControlStyle(EngineServices.Stored | EngineServices.Shared);
-        ImageLibraryManager = new ImageLibraryManager(null);
+        ImageLibraryManager = new ImageLibraryManager(null) { GameEngine = FindEngine() };
         SfxManager = new SfxManager(null);
 
         CombatResources = new MapObjectResourceList(this);
@@ -382,7 +382,7 @@ public class GamePack : EngineNode, IChildList<GamePackChild>
 
     // The constructor makes it. A disposed pack has none, for which a reader asks ImageLibraryManagerOrNull.
     [AllowNull]
-    public ImageLibraryManager ImageLibraryManager { get => field!; private set; }
+    public ImageLibraryManager ImageLibraryManager { get; private set; }
     public ImageLibraryManager? ImageLibraryManagerOrNull => ImageLibraryManager;
     public SfxManager? SfxManager { get; private set; }
     public PluginControl PluginControl { get; }
@@ -540,6 +540,4 @@ public class GamePack : EngineNode, IChildList<GamePackChild>
     private static readonly string s_loadingItemsText = "Loading Items";
 
     private static readonly string s_gamePackLoadedText = "Game Pack Loaded";
-
-    public static GamePack? Current { get; set; }
 }

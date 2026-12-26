@@ -1,4 +1,3 @@
-#nullable disable warnings
 using Aow.Game.Combat;
 
 using Aow.Game.Draw.Images;
@@ -35,10 +34,11 @@ public partial class TacticalBattleUnitHexSprite
             int sum2 = TacticalArithmetic.Add(difference3, right: OffsetY, procedure: "TTacticalCombatUnitHS.Show");
             pixelYSurface = sum2;
             int race;
+            GameEngine engine = GetEngine();
             if (PlayerIdExtensions.ToOriginal(Unit.GetPlayer()) > 0)
             {
                 sbyte player = (sbyte)PlayerIdExtensions.ToOriginal(Unit.GetPlayer());
-                race = StrategicMap.Current.Players.GetPlayers(player).PlayerRace;
+                race = engine.StrategicMap.Players.GetPlayers(player).PlayerRace;
             }
             else
             {
@@ -63,7 +63,8 @@ public partial class TacticalBattleUnitHexSprite
                     int yhx = HexY;
                     int hexY = default;
                     HexGeometry.CenterHexNumberToHex(HexX, yhx, hexNumber: Direction, ref hexX, ref hexY);
-                    CityWall? nextWall = CombatMap.Current.MapContainer.MapLevels[0].Field[hexX, hexY].FindOwnedChild<CityWall>(CityWall.ClassId) ?? CombatMap.Current.MapContainer.MapLevels[0].Field[hexX, hexY].FindOwnedChild(2_229_510) as CityWall;
+                    CombatMap combatMap = engine.CombatMap;
+                    CityWall? nextWall = combatMap.MapContainer.MapLevels[0].Field[hexX, hexY].FindOwnedChild<CityWall>(CityWall.ClassId) ?? combatMap.MapContainer.MapLevels[0].Field[hexX, hexY].FindOwnedChild(2_229_510) as CityWall;
                     int moveSteps = GetMoveSteps();
                     if (MoveStep < moveSteps / 2)
                     {
@@ -118,17 +119,17 @@ public partial class TacticalBattleUnitHexSprite
                         TacticalArithmetic.AddTo(ref pixelXSurface, amount: Round(deltaX * progress), procedure: "TTacticalCombatUnitHS.Show");
                         TacticalArithmetic.AddTo(ref pixelYSurface, amount: Round(deltaY * progress), procedure: "TTacticalCombatUnitHS.Show");
                         int sum3 = TacticalArithmetic.Add(Direction, right: 5, procedure: "TTacticalCombatUnitHS.Show");
-                        sequence = UnitGraphicsResource.Sequences.ImageSequences[sum3];
+                        sequence = UnitGraphicsResource.Sequences.GetImageSequence(sum3);
                     }
                     else
                     {
                         int difference5 = TacticalArithmetic.Subtract(Direction, right: 1, procedure: "TTacticalCombatUnitHS.Show");
-                        sequence = UnitGraphicsResource.Sequences.ImageSequences[difference5];
+                        sequence = UnitGraphicsResource.Sequences.GetImageSequence(difference5);
                     }
 
                     while (sequence is not null)
                     {
-                        index = sequence.GetFrameIndex(StrategicMap.Current.Frame, offset: FrameFixtureInputs.AnimationOffset(this));
+                        index = sequence.GetFrameIndex(engine.StrategicMap.Frame, offset: FrameFixtureInputs.AnimationOffset(this));
                         if (index != -1)
                         {
                             int sum5 = TacticalArithmetic.Add(pixelYSurface, right: sequence.OffsetY, procedure: "TTacticalCombatUnitHS.Show");
@@ -146,7 +147,7 @@ public partial class TacticalBattleUnitHexSprite
                 case SpriteAction.Ability:
                 case SpriteAction.BreathAttack:
                     int sum7 = TacticalArithmetic.Add(Direction, right: 11, procedure: "TTacticalCombatUnitHS.Show");
-                    sequence = UnitGraphicsResource.Sequences.ImageSequences[sum7];
+                    sequence = UnitGraphicsResource.Sequences.GetImageSequence(sum7);
                     if (sequence is not null)
                     {
                         while (sequence is not null)
@@ -167,7 +168,7 @@ public partial class TacticalBattleUnitHexSprite
                     break;
                 case SpriteAction.Hit:
                     int sum11 = TacticalArithmetic.Add(Direction, right: 17, procedure: "TTacticalCombatUnitHS.Show");
-                    sequence = UnitGraphicsResource.Sequences.ImageSequences[sum11];
+                    sequence = UnitGraphicsResource.Sequences.GetImageSequence(sum11);
                     if (sequence is not null)
                     {
                         while (sequence is not null)
@@ -189,12 +190,12 @@ public partial class TacticalBattleUnitHexSprite
                 case SpriteAction.StepUp:
                 case SpriteAction.StepBack:
                     int sum15 = TacticalArithmetic.Add(Direction, right: 5, procedure: "TTacticalCombatUnitHS.Show");
-                    sequence = UnitGraphicsResource.Sequences.ImageSequences[sum15];
+                    sequence = UnitGraphicsResource.Sequences.GetImageSequence(sum15);
                     if (sequence is not null)
                     {
                         while (sequence is not null)
                         {
-                            int sum16 = TacticalArithmetic.Add(StrategicMap.Current.Frame, right: ActionFrame, procedure: "TTacticalCombatUnitHS.Show");
+                            int sum16 = TacticalArithmetic.Add(engine.StrategicMap.Frame, right: ActionFrame, procedure: "TTacticalCombatUnitHS.Show");
                             index = sequence.GetFrameIndex(sum16, offset: FrameFixtureInputs.AnimationOffset(this));
                             if (index != -1)
                             {
@@ -212,7 +213,7 @@ public partial class TacticalBattleUnitHexSprite
                 case SpriteAction.RoundAttack:
                 case SpriteAction.RoundAttackHit:
                     int sum20 = TacticalArithmetic.Add(Direction, right: 15, procedure: "TTacticalCombatUnitHS.Show");
-                    sequence = GamePack.Current.ImageSequences.ImageSequences[sum20];
+                    sequence = engine.GamePack.ImageSequences.GetImageSequence(sum20);
                     if (sequence is not null)
                     {
                         while (sequence is not null)
@@ -262,7 +263,7 @@ public partial class TacticalBattleUnitHexSprite
                 int sum34 = TacticalArithmetic.Add(pixelYSurface, right: 18, procedure: "TTacticalCombatUnitHS.Show");
                 int sum35 = TacticalArithmetic.Add(sum34, right: flyingOffset, procedure: "TTacticalCombatUnitHS.Show");
                 int sum33 = TacticalArithmetic.Add(pixelXSurface, right: 16, procedure: "TTacticalCombatUnitHS.Show");
-                GamePack.Current.ImageSequences.ShowLooped(70, sum33, sum35, StrategicMap.Current.Frame, lockedSurface);
+                engine.GamePack.ImageSequences.ShowLooped(70, sum33, sum35, engine.StrategicMap.Frame, lockedSurface);
             }
 
             hexX = 0;
@@ -270,10 +271,10 @@ public partial class TacticalBattleUnitHexSprite
             {
                 if (Unit.GetAbilityEnabled(StatusAbilities[hexX]))
                 {
-                    sequence = GamePack.Current.AbilityControl[StatusAbilities[hexX]].ImageSequences.ImageSequences[0];
+                    sequence = engine.GamePack.AbilityControl[StatusAbilities[hexX]].ImageSequences.GetImageSequence(0);
                     while (sequence is not null)
                     {
-                        index = sequence.GetFrameIndex(StrategicMap.Current.Frame, offset: FrameFixtureInputs.AnimationOffset(this));
+                        index = sequence.GetFrameIndex(engine.StrategicMap.Frame, offset: FrameFixtureInputs.AnimationOffset(this));
                         if (index != -1)
                         {
                             int sum38 = TacticalArithmetic.Add(pixelYSurface, right: sequence.OffsetY, procedure: "TTacticalCombatUnitHS.Show");
@@ -289,36 +290,36 @@ public partial class TacticalBattleUnitHexSprite
                 }
             }
 
-            if (!GetSelected() || (CombatMap.Current.Frame & 0b0110) != 0b0110)
+            if (!GetSelected() || (engine.CombatMap.Frame & 0b0110) != 0b0110)
             {
                 if (race == 32)
                 {
-                    if (Unit.MovePoints == 0 || Unit.CombatPlayer != CombatMap.Current.SeatedCombatPlayer)
+                    if (Unit.MovePoints == 0 || Unit.CombatPlayer != engine.CombatMap.SeatedCombatPlayer)
                     {
                         int difference7 = TacticalArithmetic.Subtract(pixelYSurface, right: 12, procedure: "TTacticalCombatUnitHS.Show");
                         int difference6 = TacticalArithmetic.Subtract(pixelXSurface, right: 5, procedure: "TTacticalCombatUnitHS.Show");
-                        ImageDraw.Required(GamePack.Current.FlagControl.Flags, index: 70).Show(difference6, difference7, lockedSurface);
+                        ImageDraw.Required(engine.GamePack.FlagControl.Flags, index: 70).Show(difference6, difference7, lockedSurface);
                     }
                     else
                     {
                         int difference9 = TacticalArithmetic.Subtract(pixelYSurface, right: 12, procedure: "TTacticalCombatUnitHS.Show");
                         int difference8 = TacticalArithmetic.Subtract(pixelXSurface, right: 5, procedure: "TTacticalCombatUnitHS.Show");
-                        ImageDraw.Required(GamePack.Current.FlagControl.Flags, index: _moveIndicator + 69).Show(difference8, difference9, lockedSurface);
+                        ImageDraw.Required(engine.GamePack.FlagControl.Flags, index: _moveIndicator + 69).Show(difference8, difference9, lockedSurface);
                     }
                 }
                 else
                 {
-                    if (Unit.MovePoints == 0 || Unit.CombatPlayer != CombatMap.Current.SeatedCombatPlayer)
+                    if (Unit.MovePoints == 0 || Unit.CombatPlayer != engine.CombatMap.SeatedCombatPlayer)
                     {
                         int difference11 = TacticalArithmetic.Subtract(pixelYSurface, right: 12, procedure: "TTacticalCombatUnitHS.Show");
                         int difference10 = TacticalArithmetic.Subtract(pixelXSurface, right: 5, procedure: "TTacticalCombatUnitHS.Show");
-                        ImageDraw.Required(GamePack.Current.RaceResources.GetRaceResource(race).ImageLibrary, index: 70).Show(difference10, difference11, lockedSurface);
+                        ImageDraw.Required(engine.GamePack.RaceResources.GetRaceResource(race).ImageLibrary, index: 70).Show(difference10, difference11, lockedSurface);
                     }
                     else
                     {
                         int difference13 = TacticalArithmetic.Subtract(pixelYSurface, right: 12, procedure: "TTacticalCombatUnitHS.Show");
                         int difference12 = TacticalArithmetic.Subtract(pixelXSurface, right: 5, procedure: "TTacticalCombatUnitHS.Show");
-                        ImageDraw.Required(GamePack.Current.RaceResources.GetRaceResource(race).ImageLibrary, index: _moveIndicator + 69).Show(difference12, difference13, lockedSurface);
+                        ImageDraw.Required(engine.GamePack.RaceResources.GetRaceResource(race).ImageLibrary, index: _moveIndicator + 69).Show(difference12, difference13, lockedSurface);
                     }
                 }
 
@@ -342,7 +343,7 @@ public partial class TacticalBattleUnitHexSprite
 
                 int difference17 = TacticalArithmetic.Subtract(pixelYSurface, right: 4, procedure: "TTacticalCombatUnitHS.Show");
                 int difference16 = TacticalArithmetic.Subtract(pixelXSurface, right: 4, procedure: "TTacticalCombatUnitHS.Show");
-                ImageDraw.Required(GamePack.Current.CombatImages, index: 1).ShowClipped(difference16, difference17, lockedSurface: lockedSurfaceLocal);
+                ImageDraw.Required(engine.GamePack.CombatImages, index: 1).ShowClipped(difference16, difference17, lockedSurface: lockedSurfaceLocal);
             }
         }
         catch (Exception error)
@@ -390,10 +391,11 @@ public partial class TacticalBattleUnitHexSprite
             TacticalArithmetic.AddTo(ref y, amount: Round((double)deltaY * progress), procedure: "TTacticalCombatUnitHS.ShowShadow");
         }
 
-        ImageSequence? sequence = UnitGraphicsResource.Sequences.ImageSequences[Direction + 23];
+        ImageSequence? sequence = UnitGraphicsResource.Sequences.GetImageSequence(Direction + 23);
+        GameEngine engine = GetEngine();
         while (sequence is not null)
         {
-            int index = sequence.GetFrameIndex(StrategicMap.Current.Frame, offset: FrameFixtureInputs.AnimationOffset(this));
+            int index = sequence.GetFrameIndex(engine.StrategicMap.Frame, offset: FrameFixtureInputs.AnimationOffset(this));
             if (index != -1)
             {
                 int sum46 = TacticalArithmetic.Add(y, right: sequence.OffsetY, procedure: "TTacticalCombatUnitHS.ShowShadow");
@@ -434,6 +436,7 @@ public partial class TacticalBattleUnitHexSprite
         }
 
         ImageSequence? sequence;
+        GameEngine engine = GetEngine();
         switch (Action)
         {
             case SpriteAction.StepUp:
@@ -502,7 +505,7 @@ public partial class TacticalBattleUnitHexSprite
             case SpriteAction.MeleeHit:
             case SpriteAction.MeleeMiss:
             case SpriteAction.Ability:
-                sequence = UnitGraphicsResource.Sequences.ImageSequences[Direction + 11];
+                sequence = UnitGraphicsResource.Sequences.GetImageSequence(Direction + 11);
                 if (sequence is not null)
                 {
                     {
@@ -523,7 +526,7 @@ public partial class TacticalBattleUnitHexSprite
 
                 break;
             case SpriteAction.BreathAttack:
-                sequence = UnitGraphicsResource.Sequences.ImageSequences[Direction + 11];
+                sequence = UnitGraphicsResource.Sequences.GetImageSequence(Direction + 11);
                 if (sequence is not null)
                 {
                     int totalSequenceFrames = sequence.TotalSequenceFrames;
@@ -542,7 +545,7 @@ public partial class TacticalBattleUnitHexSprite
 
                 break;
             case SpriteAction.Hit:
-                sequence = UnitGraphicsResource.Sequences.ImageSequences[Direction + 17];
+                sequence = UnitGraphicsResource.Sequences.GetImageSequence(Direction + 17);
                 if (sequence is not null)
                 {
                     {
@@ -564,7 +567,7 @@ public partial class TacticalBattleUnitHexSprite
                 break;
             case SpriteAction.RoundAttack:
             case SpriteAction.RoundAttackHit:
-                sequence = GamePack.Current.ImageSequences.ImageSequences[Direction + 16];
+                sequence = engine.GamePack.ImageSequences.GetImageSequence(Direction + 16);
                 if (sequence is not null)
                 {
                     {
@@ -600,10 +603,10 @@ public partial class TacticalBattleUnitHexSprite
             case SpriteAction.StepBack:
                 if (MoveStep != -1)
                 {
-                    sequence = UnitGraphicsResource.Sequences.ImageSequences[Direction + 5];
-                    if (sequence is not null && sequence.SpeedCount == sequence.SequenceSpeed && CombatMap.Current.PlaySounds)
+                    sequence = UnitGraphicsResource.Sequences.GetImageSequence(Direction + 5);
+                    if (sequence is not null && sequence.SpeedCount == sequence.SequenceSpeed && engine.CombatMap.PlaySounds)
                     {
-                        int frameIndex = sequence.GetFrameIndex(StrategicMap.Current.Frame, offset: FrameFixtureInputs.AnimationOffset(this));
+                        int frameIndex = sequence.GetFrameIndex(engine.StrategicMap.Frame, offset: FrameFixtureInputs.AnimationOffset(this));
                         _ = UnitGraphicsResource.SfxLibraries[1].Find(frameIndex % 100)?.Play();
                     }
                 }
@@ -613,7 +616,7 @@ public partial class TacticalBattleUnitHexSprite
             case SpriteAction.MeleeMiss:
             case SpriteAction.Ability:
             case SpriteAction.BreathAttack:
-                if (ActionFrame == 0 && CombatMap.Current.PlaySounds)
+                if (ActionFrame == 0 && engine.CombatMap.PlaySounds)
                 {
                     if (SelectedAbility > -1)
                     {
@@ -621,12 +624,12 @@ public partial class TacticalBattleUnitHexSprite
                         {
                             if (SelectedSpell is not 112 and not 122 and not 119 && SpellId.FromRawOrNull(SelectedSpell) is SpellId selectedSpell)
                             {
-                                _ = GamePack.Current.SpellControl[selectedSpell].CastSounds.Play(0);
+                                _ = engine.GamePack.SpellControl[selectedSpell].CastSounds.Play(0);
                             }
                         }
                         else
                         {
-                            _ = GamePack.Current.AbilityControl[AbilityId.FromInt32(SelectedAbility)].SfxLibrary.Play(0);
+                            _ = engine.GamePack.AbilityControl[AbilityId.FromInt32(SelectedAbility)].SfxLibrary.Play(0);
                         }
                     }
                     else
@@ -638,7 +641,7 @@ public partial class TacticalBattleUnitHexSprite
                 break;
             case SpriteAction.Hit:
             case SpriteAction.Killed:
-                if (ActionFrame == 0 && CombatMap.Current.PlaySounds)
+                if (ActionFrame == 0 && engine.CombatMap.PlaySounds)
                 {
                     _ = (Action == SpriteAction.Hit ? UnitGraphicsResource.SfxLibraries[3] : UnitGraphicsResource.SfxLibraries[4]).Play(0);
                 }
@@ -646,7 +649,7 @@ public partial class TacticalBattleUnitHexSprite
                 break;
             case SpriteAction.RoundAttack:
             case SpriteAction.RoundAttackHit:
-                if (ActionFrame < 18 && CombatMap.Current.PlaySounds && TacticalTables.RangedAttackDirection[ActionFrame] > 0)
+                if (ActionFrame < 18 && engine.CombatMap.PlaySounds && TacticalTables.RangedAttackDirection[ActionFrame] > 0)
                 {
                     _ = UnitGraphicsResource.SfxLibraries[2].Play(Action == SpriteAction.RoundAttack ? 1 : 0);
                 }

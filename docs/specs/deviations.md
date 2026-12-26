@@ -442,7 +442,7 @@ The windowed host creates the form and runs it on the thread of `Program.Main`. 
 
 Two picture bytes differ from emulation by design. `ImageSequence._imageIndex` in a resource payload, and `Animation.FrameCounter` when `CityTargetSpell.PlayDefaultCityEffects` set it, follow the picture seed in port mode. Game saves do not store that seed.
 
-A draw whose value sets an effect path point count, a spawn count, an effect `Done` or `Frame`, the emptying of an effect list that gates a token, an action or a rule draw, or the count of a later game-seed draw, stays on the game seed. That list is the combat effect list. The original call is `Random` on `RandSeed`. An angle, a horizontal speed, an offset or a colour that sets no count stays on the picture seed. Path geometry sets `Done` and token release for every ranged strike. The `ActionDone` pulse fires once per completed strike animation. The spell delay draw runs once per delay cycle of four to six executions during the tail wait after the last strike, and path geometry sets that draw count only in the spell tail. The effect frame handler runs once per game frame, on the same thread as `Present`. Token order stays the queue order. The strategic effect list is the exception. Its readers are the disposal sweep in `StrategicMap.UpdateEffects`, `Dispose` and `AddEffect`. No token, action or rule draw waits on that list, so a world-effect spawn count or vertical speed stays on the picture seed.
+A draw whose value sets an effect path point count, a spawn count, an effect `Done` or `Frame`, the emptying of an effect list that gates a token, an action or a rule draw, or the count of a later game-seed draw, stays on the game seed. That list is the combat effect list. The original call is `Random` on `RandSeed`. An angle, a horizontal speed, an offset or a colour that sets no count stays on the picture seed. Path geometry sets `Done` and token release for every ranged strike. The `ActionDone` pulse fires once per completed strike animation. The spell delay draw runs once per delay cycle of four to six executions during the tail wait after the last strike, and path geometry sets that draw count only in the spell tail. In port mode that draw ends with the last strike (section 230). The speed and the angle of the comets of Mind Decay set the length of their paths, so they are drawn from the game seed too (section 230). The effect frame handler runs once per game frame, on the same thread as `Present`. Token order stays the queue order. The strategic effect list is the exception. Its readers are the disposal sweep in `StrategicMap.UpdateEffects`, `Dispose` and `AddEffect`. No token, action or rule draw waits on that list, so a world-effect spawn count or vertical speed stays on the picture seed.
 
 The AI does not follow drawing, frame rate or effect sprites. In port mode a pick that writes a stored field draws through `StrategicMap.Random`, and `GetRandomGroupBehavior` does the same, so the draw consumes `DefendersSeed`. The emulation switch keeps the direct `RandSeed` draw.
 
@@ -1255,7 +1255,7 @@ explicit finish. Both paths release exactly once and show no city negotiation co
 
 **Original.** `TUnitResource.FLevel` is a byte at id 20 (`UnitRes.PAS` 171). `TSpell.FSpellLevel` is a byte at id 17 (`Spells.PAS` 41). `TCityResource.FSize` is the count of terrain cells whose terrain is at least 0 (`City.pas` 2664 to 2666). None of the three stores checks the range. The production counts (`City.pas` 309), the research counts (`Spells.PAS` 2178) and the city price tables (`City.pas` 375 to 377) are `array[1..4]`. A level or a size outside 1 to 4 reads past that array. `BreathDirection` is `array[1..60]` (`AoWTC.pas` 607). Hex number 0 is the attacker's own hex and is not a legal index. `EvalBreath` (`AoWTC.pas` 1139), the ranged strike (`CombatTE.pas` 1466 and 1486) and `CalculateRangedPath` (`AoWTC.pas` 2906) read `BreathDirection` with the hex number. The path marker (`AoWTC.pas` 4890) indexes `BreathHN` as hex number times 12, which stays inside the 72 entries only for hex numbers 1 to 6. Hero level is a different field. `THero.FLevel` is stored at id 22 (`Hero.PAS` 1650) and `GetUnitLevel` returns it (`Hero.PAS` 680). `TLeader` uses that same field.
 
-**Port.** A load refuses a unit level, a spell level or a city size outside 1 to 4. The message names the value and the field. A named unit, spell or city is named in the message. A spell slot in a document names its `$slot`. A unit or a city with no name names its list position when the document path is an array item. An object load through `PersistFields` does not receive that position, so a nameless unit or city names the class. That is the limit of this check. The refusal is `ConversionException` with `Codes.Range`, the loader's existing error. An absent own-format member installs 0, the reader fallback, and 0 is refused. A game-set file does not run the content rules, so the same check runs in `PersistFields` while the object loads. Spell slots in a document carry no `$class`, so the `GamePack` rule reads `RegisteredSpells`. A session saves only after the game set loaded the spell levels. An unloaded slot stays at `SpellLevel` 0, and the save boundary refuses it by slot id. The check stays, so every own file stays loadable. Hero level is not capped. The three index sites keep the plain index, because a value outside 1 to 4 no longer reaches them. Breath aim skips hex number 0 and any hex number above 60, and the direction table stays. A failed aim creates no effect for that strike and advances the strike index once. The token reaches `Done` when the index meets the strike count and no effect remains. `EvalBreath` returns 0 before it scores the path. The original faulted on that input, so no compared result depends on the old score. Shipped breath reaches 4 hexes, and radius 4 ends at hex number 60 (`HexGeometry.RadiusToHexNumberTable`). A mod that gives breath a longer reach gets no cone past hex 60, because the table has no row there. The path marker draws the cone only for hex numbers 1 to 6, the leading cell a successful aim stores on the path.
+**Port.** A load refuses a unit level, a spell level or a city size outside 1 to 4. The message names the value and the field. A named unit, spell or city is named in the message. A spell slot in a document names its `Spell` number. A unit or a city with no name names its list position when the document path is an array item. An object load through `PersistFields` does not receive that position, so a nameless unit or city names the class. That is the limit of this check. The refusal is `ConversionException` with `Codes.Range`, the loader's existing error. An absent own-format member installs 0, the reader fallback, and 0 is refused. A game-set file does not run the content rules, so the same check runs in `PersistFields` while the object loads. Spell slots in a document carry no `$class`, so the `GamePack` rule reads `RegisteredSpells`. A session saves only after the game set loaded the spell levels. An unloaded slot stays at `SpellLevel` 0, and the save boundary refuses it by slot id. The check stays, so every own file stays loadable. Hero level is not capped. The three index sites keep the plain index, because a value outside 1 to 4 no longer reaches them. Breath aim skips hex number 0 and any hex number above 60, and the direction table stays. A failed aim creates no effect for that strike and advances the strike index once. The token reaches `Done` when the index meets the strike count and no effect remains. `EvalBreath` returns 0 before it scores the path. The original faulted on that input, so no compared result depends on the old score. Shipped breath reaches 4 hexes, and radius 4 ends at hex number 60 (`HexGeometry.RadiusToHexNumberTable`). A mod that gives breath a longer reach gets no cone past hex 60, because the table has no row there. The path marker draws the cone only for hex numbers 1 to 6, the leading cell a successful aim stores on the path.
 
 | layer | handling |
 |---|---|
@@ -1327,11 +1327,11 @@ A built combat action is executed inside `HandOffAndRelease`, and the lookup of 
 
 **Original.** `AttachToEngineAfterChildren` calls `Activate` and then `ValidateEmpty` (`AIGroup.PAS` 515, the port at `AIGroup.cs`). `ValidateEmpty` sets `Empty` and calls `Release` when the group has no units and no transporter. `Release` drops the reference count to 0 and disposes the group. A reload therefore drops an empty group that continuous play still holds.
 
-**Port.** While the engine is loading a map and the emulation switch is off, the attach skips `ValidateEmpty`. The `Empty` flag stays unset and the reference count stays 1. A later `AddUnit` does not add a second reference. An attach with the load bit clear still validates, and so does an attach under the emulation switch. `AddUnit`, `DeleteUnit`, `Army.SetBehavior` and `AIGroupManager.CreateGroup` are unchanged.
+**Port.** While the engine is loading a map and the emulation switch is off, the attach skips `ValidateEmpty`. The `Empty` flag stays unset and the group stays in play. The port has no reference count for a group (issue 334). An empty group leaves play in `ValidateEmpty`, or at the end of the last `AIGroupHold` when some work holds it. An attach with the load bit clear still validates, and so does an attach under the emulation switch. `AddUnit`, `DeleteUnit`, `Army.SetBehavior` and `AIGroupManager.CreateGroup` are unchanged.
 
 | layer | handling |
 |---|---|
-| product tests | `EmptyAIGroupLoadTests` pins the kept group on a load, the release under the switch, the release in play, the reference count after a later `AddUnit`, and the release when `DeleteUnit` empties the group after the load |
+| product tests | `EmptyAIGroupLoadTests` pins the kept group on a load, its end under the switch, its end in play, the group that stays after a later `AddUnit`, and its end when `DeleteUnit` empties the group after the load. `AIGroupHoldTests` pins the holds |
 | oracle, scenarios, frames | emulated. The hosts start with the switch, so a load still releases an empty group |
 | persistence | unaffected. The save already writes the group. This path changes the load attach only |
 
@@ -1577,7 +1577,7 @@ The level cap bounds the turn totals that come from a unit level, a spell level 
 
 **Original.** `TMapField.AddHS` (`HSEngine.pas` 2092) inserts a sprite before every sprite of equal show priority. A save writes the live list. A later load inserts that list again, so a run of equal priorities reverses. `msComparing` (`HSEngine.pas` 2884) is set only while a comparison load is prepared, and that load appends instead.
 
-**Port.** An own-format load appends each stored hex sprite in document order. The first load of an original map still inserts before equals, so the stack matches the original. Under the switch an own-format load inserts before equals as well.
+**Port.** An own-format load appends each stored hex sprite in document order. The map inside an own campaign save loads the same way since version 13. Before, a campaign held that map as an original image, and its load reversed the runs. The first load of an original map still inserts before equals, so the stack matches the original. Under the switch an own-format load inserts before equals as well.
 
 | layer | handling |
 |---|---|
@@ -1601,11 +1601,11 @@ The level cap bounds the turn totals that come from a unit level, a spell level 
 
 **Original.** `THSEngine.LoadHSM` (`HSEngine.pas` 5183) frees `FHSMap` and then calls `SetHSMap(nil)`. That free sits outside the empty `except` that swallows a later load error. `LoadHSMfromStream` (`HSEngine.pas` 5224), `NewHSM` (`HSEngine.pas` 5324) and `THSEngine.CloseHSM` (`HSEngine.pas` 5338) free the map and then clear it, with no `try`/`finally`. `TAoWEngine.CloseHSM` (`Army.PAS` 5895) calls the inherited close and then clears `FGameMap` and `AoWHSMap`. Any exception from that block is replaced with `exception occurred during CloseHSM`. `TAoWEngine.CloseCampaign` (`Army.PAS` 5983) frees `FCampaign` and then assigns nil. `TAoWCombatMap.Destroy` (`AoWTC.pas` 2213) calls the inherited destroy and then assigns `AoWCombatMap` nil. `THSMap.Destroy` (`HSMAP.PAS` 37) triggers the destroy events before that inherited destroy, and `TEObject.Destroy` (`Engine.pas` 2436) is `SetOwner(nil)`, so a raise from the events skips the owner clear and the global clear. `TAoWHSMap.ReleaseCombatMap` (`AoWHSMap.PAS` 2891) frees `FCombatMap` and then assigns nil. `TAoWHSMap.DestroyCombat` (`AoWHSMap.PAS` 2929) frees `FCombat` and then assigns nil. A raise from `Destroy` or `Free` skips the clear, so the half-freed object stays in the field. The next load, close or battle frees that same object again.
 
-**Port.** `DisposeInstalledMap` disposes the installed map and then clears the hex sprite map slot when that slot still holds the map. Both steps run, and the dispose exception still leaves the method. `NewHsm` calls it before it installs the next map, and that dispose exception still leaves the method as the raw exception. `LoadHsm` reads beside the installed map and installs through `InstallReadMap`. A refused file leaves the installed map. `InstallReadMap` closes through `CloseHsm` before it installs the next map. A dispose throw from that close leaves as `InvalidOperationException` with the text `exception occurred during CloseHSM`. `CloseHsm` raises `HexSpriteMapClosing` before the dispose. `SetProgressHandler` assigns the handler field and invokes nothing, so a closing subscriber is the pre-dispose throw. A throw from a closing subscriber leaves the map in the slot, because the player retries the close. A throw from dispose clears the slot when it still holds that map and is still reported as `InvalidOperationException` with the text `exception occurred during CloseHSM` and with no inner exception. `GameMap.Dispose` runs every step and detaches the owner last. `CombatMap.Dispose` runs every step. It clears `CombatMap.Current` and `Engine.CombatMap` only when that pointer holds this map. A throw from `MapDestroying` or from the effects loop still clears the owner and those pointers when they hold this map, so the engine does not dispose that map again. A dispose of an older combat map leaves a newer map in both pointers. `ReleaseCombatMap` runs the destroyed event, the dispose, the field clear and the seated-player reset, in that order. The field is cleared when it still holds this map. `DestroyCombat` runs deactivate, finalize, the turn-log branch, the dispose and the field clear, in that order. The field is cleared when it still holds this battle. A throw from the destroyed event, from deactivate or from finalize still runs the later steps, and the first exception leaves the method. `DestroyCombat` also takes the game-over lock and drops it in a later step, before the battle dispose. `ArmyCombatMoveTokenEvent` and the fast path of `ExplorationSite` take that lock across `DestroyCombat` and drop it by disposing the holder, so a throw from `DestroyCombat` still leaves the count at zero. The stored game-over events flush when the count reaches zero. A flush that throws while another exception is in flight is logged and that exception continues. A flush that throws on its own leaves. The next defeat is delivered. `TeardownSequence` logs each later exception with the step name. The hot-seat branch of an army battle takes the AI executor lock and the game-over lock and sets the combat mode to restoring before the user event, where `MoveT.PAS` 2939 does those three after the trigger, so a callback that runs at once leaves the mode at moving and the move continues. `TacticalBattle.Finalize` still runs the base finalize after the map release, so the executing flag is cleared, and the first exception leaves that method. The next battle starts. `CloseCampaign` disposes the campaign and then clears `Campaign` when the slot still holds that campaign. The dispose exception still leaves the method. `NewCampaign` creates the campaign with a null owner, so a campaign is never an engine child. There is no emulation switch. The port reads a map beside the installed one and closes the previous map through `CloseHsm` at install.
+**Port.** `DisposeInstalledMap` disposes the installed map and then clears the hex sprite map slot when that slot still holds the map. Both steps run, and the dispose exception still leaves the method. `NewHsm` calls it before it installs the next map, and that dispose exception still leaves the method as the raw exception. `LoadHsm` reads beside the installed map and installs through `InstallReadMap`. A refused file leaves the installed map. `InstallReadMap` closes through `CloseHsm` before it installs the next map. A dispose throw from that close leaves as `InvalidOperationException` with the text `exception occurred during CloseHSM`. `CloseHsm` raises `HexSpriteMapClosing` before the dispose. `SetProgressHandler` assigns the handler field and invokes nothing, so a closing subscriber is the pre-dispose throw. A throw from a closing subscriber leaves the map in the slot, because the player retries the close. A throw from dispose clears the slot when it still holds that map and is still reported as `InvalidOperationException` with the text `exception occurred during CloseHSM` and with no inner exception. `GameMap.Dispose` runs every step and detaches the owner last. `CombatMap.Dispose` runs every step. It clears `GameEngine.CombatMap` only when that slot holds this map. A throw from `MapDestroying` or from the effects loop still clears the owner and that slot when it holds this map, so the engine does not dispose that map again. A dispose of an older combat map leaves a newer map in both pointers. `ReleaseCombatMap` runs the destroyed event, the dispose, the field clear and the seated-player reset, in that order. The field is cleared when it still holds this map. `DestroyCombat` runs deactivate, finalize, the turn-log branch, the dispose and the field clear, in that order. The field is cleared when it still holds this battle. A throw from the destroyed event, from deactivate or from finalize still runs the later steps, and the first exception leaves the method. `DestroyCombat` also takes the game-over lock and drops it in a later step, before the battle dispose. `ArmyCombatMoveTokenEvent` and the fast path of `ExplorationSite` take that lock across `DestroyCombat` and drop it by disposing the holder, so a throw from `DestroyCombat` still leaves the count at zero. The stored game-over events flush when the count reaches zero. A flush that throws while another exception is in flight is logged and that exception continues. A flush that throws on its own leaves. The next defeat is delivered. `TeardownSequence` logs each later exception with the step name. The hot-seat branch of an army battle takes the AI executor lock and the game-over lock and sets the combat mode to restoring before the user event, where `MoveT.PAS` 2939 does those three after the trigger, so a callback that runs at once leaves the mode at moving and the move continues. `TacticalBattle.Finalize` still runs the base finalize after the map release, so the executing flag is cleared, and the first exception leaves that method. The next battle starts. `CloseCampaign` disposes the campaign and then clears `Campaign` when the slot still holds that campaign. The dispose exception still leaves the method. `NewCampaign` creates the campaign with a null owner, so a campaign is never an engine child. There is no emulation switch. The port reads a map beside the installed one and closes the previous map through `CloseHsm` at install.
 
 | layer | handling |
 |---|---|
-| product tests | `MapSlotTeardownTests` covers `LoadHsm`, `InstallReadMap`, `NewHsm`, `CloseHsm`, `CloseCampaign`, `ReleaseCombatMap` and `DestroyCombat`. A dispose that throws once leaves the hex slot, the combat pointers and the owner empty. `NewHsm`, `CloseHsm` and the combat paths report the same exception as before. `LoadHsm` and `InstallReadMap` report `exception occurred during CloseHSM` when the previous map's dispose throws. The next load installs a new map. After `ReleaseCombatMap` the next `InitializeCombatMap` loads a battle map, and after `DestroyCombat` the next `CreateCombat` installs a battle. A one-shot throw from `CombatMapDestroyed` and a one-shot throw from a combat object in `Deactivate` each leave the field clear, and the next battle starts. Disposing an older combat map leaves the newer map in `CombatMap.Current` and in `Engine.CombatMap`. A throw from `DestroyCombat` in an army battle and in a site search leaves the game-over lock count at zero, and the player who then loses is out of the game. A second failing step of `ReleaseCombatMap` is logged with the step name. A hot-seat callback that runs twice releases the game-over lock and the AI executor lock once |
+| product tests | `MapSlotTeardownTests` covers `LoadHsm`, `InstallReadMap`, `NewHsm`, `CloseHsm`, `CloseCampaign`, `ReleaseCombatMap` and `DestroyCombat`. A dispose that throws once leaves the hex slot, the combat slot and the owner empty. `NewHsm`, `CloseHsm` and the combat paths report the same exception as before. `LoadHsm` and `InstallReadMap` report `exception occurred during CloseHSM` when the previous map's dispose throws. The next load installs a new map. After `ReleaseCombatMap` the next `InitializeCombatMap` loads a battle map, and after `DestroyCombat` the next `CreateCombat` installs a battle. A one-shot throw from `CombatMapDestroyed` and a one-shot throw from a combat object in `Deactivate` each leave the field clear, and the next battle starts. Disposing an older combat map leaves the newer map in `GameEngine.CombatMap`. A throw from `DestroyCombat` in an army battle and in a site search leaves the game-over lock count at zero, and the player who then loses is out of the game. A second failing step of `ReleaseCombatMap` is logged with the step name. A hot-seat callback that runs twice releases the game-over lock and the AI executor lock once |
 | oracle, scenarios, frames | unaffected. A compared run does not throw from map or campaign dispose |
 | persistence | unaffected. No stored field changes |
 
@@ -2229,7 +2229,7 @@ The log of a battle that one of the limits ends is shortened. Every player who t
 
 **Original.** The movement table (`AoWEPACK.dpl`, file offset 0x1E72FC) holds -1, impassable, for underground ice with a road and with a bridge, for all eight kinds of movement. The same ice alone costs 4, and a bridge over surface ice, water, underground water, lava or coast costs 3 on foot and 4 in the air. The game ships a bridge resource for underground ice, so such a bridge stands on a map as a wall. Nobody enters it, no path crosses it, and an army on a bridge over underground water keeps Path of Frost from freezing that water. Freeze Water skips every hex with an army by its own rule.
 
-**Port.** With the switch off, `GameEngine.InitializeMovePoints` takes the two entries of each kind of movement from surface ice: 3 for walking, forestry, cave crawling and mountaineering, 4 for flying, and impassable for swimming, lava crossing and tunneling alone. Every shipped unit that crosses lava or tunnels also walks or flies. Underground ice without a bridge is open to lava crossing at 4, as in the original, so a unit of a mod with lava crossing alone walks on the ice beside the bridge and not over the bridge. Every reader of the movement points starts from these tables, so path finding, transports, the computer players and battles agree. A battle on such a bridge opens `TCMaps/BrUIA000.HSM`, `BrUIB000.HSM` or `BrUIC000.HSM`. Their way over the bridge is a road on wasteland, so the two entries change nothing on them. With the switch on, the entries stay -1. The tables are built once per engine start. No road resource exists for underground ice, so the road entry changes no map.
+**Port.** With the switch off, `MovementTables.CreateMovePointTables` takes the two entries of each kind of movement from surface ice: 3 for walking, forestry, cave crawling and mountaineering, 4 for flying, and impassable for swimming, lava crossing and tunneling alone. Every shipped unit that crosses lava or tunnels also walks or flies. Underground ice without a bridge is open to lava crossing at 4, as in the original, so a unit of a mod with lava crossing alone walks on the ice beside the bridge and not over the bridge. Every reader of the movement points starts from these tables, so path finding, transports, the computer players and battles agree. A battle on such a bridge opens `TCMaps/BrUIA000.HSM`, `BrUIB000.HSM` or `BrUIC000.HSM`. Their way over the bridge is a road on wasteland, so the two entries change nothing on them. With the switch on, the entries stay -1. The tables are built once per process, at their first read. No road resource exists for underground ice, so the road entry changes no map.
 
 | layer | handling |
 |---|---|
@@ -2755,11 +2755,11 @@ Limit: when two questions are open at once, the first answer starts the computer
 
 **Port.** `ArmyCombatMoveTokenEvent.ExecuteCombat` and `ExplorationSite.ExecuteSearch` end a failed battle with `StrategicMap.EndFailedCombat` and pass the exception on. The message stays. `EndFailedCombat` runs `DestroyCombat`, which ends the battle, puts the units back and takes the battle off the map. The attacker stops on its hex. A failure of this end or of the stop only goes to the log, so the message names the first failure. "Combat already created" does not come again.
 
-After a failure in the setup or in the fight that happens once, every unit is back with the hits that it has. A failure while `Battle.Finalize` puts the units back stops that step, and nothing runs it again. The same goes for a failure that happens again there. Units that the battle still holds are then lost, and an army without units can stay on the map.
+Section 260 has the units and the armies after a failure.
 
 | layer | handling |
 |---|---|
-| product tests | `FailedBattle624Tests` lets a unit of either side throw once while the battle is set up, in the fight and at the first step after it, and runs the next battle. It also has an attacker that cannot stop. A later failure in the end of the battle has no test. `MapSlotTeardownTests` has the search of a site, fast and tactical |
+| product tests | `FailedBattle624Tests` lets a unit of either side throw once while the battle is set up, in the fight and at the first step after it, and runs the next battle. It also has an attacker that cannot stop. `FailedBattleEnd685Tests` has the later failures (section 260). `MapSlotTeardownTests` has the search of a site, fast and tactical |
 | oracle, scenarios, frames | unaffected. No compared run has a battle that fails |
 | persistence | unaffected |
 
@@ -2903,6 +2903,254 @@ The price of an altar falls with its charge, and a storm takes the charge. A cho
 | oracle, scenarios, frames | emulated |
 | persistence | unaffected |
 
+## 260. A battle that fails loses no unit (issue 685)
+
+**Original.** `TCombat.Finalize` puts the units back one after the other, and an exception stops the loop. Units that the battle still holds are freed with it. An army without units can stay on the map, and an army that failed in its update never updates again (section 261). The same gap is in every event that takes units out of one army and puts them into another one.
+
+**Port.** The end of a battle runs in steps. A failure of one step does not stop the next one, and the first failure goes to the player. The later ones go to the log.
+
+- `Battle.Deactivate`, `Battle.Finalize`, `Battle.Dispose` and `TacticalBattle.Deactivate` run every step.
+- `Battle.UnitsReturn.cs` looks at the state after these steps. A living unit that is in no army on the map goes back to the hex that it came from, without a question to the unit. When an army of another player stands there, or for a unit that changed sides, it is the nearest hex with an army of its player that has room, or the nearest free hex. A hex never gets a second army (section 220). An empty army leaves the map.
+- A death that failed halfway ends there. The unit does not come back, and the items of a hero lie where the items of the battlefield lie (section 221).
+- A unit that Animate Dead or Recall Spirit raised for the battle, or that Decay ends after it, does not go back to the map. When the unit fails at this question, it goes back, because a living unit counts more.
+- A player whose leader dies in these steps is out of the game, as after a death in the fight.
+- The defenders of an exploration site go back to the site one by one, and one that fails does not stop the others.
+- `Troop.SetOwner` finishes a move between two armies when the old army fails after it let the unit go. A unit that leaves for no army then has no army either, and does not name the old one. When the new army fails before it lists the unit, the unit goes back to the old one. `Army.TakeBack` lists the unit before it asks the unit for anything.
+- An army whose unit fails while the army is activated stays on the map (`Army.Activate`, `ArmyHexSprite.MainPlace`). The original takes its sprite out of play, and the units are lost with it. The log has the failure.
+- A split of an army that fails gives the units back: the start of a move, the winners that move in, a part of an army that goes through a Town Gate, and prisoners who leave their dungeon.
+
+These steps run for the battle on the map only. The window of a quick battle shows copies of the units from the logbook, and nothing that happens to a copy changes the map. After a battle that ends well the steps find nothing to do, except for a leader with Decay. When the original cannot place a unit within 30 hexes it frees the unit, and the port returns it.
+
+**Decay and a leader.** The original ends the game of a player whose leader died before it asks Decay (`TDecayAbility.CombatDone`) to end its units. A leader that dies through Decay after the battle leaves a player without a leader who plays on. In the port the game of this player ends.
+
+| layer | handling |
+|---|---|
+| product tests | `FailedBattleEnd685Tests` lets a unit fail at each question of a small quick battle, on both sides, once, at each repeat of the same question and at every later question, with and without a unit that is dead before the failure. On the installed map it does the same for the end of a quick and of a tactical battle with a living and a dead hero with items, a taken unit and a dead unit. It checks the armies, the items, the locks, the message and the invariants, and the small world runs a second battle. Its other tests let a unit of one battle and a leader that dies at the end fail, and have a leader with Decay in a quick and a tactical battle. `BattleWindowCopies685Tests` and `EventWindowBattle670Tests.TheWindowOfAQuickBattleShowsItAndCloses` replay a battle that ends well, jump in it and close it, with a dead unit, a dead hero with items and a dead leader, and compare the whole map. `UnitMove685Tests` lets a unit fail between two armies and gives the units of a split back. `DungeonItems673Tests.TheItemsOfADeadHeroLieOnTheHexOfTheDungeonAfterAWonBattle` has the items of a hero that dies in a dungeon |
+| oracle, scenarios, frames | unaffected. No compared run has a battle that fails, so the steps need no emulation. The end of a death that failed halfway, the return of a unit without a place, the end of the game after Decay and the army whose activation fails are off under emulation |
+| persistence | unaffected |
+
+## 261. An army that fails in an update gives its lock back (issue 685)
+
+**Original.** `TArmy.Update` (`Army.PAS` 841) locks its own changes while it runs, and the start of a turn locks each army around its units. A failure in between keeps the lock. The army never updates again: its picture, its view and its upkeep stay as they are, and when its last unit leaves, the empty army stays on the map.
+
+**Port.** `Army.Update` and the start of a turn (`Army.GuardWalk`) give the lock back when they fail. So does the new army of units that desert (`Army.MakeIndependent`). When it fails after it got its hex, it stays there and gets its orders. When the units fail before the new armies exist, they go back to their army. The event of a battle for the logbook gives its synchronized section back.
+
+The lock is not in a save, in the port and by the source of the original. A game of an older version with such an army is repaired when it is saved and loaded.
+
+| layer | handling |
+|---|---|
+| product tests | `ArmyLock685Tests` lets a unit fail in an update, at the start of a turn and at each question while it deserts, and saves and loads an army with a lock |
+| oracle, scenarios, frames | unaffected. No compared run has an update that fails, so there is no emulation |
+
+## 230. The dice of a battle do not follow the pictures (issue 683)
+
+**Original.** The event of a ranged attack draws the pause before each strike from the generator of the map (`CombatTE.pas` 1429). It goes on after the last strike, every four to six frames, until the list of effects of the battle is empty. That list also holds what an earlier event left. A blow with fire, lightning, magic, poison, holy, death or cold damage leaves an effect of 15 to 20 frames, or of 29 to 40 frames when the target resists the second effect. A death under Mind Decay leaves 58 frames. The end of a blow does not wait for them. The spells with the shortest pictures last 7 to 29 frames. In a network game each machine runs the same events in the same order, and the next event starts at another frame on each machine. A machine on which the flames of the last blow still burn draws more numbers during the next spell. From then on the machines throw different dice.
+
+**Port.** The pause is drawn and counted only while a strike is left. Nothing reads it after the last strike. Every number of the generator of the map then depends on the event alone.
+
+Mind Decay sends seven comets, and each comet that finds an enemy strikes it when its path ends. The original draws the length of a path from the global generator, which leftover effects move in each frame. On two machines the comets land in another order, and another unit loses its mind. The port sets the global generator from the seed of the map and the frame of the spell before it lays the path of a comet, and draws the whole path from it. The comets land in the same frames of the spell on each machine.
+
+The survey `BattleRules683Tests.ARangedAttackDrawsTheSameOnEveryMachine` runs each of the 22 ranged abilities and 47 battle spells with a picture against a target in reach, with two more enemies beside it. Each runs alone on four machines: twice alike, once with an effect of 400 frames left over, and once with the global generator changed in each frame. Each also runs after the strike of another unit on ten machines, with pauses from 0 to 100 frames and with a changing global generator. The seed of the map, the damage, the states of the units and the walls are the same on all machines, from six start seeds (the test in the suite keeps two of them). Under emulation, with one start seed, 50 of the 138 rows differ, 46 alone and 4 after the strike. Without the rule for the comets, Mind Decay differs from each of the six start seeds. Recall Spirits and Animate Dead find no dead unit in the survey and draw nothing. Real play shows the same: a Salamander strikes with fire at a unit whose enchanted weapon strikes back, and Entangle follows at once or 100 frames later.
+
+Each draw of a battle that a frame, an effect, a sound or a picture can reach:
+
+| draw | result |
+|---|---|
+| pause between strikes, `CombatAbilityRangedTokenEvent.Execute` | followed the leftover effects. Fixed |
+| free strike on a unit that walks past, `CombatMoveTokenEvent.DefaultMove` | the original passes over a unit that still plays its hit, 3 to 5 frames long. Call Flames ends one or two frames after its hit, so the next unit that walks past the struck one took no free strike when it left at once, and took one when it left later. The port asks for no picture there. Fixed |
+| impacts, chain, tremors, cloud, ring and beam strikes of the same event | one draw at a fixed frame of an effect that the event made itself. The same on each machine |
+| Self Destruct, Invoke Death, Possess and Wall Crushing | one draw in each event, before its picture. Judged by reading, not part of the survey |
+| path lengths of the comets of Mind Decay, which set the order of the strikes | followed the global generator. Fixed |
+| path lengths of arrows, stones and drops, which set the frame of an impact | drawn from the global generator. The order of the strikes does not depend on them. The same on each machine of the survey, also when the global generator changes in each frame |
+| a blow, a touch, a round attack | one draw per strike, in the order of the strikes. A round attack strikes at fixed frames of its own animation. The same on each machine |
+| burning and decay at the start of a turn | drawn inside the end-of-turn event. The same on each machine |
+| Sacred Wrath | its picture never ends, in the original neither. The game takes the spell out of its lists (`GameEngine.cs`). Left out |
+| sounds and pure pictures | their own generators (sections 10 and 15) |
+| the waiting time between two orders of the computer player, `AIExecutor.CaptureTokenCycles` | not in a battle, and it draws nothing |
+
+| layer | handling |
+|---|---|
+| product tests | `BattleRules683Tests`: `ARangedAttackDrawsTheSameOnEveryMachine`, `AStrikeOrATouchDrawsTheSameOnEveryMachine`, `ASpellDrawsTheSameHoweverSoonItFollowsAStrike` and `AFreeStrikeFallsHoweverSoonTheMoveFollowsAnAttack`, in the port and under emulation |
+| oracle, scenarios, frames | emulated |
+| persistence | unaffected |
+
+## 231. A web holds the same for both sides (issue 683)
+
+**Original.** A hold counts its turns at the start of the turns of one player, whose number stands in its data. Entangle writes the player of the unit that holds (`AoWAb.PAS`). A web writes nobody, so 0 stays there, the first attacking player. A web of the attacker costs its victim three turns. A web of the defender counts down once before the victim has lost a turn, and costs two.
+
+**Port.** `WebCombatAction` writes the player of the unit that threw the web, as Entangle does. Both webs cost three turns. Three is right by the data: `TotalDuration` is 3, the name of the state shows it as "3/3", and Entangle, the same hold by other means, costs three turns from either side.
+
+Each timed state of a battle and the player it counts by:
+
+| state | counts by | result |
+|---|---|---|
+| Webbed | nobody, so player 0 | fixed |
+| Entangled, by the ability, the spell and the strike | the player who holds | right |
+| Turned Undead, by the ability and the spell | the player who turns | right |
+| Frozen, Stunned | the player on turn | right. A state from a blow in return, in the turn of the victim, costs the same number of turns by either player |
+| Burning | player 0 | the state does nothing between two counts and rolls damage once at each, so it rolls three times by either player |
+| Decay | player 0 | has no end, and does its damage once in a round by either player |
+| Poisoned, Cursed, Vertigo, Holy Fear, Crusader | days, at the turn of the independent player | one count each day for every unit. Not a matter of the battle. Unchanged |
+
+| layer | handling |
+|---|---|
+| product tests | `BattleRules683Tests.AWebOfTheDefenderHoldsAsLongAsOneOfTheAttacker` counts the lost turns for a web and for vines, from each side, in the port and under emulation |
+| oracle, scenarios, frames | emulated |
+| persistence | unaffected. The player of the state was stored before |
+
+## 232. A hold ends though its player has no unit left (issue 683)
+
+**Original.** The end of a turn in a tactical battle passes over each player without a unit (`CombatTE.pas` 178). What counts by the turns of that player stops. A fire that the player lit burns, spreads and goes out at the turns of that player (`CombatFire.pas` 98), so it stays on its hex and does nothing for the rest of the battle. When an ally of that player fights on, a unit that the player entangled, froze, stunned or turned stays held for the rest of the battle. The fast battle gives each player its turn, with or without a unit, and has no such hold.
+
+**Port.** The end of the turn runs the turn of a player that it passes over, for the states of the units and for the fires. The fires burn in the order of their hexes and draw from the generator of the map, inside the event that ends the turn. No player gets a turn from it, and no window of the battle shows it. In the viewer of a logbook each passed turn is one more step, with the sound of a turn and its pause. When the last unit of the battle dies in a passed turn, nobody gets a turn after it. The states of section 231 depend on this rule more than before, because a web of a defender now counts by the defender.
+
+| layer | handling |
+|---|---|
+| product tests | `BattleRules683Tests.AHoldEndsWhenItsPlayerHasNoUnitLeft` with vines and with a web in the port, and with vines under emulation. `AFireBurnsOnWhenItsPlayerHasNoUnitLeft` compares the fires, the walls and the seed after each turn on four machines, in the port and under emulation. `NobodyGetsATurnWhenTheLastUnitDiesInAPassedTurn` covers the end of the battle |
+| oracle, scenarios, frames | emulated |
+| persistence | unaffected |
+
+## 233. The will of a possessed body is the will of the spirit inside (issue 683)
+
+**Original.** An Incarnate enters a body and takes it over. When the body dies the spirit is back. Three rules lose a unit there.
+
+1. Charm, Seduce and Dominate refuse a possessed body (`AoWAb.PAS` 5176). Mind Decay takes it (`CombatSpells.pas` 1207). The body dies of the spell, and the spirit appears unhurt on the side of the caster and stays there after the battle.
+2. The death of a unit asks its abilities from the last number to the first. Charm has 148 and is asked. Possessed has 107 and puts the spirit in the place of the body. Seduce (29) and Dominate (28) of the body are never asked. A unit that the body took with Charm returns, and one that it took with Seduce or Dominate stays. No unit returns when the spirit leaves the body for another one.
+3. The state Charmed, Seduced or Dominated belongs to the form that the spirit leaves. A spirit that is commanded and enters a body is no longer commanded, stays with the side of the commander, and does not return when the commander dies.
+
+**Port.** One rule for each case.
+
+1. Mind Decay refuses a possessed body, because the spell consumes the will of the unit, and a possessed body is "controlled from the inside by a possessing unit".
+2. The units that a body took return when the body dies or the spirit leaves it, whichever ability took them, because the commander is then gone, and each other commander frees its units with its death.
+3. The command goes with the spirit, into a body and out of a dead one, because "the unit mindlessly obeys the orders of another" speaks of the mind, and the mind is that of the spirit. The spirit returns to its own side when its commander dies, in whichever form it is.
+
+`CombatUnit.DestroyObject` asks only Possessed when a possessed body dies, so no result depends on the numbers of the abilities. A command still ends with the battle, and a unit that is commanded then stays, as before.
+
+| layer | handling |
+|---|---|
+| product tests | `BattleRules683Tests`: `MindDecayDoesNotTakeAPossessedBody`, `AUnitTakenByAPossessedBodyReturnsWithTheBody` with the three abilities, by death and by leaving, and `ACommandedSpiritReturnsWhenItsCommanderDies` with the three abilities, inside the body and after its death, in the port and under emulation |
+| oracle, scenarios, frames | emulated |
+| persistence | unaffected |
+
+## 234. A side change behind a city wall after a possession (issue 683)
+
+**Original.** The unit that a spirit enters leaves an entry without a unit in the list of the battle. When a unit changes its side, each entry of the other side values it again. The first of the two questions skips an entry that is destroyed (`Combat.pas` 1408). The second, which only a battle with a wall asks, does not (`Combat.pas` 1450), and fails on the missing unit. Charm, Seduce, Dominate, Mind Decay and the return of a commanded unit then stop halfway. The unit has changed its side, and its commander does not know it, so it never returns.
+
+**Port.** An entry without a unit has the value 0 in both kinds of battle.
+
+| layer | handling |
+|---|---|
+| product tests | `BattleRules683Tests.ASideChangesBehindAWallAfterAPossession` in the port and under emulation |
+| oracle, scenarios, frames | emulated |
+
+## 270. A raised count or flag has a holder (issue 623)
+
+**Original.** A method raises a count that holds events back, does its steps and lowers the count. An exception in a step leaves the count raised for the rest of the game, so the events of that kind never come again. Delphi code has a `try` and `finally` at some of these places and not at others.
+
+**Port.** The method that raises the count gets a `HeldLock`, and a `using` scope gives the count back. The holder gives it back once. When an exception ends the scope and the release fails too, the log takes the second exception and the first one goes on, as in section 166. A release that fails alone leaves as the failure of that step. A scope that opens inside a `catch` block follows the same two rules, because the holder compares the exception at its end with the one at its start. `UpdateBatch` of the engine nodes does the same. A caller that wants the count to stay raised says so with `KeepRaised`. A place with several steps in its teardown runs them all through `TeardownSequence`. A place where a second method lowers the count keeps the two calls, and its teardown runs the lower as a step of its own.
+
+A flag that a method sets and clears, and a value that it takes away and puts back, are in a `finally` block or a holder in the same way. Section 274 lists them.
+
+The analyzer AOW0006 reports a method that raises a count and lowers it outside a `finally` block, a call between the raise and its `try`, and a holder that nothing keeps. It does not read flags. `analyzers/README.md` lists what it reads as a count and what it does not see.
+
+| layer | handling |
+|---|---|
+| product tests | `HeldLock623Tests.AHolderGivesItsCountBackOnce` and `AReleaseThatThrowsIsLoggedAndTheFirstErrorLeaves`, `HeldFlag623Tests.AReleaseThatFailsInsideACatchBlockLeaves` and `AReleaseInsideACatchBlockDoesNotHideTheErrorOfItsScope`, and `HeldCountTests` for the analyzer |
+| oracle, scenarios, frames | unaffected. The order of the events of a step that works is the same |
+| persistence | unaffected |
+
+## 271. A turn, a day or a start that fails (issue 623)
+
+**Original.** The start of a turn holds back the visibility and the redraw of the map, the end of a turn holds back the changes of the relations, and a new day also holds back the income and the logbook of every player. An exception in a step leaves these counts raised. The map then no longer redraws, the fog stays as it was, and the income and the logbook on the screen stay old until the game ends. A new day of a hot seat game empties the seat first and fills it at its end. A failure in between leaves no seated player, and the end of the turn needs one.
+
+In a simultaneous game without a network the computer players wait until the player closes the first window. The original locks them after it opens the window. A window that ends at once lowers the count before it is raised. That fails the assertion in `Unlock`, and the start of the game stops there.
+
+**Port.** Each of these steps has a holder. A failure gives the counts back and refreshes the map and the relations. The end of a round in a simultaneous game and the effect of a proposal on the races report the relations only after a failure, because a later step reports them otherwise. A new day that fails gives the hot seat back to its player. The flood, the random battle map, a change of the seated player and the visibility walk give their counts back too. The computer players are locked before the first window opens. The lock ends with the window or with its failure, and only once.
+
+| layer | handling |
+|---|---|
+| product tests | `HeldLock623Tests` makes the turn start, the turn end, the day, the first window, the visibility walk and the flood fail, reads the counts and runs the next one. `HeldFlag623Tests.ADayThatFailsKeepsTheSeatOfAHotSeatGame` and `ARelationStepReportsTheRelationsOnlyWhenItFails` |
+| oracle, scenarios, frames | unaffected |
+| persistence | unaffected |
+
+## 272. A target choice that fails (issue 623)
+
+**Original.** The choice of a target takes the mouse and locks the keyboard. The end of the choice gives both back and then tells its listeners. An exception at the start leaves the choice half open, and one at the end leaves the keyboard locked, so the keys of the map stay dead.
+
+**Port.** A choice that fails to start ends at once. At the end every step runs: the mouse, the keyboard and the event of the listeners. The first exception goes on. The selection of an army or of a unit in a battle takes the mouse in the same way and follows the same rule.
+
+| layer | handling |
+|---|---|
+| product tests | `HeldLock623Tests.AChoiceThatFailsToStartGivesTheKeyboardAndTheMouseBack` and `AChoiceThatFailsToEndGivesTheKeyboardBack`, with a key and a second choice after the failure, and `HeldFlag623Tests.ASelectorThatFailsToStartGivesTheMouseBack` |
+| oracle, scenarios, frames | unaffected |
+| persistence | unaffected |
+
+## 273. A control of a computer player that fails (issue 623)
+
+**Original.** A computer player keeps the control of the group that it moves and the control of the move in a field. The release deactivates the control, disposes it and then clears the field. An exception in between leaves a disposed control in the field, and every later step of that player uses it.
+
+**Port.** The field is clear after a release in every case. A control that fails to start is released at once. The error reaches the log as before, and the next group gets a new control.
+
+| layer | handling |
+|---|---|
+| product tests | `HeldLock623Tests.AGroupControlThatFailsIsNotKept` and `AMoveControlThatFailsIsNotKept` |
+| oracle, scenarios, frames | unaffected |
+| persistence | unaffected |
+
+## 274. A field, a flag and a borrowed value after a failure (issue 623)
+
+**Original.** Shadows, unit sprites, pictures of screens and child nodes are disposed first and cleared after that. An exception in the dispose leaves the old object in its field. The end of a map stops at the first exception, so a battle that fails to end leaves the players, the token manager and the songs of the closed map alive.
+
+A terrain change locks its hex with a flag while the sprites change and while the neighbours hear of it. An exception in a sprite leaves the flag set, and that hex never changes its terrain again. Other steps set a flag or replace a value for one call and leave it after an exception too: the crops of a city or a farm, the anarchy and the town quake of a city, a hero that is read from its library or compared with another one, the seed of the rebels, the marks of a path in a battle, the place of an image in its library, the wall state of a unit in a fast battle and the terrain that a question tries out.
+
+**Port.** The field is cleared in every case. `OwningNode.SetChild` puts the new child in its place when the old one fails to leave. The end of a map and of a player runs every step, and the first exception leaves at the end. A terrain change that fails reports its hexes, so the map shows them. The hexes that it did not reach get their old terrain back, and no hex stays locked. The other flags are clear and the other values are back after a failure.
+
+These places keep the original form, because the next use sets the value again or the object ends with the failure: the prefetched token control, the playing state of the song list (the next frame tries the next song), the destroying state of a pack, the seed of a twinkle, the tool tip that draws without its buffer, the cloud that moved this turn (one turn), and the state of the controls that each frame draws.
+
+| layer | handling |
+|---|---|
+| product tests | `HeldLock623Tests.AMapThatFailsToEndLeavesNoControlBehind`, `AChildThatFailsToLeaveDoesNotKeepItsPlace` and `ATerrainChangeThatFailsReportsItsHexesAndTheNextOneWorks`. `HeldFlag623Tests` makes the terrain change fail at each step, the terrain questions, the crops, the anarchy, the comparison of heroes, the image and the image library. `SelectionNoCurrentUnitTests.CombatPathThatFailsLeavesNoMarkOnTheMap` |
+| oracle, scenarios, frames | unaffected |
+| persistence | unaffected |
+
+## 275. A sound device that fails to close (issue 623)
+
+**Original.** The sound system and the samples are disposed first and cleared after that. A device that goes away while the player closes it, or changes the sound settings, stays in the field, and each later sound uses the dead device. A sample whose callback fails stays in the list, and every frame calls it again.
+
+**Port.** The field and the list are clear after the release in every case. A system that fails to start is not kept. The next sound settings open a new device.
+
+| layer | handling |
+|---|---|
+| product tests | `HeldAudio623Tests` makes the start, the end and a sample callback fail and plays the next sound |
+| oracle, scenarios, frames | unaffected |
+| persistence | unaffected |
+
+## 276. The number of a unit or an enchantment is given once (issue 674)
+
+**Original.** `TUnitControl.GetFreeID` (`Unit.PAS` 39) returns the counter and does not step past it. It steps only while a unit with that id is in the table. When the last numbered unit dies, the next new unit gets the id of the dead one. An event, a group of the computer player or a window that still names the dead unit then names the new one.
+
+The counter of the enchantments of the world (`TGlobalMagicControl`, `Spells.PAS` 2677) starts at 1 in a new control, and a load without a stored counter sets it to 0. 38 stock maps store none. The first enchantment of the world or of a city on such a map gets the id 0. `ValidateEnchantmentID` (`Spells.PAS` 2706) takes 0 for "no id" and numbers that enchantment again at each load.
+
+**Port.** The counter of the units steps past each id that it gives, and past the id of each unit that is registered with one, as a load does. So the id of a dead unit is not given again. A load without a counter of enchantments starts at 1. An own document stores the counters with this meaning (`own-formats.md` 2.2, version 15). An event of an original save can name a dead unit with an id at or above the stored counter, and a load does not look for one. An export for the original keeps the numbers, and the original accepts them.
+
+| layer | handling |
+|---|---|
+| product tests | `IdCounter674Tests` covers a unit that takes the place of a dead one, a stored counter below the id of a loaded unit, and a map without a counter of enchantments, each with the switch on and off. |
+| oracle, scenarios, frames | the old rule stays behind `GateSwitches.EmulateOriginalBugs`, so every run against the original keeps its ids |
+| persistence | an original without the counter keeps that fact in `$original.$absent`. Its export is unchanged |
+
+## 290. A loaded group with the empty mark leaves play (issue 334)
+
+**Original.** A group that loses its last unit gets the mark `Empty` and gives up its first reference. It leaves play when the last work with it ends (`AIGroup.pas` 94 and 321). A save does not store the mark, and a load starts the reference count at 1. The port stores the mark in its own format (section 68). A group that was empty and still held at the save came back with the mark and with a reference that nothing gave up, so it stayed in play for good.
+
+**Port.** A group has no reference count. A loaded group with the mark leaves play when its next `AIGroupHold` ends, as it does without a save in between. A unit that joins the group before that clears the mark, and the group stays.
+
+| layer | handling |
+|---|---|
+| product tests | `EmptyAIGroupLoadTests.ALoadedGroupWithTheEmptyMarkLeavesWhenItsNextHoldEnds` writes and reads such a group, with and without a new unit |
+| oracle, scenarios, frames | unaffected. Under the emulation switch a save omits the mark and a load skips it |
+| persistence | unaffected. The stored members stay the same |
+
 ## 200. Damaged files get a bounded refusal (issue 671)
 
 **Original.** A stored collection count drives allocation and decoding without a total import budget. A long property table repeats a linear search for earlier ids. A child that starts at the end of its data and an enumeration value outside its declared members read unrelated memory. The original then drops the child, continues, or uses the value that happened to occupy that memory.
@@ -2913,7 +3161,7 @@ A table with at least 32 entries checks duplicate ids through a hash set. Smalle
 
 A mapped case field checks lowercase hexadecimal text before decoding it. A negative map dimension is refused before grid allocation. Every identity-bearing slot is below the collection limit in both input formats, before an index-keeping game list can grow to that slot. A bit-list count in an own document has the same collection limit as an original image.
 
-Map dimensions are 1 to 255. The container's level count equals its stored levels, every level has the container's width and height, and `HexLevel` equals the level's child index. These checks join the existing document preflight, so a bad map leaves the running game intact. The readers `Byte`, `RawByte`, `SByte`, `RawSByte`, `UInt16`, `Int16`, and `UInt32`, and their list-item counterparts, refuse a value outside their model type with the member, value, and object. `UnsignedByte` preserves every raw byte value. Typed signed-byte ids retain all 256 stored values and their existing id validation. The four ability members widened by the own-format design declare natural-width transfer explicitly. `Int16AsUInt16` keeps its wide resource-index exception. These checks run at load. Save-time refusal stays in the original backend, whose packet callers handle `E_UNREPRESENTABLE`.
+Map dimensions are 1 to 255. The container's level count equals its stored levels, every level has the container's width and height, and `HexLevel` equals the level's child index. An own document does not store these repeated values since version 14, so the rule is one for original files (`own-formats.md` 2.3). These checks join the existing document preflight, so a bad map leaves the running game intact. The readers `Byte`, `RawByte`, `SByte`, `RawSByte`, `UInt16`, `Int16`, and `UInt32`, and their list-item counterparts, refuse a value outside their model type with the member, value, and object. `UnsignedByte` preserves every raw byte value. Typed signed-byte ids retain all 256 stored values and their existing id validation. The four ability members widened by the own-format design declare natural-width transfer explicitly. `Int16AsUInt16` keeps its wide resource-index exception. These checks run at load. Save-time refusal stays in the original backend, whose packet callers handle `E_UNREPRESENTABLE`.
 
 An ability data id equals its stored slot. `PlayerIndex`, `RaceIndex`, and combat-party `Position` also equal their slots. The catalog ability and spell lists take their slots from their registered objects, and resource indexes derive from child position, so those lists have no second stored id to compare. A hero inventory has 9 slots, worn items have 6, a player collection has 13 including the independent player, and a race list has 128. An oversized slot refuses the whole file with the member path and slot before child placement and list growth. Image-sequence layers charge the shared value budget once each. A 556-original and 412-owner census found a largest slot of 438, a largest bit list of 32 items, a largest map of 127 by 127, and at most 3 levels. No good file approaches the collection limit or exceeds the original byte range.
 
@@ -2926,3 +3174,77 @@ An original file with an undeclared enumeration value is refused at load with th
 | product tests | `HostileOriginalTests` generates small hostile images in code, including the three-byte child list, all three missing item checks, aggregate budgets, tables of 1,000, 100,000 and 1,000,000 entries, and enum positions. `SymbolicTests`, `MapShapeTests`, `ListAndSlotTests`, `TreeTests`, and `GameSwitchTests` cover the new document and tree refusals, including slot lists of 1,000, 100,000 and 200,000 entries. `HostilePreflightTests` checks the file diagnostic, the logged original exception, and the out-of-memory exclusion. `StreamReadTests` checks compressed and uncompressed byte limits |
 | oracle, scenarios, frames | unaffected. The census found no undeclared enum value, and valid files keep their decoded content |
 | persistence | valid original files round-trip as before. Only resource abuse, a child at the end of its data, and undeclared enum values gain a refusal |
+
+## 240. A screen at the end of a game that fails ends as a finished one ends (issue 689)
+
+**Original.** `TPyreScreen.ShowGameOver` (`AOWPyreScrn.pas` 127) sets the overlay to 249 and keeps the log, then loads the pictures and switches the video mode. A failure leaves the overlay up. The map gives the mouse and the keys only to windows at or above that overlay, so nothing takes input. The Continue button of the results screen (`AoWResultsWin.pas` 294) is the place that calls `Handled` and then leaves for the title, the campaign map or the next person. A failure before that click leaves out all of it. A campaign map that fails (`AoWWorldMap.pas`) leaves an empty title window, because the game closed before. `ClearExecuteEventLogBuffer` (`AoWHSMap.PAS` 1917) runs each callback and then deletes the entry. A callback that fails leaves that entry at the head, leaves the later entries, releases no log and stops the end of the turn. A second `ShowGameOver` stores the new log over the old one and does not release the old one. A second `Handled` of one player ends the turn of the person who plays then.
+
+**Port, the chain.** The defeat or victory screen, the results screen and the way out are one chain. A screen of the chain that fails puts back what it changed, and then the whole end that Continue runs is run for it (`ResultsWindow.EndGameOver`): the sounds, `Handled`, the overlay, the callback and the reference of the log, the panel, the music, the way out. It runs once. The frame runs it after the map and the windows are done (`PyreScreen.EndFailedScreen`), where a click on Continue runs it too, because the end can close the map and the screen can fail inside a move of that map. The exception of the screen goes on, so the player sees one message. A failure of the end after that message goes to `openaow.log`.
+
+Every step of the end runs, also after a step that failed. `General.ReturnToTitle` is the last way out. It is taken when the campaign map fails, and when the game did not take the fallen player out, because that person would keep the turn for ever. It runs every step too, so a map that fails to close still ends at the title. A switch of the video mode that fails in a game that goes on leaves the map in play.
+
+A second `Handled` of a player does nothing.
+
+| game | what the player sees after a defeat, victory or results screen that fails |
+|---|---|
+| one person, lost or won | the message, then the title |
+| hot seat, another person still plays | the message, then the turn window of the next person |
+| hot seat, the last person | the message, then the title |
+| campaign mission won | the message, then the campaign map with the mission done, and the next mission starts there |
+| campaign mission lost | the message, then the campaign map, and the mission starts again there |
+| simultaneous turns, with and without a turn time | the message, then the title. The state of a game that is over with nobody seated lasts for one call, as after Continue, so the turn time finds no game |
+| e-mail | the message, then the window that sends the turn to the next person. The last person sees the title |
+| network, both kinds of turns | the message, then the title, as after Continue. The port has no code yet that leaves a network session (`MapEvents.TheMapPlayerTerminated`). It shows a message of its own when the player falls, before the first screen and also when no screen fails |
+
+| other way out that fails | what the player sees |
+|---|---|
+| the campaign map after a mission | the title. The game wrote a won mission to the campaign save `<map>_Won` before the first screen, and a load of that save opens the campaign map with the win. A lost mission starts again from the campaign save that the player has |
+| the campaign map at the start of a campaign | the message, then the title |
+| the campaign map after a load of a campaign | the message, then the title. The save is unchanged |
+| `Handled`, or another step of the end | the title in a game that is over or that did not take the player out. Every other step still runs |
+| closing the map on the way to the title (Continue, Exit, Quit) | the message, then the title |
+
+The title is the end of the chain. When its own pictures do not load, the game has no screen left to show.
+
+**Port, what a failed show puts back.** The show of a defeat puts back the overlay, the panels, the song, the fire sample, the directory and the video scene. It also puts back what lies outside those values:
+
+- The music fades in to the volume of the slider again. The show had faded it to 0.
+- The screen returns to the size it had. A mode that was already applied is applied again with the old values (`VideoDialog.RestoreScene`).
+- The event queue puts both overlay values back to the pair from before the log (`MapEvents.TheMapExecuteEventLog`), after it hides windows that opened during the log. When the show closed a window that was open before (section 168), the overlay goes to 0, as after any close of that window.
+
+A fast battle that fails before its window opens ends its viewer, releases the reference it took and puts the overlay back to the value after the close of an earlier fast battle. The viewer drops the open mark when that open did not finish, so the next battle does not end an open that has no logbook.
+
+**Port, the event queue.** `ClearExecuteEventLogBuffer` deletes the entry first, runs the callback, and releases the log in every case. This order also holds without a failure. Each failure goes to `openaow.log` and none leaves, so End Turn ends the turn at the first press.
+
+A second `ShowGameOver` of a different log releases the first reference and does not call its callback. The same log a second time takes no extra reference. Section 168 still leaves the pyre out of the close-first rule. This step releases the reference only.
+
+The other shows of the queue set the overlay and then show the window, or set the overlay last, after the window is visible. Hiding that window clears the overlay. The queue restore covers a throw before the window counts as visible. A reference those shows keep until the next open is not an input lock.
+
+With `GateSwitches.EmulateOriginalBugs` each of these paths stays as the original left it. The original can reach the picture load, the video mode, the unguarded clear, the overwritten reference, a results screen that fails, a campaign map that fails, a fast battle that fails, an overlay a log leaves up, a second `Handled` and a title that stops at its first step that fails. No path in this section stays fixed while the switch is on.
+
+| place | left after a throw | fixed or safe | why |
+|---|---|---|---|
+| `PyreScreen.ShowGameOver`, victory and defeat | overlay 249, the reference, fire, song, music volume 0, panels, video scene, screen size | fixed | the show puts them back, the end of Continue runs, and the exception goes on |
+| `PyreScreen.FinishScreen` and the results | overlay 249, the title window without a panel, `Handled` not called, the reference | fixed | the end of Continue runs, way out included, and the exception goes on |
+| `ResultsWindow.ContinueBtnClick` | the steps behind the one that failed | fixed | every step runs, and the title is the last way out |
+| `WorldMap.ShowCampaignMap`, after a mission, at the start and after a load | overlay 249, the world panel or an empty title window, the game closed | fixed | the title opens. Each caller has left its own screen by then |
+| `General.ReturnToTitle` | the steps behind the one that failed, the title hidden | fixed | every step runs |
+| `FastBattleWindow.ShowCombatEvent` | overlay 49, the dialog reference, the viewer marked open | fixed | the viewer ends, the reference and the overlay return |
+| `MapEvents.TheMapExecuteEventLog` | the overlay of the failed show | fixed | both overlay values return to the pair from before the log, or to 0 when the show closed a window that was open |
+| `ClearExecuteEventLogBuffer` | the failing entry stays, later entries stay, no release, the turn does not end | fixed | every callback runs, every log is released, and each failure goes to the log file |
+| a second `ShowGameOver` | the first reference stays | fixed | a different log is released and its callback is not called |
+| `ArenaDialog.ShowArena` | the overlay, then the window is visible | safe | hide runs `ClearEvent`, which sets the overlay to 0. The queue restore covers a throw before the window is visible |
+| `PopupWindows.ShowInformationBook` | the overlay is the last statement, after the book is visible | safe | closing the book sets the overlay to 0 |
+| `CityScreen.ShowCity`, `ProductionScreen.ShowPlace` | the overlay is the statement before the window. Work that throws is earlier | safe | hide clears the overlay |
+| `NewTurnDialog.ShowNewTurn` | no overlay in the show. A throw after `AddRef` keeps the reference until the next open | safe | there is no input lock. Hide runs `FinishDialog`, which releases the log |
+| `SpellBook.ShowResearchEvent`, `ShowResearchedEvent` | `AddRef`, then the work, then `ShowBook` sets the overlay and shows the book | safe | a throw before the book leaves the overlay down, also when the show closed the book of an earlier log. The next open releases the reference |
+| `CombatChoice.ShowCombatType` | overlay 49, then the work, then the window | safe | hide and the queue restore clear the overlay. A reference taken before the window stays until the next open |
+| `RelationWindow.ShowRelations`, `ShowDiplomaticEvent` | overlay 49, then the work, then the window | safe | the queue restore covers a throw before the window. The reference stays until the next diplomatic open |
+| message, joins, wizard tower, items, password, mail, tutorial, help, army and hero info, magic | the overlay is set in the show or in the book, and hide clears it | safe | the same hide and the queue restore |
+| target selection, load progress, combat map events, disjunction | outside this item | safe | these are not a queue show at the end of a game, and the battle-end files stay as they are |
+
+| layer | handling |
+|---|---|
+| product tests | `EventWindowBattle670Tests`: `AFailingScreenLeavesAsTheContinueButtonDoes` runs each kind of game of the first table with a first screen and with a results screen that fails, `AFailingScreenOfACampaignKeepsTheCampaignAndItsWins` the campaign, its start and its load, `AnEndThatFailsReturnsToTheTitle`, `ASecondReportOfTheDefeatDoesNothing`, `ATurnEndsWhenAWaitingCallbackFails`, `AFailingShowDropsTheOverlayOfTheWindowThatItClosed`, `AFailingDefeatScreenGivesTheScreenSizeBack`, and the clear, a second show and a fast battle. The defeat, the clear and the second show run with the switch on too. The network rows run without a second machine |
+| oracle, scenarios, frames | emulated. A compared run has no failing picture load and no callback that fails during a clear |
+| persistence | unaffected. The reference count is not stored |

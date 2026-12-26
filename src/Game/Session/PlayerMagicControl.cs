@@ -6,7 +6,6 @@ using Aow.Formats.Tree;
 using Aow.Game.Combat;
 using Aow.Game.Commands;
 using Aow.Game.Events;
-using Aow.Game.Host;
 using Aow.Game.Magic;
 using Aow.Game.Magic.Spells;
 using Aow.Game.Net;
@@ -587,7 +586,11 @@ public sealed class PlayerMagicControl : EngineObject, ITurnCycle
     }
 
     // Spells.PAS:2231
-    public void BeginUpdate() => _updateCount += 1;
+    public HeldLock BeginUpdate()
+    {
+        _updateCount += 1;
+        return new HeldLock("magic control update", release: EndUpdate);
+    }
 
     // Spells.PAS:2233
     public void EndUpdate()
@@ -666,7 +669,7 @@ public sealed class PlayerMagicControl : EngineObject, ITurnCycle
             _ = Enchantments.AddChild(enchantment);
             ValidateEnchantmentId(enchantment);
             Update();
-            if (HeadlessHooks.LoadProbe is { } registerProbe)
+            if (FindEngine()?.Hooks.LoadProbe is { } registerProbe)
             {
                 System.Reflection.MethodBase? caller = new System.Diagnostics.StackFrame(1).GetMethod();
                 int seat = PlayerIdExtensions.ToOriginal(Player.PlayerIndex);
@@ -688,7 +691,7 @@ public sealed class PlayerMagicControl : EngineObject, ITurnCycle
         if (result)
         {
             Update();
-            if (HeadlessHooks.LoadProbe is { } unregisterProbe)
+            if (FindEngine()?.Hooks.LoadProbe is { } unregisterProbe)
             {
                 System.Reflection.MethodBase? caller = new System.Diagnostics.StackFrame(1).GetMethod();
                 int seat = PlayerIdExtensions.ToOriginal(Player.PlayerIndex);

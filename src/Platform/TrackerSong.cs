@@ -23,7 +23,11 @@ public sealed unsafe class TrackerSong : IDisposable
             ? ["openmpt.dll"]
             : OperatingSystem.IsLinux()
                 ? ["libopenmpt.so.0", "libopenmpt.so"]
-                : ["libopenmpt.0.dylib", "libopenmpt.dylib"];
+                : OperatingSystem.IsAndroid()
+                    ? ["libopenmpt.so"]
+                    : OperatingSystem.IsIOS()
+                        ? [Path.Combine("Frameworks", "openmpt.framework", "openmpt")]
+                        : ["libopenmpt.0.dylib", "libopenmpt.dylib"];
 
     // The resolver keeps the handle. A probe passes release and drops it. One load serves both.
     internal static bool TryLoad(Assembly assembly, DllImportSearchPath? path, bool release, out nint handle)

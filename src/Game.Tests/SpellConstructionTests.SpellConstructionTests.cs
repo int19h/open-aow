@@ -1,4 +1,3 @@
-#nullable disable warnings // Enabled before the stage 1 annotations of issue 315.
 using System.Collections;
 using System.Reflection;
 using System.Runtime.ExceptionServices;
@@ -26,18 +25,18 @@ public sealed partial class SpellConstructionTests
         internal List<EngineObject> Removed { get; } = [];
         internal List<string> Observations { get; } = [];
 
-        public override int AddChild(EngineObject child)
+        public override int AddChild(EngineObject? child)
         {
-            Assert.True(EngineFixture.Forwards(child.Owner, recorder: this));
+            Assert.True(EngineFixture.Forwards(child!.Owner, recorder: this)); // No test adds null.
             Observations.Add(Snapshot(child));
             _ = base.AddChild(child);
             return Members.Count - 1;
         }
 
-        public override int RemoveChild(EngineObject child)
+        public override int RemoveChild(EngineObject? child)
         {
-            Removed.Add(child);
-            int index = Members.IndexOf(child);
+            Removed.Add(child!); // No test removes null.
+            int index = Members.IndexOf(child!);
             _ = base.RemoveChild(child);
             return index;
         }
@@ -45,7 +44,7 @@ public sealed partial class SpellConstructionTests
 
     private sealed class Fixture : IDisposable
     {
-        private readonly IDisposable _previousSetScope = EngineFixture.UsePack(GamePack.Current);
+        private readonly IDisposable _previousSetScope = EngineFixture.UsePack(EngineFixture.Engine.GamePackOrNull);
 
         internal ImageLibraryManager Manager { get; } = new ImageLibraryManager(null);
 
@@ -120,7 +119,7 @@ public sealed partial class SpellConstructionTests
         {
             foreach (FieldInfo field in current.GetFields(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly))
             {
-                if (MemberNames.Of(field) is "_engineClass" or "EngineClass" or "_actionClass" or "ActionClass" or "_groupClass" or "GroupClass" or "Holder" or "_rememberedEngine" or "Aow.Rtl.IAddressed.Address" or "Creator")
+                if (MemberNames.Of(field) is "_engineClass" or "EngineClass" or "_actionClass" or "ActionClass" or "_groupClass" or "GroupClass" or "Holder" or "_rememberedEngine" or "GameEngine" or "Aow.Rtl.IAddressed.Address" or "Creator")
                 {
                     continue; // the descriptor caches and the link to the engine are not constructor state
                 }

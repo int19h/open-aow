@@ -180,7 +180,7 @@ public sealed class OriginalDialogBugTests
             MapEvents.ShowUnitSpellCaster(dialog, caster);
 
             Assert.False(dialog.Window.Visible);
-            Assert.Null(dialog.Caster);
+            Assert.Null(dialog.CasterOrNull);
             Assert.Equal(1, caster.ReleaseCount);
             Assert.Equal(0, caster.Release());
         }
@@ -479,7 +479,7 @@ public sealed class OriginalDialogBugTests
     public void CombatExplorationDebugTextNamesTheDisabledState()
     {
         using UnitMapScope scope = new();
-        using IDisposable previousCombat = EngineFixture.UseCombatMap(CombatMap.Current);
+        using IDisposable previousCombat = EngineFixture.UseCombatMap(EngineFixture.Engine.CombatMapOrNull);
         using CombatMap combat = new(null, holder: EngineFixture.Engine);
         using MapContainer container = AttachContainer(combat);
         using UIContext ui = new(EngineFixture.Engine);

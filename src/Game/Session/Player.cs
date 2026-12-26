@@ -11,7 +11,6 @@ using Aow.Game.Combat;
 using Aow.Game.Commands;
 using Aow.Game.Draw.Images;
 using Aow.Game.Events;
-using Aow.Game.Host;
 using Aow.Game.Magic;
 using Aow.Game.Magic.Abilities;
 using Aow.Game.Net;
@@ -21,7 +20,6 @@ using Aow.Game.World.Structures;
 using Aow.Rtl;
 using Aow.Rtl.Host;
 using static Aow.Rtl.DelphiAssert;
-using static Aow.Rtl.DelphiRandom;
 using static Aow.Rtl.DelphiRounding;
 using static Aow.Rtl.DelphiStrings;
 
@@ -194,10 +192,10 @@ public sealed class Player : EngineObject, IOwned<PlayerCollection>, IOwnedSink<
     // The constructor sets the two members below. Only a disposed player has none, and a reader that asks for
     // that state reads the nullable twin.
     [AllowNull]
-    public DiplomaticActionList DiplomaticActions { get => field!; private set; }
+    public DiplomaticActionList DiplomaticActions { get; private set; }
     public DiplomaticActionList? DiplomaticActionsOrNull => DiplomaticActions;
     [AllowNull]
-    public BitList AIValidAttackPlayers { get => field!; private set; }
+    public BitList AIValidAttackPlayers { get; private set; }
     public BitList? AIValidAttackPlayersOrNull => AIValidAttackPlayers;
 
     /// <summary>The day each player was first seen, by player index. A player not yet seen is -1.</summary>
@@ -220,7 +218,7 @@ public sealed class Player : EngineObject, IOwned<PlayerCollection>, IOwnedSink<
     // The constructor sets it. Only a disposed player has none, and a reader that asks for that state reads
     // the nullable twin.
     [AllowNull]
-    public PbemPlayerSettings PbemSettings { get => field!; private set; }
+    public PbemPlayerSettings PbemSettings { get; private set; }
     public PbemPlayerSettings? PbemSettingsOrNull => PbemSettings;
 
     public bool HeroEmerging { get; set; }
@@ -292,7 +290,15 @@ public sealed class Player : EngineObject, IOwned<PlayerCollection>, IOwnedSink<
             }
             // Nothing reads the messages of a disposed player.
             _messages = null!;
-            DiplomaticActionsOrNull?.Dispose();
+            try
+            {
+                DiplomaticActionsOrNull?.Dispose();
+            }
+            catch (Exception error)
+            {
+                HostLog.FallbackAtCallSite(RtlHost.Logger, error: error);
+            }
+
             DiplomaticActions = null;
             AIValidAttackPlayers = null;
             try
@@ -384,7 +390,15 @@ public sealed class Player : EngineObject, IOwned<PlayerCollection>, IOwnedSink<
                 HostLog.FallbackAtCallSite(RtlHost.Logger, error: error);
             }
 
-            PbemSettingsOrNull?.Dispose();
+            try
+            {
+                PbemSettingsOrNull?.Dispose();
+            }
+            catch (Exception error)
+            {
+                HostLog.FallbackAtCallSite(RtlHost.Logger, error: error);
+            }
+
             PbemSettings = null;
             IncomeChanged = null;
             GemsChanged = null;
@@ -857,7 +871,7 @@ public sealed class Player : EngineObject, IOwned<PlayerCollection>, IOwnedSink<
     // Player.PAS:425
     public void SetGameOverStatus(GameOverStatus status)
     {
-        HeadlessHooks.BeforeSetGameOverStatus?.Invoke(this, status);
+        FindEngine()?.Hooks.BeforeSetGameOverStatus?.Invoke(this, status);
         if (status != GameOverStatus && GameOverStatus == GameOverStatus.None)
         {
             GameOverStatus = status;
@@ -885,23 +899,24 @@ public sealed class Player : EngineObject, IOwned<PlayerCollection>, IOwnedSink<
 
             if (GameOverStatus == GameOverStatus.Lost)
             {
-                BeginUpdate();
-                MagicControl.RemoveEnchantments();
-                PlayerStructureList structures = Structures;
-                for (int i = structures.Count - 1; i >= 0; i--)
+                using (BeginUpdate())
                 {
-                    Structures.GetStructure(i).SetPlayer(PlayerId.Independent);
-                }
+                    MagicControl.RemoveEnchantments();
+                    PlayerStructureList structures = Structures;
+                    for (int i = structures.Count - 1; i >= 0; i--)
+                    {
+                        Structures.GetStructure(i).SetPlayer(PlayerId.Independent);
+                    }
 
-                ArmyCollection armies = Armies;
-                for (int i = armies.Count - 1; i >= 0; i--)
-                {
-                    Armies.GetArmy(i).SetPlayer(PlayerId.Independent);
-                }
+                    ArmyCollection armies = Armies;
+                    for (int i = armies.Count - 1; i >= 0; i--)
+                    {
+                        Armies.GetArmy(i).SetPlayer(PlayerId.Independent);
+                    }
 
-                MagicControl.SetMana(0);
-                Gems = 0;
-                EndUpdate();
+                    MagicControl.SetMana(0);
+                    Gems = 0;
+                }
                 GetEngine().StrategicMap.Players.Update();
             }
 
@@ -1053,29 +1068,32 @@ public sealed class Player : EngineObject, IOwned<PlayerCollection>, IOwnedSink<
     }
 
     // Player.PAS:563
-    public void BeginUpdate()
+    public HeldLock BeginUpdate()
     {
         _updateCount += 1;
-        _ = Structures.BeginUpdate();
-        _ = _armies.BeginUpdate();
-        MagicControl.BeginUpdate();
+        Structures.BeginUpdate().KeepRaised();
+        _armies.BeginUpdate().KeepRaised();
+        MagicControl.BeginUpdate().KeepRaised();
+        return new HeldLock("player update", release: EndUpdate);
     }
 
-    // Player.PAS:571
+    // Player.PAS:571. Each count goes back, even when the reaction to an earlier one throws.
     public void EndUpdate()
     {
         _updateCount -= 1;
+        TeardownSequence release = new();
         if (_updateCount == 0)
         {
-            GemsChanged?.Invoke(this, e: EventArgs.Empty);
-            UpkeepChanged?.Invoke(this, e: EventArgs.Empty);
-            UpdateIncome();
-            LogbookChanged?.Invoke(this, e: EventArgs.Empty);
+            release.Step("gems changed", step: () => GemsChanged?.Invoke(this, e: EventArgs.Empty));
+            release.Step("upkeep changed", step: () => UpkeepChanged?.Invoke(this, e: EventArgs.Empty));
+            release.Step("update income", step: UpdateIncome);
+            release.Step("logbook changed", step: () => LogbookChanged?.Invoke(this, e: EventArgs.Empty));
         }
 
-        Structures.EndUpdate();
-        _armies.EndUpdate();
-        MagicControl.EndUpdate();
+        release.Step("structures", step: Structures.EndUpdate);
+        release.Step("armies", step: _armies.EndUpdate);
+        release.Step("magic control", step: MagicControl.EndUpdate);
+        release.Finish();
     }
 
     // Player.PAS:586
@@ -1152,7 +1170,7 @@ public sealed class Player : EngineObject, IOwned<PlayerCollection>, IOwnedSink<
     internal void RefreshCropIncome()
     {
         int previousIncome = Income;
-        if (HeadlessHooks.LoadProbe is { } incomeStartProbe)
+        if (FindEngine()?.Hooks.LoadProbe is { } incomeStartProbe)
         {
             incomeStartProbe($"income-refresh begin seat={PlayerIdExtensions.ToOriginal(PlayerIndex)} type={PlayerType}");
         }
@@ -1161,14 +1179,14 @@ public sealed class Player : EngineObject, IOwned<PlayerCollection>, IOwnedSink<
         {
             if (Structures[i] is PlayerCropStructure crop)
             {
-                HeadlessHooks.LoadProbe?.Invoke($"crop-update start seat={PlayerIdExtensions.ToOriginal(PlayerIndex)} location={crop.HexX},{crop.HexY},{crop.HexLevel} kind={crop.GetType().Name}");
+                FindEngine()?.Hooks.LoadProbe?.Invoke($"crop-update start seat={PlayerIdExtensions.ToOriginal(PlayerIndex)} location={crop.HexX},{crop.HexY},{crop.HexLevel} kind={crop.GetType().Name}");
                 crop.UpdateIncome();
             }
         }
 
-        HeadlessHooks.LoadProbe?.Invoke($"income-sum start seat={PlayerIdExtensions.ToOriginal(PlayerIndex)}");
+        FindEngine()?.Hooks.LoadProbe?.Invoke($"income-sum start seat={PlayerIdExtensions.ToOriginal(PlayerIndex)}");
         UpdateIncome();
-        if (HeadlessHooks.LoadProbe is { } incomeProbe)
+        if (FindEngine()?.Hooks.LoadProbe is { } incomeProbe)
         {
             incomeProbe($"income-refresh day={GetEngine().StrategicMap.Day} seat={PlayerIdExtensions.ToOriginal(PlayerIndex)} type={PlayerType} before={previousIncome} after={Income}");
         }
@@ -1431,8 +1449,8 @@ public sealed class Player : EngineObject, IOwned<PlayerCollection>, IOwnedSink<
             {
                 StrategicMap engineStrategicMap = GetEngine().StrategicMap;
                 _lastHeroEmergeDay = engineStrategicMap.Day;
-                RandSeed = engineStrategicMap.Random(1_048_575);
-                index = heroes.PickWeightedIndex(weight: emergingHero => emergingHero.Weight, bonus: 0);
+                GetEngine().Random.Seed = engineStrategicMap.Random(1_048_575);
+                index = heroes.PickWeightedIndex(weight: emergingHero => emergingHero.Weight, bonus: 0, generator: GetEngine().Random);
                 EmergingHero emergingHero = heroes[index];
                 hero = emergingHero.Hero;
                 index = GetEngine().StrategicMap.Random(locations.Count);
@@ -1441,7 +1459,7 @@ public sealed class Player : EngineObject, IOwned<PlayerCollection>, IOwnedSink<
                 MapCoordinate location = locations[index];
                 MapCoordinate locationForY = locations[index];
                 _ = hero.Place(locations[index].X, locationForY.Y, L: location.MapLevel, player: PlayerId.Independent, mode: UnitPlaceModes.ScanArea | UnitPlaceModes.CreateNewArmy);
-                if (HeadlessHooks.HeroEmerged is { } heroEmerged)
+                if (GetEngine().Hooks.HeroEmerged is { } heroEmerged)
                 {
                     try
                     {
@@ -1987,12 +2005,12 @@ public sealed class Player : EngineObject, IOwned<PlayerCollection>, IOwnedSink<
         }
         else
         {
-            DiplomaticRelation diplomaticRelation = AbilityRules.DiplomaticRelation(PlayerIndex, independentRelation: 0, otherPlayer: player, otherIndependentRelation: independentRelation, engine: GetEngine()!);
+            DiplomaticRelation diplomaticRelation = AbilityRules.DiplomaticRelation(PlayerIndex, independentRelation: 0, otherPlayer: player, otherIndependentRelation: independentRelation, engine: GetEngine());
             return diplomaticRelation is DiplomaticRelation.War or DiplomaticRelation.Unknown;
         }
     }
 
-    private bool UsesCpuAttackTable() => PlayerType == PlayerType.Human && HeadlessHooks.DriveHumanSeats;
+    private bool UsesCpuAttackTable() => PlayerType == PlayerType.Human && GetEngine().Hooks.DriveHumanSeats;
 
     // Player.PAS:1398
     public bool ChangePlayerSettings(string settings, string error)

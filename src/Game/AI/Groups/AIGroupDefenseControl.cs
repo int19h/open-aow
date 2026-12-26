@@ -1,7 +1,6 @@
 // Translated from AoWE.pas.
 using System.Diagnostics.CodeAnalysis;
 using Aow.Engine.Nodes;
-using Aow.Game.Combat;
 using Aow.Game.Units;
 
 namespace Aow.Game.AI.Groups;
@@ -12,19 +11,11 @@ public class AIGroupDefenseControl : AIGroupTask
     // AIGroup.pas:1807
     public AIGroupDefenseControl(CustomNode? owner) : base(owner)
     {
-        try
-        {
-            _selector = new GroupDefenseSelector(this);
-            // AIGroup.pas:1811. AoWEPACK.dpl 0x55739F70 holds 0x05 (Produce | OptimizeLocation).
-            _mode = Modes.Produce | Modes.OptimizeLocation;
-            DefendMode = GroupDefendMode.Wait;
-            State = 0;
-        }
-        catch
-        {
-            RefCountedInitialization.ReleaseOnFailure(this);
-            throw;
-        }
+        _selector = new GroupDefenseSelector(this);
+        // AIGroup.pas:1811. AoWEPACK.dpl 0x55739F70 holds 0x05 (Produce | OptimizeLocation).
+        _mode = Modes.Produce | Modes.OptimizeLocation;
+        DefendMode = GroupDefendMode.Wait;
+        State = 0;
     }
 
     [SuppressMessage("Style", "IDE0032:Use auto property", Justification = "Construction snapshots record this field, and an auto property changes the recorded name.")]
@@ -44,8 +35,7 @@ public class AIGroupDefenseControl : AIGroupTask
     // AIGroup.pas:1816
     public override void Dispose()
     {
-        // A task whose constructor threw is released half built, so this test is live.
-        _selector?.Dispose();
+        _selector.Dispose();
         base.Dispose();
     }
 
@@ -90,11 +80,8 @@ public class AIGroupDefenseControl : AIGroupTask
                             if (index == -1)
                             {
                                 group = GetEngine().StrategicMap.AIGroupManager.CreateGroup(GroupControl.Group.Player, relation: GroupControl.Group.IndependentRelation, behavior: GroupBehavior.Passive);
-                                RefCountedInitialization.HandOffAndRelease(group, handOff: () =>
-                                {
-                                    _ = group.AddUnits(_selector.Defenders.Units);
-                                    _ = group.SetupTarget(GroupControl.Location, movePoints: 0, targetType: AIGroupTargetStatus.None, mode: 2, transporterId: -1, gold: 0, mana: 0);
-                                });
+                                _ = group.AddUnits(_selector.Defenders.Units);
+                                _ = group.SetupTarget(GroupControl.Location, movePoints: 0, targetType: AIGroupTargetStatus.None, mode: 2, transporterId: -1, gold: 0, mana: 0);
                             }
                             else
                             {

@@ -70,7 +70,7 @@ public sealed class FiveSiteTroopDisposalTests
 
         // Seed 1 yields Random(100) < dispelChance (DispelMana >= 25 vs resistance 0 -> chance >= 90).
         world.Map.DefendersSeed = 1;
-        DelphiRandom.RandSeed = 1;
+        EngineFixture.Engine.Random.Seed = 1;
 
         UnitSpellTokenEvent spellEvent = new(null) { Holder = EngineFixture.Engine };
         using UnitUserList targets = new(null) { Holder = EngineFixture.Engine };
@@ -232,8 +232,8 @@ public sealed class FiveSiteTroopDisposalTests
         int chosenSeed = 0;
         for (int seed = 1; seed < 1_000; seed++)
         {
-            DelphiRandom.RandSeed = seed;
-            if (DelphiRandom.Random(100) < 50)
+            EngineFixture.Engine.Random.Seed = seed;
+            if (EngineFixture.Engine.Random.Next(100) < 50)
             {
                 chosenSeed = seed;
                 break;
@@ -242,7 +242,7 @@ public sealed class FiveSiteTroopDisposalTests
 
         Assert.NotEqual(0, chosenSeed);
         world.Map.DefendersSeed = chosenSeed;
-        DelphiRandom.RandSeed = chosenSeed;
+        EngineFixture.Engine.Random.Seed = chosenSeed;
 
         EngineWalk.Walk<ITurnCycle>(
             army,
@@ -1799,7 +1799,7 @@ public sealed class FiveSiteTroopDisposalTests
         };
 
         TacticalBattleTerrorCombatAction tacticalTerror = new(null!) { Holder = EngineFixture.Engine };
-        DelphiRandom.RandSeed = 1;
+        EngineFixture.Engine.Random.Seed = 1;
         tacticalTerror.Generate(sourceUnit, target: targetUnit);
 
         // Target retires before any queued action executes.
@@ -2917,7 +2917,7 @@ public sealed class FiveSiteTroopDisposalTests
         summonedEnchantment.DispelResistance = 0;
 
         world.Map.DefendersSeed = 1;
-        DelphiRandom.RandSeed = 1;
+        EngineFixture.Engine.Random.Seed = 1;
 
         DispelMagicAbilityTokenEvent tokenEvent = new(null)
         {
@@ -3726,10 +3726,10 @@ public sealed class FiveSiteTroopDisposalTests
     }
 
     [Fact]
-    public void LeaderActivateLeavesAnOwnedLeaderInPlayWhenTheArmyUpdateThrows()
+    public void LeaderActivateEndsALeaderThatLeftItsArmyWhenTheArmyUpdateThrows()
     {
-        // Package 5 fold. SetOwner throws from the army update after the army drops the child and
-        // before the owner field changes. The army still owns the leader, so the throw leaves it in play.
+        // Package 5 fold. SetOwner throws from the army update after the army drops the child. The owner field
+        // follows the list (deviations.md section 260), so nobody holds the leader and it ends. The throw goes on.
         using DisposalWorld world = new();
         using Army army = new(null) { Holder = EngineFixture.Engine };
         Leader leader = new(null)
@@ -3758,9 +3758,8 @@ public sealed class FiveSiteTroopDisposalTests
         {
             InvalidOperationException error = Assert.Throws<InvalidOperationException>(leader.Activate);
             Assert.Equal("Army update.", error.Message);
-            Assert.False(leader.IsRetired);
-            Assert.False(leader.IsDisposed);
-            Assert.Same(army, leader.Owner);
+            Assert.Equal(-1, army.Units.IndexOf(leader));
+            Assert.True(leader.IsRetired);
         }
         finally
         {
@@ -4076,6 +4075,7 @@ public sealed class FiveSiteTroopDisposalTests
             Assert.False(enemySummoned.IsDisposed);
         }
 
+        group.Clear();
         Assert.Empty(InvariantChecks.Check(world.Invariants));
     }
 
@@ -4133,6 +4133,7 @@ public sealed class FiveSiteTroopDisposalTests
             Assert.Same(enemyKeeper, Assert.Single(control.CombatPredictor.Sides[1])!.Troop);
         }
 
+        group.Clear();
         Assert.Empty(InvariantChecks.Check(world.Invariants));
     }
 
@@ -4678,7 +4679,7 @@ public sealed class FiveSiteTroopDisposalTests
         Assert.Null(unit.Group);
         Assert.Equal(-1, group.Units.IndexOf(unit));
         Assert.False(keeper.IsDisposed);
-        ClearHeldGroup(group);
+        group.Clear();
         Assert.Empty(InvariantChecks.Check(world.Invariants));
     }
 
@@ -4702,7 +4703,7 @@ public sealed class FiveSiteTroopDisposalTests
         Assert.Null(unit.Group);
         Assert.Equal(-1, group.Units.IndexOf(unit));
         Assert.False(keeper.IsDisposed);
-        ClearHeldGroup(group);
+        group.Clear();
         Assert.Empty(InvariantChecks.Check(world.Invariants));
     }
 
@@ -4726,7 +4727,7 @@ public sealed class FiveSiteTroopDisposalTests
         Assert.Null(hero.Group);
         Assert.Equal(-1, group.Units.IndexOf(hero));
         Assert.False(keeper.IsDisposed);
-        ClearHeldGroup(group);
+        group.Clear();
         Assert.Empty(InvariantChecks.Check(world.Invariants));
     }
 
@@ -4750,7 +4751,7 @@ public sealed class FiveSiteTroopDisposalTests
         Assert.Null(hero.Group);
         Assert.Equal(-1, group.Units.IndexOf(hero));
         Assert.False(keeper.IsDisposed);
-        ClearHeldGroup(group);
+        group.Clear();
         Assert.Empty(InvariantChecks.Check(world.Invariants));
     }
 
@@ -4776,7 +4777,7 @@ public sealed class FiveSiteTroopDisposalTests
         Assert.Same(group, unit.Group);
         Assert.NotEqual(-1, group.Units.IndexOf(unit));
         Assert.False(keeper.IsDisposed);
-        ClearHeldGroup(group);
+        group.Clear();
         Assert.Empty(InvariantChecks.Check(world.Invariants));
     }
 
@@ -4806,7 +4807,7 @@ public sealed class FiveSiteTroopDisposalTests
         Assert.Equal(-1, group.Units.IndexOf(unit));
         Assert.False(staying.IsDisposed);
         Assert.False(keeper.IsDisposed);
-        ClearHeldGroup(group);
+        group.Clear();
         Assert.Empty(InvariantChecks.Check(world.Invariants));
     }
 
@@ -4962,7 +4963,7 @@ public sealed class FiveSiteTroopDisposalTests
         Assert.Null(hero.Group);
         Assert.Equal(-1, group.Units.IndexOf(hero));
         Assert.False(keeper.IsDisposed);
-        ClearHeldGroup(group);
+        group.Clear();
         Assert.Empty(InvariantChecks.Check(world.Invariants));
     }
 
@@ -6455,15 +6456,6 @@ public sealed class FiveSiteTroopDisposalTests
         Holder = EngineFixture.Engine,
         Player = player,
     };
-
-    // The group's own last release disposes it from inside Clear. The extra hold lets Clear finish,
-    // and the matching release disposes the empty group once.
-    private static void ClearHeldGroup(NormalAIGroup group)
-    {
-        _ = group.AddRef();
-        group.Clear();
-        _ = group.Release();
-    }
 
     private static UnitResource WalkingResource()
     {

@@ -58,7 +58,6 @@ public class DefaultMoveExecutorControl(CustomNode? owner) : AIMoveExecutorContr
                     }
                 }
 
-                armies.Dispose();
                 break;
             case 1:
                 int index = 0;
@@ -66,9 +65,8 @@ public class DefaultMoveExecutorControl(CustomNode? owner) : AIMoveExecutorContr
                 armies = Executor.CreateArmies(AIMoveExecutorUnitStatuses.Ready | AIMoveExecutorUnitStatuses.Done);
                 while (cannotMove && index != armies.Count)
                 {
-                    (move, moveResult) = CreateMove(armies.GetArmies(index), selection: 255, Executor.Destination.X, Executor.Destination.Y, Executor.Destination.MapLevel, mode: CreateMoveModes.DoNotQueue | CreateMoveModes.Surround);
+                    (_, moveResult) = CreateMove(armies.GetArmies(index), selection: 255, Executor.Destination.X, Executor.Destination.Y, Executor.Destination.MapLevel, mode: CreateMoveModes.DoNotQueue | CreateMoveModes.Surround);
                     cannotMove = moveResult != 0;
-                    move?.Dispose();
 
                     index += 1;
                 }
@@ -89,7 +87,6 @@ public class DefaultMoveExecutorControl(CustomNode? owner) : AIMoveExecutorContr
                     }
                 }
 
-                armies.Dispose();
                 Done();
                 break;
             case 2:

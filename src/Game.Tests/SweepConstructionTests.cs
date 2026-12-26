@@ -1,4 +1,3 @@
-#nullable disable warnings // Enabled before the stage 1 annotations of issue 315.
 using System.Collections;
 using System.Reflection;
 using System.Runtime.ExceptionServices;
@@ -25,40 +24,41 @@ public sealed class SweepConstructionTests
 
         internal List<string> Observations { get; } = [];
 
-        public override int AddChild(EngineObject child)
+        public override int AddChild(EngineObject? child)
         {
             _ = base.AddChild(child);
-            Observations.Add(Snapshot(child));
+            Observations.Add(Snapshot(child!)); // No test adds null.
             return Members.Count - 1;
         }
 
-        public override int RemoveChild(EngineObject child) => base.RemoveChild(child) < 0 ? -1 : 0;
+        public override int RemoveChild(EngineObject? child) => base.RemoveChild(child) < 0 ? -1 : 0;
     }
 
     private sealed class Fixture : IDisposable
     {
-        private readonly int _previousSeed = DelphiRandom.RandSeed;
+        private readonly int _previousSeed = EngineFixture.Engine.Random.Seed;
         private readonly int _previousPicture = PresentationRandom.GetSeed(emulate: false);
-        private readonly IDisposable _previousSetScope = EngineFixture.UsePack(GamePack.Current);
-        private readonly IDisposable _previousMapScope = EngineFixture.UseMap(StrategicMap.Current);
+        private readonly IDisposable _previousSetScope = EngineFixture.UsePack(EngineFixture.Engine.GamePackOrNull);
+        private readonly IDisposable _previousMapScope = EngineFixture.UseMap(EngineFixture.Engine.StrategicMapOrNull);
         private readonly ImageLibraryManager _manager = new(null);
-        private readonly MapObjectResourceList _combatResources = new(null!) { Holder = EngineFixture.Engine };
+        private readonly MapObjectResourceList _combatResources = new(null) { Holder = EngineFixture.Engine };
 
         internal Fixture()
         {
-            DelphiRandom.RandSeed = 123456789;
+            EngineFixture.Engine.Random.Seed = 123456789;
             PresentationRandom.SetSeed(123456789, emulate: false);
             GamePack set = EngineFixture.Configure(EngineFixture.CreateGamePack(_manager), value => { value.CombatResources = _combatResources; });
             EngineFixture.SetPack(set);
             EngineFixture.SetMap(null);
-            EngineFixture.Engine.GamePack.UnitGraphicsResources = null;
-            DelphiRandom.RandSeed = 123456789;
+            // The pack holds no unit graphics here, as before the game data loads.
+            EngineFixture.Engine.GamePack.UnitGraphicsResources = null!;
+            EngineFixture.Engine.Random.Seed = 123456789;
             PresentationRandom.SetSeed(123456789, emulate: false);
         }
 
         public void Dispose()
         {
-            DelphiRandom.RandSeed = _previousSeed;
+            EngineFixture.Engine.Random.Seed = _previousSeed;
             PresentationRandom.SetSeed(_previousPicture, emulate: false);
 
             _previousSetScope.Dispose();
@@ -143,7 +143,7 @@ public sealed class SweepConstructionTests
             {
                 foreach (FieldInfo field in current.GetFields(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly).OrderBy(MemberNames.Of, comparer: StringComparer.Ordinal))
                 {
-                    if (MemberNames.Of(field) is "_engineClass" or "EngineClass" or "Holder" or "_rememberedEngine" or "Aow.Rtl.IAddressed.Address" or "Creator")
+                    if (MemberNames.Of(field) is "_engineClass" or "EngineClass" or "Holder" or "_rememberedEngine" or "GameEngine" or "Aow.Rtl.IAddressed.Address" or "Creator")
                     {
                         continue; // the descriptor cache and the link to the engine are not constructor state
                     }
@@ -466,6 +466,12 @@ public sealed class SweepConstructionTests
                 }
                 finally
                 {
+                    if (value is UnitHexSprite { Holder: null })
+                    {
+                        // A sprite with no owner has no engine. The recording disposes it beside the fixture's pack.
+                        value.Holder = EngineFixture.Engine;
+                    }
+
                     try
                     {
                         value?.Dispose();
@@ -518,7 +524,7 @@ public sealed class SweepConstructionTests
         }
         finally
         {
-            ((value ?? throw new NullReferenceException()) as IDisposable)?.Dispose();
+            (value as IDisposable)?.Dispose();
         }
     }
 }

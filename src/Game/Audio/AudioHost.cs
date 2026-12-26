@@ -1,5 +1,4 @@
-#nullable disable warnings
-
+using System.Diagnostics.CodeAnalysis;
 using static Aow.Rtl.DelphiPaths;
 using static Aow.Rtl.LegacyApplication;
 
@@ -9,15 +8,31 @@ public static class AudioHost
 {
     internal static string BaseSoundEnginePath { get; set; } = "";
 
-    public static SongPlayer? SongPlayer { get; set; }
+    // Initialize makes it and Finalize drops it.
+    [AllowNull]
+    public static SongPlayer SongPlayer { get; set; }
+
+    public static SongPlayer? SongPlayerOrNull => SongPlayer;
 
     public static SoundSystem? SoundSystem { get; set; } = default;
 
-    internal static SoundSystemList? SoundSystems { get; set; } = default;
+    // Initialize or the first registration makes it.
+    [AllowNull]
+    internal static SoundSystemList SoundSystems { get; set; }
 
-    internal static SampleDataList? SampleDataList { get; set; } = default;
+    internal static SoundSystemList? SoundSystemsOrNull => SoundSystems;
 
-    internal static SampleList? SampleList { get; set; } = default;
+    // Initialize makes it and Finalize drops it.
+    [AllowNull]
+    internal static SampleDataList SampleDataList { get; set; }
+
+    internal static SampleDataList? SampleDataListOrNull => SampleDataList;
+
+    // Initialize makes it and Finalize drops it.
+    [AllowNull]
+    internal static SampleList SampleList { get; set; }
+
+    internal static SampleList? SampleListOrNull => SampleList;
 
     internal static void Initialize()
     {
@@ -33,16 +48,20 @@ public static class AudioHost
     internal static void Finalize()
     {
         SongPlayer = null;
-        SampleList?.Dispose();
+        TeardownSequence teardown = new();
+        teardown.Step("samples", step: static () => SampleListOrNull?.Dispose());
         SampleList = null;
-        if (SampleDataList.Count != 0)
+        teardown.Step("sample data", step: static () =>
         {
-            ShowMessage("Inproper use of Sound Engine (SoundData still loaded)!");
-        }
+            if (SampleDataList.Count != 0)
+            {
+                ShowMessage("Inproper use of Sound Engine (SoundData still loaded)!");
+            }
+        });
         SampleDataList = null;
-        SoundSystem?.Dispose();
+        teardown.Step("sound system", step: static () => SoundSystem?.Dispose());
         SoundSystem = null;
-
-        SoundSystems?.Dispose();
+        teardown.Step("sound systems", step: static () => SoundSystemsOrNull?.Dispose());
+        teardown.Finish();
     }
 }

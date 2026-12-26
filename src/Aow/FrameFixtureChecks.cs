@@ -1,4 +1,3 @@
-#nullable disable warnings
 using Aow.Engine.Nodes;
 using Aow.Formats;
 using Aow.Game;
@@ -37,13 +36,13 @@ internal static class FrameFixtureChecks
         // The fixture host replays native scripts, so the game writes original names under it.
         Check(!RtlHost.WritesOwnExtensions && FileBoundary.WriteName("roundtrip.asg") == "roundtrip.asg"
             && FileBoundary.WriteExtension(DocumentKind.Save) == ".asg", label: "fixture host writes original extensions");
-        EngineObject instance = new(null);
+        EngineObject instance = new(null) { Holder = startup.Engine };
         Check(FrameFixtureInputs.AnimationOffset(instance) == ((ObjectAddress.Of(instance) >>> 2) & 65535), label: "ordinary animation phase");
         Check(!new GDPlay().Connected && new GDPlay().ConnectionType == ConnectionType.None, label: "offline connection queries");
         Check(ControlWindow.UnitMoveText(32) == "   32", label: "native unit movement label spacing");
-        FrameFixtureInputs.AddressAnimationPhase = 0;
+        startup.Engine.Hooks.AddressAnimationPhase = 0;
         Check(FrameFixtureInputs.AnimationOffset(instance) == 0, label: "capture phase");
-        FrameFixtureInputs.AddressAnimationPhase = null;
+        startup.Engine.Hooks.AddressAnimationPhase = null;
         FixtureClock clock = new(new(2000, 1, 1, 12, 0, 0));
         clock.WaitMilliseconds(90000);
         Check(clock.Now == new DateTime(2000, 1, 1, 12, 0, 0) && clock.ElapsedMilliseconds == 90000, label: "wall time stays fixed while pacing advances");
@@ -55,7 +54,6 @@ internal static class FrameFixtureChecks
         Check(FrameFixture.FileStampUtc(displayedFileTime, offset: TimeSpan.FromHours(-8)) ==
             new DateTime(2000, 1, 1, 21, 0, 0, kind: DateTimeKind.Utc), label: "standard file stamp preserves captured 1 PM text");
 
-        StrategicMap? oldGlobalMap = StrategicMap.Current;
         StrategicMap? oldSlotMap = startup.Engine.StrategicMap;
         ISettingsStore? oldSettings = RtlHost.Settings;
         try
@@ -85,11 +83,10 @@ internal static class FrameFixtureChecks
             _ = players.AddChild(new Player(null) { Holder = startup.Engine, Status = PlayerStatus.Playing });
             _ = players.AddChild(new Player(null) { Holder = startup.Engine, Status = PlayerStatus.Terminated });
             _ = players.AddChild(new Player(null) { Holder = startup.Engine, Status = PlayerStatus.Playing });
-            StrategicMap.Current = new StrategicMap(null, holder: startup.Engine)
+            startup.Engine.StrategicMap = new StrategicMap(null, holder: startup.Engine)
             {
                 Players = players
             };
-            startup.Engine.StrategicMap = StrategicMap.Current;
             TaskBar bar = new(ui)
             {
                 PlayerIndicatorFrame = new(null) { Aligned = true },
@@ -107,7 +104,7 @@ internal static class FrameFixtureChecks
 
             RtlHost.Settings = new MemorySettingsStore();
             startup.Engine.Registry.SetMovementSpeed(GameSettings.MovementSpeed.Normal);
-            FrameFixtureInputs.MeasuredFrameRate = 9;
+            startup.Engine.Hooks.MeasuredFrameRate = 9;
             MapWindow world = new(ui) { MainWindow = mapWindow };
             world.MapWindowUpdate();
             Check(startup.Engine.StrategicMap.FPS == 9, label: "captured FPS reaches the strategic movement input");
@@ -128,11 +125,8 @@ internal static class FrameFixtureChecks
         }
         finally
         {
-            StrategicMap.Current = oldGlobalMap;
             startup.Engine.StrategicMap = oldSlotMap;
             RtlHost.Settings = oldSettings;
-            FrameFixtureInputs.AddressAnimationPhase = null;
-            FrameFixtureInputs.MeasuredFrameRate = null;
         }
         Console.WriteLine($"fixture input checks: {checks} passed, 0 failed");
         return 0;

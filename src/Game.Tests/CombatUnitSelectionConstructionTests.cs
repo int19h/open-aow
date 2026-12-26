@@ -1,11 +1,8 @@
-#nullable disable warnings // Enabled before the stage 1 annotations of issue 315.
 using System.Reflection;
 using System.Runtime.ExceptionServices;
 using System.Text.Json;
 using Aow.Game.Combat;
 using Aow.Game.Draw.Images;
-
-using Aow.Game.World.Map;
 using Xunit.Sdk;
 
 namespace Aow.Game.Tests;
@@ -36,11 +33,11 @@ public sealed class CombatUnitSelectionConstructionTests
         {
             using OrderingRecording.Fixture fixture = new();
             ImageLibraryManagerObject entry = fixture.Manager.DiskList.AddImageLibraryFile("TargHex.ILB");
-            entry.ImageLibrary = new ImageLibrary(null!);
-            IDisposable setScope = EngineFixture.UsePack(GamePack.Current);
+            entry.ImageLibrary = new ImageLibrary(null);
+            IDisposable setScope = EngineFixture.UsePack(EngineFixture.Engine.GamePackOrNull);
             if (fail == 1)
             {
-                EngineFixture.SetPack(null!);
+                EngineFixture.SetPack(null);
             }
 
             int before = entry.RefCount;

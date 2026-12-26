@@ -24,13 +24,6 @@ public sealed class AIGroupManager(CustomNode? owner) : OwningNode(owner), IChil
 
     public List<AIGroupClass> RegisteredClasses { get; } = [];
 
-    // AIGroup.pas:571
-    public override void Dispose()
-    {
-        RegisteredClasses.Clear();
-        base.Dispose();
-    }
-
     // AIGroup.pas:577
     public override void PersistFields(IPersister persister)
     {
@@ -72,7 +65,6 @@ public sealed class AIGroupManager(CustomNode? owner) : OwningNode(owner), IChil
             result.GroupId = CreateUniqueId();
             result.Player = player;
             result.IndependentRelation = relation;
-            _ = result.AddRef();
             result.Activate();
         }
         else
@@ -81,6 +73,20 @@ public sealed class AIGroupManager(CustomNode? owner) : OwningNode(owner), IChil
         }
 
         return result;
+    }
+
+    /// <summary>
+    /// A group leaves play: it leaves the list of its player and this manager, and gives its units and its
+    /// productions up.
+    /// </summary>
+    public void Remove(AIGroup group)
+    {
+        if (group.Owner != this)
+        {
+            throw new ArgumentException("The group belongs to another manager.", paramName: nameof(group));
+        }
+
+        group.Dispose();
     }
 
     // The behavior selects the registered group class, which constructs T.

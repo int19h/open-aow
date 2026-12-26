@@ -3,7 +3,6 @@ using Aow.Engine.Collections;
 using Aow.Engine.Nodes;
 
 using Aow.Game.Draw;
-using Aow.Game.Host;
 
 using Aow.Game.Session;
 
@@ -39,9 +38,6 @@ public sealed partial class AIExecutor(CustomNode? owner) : EngineObject(owner)
     private int _tokenCycle;
 
     public int LockCount { get; private set; }
-
-    // AI.pas:569
-    public override void Dispose() => base.Dispose();
 
     // AI.pas:575
     public bool RequestProcessTime(int time)
@@ -124,7 +120,7 @@ public sealed partial class AIExecutor(CustomNode? owner) : EngineObject(owner)
     // AI.pas:644
     public void TokenControlDoneEvent(object? sender, EventArgs e)
     {
-        if (!HeadlessHooks.SuppressAI && Status.Contains(AIExecutorStatuses.Enabled) && GetEngine().StrategicMap.PlayMode == PlayMode.Simultaneous)
+        if (Status.Contains(AIExecutorStatuses.Enabled) && !GetEngine().Hooks.SuppressAI && GetEngine().StrategicMap.PlayMode == PlayMode.Simultaneous)
         {
             _tokenControlDone = true;
             StrategicMap strategicMap = GetEngine().StrategicMap;
@@ -137,6 +133,13 @@ public sealed partial class AIExecutor(CustomNode? owner) : EngineObject(owner)
 
     // AI.pas:654
     public void Lock() => LockCount += 1;
+
+    /// <summary>Stops the computer players until the holder is disposed.</summary>
+    public HeldLock LockUntilDispose()
+    {
+        Lock();
+        return new HeldLock("computer players", release: Unlock);
+    }
 
     // AI.pas:659
     public void Unlock()

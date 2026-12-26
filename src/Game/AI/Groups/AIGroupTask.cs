@@ -6,10 +6,9 @@ using Aow.Rtl;
 
 namespace Aow.Game.AI.Groups;
 
-// references, cycles, control, status, state
-public class AIGroupTask(CustomNode? owner) : EngineObject(owner), IRefCounted
+// cycles, control, status, state
+public class AIGroupTask(CustomNode? owner) : EngineObject(owner)
 {
-    private int _refCount = 1;
     [SuppressMessage("Style", "IDE0052:Remove unread private members", Justification = "Construction snapshots record this field, and the Delphi field is only written.")]
     private int _processCycles;
 
@@ -18,24 +17,14 @@ public class AIGroupTask(CustomNode? owner) : EngineObject(owner), IRefCounted
     public AIGroupTaskStatuses Status { get; private set; }
     public int State { get; protected set; } = -1;
 
-    // AIGroup.pas:1361
-    public override int AddRef()
-    {
-        _refCount += 1;
-        return _refCount;
-    }
+    public bool IsDisposed { get; private set; }
 
-    // AIGroup.pas:1367
-    public override int Release()
+    // A task ends when its control starts another one, or with the control or task that keeps it in a field. Each task
+    // gives the units and groups that it still holds back.
+    public override void Dispose()
     {
-        _refCount -= 1;
-        int result = _refCount;
-        if (_refCount == 0)
-        {
-            Dispose();
-        }
-
-        return result;
+        IsDisposed = true;
+        base.Dispose();
     }
 
     // AIGroup.pas:1374

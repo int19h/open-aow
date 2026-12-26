@@ -7,7 +7,8 @@ namespace Aow.Formats.Tree;
 
 /// <summary>
 /// Writes a tree value as an original property-table image and reads that image back.
-/// The codecs write the bytes. This class walks the schema property table.
+/// The codecs write the bytes. This class walks the schema property table. An import, an export and
+/// the engine share it.
 /// A mapped class stores its flat members, as its ReadWrite does. A dynamic member without a slot
 /// base stays refused. Layout residue is not kept.
 /// </summary>
@@ -57,7 +58,7 @@ internal static class ImageTree
 
             if (node.Slot is not null)
             {
-                throw context.Fail(Codes.ReservedMember, message: "Reserved member \"$slot\" is not allowed here.", at: null, path, value: "$slot");
+                throw context.Fail(Codes.ReservedMember, message: "An object outside a list has no slot.", at: null, path);
             }
         }
         context.Enter(s_marker, path);
@@ -71,7 +72,7 @@ internal static class ImageTree
                 continue;
             }
 
-            DocumentNodePath memberPath = path.Member(prop.Name);
+            DocumentNodePath memberPath = classValue.MemberPath(path, property: prop, plainList: !allowIdentity && classValue.IsPlainList);
             // Every original image refuses a member whose stored id sits in the port range or the
             // mod range. The own document keeps that member. Absence is not state.
             if (TransportProfile.Dropped(context, classValue, property: prop, path: memberPath))
@@ -215,10 +216,10 @@ internal static class ImageTree
                 last++;
             }
 
-            DocumentNodePath memberPath = path.Member(prop.Name);
+            DocumentNodePath memberPath = classValue.MemberPath(path, property: prop, plainList: className is null && classValue.IsPlainList);
             if (prop.IsDynamic)
             {
-                // The entries in data order, the order the converter lists them in the document.
+                // The entries in data order, the order the document lists them.
                 SlotImage[] images = new SlotImage[last - first];
                 for (int k = first; k < last; k++)
                 {

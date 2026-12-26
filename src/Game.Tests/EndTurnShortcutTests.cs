@@ -1,4 +1,3 @@
-#nullable disable warnings // Enabled before the stage 1 annotations of issue 315.
 using Aow.Game.Combat;
 using Aow.Game.Commands;
 using Aow.Game.Net;
@@ -160,8 +159,8 @@ public sealed class EndTurnShortcutTests
 
     private sealed class Play : IDisposable
     {
-        private readonly IDisposable _previousMapScope = EngineFixture.UseMap(StrategicMap.Current);
-        private readonly IDisposable _previousCombatScope = EngineFixture.UseCombatMap(CombatMap.Current);
+        private readonly IDisposable _previousMapScope = EngineFixture.UseMap(EngineFixture.Engine.StrategicMapOrNull);
+        private readonly IDisposable _previousCombatScope = EngineFixture.UseCombatMap(EngineFixture.Engine.CombatMapOrNull);
         private CombatMap? _combat;
 
         internal UIContext UI { get; } = new(EngineFixture.Engine);

@@ -5,8 +5,8 @@ using Aow.Game.World.Map;
 
 namespace Aow.Game.AI.Groups;
 
-// references. info. data. location. moves. transporter. status. path strength. data A. data B
-public sealed class AIGroupControlTarget(CustomNode? owner) : EngineObject(owner), IOwned<AIGroupControlTargetList>, IOwnedSink<AIGroupControlTargetList>, IRefCounted
+// info. data. location. moves. transporter. status. path strength. data A. data B
+public sealed class AIGroupControlTarget(CustomNode? owner) : EngineObject(owner), IOwned<AIGroupControlTargetList>, IOwnedSink<AIGroupControlTargetList>
 {
     // A reference list holds the target and owns it only while the list saves or loads it, and
     // nothing else owns it. AcceptsOwner admits only that list.
@@ -15,8 +15,6 @@ public sealed class AIGroupControlTarget(CustomNode? owner) : EngineObject(owner
     protected sealed override bool AcceptsOwner(CustomNode owner) => owner is AIGroupControlTargetList;
 
     void IOwnedSink<AIGroupControlTargetList>.SetOwner(AIGroupControlTargetList owner) => SetOwner(owner);
-
-    private int _refCount = 1;
 
     public AITargetInfo Info { get; set; } = new AITargetInfo();
 
@@ -29,26 +27,6 @@ public sealed class AIGroupControlTarget(CustomNode? owner) : EngineObject(owner
     public int PathStrength { get; set; }
     public int DataA { get; set; }
     public int DataB { get; set; }
-
-    // AIGroup.pas:642
-    public override int AddRef()
-    {
-        _refCount += 1;
-        return _refCount;
-    }
-
-    // AIGroup.pas:648
-    public override int Release()
-    {
-        _refCount -= 1;
-        int result = _refCount;
-        if (_refCount == 0)
-        {
-            Dispose();
-        }
-
-        return result;
-    }
 
     // AIGroup.pas:655
     public bool Validate(AIGroupControl control)

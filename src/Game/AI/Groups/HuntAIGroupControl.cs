@@ -67,23 +67,19 @@ public class HuntAIGroupControl(CustomNode? owner) : AIGroupControl(owner)
 
                 if (group.TargetUnitIds.Count != 0)
                 {
-                    AIGroupTargetFinder finder = RefCountedInitialization.Run(
-                        () => new AIGroupTargetFinder(null),
-                        initialize: built => built.Holder = CreationHolder());
-                    RefCountedInitialization.HandOffAndRelease(finder, handOff: () =>
+                    StartPlugin(new AIGroupTargetFinder(null) { Holder = CreationHolder() }, setup: finder =>
                     {
                         _ = finder.Setup(this);
                         AITargetInfo targetInfo = finder.Selector.TargetInfo;
                         targetInfo.Mode = AITargetMode.Hunt;
                         finder.Selector.TargetInfo = targetInfo;
-                        ActivatePlugin(finder);
                     });
                     State += 1;
                 }
                 else
                 {
                     AIGroup newGroup = GetEngine().StrategicMap.AIGroupManager.CreateGroup(Group.Player, relation: Group.IndependentRelation, behavior: GroupBehavior.Patrol);
-                    RefCountedInitialization.HandOffAndRelease(newGroup, handOff: () => _ = newGroup.AddUnits(Group.Units));
+                    _ = newGroup.AddUnits(Group.Units);
                     Done();
                 }
 

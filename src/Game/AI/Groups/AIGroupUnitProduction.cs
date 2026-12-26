@@ -6,9 +6,9 @@ using Aow.Game.Units;
 
 namespace Aow.Game.AI.Groups;
 
-// references, unit, production location, gold, mana, upkeep, production time, priority,
+// unit, production location, gold, mana, upkeep, production time, priority,
 // research
-public sealed class AIGroupUnitProduction(CustomNode? owner) : EngineObject(owner), IOwned<AIGroupUnitProductionList>, IOwnedSink<AIGroupUnitProductionList>, IRefCounted
+public sealed class AIGroupUnitProduction(CustomNode? owner) : EngineObject(owner), IOwned<AIGroupUnitProductionList>, IOwnedSink<AIGroupUnitProductionList>
 {
     // A reference list holds the production and owns it only while the list saves or loads it, and
     // nothing else owns it. AcceptsOwner admits only that list.
@@ -18,18 +18,15 @@ public sealed class AIGroupUnitProduction(CustomNode? owner) : EngineObject(owne
 
     void IOwnedSink<AIGroupUnitProductionList>.SetOwner(AIGroupUnitProductionList owner) => SetOwner(owner);
 
-    private int _refCount = 1;
-
-    // SetU sets it when the production is made. Before that and after Dispose it is null, and a reader that asks
-    // for that state reads the nullable twin.
+    // SetU sets it when the production is made. Before that and after DropUnit it is null, and a reader that
+    // asks for that state reads the nullable twin.
     [AllowNull]
-    public Unit Unit { get => field!; private set; }
+    public Unit Unit { get; private set; }
     public Unit? UnitOrNull => Unit;
-    // SetProductionLocation sets it when the production is made. Before that and after Dispose it is null, and a
-    // reader that asks for that state reads the nullable twin.
+    // The control sets it when it makes the production. A production of the group at a place that the finder did not
+    // list has none.
     [AllowNull]
-    public AIGroupProductionLocation ProductionLocation { get => field!; private set; }
-    public AIGroupProductionLocation? ProductionLocationOrNull => ProductionLocation;
+    public AIGroupProductionLocation ProductionLocation { get; set; }
     public int Gold { get; set; }
     public int Mana { get; set; }
     public int GoldUpkeep { get; set; }
@@ -38,34 +35,11 @@ public sealed class AIGroupUnitProduction(CustomNode? owner) : EngineObject(owne
     public int Priority { get; set; }
     public bool Research { get; set; }
 
-    // AIGroup.pas:2395
-    public override void Dispose()
-    {
-        SetU(null);
-        SetProductionLocation(null);
-        base.Dispose();
-    }
-
-    // AIGroup.pas:2402
-    public override int AddRef()
-    {
-        _refCount += 1;
-        return _refCount;
-    }
-
-    // AIGroup.pas:2408
-    public override int Release()
-    {
-        _refCount -= 1;
-        int count = _refCount;
-        int result = count;
-        if (count == 0)
-        {
-            Dispose();
-        }
-
-        return result;
-    }
+    /// <summary>
+    /// The entry is over: no list has it any more. It gives its unit up, and a prototype that the combat predictor
+    /// does not have either is discarded (AIGroup.pas:2395).
+    /// </summary>
+    public void DropUnit() => SetU(null);
 
     // AIGroup.pas:2415
     public void SetU(Unit? unit)
@@ -73,42 +47,16 @@ public sealed class AIGroupUnitProduction(CustomNode? owner) : EngineObject(owne
         if (unit != Unit)
         {
             Unit? previous = UnitOrNull;
-            if (unit is not null)
+            if (unit is { IsProductionPrototype: true })
             {
-                if (unit.IsProductionPrototype)
-                {
-                    unit.ProductionAttached();
-                }
-                else
-                {
-                    _ = unit.AddRef();
-                }
+                unit.ProductionAttached();
             }
 
             Unit = unit;
-            if (previous is not null)
+            if (previous is { IsProductionPrototype: true })
             {
-                if (previous.IsProductionPrototype)
-                {
-                    previous.ProductionDetached();
-                }
-                else
-                {
-                    _ = previous.Release();
-                }
+                previous.ProductionDetached();
             }
-        }
-    }
-
-    // AIGroup.pas:2425
-    public void SetProductionLocation(AIGroupProductionLocation? location)
-    {
-        if (location != ProductionLocation)
-        {
-            _ = (ProductionLocationOrNull?.Release());
-
-            _ = (location?.AddRef());
-            ProductionLocation = location;
         }
     }
 }

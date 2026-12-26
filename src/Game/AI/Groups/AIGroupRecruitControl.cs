@@ -18,17 +18,7 @@ public class AIGroupRecruitControl : AIGroupTask
 {
     // AIGroup.pas:2070
     public AIGroupRecruitControl(CustomNode? owner) : base(owner)
-    {
-        try
-        {
-            Units = new UnitUserList(null) { Holder = CreationHolder() };
-        }
-        catch
-        {
-            RefCountedInitialization.ReleaseOnFailure(this);
-            throw;
-        }
-    }
+        => Units = new UnitUserList(null) { Holder = CreationHolder() };
 
     public AIGroupRecruitControlMode Mode { get; set; }
 
@@ -55,8 +45,7 @@ public class AIGroupRecruitControl : AIGroupTask
     // AIGroup.pas:2076
     public override void Dispose()
     {
-        // A task whose constructor threw is released half built, so this test is live.
-        Units?.Dispose();
+        Units.Dispose();
         base.Dispose();
     }
 

@@ -59,8 +59,8 @@ internal static class PresentationSeedRules
             "CityScreen.ShowCity > CombatMap.PlaceOverviewUnit > GameMap.PlaceHex >virt MapObject.MainPlace >virt FleeLocation.PlaceHex > MapObjectResourceTerrainControl.Place",
             "An overview unit is an OverviewUnitHexSprite, a UnitHexSprite and not a MapObject, so this Place never runs on a preview. At runtime this Place runs in map placement under synchronization. The draw is a placement rule result."),
         (
-            "PlayerControl.NewDay",
-            "Animation.DestroyEvent >virt Battle.Dispose > Battle.Finalize > StrategicMap.GameOver > PlayerControl.GameOver >virt SimultaneousPlayerControl.SetPlayerGameOverStatus >virt SimultaneousPlayerControl.EndTurn > PlayerControl.NewDay",
+            "PlayerControl.StartDay",
+            "Animation.DestroyEvent >virt Battle.Dispose > Battle.Finalize > StrategicMap.GameOver > PlayerControl.GameOver >virt SimultaneousPlayerControl.SetPlayerGameOverStatus >virt SimultaneousPlayerControl.EndTurn > PlayerControl.NewDay > PlayerControl.StartDay",
             "The fan-out crosses receivers at Dispose and at the player controls. At runtime NewDay runs in the end-turn token under token execution. The day draw is a turn rule result."),
         (
             "PlayerCropStructure.SetCropCount",
@@ -243,7 +243,6 @@ internal static class PresentationSeedRules
         ["PresentationSeedGuard.ProtectGameSeed"] = 2,
         ["PresentationSeedGuard.ProtectPreview"] = 2,
         ["PresentationSeedGuard.ProtectCombatReplay"] = 4,
-        ["FrameFixture.Run"] = 1,
         // Headless Main keeps the committed RandSeed assignment, writes the requested seed again
         // on the spell sweep path before activation, and reads RandSeed three more times for the
         // resume sample and the restored diagnostics.
@@ -263,7 +262,7 @@ internal static class PresentationSeedRules
         ["Army.UpdateDesertion"] = 1,
         ["AutoProduceAIPlayerAction.Process"] = 1,
         ["Battle.Execute"] = 2,
-        ["BattleEffectSprite.NewFrame"] = 46,
+        ["BattleEffectSprite.NewFrame"] = 49,
         ["BreathAbility.FastBattleExecuteCombatCommand"] = 2,
         ["CallHero.FindCallHero"] = 3,
         ["CampaignTransferSettings.GenerateTransferUnits"] = 1,
@@ -343,7 +342,7 @@ internal static class PresentationSeedRules
         ["PatrolAIGroupControl.ResetPatrolToLocation"] = 2,
         ["Player.MakeHeroEmerge"] = 4,
         ["Player.UpdateHeroJoin"] = 1,
-        ["PlayerControl.NewDay"] = 2,
+        ["PlayerControl.StartDay"] = 2,
         ["PlayerCropStructure.SetCropCount"] = 2,
         ["PlayerMagicControl.NewTurn"] = 1,
         ["PoisonCloud.Activate"] = 1,
@@ -440,7 +439,6 @@ internal static class PresentationSeedRules
         ]);
         Add(list, reason: "The harness reads or writes the game seed around a recorded run.", sites:
         [
-            "FrameFixture.Run",
             "Program.Main",
             "SetupControl.PickMap",
             "TokenRecorder.WriteTrace",
@@ -550,7 +548,7 @@ internal static class PresentationSeedRules
             "PatrolAIGroupControl.ResetPatrolToLocation",
             "Player.MakeHeroEmerge",
             "Player.UpdateHeroJoin",
-            "PlayerControl.NewDay",
+            "PlayerControl.StartDay",
             "PlayerCropStructure.SetCropCount",
             "PlayerMagicControl.NewTurn",
             "PoisonCloud.Activate",

@@ -223,7 +223,7 @@ public sealed class OriginalAIBugTests
         map.Map.Races.ResetPlayerRelations();
         map.Map.Races.GetRace(0).SetPlayerRelationValue(PlayerId.FromInt32(1), value: 100);
         map.Map.DefendersSeed = 25;
-        DelphiRandom.RandSeed = 25;
+        EngineFixture.Engine.Random.Seed = 25;
         using AIGroupControl groupControl = CreateGroupControl();
         groupControl.Group.Player = PlayerId.FromInt32(1);
         groupControl.Group.IndependentRelation = 0;
@@ -283,11 +283,9 @@ public sealed class OriginalAIBugTests
         using AIGroup firstGroup = CreateGroup(moves: 10);
         using AIGroup secondGroup = CreateGroup(moves: 10);
         using AIGroupCooperationControl cooperation = new(null) { Holder = EngineFixture.Engine };
-        AIRecruitmentGroup first = new(null) { Holder = EngineFixture.Engine, MovePoints = 25 };
-        first.SetGroup(firstGroup);
+        AIRecruitmentGroup first = new(null) { Holder = EngineFixture.Engine, MovePoints = 25, Group = firstGroup };
         _ = cooperation.Groups.AddChild(first);
-        AIRecruitmentGroup second = new(null) { Holder = EngineFixture.Engine, MovePoints = 5 };
-        second.SetGroup(secondGroup);
+        AIRecruitmentGroup second = new(null) { Holder = EngineFixture.Engine, MovePoints = 5, Group = secondGroup };
         _ = cooperation.Groups.AddChild(second);
 
         Assert.Equal(expectedDays, actual: cooperation.GetCooperateMoveDays());
@@ -315,8 +313,8 @@ public sealed class OriginalAIBugTests
             Holder = EngineFixture.Engine,
             MovePoints = 100,
             PathStrength = 1_000,
+            Group = candidateGroup,
         };
-        candidate.SetGroup(candidateGroup);
 
         bool valid = cooperation.ValidCooperationGroup(candidate);
 
@@ -403,7 +401,7 @@ public sealed class OriginalAIBugTests
         map.Map.Races.ResetPlayerRelations();
         map.Map.Races.GetRace(0).SetPlayerRelationValue(PlayerId.FromInt32(1), value: 100);
         map.Map.DefendersSeed = 25;
-        DelphiRandom.RandSeed = 25;
+        EngineFixture.Engine.Random.Seed = 25;
         MapField field = map.Map.MapContainer.GetField(0, 0, level: 0);
         _ = field.AddHexSprite(new AITargetSprite { Holder = EngineFixture.Engine }, hexNumber: 0);
         AddBattleStrength(map, location: new MapCoordinate(0, 0, 0), strength: 1);
@@ -413,8 +411,8 @@ public sealed class OriginalAIBugTests
         {
             Holder = EngineFixture.Engine,
             Location = new MapCoordinate(0, 0, 0),
+            Group = candidateGroup,
         };
-        recruitmentGroup.SetGroup(candidateGroup);
         groupControl.RecruitmentGroups.Add(recruitmentGroup);
         using FreeProductionControl productionControl = new(null) { Holder = EngineFixture.Engine, ProductionTime = 1 };
         if (targetingMode == AIGroupTargetingModes.Produce)
@@ -826,7 +824,6 @@ public sealed class OriginalAIBugTests
         item.SetU(unit);
         _ = unit.Release();
         production.AddProduction(item);
-        _ = item.Release();
     }
 
     private static void AddProductionLocation(AIGroupControl groupControl, ProductionControl productionControl, int movePoints)

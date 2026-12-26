@@ -2,6 +2,7 @@
 using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
+using System.Runtime.ExceptionServices;
 using Aow.Engine;
 using Aow.Engine.Nodes;
 using Aow.Formats.Tree;
@@ -568,18 +569,67 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
         {
             using OperationPin pin = PinOperation();
             _ = AddRef();
-            _ = (Owner?.RemoveChild(this));
+            CustomNode? previousOwner = Owner;
+            ExceptionDispatchInfo? failure = null;
+            try
+            {
+                _ = previousOwner?.RemoveChild(this);
+            }
+            catch (Exception error)
+            {
+                if (IsListedBy(previousOwner!))
+                {
+                    throw;
+                }
+
+                // The old army let the troop go and failed after that. The move goes on, so the troop has an army.
+                failure = ExceptionDispatchInfo.Capture(error);
+            }
 
             SetOwnerWithoutNotify(owner);
             if (Owner is not null)
             {
-                if (Owner.AddChild(this) == -1)
+                try
                 {
-                    SetOwnerWithoutNotify(null);
+                    if (Owner.AddChild(this) == -1)
+                    {
+                        SetOwnerWithoutNotify(null);
+                    }
+                }
+                catch
+                {
+                    // A troop that did not get into the new army is in none, or it is back in the old one
+                    // (deviations.md section 260).
+                    if (!IsDisposed && !IsListedBy(owner!))
+                    {
+                        SetOwnerWithoutNotify(null);
+                        if (previousOwner is Army previousArmy)
+                        {
+                            ReturnTo(previousArmy);
+                        }
+                    }
+
+                    throw;
                 }
             }
 
             _ = Release();
+            failure?.Throw();
+        }
+    }
+
+    private bool IsListedBy(CustomNode holder) => holder is not ObservableNode { IsDisposed: true } && holder.FindChildIndex(this) != -1;
+
+    // The failure of the move is the one to report.
+    private void ReturnTo(Army army)
+    {
+        try
+        {
+            army.TakeBack(this);
+        }
+        catch (Exception error)
+        {
+            HostLog.FallbackAtCallSite(RtlHost.Logger, error: error);
         }
     }
 
@@ -1911,7 +1961,7 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
             return false;
         }
 
-        int cost = MovementTables.MovePointTables[moveTypesToInt32][terrainType][overlayType - MovementTables.FirstOverlay];
+        int cost = MovementTables.MovePointTables.ItemRef(moveTypesToInt32)[terrainType][overlayType - MovementTables.FirstOverlay];
         return cost != -1 && cost <= Moves;
     }
 
@@ -2259,7 +2309,7 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
             condition = alignment is Alignment.Evil or Alignment.PureEvil;
         }
 
-        if (condition && !GetAbilityEnabled(AbilityId.Fearless) && !GetAbilityEnabled(AbilityId.Leadership) && HitChance.HitRole(4 - GetResistance()))
+        if (condition && !GetAbilityEnabled(AbilityId.Fearless) && !GetAbilityEnabled(AbilityId.Leadership) && HitChance.HitRole(4 - GetResistance(), engine: GetEngine()))
         {
             if (ExpandAbility(AbilityId.HolyFear))
             {
@@ -2298,7 +2348,7 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
             condition = alignment is Alignment.PureGood or Alignment.Good;
         }
 
-        if (condition && HitChance.HitRole(6 - GetResistance()))
+        if (condition && HitChance.HitRole(6 - GetResistance(), engine: GetEngine()))
         {
             if (ExpandAbility(AbilityId.Cursed))
             {
@@ -2411,7 +2461,7 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
                         armyHexSprite.Army.SetPlayer(player);
                     }
 
-                    if (!armyHexSprite.Army.AddUnit(this) || !GetEngine().StrategicMap.PlaceHex(armyHexSprite, walk.X, walk.Y, L))
+                    if (!JoinNewArmy(armyHexSprite) || !GetEngine().StrategicMap.PlaceHex(armyHexSprite, walk.X, walk.Y, L))
                     {
                         // Detach before the sprite dispose. Army.Clear would otherwise retire the
                         // troop being placed, and a later scan hex could not take it.
@@ -2439,6 +2489,35 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
         }
 
         return result;
+    }
+
+    // An army that never got its hex takes no unit with it when it goes (deviations.md section 260).
+    private bool JoinNewArmy(ArmyHexSprite armyHexSprite)
+    {
+        try
+        {
+            return armyHexSprite.Army.AddUnit(this);
+        }
+        catch
+        {
+            TeardownSequence leaving = new();
+            if (Owner == armyHexSprite.Army)
+            {
+                leaving.Step("leave the new army", step: () => SetOwner(null));
+            }
+
+            leaving.Step("dispose the new army", step: armyHexSprite.Dispose);
+            try
+            {
+                leaving.Finish();
+            }
+            catch (Exception error)
+            {
+                HostLog.FallbackAtCallSite(RtlHost.Logger, error: error);
+            }
+
+            throw;
+        }
     }
 
     // Unit.PAS:1486
@@ -2489,7 +2568,7 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
         if (active != DamageTypes.None)
         {
             int attackDefense = attack - GetDefense();
-            result = AbilityRules.ExecuteDamageRole(damage, attackDefense: attackDefense);
+            result = AbilityRules.ExecuteDamageRole(damage, attackDefense: attackDefense, engine: GetEngine());
             if ((active & ~GetProtectionTypes()) == DamageTypes.None)
             {
                 return (result + 1) / 2;
@@ -2509,7 +2588,7 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
                 attack -= 2;
             }
 
-            return HitChance.HitRole(attack - GetResistance());
+            return HitChance.HitRole(attack - GetResistance(), engine: GetEngine());
         }
         else
         {
@@ -2531,7 +2610,7 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
             {
                 effectiveResistance = protection.Contains(DamageTypes.Fire) ? resistance + 2 : GetResistance();
 
-                if (HitChance.HitRole(4 - effectiveResistance))
+                if (HitChance.HitRole(4 - effectiveResistance, engine: GetEngine()))
                 {
                     result |= DamageTypes.Fire;
                 }
@@ -2541,7 +2620,7 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
             {
                 effectiveResistance = protection.Contains(DamageTypes.Lightning) ? resistance + 2 : GetResistance();
 
-                if (HitChance.HitRole(6 - effectiveResistance))
+                if (HitChance.HitRole(6 - effectiveResistance, engine: GetEngine()))
                 {
                     result |= DamageTypes.Lightning;
                 }
@@ -2551,7 +2630,7 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
             {
                 effectiveResistance = protection.Contains(DamageTypes.Poison) ? resistance + 2 : GetResistance();
 
-                if (HitChance.HitRole(3 - effectiveResistance))
+                if (HitChance.HitRole(3 - effectiveResistance, engine: GetEngine()))
                 {
                     result |= DamageTypes.Poison;
                 }
@@ -2561,7 +2640,7 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
             {
                 effectiveResistance = protection.Contains(DamageTypes.Death) ? resistance + 2 : GetResistance();
 
-                if (HitChance.HitRole(4 - effectiveResistance))
+                if (HitChance.HitRole(4 - effectiveResistance, engine: GetEngine()))
                 {
                     result |= DamageTypes.Death;
                 }
@@ -2571,7 +2650,7 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
             {
                 effectiveResistance = protection.Contains(DamageTypes.Holy) ? resistance + 2 : GetResistance();
 
-                if (HitChance.HitRole(3 - effectiveResistance) && GetUnitType() != UnitType.Machine)
+                if (HitChance.HitRole(3 - effectiveResistance, engine: GetEngine()) && GetUnitType() != UnitType.Machine)
                 {
                     result |= DamageTypes.Holy;
                 }
@@ -2581,7 +2660,7 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
             {
                 effectiveResistance = protection.Contains(DamageTypes.Cold) ? resistance + 2 : GetResistance();
 
-                if (HitChance.HitRole(2 - effectiveResistance))
+                if (HitChance.HitRole(2 - effectiveResistance, engine: GetEngine()))
                 {
                     result |= DamageTypes.Cold;
                 }

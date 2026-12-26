@@ -1,4 +1,3 @@
-#nullable disable warnings // Enabled before the stage 1 annotations of issue 315.
 using System.Reflection;
 using System.Text.Json;
 using Aow.Game.Draw;
@@ -128,10 +127,10 @@ public sealed class ImageDecodeTests(ITestOutputHelper output)
         }
 
         palette.PixelFormatId = PixelFormat.Bgr24;
-        DataSurface s555 = new(w, h, pixelFormatId: PixelFormat.Rgb555, palette: null!);
-        DataSurface s565 = new(w, h, pixelFormatId: PixelFormat.Rgb565, palette: null!);
+        DataSurface s555 = new(w, h, pixelFormatId: PixelFormat.Rgb555, palette: null);
+        DataSurface s565 = new(w, h, pixelFormatId: PixelFormat.Rgb565, palette: null);
         DataSurface s8 = new(w, h, pixelFormatId: PixelFormat.Pal8, palette);
-        DataSurface s24 = new(w, h, pixelFormatId: PixelFormat.Rgb24, palette: null!);
+        DataSurface s24 = new(w, h, pixelFormatId: PixelFormat.Rgb24, palette: null);
         Fnv hash = new();
         LockedSurface d555 = default, d565 = default, d8 = default, d24 = default;
         _ = s555.Lock(ref d555);
@@ -165,8 +164,8 @@ public sealed class ImageDecodeTests(ITestOutputHelper output)
         Rect[] rects = [new Rect(0, 0, w, h), new Rect(Math.Min(1, w - 1), Math.Min(1, h - 1), Math.Max(1, w - 1), Math.Max(1, h - 1))];
         Func<LibraryImage>[] grabbers =
         [
-            () => new Picture08(null!), () => new RleSprite08(null!), () => new Picture16(null!),
-                () => new Sprite16(null!), () => new RleSprite16(null!), () => new BitMask(null!), () => new Shadow(null!),
+            () => new Picture08(null), () => new RleSprite08(null), () => new Picture16(null),
+                () => new Sprite16(null), () => new RleSprite16(null), () => new BitMask(null), () => new Shadow(null),
             ];
         int grabs = 0;
         foreach ((string? name, LockedSurface lockedSurface, int key) in sources)
@@ -237,7 +236,7 @@ public sealed class ImageDecodeTests(ITestOutputHelper output)
             LibraryImage.WriteImageToStream(image, stream);
             hash.Add(stream.GetBuffer().AsSpan(0, length: (int)stream.Length));
             stream.Position = 0;
-            LibraryImage copy = ImageStreams.ReadImageFromStream(stream, owner: null);
+            LibraryImage copy = ImageStreams.ReadImageFromStream(stream, owner: null)!;
             try
             {
                 Pin(copy, hash);
@@ -339,13 +338,13 @@ public sealed class ImageDecodeTests(ITestOutputHelper output)
                             {
                                 for (int i = 0; i < list.Count; i++)
                                 {
-                                    foreach (int value in new[] { list.GetRectangle(i).Bounds.Left, list.GetRectangle(i).Bounds.Top, list.GetRectangle(i).Bounds.Right, list.GetRectangle(i).Bounds.Bottom })
+                                    foreach (int value in new[] { list.GetRectangle(i)!.Bounds.Left, list.GetRectangle(i)!.Bounds.Top, list.GetRectangle(i)!.Bounds.Right, list.GetRectangle(i)!.Bounds.Bottom })
                                     {
                                         hash.Add(value);
                                     }
                                 }
 
-                                list?.Dispose();
+                                list.Dispose();
                             }
                         }
                         _ = surface.Unlock();
@@ -436,7 +435,7 @@ public sealed class ImageDecodeTests(ITestOutputHelper output)
     // Loads a library and hands every image to the action, the images of the nodes in order.
     private static void Decode(string file, bool onDemand, Action<LibraryImage> action)
     {
-        using ImageLibrary library = new(null!);
+        using ImageLibrary library = new(null);
         library.LoadOnDemand = onDemand;
         library.LoadFromFile(file);
         for (int i = 0; i < library.Count; i++)
@@ -567,20 +566,21 @@ public sealed class ImageDecodeTests(ITestOutputHelper output)
     // The recorded snapshot names every library this test reads. A missing one skips by that name.
     private static void SkipUnlessRecordedLibrariesExist()
     {
-        string root = InstalledGamePaths.ConfiguredRoot;
-        string missingRoot = InstalledContent.Missing(root, shipped: [], savesDirectory: null, playedSaveName: null, requireGameRoot: true);
+        // A machine without the game gives null here, and the first check below reports it.
+        string root = InstalledGamePaths.ConfiguredRoot!;
+        string? missingRoot = InstalledContent.Missing(root, shipped: [], savesDirectory: null, playedSaveName: null, requireGameRoot: true);
         Skip.If(missingRoot != null, reason: missingRoot ?? "");
         foreach (string relative in RecordedLibraries())
         {
-            string missing = InstalledContent.Missing(root, shipped: [relative], savesDirectory: null, playedSaveName: null, requireGameRoot: true);
+            string? missing = InstalledContent.Missing(root, shipped: [relative], savesDirectory: null, playedSaveName: null, requireGameRoot: true);
             Skip.If(missing != null, reason: missing ?? "");
         }
     }
 
     private static IEnumerable<string> RecordedLibraries()
     {
-        using Stream stream = typeof(ImageDecodeTests).Assembly.GetManifestResourceStream("Aow.Game.Tests.ImageDecodeSnapshot.json");
-        Dictionary<string, Entry[]> sections = JsonSerializer.Deserialize<Dictionary<string, Entry[]>>(stream);
+        using Stream stream = typeof(ImageDecodeTests).Assembly.GetManifestResourceStream("Aow.Game.Tests.ImageDecodeSnapshot.json")!;
+        Dictionary<string, Entry[]> sections = JsonSerializer.Deserialize<Dictionary<string, Entry[]>>(stream)!;
         foreach (Entry entry in sections["Installed"])
         {
             yield return entry.Library;
