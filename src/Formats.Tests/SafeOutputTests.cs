@@ -296,16 +296,16 @@ public sealed class SafeOutputTests : FormatsTest
     public void ResolveFollowsAnInnerLinkThatPassesThroughTheSameAncestorLink()
     {
         string root = NewRoot();
-        string variableLink = Path.Combine(root, "var");
-        string jump = Path.Combine(variableLink, "folders", "T", "jump");
+        string varDirectoryLink = Path.Combine(root, "var");
+        string jump = Path.Combine(varDirectoryLink, "folders", "T", "jump");
         try
         {
             string save = Path.Combine(root, "private", "var", "folders", "T", "Save");
             _ = Directory.CreateDirectory(save);
             string file = Path.Combine(save, "Foo.asg");
             File.WriteAllText(file, contents: "x");
-            _ = Directory.CreateSymbolicLink(variableLink, pathToTarget: Path.Combine(root, "private", "var"));
-            string throughAncestor = Path.Combine(variableLink, "folders", "T", "Save");
+            _ = Directory.CreateSymbolicLink(varDirectoryLink, pathToTarget: Path.Combine(root, "private", "var"));
+            string throughAncestor = Path.Combine(varDirectoryLink, "folders", "T", "Save");
             _ = Directory.CreateDirectory(Path.GetDirectoryName(jump)!);
             _ = Directory.CreateSymbolicLink(jump, pathToTarget: throughAncestor);
             Assert.Equal(SafeOutput.Resolve(file), SafeOutput.Resolve(Path.Combine(jump, "Foo.asg")));
@@ -313,7 +313,7 @@ public sealed class SafeOutputTests : FormatsTest
         finally
         {
             RemoveLink(jump);
-            RemoveLink(variableLink);
+            RemoveLink(varDirectoryLink);
             DeleteRoot(root);
         }
     }

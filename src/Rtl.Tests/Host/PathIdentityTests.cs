@@ -81,7 +81,7 @@ public sealed class PathIdentityTests
     private static void RefuseAbsoluteInteriorLink(bool relativeTarget)
     {
         string root = Path.Combine(AppContext.BaseDirectory, "path-identity-" + Guid.NewGuid().ToString("N"));
-        string? variableLink = null;
+        string? varDirectoryLink = null;
         string? interior = null;
         try
         {
@@ -95,10 +95,10 @@ public sealed class PathIdentityTests
             _ = Directory.CreateDirectory(elsewhere);
             string payload = Path.Combine(elsewhere, "old.asg");
             File.WriteAllText(payload, contents: "old");
-            variableLink = Path.Combine(root, "var");
-            _ = Directory.CreateSymbolicLink(variableLink, pathToTarget: realPath);
-            string storedUser = Path.Combine(variableLink, tail, "user");
-            string storedGame = Path.Combine(variableLink, tail, "game");
+            varDirectoryLink = Path.Combine(root, "var");
+            _ = Directory.CreateSymbolicLink(varDirectoryLink, pathToTarget: realPath);
+            string storedUser = Path.Combine(varDirectoryLink, tail, "user");
+            string storedGame = Path.Combine(varDirectoryLink, tail, "game");
             interior = Path.Combine(storedUser, "Save", "linked");
             string linkTarget = relativeTarget ? Path.Combine("..", "elsewhere") : elsewhere;
             _ = Directory.CreateSymbolicLink(interior, pathToTarget: linkTarget);
@@ -113,9 +113,9 @@ public sealed class PathIdentityTests
                 Directory.Delete(interior);
             }
 
-            if (variableLink is not null && new DirectoryInfo(variableLink).LinkTarget is not null)
+            if (varDirectoryLink is not null && new DirectoryInfo(varDirectoryLink).LinkTarget is not null)
             {
-                Directory.Delete(variableLink);
+                Directory.Delete(varDirectoryLink);
             }
 
             if (Directory.Exists(root) && new DirectoryInfo(root).LinkTarget is null)
