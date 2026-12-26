@@ -4,7 +4,6 @@ using Aow.Engine.Nodes;
 using Aow.Game.Draw;
 
 using Aow.Game.Magic.Abilities;
-using Aow.Game.Session;
 
 namespace Aow.Game.Combat.Actions;
 
@@ -25,7 +24,7 @@ public class TurnUndeadCombatAction(CustomNode? owner) : DamageCombatAction(owne
                 _ = GetEngine().GamePack.AbilityControl[AbilityId.TurnedUndead].Expand(target.Troop);
                 UnitEnchantmentAbilityData? data = target.Troop.FindAbilityData<UnitEnchantmentAbilityData>(AbilityId.TurnedUndead);
 
-                data?.EnchantmentPlayerIndex = PlayerId.FromOriginal(source.CombatPlayer);
+                data?.EnchantmentPlayerIndex = CombatPlayerId.FromOriginal(source.CombatPlayer);
             }
         }
     }

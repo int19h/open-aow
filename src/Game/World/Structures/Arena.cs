@@ -35,8 +35,7 @@ public partial class Arena(CustomNode? owner) : Structure(owner)
         {
             // Arena.CreateTokenEvent constructs ArenaTokenEvent for Arena actions.
             ArenaTokenEvent arenaTokenEvent = (ArenaTokenEvent)tokenEvent;
-            string errorText = "";
-            if (CanTrainUnits(PlayerId.FromOriginal((sbyte)tokenEvent.Param), unitIds: arenaTokenEvent.UnitIds, ref errorText))
+            if (CanTrainUnits(PlayerId.FromOriginal((sbyte)tokenEvent.Param), unitIds: arenaTokenEvent.UnitIds).IsAllowed)
             {
                 for (int i = 0, last = arenaTokenEvent.UnitIds.Count - 1; i <= last; i++)
                 {
@@ -74,16 +73,19 @@ public partial class Arena(CustomNode? owner) : Structure(owner)
     // Arena.pas:98
     public override bool CanDoubleClick() => CanEnter(GetEngine().StrategicMap.SeatedPlayer);
 
+    /// <summary>The training cost of a unit that the arena does not train.</summary>
+    public const int NotTrainable = -1;
+
     // Arena.pas:101
     public int UnitTrainCost(Troop? troop)
     {
         if (troop is Hero)
         {
             // { The original rejects heroes, although ExecuteTrainUnit supports them. }
-            return -1;
+            return NotTrainable;
         }
 
-        return troop is Unit unitLocal && unitLocal.GetRank() != Unit.Rank.Gold ? (unitLocal.GetNextLevelExperience() - troop.GetExperience()) * 5 : -1;
+        return troop is Unit unitLocal && unitLocal.GetRank() != Unit.Rank.Gold ? (unitLocal.GetNextLevelExperience() - troop.GetExperience()) * 5 : NotTrainable;
     }
 
     // Arena.pas:116
@@ -107,15 +109,14 @@ public partial class Arena(CustomNode? owner) : Structure(owner)
     }
 
     // Arena.pas:159
-    public bool CanTrainUnits(PlayerId? player, List<int> unitIds, ref string errorText)
+    public Verdict CanTrainUnits(PlayerId? player, List<int> unitIds)
     {
-        bool result;
         if (unitIds.Count != 0)
         {
             int totalCost = 0;
             int index = unitIds.Count;
-            result = true;
-            while (result && index != 0)
+            bool isTrainable = true;
+            while (isTrainable && index != 0)
             {
                 index -= 1;
                 int unitId = unitIds[index];
@@ -123,48 +124,38 @@ public partial class Arena(CustomNode? owner) : Structure(owner)
                 if (troop is not null)
                 {
                     int cost = UnitTrainCost(troop);
-                    if (cost != -1)
+                    if (cost != NotTrainable)
                     {
                         totalCost += cost;
                     }
                     else
                     {
-                        result = false;
+                        isTrainable = false;
                     }
                 }
                 else
                 {
-                    result = false;
+                    isTrainable = false;
                 }
             }
 
-            if (result)
-            {
-                if (GetEngine().StrategicMap.Players.GetPlayers(player).Gems >= totalCost)
-                {
-                    return true;
-                }
-                else
-                {
-                    result = false;
-                    errorText = AbilityRules.TranslateResourceString(GetEngine(), S: GameText.NotEnoughGoldText);
-                }
-            }
+            return !isTrainable
+                ? new Verdict.Refused()
+                : GetEngine().StrategicMap.Players.GetPlayers(player).Gems >= totalCost
+                    ? Verdict.Allow
+                    : new Verdict.Refused(AbilityRules.TranslateResourceString(GetEngine(), S: GameText.NotEnoughGoldText));
         }
         else
         {
-            result = false;
-            errorText = AbilityRules.TranslateResourceString(GetEngine(), S: GameText.NoUnitSelectedText);
+            return new Verdict.Refused(AbilityRules.TranslateResourceString(GetEngine(), S: GameText.NoUnitSelectedText));
         }
-
-        return result;
     }
 
     // Arena.pas:194
     public bool TrainUnits(PlayerId? player, List<int> units, out string errorText)
     {
         errorText = "";
-        if (CanTrainUnits(player, unitIds: units, ref errorText) && !GetEngine().StrategicMap.Players.GetPlayers(player).GetBusy())
+        if (CanTrainUnits(player, unitIds: units).IsAllowedElse(ref errorText) && !GetEngine().StrategicMap.Players.GetPlayers(player).GetBusy())
         {
             // The initialization below sets it.
             TokenControl? eventControl = null;
@@ -214,7 +205,7 @@ public partial class Arena(CustomNode? owner) : Structure(owner)
                 {
                     Troop? troop = armyHexSprite.Army.Units.GetUnit(i);
                     log.UnitIds.Add(troop.UnitId);
-                    if (UnitTrainCost(armyHexSprite.Army.Units.GetUnit(i)) != -1)
+                    if (UnitTrainCost(armyHexSprite.Army.Units.GetUnit(i)) != NotTrainable)
                     {
                         log.Trainable = (log.Trainable | (1 << i)).TruncateToByte();
                     }

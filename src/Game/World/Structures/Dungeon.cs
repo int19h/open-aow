@@ -175,8 +175,7 @@ public partial class Dungeon : ExplorationSite
             _prisonersMode = (DungeonPrisonersMode)(GetEngine().Random.Next(3) + 1);
         }
 
-        int collectionIndex = GetResource<Resource>().PrisonerCollections.GetRandomCollection(GetEngine().Random);
-        if (collectionIndex != -1)
+        if (GetResource<Resource>().PrisonerCollections.GetRandomCollection(GetEngine().Random) is { } collectionIndex)
         {
             UnitIndexList list = new();
             UnitIndexListCollection collections = GetResource<Resource>().PrisonerCollections;

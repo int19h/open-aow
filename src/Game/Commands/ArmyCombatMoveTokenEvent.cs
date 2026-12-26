@@ -195,13 +195,11 @@ public partial class ArmyCombatMoveTokenEvent(CustomNode? owner) : MoveArmyToken
             SendCombatAnswer(request.AttackerPlayer, isBattleWanted: _combatType != CombatType.None);
             if (_combatType != CombatType.None)
             {
-                ArmyHexSprite? armyHexSprite = ArmyHexSprite;
-                int selection = Selection;
                 // The request that starts a new move names its army.
-                bool isStored = request.ArmyId!.RetrieveArmy(ref armyHexSprite, ref selection);
-                ArmyHexSprite = armyHexSprite;
-                Selection = selection;
-                if (isStored)
+                (ArmyHexSprite Sprite, int Selection)? army = request.ArmyId!.RetrieveArmy();
+                ArmyHexSprite = army?.Sprite;
+                Selection = army?.Selection ?? 0;
+                if (ArmyHexSprite is not null)
                 {
                     while (Path.Count > 2)
                     {

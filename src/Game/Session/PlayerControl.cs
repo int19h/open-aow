@@ -549,7 +549,7 @@ public class PlayerControl(CustomNode? owner) : EngineObject(owner)
             endingPlayer.SetEndTurn(true);
             if (endingPlayer is not null)
             {
-                GetEngine().StrategicMap.GetViewCenter(out int x, out int y, out int mapLevel);
+                (int x, int y, int mapLevel) = GetEngine().StrategicMap.GetViewCenter();
                 endingPlayer.View = new MapCoordinate(unchecked((sbyte)(byte)x), unchecked((sbyte)(byte)y), unchecked((sbyte)(byte)mapLevel));
             }
         }
@@ -640,7 +640,7 @@ public class PlayerControl(CustomNode? owner) : EngineObject(owner)
     }
 
     // PlayerC.PAS:49
-    public void GetSyncValue(out int syncValue) => syncValue = GetEngine().StrategicMap.DefendersSeed;
+    public int GetSyncValue() => GetEngine().StrategicMap.DefendersSeed;
 
     // PlayerC.PAS:54
     public void OutOfSync(object sender)

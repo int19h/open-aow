@@ -326,7 +326,7 @@ public class Ability(AbilityId abilityId, CustomNode? owner) : EngineObject(owne
     }
 
     // Ability.PAS:1588
-    public virtual void NewCombatTurn(CombatObject combatObject, PlayerId player)
+    public virtual void NewCombatTurn(CombatObject combatObject, CombatPlayerId combatPlayer)
     {
     }
 
@@ -383,17 +383,17 @@ public class Ability(AbilityId abilityId, CustomNode? owner) : EngineObject(owne
         {
             AbilityCombatInfo info = default;
             GetCombatInfo(null, ref info);
-            if (info.Attack != -1)
+            if (info.Attack != AbilityCombatInfo.None)
             {
                 _ = text.Add($"Attack: {((int)info.Attack).ToString(CultureInfo.InvariantCulture)}");
             }
 
-            if (info.Damage != -1)
+            if (info.Damage != AbilityCombatInfo.None)
             {
                 _ = text.Add($"Damage: {((int)info.Damage).ToString(CultureInfo.InvariantCulture)}");
             }
 
-            if (info.RepeatCount != -1)
+            if (info.RepeatCount != AbilityCombatInfo.None)
             {
                 _ = text.Add($"Repeat: {((int)info.RepeatCount).ToString(CultureInfo.InvariantCulture)}");
             }
@@ -435,10 +435,10 @@ public class Ability(AbilityId abilityId, CustomNode? owner) : EngineObject(owne
     public virtual void GetCombatInfo(AbilityOwner? owner, ref AbilityCombatInfo info)
     {
         ref AbilityCombatInfo abilityCombatInfo = ref info;
-        abilityCombatInfo.Attack = -1;
-        abilityCombatInfo.Damage = -1;
+        abilityCombatInfo.Attack = AbilityCombatInfo.None;
+        abilityCombatInfo.Damage = AbilityCombatInfo.None;
         abilityCombatInfo.DamageTypes = DamageTypes.None;
-        abilityCombatInfo.RepeatCount = -1;
+        abilityCombatInfo.RepeatCount = AbilityCombatInfo.None;
     }
 
     // Ability.PAS:1252

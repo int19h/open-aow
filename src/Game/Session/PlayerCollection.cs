@@ -133,12 +133,12 @@ public partial class PlayerCollection : ControlStyleNode, IChildList<Player>, IC
             {
                 for (int i = 1, last = Count - 1; i <= last; i++)
                 {
-                    if (GetPlayers(player).GetFirstDaySeen(PlayerId.FromOriginal((sbyte)i)) == -1 && GetPlayers(otherPlayer).GetFirstDaySeen(PlayerId.FromOriginal((sbyte)i)) != -1)
+                    if (GetPlayers(player).GetFirstDaySeen(PlayerId.FromOriginal((sbyte)i)) == Player.NeverSeen && GetPlayers(otherPlayer).GetFirstDaySeen(PlayerId.FromOriginal((sbyte)i)) != Player.NeverSeen)
                     {
                         GetPlayers(player).PlayerSeen(PlayerId.FromOriginal((sbyte)i));
                     }
 
-                    if (GetPlayers(otherPlayer).GetFirstDaySeen(PlayerId.FromOriginal((sbyte)i)) == -1 && GetPlayers(player).GetFirstDaySeen(PlayerId.FromOriginal((sbyte)i)) != -1)
+                    if (GetPlayers(otherPlayer).GetFirstDaySeen(PlayerId.FromOriginal((sbyte)i)) == Player.NeverSeen && GetPlayers(player).GetFirstDaySeen(PlayerId.FromOriginal((sbyte)i)) != Player.NeverSeen)
                     {
                         GetPlayers(otherPlayer).PlayerSeen(PlayerId.FromOriginal((sbyte)i));
                     }
@@ -281,7 +281,8 @@ public partial class PlayerCollection : ControlStyleNode, IChildList<Player>, IC
 
     // Player.PAS:1622
     // { Original uses <> Count and assumes at least the independent player exists. }
-    public int RaceToPlayer(int raceIndex) => this.FindIndex(startIndex: 1, match: player => player.PlayerRace == raceIndex);
+    // The player of a race, and null when no player has the race.
+    public PlayerId? RaceToPlayer(int raceIndex) => PlayerId.FromOriginal(this.FindIndex(startIndex: 1, match: player => player.PlayerRace == raceIndex));
 
     // Player.PAS:1636
     public void SetNumberOfPlayers(byte playerCount)

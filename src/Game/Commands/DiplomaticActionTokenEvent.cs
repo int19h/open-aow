@@ -40,7 +40,7 @@ public class DiplomaticActionTokenEvent(CustomNode? owner) : TokenEvent(owner)
         switch (Operation)
         {
             case 0:
-                if (Action!.CanSend(ref errorText))
+                if (Action!.CanSend().IsAllowed)
                 {
                     Action.ExecuteSend(this);
                     Action.UpdateAIDiplomaticActionsLog(Action.Source);

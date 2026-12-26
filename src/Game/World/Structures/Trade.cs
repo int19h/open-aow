@@ -24,7 +24,7 @@ public sealed record Trade(int TurnsTotal) : ProductionOrder
         ? AbilityRules.TranslateResourceString(control.GetEngine(), S: GameText.GeneratingExtraPowerText)
         : AbilityRules.TranslateResourceString(control.GetEngine(), S: GameText.ProducingMerchandiseText);
 
-    public override bool CanExecute(ProductionControl control, ref string reason) => true;
+    public override Verdict CanExecute(ProductionControl control) => Verdict.Allow;
 
     public override void Executed(ProductionControl control)
     {

@@ -98,7 +98,7 @@ public partial class MoveControl(GameMap owner) : IDisposable
             Assert(false, message: "Invalid settings (TMoveControl)", file: "D:\\AoWDev\\AoWE\\inc\\MoveT.PAS", line: 32187);
         }
 
-        if ((Settings.Source.X != Settings.Destination.X || Settings.Source.Y != Settings.Destination.Y || Settings.Source.MapLevel != Settings.Destination.MapLevel) && (Destination.X == -1 || ValidLocation(Destination.X, Destination.Y, L: Destination.MapLevel)))
+        if ((Settings.Source.X != Settings.Destination.X || Settings.Source.Y != Settings.Destination.Y || Settings.Source.MapLevel != Settings.Destination.MapLevel) && (!Destination.IsPlaced || ValidLocation(Destination.X, Destination.Y, L: Destination.MapLevel)))
         {
             Settings.SetupLevel(Settings.Source.MapLevel);
             if (Settings.Destination.MapLevel != -1)
@@ -106,10 +106,10 @@ public partial class MoveControl(GameMap owner) : IDisposable
                 Settings.SetupLevel(Settings.Destination.MapLevel);
             }
 
-            if (Source.MapLevel == Destination.MapLevel && MovePointsLimit > 40 && Destination.X != -1)
+            if (Source.MapLevel == Destination.MapLevel && MovePointsLimit > 40 && Destination.IsPlaced)
             {
                 MovePointsLimit = GetMovePointsCostFast(Source.X, Source.Y, Destination.X, Destination.Y);
-                if (MovePointsLimit == -1 || MovePointsLimit > Settings.MovePointsMax)
+                if (MovePointsLimit == MovePoints.Impassable || MovePointsLimit > Settings.MovePointsMax)
                 {
                     MovePointsLimit = Settings.MovePointsMax;
                 }
@@ -157,7 +157,7 @@ public partial class MoveControl(GameMap owner) : IDisposable
                     {
                     }
                     while (!!Process());
-                    if (Destination.X != -1)
+                    if (Destination.IsPlaced)
                     {
                         CalculatePath(settings.Path, Destination.X, Destination.Y, Destination.MapLevel);
                         if (settings.Path.Count == 0)
@@ -186,8 +186,8 @@ public partial class MoveControl(GameMap owner) : IDisposable
         Deactivate();
         Player = null;
         MapLevel = null;
-        Source = new MapCoordinate(-1, -1, -1);
-        Destination = new MapCoordinate(-1, -1, -1);
+        Source = MapCoordinate.None;
+        Destination = MapCoordinate.None;
         _processedCount = 0;
         _movePoint = DefaultMoveOnMovePointProc;
         _processedMapFields = null!;
@@ -209,7 +209,7 @@ public partial class MoveControl(GameMap owner) : IDisposable
     // MoveT.PAS:308
     public MapField? FindSubMoveOrigin(MapField mapField)
     {
-        int best = 16_777_215;
+        int best = MovePoints.Unreached;
         MapField? result = null;
         int i = 0;
         MoveControlSettings settings = Settings;
@@ -267,7 +267,7 @@ public partial class MoveControl(GameMap owner) : IDisposable
                     Settings.SubMoves.Delete(index);
                 }
 
-                if (Mode.Contains(MoveModes.LogProcessedMapFields) && previous == 16_777_215)
+                if (Mode.Contains(MoveModes.LogProcessedMapFields) && previous == MovePoints.Unreached)
                 {
                     _ = _processedMapFields.Add(target);
                 }
@@ -323,7 +323,7 @@ public partial class MoveControl(GameMap owner) : IDisposable
         if (overCode != 0)
         {
             int direction;
-            if (Settings.Destination.X != -1)
+            if (Settings.Destination.IsPlaced)
             {
                 direction = HexGeometry.DeltaHexToHexDirection(mapField.HexX, mapField.HexY, Settings.Destination.X, Settings.Destination.Y);
                 if (direction == 0)
@@ -448,7 +448,7 @@ public partial class MoveControl(GameMap owner) : IDisposable
         }
         else
         {
-            points = -1;
+            points = MovePoints.Impassable;
         }
 
         return points;
@@ -479,26 +479,26 @@ public partial class MoveControl(GameMap owner) : IDisposable
             settings.ResetState();
             if (Activate(settings))
             {
-                points = -1;
+                points = MovePoints.Impassable;
                 try
                 {
-                    if (Destination.X == -1 || ValidLocation(Destination.X, Destination.Y, L: Destination.MapLevel))
+                    if (!Destination.IsPlaced || ValidLocation(Destination.X, Destination.Y, L: Destination.MapLevel))
                     {
                         if (Source.MapLevel == Destination.MapLevel && mode.Contains(CanMoveModes.Fast))
                         {
                             points = GetMovePointsCostFast(Source.X, Source.Y, Destination.X, Destination.Y);
                         }
 
-                        if (points == -1 && mode.Contains(CanMoveModes.Exact))
+                        if (points == MovePoints.Impassable && mode.Contains(CanMoveModes.Exact))
                         {
                             do
                             {
                             }
                             while (!!Process());
                             points = Settings.GetMovePoints(Destination.X, Destination.Y, Destination.MapLevel);
-                            if (points == 16777215)
+                            if (points == MovePoints.Unreached)
                             {
-                                points = -1;
+                                points = MovePoints.Impassable;
                             }
                         }
                     }
@@ -510,7 +510,7 @@ public partial class MoveControl(GameMap owner) : IDisposable
             }
             else
             {
-                points = -1;
+                points = MovePoints.Impassable;
             }
         }
         else
@@ -652,7 +652,7 @@ public partial class MoveControl(GameMap owner) : IDisposable
                     overCode = field.CanMoveOver(this);
                     if (overCode == 0)
                     {
-                        points = -1;
+                        points = MovePoints.Impassable;
                         overCode = 1;
                     }
                 }
@@ -697,7 +697,7 @@ public partial class MoveControl(GameMap owner) : IDisposable
         int i = 1;
         int points = 0;
         CalculateGaps(sourceX, sourceY, destinationX, destinationY);
-        while (i < _directRoute.Count && points != -1)
+        while (i < _directRoute.Count && points != MovePoints.Impassable)
         {
             int cost = _directRoute[i].MapLevel;
             if (cost < 0)
@@ -705,8 +705,8 @@ public partial class MoveControl(GameMap owner) : IDisposable
                 MapCoordinate item = _directRoute[i - 1];
                 MapCoordinate fDirectRouteItem = _directRoute[i - 1];
                 int gapIndex = GapStarts.IndexOfXY(fDirectRouteItem.X, item.Y);
-                cost = CalculateTurnAroundMovePoints(ref gapIndex);
-                if (cost != -1)
+                (cost, gapIndex) = CalculateTurnAroundMovePoints(gapIndex);
+                if (cost != MovePoints.Impassable)
                 {
                     points += cost;
                     MapCoordinate fGapEndsItem = GapEnds[gapIndex];
@@ -715,7 +715,7 @@ public partial class MoveControl(GameMap owner) : IDisposable
                 }
                 else
                 {
-                    points = -1;
+                    points = MovePoints.Impassable;
                 }
             }
             else

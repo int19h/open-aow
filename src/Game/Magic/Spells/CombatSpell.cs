@@ -105,7 +105,7 @@ public class CombatSpell : Spell
         if (hero is not null && hero.CanCastSpellInstantly(SpellId, mana: GetCastingManaWithOriginalSlip(), ref reason))
         {
             int distance = commands.Combat.RoundDistance;
-            if (CombatInfo.Range == -1)
+            if (CombatInfo.Range == SpellCombatInfo.UnlimitedRange)
             {
                 distance += 8;
             }
@@ -167,7 +167,7 @@ public class CombatSpell : Spell
             Battle combat = source.Combat;
             DelphiList<CombatObject> targets = [];
             int distance = combat.RoundDistance;
-            if (CombatInfo.Range == -1)
+            if (CombatInfo.Range == SpellCombatInfo.UnlimitedRange)
             {
                 distance += 8;
             }
@@ -230,7 +230,7 @@ public class CombatSpell : Spell
     // CombatSpells.pas:693
     public override void FastBattleGetDamageValues(CombatObject source, CombatObject target, WallSituation wallSituation, ref AbilityDamageValues values)
     {
-        if (wallSituation == WallSituation.None || CombatInfo.Range is -1 or >= 8)
+        if (wallSituation == WallSituation.None || CombatInfo.Range is SpellCombatInfo.UnlimitedRange or >= 8)
         {
             DamageTypes protection = target.GetProtectionTypes();
             DamageTypes immunity = target.GetImmunityTypes();
@@ -261,7 +261,7 @@ public class CombatSpell : Spell
                 Battle combat = source.Combat;
                 int count = 0;
                 int distance = combat.RoundDistance;
-                if (CombatInfo.Range == -1)
+                if (CombatInfo.Range == SpellCombatInfo.UnlimitedRange)
                 {
                     distance += 8;
                 }

@@ -169,20 +169,7 @@ public sealed class TokenExecutor : IDisposable
     }
 
     // NetworkE.pas:1372
-    public int GetSyncValue()
-    {
-        int result;
-        if (_getSyncValue is not null)
-        {
-            _getSyncValue(out result);
-        }
-        else
-        {
-            result = 0;
-        }
-
-        return result;
-    }
+    public int GetSyncValue() => _getSyncValue?.Invoke() ?? 0;
 
     // NetworkE.pas:1380
     public TokenControl GetTokenControl(PlayerId? index) => TokenControls[PlayerIdExtensions.ToOriginal(index)];
@@ -447,5 +434,5 @@ public sealed class TokenExecutor : IDisposable
     public bool HoldTokenControl { get; set; }
     public bool Executing { get; private set; }
 
-    public delegate void GetSyncValueEvent(out int syncValue);
+    public delegate int GetSyncValueEvent();
 }
