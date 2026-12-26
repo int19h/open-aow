@@ -26364,7 +26364,9 @@
           "$type": "Aow.Engine.Nodes.EngineObjectList",
           "DelphiList\u00601.count": 0,
           "DelphiList\u00601.items": []
-        }
+        },
+        "UnitResourceList._byKey": null,
+        "UnitResourceList._keysBySlot": null
       }
     }
   },

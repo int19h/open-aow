@@ -1,6 +1,5 @@
 // Translated from AoWE.pas.
 using Aow.Engine.Nodes;
-using Aow.Formats.Tree;
 using Aow.Game.Catalog;
 using Aow.Game.Magic;
 
@@ -9,6 +8,7 @@ namespace Aow.Game.Units;
 public sealed class UnitResourceList : ResourceCollection, IChildList<UnitResource>
 {
     private Dictionary<CatalogKey, UnitResource>? _byKey;
+    private Dictionary<int, CatalogKey>? _keysBySlot;
 
     // The unit resource in slot index, read as the original reads the list, without a range check.
     // AcceptsResource admits only a UnitResource, so the cast never fails.
@@ -29,6 +29,17 @@ public sealed class UnitResourceList : ResourceCollection, IChildList<UnitResour
     /// <summary>The resource under the index, or null when the game set has none.</summary>
     public UnitResource? GetUnitResourceOrNull(int index) => GetUnitResource(index);
 
+    public CatalogKey KeyOf(UnitResource resource)
+    {
+        if (!ReferenceEquals(resource.Owner, this) || FindChildIndex(resource) < 0)
+        {
+            throw new InvalidOperationException("A unit resource must have its place in the unit catalog before its key is read.");
+        }
+
+        RefreshKeys();
+        return _keysBySlot![FindChildIndex(resource)];
+    }
+
     public void RefreshKeys()
     {
         if (_byKey is not null)
@@ -37,6 +48,8 @@ public sealed class UnitResourceList : ResourceCollection, IChildList<UnitResour
         }
 
         Dictionary<CatalogKey, UnitResource> byKey = [];
+        Dictionary<int, CatalogKey> keysBySlot = [];
+        List<(int Position, string DerivedName)> earlierRows = [];
         for (int slot = 0; slot < Count; slot++)
         {
             if (this[slot] is not { } resource)
@@ -44,49 +57,32 @@ public sealed class UnitResourceList : ResourceCollection, IChildList<UnitResour
                 continue;
             }
 
-            if (resource.AssignedStableKey is not { } key)
-            {
-                string name = CatalogMaps.Units.NameOf(slot) ?? CatalogName.ForUnitEntry(resource);
-                key = new(CatalogKey.BaseModId, Name: name);
-                resource.AssignStableKey(key);
-            }
-
+            string derivedName = CatalogName.ForUnit(resource);
+            string name = CatalogName.ForRow(CatalogMaps.Units, position: slot, derivedName: derivedName, earlierRows: earlierRows);
+            CatalogKey key = new(CatalogKey.BaseModId, Name: name);
             if (!byKey.TryAdd(key, value: resource))
             {
                 throw new InvalidOperationException($"The unit catalog contains '{key.Name}' more than once, including slot {slot}.");
             }
+
+            keysBySlot.Add(slot, value: key);
+            earlierRows.Add((slot, derivedName));
         }
 
         _byKey = byKey;
-    }
-
-    public override void MainPersist(IPersister persister)
-    {
-        base.MainPersist(persister);
-        if (persister.Loading)
-        {
-            _byKey = null;
-            RefreshKeys();
-        }
-    }
-
-    public override int AddChild(EngineObject? child)
-    {
-        int result = base.AddChild(child);
-        _byKey = null;
-        return result;
-    }
-
-    public override void SetChild(int index, EngineObject? child)
-    {
-        base.SetChild(index, child);
-        _byKey = null;
+        _keysBySlot = keysBySlot;
     }
 
     public UnitResource? Find(CatalogKey key)
     {
         RefreshKeys();
         return _byKey!.GetValueOrDefault(key);
+    }
+
+    protected override void ChildrenChanged()
+    {
+        _byKey = null;
+        _keysBySlot = null;
     }
 
     System.Collections.IEnumerator System.Collections.IEnumerable.GetEnumerator() => ((IEnumerable<UnitResource>)this).GetEnumerator();

@@ -2,8 +2,6 @@
 using Aow.Engine.Collections;
 using Aow.Engine.Nodes;
 using Aow.Formats.Tree;
-
-using Aow.Game.Catalog;
 using Aow.Game.Magic;
 using Aow.Game.Magic.Abilities;
 
@@ -28,24 +26,9 @@ public class HeroResource : TroopResource, IStableOrdered<CatalogKey>
 
     public string Name { get; set; } = "";
 
-    internal CatalogKey? AssignedStableKey { get; private set; }
-
-    public CatalogKey StableKey
-    {
-        get
-        {
-            if (AssignedStableKey is not { } key)
-            {
-                string name = CatalogMaps.Heroes.NameOf(Owner?.FindChildIndex(this) ?? -1) ?? CatalogName.ForHeroResourceEntry(this);
-                key = new(CatalogKey.BaseModId, Name: name);
-                AssignedStableKey = key;
-            }
-
-            return key;
-        }
-    }
-
-    internal void AssignStableKey(CatalogKey key) => AssignedStableKey ??= key;
+    public CatalogKey StableKey => Owner is HeroResourceList catalog
+        ? catalog.KeyOf(this)
+        : throw new InvalidOperationException("A hero resource must have its place in the hero catalog before its key is read.");
 
     public int Race { get; private set; }
     public HeroType HeroType { get; set; }

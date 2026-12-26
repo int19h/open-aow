@@ -1,4 +1,5 @@
 using System.Text;
+using Aow.Game.Magic;
 using Aow.Game.Magic.Abilities;
 using Aow.Game.Session;
 using Aow.Game.Units;
@@ -39,41 +40,11 @@ public static class CatalogName
             : name.Length != 0 ? name : nickname.Length != 0 ? nickname : ClassStem(resource.GetType());
     }
 
-    public static string ForUnitEntry(UnitResource resource)
-    {
-        if (resource.Owner is UnitResourceList catalog)
-        {
-            List<UnitResource> resources = Rows(catalog.Count, get: index => catalog[index]);
-            int index = resources.FindIndex(candidate => ReferenceEquals(candidate, resource));
-            if (index >= 0)
-            {
-                return ForUnits(resources, findRace: resource.GetEngine().GamePack.RaceResources.FindRaceResource)[index];
-            }
-        }
-
-        return ForUnit(resource);
-    }
-
     public static string ForRace(RaceResource resource)
         => NonEmpty(Slug(resource.Name), type: resource.GetType());
 
     public static string ForHeroResource(HeroResource resource)
         => NonEmpty(Slug(resource.Name), type: resource.GetType());
-
-    public static string ForHeroResourceEntry(HeroResource resource)
-    {
-        if (resource.Owner is HeroResourceList catalog)
-        {
-            List<HeroResource> resources = Rows(catalog.Count, get: index => catalog[index]);
-            int index = resources.FindIndex(candidate => ReferenceEquals(candidate, resource));
-            if (index >= 0)
-            {
-                return ForHeroResources(resources, findRace: resource.GetEngine().GamePack.RaceResources.FindRaceResource)[index];
-            }
-        }
-
-        return ForHeroResource(resource);
-    }
 
     public static string ForLibraryHero(Hero hero)
         => NonEmpty(Slug(hero.HeroName), type: hero.GetType());
@@ -84,68 +55,81 @@ public static class CatalogName
     public static string ForText(TextControlItem item)
         => NonEmpty(Slug(item.Name), type: item.GetType());
 
-    public static string RaceWord(int race, Func<int, RaceResource?> findRace)
-        => race is 255 or -1 ? "None" : findRace(race) is { } resource ? ForRace(resource) : "";
-
-    public static IReadOnlyList<string> ForUnits(IReadOnlyList<UnitResource> resources, Func<int, RaceResource?> findRace)
+    public static string ForRow(
+        MappingTable table,
+        int position,
+        string derivedName,
+        IReadOnlyList<(int Position, string DerivedName)>? earlierRows = null)
     {
-        string[] names = [.. resources.Select(ForUnit)];
-        AppendWithinCollisions(names, suffixes: resources.Select(resource => RaceWord(resource.Race, findRace: findRace)).ToArray());
-        return names;
-    }
-
-    public static IReadOnlyList<string> ForHeroResources(IReadOnlyList<HeroResource> resources, Func<int, RaceResource?> findRace)
-    {
-        string[] names = [.. resources.Select(ForHeroResource)];
-        AppendWithinCollisions(names, suffixes: resources.Select(resource => Slug(resource.HeroType.ToString())).ToArray());
-        AppendWithinCollisions(names, suffixes: resources.Select(resource => RaceWord(resource.Race, findRace: findRace)).ToArray());
-        return names;
-    }
-
-    private static List<T> Rows<T>(int count, Func<int, T?> get) where T : class
-    {
-        List<T> rows = [];
-        for (int index = 0; index < count; index++)
+        if (table.NameOf(position) is { } tableName)
         {
-            if (get(index) is { } resource)
-            {
-                rows.Add(resource);
-            }
+            return tableName;
         }
 
-        return rows;
+        List<string> earlierNames = EarlierDerivedNames(table, library: null, systemLibrary: true, earlierRows: earlierRows ?? []);
+        return DerivedName(table, position: position, derivedName: derivedName, library: null, earlierNames: earlierNames);
     }
 
-    private static void AppendWithinCollisions(string[] names, IReadOnlyList<string> suffixes)
+    public static CatalogKey? ForLibraryEntry(
+        MappingTable table,
+        int libraryId,
+        bool systemLibrary,
+        string? modId,
+        string derivedName,
+        string? library = null,
+        IReadOnlyList<(int Position, string DerivedName)>? earlierRows = null)
     {
-        Dictionary<string, List<int>> groups = [with(OrdinalTextComparer.Instance)];
-        for (int index = 0; index < names.Length; index++)
+        if (libraryId == -1)
         {
-            if (!groups.TryGetValue(names[index], out List<int>? indexes))
-            {
-                groups[names[index]] = indexes = [];
-            }
-
-            indexes.Add(index);
+            return null;
         }
 
-        string[] groupNames = [.. names];
-        for (int first = 0; first < names.Length; first++)
+        if (systemLibrary && table.NameOf(libraryId, library: library) is { } tableName)
         {
-            List<int> indexes = groups[groupNames[first]];
-            if (indexes.Count < 2 || indexes[0] != first)
+            return new(CatalogKey.BaseModId, Name: tableName);
+        }
+
+        List<string> earlierNames = EarlierDerivedNames(table, library, systemLibrary: systemLibrary, earlierRows: earlierRows ?? []);
+        string name = DerivedName(table, position: libraryId, derivedName: derivedName, library: library, earlierNames: earlierNames);
+        return systemLibrary
+            ? new(CatalogKey.BaseModId, Name: name)
+            : modId?.Length > 0 ? new(modId, Name: name) : null;
+    }
+
+    private static List<string> EarlierDerivedNames(
+        MappingTable table,
+        string? library,
+        bool systemLibrary,
+        IReadOnlyList<(int Position, string DerivedName)> earlierRows)
+    {
+        List<string> names = [];
+        foreach ((int position, string derivedName) in earlierRows)
+        {
+            if (systemLibrary && table.NameOf(position, library: library) is not null)
             {
                 continue;
             }
 
-            foreach (int index in indexes)
-            {
-                if (suffixes[index].Length != 0)
-                {
-                    names[index] += $".{suffixes[index]}";
-                }
-            }
+            names.Add(DerivedName(table, position: position, derivedName: derivedName, library: library, earlierNames: names));
         }
+
+        return names;
+    }
+
+    private static string DerivedName(
+        MappingTable table,
+        int position,
+        string derivedName,
+        string? library,
+        IReadOnlyList<string> earlierNames)
+    {
+        string result = derivedName;
+        while (table.FindName(result, library: library) is not null || earlierNames.Contains(result, comparer: OrdinalTextComparer.Instance))
+        {
+            result += $".{position}";
+        }
+
+        return result;
     }
 
     private static string NonEmpty(string name, Type type) => name.Length != 0 ? name : ClassStem(type);

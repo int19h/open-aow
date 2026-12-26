@@ -45,13 +45,11 @@ public sealed class UnitReference
 
     public UnitReference Resolve(UnitResourceList units)
     {
-        if (Resource is null && KindKey is { } key && units.Find(key) is { } resource)
+        if ((Resource is null || !ReferenceEquals(Resource.Owner, units)) && KindKey is { } key && units.Find(key) is { } resource)
         {
             Resource = resource;
         }
 
         return this;
     }
-
-    public override int GetHashCode() => OriginalIndex;
 }

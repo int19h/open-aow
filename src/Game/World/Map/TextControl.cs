@@ -1,11 +1,8 @@
 // Translated from AoWE.pas.
 using System.Globalization;
 using Aow.Engine.Nodes;
-using Aow.Formats.Tree;
-
 using Aow.Game.Catalog;
 using Aow.Game.Magic;
-
 using Aow.Rtl;
 
 namespace Aow.Game.World.Map;
@@ -23,25 +20,25 @@ public sealed class TextControl(CustomNode? owner) : OwningNode(owner), IChildLi
 
     int IChildSink<TextControlItem>.AddChild(TextControlItem child) => AddChild(child);
 
-    public void RefreshKeys()
+    public CatalogKey KeyOf(TextControlItem item)
     {
-        for (int slot = 0; slot < Count; slot++)
+        int slot = FindChildIndex(item);
+        if (!ReferenceEquals(item.Owner, this) || slot < 0)
         {
-            if (this[slot] is { } item && item.AssignedStableKey is null)
+            throw new InvalidOperationException("A text item must have its place in the text catalog before its key is read.");
+        }
+
+        List<(int Position, string DerivedName)> earlierRows = [];
+        for (int index = 0; index < slot; index++)
+        {
+            if (this[index] is { } earlier)
             {
-                string name = CatalogMaps.Text.NameOf(item.Id) ?? CatalogName.ForText(item);
-                item.AssignStableKey(new(CatalogKey.BaseModId, Name: name));
+                earlierRows.Add((earlier.Id, CatalogName.ForText(earlier)));
             }
         }
-    }
 
-    public override void MainPersist(IPersister persister)
-    {
-        base.MainPersist(persister);
-        if (persister.Loading)
-        {
-            RefreshKeys();
-        }
+        string name = CatalogName.ForRow(CatalogMaps.Text, position: item.Id, derivedName: CatalogName.ForText(item), earlierRows: earlierRows);
+        return new(CatalogKey.BaseModId, Name: name);
     }
 
     // Structur.PAS:4419

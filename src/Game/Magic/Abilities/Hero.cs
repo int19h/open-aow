@@ -89,43 +89,21 @@ public partial class Hero : Troop, IPlayerListObserver, IEditorDropTarget
     public int LibraryId { get; set; }
     public string LibraryName { get; set; } = "";
 
-    private CatalogKey? AssignedLibraryKindKey { get; set; }
-
-    private bool _libraryKindKeyAssigned;
-
     /// <summary>The base or library-qualified hero key, or null when the hero has no library.</summary>
     public CatalogKey? LibraryKindKey
     {
         get
         {
-            if (!_libraryKindKeyAssigned)
-            {
-                AssignedLibraryKindKey = ComputeLibraryKindKey();
-                _libraryKindKeyAssigned = true;
-            }
-
-            return AssignedLibraryKindKey;
+            bool systemHero = Owner is HeroLibrary library
+                ? ReferenceEquals(library, GetEngine().GamePack.HeroLibraries.SystemLibrary)
+                : LibraryName is "" or "SystemLibrary";
+            string modId = Owner is HeroLibrary ownerLibrary ? ownerLibrary.LibraryName : LibraryName;
+            IReadOnlyList<(int Position, string DerivedName)> earlierRows = Owner is HeroLibrary ownerHeroes
+                ? [.. ownerHeroes.Heroes.TakeWhile(hero => !ReferenceEquals(hero, this)).Select(hero => (hero.LibraryId, CatalogName.ForLibraryHero(hero)))]
+                : [];
+            return CatalogName.ForLibraryEntry(CatalogMaps.HeroLibrary, libraryId: LibraryId, systemLibrary: systemHero,
+                modId: modId, derivedName: CatalogName.ForLibraryHero(this), earlierRows: earlierRows);
         }
-    }
-
-    private CatalogKey? ComputeLibraryKindKey()
-    {
-        if (LibraryId == -1)
-        {
-            return null;
-        }
-
-        bool systemHero = Owner is HeroLibrary library
-            ? ReferenceEquals(library, GetEngine().GamePack.HeroLibraries.SystemLibrary)
-            : LibraryName is "" or "SystemLibrary";
-        if (systemHero)
-        {
-            string name = CatalogMaps.HeroLibrary.NameOf(LibraryId) ?? CatalogName.ForLibraryHero(this);
-            return new(CatalogKey.BaseModId, Name: name);
-        }
-
-        string modId = Owner is HeroLibrary ownerLibrary ? ownerLibrary.LibraryName : LibraryName;
-        return modId.Length == 0 ? null : new CatalogKey(modId, Name: CatalogName.ForLibraryHero(this));
     }
 
     public bool Registered { get; set; }
@@ -255,7 +233,6 @@ public partial class Hero : Troop, IPlayerListObserver, IEditorDropTarget
         _usedSkillPoints = persister.Int32("UsedSkillPoints", value: _usedSkillPoints);
         if (persister.Loading)
         {
-            _ = LibraryKindKey;
             Loaded();
         }
     }

@@ -4,8 +4,6 @@ using Aow.Engine;
 using Aow.Engine.Collections;
 using Aow.Engine.Nodes;
 using Aow.Formats.Tree;
-
-using Aow.Game.Catalog;
 using Aow.Game.Draw.Images;
 using Aow.Game.Magic;
 using Aow.Game.Magic.Abilities;
@@ -37,24 +35,9 @@ public sealed class RaceResource(CustomNode? owner) : EngineResource(owner), IEn
 
     public string Name { get; private set; } = "";
 
-    internal CatalogKey? AssignedStableKey { get; private set; }
-
-    public CatalogKey StableKey
-    {
-        get
-        {
-            if (AssignedStableKey is not { } key)
-            {
-                string name = CatalogMaps.Races.NameOf(Owner?.FindChildIndex(this) ?? -1) ?? CatalogName.ForRace(this);
-                key = new(CatalogKey.BaseModId, Name: name);
-                AssignedStableKey = key;
-            }
-
-            return key;
-        }
-    }
-
-    internal void AssignStableKey(CatalogKey key) => AssignedStableKey ??= key;
+    public CatalogKey StableKey => Owner is RaceResourceList catalog
+        ? catalog.KeyOf(this)
+        : throw new InvalidOperationException("A race resource must have its place in the race catalog before its key is read.");
 
     public string RaceName { get; private set; } = "";
 

@@ -71,43 +71,21 @@ public sealed class Item : AbilityOwner, IOwned<ItemOwner>, IOwnedSink<ItemOwner
     public int LibraryId { get; set; }
     public string LibraryName { get; set; } = "";
 
-    private CatalogKey? AssignedKindKey { get; set; }
-
-    private bool _kindKeyAssigned;
-
     /// <summary>The base or library-qualified catalog key, or null when the item has no library.</summary>
     public CatalogKey? KindKey
     {
         get
         {
-            if (!_kindKeyAssigned)
-            {
-                AssignedKindKey = ComputeKindKey();
-                _kindKeyAssigned = true;
-            }
-
-            return AssignedKindKey;
+            bool systemItem = Owner is ItemLibrary library
+                ? ReferenceEquals(library, GetEngine().GamePack.ItemLibraries.SystemLibrary)
+                : LibraryName is "" or "SystemLibrary";
+            string modId = Owner is ItemLibrary ownerLibrary ? ownerLibrary.Name : LibraryName;
+            IReadOnlyList<(int Position, string DerivedName)> earlierRows = Owner is ItemLibrary ownerItems
+                ? [.. ownerItems.Items.TakeWhile(item => !ReferenceEquals(item, this)).Select(item => (item.LibraryId, CatalogName.ForItem(item)))]
+                : [];
+            return CatalogName.ForLibraryEntry(CatalogMaps.Items, libraryId: LibraryId, systemLibrary: systemItem, modId: modId, derivedName: CatalogName.ForItem(this),
+                library: "SystemLibrary", earlierRows: earlierRows);
         }
-    }
-
-    private CatalogKey? ComputeKindKey()
-    {
-        if (LibraryId == -1)
-        {
-            return null;
-        }
-
-        bool systemItem = Owner is ItemLibrary library
-            ? ReferenceEquals(library, GetEngine().GamePack.ItemLibraries.SystemLibrary)
-            : LibraryName is "" or "SystemLibrary";
-        if (systemItem)
-        {
-            string name = CatalogMaps.Items.NameOf(LibraryId, library: "SystemLibrary") ?? CatalogName.ForItem(this);
-            return new(CatalogKey.BaseModId, Name: name);
-        }
-
-        string modId = Owner is ItemLibrary ownerLibrary ? ownerLibrary.Name : LibraryName;
-        return modId.Length == 0 ? null : new CatalogKey(modId, Name: CatalogName.ForItem(this));
     }
 
     private int _obtainValue;
@@ -229,11 +207,6 @@ public sealed class Item : AbilityOwner, IOwned<ItemOwner>, IOwnedSink<ItemOwner
         if (!translating)
         {
             LibraryName = persister.String("LibraryName", value: LibraryName);
-        }
-
-        if (persister.Loading)
-        {
-            _ = KindKey;
         }
     }
 

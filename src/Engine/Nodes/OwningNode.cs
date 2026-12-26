@@ -61,6 +61,8 @@ public class OwningNode : CustomNode
                 index -= 1;
             }
         }
+
+        ChildrenChanged();
     }
 
     // Engine.pas:2866
@@ -91,6 +93,8 @@ public class OwningNode : CustomNode
         {
             _children.List[index] = child;
         }
+
+        ChildrenChanged();
     }
 
     // Engine.pas:2879. The base constructor and the disposal of a half-built node ask for the count before the list exists.
@@ -111,6 +115,8 @@ public class OwningNode : CustomNode
                 }
             }
         }
+
+        ChildrenChanged();
     }
 
     // Engine.pas:2884. Reads _children.List[i] (non-owned) and _children[i] (owned), skipping null
@@ -183,9 +189,12 @@ public class OwningNode : CustomNode
         }
         else
         {
-            return _children.Remove(child);
+            result = _children.Remove(child);
+            ChildrenChanged();
+            return result;
         }
 
+        ChildrenChanged();
         return result;
     }
 
@@ -194,6 +203,7 @@ public class OwningNode : CustomNode
     {
         CheckChild(child);
         _ = _children.Add(child);
+        ChildrenChanged();
         return _children.Count - 1;
     }
 
@@ -203,6 +213,7 @@ public class OwningNode : CustomNode
     {
         CheckChild(child);
         _children.Insert(index, item: child);
+        ChildrenChanged();
     }
 
     // Engine.pas:2998
@@ -218,6 +229,7 @@ public class OwningNode : CustomNode
         base.Dispose();
         // A failed construction disposes the half-built node, which has no list when the base constructor failed.
         _children?.Dispose();
+        ChildrenChanged();
     }
 
     // Engine.pas:3022
@@ -231,6 +243,8 @@ public class OwningNode : CustomNode
                 child.Dispose();
             }
         }
+
+        ChildrenChanged();
     }
 
     // The child in slot index, with the range check of TList.Get. GetChild reads the slot without it.
@@ -245,40 +259,83 @@ public class OwningNode : CustomNode
 
     // The members below reorder or drop child slots as the original's direct writes of FChildren
     // do: no change notification, no reference count, no release.
-    public void SortChildren(Comparison<EngineObject?> compare) => _children.Sort(compare);
+    public void SortChildren(Comparison<EngineObject?> compare)
+    {
+        _children.Sort(compare);
+        ChildrenChanged();
+    }
 
     // Keeps the order of equal children.
-    public void SortChildrenStable(Comparison<EngineObject?> compare) => _children.SortStable(compare);
+    public void SortChildrenStable(Comparison<EngineObject?> compare)
+    {
+        _children.SortStable(compare);
+        ChildrenChanged();
+    }
 
     // The same sorts with a comparer of the child type a typed list admits. The lists that sort this
     // way hold no empty slot, so their comparers take none.
     public void SortChildren<T>(Comparison<T> compare)
-        where T : EngineObject => _children.Sort(compare!);
+        where T : EngineObject
+    {
+        _children.Sort(compare!);
+        ChildrenChanged();
+    }
 
     public void SortChildrenStable<T>(Comparison<T> compare)
-        where T : EngineObject => _children.SortStable(compare!);
+        where T : EngineObject
+    {
+        _children.SortStable(compare!);
+        ChildrenChanged();
+    }
 
-    public void MoveChild(int current, int target) => _children.Move(current, target: target);
+    public void MoveChild(int current, int target)
+    {
+        _children.Move(current, target: target);
+        ChildrenChanged();
+    }
 
-    public void ExchangeChildren(int first, int second) => _children.Exchange(first, second: second);
+    public void ExchangeChildren(int first, int second)
+    {
+        _children.Exchange(first, second: second);
+        ChildrenChanged();
+    }
 
     // Removes the first slot that holds the child and returns its index, or -1.
-    public int DropChild(EngineObject? child) => _children.Remove(child);
+    public int DropChild(EngineObject? child)
+    {
+        int result = _children.Remove(child);
+        ChildrenChanged();
+        return result;
+    }
 
-    protected void DeleteChildAt(int index) => _children.Delete(index);
+    protected void DeleteChildAt(int index)
+    {
+        _children.Delete(index);
+        ChildrenChanged();
+    }
 
     // Removes the empty slots.
-    protected void PackChildren() => _children.Pack();
+    protected void PackChildren()
+    {
+        _children.Pack();
+        ChildrenChanged();
+    }
 
     // Drops every slot without disposing or releasing a child.
-    public void ClearChildren() => _children.Clear();
+    public void ClearChildren()
+    {
+        _children.Clear();
+        ChildrenChanged();
+    }
 
     // Appends the child after the check AddChild makes, for an AddChild override that keeps its
     // own bookkeeping.
     protected int AppendChild(EngineObject? child)
     {
         CheckChild(child);
-        return _children.Add(child);
+        int result = _children.Add(child);
+        ChildrenChanged();
+        return result;
     }
 
     // Writes the child into slot index after the check, padding the slots before it with empty
@@ -292,5 +349,10 @@ public class OwningNode : CustomNode
         }
 
         _children.List[index] = child;
+        ChildrenChanged();
+    }
+
+    protected virtual void ChildrenChanged()
+    {
     }
 }

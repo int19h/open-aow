@@ -1,4 +1,6 @@
+using System.Reflection;
 using Aow.Engine;
+using Aow.Engine.Nodes;
 using Aow.Formats;
 using Aow.Game.Catalog;
 using Aow.Game.Draw.Images;
@@ -184,7 +186,7 @@ public sealed class MappingTableTests
         List<(UnitResource Resource, int Slot)> unitRows = NonNullRows(pack.UnitResources.Count,
             get: index => pack.UnitResources[index]);
         UnitResource[] units = [.. unitRows.Select(row => row.Resource)];
-        IReadOnlyList<string> unitNames = CatalogName.ForUnits(units, findRace: pack.RaceResources.FindRaceResource);
+        IReadOnlyList<string> unitNames = CatalogNameGenerator.ForUnits(units, findRace: pack.RaceResources.FindRaceResource);
         AssertInstalledRows(CatalogMaps.Units,
             expected: unitRows.Select((row, index) => (unitNames[index], row.Slot)).ToArray());
         for (int index = 0; index < units.Length; index++)
@@ -196,7 +198,7 @@ public sealed class MappingTableTests
             get: index => pack.HeroResources[index]);
 
         HeroResource[] heroes = [.. heroRows.Select(row => row.Resource)];
-        IReadOnlyList<string> heroNames = CatalogName.ForHeroResources(heroes, findRace: pack.RaceResources.FindRaceResource);
+        IReadOnlyList<string> heroNames = CatalogNameGenerator.ForHeroResources(heroes, findRace: pack.RaceResources.FindRaceResource);
         AssertInstalledRows(CatalogMaps.Heroes,
             expected: heroRows.Select((row, index) => (heroNames[index], row.Slot)).ToArray());
         for (int index = 0; index < heroes.Length; index++)
@@ -261,14 +263,14 @@ public sealed class MappingTableTests
     {
         using UnitResourceList catalog = new(null) { Holder = EngineFixture.Engine };
         using UnitResource baseResource = new(null) { Holder = EngineFixture.Engine };
-        catalog.SetChild(0, child: baseResource);
+        baseResource.SetArrayOwner(catalog, index: 0);
         catalog.RefreshKeys();
         CatalogKey baseKey = baseResource.StableKey;
         Assert.Equal("Human.Archer", baseKey.Name);
 
         using UnitResource customResource = new(null) { Holder = EngineFixture.Engine };
         RenameStoredName(customResource, value: "Custom Unit");
-        catalog.SetChild(237, child: customResource);
+        customResource.SetArrayOwner(catalog, index: 262);
         CatalogKey customKey = customResource.StableKey;
         Assert.Equal("CustomUnit", customKey.Name);
         Assert.Same(customResource, catalog.Find(customKey));
@@ -280,6 +282,149 @@ public sealed class MappingTableTests
         Assert.Same(customResource, reference.Resource);
         Assert.Same(reference, reference.Resolve(catalog));
         Assert.Same(customResource, reference.Resource);
+
+        using UnitResource secondCustom = new(null) { Holder = EngineFixture.Engine };
+        RenameStoredName(secondCustom, value: "Custom Unit");
+        secondCustom.SetArrayOwner(catalog, index: 263);
+        Assert.Equal("CustomUnit.263", secondCustom.StableKey.Name);
+        Assert.Equal("CustomUnit", customResource.StableKey.Name);
+
+        using UnitResource tableCollision = new(null) { Holder = EngineFixture.Engine };
+        RenameStoredName(tableCollision, value: "Human");
+        typeof(UnitResource).GetProperty("Nickname")!.SetValue(tableCollision, value: "Archer");
+        tableCollision.SetArrayOwner(catalog, index: 264);
+        Assert.Equal("Human.Archer.264", tableCollision.StableKey.Name);
+    }
+
+    [Fact]
+    public void UnitLookupTracksAddInsertSetAndRemove()
+    {
+        WithUnitRows((catalog, first, second) =>
+        {
+            Assert.Same(first, catalog.Find(BaseKey("Human.Archer")));
+            Assert.Same(second, catalog.Find(BaseKey("Human.Priest")));
+
+            using UnitResource inserted = new(null) { Holder = EngineFixture.Engine };
+            catalog.InsertChild(1, child: inserted);
+            inserted.SetOwnerWithoutNotify(catalog);
+            Assert.Equal("Human.Priest", inserted.StableKey.Name);
+            Assert.Same(inserted, catalog.Find(BaseKey("Human.Priest")));
+            Assert.Same(second, catalog.Find(BaseKey("Human.MediumCavalry")));
+
+            _ = catalog.RemoveChild(second);
+            Assert.Null(catalog.Find(BaseKey("Human.MediumCavalry")));
+        });
+    }
+
+    [Fact]
+    public void UnitLookupTracksMoveExchangeSortPackClearAndRowDisposal()
+    {
+        WithUnitRows((catalog, first, second) =>
+        {
+            catalog.MoveChild(0, target: 1);
+            Assert.Equal("Human.Priest", first.StableKey.Name);
+            Assert.Equal("Human.Archer", second.StableKey.Name);
+
+            catalog.ExchangeChildren(0, second: 1);
+            Assert.Same(first, catalog.Find(BaseKey("Human.Archer")));
+            Assert.Same(second, catalog.Find(BaseKey("Human.Priest")));
+
+            catalog.SortChildren((left, right) => ReferenceEquals(left, first) ? 1 : ReferenceEquals(right, first) ? -1 : 0);
+            Assert.Equal("Human.Priest", first.StableKey.Name);
+            Assert.Equal("Human.Archer", second.StableKey.Name);
+        });
+
+        WithUnitRows((catalog, first, second) =>
+        {
+            using UnitResource third = new(null) { Holder = EngineFixture.Engine };
+            third.SetArrayOwner(catalog, index: 2);
+            catalog.SetChild(1, child: null);
+            _ = typeof(OwningNode).GetMethod("PackChildren", bindingAttr: BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(catalog, parameters: null);
+            Assert.Equal("Human.Priest", third.StableKey.Name);
+            Assert.Same(third, catalog.Find(BaseKey("Human.Priest")));
+        });
+
+        WithUnitRows((catalog, first, second) =>
+        {
+            second.Dispose();
+            Assert.Null(catalog.Find(BaseKey("Human.Priest")));
+            catalog.ClearChildren();
+            Assert.Equal(0, catalog.Count);
+            Assert.Null(catalog.Find(BaseKey("Human.Archer")));
+        });
+
+        WithUnitRows((catalog, first, second) =>
+        {
+            catalog.Clear();
+            Assert.Equal(0, catalog.Count);
+            Assert.Null(catalog.Find(BaseKey("Human.Archer")));
+        });
+    }
+
+    [Fact]
+    public void UnitReferenceReacquiresAResourceFromTheAskedList()
+    {
+        WithUnitRows((catalog, first, second) =>
+        {
+            UnitReference reference = new(BaseKey("Human.Priest"), resource: null);
+            Assert.Same(second, reference.Resolve(catalog).Resource);
+            WithUnitRows((otherCatalog, otherFirst, otherSecond) =>
+            {
+                Assert.Same(otherSecond, reference.Resolve(otherCatalog).Resource);
+                otherSecond.Dispose();
+                using UnitResource replacement = new(null) { Holder = EngineFixture.Engine };
+                replacement.SetArrayOwner(otherCatalog, index: 1);
+                Assert.Same(replacement, reference.Resolve(otherCatalog).Resource);
+                Assert.Same(reference, reference.Resolve(otherCatalog));
+            });
+        });
+    }
+
+    [Fact]
+    public void DerivedHeroResourceNamesUseTheirSlotsOnCollisions()
+    {
+        using HeroResourceList catalog = new(null) { Holder = EngineFixture.Engine };
+        using HeroResource first = new(catalog) { Holder = EngineFixture.Engine, Name = "Custom hero" };
+        first.SetArrayOwner(catalog, index: 48);
+        using HeroResource second = new(catalog) { Holder = EngineFixture.Engine, Name = "Custom hero" };
+        second.SetArrayOwner(catalog, index: 49);
+        Assert.Equal("CustomHero", first.StableKey.Name);
+        Assert.Equal("CustomHero.49", second.StableKey.Name);
+
+        Assert.Equal("Human.Hero.50", CatalogName.ForRow(CatalogMaps.Heroes, position: 50, derivedName: "Human.Hero"));
+    }
+
+    [Fact]
+    public void DetachedResourceKeysFailWithAClearError()
+    {
+        using UnitResource unit = new(null) { Holder = EngineFixture.Engine };
+        using RaceResource race = new(null) { Holder = EngineFixture.Engine };
+        using HeroResource hero = new(null) { Holder = EngineFixture.Engine };
+        using TextControlItem text = new(null) { Holder = EngineFixture.Engine };
+        Assert.Contains("place", Assert.Throws<InvalidOperationException>(() => unit.StableKey).Message);
+        Assert.Contains("place", Assert.Throws<InvalidOperationException>(() => race.StableKey).Message);
+        Assert.Contains("place", Assert.Throws<InvalidOperationException>(() => hero.StableKey).Message);
+        Assert.Contains("place", Assert.Throws<InvalidOperationException>(() => text.StableKey).Message);
+    }
+
+    private static CatalogKey BaseKey(string name) => new(CatalogKey.BaseModId, Name: name);
+
+    private static void WithUnitRows(Action<UnitResourceList, UnitResource, UnitResource> check)
+    {
+        UnitResourceList catalog = new(null) { Holder = EngineFixture.Engine };
+        UnitResource first = new(catalog) { Holder = EngineFixture.Engine };
+        UnitResource second = new(catalog) { Holder = EngineFixture.Engine };
+        try
+        {
+            catalog.RefreshKeys();
+            check(catalog, first, second);
+        }
+        finally
+        {
+            catalog.Dispose();
+            first.Dispose();
+            second.Dispose();
+        }
     }
 
     private static void RenameStoredName<T>(T instance, string value) where T : class

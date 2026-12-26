@@ -3,8 +3,6 @@ using Aow.Engine;
 using Aow.Engine.Collections;
 using Aow.Engine.Nodes;
 using Aow.Formats.Tree;
-
-using Aow.Game.Catalog;
 using Aow.Game.Draw;
 using Aow.Game.Magic;
 using Aow.Game.Magic.Abilities;
@@ -54,31 +52,9 @@ public class UnitResource : TroopResource, IStableOrdered<CatalogKey>
     public string Name { get; private set; } = "";
     public string Nickname { get; private set; } = "";
 
-    internal CatalogKey? AssignedStableKey { get; private set; }
-
-    public CatalogKey StableKey
-    {
-        get
-        {
-            if (AssignedStableKey is not { } key)
-            {
-                if (Owner is UnitResourceList catalog)
-                {
-                    catalog.RefreshKeys();
-                    key = AssignedStableKey!.Value;
-                }
-                else
-                {
-                    key = new(CatalogKey.BaseModId, Name: CatalogName.ForUnit(this));
-                    AssignedStableKey = key;
-                }
-            }
-
-            return key;
-        }
-    }
-
-    internal void AssignStableKey(CatalogKey key) => AssignedStableKey ??= key;
+    public CatalogKey StableKey => Owner is UnitResourceList catalog
+        ? catalog.KeyOf(this)
+        : throw new InvalidOperationException("A unit resource must have its place in the unit catalog before its key is read.");
 
     public Alignment Alignment { get; private set; }
     public int Attack { get; set; }

@@ -3,8 +3,6 @@ using Aow.Engine;
 using Aow.Engine.Collections;
 using Aow.Engine.Nodes;
 using Aow.Formats.Tree;
-
-using Aow.Game.Catalog;
 using Aow.Game.Magic;
 
 using Aow.Rtl;
@@ -23,24 +21,9 @@ public sealed class TextControlItem(CustomNode? owner) : EngineObject(owner), IS
 
     public string Name { get; set; } = "";
 
-    internal CatalogKey? AssignedStableKey { get; private set; }
-
-    public CatalogKey StableKey
-    {
-        get
-        {
-            if (AssignedStableKey is not { } key)
-            {
-                string name = CatalogMaps.Text.NameOf(Id) ?? CatalogName.ForText(this);
-                key = new(CatalogKey.BaseModId, Name: name);
-                AssignedStableKey = key;
-            }
-
-            return key;
-        }
-    }
-
-    internal void AssignStableKey(CatalogKey key) => AssignedStableKey ??= key;
+    public CatalogKey StableKey => Owner is TextControl catalog
+        ? catalog.KeyOf(this)
+        : throw new InvalidOperationException("A text item must have its place in the text catalog before its key is read.");
 
     // Structur.PAS:4400
     public override void Dispose() => base.Dispose();
