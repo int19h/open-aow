@@ -7052,9 +7052,9 @@
             "SpellTokenEvent.EventSourceId": 0,
             "SpellTokenEvent.EventSpellId": 0,
             "SummonSpellTokenEvent.UnitIndices": {
-              "$type": "Aow.Game.Units.UnitIndexList",
-              "UnitIndexList.Default": -1,
-              "UnitIndexList.Items": []
+              "$type": "Aow.Game.Units.UnitReferenceList",
+              "UnitReferenceList.Default": -1,
+              "UnitReferenceList.Items": []
             },
             "TokenEvent.RefCount": 1,
             "TokenEvent.TokenCounter": -1
@@ -7087,9 +7087,9 @@
             "SpellTokenEvent.EventSourceId": 0,
             "SpellTokenEvent.EventSpellId": 0,
             "SummonSpellTokenEvent.UnitIndices": {
-              "$type": "Aow.Game.Units.UnitIndexList",
-              "UnitIndexList.Default": -1,
-              "UnitIndexList.Items": []
+              "$type": "Aow.Game.Units.UnitReferenceList",
+              "UnitReferenceList.Default": -1,
+              "UnitReferenceList.Items": []
             },
             "TokenEvent.RefCount": 1,
             "TokenEvent.TokenCounter": -1
@@ -7109,9 +7109,9 @@
               "SpellTokenEvent.EventSourceId": 0,
               "SpellTokenEvent.EventSpellId": 0,
               "SummonSpellTokenEvent.UnitIndices": {
-                "$type": "Aow.Game.Units.UnitIndexList",
-                "UnitIndexList.Default": -1,
-                "UnitIndexList.Items": []
+                "$type": "Aow.Game.Units.UnitReferenceList",
+                "UnitReferenceList.Default": -1,
+                "UnitReferenceList.Items": []
               },
               "TokenEvent.RefCount": 1,
               "TokenEvent.TokenCounter": -1

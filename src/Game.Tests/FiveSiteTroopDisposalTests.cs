@@ -5142,7 +5142,7 @@ public sealed class FiveSiteTroopDisposalTests
         world.Map.UnitDestroyed += OnUnitDestroyed;
         SummonSpellTokenEvent spell = new(null) { Holder = EngineFixture.Engine };
         spell.Initialize(SpellId.DispelMagic, playerIndex: PlayerId.Player2, sourceId: caster.UnitId, mana: 0);
-        spell.UnitIndices.Items.Add(0);
+        spell.UnitIndices.Items.Add(new UnitReference(EngineFixture.Engine.GamePack.UnitResources.GetUnitResource(0)));
         try
         {
             _ = spell.Process(caster, executeCount: 0);
@@ -5198,7 +5198,7 @@ public sealed class FiveSiteTroopDisposalTests
         world.Map.UnitDestroyed += OnUnitDestroyed;
         SummonSpellTokenEvent spell = new(null) { Holder = EngineFixture.Engine };
         spell.Initialize(SpellId.DispelMagic, playerIndex: PlayerId.Player2, sourceId: caster.UnitId, mana: 0);
-        spell.UnitIndices.Items.Add(0);
+        spell.UnitIndices.Items.Add(new UnitReference(EngineFixture.Engine.GamePack.UnitResources.GetUnitResource(0)));
         try
         {
             _ = spell.Process(caster, executeCount: 0);

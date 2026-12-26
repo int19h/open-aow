@@ -5,7 +5,6 @@ using Aow.Formats.Tree;
 using Aow.Game.AI.Groups;
 using Aow.Game.Combat;
 using Aow.Game.Events;
-using Aow.Game.Magic;
 using Aow.Game.Magic.Abilities;
 using Aow.Game.Magic.Spells;
 using Aow.Game.Session;
@@ -81,7 +80,6 @@ public sealed class IdPersistenceTests
             RoundTrip(GroupId.FromOriginal(stored), width: IdWidth.Int32);
             RoundTripRequired(ItemId.FromInt32(stored), width: IdWidth.Int32);
             RoundTrip(StructureId.FromOriginal(stored), width: IdWidth.Int32);
-            RoundTrip(EnchantmentId.FromOriginal(stored), width: IdWidth.Int32);
             RoundTrip(EventLogId.FromOriginal(stored), width: IdWidth.Int32);
             RoundTrip(LibraryId.FromOriginal(stored), width: IdWidth.Int32);
             RoundTrip(ScenarioId.FromOriginal(stored), width: IdWidth.Int32);

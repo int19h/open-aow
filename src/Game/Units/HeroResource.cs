@@ -1,13 +1,16 @@
 // Translated from AoWE.pas.
+using Aow.Engine.Collections;
 using Aow.Engine.Nodes;
 using Aow.Formats.Tree;
 
+using Aow.Game.Catalog;
+using Aow.Game.Magic;
 using Aow.Game.Magic.Abilities;
 
 namespace Aow.Game.Units;
 
 // Race. HeroType. Name. Alignment. Hidden. base statistics. Abilities. FaceIndex
-public class HeroResource : TroopResource
+public class HeroResource : TroopResource, IStableOrdered<CatalogKey>
 {
     public new const int ClassId = 131_633;
 
@@ -24,6 +27,9 @@ public class HeroResource : TroopResource
     }
 
     public string Name { get; set; } = "";
+
+    public CatalogKey StableKey => new(CatalogKey.BaseModId, Name: CatalogName.ForHeroResourceEntry(this));
+
     public int Race { get; private set; }
     public HeroType HeroType { get; set; }
     public Alignment Alignment { get; private set; }

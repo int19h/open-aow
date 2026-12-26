@@ -7,6 +7,7 @@ using Aow.Engine.Collections;
 using Aow.Engine.Nodes;
 using Aow.Formats.Tree;
 using Aow.Game.AI.Groups;
+using Aow.Game.Catalog;
 using Aow.Game.Combat;
 using Aow.Game.Commands;
 using Aow.Game.Draw;
@@ -87,6 +88,8 @@ public partial class Hero : Troop, IPlayerListObserver, IEditorDropTarget
     public int CastingProgress { get; private set; }
     public int LibraryId { get; set; }
     public string LibraryName { get; set; } = "";
+
+    public CatalogKey LibraryKindKey => new(CatalogKey.BaseModId, Name: CatalogName.ForLibraryHero(this));
 
     public bool Registered { get; set; }
 

@@ -1,5 +1,6 @@
 // Translated from AoWE.pas.
 using Aow.Engine.Nodes;
+using Aow.Game.Magic;
 
 namespace Aow.Game.Units;
 
@@ -23,6 +24,19 @@ public sealed class UnitResourceList : ResourceCollection, IChildList<UnitResour
 
     /// <summary>The resource under the index, or null when the game set has none.</summary>
     public UnitResource? GetUnitResourceOrNull(int index) => GetUnitResource(index);
+
+    public UnitResource? Find(CatalogKey key)
+    {
+        foreach (UnitResource resource in (IEnumerable<UnitResource>)this)
+        {
+            if (resource is not null && resource.StableKey.Equals(key))
+            {
+                return resource;
+            }
+        }
+
+        return null;
+    }
 
     System.Collections.IEnumerator System.Collections.IEnumerable.GetEnumerator() => ((IEnumerable<UnitResource>)this).GetEnumerator();
 }

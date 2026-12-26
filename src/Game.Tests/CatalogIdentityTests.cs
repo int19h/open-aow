@@ -182,12 +182,10 @@ public sealed class CatalogIdentityTests
         using Item second = new(null) { Holder = EngineFixture.Engine, LibraryName = "Arms", LibraryId = 3 };
         Assert.Equal(first.KindKey, second.KindKey);
         Assert.Equal(first.KindKey.GetHashCode(), second.KindKey.GetHashCode());
-        Assert.Equal(3, first.KindKey.GetHashCode());
         Assert.NotSame(first, second);
         Assert.False(first.Equals(second));
-        ItemKindKey otherName = new("Other", LibraryId: 3);
+        CatalogKey otherName = new(CatalogKey.BaseModId, Name: "Other");
         Assert.NotEqual(first.KindKey, otherName);
-        Assert.Equal(first.KindKey.GetHashCode(), otherName.GetHashCode());
     }
 
     [Fact]
@@ -195,20 +193,21 @@ public sealed class CatalogIdentityTests
     {
         ItemLibraryManager manager = EngineFixture.Engine.GamePack.ItemLibraries;
         using ItemLibrary library = new(manager.Libraries) { Name = "FoldRelics" };
-        Item template = new(null) { Holder = EngineFixture.Engine, LibraryName = "FoldArms", Name = "Moved template" };
+        Item template = new(null) { Holder = EngineFixture.Engine, LibraryName = "FoldArms", OwnerName = "Moved template", Name = "Moved template" };
         template.SetOwner(library);
         template.DisposeIfUnheld();
         Assert.NotEqual(library.Name, template.LibraryName);
 
         Assert.Same(template, manager.FindItem("FoldRelics", libraryId: template.LibraryId));
         Assert.Same(template, manager.FindItem("foldrelics", libraryId: template.LibraryId));
-        Assert.Same(template, manager.FindItem(new ItemKindKey("FoldRelics", LibraryId: template.LibraryId)));
+        Assert.Same(template, manager.FindItem(new CatalogKey(CatalogKey.BaseModId, Name: "MovedTemplate")));
 
         Item worldItem = new(null)
         {
             Holder = EngineFixture.Engine,
             LibraryName = "FoldRelics",
             LibraryId = template.LibraryId,
+            OwnerName = "Moved template",
             Name = "Stale copy"
         };
         worldItem.UpdateFromLibrary();

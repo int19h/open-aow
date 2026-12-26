@@ -16,7 +16,7 @@ public class SummonSpell : Spell
 {
 
     public int AIBasePriority { get; protected init; }
-    public UnitIndexList UnitIndices { get; }
+    public UnitReferenceList UnitIndices { get; }
 
     // SummonSpells.pas:249
     public override void Dispose() => base.Dispose();
@@ -24,7 +24,7 @@ public class SummonSpell : Spell
     // SummonSpells.pas:241
     public SummonSpell(CustomNode? owner, EngineObject holder, SpellId spellId) : base(owner, holder: holder, spellId: spellId)
     {
-        UnitIndices = new UnitIndexList();
+        UnitIndices = new UnitReferenceList();
         SpellType = SpellType.Global;
         AIBasePriority = -1;
     }
@@ -103,13 +103,19 @@ public class SummonSpell : Spell
         }
     }
 
+    protected UnitReference GetUnitReference(string name)
+    {
+        CatalogKey key = new(CatalogKey.BaseModId, Name: name);
+        return new UnitReference(key, resource: GetEngine().GamePack.UnitResources.Find(key));
+    }
+
     // SummonSpells.pas:261
     public virtual void SetupSummonSpellTokenEvent(SummonSpellTokenEvent tokenEvent)
     {
         int random = GetEngine().Random.Next(UnitIndices.Count);
         // A spell without units draws Random(0), which is 0, and reads the list default past the end, -1 unless a load stored another.
-        int unitIndex = UnitIndices.GetUnitIndex(random);
-        tokenEvent.UnitIndices.Items.Add(unitIndex);
+        UnitReference unit = UnitIndices.GetUnit(random);
+        tokenEvent.UnitIndices.Items.Add(unit);
     }
 
     // SummonSpells.pas:283
@@ -118,8 +124,8 @@ public class SummonSpell : Spell
         get
         {
             // A spell without units reads the list default past the end, -1 unless a load stored another.
-            int unitIndex = UnitIndices.GetUnitIndex(0);
-            return GetEngine().GamePack.AbilityControl.GetAbility<SummonedAbility>(AbilityId.Summoned).UnitIndexToAIUpkeepPriority(unitIndex);
+            UnitReference unit = UnitIndices.GetUnit(0).Resolve(GetEngine().GamePack.UnitResources);
+            return GetEngine().GamePack.AbilityControl.GetAbility<SummonedAbility>(AbilityId.Summoned).UnitToAIUpkeepPriority(unit.Resource!);
         }
     }
 

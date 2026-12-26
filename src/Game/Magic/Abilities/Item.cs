@@ -4,6 +4,7 @@ using Aow.Engine;
 using Aow.Engine.Nodes;
 using Aow.Formats.Tree;
 using Aow.Game.Audio;
+using Aow.Game.Catalog;
 using Aow.Game.Combat;
 using Aow.Game.Commands;
 using Aow.Game.Draw;
@@ -70,8 +71,8 @@ public sealed class Item : AbilityOwner, IOwned<ItemOwner>, IOwnedSink<ItemOwner
     public int LibraryId { get; set; }
     public string LibraryName { get; set; } = "";
 
-    /// <summary>The library name and id this item names, as <see cref="ItemLibraryManager.FindItem(ItemKindKey)"/> takes them.</summary>
-    public ItemKindKey KindKey => new(LibraryName, LibraryId: LibraryId);
+    /// <summary>The catalog name of this item kind. The original library id stays format state.</summary>
+    public CatalogKey KindKey => new(CatalogKey.BaseModId, Name: CatalogName.ForItem(this));
 
     private int _obtainValue;
 

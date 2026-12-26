@@ -4,6 +4,7 @@ using Aow.Engine.Nodes;
 using Aow.Formats;
 using Aow.Formats.Tree;
 
+using Aow.Game.Magic;
 using Aow.Game.Magic.Abilities;
 
 using Aow.Game.Saves;
@@ -156,16 +157,30 @@ public sealed class ItemLibraryManager : EngineObject
     // Army.PAS:5054
     public int IndexOfLibrary(ItemLibrary itemLibrary) => Libraries.IndexOfChild(itemLibrary);
 
-    // Army.PAS:5059
-    public Item? FindItem(string libraryName, int libraryId) => FindItem(new ItemKindKey(libraryName, LibraryId: libraryId));
-
-    // The name half selects the library through the case-insensitive name index. Inside that library
-    // the template is matched by LibraryId alone, because the name stored on a template is not kept
-    // equal to the name of the library that holds it.
-    public Item? FindItem(ItemKindKey kindKey)
+    // Army.PAS:5059. The original address selects a library case-insensitively, then its library id.
+    public Item? FindItem(string libraryName, int libraryId)
     {
-        int index = IndexOfLibraryName(kindKey.LibraryName);
-        return index != -1 ? Libraries.GetChild<ItemLibrary>(index).FindLibraryId(kindKey.LibraryId) : null;
+        int index = IndexOfLibraryName(libraryName);
+        return index != -1 ? Libraries.GetChild<ItemLibrary>(index).FindLibraryId(libraryId) : null;
+    }
+
+    // A catalog name selects the item kind. Original library names and ids stay at the format boundary.
+    public Item? FindItem(CatalogKey kindKey)
+    {
+        for (int libraryIndex = 0; libraryIndex < Libraries.Count; libraryIndex++)
+        {
+            ItemLibrary library = Libraries.GetChild<ItemLibrary>(libraryIndex);
+            for (int itemIndex = 0; itemIndex < library.Items.Count; itemIndex++)
+            {
+                Item item = library.Items[itemIndex];
+                if (item.KindKey.Equals(kindKey))
+                {
+                    return item;
+                }
+            }
+        }
+
+        return null;
     }
 
     // Army.PAS:5068
