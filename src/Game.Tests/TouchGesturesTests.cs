@@ -17,7 +17,7 @@ public sealed class TouchGesturesTests
     {
         Tap(1000);
         Assert.Equal("move 200,100|down Left 200,100", _recorder.Take());
-        _touch.Advance(1090, s_viewport, sink: _recorder);
+        Pump(_touch, milliseconds: 1090, s_viewport, sink: _recorder);
         Assert.Equal("up Left 200,100", _recorder.Take());
         Assert.Equal((401f, 261f), _touch.Pointer);
     }
@@ -27,13 +27,13 @@ public sealed class TouchGesturesTests
     {
         _touch.Down(finger: 7, milliseconds: 1000, x: 401, y: 261, s_viewport, sink: _recorder);
         _touch.Move(finger: 7, x: 410, y: 265, s_viewport, sink: _recorder);
-        _touch.Advance(1449, s_viewport, sink: _recorder);
+        Pump(_touch, milliseconds: 1449, s_viewport, sink: _recorder);
         Assert.Equal("move 200,100", _recorder.Take());
-        _touch.Advance(1450, s_viewport, sink: _recorder);
-        _touch.Advance(1480, s_viewport, sink: _recorder);
+        Pump(_touch, milliseconds: 1450, s_viewport, sink: _recorder);
+        Pump(_touch, milliseconds: 1480, s_viewport, sink: _recorder);
         Assert.Equal("down Right 200,100", _recorder.Take());
         _touch.Up(finger: 7, milliseconds: 2000, s_viewport, sink: _recorder);
-        _touch.Advance(2030, s_viewport, sink: _recorder);
+        Pump(_touch, milliseconds: 2030, s_viewport, sink: _recorder);
         Assert.Equal("up Right 200,100", _recorder.Take());
     }
 
@@ -42,7 +42,7 @@ public sealed class TouchGesturesTests
     {
         _touch.Down(finger: 7, milliseconds: 1000, x: 401, y: 261, s_viewport, sink: _recorder);
         _touch.Move(finger: 7, x: 601, y: 361, s_viewport, sink: _recorder);
-        _touch.Advance(3000, s_viewport, sink: _recorder);
+        Pump(_touch, milliseconds: 3000, s_viewport, sink: _recorder);
         _touch.Up(finger: 7, milliseconds: 3100, s_viewport, sink: _recorder);
         Assert.Equal("move 200,100|down Left 200,100|move 300,150|up Left 300,150", _recorder.Take());
     }
@@ -51,11 +51,11 @@ public sealed class TouchGesturesTests
     public void TwoNearbyTapsAreADoubleClick()
     {
         Tap(1000);
-        _touch.Advance(1090, s_viewport, sink: _recorder);
+        Pump(_touch, milliseconds: 1090, s_viewport, sink: _recorder);
         _ = _recorder.Take();
         Tap(1300, x: 440, y: 290);
-        Assert.Equal("move 220,115|double|down Left 200,100", _recorder.Take());
-        _touch.Advance(1390, s_viewport, sink: _recorder);
+        Assert.Equal("move 220,115|move 200,100|double 200,100|down Left 200,100", _recorder.Take());
+        Pump(_touch, milliseconds: 1390, s_viewport, sink: _recorder);
         _ = _recorder.Take();
         Tap(2500, x: 440, y: 290);
         Assert.Equal("move 220,115|down Left 220,115", _recorder.Take());
@@ -63,6 +63,7 @@ public sealed class TouchGesturesTests
 
     // Issue 721. A second tap inside the double-tap radius clicks where the first tap was.
     // Travel is measured from where this finger came down, so one more pixel stays a tap.
+    // The double token is the place the receiver holds when that click arrives.
     [Theory]
     [InlineData(1f, FingerDragTarget.Map)]
     [InlineData(1f, FingerDragTarget.List)]
@@ -77,7 +78,7 @@ public sealed class TouchGesturesTests
         const float firstX = 401;
         const float firstY = 261;
         Tap(1000, x: firstX, y: firstY);
-        _touch.Advance(1090, viewport: s_viewport, sink: _recorder);
+        Pump(_touch, milliseconds: 1090, viewport: s_viewport, sink: _recorder);
         _ = _recorder.Take();
 
         float slop = Math.Max(8, s_viewport.OutputWidth / 100f) / magnification;
@@ -88,18 +89,18 @@ public sealed class TouchGesturesTests
 
         (int cameDownX, int cameDownY, _) = s_viewport.Map(secondX, firstY);
         (int clickX, int clickY, _) = s_viewport.Map(firstX, firstY);
-        Assert.Equal($"move {cameDownX},{cameDownY}|double|down Left {clickX},{clickY}", _recorder.Take());
+        Assert.Equal($"move {cameDownX},{cameDownY}|move {clickX},{clickY}|double {clickX},{clickY}|down Left {clickX},{clickY}", _recorder.Take());
     }
 
     [Fact]
     public void FingerHeldAtTheEdgeScrollsAndItsLiftEndsTheScroll()
     {
         _touch.Down(finger: 7, milliseconds: 1000, x: 0, y: 500, s_viewport, sink: _recorder);
-        _touch.Advance(3000, s_viewport, sink: _recorder);
+        Pump(_touch, milliseconds: 3000, s_viewport, sink: _recorder);
         Assert.Equal("move 0,220", _recorder.Take());
         Assert.Equal((0f, 500f), _touch.Pointer);
         _touch.Up(finger: 7, milliseconds: 3100, s_viewport, sink: _recorder);
-        _touch.Advance(3130, s_viewport, sink: _recorder);
+        Pump(_touch, milliseconds: 3130, s_viewport, sink: _recorder);
         Assert.Equal("move -1,-1", _recorder.Take());
         Assert.Null(_touch.Pointer);
     }
@@ -111,7 +112,7 @@ public sealed class TouchGesturesTests
         _touch.Down(finger: 8, milliseconds: 1010, x: 900, y: 600, s_viewport, sink: _recorder);
         _touch.Up(finger: 8, milliseconds: 1020, s_viewport, sink: _recorder);
         _touch.Cancel(finger: 7, milliseconds: 1030, s_viewport, sink: _recorder);
-        _touch.Advance(3000, s_viewport, sink: _recorder);
+        Pump(_touch, milliseconds: 3000, s_viewport, sink: _recorder);
         Assert.Equal("move 200,100", _recorder.Take());
     }
 
@@ -129,9 +130,9 @@ public sealed class TouchGesturesTests
         _touch.Move(finger: 7, x: 0, y: 263, s_viewport, sink: _recorder);
         Assert.True(_touch.IsActive);
         Assert.Null(_touch.Pointer);
-        _touch.Advance(5000, s_viewport, sink: _recorder);
+        Pump(_touch, milliseconds: 5000, s_viewport, sink: _recorder);
         _touch.Up(finger: 7, milliseconds: 5100, s_viewport, sink: _recorder);
-        _touch.Advance(5130, s_viewport, sink: _recorder);
+        Pump(_touch, milliseconds: 5130, s_viewport, sink: _recorder);
         Assert.Equal("at 200,100|move -1,-1|pan 50,0|pan 0,1|pan -250,0", _recorder.Take());
     }
 
@@ -163,7 +164,7 @@ public sealed class TouchGesturesTests
             touch.Move(finger: 7, x: 601, y: 361, s_viewport, sink: _recorder);
         }
 
-        touch.Advance(2000, s_viewport, sink: _recorder);
+        Pump(touch, milliseconds: 2000, s_viewport, sink: _recorder);
         _ = _recorder.Take();
         input.ReleaseButtons(_recorder);
         input.Reset();
@@ -171,7 +172,7 @@ public sealed class TouchGesturesTests
         Assert.Equal(released, _recorder.Take());
         input.ReleaseButtons(_recorder);
         touch.Up(finger: 7, milliseconds: 2100, s_viewport, sink: _recorder);
-        touch.Advance(2130, s_viewport, sink: _recorder);
+        Pump(touch, milliseconds: 2130, s_viewport, sink: _recorder);
         Assert.Equal("", _recorder.Take());
     }
 
@@ -225,6 +226,13 @@ public sealed class TouchGesturesTests
         Assert.False(_touch.IsActive);
     }
 
+    // The host releases a pending tap, then settles a hold. A drain with no queued event does both from one time.
+    private static void Pump(TouchGestures touch, ulong milliseconds, DisplayViewport viewport, IDisplayEvents sink)
+    {
+        touch.ReleasePendingTap(milliseconds, viewport, sink);
+        touch.SettleHold(milliseconds, viewport, sink);
+    }
+
     private void Tap(ulong milliseconds, float x = 401, float y = 261)
     {
         _touch.Down(finger: 7, milliseconds: milliseconds, x, y, s_viewport, sink: _recorder);
@@ -234,14 +242,20 @@ public sealed class TouchGesturesTests
     private sealed class Recorder : IDisplayEvents
     {
         private readonly List<string> _calls = [];
+        private int _x, _y;
 
         public void MouseDown(MouseButton button, ShiftStates shift, int x, int y) => _calls.Add($"down {button} {x},{y}");
 
         public void MouseUp(MouseButton button, ShiftStates shift, int x, int y) => _calls.Add($"up {button} {x},{y}");
 
-        public void MouseMove(ShiftStates shift, int x, int y) => _calls.Add($"move {x},{y}");
+        public void MouseMove(ShiftStates shift, int x, int y)
+        {
+            (_x, _y) = (x, y);
+            _calls.Add($"move {x},{y}");
+        }
 
-        public void DoubleClick() => _calls.Add("double");
+        // The double click carries no place. This is the place the receiver holds at that moment.
+        public void DoubleClick() => _calls.Add($"double {_x},{_y}");
 
         public FingerDrag Drag { get; set; }
 

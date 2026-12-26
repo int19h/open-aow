@@ -154,10 +154,12 @@ public sealed class TouchGestures(InputMapper input, bool isPhone = false)
                 break;
             case Phase.Undecided:
                 // A second tap clicks where the first tap was. The move was measured from this finger's own down.
+                // The double click reads the last motion, so the lift moves the pointer there before the press.
                 if (_lastTap is { } tap && _start - tap.Time <= DoubleTapMilliseconds && Distance(_startX - tap.X, _startY - tap.Y) <= 3 * Slop(viewport))
                 {
                     (_x, _y) = (tap.X, tap.Y);
                     Pointer = (tap.X, tap.Y);
+                    input.Motion(_x, _y, state: 0, viewport, sink);
                 }
 
                 _phase = Phase.Tapped;
@@ -221,17 +223,6 @@ public sealed class TouchGestures(InputMapper input, bool isPhone = false)
             _lastTap = null;
             input.Button(RightButton, down: true, milliseconds: milliseconds, _x, _y, viewport, sink);
         }
-    }
-
-    /// <summary>
-    /// Releases a tap from the previous pump, then settles a hold. The display host releases the tap
-    /// at the start of a drain and settles a hold from each event's own time, then once more from
-    /// the present time after the drain.
-    /// </summary>
-    public void Advance(ulong milliseconds, DisplayViewport viewport, IDisplayEvents sink)
-    {
-        ReleasePendingTap(milliseconds, viewport, sink);
-        SettleHold(milliseconds, viewport, sink);
     }
 
     private void Scroll(float x, float y, DisplayViewport viewport, IDisplayEvents sink)
