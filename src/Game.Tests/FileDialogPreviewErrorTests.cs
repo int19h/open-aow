@@ -597,9 +597,9 @@ public sealed class FileDialogPreviewErrorTests
         _ = yes.Yes();
         Exception? error = Record.Exception(() => map.PlayerControl.SaveGameOnExitCallback(yes));
         bool warned = warnings.Exists(text => text.Contains("Could not save", comparisonType: StringComparison.Ordinal));
-        FieldInfo callbackField = typeof(PlayerControl).GetField("_exitCallback", bindingAttr: BindingFlags.Instance | BindingFlags.NonPublic)
-            ?? throw new InvalidOperationException("The exit callback is missing.");
-        bool cleared = callbackField.GetValue(map.PlayerControl) is null;
+        FieldInfo waitingField = typeof(PlayerControl).GetField("_waitingExit", bindingAttr: BindingFlags.Instance | BindingFlags.NonPublic)
+            ?? throw new InvalidOperationException("The waiting exit is missing.");
+        bool cleared = waitingField.GetValue(map.PlayerControl) is null;
         Assert.True(calls == 1 && !warned && cleared, userMessage: $"calls={calls} warned={warned} cleared={cleared} error={error}");
     }
 
