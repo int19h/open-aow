@@ -1,4 +1,3 @@
-#nullable disable warnings // Enabled before the stage 1 annotations of issue 315.
 using Aow.Engine.Nodes;
 
 using Aow.Game.Combat;
@@ -6,7 +5,6 @@ using Aow.Game.Combat.Actions;
 using Aow.Game.Draw.Images;
 
 using Aow.Game.Magic.Abilities;
-using Aow.Game.World.Map;
 
 namespace Aow.Game.Tests;
 
@@ -18,7 +16,7 @@ public sealed class WallCrushingFastBattleTests
     // TAbility's constructor reads the game set's image library manager.
     private sealed class Fixture : IDisposable
     {
-        private readonly IDisposable _previousSetScope = EngineFixture.UsePack(GamePack.Current);
+        private readonly IDisposable _previousSetScope = EngineFixture.UsePack(EngineFixture.Engine.GamePackOrNull);
         private readonly ImageLibraryManager _manager = new(null);
 
         internal Fixture() => EngineFixture.SetPack(EngineFixture.CreateGamePack(_manager));
@@ -62,16 +60,16 @@ public sealed class WallCrushingFastBattleTests
         WallCrushingAbility ability = new(null, holder: EngineFixture.Engine);
         FastBattleCommand command = new(AbilityId.WallCrushing) { Target = wall };
         Assert.Equal(10, wall.HitPoints);
-        int seed = DelphiRandom.RandSeed;
+        int seed = EngineFixture.Engine.Random.Seed;
         try
         {
             // Seed 16 rolls 10. Attack 6 against wall defense 0 deals (5 * (10 + 2) + 10) / 20 + 1 = 4.
-            DelphiRandom.RandSeed = 16;
+            EngineFixture.Engine.Random.Seed = 16;
             Assert.True(ability.FastBattleExecuteCombatCommand(source, command));
         }
         finally
         {
-            DelphiRandom.RandSeed = seed;
+            EngineFixture.Engine.Random.Seed = seed;
         }
 
         (int attack, int damage, DamageTypes types) = Assert.Single(wall.Rolls);

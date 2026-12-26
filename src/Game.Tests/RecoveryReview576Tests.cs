@@ -303,7 +303,6 @@ public sealed class RecoveryReview576Tests
     [Fact]
     public void TutorialLoadShowsTheRecoveredTitleAndReturnsADemoMapToTheTitle()
     {
-        StrategicMap? previousCurrent = StrategicMap.Current;
         SongPlayer? previousPlayer = AudioHost.SongPlayer;
         SoundSystem? previousSound = AudioHost.SoundSystem;
         string previousDirectory = RtlHost.Files.CurrentDirectory;
@@ -353,7 +352,6 @@ public sealed class RecoveryReview576Tests
             AudioHost.SongPlayer = previousPlayer;
             AudioHost.SoundSystem = previousSound;
             _ = RtlHost.Files.SetCurrentDirectory(previousDirectory);
-            StrategicMap.Current = previousCurrent;
         }
     }
 
@@ -392,26 +390,20 @@ public sealed class RecoveryReview576Tests
     {
         JsonObject level = new JsonObject()
             .Add("$class", new JsonString("MapLevel"))
-            .Add("$slot", new JsonInteger(0))
-            .Add("Width", new JsonInteger(1))
-            .Add("Height", new JsonInteger(1))
             .Add("Fields", new JsonArray().Add(new JsonArray().Add(new JsonObject().Add("HexSpriteList", new JsonArray()))));
         JsonObject container = new JsonObject()
             .Add("$class", new JsonString("MapContainer"))
-            .Add("$slot", new JsonInteger(6))
             .Add("Width", new JsonInteger(1))
             .Add("Height", new JsonInteger(1))
-            .Add("LevelCount", new JsonInteger(1))
-            .Add("Children", new JsonArray().Add(level));
-        JsonObject players = new JsonObject().Add("Children", new JsonArray()
-            .Add(new JsonObject().Add("$class", new JsonString("Player")).Add("$slot", new JsonInteger(0)).Add("PlayerIndex", new JsonInteger(0)))
-            .Add(new JsonObject().Add("$class", new JsonString("Player")).Add("$slot", new JsonInteger(1)).Add("PlayerIndex", new JsonInteger(1))));
+            .Add("Levels", new JsonArray().Add(level));
+        JsonArray players = new JsonArray()
+            .Add(new JsonObject().Add("$class", new JsonString("Player")))
+            .Add(new JsonObject().Add("$class", new JsonString("Player")));
         JsonObject root = new JsonObject()
             .Add("$class", new JsonString("StrategicMap"))
             .Add("Day", new JsonInteger(4))
             .Add("Players", players)
-            .Add("StructureControl", new JsonObject().Add("CityCount", new JsonInteger(2)))
-            .Add("Children", new JsonArray().Add(container));
+            .Add("Map", container);
         return new JsonObject()
             .Add("$format", new JsonString(OwnFormat.FormatName))
             .Add("$version", new JsonInteger(OwnFormat.CurrentVersion))

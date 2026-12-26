@@ -1,4 +1,3 @@
-#nullable disable warnings
 using System.Globalization;
 using System.Reflection;
 using System.Text;
@@ -53,7 +52,7 @@ public sealed class StructureViewTests(ITestOutputHelper output)
             => $"{(Owned ? "owned" : "other")}{(Debug ? ",debug" : "")}{(Building ? ",building" : "")}{(Razed ? ",razed" : "")}{(War ? ",war" : "")}";
     }
 
-    private static bool Razeable(Type type) => type.GetMethod(nameof(Structure.GetRazed)).DeclaringType != typeof(Structure);
+    private static bool Razeable(Type type) => type.GetMethod(nameof(Structure.GetRazed))!.DeclaringType != typeof(Structure);
 
     private static IEnumerable<State> States(Type type)
     {
@@ -191,7 +190,7 @@ public sealed class StructureViewTests(ITestOutputHelper output)
             }
 
             takesItems = items;
-            string name = prefix + DelphiRandom.Random(variants).ToString(CultureInfo.InvariantCulture);
+            string name = prefix + EngineFixture.Engine.Random.Next(variants).ToString(CultureInfo.InvariantCulture);
             for (int i = 1; i <= 6; i++)
             {
                 fixedTags |= 1 << i;
@@ -250,7 +249,7 @@ public sealed class StructureViewTests(ITestOutputHelper output)
 
     private sealed class Scene : IDisposable
     {
-        private readonly IDisposable _previousMapScope = EngineFixture.UseMap(StrategicMap.Current);
+        private readonly IDisposable _previousMapScope = EngineFixture.UseMap(EngineFixture.Engine.StrategicMapOrNull);
         private readonly bool _previousDebug = EngineFixture.Engine.Debug;
         private readonly List<Structure> _created = [];
 
@@ -286,7 +285,7 @@ public sealed class StructureViewTests(ITestOutputHelper output)
         }
     }
 
-    private static string Declaring(Type type, string method) => type.GetMethod(method).DeclaringType.Name;
+    private static string Declaring(Type type, string method) => type.GetMethod(method)!.DeclaringType!.Name;
 
     private static string Observed(StructureView view, Type type, string method, ArmyOwner owner, int queries, bool cancelled)
         => view != StructureView.None ? view.Name
@@ -448,7 +447,7 @@ public sealed class StructureViewTests(ITestOutputHelper output)
     {
         int[][] neighbors = [[], [2, 5], [1, 2, 3, 4, 5, 6], [6]];
         List<string> mismatches = [];
-        int previousSeed = DelphiRandom.RandSeed;
+        int previousSeed = EngineFixture.Engine.Random.Seed;
         using Scene scene = new();
         try
         {
@@ -462,15 +461,15 @@ public sealed class StructureViewTests(ITestOutputHelper output)
                     {
                         foreach (int[] pattern in neighbors)
                         {
-                            DelphiRandom.RandSeed = 0x5EED + pattern.Length;
+                            EngineFixture.Engine.Random.Seed = 0x5EED + pattern.Length;
                             CombatMapSite site = new(siteCombat, randomTerrain, (direction, kind) =>
                             {
                                 Assert.Equal(typeof(City), kind);
                                 return pattern.Contains(direction);
                             });
                             string actual = structure.CombatMapName(site);
-                            int actualSeed = DelphiRandom.RandSeed;
-                            DelphiRandom.RandSeed = 0x5EED + pattern.Length;
+                            int actualSeed = EngineFixture.Engine.Random.Seed;
+                            EngineFixture.Engine.Random.Seed = 0x5EED + pattern.Length;
                             bool expectedTerrain = randomTerrain;
                             string expected = OldCombatMapName(EngineClass.Of(type).ClassId, siteCombat, randomTerrain: ref expectedTerrain, fRandomTerrain: randomTerrain,
                                 neighborHoldsCity: pattern.Contains, takesItems: out bool expectedItems, fixedTags: out int expectedTags);
@@ -495,7 +494,7 @@ public sealed class StructureViewTests(ITestOutputHelper output)
                                 mismatches.Add($"{state}: tags {site.FixedTags}, old switch {expectedTags}");
                             }
 
-                            if (actualSeed != DelphiRandom.RandSeed)
+                            if (actualSeed != EngineFixture.Engine.Random.Seed)
                             {
                                 mismatches.Add($"{state}: random draws differ");
                             }
@@ -510,7 +509,7 @@ public sealed class StructureViewTests(ITestOutputHelper output)
         }
         finally
         {
-            DelphiRandom.RandSeed = previousSeed;
+            EngineFixture.Engine.Random.Seed = previousSeed;
         }
         Assert.Empty(mismatches);
     }
@@ -523,11 +522,11 @@ public sealed class StructureViewTests(ITestOutputHelper output)
         StringBuilder resolved = new();
         foreach (Type type in StructureTypes())
         {
-            Type? declaring = type.GetMethod(nameof(Structure.CombatMapName)).DeclaringType;
+            Type declaring = type.GetMethod(nameof(Structure.CombatMapName))!.DeclaringType!;
             Assert.True(declaring == type || declaring == typeof(Structure), userMessage: $"{type.Name} inherits CombatMapName from {declaring.Name}");
             MethodInfo? owner = type.GetMethod("OwnerPanel", bindingAttr: BindingFlags.Instance | BindingFlags.NonPublic);
             _ = resolved.AppendLine($"{type.Name}: InfoPanel {Declaring(type, method: nameof(Structure.InfoPanel))}" +
-                (owner is null ? "" : $" (OwnerPanel {owner.DeclaringType.Name})") + ", " +
+                (owner is null ? "" : $" (OwnerPanel {owner.DeclaringType!.Name})") + ", " +
                 $"InfoButton {Declaring(type, method: nameof(Structure.InfoButton))}, DoubleClick {Declaring(type, method: nameof(Structure.DoubleClick))}, " +
                 $"CombatMapName {declaring.Name}");
         }

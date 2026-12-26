@@ -198,7 +198,7 @@ public sealed class SelectionNoCurrentUnitTests
         arena.Click(x: 8, y: 8, shift: ShiftStates.None);
         Assert.Same(first, selection.TacticalBattleUnitHexSprite);
         arena.SetTerrain(x: 8, y: 8, terrain: TerrainType.Water);
-        TacticalBattleUnit unit = first.Unit ?? throw new InvalidOperationException("Unit is null.");
+        TacticalBattleUnit unit = first.UnitOrNull ?? throw new InvalidOperationException("Unit is null.");
         _ = unit.ExecuteDamage(49);
         Assert.False(unit.GetEnabled());
         Assert.Null(first.Owner);
@@ -221,7 +221,7 @@ public sealed class SelectionNoCurrentUnitTests
         Assert.Equal(2, selection.MoveSettingsList.GetCount());
         Assert.Equal(-1, selection.CurrentMove);
         arena.SetTerrain(x: 8, y: 8, terrain: TerrainType.Water);
-        TacticalBattleUnit unit = first.Unit ?? throw new InvalidOperationException("Unit is null.");
+        TacticalBattleUnit unit = first.UnitOrNull ?? throw new InvalidOperationException("Unit is null.");
         _ = unit.ExecuteDamage(49);
         Assert.Equal(1, selection.MoveSettingsList.GetCount());
         Assert.Equal(0, selection.CurrentMove);
@@ -261,6 +261,27 @@ public sealed class SelectionNoCurrentUnitTests
         arena.Click(x: 9, y: 8, shift: ShiftStates.None);
         Assert.True(selection.MoveSettingsList.GetMoveSettings(0).Path.Count > 1);
         Assert.True(selection.MoveSettingsList.GetMoveSettings(1).Path.Count > 1);
+    }
+
+    [Fact]
+    [Trait("Issue", "623")]
+    public void CombatPathThatFailsLeavesNoMarkOnTheMap()
+    {
+        using CombatArena arena = new();
+        TacticalBattleUnitHexSprite first = arena.PlaceUnit(x: 8, y: 8);
+        _ = arena.PlaceUnit(x: 10, y: 8);
+        CombatUnitSelectionControl selection = arena.Map.UnitSelection;
+        arena.DragRectangle(startX: 6, startY: 6, endX: 12, endY: 10);
+        arena.Click(x: 9, y: 8, shift: ShiftStates.None);
+        int index = selection.MoveSettingsList.IndexOfMoveObject(first);
+        MovePath otherPath = selection.MoveSettingsList.GetMoveSettings(1 - index).Path;
+        Assert.True(otherPath.Count > 1);
+        // The marks of the other unit are on the map when the path of a unit without its troop fails.
+        first.Unit.SetUnit(null);
+
+        Assert.NotNull(Record.Exception(() => selection.CalculateMovePath(index, 7, 8, mapLevel: 0)));
+
+        Assert.All(new[] { otherPath[0], otherPath[^1] }, step => Assert.Null(arena.Map.MapContainer.GetField(step.Location.X, step.Location.Y, level: 0).FindChild<MovementHexSprite>(MovementHexSprite.ClassId)));
     }
 
     [Fact]

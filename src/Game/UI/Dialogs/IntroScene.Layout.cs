@@ -1,5 +1,4 @@
 // Layout translated from recovered Delphi forms.
-#nullable disable warnings
 using Aow.Game.Layout;
 using Aow.Game.UI.Controls;
 using Aow.Game.UI.Windows;
@@ -9,8 +8,6 @@ namespace Aow.Game.UI.Dialogs;
 
 public sealed partial class IntroScene : ILayoutModule
 {
-    public void InitializeComponent() => InitializeComponent(LayoutSession.Default);
-
     public void InitializeComponent(LayoutSession session)
     {
         session.Begin(this);

@@ -1,7 +1,6 @@
 // Translated from AoWE.pas.
 using System.Diagnostics.CodeAnalysis;
 using Aow.Engine.Nodes;
-using Aow.Game.Combat;
 using Aow.Game.Units;
 
 namespace Aow.Game.AI.Groups;

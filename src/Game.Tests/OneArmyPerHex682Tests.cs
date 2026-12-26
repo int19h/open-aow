@@ -4,7 +4,6 @@ using Aow.Game.Combat;
 using Aow.Game.Commands;
 using Aow.Game.Draw;
 using Aow.Game.Events;
-using Aow.Game.Host;
 using Aow.Game.Magic.Abilities;
 using Aow.Game.Magic.Spells;
 using Aow.Game.Saves;
@@ -413,13 +412,12 @@ public sealed class OneArmyPerHex682Tests(ITestOutputHelper output)
     {
         private ArmyHexSprite? _attacker;
         private readonly SiegeBattleTests.Siege _siege = new();
-        private readonly bool _wasSuppressingAI = HeadlessHooks.SuppressAI;
 
         public Board(bool isTactical, TerrainType? ground = null)
         {
-            HeadlessHooks.Tactical = isTactical;
-            HeadlessHooks.SuppressAI = !isTactical;
             Map = _siege.Map;
+            Map.GetEngine().Hooks.Tactical = isTactical;
+            Map.GetEngine().Hooks.SuppressAI = !isTactical;
             (From, Target) = FindOpenPair(Map, ground: ground ?? TerrainType.Grass);
             foreach (PlayerId player in new[] { PlayerId.Player1, PlayerId.Player2 })
             {
@@ -446,11 +444,7 @@ public sealed class OneArmyPerHex682Tests(ITestOutputHelper output)
         // The hex on the other side of the target.
         public MapCoordinate Behind => Target with { Y = (sbyte)(Target.Y - 1) };
 
-        public void Dispose()
-        {
-            HeadlessHooks.SuppressAI = _wasSuppressingAI;
-            _siege.Dispose();
-        }
+        public void Dispose() => _siege.Dispose();
 
         public MapField Field(MapCoordinate location) => Map.MapContainer.GetField(location.X, location.Y, location.MapLevel);
 
@@ -512,7 +506,7 @@ public sealed class OneArmyPerHex682Tests(ITestOutputHelper output)
         }
 
         // A cost makes the attacker come over From. The step to Target has the same price.
-        public string Attack(int seed, int moveCost = 0)
+        public string Attack(int seed, int moveCost = 0, Action<Battle>? beforeBattleFrames = null)
         {
             ArmyHexSprite attacker = _attacker ?? throw new InvalidOperationException("No army is placed.");
             MovePath path = [];
@@ -524,10 +518,10 @@ public sealed class OneArmyPerHex682Tests(ITestOutputHelper output)
             }
 
             Map.DefendersSeed = seed;
-            ArmyCombatMoveTokenEvent move = ArmyHexSprite.CreateArmyCombatMoveTokenEvent(attacker, selection: 255, path: path, mode: ArmyMoveModes.None);
+            ArmyCombatMoveTokenEvent move = ArmyHexSprite.CreateArmyCombatMoveTokenEvent(attacker, selection: 255, path: path, mode: ArmyMoveModes.None)!;
             try
             {
-                return $"{Run(move)} frames, {Describe()}";
+                return $"{Run(move, beforeBattleFrames: beforeBattleFrames)} frames, {Describe()}";
             }
             finally
             {
@@ -542,7 +536,7 @@ public sealed class OneArmyPerHex682Tests(ITestOutputHelper output)
             MovePath path = [];
             _ = path.AddMapCoordinate(Target.X, Target.Y, mapLevel: Target.MapLevel);
             _ = path.AddMapCoordinate(From.X, From.Y, mapLevel: From.MapLevel);
-            ArmyCombatMoveTokenEvent move = ArmyHexSprite.CreateArmyCombatMoveTokenEvent(attacker, selection: 255, path: path, mode: ArmyMoveModes.None);
+            ArmyCombatMoveTokenEvent move = ArmyHexSprite.CreateArmyCombatMoveTokenEvent(attacker, selection: 255, path: path, mode: ArmyMoveModes.None)!;
             MemberNames.Field(typeof(ArmyCombatMoveTokenEvent), name: "_combatType")!.SetValue(move, value: CombatType.Fast);
             Map.SynchronizeBegin();
             move.ExecuteCombat();
@@ -551,8 +545,9 @@ public sealed class OneArmyPerHex682Tests(ITestOutputHelper output)
             return Describe();
         }
 
-        // The event in the queue of player 1, as after a click on the map.
-        public int Run(TokenEvent tokenEvent)
+        // The event in the queue of player 1, as after a click on the map. The action runs once, when the
+        // battlefield is there and none of its frames ran.
+        public int Run(TokenEvent tokenEvent, Action<Battle>? beforeBattleFrames = null)
         {
             Map.CurrentPlayer = PlayerId.Player1;
             Map.TokenManager.TokenExecutor.ActivateTokenControl(PlayerIdExtensions.ToOriginal(PlayerId.Player1));
@@ -561,6 +556,11 @@ public sealed class OneArmyPerHex682Tests(ITestOutputHelper output)
             for (; frames < 30_000 && (frames < 200 || Map.CombatMap is not null || !Map.TokenManager.PlayerReady(PlayerId.Player1)); frames++)
             {
                 Map.NewFrame();
+                if (beforeBattleFrames is not null && Map is { CombatMap: not null, Combat: { } battle })
+                {
+                    beforeBattleFrames(battle);
+                    beforeBattleFrames = null;
+                }
             }
 
             return frames;

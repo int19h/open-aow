@@ -6,7 +6,6 @@ using Aow.Game.Commands;
 using Aow.Game.Draw;
 using Aow.Game.Draw.Images;
 using Aow.Game.Events;
-using Aow.Game.Invariants;
 using Aow.Game.Layout;
 using Aow.Game.Magic;
 using Aow.Game.Magic.Abilities;
@@ -96,6 +95,8 @@ public sealed class PreparedUnitSpellCastTests
 
         public StrategicMap Map { get; }
         public GamePack Pack { get; }
+
+        // Start sets these five.
         public Hero Hero { get; private set; } = null!;
         public Player Human { get; private set; } = null!;
         public PricedWindWalking Spell { get; private set; } = null!;
@@ -235,12 +236,12 @@ public sealed class PreparedUnitSpellCastTests
             string? hostMessage = null;
             string? shown = null;
             Map.ShowingMessage += (_, args) => shown = args.Info.Text;
-            bool previousChecks = InvariantChecks.IsEnabled;
+            bool previousChecks = EngineFixture.Engine.Hooks.Invariants.IsEnabled;
             IDisposable? listeners = null;
             try
             {
                 LegacyApplication.MessageHandler = message => hostMessage = message;
-                InvariantChecks.IsEnabled = false;
+                EngineFixture.Engine.Hooks.Invariants.IsEnabled = false;
                 listeners = TraceListenerRestore.Install(failures.Add);
                 ExecuteResult result = spellEvent.Execute(executor);
                 string? problem = failures.Count == 0 ? hostMessage ?? shown : string.Join(separator: "\n", values: failures);
@@ -250,7 +251,7 @@ public sealed class PreparedUnitSpellCastTests
             }
             finally
             {
-                InvariantChecks.IsEnabled = previousChecks;
+                EngineFixture.Engine.Hooks.Invariants.IsEnabled = previousChecks;
                 LegacyApplication.MessageHandler = previousMessage;
                 listeners?.Dispose();
             }
@@ -762,8 +763,8 @@ public sealed class PreparedUnitSpellCastTests
             _ = ui.Load(session, module: new General(ui));
             _ = ui.Load(session, module: new MagicWindow(ui));
             SpellBook spellBook = ui.Load(session, module: new SpellBook(ui));
-            FieldInfo heroField = MemberNames.Field(typeof(SpellBook), name: "_hero")
-                ?? throw new InvalidOperationException("SpellBook._hero has no field.");
+            FieldInfo heroField = MemberNames.Field(typeof(SpellBook), name: "Hero")
+                ?? throw new InvalidOperationException("SpellBook.Hero has no field.");
             heroField.SetValue(spellBook, value: prepared.Hero);
             spellBook.Mode = 0;
             spellBook.ShowSpellEntry(
@@ -779,9 +780,9 @@ public sealed class PreparedUnitSpellCastTests
         }
         finally
         {
-            ui.SpellBook?.Dispose();
-            ui.MagicWindow?.Dispose();
-            ui.General?.Dispose();
+            ui.Find<SpellBook>()?.Dispose();
+            ui.Find<MagicWindow>()?.Dispose();
+            ui.Find<General>()?.Dispose();
             ImageLibraries.BaseImageLibraryPath = previousImagePath;
             LegacyApplication.MessageHandler = previousMessage;
         }
@@ -857,7 +858,7 @@ public sealed class PreparedUnitSpellCastTests
 
             prepared.PlaceParty(party);
             prepared.Spell.TargetPartySelected(prepared.Hero, party: party);
-            UnitSpellCaster caster = dialog.Caster ?? throw new InvalidOperationException("The dialog has no caster.");
+            UnitSpellCaster caster = dialog.CasterOrNull ?? throw new InvalidOperationException("The dialog has no caster.");
             ClickFirstUnit(dialog.Unit1CheckBox);
             if (targetCount == 2)
             {
@@ -924,7 +925,7 @@ public sealed class PreparedUnitSpellCastTests
         }
         finally
         {
-            if (dialog is not null && dialog.Caster is not null)
+            if (dialog is not null && dialog.CasterOrNull is not null)
             {
                 dialog.ClearCaster();
             }
@@ -955,7 +956,7 @@ public sealed class PreparedUnitSpellCastTests
         Assert.True(box.Valid);
         Assert.True(box.Visible);
         Assert.True(box.WinHeight > 0);
-        Assert.NotNull(box.Window);
+        Assert.NotNull(box.WindowOrNull);
         // The hit test uses the checkbox window, which is the unit panel, and the inside edge is inclusive on the low side.
         int x = box.Window.AbsoluteLeft + box.WinLeft;
         int y = box.Window.AbsoluteTop + box.WinTop;

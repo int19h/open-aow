@@ -1,4 +1,3 @@
-#nullable disable warnings
 // Translated from Storms.pas.
 using Aow.Engine.Nodes;
 using Aow.Game.Audio;
@@ -42,7 +41,7 @@ public class LightningStorm(CustomNode? owner) : Storm(owner)
     // Storms.pas:487
     public override StormDamageInfo GetTargetDamageInfo(PlayerId? player, int x, int y, int mapLevel, StormDamageInfo info)
     {
-        AbilityRules.RetrieveStormDamageInfo(player, storm: StormType.Lightning, x, y, mapLevel, innerRadius: 0, outerRadius: 1, out info, engine: GetEngine()!);
+        AbilityRules.RetrieveStormDamageInfo(player, storm: StormType.Lightning, x, y, mapLevel, innerRadius: 0, outerRadius: 1, out info, engine: GetEngine());
         return info;
     }
 
@@ -50,10 +49,11 @@ public class LightningStorm(CustomNode? owner) : Storm(owner)
     public override void UpdateTargetSelection(TargetSelectionControl selection)
     {
         base.UpdateTargetSelection(selection);
+        GameEngine engine = GetEngine();
         // { Original adds to the map selection, without clearing its existing hexes. }
         for (int i = 0, last = HexGeometry.RadiusToHexNumber(2) - 1; i <= last; i++)
         {
-            StrategicMap.Current.TargetSelection.HexNumbers.Add(0);
+            engine.StrategicMap.TargetSelection.HexNumbers.Add(0);
         }
     }
 
@@ -62,10 +62,12 @@ public class LightningStorm(CustomNode? owner) : Storm(owner)
     {
         Rect dimensions = default;
         base.InitializeStorm(player, x, y, mapLevel);
-        _stormImages = GamePack.Current.ImageLibraryManager.LinkToImageLibrary(ImageLibraryManagerCategories.Disk, fileName: "EFFECTS\\LIGHTN.ILB");
+        GameEngine engine = GetEngine();
+        _stormImages = engine.GamePack.ImageLibraryManager.LinkToImageLibrary(ImageLibraryManagerCategories.Disk, fileName: "EFFECTS\\LIGHTN.ILB");
         if (Visible)
         {
-            _stormImages.LoadDiscardableImageData();
+            // The game has the images of its storms.
+            _stormImages!.LoadDiscardableImageData();
         }
 
         LibraryImage stormImage = ImageDraw.Required(_stormImages, index: 0);
@@ -74,15 +76,17 @@ public class LightningStorm(CustomNode? owner) : Storm(owner)
         dimensions.Top = -stormImage.Height + 32;
         dimensions.Bottom = 32;
         SetDimensions(dimensions);
-        _ = StrategicMap.Current.ValidateTerrainObservation(StrategicMap.Current.CurrentPlayer, x, y, L: mapLevel, radius: 2);
-        _ = PlaceHex(StrategicMap.Current.MapContainer, x, y, mapLevel);
+        StrategicMap strategicMap = engine.StrategicMap;
+        _ = strategicMap.ValidateTerrainObservation(strategicMap.CurrentPlayer, x, y, L: mapLevel, radius: 2);
+        _ = PlaceHex(engine.StrategicMap.MapContainer, x, y, mapLevel);
     }
 
     // Storms.pas:466
     public override bool UpdateStorm()
     {
         NewFrame();
-        if (_stormImages.GetSafe(FrameCounter) is not null)
+        // A storm has its images from its start to its end.
+        if (_stormImages!.GetSafe(FrameCounter) is not null)
         {
             _ = AudioPlayback.PlaySample("SFX\\ATTACK\\LIGHTNG.WAV");
         }
@@ -106,7 +110,7 @@ public class LightningStorm(CustomNode? owner) : Storm(owner)
         {
             _stormImages = null;
             images.ReleaseDiscardableImageData();
-            GamePack.Current.ImageLibraryManager.ReleaseImageLibrary(ImageLibraryManagerCategories.Disk, fileName: "EFFECTS\\LIGHTN.ILB");
+            GetEngine().GamePack.ImageLibraryManager.ReleaseImageLibrary(ImageLibraryManagerCategories.Disk, fileName: "EFFECTS\\LIGHTN.ILB");
         }
 
         base.FinalizeStorm();

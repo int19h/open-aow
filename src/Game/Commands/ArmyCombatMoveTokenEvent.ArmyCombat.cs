@@ -2,7 +2,6 @@ using Aow.Game.Combat;
 using Aow.Game.Draw;
 using Aow.Game.Draw.Animations;
 using Aow.Game.Events;
-using Aow.Game.Host;
 using Aow.Game.Magic.Abilities;
 using Aow.Game.Session;
 using Aow.Game.Units;
@@ -21,7 +20,7 @@ public partial class ArmyCombatMoveTokenEvent
         if (TestModeSelectsTactical())
         {
             _combatType = CombatType.Tactical;
-            HeadlessHooks.TacticalSelections++;
+            GetEngine().Hooks.TacticalSelections++;
         }
         MapField field = GetMapField(Path[0].Location);
         int defenderPlayerNumber = PlayerIdExtensions.ToOriginal(field.GetPlayer());
@@ -52,20 +51,25 @@ public partial class ArmyCombatMoveTokenEvent
                 ArmyHexSprite armyHexSprite2 = ArmyHexSprite;
                 armyHexSprite2.Army.Mode = ArmyHexSprite.Army.Mode | ArmyModes.DisableTerrainValidation;
                 ArmyHexSprite = armyHexSprite2;
-                for (int i = otherArmyHexSprite.Army.Units.Count - 1; i >= 0; i--)
+                try
                 {
-                    Troop? troop = otherArmyHexSprite.Army.Units.GetUnit(i);
-                    troop.UnitStatus &= ~UnitStatuses.Moving;
-                    // An activated army can refuse this merge. SetOwner has already cleared the old owner.
-                    if (!ArmyHexSprite.Army.AddUnit(troop))
+                    for (int i = otherArmyHexSprite.Army.Units.Count - 1; i >= 0; i--)
                     {
-                        ArmyHexSprite.Army.RetireRefused(troop);
+                        Troop? troop = otherArmyHexSprite.Army.Units.GetUnit(i);
+                        troop.UnitStatus &= ~UnitStatuses.Moving;
+                        // An activated army can refuse this merge. SetOwner has already cleared the old owner.
+                        if (!ArmyHexSprite.Army.AddUnit(troop))
+                        {
+                            ArmyHexSprite.Army.RetireRefused(troop);
+                        }
                     }
                 }
-
-                ArmyHexSprite armyHexSprite3 = ArmyHexSprite;
-                armyHexSprite3.Army.Mode = ArmyHexSprite.Army.Mode & ~ArmyModes.DisableTerrainValidation;
-                ArmyHexSprite = armyHexSprite3;
+                finally
+                {
+                    ArmyHexSprite armyHexSprite3 = ArmyHexSprite;
+                    armyHexSprite3.Army.Mode = ArmyHexSprite.Army.Mode & ~ArmyModes.DisableTerrainValidation;
+                    ArmyHexSprite = armyHexSprite3;
+                }
             }
         }
 
@@ -107,7 +111,7 @@ public partial class ArmyCombatMoveTokenEvent
                     if (combat is FastBattle)
                     {
                         // The battle creates its logbook in its constructor.
-                        DistributeCombatEvent(combat.Logbook!, execute: true);
+                        DistributeCombatEvent(combat.Logbook, execute: true);
                         StrategicMap engineStrategicMap = GetEngine().StrategicMap;
                         if (engineStrategicMap.RequestCombatType && PlayerIdExtensions.ToOriginal(engineStrategicMap.SeatedPlayer) == defenderPlayerNumber)
                         {
@@ -178,7 +182,8 @@ public partial class ArmyCombatMoveTokenEvent
             }
             catch
             {
-                // The next battle starts, and the armies are free (docs/specs/deviations.md section 213).
+                // The next battle starts (docs/specs/deviations.md section 213), and every living unit is in an army
+                // of its player on the map (section 260).
                 strategicMap.EndFailedCombat();
                 TeardownSequence.RunRelease(name: "failed battle move", release: StopAfterFailedCombat);
                 throw;
@@ -202,35 +207,43 @@ public partial class ArmyCombatMoveTokenEvent
                 using (ArmyHexSprite.Army.BeginUpdate())
                 {
                     armyHexSprite = new ArmyHexSprite(null) { Holder = CreationHolder() };
-                    using (armyHexSprite.Army.BeginUpdate())
+                    try
                     {
-                        armyHexSprite.Army.AssignSettings(ArmyHexSprite.Army);
-                        armyHexSprite.Direction = ArmyHexSprite.Direction;
-                        armyHexSprite.Army.SetPlayer(ArmyHexSprite.Army.Player);
-                        for (int i = ArmyHexSprite.Army.Units.Count - 1; i >= 0; i--)
+                        using (armyHexSprite.Army.BeginUpdate())
                         {
-                            if (ArmyHexSprite.Army.Units.GetUnit(i).UnitStatus.Contains(UnitStatuses.Moving))
+                            armyHexSprite.Army.AssignSettings(ArmyHexSprite.Army);
+                            armyHexSprite.Direction = ArmyHexSprite.Direction;
+                            armyHexSprite.Army.SetPlayer(ArmyHexSprite.Army.Player);
+                            for (int i = ArmyHexSprite.Army.Units.Count - 1; i >= 0; i--)
                             {
-                                Troop? unit = ArmyHexSprite.Army.Units.GetUnit(i);
-                                ArmyHexSprite.Army.Units.GetUnit(i).UnitStatus = unit.UnitStatus & ~UnitStatuses.Moving;
-                                Troop? movedTroop = ArmyHexSprite.Army.Units.GetUnit(i);
-                                _ = armyHexSprite.Army.AddUnit(movedTroop);
+                                if (ArmyHexSprite.Army.Units.GetUnit(i).UnitStatus.Contains(UnitStatuses.Moving))
+                                {
+                                    Troop? unit = ArmyHexSprite.Army.Units.GetUnit(i);
+                                    ArmyHexSprite.Army.Units.GetUnit(i).UnitStatus = unit.UnitStatus & ~UnitStatuses.Moving;
+                                    Troop? movedTroop = ArmyHexSprite.Army.Units.GetUnit(i);
+                                    _ = armyHexSprite.Army.AddUnit(movedTroop);
+                                }
+                            }
+                        }
+
+                        hasMoved = armyHexSprite.Army.Units.Count != 0;
+                        if (hasMoved)
+                        {
+                            PathStep stepForLevel = Path[MoveIndex];
+                            PathStep stepForY = Path[MoveIndex];
+                            PathStep stepForX = Path[MoveIndex];
+                            _ = armyHexSprite.PlacePrivate(GetEngine().StrategicMap.MapContainer, stepForX.Location.X, stepForY.Location.Y, hexLevel: stepForLevel.Location.MapLevel);
+                            if (ArmyHexSprite.GetSelected())
+                            {
+                                GetEngine().StrategicMap.Selection.UnselectLocation();
+                                GetEngine().StrategicMap.Selection.SelectLocationHexSprite(armyHexSprite);
                             }
                         }
                     }
-
-                    hasMoved = armyHexSprite.Army.Units.Count != 0;
-                    if (hasMoved)
+                    catch
                     {
-                        PathStep stepForLevel = Path[MoveIndex];
-                        PathStep stepForY = Path[MoveIndex];
-                        PathStep stepForX = Path[MoveIndex];
-                        _ = armyHexSprite.PlacePrivate(GetEngine().StrategicMap.MapContainer, stepForX.Location.X, stepForY.Location.Y, hexLevel: stepForLevel.Location.MapLevel);
-                        if (ArmyHexSprite.GetSelected())
-                        {
-                            GetEngine().StrategicMap.Selection.UnselectLocation();
-                            GetEngine().StrategicMap.Selection.SelectLocationHexSprite(armyHexSprite);
-                        }
+                        armyHexSprite.GiveUnitsBack(ArmyHexSprite.Army);
+                        throw;
                     }
 
                     ArmyHexSprite armyHexSprite4 = ArmyHexSprite;
@@ -293,5 +306,5 @@ public partial class ArmyCombatMoveTokenEvent
     // A test mode asks for a tactical battle only when that probe finds one.
     // An empty walled city stays a fast capture.
     // The human clause stays in SetupCombat. Test modes exist to run a CPU battle the game resolves fast.
-    private bool TestModeSelectsTactical() => (HeadlessHooks.Tactical || FrameFixtureInputs.Tactical) && (HeadlessHooks.TacticalBattles == 0 || HeadlessHooks.TacticalSelections < HeadlessHooks.TacticalBattles) && ProbeCombatParties().DefendersAvailable;
+    private bool TestModeSelectsTactical() => FindEngine()?.Hooks is { Tactical: true } hooks && (hooks.TacticalBattles == 0 || hooks.TacticalSelections < hooks.TacticalBattles) && ProbeCombatParties().DefendersAvailable;
 }

@@ -1,4 +1,3 @@
-#nullable disable warnings // Enabled before the stage 1 annotations of issue 315.
 using System.Buffers.Binary;
 
 using System.Security.Cryptography;
@@ -28,7 +27,11 @@ public static class FileBoundary
     /// <summary>The host's file log (--file-log). Null records nothing.</summary>
     public static Action<FileLogRecord>? Log { get; set; }
 
-    /// <summary>The last refused open or write, for the caller that reports it.</summary>
+    /// <summary>
+    /// The last refused open or write of this thread. The caller that got the refusal reads it right
+    /// after the call, so another engine on another thread never sees it.
+    /// </summary>
+    [field: ThreadStatic]
     public static FileLogRecord? LastFailure { get; private set; }
 
     /// <summary>

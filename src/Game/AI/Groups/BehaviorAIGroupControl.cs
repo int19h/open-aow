@@ -1,6 +1,5 @@
 // Translated from BehaviorAG.pas.
 using Aow.Engine.Nodes;
-using Aow.Game.Combat;
 
 namespace Aow.Game.AI.Groups;
 

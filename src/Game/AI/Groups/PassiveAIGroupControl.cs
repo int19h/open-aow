@@ -1,7 +1,5 @@
 // Translated from MainAG.pas.
 using Aow.Engine.Nodes;
-
-using Aow.Game.Combat;
 using Aow.Game.Magic.Abilities;
 using Aow.Game.Session;
 

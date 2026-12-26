@@ -58,7 +58,6 @@ public sealed partial class TextTableTests
         ["Aow.Game.Saves.FormatMapping.s_mappings"] = "Register adds persisted class names while the game starts. The dictionary is working storage.",
         ["Aow.Game.Saves.FormatMapping.All"] = "This property returns s_mappings. The names are the classes registered at startup.",
         ["Aow.Game.Saves.FormatMapping.Validators"] = "This property returns the validators registered at startup. Their names identify rules, not game text.",
-        ["Aow.Game.Invariants.InvariantChecks.s_reported"] = "The checker adds a violation key when a rule reports it. The list holds run time keys, not fixed text.",
         ["Aow.Game.Draw.Images.ImageDraw.s_seen"] = "ImageDraw adds a file name and an index when a draw asks for an image that is not there.",
         ["Aow.Game.Audio.AudioPlayback.s_unreadableSamples"] = "AudioPlayback adds a file name when a sample does not play. The set holds run time names, not fixed text.",
     }.ToFrozenDictionary(StringComparer.Ordinal);
@@ -93,14 +92,16 @@ public sealed partial class TextTableTests
         Add(shapes, reason: notice, type: "Aow.Engine.Nodes.IEditorPlacement", "PlaceOptionsNotice");
         Add(shapes, reason: notice, type: "Aow.Engine.Nodes.IEngineAttachment", "AttachToEngineNotice", "RegisterWithControlsNotice");
         Add(shapes, reason: catalog, type: "Aow.Game.AI.AIPlayerActionClass", "s_catalog");
-        Add(shapes, reason: live, type: "Aow.Game.AI.AIPlayerControl", "s_reportedThrows");
         Add(shapes, reason: catalog, type: "Aow.Game.AI.Groups.AIGroupClass", "s_catalog");
-        Add(shapes, reason: live, type: "Aow.Game.AI.Groups.GroupDefenseSelector", "s_defenseSortUnits");
-        Add(shapes, reason: live, type: "Aow.Game.Audio.AudioHost", "SongPlayer", "SoundSystem", "SoundSystems", "SampleDataList", "SampleList");
+        Add(shapes, reason: live, type: "Aow.Game.Audio.AudioHost", "SoundSystem");
+        Add(shapes, reason: live, type: "Aow.Game.Audio.AudioHost", "SongPlayer", "SoundSystems", "SampleDataList", "SampleList");
+        Add(shapes, reason: ViewOver("Aow.Game.Audio.AudioHost.SongPlayer", returned: "that property"), type: "Aow.Game.Audio.AudioHost", "SongPlayerOrNull");
+        Add(shapes, reason: ViewOver("Aow.Game.Audio.AudioHost.SoundSystems", returned: "that property"), type: "Aow.Game.Audio.AudioHost", "SoundSystemsOrNull");
+        Add(shapes, reason: ViewOver("Aow.Game.Audio.AudioHost.SampleDataList", returned: "that property"), type: "Aow.Game.Audio.AudioHost", "SampleDataListOrNull");
+        Add(shapes, reason: ViewOver("Aow.Game.Audio.AudioHost.SampleList", returned: "that property"), type: "Aow.Game.Audio.AudioHost", "SampleListOrNull");
         Add(shapes, reason: descriptor, type: "Aow.Game.Audio.NullSoundSystem", "Descriptor", "Samples");
         Add(shapes, reason: descriptor, type: "Aow.Game.Audio.Sample", "Descriptor");
         Add(shapes, reason: descriptor, type: "Aow.Game.Audio.SampleData", "Descriptor");
-        Add(shapes, reason: live, type: "Aow.Game.Combat.CombatMap", "Current");
         Add(shapes, reason: "The image file classes GFXE registers at startup. Each entry is a class descriptor, not game text.", type: "Aow.Game.Draw.GraphicsState", "ImageFileClassList");
         Add(shapes, reason: catalog, type: "Aow.Game.Draw.ImageFileClass", "s_catalog");
         Add(shapes, reason: descriptor, type: "Aow.Game.Draw.Images.BitMask+GrabInfo", "Descriptor");
@@ -110,7 +111,7 @@ public sealed partial class TextTableTests
         Add(shapes, reason: catalog, type: "Aow.Game.Draw.Images.LibraryImageClass", "s_catalog", "All");
         Add(shapes, reason: viewKey, type: "Aow.Game.Events.EventView", "None", "Acknowledge", "Combat", "ArmyEvent", "CityRebellion", "DiplomaticAction", "CityNegotiation", "PartyJoin", "HeroNegotiation", "GameOver", "ReceivedMessage", "NewTurn", "CombatType", "InformationBook", "SpellResearched", "OutOfMana", "StartResearch", "HeroUpgrade", "HeroJoin", "ArmyInfo", "HeroInfo", "PrisonerHero", "PrisonersJoin", "WizardsTower", "Arena", "Message", "Tutorial", "FlagMessage", "Help", "SaveGame", "SendEmailGame", "Smtp", "Password", "ItemsFound", "CityProduction", "ProductionPlace");
         Add(shapes, reason: live, type: "Aow.Game.Host.GameHost", "MainForm");
-        Add(shapes, reason: live, type: "Aow.Game.Layout.LayoutSession", "Default");
+        Add(shapes, reason: ViewOver("Aow.Game.Host.GameHost.MainForm", returned: "that property"), type: "Aow.Game.Host.GameHost", "MainFormOrNull");
         Add(shapes, reason: live, type: "Aow.Game.Magic.Abilities.Item", "s_disposingItem");
         Add(shapes, reason: live, type: "Aow.Game.Magic.Abilities.Troop", "s_disposingTroop");
         Add(shapes, reason: notice, type: "Aow.Game.Magic.IMasteryWatcher", "ValidateLifeMasteryNotice", "ValidateDeathMasteryNotice", "NotifyMasterySpellCastNotice");
@@ -125,13 +126,9 @@ public sealed partial class TextTableTests
         Add(shapes, reason: catalog, type: "Aow.Game.UI.Dialogs.InfoWindow", "StructurePanels", "StructureButtons");
         Add(shapes, reason: catalog, type: "Aow.Game.UI.Dialogs.MapEvents", "StructureScreens", "SpellCasterScreens", "EventRenderers");
         Add(shapes, reason: generic, type: "Aow.Game.World.Map.FootprintCell`1", "Outside", "Keep");
-        Add(shapes, reason: live, type: "Aow.Game.World.Map.GamePack", "Current");
         Add(shapes, reason: notice, type: "Aow.Game.World.Map.IEditorDropTarget", "EditDropNotice");
         Add(shapes, reason: notice, type: "Aow.Game.World.Map.IMapRelease", "ReleaseMapNotice");
         Add(shapes, reason: notice, type: "Aow.Game.World.Map.IMapValidation", "ValidateMapNotice");
-        Add(shapes, reason: live, type: "Aow.Game.World.Map.MapField", "s_loadedList");
-        Add(shapes, reason: live, type: "Aow.Game.World.Map.StrategicMap", "Current");
-        Add(shapes, reason: live, type: "Aow.Game.World.Structures.City", "s_sortingCity");
         Add(shapes, reason: catalog, type: "Aow.Game.World.Structures.ProductionOrder", "s_kinds");
         Add(shapes, reason: viewKey, type: "Aow.Game.World.Structures.StructureView", "None", "CityScreen", "ProductionScreen", "Generic", "Building", "Razed", "OtherPlayer", "City", "WarCity", "Production", "ProductionIncome", "Mine", "PowerNode", "Farm", "WatchTower", "Altar", "Sign", "Cave", "Teleport", "ExplorationSite", "WizardsTower", "Arena");
         return shapes.ToFrozenDictionary(StringComparer.Ordinal);
@@ -366,7 +363,7 @@ public sealed partial class TextTableTests
         RtlHost.Settings = new MemorySettingsStore();
         EngineFixture.Engine.Registry = new GameSettings();
         EngineFixture.Engine.Registry.SetCombatResolveMode(GameSettings.CombatResolveMode.AlwaysTacticalBattle);
-        using IDisposable mapScope = EngineFixture.UseMap(StrategicMap.Current);
+        using IDisposable mapScope = EngineFixture.UseMap(EngineFixture.Engine.StrategicMapOrNull);
         EngineFixture.SetMap(MapWithOnePlayer());
         WithModule(ui => new GamePlayDialog(ui), body: dialog =>
         {
@@ -402,7 +399,7 @@ public sealed partial class TextTableTests
             (StrategicMapVictoryCondition.AccumulateMana, PlayerConnectionType.Network, false, "Objective: Accumulate mana", "Game type: Internet/Lan"),
             (StrategicMapVictoryCondition.None, PlayerConnectionType.Email, false, "Objective: Conquer the map", "Game type: Play by email"),
         ];
-        using IDisposable mapScope = EngineFixture.UseMap(StrategicMap.Current);
+        using IDisposable mapScope = EngineFixture.UseMap(EngineFixture.Engine.StrategicMapOrNull);
         GameEngine engine = EngineFixture.Engine;
         EngineClass[] hostClasses =
         [
@@ -1109,7 +1106,7 @@ public sealed partial class TextTableTests
         finally
         {
             module?.Dispose();
-            ui.General?.Dispose();
+            ui.Find<General>()?.Dispose();
             ui.Dispose();
             ImageLibraries.BaseImageLibraryPath = previousImagePath;
             LegacyApplication.MessageHandler = previousMessage;

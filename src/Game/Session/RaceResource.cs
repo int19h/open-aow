@@ -28,7 +28,7 @@ public sealed class RaceResource(CustomNode? owner) : EngineResource(owner), IEn
     // The activation of the race links it and Dispose releases it. A race that names no library has
     // none, and a reader that runs for one asks ImageLibraryOrNull.
     [AllowNull]
-    public CustomImageLibrary ImageLibrary { get => field!; private set; }
+    public CustomImageLibrary ImageLibrary { get; private set; }
     public CustomImageLibrary? ImageLibraryOrNull => ImageLibrary;
 
     private string _imageLibraryName = "";
@@ -105,7 +105,7 @@ public sealed class RaceResource(CustomNode? owner) : EngineResource(owner), IEn
     }
 
     // PlayerC.PAS:1855
-    public void AttachToEngineAfterChildren(GameEngine engine) => UnitIndexes.VerifyUnits(true);
+    public void AttachToEngineAfterChildren(GameEngine engine) => UnitIndexes.VerifyUnits(true, engine: engine);
 
     // PlayerC.PAS:1818
     public LibraryImage? GetCellImage()

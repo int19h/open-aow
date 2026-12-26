@@ -1,4 +1,3 @@
-#nullable disable warnings // Enabled before the stage 1 annotations of issue 315.
 using Aow.Engine;
 
 using Aow.Game.Session;
@@ -153,7 +152,7 @@ public sealed class EventListTests
     [Fact]
     public void PlayerGemsChangeReachesATypedSubscriber()
     {
-        IDisposable previousScope = EngineFixture.UseMap(StrategicMap.Current);
+        IDisposable previousScope = EngineFixture.UseMap(EngineFixture.Engine.StrategicMapOrNull);
         StrategicMap map = new(null, holder: EngineFixture.Engine);
         EngineFixture.SetMap(map);
         Player player = new(null) { Holder = EngineFixture.Engine };
@@ -161,7 +160,7 @@ public sealed class EventListTests
         {
             sbyte seen = -2;
             player.PlayerIndex = PlayerId.Player2;
-            player.GemsChanged += (sender, _) => seen = (sbyte)PlayerIdExtensions.ToOriginal(((Player)sender).PlayerIndex);
+            player.GemsChanged += (sender, _) => seen = (sbyte)PlayerIdExtensions.ToOriginal(((Player)sender!).PlayerIndex);
 
             player.SetGems(9);
 

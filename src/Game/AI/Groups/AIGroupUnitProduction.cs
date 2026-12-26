@@ -21,12 +21,12 @@ public sealed class AIGroupUnitProduction(CustomNode? owner) : EngineObject(owne
     // SetU sets it when the production is made. Before that and after DropUnit it is null, and a reader that
     // asks for that state reads the nullable twin.
     [AllowNull]
-    public Unit Unit { get => field!; private set; }
+    public Unit Unit { get; private set; }
     public Unit? UnitOrNull => Unit;
     // The control sets it when it makes the production. A production of the group at a place that the finder did not
     // list has none.
     [AllowNull]
-    public AIGroupProductionLocation ProductionLocation { get => field!; set; }
+    public AIGroupProductionLocation ProductionLocation { get; set; }
     public int Gold { get; set; }
     public int Mana { get; set; }
     public int GoldUpkeep { get; set; }

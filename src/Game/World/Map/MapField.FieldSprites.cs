@@ -164,17 +164,20 @@ public partial class MapField
 
     public void Loaded()
     {
+        // A sprite can leave the field while the loop runs, so the loop reads a copy of the list.
         int count = StoredCount;
+        HexSprite[] snapshot = new HexSprite[count];
         for (int i = 0; i < count; i++)
         {
-            s_loadedList[i] = _hexSpriteList[i];
+            snapshot[i] = _hexSpriteList[i];
         }
 
         for (int i = count - 1; i >= 0; i--)
         {
-            if (s_loadedList[i].Owner == this && !s_loadedList[i].MainLoaded())
+            HexSprite sprite = snapshot[i];
+            if (sprite.Owner == this && !sprite.MainLoaded())
             {
-                s_loadedList[i].Dispose();
+                sprite.Dispose();
             }
         }
     }
@@ -323,23 +326,31 @@ public partial class MapField
 
     public void TerrainChanged()
     {
-        MapFieldStatuses locked = MapFieldStatuses.TerrainLocked;
         if (Status.Contains(MapFieldStatuses.TerrainLocked))
         {
-            Status |= locked;
             return;
         }
-        Status |= locked;
+
+        // A sprite that throws leaves the field open for the next change (deviations.md section 274).
         HexSpriteTerrainInfo info = new() { MapField = this, TerrainType = TerrainType, OverlayType = OverlayType };
-        for (int i = StoredCount - 1; i >= 0; i--)
+        Status |= MapFieldStatuses.TerrainLocked;
+        try
         {
-            info.HexNumber = (sbyte)_directions[i];
-            _hexSpriteList[i].ChangeTerrain(info);
+            for (int i = StoredCount - 1; i >= 0; i--)
+            {
+                info.HexNumber = (sbyte)_directions[i];
+                _hexSpriteList[i].ChangeTerrain(info);
+            }
+
+            TerrainType = null;
+            OverlayType = null;
+            (TerrainType, OverlayType) = ReadTerrain();
         }
-        TerrainType = null;
-        OverlayType = null;
-        (TerrainType, OverlayType) = ReadTerrain();
-        Status &= ~locked;
+        finally
+        {
+            Status &= ~MapFieldStatuses.TerrainLocked;
+        }
+
         info.TerrainType = TerrainType;
         info.OverlayType = OverlayType;
         for (int i = StoredCount - 1; i >= 0; i--)
@@ -347,9 +358,16 @@ public partial class MapField
             info.HexNumber = (sbyte)_directions[i];
             _hexSpriteList[i].TerrainChanged(info);
         }
-        Status |= locked;
-        UpdateNeighbourTerrain();
-        Status &= ~locked;
+
+        Status |= MapFieldStatuses.TerrainLocked;
+        try
+        {
+            UpdateNeighbourTerrain();
+        }
+        finally
+        {
+            Status &= ~MapFieldStatuses.TerrainLocked;
+        }
     }
 
     public void NeighbourTerrainChanged(ref readonly HexSpriteTerrainInfo info)
@@ -400,18 +418,22 @@ public partial class MapField
             OverlayType = newOverlay;
         }
 
-        bool result = CanChangeTerrain(sender);
-        if (terrain.Value is not null)
+        try
         {
-            TerrainType = oldTerrain;
+            return CanChangeTerrain(sender);
         }
-
-        if (overlay.Value is not null)
+        finally
         {
-            OverlayType = oldOverlay;
-        }
+            if (terrain.Value is not null)
+            {
+                TerrainType = oldTerrain;
+            }
 
-        return result;
+            if (overlay.Value is not null)
+            {
+                OverlayType = oldOverlay;
+            }
+        }
     }
 
     public int CanMoveOn(object sender, int defaultCode, int moveOverCode)

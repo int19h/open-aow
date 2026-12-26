@@ -363,6 +363,8 @@ dotnet_diagnostic.AOW0004.severity = warning
 # A managed function pointer is allowed. A library or entry name that is not a compile-time constant is not a separate limit. Every attribute argument is a compile-time constant.
 # The analyzer reports only when IsTestProject is true. Product code is not checked.
 dotnet_diagnostic.AOW0005.severity = error
+# AOW0006 refuses a method that raises a count and lowers it outside a finally block (issue 623).
+dotnet_diagnostic.AOW0006.severity = warning
 
 # Exclusions. Severity none. The reason for each one is in style1-status.md, as
 # amended by the decisions of 2026-11-15 (IDE2003 stays off).
@@ -411,14 +413,6 @@ dotnet_diagnostic.IDE0130.severity = none
 [src/Testing/SdlVideoGuard.cs]
 dotnet_diagnostic.IDE0130.severity = none
 
-# IDE0240, IDE0241, IDE0370, IDE0080. The game library carries a file-level
-# nullable disable and a null-forgiving operator records a known non-null.
-[{src/Game/*.cs,src/Game/**/*.cs,src/Engine/*.cs,src/Engine/**/*.cs}]
-dotnet_diagnostic.IDE0240.severity = none
-dotnet_diagnostic.IDE0241.severity = none
-dotnet_diagnostic.IDE0370.severity = none
-dotnet_diagnostic.IDE0080.severity = none
-
 # AOW0003. The engine files. Engine code refers to engine types, to the assemblies named here
 # and to assemblies outside the product.
 [{src/Engine/*.cs,src/Engine/**/*.cs}]
@@ -429,12 +423,5 @@ aow_engine_boundary = Aow.Rtl, Aow.Formats
 dotnet_diagnostic.AOW0002.severity = none
 # AOW0004. Tests run on their own threads, never on the game thread of a run.
 dotnet_diagnostic.AOW0004.severity = none
-
-# Begin of the stage 1 block of issue 315.
-# IDE0370. These files carry #nullable disable warnings after the annotations of stage 1, so a
-# null-forgiving operator in them reads as unnecessary. Stage 2 removes each file with its directive.
-[src/Aow/{FrameDiagnostics.cs,FrameFixture.cs,FrameVerification.cs}]
-dotnet_diagnostic.IDE0370.severity = none
-[src/Game.Tests/{ArmySpriteConstructionTests.cs,ClassFamilyTests.cs,CombatDataTests.cs,CombatMapConstructionTests.cs,CombatUnitSelectionConstructionTests.cs,ControlStyleConstructionTests.cs,EngineFixture.cs,EngineLeafConstructionTests.cs,EngineStartupTests.cs,EventLogConstructionTests.cs,EventLogViewTests.cs,GameSwitchTests.cs,GraphicsArrayTests.cs,GraphicsConstructionTests.cs,ImageClassTests.cs,ImageDecodeTests.cs,LeftoverConstructionTests.cs,MapNetSoundConstructionTests.cs,MapNetSoundDispatchTests.cs,MapViewerCenteringTests.cs,ObjectLifetimeTests.cs,ObservableNodeTests.cs,OfflineStubTests.cs,OrderingRecording.cs,PersistEquivalenceTests.Units.cs,PersistEquivalenceTests.cs,RemainingConstructionTests.cs,RuleConstructionTests.AoWERuleConstructionTests.cs,RuleConstructionTests.UnitConstructionTests.cs,ShowInfoTests.cs,SmallClassTargetTests.cs,SpellConstructionTests.SpellConstructionTests.cs,StoredNameBindingTests.cs,StructureBorderTests.cs,SweepConstructionTests.cs,SweepFailureFixture.cs,TypedEventTests.cs,UIConstructionTests.cs,UncheckedOwnerCastTests.cs}]
-dotnet_diagnostic.IDE0370.severity = none
-# End of the stage 1 block of issue 315.
+# AOW0006. A test raises and lowers a count in single steps on purpose, and a failed test ends its game.
+dotnet_diagnostic.AOW0006.severity = none

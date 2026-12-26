@@ -141,10 +141,10 @@ public sealed class TokenInjector : IDisposable
         TotalScheduledHostActions = scheduledActions;
         StartHostActionIndex = schedule.StartHostActionIndex;
         _ = SyncFramesAtPlace();
-        TokenExecutor.TokenEventAdded += OnAdded;
-        TokenExecutor.TokenEventExecuted += OnExecuted;
-        TokenExecutor.ProcessStarting += OnProcessStarting;
-        TokenExecutor.ProcessCompleted += OnProcessCompleted;
+        _engine.Hooks.TokenEventAdded += OnAdded;
+        _engine.Hooks.TokenEventExecuted += OnExecuted;
+        _engine.Hooks.ProcessStarting += OnProcessStarting;
+        _engine.Hooks.ProcessCompleted += OnProcessCompleted;
     }
 
     /// <summary>
@@ -713,7 +713,7 @@ public sealed class TokenInjector : IDisposable
             throw new InvalidDataException($"Recorded input at line {input.LineNumber} has unsupported queue '{input.Queue}' or missing seat.");
         }
 
-        TokenControl? control = _map.TokenManager!.GetTokenControl(seat);
+        TokenControl? control = _map.TokenManager.GetTokenControl(seat);
         return control is not null && !control.Remote();
     }
 
@@ -829,7 +829,7 @@ public sealed class TokenInjector : IDisposable
         if (_nextIndex < _steps.Count && _steps[_nextIndex].Input is { Queue: TokenEventQueue.Player, Seat: { } seat })
         {
             Player? player = _map.Players.GetPlayers(seat);
-            if (player is not null && (player.GetBusy() || !_map.TokenManager!.PlayerReady(seat)))
+            if (player is not null && (player.GetBusy() || !_map.TokenManager.PlayerReady(seat)))
             {
                 return true;
             }
@@ -892,7 +892,7 @@ public sealed class TokenInjector : IDisposable
 
     private bool AnyQueuedEvents()
     {
-        TokenManager manager = _map.TokenManager!;
+        TokenManager manager = _map.TokenManager;
         for (int i = 0; i < manager.Count; i++)
         {
             if (manager.GetTokenControl(PlayerId.FromOriginal(i)) is { Count: > 0 })
@@ -912,10 +912,10 @@ public sealed class TokenInjector : IDisposable
         }
 
         _isDisposed = true;
-        TokenExecutor.TokenEventAdded -= OnAdded;
-        TokenExecutor.TokenEventExecuted -= OnExecuted;
-        TokenExecutor.ProcessStarting -= OnProcessStarting;
-        TokenExecutor.ProcessCompleted -= OnProcessCompleted;
+        _engine.Hooks.TokenEventAdded -= OnAdded;
+        _engine.Hooks.TokenEventExecuted -= OnExecuted;
+        _engine.Hooks.ProcessStarting -= OnProcessStarting;
+        _engine.Hooks.ProcessCompleted -= OnProcessCompleted;
         _isolated.Dispose();
     }
 

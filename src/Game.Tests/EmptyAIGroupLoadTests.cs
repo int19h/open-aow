@@ -80,10 +80,16 @@ public sealed class EmptyAIGroupLoadTests
         using EmulatedOriginalBugs emulation = new(isOn: false);
         using MapScope scope = new();
         AIGroup saved = new(null) { Holder = EngineFixture.Engine, GroupId = 41, Player = PlayerId.Player1 };
-        using AIGroupHold savedHold = saved.Hold();
-        saved.ValidateEmpty();
-        Assert.True(saved.Status.Contains(AIGroupStatuses.Empty));
-        ObjectNode tree = TreeWriter.Write(saved, factory: new EnginePersistableFactory(EngineFixture.Engine));
+        saved.Activate();
+        ObjectNode tree;
+        using (saved.Hold())
+        {
+            saved.ValidateEmpty();
+            Assert.True(saved.Status.Contains(AIGroupStatuses.Empty));
+            tree = TreeWriter.Write(saved, factory: new EnginePersistableFactory(EngineFixture.Engine));
+        }
+
+        Assert.False(Listed(scope.Map, group: saved));
 
         AIGroup loaded = new(null) { Holder = EngineFixture.Engine };
         using (new LoadStatus(loading: true))
@@ -148,7 +154,7 @@ public sealed class EmptyAIGroupLoadTests
 
     private sealed class MapScope : IDisposable
     {
-        private readonly IDisposable _previous = EngineFixture.UseMap(StrategicMap.Current);
+        private readonly IDisposable _previous = EngineFixture.UseMap(EngineFixture.Engine.StrategicMapOrNull);
 
         public MapScope()
         {

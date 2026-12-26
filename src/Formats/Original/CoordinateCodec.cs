@@ -10,7 +10,8 @@ namespace Aow.Formats.Original;
 /// Width 1 is an unsigned byte, the two's complement byte of an sbyte. Width 4 is a
 /// signed 32-bit integer in the document. The original image accepts only -128 to 127.
 /// A component the tree or the document carries is written, and a present zero is written
-/// too. An empty coordinate writes no image entry and no document member.
+/// too. An empty coordinate writes no image entry. A document holds the coordinate as a place
+/// (<see cref="Mapping.CoordinatePlace"/>). The object with the parts is the form of its residue.
 /// </summary>
 internal sealed class CoordinateCodec : PropertyCodec
 {
@@ -30,6 +31,57 @@ internal sealed class CoordinateCodec : PropertyCodec
     }
 
     internal override bool GroupsEntries => true;
+
+    /// <summary>The three parts of a stored coordinate. An absent part is zero.</summary>
+    internal static (int X, int Y, int Level) Parts(RecordNode? node)
+    {
+        int Part(string name) => node?.Find(name) is IntegerNode number ? (int)number.Value : 0;
+        return (Part("X"), Part("Y"), Part("MapLevel"));
+    }
+
+    /// <summary>Whether a part is stored although it is zero. The engine does not store such a part.</summary>
+    internal static bool HoldsZero(RecordNode node)
+    {
+        foreach ((string _, TreeValue value) in node.Members)
+        {
+            if (value is IntegerNode { Value: 0 })
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>The coordinate as the engine stores it, without its zero parts.</summary>
+    internal RecordNode Node((int X, int Y, int Level) place)
+    {
+        RecordNode node = new();
+        foreach ((string name, int value) in new[] { ("X", place.X), ("Y", place.Y), ("MapLevel", place.Level) })
+        {
+            if (value != 0)
+            {
+                node.Add(name, new IntegerNode(_width, signed: _integers.LogicalSigned, value: value, _integers.Mapping));
+            }
+        }
+
+        return node;
+    }
+
+    /// <summary>The coordinate of three document numbers without its zero parts, or null when each part is zero.</summary>
+    internal TreeValue? ReadParts(JsonInteger x, JsonInteger y, JsonInteger level, DocumentSite site)
+    {
+        JsonObject parts = new();
+        foreach ((string name, JsonInteger value) in new[] { ("X", x), ("Y", y), ("MapLevel", level) })
+        {
+            if (value.Value != 0)
+            {
+                _ = parts.Add(name, value);
+            }
+        }
+
+        return parts.Members.Count == 0 ? null : ReadTree(parts, site);
+    }
 
     /// <summary>Every original property id of the coordinate, in part order.</summary>
     internal IReadOnlyList<int> ImageIds
@@ -102,10 +154,9 @@ internal sealed class CoordinateCodec : PropertyCodec
             }
 
             DocumentNodePath part = frame.Path.Member(name);
-            long number = Require(found, context, name, path: part);
-            ValueSite site = new() { Property = frame.Property, Id = id, Path = part, Owner = frame.Owner };
+            IntegerNode integer = Require(found, context, name, path: part);
             writer.Begin(id, prop: frame.Property);
-            _integers.Encode(context, value: new JsonInteger(number), writer.Data, site);
+            _integers.WriteImage(integer, context, writer.Data, frame: new ImageFrame { Property = frame.Property, Id = id, Path = part });
             writer.End();
         }
     }
@@ -122,72 +173,10 @@ internal sealed class CoordinateCodec : PropertyCodec
             }
 
             string name = _parts[index].Name;
-            ValueSite site = new() { Property = frame.Property, Id = entry.Id, Path = frame.Path.Member(name), Owner = frame.Owner };
-            node.Add(name, new IntegerNode(_width, signed: _integers.LogicalSigned, value: ReadInteger(context, entry.Start, entry.End, name, site), _integers.Mapping));
+            ImageFrame part = new() { Property = frame.Property, Id = entry.Id, Path = frame.Path.Member(name) };
+            node.Add(name, ReadInteger(context, entry.Start, entry.End, name, frame: part));
         }
         return node;
-    }
-
-    internal override JsonValue Decode(DecodeContext context, int start, int end, ValueSite site)
-        => throw new InvalidOperationException("A coordinate is stored as one entry per part.");
-
-    internal override void Encode(EncodeContext context, JsonValue value, ByteBuffer data, ValueSite site)
-        => throw new InvalidOperationException("A coordinate is stored as one entry per part.");
-
-    internal override void EncodeMember(EncodeContext context, JsonValue value, ObjectWriter writer, ValueSite site)
-    {
-        if (value is not JsonObject objectValue)
-        {
-            throw context.Fail(Codes.Type, message: $"{site.Property.Name} is a coordinate.", at: value, site.Path, value: value.KindName);
-        }
-
-        RejectUnknown(objectValue, (member, code, message) => context.Fail(code, message, at: member.Value, path: site.Path.Member(member.Name), value: member.Name));
-        foreach ((string? name, int id) in _parts)
-        {
-            JsonMember? member = objectValue.Find(name);
-            if (member is null)
-            {
-                continue;
-            }
-
-            DocumentNodePath part = site.Path.Member(name);
-            if (member.Value is JsonInteger number)
-            {
-                CheckRange(number.Value, value => context.Fail(_modelWidth == 4 ? Codes.Unrepresentable : Codes.Range, message: $"{name} is outside -128 to 127.", at: member.Value, path: part, value: Text(number.Value), constraint: "-128 to 127"));
-            }
-
-            ValueSite partSite = new() { Property = site.Property, Id = id, Path = part, Owner = site.Owner };
-            writer.Begin(id, prop: site.Property);
-            _integers.Encode(context, member.Value, writer.Data, site: partSite);
-            writer.End();
-        }
-    }
-
-    internal override JsonValue DecodeGroup(DecodeContext context, IReadOnlyList<SlotImage> entries, ValueSite site)
-    {
-        JsonObject objectValue = new();
-        long?[] numbers = new long?[3];
-        foreach (SlotImage entry in entries)
-        {
-            int index = IndexOf(entry.Id);
-            if (index < 0)
-            {
-                throw context.Fail(Codes.UnknownProperty, message: string.Create(CultureInfo.InvariantCulture, handler: $"{site.Property.Name} has no part {entry.Id}."), offset: entry.Start, site.Path);
-            }
-
-            string name = _parts[index].Name;
-            ValueSite partSite = new() { Property = site.Property, Id = entry.Id, Path = site.Path.Member(name), Owner = site.Owner };
-            numbers[index] = ReadInteger(context, entry.Start, entry.End, name, site: partSite);
-        }
-        for (int i = 0; i < 3; i++)
-        {
-            if (numbers[i] is long number)
-            {
-                _ = objectValue.Add(_parts[i].Name, new JsonInteger(number));
-            }
-        }
-
-        return objectValue;
     }
 
     internal override JsonValue? WriteTree(TreeValue value, DocumentSite site)
@@ -259,26 +248,26 @@ internal sealed class CoordinateCodec : PropertyCodec
     private int IndexOf(int id) => _parts.FindIndex(item => item.Id == id);
     private int IndexOf(string name) => _parts.FindIndex(item => item.Name == name);
 
-    private long ReadInteger(DecodeContext context, int start, int end, string name, ValueSite site)
+    private IntegerNode ReadInteger(DecodeContext context, int start, int end, string name, ImageFrame frame)
     {
-        if (_integers.Decode(context, start, end, site) is not JsonInteger number)
+        if (_integers.ReadImage(context, start, end, frame) is not IntegerNode number)
         {
-            throw context.Fail(Codes.Type, message: $"{name} is an integer.", offset: start, site.Path);
+            throw context.Fail(Codes.Type, message: $"{name} is an integer.", offset: start, frame.Path);
         }
 
-        CheckRange(number.Value, value => context.Fail(Codes.Range, message: $"{name} is outside -128 to 127.", offset: start, site.Path, value: Text(value), constraint: "-128 to 127"));
-        return number.Value;
+        CheckRange(number.Value, value => context.Fail(Codes.Range, message: $"{name} is outside -128 to 127.", offset: start, frame.Path, value: Text(value), constraint: "-128 to 127"));
+        return number;
     }
 
-    private long Require(TreeValue found, EncodeContext context, string name, DocumentNodePath path)
+    private IntegerNode Require(TreeValue found, EncodeContext context, string name, DocumentNodePath path)
     {
         if (found is not IntegerNode integer || integer.Width != _width || integer.Signed != _integers.LogicalSigned || integer.Mapping != _integers.Mapping)
         {
             throw context.Fail(Codes.Type, message: $"{name} is an integer.", at: null, path);
         }
 
-        CheckRange(integer.Value, value => context.Fail(Codes.Range, message: $"{name} is outside -128 to 127.", at: null, path, value: Text(value), constraint: "-128 to 127"));
-        return integer.Value;
+        CheckRange(integer.Value, value => context.Fail(_modelWidth == 4 ? Codes.Unrepresentable : Codes.Range, message: $"{name} is outside -128 to 127.", at: null, path, value: Text(value), constraint: "-128 to 127"));
+        return integer;
     }
 
     private long RequireDocument(TreeValue found, string name, Func<string, ConversionException> mismatch)

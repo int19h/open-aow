@@ -1,5 +1,4 @@
 using Aow.Game.Draw.Images;
-using Aow.Game.Host;
 using Aow.Game.Session;
 using Aow.Game.World.Map;
 
@@ -17,7 +16,7 @@ public partial class City
         if (Player is not null)
         {
             _ = map.Players.GetPlayers(Player).ProductionControls.Add(Production);
-            if (HeadlessHooks.LoadProbe is { } activateProbe)
+            if (FindEngine()?.Hooks.LoadProbe is { } activateProbe)
             {
                 activateProbe($"city-activate day={map.Day} city={HexX},{HexY},{HexLevel} player={PlayerIdExtensions.ToOriginal(Player)}");
             }
@@ -38,7 +37,7 @@ public partial class City
         int terrainNumber = field.TerrainNumber;
         int offset = terrainNumber switch { 3 => 20, 5 or (>= 7 and <= 9) or 12 or 13 => 40, _ => 0 };
         // The image file of a city holds sequences.
-        CustomImageLibrary? imageLibrary = Resource.ImageSequenceList!.ImageSequences[0].ImageLibrary;
+        CustomImageLibrary? imageLibrary = Resource.ImageSequenceList!.ImageSequences[0].ImageLibraryOrNull;
         if (!GetRazed())
         {
             if (Race >= 0)

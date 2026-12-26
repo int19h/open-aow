@@ -1024,7 +1024,8 @@ internal static class ClassRegistry
         MapEvents.AddSpellScreen<UnitSpellCaster>(SpellCasterView.UnitTargets, open: static (events, caster) => MapEvents.ShowUnitSpellCaster(events.UI.CastUnitSpellDialog, caster: caster));
         MapEvents.AddSpellScreen<DisjunctionSpellCaster>(SpellCasterView.Disjunction, open: static (events, caster) => events.UI.DisjunctionDialog.Execute(caster));
         MapEvents.AddSpellScreen<CosmagicSurgerySpellCaster>(SpellCasterView.CosmagicSurgery, open: static (events, caster) => events.UI.CosmagicSurgeryDialog.Execute(caster));
-        _ = MapEvents.EventRenderers.Add(EventView.Acknowledge, static (events, log, mode, done) => done(log));
+        // The battle that shows a user event waits for it.
+        _ = MapEvents.EventRenderers.Add(EventView.Acknowledge, static (events, log, mode, done) => done!(log));
         MapEvents.AddRenderer<CombatEventLog>(EventView.Combat, render: static (events, log, mode, done) => FastBattleWindow.ShowCombatEvent(events.UI.FastBattleWindow, eventValue: log, done));
         MapEvents.AddRenderer<ArmyEventLog>(EventView.ArmyEvent, render: static (events, log, mode, done) => ArmyEventDialog.ShowArmyEvent(events.UI.ArmyEventDialog, eventValue: log, done));
         MapEvents.AddRenderer<CityRebellionEventLog>(EventView.CityRebellion, render: static (events, log, mode, done) => CityRebelDialog.ShowRebellion(events.UI.CityRebelDialog, eventValue: log, done));
@@ -1080,7 +1081,7 @@ internal static class ClassRegistry
         // registered last, so the compiler's names of the registrations above stay the same.
         _ = EngineClass.Register(OwningNode.ClassId, static owner => new TokenEventReferenceList(owner));
         FormatMapping.Register("StrategicMap", new Reference("CurrentPlayer", domain: PlayerSlots.Instance), new ReferenceList("TurnOrder", domain: PlayerSlots.Instance), new RequiredChild("MapContainer"));
-        FormatMapping.Register("MapContainer", new CountedChildren("MapLevel", countMember: "LevelCount"), new MapDimensionsRule());
+        FormatMapping.Register("MapContainer", new MapDimensionsRule());
         FormatMapping.Register("ProductionItem", new ProductionOrderCases());
         FormatMapping.Register("DiplomaticAction", new DiplomaticProposalCases());
         FormatMapping.Register("UnitResource", new BoundedLevelRule("Level", field: "Level", fallback: "UnitResource"));

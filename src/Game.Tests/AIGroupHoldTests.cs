@@ -1,7 +1,5 @@
-using Aow.Engine.Nodes;
 using Aow.Game.AI;
 using Aow.Game.AI.Groups;
-using Aow.Game.Magic.Abilities;
 using Aow.Game.Session;
 using Aow.Game.Units;
 using Aow.Game.World.Map;
@@ -68,7 +66,8 @@ public sealed class AIGroupHoldTests
         Assert.True(group.IsDisposed);
         Assert.Empty(scope.Map.AIGroupManager.Groups);
         hold.Dispose();
-        Assert.True(hold.IsDisposed);
+        Assert.True(group.IsDisposed);
+        Assert.Empty(scope.Map.AIGroupManager.Groups);
     }
 
     [Fact]
@@ -225,7 +224,7 @@ public sealed class AIGroupHoldTests
 
     private sealed class MapScope : IDisposable
     {
-        private readonly IDisposable _previous = EngineFixture.UseMap(StrategicMap.Current);
+        private readonly IDisposable _previous = EngineFixture.UseMap(EngineFixture.Engine.StrategicMapOrNull);
 
         public MapScope()
         {

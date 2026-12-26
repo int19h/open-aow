@@ -1,4 +1,3 @@
-#nullable disable warnings // Enabled before the stage 1 annotations of issue 315.
 using System.Diagnostics;
 using System.Reflection;
 using System.Runtime.ExceptionServices;
@@ -183,7 +182,6 @@ public sealed class EngineStartupTests
                 {
                     x.Call,
                     x.Argument,
-                    x.Set,
                     x.DestroyFrames
                 }));
                 actual.Add(route, result);
@@ -291,7 +289,7 @@ public sealed class EngineStartupTests
         ["Demo"] = engine.Demo,
         ["StartupDirectory"] = fixture.Relative(engine.StartupDirectory),
         ["ClassIDs"] = JsonSerializer.SerializeToNode(Enumerable.Range(0, engine.EngineClasses.Count).Select(i => engine.EngineClasses[i].ClassId)),
-        ["Children"] = JsonSerializer.SerializeToNode(Enumerable.Range(0, engine.Count).Select(i => engine.Children[i].GetType().FullName)),
+        ["Children"] = JsonSerializer.SerializeToNode(Enumerable.Range(0, engine.Count).Select(i => engine.Children[i]!.GetType().FullName)),
         ["Globals"] = fixture.State()
     };
 
@@ -306,7 +304,7 @@ public sealed class EngineStartupTests
                 JsonObject overlay = [];
                 for (int o = -1; o < 15; o++)
                 {
-                    overlay[$"Overlay[{o}]"] = (int)MovementTables.MovePointTables[mask][t][o + 1];
+                    overlay[$"Overlay[{o}]"] = (int)MovementTables.MovePointTables.ItemRef(mask)[t][o + 1];
                 }
 
                 terrain[$"Terrain[{t}]"] = overlay;

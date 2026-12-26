@@ -1,0 +1,46 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The iOS application: the game on SDL3 under UIKit. Not part of OpenAow.slnx, because it needs the
+       ios workload. Build with: dotnet build src/Ios -r iossimulator-arm64 -->
+  <PropertyGroup>
+    <TargetFramework>net11.0-ios</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <SupportedOSPlatformVersion>17.0</SupportedOSPlatformVersion>
+    <RootNamespace>Aow.Ios</RootNamespace>
+    <ApplicationId>org.int19h.OpenAoW</ApplicationId>
+    <ApplicationTitle>OpenAoW</ApplicationTitle>
+    <ApplicationVersion>1</ApplicationVersion>
+    <ApplicationDisplayVersion>0.1</ApplicationDisplayVersion>
+    <!-- The game reaches types through reflection, so nothing is trimmed until that is mapped. -->
+    <MtouchLink>None</MtouchLink>
+    <AppIcon>AppIcon</AppIcon>
+    <!-- vcpkg_installed holds the music libraries of the desktop. The iOS linker refuses them. Every
+         project of the build gets this property, because a project with it and one without it are two
+         builds that write the same files at the same time. -->
+    <AowPhoneProperties>AowVcpkgTriplet=none</AowPhoneProperties>
+    <AowIconToolProperties>$(AowPhoneProperties)</AowIconToolProperties>
+    <DisableTransitiveProjectReferences>true</DisableTransitiveProjectReferences>
+    <CompileImageAssetsDependsOn>$(CompileImageAssetsDependsOn);AddAppIcon</CompileImageAssetsDependsOn>
+    <!-- The folder that build-openmpt.sh fills. Without it the game runs with no music. -->
+    <OpenMptFramework>$(MSBuildThisFileDirectory)../../artifacts/openmpt/openmpt.xcframework</OpenMptFramework>
+  </PropertyGroup>
+  <ItemGroup Condition="Exists('$(OpenMptFramework)')">
+    <NativeReference Include="$(OpenMptFramework)" Kind="Framework" />
+    <BundleResource Include="$(MSBuildThisFileDirectory)../../artifacts/openmpt/LICENSE" LogicalName="licenses/libopenmpt.txt" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Platform\Aow.Platform.csproj" AdditionalProperties="$(AowPhoneProperties)" />
+    <ProjectReference Include="..\Game\Aow.Game.csproj" AdditionalProperties="$(AowPhoneProperties)" />
+    <ProjectReference Include="..\Rtl\Aow.Rtl.csproj" AdditionalProperties="$(AowPhoneProperties)" />
+  </ItemGroup>
+  <!-- The picture comes from assets/icon through the icon tool, as the desktop's icons do. -->
+  <Import Project="..\IconTool\AowIcons.targets" />
+  <!-- A warning and not an error, because the game also runs with no music. -->
+  <Target Name="WarnAboutMissingMusic" BeforeTargets="CoreCompile" Condition="!Exists('$(OpenMptFramework)')">
+    <Warning Code="AOWMUSIC" Text="The application has no music. Run src/Ios/build-openmpt.sh first." />
+  </Target>
+  <Target Name="AddAppIcon" DependsOnTargets="GenerateAowIcons">
+    <ItemGroup>
+      <ImageAsset Include="$(AowIconDir)/ios.png" LogicalName="Assets.xcassets/AppIcon.appiconset/ios.png" Link="Assets.xcassets/AppIcon.appiconset/ios.png" />
+    </ItemGroup>
+  </Target>
+</Project>

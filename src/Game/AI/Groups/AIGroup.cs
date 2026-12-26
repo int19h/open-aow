@@ -2,7 +2,6 @@
 using Aow.Engine;
 using Aow.Engine.Nodes;
 using Aow.Formats.Tree;
-using Aow.Game.Combat;
 using Aow.Game.Magic.Abilities;
 using Aow.Game.Session;
 using Aow.Game.Units;
@@ -215,10 +214,10 @@ public partial class AIGroup : ObservableNode, IChildList<Troop>, IUnitHolder, I
     public AIGroupHold Hold()
     {
         _holdCount += 1;
-        return new AIGroupHold(this);
+        return new AIGroupHold(this, release: EndHold);
     }
 
-    internal void EndHold()
+    private void EndHold()
     {
         _holdCount -= 1;
         LeavePlayIfOver();

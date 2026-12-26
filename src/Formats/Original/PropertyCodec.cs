@@ -1,4 +1,3 @@
-using System.Buffers.Binary;
 using System.Globalization;
 using Aow.Formats.Json;
 using Aow.Formats.Schema;
@@ -22,7 +21,7 @@ public abstract class PropertyCodec
     /// <summary>False when a present tree value writes no image entry. A false rwBool is that case.</summary>
     internal virtual bool StoresImage(Tree.TreeValue value) => true;
 
-    /// <summary>Set when this codec has no original image. The direct path refuses a present member.</summary>
+    /// <summary>Set when this codec has no original image. An image refuses a present member.</summary>
     internal virtual string? ImageRefusal => null;
 
     /// <summary>Writes a tree value as original image bytes. A leaf overrides this. The base refuses.</summary>
@@ -69,10 +68,6 @@ public abstract class PropertyCodec
     internal virtual Tree.TreeValue ReadGroupImage(DecodeContext context, IReadOnlyList<SlotImage> entries, ImageFrame frame)
         => throw new InvalidOperationException($"{GetType().Name} stores one entry.");
 
-    /// <summary>Reads the entries of a grouped member into a document value. The base stores one entry.</summary>
-    internal virtual JsonValue DecodeGroup(DecodeContext context, IReadOnlyList<SlotImage> entries, ValueSite site)
-        => throw new InvalidOperationException($"{GetType().Name} stores one entry.");
-
     /// <summary>
     /// Writes the entries of a dynamic member into the object's table. The base refuses the
     /// member. A created member overrides it, keyed by slot or in sequence.
@@ -94,6 +89,30 @@ public abstract class PropertyCodec
 
     /// <summary>The document value is a JSON array for this codec at this version.</summary>
     internal virtual bool AcceptsDocumentArray(int version) => AcceptsList(version);
+
+    private protected static JsonValue Zero { get; } = new JsonInteger(0);
+
+    private protected static JsonValue False { get; } = new JsonBoolean(false);
+
+    private protected static JsonValue EmptyList { get; } = new JsonArray();
+
+    private protected static JsonValue EmptyObject { get; } = new JsonObject();
+
+    /// <summary>
+    /// The document value of a member that is left out: the zero of the type. Null means that the
+    /// kind has none. Such a member is written whenever the original stores it. The value is
+    /// shared and nothing changes it.
+    /// </summary>
+    internal virtual JsonValue? DefaultDocument(Tree.DocumentSite site) => null;
+
+    /// <summary>Whether the original leaves out a member of this kind at its default. The base stores every value.</summary>
+    internal virtual bool LeavesDefaultOut => false;
+
+    /// <summary>Whether the original stores this member at its default, where another member of the object decides it.</summary>
+    internal virtual bool StoresDefault(Tree.DocumentSite site) => !LeavesDefaultOut;
+
+    /// <summary>What <see cref="WriteTree"/> leaves out of the document and the rules do not compute, or null. <see cref="ReadTree"/> gets it as <see cref="Tree.DocumentSite.Original"/>.</summary>
+    internal virtual JsonValue? WriteResidue(Tree.TreeValue value, Tree.DocumentSite site) => null;
 
     internal static PropertyCodec Create(JsonObject source, FormatSchema schema, string path)
     {
@@ -118,18 +137,16 @@ public abstract class PropertyCodec
                 ? new CatalogRecordCodec(named.Value, size: CheckedSize(source, path))
                 : new RecordCodec(source, schema, path),
             "bit-array" => new BitArrayCodec(CountName(source, path)),
-            "float32" => new FloatCodec(4),
             "single" => new SingleCodec(),
             "terrain-list" => new TerrainListCodec(),
             "terrain-grid" => new TerrainGridCodec(MemberName(source, key: "width", path), MemberName(source, key: "height", path)),
             "ilb" => new ImageLibraryCodec(),
             "image-sequences" => new ImageSequencesCodec(),
-            "float64" => new FloatCodec(8),
             "int-list" => source["groups"] is JsonInteger groups
                 ? new GroupedListCodec(checked((int)groups.Value), domain: Domain(source))
-                : new RunListCodec(4, element: Element(source, width: 4, path), domain: Domain(source)),
-            "byte-list" => new RunListCodec(1, element: Element(source, width: 1, path), domain: Domain(source)),
-            "bit-list" => new BitListCodec(source["indices"] is JsonBoolean { Value: true }),
+                : new RunListCodec(4, element: Element(source, width: 4, path), domain: Domain(source), fill: Fill(source), full: Full(source)),
+            "byte-list" => new RunListCodec(1, element: Element(source, width: 1, path), domain: Domain(source), fill: Fill(source)),
+            "bit-list" => new BitListCodec(source["count"] is JsonInteger bits ? (int)bits.Value : null),
             "stream" => new DataCodec(null),
             "object" => new FixedObjectCodec(classValue ?? throw new InvalidOperationException("An object codec needs a class.")),
             "created" => new CreatedObjectCodec(family),
@@ -172,6 +189,12 @@ public abstract class PropertyCodec
     private static int CheckedSize(JsonObject source, string path)
         => source["size"] is JsonInteger size && size.Value > 0 ? (int)size.Value : throw new InvalidOperationException($"{path} record needs a size.");
 
+    // The default that the original stores with the list. The document does not hold it.
+    private static long Fill(JsonObject source) => source["fill"] is JsonInteger fill ? fill.Value : 0;
+
+    private static (long Count, long Fill)? Full(JsonObject source)
+        => source["full"] is JsonObject full ? (((JsonInteger)full["count"]!).Value, ((JsonInteger)full["fill"]!).Value) : null;
+
     private static bool Raw(JsonObject source) => source["raw"] is JsonBoolean { Value: true };
 
     private static IntegerMapping Mapping(JsonObject source)
@@ -186,34 +209,14 @@ public abstract class PropertyCodec
     {
         return source["enum"] is JsonString enumName
             ? new EnumListElement(enumName.Value, width)
+            : source["place"] is JsonBoolean { Value: true }
+            ? new PlaceListElement()
             : source["record"] is not JsonString recordName
             ? null
             : width != 4
             ? throw new InvalidOperationException($"{path} names a record for a list of {width}-byte values.")
             : (ListElement)new RecordListElement(recordName.Value);
     }
-
-    /// <summary>Decodes one stored value that occupies data[start..end) exactly.</summary>
-    internal abstract JsonValue Decode(DecodeContext context, int start, int end, ValueSite site);
-
-    /// <summary>Encodes one value into the data buffer.</summary>
-    internal abstract void Encode(EncodeContext context, JsonValue value, ByteBuffer data, ValueSite site);
-
-    /// <summary>Encodes a member. A member stores no entry, one entry or several.</summary>
-    internal virtual void EncodeMember(EncodeContext context, JsonValue value, ObjectWriter writer, ValueSite site)
-    {
-        writer.Begin(site.Id, prop: site.Property);
-        Encode(context, value, writer.Data, site);
-        writer.End();
-    }
-
-    internal virtual JsonValue DecodeElement(DecodeContext context, int start, int end, ValueSite site)
-        => throw new InvalidOperationException($"{GetType().Name} has no dynamic elements.");
-
-    internal virtual int ElementId(EncodeContext context, JsonValue value, SchemaProperty property, int index, DocumentNodePath path)
-        => throw new InvalidOperationException($"{GetType().Name} has no dynamic elements.");
-
-    internal virtual void EncodeElement(EncodeContext context, JsonValue value, ByteBuffer data, ValueSite site) => Encode(context, value, data, site);
 
     /// <summary>Writes a tree value as its document value. Null means the member is omitted.</summary>
     internal virtual JsonValue? WriteTree(Tree.TreeValue value, Tree.DocumentSite site)
@@ -223,11 +226,8 @@ public abstract class PropertyCodec
     internal virtual Tree.TreeValue? ReadTree(JsonValue value, Tree.DocumentSite site)
         => throw site.Mismatch($"{site.Property?.Name ?? "The value"} does not store this value.", at: value);
 
-    internal virtual JsonValue DecodePair(DecodeContext context, (int Start, int End)? first, (int Start, int End)? second, ValueSite site)
-        => throw new InvalidOperationException($"{GetType().Name} stores one entry.");
-
-    private protected static ConversionException Mismatch(DecodeContext context, int start, ValueSite site, string message)
-        => context.Fail(Codes.Corrupt, message, offset: start, site.Path);
+    private protected static ConversionException Mismatch(DecodeContext context, int start, DocumentNodePath path, string message)
+        => context.Fail(Codes.Corrupt, message, offset: start, path);
 
     protected static string Text(long value) => value.ToString(CultureInfo.InvariantCulture);
 }
@@ -239,49 +239,16 @@ internal sealed partial class IntegerCodec(int width, bool signed, string? domai
 {
     /// <summary>True when rwData stores the integer, so a zero is present.</summary>
     internal bool Raw { get; } = raw;
+
+    internal override JsonValue? DefaultDocument(Tree.DocumentSite site) => Zero;
+
+    internal override bool LeavesDefaultOut => !Raw;
+
     internal IntegerMapping Mapping { get; } = mapping;
     internal bool LogicalSigned => signed || Mapping == IntegerMapping.TwosComplement;
 
     private long Min => signed ? -(1L << ((width * 8) - 1)) : 0;
     private long Max => signed ? (1L << ((width * 8) - 1)) - 1 : (1L << (width * 8)) - 1;
-
-    internal override JsonValue Decode(DecodeContext context, int start, int end, ValueSite site)
-    {
-        if (end - start != width)
-        {
-            throw Mismatch(context, start, site, message: $"An integer of {width} bytes is stored in {end - start} bytes.");
-        }
-
-        Span<byte> bytes = context.Data.AsSpan(start, length: width);
-        long value = width switch
-        {
-            1 => signed ? (sbyte)bytes[0] : bytes[0],
-            2 => signed ? BinaryPrimitives.ReadInt16LittleEndian(bytes) : BinaryPrimitives.ReadUInt16LittleEndian(bytes),
-            _ => signed ? BinaryPrimitives.ReadInt32LittleEndian(bytes) : BinaryPrimitives.ReadUInt32LittleEndian(bytes),
-        };
-        if (Mapping == IntegerMapping.TwosComplement)
-        {
-            value = width == 1 ? (sbyte)value : (short)value;
-        }
-        return new JsonInteger(value);
-    }
-
-    internal override void Encode(EncodeContext context, JsonValue value, ByteBuffer data, ValueSite site)
-    {
-        string name = site.Property?.Name ?? "The value";
-        if (value is not JsonInteger n)
-        {
-            throw context.Fail(Codes.Type, message: $"{name} is an integer.", at: value, site.Path, value: value.KindName);
-        }
-
-        long stored = OriginalWidth.Require(context, site.Property, path: site.Path, value: n.Value, width, signed, Mapping);
-        switch (width)
-        {
-            case 1: data.Byte(checked((byte)stored)); break;
-            case 2: data.Int16(checked((ushort)stored)); break;
-            default: data.Int32(unchecked((int)stored)); break;
-        }
-    }
 }
 
 /// <summary>rwBool: true when present. Explicit false normalizes to absence.</summary>
@@ -289,25 +256,9 @@ internal sealed partial class BooleanCodec : PropertyCodec
 {
     public override bool ZeroSize => true;
 
-    internal override JsonValue Decode(DecodeContext context, int start, int end, ValueSite site) => new JsonBoolean(true);
+    internal override JsonValue? DefaultDocument(Tree.DocumentSite site) => False;
 
-    internal override void Encode(EncodeContext context, JsonValue value, ByteBuffer data, ValueSite site) { }
-
-    internal override void EncodeMember(EncodeContext context, JsonValue value, ObjectWriter writer, ValueSite site)
-    {
-        if (value is not JsonBoolean b)
-        {
-            throw context.Fail(Codes.Type, message: $"{site.Property.Name} is a boolean.", at: value, site.Path, value: value.KindName);
-        }
-
-        if (!b.Value)
-        {
-            return;
-        }
-
-        writer.Begin(site.Id, prop: site.Property);
-        writer.End();
-    }
+    internal override bool LeavesDefaultOut => true;
 }
 
 /// <summary>Text through the frozen code page table. Strict input refuses unmapped characters.</summary>
@@ -330,7 +281,7 @@ internal static class TextCodec
             : Cp1252.Encode(text);
     }
 
-    /// <summary>The code page and length check shared by the converter and the document backend.</summary>
+    /// <summary>The code page and length check of the document and of the image.</summary>
     internal readonly record struct TextProblem(string Code, string Message, string? Value, string? Constraint);
 
     internal static TextProblem? Problem(string text, int limit)
@@ -351,45 +302,11 @@ internal static class TextCodec
 /// <summary>rwString: a one-byte length, or $FF and a 32-bit length, then the bytes.</summary>
 internal sealed partial class StringCodec : PropertyCodec
 {
-    internal override JsonValue Decode(DecodeContext context, int start, int end, ValueSite site)
-    {
-        context.Need(start, count: 1, end, site.Path, what: "string length");
-        int at = start + 1;
-        int length = context.Data[start];
-        bool longPrefix = length == 255;
-        if (longPrefix)
-        {
-            context.Need(at, count: 4, end, site.Path, what: "string length");
-            length = context.Int32(at);
-            at += 4;
-        }
-        return length < 0 || at + (long)length != end
-            ? throw Mismatch(context, start, site, message: $"A string of {length} bytes does not fill its {end - start} stored bytes.")
-            : length > context.Limits.StringBytes
-            ? throw context.Fail(Codes.Limit, message: "A string is too long.", offset: start, site.Path, value: Text(length), constraint: $"at most {context.Limits.StringBytes} bytes")
-            : new JsonString(TextCodec.Decode(context.Data.AsSpan(at, length)));
-    }
+    private static readonly JsonValue s_empty = new JsonString("");
 
-    internal override void Encode(EncodeContext context, JsonValue value, ByteBuffer data, ValueSite site)
-    {
-        if (value is not JsonString s)
-        {
-            throw context.Fail(Codes.Type, message: $"{site.Property.Name} is a string.", at: value, site.Path, value: value.KindName);
-        }
+    internal override JsonValue? DefaultDocument(Tree.DocumentSite site) => s_empty;
 
-        byte[] bytes = TextCodec.Encode(context, text: s.Value, at: value, site.Path);
-        if (bytes.Length >= 255)
-        {
-            data.Byte(255);
-            data.Int32(bytes.Length);
-        }
-        else
-        {
-            data.Byte((byte)bytes.Length);
-        }
-
-        data.Bytes(bytes);
-    }
+    internal override bool LeavesDefaultOut => true;
 }
 
 /// <summary>
@@ -398,14 +315,18 @@ internal sealed partial class StringCodec : PropertyCodec
 /// </summary>
 internal partial class StringsCodec : PropertyCodec
 {
-    protected static (string Text, int End) Block(DecodeContext context, int start, int end, ValueSite site)
+    internal override JsonValue? DefaultDocument(Tree.DocumentSite site) => EmptyList;
+
+    internal override bool LeavesDefaultOut => true;
+
+    protected static (string Text, int End) Block(DecodeContext context, int start, int end, DocumentNodePath path)
     {
-        context.Need(start, count: 4, end, site.Path, what: "text length");
+        context.Need(start, count: 4, end, path, what: "text length");
         int length = context.Int32(start);
         return length < 0 || start + 4L + length > end
-            ? throw Mismatch(context, start, site, message: $"A text block of {length} bytes does not fit its value.")
+            ? throw Mismatch(context, start, path, message: $"A text block of {length} bytes does not fit its value.")
             : length > context.Limits.StringBytes
-            ? throw context.Fail(Codes.Limit, message: "A text block is too long.", offset: start, site.Path, value: Text(length), constraint: $"at most {context.Limits.StringBytes} bytes")
+            ? throw context.Fail(Codes.Limit, message: "A text block is too long.", offset: start, path, value: Text(length), constraint: $"at most {context.Limits.StringBytes} bytes")
             : ((string Text, int End))(TextCodec.Decode(context.Data.AsSpan(start + 4, length)), start + 4 + length);
     }
 
@@ -493,25 +414,6 @@ internal partial class StringsCodec : PropertyCodec
         throw context.Fail(Codes.Type, message: "Text is an array of lines or { \"$text\": ... }.", at: value, path, value: value.KindName);
     }
 
-    internal override JsonValue Decode(DecodeContext context, int start, int end, ValueSite site)
-    {
-        (string? text, int after) = Block(context, start, end, site);
-        context.CheckItems(LineCount(text), offset: start, site.Path);
-        return after != end ? throw Mismatch(context, start, site, message: "Bytes follow the text block.") : TextValue(text);
-    }
-
-    internal override void Encode(EncodeContext context, JsonValue value, ByteBuffer data, ValueSite site)
-    {
-        if (value is JsonObject objectValue)
-        {
-            CheckOnly(context, objectValue, site.Path, "$text");
-        }
-
-        byte[] bytes = TextCodec.Encode(context, text: TextOf(context, value, site.Path, lines: out _), at: value, site.Path);
-        data.Int32(bytes.Length);
-        data.Bytes(bytes);
-    }
-
     protected static void CheckOnly(EncodeContext context, JsonObject objectValue, DocumentNodePath path, params string[] names)
     {
         foreach (JsonMember m in objectValue.Members)
@@ -529,55 +431,7 @@ internal partial class StringsCodec : PropertyCodec
 /// <summary>rwStringsEx: the text block, then one signed 32-bit object value per line.</summary>
 internal sealed partial class StringsWithValuesCodec : StringsCodec
 {
-    internal override JsonValue Decode(DecodeContext context, int start, int end, ValueSite site)
-    {
-        (string? text, int after) = Block(context, start, end, site);
-        if ((end - after) % 4 != 0)
-        {
-            throw Mismatch(context, start, site, message: "The object values are not whole 32-bit integers.");
-        }
-
-        int count = (end - after) / 4;
-        if (count != LineCount(text))
-        {
-            throw Mismatch(context, start, site, message: $"The text has {LineCount(text)} lines and {count} object values.");
-        }
-        context.CheckItems(count, offset: after, site.Path);
-        context.CheckValues(count, offset: after, path: site.Path);
-
-        JsonArray objects = new();
-        for (int i = 0; i < count; i++)
-        {
-            _ = objects.Add(new JsonInteger(context.Int32(after + (4 * i))));
-        }
-
-        List<string>? lines = Lines(text);
-        if (lines is null)
-        {
-            return new JsonObject().Add("$text", new JsonString(text)).Add("objects", objects);
-        }
-
-        JsonArray array = new();
-        array.Items.AddRange(lines.Select(static line => new JsonString(line)));
-        return new JsonObject().Add("lines", array).Add("objects", objects);
-    }
-
-    internal override void Encode(EncodeContext context, JsonValue value, ByteBuffer data, ValueSite site)
-    {
-        if (value is not JsonObject objectValue)
-        {
-            throw context.Fail(Codes.Type, message: $"{site.Property.Name} is an object with lines or $text, and objects.", at: value, site.Path, value: value.KindName);
-        }
-
-        (string? text, List<int>? ids) = ReadMembers(context, objectValue, site.Path);
-        byte[] bytes = TextCodec.Encode(context, text, at: value, site.Path);
-        data.Int32(bytes.Length);
-        data.Bytes(bytes);
-        foreach (int id in ids)
-        {
-            data.Int32(id);
-        }
-    }
+    internal override JsonValue? DefaultDocument(Tree.DocumentSite site) => null;
 
     internal static (string Text, List<int> Ids) ReadMembers(EncodeContext context, JsonObject objectValue, DocumentNodePath path)
     {
@@ -611,63 +465,12 @@ internal sealed partial class DataCodec(int? size) : PropertyCodec
     /// <summary>The fixed record size, or null.</summary>
     internal int? Size => size;
 
-    internal override JsonValue Decode(DecodeContext context, int start, int end, ValueSite site)
-    {
-        return size is int n && end - start != n
-            ? throw Mismatch(context, start, site, message: $"A record of {n} bytes is stored in {end - start} bytes.")
-            : (JsonValue)new JsonString(HexText.Encode(context.Data.AsSpan(start, length: end - start)));
-    }
-
-    internal override void Encode(EncodeContext context, JsonValue value, ByteBuffer data, ValueSite site)
-    {
-        byte[] bytes = HexValue(context, value, site);
-        if (size is int n && bytes.Length != n)
-        {
-            throw context.Fail(Codes.Range, message: $"{site.Property.Name} holds exactly {n} bytes.", at: value, site.Path, value: Text(bytes.Length), constraint: $"{n} bytes");
-        }
-
-        data.Bytes(bytes);
-    }
-
-    internal static byte[] HexValue(EncodeContext context, JsonValue value, ValueSite site)
+    internal static byte[] HexValue(EncodeContext context, JsonValue value, Tree.DocumentSite site)
     {
         return value is not JsonString s || !HexText.IsLowerHex(s.Value)
-            ? throw context.Fail(Codes.Type, message: $"{site.Property.Name} is lowercase hexadecimal bytes.", at: value, site.Path, value: value.KindName)
+            ? throw context.Fail(Codes.Type, message: $"{site.Property?.Name ?? "The value"} is lowercase hexadecimal bytes.", at: value, site.Path, value: value.KindName)
             : s.Value.Length / 2 > context.Limits.DecompressedBytes
             ? throw context.Fail(Codes.Limit, message: "A payload is too large.", at: value, site.Path)
             : HexText.Decode(s.Value);
-    }
-}
-
-/// <summary>
-/// Floating-point fields keep their exact little-endian bits as <c>{ "$bits": ... }</c>, the
-/// shape of versions 1 to 4. Version 5 stores the one single of the schema through
-/// <see cref="SingleCodec"/>.
-/// </summary>
-internal sealed class FloatCodec(int width) : PropertyCodec
-{
-    internal override string? ImageRefusal => "The direct path does not store a float.";
-
-    internal override JsonValue Decode(DecodeContext context, int start, int end, ValueSite site)
-    {
-        return end - start != width
-            ? throw Mismatch(context, start, site, message: $"A {width * 8}-bit float is stored in {end - start} bytes.")
-            : (JsonValue)new JsonObject().Add("$bits", new JsonString(HexText.Encode(context.Data.AsSpan(start, length: width))));
-    }
-
-    internal override void Encode(EncodeContext context, JsonValue value, ByteBuffer data, ValueSite site)
-    {
-        if (value is not JsonObject objectValue || objectValue.Members.Count != 1 || objectValue["$bits"] is not JsonString)
-        {
-            throw context.Fail(Codes.Type, message: $"{site.Property.Name} is {{ \"$bits\": ... }}.", at: value, site.Path, value: value.KindName);
-        }
-
-        byte[] bytes = DataCodec.HexValue(context, value: objectValue["$bits"]!, site);
-        if (bytes.Length != width)
-        {
-            throw context.Fail(Codes.Range, message: $"$bits holds {width} bytes.", at: objectValue["$bits"], path: site.Path.Member("$bits"));
-        }
-
-        data.Bytes(bytes);
     }
 }

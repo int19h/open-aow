@@ -1,7 +1,6 @@
 // Translated from AoWE.pas.
 using Aow.Engine.Nodes;
 using Aow.Game.AI.Groups;
-using Aow.Game.Combat;
 using Aow.Game.Magic.Abilities;
 using Aow.Game.World.Movement;
 using Aow.Game.World.Structures;

@@ -5,7 +5,6 @@ using Aow.Game.Draw;
 using Aow.Game.World.Map;
 using Aow.Game.World.Movement;
 using Aow.Rtl;
-using static Aow.Rtl.LegacyApplication;
 
 namespace Aow.Game.AI.Groups;
 

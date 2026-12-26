@@ -1,4 +1,3 @@
-#nullable disable warnings // Enabled before the stage 1 annotations of issue 315.
 // Translated from AoWTC.pas.
 using Aow.Engine.Nodes;
 using Aow.Game.Combat;
@@ -34,11 +33,12 @@ public sealed class TacticalBattleOozeHexSprite(CustomNode? owner) : SingleHexSp
         int raisedY = TacticalArithmetic.Subtract(y, right: 48, procedure: "TCOozeHS.Show");
         int imageY = TacticalArithmetic.Subtract(raisedY, right: pixelYSurface, procedure: "TCOozeHS.Show");
         pixelYSurface = imageY;
-        ImageSequence sequence = Owner.TerrainNumber switch
+        GameEngine engine = GetEngine();
+        ImageSequence? sequence = Owner.TerrainNumber switch
         {
-            3 or 6 or 13 => GamePack.Current.ImageSequences.ImageSequences[26],
-            12 => GamePack.Current.ImageSequences.ImageSequences[27],
-            _ => GamePack.Current.ImageSequences.ImageSequences[25],
+            3 or 6 or 13 => engine.GamePack.ImageSequences.GetImageSequence(26),
+            12 => engine.GamePack.ImageSequences.GetImageSequence(27),
+            _ => engine.GamePack.ImageSequences.GetImageSequence(25),
         };
         while (sequence is not null)
         {

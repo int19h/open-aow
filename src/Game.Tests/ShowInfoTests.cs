@@ -1,4 +1,3 @@
-#nullable disable warnings // Enabled before the stage 1 annotations of issue 315.
 using System.Buffers.Binary;
 using Aow.Game.Draw;
 using Aow.Game.Draw.Images;
@@ -99,11 +98,11 @@ public sealed class ShowInfoTests(ITestOutputHelper output)
 
     private sealed class BlendRecorder : LibraryImage, ILibraryImageClass
     {
-        static LibraryImage ILibraryImageClass.CreateInstance(CustomImageLibrary owner) => new BlendRecorder(owner);
+        static LibraryImage ILibraryImageClass.CreateInstance(CustomImageLibrary? owner) => new BlendRecorder(owner);
 
         public List<BlendTable> Drawn { get; } = [];
 
-        internal BlendRecorder(CustomImageLibrary owner) : base(owner) { }
+        internal BlendRecorder(CustomImageLibrary? owner) : base(owner) { }
 
         public override bool SupportShowMode(ShowMode showMode, PixelFormat pixelFormatId) => true;
         public override void ShowBlended(int x, int y, in LockedSurface lockedSurface, BlendTable table) => Drawn.Add(table);
@@ -114,12 +113,12 @@ public sealed class ShowInfoTests(ITestOutputHelper output)
     // of an image in a library file (TLibraryImage.ReadImageData).
     private static BlendRecorder FromFile(ShowInfo info)
     {
-        using BlendRecorder writer = new(null!);
+        using BlendRecorder writer = new(null);
         using MemoryStream stream = new();
         writer.ShowInfo = info;
         writer.WriteImageData(stream);
         stream.Position = 0;
-        BlendRecorder reader = new(null!);
+        BlendRecorder reader = new(null);
         reader.ReadImageData(stream);
         Assert.Equal(stream.Length, stream.Position);
         Assert.Equal(3, reader.Version);
@@ -308,7 +307,7 @@ public sealed class ShowInfoTests(ITestOutputHelper output)
     private static void CheckLibrary(string file, Tally tally)
     {
         byte[] bytes = File.ReadAllBytes(file);
-        using ImageLibrary library = new(null!);
+        using ImageLibrary library = new(null);
         library.LoadFromFile(file);
         tally.Libraries++;
         int from = 0;

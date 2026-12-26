@@ -140,7 +140,17 @@ occupy separate lines and ordinary objects and arrays expand. Empty containers
 are `{}` and `[]`. Readers accept bounded user-compressed gzip documents. No
 writer emits gzip.
 
-The only formatting exception is `Fields[y][x]`. Coordinates are zero-based,
+There are two formatting exceptions. The first is a list of numbers, booleans and names. It takes
+one line where the whole line stays within 100 columns, and a longer list is filled into lines of
+up to 100 columns. A string that is empty or has white space in it is a text and not a name, so a
+list that holds one keeps one item per line:
+
+```json
+"TurnOrder": [1, 4, 2],
+"AIValidAttackPlayers": [1, 2, 3, 5, 8]
+```
+
+The second exception is `Fields[y][x]`. Coordinates are zero-based,
 rows increase in engine y order and elements in engine x order. There are exactly
 `Height` rows of `Width` objects. Each entire row occupies one line, including
 compact nested objects and sprite lists, with one space after colons and commas.
@@ -162,7 +172,7 @@ exponent keeps its text in the document. Only the codec of a single accepts such
 ```json
 {
   "$format": "OpenAoW",
-  "$version": 1,
+  "$version": 15,
   "$kind": "save",
   "$container": {
     "profile": "world-hsm",
@@ -170,7 +180,7 @@ exponent keeps its text in the document. Only the codec of a single accepts such
     "level": 2
   },
   "root": {
-    "$class": "TAoWHSMap",
+    "$class": "StrategicMap",
     "Day": 12,
     "DefendersSeed": 123456789,
     "InitialRandomSeed": 123456789
@@ -214,22 +224,26 @@ call reads and writes, following the .NET identifier guide (`Id`, whole words). 
 single C# member binds, such as an array element (`UnitResource.SilverRankAbilities` is
 `Abilities[Unit.Rank.Silver]`), a local the storage method copies, or a second copy of one member
 (`StrategicMap.HeroControlCopy`),
-says what it holds. `StoredNameBindingTests` pins the rule. No property keeps an earlier name. Absence needs no schema default: an absent member is an absent property in the engine
-image, and the engine's reader applies its own default, constructor-backed `rwData` defaults
-included. A class can also list legacy ids under `skippedIds` (`StrategicMap` lists `[57]`):
-binary readers ignore those ids and never write them, while every other undeclared id is refused.
-Version 1 annotates no reference domain in the schema. The unit validators of 2.7 name
-the one domain the game checks (`player-slot`), and the census marks the other reference
-candidates for review. Two classes carry case tables (2.3). `legacyShapes` holds the one named
-legacy rule, `LEGACY_VALLEY01_SPRITE` (section 9).
+says what it holds. `StoredNameBindingTests` pins the rule. No property keeps an earlier name.
+Since version 13 the schema also states the facts that the document leaves out (2.3): the `default`
+of a member whose default is not zero, `written` for a member that the document always shows,
+`optional` for a member whose absence is not its default, `unstored` for a member that the original
+leaves out at its default although it stores the default of other members of the kind, `stored`
+for one that it stores at its default because it leaves out the zero, `classFact`
+for a member that is a fact of the class, `slots` and `list` for the children of a class, `place`
+for a number that packs a map position, and `fill` and `count` for a list. Since version 14
+`computed` names the rule that gives a member which the document leaves out because the rest of
+the document says it, and `names` lists the names of the values of a number. A class can also list
+legacy ids under `skippedIds` (`StrategicMap` lists `[57]`): binary readers ignore those ids and
+never write them, while every other undeclared id is refused. Version 1 annotates no reference
+domain in the schema. The unit validators of 2.7 name the one domain the game checks
+(`player-slot`), and the census marks the other reference candidates for review. Two classes carry
+case tables (2.3). `legacyShapes` holds the one named legacy rule, `LEGACY_VALLEY01_SPRITE`
+(section 9).
 
-`src/Formats/versions.json` pins the current version (12) with the schema's SHA-256
-`8044a8ad7a6a58c940178f8b582d4ecaeaaa2a72a68c928cf6ea9156c83e4035`, the codec contracts of that
-version (`property-table-2`, `cfs-1`, `hsm-header-2`, `hss-header-2`, `stored-object-1`,
-`written-object-1`, `cp1252-frozen-1`, `enum-1`, `set-1`, `int-array-1`, `record-2`,
-`bit-array-2`, `raw-1`, `list-element-1`, `grouped-list-1`, `bit-list-2`, `single-1`,
-`terrain-list-1`, `terrain-grid-1`, `ilb-2`, `image-sequences-1`, `fixed-slot-1`,
-`coordinate-1`) and the mapping
+`src/Formats/versions.json` pins the current version (15) with the schema's SHA-256
+`9bd9492ca99d9b3b8769355a137ca6ccbe5c6d7f24f1d25f3a4b19c1c1a75546`, the codec contracts of that
+version (`property-table-2`, `cfs-1`, `hsm-header-2`, `hss-header-2`, `stored-object-1`, `written-object-1`, `cp1252-frozen-1`, `enum-1`, `set-1`, `int-array-1`, `record-2`, `bit-array-3`, `raw-1`, `list-element-2`, `grouped-list-2`, `bit-list-3`, `single-1`, `terrain-list-1`, `terrain-grid-1`, `ilb-2`, `image-sequences-2`, `fixed-slot-2`, `coordinate-2`) and the mapping
 contracts `DiplomaticProposal-2` and `ProductionOrder-2`. `unitMappings` names the persisted
 classes whose game load needs a unit mapping (`Altar`, `City`, `DiplomaticAction`, `Fire`, `GamePack`, `Hero`, `HolyGround`, `MapContainer`,
 `PoisonPlant`, `ProductionItem`, `ProductionSettings`, `RaisedMountain`, `Resource`, `Spell`, `StrategicMap`, `UnholyGround`, `UnitEnchantmentAbilityData`, `UnitResource`). `flatMappings`, the kind classes that keep a flat mapping, is
@@ -264,9 +278,26 @@ header tail bytes and header extensions on export, removes `StrategicMap.Unknown
 favor of `skippedIds: [57]` on `StrategicMap`, and moves G1 to canonical export compared against
 originals outside declared per-format don't-care rules. Version 9 (issue 363) renames the four
 Cosmetic Surgery schema classes to the game's Cosmagic Surgery names. Own formats are not stable yet, so the schema hash moves with
-the file and no older document shape loads. Export an older own document with the previous aowconv
-(`aowconv to-original <own> <original>`) and import that image with this aowconv
-(`aowconv to-own <original> <own>`). The original bytes do not change.
+the file and no older document shape loads. The original bytes do not change.
+
+Version 13 (issue 466) changes the form of the document and no value of the game. The names of
+the original storage leave it: `Children`, `ControlStyle`, `default`, `items` and `$slot` go, a
+member at its default is left out, a map position is `[x, y]`, and what only an exact original
+image needs moves to `$original` (2.3 and 2.4). The persistence tree and the original image are
+the same as in version 12.
+
+Version 14 (issue 466) changes the form again and no value of the game. A value that the original
+stores a second time leaves the document, and one rule computes it (2.3, computed members). The
+number of items in a ruin is `Loot` with five names. The persistence tree and the original image
+are the same as in version 13.
+
+Version 15 (issue 674) gives two counters a stricter meaning (`deviations.md` section 276).
+`UnitControl.NextUnitId` is the next id that no unit had, so it is also above the ids of dead units
+that an event or a group names. A file that says less, from the original or an edit, is corrected at
+the load by its living units.
+`GlobalMagicControl.NextEnchantmentId` starts at 1 and is always written. An enchantment of the
+world or of a city has an id above 0. One that has none, from an original file or an edit, gets the
+next id at the load.
 
 Class names are the C# names, member names the names of the C# members they bind, and record
 fields and enum members their C# names. A type row of `names.csv` can pin a stored class name
@@ -284,6 +315,106 @@ retain numbers where lossless conversion requires them.
 
 ### 2.3 Values and presence
 
+These rules hold since version 13. The table below them names the value of each operation.
+
+- **Default.** A member at its default is left out. The default is zero, `false`, the empty
+  text, the first name of an enum, an empty list, `null` or the empty object, or the `default`
+  of the schema (such as -1 for `Hero.LibraryId`). Five members are always written, because
+  their default is a number of the rules of the game and not "nothing": `Leader.SpherePicksMax`,
+  `StrategicMap.SphereCount`, `PlayerMagicControl.ResearchPercentage`, `AIGroupManager.NextId`
+  and `GlobalMagicControl.NextEnchantmentId`. A member that only the port stores is written whenever it is stored,
+  since its absence has a meaning of its own (6.2). The schema marks two members of the original
+  with the same rule as `optional`: a scenario set without the `SystemLibrary` of its hero or item
+  libraries takes them from `Heroes.PFS` and `ITEMS.PFS`.
+- **Lists of values.** A list of numbers, names or bits is an array. The value that a read past
+  the end returns is a fact of the member (`fill`). A file with another value has it in `$original`.
+- **Children.** The children of a node stand in the member that `list` of the class names, such
+  as `Units`, `Levels`, `Groups`, `Races` or `Heroes`, and in `Items` where the class names
+  none. A member whose object holds only children is the list itself, so a map has
+  `"Players": [...]`.
+- **Class facts.** `ControlStyle` follows from the class. A document that states it is refused.
+- **Computed members.** Some values of the original repeat what the rest of the file says. The
+  document leaves them out, and a document that states one is refused with `E_COMPUTED`. So a
+  document cannot contradict itself in them, and an edit has one place. The table below names
+  them. `ComputedRule` holds one class for each rule, and the load, the export and the validation
+  call the same method. An original file whose stored value is another one than the computed one is
+  refused with both values. The save of a running game writes the computed value and names the
+  difference in the log, because a player loses more by a game that cannot be saved.
+- **Names of a number.** `ItemExplorationSite.ItemCount` stands as `Loot`: `Listed` for the items
+  of the list, then `OneRandomItem`, `TwoRandomItems`, `ThreeRandomItems` and
+  `OneToThreeRandomItems`. Another number is refused. It is no count of the list.
+- **Slots.** `slots` of the schema says what the slot of an item means. It is the position in
+  the list, or a member of the item (`Position`), or a number with a name of its own
+  (`"Ability": 158`, `"Spell": 12`, and `"Place": 3` in the bag of a hero), or a name. A player
+  and a race have the number of their position, so a player that leaves the middle of the list
+  gives the players after it another number. The items that a hero wears are an object of names, and the order of its members means
+  nothing:
+
+```json
+"Worn": {
+  "Head": {"$class": "Item", "Name": "Crown"},
+  "RightRing": {"$class": "Item", "Name": "Ring of Life"}
+}
+```
+
+- **Places.** A map position is `[x, y]`. The level follows as `"Surface"`, `"Underground"`,
+  `"Depths"` or a number where it is not the level of the object that holds the position, or
+  where the object is on no level: `[12, 40, "Underground"]`. A reader accepts the longer form
+  everywhere. A member that is left out holds no position. `AIGroup.TargetLocation` has three
+  states: a target, `null` for a target that was dropped, and left out for a group that never
+  had one. `Player.View` is left out at the corner of the first level.
+- **Residue.** `$original` is the last member of an object. It holds what an exact original
+  image needs beside the values: `$slot`, a slot that the rule of the list does not give,
+  `$absent`, the names of the members that the original file did not store, and under the name of
+  a member a stored form that differs from the usual one. A document that a person edits keeps
+  working, because the residue of a value that no longer fits is ignored, and a member that the
+  document states is not absent. Most residue has no effect on the game. **Four kinds are state
+  that the game reads**, so a document without them can load as another game, and a person who
+  edits a file leaves them in place:
+  - `default` under a list of numbers, bits or groups: what the game reads past the end of the
+    list, where the file has another value than the usual one. Every such list can have it. Among
+    the original files only `WorldMapCampaignScenario.Paths` has it.
+  - `count` under a list of bits or of groups: how many entries the list has. The document ends at
+    the last entry that is set. The members are `Player.AIValidAttackPlayers`,
+    `PlayerStructure.VictoryLocations`, `Sign.TextSeen`, and in the resources of structures
+    `Defenders`, `DefenderCollections` and `PrisonerCollections`.
+  - `$slot`: the number under which the game finds the object, such as the slot of a hero in
+    `HeroControl.Heroes`.
+  - `$absent` with a member whose value in a new object is not its default. The object keeps that
+    value. These members are the `SelectionTypes` of an ability, `AIGroup.IndependentRelation`,
+    the `Path` of a move token, `SummonSpellTokenEvent.UnitIndices`, `NegotiateTokenEvent.Mode`,
+    `CombatLogbook.InitialData` and `FinalData`, `SetupSettings.PlayMode` and
+    `TacticalBattleAvailability`, the `ControlStyle` of a list in the editor, and in the classes
+    of structures and resources `DefenderLevel`, `DefendersMode`, `PrisonersMode`, `ItemCount`,
+    `Size`, `Mode`, `Entrance`, `GenerateMode`, `MagicSpheres`, `Enchantment` and `ImageLibrary`.
+    No original file names one of them in `$absent`.
+
+The computed members are these. A member that stands at another place than the one of the table is
+an ordinary member, such as the `Player` of a hero in a list of heroes.
+
+| member | place | value |
+| --- | --- | --- |
+| `HexX`, `HexY` | an object in `HexSpriteList` | the column and the row of its cell |
+| `Army.Location` | the army of an `ArmyHexSprite` on a level | the cell and the level |
+| `Unit.Player` | a unit in `Units` of an army, and the `LeaderSetup` of a player | the player of the army, the number of the player |
+| `Player.PlayerIndex`, `Race.RaceIndex` | the list of players, the list of races | the position |
+| `MapLevel.HexLevel`, `Width`, `Height` | a level in a map | the position, the size of the map |
+| `MapContainer.LevelCount` | everywhere | the number of its levels |
+| `StructureControl.CityCount` | a world map | the number of cities on its cells |
+| `StrategicMap.HeroControlCopy` | everywhere | `HeroControl` |
+| `AbilityOwner.AbilityDataIds` | everywhere | the abilities of `AbilityData`, in their order |
+| `AbilityId`, `LevelAbilityId`, `EnchantmentAbilityId` | the data of an ability | its `Ability` |
+| `UnitEnchantment.EnchantmentAbilityId`, `UnitId` | an enchantment in the data of a unit | the `Ability` of the data, the `UnitId` of the unit |
+| `CustomAbilityList.AbilityCount` | everywhere | the highest bit of `AbilityBits` and one more |
+
+Two of them leave residue that the game does not see. A list of abilities can be longer than its
+highest ability. An army in column 0 has the place -1, -1, -1 in the original, because its
+activation takes 0 for no place, and each load does the same again. `AbilityCount` is
+stated in one case: a list that is shorter than its highest bit. The bits past the count are no
+abilities, and they are again when the list grows inside its last byte, so this count is state
+and no copy. Three values look like copies and are none, so they stay: the `Player` of an event,
+the counters such as `NextUnitId`, and `ItemCount` above.
+
 The table names each operation by its Delphi method, the codec name the schema keeps. The C#
 storage streams name the same operations by CLR type (`persistence-tree.md` 1): `rwData` is
 `Bytes`, `rwEObject` is `Object`, `rwCreateEObject` is `Created`, `rwChildren` is `Children`,
@@ -296,19 +427,19 @@ storage streams name the same operations by CLR type (`persistence-tree.md` 1): 
 | `rwString` | String through frozen `Cp1252`. `IsMapped` checks every character. Strict input refuses unmapped characters with locations |
 | `rwStrings` | Array of lines only when the block rule below reproduces exact bytes, otherwise `{ "$text": "..." }` |
 | `rwStringsEx` | `lines` and signed 32-bit `objects` arrays of equal length. Noncanonical text uses `$text` plus `objects`, with decoded line count checked |
-| `rwData` | Named fields with explicit layout, otherwise a classified exact lowercase hex payload. Version 1 stores every value as exact hex. Version 2 stores an enum as the C# member name, or as its integer when the enum declares no such member, a set as member names in ascending ordinal order with unnamed bits as integers, and a fixed integer array as a JSON array of the original length. Version 3 stores a catalog record as a JSON object of its C# field names (a one-field set wrapper as that set's name array) and a primitive `rwData` integer or bool as that integer or boolean, zero and false included. From version 7 a record's declared padding bytes (`[StoredPadding]`) are ignored on read, written as 0 and omitted from the document, and the ability bit array (`CustomAbilityList.AbilityBits`) stores every set bit index of its stored bytes in ascending order, including bits past `AbilityCount` which remain game state. `DiplomaticAction.ActionType` stays exact hex. `FloodControl.OriginalTerrain` (Delphi `TFloodControl`) is exact hex up to version 4. From version 5 it is the array of the hexagons the flood changed, in row order, each `{"X", "Y", "Terrain", "Overlay"}` with all four members, read from the `Width` by `Height` grid of terrain and overlay pairs where 0 0 marks a hexagon the flood left alone. A hexagon listed twice, out of row order, outside the grid or holding 0 0 is refused. Envelope `$padding` does not occur. A longer list is kept and refused on export with the path. A shorter list fills the rest with zero on export |
+| `rwData` | Named fields with explicit layout, otherwise a classified exact lowercase hex payload. A fixed integer array of zeros is left out. Version 1 stores every value as exact hex. Version 2 stores an enum as the C# member name, or as its integer when the enum declares no such member, a set as member names in ascending ordinal order with unnamed bits as integers, and a fixed integer array as a JSON array of the original length. Version 3 stores a catalog record as a JSON object of its C# field names (a one-field set wrapper as that set's name array) and a primitive `rwData` integer or bool as that integer or boolean, zero and false included. From version 7 a record's declared padding bytes (`[StoredPadding]`) are ignored on read, written as 0 and omitted from the document, and the ability bit array (`CustomAbilityList.AbilityBits`) stores every set bit index of its stored bytes in ascending order, including bits past `AbilityCount` which remain game state. `DiplomaticAction.ActionType` stays exact hex. `FloodControl.OriginalTerrain` (Delphi `TFloodControl`) is exact hex up to version 4. From version 5 it is the array of the hexagons the flood changed, in row order, each `{"X", "Y", "Terrain", "Overlay"}` with all four members, read from the `Width` by `Height` grid of terrain and overlay pairs where 0 0 marks a hexagon the flood left alone. A hexagon listed twice, out of row order, outside the grid or holding 0 0 is refused. Envelope `$padding` does not occur. A longer list is kept and refused on export with the path. A shorter list fills the rest with zero on export |
 | Floating-point field | `{ "$bits": "..." }` with exact original little-endian bytes at declared width, retaining negative zero, infinities and NaN payloads. Version 1 has one, `AIPlayerControl.DefenseStrengthMultiplier` (Delphi `TAIPlayerControl`). From version 5 that single is a JSON number in the shortest text that reads back to the same bits: an integral value as an integer, any other value as a decimal with a lowercase `e` and no `+` where it needs an exponent. Negative zero, the infinities and NaN keep `$bits`. Any number text reads as the nearest single, `$bits` reads as its exact bits, and a number outside the single range is refused |
 | Overlapping record | One authoritative schema field set. Other views derive from it. Uninterpreted bits stay exact, never independently editable aliases |
-| `rwStreamProc` | Typed arrays or codec-specific objects. A `TIntegerList` or `TByteList` (C# `List<int>` and `List<byte>`) is `{"default": n, "items": [...]}`: the default is state, because a read past the end returns it, and an empty list is stored. Since PE-2c-2 the tree and the direct original path store it too, writing the canonical runs. From version 4 an enum list stores the default and each item as the C# member name, or as the integer when the enum declares no such member, and a move path stores each `MapCoordinate` as a record of `X`, `Y`, `MapLevel` and `Tag` with zero fields omitted (a `PathStep` in the game, `Tag` its move cost). A `TUnitIndexList` is an integer list. A `TUnitIndexListCollection` is `{"default": d, "groups": [[...], ...], "count": n}`, its list cut into groups of 8, each group without its trailing -1 entries. `count` is present only when the stored length is not 8 times the groups, and `default` only when it is not -1. A group of more than 8 values, or of more than the count leaves for the last group, is refused. Up to version 3 a bit list keeps `default`, stored `count` and exact hex `bits`, and the list payloads above are exact hex. From version 4 a bit list is `{"default": false, "count": n, "bits": [...]}`: the default by the raw boolean rule and the set bit indices in ascending order, each below the count. From version 7 bits past the count in the last byte equal the list's default bit (0 when default is false, 1 when default is nonzero): a mismatch is refused on load, and save writes the default. A bit list stores the count the list holds, a short one included (a count that does not fill 32 bits, such as the count 2 a first `Put` leaves), and never the bytes the original load reads past the stored bits (`persistence-tree.md`, `BitList`): those bytes are the data that follows the list in an image, so a document that stores the image's count and bits stands for the same image. The game's load of a bit list, from a document or an image, takes the stored bits only (issue 396, `deviations.md`). Up to version 4 the resource payloads are exact hex. From version 5 an image sequence list (`TImageSequenceList`) is an array with `null` for a nil entry and otherwise the layers of its chain in stored order, each `{"Library", "Layer", "Speed", "Mode", "ImageIndex", "OffsetX", "OffsetY", "Frames"}` with zero members omitted, `Mode` a `SequenceMode` name or the integer of an undeclared mode, and `Frames` `{"default", "items"}` exactly on a `FrameTable` or `RandomFrameTable` layer. A frame table stores every item, with no runs. The load of a frame-table layer draws its image index from `Random` and never reads the stored one, which the document keeps for G1. A nil or has-next byte other than 0 or 1 reads as true on import and writes back as 1. An empty chain, `Frames` on another layer and a frame-table layer without `Frames` are refused. A terrain list (`TTerrainList`) is the array of `[terrain, overlay]` pairs of signed bytes, -2 for none. An ILB library (`TImageLibrary`) is `{"$ilb": "<base64>"}` in the standard alphabet with padding, and only that text decodes. Every path checks its 24-byte header: the short string `ILB` and a zero, the single 4 for the version, the header size 24, an index end inside the library and a size equal to the payload. Every path zeroes header bytes 5 to 7 (`TCustomImageLibrary.SaveToStream`, `ImageLib.pas:10044-10070`) and the unused last dword of each 16-bit RLE sprite entry (classes 17 and 18, `TRLESprite16.WriteImageData`, `ImageLib.pas:2945-2971`), so documents carry no uninitialized memory. The rest of the library stays opaque because the ILB pixel, palette and layout asset format is outside this specification. Since PE-2c-5 the tree holds a collection as its flat list, and the tree and the direct original path store the collections and the resource payloads |
+| `rwStreamProc` | Typed arrays or codec-specific objects. A `TIntegerList` or `TByteList` (C# `List<int>` and `List<byte>`) is an array of its items. Its stored default, which a read past the end returns, is `fill` of the member, and another one is the residue `{"default": n}`. `WorldMapCampaignScenario.Paths` has two usual ones: 0 with its four paths (`full`) and -1 otherwise. Since PE-2c-2 the tree and the direct original path store it too, writing the canonical runs. From version 4 an enum list stores the default and each item as the C# member name, or as the integer when the enum declares no such member, and a move path stores each step as a place with its level, followed by its move cost where that is not 0: `[12, 40, "Surface", 4]`. A `TUnitIndexList` is an integer list. A `TUnitIndexListCollection` is `[[...], ...]`, its list cut into groups of 8, each group without its trailing -1 entries. A stored length that is not 8 times the groups is the residue `{"count": n}`. A group of more than 8 values is refused, and a count that does not end inside the last group is ignored. Up to version 3 a bit list keeps `default`, stored `count` and exact hex `bits`, and the list payloads above are exact hex. From version 13 a bit list is the array of the set bit indices in ascending order. Its stored count is the next multiple of 32, or `count` of the member when that is more, and another count or a default bit of true is residue. From version 7 bits past the count in the last byte equal the list's default bit (0 when default is false, 1 when default is nonzero): a mismatch is refused on load, and save writes the default. A bit list stores the count the list holds, a short one included (a count that does not fill 32 bits, such as the count 2 a first `Put` leaves), and never the bytes the original load reads past the stored bits (`persistence-tree.md`, `BitList`): those bytes are the data that follows the list in an image, so a document that stores the image's count and bits stands for the same image. The game's load of a bit list, from a document or an image, takes the stored bits only (issue 396, `deviations.md`). Up to version 4 the resource payloads are exact hex. From version 5 an image sequence list (`TImageSequenceList`) is an array with `null` for a nil entry and otherwise the layers of its chain in stored order, each `{"Library", "Layer", "Speed", "Mode", "ImageIndex", "OffsetX", "OffsetY", "Frames"}` with zero members omitted, `Mode` a `SequenceMode` name or the integer of an undeclared mode, and `Frames`, the list of image indices, exactly on a `FrameTable` or `RandomFrameTable` layer. A frame table stores every item, with no runs. The load of a frame-table layer draws its image index from `Random` and never reads the stored one, which the document keeps for G1. A nil or has-next byte other than 0 or 1 reads as true on import and writes back as 1. An empty chain, `Frames` on another layer and a frame-table layer without `Frames` are refused. A terrain list (`TTerrainList`) is the array of `[terrain, overlay]` pairs of signed bytes, -2 for none. An ILB library (`TImageLibrary`) is `{"$ilb": "<base64>"}` in the standard alphabet with padding, and only that text decodes. Every path checks its 24-byte header: the short string `ILB` and a zero, the single 4 for the version, the header size 24, an index end inside the library and a size equal to the payload. Every path zeroes header bytes 5 to 7 (`TCustomImageLibrary.SaveToStream`, `ImageLib.pas:10044-10070`) and the unused last dword of each 16-bit RLE sprite entry (classes 17 and 18, `TRLESprite16.WriteImageData`, `ImageLib.pas:2945-2971`), so documents carry no uninitialized memory. The rest of the library stays opaque because the ILB pixel, palette and layout asset format is outside this specification. Since PE-2c-5 the tree holds a collection as its flat list, and the tree and the direct original path store the collections and the resource payloads |
 | `rwEObject` | Object with fixed class from schema context, no editable `$class` |
 | `rwCreateEObject` | Object with `$class`, `null` for stored class id 0, absent for absent property |
-| `rwChildren` | `Children` in semantic traversal order. Every identity-bearing child slot has explicit `$slot` |
+| `rwChildren` | The list of the class in semantic traversal order, with the slot rule of the class |
 | Map property 6 | `Fields[y][x]`, fixed field class from the level profile. Since PE-2c-4 the tree and the direct original path store it too, as a grid of the level's width and height |
-| Dynamic sprites | `HexSpriteList` in original table order with `$class` and explicit identity metadata where a dynamic id carries identity. The sprite ids carry none, so a sprite has no `$slot`. Since PE-2c-4 the tree and the direct original path store them too, at ids 50 and on |
-| Keyed dynamic members | `AbilityOwner.AbilityData` and `ItemControl.Items`: an array of created objects in stored order, each with `$class` and `$slot`, the stored id less the slot base (50 and 10). A stored null is `{"$class": null, "$slot": n}`. Since PE-2c-2 the tree and the direct original path store them too. The fixed objects of `AbilityControl.Abilities` and `SpellControl.RegisteredSpells` are an array in stored order, each with `$slot`, the stored id less 10, and no `$class`. Version 4 imports them without `$slot` and cannot export them. From version 5 they keep `$slot`, and since PE-2c-5 the tree and the direct original path store them |
+| Dynamic sprites | `HexSpriteList` in original table order with `$class`. The sprite ids carry no identity. Since PE-2c-4 the tree and the direct original path store them too, at ids 50 and on |
+| Keyed dynamic members | `AbilityOwner.AbilityData` and `ItemControl.Items`: an array of created objects in stored order, each with `$class`. An ability has its number as `Ability`, and the slot of an item is its position. The fixed objects of `AbilityControl.Abilities` and `SpellControl.RegisteredSpells` are an array in stored order with `Ability` and `Spell`, and no `$class`. A stored null is `{"$class": null}`. Since PE-2c-2 and PE-2c-5 the tree and the direct original path store them too |
 | Campaign map stream | `Map`, a nested document with `$container`. Empty and absent states remain distinct under the profile. `Campaign` ids 5 (size) and 6 (bytes) form the one member. Export compresses the payload again at the level the container names. Since PE-2c-4 the tree holds the file's bytes and the direct original path stores them. The direct document path imports and exports the nested document through its profile |
 | Production item and diplomatic action | `$case`, the case name of the registered kind, then that case's fields. Stored members the case does not use are constant 0 (refused on load where the original reader acts on them, ignored elsewhere, written as 0 on export). An unregistered key reads as the case `Unknown`, which keeps the discriminator as `Kind` and every value |
-| Absent property | Absent member, with documented reader default at game load. A present default value stays present through conversion |
+| Absent property | Absent member, which reads as its default. Whether the original stored a default is residue where the kind of the value does not say it |
 
 For `rwStrings`, an empty array encodes a zero-length block. A nonempty array
 encodes each element followed by CR LF, including the last element. Elements
@@ -354,9 +485,9 @@ residues.
 The stored graph is a tree of owned children, embedded and created objects. Shared
 children retain existing skip rules. Original cross references stay integers,
 annotated with domains (in version 1 by the unit validators of 2.7, not by the
-schema). Instance and class-kind identities differ. Identity-bearing
-slots are explicit, so deleting an item never renumbers survivors. The schema
-marks other arrays whose position is identity. Duplicate slots and ids fail.
+schema). Instance and class-kind identities differ. A slot that is an identity is a
+member of its item, so deleting an item never renumbers survivors. In every other list the slot
+is the position, and a gap of the original is residue. Duplicate slots and ids fail.
 
 Preserve child and sprite order wherever iteration affects behavior. Do not sort
 those arrays by slot for appearance. Unordered collections use stable schema keys
@@ -364,10 +495,11 @@ and reject duplicate keys. A new hash collection does not inherit arbitrary
 runtime iteration order.
 
 Reserved members have this total order wherever permitted by schema: `$format`,
-`$version`, `$kind`, `$container`, `$mods`, `$class`, `$case`, `$slot`, `$ext`,
-`$padding`, `$bits`, `$ilb`, `$text`. `$mods` and `$ext` are reserved
-for later versions, not accepted version 12 members. `$reserved`, `$residue` and
-`$layout` are refused as unknown reserved members. Envelope `root` follows
+`$version`, `$kind`, `$mods`, `$record`, `$container`, `$class`, `$case`, `$ext`,
+`$padding`, `$bits`, `$ilb`, `$text`. `$original` stands behind the ordinary members, and `$slot`
+and `$absent` stand only inside it. `$mods` is an array and `$record` an object of the envelope.
+The reader carries both and nothing uses them yet. `$ext` is reserved for a later version and
+refused in version 14. `$reserved`, `$residue` and `$layout` are refused as unknown reserved members. Envelope `root` follows
 reserved members. Ordinary properties follow frozen schema ordinals, initially
 inherited `ReadWrite` order with base fields first. Mapped record fields have their
 own ordinals. Future extension maps sort keys by ordinal Unicode scalar value.
@@ -395,9 +527,9 @@ catalog record (`[StoredPadding]`) are ignored on read, written as 0 and omitted
 the document. Envelope `$padding` does not occur.
 
 A class in `src/Formats/schema.json` lists legacy property ids that 1.36 never reads
-or writes under `skippedIds`. Both the converter (`ObjectImage.Decode`) and the tree
-reader (`ImageTree.ReadBody`) ignore listed ids on binary read and omit them on write,
-while continuing to refuse every other undeclared id (`Codes.UnknownProperty`). In
+or writes under `skippedIds`. The image reader (`ImageTree.ReadBody`) ignores listed ids on
+binary read, the image writer omits them, and the reader refuses every other undeclared id
+(`Codes.UnknownProperty`). In
 version 8, `StrategicMap` lists `"skippedIds": [57]`, because `TAoWHSMap.ReadWrite`
 (`AoWEPACK/inc/AoWHSMap.PAS:2228-2230`) jumps from `$38` to `$3A` and never reads or
 writes id 57 (`$39`), which appears only in `Scenario/Custom/Tutorial.hsm` as a
@@ -442,7 +574,7 @@ read, long table entries with a gap after a Boolean, a noncanonical table order,
 HSM and HSS header extensions, refusal of `$layout` as an unknown reserved member, and
 a campaign save whose nested map round-trips canonically. `OriginalComparisonTests`
 verifies every don't-care rule, ILB normalization of header padding and sprite dwords,
-skipped id 57 on both converter and tree reader, and failure on any byte difference
+skipped id 57 on read, and failure on any byte difference
 outside declared regions. `RecordShapeTests` proves declared padding on
 `SetupPlayerBehavior` (bytes 1 to 3 ignored on read and written as 0) and refuses
 `$reserved`. A class change is `GameSwitchTests.AllowedClassChangeValidatesTheNewClassFields`.
@@ -452,8 +584,10 @@ outside declared regions. `RecordShapeTests` proves declared padding on
 `$version` is a positive integer. Writers emit the current one. Own formats are not stable yet
 (the user's decision, 2026-11-12): readers accept the current version only, there are no
 migrations and no back-compatibility. A newer version fails with both numbers. An older version
-fails with both numbers and asks for the original file to be converted again (`Codes.Version`,
-classified `UnsupportedVersion`). Opening never rewrites an input file. The playtest saves the
+fails with both numbers and says where the file comes from (`Codes.Version`, classified
+`UnsupportedVersion`): an older version of the game wrote a save, and an original map, campaign or
+scenario set is converted again. A list of heroes or items can be either, and the text says both.
+Opening never rewrites an input file. The playtest saves the
 driver keeps are converted from their originals again after a format change.
 
 Changes to schema meaning, names, order or mapping behavior bump the version. Cosmetic source
@@ -462,7 +596,7 @@ identifiers of the current version. A test checks them. Golden binary/document p
 too, since unchanged mapping names do not prove unchanged code. Mapping implementation changes
 receive format-change review.
 
-Version 12 is the current version. It stores natural-width integers and logical signed values in own documents. A member marked `mapping: twos-complement` uses the original unsigned byte or word only as storage. Its JSON value is the signed model value, and original import and export apply that mapping once. Plain unsigned members do not use it. Original-image writers refuse values outside their declared Delphi fields (`deviations.md` section 132). Version 11 adds the persisted order lists of `Player`, `PlayerMagicControl`, `UnitControl`, `AIGroup`, and `Army.IndependentRelation`. Version 10 adds `AIGroup.Status`, `AIGroup.UnitOrder`, `HeroControl.HeroOrder`, and `Player.StructureOrder`. Version 9 renames the four Cosmetic Surgery schema classes to the game's Cosmagic Surgery names (issue 363). Issue 230 deleted the migration chain of versions 1 to 5 (`1-symbolic-enum-set-array`, `2-record-bit-primitive`, `3-lists`, `4-resources` and the member name step), the pinned schemas `schema-v1.json` to `schema-v4.json`, the schema's `oldNames`, the enum member aliases of `names.csv`, the golden historical hero lists, and the per-version history of `versions.json`. `VersionTests` check that the current version reads and that a newer and an older one fail. The production order and diplomatic proposal mappings landed inside 9.7-3, before any game wrote a document, so they were part of version 1.
+Version 15 is the current version (2.2). Version 12 stores natural-width integers and logical signed values in own documents. A member marked `mapping: twos-complement` uses the original unsigned byte or word only as storage. Its JSON value is the signed model value, and original import and export apply that mapping once. Plain unsigned members do not use it. Original-image writers refuse values outside their declared Delphi fields (`deviations.md` section 132). Version 11 adds the persisted order lists of `Player`, `PlayerMagicControl`, `UnitControl`, `AIGroup`, and `Army.IndependentRelation`. Version 10 adds `AIGroup.Status`, `AIGroup.UnitOrder`, `HeroControl.HeroOrder`, and `Player.StructureOrder`. Version 9 renames the four Cosmetic Surgery schema classes to the game's Cosmagic Surgery names (issue 363). Issue 230 deleted the migration chain of versions 1 to 5 (`1-symbolic-enum-set-array`, `2-record-bit-primitive`, `3-lists`, `4-resources` and the member name step), the pinned schemas `schema-v1.json` to `schema-v4.json`, the schema's `oldNames`, the enum member aliases of `names.csv`, the golden historical hero lists, and the per-version history of `versions.json`. `VersionTests` check that the current version reads and that a newer and an older one fail. The production order and diplomatic proposal mappings landed inside 9.7-3, before any game wrote a document, so they were part of version 1.
 
 9.7-1 uses `Aow.Rtl.Cp1252` from 9.5-P1b, including `IsMapped`, never `AnsiString`.
 It does not wait for 9.5-1. The table is frozen from 9.7-1 onward. Fixtures cover
@@ -488,6 +622,7 @@ The converter never constructs game objects.
 | Allowed class change | Validate new inherited and own fields, never reinterpret old fields by numeric coincidence |
 | Duplicate slot, id or JSON member | Refuse and locate both declarations |
 | Dimensions or rows disagree | Refuse before allocation, including wrong row lengths and coordinates |
+| Stated computed member | Refuse with location (`E_COMPUTED`), also when its value is the computed one |
 | Invalid storage range, enum or reference value | Refuse with applicable constraint |
 | Remove property | Apply schema absence rule, including constructor-backed `rwData` defaults rather than assumed zero |
 | Required child missing, invalid owner or dangling reference | Refuse before engine image loading |
@@ -505,24 +640,24 @@ slots, dimensions and row lengths, storage ranges and mistyped reserved members 
 document that holds port-only state is valid. The original export still refuses that state
 (`persistence-tree.md` 17). The game validators are `FormatMapping.Validators`, one `unit-content` validator over the
 rules that `ClassRegistry` registers in its third block: `StrategicMap.CurrentPlayer` and
-`StrategicMap.TurnOrder` name stored slots of the `player-slot` domain (`root.Players.Children`), a
-`StrategicMap` needs its `MapContainer` child, and a `MapContainer` holds as many `MapLevel` (Delphi `TMapLevel`)
-children as its `LevelCount`. Container and level dimensions are 1 to 255, each level has the container's
-width and height, and `HexLevel` equals the level's child index. The field-grid codec proves the cell count
-before these content rules run. An ability data id, `PlayerIndex`, `RaceIndex`, and combat-party
-`Position` equal the stored slot. A hero inventory has at most 9 slots, worn items 6, players 13,
+`StrategicMap.TurnOrder` name players of the `player-slot` domain (`root.Players`), a
+`StrategicMap` needs its `MapContainer` child, and a `MapContainer` has a width and a height of 1 to 255 and
+holds 1 to 255 `MapLevel` (Delphi `TMapLevel`) children. The size and the index of a level and the count of
+the levels are computed (2.3). The field-grid codec proves the cell count
+before these content rules run. A combat-party `Position` equals the stored slot. In a tree that comes from an
+image the load checks the same for an ability data id, `PlayerIndex` and `RaceIndex`. A hero inventory has at most 9 slots, worn items 6, players 13,
 and races 128. An oversized slot refuses the whole file with the member path and slot. A nested document, a campaign's `Map`, validates in its own scope.
 `UnitResource.Level`, `Spell.SpellLevel` and a city `Resource` size are 1 to 4. A value outside that
 range is refused, and the message names the value, the field and the unit, the spell or the city.
-A spell slot names its `$slot`. A unit or a city with no name names its list position at the file
+A spell slot names its `Spell`. A unit or a city with no name names its list position at the file
 boundary. Spell slots in a document carry no `$class`, so the `GamePack` rule reads `RegisteredSpells`.
 A game-set file skips these rules, and the same check runs when the object loads. A session saves only after the
 game set loaded the spell levels. An unloaded slot is `SpellLevel` 0 and the save refuses it by
 slot id. `GameSwitchTests` load the played save in `testdata/saves`,
-edited sixteen ways (removed referenced child, unknown and incompatible class, duplicate slot,
-row length, dimensions, storage range, unknown member, mistyped reserved member, missing
-required child, dangling turn order, zero and oversized container widths, mismatched container
-and level dimensions, level count and level index) and check each refusal's code and location and that the
+edited twenty ways (removed referenced child, unknown and incompatible class, duplicate slot,
+row length, row count, storage range, unknown member, mistyped reserved member, missing
+required child, dangling turn order, zero, oversized and mismatched container widths, and six
+stated computed members) and check each refusal's code and location and that the
 live map and the source file stay as they were. A removed unreferenced child is accepted, and a
 removed `rwData` property keeps the constructor default.
 
@@ -578,7 +713,7 @@ The type is `FormatDiagnostic` (`src/Formats/Diagnostics.cs`), with 35 stable co
 `file:0xoffset CODE path [profile]` for a binary one, with `(decompressed)` after the location
 of an inflated or gunzipped input, then the message and the rejected value and the constraint
 where they exist. Issue 230 removed the migration provenance with the migrations. A dangling reference reads, for example,
-`The player-slot 1 is absent from root.Players.Children. Use an existing one.` The game logs
+`The player-slot 1 is absent from root.Players. Use an existing one.` The game logs
 the same text in its file log (4.2), and a refused load raises `GameFileErrorException` (Delphi `EGameFileError`) with it.
 
 ### 2.9 Content detection
@@ -612,9 +747,8 @@ document codec, apart from invalidated residue. Input members `DefendersSeed`
 then `Day` return to schema order `Day` then `DefendersSeed`, with whitespace and
 escapes normalized.
 
-Removing slot 5 from identity-bearing children with slots 2, 5 and 9 leaves slots
-2 and 9, not 0 and 1. References to slot 5 fail unless their policy permits absence.
-This differs from JSON array positional indices.
+Removing player 5 from the players 2, 5 and 9 leaves players 2 and 9, not 0 and 1. References to
+player 5 fail unless their policy permits absence.
 
 An illustrative two-by-two field grid is:
 
@@ -790,12 +924,11 @@ the current game and source file.
 Saves write the tree of the saved object, write its document through the document
 backend, validate and finish serialization before replacement. Until PE-3-g the engine
 wrote an image through `ReadWrite` and the boundary imported it. Since PE-3-g no engine
-image is on the own disk path (section 6.3). `LoadHsmFromStream` and `SaveHsmToStream`
-carry a campaign map in memory. A map the original image can carry stays that image,
-through the original backend, and the stream compresses it as before. A map the image
-cannot carry is the map's own document, uncompressed, and the campaign document nests it
-as `Map`. The load reads either form. Strict export refuses the port-only member and names
-its path.
+image is on the own disk path (section 6.3). Since version 13 a campaign holds its map as a
+tree (`Campaign.Map`), and the campaign document nests that tree as `Map`. No load and no
+save of a campaign document converts the map through an image. The export of a campaign
+writes the image of the map, and a strict export refuses the port-only member and names its
+path.
 
 In-scope callers of `LoadHsm`, `LoadHsmMap`, `CreatePreviewHsm`, `SaveHsm`, `LoadHss`,
 `RetrieveFromFile`, `StoreInFile`, `ReadFromFile`, `WriteToFile` and CRC forms take
@@ -1431,8 +1564,9 @@ pins the rule to exactly one occurrence in that file.
   the census and excluded from conversion and from every count above. Their conversion, CRC
   semantics included, is milestone 10 work (step 10.1, 6.2).
 - The transition cost (6.1). Own loads and saves of the in-scope profiles go through the tree
-  and the document backend. Import, export, the packet adapter and the original files still use
-  the original image. Conversion of an original adds the time and memory of
+  and the document backend. Import and export go through the same tree since issue 466
+  (`persistence-tree.md` 8), and the packet adapter and the original files use the original
+  image. Conversion of an original adds the time and memory of
   section 9.3. Version 3 stores a padded record's fields, the ability bits and a raw primitive
   as names, lists and plain values. Version 4 stores the list payloads of `rwStreamProc` and the
   bit lists as lists and indices. Version 5 stores the resource payloads, the flood terrain and

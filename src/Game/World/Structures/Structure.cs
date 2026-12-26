@@ -29,7 +29,6 @@ using Aow.Game.World.Movement;
 using Aow.Game.World.Terrain;
 
 using Aow.Rtl;
-using static Aow.Rtl.DelphiRandom;
 using static Aow.Rtl.DelphiStrings;
 
 namespace Aow.Game.World.Structures;
@@ -591,13 +590,19 @@ public partial class Structure(CustomNode? owner) : FixedImageLibraryTerrainMapO
     {
         if (_shadow is not null)
         {
-            if (_shadow.ShadowStatus.Contains(StructureShadowStatuses.Connected))
+            try
             {
-                _shadow.Disconnect();
-            }
+                if (_shadow.ShadowStatus.Contains(StructureShadowStatuses.Connected))
+                {
+                    _shadow.Disconnect();
+                }
 
-            _shadow.Dispose();
-            _shadow = null;
+                _shadow.Dispose();
+            }
+            finally
+            {
+                _shadow = null;
+            }
         }
     }
 
@@ -672,8 +677,8 @@ public partial class Structure(CustomNode? owner) : FixedImageLibraryTerrainMapO
     {
         int hexX = HexX;
         int hexY = HexY;
-        RandSeed = hexX + GetEngine().StrategicMap.InitialRandomSeed + hexY;
-        int collectionIndex = Resource.Defenders.GetRandomCollection();
+        GetEngine().Random.Seed = hexX + GetEngine().StrategicMap.InitialRandomSeed + hexY;
+        int collectionIndex = Resource.Defenders.GetRandomCollection(GetEngine().Random);
         if (collectionIndex != -1)
         {
             UnitIndexList indexes = new();
@@ -738,7 +743,7 @@ public partial class Structure(CustomNode? owner) : FixedImageLibraryTerrainMapO
         string reason = "";
         if (CanRaze(player, ref reason))
         {
-            BeginUpdate();
+            using HeldLock update = BeginUpdate();
             LocationTextEventLog log = RefCountedInitialization.Run(
                 () => new LocationTextEventLog(null, holder: CreationHolder()),
                 initialize: built =>
@@ -780,7 +785,6 @@ public partial class Structure(CustomNode? owner) : FixedImageLibraryTerrainMapO
             _ = ValidateObservation(player);
             SetRazed(true);
             _ = PlaceRazeDefenders(player);
-            EndUpdate();
             return true;
         }
         else
@@ -1037,7 +1041,7 @@ public partial class Structure(CustomNode? owner) : FixedImageLibraryTerrainMapO
             }
 
             units.Dispose();
-            PresentationSeedGuard.ProtectGameSeed(() => GenerateRazeDefenders(player, units: defenders));
+            PresentationSeedGuard.ProtectGameSeed(FindEngine(), picture: () => GenerateRazeDefenders(player, units: defenders));
             defenders.MarkScopeTemporaries();
             for (int i = 0, last = defenders.Count - 1; i <= last; i++)
             {
@@ -1064,10 +1068,14 @@ public partial class Structure(CustomNode? owner) : FixedImageLibraryTerrainMapO
     }
 
     // Structur.PAS:1027
-    public void BeginUpdate() => UpdateCount += 1;
+    public HeldLock BeginUpdate()
+    {
+        UpdateCount += 1;
+        return new HeldLock("structure update", release: EndUpdate);
+    }
 
     // Structur.PAS:1032
-    public void EndUpdate()
+    private void EndUpdate()
     {
         UpdateCount -= 1;
         if (UpdateCount == 0)

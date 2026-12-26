@@ -1,6 +1,6 @@
-#nullable disable warnings
 // Translated from AoWE.pas.
 
+using System.Diagnostics.CodeAnalysis;
 using Aow.Formats.Tree;
 using Aow.Game.Draw.Images;
 using Aow.Game.Magic.Abilities;
@@ -8,7 +8,6 @@ using Aow.Game.Session;
 using Aow.Game.Units;
 using Aow.Game.World.Map;
 using Aow.Rtl;
-using static Aow.Rtl.DelphiRandom;
 namespace Aow.Game.Draw;
 
 // items, generation mode
@@ -17,16 +16,22 @@ public partial class ItemHexSprite : SingleHexSprite, ITurnCycle
 
     public new const int ClassId = 131_697;
 
-    public ItemHSList? Items { get; private set; }
+    // Created with the sprite. Null after Dispose, for which a reader asks ItemsOrNull.
+    [AllowNull]
+    public ItemHSList Items { get; private set; }
+
+    public ItemHSList? ItemsOrNull => Items;
 
     private ItemHexSpriteGenerateMode _generateMode;
 
     // Army.PAS:5221
     public override void Dispose()
     {
-        base.Dispose();
-        Items?.Dispose();
+        TeardownSequence teardown = new();
+        teardown.Step("item sprite", step: base.Dispose);
+        teardown.Step("items", step: () => ItemsOrNull?.Dispose());
         Items = null;
+        teardown.Finish();
     }
 
     // Army.PAS:5278
@@ -43,7 +48,7 @@ public partial class ItemHexSprite : SingleHexSprite, ITurnCycle
     // Army.PAS:5321
     public virtual void StartDayAfterChildren()
     {
-        if (StrategicMap.Current.Day == 1)
+        if (GetEngine().StrategicMap.Day == 1)
         {
             GenerateItems();
         }
@@ -72,10 +77,11 @@ public partial class ItemHexSprite : SingleHexSprite, ITurnCycle
     // Army.PAS:5287
     public override void Show(int pixelXSurface, int pixelYSurface, in LockedSurface lockedSurface)
     {
-        if (!GetSelected() || (StrategicMap.Current.Frame & 0b0110) != 0b0110)
+        GameEngine engine = GetEngine();
+        if (!GetSelected() || (engine.StrategicMap.Frame & 0b0110) != 0b0110)
         {
             HexGeometry.HexToPixel(Owner.HexX, Owner.HexY, out int pixelX, out int pixelY);
-            ImageDraw.Required(GamePack.Current.GeneralImages, index: 0).Show(pixelX - pixelXSurface, pixelY - pixelYSurface, lockedSurface);
+            ImageDraw.Required(engine.GamePack.GeneralImages, index: 0).Show(pixelX - pixelXSurface, pixelY - pixelYSurface, lockedSurface);
         }
     }
 
@@ -90,7 +96,7 @@ public partial class ItemHexSprite : SingleHexSprite, ITurnCycle
     public override void Deactivate() => base.Deactivate();
 
     // Army.PAS:5260
-    public override bool CanSelect(int pixelX, int pixelY) => Owner.FogCount != 0 || !StrategicMap.Current.FogEnabled;
+    public override bool CanSelect(int pixelX, int pixelY) => Owner.FogCount != 0 || !GetEngine().StrategicMap.FogEnabled;
 
     // Army.PAS:5255
     public override string EditName() => AbilityRules.TranslateResourceString(GetEngine(), S: GameText.ItemBagText);
@@ -101,7 +107,7 @@ public partial class ItemHexSprite : SingleHexSprite, ITurnCycle
     // Army.PAS:5228
     public void ItemsChanged(object sender)
     {
-        if (Items.Count == 0 && (_generateMode == ItemHexSpriteGenerateMode.UserDefined || StrategicMap.Current.Day > 0))
+        if (Items.Count == 0 && (_generateMode == ItemHexSpriteGenerateMode.UserDefined || GetEngine().StrategicMap.Day > 0))
         {
             Dispose();
         }
@@ -116,18 +122,19 @@ public partial class ItemHexSprite : SingleHexSprite, ITurnCycle
     {
         if (_generateMode != ItemHexSpriteGenerateMode.UserDefined)
         {
-            RandSeed = StrategicMap.Current.Random(16777215);
+            GameEngine engine = GetEngine();
+            engine.Random.Seed = engine.StrategicMap.Random(16777215);
             Items.SetChangedHandler(null);
             if (_generateMode == ItemHexSpriteGenerateMode.Random)
             {
-                _generateMode = (ItemHexSpriteGenerateMode)(StrategicMap.Current.Random(3) + 1);
+                _generateMode = (ItemHexSpriteGenerateMode)(engine.StrategicMap.Random(3) + 1);
             }
 
             Items.Clear();
             for (int itemNumber = 1, last = (int)_generateMode; itemNumber <= last; itemNumber++)
             {
                 int checkedItemNumber = itemNumber.TruncateToByte();
-                Item? item = StrategicMap.Current.ItemControl.GenerateItem(ItemTypes.Head | ItemTypes.Torso | ItemTypes.Attack | ItemTypes.Defense | ItemTypes.Ring | ItemTypes.Use, 0, 65535);
+                Item? item = engine.StrategicMap.ItemControl.GenerateItem(ItemTypes.Head | ItemTypes.Torso | ItemTypes.Attack | ItemTypes.Defense | ItemTypes.Ring | ItemTypes.Use, 0, 65535);
                 item?.SetOwner(Items);
             }
 

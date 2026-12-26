@@ -1,4 +1,3 @@
-#nullable disable warnings
 using Aow.Engine;
 using Aow.Engine.Nodes;
 using Aow.Formats;
@@ -101,7 +100,7 @@ public sealed class PrisonersSaveListingTests
                 Surface(engine, file: saved);
             }
 
-            Item item = PrisonerItem(opened);
+            Item item = PrisonerItem(opened!);
             Assert.Equal("Blade", item.Name);
             Assert.Equal(7, item.ItemId);
             Assert.Equal(-2, item.Attack);
@@ -117,14 +116,14 @@ public sealed class PrisonersSaveListingTests
             Assert.EndsWith(".HeroesOrder", prepared.ImageRefusal.Path);
             Assert.Equal("1073741829", prepared.ImageRefusal.Value);
             Assert.Contains("Player.HeroesOrder", prepared.ImageRefusal.Message);
-            byte[] canonical = GameFiles.Write(prepared.Document);
+            byte[] canonical = GameFiles.Write(prepared.Document!);
             Assert.Equal(EngineServices.GetCrc32(canonical, size: canonical.Length), FileBoundary.ImageCrc32(saved, profile: GameProfile.WorldMap));
             ConversionException refused = Assert.Throws<ConversionException>(() => FileBoundary.LoadOrRaise(saved, profile: GameProfile.WorldMap));
             Assert.Equal(Codes.Unrepresentable, refused.Diagnostic.Code);
             Assert.EndsWith(".HeroesOrder", refused.Diagnostic.Path);
             Assert.Equal("1073741829", refused.Diagnostic.Value);
             Assert.Contains("Player.HeroesOrder", refused.Diagnostic.Message);
-            ConversionException items = Assert.Throws<ConversionException>(() => GameFiles.ExportAllowingProjections(prepared.Document));
+            ConversionException items = Assert.Throws<ConversionException>(() => GameFiles.ExportAllowingProjections(prepared.Document!));
             Assert.Equal(Codes.Unrepresentable, items.Diagnostic.Code);
             Assert.EndsWith(".Items", items.Diagnostic.Path);
             Assert.Equal("1073741824", items.Diagnostic.Value);
@@ -213,7 +212,7 @@ public sealed class PrisonersSaveListingTests
                 Surface(engine, file: source);
             }
 
-            Item planted = PrisonerItem(live);
+            Item planted = PrisonerItem(live!);
             planted.Attack = -2;
             planted.LibraryId = 3;
 
@@ -228,17 +227,17 @@ public sealed class PrisonersSaveListingTests
             Assert.EndsWith(".HeroesOrder", prepared.ImageRefusal.Path);
             Assert.Equal("1073741829", prepared.ImageRefusal.Value);
             Assert.Contains("Player.HeroesOrder", prepared.ImageRefusal.Message);
-            ConversionException exported = Assert.Throws<ConversionException>(() => GameFiles.Export(prepared.Document));
+            ConversionException exported = Assert.Throws<ConversionException>(() => GameFiles.Export(prepared.Document!));
             Assert.Equal(prepared.ImageRefusal.Path, exported.Diagnostic.Path);
             Assert.Equal(Codes.Unrepresentable, exported.Diagnostic.Code);
-            ConversionException items = Assert.Throws<ConversionException>(() => GameFiles.ExportAllowingProjections(prepared.Document));
+            ConversionException items = Assert.Throws<ConversionException>(() => GameFiles.ExportAllowingProjections(prepared.Document!));
             Assert.Equal(Codes.Unrepresentable, items.Diagnostic.Code);
             Assert.EndsWith(".Items", items.Diagnostic.Path);
             Assert.Equal("1073741824", items.Diagnostic.Value);
             Assert.Contains("PrisonersArmy.Items", items.Diagnostic.Message);
 
             engine.LoadCampaign(saved);
-            Assert.True(GameFiles.IsJsonCandidate(engine.Campaign.Stream.GetBuffer().AsSpan(0, length: (int)engine.Campaign.Stream.Length)));
+            Assert.True(engine.Campaign!.Map?.Own);
             engine.LoadCampaignMap(null);
             StrategicMap? opened = engine.HexSpriteMap as StrategicMap;
             Assert.NotNull(opened);
@@ -300,7 +299,8 @@ public sealed class PrisonersSaveListingTests
 
         try
         {
-            return (map.Players.GetCount() - 1, map.MapContainer.Width, map.StructureControl.CityCount, map.Day);
+            // Surface always throws, so the map is not null here.
+            return (map!.Players.GetCount() - 1, map.MapContainer.Width, map.StructureControl.CityCount, map.Day);
         }
         finally
         {
@@ -312,7 +312,7 @@ public sealed class PrisonersSaveListingTests
     {
         GameFileTree tree = FileBoundary.OpenOrRaise(file, profile: GameProfile.WorldMap);
         StrategicMap map = (StrategicMap)engine.CreateEngineObject(tree.ClassId, owner: engine);
-        IDisposable previousScope = EngineFixture.UseMap(StrategicMap.Current);
+        IDisposable previousScope = EngineFixture.UseMap(EngineFixture.Engine.StrategicMapOrNull);
         EngineFixture.SetMap(map);
         Exception? caught = null;
         try
@@ -340,7 +340,7 @@ public sealed class PrisonersSaveListingTests
     }
 
     // A hex sprite accepts only a field as its owner, so the dungeon stands on the one field.
-    private static Item PrisonerItem(StrategicMap? map)
+    private static Item PrisonerItem(StrategicMap map)
     {
         MapLevel level = map.MapContainer[0];
         for (int fieldIndex = 0; fieldIndex < level.GetCount(); fieldIndex++)
@@ -363,39 +363,32 @@ public sealed class PrisonersSaveListingTests
     {
         JsonObject blade = new JsonObject()
             .Add("$class", new JsonString("Item"))
-            .Add("$slot", new JsonInteger(0))
             .Add("Name", new JsonString("Blade"))
             .Add("ItemId", new JsonInteger(7))
             .Add("LibraryId", new JsonInteger(3));
         JsonObject dungeon = new JsonObject()
             .Add("$class", new JsonString("Dungeon"))
             .Add("ResourceId", new JsonInteger(PackResourceId))
-            .Add("Prisoners", new JsonObject().Add("Items", new JsonObject().Add("Children", new JsonArray().Add(blade))));
+            .Add("Prisoners", new JsonObject().Add("Items", new JsonArray().Add(blade)));
         JsonObject level = new JsonObject()
             .Add("$class", new JsonString("MapLevel"))
-            .Add("$slot", new JsonInteger(0))
-            .Add("Width", new JsonInteger(1))
-            .Add("Height", new JsonInteger(1))
             .Add("Fields", new JsonArray().Add(new JsonArray().Add(new JsonObject().Add("HexSpriteList", new JsonArray().Add(dungeon)))));
         JsonObject container = new JsonObject()
             .Add("$class", new JsonString("MapContainer"))
-            .Add("$slot", new JsonInteger(6))
             .Add("Width", new JsonInteger(1))
             .Add("Height", new JsonInteger(1))
-            .Add("LevelCount", new JsonInteger(1))
-            .Add("Children", new JsonArray().Add(level));
+            .Add("Levels", new JsonArray().Add(level));
         // A load clears the player list the constructor built. The independent player and one
         // ruler are what the load dialog counts, and an army leaves the independent player's list
         // when the map closes.
-        JsonObject players = new JsonObject().Add("Children", new JsonArray()
-            .Add(new JsonObject().Add("$class", new JsonString("Player")).Add("$slot", new JsonInteger(0)).Add("PlayerIndex", new JsonInteger(0)))
-            .Add(new JsonObject().Add("$class", new JsonString("Player")).Add("$slot", new JsonInteger(1)).Add("PlayerIndex", new JsonInteger(1))));
+        JsonArray players = new JsonArray()
+            .Add(new JsonObject().Add("$class", new JsonString("Player")))
+            .Add(new JsonObject().Add("$class", new JsonString("Player")));
         JsonObject root = new JsonObject()
             .Add("$class", new JsonString("StrategicMap"))
             .Add("Day", new JsonInteger(4))
             .Add("Players", players)
-            .Add("StructureControl", new JsonObject().Add("CityCount", new JsonInteger(2)))
-            .Add("Children", new JsonArray().Add(container));
+            .Add("Map", container);
         return new JsonObject()
             .Add("$format", new JsonString(OwnFormat.FormatName))
             .Add("$version", new JsonInteger(OwnFormat.CurrentVersion))
