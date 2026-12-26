@@ -13,6 +13,12 @@ public class ScoutAIGroupControl(CustomNode? owner) : AIGroupControl(owner)
     // IndependentAG.pas:671
     public override void MoveExecutorDone(object sender)
     {
+        // The last step stays stored after the group is done, and it no longer says what to do.
+        if (IsDone)
+        {
+            return;
+        }
+
         switch (_step)
         {
             case Step.MoveToTarget:

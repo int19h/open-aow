@@ -191,7 +191,7 @@ public class FortifyAIGroupControl : AIGroupControl
                 }
                 else
                 {
-                    Enter(Step.FindArmiesToAttack);
+                    Enter(Step.FindArmiesNearSite);
                 }
 
                 break;
@@ -208,9 +208,9 @@ public class FortifyAIGroupControl : AIGroupControl
                     });
                 }
 
-                Enter(Step.FindArmiesToAttack);
+                Enter(Step.FindArmiesNearSite);
                 break;
-            case Step.FindArmiesToAttack:
+            case Step.FindArmiesNearSite:
                 if (StrengthMax >= _enemyStrength && Group.GetAdjacent())
                 {
                     Targets.Clear();
@@ -226,7 +226,7 @@ public class FortifyAIGroupControl : AIGroupControl
                         finder.Mode |= AIGroupTargetFinderModes.CalculateMovePathBfs;
                         finder.Range = 12;
                     });
-                    Enter(Step.SelectAttack);
+                    Enter(Step.SelectArmyNearSite);
                 }
                 else
                 {
@@ -234,7 +234,7 @@ public class FortifyAIGroupControl : AIGroupControl
                 }
 
                 break;
-            case Step.SelectAttack:
+            case Step.SelectArmyNearSite:
                 if (Targets.Count >= 1)
                 {
                     if (Targets.Count == 1 || FortifyCity() is null || CanBreachWall())
@@ -246,7 +246,7 @@ public class FortifyAIGroupControl : AIGroupControl
                         _targetSelector.NearSuperiority = (float)1.4;
                         _targetSelector.Mode &= ~AIGroupTargetingModes.MultiTargets;
                         ActivatePlugin(_targetSelector);
-                        Enter(Step.AfterAttack);
+                        Enter(Step.AfterArmyNearSite);
                     }
                     else
                     {
@@ -259,10 +259,10 @@ public class FortifyAIGroupControl : AIGroupControl
                 }
 
                 break;
-            case Step.AfterAttack:
+            case Step.AfterArmyNearSite:
                 if (_targetSelector.TargetStatus == AIGroupTargetingStatus.TargetConquered)
                 {
-                    Enter(Step.FindArmiesToAttack);
+                    Enter(Step.FindArmiesNearSite);
                 }
                 else
                 {
@@ -287,9 +287,9 @@ public class FortifyAIGroupControl : AIGroupControl
                     });
                 }
 
-                Enter(Step.FindAttackTargets);
+                Enter(Step.FindStructuresGemsAndArmies);
                 break;
-            case Step.FindAttackTargets:
+            case Step.FindStructuresGemsAndArmies:
                 Targets.Clear();
                 StartPlugin(new AIGroupTargetFinder(null) { Holder = CreationHolder() }, setup: finder =>
                 {
@@ -303,9 +303,9 @@ public class FortifyAIGroupControl : AIGroupControl
                     finder.Mode |= AIGroupTargetFinderModes.CalculateMovePathBfs;
                     finder.Range = 12;
                 });
-                Enter(Step.SelectAttackTarget);
+                Enter(Step.SelectStructuresGemsAndArmies);
                 break;
-            case Step.SelectAttackTarget:
+            case Step.SelectStructuresGemsAndArmies:
                 if (Targets.Count >= 1)
                 {
                     _ = _targetSelector.Setup(this);
@@ -315,7 +315,7 @@ public class FortifyAIGroupControl : AIGroupControl
                     _targetSelector.NearSuperiority = (float)1.4;
                     _targetSelector.Mode &= ~AIGroupTargetingModes.MultiTargets;
                     ActivatePlugin(_targetSelector);
-                    Enter(Step.AfterAttackTarget);
+                    Enter(Step.AfterStructuresGemsAndArmies);
                 }
                 else
                 {
@@ -323,7 +323,7 @@ public class FortifyAIGroupControl : AIGroupControl
                 }
 
                 break;
-            case Step.AfterAttackTarget:
+            case Step.AfterStructuresGemsAndArmies:
                 if (_targetSelector.TargetStatus == AIGroupTargetingStatus.TargetConquered)
                 {
                     Enter(Step.AskDefenseDuringMigration);
@@ -670,13 +670,13 @@ public class FortifyAIGroupControl : AIGroupControl
         FindProduction,
         RecruitIfShort,
         ForceRecruitIfShort,
-        FindArmiesToAttack,
-        SelectAttack,
-        AfterAttack,
+        FindArmiesNearSite,
+        SelectArmyNearSite,
+        AfterArmyNearSite,
         AskDefenseDuringMigration,
-        FindAttackTargets,
-        SelectAttackTarget,
-        AfterAttackTarget,
+        FindStructuresGemsAndArmies,
+        SelectStructuresGemsAndArmies,
+        AfterStructuresGemsAndArmies,
         DefendIfStrong,
         MoveToFortifySite,
         StayWhileCityMigrates,

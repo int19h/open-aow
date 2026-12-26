@@ -63,11 +63,11 @@ public sealed class OriginalAIBugTests
         using EmulatedOriginalBugs emulation = new(emulatesOriginalBugs);
         using MapScope map = new();
         using AIMoveControlSettings settings = new(null) { Holder = EngineFixture.Engine };
-        using TransportLegControl control = new(null) { Holder = EngineFixture.Engine };
+        using AIMoveControl control = new(null) { Holder = EngineFixture.Engine };
         control.Initialize(settings);
         settings.TransportSource = new MapCoordinate(10, 11, 0);
         settings.TransportDestination = new MapCoordinate(20, 21, 0);
-        control.BeginFastLeg();
+        control.BeginTransportLegFast();
         SetField(control, name: "_multipleTransportGaps", value: true);
         MoveControlSettings pathSettings = GetField<MoveControlSettings>(control, name: "_pathSettings");
         pathSettings.SetSourcePosition(0, 0, level: 0);
@@ -899,12 +899,6 @@ public sealed class OriginalAIBugTests
 
     private static void SetField<T>(object target, string name, T value)
         => MemberNames.Field(target.GetType(), name: name)!.SetValue(target, value: value);
-
-    // State 2 of the move control is the fast leg after the gaps are known.
-    private sealed class TransportLegControl(CustomNode? owner) : AIMoveControl(owner)
-    {
-        internal void BeginFastLeg() => Enter(Step.TransportLegFast);
-    }
 
     // The wander steps stay private. The test reads the name the log prints.
     private sealed class NamedWander(CustomNode? owner) : AIGroupWanderControl(owner)

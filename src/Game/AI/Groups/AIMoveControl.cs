@@ -14,7 +14,7 @@ namespace Aow.Game.AI.Groups;
 
 // status, settings, cycles, army table, transporter table, multiple gaps, mode, search state,
 // path settings
-public class AIMoveControl : EngineObject
+public sealed class AIMoveControl : EngineObject
 {
     // AIGroup.pas:3911
     public AIMoveControl(CustomNode? owner) : base(owner)
@@ -93,7 +93,7 @@ public class AIMoveControl : EngineObject
                 }
                 else
                 {
-                    Enter(Step.PastFastCheck);
+                    Enter(Step.ExactCanMove);
                     if (GetEngine().StrategicMap.AIExecutor.ProcessTimeLeft > 6)
                     {
                         ProcessCanMove();
@@ -101,7 +101,7 @@ public class AIMoveControl : EngineObject
                 }
 
                 break;
-            case Step.PastFastCheck:
+            case Step.ExactCanMove:
                 _pathSettings.MovePointsMax = Settings.MovePointsMax;
                 int canMove = GetEngine().StrategicMap.MoveControl.CanMove(_pathSettings, mode: CanMoveModes.Exact);
                 Settings.MovePoints = canMove;
@@ -217,7 +217,7 @@ public class AIMoveControl : EngineObject
                 Settings.MovePoints = points;
                 if (points == -1)
                 {
-                    Enter(Step.PastFastCheck);
+                    Enter(Step.ExactCanMove);
                     if (GetEngine().StrategicMap.AIExecutor.ProcessTimeLeft > 6)
                     {
                         ProcessTransporterCanMove();
@@ -229,7 +229,8 @@ public class AIMoveControl : EngineObject
                 }
 
                 break;
-            case Step.PastFastCheck:
+            // A walking group runs CanMove exact on this step. A transporter searches the combined path. The gap check is TransportLegExact.
+            case Step.ExactCanMove:
                 SelectCombinedTransporterArmyMpT();
                 _pathSettings.MovePointsMax = Settings.MovePointsMax;
                 _pathSettings.Mode = Settings.MoveMode | MoveModes.AvoidArmies;
@@ -391,7 +392,7 @@ public class AIMoveControl : EngineObject
             }
             else
             {
-                Enter(Step.PastFastCheck);
+                Enter(Step.ExactCanMove);
             }
 
             return true;
@@ -411,7 +412,7 @@ public class AIMoveControl : EngineObject
             }
             else
             {
-                Enter(Step.PastFastCheck);
+                Enter(Step.ExactCanMove);
             }
 
             return true;
@@ -459,12 +460,14 @@ public class AIMoveControl : EngineObject
     private static MapCoordinate GetNextTransportDestination(AIMoveControlSettings settings)
         => GateSwitches.EmulateOriginalBugs ? settings.TransportSource : settings.TransportDestination;
 
-    protected void Enter(Step step) => _step = step;
+    internal void BeginTransportLegFast() => Enter(Step.TransportLegFast);
 
-    protected enum Step
+    private void Enter(Step step) => _step = step;
+
+    private enum Step
     {
         FastCheck,
-        PastFastCheck,
+        ExactCanMove,
         TransportLegFast,
         TransportLegExact,
     }
