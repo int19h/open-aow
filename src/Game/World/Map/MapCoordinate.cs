@@ -11,3 +11,18 @@ public readonly record struct MapCoordinate(int X, int Y, int MapLevel)
     // The none value: X, Y and level -1, the Delphi $00FFFFFF.
     public static MapCoordinate None { get; } = new(X: -1, Y: -1, MapLevel: -1);
 }
+
+// An extension stays out of the text and the members that the record writes.
+public static class MapCoordinateExtensions
+{
+    private const int NoColumn = -1;
+
+    extension(MapCoordinate location)
+    {
+        /// <summary>
+        /// True for a location on a map. The original tests the column alone, so a location with the column
+        /// of <see cref="MapCoordinate.None"/> and another row or level is not on a map either.
+        /// </summary>
+        public bool IsPlaced => location.X != NoColumn;
+    }
+}

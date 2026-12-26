@@ -1,7 +1,6 @@
 // Translated from PassiveAb.pas.
 using Aow.Engine.Nodes;
 using Aow.Game.Combat;
-using Aow.Game.Session;
 
 namespace Aow.Game.Magic.Abilities.Passive;
 
@@ -18,11 +17,11 @@ public class DecayAbility : DurationAbility
     }
 
     // PassiveAb.pas:855
-    public override void NewCombatTurn(CombatObject combatObject, PlayerId player)
+    public override void NewCombatTurn(CombatObject combatObject, CombatPlayerId combatPlayer)
     {
         // The combat object runs its own abilities, so it has an ability owner.
         DurationAbilityData? data = GetData(combatObject.AbilityOwner!);
-        if (data is not null && data.PlayerIndex == player)
+        if (data is not null && data.CountsTurnsOf(combatPlayer))
         {
             if (combatObject.AbilityOwner is Troop)
             {

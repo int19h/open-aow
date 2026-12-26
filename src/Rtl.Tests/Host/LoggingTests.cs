@@ -290,6 +290,67 @@ public sealed class LoggingTests
     }
 
     [Fact]
+    public void AConsoleThatRefusesTheEncodingStillWritesTheFile()
+    {
+        string root = TemporaryDirectory();
+        PropertyInfo? seam = typeof(HostLogging).GetProperty("ConsoleEncodingForTests", bindingAttr: BindingFlags.Static | BindingFlags.NonPublic);
+        Assert.NotNull(seam);
+        try
+        {
+            seam.SetValue(null, value: (Action)(() => throw new PlatformNotSupportedException("The console encoding is not supported.")));
+            using ILoggerFactory factory = HostLogging.Create(root, honorEnvironmentOverrides: false);
+            HostLog.Information(factory.CreateLogger("Test"), text: "kept-line");
+            string log = Path.Combine(root, "openaow.log");
+            Assert.True(File.Exists(log));
+            string text = ReadLive(log);
+            Assert.Contains("The console encoding is not supported.", text, comparisonType: StringComparison.Ordinal);
+            Assert.Contains("kept-line", text, comparisonType: StringComparison.Ordinal);
+            Assert.True(text.IndexOf("The console encoding is not supported.", comparisonType: StringComparison.Ordinal) < text.IndexOf("kept-line", comparisonType: StringComparison.Ordinal));
+        }
+        finally
+        {
+            seam?.SetValue(null, value: null);
+            if (Directory.Exists(root))
+            {
+                Directory.Delete(root, recursive: true);
+            }
+        }
+    }
+
+    [Fact]
+    public void ATotalLoggingFailureWritesTheReasonToStandardError()
+    {
+        string root = TemporaryDirectory();
+        PropertyInfo? seam = typeof(HostLogging).GetProperty("ConsoleEncodingForTests", bindingAttr: BindingFlags.Static | BindingFlags.NonPublic);
+        PropertyInfo? console = typeof(HostLogging).GetProperty("ConsoleProviderForTests", bindingAttr: BindingFlags.Static | BindingFlags.NonPublic);
+        Assert.NotNull(seam);
+        Assert.NotNull(console);
+        TextWriter previous = Console.Error;
+        using StringWriter errors = new();
+        Console.SetError(errors);
+        try
+        {
+            seam.SetValue(null, value: (Action)(() => throw new PlatformNotSupportedException("The console encoding is not supported.")));
+            console.SetValue(null, value: (Action)(() => throw new PlatformNotSupportedException("The console provider is not supported.")));
+            using ILoggerFactory factory = HostLogging.Create(Path.Combine(root, "invalid\0directory"), honorEnvironmentOverrides: false);
+            HostLog.Information(factory.CreateLogger("Test"), text: "kept-line");
+            string written = errors.ToString();
+            Assert.Contains("The console encoding is not supported.", written, comparisonType: StringComparison.Ordinal);
+            Assert.Contains("File logging is unavailable", written, comparisonType: StringComparison.Ordinal);
+        }
+        finally
+        {
+            Console.SetError(previous);
+            seam?.SetValue(null, value: null);
+            console?.SetValue(null, value: null);
+            if (Directory.Exists(root))
+            {
+                Directory.Delete(root, recursive: true);
+            }
+        }
+    }
+
+    [Fact]
     public void InvalidDirectoryFallsBackToConsoleOnly()
     {
         string root = TemporaryDirectory();

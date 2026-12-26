@@ -22,7 +22,7 @@ public class WaterWalkingEnchantment : UnitEnchantmentAbility
             int x = location.X;
             int y = location.Y;
             int mapLevel = location.MapLevel;
-            if (x != -1)
+            if (location.IsPlaced)
             {
                 MapField mapField = troop.GetEngine().StrategicMap.MapContainer.GetField(x, y, mapLevel);
                 army.ValidateTerrain(terrainType: mapField.TerrainNumber, overlayType: mapField.OverlayType.ToOriginal());

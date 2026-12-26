@@ -126,17 +126,17 @@ public partial class MoveControlSettings : EngineObject, IRefCounted
         ProcessedMapFields.Clear();
         MovePointsMax = 4_095;
         MovePointTable movePointTable = MovePointTable;
-        movePointTable.Fill(-1);
+        movePointTable.Fill(MovePoints.Impassable);
         MovePointTable = movePointTable;
         for (int i = 0, last = _levelCount - 1; i <= last; i++)
         {
-            _levelData[i]?.AsSpan(0, length: _width * _height).Fill(16_777_215);
+            _levelData[i]?.AsSpan(0, length: _width * _height).Fill(MovePoints.Unreached);
         }
 
         Mode = MoveModes.None;
         Player = null;
-        Source = new MapCoordinate(-1, -1, -1);
-        Destination = new MapCoordinate(-1, -1, -1);
+        Source = MapCoordinate.None;
+        Destination = MapCoordinate.None;
         Status = MoveControlSettingsStatus.Idle;
         Units.Clear();
     }
@@ -178,7 +178,7 @@ public partial class MoveControlSettings : EngineObject, IRefCounted
         if (_levelData[level] is null)
         {
             Array.Resize(ref _levelData[level], newSize: _width * _height);
-            _levelData[level].AsSpan(0, length: _width * _height).Fill(16_777_215);
+            _levelData[level].AsSpan(0, length: _width * _height).Fill(MovePoints.Unreached);
         }
     }
 
@@ -222,7 +222,7 @@ public partial class MoveControlSettings : EngineObject, IRefCounted
         {
             for (int i = 0, last = _levelCount - 1; i <= last; i++)
             {
-                _levelData[i]?.AsSpan(0, length: _width * _height).Fill(16_777_215);
+                _levelData[i]?.AsSpan(0, length: _width * _height).Fill(MovePoints.Unreached);
             }
 
             _movePointsClear = true;

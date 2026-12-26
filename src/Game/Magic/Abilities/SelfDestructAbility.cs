@@ -126,7 +126,7 @@ public class SelfDestructAbility : TouchAbility
         info.Attack = 8;
         info.Damage = 6;
         info.DamageTypes = DamageTypes.Fire | DamageTypes.Wall;
-        info.RepeatCount = -1;
+        info.RepeatCount = AbilityCombatInfo.None;
         info.TargetTypes = CombatTargetTypes.Enemy;
     }
 

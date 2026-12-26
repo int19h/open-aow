@@ -76,7 +76,7 @@ public sealed class SetupControl : Component
         {
             Holder = _engine,
             RemoteId = 0,
-            PreferredRace = 255
+            PreferredRace = RemotePlayer.NoPreferredRace
         };
         Stream = new MemoryStream();
     }
@@ -964,7 +964,7 @@ public sealed class SetupControl : Component
         Status = SetupStatuses.None;
         RemotePlayer.Name = "";
         RemotePlayer.MapValidation = MapValidationInfo.Unknown;
-        RemotePlayer.PreferredRace = 255;
+        RemotePlayer.PreferredRace = RemotePlayer.NoPreferredRace;
         Settings.Reset();
         Stream.Clear();
     }
@@ -1504,11 +1504,11 @@ public sealed class SetupControl : Component
                 }
 
                 bool isFirstHuman = true;
-                RemotePlayer.PreferredRace = 255;
+                RemotePlayer.PreferredRace = RemotePlayer.NoPreferredRace;
                 RemotePlayer.MapValidation = MapValidationInfo.Valid;
                 for (int i = 0, last = Settings.RemotePlayers.GetCount() - 1; i <= last; i++)
                 {
-                    Settings.RemotePlayers.GetPlayers(i).PreferredRace = 255;
+                    Settings.RemotePlayers.GetPlayers(i).PreferredRace = RemotePlayer.NoPreferredRace;
                     Settings.RemotePlayers.GetPlayers(i).MapValidation = Settings.RemotePlayers.GetPlayers(i).RemoteId == RemotePlayer.RemoteId
                         ? MapValidationInfo.Valid
                         : MapValidationInfo.Unknown;
@@ -1606,7 +1606,7 @@ public sealed class SetupControl : Component
         string validatePlayerName = ValidatePlayerName(name);
         RemotePlayer.Name = validatePlayerName;
         RemotePlayer.RemoteId = remoteId;
-        RemotePlayer.PreferredRace = 255;
+        RemotePlayer.PreferredRace = RemotePlayer.NoPreferredRace;
         RemotePlayer.Version = _engine.Version;
 
         Status |= SetupStatuses.Busy;
@@ -1625,7 +1625,7 @@ public sealed class SetupControl : Component
         Reset();
         RemotePlayer.Name = name;
         RemotePlayer.RemoteId = remoteId;
-        RemotePlayer.PreferredRace = 255;
+        RemotePlayer.PreferredRace = RemotePlayer.NoPreferredRace;
         RemotePlayer.Version = _engine.Version;
         Status |= SetupStatuses.Busy | SetupStatuses.Remote;
         SendHostMessage(SetupMessage.ConnectPlayer, objectValue: RemotePlayer, 0, 0);

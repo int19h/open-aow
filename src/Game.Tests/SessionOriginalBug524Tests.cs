@@ -181,14 +181,13 @@ public sealed class SessionOriginalBug524Tests
             Proposal = new OfferPeace(Gold: 40, Mana: 10),
         };
         DiplomaticActionTokenEvent token = new(null) { Holder = EngineFixture.Engine };
-        string errorText = "";
         map.SynchronizeBegin();
         bool secondCanSend;
         try
         {
-            Assert.True(action.CanSend(ref errorText));
+            Assert.True(action.CanSend().IsAllowed);
             action.ExecuteSend(token);
-            secondCanSend = action.CanSend(ref errorText);
+            secondCanSend = action.CanSend().IsAllowed;
             if (secondCanSend)
             {
                 action.ExecuteSend(token);

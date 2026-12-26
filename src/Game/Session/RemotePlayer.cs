@@ -13,6 +13,10 @@ public sealed class RemotePlayer(CustomNode? owner) : EngineObject(owner)
 
     public string Name { get; set; } = "";
     public int RemoteId { get; set; }
+
+    /// <summary>The <see cref="PreferredRace"/> of a player that takes any race.</summary>
+    public const int NoPreferredRace = 255;
+
     public int PreferredRace { get; set; }
     public MapValidationInfo MapValidation { get; set; }
     public int Version { get; set; }

@@ -20,7 +20,7 @@ public class RecallSpirit : CombatSpell
         spellCombatInfo.Damage = 0;
         spellCombatInfo.DamageTypes = DamageTypes.None;
         spellCombatInfo.RepeatCount = 1;
-        spellCombatInfo.Range = -1;
+        spellCombatInfo.Range = SpellCombatInfo.UnlimitedRange;
 
         CombatInfo = spellCombatInfo;
     }

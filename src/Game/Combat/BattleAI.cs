@@ -2454,9 +2454,7 @@ public sealed class BattleAI(EngineObject creator) : IDisposable
                                         settings.SetSourcePosition(unit.UnitHexSprite.HexX, hexY, 0);
                                         settings.ArmyHexSprite = unit.UnitHexSprite;
                                         settings.MoveFlags = CombatMoveModes.Melee | CombatMoveModes.Move | CombatMoveModes.Wall;
-                                        MovePointTable movePointTable = settings.MovePointTable;
-                                        unit.Troop.CreateMovePointTable(out movePointTable);
-                                        settings.MovePointTable = movePointTable;
+                                        settings.MovePointTable = unit.Troop.CreateMovePointTable();
                                         settings.Player = unit.GetPlayer();
                                         settings.MovePointsMax = 200;
                                         Creator.GetEngine().CombatMap.MoveControl.ProcessMove(settings);
@@ -2730,9 +2728,7 @@ public sealed class BattleAI(EngineObject creator) : IDisposable
                                                 settings.MoveFlags |= CombatMoveModes.WallCrushing;
                                             }
 
-                                            MovePointTable movePointTable = settings.MovePointTable;
-                                            unit.Troop.CreateMovePointTable(out movePointTable);
-                                            settings.MovePointTable = movePointTable;
+                                            settings.MovePointTable = unit.Troop.CreateMovePointTable();
                                             settings.Player = unit.GetPlayer();
                                             settings.MovePointsMax = 200;
                                             Creator.GetEngine().CombatMap.MoveControl.ProcessMove(settings);
@@ -2925,9 +2921,7 @@ public sealed class BattleAI(EngineObject creator) : IDisposable
                                         settings.SetDestinationPosition(_units[n].UnitHexSprite.HexX, destinationHexY, 0);
                                         settings.ArmyHexSprite = unit.UnitHexSprite;
                                         settings.MoveFlags = CombatMoveModes.Melee | CombatMoveModes.Move | CombatMoveModes.Wall;
-                                        MovePointTable movePointTable = settings.MovePointTable;
-                                        unit.Troop.CreateMovePointTable(out movePointTable);
-                                        settings.MovePointTable = movePointTable;
+                                        settings.MovePointTable = unit.Troop.CreateMovePointTable();
                                         settings.Player = unit.GetPlayer();
                                         Creator.GetEngine().CombatMap.MoveControl.ProcessMove(settings);
                                         if (settings.Path.Count > 2)
@@ -3091,9 +3085,7 @@ public sealed class BattleAI(EngineObject creator) : IDisposable
                                                     }
                                                 }
 
-                                                MovePointTable movePointTable = settings.MovePointTable;
-                                                move.UnitHexSprite.Unit.Troop.CreateMovePointTable(out movePointTable);
-                                                settings.MovePointTable = movePointTable;
+                                                settings.MovePointTable = move.UnitHexSprite.Unit.Troop.CreateMovePointTable();
                                                 settings.Player = move.UnitHexSprite.Unit.GetPlayer();
                                                 findOwnedChildCombatMap.MoveControl.ProcessMove(settings);
                                                 if (settings.Path.Count < 2 && !settings.MoveFlags.Contains(CombatMoveModes.Wall))
@@ -3167,9 +3159,7 @@ public sealed class BattleAI(EngineObject creator) : IDisposable
                                             settings.SetDestinationPosition(move.X, move.Y, 0);
                                             settings.ArmyHexSprite = move.UnitHexSprite;
                                             settings.MoveFlags = CombatMoveModes.Melee;
-                                            MovePointTable movePointTable = settings.MovePointTable;
-                                            move.UnitHexSprite.Unit.Troop.CreateMovePointTable(out movePointTable);
-                                            settings.MovePointTable = movePointTable;
+                                            settings.MovePointTable = move.UnitHexSprite.Unit.Troop.CreateMovePointTable();
                                             settings.Player = move.UnitHexSprite.Unit.GetPlayer();
                                             Creator.GetEngine().CombatMap.MoveControl.ProcessMove(settings);
                                             if (settings.Path.Count > 1)
@@ -3211,9 +3201,7 @@ public sealed class BattleAI(EngineObject creator) : IDisposable
                                                 settings.MoveFlags |= CombatMoveModes.WallCrushing;
                                             }
 
-                                            MovePointTable movePointTable = settings.MovePointTable;
-                                            move.UnitHexSprite.Unit.Troop.CreateMovePointTable(out movePointTable);
-                                            settings.MovePointTable = movePointTable;
+                                            settings.MovePointTable = move.UnitHexSprite.Unit.Troop.CreateMovePointTable();
                                             settings.Player = move.UnitHexSprite.Unit.GetPlayer();
                                             move.UnitHexSprite.SelectedAbility = move.Ability.Value;
                                             Creator.GetEngine().CombatMap.MoveControl.ProcessMove(settings);

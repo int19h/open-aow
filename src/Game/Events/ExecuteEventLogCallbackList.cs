@@ -41,8 +41,8 @@ public sealed class ExecuteEventLogCallbackList : IDisposable
     /// <summary>Whether the window that gives the turn to this player is open.</summary>
     internal bool HasOpenTurn(PlayerId? player) => _list.Exists(info => info.IsOpen && info.Log is NewTurnEventLog turn && turn.TurnPlayer == player);
 
-    /// <summary>The place of the first entry that opens over a battle and is not open yet, or -1.</summary>
-    internal int FindForBattle() => _list.FindIndex(static info => !info.IsOpen && info.Log.ShowsDuringBattle);
+    /// <summary>The place of the first entry that opens over a battle and is not open yet, or null.</summary>
+    internal int? FindForBattle() => _list.FindIndex(static info => !info.IsOpen && info.Log.ShowsDuringBattle) is var index and >= 0 ? index : null;
 
     // EventLog.pas:314
     public void Delete(int index)

@@ -493,9 +493,7 @@ public sealed partial class InfoWindow(UIContext ui) : UIModule(ui)
                 if (structure.Production.Status == ProductionControlStatus.Waiting)
                 {
                     ProductionItem? queue = structure.Production.Queue.GetItem(0);
-                    string reason = "";
-                    _ = structure.Production.CanExecuteProduction(queue, ref reason);
-                    dialog.ProductionWarningLabel.Text = reason;
+                    dialog.ProductionWarningLabel.Text = structure.Production.CanExecuteProduction(queue).Text ?? "";
                     dialog.ProductionWarningLabel.Visible = true;
                 }
             }
@@ -576,9 +574,7 @@ public sealed partial class InfoWindow(UIContext ui) : UIModule(ui)
                 if (structure.ProductionControl.Status == ProductionControlStatus.Waiting)
                 {
                     ProductionItem? queue = structure.ProductionControl.Queue.GetItem(0);
-                    string reason = "";
-                    _ = structure.ProductionControl.CanExecuteProduction(queue, ref reason);
-                    dialog.CurrentActivityWarningLabel.Text = reason;
+                    dialog.CurrentActivityWarningLabel.Text = structure.ProductionControl.CanExecuteProduction(queue).Text ?? "";
                     dialog.CurrentActivityWarningLabel.Visible = true;
                 }
             }

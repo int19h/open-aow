@@ -903,9 +903,12 @@ public sealed unsafe class SdlDisplayHost : IDisplayHost, IDisposable
         _reportedInputThisDrain = false;
         SDL_Event sdlEvent;
         bool closeRequested = false;
-        CallHandler(() => _touch.Advance(SDL_GetTicksNS() / 1_000_000, Viewport, sink));
+        // A queued event is judged by its own time. A finger still down after the drain is judged by the present time.
+        CallHandler(() => _touch.ReleasePendingTap(SDL_GetTicksNS() / 1_000_000, Viewport, sink));
         while (SDL_PollEvent(&sdlEvent))
         {
+            ulong queuedMilliseconds = sdlEvent.common.timestamp / 1_000_000;
+            CallHandler(() => _touch.SettleHold(queuedMilliseconds, Viewport, sink));
             SDL_EventType type = (SDL_EventType)sdlEvent.type;
             if (type == SDL_EVENT_QUIT)
             {
@@ -1274,6 +1277,7 @@ public sealed unsafe class SdlDisplayHost : IDisplayHost, IDisposable
             }
         }
 
+        CallHandler(() => _touch.SettleHold(SDL_GetTicksNS() / 1_000_000, Viewport, sink));
         ApplyPinch(sink);
     }
 

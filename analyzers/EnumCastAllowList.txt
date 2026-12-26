@@ -115,7 +115,6 @@ M:Aow.Game.UI.Dialogs.SpellBook.ShowCombatCasting(Aow.Game.Magic.Abilities.Abili
 M:Aow.Game.Units.AlignmentConversions.<G>$241BFD64129E740F7AE03102CCFDBEEB.ToFlag~Aow.Game.Units.Alignments
 M:Aow.Game.Units.AlignmentConversions.<G>$3A45FF664E8E5852948936553152CFFF.ToAlignment~Aow.Game.Units.Alignment
 M:Aow.Game.Units.Army.GetOldAIBehavior~Aow.Game.AI.Groups.GroupBehavior
-M:Aow.Game.Units.Army.GetPartyMoves(System.Int32)~Aow.Game.World.Movement.MoveTypes
 M:Aow.Game.Units.Army.RetrieveStormDamageInfo(Aow.Game.Magic.Spells.StormType,System.Int32,Aow.Game.Combat.StormDamageInfo@)
 M:Aow.Game.Units.HeroTypeConversions.<G>$46AAA9475EEB5B8B7755A1A2D94786C7.ToFlag~Aow.Game.Units.HeroTypes
 M:Aow.Game.Units.HeroTypeConversions.<G>$DAB67ECDF2E1ABB1A5EA8E1831614BF1.ToHeroType~Aow.Game.Units.HeroType
@@ -140,7 +139,6 @@ M:Aow.Game.World.Movement.MoveTypeConversions.<G>$A4F96E34E7E51C657978C760DF61AC
 M:Aow.Game.World.Movement.MoveTypeConversions.<G>$A9189EE39C892DFA6C01FDC0900FE846.ToFlag~Aow.Game.World.Movement.MoveTypes
 M:Aow.Game.World.Structures.City.GenerateDefenders
 M:Aow.Game.World.Structures.City.GetCivilStatus~Aow.Game.World.Structures.City.CivilStatus
-M:Aow.Game.World.Structures.City.JoinAmount(System.Nullable{Aow.Game.Session.PlayerId})~System.Int32
 M:Aow.Game.World.Structures.City.ListCivilStatusInfo(Aow.Rtl.DelphiStringCollection)
 M:Aow.Game.World.Structures.CityEnchantmentIdConversions.<G>$04C63ADEF5A9B1FF0A8781DD0D6485F3.ToCityEnchantmentId~Aow.Game.World.Structures.CityEnchantmentId
 M:Aow.Game.World.Structures.CityEnchantmentIdConversions.<G>$8E8D400D7F2A8B18DCE8B5E0F3B96FA8.ToFlag~Aow.Game.World.Structures.CityEnchantmentIds

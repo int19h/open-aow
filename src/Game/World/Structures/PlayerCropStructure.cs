@@ -63,10 +63,9 @@ public class PlayerCropStructure : PlayerStructure
     public override void Activate()
     {
         base.Activate();
-        sbyte playerNumber = (sbyte)PlayerIdExtensions.ToOriginal(Player);
-        if (playerNumber != -1)
+        if (Player is { } player)
         {
-            GetEngine().StrategicMap.Players.GetPlayers(playerNumber).RegisterIncomeSource(_incomeSource);
+            GetEngine().StrategicMap.Players.GetPlayers(player).RegisterIncomeSource(_incomeSource);
         }
 
         if (!EditMode)
@@ -79,10 +78,9 @@ public class PlayerCropStructure : PlayerStructure
     // Crops.pas:372
     public override void Deactivate()
     {
-        sbyte playerNumber = (sbyte)PlayerIdExtensions.ToOriginal(Player);
-        if (playerNumber != -1)
+        if (Player is { } player)
         {
-            GetEngine().StrategicMap.Players.GetPlayers(playerNumber).UnregisterIncomeSource(_incomeSource);
+            GetEngine().StrategicMap.Players.GetPlayers(player).UnregisterIncomeSource(_incomeSource);
         }
 
         base.Deactivate();
@@ -264,10 +262,9 @@ public class PlayerCropStructure : PlayerStructure
         if (income != Income && Status.Contains(MapObjectStatuses.Activated))
         {
             Income = income;
-            sbyte playerNumber = (sbyte)PlayerIdExtensions.ToOriginal(Player);
-            if (playerNumber != -1)
+            if (Player is { } player)
             {
-                GetEngine().StrategicMap.Players.GetPlayers(playerNumber).UpdateIncome();
+                GetEngine().StrategicMap.Players.GetPlayers(player).UpdateIncome();
             }
         }
     }
