@@ -64,7 +64,7 @@ public class SpellCastEventLog(CustomNode? owner, EngineObject holder) : EventLo
             int y = location.Y;
             int mapLevel = location.MapLevel;
             // A dead hero keeps its id and has no place.
-            if (x != -1)
+            if (location.IsPlaced)
             {
                 CenterViewTo(x, y, mapLevel);
             }

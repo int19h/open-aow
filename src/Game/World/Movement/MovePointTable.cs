@@ -41,7 +41,7 @@ public struct MovePointTable
             {
                 sbyte cost = this[terrainNumber][overlayNumber];
                 sbyte otherCost = other[terrainNumber][overlayNumber];
-                if (cost != -1 && (cost < otherCost || otherCost == -1))
+                if (cost != MovePoints.Impassable && (cost < otherCost || otherCost == MovePoints.Impassable))
                 {
                     this[terrainNumber][overlayNumber] = otherCost;
                 }
@@ -58,5 +58,5 @@ public struct MovePointTable
     // A byte copy of -1 is 255, and that index is impassable too. A terrain of 0 to 15 reads the same
     // entry as the indexer. The overlay index is already shifted by MovementTables.FirstOverlay.
     public readonly sbyte CostOf(int terrainType, int overlayIndex)
-        => terrainType is >= 0 and <= 15 ? this[terrainType][overlayIndex] : (sbyte)-1;
+        => terrainType is >= 0 and <= 15 ? this[terrainType][overlayIndex] : MovePoints.Impassable;
 }

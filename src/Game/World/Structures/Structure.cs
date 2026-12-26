@@ -447,7 +447,7 @@ public partial class Structure(CustomNode? owner) : FixedImageLibraryTerrainMapO
                 initialize: built =>
                 {
                     SetupTokenEvent(built);
-                    built.Action = -1;
+                    built.Action = StructureTokenEvent.RazeAction;
                     built.Param = PlayerIdExtensions.ToOriginal(player);
                     eventControl = GetEngine().StrategicMap.TokenManager.GetTokenControl(player);
                 });
@@ -465,18 +465,15 @@ public partial class Structure(CustomNode? owner) : FixedImageLibraryTerrainMapO
     {
         int unitsToIndependentRelation = UnitList.UnitsToIndependentRelation(defenders, defaultRelation: 5);
         HuntAIGroup group = GetEngine().StrategicMap.AIGroupManager.CreateGroup<HuntAIGroup>(PlayerId.Independent, relation: unitsToIndependentRelation);
-        RefCountedInitialization.HandOffAndRelease(group, handOff: () =>
+        _ = group.AddUnits(defenders.Units);
+        for (int i = attackers.Count - 1; i >= 0; i--)
         {
-            _ = group.AddUnits(defenders.Units);
-            for (int i = attackers.Count - 1; i >= 0; i--)
+            if (attackers.GetUnit(i).Player != PlayerId.Independent)
             {
-                if (attackers.GetUnit(i).Player != PlayerId.Independent)
-                {
-                    Troop? troop = attackers.GetUnit(i);
-                    group.TargetUnitIds.Add(troop.UnitId);
-                }
+                Troop? troop = attackers.GetUnit(i);
+                group.TargetUnitIds.Add(troop.UnitId);
             }
-        });
+        }
     }
 
     // Structur.PAS:1130
@@ -491,13 +488,13 @@ public partial class Structure(CustomNode? owner) : FixedImageLibraryTerrainMapO
     // Structur.PAS:1140
     public virtual ExecuteResult ExecuteTokenEvent(StructureTokenEvent tokenEvent, TokenExecutor executor)
     {
-        if (tokenEvent.Action == -1)
+        if (tokenEvent.Action == StructureTokenEvent.RazeAction)
         {
             return ExecuteRaze(PlayerId.FromOriginal((sbyte)tokenEvent.Param)) ? ExecuteResult.Done : ExecuteResult.DoneHalt;
         }
         else
         {
-            if (tokenEvent.Action == -2)
+            if (tokenEvent.Action == StructureTokenEvent.RebuildAction)
             {
                 Troop? troop = GetEngine().StrategicMap.UnitControl.FindUnitInPlay(tokenEvent.Param);
                 if (troop is not null && ExecuteRebuild(troop))
@@ -646,10 +643,9 @@ public partial class Structure(CustomNode? owner) : FixedImageLibraryTerrainMapO
     // Structur.PAS:1383
     public virtual bool ExecuteRebuild(Troop troop)
     {
-        string reason = "";
-        if (CanRebuild(troop, ref reason))
+        if (CanRebuild(troop).IsAllowed)
         {
-            GetRebuildInfo(out int cost, out int time);
+            (int cost, int time) = GetRebuildInfo();
             StrategicMap strategicMap = GetEngine().StrategicMap;
             Player? player = strategicMap.Players.GetPlayers(troop.Player);
             strategicMap.Players.GetPlayers(troop.Player).SetGems(player.Gems - cost);
@@ -681,8 +677,7 @@ public partial class Structure(CustomNode? owner) : FixedImageLibraryTerrainMapO
         int hexX = HexX;
         int hexY = HexY;
         GetEngine().Random.Seed = hexX + GetEngine().StrategicMap.InitialRandomSeed + hexY;
-        int collectionIndex = Resource.Defenders.GetRandomCollection(GetEngine().Random);
-        if (collectionIndex != -1)
+        if (Resource.Defenders.GetRandomCollection(GetEngine().Random) is { } collectionIndex)
         {
             UnitIndexList indexes = new();
             UnitIndexListCollection unitIndexListCollection = Resource.Defenders;
@@ -924,46 +919,35 @@ public partial class Structure(CustomNode? owner) : FixedImageLibraryTerrainMapO
     }
 
     // Structur.PAS:1430
-    public virtual void GetRebuildInfo(out int cost, out int time)
-    {
-        cost = Resource.RebuildGold;
-        time = Resource.RebuildDays;
-    }
+    public virtual (int Cost, int Time) GetRebuildInfo() => (Resource.RebuildGold, Resource.RebuildDays);
 
     // Structur.PAS:1439
-    public virtual bool CanRebuild(Troop troop, ref string reason)
+    public virtual Verdict CanRebuild(Troop troop)
     {
         if (GetRazed())
         {
             if (!Building)
             {
-                GetRebuildInfo(out int cost, time: out _);
-                if (GetEngine().StrategicMap.Players.GetPlayers(troop.Player).Gems >= cost)
-                {
-                    return true;
-                }
-                else
-                {
-                    reason = AbilityRules.TranslateResourceString(GetEngine(), S: GameText.NotEnoughGoldText);
-                    return false;
-                }
+                (int cost, _) = GetRebuildInfo();
+                return GetEngine().StrategicMap.Players.GetPlayers(troop.Player).Gems >= cost
+                    ? Verdict.Allow
+                    : new Verdict.Refused(AbilityRules.TranslateResourceString(GetEngine(), S: GameText.NotEnoughGoldText));
             }
             else
             {
-                return false;
+                return new Verdict.Refused();
             }
         }
         else
         {
-            return false;
+            return new Verdict.Refused();
         }
     }
 
     // Structur.PAS:1458
     public virtual bool Rebuild(Troop troop)
     {
-        string reason = "";
-        if (CanRebuild(troop, ref reason) && !GetEngine().StrategicMap.Players.GetPlayers(troop.Player).GetBusy())
+        if (CanRebuild(troop).IsAllowed && !GetEngine().StrategicMap.Players.GetPlayers(troop.Player).GetBusy())
         {
             // The initialization below sets it.
             TokenControl? eventControl = null;
@@ -972,7 +956,7 @@ public partial class Structure(CustomNode? owner) : FixedImageLibraryTerrainMapO
                 initialize: built =>
                 {
                     SetupTokenEvent(built);
-                    built.Action = -2;
+                    built.Action = StructureTokenEvent.RebuildAction;
                     built.Param = troop.UnitId;
                     eventControl = GetEngine().StrategicMap.TokenManager.GetTokenControl(troop.Player);
                 });

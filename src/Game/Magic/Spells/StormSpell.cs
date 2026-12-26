@@ -27,8 +27,7 @@ public class StormSpell : Spell
     {
         if (AIRequestCastSpellExpense(source, budget: GetCastingManaWithOriginalSlip(), mana: 0, upkeep: 0))
         {
-            int priority = AICastSpellPriority(source);
-            if (priority != -1)
+            if (AICastSpellPriority(source) is { } priority)
             {
                 AICastSpellAction action = CreateCastSpellAction();
                 SetupCastSpellAction(source, action);
@@ -42,7 +41,7 @@ public class StormSpell : Spell
     public override bool AIExecuteCastSpellAction(Troop source)
     {
         bool result;
-        if (AICastSpellPriority(source) != -1)
+        if (AICastSpellPriority(source) is not null)
         {
             _ = AICastSpellExpenseMade(source, budget: GetCastingManaWithOriginalSlip(), mana: ManaUpkeep, upkeep: 0);
             string reason = "";
@@ -176,14 +175,14 @@ public class StormSpell : Spell
         }
     }
 
-    // Storms.pas:860
-    public virtual int AICastSpellPriority(Troop source)
+    // Storms.pas:860. The priority of the cast for a computer player, and null when it does not cast.
+    public virtual int? AICastSpellPriority(Troop source)
     {
-        int result;
+        int? result;
         string reason = "";
         if (CanActivate(source, messageText: ref reason))
         {
-            result = -1;
+            result = null;
             MapCoordinate location = source.GetLocation();
             int x = location.X;
             int y = location.Y;
@@ -205,7 +204,7 @@ public class StormSpell : Spell
         }
         else
         {
-            return -1;
+            return null;
         }
 
         return result;

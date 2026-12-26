@@ -6,6 +6,7 @@ using Aow.Game.Audio;
 using Aow.Game.Combat;
 using Aow.Game.Session;
 using Aow.Game.Units;
+using Aow.Game.World.Map;
 using Aow.Rtl;
 
 namespace Aow.Game.Events;
@@ -119,7 +120,7 @@ public partial class ArmyInfoEventLog : EventLog
     public override void ViewLocation()
     {
         ArmyView army = ArmyView;
-        if (army is not null && army.Location.X != -1)
+        if (army is not null && army.Location.IsPlaced)
         {
             CenterViewTo(army.Location.X, army.Location.Y, mapLevel: army.Location.MapLevel);
         }

@@ -534,12 +534,10 @@ public sealed partial class ProductionScreen(UIContext ui) : UIModule(ui)
             {
                 if (Place.ProductionControl.Status == ProductionControlStatus.Waiting)
                 {
-                    string reason = "";
                     string nameProgressive = Place.ProductionControl.Queue.GetItem(0).GetNameProgressive();
                     ActiveActionLabel.Text = nameProgressive;
                     ProductionItem? queue = Place.ProductionControl.Queue.GetItem(0);
-                    _ = Place.ProductionControl.CanExecuteProduction(queue, ref reason);
-                    ActiveActionTurnsLabel.Text = reason;
+                    ActiveActionTurnsLabel.Text = Place.ProductionControl.CanExecuteProduction(queue).Text ?? "";
                     ActiveActionTurnsLabel.TextColor = Color.Red;
                     ActiveActionTurnsLabel.Visible = true;
                     ActiveActionTurnsBar.Visible = false;
@@ -736,7 +734,7 @@ public sealed partial class ProductionScreen(UIContext ui) : UIModule(ui)
                         }
                         else
                         {
-                            if (Place.CanResearch(_productionIndex, queue: false, ref reason))
+                            if (Place.CanResearch(_productionIndex, queue: false).IsAllowedElse(ref reason))
                             {
                                 _ = Place.Research(_productionIndex, queue: false);
                                 SetMode(0);
@@ -749,7 +747,7 @@ public sealed partial class ProductionScreen(UIContext ui) : UIModule(ui)
 
                         break;
                     case 4:
-                        if (Place.CanTrade(false, ref reason))
+                        if (Place.CanTrade(false).IsAllowedElse(ref reason))
                         {
                             _ = Place.Trade(false);
                             SetMode(0);
@@ -813,7 +811,7 @@ public sealed partial class ProductionScreen(UIContext ui) : UIModule(ui)
                         }
                         else
                         {
-                            if (Place.CanResearch(_productionIndex, queue: true, ref reason))
+                            if (Place.CanResearch(_productionIndex, queue: true).IsAllowedElse(ref reason))
                             {
                                 _ = Place.Research(_productionIndex, queue: true);
                             }
@@ -825,7 +823,7 @@ public sealed partial class ProductionScreen(UIContext ui) : UIModule(ui)
 
                         break;
                     case 4:
-                        if (Place.CanTrade(true, ref reason))
+                        if (Place.CanTrade(true).IsAllowedElse(ref reason))
                         {
                             _ = Place.Trade(true);
                         }

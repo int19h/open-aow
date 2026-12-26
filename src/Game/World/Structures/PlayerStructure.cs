@@ -221,7 +221,7 @@ public partial class PlayerStructure(CustomNode? owner) : Structure(owner), IFie
         {
             if (!GetRazed() && Player is not null && ((MoveControl)info.Sender).Player != Player && info.MoveOverCode != 1)
             {
-                moveResult.Code = -1;
+                moveResult.Code = MovePoints.Impassable;
                 moveResult.Done = true;
             }
         }
@@ -373,7 +373,7 @@ public partial class PlayerStructure(CustomNode? owner) : Structure(owner), IFie
     }
 
     // Structur.PAS:2030
-    public override bool CanRebuild(Troop troop, ref string reason) => base.CanRebuild(troop, ref reason);
+    public override Verdict CanRebuild(Troop troop) => base.CanRebuild(troop);
 
     // Structur.PAS:2130
     public virtual void SetPlayer(PlayerId? player)
@@ -602,7 +602,7 @@ public partial class PlayerStructure(CustomNode? owner) : Structure(owner), IFie
     // Structur.PAS:2047
     public virtual bool UpdatePlayer()
     {
-        sbyte player = -1;
+        PlayerId? player = null;
         bool different = false;
         int count = TerrainCount;
         MapLevel level = Owner.Owner;
@@ -614,13 +614,13 @@ public partial class PlayerStructure(CustomNode? owner) : Structure(owner), IFie
                 ArmyHexSprite? army = level.GetField(walk.X, walk.Y).GetArmyHexSprite();
                 if (army is not null)
                 {
-                    if (player != -1)
+                    if (player is not null)
                     {
-                        different = PlayerIdExtensions.ToOriginal(army.Army.Player) != player;
+                        different = army.Army.Player != player;
                     }
                     else
                     {
-                        player = (sbyte)PlayerIdExtensions.ToOriginal(army.Army.Player);
+                        player = army.Army.Player;
                     }
                 }
             }
@@ -628,7 +628,7 @@ public partial class PlayerStructure(CustomNode? owner) : Structure(owner), IFie
             HexNumberWalkData.WalkToNextHexNumber(ref walk);
         }
 
-        if (player != -1)
+        if (player is not null)
         {
             if (different)
             {
@@ -636,7 +636,7 @@ public partial class PlayerStructure(CustomNode? owner) : Structure(owner), IFie
             }
             else
             {
-                SetPlayer(PlayerId.FromOriginal(player));
+                SetPlayer(player);
             }
         }
 

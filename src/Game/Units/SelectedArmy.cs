@@ -546,7 +546,7 @@ public sealed class SelectedArmy(EngineObject creator) : MoveSelector(creator)
             {
                 // The sprite can already be off its field when the army dies, so the
                 // entry leaves by the army it holds, not by a field lookup.
-                int index = -1;
+                int? index = null;
                 for (int i = 0, last = MoveSettingsList.Count - 1; i <= last; i++)
                 {
                     if ((MoveSettingsList.GetMoveSettings(i).MoveObject as ArmyHexSprite)?.Army == e.Army)
@@ -556,9 +556,9 @@ public sealed class SelectedArmy(EngineObject creator) : MoveSelector(creator)
                     }
                 }
 
-                if (index != -1)
+                if (index is { } armyIndex)
                 {
-                    DeleteMoveObject(index);
+                    DeleteMoveObject(armyIndex);
                     NormalizeSelection();
                 }
             }
@@ -628,8 +628,8 @@ public sealed class SelectedArmy(EngineObject creator) : MoveSelector(creator)
     // Army.PAS:3731
     public bool ValidMultiMoveSelection(MapField field)
     {
-        sbyte playerNumber = (sbyte)PlayerIdExtensions.ToOriginal(field.GetPlayer());
-        bool isValid = playerNumber == -1 || playerNumber == PlayerIdExtensions.ToOriginal(Creator.GetEngine().StrategicMap.SeatedPlayer);
+        PlayerId? player = field.GetPlayer();
+        bool isValid = player is null || player == Creator.GetEngine().StrategicMap.SeatedPlayer;
         ArmyHexSprite? armyHexSprite = field.GetArmyHexSprite();
         if (armyHexSprite is not null)
         {
@@ -998,7 +998,7 @@ public sealed class SelectedArmy(EngineObject creator) : MoveSelector(creator)
     private static bool ValidateMultiArmyMove(MoveSettingsList moves, int index)
     {
         bool isValid = true;
-        sbyte playerNumber = (sbyte)PlayerIdExtensions.ToOriginal(((ArmyHexSprite)moves.GetMoveSettings(index).MoveObject!).Army.Player);
+        PlayerId? player = ((ArmyHexSprite)moves.GetMoveSettings(index).MoveObject!).Army.Player;
         MoveSettings moveSettings = moves.GetMoveSettings(index);
         int number = moveSettings.MovePosition;
         while (isValid && number != moveSettings.Path.Count)
@@ -1007,8 +1007,8 @@ public sealed class SelectedArmy(EngineObject creator) : MoveSelector(creator)
             MapCoordinate locationForY = moveSettings.Path[number].Location;
             MapCoordinate locationForX = moveSettings.Path[number].Location;
             MapField mapField = moves.GetEngine().StrategicMap.MapContainer.GetField(locationForX.X, locationForY.Y, locationForLevel.MapLevel);
-            sbyte fieldPlayerNumber = (sbyte)PlayerIdExtensions.ToOriginal(mapField.GetPlayer());
-            isValid = fieldPlayerNumber == -1 || fieldPlayerNumber == playerNumber;
+            PlayerId? fieldPlayer = mapField.GetPlayer();
+            isValid = fieldPlayer is null || fieldPlayer == player;
             number++;
         }
         int unitCount;

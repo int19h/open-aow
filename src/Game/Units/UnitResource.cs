@@ -153,24 +153,14 @@ public class UnitResource : TroopResource, IStableOrdered<CatalogKey>
     // UnitRes.PAS:188
     public override bool DropUnit(int hexX, int hexY, int hexLevel)
     {
-        sbyte player;
         StrategicMap strategicMap = GetEngine().StrategicMap;
-        if (strategicMap.Status.Contains(HexSpriteMapStatuses.Editting))
-        {
-            player = (sbyte)PlayerIdExtensions.ToOriginal(strategicMap.MapContainer.GetField(hexX, hexY, hexLevel).GetPlayer());
-            if (player == -1)
-            {
-                player = (sbyte)PlayerIdExtensions.ToOriginal(GetEngine().StrategicMap.EditorPlayer);
-            }
-        }
-        else
-        {
-            player = -1;
-        }
+        PlayerId? player = strategicMap.Status.Contains(HexSpriteMapStatuses.Editting)
+            ? strategicMap.MapContainer.GetField(hexX, hexY, hexLevel).GetPlayer() ?? GetEngine().StrategicMap.EditorPlayer
+            : null;
 
         Unit unit = new(null) { Holder = CreationHolder() };
         unit.SetUnitResource(this);
-        bool result = unit.Place(hexX, hexY, L: hexLevel, player: PlayerId.FromOriginal(player), mode: UnitPlaceModes.None) is not null;
+        bool result = unit.Place(hexX, hexY, L: hexLevel, player, mode: UnitPlaceModes.None) is not null;
         unit.EndCreationHold();
         return result;
     }

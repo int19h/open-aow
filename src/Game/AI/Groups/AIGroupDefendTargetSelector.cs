@@ -26,47 +26,16 @@ public class AIGroupDefendTargetSelector : AIGroupTask
     // AGCPlugins.pas:164
     public override void Dispose()
     {
-        // A task whose constructor threw is released half built, so these tests are live.
-        _selector?.Dispose();
-        _targets?.Dispose();
+        _selector.Dispose();
+        _targets.Dispose();
         base.Dispose();
     }
 
     // AGCPlugins.pas:157
     public AIGroupDefendTargetSelector(CustomNode? owner) : base(owner)
     {
-        try
-        {
-            AIMoveTargetSelector selector = new(null);
-            try
-            {
-                selector.Holder = CreationHolder();
-            }
-            catch
-            {
-                selector.Dispose();
-                throw;
-            }
-
-            _selector = selector;
-            AIGroupControlTargetList targets = new(null);
-            try
-            {
-                targets.Holder = CreationHolder();
-            }
-            catch
-            {
-                targets.Dispose();
-                throw;
-            }
-
-            _targets = targets;
-        }
-        catch
-        {
-            RefCountedInitialization.ReleaseOnFailure(this);
-            throw;
-        }
+        _selector = new AIMoveTargetSelector(null) { Holder = CreationHolder() };
+        _targets = new AIGroupControlTargetList(null) { Holder = CreationHolder() };
     }
 
     // AGCPlugins.pas:245
@@ -190,36 +159,31 @@ public class AIGroupDefendTargetSelector : AIGroupTask
     // AGCPlugins.pas:213
     public void TargetFoundEvent(MoveTarget target, ref bool searchDone)
     {
-        AIGroupControlTarget newTarget = RefCountedInitialization.Run(
-            () => new AIGroupControlTarget(null),
-            initialize: built =>
-            {
-                built.Holder = CreationHolder();
-                built.Info = _selector.TargetInfo;
-                built.Data = target.Data;
-                built.Location = target.Location;
-                built.MovePoints = target.MovePoints;
-            });
-        RefCountedInitialization.HandOffAndRelease(newTarget, handOff: () =>
+        AIGroupControlTarget newTarget = new(null)
         {
-            AITargetData data = newTarget.Data;
-            data.Priority += Round((double)target.MovePoints * _movePointsFactor);
-            newTarget.Data = data;
-            if (_mode.Contains(Modes.CalculateMovePathBfs))
-            {
-                newTarget.PathStrength = GetMovePathBattleFieldStrength(target.MovePath);
-            }
+            Holder = CreationHolder(),
+            Info = _selector.TargetInfo,
+            Data = target.Data,
+            Location = target.Location,
+            MovePoints = target.MovePoints
+        };
+        AITargetData data = newTarget.Data;
+        data.Priority += Round((double)target.MovePoints * _movePointsFactor);
+        newTarget.Data = data;
+        if (_mode.Contains(Modes.CalculateMovePathBfs))
+        {
+            newTarget.PathStrength = GetMovePathBattleFieldStrength(target.MovePath);
+        }
 
-            if (target.TransporterId != -1)
-            {
-                newTarget.TransporterId = target.TransporterId;
-            }
+        if (target.TransporterId != -1)
+        {
+            newTarget.TransporterId = target.TransporterId;
+        }
 
-            if (newTarget.PathStrength < _control.StrengthMax)
-            {
-                _targets.Add(newTarget);
-            }
-        });
+        if (newTarget.PathStrength < _control.StrengthMax)
+        {
+            _targets.Add(newTarget);
+        }
     }
 
     // AGCPlugins.pas:229

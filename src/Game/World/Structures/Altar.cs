@@ -92,8 +92,7 @@ public partial class Altar(CustomNode? owner) : PlayerStructure(owner)
         ExecuteResult result = base.ExecuteTokenEvent(tokenEvent, executor);
         if (tokenEvent.Action == 0)
         {
-            string reason = "";
-            if (executor.ExecuteCount == 0 && CanTarget(ref reason))
+            if (executor.ExecuteCount == 0 && CanTarget().IsAllowed)
             {
                 _runningStorm = CreateStorm();
                 StrategicMap strategicMap = GetEngine().StrategicMap;
@@ -230,8 +229,7 @@ public partial class Altar(CustomNode? owner) : PlayerStructure(owner)
     // Altar.pas:110
     public virtual bool StormTargetSelected(int x, int y, int mapLevel)
     {
-        string reason = "";
-        if (CanTarget(ref reason) && !GetEngine().StrategicMap.Players.GetPlayers(Player).GetBusy())
+        if (CanTarget().IsAllowed && !GetEngine().StrategicMap.Players.GetPlayers(Player).GetBusy())
         {
             // The initialization below sets it.
             TokenControl? eventControl = null;
@@ -257,27 +255,17 @@ public partial class Altar(CustomNode? owner) : PlayerStructure(owner)
     public virtual int GetRechargeDays() => CountDomain.AltarRechargeMaximum;
 
     // Altar.pas:153
-    public virtual bool CanTarget(ref string reason)
-    {
-        if (TargetMana() <= GetEngine().StrategicMap.Players.GetPlayers(Player).MagicControl.Mana)
-        {
-            return true;
-        }
-        else
-        {
-            reason = AbilityRules.TranslateResourceString(GetEngine(), S: GameText.NotEnoughManaText);
-        }
-
-        return false;
-    }
+    public virtual Verdict CanTarget()
+        => TargetMana() <= GetEngine().StrategicMap.Players.GetPlayers(Player).MagicControl.Mana
+            ? Verdict.Allow
+            : new Verdict.Refused(AbilityRules.TranslateResourceString(GetEngine(), S: GameText.NotEnoughManaText));
 
     // Altar.pas:164
     public virtual bool Target()
     {
-        string reason = "";
         StrategicMap strategicMap = GetEngine().StrategicMap;
         TargetSelectionControl selection = strategicMap.TargetSelection;
-        if (!GetRazed() && PlayerIdExtensions.ToOriginal(Player) >= 0 && TargetMana() <= strategicMap.Players.GetPlayers(Player).MagicControl.Mana && CanTarget(ref reason) && _previewStorm is null && _runningStorm is null)
+        if (!GetRazed() && PlayerIdExtensions.ToOriginal(Player) >= 0 && TargetMana() <= strategicMap.Players.GetPlayers(Player).MagicControl.Mana && CanTarget().IsAllowed && _previewStorm is null && _runningStorm is null)
         {
             selection.Initialize(this);
             selection.TargetMode |= TargetSelectionModes.ValidateDistance | TargetSelectionModes.ExternalFloater;

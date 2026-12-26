@@ -367,7 +367,7 @@ public sealed class CombatUnitSelectionControl : MoveSelector
         MoveControlSettings.Selection = 0;
         MoveControlSettings.SetDestinationPosition(x, y, mapLevel);
         _ = MoveControlSettings.MovePointTable;
-        unitHexSprite.Unit.Troop.CreateMovePointTable(out MovePointTable movePointTable);
+        MovePointTable movePointTable = unitHexSprite.Unit.Troop.CreateMovePointTable();
         MoveControlSettings.MovePointTable = movePointTable;
         Creator.GetEngine().CombatMap.MoveControl.ProcessMove(MoveControlSettings);
         MoveSettingsList.GetMoveSettings(index).Path.Assign(MoveControlSettings.Path);
@@ -1371,7 +1371,7 @@ public sealed class CombatUnitSelectionControl : MoveSelector
         if (TacticalBattleUnitHexSprite is not null)
         {
             _ = MoveControlSettings.MovePointTable;
-            TacticalBattleUnitHexSprite.Unit.Troop.CreateMovePointTable(out MovePointTable movePointTable);
+            MovePointTable movePointTable = TacticalBattleUnitHexSprite.Unit.Troop.CreateMovePointTable();
             MoveControlSettings.MovePointTable = movePointTable;
         }
 

@@ -76,9 +76,7 @@ public class VortexTokenEvent(CustomNode? owner) : GlobalTargetSpellTokenEvent(o
         }
         if (executeCount == 80)
         {
-            int selection = default;
-            ArmyHexSprite? armyHexSprite = default;
-            if (ArmyId is not null && ArmyId.RetrieveArmy(ref armyHexSprite, ref selection))
+            if (ArmyId?.RetrieveArmy() is ({ } armyHexSprite, _))
             {
                 ArmyEventLog log = RefCountedInitialization.Run(
                     () => new ArmyEventLog(null, holder: CreationHolder()),
@@ -92,8 +90,7 @@ public class VortexTokenEvent(CustomNode? owner) : GlobalTargetSpellTokenEvent(o
                     string vortex = AbilityRules.TranslateResourceString(GetEngine(), S: GameText.VortexText);
                     _ = log.ArmyMessages.Add(vortex);
                     log.ArmyIcon = 2;
-                    // RetrieveArmy returned true, so it set the army.
-                    log.ArmyView.Setup(armyHexSprite!.Army, selection: 255);
+                    log.ArmyView.Setup(armyHexSprite.Army, selection: 255);
                     using (armyHexSprite.Army.BeginUpdate())
                     {
                         bool isDamaged = false;

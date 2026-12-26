@@ -15,7 +15,8 @@ namespace Aow.Game.Magic.Spells;
 public class SummonSpell : Spell
 {
 
-    public int AIBasePriority { get; protected init; }
+    // The priority for a computer player, and null when it never casts the spell.
+    public int? AIBasePriority { get; protected init; }
     public UnitReferenceList UnitIndices { get; }
 
     // SummonSpells.pas:249
@@ -26,13 +27,12 @@ public class SummonSpell : Spell
     {
         UnitIndices = new UnitReferenceList();
         SpellType = SpellType.Global;
-        AIBasePriority = -1;
     }
 
     // SummonSpells.pas:288
     public override void AIPrefetchCastSpellActions(Troop source, AICastSpellActionList actions)
     {
-        if (AIBasePriority != -1)
+        if (AIBasePriority is { } priority)
         {
             bool canCast = AIRequestCastSpellExpense(upkeep: AIUpkeepPriority, source: source, budget: GetCastingManaWithOriginalSlip(), mana: ManaUpkeep);
             string reason = "";
@@ -41,7 +41,7 @@ public class SummonSpell : Spell
             {
                 AICastSpellAction action = CreateCastSpellAction();
                 SetupCastSpellAction(source, action);
-                action.Priority = AIBasePriority;
+                action.Priority = priority;
                 action.SetOwner(actions);
             }
         }

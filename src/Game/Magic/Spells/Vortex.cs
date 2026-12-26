@@ -67,7 +67,7 @@ public class Vortex : GlobalTargetSpell
     // GlobalTargetSpells.pas:2077
     public override bool ValidTargetSelection(TargetSelectionControl targetSelection)
     {
-        if (targetSelection.Target.X != -1)
+        if (targetSelection.Target.IsPlaced)
         {
             MapField mapField = GetEngine().StrategicMap.MapContainer.MapLevels[targetSelection.Target.MapLevel].GetField(targetSelection.Target.X, targetSelection.Target.Y);
             return mapField.TerrainNumber is (sbyte)TerrainType.Water or (sbyte)TerrainType.UndergroundWater;

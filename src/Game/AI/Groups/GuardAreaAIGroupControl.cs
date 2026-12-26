@@ -78,10 +78,7 @@ public class GuardAreaAIGroupControl(CustomNode? owner) : AIGroupControl(owner)
                     Group.GuardLocation = Location;
                 }
 
-                AIGroupTargetFinder finder = RefCountedInitialization.Run(
-                    () => new AIGroupTargetFinder(null),
-                    initialize: built => built.Holder = CreationHolder());
-                RefCountedInitialization.HandOffAndRelease(finder, handOff: () =>
+                StartPlugin(new AIGroupTargetFinder(null) { Holder = CreationHolder() }, setup: finder =>
                 {
                     _ = finder.Setup(this);
                     {
@@ -93,7 +90,6 @@ public class GuardAreaAIGroupControl(CustomNode? owner) : AIGroupControl(owner)
 
                     int moves = Army.Moves(Selection);
                     finder.Selector.MovePointsMax = moves;
-                    ActivatePlugin(finder);
                 });
                 State += 1;
                 break;

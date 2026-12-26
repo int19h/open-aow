@@ -39,17 +39,9 @@ public class AIGroupWanderControl : AIGroupTask
     // AGCPlugins.pas:297
     public AIGroupWanderControl(CustomNode? owner) : base(owner)
     {
-        try
-        {
-            _moveSettings = RefCountedInitialization.Run(
-                () => new MoveControlSettings(null),
-                initialize: built => built.Holder = CreationHolder());
-        }
-        catch
-        {
-            RefCountedInitialization.ReleaseOnFailure(this);
-            throw;
-        }
+        _moveSettings = RefCountedInitialization.Run(
+            () => new MoveControlSettings(null),
+            initialize: built => built.Holder = CreationHolder());
     }
 
     // AGCPlugins.pas:319

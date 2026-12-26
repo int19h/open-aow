@@ -34,8 +34,21 @@ public class AIGroupControl : EngineObject
 
     private int _processCycles;
 
-    // The group that creates the control sets itself.
-    public AIGroup Group { get; set; } = null!;
+    private AIGroupHold? _groupHold;
+
+    // The group that creates the control sets itself. The control holds it until its own end, so a group that loses
+    // its last unit stays in play while the control works on.
+    public AIGroup Group
+    {
+        get;
+        set
+        {
+            AIGroupHold? previous = _groupHold;
+            _groupHold = value.Hold();
+            field = value;
+            previous?.Dispose();
+        }
+    } = null!;
 
     // GroupControlClass constructs a control matching its AIGroup subclass.
     protected T GetGroup<T>() where T : AIGroup => (T)Group;
@@ -72,6 +85,9 @@ public class AIGroupControl : EngineObject
 
     private AIGroupTask? _aiGroupTask;
 
+    // The running task when StartPlugin took it over. A task that another object keeps in a field is not here.
+    private AIGroupTask? _ownedTask;
+
     // A group whose move failed plans anew, as in the original. A group that draws its target at random gets another
     // one, so a few tries can still find a move that works. After this many failures without progress the day
     // of the group ends here (docs/specs/deviations.md section 153).
@@ -92,7 +108,7 @@ public class AIGroupControl : EngineObject
         Targets.Dispose();
         RecruitmentGroups.Dispose();
         ProductionLocations.Dispose();
-        _ = Group.Release();
+        _groupHold?.Dispose();
         base.Dispose();
     }
 
@@ -221,28 +237,25 @@ public class AIGroupControl : EngineObject
             {
                 GroupBehavior behavior = Group.GroupClass.Behavior;
                 AIGroup group = GetEngine().StrategicMap.AIGroupManager.CreateGroup(Group.Player, relation: Group.IndependentRelation, behavior);
-                RefCountedInitialization.HandOffAndRelease(group, handOff: () =>
+                group.Status |= AIGroupStatuses.Split;
+                index = Group.Units.Count - 1;
+                for (; index >= 0; index -= 1)
                 {
-                    group.Status |= AIGroupStatuses.Split;
-                    index = Group.Units.Count - 1;
-                    for (; index >= 0; index -= 1)
+                    MapCoordinate unitLocation = Group.Units.GetUnit(index).GetLocation();
+                    int unitX = unitLocation.X;
+                    int unitY = unitLocation.Y;
+                    int unitMapLevel = unitLocation.MapLevel;
+                    if (x == unitX && y == unitY && mapLevel == unitMapLevel)
                     {
-                        MapCoordinate unitLocation = Group.Units.GetUnit(index).GetLocation();
-                        int unitX = unitLocation.X;
-                        int unitY = unitLocation.Y;
-                        int unitMapLevel = unitLocation.MapLevel;
-                        if (x == unitX && y == unitY && mapLevel == unitMapLevel)
-                        {
-                            _ = group.AddUnit(Group.Units.GetUnit(index));
-                        }
+                        _ = group.AddUnit(Group.Units.GetUnit(index));
                     }
+                }
 
-                    if (group.Units.Count != 0)
-                    {
-                        Group.Status |= AIGroupStatuses.Split;
-                        result = true;
-                    }
-                });
+                if (group.Units.Count != 0)
+                {
+                    Group.Status |= AIGroupStatuses.Split;
+                    result = true;
+                }
             }
             else
             {
@@ -368,7 +381,7 @@ public class AIGroupControl : EngineObject
             {
                 Troop? troop = Group.Units.GetUnit(i);
                 _immunityTypes = troop.GetImmunityTypes() & _immunityTypes;
-                troop.CreateMovePointTable(out MovePointTable troopTable);
+                MovePointTable troopTable = troop.CreateMovePointTable();
                 MovePointTable groupTable = MovePointTable;
                 groupTable.Maximize(troopTable);
                 MovePointTable = groupTable;
@@ -470,11 +483,37 @@ public class AIGroupControl : EngineObject
         }
     }
 
-    // AIGroup.pas:1228
+    /// <summary>
+    /// Sets up a new task and runs it as the plugin. The control owns the task and ends it with the plugin. A task whose
+    /// setup throws never runs, so it ends at once and gives its units back.
+    /// </summary>
+    protected void StartPlugin<T>(T aiGroupTask, Action<T>? setup = null)
+        where T : AIGroupTask
+    {
+        bool isReady = false;
+        try
+        {
+            setup?.Invoke(aiGroupTask);
+            DeactivatePlugin();
+            isReady = true;
+        }
+        finally
+        {
+            if (!isReady)
+            {
+                aiGroupTask.Dispose();
+            }
+        }
+
+        _ownedTask = aiGroupTask;
+        _aiGroupTask = aiGroupTask;
+        _ = aiGroupTask.Activate(this);
+    }
+
+    // AIGroup.pas:1228. The caller keeps the task and ends it.
     public void ActivatePlugin(AIGroupTask aiGroupTask)
     {
         DeactivatePlugin();
-        _ = aiGroupTask.AddRef();
         _aiGroupTask = aiGroupTask;
         _ = _aiGroupTask.Activate(this);
     }
@@ -482,8 +521,10 @@ public class AIGroupControl : EngineObject
     // AIGroup.pas:1236
     public void DeactivatePlugin()
     {
-        _ = (_aiGroupTask?.Release());
+        AIGroupTask? ownedTask = _ownedTask;
+        _ownedTask = null;
         _aiGroupTask = null;
+        ownedTask?.Dispose();
     }
 
     // AIGroup.pas:1256

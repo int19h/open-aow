@@ -5,7 +5,6 @@ using Aow.Engine.Collections;
 using Aow.Engine.Nodes;
 using Aow.Formats.Tree;
 using Aow.Game.AI.Groups;
-using Aow.Game.Combat;
 using Aow.Game.Magic.Abilities;
 using Aow.Game.Session;
 using Aow.Game.Units;
@@ -277,11 +276,8 @@ public sealed partial class AIPlayerControl : EngineObject, IMapRelease
             while (skirmishCount < wantedCount && units.Count != 0)
             {
                 group = GetEngine().StrategicMap.AIGroupManager.CreateGroup(Player.PlayerIndex, relation: 0, behavior: GroupBehavior.Skirmish);
-                RefCountedInitialization.HandOffAndRelease(group, handOff: () =>
-                {
-                    SkirmishCandidate bestCandidate = units[0];
-                    _ = group.AddUnit(bestCandidate.Troop);
-                });
+                SkirmishCandidate bestCandidate = units[0];
+                _ = group.AddUnit(bestCandidate.Troop);
                 skirmishCount += 1;
                 units.RemoveAt(0);
             }

@@ -12,7 +12,8 @@ namespace Aow.Game.Magic.Spells;
 // AIBasePriority
 public class GlobalEnchantmentSpell(CustomNode? owner, EngineObject holder, SpellId spellId) : Spell(owner, holder: holder, spellId: spellId)
 {
-    public int AIBasePriority { get; protected init; } = -1;
+    // The priority for a computer player, and null when it never casts the spell.
+    public int? AIBasePriority { get; protected init; }
 
     // GlobalEnchantmentSpells.pas:429
     public override bool ExecuteTokenEvent(SpellTokenEvent eventValue, Troop source, int executeCount)
@@ -30,6 +31,11 @@ public class GlobalEnchantmentSpell(CustomNode? owner, EngineObject holder, Spel
     // GlobalEnchantmentSpells.pas:494
     public override void AIPrefetchCastSpellActions(Troop source, AICastSpellActionList actions)
     {
+        if (AIBasePriority is not { } priority)
+        {
+            return;
+        }
+
         bool canCastSpell = AICanCastSpell(source);
         if (canCastSpell)
         {
@@ -40,7 +46,7 @@ public class GlobalEnchantmentSpell(CustomNode? owner, EngineObject holder, Spel
         {
             AICastSpellAction action = CreateCastSpellAction();
             SetupCastSpellAction(source, action);
-            action.Priority = AIBasePriority;
+            action.Priority = priority;
             action.SetOwner(actions);
         }
     }
@@ -133,7 +139,7 @@ public class GlobalEnchantmentSpell(CustomNode? owner, EngineObject holder, Spel
     public virtual bool AICanCastSpell(Troop source)
     {
         string reason = "";
-        bool result = AIBasePriority != -1 && source.CanCastSpell(SpellId, ref reason);
+        bool result = AIBasePriority is not null && source.CanCastSpell(SpellId, ref reason);
         return result && CanActivate(source, messageText: ref reason);
     }
 

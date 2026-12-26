@@ -154,7 +154,7 @@ public class Leader(CustomNode? owner) : Hero(owner)
         LibraryId = -1;
         if (Player == PlayerId.Independent)
         {
-            Player = PlayerId.FromOriginal((sbyte)GetEngine().StrategicMap.Players.RaceToPlayer(Race));
+            Player = GetEngine().StrategicMap.Players.RaceToPlayer(Race);
         }
 
         base.Activate();

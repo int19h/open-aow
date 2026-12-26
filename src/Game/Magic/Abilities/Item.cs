@@ -244,38 +244,32 @@ public sealed class Item : AbilityOwner, IOwned<ItemOwner>, IOwnedSink<ItemOwner
     }
 
     // Army.PAS:4276
-    public bool CanUse(Hero hero, ref string reason)
+    public Verdict CanUse(Hero hero)
     {
         ThrowIfDisposed();
-        bool result;
         if (ItemType == ItemType.Scroll && _spellId is not null)
         {
             if (GetEngine().StrategicMap.Players.GetPlayers(hero.Player).MagicControl.Spells.IndexOf(SpellIdExtensions.ToOriginal(_spellId)) == -1)
             {
-                return true;
+                return Verdict.Allow;
             }
             else
             {
-                result = false;
                 Spell spell = GetEngine().GamePack.SpellControl[SpellId.FromInt32(SpellIdExtensions.ToOriginal(_spellId))];
-                reason = AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), S: s_itemSpellAlreadyResearchedFormat), arguments: [spell.SpellName]);
+                return new Verdict.Refused(AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), S: s_itemSpellAlreadyResearchedFormat), arguments: [spell.SpellName]));
             }
         }
         else
         {
-            result = false;
-            reason = AbilityRules.TranslateResourceString(GetEngine(), S: s_itemNotUsableText);
+            return new Verdict.Refused(AbilityRules.TranslateResourceString(GetEngine(), S: s_itemNotUsableText));
         }
-
-        return result;
     }
 
     // Army.PAS:4296
     public bool Use(Hero hero)
     {
         ThrowIfDisposed();
-        string reason = "";
-        if (CanUse(hero, ref reason) && !GetEngine().StrategicMap.Players.GetPlayers(hero.Player).GetBusy())
+        if (CanUse(hero).IsAllowed && !GetEngine().StrategicMap.Players.GetPlayers(hero.Player).GetBusy())
         {
             // The initializer below sets it.
             TokenControl eventValueControl = null!;
@@ -301,9 +295,8 @@ public sealed class Item : AbilityOwner, IOwned<ItemOwner>, IOwnedSink<ItemOwner
     public bool ExecuteUse(Hero hero)
     {
         ThrowIfDisposed();
-        string reason = "";
         // { Original reports success even when CanUse rejects the item. }
-        if (CanUse(hero, ref reason))
+        if (CanUse(hero).IsAllowed)
         {
             switch (ItemType)
             {

@@ -12,7 +12,7 @@ public class LocationTextEventLog(CustomNode? owner, EngineObject holder) : Text
     // EventLog.pas:728
     public new const int ClassId = 131_816;
 
-    public MapCoordinate Location { get; set; } = new MapCoordinate(-1, -1, -1);
+    public MapCoordinate Location { get; set; } = MapCoordinate.None;
 
     // EventLog.pas:731
     public override void PersistFields(IPersister persister)

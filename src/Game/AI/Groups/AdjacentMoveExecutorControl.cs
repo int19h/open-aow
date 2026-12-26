@@ -32,13 +32,6 @@ public class AdjacentMoveExecutorControl : AIMoveExecutorControl
             => throw new NotSupportedException("AdjacentMove does not support identity hashing on the game thread (issue 417).");
     }
 
-    // AIGroup.pas:5123
-    public override void Dispose()
-    {
-        _adjacentArmies.Dispose();
-        base.Dispose();
-    }
-
     // AIGroup.pas:5239
     public override void CalculateMoves()
     {
@@ -120,7 +113,6 @@ public class AdjacentMoveExecutorControl : AIMoveExecutorControl
                     }
                 }
 
-                aiMoveExecutorArmyList.Dispose();
                 break;
             case 1:
                 // GetSlowestArmy is -1 on an empty list. The dereference of the -1 slot raises an access violation and the executor catch sets Invalidated (AIGroup.pas:6269).
@@ -241,8 +233,6 @@ public class AdjacentMoveExecutorControl : AIMoveExecutorControl
                                 {
                                     Executor.Moves.Reset();
                                 }
-
-                                move.Dispose();
                             }
                             else
                             {
@@ -279,7 +269,6 @@ public class AdjacentMoveExecutorControl : AIMoveExecutorControl
                     State = 3;
                 }
 
-                aiMoveExecutorArmyList.Dispose();
                 break;
             case 3:
                 Done();
@@ -313,7 +302,7 @@ public class AdjacentMoveExecutorControl : AIMoveExecutorControl
                 aiMoveExecutorArmyList = Executor.CreateArmies(AIMoveExecutorUnitStatuses.Ready | AIMoveExecutorUnitStatuses.Done);
                 while (aiMoveExecutorArmyList.Count != armyIndex)
                 {
-                    (move, moveResult) = CreateMove(aiMoveExecutorArmyList.GetArmies(armyIndex), selection: 255, Executor.Destination.X, Executor.Destination.Y, Executor.Destination.MapLevel, mode: CreateMoveModes.DoNotQueue | CreateMoveModes.Surround);
+                    (_, moveResult) = CreateMove(aiMoveExecutorArmyList.GetArmies(armyIndex), selection: 255, Executor.Destination.X, Executor.Destination.Y, Executor.Destination.MapLevel, mode: CreateMoveModes.DoNotQueue | CreateMoveModes.Surround);
                     bool isNearDestination = moveResult != 0;
                     if (!isNearDestination)
                     {
@@ -332,12 +321,9 @@ public class AdjacentMoveExecutorControl : AIMoveExecutorControl
                         failed += 1;
                     }
 
-                    move?.Dispose();
-
                     armyIndex += 1;
                 }
 
-                aiMoveExecutorArmyList.Dispose();
                 if (ready > 4 || failed == 0)
                 {
                     armyIndex = 0;
@@ -353,8 +339,6 @@ public class AdjacentMoveExecutorControl : AIMoveExecutorControl
 
                         armyIndex += 1;
                     }
-
-                    aiMoveExecutorArmyList.Dispose();
                 }
 
                 Done();
@@ -408,7 +392,6 @@ public class AdjacentMoveExecutorControl : AIMoveExecutorControl
                 Executor.Moves.Reset();
             }
         }
-        armies.Dispose();
         return result;
     }
 
@@ -461,7 +444,6 @@ public class AdjacentMoveExecutorControl : AIMoveExecutorControl
             }
         }
 
-        armies.Dispose();
         return result;
     }
 
@@ -502,7 +484,6 @@ public class AdjacentMoveExecutorControl : AIMoveExecutorControl
         {
             Executor.ExecuteMoves();
         }
-        armies.Dispose();
         return result;
     }
 }
