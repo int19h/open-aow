@@ -128,15 +128,15 @@ public partial class Farm(CustomNode? owner) : PlayerCropStructure(owner)
     {
         if (!EditMode && Status.Contains(MapObjectStatuses.Activated))
         {
-            int count = GetRazed() || TerrainType == 5
+            int? count = GetRazed() || TerrainType == 5
                 ? 0
                 : GetEngine().StrategicMap.Status.Contains(HexSpriteMapStatuses.Editting)
                     ? base.Resource.CropLocations.Count
-                    : -1;
+                    : null;
 
-            if (count != -1)
+            if (count is { } cropCount)
             {
-                SetCropCount(count);
+                SetCropCount(cropCount);
             }
 
             UpdateCropSettings();

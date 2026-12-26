@@ -330,7 +330,7 @@ public partial class MapField : CustomNode, IOwned<MapLevel>, IOwnedSink<MapLeve
     }
 
     // HSEngine.pas:2581
-    public int GetDecorationType() => Ask<TerrainMapObject, sbyte>(static (terrain, visit) => terrain.GetDecorationType(visit)) ?? -1;
+    public int GetDecorationType() => Ask<TerrainMapObject, sbyte>(static (terrain, visit) => terrain.GetDecorationType(visit)) ?? TerrainMapObjectResource.NoDecoration;
 
     // HSEngine.pas:2591
     public void UpdateNeighbourTerrain()

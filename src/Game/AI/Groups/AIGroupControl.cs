@@ -381,7 +381,7 @@ public class AIGroupControl : EngineObject
             {
                 Troop? troop = Group.Units.GetUnit(i);
                 _immunityTypes = troop.GetImmunityTypes() & _immunityTypes;
-                troop.CreateMovePointTable(out MovePointTable troopTable);
+                MovePointTable troopTable = troop.CreateMovePointTable();
                 MovePointTable groupTable = MovePointTable;
                 groupTable.Maximize(troopTable);
                 MovePointTable = groupTable;

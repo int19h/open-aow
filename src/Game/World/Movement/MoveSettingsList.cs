@@ -19,10 +19,10 @@ public sealed class MoveSettingsList(CustomNode? owner) : OwningNode(owner), ICh
     // inherited FChildren
     public MoveSettings GetMoveSettings(int index) => this[index];
 
-    // Structur.PAS:4045
-    public int GetNoneValidMove()
+    // Structur.PAS:4045. The place of the next move without a valid end, and null when every move has one.
+    public int? GetNoneValidMove()
     {
-        int result = -1;
+        int? result = null;
         int minPriority = 16_777_215;
         for (int i = GetCount() - 1; i >= 0; i--)
         {
@@ -67,8 +67,7 @@ public sealed class MoveSettingsList(CustomNode? owner) : OwningNode(owner), ICh
             settings.Valid = settings.Path.Count == 0 || settings.MovePosition == settings.Path.Count - 1;
         }
 
-        int index = GetNoneValidMove();
-        while (!(index == -1))
+        while (GetNoneValidMove() is { } index)
         {
             if (validate(this, index))
             {
@@ -97,8 +96,6 @@ public sealed class MoveSettingsList(CustomNode? owner) : OwningNode(owner), ICh
                 MoveSettings moveSettings3 = GetMoveSettings(index);
                 GetMoveSettings(index).Valid = moveSettings2.MovePosition == moveSettings3.Path.Count - 1;
             }
-
-            index = GetNoneValidMove();
         }
     }
 }

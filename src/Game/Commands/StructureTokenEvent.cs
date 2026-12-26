@@ -22,6 +22,12 @@ public class StructureTokenEvent(CustomNode? owner) : TokenEvent(owner)
 
     private int _structureClassId;
 
+    /// <summary>The <see cref="Action"/> of an order to raze the structure.</summary>
+    public const int RazeAction = -1;
+
+    /// <summary>The <see cref="Action"/> of an order to rebuild the structure.</summary>
+    public const int RebuildAction = -2;
+
     public int Action { get; set; }
 
     private bool _razed;

@@ -51,17 +51,20 @@ public sealed partial class StrategicMap
         }
     }
 
-    // Completes the entries that are no longer due, and returns the place of the next one to open, or -1.
-    private int SkipPassedEventLogs()
+    // Completes the entries that are no longer due, and returns the place of the next one to open, or null.
+    private int? SkipPassedEventLogs()
     {
-        int index = FindNextEventLog();
-        while (index != -1 && !IsStillDue(_executeEventLogCallBacks.GetItem(index)))
+        while (FindNextEventLog() is { } index)
         {
+            if (IsStillDue(_executeEventLogCallBacks.GetItem(index)))
+            {
+                return index;
+            }
+
             CompleteEventLog(index);
-            index = FindNextEventLog();
         }
 
-        return index;
+        return null;
     }
 
     private void CompleteEventLog(int index)

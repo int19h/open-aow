@@ -22,16 +22,12 @@ public sealed record Migrate(int Race) : ProductionOrder
         ? DelphiFormat.Format(AbilityRules.TranslateResourceString(control.GetEngine(), S: s_migratingFormat), args: [AbilityRules.TranslateResourceString(control.GetEngine(), S: GameTables.RaceNamesPluralTexts[Race])])
         : base.NameProgressive(control);
 
-    public override bool CanExecute(ProductionControl control, ref string reason)
+    public override Verdict CanExecute(ProductionControl control)
     {
         City? city = control.ProductionCity();
-        if (city is null)
-        {
-            return base.CanExecute(control, ref reason);
-        }
-
-        (bool isAllowed, reason) = city.CanMigrate(Race.TruncateToSByte());
-        return isAllowed;
+        return city is null
+            ? base.CanExecute(control)
+            : city.CanMigrate(Race.TruncateToSByte()).Allowed ? Verdict.Allow : new Verdict.Refused();
     }
 
     public override void Executed(ProductionControl control)

@@ -73,10 +73,9 @@ public class FlagEvent(CustomNode? owner) : MapObject(owner), IFieldViewer, ITur
     // FlagEvents.pas:134
     public void UpdateInstantTrigger()
     {
-        sbyte playerNumber = (sbyte)PlayerIdExtensions.ToOriginal(Owner.GetPlayer());
-        if (playerNumber != -1 && GetTriggerPlayer(PlayerId.FromOriginal(playerNumber)) && Trigger(PlayerId.FromOriginal(playerNumber)))
+        if (Owner.GetPlayer() is { } player && GetTriggerPlayer(player) && Trigger(player))
         {
-            SetTriggerPlayer(PlayerId.FromOriginal(playerNumber), isTriggerPlayer: false);
+            SetTriggerPlayer(player, isTriggerPlayer: false);
         }
     }
 

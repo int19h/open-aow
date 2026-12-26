@@ -22,7 +22,7 @@ public class UnitEnchantment : Enchantment
     public UnitEnchantment(CustomNode? owner) : base(null)
         // { Original ignores the supplied owner. }
 
-        => Source = -1;
+        => Source = NoSource;
 
     public int UnitId { get; set; }
     public AbilityId EnchantmentAbilityId { get; set; }
@@ -92,7 +92,7 @@ public class UnitEnchantment : Enchantment
         int hexX = location.X;
         int hexY = location.Y;
         int hexLevel = location.MapLevel;
-        if (hexX != -1)
+        if (location.IsPlaced)
         {
             StrategicMap strategicMap = GetEngine().StrategicMap;
             if (strategicMap.Visible(hexX, hexY, L: hexLevel, radius: 0))

@@ -318,7 +318,7 @@ public sealed class BattleAIFailureTests(ITestOutputHelper output)
             settings.SetDestinationPosition(friend.UnitHexSprite.HexX, friend.UnitHexSprite.HexY, level: 0);
             settings.ArmyHexSprite = hero.UnitHexSprite;
             settings.MoveFlags = CombatMoveModes.Melee | CombatMoveModes.Move | CombatMoveModes.Wall;
-            hero.Troop.CreateMovePointTable(out MovePointTable table);
+            MovePointTable table = hero.Troop.CreateMovePointTable();
             settings.MovePointTable = table;
             settings.Player = hero.GetPlayer();
             combat.MoveControl.ProcessMove(settings);

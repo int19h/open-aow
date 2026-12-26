@@ -72,7 +72,7 @@ public partial class TerrainMapObject(CustomNode? owner) : MultiHexMapObject(own
         if (Resource.TerrainList.GetTerrain(visit.HexNumber).Value is not null)
         {
             sbyte decorationType = (sbyte)Resource.DecorationType;
-            return decorationType == -1 ? null : decorationType;
+            return decorationType == TerrainMapObjectResource.NoDecoration ? null : decorationType;
         }
 
         return null;

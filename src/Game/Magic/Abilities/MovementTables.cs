@@ -49,7 +49,7 @@ internal static class MovementTables
         for (int mask = 0; mask <= 255; mask++)
         {
             MovePointTable table = default;
-            table.Fill(-1);
+            table.Fill(MovePoints.Impassable);
             for (int overlay = -1; overlay <= 11; overlay++)
             {
                 for (int terrainNumber = 0; terrainNumber <= 15; terrainNumber++)
@@ -59,7 +59,7 @@ internal static class MovementTables
                     for (int moveType = 0; moveType <= 7; moveType++)
                     {
                         int templatePoints = s_movementTemplates[moveType][templateTerrain][overlay - FirstOverlay];
-                        if ((mask & MoveBits[moveType]) != 0 && templatePoints != -1 && templatePoints < points)
+                        if ((mask & MoveBits[moveType]) != 0 && templatePoints != MovePoints.Impassable && templatePoints < points)
                         {
                             points = templatePoints;
                         }

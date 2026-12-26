@@ -1420,7 +1420,7 @@ public sealed class FiveSiteTroopDisposalTests
         Assert.True(summonedDefender.ExpandAbility(AbilityId.Stunned));
         DurationAbilityData stunnedData = summonedDefender.GetAbilityData<DurationAbilityData>(AbilityId.Stunned);
         stunnedData.Duration = 1;
-        stunnedData.PlayerIndex = PlayerId.Player2;
+        stunnedData.PlayerIndex = new CombatPlayerId(2);
 
         using FastBattle battle = new(null) { Holder = EngineFixture.Engine };
         Assert.True(battle.Setup(

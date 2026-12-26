@@ -315,7 +315,7 @@ public sealed class FrozenBridge655Tests : IClassFixture<PublishedMapInstallGuar
             CombatMoveControlSettings settings = new(null) { Holder = session.Engine, ArmyHexSprite = unit.UnitHexSprite, MoveFlags = CombatMoveModes.Move, Player = unit.GetPlayer(), MovePointsMax = 200 };
             settings.SetSourcePosition(unit.UnitHexSprite.HexX, unit.UnitHexSprite.HexY, 0);
             settings.SetDestinationPosition(x, y, 0);
-            unit.Troop.CreateMovePointTable(out MovePointTable table);
+            MovePointTable table = unit.Troop.CreateMovePointTable();
             settings.MovePointTable = table;
             combatMap.MoveControl.ProcessMove(settings);
             if (settings.Path.Count > 0)
@@ -465,7 +465,7 @@ public sealed class FrozenBridge655Tests : IClassFixture<PublishedMapInstallGuar
     // The two land hexes that the bridge joins.
     private static (MapCoordinate Start, MapCoordinate End) Heads(PublishedMapSession session, MapCoordinate location)
     {
-        int direction = BridgeAt(session, location: location).Direction;
+        int direction = BridgeAt(session, location: location).Direction!.Value;
         return (Neighbor(location, hexNumber: direction + 1), Neighbor(location, hexNumber: direction + 4));
     }
 

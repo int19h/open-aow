@@ -122,7 +122,7 @@ public sealed class GroupDefenseSelector : IDisposable
             if (mapField is not null && mapField.GetPlayer() == group.Player)
             {
                 candidates.Clear();
-                mapField.GetDefenseRequirements(group.Player, requirements: out strengths);
+                strengths = mapField.GetDefenseRequirements(group.Player);
                 Array10<int> openedStrengths = strengths.DamageStrengths;
                 if (!EnoughStrength(openedStrengths))
                 {

@@ -75,7 +75,7 @@ public class CombatHex(CustomNode? owner) : AbstractHexagon(owner)
             images = GetResource<Resource>().TransitionLibrary;
             for (int side = 1; side <= 3; side++)
             {
-                if (_transitions[side - 1] != 255)
+                if (_transitions[side - 1] != NoTransition)
                 {
                     int difference4 = TacticalArithmetic.Subtract(pixelY, right: 16, procedure: "TCombatHexagon.Show");
                     int difference3 = TacticalArithmetic.Subtract(pixelX, right: 8, procedure: "TCombatHexagon.Show");
@@ -115,24 +115,24 @@ public class CombatHex(CustomNode? owner) : AbstractHexagon(owner)
         {
             int neighbourTerrain = mapLevel.GetField(x, y).TerrainNumber;
             int terrainType = base.Resource.TerrainList.GetTerrain(0).ToOriginal();
-            int imageIndex = -1;
+            int? transition = null;
             if (neighbourTerrain != terrainType && neighbourTerrain != 7)
             {
                 if (terrainType == 0)
                 {
-                    imageIndex = neighbourTerrain == 6 ? 10 : neighbourTerrain + 4;
+                    transition = neighbourTerrain == 6 ? 10 : neighbourTerrain + 4;
                 }
                 else
                 {
                     if (terrainType == 6)
                     {
-                        imageIndex = neighbourTerrain == 0 ? 16 : neighbourTerrain + 10;
+                        transition = neighbourTerrain == 0 ? 16 : neighbourTerrain + 10;
                     }
                     else
                     {
                         if (terrainType == 12)
                         {
-                            imageIndex = 17;
+                            transition = 17;
                         }
                         else
                         {
@@ -140,19 +140,19 @@ public class CombatHex(CustomNode? owner) : AbstractHexagon(owner)
                             {
                                 if (neighbourTerrain == 12)
                                 {
-                                    imageIndex = 18;
+                                    transition = 18;
                                 }
                                 else
                                 {
                                     if (neighbourTerrain == 13)
                                     {
-                                        imageIndex = 19;
+                                        transition = 19;
                                     }
                                     else
                                     {
                                         if (neighbourTerrain == 9)
                                         {
-                                            imageIndex = 20;
+                                            transition = 20;
                                         }
                                     }
                                 }
@@ -163,26 +163,26 @@ public class CombatHex(CustomNode? owner) : AbstractHexagon(owner)
                                 {
                                     if (neighbourTerrain == 12)
                                     {
-                                        imageIndex = 21;
+                                        transition = 21;
                                     }
                                     else
                                     {
                                         if (neighbourTerrain == 10)
                                         {
-                                            imageIndex = 22;
+                                            transition = 22;
                                         }
                                         else
                                         {
                                             if (neighbourTerrain == 9)
                                             {
-                                                imageIndex = 23;
+                                                transition = 23;
                                             }
                                         }
                                     }
                                 }
                                 else
                                 {
-                                    imageIndex = terrainType == 9 ? neighbourTerrain == 12 ? 24 : 25 : terrainType - 1;
+                                    transition = terrainType == 9 ? neighbourTerrain == 12 ? 24 : 25 : terrainType - 1;
                                 }
                             }
                         }
@@ -190,18 +190,21 @@ public class CombatHex(CustomNode? owner) : AbstractHexagon(owner)
                 }
             }
 
-            if (imageIndex != -1)
+            if (transition is { } row)
             {
-                imageIndex = (PresentationRandom.Draw(2) * 3) + (imageIndex * 6) + (side - 1);
+                int imageIndex = (PresentationRandom.Draw(2) * 3) + (row * 6) + (side - 1);
                 // A library file that is not there links no library, and the hexagon has no transition then.
-                _transitions[side - 1] = GetResource<Resource>().TransitionLibrary?.GetSafe(imageIndex) is not null ? (byte)imageIndex : (byte)255;
+                _transitions[side - 1] = GetResource<Resource>().TransitionLibrary?.GetSafe(imageIndex) is not null ? (byte)imageIndex : NoTransition;
             }
             else
             {
-                _transitions[side - 1] = 255;
+                _transitions[side - 1] = NoTransition;
             }
         }
     }
+
+    // The picture number of a side without a transition.
+    private const byte NoTransition = 255;
 
     private static ReadOnlySpan<byte> TransitionNeighbours => [6, 1, 2];
 
