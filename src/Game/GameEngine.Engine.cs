@@ -1,5 +1,4 @@
 // Translated from Engine.pas.
-using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.Runtime.InteropServices;
 using Aow.Engine;
@@ -18,13 +17,11 @@ using Aow.Game.Draw.Images;
 using Aow.Game.Events;
 using Aow.Game.Host;
 using Aow.Game.Magic.Abilities;
-using Aow.Game.Magic.Spells;
 using Aow.Game.Net;
 using Aow.Game.Saves;
 using Aow.Game.Session;
 using Aow.Game.Units;
 using Aow.Game.World;
-using Aow.Game.World.Hexes;
 using Aow.Game.World.Map;
 using Aow.Game.World.Structures;
 using Aow.Game.World.Terrain;
@@ -41,7 +38,6 @@ namespace Aow.Game;
 // DebugMessage, FStartupDirectory, FOptions
 public partial class GameEngine : OwningNode
 {
-
     internal event EventHandler<DebugMessageEventArgs>? DebugMessageWritten;
 
     private string _startupDirectory = "";
@@ -614,55 +610,4 @@ public partial class GameEngine : OwningNode
     }
 
     internal const EngineModes VerifyClasses = EngineModes.VerifyEObjects;
-
-    internal static void UnregisterSoundEngineClasses(GameEngine engine) => engine.UnregisterEngineClasses([EngineClass.Of<SfxSequence>(), EngineClass.Of<SfxLibrary>(), EngineClass.Of<Sfx>()]);
-
-    internal static void UnregisterStorms(GameEngine engine)
-    {
-        SpellControl spells = engine.GamePack.SpellControl;
-        spells.UnregisterSpellId(SpellId.FireStorm);
-        spells.UnregisterSpellId(SpellId.DeathStorm);
-        spells.UnregisterSpellId(SpellId.DivineStorm);
-        spells.UnregisterSpellId(SpellId.LightningStorm);
-        spells.UnregisterSpellId(SpellId.IceStorm);
-        spells.UnregisterSpellId(SpellId.Pestilence);
-    }
-
-    internal static void UnregisterMountain(GameEngine engine)
-    {
-        engine.UnregisterEngineClasses([EngineClass.Of<MountainMapObject>(), EngineClass.Of<MountainMapObjectResource>(), EngineClass.Of<RaiseTerrainTokenEvent>(), EngineClass.Of<RaisedMountain>(), EngineClass.Of<RaisedMountain.Resource>()]);
-        // { Original unregisters spell 12, although Raise Terrain registers as spell 19. }
-        engine.GamePack.SpellControl.UnregisterSpellId(SpellId.PoisonPlants);
-    }
-
-    internal static void RegisterBorderHex(GameEngine engine) => engine.RegisterEngineClasses([EngineClass.Of<BorderHex>(), EngineClass.Of<BorderHex.Resource>()]);
-
-    internal static void RegisterHex(GameEngine engine) => engine.RegisterEngineClasses([EngineClass.Of<Hex>(), EngineClass.Of<HexagonResource>()]);
-
-    internal static void RegisterIsometricHex(GameEngine engine) => engine.RegisterEngineClasses([EngineClass.Of<IsometricHex>(), EngineClass.Of<IsometricHexResource>(), EngineClass.Of<UpperIsometricHex>(), EngineClass.Of<UpperIsometricHex.Resource>(), EngineClass.Of<LowerIsometricHex>(), EngineClass.Of<LowerIsometricHex.Resource>()]);
-
-    internal static void RegisterRoad(GameEngine engine) => engine.RegisterEngineClasses([EngineClass.Of<Road>(), EngineClass.Of<Road.Resource>()]);
-
-    internal static void RegisterTerrain(GameEngine engine) => engine.RegisterEngineClasses([EngineClass.Of<TerrainMapObject>(), EngineClass.Of<TerrainMapObjectResource>()]);
-
-    [SuppressMessage("Style", "IDE0060:Remove unused parameter", Justification = "Unit registration helpers share a uniform Register signature taking engine.")]
-    internal static void RegisterHill(GameEngine engine)
-    {
-    }
-
-    internal static void RegisterAltar(GameEngine engine) => engine.RegisterEngineClasses([EngineClass.Of<Altar>(), EngineClass.Of<AltarResource>()]);
-
-    [SuppressMessage("Style", "IDE0060:Remove unused parameter", Justification = "Unit registration helpers share a uniform Register signature taking engine.")]
-    internal static void RegisterRandomNode(GameEngine engine)
-    {
-    }
-
-    internal static void UnregisterHolyGround(GameEngine engine)
-    {
-        engine.UnregisterEngineClasses([EngineClass.Of<HolyGround>(), EngineClass.Of<HolyGround.Resource>(), EngineClass.Of<HolyGroundSpellTokenEvent>()]);
-        engine.GamePack.SpellControl.UnregisterSpellId(SpellId.HolyWoods);
-    }
-
-    internal static void UnregisterOverlayObject(GameEngine engine) => engine.UnregisterEngineClasses([EngineClass.Of<OverlayObject>(), EngineClass.Of<OverlayObject.Resource>()]);
-
 }

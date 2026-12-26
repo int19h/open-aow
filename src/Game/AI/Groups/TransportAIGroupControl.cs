@@ -15,9 +15,15 @@ public class TransportAIGroupControl(CustomNode? owner) : AIGroupControl(owner)
     // MainAG.pas:822
     public override void MoveExecutorDone(object sender)
     {
-        switch (State)
+        // The last step stays stored after the group is done, and it no longer says what to do.
+        if (IsDone)
         {
-            case 1:
+            return;
+        }
+
+        switch (_step)
+        {
+            case Step.MoveToTarget:
                 if (MoveExecutor.Status == AIMoveExecutorStatus.OutOfMovePoints)
                 {
                     Done();
@@ -30,6 +36,13 @@ public class TransportAIGroupControl(CustomNode? owner) : AIGroupControl(owner)
                     }
                 }
 
+                break;
+            // A finished move is read while the group walks to a target. The other steps leave the group as it is.
+            case Step.FindTargets:
+                break;
+            case Step.Wander:
+                break;
+            case Step.Finish:
                 break;
             default:
                 break;
@@ -57,17 +70,17 @@ public class TransportAIGroupControl(CustomNode? owner) : AIGroupControl(owner)
     // MainAG.pas:849
     public override void ProcessStates()
     {
-        switch (State)
+        switch (_step)
         {
-            case 0:
+            case Step.FindTargets:
                 StartPlugin(new AIGroupTargetFinder(null) { Holder = CreationHolder() }, setup: finder =>
                 {
                     _ = finder.Setup(this);
                     finder.Selector.MovePointsMax = 100;
                 });
-                State += 1;
+                Enter(Step.MoveToTarget);
                 break;
-            case 1:
+            case Step.MoveToTarget:
                 _ = Targets.Validate();
                 if (Targets.Count != 0)
                 {
@@ -80,19 +93,19 @@ public class TransportAIGroupControl(CustomNode? owner) : AIGroupControl(owner)
                 }
                 else
                 {
-                    State += 1;
+                    Enter(Step.Wander);
                 }
 
                 break;
-            case 2:
+            case Step.Wander:
                 StartPlugin(new AIGroupWanderControl(null) { Holder = CreationHolder() }, setup: wander =>
                 {
                     _ = wander.Setup(this);
                     wander.MovePointsMax = 125;
                 });
-                State += 1;
+                Enter(Step.Finish);
                 break;
-            case 3:
+            case Step.Finish:
                 Done();
                 break;
             default:
@@ -125,5 +138,23 @@ public class TransportAIGroupControl(CustomNode? owner) : AIGroupControl(owner)
                 }
             }
         }
+    }
+
+    private Step _step;
+
+    private void Enter(Step step)
+    {
+        _step = step;
+        ClearDone();
+    }
+
+    protected internal override void Restart() => Enter(Step.FindTargets);
+
+    private enum Step
+    {
+        FindTargets,
+        MoveToTarget,
+        Wander,
+        Finish,
     }
 }

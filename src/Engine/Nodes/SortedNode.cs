@@ -5,7 +5,6 @@ namespace Aow.Engine.Nodes;
 
 public class SortedNode(CustomNode? owner) : CustomNode(owner)
 {
-
     // Engine.pas:1478
     public new const int ClassId = 260;
 
@@ -26,17 +25,6 @@ public class SortedNode(CustomNode? owner) : CustomNode(owner)
         {
             StoredCount = Capacity;
         }
-    }
-
-    // Engine.pas:1498
-    internal int GetSortValue(int index) => Items[index].SortValue;
-
-    // Engine.pas:1503
-    internal void SetSortValue(int index, int sortValue)
-    {
-        SortItem[] items = Items;
-        items[index].SortValue = sortValue;
-        Items = items;
     }
 
     // Engine.pas:1472

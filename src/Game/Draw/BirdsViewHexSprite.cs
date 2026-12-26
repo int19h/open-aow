@@ -10,15 +10,11 @@ namespace Aow.Game.Draw;
 // X/Y/layer unexplored hexagons, animation frame
 public sealed class BirdsViewHexSprite(CustomNode? owner) : FixedVisibleHexSprite(owner)
 {
-
     private int _x;
     private int _y;
     private int _layer;
     private readonly List<int> _hexes = [];
     private int _frame;
-
-    // GlobalSpells.pas:412
-    public override void Dispose() => base.Dispose();
 
     // GlobalSpells.pas:418
     public override int GetShowPriority() => 2_013_265_920;

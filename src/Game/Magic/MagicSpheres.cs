@@ -24,12 +24,4 @@ public static class MagicSphereConversions
         /// <summary>The flag of the value. A value outside the members' ordinals has no flag, as it is in no Delphi set.</summary>
         public MagicSpheres ToFlag() => (int)value is >= 0 and <= 8 ? (MagicSpheres)(1U << (int)value) : MagicSpheres.None;
     }
-
-    extension(MagicSpheres flags)
-    {
-        /// <summary>The member of a value that holds exactly one member.</summary>
-        public MagicSphere ToMagicSphere() => System.Numerics.BitOperations.IsPow2((uint)flags)
-            ? (MagicSphere)System.Numerics.BitOperations.TrailingZeroCount((uint)flags)
-            : throw new ArgumentOutOfRangeException(paramName: nameof(flags), message: "The value does not hold exactly one member.");
-    }
 }

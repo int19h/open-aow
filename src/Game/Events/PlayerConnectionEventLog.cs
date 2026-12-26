@@ -105,8 +105,9 @@ public class PlayerConnectionEventLog(CustomNode? owner, EngineObject holder) : 
                     GetEngine().SaveHsm(log.FileName, progress: null, profile: GameProfile.WorldMap);
                 }
             }
-            catch
+            catch (Exception error)
             {
+                HostLog.FallbackAtCallSite(RtlHost.Logger, error: error);
                 string format = AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), S: GameText.CouldNotSaveFormat), arguments: [RtlHost.Files.HostPath(log.FileName)]);
                 GetEngine().StrategicMap.ShowWarning(format);
                 return;

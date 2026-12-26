@@ -64,8 +64,10 @@ public class TerminatePlayerTokenEvent(CustomNode? owner) : TokenEvent(owner)
         }
         else
         {
+            ExitGameCallBack? callback = ExitCallback;
+            ExitCallback = null;
             GetEngine().StrategicMap.ExecuteExitGame();
-            ExitCallback?.Invoke(ExitMode, Exited: true);
+            callback?.Invoke(ExitMode, Exited: true);
         }
 
         return ExecuteResult.Done;

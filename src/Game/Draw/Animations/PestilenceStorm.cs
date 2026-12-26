@@ -123,10 +123,6 @@ public class PestilenceStorm(CustomNode? owner) : Storm(owner)
         }
     }
 
-    // Storms.pas:685
-    public override void FinalizeStorm() => base.FinalizeStorm();
-
     // Storms.pas:639
     public override string Name() => AbilityRules.TranslateResourceString(GetEngine(), S: GameTables.PestilenceStormText);
-
 }

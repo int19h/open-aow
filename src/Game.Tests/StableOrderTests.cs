@@ -1,6 +1,4 @@
-using Aow.Game.Magic.Abilities;
 using Aow.Game.Session;
-using Aow.Game.Units;
 using Aow.Game.World.Map;
 using Aow.Game.World.Structures;
 
@@ -22,32 +20,6 @@ public sealed class StableOrderTests
     }
 
     [Fact]
-    public void ItemNameKeepsEqualNamesInInsertionOrder()
-    {
-        using ItemList list = new(null) { Holder = EngineFixture.Engine };
-        Item high = new(list) { OwnerName = "m" };
-        Item low = new(list) { OwnerName = "a" };
-        Item tied = new(list) { OwnerName = "a" };
-        list.SortOnName();
-        Assert.Same(low, list.GetChildInRange(0));
-        Assert.Same(tied, list.GetChildInRange(1));
-        Assert.Same(high, list.GetChildInRange(2));
-    }
-
-    [Fact]
-    public void ItemTypeKeepsEqualTypesInInsertionOrder()
-    {
-        using ItemList list = new(null) { Holder = EngineFixture.Engine };
-        Item high = new(list) { ItemType = ItemType.Scroll };
-        Item low = new(list) { ItemType = ItemType.Head };
-        Item tied = new(list) { ItemType = ItemType.Head };
-        list.SortOnType();
-        Assert.Same(low, list.GetChildInRange(0));
-        Assert.Same(tied, list.GetChildInRange(1));
-        Assert.Same(high, list.GetChildInRange(2));
-    }
-
-    [Fact]
     public void ReflectingPoolsKeepInsertionOrder()
     {
         using PlayerStructureList pools = new(null) { Holder = EngineFixture.Engine };
@@ -59,9 +31,9 @@ public sealed class StableOrderTests
         _ = pools.AddChild(third);
         Assert.Equal(0, ReflectingPool.ComparePools(first, third));
         pools.SortStable(ReflectingPool.ComparePools);
-        Assert.Same(first, pools.GetChildInRange(0));
-        Assert.Same(second, pools.GetChildInRange(1));
-        Assert.Same(third, pools.GetChildInRange(2));
+        Assert.Same(first, pools.GetChild(0));
+        Assert.Same(second, pools.GetChild(1));
+        Assert.Same(third, pools.GetChild(2));
     }
 
     private static TextControlItem Item(TextControl control, int id, string name)

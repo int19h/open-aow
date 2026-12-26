@@ -54,8 +54,8 @@ public sealed partial class ConstructDialog(UIContext ui) : UIModule(ui)
     public void UpdateConstructions()
     {
         Window.IsDrawn = false;
-        Troop? u = UI.Engine.StrategicMap.UnitControl.FindUnitInPlay(Request.UnitId);
-        if (u is null)
+        Troop? unit = UI.Engine.StrategicMap.UnitControl.FindUnitInPlay(Request.UnitId);
+        if (unit is null)
         {
             Window.Visible = false;
             return;
@@ -68,7 +68,7 @@ public sealed partial class ConstructDialog(UIContext ui) : UIModule(ui)
         for (int i = 0, last = controls.Count - 1; i <= last; i++)
         {
             ConstructionControl control = controls.GetConstructionControl(i);
-            control.GetInfo(u, text: out string name, out int gold, out int days);
+            control.GetInfo(unit, text: out string name, out int gold, out int days);
             _ = ConstructionList.Items.AddObject(name, item: control);
             _ = ConstructionCostList.Items.Add(gold != 0 ? gold.ToString(CultureInfo.InvariantCulture) : "-");
 
@@ -128,12 +128,12 @@ public sealed partial class ConstructDialog(UIContext ui) : UIModule(ui)
         if (condition)
         {
             // ValidateSubject found the unit, and each row carries its construction.
-            Troop u = UI.Engine.StrategicMap.UnitControl.FindUnitInPlay(Request.UnitId)!;
+            Troop unit = UI.Engine.StrategicMap.UnitControl.FindUnitInPlay(Request.UnitId)!;
             ConstructionControl control = ConstructionList.Items.Objects[ConstructionList.Selected]!;
             string reason = "";
-            if (control.CanConstruct(u, ref reason))
+            if (control.CanConstruct(unit, ref reason))
             {
-                if (control.Construct(u))
+                if (control.Construct(unit))
                 {
                     Window.Visible = false;
                 }

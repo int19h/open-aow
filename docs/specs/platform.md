@@ -73,10 +73,10 @@ Information. The file also keeps Debug entries, including the engine debug chann
 fallbacks. The publish check uses a self-contained deployment, not Native AOT or trimming.
 
 `AoWEngine.StartupDirectory` defaults to `ExtractFilePath(Application.ExeName)` (`Engine.pas:8768`)
-and the registry's `Startup Directory` can override it; `Root Directory` is a second registry path
-the engine reads for data (`GetRootDirectory`). In the port `Application.ExeName` reports
-`<game root>\AoW.exe`, so both default to the game root without touching the transpiled code, and
-the two settings stay writable for a user who keeps data elsewhere.
+and the registry's `Startup Directory` can override it. `Root Directory` is a second registry path
+that nothing in the original or the port reads. In the port `Application.ExeName` reports
+`<game root>\AoW.exe`, so the startup directory defaults to the game root without touching the
+transpiled code, and the setting stays writable for a user who keeps data elsewhere.
 
 ## 3. Window, presenter and input
 

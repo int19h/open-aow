@@ -41,10 +41,4 @@ public sealed class TacticalBattleBloodHexSprite(CustomNode owner) : SingleHexSp
             ImageDraw.Required(sequence.ImageLibrary, index: frame).ShowClipped(imageX, imageY, lockedSurface);
         }
     }
-
-    // AoWTC.pas:6414
-    public override void Activate() => base.Activate();
-
-    // AoWTC.pas:6383
-    public override void Deactivate() => base.Deactivate();
 }

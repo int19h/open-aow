@@ -280,21 +280,6 @@ public sealed class AIBudgetManager : EngineObject, IEngineAttachment
         }
     }
 
-    // AI.pas:1940
-    public void OutputDebugInfo()
-    {
-        for (int i = 0, last = Budgets.Count - 1; i <= last; i++)
-        {
-            Budgets.GetBudgets(i).OutputDebugInfo();
-        }
-
-        int groupsGoldBudget = GetGroupsGoldBudget();
-        int groupsManaBudget = GetGroupsManaBudget();
-        GetEngine().OutputDebugMessage(DebugChannel.Temporary, S: $"GROUPS BUDGET (GOLD:{groupsGoldBudget.ToString(CultureInfo.InvariantCulture)}/MANA:{groupsManaBudget.ToString(CultureInfo.InvariantCulture)})");
-        GetEngine().OutputDebugMessage(DebugChannel.Temporary, S: $"POOL (GOLD:{Gold.ToString(CultureInfo.InvariantCulture)}/MANA:{Mana.ToString(CultureInfo.InvariantCulture)})");
-        GetEngine().OutputDebugMessage(DebugChannel.Temporary, S: $"REAL (GOLD:{Player.Gems.ToString(CultureInfo.InvariantCulture)}/MANA:{Player.MagicControl.Mana.ToString(CultureInfo.InvariantCulture)})");
-    }
-
     // AI.pas:1954
     public void ValidateManaUpkeep()
     {

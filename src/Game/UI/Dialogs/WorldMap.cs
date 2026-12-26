@@ -287,8 +287,8 @@ public sealed partial class WorldMap(UIContext ui) : UIModule(ui)
                         WorldMapCampaign campaign2 = Campaign;
                         Path1Image.CurrentImage = (campaign2.Faction * 3) + _pathFrame + 2;
                         WorldMapCampaign campaign3 = Campaign;
-                        int path2 = WorldMapCampaign.GetCampaignScenario(Campaign, index: campaign3.CurrentScenarioId).GetPath(0);
-                        index = Campaign.Scenarios.IndexOfId(path2);
+                        int firstPathId = WorldMapCampaign.GetCampaignScenario(Campaign, index: campaign3.CurrentScenarioId).GetPath(0);
+                        index = Campaign.Scenarios.IndexOfId(firstPathId);
                         WorldMapCampaignScenario campaignScenario = WorldMapCampaign.GetCampaignScenario(Campaign, index);
                         Path1Image.WinLeft = campaignScenario.MapX;
                         WorldMapCampaignScenario campaignScenario2 = WorldMapCampaign.GetCampaignScenario(Campaign, index);
@@ -306,8 +306,8 @@ public sealed partial class WorldMap(UIContext ui) : UIModule(ui)
                         WorldMapCampaign campaign2 = Campaign;
                         Path2Image.CurrentImage = (campaign2.Faction * 3) + _pathFrame + 2;
                         WorldMapCampaign campaign3 = Campaign;
-                        int path2 = WorldMapCampaign.GetCampaignScenario(Campaign, index: campaign3.CurrentScenarioId).GetPath(1);
-                        index = Campaign.Scenarios.IndexOfId(path2);
+                        int secondPathId = WorldMapCampaign.GetCampaignScenario(Campaign, index: campaign3.CurrentScenarioId).GetPath(1);
+                        index = Campaign.Scenarios.IndexOfId(secondPathId);
                         WorldMapCampaignScenario campaignScenario = WorldMapCampaign.GetCampaignScenario(Campaign, index);
                         Path2Image.WinLeft = campaignScenario.MapX;
                         WorldMapCampaignScenario campaignScenario2 = WorldMapCampaign.GetCampaignScenario(Campaign, index);
@@ -325,8 +325,8 @@ public sealed partial class WorldMap(UIContext ui) : UIModule(ui)
                         WorldMapCampaign campaign2 = Campaign;
                         Path3Image.CurrentImage = (campaign2.Faction * 3) + _pathFrame + 2;
                         WorldMapCampaign campaign3 = Campaign;
-                        int path2 = WorldMapCampaign.GetCampaignScenario(Campaign, index: campaign3.CurrentScenarioId).GetPath(2);
-                        index = Campaign.Scenarios.IndexOfId(path2);
+                        int thirdPathId = WorldMapCampaign.GetCampaignScenario(Campaign, index: campaign3.CurrentScenarioId).GetPath(2);
+                        index = Campaign.Scenarios.IndexOfId(thirdPathId);
                         WorldMapCampaignScenario campaignScenario = WorldMapCampaign.GetCampaignScenario(Campaign, index);
                         Path3Image.WinLeft = campaignScenario.MapX;
                         WorldMapCampaignScenario campaignScenario2 = WorldMapCampaign.GetCampaignScenario(Campaign, index);
@@ -819,8 +819,8 @@ public sealed partial class WorldMap(UIContext ui) : UIModule(ui)
                     int path = WorldMapCampaign.GetCampaignScenario(Campaign, index: campaign.CurrentScenarioId).GetPath(3);
                     int startIndex = Campaign.Scenarios.IndexOfId(path);
                     WorldMapCampaign campaign2 = Campaign;
-                    int path2 = WorldMapCampaign.GetCampaignScenario(Campaign, index: campaign2.NextScenarioId).GetPath(3);
-                    int endIndex = Campaign.Scenarios.IndexOfId(path2);
+                    int nextPathId = WorldMapCampaign.GetCampaignScenario(Campaign, index: campaign2.NextScenarioId).GetPath(3);
+                    int endIndex = Campaign.Scenarios.IndexOfId(nextPathId);
                     if (startIndex != -1 && endIndex != -1)
                     {
                         WorldMapCampaignScenario campaignScenario = WorldMapCampaign.GetCampaignScenario(Campaign, index: endIndex);
@@ -863,7 +863,7 @@ public sealed partial class WorldMap(UIContext ui) : UIModule(ui)
     }
 
     // AoWWorldMap.pas:566
-    public void Path1MouseDown(MouseButton button, ShiftStates shift, int X, int Y)
+    public void Path1MouseDown(MouseButton button, ShiftStates shift, int x, int y)
     {
         if (!Book.Visible)
         {
@@ -877,7 +877,7 @@ public sealed partial class WorldMap(UIContext ui) : UIModule(ui)
     }
 
     // AoWWorldMap.pas:578
-    public void Path2MouseDown(MouseButton button, ShiftStates shift, int X, int Y)
+    public void Path2MouseDown(MouseButton button, ShiftStates shift, int x, int y)
     {
         if (!Book.Visible)
         {
@@ -891,7 +891,7 @@ public sealed partial class WorldMap(UIContext ui) : UIModule(ui)
     }
 
     // AoWWorldMap.pas:590
-    public void Path3MouseDown(MouseButton button, ShiftStates shift, int X, int Y)
+    public void Path3MouseDown(MouseButton button, ShiftStates shift, int x, int y)
     {
         if (!Book.Visible)
         {
@@ -914,9 +914,9 @@ public sealed partial class WorldMap(UIContext ui) : UIModule(ui)
     }
 
     // AoWWorldMap.pas:611. Bound to the player pawn.
-    public void PPawnMouseDown(Image sender, MouseButton button, ShiftStates shift, int X, int Y)
+    public void PPawnMouseDown(Image sender, MouseButton button, ShiftStates shift, int x, int y)
     {
-        if (X > 20)
+        if (x > 20)
         {
             if (Campaign.State == 1)
             {
@@ -931,14 +931,14 @@ public sealed partial class WorldMap(UIContext ui) : UIModule(ui)
     }
 
     // AoWWorldMap.pas:611. Bound to the enemy pawn.
-    public void EPawnMouseDown(Image sender, MouseButton button, ShiftStates shift, int X, int Y) => sender.Handled = false;
+    public void EPawnMouseDown(Image sender, MouseButton button, ShiftStates shift, int x, int y) => sender.Handled = false;
 
     // AoWWorldMap.pas:624. Bound to the player pawn.
-    public void PPawnMouseMove(Image sender, ShiftStates shift, int X, int Y)
+    public void PPawnMouseMove(Image sender, ShiftStates shift, int x, int y)
     {
         string description = "";
         // { Original hit test uses X. }
-        if (X > 20)
+        if (x > 20)
         {
             if (Campaign.State == 1)
             {
@@ -950,11 +950,11 @@ public sealed partial class WorldMap(UIContext ui) : UIModule(ui)
     }
 
     // AoWWorldMap.pas:624. Bound to the enemy pawn.
-    public void EPawnMouseMove(Image sender, ShiftStates shift, int X, int Y)
+    public void EPawnMouseMove(Image sender, ShiftStates shift, int x, int y)
     {
         string description = "";
         // { Original hit test uses X. }
-        if (X > 20)
+        if (x > 20)
         {
             if (Campaign.State == 1)
             {
@@ -981,7 +981,7 @@ public sealed partial class WorldMap(UIContext ui) : UIModule(ui)
     }
 
     // AoWWorldMap.pas:643
-    public void Path1MouseMove(ShiftStates shift, int X, int Y)
+    public void Path1MouseMove(ShiftStates shift, int x, int y)
     {
         if (Campaign.State == 1)
         {
@@ -1001,7 +1001,7 @@ public sealed partial class WorldMap(UIContext ui) : UIModule(ui)
     }
 
     // AoWWorldMap.pas:661
-    public void Path2MouseMove(ShiftStates shift, int X, int Y)
+    public void Path2MouseMove(ShiftStates shift, int x, int y)
     {
         if (Campaign.State == 1)
         {
@@ -1021,7 +1021,7 @@ public sealed partial class WorldMap(UIContext ui) : UIModule(ui)
     }
 
     // AoWWorldMap.pas:679
-    public void Path3MouseMove(ShiftStates shift, int X, int Y)
+    public void Path3MouseMove(ShiftStates shift, int x, int y)
     {
         if (Campaign.State == 1)
         {
@@ -1041,7 +1041,7 @@ public sealed partial class WorldMap(UIContext ui) : UIModule(ui)
     }
 
     // AoWWorldMap.pas:697
-    public void WorldPnlMouseMove(ShiftStates shift, int X, int Y)
+    public void WorldPnlMouseMove(ShiftStates shift, int x, int y)
     {
         if (!_descriptionHandled)
         {
@@ -1102,8 +1102,8 @@ public sealed partial class WorldMap(UIContext ui) : UIModule(ui)
                 break;
             case 4:
                 Book.StartAnimation(0);
-                WorldMapCampaign campaign2 = Campaign;
-                campaign2.Page += 2;
+                WorldMapCampaign campaignForPageForward = Campaign;
+                campaignForPageForward.Page += 2;
                 UpdateCampaignState();
                 BookAction = 0;
                 break;
@@ -1119,8 +1119,8 @@ public sealed partial class WorldMap(UIContext ui) : UIModule(ui)
 
         if (BookStartButton.Visible != _bookStartVisible)
         {
-            Rect r = new(Book.WinLeft + BookStartButton.WinLeft, Book.WinTop + BookStartButton.WinTop, Book.WinLeft + BookStartButton.WinLeft + BookStartButton.WinWidth, Book.WinTop + BookStartButton.WinTop + BookStartButton.WinHeight);
-            UI.General.Manager.AddDrawRectangle(ref r, sender: Book);
+            Rect startButtonRectangle = new(Book.WinLeft + BookStartButton.WinLeft, Book.WinTop + BookStartButton.WinTop, Book.WinLeft + BookStartButton.WinLeft + BookStartButton.WinWidth, Book.WinTop + BookStartButton.WinTop + BookStartButton.WinHeight);
+            UI.General.Manager.AddDrawRectangle(ref startButtonRectangle, sender: Book);
             _bookStartVisible = BookStartButton.Visible;
         }
     }
@@ -1188,44 +1188,44 @@ public sealed partial class WorldMap(UIContext ui) : UIModule(ui)
     // AoWWorldMap.pas:806
     public void Ally1PnlPreDraw(LockedSurface surface)
     {
-        Rect r = new(InfoPanel.AbsoluteLeft + Ally1Frame.WinLeft, InfoPanel.AbsoluteTop + Ally1Frame.WinTop, InfoPanel.AbsoluteLeft + Ally1Frame.WinLeft + Ally1Frame.WinWidth, InfoPanel.AbsoluteTop + Ally1Frame.WinTop + Ally1Frame.WinHeight);
+        Rect faceRectangle = new(InfoPanel.AbsoluteLeft + Ally1Frame.WinLeft, InfoPanel.AbsoluteTop + Ally1Frame.WinTop, InfoPanel.AbsoluteLeft + Ally1Frame.WinLeft + Ally1Frame.WinWidth, InfoPanel.AbsoluteTop + Ally1Frame.WinTop + Ally1Frame.WinHeight);
         if (Campaign.RaceHistory.Count > 0)
         {
             int raceHistory = Campaign.RaceHistory[0];
             // Every race of the game set has a face.
-            UI.Engine.GamePack.RaceResources.GetRaceResource(raceHistory).GetFace()!.ShowStretched(r, lockedSurface: surface);
+            UI.Engine.GamePack.RaceResources.GetRaceResource(raceHistory).GetFace()!.ShowStretched(faceRectangle, lockedSurface: surface);
         }
     }
 
     // AoWWorldMap.pas:818
     public void Ally2PnlPreDraw(LockedSurface surface)
     {
-        Rect r = new(InfoPanel.AbsoluteLeft + Ally2Frame.WinLeft, InfoPanel.AbsoluteTop + Ally2Frame.WinTop, InfoPanel.AbsoluteLeft + Ally2Frame.WinLeft + Ally2Frame.WinWidth, InfoPanel.AbsoluteTop + Ally2Frame.WinTop + Ally2Frame.WinHeight);
+        Rect faceRectangle = new(InfoPanel.AbsoluteLeft + Ally2Frame.WinLeft, InfoPanel.AbsoluteTop + Ally2Frame.WinTop, InfoPanel.AbsoluteLeft + Ally2Frame.WinLeft + Ally2Frame.WinWidth, InfoPanel.AbsoluteTop + Ally2Frame.WinTop + Ally2Frame.WinHeight);
         if (Campaign.RaceHistory.Count > 1)
         {
             int raceHistory = Campaign.RaceHistory[1];
             // Every race of the game set has a face.
-            UI.Engine.GamePack.RaceResources.GetRaceResource(raceHistory).GetFace()!.ShowStretched(r, lockedSurface: surface);
+            UI.Engine.GamePack.RaceResources.GetRaceResource(raceHistory).GetFace()!.ShowStretched(faceRectangle, lockedSurface: surface);
         }
     }
 
     // AoWWorldMap.pas:830
     public void Ally3PnlPreDraw(LockedSurface surface)
     {
-        Rect r = new(InfoPanel.AbsoluteLeft + Ally3Frame.WinLeft, InfoPanel.AbsoluteTop + Ally3Frame.WinTop, InfoPanel.AbsoluteLeft + Ally3Frame.WinLeft + Ally3Frame.WinWidth, InfoPanel.AbsoluteTop + Ally3Frame.WinTop + Ally3Frame.WinHeight);
+        Rect faceRectangle = new(InfoPanel.AbsoluteLeft + Ally3Frame.WinLeft, InfoPanel.AbsoluteTop + Ally3Frame.WinTop, InfoPanel.AbsoluteLeft + Ally3Frame.WinLeft + Ally3Frame.WinWidth, InfoPanel.AbsoluteTop + Ally3Frame.WinTop + Ally3Frame.WinHeight);
         if (Campaign.RaceHistory.Count > 2)
         {
             int raceHistory = Campaign.RaceHistory[2];
             // Every race of the game set has a face.
-            UI.Engine.GamePack.RaceResources.GetRaceResource(raceHistory).GetFace()!.ShowStretched(r, lockedSurface: surface);
+            UI.Engine.GamePack.RaceResources.GetRaceResource(raceHistory).GetFace()!.ShowStretched(faceRectangle, lockedSurface: surface);
         }
     }
 
     // AoWWorldMap.pas:842
     public void HeroPnlPreDraw(LockedSurface surface)
     {
-        Rect r = new(InfoPanel.AbsoluteLeft + HeroFrame.WinLeft, InfoPanel.AbsoluteTop + HeroFrame.WinTop, InfoPanel.AbsoluteLeft + HeroFrame.WinLeft + HeroFrame.WinWidth, InfoPanel.AbsoluteTop + HeroFrame.WinTop + HeroFrame.WinHeight);
-        Campaign.TransferSettings.Leader?.ShowFace(r, lockedSurface: surface);
+        Rect faceRectangle = new(InfoPanel.AbsoluteLeft + HeroFrame.WinLeft, InfoPanel.AbsoluteTop + HeroFrame.WinTop, InfoPanel.AbsoluteLeft + HeroFrame.WinLeft + HeroFrame.WinWidth, InfoPanel.AbsoluteTop + HeroFrame.WinTop + HeroFrame.WinHeight);
+        Campaign.TransferSettings.Leader?.ShowFace(faceRectangle, lockedSurface: surface);
     }
 
     // AoWWorldMap.pas:854
@@ -1252,8 +1252,8 @@ public sealed partial class WorldMap(UIContext ui) : UIModule(ui)
             campaign.SelectNextScenario(campaign.Scenarios.IndexOfId(path));
             if (WorldMapCampaign.GetCampaignScenario(campaign, index: campaign.NextScenarioId).GetPath(3) == -1)
             {
-                int path2 = WorldMapCampaign.GetCampaignScenario(campaign, index: campaign.CurrentScenarioId).GetPath(3);
-                WorldMapCampaign.GetCampaignScenario(campaign, index: campaign.NextScenarioId).SetPath(3, value: path2);
+                int enemyPathId = WorldMapCampaign.GetCampaignScenario(campaign, index: campaign.CurrentScenarioId).GetPath(3);
+                WorldMapCampaign.GetCampaignScenario(campaign, index: campaign.NextScenarioId).SetPath(3, value: enemyPathId);
             }
         }
     }
@@ -1305,10 +1305,10 @@ public sealed partial class WorldMap(UIContext ui) : UIModule(ui)
         _ = AudioHost.SongPlayer.Stop(false);
         _ = RtlHost.Files.SetCurrentDirectory(dialog.UI.Engine.StartupDirectory);
         dialog.PlayCampaignSong();
-        WorldMapCampaign campaign2 = dialog.Campaign;
-        dialog.PlayerPawnImage.CurrentImage = campaign2.Faction + 7;
-        WorldMapCampaign campaign3 = dialog.Campaign;
-        dialog.EnemyPawnImage.CurrentImage = 8 - campaign3.Faction;
+        WorldMapCampaign playerPawnCampaign = dialog.Campaign;
+        dialog.PlayerPawnImage.CurrentImage = playerPawnCampaign.Faction + 7;
+        WorldMapCampaign enemyPawnCampaign = dialog.Campaign;
+        dialog.EnemyPawnImage.CurrentImage = 8 - enemyPawnCampaign.Faction;
         dialog.UpdateCampaignState();
     }
 }

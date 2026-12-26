@@ -20,7 +20,6 @@ namespace Aow.Game.Commands;
 // mode, unit IDs, selection, army sprite, moving/target player, target, destination, animate
 public class MoveArmyTokenEvent(CustomNode? owner) : MoveTokenEvent(owner)
 {
-
     public new const int ClassId = 135_424;
 
     public ArmyMoveModes Mode { get; protected set; }
@@ -46,9 +45,6 @@ public class MoveArmyTokenEvent(CustomNode? owner) : MoveTokenEvent(owner)
     private MapCoordinate Destination { get; set; }
 
     private bool _animate;
-
-    // MoveT.PAS:2066
-    public override void Dispose() => base.Dispose();
 
     // The game catches a failure of the move and goes on, so the army stops first. FinishMove then joins it with an
     // army of its player on the hex, or takes it from the hex of another army (deviations.md sections 182 and 220).

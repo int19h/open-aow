@@ -14,8 +14,3 @@ public readonly record struct CpuId(int Value) : IOptionalOriginalId<CpuId>
     public static CpuId? FromOriginal(int value) => value == NoneValue ? null : FromInt32(value);
     public override string ToString() => Value.ToString(CultureInfo.InvariantCulture);
 }
-
-public static class CpuIdExtensions
-{
-    public static int ToOriginal(this CpuId? cpu) => cpu?.Value ?? CpuId.NoneValue;
-}

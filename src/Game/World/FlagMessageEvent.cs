@@ -15,15 +15,11 @@ namespace Aow.Game.World;
 // HelpFileName, Message
 public class FlagMessageEvent(CustomNode? owner) : FlagEvent(owner)
 {
-
     // FlagEvents.pas:192
     public new const int ClassId = 132_461;
 
     private string _helpFileName = "";
     private readonly DelphiStringList _message = [];
-
-    // FlagEvents.pas:186
-    public override void Dispose() => base.Dispose();
 
     // FlagEvents.pas:197
     public override void PersistFields(IPersister persister)
@@ -59,7 +55,6 @@ public class FlagMessageEvent(CustomNode? owner) : FlagEvent(owner)
 
     public new class Resource(CustomNode? owner) : FlagEventResource(owner)
     {
-
         // FlagEvents.pas:218
         public new const int ClassId = 132_462;
 
@@ -70,6 +65,5 @@ public class FlagMessageEvent(CustomNode? owner) : FlagEvent(owner)
         public override string ResourceEditName() => AbilityRules.TranslateResourceString(GetEngine(), S: s_flagMessageEventText);
 
         private static readonly string s_flagMessageEventText = "Flag Message Event";
-
     }
 }

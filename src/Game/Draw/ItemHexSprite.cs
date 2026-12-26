@@ -13,7 +13,6 @@ namespace Aow.Game.Draw;
 // items, generation mode
 public partial class ItemHexSprite : SingleHexSprite, ITurnCycle
 {
-
     public new const int ClassId = 131_697;
 
     // Created with the sprite. Null after Dispose, for which a reader asks ItemsOrNull.
@@ -92,17 +91,11 @@ public partial class ItemHexSprite : SingleHexSprite, ITurnCycle
         Items.RegisterItems();
     }
 
-    // Army.PAS:5273
-    public override void Deactivate() => base.Deactivate();
-
     // Army.PAS:5260
     public override bool CanSelect(int pixelX, int pixelY) => Owner.FogCount != 0 || !GetEngine().StrategicMap.FogEnabled;
 
     // Army.PAS:5255
     public override string EditName() => AbilityRules.TranslateResourceString(GetEngine(), S: GameText.ItemBagText);
-
-    // Army.PAS:5297
-    public override bool CanPlace(MapContainer map, int hexX, int hexY, int hexLevel) => base.CanPlace(map, hexX, hexY, hexLevel);
 
     // Army.PAS:5228
     public void ItemsChanged(object sender)

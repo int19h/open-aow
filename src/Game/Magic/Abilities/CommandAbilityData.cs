@@ -11,7 +11,6 @@ namespace Aow.Game.Magic.Abilities;
 // (ability ID, commanded combat-unit IDs)
 public class CommandAbilityData(CustomNode? owner) : AbilityData(owner)
 {
-
     public new const int ClassId = 131_755;
 
     public AbilityId AbilityId { get; set; }
@@ -20,9 +19,6 @@ public class CommandAbilityData(CustomNode? owner) : AbilityData(owner)
 
     /// <summary>The stored default of <see cref="CommandedUnits"/>, 0 from the constructor.</summary>
     public byte CommandedUnitsDefault { get; set; }
-
-    // AoWAb.PAS:4954
-    public override void Dispose() => base.Dispose();
 
     // AoWAb.PAS:4967
     public override void PersistFields(IPersister persister)

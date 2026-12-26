@@ -138,7 +138,7 @@ public sealed partial class CampaignJoinDialog(UIContext ui) : UIModule(ui)
     }
 
     // AoWCampaignJoin.pas:71
-    public void CharGenPnlMouseDown(MouseButton button, ShiftStates shift, int X, int Y)
+    public void CharGenPnlMouseDown(MouseButton button, ShiftStates shift, int x, int y)
     {
         if (Stage == 0)
         {
@@ -149,8 +149,8 @@ public sealed partial class CampaignJoinDialog(UIContext ui) : UIModule(ui)
     // AoWCampaignJoin.pas:77
     public void DefaultFacePnlDraw(LockedSurface lockedSurface)
     {
-        Rect r = new(DefaultFacePanel.AbsoluteLeft + 1, DefaultFacePanel.AbsoluteTop + 1, DefaultFacePanel.AbsoluteLeft + DefaultFacePanel.WinWidth - 2, DefaultFacePanel.AbsoluteTop + DefaultFacePanel.WinHeight - 2);
-        Leader.ShowFace(r, lockedSurface);
+        Rect faceRectangle = new(DefaultFacePanel.AbsoluteLeft + 1, DefaultFacePanel.AbsoluteTop + 1, DefaultFacePanel.AbsoluteLeft + DefaultFacePanel.WinWidth - 2, DefaultFacePanel.AbsoluteTop + DefaultFacePanel.WinHeight - 2);
+        Leader.ShowFace(faceRectangle, lockedSurface);
     }
 
     // AoWCampaignJoin.pas:88
@@ -222,7 +222,7 @@ public sealed partial class CampaignJoinDialog(UIContext ui) : UIModule(ui)
     }
 
     // AoWCampaignJoin.pas:132
-    public void DefaultFacePnlMouseDown(int sender, int button, int shift, int X, int Y)
+    public void DefaultFacePnlMouseDown(int sender, int button, int shift, int x, int y)
     {
     }
 }

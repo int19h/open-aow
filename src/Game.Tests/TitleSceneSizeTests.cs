@@ -232,7 +232,7 @@ public sealed class TitleSceneSizeTests(ITestOutputHelper output)
             {
                 Step(form);
                 VideoDialog video = form.UI.VideoDialog;
-                video.SetSceneSize(video.DisplayWidth, H: video.DisplayHeight);
+                video.SetSceneSize(video.DisplayWidth, height: video.DisplayHeight);
                 VideoDialog.SetVideoMode(video, fullScreen: VideoDialog.ScreenMode.Game);
                 Step(form);
                 AssertSurface(form, expectedWidth: 1_920, expectedHeight: 1_080, label: "play before shrink");
@@ -255,7 +255,7 @@ public sealed class TitleSceneSizeTests(ITestOutputHelper output)
             {
                 Step(form);
                 VideoDialog video = form.UI.VideoDialog;
-                video.SetSceneSize(video.DisplayWidth, H: video.DisplayHeight);
+                video.SetSceneSize(video.DisplayWidth, height: video.DisplayHeight);
                 VideoDialog.SetVideoMode(video, fullScreen: VideoDialog.ScreenMode.Game);
                 Step(form);
                 displayHost.DesktopSize = (1_280, 720);
@@ -289,7 +289,7 @@ public sealed class TitleSceneSizeTests(ITestOutputHelper output)
                 AssertFittedDesktop(form, displayHost, desktopWidth: 1_920, desktopHeight: 1_080, label: "title after grow back");
                 Assert.Equal((1_920, 1_080), actual: (video.DisplayWidth, video.DisplayHeight));
 
-                video.SetSceneSize(video.DisplayWidth, H: video.DisplayHeight);
+                video.SetSceneSize(video.DisplayWidth, height: video.DisplayHeight);
                 VideoDialog.SetVideoMode(video, fullScreen: VideoDialog.ScreenMode.Game);
                 Step(form);
                 displayHost.DesktopSize = (1_280, 720);
@@ -330,7 +330,7 @@ public sealed class TitleSceneSizeTests(ITestOutputHelper output)
             {
                 Step(form);
                 VideoDialog video = form.UI.VideoDialog;
-                video.SetSceneSize(video.DisplayWidth, H: video.DisplayHeight);
+                video.SetSceneSize(video.DisplayWidth, height: video.DisplayHeight);
                 VideoDialog.SetVideoMode(video, fullScreen: VideoDialog.ScreenMode.Game);
                 Step(form);
                 ToggleFullScreen(form, displayHost, label: "round trip windowed");
@@ -513,7 +513,7 @@ public sealed class TitleSceneSizeTests(ITestOutputHelper output)
         // and leaves the title. The return has to mark the title again. A path that left the
         // play scene in place enters full screen at 1280 by 720 with the option on.
         VideoDialog video = form.UI.VideoDialog;
-        video.SetSceneSize(video.DisplayWidth, H: video.DisplayHeight);
+        video.SetSceneSize(video.DisplayWidth, height: video.DisplayHeight);
         VideoDialog.SetVideoMode(video, fullScreen: VideoDialog.ScreenMode.Game);
         form.UI.General.ReturnToTitle();
         Step(form);
@@ -554,7 +554,7 @@ public sealed class TitleSceneSizeTests(ITestOutputHelper output)
     {
         Step(form);
         VideoDialog video = form.UI.VideoDialog;
-        video.SetSceneSize(video.DisplayWidth, H: video.DisplayHeight);
+        video.SetSceneSize(video.DisplayWidth, height: video.DisplayHeight);
         VideoDialog.SetVideoMode(video, fullScreen: VideoDialog.ScreenMode.Game);
         Assert.Equal((1_280, 720), actual: (video.DisplayWidth, video.DisplayHeight));
         video.ShowModes();
@@ -589,7 +589,7 @@ public sealed class TitleSceneSizeTests(ITestOutputHelper output)
         Log(form, displayHost, label: "full screen title before the choice");
         AssertSurface(form, expectedWidth: 960, expectedHeight: 480, label: "full screen title before the choice");
         VideoDialog video = form.UI.VideoDialog;
-        video.SetSceneSize(video.DisplayWidth, H: video.DisplayHeight);
+        video.SetSceneSize(video.DisplayWidth, height: video.DisplayHeight);
         VideoDialog.SetVideoMode(video, fullScreen: VideoDialog.ScreenMode.Game);
         Step(form);
         Assert.Equal((1_280, 720), actual: (video.DisplayWidth, video.DisplayHeight));
@@ -821,7 +821,7 @@ public sealed class TitleSceneSizeTests(ITestOutputHelper output)
 
     private static void AssertLoss(MainForm form, HeadlessDisplayHost displayHost, int expectedWidth, int expectedHeight, bool allowSwitches)
     {
-        form.UI.VideoDialog.SetSceneSize(640, H: 480);
+        form.UI.VideoDialog.SetSceneSize(640, height: 480);
         VideoDialog.SetVideoMode(form.UI.VideoDialog, fullScreen: VideoDialog.ScreenMode.Title);
         form.UI.VideoDialog.ApplyMode();
         if (displayHost.Fullscreen && allowSwitches)
@@ -864,7 +864,7 @@ public sealed class TitleSceneSizeTests(ITestOutputHelper output)
         int origin = ((buttonImage.Width + sceneWidth) / 2) - 320;
         int x = origin + (120 * 2) + (buttonImage.Width / 2);
         int y = sceneTop + 400;
-        form.UI.TitleScene.WindowMouseMove(shift: default, X: x, Y: y);
+        form.UI.TitleScene.WindowMouseMove(shift: default, x: x, y: y);
         Assert.True(form.UI.TitleScene.HitTest() == 2, userMessage: $"hit {form.UI.TitleScene.HitTest()} at {x},{y} on {sceneWidth}");
     }
 

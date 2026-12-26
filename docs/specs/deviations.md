@@ -1779,17 +1779,17 @@ The level cap bounds the turn totals that come from a unit level, a spell level 
 | oracle, scenarios, frames | unaffected. They do not run PBEM hand-over |
 | persistence | unaffected for compared saves. The correct player receives the turn notices in PBEM play |
 
-## 103. Campaign exit saving checks the campaign file name (issue 524)
+## 103. A campaign exit chooses its save once (issues 524 and 714)
 
-**Original.** `PlayerControl.ExitGame` and `SaveGameOnExitCallback` test the strategic map extension when deciding whether a campaign already has a save name. A campaign map extension can hide an existing campaign save name and produce an unnecessary Save As prompt.
+**Original.** `ExitGame` and `SaveGameOnExitCallBack` (`PlayerC.PAS` 326 and 388) both test the extension of the strategic map. A campaign whose file name is set and whose map is not `.csm` saves that campaign file directly, and the question names it. A map of `.csm`, or a campaign with an empty file name, asks for a name. The direct save writes `Campaign.FileName` as it stands, and that name can be the campaign definition.
 
-**Port.** Both decisions test `Campaign.FileName` with `DocumentKind.CampaignMap`. The prompt also names that campaign file. No emulation branch exists because this is an exit-dialog path outside compared runs.
+**Port.** The question and the callback share one decision, stored before the question. A direct save is a campaign save (`.acg` or `.oacg`) that is not an external path. A definition (`.cam` or `.ocam`) asks for a name, and nothing is written over that file or beside it until the player names a save. An original `.acg` is written as the own sibling and the original file stays. A waiting save event receives the chosen name before any campaign write, so the callback writes that file and then leaves. A failed write warns and stays. Cancel stays. Answering No leaves without a write. A window close replaces a waiting exit. The earlier callback runs once with false. Both stored fields are cleared before that call, and the close is stored. The open question stays on the screen, and Yes saves and then runs the close. A second Exit or a second Load is refused, and the first answer runs once. The original called the waiting callback with false and left it set. On a network game the same rule applies while the multiplayer question is open. A close keeps that question. A second Exit or Load is refused. The original replaced the callback and asked again. An e-mail exit stores the continuation and runs it once. A good write runs it with true. A refusal or a cancel runs it with false. There is no emulation branch. This is an exit dialog outside compared runs.
 
 | layer | handling |
 |---|---|
-| product tests | `SessionOriginalBug524Tests.CampaignExitSaveChecksTheCampaignFileNameAtBothDecisions` pins the named prompt and the direct-save decision (deviations.md section 103) |
+| product tests | `SessionOriginalBug524Tests.CampaignExitSaveChecksTheCampaignFileNameAtBothDecisions` goes through the question, the save window and the next frame, and reads the written file and the exit. `Issue714ExitSaveTests` reads a definition that asks, a name chosen in the save window, and the own sibling of an original `.acg`. `Issue714SaveEventCallerTests` reads success, a refused write and cancel for the e-mail turn and for a lost connection. A lost connection leaves on cancel. `Issue714Fold1Tests` reads a refused second exit, a close that saves and then closes, an e-mail load that opens the chosen game, and an e-mail quit. `Issue714Fold1WindowTests` reads that close and that quit through `MainForm.CloseRequested` |
 | oracle, scenarios, frames | unaffected. They do not drive the exit dialog |
-| persistence | unaffected. The existing campaign save name selects the same save operation |
+| persistence | unaffected. A direct save still writes the campaign save the decision named. A definition is not a save file |
 
 ## 104. Canceling a connection save exits once (issue 524)
 
@@ -3248,6 +3248,30 @@ With `GateSwitches.EmulateOriginalBugs` each of these paths stays as the origina
 | product tests | `EventWindowBattle670Tests`: `AFailingScreenLeavesAsTheContinueButtonDoes` runs each kind of game of the first table with a first screen and with a results screen that fails, `AFailingScreenOfACampaignKeepsTheCampaignAndItsWins` the campaign, its start and its load, `AnEndThatFailsReturnsToTheTitle`, `ASecondReportOfTheDefeatDoesNothing`, `ATurnEndsWhenAWaitingCallbackFails`, `AFailingShowDropsTheOverlayOfTheWindowThatItClosed`, `AFailingDefeatScreenGivesTheScreenSizeBack`, and the clear, a second show and a fast battle. The defeat, the clear and the second show run with the switch on too. The network rows run without a second machine |
 | oracle, scenarios, frames | emulated. A compared run has no failing picture load and no callback that fails during a clear |
 | persistence | unaffected. The reference count is not stored |
+
+## 300. A load keeps the file it prepared (issue 715)
+
+**Original.** `OpenSelectedGame` (`AoWFileDialog.pas` 324) loads `FLastFileName`. The save click writes the name it just saved into that field (402) before the exit callback sets `DelayedEvent` to 2. The next frame then opens the file that was just saved.
+
+**Port.** The request to load is one value: the full path, the kind, the time stamp and the prepared object. `OpenSelectedGame` uses that path. Install, cancel and a close each use the request up once. `LastFileName` stays the name the player edited last. With no prepared request, `OpenSelectedGame` loads `LastFileName`, as a command-line open does. A direct save that never opens the window leaves `LastFileName` on the chosen load, and that load opens. There is no emulation branch. A compared run does not save through this window and then load.
+
+| layer | handling |
+|---|---|
+| product tests | `Issue715LoadAfterSaveTests` reads a scenario loaded after a scenario save, a campaign loaded after a scenario save, a scenario loaded after a campaign save, a direct save that never opens the window, and a deferred open with no prepared request |
+| oracle, scenarios, frames | unaffected. A compared run does not save through this window and then load |
+| persistence | unaffected. The prepared request is not a stored field. The file that opens is the one the player chose |
+
+## 301. A failed victory save still shows the results (issue 716)
+
+**Original.** `FinishScenario` (`Diplomacy.pas` 2415) writes the campaign save as its last step and has no handler. A failed write leaves the victory status set and never builds the results event or ends the other players. A later report of the same status does nothing. `RestartScenario` (2431) writes no file.
+
+**Port.** Only the victory write is caught. The catch writes a host log line with the exception before the warning. The other warnings that use this text do the same. The warning is the turn autosave text "Could not save %s" with the short name `GetAutoSaveFileName` returns. For a world-map campaign of faction 0 that name is the map name, an underscore, the translated Won and the campaign-save extension the host writes. A world-map campaign of any other faction uses a hyphen in that place. The short name is Valley-Won plus the extension when the map is Valley. The results event and the loss of each other playing player still run. `RestartScenario` still writes nothing. Section 240 still covers a results screen that fails after this write. There is no emulation branch. A failed disk is outside compared runs, and a successful write is unchanged.
+
+| layer | handling |
+|---|---|
+| product tests | `Issue716VictorySaveTests.AFailedVictorySaveStillShowsTheResults` refuses the write for turn play and for simultaneous play. It reads the warning "Could not save Valley_Won.oacg", one results event for the winner, and the other player's loss |
+| oracle, scenarios, frames | unaffected. A compared run writes the victory save |
+| persistence | unaffected. A successful victory save is the same file. A failed write leaves the previous campaign file in place |
 
 ## 310. The phone asks once which start to run (issue 722)
 

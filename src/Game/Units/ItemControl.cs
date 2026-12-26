@@ -4,14 +4,12 @@ using Aow.Engine.Collections;
 using Aow.Engine.Nodes;
 using Aow.Formats.Tree;
 using Aow.Game.Magic.Abilities;
-using Aow.Rtl;
 
 namespace Aow.Game.Units;
 
 // items, change events, update lock, item change events, last ID, status
 public sealed class ItemControl(CustomNode? owner) : EngineObject(owner)
 {
-
     private readonly List<Item> _items = [];
 
     public event EventHandler? Changed;
@@ -235,62 +233,6 @@ public sealed class ItemControl(CustomNode? owner) : EngineObject(owner)
         }
 
         Item? result = list.Count != 0 ? list[list.PickWeightedIndex(weight: offer => offer.Availability, bonus: 1, generator: GetEngine().Random)].Item : null;
-        return result;
-    }
-
-    // Army.PAS:4826
-    public int GenerateItems(ItemTypes types, CustomNode owner, int budget)
-    {
-        int result = 0;
-        List<ItemOffer> list = [];
-        Item item;
-        for (int i = 0, last = GetCount() - 1; i <= last; i++)
-        {
-            item = _items[i];
-            if (types.Contains(item.ItemType.ToFlag()) && !item.IsSpawned)
-            {
-                list.Add(new ItemOffer(item, Availability: (int)item.Availability));
-            }
-        }
-
-        DelphiRandomGenerator generator = GetEngine().Random;
-        bool done = false;
-        while (!done && list.Count != 0)
-        {
-            Item? candidate = list[list.PickWeightedIndex(weight: offer => offer.Availability, bonus: 1, generator: generator)].Item;
-            int itemValue = candidate.ObtainValue;
-            if (itemValue > budget)
-            {
-                int attempts = 10;
-                int difference = Math.Abs(itemValue - budget);
-                do
-                {
-                    item = list[list.PickWeightedIndex(weight: offer => offer.Availability, bonus: 1, generator: generator)].Item;
-                    int distance = Math.Abs(item.ObtainValue - budget);
-                    if (distance < difference)
-                    {
-                        difference = distance;
-                        candidate = item;
-                    }
-
-                    attempts -= 1;
-                }
-                while (!(attempts == 0));
-                if (budget < difference)
-                {
-                    candidate = null;
-                    done = true;
-                }
-            }
-
-            if (candidate is not null)
-            {
-                candidate.SetOwner(owner);
-                list.RemoveAt(list.FindIndex(offer => ReferenceEquals(offer.Item, candidate)));
-                budget -= candidate.ObtainValue;
-                result += 1;
-            }
-        }
         return result;
     }
 

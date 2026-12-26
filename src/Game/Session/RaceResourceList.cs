@@ -24,17 +24,5 @@ public sealed class RaceResourceList : ResourceCollection, IChildList<RaceResour
     /// <summary>The resource of the race, or null when the game set has none.</summary>
     public RaceResource? FindRaceResource(int index) => GetRaceResource(index);
 
-    // PlayerC.PAS:1903
-    public int GetMaxRaceIndex()
-    {
-        int result = Count - 1;
-        while (result > 0 && GetChild(result) is null)
-        {
-            result -= 1;
-        }
-
-        return result;
-    }
-
     System.Collections.IEnumerator System.Collections.IEnumerable.GetEnumerator() => ((IEnumerable<RaceResource>)this).GetEnumerator();
 }

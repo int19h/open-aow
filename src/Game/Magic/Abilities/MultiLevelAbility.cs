@@ -13,9 +13,6 @@ public class MultiLevelAbility(CustomNode? owner, EngineObject holder, AbilityId
     /// <summary>The skill points each level costs, by level. A level without a stored cost costs 0.</summary>
     public List<int> LevelCosts { get; } = [];
 
-    // AoWAb.PAS:255
-    public override void Dispose() => base.Dispose();
-
     // AoWAb.PAS:322
     public virtual string GetLevelName(int level) => $"Unknown {level.ToString(CultureInfo.InvariantCulture)}";
 

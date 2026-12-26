@@ -23,12 +23,4 @@ public static class AIMoveExecutorUnitStatusConversions
         /// <summary>The flag of the value. A value outside the members' ordinals has no flag, as it is in no Delphi set.</summary>
         public AIMoveExecutorUnitStatuses ToFlag() => (int)status is >= 0 and <= 6 ? (AIMoveExecutorUnitStatuses)(1U << (int)status) : AIMoveExecutorUnitStatuses.None;
     }
-
-    extension(AIMoveExecutorUnitStatuses statuses)
-    {
-        /// <summary>The member of a value that holds exactly one member.</summary>
-        public AIMoveExecutorUnitStatus ToAIMoveExecutorUnitStatus() => System.Numerics.BitOperations.IsPow2((uint)statuses)
-            ? (AIMoveExecutorUnitStatus)System.Numerics.BitOperations.TrailingZeroCount((uint)statuses)
-            : throw new ArgumentOutOfRangeException(paramName: nameof(statuses), message: "The value does not hold exactly one member.");
-    }
 }

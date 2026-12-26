@@ -76,8 +76,8 @@ public sealed partial class RealmWindow(UIContext ui) : UIModule(ui)
         NetIncomeLabel.Text = (playerIncome.Income - upkeep).ToString(CultureInfo.InvariantCulture);
         Player? player = strategicMap.Players.GetPlayers(strategicMap.SeatedPlayer);
         IncomeLabel.Text = player.Income.ToString(CultureInfo.InvariantCulture);
-        int upkeep2 = strategicMap.Players.GetPlayers(strategicMap.SeatedPlayer).GetUpkeep();
-        UpkeepLabel.Text = upkeep2.ToString(CultureInfo.InvariantCulture);
+        int upkeepForLabel = strategicMap.Players.GetPlayers(strategicMap.SeatedPlayer).GetUpkeep();
+        UpkeepLabel.Text = upkeepForLabel.ToString(CultureInfo.InvariantCulture);
         IncomeMemo.Items.Clear();
         IncomeValueMemo.Items.Clear();
         UpkeepValueMemo.Items.Clear();
@@ -146,20 +146,20 @@ public sealed partial class RealmWindow(UIContext ui) : UIModule(ui)
             PlayerStructure structure = strategicMap.Players.GetPlayers(strategicMap.SeatedPlayer).Structures.GetStructure(i);
             if (structure is City found)
             {
-                City c = found;
-                string name = c.GetName();
-                _ = CityNameList.Items.AddObject(name, item: c);
-                string raceNamesPlural = UI.Engine.TranslateResourceString(GameTables.RaceNamesPluralTexts[c.Race]);
+                City city = found;
+                string name = city.GetName();
+                _ = CityNameList.Items.AddObject(name, item: city);
+                string raceNamesPlural = UI.Engine.TranslateResourceString(GameTables.RaceNamesPluralTexts[city.Race]);
                 _ = CityRaceList.Items.Add(raceNamesPlural);
-                _ = CityIncomeList.Items.Add(c.Income.ToString(CultureInfo.InvariantCulture));
-                _ = CityLevelList.Items.Add(c.UpgradeLevel.ToString(CultureInfo.InvariantCulture));
-                _ = c.WallType switch
+                _ = CityIncomeList.Items.Add(city.Income.ToString(CultureInfo.InvariantCulture));
+                _ = CityLevelList.Items.Add(city.UpgradeLevel.ToString(CultureInfo.InvariantCulture));
+                _ = city.WallType switch
                 {
                     1 => CityWallList.Items.Add("1"),
                     2 => CityWallList.Items.Add("2"),
                     _ => CityWallList.Items.Add("-"),
                 };
-                _ = c.GetCivilStatus() switch
+                _ = city.GetCivilStatus() switch
                 {
                     City.CivilStatus.Unrest => CityMoraleList.Items.Add("1"),
                     City.CivilStatus.Stable => CityMoraleList.Items.Add("2"),
@@ -168,7 +168,7 @@ public sealed partial class RealmWindow(UIContext ui) : UIModule(ui)
                     City.CivilStatus.Unruly or City.CivilStatus.Oppressed or City.CivilStatus.Slavery or _ => CityMoraleList.Items.Add("-"),
                 };
                 StrategicMap engineStrategicMap = UI.Engine.StrategicMap;
-                _ = ((int)engineStrategicMap.Races.GetRace(c.Race).GetPlayerRelation(engineStrategicMap.SeatedPlayer) & 0b0111_1111) switch
+                _ = ((int)engineStrategicMap.Races.GetRace(city.Race).GetPlayerRelation(engineStrategicMap.SeatedPlayer) & 0b0111_1111) switch
                 {
                     0 => CityRelationList.Items.Add("0"),
                     1 => CityRelationList.Items.Add("1"),
@@ -177,11 +177,11 @@ public sealed partial class RealmWindow(UIContext ui) : UIModule(ui)
                     4 => CityRelationList.Items.Add("4"),
                     _ => CityRelationList.Items.Add("-"),
                 };
-                ProductionOrder? activeOrder = c.ActiveOrder;
-                _ = CityActionList.Items.Add(activeOrder != null ? activeOrder.RealmActivity(c) : "-");
+                ProductionOrder? activeOrder = city.ActiveOrder;
+                _ = CityActionList.Items.Add(activeOrder != null ? activeOrder.RealmActivity(city) : "-");
 
                 _ = CityEnchantmentList.Items.Add("-");
-                int size = c.Size;
+                int size = city.Size;
                 _ = CitySizeList.Items.Add(size.ToString(CultureInfo.InvariantCulture));
             }
         }
@@ -217,14 +217,14 @@ public sealed partial class RealmWindow(UIContext ui) : UIModule(ui)
             for (int j = 0, lastJ = UI.Engine.StrategicMap.Players.GetPlayers(UI.Engine.StrategicMap.SeatedPlayer).Armies.GetArmy(i).Units.Count - 1; j <= lastJ; j++)
             {
                 StrategicMap strategicMap = UI.Engine.StrategicMap;
-                Troop? u = strategicMap.Players.GetPlayers(strategicMap.SeatedPlayer).Armies.GetArmy(i).Units.GetUnit(j);
-                if (u is Hero hero)
+                Troop? unit = strategicMap.Players.GetPlayers(strategicMap.SeatedPlayer).Armies.GetArmy(i).Units.GetUnit(j);
+                if (unit is Hero hero)
                 {
                     Army army = strategicMap.Players.GetPlayers(strategicMap.SeatedPlayer).Armies.GetArmy(i);
-                    string name = u.GetName();
+                    string name = unit.GetName();
                     _ = HeroNameList.Items.AddObject(name, item: army);
-                    int hitPoints = u.GetHitPoints();
-                    int hits = u.GetHits();
+                    int hitPoints = unit.GetHitPoints();
+                    int hits = unit.GetHits();
                     _ = HeroHealthList.Items.AddObject($"{hitPoints.ToString(CultureInfo.InvariantCulture)}/{hits.ToString(CultureInfo.InvariantCulture)}", item: hero);
                     int level = hero.GetLevel();
                     _ = HeroLevelList.Items.Add(level.ToString(CultureInfo.InvariantCulture));
@@ -302,22 +302,22 @@ public sealed partial class RealmWindow(UIContext ui) : UIModule(ui)
                 return;
             }
 
-            Troop? u = strategicMap.Players.GetPlayers(strategicMap.SeatedPlayer).Armies.GetArmy(drawItem).Units.GetUnit(column);
-            if ((int)u.GetAlignment() < UI.Graphics.UnitBackgrounds.Count)
+            Troop? unit = strategicMap.Players.GetPlayers(strategicMap.SeatedPlayer).Armies.GetArmy(drawItem).Units.GetUnit(column);
+            if ((int)unit.GetAlignment() < UI.Graphics.UnitBackgrounds.Count)
             {
-                Units.Alignment alignment = u.GetAlignment();
+                Units.Alignment alignment = unit.GetAlignment();
                 LibraryImage? unitBackground = ImageDraw.Required(UI.Graphics.UnitBackgrounds, index: (int)alignment);
                 unitBackground.ShowClipped(drawRectangle.Left - ((unitBackground.Width - (drawRectangle.Right - drawRectangle.Left)) / 2), drawRectangle.Top - ((unitBackground.Height - (drawRectangle.Bottom - drawRectangle.Top - 10)) / 2), lockedSurface);
             }
 
             // Every unit of the game set has a preview picture.
-            LibraryImage previewImage = u.GetPreviewImage()!;
-            LibraryImage uPreviewImage = u.GetPreviewImage()!;
-            _ = u.Show(drawRectangle.Left - ((uPreviewImage.Width - (drawRectangle.Right - drawRectangle.Left)) / 2), drawRectangle.Top - ((previewImage.Height - (Unit1List.ItemHeight - 10)) / 2), lockedSurface, info: UI.General.UnitShowInfo);
+            LibraryImage previewImage = unit.GetPreviewImage()!;
+            LibraryImage uPreviewImage = unit.GetPreviewImage()!;
+            _ = unit.Show(drawRectangle.Left - ((uPreviewImage.Width - (drawRectangle.Right - drawRectangle.Left)) / 2), drawRectangle.Top - ((previewImage.Height - (Unit1List.ItemHeight - 10)) / 2), lockedSurface, info: UI.General.UnitShowInfo);
             Gauge gauge = UnitGauge;
             gauge.Visible = true;
-            gauge.Max = u.GetHits();
-            gauge.Position = u.GetHitPoints();
+            gauge.Max = unit.GetHits();
+            gauge.Position = unit.GetHitPoints();
             gauge.WinLeft = drawRectangle.Left - PartyListPanel.AbsoluteLeft + 5;
             gauge.WinWidth = drawRectangle.Right - drawRectangle.Left - 10;
             gauge.WinTop = drawRectangle.Top + Unit1List.ItemHeight - PartyListPanel.AbsoluteTop - 9;
@@ -423,7 +423,7 @@ public sealed partial class RealmWindow(UIContext ui) : UIModule(ui)
     }
 
     // AoWRealm.pas:457
-    public void CityListMouseDown(ListBox sender, MouseButton button, ShiftStates shift, int X, int Y)
+    public void CityListMouseDown(ListBox sender, MouseButton button, ShiftStates shift, int mouseX, int mouseY)
     {
         if (button == MouseButton.Right && sender.Selected != -1)
         {
@@ -486,7 +486,7 @@ public sealed partial class RealmWindow(UIContext ui) : UIModule(ui)
     }
 
     // AoWRealm.pas:501
-    public void PlacesListMouseDown(ListBox sender, MouseButton button, ShiftStates shift, int X, int Y)
+    public void PlacesListMouseDown(ListBox sender, MouseButton button, ShiftStates shift, int mouseX, int mouseY)
     {
         if (button == MouseButton.Right && sender.Selected != -1)
         {
@@ -523,7 +523,7 @@ public sealed partial class RealmWindow(UIContext ui) : UIModule(ui)
     }
 
     // AoWRealm.pas:522
-    public void HeroListMouseDown(ListBox sender, MouseButton button, ShiftStates shift, int X, int Y)
+    public void HeroListMouseDown(ListBox sender, MouseButton button, ShiftStates shift, int mouseX, int mouseY)
     {
         ListBox list = sender;
         if (list.Selected != -1)
@@ -561,21 +561,21 @@ public sealed partial class RealmWindow(UIContext ui) : UIModule(ui)
     }
 
     // AoWRealm.pas:549
-    public void T2LevelLBDoubleClick()
+    public void CityLevelListDoubleClick()
     {
         UI.RealmWindow.UpdateOverview();
         UI.RealmWindow.Window.Visible = true;
     }
 
     // AoWRealm.pas:555
-    public void T2WallLBDoubleClick()
+    public void CityWallListDoubleClick()
     {
         UI.RealmWindow.UpdateOverview();
         UI.RealmWindow.Window.Visible = true;
     }
 
     // AoWRealm.pas:561
-    public void T2RaceLBDoubleClick()
+    public void CityRaceListDoubleClick()
     {
         UI.RealmWindow.UpdateOverview();
         UI.RealmWindow.Window.Visible = true;
@@ -594,7 +594,7 @@ public sealed partial class RealmWindow(UIContext ui) : UIModule(ui)
     }
 
     // AoWRealm.pas:577
-    public void T2ActLBDoubleClick()
+    public void CityActionListDoubleClick()
     {
         UI.RealmWindow.UpdateOverview();
         UI.RealmWindow.Window.Visible = true;
@@ -858,10 +858,10 @@ public sealed partial class RealmWindow(UIContext ui) : UIModule(ui)
         {
             // Each row keeps the object that it shows.
             Hero hero = HeroHealthList.Items.Objects[index << 0]!;
-            Rect r = new(HeroHeroInfoPanel.AbsoluteLeft + 1, HeroHeroInfoPanel.AbsoluteTop + 1, HeroHeroInfoPanel.AbsoluteLeft + HeroHeroInfoPanel.WinWidth - 1, HeroHeroInfoPanel.AbsoluteTop + HeroHeroInfoPanel.WinHeight - 1);
+            Rect faceRectangle = new(HeroHeroInfoPanel.AbsoluteLeft + 1, HeroHeroInfoPanel.AbsoluteTop + 1, HeroHeroInfoPanel.AbsoluteLeft + HeroHeroInfoPanel.WinWidth - 1, HeroHeroInfoPanel.AbsoluteTop + HeroHeroInfoPanel.WinHeight - 1);
             if (hero.GetFace() is not null)
             {
-                hero.ShowFace(r, lockedSurface);
+                hero.ShowFace(faceRectangle, lockedSurface);
             }
         }
     }
@@ -993,101 +993,101 @@ public sealed partial class RealmWindow(UIContext ui) : UIModule(ui)
 
     private int BuildersGuildIncome(PlayerId? player)
     {
-        int number;
+        int income;
         StrategicMap? strategicMap = UI.Engine.StrategicMapOrNull;
         if (strategicMap is not null)
         {
             Player? players = strategicMap.Players.GetPlayers(player);
-            number = 0;
-            int i = 0;
-            for (int number2 = players.Structures.Count - 1; i <= number2; i++)
+            income = 0;
+            int structureIndex = 0;
+            for (int lastStructureIndex = players.Structures.Count - 1; structureIndex <= lastStructureIndex; structureIndex++)
             {
-                PlayerStructure structure = players.Structures.GetStructure(i);
+                PlayerStructure structure = players.Structures.GetStructure(structureIndex);
                 if (structure.EngineClass.ClassId == BuildersGuild.ClassId && structure.Player == player)
                 {
-                    number += structure.GetIncome();
+                    income += structure.GetIncome();
                 }
             }
         }
         else
         {
-            number = -1;
+            income = -1;
         }
-        return number;
+        return income;
     }
 
     private int CityIncome(PlayerId? player)
     {
-        int number;
+        int income;
         StrategicMap? strategicMap = UI.Engine.StrategicMapOrNull;
         if (strategicMap is not null)
         {
             Player? players = strategicMap.Players.GetPlayers(player);
-            number = 0;
-            int i = 0;
-            for (int number2 = players.Structures.Count - 1; i <= number2; i++)
+            income = 0;
+            int structureIndex = 0;
+            for (int lastStructureIndex = players.Structures.Count - 1; structureIndex <= lastStructureIndex; structureIndex++)
             {
-                PlayerStructure structure = players.Structures.GetStructure(i);
+                PlayerStructure structure = players.Structures.GetStructure(structureIndex);
                 if (structure.EngineClass.ClassId == City.ClassId && structure.Player == player)
                 {
-                    number += structure.GetIncome();
+                    income += structure.GetIncome();
                 }
             }
         }
         else
         {
-            number = -1;
+            income = -1;
         }
-        return number;
+        return income;
     }
 
     private int FarmIncome(PlayerId? player)
     {
-        int number;
+        int income;
         StrategicMap? strategicMap = UI.Engine.StrategicMapOrNull;
         if (strategicMap is not null)
         {
             Player? players = strategicMap.Players.GetPlayers(player);
-            number = 0;
-            int i = 0;
-            for (int number2 = players.Structures.Count - 1; i <= number2; i++)
+            income = 0;
+            int structureIndex = 0;
+            for (int lastStructureIndex = players.Structures.Count - 1; structureIndex <= lastStructureIndex; structureIndex++)
             {
-                PlayerStructure structure = players.Structures.GetStructure(i);
+                PlayerStructure structure = players.Structures.GetStructure(structureIndex);
                 if (structure.EngineClass.ClassId == Farm.ClassId && structure.Player == player)
                 {
-                    number += structure.GetIncome();
+                    income += structure.GetIncome();
                 }
             }
         }
         else
         {
-            number = -1;
+            income = -1;
         }
-        return number;
+        return income;
     }
 
     private int MineIncome(PlayerId? player)
     {
-        int number;
+        int income;
         StrategicMap? strategicMap = UI.Engine.StrategicMapOrNull;
         if (strategicMap is not null)
         {
             Player? players = strategicMap.Players.GetPlayers(player);
-            number = 0;
-            int i = 0;
-            for (int number2 = players.Structures.Count - 1; i <= number2; i++)
+            income = 0;
+            int structureIndex = 0;
+            for (int lastStructureIndex = players.Structures.Count - 1; structureIndex <= lastStructureIndex; structureIndex++)
             {
-                PlayerStructure structure = players.Structures.GetStructure(i);
+                PlayerStructure structure = players.Structures.GetStructure(structureIndex);
                 if (structure.EngineClass.ClassId == Mine.ClassId && structure.Player == player)
                 {
-                    number += structure.GetIncome();
+                    income += structure.GetIncome();
                 }
             }
         }
         else
         {
-            number = -1;
+            income = -1;
         }
-        return number;
+        return income;
     }
 }

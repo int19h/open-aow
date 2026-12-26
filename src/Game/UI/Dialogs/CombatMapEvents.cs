@@ -48,33 +48,33 @@ public sealed partial class CombatMapEvents(UIContext ui) : UIModule(ui)
         Rect mapRectangle = UI.MapWindow.MapRectangle;
         mapRectangle.Left = UI.MapWindow.MainWindow.Alignment.LeftOffset;
         UI.MapWindow.MapRectangle = mapRectangle;
-        Rect mapRectangle2 = UI.MapWindow.MapRectangle;
-        mapRectangle2.Top = UI.MapWindow.MainWindow.Alignment.TopOffset;
-        UI.MapWindow.MapRectangle = mapRectangle2;
+        Rect mapRectangleTop = UI.MapWindow.MapRectangle;
+        mapRectangleTop.Top = UI.MapWindow.MainWindow.Alignment.TopOffset;
+        UI.MapWindow.MapRectangle = mapRectangleTop;
         if (UI.MapWindow.MapAlignWidth == AlignWidth.Both)
         {
-            Rect mapRectangle3 = UI.MapWindow.MapRectangle;
-            mapRectangle3.Right = UI.MapWindow.MainWindow.Alignment.RightOffset;
-            UI.MapWindow.MapRectangle = mapRectangle3;
+            Rect mapRectangleRight = UI.MapWindow.MapRectangle;
+            mapRectangleRight.Right = UI.MapWindow.MainWindow.Alignment.RightOffset;
+            UI.MapWindow.MapRectangle = mapRectangleRight;
         }
         else
         {
-            Rect mapRectangle4 = UI.MapWindow.MapRectangle;
-            mapRectangle4.Right = UI.MapWindow.MainWindow.WinWidth;
-            UI.MapWindow.MapRectangle = mapRectangle4;
+            Rect mapRectangleRight = UI.MapWindow.MapRectangle;
+            mapRectangleRight.Right = UI.MapWindow.MainWindow.WinWidth;
+            UI.MapWindow.MapRectangle = mapRectangleRight;
         }
 
         if (UI.MapWindow.MapAlignHeight == AlignHeight.Both)
         {
-            Rect mapRectangle5 = UI.MapWindow.MapRectangle;
-            mapRectangle5.Bottom = UI.MapWindow.MainWindow.Alignment.BottomOffset;
-            UI.MapWindow.MapRectangle = mapRectangle5;
+            Rect mapRectangleBottom = UI.MapWindow.MapRectangle;
+            mapRectangleBottom.Bottom = UI.MapWindow.MainWindow.Alignment.BottomOffset;
+            UI.MapWindow.MapRectangle = mapRectangleBottom;
         }
         else
         {
-            Rect mapRectangle6 = UI.MapWindow.MapRectangle;
-            mapRectangle6.Bottom = UI.MapWindow.MainWindow.WinHeight;
-            UI.MapWindow.MapRectangle = mapRectangle6;
+            Rect mapRectangleBottom = UI.MapWindow.MapRectangle;
+            mapRectangleBottom.Bottom = UI.MapWindow.MainWindow.WinHeight;
+            UI.MapWindow.MapRectangle = mapRectangleBottom;
         }
 
         UI.MapWindow.MainWindow.Alignment.LeftOffset = UI.MapWindow.WorldRectangle.Left;
@@ -117,7 +117,7 @@ public sealed partial class CombatMapEvents(UIContext ui) : UIModule(ui)
     }
 
     // aowTCMapEvents.pas:169
-    public void CombatMapMapChanged(in MapChangedInfo R) => UI.CombatScanner.Scanner.DrawMap(R.Bounds.Left - 8, R.Bounds.Top - 6, R.Bounds.Right - R.Bounds.Left, R.Bounds.Bottom - R.Bounds.Top);
+    public void CombatMapMapChanged(in MapChangedInfo mapChangedInfo) => UI.CombatScanner.Scanner.DrawMap(mapChangedInfo.Bounds.Left - 8, mapChangedInfo.Bounds.Top - 6, mapChangedInfo.Bounds.Right - mapChangedInfo.Bounds.Left, mapChangedInfo.Bounds.Bottom - mapChangedInfo.Bounds.Top);
 
     // aowTCMapEvents.pas:174
     public void CombatMapMouseOverTarget(HexSprite? hexSprite)
@@ -130,27 +130,27 @@ public sealed partial class CombatMapEvents(UIContext ui) : UIModule(ui)
             {
                 if (hexSprite is TacticalBattleUnitHexSprite unitHexSprite)
                 {
-                    Troop? u = unitHexSprite.Unit.Troop;
-                    string name = u.GetName();
+                    Troop? targetUnit = unitHexSprite.Unit.Troop;
+                    string name = targetUnit.GetName();
                     UI.CombatUnitInfo.TargetUnitLabel.Text = name;
-                    int hitPoints = u.GetHitPoints();
-                    int hits = u.GetHits();
+                    int hitPoints = targetUnit.GetHitPoints();
+                    int hits = targetUnit.GetHits();
                     UI.CombatUnitInfo.TargetHitsLabel.Text = $"{hitPoints.ToString(CultureInfo.InvariantCulture)}/{hits.ToString(CultureInfo.InvariantCulture)}";
-                    int movePoints = u.GetMovePoints();
-                    int moves = u.Moves;
+                    int movePoints = targetUnit.GetMovePoints();
+                    int moves = targetUnit.Moves;
                     UI.CombatUnitInfo.TargetMovesLabel.Text = $"{movePoints.ToString(CultureInfo.InvariantCulture)}/{moves.ToString(CultureInfo.InvariantCulture)}";
-                    int attack = u.GetAttack();
+                    int attack = targetUnit.GetAttack();
                     UI.CombatUnitInfo.TargetAttackLabel.Text = attack.ToString(CultureInfo.InvariantCulture);
-                    int damage = u.GetDamage();
+                    int damage = targetUnit.GetDamage();
                     UI.CombatUnitInfo.TargetDamageLabel.Text = damage.ToString(CultureInfo.InvariantCulture);
-                    int defense = u.GetDefense();
+                    int defense = targetUnit.GetDefense();
                     UI.CombatUnitInfo.TargetDefenseLabel.Text = defense.ToString(CultureInfo.InvariantCulture);
-                    int resistance = u.GetResistance();
+                    int resistance = targetUnit.GetResistance();
                     UI.CombatUnitInfo.TargetResistanceLabel.Text = resistance.ToString(CultureInfo.InvariantCulture);
-                    MoveTypes moveTypes = u.GetMoveTypes();
-                    int moveTypesToInt32 = UI.General.MoveTypesToInt32(moveTypes);
-                    UI.CombatUnitInfo.TargetMovesIcon.SetCurrent(moveTypesToInt32);
-                    u.ListAbilities(UI.CombatUnitInfo.TargetAbilityList.Items);
+                    MoveTypes moveTypes = targetUnit.GetMoveTypes();
+                    int moveIconIndex = UI.General.MoveTypesToInt32(moveTypes);
+                    UI.CombatUnitInfo.TargetMovesIcon.SetCurrent(moveIconIndex);
+                    targetUnit.ListAbilities(UI.CombatUnitInfo.TargetAbilityList.Items);
                 }
             }
         }
@@ -265,9 +265,9 @@ public sealed partial class CombatMapEvents(UIContext ui) : UIModule(ui)
             }
             else
             {
-                Panel unitFrame2 = window.UnitFramePanel;
-                unitFrame2.Alignment.TopOffset = 0;
-                unitFrame2.WinHeight = 61;
+                Panel unitFrame = window.UnitFramePanel;
+                unitFrame.Alignment.TopOffset = 0;
+                unitFrame.WinHeight = 61;
             }
             window.UnitFramePanel.Aligned = false;
             if (fTroop is not null)
@@ -291,8 +291,8 @@ public sealed partial class CombatMapEvents(UIContext ui) : UIModule(ui)
                     int resistance = fTroop.GetResistance();
                     window.UnitResistanceLabel.Text = resistance.ToString(CultureInfo.InvariantCulture);
                     MoveTypes moveTypes = fTroop.GetMoveTypes();
-                    int current = window.UI.General.MoveTypesToInt32(moveTypes);
-                    window.UnitMovesIcon.SetCurrent(current);
+                    int moveIconIndex = window.UI.General.MoveTypesToInt32(moveTypes);
+                    window.UnitMovesIcon.SetCurrent(moveIconIndex);
                     window.UI.General.CombatUnit.ListAbilities((DelphiStringCollection)(object)window.UnitAbilityList.Items, types: null, sources: null);
                     window.UnitAbilityList.Selected = -1;
                     window.UnitAbilityList.HoverItem = -1;
@@ -313,57 +313,57 @@ public sealed partial class CombatMapEvents(UIContext ui) : UIModule(ui)
                     window.AbilityStatisticsList.Items.Clear();
                     if (info.DamageTypes.Contains(DamageTypes.Fire))
                     {
-                        string text = window.UI.Engine.TranslateResourceString(GameTables.FireText);
-                        string text2 = window.UI.Engine.TranslateResourceString(s_damageText);
-                        _ = window.AbilityStatisticsList.Items.Add($"{text} {text2}");
+                        string fireText = window.UI.Engine.TranslateResourceString(GameTables.FireText);
+                        string damageWord = window.UI.Engine.TranslateResourceString(s_damageText);
+                        _ = window.AbilityStatisticsList.Items.Add($"{fireText} {damageWord}");
                     }
                     if (info.DamageTypes.Contains(DamageTypes.Cold))
                     {
-                        string text3 = window.UI.Engine.TranslateResourceString(GameText.ColdText);
-                        string text4 = window.UI.Engine.TranslateResourceString(s_damageText);
-                        _ = window.AbilityStatisticsList.Items.Add($"{text3} {text4}");
+                        string coldText = window.UI.Engine.TranslateResourceString(GameText.ColdText);
+                        string damageWord = window.UI.Engine.TranslateResourceString(s_damageText);
+                        _ = window.AbilityStatisticsList.Items.Add($"{coldText} {damageWord}");
                     }
                     if (info.DamageTypes.Contains(DamageTypes.Lightning))
                     {
-                        string text5 = window.UI.Engine.TranslateResourceString(GameText.LightningText);
-                        string text6 = window.UI.Engine.TranslateResourceString(s_damageText);
-                        _ = window.AbilityStatisticsList.Items.Add($"{text5} {text6}");
+                        string lightningText = window.UI.Engine.TranslateResourceString(GameText.LightningText);
+                        string damageWord = window.UI.Engine.TranslateResourceString(s_damageText);
+                        _ = window.AbilityStatisticsList.Items.Add($"{lightningText} {damageWord}");
                     }
                     if (info.DamageTypes.Contains(DamageTypes.Magic))
                     {
-                        string text7 = window.UI.Engine.TranslateResourceString(GameText.MagicText);
-                        string text8 = window.UI.Engine.TranslateResourceString(s_damageText);
-                        _ = window.AbilityStatisticsList.Items.Add($"{text7} {text8}");
+                        string magicText = window.UI.Engine.TranslateResourceString(GameText.MagicText);
+                        string damageWord = window.UI.Engine.TranslateResourceString(s_damageText);
+                        _ = window.AbilityStatisticsList.Items.Add($"{magicText} {damageWord}");
                     }
                     if (info.DamageTypes.Contains(DamageTypes.Poison))
                     {
-                        string text9 = window.UI.Engine.TranslateResourceString(GameText.PoisonText);
-                        string text10 = window.UI.Engine.TranslateResourceString(s_damageText);
-                        _ = window.AbilityStatisticsList.Items.Add($"{text9} {text10}");
+                        string poisonText = window.UI.Engine.TranslateResourceString(GameText.PoisonText);
+                        string damageWord = window.UI.Engine.TranslateResourceString(s_damageText);
+                        _ = window.AbilityStatisticsList.Items.Add($"{poisonText} {damageWord}");
                     }
                     if (info.DamageTypes.Contains(DamageTypes.Death))
                     {
-                        string text11 = window.UI.Engine.TranslateResourceString(GameTables.DeathText);
-                        string text12 = window.UI.Engine.TranslateResourceString(s_damageText);
-                        _ = window.AbilityStatisticsList.Items.Add($"{text11} {text12}");
+                        string deathText = window.UI.Engine.TranslateResourceString(GameTables.DeathText);
+                        string damageWord = window.UI.Engine.TranslateResourceString(s_damageText);
+                        _ = window.AbilityStatisticsList.Items.Add($"{deathText} {damageWord}");
                     }
                     if (info.DamageTypes.Contains(DamageTypes.Holy))
                     {
-                        string text13 = window.UI.Engine.TranslateResourceString(GameText.HolyText);
-                        string text14 = window.UI.Engine.TranslateResourceString(s_damageText);
-                        _ = window.AbilityStatisticsList.Items.Add($"{text13} {text14}");
+                        string holyText = window.UI.Engine.TranslateResourceString(GameText.HolyText);
+                        string damageWord = window.UI.Engine.TranslateResourceString(s_damageText);
+                        _ = window.AbilityStatisticsList.Items.Add($"{holyText} {damageWord}");
                     }
                     if (info.DamageTypes.Contains(DamageTypes.Physical))
                     {
-                        string text15 = window.UI.Engine.TranslateResourceString(GameText.PhysicalText);
-                        string text16 = window.UI.Engine.TranslateResourceString(s_damageText);
-                        _ = window.AbilityStatisticsList.Items.Add($"{text15} {text16}");
+                        string physicalText = window.UI.Engine.TranslateResourceString(GameText.PhysicalText);
+                        string damageWord = window.UI.Engine.TranslateResourceString(s_damageText);
+                        _ = window.AbilityStatisticsList.Items.Add($"{physicalText} {damageWord}");
                     }
                     if (info.DamageTypes.Contains(DamageTypes.Wall))
                     {
-                        string text17 = window.UI.Engine.TranslateResourceString(GameText.WallText);
-                        string text18 = window.UI.Engine.TranslateResourceString(s_damageText);
-                        _ = window.AbilityStatisticsList.Items.Add($"{text17} {text18}");
+                        string wallText = window.UI.Engine.TranslateResourceString(GameText.WallText);
+                        string damageWord = window.UI.Engine.TranslateResourceString(s_damageText);
+                        _ = window.AbilityStatisticsList.Items.Add($"{wallText} {damageWord}");
                     }
                 }
                 else
@@ -381,66 +381,66 @@ public sealed partial class CombatMapEvents(UIContext ui) : UIModule(ui)
                     window.AbilityStatisticsList.Items.Clear();
                     if (abilityCombatInfo.DamageTypes.Contains(DamageTypes.Fire))
                     {
-                        string text19 = window.UI.Engine.TranslateResourceString(GameTables.FireText);
-                        string text20 = window.UI.Engine.TranslateResourceString(s_damageText);
-                        _ = window.AbilityStatisticsList.Items.Add($"{text19} {text20}");
+                        string fireText = window.UI.Engine.TranslateResourceString(GameTables.FireText);
+                        string damageWord = window.UI.Engine.TranslateResourceString(s_damageText);
+                        _ = window.AbilityStatisticsList.Items.Add($"{fireText} {damageWord}");
                     }
                     if (abilityCombatInfo.DamageTypes.Contains(DamageTypes.Cold))
                     {
-                        string text21 = window.UI.Engine.TranslateResourceString(GameText.ColdText);
-                        string text22 = window.UI.Engine.TranslateResourceString(s_damageText);
-                        _ = window.AbilityStatisticsList.Items.Add($"{text21} {text22}");
+                        string coldText = window.UI.Engine.TranslateResourceString(GameText.ColdText);
+                        string damageWord = window.UI.Engine.TranslateResourceString(s_damageText);
+                        _ = window.AbilityStatisticsList.Items.Add($"{coldText} {damageWord}");
                     }
                     if (abilityCombatInfo.DamageTypes.Contains(DamageTypes.Lightning))
                     {
-                        string text23 = window.UI.Engine.TranslateResourceString(GameText.LightningText);
-                        string text24 = window.UI.Engine.TranslateResourceString(s_damageText);
-                        _ = window.AbilityStatisticsList.Items.Add($"{text23} {text24}");
+                        string lightningText = window.UI.Engine.TranslateResourceString(GameText.LightningText);
+                        string damageWord = window.UI.Engine.TranslateResourceString(s_damageText);
+                        _ = window.AbilityStatisticsList.Items.Add($"{lightningText} {damageWord}");
                     }
                     if (abilityCombatInfo.DamageTypes.Contains(DamageTypes.Magic))
                     {
-                        string text25 = window.UI.Engine.TranslateResourceString(GameText.MagicText);
-                        string text26 = window.UI.Engine.TranslateResourceString(s_damageText);
-                        _ = window.AbilityStatisticsList.Items.Add($"{text25} {text26}");
+                        string magicText = window.UI.Engine.TranslateResourceString(GameText.MagicText);
+                        string damageWord = window.UI.Engine.TranslateResourceString(s_damageText);
+                        _ = window.AbilityStatisticsList.Items.Add($"{magicText} {damageWord}");
                     }
                     if (abilityCombatInfo.DamageTypes.Contains(DamageTypes.Poison))
                     {
-                        string text27 = window.UI.Engine.TranslateResourceString(GameText.PoisonText);
-                        string text28 = window.UI.Engine.TranslateResourceString(s_damageText);
-                        _ = window.AbilityStatisticsList.Items.Add($"{text27} {text28}");
+                        string poisonText = window.UI.Engine.TranslateResourceString(GameText.PoisonText);
+                        string damageWord = window.UI.Engine.TranslateResourceString(s_damageText);
+                        _ = window.AbilityStatisticsList.Items.Add($"{poisonText} {damageWord}");
                     }
                     if (abilityCombatInfo.DamageTypes.Contains(DamageTypes.Death))
                     {
-                        string text29 = window.UI.Engine.TranslateResourceString(GameTables.DeathText);
-                        string text30 = window.UI.Engine.TranslateResourceString(s_damageText);
-                        _ = window.AbilityStatisticsList.Items.Add($"{text29} {text30}");
+                        string deathText = window.UI.Engine.TranslateResourceString(GameTables.DeathText);
+                        string damageWord = window.UI.Engine.TranslateResourceString(s_damageText);
+                        _ = window.AbilityStatisticsList.Items.Add($"{deathText} {damageWord}");
                     }
                     if (abilityCombatInfo.DamageTypes.Contains(DamageTypes.Holy))
                     {
-                        string text31 = window.UI.Engine.TranslateResourceString(GameText.HolyText);
-                        string text32 = window.UI.Engine.TranslateResourceString(s_damageText);
-                        _ = window.AbilityStatisticsList.Items.Add($"{text31} {text32}");
+                        string holyText = window.UI.Engine.TranslateResourceString(GameText.HolyText);
+                        string damageWord = window.UI.Engine.TranslateResourceString(s_damageText);
+                        _ = window.AbilityStatisticsList.Items.Add($"{holyText} {damageWord}");
                     }
                     if (abilityCombatInfo.DamageTypes.Contains(DamageTypes.Physical))
                     {
-                        string text33 = window.UI.Engine.TranslateResourceString(GameText.PhysicalText);
-                        string text34 = window.UI.Engine.TranslateResourceString(s_damageText);
-                        _ = window.AbilityStatisticsList.Items.Add($"{text33} {text34}");
+                        string physicalText = window.UI.Engine.TranslateResourceString(GameText.PhysicalText);
+                        string damageWord = window.UI.Engine.TranslateResourceString(s_damageText);
+                        _ = window.AbilityStatisticsList.Items.Add($"{physicalText} {damageWord}");
                     }
                     if (abilityCombatInfo.DamageTypes.Contains(DamageTypes.Wall))
                     {
-                        string text35 = window.UI.Engine.TranslateResourceString(GameText.WallText);
-                        string text36 = window.UI.Engine.TranslateResourceString(s_damageText);
-                        _ = window.AbilityStatisticsList.Items.Add($"{text35} {text36}");
+                        string wallText = window.UI.Engine.TranslateResourceString(GameText.WallText);
+                        string damageWord = window.UI.Engine.TranslateResourceString(s_damageText);
+                        _ = window.AbilityStatisticsList.Items.Add($"{wallText} {damageWord}");
                     }
                 }
                 window.UnitNameMemo.Items.Clear();
-                string name2 = fTroop.GetName();
-                _ = window.UnitNameMemo.Items.Add(name2);
-                int hits2 = fTroop.GetHits();
-                window.UnitHitsGauge.Max = hits2;
-                int hitPoints2 = fTroop.GetHitPoints();
-                window.UnitHitsGauge.Position = hitPoints2;
+                string unitName = fTroop.GetName();
+                _ = window.UnitNameMemo.Items.Add(unitName);
+                int maximumHits = fTroop.GetHits();
+                window.UnitHitsGauge.Max = maximumHits;
+                int currentHitPoints = fTroop.GetHitPoints();
+                window.UnitHitsGauge.Position = currentHitPoints;
             }
         }
         window.UI.CombatUnitInfo.MainWindow.Visible = true;

@@ -28,9 +28,6 @@ public class SongList : EngineObject
         SongNames = [];
     }
 
-    // Sound.pas:813
-    internal void SetSongs(DelphiStringList value) => Songs.Assign(value);
-
     // Sound.pas:819
     // { Reads the song titles; a file that cannot be read is dropped from the list. }
     internal void SongsChanged(object sender) => ReadSongs(Songs, names: SongNames, reported: ref _droppedSongs, reading: ref _readingSongs);
@@ -89,9 +86,6 @@ public class SongList : EngineObject
             persister.Lines(name: "Songs", lines: Songs);
         }
     }
-
-    // Sound.pas:794
-    public override void Dispose() => base.Dispose();
 
     // Sound.pas:832
     public void Search(string path, string ext)

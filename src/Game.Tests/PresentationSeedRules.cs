@@ -327,7 +327,6 @@ internal static class PresentationSeedRules
         ["IceStorm.StormTerrainChanged"] = 1,
         ["InvokeDeathAbility.CreateTouchMoveCombatAction"] = 2,
         ["ItemControl.GenerateItem"] = 1,
-        ["ItemControl.GenerateItems"] = 2,
         ["ItemExplorationSite.Generate"] = 3,
         ["ItemHexSprite.GenerateItems"] = 3,
         ["MakeTribute.AnswerAI"] = 1,
@@ -401,7 +400,6 @@ internal static class PresentationSeedRules
         ["CombatAbilityRangedTokenEvent.NextStrike"] = 32,
         ["EmailGameControl.GenerateSecurityId"] = 1,
         ["ResourceCollection.ValidateResourceId"] = 1,
-        ["ResourceEditSettings.GetUniqueEditorName"] = 1,
     };
 
     // Draws that go through StrategicMap.PortRandom. The emulation branch stays inside that
@@ -533,7 +531,6 @@ internal static class PresentationSeedRules
             "IceStorm.StormTerrainChanged",
             "InvokeDeathAbility.CreateTouchMoveCombatAction",
             "ItemControl.GenerateItem",
-            "ItemControl.GenerateItems",
             "ItemExplorationSite.Generate",
             "ItemHexSprite.GenerateItems",
             "MakeTribute.AnswerAI",
@@ -618,7 +615,6 @@ internal static class PresentationSeedRules
         [
             "EmailGameControl.GenerateSecurityId",
             "ResourceCollection.ValidateResourceId",
-            "ResourceEditSettings.GetUniqueEditorName",
         ]);
         return [.. list];
     }

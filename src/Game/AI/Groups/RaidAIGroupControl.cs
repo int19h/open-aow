@@ -11,9 +11,15 @@ public class RaidAIGroupControl(CustomNode? owner) : AIGroupControl(owner)
     // IndependentAG.pas:589
     public override void MoveExecutorDone(object sender)
     {
-        switch (State)
+        // The last step stays stored after the group is done, and it no longer says what to do.
+        if (IsDone)
         {
-            case 1:
+            return;
+        }
+
+        switch (_step)
+        {
+            case Step.MoveToRaidTarget:
                 if (MoveExecutor.Status == AIMoveExecutorStatus.OutOfMovePoints)
                 {
                     Done();
@@ -26,6 +32,11 @@ public class RaidAIGroupControl(CustomNode? owner) : AIGroupControl(owner)
                     }
                 }
 
+                break;
+            // A finished move is read while the group walks to a raid. The other steps leave the group as it is.
+            case Step.FindRaidTargets:
+                break;
+            case Step.RazeAndResume:
                 break;
             default:
                 break;
@@ -53,9 +64,9 @@ public class RaidAIGroupControl(CustomNode? owner) : AIGroupControl(owner)
 
     public override void ProcessStates()
     {
-        switch (State)
+        switch (_step)
         {
-            case 0:
+            case Step.FindRaidTargets:
                 StartPlugin(new AIGroupTargetFinder(null) { Holder = CreationHolder() }, setup: finder =>
                 {
                     _ = finder.Setup(this);
@@ -64,9 +75,9 @@ public class RaidAIGroupControl(CustomNode? owner) : AIGroupControl(owner)
                     targetInfo.Mode = AITargetMode.Raid;
                     finder.Selector.TargetInfo = targetInfo;
                 });
-                State++;
+                Enter(Step.MoveToRaidTarget);
                 break;
-            case 1:
+            case Step.MoveToRaidTarget:
                 _ = Targets.Validate();
                 if (Targets.Count != 0)
                 {
@@ -75,7 +86,7 @@ public class RaidAIGroupControl(CustomNode? owner) : AIGroupControl(owner)
                     AIGroupControlTarget target = Targets.GetTargets(0);
                     ExecuteME(target.Location.X, target.Location.Y, mapLevel: target.Location.MapLevel);
                     Targets.Delete(0);
-                    State++;
+                    Enter(Step.RazeAndResume);
                 }
                 else
                 {
@@ -83,17 +94,34 @@ public class RaidAIGroupControl(CustomNode? owner) : AIGroupControl(owner)
                 }
 
                 break;
-            case 2:
+            case Step.RazeAndResume:
                 StartPlugin(new AIGroupRazeControl(null) { Holder = CreationHolder() }, setup: raze =>
                 {
                     _ = raze.Setup(this);
                     // loads the set byte 04 from in the original
                     raze.Mode = AIGroupRazeControlModes.Always;
                 });
-                State = 1;
+                Enter(Step.MoveToRaidTarget);
                 break;
             default:
                 break;
         }
+    }
+
+    private Step _step;
+
+    private void Enter(Step step)
+    {
+        _step = step;
+        ClearDone();
+    }
+
+    protected internal override void Restart() => Enter(Step.FindRaidTargets);
+
+    private enum Step
+    {
+        FindRaidTargets,
+        MoveToRaidTarget,
+        RazeAndResume,
     }
 }

@@ -388,6 +388,7 @@
             "AIGroupDefendTargetSelector._pathStep": 0,
             "AIGroupDefendTargetSelector._selector": {
               "$type": "Aow.Game.AI.Groups.AIMoveTargetSelector",
+              "AIMoveTargetSelector.IsDone": false,
               "AIMoveTargetSelector.Mode": 0,
               "AIMoveTargetSelector.MovePointTable": [
                 [
@@ -1105,7 +1106,7 @@
                 "MoveControlSettings._rowOffsets": [],
                 "MoveControlSettings._width": 0
               },
-              "AIMoveTargetSelector._state": 0,
+              "AIMoveTargetSelector._step": "PrepareSearch",
               "AIMoveTargetSelector._targetFound": null,
               "AIMoveTargetSelector._targets": {
                 "$type": "Aow.Game.World.Movement.MoveTargetList",
@@ -1411,6 +1412,7 @@
               "EngineObject.ConstructionHolder": null,
               "EngineObject._owner": null
             },
+            "AIGroupDefendTargetSelector._step": "WaitForSearch",
             "AIGroupDefendTargetSelector._targets": {
               "$type": "Aow.Game.AI.Groups.AIGroupControlTargetList",
               "AIGroupControlTargetList.Control": null,
@@ -1424,7 +1426,7 @@
             },
             "AIGroupTask.GroupControl": null,
             "AIGroupTask.IsDisposed": false,
-            "AIGroupTask.State": -1,
+            "AIGroupTask.IsDone": true,
             "AIGroupTask.Status": 0,
             "AIGroupTask._processCycles": 0,
             "EngineObject.ConstructionHolder": null,
@@ -1459,6 +1461,7 @@
             "AIGroupDefendTargetSelector._pathStep": 0,
             "AIGroupDefendTargetSelector._selector": {
               "$type": "Aow.Game.AI.Groups.AIMoveTargetSelector",
+              "AIMoveTargetSelector.IsDone": false,
               "AIMoveTargetSelector.Mode": 0,
               "AIMoveTargetSelector.MovePointTable": [
                 [
@@ -2176,7 +2179,7 @@
                 "MoveControlSettings._rowOffsets": [],
                 "MoveControlSettings._width": 0
               },
-              "AIMoveTargetSelector._state": 0,
+              "AIMoveTargetSelector._step": "PrepareSearch",
               "AIMoveTargetSelector._targetFound": null,
               "AIMoveTargetSelector._targets": {
                 "$type": "Aow.Game.World.Movement.MoveTargetList",
@@ -2482,6 +2485,7 @@
               "EngineObject.ConstructionHolder": null,
               "EngineObject._owner": null
             },
+            "AIGroupDefendTargetSelector._step": "WaitForSearch",
             "AIGroupDefendTargetSelector._targets": {
               "$type": "Aow.Game.AI.Groups.AIGroupControlTargetList",
               "AIGroupControlTargetList.Control": null,
@@ -2495,7 +2499,7 @@
             },
             "AIGroupTask.GroupControl": null,
             "AIGroupTask.IsDisposed": false,
-            "AIGroupTask.State": -1,
+            "AIGroupTask.IsDone": true,
             "AIGroupTask.Status": 0,
             "AIGroupTask._processCycles": 0,
             "EngineObject.ConstructionHolder": null,
@@ -2516,10 +2520,11 @@
               "AIGroupDefendTargetSelector._movePointsFactor": 0,
               "AIGroupDefendTargetSelector._pathStep": 0,
               "AIGroupDefendTargetSelector._selector": null,
+              "AIGroupDefendTargetSelector._step": "WaitForSearch",
               "AIGroupDefendTargetSelector._targets": null,
               "AIGroupTask.GroupControl": null,
               "AIGroupTask.IsDisposed": false,
-              "AIGroupTask.State": -1,
+              "AIGroupTask.IsDone": true,
               "AIGroupTask.Status": 0,
               "AIGroupTask._processCycles": 0,
               "EngineObject.ConstructionHolder": null,
@@ -2550,10 +2555,11 @@
             "AIGroupRazeControl.Mode": 0,
             "AIGroupRazeControl._control": null,
             "AIGroupRazeControl._damageTypes": 0,
+            "AIGroupRazeControl._step": "Raze",
             "AIGroupRazeControl._structureStrengthFactor": 0,
             "AIGroupTask.GroupControl": null,
             "AIGroupTask.IsDisposed": false,
-            "AIGroupTask.State": -1,
+            "AIGroupTask.IsDone": true,
             "AIGroupTask.Status": 0,
             "AIGroupTask._processCycles": 0,
             "EngineObject.ConstructionHolder": null,
@@ -2584,10 +2590,11 @@
             "AIGroupRazeControl.Mode": 0,
             "AIGroupRazeControl._control": null,
             "AIGroupRazeControl._damageTypes": 0,
+            "AIGroupRazeControl._step": "Raze",
             "AIGroupRazeControl._structureStrengthFactor": 0,
             "AIGroupTask.GroupControl": null,
             "AIGroupTask.IsDisposed": false,
-            "AIGroupTask.State": -1,
+            "AIGroupTask.IsDone": true,
             "AIGroupTask.Status": 0,
             "AIGroupTask._processCycles": 0,
             "EngineObject.ConstructionHolder": null,
@@ -2605,10 +2612,11 @@
               "AIGroupRazeControl.Mode": 0,
               "AIGroupRazeControl._control": null,
               "AIGroupRazeControl._damageTypes": 0,
+              "AIGroupRazeControl._step": "Raze",
               "AIGroupRazeControl._structureStrengthFactor": 0,
               "AIGroupTask.GroupControl": null,
               "AIGroupTask.IsDisposed": false,
-              "AIGroupTask.State": -1,
+              "AIGroupTask.IsDone": true,
               "AIGroupTask.Status": 0,
               "AIGroupTask._processCycles": 0,
               "EngineObject.ConstructionHolder": null,
@@ -2637,7 +2645,7 @@
             "$type": "Aow.Game.AI.Groups.AIGroupWanderControl",
             "AIGroupTask.GroupControl": null,
             "AIGroupTask.IsDisposed": false,
-            "AIGroupTask.State": -1,
+            "AIGroupTask.IsDone": true,
             "AIGroupTask.Status": 0,
             "AIGroupTask._processCycles": 0,
             "AIGroupWanderControl.MovePointsMax": 0,
@@ -3028,6 +3036,7 @@
               "MoveControlSettings._rowOffsets": [],
               "MoveControlSettings._width": 0
             },
+            "AIGroupWanderControl._step": "MeasureReach",
             "EngineObject.ConstructionHolder": null,
             "EngineObject._owner": null
           }
@@ -3054,7 +3063,7 @@
             "$type": "Aow.Game.AI.Groups.AIGroupWanderControl",
             "AIGroupTask.GroupControl": null,
             "AIGroupTask.IsDisposed": false,
-            "AIGroupTask.State": -1,
+            "AIGroupTask.IsDone": true,
             "AIGroupTask.Status": 0,
             "AIGroupTask._processCycles": 0,
             "AIGroupWanderControl.MovePointsMax": 0,
@@ -3445,6 +3454,7 @@
               "MoveControlSettings._rowOffsets": [],
               "MoveControlSettings._width": 0
             },
+            "AIGroupWanderControl._step": "MeasureReach",
             "EngineObject.ConstructionHolder": null,
             "EngineObject._owner": "$owner"
           }
@@ -3458,12 +3468,13 @@
               "$type": "Aow.Game.AI.Groups.AIGroupWanderControl",
               "AIGroupTask.GroupControl": null,
               "AIGroupTask.IsDisposed": false,
-              "AIGroupTask.State": -1,
+              "AIGroupTask.IsDone": true,
               "AIGroupTask.Status": 0,
               "AIGroupTask._processCycles": 0,
               "AIGroupWanderControl.MovePointsMax": 0,
               "AIGroupWanderControl._control": null,
               "AIGroupWanderControl._moveSettings": null,
+              "AIGroupWanderControl._step": "MeasureReach",
               "EngineObject.ConstructionHolder": null,
               "EngineObject._owner": "$owner"
             }
@@ -3740,6 +3751,7 @@
               "CombatPredictor._wall": null
             },
             "AIGroupControl.Group": null,
+            "AIGroupControl.IsDone": false,
             "AIGroupControl.Location": {
               "$type": "Aow.Game.World.Map.MapCoordinate",
               "MapCoordinate.MapLevel": 0,
@@ -4059,7 +4071,6 @@
               }
             },
             "AIGroupControl.Selection": 0,
-            "AIGroupControl.State": 0,
             "AIGroupControl.StrengthMax": 0,
             "AIGroupControl.Targets": {
               "$type": "Aow.Game.AI.Groups.AIGroupControlTargetList",
@@ -4092,6 +4103,7 @@
               0,
               0
             ],
+            "AggressorAIGroupControl._step": "SplitDefense",
             "BehaviorAIGroupControl.TargetSelector": {
               "$type": "Aow.Game.AI.Groups.AIGroupTargetSelector",
               "AIGroupTargetSelector.BattleFieldFactor": 0,
@@ -4170,10 +4182,11 @@
                   0,
                   0
                 ],
+                "AIGroupCooperationControl._step": "Cooperate",
                 "AIGroupCooperationControl._target": null,
                 "AIGroupTask.GroupControl": null,
                 "AIGroupTask.IsDisposed": false,
-                "AIGroupTask.State": -1,
+                "AIGroupTask.IsDone": true,
                 "AIGroupTask.Status": 0,
                 "AIGroupTask._processCycles": 0,
                 "EngineObject.ConstructionHolder": null,
@@ -4251,9 +4264,10 @@
                   0
                 ],
                 "AIGroupProductionControl._researchPriority": 0,
+                "AIGroupProductionControl._step": "Produce",
                 "AIGroupTask.GroupControl": null,
                 "AIGroupTask.IsDisposed": false,
-                "AIGroupTask.State": -1,
+                "AIGroupTask.IsDone": true,
                 "AIGroupTask.Status": 0,
                 "AIGroupTask._processCycles": 0,
                 "EngineObject.ConstructionHolder": null,
@@ -4307,9 +4321,10 @@
                   0,
                   0
                 ],
+                "AIGroupRecruitControl._step": "Recruit",
                 "AIGroupTask.GroupControl": null,
                 "AIGroupTask.IsDisposed": false,
-                "AIGroupTask.State": -1,
+                "AIGroupTask.IsDone": true,
                 "AIGroupTask.Status": 0,
                 "AIGroupTask._processCycles": 0,
                 "EngineObject.ConstructionHolder": null,
@@ -4327,12 +4342,13 @@
                   "DelphiList\u00601.items": "$ref:$.BehaviorAIGroupControl.TargetSelector.AIGroupTargetSelector._cooperation.AIGroupCooperationControl.Groups.OwningNode._children.DelphiList\u00601.items"
                 }
               },
+              "AIGroupTargetSelector._step": "GradeNextTarget",
               "AIGroupTargetSelector._target": null,
               "AIGroupTargetSelector._targetLimit": 0,
               "AIGroupTargetSelector._validTargetLimit": 0,
               "AIGroupTask.GroupControl": null,
               "AIGroupTask.IsDisposed": false,
-              "AIGroupTask.State": -1,
+              "AIGroupTask.IsDone": true,
               "AIGroupTask.Status": 0,
               "AIGroupTask._processCycles": 0,
               "EngineObject.ConstructionHolder": null,
@@ -4435,6 +4451,7 @@
               "CombatPredictor._wall": null
             },
             "AIGroupControl.Group": null,
+            "AIGroupControl.IsDone": false,
             "AIGroupControl.Location": {
               "$type": "Aow.Game.World.Map.MapCoordinate",
               "MapCoordinate.MapLevel": 0,
@@ -4754,7 +4771,6 @@
               }
             },
             "AIGroupControl.Selection": 0,
-            "AIGroupControl.State": 0,
             "AIGroupControl.StrengthMax": 0,
             "AIGroupControl.Targets": {
               "$type": "Aow.Game.AI.Groups.AIGroupControlTargetList",
@@ -4787,6 +4803,7 @@
               0,
               0
             ],
+            "AggressorAIGroupControl._step": "SplitDefense",
             "BehaviorAIGroupControl.TargetSelector": {
               "$type": "Aow.Game.AI.Groups.AIGroupTargetSelector",
               "AIGroupTargetSelector.BattleFieldFactor": 0,
@@ -4865,10 +4882,11 @@
                   0,
                   0
                 ],
+                "AIGroupCooperationControl._step": "Cooperate",
                 "AIGroupCooperationControl._target": null,
                 "AIGroupTask.GroupControl": null,
                 "AIGroupTask.IsDisposed": false,
-                "AIGroupTask.State": -1,
+                "AIGroupTask.IsDone": true,
                 "AIGroupTask.Status": 0,
                 "AIGroupTask._processCycles": 0,
                 "EngineObject.ConstructionHolder": null,
@@ -4946,9 +4964,10 @@
                   0
                 ],
                 "AIGroupProductionControl._researchPriority": 0,
+                "AIGroupProductionControl._step": "Produce",
                 "AIGroupTask.GroupControl": null,
                 "AIGroupTask.IsDisposed": false,
-                "AIGroupTask.State": -1,
+                "AIGroupTask.IsDone": true,
                 "AIGroupTask.Status": 0,
                 "AIGroupTask._processCycles": 0,
                 "EngineObject.ConstructionHolder": null,
@@ -5002,9 +5021,10 @@
                   0,
                   0
                 ],
+                "AIGroupRecruitControl._step": "Recruit",
                 "AIGroupTask.GroupControl": null,
                 "AIGroupTask.IsDisposed": false,
-                "AIGroupTask.State": -1,
+                "AIGroupTask.IsDone": true,
                 "AIGroupTask.Status": 0,
                 "AIGroupTask._processCycles": 0,
                 "EngineObject.ConstructionHolder": null,
@@ -5022,12 +5042,13 @@
                   "DelphiList\u00601.items": "$ref:$.BehaviorAIGroupControl.TargetSelector.AIGroupTargetSelector._cooperation.AIGroupCooperationControl.Groups.OwningNode._children.DelphiList\u00601.items"
                 }
               },
+              "AIGroupTargetSelector._step": "GradeNextTarget",
               "AIGroupTargetSelector._target": null,
               "AIGroupTargetSelector._targetLimit": 0,
               "AIGroupTargetSelector._validTargetLimit": 0,
               "AIGroupTask.GroupControl": null,
               "AIGroupTask.IsDisposed": false,
-              "AIGroupTask.State": -1,
+              "AIGroupTask.IsDone": true,
               "AIGroupTask.Status": 0,
               "AIGroupTask._processCycles": 0,
               "EngineObject.ConstructionHolder": null,
@@ -5048,6 +5069,7 @@
               "AIGroupControl.ArmyHexSprite": null,
               "AIGroupControl.CombatPredictor": null,
               "AIGroupControl.Group": null,
+              "AIGroupControl.IsDone": false,
               "AIGroupControl.Location": {
                 "$type": "Aow.Game.World.Map.MapCoordinate",
                 "MapCoordinate.MapLevel": 0,
@@ -5348,7 +5370,6 @@
               "AIGroupControl.ProductionLocations": null,
               "AIGroupControl.RecruitmentGroups": null,
               "AIGroupControl.Selection": 0,
-              "AIGroupControl.State": 0,
               "AIGroupControl.StrengthMax": 0,
               "AIGroupControl.Targets": null,
               "AIGroupControl._aiGroupTask": null,
@@ -5371,6 +5392,7 @@
                 0,
                 0
               ],
+              "AggressorAIGroupControl._step": "SplitDefense",
               "BehaviorAIGroupControl.TargetSelector": null,
               "EngineObject.ConstructionHolder": null,
               "EngineObject._owner": "$owner"
@@ -5648,6 +5670,7 @@
               "CombatPredictor._wall": null
             },
             "AIGroupControl.Group": null,
+            "AIGroupControl.IsDone": false,
             "AIGroupControl.Location": {
               "$type": "Aow.Game.World.Map.MapCoordinate",
               "MapCoordinate.MapLevel": 0,
@@ -5967,7 +5990,6 @@
               }
             },
             "AIGroupControl.Selection": 0,
-            "AIGroupControl.State": 0,
             "AIGroupControl.StrengthMax": 0,
             "AIGroupControl.Targets": {
               "$type": "Aow.Game.AI.Groups.AIGroupControlTargetList",
@@ -6078,10 +6100,11 @@
                   0,
                   0
                 ],
+                "AIGroupCooperationControl._step": "Cooperate",
                 "AIGroupCooperationControl._target": null,
                 "AIGroupTask.GroupControl": null,
                 "AIGroupTask.IsDisposed": false,
-                "AIGroupTask.State": -1,
+                "AIGroupTask.IsDone": true,
                 "AIGroupTask.Status": 0,
                 "AIGroupTask._processCycles": 0,
                 "EngineObject.ConstructionHolder": null,
@@ -6159,9 +6182,10 @@
                   0
                 ],
                 "AIGroupProductionControl._researchPriority": 0,
+                "AIGroupProductionControl._step": "Produce",
                 "AIGroupTask.GroupControl": null,
                 "AIGroupTask.IsDisposed": false,
-                "AIGroupTask.State": -1,
+                "AIGroupTask.IsDone": true,
                 "AIGroupTask.Status": 0,
                 "AIGroupTask._processCycles": 0,
                 "EngineObject.ConstructionHolder": null,
@@ -6215,9 +6239,10 @@
                   0,
                   0
                 ],
+                "AIGroupRecruitControl._step": "Recruit",
                 "AIGroupTask.GroupControl": null,
                 "AIGroupTask.IsDisposed": false,
-                "AIGroupTask.State": -1,
+                "AIGroupTask.IsDone": true,
                 "AIGroupTask.Status": 0,
                 "AIGroupTask._processCycles": 0,
                 "EngineObject.ConstructionHolder": null,
@@ -6235,12 +6260,13 @@
                   "DelphiList\u00601.items": "$ref:$.BehaviorAIGroupControl.TargetSelector.AIGroupTargetSelector._cooperation.AIGroupCooperationControl.Groups.OwningNode._children.DelphiList\u00601.items"
                 }
               },
+              "AIGroupTargetSelector._step": "GradeNextTarget",
               "AIGroupTargetSelector._target": null,
               "AIGroupTargetSelector._targetLimit": 0,
               "AIGroupTargetSelector._validTargetLimit": 0,
               "AIGroupTask.GroupControl": null,
               "AIGroupTask.IsDisposed": false,
-              "AIGroupTask.State": -1,
+              "AIGroupTask.IsDone": true,
               "AIGroupTask.Status": 0,
               "AIGroupTask._processCycles": 0,
               "EngineObject.ConstructionHolder": null,
@@ -6343,6 +6369,7 @@
               "CombatPredictor._wall": null
             },
             "AIGroupControl.Group": null,
+            "AIGroupControl.IsDone": false,
             "AIGroupControl.Location": {
               "$type": "Aow.Game.World.Map.MapCoordinate",
               "MapCoordinate.MapLevel": 0,
@@ -6662,7 +6689,6 @@
               }
             },
             "AIGroupControl.Selection": 0,
-            "AIGroupControl.State": 0,
             "AIGroupControl.StrengthMax": 0,
             "AIGroupControl.Targets": {
               "$type": "Aow.Game.AI.Groups.AIGroupControlTargetList",
@@ -6773,10 +6799,11 @@
                   0,
                   0
                 ],
+                "AIGroupCooperationControl._step": "Cooperate",
                 "AIGroupCooperationControl._target": null,
                 "AIGroupTask.GroupControl": null,
                 "AIGroupTask.IsDisposed": false,
-                "AIGroupTask.State": -1,
+                "AIGroupTask.IsDone": true,
                 "AIGroupTask.Status": 0,
                 "AIGroupTask._processCycles": 0,
                 "EngineObject.ConstructionHolder": null,
@@ -6854,9 +6881,10 @@
                   0
                 ],
                 "AIGroupProductionControl._researchPriority": 0,
+                "AIGroupProductionControl._step": "Produce",
                 "AIGroupTask.GroupControl": null,
                 "AIGroupTask.IsDisposed": false,
-                "AIGroupTask.State": -1,
+                "AIGroupTask.IsDone": true,
                 "AIGroupTask.Status": 0,
                 "AIGroupTask._processCycles": 0,
                 "EngineObject.ConstructionHolder": null,
@@ -6910,9 +6938,10 @@
                   0,
                   0
                 ],
+                "AIGroupRecruitControl._step": "Recruit",
                 "AIGroupTask.GroupControl": null,
                 "AIGroupTask.IsDisposed": false,
-                "AIGroupTask.State": -1,
+                "AIGroupTask.IsDone": true,
                 "AIGroupTask.Status": 0,
                 "AIGroupTask._processCycles": 0,
                 "EngineObject.ConstructionHolder": null,
@@ -6930,12 +6959,13 @@
                   "DelphiList\u00601.items": "$ref:$.BehaviorAIGroupControl.TargetSelector.AIGroupTargetSelector._cooperation.AIGroupCooperationControl.Groups.OwningNode._children.DelphiList\u00601.items"
                 }
               },
+              "AIGroupTargetSelector._step": "GradeNextTarget",
               "AIGroupTargetSelector._target": null,
               "AIGroupTargetSelector._targetLimit": 0,
               "AIGroupTargetSelector._validTargetLimit": 0,
               "AIGroupTask.GroupControl": null,
               "AIGroupTask.IsDisposed": false,
-              "AIGroupTask.State": -1,
+              "AIGroupTask.IsDone": true,
               "AIGroupTask.Status": 0,
               "AIGroupTask._processCycles": 0,
               "EngineObject.ConstructionHolder": null,
@@ -6956,6 +6986,7 @@
               "AIGroupControl.ArmyHexSprite": null,
               "AIGroupControl.CombatPredictor": null,
               "AIGroupControl.Group": null,
+              "AIGroupControl.IsDone": false,
               "AIGroupControl.Location": {
                 "$type": "Aow.Game.World.Map.MapCoordinate",
                 "MapCoordinate.MapLevel": 0,
@@ -7256,7 +7287,6 @@
               "AIGroupControl.ProductionLocations": null,
               "AIGroupControl.RecruitmentGroups": null,
               "AIGroupControl.Selection": 0,
-              "AIGroupControl.State": 0,
               "AIGroupControl.StrengthMax": 0,
               "AIGroupControl.Targets": null,
               "AIGroupControl._aiGroupTask": null,
@@ -7556,6 +7586,7 @@
               "CombatPredictor._wall": null
             },
             "AIGroupControl.Group": null,
+            "AIGroupControl.IsDone": false,
             "AIGroupControl.Location": {
               "$type": "Aow.Game.World.Map.MapCoordinate",
               "MapCoordinate.MapLevel": 0,
@@ -7875,7 +7906,6 @@
               }
             },
             "AIGroupControl.Selection": 0,
-            "AIGroupControl.State": 0,
             "AIGroupControl.StrengthMax": 0,
             "AIGroupControl.Targets": {
               "$type": "Aow.Game.AI.Groups.AIGroupControlTargetList",
@@ -7986,10 +8016,11 @@
                   0,
                   0
                 ],
+                "AIGroupCooperationControl._step": "Cooperate",
                 "AIGroupCooperationControl._target": null,
                 "AIGroupTask.GroupControl": null,
                 "AIGroupTask.IsDisposed": false,
-                "AIGroupTask.State": -1,
+                "AIGroupTask.IsDone": true,
                 "AIGroupTask.Status": 0,
                 "AIGroupTask._processCycles": 0,
                 "EngineObject.ConstructionHolder": null,
@@ -8067,9 +8098,10 @@
                   0
                 ],
                 "AIGroupProductionControl._researchPriority": 0,
+                "AIGroupProductionControl._step": "Produce",
                 "AIGroupTask.GroupControl": null,
                 "AIGroupTask.IsDisposed": false,
-                "AIGroupTask.State": -1,
+                "AIGroupTask.IsDone": true,
                 "AIGroupTask.Status": 0,
                 "AIGroupTask._processCycles": 0,
                 "EngineObject.ConstructionHolder": null,
@@ -8123,9 +8155,10 @@
                   0,
                   0
                 ],
+                "AIGroupRecruitControl._step": "Recruit",
                 "AIGroupTask.GroupControl": null,
                 "AIGroupTask.IsDisposed": false,
-                "AIGroupTask.State": -1,
+                "AIGroupTask.IsDone": true,
                 "AIGroupTask.Status": 0,
                 "AIGroupTask._processCycles": 0,
                 "EngineObject.ConstructionHolder": null,
@@ -8143,17 +8176,19 @@
                   "DelphiList\u00601.items": "$ref:$.BehaviorAIGroupControl.TargetSelector.AIGroupTargetSelector._cooperation.AIGroupCooperationControl.Groups.OwningNode._children.DelphiList\u00601.items"
                 }
               },
+              "AIGroupTargetSelector._step": "GradeNextTarget",
               "AIGroupTargetSelector._target": null,
               "AIGroupTargetSelector._targetLimit": 0,
               "AIGroupTargetSelector._validTargetLimit": 0,
               "AIGroupTask.GroupControl": null,
               "AIGroupTask.IsDisposed": false,
-              "AIGroupTask.State": -1,
+              "AIGroupTask.IsDone": true,
               "AIGroupTask.Status": 0,
               "AIGroupTask._processCycles": 0,
               "EngineObject.ConstructionHolder": null,
               "EngineObject._owner": null
             },
+            "DefenderAIGroupControl._step": "SplitDefense",
             "EngineObject.ConstructionHolder": null,
             "EngineObject._owner": null
           }
@@ -8251,6 +8286,7 @@
               "CombatPredictor._wall": null
             },
             "AIGroupControl.Group": null,
+            "AIGroupControl.IsDone": false,
             "AIGroupControl.Location": {
               "$type": "Aow.Game.World.Map.MapCoordinate",
               "MapCoordinate.MapLevel": 0,
@@ -8570,7 +8606,6 @@
               }
             },
             "AIGroupControl.Selection": 0,
-            "AIGroupControl.State": 0,
             "AIGroupControl.StrengthMax": 0,
             "AIGroupControl.Targets": {
               "$type": "Aow.Game.AI.Groups.AIGroupControlTargetList",
@@ -8681,10 +8716,11 @@
                   0,
                   0
                 ],
+                "AIGroupCooperationControl._step": "Cooperate",
                 "AIGroupCooperationControl._target": null,
                 "AIGroupTask.GroupControl": null,
                 "AIGroupTask.IsDisposed": false,
-                "AIGroupTask.State": -1,
+                "AIGroupTask.IsDone": true,
                 "AIGroupTask.Status": 0,
                 "AIGroupTask._processCycles": 0,
                 "EngineObject.ConstructionHolder": null,
@@ -8762,9 +8798,10 @@
                   0
                 ],
                 "AIGroupProductionControl._researchPriority": 0,
+                "AIGroupProductionControl._step": "Produce",
                 "AIGroupTask.GroupControl": null,
                 "AIGroupTask.IsDisposed": false,
-                "AIGroupTask.State": -1,
+                "AIGroupTask.IsDone": true,
                 "AIGroupTask.Status": 0,
                 "AIGroupTask._processCycles": 0,
                 "EngineObject.ConstructionHolder": null,
@@ -8818,9 +8855,10 @@
                   0,
                   0
                 ],
+                "AIGroupRecruitControl._step": "Recruit",
                 "AIGroupTask.GroupControl": null,
                 "AIGroupTask.IsDisposed": false,
-                "AIGroupTask.State": -1,
+                "AIGroupTask.IsDone": true,
                 "AIGroupTask.Status": 0,
                 "AIGroupTask._processCycles": 0,
                 "EngineObject.ConstructionHolder": null,
@@ -8838,17 +8876,19 @@
                   "DelphiList\u00601.items": "$ref:$.BehaviorAIGroupControl.TargetSelector.AIGroupTargetSelector._cooperation.AIGroupCooperationControl.Groups.OwningNode._children.DelphiList\u00601.items"
                 }
               },
+              "AIGroupTargetSelector._step": "GradeNextTarget",
               "AIGroupTargetSelector._target": null,
               "AIGroupTargetSelector._targetLimit": 0,
               "AIGroupTargetSelector._validTargetLimit": 0,
               "AIGroupTask.GroupControl": null,
               "AIGroupTask.IsDisposed": false,
-              "AIGroupTask.State": -1,
+              "AIGroupTask.IsDone": true,
               "AIGroupTask.Status": 0,
               "AIGroupTask._processCycles": 0,
               "EngineObject.ConstructionHolder": null,
               "EngineObject._owner": null
             },
+            "DefenderAIGroupControl._step": "SplitDefense",
             "EngineObject.ConstructionHolder": null,
             "EngineObject._owner": "$owner"
           }
@@ -8864,6 +8904,7 @@
               "AIGroupControl.ArmyHexSprite": null,
               "AIGroupControl.CombatPredictor": null,
               "AIGroupControl.Group": null,
+              "AIGroupControl.IsDone": false,
               "AIGroupControl.Location": {
                 "$type": "Aow.Game.World.Map.MapCoordinate",
                 "MapCoordinate.MapLevel": 0,
@@ -9164,7 +9205,6 @@
               "AIGroupControl.ProductionLocations": null,
               "AIGroupControl.RecruitmentGroups": null,
               "AIGroupControl.Selection": 0,
-              "AIGroupControl.State": 0,
               "AIGroupControl.StrengthMax": 0,
               "AIGroupControl.Targets": null,
               "AIGroupControl._aiGroupTask": null,
@@ -9188,6 +9228,7 @@
                 0
               ],
               "BehaviorAIGroupControl.TargetSelector": null,
+              "DefenderAIGroupControl._step": "SplitDefense",
               "EngineObject.ConstructionHolder": null,
               "EngineObject._owner": "$owner"
             }
@@ -9464,6 +9505,7 @@
               "CombatPredictor._wall": null
             },
             "AIGroupControl.Group": null,
+            "AIGroupControl.IsDone": false,
             "AIGroupControl.Location": {
               "$type": "Aow.Game.World.Map.MapCoordinate",
               "MapCoordinate.MapLevel": 0,
@@ -9783,7 +9825,6 @@
               }
             },
             "AIGroupControl.Selection": 0,
-            "AIGroupControl.State": 0,
             "AIGroupControl.StrengthMax": 0,
             "AIGroupControl.Targets": {
               "$type": "Aow.Game.AI.Groups.AIGroupControlTargetList",
@@ -9894,10 +9935,11 @@
                   0,
                   0
                 ],
+                "AIGroupCooperationControl._step": "Cooperate",
                 "AIGroupCooperationControl._target": null,
                 "AIGroupTask.GroupControl": null,
                 "AIGroupTask.IsDisposed": false,
-                "AIGroupTask.State": -1,
+                "AIGroupTask.IsDone": true,
                 "AIGroupTask.Status": 0,
                 "AIGroupTask._processCycles": 0,
                 "EngineObject.ConstructionHolder": null,
@@ -9975,9 +10017,10 @@
                   0
                 ],
                 "AIGroupProductionControl._researchPriority": 0,
+                "AIGroupProductionControl._step": "Produce",
                 "AIGroupTask.GroupControl": null,
                 "AIGroupTask.IsDisposed": false,
-                "AIGroupTask.State": -1,
+                "AIGroupTask.IsDone": true,
                 "AIGroupTask.Status": 0,
                 "AIGroupTask._processCycles": 0,
                 "EngineObject.ConstructionHolder": null,
@@ -10031,9 +10074,10 @@
                   0,
                   0
                 ],
+                "AIGroupRecruitControl._step": "Recruit",
                 "AIGroupTask.GroupControl": null,
                 "AIGroupTask.IsDisposed": false,
-                "AIGroupTask.State": -1,
+                "AIGroupTask.IsDone": true,
                 "AIGroupTask.Status": 0,
                 "AIGroupTask._processCycles": 0,
                 "EngineObject.ConstructionHolder": null,
@@ -10051,19 +10095,21 @@
                   "DelphiList\u00601.items": "$ref:$.BehaviorAIGroupControl.TargetSelector.AIGroupTargetSelector._cooperation.AIGroupCooperationControl.Groups.OwningNode._children.DelphiList\u00601.items"
                 }
               },
+              "AIGroupTargetSelector._step": "GradeNextTarget",
               "AIGroupTargetSelector._target": null,
               "AIGroupTargetSelector._targetLimit": 0,
               "AIGroupTargetSelector._validTargetLimit": 0,
               "AIGroupTask.GroupControl": null,
               "AIGroupTask.IsDisposed": false,
-              "AIGroupTask.State": -1,
+              "AIGroupTask.IsDone": true,
               "AIGroupTask.Status": 0,
               "AIGroupTask._processCycles": 0,
               "EngineObject.ConstructionHolder": null,
               "EngineObject._owner": null
             },
             "EngineObject.ConstructionHolder": null,
-            "EngineObject._owner": null
+            "EngineObject._owner": null,
+            "ExpanderAIGroupControl._step": "SplitDefense"
           }
         }
       },
@@ -10159,6 +10205,7 @@
               "CombatPredictor._wall": null
             },
             "AIGroupControl.Group": null,
+            "AIGroupControl.IsDone": false,
             "AIGroupControl.Location": {
               "$type": "Aow.Game.World.Map.MapCoordinate",
               "MapCoordinate.MapLevel": 0,
@@ -10478,7 +10525,6 @@
               }
             },
             "AIGroupControl.Selection": 0,
-            "AIGroupControl.State": 0,
             "AIGroupControl.StrengthMax": 0,
             "AIGroupControl.Targets": {
               "$type": "Aow.Game.AI.Groups.AIGroupControlTargetList",
@@ -10589,10 +10635,11 @@
                   0,
                   0
                 ],
+                "AIGroupCooperationControl._step": "Cooperate",
                 "AIGroupCooperationControl._target": null,
                 "AIGroupTask.GroupControl": null,
                 "AIGroupTask.IsDisposed": false,
-                "AIGroupTask.State": -1,
+                "AIGroupTask.IsDone": true,
                 "AIGroupTask.Status": 0,
                 "AIGroupTask._processCycles": 0,
                 "EngineObject.ConstructionHolder": null,
@@ -10670,9 +10717,10 @@
                   0
                 ],
                 "AIGroupProductionControl._researchPriority": 0,
+                "AIGroupProductionControl._step": "Produce",
                 "AIGroupTask.GroupControl": null,
                 "AIGroupTask.IsDisposed": false,
-                "AIGroupTask.State": -1,
+                "AIGroupTask.IsDone": true,
                 "AIGroupTask.Status": 0,
                 "AIGroupTask._processCycles": 0,
                 "EngineObject.ConstructionHolder": null,
@@ -10726,9 +10774,10 @@
                   0,
                   0
                 ],
+                "AIGroupRecruitControl._step": "Recruit",
                 "AIGroupTask.GroupControl": null,
                 "AIGroupTask.IsDisposed": false,
-                "AIGroupTask.State": -1,
+                "AIGroupTask.IsDone": true,
                 "AIGroupTask.Status": 0,
                 "AIGroupTask._processCycles": 0,
                 "EngineObject.ConstructionHolder": null,
@@ -10746,19 +10795,21 @@
                   "DelphiList\u00601.items": "$ref:$.BehaviorAIGroupControl.TargetSelector.AIGroupTargetSelector._cooperation.AIGroupCooperationControl.Groups.OwningNode._children.DelphiList\u00601.items"
                 }
               },
+              "AIGroupTargetSelector._step": "GradeNextTarget",
               "AIGroupTargetSelector._target": null,
               "AIGroupTargetSelector._targetLimit": 0,
               "AIGroupTargetSelector._validTargetLimit": 0,
               "AIGroupTask.GroupControl": null,
               "AIGroupTask.IsDisposed": false,
-              "AIGroupTask.State": -1,
+              "AIGroupTask.IsDone": true,
               "AIGroupTask.Status": 0,
               "AIGroupTask._processCycles": 0,
               "EngineObject.ConstructionHolder": null,
               "EngineObject._owner": null
             },
             "EngineObject.ConstructionHolder": null,
-            "EngineObject._owner": "$owner"
+            "EngineObject._owner": "$owner",
+            "ExpanderAIGroupControl._step": "SplitDefense"
           }
         }
       },
@@ -10772,6 +10823,7 @@
               "AIGroupControl.ArmyHexSprite": null,
               "AIGroupControl.CombatPredictor": null,
               "AIGroupControl.Group": null,
+              "AIGroupControl.IsDone": false,
               "AIGroupControl.Location": {
                 "$type": "Aow.Game.World.Map.MapCoordinate",
                 "MapCoordinate.MapLevel": 0,
@@ -11072,7 +11124,6 @@
               "AIGroupControl.ProductionLocations": null,
               "AIGroupControl.RecruitmentGroups": null,
               "AIGroupControl.Selection": 0,
-              "AIGroupControl.State": 0,
               "AIGroupControl.StrengthMax": 0,
               "AIGroupControl.Targets": null,
               "AIGroupControl._aiGroupTask": null,
@@ -11097,7 +11148,8 @@
               ],
               "BehaviorAIGroupControl.TargetSelector": null,
               "EngineObject.ConstructionHolder": null,
-              "EngineObject._owner": "$owner"
+              "EngineObject._owner": "$owner",
+              "ExpanderAIGroupControl._step": "SplitDefense"
             }
           }
         ]
@@ -11372,6 +11424,7 @@
               "CombatPredictor._wall": null
             },
             "AIGroupControl.Group": null,
+            "AIGroupControl.IsDone": false,
             "AIGroupControl.Location": {
               "$type": "Aow.Game.World.Map.MapCoordinate",
               "MapCoordinate.MapLevel": 0,
@@ -11691,7 +11744,6 @@
               }
             },
             "AIGroupControl.Selection": 0,
-            "AIGroupControl.State": 0,
             "AIGroupControl.StrengthMax": 0,
             "AIGroupControl.Targets": {
               "$type": "Aow.Game.AI.Groups.AIGroupControlTargetList",
@@ -11734,6 +11786,7 @@
               "MapCoordinate.Y": 0
             },
             "FortifyAIGroupControl._requiredStrength": 0,
+            "FortifyAIGroupControl._step": "FindFortifySites",
             "FortifyAIGroupControl._targetSelector": {
               "$type": "Aow.Game.AI.Groups.AIGroupTargetSelector",
               "AIGroupTargetSelector.BattleFieldFactor": 0,
@@ -11812,10 +11865,11 @@
                   0,
                   0
                 ],
+                "AIGroupCooperationControl._step": "Cooperate",
                 "AIGroupCooperationControl._target": null,
                 "AIGroupTask.GroupControl": null,
                 "AIGroupTask.IsDisposed": false,
-                "AIGroupTask.State": -1,
+                "AIGroupTask.IsDone": true,
                 "AIGroupTask.Status": 0,
                 "AIGroupTask._processCycles": 0,
                 "EngineObject.ConstructionHolder": null,
@@ -11893,9 +11947,10 @@
                   0
                 ],
                 "AIGroupProductionControl._researchPriority": 0,
+                "AIGroupProductionControl._step": "Produce",
                 "AIGroupTask.GroupControl": null,
                 "AIGroupTask.IsDisposed": false,
-                "AIGroupTask.State": -1,
+                "AIGroupTask.IsDone": true,
                 "AIGroupTask.Status": 0,
                 "AIGroupTask._processCycles": 0,
                 "EngineObject.ConstructionHolder": null,
@@ -11949,9 +12004,10 @@
                   0,
                   0
                 ],
+                "AIGroupRecruitControl._step": "Recruit",
                 "AIGroupTask.GroupControl": null,
                 "AIGroupTask.IsDisposed": false,
-                "AIGroupTask.State": -1,
+                "AIGroupTask.IsDone": true,
                 "AIGroupTask.Status": 0,
                 "AIGroupTask._processCycles": 0,
                 "EngineObject.ConstructionHolder": null,
@@ -11969,12 +12025,13 @@
                   "DelphiList\u00601.items": "$ref:$.FortifyAIGroupControl._targetSelector.AIGroupTargetSelector._cooperation.AIGroupCooperationControl.Groups.OwningNode._children.DelphiList\u00601.items"
                 }
               },
+              "AIGroupTargetSelector._step": "GradeNextTarget",
               "AIGroupTargetSelector._target": null,
               "AIGroupTargetSelector._targetLimit": 0,
               "AIGroupTargetSelector._validTargetLimit": 0,
               "AIGroupTask.GroupControl": null,
               "AIGroupTask.IsDisposed": false,
-              "AIGroupTask.State": -1,
+              "AIGroupTask.IsDone": true,
               "AIGroupTask.Status": 0,
               "AIGroupTask._processCycles": 0,
               "EngineObject.ConstructionHolder": null,
@@ -12075,6 +12132,7 @@
               "CombatPredictor._wall": null
             },
             "AIGroupControl.Group": null,
+            "AIGroupControl.IsDone": false,
             "AIGroupControl.Location": {
               "$type": "Aow.Game.World.Map.MapCoordinate",
               "MapCoordinate.MapLevel": 0,
@@ -12394,7 +12452,6 @@
               }
             },
             "AIGroupControl.Selection": 0,
-            "AIGroupControl.State": 0,
             "AIGroupControl.StrengthMax": 0,
             "AIGroupControl.Targets": {
               "$type": "Aow.Game.AI.Groups.AIGroupControlTargetList",
@@ -12437,6 +12494,7 @@
               "MapCoordinate.Y": 0
             },
             "FortifyAIGroupControl._requiredStrength": 0,
+            "FortifyAIGroupControl._step": "FindFortifySites",
             "FortifyAIGroupControl._targetSelector": {
               "$type": "Aow.Game.AI.Groups.AIGroupTargetSelector",
               "AIGroupTargetSelector.BattleFieldFactor": 0,
@@ -12515,10 +12573,11 @@
                   0,
                   0
                 ],
+                "AIGroupCooperationControl._step": "Cooperate",
                 "AIGroupCooperationControl._target": null,
                 "AIGroupTask.GroupControl": null,
                 "AIGroupTask.IsDisposed": false,
-                "AIGroupTask.State": -1,
+                "AIGroupTask.IsDone": true,
                 "AIGroupTask.Status": 0,
                 "AIGroupTask._processCycles": 0,
                 "EngineObject.ConstructionHolder": null,
@@ -12596,9 +12655,10 @@
                   0
                 ],
                 "AIGroupProductionControl._researchPriority": 0,
+                "AIGroupProductionControl._step": "Produce",
                 "AIGroupTask.GroupControl": null,
                 "AIGroupTask.IsDisposed": false,
-                "AIGroupTask.State": -1,
+                "AIGroupTask.IsDone": true,
                 "AIGroupTask.Status": 0,
                 "AIGroupTask._processCycles": 0,
                 "EngineObject.ConstructionHolder": null,
@@ -12652,9 +12712,10 @@
                   0,
                   0
                 ],
+                "AIGroupRecruitControl._step": "Recruit",
                 "AIGroupTask.GroupControl": null,
                 "AIGroupTask.IsDisposed": false,
-                "AIGroupTask.State": -1,
+                "AIGroupTask.IsDone": true,
                 "AIGroupTask.Status": 0,
                 "AIGroupTask._processCycles": 0,
                 "EngineObject.ConstructionHolder": null,
@@ -12672,12 +12733,13 @@
                   "DelphiList\u00601.items": "$ref:$.FortifyAIGroupControl._targetSelector.AIGroupTargetSelector._cooperation.AIGroupCooperationControl.Groups.OwningNode._children.DelphiList\u00601.items"
                 }
               },
+              "AIGroupTargetSelector._step": "GradeNextTarget",
               "AIGroupTargetSelector._target": null,
               "AIGroupTargetSelector._targetLimit": 0,
               "AIGroupTargetSelector._validTargetLimit": 0,
               "AIGroupTask.GroupControl": null,
               "AIGroupTask.IsDisposed": false,
-              "AIGroupTask.State": -1,
+              "AIGroupTask.IsDone": true,
               "AIGroupTask.Status": 0,
               "AIGroupTask._processCycles": 0,
               "EngineObject.ConstructionHolder": null,
@@ -12696,6 +12758,7 @@
               "AIGroupControl.ArmyHexSprite": null,
               "AIGroupControl.CombatPredictor": null,
               "AIGroupControl.Group": null,
+              "AIGroupControl.IsDone": false,
               "AIGroupControl.Location": {
                 "$type": "Aow.Game.World.Map.MapCoordinate",
                 "MapCoordinate.MapLevel": 0,
@@ -12996,7 +13059,6 @@
               "AIGroupControl.ProductionLocations": null,
               "AIGroupControl.RecruitmentGroups": null,
               "AIGroupControl.Selection": 0,
-              "AIGroupControl.State": 0,
               "AIGroupControl.StrengthMax": 0,
               "AIGroupControl.Targets": null,
               "AIGroupControl._aiGroupTask": null,
@@ -13029,6 +13091,7 @@
                 "MapCoordinate.Y": 0
               },
               "FortifyAIGroupControl._requiredStrength": 0,
+              "FortifyAIGroupControl._step": "FindFortifySites",
               "FortifyAIGroupControl._targetSelector": null
             }
           }
@@ -13304,6 +13367,7 @@
               "CombatPredictor._wall": null
             },
             "AIGroupControl.Group": null,
+            "AIGroupControl.IsDone": false,
             "AIGroupControl.Location": {
               "$type": "Aow.Game.World.Map.MapCoordinate",
               "MapCoordinate.MapLevel": 0,
@@ -13623,7 +13687,6 @@
               }
             },
             "AIGroupControl.Selection": 0,
-            "AIGroupControl.State": 0,
             "AIGroupControl.StrengthMax": 0,
             "AIGroupControl.Targets": {
               "$type": "Aow.Game.AI.Groups.AIGroupControlTargetList",
@@ -13753,6 +13816,7 @@
               "CombatPredictor._wall": null
             },
             "AIGroupControl.Group": null,
+            "AIGroupControl.IsDone": false,
             "AIGroupControl.Location": {
               "$type": "Aow.Game.World.Map.MapCoordinate",
               "MapCoordinate.MapLevel": 0,
@@ -14072,7 +14136,6 @@
               }
             },
             "AIGroupControl.Selection": 0,
-            "AIGroupControl.State": 0,
             "AIGroupControl.StrengthMax": 0,
             "AIGroupControl.Targets": {
               "$type": "Aow.Game.AI.Groups.AIGroupControlTargetList",
@@ -14120,6 +14183,7 @@
               "AIGroupControl.ArmyHexSprite": null,
               "AIGroupControl.CombatPredictor": null,
               "AIGroupControl.Group": null,
+              "AIGroupControl.IsDone": false,
               "AIGroupControl.Location": {
                 "$type": "Aow.Game.World.Map.MapCoordinate",
                 "MapCoordinate.MapLevel": 0,
@@ -14420,7 +14484,6 @@
               "AIGroupControl.ProductionLocations": null,
               "AIGroupControl.RecruitmentGroups": null,
               "AIGroupControl.Selection": 0,
-              "AIGroupControl.State": 0,
               "AIGroupControl.StrengthMax": 0,
               "AIGroupControl.Targets": null,
               "AIGroupControl._aiGroupTask": null,
@@ -14737,6 +14800,7 @@
               "CombatPredictor._wall": null
             },
             "AIGroupControl.Group": null,
+            "AIGroupControl.IsDone": false,
             "AIGroupControl.Location": {
               "$type": "Aow.Game.World.Map.MapCoordinate",
               "MapCoordinate.MapLevel": 0,
@@ -15056,7 +15120,6 @@
               }
             },
             "AIGroupControl.Selection": 0,
-            "AIGroupControl.State": 0,
             "AIGroupControl.StrengthMax": 0,
             "AIGroupControl.Targets": {
               "$type": "Aow.Game.AI.Groups.AIGroupControlTargetList",
@@ -15090,7 +15153,8 @@
               0
             ],
             "EngineObject.ConstructionHolder": null,
-            "EngineObject._owner": null
+            "EngineObject._owner": null,
+            "GuardAreaAIGroupControl._step": "FindGuardTargets"
           }
         }
       },
@@ -15186,6 +15250,7 @@
               "CombatPredictor._wall": null
             },
             "AIGroupControl.Group": null,
+            "AIGroupControl.IsDone": false,
             "AIGroupControl.Location": {
               "$type": "Aow.Game.World.Map.MapCoordinate",
               "MapCoordinate.MapLevel": 0,
@@ -15505,7 +15570,6 @@
               }
             },
             "AIGroupControl.Selection": 0,
-            "AIGroupControl.State": 0,
             "AIGroupControl.StrengthMax": 0,
             "AIGroupControl.Targets": {
               "$type": "Aow.Game.AI.Groups.AIGroupControlTargetList",
@@ -15539,7 +15603,8 @@
               0
             ],
             "EngineObject.ConstructionHolder": null,
-            "EngineObject._owner": "$owner"
+            "EngineObject._owner": "$owner",
+            "GuardAreaAIGroupControl._step": "FindGuardTargets"
           }
         }
       },
@@ -15553,6 +15618,7 @@
               "AIGroupControl.ArmyHexSprite": null,
               "AIGroupControl.CombatPredictor": null,
               "AIGroupControl.Group": null,
+              "AIGroupControl.IsDone": false,
               "AIGroupControl.Location": {
                 "$type": "Aow.Game.World.Map.MapCoordinate",
                 "MapCoordinate.MapLevel": 0,
@@ -15853,7 +15919,6 @@
               "AIGroupControl.ProductionLocations": null,
               "AIGroupControl.RecruitmentGroups": null,
               "AIGroupControl.Selection": 0,
-              "AIGroupControl.State": 0,
               "AIGroupControl.StrengthMax": 0,
               "AIGroupControl.Targets": null,
               "AIGroupControl._aiGroupTask": null,
@@ -15877,7 +15942,8 @@
                 0
               ],
               "EngineObject.ConstructionHolder": null,
-              "EngineObject._owner": "$owner"
+              "EngineObject._owner": "$owner",
+              "GuardAreaAIGroupControl._step": "FindGuardTargets"
             }
           }
         ]
@@ -16152,6 +16218,7 @@
               "CombatPredictor._wall": null
             },
             "AIGroupControl.Group": null,
+            "AIGroupControl.IsDone": false,
             "AIGroupControl.Location": {
               "$type": "Aow.Game.World.Map.MapCoordinate",
               "MapCoordinate.MapLevel": 0,
@@ -16471,7 +16538,6 @@
               }
             },
             "AIGroupControl.Selection": 0,
-            "AIGroupControl.State": 0,
             "AIGroupControl.StrengthMax": 0,
             "AIGroupControl.Targets": {
               "$type": "Aow.Game.AI.Groups.AIGroupControlTargetList",
@@ -16582,10 +16648,11 @@
                   0,
                   0
                 ],
+                "AIGroupCooperationControl._step": "Cooperate",
                 "AIGroupCooperationControl._target": null,
                 "AIGroupTask.GroupControl": null,
                 "AIGroupTask.IsDisposed": false,
-                "AIGroupTask.State": -1,
+                "AIGroupTask.IsDone": true,
                 "AIGroupTask.Status": 0,
                 "AIGroupTask._processCycles": 0,
                 "EngineObject.ConstructionHolder": null,
@@ -16663,9 +16730,10 @@
                   0
                 ],
                 "AIGroupProductionControl._researchPriority": 0,
+                "AIGroupProductionControl._step": "Produce",
                 "AIGroupTask.GroupControl": null,
                 "AIGroupTask.IsDisposed": false,
-                "AIGroupTask.State": -1,
+                "AIGroupTask.IsDone": true,
                 "AIGroupTask.Status": 0,
                 "AIGroupTask._processCycles": 0,
                 "EngineObject.ConstructionHolder": null,
@@ -16719,9 +16787,10 @@
                   0,
                   0
                 ],
+                "AIGroupRecruitControl._step": "Recruit",
                 "AIGroupTask.GroupControl": null,
                 "AIGroupTask.IsDisposed": false,
-                "AIGroupTask.State": -1,
+                "AIGroupTask.IsDone": true,
                 "AIGroupTask.Status": 0,
                 "AIGroupTask._processCycles": 0,
                 "EngineObject.ConstructionHolder": null,
@@ -16739,19 +16808,21 @@
                   "DelphiList\u00601.items": "$ref:$.BehaviorAIGroupControl.TargetSelector.AIGroupTargetSelector._cooperation.AIGroupCooperationControl.Groups.OwningNode._children.DelphiList\u00601.items"
                 }
               },
+              "AIGroupTargetSelector._step": "GradeNextTarget",
               "AIGroupTargetSelector._target": null,
               "AIGroupTargetSelector._targetLimit": 0,
               "AIGroupTargetSelector._validTargetLimit": 0,
               "AIGroupTask.GroupControl": null,
               "AIGroupTask.IsDisposed": false,
-              "AIGroupTask.State": -1,
+              "AIGroupTask.IsDone": true,
               "AIGroupTask.Status": 0,
               "AIGroupTask._processCycles": 0,
               "EngineObject.ConstructionHolder": null,
               "EngineObject._owner": null
             },
             "EngineObject.ConstructionHolder": null,
-            "EngineObject._owner": null
+            "EngineObject._owner": null,
+            "NormalAIGroupControl._step": "SplitDefense"
           }
         }
       },
@@ -16847,6 +16918,7 @@
               "CombatPredictor._wall": null
             },
             "AIGroupControl.Group": null,
+            "AIGroupControl.IsDone": false,
             "AIGroupControl.Location": {
               "$type": "Aow.Game.World.Map.MapCoordinate",
               "MapCoordinate.MapLevel": 0,
@@ -17166,7 +17238,6 @@
               }
             },
             "AIGroupControl.Selection": 0,
-            "AIGroupControl.State": 0,
             "AIGroupControl.StrengthMax": 0,
             "AIGroupControl.Targets": {
               "$type": "Aow.Game.AI.Groups.AIGroupControlTargetList",
@@ -17277,10 +17348,11 @@
                   0,
                   0
                 ],
+                "AIGroupCooperationControl._step": "Cooperate",
                 "AIGroupCooperationControl._target": null,
                 "AIGroupTask.GroupControl": null,
                 "AIGroupTask.IsDisposed": false,
-                "AIGroupTask.State": -1,
+                "AIGroupTask.IsDone": true,
                 "AIGroupTask.Status": 0,
                 "AIGroupTask._processCycles": 0,
                 "EngineObject.ConstructionHolder": null,
@@ -17358,9 +17430,10 @@
                   0
                 ],
                 "AIGroupProductionControl._researchPriority": 0,
+                "AIGroupProductionControl._step": "Produce",
                 "AIGroupTask.GroupControl": null,
                 "AIGroupTask.IsDisposed": false,
-                "AIGroupTask.State": -1,
+                "AIGroupTask.IsDone": true,
                 "AIGroupTask.Status": 0,
                 "AIGroupTask._processCycles": 0,
                 "EngineObject.ConstructionHolder": null,
@@ -17414,9 +17487,10 @@
                   0,
                   0
                 ],
+                "AIGroupRecruitControl._step": "Recruit",
                 "AIGroupTask.GroupControl": null,
                 "AIGroupTask.IsDisposed": false,
-                "AIGroupTask.State": -1,
+                "AIGroupTask.IsDone": true,
                 "AIGroupTask.Status": 0,
                 "AIGroupTask._processCycles": 0,
                 "EngineObject.ConstructionHolder": null,
@@ -17434,19 +17508,21 @@
                   "DelphiList\u00601.items": "$ref:$.BehaviorAIGroupControl.TargetSelector.AIGroupTargetSelector._cooperation.AIGroupCooperationControl.Groups.OwningNode._children.DelphiList\u00601.items"
                 }
               },
+              "AIGroupTargetSelector._step": "GradeNextTarget",
               "AIGroupTargetSelector._target": null,
               "AIGroupTargetSelector._targetLimit": 0,
               "AIGroupTargetSelector._validTargetLimit": 0,
               "AIGroupTask.GroupControl": null,
               "AIGroupTask.IsDisposed": false,
-              "AIGroupTask.State": -1,
+              "AIGroupTask.IsDone": true,
               "AIGroupTask.Status": 0,
               "AIGroupTask._processCycles": 0,
               "EngineObject.ConstructionHolder": null,
               "EngineObject._owner": null
             },
             "EngineObject.ConstructionHolder": null,
-            "EngineObject._owner": "$owner"
+            "EngineObject._owner": "$owner",
+            "NormalAIGroupControl._step": "SplitDefense"
           }
         }
       },
@@ -17460,6 +17536,7 @@
               "AIGroupControl.ArmyHexSprite": null,
               "AIGroupControl.CombatPredictor": null,
               "AIGroupControl.Group": null,
+              "AIGroupControl.IsDone": false,
               "AIGroupControl.Location": {
                 "$type": "Aow.Game.World.Map.MapCoordinate",
                 "MapCoordinate.MapLevel": 0,
@@ -17760,7 +17837,6 @@
               "AIGroupControl.ProductionLocations": null,
               "AIGroupControl.RecruitmentGroups": null,
               "AIGroupControl.Selection": 0,
-              "AIGroupControl.State": 0,
               "AIGroupControl.StrengthMax": 0,
               "AIGroupControl.Targets": null,
               "AIGroupControl._aiGroupTask": null,
@@ -17785,7 +17861,8 @@
               ],
               "BehaviorAIGroupControl.TargetSelector": null,
               "EngineObject.ConstructionHolder": null,
-              "EngineObject._owner": "$owner"
+              "EngineObject._owner": "$owner",
+              "NormalAIGroupControl._step": "SplitDefense"
             }
           }
         ]
@@ -18060,6 +18137,7 @@
               "CombatPredictor._wall": null
             },
             "AIGroupControl.Group": null,
+            "AIGroupControl.IsDone": false,
             "AIGroupControl.Location": {
               "$type": "Aow.Game.World.Map.MapCoordinate",
               "MapCoordinate.MapLevel": 0,
@@ -18379,7 +18457,6 @@
               }
             },
             "AIGroupControl.Selection": 0,
-            "AIGroupControl.State": 0,
             "AIGroupControl.StrengthMax": 0,
             "AIGroupControl.Targets": {
               "$type": "Aow.Game.AI.Groups.AIGroupControlTargetList",
@@ -18413,7 +18490,8 @@
               0
             ],
             "EngineObject.ConstructionHolder": null,
-            "EngineObject._owner": null
+            "EngineObject._owner": null,
+            "PassiveAIGroupControl._step": "HoldOrRelease"
           }
         }
       },
@@ -18509,6 +18587,7 @@
               "CombatPredictor._wall": null
             },
             "AIGroupControl.Group": null,
+            "AIGroupControl.IsDone": false,
             "AIGroupControl.Location": {
               "$type": "Aow.Game.World.Map.MapCoordinate",
               "MapCoordinate.MapLevel": 0,
@@ -18828,7 +18907,6 @@
               }
             },
             "AIGroupControl.Selection": 0,
-            "AIGroupControl.State": 0,
             "AIGroupControl.StrengthMax": 0,
             "AIGroupControl.Targets": {
               "$type": "Aow.Game.AI.Groups.AIGroupControlTargetList",
@@ -18862,7 +18940,8 @@
               0
             ],
             "EngineObject.ConstructionHolder": null,
-            "EngineObject._owner": "$owner"
+            "EngineObject._owner": "$owner",
+            "PassiveAIGroupControl._step": "HoldOrRelease"
           }
         }
       },
@@ -18876,6 +18955,7 @@
               "AIGroupControl.ArmyHexSprite": null,
               "AIGroupControl.CombatPredictor": null,
               "AIGroupControl.Group": null,
+              "AIGroupControl.IsDone": false,
               "AIGroupControl.Location": {
                 "$type": "Aow.Game.World.Map.MapCoordinate",
                 "MapCoordinate.MapLevel": 0,
@@ -19176,7 +19256,6 @@
               "AIGroupControl.ProductionLocations": null,
               "AIGroupControl.RecruitmentGroups": null,
               "AIGroupControl.Selection": 0,
-              "AIGroupControl.State": 0,
               "AIGroupControl.StrengthMax": 0,
               "AIGroupControl.Targets": null,
               "AIGroupControl._aiGroupTask": null,
@@ -19200,7 +19279,8 @@
                 0
               ],
               "EngineObject.ConstructionHolder": null,
-              "EngineObject._owner": "$owner"
+              "EngineObject._owner": "$owner",
+              "PassiveAIGroupControl._step": "HoldOrRelease"
             }
           }
         ]
@@ -19517,6 +19597,7 @@
               "CombatPredictor._wall": null
             },
             "AIGroupControl.Group": null,
+            "AIGroupControl.IsDone": false,
             "AIGroupControl.Location": {
               "$type": "Aow.Game.World.Map.MapCoordinate",
               "MapCoordinate.MapLevel": 0,
@@ -19836,7 +19917,6 @@
               }
             },
             "AIGroupControl.Selection": 0,
-            "AIGroupControl.State": 0,
             "AIGroupControl.StrengthMax": 0,
             "AIGroupControl.Targets": {
               "$type": "Aow.Game.AI.Groups.AIGroupControlTargetList",
@@ -19870,7 +19950,8 @@
               0
             ],
             "EngineObject.ConstructionHolder": null,
-            "EngineObject._owner": null
+            "EngineObject._owner": null,
+            "PatrolAIGroupControl._step": "RecordStrengthAndDefend"
           }
         }
       },
@@ -19966,6 +20047,7 @@
               "CombatPredictor._wall": null
             },
             "AIGroupControl.Group": null,
+            "AIGroupControl.IsDone": false,
             "AIGroupControl.Location": {
               "$type": "Aow.Game.World.Map.MapCoordinate",
               "MapCoordinate.MapLevel": 0,
@@ -20285,7 +20367,6 @@
               }
             },
             "AIGroupControl.Selection": 0,
-            "AIGroupControl.State": 0,
             "AIGroupControl.StrengthMax": 0,
             "AIGroupControl.Targets": {
               "$type": "Aow.Game.AI.Groups.AIGroupControlTargetList",
@@ -20319,7 +20400,8 @@
               0
             ],
             "EngineObject.ConstructionHolder": null,
-            "EngineObject._owner": "$owner"
+            "EngineObject._owner": "$owner",
+            "PatrolAIGroupControl._step": "RecordStrengthAndDefend"
           }
         }
       },
@@ -20333,6 +20415,7 @@
               "AIGroupControl.ArmyHexSprite": null,
               "AIGroupControl.CombatPredictor": null,
               "AIGroupControl.Group": null,
+              "AIGroupControl.IsDone": false,
               "AIGroupControl.Location": {
                 "$type": "Aow.Game.World.Map.MapCoordinate",
                 "MapCoordinate.MapLevel": 0,
@@ -20633,7 +20716,6 @@
               "AIGroupControl.ProductionLocations": null,
               "AIGroupControl.RecruitmentGroups": null,
               "AIGroupControl.Selection": 0,
-              "AIGroupControl.State": 0,
               "AIGroupControl.StrengthMax": 0,
               "AIGroupControl.Targets": null,
               "AIGroupControl._aiGroupTask": null,
@@ -20657,7 +20739,8 @@
                 0
               ],
               "EngineObject.ConstructionHolder": null,
-              "EngineObject._owner": "$owner"
+              "EngineObject._owner": "$owner",
+              "PatrolAIGroupControl._step": "RecordStrengthAndDefend"
             }
           }
         ]
@@ -20932,6 +21015,7 @@
               "CombatPredictor._wall": null
             },
             "AIGroupControl.Group": null,
+            "AIGroupControl.IsDone": false,
             "AIGroupControl.Location": {
               "$type": "Aow.Game.World.Map.MapCoordinate",
               "MapCoordinate.MapLevel": 0,
@@ -21251,7 +21335,6 @@
               }
             },
             "AIGroupControl.Selection": 0,
-            "AIGroupControl.State": 0,
             "AIGroupControl.StrengthMax": 0,
             "AIGroupControl.Targets": {
               "$type": "Aow.Game.AI.Groups.AIGroupControlTargetList",
@@ -21285,7 +21368,8 @@
               0
             ],
             "EngineObject.ConstructionHolder": null,
-            "EngineObject._owner": null
+            "EngineObject._owner": null,
+            "RaidAIGroupControl._step": "FindRaidTargets"
           }
         }
       },
@@ -21381,6 +21465,7 @@
               "CombatPredictor._wall": null
             },
             "AIGroupControl.Group": null,
+            "AIGroupControl.IsDone": false,
             "AIGroupControl.Location": {
               "$type": "Aow.Game.World.Map.MapCoordinate",
               "MapCoordinate.MapLevel": 0,
@@ -21700,7 +21785,6 @@
               }
             },
             "AIGroupControl.Selection": 0,
-            "AIGroupControl.State": 0,
             "AIGroupControl.StrengthMax": 0,
             "AIGroupControl.Targets": {
               "$type": "Aow.Game.AI.Groups.AIGroupControlTargetList",
@@ -21734,7 +21818,8 @@
               0
             ],
             "EngineObject.ConstructionHolder": null,
-            "EngineObject._owner": "$owner"
+            "EngineObject._owner": "$owner",
+            "RaidAIGroupControl._step": "FindRaidTargets"
           }
         }
       },
@@ -21748,6 +21833,7 @@
               "AIGroupControl.ArmyHexSprite": null,
               "AIGroupControl.CombatPredictor": null,
               "AIGroupControl.Group": null,
+              "AIGroupControl.IsDone": false,
               "AIGroupControl.Location": {
                 "$type": "Aow.Game.World.Map.MapCoordinate",
                 "MapCoordinate.MapLevel": 0,
@@ -22048,7 +22134,6 @@
               "AIGroupControl.ProductionLocations": null,
               "AIGroupControl.RecruitmentGroups": null,
               "AIGroupControl.Selection": 0,
-              "AIGroupControl.State": 0,
               "AIGroupControl.StrengthMax": 0,
               "AIGroupControl.Targets": null,
               "AIGroupControl._aiGroupTask": null,
@@ -22072,7 +22157,8 @@
                 0
               ],
               "EngineObject.ConstructionHolder": null,
-              "EngineObject._owner": "$owner"
+              "EngineObject._owner": "$owner",
+              "RaidAIGroupControl._step": "FindRaidTargets"
             }
           }
         ]
@@ -22347,6 +22433,7 @@
               "CombatPredictor._wall": null
             },
             "AIGroupControl.Group": null,
+            "AIGroupControl.IsDone": false,
             "AIGroupControl.Location": {
               "$type": "Aow.Game.World.Map.MapCoordinate",
               "MapCoordinate.MapLevel": 0,
@@ -22666,7 +22753,6 @@
               }
             },
             "AIGroupControl.Selection": 0,
-            "AIGroupControl.State": 0,
             "AIGroupControl.StrengthMax": 0,
             "AIGroupControl.Targets": {
               "$type": "Aow.Game.AI.Groups.AIGroupControlTargetList",
@@ -22796,6 +22882,7 @@
               "CombatPredictor._wall": null
             },
             "AIGroupControl.Group": null,
+            "AIGroupControl.IsDone": false,
             "AIGroupControl.Location": {
               "$type": "Aow.Game.World.Map.MapCoordinate",
               "MapCoordinate.MapLevel": 0,
@@ -23115,7 +23202,6 @@
               }
             },
             "AIGroupControl.Selection": 0,
-            "AIGroupControl.State": 0,
             "AIGroupControl.StrengthMax": 0,
             "AIGroupControl.Targets": {
               "$type": "Aow.Game.AI.Groups.AIGroupControlTargetList",
@@ -23163,6 +23249,7 @@
               "AIGroupControl.ArmyHexSprite": null,
               "AIGroupControl.CombatPredictor": null,
               "AIGroupControl.Group": null,
+              "AIGroupControl.IsDone": false,
               "AIGroupControl.Location": {
                 "$type": "Aow.Game.World.Map.MapCoordinate",
                 "MapCoordinate.MapLevel": 0,
@@ -23463,7 +23550,6 @@
               "AIGroupControl.ProductionLocations": null,
               "AIGroupControl.RecruitmentGroups": null,
               "AIGroupControl.Selection": 0,
-              "AIGroupControl.State": 0,
               "AIGroupControl.StrengthMax": 0,
               "AIGroupControl.Targets": null,
               "AIGroupControl._aiGroupTask": null,
@@ -23762,6 +23848,7 @@
               "CombatPredictor._wall": null
             },
             "AIGroupControl.Group": null,
+            "AIGroupControl.IsDone": false,
             "AIGroupControl.Location": {
               "$type": "Aow.Game.World.Map.MapCoordinate",
               "MapCoordinate.MapLevel": 0,
@@ -24081,7 +24168,6 @@
               }
             },
             "AIGroupControl.Selection": 0,
-            "AIGroupControl.State": 0,
             "AIGroupControl.StrengthMax": 0,
             "AIGroupControl.Targets": {
               "$type": "Aow.Game.AI.Groups.AIGroupControlTargetList",
@@ -24192,10 +24278,11 @@
                   0,
                   0
                 ],
+                "AIGroupCooperationControl._step": "Cooperate",
                 "AIGroupCooperationControl._target": null,
                 "AIGroupTask.GroupControl": null,
                 "AIGroupTask.IsDisposed": false,
-                "AIGroupTask.State": -1,
+                "AIGroupTask.IsDone": true,
                 "AIGroupTask.Status": 0,
                 "AIGroupTask._processCycles": 0,
                 "EngineObject.ConstructionHolder": null,
@@ -24273,9 +24360,10 @@
                   0
                 ],
                 "AIGroupProductionControl._researchPriority": 0,
+                "AIGroupProductionControl._step": "Produce",
                 "AIGroupTask.GroupControl": null,
                 "AIGroupTask.IsDisposed": false,
-                "AIGroupTask.State": -1,
+                "AIGroupTask.IsDone": true,
                 "AIGroupTask.Status": 0,
                 "AIGroupTask._processCycles": 0,
                 "EngineObject.ConstructionHolder": null,
@@ -24329,9 +24417,10 @@
                   0,
                   0
                 ],
+                "AIGroupRecruitControl._step": "Recruit",
                 "AIGroupTask.GroupControl": null,
                 "AIGroupTask.IsDisposed": false,
-                "AIGroupTask.State": -1,
+                "AIGroupTask.IsDone": true,
                 "AIGroupTask.Status": 0,
                 "AIGroupTask._processCycles": 0,
                 "EngineObject.ConstructionHolder": null,
@@ -24349,19 +24438,21 @@
                   "DelphiList\u00601.items": "$ref:$.BehaviorAIGroupControl.TargetSelector.AIGroupTargetSelector._cooperation.AIGroupCooperationControl.Groups.OwningNode._children.DelphiList\u00601.items"
                 }
               },
+              "AIGroupTargetSelector._step": "GradeNextTarget",
               "AIGroupTargetSelector._target": null,
               "AIGroupTargetSelector._targetLimit": 0,
               "AIGroupTargetSelector._validTargetLimit": 0,
               "AIGroupTask.GroupControl": null,
               "AIGroupTask.IsDisposed": false,
-              "AIGroupTask.State": -1,
+              "AIGroupTask.IsDone": true,
               "AIGroupTask.Status": 0,
               "AIGroupTask._processCycles": 0,
               "EngineObject.ConstructionHolder": null,
               "EngineObject._owner": null
             },
             "EngineObject.ConstructionHolder": null,
-            "EngineObject._owner": null
+            "EngineObject._owner": null,
+            "ScorcherAIGroupControl._step": "SplitDefense"
           }
         }
       },
@@ -24457,6 +24548,7 @@
               "CombatPredictor._wall": null
             },
             "AIGroupControl.Group": null,
+            "AIGroupControl.IsDone": false,
             "AIGroupControl.Location": {
               "$type": "Aow.Game.World.Map.MapCoordinate",
               "MapCoordinate.MapLevel": 0,
@@ -24776,7 +24868,6 @@
               }
             },
             "AIGroupControl.Selection": 0,
-            "AIGroupControl.State": 0,
             "AIGroupControl.StrengthMax": 0,
             "AIGroupControl.Targets": {
               "$type": "Aow.Game.AI.Groups.AIGroupControlTargetList",
@@ -24887,10 +24978,11 @@
                   0,
                   0
                 ],
+                "AIGroupCooperationControl._step": "Cooperate",
                 "AIGroupCooperationControl._target": null,
                 "AIGroupTask.GroupControl": null,
                 "AIGroupTask.IsDisposed": false,
-                "AIGroupTask.State": -1,
+                "AIGroupTask.IsDone": true,
                 "AIGroupTask.Status": 0,
                 "AIGroupTask._processCycles": 0,
                 "EngineObject.ConstructionHolder": null,
@@ -24968,9 +25060,10 @@
                   0
                 ],
                 "AIGroupProductionControl._researchPriority": 0,
+                "AIGroupProductionControl._step": "Produce",
                 "AIGroupTask.GroupControl": null,
                 "AIGroupTask.IsDisposed": false,
-                "AIGroupTask.State": -1,
+                "AIGroupTask.IsDone": true,
                 "AIGroupTask.Status": 0,
                 "AIGroupTask._processCycles": 0,
                 "EngineObject.ConstructionHolder": null,
@@ -25024,9 +25117,10 @@
                   0,
                   0
                 ],
+                "AIGroupRecruitControl._step": "Recruit",
                 "AIGroupTask.GroupControl": null,
                 "AIGroupTask.IsDisposed": false,
-                "AIGroupTask.State": -1,
+                "AIGroupTask.IsDone": true,
                 "AIGroupTask.Status": 0,
                 "AIGroupTask._processCycles": 0,
                 "EngineObject.ConstructionHolder": null,
@@ -25044,19 +25138,21 @@
                   "DelphiList\u00601.items": "$ref:$.BehaviorAIGroupControl.TargetSelector.AIGroupTargetSelector._cooperation.AIGroupCooperationControl.Groups.OwningNode._children.DelphiList\u00601.items"
                 }
               },
+              "AIGroupTargetSelector._step": "GradeNextTarget",
               "AIGroupTargetSelector._target": null,
               "AIGroupTargetSelector._targetLimit": 0,
               "AIGroupTargetSelector._validTargetLimit": 0,
               "AIGroupTask.GroupControl": null,
               "AIGroupTask.IsDisposed": false,
-              "AIGroupTask.State": -1,
+              "AIGroupTask.IsDone": true,
               "AIGroupTask.Status": 0,
               "AIGroupTask._processCycles": 0,
               "EngineObject.ConstructionHolder": null,
               "EngineObject._owner": null
             },
             "EngineObject.ConstructionHolder": null,
-            "EngineObject._owner": "$owner"
+            "EngineObject._owner": "$owner",
+            "ScorcherAIGroupControl._step": "SplitDefense"
           }
         }
       },
@@ -25070,6 +25166,7 @@
               "AIGroupControl.ArmyHexSprite": null,
               "AIGroupControl.CombatPredictor": null,
               "AIGroupControl.Group": null,
+              "AIGroupControl.IsDone": false,
               "AIGroupControl.Location": {
                 "$type": "Aow.Game.World.Map.MapCoordinate",
                 "MapCoordinate.MapLevel": 0,
@@ -25370,7 +25467,6 @@
               "AIGroupControl.ProductionLocations": null,
               "AIGroupControl.RecruitmentGroups": null,
               "AIGroupControl.Selection": 0,
-              "AIGroupControl.State": 0,
               "AIGroupControl.StrengthMax": 0,
               "AIGroupControl.Targets": null,
               "AIGroupControl._aiGroupTask": null,
@@ -25395,7 +25491,8 @@
               ],
               "BehaviorAIGroupControl.TargetSelector": null,
               "EngineObject.ConstructionHolder": null,
-              "EngineObject._owner": "$owner"
+              "EngineObject._owner": "$owner",
+              "ScorcherAIGroupControl._step": "SplitDefense"
             }
           }
         ]
@@ -25670,6 +25767,7 @@
               "CombatPredictor._wall": null
             },
             "AIGroupControl.Group": null,
+            "AIGroupControl.IsDone": false,
             "AIGroupControl.Location": {
               "$type": "Aow.Game.World.Map.MapCoordinate",
               "MapCoordinate.MapLevel": 0,
@@ -25989,7 +26087,6 @@
               }
             },
             "AIGroupControl.Selection": 0,
-            "AIGroupControl.State": 0,
             "AIGroupControl.StrengthMax": 0,
             "AIGroupControl.Targets": {
               "$type": "Aow.Game.AI.Groups.AIGroupControlTargetList",
@@ -26023,7 +26120,8 @@
               0
             ],
             "EngineObject.ConstructionHolder": null,
-            "EngineObject._owner": null
+            "EngineObject._owner": null,
+            "ScoutAIGroupControl._step": "FindTargets"
           }
         }
       },
@@ -26119,6 +26217,7 @@
               "CombatPredictor._wall": null
             },
             "AIGroupControl.Group": null,
+            "AIGroupControl.IsDone": false,
             "AIGroupControl.Location": {
               "$type": "Aow.Game.World.Map.MapCoordinate",
               "MapCoordinate.MapLevel": 0,
@@ -26438,7 +26537,6 @@
               }
             },
             "AIGroupControl.Selection": 0,
-            "AIGroupControl.State": 0,
             "AIGroupControl.StrengthMax": 0,
             "AIGroupControl.Targets": {
               "$type": "Aow.Game.AI.Groups.AIGroupControlTargetList",
@@ -26472,7 +26570,8 @@
               0
             ],
             "EngineObject.ConstructionHolder": null,
-            "EngineObject._owner": "$owner"
+            "EngineObject._owner": "$owner",
+            "ScoutAIGroupControl._step": "FindTargets"
           }
         }
       },
@@ -26486,6 +26585,7 @@
               "AIGroupControl.ArmyHexSprite": null,
               "AIGroupControl.CombatPredictor": null,
               "AIGroupControl.Group": null,
+              "AIGroupControl.IsDone": false,
               "AIGroupControl.Location": {
                 "$type": "Aow.Game.World.Map.MapCoordinate",
                 "MapCoordinate.MapLevel": 0,
@@ -26786,7 +26886,6 @@
               "AIGroupControl.ProductionLocations": null,
               "AIGroupControl.RecruitmentGroups": null,
               "AIGroupControl.Selection": 0,
-              "AIGroupControl.State": 0,
               "AIGroupControl.StrengthMax": 0,
               "AIGroupControl.Targets": null,
               "AIGroupControl._aiGroupTask": null,
@@ -26810,7 +26909,8 @@
                 0
               ],
               "EngineObject.ConstructionHolder": null,
-              "EngineObject._owner": "$owner"
+              "EngineObject._owner": "$owner",
+              "ScoutAIGroupControl._step": "FindTargets"
             }
           }
         ]
@@ -27085,6 +27185,7 @@
               "CombatPredictor._wall": null
             },
             "AIGroupControl.Group": null,
+            "AIGroupControl.IsDone": false,
             "AIGroupControl.Location": {
               "$type": "Aow.Game.World.Map.MapCoordinate",
               "MapCoordinate.MapLevel": 0,
@@ -27404,7 +27505,6 @@
               }
             },
             "AIGroupControl.Selection": 0,
-            "AIGroupControl.State": 0,
             "AIGroupControl.StrengthMax": 0,
             "AIGroupControl.Targets": {
               "$type": "Aow.Game.AI.Groups.AIGroupControlTargetList",
@@ -27515,10 +27615,11 @@
                   0,
                   0
                 ],
+                "AIGroupCooperationControl._step": "Cooperate",
                 "AIGroupCooperationControl._target": null,
                 "AIGroupTask.GroupControl": null,
                 "AIGroupTask.IsDisposed": false,
-                "AIGroupTask.State": -1,
+                "AIGroupTask.IsDone": true,
                 "AIGroupTask.Status": 0,
                 "AIGroupTask._processCycles": 0,
                 "EngineObject.ConstructionHolder": null,
@@ -27596,9 +27697,10 @@
                   0
                 ],
                 "AIGroupProductionControl._researchPriority": 0,
+                "AIGroupProductionControl._step": "Produce",
                 "AIGroupTask.GroupControl": null,
                 "AIGroupTask.IsDisposed": false,
-                "AIGroupTask.State": -1,
+                "AIGroupTask.IsDone": true,
                 "AIGroupTask.Status": 0,
                 "AIGroupTask._processCycles": 0,
                 "EngineObject.ConstructionHolder": null,
@@ -27652,9 +27754,10 @@
                   0,
                   0
                 ],
+                "AIGroupRecruitControl._step": "Recruit",
                 "AIGroupTask.GroupControl": null,
                 "AIGroupTask.IsDisposed": false,
-                "AIGroupTask.State": -1,
+                "AIGroupTask.IsDone": true,
                 "AIGroupTask.Status": 0,
                 "AIGroupTask._processCycles": 0,
                 "EngineObject.ConstructionHolder": null,
@@ -27672,19 +27775,21 @@
                   "DelphiList\u00601.items": "$ref:$.BehaviorAIGroupControl.TargetSelector.AIGroupTargetSelector._cooperation.AIGroupCooperationControl.Groups.OwningNode._children.DelphiList\u00601.items"
                 }
               },
+              "AIGroupTargetSelector._step": "GradeNextTarget",
               "AIGroupTargetSelector._target": null,
               "AIGroupTargetSelector._targetLimit": 0,
               "AIGroupTargetSelector._validTargetLimit": 0,
               "AIGroupTask.GroupControl": null,
               "AIGroupTask.IsDisposed": false,
-              "AIGroupTask.State": -1,
+              "AIGroupTask.IsDone": true,
               "AIGroupTask.Status": 0,
               "AIGroupTask._processCycles": 0,
               "EngineObject.ConstructionHolder": null,
               "EngineObject._owner": null
             },
             "EngineObject.ConstructionHolder": null,
-            "EngineObject._owner": null
+            "EngineObject._owner": null,
+            "SkirmishAIGroupControl._step": "FindTargets"
           }
         }
       },
@@ -27780,6 +27885,7 @@
               "CombatPredictor._wall": null
             },
             "AIGroupControl.Group": null,
+            "AIGroupControl.IsDone": false,
             "AIGroupControl.Location": {
               "$type": "Aow.Game.World.Map.MapCoordinate",
               "MapCoordinate.MapLevel": 0,
@@ -28099,7 +28205,6 @@
               }
             },
             "AIGroupControl.Selection": 0,
-            "AIGroupControl.State": 0,
             "AIGroupControl.StrengthMax": 0,
             "AIGroupControl.Targets": {
               "$type": "Aow.Game.AI.Groups.AIGroupControlTargetList",
@@ -28210,10 +28315,11 @@
                   0,
                   0
                 ],
+                "AIGroupCooperationControl._step": "Cooperate",
                 "AIGroupCooperationControl._target": null,
                 "AIGroupTask.GroupControl": null,
                 "AIGroupTask.IsDisposed": false,
-                "AIGroupTask.State": -1,
+                "AIGroupTask.IsDone": true,
                 "AIGroupTask.Status": 0,
                 "AIGroupTask._processCycles": 0,
                 "EngineObject.ConstructionHolder": null,
@@ -28291,9 +28397,10 @@
                   0
                 ],
                 "AIGroupProductionControl._researchPriority": 0,
+                "AIGroupProductionControl._step": "Produce",
                 "AIGroupTask.GroupControl": null,
                 "AIGroupTask.IsDisposed": false,
-                "AIGroupTask.State": -1,
+                "AIGroupTask.IsDone": true,
                 "AIGroupTask.Status": 0,
                 "AIGroupTask._processCycles": 0,
                 "EngineObject.ConstructionHolder": null,
@@ -28347,9 +28454,10 @@
                   0,
                   0
                 ],
+                "AIGroupRecruitControl._step": "Recruit",
                 "AIGroupTask.GroupControl": null,
                 "AIGroupTask.IsDisposed": false,
-                "AIGroupTask.State": -1,
+                "AIGroupTask.IsDone": true,
                 "AIGroupTask.Status": 0,
                 "AIGroupTask._processCycles": 0,
                 "EngineObject.ConstructionHolder": null,
@@ -28367,19 +28475,21 @@
                   "DelphiList\u00601.items": "$ref:$.BehaviorAIGroupControl.TargetSelector.AIGroupTargetSelector._cooperation.AIGroupCooperationControl.Groups.OwningNode._children.DelphiList\u00601.items"
                 }
               },
+              "AIGroupTargetSelector._step": "GradeNextTarget",
               "AIGroupTargetSelector._target": null,
               "AIGroupTargetSelector._targetLimit": 0,
               "AIGroupTargetSelector._validTargetLimit": 0,
               "AIGroupTask.GroupControl": null,
               "AIGroupTask.IsDisposed": false,
-              "AIGroupTask.State": -1,
+              "AIGroupTask.IsDone": true,
               "AIGroupTask.Status": 0,
               "AIGroupTask._processCycles": 0,
               "EngineObject.ConstructionHolder": null,
               "EngineObject._owner": null
             },
             "EngineObject.ConstructionHolder": null,
-            "EngineObject._owner": "$owner"
+            "EngineObject._owner": "$owner",
+            "SkirmishAIGroupControl._step": "FindTargets"
           }
         }
       },
@@ -28393,6 +28503,7 @@
               "AIGroupControl.ArmyHexSprite": null,
               "AIGroupControl.CombatPredictor": null,
               "AIGroupControl.Group": null,
+              "AIGroupControl.IsDone": false,
               "AIGroupControl.Location": {
                 "$type": "Aow.Game.World.Map.MapCoordinate",
                 "MapCoordinate.MapLevel": 0,
@@ -28693,7 +28804,6 @@
               "AIGroupControl.ProductionLocations": null,
               "AIGroupControl.RecruitmentGroups": null,
               "AIGroupControl.Selection": 0,
-              "AIGroupControl.State": 0,
               "AIGroupControl.StrengthMax": 0,
               "AIGroupControl.Targets": null,
               "AIGroupControl._aiGroupTask": null,
@@ -28718,7 +28828,8 @@
               ],
               "BehaviorAIGroupControl.TargetSelector": null,
               "EngineObject.ConstructionHolder": null,
-              "EngineObject._owner": "$owner"
+              "EngineObject._owner": "$owner",
+              "SkirmishAIGroupControl._step": "FindTargets"
             }
           }
         ]
@@ -28993,6 +29104,7 @@
               "CombatPredictor._wall": null
             },
             "AIGroupControl.Group": null,
+            "AIGroupControl.IsDone": false,
             "AIGroupControl.Location": {
               "$type": "Aow.Game.World.Map.MapCoordinate",
               "MapCoordinate.MapLevel": 0,
@@ -29312,7 +29424,6 @@
               }
             },
             "AIGroupControl.Selection": 0,
-            "AIGroupControl.State": 0,
             "AIGroupControl.StrengthMax": 0,
             "AIGroupControl.Targets": {
               "$type": "Aow.Game.AI.Groups.AIGroupControlTargetList",
@@ -29346,7 +29457,8 @@
               0
             ],
             "EngineObject.ConstructionHolder": null,
-            "EngineObject._owner": null
+            "EngineObject._owner": null,
+            "SuicidalAIGroupControl._step": "FindTargets"
           }
         }
       },
@@ -29442,6 +29554,7 @@
               "CombatPredictor._wall": null
             },
             "AIGroupControl.Group": null,
+            "AIGroupControl.IsDone": false,
             "AIGroupControl.Location": {
               "$type": "Aow.Game.World.Map.MapCoordinate",
               "MapCoordinate.MapLevel": 0,
@@ -29761,7 +29874,6 @@
               }
             },
             "AIGroupControl.Selection": 0,
-            "AIGroupControl.State": 0,
             "AIGroupControl.StrengthMax": 0,
             "AIGroupControl.Targets": {
               "$type": "Aow.Game.AI.Groups.AIGroupControlTargetList",
@@ -29795,7 +29907,8 @@
               0
             ],
             "EngineObject.ConstructionHolder": null,
-            "EngineObject._owner": "$owner"
+            "EngineObject._owner": "$owner",
+            "SuicidalAIGroupControl._step": "FindTargets"
           }
         }
       },
@@ -29809,6 +29922,7 @@
               "AIGroupControl.ArmyHexSprite": null,
               "AIGroupControl.CombatPredictor": null,
               "AIGroupControl.Group": null,
+              "AIGroupControl.IsDone": false,
               "AIGroupControl.Location": {
                 "$type": "Aow.Game.World.Map.MapCoordinate",
                 "MapCoordinate.MapLevel": 0,
@@ -30109,7 +30223,6 @@
               "AIGroupControl.ProductionLocations": null,
               "AIGroupControl.RecruitmentGroups": null,
               "AIGroupControl.Selection": 0,
-              "AIGroupControl.State": 0,
               "AIGroupControl.StrengthMax": 0,
               "AIGroupControl.Targets": null,
               "AIGroupControl._aiGroupTask": null,
@@ -30133,7 +30246,8 @@
                 0
               ],
               "EngineObject.ConstructionHolder": null,
-              "EngineObject._owner": "$owner"
+              "EngineObject._owner": "$owner",
+              "SuicidalAIGroupControl._step": "FindTargets"
             }
           }
         ]
@@ -30408,6 +30522,7 @@
               "CombatPredictor._wall": null
             },
             "AIGroupControl.Group": null,
+            "AIGroupControl.IsDone": false,
             "AIGroupControl.Location": {
               "$type": "Aow.Game.World.Map.MapCoordinate",
               "MapCoordinate.MapLevel": 0,
@@ -30727,7 +30842,6 @@
               }
             },
             "AIGroupControl.Selection": 0,
-            "AIGroupControl.State": 0,
             "AIGroupControl.StrengthMax": 0,
             "AIGroupControl.Targets": {
               "$type": "Aow.Game.AI.Groups.AIGroupControlTargetList",
@@ -30761,7 +30875,8 @@
               0
             ],
             "EngineObject.ConstructionHolder": null,
-            "EngineObject._owner": null
+            "EngineObject._owner": null,
+            "TransportAIGroupControl._step": "FindTargets"
           }
         }
       },
@@ -30857,6 +30972,7 @@
               "CombatPredictor._wall": null
             },
             "AIGroupControl.Group": null,
+            "AIGroupControl.IsDone": false,
             "AIGroupControl.Location": {
               "$type": "Aow.Game.World.Map.MapCoordinate",
               "MapCoordinate.MapLevel": 0,
@@ -31176,7 +31292,6 @@
               }
             },
             "AIGroupControl.Selection": 0,
-            "AIGroupControl.State": 0,
             "AIGroupControl.StrengthMax": 0,
             "AIGroupControl.Targets": {
               "$type": "Aow.Game.AI.Groups.AIGroupControlTargetList",
@@ -31210,7 +31325,8 @@
               0
             ],
             "EngineObject.ConstructionHolder": null,
-            "EngineObject._owner": "$owner"
+            "EngineObject._owner": "$owner",
+            "TransportAIGroupControl._step": "FindTargets"
           }
         }
       },
@@ -31224,6 +31340,7 @@
               "AIGroupControl.ArmyHexSprite": null,
               "AIGroupControl.CombatPredictor": null,
               "AIGroupControl.Group": null,
+              "AIGroupControl.IsDone": false,
               "AIGroupControl.Location": {
                 "$type": "Aow.Game.World.Map.MapCoordinate",
                 "MapCoordinate.MapLevel": 0,
@@ -31524,7 +31641,6 @@
               "AIGroupControl.ProductionLocations": null,
               "AIGroupControl.RecruitmentGroups": null,
               "AIGroupControl.Selection": 0,
-              "AIGroupControl.State": 0,
               "AIGroupControl.StrengthMax": 0,
               "AIGroupControl.Targets": null,
               "AIGroupControl._aiGroupTask": null,
@@ -31548,7 +31664,8 @@
                 0
               ],
               "EngineObject.ConstructionHolder": null,
-              "EngineObject._owner": "$owner"
+              "EngineObject._owner": "$owner",
+              "TransportAIGroupControl._step": "FindTargets"
             }
           }
         ]
@@ -34383,7 +34500,6 @@
             "EngineObject.ConstructionHolder": null,
             "EngineObject._owner": null,
             "TacticalBattlePlayer.Auto": false,
-            "TacticalBattlePlayer.EndTurn": false,
             "TacticalBattlePlayer.LastUnit": null,
             "TacticalBattlePlayer.LastX": 0,
             "TacticalBattlePlayer.LastY": 0,
@@ -34416,7 +34532,6 @@
             "EngineObject.ConstructionHolder": null,
             "EngineObject._owner": "$owner",
             "TacticalBattlePlayer.Auto": false,
-            "TacticalBattlePlayer.EndTurn": false,
             "TacticalBattlePlayer.LastUnit": null,
             "TacticalBattlePlayer.LastX": 0,
             "TacticalBattlePlayer.LastY": 0,
@@ -34436,7 +34551,6 @@
               "EngineObject.ConstructionHolder": null,
               "EngineObject._owner": "$owner",
               "TacticalBattlePlayer.Auto": false,
-              "TacticalBattlePlayer.EndTurn": false,
               "TacticalBattlePlayer.LastUnit": null,
               "TacticalBattlePlayer.LastX": 0,
               "TacticalBattlePlayer.LastY": 0,
@@ -39217,7 +39331,7 @@
             "PageTurnControl.Speed": 2,
             "PageTurnControl._halfWidth": 0,
             "PageTurnControl._height": 0,
-            "PageTurnControl._inverseCos": [
+            "PageTurnControl._inverseCosine": [
               1.5707929,
               1.5688303,
               1.5668776,

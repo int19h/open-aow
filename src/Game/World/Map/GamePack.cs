@@ -123,7 +123,7 @@ public class GamePack : EngineNode, IChildList<GamePackChild>
         _ = OverlayTypes.Add(vegetation);
         string road = AbilityRules.TranslateResourceString(GetEngine(), S: s_roadText);
         _ = OverlayTypes.Add(road);
-        string bridge = AbilityRules.TranslateResourceString(GetEngine(), S: s_bridgeText);
+        string bridge = AbilityRules.TranslateResourceString(GetEngine(), S: HexText.BridgeText);
         _ = OverlayTypes.Add(bridge);
         string rubble = AbilityRules.TranslateResourceString(GetEngine(), S: s_rubbleText);
         _ = OverlayTypes.Add(rubble);
@@ -330,9 +330,6 @@ public class GamePack : EngineNode, IChildList<GamePackChild>
         }
     }
 
-    // HSEngine.pas:3405
-    public override void Clear() => base.Clear();
-
     // HSEngine.pas:3399, then Ability.PAS:206.
     public override void AttachToEngineAfterChildren(GameEngine engine)
     {
@@ -345,29 +342,6 @@ public class GamePack : EngineNode, IChildList<GamePackChild>
     {
         base.ForEachForward(notice, visit: visit, runAfterChildren: runAfterChildren);
         visit(ItemLibraries);
-    }
-
-    // HSEngine.pas:3421
-    public void Activate(bool edit)
-    {
-        Status |= HexSpriteSetStatuses.Activated;
-        if (edit)
-        {
-            Status |= HexSpriteSetStatuses.Editting;
-        }
-    }
-
-    // HSEngine.pas:3436
-    public void DeActivate()
-    {
-        if (Status.Contains(HexSpriteSetStatuses.Activated))
-        {
-            Status &= ~HexSpriteSetStatuses.Activated;
-            if (Status.Contains(HexSpriteSetStatuses.Editting))
-            {
-                Status &= ~HexSpriteSetStatuses.Editting;
-            }
-        }
     }
 
     // HSEngine.pas:3454
@@ -528,8 +502,6 @@ public class GamePack : EngineNode, IChildList<GamePackChild>
     private static readonly string s_vegetationText = "Vegetation";
 
     private static readonly string s_roadText = "Road";
-
-    private static readonly string s_bridgeText = "Bridge";
 
     private static readonly string s_rubbleText = "Rubble";
 

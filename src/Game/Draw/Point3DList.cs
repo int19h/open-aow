@@ -3,7 +3,6 @@ namespace Aow.Game.Draw;
 // FList, the owned points
 public sealed class Point3DList : IDisposable
 {
-
     private readonly List<Point3D?> _list;
 
     // aowFX.pas:93
@@ -48,40 +47,4 @@ public sealed class Point3DList : IDisposable
     // A reader passes the index of a point in the list. An index outside the list still reads as null,
     // and a reader that asks for one asks GetXYZ.
     public Point3D this[int index] => GetXYZ(index)!;
-
-    internal static void ScatterPath(Point3DList list)
-    {
-        int previousJitterX = 0;
-        int previousJitterY = 0;
-        for (int i = 1, last = list.Count - 2; i <= last; i++)
-        {
-            Point3D point = list[i];
-            int jitterX = PresentationRandom.Draw(3);
-            int jitterY = PresentationRandom.Draw(3);
-            if (jitterX - previousJitterX > 1)
-            {
-                jitterX = previousJitterX + 1;
-            }
-
-            if (previousJitterX - jitterX > 1)
-            {
-                jitterX = previousJitterX - 1;
-            }
-
-            if (jitterY - previousJitterY > 1)
-            {
-                jitterY = previousJitterY + 1;
-            }
-
-            if (previousJitterY - jitterY > 1)
-            {
-                jitterY = previousJitterY - 1;
-            }
-
-            point.X = point.X + jitterX - 1;
-            point.Y = point.Y + jitterY - 1;
-            previousJitterX = jitterX;
-            previousJitterY = jitterY;
-        }
-    }
 }

@@ -5,9 +5,7 @@ using Aow.Formats.Tree;
 
 using Aow.Rtl;
 
-using static Aow.Rtl.DelphiConversions;
 using static Aow.Rtl.DelphiFormat;
-using static Aow.Rtl.DelphiMemory;
 using static Aow.Rtl.DelphiStrings;
 
 namespace Aow.Engine.Collections;
@@ -95,34 +93,6 @@ public partial class BitList : Persistent, IReadOnlyList<bool>
         return !IsEmpty(result) ? Copy(result, index: 1, count: result.Length - 1) : result;
     }
 
-    // Engine.pas:4810
-    internal void SetItemString(string itemText)
-    {
-        Clear();
-        int commaPosition = Pos(",", haystack: itemText);
-        while (!IsEmpty(itemText))
-        {
-            string indexText;
-            if (commaPosition != 0)
-            {
-                indexText = Copy(itemText, index: 1, count: commaPosition - 1);
-                itemText = DelphiStrings.Delete(itemText, index: 1, count: commaPosition);
-            }
-            else
-            {
-                indexText = itemText;
-                itemText = "";
-            }
-
-            if (!IsEmpty(indexText))
-            {
-                Put(StrToInt(indexText), bit: _default == 0);
-            }
-
-            commaPosition = Pos(",", haystack: itemText);
-        }
-    }
-
     // Engine.pas:4834. The enumerator yields Get(i) for each slot, so the count is the loop's.
     internal int GetBitsSet() => this.Count(static bit => bit);
 
@@ -170,135 +140,6 @@ public partial class BitList : Persistent, IReadOnlyList<bool>
         SetCount(0);
         SetCapacity(0);
     }
-
-    // Engine.pas:4603
-    public void Delete(int index)
-    {
-        if (index < 0 || index >= _count)
-        {
-            Error("List index out of bounds (%d)", value: index);
-        }
-
-        _count -= 1;
-        if (index < _count)
-        {
-            for (int position = index, last = _count - 1; position <= last; position++)
-            {
-                Put(position, bit: Get(position + 1));
-            }
-        }
-    }
-
-    // Engine.pas:4624
-    public void Exchange(int firstIndex, int secondIndex)
-    {
-        if (firstIndex < 0 || firstIndex >= _count)
-        {
-            Error("List index out of bounds (%d)", value: firstIndex);
-        }
-
-        if (secondIndex < 0 || secondIndex >= _count)
-        {
-            Error("List index out of bounds (%d)", value: secondIndex);
-        }
-
-        bool bit = Get(firstIndex);
-        Put(firstIndex, bit: Get(secondIndex));
-        Put(secondIndex, bit);
-    }
-
-    // Engine.pas:4635
-    public BitList Expand()
-    {
-        if (_count == _capacity)
-        {
-            Grow();
-        }
-
-        return this;
-    }
-
-    // Engine.pas:4641
-    public bool First() => Get(0);
-
-    // Engine.pas:4688. Get(i) is the enumerated bit while i is in range.
-    public int IndexOf(bool bit) => this.FindIndex(storedBit => storedBit == bit);
-
-    // Engine.pas:4695
-    public void Insert(int index, bool bit)
-    {
-        if (index < 0 || index > _count)
-        {
-            Error("List index out of bounds (%d)", value: index);
-        }
-
-        if (_count == _capacity)
-        {
-            Grow();
-        }
-
-        if (index < _count)
-        {
-            _count += 1;
-            // { sic: the original copies the same bit FCount - Index - 1 times instead of moving the tail }
-            for (int i = _count - 2; i >= index; i--)
-            {
-                Put(index + 1, bit: Get(index));
-            }
-        }
-        else
-        {
-            _count += 1;
-        }
-
-        Put(index, bit);
-    }
-
-    // Engine.pas:4712
-    public bool Last() => Get(_count - 1);
-
-    // Engine.pas:4717
-    public void Move(int currentIndex, int newIndex)
-    {
-        if (currentIndex != newIndex)
-        {
-            if (newIndex < 0 || newIndex >= _count)
-            {
-                Error("List index out of bounds (%d)", value: newIndex);
-            }
-
-            bool bit = Get(currentIndex);
-            Delete(currentIndex);
-            Insert(newIndex, bit);
-        }
-    }
-
-    // Engine.pas:4730
-    public int Remove(bool bit)
-    {
-        int result = IndexOf(bit);
-        if (result != -1)
-        {
-            Delete(result);
-        }
-
-        return result;
-    }
-
-    // Engine.pas:4736
-    public void Pack()
-    {
-        for (int index = _count - 1; index >= 0; index--)
-        {
-            if (DefaultByte(this[index]) == _default)
-            {
-                Delete(index);
-            }
-        }
-    }
-
-    // Engine.pas:4775
-    public bool Compare(BitList list) => list._count == _count && CompareMem(List.Span[..((_count + 7) >>> 3)], list.List.Span[..((_count + 7) >>> 3)], count: (_count + 7) >>> 3);
 
     /// <summary>The image <c>TBitList.SaveToStream</c> (Engine.pas:4791) writes, the default as its stored byte.</summary>
     internal BitListImage SaveImage()

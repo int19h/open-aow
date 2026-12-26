@@ -13,7 +13,6 @@ namespace Aow.Game.Draw.Animations;
 
 public class FireStorm(CustomNode? owner) : Storm(owner)
 {
-
     // Storms.pas:517
     public new const int ClassId = 135_742;
 
@@ -117,9 +116,6 @@ public class FireStorm(CustomNode? owner) : Storm(owner)
         return frame != -1;
     }
 
-    // Storms.pas:559
-    public override void FinalizeStorm() => base.FinalizeStorm();
-
     // Storms.pas:564
     public void ChangeStormTerrain(MapField mapField, ref sbyte terrainType, in sbyte overlayType)
     {
@@ -131,5 +127,4 @@ public class FireStorm(CustomNode? owner) : Storm(owner)
 
     // Storms.pas:522
     public override string Name() => AbilityRules.TranslateResourceString(GetEngine(), S: GameTables.FireStormText);
-
 }

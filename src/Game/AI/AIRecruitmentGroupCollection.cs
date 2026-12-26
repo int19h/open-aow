@@ -39,17 +39,8 @@ public readonly struct AIRecruitmentGroupCollection : IReadOnlyList<AIRecruitmen
         return this[index];
     }
 
-    // AIGroup.pas:811
-    public void SortOnMovePoints() => Holder.SortChildren<AIRecruitmentGroup>(CompareMovePoints);
-
-    // AIGroup.pas:861
-    // IndexOf reads the unit list. FindLastIndex keeps the backward walk.
-    public bool UnitExists(Troop troop) => this.FindLastIndex(group => group.Group.Units.IndexOf(troop) != -1) != -1;
-
     // AIGroup.pas:874. FindLast keeps the last slot, which is the first hit of the backward walk.
     public AIRecruitmentGroup? FindUnit(Troop troop) => this.FindLast(group => group.Group.Units.IndexOf(troop) != -1);
-
-    private static int CompareMovePoints(AIRecruitmentGroup firstGroup, AIRecruitmentGroup secondGroup) => secondGroup.MovePoints - firstGroup.MovePoints;
 
     // Equals and GetHashCode throw so a hash of this value cannot take an identity hash on the game thread (issue 417).
     public override bool Equals(object? obj)

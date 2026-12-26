@@ -162,8 +162,8 @@ public sealed partial class SoundDialog(UIContext ui) : UIModule(ui)
 
         Comparer<string> textComparer = Comparer<string>.Create((first, second) =>
         {
-            int result = CompareText(first, b: second);
-            return result == 0 ? first.Length - second.Length : result;
+            int textOrder = CompareText(first, b: second);
+            return textOrder == 0 ? first.Length - second.Length : textOrder;
         });
         foreach ((string fileName, string title) in songs.OrderBy(song => song.Title, comparer: textComparer).ThenBy(song => song.FileName, comparer: textComparer))
         {
@@ -239,22 +239,22 @@ public sealed partial class SoundDialog(UIContext ui) : UIModule(ui)
             SoundQuality = 1;
             if (SoundSystemStatus().Contains(SoundSystemStatuses.Activated))
             {
-                SoundSettings settings = Settings;
-                settings.OutputMode = SoundOutputModes.Mono | SoundOutputModes.Bits8;
-                Settings = settings;
-                SoundSettings settings2 = Settings;
-                settings2.SampleRate = 22_050;
-                Settings = settings2;
+                SoundSettings outputModeSettings = Settings;
+                outputModeSettings.OutputMode = SoundOutputModes.Mono | SoundOutputModes.Bits8;
+                Settings = outputModeSettings;
+                SoundSettings sampleRateSettings = Settings;
+                sampleRateSettings.SampleRate = 22_050;
+                Settings = sampleRateSettings;
                 _ = SetSoundSettings(Settings);
             }
             else
             {
-                SoundSettings settings3 = Settings;
-                settings3.OutputMode = SoundOutputModes.Mono | SoundOutputModes.Bits8;
-                Settings = settings3;
-                SoundSettings settings4 = Settings;
-                settings4.SampleRate = 22_050;
-                Settings = settings4;
+                SoundSettings outputModeSettings = Settings;
+                outputModeSettings.OutputMode = SoundOutputModes.Mono | SoundOutputModes.Bits8;
+                Settings = outputModeSettings;
+                SoundSettings sampleRateSettings = Settings;
+                sampleRateSettings.SampleRate = 22_050;
+                Settings = sampleRateSettings;
                 StartSoundSystem();
             }
         }
@@ -277,22 +277,22 @@ public sealed partial class SoundDialog(UIContext ui) : UIModule(ui)
             SoundQuality = 2;
             if (SoundSystemStatus().Contains(SoundSystemStatuses.Activated))
             {
-                SoundSettings settings = Settings;
-                settings.OutputMode = SoundOutputModes.Stereo | SoundOutputModes.Bits16;
-                Settings = settings;
-                SoundSettings settings2 = Settings;
-                settings2.SampleRate = 44_100;
-                Settings = settings2;
+                SoundSettings outputModeSettings = Settings;
+                outputModeSettings.OutputMode = SoundOutputModes.Stereo | SoundOutputModes.Bits16;
+                Settings = outputModeSettings;
+                SoundSettings sampleRateSettings = Settings;
+                sampleRateSettings.SampleRate = 44_100;
+                Settings = sampleRateSettings;
                 _ = SetSoundSettings(Settings);
             }
             else
             {
-                SoundSettings settings3 = Settings;
-                settings3.OutputMode = SoundOutputModes.Stereo | SoundOutputModes.Bits16;
-                Settings = settings3;
-                SoundSettings settings4 = Settings;
-                settings4.SampleRate = 44_100;
-                Settings = settings4;
+                SoundSettings outputModeSettings = Settings;
+                outputModeSettings.OutputMode = SoundOutputModes.Stereo | SoundOutputModes.Bits16;
+                Settings = outputModeSettings;
+                SoundSettings sampleRateSettings = Settings;
+                sampleRateSettings.SampleRate = 44_100;
+                Settings = sampleRateSettings;
                 StartSoundSystem();
             }
         }
@@ -315,22 +315,22 @@ public sealed partial class SoundDialog(UIContext ui) : UIModule(ui)
             SoundQuality = 3;
             if (SoundSystemStatus().Contains(SoundSystemStatuses.Activated))
             {
-                SoundSettings settings = Settings;
-                settings.OutputMode = SoundOutputModes.Stereo | SoundOutputModes.Bits16 | SoundOutputModes.HighQuality;
-                Settings = settings;
-                SoundSettings settings2 = Settings;
-                settings2.SampleRate = 44_100;
-                Settings = settings2;
+                SoundSettings outputModeSettings = Settings;
+                outputModeSettings.OutputMode = SoundOutputModes.Stereo | SoundOutputModes.Bits16 | SoundOutputModes.HighQuality;
+                Settings = outputModeSettings;
+                SoundSettings sampleRateSettings = Settings;
+                sampleRateSettings.SampleRate = 44_100;
+                Settings = sampleRateSettings;
                 _ = SetSoundSettings(Settings);
             }
             else
             {
-                SoundSettings settings3 = Settings;
-                settings3.OutputMode = SoundOutputModes.Stereo | SoundOutputModes.Bits16 | SoundOutputModes.HighQuality;
-                Settings = settings3;
-                SoundSettings settings4 = Settings;
-                settings4.SampleRate = 44_100;
-                Settings = settings4;
+                SoundSettings outputModeSettings = Settings;
+                outputModeSettings.OutputMode = SoundOutputModes.Stereo | SoundOutputModes.Bits16 | SoundOutputModes.HighQuality;
+                Settings = outputModeSettings;
+                SoundSettings sampleRateSettings = Settings;
+                sampleRateSettings.SampleRate = 44_100;
+                Settings = sampleRateSettings;
                 StartSoundSystem();
             }
         }
@@ -346,11 +346,11 @@ public sealed partial class SoundDialog(UIContext ui) : UIModule(ui)
     }
 
     // AoWSoundDlg.pas:317
-    public void PlayLBDrawItem(in Rect R, int index, ref readonly LockedSurface lockedSurface)
+    public void PlayLBDrawItem(in Rect rowRectangle, int index, ref readonly LockedSurface lockedSurface)
     {
         if (AudioHost.SongPlayer.CurrentIndex == index)
         {
-            ImageDraw.Required(UI.Graphics.SoundWindow, index: 2).ShowClipped(R.Left, R.Top, lockedSurface);
+            ImageDraw.Required(UI.Graphics.SoundWindow, index: 2).ShowClipped(rowRectangle.Left, rowRectangle.Top, lockedSurface);
         }
     }
 

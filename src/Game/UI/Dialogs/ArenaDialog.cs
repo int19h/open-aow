@@ -40,43 +40,43 @@ public sealed partial class ArenaDialog(UIContext ui) : UIModule(ui)
     private ExecuteDoneEvent? _close;
 
     // AoWArenaDlg.pas:104
-    public void DrawUnit(int index, int X, int Y, ref LockedSurface lockedSurface)
+    public void DrawUnit(int index, int x, int y, ref LockedSurface lockedSurface)
     {
         UnitShowInfo info;
         // A unit that left the game while the window is open has nothing to show.
-        if (index < Event.GetCount() && Event[index] is { } u)
+        if (index < Event.GetCount() && Event[index] is { } unit)
         {
             Rect saveRectangle = lockedSurface.ClipRectangle;
-            Rect rectangle = new(X + 5, Y + 4, X + 46, Y + 56);
+            Rect rectangle = new(x + 5, y + 4, x + 46, y + 56);
             if (!lockedSurface.TryNarrowClip(rectangle))
             {
                 return;
             }
 
-            Units.Alignment alignment = u.GetAlignment();
+            Units.Alignment alignment = unit.GetAlignment();
             LibraryImage? image;
             if ((byte)alignment < UI.Graphics.UnitBackgrounds.Count)
             {
                 image = ImageDraw.Required(UI.Graphics.UnitBackgrounds, index: (int)alignment);
-                image.ShowClipped(X + 25 - (image.Width / 2), Y + 30 - (image.Height / 2), lockedSurface);
+                image.ShowClipped(x + 25 - (image.Width / 2), y + 30 - (image.Height / 2), lockedSurface);
             }
 
             info = default;
             info.Direction = 3;
             info.Overlays = UnitOverlayModes.HitPoints | UnitOverlayModes.Rank;
-            _ = u.Show(X - 8, Y - 5, lockedSurface, info);
+            _ = unit.Show(x - 8, y - 5, lockedSurface, info);
             if (((Event.Trainable >>> index) & 1) == 0)
             {
                 image = ImageDraw.Required(UI.Graphics.UnitBackgrounds, index: 7);
-                image.ShowClipped(X + 25 - (image.Width / 2), Y + 30 - (image.Height / 2), lockedSurface);
+                image.ShowClipped(x + 25 - (image.Width / 2), y + 30 - (image.Height / 2), lockedSurface);
             }
 
             lockedSurface.ClipRectangle = saveRectangle;
             if (((Event.Trainable >>> index) & 1) != 0)
             {
                 UI.Fonts.Age8.Color = Color.Black;
-                int unitTrainCost = Event.Arena.UnitTrainCost(u);
-                UI.Fonts.Age8.SetTextCentered(X + 25, Y + 62, text: unitTrainCost.ToString(CultureInfo.InvariantCulture), lockedSurface);
+                int unitTrainCost = Event.Arena.UnitTrainCost(unit);
+                UI.Fonts.Age8.SetTextCentered(x + 25, y + 62, text: unitTrainCost.ToString(CultureInfo.InvariantCulture), lockedSurface);
             }
         }
     }
@@ -176,13 +176,13 @@ public sealed partial class ArenaDialog(UIContext ui) : UIModule(ui)
     // AoWArenaDlg.pas:206
     public void MapViewDraw(UIComponent sender, LockedSurface lockedSurface)
     {
-        Rect r = new(Window.WinLeft + sender.WinLeft, Window.WinTop + sender.WinTop, Window.WinLeft + sender.WinLeft + sender.WinWidth, Window.WinTop + sender.WinTop + sender.WinHeight);
-        int w = r.Right - r.Left;
-        int h = r.Bottom - r.Top;
+        Rect viewRectangle = new(Window.WinLeft + sender.WinLeft, Window.WinTop + sender.WinTop, Window.WinLeft + sender.WinLeft + sender.WinWidth, Window.WinTop + sender.WinTop + sender.WinHeight);
+        int viewWidth = viewRectangle.Right - viewRectangle.Left;
+        int viewHeight = viewRectangle.Bottom - viewRectangle.Top;
         int hexY = Event.Arena.HexY;
         HexGeometry.HexToPixel(Event.Arena.HexX, hexY, out int x, out int y);
-        x = x + 16 - (w >>> 1);
-        y = y + 16 - (h >>> 1);
+        x = x + 16 - (viewWidth >>> 1);
+        y = y + 16 - (viewHeight >>> 1);
         if (x < 16)
         {
             x = 16;
@@ -193,9 +193,9 @@ public sealed partial class ArenaDialog(UIContext ui) : UIModule(ui)
             y = 16;
         }
 
-        LockedSurface mapSurfaceDescription = LockedSurface.CreateFrom(lockedSurface, region: r);
+        LockedSurface mapSurfaceDescription = LockedSurface.CreateFrom(lockedSurface, region: viewRectangle);
         int hexLevel = Event.Arena.HexLevel;
-        _ = UI.Engine.StrategicMap.SetViewPort(x, y, mapLevel: hexLevel, r.Right - r.Left, r.Bottom - r.Top);
+        _ = UI.Engine.StrategicMap.SetViewPort(x, y, mapLevel: hexLevel, viewRectangle.Right - viewRectangle.Left, viewRectangle.Bottom - viewRectangle.Top);
         UI.Engine.StrategicMap.UpdateStaticScene();
         UI.Engine.StrategicMap.UpdateDynamicScene();
         UI.Engine.StrategicMap.DrawStaticScene(in mapSurfaceDescription);

@@ -26,9 +26,6 @@ public class ProductionQueue(CustomNode? owner) : OwningNode(owner), IChildList<
     /// <summary>The item in the slot, or null when the queue has no such slot.</summary>
     public ProductionItem? GetItemOrNull(int index) => GetItem(index);
 
-    // Structur.PAS:89
-    public int IndexOfId(int id) => this.FindLastIndex(item => id == item.Order.ToFields().Kind);
-
     // Structur.PAS:100
     public int IndexOf(ProductionOrder order) => this.FindLastIndex(item => item.Order == order);
 }

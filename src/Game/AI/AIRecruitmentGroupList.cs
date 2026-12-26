@@ -1,6 +1,4 @@
 // Translated from AoWE.pas.
-using System.Globalization;
-using Aow.Engine;
 using Aow.Engine.Nodes;
 using Aow.Game.AI.Groups;
 using Aow.Game.Magic.Abilities;
@@ -49,28 +47,8 @@ public class AIRecruitmentGroupList(CustomNode? owner) : OwningNode(owner), IChi
     // AIGroup.pas:800
     public AIRecruitmentGroup GetRecruitmentGroups(int index) => Groups.GetRecruitmentGroups(index);
 
-    // AIGroup.pas:811
-    public void SortOnMovePoints() => Groups.SortOnMovePoints();
-
-    // AIGroup.pas:816
-    public void OutputDebugInfo()
-    {
-        for (int i = 0, last = Count - 1; i <= last; i++)
-        {
-            AIRecruitmentGroup group = GetRecruitmentGroups(i);
-            string text = $"{group.Group.GetType().Name}(ID:{group.Group.GroupId.ToString(CultureInfo.InvariantCulture)})";
-            text = $"{text}/Loc:({group.Location.X.ToString(CultureInfo.InvariantCulture)},{group.Location.Y.ToString(CultureInfo.InvariantCulture)},{group.Location.MapLevel.ToString(CultureInfo.InvariantCulture)})";
-            text = $"{text}/MP:{group.MovePoints.ToString(CultureInfo.InvariantCulture)}";
-            text = $"{text}/MPBFS:{group.PathStrength.ToString(CultureInfo.InvariantCulture)}";
-            GetEngine().OutputDebugMessage(DebugChannel.AI, S: text);
-        }
-    }
-
     // AIGroup.pas:834
     public void Add(AIRecruitmentGroup group) => AddChild(group);
-
-    // AIGroup.pas:839
-    public void Delete(int index) => RemoveChild(GetRecruitmentGroups(index));
 
     // AIGroup.pas:844
     public bool Validate(AIGroupControl control)
@@ -88,9 +66,6 @@ public class AIRecruitmentGroupList(CustomNode? owner) : OwningNode(owner), IChi
 
         return result;
     }
-
-    // AIGroup.pas:861
-    public bool UnitExists(Troop troop) => Groups.UnitExists(troop);
 
     // AIGroup.pas:874
     public AIRecruitmentGroup? FindUnit(Troop troop) => Groups.FindUnit(troop);

@@ -293,8 +293,8 @@ public sealed class SiegeBattleTests(ITestOutputHelper output)
         // damage, so the hero is no siege object (AIGroup.pas:6803).
         public Hero SpellOnlyHero(int mana = 1_000)
         {
-            GamePack pack = Map.GetEngine()!.GamePack;
-            foreach (Troop troop in Map.UnitControl!.Units)
+            GamePack pack = Map.GetEngine().GamePack;
+            foreach (Troop troop in Map.UnitControl.Units)
             {
                 if (troop is Hero { Owner: Army } hero && hero.GetAbilityEnabled(AbilityId.SpellCasting) && hero.GetCastingPointsMax() > 0 && !HasRangedAttack(hero)
                     && (hero.GetWallCombatFeatures() & (WallCombatFeatures.WallBreaching | WallCombatFeatures.WallPassing)) == WallCombatFeatures.None)
@@ -309,13 +309,13 @@ public sealed class SiegeBattleTests(ITestOutputHelper output)
                             && !spell.CombatInfo.DamageTypes.Contains(DamageTypes.Wall)
                             && spell.BaseManaCost <= hero.GetCastingPointsMax())
                         {
-                            PlayerMagicControl magic = Map.Players.GetPlayers(hero.Player)!.MagicControl;
+                            PlayerMagicControl magic = Map.Players.GetPlayers(hero.Player).MagicControl;
                             magic.Spells.Clear();
                             magic.Spells.Add(i);
                             // A cast spends the hero's casting points and the player's mana.
                             magic.SetMana(mana);
                             hero.SetCastingPoints(hero.GetCastingPointsMax());
-                            Assert.True(((Army)hero.Owner!).DeleteUnit(hero));
+                            hero.SetOwner(null);
                             return hero;
                         }
                     }

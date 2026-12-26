@@ -276,7 +276,7 @@ public sealed partial class PersistEquivalenceTests
             byte[] image = Image(move);
             read = new MoveArmyTokenEvent(null) { Holder = EngineFixture.Engine };
             Load(read, image);
-            Assert.True(read.Path.Compare(move.Path));
+            Assert.Equal(move.Path, read.Path);
             Assert.Equal(stored, read.Path.Default);
             EqualBytes(image, Image(read), label: "MoveArmyTokenEvent");
             EqualBytes(image, PilotImage.Encode(PilotImage.Decode(image, className: "MoveArmyTokenEvent"), className: "MoveArmyTokenEvent"), label: "MoveArmyTokenEvent converter");

@@ -24,8 +24,8 @@ public sealed partial class BookWindow(Component? owner) : Window(owner)
     // AoWBookWindow.pas:50
     public override void Dispose()
     {
-        Surface? s = _pageSurface;
-        s?.Dispose();
+        Surface? pageSurface = _pageSurface;
+        pageSurface?.Dispose();
 
         base.Dispose();
     }
@@ -54,10 +54,10 @@ public sealed partial class BookWindow(Component? owner) : Window(owner)
             Animating = false;
             if (FreeSurfaceOnHide)
             {
-                Surface? s = _pageSurface;
-                if (s is not null)
+                Surface? pageSurface = _pageSurface;
+                if (pageSurface is not null)
                 {
-                    s.Dispose();
+                    pageSurface.Dispose();
                     _pageSurface = null;
                 }
             }
@@ -97,22 +97,22 @@ public sealed partial class BookWindow(Component? owner) : Window(owner)
     }
 
     // AoWBookWindow.pas:199
-    public override void CheckMouseUp(MouseButton button, ShiftStates shift, int X, int Y)
+    public override void CheckMouseUp(MouseButton button, ShiftStates shift, int x, int y)
     {
         Handled = Animating;
         if (!Animating)
         {
-            base.CheckMouseUp(button, shift, X, Y);
+            base.CheckMouseUp(button, shift, x, y);
         }
     }
 
     // AoWBookWindow.pas:205
-    public override void CheckMouseMove(ShiftStates shift, int X, int Y)
+    public override void CheckMouseMove(ShiftStates shift, int x, int y)
     {
         Handled = Animating;
         if (!Animating)
         {
-            base.CheckMouseMove(shift, X, Y);
+            base.CheckMouseMove(shift, x, y);
         }
     }
 
@@ -121,12 +121,12 @@ public sealed partial class BookWindow(Component? owner) : Window(owner)
     {
         if (BackSurface is not null && _pageSurface is not null)
         {
-            Rect r = new(0, 0, WinWidth, WinHeight);
+            Rect sourceRectangle = new(0, 0, WinWidth, WinHeight);
             LockedSurface source = default;
             _ = BackSurface.Lock(ref source);
             LockedSurface destination = default;
             _ = _pageSurface.Lock(ref destination);
-            _ = LockedSurface.BlitSurfaceDescriptionRectangleClipped(source, sourceRectangle: r, destination, 0, 0);
+            _ = LockedSurface.BlitSurfaceDescriptionRectangleClipped(source, sourceRectangle: sourceRectangle, destination, 0, 0);
             _ = _pageSurface.Unlock();
             _ = BackSurface.Unlock();
             PageTurn.SetPageDimensions(271, 368);

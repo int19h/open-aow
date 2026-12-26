@@ -38,9 +38,6 @@ public sealed class AIGroupProductionList(CustomNode? owner) : OwningNode(owner)
         };
     }
 
-    // AIGroup.pas:24
-    public void Delete(int index) => GetProductions(index).Dispose();
-
     // AIGroup.pas:29
     public void DeleteUnit(Troop troop)
     {

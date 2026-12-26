@@ -361,9 +361,8 @@ the same input give identical saves. What the recovery verified about the origin
   subtracts the start time even when it is -1, so those fields are garbage by design. `IClock` in
   the harness returns a fixed value, and the comparison still masks `$37` and `$3A`.
 - The AI budget is a counter, not wall clock. `AIExecutor.Create` sets `ptmStatic` and
-  `FProcessTime` 5000 (`AI.pas:564-565`), nothing else assigns the mode, and `RequestProcessTime`
-  and `GetProcessTimeLeft` compare against `FProcessTimeUsed`, which only `UseProcessTime` raises by
-  fixed costs. The wall-clock branch (`AI.pas:598, 962`) is dead code and stays so in the port.
+  `FProcessTime` 5000 (`AI.pas:564-565`), nothing else assigns the mode, and `GetProcessTimeLeft`
+  compares against `FProcessTimeUsed`, which only `UseProcessTime` raises by fixed costs. The wall-clock branch (`AI.pas:598, 962`) is dead code and stays so in the port.
 - Combat. With no human in a battle, `SetupCombat` falls back to `ctFast` (`MoveT.PAS:2692,
   2710-2711`), so all-CPU runs exercise fast combat only. The recovery's `--tactical` runs forced
   `ArmyCombatMoveTokenEvent._combatType` (Delphi `TArmyCombatMoveTE`) to `ctTactical` when `ExecuteCombat` starts and set

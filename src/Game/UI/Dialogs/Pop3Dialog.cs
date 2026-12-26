@@ -76,12 +76,12 @@ public sealed partial class Pop3Dialog(UIContext ui) : UIModule(ui)
     // memory, so opening the window again reads each file once more.
     public int CheckAttachments()
     {
-        int result = 0;
+        int turnCount = 0;
         if (AttachmentFolder() is not { } folder)
         {
             _refusedMoves.Clear();
             _notTurns.Clear();
-            return result;
+            return turnCount;
         }
 
         {
@@ -215,12 +215,12 @@ public sealed partial class Pop3Dialog(UIContext ui) : UIModule(ui)
                         _ = FoundEmailGamesList.Items.Add(destinationName);
                     }
 
-                    result++;
+                    turnCount++;
                 }
             }
         }
 
-        return result;
+        return turnCount;
     }
 
     // One move, whole or not at all. The original skips a file it cannot open for reading and

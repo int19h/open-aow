@@ -34,9 +34,6 @@ public partial class CombatTypeRequestEventLog(CustomNode? owner, EngineObject h
         base.Dispose();
     }
 
-    // Combat2.pas:18
-    public override bool Execute(bool immediate, ExecuteTrigger trigger, ExecuteDoneEvent? done) => base.Execute(immediate, trigger, done);
-
     // Combat2.pas:10
     public void SetTokenEvent(TokenEvent? tokenEvent)
     {

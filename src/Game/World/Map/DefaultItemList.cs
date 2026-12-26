@@ -131,25 +131,6 @@ public class DefaultItemList<TItem> : Persistent, IReadOnlyList<TItem> where TIt
         }
     }
 
-    // HSEngine.pas:1651
-    public void Exchange(int firstIndex, int secondIndex)
-    {
-        if (firstIndex < 0 || firstIndex >= _count)
-        {
-            Error("List index out of bounds (%d)", value: firstIndex);
-        }
-
-        if (secondIndex < 0 || secondIndex >= _count)
-        {
-            Error("List index out of bounds (%d)", value: secondIndex);
-        }
-
-        (_list[firstIndex], _list[secondIndex]) = (_list[secondIndex], _list[firstIndex]);
-    }
-
-    // HSEngine.pas:1668
-    public TItem First() => Get(0);
-
     // HSEngine.pas:1691
     public int IndexOf(TItem item)
     {
@@ -161,74 +142,6 @@ public class DefaultItemList<TItem> : Persistent, IReadOnlyList<TItem> where TIt
 
         return result == _count ? -1 : result;
     }
-
-    // HSEngine.pas:1717
-    public void Insert(int index, TItem item)
-    {
-        if (index < 0 || index > _count)
-        {
-            Error("List index out of bounds (%d)", value: index);
-        }
-
-        if (_count == _capacity)
-        {
-            Grow();
-        }
-
-        if (index < _count)
-        {
-            _list.AsSpan(index, length: _count - index).CopyTo(_list.AsSpan(index + 1, length: _count - index));
-        }
-
-        _list[index] = item;
-        _count += 1;
-    }
-
-    // HSEngine.pas:1728
-    public TItem Last() => Get(_count - 1);
-
-    // HSEngine.pas:1733
-    public void Move(int currentIndex, int newIndex)
-    {
-        if (currentIndex != newIndex)
-        {
-            if (newIndex < 0 || newIndex >= _count)
-            {
-                Error("List index out of bounds (%d)", value: newIndex);
-            }
-
-            TItem item = Get(currentIndex);
-            Delete(currentIndex);
-            Insert(newIndex, item);
-        }
-    }
-
-    // HSEngine.pas:1753
-    public int Remove(TItem item)
-    {
-        int result = IndexOf(item);
-        if (result != -1)
-        {
-            Delete(result);
-        }
-
-        return result;
-    }
-
-    // HSEngine.pas:1759
-    public void Pack()
-    {
-        for (int index = _count - 1; index >= 0; index--)
-        {
-            if (this[index].Equals(Default))
-            {
-                Delete(index);
-            }
-        }
-    }
-
-    // HSEngine.pas:1821
-    public bool Compare(DefaultItemList<TItem> list) => list._count == _count && _list.AsSpan(0, length: _count).SequenceEqual(list._list.AsSpan(0, length: _count));
 
     public int Capacity { get => _capacity; set => SetCapacity(value); }
     public int Count { get => _count; set => SetCount(value); }

@@ -79,72 +79,72 @@ public sealed partial class HtmlMemo : BaseWindow
     //   window, and sets up the scroll bar }
     public override void SetSize()
     {
-        ChangeInfo ci;
-        int h;
+        ChangeInfo currentChange;
+        int contentHeight;
         int lineIndex;
         void NewLine()
         {
             _ = _lines.Add("");
-            h += ci.Height;
+            contentHeight += currentChange.Height;
             lineIndex += 1;
         }
 
-        void AddText(string s)
+        void AddText(string text)
         {
             if (FontOrNull is not null)
             {
-                int i = 0;
+                int characterIndex = 0;
                 int start = 0;
-                int length = s.Length;
+                int length = text.Length;
                 string line = _lines[lineIndex];
-                int w = Font.GetTextWidth(line) + (BorderWidth * 2) + _scrollWidth;
-                while (i < length)
+                int lineWidth = Font.GetTextWidth(line) + (BorderWidth * 2) + _scrollWidth;
+                while (characterIndex < length)
                 {
-                    if (s[i - 1] == 32 || i == length - 1)
+                    if (text[characterIndex - 1] == 32 || characterIndex == length - 1)
                     {
-                        if (i == length - 1)
+                        if (characterIndex == length - 1)
                         {
-                            i += 1;
+                            characterIndex += 1;
                         }
 
-                        string word = Copy(s, index: start + 1, count: i - start);
-                        int tw = Font.GetTextWidth(word);
-                        if (w + tw > WinWidth)
+                        string word = Copy(text, index: start + 1, count: characterIndex - start);
+                        int wordWidth = Font.GetTextWidth(word);
+                        if (lineWidth + wordWidth > WinWidth)
                         {
                             NewLine();
-                            string line2 = _lines[lineIndex];
-                            _lines[lineIndex] = line2 + word;
-                            w = (BorderWidth * 2) + _scrollWidth + tw;
+                            string lineForAppend = _lines[lineIndex];
+                            _lines[lineIndex] = lineForAppend + word;
+                            lineWidth = (BorderWidth * 2) + _scrollWidth + wordWidth;
                         }
                         else
                         {
-                            string line2 = _lines[lineIndex];
-                            _lines[lineIndex] = line2 + word;
-                            w += tw;
+                            string lineForAppend = _lines[lineIndex];
+                            _lines[lineIndex] = lineForAppend + word;
+                            lineWidth += wordWidth;
                         }
 
-                        start = i;
+                        start = characterIndex;
                     }
 
-                    i += 1;
+                    characterIndex += 1;
                 }
             }
         }
 
         void NewChange()
         {
-            ChangeInfo n = new()
+            ChangeInfo nextChange = new()
             {
-                Height = ci.Height,
-                Color = ci.Color,
-                Font = ci.Font,
-                Align = ci.Align,
-                Spacing = ci.Spacing,
-                Position = ci.Position,
-                Line = ci.Line
+                Height = currentChange.Height,
+                Color = currentChange.Color,
+                Font = currentChange.Font,
+                Align = currentChange.Align,
+                Spacing = currentChange.Spacing,
+                Position = currentChange.Position,
+                Line = currentChange.Line
             };
-            Changes.Add(n);
-            ci = n;
+            Changes.Add(nextChange);
+            currentChange = nextChange;
         }
 
         IntegerParseMode state;
@@ -236,20 +236,20 @@ public sealed partial class HtmlMemo : BaseWindow
             _verticalScrollBar.Position = _topItem;
         }
 
-        h = _textHeight;
+        contentHeight = _textHeight;
         _lines.Clear();
         state = IntegerParseMode.None;
         if (Items.Count > 0 && UpperCase(Copy(Items[0], index: 1, count: 5)) == "<INT>")
         {
             _ = _lines.Add("");
-            h = BorderHeight * 2;
+            contentHeight = BorderHeight * 2;
             _images.Clear();
             for (int i = 0, last = Changes.Count - 1; i <= last; i++)
             {
             }
 
             Changes.Clear();
-            ci = new ChangeInfo
+            currentChange = new ChangeInfo
             {
                 Height = 10,
                 Color = 0xFF_FF_FF,
@@ -259,28 +259,28 @@ public sealed partial class HtmlMemo : BaseWindow
                 Line = 0,
                 Spacing = 0
             };
-            Changes.Add(ci);
+            Changes.Add(currentChange);
             lineIndex = 0;
             for (int i = 0, last = Items.Count - 1; i <= last; i++)
             {
                 string item = NullTerminatedText(Items[i]);
                 ReadOnlySpan<byte> text = Cp1252.Encode(item);
-                int last2 = text.Length - 1;
+                int lastByte = text.Length - 1;
                 int textStart = 0;
                 int textEnd = -1;
                 int tagStart = 0;
-                for (int j = 0; j <= last2; j++)
+                for (int byteIndex = 0; byteIndex <= lastByte; byteIndex++)
                 {
-                    int c = text[j];
+                    int characterCode = text[byteIndex];
                     switch (state)
                     {
                         case IntegerParseMode.None:
-                            switch (c)
+                            switch (characterCode)
                             {
                                 case 60:
                                     state = IntegerParseMode.Start;
-                                    textEnd = j - 1;
-                                    tagStart = j + 1;
+                                    textEnd = byteIndex - 1;
+                                    tagStart = byteIndex + 1;
                                     break;
                                 default:
                                     break;
@@ -289,17 +289,17 @@ public sealed partial class HtmlMemo : BaseWindow
                             break;
                         case IntegerParseMode.Start:
                         case IntegerParseMode.InBackground:
-                            switch (c)
+                            switch (characterCode)
                             {
                                 case 62:
-                                    ParseTag(Copy(item, index: tagStart + 1, count: j - tagStart));
+                                    ParseTag(Copy(item, index: tagStart + 1, count: byteIndex - tagStart));
                                     state = IntegerParseMode.None;
-                                    textStart = j + 1;
+                                    textStart = byteIndex + 1;
                                     break;
                                 case 32:
                                 case 61:
-                                    ParseTag(Copy(item, index: tagStart + 1, count: j - tagStart));
-                                    tagStart = j + 1;
+                                    ParseTag(Copy(item, index: tagStart + 1, count: byteIndex - tagStart));
+                                    tagStart = byteIndex + 1;
                                     break;
                                 default:
                                     break;
@@ -307,43 +307,43 @@ public sealed partial class HtmlMemo : BaseWindow
 
                             break;
                         case IntegerParseMode.Font:
-                            if (c is 32 or 62)
+                            if (characterCode is 32 or 62)
                             {
                                 string line = _lines[lineIndex];
-                                ci.Position = line.Length;
-                                ci.Line = lineIndex;
-                                ci.Font = Copy(item, index: tagStart + 1, count: j - tagStart);
-                                if (!IsEmpty(ci.Font))
+                                currentChange.Position = line.Length;
+                                currentChange.Line = lineIndex;
+                                currentChange.Font = Copy(item, index: tagStart + 1, count: byteIndex - tagStart);
+                                if (!IsEmpty(currentChange.Font))
                                 {
-                                    if (!LoadFont(ci.Font))
+                                    if (!LoadFont(currentChange.Font))
                                     {
-                                        ci.Font = "";
+                                        currentChange.Font = "";
                                     }
                                 }
 
                                 NewChange();
-                                if (c == 62)
+                                if (characterCode == 62)
                                 {
                                     state = IntegerParseMode.None;
-                                    textStart = j + 1;
+                                    textStart = byteIndex + 1;
                                 }
                                 else
                                 {
                                     state = IntegerParseMode.Start;
-                                    tagStart = j + 1;
+                                    tagStart = byteIndex + 1;
                                 }
                             }
 
                             break;
                         case IntegerParseMode.ItemHeight:
-                            if (c is 32 or 62)
+                            if (characterCode is 32 or 62)
                             {
                                 string line = _lines[lineIndex];
-                                ci.Position = line.Length;
-                                ci.Line = lineIndex;
+                                currentChange.Position = line.Length;
+                                currentChange.Line = lineIndex;
                                 try
                                 {
-                                    ci.Height = StrToInt(Copy(item, index: tagStart + 1, count: j - tagStart));
+                                    currentChange.Height = StrToInt(Copy(item, index: tagStart + 1, count: byteIndex - tagStart));
                                 }
                                 catch (Exception error)
                                 {
@@ -351,62 +351,62 @@ public sealed partial class HtmlMemo : BaseWindow
                                 }
 
                                 NewChange();
-                                if (c == 62)
+                                if (characterCode == 62)
                                 {
                                     state = IntegerParseMode.None;
-                                    textStart = j + 1;
+                                    textStart = byteIndex + 1;
                                 }
                                 else
                                 {
                                     state = IntegerParseMode.Start;
-                                    tagStart = j + 1;
+                                    tagStart = byteIndex + 1;
                                 }
                             }
 
                             break;
                         case IntegerParseMode.Color:
-                            if (c is 32 or 62)
+                            if (characterCode is 32 or 62)
                             {
                                 string line = _lines[lineIndex];
-                                ci.Position = line.Length;
-                                ci.Line = lineIndex;
-                                if (j - tagStart == 6)
+                                currentChange.Position = line.Length;
+                                currentChange.Line = lineIndex;
+                                if (byteIndex - tagStart == 6)
                                 {
-                                    ci.Color = 0;
+                                    currentChange.Color = 0;
                                     for (int k = 0; k <= 5; k++)
                                     {
                                         int v = text[tagStart + k];
                                         v = v < 58 ? v - 48 : v - 55;
 
-                                        ci.Color = (ci.Color << 4) + v;
+                                        currentChange.Color = (currentChange.Color << 4) + v;
                                     }
 
                                     NewChange();
                                 }
 
-                                if (c == 62)
+                                if (characterCode == 62)
                                 {
                                     state = IntegerParseMode.None;
-                                    textStart = j + 1;
+                                    textStart = byteIndex + 1;
                                 }
                                 else
                                 {
                                     state = IntegerParseMode.Start;
-                                    tagStart = j + 1;
+                                    tagStart = byteIndex + 1;
                                 }
                             }
 
                             break;
                         case IntegerParseMode.Space:
-                            if (c is 32 or 62)
+                            if (characterCode is 32 or 62)
                             {
                                 string line = _lines[lineIndex];
-                                ci.Position = line.Length;
-                                ci.Line = lineIndex;
+                                currentChange.Position = line.Length;
+                                currentChange.Line = lineIndex;
                                 try
                                 {
-                                    ci.Spacing = StrToInt(Copy(item, index: tagStart + 1, count: j - tagStart));
-                                    FontOrNull?.CharacterDistance = ci.Spacing;
+                                    currentChange.Spacing = StrToInt(Copy(item, index: tagStart + 1, count: byteIndex - tagStart));
+                                    FontOrNull?.CharacterDistance = currentChange.Spacing;
                                 }
                                 catch (Exception error)
                                 {
@@ -414,86 +414,86 @@ public sealed partial class HtmlMemo : BaseWindow
                                 }
 
                                 NewChange();
-                                if (c == 62)
+                                if (characterCode == 62)
                                 {
                                     state = IntegerParseMode.None;
-                                    textStart = j + 1;
+                                    textStart = byteIndex + 1;
                                 }
                                 else
                                 {
                                     state = IntegerParseMode.Start;
-                                    tagStart = j + 1;
+                                    tagStart = byteIndex + 1;
                                 }
                             }
 
                             break;
                         case IntegerParseMode.Align:
-                            if (c is 32 or 62)
+                            if (characterCode is 32 or 62)
                             {
-                                string s = UpperCase(Copy(item, index: tagStart + 1, count: j - tagStart));
+                                string alignToken = UpperCase(Copy(item, index: tagStart + 1, count: byteIndex - tagStart));
                                 string line = _lines[lineIndex];
-                                ci.Position = line.Length;
-                                ci.Line = lineIndex;
-                                ci.Align = s == "RIGHT" ? TextAlignment.Right : s == "CENTER" ? TextAlignment.Center : TextAlignment.Left;
+                                currentChange.Position = line.Length;
+                                currentChange.Line = lineIndex;
+                                currentChange.Align = alignToken == "RIGHT" ? TextAlignment.Right : alignToken == "CENTER" ? TextAlignment.Center : TextAlignment.Left;
 
                                 NewChange();
-                                if (c == 62)
+                                if (characterCode == 62)
                                 {
                                     state = IntegerParseMode.None;
-                                    textStart = j + 1;
+                                    textStart = byteIndex + 1;
                                 }
                                 else
                                 {
                                     state = IntegerParseMode.Start;
-                                    tagStart = j + 1;
+                                    tagStart = byteIndex + 1;
                                 }
                             }
 
                             break;
                         case IntegerParseMode.Background:
-                            if (c is 32 or 62)
+                            if (characterCode is 32 or 62)
                             {
-                                if (Files.FileExists(ExtractFilePath(LegacyApplication.Application.ExeName) + Copy(item, index: tagStart + 1, count: j - tagStart)))
+                                if (Files.FileExists(ExtractFilePath(LegacyApplication.Application.ExeName) + Copy(item, index: tagStart + 1, count: byteIndex - tagStart)))
                                 {
                                     string filePath = ExtractFilePath(LegacyApplication.Application.ExeName);
-                                    _images.LoadFromFile(filePath + Copy(item, index: tagStart + 1, count: j - tagStart));
+                                    _images.LoadFromFile(filePath + Copy(item, index: tagStart + 1, count: byteIndex - tagStart));
                                 }
 
                                 ImageLibraryIndexTexture = 0;
-                                if (c == 62)
+                                if (characterCode == 62)
                                 {
                                     state = IntegerParseMode.None;
-                                    textStart = j + 1;
+                                    textStart = byteIndex + 1;
                                 }
                                 else
                                 {
                                     state = IntegerParseMode.InBackground;
-                                    tagStart = j + 1;
+                                    tagStart = byteIndex + 1;
                                 }
                             }
 
                             break;
                         case IntegerParseMode.BackgroundIndex:
-                            if (c is 32 or 62)
+                            if (characterCode is 32 or 62)
                             {
                                 try
                                 {
-                                    ImageLibraryIndexTexture = StrToInt(Copy(item, index: tagStart + 1, count: j - tagStart));
+                                    ImageLibraryIndexTexture = StrToInt(Copy(item, index: tagStart + 1, count: byteIndex - tagStart));
                                 }
                                 catch (Exception error)
                                 {
                                     HostLog.FallbackAtCallSite(Logger, error: error);
                                 }
 
-                                if (c == 62)
+                                if (characterCode == 62)
                                 {
                                     state = IntegerParseMode.None;
-                                    textStart = j + 1;
+                                    textStart = byteIndex + 1;
                                 }
                                 else
                                 {
                                     state = IntegerParseMode.InBackground;
-                                    tagStart = j + 1;
+                                    tagStart = byteIndex + 1;
                                 }
                             }
 
@@ -512,16 +512,16 @@ public sealed partial class HtmlMemo : BaseWindow
                 switch (state)
                 {
                     case IntegerParseMode.None:
-                        if (textStart <= last2)
+                        if (textStart <= lastByte)
                         {
-                            AddText(Copy(item, index: textStart + 1, count: last2 - textStart + 1));
+                            AddText(Copy(item, index: textStart + 1, count: lastByte - textStart + 1));
                         }
 
                         break;
                     case IntegerParseMode.Start:
-                        if (tagStart <= last2)
+                        if (tagStart <= lastByte)
                         {
-                            ParseTag(Copy(item, index: tagStart + 1, count: last2 - tagStart));
+                            ParseTag(Copy(item, index: tagStart + 1, count: lastByte - tagStart));
                         }
 
                         break;
@@ -538,13 +538,13 @@ public sealed partial class HtmlMemo : BaseWindow
                 }
             }
 
-            h += ci.Height;
+            contentHeight += currentChange.Height;
         }
 
-        if (WinWidth - _scrollWidth != _textWidth || _textHeight != h)
+        if (WinWidth - _scrollWidth != _textWidth || _textHeight != contentHeight)
         {
             _textWidth = WinWidth - _scrollWidth;
-            _textHeight = h;
+            _textHeight = contentHeight;
             if (_textHeight < WinHeight)
             {
                 _textHeight = WinHeight;
@@ -605,11 +605,11 @@ public sealed partial class HtmlMemo : BaseWindow
         if (Visible && Masked && !SurfaceValid)
         {
             // The owner is a window or a panel of one, so it has an owner itself.
-            Rect r = OwnerComponent!.OwnerComponent!.OwnerComponent is null
+            Rect drawRectangle = OwnerComponent!.OwnerComponent!.OwnerComponent is null
                 ? new Rect(WinLeft, WinTop, WinLeft + WinWidth - 1, WinTop + WinHeight - 1)
                 : new Rect(OwnerComponent.WindowRelativeLeft + WinLeft, OwnerComponent.WindowRelativeTop + WinTop, OwnerComponent.WindowRelativeLeft + WinLeft + WinWidth - 1, OwnerComponent.WindowRelativeTop + WinTop + WinHeight - 1);
 
-            OwnerComponent.AddDrawRectangle(ref r, sender: this);
+            OwnerComponent.AddDrawRectangle(ref drawRectangle, sender: this);
         }
     }
 
@@ -673,14 +673,14 @@ public sealed partial class HtmlMemo : BaseWindow
                         _images.DrawTiled(ImageLibraryIndexTexture, area: rectangle, lockedSurface: ref backSurfaceDescription);
                     }
 
-                    int line10 = 1;
-                    ChangeInfo ci = Changes[0];
+                    int changeIndex = 1;
+                    ChangeInfo currentChange = Changes[0];
                     TextAlignment align = TextAlignment.Left;
                     string fontName = "";
                     int x = BorderWidth;
                     int y = BorderHeight;
-                    int lh = 10;
-                    for (int i = 0, last = _lines.Count - 1; i <= last; i++)
+                    int lineHeight = 10;
+                    for (int lineIndex = 0, last = _lines.Count - 1; lineIndex <= last; lineIndex++)
                     {
                         int position = 0;
                         switch (align)
@@ -698,49 +698,49 @@ public sealed partial class HtmlMemo : BaseWindow
                                 break;
                         }
 
-                        while (ci.Line == i && line10 <= Changes.Count)
+                        while (currentChange.Line == lineIndex && changeIndex <= Changes.Count)
                         {
-                            if (!IsEmpty(fontName) && ci.Position > position)
+                            if (!IsEmpty(fontName) && currentChange.Position > position)
                             {
                                 switch (align)
                                 {
                                     case TextAlignment.Left:
-                                        string line = _lines[i];
-                                        Font.SetText(x, y, text: Copy(line, index: position + 1, count: ci.Position - position), lockedSurface: backSurfaceDescription);
-                                        string line2 = _lines[i];
-                                        x += Font.GetTextWidth(Copy(line2, index: position + 1, count: ci.Position - position));
+                                        string line = _lines[lineIndex];
+                                        Font.SetText(x, y, text: Copy(line, index: position + 1, count: currentChange.Position - position), lockedSurface: backSurfaceDescription);
+                                        string leftLineForWidth = _lines[lineIndex];
+                                        x += Font.GetTextWidth(Copy(leftLineForWidth, index: position + 1, count: currentChange.Position - position));
                                         break;
                                     case TextAlignment.Center:
-                                        string line3 = _lines[i];
-                                        int textWidth = Font.GetTextWidth(Copy(line3, index: position + 1, count: ci.Position - position));
-                                        string line4 = _lines[i];
-                                        Font.SetText((_textWidth / 2) - (textWidth / 2), y, text: Copy(line4, index: position + 1, count: ci.Position - position), lockedSurface: backSurfaceDescription);
+                                        string centerLineForWidth = _lines[lineIndex];
+                                        int textWidth = Font.GetTextWidth(Copy(centerLineForWidth, index: position + 1, count: currentChange.Position - position));
+                                        string centerLineForText = _lines[lineIndex];
+                                        Font.SetText((_textWidth / 2) - (textWidth / 2), y, text: Copy(centerLineForText, index: position + 1, count: currentChange.Position - position), lockedSurface: backSurfaceDescription);
                                         break;
                                     case TextAlignment.Right:
-                                        string line5 = _lines[i];
-                                        int fontTextWidth = Font.GetTextWidth(Copy(line5, index: position + 1, count: ci.Position - position));
-                                        string line6 = _lines[i];
-                                        Font.SetText(x - fontTextWidth, y, text: Copy(line6, index: position + 1, count: ci.Position - position), lockedSurface: backSurfaceDescription);
-                                        string line7 = _lines[i];
-                                        x -= Font.GetTextWidth(Copy(line7, index: position + 1, count: ci.Position - position));
+                                        string rightLineForWidth = _lines[lineIndex];
+                                        int fontTextWidth = Font.GetTextWidth(Copy(rightLineForWidth, index: position + 1, count: currentChange.Position - position));
+                                        string rightLineForText = _lines[lineIndex];
+                                        Font.SetText(x - fontTextWidth, y, text: Copy(rightLineForText, index: position + 1, count: currentChange.Position - position), lockedSurface: backSurfaceDescription);
+                                        string rightLineForAdvance = _lines[lineIndex];
+                                        x -= Font.GetTextWidth(Copy(rightLineForAdvance, index: position + 1, count: currentChange.Position - position));
                                         break;
                                     default:
                                         break;
                                 }
                             }
 
-                            position = ci.Position;
-                            if (!IsEmpty(ci.Font))
+                            position = currentChange.Position;
+                            if (!IsEmpty(currentChange.Font))
                             {
-                                _ = LoadFont(ci.Font);
+                                _ = LoadFont(currentChange.Font);
                             }
 
                             Font.FontColorPaletteIndex = 1;
-                            Font.Color = Color.FromPacked(ci.Color);
-                            Font.CharacterDistance = ci.Spacing;
-                            fontName = ci.Font;
-                            lh = ci.Height;
-                            if (ci.Align != align)
+                            Font.Color = Color.FromPacked(currentChange.Color);
+                            Font.CharacterDistance = currentChange.Spacing;
+                            fontName = currentChange.Font;
+                            lineHeight = currentChange.Height;
+                            if (currentChange.Align != align)
                             {
                                 switch (align)
                                 {
@@ -758,13 +758,13 @@ public sealed partial class HtmlMemo : BaseWindow
                                 }
                             }
 
-                            align = ci.Align;
-                            if (line10 < Changes.Count)
+                            align = currentChange.Align;
+                            if (changeIndex < Changes.Count)
                             {
-                                ci = Changes[line10];
+                                currentChange = Changes[changeIndex];
                             }
 
-                            line10 += 1;
+                            changeIndex += 1;
                         }
 
                         if (!IsEmpty(fontName))
@@ -772,32 +772,32 @@ public sealed partial class HtmlMemo : BaseWindow
                             switch (align)
                             {
                                 case TextAlignment.Left:
-                                    string lineLength = _lines[i];
-                                    string line = _lines[i];
+                                    string lineLength = _lines[lineIndex];
+                                    string line = _lines[lineIndex];
                                     Font.SetText(x, y, text: Copy(line, index: position + 1, count: lineLength.Length - position), lockedSurface: backSurfaceDescription);
                                     break;
                                 case TextAlignment.Center:
-                                    string line2 = _lines[i];
-                                    string line3 = _lines[i];
-                                    int textWidth = Font.GetTextWidth(Copy(line3, index: position + 1, count: line2.Length - position));
-                                    string line4 = _lines[i];
-                                    string line5 = _lines[i];
-                                    Font.SetText((_textWidth / 2) - (textWidth / 2), y, text: Copy(line5, index: position + 1, count: line4.Length - position), lockedSurface: backSurfaceDescription);
+                                    string centerLineForLength = _lines[lineIndex];
+                                    string centerLineForWidth = _lines[lineIndex];
+                                    int textWidth = Font.GetTextWidth(Copy(centerLineForWidth, index: position + 1, count: centerLineForLength.Length - position));
+                                    string centerLineForCount = _lines[lineIndex];
+                                    string centerLineForText = _lines[lineIndex];
+                                    Font.SetText((_textWidth / 2) - (textWidth / 2), y, text: Copy(centerLineForText, index: position + 1, count: centerLineForCount.Length - position), lockedSurface: backSurfaceDescription);
                                     break;
                                 case TextAlignment.Right:
-                                    string line6 = _lines[i];
-                                    string line7 = _lines[i];
-                                    int fontTextWidth = Font.GetTextWidth(Copy(line7, index: position + 1, count: line6.Length - position));
-                                    string line8 = _lines[i];
-                                    string line9 = _lines[i];
-                                    Font.SetText(x - fontTextWidth, y, text: Copy(line9, index: position + 1, count: line8.Length - position), lockedSurface: backSurfaceDescription);
+                                    string rightLineForLength = _lines[lineIndex];
+                                    string rightLineForWidth = _lines[lineIndex];
+                                    int fontTextWidth = Font.GetTextWidth(Copy(rightLineForWidth, index: position + 1, count: rightLineForLength.Length - position));
+                                    string rightLineForCount = _lines[lineIndex];
+                                    string rightLineForText = _lines[lineIndex];
+                                    Font.SetText(x - fontTextWidth, y, text: Copy(rightLineForText, index: position + 1, count: rightLineForCount.Length - position), lockedSurface: backSurfaceDescription);
                                     break;
                                 default:
                                     break;
                             }
                         }
 
-                        y += lh;
+                        y += lineHeight;
                     }
 
                     _ = BackSurface.Unlock();
@@ -806,7 +806,7 @@ public sealed partial class HtmlMemo : BaseWindow
 
                 SetWinLeftWithoutInvalidate(oldLeft);
                 SetWinTopWithoutInvalidate(oldTop);
-                RaisePreDraw(surfDesc: lockedSurface);
+                RaisePreDraw(lockedSurface: lockedSurface);
 
                 _ = BackSurface.Lock(ref backSurfaceDescription);
                 Rect sourceR;
@@ -814,40 +814,40 @@ public sealed partial class HtmlMemo : BaseWindow
                 {
                     for (int i = 0, last = DrawCount - 1; i <= last; i++)
                     {
-                        DirtyRectangle r = DrawList[i];
+                        DirtyRectangle entry = DrawList[i];
                         // The memo lies in its owner.
-                        if (OwnerComponent!.AbsoluteLeft + WinLeft > r.Rectangle.Left)
+                        if (OwnerComponent!.AbsoluteLeft + WinLeft > entry.Rectangle.Left)
                         {
-                            Rect rectangle2 = r.Rectangle;
-                            rectangle2.Left = OwnerComponent.AbsoluteLeft + WinLeft;
-                            r.Rectangle = rectangle2;
+                            Rect entryRectangleLeft = entry.Rectangle;
+                            entryRectangleLeft.Left = OwnerComponent.AbsoluteLeft + WinLeft;
+                            entry.Rectangle = entryRectangleLeft;
                         }
 
-                        if (OwnerComponent.AbsoluteTop + WinTop > r.Rectangle.Top)
+                        if (OwnerComponent.AbsoluteTop + WinTop > entry.Rectangle.Top)
                         {
-                            Rect rectangle3 = r.Rectangle;
-                            rectangle3.Top = OwnerComponent.AbsoluteTop + WinTop;
-                            r.Rectangle = rectangle3;
+                            Rect entryRectangleTop = entry.Rectangle;
+                            entryRectangleTop.Top = OwnerComponent.AbsoluteTop + WinTop;
+                            entry.Rectangle = entryRectangleTop;
                         }
 
-                        if (OwnerComponent.AbsoluteLeft + WinLeft + WinWidth < r.Rectangle.Right)
+                        if (OwnerComponent.AbsoluteLeft + WinLeft + WinWidth < entry.Rectangle.Right)
                         {
-                            Rect rectangle4 = r.Rectangle;
-                            rectangle4.Right = OwnerComponent.AbsoluteLeft + WinLeft + WinWidth;
-                            r.Rectangle = rectangle4;
+                            Rect entryRectangleRight = entry.Rectangle;
+                            entryRectangleRight.Right = OwnerComponent.AbsoluteLeft + WinLeft + WinWidth;
+                            entry.Rectangle = entryRectangleRight;
                         }
 
-                        if (OwnerComponent.AbsoluteTop + WinTop + WinHeight < r.Rectangle.Bottom)
+                        if (OwnerComponent.AbsoluteTop + WinTop + WinHeight < entry.Rectangle.Bottom)
                         {
-                            Rect rectangle5 = r.Rectangle;
-                            rectangle5.Bottom = OwnerComponent.AbsoluteTop + WinTop + WinHeight;
-                            r.Rectangle = rectangle5;
+                            Rect entryRectangleBottom = entry.Rectangle;
+                            entryRectangleBottom.Bottom = OwnerComponent.AbsoluteTop + WinTop + WinHeight;
+                            entry.Rectangle = entryRectangleBottom;
                         }
 
-                        sourceR = new Rect(r.Rectangle.Left - OwnerComponent.AbsoluteLeft - WinLeft, _topItem + r.Rectangle.Top - OwnerComponent.AbsoluteTop - WinTop, r.Rectangle.Right - OwnerComponent.AbsoluteLeft - WinLeft, _topItem + r.Rectangle.Bottom - OwnerComponent.AbsoluteTop - WinTop);
+                        sourceR = new Rect(entry.Rectangle.Left - OwnerComponent.AbsoluteLeft - WinLeft, _topItem + entry.Rectangle.Top - OwnerComponent.AbsoluteTop - WinTop, entry.Rectangle.Right - OwnerComponent.AbsoluteLeft - WinLeft, _topItem + entry.Rectangle.Bottom - OwnerComponent.AbsoluteTop - WinTop);
                         _ = Masked
-                            ? LockedSurface.BlitSpriteClipped16(backSurfaceDescription, sourceRectangle: sourceR, destination: lockedSurface, r.Rectangle.Left, r.Rectangle.Top, colorKey: MaskColor)
-                            : LockedSurface.BlitSurfaceDescriptionRectangleClipped(backSurfaceDescription, sourceRectangle: sourceR, destination: lockedSurface, r.Rectangle.Left, r.Rectangle.Top);
+                            ? LockedSurface.BlitSpriteClipped16(backSurfaceDescription, sourceRectangle: sourceR, destination: lockedSurface, entry.Rectangle.Left, entry.Rectangle.Top, colorKey: MaskColor)
+                            : LockedSurface.BlitSurfaceDescriptionRectangleClipped(backSurfaceDescription, sourceRectangle: sourceR, destination: lockedSurface, entry.Rectangle.Left, entry.Rectangle.Top);
                     }
                 }
                 else
@@ -859,7 +859,7 @@ public sealed partial class HtmlMemo : BaseWindow
                 }
 
                 _ = BackSurface.Unlock();
-                RaiseDraw(surfDesc: lockedSurface);
+                RaiseDraw(lockedSurface: lockedSurface);
 
                 SurfaceValid = true;
             }
@@ -875,13 +875,6 @@ public sealed partial class HtmlMemo : BaseWindow
 
     // AoWHTMLMemo.pas:134
     public void SetWindow(BaseWindow? value) => SetOwner(value);
-
-    // AoWHTMLMemo.pas:139
-    public void SetFStrings(DelphiStringList value)
-    {
-        Items.Clear();
-        Items.AddStrings(value);
-    }
 
     // AoWHTMLMemo.pas:145
     public void SetVScroll(VerticalScrollBar? value)
@@ -922,15 +915,15 @@ public sealed partial class HtmlMemo : BaseWindow
     {
         fileName = ExtractFilePath(LegacyApplication.Application.ExeName) + fileName;
         ImageLibraryFont? font = null;
-        int i = 0;
-        while (i < _fonts.Count && font is null)
+        int fontIndex = 0;
+        while (fontIndex < _fonts.Count && font is null)
         {
-            if (_fonts[i].FileName == fileName)
+            if (_fonts[fontIndex].FileName == fileName)
             {
-                font = _fonts[i];
+                font = _fonts[fontIndex];
             }
 
-            i += 1;
+            fontIndex += 1;
         }
 
         if (font is null && Files.FileExists(fileName))

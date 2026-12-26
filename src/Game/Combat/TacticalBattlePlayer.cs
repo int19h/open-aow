@@ -7,7 +7,6 @@ namespace Aow.Game.Combat;
 public sealed class TacticalBattlePlayer(CustomNode? owner) : CombatPlayer(owner)
 {
     public bool Auto { get; private set; }
-    public bool EndTurn { get; }
 
     private readonly sbyte _index;
 

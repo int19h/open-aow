@@ -101,19 +101,6 @@ public sealed class NumberListTests
         Assert.Equal(5, actual: list.GetUnitIndex(2));
     }
 
-    [Fact]
-    public void AUnitIndexListGrowsWithItsDefault()
-    {
-        UnitIndexList list = new();
-        list.SetUnitIndex(2, unitIndex: 9);
-        Assert.Equal([-1, -1, 9], list.Items);
-        list.Default = 5;
-        list.SetUnitIndex(4, unitIndex: 1);
-        Assert.Equal([-1, -1, 9, 5, 1], list.Items);
-        list.SetUnitIndex(0, unitIndex: 2);
-        Assert.Equal([2, -1, 9, 5, 1], list.Items);
-    }
-
     // SortUnits removes the default entries, then sorts by the subtraction of levels with the Delphi
     // quicksort. Indexes 1 and 3 have the same level, and the quicksort leaves them in reverse order.
     [Fact]

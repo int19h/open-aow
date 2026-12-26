@@ -103,24 +103,6 @@ public class UnitSelector : IDisposable, IRefCounted
         return result;
     }
 
-    // Ability.PAS:610
-    public int GetSelectionCount()
-    {
-        int result = 0;
-        uint bits = (byte)Selection;
-        while ((int)bits != 0)
-        {
-            if ((((int)bits) & 1) != 0)
-            {
-                result += 1;
-            }
-
-            bits = (uint)((int)bits >>> 1);
-        }
-
-        return result;
-    }
-
     // Ability.PAS:633
     public virtual bool Select()
     {

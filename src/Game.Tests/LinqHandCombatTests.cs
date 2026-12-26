@@ -37,11 +37,9 @@ public sealed class LinqHandCombatTests
 public sealed class LinqHandCombatNodeTests
 {
     [Fact]
-    public void CombatSideCountsAndIndexKeepTheLastMatchAndANullSlot()
+    public void CombatSideCountsTheConquerObjectsAndThrowsOnANullSlot()
     {
         CombatSide empty = new(null) { Holder = EngineFixture.Engine };
-        Assert.Equal(-1, empty.IndexOfId(1));
-        Assert.Equal(0, empty.GetDestroyedObjects());
         Assert.Equal(0, empty.GetUndestroyedConquerObjects());
 
         CombatObject firstDestroyed = new(null)
@@ -67,8 +65,6 @@ public sealed class LinqHandCombatNodeTests
         _ = side.AddChild(firstDestroyed);
         _ = side.AddChild(conquer);
         _ = side.AddChild(lastDestroyed);
-        Assert.Equal(2, side.IndexOfId(7));
-        Assert.Equal(2, side.GetDestroyedObjects());
         Assert.Equal(1, side.GetUndestroyedConquerObjects());
 
         CombatObject holeMatch = new(null)
@@ -82,9 +78,6 @@ public sealed class LinqHandCombatNodeTests
         _ = hole.AddChild(new CombatObject(null) { Holder = EngineFixture.Engine, Id = 7, Status = CombatObjectStatuses.Destroyed });
         _ = hole.AddChild(null);
         _ = hole.AddChild(holeMatch);
-        Assert.Equal(2, hole.IndexOfId(7));
-        _ = Assert.Throws<NullReferenceException>(() => hole.IndexOfId(1));
-        _ = Assert.Throws<NullReferenceException>(() => hole.GetDestroyedObjects());
         _ = Assert.Throws<NullReferenceException>(() => hole.GetUndestroyedConquerObjects());
     }
 

@@ -43,7 +43,7 @@ public class AIGroupDefendTargetSelector : AIGroupTask
     {
         _control = control;
         _ = _selector.Search(control);
-        State = 0;
+        Enter(Step.WaitForSearch);
         return true;
     }
 
@@ -51,19 +51,19 @@ public class AIGroupDefendTargetSelector : AIGroupTask
     public override bool Process()
     {
         bool result;
-        switch (State)
+        switch (_step)
         {
-            case 0:
+            case Step.WaitForSearch:
                 result = _selector.Status == AIMoveTargetSelectorStatus.Searching && _selector.Process();
 
                 if (!result)
                 {
                     _targets.SortOnPriority();
-                    State += 1;
+                    Enter(Step.MoveToBestTarget);
                 }
 
                 break;
-            case 1:
+            case Step.MoveToBestTarget:
                 if (_targets.Count != 0)
                 {
                     _ = _control.Group.SetupTarget(null, targetType: AIGroupTargetStatus.Idle, mode: 0);
@@ -78,7 +78,7 @@ public class AIGroupDefendTargetSelector : AIGroupTask
                     AIGroupControlTarget targetForY = _targets.GetTargets(0);
                     AIGroupControlTarget targetForX = _targets.GetTargets(0);
                     _control.ExecuteME(targetForX.Location.X, targetForY.Location.Y, mapLevel: targetForLevel.Location.MapLevel);
-                    State = 2;
+                    Enter(Step.Finish);
                 }
                 else
                 {
@@ -94,7 +94,7 @@ public class AIGroupDefendTargetSelector : AIGroupTask
                 }
 
                 return false;
-            case 2:
+            case Step.Finish:
                 Done();
                 return false;
             default:
@@ -228,5 +228,24 @@ public class AIGroupDefendTargetSelector : AIGroupTask
     {
         None = 0,
         CalculateMovePathBfs = 1 << 0,
+    }
+
+    private Step _step;
+
+    private void Enter(Step step)
+    {
+        _step = step;
+        ClearDone();
+    }
+
+    protected internal override void Restart() => Enter(Step.WaitForSearch);
+
+    protected internal override string StepName => IsDone ? "Done" : _step.ToString();
+
+    private enum Step
+    {
+        WaitForSearch,
+        MoveToBestTarget,
+        Finish,
     }
 }

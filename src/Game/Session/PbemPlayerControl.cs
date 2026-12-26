@@ -144,11 +144,19 @@ public sealed class PbemPlayerControl(CustomNode? owner) : TurnPlayerControl(own
     // PlayerC.PAS:1230
     public override void ExitGame(ExitGameMode mode, ExitGameCallBack? done)
     {
+        // The e-mail save window stays. A close replaces the waiting exit. A second Exit or Load
+        // is refused. The original ignored the continuation.
+        if (ReplaceOrRefuseWaitingExit(mode, done: done, restoreSaveChoice: false))
+        {
+            return;
+        }
+
         StrategicMap strategicMap = GetEngine().StrategicMap;
         if (strategicMap.Players.GetPlayers(strategicMap.CurrentPlayer).PbemSettings.Status.Contains(PbemPlayerStatuses.Playing))
         {
             if (DocumentKind.Map.HasExtension(ExtractFileExt(strategicMap.FileName)))
             {
+                StoreExitContinuation(mode, done: done);
                 // The initialize step below sets it.
                 StrategicMap engineStrategicMap = null!;
                 SaveGameEventLog log = RefCountedInitialization.Run(
@@ -177,17 +185,21 @@ public sealed class PbemPlayerControl(CustomNode? owner) : TurnPlayerControl(own
                     GetEngine().SaveHsm(written, progress: null, profile: GameProfile.WorldMap);
                     writeNameStrategicMap.FileName = written;
                     GetEngine().StrategicMap.ExecuteExitGame();
+                    done?.Invoke(mode, Exited: true);
                 }
-                catch
+                catch (Exception error)
                 {
+                    HostLog.FallbackAtCallSite(RtlHost.Logger, error: error);
                     string format = AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), S: GameText.CouldNotSaveFormat), arguments: [RtlHost.Files.HostPath(stored)]);
                     GetEngine().StrategicMap.ShowWarning(format);
+                    done?.Invoke(mode, Exited: false);
                 }
             }
         }
         else
         {
             GetEngine().StrategicMap.ExecuteExitGame();
+            done?.Invoke(mode, Exited: true);
         }
     }
 
@@ -231,8 +243,9 @@ public sealed class PbemPlayerControl(CustomNode? owner) : TurnPlayerControl(own
                     getPlayersStrategicMap.FileName = written;
                     saved = true;
                 }
-                catch
+                catch (Exception error)
                 {
+                    HostLog.FallbackAtCallSite(RtlHost.Logger, error: error);
                     players.PbemSettings.Status = previousStatus;
                     saved = false;
                 }
@@ -296,8 +309,9 @@ public sealed class PbemPlayerControl(CustomNode? owner) : TurnPlayerControl(own
                 GetEngine().StrategicMap.ShowMessage(format);
                 failed = false;
             }
-            catch
+            catch (Exception error)
             {
+                HostLog.FallbackAtCallSite(RtlHost.Logger, error: error);
                 failed = true;
             }
         }
@@ -405,8 +419,9 @@ public sealed class PbemPlayerControl(CustomNode? owner) : TurnPlayerControl(own
                 GetEngine().SaveHsm(log.FileName, progress: null, profile: GameProfile.WorldMap);
                 failed = false;
             }
-            catch
+            catch (Exception error)
             {
+                HostLog.FallbackAtCallSite(RtlHost.Logger, error: error);
                 players.PbemSettings.Status = previousStatus;
                 string format = AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), S: GameText.CouldNotSaveFormat), arguments: [RtlHost.Files.HostPath(log.FileName)]);
                 strategicMap.ShowWarning(format);
@@ -575,12 +590,19 @@ public sealed class PbemPlayerControl(CustomNode? owner) : TurnPlayerControl(own
             {
                 GetEngine().SaveHsm(log.FileName, progress: null, profile: GameProfile.WorldMap);
                 GetEngine().StrategicMap.ExecuteExitGame();
+                InvokeExitCallback(true);
             }
-            catch
+            catch (Exception error)
             {
+                HostLog.FallbackAtCallSite(RtlHost.Logger, error: error);
                 string format = AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), S: GameText.CouldNotSaveFormat), arguments: [RtlHost.Files.HostPath(log.FileName)]);
                 GetEngine().StrategicMap.ShowWarning(format);
+                InvokeExitCallback(false);
             }
+        }
+        else
+        {
+            InvokeExitCallback(false);
         }
     }
 

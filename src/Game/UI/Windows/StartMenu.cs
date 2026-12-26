@@ -15,10 +15,10 @@ public sealed class StartMenu(Component? owner) : Menu(owner)
     {
         base.SetSize();
         SetWinHeightWithoutInvalidate(377);
-        WindowManager? m = WindowManager;
-        if (m is not null && OwnerMenuBar is not null)
+        WindowManager? windowManager = WindowManager;
+        if (windowManager is not null && OwnerMenuBar is not null)
         {
-            SetWinTopWithoutInvalidate(m.WinHeight - 393);
+            SetWinTopWithoutInvalidate(windowManager.WinHeight - 393);
         }
 
         SetWinLeftWithoutInvalidate(0);
@@ -34,10 +34,10 @@ public sealed class StartMenu(Component? owner) : Menu(owner)
             {
                 Highlighted = -1;
                 SetWinHeightWithoutInvalidate(377);
-                WindowManager? m = WindowManager;
-                if (m is not null && OwnerMenuBar is not null)
+                WindowManager? windowManager = WindowManager;
+                if (windowManager is not null && OwnerMenuBar is not null)
                 {
-                    SetWinTopWithoutInvalidate(m.WinHeight - 393);
+                    SetWinTopWithoutInvalidate(windowManager.WinHeight - 393);
                 }
 
                 SetWinLeftWithoutInvalidate(0);
@@ -51,11 +51,11 @@ public sealed class StartMenu(Component? owner) : Menu(owner)
             }
             else
             {
-                MenuBar? b = OwnerMenuBar;
-                if (b is not null)
+                MenuBar? menuBar = OwnerMenuBar;
+                if (menuBar is not null)
                 {
-                    b.Selected = -1;
-                    b.IsDrawn = false;
+                    menuBar.Selected = -1;
+                    menuBar.IsDrawn = false;
                 }
 
                 IsHidden = true;
@@ -89,7 +89,7 @@ public sealed class StartMenu(Component? owner) : Menu(owner)
                     Rect oldClip = lockedSurface.ClipRectangle;
                     Font.Color = Color;
                     ImageDraw.Required(ImageLibraryWholeMenu, index: Highlighted + 1).ShowClipped(0, 0, lockedSurface);
-                    for (int i = 0, last = Items.Count - 1; i <= last; i++)
+                    for (int itemIndex = 0, last = Items.Count - 1; itemIndex <= last; itemIndex++)
                     {
                         if (Items.Count > 0)
                         {
@@ -101,23 +101,23 @@ public sealed class StartMenu(Component? owner) : Menu(owner)
                                 lockedSurface.ClipRectangle = clipRectangle;
                             }
 
-                            if (i == Highlighted)
+                            if (itemIndex == Highlighted)
                             {
                                 Font.Color = SelectedColor;
                             }
 
-                            string item = Items[i];
+                            string item = Items[itemIndex];
                             LibraryImage frameCorner = ImageDraw.Required(ImageLibraryFrame, index: ImageLibraryIndexFrame);
                             LibraryImage frameLeft = ImageDraw.Required(ImageLibraryFrame, index: ImageLibraryIndexFrame + 3);
-                            Font.SetText(WinLeft + BorderWidth + frameLeft.Width, WinTop + BorderHeight + frameCorner.Height + (ItemHeight * i), text: item, lockedSurface);
-                            if (i == Highlighted)
+                            Font.SetText(WinLeft + BorderWidth + frameLeft.Width, WinTop + BorderHeight + frameCorner.Height + (ItemHeight * itemIndex), text: item, lockedSurface);
+                            if (itemIndex == Highlighted)
                             {
                                 Font.Color = Color;
                             }
 
-                            int drawItem = i;
+                            int drawItem = itemIndex;
                             LibraryImage frameTop = ImageDraw.Required(ImageLibraryFrame, index: ImageLibraryIndexFrame + 1);
-                            Rect drawItemRectangle = new(WinLeft + frameLeft.Width, WinTop + frameTop.Height + (ItemHeight * i), WinLeft + WinWidth, WinTop + frameTop.Height + ((i + 1) * ItemHeight));
+                            Rect drawItemRectangle = new(WinLeft + frameLeft.Width, WinTop + frameTop.Height + (ItemHeight * itemIndex), WinLeft + WinWidth, WinTop + frameTop.Height + ((itemIndex + 1) * ItemHeight));
                             RaiseDrawItem(drawRectangle: drawItemRectangle, drawItem: drawItem, lockedSurface: ref lockedSurface);
 
                             lockedSurface.ClipRectangle = oldClip;
@@ -125,7 +125,7 @@ public sealed class StartMenu(Component? owner) : Menu(owner)
                     }
                 }
 
-                RaiseDraw(surfDesc: lockedSurface);
+                RaiseDraw(lockedSurface: lockedSurface);
             }
         }
         catch (Exception error)
