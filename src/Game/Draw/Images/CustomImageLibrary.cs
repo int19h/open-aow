@@ -1,7 +1,7 @@
 // Translated from ImageLib.pas.
 using System.Diagnostics.CodeAnalysis;
-using Aow.Formats;
 using Aow.Rtl;
+using Aow.Rtl.Host;
 using static Aow.Rtl.DelphiMemory;
 using static Aow.Rtl.DelphiPaths;
 using static Aow.Rtl.DelphiStreams;
@@ -230,8 +230,9 @@ public partial class CustomImageLibrary : Component
         Reloading = Status.Contains(ImageLibraryStatuses.LoadingFromFile) && _loadOnDemand;
         int startPosition = (int)stream.Position;
         stream.ReadExactly(Bytes.Of(ref header));
-        // The header stores the file length. A cut file can still hold a whole index, so the length is the check.
-        if (stream.CanSeek && header.Size > header.HeaderSize && stream.Length < (long)startPosition + header.Size)
+        // Version 4 stores the file length. Earlier versions leave Size unused, so the check stays on version 4.
+        bool version4 = header.Version is >= 4f and < 5f;
+        if (version4 && stream.CanSeek && header.Size > header.HeaderSize && stream.Length < (long)startPosition + header.Size)
         {
             throw new EndOfStreamException("The image library is shorter than the length in its header.");
         }

@@ -1,9 +1,9 @@
 // Translated from AoWE.pas.
 using System.Globalization;
 using Aow.Engine.Collections;
-using Aow.Formats;
 using Aow.Game.Magic;
 using Aow.Rtl;
+using Aow.Rtl.Host;
 using static Aow.Rtl.DelphiAssert;
 using static Aow.Rtl.LegacyApplication;
 

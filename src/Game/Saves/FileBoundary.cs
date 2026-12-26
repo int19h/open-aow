@@ -40,7 +40,7 @@ public static class FileBoundary
     /// current game and the file stay untouched.
     /// </summary>
     public static byte[]? Load(string fileName, GameProfile profile, string operation = "open")
-        => Prepare(fileName, profile: profile, operation: operation) is { Image: { } image } ? image : null;
+        => DuringLoad(() => Prepare(fileName, profile: profile, operation: operation) is { Image: { } image } ? image : null);
 
     /// <summary>
     /// Reads a file and prepares the tree the engine loads (own-formats.md 4.1, persistence-tree.md
@@ -49,15 +49,15 @@ public static class FileBoundary
     /// game and the file untouched.
     /// </summary>
     public static GameFileTree? Open(string fileName, GameProfile profile, string operation = "open")
-        => Prepare(fileName, profile: profile, operation: operation) is { } prepared
+        => DuringLoad(() => Prepare(fileName, profile: profile, operation: operation) is { } prepared
             ? Tree(prepared, fileName: fileName, profile: profile)
-            : null;
+            : null);
 
     // The bytes are already in hand, so this does not open the file.
     internal static GameFileTree? Open(byte[] bytes, string fileName, GameProfile profile, string operation)
-        => Prepare(bytes, fileName: fileName, profile: profile, operation: operation) is { } prepared
+        => DuringLoad(() => Prepare(bytes, fileName: fileName, profile: profile, operation: operation) is { } prepared
             ? Tree(prepared, fileName: fileName, profile: profile)
-            : null;
+            : null);
 
     private static GameFileTree? Tree(Prepared prepared, string fileName, GameProfile profile)
     {
@@ -169,19 +169,33 @@ public static class FileBoundary
     /// packet profile's refusal at the member path and returns no bytes.
     /// </summary>
     public static byte[] LoadOrRaise(string fileName, GameProfile profile)
+        => DuringLoad(() =>
+        {
+            if (Prepare(fileName, profile: profile, operation: "open") is not { } prepared)
+            {
+                throw new GameFileErrorException(LastFailure!);
+            }
+
+            if (prepared.Image is { } image)
+            {
+                return image;
+            }
+
+            RefuseThroughPacket(prepared, profile);
+            throw new InvalidOperationException("A document without an engine image produced a packet.");
+        });
+
+    private static T DuringLoad<T>(Func<T> body)
     {
-        if (Prepare(fileName, profile: profile, operation: "open") is not { } prepared)
+        GameReadFailures.BeginLoad();
+        try
         {
-            throw new GameFileErrorException(LastFailure!);
+            return body();
         }
-
-        if (prepared.Image is { } image)
+        finally
         {
-            return image;
+            GameReadFailures.EndLoad();
         }
-
-        RefuseThroughPacket(prepared, profile);
-        throw new InvalidOperationException("A document without an engine image produced a packet.");
     }
 
     private static readonly AsyncLocal<int> s_saveDepth = new();

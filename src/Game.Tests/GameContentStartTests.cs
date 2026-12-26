@@ -288,6 +288,23 @@ public sealed class GameContentStartTests
     }
 
     [SkippableFact]
+    public void AVersion3LibraryIgnoresAStaleLength()
+    {
+        SkipWithoutGame();
+        string root = ConfiguredPaths.ConfiguredFullGameRoot ?? throw new InvalidOperationException("AOW_GAME_ROOT is not set.");
+        string? source = GameContent.Located(root, relative: "Images/Effects/ExplSmll.ILB");
+        Assert.NotNull(source);
+        byte[] body = File.ReadAllBytes(source);
+        float version = BitConverter.ToSingle(body, startIndex: 8);
+        Assert.True(version < 4f, userMessage: $"ExplSmll.ILB reports version {version}.");
+        BitConverter.GetBytes(body.Length + 64).CopyTo(body, index: 20);
+        using ImageLibrary library = new(null);
+        using MemoryStream stream = new(body);
+        Exception? error = Record.Exception(() => library.LoadFromStream(stream));
+        Assert.Null(error);
+    }
+
+    [SkippableFact]
     public void AHalfImageLibraryIsRecordedAndAPlayerLibraryKeepsItsMessage()
     {
         SkipWithoutGame();
@@ -427,6 +444,93 @@ public sealed class GameContentStartTests
             string damaged = ImportScreenText.DamagedFiles();
             Assert.Contains("HEROES.PFS", damaged, comparisonType: StringComparison.OrdinalIgnoreCase);
             Assert.Contains("GENERAL.ILB", damaged, comparisonType: StringComparison.OrdinalIgnoreCase);
+        }
+        finally
+        {
+            GameReadFailures.Clear();
+            try
+            {
+                engine?.Dispose();
+            }
+            finally
+            {
+                Directory.SetCurrentDirectory(savedDirectory);
+                RtlHost.Files = savedFiles;
+                LegacyApplication.Application.ExeName = savedExe;
+                ImageLibraries.BaseImageLibraryPath = savedImage;
+                AudioHost.BaseSoundEnginePath = savedSound;
+                LocalizationRuntime.StartupDirectory = savedLocalization;
+                EngineFixture.Engine.StrategicMap = savedMap;
+                EngineFixture.Engine.GamePack = savedPack;
+                EngineFixture.Engine.CombatMap = savedCombat;
+                LegacyApplication.MessageHandler = savedMessage;
+            }
+        }
+    }
+
+    [SkippableFact]
+    public void ACutTargetLibraryIsNamedOnceAndALaterLoadKeepsItsOwnReason()
+    {
+        SkipWithoutGame();
+        using CopyHold copy = CopyHold.Create();
+        string sourceRoot = ConfiguredPaths.ConfiguredFullGameRoot ?? throw new InvalidOperationException("AOW_GAME_ROOT is not set.");
+        string? targhex = GameContent.Located(sourceRoot, relative: "Images/TargHex.ILB");
+        Assert.NotNull(targhex);
+        File.Copy(targhex, destFileName: Path.Combine(copy.Folder, "Images", "TargHex.ILB"), overwrite: false);
+        Half(copy, relative: "Images/TargHex.ILB");
+        string user = Path.Combine(copy.Root, "user");
+        string savedDirectory = Directory.GetCurrentDirectory();
+        IFileSystem savedFiles = RtlHost.Files;
+        string savedExe = LegacyApplication.Application.ExeName;
+        string savedImage = ImageLibraries.BaseImageLibraryPath;
+        string savedSound = AudioHost.BaseSoundEnginePath;
+        string savedLocalization = LocalizationRuntime.StartupDirectory;
+        StrategicMap? savedMap = EngineFixture.Engine.StrategicMap;
+        GamePack? savedPack = EngineFixture.Engine.GamePack;
+        CombatMap? savedCombat = EngineFixture.Engine.CombatMap;
+        Action<string> savedMessage = LegacyApplication.MessageHandler;
+        List<string> shown = [];
+        GameEngine? engine = null;
+        GameReadFailures.Clear();
+        try
+        {
+            LegacyApplication.MessageHandler = shown.Add;
+            LayeredFileSystem layered = new(copy.Folder, userDirectory: user);
+            _ = layered.SetCurrentDirectory(copy.Folder);
+            RtlHost.Files = layered;
+            LegacyApplication.Application.ExeName = Path.Combine(copy.Folder, "AoW.exe");
+            Startup.InitializeAll();
+            engine = Startup.CreateEngine(PlayerInput.Unattended);
+            NullSoundSystem.Install();
+            Assert.False(GameReadFailures.StartAny);
+            Assert.DoesNotContain("TARGHEX", GameReadFailures.Text, comparisonType: StringComparison.OrdinalIgnoreCase);
+            ImportScreenText.WatchLateFiles(copy.Folder, offerAgain: true);
+            CustomImageLibrary? library = engine.GamePack.ImageLibraryManager.LinkToImageLibrary(ImageLibraryManagerCategories.Disk, fileName: "TargHex.ILB");
+            Assert.NotNull(library);
+            Assert.Empty(shown);
+            GameReadFailures.ShowPending();
+            string message = Assert.Single(shown);
+            Assert.Contains("TARGHEX.ILB", message, comparisonType: StringComparison.OrdinalIgnoreCase);
+            Assert.Contains("is damaged", message, comparisonType: StringComparison.Ordinal);
+            Assert.Contains("pictures", message, comparisonType: StringComparison.Ordinal);
+            Assert.Contains("The next start offers to add the game files again.", message, comparisonType: StringComparison.Ordinal);
+            Assert.True(File.Exists(copy.Folder + ".reimport"));
+            _ = engine.GamePack.ImageLibraryManager.LinkToImageLibrary(ImageLibraryManagerCategories.Disk, fileName: "TargHex.ILB");
+            GameReadFailures.ShowPending();
+            _ = Assert.Single(shown);
+
+            // A missing save still opens a load window, so the library noted before this open is not this load.
+            string save = Path.Combine(user, "Save", "good.asg");
+            _ = FileBoundary.Open(save, profile: GameProfile.WorldMap);
+            FileBoundary.RecordLoadFailure(save, profile: GameProfile.WorldMap, operation: "open", error: new InvalidOperationException("The unit list has no member."));
+            FileLogRecord recorded = FileBoundary.LastFailure ?? throw new InvalidOperationException("The load recorded no failure.");
+            FormatDiagnostic diagnostic = recorded.Report.Error ?? throw new InvalidOperationException("The load recorded no diagnostic.");
+            string sentence = diagnostic.PlayerSentence();
+            Assert.Contains("The unit list has no member.", sentence, comparisonType: StringComparison.Ordinal);
+            Assert.DoesNotContain("TARGHEX", sentence, comparisonType: StringComparison.OrdinalIgnoreCase);
+            Assert.DoesNotContain("damaged or incomplete", sentence, comparisonType: StringComparison.Ordinal);
+            Assert.Contains(Codes.Type, diagnostic.ToString(), comparisonType: StringComparison.Ordinal);
+            Assert.Contains("TARGHEX", GameReadFailures.Text, comparisonType: StringComparison.OrdinalIgnoreCase);
         }
         finally
         {

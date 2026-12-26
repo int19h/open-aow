@@ -1,5 +1,5 @@
-using Aow.Formats;
 using Aow.Rtl;
+using Aow.Rtl.Host;
 
 namespace Aow.Platform.Import;
 
@@ -49,17 +49,59 @@ public static class ImportScreenText
     /// the files can be added again.
     /// </summary>
     public static string FailedStartMessage(Exception error, string playerFolder)
-        => GameReadFailures.Any || GameDataImporter.NamesGameFile(error, playerFolder: playerFolder)
+        => GameReadFailures.StartAny || GameDataImporter.NamesGameFile(error, playerFolder: playerFolder)
             ? FailedStartMessage()
             : "The game did not start.\n\n" + error.Message + "\n\nThe game files can be added again at the next start if they are the cause.";
 
-    /// <summary>The desktop sentence after the engine is up and a game file did not read.</summary>
+    /// <summary>The desktop sentence after the engine is up and a game file from this start did not read.</summary>
     public static string DamagedFiles()
-        => "The game files are damaged or incomplete: " + GameReadFailures.Text + ".";
+        => "The game files are damaged or incomplete: " + GameReadFailures.StartText + ".";
 
-    /// <summary>The desktop message, or null when every game file read.</summary>
+    /// <summary>The desktop message, or null when every game file of this start read.</summary>
     public static string? DesktopDamagedFiles()
-        => GameReadFailures.Any ? DamagedFiles() : null;
+        => GameReadFailures.StartAny ? DamagedFiles() : null;
+
+    /// <summary>
+    /// One late game file, after the host has asked. Pictures and texts name the kind of file.
+    /// On a phone the same message says the next start offers the files again.
+    /// </summary>
+    public static string LateFile(string fileName, bool offerAgain)
+    {
+        string bare = Bare(fileName);
+        string message = Missing(bare) is { Length: > 0 } missing
+            ? $"The game file {bare} is damaged. Its {missing} are missing."
+            : $"The game file {bare} is damaged.";
+        return offerAgain ? message + "\n\nThe next start offers to add the game files again." : message;
+    }
+
+    /// <summary>
+    /// After the host ask, each new game file is one message at the next frame. A phone writes the
+    /// reimport mark for that file. A player file is not a game file and writes no mark.
+    /// </summary>
+    public static void WatchLateFiles(string gameFolder, bool offerAgain)
+    {
+        GameReadFailures.HandOver(name =>
+        {
+            if (GameReadFailures.IsPlayerFile(name))
+            {
+                return;
+            }
+
+            if (offerAgain)
+            {
+                try
+                {
+                    GameDataImporter.OfferAgain(gameFolder);
+                }
+                catch (Exception write) when (write is IOException or UnauthorizedAccessException)
+                {
+                    HostLog.HostError(RtlHost.Logger, error: write, location: "ImportScreenText.WatchLateFiles");
+                }
+            }
+
+            LegacyApplication.ShowMessage(LateFile(name, offerAgain: offerAgain));
+        });
+    }
 
     /// <summary>
     /// The phone stop after the engine is up and a game file did not read. The mark asks again on
@@ -67,7 +109,7 @@ public static class ImportScreenText
     /// </summary>
     public static string? DamagedStart(string gameFolder)
     {
-        if (!GameReadFailures.Any)
+        if (!GameReadFailures.StartAny)
         {
             return null;
         }
@@ -85,6 +127,18 @@ public static class ImportScreenText
     }
 
     public static string Failure(Exception error) => error is GameImportException ? error.Message : $"The import failed.\n\n{error.Message}";
+
+    private static string Missing(string bare)
+        => bare.EndsWith(".mld", comparisonType: StringComparison.OrdinalIgnoreCase) ? "texts"
+        : bare.EndsWith(".ilb", comparisonType: StringComparison.OrdinalIgnoreCase) ? "pictures" : "";
+
+    private static string Bare(string fileName)
+    {
+        int slash = fileName.LastIndexOf('\\');
+        int slashOther = fileName.LastIndexOf('/');
+        int cut = Math.Max(slash, slashOther);
+        return cut < 0 ? fileName : fileName[(cut + 1)..];
+    }
 }
 
 /// <summary>What the phone does after it asks whether the game can start.</summary>

@@ -17,6 +17,7 @@ internal static class GameStart
 {
     public static bool Run(string root, int scale)
     {
+        GameReadFailures.Open();
         string game = GameFolders.Game(root);
         string user = Path.Combine(root, path2: "user");
         try
@@ -70,6 +71,7 @@ internal static class GameStart
                 return true;
             }
 
+            ImportScreenText.WatchLateFiles(game, offerAgain: true);
             try
             {
                 form.Run();
@@ -85,6 +87,20 @@ internal static class GameStart
         catch (Exception error)
         {
             HostLog.HostError(loggerFactory.CreateLogger("OpenAoW"), error: error, location: "GameStart.Run");
+            if (ImportScreenText.DamagedStart(game) is { } damaged)
+            {
+                try
+                {
+                    ShowError(damaged);
+                }
+                catch (Exception shown)
+                {
+                    HostLog.HostError(loggerFactory.CreateLogger("OpenAoW"), error: shown, location: "GameStart.Run");
+                }
+
+                return true;
+            }
+
             if (GameDataImporter.Next(game, playerFolder: user, failure: error) == MobileStart.ImportDamaged)
             {
                 ShowError(ImportScreenText.FailedStartMessage(error, playerFolder: user));

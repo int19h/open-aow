@@ -1,7 +1,7 @@
 using System.Buffers.Binary;
 using System.Collections.ObjectModel;
 using System.Text;
-using Aow.Formats;
+using Aow.Rtl.Host;
 
 namespace Aow.Rtl.Localize;
 

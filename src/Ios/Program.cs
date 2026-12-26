@@ -37,6 +37,7 @@ internal static unsafe class Program
 
     private static int Run()
     {
+        GameReadFailures.Open();
         string library = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Library");
         string gameRoot = Path.Combine(library, "Application Support", "GameData");
         string settingsDirectory = Path.Combine(library, "Application Support", "OpenAoW");
@@ -81,6 +82,7 @@ internal static unsafe class Program
                 return 1;
             }
 
+            ImportScreenText.WatchLateFiles(gameRoot, offerAgain: true);
             try
             {
                 form.Run();
@@ -96,6 +98,20 @@ internal static unsafe class Program
         catch (Exception error)
         {
             HostLog.HostError(logger, error: error, location: "Ios.RunGame");
+            if (ImportScreenText.DamagedStart(gameRoot) is { } damaged)
+            {
+                try
+                {
+                    _ = SDL_ShowSimpleMessageBox(SDL.SDL_MessageBoxFlags.SDL_MESSAGEBOX_ERROR, title: "OpenAoW", message: damaged, window: null);
+                }
+                catch (Exception shown)
+                {
+                    HostLog.HostError(logger, error: shown, location: "Ios.RunGame");
+                }
+
+                return 1;
+            }
+
             if (GameDataImporter.Next(gameRoot, playerFolder: playerDirectory, failure: error) == MobileStart.ImportDamaged)
             {
                 _ = SDL_ShowSimpleMessageBox(SDL.SDL_MessageBoxFlags.SDL_MESSAGEBOX_ERROR, title: "OpenAoW", message: ImportScreenText.FailedStartMessage(error, playerFolder: playerDirectory), window: null);

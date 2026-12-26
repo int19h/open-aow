@@ -72,33 +72,149 @@ public sealed record FormatDiagnostic(string Code, string Message)
     }
 
     /// <summary>
-    /// The sentence a player reads. A stored file path is left out of it. The log keeps that path and the code.
+    /// The sentence a player reads. A stored file path is left out of it, and so is a longer path
+    /// that ends with that name. Empty quotes left behind are left out too. The member path and
+    /// the refused value stay. The log keeps the file path and the code. An empty result says the
+    /// file was not read.
     /// </summary>
     public string PlayerSentence()
     {
-        if (File is not { Length: > 0 } file)
+        string sentence = Clean(Message);
+        if (sentence.Length == 0)
         {
-            return Message;
+            sentence = "The file was not read.";
         }
 
-        string sentence = RemovePath(Message, path: file);
-        string slashed = file.Replace('\\', '/');
-        if (!string.Equals(slashed, file, comparisonType: StringComparison.Ordinal))
+        string location = Clean(Path ?? "");
+        if (location.Length > 0 && !sentence.Contains(location, comparisonType: StringComparison.Ordinal))
         {
-            sentence = RemovePath(sentence, path: slashed);
+            sentence = $"{sentence} {location}.";
         }
 
-        string backslashed = file.Replace('/', '\\');
-        if (!string.Equals(backslashed, file, comparisonType: StringComparison.Ordinal))
+        string stored = Clean(Value ?? "");
+        if (stored.Length > 0)
         {
-            sentence = RemovePath(sentence, path: backslashed);
+            sentence = $"{sentence} Value: {stored}.";
         }
 
-        return sentence.Trim().TrimEnd(':').Trim();
+        return sentence;
     }
 
-    private static string RemovePath(string sentence, string path)
+    private string Clean(string text)
+    {
+        if (File is { Length: > 0 } file)
+        {
+            text = RemoveLongerPaths(text, stored: file);
+            text = RemoveStored(text, stored: file);
+            text = text.Replace("''", newValue: "", comparisonType: StringComparison.Ordinal);
+            text = text.Replace("\"\"", newValue: "", comparisonType: StringComparison.Ordinal);
+        }
+
+        return Collapse(text).Trim().TrimEnd(':').Trim();
+    }
+
+    private static string RemoveStored(string sentence, string stored)
+    {
+        sentence = RemoveExact(sentence, path: stored);
+        string slashed = stored.Replace('\\', '/');
+        if (!string.Equals(slashed, stored, comparisonType: StringComparison.Ordinal))
+        {
+            sentence = RemoveExact(sentence, path: slashed);
+        }
+
+        string backslashed = stored.Replace('/', '\\');
+        if (!string.Equals(backslashed, stored, comparisonType: StringComparison.Ordinal))
+        {
+            sentence = RemoveExact(sentence, path: backslashed);
+        }
+
+        return sentence;
+    }
+
+    private static string RemoveExact(string sentence, string path)
         => path.Length == 0 ? sentence : sentence.Replace(path, newValue: "", comparisonType: StringComparison.OrdinalIgnoreCase);
+
+    private static string RemoveLongerPaths(string sentence, string stored)
+    {
+        string segment = LastSegment(stored);
+        if (segment.Length == 0)
+        {
+            return sentence;
+        }
+
+        StringBuilder result = new();
+        int index = 0;
+        while (index < sentence.Length)
+        {
+            int found = sentence.IndexOf(segment, startIndex: index, comparisonType: StringComparison.OrdinalIgnoreCase);
+            if (found < 0)
+            {
+                _ = result.Append(sentence.AsSpan(index));
+                break;
+            }
+
+            int start = PathStart(sentence, nameAt: found);
+            bool boundary = found == start || sentence[found - 1] is '\\' or '/';
+            bool hasSeparator = false;
+            for (int i = start; i < found; i++)
+            {
+                if (sentence[i] is '\\' or '/')
+                {
+                    hasSeparator = true;
+                    break;
+                }
+            }
+
+            if (hasSeparator && boundary)
+            {
+                _ = result.Append(sentence.AsSpan(index, length: start - index));
+                index = found + segment.Length;
+            }
+            else
+            {
+                _ = result.Append(sentence.AsSpan(index, length: found + segment.Length - index));
+                index = found + segment.Length;
+            }
+        }
+
+        return result.ToString();
+    }
+
+    private static int PathStart(string sentence, int nameAt)
+    {
+        int start = nameAt;
+        while (start > 0)
+        {
+            char previous = sentence[start - 1];
+            if (previous is ' ' or '\t' or '\r' or '\n' or '\'' or '"')
+            {
+                break;
+            }
+
+            start--;
+        }
+
+        return start;
+    }
+
+    private static string LastSegment(string stored)
+    {
+        int slash = stored.LastIndexOf('\\');
+        int slashOther = stored.LastIndexOf('/');
+        int cut = Math.Max(slash, slashOther);
+        return cut < 0 ? stored : stored[(cut + 1)..];
+    }
+
+    private static string Collapse(string sentence)
+    {
+        while (sentence.Contains("  ", comparisonType: StringComparison.Ordinal))
+        {
+            sentence = sentence.Replace("  ", newValue: " ", comparisonType: StringComparison.Ordinal);
+        }
+
+        return sentence.Replace(" .", newValue: ".", comparisonType: StringComparison.Ordinal)
+            .Replace(" :", newValue: ":", comparisonType: StringComparison.Ordinal);
+    }
 }
 
 /// <summary>The stable diagnostic codes.</summary>

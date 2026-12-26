@@ -12,6 +12,7 @@ internal static class Program
     public static int Main(string[] arguments)
     {
         ProcessSafety.Initialize();
+        GameReadFailures.Open();
         DisplayModeRequest requestedMode = DisplayModeRequest.Read(arguments);
         if (requestedMode.Conflict)
         {
@@ -37,6 +38,7 @@ internal static class Program
         }
         GateSwitches.Enter("Game", arguments);
         StreamWriter? fileLog = null;
+        bool playing = false;
         try
         {
             if (Value(arguments, name: "--file-log") is { } fileLogPath)
@@ -109,11 +111,14 @@ internal static class Program
             RtlHost.InstallHost(host);
             using MainForm form = MainForm.Create(host.Display, argument: arguments.FirstOrDefault(MainForm.IsSaveName) ?? "", mute: arguments.Contains("--mute"), audioOutput: true, playIntro: true);
             // Create presents the first frame. A game file that did not read is one message, then the title.
+            // A throw from that message still reaches the outer catch, which reads the recorder.
+            playing = true;
             if (ImportScreenText.DesktopDamagedFiles() is { } damaged)
             {
                 LegacyApplication.ShowMessage(damaged);
             }
 
+            ImportScreenText.WatchLateFiles(root, offerAgain: false);
             try
             {
                 form.Run(frames);
@@ -130,6 +135,18 @@ internal static class Program
         catch (Exception error)
         {
             HostLog.HostError(loggerFactory.CreateLogger("OpenAoW"), error: error, location: "Program.Main");
+            if (playing && ImportScreenText.DesktopDamagedFiles() is { } damaged)
+            {
+                try
+                {
+                    LegacyApplication.ShowMessage(damaged);
+                }
+                catch (Exception shown)
+                {
+                    HostLog.HostError(loggerFactory.CreateLogger("OpenAoW"), error: shown, location: "Program.Main");
+                }
+            }
+
             return 1;
         }
         finally

@@ -1,7 +1,6 @@
 using System.Reflection;
 using Aow.Engine;
 using Aow.Engine.Nodes;
-using Aow.Formats;
 using Aow.Game.Audio;
 using Aow.Game.Draw.Images;
 using Aow.Game.World;
@@ -319,7 +318,7 @@ public sealed class ControlStyleConstructionTests
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
-    public void FlagLoadFailureRestoresTheLinkCountAndOwner(bool throughMeta)
+    public void ADamagedFlagLibraryStaysLinkedUntilDispose(bool throughMeta)
     {
         GameReadFailures.Clear();
         using FlagFixture fixture = new(loaded: false);
@@ -396,6 +395,34 @@ public sealed class ControlStyleConstructionTests
         {
             classes?.Clear();
             Directory.Delete(directory, recursive: true);
+        }
+    }
+
+    [Fact]
+    public void APlayerLibraryLinkThrowsAndIsNotRecorded()
+    {
+        string root = Path.Combine(Path.GetTempPath(), $"aow-g722-userlib-{Guid.NewGuid():N}");
+        string directory = Path.Combine(root, "User");
+        GameReadFailures.Clear();
+        try
+        {
+            _ = Directory.CreateDirectory(directory);
+            ImageLibraryHeader header = new() { Id = "ILB", Version = 4, HeaderSize = 24, IndexEnd = 28, Size = 28 };
+            File.WriteAllBytes(Path.Combine(directory, "FLAGS.ILB"), bytes: Bytes.Of(ref header, count: 24).ToArray());
+            using FlagFixture fixture = new(loaded: false, directory: directory);
+            GameReadFailures.Clear();
+            ImageLibraryManager manager = (ImageLibraryManager)Field(typeof(GamePack), name: "ImageLibraryManager").GetValue(fixture.Owner)!;
+            IOException error = Assert.Throws<IOException>(() => manager.LinkToImageLibrary(ImageLibraryManagerCategories.Disk, fileName: "FLAGS.ILB"));
+            Assert.StartsWith("Error loading:", error.Message, comparisonType: StringComparison.Ordinal);
+            Assert.False(GameReadFailures.Any);
+        }
+        finally
+        {
+            GameReadFailures.Clear();
+            if (Directory.Exists(root))
+            {
+                Directory.Delete(root, recursive: true);
+            }
         }
     }
 

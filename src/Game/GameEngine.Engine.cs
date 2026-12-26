@@ -74,8 +74,8 @@ public partial class GameEngine : OwningNode
 
     private protected GameEngine(ConstructionContext? context, CustomNode? owner, IPlayerInput playerInput) : base(context, owner)
     {
-        // A new engine starts its own list. Notes from a library or a dictionary read below stay
-        // until the host asks. A later set load drops only the set files.
+        // A new engine clears the shared list. Files noted while it is built are the start.
+        // The host asks about those once, then takes over. A later file is reported on its own.
         GameReadFailures.Clear();
         LocalInput = playerInput ?? throw new ArgumentNullException(nameof(playerInput));
         UpdateStartupDirectory();

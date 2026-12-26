@@ -4,6 +4,7 @@ using Aow.Formats.Original;
 using Aow.Formats.Schema;
 using Aow.Formats.Tree;
 using Aow.Rtl;
+using Aow.Rtl.Host;
 
 namespace Aow.Formats;
 
@@ -217,8 +218,9 @@ public static class GameBoundary
 
     private static FormatDiagnostic ProgramReadFailure(string? fileName, Exception error)
     {
-        string message = GameReadFailures.Any
-            ? $"The game files are damaged or incomplete: {GameReadFailures.Text}. The save was not read."
+        string blame = GameReadFailures.LoadBlameText;
+        string message = blame.Length > 0
+            ? $"The game files are damaged or incomplete: {blame}. The save was not read."
             : $"The program failed to read the file: {error.Message}";
         return new FormatDiagnostic(Codes.Type, Message: message) { File = fileName };
     }

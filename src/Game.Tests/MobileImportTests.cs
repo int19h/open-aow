@@ -169,6 +169,22 @@ public sealed class MobileImportTests : IDisposable
     }
 
     [Fact]
+    public async Task TheHostListIsSharedWithAForkedFlow()
+    {
+        GameReadFailures.Open();
+        GameReadFailures.Clear();
+        try
+        {
+            await Task.Run(() => GameReadFailures.Note(@"Images\TargHex.ILB", reason: "cut"));
+            Assert.Contains("TargHex", GameReadFailures.Text, comparisonType: StringComparison.OrdinalIgnoreCase);
+        }
+        finally
+        {
+            GameReadFailures.Clear();
+        }
+    }
+
+    [Fact]
     public void AMessageLeavesOutTheUnpackParagraph()
     {
         Assert.Contains("unpacks the file", ImportScreenText.ExplanationFor(MobileStart.Import), comparisonType: StringComparison.Ordinal);

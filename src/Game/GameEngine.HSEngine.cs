@@ -367,6 +367,7 @@ public partial class GameEngine : OwningNode
     // document.
     public void LoadHss(string fileName, bool edit, ProgressEvent? progress, GameProfile profile)
     {
+        // The previous set's files drop here. This set records its own as it loads.
         GameReadFailures.ClearSetFiles();
         GameFileTree tree = FileBoundary.OpenOrRaise(ExpandFileName(fileName), profile: profile);
         GamePack.Clear();

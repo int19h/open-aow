@@ -1,8 +1,7 @@
 // Translated from ImageLib.pas.
 using Aow.Engine.Collections;
-using Aow.Formats;
-
 using Aow.Rtl;
+using Aow.Rtl.Host;
 using static Aow.Rtl.DelphiTextCompare;
 
 namespace Aow.Game.Draw.Images;

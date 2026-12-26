@@ -15,6 +15,7 @@ using Aow.Game.Session;
 using Aow.Game.Units;
 using Aow.Game.World.Terrain;
 using Aow.Rtl;
+using Aow.Rtl.Host;
 using static Aow.Rtl.DelphiPaths;
 using static Aow.Rtl.DelphiStreams;
 

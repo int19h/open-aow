@@ -452,6 +452,7 @@ public sealed class MainForm : IGameHost, IDisplayEvents, IDisposable
         finally
         {
             DrawFault.ShowPending();
+            GameReadFailures.ShowPending();
         }
     }
 

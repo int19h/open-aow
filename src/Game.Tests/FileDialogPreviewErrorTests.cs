@@ -37,6 +37,54 @@ namespace Aow.Game.Tests;
 public sealed class FileDialogPreviewErrorTests
 {
     [Fact]
+    public void ASentenceThatIsOnlyTheStoredPathUsesTheFallback()
+    {
+        string path = ReviewWidePath();
+        FormatDiagnostic diagnostic = new(Codes.Corrupt, Message: path) { File = path };
+        Assert.Equal("The file was not read.", diagnostic.PlayerSentence());
+        Assert.Contains(path, diagnostic.ToString(), comparisonType: StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void ABareNameRemovesTheFullPathThatEndsWithIt()
+    {
+        FormatDiagnostic diagnostic = new(Codes.Corrupt, Message: "The file " + ReviewWidePath() + " is cut") { File = "wide.asg" };
+        string sentence = diagnostic.PlayerSentence();
+        Assert.Equal("The file is cut", sentence);
+        Assert.DoesNotContain(string.Concat("C:", str1: @"\game"), sentence, comparisonType: StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public void AWrappedPathLeavesNoEmptyQuotes()
+    {
+        FormatDiagnostic diagnostic = new(Codes.Corrupt, Message: "The file cannot be decoded: Could not find file '" + ReviewWidePath() + "'.") { File = ReviewWidePath() };
+        string sentence = diagnostic.PlayerSentence();
+        Assert.Equal("The file cannot be decoded: Could not find file.", sentence);
+        Assert.DoesNotContain("''", sentence, comparisonType: StringComparison.Ordinal);
+        Assert.DoesNotContain("\"\"", sentence, comparisonType: StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void ASentenceKeepsTheMemberPathAndTheValue()
+    {
+        FormatDiagnostic diagnostic = new(Codes.Range, Message: "X is outside -128 to 127.")
+        {
+            File = "narrow.oasg",
+            Path = "root.Army.Destination",
+            Value = "300",
+        };
+        string sentence = diagnostic.PlayerSentence();
+        Assert.Contains("Destination", sentence, comparisonType: StringComparison.Ordinal);
+        Assert.Contains("X is outside -128 to 127.", sentence, comparisonType: StringComparison.Ordinal);
+        Assert.Contains("300", sentence, comparisonType: StringComparison.Ordinal);
+        Assert.DoesNotContain("E_RANGE", sentence, comparisonType: StringComparison.Ordinal);
+        Assert.Equal("X is outside -128 to 127. root.Army.Destination. Value: 300.", sentence);
+    }
+
+    // The review path, joined so the source text has no rooted name.
+    private static string ReviewWidePath() => string.Concat("C:", str1: @"\game", str2: @"\Save", str3: @"\wide.asg");
+
+    [Fact]
     public void ARefusedPreviewLogsThePathAndTheCode()
     {
         using DialogRun run = new();
