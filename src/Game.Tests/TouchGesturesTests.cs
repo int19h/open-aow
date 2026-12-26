@@ -54,11 +54,41 @@ public sealed class TouchGesturesTests
         _touch.Advance(1090, s_viewport, sink: _recorder);
         _ = _recorder.Take();
         Tap(1300, x: 440, y: 290);
-        Assert.Equal("move 200,100|double|down Left 200,100", _recorder.Take());
+        Assert.Equal("move 220,115|double|down Left 200,100", _recorder.Take());
         _touch.Advance(1390, s_viewport, sink: _recorder);
         _ = _recorder.Take();
         Tap(2500, x: 440, y: 290);
         Assert.Equal("move 220,115|down Left 220,115", _recorder.Take());
+    }
+
+    // Issue 721. A second tap inside the double-tap radius clicks where the first tap was.
+    // Travel is measured from where this finger came down, so one more pixel stays a tap.
+    [Theory]
+    [InlineData(1f, FingerDragTarget.Map)]
+    [InlineData(1f, FingerDragTarget.List)]
+    [InlineData(1f, FingerDragTarget.Mouse)]
+    [InlineData(2f, FingerDragTarget.Map)]
+    [InlineData(2f, FingerDragTarget.List)]
+    [InlineData(2f, FingerDragTarget.Mouse)]
+    public void ASecondTapMeasuresMovementFromWhereTheFingerCameDown(float magnification, FingerDragTarget target)
+    {
+        _touch.Magnification = magnification;
+        _recorder.Drag = target == FingerDragTarget.List ? new FingerDrag(target, StepHeight: 20) : new FingerDrag(target);
+        const float firstX = 401;
+        const float firstY = 261;
+        Tap(1000, x: firstX, y: firstY);
+        _touch.Advance(1090, viewport: s_viewport, sink: _recorder);
+        _ = _recorder.Take();
+
+        float slop = Math.Max(8, s_viewport.OutputWidth / 100f) / magnification;
+        float secondX = firstX + (slop * 2);
+        _touch.Down(finger: 7, milliseconds: 1400, x: secondX, y: firstY, viewport: s_viewport, sink: _recorder);
+        _touch.Move(finger: 7, x: secondX + 1, y: firstY, viewport: s_viewport, sink: _recorder);
+        _touch.Up(finger: 7, milliseconds: 1460, viewport: s_viewport, sink: _recorder);
+
+        (int cameDownX, int cameDownY, _) = s_viewport.Map(secondX, firstY);
+        (int clickX, int clickY, _) = s_viewport.Map(firstX, firstY);
+        Assert.Equal($"move {cameDownX},{cameDownY}|double|down Left {clickX},{clickY}", _recorder.Take());
     }
 
     [Fact]

@@ -7,7 +7,19 @@ namespace Aow.Platform;
 
 public sealed class SdlHost : IRtlHost, IDisposable
 {
-    public SdlHost(string gameRoot, string? userDirectory = null, int scale = 1, bool? fullscreen = null, bool hidden = false, IDialogService? dialogs = null, bool? vsync = null, ILoggerFactory? loggerFactory = null, bool displayModeForced = false, bool reportInputExceptions = false, (int Width, int Height)? minimumImage = null, string? settingsDirectory = null)
+    public SdlHost(string gameRoot, string? userDirectory = null, int scale = 1, bool? fullscreen = null, bool hidden = false, IDialogService? dialogs = null, bool? vsync = null, ILoggerFactory? loggerFactory = null, bool displayModeForced = false, (int Width, int Height)? minimumImage = null, string? settingsDirectory = null)
+        : this(gameRoot, userDirectory: userDirectory, scale: scale, fullscreen: fullscreen, hidden: hidden, dialogs: dialogs, vsync: vsync, loggerFactory: loggerFactory, displayModeForced: displayModeForced, reportInputExceptions: false, minimumImage: minimumImage, settingsDirectory: settingsDirectory)
+    {
+    }
+
+    /// <summary>
+    /// The host a player runs. An input or drawing error is reported and the game continues.
+    /// A test host and the headless host use the constructor, and the error leaves the run.
+    /// </summary>
+    public static SdlHost ForPlayer(string gameRoot, string? userDirectory = null, int scale = 1, bool? fullscreen = null, bool hidden = false, IDialogService? dialogs = null, bool? vsync = null, ILoggerFactory? loggerFactory = null, bool displayModeForced = false, (int Width, int Height)? minimumImage = null, string? settingsDirectory = null)
+        => new(gameRoot, userDirectory: userDirectory, scale: scale, fullscreen: fullscreen, hidden: hidden, dialogs: dialogs, vsync: vsync, loggerFactory: loggerFactory, displayModeForced: displayModeForced, reportInputExceptions: true, minimumImage: minimumImage, settingsDirectory: settingsDirectory);
+
+    private SdlHost(string gameRoot, string? userDirectory, int scale, bool? fullscreen, bool hidden, IDialogService? dialogs, bool? vsync, ILoggerFactory? loggerFactory, bool displayModeForced, bool reportInputExceptions, (int Width, int Height)? minimumImage, string? settingsDirectory)
     {
         LoggerFactory = loggerFactory ?? NullLoggerFactory.Instance;
         GameRoot = Path.GetFullPath(gameRoot);
