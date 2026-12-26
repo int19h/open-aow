@@ -445,7 +445,7 @@ public sealed class StructCopyGuardTests
     private const string RuledCanMoveOnFinding = "Aow.Game.Draw.TacticalBattleUnitHexSprite.CanMoveOn: struct HexSpriteMoveOnResult copy local 12 from local 21 is read after local 21 is passed by reference";
     private const string RuledEvalHexFinding1 = "Aow.Game.Combat.BattleAI.EvalHex: struct AbilityDamageValues copy local 4 from local 0 is read after local 0 is passed by reference";
     private const string RuledEvalHexFinding2 = "Aow.Game.Combat.BattleAI.EvalHex: struct AbilityDamageValues copy local 0 from local 4 is read after local 4 is passed by reference";
-    private const string RuledCheckUnitFinding = "Aow.Game.Combat.BattleAI.CheckUnit: struct AbilityDamageValues copy local 183 from local 0 is read after local 0 is passed by reference";
+    private const string RuledCheckUnitFinding = "Aow.Game.Combat.BattleAI.CheckUnit: struct AbilityDamageValues copy local 182 from local 0 is read after local 0 is passed by reference";
 
     private static Assembly[] ProductAssemblies()
     {

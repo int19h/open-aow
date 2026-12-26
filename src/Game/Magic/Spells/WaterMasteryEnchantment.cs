@@ -42,21 +42,12 @@ public class WaterMasteryEnchantment : GlobalEnchantment
     }
 
     // GlobalEnchantmentSpells.pas:770
-    public override bool CanActivate(PlayerId? player, ref string reason)
+    public override Verdict CanActivate(PlayerId? player)
     {
-        bool result = base.CanActivate(player, ref reason);
-        if (result)
-        {
-            if (GetEngine().StrategicMap.Players.GetPlayers(player).MagicControl.ActiveEnchantments.Contains(PlayerEnchantmentTypes.WaterMastery))
-            {
-                string xIsAlreadyActive = AbilityRules.TranslateResourceString(GetEngine(), S: GameText.IsAlreadyActiveFormat);
-                string name = GetName();
-                reason = DelphiFormat.Format(xIsAlreadyActive, args: [name]);
-                return false;
-            }
-        }
-
-        return result;
+        Verdict verdict = base.CanActivate(player);
+        return verdict.IsAllowed && GetEngine().StrategicMap.Players.GetPlayers(player).MagicControl.ActiveEnchantments.Contains(PlayerEnchantmentTypes.WaterMastery)
+            ? new Verdict.Refused(DelphiFormat.Format(AbilityRules.TranslateResourceString(GetEngine(), S: GameText.IsAlreadyActiveFormat), args: [GetName()]))
+            : verdict;
     }
 
     // GlobalEnchantmentSpells.pas:781

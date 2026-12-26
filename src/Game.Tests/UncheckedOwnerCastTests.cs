@@ -106,14 +106,13 @@ public sealed class UncheckedOwnerCastTests
             source = info.UnitSelector!.SourceUnitId;
         };
         HealingAbility ability = new(null, holder: EngineFixture.Engine);
-        string reason = "";
-        Assert.True(ability.Activate(new Item(null) { Holder = EngineFixture.Engine }, ref reason));
+        Assert.True(ability.Activate(new Item(null) { Holder = EngineFixture.Engine }).IsAllowed);
         Assert.True(fired);
         Assert.Equal(0, id);
         Assert.Equal(0, source);
 
         fired = false;
-        Assert.True(ability.Activate(unit, ref reason));
+        Assert.True(ability.Activate(unit).IsAllowed);
         Assert.True(fired);
         Assert.Equal(9, id);
         Assert.Equal(9, source);
@@ -210,12 +209,12 @@ public sealed class UncheckedOwnerCastTests
         _ = scope.Map.GlobalMagicControl.Enchantments.AddChild(enchantment);
         scope.Map.GlobalMagicControl.ActiveEnchantments = GlobalEnchantmentTypes.SpellWard;
         DisjunctionSpellCaster caster = new(null) { Holder = EngineFixture.Engine, CasterSourceId = 42, EnchantmentId = 7 };
-        string reason = "";
-        Assert.False(caster.CanCast(ref reason));
-        Assert.Equal(AbilityRules.TranslateResourceString(EngineFixture.Engine, S: DisjunctionSpellCaster.CannotDispelWhenSpellWardIsActiveText), reason);
+        Verdict verdict = caster.CanCast();
+        Assert.False(verdict.IsAllowed);
+        Assert.Equal(AbilityRules.TranslateResourceString(EngineFixture.Engine, S: DisjunctionSpellCaster.CannotDispelWhenSpellWardIsActiveText), verdict.Text);
 
         scope.Map.GlobalMagicControl.ActiveEnchantments = GlobalEnchantmentTypes.None;
-        Assert.True(caster.CanCast(ref reason));
+        Assert.True(caster.CanCast().IsAllowed);
         Assert.True(caster.GetEnoughMana());
     }
 }

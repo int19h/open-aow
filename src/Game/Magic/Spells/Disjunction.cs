@@ -22,34 +22,27 @@ public class Disjunction : Spell
     }
 
     // GlobalSpells.pas:942
-    public override bool CanActivate(Troop source, ref string messageText)
+    public override Verdict CanActivate(Troop source)
     {
-        string reason = "";
         int count = 0;
         for (int i = 0, last = GetEngine().StrategicMap.GlobalMagicControl.Enchantments.Count - 1; i <= last; i++)
         {
             StrategicMap strategicMap = GetEngine().StrategicMap;
-            if (strategicMap.GlobalMagicControl.Enchantments.GetEnchantments(i).PlayerIndex != source.Player && strategicMap.GlobalMagicControl.Enchantments.GetEnchantments(i).VisibleForPlayer(source.Player) && GetEngine().StrategicMap.GlobalMagicControl.Enchantments.GetEnchantments(i).CanDispel(source.Player, ref reason))
+            if (strategicMap.GlobalMagicControl.Enchantments.GetEnchantments(i).PlayerIndex != source.Player && strategicMap.GlobalMagicControl.Enchantments.GetEnchantments(i).VisibleForPlayer(source.Player) && GetEngine().StrategicMap.GlobalMagicControl.Enchantments.GetEnchantments(i).CanDispel(source.Player).IsAllowed)
             {
                 count += 1;
             }
         }
-        if (count == 0)
-        {
-            messageText = AbilityRules.TranslateResourceString(GetEngine(), S: s_noGlobalOpponentEnchantmentsActiveText);
-            return false;
-        }
-        else
-        {
-            return true;
-        }
+
+        return count == 0
+            ? new Verdict.Refused(AbilityRules.TranslateResourceString(GetEngine(), S: s_noGlobalOpponentEnchantmentsActiveText))
+            : Verdict.Allow;
     }
 
     // GlobalSpells.pas:962
     public override bool Activate(Troop source)
     {
-        string reason = "";
-        if (CanActivate(source, messageText: ref reason))
+        if (CanActivate(source).IsAllowed)
         {
             DisjunctionSpellCaster caster = RefCountedInitialization.Run(
                 () => new DisjunctionSpellCaster(null),

@@ -99,9 +99,10 @@ public class HealingAbility : TouchAbility
     }
 
     // AoWAb.PAS:3827
-    public override bool Activate(AbilityOwner owner, ref string reason)
+    public override Verdict Activate(AbilityOwner owner)
     {
-        if (CanActivate(owner, ref reason))
+        Verdict verdict = CanActivate(owner);
+        if (verdict.IsAllowed)
         {
             Troop? troop = owner as Troop;
             UnitSelectionActivation info = RefCountedInitialization.Run(
@@ -137,12 +138,9 @@ public class HealingAbility : TouchAbility
                 RefCountedInitialization.HandOffAndRelease(selector, handOff: () => info.SetUnitSelector(selector));
                 GetEngine().StrategicMap.OnAbilityActivated(info);
             });
-            return true;
         }
-        else
-        {
-            return false;
-        }
+
+        return verdict;
     }
 
     // AoWAb.PAS:3670

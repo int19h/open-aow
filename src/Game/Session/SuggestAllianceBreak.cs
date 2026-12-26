@@ -53,10 +53,9 @@ public sealed record SuggestAllianceBreak(int Gold = 0, int Mana = 0) : OfferPro
 
     public override void AnswerAI(DiplomaticAction action, PlayerId? player, DiplomaticRelation relation, List<byte> idealPeace, List<byte> idealWar)
     {
-        string errorText = "";
         _ = Relation(action.Target, second: action.OtherPlayer, engine: action.GetEngine()) != DiplomaticRelation.Alliance
-            ? action.Accept(errorText)
-            : action.Reject(errorText);
+            ? action.Accept()
+            : action.Reject();
     }
 
     public override int RelationModifier(DiplomaticAction action, PlayerId? player, int raceIndex)

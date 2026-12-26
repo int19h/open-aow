@@ -571,8 +571,7 @@ public sealed class PresentationRandomTests
         const int gameSeed = 56_789;
         const int predictionSeed = 98_765;
         EngineFixture.Engine.Random.Seed = gameSeed;
-        string reason = "";
-        _ = structure.CanRaze(PlayerId.Player1, reason: ref reason);
+        _ = structure.CanRaze(PlayerId.Player1);
         Assert.Equal(emulate ? predictionSeed : gameSeed, EngineFixture.Engine.Random.Seed);
     }
 

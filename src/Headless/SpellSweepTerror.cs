@@ -1,4 +1,5 @@
 using System.Globalization;
+using Aow.Game;
 using Aow.Game.Combat;
 using Aow.Game.Draw;
 using Aow.Game.Magic.Abilities;
@@ -195,10 +196,10 @@ internal static partial class SpellSweep
             }
 
             input.LastRefusal = null;
-            string reason = "";
-            if (!hero.CastCombatSpell(spell.SpellId, reason: ref reason))
+            Verdict verdict = hero.CastCombatSpell(spell.SpellId);
+            if (!verdict.IsAllowed)
             {
-                return reason.Length == 0 ? "the cast was refused" : reason;
+                return string.IsNullOrEmpty(verdict.Text) ? "the cast was refused" : verdict.Text;
             }
 
             if (input.LastRefusal is string refusal)

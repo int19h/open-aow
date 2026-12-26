@@ -48,8 +48,7 @@ public class UnitSpell : Spell
         {
             bool canCast = AIRequestCastSpellExpense(source, budget: GetCastingManaWithOriginalSlip(), mana: ManaUpkeep, upkeep: 0);
             canCast = canCast && source.Owner is Army;
-            string reason = "";
-            canCast = canCast && source.CanCastSpell(SpellId, ref reason);
+            canCast = canCast && source.CanCastSpell(SpellId).IsAllowed;
             if (canCast && AIRetrieveOptimalTargetUnit(source, targets: source.OwnerUnits) is { } best)
             {
                 AICastSpellAction action = CreateCastSpellAction();
@@ -63,11 +62,10 @@ public class UnitSpell : Spell
     // Spells.PAS:1466
     public override bool AIExecuteCastSpellAction(Troop source)
     {
-        string reason = "";
-        if (source.CanCastSpell(SpellId, ref reason))
+        if (source.CanCastSpell(SpellId).IsAllowed)
         {
             _ = AICastSpellExpenseMade(source, budget: GetCastingManaWithOriginalSlip(), mana: ManaUpkeep, upkeep: 0);
-            if (source.CanCastSpellInstantly(SpellId, mana: GetCastingManaWithOriginalSlip(), ref reason))
+            if (source.CanCastSpellInstantly(SpellId, mana: GetCastingManaWithOriginalSlip()).IsAllowed)
             {
                 if (source.Owner is IHeroHolder)
                 {
@@ -117,9 +115,8 @@ public class UnitSpell : Spell
     // Spells.PAS:1355
     public override bool Activate(Troop source)
     {
-        string reason = "";
         _ = base.Activate(source);
-        if (CanActivate(source, messageText: ref reason))
+        if (CanActivate(source).IsAllowed)
         {
             if (TargetRange == 0)
             {
@@ -155,7 +152,8 @@ public class UnitSpell : Spell
     }
 
     // Spells.PAS:1379
-    public override bool CanActivateCombat(Troop source, ref string reason) => SpellControlTypes.Contains(SpellControlTypes.Combat) && base.CanActivateCombat(source, ref reason);
+    public override Verdict CanActivateCombat(Troop source)
+        => SpellControlTypes.Contains(SpellControlTypes.Combat) ? base.CanActivateCombat(source) : new Verdict.Refused();
 
     // Spells.PAS:1385
     public override CombatAction? CreateCombatAction(CombatObject source, CombatObject target, bool chargeMana)

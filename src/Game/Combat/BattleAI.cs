@@ -1098,7 +1098,6 @@ public sealed class BattleAI(EngineObject creator) : IDisposable
                 targetX = originalX;
                 targetY = originalY;
                 GamePack gamePack = Creator.GetEngine().GamePack;
-                _ = gamePack.AbilityControl[ability].GetCombatInfo(unit.Troop, info: default);
                 int range;
                 int bestValue;
                 int d;
@@ -2129,7 +2128,6 @@ public sealed class BattleAI(EngineObject creator) : IDisposable
             TacticalBattleUnit target;
             CombatMoveControlSettings settings;
             DelphiList<CombatAbilityRef> abilities;
-            string reason = "";
             AbilityCombatInfo aiInfo = default;
             CityWall? cityWall;
             switch (_currentMove)
@@ -2252,7 +2250,7 @@ public sealed class BattleAI(EngineObject creator) : IDisposable
                                                     if (canCast)
                                                     {
                                                         Spell? spell = Creator.GetEngine().GamePack.SpellControl[SpellId.FromInt32(n)];
-                                                        canCast = target.Troop.CanCastSpellInstantly(SpellId.FromInt32(n), mana: spell.GetCastingManaWithOriginalSlip(), ref reason);
+                                                        canCast = target.Troop.CanCastSpellInstantly(SpellId.FromInt32(n), mana: spell.GetCastingManaWithOriginalSlip()).IsAllowed;
                                                     }
 
                                                     if (canCast)
@@ -2379,7 +2377,7 @@ public sealed class BattleAI(EngineObject creator) : IDisposable
                                                     if (canCast)
                                                     {
                                                         Spell? spell = Creator.GetEngine().GamePack.SpellControl[SpellId.FromInt32(k)];
-                                                        canCast = unit.Troop.CanCastSpellInstantly(SpellId.FromInt32(k), mana: spell.GetCastingManaWithOriginalSlip(), ref reason);
+                                                        canCast = unit.Troop.CanCastSpellInstantly(SpellId.FromInt32(k), mana: spell.GetCastingManaWithOriginalSlip()).IsAllowed;
                                                     }
 
                                                     if (canCast)
@@ -2474,7 +2472,7 @@ public sealed class BattleAI(EngineObject creator) : IDisposable
                                                         if (canCast)
                                                         {
                                                             Spell? spell = Creator.GetEngine().GamePack.SpellControl[SpellId.FromInt32(k)];
-                                                            canCast = unit.Troop.CanCastSpellInstantly(SpellId.FromInt32(k), mana: spell.GetCastingManaWithOriginalSlip(), ref reason);
+                                                            canCast = unit.Troop.CanCastSpellInstantly(SpellId.FromInt32(k), mana: spell.GetCastingManaWithOriginalSlip()).IsAllowed;
                                                         }
 
                                                         if (canCast)
@@ -2648,7 +2646,7 @@ public sealed class BattleAI(EngineObject creator) : IDisposable
                                                     if (canCast)
                                                     {
                                                         Spell? spell = Creator.GetEngine().GamePack.SpellControl[SpellId.FromInt32(k)];
-                                                        canCast = unit.Troop.CanCastSpellInstantly(SpellId.FromInt32(k), mana: spell.GetCastingManaWithOriginalSlip(), ref reason);
+                                                        canCast = unit.Troop.CanCastSpellInstantly(SpellId.FromInt32(k), mana: spell.GetCastingManaWithOriginalSlip()).IsAllowed;
                                                     }
 
                                                     if (canCast)

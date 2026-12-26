@@ -788,8 +788,8 @@ public partial class RelationWindow(UIContext ui) : UIModule(ui)
         DiplomaticAction? action = _action;
         if (action is not null)
         {
-            string reason = "";
-            if (action.Accept(reason))
+            Verdict verdict = action.Accept();
+            if (verdict.IsAllowed)
             {
                 FinishEvent();
                 // The test above found the action, and FinishEvent leaves an action in the window.
@@ -797,7 +797,7 @@ public partial class RelationWindow(UIContext ui) : UIModule(ui)
             }
             else
             {
-                UI.Engine.StrategicMap.ShowMessage(reason);
+                UI.Engine.StrategicMap.ShowMessage(verdict.Text ?? "");
             }
         }
     }
@@ -809,8 +809,8 @@ public partial class RelationWindow(UIContext ui) : UIModule(ui)
         DiplomaticAction? action = _action;
         if (action is not null)
         {
-            string reason = "";
-            if (action.Reject(reason))
+            Verdict verdict = action.Reject();
+            if (verdict.IsAllowed)
             {
                 FinishEvent();
                 // The test above found the action, and FinishEvent leaves an action in the window.
@@ -818,7 +818,7 @@ public partial class RelationWindow(UIContext ui) : UIModule(ui)
             }
             else
             {
-                UI.Engine.StrategicMap.ShowMessage(reason);
+                UI.Engine.StrategicMap.ShowMessage(verdict.Text ?? "");
             }
         }
     }
@@ -930,10 +930,10 @@ public partial class RelationWindow(UIContext ui) : UIModule(ui)
             ProposalView view = _action!.Proposal.View;
             if (view == ProposalView.Notice || view == ProposalView.Threat)
             {
-                string reason = "";
-                if (!_action.Send(ref reason))
+                Verdict verdict = _action.Send();
+                if (!verdict.IsAllowed)
                 {
-                    UI.Engine.StrategicMap.ShowMessage(reason);
+                    UI.Engine.StrategicMap.ShowMessage(verdict.Text ?? "");
                 }
             }
             else if (view == ProposalView.Offer)
@@ -1019,8 +1019,8 @@ public partial class RelationWindow(UIContext ui) : UIModule(ui)
         if (action is not null)
         {
             action.Proposal = action.Proposal.WithOffer(BribeGoldSlider.Position, mana: BribeManaSlider.Position);
-            string reason = "";
-            if (action.Send(ref reason))
+            Verdict verdict = action.Send();
+            if (verdict.IsAllowed)
             {
                 // Send keeps the action of the dialog.
                 sbyte player = (sbyte)PlayerIdExtensions.ToOriginal(_action!.Target);
@@ -1034,7 +1034,7 @@ public partial class RelationWindow(UIContext ui) : UIModule(ui)
             }
             else
             {
-                UI.Engine.StrategicMap.ShowMessage(reason);
+                UI.Engine.StrategicMap.ShowMessage(verdict.Text ?? "");
             }
         }
     }

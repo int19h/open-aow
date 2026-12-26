@@ -39,7 +39,7 @@ public sealed class DoubledManaTests(ITestOutputHelper output)
         bool? isActive = null;
         string cost = "";
         bool? isClickAccepted = null;
-        string clickReason = "";
+        string? clickReason = null;
         int costRight = 0, entryWidth = 0;
         SpellId spellId = default;
         using SiegeBattleTests.Siege siege = new()
@@ -64,7 +64,9 @@ public sealed class DoubledManaTests(ITestOutputHelper output)
                     cost = book.Spell1CostLabel.Text;
                     costRight = book.Spell1CostLabel.WinLeft + book.Spell1CostLabel.Font.GetTextWidth(cost);
                     entryWidth = book.Spell1Panel.WinWidth;
-                    isClickAccepted = caster.CanCastCombatSpell(spellId, reason: ref clickReason);
+                    Verdict verdict = caster.CanCastCombatSpell(spellId);
+                    isClickAccepted = verdict.IsAllowed;
+                    clickReason = verdict.Text;
                 }
                 finally
                 {
@@ -84,7 +86,7 @@ public sealed class DoubledManaTests(ITestOutputHelper output)
         Assert.Equal(missingPoints == 0, actual: isClickAccepted);
         Assert.StartsWith($"Cost: {known.BaseManaCost * 2}", cost, comparisonType: StringComparison.Ordinal);
         Assert.Equal(!isShownActive, actual: cost.EndsWith(NotEnoughPoints, comparisonType: StringComparison.Ordinal));
-        Assert.Equal(missingPoints == 0 ? "" : NotEnoughPoints, actual: clickReason);
+        Assert.Equal(missingPoints == 0 ? null : NotEnoughPoints, actual: clickReason);
         Assert.True(costRight < entryWidth, userMessage: $"The cost line ends at {costRight} of {entryWidth}.");
     }
 

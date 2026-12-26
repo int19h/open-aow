@@ -137,7 +137,6 @@ public class ArmyNegotiateMoveTokenEvent(CustomNode? owner) : MoveArmyTokenEvent
         }
         else if (armyHexSprite.GetEngine().StrategicMap.Players.GetPlayers(player).GetLocal())
         {
-            string errorText = "";
             NegotiateRequestEventLog negotiateRequestEventLog = RefCountedInitialization.Run(
                 () => new NegotiateRequestEventLog(null, holder: armyHexSprite),
                 initialize: built =>
@@ -153,8 +152,8 @@ public class ArmyNegotiateMoveTokenEvent(CustomNode? owner) : MoveArmyTokenEvent
                     false,
                     fold: (isAnyAccepted, party, visit) => party.IncomingNegotiateRequest(negotiateRequestEventLog, visit: visit) || isAnyAccepted);
                 _ = isAccepted && armyHexSprite.GetEngine().StrategicMap.Players.GetPlayers(player).Gems >= negotiateRequestEventLog.Gold
-                    ? negotiateRequestEventLog.Accept(ref errorText)
-                    : negotiateRequestEventLog.Reject(ref errorText);
+                    ? negotiateRequestEventLog.Accept()
+                    : negotiateRequestEventLog.Reject();
             });
         }
     }

@@ -144,25 +144,10 @@ public class Spell(SpellId spellId, CustomNode? owner) : EngineObject(owner), IS
     public virtual bool Enabled => true;
 
     // Spells.PAS:43
-    public virtual bool CanActivate(Troop source, ref string messageText)
-    {
-        if (SpellType == SpellType.Global)
-        {
-            if (GetEngine().StrategicMap.GlobalMagicControl.ActiveEnchantments.Contains(GlobalEnchantmentTypes.SpellWard))
-            {
-                messageText = AbilityRules.TranslateResourceString(GetEngine(), S: GameText.CannotCastGlobalEnchantmentWhenSpellWardIsActiveText);
-                return false;
-            }
-            else
-            {
-                return true;
-            }
-        }
-        else
-        {
-            return true;
-        }
-    }
+    public virtual Verdict CanActivate(Troop source)
+        => SpellType == SpellType.Global && GetEngine().StrategicMap.GlobalMagicControl.ActiveEnchantments.Contains(GlobalEnchantmentTypes.SpellWard)
+            ? new Verdict.Refused(AbilityRules.TranslateResourceString(GetEngine(), S: GameText.CannotCastGlobalEnchantmentWhenSpellWardIsActiveText))
+            : Verdict.Allow;
 
     // Spells.PAS:54
     public virtual bool Activate(Troop source)
@@ -187,8 +172,7 @@ public class Spell(SpellId spellId, CustomNode? owner) : EngineObject(owner), IS
     // Spells.PAS:90
     public virtual bool ActivateCombat(Troop source)
     {
-        string reason = "";
-        if (CanActivateCombat(source, ref reason))
+        if (CanActivateCombat(source).IsAllowed)
         {
             IPlayerInput input = GetEngine().LocalInput;
             CombatSpellCaster caster = RefCountedInitialization.Run(
@@ -322,7 +306,7 @@ public class Spell(SpellId spellId, CustomNode? owner) : EngineObject(owner), IS
         }
     }
 
-    public virtual bool CanActivateCombat(Troop source, ref string reason) => GetEngine().StrategicMap.Combat is not null;
+    public virtual Verdict CanActivateCombat(Troop source) => GetEngine().StrategicMap.Combat is not null ? Verdict.Allow : new Verdict.Refused();
 
     public virtual SpellCombatInfo GetCombatInfo(Troop? source) => new() { RepeatCount = 1 };
 

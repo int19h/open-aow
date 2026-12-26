@@ -50,19 +50,12 @@ public class EarthMasteryEnchantment : GlobalEnchantment
     }
 
     // GlobalEnchantmentSpells.pas:1834
-    public override bool CanActivate(PlayerId? player, ref string reason)
+    public override Verdict CanActivate(PlayerId? player)
     {
-        bool result = base.CanActivate(player, ref reason);
-        if (result)
-        {
-            if (GetEngine().StrategicMap.Players.GetPlayers(player).MagicControl.ActiveEnchantments.Contains(PlayerEnchantmentTypes.EarthMastery))
-            {
-                reason = DelphiFormat.Format(AbilityRules.TranslateResourceString(GetEngine(), S: GameText.IsAlreadyActiveFormat), args: [Name]);
-                return false;
-            }
-        }
-
-        return result;
+        Verdict verdict = base.CanActivate(player);
+        return verdict.IsAllowed && GetEngine().StrategicMap.Players.GetPlayers(player).MagicControl.ActiveEnchantments.Contains(PlayerEnchantmentTypes.EarthMastery)
+            ? new Verdict.Refused(DelphiFormat.Format(AbilityRules.TranslateResourceString(GetEngine(), S: GameText.IsAlreadyActiveFormat), args: [Name]))
+            : verdict;
     }
 
     // GlobalEnchantmentSpells.pas:1845

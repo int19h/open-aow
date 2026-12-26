@@ -184,12 +184,11 @@ internal sealed class SpellSweepPlayerInput : IPlayerInput
             return;
         }
 
-        string reason = "";
         GlobalEnchantment? enchantment = null;
         for (int i = 0; i < globals.Enchantments.Count; i++)
         {
             GlobalEnchantment candidate = globals.Enchantments.GetEnchantments(i);
-            if (candidate.PlayerIndex != source.Player && candidate.VisibleForPlayer(source.Player) && candidate.CanDispel(source.Player, reason: ref reason))
+            if (candidate.PlayerIndex != source.Player && candidate.VisibleForPlayer(source.Player) && candidate.CanDispel(source.Player).IsAllowed)
             {
                 enchantment = candidate;
                 break;

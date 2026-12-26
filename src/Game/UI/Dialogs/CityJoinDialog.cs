@@ -46,13 +46,8 @@ public sealed partial class CityJoinDialog(UIContext ui) : UIModule(ui)
     // AoWCityJoinDlg.pas:69
     public void AcceptBtnClick()
     {
-        string reason = "";
         UI.General.PlayButtonSound(0);
-        if (!Event.Accept(ref reason))
-        {
-            UI.Engine.StrategicMap.ShowWarning(reason);
-        }
-        else
+        if (UI.Engine.StrategicMap.WarnUnlessAllowed(Event.Accept()))
         {
             Window.Visible = false;
         }
@@ -61,13 +56,8 @@ public sealed partial class CityJoinDialog(UIContext ui) : UIModule(ui)
     // AoWCityJoinDlg.pas:78
     public void AttackBtnClick()
     {
-        string reason = "";
         UI.General.PlayButtonSound(0);
-        if (!Event.Reject(ref reason))
-        {
-            UI.Engine.StrategicMap.ShowWarning(reason);
-        }
-        else
+        if (UI.Engine.StrategicMap.WarnUnlessAllowed(Event.Reject()))
         {
             Window.Visible = false;
         }

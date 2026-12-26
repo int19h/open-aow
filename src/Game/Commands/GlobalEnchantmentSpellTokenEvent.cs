@@ -37,9 +37,8 @@ public class GlobalEnchantmentSpellTokenEvent(CustomNode? owner) : SpellTokenEve
     // GlobalEnchantmentSpells.pas:400
     public override bool Validate(Hero source)
     {
-        string reason = "";
         bool result = base.Validate(source);
         // The spell gives the event its enchantment, or the load reads it.
-        return result && Enchantment!.CanCast(source.Player, ref reason);
+        return result && Enchantment!.CanCast(source.Player).IsAllowed;
     }
 }

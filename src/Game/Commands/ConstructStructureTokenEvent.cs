@@ -32,11 +32,10 @@ public class ConstructStructureTokenEvent(CustomNode? owner) : TokenEvent(owner)
     // Structur.PAS:3106
     public override ExecuteResult Execute(TokenExecutor executor)
     {
-        string reason = "";
         _ = base.Execute(executor);
         Troop? troop = GetEngine().StrategicMap.UnitControl.FindUnit(UnitId);
         StructureConstructionControl? control = GetEngine().GamePack.AbilityControl.GetAbility<ConstructAbility>(AbilityId.Construct).ConstructionControls.FindId<StructureConstructionControl>(ControlId);
-        if (control is not null && troop is not null && troop.Player == Player && control.CanConstruct(troop, ref reason))
+        if (control is not null && troop is not null && troop.Player == Player && control.CanConstruct(troop).IsAllowed)
         {
             StructureResource? resource = control.StructureResource(troop);
             if (resource is not null)

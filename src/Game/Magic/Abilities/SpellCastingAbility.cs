@@ -48,14 +48,13 @@ public class SpellCastingAbility : MultiLevelAbility
                     Spell? spell;
                     if (!magic.GetCheatEnabled())
                     {
-                        string error = "";
                         for (int i = magic.Spells.Count - 1; i >= 0; i--)
                         {
                             int spellId = magic.Spells[i];
                             spell = GetEngine().GamePack.SpellControl.FindSpell(SpellId.FromInt32(spellId));
                             if (spell is not null && spell.SpellControlTypes.Contains(SpellControlTypes.Combat))
                             {
-                                if (sourceUnit.Troop.CanCastSpellInstantly(spell.SpellId, mana: spell.GetCastingManaWithOriginalSlip(), reason: ref error))
+                                if (sourceUnit.Troop.CanCastSpellInstantly(spell.SpellId, mana: spell.GetCastingManaWithOriginalSlip()).IsAllowed)
                                 {
                                     spell.FastBattlePrefetchCombatCommands(commands);
                                 }
@@ -89,7 +88,7 @@ public class SpellCastingAbility : MultiLevelAbility
     }
 
     // AoWAb.PAS:4479
-    public override bool CanActivate(AbilityOwner owner, ref string reason) => owner is Hero;
+    public override Verdict CanActivate(AbilityOwner owner) => owner is Hero ? Verdict.Allow : new Verdict.Refused();
 
     // AoWAb.PAS:4465
     public override bool Expand(AbilityOwner owner)
@@ -202,7 +201,6 @@ public class SpellCastingAbility : MultiLevelAbility
             PlayerMagicControl magic = GetEngine().StrategicMap.Players.GetPlayers(troop.Player).MagicControl;
             result = magic.GetCheatEnabled();
             int spellIndex = magic.Spells.Count;
-            string error = "";
             while (!result && spellIndex != 0)
             {
                 spellIndex -= 1;
@@ -213,7 +211,7 @@ public class SpellCastingAbility : MultiLevelAbility
                     bool canBreachWall = spell.GetCombatInfo(troop).DamageTypes.Contains(DamageTypes.Wall);
                     if (canBreachWall)
                     {
-                        canBreachWall = hero.CanCastCombatSpell(SpellId.FromInt32(magic.Spells[spellIndex]), reason: ref error);
+                        canBreachWall = hero.CanCastCombatSpell(SpellId.FromInt32(magic.Spells[spellIndex])).IsAllowed;
                     }
 
                     result = canBreachWall;

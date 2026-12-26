@@ -50,15 +50,15 @@ public partial class NegotiateRequestEventLog(CustomNode? owner, EngineObject ho
     }
 
     // Diplomacy.pas:320
-    public override bool Accept(ref string errorText)
+    public override Verdict Accept()
     {
-        bool result = base.Accept(ref errorText);
-        if (result)
+        Verdict verdict = base.Accept();
+        if (verdict.IsAllowed)
         {
             StrategicMap strategicMap = GetEngine().StrategicMap;
             if (strategicMap.Players.GetPlayers(Player).PlayerType == PlayerType.Human && strategicMap.Players.GetPlayers(Player).GetBusy())
             {
-                return result;
+                return verdict;
             }
 
             NegotiateTokenEvent tokenEvent = CreateNegotiateTokenEvent();
@@ -69,25 +69,24 @@ public partial class NegotiateRequestEventLog(CustomNode? owner, EngineObject ho
                 tokenEvent.Result = NegotiateTokenEvent.NegotiateResult.Accept;
                 GetEngine().StrategicMap.TokenManager.TokenControls[Player].AddEvent(tokenEvent);
             });
-            return true;
         }
 
-        return result;
+        return verdict;
     }
 
     // Diplomacy.pas:359
     public override bool Cancel() => true;
 
     // Diplomacy.pas:339
-    public override bool Reject(ref string errorText)
+    public override Verdict Reject()
     {
-        bool result = base.Reject(ref errorText);
-        if (result)
+        Verdict verdict = base.Reject();
+        if (verdict.IsAllowed)
         {
             StrategicMap strategicMap = GetEngine().StrategicMap;
             if (strategicMap.Players.GetPlayers(Player).PlayerType == PlayerType.Human && strategicMap.Players.GetPlayers(Player).GetBusy())
             {
-                return result;
+                return verdict;
             }
 
             NegotiateTokenEvent tokenEvent = CreateNegotiateTokenEvent();
@@ -98,10 +97,9 @@ public partial class NegotiateRequestEventLog(CustomNode? owner, EngineObject ho
                 tokenEvent.Result = NegotiateTokenEvent.NegotiateResult.Reject;
                 GetEngine().StrategicMap.TokenManager.TokenControls[Player].AddEvent(tokenEvent);
             });
-            return true;
         }
 
-        return result;
+        return verdict;
     }
 
     // Diplomacy.pas:296

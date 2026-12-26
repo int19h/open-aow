@@ -214,8 +214,7 @@ public class DiplomacyAIPlayerAction(CustomNode? owner) : AIPlayerAction(owner),
         {
             RefCountedInitialization.HandOffAndRelease(action, handOff: () =>
             {
-                string errorText = "";
-                _ = action.Send(ref errorText);
+                _ = action.Send();
             });
         }
         return false;

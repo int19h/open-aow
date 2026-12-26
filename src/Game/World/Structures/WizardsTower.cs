@@ -203,29 +203,32 @@ public partial class WizardsTower(CustomNode? owner) : Structure(owner)
     }
 
     // WizardsTower.pas:243
-    public bool Buy(PlayerId? player, out string reason)
+    public Verdict Buy(PlayerId? player)
     {
-        reason = "";
-        if (CanBuy(player).IsAllowedElse(ref reason) && !GetEngine().StrategicMap.Players.GetPlayers(player).GetBusy())
+        Verdict verdict = CanBuy(player);
+        if (!verdict.IsAllowed)
         {
-            // The initialization below sets it.
-            TokenControl? eventControl = null;
-            StructureTokenEvent tokenEvent = RefCountedInitialization.Run(
-                CreateTokenEvent,
-                initialize: built =>
-                {
-                    SetupTokenEvent(built);
-                    built.Action = 1;
-                    built.Param = PlayerIdExtensions.ToOriginal(player);
-                    eventControl = GetEngine().StrategicMap.TokenManager.GetTokenControl(player);
-                });
-            RefCountedInitialization.HandOffAndRelease(tokenEvent, handOff: () => eventControl!.AddEvent(tokenEvent));
-            return true;
+            return verdict;
         }
-        else
+
+        if (GetEngine().StrategicMap.Players.GetPlayers(player).GetBusy())
         {
-            return false;
+            return new Verdict.Refused();
         }
+
+        // The initialization below sets it.
+        TokenControl? eventControl = null;
+        StructureTokenEvent tokenEvent = RefCountedInitialization.Run(
+            CreateTokenEvent,
+            initialize: built =>
+            {
+                SetupTokenEvent(built);
+                built.Action = 1;
+                built.Param = PlayerIdExtensions.ToOriginal(player);
+                eventControl = GetEngine().StrategicMap.TokenManager.GetTokenControl(player);
+            });
+        RefCountedInitialization.HandOffAndRelease(tokenEvent, handOff: () => eventControl!.AddEvent(tokenEvent));
+        return verdict;
     }
 
     private static readonly string s_spellIsAlreadyResearchedText = "Spell already researched";

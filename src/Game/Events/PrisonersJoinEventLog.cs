@@ -19,7 +19,7 @@ public partial class PrisonersJoinEventLog(CustomNode? owner, EngineObject holde
     public MapCoordinate Location { get; set; }
 
     // Dungeon.pas:292
-    public override bool Accept(ref string errorText)
+    public override Verdict Accept()
     {
         StrategicMap strategicMap = GetEngine().StrategicMap;
         Dungeon? dungeon = strategicMap.MapContainer.GetField(Location.X, Location.Y, Location.MapLevel).FindOwnedChild<Dungeon>(Dungeon.ClassId);
@@ -37,11 +37,11 @@ public partial class PrisonersJoinEventLog(CustomNode? owner, EngineObject holde
                     eventControl = GetEngine().StrategicMap.TokenManager.GetTokenControl(Player);
                 });
             RefCountedInitialization.HandOffAndRelease(tokenEvent, handOff: () => eventControl.AddEvent(tokenEvent));
-            return true;
+            return Verdict.Allow;
         }
         else
         {
-            return false;
+            return new Verdict.Refused();
         }
     }
 

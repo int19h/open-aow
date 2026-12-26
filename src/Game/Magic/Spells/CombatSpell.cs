@@ -79,9 +79,8 @@ public class CombatSpell : Spell
     // CombatSpells.pas:754
     public override void FastBattlePrefetchCombatCommands(FastBattleCommandList commands)
     {
-        string reason = "";
         Troop? hero = commands.Source is CombatUnit sourceUnit ? sourceUnit.Troop : null;
-        if (hero is not null && hero.CanCastSpellInstantly(SpellId, mana: GetCastingManaWithOriginalSlip(), ref reason))
+        if (hero is not null && hero.CanCastSpellInstantly(SpellId, mana: GetCastingManaWithOriginalSlip()).IsAllowed)
         {
             int distance = commands.Combat.RoundDistance;
             if (CombatInfo.Range == SpellCombatInfo.UnlimitedRange)

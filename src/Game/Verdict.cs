@@ -26,20 +26,6 @@ public abstract record Verdict
         _ => null,
     };
 
-    /// <summary>
-    /// Whether the order is allowed, for a caller that still hands on the text by reference. A verdict
-    /// without a text leaves <paramref name="reason"/> as it is.
-    /// </summary>
-    internal bool IsAllowedElse(ref string reason)
-    {
-        if (Text is { } text)
-        {
-            reason = text;
-        }
-
-        return IsAllowed;
-    }
-
     /// <summary>The rules allow the order.</summary>
     public sealed record Allowed : Verdict;
 

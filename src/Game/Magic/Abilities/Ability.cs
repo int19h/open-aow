@@ -199,17 +199,15 @@ public class Ability(AbilityId abilityId, CustomNode? owner) : EngineObject(owne
     }
 
     // Ability.PAS:1594
-    public virtual bool CanActivate(AbilityOwner owner, ref string reason)
-    {
-        reason = "";
-        return GetControlType(owner).Contains(AbilityControlTypes.Action);
-    }
+    public virtual Verdict CanActivate(AbilityOwner owner)
+        => GetControlType(owner).Contains(AbilityControlTypes.Action) ? Verdict.Allow : new Verdict.Refused();
 
     // Ability.PAS:1606
-    public virtual bool Activate(AbilityOwner owner, ref string reason)
+    public virtual Verdict Activate(AbilityOwner owner)
     {
         // { The original reports successful activation after releasing the notification. }
-        if (CanActivate(owner, ref reason))
+        Verdict verdict = CanActivate(owner);
+        if (verdict.IsAllowed)
         {
             AbilityActivation info = RefCountedInitialization.Run(
                 () => new AbilityActivation(null),
@@ -220,25 +218,20 @@ public class Ability(AbilityId abilityId, CustomNode? owner) : EngineObject(owne
                     built.UnitId = owner is Troop troop ? troop.UnitId : 0;
                 });
             RefCountedInitialization.HandOffAndRelease(info, handOff: () => GetEngine().StrategicMap.OnAbilityActivated(info));
-            return true;
         }
-        else
-        {
-            return false;
-        }
+
+        return verdict;
     }
 
     // Ability.PAS:1624
-    public virtual bool CanActivateCombat(AbilityOwner owner, out string reason)
-    {
-        reason = "";
-        return GetControlType(owner).Contains(AbilityControlTypes.CombatAction);
-    }
+    public virtual Verdict CanActivateCombat(AbilityOwner owner)
+        => GetControlType(owner).Contains(AbilityControlTypes.CombatAction) ? Verdict.Allow : new Verdict.Refused();
 
     // Ability.PAS:1637
-    public virtual bool ActivateCombat(AbilityOwner owner, out string reason)
+    public virtual Verdict ActivateCombat(AbilityOwner owner)
     {
-        if (CanActivateCombat(owner, out reason))
+        Verdict verdict = CanActivateCombat(owner);
+        if (verdict.IsAllowed)
         {
             AbilityActivation info = RefCountedInitialization.Run(
                 () => new AbilityActivation(null),
@@ -250,12 +243,9 @@ public class Ability(AbilityId abilityId, CustomNode? owner) : EngineObject(owne
                 });
             // A combat activation comes from the battle map.
             RefCountedInitialization.HandOffAndRelease(info, handOff: () => GetEngine().StrategicMap.CombatMap!.OnAbilityActivated(info));
-            return true;
         }
-        else
-        {
-            return false;
-        }
+
+        return verdict;
     }
 
     // Ability.PAS:1560
@@ -291,7 +281,8 @@ public class Ability(AbilityId abilityId, CustomNode? owner) : EngineObject(owne
     }
 
     // Ability.PAS:1487
-    // An ability that takes its strength from a unit returns the value that came in for an owner that is no unit.
+    // An ability without a strength of its own returns no strength. Some abilities that take their strength
+    // from a unit return the value that came in for an owner that is no unit.
     public virtual OffensiveStrength GetOffensiveStrength(AbilityOwner? owner, OffensiveStrength strength) => default;
 
     // Ability.PAS:1287

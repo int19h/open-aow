@@ -432,8 +432,7 @@ public partial class Structure(CustomNode? owner) : FixedImageLibraryTerrainMapO
     // Structur.PAS:1844
     public virtual bool RazeWithoutConfirmation(PlayerId? player)
     {
-        string reason = "";
-        if (CanRaze(player, ref reason) && !GetEngine().StrategicMap.Players.GetPlayers(player).GetBusy())
+        if (CanRaze(player).IsAllowed && !GetEngine().StrategicMap.Players.GetPlayers(player).GetBusy())
         {
             // The initialization below sets it.
             TokenControl? eventControl = null;
@@ -733,8 +732,7 @@ public partial class Structure(CustomNode? owner) : FixedImageLibraryTerrainMapO
     // Structur.PAS:1801
     public virtual bool ExecuteRaze(PlayerId? player)
     {
-        string reason = "";
-        if (CanRaze(player, ref reason))
+        if (CanRaze(player).IsAllowed)
         {
             using HeldLock update = BeginUpdate();
             LocationTextEventLog log = RefCountedInitialization.Run(
@@ -966,8 +964,7 @@ public partial class Structure(CustomNode? owner) : FixedImageLibraryTerrainMapO
     // Structur.PAS:1862
     public virtual bool Raze(PlayerId? player)
     {
-        string reason = "";
-        if (CanRaze(player, ref reason) && !GetEngine().StrategicMap.Players.GetPlayers(player).GetBusy())
+        if (CanRaze(player).IsAllowed && !GetEngine().StrategicMap.Players.GetPlayers(player).GetBusy())
         {
             if (GetEngine().StrategicMap.Players.GetPlayers(player).PlayerType == PlayerType.Human)
             {
@@ -1001,9 +998,8 @@ public partial class Structure(CustomNode? owner) : FixedImageLibraryTerrainMapO
     }
 
     // Structur.PAS:1708
-    public virtual bool CanRaze(PlayerId? player, ref string reason)
+    public virtual Verdict CanRaze(PlayerId? player)
     {
-        bool result;
         if (!GetRazed() && Razeable)
         {
             CombatPredictor predictor = new(this);
@@ -1030,22 +1026,19 @@ public partial class Structure(CustomNode? owner) : FixedImageLibraryTerrainMapO
             }
 
             _ = predictor.Execute();
-            result = predictor.Result is 3 or 4 or 6 && predictor.GetSuperiority() > 50;
-            if (!result)
-            {
-                reason = AbilityRules.TranslateResourceString(GetEngine(), S: s_notEnoughForcesText);
-            }
+            bool isEnough = predictor.Result is 3 or 4 or 6 && predictor.GetSuperiority() > 50;
 
             // The predictor borrows the scope defenders, so it lets go before the list discards them.
             predictor.Dispose();
             defenders.Dispose();
+            return isEnough
+                ? Verdict.Allow
+                : new Verdict.Refused(AbilityRules.TranslateResourceString(GetEngine(), S: s_notEnoughForcesText));
         }
         else
         {
-            return false;
+            return new Verdict.Refused();
         }
-
-        return result;
     }
 
     // Structur.PAS:1027

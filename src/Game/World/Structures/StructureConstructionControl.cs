@@ -14,13 +14,22 @@ public class StructureConstructionControl(CustomNode? owner) : ConstructionContr
 {
 
     // Structur.PAS:3195
-    public override bool CanConstruct(Troop troop, ref string reason) => ValidateLocation(troop, ref reason) && base.CanConstruct(troop, ref reason) && StructureResource(troop) is not null;
+    public override Verdict CanConstruct(Troop troop)
+    {
+        Verdict locationVerdict = ValidateLocation(troop);
+        if (!locationVerdict.IsAllowed)
+        {
+            return locationVerdict;
+        }
+
+        Verdict costVerdict = base.CanConstruct(troop);
+        return costVerdict.IsAllowed && StructureResource(troop) is null ? new Verdict.Refused() : costVerdict;
+    }
 
     // Structur.PAS:3201
     public override bool Construct(Troop troop)
     {
-        string reason = "";
-        if (CanConstruct(troop, ref reason) && !GetEngine().StrategicMap.Players.GetPlayers(troop.Player).GetBusy())
+        if (CanConstruct(troop).IsAllowed && !GetEngine().StrategicMap.Players.GetPlayers(troop.Player).GetBusy())
         {
             // The initialization below sets it.
             TokenControl? tokenControl = null;
@@ -44,7 +53,7 @@ public class StructureConstructionControl(CustomNode? owner) : ConstructionContr
     }
 
     // Structur.PAS:3162
-    public virtual bool ValidateLocation(Troop troop, ref string reason)
+    public virtual Verdict ValidateLocation(Troop troop)
     {
         bool result = true;
         StructureResource? resource = StructureResource(troop);
@@ -76,12 +85,9 @@ public class StructureConstructionControl(CustomNode? owner) : ConstructionContr
             HexNumberWalkData.WalkToNextHexNumber(ref walk);
         }
 
-        if (!result)
-        {
-            reason = AbilityRules.TranslateResourceString(GetEngine(), S: s_cannotBuildOnCurrentLocationText);
-        }
-
-        return result;
+        return result
+            ? Verdict.Allow
+            : new Verdict.Refused(AbilityRules.TranslateResourceString(GetEngine(), S: s_cannotBuildOnCurrentLocationText));
     }
 
     // Structur.PAS:3158

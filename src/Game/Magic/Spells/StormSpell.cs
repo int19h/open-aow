@@ -44,8 +44,7 @@ public class StormSpell : Spell
         if (AICastSpellPriority(source) is not null)
         {
             _ = AICastSpellExpenseMade(source, budget: GetCastingManaWithOriginalSlip(), mana: ManaUpkeep, upkeep: 0);
-            string reason = "";
-            if (source.CanCastSpellInstantly(SpellId, mana: GetCastingManaWithOriginalSlip(), ref reason))
+            if (source.CanCastSpellInstantly(SpellId, mana: GetCastingManaWithOriginalSlip()).IsAllowed)
             {
                 MapCoordinate location = source.GetLocation();
                 int x = location.X;
@@ -86,10 +85,10 @@ public class StormSpell : Spell
     }
 
     // Storms.pas:809
-    public override bool CanActivate(Troop source, ref string messageText)
+    public override Verdict CanActivate(Troop source)
     {
-        bool result = base.CanActivate(source, ref messageText);
-        if (result)
+        Verdict verdict = base.CanActivate(source);
+        if (verdict.IsAllowed)
         {
             MapCoordinate location = source.GetLocation();
             _ = location.X;
@@ -97,20 +96,18 @@ public class StormSpell : Spell
             int mapLevel = location.MapLevel;
             if (mapLevel != 0)
             {
-                result = false;
-                messageText = AbilityRules.TranslateResourceString(GetEngine(), S: GameText.CannotCastSpellInUndergroundText);
+                return new Verdict.Refused(AbilityRules.TranslateResourceString(GetEngine(), S: GameText.CannotCastSpellInUndergroundText));
             }
         }
 
-        return result;
+        return verdict;
     }
 
     // Storms.pas:825
     public override bool Activate(Troop source)
     {
-        string reason = "";
         _ = base.Activate(source);
-        if (CanActivate(source, messageText: ref reason))
+        if (CanActivate(source).IsAllowed)
         {
             _source = source;
             MapCoordinate location = source.GetLocation();
@@ -179,8 +176,7 @@ public class StormSpell : Spell
     public virtual int? AICastSpellPriority(Troop source)
     {
         int? result;
-        string reason = "";
-        if (CanActivate(source, messageText: ref reason))
+        if (CanActivate(source).IsAllowed)
         {
             result = null;
             MapCoordinate location = source.GetLocation();

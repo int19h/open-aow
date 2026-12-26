@@ -580,8 +580,11 @@ public sealed partial class SpellBook(UIContext ui) : UIModule(ui)
                 cost.Text = AbilityRules.Format(UI.Engine.TranslateResourceString(s_costFormat), arguments: [castingMana]);
             }
 
-            string reason = "";
-            if ((Mode == 0 && (!spell.SpellControlTypes.Contains(SpellControlTypes.Global) || Hero.Casting())) || (Mode == 1 && (!spell.SpellControlTypes.Contains(SpellControlTypes.Combat) || Hero.Casting() || !Hero.CanCastSpellInstantly(spell.SpellId, mana: spell.GetCastingManaWithOriginalSlip(), ref reason))) || (Mode == 2 && UI.Engine.StrategicMap.Players.GetPlayers(UI.Engine.StrategicMap.SeatedPlayer).MagicControl.ResearchSpellId is not null))
+            // Only the battle book asks, and only for a combat spell while the hero prepares no other cast.
+            Verdict? castVerdict = Mode == 1 && spell.SpellControlTypes.Contains(SpellControlTypes.Combat) && !Hero.Casting()
+                ? Hero.CanCastSpellInstantly(spell.SpellId, mana: spell.GetCastingManaWithOriginalSlip())
+                : null;
+            if ((Mode == 0 && (!spell.SpellControlTypes.Contains(SpellControlTypes.Global) || Hero.Casting())) || (Mode == 1 && castVerdict is not { IsAllowed: true }) || (Mode == 2 && UI.Engine.StrategicMap.Players.GetPlayers(UI.Engine.StrategicMap.SeatedPlayer).MagicControl.ResearchSpellId is not null))
             {
                 memo.TextColor = new Color(76, 76, 76);
                 name.TextColor = new Color(76, 76, 76);
@@ -600,7 +603,7 @@ public sealed partial class SpellBook(UIContext ui) : UIModule(ui)
                 icon.Tag &= 0xF;
             }
 
-            if (Mode == 1 && !button.Visible && reason.Length != 0 && !GateSwitches.EmulateOriginalBugs)
+            if (Mode == 1 && !button.Visible && castVerdict?.Text is { Length: > 0 } reason && !GateSwitches.EmulateOriginalBugs)
             {
                 // A battle has no later turn for a cast in preparation. After the price, the line of the grey entry
                 // says why the hero cannot cast the spell, in the words of a refused cast. The line has no room for
@@ -619,11 +622,11 @@ public sealed partial class SpellBook(UIContext ui) : UIModule(ui)
             if (Mode is 0 or 1)
             {
                 turns = Hero.CastingTurns(spell);
-                reason = turns == 0
+                string duration = turns == 0
                     ? UI.Engine.TranslateResourceString(s_instantText)
                     : AbilityRules.Format(UI.Engine.TranslateResourceString(s_turnsFormat), arguments: [turns.ToString(CultureInfo.InvariantCulture)]);
 
-                cost.Text = $"{cost.Text} {reason}";
+                cost.Text = $"{cost.Text} {duration}";
             }
             else
             {
@@ -656,7 +659,6 @@ public sealed partial class SpellBook(UIContext ui) : UIModule(ui)
     {
         if (ValidateHero())
         {
-            string reason = "";
             // Only an entry with a spell shows its button.
             switch (Mode)
             {
@@ -679,36 +681,24 @@ public sealed partial class SpellBook(UIContext ui) : UIModule(ui)
                 case 0:
                     if (Hero.GetCastingPoints() >= spell!.GetCastingManaWithOriginalSlip() || UI.Engine.StrategicMap.Players.GetPlayers(Hero.Player).MagicControl.GetCheatEnabled())
                     {
-                        if (Hero.CastSpell(spell.SpellId, ref reason))
+                        if (UI.Engine.StrategicMap.WarnUnlessAllowed(Hero.CastSpell(spell.SpellId)))
                         {
                             Book.Visible = false;
-                        }
-                        else
-                        {
-                            UI.Engine.StrategicMap.ShowWarning(reason);
                         }
                     }
                     else
                     {
-                        if (Hero.CastSpell(spell.SpellId, ref reason))
+                        if (UI.Engine.StrategicMap.WarnUnlessAllowed(Hero.CastSpell(spell.SpellId)))
                         {
                             InfoBtnClick();
-                        }
-                        else
-                        {
-                            UI.Engine.StrategicMap.ShowWarning(reason);
                         }
                     }
 
                     break;
                 case 1:
-                    if (Hero.CastCombatSpell(spell!.SpellId, ref reason))
+                    if (UI.Engine.CombatMap.WarnUnlessAllowed(Hero.CastCombatSpell(spell!.SpellId)))
                     {
                         Book.Visible = false;
-                    }
-                    else
-                    {
-                        UI.Engine.CombatMap.ShowWarning(reason);
                     }
 
                     break;
@@ -1074,14 +1064,9 @@ public sealed partial class SpellBook(UIContext ui) : UIModule(ui)
             switch (Mode)
             {
                 case 0:
-                    string reason = "";
-                    if (Hero.CastSpell(SpellId.FromInt32(SpellIdExtensions.ToOriginal(Hero.CastingSpellId)), ref reason))
+                    if (UI.Engine.StrategicMap.WarnUnlessAllowed(Hero.CastSpell(SpellId.FromInt32(SpellIdExtensions.ToOriginal(Hero.CastingSpellId)))))
                     {
                         Book.Visible = false;
-                    }
-                    else
-                    {
-                        UI.Engine.StrategicMap.ShowWarning(reason);
                     }
 
                     break;

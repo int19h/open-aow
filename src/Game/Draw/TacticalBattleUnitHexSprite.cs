@@ -437,7 +437,7 @@ public partial class TacticalBattleUnitHexSprite(CustomNode? owner) : UnitHexSpr
                 {
                     if (Unit.Troop.Moves == Unit.MovePoints)
                     {
-                        _ = engine.GamePack.AbilityControl[AbilityId.FromInt32(abilityId)].ActivateCombat(Unit.Troop, reason: out _);
+                        _ = engine.GamePack.AbilityControl[AbilityId.FromInt32(abilityId)].ActivateCombat(Unit.Troop);
                         SelectedSpell = -1;
                         SelectedAbility = abilityId;
                         result = index;

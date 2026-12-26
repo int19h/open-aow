@@ -117,15 +117,14 @@ public class AnimateHero : Spell
     }
 
     // The original starts the spell without a hex that can take the hero (deviations.md section 140).
-    public override bool CanActivate(Troop source, ref string messageText)
-        => base.CanActivate(source, ref messageText) && HeroArrival.Allows(this, heroes: HeroArrival.ListDeadWithRoom(this, source), ref messageText);
+    public override Verdict CanActivate(Troop source)
+        => base.CanActivate(source) is { IsAllowed: false } refusal ? refusal : HeroArrival.Allows(this, heroes: HeroArrival.ListDeadWithRoom(this, source));
 
     // GlobalSpells.pas:1166
     public override bool Activate(Troop source)
     {
-        string reason = "";
         _ = base.Activate(source);
-        if (CanActivate(source, messageText: ref reason) && !GetEngine().StrategicMap.Players.GetPlayers(source.Player).GetBusy())
+        if (CanActivate(source).IsAllowed && !GetEngine().StrategicMap.Players.GetPlayers(source.Player).GetBusy())
         {
             // The initialize step below sets it.
             TokenControl eventValueControl = null!;

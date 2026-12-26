@@ -225,7 +225,6 @@ public sealed class FastBattle(CustomNode? owner) : Battle(owner)
 
         PlayerMagicControl magic = strategicMap.Players.GetPlayers(troop.Player).MagicControl;
         SpellControl spells = GetEngine().GamePack.SpellControl;
-        string reason = "";
         if (magic.GetCheatEnabled())
         {
             foreach (CatalogSlot<Spell?> spellRow in CatalogSequence.Forward(spells.RegisteredSpells))
@@ -247,7 +246,7 @@ public sealed class FastBattle(CustomNode? owner) : Battle(owner)
             {
                 Spell? spell = spells[SpellId.FromInt32(magic.Spells[i])];
                 if (spell is not null && spell.SpellControlTypes.Contains(SpellControlTypes.Combat)
-                    && troop.CanCastSpellInstantly(spell.SpellId, mana: spell.GetCastingManaWithOriginalSlip(), ref reason))
+                    && troop.CanCastSpellInstantly(spell.SpellId, mana: spell.GetCastingManaWithOriginalSlip()).IsAllowed)
                 {
                     AbilityDamageValues values = spell.FastBattleGetDamageValues(source, target: target, wallSituation: situation, values: default);
                     if (values.SourceDamage > 0)

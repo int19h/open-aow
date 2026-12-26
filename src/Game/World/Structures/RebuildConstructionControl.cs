@@ -50,26 +50,14 @@ public class RebuildConstructionControl(CustomNode? owner) : ConstructionControl
     }
 
     // AoWAb.PAS:5430
-    public override bool CanConstruct(Troop troop, ref string reason)
-    {
-        if (GetStructure(troop) is not null)
-        {
-            return base.CanConstruct(troop, ref reason);
-        }
-        else
-        {
-            reason = AbilityRules.TranslateResourceString(GetEngine(), S: s_noRazedStructuresText);
-            return false;
-        }
-    }
+    public override Verdict CanConstruct(Troop troop)
+        => GetStructure(troop) is not null
+            ? base.CanConstruct(troop)
+            : new Verdict.Refused(AbilityRules.TranslateResourceString(GetEngine(), S: s_noRazedStructuresText));
 
     // AoWAb.PAS:5439
-    public override bool Construct(Troop troop)
-    {
-        string reason = "";
-        // CanConstruct has found the structure.
-        return CanConstruct(troop, ref reason) && GetStructure(troop)!.Rebuild(troop);
-    }
+    // CanConstruct has found the structure.
+    public override bool Construct(Troop troop) => CanConstruct(troop).IsAllowed && GetStructure(troop)!.Rebuild(troop);
 
     // AoWAb.PAS:5400
     public override int Id() => 1;

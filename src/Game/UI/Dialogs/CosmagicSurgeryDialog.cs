@@ -61,21 +61,21 @@ public sealed partial class CosmagicSurgeryDialog(UIContext ui) : UIModule(ui)
     // AoWDeformFaceDlg.pas:61
     public void CastBtnClick()
     {
-        string reason = "";
         UI.General.PlayButtonSound(0);
         if (!Window.ValidateSubject())
         {
             return;
         }
 
-        if (Caster.CanCast(ref reason))
+        Verdict verdict = Caster.CanCast();
+        if (verdict.IsAllowed)
         {
             _ = Caster.Cast();
             Window.Visible = false;
         }
         else
         {
-            UI.Engine.StrategicMap.ShowMessage(reason);
+            UI.Engine.StrategicMap.ShowMessage(verdict.Text ?? "");
         }
     }
 

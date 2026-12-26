@@ -263,9 +263,8 @@ public sealed class GlobalEnchantmentLifetimeTests
         using MapScope scope = new();
         RecordingHatredSpell spell = new(null, holder: EngineFixture.Engine, upkeep: 10);
         Troop caster = new(null) { Holder = EngineFixture.Engine, Player = PlayerId.Player1 };
-        string reason = "";
 
-        Assert.True(spell.CanActivate(caster, messageText: ref reason));
+        Assert.True(spell.CanActivate(caster).IsAllowed);
         HatredEnchantment? firstTemporary = spell.LastCreated;
         Assert.NotNull(firstTemporary);
         Assert.True(firstTemporary.IsDisposed);
@@ -275,7 +274,7 @@ public sealed class GlobalEnchantmentLifetimeTests
         HatredEnchantment active = new(null, holder: EngineFixture.Engine);
         Assert.True(active.Activate(PlayerId.Player1));
 
-        Assert.False(spell.CanActivate(caster, messageText: ref reason));
+        Assert.False(spell.CanActivate(caster).IsAllowed);
         HatredEnchantment? secondTemporary = spell.LastCreated;
         Assert.NotNull(secondTemporary);
         Assert.NotSame(firstTemporary, secondTemporary);

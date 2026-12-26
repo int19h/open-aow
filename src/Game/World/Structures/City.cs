@@ -1528,7 +1528,7 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
     }
 
     // City.pas:1440
-    public (bool Allowed, string Reason) CanProduce(int index, bool queue) => Production.CanProduceUnit(index, queue);
+    public Verdict CanProduce(int index, bool queue) => Production.CanProduceUnit(index, queue);
 
     // City.pas:1445
     public bool Produce(int index, bool queue) => Production.ProduceUnit(index, queue);
@@ -1543,12 +1543,12 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
     public bool Research(int index, bool queue) => Production.ResearchUnit(index, queue);
 
     // City.pas:1470
-    public (bool Allowed, string Reason) CanTrade(bool queue) => (true, "");
+    public Verdict CanTrade(bool queue) => Verdict.Allow;
 
     // City.pas:1475
     public bool Trade(bool queue)
     {
-        if (CanTrade(queue).Allowed && !GetEngine().StrategicMap.Players.GetPlayers(Player).GetBusy())
+        if (CanTrade(queue).IsAllowed && !GetEngine().StrategicMap.Players.GetPlayers(Player).GetBusy())
         {
             ProductionItem item = new(null)
             {
@@ -1570,12 +1570,12 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
     public int LootTime() => Size;
 
     // City.pas:1496
-    public (bool Allowed, string Reason) CanLoot() => (!Mode.Contains(Modes.Razed), "");
+    public Verdict CanLoot() => Mode.Contains(Modes.Razed) ? new Verdict.Refused() : Verdict.Allow;
 
     // City.pas:1499
     public bool Loot()
     {
-        if (CanLoot().Allowed && !GetEngine().StrategicMap.Players.GetPlayers(Player).GetBusy())
+        if (CanLoot().IsAllowed && !GetEngine().StrategicMap.Players.GetPlayers(Player).GetBusy())
         {
             ProductionItem item = new(null)
             {
@@ -1595,7 +1595,7 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
     // City.pas:1514
     public int MigrationTime(int race)
     {
-        if (CanMigrate(race).Allowed)
+        if (CanMigrate(race).IsAllowed)
         {
             if (race != Race)
             {
@@ -1630,7 +1630,7 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
     }
 
     // City.pas:1544
-    public (bool Allowed, string Reason) CanMigrate(int race)
+    public Verdict CanMigrate(int race)
     {
         bool result;
         if (Race != race)
@@ -1647,16 +1647,16 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
         }
         else
         {
-            return (false, "");
+            return new Verdict.Refused();
         }
 
-        return (result, "");
+        return result ? Verdict.Allow : new Verdict.Refused();
     }
 
     // City.pas:1561
     public bool Migrate(int race)
     {
-        if (CanMigrate(race).Allowed && !GetEngine().StrategicMap.Players.GetPlayers(Player).GetBusy())
+        if (CanMigrate(race).IsAllowed && !GetEngine().StrategicMap.Players.GetPlayers(Player).GetBusy())
         {
             ProductionItem item = new(null)
             {
@@ -1676,7 +1676,7 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
     // City.pas:1577
     public MigrationItem? CreateMigrationItem(int race)
     {
-        return CanMigrate(race).Allowed
+        return CanMigrate(race).IsAllowed
             ? new MigrationItem(null)
             {
                 Holder = CreationHolder(),
