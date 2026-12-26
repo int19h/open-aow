@@ -2,6 +2,7 @@ using Aow.Engine;
 using Aow.Formats;
 using Aow.Game.Catalog;
 using Aow.Game.Draw.Images;
+using Aow.Game.Magic;
 using Aow.Game.Magic.Abilities;
 using Aow.Game.Magic.Spells;
 using Aow.Game.Session;
@@ -208,7 +209,7 @@ public sealed class MappingTableTests
             expected: libraryHeroes.Select(hero => (CatalogName.ForLibraryHero(hero), hero.LibraryId)).ToArray());
         foreach (Hero hero in libraryHeroes)
         {
-            Assert.Equal(CatalogMaps.HeroLibrary.NameOf(hero.LibraryId), hero.LibraryKindKey.Name);
+            Assert.Equal(CatalogMaps.HeroLibrary.NameOf(hero.LibraryId), hero.LibraryKindKey?.Name);
         }
 
         Item[] items = [.. pack.ItemLibraries.SystemLibrary.Items];
@@ -217,7 +218,7 @@ public sealed class MappingTableTests
             library: "SystemLibrary");
         foreach (Item item in items)
         {
-            Assert.Equal(CatalogMaps.Items.NameOf(item.LibraryId, library: "SystemLibrary"), item.KindKey.Name);
+            Assert.Equal(CatalogMaps.Items.NameOf(item.LibraryId, library: "SystemLibrary"), item.KindKey?.Name);
         }
 
         TextControlItem[] texts = [.. Enumerable.Range(0, pack.TextControl.Count).Select(pack.TextControl.GetItem).Select(item => item!)];
@@ -227,7 +228,62 @@ public sealed class MappingTableTests
         {
             Assert.Equal(CatalogMaps.Text.NameOf(item.Id), item.StableKey.Name);
         }
+
+        CatalogKey raceKey = races[0].StableKey;
+        RenameStoredName(races[0], value: "Localized race");
+        Assert.Equal(raceKey, races[0].StableKey);
+
+        CatalogKey unitKey = units[0].StableKey;
+        RenameStoredName(units[0], value: "Localized unit");
+        Assert.Equal(unitKey, units[0].StableKey);
+        Assert.Same(units[0], pack.UnitResources.Find(unitKey));
+        Assert.Null(pack.UnitResources.Find(new CatalogKey("other", Name: unitKey.Name)));
+
+        CatalogKey heroResourceKey = heroes[0].StableKey;
+        RenameStoredName(heroes[0], value: "Localized hero resource");
+        Assert.Equal(heroResourceKey, heroes[0].StableKey);
+
+        CatalogKey? itemKey = items[0].KindKey;
+        items[0].OwnerName = "Localized item";
+        Assert.Equal(itemKey, items[0].KindKey);
+
+        CatalogKey? libraryHeroKey = libraryHeroes[0].LibraryKindKey;
+        libraryHeroes[0].HeroName = "Localized library hero";
+        Assert.Equal(libraryHeroKey, libraryHeroes[0].LibraryKindKey);
+
+        CatalogKey textKey = texts[0].StableKey;
+        texts[0].Name = "Localized text";
+        Assert.Equal(textKey, texts[0].StableKey);
     }
+
+    [Fact]
+    public void LateListChangesAssignOnlyNewRowsAndResolveAUnitReferenceOnce()
+    {
+        using UnitResourceList catalog = new(null) { Holder = EngineFixture.Engine };
+        using UnitResource baseResource = new(null) { Holder = EngineFixture.Engine };
+        catalog.SetChild(0, child: baseResource);
+        catalog.RefreshKeys();
+        CatalogKey baseKey = baseResource.StableKey;
+        Assert.Equal("Human.Archer", baseKey.Name);
+
+        using UnitResource customResource = new(null) { Holder = EngineFixture.Engine };
+        RenameStoredName(customResource, value: "Custom Unit");
+        catalog.SetChild(237, child: customResource);
+        CatalogKey customKey = customResource.StableKey;
+        Assert.Equal("CustomUnit", customKey.Name);
+        Assert.Same(customResource, catalog.Find(customKey));
+        Assert.Null(catalog.Find(new CatalogKey("other", Name: customKey.Name)));
+        Assert.Equal(baseKey, baseResource.StableKey);
+
+        UnitReference reference = new(customKey, resource: null);
+        Assert.Same(reference, reference.Resolve(catalog));
+        Assert.Same(customResource, reference.Resource);
+        Assert.Same(reference, reference.Resolve(catalog));
+        Assert.Same(customResource, reference.Resource);
+    }
+
+    private static void RenameStoredName<T>(T instance, string value) where T : class
+        => typeof(T).GetProperty("Name")!.SetValue(instance, value);
 
     private static List<(T Resource, int Slot)> NonNullRows<T>(int count, Func<int, T?> get) where T : class
     {

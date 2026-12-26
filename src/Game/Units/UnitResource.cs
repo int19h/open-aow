@@ -54,7 +54,31 @@ public class UnitResource : TroopResource, IStableOrdered<CatalogKey>
     public string Name { get; private set; } = "";
     public string Nickname { get; private set; } = "";
 
-    public CatalogKey StableKey => new(CatalogKey.BaseModId, Name: CatalogName.ForUnitEntry(this));
+    internal CatalogKey? AssignedStableKey { get; private set; }
+
+    public CatalogKey StableKey
+    {
+        get
+        {
+            if (AssignedStableKey is not { } key)
+            {
+                if (Owner is UnitResourceList catalog)
+                {
+                    catalog.RefreshKeys();
+                    key = AssignedStableKey!.Value;
+                }
+                else
+                {
+                    key = new(CatalogKey.BaseModId, Name: CatalogName.ForUnit(this));
+                    AssignedStableKey = key;
+                }
+            }
+
+            return key;
+        }
+    }
+
+    internal void AssignStableKey(CatalogKey key) => AssignedStableKey ??= key;
 
     public Alignment Alignment { get; private set; }
     public int Attack { get; set; }

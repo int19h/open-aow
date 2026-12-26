@@ -148,9 +148,9 @@ public sealed partial class RuleConstructionTests
             {
                 foreach (FieldInfo field in current.GetFields(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly).OrderBy(MemberNames.Of, comparer: StringComparer.Ordinal))
                 {
-                    if (MemberNames.Of(field) is "_engineClass" or "EngineClass" or "_actionClass" or "ActionClass" or "_groupClass" or "GroupClass" or "Holder" or "_rememberedEngine" or "GameEngine" or "Aow.Rtl.IAddressed.Address" or "Creator")
+                    if (MemberNames.Of(field) is "_engineClass" or "EngineClass" or "_actionClass" or "ActionClass" or "_groupClass" or "GroupClass" or "Holder" or "_rememberedEngine" or "GameEngine" or "Aow.Rtl.IAddressed.Address" or "Creator" or "AssignedStableKey" or "AssignedKindKey" or "AssignedLibraryKindKey" or "_kindKeyAssigned" or "_libraryKindKeyAssigned" or "_byKey")
                     {
-                        continue; // the descriptor caches and the link to the engine are not constructor state
+                        continue; // the descriptor and catalog-key caches and the link to the engine are not constructor state
                     }
                     // CF-2 stores priority as a delegate. Keep its value in the base recording's key.
                     if (item is AIPlayerActionClass actionClass && field.Name == "_priority")

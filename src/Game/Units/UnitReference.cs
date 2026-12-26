@@ -4,7 +4,7 @@ using Aow.Game.Magic;
 namespace Aow.Game.Units;
 
 /// <summary>A unit catalog reference with its original index retained for original-format persistence.</summary>
-public readonly record struct UnitReference
+public sealed class UnitReference
 {
     public UnitReference(int originalIndex)
     {
@@ -40,11 +40,18 @@ public readonly record struct UnitReference
     }
 
     public int OriginalIndex { get; }
-    public UnitResource? Resource { get; }
+    public UnitResource? Resource { get; private set; }
     public CatalogKey? KindKey { get; }
 
     public UnitReference Resolve(UnitResourceList units)
-        => Resource is null && KindKey is { } key && units.Find(key) is { } resource ? new UnitReference(resource) : this;
+    {
+        if (Resource is null && KindKey is { } key && units.Find(key) is { } resource)
+        {
+            Resource = resource;
+        }
+
+        return this;
+    }
 
     public override int GetHashCode() => OriginalIndex;
 }

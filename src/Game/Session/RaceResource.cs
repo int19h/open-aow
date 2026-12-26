@@ -37,7 +37,24 @@ public sealed class RaceResource(CustomNode? owner) : EngineResource(owner), IEn
 
     public string Name { get; private set; } = "";
 
-    public CatalogKey StableKey => new(CatalogKey.BaseModId, Name: CatalogName.ForRace(this));
+    internal CatalogKey? AssignedStableKey { get; private set; }
+
+    public CatalogKey StableKey
+    {
+        get
+        {
+            if (AssignedStableKey is not { } key)
+            {
+                string name = CatalogMaps.Races.NameOf(Owner?.FindChildIndex(this) ?? -1) ?? CatalogName.ForRace(this);
+                key = new(CatalogKey.BaseModId, Name: name);
+                AssignedStableKey = key;
+            }
+
+            return key;
+        }
+    }
+
+    internal void AssignStableKey(CatalogKey key) => AssignedStableKey ??= key;
 
     public string RaceName { get; private set; } = "";
 

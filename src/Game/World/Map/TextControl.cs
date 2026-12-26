@@ -1,6 +1,10 @@
 // Translated from AoWE.pas.
 using System.Globalization;
 using Aow.Engine.Nodes;
+using Aow.Formats.Tree;
+
+using Aow.Game.Catalog;
+using Aow.Game.Magic;
 
 using Aow.Rtl;
 
@@ -18,6 +22,27 @@ public sealed class TextControl(CustomNode? owner) : OwningNode(owner), IChildLi
     protected sealed override bool AcceptsChild(EngineObject child) => child is TextControlItem;
 
     int IChildSink<TextControlItem>.AddChild(TextControlItem child) => AddChild(child);
+
+    public void RefreshKeys()
+    {
+        for (int slot = 0; slot < Count; slot++)
+        {
+            if (this[slot] is { } item && item.AssignedStableKey is null)
+            {
+                string name = CatalogMaps.Text.NameOf(item.Id) ?? CatalogName.ForText(item);
+                item.AssignStableKey(new(CatalogKey.BaseModId, Name: name));
+            }
+        }
+    }
+
+    public override void MainPersist(IPersister persister)
+    {
+        base.MainPersist(persister);
+        if (persister.Loading)
+        {
+            RefreshKeys();
+        }
+    }
 
     // Structur.PAS:4419
     public TextControlItem? GetItem(int index) => index >= 0 && index < Count ? this[index] : null;

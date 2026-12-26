@@ -71,8 +71,44 @@ public sealed class Item : AbilityOwner, IOwned<ItemOwner>, IOwnedSink<ItemOwner
     public int LibraryId { get; set; }
     public string LibraryName { get; set; } = "";
 
-    /// <summary>The catalog name of this item kind. The original library id stays format state.</summary>
-    public CatalogKey KindKey => new(CatalogKey.BaseModId, Name: CatalogName.ForItem(this));
+    private CatalogKey? AssignedKindKey { get; set; }
+
+    private bool _kindKeyAssigned;
+
+    /// <summary>The base or library-qualified catalog key, or null when the item has no library.</summary>
+    public CatalogKey? KindKey
+    {
+        get
+        {
+            if (!_kindKeyAssigned)
+            {
+                AssignedKindKey = ComputeKindKey();
+                _kindKeyAssigned = true;
+            }
+
+            return AssignedKindKey;
+        }
+    }
+
+    private CatalogKey? ComputeKindKey()
+    {
+        if (LibraryId == -1)
+        {
+            return null;
+        }
+
+        bool systemItem = Owner is ItemLibrary library
+            ? ReferenceEquals(library, GetEngine().GamePack.ItemLibraries.SystemLibrary)
+            : LibraryName is "" or "SystemLibrary";
+        if (systemItem)
+        {
+            string name = CatalogMaps.Items.NameOf(LibraryId, library: "SystemLibrary") ?? CatalogName.ForItem(this);
+            return new(CatalogKey.BaseModId, Name: name);
+        }
+
+        string modId = Owner is ItemLibrary ownerLibrary ? ownerLibrary.Name : LibraryName;
+        return modId.Length == 0 ? null : new CatalogKey(modId, Name: CatalogName.ForItem(this));
+    }
 
     private int _obtainValue;
 
@@ -193,6 +229,11 @@ public sealed class Item : AbilityOwner, IOwned<ItemOwner>, IOwnedSink<ItemOwner
         if (!translating)
         {
             LibraryName = persister.String("LibraryName", value: LibraryName);
+        }
+
+        if (persister.Loading)
+        {
+            _ = KindKey;
         }
     }
 
@@ -421,7 +462,7 @@ public sealed class Item : AbilityOwner, IOwned<ItemOwner>, IOwnedSink<ItemOwner
         ThrowIfDisposed();
         if (LibraryId != -1)
         {
-            Item? item = GetEngine().GamePack.ItemLibraries.FindItem(KindKey);
+            Item? item = GetEngine().GamePack.ItemLibraries.FindItem(LibraryName, libraryId: LibraryId);
             if (item is not null)
             {
                 int id = ItemId;

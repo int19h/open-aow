@@ -23,7 +23,24 @@ public sealed class TextControlItem(CustomNode? owner) : EngineObject(owner), IS
 
     public string Name { get; set; } = "";
 
-    public CatalogKey StableKey => new(CatalogKey.BaseModId, Name: CatalogName.ForText(this));
+    internal CatalogKey? AssignedStableKey { get; private set; }
+
+    public CatalogKey StableKey
+    {
+        get
+        {
+            if (AssignedStableKey is not { } key)
+            {
+                string name = CatalogMaps.Text.NameOf(Id) ?? CatalogName.ForText(this);
+                key = new(CatalogKey.BaseModId, Name: name);
+                AssignedStableKey = key;
+            }
+
+            return key;
+        }
+    }
+
+    internal void AssignStableKey(CatalogKey key) => AssignedStableKey ??= key;
 
     // Structur.PAS:4400
     public override void Dispose() => base.Dispose();

@@ -28,7 +28,24 @@ public class HeroResource : TroopResource, IStableOrdered<CatalogKey>
 
     public string Name { get; set; } = "";
 
-    public CatalogKey StableKey => new(CatalogKey.BaseModId, Name: CatalogName.ForHeroResourceEntry(this));
+    internal CatalogKey? AssignedStableKey { get; private set; }
+
+    public CatalogKey StableKey
+    {
+        get
+        {
+            if (AssignedStableKey is not { } key)
+            {
+                string name = CatalogMaps.Heroes.NameOf(Owner?.FindChildIndex(this) ?? -1) ?? CatalogName.ForHeroResourceEntry(this);
+                key = new(CatalogKey.BaseModId, Name: name);
+                AssignedStableKey = key;
+            }
+
+            return key;
+        }
+    }
+
+    internal void AssignStableKey(CatalogKey key) => AssignedStableKey ??= key;
 
     public int Race { get; private set; }
     public HeroType HeroType { get; set; }

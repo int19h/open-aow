@@ -2,6 +2,10 @@
 using Aow.Engine;
 
 using Aow.Engine.Nodes;
+using Aow.Formats.Tree;
+
+using Aow.Game.Catalog;
+using Aow.Game.Magic;
 
 using Aow.Rtl;
 
@@ -21,6 +25,27 @@ public sealed class HeroResourceList : ResourceCollection, IChildList<HeroResour
 
     // Hero.PAS:2360
     public HeroResourceList(CustomNode? owner) : base(owner) => SetControlStyle(ControlStyles.SaveLoad | ControlStyles.FixedChild | ControlStyles.ArrayMode);
+
+    public void RefreshKeys()
+    {
+        for (int slot = 0; slot < Count; slot++)
+        {
+            if (this[slot] is { } resource && resource.AssignedStableKey is null)
+            {
+                string name = CatalogMaps.Heroes.NameOf(slot) ?? CatalogName.ForHeroResourceEntry(resource);
+                resource.AssignStableKey(new(CatalogKey.BaseModId, Name: name));
+            }
+        }
+    }
+
+    public override void MainPersist(IPersister persister)
+    {
+        base.MainPersist(persister);
+        if (persister.Loading)
+        {
+            RefreshKeys();
+        }
+    }
 
     // Hero.PAS:2363
     public HeroResource? GetHeroResource(int index) => index >= 0 && index < Count ? this[index] : null;

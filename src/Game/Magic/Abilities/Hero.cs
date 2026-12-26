@@ -89,7 +89,44 @@ public partial class Hero : Troop, IPlayerListObserver, IEditorDropTarget
     public int LibraryId { get; set; }
     public string LibraryName { get; set; } = "";
 
-    public CatalogKey LibraryKindKey => new(CatalogKey.BaseModId, Name: CatalogName.ForLibraryHero(this));
+    private CatalogKey? AssignedLibraryKindKey { get; set; }
+
+    private bool _libraryKindKeyAssigned;
+
+    /// <summary>The base or library-qualified hero key, or null when the hero has no library.</summary>
+    public CatalogKey? LibraryKindKey
+    {
+        get
+        {
+            if (!_libraryKindKeyAssigned)
+            {
+                AssignedLibraryKindKey = ComputeLibraryKindKey();
+                _libraryKindKeyAssigned = true;
+            }
+
+            return AssignedLibraryKindKey;
+        }
+    }
+
+    private CatalogKey? ComputeLibraryKindKey()
+    {
+        if (LibraryId == -1)
+        {
+            return null;
+        }
+
+        bool systemHero = Owner is HeroLibrary library
+            ? ReferenceEquals(library, GetEngine().GamePack.HeroLibraries.SystemLibrary)
+            : LibraryName is "" or "SystemLibrary";
+        if (systemHero)
+        {
+            string name = CatalogMaps.HeroLibrary.NameOf(LibraryId) ?? CatalogName.ForLibraryHero(this);
+            return new(CatalogKey.BaseModId, Name: name);
+        }
+
+        string modId = Owner is HeroLibrary ownerLibrary ? ownerLibrary.LibraryName : LibraryName;
+        return modId.Length == 0 ? null : new CatalogKey(modId, Name: CatalogName.ForLibraryHero(this));
+    }
 
     public bool Registered { get; set; }
 
@@ -218,6 +255,7 @@ public partial class Hero : Troop, IPlayerListObserver, IEditorDropTarget
         _usedSkillPoints = persister.Int32("UsedSkillPoints", value: _usedSkillPoints);
         if (persister.Loading)
         {
+            _ = LibraryKindKey;
             Loaded();
         }
     }
