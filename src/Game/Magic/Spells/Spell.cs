@@ -194,7 +194,7 @@ public class Spell(SpellId spellId, CustomNode? owner) : EngineObject(owner), IS
             int x = coordinate77.X;
             int y = coordinate77.Y;
             int l = coordinate77.MapLevel;
-            if (x != -1)
+            if (coordinate77.IsPlaced)
             {
                 strategicMap.MakeVisible(x, y, l, radius: 3);
             }
@@ -213,7 +213,7 @@ public class Spell(SpellId spellId, CustomNode? owner) : EngineObject(owner), IS
             int x = coordinate78.X;
             int y = coordinate78.Y;
             int l = coordinate78.MapLevel;
-            if (x != -1)
+            if (coordinate78.IsPlaced)
             {
                 strategicMap.MakeVisible(x, y, l, radius: 3);
             }

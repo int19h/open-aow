@@ -584,14 +584,14 @@ public class AbilityOwner(CustomNode? owner) : CustomAbilityList(owner), ITurnCy
     }
 
     // Ability.PAS:1984
-    public void TriggerNewCombatTurn(CombatObject combat, PlayerId player)
+    public void TriggerNewCombatTurn(CombatObject combat, CombatPlayerId combatPlayer)
     {
         using Troop.OperationPin pin = this is Troop troop ? troop.PinOperation() : default;
         for (int abilityId = 0, last = OwnAbilityCount - 1; abilityId <= last; abilityId++)
         {
             if (GetAbilitySetAt(AbilityId.FromInt32(abilityId)))
             {
-                GetEngine().GamePack.AbilityControl[AbilityId.FromInt32(abilityId)].NewCombatTurn(combat, player);
+                GetEngine().GamePack.AbilityControl[AbilityId.FromInt32(abilityId)].NewCombatTurn(combat, combatPlayer);
             }
         }
     }

@@ -47,9 +47,8 @@ public partial class WizardsTower(CustomNode? owner) : Structure(owner)
     // WizardsTower.pas:196
     public override ExecuteResult ExecuteTokenEvent(StructureTokenEvent tokenEvent, TokenExecutor executor)
     {
-        string reason = "";
         ExecuteResult result = base.ExecuteTokenEvent(tokenEvent, executor);
-        if (tokenEvent.Action == 1 && CanBuy(PlayerId.FromOriginal((sbyte)tokenEvent.Param), ref reason))
+        if (tokenEvent.Action == 1 && CanBuy(PlayerId.FromOriginal((sbyte)tokenEvent.Param)).IsAllowed)
         {
             Player? player = GetEngine().StrategicMap.Players.GetPlayers(tokenEvent.Param);
             int buyCost = BuyCost();
@@ -96,8 +95,7 @@ public partial class WizardsTower(CustomNode? owner) : Structure(owner)
                 unitIndex += 1;
             }
 
-            string reason = "";
-            if (found && CanBuy(army.Player, ref reason))
+            if (found && CanBuy(army.Player).IsAllowed)
             {
                 // The loop ended on a group.
                 group!.ReturnTargetExpense();
@@ -180,48 +178,33 @@ public partial class WizardsTower(CustomNode? owner) : Structure(owner)
         }
     }
 
+    /// <summary>The price of a tower that has no spell to sell.</summary>
+    public const int NoSpellCost = -1;
+
     // WizardsTower.pas:215
-    public int BuyCost() => SpellId is not null ? GetEngine().GamePack.SpellControl[Magic.Spells.SpellId.FromInt32(SpellIdExtensions.ToOriginal(SpellId))].ResearchCost : -1;
+    public int BuyCost() => SpellId is not null ? GetEngine().GamePack.SpellControl[Magic.Spells.SpellId.FromInt32(SpellIdExtensions.ToOriginal(SpellId))].ResearchCost : NoSpellCost;
 
     // WizardsTower.pas:221
-    public bool CanBuy(PlayerId? player, ref string reason)
+    public Verdict CanBuy(PlayerId? player)
     {
-        bool result;
-        if (SpellId is not null)
+        if (SpellId is null)
         {
-            if (GetEngine().StrategicMap.Players.GetPlayers(player).MagicControl.Spells.IndexOf(SpellIdExtensions.ToOriginal(SpellId)) == -1)
-            {
-                Player? playerLocal = GetEngine().StrategicMap.Players.GetPlayers(player);
-                int buyCost = BuyCost();
-                if (playerLocal.Gems >= buyCost)
-                {
-                    return true;
-                }
-                else
-                {
-                    result = false;
-                    reason = AbilityRules.TranslateResourceString(GetEngine(), S: GameText.NotEnoughGoldText);
-                }
-            }
-            else
-            {
-                result = false;
-                reason = AbilityRules.TranslateResourceString(GetEngine(), S: s_spellIsAlreadyResearchedText);
-            }
-        }
-        else
-        {
-            return false;
+            return new Verdict.Refused();
         }
 
-        return result;
+        Player buyer = GetEngine().StrategicMap.Players.GetPlayers(player);
+        return buyer.MagicControl.Spells.IndexOf(SpellIdExtensions.ToOriginal(SpellId)) != -1
+            ? new Verdict.Refused(AbilityRules.TranslateResourceString(GetEngine(), S: s_spellIsAlreadyResearchedText))
+            : buyer.Gems >= BuyCost()
+                ? Verdict.Allow
+                : new Verdict.Refused(AbilityRules.TranslateResourceString(GetEngine(), S: GameText.NotEnoughGoldText));
     }
 
     // WizardsTower.pas:243
     public bool Buy(PlayerId? player, out string reason)
     {
         reason = "";
-        if (CanBuy(player, ref reason) && !GetEngine().StrategicMap.Players.GetPlayers(player).GetBusy())
+        if (CanBuy(player).IsAllowedElse(ref reason) && !GetEngine().StrategicMap.Players.GetPlayers(player).GetBusy())
         {
             // The initialization below sets it.
             TokenControl? eventControl = null;

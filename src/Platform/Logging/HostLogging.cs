@@ -30,35 +30,96 @@ public static class HostLogging
             errors.Add($"File logging is unavailable: {error.Message}");
         }
 
+        // The console is optional. Its failure used to dispose the file and retry the same setup, so the file never opened.
+        bool consoleReady = false;
         ILoggerFactory factory;
         try
         {
-            factory = LoggerFactory.Create(builder => Configure(builder, fileProvider));
-            if (fileProvider is not null)
+            factory = LoggerFactory.Create(builder =>
             {
-                DrawFault.LogPath = fileProvider.FilePath;
-            }
+                _ = builder.SetMinimumLevel(LogLevel.Debug);
+                _ = TryOptional(SetConsoleEncoding, errors);
+                consoleReady = TryOptional(() => AddConsole(builder), errors);
+                if (fileProvider is not null)
+                {
+                    _ = builder.AddProvider(fileProvider);
+                }
+            });
         }
         catch (Exception error)
         {
-            fileProvider?.Dispose();
             errors.Add($"The logging providers failed: {error.Message}");
-            try
-            {
-                factory = LoggerFactory.Create(builder => Configure(builder, fileProvider: null));
-            }
-            catch
-            {
-                factory = NullLoggerFactory.Instance;
-            }
+            consoleReady = false;
+            factory = CreateFileOnly(ref fileProvider, errors);
         }
 
+        if (fileProvider is not null)
+        {
+            DrawFault.LogPath = fileProvider.FilePath;
+        }
+
+        WriteStartupErrors(factory, errors, anyProvider: consoleReady || fileProvider is not null);
+        return new OwnedLoggerFactory(factory, fileProvider);
+    }
+
+    private static ILoggerFactory CreateFileOnly(ref FileLoggerProvider? fileProvider, List<string> errors)
+    {
+        if (fileProvider is null)
+        {
+            return NullLoggerFactory.Instance;
+        }
+
+        try
+        {
+            FileLoggerProvider provider = fileProvider;
+            return LoggerFactory.Create(builder =>
+            {
+                _ = builder.SetMinimumLevel(LogLevel.Debug);
+                _ = builder.AddProvider(provider);
+            });
+        }
+        catch (Exception error)
+        {
+            errors.Add($"The logging providers failed: {error.Message}");
+            fileProvider.Dispose();
+            fileProvider = null;
+            return NullLoggerFactory.Instance;
+        }
+    }
+
+    private static void WriteStartupErrors(ILoggerFactory factory, List<string> errors, bool anyProvider)
+    {
+        if (errors.Count == 0)
+        {
+            return;
+        }
+
+        if (!anyProvider || factory is NullLoggerFactory)
+        {
+            WriteStandardError(errors);
+            return;
+        }
+
+        ILogger logger = factory.CreateLogger("OpenAoW.Startup");
         foreach (string error in errors)
         {
-            HostLog.Error(factory.CreateLogger("OpenAoW.Startup"), text: error);
+            HostLog.Error(logger, text: error);
         }
+    }
 
-        return new OwnedLoggerFactory(factory, fileProvider);
+    private static void WriteStandardError(List<string> errors)
+    {
+        try
+        {
+            foreach (string error in errors)
+            {
+                Console.Error.WriteLine(error);
+            }
+        }
+        catch (Exception)
+        {
+            // The system log is the last place. A failure of this write has nowhere left to go.
+        }
     }
 
     private sealed class OwnedLoggerFactory(ILoggerFactory inner, FileLoggerProvider? fileProvider) : ILoggerFactory
@@ -80,18 +141,46 @@ public static class HostLogging
         }
     }
 
-    private static void Configure(ILoggingBuilder builder, FileLoggerProvider? fileProvider)
+    // The frame log is read as UTF-8. The console writer uses UTF-8 so a character outside the system code page stays a valid sequence.
+    // A process with no console has no code page to set. A test replaces this step and throws the platform refusal.
+    private static readonly AsyncLocal<Action?> s_consoleEncodingForTests = new();
+
+    private static Action? ConsoleEncodingForTests
     {
-        // The frame log is read as UTF-8. The console writer uses UTF-8 so a character outside the system code page stays a valid sequence.
-        // A process with no console has no code page to set.
-        try
+        get => s_consoleEncodingForTests.Value;
+        set => s_consoleEncodingForTests.Value = value;
+    }
+
+    // A test replaces the console providers. The file provider is registered on its own and stays.
+    private static readonly AsyncLocal<Action?> s_consoleProviderForTests = new();
+
+    private static Action? ConsoleProviderForTests
+    {
+        get => s_consoleProviderForTests.Value;
+        set => s_consoleProviderForTests.Value = value;
+    }
+
+    private static void SetConsoleEncoding()
+    {
+        Action? prepare = ConsoleEncodingForTests;
+        if (prepare is not null)
         {
-            Console.OutputEncoding = new System.Text.UTF8Encoding(encoderShouldEmitUTF8Identifier: false);
+            prepare();
+            return;
         }
-        catch (IOException)
+
+        Console.OutputEncoding = new System.Text.UTF8Encoding(encoderShouldEmitUTF8Identifier: false);
+    }
+
+    private static void AddConsole(ILoggingBuilder builder)
+    {
+        Action? prepare = ConsoleProviderForTests;
+        if (prepare is not null)
         {
+            prepare();
+            return;
         }
-        _ = builder.SetMinimumLevel(LogLevel.Debug);
+
         _ = builder.AddFilter<ConsoleLoggerProvider>(category: null, level: LogLevel.Information);
         _ = builder.AddConsole(options => options.LogToStandardErrorThreshold = LogLevel.Warning);
         _ = builder.AddSimpleConsole(options =>
@@ -102,9 +191,28 @@ public static class HostLogging
             options.TimestampFormat = "yyyy-MM-ddTHH:mm:ss.fff'Z' ";
             options.UseUtcTimestamp = true;
         });
-        if (fileProvider is not null)
+    }
+
+    private static bool TryOptional(Action action, List<string> errors)
+    {
+        try
         {
-            _ = builder.AddProvider(fileProvider);
+            action();
+            return true;
         }
+        catch (IOException error)
+        {
+            errors.Add(error.Message);
+        }
+        catch (PlatformNotSupportedException error)
+        {
+            errors.Add(error.Message);
+        }
+        catch (Exception error)
+        {
+            errors.Add(error.Message);
+        }
+
+        return false;
     }
 }

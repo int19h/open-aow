@@ -145,7 +145,7 @@ public class CityWall(CustomNode? owner) : CombatImageLibraryTerrain(owner), ICo
             return false;
         }
 
-        troop.CreateMovePointTable(out MovePointTable table);
+        MovePointTable table = troop.CreateMovePointTable();
         return StandingWallMoveCost(troop, table: table, terrainNumber: terrainNumber) > 0;
     }
 
@@ -183,7 +183,7 @@ public class CityWall(CustomNode? owner) : CombatImageLibraryTerrain(owner), ICo
             {
                 WallType = city.WallType;
                 isRazed = city.GetRazed();
-                _flagId = city.Player is null ? -1 : strategicMap.Players.GetPlayers(city.Player).PlayerRace;
+                _flagId = OriginalFlag.Of(city.Player, strategicMap);
             }
             else
             {
@@ -192,7 +192,7 @@ public class CityWall(CustomNode? owner) : CombatImageLibraryTerrain(owner), ICo
                 {
                     WallType = 1;
                     isRazed = tower.GetRazed();
-                    _flagId = tower.Player is null ? -1 : strategicMap.Players.GetPlayers(tower.Player).PlayerRace;
+                    _flagId = OriginalFlag.Of(tower.Player, strategicMap);
                 }
                 else
                 {
@@ -217,11 +217,6 @@ public class CityWall(CustomNode? owner) : CombatImageLibraryTerrain(owner), ICo
                 else
                 {
                     SetHitPoints(TacticalTables.WallMaxHitPoints[WallType - 1]);
-                }
-
-                if (_flagId == -1)
-                {
-                    _flagId = 32;
                 }
 
                 GetEngine().CombatMap.Walls.Add(this);

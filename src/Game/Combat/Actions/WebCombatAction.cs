@@ -4,7 +4,6 @@ using Aow.Formats.Tree;
 
 using Aow.Game.Draw;
 using Aow.Game.Magic.Abilities;
-using Aow.Game.Session;
 using Aow.Rtl.Host;
 
 namespace Aow.Game.Combat.Actions;
@@ -38,7 +37,7 @@ public class WebCombatAction(CustomNode? owner) : SingleTargetCombatAction(owner
                 // As Entangle does it. The original leaves the first attacking player there (deviations.md section 231).
                 CombatObject source = combat.CombatData.FindId(SourceId)!;
                 DurationAbilityData? data = target.Troop.FindAbilityData<DurationAbilityData>(AbilityId.Webbed);
-                data?.PlayerIndex = PlayerId.FromInt32(source.CombatPlayer);
+                data?.PlayerIndex = CombatPlayerId.FromInt32(source.CombatPlayer);
             }
         }
     }

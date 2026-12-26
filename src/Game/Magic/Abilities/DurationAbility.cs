@@ -71,7 +71,7 @@ public class DurationAbility(CustomNode? owner, EngineObject holder, AbilityId a
             DurationAbilityData? data = GetData(owner);
             if (data is not null)
             {
-                if (data.Duration != 0 && data.PlayerIndex == player)
+                if (data.Duration != 0 && data.CountsTurnsOf(player))
                 {
                     data.Duration = CountDomain.StepDownByte(data.Duration);
                     if (data.Duration == 0)
@@ -117,7 +117,7 @@ public class DurationAbility(CustomNode? owner, EngineObject holder, AbilityId a
     }
 
     // AoWAb.PAS:45
-    public override void NewCombatTurn(CombatObject combatObject, PlayerId player)
+    public override void NewCombatTurn(CombatObject combatObject, CombatPlayerId combatPlayer)
     {
         if (DurationMode == DurationMode.CombatTurn)
         {
@@ -125,7 +125,7 @@ public class DurationAbility(CustomNode? owner, EngineObject holder, AbilityId a
             DurationAbilityData? data = GetData(combatObject.AbilityOwner!);
             if (data is not null)
             {
-                if (data.Duration != 0 && data.PlayerIndex == player)
+                if (data.Duration != 0 && data.CountsTurnsOf(combatPlayer))
                 {
                     data.Duration = CountDomain.StepDownByte(data.Duration);
                     if (data.Duration == 0)

@@ -125,6 +125,7 @@ public sealed partial class TextTableTests
         Add(shapes, reason: live, type: "Aow.Game.UI.Controls.UIComponent", "s_wheelLinks");
         Add(shapes, reason: catalog, type: "Aow.Game.UI.Dialogs.InfoWindow", "StructurePanels", "StructureButtons");
         Add(shapes, reason: catalog, type: "Aow.Game.UI.Dialogs.MapEvents", "StructureScreens", "SpellCasterScreens", "EventRenderers");
+        Add(shapes, reason: "The answer that allows an order and carries no text. It is not a table.", type: "Aow.Game.Verdict", "Allow");
         Add(shapes, reason: generic, type: "Aow.Game.World.Map.FootprintCell`1", "Outside", "Keep");
         Add(shapes, reason: notice, type: "Aow.Game.World.Map.IEditorDropTarget", "EditDropNotice");
         Add(shapes, reason: notice, type: "Aow.Game.World.Map.IMapRelease", "ReleaseMapNotice");

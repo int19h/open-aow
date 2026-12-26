@@ -412,7 +412,7 @@ public sealed class AIMoveTargetSelector : EngineObject
                     _settings.MovePointsMax = MovePointsMin;
                     _settings.MovePointTable = MovePointTable;
                     _ = _settings.Units.AddUnits(Units.Units);
-                    _transporter.CreateMovePointTable(out _transportMovePointTable);
+                    _transportMovePointTable = _transporter.CreateMovePointTable();
                     for (int terrain = 0; terrain <= 15; terrain++)
                     {
                         for (int overlay = -1; overlay <= 11; overlay++)

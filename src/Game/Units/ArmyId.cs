@@ -30,7 +30,7 @@ public sealed partial class ArmyId(CustomNode? owner) : EngineObject(owner)
     public bool Valid()
     {
         bool result;
-        if (Location.X != -1)
+        if (Location.IsPlaced)
         {
             ArmyHexSprite? armyHexSprite = GetEngine().StrategicMap.MapContainer.GetField(Location.X, Location.Y, Location.MapLevel).GetArmyHexSprite();
             if (armyHexSprite is not null && armyHexSprite.Army.Player == Player)
@@ -58,43 +58,31 @@ public sealed partial class ArmyId(CustomNode? owner) : EngineObject(owner)
     }
 
     // Army.PAS:45
-    public bool RetrieveArmy(ref ArmyHexSprite? armyHexSprite, ref int selection)
+    public (ArmyHexSprite Sprite, int Selection)? RetrieveArmy()
     {
-        bool result;
-        if (Location.X != -1)
+        if (!Location.IsPlaced)
         {
-            selection = 0;
-            armyHexSprite = GetEngine().StrategicMap.MapContainer.GetField(Location.X, Location.Y, Location.MapLevel).GetArmyHexSprite();
-            if (armyHexSprite is not null && armyHexSprite.Army.Player == Player)
-            {
-                int idIndex = UnitIds.Count;
-                result = true;
-                while (result && idIndex != 0)
-                {
-                    idIndex -= 1;
-                    int unitId = UnitIds[idIndex];
-                    int index = armyHexSprite.Army.Units.IndexOfId(unitId);
-                    // { Original shifts by the missing unit index before reporting failure. }
-                    selection = (selection | (1 << index)).TruncateToByte();
-                    result = index != -1;
-                }
-            }
-            else
-            {
-                result = false;
-            }
-        }
-        else
-        {
-            result = false;
+            return null;
         }
 
-        if (!result)
+        ArmyHexSprite? armyHexSprite = GetEngine().StrategicMap.MapContainer.GetField(Location.X, Location.Y, Location.MapLevel).GetArmyHexSprite();
+        if (armyHexSprite is null || armyHexSprite.Army.Player != Player)
         {
-            armyHexSprite = null;
-            selection = 0;
+            return null;
         }
 
-        return result;
+        int selection = 0;
+        for (int i = UnitIds.Count - 1; i >= 0; i--)
+        {
+            int index = armyHexSprite.Army.Units.IndexOfId(UnitIds[i]);
+            if (index == -1)
+            {
+                return null;
+            }
+
+            selection = (selection | (1 << index)).TruncateToByte();
+        }
+
+        return (armyHexSprite, selection);
     }
 }

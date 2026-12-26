@@ -102,15 +102,14 @@ public partial class ProductionControl : EngineObject
                 UnregisterGroupProduction();
             }
 
-            sbyte playerNumber = (sbyte)PlayerIdExtensions.ToOriginal(GetPlayer());
-            if (playerNumber > -1)
+            if (GetPlayer() is { } playerId)
             {
-                Player? player = GetEngine().StrategicMap.Players.GetPlayers(playerNumber);
+                Player? player = GetEngine().StrategicMap.Players.GetPlayers(playerId);
                 int cancelProductionReturnGold = CancelProductionReturnGold();
-                GetEngine().StrategicMap.Players.GetPlayers(playerNumber).SetGems(player.Gems + cancelProductionReturnGold);
-                Player? playerForMana = GetEngine().StrategicMap.Players.GetPlayers(playerNumber);
+                GetEngine().StrategicMap.Players.GetPlayers(playerId).SetGems(player.Gems + cancelProductionReturnGold);
+                Player? playerForMana = GetEngine().StrategicMap.Players.GetPlayers(playerId);
                 int cancelProductionReturnMana = CancelProductionReturnMana();
-                GetEngine().StrategicMap.Players.GetPlayers(playerNumber).MagicControl.SetMana(playerForMana.MagicControl.Mana + cancelProductionReturnMana);
+                GetEngine().StrategicMap.Players.GetPlayers(playerId).MagicControl.SetMana(playerForMana.MagicControl.Mana + cancelProductionReturnMana);
             }
 
             Settings.Clear();
@@ -157,8 +156,7 @@ public partial class ProductionControl : EngineObject
     // Structur.PAS:392
     public virtual bool ExecuteProduction(ProductionItem item)
     {
-        string reason = "";
-        if (CanExecuteProduction(item, ref reason))
+        if (CanExecuteProduction(item).IsAllowed)
         {
             using (BeginUpdate())
             {
@@ -402,7 +400,7 @@ public partial class ProductionControl : EngineObject
     }
 
     // Structur.PAS:361
-    public virtual bool CanExecuteProduction(ProductionItem item, ref string reason) => item.Order.CanExecute(this, ref reason);
+    public virtual Verdict CanExecuteProduction(ProductionItem item) => item.Order.CanExecute(this);
 
     // Structur.PAS:710
     public virtual bool DeleteProduction(int index)
@@ -547,25 +545,15 @@ public partial class ProductionControl : EngineObject
     }
 
     // Structur.PAS:660
-    public virtual bool CanResearchUnit(int index, bool queue, ref string reason)
-    {
-        if (!queue || Queue.IndexOf(new ResearchSpell(index)) == -1)
-        {
-            return true;
-        }
-        else
-        {
-            reason = AbilityRules.TranslateResourceString(GetEngine(), S: s_actionAlreadyQueuedText);
-        }
-
-        return false;
-    }
+    public virtual Verdict CanResearchUnit(int index, bool queue)
+        => !queue || Queue.IndexOf(new ResearchSpell(index)) == -1
+            ? Verdict.Allow
+            : new Verdict.Refused(AbilityRules.TranslateResourceString(GetEngine(), S: s_actionAlreadyQueuedText));
 
     // Structur.PAS:670
     public virtual bool ResearchUnit(int index, bool queue)
     {
-        string reason = "";
-        bool canResearch = CanResearchUnit(index, queue, ref reason);
+        bool canResearch = CanResearchUnit(index, queue).IsAllowed;
         if (canResearch)
         {
             sbyte playerNumber = (sbyte)PlayerIdExtensions.ToOriginal(GetPlayer());
@@ -680,7 +668,7 @@ public partial class ProductionControl : EngineObject
         }
         if (canRetry)
         {
-            if (CanExecuteProduction(Queue.GetItem(0), ref reason))
+            if (CanExecuteProduction(Queue.GetItem(0)).IsAllowedElse(ref reason))
             {
                 ProductionTokenEvent tokenEvent = CreateProductionTokenEvent();
                 RefCountedInitialization.HandOffAndRelease(tokenEvent, handOff: () =>
@@ -765,8 +753,8 @@ public partial class ProductionControl : EngineObject
 
     private readonly record struct ResearchProduction(int ProductionIndex, int Priority);
 
-    // Structur.PAS:890
-    public int FindOptimalResearchProduction(CombatPredictor? predictor, int gold)
+    // Structur.PAS:890. The place of the production to research, and null when there is none.
+    public int? FindOptimalResearchProduction(CombatPredictor? predictor, int gold)
     {
         sbyte playerNumber = (sbyte)PlayerIdExtensions.ToOriginal(GetPlayer());
         Player? player = GetEngine().StrategicMap.Players.GetPlayers(playerNumber);
@@ -801,11 +789,11 @@ public partial class ProductionControl : EngineObject
             }
         }
 
-        int result;
+        int? production = null;
         if (productions.Count != 0)
         {
-            productions.SortDelphiDescending(key: production => production.Priority);
-            result = 0;
+            productions.SortDelphiDescending(key: candidate => candidate.Priority);
+            int result = 0;
             int minimum = Round(productions[0].Priority * 0.8);
             while (result + 1 < productions.Count && productions[result + 1].Priority >= minimum)
             {
@@ -814,14 +802,10 @@ public partial class ProductionControl : EngineObject
 
             result = GetEngine().StrategicMap.Random(2) == 1 ? 0 : GetEngine().StrategicMap.Random(result + 1);
 
-            result = productions[result].ProductionIndex;
-        }
-        else
-        {
-            result = -1;
+            production = productions[result].ProductionIndex;
         }
         unit.Dispose();
-        return result;
+        return production;
     }
 
     private static readonly string s_actionAlreadyQueuedText = "Action already queued";

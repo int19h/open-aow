@@ -16,7 +16,7 @@ public class SummonMermaid : SummonSpell
         MagicSphere = MagicSphere.Death;
         UnitIndices.Items.Add(218);
         CastDuration = 5;
-        AIBasePriority = -1;
+        AIBasePriority = null;
     }
 
     private static readonly string s_summonMermaidText = "Summon Mermaid";

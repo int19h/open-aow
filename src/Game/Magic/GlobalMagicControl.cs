@@ -78,38 +78,33 @@ public sealed class GlobalMagicControl : EngineObject
     // Spells.PAS:2685
     public void OutOfMana(PlayerId? player, int mana)
     {
-        int index = 0;
-        while (index != -1 && mana > 0 && Enchantments.GetCount() != 0)
+        while (mana > 0 && Enchantments.GetCount() != 0
+            && (GateSwitches.EmulateOriginalBugs ? OriginalOutOfManaIndex(player) : CheapestPaidEnchantmentIndex(player)) is { } index)
         {
-            index = GateSwitches.EmulateOriginalBugs ? OriginalOutOfManaIndex(player) : CheapestPaidEnchantmentIndex(player);
-
-            if (index != -1)
+            GlobalEnchantment enchantment = Enchantments.GetEnchantments(index);
+            int upkeep = enchantment.GetUpkeep();
+            mana -= upkeep;
+            PlayerMagicEventLog log = RefCountedInitialization.Run(
+                () => new PlayerMagicEventLog(null, holder: CreationHolder()),
+                initialize: built =>
+                {
+                    built.Player = player;
+                    built.Mode = PlayerMagicEventLog.EventMode.OutOfMana;
+                    built.EnchantmentName = Enchantments.GetEnchantments(index).GetName();
+                });
+            RefCountedInitialization.HandOffAndRelease(log, handOff: () => EventLog.DistributeEventLog(log, execute: false));
+            bool deactivated = enchantment.Deactivate(PlayerId.FromOriginal((byte)PlayerIdExtensions.ToOriginal(player)));
+            // Non-owned enchantments are disposed by their host inside Deactivate.
+            if (enchantment.EnchantmentMode.Contains(GlobalEnchantmentModes.Owned) && enchantment.Owner is null)
             {
-                GlobalEnchantment enchantment = Enchantments.GetEnchantments(index);
-                int upkeep = enchantment.GetUpkeep();
-                mana -= upkeep;
-                PlayerMagicEventLog log = RefCountedInitialization.Run(
-                    () => new PlayerMagicEventLog(null, holder: CreationHolder()),
-                    initialize: built =>
-                    {
-                        built.Player = player;
-                        built.Mode = PlayerMagicEventLog.EventMode.OutOfMana;
-                        built.EnchantmentName = Enchantments.GetEnchantments(index).GetName();
-                    });
-                RefCountedInitialization.HandOffAndRelease(log, handOff: () => EventLog.DistributeEventLog(log, execute: false));
-                bool deactivated = enchantment.Deactivate(PlayerId.FromOriginal((byte)PlayerIdExtensions.ToOriginal(player)));
-                // Non-owned enchantments are disposed by their host inside Deactivate.
-                if (enchantment.EnchantmentMode.Contains(GlobalEnchantmentModes.Owned) && enchantment.Owner is null)
-                {
-                    enchantment.Dispose();
-                }
+                enchantment.Dispose();
+            }
 
-                // A receding flood stays in the list with no upkeep, and Deactivate then returns false.
-                // The original picks it for ever. The freeze is not emulated (deviations.md section 123).
-                if (upkeep == 0 && !deactivated)
-                {
-                    break;
-                }
+            // A receding flood stays in the list with no upkeep, and Deactivate then returns false.
+            // The original picks it for ever. The freeze is not emulated (deviations.md section 123).
+            if (upkeep == 0 && !deactivated)
+            {
+                break;
             }
         }
     }
@@ -131,17 +126,17 @@ public sealed class GlobalMagicControl : EngineObject
         return index;
     }
 
-    // The player's own enchantment with the lowest upkeep, the last one among equals, or -1. One without
+    // The player's own enchantment with the lowest upkeep, the last one among equals, or null. One without
     // upkeep, such as a flood that recedes, covers no deficit and stays.
-    private int CheapestPaidEnchantmentIndex(PlayerId? player)
+    private int? CheapestPaidEnchantmentIndex(PlayerId? player)
     {
-        int index = -1;
+        int? index = null;
         int lowestUpkeep = 0;
         for (int i = Enchantments.GetCount() - 1; i >= 0; i--)
         {
             GlobalEnchantment enchantment = Enchantments.GetEnchantments(i);
             int upkeep = enchantment.GetUpkeep();
-            if (enchantment.PlayerIndex == player && upkeep > 0 && (index == -1 || upkeep < lowestUpkeep))
+            if (enchantment.PlayerIndex == player && upkeep > 0 && (index is null || upkeep < lowestUpkeep))
             {
                 index = i;
                 lowestUpkeep = upkeep;

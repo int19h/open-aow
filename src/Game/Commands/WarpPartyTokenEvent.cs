@@ -45,11 +45,9 @@ public class WarpPartyTokenEvent(CustomNode? owner) : SpellTokenEvent(owner)
         bool result = base.Validate(source) && ArmyId!.Valid();
         if (result)
         {
-            int selection = default;
-            ArmyHexSprite? armyHexSprite = default;
-            _ = ArmyId!.RetrieveArmy(ref armyHexSprite, ref selection);
             // Valid says that the army is there.
-            return GetEngine().GamePack.SpellControl.GetSpell<WarpParty>(SpellId.FromInt32(SpellIdExtensions.ToOriginal(EventSpellId))).ValidTarget(armyHexSprite!, WarpLocation.X, WarpLocation.Y, mapLevel: WarpLocation.MapLevel);
+            (ArmyHexSprite armyHexSprite, _) = ArmyId!.RetrieveArmy()!.Value;
+            return GetEngine().GamePack.SpellControl.GetSpell<WarpParty>(SpellId.FromInt32(SpellIdExtensions.ToOriginal(EventSpellId))).ValidTarget(armyHexSprite, WarpLocation.X, WarpLocation.Y, mapLevel: WarpLocation.MapLevel);
         }
 
         return result;
@@ -58,17 +56,15 @@ public class WarpPartyTokenEvent(CustomNode? owner) : SpellTokenEvent(owner)
     // GlobalSpells.pas:590
     public override bool Process(Troop source, int executeCount)
     {
-        int selection = default;
-        ArmyHexSprite? armyHexSprite = default;
         _ = base.Process(source, executeCount);
         MapCoordinate location = source.GetLocation();
         int x = location.X;
         int y = location.Y;
         int mapLevel = location.MapLevel;
-        _ = ArmyId!.RetrieveArmy(ref armyHexSprite, ref selection);
-        MapField field = GetEngine().StrategicMap.MapContainer.GetFieldMapCoordinate(WarpLocation);
         // Validate found the army by this id in the same run of the event.
-        _ = armyHexSprite!.MoveTo(field, moveCost: 0);
+        (ArmyHexSprite armyHexSprite, _) = ArmyId!.RetrieveArmy()!.Value;
+        MapField field = GetEngine().StrategicMap.MapContainer.GetFieldMapCoordinate(WarpLocation);
+        _ = armyHexSprite.MoveTo(field, moveCost: 0);
         StrategicMap strategicMap = GetEngine().StrategicMap;
         bool showSource = strategicMap.SeatedPlayer == source.Player || strategicMap.VisibleForPlayer(x, y, mapLevel, player: strategicMap.SeatedPlayer);
         StrategicMap engineStrategicMap = GetEngine().StrategicMap;
