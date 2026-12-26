@@ -51,7 +51,12 @@ public sealed class ImportActivity : Activity
         _folder = GameFolders.Game(GameFolders.Root(this));
         if (savedInstanceState is not null)
         {
-            _mode = Enum.TryParse(savedInstanceState.GetString("import-mode"), out MobileStart mode) ? mode : MobileStart.Import;
+            _mode = savedInstanceState.GetString("import-mode") switch
+            {
+                nameof(MobileStart.ImportAfterDamage) => MobileStart.ImportAfterDamage,
+                nameof(MobileStart.ImportIncomplete) => MobileStart.ImportIncomplete,
+                _ => MobileStart.Import,
+            };
             SetContentView(CreateView());
             return;
         }
