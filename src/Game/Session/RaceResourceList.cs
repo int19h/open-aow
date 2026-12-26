@@ -26,16 +26,7 @@ public sealed class RaceResourceList : ResourceCollection, IChildList<RaceResour
             throw new InvalidOperationException("A race resource must have its place in the race catalog before its key is read.");
         }
 
-        List<(int Position, string DerivedName)> earlierRows = [];
-        for (int index = 0; index < slot; index++)
-        {
-            if (this[index] is { } earlier)
-            {
-                earlierRows.Add((index, CatalogName.ForRace(earlier)));
-            }
-        }
-
-        string name = CatalogName.ForRow(CatalogMaps.Races, position: slot, derivedName: CatalogName.ForRace(resource), earlierRows: earlierRows);
+        string name = CatalogName.ForRow(CatalogMaps.Races, position: slot, derivedName: CatalogName.ForRace(resource));
         return new(CatalogKey.BaseModId, Name: name);
     }
 

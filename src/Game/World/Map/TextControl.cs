@@ -28,16 +28,7 @@ public sealed class TextControl(CustomNode? owner) : OwningNode(owner), IChildLi
             throw new InvalidOperationException("A text item must have its place in the text catalog before its key is read.");
         }
 
-        List<(int Position, string DerivedName)> earlierRows = [];
-        for (int index = 0; index < slot; index++)
-        {
-            if (this[index] is { } earlier)
-            {
-                earlierRows.Add((earlier.Id, CatalogName.ForText(earlier)));
-            }
-        }
-
-        string name = CatalogName.ForRow(CatalogMaps.Text, position: item.Id, derivedName: CatalogName.ForText(item), earlierRows: earlierRows);
+        string name = CatalogName.ForRow(CatalogMaps.Text, position: item.Id, derivedName: CatalogName.ForText(item));
         return new(CatalogKey.BaseModId, Name: name);
     }
 

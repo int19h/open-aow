@@ -124,6 +124,24 @@ public sealed class MappingTableTests
         Assert.Equal("G", CatalogName.Slug("G"));
     }
 
+    [Fact]
+    public void NoCommittedNameEndsInADerivedIdSuffix()
+    {
+        MappingTable[] tables =
+        [
+            CatalogMaps.Abilities, CatalogMaps.Spells, CatalogMaps.CityEnchantments, CatalogMaps.ProductionOrders,
+            CatalogMaps.ConstructionControls, CatalogMaps.DiplomaticProposals, CatalogMaps.Units, CatalogMaps.Races,
+            CatalogMaps.Items, CatalogMaps.Heroes, CatalogMaps.HeroLibrary, CatalogMaps.Text,
+        ];
+        foreach (MappingTable table in tables)
+        {
+            foreach (MappingTableRow row in table.Rows)
+            {
+                Assert.DoesNotMatch(@"\.\d+$", row.Name);
+            }
+        }
+    }
+
     [InstalledFact(
         "Release/Release.hss",
         "Release/Ability.pfs",
@@ -272,7 +290,7 @@ public sealed class MappingTableTests
         RenameStoredName(customResource, value: "Custom Unit");
         customResource.SetArrayOwner(catalog, index: 262);
         CatalogKey customKey = customResource.StableKey;
-        Assert.Equal("CustomUnit", customKey.Name);
+        Assert.Equal("CustomUnit.262", customKey.Name);
         Assert.Same(customResource, catalog.Find(customKey));
         Assert.Null(catalog.Find(new CatalogKey("other", Name: customKey.Name)));
         Assert.Equal(baseKey, baseResource.StableKey);
@@ -287,13 +305,17 @@ public sealed class MappingTableTests
         RenameStoredName(secondCustom, value: "Custom Unit");
         secondCustom.SetArrayOwner(catalog, index: 263);
         Assert.Equal("CustomUnit.263", secondCustom.StableKey.Name);
-        Assert.Equal("CustomUnit", customResource.StableKey.Name);
+        Assert.Equal("CustomUnit.262", customResource.StableKey.Name);
 
         using UnitResource tableCollision = new(null) { Holder = EngineFixture.Engine };
         RenameStoredName(tableCollision, value: "Human");
         typeof(UnitResource).GetProperty("Nickname")!.SetValue(tableCollision, value: "Archer");
         tableCollision.SetArrayOwner(catalog, index: 264);
         Assert.Equal("Human.Archer.264", tableCollision.StableKey.Name);
+
+        catalog.ExchangeChildren(262, second: 263);
+        Assert.Equal("CustomUnit.263", customResource.StableKey.Name);
+        Assert.Equal("CustomUnit.262", secondCustom.StableKey.Name);
     }
 
     [Fact]
@@ -381,6 +403,32 @@ public sealed class MappingTableTests
     }
 
     [Fact]
+    public void ResolveReturnsNullWhenTheAskedListLacksTheKindOrTheRowIsGone()
+    {
+        WithUnitRows((catalog, first, second) =>
+        {
+            UnitReference reference = new(BaseKey("Human.Priest"), resource: null);
+            Assert.Same(second, reference.Resolve(catalog).Resource);
+            using UnitResourceList empty = new(null) { Holder = EngineFixture.Engine };
+            Assert.Null(reference.Resolve(empty).Resource);
+            Assert.Null(reference.Resource);
+
+            Assert.Same(second, reference.Resolve(catalog).Resource);
+            _ = catalog.RemoveChild(second);
+            Assert.Null(reference.Resolve(catalog).Resource);
+            Assert.Null(reference.Resource);
+
+            WithUnitRows((otherCatalog, otherFirst, otherSecond) =>
+            {
+                Assert.Same(otherSecond, reference.Resolve(otherCatalog).Resource);
+                otherSecond.Dispose();
+                Assert.Null(reference.Resolve(otherCatalog).Resource);
+                Assert.Null(reference.Resource);
+            });
+        });
+    }
+
+    [Fact]
     public void DerivedHeroResourceNamesUseTheirSlotsOnCollisions()
     {
         using HeroResourceList catalog = new(null) { Holder = EngineFixture.Engine };
@@ -388,7 +436,7 @@ public sealed class MappingTableTests
         first.SetArrayOwner(catalog, index: 48);
         using HeroResource second = new(catalog) { Holder = EngineFixture.Engine, Name = "Custom hero" };
         second.SetArrayOwner(catalog, index: 49);
-        Assert.Equal("CustomHero", first.StableKey.Name);
+        Assert.Equal("CustomHero.48", first.StableKey.Name);
         Assert.Equal("CustomHero.49", second.StableKey.Name);
 
         Assert.Equal("Human.Hero.50", CatalogName.ForRow(CatalogMaps.Heroes, position: 50, derivedName: "Human.Hero"));

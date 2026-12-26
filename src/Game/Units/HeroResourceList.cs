@@ -29,16 +29,7 @@ public sealed class HeroResourceList : ResourceCollection, IChildList<HeroResour
             throw new InvalidOperationException("A hero resource must have its place in the hero catalog before its key is read.");
         }
 
-        List<(int Position, string DerivedName)> earlierRows = [];
-        for (int index = 0; index < slot; index++)
-        {
-            if (this[index] is { } earlier)
-            {
-                earlierRows.Add((index, CatalogName.ForHeroResource(earlier)));
-            }
-        }
-
-        string name = CatalogName.ForRow(CatalogMaps.Heroes, position: slot, derivedName: CatalogName.ForHeroResource(resource), earlierRows: earlierRows);
+        string name = CatalogName.ForRow(CatalogMaps.Heroes, position: slot, derivedName: CatalogName.ForHeroResource(resource));
         return new(CatalogKey.BaseModId, Name: name);
     }
 

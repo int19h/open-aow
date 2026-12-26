@@ -98,11 +98,9 @@ public partial class Hero : Troop, IPlayerListObserver, IEditorDropTarget
                 ? ReferenceEquals(library, GetEngine().GamePack.HeroLibraries.SystemLibrary)
                 : LibraryName is "" or "SystemLibrary";
             string modId = Owner is HeroLibrary ownerLibrary ? ownerLibrary.LibraryName : LibraryName;
-            IReadOnlyList<(int Position, string DerivedName)> earlierRows = Owner is HeroLibrary ownerHeroes
-                ? [.. ownerHeroes.Heroes.TakeWhile(hero => !ReferenceEquals(hero, this)).Select(hero => (hero.LibraryId, CatalogName.ForLibraryHero(hero)))]
-                : [];
+            Hero? template = GetEngine().GamePack.HeroLibraries.FindHero(LibraryName, libraryId: LibraryId);
             return CatalogName.ForLibraryEntry(CatalogMaps.HeroLibrary, libraryId: LibraryId, systemLibrary: systemHero,
-                modId: modId, derivedName: CatalogName.ForLibraryHero(this), earlierRows: earlierRows);
+                modId: modId, derivedName: CatalogName.ForLibraryHero(template ?? this));
         }
     }
 

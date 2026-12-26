@@ -45,11 +45,7 @@ public sealed class UnitReference
 
     public UnitReference Resolve(UnitResourceList units)
     {
-        if ((Resource is null || !ReferenceEquals(Resource.Owner, units)) && KindKey is { } key && units.Find(key) is { } resource)
-        {
-            Resource = resource;
-        }
-
+        Resource = KindKey is { } key ? units.Find(key) : null;
         return this;
     }
 }

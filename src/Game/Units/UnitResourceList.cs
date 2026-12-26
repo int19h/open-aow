@@ -49,7 +49,6 @@ public sealed class UnitResourceList : ResourceCollection, IChildList<UnitResour
 
         Dictionary<CatalogKey, UnitResource> byKey = [];
         Dictionary<int, CatalogKey> keysBySlot = [];
-        List<(int Position, string DerivedName)> earlierRows = [];
         for (int slot = 0; slot < Count; slot++)
         {
             if (this[slot] is not { } resource)
@@ -58,7 +57,7 @@ public sealed class UnitResourceList : ResourceCollection, IChildList<UnitResour
             }
 
             string derivedName = CatalogName.ForUnit(resource);
-            string name = CatalogName.ForRow(CatalogMaps.Units, position: slot, derivedName: derivedName, earlierRows: earlierRows);
+            string name = CatalogName.ForRow(CatalogMaps.Units, position: slot, derivedName: derivedName);
             CatalogKey key = new(CatalogKey.BaseModId, Name: name);
             if (!byKey.TryAdd(key, value: resource))
             {
@@ -66,7 +65,6 @@ public sealed class UnitResourceList : ResourceCollection, IChildList<UnitResour
             }
 
             keysBySlot.Add(slot, value: key);
-            earlierRows.Add((slot, derivedName));
         }
 
         _byKey = byKey;

@@ -4,7 +4,6 @@ using Aow.Game.Magic.Abilities;
 using Aow.Game.Session;
 using Aow.Game.Units;
 using Aow.Game.World.Map;
-using Aow.Rtl.Host;
 
 namespace Aow.Game.Catalog;
 
@@ -55,20 +54,8 @@ public static class CatalogName
     public static string ForText(TextControlItem item)
         => NonEmpty(Slug(item.Name), type: item.GetType());
 
-    public static string ForRow(
-        MappingTable table,
-        int position,
-        string derivedName,
-        IReadOnlyList<(int Position, string DerivedName)>? earlierRows = null)
-    {
-        if (table.NameOf(position) is { } tableName)
-        {
-            return tableName;
-        }
-
-        List<string> earlierNames = EarlierDerivedNames(table, library: null, systemLibrary: true, earlierRows: earlierRows ?? []);
-        return DerivedName(table, position: position, derivedName: derivedName, library: null, earlierNames: earlierNames);
-    }
+    public static string ForRow(MappingTable table, int position, string derivedName)
+        => table.NameOf(position) ?? $"{derivedName}.{position}";
 
     public static CatalogKey? ForLibraryEntry(
         MappingTable table,
@@ -76,8 +63,7 @@ public static class CatalogName
         bool systemLibrary,
         string? modId,
         string derivedName,
-        string? library = null,
-        IReadOnlyList<(int Position, string DerivedName)>? earlierRows = null)
+        string? library = null)
     {
         if (libraryId == -1)
         {
@@ -89,47 +75,10 @@ public static class CatalogName
             return new(CatalogKey.BaseModId, Name: tableName);
         }
 
-        List<string> earlierNames = EarlierDerivedNames(table, library, systemLibrary: systemLibrary, earlierRows: earlierRows ?? []);
-        string name = DerivedName(table, position: libraryId, derivedName: derivedName, library: library, earlierNames: earlierNames);
+        string name = $"{derivedName}.{libraryId}";
         return systemLibrary
             ? new(CatalogKey.BaseModId, Name: name)
             : modId?.Length > 0 ? new(modId, Name: name) : null;
-    }
-
-    private static List<string> EarlierDerivedNames(
-        MappingTable table,
-        string? library,
-        bool systemLibrary,
-        IReadOnlyList<(int Position, string DerivedName)> earlierRows)
-    {
-        List<string> names = [];
-        foreach ((int position, string derivedName) in earlierRows)
-        {
-            if (systemLibrary && table.NameOf(position, library: library) is not null)
-            {
-                continue;
-            }
-
-            names.Add(DerivedName(table, position: position, derivedName: derivedName, library: library, earlierNames: names));
-        }
-
-        return names;
-    }
-
-    private static string DerivedName(
-        MappingTable table,
-        int position,
-        string derivedName,
-        string? library,
-        IReadOnlyList<string> earlierNames)
-    {
-        string result = derivedName;
-        while (table.FindName(result, library: library) is not null || earlierNames.Contains(result, comparer: OrdinalTextComparer.Instance))
-        {
-            result += $".{position}";
-        }
-
-        return result;
     }
 
     private static string NonEmpty(string name, Type type) => name.Length != 0 ? name : ClassStem(type);

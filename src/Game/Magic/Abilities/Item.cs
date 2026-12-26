@@ -80,11 +80,9 @@ public sealed class Item : AbilityOwner, IOwned<ItemOwner>, IOwnedSink<ItemOwner
                 ? ReferenceEquals(library, GetEngine().GamePack.ItemLibraries.SystemLibrary)
                 : LibraryName is "" or "SystemLibrary";
             string modId = Owner is ItemLibrary ownerLibrary ? ownerLibrary.Name : LibraryName;
-            IReadOnlyList<(int Position, string DerivedName)> earlierRows = Owner is ItemLibrary ownerItems
-                ? [.. ownerItems.Items.TakeWhile(item => !ReferenceEquals(item, this)).Select(item => (item.LibraryId, CatalogName.ForItem(item)))]
-                : [];
-            return CatalogName.ForLibraryEntry(CatalogMaps.Items, libraryId: LibraryId, systemLibrary: systemItem, modId: modId, derivedName: CatalogName.ForItem(this),
-                library: "SystemLibrary", earlierRows: earlierRows);
+            Item? template = GetEngine().GamePack.ItemLibraries.FindItem(LibraryName, libraryId: LibraryId);
+            return CatalogName.ForLibraryEntry(CatalogMaps.Items, libraryId: LibraryId, systemLibrary: systemItem, modId: modId,
+                derivedName: CatalogName.ForItem(template ?? this), library: "SystemLibrary");
         }
     }
 
