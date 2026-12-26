@@ -431,11 +431,6 @@ public sealed class StructCopyGuardTests
     private const string RuledRectFinding = "Aow.Rtl.Rect.Intersect: struct Rect copy local 0 from local 2 is read after local 2 is passed by reference";
     private const string RuledPtrFinding = "Aow.Rtl.Ptr`1.Reinterpret: struct Ptr`1 copy local 4 from local 3 is read after local 3 is passed by reference";
 
-    // WindowManager.DrawSurface copies a blit rectangle into a temp, passes the temp by
-    // ref, and stores the temp back into the list element on the next line. That is the
-    // temp and store back pattern, so the write reaches the element.
-    private const string RuledWindowManagerFinding = "Aow.Game.UI.Controls.WindowManager.DrawSurface: struct Rect copy local 2 from element of local 12 is read after the element is passed by reference";
-
     // Palette.Remap reads each entry copy to build a with copy and stores that copy back
     // into this[i] in the same statement. The source entry never changes while the copy
     // lives. The four findings are the four format branches of that statement.
@@ -443,6 +438,14 @@ public sealed class StructCopyGuardTests
     private const string RuledPaletteFinding2 = "Aow.Game.Draw.Palette.Remap: struct Entry copy local 8 from local 11 is read after local 11 is passed by reference";
     private const string RuledPaletteFinding3 = "Aow.Game.Draw.Palette.Remap: struct Entry copy local 8 from local 16 is read after local 16 is passed by reference";
     private const string RuledPaletteFinding4 = "Aow.Game.Draw.Palette.Remap: struct Entry copy local 8 from local 19 is read after local 19 is passed by reference";
+
+    // These methods replace an immutable value with a changed copy, as in "values = values with { ... }". The
+    // compiler builds the copy in a temporary local and stores it back or returns it in the same statement. A second such
+    // statement uses the same temporary again. No copy lives past its statement, so none is stale.
+    private const string RuledCanMoveOnFinding = "Aow.Game.Draw.TacticalBattleUnitHexSprite.CanMoveOn: struct HexSpriteMoveOnResult copy local 12 from local 21 is read after local 21 is passed by reference";
+    private const string RuledEvalHexFinding1 = "Aow.Game.Combat.BattleAI.EvalHex: struct AbilityDamageValues copy local 4 from local 0 is read after local 0 is passed by reference";
+    private const string RuledEvalHexFinding2 = "Aow.Game.Combat.BattleAI.EvalHex: struct AbilityDamageValues copy local 0 from local 4 is read after local 4 is passed by reference";
+    private const string RuledCheckUnitFinding = "Aow.Game.Combat.BattleAI.CheckUnit: struct AbilityDamageValues copy local 182 from local 0 is read after local 0 is passed by reference";
 
     private static Assembly[] ProductAssemblies()
     {
@@ -459,8 +462,9 @@ public sealed class StructCopyGuardTests
     {
         string[] ruled =
         [
-            RuledBattleAiFinding, RuledRectFinding, RuledPtrFinding, RuledWindowManagerFinding,
+            RuledBattleAiFinding, RuledRectFinding, RuledPtrFinding,
             RuledPaletteFinding1, RuledPaletteFinding2, RuledPaletteFinding3, RuledPaletteFinding4,
+            RuledCanMoveOnFinding, RuledEvalHexFinding1, RuledEvalHexFinding2, RuledCheckUnitFinding,
         ];
         List<string> findings = [.. FindStaleStructCopies(ProductAssemblies()).Where(finding => !ruled.Contains(finding))];
         Assert.True(findings.Count == 0, userMessage: string.Join("\n", values: findings));

@@ -111,13 +111,9 @@ public sealed partial class ArenaDialog(UIContext ui) : UIModule(ui)
             return;
         }
 
-        if (Event.Train(out string reason))
+        if (UI.Engine.StrategicMap.WarnUnlessAllowed(Event.Train()))
         {
             Window.Visible = false;
-        }
-        else
-        {
-            UI.Engine.StrategicMap.ShowWarning(reason);
         }
     }
 
@@ -155,8 +151,7 @@ public sealed partial class ArenaDialog(UIContext ui) : UIModule(ui)
 
         if (Event.Selection != 0)
         {
-            string reason = "";
-            SelectionInfoLabel.TextColor = Event.CanTrain(ref reason) ? Color.Black : new Color(149, 0, 0);
+            SelectionInfoLabel.TextColor = Event.CanTrain().IsAllowed ? Color.Black : new Color(149, 0, 0);
 
             string selectionInfo = Event.GetSelectionInfo();
             SelectionInfoLabel.Text = selectionInfo;

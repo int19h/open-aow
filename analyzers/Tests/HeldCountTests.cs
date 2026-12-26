@@ -20,9 +20,14 @@ public sealed class HeldCountTests
             private int _count;
             private byte _narrowCount;
             private int _position;
+            private int _frameCount;
 
             public void Lock() => _count += 1;
             public void Unlock() => _count -= 1;
+            public void LockIndirect() => RaiseCount();
+            public void UnlockIndirect() => LowerCount();
+            public void RaiseCount() => _count += 1;
+            public void LowerCount() => _count -= 1;
             public void SynchronizeBegin() => _count++;
             public void SynchronizeEnd() => _count--;
             public void LockEvent() => _narrowCount = (byte)(_narrowCount + 1);
@@ -35,6 +40,11 @@ public sealed class HeldCountTests
             public void LockArea() { }
             public void UnlockArea() { }
             public void Take(HeldLock held) { }
+            public bool IsVisible => _position == 0;
+            public void BeginFrame() { _position = 0; }
+            public void EndFrame() { _frameCount += 1; }
+            public void LockFrame() => _frameCount -= 1;
+            public void UnlockFrame() { }
             public void Work() { }
 
         """;
@@ -42,6 +52,9 @@ public sealed class HeldCountTests
     [Theory]
     [InlineData("_count += 1; Work(); _count -= 1;")]
     [InlineData("_count++; Work(); --_count;")]
+    // A raise by hand and the method that lowers that field, and the other way round.
+    [InlineData("_count += 1; Work(); Unlock();")]
+    [InlineData("Lock(); Work(); _count -= 1;")]
     [InlineData("_narrowCount = (byte)(_narrowCount + 1); Work(); _narrowCount = (byte)(_narrowCount - 1);")]
     [InlineData("Lock(); Work(); Unlock();")]
     [InlineData("SynchronizeBegin(); Work(); SynchronizeEnd();")]
@@ -99,6 +112,9 @@ public sealed class HeldCountTests
     [Theory]
     [InlineData("_count += 1; try { Work(); } finally { _count -= 1; }")]
     [InlineData("Lock(); try { Work(); } finally { Unlock(); }")]
+    // The finally block lowers the count that the hand change and the paired method share.
+    [InlineData("_count += 1; try { Work(); } finally { Unlock(); }")]
+    [InlineData("Lock(); try { Work(); } finally { _count -= 1; }")]
     [InlineData("using (BeginUpdate()) { Work(); }")]
     // Another method gives the count back.
     [InlineData("Lock(); Work();")]
@@ -122,6 +138,27 @@ public sealed class HeldCountTests
     [InlineData("Lock(); bool isDone = false; try { Work(); isDone = true; } finally { if (isDone) { Unlock(); } }")]
     [InlineData("Lock(); LockArea(); try { Work(); } finally { UnlockArea(); Unlock(); }")]
     [InlineData("if (_position == 0) { Lock(); } try { Work(); } finally { if (_position == 0) { Unlock(); } }")]
+    // A raise in one branch of an if, with a lower in a later finally, is a limit.
+    [InlineData("if (_position == 0) { Lock(); } try { Work(); } finally { Unlock(); }")]
+    // The inputs of the review. A complete pair, a branch that leaves, and a lower under its own condition.
+    [InlineData("bool isFast = _position == 0; if (isFast) { Lock(); try { Work(); } finally { Unlock(); } } Lock(); try { Work(); } finally { Unlock(); }")]
+    [InlineData("bool isFast = _position == 0; if (isFast) { Lock(); try { Work(); } finally { Unlock(); } return; } Lock(); try { Work(); } finally { Unlock(); }")]
+    [InlineData("bool isFast = _position == 0; Gate a = new(); Gate b = new(); if (isFast) { a.Lock(); try { Work(); } finally { a.Unlock(); } } b.Lock(); try { Work(); } finally { b.Unlock(); }")]
+    [InlineData("bool isFast = _position == 0; Lock(); try { if (isFast) { Lock(); try { Work(); } finally { Unlock(); } } } finally { Unlock(); }")]
+    [InlineData("Gate[] gates = new Gate[0]; foreach (Gate g in gates) { if (g.IsVisible) { g.Lock(); try { Work(); } finally { g.Unlock(); } } } Lock(); try { Work(); } finally { Unlock(); }")]
+    [InlineData("bool isReady = _position == 0; if (isReady) { Lock(); } else { return; } try { Work(); } finally { Unlock(); }")]
+    [InlineData("bool isReady = _position == 0; if (isReady) { Lock(); } else { throw new InvalidOperationException(); } try { Work(); } finally { Unlock(); }")]
+    [InlineData("Gate[] gates = new Gate[0]; foreach (Gate g in gates) { if (g.IsVisible) { g.Lock(); } else { continue; } try { Work(); } finally { g.Unlock(); } }")]
+    [InlineData("bool isFast = _position == 0; if (isFast) { Lock(); return; } Lock(); try { Work(); } finally { Unlock(); }")]
+    [InlineData("bool isFast = _position == 0; Gate a = new(); Gate? held = null; if (isFast) { held = a; held.Lock(); } try { Work(); } finally { held?.Unlock(); }")]
+    [InlineData("int mode = _position; if (mode == 0) { Lock(); } try { Work(); } finally { switch (mode) { case 0: Unlock(); break; } }")]
+    [InlineData("bool isFast = _position == 0; int start = _count; if (isFast) { Lock(); } try { Work(); } finally { while (_count > start) { Unlock(); } }")]
+    // EndFrame raises the field, and LockFrame lowers it, so neither pairs across that step.
+    [InlineData("_frameCount += 1; Work(); EndFrame();")]
+    [InlineData("LockFrame(); Work(); _frameCount -= 1;")]
+    // A paired method that reaches the count only through another call is not tied to the field.
+    [InlineData("LockIndirect(); Work(); _count -= 1;")]
+    [InlineData("_count += 1; Work(); UnlockIndirect();")]
     [InlineData("try { Lock(); Work(); } finally { Unlock(); }")]
     [InlineData("Lock(); try { try { Work(); } catch { Work(); } } finally { Unlock(); }")]
     [InlineData("Lock(); Unlock();")]

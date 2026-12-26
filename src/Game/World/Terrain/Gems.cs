@@ -49,12 +49,8 @@ public class Gems(CustomNode? owner) : ImageLibraryTerrainMapObject(owner), IAIT
         if (visit.HexNumber == 0)
         {
             AITargetInfo info = query.Info;
-            AITargetData data = query.Data;
-            int priority = data.Priority;
-            priority = UpdateAITarget(in info, priority: priority);
+            query.Data = query.Data with { Priority = UpdateAITarget(in info, priority: query.Data.Priority) };
             query.Info = info;
-            data.Priority = priority;
-            query.Data = data;
             if (query.Data.Priority < 0)
             {
                 return true;

@@ -126,9 +126,8 @@ public class Crusade : Spell
     // GlobalSpells.pas:1417
     public override bool Activate(Troop source)
     {
-        string reason = "";
         _ = base.Activate(source);
-        if (CanActivate(source, messageText: ref reason) && !GetEngine().StrategicMap.Players.GetPlayers(source.Player).GetBusy())
+        if (CanActivate(source).IsAllowed && !GetEngine().StrategicMap.Players.GetPlayers(source.Player).GetBusy())
         {
             // The initialize step below sets it.
             TokenControl tokenControl = null!;

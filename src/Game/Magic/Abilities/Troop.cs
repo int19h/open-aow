@@ -978,9 +978,9 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
     // any troop: a troop that casts nothing answers that it cannot cast.
     public virtual SpellId? GetCastingSpellId() => null;
 
-    public virtual bool CanCastSpell(SpellId spellId, ref string reason) => false;
+    public virtual Verdict CanCastSpell(SpellId spellId) => new Verdict.Refused();
 
-    public virtual bool CanCastSpellInstantly(SpellId spellId, int mana, ref string reason) => false;
+    public virtual Verdict CanCastSpellInstantly(SpellId spellId, int mana) => new Verdict.Refused();
 
     public virtual bool ExecuteStartCasting(SpellId spellId) => false;
 
@@ -1293,11 +1293,12 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
     }
 
     // Unit.PAS:1890
-    public virtual (bool Allowed, string Reason) CanDisband()
+    public virtual Verdict CanDisband()
     {
         bool result = GetEngine().StrategicMap.SeatedPlayer == Player;
         // ArmyOwner is Owner as an army, which the condition tests.
-        return (result && GetTransporter() && Owner is Army ? ArmyOwner!.UnitsInTransporter() == 0 : result, "");
+        bool isAllowed = result && GetTransporter() && Owner is Army ? ArmyOwner!.UnitsInTransporter() == 0 : result;
+        return isAllowed ? Verdict.Allow : new Verdict.Refused();
     }
 
     // Unit.PAS:1796
@@ -1793,7 +1794,7 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
             Ability ability = abilities.GetAbility(i);
             if (GetAbilityEnabled(ability.AbilityId))
             {
-                ability.GetDamageValues(this, defender: target, wallSituation: (WallSituation)mode, damageValues: ref info);
+                info = ability.GetDamageValues(this, defender: target, wallSituation: (WallSituation)mode, damageValues: info);
                 if (info.SourceDamage > 0)
                 {
                     int value = info.SourceDamage * info.SourceDamage / (info.TargetDamage + info.SourceDamage);
@@ -2682,7 +2683,7 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
     // Unit.PAS:1899
     public bool Disband()
     {
-        if (CanDisband().Allowed && !GetEngine().StrategicMap.Players.GetPlayers(Player).GetBusy())
+        if (CanDisband().IsAllowed && !GetEngine().StrategicMap.Players.GetPlayers(Player).GetBusy())
         {
             // The initializer below sets it.
             TokenControl eventValueControl = null!;
@@ -2809,9 +2810,7 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
                 continue;
             }
 
-            int strength = 0;
-            DamageTypes types = default;
-            ability.GetOffensiveStrength(this, ref strength, ref types);
+            (int strength, DamageTypes types) = ability.GetOffensiveStrength(this, strength: default);
             if (strength > 255)
             {
                 strength = 255;

@@ -57,9 +57,7 @@ public class ScoutAIGroupControl(CustomNode? owner) : AIGroupControl(owner)
             if (CombatPredictor.GetEfficiency() > 50)
             {
                 int efficiency = CombatPredictor.GetEfficiency();
-                AITargetData data = target.Data;
-                data.Priority = efficiency + ((data.Priority * 100) - (target.MovePoints * 5));
-                target.Data = data;
+                target.Data = target.Data with { Priority = efficiency + ((target.Data.Priority * 100) - (target.MovePoints * 5)) };
                 base.TargetFoundEvent(sender, target, ref searchDone);
             }
         }

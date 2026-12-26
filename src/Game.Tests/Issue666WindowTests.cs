@@ -91,9 +91,9 @@ public sealed class Issue666WindowTests
 
         Assert.Equal(spell.GetCastingManaWithOriginalSlip().ToString(CultureInfo.InvariantCulture), host.Dialog.DisjunctionManaLabel.Text);
         Assert.DoesNotContain("-", host.Dialog.DisjunctionManaLabel.Text);
-        string reason = "";
-        Assert.False(host.Caster.CanCast(ref reason));
-        Assert.Equal(DisjunctionSpellCaster.EnchantmentNoLongerActiveText, reason);
+        Verdict verdict = host.Caster.CanCast();
+        Assert.False(verdict.IsAllowed);
+        Assert.Equal(DisjunctionSpellCaster.EnchantmentNoLongerActiveText, verdict.Text);
     }
 
     [Fact]
@@ -109,9 +109,9 @@ public sealed class Issue666WindowTests
 
         Assert.Equal(0, host.Dialog.EnchantmentList.Selected);
         Assert.Contains("-", host.Dialog.DisjunctionManaLabel.Text);
-        string reason = "kept";
-        Assert.False(host.Caster.CanCast(ref reason));
-        Assert.Equal("kept", reason);
+        Verdict verdict = host.Caster.CanCast();
+        Assert.False(verdict.IsAllowed);
+        Assert.Null(verdict.Text);
     }
 
     [Fact]
@@ -409,9 +409,8 @@ public sealed class Issue666WindowTests
         host.Window.GlobalEnchantmentSortBtnClick();
 
         GlobalEnchantment selected = host.Window.GlobalEnchantmentList.Items.Objects[host.Window.GlobalEnchantmentList.Selected]!;
-        string reason = "";
         Assert.Same(mine, selected);
-        Assert.Equal(expected: selected.CanRemove(PlayerId.Player1, reason: ref reason), actual: host.Window.GlobalDispelButton.Visible);
+        Assert.Equal(expected: selected.CanRemove(PlayerId.Player1).IsAllowed, actual: host.Window.GlobalDispelButton.Visible);
     }
 
     [Fact]

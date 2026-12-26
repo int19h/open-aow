@@ -34,8 +34,7 @@ public sealed partial class General
         UI.MapWindow.MainWindow.DoubleBuffered = Manager.OverlayPriority > UI.MapWindow.MainWindow.Priority;
         if (GameHost.MainFormOrNull is { FCursorChanged: true } form)
         {
-            Rect rectangle = form.FLastCursorRectangle;
-            Manager.AddDrawRectangle(ref rectangle, sender: null);
+            _ = Manager.AddDrawRectangle(form.FLastCursorRectangle, sender: null);
         }
     }
 

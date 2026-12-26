@@ -51,81 +51,60 @@ public class SelfDestructAbility : TouchAbility
     }
 
     // AoWAb.PAS:2154
-    public override void GetDamageValues(Troop attacker, Troop defender, WallSituation wallSituation, ref AbilityDamageValues damageValues)
+    public override AbilityDamageValues GetDamageValues(Troop attacker, Troop defender, WallSituation wallSituation, AbilityDamageValues damageValues)
     {
         if (wallSituation == WallSituation.None && CanTouchUnit(attacker, target: defender))
         {
-            damageValues.DamageTypes = DamageTypes.Fire | DamageTypes.Wall;
             int hitPoints = defender.GetHitPoints();
             int defense = defender.GetDefense();
             int resistance = defender.GetResistance();
             DamageTypes immunityTypes = defender.GetImmunityTypes();
             DamageTypes protectionTypes = defender.GetProtectionTypes();
-            int statisticsToLimitedDamageValue = AbilityRules.StatisticsToLimitedDamageValue(8, damage: 6, damageTypes: DamageTypes.Fire | DamageTypes.Wall, maximum: hitPoints, defense, resistance, immunityTypes, protectionTypes);
-            damageValues.SourceDamage = statisticsToLimitedDamageValue;
-            int statisticsToMaxDamage = AbilityRules.StatisticsToMaxDamage(protectionTypes: defender.GetProtectionTypes(), immunityTypes: defender.GetImmunityTypes(), damage: 6, damageTypes: DamageTypes.Fire | DamageTypes.Wall);
-            damageValues.SourceCost = statisticsToMaxDamage;
             int attackerHitPoints = attacker.GetHitPoints();
-            damageValues.TargetDamage = attackerHitPoints * 100;
-            int hitPoints2 = attacker.GetHitPoints();
-            damageValues.TargetCost = hitPoints2;
+            return new AbilityDamageValues(
+                DamageTypes: DamageTypes.Fire | DamageTypes.Wall,
+                SourceDamage: AbilityRules.StatisticsToLimitedDamageValue(8, damage: 6, damageTypes: DamageTypes.Fire | DamageTypes.Wall, maximum: hitPoints, defense, resistance, immunityTypes, protectionTypes),
+                SourceCost: AbilityRules.StatisticsToMaxDamage(protectionTypes: defender.GetProtectionTypes(), immunityTypes: defender.GetImmunityTypes(), damage: 6, damageTypes: DamageTypes.Fire | DamageTypes.Wall),
+                TargetDamage: attackerHitPoints * 100,
+                TargetCost: attacker.GetHitPoints());
         }
         else
         {
-            damageValues.SourceDamage = 0;
-            damageValues.SourceCost = 0;
-            damageValues.TargetDamage = 0;
-            damageValues.TargetCost = 0;
-            damageValues.DamageTypes = DamageTypes.None;
+            return default;
         }
     }
 
     // AoWAb.PAS:2205
-    public override void GetOffensiveStrength(AbilityOwner? owner, ref int strength, ref DamageTypes types)
-    {
-        strength = AbilityRules.LimitedDamage(8, defense: 6, damage: 1);
-        types = DamageTypes.Fire | DamageTypes.Wall;
-    }
+    public override OffensiveStrength GetOffensiveStrength(AbilityOwner? owner, OffensiveStrength strength)
+        => new(AbilityRules.LimitedDamage(8, defense: 6, damage: 1), DamageTypes: DamageTypes.Fire | DamageTypes.Wall);
 
     // AoWAb.PAS:2175
-    public override void FastBattleGetDamageValues(CombatObject attacker, CombatObject defender, WallSituation wallSituation, ref AbilityDamageValues damageValues)
+    public override AbilityDamageValues FastBattleGetDamageValues(CombatObject attacker, CombatObject defender, WallSituation wallSituation, AbilityDamageValues damageValues)
     {
         if (wallSituation == WallSituation.None && CanTouch(attacker, target: defender))
         {
-            damageValues.DamageTypes = DamageTypes.Fire | DamageTypes.Wall;
             int hitPoints = defender.HitPoints;
             int defense = defender.GetDefense();
             int resistance = defender.GetResistance();
             DamageTypes immunityTypes = defender.GetImmunityTypes();
             DamageTypes protectionTypes = defender.GetProtectionTypes();
-            int statisticsToLimitedDamageValue = AbilityRules.StatisticsToLimitedDamageValue(8, damage: 6, damageTypes: DamageTypes.Fire | DamageTypes.Wall, maximum: hitPoints, defense, resistance, immunityTypes, protectionTypes);
-            damageValues.SourceDamage = statisticsToLimitedDamageValue;
-            int statisticsToMaxDamage = AbilityRules.StatisticsToMaxDamage(protectionTypes: defender.GetProtectionTypes(), immunityTypes: defender.GetImmunityTypes(), damage: 6, damageTypes: DamageTypes.Fire | DamageTypes.Wall);
-            damageValues.SourceCost = statisticsToMaxDamage;
             int attackerHitPoints = attacker.HitPoints;
-            damageValues.TargetDamage = attackerHitPoints * 100;
-            int hitPoints2 = attacker.HitPoints;
-            damageValues.TargetCost = hitPoints2;
+            return new AbilityDamageValues(
+                DamageTypes: DamageTypes.Fire | DamageTypes.Wall,
+                SourceDamage: AbilityRules.StatisticsToLimitedDamageValue(8, damage: 6, damageTypes: DamageTypes.Fire | DamageTypes.Wall, maximum: hitPoints, defense, resistance, immunityTypes, protectionTypes),
+                SourceCost: AbilityRules.StatisticsToMaxDamage(protectionTypes: defender.GetProtectionTypes(), immunityTypes: defender.GetImmunityTypes(), damage: 6, damageTypes: DamageTypes.Fire | DamageTypes.Wall),
+                TargetDamage: attackerHitPoints * 100,
+                TargetCost: attacker.HitPoints);
         }
         else
         {
-            damageValues.SourceDamage = 0;
-            damageValues.SourceCost = 0;
-            damageValues.TargetDamage = 0;
-            damageValues.TargetCost = 0;
-            damageValues.DamageTypes = DamageTypes.None;
+            return default;
         }
     }
 
     // AoWAb.PAS:2196
-    public override void GetCombatInfo(AbilityOwner? owner, ref AbilityCombatInfo info)
-    {
-        info.Attack = 8;
-        info.Damage = 6;
-        info.DamageTypes = DamageTypes.Fire | DamageTypes.Wall;
-        info.RepeatCount = AbilityCombatInfo.None;
-        info.TargetTypes = CombatTargetTypes.Enemy;
-    }
+    public override AbilityCombatInfo GetCombatInfo(AbilityOwner? owner, AbilityCombatInfo info)
+        => new(TargetTypes: CombatTargetTypes.Enemy, Attack: 8, Damage: 6, DamageTypes: DamageTypes.Fire | DamageTypes.Wall, RepeatCount: AbilityCombatInfo.None);
 
     // AoWAb.PAS:2235
     public override bool CanTouch(CombatObject source, CombatObject target)

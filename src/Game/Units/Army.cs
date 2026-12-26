@@ -385,9 +385,6 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
         return result;
     }
 
-    // Army.PAS:1836
-    public virtual bool CanDeleteUnit(Troop troop) => IndexOfTransporter(255) == -1 || !troop.GetTransporter() || UnitsInTransporter() == 0;
-
     // Army.PAS:1868
     public bool AddUnit(Troop troop)
     {
@@ -3104,7 +3101,7 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
     }
 
     // Army.PAS:2567
-    public void UpdateAITarget(in AITargetInfo info, ref AITargetData data)
+    public AITargetData UpdateAITarget(in AITargetInfo info, AITargetData data)
     {
         switch (info.Mode)
         {
@@ -3115,11 +3112,12 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
                 {
                     if (PlayerIdExtensions.ToOriginal(Player) > 0)
                     {
-                        data.Priority = AbilityRules.ValidAttackRelation(info.Player, info.IndependentRelation, targetPlayer: Player, targetRace: IndependentRelation, engine: GetEngine()) || info.Mode == AITargetMode.Raid
+                        int priority = AbilityRules.ValidAttackRelation(info.Player, info.IndependentRelation, targetPlayer: Player, targetRace: IndependentRelation, engine: GetEngine()) || info.Mode == AITargetMode.Raid
                             ? info.Player != PlayerId.Independent && Leader(255) is not null
                                 ? 300
                                 : info.Player != PlayerId.Independent && Hero(255, types: HeroTypes.Hero) is not null ? 100 : 50
                             : 0;
+                        data = data with { Priority = priority };
                     }
                     else
                     {
@@ -3129,14 +3127,13 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
                             if (selection != 0)
                             {
                                 int joinAmount = JoinAmount(info.Player, selection);
-                                data.Cost = joinAmount;
-                                data.TargetType = AITargetType.Negotiate;
+                                data = data with { Cost = joinAmount, TargetType = AITargetType.Negotiate };
                             }
                             else
                             {
                                 if (AbilityRules.ValidAttackRelation(info.Player, info.IndependentRelation, targetPlayer: Player, targetRace: IndependentRelation, engine: GetEngine()))
                                 {
-                                    data.Priority = 50;
+                                    data = data with { Priority = 50 };
                                 }
                             }
                         }
@@ -3145,16 +3142,16 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
 
                 break;
             case AITargetMode.GuardArea:
-                data.Priority = !GetUnitsConcealedForPlayer(255, info.Player) && info.Player != Player ? 50 : 0;
+                data = data with { Priority = !GetUnitsConcealedForPlayer(255, info.Player) && info.Player != Player ? 50 : 0 };
 
                 break;
             case AITargetMode.Hunt:
-                data.Priority = 10;
+                data = data with { Priority = 10 };
                 break;
             case AITargetMode.Recruit:
                 if (info.Player == Player && (Player != PlayerId.Independent || AbilityRules.DiplomaticRelation(info.Player, info.IndependentRelation, otherPlayer: Player, otherIndependentRelation: IndependentRelation, engine: GetEngine()) != DiplomaticRelation.War))
                 {
-                    data.Priority |= 1;
+                    data = data with { Priority = data.Priority | 1 };
                 }
 
                 break;
@@ -3164,6 +3161,8 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
             default:
                 break;
         }
+
+        return data;
     }
 
     // Army.PAS:2623

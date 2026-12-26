@@ -45,8 +45,7 @@ public class SpellCastEventLog(CustomNode? owner, EngineObject holder) : EventLo
             Hero? hero = GetEngine().StrategicMap.UnitControl.FindUnitInPlay<Hero>(UnitId);
             if (hero is not null && hero.CastingSpellId == SpellId && hero.CastingReady())
             {
-                string reason = "";
-                _ = GetEngine().GamePack.AbilityControl[AbilityId.SpellCasting].Activate(hero, ref reason);
+                _ = GetEngine().GamePack.AbilityControl[AbilityId.SpellCasting].Activate(hero).IsAllowed;
             }
         }
 

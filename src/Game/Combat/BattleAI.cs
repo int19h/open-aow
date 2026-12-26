@@ -601,13 +601,12 @@ public sealed class BattleAI(EngineObject creator) : IDisposable
     // AoWTC.pas:980
     public void EvalAll(ref int moveValue, List<TacticalBattleUnit> units, CombatObject ignore, SpellId? spell, TacticalBattleUnit unit)
     {
-        AbilityDamageValues damageValue = default;
         for (int i = 0, last = units.Count - 1; i <= last; i++)
         {
             if (units[i] != ignore)
             {
                 CombatObject target = units[i];
-                Creator.GetEngine().GamePack.SpellControl[SpellId.FromInt32(SpellIdExtensions.ToOriginal(spell))].GetCombatDamageValues(unit, target, values: ref damageValue);
+                AbilityDamageValues damageValue = Creator.GetEngine().GamePack.SpellControl[SpellId.FromInt32(SpellIdExtensions.ToOriginal(spell))].GetCombatDamageValues(unit, target);
                 if (damageValue.SourceDamage > 0)
                 {
                     switch (SpellIdExtensions.ToOriginal(spell))
@@ -655,25 +654,13 @@ public sealed class BattleAI(EngineObject creator) : IDisposable
         TacticalBattleUnitHexSprite? hexSprite = Creator.GetEngine().CombatMap.MapContainer.MapLevels[0].Field[x, y].FindOwnedChild<TacticalBattleUnitHexSprite>(TacticalBattleUnitHexSprite.ClassId);
         if (hexSprite is not null && hexSprite.Unit != ignore && (friendly || hexSprite.Unit.Side != unit.Side))
         {
-            if (ability == AbilityId.SpellCasting)
-            {
-                Creator.GetEngine().GamePack.SpellControl[SpellId.FromInt32(SpellIdExtensions.ToOriginal(spell))].GetCombatDamageValues(unit, target: hexSprite.Unit, values: ref damageValue);
-            }
-            else
-            {
-                if (TacticalTables.AbilityTypes[ability.Value] == BattleEffectType.Touch)
-                {
-                    Creator.GetEngine().GamePack.AbilityControl[ability].TacticalBattleGetDamageValues(unit, defender: hexSprite.Unit, damageValues: ref damageValue);
-                }
-                else
-                {
-                    Creator.GetEngine().GamePack.AbilityControl[ability].TacticalBattleGetDamageValues(unit, defender: hexSprite.Unit, damageValues: ref damageValue);
-                }
-            }
+            damageValue = ability == AbilityId.SpellCasting
+                ? Creator.GetEngine().GamePack.SpellControl[SpellId.FromInt32(SpellIdExtensions.ToOriginal(spell))].GetCombatDamageValues(unit, target: hexSprite.Unit)
+                : Creator.GetEngine().GamePack.AbilityControl[ability].TacticalBattleGetDamageValues(unit, defender: hexSprite.Unit, damageValues: damageValue);
 
             if (ability == AbilityId.SelfDestruct)
             {
-                damageValue.TargetDamage = 0;
+                damageValue = damageValue with { TargetDamage = 0 };
             }
 
             if (damageValue.SourceDamage > 0)
@@ -743,25 +730,14 @@ public sealed class BattleAI(EngineObject creator) : IDisposable
             CityWall? wall = combatMap.MapContainer.MapLevels[0].Field[x, y].FindOwnedChild<CityWall>(CityWall.ClassId) ?? combatMap.MapContainer.MapLevels[0].Field[x, y].FindOwnedChild(2_229_510) as CityWall;
             if (!combatMap.Combat.CombatData.WallBreached && ignoreWall is not null && wall is not null && (ignore is null or not CombatWall || (ignore is CombatWall && ignoreWall != wall)))
             {
-                if (ability == AbilityId.SpellCasting)
-                {
-                    Creator.GetEngine().GamePack.SpellControl[SpellId.FromInt32(SpellIdExtensions.ToOriginal(spell))].GetCombatDamageValues(unit, target: combatMap.Combat.CombatData.Wall!, values: ref damageValue);
-                }
-                else
-                {
-                    if (TacticalTables.AbilityTypes[ability.Value] == BattleEffectType.Touch)
-                    {
-                        Creator.GetEngine().GamePack.AbilityControl[ability].TacticalBattleGetDamageValues(unit, defender: Creator.GetEngine().CombatMap.Combat.CombatData.Wall!, damageValues: ref damageValue);
-                    }
-                    else
-                    {
-                        Creator.GetEngine().GamePack.AbilityControl[ability].TacticalBattleGetDamageValues(unit, defender: Creator.GetEngine().CombatMap.Combat.CombatData.Wall!, damageValues: ref damageValue);
-                    }
-                }
+                // The values of the unit on this hex go on into the wall's: an ability keeps the part that it does not set.
+                damageValue = ability == AbilityId.SpellCasting
+                    ? Creator.GetEngine().GamePack.SpellControl[SpellId.FromInt32(SpellIdExtensions.ToOriginal(spell))].GetCombatDamageValues(unit, target: combatMap.Combat.CombatData.Wall!)
+                    : Creator.GetEngine().GamePack.AbilityControl[ability].TacticalBattleGetDamageValues(unit, defender: combatMap.Combat.CombatData.Wall!, damageValues: damageValue);
 
                 if (ability == AbilityId.SelfDestruct)
                 {
-                    damageValue.TargetDamage = 0;
+                    damageValue = damageValue with { TargetDamage = 0 };
                 }
 
                 if (damageValue.SourceDamage > 0)
@@ -1106,8 +1082,6 @@ public sealed class BattleAI(EngineObject creator) : IDisposable
             int hexY = default;
             int x = default;
             int y = default;
-            AbilityCombatInfo abilityInfo = default;
-            SpellCombatInfo spellInfo = default;
             for (int abilityIndex = 0, last = abilities.Count - 1; abilityIndex <= last; abilityIndex++)
             {
                 movePath.Clear();
@@ -1124,7 +1098,6 @@ public sealed class BattleAI(EngineObject creator) : IDisposable
                 targetX = originalX;
                 targetY = originalY;
                 GamePack gamePack = Creator.GetEngine().GamePack;
-                gamePack.AbilityControl[ability].GetCombatInfo(unit.Troop, info: ref abilityInfo);
                 int range;
                 int bestValue;
                 int d;
@@ -1165,8 +1138,8 @@ public sealed class BattleAI(EngineObject creator) : IDisposable
                                     case BattleEffectType.ShockWave:
                                     case BattleEffectType.SacFlame:
                                     case BattleEffectType.Winds:
-                                        gamePack.SpellControl[SpellId.FromInt32(SpellIdExtensions.ToOriginal(spell))].GetCombatInfo(unit.Troop, info: ref spellInfo);
-                                        gamePack.SpellControl[SpellId.FromInt32(SpellIdExtensions.ToOriginal(spell))].GetCombatDamageValues(unit, target, ref values);
+                                        SpellCombatInfo spellInfo = gamePack.SpellControl[SpellId.FromInt32(SpellIdExtensions.ToOriginal(spell))].GetCombatInfo(unit.Troop);
+                                        values = gamePack.SpellControl[SpellId.FromInt32(SpellIdExtensions.ToOriginal(spell))].GetCombatDamageValues(unit, target);
                                         if (values.SourceDamage > 0)
                                         {
                                             unit.CanFlee = false;
@@ -1660,7 +1633,7 @@ public sealed class BattleAI(EngineObject creator) : IDisposable
                                 {
                                     try
                                     {
-                                        Creator.GetEngine().GamePack.AbilityControl[ability].TacticalBattleGetDamageValues(unit, defender: target, damageValues: ref values);
+                                        values = Creator.GetEngine().GamePack.AbilityControl[ability].TacticalBattleGetDamageValues(unit, defender: target, damageValues: values);
                                         if (values.SourceDamage > 0)
                                         {
                                             isAdjacent = movePath.MovePointsToPosition(unit.MovePoints) == 0;
@@ -1672,7 +1645,7 @@ public sealed class BattleAI(EngineObject creator) : IDisposable
 
                                             if (ability == AbilityId.SelfDestruct)
                                             {
-                                                values.TargetDamage = 0;
+                                                values = values with { TargetDamage = 0 };
                                             }
 
                                             int scaledTouch = ScaleDamageEvaluation(TacticalBattleDamageValueToDamageEvaluation(values.SourceDamage, targetDamageValue: values.TargetDamage, source: unit, target), multiplier: hitPoints, divider: hits);
@@ -2155,9 +2128,7 @@ public sealed class BattleAI(EngineObject creator) : IDisposable
             TacticalBattleUnit target;
             CombatMoveControlSettings settings;
             DelphiList<CombatAbilityRef> abilities;
-            string reason = "";
             AbilityCombatInfo aiInfo = default;
-            SpellCombatInfo spellInfo = default;
             CityWall? cityWall;
             switch (_currentMove)
             {
@@ -2279,13 +2250,13 @@ public sealed class BattleAI(EngineObject creator) : IDisposable
                                                     if (canCast)
                                                     {
                                                         Spell? spell = Creator.GetEngine().GamePack.SpellControl[SpellId.FromInt32(n)];
-                                                        canCast = target.Troop.CanCastSpellInstantly(SpellId.FromInt32(n), mana: spell.GetCastingManaWithOriginalSlip(), ref reason);
+                                                        canCast = target.Troop.CanCastSpellInstantly(SpellId.FromInt32(n), mana: spell.GetCastingManaWithOriginalSlip()).IsAllowed;
                                                     }
 
                                                     if (canCast)
                                                     {
                                                         GamePack gamePack = Creator.GetEngine().GamePack;
-                                                        gamePack.SpellControl[SpellId.FromInt32(n)].GetCombatInfo(target.Troop, info: ref spellInfo);
+                                                        SpellCombatInfo spellInfo = gamePack.SpellControl[SpellId.FromInt32(n)].GetCombatInfo(target.Troop);
                                                         if (spellInfo.TargetTypes.Contains(CombatTargetTypes.Enemy) && (k <= spellInfo.Range || spellInfo.Range == -1))
                                                         {
                                                             value = gamePack.SpellControl[SpellId.FromInt32(n)].GetCombatDamageValue(target, target: unit);
@@ -2317,7 +2288,7 @@ public sealed class BattleAI(EngineObject creator) : IDisposable
                                                 if (TacticalTables.AbilityTypes[l] is not BattleEffectType.None and not BattleEffectType.Touch)
                                                 {
                                                     GamePack engineGamePack = Creator.GetEngine().GamePack;
-                                                    engineGamePack.AbilityControl[AbilityId.FromInt32(l)].GetCombatInfo(target.Troop, info: ref aiInfo);
+                                                    aiInfo = engineGamePack.AbilityControl[AbilityId.FromInt32(l)].GetCombatInfo(target.Troop, info: aiInfo);
                                                     if ((((byte)aiInfo.TargetTypes) & 2) != 0)
                                                     {
                                                         n = engineGamePack.AbilityControl[AbilityId.FromInt32(l)].GetCombatMode(target.Troop) == CombatMode.LongRange
@@ -2406,12 +2377,12 @@ public sealed class BattleAI(EngineObject creator) : IDisposable
                                                     if (canCast)
                                                     {
                                                         Spell? spell = Creator.GetEngine().GamePack.SpellControl[SpellId.FromInt32(k)];
-                                                        canCast = unit.Troop.CanCastSpellInstantly(SpellId.FromInt32(k), mana: spell.GetCastingManaWithOriginalSlip(), ref reason);
+                                                        canCast = unit.Troop.CanCastSpellInstantly(SpellId.FromInt32(k), mana: spell.GetCastingManaWithOriginalSlip()).IsAllowed;
                                                     }
 
                                                     if (canCast)
                                                     {
-                                                        Creator.GetEngine().GamePack.SpellControl[SpellId.FromInt32(k)].GetCombatInfo(unit.Troop, info: ref spellInfo);
+                                                        SpellCombatInfo spellInfo = Creator.GetEngine().GamePack.SpellControl[SpellId.FromInt32(k)].GetCombatInfo(unit.Troop);
                                                         if (spellInfo.TargetTypes.Contains(CombatTargetTypes.Enemy))
                                                         {
                                                             // The lines below fill in the reference that this line adds.
@@ -2426,7 +2397,7 @@ public sealed class BattleAI(EngineObject creator) : IDisposable
                                             {
                                                 if (TacticalTables.AbilityTypes[j] != BattleEffectType.None)
                                                 {
-                                                    Creator.GetEngine().GamePack.AbilityControl[AbilityId.FromInt32(j)].GetCombatInfo(unit.Troop, info: ref aiInfo);
+                                                    aiInfo = Creator.GetEngine().GamePack.AbilityControl[AbilityId.FromInt32(j)].GetCombatInfo(unit.Troop, info: aiInfo);
                                                     if ((((byte)aiInfo.TargetTypes) & 2) != 0)
                                                     {
                                                         // The lines below fill in the reference that this line adds.
@@ -2501,12 +2472,12 @@ public sealed class BattleAI(EngineObject creator) : IDisposable
                                                         if (canCast)
                                                         {
                                                             Spell? spell = Creator.GetEngine().GamePack.SpellControl[SpellId.FromInt32(k)];
-                                                            canCast = unit.Troop.CanCastSpellInstantly(SpellId.FromInt32(k), mana: spell.GetCastingManaWithOriginalSlip(), ref reason);
+                                                            canCast = unit.Troop.CanCastSpellInstantly(SpellId.FromInt32(k), mana: spell.GetCastingManaWithOriginalSlip()).IsAllowed;
                                                         }
 
                                                         if (canCast)
                                                         {
-                                                            Creator.GetEngine().GamePack.SpellControl[SpellId.FromInt32(k)].GetCombatInfo(unit.Troop, info: ref spellInfo);
+                                                            SpellCombatInfo spellInfo = Creator.GetEngine().GamePack.SpellControl[SpellId.FromInt32(k)].GetCombatInfo(unit.Troop);
                                                             if (spellInfo.TargetTypes.Contains(CombatTargetTypes.Friend))
                                                             {
                                                                 // The lines below fill in the reference that this line adds.
@@ -2521,7 +2492,7 @@ public sealed class BattleAI(EngineObject creator) : IDisposable
                                                 {
                                                     if (TacticalTables.AbilityTypes[j] != BattleEffectType.None)
                                                     {
-                                                        Creator.GetEngine().GamePack.AbilityControl[AbilityId.FromInt32(j)].GetCombatInfo(unit.Troop, info: ref aiInfo);
+                                                        aiInfo = Creator.GetEngine().GamePack.AbilityControl[AbilityId.FromInt32(j)].GetCombatInfo(unit.Troop, info: aiInfo);
                                                         if ((((byte)aiInfo.TargetTypes) & 1) != 0)
                                                         {
                                                             // The lines below fill in the reference that this line adds.
@@ -2675,12 +2646,12 @@ public sealed class BattleAI(EngineObject creator) : IDisposable
                                                     if (canCast)
                                                     {
                                                         Spell? spell = Creator.GetEngine().GamePack.SpellControl[SpellId.FromInt32(k)];
-                                                        canCast = unit.Troop.CanCastSpellInstantly(SpellId.FromInt32(k), mana: spell.GetCastingManaWithOriginalSlip(), ref reason);
+                                                        canCast = unit.Troop.CanCastSpellInstantly(SpellId.FromInt32(k), mana: spell.GetCastingManaWithOriginalSlip()).IsAllowed;
                                                     }
 
                                                     if (canCast)
                                                     {
-                                                        Creator.GetEngine().GamePack.SpellControl[SpellId.FromInt32(k)].GetCombatInfo(unit.Troop, info: ref spellInfo);
+                                                        SpellCombatInfo spellInfo = Creator.GetEngine().GamePack.SpellControl[SpellId.FromInt32(k)].GetCombatInfo(unit.Troop);
                                                         if (spellInfo.DamageTypes.Contains(DamageTypes.Wall))
                                                         {
                                                             _flee = false;
@@ -2697,7 +2668,7 @@ public sealed class BattleAI(EngineObject creator) : IDisposable
                                         {
                                             if (TacticalTables.AbilityTypes[j] != BattleEffectType.None)
                                             {
-                                                Creator.GetEngine().GamePack.AbilityControl[AbilityId.FromInt32(j)].GetCombatInfo(unit.Troop, info: ref aiInfo);
+                                                aiInfo = Creator.GetEngine().GamePack.AbilityControl[AbilityId.FromInt32(j)].GetCombatInfo(unit.Troop, info: aiInfo);
                                                 if (aiInfo.DamageTypes.Contains(DamageTypes.Wall))
                                                 {
                                                     _flee = false;
@@ -3185,7 +3156,7 @@ public sealed class BattleAI(EngineObject creator) : IDisposable
                                         });
                                         break;
                                     case BattleAIMoveType.Touch:
-                                        Creator.GetEngine().GamePack.AbilityControl[move.Ability].GetCombatInfo(move.UnitHexSprite.Unit.Troop, info: ref aiInfo);
+                                        aiInfo = Creator.GetEngine().GamePack.AbilityControl[move.Ability].GetCombatInfo(move.UnitHexSprite.Unit.Troop, info: aiInfo);
                                         settings = RefCountedInitialization.Run(
                                             () => new CombatMoveControlSettings(null),
                                             initialize: built => built.Holder = Creator.CreationHolder());

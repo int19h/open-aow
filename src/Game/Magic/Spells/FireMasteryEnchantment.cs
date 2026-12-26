@@ -62,20 +62,10 @@ public class FireMasteryEnchantment : GlobalEnchantment, ITurnCycle
     }
 
     // GlobalEnchantmentSpells.pas:1653
-    public override bool CanActivate(PlayerId? player, ref string reason)
-    {
-        if (GetEngine().StrategicMap.Players.GetPlayers(player).MagicControl.ActiveEnchantments.Contains(PlayerEnchantmentTypes.FireMastery))
-        {
-            string xIsAlreadyActive = AbilityRules.TranslateResourceString(GetEngine(), S: GameText.IsAlreadyActiveFormat);
-            string name = GetName();
-            reason = Format(xIsAlreadyActive, args: [name]);
-            return false;
-        }
-        else
-        {
-            return true;
-        }
-    }
+    public override Verdict CanActivate(PlayerId? player)
+        => GetEngine().StrategicMap.Players.GetPlayers(player).MagicControl.ActiveEnchantments.Contains(PlayerEnchantmentTypes.FireMastery)
+            ? new Verdict.Refused(Format(AbilityRules.TranslateResourceString(GetEngine(), S: GameText.IsAlreadyActiveFormat), args: [GetName()]))
+            : Verdict.Allow;
 
     // GlobalEnchantmentSpells.pas:1663
     public override bool Activate(PlayerId? player)

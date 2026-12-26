@@ -16,14 +16,14 @@ public class Terror : CombatSpell
     public Terror(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, spellId: SpellId.Terror)
     {
         SpellName = AbilityRules.TranslateResourceString(GetEngine(), S: s_terrorText);
-        SpellCombatInfo spellCombatInfo = CombatInfo;
-        spellCombatInfo.Attack = 6;
-        spellCombatInfo.Damage = 0;
-        spellCombatInfo.DamageTypes = DamageTypes.Death;
-        spellCombatInfo.RepeatCount = 1;
-        spellCombatInfo.Range = SpellCombatInfo.UnlimitedRange;
-
-        CombatInfo = spellCombatInfo;
+        CombatInfo = CombatInfo with
+        {
+            Attack = 6,
+            Damage = 0,
+            DamageTypes = DamageTypes.Death,
+            RepeatCount = 1,
+            Range = SpellCombatInfo.UnlimitedRange
+        };
     }
 
     // CombatSpells.pas:1775
@@ -42,27 +42,12 @@ public class Terror : CombatSpell
     }
 
     // CombatSpells.pas:1862
-    public override void TacticalBattleGetDamageValues(CombatObject source, CombatObject target, ref AbilityDamageValues values)
+    public override AbilityDamageValues TacticalBattleGetDamageValues(CombatObject source, CombatObject target)
     {
         int terrorValue = !target.GetAbilityEnabled(AbilityId.Panicked) && target.CombatValue != 0 && target is CombatUnit && !target.GetImmunityTypes().Contains(DamageTypes.Death)
             ? Round((double)HitChance.HitRoleProbability(6 - target.GetResistance()) * 100)
             : 0;
-        if (terrorValue != 0)
-        {
-            values.SourceDamage = terrorValue;
-            values.SourceCost = terrorValue / 100;
-            values.TargetDamage = 0;
-            values.TargetCost = 0;
-            values.DamageTypes = DamageTypes.Death;
-        }
-        else
-        {
-            values.SourceDamage = 0;
-            values.SourceCost = 0;
-            values.TargetDamage = 0;
-            values.TargetCost = 0;
-            values.DamageTypes = DamageTypes.None;
-        }
+        return terrorValue != 0 ? new AbilityDamageValues(SourceDamage: terrorValue, SourceCost: terrorValue / 100, TargetDamage: 0, TargetCost: 0, DamageTypes: DamageTypes.Death) : default;
     }
 
     // CombatSpells.pas:1786
@@ -111,28 +96,13 @@ public class Terror : CombatSpell
     }
 
     // CombatSpells.pas:1828
-    public override void FastBattleGetDamageValues(CombatObject source, CombatObject target, WallSituation wallSituation, ref AbilityDamageValues values)
+    public override AbilityDamageValues FastBattleGetDamageValues(CombatObject source, CombatObject target, WallSituation wallSituation, AbilityDamageValues values)
     {
         CombatSideIndex opponentSide = source.OpponentSide;
         CombatSide side = source.Combat.Sides[(int)opponentSide];
         int terrorValue = side.Sum(static opponent => !opponent.GetAbilityEnabled(AbilityId.Panicked) && opponent.CombatValue != 0 && opponent is CombatUnit && !opponent.GetImmunityTypes().Contains(DamageTypes.Death) ? Round((double)HitChance.HitRoleProbability(6 - opponent.GetResistance()) * 100) : 0);
 
-        if (terrorValue != 0)
-        {
-            values.SourceDamage = terrorValue;
-            values.SourceCost = terrorValue / 100;
-            values.TargetDamage = 0;
-            values.TargetCost = 0;
-            values.DamageTypes = DamageTypes.Death;
-        }
-        else
-        {
-            values.SourceDamage = 0;
-            values.SourceCost = 0;
-            values.TargetDamage = 0;
-            values.TargetCost = 0;
-            values.DamageTypes = DamageTypes.None;
-        }
+        return terrorValue != 0 ? new AbilityDamageValues(SourceDamage: terrorValue, SourceCost: terrorValue / 100, TargetDamage: 0, TargetCost: 0, DamageTypes: DamageTypes.Death) : default;
     }
 
     private static readonly string s_terrorText = "Terror";

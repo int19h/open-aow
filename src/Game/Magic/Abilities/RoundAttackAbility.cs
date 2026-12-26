@@ -82,59 +82,54 @@ public class RoundAttackAbility : TouchAbility
     public override int GetDamageValue(Troop attacker, Troop defender) => CanTouchUnit(attacker, target: defender) ? Troop.UnitStrikeDamageValue(attacker, target: defender) * 2 : 0;
 
     // AoWAb.PAS:2318
-    public override void GetDamageValues(Troop attacker, Troop defender, WallSituation wallSituation, ref AbilityDamageValues damageValues)
+    public override AbilityDamageValues GetDamageValues(Troop attacker, Troop defender, WallSituation wallSituation, AbilityDamageValues damageValues)
     {
         if (wallSituation == WallSituation.None && CanTouchUnit(attacker, target: defender))
         {
             int unitStrikeDamageValue = Troop.UnitStrikeDamageValue(attacker, target: defender);
-            damageValues.SourceDamage = unitStrikeDamageValue * 2;
-            damageValues.SourceCost = 0;
-            int unitStrikeDamageValueLocal = Troop.UnitStrikeDamageValue(attacker, target: defender);
-            damageValues.TargetDamage = unitStrikeDamageValueLocal;
-            damageValues.TargetCost = 0;
             DamageTypes damageTypes = GetEngine().GamePack.AbilityControl.GetAbility<StrikeAbility>(AbilityId.Strike).GetDamageTypes(attacker);
             DamageTypes immunityTypes = defender.GetImmunityTypes();
-            damageValues.DamageTypes = damageTypes & ~immunityTypes;
+            return new AbilityDamageValues(
+                SourceDamage: unitStrikeDamageValue * 2,
+                SourceCost: 0,
+                TargetDamage: Troop.UnitStrikeDamageValue(attacker, target: defender),
+                TargetCost: 0,
+                DamageTypes: damageTypes & ~immunityTypes);
         }
         else
         {
-            damageValues.SourceDamage = 0;
-            damageValues.SourceCost = 0;
-            damageValues.TargetDamage = 0;
-            damageValues.TargetCost = 0;
-            damageValues.DamageTypes = DamageTypes.None;
+            return default;
         }
     }
 
     // AoWAb.PAS:2270
-    public override void GetOffensiveStrength(AbilityOwner? owner, ref int strength, ref DamageTypes types)
+    public override OffensiveStrength GetOffensiveStrength(AbilityOwner? owner, OffensiveStrength strength)
     {
         if (owner is Troop troop)
         {
             int attack = troop.GetAttack();
             int damage = troop.GetDamage();
 
-            strength = AbilityRules.LimitedDamage(attack, defense: damage, damage: 1) * 3;
-            types = GetEngine().GamePack.AbilityControl.GetAbility<StrikeAbility>(AbilityId.Strike).GetDamageTypes(owner);
+            return new OffensiveStrength(
+                AbilityRules.LimitedDamage(attack, defense: damage, damage: 1) * 3,
+                DamageTypes: GetEngine().GamePack.AbilityControl.GetAbility<StrikeAbility>(AbilityId.Strike).GetDamageTypes(owner));
         }
+
+        return strength;
     }
 
     // AoWAb.PAS:2338
-    public override void FastBattleGetDamageValues(CombatObject attacker, CombatObject defender, WallSituation wallSituation, ref AbilityDamageValues damageValues)
+    public override AbilityDamageValues FastBattleGetDamageValues(CombatObject attacker, CombatObject defender, WallSituation wallSituation, AbilityDamageValues damageValues)
     {
         if (wallSituation == WallSituation.None && CanTouch(attacker, target: defender))
         {
             DamageTypes damageTypes = CombatObject.MeleeDamageTypes(attacker);
-            int strikeDamageValue = CombatObject.StrikeDamageValue(attacker, target: defender);
-            damageValues.SourceDamage = strikeDamageValue;
-            int damage = attacker.GetDamage();
-            damageValues.SourceCost = damage;
-            int strikeDamageValueLocal = CombatObject.StrikeDamageValue(defender, target: attacker);
-            damageValues.TargetDamage = strikeDamageValueLocal;
-            int defenderDamage = defender.GetDamage();
-            damageValues.TargetCost = defenderDamage;
-            DamageTypes immunityTypes = defender.GetImmunityTypes();
-            damageValues.DamageTypes = damageTypes & ~immunityTypes;
+            damageValues = new AbilityDamageValues(
+                SourceDamage: CombatObject.StrikeDamageValue(attacker, target: defender),
+                SourceCost: attacker.GetDamage(),
+                TargetDamage: CombatObject.StrikeDamageValue(defender, target: attacker),
+                TargetCost: defender.GetDamage(),
+                DamageTypes: damageTypes & ~defender.GetImmunityTypes());
             Battle combat = attacker.Combat;
             int count = 0;
             for (int i = combat.Sides[(int)defender.Side].GetCount() - 1; i >= 0; i--)
@@ -156,70 +151,52 @@ public class RoundAttackAbility : TouchAbility
                     count = 3;
                 }
 
-                damageValues.SourceDamage += Round((double)(damageValues.SourceDamage * count) / 3);
+                return damageValues with { SourceDamage = damageValues.SourceDamage + Round((double)(damageValues.SourceDamage * count) / 3) };
             }
+
+            return damageValues;
         }
         else
         {
-            damageValues.SourceDamage = 0;
-            damageValues.SourceCost = 0;
-            damageValues.TargetDamage = 0;
-            damageValues.TargetCost = 0;
-            damageValues.DamageTypes = DamageTypes.None;
+            return default;
         }
     }
 
     // AoWAb.PAS:2383
-    public override void TacticalBattleGetDamageValues(CombatObject attacker, CombatObject defender, ref AbilityDamageValues damageValues)
+    public override AbilityDamageValues TacticalBattleGetDamageValues(CombatObject attacker, CombatObject defender, AbilityDamageValues damageValues)
     {
         if (CanTouch(attacker, target: defender))
         {
-            int strikeDamageValue = CombatObject.StrikeDamageValue(attacker, target: defender);
-            damageValues.SourceDamage = strikeDamageValue * 2;
-            int damage = attacker.GetDamage();
-            damageValues.SourceCost = damage * 2;
             // { Original repeats the forward strike instead of reversing the arguments. }
-            int strikeDamageValueLocal = CombatObject.StrikeDamageValue(attacker, target: defender);
-            damageValues.TargetDamage = strikeDamageValueLocal;
-            int defenderDamage = defender.GetDamage();
-            damageValues.TargetCost = defenderDamage;
-            DamageTypes meleeDamageTypes = CombatObject.MeleeDamageTypes(attacker);
-            DamageTypes immunityTypes = defender.GetImmunityTypes();
-            damageValues.DamageTypes = meleeDamageTypes & ~immunityTypes;
+            return new AbilityDamageValues(
+                SourceDamage: CombatObject.StrikeDamageValue(attacker, target: defender) * 2,
+                SourceCost: attacker.GetDamage() * 2,
+                TargetDamage: CombatObject.StrikeDamageValue(attacker, target: defender),
+                TargetCost: defender.GetDamage(),
+                DamageTypes: CombatObject.MeleeDamageTypes(attacker) & ~defender.GetImmunityTypes());
         }
         else
         {
-            damageValues.SourceDamage = 0;
-            damageValues.SourceCost = 0;
-            damageValues.TargetDamage = 0;
-            damageValues.TargetCost = 0;
-            damageValues.DamageTypes = DamageTypes.None;
+            return default;
         }
     }
 
     // AoWAb.PAS:2294
-    public override void GetCombatInfo(AbilityOwner? owner, ref AbilityCombatInfo info)
+    public override AbilityCombatInfo GetCombatInfo(AbilityOwner? owner, AbilityCombatInfo info)
     {
-        if (owner is Troop source)
-        {
-            int attack = source.GetAttack();
-            info.Attack = (sbyte)attack;
-            int damage = source.GetDamage();
-            info.Damage = (sbyte)damage;
-            DamageTypes damageTypes = GetEngine().GamePack.AbilityControl.GetAbility<StrikeAbility>(AbilityId.Strike).GetDamageTypes(source);
-            info.DamageTypes = damageTypes;
-            info.RepeatCount = 2;
-            info.TargetTypes = CombatTargetTypes.Enemy;
-            return;
-        }
-        else
-        {
-            info.Attack = AbilityCombatInfo.None;
-            info.Damage = AbilityCombatInfo.None;
-            info.DamageTypes = DamageTypes.Physical;
-            info.RepeatCount = 2;
-            info.TargetTypes = CombatTargetTypes.Enemy;
-        }
+        return owner is Troop source
+            ? new AbilityCombatInfo(
+                TargetTypes: CombatTargetTypes.Enemy,
+                Attack: (sbyte)source.GetAttack(),
+                Damage: (sbyte)source.GetDamage(),
+                DamageTypes: GetEngine().GamePack.AbilityControl.GetAbility<StrikeAbility>(AbilityId.Strike).GetDamageTypes(source),
+                RepeatCount: 2)
+            : new AbilityCombatInfo(
+                TargetTypes: CombatTargetTypes.Enemy,
+                Attack: AbilityCombatInfo.None,
+                Damage: AbilityCombatInfo.None,
+                DamageTypes: DamageTypes.Physical,
+                RepeatCount: 2);
     }
 
     private static readonly string s_roundAttackText = "Round Attack";

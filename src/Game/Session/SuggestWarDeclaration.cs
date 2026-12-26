@@ -59,16 +59,15 @@ public sealed record SuggestWarDeclaration(int Gold = 0, int Mana = 0) : OfferPr
 
     public override void AnswerAI(DiplomaticAction action, PlayerId? player, DiplomaticRelation relation, List<byte> idealPeace, List<byte> idealWar)
     {
-        string errorText = "";
         _ = Relation(action.Target, second: action.OtherPlayer, engine: action.GetEngine()) == DiplomaticRelation.War
-            ? action.Accept(errorText)
+            ? action.Accept()
             : idealWar.IndexOf((byte)PlayerIdExtensions.ToOriginal(action.OtherPlayer)) != -1
                 ? action.GetEngine().StrategicMap.Players.GetPlayers(action.Target).AIControl.CanDeclareWar(action.OtherPlayer)
                     ? action.GetEngine().StrategicMap.Random(5) == 1 && action.GetEngine().StrategicMap.Random(550) + 250 < action.EscrowGold + action.EscrowMana
-                        ? action.Accept(errorText)
-                        : action.Reject(errorText)
-                    : action.Reject(errorText)
-                : action.Reject(errorText);
+                        ? action.Accept()
+                        : action.Reject()
+                    : action.Reject()
+                : action.Reject();
     }
 
     public override int RelationModifier(DiplomaticAction action, PlayerId? player, int raceIndex)

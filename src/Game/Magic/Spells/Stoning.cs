@@ -14,14 +14,14 @@ public class Stoning : CombatSpell
     public Stoning(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, spellId: SpellId.Stoning)
     {
         SpellName = AbilityRules.TranslateResourceString(GetEngine(), S: s_stoningText);
-        SpellCombatInfo spellCombatInfo = CombatInfo;
-        spellCombatInfo.Attack = 5;
-        spellCombatInfo.Damage = 2;
-        spellCombatInfo.DamageTypes = DamageTypes.Physical;
-        spellCombatInfo.RepeatCount = 6;
-        spellCombatInfo.Range = 12;
-
-        CombatInfo = spellCombatInfo;
+        CombatInfo = CombatInfo with
+        {
+            Attack = 5,
+            Damage = 2,
+            DamageTypes = DamageTypes.Physical,
+            RepeatCount = 6,
+            Range = 12
+        };
     }
 
     private static readonly string s_stoningText = "Stoning";

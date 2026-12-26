@@ -48,14 +48,13 @@ public class SpellCastingAbility : MultiLevelAbility
                     Spell? spell;
                     if (!magic.GetCheatEnabled())
                     {
-                        string error = "";
                         for (int i = magic.Spells.Count - 1; i >= 0; i--)
                         {
                             int spellId = magic.Spells[i];
                             spell = GetEngine().GamePack.SpellControl.FindSpell(SpellId.FromInt32(spellId));
                             if (spell is not null && spell.SpellControlTypes.Contains(SpellControlTypes.Combat))
                             {
-                                if (sourceUnit.Troop.CanCastSpellInstantly(spell.SpellId, mana: spell.GetCastingManaWithOriginalSlip(), reason: ref error))
+                                if (sourceUnit.Troop.CanCastSpellInstantly(spell.SpellId, mana: spell.GetCastingManaWithOriginalSlip()).IsAllowed)
                                 {
                                     spell.FastBattlePrefetchCombatCommands(commands);
                                 }
@@ -89,7 +88,7 @@ public class SpellCastingAbility : MultiLevelAbility
     }
 
     // AoWAb.PAS:4479
-    public override bool CanActivate(AbilityOwner owner, ref string reason) => owner is Hero;
+    public override Verdict CanActivate(AbilityOwner owner) => owner is Hero ? Verdict.Allow : new Verdict.Refused();
 
     // AoWAb.PAS:4465
     public override bool Expand(AbilityOwner owner)
@@ -123,7 +122,7 @@ public class SpellCastingAbility : MultiLevelAbility
     }
 
     // AoWAb.PAS:4538
-    public override void FastBattleGetDamageValues(CombatObject attacker, CombatObject defender, WallSituation wallSituation, ref AbilityDamageValues damageValues)
+    public override AbilityDamageValues FastBattleGetDamageValues(CombatObject attacker, CombatObject defender, WallSituation wallSituation, AbilityDamageValues damageValues)
     {
         damageValues = default;
         if (attacker is CombatUnit attackerUnit)
@@ -138,7 +137,7 @@ public class SpellCastingAbility : MultiLevelAbility
                 Spell? spell = GetEngine().GamePack.SpellControl.FindSpell(SpellId.FromInt32(spellId));
                 if (spell is not null && spell.SpellControlTypes.Contains(SpellControlTypes.Combat) && source.GetCastingPointsMax() >= spell.GetCastingManaWithOriginalSlip())
                 {
-                    spell.FastBattleGetDamageValues(attacker, target: defender, wallSituation, values: ref spellDamageValues);
+                    spellDamageValues = spell.FastBattleGetDamageValues(attacker, target: defender, wallSituation, values: spellDamageValues);
                     if (damageValues.SourceDamage < spellDamageValues.SourceDamage)
                     {
                         damageValues = spellDamageValues;
@@ -146,10 +145,12 @@ public class SpellCastingAbility : MultiLevelAbility
                 }
             }
         }
+
+        return damageValues;
     }
 
     // AoWAb.PAS:4563
-    public override void TacticalBattleGetDamageValues(CombatObject attacker, CombatObject defender, ref AbilityDamageValues damageValues)
+    public override AbilityDamageValues TacticalBattleGetDamageValues(CombatObject attacker, CombatObject defender, AbilityDamageValues damageValues)
     {
         damageValues = default;
         if (attacker is CombatUnit attackerUnit)
@@ -164,7 +165,7 @@ public class SpellCastingAbility : MultiLevelAbility
                 Spell? spell = GetEngine().GamePack.SpellControl.FindSpell(SpellId.FromInt32(spellId));
                 if (spell is not null && spell.SpellControlTypes.Contains(SpellControlTypes.Combat) && source.GetCastingPoints() >= spell.GetCastingManaWithOriginalSlip())
                 {
-                    spell.FastBattleGetDamageValues(attacker, target: defender, wallSituation: WallSituation.None, values: ref spellDamageValues);
+                    spellDamageValues = spell.FastBattleGetDamageValues(attacker, target: defender, wallSituation: WallSituation.None, values: spellDamageValues);
                     if (damageValues.SourceDamage < spellDamageValues.SourceDamage)
                     {
                         damageValues = spellDamageValues;
@@ -172,6 +173,8 @@ public class SpellCastingAbility : MultiLevelAbility
                 }
             }
         }
+
+        return damageValues;
     }
 
     // AoWAb.PAS:4452
@@ -198,8 +201,6 @@ public class SpellCastingAbility : MultiLevelAbility
             PlayerMagicControl magic = GetEngine().StrategicMap.Players.GetPlayers(troop.Player).MagicControl;
             result = magic.GetCheatEnabled();
             int spellIndex = magic.Spells.Count;
-            SpellCombatInfo info = default;
-            string error = "";
             while (!result && spellIndex != 0)
             {
                 spellIndex -= 1;
@@ -207,11 +208,10 @@ public class SpellCastingAbility : MultiLevelAbility
                 Spell? spell = GetEngine().GamePack.SpellControl.FindSpell(SpellId.FromInt32(spellId));
                 if (spell is not null && spell.SpellType == SpellType.Combat)
                 {
-                    spell.GetCombatInfo(troop, ref info);
-                    bool canBreachWall = info.DamageTypes.Contains(DamageTypes.Wall);
+                    bool canBreachWall = spell.GetCombatInfo(troop).DamageTypes.Contains(DamageTypes.Wall);
                     if (canBreachWall)
                     {
-                        canBreachWall = hero.CanCastCombatSpell(SpellId.FromInt32(magic.Spells[spellIndex]), reason: ref error);
+                        canBreachWall = hero.CanCastCombatSpell(SpellId.FromInt32(magic.Spells[spellIndex])).IsAllowed;
                     }
 
                     result = canBreachWall;

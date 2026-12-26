@@ -15,15 +15,15 @@ public class HighPrayer : CombatSpell
     public HighPrayer(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, spellId: SpellId.HighPrayer)
     {
         SpellName = AbilityRules.TranslateResourceString(GetEngine(), S: s_highPrayerText);
-        SpellCombatInfo spellCombatInfo = CombatInfo;
-        spellCombatInfo.Attack = 6;
-        spellCombatInfo.Damage = 0;
-        spellCombatInfo.DamageTypes = DamageTypes.None;
-        spellCombatInfo.RepeatCount = 1;
-        spellCombatInfo.Range = SpellCombatInfo.UnlimitedRange;
-        spellCombatInfo.TargetTypes = CombatTargetTypes.Friend;
-
-        CombatInfo = spellCombatInfo;
+        CombatInfo = CombatInfo with
+        {
+            Attack = 6,
+            Damage = 0,
+            DamageTypes = DamageTypes.None,
+            RepeatCount = 1,
+            Range = SpellCombatInfo.UnlimitedRange,
+            TargetTypes = CombatTargetTypes.Friend
+        };
     }
 
     // CombatSpells.pas:1013
@@ -45,7 +45,7 @@ public class HighPrayer : CombatSpell
     }
 
     // CombatSpells.pas:1104
-    public override void TacticalBattleGetDamageValues(CombatObject source, CombatObject target, ref AbilityDamageValues values)
+    public override AbilityDamageValues TacticalBattleGetDamageValues(CombatObject source, CombatObject target)
     {
         int healing = target.GetHits() - target.HitPoints;
         if (healing > 5)
@@ -54,22 +54,7 @@ public class HighPrayer : CombatSpell
         }
 
         int healingValue = healing * 100;
-        if (healingValue != 0)
-        {
-            values.SourceDamage = healingValue;
-            values.SourceCost = healingValue / 100;
-            values.TargetDamage = 0;
-            values.TargetCost = 0;
-            values.DamageTypes = DamageTypes.Death;
-        }
-        else
-        {
-            values.SourceDamage = 0;
-            values.SourceCost = 0;
-            values.TargetDamage = 0;
-            values.TargetCost = 0;
-            values.DamageTypes = DamageTypes.None;
-        }
+        return healingValue != 0 ? new AbilityDamageValues(SourceDamage: healingValue, SourceCost: healingValue / 100, TargetDamage: 0, TargetCost: 0, DamageTypes: DamageTypes.Death) : default;
     }
 
     // CombatSpells.pas:1026
@@ -118,28 +103,13 @@ public class HighPrayer : CombatSpell
     }
 
     // CombatSpells.pas:1067
-    public override void FastBattleGetDamageValues(CombatObject source, CombatObject target, WallSituation wallSituation, ref AbilityDamageValues values)
+    public override AbilityDamageValues FastBattleGetDamageValues(CombatObject source, CombatObject target, WallSituation wallSituation, AbilityDamageValues values)
     {
         CombatSideIndex side = source.Side;
         CombatSide combatSide = source.Combat.Sides[(int)side];
         int healingValue = combatSide.Sum(static ally => ally.CombatValue != 0 && ally is CombatUnit ? Math.Min(ally.GetHits() - ally.HitPoints, val2: 5) * 100 : 0);
 
-        if (healingValue != 0)
-        {
-            values.SourceDamage = healingValue;
-            values.SourceCost = healingValue / 100;
-            values.TargetDamage = 0;
-            values.TargetCost = 0;
-            values.DamageTypes = DamageTypes.Death;
-        }
-        else
-        {
-            values.SourceDamage = 0;
-            values.SourceCost = 0;
-            values.TargetDamage = 0;
-            values.TargetCost = 0;
-            values.DamageTypes = DamageTypes.None;
-        }
+        return healingValue != 0 ? new AbilityDamageValues(SourceDamage: healingValue, SourceCost: healingValue / 100, TargetDamage: 0, TargetCost: 0, DamageTypes: DamageTypes.Death) : default;
     }
 
     private static readonly string s_highPrayerText = "High Prayer";

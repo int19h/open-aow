@@ -52,16 +52,17 @@ public class CombatObstacle(CustomNode? owner) : MultiHexMapObject(owner)
     }
 
     // CombatObstacle.pas:229
-    public override void CanMoveOn(in HexSpriteMoveOnInfo info, ref HexSpriteMoveOnResult moveResult)
+    public override HexSpriteMoveOnResult CanMoveOn(in HexSpriteMoveOnInfo info, HexSpriteMoveOnResult moveResult)
     {
         if (((CombatMoveControl)info.Sender).UnitHexSprite.Unit.GetAbilityEnabled(AbilityId.Floating))
         {
             if (base.Resource.TerrainList.GetOverlay(info.HexNumber).Value == OverlayType.Obstacle)
             {
-                moveResult.Code = MovePoints.Impassable;
-                moveResult.Done = true;
+                return new HexSpriteMoveOnResult(MovePoints.Impassable, Done: true);
             }
         }
+
+        return moveResult;
     }
 
     // CombatObstacle.pas:208

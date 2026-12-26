@@ -15,14 +15,14 @@ public class Vaporize : CombatSpell
     {
         SpellName = AbilityRules.TranslateResourceString(GetEngine(), S: s_vaporizeText);
         DamageMode = 1;
-        SpellCombatInfo spellCombatInfo = CombatInfo;
-        spellCombatInfo.Attack = 7;
-        spellCombatInfo.Damage = 5;
-        spellCombatInfo.DamageTypes = DamageTypes.Physical;
-        spellCombatInfo.RepeatCount = 1;
-        spellCombatInfo.Range = 12;
-
-        CombatInfo = spellCombatInfo;
+        CombatInfo = CombatInfo with
+        {
+            Attack = 7,
+            Damage = 5,
+            DamageTypes = DamageTypes.Physical,
+            RepeatCount = 1,
+            Range = 12
+        };
     }
 
     private static readonly string s_vaporizeText = "Vaporize";

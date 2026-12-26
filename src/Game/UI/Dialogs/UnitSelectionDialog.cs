@@ -142,21 +142,16 @@ public sealed partial class UnitSelectionDialog(UIContext ui) : UIModule(ui)
     // AoWUnitSelDlg.pas:107
     public void SelectBtnClick()
     {
-        string reason = "";
         UI.General.PlayButtonSound(0);
         if (!Window.ValidateSubject())
         {
             return;
         }
 
-        if (Event.CanSelect(ref reason))
+        if (UI.Engine.StrategicMap.WarnUnlessAllowed(Event.CanSelect()))
         {
             _ = Event.Select();
             Window.Visible = false;
-        }
-        else
-        {
-            UI.Engine.StrategicMap.ShowWarning(reason);
         }
     }
 
@@ -206,8 +201,7 @@ public sealed partial class UnitSelectionDialog(UIContext ui) : UIModule(ui)
 
         if (Event.Selection != 0)
         {
-            string reason = "";
-            SelectionInfoLabel.TextColor = Event.CanSelect(ref reason) ? Color.Black : new Color(149, 0, 0);
+            SelectionInfoLabel.TextColor = Event.CanSelect().IsAllowed ? Color.Black : new Color(149, 0, 0);
         }
         else
         {

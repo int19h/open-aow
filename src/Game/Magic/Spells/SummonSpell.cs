@@ -32,8 +32,7 @@ public class SummonSpell : Spell
         if (AIBasePriority is { } priority)
         {
             bool canCast = AIRequestCastSpellExpense(upkeep: AIUpkeepPriority, source: source, budget: GetCastingManaWithOriginalSlip(), mana: ManaUpkeep);
-            string reason = "";
-            canCast = canCast && source.CanCastSpell(SpellId, ref reason);
+            canCast = canCast && source.CanCastSpell(SpellId).IsAllowed;
             if (canCast)
             {
                 AICastSpellAction action = CreateCastSpellAction();
@@ -47,11 +46,10 @@ public class SummonSpell : Spell
     // SummonSpells.pas:308
     public override bool AIExecuteCastSpellAction(Troop source)
     {
-        string reason = "";
-        if (source.CanCastSpell(SpellId, ref reason))
+        if (source.CanCastSpell(SpellId).IsAllowed)
         {
             _ = AICastSpellExpenseMade(upkeep: AIUpkeepPriority, source: source, budget: GetCastingManaWithOriginalSlip(), mana: ManaUpkeep);
-            if (source.CanCastSpellInstantly(SpellId, mana: GetCastingManaWithOriginalSlip(), ref reason))
+            if (source.CanCastSpellInstantly(SpellId, mana: GetCastingManaWithOriginalSlip()).IsAllowed)
             {
                 return Activate(source);
             }
@@ -77,8 +75,7 @@ public class SummonSpell : Spell
     // SummonSpells.pas:266
     public override bool Activate(Troop source)
     {
-        string reason = "";
-        if (CanActivate(source, messageText: ref reason))
+        if (CanActivate(source).IsAllowed)
         {
             // The initialize step below sets it.
             TokenControl tokenControl = null!;

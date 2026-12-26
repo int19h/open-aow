@@ -152,31 +152,34 @@ public partial class Arena(CustomNode? owner) : Structure(owner)
     }
 
     // Arena.pas:194
-    public bool TrainUnits(PlayerId? player, List<int> units, out string errorText)
+    public Verdict TrainUnits(PlayerId? player, List<int> units)
     {
-        errorText = "";
-        if (CanTrainUnits(player, unitIds: units).IsAllowedElse(ref errorText) && !GetEngine().StrategicMap.Players.GetPlayers(player).GetBusy())
+        Verdict verdict = CanTrainUnits(player, unitIds: units);
+        if (!verdict.IsAllowed)
         {
-            // The initialization below sets it.
-            TokenControl? eventControl = null;
-            ArenaTokenEvent tokenEvent = RefCountedInitialization.Run(
-                CreateTokenEvent,
-                initialize: built =>
-                {
-                    SetupTokenEvent(built);
-                    built.UnitIds.Clear();
-                    built.UnitIds.AddRange(units);
-                    built.Param = PlayerIdExtensions.ToOriginal(player);
-                    built.Action = 1;
-                    eventControl = GetEngine().StrategicMap.TokenManager.GetTokenControl(player);
-                });
-            RefCountedInitialization.HandOffAndRelease(tokenEvent, handOff: () => eventControl!.AddEvent(tokenEvent));
-            return true;
+            return verdict;
         }
-        else
+
+        if (GetEngine().StrategicMap.Players.GetPlayers(player).GetBusy())
         {
-            return false;
+            return new Verdict.Refused();
         }
+
+        // The initialization below sets it.
+        TokenControl? eventControl = null;
+        ArenaTokenEvent tokenEvent = RefCountedInitialization.Run(
+            CreateTokenEvent,
+            initialize: built =>
+            {
+                SetupTokenEvent(built);
+                built.UnitIds.Clear();
+                built.UnitIds.AddRange(units);
+                built.Param = PlayerIdExtensions.ToOriginal(player);
+                built.Action = 1;
+                eventControl = GetEngine().StrategicMap.TokenManager.GetTokenControl(player);
+            });
+        RefCountedInitialization.HandOffAndRelease(tokenEvent, handOff: () => eventControl!.AddEvent(tokenEvent));
+        return verdict;
     }
 
     // Arena.pas:215

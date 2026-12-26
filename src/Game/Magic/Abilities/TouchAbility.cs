@@ -30,7 +30,7 @@ public class TouchAbility : AdjustableAbility
             CombatObject target = commands.TargetSide.GetObjects(i);
             if (target.GetEnabled() && CanTouch(commands.Source, target) && FastBattleValidRoundDistance(commands.Source, target))
             {
-                FastBattleGetDamageValues(commands.Source, defender: target, wallSituation: WallSituation.None, damageValues: ref values);
+                values = FastBattleGetDamageValues(commands.Source, defender: target, wallSituation: WallSituation.None, damageValues: values);
                 if (values.SourceDamage != 0)
                 {
                     FastBattleCommand command = new(AbilityId)
@@ -49,20 +49,16 @@ public class TouchAbility : AdjustableAbility
     }
 
     // AoWAb.PAS:1860
-    public override void GetCombatInfo(AbilityOwner? owner, ref AbilityCombatInfo info)
+    public override AbilityCombatInfo GetCombatInfo(AbilityOwner? owner, AbilityCombatInfo info)
     {
         int level = GetLevel(owner);
         int attack = GetTouchAttack(level);
-        info.Attack = (sbyte)attack;
-        if (attack < 0)
-        {
-            info.Attack = 0;
-        }
-
-        info.Damage = AbilityCombatInfo.None;
-        info.DamageTypes = DamageTypes.None;
-        info.RepeatCount = 1;
-        info.TargetTypes = CombatTargetTypes.Enemy;
+        return new AbilityCombatInfo(
+            TargetTypes: CombatTargetTypes.Enemy,
+            Attack: attack < 0 ? (sbyte)0 : (sbyte)attack,
+            Damage: AbilityCombatInfo.None,
+            DamageTypes: DamageTypes.None,
+            RepeatCount: 1);
     }
 
     // AoWAb.PAS:1855

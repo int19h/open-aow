@@ -113,18 +113,10 @@ public class FloodEnchantment : GlobalEnchantment, ITurnCycle
     public override int GetAIUpkeepPriority() => 500;
 
     // GlobalEnchantmentSpells.pas:1328
-    public override bool CanDeactivate(PlayerId? player, ref string reason)
-    {
-        if (!Removed)
-        {
-            return base.CanDeactivate(player, ref reason);
-        }
-        else
-        {
-            reason = Format(AbilityRules.TranslateResourceString(GetEngine(), S: s_alreadyRemovedFormat), args: [Name]);
-            return false;
-        }
-    }
+    public override Verdict CanDeactivate(PlayerId? player)
+        => Removed
+            ? new Verdict.Refused(Format(AbilityRules.TranslateResourceString(GetEngine(), S: s_alreadyRemovedFormat), args: [Name]))
+            : base.CanDeactivate(player);
 
     // GlobalEnchantmentSpells.pas:1338
     public override bool Deactivate(PlayerId? player)

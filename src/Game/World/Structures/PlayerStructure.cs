@@ -212,16 +212,17 @@ public partial class PlayerStructure(CustomNode? owner) : Structure(owner), IFie
     public virtual ProductionControl? GetProductionControl(MapFieldVisit visit) => null;
 
     // Structur.PAS:2302
-    public override void CanMoveOn(in HexSpriteMoveOnInfo info, ref HexSpriteMoveOnResult moveResult)
+    public override HexSpriteMoveOnResult CanMoveOn(in HexSpriteMoveOnInfo info, HexSpriteMoveOnResult moveResult)
     {
         if (Resource.TerrainList.Terrain[info.HexNumber].Value is not null)
         {
             if (!GetRazed() && Player is not null && ((MoveControl)info.Sender).Player != Player && info.MoveOverCode != 1)
             {
-                moveResult.Code = MovePoints.Impassable;
-                moveResult.Done = true;
+                return new HexSpriteMoveOnResult(MovePoints.Impassable, Done: true);
             }
         }
+
+        return moveResult;
     }
 
     // Structur.PAS:2313
@@ -336,11 +337,11 @@ public partial class PlayerStructure(CustomNode? owner) : Structure(owner), IFie
     }
 
     // Structur.PAS:2352
-    public override void UpdateAITarget(in AITargetInfo info, ref AITargetData data)
+    public override AITargetData UpdateAITarget(in AITargetInfo info, AITargetData data)
     {
         if (GetRazed() && !Building)
         {
-            return;
+            return data;
         }
 
         switch (info.Mode)
@@ -351,7 +352,7 @@ public partial class PlayerStructure(CustomNode? owner) : Structure(owner), IFie
                     if (Player == PlayerId.Independent || AbilityRules.ValidAttackRelation(info.Player, info.IndependentRelation, targetPlayer: Player, targetRace: 0, engine: GetEngine()))
                     {
                         int defaultAITargetPriority = DefaultAITargetPriority;
-                        data.Priority = defaultAITargetPriority;
+                        data = data with { Priority = defaultAITargetPriority };
                     }
                 }
 
@@ -367,6 +368,8 @@ public partial class PlayerStructure(CustomNode? owner) : Structure(owner), IFie
             default:
                 break;
         }
+
+        return data;
     }
 
     // Structur.PAS:2130

@@ -76,11 +76,15 @@ public sealed class Item : AbilityOwner, IOwned<ItemOwner>, IOwnedSink<ItemOwner
     {
         get
         {
-            bool systemItem = Owner is ItemLibrary library
-                ? ReferenceEquals(library, GetEngine().GamePack.ItemLibraries.SystemLibrary)
+            ItemLibrary? ownerLibrary = Owner as ItemLibrary;
+            bool systemItem = ownerLibrary is not null
+                ? ReferenceEquals(ownerLibrary, GetEngine().GamePack.ItemLibraries.SystemLibrary)
                 : LibraryName is "" or "SystemLibrary";
-            string modId = Owner is ItemLibrary ownerLibrary ? ownerLibrary.Name : LibraryName;
-            Item? template = GetEngine().GamePack.ItemLibraries.FindItem(LibraryName, libraryId: LibraryId);
+            string modId = ownerLibrary is not null ? ownerLibrary.Name : LibraryName;
+            // The item that sits in a library is that library's template. Its stored LibraryName can name another library.
+            Item? template = ownerLibrary is not null
+                ? this
+                : GetEngine().GamePack.ItemLibraries.FindItem(LibraryName, libraryId: LibraryId);
             return CatalogName.ForLibraryEntry(CatalogMaps.Items, libraryId: LibraryId, systemLibrary: systemItem, modId: modId,
                 derivedName: CatalogName.ForItem(template ?? this), library: "SystemLibrary");
         }

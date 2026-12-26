@@ -14,15 +14,15 @@ public class ChainLightning : CombatSpell
     public ChainLightning(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, spellId: SpellId.ChainLightning)
     {
         SpellName = AbilityRules.TranslateResourceString(GetEngine(), S: s_chainLightningText);
-        SpellCombatInfo spellCombatInfo = CombatInfo;
-        spellCombatInfo.Attack = 6;
-        spellCombatInfo.Damage = 4;
-        spellCombatInfo.DamageTypes = DamageTypes.Lightning;
-        spellCombatInfo.RepeatCount = 1;
-        spellCombatInfo.Range = 12;
-        spellCombatInfo.Radius = 3;
-
-        CombatInfo = spellCombatInfo;
+        CombatInfo = CombatInfo with
+        {
+            Attack = 6,
+            Damage = 4,
+            DamageTypes = DamageTypes.Lightning,
+            RepeatCount = 1,
+            Range = 12,
+            Radius = 3
+        };
     }
 
     private static readonly string s_chainLightningText = "Chain Lighting";

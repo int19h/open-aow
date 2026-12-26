@@ -963,8 +963,7 @@ public sealed class NetworkTroopHoldTests
         {
             using (RefCountedInitialization.Observe(value => built ??= value as DiplomaticActionTokenEvent))
             {
-                string errorText = "";
-                _ = Assert.Throws<InvalidOperationException>(() => action.Send(ref errorText));
+                _ = Assert.Throws<InvalidOperationException>(() => action.Send().IsAllowed);
             }
         }
         finally

@@ -17,16 +17,16 @@ public sealed class SessionOriginalBug524Tests
         public bool Accepted { get; private set; }
         public bool Rejected { get; private set; }
 
-        public override bool Accept(string errorText)
+        public override Verdict Accept()
         {
             Accepted = true;
-            return true;
+            return Verdict.Allow;
         }
 
-        public override bool Reject(string errorText)
+        public override Verdict Reject()
         {
             Rejected = true;
-            return true;
+            return Verdict.Allow;
         }
     }
 
@@ -157,8 +157,8 @@ public sealed class SessionOriginalBug524Tests
     {
         DiplomaticAction action = new(null) { Reaction = DiplomaticActionReaction.Accept };
 
-        Assert.False(action.CanAccept(""));
-        Assert.False(action.CanReject(""));
+        Assert.False(action.CanAccept().IsAllowed);
+        Assert.False(action.CanReject().IsAllowed);
     }
 
     [Fact]

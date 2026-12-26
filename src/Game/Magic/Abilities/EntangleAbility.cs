@@ -57,64 +57,48 @@ public class EntangleAbility : TouchAbility
     }
 
     // AoWAb.PAS:3012
-    public override void GetDamageValues(Troop attacker, Troop defender, WallSituation wallSituation, ref AbilityDamageValues damageValues)
+    public override AbilityDamageValues GetDamageValues(Troop attacker, Troop defender, WallSituation wallSituation, AbilityDamageValues damageValues)
     {
         if (wallSituation == WallSituation.None && CanTouchUnit(attacker, target: defender) && !defender.GetImmunityTypes().Contains(DamageTypes.NonSpecific))
         {
             float probability = TouchRoleProbability(attacker, target: defender);
             int hitPoints = defender.GetHitPoints();
-            damageValues.SourceDamage = Round((double)((double)hitPoints * probability) * 100);
-            int defenderHitPoints = defender.GetHitPoints();
-            damageValues.SourceCost = defenderHitPoints;
             int unitStrikeDamageValue = Troop.UnitStrikeDamageValue(defender, target: attacker);
-            damageValues.TargetDamage = Round(unitStrikeDamageValue * ((double)1 - probability));
-            int damage = defender.GetDamage();
-            damageValues.TargetCost = damage;
-            damageValues.DamageTypes = DamageTypes.None;
+            return new AbilityDamageValues(
+                SourceDamage: Round((double)((double)hitPoints * probability) * 100),
+                SourceCost: defender.GetHitPoints(),
+                TargetDamage: Round(unitStrikeDamageValue * ((double)1 - probability)),
+                TargetCost: defender.GetDamage(),
+                DamageTypes: DamageTypes.None);
         }
         else
         {
-            damageValues.SourceDamage = 0;
-            damageValues.SourceCost = 0;
-            damageValues.TargetDamage = 0;
-            damageValues.TargetCost = 0;
-            damageValues.DamageTypes = DamageTypes.None;
+            return default;
         }
     }
 
     // AoWAb.PAS:2991
-    public override void GetOffensiveStrength(AbilityOwner? owner, ref int strength, ref DamageTypes types)
-    {
-        if (owner is Troop troop)
-        {
-            strength = Round(troop.GetAttack() * 7 * 5 * 0.1);
-            types = DamageTypes.NonSpecific;
-        }
-    }
+    public override OffensiveStrength GetOffensiveStrength(AbilityOwner? owner, OffensiveStrength strength)
+        => owner is Troop troop ? new OffensiveStrength(Round(troop.GetAttack() * 7 * 5 * 0.1), DamageTypes: DamageTypes.NonSpecific) : strength;
 
     // AoWAb.PAS:3035
-    public override void FastBattleGetDamageValues(CombatObject attacker, CombatObject defender, WallSituation wallSituation, ref AbilityDamageValues damageValues)
+    public override AbilityDamageValues FastBattleGetDamageValues(CombatObject attacker, CombatObject defender, WallSituation wallSituation, AbilityDamageValues damageValues)
     {
         if (wallSituation == WallSituation.None && CanTouch(attacker, target: defender) && attacker is CombatUnit attackerUnit)
         {
             float probability = CombatTouchRoleProbability(attackerUnit, target: defender);
             int hitPoints = defender.HitPoints;
-            damageValues.SourceDamage = Round((double)((double)hitPoints * probability) * 100);
-            int defenderHitPoints = defender.HitPoints;
-            damageValues.SourceCost = defenderHitPoints;
             int strikeDamageValue = CombatObject.StrikeDamageValue(defender, target: attacker);
-            damageValues.TargetDamage = Round(strikeDamageValue * ((double)1 - probability));
-            int statisticsToMaxDamage = AbilityRules.StatisticsToMaxDamage(protectionTypes: attacker.GetProtectionTypes(), immunityTypes: attacker.GetImmunityTypes(), damageTypes: CombatObject.MeleeDamageTypes(defender), damage: defender.GetDamage());
-            damageValues.TargetCost = statisticsToMaxDamage;
-            damageValues.DamageTypes = DamageTypes.None;
+            return new AbilityDamageValues(
+                SourceDamage: Round((double)((double)hitPoints * probability) * 100),
+                SourceCost: defender.HitPoints,
+                TargetDamage: Round(strikeDamageValue * ((double)1 - probability)),
+                TargetCost: AbilityRules.StatisticsToMaxDamage(protectionTypes: attacker.GetProtectionTypes(), immunityTypes: attacker.GetImmunityTypes(), damageTypes: CombatObject.MeleeDamageTypes(defender), damage: defender.GetDamage()),
+                DamageTypes: DamageTypes.None);
         }
         else
         {
-            damageValues.SourceDamage = 0;
-            damageValues.SourceCost = 0;
-            damageValues.TargetDamage = 0;
-            damageValues.TargetCost = 0;
-            damageValues.DamageTypes = DamageTypes.None;
+            return default;
         }
     }
 

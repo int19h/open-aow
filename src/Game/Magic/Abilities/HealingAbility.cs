@@ -61,7 +61,7 @@ public class HealingAbility : TouchAbility
             CombatObject target = commands.SourceSide.GetObjects(i);
             if (target.GetEnabled() && CanTouch(commands.Source, target))
             {
-                FastBattleGetDamageValues(commands.Source, defender: target, wallSituation: WallSituation.None, damageValues: ref values);
+                values = FastBattleGetDamageValues(commands.Source, defender: target, wallSituation: WallSituation.None, damageValues: values);
                 if (values.SourceDamage != 0)
                 {
                     FastBattleCommand command = new(AbilityId)
@@ -99,9 +99,10 @@ public class HealingAbility : TouchAbility
     }
 
     // AoWAb.PAS:3827
-    public override bool Activate(AbilityOwner owner, ref string reason)
+    public override Verdict Activate(AbilityOwner owner)
     {
-        if (CanActivate(owner, ref reason))
+        Verdict verdict = CanActivate(owner);
+        if (verdict.IsAllowed)
         {
             Troop? troop = owner as Troop;
             UnitSelectionActivation info = RefCountedInitialization.Run(
@@ -137,12 +138,9 @@ public class HealingAbility : TouchAbility
                 RefCountedInitialization.HandOffAndRelease(selector, handOff: () => info.SetUnitSelector(selector));
                 GetEngine().StrategicMap.OnAbilityActivated(info);
             });
-            return true;
         }
-        else
-        {
-            return false;
-        }
+
+        return verdict;
     }
 
     // AoWAb.PAS:3670
@@ -175,61 +173,46 @@ public class HealingAbility : TouchAbility
     }
 
     // AoWAb.PAS:3718
-    public override void GetDamageValues(Troop attacker, Troop defender, WallSituation wallSituation, ref AbilityDamageValues damageValues)
+    public override AbilityDamageValues GetDamageValues(Troop attacker, Troop defender, WallSituation wallSituation, AbilityDamageValues damageValues)
     {
         if (wallSituation == WallSituation.None && !defender.GetImmunityTypes().Contains(DamageTypes.NonSpecific))
         {
-            int hits = defender.GetHits();
-            int hitPoints = defender.GetHitPoints();
-            damageValues.SourceCost = hits - hitPoints;
-            if (damageValues.SourceCost > 5)
-            {
-                damageValues.SourceCost = 5;
-            }
-
-            damageValues.SourceDamage = damageValues.SourceCost * 100;
-            damageValues.TargetDamage = 0;
-            damageValues.TargetCost = 0;
-            damageValues.DamageTypes = DamageTypes.NonSpecific;
+            int lostHitPoints = Math.Min(defender.GetHits() - defender.GetHitPoints(), 5);
+            return new AbilityDamageValues(
+                SourceDamage: lostHitPoints * 100,
+                SourceCost: lostHitPoints,
+                TargetDamage: 0,
+                TargetCost: 0,
+                DamageTypes: DamageTypes.NonSpecific);
         }
         else
         {
-            damageValues.SourceDamage = 0;
-            damageValues.SourceCost = 0;
-            damageValues.TargetDamage = 0;
-            damageValues.TargetCost = 0;
-            damageValues.DamageTypes = DamageTypes.None;
+            return default;
         }
     }
 
     // AoWAb.PAS:3738
-    public override void FastBattleGetDamageValues(CombatObject attacker, CombatObject defender, WallSituation wallSituation, ref AbilityDamageValues damageValues)
+    public override AbilityDamageValues FastBattleGetDamageValues(CombatObject attacker, CombatObject defender, WallSituation wallSituation, AbilityDamageValues damageValues)
     {
         if (wallSituation == WallSituation.None && CanTouch(attacker, target: defender))
         {
             int hitPoints = GetHealHitPoints(defender);
-            damageValues.SourceCost = hitPoints;
-            damageValues.SourceDamage = hitPoints * 100;
-            damageValues.TargetDamage = 0;
-            damageValues.TargetCost = 0;
-            damageValues.DamageTypes = DamageTypes.NonSpecific;
+            return new AbilityDamageValues(
+                SourceCost: hitPoints,
+                SourceDamage: hitPoints * 100,
+                TargetDamage: 0,
+                TargetCost: 0,
+                DamageTypes: DamageTypes.NonSpecific);
         }
         else
         {
-            damageValues.SourceDamage = 0;
-            damageValues.SourceCost = 0;
-            damageValues.TargetDamage = 0;
-            damageValues.TargetCost = 0;
-            damageValues.DamageTypes = DamageTypes.None;
+            return default;
         }
     }
 
     // AoWAb.PAS:3702
-    public override void GetCombatInfo(AbilityOwner? owner, ref AbilityCombatInfo info)
-    {
-        base.GetCombatInfo(owner, ref info);
-        info.TargetTypes = CombatTargetTypes.Friend;
-    }
+    public override AbilityCombatInfo GetCombatInfo(AbilityOwner? owner, AbilityCombatInfo info)
+        => base.GetCombatInfo(owner, info) with { TargetTypes = CombatTargetTypes.Friend };
 
     // AoWAb.PAS:3693
     public override bool CanTouch(CombatObject source, CombatObject target)

@@ -135,8 +135,8 @@ public class CallHero : Spell
     }
 
     // The original starts the spell without a hex that can take the hero (deviations.md section 140).
-    public override bool CanActivate(Troop source, ref string messageText)
-        => base.CanActivate(source, ref messageText) && HeroArrival.Allows(this, heroes: ListCallable(source), ref messageText);
+    public override Verdict CanActivate(Troop source)
+        => base.CanActivate(source) is { IsAllowed: false } refusal ? refusal : HeroArrival.Allows(this, heroes: ListCallable(source));
 
     // The heroes that can come: those on the map, and without one of them those that wait off the map. Null when
     // there are heroes and no hex takes one of them.
@@ -162,8 +162,7 @@ public class CallHero : Spell
     // GlobalSpells.pas:1195
     public override bool Activate(Troop source)
     {
-        string reason = "";
-        if (CanActivate(source, messageText: ref reason) && !GetEngine().StrategicMap.Players.GetPlayers(source.Player).GetBusy())
+        if (CanActivate(source).IsAllowed && !GetEngine().StrategicMap.Players.GetPlayers(source.Player).GetBusy())
         {
             // The initialize step below sets it.
             TokenControl eventValueControl = null!;

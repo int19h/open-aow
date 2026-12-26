@@ -65,7 +65,7 @@ public partial class Farm(CustomNode? owner) : PlayerCropStructure(owner)
     }
 
     // Farm.pas:111
-    public override void UpdateAITarget(in AITargetInfo info, ref AITargetData data)
+    public override AITargetData UpdateAITarget(in AITargetInfo info, AITargetData data)
     {
         if (!GetRazed() || Building)
         {
@@ -98,7 +98,7 @@ public partial class Farm(CustomNode? owner) : PlayerCropStructure(owner)
 
                         if (priority > data.Priority)
                         {
-                            data.Priority = priority;
+                            data = data with { Priority = priority };
                         }
                     }
 
@@ -115,6 +115,8 @@ public partial class Farm(CustomNode? owner) : PlayerCropStructure(owner)
                     break;
             }
         }
+
+        return data;
     }
 
     // Farm.pas:92

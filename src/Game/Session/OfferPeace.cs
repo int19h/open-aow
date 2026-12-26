@@ -45,15 +45,14 @@ public sealed record OfferPeace(int Gold = 0, int Mana = 0) : OfferProposal(Gold
 
     public override void AnswerAI(DiplomaticAction action, PlayerId? player, DiplomaticRelation relation, List<byte> idealPeace, List<byte> idealWar)
     {
-        string errorText = "";
         int sourcePlayerNumber = PlayerIdExtensions.ToOriginal(action.Source);
         int targetPlayerNumber = PlayerIdExtensions.ToOriginal(action.Target);
         DiplomaticAction? lastAction = action.GetEngine().StrategicMap.Players.GetPlayers(targetPlayerNumber).DiplomaticActions.FindLastAction(Kind, reaction: DiplomaticActionReaction.None, source: PlayerId.FromOriginal(targetPlayerNumber), target: PlayerId.FromOriginal(sourcePlayerNumber), otherPlayerNumber: -1);
         if (idealPeace.IndexOf((byte)sourcePlayerNumber) != -1 || (lastAction is not null && action.GetEngine().StrategicMap.Day - lastAction.Day <= 1))
         {
             _ = action.GetEngine().StrategicMap.Players.GetPlayers(targetPlayerNumber).AIControl.CanOfferPeace(PlayerId.FromOriginal((byte)sourcePlayerNumber))
-                ? action.Accept(errorText)
-                : action.Reject(errorText);
+                ? action.Accept()
+                : action.Reject();
         }
         else
         {
@@ -68,22 +67,22 @@ public sealed record OfferPeace(int Gold = 0, int Mana = 0) : OfferProposal(Gold
                         // Port mode counts gold and mana. The original counts gold twice
                         // (deviations.md section 98).
                         _ = action.GetEngine().StrategicMap.Random(3) == 1 && action.GetEngine().StrategicMap.Random(250) + 100 < action.EscrowGold + (GateSwitches.EmulateOriginalBugs ? action.EscrowGold : action.EscrowMana)
-                            ? action.Accept(errorText)
-                            : action.Reject(errorText);
+                            ? action.Accept()
+                            : action.Reject();
                     }
                     else
                     {
-                        _ = action.Reject(errorText);
+                        _ = action.Reject();
                     }
                 }
                 else
                 {
-                    _ = action.Reject(errorText);
+                    _ = action.Reject();
                 }
             }
             else
             {
-                _ = action.Reject(errorText);
+                _ = action.Reject();
             }
         }
     }
@@ -98,8 +97,7 @@ public sealed record OfferPeace(int Gold = 0, int Mana = 0) : OfferProposal(Gold
             {
                 RefCountedInitialization.HandOffAndRelease(warDeclaration, handOff: () =>
                 {
-                    string errorText = "";
-                    _ = warDeclaration.Send(ref errorText);
+                    _ = warDeclaration.Send();
                 });
             }
         }

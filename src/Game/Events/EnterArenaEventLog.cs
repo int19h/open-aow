@@ -44,7 +44,7 @@ public partial class EnterArenaEventLog(CustomNode? owner, EngineObject holder) 
     public void SetSelection(int selection) => Selection = selection & Trainable;
 
     // Arena.pas:284
-    public bool Train(out string errorText)
+    public Verdict Train()
     {
         List<int> unitIds = [];
         for (int index = 0, last = UnitIds.Count - 1; index <= last; index++)
@@ -55,12 +55,11 @@ public partial class EnterArenaEventLog(CustomNode? owner, EngineObject holder) 
             }
         }
 
-        bool result = Arena.TrainUnits(GetEngine().StrategicMap.SeatedPlayer, units: unitIds, out errorText);
-        return result;
+        return Arena.TrainUnits(GetEngine().StrategicMap.SeatedPlayer, units: unitIds);
     }
 
     // Arena.pas:294
-    public bool CanTrain(ref string errorText)
+    public Verdict CanTrain()
     {
         List<int> unitIds = [];
         for (int index = 0, last = UnitIds.Count - 1; index <= last; index++)
@@ -71,8 +70,7 @@ public partial class EnterArenaEventLog(CustomNode? owner, EngineObject holder) 
             }
         }
 
-        bool result = Arena.CanTrainUnits(GetEngine().StrategicMap.SeatedPlayer, unitIds: unitIds).IsAllowedElse(ref errorText);
-        return result;
+        return Arena.CanTrainUnits(GetEngine().StrategicMap.SeatedPlayer, unitIds: unitIds);
     }
 
     // Arena.pas:304

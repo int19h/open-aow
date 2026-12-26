@@ -9,9 +9,17 @@ internal sealed record CountChange(string? Key, string Name, bool IsRaise, IOper
 {
     public ILocalSymbol? Holder { get; init; }
 
+    /// <summary>The one count field a paired method changes in its own body, in the direction its name says.</summary>
+    public string? FieldKey { get; init; }
+
     /// <summary>The lower gives back the count of this raise.</summary>
     public bool IsLoweredBy(CountChange lower)
-        => (Key is not null && Key == lower.Key) || (Holder is not null && SymbolEqualityComparer.Default.Equals(Holder, y: lower.Holder));
+        => SameCount(lower) || (Holder is not null && SymbolEqualityComparer.Default.Equals(Holder, y: lower.Holder));
+
+    /// <summary>The two name one count. A paired method matches the field its body changes.</summary>
+    public bool SameCount(CountChange other)
+        => (Key is not null && (Key == other.Key || Key == other.FieldKey))
+            || (FieldKey is not null && (FieldKey == other.Key || FieldKey == other.FieldKey));
 
     /// <summary>The lower comes after this raise, and one run of the method can take both.</summary>
     public bool IsPairOf(CountChange lower)
