@@ -134,15 +134,16 @@ public class ObservableNode(CustomNode? owner) : CustomNode(owner)
     // The children changed as a whole: a batch ended or the list was compacted.
     private void EmitReset() => Emit(ObservableChange.Reset());
 
-    // A batch disposes by calling EndUpdate. A default batch does nothing, so a conditional
-    // update is `using var batch = loading ? BeginUpdate() : default`. Nested batches dispose
-    // from the inside out and the count reaches zero once.
-    public readonly struct UpdateBatch : IDisposable
+    // A batch disposes by calling EndUpdate. KeepRaised tells Dispose to leave the count raised.
+    // A default batch does nothing, so a conditional update is `using var batch = loading ? BeginUpdate() : default`.
+    // Nested batches dispose from the inside out and the count reaches zero once.
+    public struct UpdateBatch : IDisposable
     {
-        // Null in a default batch.
-        private readonly ObservableNode? _node;
+        // Null in a default batch, and after Dispose.
+        private ObservableNode? _node;
         // The exception of a catch block that the batch runs in, 0 without one.
         private readonly nint _outerException;
+        private bool _keepRaised;
 
         internal UpdateBatch(ObservableNode node)
         {
@@ -150,19 +151,25 @@ public class ObservableNode(CustomNode? owner) : CustomNode(owner)
             _outerException = Marshal.GetExceptionPointers();
         }
 
-        /// <summary>The count stays raised past this batch. Another method ends the update, or it ends with the node.</summary>
-        public void KeepRaised()
-        {
-        }
+        /// <summary>The count stays raised past this batch. Dispose leaves it raised. Another method ends the update, or it ends with the node.</summary>
+        public void KeepRaised() => _keepRaised = true;
 
         // The reaction to the end of a batch can throw. It does not hide the exception that ended the batch.
         public void Dispose()
         {
+            if (_keepRaised)
+            {
+                _node = null;
+                return;
+            }
+
+            ObservableNode? node = _node;
+            _node = null;
             nint exception = Marshal.GetExceptionPointers();
             bool isUnwinding = exception != 0 && exception != _outerException;
             try
             {
-                _node?.EndUpdate();
+                node?.EndUpdate();
             }
             catch (Exception error) when (isUnwinding)
             {
@@ -171,10 +178,10 @@ public class ObservableNode(CustomNode? owner) : CustomNode(owner)
         }
 
         // Equals and GetHashCode throw so a hash of this value cannot take an identity hash on the game thread (issue 417).
-        public override bool Equals(object? obj)
+        public override readonly bool Equals(object? obj)
             => throw new NotSupportedException("UpdateBatch does not support value equality or identity hashing (issue 417).");
 
-        public override int GetHashCode()
+        public override readonly int GetHashCode()
             => throw new NotSupportedException("UpdateBatch does not support identity hashing on the game thread (issue 417).");
     }
 

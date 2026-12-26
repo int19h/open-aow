@@ -312,6 +312,17 @@ the way has no `finally` block around it that lowers the count. So the `try` sta
 and a step between the two is reported. The raise of another count is no such step, so two counts can go
 up in front of one `try`. A way that leaves the method before the lower is no pair.
 
+A raise by hand and a call of the method that lowers that count are one pair, and so are a raising method
+and a lower of its count by hand. The method is tied to the count when its own body changes exactly one
+count field. A body that changes the count only by calling another method is not tied to that field.
+
+A raise in one branch of an `if`, with an unconditional lower in a `finally` that follows and that also
+runs when the branch did not, is reported. An `else` that raises the same count keeps the `if` quiet, and
+so does an `else` whose own branch skips the raise. A raise that sits in a `switch` is outside this check.
+A `finally` that sits in a later branch of its own is not this shape. A `finally` that lowers once for a raise
+outside the `if`, and again under a condition, is not this report. The conditional lower is the pair of the
+branch, on one object or on two objects of one class. The rule compares members and not objects.
+
 A raise and its lower are one of these:
 
 - A field or a property that goes up by one and down by one (`+= 1`, `++`, `x = (byte)(x + 1)`). Its name
@@ -333,7 +344,9 @@ local function are bodies of their own.
 These stay outside the rule: a flag, a value that a method takes away and puts back, a count that one method
 raises and another one lowers, a lock with arguments, such as the lock of a surface, a holder that the method
 passes on, and a throw that no call makes, such as a read of a property or a cast. The lambda of a field
-initializer is not read either.
+initializer is not read either. A paired method that changes its count only by calling another method is not
+tied to that count. An else whose own branch skips the raise is not split from an else that raises. A raise
+that sits in a switch is not read by the branch check. A local function is not tied to the field it changes.
 
 A site that hands its count to a later step carries a `SuppressMessage` attribute with the reason, on the
 method or in `src/Game/HeldCountSuppressions.cs`. The tests of `src` are opted out in .editorconfig.

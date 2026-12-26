@@ -23,6 +23,10 @@ public sealed class HeldCountTests
 
             public void Lock() => _count += 1;
             public void Unlock() => _count -= 1;
+            public void LockIndirect() => RaiseCount();
+            public void UnlockIndirect() => LowerCount();
+            public void RaiseCount() => _count += 1;
+            public void LowerCount() => _count -= 1;
             public void SynchronizeBegin() => _count++;
             public void SynchronizeEnd() => _count--;
             public void LockEvent() => _narrowCount = (byte)(_narrowCount + 1);
@@ -42,6 +46,9 @@ public sealed class HeldCountTests
     [Theory]
     [InlineData("_count += 1; Work(); _count -= 1;")]
     [InlineData("_count++; Work(); --_count;")]
+    // A raise by hand and the method that lowers that field, and the other way round.
+    [InlineData("_count += 1; Work(); Unlock();")]
+    [InlineData("Lock(); Work(); _count -= 1;")]
     [InlineData("_narrowCount = (byte)(_narrowCount + 1); Work(); _narrowCount = (byte)(_narrowCount - 1);")]
     [InlineData("Lock(); Work(); Unlock();")]
     [InlineData("SynchronizeBegin(); Work(); SynchronizeEnd();")]
@@ -97,8 +104,25 @@ public sealed class HeldCountTests
     }
 
     [Theory]
+    [InlineData("if (_position == 0) { Lock(); } try { Work(); } finally { Unlock(); }")]
+    [InlineData("try { if (_position == 0) { Lock(); } Work(); } finally { Unlock(); }")]
+    // The outer raise has one lower, and the branch adds a second raise with no lower of its own.
+    [InlineData("Lock(); if (_position == 0) { Lock(); } try { Work(); } finally { Unlock(); }")]
+    // A lower that sits in a switch is read as unconditional.
+    [InlineData("if (_position == 0) { Lock(); } try { Work(); } finally { switch (_position) { case 0: Unlock(); break; } }")]
+    public async Task ARaiseInsideABranchWithAFinallyLowerIsReported(string body)
+    {
+        Diagnostic diagnostic = Assert.Single(await CheckAsync(body));
+        Assert.Equal(HeldCountAnalyzer.DiagnosticId, diagnostic.Id);
+        Assert.Contains("inside a branch", diagnostic.GetMessage(), comparisonType: StringComparison.Ordinal);
+    }
+
+    [Theory]
     [InlineData("_count += 1; try { Work(); } finally { _count -= 1; }")]
     [InlineData("Lock(); try { Work(); } finally { Unlock(); }")]
+    // The finally block lowers the count that the hand change and the paired method share.
+    [InlineData("_count += 1; try { Work(); } finally { Unlock(); }")]
+    [InlineData("Lock(); try { Work(); } finally { _count -= 1; }")]
     [InlineData("using (BeginUpdate()) { Work(); }")]
     // Another method gives the count back.
     [InlineData("Lock(); Work();")]
@@ -122,6 +146,19 @@ public sealed class HeldCountTests
     [InlineData("Lock(); bool isDone = false; try { Work(); isDone = true; } finally { if (isDone) { Unlock(); } }")]
     [InlineData("Lock(); LockArea(); try { Work(); } finally { UnlockArea(); Unlock(); }")]
     [InlineData("if (_position == 0) { Lock(); } try { Work(); } finally { if (_position == 0) { Unlock(); } }")]
+    // Both branches raise, so the following finally is balanced.
+    [InlineData("if (_position == 0) { Lock(); } else { Lock(); } try { Work(); } finally { Unlock(); }")]
+    // The raise outside the if claims the unconditional lower. The branch has the conditional one.
+    [InlineData("Lock(); if (_position == 0) { Lock(); } try { Work(); } finally { if (_position == 0) { Unlock(); } Unlock(); }")]
+    // An else whose own branch skips the raise still counts as a raise, and the if stays quiet.
+    [InlineData("if (_position == 0) { Lock(); } else { if (_position == 1) { Lock(); } } try { Work(); } finally { Unlock(); }")]
+    // A finally in the other branch of an outer if does not lower the raise.
+    [InlineData("if (_position == 0) { if (_position == 1) { Lock(); } } else { try { Work(); } finally { Unlock(); } }")]
+    // A switch is outside the branch check.
+    [InlineData("switch (_position) { case 0: Lock(); break; } try { Work(); } finally { Unlock(); }")]
+    // A paired method that reaches the count only through another call is not tied to the field.
+    [InlineData("LockIndirect(); Work(); _count -= 1;")]
+    [InlineData("_count += 1; Work(); UnlockIndirect();")]
     [InlineData("try { Lock(); Work(); } finally { Unlock(); }")]
     [InlineData("Lock(); try { try { Work(); } catch { Work(); } } finally { Unlock(); }")]
     [InlineData("Lock(); Unlock();")]

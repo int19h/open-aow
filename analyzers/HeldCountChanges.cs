@@ -9,9 +9,17 @@ internal sealed record CountChange(string? Key, string Name, bool IsRaise, IOper
 {
     public ILocalSymbol? Holder { get; init; }
 
+    /// <summary>The count field a paired method changes in its own body, when that body changes exactly one.</summary>
+    public string? FieldKey { get; init; }
+
     /// <summary>The lower gives back the count of this raise.</summary>
     public bool IsLoweredBy(CountChange lower)
-        => (Key is not null && Key == lower.Key) || (Holder is not null && SymbolEqualityComparer.Default.Equals(Holder, y: lower.Holder));
+        => SameCount(lower) || (Holder is not null && SymbolEqualityComparer.Default.Equals(Holder, y: lower.Holder));
+
+    /// <summary>The two name one count. A paired method matches the field its body changes, in either direction.</summary>
+    public bool SameCount(CountChange other)
+        => (Key is not null && (Key == other.Key || Key == other.FieldKey))
+            || (FieldKey is not null && (FieldKey == other.Key || FieldKey == other.FieldKey));
 
     /// <summary>The lower comes after this raise, and one run of the method can take both.</summary>
     public bool IsPairOf(CountChange lower)
@@ -53,7 +61,7 @@ internal sealed record CountChange(string? Key, string Name, bool IsRaise, IOper
     }
 
     // The child of the ancestor that holds the operation, or null when the ancestor does not hold it.
-    private static IOperation? BranchBelow(IOperation ancestor, IOperation operation)
+    internal static IOperation? BranchBelow(IOperation ancestor, IOperation operation)
     {
         for (IOperation? current = operation; current is not null; current = current.Parent)
         {
