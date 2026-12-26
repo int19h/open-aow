@@ -39331,7 +39331,7 @@
             "PageTurnControl.Speed": 2,
             "PageTurnControl._halfWidth": 0,
             "PageTurnControl._height": 0,
-            "PageTurnControl._inverseCos": [
+            "PageTurnControl._inverseCosine": [
               1.5707929,
               1.5688303,
               1.5668776,

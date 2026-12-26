@@ -11785,8 +11785,8 @@
             "RelationWindow.BribeHeaderLabel": null,
             "RelationWindow.BribeManaSlider": null,
             "RelationWindow.BribeManaValueLabel": null,
-            "RelationWindow.FChecks": null,
-            "RelationWindow.FImages": null,
+            "RelationWindow.SlotCheckBoxes": null,
+            "RelationWindow.SlotImages": null,
             "RelationWindow.FaceFrame": null,
             "RelationWindow.FaceShadow": null,
             "RelationWindow.IncomingIcon": null,
@@ -14848,7 +14848,7 @@
               "PageTurnControl.Speed": 2,
               "PageTurnControl._halfWidth": 0,
               "PageTurnControl._height": 0,
-              "PageTurnControl._inverseCos": [
+              "PageTurnControl._inverseCosine": [
                 1.5707929,
                 1.5688303,
                 1.5668776,
@@ -15591,7 +15591,7 @@
               "PageTurnControl.Speed": 2,
               "PageTurnControl._halfWidth": 0,
               "PageTurnControl._height": 0,
-              "PageTurnControl._inverseCos": [
+              "PageTurnControl._inverseCosine": [
                 1.5707929,
                 1.5688303,
                 1.5668776,
@@ -16329,7 +16329,7 @@
                 "PageTurnControl.Speed": 2,
                 "PageTurnControl._halfWidth": 0,
                 "PageTurnControl._height": 0,
-                "PageTurnControl._inverseCos": [
+                "PageTurnControl._inverseCosine": [
                   1.5707929,
                   1.5688303,
                   1.5668776,
