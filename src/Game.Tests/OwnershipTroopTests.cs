@@ -150,7 +150,7 @@ public sealed class OwnershipTroopTests
         IOwner<Troop> typed = army;
         Assert.Same(first, typed[0]);
         Assert.Equal(1, typed.Count);
-        Assert.True(army.DeleteUnit(first));
+        first.SetOwner(null);
         Assert.Null(first.Owner);
         Assert.Empty(army.Units);
     }

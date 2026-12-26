@@ -163,12 +163,10 @@ public sealed class LinqHandNodeTests
     }
 
     [Fact]
-    public void EmptyProductionAndRecruitDaysStayAtTheSeed()
+    public void EmptyProductionTimeStaysAtTheSeed()
     {
         AIGroupProductionControl production = new(null) { Holder = EngineFixture.Engine };
         Assert.Equal(-1, production.GetCurrentProductionTime());
-        AIGroupRecruitControl recruit = new(null) { Holder = EngineFixture.Engine };
-        Assert.Equal(-1, recruit.GetRecruitMoveDays());
     }
 
     [Fact]

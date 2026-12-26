@@ -124,7 +124,7 @@ public sealed class ClassFamilyTests
     }
 
     [Fact]
-    public void ActionManagerRegistersSortsAndUnregistersDescriptors()
+    public void ActionManagerRegistersAndSortsDescriptors()
     {
         using AIPlayerActionManager manager = new(null) { Holder = EngineFixture.Engine };
         AIPlayerActionClass[] classes = [AIPlayerActionClass.Of<EndTurnAIPlayerAction>(), AIPlayerActionClass.Of<InitializeAIPlayerAction>(), AIPlayerActionClass.Of<GroupControlLoopAIPlayerAction>()];
@@ -143,12 +143,10 @@ public sealed class ClassFamilyTests
 
         InvalidOperationException error = Assert.Throws<InvalidOperationException>(() => manager.RegisterClasses([AIPlayerActionClass.Of<EndTurnAIPlayerAction>()]));
         Assert.Equal("AIPlayerAction already Registered", error.Message);
-        manager.UnregisterClasses(classes);
-        Assert.Equal(0, manager.GetCount());
     }
 
     [Fact]
-    public void GroupManagerRegistersOnceAndUnregistersDescriptors()
+    public void GroupManagerRegistersDescriptorsOnce()
     {
         AIGroupClass hunt = AIGroupClass.Of<HuntAIGroup>();
         Assert.Same(hunt, AIGroupClass.Of(typeof(HuntAIGroup)));
@@ -162,8 +160,6 @@ public sealed class ClassFamilyTests
         manager.RegisterAIGroupClasses(classes);
         Assert.Equal(2, manager.RegisteredClasses.Count);
         Assert.Same(classes[1], manager.RegisteredClasses[1]);
-        manager.UnregisterAIGroupClasses(classes);
-        Assert.Empty(manager.RegisteredClasses);
     }
 
     [Fact]

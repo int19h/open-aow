@@ -881,7 +881,7 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
         {
             if (combat.CombatResult is CombatResult.Victory or CombatResult.NoDefenders)
             {
-                string cityBattleWon = AbilityRules.TranslateResourceString(GetEngine(), S: s_cityBattleWonFormat);
+                string cityBattleWon = AbilityRules.TranslateResourceString(GetEngine(), S: GameText.StructureCapturedFormat);
                 string name = GetName();
                 return Format(cityBattleWon, args: [name]);
             }

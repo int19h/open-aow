@@ -123,7 +123,7 @@ public class GamePack : EngineNode, IChildList<GamePackChild>
         _ = OverlayTypes.Add(vegetation);
         string road = AbilityRules.TranslateResourceString(GetEngine(), S: s_roadText);
         _ = OverlayTypes.Add(road);
-        string bridge = AbilityRules.TranslateResourceString(GetEngine(), S: s_bridgeText);
+        string bridge = AbilityRules.TranslateResourceString(GetEngine(), S: HexText.BridgeText);
         _ = OverlayTypes.Add(bridge);
         string rubble = AbilityRules.TranslateResourceString(GetEngine(), S: s_rubbleText);
         _ = OverlayTypes.Add(rubble);

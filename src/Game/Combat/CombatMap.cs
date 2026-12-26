@@ -461,7 +461,7 @@ public class CombatMap : GameMap
         GetEngine().StrategicMap.TokenManager.TokenExecutor.ActivateTokenControl(PlayerIdExtensions.ToOriginal(CurrentPlayer));
         if (Players.GetPlayers(CurrentCombatPlayer).Player == 0)
         {
-            string independentsText = AbilityRules.TranslateResourceString(GetEngine(), S: s_independentsText);
+            string independentsText = AbilityRules.TranslateResourceString(GetEngine(), S: GameText.IndependentsText);
             string beginRound = AbilityRules.TranslateResourceString(GetEngine(), S: s_beginRoundText);
             ShowMessage($"{independentsText} {beginRound}");
         }

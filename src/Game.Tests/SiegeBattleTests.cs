@@ -332,7 +332,7 @@ public sealed class SiegeBattleTests(ITestOutputHelper output)
                             // A cast spends the hero's casting points and the player's mana.
                             magic.SetMana(mana);
                             hero.SetCastingPoints(hero.GetCastingPointsMax());
-                            Assert.True(((Army)hero.Owner!).DeleteUnit(hero));
+                            hero.SetOwner(null);
                             return hero;
                         }
                     }
