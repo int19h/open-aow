@@ -51,6 +51,24 @@ public static class RtlHost
     /// <summary>The installed host's choice of written extensions (IRtlHost.WritesOwnExtensions).</summary>
     public static bool WritesOwnExtensions { get; set; } = true;
 
+    // The installed host's choice (IRtlHost.PlayerSeesFiles). A test on one flow does not change another.
+    private static readonly AsyncLocal<bool?> s_playerSeesFiles = new();
+
+    private static bool ProcessPlayerSeesFiles { get; set; } = true;
+
+    public static bool PlayerSeesFiles
+    {
+        get => s_playerSeesFiles.Value ?? ProcessPlayerSeesFiles;
+        set => ProcessPlayerSeesFiles = value;
+    }
+
+    public static IDisposable IsolatePlayerSeesFiles(bool sees)
+    {
+        bool? previous = s_playerSeesFiles.Value;
+        s_playerSeesFiles.Value = sees;
+        return new PlayerSeesFilesScope(previous);
+    }
+
     public static void InstallHost(IRtlHost host)
     {
         Files = host.Files;
@@ -58,6 +76,7 @@ public static class RtlHost
         Settings = host.Settings;
         Dialogs = host.Dialogs;
         WritesOwnExtensions = host.WritesOwnExtensions;
+        PlayerSeesFiles = host.PlayerSeesFiles;
         Shell = host.Shell;
         Clipboard = host.Clipboard;
         LoggerFactory = host.LoggerFactory;
@@ -83,5 +102,10 @@ public static class RtlHost
     private sealed class LoggerFactoryScope(ILoggerFactory? previous) : IDisposable
     {
         public void Dispose() => s_loggerFactory.Value = previous;
+    }
+
+    private sealed class PlayerSeesFilesScope(bool? previous) : IDisposable
+    {
+        public void Dispose() => s_playerSeesFiles.Value = previous;
     }
 }

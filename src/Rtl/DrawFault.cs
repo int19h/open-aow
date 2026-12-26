@@ -6,7 +6,7 @@ namespace Aow.Rtl;
 
 // One record for a draw the game can skip. The key is the item kind, the exception type and the
 // first port frame outside the throw helpers and outside ImageDraw. The playable host logs each
-// key once and tells the player once, after the frame, with InputFault.DrawLeftOut. A test host
+// key once and tells the player once, after the frame, with InputFault.DrawMessage. A test host
 // leaves Reporting false.
 public static class DrawFault
 {
@@ -31,7 +31,7 @@ public static class DrawFault
             return true;
         }
         HostLog.HostError(RtlHost.Logger, error: error, location: key);
-        Current.Queue(InputFault.DrawLeftOut + (string.IsNullOrEmpty(LogPath) ? InputFault.DrawLogName : LogPath) + ".");
+        Current.Queue(InputFault.DrawMessage(LogPath));
         return true;
     }
 
