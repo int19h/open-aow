@@ -280,7 +280,7 @@ public sealed class BlankTerrainIndexTests
         ExplorationSite structure = new(null) { Holder = EngineFixture.Engine };
         KeepImage(structure, resource: new StructureResource(null) { Holder = EngineFixture.Engine }, field: map.Field(0, 0), recompute: () =>
         {
-            structure.BeginUpdate();
+            _ = structure.BeginUpdate();
             structure.Update();
         });
     }
@@ -362,7 +362,7 @@ public sealed class BlankTerrainIndexTests
         source.SetTerrain(TerrainType.Grass);
         MapField fireField = map.Field(2, 1);
         fireField.FieldFlags |= MapField.MoveOnFlag;
-        CombatFire fire = new(null!) { Holder = EngineFixture.Engine };
+        CombatFire fire = new(null) { Holder = EngineFixture.Engine };
         TacticalBattleUnit unit = new(null) { Holder = EngineFixture.Engine };
         TacticalBattleUnitHexSprite sprite = new(null) { Holder = EngineFixture.Engine, Unit = unit };
         CombatMoveControl control = new(map.Map);
@@ -648,14 +648,9 @@ public sealed class BlankTerrainIndexTests
         private readonly string _savedImagePath = ImageLibraries.BaseImageLibraryPath;
         private readonly string _savedSoundPath = AudioHost.BaseSoundEnginePath;
         private readonly string _savedLocalizationDirectory = LocalizationRuntime.StartupDirectory;
-        private readonly StrategicMap? _savedGlobalMap = EngineFixture.GlobalMap;
-        private readonly GamePack? _savedGlobalPack = EngineFixture.GlobalPack;
-        private readonly CombatMap? _savedGlobalCombatMap = EngineFixture.GlobalCombatMap;
         private readonly StrategicMap? _savedEngineMap = EngineFixture.Engine.StrategicMap;
         private readonly GamePack? _savedEnginePack = EngineFixture.Engine.GamePack;
         private readonly CombatMap? _savedEngineCombatMap = EngineFixture.Engine.CombatMap;
-        private readonly bool _wasRandomizeSuppressed = DelphiRandom.SuppressRandomize;
-        private readonly int _savedRandSeed = DelphiRandom.RandSeed;
         private readonly DirectoryInfo _user = Directory.CreateTempSubdirectory("openaow-g548-");
         private bool _disposed;
 
@@ -674,7 +669,6 @@ public sealed class BlankTerrainIndexTests
                 Engine.Registry.SetAutoSave(false);
                 Map = new StrategicMap(null, holder: Engine);
                 Engine.StrategicMap = Map;
-                StrategicMap.Current = Map;
                 MapContainer container = new(null) { Holder = Engine, Map = Map };
                 MapLevel level = new(container) { HexLevel = 0 };
                 level.CreateMapFieldList(64, height: 64);
@@ -716,8 +710,6 @@ public sealed class BlankTerrainIndexTests
             finally
             {
                 _user.Delete(recursive: true);
-                DelphiRandom.SuppressRandomize = _wasRandomizeSuppressed;
-                DelphiRandom.RandSeed = _savedRandSeed;
                 Directory.SetCurrentDirectory(_savedCurrentDirectory);
                 RtlHost.Files = _savedFiles;
                 LegacyApplication.Application.ExeName = _savedExeName;
@@ -725,11 +717,8 @@ public sealed class BlankTerrainIndexTests
                 AudioHost.BaseSoundEnginePath = _savedSoundPath;
                 LocalizationRuntime.StartupDirectory = _savedLocalizationDirectory;
                 EngineFixture.Engine.StrategicMap = _savedEngineMap;
-                StrategicMap.Current = _savedGlobalMap;
                 EngineFixture.Engine.GamePack = _savedEnginePack;
-                GamePack.Current = _savedGlobalPack;
                 EngineFixture.Engine.CombatMap = _savedEngineCombatMap;
-                CombatMap.Current = _savedGlobalCombatMap;
             }
         }
     }

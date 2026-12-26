@@ -22,10 +22,11 @@ public class JoinEventLog(CustomNode? owner, EngineObject holder) : EventLog(own
     /// <summary>The stored default of <see cref="UnitIds"/>, 0 from the constructor. A load keeps a different one.</summary>
     public int UnitIdsDefault { get; private set; }
 
-    private MapCoordinate _location = new(-1, -1, -1);
+    private MapCoordinate _location = MapCoordinate.None;
 
     public int Selection { get; set; }
-    public int JoinIndex { get; set; } = -1;
+    // The entry of the logbook that offered the join, and null when none did.
+    public EventLogId? JoinIndex { get; set; }
 
     public DelphiStringList JoinMessage { get; } = [];
 
@@ -53,7 +54,7 @@ public class JoinEventLog(CustomNode? owner, EngineObject holder) : EventLog(own
         _location = StoredCoordinateImage.FromInt32(location).ReadCheckedLocation("Location", ownDocument: persister.OwnDocument(), refuseOriginal: false);
         JoinMode = persister.Enum("JoinMode", value: JoinMode);
         Text = persister.String("Text", value: Text);
-        JoinIndex = persister.Int32("JoinIndex", value: JoinIndex, fallback: -1);
+        JoinIndex = persister.OptionalId("JoinIndex", value: JoinIndex, width: IdWidth.Int32);
     }
 
     // Diplomacy.pas:58

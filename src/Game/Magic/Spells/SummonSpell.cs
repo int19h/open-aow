@@ -8,7 +8,6 @@ using Aow.Game.Magic.Abilities.Passive;
 using Aow.Game.Net;
 using Aow.Game.Session;
 using Aow.Game.Units;
-using static Aow.Rtl.DelphiRandom;
 
 namespace Aow.Game.Magic.Spells;
 
@@ -16,7 +15,8 @@ namespace Aow.Game.Magic.Spells;
 public class SummonSpell : Spell
 {
 
-    public int AIBasePriority { get; protected init; }
+    // The priority for a computer player, and null when it never casts the spell.
+    public int? AIBasePriority { get; protected init; }
     public UnitIndexList UnitIndices { get; }
 
     // SummonSpells.pas:249
@@ -27,13 +27,12 @@ public class SummonSpell : Spell
     {
         UnitIndices = new UnitIndexList();
         SpellType = SpellType.Global;
-        AIBasePriority = -1;
     }
 
     // SummonSpells.pas:288
     public override void AIPrefetchCastSpellActions(Troop source, AICastSpellActionList actions)
     {
-        if (AIBasePriority != -1)
+        if (AIBasePriority is { } priority)
         {
             bool canCast = AIRequestCastSpellExpense(upkeep: AIUpkeepPriority, source: source, budget: GetCastingManaWithOriginalSlip(), mana: ManaUpkeep);
             string reason = "";
@@ -42,7 +41,7 @@ public class SummonSpell : Spell
             {
                 AICastSpellAction action = CreateCastSpellAction();
                 SetupCastSpellAction(source, action);
-                action.Priority = AIBasePriority;
+                action.Priority = priority;
                 action.SetOwner(actions);
             }
         }
@@ -107,7 +106,7 @@ public class SummonSpell : Spell
     // SummonSpells.pas:261
     public virtual void SetupSummonSpellTokenEvent(SummonSpellTokenEvent tokenEvent)
     {
-        int random = Random(UnitIndices.Count);
+        int random = GetEngine().Random.Next(UnitIndices.Count);
         // A spell without units draws Random(0), which is 0, and reads the list default past the end, -1 unless a load stored another.
         int unitIndex = UnitIndices.GetUnitIndex(random);
         tokenEvent.UnitIndices.Items.Add(unitIndex);

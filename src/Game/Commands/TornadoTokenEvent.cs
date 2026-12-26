@@ -78,13 +78,11 @@ public class TornadoTokenEvent(CustomNode? owner) : GlobalTargetSpellTokenEvent(
             MapField mapField = GetEngine().StrategicMap.MapContainer.GetField(Location.X, Location.Y, Location.MapLevel);
             if (ArmyId is not null && !mapField.GetMagicShieldActive())
             {
-                int selection = default;
-                ArmyHexSprite? armyHexSprite = default;
-                _ = ArmyId.RetrieveArmy(ref armyHexSprite, ref selection);
+                // Validate found the army by this id, and no other event runs until this one ends.
+                (ArmyHexSprite armyHexSprite, int selection) = ArmyId.RetrieveArmy()!.Value;
                 bool isExposed = !(mapField.OverlayType == OverlayType.DenseVegetation || mapField.FindNoneTransparentHexSprite(typeof(Structure)) is not null);
                 Troop? troopObject;
-                // Validate found the army by this id, and no other event runs until this one ends.
-                for (int unitIndex = 0, last = armyHexSprite!.Army.Units.Count - 1; unitIndex <= last; unitIndex++)
+                for (int unitIndex = 0, last = armyHexSprite.Army.Units.Count - 1; unitIndex <= last; unitIndex++)
                 {
                     if ((selection & (1 << unitIndex)) != 0)
                     {
@@ -192,11 +190,8 @@ public class TornadoTokenEvent(CustomNode? owner) : GlobalTargetSpellTokenEvent(
                         {
                             int unitsToIndependentRelation = UnitList.UnitsToIndependentRelation(movedUnits, defaultRelation: 5);
                             HuntAIGroup group = GetEngine().StrategicMap.AIGroupManager.CreateGroup<HuntAIGroup>(PlayerId.Independent, relation: unitsToIndependentRelation);
-                            RefCountedInitialization.HandOffAndRelease(group, handOff: () =>
-                            {
-                                _ = group.AddUnits(movedUnits.Units);
-                                group.TargetUnitIds.Add(source.UnitId);
-                            });
+                            _ = group.AddUnits(movedUnits.Units);
+                            group.TargetUnitIds.Add(source.UnitId);
                         }
 
                         movedUnits.Dispose();

@@ -13,7 +13,6 @@ using Aow.Game.World.Map;
 using Aow.Rtl;
 using Aow.Rtl.Host;
 using static Aow.Rtl.DelphiPaths;
-using static Aow.Rtl.DelphiRandom;
 using static Aow.Rtl.DelphiStrings;
 
 namespace Aow.Game.Session;
@@ -21,7 +20,6 @@ namespace Aow.Game.Session;
 // exit callback, exit mode, password, disconnected-player list, sync warning shown
 public class PlayerControl(CustomNode? owner) : EngineObject(owner)
 {
-
     private ExitGameCallBack? _exitCallback;
     private ExitGameMode _exitMode;
     private string _password = "";
@@ -56,8 +54,27 @@ public class PlayerControl(CustomNode? owner) : EngineObject(owner)
     {
         StrategicMap strategicMap = GetEngine().StrategicMap;
         strategicMap.Day += 1;
-        strategicMap.Players.BeginUpdate();
-        strategicMap.LockRelationsChanged();
+        // A step that fails gives both counts back, so the income, the logbook and the relations go on
+        // (deviations.md section 271).
+        using (strategicMap.Players.BeginUpdate())
+        using (strategicMap.LockRelationsChangedUntilRefresh())
+        {
+            StartDay();
+        }
+
+        if (!GateSwitches.EmulateOriginalBugs)
+        {
+            strategicMap.UnitControlOrNull?.RefreshStrengthCaches();
+            for (int index = strategicMap.Players.Count - 1; index >= 0; index--)
+            {
+                strategicMap.Players.FindPlayer(index)?.RefreshCropIncome();
+            }
+        }
+    }
+
+    // The steps of NewDay between the two counts.
+    private void StartDay()
+    {
         for (int playerNumber = 1, last = GetEngine().StrategicMap.Players.Count - 1; playerNumber <= last; playerNumber++)
         {
             // The initialize step below sets it.
@@ -91,8 +108,8 @@ public class PlayerControl(CustomNode? owner) : EngineObject(owner)
             resetPlayerRelationsStrategicMap.Races.ResetPlayerRelations();
             if (resetPlayerRelationsStrategicMap.ConnectionType == PlayerConnectionType.Local)
             {
-                Randomize();
-                GetEngine().StrategicMap.InitialRandomSeed = RandSeed;
+                GetEngine().Random.Randomize();
+                GetEngine().StrategicMap.InitialRandomSeed = GetEngine().Random.Seed;
             }
 
             StrategicMap defendersSeedStrategicMap = GetEngine().StrategicMap;
@@ -138,19 +155,6 @@ public class PlayerControl(CustomNode? owner) : EngineObject(owner)
                 GetEngine().StrategicMap.GameOver(PlayerId.FromOriginal((sbyte)playerNumber), status: GameOverStatus.Lost);
             }
         }
-
-        StrategicMap unlockRelationsChangedStrategicMap = GetEngine().StrategicMap;
-        unlockRelationsChangedStrategicMap.UnlockRelationsChanged();
-        unlockRelationsChangedStrategicMap.TriggerRelationsChanged();
-        GetEngine().StrategicMap.Players.EndUpdate();
-        if (!GateSwitches.EmulateOriginalBugs)
-        {
-            strategicMap.UnitControlOrNull?.RefreshStrengthCaches();
-            for (int index = strategicMap.Players.Count - 1; index >= 0; index--)
-            {
-                strategicMap.Players.FindPlayer(index)?.RefreshCropIncome();
-            }
-        }
     }
 
     // PlayerC.PAS:177
@@ -192,12 +196,13 @@ public class PlayerControl(CustomNode? owner) : EngineObject(owner)
         StrategicMap lockUpdateVisibilityStrategicMap = GetEngine().StrategicMap;
         Player? turnPlayerForDay = lockUpdateVisibilityStrategicMap.Players.GetPlayers(player);
         turnPlayerForDay.Day += 1;
-        lockUpdateVisibilityStrategicMap.LockUpdateVisibility();
-        ITurnCycle.WalkStartTurnBelow(lockUpdateVisibilityStrategicMap, player: player);
-        lockUpdateVisibilityStrategicMap.UpdateSelectedArmyAfterTurnStart(player);
-        GetEngine().StrategicMap.OnTurnStarted((sbyte)PlayerIdExtensions.ToOriginal(player));
-        ITurnCycle.WalkCompleteTurnStartBelow(GetEngine().StrategicMap, player: player);
-        GetEngine().StrategicMap.UnLockUpdateVisibility();
+        using (lockUpdateVisibilityStrategicMap.LockUpdateVisibility())
+        {
+            ITurnCycle.WalkStartTurnBelow(lockUpdateVisibilityStrategicMap, player: player);
+            lockUpdateVisibilityStrategicMap.UpdateSelectedArmyAfterTurnStart(player);
+            GetEngine().StrategicMap.OnTurnStarted((sbyte)PlayerIdExtensions.ToOriginal(player));
+            ITurnCycle.WalkCompleteTurnStartBelow(GetEngine().StrategicMap, player: player);
+        }
         // SetMana tests for the victory, and the income of the turn does not pass through it. A victory takes the
         // armies and the structures from the losers, so this test waits for the end of the walks of the turn start.
         // Mana that comes back from a diplomatic offer does pass through SetMana, inside the walk, as in the
@@ -536,22 +541,19 @@ public class PlayerControl(CustomNode? owner) : EngineObject(owner)
     public virtual void EndTurn(PlayerId? player)
     {
         StrategicMap strategicMap = GetEngine().StrategicMap;
-        strategicMap.LockRelationsChanged();
+        using HeldLock relationsLock = strategicMap.LockRelationsChangedUntilRefresh();
         if (player == strategicMap.SeatedPlayer)
         {
             Player? endingPlayer = strategicMap.Players.GetPlayers(player);
             endingPlayer.SetEndTurn(true);
             if (endingPlayer is not null)
             {
-                GetEngine().StrategicMap.GetViewCenter(out int x, out int y, out int mapLevel);
+                (int x, int y, int mapLevel) = GetEngine().StrategicMap.GetViewCenter();
                 endingPlayer.View = new MapCoordinate(unchecked((sbyte)(byte)x), unchecked((sbyte)(byte)y), unchecked((sbyte)(byte)mapLevel));
             }
         }
 
         ITurnCycle.WalkEndTurnBelow(GetEngine().StrategicMap, player: player);
-        StrategicMap engineStrategicMap = GetEngine().StrategicMap;
-        engineStrategicMap.UnlockRelationsChanged();
-        engineStrategicMap.TriggerRelationsChanged();
     }
 
     // Seats the first local human. An empty list seats nobody. Under the switch an empty list
@@ -637,7 +639,7 @@ public class PlayerControl(CustomNode? owner) : EngineObject(owner)
     }
 
     // PlayerC.PAS:49
-    public void GetSyncValue(out int syncValue) => syncValue = GetEngine().StrategicMap.DefendersSeed;
+    public int GetSyncValue() => GetEngine().StrategicMap.DefendersSeed;
 
     // PlayerC.PAS:54
     public void OutOfSync(object sender)

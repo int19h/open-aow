@@ -480,15 +480,6 @@ public sealed class CombatPredictor : IDisposable
     // CombatPredictor.pas:514
     public void AddOpponent(Troop troop, int behindWall) => AddUnit(troop, side: 1, behindWall);
 
-    // CombatPredictor.pas:517
-    public void AddOpponents(UnitList units, int behindWall)
-    {
-        for (int i = 0, last = units.Count - 1; i <= last; i++)
-        {
-            AddOpponent(units.GetUnit(i), behindWall);
-        }
-    }
-
     // CombatPredictor.pas:524
     public void AddWall(WallType wallType)
     {
@@ -516,28 +507,6 @@ public sealed class CombatPredictor : IDisposable
         }
     }
 
-    // CombatPredictor.pas:714
-    public void DeleteWall()
-    {
-        CombatPredictorUnit? wall = _wall;
-        if (wall is not null)
-        {
-            // A unit has its troop until it leaves the lists.
-            DeleteUnit(wall.Troop!);
-            _wall = null;
-        }
-    }
-
-    // CombatPredictor.pas:725
-    public void DeleteUnits()
-    {
-        for (int i = Sides[0].Count - 1; i >= 0; i--)
-        {
-            // A unit has its troop until it leaves the lists.
-            DeleteUnit(Sides[0].GetUnits(i).Troop!);
-        }
-    }
-
     // CombatPredictor.pas:732
     public void DeleteOpponents()
     {
@@ -548,62 +517,10 @@ public sealed class CombatPredictor : IDisposable
         }
     }
 
-    // CombatPredictor.pas:739
-    public void InitializeAdjacentArmies(ArmyHexSprite ownArmyHexSprite, int x, int y, int mapLevel)
-    {
-        GameEngine engine = Creator.GetEngine()!;
-        AddUnits(ownArmyHexSprite.Army.Units);
-        MapLevel level = engine.StrategicMap.MapContainer.GetMapLevel(mapLevel);
-        Army ownArmy = ownArmyHexSprite.Army;
-        byte playerNumber = (byte)PlayerIdExtensions.ToOriginal(ownArmy.Player);
-        int relation = ownArmy.IndependentRelation.TruncateToByte();
-
-        int defendingPlayerNumber = PlayerIdExtensions.ToOriginal(level.GetField(x, y).GetPlayer()).TruncateToByte();
-        int defenderRelation = level.GetField(x, y).GetIndependentRelation();
-        if (defendingPlayerNumber != 255)
-        {
-            MapField targetField = level.GetField(x, y);
-            WallType wallType = (WallType)(level.GetField(x, y).Ask<PlayerStructure, int>((structure, visit) => structure.GetWallType(targetField, visit: visit)) ?? 0);
-            if (wallType != WallType.None)
-            {
-                AddWall(wallType);
-                WallTerrain = targetField.TerrainNumber;
-            }
-            HexNumberWalkData.InitializeHexNumberWalk(out HexNumberWalkData walk, x, y, radius: 0);
-            while (walk.Radius <= 1)
-            {
-                if (walk.X >= 0 && walk.Y >= 0 && walk.X < level.Width && walk.Y < level.Height)
-                {
-                    ArmyHexSprite? armyHexSprite = level.GetField(walk.X, walk.Y).GetArmyHexSprite();
-                    if (armyHexSprite is not null && armyHexSprite != ownArmyHexSprite)
-                    {
-                        CombatSideIndex side = CombatAbilityTables.GetCombatSide(playerNumber.TruncateToSByte(), attackerRelation: ((byte)relation).TruncateToSByte(), defender: PlayerId.FromOriginal(defendingPlayerNumber.TruncateToSByte()), defenderRelation: defenderRelation.TruncateToSByte(), playerNumber: (sbyte)PlayerIdExtensions.ToOriginal(armyHexSprite.Army.Player), relation: armyHexSprite.Army.IndependentRelation, engine: engine);
-                        if (side != CombatSideIndex.Neutral)
-                        {
-                            MapField field = level.GetField(x, y);
-                            MapField walkedField = level.GetField(walk.X, walk.Y);
-                            WallType adjacentWallType = (WallType)(field.Ask<PlayerStructure, int>((structure, visit) => structure.GetWallType(walkedField, visit: visit)) ?? 0);
-                            for (int i = 0, last = armyHexSprite.Army.Units.Count - 1; i <= last; i++)
-                            {
-                                Troop? troop = armyHexSprite.Army.Units.GetUnit(i);
-                                if (troop.ValidTerrain(terrainType: field.TerrainNumber, overlayType: field.OverlayType.ToOriginal()))
-                                {
-                                    _ = AddUnit(troop, side: ((int)side).TruncateToByte(), behindWall: adjacentWallType != WallType.None ? 1 : 0);
-                                }
-                            }
-                        }
-                    }
-                }
-
-                HexNumberWalkData.WalkToNextHexNumber(ref walk);
-            }
-        }
-    }
-
     // CombatPredictor.pas:790
     public void InitializeAdjacentOpponents(byte playerNumber, int relation, int x, int y, int mapLevel)
     {
-        GameEngine engine = Creator.GetEngine()!;
+        GameEngine engine = Creator.GetEngine();
         MapLevel level = engine.StrategicMap.MapContainer.GetMapLevel(mapLevel);
         int defendingPlayerNumber = PlayerIdExtensions.ToOriginal(level.GetField(x, y).GetPlayer()).TruncateToByte();
         int defenderRelation = level.GetField(x, y).GetIndependentRelation();
@@ -911,9 +828,6 @@ public sealed class CombatPredictor : IDisposable
 
     // CombatPredictor.pas:988
     public void ListRequiredUnits(UnitUserList required, int superiority) => ListRequiredUnits(required, optional: null, useless: null, superiority);
-
-    // CombatPredictor.pas:991
-    public void ListOptionalUnits(UnitUserList optional, int superiority) => ListRequiredUnits(null, optional, useless: null, superiority);
 
     // CombatPredictor.pas:994
     public void ListUselessUnits(UnitList useless)

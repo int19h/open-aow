@@ -9,14 +9,14 @@ using Aow.Game.World.Map;
 
 namespace Aow.Game.World.Structures;
 
-// CenterFrame (-1 when inactive)
+// CenterFrame (null when inactive)
 public partial class ReflectingPool(CustomNode? owner) : PlayerStructure(owner)
 {
 
     // ReflectingPool.pas:58
     public new const int ClassId = 132_670;
 
-    private int _centerFrame = -1;
+    private int? _centerFrame;
 
     // ReflectingPool.pas:80
     public override void PersistFields(IPersister persister) => base.PersistFields(persister);
@@ -183,8 +183,9 @@ public partial class ReflectingPool(CustomNode? owner) : PlayerStructure(owner)
     {
         if (GetEngine().StrategicMap.SeatedPlayer == Player)
         {
-            _centerFrame += 1;
-            if (_centerFrame % 8 == 0)
+            int centerFrame = _centerFrame is { } lastFrame ? lastFrame + 1 : 0;
+            _centerFrame = centerFrame;
+            if (centerFrame % 8 == 0)
             {
                 PlayerStructureList list = new(null)
                 {
@@ -194,9 +195,9 @@ public partial class ReflectingPool(CustomNode? owner) : PlayerStructure(owner)
                 _ = list.RemoveChild(this);
                 list.SortStable(ComparePools);
                 int count = list.Count;
-                if (_centerFrame / 8 < count)
+                if (centerFrame / 8 < count)
                 {
-                    PlayerStructure pool = list.GetStructure(_centerFrame / 8);
+                    PlayerStructure pool = list.GetStructure(centerFrame / 8);
                     int hexLevel = pool.HexLevel;
                     int hexY = pool.HexY;
                     int hexX = pool.HexX;
@@ -231,10 +232,10 @@ public partial class ReflectingPool(CustomNode? owner) : PlayerStructure(owner)
     // ReflectingPool.pas:134
     public void DeactivatePoolCentering()
     {
-        if (_centerFrame != -1)
+        if (_centerFrame is not null)
         {
-            GetEngine().StrategicMap.FrameStarted -= NewFrame;
-            _centerFrame = -1;
+            FindEngine()?.StrategicMapOrNull?.FrameStarted -= NewFrame;
+            _centerFrame = null;
         }
     }
 

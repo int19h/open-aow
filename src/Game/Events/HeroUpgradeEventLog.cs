@@ -102,7 +102,7 @@ public partial class HeroUpgradeEventLog(CustomNode? owner, EngineObject holder)
             int x = location.X;
             int y = location.Y;
             int mapLevel = location.MapLevel;
-            if (x != -1)
+            if (location.IsPlaced)
             {
                 CenterViewTo(x, y, mapLevel);
             }

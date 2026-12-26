@@ -1,4 +1,5 @@
 // Translated from Engine.pas.
+using System.Runtime.InteropServices;
 using Aow.Formats.Tree;
 using Aow.Game;
 using Aow.Rtl;
@@ -9,7 +10,6 @@ namespace Aow.Engine.Nodes;
 // Engine.TEChangeNotifyNode (16 bytes): +8 FChildren, FUpdateCount. Changed on child changes
 public class ObservableNode(CustomNode? owner) : CustomNode(owner)
 {
-
     // Engine.pas:7246
     public new const int ClassId = 265;
 
@@ -23,7 +23,7 @@ public class ObservableNode(CustomNode? owner) : CustomNode(owner)
     // Engine.pas:7212
     public override void Dispose()
     {
-        _ = BeginUpdate();
+        BeginUpdate().KeepRaised();
         base.Dispose();
         _children!.Dispose();
         // The mark that IsDisposed reads.
@@ -141,11 +141,34 @@ public class ObservableNode(CustomNode? owner) : CustomNode(owner)
     {
         // Null in a default batch.
         private readonly ObservableNode? _node;
+        // The exception of a catch block that the batch runs in, 0 without one.
+        private readonly nint _outerException;
 
-        internal UpdateBatch(ObservableNode node) => _node = node;
+        internal UpdateBatch(ObservableNode node)
+        {
+            _node = node;
+            _outerException = Marshal.GetExceptionPointers();
+        }
 
+        /// <summary>The count stays raised past this batch. Another method ends the update, or it ends with the node.</summary>
+        public void KeepRaised()
+        {
+        }
+
+        // The reaction to the end of a batch can throw. It does not hide the exception that ended the batch.
         public void Dispose()
-            => _node?.EndUpdate();
+        {
+            nint exception = Marshal.GetExceptionPointers();
+            bool isUnwinding = exception != 0 && exception != _outerException;
+            try
+            {
+                _node?.EndUpdate();
+            }
+            catch (Exception error) when (isUnwinding)
+            {
+                HostLog.Fallback(RtlHost.Logger, error: error, location: "update batch");
+            }
+        }
 
         // Equals and GetHashCode throw so a hash of this value cannot take an identity hash on the game thread (issue 417).
         public override bool Equals(object? obj)
@@ -300,34 +323,17 @@ public class ObservableNode(CustomNode? owner) : CustomNode(owner)
 
     public int UpdateCount { get; private set; }
 
-    // The child in slot index, with the range check of TList.Get. GetChild reads the slot without it.
-    public EngineObject? GetChildInRange(int index) => _children![index];
-
-    // The index selects the child. A child of another class throws, the same way the call site did.
-    // The slot is a filled one. A reader of a list with empty slots reads the untyped form and tests it.
-    public T GetChildInRange<T>(int index) where T : EngineObject => (T)GetChildInRange(index)!;
-
     // The first slot that holds the child, or -1. FindChildIndex searches from the last slot.
     public int IndexOfChild(EngineObject? child) => _children!.IndexOf(child);
 
     // The members below reorder or drop child slots as the original's direct writes of FChildren
-    // do: no change notification, no reference count, no release.
-    public void SortChildren(Comparison<EngineObject?> compare) => _children!.Sort(compare);
-
-    // Keeps the order of equal children.
-    public void SortChildrenStable(Comparison<EngineObject?> compare) => _children!.SortStable(compare);
-
-    // The same sorts with a comparer of the child type a typed list admits. The lists that sort this
-    // way hold no empty slot, so their comparers take none.
+    // do: no change notification, no reference count, no release. A sort takes a comparer of the child
+    // type a typed list admits. The lists that sort this way hold no empty slot, so their comparers
+    // take none.
     public void SortChildren<T>(Comparison<T> compare)
         where T : EngineObject => _children!.Sort(compare!);
 
-    public void SortChildrenStable<T>(Comparison<T> compare)
-        where T : EngineObject => _children!.SortStable(compare!);
-
     public void MoveChild(int current, int target) => _children!.Move(current, target: target);
-
-    public void ExchangeChildren(int first, int second) => _children!.Exchange(first, second: second);
 
     // Removes the first slot that holds the child and returns its index, or -1.
     public virtual int DropChild(EngineObject child) => _children!.Remove(child);

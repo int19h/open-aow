@@ -1,4 +1,3 @@
-#nullable disable warnings
 // Translated from ImageLib.pas.
 using Aow.Graphics;
 using Aow.Rtl;
@@ -11,13 +10,10 @@ public sealed class LibraryImagePalette : Persistent
 {
     internal int IndexValue { get; set; }
 
-    internal Palette RemapPaletteValue { get; private set; }
+    internal Palette? RemapPaletteValue { get; private set; }
 
     // ImageLib.pas:7084
     public LibraryImagePalette() => Palette = new Palette();
-
-    // ImageLib.pas:7090
-    public override void Dispose() => base.Dispose();
 
     // ImageLib.pas:7097
     public void SaveToStream(Stream stream) => Palette.SaveToStream(stream);

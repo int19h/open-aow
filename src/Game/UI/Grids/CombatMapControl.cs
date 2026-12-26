@@ -1,4 +1,3 @@
-#nullable disable warnings
 // Translated from CMapCtrl.pas.
 using System.Globalization;
 using System.Runtime.CompilerServices;
@@ -61,8 +60,6 @@ public sealed class CombatMapControl : Component
     public event PlayerChangedEvent? SeatedPlayerChanged;
     [Published]
     public event EventHandler<ExecutingEventLogEventArgs>? ExecutingEventLog;
-
-    internal void ClearExecuteEventLogHandler() => ExecutingEventLog = null;
 
     [Published]
     public event MapChangedEvent? MapChanged;
@@ -210,7 +207,8 @@ public sealed class CombatMapControl : Component
     {
         try
         {
-            Selected?.Invoke(_engine.CombatMap.Selection.EventHexSprite);
+            // The event comes from the engine that the control listens to.
+            Selected?.Invoke(_engine!.CombatMap.Selection.EventHexSprite);
         }
         catch (Exception error)
         {
@@ -223,7 +221,8 @@ public sealed class CombatMapControl : Component
     {
         try
         {
-            Deselected?.Invoke(_engine.CombatMap.Selection.EventHexSprite);
+            // The event comes from the engine that the control listens to.
+            Deselected?.Invoke(_engine!.CombatMap.Selection.EventHexSprite);
         }
         catch (Exception error)
         {
@@ -236,7 +235,8 @@ public sealed class CombatMapControl : Component
     {
         try
         {
-            MouseOverTargetChanged?.Invoke(_engine.CombatMap.UnitSelection.MouseOverTarget);
+            // The event comes from the engine that the control listens to.
+            MouseOverTargetChanged?.Invoke(_engine!.CombatMap.UnitSelection.MouseOverTarget);
         }
         catch (Exception error)
         {
@@ -251,7 +251,8 @@ public sealed class CombatMapControl : Component
         {
             if (UnitChanged is not null)
             {
-                TacticalBattleUnitHexSprite? tacticalBattleUnitHexSprite = _engine.CombatMap.UnitSelection.TacticalBattleUnitHexSprite;
+                // The event comes from the engine that the control listens to.
+                TacticalBattleUnitHexSprite? tacticalBattleUnitHexSprite = _engine!.CombatMap.UnitSelection.TacticalBattleUnitHexSprite;
                 UnitChanged(tacticalBattleUnitHexSprite);
             }
         }
@@ -266,7 +267,8 @@ public sealed class CombatMapControl : Component
     {
         try
         {
-            PlayerChanged?.Invoke(this, e: new PlayerEventArgs((sbyte)PlayerIdExtensions.ToOriginal(_engine.CombatMap.CurrentPlayer)));
+            // The event comes from the engine that the control listens to.
+            PlayerChanged?.Invoke(this, e: new PlayerEventArgs((sbyte)PlayerIdExtensions.ToOriginal(_engine!.CombatMap.CurrentPlayer)));
         }
         catch (Exception error)
         {
@@ -279,7 +281,8 @@ public sealed class CombatMapControl : Component
     {
         try
         {
-            SeatedPlayerChanged?.Invoke((sbyte)PlayerIdExtensions.ToOriginal(_engine.CombatMap.SeatedPlayer));
+            // The event comes from the engine that the control listens to.
+            SeatedPlayerChanged?.Invoke((sbyte)PlayerIdExtensions.ToOriginal(_engine!.CombatMap.SeatedPlayer));
         }
         catch (Exception error)
         {
@@ -332,7 +335,8 @@ public sealed class CombatMapControl : Component
         try
         {
             // { The original passes the seated player as the turn number. }
-            TurnChanged?.Invoke(PlayerIdExtensions.ToOriginal(_engine.CombatMap.SeatedPlayer));
+            // The event comes from the engine that the control listens to.
+            TurnChanged?.Invoke(PlayerIdExtensions.ToOriginal(_engine!.CombatMap.SeatedPlayer));
         }
         catch (Exception error)
         {

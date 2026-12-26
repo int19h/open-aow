@@ -1,5 +1,3 @@
-#nullable enable
-
 using System.Globalization;
 using Aow.Formats;
 using Aow.Formats.Tree;
@@ -115,9 +113,6 @@ internal static class CountDomain
     }
 
     internal static int AddByte(int value, int other) => FitByte((long)value + other);
-
-    internal static int SignExtendedByte(long stored)
-        => unchecked((sbyte)(byte)stored);
 
     internal static string Range(int minimum, int maximum)
         => minimum.ToString(CultureInfo.InvariantCulture) + " to " + maximum.ToString(CultureInfo.InvariantCulture);

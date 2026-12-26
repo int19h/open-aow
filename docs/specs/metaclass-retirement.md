@@ -223,9 +223,9 @@ waits for all.
 - Hot paths. `_hexSpriteList[i].ClassType.ClassID()` in `HSEngine.FieldSprites.cs:331` and the field scans
   at `HSEngine.cs:309` and `343` trade a virtual call for a cached field read. Evidence: the pacing
   layer and the frame fixtures, with the cache in place from 9.4-2.
-- Descriptor identity. `UnregisterEngineClasses`, `UnregisterClasses`, `UnregisterAIGroupClasses`, the
-  sound system `Find` and `OnHSMLoaded.Remove` rely on one object per class. Evidence: the
-  identity tests of 9.4-4 and 9.4-6, and one explicit catalog registration per family type.
+- Descriptor identity. `UnregisterEngineClasses`, the sound system `Find` and `OnHSMLoaded.Remove`
+  rely on one object per class. Evidence: the identity tests of 9.4-4 and 9.4-6, and one explicit
+  catalog registration per family type.
 - Retained initializer families. Their guarded static factory is the delegate, so 9.4 never calls
   `NewInstance` on them. Evidence: 9.4-1 lists each with its delegate, and the 9.3b failure tests
   (dynamic level, sample data, `ArmyHexSprite` (Delphi `TArmyHS`)) keep passing.

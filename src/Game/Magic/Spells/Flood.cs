@@ -42,9 +42,4 @@ public class Flood : GlobalEnchantmentSpell
 
     // GlobalEnchantmentSpells.pas:1353
     public override GlobalEnchantment CreateEnchantment() => new FloodEnchantment(null, holder: CreationHolder());
-
-    // GlobalEnchantmentSpells.pas:1367
-    public void ShowAnimation(int animation, int pixelXSurface, int pixelYSurface, int surfaceDescription)
-    {
-    }
 }

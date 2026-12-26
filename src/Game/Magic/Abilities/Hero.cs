@@ -21,7 +21,6 @@ using Aow.Graphics;
 using Aow.Rtl;
 using Aow.Rtl.Host;
 using static Aow.Rtl.DelphiAssert;
-using static Aow.Rtl.DelphiRandom;
 using static Aow.Rtl.DelphiStrings;
 
 namespace Aow.Game.Magic.Abilities;
@@ -39,7 +38,7 @@ public partial class Hero : Troop, IPlayerListObserver, IEditorDropTarget
     // SetHeroResourceIndex or the load sets it before the hero is read. A reader that runs for a
     // hero without one asks HeroResourceOrNull.
     [AllowNull]
-    public HeroResource HeroResource { get => field!; set; }
+    public HeroResource HeroResource { get; set; }
     public HeroResource? HeroResourceOrNull => HeroResource;
 
     public int HeroResourceIndex { get; set; }
@@ -242,22 +241,12 @@ public partial class Hero : Troop, IPlayerListObserver, IEditorDropTarget
         bool placed;
         if (x >= 0 && y >= 0 && x < map.Width && y < map.Height)
         {
-            int player;
             StrategicMap strategicMap = GetEngine().StrategicMap;
-            if (strategicMap.Status.Contains(HexSpriteMapStatuses.Editting))
-            {
-                player = PlayerIdExtensions.ToOriginal(strategicMap.MapContainer.GetField(x, y, l).GetPlayer());
-                if (player == -1)
-                {
-                    player = PlayerIdExtensions.ToOriginal(GetEngine().StrategicMap.EditorPlayer);
-                }
-            }
-            else
-            {
-                player = -1;
-            }
+            PlayerId? player = strategicMap.Status.Contains(HexSpriteMapStatuses.Editting)
+                ? strategicMap.MapContainer.GetField(x, y, l).GetPlayer() ?? GetEngine().StrategicMap.EditorPlayer
+                : null;
 
-            placed = Place(x, y, l, player: PlayerId.FromOriginal((sbyte)player), mode: UnitPlaceModes.None) is not null;
+            placed = Place(x, y, l, player, mode: UnitPlaceModes.None) is not null;
         }
         else
         {
@@ -885,11 +874,11 @@ public partial class Hero : Troop, IPlayerListObserver, IEditorDropTarget
                 if ((!GetAbilityEnabled(AbilityId.Resurrected) || player != _deathPlayer) && (Group is null || Group.GroupClass.Behavior != GroupBehavior.Refuge))
                 {
                     int chance = playerLocal.GetHeroJoinChance(GetLevel());
-                    int seed = RandSeed;
+                    int seed = GetEngine().Random.Seed;
                     StrategicMap strategicMap = GetEngine().StrategicMap;
-                    RandSeed = (strategicMap.InitialRandomSeed + strategicMap.Day + (UnitId * 16)) & 0b1111_1111_1000;
-                    result = Random(100) < chance;
-                    RandSeed = seed;
+                    GetEngine().Random.Seed = (strategicMap.InitialRandomSeed + strategicMap.Day + (UnitId * 16)) & 0b1111_1111_1000;
+                    result = GetEngine().Random.Next(100) < chance;
+                    GetEngine().Random.Seed = seed;
                 }
                 else
                 {
@@ -951,8 +940,13 @@ public partial class Hero : Troop, IPlayerListObserver, IEditorDropTarget
                 }
             }
 
-            _deathDay = GetEngine().StrategicMap.Players.GetPlayers(Player).Day;
-            _deathPlayer = Player;
+            // A death that failed runs again (deviations.md section 260), and the hero can have lost its player by then.
+            if (Player is not null || GateSwitches.EmulateOriginalBugs)
+            {
+                _deathDay = GetEngine().StrategicMap.Players.GetPlayers(Player).Day;
+                _deathPlayer = Player;
+            }
+
             // Retire before Troop.Killed when no battle unit holds this hero.
             // Its virtual SetPlayer detaches a Leader through SetOwner.
             // RetireForLeavePlay also drops the AI group before the retire.
@@ -1035,9 +1029,16 @@ public partial class Hero : Troop, IPlayerListObserver, IEditorDropTarget
             if (hero is not null)
             {
                 int id = UnitId;
-                Mode |= HeroModes.UpdatingFromLibrary;
-                Assign(hero, engine: GetEngine());
-                Mode &= ~HeroModes.UpdatingFromLibrary;
+                UpdateFromLibraryBegin();
+                try
+                {
+                    Assign(hero, engine: GetEngine());
+                }
+                finally
+                {
+                    UpdateFromLibraryEnd();
+                }
+
                 UnitId = id;
                 Changed();
             }
@@ -1072,17 +1073,17 @@ public partial class Hero : Troop, IPlayerListObserver, IEditorDropTarget
     {
         StrategicMap strategicMap = GetEngine().StrategicMap;
         int i = strategicMap.Players.Count;
-        sbyte result = -1;
-        while (i != 1 && result == -1)
+        PlayerId? result = null;
+        while (i != 1 && result is null)
         {
             i -= 1;
             if (strategicMap.Players.GetPlayers(i).EmergingHeroId == UnitId)
             {
-                result = (sbyte)i;
+                result = PlayerId.FromInt32(i);
             }
         }
 
-        return PlayerId.FromOriginal(result);
+        return result;
     }
 
     // Hero.PAS:875
@@ -1107,10 +1108,15 @@ public partial class Hero : Troop, IPlayerListObserver, IEditorDropTarget
         int otherGroupId = hero.GroupId;
         hero.GroupId = 0;
         GroupId = 0;
-        bool result = hero.Compare(this, engine: GetEngine());
-        hero.GroupId = otherGroupId;
-        GroupId = groupId;
-        return result;
+        try
+        {
+            return hero.Compare(this, engine: GetEngine());
+        }
+        finally
+        {
+            hero.GroupId = otherGroupId;
+            GroupId = groupId;
+        }
     }
 
     // Hero.PAS:1006
@@ -1139,9 +1145,8 @@ public partial class Hero : Troop, IPlayerListObserver, IEditorDropTarget
         {
             int result = 30;
             StrategicMap? strategicMap = FindEngine()?.StrategicMapOrNull;
-            if (strategicMap is not null && strategicMap.CampaignSettings is not null && strategicMap.CampaignSettings.HeroLevelMax > 0)
+            if (strategicMap is not null && strategicMap.CampaignSettings?.HeroLevelMax is { } maximum and > 0)
             {
-                int maximum = strategicMap.CampaignSettings.HeroLevelMax;
                 if (maximum < result)
                 {
                     return maximum;
@@ -1480,8 +1485,8 @@ public partial class Hero : Troop, IPlayerListObserver, IEditorDropTarget
 
             if (choices.Count != 0)
             {
-                RandSeed = GetEngine().StrategicMap.Random(16777215);
-                int index = choices.PickWeightedIndex(weight: option => option.Weight, bonus: 0);
+                GetEngine().Random.Seed = GetEngine().StrategicMap.Random(16777215);
+                int index = choices.PickWeightedIndex(weight: option => option.Weight, bonus: 0, generator: GetEngine().Random);
                 UpgradeOption choice = choices[index];
                 switch (choice.Kind)
                 {
@@ -1536,7 +1541,7 @@ public partial class Hero : Troop, IPlayerListObserver, IEditorDropTarget
         int x = coordinate42.X;
         int y = coordinate42.Y;
         int l = coordinate42.MapLevel;
-        if (Player != PlayerId.Independent && x != -1)
+        if (Player != PlayerId.Independent && coordinate42.IsPlaced)
         {
             UpgradePending = false;
             int level = GetLevel();
@@ -1735,7 +1740,7 @@ public partial class Hero : Troop, IPlayerListObserver, IEditorDropTarget
         Item? item = GetEngine().StrategicMap.ItemControl.FindItem(itemId);
         if (item is not null)
         {
-            return item.CanUse(this, ref reason);
+            return item.CanUse(this).IsAllowedElse(ref reason);
         }
         else
         {

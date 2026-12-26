@@ -1,4 +1,3 @@
-#nullable disable warnings
 using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
@@ -100,7 +99,7 @@ public abstract class PersistCorpusTests(ITestOutputHelper output)
     [CorpusFact]
     public void CorpusInstancesMatchTheConverter()
     {
-        IDisposable previousScope = EngineFixture.UseMap(StrategicMap.Current);
+        IDisposable previousScope = EngineFixture.UseMap(EngineFixture.Engine.StrategicMapOrNull);
         StrategicMap map = new(null, holder: EngineFixture.Engine)
         {
             Status = HexSpriteMapStatuses.Destroying
@@ -143,11 +142,8 @@ public abstract class PersistCorpusTests(ITestOutputHelper output)
                 }
 
                 ImportResult imported = GameFiles.Import(bytes, found.Profile, found.Kind, fileName: relative);
-                Assert.Equal(OwnFormat.CurrentVersion, ((JsonInteger)imported.Document["$version"]).Value);
-                JsonObject? root = (JsonObject?)imported.Document["root"];
-                SchemaClass classValue = found.Profile.RootHasClass
-                    ? schema.Get(((JsonString)root["$class"]).Value)
-                    : schema.Get(found.Profile.RootFamily);
+                Assert.Equal(OwnFormat.CurrentVersion, ((JsonInteger)imported.Document["$version"]!).Value);
+                (ObjectNode root, SchemaClass classValue) = RootOf(imported.Document, family: found.Profile.RootFamily, engine: found.Profile.Engine, schema);
                 Walk(root, classValue, found.Profile.Engine, file: relative, schema, factory, counts);
             }
             foreach ((string relative, string rootClass, string engine) in s_gameSetFiles)
@@ -167,7 +163,8 @@ public abstract class PersistCorpusTests(ITestOutputHelper output)
                 byte[] bytes = File.ReadAllBytes(path);
                 WrittenObjectProfile profile = new("pfs", kinds: ["pfs"], rootClass, engine);
                 ImportResult imported = GameFiles.Import(bytes[4..^4], profile, kind: "pfs", fileName: relative);
-                Walk((JsonObject?)imported.Document["root"], classValue: schema.Get(rootClass), engine, file: relative, schema, factory, counts);
+                (ObjectNode root, SchemaClass classValue) = RootOf(imported.Document, family: rootClass, engine, schema);
+                Walk(root, classValue, engine, file: relative, schema, factory, counts);
             }
             SortedSet<string> printed = [with(StringComparer.Ordinal)];
             foreach (KeyValuePair<string, int> pair in counts)
@@ -256,13 +253,35 @@ public abstract class PersistCorpusTests(ITestOutputHelper output)
         return list;
     }
 
-    private static void Walk(JsonObject? objectValue, SchemaClass classValue, string engine, string file, FormatSchema schema, EnginePersistableFactory factory, Dictionary<string, int> counts)
+    // The walk goes over the tree of the document, so every object is one that an image can hold.
+    private static (ObjectNode Root, SchemaClass Class) RootOf(JsonObject document, string family, string engine, FormatSchema schema)
     {
+        JsonObject stored = (JsonObject)document["root"]!;
+        SchemaClass classValue = schema.Get(stored["$class"] is JsonString name ? name.Value : family);
+        JsonObject body = new();
+        body.Members.AddRange(stored.Members.Where(static member => member.Name != "$class"));
+        return (DocumentBackend.Read(body, classValue, schema, engine), classValue);
+    }
+
+    private static ObjectNode WithoutPlace(ObjectNode item)
+    {
+        ObjectNode node = new(null, slot: null);
+        foreach ((string name, TreeValue value) in item.Members)
+        {
+            node.Add(name, value);
+        }
+
+        return node;
+    }
+
+    private static void Walk(ObjectNode item, SchemaClass classValue, string engine, string file, FormatSchema schema, EnginePersistableFactory factory, Dictionary<string, int> counts)
+    {
+        ObjectNode objectValue = WithoutPlace(item);
         if (IsMapLevel(classValue))
         {
             ProveLevel(objectValue, classValue, engine, file, schema);
         }
-        else if (classValue.Name != "MapField" && s_engineTypes.TryGetValue(classValue.Name, out Type type) && EngineObject.TreePersistenceRefusal(type) is null)
+        else if (classValue.Name != "MapField" && s_engineTypes.TryGetValue(classValue.Name, out Type? type) && EngineObject.TreePersistenceRefusal(type) is null)
         {
             _ = counts.TryGetValue(classValue.Name, out int seen);
             counts[classValue.Name] = seen + 1;
@@ -274,73 +293,61 @@ public abstract class PersistCorpusTests(ITestOutputHelper output)
         }
         foreach (SchemaProperty prop in classValue.Properties)
         {
-            JsonMember? member = objectValue.Find(prop.Name);
-            if (member is null)
+            if (objectValue.Find(prop.Name) is { } value)
             {
-                continue;
+                Visit(classValue, prop, value, engine, file, schema, factory, counts);
             }
-
-            if (prop.IsDynamic)
-            {
-                if (member.Value is JsonArray array)
-                {
-                    foreach (JsonValue item in array.Items)
-                    {
-                        Visit(classValue, prop, value: item, engine, file, schema, factory, counts);
-                    }
-                }
-
-                continue;
-            }
-            Visit(classValue, prop, member.Value, engine, file, schema, factory, counts);
         }
     }
 
-    private static void Visit(SchemaClass classValue, SchemaProperty prop, JsonValue value, string engine, string file, FormatSchema schema, EnginePersistableFactory factory, Dictionary<string, int> counts)
+    private static void Visit(SchemaClass classValue, SchemaProperty prop, TreeValue value, string engine, string file, FormatSchema schema, EnginePersistableFactory factory, Dictionary<string, int> counts)
     {
-        if (prop.Codec is FixedObjectCodec fixedObject && value is JsonObject nested)
+        switch (value)
         {
-            Walk(nested, classValue: schema.Get(fixedObject.ClassName), engine, file, schema, factory, counts);
-        }
-        else if (prop.Codec is CreatedObjectCodec && value is JsonObject created && created["$class"] is JsonString name)
-        {
-            Walk(created, classValue: schema.Get(name.Value), engine, file, schema, factory, counts);
-        }
-        else if (prop.Codec is ChildrenCodec && value is JsonArray children)
-        {
-            foreach (JsonValue item in children.Items)
-            {
-                if (item is JsonObject child && child["$class"] is JsonString childName)
+            case ObjectNode { ClassName: string name } created:
+                Walk(created, classValue: schema.Get(name), engine, file, schema, factory, counts);
+                break;
+            case ObjectNode nested when prop.Codec is FixedObjectCodec fixedObject:
+                Walk(nested, classValue: schema.Get(fixedObject.ClassName), engine, file, schema, factory, counts);
+                break;
+            case SlotListNode slots:
+                foreach (SlotEntry entry in slots.Entries)
                 {
-                    Walk(child, classValue: schema.Get(childName.Value), engine, file, schema, factory, counts);
+                    Visit(classValue, prop, value: entry.Value, engine, file, schema, factory, counts);
                 }
-            }
-        }
-        else if (prop.Codec is MapFieldsCodec && value is JsonArray rows)
-        {
-            SchemaClass field = schema.Get(classValue.FieldClass ?? "MapField");
-            foreach (JsonValue row in rows.Items)
-            {
-                if (row is JsonArray cells)
+
+                break;
+            case SequenceNode sequence:
+                foreach (TreeValue item in sequence.Items)
                 {
-                    foreach (JsonValue cell in cells.Items)
-                    {
-                        if (cell is JsonObject fieldObject)
-                        {
-                            Walk(fieldObject, classValue: field, engine, file, schema, factory, counts);
-                        }
-                    }
+                    Visit(classValue, prop, value: item, engine, file, schema, factory, counts);
                 }
-            }
-        }
-        else if (prop.Codec is CampaignMapCodec && value is JsonObject map && map["root"] is JsonObject campaignRoot)
-        {
-            SchemaClass campaignClass = campaignRoot["$class"] is JsonString nestedName ? schema.Get(nestedName.Value) : schema.Get("StrategicMap");
-            Walk(campaignRoot, classValue: campaignClass, engine, file, schema, factory, counts);
+
+                break;
+            case ChildListNode children:
+                foreach (ObjectNode child in children.Children)
+                {
+                    Visit(classValue, prop, value: child, engine, file, schema, factory, counts);
+                }
+
+                break;
+            case GridNode grid:
+                SchemaClass fieldClass = schema.Get(classValue.FieldClass ?? "MapField");
+                foreach (ObjectNode field in grid.Fields)
+                {
+                    Walk(field, classValue: fieldClass, engine, file, schema, factory, counts);
+                }
+
+                break;
+            case NestedDocumentNode map:
+                Walk(map.Root, classValue: schema.Get(map.ClassName), engine, file, schema, factory, counts);
+                break;
+            default:
+                break;
         }
     }
 
-    private static bool Prove(JsonObject? objectValue, SchemaClass classValue, string engine, string file, FormatSchema schema, EnginePersistableFactory factory)
+    private static bool Prove(ObjectNode objectValue, SchemaClass classValue, string engine, string file, FormatSchema schema, EnginePersistableFactory factory)
     {
         // MapContainer.ReadWrite makes its owner's map hold it, so a blank container with no map
         // cannot load. Its levels are proved on the direct path, and a constructed test proves it.
@@ -352,10 +359,10 @@ public abstract class PersistCorpusTests(ITestOutputHelper output)
 
         try
         {
-            byte[] image = PilotImage.Encode(objectValue, className: classValue.Name, engine);
+            byte[] image = OriginalBackend.Write(objectValue, classValue, schema, engine);
             // An image sequence draws its frame index from the picture generator when it loads, so every
             // load of the instance starts from the same game seed and the same picture seed.
-            int seed = DelphiRandom.RandSeed;
+            int seed = EngineFixture.Engine.Random.Seed;
             EngineObject loaded = Blank(classValue.Name);
             try
             {
@@ -480,10 +487,10 @@ public abstract class PersistCorpusTests(ITestOutputHelper output)
 
     private static bool IsMapLevel(SchemaClass classValue) => classValue.Properties.Any(prop => prop.Codec is MapFieldsCodec);
 
-    private static void ProveLevel(JsonObject? level, SchemaClass classValue, string engine, string file, FormatSchema schema)
+    private static void ProveLevel(ObjectNode level, SchemaClass classValue, string engine, string file, FormatSchema schema)
     {
         string label = $"{file} {classValue.Name}";
-        byte[] image = PilotImage.Encode(level, className: classValue.Name, engine);
+        byte[] image = OriginalBackend.Write(level, classValue, schema, engine);
         ObjectNode tree;
         byte[] direct;
         try
@@ -502,7 +509,7 @@ public abstract class PersistCorpusTests(ITestOutputHelper output)
         EqualBytes(direct, PilotImage.Encode(expected, className: classValue.Name, engine), label: $"{label} direct canonical");
         EqualJson(expected, DocumentBackend.Write(tree, classValue, schema, engine), label: $"{label} direct document");
         EqualBytes(direct, OriginalBackend.Write(DocumentBackend.Read(expected, classValue, schema, engine), classValue, schema, engine), label: $"{label} direct document read");
-        GridNode? grid = (GridNode?)tree.Find("Fields");
+        GridNode grid = (GridNode)tree.Find("Fields")!;
         long sprites = 0;
         foreach (ObjectNode field in grid.Fields)
         {
@@ -638,12 +645,12 @@ public abstract class PersistCorpusTests(ITestOutputHelper output)
         }
 
         string name = message[prefix.Length..nameEnd];
-        return s_engineTypes.TryGetValue(name, out Type type) && EngineObject.TreePersistenceRefusal(type) == message;
+        return s_engineTypes.TryGetValue(name, out Type? type) && EngineObject.TreePersistenceRefusal(type) == message;
     }
 
     private static void Release(EngineObject objectValue)
     {
-        IDisposable previousScope = EngineFixture.UseMap(StrategicMap.Current);
+        IDisposable previousScope = EngineFixture.UseMap(EngineFixture.Engine.StrategicMapOrNull);
         EngineFixture.SetMap(s_reaper);
         try
         {
@@ -787,7 +794,7 @@ public abstract class PersistCorpusTests(ITestOutputHelper output)
 
     private static void BeginLoad(int seed)
     {
-        DelphiRandom.RandSeed = seed;
+        EngineFixture.Engine.Random.Seed = seed;
         PresentationRandom.SetSeed(seed, emulate: false);
     }
 
@@ -837,7 +844,7 @@ public abstract class PersistCorpusTests(ITestOutputHelper output)
 
         foreach (string name in TestData.PlayedSaveNames)
         {
-            string path = TestData.Save(name);
+            string? path = TestData.Save(name);
             if (path is null || !File.Exists(path))
             {
                 continue;
@@ -856,7 +863,7 @@ public abstract class PersistCorpusTests(ITestOutputHelper output)
 
         foreach (string pattern in s_patterns)
         {
-            string directory = Path.Combine(root, Path.GetDirectoryName(pattern));
+            string directory = Path.Combine(root, Path.GetDirectoryName(pattern)!);
             if (!Directory.Exists(directory))
             {
                 continue;

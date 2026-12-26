@@ -83,20 +83,6 @@ public sealed partial class CombatData : EngineObject
     // The caller holds the guard that admits only the named kind, so the cast never fails there.
     public T GetObjects<T>(int index) where T : CombatObject => (T)GetObjects(index);
 
-    // Combat2.pas:246
-    public int IndexOfId(int id)
-    {
-        for (int result = CombatObjects.Count - 1; result >= 0; result--)
-        {
-            if (CombatObjects.GetChild<CombatObject>(result).Id == id)
-            {
-                return result;
-            }
-        }
-
-        return -1;
-    }
-
     // Combat2.pas:253
     public CombatObject? FindId(int id)
     {

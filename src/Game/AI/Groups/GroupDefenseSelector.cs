@@ -122,15 +122,13 @@ public sealed class GroupDefenseSelector : IDisposable
             if (mapField is not null && mapField.GetPlayer() == group.Player)
             {
                 candidates.Clear();
-                mapField.GetDefenseRequirements(group.Player, requirements: out strengths);
+                strengths = mapField.GetDefenseRequirements(group.Player);
                 Array10<int> openedStrengths = strengths.DamageStrengths;
                 if (!EnoughStrength(openedStrengths))
                 {
                     UpdateDefenseLocation(mapField);
                     _ = GetDefenders(group.Player, walk.X.TruncateToSByte(), walk.Y.TruncateToSByte(), mapLevel, units: candidates);
-                    s_defenseSortGroupId = group.GroupId;
-                    s_defenseSortUnits = units;
-                    candidates.SortChildren<Troop>(CompareDefenseUnits);
+                    candidates.SortChildren<Troop>((firstTroop, secondTroop) => CompareDefenseUnits(firstTroop, secondTroop, sortedGroupId: group.GroupId, listedUnits: units));
                     index = 0;
                     Troop? troop;
                     DamageType damageType;
@@ -213,22 +211,21 @@ public sealed class GroupDefenseSelector : IDisposable
         return result;
     }
 
-    private static int s_defenseSortGroupId;
-    private static UnitUserList? s_defenseSortUnits;
-
-    private static int CompareDefenseUnits(Troop firstTroop, Troop secondTroop)
+    // The order the selection of one group takes. Among the units of that group a listed unit comes after
+    // one that is not listed.
+    private static int CompareDefenseUnits(Troop firstTroop, Troop secondTroop, int sortedGroupId, UnitUserList? listedUnits)
     {
         // GetDefenders lists only units of AI groups.
         int comparison = firstTroop.Group!.RecruitmentPriority - secondTroop.Group!.RecruitmentPriority;
         if (comparison == 0)
         {
             comparison = firstTroop.GroupId - secondTroop.GroupId;
-            if (comparison == 0 && firstTroop.GroupId == s_defenseSortGroupId)
+            if (comparison == 0 && firstTroop.GroupId == sortedGroupId)
             {
-                if (s_defenseSortUnits is not null)
+                if (listedUnits is not null)
                 {
-                    bool isFirstListed = s_defenseSortUnits.IndexOfChild(firstTroop) != -1;
-                    bool isSecondListed = s_defenseSortUnits.IndexOfChild(secondTroop) != -1;
+                    bool isFirstListed = listedUnits.IndexOfChild(firstTroop) != -1;
+                    bool isSecondListed = listedUnits.IndexOfChild(secondTroop) != -1;
                     if (isFirstListed && !isSecondListed)
                     {
                         comparison = 1;

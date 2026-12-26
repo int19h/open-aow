@@ -5,10 +5,8 @@ using Aow.Engine.Collections;
 using Aow.Engine.Nodes;
 using Aow.Formats.Tree;
 using Aow.Game.AI.Groups;
-using Aow.Game.Combat;
 using Aow.Game.Magic.Abilities;
 using Aow.Game.Session;
-using Aow.Game.Units;
 using Aow.Game.World.Map;
 using Aow.Game.World.Movement;
 using Aow.Rtl;
@@ -31,7 +29,7 @@ public sealed partial class AIPlayerControl : EngineObject, IMapRelease
     // The constructor makes it. Only a disposed control has none, and a reader that asks for that state reads the
     // nullable twin.
     [AllowNull]
-    public AIPlayerActionList Actions { get => field!; private set; }
+    public AIPlayerActionList Actions { get; private set; }
     public AIPlayerActionList? ActionsOrNull => Actions;
 
     private AIPlayerAction? _action;
@@ -41,7 +39,7 @@ public sealed partial class AIPlayerControl : EngineObject, IMapRelease
     // The constructor makes it. Only a disposed control has none, and a reader that asks for that state reads the
     // nullable twin.
     [AllowNull]
-    public AIMoveExecutor MoveExecutor { get => field!; private set; }
+    public AIMoveExecutor MoveExecutor { get; private set; }
     public AIMoveExecutor? MoveExecutorOrNull => MoveExecutor;
     public AIPlayerProcessPhase Phase { get; private set; }
 
@@ -50,27 +48,35 @@ public sealed partial class AIPlayerControl : EngineObject, IMapRelease
     // AI.pas:92
     public override void Dispose()
     {
-        Reset();
+        try
+        {
+            Reset();
+        }
+        catch (Exception error)
+        {
+            HostLog.FallbackAtCallSite(RtlHost.Logger, error: error);
+        }
+
         try
         {
             ActionsOrNull?.Dispose();
-            Actions = null;
         }
         catch (Exception error)
         {
             HostLog.FallbackAtCallSite(RtlHost.Logger, error: error);
         }
 
+        Actions = null;
         try
         {
             MoveExecutorOrNull?.Dispose();
-            MoveExecutor = null;
         }
         catch (Exception error)
         {
             HostLog.FallbackAtCallSite(RtlHost.Logger, error: error);
         }
 
+        MoveExecutor = null;
         base.Dispose();
     }
 
@@ -83,28 +89,6 @@ public sealed partial class AIPlayerControl : EngineObject, IMapRelease
 
     // AI.pas:114
     public void ReleaseMapAfterChildren() => Deactivate();
-
-    // AI.pas:120
-    public int ListAvailableTransporters(UnitList units)
-    {
-        int result = 0;
-        Player player = Player;
-        for (int i = 0, last = player.Armies.Count - 1; i <= last; i++)
-        {
-            Troop? troop = player.Armies.GetArmy(i).Transporter(255);
-            if (troop is not null)
-            {
-                AIGroup? group = troop.Group;
-                if (group is null || group.EngineClass.ClassId == TransportAIGroup.ClassId)
-                {
-                    _ = units.AddUnit(troop);
-                    result += 1;
-                }
-            }
-        }
-
-        return result;
-    }
 
     // AI.pas:143
     public int UnitIndexToPriority(int unitIndex) => RosterTables.GetUnitIndexAIPriority(unitIndex, player: Player.PlayerIndex, relation: 0, engine: GetEngine());
@@ -269,11 +253,8 @@ public sealed partial class AIPlayerControl : EngineObject, IMapRelease
             while (skirmishCount < wantedCount && units.Count != 0)
             {
                 group = GetEngine().StrategicMap.AIGroupManager.CreateGroup(Player.PlayerIndex, relation: 0, behavior: GroupBehavior.Skirmish);
-                RefCountedInitialization.HandOffAndRelease(group, handOff: () =>
-                {
-                    SkirmishCandidate bestCandidate = units[0];
-                    _ = group.AddUnit(bestCandidate.Troop);
-                });
+                SkirmishCandidate bestCandidate = units[0];
+                _ = group.AddUnit(bestCandidate.Troop);
                 skirmishCount += 1;
                 units.RemoveAt(0);
             }

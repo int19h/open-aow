@@ -1,4 +1,3 @@
-#nullable disable warnings // Enabled before the stage 1 annotations of issue 315.
 // Translated from CombatFire.pas.
 using Aow.Engine.Nodes;
 using Aow.Game.Combat;
@@ -11,9 +10,8 @@ using Aow.Game.World.Movement;
 
 namespace Aow.Game.Draw;
 
-public sealed class CombatFire(CustomNode owner) : SingleHexSprite(owner), ITurnCycle
+public sealed class CombatFire(CustomNode? owner) : SingleHexSprite(owner), ITurnCycle
 {
-
     // CombatFire.pas:80
     public new const int ClassId = 2_229_578;
 
@@ -25,7 +23,7 @@ public sealed class CombatFire(CustomNode owner) : SingleHexSprite(owner), ITurn
     // CombatFire.pas:119
     public void StartCombatTurnAfterChildren()
     {
-        if (!CombatMap.Current.Status.Contains(HexSpriteMapStatuses.Editting))
+        if (!GetEngine().CombatMap.Status.Contains(HexSpriteMapStatuses.Editting))
         {
             NewTurn();
         }
@@ -33,12 +31,6 @@ public sealed class CombatFire(CustomNode owner) : SingleHexSprite(owner), ITurn
 
     // CombatFire.pas:83
     public override int Level => 27;
-
-    // CombatFire.pas:70
-    public override bool Visible
-    {
-        set => base.Visible = value;
-    }
 
     // CombatFire.pas:86
     public override int GetShowPriority() => 1_811_939_328;
@@ -75,15 +67,9 @@ public sealed class CombatFire(CustomNode owner) : SingleHexSprite(owner), ITurn
         base.Activate();
         _xShift = PresentationRandom.Draw(10) + 11;
         _yShift = PresentationRandom.Draw(10) + 11;
-        _player = CombatMap.Current.CurrentCombatPlayer;
+        _player = GetEngine().CombatMap.CurrentCombatPlayer;
         _firstTurn = true;
     }
-
-    // CombatFire.pas:55
-    public override void Deactivate() => base.Deactivate();
-
-    // CombatFire.pas:75
-    public override void MakeVisible(VisibilityList visibilityList) => base.MakeVisible(visibilityList);
 
     // CombatFire.pas:98
     public void NewTurn()
@@ -94,11 +80,13 @@ public sealed class CombatFire(CustomNode owner) : SingleHexSprite(owner), ITurn
         }
         else
         {
-            if (CombatMap.Current.CurrentCombatPlayer == _player)
+            GameEngine engine = GetEngine();
+            CombatMap combatMap = engine.CombatMap;
+            if (combatMap.CurrentCombatPlayer == _player)
             {
                 int fireHexY = HexY;
                 int fireHexX = HexX;
-                CombatMap.Current.MapContainer.GetMapLevel(0).GetField(fireHexX, fireHexY).Visit<ICombatStrikeTarget>(static (target, visit) => target.TakeFireDamage(visit));
+                combatMap.MapContainer.GetMapLevel(0).GetField(fireHexX, fireHexY).Visit<ICombatStrikeTarget>(static (target, visit) => target.TakeFireDamage(visit));
                 int neighborHexX = default;
                 int neighborHexY = default;
                 for (int hexNumber = 1; hexNumber <= 6; hexNumber++)
@@ -107,7 +95,7 @@ public sealed class CombatFire(CustomNode owner) : SingleHexSprite(owner), ITurn
                     HexGeometry.CenterHexNumberToHex(HexX, centerHexY, hexNumber: hexNumber, ref neighborHexX, ref neighborHexY);
                     if (neighborHexX > 0 && neighborHexY > 0)
                     {
-                        EffectPaths.CreateFire(50, neighborHexX, neighborHexY, engine: GetEngine());
+                        EffectPaths.CreateFire(50, neighborHexX, neighborHexY, engine: engine);
                     }
                 }
 
@@ -124,12 +112,13 @@ public sealed class CombatFire(CustomNode owner) : SingleHexSprite(owner), ITurn
         pixelXSurface = surfaceX;
         int surfaceY = TacticalArithmetic.Subtract(pixelY, right: pixelYSurface, procedure: "TCombatFire.Show");
         pixelYSurface = surfaceY;
-        ImageSequence sequence = GamePack.Current.ImageSequences.GetImageSequence(60);
+        GameEngine engine = GetEngine();
+        ImageSequence? sequence = engine.GamePack.ImageSequences.GetImageSequence(60);
         if (sequence is not null)
         {
             do
             {
-                int imageIndex = sequence.GetFrameIndex(StrategicMap.Current.Frame, offset: FrameFixtureInputs.AnimationOffset(this));
+                int imageIndex = sequence.GetFrameIndex(engine.StrategicMap.Frame, offset: FrameFixtureInputs.AnimationOffset(this));
                 if (imageIndex != -1)
                 {
                     int sequenceY = TacticalArithmetic.Add(pixelYSurface, right: sequence.OffsetY, procedure: "TCombatFire.Show");

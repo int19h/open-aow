@@ -5,7 +5,6 @@ using Aow.Game.Magic;
 using Aow.Game.World.Map;
 using Aow.Game.World.Movement;
 using Aow.Rtl;
-using static Aow.Rtl.DelphiRandom;
 
 namespace Aow.Game.World.Hexes;
 
@@ -73,7 +72,7 @@ public partial class TerrainMapObject(CustomNode? owner) : MultiHexMapObject(own
         if (Resource.TerrainList.GetTerrain(visit.HexNumber).Value is not null)
         {
             sbyte decorationType = (sbyte)Resource.DecorationType;
-            return decorationType == -1 ? null : decorationType;
+            return decorationType == TerrainMapObjectResource.NoDecoration ? null : decorationType;
         }
 
         return null;
@@ -164,7 +163,7 @@ public partial class TerrainMapObject(CustomNode? owner) : MultiHexMapObject(own
         TerrainMapObjectResource? result;
         if (candidates.Count != 0)
         {
-            int random = Random(candidates.Count);
+            int random = Resource.GetEngine().Random.Next(candidates.Count);
             result = candidates.List[random];
         }
         else

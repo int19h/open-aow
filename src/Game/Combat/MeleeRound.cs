@@ -21,7 +21,6 @@ internal interface IMeleeStrikeHolder
 // attacker/defender damage types
 public sealed class MeleeRound(EngineObject creator) : IDisposable
 {
-
     // The node that created this round. It and the nodes it creates reach the engine through it.
     public EngineObject Creator { get; } = creator;
 
@@ -372,26 +371,6 @@ public sealed class MeleeRound(EngineObject creator) : IDisposable
             : CombatSideIndex.Attacker;
 
         CalculateStrikes(side);
-    }
-
-    // AoWAb.PAS:1739
-    public void CalculateSingleSide(CombatObject attacker, CombatObject defender)
-    {
-        Reset();
-        _attacker = attacker;
-        _defender = defender;
-        AttackerDamageTypes = CombatObject.MeleeDamageTypes(attacker);
-        _defenderDamageTypes = DamageTypes.None;
-        if (AttackerDamageTypes != DamageTypes.None && !_attacker.GetLocked())
-        {
-            _attackerStrikes = 2;
-            if (_attacker.GetAbilityEnabled(AbilityId.ExtraStrike))
-            {
-                _attackerStrikes += 1;
-            }
-        }
-
-        CalculateStrikes(CombatSideIndex.Attacker);
     }
 
     // AoWAb.PAS:1754

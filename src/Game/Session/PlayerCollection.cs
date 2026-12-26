@@ -133,12 +133,12 @@ public partial class PlayerCollection : ControlStyleNode, IChildList<Player>, IC
             {
                 for (int i = 1, last = Count - 1; i <= last; i++)
                 {
-                    if (GetPlayers(player).GetFirstDaySeen(PlayerId.FromOriginal((sbyte)i)) == -1 && GetPlayers(otherPlayer).GetFirstDaySeen(PlayerId.FromOriginal((sbyte)i)) != -1)
+                    if (GetPlayers(player).GetFirstDaySeen(PlayerId.FromOriginal((sbyte)i)) == Player.NeverSeen && GetPlayers(otherPlayer).GetFirstDaySeen(PlayerId.FromOriginal((sbyte)i)) != Player.NeverSeen)
                     {
                         GetPlayers(player).PlayerSeen(PlayerId.FromOriginal((sbyte)i));
                     }
 
-                    if (GetPlayers(otherPlayer).GetFirstDaySeen(PlayerId.FromOriginal((sbyte)i)) == -1 && GetPlayers(player).GetFirstDaySeen(PlayerId.FromOriginal((sbyte)i)) != -1)
+                    if (GetPlayers(otherPlayer).GetFirstDaySeen(PlayerId.FromOriginal((sbyte)i)) == Player.NeverSeen && GetPlayers(player).GetFirstDaySeen(PlayerId.FromOriginal((sbyte)i)) != Player.NeverSeen)
                     {
                         GetPlayers(otherPlayer).PlayerSeen(PlayerId.FromOriginal((sbyte)i));
                     }
@@ -170,23 +170,27 @@ public partial class PlayerCollection : ControlStyleNode, IChildList<Player>, IC
     }
 
     // Player.PAS:1526
-    public void BeginUpdate()
+    public HeldLock BeginUpdate()
     {
         for (int i = 0; i < Count; i++)
         {
-            GetPlayers(i)?.BeginUpdate();
+            GetPlayers(i)?.BeginUpdate().KeepRaised();
         }
+
+        return new HeldLock("players update", release: EndUpdate);
     }
 
-    // Player.PAS:1534
+    // Player.PAS:1534. Every player gives its counts back, even when the reaction of an earlier player throws.
     public void EndUpdate()
     {
+        TeardownSequence release = new();
         for (int i = 0, last = Count - 1; i <= last; i++)
         {
-            this[i].EndUpdate();
+            release.Step("player", step: this[i].EndUpdate);
         }
 
-        Update();
+        release.Step("players", step: Update);
+        release.Finish();
     }
 
     // Player.PAS:1552
@@ -277,7 +281,8 @@ public partial class PlayerCollection : ControlStyleNode, IChildList<Player>, IC
 
     // Player.PAS:1622
     // { Original uses <> Count and assumes at least the independent player exists. }
-    public int RaceToPlayer(int raceIndex) => this.FindIndex(startIndex: 1, match: player => player.PlayerRace == raceIndex);
+    // The player of a race, and null when no player has the race.
+    public PlayerId? RaceToPlayer(int raceIndex) => PlayerId.FromOriginal(this.FindIndex(startIndex: 1, match: player => player.PlayerRace == raceIndex));
 
     // Player.PAS:1636
     public void SetNumberOfPlayers(byte playerCount)

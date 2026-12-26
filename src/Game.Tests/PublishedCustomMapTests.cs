@@ -121,21 +121,11 @@ internal sealed class PublishedMapSession : IDisposable
 
     private readonly string _savedLocalizationDirectory;
 
-    private readonly StrategicMap? _savedGlobalMap;
-
-    private readonly GamePack? _savedGlobalPack;
-
-    private readonly CombatMap? _savedGlobalCombatMap;
-
     private readonly StrategicMap? _savedEngineMap;
 
     private readonly GamePack? _savedEnginePack;
 
     private readonly CombatMap? _savedEngineCombatMap;
-
-    private readonly bool _wasRandomizeSuppressed;
-
-    private readonly int _savedRandSeed;
 
     private readonly DirectoryInfo _userDirectory;
 
@@ -159,14 +149,9 @@ internal sealed class PublishedMapSession : IDisposable
         _savedImagePath = ImageLibraries.BaseImageLibraryPath;
         _savedSoundPath = AudioHost.BaseSoundEnginePath;
         _savedLocalizationDirectory = LocalizationRuntime.StartupDirectory;
-        _savedGlobalMap = EngineFixture.GlobalMap;
-        _savedGlobalPack = EngineFixture.GlobalPack;
-        _savedGlobalCombatMap = EngineFixture.GlobalCombatMap;
         _savedEngineMap = EngineFixture.Engine.StrategicMap;
         _savedEnginePack = EngineFixture.Engine.GamePack;
         _savedEngineCombatMap = EngineFixture.Engine.CombatMap;
-        _wasRandomizeSuppressed = DelphiRandom.SuppressRandomize;
-        _savedRandSeed = DelphiRandom.RandSeed;
         _userDirectory = Directory.CreateTempSubdirectory("openaow-published-");
         _surveyLogs = LoggerFactory.Create(builder => builder.AddProvider(new ContentSurveyWarnings(mapName)));
         _surveyScope = RtlHost.IsolateLoggerFactory(_surveyLogs);
@@ -281,8 +266,6 @@ internal sealed class PublishedMapSession : IDisposable
             }
             finally
             {
-                DelphiRandom.SuppressRandomize = _wasRandomizeSuppressed;
-                DelphiRandom.RandSeed = _savedRandSeed;
                 Directory.SetCurrentDirectory(_savedCurrentDirectory);
                 RtlHost.Files = _savedFiles;
                 LegacyApplication.Application.ExeName = _savedExeName;
@@ -290,11 +273,8 @@ internal sealed class PublishedMapSession : IDisposable
                 AudioHost.BaseSoundEnginePath = _savedSoundPath;
                 LocalizationRuntime.StartupDirectory = _savedLocalizationDirectory;
                 EngineFixture.Engine.StrategicMap = _savedEngineMap;
-                StrategicMap.Current = _savedGlobalMap;
                 EngineFixture.Engine.GamePack = _savedEnginePack;
-                GamePack.Current = _savedGlobalPack;
                 EngineFixture.Engine.CombatMap = _savedEngineCombatMap;
-                CombatMap.Current = _savedGlobalCombatMap;
             }
         }
     }

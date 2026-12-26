@@ -1,15 +1,17 @@
 // Translated from AoWE.pas.
-using System.Globalization;
-using Aow.Engine;
 using Aow.Engine.Nodes;
 using Aow.Game.AI.Groups;
 using Aow.Game.Magic.Abilities;
 
 namespace Aow.Game.AI;
 
-// children
-public class AIRecruitmentGroupList(CustomNode? owner) : ReferenceNode(owner), IChildList<AIRecruitmentGroup>
+// The list names its entries and does not own them. It holds the group of each entry, so a group that loses its last
+// unit stays in play while an entry of a list names it.
+public class AIRecruitmentGroupList(CustomNode? owner) : OwningNode(owner), IChildList<AIRecruitmentGroup>
 {
+    // One hold for each entry. Two holds of one group are alike, so the entry finds its hold by the group.
+    private readonly List<AIGroupHold> _holds = [];
+
     // The child in slot index, read as the original reads the list, without a range check.
     // AcceptsChild admits only an AIRecruitmentGroup, so the cast never fails.
     public AIRecruitmentGroup this[int index] => Groups[index];
@@ -18,34 +20,35 @@ public class AIRecruitmentGroupList(CustomNode? owner) : ReferenceNode(owner), I
 
     int IChildSink<AIRecruitmentGroup>.AddChild(AIRecruitmentGroup child) => AddChild(child);
 
+    public override int AddChild(EngineObject? child)
+    {
+        int index = base.AddChild(child);
+        _holds.Add(((AIRecruitmentGroup)child!).Group.Hold());
+        return index;
+    }
+
+    public override int RemoveChild(EngineObject? child)
+    {
+        int index = base.RemoveChild(child);
+        if (index != -1)
+        {
+            AIGroup group = ((AIRecruitmentGroup)child!).Group;
+            AIGroupHold hold = _holds.Find(candidate => candidate.Group == group)!;
+            _ = _holds.Remove(hold);
+            hold.Dispose();
+        }
+
+        return index;
+    }
+
     /// <summary>The recruitment groups of this list, in their stored order.</summary>
     public AIRecruitmentGroupCollection Groups => new(this);
 
     // AIGroup.pas:800
     public AIRecruitmentGroup GetRecruitmentGroups(int index) => Groups.GetRecruitmentGroups(index);
 
-    // AIGroup.pas:811
-    public void SortOnMovePoints() => Groups.SortOnMovePoints();
-
-    // AIGroup.pas:816
-    public void OutputDebugInfo()
-    {
-        for (int i = 0, last = Count - 1; i <= last; i++)
-        {
-            AIRecruitmentGroup group = GetRecruitmentGroups(i);
-            string text = $"{group.Group.GetType().Name}(ID:{group.Group.GroupId.ToString(CultureInfo.InvariantCulture)})";
-            text = $"{text}/Loc:({group.Location.X.ToString(CultureInfo.InvariantCulture)},{group.Location.Y.ToString(CultureInfo.InvariantCulture)},{group.Location.MapLevel.ToString(CultureInfo.InvariantCulture)})";
-            text = $"{text}/MP:{group.MovePoints.ToString(CultureInfo.InvariantCulture)}";
-            text = $"{text}/MPBFS:{group.PathStrength.ToString(CultureInfo.InvariantCulture)}";
-            GetEngine().OutputDebugMessage(DebugChannel.AI, S: text);
-        }
-    }
-
     // AIGroup.pas:834
     public void Add(AIRecruitmentGroup group) => AddChild(group);
-
-    // AIGroup.pas:839
-    public void Delete(int index) => RemoveChild(GetRecruitmentGroups(index));
 
     // AIGroup.pas:844
     public bool Validate(AIGroupControl control)
@@ -63,9 +66,6 @@ public class AIRecruitmentGroupList(CustomNode? owner) : ReferenceNode(owner), I
 
         return result;
     }
-
-    // AIGroup.pas:861
-    public bool UnitExists(Troop troop) => Groups.UnitExists(troop);
 
     // AIGroup.pas:874
     public AIRecruitmentGroup? FindUnit(Troop troop) => Groups.FindUnit(troop);

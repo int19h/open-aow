@@ -1,4 +1,3 @@
-#nullable enable
 using Aow.Game.Draw.Images;
 
 using Aow.Rtl;
@@ -25,7 +24,6 @@ public sealed class LayoutSession
     private readonly Dictionary<string, List<Fixup>> _applied = [with(HostNameComparer.OrdinalIgnoreCase)];
     private readonly List<Fixup> _pending = [];
 
-    public static LayoutSession Default { get; } = new();
     public bool FireCreateEvents { get; init; } = true;
     public IReadOnlyDictionary<string, Component> Modules => _modules;
     public int PendingFixups => _pending.Count;

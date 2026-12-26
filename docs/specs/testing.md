@@ -252,7 +252,7 @@ the add, the 0-based add clock (`addIndex`), the round and day at first executio
 the stored class and the event's own-format document node, written through the document backend
 with the token counter back at -1, the value of an added event. `addFrames` counts completed
 `TokenExecutor.Process` frames at the current `(day, tokenCounter, addIndex, round)` place
-(synced on `TokenExecutor.ProcessStarting` and advanced on `TokenExecutor.ProcessCompleted`),
+(synced on `GameEngine.Hooks.ProcessStarting` and advanced on `ProcessCompleted`),
 replacing the former PBEM readiness check on replay without changing normal-run behavior or adding
 fields to `TokenExecutor`. Recordings written before the `addDay`, `addCounter` and `addFrames`
 fields were added fail to parse and do not replay. A marker line in the same order names each host
@@ -292,13 +292,13 @@ fails names its first event that differs from the trace of a passing baseline ru
 `--replay-step <n>` for a merged PBEM file and optional `--resume-segment <segment-start.json>`
 for segment replay), the headless host attaches a `TokenInjector`
 (`src/Game/Recording`) that schedules `outsideStream` host actions and input events on the single
-add clock (`addsAtStart`/`addIndex`), counts adds through `TokenExecutor.TokenEventAdded`, re-runs
+add clock (`addsAtStart`/`addIndex`), counts adds through `GameEngine.Hooks.TokenEventAdded`, re-runs
 outside-stream host actions while skipping their covered adds, materializes and injects every
 consecutive due input (executed or unexecuted) across queues and seats in one `Step` on its
 isolated thread at its exact recorded `addIndex`, `addCounter`, `addDay` and `addFrames` (stalling
 if the add clock, token counter, day or frame offset passes the recorded place), and writes the
 replay's `events.jsonl`, `trace.jsonl` and saves. In
-`injected` mode (the default), `HeadlessHooks.SuppressAI` stops `AIExecutor.Process`, simultaneous
+`injected` mode (the default), `GameEngine.Hooks.SuppressAI` stops `AIExecutor.Process`, simultaneous
 AI token locking and `BattleAI` while letting `AIPlayerControl.Activate` run so
 `DefenseStrengthMultiplier` stays exact, and every recorded input is injected for human-only
 segments. In `live-ai` mode, AI stays on for CPU seats, AI-origin inputs stay in the schedule for
@@ -361,9 +361,8 @@ the same input give identical saves. What the recovery verified about the origin
   subtracts the start time even when it is -1, so those fields are garbage by design. `IClock` in
   the harness returns a fixed value, and the comparison still masks `$37` and `$3A`.
 - The AI budget is a counter, not wall clock. `AIExecutor.Create` sets `ptmStatic` and
-  `FProcessTime` 5000 (`AI.pas:564-565`), nothing else assigns the mode, and `RequestProcessTime`
-  and `GetProcessTimeLeft` compare against `FProcessTimeUsed`, which only `UseProcessTime` raises by
-  fixed costs. The wall-clock branch (`AI.pas:598, 962`) is dead code and stays so in the port.
+  `FProcessTime` 5000 (`AI.pas:564-565`), nothing else assigns the mode, and `GetProcessTimeLeft`
+  compares against `FProcessTimeUsed`, which only `UseProcessTime` raises by fixed costs. The wall-clock branch (`AI.pas:598, 962`) is dead code and stays so in the port.
 - Combat. With no human in a battle, `SetupCombat` falls back to `ctFast` (`MoveT.PAS:2692,
   2710-2711`), so all-CPU runs exercise fast combat only. The recovery's `--tactical` runs forced
   `ArmyCombatMoveTokenEvent._combatType` (Delphi `TArmyCombatMoveTE`) to `ctTactical` when `ExecuteCombat` starts and set

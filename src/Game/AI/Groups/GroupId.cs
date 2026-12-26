@@ -16,8 +16,3 @@ public readonly record struct GroupId(int Value) : IOptionalOriginalId<GroupId>
     public static GroupId? FromOriginal(int value) => value == NoneValue ? null : FromInt32(value);
     public override string ToString() => Value.ToString(CultureInfo.InvariantCulture);
 }
-
-public static class GroupIdExtensions
-{
-    public static int ToOriginal(this GroupId? group) => group?.Value ?? GroupId.NoneValue;
-}

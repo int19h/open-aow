@@ -1,4 +1,3 @@
-#nullable disable warnings // Enabled before the stage 1 annotations of issue 315.
 using System.Diagnostics.CodeAnalysis;
 using System.Reflection;
 using Aow.Engine.Nodes;
@@ -49,9 +48,6 @@ public sealed partial class EngineFixture : IDisposable
     internal static GameEngine Engine { get; private set; } = null!;
     internal static GamePack GamePack { get; private set; } = null!;
     internal static string Root => s_services.GameRoot;
-    internal static StrategicMap? GlobalMap => StrategicMap.Current;
-    internal static GamePack? GlobalPack => GamePack.Current;
-    internal static CombatMap? GlobalCombatMap => CombatMap.Current;
 
     private sealed class RestoreScope(Action restore) : IDisposable
     {
@@ -66,57 +62,33 @@ public sealed partial class EngineFixture : IDisposable
 
     internal static IDisposable UseMap(StrategicMap? map)
     {
-        StrategicMap? previousGlobal = StrategicMap.Current;
         StrategicMap? previousSlot = Engine.StrategicMap;
         SetMap(map);
-        return new RestoreScope(() =>
-        {
-            Engine.StrategicMap = previousSlot;
-            StrategicMap.Current = previousGlobal;
-        });
+        return new RestoreScope(() => Engine.StrategicMap = previousSlot);
     }
 
     internal static IDisposable UsePack(GamePack? pack)
     {
-        GamePack? previousGlobal = GamePack.Current;
         GamePack? previousSlot = Engine.GamePack;
         SetPack(pack);
-        return new RestoreScope(() =>
-        {
-            Engine.GamePack = previousSlot;
-            GamePack.Current = previousGlobal;
-        });
+        return new RestoreScope(() => Engine.GamePack = previousSlot);
     }
 
     internal static IDisposable UseCombatMap(CombatMap? map)
     {
-        CombatMap? previousGlobal = CombatMap.Current;
         CombatMap? previousSlot = Engine.CombatMap;
         SetCombatMap(map);
-        return new RestoreScope(() =>
-        {
-            Engine.CombatMap = previousSlot;
-            CombatMap.Current = previousGlobal;
-        });
+        return new RestoreScope(() => Engine.CombatMap = previousSlot);
     }
 
     internal static void SetMap(StrategicMap? map)
-    {
-        Engine.StrategicMap = map;
-        StrategicMap.Current = map;
-    }
+        => Engine.StrategicMap = map;
 
     internal static void SetPack(GamePack? pack)
-    {
-        Engine.GamePack = pack;
-        GamePack.Current = pack;
-    }
+        => Engine.GamePack = pack;
 
     internal static void SetCombatMap(CombatMap? map)
-    {
-        Engine.CombatMap = map;
-        CombatMap.Current = map;
-    }
+        => Engine.CombatMap = map;
 
     private static readonly Dictionary<FieldInfo, object?> s_state = [];
 
@@ -126,10 +98,6 @@ public sealed partial class EngineFixture : IDisposable
         {
             pair.Key.SetValue(Engine, pair.Value);
         }
-
-        SetPack(GamePack);
-        SetMap(Engine.StrategicMap);
-        SetCombatMap(Engine.CombatMap);
     }
 
     public EngineFixture()
@@ -137,7 +105,7 @@ public sealed partial class EngineFixture : IDisposable
         RtlHost.InstallHost(_host);
         s_services = _host;
         Engine = GameEngine.Create(null, playerInput: PlayerInput);
-        GamePack = GamePack.Current;
+        GamePack = Engine.GamePack;
         for (Type? type = Engine.GetType(); type is not null && type != typeof(object); type = type.BaseType)
         {
             foreach (FieldInfo field in type.GetFields(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly))
@@ -175,21 +143,21 @@ public sealed partial class EngineFixture : IDisposable
 
         public override EngineObject GetChild(int index) => throw AbstractErrorException.Create("Abstract Error");
 
-        public override void SetChild(int index, EngineObject child) => throw AbstractErrorException.Create("Abstract Error");
+        public override void SetChild(int index, EngineObject? child) => throw AbstractErrorException.Create("Abstract Error");
 
         public override int GetCount() => throw AbstractErrorException.Create("Abstract Error");
 
-        public override int AddChild(EngineObject child)
+        public override int AddChild(EngineObject? child)
         {
-            Members.Add(child);
+            Members.Add(child!); // No test adds null.
             return Members.Count - 1;
         }
 
-        public override int RemoveChild(EngineObject child)
+        public override int RemoveChild(EngineObject? child)
         {
             Removals++;
-            int index = Members.IndexOf(child);
-            _ = Members.Remove(child);
+            int index = Members.IndexOf(child!); // No test removes null.
+            _ = Members.Remove(child!);
             return index;
         }
     }
@@ -199,16 +167,16 @@ public sealed partial class EngineFixture : IDisposable
     {
         internal List<EngineObject> Members { get; } = [];
 
-        public override int AddChild(EngineObject child)
+        public override int AddChild(EngineObject? child)
         {
-            Members.Add(child);
+            Members.Add(child!); // No test adds null.
             return Members.Count - 1;
         }
 
-        public override int RemoveChild(EngineObject child)
+        public override int RemoveChild(EngineObject? child)
         {
-            int index = Members.IndexOf(child);
-            _ = Members.Remove(child);
+            int index = Members.IndexOf(child!); // No test removes null.
+            _ = Members.Remove(child!);
             return index;
         }
     }
@@ -225,45 +193,45 @@ public sealed partial class EngineFixture : IDisposable
     {
         public Owner Recorder => recorder;
 
-        public override int AddChild(EngineObject child) => recorder.AddChild(child);
+        public override int AddChild(EngineObject? child) => recorder.AddChild(child);
 
-        public override int RemoveChild(EngineObject child) => recorder.RemoveChild(child);
+        public override int RemoveChild(EngineObject? child) => recorder.RemoveChild(child);
     }
 
     internal sealed class LevelOwner(Owner recorder) : MapLevel(null!), IForwarder
     {
         public Owner Recorder => recorder;
 
-        public override int AddChild(EngineObject child) => recorder.AddChild(child);
+        public override int AddChild(EngineObject? child) => recorder.AddChild(child);
 
-        public override int RemoveChild(EngineObject child) => recorder.RemoveChild(child);
+        public override int RemoveChild(EngineObject? child) => recorder.RemoveChild(child);
     }
 
     internal sealed class RaceListOwner(Owner recorder) : RaceList(null!), IForwarder
     {
         public Owner Recorder => recorder;
 
-        public override int AddChild(EngineObject child) => recorder.AddChild(child);
+        public override int AddChild(EngineObject? child) => recorder.AddChild(child);
 
-        public override int RemoveChild(EngineObject child) => recorder.RemoveChild(child);
+        public override int RemoveChild(EngineObject? child) => recorder.RemoveChild(child);
     }
 
     internal sealed class QueueOwner(Owner recorder) : World.Structures.ProductionQueue(null!), IForwarder
     {
         public Owner Recorder => recorder;
 
-        public override int AddChild(EngineObject child) => recorder.AddChild(child);
+        public override int AddChild(EngineObject? child) => recorder.AddChild(child);
 
-        public override int RemoveChild(EngineObject child) => recorder.RemoveChild(child);
+        public override int RemoveChild(EngineObject? child) => recorder.RemoveChild(child);
     }
 
     internal sealed class ContainerOwner(Owner recorder) : MapContainer(null!), IForwarder
     {
         public Owner Recorder => recorder;
 
-        public override int AddChild(EngineObject child) => recorder.AddChild(child);
+        public override int AddChild(EngineObject? child) => recorder.AddChild(child);
 
-        public override int RemoveChild(EngineObject child) => recorder.RemoveChild(child);
+        public override int RemoveChild(EngineObject? child) => recorder.RemoveChild(child);
     }
 
     // Issue 158 part 3: a troop takes a unit list, an item an item list, and the children of a
@@ -272,108 +240,108 @@ public sealed partial class EngineFixture : IDisposable
     {
         public Owner Recorder => recorder;
 
-        public override int AddChild(EngineObject child) => recorder.AddChild(child);
+        public override int AddChild(EngineObject? child) => recorder.AddChild(child);
 
-        public override int RemoveChild(EngineObject child) => recorder.RemoveChild(child);
+        public override int RemoveChild(EngineObject? child) => recorder.RemoveChild(child);
     }
 
     internal sealed class ItemsOwner(Owner recorder) : Units.ItemList(null!), IForwarder
     {
         public Owner Recorder => recorder;
 
-        public override int AddChild(EngineObject child) => recorder.AddChild(child);
+        public override int AddChild(EngineObject? child) => recorder.AddChild(child);
 
-        public override int RemoveChild(EngineObject child) => recorder.RemoveChild(child);
+        public override int RemoveChild(EngineObject? child) => recorder.RemoveChild(child);
     }
 
     internal sealed class RecruitmentGroupsOwner(Owner recorder) : AI.AIRecruitmentGroupList(null!), IForwarder
     {
         public Owner Recorder => recorder;
 
-        public override int AddChild(EngineObject child) => recorder.AddChild(child);
+        public override int AddChild(EngineObject? child) => recorder.AddChild(child);
 
-        public override int RemoveChild(EngineObject child) => recorder.RemoveChild(child);
+        public override int RemoveChild(EngineObject? child) => recorder.RemoveChild(child);
     }
 
     internal sealed class ControlTargetsOwner(Owner recorder) : AI.Groups.AIGroupControlTargetList(null!), IForwarder
     {
         public Owner Recorder => recorder;
 
-        public override int AddChild(EngineObject child) => recorder.AddChild(child);
+        public override int AddChild(EngineObject? child) => recorder.AddChild(child);
 
-        public override int RemoveChild(EngineObject child) => recorder.RemoveChild(child);
+        public override int RemoveChild(EngineObject? child) => recorder.RemoveChild(child);
     }
 
     internal sealed class ProductionLocationsOwner(Owner recorder) : AI.Groups.AIGroupProductionLocationList(null!), IForwarder
     {
         public Owner Recorder => recorder;
 
-        public override int AddChild(EngineObject child) => recorder.AddChild(child);
+        public override int AddChild(EngineObject? child) => recorder.AddChild(child);
 
-        public override int RemoveChild(EngineObject child) => recorder.RemoveChild(child);
+        public override int RemoveChild(EngineObject? child) => recorder.RemoveChild(child);
     }
 
     internal sealed class UnitProductionsOwner(Owner recorder) : AI.Groups.AIGroupUnitProductionList(null!), IForwarder
     {
         public Owner Recorder => recorder;
 
-        public override int AddChild(EngineObject child) => recorder.AddChild(child);
+        public override int AddChild(EngineObject? child) => recorder.AddChild(child);
 
-        public override int RemoveChild(EngineObject child) => recorder.RemoveChild(child);
+        public override int RemoveChild(EngineObject? child) => recorder.RemoveChild(child);
     }
 
     internal sealed class CombatActionsOwner(Owner recorder) : CombatActionList(null!), IForwarder
     {
         public Owner Recorder => recorder;
 
-        public override int AddChild(EngineObject child) => recorder.AddChild(child);
+        public override int AddChild(EngineObject? child) => recorder.AddChild(child);
 
-        public override int RemoveChild(EngineObject child) => recorder.RemoveChild(child);
+        public override int RemoveChild(EngineObject? child) => recorder.RemoveChild(child);
     }
 
     internal sealed class TokenEventsOwner(Owner recorder) : Net.TokenEventReferenceList(null!), IForwarder
     {
         public Owner Recorder => recorder;
 
-        public override int AddChild(EngineObject child) => recorder.AddChild(child);
+        public override int AddChild(EngineObject? child) => recorder.AddChild(child);
 
-        public override int RemoveChild(EngineObject child) => recorder.RemoveChild(child);
+        public override int RemoveChild(EngineObject? child) => recorder.RemoveChild(child);
     }
 
     internal sealed class DiplomaticActionsOwner(Owner recorder) : DiplomaticActionList(null!), IForwarder
     {
         public Owner Recorder => recorder;
 
-        public override int AddChild(EngineObject child) => recorder.AddChild(child);
+        public override int AddChild(EngineObject? child) => recorder.AddChild(child);
 
-        public override int RemoveChild(EngineObject child) => recorder.RemoveChild(child);
+        public override int RemoveChild(EngineObject? child) => recorder.RemoveChild(child);
     }
 
     internal sealed class MoveTargetsOwner(Owner recorder) : World.Movement.MoveTargetList(null!), IForwarder
     {
         public Owner Recorder => recorder;
 
-        public override int AddChild(EngineObject child) => recorder.AddChild(child);
+        public override int AddChild(EngineObject? child) => recorder.AddChild(child);
 
-        public override int RemoveChild(EngineObject child) => recorder.RemoveChild(child);
+        public override int RemoveChild(EngineObject? child) => recorder.RemoveChild(child);
     }
 
     internal sealed class EventLogsOwner(Owner recorder) : Events.EventLogList(null!), IForwarder
     {
         public Owner Recorder => recorder;
 
-        public override int AddChild(EngineObject child) => recorder.AddChild(child);
+        public override int AddChild(EngineObject? child) => recorder.AddChild(child);
 
-        public override int RemoveChild(EngineObject child) => recorder.RemoveChild(child);
+        public override int RemoveChild(EngineObject? child) => recorder.RemoveChild(child);
     }
 
     internal sealed class PlayersOwner(Owner recorder) : PlayerCollection(null!), IForwarder
     {
         public Owner Recorder => recorder;
 
-        public override int AddChild(EngineObject child) => recorder.AddChild(child);
+        public override int AddChild(EngineObject? child) => recorder.AddChild(child);
 
-        public override int RemoveChild(EngineObject child) => recorder.RemoveChild(child);
+        public override int RemoveChild(EngineObject? child) => recorder.RemoveChild(child);
     }
 
     // A map makes its selection and visibility lists in its constructor. They stay its own
@@ -385,9 +353,9 @@ public sealed partial class EngineFixture : IDisposable
 
         public Owner Recorder { get; }
 
-        public override int AddChild(EngineObject child) => Recorder is null ? base.AddChild(child) : Recorder.AddChild(child);
+        public override int AddChild(EngineObject? child) => Recorder is null ? base.AddChild(child) : Recorder.AddChild(child);
 
-        public override int RemoveChild(EngineObject child) => Recorder is null ? base.RemoveChild(child) : Recorder.RemoveChild(child);
+        public override int RemoveChild(EngineObject? child) => Recorder is null ? base.RemoveChild(child) : Recorder.RemoveChild(child);
     }
 
     // The owner a construction test passes for the type: the recorder itself, or an owner of the
@@ -415,7 +383,7 @@ public sealed partial class EngineFixture : IDisposable
         : recorder;
 
     // Whether the owner is the recorder or an owner that forwards to it.
-    internal static bool Forwards(CustomNode owner, Owner recorder)
+    internal static bool Forwards(CustomNode? owner, Owner recorder)
         => ReferenceEquals(owner, recorder) || (owner is IForwarder { Recorder: var forwarded } && forwarded == recorder);
 
     internal static T Configure<T>(T value, Action<T> configure)

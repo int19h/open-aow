@@ -1,5 +1,4 @@
 using Aow.Engine.Nodes;
-using Aow.Game.Combat;
 using Aow.Game.Commands;
 using Aow.Game.Draw;
 using Aow.Game.Draw.Animations;

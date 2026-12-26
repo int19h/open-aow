@@ -28,9 +28,6 @@ public class SongList : EngineObject
         SongNames = [];
     }
 
-    // Sound.pas:813
-    internal void SetSongs(DelphiStringList value) => Songs.Assign(value);
-
     // Sound.pas:819
     // { Reads the song titles; a file that cannot be read is dropped from the list. }
     internal void SongsChanged(object sender) => ReadSongs(Songs, names: SongNames, reported: ref _droppedSongs, reading: ref _readingSongs);
@@ -90,9 +87,6 @@ public class SongList : EngineObject
         }
     }
 
-    // Sound.pas:794
-    public override void Dispose() => base.Dispose();
-
     // Sound.pas:832
     public void Search(string path, string ext)
     {
@@ -103,12 +97,17 @@ public class SongList : EngineObject
 
         string fullPath = AudioHost.BaseSoundEnginePath + path;
         Songs.BeginUpdate();
-        foreach (RtlFileEntry entry in Files.FindEntries($"{fullPath}*.{ext}", attributes: 0b0011_1111 & ~0b0001_0000))
+        try
         {
-            _ = Songs.Add(UpperCase(path + entry.Name));
+            foreach (RtlFileEntry entry in Files.FindEntries($"{fullPath}*.{ext}", attributes: 0b0011_1111 & ~0b0001_0000))
+            {
+                _ = Songs.Add(UpperCase(path + entry.Name));
+            }
         }
-
-        Songs.EndUpdate();
+        finally
+        {
+            Songs.EndUpdate();
+        }
     }
 
     public DelphiStringList Songs { get; }

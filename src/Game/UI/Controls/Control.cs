@@ -1,4 +1,4 @@
-#nullable disable warnings
+using System.Diagnostics.CodeAnalysis;
 using Aow.Game.Draw;
 using Aow.Game.UI.Windows;
 using Aow.Rtl;
@@ -12,7 +12,8 @@ namespace Aow.Game.UI.Controls;
 public partial class Control : UIComponent
 {
     private int _toolTipShown;
-    private BaseWindow? _window;
+    [AllowNull]
+    private BaseWindow _window;
 
     // AoWControl.pas:46
     public Control(Component? owner) : base(owner)
@@ -20,9 +21,6 @@ public partial class Control : UIComponent
         ToolTipText = [];
         CaptureInput = true;
     }
-
-    // AoWControl.pas:53
-    public override void Dispose() => base.Dispose();
 
     // AoWControl.pas:84
     // { Update counts the tool tip delay and shows or hides the tool tip, and asks the owner to redraw
@@ -59,7 +57,8 @@ public partial class Control : UIComponent
                             }
                         }
 
-                        if (ToolTip.ToolTipDelay > ToolTipCount)
+                        // The block runs only with a tool tip, tested above.
+                        if (ToolTip!.ToolTipDelay > ToolTipCount)
                         {
                             ToolTipCount += 1;
                         }
@@ -99,7 +98,8 @@ public partial class Control : UIComponent
 
                 if (OldRectangle.Width > 0 && OldRectangle.Height > 0 && (OldRectangle.Left != WinLeft || OldRectangle.Top != WinTop || OldRectangle.Width != WinWidth || OldRectangle.Height != WinHeight))
                 {
-                    r = OwnerComponent.OwnerComponent.OwnerComponent is null
+                    // The owner is a window or a panel of one, so it has an owner itself.
+                    r = OwnerComponent!.OwnerComponent!.OwnerComponent is null
                         ? new Rect(OldRectangle.Left, OldRectangle.Top, OldRectangle.Left + OldRectangle.Width - 1, OldRectangle.Top + OldRectangle.Height - 1)
                         : new Rect(OwnerComponent.WindowRelativeLeft + OldRectangle.Left, OwnerComponent.WindowRelativeTop + OldRectangle.Top, OwnerComponent.WindowRelativeLeft + OldRectangle.Left + OldRectangle.Width - 1, OwnerComponent.WindowRelativeTop + OldRectangle.Top + OldRectangle.Height - 1);
 
@@ -110,7 +110,8 @@ public partial class Control : UIComponent
                 {
                     if (Masked && !IsDrawn)
                     {
-                        r = OwnerComponent.OwnerComponent.OwnerComponent is null
+                        // The owner is a window or a panel of one, so it has an owner itself.
+                        r = OwnerComponent!.OwnerComponent!.OwnerComponent is null
                             ? new Rect(WinLeft, WinTop, WinLeft + WinWidth - 1, WinTop + WinHeight - 1)
                             : new Rect(OwnerComponent.WindowRelativeLeft + WinLeft, OwnerComponent.WindowRelativeTop + WinTop, OwnerComponent.WindowRelativeLeft + WinLeft + WinWidth - 1, OwnerComponent.WindowRelativeTop + WinTop + WinHeight - 1);
 
@@ -120,7 +121,8 @@ public partial class Control : UIComponent
 
                 if (!IsDrawn)
                 {
-                    r = OwnerComponent.OwnerComponent.OwnerComponent is null
+                    // The owner is a window or a panel of one, so it has an owner itself.
+                    r = OwnerComponent!.OwnerComponent!.OwnerComponent is null
                         ? new Rect(WinLeft, WinTop, WinLeft + WinWidth - 1, WinTop + WinHeight - 1)
                         : new Rect(OwnerComponent.WindowRelativeLeft + WinLeft, OwnerComponent.WindowRelativeTop + WinTop, OwnerComponent.WindowRelativeLeft + WinLeft + WinWidth - 1, OwnerComponent.WindowRelativeTop + WinTop + WinHeight - 1);
 
@@ -134,7 +136,8 @@ public partial class Control : UIComponent
             {
                 if (IsHidden)
                 {
-                    r = OwnerComponent.OwnerComponent.OwnerComponent is null
+                    // The owner is a window or a panel of one, so it has an owner itself.
+                    r = OwnerComponent!.OwnerComponent!.OwnerComponent is null
                         ? new Rect(WinLeft, WinTop, WinLeft + WinWidth - 1, WinTop + WinHeight - 1)
                         : new Rect(OwnerComponent.WindowRelativeLeft + WinLeft, OwnerComponent.WindowRelativeTop + WinTop, OwnerComponent.WindowRelativeLeft + WinLeft + WinWidth - 1, OwnerComponent.WindowRelativeTop + WinTop + WinHeight - 1);
 
@@ -189,22 +192,15 @@ public partial class Control : UIComponent
     // AoWControl.pas:59
     public void SetWindow(BaseWindow? value) => SetOwner(value);
 
-    // AoWControl.pas:70
-    public void SetToolStrings(DelphiStringList value)
-    {
-        ToolTipText.Clear();
-        for (int i = 0, last = value.Count - 1; i <= last; i++)
-        {
-            string valueValue = value[i];
-            _ = ToolTipText.Add(valueValue);
-        }
-    }
+    // The window the control lies in. A control has none until its form gives it one.
+    [Published]
+    [AllowNull]
+    public BaseWindow Window { get => _window; set => SetWindow(value); }
+
+    public BaseWindow? WindowOrNull => Window;
 
     [Published]
-    public BaseWindow? Window { get => _window; set => SetWindow(value); }
-
-    [Published]
-    public ToolTip ToolTip { get; set; }
+    public ToolTip? ToolTip { get; set; }
 
     [Published]
     public DelphiStringList ToolTipText { get; }

@@ -9,7 +9,6 @@ namespace Aow.Game.Commands;
 // state, animation
 public class AnimationTokenEvent(CustomNode? owner) : TokenEvent(owner)
 {
-
     // Animation.pas:388
     public new const int ClassId = 135_433;
 
@@ -61,14 +60,6 @@ public class AnimationTokenEvent(CustomNode? owner) : TokenEvent(owner)
         }
 
         return result;
-    }
-
-    // Animation.pas:393
-    public void Initialize(Animation animation)
-    {
-        _animation?.Dispose();
-
-        _animation = animation;
     }
 }
 

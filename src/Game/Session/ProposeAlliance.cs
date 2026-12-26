@@ -2,8 +2,6 @@ using Aow.Game.Magic.Abilities;
 
 using Aow.Game.World.Map;
 
-using static Aow.Rtl.DelphiRandom;
-
 namespace Aow.Game.Session;
 
 // Kind 2: the source proposes an alliance to the target.
@@ -31,17 +29,17 @@ public sealed record ProposeAlliance(int Gold = 0, int Mana = 0) : OfferProposal
     public override void Sent(DiplomaticAction action) => Deliver(action);
 
     public override bool LapsesUnanswered(DiplomaticAction action)
-        => Relation(action.Source, second: action.Target, engine: action.GetEngine()!) != DiplomaticRelation.Alliance;
+        => Relation(action.Source, second: action.Target, engine: action.GetEngine()) != DiplomaticRelation.Alliance;
 
     public override void Accepted(DiplomaticAction action)
     {
         action.GetEngine().StrategicMap.Players.SetDiplomaticRelation(action.Source, otherPlayer: action.Target, relation: DiplomaticRelation.Alliance);
-        Broadcast(action, excludedPlayerNumber: -1, viewer: action.Source);
+        Broadcast(action, excludedPlayer: null, viewer: action.Source);
         RemoveTargetLog(action);
     }
 
     public override DiplomaticActionReaction RejectReaction(DiplomaticAction action)
-        => Relation(action.Source, second: action.Target, engine: action.GetEngine()!) != DiplomaticRelation.Alliance ? DiplomaticActionReaction.Reject : DiplomaticActionReaction.Ignore;
+        => Relation(action.Source, second: action.Target, engine: action.GetEngine()) != DiplomaticRelation.Alliance ? DiplomaticActionReaction.Reject : DiplomaticActionReaction.Ignore;
 
     public override void AnswerAI(DiplomaticAction action, PlayerId? player, DiplomaticRelation relation, List<byte> idealPeace, List<byte> idealWar)
     {
@@ -49,14 +47,14 @@ public sealed record ProposeAlliance(int Gold = 0, int Mana = 0) : OfferProposal
         if (action.GetEngine().StrategicMap.Players.GetPlayers(action.Target).AIControl.CanProposeAlliance(action.Source))
         {
             StrategicMap strategicMap = action.GetEngine().StrategicMap;
-            RandSeed = (strategicMap.InitialRandomSeed + strategicMap.Day + PlayerIdExtensions.ToOriginal(action.Source) + PlayerIdExtensions.ToOriginal(action.Target)) >>> 2;
+            action.GetEngine().Random.Seed = (strategicMap.InitialRandomSeed + strategicMap.Day + PlayerIdExtensions.ToOriginal(action.Source) + PlayerIdExtensions.ToOriginal(action.Target)) >>> 2;
             int chance = ((action.EscrowGold + action.EscrowMana) / 25) + 30;
             if (chance > 60)
             {
                 chance = 60;
             }
 
-            _ = Random(100) < chance ? action.Accept(errorText) : action.Reject(errorText);
+            _ = action.GetEngine().Random.Next(100) < chance ? action.Accept(errorText) : action.Reject(errorText);
         }
         else
         {
@@ -66,17 +64,17 @@ public sealed record ProposeAlliance(int Gold = 0, int Mana = 0) : OfferProposal
 
     public override int RelationModifier(DiplomaticAction action, PlayerId? player, int raceIndex)
     {
-        if (Relation(action.Source, second: action.Target, engine: action.GetEngine()!) != DiplomaticRelation.Alliance)
+        if (Relation(action.Source, second: action.Target, engine: action.GetEngine()) != DiplomaticRelation.Alliance)
         {
-            int modifier = Relation(action.Source, second: action.Target, engine: action.GetEngine()!) == DiplomaticRelation.War ? 30 : 20;
+            int modifier = Relation(action.Source, second: action.Target, engine: action.GetEngine()) == DiplomaticRelation.War ? 30 : 20;
             if (player == action.Source)
             {
-                return RaceModifier(action.Target, raceIndex: raceIndex, modifier: modifier, engine: action.GetEngine()!);
+                return RaceModifier(action.Target, raceIndex: raceIndex, modifier: modifier, engine: action.GetEngine());
             }
 
             if (player == action.Target)
             {
-                return RaceModifier(action.Source, raceIndex: raceIndex, modifier: modifier, engine: action.GetEngine()!);
+                return RaceModifier(action.Source, raceIndex: raceIndex, modifier: modifier, engine: action.GetEngine());
             }
         }
 

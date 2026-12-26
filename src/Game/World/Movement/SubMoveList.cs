@@ -18,22 +18,6 @@ public sealed class SubMoveList(CustomNode? owner) : OwningNode(owner), IChildLi
     // MoveT.PAS:39
     public PathFindingStep GetSubMove(int index) => this[index];
 
-    // MoveT.PAS:44
-    public int DeleteMapCoordinate(MapCoordinate location)
-    {
-        int result = 0;
-        for (int i = Count - 1; i >= 0; i--)
-        {
-            if (location == this[i].Location)
-            {
-                this[i].Dispose();
-                result += 1;
-            }
-        }
-
-        return result;
-    }
-
     // MoveT.PAS:57
     public void Delete(int index) => this[index].Dispose();
 

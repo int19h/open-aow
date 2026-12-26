@@ -74,10 +74,10 @@ public sealed partial class StrategicMap
         }
     }
 
-    // The place of the next entry to open, or -1.
-    private int FindNextEventLog()
+    // The place of the next entry to open, and null when no entry is due.
+    private int? FindNextEventLog()
         => _isBattleHoldingEventLogs ? _executeEventLogCallBacks.FindForBattle()
-            : _executeEventLogCallBacks.GetCount() != 0 ? 0 : -1;
+            : _executeEventLogCallBacks.GetCount() != 0 ? 0 : null;
 
     private bool IsStillDue(in ExecuteEventLogInfo info)
         => !info.HasWaitedForBattle || info.Log.IsDueAfterBattle(info.Seat, hasFallen: info.WasSeatPlaying && !IsPlaying(info.Seat));

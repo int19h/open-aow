@@ -3,7 +3,6 @@ using Aow.Engine.Collections;
 using Aow.Engine.Nodes;
 using Aow.Game.Session;
 using Aow.Game.World.Structures;
-using static Aow.Rtl.DelphiRandom;
 using static Aow.Rtl.DelphiRounding;
 
 namespace Aow.Game.AI;
@@ -211,19 +210,18 @@ public class CityAIPlayerAction(CustomNode? owner) : AIPlayerAction(owner), IAIP
 
             index = GetEngine().StrategicMap.Random(index + 1);
             city = cities[index].City;
-            RandSeed = GetEngine().StrategicMap.Random(16777215);
-            index = cities[index].City.Production.FindOptimalResearchProduction(null, gold: researchBudget.Gold + upgradeBudget.Gold);
-            if (index != -1)
+            GetEngine().Random.Seed = GetEngine().StrategicMap.Random(16777215);
+            if (cities[index].City.Production.FindOptimalResearchProduction(null, gold: researchBudget.Gold + upgradeBudget.Gold) is { } productionIndex)
             {
                 city.Production.ExecuteDeleteProductions();
                 ProductionItem production = new(null)
                 {
                     Holder = CreationHolder(),
-                    Order = new ResearchSpell(index)
+                    Order = new ResearchSpell(productionIndex)
                 };
                 city.Production.ExecuteAddProduction(production);
                 production.Dispose();
-                index = city.ResearchCost(index);
+                index = city.ResearchCost(productionIndex);
                 if (index > researchBudget.Gold)
                 {
                     index -= researchBudget.Gold;
@@ -244,7 +242,6 @@ public class CityAIPlayerAction(CustomNode? owner) : AIPlayerAction(owner), IAIP
     // City.pas:2909
     public bool ValidUpgradeCity(City city)
     {
-        string reason = "";
         int level = city.Production.GetProduceUnitLevelMax();
         // A level below 1 reads the integer in front of the array (City.pas:309, FCityCount).
         // The comparison with the upgrade level then fails for every accepted upgrade level, so the result is false.
@@ -254,7 +251,7 @@ public class CityAIPlayerAction(CustomNode? owner) : AIPlayerAction(owner), IAIP
             return false;
         }
 
-        bool canUpgrade = city.CanUpgrade(false, ref reason);
+        bool canUpgrade = city.CanUpgrade(false).IsAllowed;
         canUpgrade = canUpgrade && city.Size > city.UpgradeLevel && !(level == _maxProductionLevel && _productionLevelCounts[level - 1] == 1) && level == city.UpgradeLevel;
         bool result = canUpgrade;
         if (result)
@@ -356,8 +353,7 @@ public class CityAIPlayerAction(CustomNode? owner) : AIPlayerAction(owner), IAIP
     // City.pas:2999
     public bool ValidFortifyCity(City city)
     {
-        string reason = "";
-        bool canFortify = city.CanFortify(false, ref reason);
+        bool canFortify = city.CanFortify(false).IsAllowed;
         canFortify = (canFortify && city.WallType == 0) || (city.WallType == 1 && city.Size > 2 && city.UpgradeLevel > 1 && GetEngine().StrategicMap.Day >= 30);
         bool result = canFortify;
         if (result)

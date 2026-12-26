@@ -6,7 +6,6 @@ using Aow.Engine.Nodes;
 using Aow.Game.Audio;
 using Aow.Game.Commands;
 using Aow.Game.Draw;
-using Aow.Game.Host;
 using Aow.Game.Magic.Abilities;
 using Aow.Game.Net;
 using Aow.Game.Session;
@@ -23,7 +22,6 @@ namespace Aow.Game.Combat;
 // PositionStatus. Round
 public class CombatMap : GameMap
 {
-
     public event EventHandler<AbilityActivationEventArgs>? AbilityActivated;
 
     internal void OnAbilityActivated(AbilityActivation abilityActivation)
@@ -39,7 +37,7 @@ public class CombatMap : GameMap
     public TacticalBattlePlayerList Players { get; }
     // Set with the battle, before its first turn. A reader that runs outside a battle asks CombatOrNull.
     [AllowNull]
-    public TacticalBattle Combat { get => field!; private set; }
+    public TacticalBattle Combat { get; private set; }
     public TacticalBattle? CombatOrNull => Combat;
     public UnitPositionControl UnitPositions { get; }
     public sbyte SeatedCombatPlayer { get; private set; }
@@ -115,8 +113,7 @@ public class CombatMap : GameMap
 
     // AoWTC.pas:2213 around AoWHSMap.PAS:914.
     // Every step runs, and the first exception leaves the method. The registration clear names
-    // this map, including a dispose outside the engine slot. An older map leaves a newer map in
-    // Current and in the engine slot.
+    // the engine that took this map. An older map leaves a newer map in the engine slot.
     // A map whose constructor threw is disposed half built, so the null tests of its members are live.
     public override void Dispose()
     {
@@ -161,15 +158,10 @@ public class CombatMap : GameMap
         void DisposeBase() => base.Dispose();
     }
 
-    // AoWTC.pas:2222. Current is the static the constructor writes, and the engine slot is the
-    // same registration. Each clear runs only when the pointer still holds this map.
+    // AoWTC.pas:2222. The engine slot is the registration that the constructor made. The clear runs
+    // only when the slot still holds this map.
     private void ClearCombatRegistration(GameEngine? slotEngine)
     {
-        if (Current == this)
-        {
-            Current = null;
-        }
-
         if (slotEngine?.CombatMap == this)
         {
             slotEngine.CombatMap = null;
@@ -181,7 +173,6 @@ public class CombatMap : GameMap
     // AoWTC.pas:2189
     private protected sealed override void InitializeBeforeInherited(CustomNode? owner)
     {
-        Current = this;
         GameEngine? engine = owner?.FindEngine() ?? ConstructionHolder?.FindEngine();
         _slotEngine = engine;
         engine?.CombatMap = this;
@@ -320,7 +311,7 @@ public class CombatMap : GameMap
             PlayerType CurrentSeatType() => GetEngine().StrategicMap.Players.GetPlayers(CurrentPlayer).PlayerType;
             bool HostIsPresent() => GetEngine().StrategicMap.PlayerCommunicator.PlayerCommunicationControl.GetPlayers(Combat.HostPlayer).ConnectionMode != ConnectionMode.Remote;
             bool CurrentSeatIsPresent() => GetEngine().StrategicMap.PlayerCommunicator.PlayerCommunicationControl.GetPlayers(PlayerIdExtensions.ToOriginal(CurrentPlayer)).ConnectionMode != ConnectionMode.Remote;
-            if (!HeadlessHooks.SuppressAI && EndTurnPending && ((HeadlessHooks.HandSeatToAI(CurrentSeatType()) && HostIsPresent()) || (Players.GetPlayers(CurrentCombatPlayer).Auto && CurrentSeatIsPresent())))
+            if (EndTurnPending && !GetEngine().Hooks.SuppressAI && ((GetEngine().Hooks.HandSeatToAI(CurrentSeatType()) && HostIsPresent()) || (Players.GetPlayers(CurrentCombatPlayer).Auto && CurrentSeatIsPresent())))
             {
                 switch (AI.Status)
                 {
@@ -461,7 +452,7 @@ public class CombatMap : GameMap
         GetEngine().StrategicMap.TokenManager.TokenExecutor.ActivateTokenControl(PlayerIdExtensions.ToOriginal(CurrentPlayer));
         if (Players.GetPlayers(CurrentCombatPlayer).Player == 0)
         {
-            string independentsText = AbilityRules.TranslateResourceString(GetEngine(), S: s_independentsText);
+            string independentsText = AbilityRules.TranslateResourceString(GetEngine(), S: GameText.IndependentsText);
             string beginRound = AbilityRules.TranslateResourceString(GetEngine(), S: s_beginRoundText);
             ShowMessage($"{independentsText} {beginRound}");
         }
@@ -524,6 +515,19 @@ public class CombatMap : GameMap
         TurnChanged?.Invoke(this, e: new PlayerIndexEventArgs(CurrentCombatPlayer));
     }
 
+    /// <summary>
+    /// The turn of a player without a unit: only what counts by the turns of that player, the states of the
+    /// units and the fires (docs/specs/deviations.md section 232). The player on turn stays the same.
+    /// </summary>
+    public void PassTurn(sbyte combatPlayerIndex)
+    {
+        sbyte playerOnTurn = CurrentCombatPlayer;
+        CurrentCombatPlayer = combatPlayerIndex;
+        Combat.NewTurn((byte)combatPlayerIndex);
+        ITurnCycle.WalkStartCombatTurnBelow(this);
+        CurrentCombatPlayer = playerOnTurn;
+    }
+
     // AoWTC.pas:2348
     public void DrawMoveRoute(in LockedSurface lockedSurface) => UnitSelection.ShowMovePaths(lockedSurface);
 
@@ -567,18 +571,6 @@ public class CombatMap : GameMap
     // Intentionally empty in the original.
     public void CancelEndTurn()
     {
-    }
-
-    // AoWTC.pas:2373
-    public bool GetEndTurnStatus()
-    {
-        bool result = true;
-        for (int i = 0, last = Players.GetCount() - 1; i <= last; i++)
-        {
-            result = result && Players.GetPlayers((sbyte)i).EndTurn;
-        }
-
-        return result;
     }
 
     // AoWTC.pas:2381
@@ -756,8 +748,6 @@ public class CombatMap : GameMap
         }
     }
 
-    private static readonly string s_independentsText = "Independents";
-
     private static readonly string s_beginRoundText = "begin their round.";
 
     private TacticalBattleEndCombatTokenEvent CreateTacticalBattleEndCombatTokenEvent()
@@ -801,6 +791,4 @@ public class CombatMap : GameMap
 
         return placed;
     }
-
-    internal static CombatMap? Current { get; set; }
 }

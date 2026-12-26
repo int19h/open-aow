@@ -3,9 +3,6 @@ using Aow.Engine.Nodes;
 
 using Aow.Game.Commands;
 using Aow.Game.Draw;
-using Aow.Game.Draw.Animations;
-
-using Aow.Game.Host;
 
 using Aow.Game.Magic.Abilities;
 
@@ -45,42 +42,4 @@ public class EarthMastery : GlobalEnchantmentSpell
 
     // GlobalEnchantmentSpells.pas:1932
     public override GlobalEnchantment CreateEnchantment() => new EarthMasteryEnchantment(null, holder: CreationHolder());
-
-    // GlobalEnchantmentSpells.pas:1890
-    public void ShowAnimation(Animation animation, int pixelXSurface, int pixelYSurface, in LockedSurface lockedSurface)
-    {
-        StrategicMap strategicMap = GetEngine().StrategicMap;
-        MapLevel mapLevel = strategicMap.MapContainer.GetMapLevel(strategicMap.ViewMapLevel);
-        int maxX = strategicMap.ViewHexX + strategicMap.ViewWidthHex - 1;
-        int maxY = strategicMap.ViewHexY + strategicMap.ViewHeightHex - 1;
-        for (int x = strategicMap.ViewHexX; x <= maxX; x++)
-        {
-            HexGeometry.HexToPixel(x, strategicMap.ViewHexY, out int pixelX, out int pixelY);
-            pixelX = pixelX - pixelXSurface + 16;
-            pixelY = pixelY - pixelYSurface + 16;
-            MapField mapField = mapLevel.GetField(x, strategicMap.ViewHexY);
-            for (int y = strategicMap.ViewHexY; y <= maxY; y++)
-            {
-                // The original frame offset uses the field address.
-                if (mapField.OverlayType == OverlayType.Road)
-                {
-                    _ = CastImages.Show(0, pixelX, pixelY, frame: animation.FrameCounter - FrameFixtureInputs.FieldFrameOffset(mapField), lockedSurface);
-                }
-
-                // The original steps the field pointer by FHNOffsets[0, 4], one row down. The step
-                // after the last row is never read there, and the guard keeps it from reading here.
-                if (y < maxY)
-                {
-                    mapField = mapLevel.GetField(x, y + 1);
-                }
-
-                pixelY += 32;
-            }
-        }
-
-        if (animation.FrameCounter == 50)
-        {
-            animation.Dispose();
-        }
-    }
 }

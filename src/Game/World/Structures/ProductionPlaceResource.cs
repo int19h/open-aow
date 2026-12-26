@@ -21,9 +21,6 @@ public class ProductionPlaceResource : PlayerStructureResource
 
     public UnitIndexList Units { get; }
 
-    // PrdPlace.pas:709
-    public override void Dispose() => base.Dispose();
-
     // PrdPlace.pas:730
     public override void PersistFields(IPersister persister)
     {
@@ -39,5 +36,4 @@ public class ProductionPlaceResource : PlayerStructureResource
 
     // PrdPlace.pas:715
     public override string ResourceEditName() => "";
-
 }

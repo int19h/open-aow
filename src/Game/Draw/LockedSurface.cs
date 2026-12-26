@@ -1,5 +1,3 @@
-#nullable disable warnings
-
 using Aow.Graphics;
 using Aow.Rtl;
 
@@ -54,22 +52,6 @@ public struct LockedSurface
     // pixel of row 0 (`Pointer(Integer(SD.Data) + Offset)` with `SD.Pitch` in the original), with
     // the descriptor's clip rectangle.
     public readonly SurfaceView View(int offset = 0) => new(Data, start: DataIndex + offset, Pitch, clip: ClipRectangle);
-
-    internal static GraphicsResult BlitSprite16(in LockedSurface source, Rect sourceRectangle, in LockedSurface destination, int x, int y, Color colorKey)
-    {
-        if (source.BitCount == 16 && destination.PixelFormatId == source.PixelFormatId)
-        {
-            int key = PixelFormats.Color2PixelInfo(colorKey, source.PixelFormatId, palette: null);
-            SurfaceView sourceView = source.View((source.Pitch * sourceRectangle.Top) + (sourceRectangle.Left * 2));
-            SurfaceView destinationView = destination.View((destination.Pitch * y) + (x * 2));
-            Blit.BlitColorKey16(sourceView, d: destinationView, w: sourceRectangle.Right - sourceRectangle.Left, h: sourceRectangle.Bottom - sourceRectangle.Top, key: key);
-            return GraphicsResult.Ok;
-        }
-        else
-        {
-            return GraphicsResult.PixelFormatNotSupported;
-        }
-    }
 
     internal static GraphicsResult BlitSurfaceDescriptionRectangleClipped(in LockedSurface source, Rect sourceRectangle, in LockedSurface destination, int x, int y)
     {
@@ -369,16 +351,17 @@ public struct LockedSurface
             switch (source.PixelFormatId)
             {
                 case PixelFormat.Pal8:
+                    // A surface with 8 bits for a pixel has a palette.
                     switch (destination.PixelFormatId)
                     {
                         case PixelFormat.Rgb565:
-                            PixelRemap.RemapSurface08To565(sourceView, destination: destinationView, width, height, source.Palette);
+                            PixelRemap.RemapSurface08To565(sourceView, destination: destinationView, width, height, source.Palette!);
                             break;
                         case PixelFormat.Rgb555:
-                            PixelRemap.RemapSurface08To555(sourceView, destination: destinationView, width, height, source.Palette);
+                            PixelRemap.RemapSurface08To555(sourceView, destination: destinationView, width, height, source.Palette!);
                             break;
                         case PixelFormat.Rgb24:
-                            PixelRemap.RemapSurface08To24(sourceView, destination: destinationView, width, height, source.Palette);
+                            PixelRemap.RemapSurface08To24(sourceView, destination: destinationView, width, height, source.Palette!);
                             break;
                         case PixelFormat.Pal8:
                             Blit.BlitRectangle(sourceView, d: destinationView, w: width, h: height);

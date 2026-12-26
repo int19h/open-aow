@@ -4,7 +4,6 @@ using System.Globalization;
 using Aow.Engine;
 using Aow.Engine.Nodes;
 using Aow.Formats.Tree;
-using Aow.Game.Host;
 using Aow.Game.Session;
 using Aow.Game.World.Map;
 using Aow.Game.World.Structures;
@@ -46,15 +45,8 @@ public sealed class AIBudgetManager : EngineObject, IEngineAttachment
     // The notice that attaches the engine finds or makes it for every player that is not human. A human player has
     // none, and a reader that asks for that state reads the nullable twin.
     [AllowNull]
-    public AIBudget DefaultBudget { get => field!; private set; }
+    public AIBudget DefaultBudget { get; private set; }
     public AIBudget? DefaultBudgetOrNull => DefaultBudget;
-
-    // AI.pas:1722
-    public override void Dispose()
-    {
-        Budgets.Dispose();
-        base.Dispose();
-    }
 
     // AI.pas:1728
     public override void PersistFields(IPersister persister)
@@ -121,7 +113,7 @@ public sealed class AIBudgetManager : EngineObject, IEngineAttachment
     {
         ProductionManaUpkeep = 0;
         ProductionGoldUpkeep = 0;
-        List<string>? productionStates = HeadlessHooks.LoadProbe is null ? null : [];
+        List<string>? productionStates = FindEngine()?.Hooks.LoadProbe is null ? null : [];
         for (int i = Player.ProductionControls.Count - 1; i >= 0; i--)
         {
             ProductionControl control = Player.ProductionControls[i];
@@ -134,7 +126,7 @@ public sealed class AIBudgetManager : EngineObject, IEngineAttachment
             productionStates?.Add($"{control.Location.X},{control.Location.Y},{control.Location.MapLevel}:{(int)control.Status}:{control.Queue.Count}:{control.Settings.Unit?.UnitId ?? 0}:{control.Settings.GoldUpkeep}");
         }
 
-        if (HeadlessHooks.LoadProbe is { } productionProbe)
+        if (FindEngine()?.Hooks.LoadProbe is { } productionProbe)
         {
             int seat = PlayerIdExtensions.ToOriginal(Player.PlayerIndex);
             productionProbe($"production-upkeep day={GetEngine().StrategicMap.Day} seat={seat} gold={ProductionGoldUpkeep} controls={string.Join(",", values: productionStates!)}");
@@ -288,21 +280,6 @@ public sealed class AIBudgetManager : EngineObject, IEngineAttachment
         }
     }
 
-    // AI.pas:1940
-    public void OutputDebugInfo()
-    {
-        for (int i = 0, last = Budgets.Count - 1; i <= last; i++)
-        {
-            Budgets.GetBudgets(i).OutputDebugInfo();
-        }
-
-        int groupsGoldBudget = GetGroupsGoldBudget();
-        int groupsManaBudget = GetGroupsManaBudget();
-        GetEngine().OutputDebugMessage(DebugChannel.Temporary, S: $"GROUPS BUDGET (GOLD:{groupsGoldBudget.ToString(CultureInfo.InvariantCulture)}/MANA:{groupsManaBudget.ToString(CultureInfo.InvariantCulture)})");
-        GetEngine().OutputDebugMessage(DebugChannel.Temporary, S: $"POOL (GOLD:{Gold.ToString(CultureInfo.InvariantCulture)}/MANA:{Mana.ToString(CultureInfo.InvariantCulture)})");
-        GetEngine().OutputDebugMessage(DebugChannel.Temporary, S: $"REAL (GOLD:{Player.Gems.ToString(CultureInfo.InvariantCulture)}/MANA:{Player.MagicControl.Mana.ToString(CultureInfo.InvariantCulture)})");
-    }
-
     // AI.pas:1954
     public void ValidateManaUpkeep()
     {
@@ -331,7 +308,7 @@ public sealed class AIBudgetManager : EngineObject, IEngineAttachment
         int budgetManaUpkeep = GetBudgetManaUpkeep();
         int totalManaUpkeep = manaUpkeep + ProductionManaUpkeep + budgetManaUpkeep;
         GoldUpkeep = Round((double)Player.Income * _goldIncomeFactor) - goldUpkeep;
-        if (HeadlessHooks.LoadProbe is { } budgetProbe)
+        if (FindEngine()?.Hooks.LoadProbe is { } budgetProbe)
         {
             int seat = PlayerIdExtensions.ToOriginal(Player.PlayerIndex);
             budgetProbe($"budget day={GetEngine().StrategicMap.Day} seat={seat} type={Player.PlayerType} income={Player.Income} upkeep={upkeep} production={ProductionGoldUpkeep} budget={budgetGoldUpkeep} goldUpkeep={GoldUpkeep}");

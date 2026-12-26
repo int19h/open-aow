@@ -15,14 +15,10 @@ namespace Aow.Game.World;
 // Message
 public class TutorialMessageEvent(CustomNode? owner) : FlagEvent(owner)
 {
-
     // FlagEvents.pas:245
     public new const int ClassId = 132_459;
 
     private readonly DelphiStringList _message = [];
-
-    // FlagEvents.pas:239
-    public override void Dispose() => base.Dispose();
 
     // FlagEvents.pas:250
     public override void PersistFields(IPersister persister)
@@ -55,7 +51,6 @@ public class TutorialMessageEvent(CustomNode? owner) : FlagEvent(owner)
 
     public new class Resource(CustomNode? owner) : FlagEventResource(owner)
     {
-
         // FlagEvents.pas:269
         public new const int ClassId = 132_460;
 
@@ -66,6 +61,5 @@ public class TutorialMessageEvent(CustomNode? owner) : FlagEvent(owner)
         public override string ResourceEditName() => AbilityRules.TranslateResourceString(GetEngine(), S: s_tutorialMessageEventText);
 
         private static readonly string s_tutorialMessageEventText = "Tutorial Message Event";
-
     }
 }

@@ -4,7 +4,7 @@ using Aow.Engine;
 using Aow.Engine.Nodes;
 
 using Aow.Formats.Tree;
-using Aow.Game.Session;
+using Aow.Game.Combat;
 using Aow.Game.Units;
 using Aow.Rtl;
 
@@ -19,11 +19,12 @@ public class UnitEnchantmentAbilityData(CustomNode? owner) : AbilityData(owner)
     public int EnchantmentAbilityId { get; set; }
     public int EnchantmentDuration { get; set; } = -1;
     // -1 is permanent
-    public PlayerId? EnchantmentPlayerIndex { get; set; } = null;
+    // The battle slot whose turns count the duration down, and null for an enchantment that no battle set.
+    public CombatPlayerId? EnchantmentPlayerIndex { get; set; }
     // UnitEnchantmentAbility.Expand sets it right after the construction, and a load reads it. A
     // reader that runs for data without one asks EnchantmentOrNull.
     [AllowNull]
-    public UnitEnchantment Enchantment { get => field!; set; }
+    public UnitEnchantment Enchantment { get; set; }
     public UnitEnchantment? EnchantmentOrNull => Enchantment;
 
     // AoWAb.PAS:567
@@ -41,7 +42,7 @@ public class UnitEnchantmentAbilityData(CustomNode? owner) : AbilityData(owner)
         base.PersistFields(persister);
         EnchantmentAbilityId = persister.UInt16("EnchantmentAbilityId", value: EnchantmentAbilityId, allowNaturalWidth: true);
         Enchantment = persister.Created("Enchantment", objectValue: EnchantmentOrNull);
-        EnchantmentPlayerIndex = persister.OptionalPlayer("EnchantmentPlayerIndex", value: EnchantmentPlayerIndex, fallback: -1, width: IdWidth.SByte);
+        EnchantmentPlayerIndex = persister.OptionalId("EnchantmentPlayerIndex", value: EnchantmentPlayerIndex, fallback: -1, width: IdWidth.SByte);
         EnchantmentDuration = CountDomain.RequireLoaded(
             persister,
             field: "EnchantmentDuration",
@@ -50,6 +51,9 @@ public class UnitEnchantmentAbilityData(CustomNode? owner) : AbilityData(owner)
             maximum: CountDomain.SignedDurationMaximum,
             objectName: "UnitEnchantmentAbilityData");
     }
+
+    // The combat turn of a battle slot (AoWAb.PAS:964).
+    public bool CountsTurnsOf(CombatPlayerId combatPlayer) => EnchantmentPlayerIndex == combatPlayer;
 
     // AoWAb.PAS:577
     public override AbilityId? GetAbilityId() => AbilityId.FromOriginal(EnchantmentAbilityId);

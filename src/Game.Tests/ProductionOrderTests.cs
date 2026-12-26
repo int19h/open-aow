@@ -1,4 +1,3 @@
-#nullable disable warnings
 using Aow.Engine;
 using Aow.Engine.Nodes;
 using Aow.Game.Commands;
@@ -115,7 +114,7 @@ public sealed class ProductionOrderTests
             loaded.Dispose();
 
             ProductionTokenEvent loadedEvent = Read<ProductionTokenEvent>(engine, hex: eventBytes);
-            Assert.Equal(Expected(id, parameter, groupId), loadedEvent.Item.Order);
+            Assert.Equal(Expected(id, parameter, groupId), loadedEvent.Item!.Order);
             Assert.Equal(eventBytes, Write(engine, value: loadedEvent));
             loadedEvent.Dispose();
         }
@@ -168,7 +167,6 @@ public sealed class ProductionOrderTests
         Assert.Equal(3, queue.IndexOf(new Upgrade()));
         Assert.Equal(-1, queue.IndexOf(new Fortify()));
         Assert.Equal(-1, queue.IndexOf(new UnknownOrder(11, Parameter: 0, GroupId: 0)));
-        Assert.Equal(1, queue.IndexOfId(2));
     }
 
     // City.pas:3220 ProductionIDToCityAction.
@@ -284,7 +282,7 @@ public sealed class ProductionOrderTests
     [Fact]
     public void OrdersAnswerAsTheOldSwitches()
     {
-        IDisposable previousMapScope = EngineFixture.UseMap(StrategicMap.Current);
+        IDisposable previousMapScope = EngineFixture.UseMap(EngineFixture.Engine.StrategicMapOrNull);
         StrategicMap map = new(null, holder: EngineFixture.Engine);
         EngineFixture.SetMap(map);
         EngineFixture.FieldOwner owner = new(new EngineFixture.Owner());

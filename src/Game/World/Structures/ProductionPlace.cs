@@ -21,7 +21,6 @@ using Aow.Game.World.Map;
 using Aow.Rtl;
 using Aow.Rtl.Host;
 using static Aow.Rtl.DelphiFormat;
-using static Aow.Rtl.DelphiRandom;
 using static Aow.Rtl.DelphiRounding;
 using static Aow.Rtl.DelphiTextCompare;
 
@@ -416,9 +415,8 @@ public partial class ProductionPlace : PlayerStructure, IMasteryWatcher
 
             if (budget > 0)
             {
-                RandSeed = GetEngine().StrategicMap.Random(1_048_575);
-                int collectionIndex = Resource.Defenders.GetRandomCollection();
-                if (collectionIndex != -1)
+                GetEngine().Random.Seed = GetEngine().StrategicMap.Random(1_048_575);
+                if (Resource.Defenders.GetRandomCollection(GetEngine().Random) is { } collectionIndex)
                 {
                     UnitIndexList unitIndexes = new();
                     UnitIndexListCollection unitIndexListCollection = Resource.Defenders;
@@ -496,7 +494,7 @@ public partial class ProductionPlace : PlayerStructure, IMasteryWatcher
     {
         if (sphere == GetMagicSphere() && PlayerIdExtensions.ToOriginal(Player) > 0)
         {
-            int unitIndex = sphere switch
+            int? masteryUnit = sphere switch
             {
                 MagicSphere.Life => 216,
                 MagicSphere.Death => 217,
@@ -504,9 +502,9 @@ public partial class ProductionPlace : PlayerStructure, IMasteryWatcher
                 MagicSphere.Fire => 226,
                 MagicSphere.Earth => 225,
                 MagicSphere.Air => 224,
-                MagicSphere.Cosmos or MagicSphere.Secret or MagicSphere.None or _ => -1,
+                MagicSphere.Cosmos or MagicSphere.Secret or MagicSphere.None or _ => null,
             };
-            if (unitIndex != -1)
+            if (masteryUnit is { } unitIndex)
             {
                 Unit unit = new(null) { Holder = CreationHolder() };
                 unit.SetUnitResource(GetEngine().GamePack.UnitResources.GetUnitResource(unitIndex));
@@ -557,7 +555,7 @@ public partial class ProductionPlace : PlayerStructure, IMasteryWatcher
     public int ProductionTime(int index) => ProductionControl.UnitProductionTime(index);
 
     // PrdPlace.pas:484
-    public bool CanResearch(int index, bool queue, ref string reason) => ProductionControl.CanResearchUnit(index, queue, ref reason);
+    public Verdict CanResearch(int index, bool queue) => ProductionControl.CanResearchUnit(index, queue);
 
     // PrdPlace.pas:487
     public bool Research(int index, bool queue) => ProductionControl.ResearchUnit(index, queue);
@@ -572,34 +570,24 @@ public partial class ProductionPlace : PlayerStructure, IMasteryWatcher
     public int ResearchTime(int index) => ProductionControl.UnitResearchTime(index);
 
     // PrdPlace.pas:499
-    public bool CanTrade(bool queue, ref string reason)
+    public Verdict CanTrade(bool queue)
     {
-        if (GetMagicSphere() != MagicSphere.None)
+        MagicSphere magicSphere = GetMagicSphere();
+        if (magicSphere == MagicSphere.None)
         {
-            MagicSphere magicSphere = GetMagicSphere();
-            // The owner asks this for its own node, and an owner has a leader.
-            if (GetEngine().StrategicMap.Players.GetPlayers(Player).Leader!.GetSpherePicks(magicSphere) > 0)
-            {
-                return true;
-            }
-            else
-            {
-                reason = AbilityRules.TranslateResourceString(GetEngine(), S: s_youCannotChannelPowerFromThisNodeText);
-            }
-        }
-        else
-        {
-            return BaseIncome != 0;
+            return BaseIncome != 0 ? Verdict.Allow : new Verdict.Refused();
         }
 
-        return false;
+        // The owner asks this for its own node, and an owner has a leader.
+        return GetEngine().StrategicMap.Players.GetPlayers(Player).Leader!.GetSpherePicks(magicSphere) > 0
+            ? Verdict.Allow
+            : new Verdict.Refused(AbilityRules.TranslateResourceString(GetEngine(), S: s_youCannotChannelPowerFromThisNodeText));
     }
 
     // PrdPlace.pas:511
     public bool Trade(bool queue)
     {
-        string reason = "";
-        if (CanTrade(queue, ref reason) && !GetEngine().StrategicMap.Players.GetPlayers(Player).GetBusy())
+        if (CanTrade(queue).IsAllowed && !GetEngine().StrategicMap.Players.GetPlayers(Player).GetBusy())
         {
             ProductionItem item = new(null)
             {

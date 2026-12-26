@@ -13,16 +13,12 @@ namespace Aow.Game.Commands;
 // Text, HexX, HexY, HexLevel
 public class UpdateSignTokenEvent(CustomNode? owner) : TokenEvent(owner)
 {
-
     // Sign.pas:202
     public new const int ClassId = 131_343;
 
     public DelphiStringList Text { get; } = [];
 
     public MapCoordinate Location { get; set; }
-
-    // Sign.pas:199
-    public override void Dispose() => base.Dispose();
 
     // Sign.pas:205
     public override void PersistFields(IPersister persister)

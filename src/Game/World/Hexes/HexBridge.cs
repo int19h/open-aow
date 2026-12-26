@@ -8,7 +8,7 @@ using Aow.Game.World.Movement;
 using Aow.Rtl.Host;
 namespace Aow.Game.World.Hexes;
 
-// _terrain, Direction (-1 invalid), SideA, SideB
+// _terrain, Direction (null when no direction is valid), SideA, SideB
 public class HexBridge(CustomNode? owner) : AbstractRoad(owner)
 {
 
@@ -17,7 +17,7 @@ public class HexBridge(CustomNode? owner) : AbstractRoad(owner)
 
     private int _terrain;
 
-    public int Direction { get; private set; } = -1;
+    public int? Direction { get; private set; }
 
     private readonly List<byte> _sideA = [];
     private readonly List<byte> _sideB = [];
@@ -98,7 +98,7 @@ public class HexBridge(CustomNode? owner) : AbstractRoad(owner)
     public override void NeighbourTerrainChanged(int hexNumber, in HexSpriteTerrainInfo message)
     {
         UpdateTransitions();
-        if (Direction == -1)
+        if (Direction is null)
         {
             Dispose();
         }
@@ -108,7 +108,8 @@ public class HexBridge(CustomNode? owner) : AbstractRoad(owner)
     public override void Show(int pixelXSurface, int pixelYSurface, in LockedSurface lockedSurface)
     {
         HexGeometry.HexToPixel(Owner.HexX, Owner.HexY, out int pixelX, out int pixelY);
-        ImageDraw.Required(base.Resource.ImageLibrary, index: Direction).Show(pixelX - pixelXSurface - 23, pixelY - pixelYSurface - 20, lockedSurface);
+        // A bridge without a direction has no picture, so its number -1 fails there, as in the original.
+        ImageDraw.Required(base.Resource.ImageLibrary, index: Direction ?? -1).Show(pixelX - pixelXSurface - 23, pixelY - pixelYSurface - 20, lockedSurface);
     }
 
     // HxBridge.pas:160
@@ -205,13 +206,13 @@ public class HexBridge(CustomNode? owner) : AbstractRoad(owner)
         mapField.UpdateOverlayType();
         mapContainer.Map.InvalidateStaticScene(hexX, hexY, hexLevel);
         UpdateTransitions();
-        return Direction != -1;
+        return Direction is not null;
     }
 
     // HxBridge.pas:309
     public override void UpdateTransitions()
     {
-        if (Direction == -1 || !DirectionValid(Owner, Direction))
+        if (Direction is not { } current || !DirectionValid(Owner, direction: current))
         {
             if (DirectionValid(Owner, direction: 1))
             {
@@ -233,7 +234,7 @@ public class HexBridge(CustomNode? owner) : AbstractRoad(owner)
                     {
                         if (GetEngine().StrategicMap.Status.Contains(HexSpriteMapStatuses.Editting))
                         {
-                            Direction = -1;
+                            Direction = null;
                         }
                     }
                 }
@@ -270,7 +271,7 @@ public class HexBridge(CustomNode? owner) : AbstractRoad(owner)
     {
         _sideB.Clear();
         _sideA.Clear();
-        if (Direction != -1)
+        if (Direction is not null)
         {
             MapLevel level = Owner.Owner;
             int hexX = Owner.HexX;

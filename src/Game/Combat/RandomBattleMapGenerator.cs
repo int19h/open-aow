@@ -12,7 +12,6 @@ using Aow.Game.World.Hexes;
 using Aow.Game.World.Map;
 using Aow.Game.World.Structures;
 using Aow.Rtl;
-using static Aow.Rtl.DelphiRandom;
 
 namespace Aow.Game.Combat;
 
@@ -71,7 +70,7 @@ public sealed class RandomBattleMapGenerator : IDisposable
     public CombatMap? BuildGuardedPreview(int hexX, int hexY, int hexLevel)
     {
         CombatMap? preview = null;
-        PresentationSeedGuard.ProtectGameSeed(() => preview = RandomMap(null, x: hexX, y: hexY, mapLevel: hexLevel));
+        PresentationSeedGuard.ProtectGameSeed(Creator.FindEngine(), picture: () => preview = RandomMap(null, x: hexX, y: hexY, mapLevel: hexLevel));
         return preview;
     }
 
@@ -104,15 +103,14 @@ public sealed class RandomBattleMapGenerator : IDisposable
         bool isTerrainRandom = combat is null || !(isSiteCombat || combat.ExplorationSite == 2);
 
         _randomTerrain = isTerrainRandom;
-        CombatPlacement.CombatXLocation = x;
-        CombatPlacement.CombatYLocation = y;
-        CombatPlacement.CombatLLocation = mapLevel;
+        Creator.GetEngine().BattleLocation = new MapCoordinate(x, y, MapLevel: mapLevel);
         int rowSeed = TacticalArithmetic.Multiply(y, right: 128, procedure: "TRndTacHsm.RandomMap");
         int mapSeed = TacticalArithmetic.Add(rowSeed, right: x, procedure: "TRndTacHsm.RandomMap");
         int levelSeed = TacticalArithmetic.Multiply(mapLevel, right: 16_384, procedure: "TRndTacHsm.RandomMap");
         int positionSeed = TacticalArithmetic.Add(mapSeed, right: levelSeed, procedure: "TRndTacHsm.RandomMap");
         int seed = TacticalArithmetic.Add(positionSeed, right: Creator.GetEngine().StrategicMap.InitialRandomSeed, procedure: "TRndTacHsm.RandomMap");
-        RandSeed = seed;
+        DelphiRandomGenerator generator = Creator.GetEngine().Random;
+        generator.Seed = seed;
         int i = 0;
         for (; i <= 6; i += 1)
         {
@@ -233,9 +231,9 @@ public sealed class RandomBattleMapGenerator : IDisposable
             PlaceCombatUnits();
         }
 
+        using HeldLock? mapChangedLock = isTerrainRandom ? Creator.GetEngine().CombatMap.LockMapChangedEvent() : null;
         if (isTerrainRandom)
         {
-            Creator.GetEngine().CombatMap.LockMapChangedEvent();
             shapeBuffer = new byte[3_770];
             terrainBuffer = new byte[3_770];
             int hexX = default;
@@ -249,51 +247,51 @@ public sealed class RandomBattleMapGenerator : IDisposable
                     switch (shape)
                     {
                         case 14:
-                            shape = Random(100) < 50 ? (byte)1 : (byte)2;
+                            shape = generator.Next(100) < 50 ? (byte)1 : (byte)2;
 
                             break;
                         case 15:
-                            shape = Random(100) < 50 ? (byte)1 : (byte)3;
+                            shape = generator.Next(100) < 50 ? (byte)1 : (byte)3;
 
                             break;
                         case 16:
-                            shape = Random(100) < 50 ? (byte)1 : (byte)4;
+                            shape = generator.Next(100) < 50 ? (byte)1 : (byte)4;
 
                             break;
                         case 17:
-                            shape = Random(100) < 50 ? (byte)1 : (byte)5;
+                            shape = generator.Next(100) < 50 ? (byte)1 : (byte)5;
 
                             break;
                         case 18:
-                            shape = Random(100) < 50 ? (byte)1 : (byte)6;
+                            shape = generator.Next(100) < 50 ? (byte)1 : (byte)6;
 
                             break;
                         case 19:
-                            shape = Random(100) < 50 ? (byte)1 : (byte)7;
+                            shape = generator.Next(100) < 50 ? (byte)1 : (byte)7;
 
                             break;
                         case 11:
-                            shape = Random(100) < 50 ? (byte)2 : (byte)3;
+                            shape = generator.Next(100) < 50 ? (byte)2 : (byte)3;
 
                             break;
                         case 9:
-                            shape = Random(100) < 50 ? (byte)3 : (byte)4;
+                            shape = generator.Next(100) < 50 ? (byte)3 : (byte)4;
 
                             break;
                         case 13:
-                            shape = Random(100) < 50 ? (byte)5 : (byte)4;
+                            shape = generator.Next(100) < 50 ? (byte)5 : (byte)4;
 
                             break;
                         case 12:
-                            shape = Random(100) < 50 ? (byte)5 : (byte)6;
+                            shape = generator.Next(100) < 50 ? (byte)5 : (byte)6;
 
                             break;
                         case 8:
-                            shape = Random(100) < 50 ? (byte)7 : (byte)6;
+                            shape = generator.Next(100) < 50 ? (byte)7 : (byte)6;
 
                             break;
                         case 10:
-                            shape = Random(100) < 50 ? (byte)2 : (byte)7;
+                            shape = generator.Next(100) < 50 ? (byte)2 : (byte)7;
 
                             break;
                         default:
@@ -348,27 +346,27 @@ public sealed class RandomBattleMapGenerator : IDisposable
                         switch (shape)
                         {
                             case 21:
-                                shape = Random(100) < 50 ? (byte)0 : (byte)2;
+                                shape = generator.Next(100) < 50 ? (byte)0 : (byte)2;
 
                                 break;
                             case 22:
-                                shape = Random(100) < 50 ? (byte)0 : (byte)3;
+                                shape = generator.Next(100) < 50 ? (byte)0 : (byte)3;
 
                                 break;
                             case 23:
-                                shape = Random(100) < 50 ? (byte)0 : (byte)4;
+                                shape = generator.Next(100) < 50 ? (byte)0 : (byte)4;
 
                                 break;
                             case 24:
-                                shape = Random(100) < 50 ? (byte)0 : (byte)5;
+                                shape = generator.Next(100) < 50 ? (byte)0 : (byte)5;
 
                                 break;
                             case 25:
-                                shape = Random(100) < 50 ? (byte)0 : (byte)6;
+                                shape = generator.Next(100) < 50 ? (byte)0 : (byte)6;
 
                                 break;
                             case 26:
-                                shape = Random(100) < 50 ? (byte)0 : (byte)7;
+                                shape = generator.Next(100) < 50 ? (byte)0 : (byte)7;
 
                                 break;
                             default:
@@ -498,7 +496,7 @@ public sealed class RandomBattleMapGenerator : IDisposable
                             TacticalArithmetic.AddTo(ref j, amount: weights[i], procedure: "TRndTacHsm.RandomMap");
                         }
 
-                        int roll = TacticalArithmetic.Subtract(Random(j), right: weights[0], procedure: "TRndTacHsm.RandomMap");
+                        int roll = TacticalArithmetic.Subtract(generator.Next(j), right: weights[0], procedure: "TRndTacHsm.RandomMap");
                         tag = roll;
                         j = 0;
                         while (tag > 0 && j < 18)
@@ -654,7 +652,7 @@ public sealed class RandomBattleMapGenerator : IDisposable
                             TacticalArithmetic.AddTo(ref j, amount: weights[i], procedure: "TRndTacHsm.RandomMap");
                         }
 
-                        int roll = TacticalArithmetic.Subtract(Random(j), right: weights[0], procedure: "TRndTacHsm.RandomMap");
+                        int roll = TacticalArithmetic.Subtract(generator.Next(j), right: weights[0], procedure: "TRndTacHsm.RandomMap");
                         tag = roll;
                         j = 0;
                         while (tag > 0 && j < 18)
@@ -739,7 +737,7 @@ public sealed class RandomBattleMapGenerator : IDisposable
                                 {
                                     int difference13 = TacticalArithmetic.Subtract(i, right: 1, procedure: "TRndTacHsm.RandomMap");
                                     int sum45 = TacticalArithmetic.Add(_terrain[difference13] * 19, right: j, procedure: "TRndTacHsm.RandomMap");
-                                    int random = Random(_resources[sum45].Count);
+                                    int random = generator.Next(_resources[sum45].Count);
                                     int difference14 = TacticalArithmetic.Subtract(i, right: 1, procedure: "TRndTacHsm.RandomMap");
                                     int sum46 = TacticalArithmetic.Add(_terrain[difference14] * 19, right: j, procedure: "TRndTacHsm.RandomMap");
                                     _ = _resources[sum46][random].PlaceResourceUser(Creator.GetEngine().CombatMap, column.TruncateToSByte(), row.TruncateToSByte(), 0);
@@ -759,7 +757,6 @@ public sealed class RandomBattleMapGenerator : IDisposable
             }
 
             terrainBuffer = default;
-            Creator.GetEngine().CombatMap.UnlockMapChangedEvent();
         }
 
         return Creator.GetEngine().CombatMap;
@@ -919,7 +916,7 @@ public sealed class RandomBattleMapGenerator : IDisposable
             position = 0;
             while (position < Items.GetCount())
             {
-                i = Random(itemPlaceCount);
+                i = Creator.GetEngine().Random.Next(itemPlaceCount);
                 j = i - 1;
                 if (j < 0)
                 {

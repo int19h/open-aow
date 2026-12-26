@@ -3618,7 +3618,6 @@
           }
         }
       },
-      "destroy:System.NullReferenceException:Object reference not set to an instance of an object.",
       "owner:0"
     ]
   },
@@ -3650,8 +3649,7 @@
           }
         }
       },
-      "destroy:System.NullReferenceException:Object reference not set to an instance of an object.",
-      "owner:1",
+      "owner:0",
       {
         "$jsonText": [
           {
@@ -4436,7 +4434,6 @@
           }
         }
       },
-      "destroy:System.NullReferenceException:Object reference not set to an instance of an object.",
       "owner:0"
     ]
   },
@@ -4460,8 +4457,7 @@
           }
         }
       },
-      "destroy:System.NullReferenceException:Object reference not set to an instance of an object.",
-      "owner:1",
+      "owner:0",
       {
         "$jsonText": [
           {
@@ -4513,7 +4509,6 @@
           }
         }
       },
-      "destroy:System.NullReferenceException:Object reference not set to an instance of an object.",
       "owner:0"
     ]
   },
@@ -4547,8 +4542,7 @@
           }
         }
       },
-      "destroy:System.NullReferenceException:Object reference not set to an instance of an object.",
-      "owner:1",
+      "owner:0",
       {
         "$jsonText": [
           {
@@ -8529,7 +8523,7 @@
             "$type": "Aow.Game.World.Hexes.HexBridge",
             "EngineObject.ConstructionHolder": null,
             "EngineObject._owner": null,
-            "HexBridge.Direction": -1,
+            "HexBridge.Direction": null,
             "HexBridge._sideA": [],
             "HexBridge._sideB": [],
             "HexBridge._terrain": 0,
@@ -8551,7 +8545,7 @@
             "$type": "Aow.Game.World.Hexes.HexBridge",
             "EngineObject.ConstructionHolder": null,
             "EngineObject._owner": "$owner",
-            "HexBridge.Direction": -1,
+            "HexBridge.Direction": null,
             "HexBridge._sideA": [],
             "HexBridge._sideB": [],
             "HexBridge._terrain": 0,
@@ -8569,7 +8563,7 @@
               "$type": "Aow.Game.World.Hexes.HexBridge",
               "EngineObject.ConstructionHolder": null,
               "EngineObject._owner": "$owner",
-              "HexBridge.Direction": -1,
+              "HexBridge.Direction": null,
               "HexBridge._sideA": [],
               "HexBridge._sideB": [],
               "HexBridge._terrain": 0,
@@ -26543,7 +26537,7 @@
               "BitList._count": 0,
               "BitList._default": 0
             },
-            "ReflectingPool._centerFrame": -1,
+            "ReflectingPool._centerFrame": null,
             "Structure.BuildingDays": 0,
             "Structure.BuildingPlayer": -1,
             "Structure.Fogged": true,
@@ -26588,7 +26582,7 @@
               "BitList._count": 0,
               "BitList._default": 0
             },
-            "ReflectingPool._centerFrame": -1,
+            "ReflectingPool._centerFrame": null,
             "Structure.BuildingDays": 0,
             "Structure.BuildingPlayer": -1,
             "Structure.Fogged": true,
@@ -26629,7 +26623,7 @@
                 "BitList._count": 0,
                 "BitList._default": 0
               },
-              "ReflectingPool._centerFrame": -1,
+              "ReflectingPool._centerFrame": null,
               "Structure.BuildingDays": 0,
               "Structure.BuildingPlayer": -1,
               "Structure.Fogged": true,

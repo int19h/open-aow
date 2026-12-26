@@ -1,4 +1,3 @@
-#nullable disable warnings
 using Aow.Engine;
 using Aow.Engine.Nodes;
 using Aow.Formats;
@@ -371,7 +370,7 @@ public sealed partial class PersistEquivalenceTests
                 {
                     byte[] bytes = File.ReadAllBytes(Path.Combine(InstalledSave.Root, relative));
                     byte[] image = crc ? bytes[4..^4] : bytes;
-                    int seed = DelphiRandom.RandSeed;
+                    int seed = EngineFixture.Engine.Random.Seed;
                     EngineObject viaStream = Blank(rootClass);
                     EngineObject viaTree = Blank(rootClass);
                     try
@@ -396,10 +395,10 @@ public sealed partial class PersistEquivalenceTests
 
                         BeginLoadPath(seed);
                         ReadWritten(viaStream, image);
-                        int streamSeed = DelphiRandom.RandSeed;
+                        int streamSeed = EngineFixture.Engine.Random.Seed;
                         BeginLoadPath(seed);
                         EngineFixture.Engine.ReadObjectImage(image, objectValue: viaTree, progress: null, classTable: table);
-                        Assert.True(streamSeed == DelphiRandom.RandSeed, userMessage: $"{relative} ends on seed {DelphiRandom.RandSeed}, the stream load on {streamSeed}");
+                        Assert.True(streamSeed == EngineFixture.Engine.Random.Seed, userMessage: $"{relative} ends on seed {EngineFixture.Engine.Random.Seed}, the stream load on {streamSeed}");
                         byte[] written = WrittenImage(viaStream);
                         EqualBytes(written, actual: WrittenImage(viaTree), label: $"{relative} load");
                         EqualBytes(written, actual: EngineFixture.Engine.WriteObjectImage(viaTree, progress: null, classTable: table), label: $"{relative} write");
@@ -473,10 +472,10 @@ public sealed partial class PersistEquivalenceTests
     // into a copy of other and the comparisons with the copy and with other. Each step starts from
     // the same game seed and the same picture seed on both paths, as an image sequence draws on
     // its load, and both paths end on the same seeds.
-    private static void SameCopies(EngineObject? source, EngineObject? other)
+    private static void SameCopies(EngineObject source, EngineObject other)
     {
         string label = source.GetType().Name;
-        int seed = DelphiRandom.RandSeed;
+        int seed = EngineFixture.Engine.Random.Seed;
         int streamSeed = 0;
         int treeSeed = 0;
         EngineObject? viaTree = null;
@@ -488,13 +487,13 @@ public sealed partial class PersistEquivalenceTests
                 {
                     BeginLoadPath(seed);
                     viaStream = StreamCopy(source);
-                    streamSeed = DelphiRandom.RandSeed;
+                    streamSeed = EngineFixture.Engine.Random.Seed;
                 },
                 viaPersist: () =>
                 {
                     BeginLoadPath(seed);
                     viaTree = source.Copy(EngineFixture.Engine);
-                    treeSeed = DelphiRandom.RandSeed;
+                    treeSeed = EngineFixture.Engine.Random.Seed;
                 },
                 label: $"{label} copy");
             if (!copied)
@@ -503,8 +502,8 @@ public sealed partial class PersistEquivalenceTests
             }
 
             Assert.Equal(streamSeed, treeSeed);
-            SameImages(viaStream, viaTree, label: $"{label} copy");
-            Assert.Equal(StreamCompare(source, viaTree), actual: source.Compare(viaTree, engine: EngineFixture.Engine));
+            SameImages(viaStream!, viaTree!, label: $"{label} copy");
+            Assert.Equal(StreamCompare(source, viaTree!), actual: source.Compare(viaTree!, engine: EngineFixture.Engine));
             Assert.Equal(StreamCompare(source, other), actual: source.Compare(other, engine: EngineFixture.Engine));
             Assert.Equal(StreamCompare(other, source), actual: other.Compare(source, engine: EngineFixture.Engine));
             if (AssignOverridden(source.GetType()))
@@ -523,13 +522,13 @@ public sealed partial class PersistEquivalenceTests
                 {
                     BeginLoadPath(seed);
                     StreamAssign(stream, source);
-                    streamSeed = DelphiRandom.RandSeed;
+                    streamSeed = EngineFixture.Engine.Random.Seed;
                 },
                 viaPersist: () =>
                 {
                     BeginLoadPath(seed);
                     tree.Assign(source, engine: EngineFixture.Engine);
-                    treeSeed = DelphiRandom.RandSeed;
+                    treeSeed = EngineFixture.Engine.Random.Seed;
                 },
                 label: $"{label} assign");
             if (!assigned)
@@ -550,13 +549,13 @@ public sealed partial class PersistEquivalenceTests
     // One load path starts from the same game seed and the same picture seed.
     private static void BeginLoadPath(int seed)
     {
-        DelphiRandom.RandSeed = seed;
+        EngineFixture.Engine.Random.Seed = seed;
         PresentationRandom.SetSeed(seed, emulate: false);
     }
 
     // The images of two objects, or the same failure of both writes (a sort node refuses to be
     // written).
-    private static void SameImages(EngineObject? expected, EngineObject? actual, string label)
+    private static void SameImages(EngineObject expected, EngineObject actual, string label)
     {
         byte[]? left = null;
         byte[]? right = null;
@@ -578,17 +577,17 @@ public sealed partial class PersistEquivalenceTests
         }
 
         EqualBytes(expected, actual: actual, label: $"{className} object image");
-        int seed = DelphiRandom.RandSeed;
+        int seed = EngineFixture.Engine.Random.Seed;
         EngineObject viaStream = Blank(className);
         EngineObject viaTree = Blank(className);
         try
         {
             BeginLoadPath(seed);
-            ReadWritten(viaStream, image: expected);
-            int streamSeed = DelphiRandom.RandSeed;
+            ReadWritten(viaStream, image: expected!);
+            int streamSeed = EngineFixture.Engine.Random.Seed;
             BeginLoadPath(seed);
-            EngineFixture.Engine.ReadObjectImage(expected, objectValue: viaTree, progress: null, classTable: classTable);
-            Assert.Equal(streamSeed, DelphiRandom.RandSeed);
+            EngineFixture.Engine.ReadObjectImage(expected!, objectValue: viaTree, progress: null, classTable: classTable);
+            Assert.Equal(streamSeed, EngineFixture.Engine.Random.Seed);
             EqualBytes(Image(viaStream), actual: Image(viaTree), label: $"{className} object image load");
         }
         finally
@@ -603,7 +602,7 @@ public sealed partial class PersistEquivalenceTests
     // ObservableNode are part of the stream assignment below.
     private static bool AssignOverridden(Type type)
     {
-        Type? declaring = type.GetMethod(nameof(EngineObject.Assign), types: [typeof(EngineObject), typeof(GameEngine)]).DeclaringType;
+        Type? declaring = type.GetMethod(nameof(EngineObject.Assign), types: [typeof(EngineObject), typeof(GameEngine)])!.DeclaringType;
         return declaring != typeof(EngineObject) && declaring != typeof(CustomNode) && declaring != typeof(ObservableNode);
     }
 
@@ -620,7 +619,7 @@ public sealed partial class PersistEquivalenceTests
     // The stream assignment PE-3-h replaced (Engine.pas 2529), with the brackets of the node
     // overrides: ObservableNode calls BeginUpdate and EndUpdate around CustomNode's, which
     // clears the node first.
-    private static void StreamAssign(EngineObject? target, EngineObject? source)
+    private static void StreamAssign(EngineObject target, EngineObject source)
     {
         using ObservableNode.UpdateBatch batch = target is ObservableNode node ? node.BeginUpdate() : default;
         (target as CustomNode)?.Clear();
@@ -628,18 +627,18 @@ public sealed partial class PersistEquivalenceTests
     }
 
     // The stream comparison PE-3-h replaced (Engine.pas 2511): the same class and equal images.
-    private static bool StreamCompare(EngineObject? left, EngineObject? right)
+    private static bool StreamCompare(EngineObject left, EngineObject right)
         => left.EngineClass.ClassId == right.EngineClass.ClassId && WrittenImage(left).AsSpan().SequenceEqual(WrittenImage(right));
 
     // TEngine.WriteEObject: the object at id 0 of the outer table.
-    private static byte[] WrittenImage(EngineObject? objectValue)
+    private static byte[] WrittenImage(EngineObject objectValue)
     {
         string table = GameBoundary.PacketClassTable(s_schema.Get(Factory.ClassName(objectValue)));
         return EngineFixture.Engine.WriteObjectImage(objectValue, progress: null, classTable: table);
     }
 
     // TEngine.ReadEObject.
-    private static void ReadWritten(EngineObject? objectValue, byte[]? image)
+    private static void ReadWritten(EngineObject objectValue, byte[] image)
     {
         string table = GameBoundary.PacketClassTable(s_schema.Get(Factory.ClassName(objectValue)));
         EngineFixture.Engine.ReadObjectImage(image, objectValue: objectValue, progress: null, classTable: table);

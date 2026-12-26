@@ -226,34 +226,5 @@ public class SpellCastingAbility : MultiLevelAbility
         return result;
     }
 
-    // AoWAb.PAS:4515
-    public bool AICanCastCombatSpell(CombatUnit source)
-    {
-        Troop troop = source.Troop;
-        bool result = GetEngine().StrategicMap.Players.GetPlayers(troop.Player).PlayerType != PlayerType.Human || troop.GetCastingSpellId() is null;
-        if (result)
-        {
-            CombatSideIndex side = source.Side;
-            int sourceStrength = source.Combat.Sides[(int)side].Strength;
-            if (sourceStrength <= 0)
-            {
-                sourceStrength = 0;
-            }
-
-            CombatSideIndex opponentSide = source.OpponentSide;
-            int targetStrength = source.Combat.Sides[(int)opponentSide].Strength;
-            if (targetStrength <= 0)
-            {
-                targetStrength = 0;
-            }
-
-            // { Original divides by zero when the opponent strength is zero. }
-            float ratio = (float)((double)sourceStrength / targetStrength);
-            return ((double)ratio < 1.5 && troop.GetCastingSpellId() is null) || (double)ratio < 1 || (double)((double)source.HitPoints * ratio) < 7;
-        }
-
-        return result;
-    }
-
     private static readonly string s_spellCastingText = "Spell Casting";
 }

@@ -24,17 +24,13 @@ public class House(CustomNode? owner) : CombatStructure(owner)
         if (!GetEngine().CombatMap.Status.Contains(HexSpriteMapStatuses.Editting))
         {
             StrategicMap strategicMap = GetEngine().StrategicMap;
-            PlayerStructure? structure = strategicMap.MapContainer.GetMapLevel(CombatPlacement.CombatLLocation).GetField(CombatPlacement.CombatXLocation, CombatPlacement.CombatYLocation).FindNoneTransparentHexSprite<PlayerStructure>();
+            MapCoordinate battleLocation = GetEngine().BattleLocation;
+            PlayerStructure? structure = strategicMap.MapContainer.GetMapLevel(battleLocation.MapLevel).GetField(battleLocation.X, battleLocation.Y).FindNoneTransparentHexSprite<PlayerStructure>();
             if (structure is not null)
             {
                 _race = structure is City city ? city.Race : 0;
 
-                _flagId = structure.Player is null ? -1 : strategicMap.Players.GetPlayers(structure.Player).PlayerRace;
-
-                if (_flagId == -1)
-                {
-                    _flagId = 32;
-                }
+                _flagId = OriginalFlag.Of(structure.Player, strategicMap);
             }
         }
     }

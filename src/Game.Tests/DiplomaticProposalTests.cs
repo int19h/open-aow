@@ -1,4 +1,3 @@
-#nullable disable warnings
 using Aow.Engine;
 using Aow.Engine.Nodes;
 using Aow.Game.Commands;
@@ -166,7 +165,7 @@ public sealed class DiplomaticProposalTests
         Proposal = Expected(c.Kind, c.Gold, c.Mana) with { Message = c.Message },
     };
 
-    private static void AssertCase(Case c, DiplomaticAction? action)
+    private static void AssertCase(Case c, DiplomaticAction action)
     {
         Assert.Equal(Expected(c.Kind, c.Gold, c.Mana) with { Message = c.Message }, action.Proposal);
         Assert.Equal((c.Source, c.Target, c.Other, c.Reaction), ((sbyte)PlayerIdExtensions.ToOriginal(action.Source), (sbyte)PlayerIdExtensions.ToOriginal(action.Target), (sbyte)PlayerIdExtensions.ToOriginal(action.OtherPlayer), (byte)action.Reaction));
@@ -206,7 +205,7 @@ public sealed class DiplomaticProposalTests
             _ = loaded.Release();
 
             DiplomaticActionTokenEvent loadedEvent = Read<DiplomaticActionTokenEvent>(engine, hex: c.Token);
-            AssertCase(c, loadedEvent.Action);
+            AssertCase(c, loadedEvent.Action!);
             Assert.Equal(c.Token, Write(engine, value: loadedEvent));
             loadedEvent.Dispose();
 
@@ -514,7 +513,7 @@ public sealed class DiplomaticProposalTests
     [Fact]
     public void ProposalsAnswerAsTheOldSwitches()
     {
-        IDisposable previousMapScope = EngineFixture.UseMap(StrategicMap.Current);
+        IDisposable previousMapScope = EngineFixture.UseMap(EngineFixture.Engine.StrategicMapOrNull);
         EngineFixture.SetMap(new StrategicMap(null, holder: EngineFixture.Engine));
         TextControl control = TextControl();
         try
@@ -533,10 +532,9 @@ public sealed class DiplomaticProposalTests
                 }
 
                 checks += 5;
-                string error = "";
-                Assert.Equal(kind != 5, actual: proposal.CanSend(new DiplomaticAction(null) { Holder = EngineFixture.Engine, Proposal = proposal }, errorText: ref error));
-                Assert.Equal(kind == 5 ? AbilityRules.TranslateResourceString(EngineFixture.Engine, S: MakeTribute.NoGoldManaSpecifiedText) : "", error);
-                Assert.True(proposal.WithOffer(0, mana: 1).CanSend(new DiplomaticAction(null) { Holder = EngineFixture.Engine }, errorText: ref error));
+                Verdict expectedVerdict = kind == 5 ? new Verdict.Refused(AbilityRules.TranslateResourceString(EngineFixture.Engine, S: MakeTribute.NoGoldManaSpecifiedText)) : Verdict.Allow;
+                Assert.Equal(expectedVerdict, proposal.CanSend(new DiplomaticAction(null) { Holder = EngineFixture.Engine, Proposal = proposal }));
+                Assert.True(proposal.WithOffer(0, mana: 1).CanSend(new DiplomaticAction(null) { Holder = EngineFixture.Engine }).IsAllowed);
                 checks += 2;
                 foreach (byte reaction in new byte[] { 0, 1, 2, 3, 4 })
                 {
@@ -566,7 +564,7 @@ public sealed class DiplomaticProposalTests
         }
         finally
         {
-            control?.Dispose();
+            control.Dispose();
             previousMapScope.Dispose();
         }
     }

@@ -65,7 +65,7 @@ public class GamePack : EngineNode, IChildList<GamePackChild>
         MapObjectResourceList.SetControlStyle(EngineServices.Stored | EngineServices.Shared);
         ResourceEditSettings = new ResourceEditSettings(this);
         ResourceEditSettings.SetControlStyle(EngineServices.Stored | EngineServices.Shared);
-        ImageLibraryManager = new ImageLibraryManager(null);
+        ImageLibraryManager = new ImageLibraryManager(null) { GameEngine = FindEngine() };
         SfxManager = new SfxManager(null);
 
         CombatResources = new MapObjectResourceList(this);
@@ -123,7 +123,7 @@ public class GamePack : EngineNode, IChildList<GamePackChild>
         _ = OverlayTypes.Add(vegetation);
         string road = AbilityRules.TranslateResourceString(GetEngine(), S: s_roadText);
         _ = OverlayTypes.Add(road);
-        string bridge = AbilityRules.TranslateResourceString(GetEngine(), S: s_bridgeText);
+        string bridge = AbilityRules.TranslateResourceString(GetEngine(), S: HexText.BridgeText);
         _ = OverlayTypes.Add(bridge);
         string rubble = AbilityRules.TranslateResourceString(GetEngine(), S: s_rubbleText);
         _ = OverlayTypes.Add(rubble);
@@ -316,9 +316,6 @@ public class GamePack : EngineNode, IChildList<GamePackChild>
         }
     }
 
-    // HSEngine.pas:3405
-    public override void Clear() => base.Clear();
-
     // HSEngine.pas:3399, then Ability.PAS:206.
     public override void AttachToEngineAfterChildren(GameEngine engine)
     {
@@ -331,29 +328,6 @@ public class GamePack : EngineNode, IChildList<GamePackChild>
     {
         base.ForEachForward(notice, visit: visit, runAfterChildren: runAfterChildren);
         visit(ItemLibraries);
-    }
-
-    // HSEngine.pas:3421
-    public void Activate(bool edit)
-    {
-        Status |= HexSpriteSetStatuses.Activated;
-        if (edit)
-        {
-            Status |= HexSpriteSetStatuses.Editting;
-        }
-    }
-
-    // HSEngine.pas:3436
-    public void DeActivate()
-    {
-        if (Status.Contains(HexSpriteSetStatuses.Activated))
-        {
-            Status &= ~HexSpriteSetStatuses.Activated;
-            if (Status.Contains(HexSpriteSetStatuses.Editting))
-            {
-                Status &= ~HexSpriteSetStatuses.Editting;
-            }
-        }
     }
 
     // HSEngine.pas:3454
@@ -382,7 +356,7 @@ public class GamePack : EngineNode, IChildList<GamePackChild>
 
     // The constructor makes it. A disposed pack has none, for which a reader asks ImageLibraryManagerOrNull.
     [AllowNull]
-    public ImageLibraryManager ImageLibraryManager { get => field!; private set; }
+    public ImageLibraryManager ImageLibraryManager { get; private set; }
     public ImageLibraryManager? ImageLibraryManagerOrNull => ImageLibraryManager;
     public SfxManager? SfxManager { get; private set; }
     public PluginControl PluginControl { get; }
@@ -515,8 +489,6 @@ public class GamePack : EngineNode, IChildList<GamePackChild>
 
     private static readonly string s_roadText = "Road";
 
-    private static readonly string s_bridgeText = "Bridge";
-
     private static readonly string s_rubbleText = "Rubble";
 
     private static readonly string s_lightVegetationText = "Light Vegetation";
@@ -540,6 +512,4 @@ public class GamePack : EngineNode, IChildList<GamePackChild>
     private static readonly string s_loadingItemsText = "Loading Items";
 
     private static readonly string s_gamePackLoadedText = "Game Pack Loaded";
-
-    public static GamePack? Current { get; set; }
 }

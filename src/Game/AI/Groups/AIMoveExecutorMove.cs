@@ -5,44 +5,17 @@ using Aow.Game.Draw;
 using Aow.Game.World.Map;
 using Aow.Game.World.Movement;
 using Aow.Rtl;
-using static Aow.Rtl.LegacyApplication;
 
 namespace Aow.Game.AI.Groups;
 
 // units, path, points, moves, source, destination
 public sealed class AIMoveExecutorMove(CustomNode? owner) : AIMoveExecutorUnitList(owner)
 {
-
-    // Only a disposed move has none, and Dispose asks the nullable twin.
-    [AllowNull]
-    public MovePath Path { get => field!; private set; } = [];
-    public MovePath? PathOrNull => Path;
+    public MovePath Path { get; } = [];
     public int MovePoints { get; set; }
     public int Moves { get; set; }
     public MapCoordinate Source { get; set; }
     public MapCoordinate Destination { get; set; }
-
-    // AIGroup.pas:4446
-    public override void Dispose()
-    {
-        // { Original retains this empty exception frame when the path is already nil. }
-        if (PathOrNull is null)
-        {
-            try
-            {
-            }
-            catch
-            {
-                HostLog.CatchDialog(RtlHost.Logger, location: "AIMoveExecutorMove.Dispose", text: "Path already destroyed!?!");
-                ShowMessage("Path already destroyed!?!");
-            }
-        }
-
-        // { Original handler consumes the exception after showing the message. }
-        PathOrNull?.Dispose();
-        Path = null;
-        base.Dispose();
-    }
 
     // AIGroup.pas:4460
     public void AddUnits(AIMoveExecutorUnitList units, int selection)
@@ -57,9 +30,6 @@ public sealed class AIMoveExecutorMove(CustomNode? owner) : AIMoveExecutorUnitLi
             selection >>>= 1;
         }
     }
-
-    // AIGroup.pas:4471
-    public void AddUnit(AIMoveExecutorUnit unitEntry) => AddChild(unitEntry);
 
     // AIGroup.pas:4476
     public void SetUnitStatus(AIMoveExecutorUnitStatus status)

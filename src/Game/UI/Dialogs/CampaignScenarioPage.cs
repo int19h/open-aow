@@ -10,7 +10,6 @@ namespace Aow.Game.UI.Dialogs;
 // image library, image index, heading, text
 public sealed class CampaignScenarioPage(CustomNode? owner) : EngineObject(owner)
 {
-
     // AoWVideoDlg.pas:264
     public new const int ClassId = 2_248_706;
 
@@ -19,9 +18,6 @@ public sealed class CampaignScenarioPage(CustomNode? owner) : EngineObject(owner
     public string Heading { get; private set; } = "";
 
     public DelphiStringList Text { get; } = [];
-
-    // AoWVideoDlg.pas:257
-    public override void Dispose() => base.Dispose();
 
     // AoWVideoDlg.pas:268
     public override void PersistFields(IPersister persister)

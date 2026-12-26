@@ -73,10 +73,10 @@ Information. The file also keeps Debug entries, including the engine debug chann
 fallbacks. The publish check uses a self-contained deployment, not Native AOT or trimming.
 
 `AoWEngine.StartupDirectory` defaults to `ExtractFilePath(Application.ExeName)` (`Engine.pas:8768`)
-and the registry's `Startup Directory` can override it; `Root Directory` is a second registry path
-the engine reads for data (`GetRootDirectory`). In the port `Application.ExeName` reports
-`<game root>\AoW.exe`, so both default to the game root without touching the transpiled code, and
-the two settings stay writable for a user who keeps data elsewhere.
+and the registry's `Startup Directory` can override it. `Root Directory` is a second registry path
+that nothing in the original or the port reads. In the port `Application.ExeName` reports
+`<game root>\AoW.exe`, so the startup directory defaults to the game root without touching the
+transpiled code, and the setting stays writable for a user who keeps data elsewhere.
 
 ## 3. Window, presenter and input
 
@@ -472,14 +472,16 @@ result comparisons. The headless host answers the default button and logs.
 The playable SDL host catches an exception that leaves a pumped event handler. It logs the
 exception at error level, writes a postmortem save under the user directory in `Postmortem`, shows
 a message that names the file or says the save failed, and runs the next frame. Nothing on that
-path starts the path again. The test hosts and the headless host do not catch, so a defect still
-fails the run. From the first ignored exception until the process ends, the host draws a 2-pixel
+path starts the path again. A host whose player can open the folders names the full path. A host
+whose player cannot names that save as Postmortem/ and the file name. The test hosts and the
+headless host do not catch, so a defect still fails the run. From the first ignored exception until the process ends, the host draws a 2-pixel
 flashing red border over the presented frame and outside the game surfaces, so a captured frame
 does not show it. A later save in that process logs a warning that it was written after an ignored
 exception.
 
 A draw, and a per-frame call the game skips when it throws, is recorded once for each distinct
-failure. The playable host tells the player once, after the frame, and the message names the log.
+failure. The playable host tells the player once, after the frame. A host whose player can open
+the folders names the full log path. A host whose player cannot leaves the log place out.
 A draw has no postmortem and no fault border. The test hosts and the headless host do not catch.
 
 Plug-ins. `LoadExternalPlugIns(StartupDirectory + 'PLUGINS')` scans for `.DPL` packages and loads

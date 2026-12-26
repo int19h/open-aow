@@ -1,5 +1,3 @@
-#nullable enable
-
 using System.Globalization;
 using Aow.Formats;
 using Aow.Formats.Json;
@@ -104,7 +102,7 @@ public sealed class SpellSlotLevelRule : ContentRule
             }
 
             DocumentNodePath at = path.Member("SpellControl").Member("RegisteredSpells").Item(i).Member("SpellLevel");
-            string objectName = spell["$slot"] is JsonInteger slot
+            string objectName = spell["Spell"] is JsonInteger slot
                 ? "spell slot " + slot.Value.ToString(CultureInfo.InvariantCulture)
                 : "a spell at list position " + i.ToString(CultureInfo.InvariantCulture);
             yield return scope.Context.At(

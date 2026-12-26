@@ -5,7 +5,6 @@ namespace Aow.Game.World.Structures;
 public partial class ProductionControl
 {
     public int GetProduceUnitLevelMax() => MaximumUnitLevel(true);
-    public int GetResearchUnitLevelMax() => MaximumUnitLevel(false);
 
     private int MaximumUnitLevel(bool isResearched)
     {

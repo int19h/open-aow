@@ -4,7 +4,6 @@ using Aow.Engine;
 using Aow.Engine.Nodes;
 using Aow.Game.Combat;
 using Aow.Game.Commands;
-using Aow.Game.Host;
 using Aow.Game.Net;
 using Aow.Game.Recording;
 using Aow.Game.Session;
@@ -43,7 +42,7 @@ public sealed class TokenRecorderTests
         Assert.Equal(2, root.GetProperty("seat").GetInt32());
         Assert.True(root.GetProperty("input").GetBoolean());
         Assert.Equal("done", root.GetProperty("result").GetString());
-        Assert.Equal(DelphiRandom.RandSeed, root.GetProperty("randSeed").GetInt32());
+        Assert.Equal(EngineFixture.Engine.Random.Seed, root.GetProperty("randSeed").GetInt32());
         Assert.Equal(recorded.Map.DefendersSeed, root.GetProperty("defendersSeed").GetInt32());
         Assert.Equal(0, root.GetProperty("derived").GetArrayLength());
         Assert.DoesNotContain(": ", recorded.TraceText);
@@ -171,9 +170,9 @@ public sealed class TokenRecorderTests
         recorded.Map.SetupPlayerControl(PlayMode.Turn, connection: PlayerConnectionType.Local);
         recorded.Map.CurrentPlayer = PlayerId.Player1;
         _ = recorded.Map.AIExecutor.ActivatePlayer(PlayerId.Player1);
-        Action? previous = HeadlessHooks.BeforeAIPlayerProcess;
+        Action? previous = EngineFixture.Engine.Hooks.BeforeAIPlayerProcess;
         int calls = 0;
-        HeadlessHooks.BeforeAIPlayerProcess = () =>
+        EngineFixture.Engine.Hooks.BeforeAIPlayerProcess = () =>
         {
             calls += 1;
             if (calls == 1)
@@ -191,7 +190,7 @@ public sealed class TokenRecorderTests
         }
         finally
         {
-            HeadlessHooks.BeforeAIPlayerProcess = previous;
+            EngineFixture.Engine.Hooks.BeforeAIPlayerProcess = previous;
             recorded.Map.AIExecutor.DeactivatePlayer(PlayerId.Player1);
         }
 
@@ -354,7 +353,7 @@ public sealed class TokenRecorderTests
     public void TheBattleAIHoldsOnlyTheTurnOfItsSeat()
     {
         using RecordedMap recorded = new();
-        using IDisposable previousCombat = EngineFixture.UseCombatMap(CombatMap.Current);
+        using IDisposable previousCombat = EngineFixture.UseCombatMap(EngineFixture.Engine.CombatMapOrNull);
         using CombatMap combat = new(null, holder: EngineFixture.Engine) { CurrentPlayer = PlayerId.Player1 };
         combat.AI.Status = BattleAI.AIStatus.Done;
         recorded.Map.CombatMap = combat;

@@ -1,10 +1,7 @@
-#nullable disable warnings
 // Translated from ImageLib.pas.
 using System.Diagnostics.CodeAnalysis;
-using System.Globalization;
 using Aow.Formats.Tree;
 using Aow.Rtl;
-using static Aow.Rtl.DelphiStrings;
 
 namespace Aow.Game.Draw.Images;
 
@@ -13,7 +10,6 @@ namespace Aow.Game.Draw.Images;
 // sequences without a library name)
 public sealed class ImageSequenceList(ImageLibraryManager? imageLibraryManager, CustomImageLibrary? imageLibrary) : DelphiList<ImageSequence>
 {
-
     // { HSEngine's TMapObjectResource.MsgProc writes FILManager directly }
 
     // ImageLib.pas:8911
@@ -23,30 +19,14 @@ public sealed class ImageSequenceList(ImageLibraryManager? imageLibraryManager, 
         base.Dispose();
     }
 
-    // ImageLib.pas:8918
-    // { The indices with a sequence, separated by commas }
-    public string UsedIndexString()
-    {
-        string result = "";
-        for (int i = 0, last = Count - 1; i <= last; i++)
-        {
-            if (List[i] is not null)
-            {
-                result = $"{result}{i.ToString(CultureInfo.InvariantCulture)},";
-            }
-        }
-
-        return !IsEmpty(result) ? Copy(result, index: 1, count: result.Length - 1) : result;
-    }
-
     // ImageLib.pas:8928
     public void DestroyItems()
     {
         for (int i = Count - 1; i >= 0; i--)
         {
-            if (List[i] is not null)
+            if (List[i] is { } sequence)
             {
-                ((List[i] ?? throw new NullReferenceException()) as IDisposable)?.Dispose();
+                sequence.Dispose();
             }
 
             Delete(i);
@@ -103,7 +83,7 @@ public sealed class ImageSequenceList(ImageLibraryManager? imageLibraryManager, 
     internal void LoadLayers(IReadOnlyList<IReadOnlyList<SequenceLayer>?> entries)
     {
         DestroyItems();
-        foreach (IReadOnlyList<SequenceLayer> layers in entries)
+        foreach (IReadOnlyList<SequenceLayer>? layers in entries)
         {
             if (layers is not null)
             {
@@ -124,16 +104,6 @@ public sealed class ImageSequenceList(ImageLibraryManager? imageLibraryManager, 
         }
     }
 
-    // ImageLib.pas:9001
-    public void SaveToIniFile(string section, IniFile iniFile)
-        /* TODO: Implement IniFiles.WriteString in the platform or editor service. */
-        => throw new NotImplementedException();
-
-    // ImageLib.pas:9016
-    public void LoadFromIniFile(string section, IniFile iniFile)
-        /* TODO: Implement IniFiles.ReadString in the platform or editor service. */
-        => throw new NotImplementedException();
-
     // ImageLib.pas:9044
     public ImageSequence? GetImageSequence(int index) => index >= 0 && index < Count ? List[index] : null;
 
@@ -145,9 +115,9 @@ public sealed class ImageSequenceList(ImageLibraryManager? imageLibraryManager, 
             _ = Add(null);
         }
 
-        if (List[index] is not null)
+        if (List[index] is { } previous)
         {
-            ((List[index] ?? throw new NullReferenceException()) as IDisposable)?.Dispose();
+            previous.Dispose();
         }
 
         List[index] = sequence;
@@ -177,7 +147,8 @@ public sealed class ImageSequenceList(ImageLibraryManager? imageLibraryManager, 
 
         while (currentSequence != sequence)
         {
-            currentSequence = currentSequence.Next;
+            // The end of the chain fails here, the original bug that the comment above names.
+            currentSequence = currentSequence!.Next;
             result += 1;
         }
 
@@ -303,26 +274,6 @@ public sealed class ImageSequenceList(ImageLibraryManager? imageLibraryManager, 
         }
     }
 
-    // ImageLib.pas:9209
-    public bool Animating()
-    {
-        bool result = false;
-        int index = 0;
-        while (index != Count && !result)
-        {
-            ImageSequence? sequence = List[index];
-            while (sequence is not null && !result)
-            {
-                result = sequence.SequenceMode != SequenceMode.None;
-                sequence = sequence.Next;
-            }
-
-            index += 1;
-        }
-
-        return result;
-    }
-
     // ImageLib.pas:9228
     public LibraryImage? GetPreviewImage()
     {
@@ -341,24 +292,6 @@ public sealed class ImageSequenceList(ImageLibraryManager? imageLibraryManager, 
         }
 
         return result;
-    }
-
-    // ImageLib.pas:9247
-    public Rect GetDimensions(int index)
-    {
-        // The out value is assigned before its members are written.
-        Rect dimensions = default;
-        if (index < Count && index >= 0)
-        {
-            ImageSequence? sequence = List[index];
-            while (sequence is not null)
-            {
-                Rect sequenceDimensions = sequence.GetDimensions();
-                _ = dimensions.Union(right: sequenceDimensions, result: out dimensions);
-                sequence = sequence.Next;
-            }
-        }
-        return dimensions;
     }
 
     // ImageLib.pas:9270
@@ -455,16 +388,6 @@ public sealed class ImageSequenceList(ImageLibraryManager? imageLibraryManager, 
         }
     }
 
-    // ImageLib.pas:9350
-    public void CopyToClipboard()
-    {
-    }
-
-    // ImageLib.pas:9354
-    public void PasteFromClipboard()
-    {
-    }
-
     public sealed class ImageSequencesAccessor(ImageSequenceList target)
     {
         // The image files of the game fill the slots the rules name, so the readers read on. An empty
@@ -477,5 +400,4 @@ public sealed class ImageSequenceList(ImageLibraryManager? imageLibraryManager, 
     public bool Linked { get; private set; }
     public ImageLibraryManager? ImageLibraryManager { get; internal set; } = imageLibraryManager;
     public CustomImageLibrary? ImageLibrary { get; } = imageLibrary;
-
 }

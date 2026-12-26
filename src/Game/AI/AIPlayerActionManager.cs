@@ -8,11 +8,7 @@ namespace Aow.Game.AI;
 // registered classes
 public sealed class AIPlayerActionManager(CustomNode? owner) : EngineObject(owner)
 {
-
     private readonly DelphiList<AIPlayerActionClass> _registeredClasses = [];
-
-    // AI.pas:42
-    public override void Dispose() => base.Dispose();
 
     // AI.pas:48
     public int GetCount() => _registeredClasses.Count;
@@ -35,15 +31,6 @@ public sealed class AIPlayerActionManager(CustomNode? owner) : EngineObject(owne
         }
 
         _registeredClasses.Sort(CompareAIPlayerActionClasses);
-    }
-
-    // AI.pas:76
-    public void UnregisterClasses(ReadOnlySpan<AIPlayerActionClass> classes)
-    {
-        for (int i = 0, last = classes.Length - 1; i <= last; i++)
-        {
-            _ = _registeredClasses.Remove(classes[i]);
-        }
     }
 
     private static int CompareAIPlayerActionClasses(AIPlayerActionClass? firstClass, AIPlayerActionClass? secondClass) => secondClass!.Priority - firstClass!.Priority;

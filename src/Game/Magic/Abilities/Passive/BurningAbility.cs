@@ -1,7 +1,6 @@
 // Translated from PassiveAb.pas.
 using Aow.Engine.Nodes;
 using Aow.Game.Combat;
-using Aow.Game.Session;
 
 namespace Aow.Game.Magic.Abilities.Passive;
 
@@ -18,13 +17,13 @@ public class BurningAbility : DurationAbility
     }
 
     // PassiveAb.pas:773
-    public override void NewCombatTurn(CombatObject combatObject, PlayerId player)
+    public override void NewCombatTurn(CombatObject combatObject, CombatPlayerId combatPlayer)
     {
         // The combat object runs its own abilities, so it has an ability owner.
         DurationAbilityData? data = GetData(combatObject.AbilityOwner!);
         if (data is not null)
         {
-            if (data.Duration != 0 && data.PlayerIndex == player)
+            if (data.Duration != 0 && data.CountsTurnsOf(combatPlayer))
             {
                 data.Duration = CountDomain.StepDownByte(data.Duration);
                 if (data.Duration == 0)
@@ -35,7 +34,7 @@ public class BurningAbility : DurationAbility
 
                 if (combatObject.AbilityOwner is Troop troop)
                 {
-                    if (HitChance.HitRole(4 - troop.GetResistance()))
+                    if (HitChance.HitRole(4 - troop.GetResistance(), engine: GetEngine()))
                     {
                         _ = combatObject.ExecuteDamage(1);
                     }

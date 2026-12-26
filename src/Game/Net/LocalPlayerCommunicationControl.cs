@@ -8,7 +8,6 @@ namespace Aow.Game.Net;
 // FPackageDataList. The control of a game on one system: what is sent is received again
 public sealed class LocalPlayerCommunicationControl(EngineObject creator) : PlayerCommunicationControl(creator)
 {
-
     internal PackageDataList PackageDataList { get; } = new PackageDataList();
 
     // NetworkE.pas:709
@@ -48,9 +47,6 @@ public sealed class LocalPlayerCommunicationControl(EngineObject creator) : Play
         base.Dispose();
     }
 
-    // NetworkE.pas:719
-    public void Clear() => PackageDataList.Clear();
-
     // NetworkE.pas:743
     public new void Setup(int count)
     {
@@ -64,5 +60,4 @@ public sealed class LocalPlayerCommunicationControl(EngineObject creator) : Play
 
     // NetworkE.pas:752
     public void SetConnectionMode(PlayerId index, ConnectionMode mode) => PlayerCommunicationSettingsList.Players[index.Value].ConnectionMode = mode;
-
 }

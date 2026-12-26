@@ -1,13 +1,7 @@
-#nullable disable warnings // Enabled before the stage 1 annotations of issue 315.
 using System.Reflection;
-using Aow.Engine.Nodes;
 using Aow.Game.Audio;
-using Aow.Game.Draw;
-using Aow.Game.Draw.Animations;
-using Aow.Game.Draw.Images;
 
 using Aow.Game.Magic.Abilities;
-using Aow.Game.Magic.Spells;
 using Aow.Game.Net;
 using Aow.Game.Session;
 using Aow.Game.UI.Dialogs;
@@ -35,7 +29,7 @@ public sealed class OfflineStubTests
     private sealed class SavedGlobals : IDisposable
     {
         private readonly object?[] _values = [.. s_globals.Select(field => field.GetValue(null))];
-        private readonly IDisposable _mapScope = EngineFixture.UseMap(StrategicMap.Current);
+        private readonly IDisposable _mapScope = EngineFixture.UseMap(EngineFixture.Engine.StrategicMapOrNull);
         private readonly TextControl _text = EngineFixture.Engine.GamePack.TextControl;
         private readonly HeroResourceList _heroes = EngineFixture.Engine.GamePack.HeroResources;
 
@@ -144,7 +138,7 @@ public sealed class OfflineStubTests
         Assert.True(done);
         Assert.Equal(LeaderSetupControl.LeaderSetupStatus.Done, control.Status);
         Assert.Equal("Gorbag", control.OriginalLeader.HeroName);
-        Assert.Null(window.Setup);
+        Assert.Null(window.SetupOrNull);
         Assert.False(window.LeaderPanel.Visible);
         Assert.Equal("No Name", events.DirectPlay.PlayerName);
 
@@ -222,7 +216,7 @@ public sealed class OfflineStubTests
         setup.ExitGameClick();
 
         Assert.False(setup.ScenarioSetupPanel.Visible);
-        Assert.Null(setup.SetupControl);
+        Assert.Null(setup.SetupControlOrNull);
         Assert.True(window.MultiPanel.Visible);
         Assert.True(window.TcpButton.Visible);
     }
@@ -284,73 +278,6 @@ public sealed class OfflineStubTests
         menu.SelectedItem = 2;
         popups.HelpMenuSelect(menu);
         Assert.Equal(["http://www.ageofwonders.com"], shell.Urls);
-        text?.Dispose();
-    }
-
-    // Row 5: GlobalEnchantmentSpells.pas:1890 walks each view column one row at a time and
-    // draws the cast images on fields with overlay 4, down to the last map row.
-    [Fact]
-    public void EarthMasteryWalksEveryViewRow()
-    {
-        using SavedGlobals saved = new();
-        RecordingImage recorder = new();
-        CustomImageLibrary library = new(null);
-        CustomImageLibrary.ImageItem[] images = new CustomImageLibrary.ImageItem[128];
-        for (int i = 0; i < 128; i++)
-        {
-            images[i] = new() { Image = recorder, Reference = -1 };
-        }
-
-        SetField(library, "Images", images);
-        SetField(library, "_count", 128);
-        MapLevel level = new(null) { Holder = EngineFixture.Engine };
-        SetField(level, "Width", 2);
-        SetField(level, "Height", 3);
-        int[] overlaid = [0, 4, 3];
-        MapField[] fields = [.. Enumerable.Range(0, count: 6).Select(i => new MapField(null)
-        { Holder = EngineFixture.Engine, HexX = i % 2, HexY = (i / 2).TruncateToSByte(), OverlayType = OverlayType.FromOriginal((sbyte)(overlaid.Contains(i) ? 4 : 0)) })];
-        SetField(level, "_fields", fields);
-        MapContainer container = new(null) { Holder = EngineFixture.Engine };
-        EngineObjectList levels = [];
-        _ = levels.Add(level);
-        SetField(container, "_children", levels);
-        StrategicMap map = new(null, holder: EngineFixture.Engine);
-        SetField(map, "MapContainer", container);
-        SetField(map, "ViewWidthHex", 2);
-        SetField(map, "ViewHeightHex", 3);
-        EngineFixture.SetMap(map);
-        ImageSequence sequence = new(null);
-        SetField(sequence, "ImageLibrary", library);
-        sequence.SequenceMode = SequenceMode.Up;
-        ImageSequenceList cast = new(null, imageLibrary: null);
-        _ = cast.Add(sequence);
-        EarthMastery spell = new(null, holder: EngineFixture.Engine);
-        spell.CastImages?.Dispose();
-        spell.CastImages = cast;
-        FinishedAnimation animation = new() { FrameCounter = 100 };
-
-        spell.ShowAnimation(animation, 0, 0, lockedSurface: default);
-        Assert.Equal([(24, 16), (24, 80), (56, 64)], recorder.Calls);
-        Assert.False(animation.Finished);
-
-        animation.FrameCounter = 50;
-        spell.ShowAnimation(animation, 0, 0, lockedSurface: default);
-        Assert.True(animation.Finished);
-    }
-
-    private static void SetField(object target, string name, object? value) => (MemberNames.Field(target.GetType(), name) ?? throw new MissingFieldException(name)).SetValue(target, value);
-
-    private sealed class RecordingImage() : LibraryImage(null!)
-    {
-        public List<(int, int)> Calls { get; } = [];
-
-        public override void Show(int x, int y, in LockedSurface surface) => Calls.Add((x, y));
-    }
-
-    private sealed class FinishedAnimation() : Animation(null!)
-    {
-        public bool Finished { get; private set; }
-
-        public override void Dispose() => Finished = true;
+        text.Dispose();
     }
 }

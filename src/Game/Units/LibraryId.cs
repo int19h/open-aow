@@ -16,8 +16,3 @@ public readonly record struct LibraryId(int Value) : IOptionalOriginalId<Library
     public static LibraryId? FromOriginal(int value) => value == NoneValue ? null : FromInt32(value);
     public override string ToString() => Value.ToString(CultureInfo.InvariantCulture);
 }
-
-public static class LibraryIdExtensions
-{
-    public static int ToOriginal(this LibraryId? library) => library?.Value ?? LibraryId.NoneValue;
-}

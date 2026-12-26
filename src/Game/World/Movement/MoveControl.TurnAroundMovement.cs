@@ -5,7 +5,8 @@ namespace Aow.Game.World.Movement;
 public partial class MoveControl
 {
     // MoveT.PAS:1687. Resolve native field offsets through hex neighbors.
-    public int CalculateTurnAroundMovePoints(ref int gapIndex)
+    // The cost of the way round the gap, and the gap at whose end the way comes back to the direct route.
+    public (int Points, int GapIndex) CalculateTurnAroundMovePoints(int gapIndex)
     {
         MapCoordinate start = GapStarts[gapIndex];
         MapField rightField = MapLevel.GetField(start.X, start.Y);
@@ -27,8 +28,7 @@ public partial class MoveControl
                 Step(false, field: ref leftField, direction: ref leftDirection, total: ref leftPoints, over: ref leftOver, isActive: ref isLeftActive, found: ref isLeftFound);
             }
         }
-        gapIndex = index;
-        return isLeftFound ? leftPoints : isRightFound ? rightPoints : -1;
+        return (isLeftFound ? leftPoints : isRightFound ? rightPoints : MovePoints.Impassable, index);
 
         void Step(bool isRight, ref MapField field, ref int direction, ref int total,
             ref int over, ref bool isActive, ref bool found)
@@ -46,7 +46,7 @@ public partial class MoveControl
                     nextOver = next.CanMoveOver(this);
                     if (nextOver == 0)
                     {
-                        points = -1;
+                        points = MovePoints.Impassable;
                     }
                 }
                 direction += isRight ? 1 : -1;

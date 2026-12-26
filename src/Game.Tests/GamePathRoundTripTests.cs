@@ -1,4 +1,3 @@
-#nullable disable warnings
 using Aow.Engine;
 using Aow.Engine.Nodes;
 using Aow.Formats;
@@ -99,11 +98,33 @@ public sealed class GamePathRoundTripTests : IDisposable
         string file = Path.Combine(Folder, "Release.ohss");
         Engine.SaveHss(file, progress: null, profile: GameProfile.ScenarioSet);
         JsonObject document = GameFiles.Read(ReadBack(file)).Document;
-        Assert.Equal("scenario-set", ((JsonString)((JsonObject)document["$container"])["profile"]).Value);
+        Assert.Equal("scenario-set", ((JsonString)((JsonObject)document["$container"]!)["profile"]!).Value);
         Engine.LoadHss(file, edit: false, progress: null, profile: GameProfile.ScenarioSet);
         Assert.Same(set, Engine.GamePack);
         Assert.Equal(before, Image(set));
         SavesTheSameDocumentAgain(file, () => Engine.SaveHss(file, progress: null, profile: GameProfile.ScenarioSet));
+    }
+
+    // The set is written under its new name, and a write that fails keeps the name of the set
+    // that is loaded.
+    [Fact]
+    public void AScenarioSetThatIsNotWrittenKeepsItsName()
+    {
+        UseLayers();
+        string file = Path.Combine(Folder, "Release.ohss");
+        Engine.SaveHss(file, progress: null, profile: GameProfile.ScenarioSet);
+        string stored = Engine.HssFileName;
+        string refused = Path.Combine(Folder, "Refused.ohss");
+        RtlHost.Files = new RefusingFiles(RtlHost.Files, refusedName: "Refused.ohss");
+        _ = Assert.Throws<GameFileErrorException>(() => Engine.SaveHss(refused, progress: null, profile: GameProfile.ScenarioSet));
+        Assert.Equal(stored, Engine.HssFileName);
+    }
+
+    private sealed class RefusingFiles(IFileSystem inner, string refusedName) : DelegatingFileSystem(inner)
+    {
+        public override bool ReplaceFile(string source, string target) => !target.EndsWith(refusedName, comparisonType: StringComparison.OrdinalIgnoreCase) && base.ReplaceFile(source, target: target);
+
+        public override bool RenameFile(string source, string target) => !target.EndsWith(refusedName, comparisonType: StringComparison.OrdinalIgnoreCase) && base.RenameFile(source, target: target);
     }
 
     // The set a map names takes the candidate in the form of the host root, while the
@@ -155,27 +176,15 @@ public sealed class GamePathRoundTripTests : IDisposable
     public void ATacticalMapRoundTripsThroughTheGame()
     {
         UseLayers();
-        JsonArray rows = new();
-        for (int y = 0; y < 2; y++)
-        {
-            JsonArray row = new();
-            for (int x = 0; x < 3; x++)
-            {
-                _ = row.Add(new JsonObject().Add("FieldFlags", new JsonInteger((x * 10) + y + 1)));
-            }
-
-            _ = rows.Add(row);
-        }
         JsonObject level = new JsonObject()
-            .Add("$class", new JsonString("CombatMapLevel")).Add("$slot", new JsonInteger(0))
-            .Add("Width", new JsonInteger(3)).Add("Height", new JsonInteger(2)).Add("Fields", rows).Add("Children", new JsonArray());
+            .Add("$class", new JsonString("CombatMapLevel"))
+            .Add("Explored", LevelPictures.Explored(3, 2, static (x, y) => (x * 10) + y + 1));
         JsonObject container = new JsonObject()
-            .Add("$class", new JsonString("MapContainer")).Add("$slot", new JsonInteger(6))
-            .Add("Width", new JsonInteger(3)).Add("Height", new JsonInteger(2)).Add("LevelCount", new JsonInteger(1))
-            .Add("Children", new JsonArray().Add(level));
+            .Add("Width", new JsonInteger(3)).Add("Height", new JsonInteger(2))
+            .Add("Levels", new JsonObject().Add("Surface", level));
         JsonObject root = new JsonObject()
             .Add("$class", new JsonString("CombatMap")).Add("ViewPixelX", new JsonInteger(12)).Add("ViewPixelY", new JsonInteger(8))
-            .Add("Children", new JsonArray().Add(container));
+            .Add("Map", container);
         byte[] constructed = GameFiles.Write(new JsonObject()
             .Add("$format", new JsonString(OwnFormat.FormatName)).Add("$version", new JsonInteger(OwnFormat.CurrentVersion)).Add("$kind", new JsonString("map"))
             .Add("$container", new JsonObject().Add("profile", new JsonString("tactical-hsm")).Add("compression", new JsonString("cfs")).Add("level", new JsonInteger(2)))

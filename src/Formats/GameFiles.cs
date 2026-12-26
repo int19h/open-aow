@@ -3,13 +3,14 @@ using System.IO.Compression;
 using Aow.Formats.Json;
 using Aow.Formats.Original;
 using Aow.Formats.Schema;
+using Aow.Formats.Tree;
 
 namespace Aow.Formats;
 
 public static class OwnFormat
 {
     public const string FormatName = "OpenAoW";
-    public const int CurrentVersion = 12;
+    public const int CurrentVersion = 16;
 }
 
 /// <summary>What content detection found (own-formats.md 2.9).</summary>
@@ -114,7 +115,7 @@ public static class GameFiles
     {
         (FileProfile? profile, string _, JsonObject? container, JsonValue? root) = Envelope(document, fileName);
         EncodeContext context = new(Schema, profile.Engine, profile: profile.Name, file: fileName, limits: limits ?? FormatLimits.Default);
-        byte[] bytes = profile.Export(container, root, context);
+        byte[] bytes = DocumentPlace.Locate(document, () => profile.Export(container, root, context));
         return new ExportResult { Bytes = bytes, Profile = profile };
     }
 
@@ -127,7 +128,7 @@ public static class GameFiles
         (FileProfile? profile, string _, JsonObject? container, JsonValue? root) = Envelope(document, fileName);
         List<string> losses = [];
         EncodeContext context = new(Schema, profile.Engine, profile: profile.Name, file: fileName, limits: limits ?? FormatLimits.Default, allowLossy: true, losses: losses);
-        byte[] bytes = profile.Export(container, root, context);
+        byte[] bytes = DocumentPlace.Locate(document, () => profile.Export(container, root, context));
         return new ExportResult { Bytes = bytes, Profile = profile, Losses = losses };
     }
 
@@ -137,9 +138,14 @@ public static class GameFiles
     /// the image is what the engine's stream code reads.
     /// </summary>
     public static byte[] ExportImage(JsonObject document, string? fileName = null, FormatLimits? limits = null)
+        => ExportImage(document, tree: null, fileName, limits);
+
+    /// <summary>The same image from the tree that the validation of the document read.</summary>
+    internal static byte[] ExportImage(JsonObject document, ObjectNode? tree, string? fileName, FormatLimits? limits = null)
     {
         (FileProfile? profile, string _, JsonObject? container, JsonValue? root) = Envelope(document, fileName);
-        return profile.ExportImage(context: new EncodeContext(Schema, profile.Engine, profile: profile.Name, file: fileName, limits: limits ?? FormatLimits.Default), container: container, root: root);
+        EncodeContext context = new(Schema, profile.Engine, profile: profile.Name, file: fileName, limits: limits ?? FormatLimits.Default);
+        return DocumentPlace.Locate(document, () => profile.ExportImage(container, root, context, tree));
     }
 
     /// <summary>Imports an image the engine wrote, in the profile's game container.</summary>
@@ -204,8 +210,19 @@ public static class GameFiles
                 continue;
             }
 
+            // The names of the mods and of the record of a save are taken. Their content is not decided.
+            if (m.Name is "$mods" or "$record")
+            {
+                if (m.Name == "$mods" ? m.Value is JsonArray : m.Value is JsonObject)
+                {
+                    continue;
+                }
+
+                throw Fail(Codes.Type, message: m.Name == "$mods" ? "$mods is a list." : "$record is an object.", at: m.Value, path: m.Name);
+            }
+
             throw new ConversionException(new FormatDiagnostic(m.Name.StartsWith('$') ? Codes.ReservedMember : Codes.UnknownMember,
-                Message: m.Name is "$mods" or "$ext" ? $"Reserved member \"{m.Name}\" is not accepted in version {OwnFormat.CurrentVersion}." : $"The document has no member \"{m.Name}\".")
+                Message: m.Name == "$ext" ? $"Reserved member \"{m.Name}\" is not accepted in version {OwnFormat.CurrentVersion}." : $"The document has no member \"{m.Name}\".")
             { File = fileName, Span = m.NameSpan, Path = m.Name, Value = m.Name });
         }
         if (document["$format"] is not JsonString { Value: OwnFormat.FormatName })
@@ -263,8 +280,8 @@ public static class GameFiles
     /// <summary>
     /// Reads an own document: bounded gunzip when gzip magic is present, strict parsing and the
     /// envelope check. Own formats are not stable yet, so only the current version reads. A
-    /// document of another version fails with both numbers, and an older one asks for the
-    /// original file to be converted again. Nothing here falls back to the original formats.
+    /// document of another version fails with both numbers, and an older one says where it comes
+    /// from (<see cref="DocumentKind.OlderAdvice"/>). Nothing here falls back to the original formats.
     /// </summary>
     public static ReadResult Read(byte[] bytes, string? fileName = null, FormatLimits? limits = null)
     {
@@ -287,7 +304,7 @@ public static class GameFiles
             : versionValue.Value != OwnFormat.CurrentVersion
             ? throw new ConversionException(new FormatDiagnostic(Codes.Version, Message: versionValue.Value > OwnFormat.CurrentVersion
                 ? $"The document has version {versionValue.Value}, newer than the supported version {OwnFormat.CurrentVersion}."
-                : $"The document has version {versionValue.Value}, older than the supported version {OwnFormat.CurrentVersion}. Convert the original file again.")
+                : $"The document has version {versionValue.Value}, older than the supported version {OwnFormat.CurrentVersion}. {(DocumentKind.Find((document["$kind"] as JsonString)?.Value ?? "") ?? DocumentKind.Map).OlderAdvice}")
             { File = fileName, Span = versionValue.Span, Path = "$version", Value = versionValue.Value.ToString(CultureInfo.InvariantCulture), Decompressed = gzip })
             : new ReadResult { Document = document, DeclaredVersion = (int)versionValue.Value, Gzip = gzip };
     }
@@ -328,6 +345,9 @@ public static class GameFiles
         (FileProfile? profile, string? kind, JsonObject _, JsonValue _) = Envelope(read.Document, fileName);
         ExportResult exported = Export(read.Document, fileName, limits);
         ImportResult imported = Import(exported.Bytes, profile, kind, fileName, limits);
+        // The original format has no place for the mods and the record. They stand before the container.
+        int at = imported.Document.Members.FindIndex(static member => member.Name == "$container");
+        imported.Document.Members.InsertRange(at, collection: read.Document.Members.Where(static member => member.Name is "$mods" or "$record").OrderBy(static member => Array.IndexOf(Reserved.Order, value: member.Name)));
         return Write(imported.Document);
     }
 

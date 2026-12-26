@@ -16,8 +16,3 @@ public readonly record struct CombatPlayerId(byte Value) : IOptionalOriginalId<C
     public int CompareTo(CombatPlayerId other) => Value.CompareTo(other.Value);
     public override string ToString() => Value.ToString(CultureInfo.InvariantCulture);
 }
-
-public static class CombatPlayerIdExtensions
-{
-    public static int ToOriginal(this CombatPlayerId? player) => player?.Value ?? CombatPlayerId.NoneValue;
-}

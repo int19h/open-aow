@@ -1,17 +1,13 @@
 // Translated from AoWE.pas.
-using Aow.Engine;
 using Aow.Engine.Collections;
 using Aow.Engine.Nodes;
 
 using Aow.Game.Combat;
-using Aow.Game.Magic.Abilities;
 
 using Aow.Game.Session;
 
 using Aow.Game.World.Map;
 using Aow.Rtl;
-
-using static Aow.Rtl.DelphiRandom;
 
 namespace Aow.Game.AI;
 
@@ -118,8 +114,8 @@ public class DiplomacyAIPlayerAction(CustomNode? owner) : AIPlayerAction(owner),
                 if (!Control.CanOfferPeace(player) && idealWar.IndexOf((byte)PlayerIdExtensions.ToOriginal(player)) != -1)
                 {
                     StrategicMap strategicMap = GetEngine().StrategicMap;
-                    RandSeed = strategicMap.InitialRandomSeed + strategicMap.Day + source;
-                    index = Random(idealWar.Count);
+                    GetEngine().Random.Seed = strategicMap.InitialRandomSeed + strategicMap.Day + source;
+                    index = GetEngine().Random.Next(idealWar.Count);
                     if (idealWar[index] == PlayerIdExtensions.ToOriginal(player))
                     {
                         action = CreateDA(new DeclareWar(), target: player, other: -1, minDays: -1);
@@ -130,8 +126,8 @@ public class DiplomacyAIPlayerAction(CustomNode? owner) : AIPlayerAction(owner),
                     if (Control.CanProposeAlliance(player))
                     {
                         StrategicMap engineStrategicMap = GetEngine().StrategicMap;
-                        RandSeed = (engineStrategicMap.InitialRandomSeed + engineStrategicMap.Day + source) >>> 2;
-                        if (Random(100) < 30)
+                        GetEngine().Random.Seed = (engineStrategicMap.InitialRandomSeed + engineStrategicMap.Day + source) >>> 2;
+                        if (GetEngine().Random.Next(100) < 30)
                         {
                             action = CreateDA(new ProposeAlliance(), target: player, other: -1, minDays: 10);
                         }
@@ -143,8 +139,8 @@ public class DiplomacyAIPlayerAction(CustomNode? owner) : AIPlayerAction(owner),
                 if (!Control.CanOfferPeace(player) && idealWar.IndexOf((byte)PlayerIdExtensions.ToOriginal(player)) != -1)
                 {
                     StrategicMap initialRandomSeedStrategicMap = GetEngine().StrategicMap;
-                    RandSeed = initialRandomSeedStrategicMap.InitialRandomSeed + initialRandomSeedStrategicMap.Day + source + 1;
-                    index = Random(idealWar.Count);
+                    GetEngine().Random.Seed = initialRandomSeedStrategicMap.InitialRandomSeed + initialRandomSeedStrategicMap.Day + source + 1;
+                    index = GetEngine().Random.Next(idealWar.Count);
                     if (idealWar[index] == PlayerIdExtensions.ToOriginal(player))
                     {
                         action = CreateDA(new BreakAlliance(), target: player, other: -1, minDays: -1);
@@ -225,40 +221,6 @@ public class DiplomacyAIPlayerAction(CustomNode? owner) : AIPlayerAction(owner),
         return false;
     }
 
-    // Diplomacy.pas:1670
-    public void ListDebugInfo()
-    {
-        List<byte> idealPeace = [];
-        List<byte> idealWar = [];
-        Control.ListIdealPeaceWarPlayers(idealPeace, war: idealWar);
-        int ownPlayerNumber = PlayerIdExtensions.ToOriginal(Control.Player.PlayerIndex);
-        Player? ownPlayer = GetEngine().StrategicMap.Players.GetPlayers(ownPlayerNumber);
-        string playerText = AbilityRules.TranslateResourceString(GetEngine(), S: GameTables.RaceNamesPluralTexts[ownPlayer.PlayerRace]);
-        string name = GetEngine().StrategicMap.Players.GetPlayers(ownPlayerNumber).GetName();
-        playerText = $"{playerText}/{name}";
-        GetEngine().OutputDebugMessage(DebugChannel.AI, S: $"DIPLOMACY ({playerText})");
-        GetEngine().OutputDebugMessage(DebugChannel.AI, S: "IDEAL PEACE PLAYERS");
-        for (int i = 0, last = idealPeace.Count - 1; i <= last; i++)
-        {
-            int playerNumber = idealPeace[i];
-            Player? otherPlayer = GetEngine().StrategicMap.Players.GetPlayers(playerNumber);
-            playerText = AbilityRules.TranslateResourceString(GetEngine(), S: GameTables.RaceNamesPluralTexts[otherPlayer.PlayerRace]);
-            int idealPeaceItem = idealPeace[i];
-            string otherName = GetEngine().StrategicMap.Players.GetPlayers(idealPeaceItem).GetName();
-            playerText = $"{playerText}/{otherName}";
-            GetEngine().OutputDebugMessage(DebugChannel.AI, S: playerText);
-        }
-
-        GetEngine().OutputDebugMessage(DebugChannel.AI, S: "IDEAL WAR PLAYERS");
-        for (int i = 0, last = idealWar.Count - 1; i <= last; i++)
-        {
-            int playerNumber = idealWar[i];
-            string otherName = GetEngine().StrategicMap.Players.GetPlayers(playerNumber).GetName();
-            GetEngine().OutputDebugMessage(DebugChannel.AI, S: otherName);
-        }
-    }
-
     // Diplomacy.pas:1546
     public static new int Priority => 14;
-
 }

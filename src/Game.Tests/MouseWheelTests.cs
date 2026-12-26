@@ -1,4 +1,3 @@
-#nullable disable warnings
 using Aow.Game.Draw.Images;
 using Aow.Game.Host;
 using Aow.Game.UI.Controls;
@@ -41,7 +40,8 @@ public sealed class MouseWheelTests
 
     private static VerticalScrollBar Bar(UIComponent owner, int left, int top, int width, int height, int max, int visible)
     {
-        VerticalScrollBar bar = new(null);
+        // The control stands alone, without an owner.
+        VerticalScrollBar bar = new(null!);
         Place(bar, owner, left, top, width, height);
         bar.SetMinUnclamped(0);
         bar.SetMaxUnclamped(max);
@@ -137,7 +137,8 @@ public sealed class MouseWheelTests
         Place(list, owner: panel, 0, 0, 40, 40);
         Fill(list, count: 8, shown: 3);
         VerticalScrollBar bar = Bar(panel, 200, 0, 16, 80, max: 9, visible: 3);
-        Label label = new(null);
+        // The control stands alone, without an owner.
+        Label label = new(null!);
         Place(label, owner: panel, 80, 80, 40, 20);
 
         Assert.True(manager.CheckMouseWheel(shift: default, steps: -2, x: 90, y: 90));
@@ -376,7 +377,8 @@ public sealed class MouseWheelTests
         Window window = new(null);
         WindowManager manager = new(null);
         Place(window, owner: manager, 0, 0, 80, 80);
-        VerticalScrollBar bar = new(null);
+        // The control stands alone, without an owner.
+        VerticalScrollBar bar = new(null!);
         Place(bar, owner: window, 10, 10, 16, 40);
         bar.SetMinUnclamped(0);
         bar.SetMaxUnclamped(5);
@@ -410,5 +412,40 @@ public sealed class MouseWheelTests
         bar.Update();
         Assert.Equal(4, bar.Position);
         Assert.Equal(4, changes);
+    }
+
+    // A finger scrolls what the wheel scrolls at its place, and one step is one row.
+    [Fact]
+    public void AFingerFindsTheListThatTheWheelScrollsAndTheHeightOfAStep()
+    {
+        WindowManager manager = new(null);
+        Window window = new(null);
+        Place(window, owner: manager, 100, 50, 400, 400, priority: 1);
+        ListBox longList = new(null), shortList = new(null);
+        Place(longList, owner: window, 10, 10, 80, 60);
+        Place(shortList, owner: window, 110, 10, 80, 60);
+        Fill(longList, count: 9, shown: 3);
+        Fill(shortList, count: 2, shown: 3);
+        longList.ItemHeight = 20;
+        Assert.Equal(20, manager.WheelStepHeight(120, 70));
+        Assert.Equal(0, manager.WheelStepHeight(220, 70));
+        Assert.Equal(0, manager.WheelStepHeight(90, 70));
+
+        // With one bar of its own the window scrolls outside its lists too, but not under the bar.
+        VerticalScrollBar bar = Bar(window, 380, 0, 16, 200, max: 9, visible: 4);
+        Assert.Equal(50, manager.WheelStepHeight(220, 70));
+        Assert.Equal(20, manager.WheelStepHeight(120, 70));
+        Assert.Equal(0, manager.WheelStepHeight(485, 70));
+        bar.SetNumberVisibleUnclamped(10);
+        Assert.Equal(0, manager.WheelStepHeight(220, 70));
+
+        // A window above takes the finger, and a modal one takes it everywhere.
+        Window above = new(null);
+        Place(above, owner: manager, 110, 60, 50, 50, priority: 2);
+        Assert.Same(above, manager.WindowUnder(120, 70));
+        Assert.Equal(0, manager.WheelStepHeight(120, 70));
+        Assert.Same(window, manager.WindowUnder(220, 70));
+        above.Modal = true;
+        Assert.Null(manager.WindowUnder(220, 70));
     }
 }

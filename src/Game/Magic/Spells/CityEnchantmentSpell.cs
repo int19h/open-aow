@@ -17,7 +17,11 @@ public class CityEnchantmentSpell(CustomNode? owner, EngineObject holder, SpellI
 {
     public CityEnchantmentId EnchantmentId { get; protected init; }
     public int EnchantmentDispelMana { get; protected init; }
-    public int AIPriority { get; protected init; } = -1;
+
+    /// <summary>The <see cref="AIPriority"/> of a spell that a computer player never casts.</summary>
+    public const int NoAIPriority = -1;
+
+    public int AIPriority { get; protected init; } = NoAIPriority;
     public int AIBudget { get; protected init; }
     public CityEnchantmentCastSpellSituations AICastSituation { get; protected init; }
 
@@ -44,7 +48,7 @@ public class CityEnchantmentSpell(CustomNode? owner, EngineObject holder, SpellI
     // CitySpells.pas:594
     public override void AIPrefetchCastSpellActions(Troop source, AICastSpellActionList actions)
     {
-        if (AIPriority != -1)
+        if (AIPriority != NoAIPriority)
         {
             MapCoordinate location = source.GetLocation();
             int x = location.X;

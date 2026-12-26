@@ -1,4 +1,3 @@
-#nullable disable warnings // Enabled before the stage 1 annotations of issue 315.
 using System.Collections;
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
@@ -33,20 +32,20 @@ public sealed partial class RuleConstructionTests
         private readonly List<string> _observations = [];
         private readonly bool _reject = false;
 
-        public override int AddChild(EngineObject child)
+        public override int AddChild(EngineObject? child)
         {
             _ = base.AddChild(child);
-            _observations.Add(Snapshot(child));
+            _observations.Add(Snapshot(child!)); // No test adds null.
             return _reject ? throw new InvalidOperationException("owner rejects after insertion") : Members.Count - 1;
         }
 
-        public override int RemoveChild(EngineObject child) => base.RemoveChild(child) < 0 ? -1 : 0;
+        public override int RemoveChild(EngineObject? child) => base.RemoveChild(child) < 0 ? -1 : 0;
     }
 
     private sealed class Fixture : IDisposable
     {
-        private readonly IDisposable _previousSetScope = EngineFixture.UsePack(GamePack.Current);
-        private readonly IDisposable _previousMapScope = EngineFixture.UseMap(StrategicMap.Current);
+        private readonly IDisposable _previousSetScope = EngineFixture.UsePack(EngineFixture.Engine.GamePackOrNull);
+        private readonly IDisposable _previousMapScope = EngineFixture.UseMap(EngineFixture.Engine.StrategicMapOrNull);
         private readonly ImageLibraryManager _manager = new(null);
 
         internal StrategicMap Map { get; }
@@ -149,7 +148,7 @@ public sealed partial class RuleConstructionTests
             {
                 foreach (FieldInfo field in current.GetFields(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly).OrderBy(MemberNames.Of, comparer: StringComparer.Ordinal))
                 {
-                    if (MemberNames.Of(field) is "_engineClass" or "EngineClass" or "_actionClass" or "ActionClass" or "_groupClass" or "GroupClass" or "Holder" or "_rememberedEngine" or "Aow.Rtl.IAddressed.Address" or "Creator")
+                    if (MemberNames.Of(field) is "_engineClass" or "EngineClass" or "_actionClass" or "ActionClass" or "_groupClass" or "GroupClass" or "Holder" or "_rememberedEngine" or "GameEngine" or "Aow.Rtl.IAddressed.Address" or "Creator")
                     {
                         continue; // the descriptor caches and the link to the engine are not constructor state
                     }
@@ -275,7 +274,7 @@ public sealed partial class RuleConstructionTests
             {
                 if (argument is FastBattle or CombatSide)
                 {
-                    ((argument ?? throw new NullReferenceException()) as IDisposable)?.Dispose();
+                    (argument as IDisposable)?.Dispose();
                 }
             }
         }
@@ -347,7 +346,7 @@ public sealed partial class RuleConstructionTests
                     // it on an engine whose map slot is empty. Disposal reads the fixture map.
                     if (value is Player player)
                     {
-                        GameEngine? reached = player.GetEngine();
+                        GameEngine? reached = player.FindEngine();
                         if (reached is null)
                         {
                             player.Holder = EngineFixture.Engine;
@@ -407,7 +406,7 @@ public sealed partial class RuleConstructionTests
 
         public override void Clear()
         {
-            SawInitializedFields = TransportPath is not null && RefCount == 1;
+            SawInitializedFields = TransportPath is not null;
             base.Clear();
         }
     }
@@ -420,7 +419,7 @@ public sealed partial class RuleConstructionTests
 
         public override MoveControlSettings CreateMoveControlSettings()
         {
-            SawPreAssignmentFields = MoveControlSettings is null && MoveSettingsList is null && CurrentMove == 0 && Map is null;
+            SawPreAssignmentFields = MoveControlSettings is null && MoveSettingsList is null && CurrentMove == 0 && MapOrNull is null;
             return base.CreateMoveControlSettings();
         }
     }
@@ -478,7 +477,7 @@ public sealed partial class RuleConstructionTests
             Assert.Equal(0, owner.Removals);
             if (value is ArmyHexSprite army)
             {
-                Assert.NotNull(army.Army);
+                Assert.NotNull(army.ArmyOrNull);
             }
 
             value.SetOwner(null);

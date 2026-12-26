@@ -1,5 +1,5 @@
-#nullable disable warnings
 // Translated from ImageLib.pas.
+using System.Diagnostics.CodeAnalysis;
 using Aow.Graphics;
 using Aow.Rtl;
 using static Aow.Rtl.DelphiMemory;
@@ -11,9 +11,11 @@ public sealed class ImageNode : LibraryImage, ILibraryImageClass
     static int ILibraryImageClass.ClassId => Engine.Nodes.OwningNode.ClassId;
     static string ILibraryImageClass.Name => "";
 
-    static LibraryImage ILibraryImageClass.CreateInstance(CustomImageLibrary owner) => new ImageNode(owner);
+    static LibraryImage ILibraryImageClass.CreateInstance(CustomImageLibrary? owner) => new ImageNode(owner);
 
-    internal LibraryImage[]? Images { get; private set; }
+    // ReallocArray gives null for a capacity of 0, and a node without images reads none.
+    [AllowNull]
+    internal LibraryImage[] Images { get; private set; }
     internal int Capacity { get; private set; }
 
     // ImageLib.pas:1313
@@ -124,39 +126,6 @@ public sealed class ImageNode : LibraryImage, ILibraryImageClass
         }
 
         Count += 1;
-    }
-
-    // ImageLib.pas:1376
-    public void Remove(LibraryImage image)
-    {
-        int index = Count;
-        while (index >= 0 && image != Images[index])
-        {
-            index -= 1;
-        }
-
-        if (index >= 0)
-        {
-            Count -= 1;
-            if (index < Count)
-            {
-                MoveElements(Images, sourceIndex: index + 1, destination: Images, destinationIndex: index, count: Count - index);
-            }
-
-            UpdateDimensions();
-        }
-    }
-
-    // ImageLib.pas:1391
-    public int IndexOf(LibraryImage image)
-    {
-        int result = Count - 1;
-        while (result >= 0 && image != Images[result])
-        {
-            result -= 1;
-        }
-
-        return result;
     }
 
     // ImageLib.pas:1397
@@ -375,5 +344,4 @@ public sealed class ImageNode : LibraryImage, ILibraryImageClass
     public int Count { get; internal set; }
 
     public LibraryImage this[int index] => GetImage(index);
-
 }

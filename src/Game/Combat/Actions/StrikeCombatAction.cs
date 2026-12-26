@@ -2,7 +2,6 @@
 using Aow.Engine.Nodes;
 using Aow.Formats.Tree;
 using Aow.Game.Magic.Abilities;
-using Aow.Game.Session;
 using Aow.Game.Units;
 using Aow.Rtl;
 
@@ -48,7 +47,7 @@ public class StrikeCombatAction(CustomNode? owner) : DamageCombatAction(owner)
         {
             _ = GetEngine().GamePack.AbilityControl[AbilityId.Entangled].Expand(entangledTarget.Troop);
             UnitEnchantmentAbilityData? data = entangledTarget.Troop.FindAbilityData<UnitEnchantmentAbilityData>(AbilityId.Entangled);
-            data?.EnchantmentPlayerIndex = PlayerId.FromOriginal(source.CombatPlayer);
+            data?.EnchantmentPlayerIndex = CombatPlayerId.FromOriginal(source.CombatPlayer);
         }
     }
 
@@ -78,12 +77,12 @@ public class StrikeCombatAction(CustomNode? owner) : DamageCombatAction(owner)
         base.Generate(source, target, attack, damage, damageTypes);
         if (Damage != 0)
         {
-            if (source.GetAbilityEnabled(AbilityId.CauseFear) && !target.GetAbilityEnabled(AbilityId.Fearless) && HitChance.HitRole(3 - target.GetResistance()))
+            if (source.GetAbilityEnabled(AbilityId.CauseFear) && !target.GetAbilityEnabled(AbilityId.Fearless) && HitChance.HitRole(3 - target.GetResistance(), engine: GetEngine()))
             {
                 StrikeMode |= StrikeModes.CausedFear;
             }
 
-            if (source.GetAbilityEnabled(AbilityId.EntangleStrike) && HitChance.HitRole(7 - target.GetResistance()))
+            if (source.GetAbilityEnabled(AbilityId.EntangleStrike) && HitChance.HitRole(7 - target.GetResistance(), engine: GetEngine()))
             {
                 StrikeMode |= StrikeModes.Entangled;
             }

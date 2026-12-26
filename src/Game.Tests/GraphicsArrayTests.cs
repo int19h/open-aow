@@ -1,4 +1,3 @@
-#nullable disable warnings // Enabled before the stage 1 annotations of issue 315.
 using Aow.Game.Draw;
 using Aow.Game.Draw.Images;
 using LibraryImage = Aow.Game.Draw.Images.LibraryImage;
@@ -17,7 +16,7 @@ public sealed class GraphicsArrayTests
     [Fact]
     public void LibraryItemsGrowInBlocksOfEightAndShift()
     {
-        using ImageLibrary library = new(null!);
+        using ImageLibrary library = new(null);
         library.SetImageReference(0, reference: 5);
         Assert.Equal(1, library.Count);
         Assert.Equal(7, library.Capacity);
@@ -60,8 +59,8 @@ public sealed class GraphicsArrayTests
             node.Delete(1);
             Assert.Equal(3, node.Count);
             Assert.Equal(new LibraryImage[] { images[3], images[2], images[1] }, node.Images.Take(3));
-            Assert.Equal(1, node.IndexOf(images[2]));
-            Assert.Equal(-1, node.IndexOf(images[0]));
+            Assert.Equal(1, Array.IndexOf(node.Images, value: images[2]));
+            Assert.Equal(-1, Array.IndexOf(node.Images, value: images[0]));
             Assert.Same(images[1], node.GetImage(2));
             Assert.Null(node.GetSafeImage(3));
             node.SetCapacity(0);
@@ -80,9 +79,9 @@ public sealed class GraphicsArrayTests
 
     // ImageLib.pas 9434 to 9586: Grow adds 4 up to a capacity of 8, 16 up to 64 and a quarter
     // above. Put past the end sets the count and fills the new items with the bytes of the default
-    // value. Insert and Delete move the tail, Assign copies the items with a capacity of the count.
+    // value. Assign copies the items with a capacity of the count.
     [Fact]
-    public void FrameTableListGrowsFillsAndShifts()
+    public void FrameTableListGrowsAndFills()
     {
         FrameTableList list = new() { DefaultValue = 7 };
         FrameTableList copy = new();
@@ -93,29 +92,18 @@ public sealed class GraphicsArrayTests
             list[6] = 9;
             Assert.Equal((7, 7), (list.Count, list.Capacity));
             Assert.Equal([5, 0x07070707, 0x07070707, 0x07070707, 0x07070707, 0x07070707, 9], list.List);
-            list.Insert(0, imageIndex: 1);
-            Assert.Equal((8, 11), (list.Count, list.Capacity));
-            Assert.Equal([1, 5, 0x07070707, 0x07070707, 0x07070707, 0x07070707, 0x07070707, 9], list.List.Take(8));
-            list.Delete(1);
-            list.Delete(1);
-            Assert.Equal([1, 0x07070707, 0x07070707, 0x07070707, 0x07070707, 9], list.List.Take(list.Count));
             for (int i = 0; i < 6; i++)
             {
                 _ = list.Add(i);
             }
 
-            Assert.Equal((12, 27), (list.Count, list.Capacity));
+            Assert.Equal((13, 27), (list.Count, list.Capacity));
             copy.Assign(list);
-            Assert.Equal((12, 12), (copy.Count, copy.Capacity));
-            Assert.True(copy.Compare(list));
-            copy.Sort((a, b) => a.CompareTo(b));
-            Assert.Equal([0, 1, 1, 2, 3, 4, 5, 9, 0x07070707, 0x07070707, 0x07070707, 0x07070707], copy.List);
-            Assert.False(copy.Compare(list));
-            Assert.Equal(1, list.IndexOf(0x07070707));
+            Assert.Equal((13, 13), (copy.Count, copy.Capacity));
+            Assert.Equal(list.List.Take(list.Count), copy.List);
             list.Clear();
             Assert.Equal((0, 0), (list.Count, list.Capacity));
             Assert.Null(list.List);
-            _ = Assert.Throws<ArgumentOutOfRangeException>(() => list.Delete(0));
         }
         finally
         {

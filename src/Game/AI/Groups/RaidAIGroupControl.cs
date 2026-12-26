@@ -56,17 +56,13 @@ public class RaidAIGroupControl(CustomNode? owner) : AIGroupControl(owner)
         switch (State)
         {
             case 0:
-                AIGroupTargetFinder finder = RefCountedInitialization.Run(
-                    () => new AIGroupTargetFinder(null!),
-                    initialize: built => built.Holder = CreationHolder());
-                RefCountedInitialization.HandOffAndRelease(finder, handOff: () =>
+                StartPlugin(new AIGroupTargetFinder(null) { Holder = CreationHolder() }, setup: finder =>
                 {
                     _ = finder.Setup(this);
                     finder.Selector.MovePointsMax = 100;
                     AITargetInfo targetInfo = finder.Selector.TargetInfo;
                     targetInfo.Mode = AITargetMode.Raid;
                     finder.Selector.TargetInfo = targetInfo;
-                    ActivatePlugin(finder);
                 });
                 State++;
                 break;
@@ -88,15 +84,11 @@ public class RaidAIGroupControl(CustomNode? owner) : AIGroupControl(owner)
 
                 break;
             case 2:
-                AIGroupRazeControl raze = RefCountedInitialization.Run(
-                    () => new AIGroupRazeControl(null!),
-                    initialize: built => built.Holder = CreationHolder());
-                RefCountedInitialization.HandOffAndRelease(raze, handOff: () =>
+                StartPlugin(new AIGroupRazeControl(null) { Holder = CreationHolder() }, setup: raze =>
                 {
                     _ = raze.Setup(this);
                     // loads the set byte 04 from in the original
                     raze.Mode = AIGroupRazeControlModes.Always;
-                    ActivatePlugin(raze);
                 });
                 State = 1;
                 break;

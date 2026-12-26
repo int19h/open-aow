@@ -156,9 +156,10 @@
         "AIGroup.Transporter": null,
         "AIGroup.TransporterId": -1,
         "AIGroup._hasPendingStatus": false,
+        "AIGroup._holdCount": 0,
+        "AIGroup._isEnding": false,
         "AIGroup._pendingStatus": 0,
         "AIGroup._pendingUnitOrder": null,
-        "AIGroup._refCount": 1,
         "EngineObject.ConstructionHolder": null,
         "EngineObject._owner": "$owner",
         "ObservableNode.CollectionChanged": null,
@@ -172,101 +173,43 @@
     }
   },
   "AIGroupControl": {
-    "$lines": [
-      "destroy:System.NullReferenceException:Object reference not set to an instance of an object.",
-      {
-        "$prefix": "success:",
-        "$value": {
-          "$jsonText": {
-            "$type": "Aow.Game.AI.Groups.AIGroupControl",
-            "AIGroupControl.Army": null,
-            "AIGroupControl.ArmyHexSprite": null,
-            "AIGroupControl.CombatPredictor": {
-              "$type": "Aow.Game.Combat.CombatPredictor",
-              "CombatPredictor.Invalid": 0,
-              "CombatPredictor.Result": 0,
-              "CombatPredictor.Sides": [
-                {
-                  "$type": "Aow.Game.Combat.CombatPredictorSide",
-                  "CombatPredictorSide.Strength": [
-                    0,
-                    0,
-                    0,
-                    0,
-                    0,
-                    0,
-                    0,
-                    0,
-                    0,
-                    0
-                  ],
-                  "CombatPredictorSide.UnitsChangedFlags": [
-                    0,
-                    0,
-                    0,
-                    0
-                  ],
-                  "DelphiList\u00601.count": 0,
-                  "DelphiList\u00601.items": []
-                },
-                {
-                  "$type": "Aow.Game.Combat.CombatPredictorSide",
-                  "CombatPredictorSide.Strength": [
-                    0,
-                    0,
-                    0,
-                    0,
-                    0,
-                    0,
-                    0,
-                    0,
-                    0,
-                    0
-                  ],
-                  "CombatPredictorSide.UnitsChangedFlags": [
-                    0,
-                    0,
-                    0,
-                    0
-                  ],
-                  "DelphiList\u00601.count": 0,
-                  "DelphiList\u00601.items": "$ref:$.AIGroupControl.CombatPredictor.CombatPredictor.Sides[0].DelphiList\u00601.items"
-                }
+    "$prefix": "success:",
+    "$value": {
+      "$jsonText": {
+        "$type": "Aow.Game.AI.Groups.AIGroupControl",
+        "AIGroupControl.Army": null,
+        "AIGroupControl.ArmyHexSprite": null,
+        "AIGroupControl.CombatPredictor": {
+          "$type": "Aow.Game.Combat.CombatPredictor",
+          "CombatPredictor.Invalid": 0,
+          "CombatPredictor.Result": 0,
+          "CombatPredictor.Sides": [
+            {
+              "$type": "Aow.Game.Combat.CombatPredictorSide",
+              "CombatPredictorSide.Strength": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
               ],
-              "CombatPredictor.WallTerrain": 1,
-              "CombatPredictor.Work": 0,
-              "CombatPredictor._activeUnits": {
-                "$type": "Aow.Game.Combat.CombatPredictorUnitList",
-                "DelphiList\u00601.count": 0,
-                "DelphiList\u00601.items": "$ref:$.AIGroupControl.CombatPredictor.CombatPredictor.Sides[0].DelphiList\u00601.items"
-              },
-              "CombatPredictor._allUnits": {
-                "$type": "Aow.Game.Combat.CombatPredictorUnitList",
-                "DelphiList\u00601.count": 0,
-                "DelphiList\u00601.items": "$ref:$.AIGroupControl.CombatPredictor.CombatPredictor.Sides[0].DelphiList\u00601.items"
-              },
-              "CombatPredictor._efficiency": 0,
-              "CombatPredictor._nextCpuId": 0,
-              "CombatPredictor._round": 0,
-              "CombatPredictor._superiority": 0,
-              "CombatPredictor._wall": null
+              "CombatPredictorSide.UnitsChangedFlags": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "DelphiList\u00601.count": 0,
+              "DelphiList\u00601.items": []
             },
-            "AIGroupControl.Group": null,
-            "AIGroupControl.Location": {
-              "$type": "Aow.Game.World.Map.MapCoordinate",
-              "MapCoordinate.MapLevel": 0,
-              "MapCoordinate.X": 0,
-              "MapCoordinate.Y": 0
-            },
-            "AIGroupControl.MoveExecutor": null,
-            "AIGroupControl.MovePointTable": [
-              [
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
+            {
+              "$type": "Aow.Game.Combat.CombatPredictorSide",
+              "CombatPredictorSide.Strength": [
                 0,
                 0,
                 0,
@@ -278,335 +221,391 @@
                 0,
                 0
               ],
-              [
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
+              "CombatPredictorSide.UnitsChangedFlags": [
                 0,
                 0,
                 0,
                 0
               ],
-              [
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0
-              ],
-              [
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0
-              ],
-              [
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0
-              ],
-              [
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0
-              ],
-              [
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0
-              ],
-              [
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0
-              ],
-              [
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0
-              ],
-              [
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0
-              ],
-              [
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0
-              ],
-              [
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0
-              ],
-              [
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0
-              ],
-              [
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0
-              ],
-              [
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0
-              ],
-              [
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0
-              ]
-            ],
-            "AIGroupControl.ProductionLocations": {
-              "$type": "Aow.Game.AI.Groups.AIGroupProductionLocationList",
-              "EngineObject.ConstructionHolder": null,
-              "EngineObject._owner": null,
-              "OwningNode._children": {
-                "$type": "Aow.Engine.Nodes.EngineObjectList",
-                "DelphiList\u00601.count": 0,
-                "DelphiList\u00601.items": []
-              }
-            },
-            "AIGroupControl.RecruitmentGroups": {
-              "$type": "Aow.Game.AI.AIRecruitmentGroupList",
-              "EngineObject.ConstructionHolder": null,
-              "EngineObject._owner": null,
-              "OwningNode._children": {
-                "$type": "Aow.Engine.Nodes.EngineObjectList",
-                "DelphiList\u00601.count": 0,
-                "DelphiList\u00601.items": "$ref:$.AIGroupControl.ProductionLocations.OwningNode._children.DelphiList\u00601.items"
-              }
-            },
-            "AIGroupControl.Selection": 0,
-            "AIGroupControl.State": 0,
-            "AIGroupControl.StrengthMax": 0,
-            "AIGroupControl.Targets": {
-              "$type": "Aow.Game.AI.Groups.AIGroupControlTargetList",
-              "AIGroupControlTargetList.Control": "$ref:$",
-              "EngineObject.ConstructionHolder": null,
-              "EngineObject._owner": null,
-              "OwningNode._children": {
-                "$type": "Aow.Engine.Nodes.EngineObjectList",
-                "DelphiList\u00601.count": 0,
-                "DelphiList\u00601.items": "$ref:$.AIGroupControl.ProductionLocations.OwningNode._children.DelphiList\u00601.items"
-              }
-            },
-            "AIGroupControl._aiGroupTask": null,
-            "AIGroupControl._failedMoveCount": 0,
-            "AIGroupControl._immunityTypes": 0,
-            "AIGroupControl._movePointsAtFailedMove": null,
-            "AIGroupControl._processCycles": 0,
-            "AIGroupControl._status": 0,
-            "AIGroupControl._strength": [
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0
-            ],
-            "EngineObject.ConstructionHolder": null,
-            "EngineObject._owner": "$owner"
+              "DelphiList\u00601.count": 0,
+              "DelphiList\u00601.items": "$ref:$.AIGroupControl.CombatPredictor.CombatPredictor.Sides[0].DelphiList\u00601.items"
+            }
+          ],
+          "CombatPredictor.WallTerrain": 1,
+          "CombatPredictor.Work": 0,
+          "CombatPredictor._activeUnits": {
+            "$type": "Aow.Game.Combat.CombatPredictorUnitList",
+            "DelphiList\u00601.count": 0,
+            "DelphiList\u00601.items": "$ref:$.AIGroupControl.CombatPredictor.CombatPredictor.Sides[0].DelphiList\u00601.items"
+          },
+          "CombatPredictor._allUnits": {
+            "$type": "Aow.Game.Combat.CombatPredictorUnitList",
+            "DelphiList\u00601.count": 0,
+            "DelphiList\u00601.items": "$ref:$.AIGroupControl.CombatPredictor.CombatPredictor.Sides[0].DelphiList\u00601.items"
+          },
+          "CombatPredictor._efficiency": 0,
+          "CombatPredictor._nextCpuId": 0,
+          "CombatPredictor._round": 0,
+          "CombatPredictor._superiority": 0,
+          "CombatPredictor._wall": null
+        },
+        "AIGroupControl.Group": null,
+        "AIGroupControl.Location": {
+          "$type": "Aow.Game.World.Map.MapCoordinate",
+          "MapCoordinate.MapLevel": 0,
+          "MapCoordinate.X": 0,
+          "MapCoordinate.Y": 0
+        },
+        "AIGroupControl.MoveExecutor": null,
+        "AIGroupControl.MovePointTable": [
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "AIGroupControl.ProductionLocations": {
+          "$type": "Aow.Game.AI.Groups.AIGroupProductionLocationList",
+          "EngineObject.ConstructionHolder": null,
+          "EngineObject._owner": null,
+          "OwningNode._children": {
+            "$type": "Aow.Engine.Nodes.EngineObjectList",
+            "DelphiList\u00601.count": 0,
+            "DelphiList\u00601.items": []
           }
-        }
+        },
+        "AIGroupControl.RecruitmentGroups": {
+          "$type": "Aow.Game.AI.AIRecruitmentGroupList",
+          "AIRecruitmentGroupList._holds": [],
+          "EngineObject.ConstructionHolder": null,
+          "EngineObject._owner": null,
+          "OwningNode._children": {
+            "$type": "Aow.Engine.Nodes.EngineObjectList",
+            "DelphiList\u00601.count": 0,
+            "DelphiList\u00601.items": "$ref:$.AIGroupControl.ProductionLocations.OwningNode._children.DelphiList\u00601.items"
+          }
+        },
+        "AIGroupControl.Selection": 0,
+        "AIGroupControl.State": 0,
+        "AIGroupControl.StrengthMax": 0,
+        "AIGroupControl.Targets": {
+          "$type": "Aow.Game.AI.Groups.AIGroupControlTargetList",
+          "AIGroupControlTargetList.Control": "$ref:$",
+          "EngineObject.ConstructionHolder": null,
+          "EngineObject._owner": null,
+          "OwningNode._children": {
+            "$type": "Aow.Engine.Nodes.EngineObjectList",
+            "DelphiList\u00601.count": 0,
+            "DelphiList\u00601.items": "$ref:$.AIGroupControl.ProductionLocations.OwningNode._children.DelphiList\u00601.items"
+          }
+        },
+        "AIGroupControl._aiGroupTask": null,
+        "AIGroupControl._failedMoveCount": 0,
+        "AIGroupControl._groupHold": null,
+        "AIGroupControl._immunityTypes": 0,
+        "AIGroupControl._movePointsAtFailedMove": null,
+        "AIGroupControl._ownedTask": null,
+        "AIGroupControl._processCycles": 0,
+        "AIGroupControl._status": 0,
+        "AIGroupControl._strength": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "EngineObject.ConstructionHolder": null,
+        "EngineObject._owner": "$owner"
       }
-    ]
+    }
   },
   "AIGroupControlTarget": {
     "$prefix": "success:",
@@ -637,7 +636,6 @@
         "AIGroupControlTarget.PathStrength": 0,
         "AIGroupControlTarget.Status": 0,
         "AIGroupControlTarget.TransporterId": -1,
-        "AIGroupControlTarget._refCount": 1,
         "EngineObject.ConstructionHolder": null,
         "EngineObject._owner": "$owner"
       }
@@ -668,6 +666,7 @@
         "AIGroupCooperationControl.CooperateStrength": 0,
         "AIGroupCooperationControl.Groups": {
           "$type": "Aow.Game.AI.AIRecruitmentGroupList",
+          "AIRecruitmentGroupList._holds": [],
           "EngineObject.ConstructionHolder": null,
           "EngineObject._owner": null,
           "OwningNode._children": {
@@ -708,10 +707,10 @@
         ],
         "AIGroupCooperationControl._target": null,
         "AIGroupTask.GroupControl": null,
+        "AIGroupTask.IsDisposed": false,
         "AIGroupTask.State": -1,
         "AIGroupTask.Status": 0,
         "AIGroupTask._processCycles": 0,
-        "AIGroupTask._refCount": 1,
         "EngineObject.ConstructionHolder": null,
         "EngineObject._owner": "$owner"
       }
@@ -747,10 +746,10 @@
           }
         },
         "AIGroupTask.GroupControl": null,
+        "AIGroupTask.IsDisposed": false,
         "AIGroupTask.State": 0,
         "AIGroupTask.Status": 0,
         "AIGroupTask._processCycles": 0,
-        "AIGroupTask._refCount": 1,
         "EngineObject.ConstructionHolder": null,
         "EngineObject._owner": "$owner"
       }
@@ -810,12 +809,23 @@
         "AIGroupProductionControl.ProduceStrength": 0,
         "AIGroupProductionControl.Productions": {
           "$type": "Aow.Game.AI.Groups.AIGroupUnitProductionList",
+          "AIGroupUnitProductionList.OtherList": {
+            "$type": "Aow.Game.AI.Groups.AIGroupUnitProductionList",
+            "AIGroupUnitProductionList.OtherList": "$ref:$.AIGroupProductionControl.Productions",
+            "EngineObject.ConstructionHolder": null,
+            "EngineObject._owner": null,
+            "OwningNode._children": {
+              "$type": "Aow.Engine.Nodes.EngineObjectList",
+              "DelphiList\u00601.count": 0,
+              "DelphiList\u00601.items": []
+            }
+          },
           "EngineObject.ConstructionHolder": null,
           "EngineObject._owner": null,
           "OwningNode._children": {
             "$type": "Aow.Engine.Nodes.EngineObjectList",
             "DelphiList\u00601.count": 0,
-            "DelphiList\u00601.items": []
+            "DelphiList\u00601.items": "$ref:$.AIGroupProductionControl.Productions.AIGroupUnitProductionList.OtherList.OwningNode._children.DelphiList\u00601.items"
           }
         },
         "AIGroupProductionControl.Superiority": 0,
@@ -845,16 +855,7 @@
           0,
           0
         ],
-        "AIGroupProductionControl._producibleUnits": {
-          "$type": "Aow.Game.AI.Groups.AIGroupUnitProductionList",
-          "EngineObject.ConstructionHolder": null,
-          "EngineObject._owner": null,
-          "OwningNode._children": {
-            "$type": "Aow.Engine.Nodes.EngineObjectList",
-            "DelphiList\u00601.count": 0,
-            "DelphiList\u00601.items": "$ref:$.AIGroupProductionControl.Productions.OwningNode._children.DelphiList\u00601.items"
-          }
-        },
+        "AIGroupProductionControl._producibleUnits": "$ref:$.AIGroupProductionControl.Productions.AIGroupUnitProductionList.OtherList",
         "AIGroupProductionControl._remainingStrength": 0,
         "AIGroupProductionControl._remainingStrengths": [
           0,
@@ -870,10 +871,10 @@
         ],
         "AIGroupProductionControl._researchPriority": 0,
         "AIGroupTask.GroupControl": null,
+        "AIGroupTask.IsDisposed": false,
         "AIGroupTask.State": -1,
         "AIGroupTask.Status": 0,
         "AIGroupTask._processCycles": 0,
-        "AIGroupTask._refCount": 1,
         "EngineObject.ConstructionHolder": null,
         "EngineObject._owner": "$owner"
       }
@@ -909,7 +910,6 @@
         "AIGroupProductionLocation.PathStrength": 0,
         "AIGroupProductionLocation.ProductionControl": null,
         "AIGroupProductionLocation.TransporterId": 0,
-        "AIGroupProductionLocation._refCount": 1,
         "EngineObject.ConstructionHolder": null,
         "EngineObject._owner": "$owner"
       }
@@ -982,10 +982,10 @@
           0
         ],
         "AIGroupTask.GroupControl": null,
+        "AIGroupTask.IsDisposed": false,
         "AIGroupTask.State": -1,
         "AIGroupTask.Status": 0,
         "AIGroupTask._processCycles": 0,
-        "AIGroupTask._refCount": 1,
         "EngineObject.ConstructionHolder": null,
         "EngineObject._owner": "$owner"
       }
@@ -2027,10 +2027,10 @@
         "AIGroupTargetFinder._step": 0,
         "AIGroupTargetFinder._targetRange": 0,
         "AIGroupTask.GroupControl": null,
+        "AIGroupTask.IsDisposed": false,
         "AIGroupTask.State": -1,
         "AIGroupTask.Status": 0,
         "AIGroupTask._processCycles": 0,
-        "AIGroupTask._refCount": 1,
         "EngineObject.ConstructionHolder": null,
         "EngineObject._owner": "$owner"
       }
@@ -2078,6 +2078,7 @@
           "AIGroupCooperationControl.CooperateStrength": 0,
           "AIGroupCooperationControl.Groups": {
             "$type": "Aow.Game.AI.AIRecruitmentGroupList",
+            "AIRecruitmentGroupList._holds": [],
             "EngineObject.ConstructionHolder": null,
             "EngineObject._owner": null,
             "OwningNode._children": {
@@ -2118,10 +2119,10 @@
           ],
           "AIGroupCooperationControl._target": null,
           "AIGroupTask.GroupControl": null,
+          "AIGroupTask.IsDisposed": false,
           "AIGroupTask.State": -1,
           "AIGroupTask.Status": 0,
           "AIGroupTask._processCycles": 0,
-          "AIGroupTask._refCount": 1,
           "EngineObject.ConstructionHolder": null,
           "EngineObject._owner": null
         },
@@ -2136,6 +2137,17 @@
           "AIGroupProductionControl.ProduceStrength": 0,
           "AIGroupProductionControl.Productions": {
             "$type": "Aow.Game.AI.Groups.AIGroupUnitProductionList",
+            "AIGroupUnitProductionList.OtherList": {
+              "$type": "Aow.Game.AI.Groups.AIGroupUnitProductionList",
+              "AIGroupUnitProductionList.OtherList": "$ref:$.AIGroupTargetSelector._production.AIGroupProductionControl.Productions",
+              "EngineObject.ConstructionHolder": null,
+              "EngineObject._owner": null,
+              "OwningNode._children": {
+                "$type": "Aow.Engine.Nodes.EngineObjectList",
+                "DelphiList\u00601.count": 0,
+                "DelphiList\u00601.items": "$ref:$.AIGroupTargetSelector._cooperation.AIGroupCooperationControl.Groups.OwningNode._children.DelphiList\u00601.items"
+              }
+            },
             "EngineObject.ConstructionHolder": null,
             "EngineObject._owner": null,
             "OwningNode._children": {
@@ -2171,16 +2183,7 @@
             0,
             0
           ],
-          "AIGroupProductionControl._producibleUnits": {
-            "$type": "Aow.Game.AI.Groups.AIGroupUnitProductionList",
-            "EngineObject.ConstructionHolder": null,
-            "EngineObject._owner": null,
-            "OwningNode._children": {
-              "$type": "Aow.Engine.Nodes.EngineObjectList",
-              "DelphiList\u00601.count": 0,
-              "DelphiList\u00601.items": "$ref:$.AIGroupTargetSelector._cooperation.AIGroupCooperationControl.Groups.OwningNode._children.DelphiList\u00601.items"
-            }
-          },
+          "AIGroupProductionControl._producibleUnits": "$ref:$.AIGroupTargetSelector._production.AIGroupProductionControl.Productions.AIGroupUnitProductionList.OtherList",
           "AIGroupProductionControl._remainingStrength": 0,
           "AIGroupProductionControl._remainingStrengths": [
             0,
@@ -2196,10 +2199,10 @@
           ],
           "AIGroupProductionControl._researchPriority": 0,
           "AIGroupTask.GroupControl": null,
+          "AIGroupTask.IsDisposed": false,
           "AIGroupTask.State": -1,
           "AIGroupTask.Status": 0,
           "AIGroupTask._processCycles": 0,
-          "AIGroupTask._refCount": 1,
           "EngineObject.ConstructionHolder": null,
           "EngineObject._owner": null
         },
@@ -2252,10 +2255,10 @@
             0
           ],
           "AIGroupTask.GroupControl": null,
+          "AIGroupTask.IsDisposed": false,
           "AIGroupTask.State": -1,
           "AIGroupTask.Status": 0,
           "AIGroupTask._processCycles": 0,
-          "AIGroupTask._refCount": 1,
           "EngineObject.ConstructionHolder": null,
           "EngineObject._owner": null
         },
@@ -2275,10 +2278,10 @@
         "AIGroupTargetSelector._targetLimit": 0,
         "AIGroupTargetSelector._validTargetLimit": 0,
         "AIGroupTask.GroupControl": null,
+        "AIGroupTask.IsDisposed": false,
         "AIGroupTask.State": -1,
         "AIGroupTask.Status": 0,
         "AIGroupTask._processCycles": 0,
-        "AIGroupTask._refCount": 1,
         "EngineObject.ConstructionHolder": null,
         "EngineObject._owner": "$owner"
       }
@@ -2290,10 +2293,10 @@
       "$jsonText": {
         "$type": "Aow.Game.AI.Groups.AIGroupTask",
         "AIGroupTask.GroupControl": null,
+        "AIGroupTask.IsDisposed": false,
         "AIGroupTask.State": -1,
         "AIGroupTask.Status": 0,
         "AIGroupTask._processCycles": 0,
-        "AIGroupTask._refCount": 1,
         "EngineObject.ConstructionHolder": null,
         "EngineObject._owner": "$owner"
       }
@@ -2313,7 +2316,6 @@
         "AIGroupUnitProduction.ProductionTime": 0,
         "AIGroupUnitProduction.Research": false,
         "AIGroupUnitProduction.Unit": null,
-        "AIGroupUnitProduction._refCount": 1,
         "EngineObject.ConstructionHolder": null,
         "EngineObject._owner": "$owner"
       }
@@ -2324,6 +2326,7 @@
     "$value": {
       "$jsonText": {
         "$type": "Aow.Game.AI.Groups.AIGroupUnitProductionList",
+        "AIGroupUnitProductionList.OtherList": null,
         "EngineObject.ConstructionHolder": null,
         "EngineObject._owner": "$owner",
         "OwningNode._children": {
@@ -3635,7 +3638,6 @@
         "AIMoveControlSettings.MovePointsMax": 175,
         "AIMoveControlSettings.Player": 0,
         "AIMoveControlSettings.QuickMovePointsMax": 300,
-        "AIMoveControlSettings.RefCount": 1,
         "AIMoveControlSettings.Selection": 0,
         "AIMoveControlSettings.Source": {
           "$type": "Aow.Game.World.Map.MapCoordinate",
@@ -6059,6 +6061,7 @@
         "AIPlayerControl._action": null,
         "AIPlayerControl._actionIndex": 0,
         "AIPlayerControl._processCyclesMax": 10,
+        "AIPlayerControl._reportedThrows": null,
         "EngineObject.ConstructionHolder": null,
         "EngineObject._owner": "$owner"
       }
@@ -6070,10 +6073,10 @@
       "$jsonText": {
         "$type": "Aow.Game.AI.AIProductionLocationFinder",
         "AIGroupTask.GroupControl": null,
+        "AIGroupTask.IsDisposed": false,
         "AIGroupTask.State": -1,
         "AIGroupTask.Status": 0,
         "AIGroupTask._processCycles": 0,
-        "AIGroupTask._refCount": 1,
         "AIProductionLocationFinder.Selector": {
           "$type": "Aow.Game.AI.Groups.AIMoveTargetSelector",
           "AIMoveTargetSelector.Mode": 0,
@@ -7124,7 +7127,6 @@
         "AIRecruitmentGroup.MovePoints": 0,
         "AIRecruitmentGroup.PathStrength": 0,
         "AIRecruitmentGroup.TransporterId": 0,
-        "AIRecruitmentGroup._refCount": 1,
         "EngineObject.ConstructionHolder": null,
         "EngineObject._owner": "$owner"
       }
@@ -7136,10 +7138,10 @@
       "$jsonText": {
         "$type": "Aow.Game.AI.AIRecruitmentGroupFinder",
         "AIGroupTask.GroupControl": null,
+        "AIGroupTask.IsDisposed": false,
         "AIGroupTask.State": -1,
         "AIGroupTask.Status": 0,
         "AIGroupTask._processCycles": 0,
-        "AIGroupTask._refCount": 1,
         "AIRecruitmentGroupFinder._control": null,
         "AIRecruitmentGroupFinder._mode": 0,
         "AIRecruitmentGroupFinder._range": 0,
@@ -8180,6 +8182,7 @@
     "$value": {
       "$jsonText": {
         "$type": "Aow.Game.AI.AIRecruitmentGroupList",
+        "AIRecruitmentGroupList._holds": [],
         "EngineObject.ConstructionHolder": null,
         "EngineObject._owner": "$owner",
         "OwningNode._children": {
@@ -9870,6 +9873,7 @@
         "Campaign.CurrentScenarioId": -1,
         "Campaign.DifficultyLevel": 1,
         "Campaign.FileName": "",
+        "Campaign.Map": null,
         "Campaign.NextScenarioId": -1,
         "Campaign.PlayMode": 2,
         "Campaign.RaceHistory": [],
@@ -9884,23 +9888,6 @@
             "DelphiList\u00601.count": 0,
             "DelphiList\u00601.items": []
           }
-        },
-        "Campaign.Stream": {
-          "$type": "System.IO.MemoryStream",
-          "MemoryStream._buffer": [],
-          "MemoryStream._capacity": 0,
-          "MemoryStream._expandable": true,
-          "MemoryStream._exposable": true,
-          "MemoryStream._isOpen": true,
-          "MemoryStream._lastReadTask": {
-            "$type": "System.Threading.Tasks.CachedCompletedInt32Task",
-            "CachedCompletedInt32Task._task": null
-          },
-          "MemoryStream._length": 0,
-          "MemoryStream._origin": 0,
-          "MemoryStream._position": 0,
-          "MemoryStream._writable": true,
-          "Stream._asyncActiveSemaphore": null
         },
         "Campaign.TransferSettings": {
           "$type": "Aow.Game.Session.CampaignTransferSettings",
@@ -14667,9 +14654,10 @@
         "AIGroup.Transporter": null,
         "AIGroup.TransporterId": -1,
         "AIGroup._hasPendingStatus": false,
+        "AIGroup._holdCount": 0,
+        "AIGroup._isEnding": false,
         "AIGroup._pendingStatus": 0,
         "AIGroup._pendingUnitOrder": null,
-        "AIGroup._refCount": 1,
         "EngineObject.ConstructionHolder": null,
         "EngineObject._owner": "$owner",
         "HuntAIGroup.TargetUnitIds": [],
@@ -14685,101 +14673,43 @@
     }
   },
   "HuntAIGroupControl": {
-    "$lines": [
-      "destroy:System.NullReferenceException:Object reference not set to an instance of an object.",
-      {
-        "$prefix": "success:",
-        "$value": {
-          "$jsonText": {
-            "$type": "Aow.Game.AI.Groups.HuntAIGroupControl",
-            "AIGroupControl.Army": null,
-            "AIGroupControl.ArmyHexSprite": null,
-            "AIGroupControl.CombatPredictor": {
-              "$type": "Aow.Game.Combat.CombatPredictor",
-              "CombatPredictor.Invalid": 0,
-              "CombatPredictor.Result": 0,
-              "CombatPredictor.Sides": [
-                {
-                  "$type": "Aow.Game.Combat.CombatPredictorSide",
-                  "CombatPredictorSide.Strength": [
-                    0,
-                    0,
-                    0,
-                    0,
-                    0,
-                    0,
-                    0,
-                    0,
-                    0,
-                    0
-                  ],
-                  "CombatPredictorSide.UnitsChangedFlags": [
-                    0,
-                    0,
-                    0,
-                    0
-                  ],
-                  "DelphiList\u00601.count": 0,
-                  "DelphiList\u00601.items": []
-                },
-                {
-                  "$type": "Aow.Game.Combat.CombatPredictorSide",
-                  "CombatPredictorSide.Strength": [
-                    0,
-                    0,
-                    0,
-                    0,
-                    0,
-                    0,
-                    0,
-                    0,
-                    0,
-                    0
-                  ],
-                  "CombatPredictorSide.UnitsChangedFlags": [
-                    0,
-                    0,
-                    0,
-                    0
-                  ],
-                  "DelphiList\u00601.count": 0,
-                  "DelphiList\u00601.items": "$ref:$.AIGroupControl.CombatPredictor.CombatPredictor.Sides[0].DelphiList\u00601.items"
-                }
+    "$prefix": "success:",
+    "$value": {
+      "$jsonText": {
+        "$type": "Aow.Game.AI.Groups.HuntAIGroupControl",
+        "AIGroupControl.Army": null,
+        "AIGroupControl.ArmyHexSprite": null,
+        "AIGroupControl.CombatPredictor": {
+          "$type": "Aow.Game.Combat.CombatPredictor",
+          "CombatPredictor.Invalid": 0,
+          "CombatPredictor.Result": 0,
+          "CombatPredictor.Sides": [
+            {
+              "$type": "Aow.Game.Combat.CombatPredictorSide",
+              "CombatPredictorSide.Strength": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
               ],
-              "CombatPredictor.WallTerrain": 1,
-              "CombatPredictor.Work": 0,
-              "CombatPredictor._activeUnits": {
-                "$type": "Aow.Game.Combat.CombatPredictorUnitList",
-                "DelphiList\u00601.count": 0,
-                "DelphiList\u00601.items": "$ref:$.AIGroupControl.CombatPredictor.CombatPredictor.Sides[0].DelphiList\u00601.items"
-              },
-              "CombatPredictor._allUnits": {
-                "$type": "Aow.Game.Combat.CombatPredictorUnitList",
-                "DelphiList\u00601.count": 0,
-                "DelphiList\u00601.items": "$ref:$.AIGroupControl.CombatPredictor.CombatPredictor.Sides[0].DelphiList\u00601.items"
-              },
-              "CombatPredictor._efficiency": 0,
-              "CombatPredictor._nextCpuId": 0,
-              "CombatPredictor._round": 0,
-              "CombatPredictor._superiority": 0,
-              "CombatPredictor._wall": null
+              "CombatPredictorSide.UnitsChangedFlags": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "DelphiList\u00601.count": 0,
+              "DelphiList\u00601.items": []
             },
-            "AIGroupControl.Group": null,
-            "AIGroupControl.Location": {
-              "$type": "Aow.Game.World.Map.MapCoordinate",
-              "MapCoordinate.MapLevel": 0,
-              "MapCoordinate.X": 0,
-              "MapCoordinate.Y": 0
-            },
-            "AIGroupControl.MoveExecutor": null,
-            "AIGroupControl.MovePointTable": [
-              [
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
+            {
+              "$type": "Aow.Game.Combat.CombatPredictorSide",
+              "CombatPredictorSide.Strength": [
                 0,
                 0,
                 0,
@@ -14791,335 +14721,391 @@
                 0,
                 0
               ],
-              [
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
+              "CombatPredictorSide.UnitsChangedFlags": [
                 0,
                 0,
                 0,
                 0
               ],
-              [
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0
-              ],
-              [
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0
-              ],
-              [
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0
-              ],
-              [
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0
-              ],
-              [
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0
-              ],
-              [
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0
-              ],
-              [
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0
-              ],
-              [
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0
-              ],
-              [
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0
-              ],
-              [
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0
-              ],
-              [
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0
-              ],
-              [
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0
-              ],
-              [
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0
-              ],
-              [
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0
-              ]
-            ],
-            "AIGroupControl.ProductionLocations": {
-              "$type": "Aow.Game.AI.Groups.AIGroupProductionLocationList",
-              "EngineObject.ConstructionHolder": null,
-              "EngineObject._owner": null,
-              "OwningNode._children": {
-                "$type": "Aow.Engine.Nodes.EngineObjectList",
-                "DelphiList\u00601.count": 0,
-                "DelphiList\u00601.items": []
-              }
-            },
-            "AIGroupControl.RecruitmentGroups": {
-              "$type": "Aow.Game.AI.AIRecruitmentGroupList",
-              "EngineObject.ConstructionHolder": null,
-              "EngineObject._owner": null,
-              "OwningNode._children": {
-                "$type": "Aow.Engine.Nodes.EngineObjectList",
-                "DelphiList\u00601.count": 0,
-                "DelphiList\u00601.items": "$ref:$.AIGroupControl.ProductionLocations.OwningNode._children.DelphiList\u00601.items"
-              }
-            },
-            "AIGroupControl.Selection": 0,
-            "AIGroupControl.State": 0,
-            "AIGroupControl.StrengthMax": 0,
-            "AIGroupControl.Targets": {
-              "$type": "Aow.Game.AI.Groups.AIGroupControlTargetList",
-              "AIGroupControlTargetList.Control": "$ref:$",
-              "EngineObject.ConstructionHolder": null,
-              "EngineObject._owner": null,
-              "OwningNode._children": {
-                "$type": "Aow.Engine.Nodes.EngineObjectList",
-                "DelphiList\u00601.count": 0,
-                "DelphiList\u00601.items": "$ref:$.AIGroupControl.ProductionLocations.OwningNode._children.DelphiList\u00601.items"
-              }
-            },
-            "AIGroupControl._aiGroupTask": null,
-            "AIGroupControl._failedMoveCount": 0,
-            "AIGroupControl._immunityTypes": 0,
-            "AIGroupControl._movePointsAtFailedMove": null,
-            "AIGroupControl._processCycles": 0,
-            "AIGroupControl._status": 0,
-            "AIGroupControl._strength": [
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0
-            ],
-            "EngineObject.ConstructionHolder": null,
-            "EngineObject._owner": "$owner"
+              "DelphiList\u00601.count": 0,
+              "DelphiList\u00601.items": "$ref:$.AIGroupControl.CombatPredictor.CombatPredictor.Sides[0].DelphiList\u00601.items"
+            }
+          ],
+          "CombatPredictor.WallTerrain": 1,
+          "CombatPredictor.Work": 0,
+          "CombatPredictor._activeUnits": {
+            "$type": "Aow.Game.Combat.CombatPredictorUnitList",
+            "DelphiList\u00601.count": 0,
+            "DelphiList\u00601.items": "$ref:$.AIGroupControl.CombatPredictor.CombatPredictor.Sides[0].DelphiList\u00601.items"
+          },
+          "CombatPredictor._allUnits": {
+            "$type": "Aow.Game.Combat.CombatPredictorUnitList",
+            "DelphiList\u00601.count": 0,
+            "DelphiList\u00601.items": "$ref:$.AIGroupControl.CombatPredictor.CombatPredictor.Sides[0].DelphiList\u00601.items"
+          },
+          "CombatPredictor._efficiency": 0,
+          "CombatPredictor._nextCpuId": 0,
+          "CombatPredictor._round": 0,
+          "CombatPredictor._superiority": 0,
+          "CombatPredictor._wall": null
+        },
+        "AIGroupControl.Group": null,
+        "AIGroupControl.Location": {
+          "$type": "Aow.Game.World.Map.MapCoordinate",
+          "MapCoordinate.MapLevel": 0,
+          "MapCoordinate.X": 0,
+          "MapCoordinate.Y": 0
+        },
+        "AIGroupControl.MoveExecutor": null,
+        "AIGroupControl.MovePointTable": [
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "AIGroupControl.ProductionLocations": {
+          "$type": "Aow.Game.AI.Groups.AIGroupProductionLocationList",
+          "EngineObject.ConstructionHolder": null,
+          "EngineObject._owner": null,
+          "OwningNode._children": {
+            "$type": "Aow.Engine.Nodes.EngineObjectList",
+            "DelphiList\u00601.count": 0,
+            "DelphiList\u00601.items": []
           }
-        }
+        },
+        "AIGroupControl.RecruitmentGroups": {
+          "$type": "Aow.Game.AI.AIRecruitmentGroupList",
+          "AIRecruitmentGroupList._holds": [],
+          "EngineObject.ConstructionHolder": null,
+          "EngineObject._owner": null,
+          "OwningNode._children": {
+            "$type": "Aow.Engine.Nodes.EngineObjectList",
+            "DelphiList\u00601.count": 0,
+            "DelphiList\u00601.items": "$ref:$.AIGroupControl.ProductionLocations.OwningNode._children.DelphiList\u00601.items"
+          }
+        },
+        "AIGroupControl.Selection": 0,
+        "AIGroupControl.State": 0,
+        "AIGroupControl.StrengthMax": 0,
+        "AIGroupControl.Targets": {
+          "$type": "Aow.Game.AI.Groups.AIGroupControlTargetList",
+          "AIGroupControlTargetList.Control": "$ref:$",
+          "EngineObject.ConstructionHolder": null,
+          "EngineObject._owner": null,
+          "OwningNode._children": {
+            "$type": "Aow.Engine.Nodes.EngineObjectList",
+            "DelphiList\u00601.count": 0,
+            "DelphiList\u00601.items": "$ref:$.AIGroupControl.ProductionLocations.OwningNode._children.DelphiList\u00601.items"
+          }
+        },
+        "AIGroupControl._aiGroupTask": null,
+        "AIGroupControl._failedMoveCount": 0,
+        "AIGroupControl._groupHold": null,
+        "AIGroupControl._immunityTypes": 0,
+        "AIGroupControl._movePointsAtFailedMove": null,
+        "AIGroupControl._ownedTask": null,
+        "AIGroupControl._processCycles": 0,
+        "AIGroupControl._status": 0,
+        "AIGroupControl._strength": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "EngineObject.ConstructionHolder": null,
+        "EngineObject._owner": "$owner"
       }
-    ]
+    }
   },
   "IncomeSource": {
     "$prefix": "success:",
@@ -15845,7 +15831,7 @@
         "EngineObject.ConstructionHolder": null,
         "EngineObject._owner": "$owner",
         "MapCampaignSettings.AlliedVictory": false,
-        "MapCampaignSettings.HeroLevelMax": -1,
+        "MapCampaignSettings.HeroLevelMax": null,
         "MapCampaignSettings.TransferGoldMax": 100,
         "MapCampaignSettings.TransferManaMax": 100,
         "MapCampaignSettings.TransferPointsMax": 1000
@@ -16325,7 +16311,7 @@
             "EngineObject.ConstructionHolder": null,
             "EngineObject._owner": null,
             "MapCampaignSettings.AlliedVictory": false,
-            "MapCampaignSettings.HeroLevelMax": -1,
+            "MapCampaignSettings.HeroLevelMax": null,
             "MapCampaignSettings.TransferGoldMax": 100,
             "MapCampaignSettings.TransferManaMax": 100,
             "MapCampaignSettings.TransferPointsMax": 1000
@@ -17013,6 +16999,7 @@
                     "AIPlayerControl._action": null,
                     "AIPlayerControl._actionIndex": 0,
                     "AIPlayerControl._processCyclesMax": 10,
+                    "AIPlayerControl._reportedThrows": null,
                     "EngineObject.ConstructionHolder": null,
                     "EngineObject._owner": null
                   },
@@ -17511,6 +17498,7 @@
                     "AIPlayerControl._action": null,
                     "AIPlayerControl._actionIndex": 0,
                     "AIPlayerControl._processCyclesMax": 10,
+                    "AIPlayerControl._reportedThrows": null,
                     "EngineObject.ConstructionHolder": null,
                     "EngineObject._owner": null
                   },
@@ -18009,6 +17997,7 @@
                     "AIPlayerControl._action": null,
                     "AIPlayerControl._actionIndex": 0,
                     "AIPlayerControl._processCyclesMax": 10,
+                    "AIPlayerControl._reportedThrows": null,
                     "EngineObject.ConstructionHolder": null,
                     "EngineObject._owner": null
                   },
@@ -19105,7 +19094,7 @@
           "StrategicMap._tokenLog": null,
           "StrategicMap._turnTimeBeep": 0,
           "StrategicMap._turnTimeElapsed": 0,
-          "StrategicMap._turnTimerStart": -1,
+          "StrategicMap._turnTimerStart": null,
           "StrategicMap._unitChangedEventsStore": {
             "$type": "Aow.Engine.EventStore\u00601[[Aow.Game.Magic.Abilities.TroopEventArgs, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
             "EventStore\u00601.Count": 1,
@@ -20608,6 +20597,7 @@
           "AIPlayerControl._action": null,
           "AIPlayerControl._actionIndex": 0,
           "AIPlayerControl._processCyclesMax": 10,
+          "AIPlayerControl._reportedThrows": null,
           "EngineObject.ConstructionHolder": null,
           "EngineObject._owner": null
         },
@@ -21120,6 +21110,7 @@
                 "AIPlayerControl._action": null,
                 "AIPlayerControl._actionIndex": 0,
                 "AIPlayerControl._processCyclesMax": 10,
+                "AIPlayerControl._reportedThrows": null,
                 "EngineObject.ConstructionHolder": null,
                 "EngineObject._owner": null
               },
@@ -21618,6 +21609,7 @@
                 "AIPlayerControl._action": null,
                 "AIPlayerControl._actionIndex": 0,
                 "AIPlayerControl._processCyclesMax": 10,
+                "AIPlayerControl._reportedThrows": null,
                 "EngineObject.ConstructionHolder": null,
                 "EngineObject._owner": null
               },
@@ -22116,6 +22108,7 @@
                 "AIPlayerControl._action": null,
                 "AIPlayerControl._actionIndex": 0,
                 "AIPlayerControl._processCyclesMax": 10,
+                "AIPlayerControl._reportedThrows": null,
                 "EngineObject.ConstructionHolder": null,
                 "EngineObject._owner": null
               },
@@ -26009,7 +26002,7 @@
         "UnitEnchantmentAbilityData.Enchantment": null,
         "UnitEnchantmentAbilityData.EnchantmentAbilityId": 0,
         "UnitEnchantmentAbilityData.EnchantmentDuration": -1,
-        "UnitEnchantmentAbilityData.EnchantmentPlayerIndex": -1
+        "UnitEnchantmentAbilityData.EnchantmentPlayerIndex": 255
       }
     }
   },

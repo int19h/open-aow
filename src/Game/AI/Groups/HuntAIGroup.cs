@@ -21,9 +21,6 @@ public class HuntAIGroup(CustomNode? owner) : AIGroup(owner), IAIGroupClass
     /// <summary>The stored default of <see cref="TargetUnitIds"/>, 0 from the constructor. A load keeps a different one.</summary>
     public int TargetUnitIdsDefault { get; private set; }
 
-    // AIGroup.pas:1436
-    public override void Dispose() => base.Dispose();
-
     // AIGroup.pas:1473
     public override void PersistFields(IPersister persister)
     {

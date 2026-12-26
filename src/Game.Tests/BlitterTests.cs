@@ -1,4 +1,3 @@
-#nullable disable warnings
 using System.Buffers.Binary;
 using Aow.Game.Draw;
 using Aow.Graphics;
@@ -43,7 +42,6 @@ public sealed class BlitterTests
         ("BltRect", (s, d, w, h) => Blit.BlitRectangle(ViewOf(s), d: ViewOf(d), w, h)),
         ("RegisterBltRect", (s, d, w, h) => Blit.RegisterBlitRectangle(ViewOf(s), d: ViewOf(d), w, h)),
         ("RepMovsdBltRect", (s, d, w, h) => Blit.RepMovsdBlitRectangle(ViewOf(s), d: ViewOf(d), w, h)),
-        ("GFXEUnit.BltRect", (s, d, w, h) => BlitRects.BlitRectangle(ViewOf(s), destination: ViewOf(d), w, h)),
     ];
 
     private static readonly (string Name, int SourceBytes, Action<Area, Area, int, int> Call)[] s_pixels =
@@ -62,9 +60,10 @@ public sealed class BlitterTests
         ("BlendSurface565", 2, (s, d, w, h) => Blit.BlendSurface565(ViewOf(s), d: ViewOf(d), w, h, t: s_blend)),
         ("BlendColorKey555", 2, (s, d, w, h) => Blit.BlendColorKey555(ViewOf(s), d: ViewOf(d), w, h, k: 0x1234, t: s_blend)),
         ("BlendColorKey565", 2, (s, d, w, h) => Blit.BlendColorKey565(ViewOf(s), d: ViewOf(d), w, h, k: 0x1234, t: s_blend)),
-        ("RemapSurface08to24", 1, (s, d, w, h) => PixelRemap.RemapSurface08To24(ViewOf(s), destination: ViewOf(d), w, h, s_palette)),
-        ("RemapSurface08to555", 1, (s, d, w, h) => PixelRemap.RemapSurface08To555(ViewOf(s), destination: ViewOf(d), w, h, s_palette)),
-        ("RemapSurface08to565", 1, (s, d, w, h) => PixelRemap.RemapSurface08To565(ViewOf(s), destination: ViewOf(d), w, h, s_palette)),
+        // The palette is made after this list and before a test calls these.
+        ("RemapSurface08to24", 1, (s, d, w, h) => PixelRemap.RemapSurface08To24(ViewOf(s), destination: ViewOf(d), w, h, s_palette!)),
+        ("RemapSurface08to555", 1, (s, d, w, h) => PixelRemap.RemapSurface08To555(ViewOf(s), destination: ViewOf(d), w, h, s_palette!)),
+        ("RemapSurface08to565", 1, (s, d, w, h) => PixelRemap.RemapSurface08To565(ViewOf(s), destination: ViewOf(d), w, h, s_palette!)),
     ];
 
     // The six converters between 16-bit and 24 or 32-bit pixels. Before GP-2 each one raised
@@ -240,12 +239,9 @@ public sealed class BlitterTests
             "00010203040405060708090A0B0B0D0E0F101112131315161718191A1B1B1D1E1F202122232325262728292A2B2D2E2F",
         ["RepMovsdBltRect-literal"] = "1 " +
             "00010203040405060707090A0B0B0D0E0F0F1112131315161717191A1B1B1D1E1F1F2122232325262727292A2B2D2E2F",
-        ["GFXEUnit.BltRect-literal"] = "1 " +
-            "00010203040405060708090A0B0B0D0E0F101112131315161718191A1B1B1D1E1F202122232325262728292A2B2D2E2F",
         ["BltRect"] = "1536 077B085C",
         ["RegisterBltRect"] = "1536 077B085C",
         ["RepMovsdBltRect"] = "1536 FF6590A2",
-        ["GFXEUnit.BltRect"] = "1536 077B085C",
         ["BltColorKey16"] = "680 D8274095",
         ["BltTransparent555"] = "680 CFB4CA52",
         ["BltTransparent565"] = "680 47455F2A",
@@ -266,7 +262,6 @@ public sealed class BlitterTests
         ["BltRect-overlap"] = "1152 41D6236C",
         ["RegisterBltRect-overlap"] = "1152 41D6236C",
         ["RepMovsdBltRect-overlap"] = "1152 0B592AF4",
-        ["GFXEUnit.BltRect-overlap"] = "1152 41D6236C",
         ["BltStretched16"] = "80 3F5A36E8",
         ["BlendStretched555"] = "80 1F848311",
         ["BlendStretched565"] = "80 C9201A19",

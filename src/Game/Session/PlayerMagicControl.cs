@@ -6,7 +6,6 @@ using Aow.Formats.Tree;
 using Aow.Game.Combat;
 using Aow.Game.Commands;
 using Aow.Game.Events;
-using Aow.Game.Host;
 using Aow.Game.Magic;
 using Aow.Game.Magic.Spells;
 using Aow.Game.Net;
@@ -23,7 +22,6 @@ namespace Aow.Game.Session;
 // sets, changed events)
 public sealed class PlayerMagicControl : EngineObject, ITurnCycle
 {
-
     // Spells.PAS:1908
     // next enchantment ID, cheat, player, update count, external mana, external power, external
     // source, mana, spheres, research percentage, spells, research spell, points, enchantments,
@@ -320,15 +318,6 @@ public sealed class PlayerMagicControl : EngineObject, ITurnCycle
         }
     }
 
-    // Spells.PAS:2056
-    public bool ValidateEnchantmentsUpkeep()
-    {
-        int manaIncome = GetManaIncome();
-        int manaUpkeep = GetManaUpkeep();
-        int balance = Mana + manaIncome - manaUpkeep;
-        return balance >= 0 || GetManaUpkeep() == 0;
-    }
-
     // Spells.PAS:2064
     public bool ExecuteSpellResearched(SpellId spellId)
     {
@@ -434,14 +423,6 @@ public sealed class PlayerMagicControl : EngineObject, ITurnCycle
         // The original calls SetMana here with the value that is already stored, which does nothing (Spells.PAS:2198).
         // PlayerControl.NewTurn counts the income for the victory (deviations.md section 144).
         Update();
-    }
-
-    // Spells.PAS:2140
-    public void SetSpheres(MagicSpheres spheres)
-    {
-        if ((spheres & (MagicSpheres.Earth | MagicSpheres.Air)) != (MagicSpheres.Earth | MagicSpheres.Air) && (spheres & (MagicSpheres.Fire | MagicSpheres.Water)) != (MagicSpheres.Fire | MagicSpheres.Water) && (spheres & (MagicSpheres.Life | MagicSpheres.Death)) != (MagicSpheres.Life | MagicSpheres.Death))
-        {
-        }
     }
 
     // Spells.PAS:2146
@@ -587,7 +568,11 @@ public sealed class PlayerMagicControl : EngineObject, ITurnCycle
     }
 
     // Spells.PAS:2231
-    public void BeginUpdate() => _updateCount += 1;
+    public HeldLock BeginUpdate()
+    {
+        _updateCount += 1;
+        return new HeldLock("magic control update", release: EndUpdate);
+    }
 
     // Spells.PAS:2233
     public void EndUpdate()
@@ -666,7 +651,7 @@ public sealed class PlayerMagicControl : EngineObject, ITurnCycle
             _ = Enchantments.AddChild(enchantment);
             ValidateEnchantmentId(enchantment);
             Update();
-            if (HeadlessHooks.LoadProbe is { } registerProbe)
+            if (FindEngine()?.Hooks.LoadProbe is { } registerProbe)
             {
                 System.Reflection.MethodBase? caller = new System.Diagnostics.StackFrame(1).GetMethod();
                 int seat = PlayerIdExtensions.ToOriginal(Player.PlayerIndex);
@@ -688,7 +673,7 @@ public sealed class PlayerMagicControl : EngineObject, ITurnCycle
         if (result)
         {
             Update();
-            if (HeadlessHooks.LoadProbe is { } unregisterProbe)
+            if (FindEngine()?.Hooks.LoadProbe is { } unregisterProbe)
             {
                 System.Reflection.MethodBase? caller = new System.Diagnostics.StackFrame(1).GetMethod();
                 int seat = PlayerIdExtensions.ToOriginal(Player.PlayerIndex);

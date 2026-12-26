@@ -63,10 +63,9 @@ public class PlayerCropStructure : PlayerStructure
     public override void Activate()
     {
         base.Activate();
-        sbyte playerNumber = (sbyte)PlayerIdExtensions.ToOriginal(Player);
-        if (playerNumber != -1)
+        if (Player is { } player)
         {
-            GetEngine().StrategicMap.Players.GetPlayers(playerNumber).RegisterIncomeSource(_incomeSource);
+            GetEngine().StrategicMap.Players.GetPlayers(player).RegisterIncomeSource(_incomeSource);
         }
 
         if (!EditMode)
@@ -79,10 +78,9 @@ public class PlayerCropStructure : PlayerStructure
     // Crops.pas:372
     public override void Deactivate()
     {
-        sbyte playerNumber = (sbyte)PlayerIdExtensions.ToOriginal(Player);
-        if (playerNumber != -1)
+        if (Player is { } player)
         {
-            GetEngine().StrategicMap.Players.GetPlayers(playerNumber).UnregisterIncomeSource(_incomeSource);
+            GetEngine().StrategicMap.Players.GetPlayers(player).UnregisterIncomeSource(_incomeSource);
         }
 
         base.Deactivate();
@@ -264,10 +262,9 @@ public class PlayerCropStructure : PlayerStructure
         if (income != Income && Status.Contains(MapObjectStatuses.Activated))
         {
             Income = income;
-            sbyte playerNumber = (sbyte)PlayerIdExtensions.ToOriginal(Player);
-            if (playerNumber != -1)
+            if (Player is { } player)
             {
-                GetEngine().StrategicMap.Players.GetPlayers(playerNumber).UpdateIncome();
+                GetEngine().StrategicMap.Players.GetPlayers(player).UpdateIncome();
             }
         }
     }
@@ -326,6 +323,7 @@ public class PlayerCropStructure : PlayerStructure
         if (Status.Contains(MapObjectStatuses.PlacedOnMap) && !_changingCrops)
         {
             _changingCrops = true;
+            using HeldLock changingCrops = new("crop change", release: () => _changingCrops = false);
             MapLevel mapLevel = Owner.Owner;
             DelphiList<Crop> crops = [];
             List<ushort> locations = [];
@@ -396,8 +394,9 @@ public class PlayerCropStructure : PlayerStructure
                 }
             }
 
-            // { Original frees and clears the recursion guard only on normal completion. }
-            _changingCrops = false;
+            // The original clears the recursion guard only when the change works. Here a change that fails clears it
+            // too, so the next one runs (deviations.md section 274).
+            changingCrops.Dispose();
             CropsChanged();
         }
     }

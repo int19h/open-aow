@@ -15,7 +15,6 @@ using Aow.Game.World.Map;
 using Aow.Rtl;
 using static Aow.Rtl.DelphiAssert;
 using static Aow.Rtl.DelphiMemory;
-using static Aow.Rtl.DelphiRandom;
 using static Aow.Rtl.DelphiStrings;
 using static Aow.Rtl.DelphiTextCompare;
 using static Aow.Rtl.PointerMemory;
@@ -77,7 +76,7 @@ public sealed class SetupControl : Component
         {
             Holder = _engine,
             RemoteId = 0,
-            PreferredRace = 255
+            PreferredRace = RemotePlayer.NoPreferredRace
         };
         Stream = new MemoryStream();
     }
@@ -923,14 +922,19 @@ public sealed class SetupControl : Component
         if (_updateCount == 0 && GetHost())
         {
             _updateCount += 1;
-            if (GetRemote())
+            try
             {
-                SendMessage(SetupMessage.Settings, objectValue: Settings, 0, 0, recipient: 0);
+                if (GetRemote())
+                {
+                    SendMessage(SetupMessage.Settings, objectValue: Settings, 0, 0, recipient: 0);
+                }
+
+                SettingChanged?.Invoke(this);
             }
-
-            SettingChanged?.Invoke(this);
-
-            _updateCount -= 1;
+            finally
+            {
+                _updateCount -= 1;
+            }
         }
     }
 
@@ -960,7 +964,7 @@ public sealed class SetupControl : Component
         Status = SetupStatuses.None;
         RemotePlayer.Name = "";
         RemotePlayer.MapValidation = MapValidationInfo.Unknown;
-        RemotePlayer.PreferredRace = 255;
+        RemotePlayer.PreferredRace = RemotePlayer.NoPreferredRace;
         Settings.Reset();
         Stream.Clear();
     }
@@ -1477,7 +1481,7 @@ public sealed class SetupControl : Component
             if (GetHost() && preview is not null && (!_engine.Demo || preview.ShowAllPlayers) && preview.ConnectionType != PlayerConnectionType.Email)
             {
                 _engine.InitializeHexSpriteSet(_engine.StartupDirectory + preview.HssFileName, progress: null);
-                Randomize();
+                _engine.Random.Randomize();
                 Settings.Clear();
                 Settings.MapName = fileName;
                 Settings.MapDay = preview.Day;
@@ -1487,7 +1491,7 @@ public sealed class SetupControl : Component
                 int fileCrc = FileBoundary.ImageCrc32(_engine.StartupDirectory + fileName, profile: GameProfile.WorldMap);
                 Settings.MapCrc = fileCrc;
                 Settings.SetCrc = _engine.GamePack.HssCrc;
-                Settings.RandomSeed = RandSeed;
+                Settings.RandomSeed = _engine.Random.Seed;
                 Settings.VictoryCondition = ((int)preview.VictoryCondition).TruncateToByte();
                 if (preview.Day != 0)
                 {
@@ -1500,11 +1504,11 @@ public sealed class SetupControl : Component
                 }
 
                 bool isFirstHuman = true;
-                RemotePlayer.PreferredRace = 255;
+                RemotePlayer.PreferredRace = RemotePlayer.NoPreferredRace;
                 RemotePlayer.MapValidation = MapValidationInfo.Valid;
                 for (int i = 0, last = Settings.RemotePlayers.GetCount() - 1; i <= last; i++)
                 {
-                    Settings.RemotePlayers.GetPlayers(i).PreferredRace = 255;
+                    Settings.RemotePlayers.GetPlayers(i).PreferredRace = RemotePlayer.NoPreferredRace;
                     Settings.RemotePlayers.GetPlayers(i).MapValidation = Settings.RemotePlayers.GetPlayers(i).RemoteId == RemotePlayer.RemoteId
                         ? MapValidationInfo.Valid
                         : MapValidationInfo.Unknown;
@@ -1602,7 +1606,7 @@ public sealed class SetupControl : Component
         string validatePlayerName = ValidatePlayerName(name);
         RemotePlayer.Name = validatePlayerName;
         RemotePlayer.RemoteId = remoteId;
-        RemotePlayer.PreferredRace = 255;
+        RemotePlayer.PreferredRace = RemotePlayer.NoPreferredRace;
         RemotePlayer.Version = _engine.Version;
 
         Status |= SetupStatuses.Busy;
@@ -1621,7 +1625,7 @@ public sealed class SetupControl : Component
         Reset();
         RemotePlayer.Name = name;
         RemotePlayer.RemoteId = remoteId;
-        RemotePlayer.PreferredRace = 255;
+        RemotePlayer.PreferredRace = RemotePlayer.NoPreferredRace;
         RemotePlayer.Version = _engine.Version;
         Status |= SetupStatuses.Busy | SetupStatuses.Remote;
         SendHostMessage(SetupMessage.ConnectPlayer, objectValue: RemotePlayer, 0, 0);

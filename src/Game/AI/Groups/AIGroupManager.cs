@@ -9,7 +9,6 @@ namespace Aow.Game.AI.Groups;
 // it creates and reads them through Groups. A player's AIGroups list is a separate index.
 public sealed class AIGroupManager(CustomNode? owner) : OwningNode(owner), IChildList<AIGroup>
 {
-
     /// <summary>The groups this manager owns, in their stored order.</summary>
     public AIGroupCollection Groups => new(this);
 
@@ -23,13 +22,6 @@ public sealed class AIGroupManager(CustomNode? owner) : OwningNode(owner), IChil
     private int _nextId = 1;
 
     public List<AIGroupClass> RegisteredClasses { get; } = [];
-
-    // AIGroup.pas:571
-    public override void Dispose()
-    {
-        RegisteredClasses.Clear();
-        base.Dispose();
-    }
 
     // AIGroup.pas:577
     public override void PersistFields(IPersister persister)
@@ -50,15 +42,6 @@ public sealed class AIGroupManager(CustomNode? owner) : OwningNode(owner), IChil
         }
     }
 
-    // AIGroup.pas:592
-    public void UnregisterAIGroupClasses(ReadOnlySpan<AIGroupClass> classes)
-    {
-        foreach (AIGroupClass groupClass in classes)
-        {
-            _ = RegisteredClasses.Remove(groupClass);
-        }
-    }
-
     // AIGroup.pas:600
     // The map registers a class for each behavior. For another behavior this still answers null, as the original does.
     public AIGroup CreateGroup(PlayerId? player, int relation, GroupBehavior behavior)
@@ -72,7 +55,6 @@ public sealed class AIGroupManager(CustomNode? owner) : OwningNode(owner), IChil
             result.GroupId = CreateUniqueId();
             result.Player = player;
             result.IndependentRelation = relation;
-            _ = result.AddRef();
             result.Activate();
         }
         else
@@ -81,6 +63,20 @@ public sealed class AIGroupManager(CustomNode? owner) : OwningNode(owner), IChil
         }
 
         return result;
+    }
+
+    /// <summary>
+    /// A group leaves play: it leaves the list of its player and this manager, and gives its units and its
+    /// productions up.
+    /// </summary>
+    public void Remove(AIGroup group)
+    {
+        if (group.Owner != this)
+        {
+            throw new ArgumentException("The group belongs to another manager.", paramName: nameof(group));
+        }
+
+        group.Dispose();
     }
 
     // The behavior selects the registered group class, which constructs T.

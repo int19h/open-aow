@@ -1,4 +1,3 @@
-#nullable disable warnings
 // Translated from OverviewUnit.pas.
 using Aow.Engine.Nodes;
 
@@ -18,12 +17,6 @@ public sealed class OverviewUnitHexSprite(CustomNode? owner) : UnitHexSprite(own
         SetU(null);
         base.Dispose();
     }
-
-    // OverviewUnit.pas:52
-    public override void Show(int pixelXSurface, int pixelYSurface, in LockedSurface lockedSurface) => base.Show(pixelXSurface, pixelYSurface, lockedSurface);
-
-    // OverviewUnit.pas:47
-    public override void ShowShadow(int x, int y, in LockedSurface lockedSurface) => base.ShowShadow(x, y, lockedSurface);
 
     // OverviewUnit.pas:37
     public void SetU(Troop? troop)

@@ -2,8 +2,6 @@
 using Aow.Engine.Collections;
 using Aow.Engine.Nodes;
 
-using Aow.Game.Host;
-
 using Aow.Game.Magic.Abilities;
 
 using Aow.Game.Session;
@@ -27,9 +25,6 @@ public class AutoProduceAIPlayerAction(CustomNode? owner) : AIPlayerAction(owner
     private int _goldUpkeep;
     private int _manaUpkeep;
     private readonly List<AutoProduction> _productions = [];
-
-    // AI.pas:1208
-    public override void Dispose() => base.Dispose();
 
     // AI.pas:1532
     public override bool Process()
@@ -129,7 +124,7 @@ public class AutoProduceAIPlayerAction(CustomNode? owner) : AIPlayerAction(owner
                         index += 1;
                     }
 
-                    if (HeadlessHooks.LoadProbe is { } productionProbe)
+                    if (FindEngine()?.Hooks.LoadProbe is { } productionProbe)
                     {
                         List<string> candidates = [];
                         for (int candidateIndex = 0; candidateIndex < _productions.Count; candidateIndex++)

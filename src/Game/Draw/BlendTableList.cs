@@ -19,7 +19,7 @@ public sealed class BlendTableList : IDisposable
     public void Dispose()
     {
         Clear();
-        _list?.Clear();
+        _list.Clear();
     }
 
     // GFXE.pas:9647
@@ -34,9 +34,6 @@ public sealed class BlendTableList : IDisposable
     // GFXE.pas:9661
     public void Add(BlendTable table) => _list.Add(table);
 
-    // GFXE.pas:9666
-    public void Delete(int index) => _list.RemoveAt(index);
-
     public int Count => GetCount();
 
     public sealed class TablesAccessor(BlendTableList target)
@@ -45,5 +42,4 @@ public sealed class BlendTableList : IDisposable
     }
 
     public TablesAccessor Tables => new(this);
-
 }

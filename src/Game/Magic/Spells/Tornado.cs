@@ -9,7 +9,6 @@ using Aow.Game.Session;
 using Aow.Game.World.Map;
 using Aow.Game.World.Movement;
 using Aow.Rtl;
-using static Aow.Rtl.DelphiRandom;
 
 namespace Aow.Game.Magic.Spells;
 
@@ -92,7 +91,7 @@ public class Tornado : GlobalTargetSpell
             if (x >= 0 && walk.Y >= 0 && x < mapLevel.Width && walk.Y < mapLevel.Height)
             {
                 mapField = mapLevel.GetField(x, walk.Y);
-                if (SpellTableCost(table, terrainType: mapField.TerrainNumber, overlayType: mapField.OverlayType.ToOriginal()) != -1)
+                if (SpellTableCost(table, terrainType: mapField.TerrainNumber, overlayType: mapField.OverlayType.ToOriginal()) != MovePoints.Impassable)
                 {
                     _ = locations.Add(mapField);
                 }
@@ -105,7 +104,7 @@ public class Tornado : GlobalTargetSpell
         MapCoordinate result = MapCoordinate.None;
         while (locations.Count != 0 && !found)
         {
-            int index = Random(locations.Count);
+            int index = GetEngine().Random.Next(locations.Count);
             // The index is below the count, and the list holds no empty slot.
             mapField = locations[index]!;
             if (ValidWarpLocation(armyHexSprite, mapField.HexX, mapField.HexY, mapLevel: mapField.HexLevel.TruncateToSByte()))

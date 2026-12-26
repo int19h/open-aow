@@ -2,7 +2,6 @@
 using Aow.Engine;
 using Aow.Engine.Nodes;
 using Aow.Formats.Tree;
-using Aow.Game.Combat;
 using Aow.Game.Magic.Abilities;
 using Aow.Game.Session;
 using Aow.Game.Units;
@@ -18,7 +17,7 @@ namespace Aow.Game.AI.Groups;
 // references in its node children (it routes messages to them and notifies their changes) and
 // reads them through Units. It does not own the troops. Their owner stays the army or the unit
 // list that holds them. The members below that carry a Unit.PAS line are TUnitList's part.
-public partial class AIGroup : ObservableNode, IChildList<Troop>, IUnitHolder, IAIGroupClass, ITurnCycle, IEngineAttachment, IRefCounted
+public partial class AIGroup : ObservableNode, IChildList<Troop>, IUnitHolder, IAIGroupClass, ITurnCycle, IEngineAttachment
 {
     // AIGroup.pas:101
     public new const int ClassId = 136_272;
@@ -39,18 +38,8 @@ public partial class AIGroup : ObservableNode, IChildList<Troop>, IUnitHolder, I
     // AIGroup.pas:57
     public AIGroup(CustomNode? owner) : base(owner)
     {
-        _refCount = 1;
         Status = AIGroupStatuses.None;
-        try
-        {
-            Productions = new AIGroupProductionList(null) { Holder = CreationHolder() };
-        }
-        catch
-        {
-            RefCountedInitialization.ReleaseOnFailure(this);
-            throw;
-        }
-
+        Productions = new AIGroupProductionList(null) { Holder = CreationHolder() };
         GroupId = -1;
         Player = null;
         IndependentRelation = -1;
@@ -67,7 +56,9 @@ public partial class AIGroup : ObservableNode, IChildList<Troop>, IUnitHolder, I
     private AIGroupStatuses _pendingStatus;
     private int[]? _pendingUnitOrder;
 
-    private int _refCount;
+    // The holds that keep an empty group in play, and the mark that its end has begun.
+    private int _holdCount;
+    private bool _isEnding;
 
     public Troop? Leader { get; private set; }
     public Troop? Transporter { get; private set; }
@@ -91,9 +82,15 @@ public partial class AIGroup : ObservableNode, IChildList<Troop>, IUnitHolder, I
     public int ProcessPriority { get; set; }
     public int RecruitmentPriority { get; set; }
 
-    // AIGroup.pas:72
+    // AIGroup.pas:72. The group gives its units up here, and that makes it empty, so its end does not begin twice.
     public override void Dispose()
     {
+        if (_isEnding)
+        {
+            return;
+        }
+
+        _isEnding = true;
         // A group that reaches no engine skips this check, which only raises and swallows an exception.
         StrategicMap? strategicMap = FindEngine()?.StrategicMapOrNull;
         if (strategicMap is not null && strategicMap.UnitControlOrNull is null && Units.Count != 0)
@@ -114,8 +111,7 @@ public partial class AIGroup : ObservableNode, IChildList<Troop>, IUnitHolder, I
         }
 
         Clear();
-        // A group whose constructor threw is released half built, so this test is live.
-        Productions?.Dispose();
+        Productions.Dispose();
         base.Dispose();
     }
 
@@ -192,34 +188,8 @@ public partial class AIGroup : ObservableNode, IChildList<Troop>, IUnitHolder, I
         ? null
         : StoredCoordinateImage.FromInt32(stored).ReadCheckedLocation("TargetLocation", ownDocument: persister.OwnDocument());
 
-    // Unit.PAS:2294. The load releases the reference each loaded child took when it was created.
-    public override void MainPersist(IPersister persister)
-    {
-        base.MainPersist(persister);
-        if (persister.Loading)
-        {
-            for (int index = 0, last = Units.Count - 1; index <= last; index++)
-            {
-                _ = Units[index].Release();
-            }
-        }
-    }
-
     // Unit.PAS:2184
     public override void DestroyAllChildren() => Clear();
-
-    // Unit.PAS:2162
-    public override int RemoveChild(EngineObject? child)
-    {
-        int result = base.RemoveChild(child);
-        if (result != -1)
-        {
-            // The group held it, so it is a troop.
-            _ = child!.Release();
-        }
-
-        return result;
-    }
 
     // Unit.PAS:2167
     public override int AddChild(EngineObject? child)
@@ -227,38 +197,55 @@ public partial class AIGroup : ObservableNode, IChildList<Troop>, IUnitHolder, I
         // The check refuses a child that is not a troop before the troop is read.
         CheckChild(child);
         // As in the original a null fails here.
-        if (CanAddUnit((Troop)child!))
+        Troop troop = (Troop)child!;
+        if (CanAddUnit(troop))
         {
-            _ = child!.AddRef();
-            return base.AddChild(child);
+            ObjectDisposedException.ThrowIf(troop.IsDisposed, instance: troop);
+            return base.AddChild(troop);
         }
 
         return -1;
     }
 
-    // AIGroup.pas:88
-    public override int AddRef()
+    /// <summary>
+    /// Keeps this group in play until the hold ends, also when it loses its last unit before. The original counted
+    /// these holds and freed the group at zero (AIGroup.pas:88).
+    /// </summary>
+    public AIGroupHold Hold()
     {
-        _refCount += 1;
-        return _refCount;
+        _holdCount += 1;
+        return new AIGroupHold(this, release: EndHold);
     }
 
-    // AIGroup.pas:94
-    public override int Release()
+    private void EndHold()
     {
-        _refCount -= 1;
-        int result = _refCount;
-        if (_refCount == 0)
+        _holdCount -= 1;
+        LeavePlayIfOver();
+    }
+
+    // The group is over when it is marked empty and nothing holds it. A load keeps an empty group without the mark,
+    // and that group stays.
+    private void LeavePlayIfOver()
+    {
+        if (_holdCount != 0 || _isEnding || !Status.Contains(AIGroupStatuses.Empty))
+        {
+            return;
+        }
+
+        if (Owner is AIGroupManager manager)
+        {
+            manager.Remove(this);
+        }
+        else
         {
             Dispose();
         }
-
-        return result;
     }
 
-    // AIGroup.pas:127
+    // AIGroup.pas:127. The hold lets the clear finish before the empty group leaves play.
     public override void Clear()
     {
+        using AIGroupHold hold = Hold();
         while (Units.Count != 0)
         {
             _ = DeleteUnit(Units[^1]);
@@ -311,7 +298,6 @@ public partial class AIGroup : ObservableNode, IChildList<Troop>, IUnitHolder, I
             }
             else
             {
-                _ = troop.AddRef();
                 Transporter = troop;
             }
 
@@ -332,7 +318,6 @@ public partial class AIGroup : ObservableNode, IChildList<Troop>, IUnitHolder, I
     // AIGroup.pas:401
     public virtual bool DeleteUnit(Troop troop)
     {
-        _ = troop.AddRef();
         bool result;
         if (RemoveChild(troop) != -1)
         {
@@ -377,7 +362,6 @@ public partial class AIGroup : ObservableNode, IChildList<Troop>, IUnitHolder, I
                 troop.GroupId = 0;
                 troop.Group = null;
                 TransporterId = -1;
-                _ = Transporter.Release();
                 Transporter = null;
                 Status |= AIGroupStatuses.Changed;
                 result = true;
@@ -389,26 +373,18 @@ public partial class AIGroup : ObservableNode, IChildList<Troop>, IUnitHolder, I
         }
 
         ValidateEmpty();
-        _ = troop.Release();
         return result;
     }
 
     // AIGroup.pas:391
     public virtual bool AddUnits(UnitCollection units)
     {
-        // The pin ends in a finally, so a throw from AddUnit does not keep it. The original ends
-        // the pin only after the loop returns.
-        _ = AddRef();
-        try
+        // A group that has only its transporter is empty while that transporter becomes one of its units. The hold
+        // also ends when AddUnit throws. The original ended it only after the loop returned.
+        using AIGroupHold hold = Hold();
+        for (int i = units.Count - 1; i >= 0; i--)
         {
-            for (int i = units.Count - 1; i >= 0; i--)
-            {
-                _ = AddUnit(units.GetUnit(i));
-            }
-        }
-        finally
-        {
-            _ = Release();
+            _ = AddUnit(units.GetUnit(i));
         }
 
         return true;
@@ -453,11 +429,10 @@ public partial class AIGroup : ObservableNode, IChildList<Troop>, IUnitHolder, I
         }
     }
 
-    // AIGroup.pas:138
+    // AIGroup.pas:138. The control holds the group from here to its own end.
     public virtual AIGroupControl CreateGroupControl()
     {
         AIGroupControl result = GroupControlClass().Create<AIGroupControl>(null, holder: CreationHolder());
-        _ = AddRef();
         result.Group = this;
         return result;
     }
@@ -491,9 +466,7 @@ public partial class AIGroup : ObservableNode, IChildList<Troop>, IUnitHolder, I
             _ = locations.Add(new MapCoordinate((sbyte)x, (sbyte)y, (sbyte)mapLevel));
         }
 
-        bool result = MapCoordinateList.LocationsConnected(locations);
-        locations.Dispose();
-        return result;
+        return MapCoordinateList.LocationsConnected(locations);
     }
 
     // AIGroup.pas:186
@@ -684,22 +657,18 @@ public partial class AIGroup : ObservableNode, IChildList<Troop>, IUnitHolder, I
         return false;
     }
 
-    // AIGroup.pas:321
+    // AIGroup.pas:321. A group that lost its last unit leaves play here, or at the end of its last hold.
     public void ValidateEmpty()
     {
         bool isEmpty = Units.Count == 0 && TransporterId == -1;
         if (isEmpty && !Status.Contains(AIGroupStatuses.Empty))
         {
             Status |= AIGroupStatuses.Empty;
-            _ = Release();
+            LeavePlayIfOver();
         }
-        else
+        else if (!isEmpty)
         {
-            if (!isEmpty && Status.Contains(AIGroupStatuses.Empty))
-            {
-                Status &= ~AIGroupStatuses.Empty;
-                _ = AddRef();
-            }
+            Status &= ~AIGroupStatuses.Empty;
         }
     }
 
@@ -713,7 +682,6 @@ public partial class AIGroup : ObservableNode, IChildList<Troop>, IUnitHolder, I
             {
                 oldTransporter.Group = null;
                 oldTransporter.GroupId = 0;
-                _ = oldTransporter.Release();
             }
 
             AIGroup? group = troop.Group;
@@ -724,7 +692,6 @@ public partial class AIGroup : ObservableNode, IChildList<Troop>, IUnitHolder, I
             }
 
             TransporterId = troop.UnitId;
-            _ = troop.AddRef();
             Transporter = troop;
             troop.GroupId = GroupId;
             troop.Group = this;
@@ -785,24 +752,6 @@ public partial class AIGroup : ObservableNode, IChildList<Troop>, IUnitHolder, I
         if (playerNumber != -1)
         {
             _ = GetEngine().StrategicMap.Players.GetPlayers(playerNumber).AIGroups.RemoveChild(this);
-        }
-    }
-
-    // AIGroup.pas:498
-    public void SetPlayer(PlayerId? player)
-    {
-        if (player != Player)
-        {
-            if (Status.Contains(AIGroupStatuses.Activated) && Player is not null)
-            {
-                _ = GetEngine().StrategicMap.Players.GetPlayers(Player).AIGroups.RemoveChild(this);
-            }
-
-            Player = player;
-            if (Status.Contains(AIGroupStatuses.Activated) && Player is not null)
-            {
-                _ = GetEngine().StrategicMap.Players.GetPlayers(Player).AIGroups.AddChild(this);
-            }
         }
     }
 

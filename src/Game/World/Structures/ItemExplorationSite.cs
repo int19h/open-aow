@@ -10,7 +10,6 @@ using Aow.Game.Units;
 using Aow.Game.World.Map;
 using Aow.Rtl;
 using static Aow.Rtl.DelphiFormat;
-using static Aow.Rtl.DelphiRandom;
 
 namespace Aow.Game.World.Structures;
 
@@ -57,9 +56,6 @@ public class ItemExplorationSite : ExplorationSite
         _items!.RegisterItems();
     }
 
-    // ItemExpS.pas:120
-    public override void Deactivate() => base.Deactivate();
-
     // ItemExpS.pas:181
     public override void NewDay()
     {
@@ -77,7 +73,7 @@ public class ItemExplorationSite : ExplorationSite
     public override void SetupCombat(Battle combat, ArmyHexSprite army)
     {
         base.SetupCombat(combat, army);
-        combat.Items = _items!;
+        combat.Items = _items;
     }
 
     // ItemExpS.pas:152
@@ -121,7 +117,7 @@ public class ItemExplorationSite : ExplorationSite
     {
         if (_itemCount != 0)
         {
-            RandSeed = GetEngine().StrategicMap.Random(16777215);
+            GetEngine().Random.Seed = GetEngine().StrategicMap.Random(16777215);
             if (_itemCount == 4)
             {
                 _itemCount = (GetEngine().StrategicMap.Random(3) + 1).TruncateToByte();

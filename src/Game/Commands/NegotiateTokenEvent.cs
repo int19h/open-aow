@@ -141,16 +141,17 @@ public class NegotiateTokenEvent(CustomNode? owner) : TokenEvent(owner)
         bool result;
         if (id is not null)
         {
-            ArmyHexSprite? armyHexSprite = ArmyHexSprite;
-            result = id.RetrieveArmy(ref armyHexSprite, ref _selection);
-            ArmyHexSprite = armyHexSprite;
+            (ArmyHexSprite Sprite, int Selection)? army = id.RetrieveArmy();
+            result = army is not null;
+            ArmyHexSprite = army?.Sprite;
+            _selection = army?.Selection ?? 0;
         }
         else
         {
             result = true;
         }
 
-        return result && Location.X != -1 && (byte)PlayerIdExtensions.ToOriginal(GetEngine().StrategicMap.MapContainer.GetField(Location.X, Location.Y, Location.MapLevel).GetPlayer()) == (byte)PlayerIdExtensions.ToOriginal(_ownerPlayer);
+        return result && Location.IsPlaced && (byte)PlayerIdExtensions.ToOriginal(GetEngine().StrategicMap.MapContainer.GetField(Location.X, Location.Y, Location.MapLevel).GetPlayer()) == (byte)PlayerIdExtensions.ToOriginal(_ownerPlayer);
     }
 
     // Diplomacy.pas:192

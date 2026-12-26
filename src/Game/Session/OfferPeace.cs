@@ -31,17 +31,17 @@ public sealed record OfferPeace(int Gold = 0, int Mana = 0) : OfferProposal(Gold
     public override void Sent(DiplomaticAction action) => Deliver(action);
 
     public override bool LapsesUnanswered(DiplomaticAction action)
-        => Relation(action.Source, second: action.Target, engine: action.GetEngine()!) != DiplomaticRelation.Peace;
+        => Relation(action.Source, second: action.Target, engine: action.GetEngine()) != DiplomaticRelation.Peace;
 
     public override void Accepted(DiplomaticAction action)
     {
         action.GetEngine().StrategicMap.Players.SetDiplomaticRelation(action.Source, otherPlayer: action.Target, relation: DiplomaticRelation.Peace);
-        Broadcast(action, excludedPlayerNumber: -1, viewer: action.Source);
+        Broadcast(action, excludedPlayer: null, viewer: action.Source);
         RemoveTargetLog(action);
     }
 
     public override DiplomaticActionReaction RejectReaction(DiplomaticAction action)
-        => Relation(action.Source, second: action.Target, engine: action.GetEngine()!) != DiplomaticRelation.Peace ? DiplomaticActionReaction.Reject : DiplomaticActionReaction.Ignore;
+        => Relation(action.Source, second: action.Target, engine: action.GetEngine()) != DiplomaticRelation.Peace ? DiplomaticActionReaction.Reject : DiplomaticActionReaction.Ignore;
 
     public override void AnswerAI(DiplomaticAction action, PlayerId? player, DiplomaticRelation relation, List<byte> idealPeace, List<byte> idealWar)
     {
@@ -90,7 +90,7 @@ public sealed record OfferPeace(int Gold = 0, int Mana = 0) : OfferProposal(Gold
 
     public override void RefusedAI(DiplomaticAction action)
     {
-        DiplomaticRelation diplomaticRelation = Relation(action.Source, second: action.Target, engine: action.GetEngine()!);
+        DiplomaticRelation diplomaticRelation = Relation(action.Source, second: action.Target, engine: action.GetEngine());
         if (diplomaticRelation is not (DiplomaticRelation.Peace or DiplomaticRelation.War))
         {
             DiplomaticAction? warDeclaration = action.GetEngine().StrategicMap.Players.GetPlayers(action.Source).CreateDiplomaticAction(new DeclareWar(), action.Target, other: null);
@@ -107,16 +107,16 @@ public sealed record OfferPeace(int Gold = 0, int Mana = 0) : OfferProposal(Gold
 
     public override int RelationModifier(DiplomaticAction action, PlayerId? player, int raceIndex)
     {
-        if (Relation(action.Source, second: action.Target, engine: action.GetEngine()!) != DiplomaticRelation.Peace)
+        if (Relation(action.Source, second: action.Target, engine: action.GetEngine()) != DiplomaticRelation.Peace)
         {
             if (player == action.Source)
             {
-                return RaceModifier(action.Target, raceIndex: raceIndex, modifier: 10, engine: action.GetEngine()!);
+                return RaceModifier(action.Target, raceIndex: raceIndex, modifier: 10, engine: action.GetEngine());
             }
 
             if (player == action.Target)
             {
-                return RaceModifier(action.Source, raceIndex: raceIndex, modifier: 10, engine: action.GetEngine()!);
+                return RaceModifier(action.Source, raceIndex: raceIndex, modifier: 10, engine: action.GetEngine());
             }
         }
 

@@ -203,14 +203,15 @@ public sealed class FileDialogRegressionTests : IDisposable
         GameMap? started = GetField<GameMap>(fixture.Dialog, name: "_attemptStartedMap");
         Assert.NotNull(prepared);
         Assert.NotNull(started);
-        MemoryStream stream = prepared.Stream;
+        Assert.NotNull(prepared.Map);
         int disposals = 0;
         started.MapDestroying += (_, _) => disposals++;
 
         fixture.Destroy();
 
         Assert.Equal(1, disposals);
-        _ = Assert.Throws<ObjectDisposedException>(() => stream.Position);
+        // The dispose of a campaign drops the map that it holds.
+        Assert.Null(prepared.Map);
         Assert.Null(GetField<WorldMapCampaign>(fixture.Dialog, name: "_attemptCampaign"));
         Assert.Null(GetField<GameMap>(fixture.Dialog, name: "_attemptStartedMap"));
     }
@@ -324,7 +325,7 @@ public sealed class FileDialogRegressionTests : IDisposable
         UseLayers();
         using DialogFixture fixture = new();
         StrategicMap map = InstallMap(fixture);
-        SaveGameEventLog save = new(null!, holder: map);
+        SaveGameEventLog save = new(null, holder: map);
         SetField(fixture.Dialog, name: "_saveEvent", value: save);
         fixture.Dialog.Mode = 1;
         fixture.Dialog.LastFileName = "kept";
@@ -332,7 +333,7 @@ public sealed class FileDialogRegressionTests : IDisposable
         fixture.Dialog.SaveFileNameEdit.Editable = true;
         fixture.Dialog.SaveFileNameEdit.Valid = true;
         fixture.Dialog.SaveFileNameEdit.Redraw = true;
-        fixture.Dialog.SaveFileNameEdit.Font = new ImageLibraryFont(null!);
+        fixture.Dialog.SaveFileNameEdit.Font = new ImageLibraryFont(null);
         fixture.Dialog.SaveFileNameEdit.SetWinWidthWithoutInvalidate(309);
         fixture.Dialog.SaveFileNameEdit.SetWinHeightWithoutInvalidate(20);
         fixture.Dialog.SaveFileNameEdit.FirstChar = 1;
@@ -655,27 +656,20 @@ public sealed class FileDialogRegressionTests : IDisposable
     private static JsonObject SaveDocument()
     {
         JsonObject level = new JsonObject()
-            .Add("$class", new JsonString("MapLevel"))
-            .Add("$slot", new JsonInteger(0))
-            .Add("Width", new JsonInteger(1))
-            .Add("Height", new JsonInteger(1))
-            .Add("Fields", new JsonArray().Add(new JsonArray().Add(new JsonObject().Add("HexSpriteList", new JsonArray()))));
+            .Add("$class", new JsonString("MapLevel"));
         JsonObject container = new JsonObject()
             .Add("$class", new JsonString("MapContainer"))
-            .Add("$slot", new JsonInteger(6))
             .Add("Width", new JsonInteger(1))
             .Add("Height", new JsonInteger(1))
-            .Add("LevelCount", new JsonInteger(1))
-            .Add("Children", new JsonArray().Add(level));
-        JsonObject players = new JsonObject().Add("Children", new JsonArray()
-            .Add(new JsonObject().Add("$class", new JsonString("Player")).Add("$slot", new JsonInteger(0)).Add("PlayerIndex", new JsonInteger(0)))
-            .Add(new JsonObject().Add("$class", new JsonString("Player")).Add("$slot", new JsonInteger(1)).Add("PlayerIndex", new JsonInteger(1))));
+            .Add("Levels", new JsonObject().Add("Surface", level));
+        JsonArray players = new JsonArray()
+            .Add(new JsonObject().Add("$class", new JsonString("Player")))
+            .Add(new JsonObject().Add("$class", new JsonString("Player")));
         JsonObject root = new JsonObject()
             .Add("$class", new JsonString("StrategicMap"))
             .Add("Day", new JsonInteger(4))
             .Add("Players", players)
-            .Add("StructureControl", new JsonObject().Add("CityCount", new JsonInteger(2)))
-            .Add("Children", new JsonArray().Add(container));
+            .Add("Map", container);
         return new JsonObject()
             .Add("$format", new JsonString(OwnFormat.FormatName))
             .Add("$version", new JsonInteger(OwnFormat.CurrentVersion))

@@ -1,4 +1,3 @@
-#nullable disable warnings
 // Translated from aowMapEvents.pas.
 using System.Globalization;
 using Aow.Game.Combat;
@@ -26,12 +25,12 @@ using static Aow.Rtl.LegacyApplication;
 namespace Aow.Game.UI.Dialogs;
 
 // map control
-public sealed partial class MapEvents(UIContext? ui) : UIModule(ui)
+public sealed partial class MapEvents(UIContext ui) : UIModule(ui)
 {
 
     // Renderers of the DoubleClick keys of the structures (Structure.Views.cs). ClassRegistry adds
     // the original renderers.
-    public static Catalog<StructureView, Action<MapEvents, Structure>?> StructureScreens { get; } = new("map structure screen");
+    public static Catalog<StructureView, Action<MapEvents, Structure>> StructureScreens { get; } = new("map structure screen");
 
     // The view key names the kind. Another kind throws, and null stays null.
     internal static void AddScreen<TStructure>(StructureView view, Action<MapEvents, TStructure> open)
@@ -63,10 +62,10 @@ public sealed partial class MapEvents(UIContext? ui) : UIModule(ui)
     // immediate mode and the done callback. The original renderers ignore the mode (the three that
     // take it name it Unused), it is there for a renderer that wants it. ClassRegistry adds the
     // original renderers.
-    public static Catalog<EventView, Action<MapEvents, EventLog, bool, ExecuteDoneEvent>?> EventRenderers { get; } = new("map event view");
+    public static Catalog<EventView, Action<MapEvents, EventLog, bool, ExecuteDoneEvent?>> EventRenderers { get; } = new("map event view");
 
     // The view key names the kind. Another kind throws.
-    internal static void AddRenderer<TLog>(EventView view, Action<MapEvents, TLog, bool, ExecuteDoneEvent> render)
+    internal static void AddRenderer<TLog>(EventView view, Action<MapEvents, TLog, bool, ExecuteDoneEvent?> render)
         where TLog : EventLog
         => EventRenderers.Add(view, value: (events, log, mode, done) => render(events, (TLog)log, arg3: mode, done));
 
@@ -249,7 +248,7 @@ public sealed partial class MapEvents(UIContext? ui) : UIModule(ui)
     }
 
     // aowMapEvents.pas:198
-    public void TheMapExecuteEventLog(EventLog eventValue, bool mode, ExecuteDoneEvent done)
+    public void TheMapExecuteEventLog(EventLog eventValue, bool mode, ExecuteDoneEvent? done)
     {
         if (!mode)
         {
@@ -257,9 +256,12 @@ public sealed partial class MapEvents(UIContext? ui) : UIModule(ui)
         }
 
         // None has no renderer and nothing shows. The original does not report such an event done.
-        if (EventRenderers.TryGet(eventValue.View(), out Action<MapEvents, EventLog, bool, ExecuteDoneEvent> render))
+        if (EventRenderers.TryGet(eventValue.View(), out Action<MapEvents, EventLog, bool, ExecuteDoneEvent?>? render))
         {
             WindowControl[] openWindows = UI.General.FindTransientWindows();
+            WindowManager manager = UI.General.Manager;
+            int appliedOverlay = manager.OverlayPriority;
+            int pendingOverlay = manager.PendingOverlayPriority;
             try
             {
                 render(this, eventValue, arg3: mode, done);
@@ -273,6 +275,12 @@ public sealed partial class MapEvents(UIContext? ui) : UIModule(ui)
                     TeardownSequence.RunRelease(name: "half open window", release: () => window.Visible = false);
                 }
 
+                // The overlay returns to the value it had before this log. When the log closed a window that was open, the
+                // overlay of that window went with it, as after any close (docs/specs/deviations.md section 240).
+                bool isEachStillOpen = openWindows.All(static window => window.Visible);
+                TeardownSequence.RunRelease(name: "event overlay", release: () => manager.RestoreOverlay(
+                    applied: isEachStillOpen ? appliedOverlay : 0,
+                    pending: isEachStillOpen ? pendingOverlay : 0));
                 throw;
             }
         }
@@ -348,7 +356,7 @@ public sealed partial class MapEvents(UIContext? ui) : UIModule(ui)
     public void TheMapGlobalMagicChanged()
     {
         GlobalMagicChanged(UI.MagicWindow);
-        UI.DisjunctionDialog?.RefreshWhileOpen();
+        UI.Find<DisjunctionDialog>()?.RefreshWhileOpen();
     }
 
     // aowMapEvents.pas:323
@@ -676,7 +684,7 @@ public sealed partial class MapEvents(UIContext? ui) : UIModule(ui)
     // aowMapEvents.pas:500. The caster view key selects the dialog in the catalog.
     public void OpenSpellDialog(SpellCaster caster)
     {
-        if (SpellCasterScreens.TryGet(caster.InputView, out SpellCasterScreen screen))
+        if (SpellCasterScreens.TryGet(caster.InputView, out SpellCasterScreen? screen))
         {
             screen.Open(this, caster);
         }
@@ -702,7 +710,7 @@ public sealed partial class MapEvents(UIContext? ui) : UIModule(ui)
     {
         if (structure == UI.General.Structure && structure is not null)
         {
-            if (StructureScreens.TryGet(structure.DoubleClick(UI.Engine.StrategicMap.SeatedPlayer), out Action<MapEvents, Structure> open))
+            if (StructureScreens.TryGet(structure.DoubleClick(UI.Engine.StrategicMap.SeatedPlayer), out Action<MapEvents, Structure>? open))
             {
                 open(this, structure);
             }
@@ -781,7 +789,7 @@ public sealed partial class MapEvents(UIContext? ui) : UIModule(ui)
         dialog.StructureLine.ImageMiddle = imageMiddle;
         LibraryImage? imageBottom = dialog.UI.Graphics.MiscArt[37];
         dialog.StructureLine.ImageBottom = imageBottom;
-        ArmyHexSprite armyHexSprite = items.Owner.GetArmyHexSprite();
+        ArmyHexSprite? armyHexSprite = items.Owner.GetArmyHexSprite();
         if (armyHexSprite is not null && armyHexSprite.Army.Player == dialog.UI.Engine.StrategicMap.SeatedPlayer)
         {
             dialog.ItemBagMemo.Visible = false;
@@ -892,10 +900,10 @@ public sealed partial class MapEvents(UIContext? ui) : UIModule(ui)
 
     internal static void ShowUnitSpellCaster(CastUnitSpellDialog dialog, UnitSpellCaster caster)
     {
-        _ = (dialog.Caster?.Release());
+        _ = (dialog.CasterOrNull?.Release());
         _ = caster.AddRef();
         dialog.Caster = caster;
-        Hero hero = dialog.UI.Engine.StrategicMap.UnitControl.FindUnitInPlay<Hero>(dialog.Caster.CasterSourceId);
+        Hero? hero = dialog.UI.Engine.StrategicMap.UnitControl.FindUnitInPlay<Hero>(dialog.Caster.CasterSourceId);
         if (hero is null)
         {
             dialog.Window.Visible = false;
@@ -951,7 +959,7 @@ public sealed partial class MapEvents(UIContext? ui) : UIModule(ui)
         dialog.Unit7CheckBox.Checked = false;
         dialog.Unit8CheckBox.Checked = false;
         dialog.SelectionInfoLabel.Text = "";
-        dialog.Window.HasSubject = () => dialog.Caster is null || dialog.Caster.Valid();
+        dialog.Window.HasSubject = () => dialog.CasterOrNull is null || dialog.Caster.Valid();
         dialog.Window.Visible = true;
     }
 

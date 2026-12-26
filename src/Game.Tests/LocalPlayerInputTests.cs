@@ -1,4 +1,3 @@
-#nullable disable warnings // Enabled before the stage 1 annotations of issue 315.
 using Aow.Game.Combat;
 using Aow.Game.Draw.Images;
 using Aow.Game.Layout;
@@ -18,7 +17,7 @@ public sealed class LocalPlayerInputTests
 {
     private sealed class MapScope : IDisposable
     {
-        private readonly IDisposable _previousScope = EngineFixture.UseMap(StrategicMap.Current);
+        private readonly IDisposable _previousScope = EngineFixture.UseMap(EngineFixture.Engine.StrategicMapOrNull);
 
         public MapScope()
         {
@@ -68,7 +67,7 @@ public sealed class LocalPlayerInputTests
 
         public void Dispose()
         {
-            UI?.Dispose();
+            UI.Dispose();
             ImageLibraries.BaseImageLibraryPath = _previousImagePath;
             LegacyApplication.MessageHandler = _previousMessage;
         }

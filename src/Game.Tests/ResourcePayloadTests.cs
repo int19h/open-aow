@@ -1,4 +1,3 @@
-#nullable disable warnings
 using System.Buffers.Binary;
 using System.Text;
 using Aow.Engine;
@@ -41,7 +40,7 @@ public sealed class ResourcePayloadTests
         using ImageSequenceList viaStream = new(null, imageLibrary: null);
         BeginLoadPath();
         StreamLoad(viaStream, payload: payload);
-        int streamSeed = DelphiRandom.RandSeed;
+        int streamSeed = EngineFixture.Engine.Random.Seed;
         int streamPicture = PresentationRandom.GetSeed(emulate: false);
         AssertDrew(draws: 3, gameSeed: streamSeed, pictureSeed: streamPicture);
         foreach (ObjectNode tree in Backends(tree: Stored("MapObjectResource", property: "ImageSequenceList", payload), className: "MapObjectResource"))
@@ -49,7 +48,7 @@ public sealed class ResourcePayloadTests
             Holder viaTree = new((persister, self) => GamePersistence.ImageSequences(persister, name: "ImageSequenceList", list: self.Sequences));
             BeginLoadPath();
             TreeReader.Read(tree, objectValue: viaTree, factory: Factory);
-            Assert.Equal(streamSeed, DelphiRandom.RandSeed);
+            Assert.Equal(streamSeed, EngineFixture.Engine.Random.Seed);
             Assert.Equal(streamPicture, PresentationRandom.GetSeed(emulate: false));
             Assert.Equal(Indices(viaStream), Indices(viaTree.Sequences));
             Assert.Equal(StreamSaved(viaStream), StreamSaved(viaTree.Sequences));
@@ -59,7 +58,7 @@ public sealed class ResourcePayloadTests
         // The save writes what SaveToStream writes and draws nothing.
         BeginLoadPath();
         ObjectNode written = TreeWriter.Write(new Holder((persister, _) => GamePersistence.ImageSequences(persister, name: "ImageSequenceList", list: viaStream)), factory: Factory);
-        Assert.Equal(Seed, DelphiRandom.RandSeed);
+        Assert.Equal(Seed, EngineFixture.Engine.Random.Seed);
         Assert.Equal(Seed, PresentationRandom.GetSeed(emulate: false));
         Assert.Equal(StreamSaved(viaStream), Payload("MapObjectResource", property: "ImageSequenceList", tree: written));
     }
@@ -71,7 +70,7 @@ public sealed class ResourcePayloadTests
         StreamLoad(holder.Sequences, payload: Sequences());
         BeginLoadPath();
         TreeReader.Read(new ObjectNode(null, slot: null), objectValue: holder, factory: Factory);
-        Assert.Equal(Seed, DelphiRandom.RandSeed);
+        Assert.Equal(Seed, EngineFixture.Engine.Random.Seed);
         Assert.Equal(Seed, PresentationRandom.GetSeed(emulate: false));
         Assert.Equal(3, holder.Sequences.Count);
         holder.Dispose();
@@ -127,7 +126,8 @@ public sealed class ResourcePayloadTests
         byte[] payload = Flat(-1, items);
         Assert.Equal(payload, Payload("StructureResource", property: "Defenders", tree: written));
         JsonObject document = DocumentBackend.Write(written, classValue: s_schema.Get("StructureResource"), s_schema, engine: "game");
-        Assert.Equal("""{"groups": [[198, 201, 199], [203, 200]], "count": 10}""", Compact(document["Defenders"]));
+        Assert.Equal("[[198, 201, 199], [203, 200]]", Compact(document["Defenders"]!));
+        Assert.Equal("""{"count": 10}""", Compact(((JsonObject)document["$original"]!)["Defenders"]!));
         foreach (ObjectNode tree in Backends("StructureResource", tree: Stored("StructureResource", property: "Defenders", payload)))
         {
             using UnitIndexListCollection loaded = new();
@@ -230,7 +230,7 @@ public sealed class ResourcePayloadTests
     // One load path starts from the same game seed and the same picture seed.
     private static void BeginLoadPath()
     {
-        DelphiRandom.RandSeed = Seed;
+        EngineFixture.Engine.Random.Seed = Seed;
         PresentationRandom.SetSeed(Seed, emulate: false);
     }
 
@@ -279,20 +279,20 @@ public sealed class ResourcePayloadTests
     // The tree of one stored payload, read by the direct path from its bytes.
     private static ObjectNode Stored(string className, string property, byte[] payload)
     {
-        SchemaProperty? prop = s_schema.Get(className).PropertyByName(property);
+        SchemaProperty prop = s_schema.Get(className).PropertyByName(property)!;
         DecodeContext context = new(payload, s_schema, engine: "game", profile: "game", file: null, limits: FormatLimits.Default);
         ObjectNode node = new(null, slot: null);
-        node.Add(property, prop.Codec.ReadImage(context, start: 0, end: payload.Length, frame: new ImageFrame { Property = prop, Id = prop.Id.Value, Path = DocumentNodePath.Root.Member(property) }));
+        node.Add(property, prop.Codec.ReadImage(context, start: 0, end: payload.Length, frame: new ImageFrame { Property = prop, Id = prop.Id!.Value, Path = DocumentNodePath.Root.Member(property) }));
         return node;
     }
 
     // The bytes the direct path writes for one member of a tree.
     private static byte[] Payload(string className, string property, ObjectNode tree)
     {
-        SchemaProperty? prop = s_schema.Get(className).PropertyByName(property);
+        SchemaProperty prop = s_schema.Get(className).PropertyByName(property)!;
         EncodeContext context = new(s_schema, engine: "game", profile: "game", file: null, limits: FormatLimits.Default);
         ByteBuffer data = new();
-        prop.Codec.WriteImage(tree.Find(property), context, data, frame: new ImageFrame { Property = prop, Id = prop.Id.Value, Path = DocumentNodePath.Root.Member(property) });
+        prop.Codec.WriteImage(tree.Find(property)!, context, data, frame: new ImageFrame { Property = prop, Id = prop.Id!.Value, Path = DocumentNodePath.Root.Member(property) });
         return data.ToArray();
     }
 
@@ -387,7 +387,7 @@ public sealed class ResourcePayloadTests
         return memory.ToArray();
     }
 
-    private static string Compact(JsonValue? value)
+    private static string Compact(JsonValue value)
     {
         StringBuilder text = new();
         JsonWriter.WriteCompact(text, value);

@@ -184,7 +184,7 @@ public sealed class OwnershipUnionTests
             _ = Assert.Throws<ArgumentException>(() => list.SetChild(1, child: stranger));
             Assert.Same(first, list[0]);
             Assert.Same(second, list[1]);
-            Assert.Equal(4, list.GetSortValue(0));
+            Assert.Equal(4, list.Items[0].SortValue);
             _ = Assert.Throws<ArgumentException>(() => map.Selection.AddChild(stranger));
             Assert.Equal(0, map.Selection.Count);
         }
@@ -201,14 +201,14 @@ public sealed class OwnershipUnionTests
     [Fact]
     public void ResourceAndSoundListsTakeTheirOwnKindOnly()
     {
-        UnitResourceList units = new(null!) { Holder = EngineFixture.Engine };
-        ResourceCollection resources = new(null!) { Holder = EngineFixture.Engine };
-        SfxLibrary library = new(null!) { Holder = EngineFixture.Engine };
-        SfxSequence sequence = new(null!) { Holder = EngineFixture.Engine };
-        PlayerStructureList pools = new(null!) { Holder = EngineFixture.Engine };
-        FaceResource face = new(null!) { Holder = EngineFixture.Engine };
-        Sfx sound = new(null!) { Holder = EngineFixture.Engine };
-        OwningNode stranger = new(null!) { Holder = EngineFixture.Engine };
+        UnitResourceList units = new(null) { Holder = EngineFixture.Engine };
+        ResourceCollection resources = new(null) { Holder = EngineFixture.Engine };
+        SfxLibrary library = new(null) { Holder = EngineFixture.Engine };
+        SfxSequence sequence = new(null) { Holder = EngineFixture.Engine };
+        PlayerStructureList pools = new(null) { Holder = EngineFixture.Engine };
+        FaceResource face = new(null) { Holder = EngineFixture.Engine };
+        Sfx sound = new(null) { Holder = EngineFixture.Engine };
+        OwningNode stranger = new(null) { Holder = EngineFixture.Engine };
         try
         {
             ArgumentException error = Assert.Throws<ArgumentException>(() => units.AddChild(face));

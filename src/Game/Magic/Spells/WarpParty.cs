@@ -10,7 +10,6 @@ using Aow.Game.Units;
 using Aow.Game.World.Map;
 using Aow.Game.World.Movement;
 using Aow.Rtl;
-using static Aow.Rtl.DelphiRandom;
 
 namespace Aow.Game.Magic.Spells;
 
@@ -98,7 +97,7 @@ public class WarpParty : Spell
             if (walk.X >= 0 && walk.Y >= 0 && walk.X < level.Width && walk.Y < level.Height)
             {
                 field = level.GetField(walk.X, walk.Y);
-                if (table.CostOf(field.TerrainNumber, overlayIndex: field.OverlayType.ToOriginal() - MovementTables.FirstOverlay) != -1)
+                if (table.CostOf(field.TerrainNumber, overlayIndex: field.OverlayType.ToOriginal() - MovementTables.FirstOverlay) != MovePoints.Impassable)
                 {
                     _ = candidates.Add(field);
                 }
@@ -120,7 +119,7 @@ public class WarpParty : Spell
                     if (walk.X >= 0 && walk.Y >= 0 && walk.X < level.Width && walk.Y < level.Height)
                     {
                         field = level.GetField(walk.X, walk.Y);
-                        if (table.CostOf(field.TerrainNumber, overlayIndex: field.OverlayType.ToOriginal() - MovementTables.FirstOverlay) != -1)
+                        if (table.CostOf(field.TerrainNumber, overlayIndex: field.OverlayType.ToOriginal() - MovementTables.FirstOverlay) != MovePoints.Impassable)
                         {
                             _ = candidates.Add(field);
                         }
@@ -135,7 +134,7 @@ public class WarpParty : Spell
         MapCoordinate result = MapCoordinate.None;
         while (candidates.Count != 0 && !found)
         {
-            int candidateIndex = Random(candidates.Count);
+            int candidateIndex = GetEngine().Random.Next(candidates.Count);
             // The index is below the count, and the list holds no empty slot.
             field = candidates[candidateIndex]!;
             if (field.GetArmyHexSprite() is null && field.GetPlayer() is null)

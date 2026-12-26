@@ -69,37 +69,8 @@ public sealed class AIMoveExecutorArmy(CustomNode? owner) : AIMoveExecutorUnitLi
         }
     }
 
-    // AIGroup.pas:4587
-    public void ResetTransporterSettings()
-    {
-        for (int i = Count - 1; i >= 0; i--)
-        {
-            GetUnits(i).ResetTransporterSettings();
-        }
-    }
-
     // AIGroup.pas:4594
     public bool WaitingForTransport() => Location == BoardingPoint;
-
-    // AIGroup.pas:4599
-    public int Moves(int selection)
-    {
-        int result = 65_535;
-        foreach (AIMoveExecutorUnit unit in this)
-        {
-            if ((selection & 1) != 0)
-            {
-                if (result > unit.Troop.Moves)
-                {
-                    result = unit.Troop.Moves;
-                }
-            }
-
-            selection >>>= 1;
-        }
-
-        return result == 65_535 ? -1 : result;
-    }
 
     // AIGroup.pas:4613
     public int MovePoints(int selection)
@@ -119,28 +90,5 @@ public sealed class AIMoveExecutorArmy(CustomNode? owner) : AIMoveExecutorUnitLi
         }
 
         return result == 65_535 ? -1 : result;
-    }
-
-    // AIGroup.pas:4627
-    public int ValidTerrain(int selection, int terrainType, int overlayType)
-    {
-        int result = 0;
-        bool isWholeSelectionValid = true;
-        for (int i = 0, last = Count - 1; i <= last; i++)
-        {
-            if (((1 << i) & selection) != 0)
-            {
-                if (!GetUnits(i).Troop.ValidTerrain(terrainType, overlayType))
-                {
-                    isWholeSelectionValid = false;
-                }
-                else
-                {
-                    result = (result | (1 << i)).TruncateToByte();
-                }
-            }
-        }
-
-        return isWholeSelectionValid ? selection : result;
     }
 }

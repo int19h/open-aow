@@ -10,7 +10,6 @@ namespace Aow.Game.Units;
 // items, change events, update lock, item change events, last ID, status
 public sealed class ItemControl(CustomNode? owner) : EngineObject(owner)
 {
-
     private readonly List<Item> _items = [];
 
     public event EventHandler? Changed;
@@ -25,7 +24,7 @@ public sealed class ItemControl(CustomNode? owner) : EngineObject(owner)
     // Army.PAS:4647
     public override void Dispose()
     {
-        BeginUpdate();
+        BeginUpdate().KeepRaised();
         for (int i = _items.Count - 1; i >= 0; i--)
         {
             UnregisterItem(_items[i]);
@@ -113,10 +112,14 @@ public sealed class ItemControl(CustomNode? owner) : EngineObject(owner)
     }
 
     // Army.PAS:4743
-    public void BeginUpdate() => _updateLock += 1;
+    public HeldLock BeginUpdate()
+    {
+        _updateLock += 1;
+        return new HeldLock("item control update", release: EndUpdate);
+    }
 
     // Army.PAS:4748
-    public void EndUpdate()
+    private void EndUpdate()
     {
         _updateLock -= 1;
         if (_updateLock == 0)
@@ -152,13 +155,11 @@ public sealed class ItemControl(CustomNode? owner) : EngineObject(owner)
     // Army.PAS:4771
     public void UpdateLibraryItems()
     {
-        BeginUpdate();
+        using HeldLock update = BeginUpdate();
         for (int i = GetCount() - 1; i >= 0; i--)
         {
             _items[i].UpdateFromLibrary();
         }
-
-        EndUpdate();
     }
 
     // Army.PAS:4779
@@ -231,62 +232,7 @@ public sealed class ItemControl(CustomNode? owner) : EngineObject(owner)
             }
         }
 
-        Item? result = list.Count != 0 ? list[list.PickWeightedIndex(weight: offer => offer.Availability, bonus: 1)].Item : null;
-        return result;
-    }
-
-    // Army.PAS:4826
-    public int GenerateItems(ItemTypes types, CustomNode owner, int budget)
-    {
-        int result = 0;
-        List<ItemOffer> list = [];
-        Item item;
-        for (int i = 0, last = GetCount() - 1; i <= last; i++)
-        {
-            item = _items[i];
-            if (types.Contains(item.ItemType.ToFlag()) && !item.IsSpawned)
-            {
-                list.Add(new ItemOffer(item, Availability: (int)item.Availability));
-            }
-        }
-
-        bool done = false;
-        while (!done && list.Count != 0)
-        {
-            Item? candidate = list[list.PickWeightedIndex(weight: offer => offer.Availability, bonus: 1)].Item;
-            int itemValue = candidate.ObtainValue;
-            if (itemValue > budget)
-            {
-                int attempts = 10;
-                int difference = Math.Abs(itemValue - budget);
-                do
-                {
-                    item = list[list.PickWeightedIndex(weight: offer => offer.Availability, bonus: 1)].Item;
-                    int distance = Math.Abs(item.ObtainValue - budget);
-                    if (distance < difference)
-                    {
-                        difference = distance;
-                        candidate = item;
-                    }
-
-                    attempts -= 1;
-                }
-                while (!(attempts == 0));
-                if (budget < difference)
-                {
-                    candidate = null;
-                    done = true;
-                }
-            }
-
-            if (candidate is not null)
-            {
-                candidate.SetOwner(owner);
-                list.RemoveAt(list.FindIndex(offer => ReferenceEquals(offer.Item, candidate)));
-                budget -= candidate.ObtainValue;
-                result += 1;
-            }
-        }
+        Item? result = list.Count != 0 ? list[list.PickWeightedIndex(weight: offer => offer.Availability, bonus: 1, generator: GetEngine().Random)].Item : null;
         return result;
     }
 

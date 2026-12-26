@@ -1,4 +1,3 @@
-#nullable disable warnings
 // Translated from AoWE.pas.
 using Aow.Engine;
 using Aow.Engine.Nodes;
@@ -17,14 +16,10 @@ namespace Aow.Game.UI.Controls;
 // list of shown message IDs
 public sealed class TutorialControl(CustomNode? owner) : EngineObject(owner)
 {
-
     private readonly List<int> _shownMessages = [];
 
     // The stored default of _shownMessages, 0 from the constructor. A load keeps a different one.
     private int _shownMessagesDefault;
-
-    // AoWHSMap.PAS:6
-    public override void Dispose() => base.Dispose();
 
     // AoWHSMap.PAS:11
     public override void PersistFields(IPersister persister)
@@ -49,7 +44,8 @@ public sealed class TutorialControl(CustomNode? owner) : EngineObject(owner)
                 initialize: built =>
                 {
                     TextControlItem? idLocal = GetEngine().StrategicMap.TextControl.FindId(id);
-                    built.Message.Assign(idLocal.Text);
+                    // The method tests the message number before it makes the log.
+                    built.Message.Assign(idLocal!.Text);
                     built.ShowsDuringBattle = showsDuringBattle;
                 });
             RefCountedInitialization.HandOffAndRelease(log, handOff: () => GetEngine().StrategicMap.TriggerExecuteEventLog(log, immediate, done: null));

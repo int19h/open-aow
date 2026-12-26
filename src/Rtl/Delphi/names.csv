@@ -22,7 +22,6 @@ type,BitArrayNode,Aow.Formats.Tree.BitArrayNode
 type,BitListCodec,Aow.Formats.Original.BitListCodec
 type,BlendValue,Aow.Game.Draw.BlendValue
 type,Blit,Aow.Graphics.Blit
-type,BlitRects,Aow.Game.Draw.BlitRects
 type,BoolCodec,Aow.Formats.Original.BooleanCodec
 type,BoolNode,Aow.Formats.Tree.BooleanNode
 type,BoolRecordField,Aow.Formats.Tree.BooleanRecordField
@@ -62,7 +61,6 @@ type,ContentChildren,Aow.Game.Saves.ContentChildren
 type,ContentRule,Aow.Game.Saves.ContentRule
 type,ContentScope,Aow.Game.Saves.ContentScope
 type,ConversionException,Aow.Formats.ConversionException
-type,CountedChildren,Aow.Game.Saves.CountedChildren
 type,Cp1252,Aow.Rtl.Cp1252
 type,Crc32,Aow.Formats.Original.Crc32
 type,CreatedObjectCodec,Aow.Formats.Original.CreatedObjectCodec
@@ -135,7 +133,6 @@ type,FixtureClock,Aow.Platform.FixtureClock
 type,FixtureHost,Aow.FrameFixture.FixtureHost
 type,Fixtures,Aow.Convert.Fixtures
 type,Fixup,Aow.Game.Layout.LayoutSession.Fixup
-type,FloatCodec,Aow.Formats.Original.FloatCodec
 type,FormatArg,Aow.Rtl.FormatArg
 type,FormatDiagnostic,Aow.Formats.FormatDiagnostic
 type,FormatLimits,Aow.Formats.FormatLimits
@@ -389,7 +386,6 @@ type,SetNode,Aow.Formats.Tree.SetNode
 type,SetRecordField,Aow.Formats.Tree.SetRecordField
 type,ShowMessageNotification,Aow.Game.Events.ShowMessageNotification
 type,Sink,Aow.SdlVerification.Sink
-type,Slot,Aow.Formats.Original.ObjectImage.Slot
 type,SlotView`2,Aow.Game.UI.Controls.SlotView`2
 type,Snapshot,Aow.FrameFixture.Snapshot
 type,Snapshot,Aow.Rtl.Catalog`2.Snapshot
@@ -1980,7 +1976,6 @@ type,UpkeepCandidate,Aow.Game.Session.PlayerMagicControl.UpkeepCandidate
 type,UsageException,Aow.Convert.UsageException
 type,UsedAccessor,Aow.Game.World.Map.TerrainList.UsedAccessor
 type,ValidationContext,Aow.Formats.ValidationContext
-type,ValueSite,Aow.Formats.Original.ValueSite
 type,Verification,Aow.Verification
 type,Voice,Aow.Platform.AudioMixer.Voice
 type,WaveData,Aow.Platform.WaveData

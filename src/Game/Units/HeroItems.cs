@@ -93,9 +93,6 @@ public sealed partial class HeroItems : ObservableNode, IChildList<Item>, IItemH
         base.DestroyAllChildren();
     }
 
-    // Army.PAS:4564
-    protected override void OnChange() => base.OnChange();
-
     // Hero.PAS:410
     public int GetAttack()
     {

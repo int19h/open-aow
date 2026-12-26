@@ -235,8 +235,8 @@ public sealed class DialogReview645Tests
         general.UnitList = army;
         general.SelectedUnit = leaving;
 
-        // DeleteUnit leaves the unit alive. The window closes for a unit that is gone.
-        Assert.True(army.DeleteUnit(leaving));
+        // A unit without an owner is still alive. The window closes for a unit that is gone.
+        leaving.SetOwner(null);
         leaving.Dispose();
         events.TheMapArmyChanged(army);
 

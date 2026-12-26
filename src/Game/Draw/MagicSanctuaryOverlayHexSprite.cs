@@ -1,4 +1,3 @@
-#nullable disable warnings
 // Translated from MagicSanctuary.pas.
 using Aow.Engine.Nodes;
 
@@ -13,7 +12,8 @@ namespace Aow.Game.Draw;
 public sealed class MagicSanctuaryOverlayHexSprite(CustomNode? owner) : SingleHexSprite(owner)
 {
 
-    public MagicSanctuary Structure { get; init; }
+    // The structure that makes the overlay sets it.
+    public MagicSanctuary Structure { get; init; } = null!;
 
     private int _fadeEndFrame = -1;
 
@@ -26,13 +26,15 @@ public sealed class MagicSanctuaryOverlayHexSprite(CustomNode? owner) : SingleHe
         HexGeometry.HexToPixel(Structure.StoredHexX, Structure.StoredHexY, out int pixelX, out int pixelY);
         pixelXSurface = pixelX - pixelXSurface;
         pixelYSurface = pixelY - pixelYSurface;
-        ImageSequence? sequence = ((World.MapObject)Structure).Resource.ImageSequenceList.GetImageSequence(19);
+        // The resource of every structure has its images.
+        ImageSequence? sequence = ((World.MapObject)Structure).Resource.ImageSequenceList!.GetImageSequence(19);
         if (sequence is not null)
         {
             int blend = 50;
-            if (_fadeEndFrame != -1 && _fadeEndFrame > StrategicMap.Current.Frame)
+            GameEngine engine = GetEngine();
+            if (_fadeEndFrame != -1 && _fadeEndFrame > engine.StrategicMap.Frame)
             {
-                int framesLeft = _fadeEndFrame - StrategicMap.Current.Frame;
+                int framesLeft = _fadeEndFrame - engine.StrategicMap.Frame;
                 if (framesLeft <= 20)
                 {
                     blend += (10 - Math.Abs(framesLeft - 10)) * 3;
@@ -53,5 +55,5 @@ public sealed class MagicSanctuaryOverlayHexSprite(CustomNode? owner) : SingleHe
     }
 
     // MagicSanctuary.pas:105
-    public void FadeUp() => _fadeEndFrame = StrategicMap.Current.Frame + 20;
+    public void FadeUp() => _fadeEndFrame = GetEngine().StrategicMap.Frame + 20;
 }

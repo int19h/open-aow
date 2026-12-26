@@ -133,7 +133,7 @@
   },
   "Aow.Game.AI.Groups.AIGroupControlTargetList": {
     "id": 256,
-    "parent": "Aow.Engine.Nodes.ReferenceNode"
+    "parent": "Aow.Engine.Nodes.OwningNode"
   },
   "Aow.Game.AI.Groups.AIGroupCooperationControl": {
     "id": 80,
@@ -169,7 +169,7 @@
   },
   "Aow.Game.AI.Groups.AIGroupProductionLocationList": {
     "id": 256,
-    "parent": "Aow.Engine.Nodes.ReferenceNode"
+    "parent": "Aow.Engine.Nodes.OwningNode"
   },
   "Aow.Game.AI.Groups.AIGroupRecruitControl": {
     "id": 80,
@@ -189,7 +189,7 @@
   },
   "Aow.Game.AI.Groups.AIGroupUnitProductionList": {
     "id": 256,
-    "parent": "Aow.Engine.Nodes.ReferenceNode"
+    "parent": "Aow.Engine.Nodes.OwningNode"
   },
   "Aow.Game.AI.Groups.AIMoveControl": {
     "id": 80,
@@ -265,7 +265,7 @@
   },
   "Aow.Game.AI.AIRecruitmentGroupList": {
     "id": 256,
-    "parent": "Aow.Engine.Nodes.ReferenceNode"
+    "parent": "Aow.Engine.Nodes.OwningNode"
   },
   "Aow.Game.AI.AISavingsBudget": {
     "id": 131741,

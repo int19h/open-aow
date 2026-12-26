@@ -1,4 +1,3 @@
-#nullable disable warnings
 using Aow.Game.Draw;
 
 namespace Aow.Game.Host;
@@ -26,6 +25,9 @@ public interface IDisplayHost
 
     (int X, int Y, bool Inside) PointerPosition();
 
+    /// <summary>False while a finger is the pointer. The game then draws no cursor, and the point still counts.</summary>
+    bool CursorShown => true;
+
     bool HasFocus { get; }
 
     void PumpEvents(IDisplayEvents sink);
@@ -34,4 +36,12 @@ public interface IDisplayHost
     void CallInputHandler(Action handler) => handler();
 
     void ShowSystemCursor(bool show);
+
+    /// <summary>True while an on-screen keyboard serves a text field. A host with a real keyboard never shows one.</summary>
+    bool TextInputShown => false;
+
+    /// <summary>Opens the on-screen keyboard for a text field between these rows of the image.</summary>
+    void ShowTextInput(int top, int bottom) { }
+
+    void HideTextInput() { }
 }

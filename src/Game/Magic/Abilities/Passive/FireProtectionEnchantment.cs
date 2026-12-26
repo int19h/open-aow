@@ -14,7 +14,7 @@ public class FireProtectionEnchantment : UnitEnchantmentAbility
     {
         // { Original assumes the ability data and enchantment exist. }
         UnitEnchantmentAbilityData unitEnchantmentAbilityData = owner.GetAbilityData<UnitEnchantmentAbilityData>(AbilityId);
-        return unitEnchantmentAbilityData.Enchantment.Source == -2
+        return unitEnchantmentAbilityData.Enchantment.Source == Enchantment.MasterySource
             ? AbilityRules.TranslateResourceString(GetEngine(), S: GameText.FireMasteryText)
             : base.GetSourceName(owner);
     }

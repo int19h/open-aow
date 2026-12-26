@@ -1,5 +1,4 @@
 // Translated from AoWE.pas.
-using System.Collections.Immutable;
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using Aow.Engine;
@@ -23,12 +22,9 @@ using Aow.Game.Session;
 using Aow.Game.Units;
 using Aow.Game.World.Map;
 using Aow.Game.World.Movement;
-using Aow.Game.World.Terrain;
 using Aow.Rtl;
-using Aow.Rtl.Host;
 using Aow.Rtl.Localize;
 using static Aow.Rtl.DelphiStreams;
-using static Aow.Rtl.DelphiStrings;
 using static Aow.Rtl.DelphiTextCompare;
 
 namespace Aow.Game;
@@ -57,32 +53,41 @@ public partial class GameEngine : OwningNode, IChildList<GameEngineChild>
     // Create makes it before the rest of the engine. A bare engine has none until its owner sets one, for
     // which a reader asks RegistryOrNull.
     [AllowNull]
-    public GameSettings Registry { get => field!; set; }
+    public GameSettings Registry { get; set; }
     public GameSettings? RegistryOrNull => Registry;
 
     // Army.PAS:5973. The world map while the engine runs one. The rules run only then, so the
     // readers read on. A reader that runs without a map (a menu, a load, a disposal) asks
     // StrategicMapOrNull.
     [AllowNull]
-    public StrategicMap StrategicMap { get => field!; internal set; }
+    public StrategicMap StrategicMap { get; internal set; }
     public StrategicMap? StrategicMapOrNull => StrategicMap;
 
     // Army.PAS:5955. The rules pack, previously named GameSet and HexSpriteSet. Create makes it. A bare
     // engine has none, for which a reader asks GamePackOrNull.
     [AllowNull]
-    public GamePack GamePack { get => field!; internal set; }
+    public GamePack GamePack { get; internal set; }
     public GamePack? GamePackOrNull => GamePack;
 
-    // AoWTC.pas:2189 and 2222, aowTCMapEvents.pas:64. The battle map with the global's lifetime.
+    // AoWTC.pas:2189 and 2222, aowTCMapEvents.pas:64. The battle map from its construction to its disposal.
     // The tactical battle commands run only while the map is there, so the readers read on. A reader that
     // runs without a battle asks CombatMapOrNull.
     [AllowNull]
-    public CombatMap CombatMap { get => field!; internal set; }
+    public CombatMap CombatMap { get; internal set; }
     public CombatMap? CombatMapOrNull => CombatMap;
+
+    // Play and the title keep the pixels of an image after its draw and after the last link to its
+    // library drops. The editor drops them.
+    internal bool MapIsEditing => StrategicMapOrNull?.Status.Contains(HexSpriteMapStatuses.Editting) == true
+        || CombatMapOrNull?.Status.Contains(HexSpriteMapStatuses.Editting) == true;
+
+    // System.pas Random and RandSeed. The rules of this engine's game draw from it, so two engines in
+    // one process draw independent streams (issue 335).
+    public DelphiRandomGenerator Random { get; } = new();
 
     // The main form sets it before anything draws. A host that draws nothing has none.
     [AllowNull]
-    public ImageLibraryFont CombatFont { get => field!; set; }
+    public ImageLibraryFont CombatFont { get; set; }
     public bool Debug { get; set; }
     public int AnimationDetail { get; private set; }
     public bool Demo { get; private set; }
@@ -94,17 +99,17 @@ public partial class GameEngine : OwningNode, IChildList<GameEngineChild>
     // Create makes both before the rest of the engine. A bare engine has none, for which a reader asks the
     // OrNull form.
     [AllowNull]
-    public EmailGameControl EmailGames { get => field!; private set; }
+    public EmailGameControl EmailGames { get; private set; }
     public EmailGameControl? EmailGamesOrNull => EmailGames;
     [AllowNull]
-    public IvBinaryDictionary Dictionary { get => field!; set; }
+    public IvBinaryDictionary Dictionary { get; set; }
     public IvBinaryDictionary? DictionaryOrNull => Dictionary;
     public int Language { get; private set; }
 
     // Army.PAS:5767-5786. A bare constructor leaves the flag clear and skips this body.
     private protected sealed override void InitializeBeforeInherited(CustomNode? owner)
     {
-        if (!s_fullConstruction)
+        if (!_isFullEngine)
         {
             return;
         }
@@ -112,7 +117,6 @@ public partial class GameEngine : OwningNode, IChildList<GameEngineChild>
         SetVersion(1, minor: 36, build: 53);
         Registry = new GameSettings();
         User = EngineUsers.Programmer | EngineUsers.Designer | EngineUsers.User;
-        InitializeMovePoints();
         Debug = Registry.GetDebugMode();
         AnimationDetail = (byte)Registry.GetDetailLevel();
         EmailGames = new EmailGameControl(null) { Holder = this };
@@ -151,11 +155,7 @@ public partial class GameEngine : OwningNode, IChildList<GameEngineChild>
     public virtual string TranslateText(string text) => DictionaryOrNull is null ? text : TranslateResourceString(text);
 
     // Army.PAS:5955
-    public virtual void CreateHexSpriteSet()
-    {
-        GamePack = GamePack.Create(this, holder: this);
-        GamePack.Current = GamePack;
-    }
+    public virtual void CreateHexSpriteSet() => GamePack = GamePack.Create(this, holder: this);
 
     // Army.PAS:5973. The HSEngine body assigns the map, then the game body records an AoW map.
     // The strategic copy follows this pointer for every value. A null or a combat map clears it,
@@ -165,16 +165,7 @@ public partial class GameEngine : OwningNode, IChildList<GameEngineChild>
     public virtual void SetHexSpriteMap(GameMap? map)
     {
         _hexSpriteMap = map;
-        if (map is StrategicMap strategicMap)
-        {
-            StrategicMap = strategicMap;
-            StrategicMap.Current = strategicMap;
-        }
-        else
-        {
-            StrategicMap = null;
-            StrategicMap.Current = null;
-        }
+        StrategicMap = map as StrategicMap;
     }
 
     // Army.PAS:5962. The HSEngine body closes the map, then the game body clears the current map.
@@ -383,34 +374,6 @@ public partial class GameEngine : OwningNode, IChildList<GameEngineChild>
         }
     }
 
-    // Army.PAS:6026
-    public bool RequestAccess(string name, string code)
-    {
-        static string RegistrationCode(string text)
-        {
-            string result = "";
-            if (text.Length >= 4)
-            {
-                int checksum = 0;
-                for (int i = 1; i <= text.Length; i++)
-                {
-                    checksum += Cp1252.Byte(text[i - 1]);
-                }
-
-                for (int i = 1; i <= 4; i++)
-                {
-                    string hex = unchecked((uint)((Cp1252.Byte(text[i - 1]) * checksum) + i)).ToString("X6", provider: CultureInfo.InvariantCulture);
-                    result += hex[^1].ToString();
-                    checksum += Cp1252.Byte(hex[^1]) + Cp1252.Byte(hex[0]);
-                }
-            }
-
-            return result;
-        }
-
-        return RegisteredTo() == name && !IsEmpty(name) && code == RegistrationCode(name);
-    }
-
     // Army.PAS:6050. Every step runs. The slot is cleared when it still holds this campaign.
     // The throw still reaches the caller.
     public void CloseCampaign()
@@ -438,7 +401,7 @@ public partial class GameEngine : OwningNode, IChildList<GameEngineChild>
     // The map is read beside the installed one. Close and install run only after that read returns a map.
     public void LoadCampaignMap(ProgressEvent? progress, ICollection<DroppedObject>? dropped = null)
     {
-        if (Campaign is null || Campaign.Stream is null)
+        if (Campaign is null)
         {
             return;
         }
@@ -446,7 +409,7 @@ public partial class GameEngine : OwningNode, IChildList<GameEngineChild>
         List<DroppedObject>? owned = null;
         ICollection<DroppedObject> drops = dropped ?? (owned = []);
         string fileName = Campaign.FileName is { Length: > 0 } name ? name : "campaign-map";
-        GameMap? map = ReadDetachedMap(Campaign.Stream, dropped: drops, fileName: fileName, progress: progress);
+        GameMap? map = ReadDetachedMap(Campaign.Map, dropped: drops, fileName: fileName, progress: progress);
         if (map is null)
         {
             return;
@@ -551,33 +514,30 @@ public partial class GameEngine : OwningNode, IChildList<GameEngineChild>
     }
 
     // Army.PAS:6076
+    // A save that fails puts the held map back, so the campaign still holds what its last file holds.
     public void SaveCampaign(string fileName)
     {
         if (Campaign is not null)
         {
             GameMap? map = StrategicMapOrNull;
+            NestedDocumentNode? held = Campaign.Map;
             bool isModified = map is not null && map.Status.Contains(HexSpriteMapStatuses.Modified);
             try
             {
-                Campaign.Stream.Clear();
-                if (StrategicMapOrNull is not null)
-                {
-                    SaveHsmToStream(Campaign.Stream, progress: null);
-                }
-
+                Campaign.Map = StrategicMapOrNull is null ? null : WriteNestedMap(progress: null);
                 StoreInFile(fileName, Campaign, progress: null, profile: GameProfile.Campaign);
             }
             catch
             {
+                Campaign.Map = held;
                 map?.RestoreModified(isModified);
                 throw;
             }
         }
     }
 
-    // A postmortem stores the campaign and leaves the live stream bytes, the stream position and the
-    // modified flag as they were, on success and on a throw. The map image is built in another stream.
-    // With no strategic map, the file gets the bytes already in the stream.
+    // A postmortem stores the campaign and leaves its held map and the modified flag as they were, on
+    // success and on a throw. With no strategic map, the file gets the map that the campaign holds.
     internal void WriteCampaignPostmortem(string fileName)
     {
         if (Campaign is null)
@@ -587,29 +547,15 @@ public partial class GameEngine : OwningNode, IChildList<GameEngineChild>
 
         GameMap? map = StrategicMapOrNull;
         bool isModified = map is not null && map.Status.Contains(HexSpriteMapStatuses.Modified);
-        MemoryStream stream = Campaign.Stream;
-        long position = stream.Position;
-        byte[] live = stream.ToArray();
+        NestedDocumentNode? held = Campaign.Map;
         try
         {
-            if (map is null)
-            {
-                StoreInFile(fileName, objectValue: Campaign, progress: null, profile: GameProfile.Campaign);
-                return;
-            }
-
-            using MemoryStream image = new();
-            SaveHsmToStream(image, progress: null);
-            stream.Clear();
-            image.Position = 0;
-            image.CopyTo(stream);
+            Campaign.Map = map is null ? held : WriteNestedMap(progress: null);
             StoreInFile(fileName, objectValue: Campaign, progress: null, profile: GameProfile.Campaign);
         }
         finally
         {
-            stream.Clear();
-            stream.Write(live);
-            stream.Position = position;
+            Campaign.Map = held;
             map?.RestoreModified(isModified);
         }
     }
@@ -622,7 +568,7 @@ public partial class GameEngine : OwningNode, IChildList<GameEngineChild>
         Campaign = CreateEngineObject<WorldMapCampaign>(classId, owner: null);
     }
 
-    // intf_P2_08.inc:29. The flag is set before construction and cleared when it returns.
+    // intf_P2_08.inc:29. The construction context tells the constructor to build a full engine.
     public static GameEngine Create(CustomNode? owner) => Create(owner, playerInput: PlayerInput.Unattended);
 
     public static GameEngine Create(CustomNode? owner, IPlayerInput playerInput)
@@ -633,20 +579,14 @@ public partial class GameEngine : OwningNode, IChildList<GameEngineChild>
         ObjectAddress.Restart();
         SoundRandom.Restart();
         PresentationRandom.Restart();
-        s_fullConstruction = true;
-        try
+        GameEngine engine = ConstructionContext.Create((owner, playerInput), static (context, arguments) =>
         {
-            return ConstructionContext.Create((owner, playerInput), static (context, arguments) => new GameEngine(context, arguments.owner, arguments.playerInput));
-        }
-        finally
-        {
-            s_fullConstruction = false;
-        }
+            context.State = EngineBuild.Full;
+            return new GameEngine(context, arguments.owner, arguments.playerInput);
+        });
+        EmulationRandom.Generator = engine.Random;
+        return engine;
     }
-
-    private static ReadOnlySpan<byte> MoveBits => [1, 4, 2, 8, 16, 32, 64, 128];
-
-    private static readonly ImmutableArray<ImmutableArray<ImmutableArray<sbyte>>> s_movementTemplates = [[[-1, -1, -1, -1, -1, -1, 3, -1, -1, -1, -1, -1, -1, -1, -1, -1], [4, -1, 6, 6, 4, 3, -1, 6, 3, -1, 4, -1, 8, -1, -1, -1], [4, -1, 6, 6, 4, 3, -1, 6, 3, -1, 4, -1, 8, -1, -1, -1], [4, -1, 6, 6, 4, 3, -1, 6, 3, -1, 4, -1, 8, -1, -1, -1], [4, -1, 6, 6, 4, 3, -1, 6, 3, -1, 4, -1, 8, -1, -1, -1], [4, -1, 6, 6, 4, 3, -1, 6, 3, -1, 4, -1, 8, -1, -1, -1], [4, -1, -1, -1, -1, 3, 3, -1, 3, -1, -1, -1, 8, -1, -1, -1], [-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1], [-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1], [-1, -1, -1, -1, -1, -1, 3, -1, -1, -1, -1, -1, -1, -1, -1, -1], [-1, -1, -1, -1, -1, -1, 3, -1, -1, -1, -1, -1, -1, -1, -1, -1], [4, -1, -1, -1, 4, 3, -1, 6, 3, -1, 4, -1, 8, -1, -1, -1], [4, -1, 6, -1, 4, 3, -1, 6, 3, -1, 4, -1, 8, -1, -1, -1], [4, -1, -1, -1, -1, -1, -1, -1, 3, -1, -1, -1, 8, -1, -1, -1], [-1, -1, -1, -1, -1, -1, 3, -1, -1, -1, -1, -1, -1, -1, -1, -1], [-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1]], [[4, -1, -1, -1, 4, -1, -1, 4, 4, -1, 4, -1, 8, -1, -1, -1], [-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1], [-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1], [-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1], [-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1], [-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1], [-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1], [-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1], [-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1], [-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1], [4, -1, -1, -1, 4, -1, -1, 4, 4, -1, 4, -1, 8, -1, -1, -1], [-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1], [-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1], [-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1], [4, -1, -1, -1, 4, -1, -1, 4, 4, -1, 4, -1, 8, -1, -1, -1], [-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1]], [[4, -1, -1, -1, 4, -1, 4, 4, 4, 4, 4, -1, 4, 4, -1, -1], [4, 8, 4, 4, 4, 4, -1, 4, 4, 4, 4, -1, 4, 4, -1, -1], [4, 8, 4, 4, 4, 4, -1, 4, 4, 4, 4, -1, 4, 4, -1, -1], [4, 8, 4, 4, 4, 4, -1, 4, 4, 4, 4, -1, 4, 4, -1, -1], [4, 8, 4, 4, 4, 4, -1, 4, 4, 4, 4, -1, 4, 4, -1, -1], [4, 8, 4, 4, 4, 4, -1, 4, 4, 4, 4, -1, 4, 4, -1, -1], [4, -1, -1, -1, -1, 4, 4, -1, 4, -1, -1, -1, -1, -1, -1, -1], [-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1], [-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1], [4, -1, -1, -1, 4, -1, 4, 4, 4, -1, 4, -1, 4, 4, -1, -1], [4, -1, -1, -1, 4, 4, 4, 4, 4, -1, 4, -1, 4, 4, -1, -1], [4, -1, -1, -1, 4, 4, -1, 4, 4, -1, 4, -1, 4, 4, -1, -1], [4, -1, 4, -1, 4, 4, -1, 4, 4, -1, 4, -1, 4, 4, -1, -1], [4, -1, -1, -1, -1, -1, -1, -1, 4, -1, -1, -1, -1, -1, -1, -1], [4, -1, -1, -1, 4, -1, 4, 4, 4, -1, 4, -1, 4, 4, -1, -1], [-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1]], [[-1, -1, -1, -1, -1, -1, 3, -1, -1, -1, -1, -1, -1, -1, -1, -1], [4, -1, 4, 6, 4, 3, -1, 6, 3, -1, 4, -1, 8, -1, -1, -1], [4, -1, 4, 6, 4, 3, -1, 6, 3, -1, 4, -1, 8, -1, -1, -1], [4, -1, 4, 6, 4, 3, -1, 6, 3, -1, 4, -1, 8, -1, -1, -1], [4, -1, 4, 6, 4, 3, -1, 6, 3, -1, 4, -1, 8, -1, -1, -1], [4, -1, 4, 6, 4, 3, -1, 6, 3, -1, 4, -1, 8, -1, -1, -1], [4, -1, -1, -1, -1, 3, 3, -1, 3, -1, -1, -1, 8, -1, -1, -1], [-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1], [-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1], [-1, -1, -1, -1, -1, -1, 3, -1, -1, -1, -1, -1, -1, -1, -1, -1], [-1, -1, -1, -1, -1, -1, 3, -1, -1, -1, -1, -1, -1, -1, -1, -1], [4, -1, -1, -1, 4, 3, -1, 6, 3, -1, 4, -1, 8, -1, -1, -1], [4, -1, 4, -1, 4, 3, -1, 6, 3, -1, 4, -1, 8, -1, -1, -1], [4, -1, -1, -1, -1, -1, -1, -1, 3, -1, -1, -1, 8, -1, -1, -1], [-1, -1, -1, -1, -1, -1, 3, -1, -1, -1, -1, -1, -1, -1, -1, -1], [-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1]], [[-1, -1, -1, -1, -1, -1, 3, -1, -1, -1, -1, -1, -1, -1, -1, -1], [4, -1, 6, 6, 4, 3, -1, 6, 3, -1, 4, -1, 8, -1, -1, -1], [4, -1, 6, 6, 4, 3, -1, 6, 3, -1, 4, -1, 8, -1, -1, -1], [4, -1, 6, 6, 4, 3, -1, 6, 3, -1, 4, -1, 8, -1, -1, -1], [4, -1, 6, 6, 4, 3, -1, 6, 3, -1, 4, -1, 8, -1, -1, -1], [4, -1, 6, 6, 4, 3, -1, 6, 3, -1, 4, -1, 8, -1, -1, -1], [4, -1, -1, -1, -1, 3, 3, -1, 3, -1, -1, -1, 8, -1, -1, -1], [-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1], [-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1], [-1, -1, -1, -1, -1, -1, 3, -1, -1, -1, -1, -1, -1, -1, -1, -1], [-1, -1, -1, -1, -1, -1, 3, -1, -1, -1, -1, -1, -1, -1, -1, -1], [4, -1, -1, -1, 4, 3, -1, 6, 3, -1, 4, -1, 8, -1, -1, -1], [3, -1, 6, -1, 3, 3, -1, 4, 3, -1, 4, -1, 8, -1, -1, -1], [4, -1, -1, -1, -1, -1, -1, -1, 3, -1, -1, -1, 8, -1, -1, -1], [-1, -1, -1, -1, -1, -1, 3, -1, -1, -1, -1, -1, -1, -1, -1, -1], [-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1]], [[-1, -1, -1, -1, -1, -1, 3, -1, -1, -1, -1, -1, -1, -1, -1, -1], [4, 8, 6, 4, 4, 3, -1, 4, 3, -1, 4, -1, 8, -1, -1, -1], [4, 8, 6, 4, 4, 3, -1, 4, 3, -1, 4, -1, 8, -1, -1, -1], [4, 8, 6, 4, 4, 3, -1, 4, 3, -1, 4, -1, 8, -1, -1, -1], [4, 8, 6, 4, 4, 3, -1, 4, 3, -1, 4, -1, 8, -1, -1, -1], [4, 8, 6, 4, 4, 3, -1, 4, 3, -1, 4, -1, 8, -1, -1, -1], [4, -1, -1, -1, -1, 3, 3, -1, 3, -1, -1, -1, 8, -1, -1, -1], [-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1], [-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1], [-1, -1, -1, -1, -1, -1, 3, -1, -1, -1, -1, -1, -1, -1, -1, -1], [-1, -1, -1, -1, -1, -1, 3, -1, -1, -1, -1, -1, -1, -1, -1, -1], [4, -1, -1, -1, 4, 3, -1, 4, 3, -1, 4, -1, 8, -1, -1, -1], [4, -1, 6, -1, 4, 3, -1, 4, 3, -1, 4, -1, 8, -1, -1, -1], [4, -1, -1, -1, -1, -1, -1, -1, 3, -1, -1, -1, 8, -1, -1, -1], [-1, -1, -1, -1, -1, -1, 3, -1, -1, -1, -1, -1, -1, -1, -1, -1], [-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1]], [[-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1], [-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1], [-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1], [-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1], [-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1], [-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1], [-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1], [-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1], [-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1], [4, -1, -1, -1, -1, -1, 3, -1, -1, -1, -1, -1, -1, -1, -1, -1], [-1, -1, -1, -1, -1, -1, 3, -1, -1, -1, -1, -1, -1, -1, -1, -1], [4, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1], [4, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1], [4, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1], [-1, -1, -1, -1, -1, -1, 3, -1, -1, -1, -1, -1, -1, -1, -1, -1], [-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1]], [[-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1], [-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1], [-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1], [-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1], [-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1], [-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1], [-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1], [10, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1], [-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1], [-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1], [-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1], [-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1], [-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1], [-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1], [-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1], [-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1]]];
 
     private void UnregisterEnhancementAbilities(AbilityControl control)
     {
@@ -939,49 +879,6 @@ public partial class GameEngine : OwningNode, IChildList<GameEngineChild>
         RegisterStrikeGroup3(control);
     }
 
-    internal static void InitializeMovePoints()
-    {
-        foreach (ref MovePointTable table in MovementTables.MovePointTables.AsSpan())
-        {
-            table.Fill(-1);
-        }
-
-        for (int mask = 0; mask <= 255; mask++)
-        {
-            for (int overlay = -1; overlay <= 11; overlay++)
-            {
-                for (int terrainNumber = 0; terrainNumber <= 15; terrainNumber++)
-                {
-                    int points = 127;
-                    int templateTerrain = TemplateTerrain(terrainNumber, overlay);
-                    for (int moveType = 0; moveType <= 7; moveType++)
-                    {
-                        int templatePoints = s_movementTemplates[moveType][templateTerrain][overlay - MovementTables.FirstOverlay];
-                        if ((mask & MoveBits[moveType]) != 0 && templatePoints != -1 && templatePoints < points)
-                        {
-                            points = templatePoints;
-                        }
-                    }
-
-                    if (points != 127)
-                    {
-                        MovementTables.MovePointTables[mask][terrainNumber][overlay - MovementTables.FirstOverlay] = (sbyte)points;
-                    }
-                }
-            }
-        }
-    }
-
-    // The template of the original closes underground ice with a road or a bridge to every move type, and the
-    // game ships a bridge for that ice. The two overlays take the costs of surface ice (deviations.md
-    // section 145).
-    private static int TemplateTerrain(int terrain, int overlay)
-        => !GateSwitches.EmulateOriginalBugs
-            && terrain == TerrainType.UndergroundIce.ToOriginal()
-            && overlay is (int)OverlayType.Road or (int)OverlayType.Bridge
-                ? TerrainType.Ice.ToOriginal()
-                : terrain;
-
     private static void RegisterGroupControls()
     {
     }
@@ -1055,158 +952,4 @@ public partial class GameEngine : OwningNode, IChildList<GameEngineChild>
     private static void RegisterNetworkEngine(GameEngine engine) => engine.RegisterEngineClasses([EngineClass.Of<TokenPackage>(), EngineClass.Of<PassTokenTokenEvent>(), EngineClass.Of<SyncTokenEvent>()]);
 
     private static void RegisterSoundEngineClasses(GameEngine engine) => engine.RegisterEngineClasses([EngineClass.Of<SfxSequence>(), EngineClass.Of<SfxLibrary>(), EngineClass.Of<Sfx>()]);
-
-    internal static void UnregisterCitySpells(GameEngine engine)
-    {
-        engine.UnregisterEngineClasses([EngineClass.Of<CityEnchantmentSpellTokenEvent>(), EngineClass.Of<CityTargetSpellTokenEvent>(), EngineClass.Of<TownGateTokenEvent>()]);
-        SpellControl spellControl = engine.GamePack.SpellControl;
-        spellControl.UnregisterSpellId(SpellId.Anarchy);
-        // { Original leaves Town Quake ($47) registered. }
-        spellControl.UnregisterSpellId(SpellId.TownGate);
-        spellControl.UnregisterSpellId(SpellId.FountainOfLife);
-        spellControl.UnregisterSpellId(SpellId.GoldRush);
-        spellControl.UnregisterSpellId(SpellId.AntiMagicShell);
-        spellControl.UnregisterSpellId(SpellId.Warmonger);
-        spellControl.UnregisterSpellId(SpellId.AnimateRuins);
-    }
-
-    internal static void UnregisterCombatSpells(GameEngine engine)
-    {
-        SpellControl control = engine.GamePack.SpellControl;
-        engine.UnregisterEngineClasses([EngineClass.Of<CombatSpellCombatAction>(), EngineClass.Of<FastBattleTerrorCombatAction>(), EngineClass.Of<TacticalBattleTerrorCombatAction>(), EngineClass.Of<RecallSpiritCombatAction>(), EngineClass.Of<AnimateDeadCombatAction>(), EngineClass.Of<FastBattleHighPrayerCombatAction>(), EngineClass.Of<TacticalBattleHighPrayerCombatAction>(), EngineClass.Of<EntangleSpellCombatAction>(), EngineClass.Of<MindDecayCombatAction>(), EngineClass.Of<TurnUndeadSpellCombatAction>(), EngineClass.Of<SlowCombatAction>()]);
-        control.UnregisterSpellId(SpellId.SolarFlare);
-        control.UnregisterSpellId(SpellId.TurnUndead);
-        control.UnregisterSpellId(SpellId.HighPrayer);
-        control.UnregisterSpellId(SpellId.DeathRay);
-        control.UnregisterSpellId(SpellId.DiseaseCloud);
-        control.UnregisterSpellId(SpellId.Terror);
-        control.UnregisterSpellId(SpellId.MindDecay);
-        control.UnregisterSpellId(SpellId.ChainLightning);
-        control.UnregisterSpellId(SpellId.ColdBreath);
-        control.UnregisterSpellId(SpellId.Slow);
-        control.UnregisterSpellId(SpellId.Entangle);
-        control.UnregisterSpellId(SpellId.Tremors);
-        control.UnregisterSpellId(SpellId.CallFlames);
-        control.UnregisterSpellId(SpellId.FireBreath);
-        control.UnregisterSpellId(SpellId.Swarm);
-        control.UnregisterSpellId(SpellId.GreatHail);
-        control.UnregisterSpellId(SpellId.Fireball);
-        control.UnregisterSpellId(SpellId.Geyser);
-        control.UnregisterSpellId(SpellId.IceShards);
-        control.UnregisterSpellId(SpellId.FrostBeam);
-        control.UnregisterSpellId(SpellId.Vaporize);
-        control.UnregisterSpellId(SpellId.Stoning);
-        control.UnregisterSpellId(SpellId.FlamingArrow);
-        control.UnregisterSpellId(SpellId.Ooze);
-        control.UnregisterSpellId(SpellId.SacredWrath);
-        control.UnregisterSpellId(SpellId.AnimateDead);
-        control.UnregisterSpellId(SpellId.RecallSpirits);
-        control.UnregisterSpellId(SpellId.WindsOfFury);
-        control.UnregisterSpellId(SpellId.ShockWave);
-        control.UnregisterSpellId(SpellId.SacrificialFlame);
-    }
-
-    internal static void UnregisterGlobalSpells(GameEngine engine)
-    {
-        SpellControl control = engine.GamePack.SpellControl;
-        engine.UnregisterEngineClasses([EngineClass.Of<WarpPartyTokenEvent>(), EngineClass.Of<DisjunctionTokenEvent>()]);
-        control.UnregisterSpellId(SpellId.ConcealArea);
-        control.UnregisterSpellId(SpellId.BirdsView);
-        control.UnregisterSpellId(SpellId.WarpParty);
-        control.UnregisterSpellId(SpellId.Disjunction);
-        control.UnregisterSpellId(SpellId.ResurrectHero);
-        control.UnregisterSpellId(SpellId.AnimateHero);
-        control.UnregisterSpellId(SpellId.CallHero);
-        control.UnregisterSpellId(SpellId.Crusade);
-    }
-
-    internal static void UnregisterGlobalEnchantmentSpells(GameEngine engine)
-    {
-        SpellControl control = engine.GamePack.SpellControl;
-        control.UnregisterSpellId(SpellId.EnchantedRoads);
-        control.UnregisterSpellId(SpellId.Hatred);
-        control.UnregisterSpellId(SpellId.Harmony);
-        control.UnregisterSpellId(SpellId.PowerLeak);
-        control.UnregisterSpellId(SpellId.Flood);
-        control.UnregisterSpellId(SpellId.AirMastery);
-        control.UnregisterSpellId(SpellId.LifeMastery);
-        control.UnregisterSpellId(SpellId.DeathMastery);
-        control.UnregisterSpellId(SpellId.FireMastery);
-        control.UnregisterSpellId(SpellId.EarthMastery);
-        control.UnregisterSpellId(SpellId.WaterMastery);
-        control.UnregisterSpellId(SpellId.SpellWard);
-        engine.UnregisterEngineClasses([EngineClass.Of<EnchantedRoadsEnchantment>(), EngineClass.Of<GlobalEnchantmentSpellTokenEvent>(), EngineClass.Of<GlobalEnchantmentEventLog>()]);
-        engine.UnregisterEngineClasses([EngineClass.Of<WaterMasteryEnchantment>(), EngineClass.Of<HatredEnchantment>(), EngineClass.Of<HarmonyEnchantment>(), EngineClass.Of<PowerLeakEnchantment>(), EngineClass.Of<FloodEnchantment>(), EngineClass.Of<AirMasteryEnchantment>()]);
-        engine.UnregisterEngineClasses([EngineClass.Of<LifeMasteryEnchantment>(), EngineClass.Of<DeathMasteryEnchantment>(), EngineClass.Of<FireMasteryEnchantment>(), EngineClass.Of<EarthMasteryEnchantment>(), EngineClass.Of<SpellWardEnchantment>()]);
-    }
-
-    internal static void UnregisterGlobalTargetSpells(GameEngine engine)
-    {
-        SpellControl control = engine.GamePack.SpellControl;
-        control.UnregisterSpellId(SpellId.FreezeWater);
-        control.UnregisterSpellId(SpellId.FireBarrier);
-        control.UnregisterSpellId(SpellId.LevelTerrain);
-        control.UnregisterSpellId(SpellId.Rejuvenate);
-        control.UnregisterSpellId(SpellId.Watcher);
-        control.UnregisterSpellId(SpellId.Tornado);
-        control.UnregisterSpellId(SpellId.Vortex);
-        control.UnregisterSpellId(SpellId.HealingShowers);
-        control.UnregisterSpellId(SpellId.SmokeCloud);
-        engine.UnregisterEngineClasses([EngineClass.Of<FreezeWaterTokenEvent>(), EngineClass.Of<FrozenWaterHexSprite>(), EngineClass.Of<FireBarrierTokenEvent>(), EngineClass.Of<LevelTerrainTokenEvent>(), EngineClass.Of<RejuvenateTokenEvent>(), EngineClass.Of<WatcherTokenEvent>(), EngineClass.Of<WatcherHexSprite>(), EngineClass.Of<TornadoTokenEvent>(), EngineClass.Of<VortexTokenEvent>(), EngineClass.Of<HealingShowersTokenEvent>(), EngineClass.Of<GlobalTargetSpellTokenEvent>()]);
-    }
-
-    internal static void UnregisterSummonSpells(GameEngine engine)
-    {
-        SpellControl control = engine.GamePack.SpellControl;
-        engine.UnregisterEngineClasses([EngineClass.Of<SummonSpellTokenEvent>()]);
-        control.UnregisterSpellId(SpellId.SummonSyron);
-        control.UnregisterSpellId(SpellId.SummonFrog);
-        control.UnregisterSpellId(SpellId.SummonBoar);
-        control.UnregisterSpellId(SpellId.SummonAirElemental);
-        control.UnregisterSpellId(SpellId.SummonEarthElemental);
-        control.UnregisterSpellId(SpellId.SummonFireElemental);
-        control.UnregisterSpellId(SpellId.SummonWaterElemental);
-        control.UnregisterSpellId(SpellId.SummonGoldDragon);
-        control.UnregisterSpellId(SpellId.SummonBlackDragon);
-        control.UnregisterSpellId(SpellId.SummonGreatEagle);
-        control.UnregisterSpellId(SpellId.SummonFireSprite);
-        control.UnregisterSpellId(SpellId.SummonBlackSpider);
-        control.UnregisterSpellId(SpellId.SummonMermaid);
-    }
-
-    internal static void UnregisterUnitSpells(GameEngine engine)
-    {
-        SpellControl control = engine.GamePack.SpellControl;
-        control.UnregisterSpellId(SpellId.DispelMagic);
-        control.UnregisterSpellId(SpellId.Haste);
-        control.UnregisterSpellId(SpellId.StoneSkin);
-        control.UnregisterSpellId(SpellId.EnchantWeapon);
-        control.UnregisterSpellId(SpellId.Fury);
-        control.UnregisterSpellId(SpellId.FreeMovement);
-        control.UnregisterSpellId(SpellId.Remedy);
-        control.UnregisterSpellId(SpellId.UnholyChampion);
-        control.UnregisterSpellId(SpellId.HolyChampion);
-        control.UnregisterSpellId(SpellId.Concealment);
-        control.UnregisterSpellId(SpellId.FireAura);
-        control.UnregisterSpellId(SpellId.WaterWalking);
-        control.UnregisterSpellId(SpellId.WindWalking);
-        control.UnregisterSpellId(SpellId.LiquidForm);
-        control.UnregisterSpellId(SpellId.HealingWater);
-        control.UnregisterSpellId(SpellId.Bless);
-        control.UnregisterSpellId(SpellId.CosmagicSurgery);
-        control.UnregisterSpellId(SpellId.DarkGift);
-        engine.UnregisterEngineClasses([EngineClass.Of<DispelMagicSpellCombatAction>()]);
-    }
-
-    internal static void UnregisterPoisonPlant(GameEngine engine)
-    {
-        engine.UnregisterEngineClasses([EngineClass.Of<PoisonPlant>(), EngineClass.Of<PoisonPlant.Resource>(), EngineClass.Of<PoisonPlantSpellTokenEvent>()]);
-        engine.GamePack.SpellControl.UnregisterSpellId(SpellId.PoisonPlants);
-    }
-
-    internal static void UnregisterUnholyGround(GameEngine engine)
-    {
-        engine.UnregisterEngineClasses([EngineClass.Of<UnholyGround>(), EngineClass.Of<UnholyGround.Resource>(), EngineClass.Of<UnholyGroundSpellTokenEvent>()]);
-        engine.GamePack.SpellControl.UnregisterSpellId(SpellId.EvilWoods);
-    }
 }

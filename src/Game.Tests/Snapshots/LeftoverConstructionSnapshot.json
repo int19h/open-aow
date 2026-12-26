@@ -992,9 +992,10 @@
             "AIGroup.Transporter": null,
             "AIGroup.TransporterId": -1,
             "AIGroup._hasPendingStatus": false,
+            "AIGroup._holdCount": 0,
+            "AIGroup._isEnding": false,
             "AIGroup._pendingStatus": 0,
             "AIGroup._pendingUnitOrder": null,
-            "AIGroup._refCount": 1,
             "EngineObject.ConstructionHolder": null,
             "EngineObject._owner": null,
             "ObservableNode.CollectionChanged": null,
@@ -1059,9 +1060,10 @@
             "AIGroup.Transporter": null,
             "AIGroup.TransporterId": -1,
             "AIGroup._hasPendingStatus": false,
+            "AIGroup._holdCount": 0,
+            "AIGroup._isEnding": false,
             "AIGroup._pendingStatus": 0,
             "AIGroup._pendingUnitOrder": null,
-            "AIGroup._refCount": 1,
             "EngineObject.ConstructionHolder": null,
             "EngineObject._owner": "$owner",
             "ObservableNode.CollectionChanged": null,
@@ -1104,9 +1106,10 @@
               "AIGroup.Transporter": null,
               "AIGroup.TransporterId": 0,
               "AIGroup._hasPendingStatus": false,
+              "AIGroup._holdCount": 0,
+              "AIGroup._isEnding": false,
               "AIGroup._pendingStatus": 0,
               "AIGroup._pendingUnitOrder": null,
-              "AIGroup._refCount": 0,
               "EngineObject.ConstructionHolder": null,
               "EngineObject._owner": "$owner",
               "ObservableNode.CollectionChanged": null,
@@ -1520,6 +1523,7 @@
             },
             "AIGroupControl.RecruitmentGroups": {
               "$type": "Aow.Game.AI.AIRecruitmentGroupList",
+              "AIRecruitmentGroupList._holds": [],
               "EngineObject.ConstructionHolder": null,
               "EngineObject._owner": null,
               "OwningNode._children": {
@@ -1544,8 +1548,10 @@
             },
             "AIGroupControl._aiGroupTask": null,
             "AIGroupControl._failedMoveCount": 0,
+            "AIGroupControl._groupHold": null,
             "AIGroupControl._immunityTypes": 0,
             "AIGroupControl._movePointsAtFailedMove": null,
+            "AIGroupControl._ownedTask": null,
             "AIGroupControl._processCycles": 0,
             "AIGroupControl._status": 0,
             "AIGroupControl._strength": [
@@ -1565,7 +1571,6 @@
           }
         }
       },
-      "destroy:System.NullReferenceException:Object reference not set to an instance of an object.",
       "owner:0"
     ]
   },
@@ -1967,6 +1972,7 @@
             },
             "AIGroupControl.RecruitmentGroups": {
               "$type": "Aow.Game.AI.AIRecruitmentGroupList",
+              "AIRecruitmentGroupList._holds": [],
               "EngineObject.ConstructionHolder": null,
               "EngineObject._owner": null,
               "OwningNode._children": {
@@ -1991,8 +1997,10 @@
             },
             "AIGroupControl._aiGroupTask": null,
             "AIGroupControl._failedMoveCount": 0,
+            "AIGroupControl._groupHold": null,
             "AIGroupControl._immunityTypes": 0,
             "AIGroupControl._movePointsAtFailedMove": null,
+            "AIGroupControl._ownedTask": null,
             "AIGroupControl._processCycles": 0,
             "AIGroupControl._status": 0,
             "AIGroupControl._strength": [
@@ -2012,8 +2020,7 @@
           }
         }
       },
-      "destroy:System.NullReferenceException:Object reference not set to an instance of an object.",
-      "owner:1",
+      "owner:0",
       {
         "$jsonText": [
           {
@@ -2328,8 +2335,10 @@
               "AIGroupControl.Targets": null,
               "AIGroupControl._aiGroupTask": null,
               "AIGroupControl._failedMoveCount": 0,
+              "AIGroupControl._groupHold": null,
               "AIGroupControl._immunityTypes": 0,
               "AIGroupControl._movePointsAtFailedMove": null,
+              "AIGroupControl._ownedTask": null,
               "AIGroupControl._processCycles": 0,
               "AIGroupControl._status": 0,
               "AIGroupControl._strength": [
@@ -2369,10 +2378,10 @@
           "$jsonText": {
             "$type": "Aow.Game.AI.Groups.AIGroupTask",
             "AIGroupTask.GroupControl": null,
+            "AIGroupTask.IsDisposed": false,
             "AIGroupTask.State": -1,
             "AIGroupTask.Status": 0,
             "AIGroupTask._processCycles": 0,
-            "AIGroupTask._refCount": 1,
             "EngineObject.ConstructionHolder": null,
             "EngineObject._owner": null
           }
@@ -2398,10 +2407,10 @@
           "$jsonText": {
             "$type": "Aow.Game.AI.Groups.AIGroupTask",
             "AIGroupTask.GroupControl": null,
+            "AIGroupTask.IsDisposed": false,
             "AIGroupTask.State": -1,
             "AIGroupTask.Status": 0,
             "AIGroupTask._processCycles": 0,
-            "AIGroupTask._refCount": 1,
             "EngineObject.ConstructionHolder": null,
             "EngineObject._owner": "$owner"
           }
@@ -2414,10 +2423,10 @@
             "$jsonText": {
               "$type": "Aow.Game.AI.Groups.AIGroupTask",
               "AIGroupTask.GroupControl": null,
+              "AIGroupTask.IsDisposed": false,
               "AIGroupTask.State": -1,
               "AIGroupTask.Status": 0,
               "AIGroupTask._processCycles": 0,
-              "AIGroupTask._refCount": 1,
               "EngineObject.ConstructionHolder": null,
               "EngineObject._owner": "$owner"
             }
@@ -8356,7 +8365,6 @@
           }
         }
       },
-      "destroy:System.NullReferenceException:Object reference not set to an instance of an object.",
       "owner:0"
     ]
   },
@@ -8402,8 +8410,7 @@
           }
         }
       },
-      "destroy:System.NullReferenceException:Object reference not set to an instance of an object.",
-      "owner:1",
+      "owner:0",
       {
         "$jsonText": [
           {
@@ -8456,7 +8463,6 @@
           }
         }
       },
-      "destroy:System.NullReferenceException:Object reference not set to an instance of an object.",
       "owner:0"
     ]
   },
@@ -8492,8 +8498,7 @@
           }
         }
       },
-      "destroy:System.NullReferenceException:Object reference not set to an instance of an object.",
-      "owner:1",
+      "owner:0",
       {
         "$jsonText": [
           {
@@ -8761,6 +8766,7 @@
             "Campaign.CurrentScenarioId": -1,
             "Campaign.DifficultyLevel": 1,
             "Campaign.FileName": "",
+            "Campaign.Map": null,
             "Campaign.NextScenarioId": -1,
             "Campaign.PlayMode": 2,
             "Campaign.RaceHistory": [],
@@ -8775,23 +8781,6 @@
                 "DelphiList\u00601.count": 0,
                 "DelphiList\u00601.items": []
               }
-            },
-            "Campaign.Stream": {
-              "$type": "System.IO.MemoryStream",
-              "MemoryStream._buffer": [],
-              "MemoryStream._capacity": 0,
-              "MemoryStream._expandable": true,
-              "MemoryStream._exposable": true,
-              "MemoryStream._isOpen": true,
-              "MemoryStream._lastReadTask": {
-                "$type": "System.Threading.Tasks.CachedCompletedInt32Task",
-                "CachedCompletedInt32Task._task": null
-              },
-              "MemoryStream._length": 0,
-              "MemoryStream._origin": 0,
-              "MemoryStream._position": 0,
-              "MemoryStream._writable": true,
-              "Stream._asyncActiveSemaphore": null
             },
             "Campaign.TransferSettings": {
               "$type": "Aow.Game.Session.CampaignTransferSettings",
@@ -8879,6 +8868,7 @@
             "Campaign.CurrentScenarioId": -1,
             "Campaign.DifficultyLevel": 1,
             "Campaign.FileName": "",
+            "Campaign.Map": null,
             "Campaign.NextScenarioId": -1,
             "Campaign.PlayMode": 2,
             "Campaign.RaceHistory": [],
@@ -8893,23 +8883,6 @@
                 "DelphiList\u00601.count": 0,
                 "DelphiList\u00601.items": []
               }
-            },
-            "Campaign.Stream": {
-              "$type": "System.IO.MemoryStream",
-              "MemoryStream._buffer": [],
-              "MemoryStream._capacity": 0,
-              "MemoryStream._expandable": true,
-              "MemoryStream._exposable": true,
-              "MemoryStream._isOpen": true,
-              "MemoryStream._lastReadTask": {
-                "$type": "System.Threading.Tasks.CachedCompletedInt32Task",
-                "CachedCompletedInt32Task._task": null
-              },
-              "MemoryStream._length": 0,
-              "MemoryStream._origin": 0,
-              "MemoryStream._position": 0,
-              "MemoryStream._writable": true,
-              "Stream._asyncActiveSemaphore": null
             },
             "Campaign.TransferSettings": {
               "$type": "Aow.Game.Session.CampaignTransferSettings",
@@ -8984,13 +8957,13 @@
               "Campaign.CurrentScenarioId": 0,
               "Campaign.DifficultyLevel": 0,
               "Campaign.FileName": "",
+              "Campaign.Map": null,
               "Campaign.NextScenarioId": 0,
               "Campaign.PlayMode": 0,
               "Campaign.RaceHistory": null,
               "Campaign.RaceHistoryDefault": 0,
               "Campaign.ScenarioStarted": false,
               "Campaign.Scenarios": null,
-              "Campaign.Stream": null,
               "Campaign.TransferSettings": null,
               "Campaign._name": "",
               "EngineObject.ConstructionHolder": null,
@@ -12166,7 +12139,7 @@
               "EngineObject.ConstructionHolder": null,
               "EngineObject._owner": null,
               "MapCampaignSettings.AlliedVictory": false,
-              "MapCampaignSettings.HeroLevelMax": -1,
+              "MapCampaignSettings.HeroLevelMax": null,
               "MapCampaignSettings.TransferGoldMax": 100,
               "MapCampaignSettings.TransferManaMax": 100,
               "MapCampaignSettings.TransferPointsMax": 1000
@@ -12854,6 +12827,7 @@
                       "AIPlayerControl._action": null,
                       "AIPlayerControl._actionIndex": 0,
                       "AIPlayerControl._processCyclesMax": 10,
+                      "AIPlayerControl._reportedThrows": null,
                       "EngineObject.ConstructionHolder": null,
                       "EngineObject._owner": null
                     },
@@ -13352,6 +13326,7 @@
                       "AIPlayerControl._action": null,
                       "AIPlayerControl._actionIndex": 0,
                       "AIPlayerControl._processCyclesMax": 10,
+                      "AIPlayerControl._reportedThrows": null,
                       "EngineObject.ConstructionHolder": null,
                       "EngineObject._owner": null
                     },
@@ -13850,6 +13825,7 @@
                       "AIPlayerControl._action": null,
                       "AIPlayerControl._actionIndex": 0,
                       "AIPlayerControl._processCyclesMax": 10,
+                      "AIPlayerControl._reportedThrows": null,
                       "EngineObject.ConstructionHolder": null,
                       "EngineObject._owner": null
                     },
@@ -14946,7 +14922,7 @@
             "StrategicMap._tokenLog": null,
             "StrategicMap._turnTimeBeep": 0,
             "StrategicMap._turnTimeElapsed": 0,
-            "StrategicMap._turnTimerStart": -1,
+            "StrategicMap._turnTimerStart": null,
             "StrategicMap._unitChangedEventsStore": {
               "$type": "Aow.Engine.EventStore\u00601[[Aow.Game.Magic.Abilities.TroopEventArgs, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
               "EventStore\u00601.Count": 1,
@@ -15388,7 +15364,7 @@
               "EngineObject.ConstructionHolder": null,
               "EngineObject._owner": null,
               "MapCampaignSettings.AlliedVictory": false,
-              "MapCampaignSettings.HeroLevelMax": -1,
+              "MapCampaignSettings.HeroLevelMax": null,
               "MapCampaignSettings.TransferGoldMax": 100,
               "MapCampaignSettings.TransferManaMax": 100,
               "MapCampaignSettings.TransferPointsMax": 1000
@@ -16076,6 +16052,7 @@
                       "AIPlayerControl._action": null,
                       "AIPlayerControl._actionIndex": 0,
                       "AIPlayerControl._processCyclesMax": 10,
+                      "AIPlayerControl._reportedThrows": null,
                       "EngineObject.ConstructionHolder": null,
                       "EngineObject._owner": null
                     },
@@ -16574,6 +16551,7 @@
                       "AIPlayerControl._action": null,
                       "AIPlayerControl._actionIndex": 0,
                       "AIPlayerControl._processCyclesMax": 10,
+                      "AIPlayerControl._reportedThrows": null,
                       "EngineObject.ConstructionHolder": null,
                       "EngineObject._owner": null
                     },
@@ -17072,6 +17050,7 @@
                       "AIPlayerControl._action": null,
                       "AIPlayerControl._actionIndex": 0,
                       "AIPlayerControl._processCyclesMax": 10,
+                      "AIPlayerControl._reportedThrows": null,
                       "EngineObject.ConstructionHolder": null,
                       "EngineObject._owner": null
                     },
@@ -18168,7 +18147,7 @@
             "StrategicMap._tokenLog": null,
             "StrategicMap._turnTimeBeep": 0,
             "StrategicMap._turnTimeElapsed": 0,
-            "StrategicMap._turnTimerStart": -1,
+            "StrategicMap._turnTimerStart": null,
             "StrategicMap._unitChangedEventsStore": {
               "$type": "Aow.Engine.EventStore\u00601[[Aow.Game.Magic.Abilities.TroopEventArgs, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
               "EventStore\u00601.Count": 1,
@@ -18354,7 +18333,7 @@
               "StrategicMap._tokenLog": null,
               "StrategicMap._turnTimeBeep": 0,
               "StrategicMap._turnTimeElapsed": 0,
-              "StrategicMap._turnTimerStart": 0,
+              "StrategicMap._turnTimerStart": null,
               "StrategicMap._unitChangedEventsStore": null,
               "StrategicMap._unitUpdateCount": 0,
               "StrategicMap._updateVisibilityLockCount": 0,

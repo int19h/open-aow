@@ -10,7 +10,6 @@ using Aow.Game.Net;
 using Aow.Game.Session;
 using Aow.Game.Units;
 using Aow.Game.World.Map;
-using static Aow.Rtl.DelphiRandom;
 
 namespace Aow.Game.Magic.Spells;
 
@@ -155,7 +154,7 @@ public class CallHero : Spell
 
     // The test of the owner says that the army is there.
     private static bool IsCallableOnMap(Hero hero)
-        => hero.Player == PlayerId.Independent && hero.Owner is Army && hero.ArmyOwner!.Location.X != -1;
+        => hero.Player == PlayerId.Independent && hero.Owner is Army && hero.ArmyOwner!.Location.IsPlaced;
 
     private static bool IsCallableOffMap(Hero hero)
         => !hero.UnitStatus.Contains(UnitStatuses.Killed) && PlayerIdExtensions.ToOriginal(hero.Player) <= 0 && hero.Owner is null;
@@ -202,8 +201,8 @@ public class CallHero : Spell
         Hero? result;
         if (heroes.Count != 0)
         {
-            RandSeed = GetEngine().StrategicMap.Random(16777215);
-            int index = heroes.PickWeightedIndex(weight: calledHero => calledHero.Weight, bonus: 0);
+            GetEngine().Random.Seed = GetEngine().StrategicMap.Random(16777215);
+            int index = heroes.PickWeightedIndex(weight: calledHero => calledHero.Weight, bonus: 0, generator: GetEngine().Random);
             result = heroes[index].Hero;
         }
         else

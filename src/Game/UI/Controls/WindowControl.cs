@@ -1,4 +1,3 @@
-#nullable disable warnings
 // Translated from AoWWinControl.pas.
 using Aow.Game.Draw;
 using Aow.Game.Draw.Images;
@@ -17,7 +16,6 @@ namespace Aow.Game.UI.Controls;
 // _imageLibraryIndexTexture, _dockable
 public class WindowControl(Component? owner) : UIComponent(owner)
 {
-
     [Published]
     public bool Modal { get; set; }
 
@@ -53,7 +51,7 @@ public class WindowControl(Component? owner) : UIComponent(owner)
     [Published]
     public int DragHeight { get; set; }
 
-    // AoWWinGeneric publishes this through SetOverlap. The write marks the window dirty.
+    // The original publishes it with the writer SetOverlap (AoWWinGeneric). The write marks the window dirty.
     [Published]
     public bool OverlapTopCorners
     {
@@ -141,9 +139,6 @@ public class WindowControl(Component? owner) : UIComponent(owner)
     [Published]
     public bool Dockable { get; set; }
 
-    // AoWWinControl.pas:110
-    public override void Dispose() => base.Dispose();
-
     // AoWWinControl.pas:120
     public override void Validate()
     {
@@ -178,7 +173,8 @@ public class WindowControl(Component? owner) : UIComponent(owner)
             for (int i = Children.Count - 1; i >= 0; i--)
             {
                 UIComponent? c = Children[i];
-                c.CheckKeyPress(ref key);
+                // No slot of the child list is empty.
+                c!.CheckKeyPress(ref key);
                 if (c.Handled)
                 {
                     Handled = true;
@@ -206,7 +202,8 @@ public class WindowControl(Component? owner) : UIComponent(owner)
             for (int i = Children.Count - 1; i >= 0; i--)
             {
                 UIComponent? c = Children[i];
-                c.CheckKeyDown(ref key, shift);
+                // No slot of the child list is empty.
+                c!.CheckKeyDown(ref key, shift);
                 if (c.Handled)
                 {
                     Handled = true;
@@ -235,19 +232,17 @@ public class WindowControl(Component? owner) : UIComponent(owner)
         Rect r = new(0, 0, WinWidth, WinHeight);
         if (!Masked)
         {
-            _ = BackSurface.BlitAreaClipped(surface, area: r, WinLeft, WinTop);
+            // The window draws into its back surface before it copies it, and the caller passes the display's surface.
+            _ = BackSurface!.BlitAreaClipped(surface!, area: r, WinLeft, WinTop);
         }
         else
         {
-            int color2PixelInfo = PixelFormats.Color2PixelInfo(pixelFormatId: BackSurface.GetPixelFormatId(), color: MaskColor, palette: null);
-            _ = BackSurface.BlitAreaColorKeyClipped(surface, area: r, WinLeft, WinTop, colorKey: color2PixelInfo);
+            int color2PixelInfo = PixelFormats.Color2PixelInfo(pixelFormatId: BackSurface!.GetPixelFormatId(), color: MaskColor, palette: null);
+            _ = BackSurface.BlitAreaColorKeyClipped(surface!, area: r, WinLeft, WinTop, colorKey: color2PixelInfo);
         }
 
         Blitted?.Invoke(this, e: new DrawSurfaceEventArgs { Surface = surface, Left = WinLeft, Top = WinTop });
     }
-
-    // AoWWinControl.pas:142
-    public void SetOverlap(bool value) => OverlapTopCorners = value;
 
     // AoWWinControl.pas:149
     // { RadioChange unchecks the other children of the radio group of Sender }
@@ -256,7 +251,8 @@ public class WindowControl(Component? owner) : UIComponent(owner)
         for (int i = 0, last = Children.Count - 1; i <= last; i++)
         {
             UIComponent? c = Children[i];
-            if (sender.RadioIndex == c.RadioIndex && c != sender && c.Checked)
+            // No slot of the child list is empty.
+            if (sender.RadioIndex == c!.RadioIndex && c != sender && c.Checked)
             {
                 c.Checked = false;
                 c.IsDrawn = false;
@@ -277,7 +273,8 @@ public class WindowControl(Component? owner) : UIComponent(owner)
         {
             if (BackSurface is not null)
             {
-                if (BackSurface.GetPixelFormatId() != surface.GetPixelFormatId())
+                // The caller passes the surface that it draws on.
+                if (BackSurface.GetPixelFormatId() != surface!.GetPixelFormatId())
                 {
                     BackSurface = null;
                 }
@@ -285,7 +282,7 @@ public class WindowControl(Component? owner) : UIComponent(owner)
 
             if (BackSurface is null)
             {
-                PixelFormat pixelFormatId = surface.GetPixelFormatId();
+                PixelFormat pixelFormatId = surface!.GetPixelFormatId();
                 BackSurface = new DataSurface(WinWidth, WinHeight, pixelFormatId, palette: null);
                 if (Masked)
                 {

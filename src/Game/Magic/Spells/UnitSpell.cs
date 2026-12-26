@@ -22,33 +22,39 @@ public class UnitSpell : Spell
     // Spells.PAS:1210
     public UnitSpell(CustomNode? owner, EngineObject holder, SpellId spellId) : base(owner, holder: holder, spellId: spellId)
     {
-        AIValue = -1;
         SpellType = SpellType.Unit;
         AllowMultipleTargets = true;
         TargetRange = 0;
     }
 
     public bool AllowMultipleTargets { get; protected init; }
+
+    /// <summary>The <see cref="TargetRange"/> of a spell that reaches every unit of the map.</summary>
+    public const int UnlimitedRange = -1;
+
+    // The number of a spell without a value for a computer player in the original.
+    private const int OriginalNoAIValue = -1;
+
     public int TargetRange { get; protected init; }
     public int UnitDispelResistance { get; protected init; }
-    public int AIValue { get; protected init; }
+
+    // What the spell adds to the level of its target for a computer player, and null when it never casts the spell.
+    public int? AIValue { get; protected init; }
 
     // Spells.PAS:1444
     public override void AIPrefetchCastSpellActions(Troop source, AICastSpellActionList actions)
     {
-        if (AIValue != -1 && source.Owner is Army)
+        if (AIValue is not null && source.Owner is Army)
         {
             bool canCast = AIRequestCastSpellExpense(source, budget: GetCastingManaWithOriginalSlip(), mana: ManaUpkeep, upkeep: 0);
             canCast = canCast && source.Owner is Army;
             string reason = "";
             canCast = canCast && source.CanCastSpell(SpellId, ref reason);
-            int priority = default;
-            Troop? target = default;
-            if (canCast && AIRetrieveOptimalTargetUnit(source, targets: source.OwnerUnits, ref target, ref priority))
+            if (canCast && AIRetrieveOptimalTargetUnit(source, targets: source.OwnerUnits) is { } best)
             {
                 AICastSpellAction action = CreateCastSpellAction();
                 SetupCastSpellAction(source, action);
-                action.Priority = priority;
+                action.Priority = best.Priority;
                 action.SetOwner(actions);
             }
         }
@@ -63,13 +69,11 @@ public class UnitSpell : Spell
             _ = AICastSpellExpenseMade(source, budget: GetCastingManaWithOriginalSlip(), mana: ManaUpkeep, upkeep: 0);
             if (source.CanCastSpellInstantly(SpellId, mana: GetCastingManaWithOriginalSlip(), ref reason))
             {
-                int priority = default;
-                Troop? target = default;
                 if (source.Owner is IHeroHolder)
                 {
                     return false;
                 }
-                else if (AIRetrieveOptimalTargetUnit(source, targets: source.OwnerUnits, ref target, ref priority))
+                else if (AIRetrieveOptimalTargetUnit(source, targets: source.OwnerUnits) is { } best)
                 {
                     // The initialize step below sets it.
                     TokenControl tokenControl = null!;
@@ -80,8 +84,7 @@ public class UnitSpell : Spell
                             built.Holder = CreationHolder();
                             built.Initialize(SpellId, source, targets: null, mana: GetCastingManaWithOriginalSlip());
                             built.TargetPlayer = PlayerId.FromOriginal((byte)PlayerIdExtensions.ToOriginal(source.Player));
-                            // The search above returned true, so it set the target.
-                            built.TargetUnitIds.Add(target!.UnitId);
+                            built.TargetUnitIds.Add(best.Troop.UnitId);
                             tokenControl = GetEngine().StrategicMap.TokenManager.GetTokenControl(source.Player);
                         });
                     RefCountedInitialization.HandOffAndRelease(tokenEvent, handOff: () => tokenControl.AddEvent(tokenEvent));
@@ -183,7 +186,7 @@ public class UnitSpell : Spell
     {
         base.GetCombatInfo(source, ref info);
         info.TargetTypes = CombatTargetTypes.Friend;
-        info.Range = -1;
+        info.Range = SpellCombatInfo.UnlimitedRange;
     }
 
     // Spells.PAS:1226
@@ -328,7 +331,7 @@ public class UnitSpell : Spell
     }
 
     // Equals and GetHashCode throw so a hash of this value cannot take an identity hash on the game thread (issue 417).
-    private readonly record struct SpellTarget(Troop Troop, int Priority)
+    public readonly record struct SpellTarget(Troop Troop, int Priority)
     {
         public bool Equals(SpellTarget other)
             => throw new NotSupportedException("SpellTarget does not support value equality or identity hashing (issue 417).");
@@ -337,32 +340,26 @@ public class UnitSpell : Spell
             => throw new NotSupportedException("SpellTarget does not support identity hashing on the game thread (issue 417).");
     }
 
-    // Spells.PAS:1422
-    public virtual bool AIRetrieveOptimalTargetUnit(Troop source, UnitCollection targets, ref Troop? target, ref int priority)
+    // Spells.PAS:1422. The target with the highest priority, and null when no unit is a valid target.
+    public virtual SpellTarget? AIRetrieveOptimalTargetUnit(Troop source, UnitCollection targets)
     {
         List<SpellTarget> list = [];
         for (int i = 0, last = targets.Count - 1; i <= last; i++)
         {
             if (ValidTargetUnit(source, target: targets.GetUnit(i)) && targets.GetUnit(i).GetUnitType() != UnitType.Machine)
             {
-                int targetPriority = targets.GetUnit(i).UnitLevel + AIValue;
+                int targetPriority = targets.GetUnit(i).UnitLevel + (AIValue ?? OriginalNoAIValue);
                 list.Add(new SpellTarget(targets.GetUnit(i), Priority: targetPriority));
             }
         }
 
-        bool result;
-        if (list.Count != 0)
+        if (list.Count == 0)
         {
-            list.SortDelphiDescending(key: spellTarget => spellTarget.Priority);
-            target = list[0].Troop;
-            priority = list[0].Priority;
-            result = true;
+            return null;
         }
-        else
-        {
-            result = false;
-        }
-        return result;
+
+        list.SortDelphiDescending(key: spellTarget => spellTarget.Priority);
+        return list[0];
     }
 
     // Spells.PAS:1269
@@ -401,7 +398,7 @@ public class UnitSpell : Spell
                     ResetTargetSelection();
                     break;
                 case TargetSelectionChange.Selected:
-                    if (control.Target.X != -1)
+                    if (control.Target.IsPlaced)
                     {
                         ArmyHexSprite? party = GetEngine().StrategicMap.MapContainer.GetField(control.Target.X, control.Target.Y, control.Target.MapLevel).GetArmyHexSprite();
                         if (party is not null && ValidTargetParty(source, party))
@@ -436,7 +433,7 @@ public class UnitSpell : Spell
     {
         control.Initialize(source);
         control.TargetMode |= TargetSelectionModes.ExternalFloater;
-        if (TargetRange != -1)
+        if (TargetRange != UnlimitedRange)
         {
             control.TargetMode |= TargetSelectionModes.ValidateDistance;
             control.Range = TargetRange;

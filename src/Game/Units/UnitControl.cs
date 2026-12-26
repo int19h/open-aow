@@ -4,18 +4,21 @@ using Aow.Engine.Collections;
 using Aow.Engine.Nodes;
 using Aow.Formats.Tree;
 
-using Aow.Game.Host;
-
 using Aow.Game.Magic.Abilities;
 
 using Aow.Game.World.Map;
+
+using Aow.Rtl.Host;
 
 namespace Aow.Game.Units;
 
 // NextUnitId. UnitTable. Units
 public sealed class UnitControl(CustomNode? owner) : EngineObject(owner)
 {
+    private const int HighestUnitId = 268_435_455;
 
+    // The next id that no unit had. The original reads it as the first id to try, and so do the
+    // files that it wrote (deviations.md section 276).
     private int _nextUnitId = 1;
 
     // The stored registration order of a load. ApplyStoredLoad writes it after activation.
@@ -67,9 +70,6 @@ public sealed class UnitControl(CustomNode? owner) : EngineObject(owner)
             storedIds: order);
     }
 
-    /// <summary>Stages a stored unit order for a reorder test.</summary>
-    internal void StageStoredLoad(int[] unitOrder) => _pendingUnitOrder = unitOrder;
-
     private void MoveUnit(int current, int target)
     {
         Troop troop = Units[current];
@@ -89,7 +89,7 @@ public sealed class UnitControl(CustomNode? owner) : EngineObject(owner)
             int offensiveBefore = troop.MaxOffensiveStrength;
             int defensiveBefore = troop.DefensiveStrength;
             troop.Changed();
-            if (HeadlessHooks.LoadProbe is { } probe)
+            if (FindEngine()?.Hooks.LoadProbe is { } probe)
             {
                 probe($"unit-changed id={troop.UnitId} before={offensiveBefore},{defensiveBefore} after={troop.MaxOffensiveStrength},{troop.DefensiveStrength} stats={troop.GetDefense()},{troop.GetResistance()},{troop.GetHitPoints()},{troop.GetDamage()} activated={troop.UnitStatus.Contains(UnitStatuses.Activated)}");
             }
@@ -128,14 +128,28 @@ public sealed class UnitControl(CustomNode? owner) : EngineObject(owner)
     {
         while (UnitTable.ContainsKey(_nextUnitId))
         {
-            _nextUnitId += 1;
-            if (_nextUnitId > 268435455)
-            {
-                _nextUnitId = 1;
-            }
+            _nextUnitId = After(_nextUnitId);
         }
 
-        return _nextUnitId;
+        int unitId = _nextUnitId;
+        if (!GateSwitches.EmulateOriginalBugs)
+        {
+            _nextUnitId = After(unitId);
+        }
+
+        return unitId;
+    }
+
+    private static int After(int unitId) => unitId < HighestUnitId ? unitId + 1 : 1;
+
+    // A counter of the original can stand at or below the id of a unit that is loaded. When that
+    // unit dies, its id is not given again.
+    private void StepPast(int unitId)
+    {
+        if (unitId >= _nextUnitId && !GateSwitches.EmulateOriginalBugs)
+        {
+            _nextUnitId = After(unitId);
+        }
     }
 
     // Unit.PAS:48
@@ -160,6 +174,7 @@ public sealed class UnitControl(CustomNode? owner) : EngineObject(owner)
                     if (existingUnit is null)
                     {
                         HashTables.Add(UnitTable, key: troop.UnitId, value: troop);
+                        StepPast(troop.UnitId);
                     }
                     else
                     {

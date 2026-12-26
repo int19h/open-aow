@@ -1,5 +1,5 @@
-#nullable disable warnings
 // Translated from ImageLib.pas.
+using System.Diagnostics.CodeAnalysis;
 using Aow.Rtl;
 using static Aow.Rtl.DelphiMemory;
 using static Aow.Rtl.DelphiPaths;
@@ -28,7 +28,9 @@ public partial class CustomImageLibrary : Component
     [ThreadStatic]
     private static bool s_loadingRemaining;
 
-    internal ImageItem[]? Images { get; private set; }
+    // ReallocArray gives null for a capacity of 0, and a library without images reads none.
+    [AllowNull]
+    internal ImageItem[] Images { get; private set; }
 
     // ImageLib.pas:9699
     internal void SetCapacity(int newCapacity)
@@ -167,7 +169,7 @@ public partial class CustomImageLibrary : Component
     public override void Dispose()
     {
         Clear();
-        PaletteManager?.Dispose();
+        PaletteManager.Dispose();
         base.Dispose();
     }
 
@@ -197,7 +199,7 @@ public partial class CustomImageLibrary : Component
 
         Reloading = false;
         SetCapacity(0);
-        PaletteManager?.Clear();
+        PaletteManager.Clear();
         if (_changeLock == 0)
         {
             CallOnChangeEvent();
@@ -211,7 +213,9 @@ public partial class CustomImageLibrary : Component
         int reference = default;
         ImageLibraryHeader header = default;
         Status |= ImageLibraryStatuses.Loading;
-        _changeLock = (byte)(_changeLock + 1);
+        using HeldLock loading = new("image library loading status", release: () => Status &= ~ImageLibraryStatuses.Loading);
+        DisableOnChangeEvent();
+        using HeldLock changeLock = new("image library change event", release: EnableOnChangeEvent);
         Clear();
         Reloading = Status.Contains(ImageLibraryStatuses.LoadingFromFile) && _loadOnDemand;
         int startPosition = (int)stream.Position;
@@ -288,7 +292,7 @@ public partial class CustomImageLibrary : Component
             }
             finally
             {
-                memoryStream?.Dispose();
+                memoryStream.Dispose();
             }
 
             if (!Status.Contains(ImageLibraryStatuses.LoadingFromFile))
@@ -296,14 +300,6 @@ public partial class CustomImageLibrary : Component
                 _ = stream.Seek(header.Size + startPosition, origin: SeekOrigin.Begin);
             }
         }
-
-        _changeLock = (byte)(_changeLock - 1);
-        if (_changeLock == 0)
-        {
-            CallOnChangeEvent();
-        }
-
-        Status &= ~ImageLibraryStatuses.Loading;
     }
 
     // ImageLib.pas:10038
@@ -349,7 +345,7 @@ public partial class CustomImageLibrary : Component
         finally
         {
             Status &= ~ImageLibraryStatuses.Saving;
-            dataStream?.Dispose();
+            dataStream.Dispose();
         }
     }
 
@@ -368,7 +364,7 @@ public partial class CustomImageLibrary : Component
         finally
         {
             Status &= ~ImageLibraryStatuses.LoadingFromFile;
-            stream?.Dispose();
+            stream.Dispose();
             _changeLock = (byte)(_changeLock - 1);
             if (_changeLock == 0)
             {
@@ -395,7 +391,7 @@ public partial class CustomImageLibrary : Component
         finally
         {
             Status &= ~ImageLibraryStatuses.SavingToFile;
-            stream?.Dispose();
+            stream.Dispose();
         }
     }
 
@@ -405,8 +401,14 @@ public partial class CustomImageLibrary : Component
         if (_changeLock == 0 && Changed is not null && !ComponentState.Contains(ComponentStates.Destroying) && !ComponentState.Contains(ComponentStates.Reading))
         {
             _changeLock = (byte)(_changeLock + 1);
-            Changed(this, e: EventArgs.Empty);
-            _changeLock = (byte)(_changeLock - 1);
+            try
+            {
+                Changed(this, e: EventArgs.Empty);
+            }
+            finally
+            {
+                _changeLock = (byte)(_changeLock - 1);
+            }
         }
     }
 
@@ -527,7 +529,7 @@ public partial class CustomImageLibrary : Component
             }
             finally
             {
-                stream?.Dispose();
+                stream.Dispose();
             }
         }
         finally
@@ -583,22 +585,6 @@ public partial class CustomImageLibrary : Component
         Modified = true;
     }
 
-    // ImageLib.pas:10115
-    public void LoadFromFileStream(string fileName, Stream stream)
-    {
-        Status |= ImageLibraryStatuses.LoadingFromFile;
-        try
-        {
-            FileName = ExpandFileName(fileName);
-            LoadedFileName = GetFullFileName();
-            LoadFromStream(stream);
-        }
-        finally
-        {
-            Status &= ~ImageLibraryStatuses.LoadingFromFile;
-        }
-    }
-
     // ImageLib.pas:10127
     public void CopyToClipboard()
         /* TODO: Implement Clipbrd.SetComponent in the platform or editor service. */
@@ -629,7 +615,7 @@ public partial class CustomImageLibrary : Component
             }
             finally
             {
-                stream?.Dispose();
+                stream.Dispose();
             }
         }
         else
@@ -653,43 +639,12 @@ public partial class CustomImageLibrary : Component
         }
     }
 
-    // ImageLib.pas:10200
-    public int Remove(LibraryImage image)
-    {
-        int result = IndexOf(image);
-        if (result != -1)
-        {
-            Images[result].Image?.Dispose();
-
-            DeleteItem(result);
-            if (_changeLock == 0)
-            {
-                CallOnChangeEvent();
-            }
-        }
-
-        return result;
-    }
-
-    // ImageLib.pas:10211
-    public int IndexOf(LibraryImage image)
-    {
-        int result = 0;
-        while (result < _count && image != Images[result].Image)
-        {
-            result += 1;
-        }
-
-        return result == _count ? -1 : result;
-    }
-
     // ImageLib.pas:10218
     public LibraryImage? GetImage(int index)
     {
-        LibraryImage? result;
-        if (Images[index].Image is not null)
+        LibraryImage? result = Images[index].Image;
+        if (result is not null)
         {
-            result = Images[index].Image;
             result.SetOwner(null);
             Images[index].Image = null;
             Modified = true;
@@ -747,33 +702,6 @@ public partial class CustomImageLibrary : Component
     // ImageLib.pas:10251
     public void Add(LibraryImage image) => SetImage(_count, image);
 
-    // ImageLib.pas:10256
-    public bool Empty()
-    {
-        int index = 0;
-        while (index != _count && Images[index].Image is null)
-        {
-            index += 1;
-        }
-
-        return index == _count;
-    }
-
-    // ImageLib.pas:10265
-    public void Pack()
-    {
-        DisableOnChangeEvent();
-        for (int i = _count - 1; i >= 0; i--)
-        {
-            if (Get(i) is null)
-            {
-                Delete(i);
-            }
-        }
-
-        EnableOnChangeEvent();
-    }
-
     // ImageLib.pas:10275
     public int GetSubCount(int index)
     {
@@ -822,7 +750,7 @@ public partial class CustomImageLibrary : Component
                     LibraryImage image = node.GetImage(0);
                     Images[index].Image = image;
                     node.Delete(0);
-                    node?.Dispose();
+                    node.Dispose();
                 }
 
                 Modified = true;
@@ -859,7 +787,7 @@ public partial class CustomImageLibrary : Component
             if (subIndex >= 0 && subIndex < node.Count)
             {
                 previousImage = node.Images[subIndex];
-                previousImage?.Dispose();
+                previousImage.Dispose();
 
                 node.Images[subIndex] = image;
                 image.SetOwner(this);
@@ -921,53 +849,11 @@ public partial class CustomImageLibrary : Component
             {
                 if (subIndex == 0)
                 {
-                    node?.Dispose();
+                    node.Dispose();
                     Images[index].Image = null;
                 }
             }
         }
-    }
-
-    // ImageLib.pas:10439
-    public int RemoveSub(int index, LibraryImage image)
-    {
-        LibraryImage? storedImage = Images[index].Image;
-        int result;
-        if (storedImage is ImageNode node)
-        {
-            result = node.IndexOf(image);
-            if (result != -1)
-            {
-                DeleteSub(index, subIndex: result);
-            }
-        }
-        else if (storedImage is not null)
-        {
-            if (storedImage == image)
-            {
-                storedImage?.Dispose();
-                Images[index].Image = null;
-                Modified = true;
-                return 0;
-            }
-            else
-            {
-                return -1;
-            }
-        }
-        else
-        {
-            return -1;
-        }
-
-        return result;
-    }
-
-    // ImageLib.pas:10465
-    public int IndexOfSub(int index, LibraryImage image)
-    {
-        LibraryImage? storedImage = Images[index].Image;
-        return storedImage is ImageNode node ? node.IndexOf(image) : storedImage is not null && storedImage == image ? 0 : -1;
     }
 
     // ImageLib.pas:10483
@@ -1017,13 +903,6 @@ public partial class CustomImageLibrary : Component
         {
             SetImage(index, image);
         }
-    }
-
-    // ImageLib.pas:10538
-    public bool SubImageExist(int index, int subIndex)
-    {
-        LibraryImage? image = Images[index].Image;
-        return image is not null && subIndex >= 0 && (image is ImageNode node ? subIndex < node.Count : subIndex == 0);
     }
 
     public int Count { get => _count; set => SetCount(value); }
