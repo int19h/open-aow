@@ -658,6 +658,18 @@ public sealed partial class FileDialogWindow(UIContext ui) : UIModule(ui)
             : fromFile || kind?.HasExtension(ExtractFileExt(name)) == true ? RemoveFinalExtension(name) : name;
     }
 
+    private static bool IsEmailExchangeFolder(string fileName)
+    {
+        try
+        {
+            return FileBoundary.IsEmailExchange(fileName);
+        }
+        catch (Exception error) when (error is ArgumentException or UnauthorizedAccessException or NotSupportedException or PathTooLongException or IOException)
+        {
+            return false;
+        }
+    }
+
     private static bool IsSafeSaveName(string name)
     {
         string[] parts = name.Split(['\\', '/'], options: StringSplitOptions.None);
@@ -873,7 +885,12 @@ public sealed partial class FileDialogWindow(UIContext ui) : UIModule(ui)
                     if (!IsEmpty(SaveFileNameEdit.Text))
                     {
                         string typed = SaveFileNameEdit.Text;
-                        DocumentKind kind = UI.Engine.Campaign is not null ? DocumentKind.CampaignSave : DocumentKind.Save;
+                        // A waiting save event takes the chosen name, and its callback writes the file.
+                        // The campaign save in this dialog runs only when no event is waiting (issue 714).
+                        // An e-mail turn keeps the scenario extension. EmailIn and EmailOut keep that name.
+                        // A name the host cannot expand is not an e-mail folder. The safety check refuses it.
+                        bool emailExchange = IsEmailExchangeFolder(path + typed);
+                        DocumentKind kind = !emailExchange && UI.Engine.Campaign is not null ? DocumentKind.CampaignSave : DocumentKind.Save;
                         string edited = SaveBaseName(typed, kind: kind);
                         if (IsEmpty(edited) || !IsSafeSaveName(edited))
                         {
@@ -884,21 +901,22 @@ public sealed partial class FileDialogWindow(UIContext ui) : UIModule(ui)
                         FileLogRecord? previousFailure = FileBoundary.LastFailure;
                         try
                         {
-                            if (UI.Engine.Campaign is not null)
+                            string written = FileBoundary.WriteName(edited + kind.OriginalExtension, directory: path);
+                            if (_saveEvent is not null)
+                            {
+                                _saveEvent.FileName = written;
+                                SaveFileNameEdit.Text = written;
+                            }
+                            else if (UI.Engine.Campaign is not null)
                             {
                                 // The save takes the extension the host writes, beside an original of the same name
                                 // (own-formats.md 4.2).
-                                SaveFileNameEdit.Text = FileBoundary.WriteName(edited + DocumentKind.CampaignSave.OriginalExtension);
+                                SaveFileNameEdit.Text = written;
                                 SaveCampaign(SaveFileNameEdit.Text);
-                            }
-                            else if (_saveEvent is not null)
-                            {
-                                _saveEvent.FileName = FileBoundary.WriteName(edited + DocumentKind.Save.OriginalExtension, directory: path);
-                                SaveFileNameEdit.Text = _saveEvent.FileName;
                             }
                             else
                             {
-                                SaveFileNameEdit.Text = FileBoundary.WriteName(edited + DocumentKind.Save.OriginalExtension);
+                                SaveFileNameEdit.Text = written;
                                 SaveGame(SaveFileNameEdit.Text);
                             }
 
@@ -1594,7 +1612,14 @@ public sealed partial class FileDialogWindow(UIContext ui) : UIModule(ui)
         dialog.UI.FileDialogWindow.Window.Visible = false;
     }
 
-    internal static void OpenSelectedGame(FileDialogWindow dialog) => dialog.LoadSelectedGame(dialog.LastFileName);
+    internal static void OpenSelectedGame(FileDialogWindow dialog)
+    {
+        // A waiting save edits LastFileName. The load that was prepared stays the one that opens
+        // (deviations.md section 300). With no prepared load, the last name is the request, as a
+        // command-line open is.
+        string name = dialog._attemptName ?? dialog.LastFileName;
+        dialog.LoadSelectedGame(name);
+    }
 
     internal static void ShowSaveGameEvent(FileDialogWindow dialog, SaveGameEventLog eventValue, ExecuteDoneEvent? done)
     {

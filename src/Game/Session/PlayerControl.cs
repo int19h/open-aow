@@ -28,6 +28,44 @@ public class PlayerControl(CustomNode? owner) : EngineObject(owner)
 
     private readonly record struct DisconnectedPlayer(int PlayerIndex, int FramesLeft);
 
+    // The question and the write share this decision. Reading the map extension again after the
+    // question had named the file opened a second dialog and left the game open (issue 714).
+    private readonly record struct ExitSaveChoice(bool AsksForAName, string StoredName, bool IsCampaign)
+    {
+        public static ExitSaveChoice Decide(GameEngine engine)
+        {
+            if (engine.Campaign is { } campaign)
+            {
+                string name = campaign.FileName;
+                bool direct = IsDirectCampaignSave(name) && !IsExternal(name);
+                return new(AsksForAName: !direct, StoredName: name, IsCampaign: true);
+            }
+
+            string mapName = engine.StrategicMap.FileName;
+            bool mapDirect = !IsEmpty(mapName)
+                && !DocumentKind.Map.HasExtension(ExtractFileExt(mapName))
+                && !IsExternal(mapName);
+            return new(AsksForAName: !mapDirect, StoredName: mapName, IsCampaign: false);
+        }
+
+        private static bool IsDirectCampaignSave(string name)
+            => !IsEmpty(name) && DocumentKind.CampaignSave.HasExtension(ExtractFileExt(name));
+
+        private static bool IsExternal(string name)
+        {
+            try
+            {
+                return RtlHost.Files.IsExternalPath(name);
+            }
+            catch (Exception error) when (error is ArgumentException or UnauthorizedAccessException or NotSupportedException or PathTooLongException)
+            {
+                return false;
+            }
+        }
+    }
+
+    private ExitSaveChoice? _exitSaveChoice;
+
     private bool _outOfSyncShown;
 
     // PlayerC.PAS:7
@@ -480,17 +518,12 @@ public class PlayerControl(CustomNode? owner) : EngineObject(owner)
                     {
                         if (mode != ExitGameMode.Reload)
                         {
-                            string? namedFile = null;
                             GameEngine promptEngine = GetEngine();
-                            if (promptEngine.Campaign is null && !IsEmpty(promptEngine.StrategicMap.FileName) && !DocumentKind.Map.HasExtension(ExtractFileExt(promptEngine.StrategicMap.FileName)))
-                            {
-                                namedFile = PromptFileName(promptEngine.StrategicMap.FileName);
-                            }
-                            else if (promptEngine.Campaign is not null && !IsEmpty(promptEngine.Campaign.FileName) && !DocumentKind.CampaignMap.HasExtension(ExtractFileExt(promptEngine.Campaign.FileName)))
-                            {
-                                // The campaign save name decides (deviations.md section 103).
-                                namedFile = PromptFileName(promptEngine.Campaign.FileName);
-                            }
+                            ExitSaveChoice choice = ExitSaveChoice.Decide(promptEngine);
+                            _exitSaveChoice = choice;
+                            // Only a campaign save is a direct target. A definition asks for a name
+                            // (deviations.md section 103).
+                            string? namedFile = choice.AsksForAName ? null : PromptFileName(choice.StoredName);
 
                             _exitMode = mode;
                             _exitCallback = done;
@@ -731,18 +764,18 @@ public class PlayerControl(CustomNode? owner) : EngineObject(owner)
     // PlayerC.PAS:326
     public void SaveGameOnExitCallback(MessageEventLog log)
     {
+        ExitSaveChoice choice = _exitSaveChoice ?? ExitSaveChoice.Decide(GetEngine());
+        _exitSaveChoice = null;
         if (log.PressedButton == PressedEventLogButton.Yes)
         {
-            // Each read of the campaign below follows a test of it, and nothing runs between them.
-            string currentFileName = GetEngine().Campaign is not null ? GetEngine().Campaign!.FileName : GetEngine().StrategicMap.FileName;
-            if (RtlHost.Files.IsExternalPath(currentFileName) || (GetEngine().Campaign is null && (IsEmpty(GetEngine().StrategicMap.FileName) || DocumentKind.Map.HasExtension(ExtractFileExt(GetEngine().StrategicMap.FileName)))) || (GetEngine().Campaign is not null && (IsEmpty(GetEngine().Campaign!.FileName) || DocumentKind.CampaignMap.HasExtension(ExtractFileExt(GetEngine().StrategicMap.FileName)))))
+            if (choice.AsksForAName)
             {
                 StrategicMap strategicMap = GetEngine().StrategicMap;
                 SaveGameEventLog saveLog = RefCountedInitialization.Run(
                     () => new SaveGameEventLog(null, holder: CreationHolder()),
                     initialize: built =>
                     {
-                        string fileName = Path.GetFileName(currentFileName.Replace('\\', Path.DirectorySeparatorChar));
+                        string fileName = Path.GetFileName(choice.StoredName.Replace('\\', Path.DirectorySeparatorChar));
                         if (IsEmpty(fileName))
                         {
                             fileName = Path.GetFileName(strategicMap.FileName.Replace('\\', Path.DirectorySeparatorChar));
@@ -757,19 +790,19 @@ public class PlayerControl(CustomNode? owner) : EngineObject(owner)
             else
             {
                 GameEngine engine = GetEngine();
-                string savedName = currentFileName;
+                string savedName = choice.StoredName;
                 // The save writes the own sibling of an original's name, which stays untouched
                 // (own-formats.md 4.2). A throwing exit continuation warns nothing and runs once.
                 bool hasExited = false;
                 try
                 {
-                    if (engine.Campaign is not null)
+                    if (choice.IsCampaign)
                     {
-                        engine.SaveCampaign(FileBoundary.WriteName(engine.Campaign.FileName));
+                        engine.SaveCampaign(FileBoundary.WriteName(choice.StoredName));
                     }
                     else
                     {
-                        engine.SaveHsm(FileBoundary.WriteName(engine.StrategicMap.FileName), progress: null, profile: GameProfile.WorldMap);
+                        engine.SaveHsm(FileBoundary.WriteName(choice.StoredName), progress: null, profile: GameProfile.WorldMap);
                     }
 
                     engine.StrategicMap.ExecuteExitGame();
