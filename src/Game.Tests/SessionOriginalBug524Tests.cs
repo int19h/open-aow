@@ -1,4 +1,3 @@
-using System.Reflection;
 using Aow.Game.Commands;
 using Aow.Game.Events;
 using Aow.Game.Magic.Abilities;
@@ -252,47 +251,26 @@ public sealed class SessionOriginalBug524Tests
     [Fact]
     public void CampaignExitSaveChecksTheCampaignFileNameAtBothDecisions()
     {
-        GameEngine engine = EngineFixture.Engine;
-        WorldMapCampaign? previousCampaign = engine.Campaign;
-        using StrategicMap map = new(null, holder: EngineFixture.Engine) { FileName = "scenario.csm" };
-        using IDisposable scope = EngineFixture.UseMap(map);
-        using WorldMapCampaign campaign = new(null) { Holder = engine, FileName = "named-campaign.acg" };
-        SetCampaign(engine, campaign);
-        map.SetModified();
-        PlayerControl control = new(null) { Holder = map };
-        List<EventLog> logs = [];
-        map.ExecutingEventLog += (_, args) => logs.Add(args.Info.Log);
+        using ExitWindowRun run = ExitWindowRun.Open();
+        run.Map.FileName = "scenario.csm";
+        run.UseCampaign("named-campaign.acg");
+        run.AskToExit();
+        Assert.Contains("named-campaign.oacg", run.Prompt, comparisonType: StringComparison.Ordinal);
+
+        IFileSystem previousFiles = RtlHost.Files;
+        RtlHost.Files = new ThrowingCreateFiles(previousFiles);
         try
         {
-            control.ExitGame(ExitGameMode.Exit, done: null);
-            MessageEventLog prompt = Assert.IsType<MessageEventLog>(Assert.Single(logs));
-            Assert.Contains("named-campaign.oacg", string.Join(separator: "\n", values: prompt.Message), comparisonType: StringComparison.Ordinal);
-
-            logs.Clear();
-            _ = prompt.Yes();
-            IFileSystem previousFiles = RtlHost.Files;
-            RtlHost.Files = new ThrowingCreateFiles(previousFiles);
-            try
-            {
-                control.SaveGameOnExitCallback(prompt);
-            }
-            finally
-            {
-                RtlHost.Files = previousFiles;
-            }
-
-            Assert.DoesNotContain(logs, log => log is SaveGameEventLog);
+            run.Yes();
+            run.NextFrames(2);
         }
         finally
         {
-            SetCampaign(engine, campaign: previousCampaign);
+            RtlHost.Files = previousFiles;
         }
-    }
 
-    private static void SetCampaign(GameEngine engine, WorldMapCampaign? campaign)
-    {
-        PropertyInfo property = typeof(GameEngine).GetProperty(nameof(GameEngine.Campaign))
-            ?? throw new InvalidOperationException(nameof(GameEngine.Campaign));
-        property.SetValue(engine, value: campaign);
+        Assert.False(run.SaveWindowVisible, userMessage: "the named campaign save opened a second file dialog");
+        Assert.Contains("Could not save", string.Join(separator: "\n", values: run.Warnings), comparisonType: StringComparison.Ordinal);
+        Assert.False(run.Map.ExitPending);
     }
 }

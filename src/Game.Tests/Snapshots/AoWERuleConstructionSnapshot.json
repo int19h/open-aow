@@ -20492,6 +20492,7 @@
         "PlayerControl._disconnectedPlayers": [],
         "PlayerControl._exitCallback": null,
         "PlayerControl._exitMode": 0,
+        "PlayerControl._exitSaveChoice": null,
         "PlayerControl._outOfSyncShown": false,
         "PlayerControl._password": ""
       }
@@ -22552,6 +22553,7 @@
         "PlayerControl._disconnectedPlayers": [],
         "PlayerControl._exitCallback": null,
         "PlayerControl._exitMode": 0,
+        "PlayerControl._exitSaveChoice": null,
         "PlayerControl._outOfSyncShown": false,
         "PlayerControl._password": ""
       }
@@ -24156,6 +24158,7 @@
         "PlayerControl._disconnectedPlayers": [],
         "PlayerControl._exitCallback": null,
         "PlayerControl._exitMode": 0,
+        "PlayerControl._exitSaveChoice": null,
         "PlayerControl._outOfSyncShown": false,
         "PlayerControl._password": ""
       }
@@ -25825,6 +25828,7 @@
         "PlayerControl._disconnectedPlayers": [],
         "PlayerControl._exitCallback": null,
         "PlayerControl._exitMode": 0,
+        "PlayerControl._exitSaveChoice": null,
         "PlayerControl._outOfSyncShown": false,
         "PlayerControl._password": ""
       }

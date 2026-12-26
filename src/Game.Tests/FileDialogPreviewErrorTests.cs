@@ -324,7 +324,10 @@ public sealed class FileDialogPreviewErrorTests
         List<string> warnings = [];
         map.ShowingMessage += (_, args) => warnings.Add(args.Info.Text);
         map.SetupPlayerControl(PlayMode.Simultaneous, connection: PlayerConnectionType.Local);
-        map.FileName = "";
+        // The exit stores this direct save. A directory at the written name makes the replacement fail.
+        map.FileName = "blocked.asg";
+        string written = FileBoundary.WriteName(map.FileName);
+        _ = Directory.CreateDirectory(Path.Combine(run.User, "Save", written));
         map.SetModified();
         int calls = 0;
         bool lastExited = true;
@@ -334,10 +337,6 @@ public sealed class FileDialogPreviewErrorTests
             lastExited = exited;
         });
         Assert.Equal(0, calls);
-        // The written name is a directory, so the replacement fails after the tree writer clears the flag.
-        map.FileName = "blocked.asg";
-        string written = FileBoundary.WriteName(map.FileName);
-        _ = Directory.CreateDirectory(Path.Combine(run.User, "Save", written));
         MessageEventLog yes = new(null, holder: map);
         _ = yes.Yes();
         Exception? error = Record.Exception(() => map.PlayerControl.SaveGameOnExitCallback(yes));
