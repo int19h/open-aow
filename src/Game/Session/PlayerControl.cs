@@ -63,7 +63,15 @@ public class PlayerControl(CustomNode? owner) : EngineObject(owner)
 
     // One value, so an exit with no callback still waits. Taking it out clears the mode, the
     // callback and the save choice together.
-    private readonly record struct WaitingExit(ExitGameMode Mode, ExitGameCallBack? Callback, ExitSaveChoice? SaveChoice);
+    // Equals and GetHashCode throw so a hash of this value cannot take an identity hash on the game thread (issue 417).
+    private readonly record struct WaitingExit(ExitGameMode Mode, ExitGameCallBack? Callback, ExitSaveChoice? SaveChoice)
+    {
+        public bool Equals(WaitingExit other)
+            => throw new NotSupportedException("WaitingExit does not support value equality or identity hashing (issue 417).");
+
+        public override int GetHashCode()
+            => throw new NotSupportedException("WaitingExit does not support identity hashing on the game thread (issue 417).");
+    }
 
     private WaitingExit? _waitingExit;
 
