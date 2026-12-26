@@ -269,6 +269,10 @@ public sealed partial class MultiWindow(UIContext ui) : UIModule(ui)
         {
             UI.FileDialogWindow.FindFiles();
         }
+        else
+        {
+            UI.FileDialogWindow.ShowClosedFolder();
+        }
     }
 
     // AOWMultiWin.pas:343

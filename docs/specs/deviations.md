@@ -3253,11 +3253,11 @@ With `GateSwitches.EmulateOriginalBugs` each of these paths stays as the origina
 
 **Original.** The original has no importer. The files sit beside the program under the names the installer wrote.
 
-**Port.** Android and iOS ask one question, `GameDataImporter.CanStart`, which is the rule `FindGame` uses. It accepts `Release`, `Release.hss` and `Scenario/Custom` in any letter case. The desktop check `ConfiguredPaths.MissingShippedContent` stays an exact spelling, because a desktop install uses the names the installer wrote. On Windows the file system matches names without regard to case, so `EnumerationOptions.MatchCasing` does not show the disagreement there. The case test reaches a directory that tells letter case apart through WSL on Windows, through a temporary directory on Linux, and through a case-sensitive APFS image on macOS. The default macOS disk does not tell letter case apart.
+**Port.** Android asks `GameDataImporter.ReadyToPlay` before it builds the host. When that is false the player lands on the import screen, no mark is written and the damaged-files text is not shown. `ImportActivity` asks again, and a restored import screen stays on that screen. iOS asks `FindGame`. Both use `CanStart`. It accepts `Release`, `Release.hss` and `Scenario/Custom` in any letter case. The desktop check `ConfiguredPaths.MissingShippedContent` stays an exact spelling, because a desktop install uses the names the installer wrote. On Windows the file system matches names without regard to case, so `EnumerationOptions.MatchCasing` does not show the disagreement there. The case test reaches a directory that tells letter case apart through WSL on Windows, through a temporary directory on Linux, and through a case-sensitive APFS image on macOS. The default macOS disk does not tell letter case apart.
 
 | layer | handling |
 |---|---|
-| product tests | `MobileImportTests.AMixedCaseGameIsPresentForTheStart` |
+| product tests | `MobileImportTests.AMixedCaseGameIsPresentForTheStart` and `ThePhoneSourcesAskBeforeTheHostAndDropTheOfferWhenTheScreenOpens` |
 | oracle, scenarios, frames | unaffected |
 | persistence | unaffected |
 
@@ -3265,11 +3265,11 @@ With `GateSwitches.EmulateOriginalBugs` each of these paths stays as the origina
 
 **Original.** The original has no second import. A broken install stays beside the program.
 
-**Port.** A start that fails while reading the game data writes a sibling file `<folder>.reimport` and does not change the player folder. The next start sees the mark and asks for the game again. A completed import deletes the mark. Leaving the import without choosing a file does not run the import, so the mark, the game folder and the saves stay.
+**Port.** A start that fails while reading a file in the game folder, or while reading install names that differ only by letter case, writes a sibling file `<folder>.reimport` and does not change the player folder. A failure of a file in the player folder does not write the mark. A failure that names no file does not write the mark. The e-mail game index is a player file. When the reader refuses it, the start goes on and one log line names the file. The next start that sees the mark opens the import screen and deletes the mark at that moment. A player who leaves without a file gets the normal start the next time. A later start that fails on the game data writes the mark again. A completed import deletes the mark too. On Android a recreated import screen stays open.
 
 | layer | handling |
 |---|---|
-| product tests | `MobileImportTests.AFailedStartOffersImportAgainAndAGoodCopyReplacesOnlyTheGame` and `ACancelledSecondImportLeavesTheSavesAndTheOffer` |
+| product tests | `MobileImportTests.AFailedStartOffersImportAgainAndAGoodCopyReplacesOnlyTheGame`, `ACancelledSecondImportLeavesTheSavesAndTheOffer`, `TheImportOfferIsOneStart`, `APlayerFileIsNotAFailureOfTheGameData`, `AFailureWithNoFileIsNotAFailureOfTheGameData` and `AGameFileAndAnAmbiguousInstallAreFailuresOfTheGameData`. `EmailTurnFolderTests.ARefusedEmailIndexLeavesTheStartWithTheFileInTheLog` |
 | oracle, scenarios, frames | unaffected |
 | persistence | unaffected. Saves stay in the player folder |
 
@@ -3289,11 +3289,11 @@ With `GateSwitches.EmulateOriginalBugs` each of these paths stays as the origina
 
 **Original.** The save and e-mail dialogs change to `Save`, `EmailIn` and `EmailOut` and ignore a failed directory change. A missing folder then offers a name in the previous directory, and a sent turn takes the own extension.
 
-**Port.** `PlayerFolders` creates the three folders on the first start on iOS and on Android. The file dialog creates the same three when it is asked for one, and it offers a name only after the directory has opened. A folder that does not open gets an empty name. A failed change into `Scenario\Custom`, `Songs`, a sound search, an image-library search or the campaign folder no longer lists or loads the previous directory. A restore of a directory the process had already opened stays a restore.
+**Port.** `PlayerFolders` creates the three folders on the first start on iOS and on Android. The file dialog reads `Save`, `EmailIn` and `EmailOut` with `DelphiPaths.ExtractFileName`, creates a missing one of those three, and offers a name only after the directory has opened. A folder that does not open shows an empty list and an empty path, in the save event, in the dialog show and in the e-mail load. The campaign folder that does not open shows the message that the folder did not open. The sound search clears its song list and returns when `Songs` does not open. A restore of a directory the process had already opened stays a restore.
 
 | layer | handling |
 |---|---|
-| product tests | `PlayerFoldersTests.TheFirstUseMakesTheSaveAndEmailFolders`, `EmailTurnFolderTests.ATurnGoesToEmailOutAndTheReceiverFindsIt` and `ASaveOffersNoNameWhenTheFolderDoesNotOpen` |
+| product tests | `PlayerFoldersTests.TheFirstUseMakesTheSaveAndEmailFolders`, `EmailTurnFolderTests.ATurnGoesToEmailOutAndTheReceiverFindsIt`, `ASaveOffersNoNameWhenTheFolderDoesNotOpen`, `AClosedFolderShowsNoListAndNoPath`, `AClosedCustomFolderShowsNoListAndNoPath` and `AClosedEmailInShowsNoListAndNoPath`. `WorldMapLoadFailureTests.AClosedCampaignFolderShowsItsMessage` |
 | oracle, scenarios, frames | unaffected |
 | persistence | unaffected. The turn file keeps the `.asg` name |
 

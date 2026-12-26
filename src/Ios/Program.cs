@@ -54,7 +54,7 @@ internal static unsafe class Program
         PlayerFolders.Prepare(playerDirectory, settingsDirectory, logger);
         try
         {
-            if (!GameDataImporter.FindGame(gameRoot))
+            if (GameDataImporter.TakeImportOffer(gameRoot) || !GameDataImporter.FindGame(gameRoot))
             {
                 ImportScreen.Run(gameRoot, log: error => HostLog.HostError(logger, error: error, location: "Ios.ImportScreen"));
             }
@@ -69,7 +69,7 @@ internal static unsafe class Program
         }
         catch (Exception error)
         {
-            if (GameDataImporter.IsGameDataFailure(error))
+            if (GameDataImporter.IsGameDataFailure(error, gameRoot))
             {
                 try
                 {
@@ -81,7 +81,7 @@ internal static unsafe class Program
                 }
 
                 HostLog.HostError(logger, error: error, location: "Ios.RunGame");
-                _ = SDL_ShowSimpleMessageBox(SDL.SDL_MessageBoxFlags.SDL_MESSAGEBOX_ERROR, title: "OpenAoW", message: $"The Age of Wonders game files cannot be read.\n\n{error.Message}\n\nThe next start asks for the game again. Saved games stay in:\n{playerDirectory}", window: null);
+                _ = SDL_ShowSimpleMessageBox(SDL.SDL_MessageBoxFlags.SDL_MESSAGEBOX_ERROR, title: "OpenAoW", message: $"The Age of Wonders game files cannot be read.\n\n{error.Message}\n\nThe next start asks for the game again. Your saved games are kept.", window: null);
                 return 1;
             }
 

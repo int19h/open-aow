@@ -1,9 +1,12 @@
+using System.Collections.Concurrent;
 using System.Reflection;
+using Aow.Engine.Nodes;
 using Aow.Game.Events;
 using Aow.Game.UI.Controls;
 using Aow.Game.UI.Dialogs;
 using Aow.Game.UI.Windows;
 using Aow.Platform;
+using Microsoft.Extensions.Logging;
 
 namespace Aow.Game.Tests;
 
@@ -38,9 +41,11 @@ public sealed class EmailTurnFolderTests : IDisposable
         using DialogFixture fixture = new();
         string user = Path.Combine(_directory, "user");
         string emailOut = Path.Combine(user, "EmailOut");
+        string startup = GameStartup();
+        EngineFixture.Engine.StartupDirectory = startup;
         SaveGameEventLog save = new(null, holder: EngineFixture.Engine)
         {
-            Directory = emailOut.TrimEnd(Path.DirectorySeparatorChar) + "\\",
+            Directory = startup + "EmailOut\\",
             DefaultName = "Duel",
             Title = "Send the turn",
         };
@@ -75,6 +80,118 @@ public sealed class EmailTurnFolderTests : IDisposable
 
         Assert.Equal("", fixture.Dialog.SaveFileNameEdit.Text);
         Assert.Equal("", save.FileName);
+    }
+
+    [Fact]
+    public void AClosedFolderShowsNoListAndNoPath()
+    {
+        WriteSave();
+        File.WriteAllText(Path.Combine(_directory, "user", "EmailOut"), contents: "not a folder");
+        UseLayers();
+        using DialogFixture fixture = new();
+        EngineFixture.Engine.StartupDirectory = GameStartup();
+        fixture.Dialog.FindFiles();
+        Assert.True(fixture.Dialog.Files.Count > 0);
+        Assert.NotEqual("", fixture.Dialog.PathEdit.Text);
+        SaveGameEventLog save = new(null, holder: EngineFixture.Engine)
+        {
+            Directory = EngineFixture.Engine.StartupDirectory + "EmailOut\\",
+            DefaultName = "Duel",
+            Title = "Send the turn",
+        };
+
+        FileDialogWindow.ShowSaveGameEvent(fixture.Dialog, eventValue: save, done: null);
+
+        Assert.Equal("", fixture.Dialog.PathEdit.Text);
+        Assert.Equal(0, fixture.Dialog.Files.Count);
+        Assert.Equal(0, fixture.Dialog.Directories.Count);
+    }
+
+    [Fact]
+    public void AClosedCustomFolderShowsNoListAndNoPath()
+    {
+        WriteSave();
+        UseLayers();
+        using DialogFixture fixture = new();
+        EngineFixture.Engine.StartupDirectory = GameStartup();
+        fixture.Dialog.FindFiles();
+        Assert.True(fixture.Dialog.Files.Count > 0);
+        fixture.Dialog.Mode = 2;
+        fixture.Dialog.LastFileName = "";
+
+        fixture.Dialog.FileDialogShow();
+
+        Assert.Equal("", fixture.Dialog.PathEdit.Text);
+        Assert.Equal(0, fixture.Dialog.Files.Count);
+        Assert.Equal(0, fixture.Dialog.Directories.Count);
+    }
+
+    [Fact]
+    public void AClosedEmailInShowsNoListAndNoPath()
+    {
+        WriteSave();
+        File.WriteAllText(Path.Combine(_directory, "user", "EmailIn"), contents: "not a folder");
+        UseLayers();
+        using DialogFixture fixture = new();
+        EngineFixture.Engine.StartupDirectory = GameStartup();
+        fixture.Dialog.FindFiles();
+        Assert.True(fixture.Dialog.Files.Count > 0);
+        MultiWindow multi = fixture.Ui.Add(new MultiWindow(fixture.Ui));
+
+        multi.LoadPBEMGameBtnClick();
+
+        Assert.Equal("", fixture.Dialog.PathEdit.Text);
+        Assert.Equal(0, fixture.Dialog.Files.Count);
+        Assert.Equal(0, fixture.Dialog.Directories.Count);
+    }
+
+    [Fact]
+    public void ARefusedEmailIndexLeavesTheStartWithTheFileInTheLog()
+    {
+        UseLayers();
+        string startup = GameStartup();
+        string previousStartup = EngineFixture.Engine.StartupDirectory;
+        const string serialKey = @"\Software\Triumph Studios\Age of Wonders\General\Serial number";
+        ISettingsStore settings = RtlHost.Settings ?? throw new InvalidOperationException("The settings store is missing.");
+        object? previousSerial = settings.Read(serialKey);
+        string fileName = startup + @"EmailIn\egames.pfs";
+        try
+        {
+            EngineFixture.Engine.StartupDirectory = startup;
+            Assert.True(RtlHost.Files.CreateDirectory(startup + @"EmailIn\"));
+            byte[] garbage = "not-an-email-index"u8.ToArray();
+            using (Stream created = RtlHost.Files.Open(fileName, mode: FileOpenMode.Create))
+            {
+                created.Write(garbage);
+            }
+
+            int crc = EngineServices.GetCrc32(garbage, size: garbage.Length);
+            EngineFixture.Engine.Registry.SetEmailGamesCrc(crc);
+            Assert.Equal(crc, EngineFixture.Engine.Registry.GetEmailGamesCrc());
+            Assert.True(RtlHost.Files.FileExists(fileName));
+            using CollectingLoggerFactory logs = new();
+            using (RtlHost.IsolateLoggerFactory(logs))
+            {
+                EngineFixture.Engine.EmailGames.Load();
+                Assert.Equal(1, EngineFixture.Engine.EmailGames.CreateUniqueLocalId());
+                Assert.Contains(logs.Entries, entry => entry.Level == LogLevel.Warning && entry.Text.Contains("egames.pfs", comparisonType: StringComparison.Ordinal));
+            }
+        }
+        finally
+        {
+            EngineFixture.Engine.StartupDirectory = previousStartup;
+            settings.Write(serialKey, value: previousSerial ?? "none");
+            _ = RtlHost.Files.DeleteFile(fileName);
+        }
+    }
+
+    private void WriteSave()
+        => File.WriteAllBytes(Path.Combine(_directory, "user", "Save", "kept.asg"), bytes: [1]);
+
+    private static string GameStartup()
+    {
+        LayeredFileSystem files = (LayeredFileSystem)RtlHost.Files;
+        return files.VirtualDrive + "\\";
     }
 
     private void UseLayers()
@@ -125,6 +242,35 @@ public sealed class EmailTurnFolderTests : IDisposable
             PropertyInfo property = target.GetType().GetProperty(name, bindingAttr: BindingFlags.Instance | BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic)
                 ?? throw new InvalidOperationException("The property " + name + " is missing.");
             property.SetValue(target, value);
+        }
+    }
+
+    private readonly record struct LogEntry(LogLevel Level, string Text);
+
+    private sealed class CollectingLoggerFactory : ILoggerFactory
+    {
+        private readonly ConcurrentQueue<LogEntry> _entries = new();
+
+        public LogEntry[] Entries => [.. _entries];
+
+        public ILogger CreateLogger(string categoryName) => new Collector(_entries);
+
+        public void AddProvider(ILoggerProvider provider)
+        {
+        }
+
+        public void Dispose()
+        {
+        }
+
+        private sealed class Collector(ConcurrentQueue<LogEntry> entries) : ILogger
+        {
+            public IDisposable? BeginScope<TState>(TState state) where TState : notnull => null;
+
+            public bool IsEnabled(LogLevel logLevel) => true;
+
+            public void Log<TState>(LogLevel logLevel, EventId eventId, TState state, Exception? exception, Func<TState, Exception?, string> formatter)
+                => entries.Enqueue(new LogEntry(Level: logLevel, Text: formatter(state, exception)));
         }
     }
 }

@@ -46,6 +46,9 @@ public static class GameDataImporter
         return CanStart(root);
     }
 
+    /// <summary>True when <see cref="FindGame"/> accepts <paramref name="folder"/> for a start.</summary>
+    public static bool ReadyToPlay(string folder) => FindGame(folder);
+
     /// <summary>
     /// True when <paramref name="folder"/> is the game the mobile start runs. The letter case of the
     /// two folders follows <see cref="HoldsGame"/>, and <c>Release.hss</c> has to be a scenario set
@@ -68,9 +71,84 @@ public static class GameDataImporter
         File.WriteAllText(root + ReimportSuffix, contents: "");
     }
 
-    /// <summary>True when the failure is a game file the start read, so the next start asks for the game again.</summary>
-    public static bool IsGameDataFailure(Exception error)
-        => error is GameFileErrorException or ConversionException || error.InnerException is GameFileErrorException or ConversionException;
+    /// <summary>
+    /// True when <paramref name="error"/> names a file in <paramref name="gameFolder"/>, or the
+    /// install names of that folder differ only by letter case. A file in the player folder is
+    /// left out. A failure that names no file is left out.
+    /// </summary>
+    public static bool IsGameDataFailure(Exception error, string gameFolder)
+    {
+        for (Exception? current = error; current is not null; current = current.InnerException)
+        {
+            if (IsGameFile(current, gameFolder))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>
+    /// True when <paramref name="folder"/> has the import offer. The screen that opens because of
+    /// the offer calls this, and the offer is then gone. A delete that fails still counts, so the
+    /// screen opens, and the mark that stays asks again on a later start.
+    /// </summary>
+    public static bool TakeImportOffer(string folder)
+    {
+        string root = Path.TrimEndingDirectorySeparator(Path.GetFullPath(folder));
+        string mark = root + ReimportSuffix;
+        if (!File.Exists(mark))
+        {
+            return false;
+        }
+
+        try
+        {
+            File.Delete(mark);
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException)
+        {
+            // The screen still opens. The mark that stays asks again on a later start.
+        }
+
+        return true;
+    }
+
+    // Two install names that differ only by letter case are a damaged copy of the game.
+    private static bool IsGameFile(Exception error, string gameFolder)
+        => (error is IOException io && io.Message.StartsWith("Ambiguous install name:", comparisonType: StringComparison.Ordinal))
+            || (error is GameFileErrorException fileError
+                && FileIsGameData(fileError.Record.Path, layer: fileError.Record.Layer, gameFolder))
+            || (error is ConversionException conversion
+                && conversion.Diagnostic.File is { Length: > 0 } file
+                && FileIsGameData(file, layer: "", gameFolder));
+
+    private static bool FileIsGameData(string path, string layer, string gameFolder)
+        => !string.Equals(layer, "user", comparisonType: StringComparison.Ordinal)
+            && (string.Equals(layer, "root", comparisonType: StringComparison.Ordinal)
+                || LiesInFolder(path, folder: gameFolder));
+
+    private static bool LiesInFolder(string path, string folder)
+    {
+        if (path.Length == 0 || folder.Length == 0)
+        {
+            return false;
+        }
+
+        try
+        {
+            string root = Path.TrimEndingDirectorySeparator(Path.GetFullPath(folder));
+            string candidate = Path.IsPathRooted(path) ? Path.GetFullPath(path) : path;
+            StringComparison comparison = OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
+            return string.Equals(candidate, root, comparisonType: comparison)
+                || candidate.StartsWith(root + Path.DirectorySeparatorChar, comparisonType: comparison);
+        }
+        catch (Exception error) when (error is ArgumentException or NotSupportedException or PathTooLongException or IOException)
+        {
+            return false;
+        }
+    }
 
     /// <summary>
     /// Unpacks the game from <paramref name="source"/> into <paramref name="folder"/>, which this creates or

@@ -38,10 +38,18 @@ public sealed class ImportActivity : Activity
     {
         base.OnCreate(savedInstanceState);
         _folder = GameFolders.Game(GameFolders.Root(this));
+        if (savedInstanceState is not null)
+        {
+            SetContentView(CreateView());
+            return;
+        }
+
+        bool offered;
         bool found;
         lock (s_import)
         {
-            found = GameDataImporter.FindGame(_folder);
+            offered = GameDataImporter.TakeImportOffer(_folder);
+            found = !offered && GameDataImporter.FindGame(_folder);
         }
 
         if (found)
@@ -51,6 +59,12 @@ public sealed class ImportActivity : Activity
         }
 
         SetContentView(CreateView());
+    }
+
+    protected override void OnSaveInstanceState(Bundle outState)
+    {
+        base.OnSaveInstanceState(outState);
+        outState.PutBoolean("import-open", true);
     }
 
     protected override void OnDestroy()

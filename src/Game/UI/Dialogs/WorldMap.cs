@@ -442,7 +442,9 @@ public sealed partial class WorldMap(UIContext ui) : UIModule(ui)
                         if (!RtlHost.Files.SetCurrentDirectory($"{UI.Engine.StartupDirectory}Scenario\\Campaign\\"))
                         {
                             string closed = WorldMapCampaign.GetCampaignScenario(Campaign, index: nextScenario).FileName;
-                            UI.FileDialogWindow.PresentLoadFailure(closed, previousFailure: FileBoundary.LastFailure);
+                            FileLogRecord? closedFailure = FileBoundary.LastFailure;
+                            FileBoundary.RecordLoadFailure(closed, profile: GameProfile.WorldMap, operation: "open", error: new DirectoryNotFoundException("The campaign folder did not open."));
+                            UI.FileDialogWindow.PresentLoadFailure(closed, previousFailure: closedFailure);
                             Campaign.ResetNextScenario();
                             Campaign.State = 1;
                             UpdateCampaignState();

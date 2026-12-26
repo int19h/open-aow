@@ -63,7 +63,15 @@ public sealed class EmailGameControl : EngineObject
         {
             if (GetFileCrc32(fileName) == GetEngine().Registry.GetEmailGamesCrc())
             {
-                GetEngine().ReadFromFile(fileName, _games, progress: null);
+                try
+                {
+                    GetEngine().ReadFromFile(fileName, _games, progress: null);
+                }
+                catch (ConversionException error)
+                {
+                    _games.Clear();
+                    HostLog.Warning(RtlHost.Logger, text: $"The e-mail game index was not loaded: {fileName}. {error.Message}");
+                }
             }
         }
     }

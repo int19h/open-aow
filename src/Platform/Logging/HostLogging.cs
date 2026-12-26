@@ -10,10 +10,10 @@ public static class HostLogging
     public static ILoggerFactory Create(string defaultDirectory, bool honorEnvironmentOverrides = true)
     {
         FileLoggerSettings settings = FileLoggerSettings.FromEnvironment(defaultDirectory, honorOverrides: honorEnvironmentOverrides);
-        List<string> errors = [];
+        List<StartupNote> errors = [];
         if (settings.StartupError is not null)
         {
-            errors.Add(settings.StartupError);
+            errors.Add(new StartupNote(LogLevel.Error, Text: settings.StartupError));
         }
 
         FileLoggerProvider? fileProvider = null;
@@ -22,12 +22,12 @@ public static class HostLogging
             fileProvider = new FileLoggerProvider(settings);
             if (fileProvider.StartupError is not null)
             {
-                errors.Add(fileProvider.StartupError);
+                errors.Add(new StartupNote(LogLevel.Error, Text: fileProvider.StartupError));
             }
         }
         catch (Exception error)
         {
-            errors.Add($"File logging is unavailable: {error.Message}");
+            errors.Add(new StartupNote(LogLevel.Error, Text: $"File logging is unavailable: {error.Message}"));
         }
 
         // The console is optional. Its failure used to dispose the file and retry the same setup, so the file never opened.
@@ -38,8 +38,8 @@ public static class HostLogging
             factory = LoggerFactory.Create(builder =>
             {
                 _ = builder.SetMinimumLevel(LogLevel.Debug);
-                _ = TryOptional(SetConsoleEncoding, errors);
-                consoleReady = TryOptional(() => AddConsole(builder), errors);
+                _ = TryOptional(SetConsoleEncoding, errors, label: "The console encoding was not set");
+                consoleReady = TryOptional(() => AddConsole(builder), errors, label: "The console log is unavailable");
                 if (fileProvider is not null)
                 {
                     _ = builder.AddProvider(fileProvider);
@@ -48,7 +48,7 @@ public static class HostLogging
         }
         catch (Exception error)
         {
-            errors.Add($"The logging providers failed: {error.Message}");
+            errors.Add(new StartupNote(LogLevel.Error, Text: $"The logging providers failed: {error.Message}"));
             consoleReady = false;
             factory = CreateFileOnly(ref fileProvider, errors);
         }
@@ -62,7 +62,7 @@ public static class HostLogging
         return new OwnedLoggerFactory(factory, fileProvider);
     }
 
-    private static ILoggerFactory CreateFileOnly(ref FileLoggerProvider? fileProvider, List<string> errors)
+    private static ILoggerFactory CreateFileOnly(ref FileLoggerProvider? fileProvider, List<StartupNote> errors)
     {
         if (fileProvider is null)
         {
@@ -80,14 +80,14 @@ public static class HostLogging
         }
         catch (Exception error)
         {
-            errors.Add($"The logging providers failed: {error.Message}");
+            errors.Add(new StartupNote(LogLevel.Error, Text: $"The logging providers failed: {error.Message}"));
             fileProvider.Dispose();
             fileProvider = null;
             return NullLoggerFactory.Instance;
         }
     }
 
-    private static void WriteStartupErrors(ILoggerFactory factory, List<string> errors, bool anyProvider)
+    private static void WriteStartupErrors(ILoggerFactory factory, List<StartupNote> errors, bool anyProvider)
     {
         if (errors.Count == 0)
         {
@@ -101,19 +101,26 @@ public static class HostLogging
         }
 
         ILogger logger = factory.CreateLogger("OpenAoW.Startup");
-        foreach (string error in errors)
+        foreach (StartupNote note in errors)
         {
-            HostLog.Error(logger, text: error);
+            if (note.Level == LogLevel.Warning)
+            {
+                HostLog.Warning(logger, text: note.Text);
+            }
+            else
+            {
+                HostLog.Error(logger, text: note.Text);
+            }
         }
     }
 
-    private static void WriteStandardError(List<string> errors)
+    private static void WriteStandardError(List<StartupNote> errors)
     {
         try
         {
-            foreach (string error in errors)
+            foreach (StartupNote note in errors)
             {
-                Console.Error.WriteLine(error);
+                Console.Error.WriteLine(note.Text);
             }
         }
         catch (Exception)
@@ -193,26 +200,20 @@ public static class HostLogging
         });
     }
 
-    private static bool TryOptional(Action action, List<string> errors)
+    private static bool TryOptional(Action action, List<StartupNote> errors, string label)
     {
         try
         {
             action();
             return true;
         }
-        catch (IOException error)
-        {
-            errors.Add(error.Message);
-        }
-        catch (PlatformNotSupportedException error)
-        {
-            errors.Add(error.Message);
-        }
         catch (Exception error)
         {
-            errors.Add(error.Message);
+            errors.Add(new StartupNote(LogLevel.Warning, Text: $"{label}: {error.Message}"));
         }
 
         return false;
     }
+
+    private readonly record struct StartupNote(LogLevel Level, string Text);
 }

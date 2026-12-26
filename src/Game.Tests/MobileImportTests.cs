@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.IO.Compression;
 using Aow.Formats;
 using Aow.Formats.Original;
+using Aow.Game.Saves;
 using Aow.Platform.Import;
 
 namespace Aow.Game.Tests;
@@ -106,6 +107,65 @@ public sealed class MobileImportTests : IDisposable
     }
 
     [Fact]
+    public void APlayerFileIsNotAFailureOfTheGameData()
+    {
+        PutSave();
+        Assert.False(GameDataImporter.IsGameDataFailure(FileError(Saves, layer: "user"), gameFolder: Game));
+        Assert.False(GameDataImporter.IsGameDataFailure(new InvalidOperationException("outer", innerException: FileError(Saves, layer: "user")), gameFolder: Game));
+        Assert.False(GameDataImporter.IsGameDataFailure(new ConversionException(new FormatDiagnostic(Codes.Corrupt, Message: "refused") { File = Saves }), gameFolder: Game));
+    }
+
+    [Fact]
+    public void AFailureWithNoFileIsNotAFailureOfTheGameData()
+    {
+        Assert.False(GameDataImporter.IsGameDataFailure(new ConversionException(new FormatDiagnostic(Codes.Corrupt, Message: "refused")), gameFolder: Game));
+        Assert.False(GameDataImporter.IsGameDataFailure(new IOException("The disk is full."), gameFolder: Game));
+    }
+
+    [Fact]
+    public void AGameFileAndAnAmbiguousInstallAreFailuresOfTheGameData()
+    {
+        string release = Path.Combine(Game, "Release", "Release.hss");
+        Assert.True(GameDataImporter.IsGameDataFailure(FileError(release, layer: "root"), gameFolder: Game));
+        Assert.True(GameDataImporter.IsGameDataFailure(new ConversionException(new FormatDiagnostic(Codes.Corrupt, Message: "refused") { File = release }), gameFolder: Game));
+        Assert.True(GameDataImporter.IsGameDataFailure(new IOException("Ambiguous install name: Release"), gameFolder: Game));
+    }
+
+    [Fact]
+    public void TheImportOfferIsOneStart()
+    {
+        PutNames(body: ReleaseFile());
+        PutSave();
+        GameDataImporter.OfferAgain(Game);
+        Assert.True(GameDataImporter.TakeImportOffer(Game));
+        Assert.False(File.Exists(Game + ".reimport"));
+        Assert.True(GameDataImporter.FindGame(Game));
+        Assert.Equal("kept", File.ReadAllText(Saves));
+    }
+
+    [Fact]
+    public void ThePhoneSourcesAskBeforeTheHostAndDropTheOfferWhenTheScreenOpens()
+    {
+        string root = TestData.RepositoryRoot ?? throw new InvalidOperationException("The repository root is missing.");
+        string gameStart = File.ReadAllText(Path.Combine(root, "src", "Android", "GameStart.cs"));
+        int ready = gameStart.IndexOf("ReadyToPlay", comparisonType: StringComparison.Ordinal);
+        int created = gameStart.IndexOf("Directory.CreateDirectory", comparisonType: StringComparison.Ordinal);
+        int host = gameStart.IndexOf("SdlHost.ForPlayer", comparisonType: StringComparison.Ordinal);
+        Assert.True(ready >= 0 && created > ready && host > ready);
+        string main = File.ReadAllText(Path.Combine(root, "src", "Android", "MainActivity.cs"));
+        int import = main.IndexOf("typeof(ImportActivity)", comparisonType: StringComparison.Ordinal);
+        int exit = main.IndexOf("JavaSystem.Exit", comparisonType: StringComparison.Ordinal);
+        Assert.True(import >= 0 && exit > import);
+        string activity = File.ReadAllText(Path.Combine(root, "src", "Android", "ImportActivity.cs"));
+        Assert.Contains("savedInstanceState is not null", activity, comparisonType: StringComparison.Ordinal);
+        Assert.Contains("TakeImportOffer", activity, comparisonType: StringComparison.Ordinal);
+        string ios = File.ReadAllText(Path.Combine(root, "src", "Ios", "Program.cs"));
+        Assert.Contains("Your saved games are kept.", ios, comparisonType: StringComparison.Ordinal);
+        Assert.Contains("TakeImportOffer", ios, comparisonType: StringComparison.Ordinal);
+        Assert.DoesNotContain("Saved games stay in:", ios, comparisonType: StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void AMixedCaseGameIsPresentForTheStart()
     {
         string folder = CaseSensitiveDirectory();
@@ -126,6 +186,14 @@ public sealed class MobileImportTests : IDisposable
             Assert.NotNull(shipped);
         }
     }
+
+    private static GameFileErrorException FileError(string path, string layer)
+        => new(new FileLogRecord(path, layer: layer, report: new GameFileReport
+        {
+            Operation = "open",
+            Profile = GameProfile.WorldMap,
+            Error = new FormatDiagnostic(Codes.Corrupt, Message: "refused") { File = path },
+        }));
 
     private void PutSave()
     {
