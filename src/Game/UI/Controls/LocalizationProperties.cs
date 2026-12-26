@@ -9,14 +9,14 @@ internal static class LocalizationProperties
     [ModuleInitializer]
     internal static void Register()
     {
-        TranslatorProperties.Register<Label>("Text", read: c => c.Text, (c, value) => c.Text = value);
-        TranslatorProperties.Register<Button>("Text", read: c => c.Text, (c, value) => c.Text = value);
-        TranslatorProperties.Register<Edit>("Text", read: c => c.Text, (c, value) => c.Text = value);
-        TranslatorProperties.RegisterStrings<Control>("ToolTipText", c => c.ToolTipText);
-        TranslatorProperties.RegisterStrings<ComboBox>("Items", c => c.Items);
-        TranslatorProperties.RegisterStrings<HtmlMemo>("Items", c => c.Items);
-        TranslatorProperties.RegisterStrings<ListBox>("Items", c => c.Items);
-        TranslatorProperties.RegisterStrings<Memo>("Items", c => c.Items);
-        TranslatorProperties.RegisterStrings<TabPanel>("Items", c => c.Items);
+        TranslatorProperties.Register<Label>("Text", read: control => control.Text, (control, value) => control.Text = value);
+        TranslatorProperties.Register<Button>("Text", read: control => control.Text, (control, value) => control.Text = value);
+        TranslatorProperties.Register<Edit>("Text", read: control => control.Text, (control, value) => control.Text = value);
+        TranslatorProperties.RegisterStrings<Control>("ToolTipText", control => control.ToolTipText);
+        TranslatorProperties.RegisterStrings<ComboBox>("Items", control => control.Items);
+        TranslatorProperties.RegisterStrings<HtmlMemo>("Items", control => control.Items);
+        TranslatorProperties.RegisterStrings<ListBox>("Items", control => control.Items);
+        TranslatorProperties.RegisterStrings<Memo>("Items", control => control.Items);
+        TranslatorProperties.RegisterStrings<TabPanel>("Items", control => control.Items);
     }
 }

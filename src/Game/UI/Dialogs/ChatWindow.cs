@@ -75,11 +75,11 @@ public sealed partial class ChatWindow(UIContext ui) : UIModule(ui)
         {
             object? objectValue = PlayerList.Items.Objects[drawItem];
             StrategicMap strategicMap = UI.Engine.StrategicMap;
-            sbyte player2 = (sbyte)strategicMap.PlayerCommunicator.PlayerCommunicationControl.IndexOfSystemId(ObjectToInt(objectValue));
+            sbyte playerIndex = (sbyte)strategicMap.PlayerCommunicator.PlayerCommunicationControl.IndexOfSystemId(ObjectToInt(objectValue));
             // { Original leaves player zero without a race color. }
-            if (player2 > 0 && player2 < strategicMap.Players.Count)
+            if (playerIndex > 0 && playerIndex < strategicMap.Players.Count)
             {
-                Player? player = strategicMap.Players.GetPlayers(player2);
+                Player? player = strategicMap.Players.GetPlayers(playerIndex);
                 PlayerList.TextColor = AbilityRules.RaceColors[player.PlayerRace];
             }
         }

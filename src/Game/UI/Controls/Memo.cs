@@ -158,58 +158,58 @@ public sealed partial class Memo : Control
             _ = Lines.Add("");
             ColorChange colorChange = new();
             ColorList.Add(colorChange);
-            int j = 0;
+            int byteIndex = 0;
             int start = 0;
-            int w = !NoFrame ? ImageDraw.Required(_imageLibraryFrame, index: _imageLibraryIndexFrame + 3).Width + _scrollWidth + (BorderWidth * 2) : BorderWidth * 2;
+            int lineWidth = !NoFrame ? ImageDraw.Required(_imageLibraryFrame, index: _imageLibraryIndexFrame + 3).Width + _scrollWidth + (BorderWidth * 2) : BorderWidth * 2;
 
             string item = NullTerminatedText(_items[i]);
             ReadOnlySpan<byte> text = Cp1252.Encode(item);
             int length = text.Length;
             if (length > 6 && text[0] == ColorChangeChar)
             {
-                ColorChange cc = ColorList[^1];
-                cc.HasColor = true;
+                ColorChange colorChangeForPrefix = ColorList[^1];
+                colorChangeForPrefix.HasColor = true;
                 try
                 {
-                    cc.Color = Color.FromPacked(StrToInt($"${Copy(_items[i], index: 2, count: 6)}"));
+                    colorChangeForPrefix.Color = Color.FromPacked(StrToInt($"${Copy(_items[i], index: 2, count: 6)}"));
                 }
                 catch (Exception error)
                 {
                     HostLog.FallbackAtCallSite(Logger, error: error);
                 }
 
-                j = 8;
+                byteIndex = 8;
                 start = 7;
             }
 
-            while (j < length)
+            while (byteIndex < length)
             {
-                if (text[j] == 32 || j == length - 1)
+                if (text[byteIndex] == 32 || byteIndex == length - 1)
                 {
-                    string s = Copy(item, index: start + 1, count: j + 1 - start);
-                    int tw = Font.GetTextWidth(s);
-                    if (w + tw > WinWidth)
+                    string segment = Copy(item, index: start + 1, count: byteIndex + 1 - start);
+                    int segmentWidth = Font.GetTextWidth(segment);
+                    if (lineWidth + segmentWidth > WinWidth)
                     {
-                        _ = Lines.Add(s);
-                        ColorChange colorChange2 = new();
-                        ColorList.Add(colorChange2);
-                        w = !NoFrame
-                            ? tw + ImageDraw.Required(_imageLibraryFrame, index: _imageLibraryIndexFrame + 3).Width + _scrollWidth + (BorderWidth * 2)
-                            : tw + (BorderWidth * 2);
+                        _ = Lines.Add(segment);
+                        ColorChange wrappedLineColor = new();
+                        ColorList.Add(wrappedLineColor);
+                        lineWidth = !NoFrame
+                            ? segmentWidth + ImageDraw.Required(_imageLibraryFrame, index: _imageLibraryIndexFrame + 3).Width + _scrollWidth + (BorderWidth * 2)
+                            : segmentWidth + (BorderWidth * 2);
                     }
                     else
                     {
                         int count = Lines.Count;
                         string line = Lines[count - 1];
                         int fLinesCount = Lines.Count;
-                        Lines[fLinesCount - 1] = line + s;
-                        w += tw;
+                        Lines[fLinesCount - 1] = line + segment;
+                        lineWidth += segmentWidth;
                     }
 
-                    start = j + 1;
+                    start = byteIndex + 1;
                 }
 
-                j += 1;
+                byteIndex += 1;
             }
         }
 
@@ -273,9 +273,9 @@ public sealed partial class Memo : Control
             {
                 if (_verticalScrollBar.Position != _topItem)
                 {
-                    int p = _verticalScrollBar.Position;
-                    _topItem = p;
-                    if (Lines.Count < p + _numberVisible)
+                    int scrollPosition = _verticalScrollBar.Position;
+                    _topItem = scrollPosition;
+                    if (Lines.Count < scrollPosition + _numberVisible)
                     {
                         _topItem = Lines.Count - _numberVisible;
                     }
@@ -327,14 +327,14 @@ public sealed partial class Memo : Control
         {
             if (Valid && Visible)
             {
-                RaisePreDraw(surfDesc: lockedSurface);
+                RaisePreDraw(lockedSurface: lockedSurface);
 
                 Font.Color = Color;
                 Rect oldClip = lockedSurface.ClipRectangle;
                 int x;
                 int y;
-                int w;
-                int h;
+                int interiorWidth;
+                int interiorHeight;
                 switch (NoFrame)
                 {
                     case false:
@@ -344,67 +344,67 @@ public sealed partial class Memo : Control
                         LibraryImage topEdge = ImageDraw.Required(_imageLibraryFrame, index: _imageLibraryIndexFrame + 1);
                         LibraryImage bottomEdge = ImageDraw.Required(_imageLibraryFrame, index: _imageLibraryIndexFrame + 6);
                         LibraryImage leftEdge = ImageDraw.Required(_imageLibraryFrame, index: _imageLibraryIndexFrame + 3);
-                        SizedRectangle rectangle2 = new(Window.AbsoluteLeft + WinLeft + leftEdge.Width, Window.AbsoluteTop + WinTop + topEdge.Height, WinWidth - leftEdge.Width - _scrollWidth, WinHeight - topEdge.Height - bottomEdge.Height);
-                        _imageLibraryTexture!.DrawTiled(_imageLibraryIndexTexture, area: rectangle2, ref lockedSurface);
+                        SizedRectangle interiorRectangle = new(Window.AbsoluteLeft + WinLeft + leftEdge.Width, Window.AbsoluteTop + WinTop + topEdge.Height, WinWidth - leftEdge.Width - _scrollWidth, WinHeight - topEdge.Height - bottomEdge.Height);
+                        _imageLibraryTexture!.DrawTiled(_imageLibraryIndexTexture, area: interiorRectangle, ref lockedSurface);
                         x = Window.AbsoluteLeft + WinLeft + leftEdge.Width;
                         y = Window.AbsoluteTop + WinTop + topEdge.Height;
-                        h = WinHeight - topEdge.Height - bottomEdge.Height;
-                        w = WinWidth - leftEdge.Width - _scrollWidth;
+                        interiorHeight = WinHeight - topEdge.Height - bottomEdge.Height;
+                        interiorWidth = WinWidth - leftEdge.Width - _scrollWidth;
                         break;
                     default:
                         x = Window.AbsoluteLeft + WinLeft;
                         y = Window.AbsoluteTop + WinTop;
-                        h = WinHeight;
-                        w = WinWidth - _scrollWidth;
+                        interiorHeight = WinHeight;
+                        interiorWidth = WinWidth - _scrollWidth;
                         break;
                 }
 
-                if (x + w < oldClip.Right)
+                if (x + interiorWidth < oldClip.Right)
                 {
                     Rect clipRectangle = lockedSurface.ClipRectangle;
-                    clipRectangle.Right = x + w;
+                    clipRectangle.Right = x + interiorWidth;
                     lockedSurface.ClipRectangle = clipRectangle;
                 }
 
-                if (y + h < oldClip.Bottom)
+                if (y + interiorHeight < oldClip.Bottom)
                 {
-                    Rect clipRectangle2 = lockedSurface.ClipRectangle;
-                    clipRectangle2.Bottom = y + h;
-                    lockedSurface.ClipRectangle = clipRectangle2;
+                    Rect bottomClipRectangle = lockedSurface.ClipRectangle;
+                    bottomClipRectangle.Bottom = y + interiorHeight;
+                    lockedSurface.ClipRectangle = bottomClipRectangle;
                 }
 
-                for (int i = 0, last = _numberVisible; i <= last; i++)
+                for (int rowIndex = 0, last = _numberVisible; rowIndex <= last; rowIndex++)
                 {
                     int count = Lines.Count;
-                    if (_topItem + i < count)
+                    if (_topItem + rowIndex < count)
                     {
-                        ColorChange cc = ColorList[_topItem + i];
-                        if (cc.HasColor)
+                        ColorChange lineColor = ColorList[_topItem + rowIndex];
+                        if (lineColor.HasColor)
                         {
-                            Font.Color = cc.Color;
+                            Font.Color = lineColor.Color;
                         }
 
                         switch (TextAlign)
                         {
                             case TextAlignment.Left:
-                                string line = Lines[_topItem + i];
-                                Font.SetText(BorderWidth + x, BorderHeight + y + (ItemHeight * i), text: line, lockedSurface);
+                                string line = Lines[_topItem + rowIndex];
+                                Font.SetText(BorderWidth + x, BorderHeight + y + (ItemHeight * rowIndex), text: line, lockedSurface);
                                 break;
                             case TextAlignment.Right:
-                                string line2 = Lines[_topItem + i];
-                                int textWidth = Font.GetTextWidth(line2);
-                                string line3 = Lines[_topItem + i];
-                                Font.SetText(x + w - BorderWidth - textWidth, BorderHeight + y + (ItemHeight * i), text: line3, lockedSurface);
+                                string rightLineForWidth = Lines[_topItem + rowIndex];
+                                int textWidth = Font.GetTextWidth(rightLineForWidth);
+                                string rightLineText = Lines[_topItem + rowIndex];
+                                Font.SetText(x + interiorWidth - BorderWidth - textWidth, BorderHeight + y + (ItemHeight * rowIndex), text: rightLineText, lockedSurface);
                                 break;
                             case TextAlignment.Center:
                             default:
-                                string line4 = Lines[_topItem + i];
-                                int fontTextWidth = Font.GetTextWidth(line4);
-                                string line5 = Lines[_topItem + i];
-                                Font.SetText(x + (w / 2) - (fontTextWidth / 2), BorderHeight + y + (ItemHeight * i), text: line5, lockedSurface);
+                                string centerLineForWidth = Lines[_topItem + rowIndex];
+                                int fontTextWidth = Font.GetTextWidth(centerLineForWidth);
+                                string centerLineText = Lines[_topItem + rowIndex];
+                                Font.SetText(x + (interiorWidth / 2) - (fontTextWidth / 2), BorderHeight + y + (ItemHeight * rowIndex), text: centerLineText, lockedSurface);
                                 break;
                         }
-                        _itemRectangle = new Rect(x, y + (ItemHeight * i), x + w, y + ((i + 1) * ItemHeight));
+                        _itemRectangle = new Rect(x, y + (ItemHeight * rowIndex), x + interiorWidth, y + ((rowIndex + 1) * ItemHeight));
                         if (_itemRectangle.Bottom > lockedSurface.ClipRectangle.Bottom)
                         {
                             _itemRectangle.Bottom = lockedSurface.ClipRectangle.Bottom;
@@ -429,7 +429,7 @@ public sealed partial class Memo : Control
                     Font.SetText(BorderWidth + x + textWidth, BorderHeight + y + ((_currentLine - _topItem) * ItemHeight), text: Cp1252.Text(CursorChar), lockedSurface);
                 }
 
-                RaiseDraw(surfDesc: lockedSurface);
+                RaiseDraw(lockedSurface: lockedSurface);
             }
         }
         catch (Exception error)
@@ -454,11 +454,11 @@ public sealed partial class Memo : Control
     }
 
     // AoWMemo.pas:610
-    public override void CheckMouseMove(ShiftStates shift, int X, int Y)
+    public override void CheckMouseMove(ShiftStates shift, int x, int y)
     {
-        base.CheckMouseMove(shift, X, Y);
+        base.CheckMouseMove(shift, x, y);
         Handled = false;
-        if (Visible && X > Window.AbsoluteLeft + WinLeft - 1 && X < Window.AbsoluteLeft + WinLeft + WinWidth - _scrollWidth && Y > Window.AbsoluteTop + WinTop - 1 && Y < Window.AbsoluteTop + WinTop + WinHeight)
+        if (Visible && x > Window.AbsoluteLeft + WinLeft - 1 && x < Window.AbsoluteLeft + WinLeft + WinWidth - _scrollWidth && y > Window.AbsoluteTop + WinTop - 1 && y < Window.AbsoluteTop + WinTop + WinHeight)
         {
             Handled = true;
             if (Editable)
@@ -466,7 +466,7 @@ public sealed partial class Memo : Control
                 Window.Cursor = -4;
             }
 
-            RaiseMouseMove(shift, X, Y);
+            RaiseMouseMove(shift, x, y);
         }
     }
 
@@ -486,8 +486,8 @@ public sealed partial class Memo : Control
                     {
                         string itemLength = _items[_realLine];
                         string item = _items[_realLine];
-                        string item2 = _items[_realLine];
-                        _items[_realLine] = Copy(item2, index: 1, count: _realColumn - 1) + Copy(item, index: _realColumn + 1, count: itemLength.Length - _realColumn + 1);
+                        string lineText = _items[_realLine];
+                        _items[_realLine] = Copy(lineText, index: 1, count: _realColumn - 1) + Copy(item, index: _realColumn + 1, count: itemLength.Length - _realColumn + 1);
                         _realColumn -= 1;
                         changed = true;
                     }
@@ -497,8 +497,8 @@ public sealed partial class Memo : Control
                         {
                             _realColumn = _items[_realLine - 1].Length;
                             string item = _items[_realLine - 1];
-                            string item2 = _items[_realLine];
-                            _items[_realLine - 1] = item + item2;
+                            string lineText = _items[_realLine];
+                            _items[_realLine - 1] = item + lineText;
                             _items.Delete(_realLine);
                             _realLine -= 1;
                             changed = true;
@@ -511,8 +511,8 @@ public sealed partial class Memo : Control
                         string itemLength = _items[_realLine];
                         string item = _items[_realLine];
                         _items.Insert(_realLine + 1, value: Copy(item, index: _realColumn + 1, count: itemLength.Length));
-                        string item2 = _items[_realLine];
-                        _items[_realLine] = Copy(item2, index: 1, count: _realColumn);
+                        string lineText = _items[_realLine];
+                        _items[_realLine] = Copy(lineText, index: 1, count: _realColumn);
                     }
 
                     _realColumn = 0;
@@ -525,11 +525,11 @@ public sealed partial class Memo : Control
                     break;
                 default:
                     {
-                        int c = key;
+                        int characterCode = key;
                         string itemLength = _items[_realLine];
                         string item = _items[_realLine];
-                        string item2 = _items[_realLine];
-                        _items[_realLine] = Copy(item2, index: 1, count: _realColumn) + Cp1252.Text((byte)c) + Copy(item, index: _realColumn + 1, count: itemLength.Length - _realColumn);
+                        string lineText = _items[_realLine];
+                        _items[_realLine] = Copy(lineText, index: 1, count: _realColumn) + Cp1252.Text((byte)characterCode) + Copy(item, index: _realColumn + 1, count: itemLength.Length - _realColumn);
                         _realColumn += 1;
                         changed = true;
                     }
@@ -658,8 +658,8 @@ public sealed partial class Memo : Control
                     {
                         string itemLength = _items[_realLine];
                         string item = _items[_realLine];
-                        string item2 = _items[_realLine];
-                        _items[_realLine] = Copy(item2, index: 1, count: _realColumn) + Copy(item, index: _realColumn + 2, count: itemLength.Length - _realColumn);
+                        string lineText = _items[_realLine];
+                        _items[_realLine] = Copy(lineText, index: 1, count: _realColumn) + Copy(item, index: _realColumn + 2, count: itemLength.Length - _realColumn);
                         changed = true;
                     }
                     else
@@ -667,8 +667,8 @@ public sealed partial class Memo : Control
                         if (_items.Count - 1 > _realLine)
                         {
                             string item = _items[_realLine];
-                            string item2 = _items[_realLine + 1];
-                            _items[_realLine] = item + item2;
+                            string lineText = _items[_realLine + 1];
+                            _items[_realLine] = item + lineText;
                             _items.Delete(_realLine + 1);
                             changed = true;
                         }
@@ -730,8 +730,8 @@ public sealed partial class Memo : Control
         {
             string valueValue = value[i];
             _ = Lines.Add(valueValue);
-            string valueValue2 = value[i];
-            _ = _items.Add(valueValue2);
+            string itemText = value[i];
+            _ = _items.Add(itemText);
         }
 
         if (Lines.Count < _numberVisible)
@@ -797,10 +797,10 @@ public sealed partial class Memo : Control
         int length = _items[0].Length;
         _realColumn = 0;
         _realLine = 0;
-        int i = 0;
-        while (i < _currentLine)
+        int lineIndex = 0;
+        while (lineIndex < _currentLine)
         {
-            string line = Lines[i];
+            string line = Lines[lineIndex];
             _realColumn += line.Length;
             if (_realColumn >= length)
             {
@@ -809,7 +809,7 @@ public sealed partial class Memo : Control
                 length = _items[_realLine].Length;
             }
 
-            i += 1;
+            lineIndex += 1;
         }
 
         _realColumn += _currentColumn;

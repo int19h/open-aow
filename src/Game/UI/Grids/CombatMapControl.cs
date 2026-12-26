@@ -83,7 +83,7 @@ public sealed class CombatMapControl : Component
         {
             _engine.HexSpriteMapLoaded -= engine_HexSpriteMapLoaded;
             _engine.HexSpriteMapClosing -= engine_HexSpriteMapClosing;
-            ReleaseHsm();
+            ReleaseHexSpriteMap();
         }
 
         base.Dispose();
@@ -108,14 +108,14 @@ public sealed class CombatMapControl : Component
     // of the relays on the event log and the player events. The port remembers what it linked,
     // linking it again changes nothing, and the end of the battle releases the links (issue 326,
     // the at-most-one-handler check).
-    public void LinkToHsm(CombatMap combat, StrategicMap world)
+    public void LinkToHexSpriteMap(CombatMap combat, StrategicMap world)
     {
         if (_linkedCombatMap == combat && _linkedWorld == world)
         {
             return;
         }
 
-        ReleaseHsm();
+        ReleaseHexSpriteMap();
         _linkedCombatMap = combat;
         _linkedWorld = world;
         _linkedPlayers = [.. Enumerable.Range(0, world.Players.Count).Select(world.Players.GetPlayers)];
@@ -143,7 +143,7 @@ public sealed class CombatMapControl : Component
     }
 
     // CMapCtrl.pas:154
-    public void ReleaseHsm()
+    public void ReleaseHexSpriteMap()
     {
         if (_linkedCombatMap is not CombatMap combat || _linkedWorld is not StrategicMap world)
         {
@@ -179,14 +179,14 @@ public sealed class CombatMapControl : Component
 
     // AoWHSMap.PAS:2891. The end of a battle raises CombatMapDestroyed before the combat map goes,
     // and the control releases its links there.
-    private void world_CombatMapDestroyed(object? sender, EventArgs e) => ReleaseHsm();
+    private void world_CombatMapDestroyed(object? sender, EventArgs e) => ReleaseHexSpriteMap();
 
     // CMapCtrl.pas:180
     public void engine_HexSpriteMapLoaded(object? sender, GameMapEventArgs e)
     {
         if (e.Map.EngineClass.ClassId == CombatMap.ClassId)
         {
-            LinkToHsm((CombatMap)e.Map, world: e.Map.GetEngine().StrategicMap);
+            LinkToHexSpriteMap((CombatMap)e.Map, world: e.Map.GetEngine().StrategicMap);
             HexSpriteMapLoaded?.Invoke(this, e: EventArgs.Empty);
         }
     }
@@ -198,7 +198,7 @@ public sealed class CombatMapControl : Component
         {
             HexSpriteMapClosing?.Invoke(this, e: EventArgs.Empty);
 
-            ReleaseHsm();
+            ReleaseHexSpriteMap();
         }
     }
 
@@ -443,11 +443,11 @@ public sealed class CombatMapControl : Component
         }
     }
 
-    public delegate void SelectHSEvent(HexSprite? HS);
-    public delegate void SelectCombatUnitEvent(TacticalBattleUnitHexSprite? HS);
-    public delegate void PlayerChangedEvent(sbyte Player);
-    public delegate void ShowMessageEvent(in ShowMessageInfo Info);
-    public delegate void TurnChangedEvent(int Turn);
-    public delegate void MapChangedEvent(in MapChangedInfo ChangedArea);
-    public delegate void ActivateCombatAbilityEvent(AbilityActivation AAI);
+    public delegate void SelectHSEvent(HexSprite? hexSprite);
+    public delegate void SelectCombatUnitEvent(TacticalBattleUnitHexSprite? hexSprite);
+    public delegate void PlayerChangedEvent(sbyte playerNumber);
+    public delegate void ShowMessageEvent(in ShowMessageInfo message);
+    public delegate void TurnChangedEvent(int turnNumber);
+    public delegate void MapChangedEvent(in MapChangedInfo changedArea);
+    public delegate void ActivateCombatAbilityEvent(AbilityActivation abilityActivation);
 }

@@ -8,9 +8,9 @@ public sealed partial class Memo
     // A memo with CaptureInput clear still takes the wheel. The world map intro text is one of those.
     public override bool WantsMouseWheel => Visible;
 
-    public override bool CheckMouseWheel(int steps, ShiftStates shift, int X, int Y)
+    public override bool CheckMouseWheel(int steps, ShiftStates shift, int x, int y)
     {
-        if (steps == 0 || !ContainsPoint(X, Y))
+        if (steps == 0 || !ContainsPoint(x, y))
         {
             return false;
         }
@@ -25,6 +25,6 @@ public sealed partial class Memo
         return true;
     }
 
-    public override int WheelStepHeight(int X, int Y)
-        => ContainsPoint(X, Y) && (WheelScrollBar ?? _verticalScrollBar) is { } bar && bar.HasWheelRange() ? ItemHeight * bar.SmallChange : 0;
+    public override int WheelStepHeight(int x, int y)
+        => ContainsPoint(x, y) && (WheelScrollBar ?? _verticalScrollBar) is { } bar && bar.HasWheelRange() ? ItemHeight * bar.SmallChange : 0;
 }

@@ -17,23 +17,23 @@ public sealed partial class WindowManager
         return true;
     }
 
-    public override int WheelStepHeight(int X, int Y) => WindowUnder(X, Y)?.WheelStepHeight(X, Y) ?? 0;
+    public override int WheelStepHeight(int x, int y) => WindowUnder(x, y)?.WheelStepHeight(x, y) ?? 0;
 
     /// <summary>The topmost visible window at the point, or null where there is none or a modal window keeps the pointer.</summary>
     public UIComponent? WindowUnder(int x, int y)
     {
         for (int i = Children.Count - 1; i >= 0; i--)
         {
-            UIComponent? c = Children[i];
+            UIComponent? child = Children[i];
             // No slot of the child list is empty.
-            if (c!.Priority < _overlayPriority || !c.Visible)
+            if (child!.Priority < _overlayPriority || !child.Visible)
             {
                 continue;
             }
 
-            if (!c.ContainsPoint(x, y))
+            if (!child.ContainsPoint(x, y))
             {
-                if (c is WindowControl { Modal: true })
+                if (child is WindowControl { Modal: true })
                 {
                     return null;
                 }
@@ -41,7 +41,7 @@ public sealed partial class WindowManager
                 continue;
             }
 
-            return c;
+            return child;
         }
 
         return null;

@@ -98,10 +98,10 @@ public sealed partial class Gauge(Component owner) : Control(owner)
         {
             if (Valid && Visible)
             {
-                RaisePreDraw(surfDesc: lockedSurface);
+                RaisePreDraw(lockedSurface: lockedSurface);
 
                 Rect oldClip = lockedSurface.ClipRectangle;
-                int p;
+                int filledWidth;
                 switch (_style)
                 {
                     case GaugeType.Normal:
@@ -109,43 +109,43 @@ public sealed partial class Gauge(Component owner) : Control(owner)
                         LibraryImage rightEdge = ImageDraw.Required(_imageLibraryFrame, index: ImageLibraryIndexFrame + 4);
                         LibraryImage topEdge = ImageDraw.Required(_imageLibraryFrame, index: ImageLibraryIndexFrame + 1);
                         LibraryImage bottomEdge = ImageDraw.Required(_imageLibraryFrame, index: ImageLibraryIndexFrame + 6);
-                        p = (WinWidth - leftEdge.Width - rightEdge.Width) * _position / (Max - Min);
+                        filledWidth = (WinWidth - leftEdge.Width - rightEdge.Width) * _position / (Max - Min);
                         SizedRectangle rectangle = new(Window.AbsoluteLeft + WinLeft, Window.AbsoluteTop + WinTop, WinWidth, WinHeight);
                         // Validate accepts the control, and picks its style, by the libraries that it has.
                         _imageLibraryFrame!.DrawFrame(ImageLibraryIndexFrame, area: rectangle, ref lockedSurface);
-                        if (Window.AbsoluteLeft + p + WinLeft + leftEdge.Width > lockedSurface.ClipRectangle.Left)
+                        if (Window.AbsoluteLeft + filledWidth + WinLeft + leftEdge.Width > lockedSurface.ClipRectangle.Left)
                         {
                             Rect clipRectangle = lockedSurface.ClipRectangle;
-                            clipRectangle.Left = Window.AbsoluteLeft + p + WinLeft + leftEdge.Width;
+                            clipRectangle.Left = Window.AbsoluteLeft + filledWidth + WinLeft + leftEdge.Width;
                             lockedSurface.ClipRectangle = clipRectangle;
                         }
 
-                        SizedRectangle rectangle2 = new(Window.AbsoluteLeft + WinLeft + leftEdge.Width, Window.AbsoluteTop + WinTop + topEdge.Height, WinWidth - leftEdge.Width - rightEdge.Width, WinHeight - topEdge.Height - bottomEdge.Height);
-                        _imageLibraryTextureNormal!.DrawTiled(_imageLibraryIndexTNormal, area: rectangle2, ref lockedSurface);
+                        SizedRectangle normalTrackRectangle = new(Window.AbsoluteLeft + WinLeft + leftEdge.Width, Window.AbsoluteTop + WinTop + topEdge.Height, WinWidth - leftEdge.Width - rightEdge.Width, WinHeight - topEdge.Height - bottomEdge.Height);
+                        _imageLibraryTextureNormal!.DrawTiled(_imageLibraryIndexTNormal, area: normalTrackRectangle, ref lockedSurface);
                         lockedSurface.ClipRectangle = oldClip;
-                        SizedRectangle rectangle3 = new(Window.AbsoluteLeft + WinLeft + leftEdge.Width, Window.AbsoluteTop + WinTop + topEdge.Height, p, WinHeight - topEdge.Height - bottomEdge.Height);
-                        _imageLibraryTextureSelected!.DrawTiled(_imageLibraryIndexTSelected, area: rectangle3, ref lockedSurface);
+                        SizedRectangle normalFillRectangle = new(Window.AbsoluteLeft + WinLeft + leftEdge.Width, Window.AbsoluteTop + WinTop + topEdge.Height, filledWidth, WinHeight - topEdge.Height - bottomEdge.Height);
+                        _imageLibraryTextureSelected!.DrawTiled(_imageLibraryIndexTSelected, area: normalFillRectangle, ref lockedSurface);
                         break;
                     case GaugeType.Borderless:
-                        p = _position * WinWidth / (Max - Min);
-                        if (Window.AbsoluteLeft + p + WinLeft > lockedSurface.ClipRectangle.Left)
+                        filledWidth = _position * WinWidth / (Max - Min);
+                        if (Window.AbsoluteLeft + filledWidth + WinLeft > lockedSurface.ClipRectangle.Left)
                         {
-                            Rect clipRectangle2 = lockedSurface.ClipRectangle;
-                            clipRectangle2.Left = Window.AbsoluteLeft + p + WinLeft;
-                            lockedSurface.ClipRectangle = clipRectangle2;
+                            Rect borderlessClipRectangle = lockedSurface.ClipRectangle;
+                            borderlessClipRectangle.Left = Window.AbsoluteLeft + filledWidth + WinLeft;
+                            lockedSurface.ClipRectangle = borderlessClipRectangle;
                         }
 
-                        SizedRectangle rectangle4 = new(Window.AbsoluteLeft + p + WinLeft, Window.AbsoluteTop + WinTop, WinWidth - p, WinHeight);
-                        _imageLibraryTextureNormal!.DrawTiled(_imageLibraryIndexTNormal, area: rectangle4, ref lockedSurface);
+                        SizedRectangle borderlessRemainderRectangle = new(Window.AbsoluteLeft + filledWidth + WinLeft, Window.AbsoluteTop + WinTop, WinWidth - filledWidth, WinHeight);
+                        _imageLibraryTextureNormal!.DrawTiled(_imageLibraryIndexTNormal, area: borderlessRemainderRectangle, ref lockedSurface);
                         lockedSurface.ClipRectangle = oldClip;
-                        SizedRectangle rectangle5 = new(Window.AbsoluteLeft + WinLeft, Window.AbsoluteTop + WinTop, p, WinHeight);
-                        _imageLibraryTextureSelected!.DrawTiled(_imageLibraryIndexTSelected, area: rectangle5, ref lockedSurface);
+                        SizedRectangle borderlessFillRectangle = new(Window.AbsoluteLeft + WinLeft, Window.AbsoluteTop + WinTop, filledWidth, WinHeight);
+                        _imageLibraryTextureSelected!.DrawTiled(_imageLibraryIndexTSelected, area: borderlessFillRectangle, ref lockedSurface);
                         break;
                     default:
                         break;
                 }
 
-                RaiseDraw(surfDesc: lockedSurface);
+                RaiseDraw(lockedSurface: lockedSurface);
             }
         }
         catch (Exception error)
@@ -170,24 +170,24 @@ public sealed partial class Gauge(Component owner) : Control(owner)
     }
 
     // AOWGauge.pas:250
-    public override void CheckMouseUp(MouseButton button, ShiftStates shift, int X, int Y)
+    public override void CheckMouseUp(MouseButton button, ShiftStates shift, int x, int y)
     {
         Handled = false;
-        if (X > Window.AbsoluteLeft + WinLeft - 1 && X < Window.AbsoluteLeft + WinLeft + WinWidth && Y > Window.AbsoluteTop + WinTop - 1 && Y < Window.AbsoluteTop + WinTop + WinHeight)
+        if (x > Window.AbsoluteLeft + WinLeft - 1 && x < Window.AbsoluteLeft + WinLeft + WinWidth && y > Window.AbsoluteTop + WinTop - 1 && y < Window.AbsoluteTop + WinTop + WinHeight)
         {
             Handled = true;
-            RaiseMouseUp(button, shift, X, Y);
+            RaiseMouseUp(button, shift, x, y);
         }
     }
 
     // AOWGauge.pas:262
-    public override void CheckMouseMove(ShiftStates shift, int X, int Y)
+    public override void CheckMouseMove(ShiftStates shift, int x, int y)
     {
         Handled = false;
-        if (X > Window.AbsoluteLeft + WinLeft - 1 && X < Window.AbsoluteLeft + WinLeft + WinWidth && Y > Window.AbsoluteTop + WinTop - 1 && Y < Window.AbsoluteTop + WinTop + WinHeight)
+        if (x > Window.AbsoluteLeft + WinLeft - 1 && x < Window.AbsoluteLeft + WinLeft + WinWidth && y > Window.AbsoluteTop + WinTop - 1 && y < Window.AbsoluteTop + WinTop + WinHeight)
         {
             Handled = true;
-            RaiseMouseMove(shift, X, Y);
+            RaiseMouseMove(shift, x, y);
         }
     }
 

@@ -103,12 +103,12 @@ public sealed partial class PlayerInfoWindow(UIContext ui) : UIModule(ui)
         object? objectValue = EventList.Items.Objects[drawItem];
         StrategicMap strategicMap = UI.Engine.StrategicMap;
         int leftIcon = strategicMap.Players.GetPlayers(strategicMap.SeatedPlayer).EventLogbook[ObjectToInt(objectValue)].LeftIcon;
-        object? objectValue2 = EventList.Items.Objects[drawItem];
+        object? middleEventObject = EventList.Items.Objects[drawItem];
         StrategicMap engineStrategicMap = UI.Engine.StrategicMap;
-        int middleIcon = engineStrategicMap.Players.GetPlayers(engineStrategicMap.SeatedPlayer).EventLogbook[ObjectToInt(objectValue2)].MiddleIcon;
-        object? objectValue3 = EventList.Items.Objects[drawItem];
+        int middleIcon = engineStrategicMap.Players.GetPlayers(engineStrategicMap.SeatedPlayer).EventLogbook[ObjectToInt(middleEventObject)].MiddleIcon;
+        object? rightEventObject = EventList.Items.Objects[drawItem];
         StrategicMap getPlayersStrategicMap = UI.Engine.StrategicMap;
-        int rightIcon = getPlayersStrategicMap.Players.GetPlayers(getPlayersStrategicMap.SeatedPlayer).EventLogbook[ObjectToInt(objectValue3)].RightIcon;
+        int rightIcon = getPlayersStrategicMap.Players.GetPlayers(getPlayersStrategicMap.SeatedPlayer).EventLogbook[ObjectToInt(rightEventObject)].RightIcon;
         if (leftIcon > -1)
         {
             if (middleIcon == -1)
@@ -141,7 +141,7 @@ public sealed partial class PlayerInfoWindow(UIContext ui) : UIModule(ui)
     }
 
     // AoWPInfoWin.pas:109
-    public void EventListMouseDown(MouseButton button, ShiftStates shift, int X, int Y)
+    public void EventListMouseDown(MouseButton button, ShiftStates shift, int x, int y)
     {
         if (EventList.Selected > -1 && button == MouseButton.Right)
         {
@@ -158,11 +158,11 @@ public sealed partial class PlayerInfoWindow(UIContext ui) : UIModule(ui)
         StrategicMap strategicMap = UI.Engine.StrategicMap;
         if (strategicMap.Players.GetPlayers(strategicMap.SeatedPlayer).Leader is not null)
         {
-            strategicMap.Players.GetPlayers(strategicMap.SeatedPlayer).GetLeaderLocation(out int x, out int y, out int l);
+            strategicMap.Players.GetPlayers(strategicMap.SeatedPlayer).GetLeaderLocation(out int x, out int y, L: out int mapLevel);
             if (x > -1)
             {
-                strategicMap.CenterViewTo(x, y, l);
-                UI.Engine.StrategicMap.PlayCenterAnimation(x, y, l);
+                strategicMap.CenterViewTo(x, y, mapLevel);
+                UI.Engine.StrategicMap.PlayCenterAnimation(x, y, L: mapLevel);
             }
         }
     }
@@ -176,13 +176,13 @@ public sealed partial class PlayerInfoWindow(UIContext ui) : UIModule(ui)
         StrategicMap strategicMap = UI.Engine.StrategicMap;
         if (PlayerIdExtensions.ToOriginal(strategicMap.SeatedPlayer) > -1)
         {
-            Rect r = new(FaceFrame.AbsoluteLeft + 3, FaceFrame.AbsoluteTop + 3, FaceFrame.AbsoluteLeft + FaceFrame.WinWidth - 3, FaceFrame.AbsoluteTop + FaceFrame.WinHeight - 3);
-            strategicMap.Players.GetPlayers(strategicMap.SeatedPlayer).GetFace()?.ShowStretched(r, lockedSurface);
+            Rect faceRectangle = new(FaceFrame.AbsoluteLeft + 3, FaceFrame.AbsoluteTop + 3, FaceFrame.AbsoluteLeft + FaceFrame.WinWidth - 3, FaceFrame.AbsoluteTop + FaceFrame.WinHeight - 3);
+            strategicMap.Players.GetPlayers(strategicMap.SeatedPlayer).GetFace()?.ShowStretched(faceRectangle, lockedSurface);
         }
     }
 
     // AoWPInfoWin.pas:149
-    public void FaceFrMouseDown(MouseButton button, ShiftStates shift, int X, int Y)
+    public void FaceFrMouseDown(MouseButton button, ShiftStates shift, int mouseX, int mouseY)
     {
         StrategicMap strategicMap = UI.Engine.StrategicMap;
         if (strategicMap.Players.GetPlayers(strategicMap.SeatedPlayer).Leader is not null)

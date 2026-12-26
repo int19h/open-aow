@@ -8,11 +8,11 @@ internal static class HeldRow
 {
     internal static int IndexOf(DelphiStringList items, Func<object?, bool> holds)
     {
-        for (int i = 0; i < items.Count; i++)
+        for (int index = 0; index < items.Count; index++)
         {
-            if (holds(items.Objects[i]))
+            if (holds(items.Objects[index]))
             {
-                return i;
+                return index;
             }
         }
 

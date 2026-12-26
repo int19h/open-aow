@@ -165,11 +165,11 @@ public sealed partial class VideoDialog
             return 0;
         }
 
-        for (int i = 0; i < _displayModes.Count; i++)
+        for (int modeIndex = 0; modeIndex < _displayModes.Count; modeIndex++)
         {
-            if (_displayModes.Items[i].Width == form.Display.BackSurfaceWidth && _displayModes.Items[i].Height == form.Display.BackSurfaceHeight)
+            if (_displayModes.Items[modeIndex].Width == form.Display.BackSurfaceWidth && _displayModes.Items[modeIndex].Height == form.Display.BackSurfaceHeight)
             {
-                return i + 1;
+                return modeIndex + 1;
             }
         }
 

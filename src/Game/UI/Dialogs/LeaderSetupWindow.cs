@@ -121,10 +121,10 @@ public sealed partial class LeaderSetupWindow(UIContext ui) : UIModule(ui)
             RaceComboBox.Items.Clear();
             for (int i = 0, last = Setup.Items.Count - 1; i <= last; i++)
             {
-                int item = Setup.Items[i];
-                string raceNames = UI.Engine.TranslateResourceString(GameTables.RaceNames[item]);
-                int item2 = Setup.Items[i];
-                _ = RaceComboBox.Items.AddObject(raceNames, item: IntToObject(item2));
+                int raceIndex = Setup.Items[i];
+                string raceNames = UI.Engine.TranslateResourceString(GameTables.RaceNames[raceIndex]);
+                int raceIndexForRow = Setup.Items[i];
+                _ = RaceComboBox.Items.AddObject(raceNames, item: IntToObject(raceIndexForRow));
             }
 
             int indexOf = Setup.Items.IndexOf(Setup.OriginalLeader.Race);
@@ -313,15 +313,15 @@ public sealed partial class LeaderSetupWindow(UIContext ui) : UIModule(ui)
         AvailableAbilitiesCostList.Items.Clear();
         foreach (CatalogSlot<Ability?> abilityRow in CatalogSequence.Forward(UI.Engine.GamePack.AbilityControl.Abilities))
         {
-            int i = abilityRow.Slot;
+            int abilityIndex = abilityRow.Slot;
             GamePack gamePack = UI.Engine.GamePack;
-            if (gamePack.AbilityControl.FindAbility(AbilityId.FromInt32(i)) is not null && (gamePack.AbilityControl[AbilityId.FromInt32(i)].SelectionTypes & (AbilitySelectionTypes.CustomizeLeader | AbilitySelectionTypes.HeroUpgrade)) != AbilitySelectionTypes.None)
+            if (gamePack.AbilityControl.FindAbility(AbilityId.FromInt32(abilityIndex)) is not null && (gamePack.AbilityControl[AbilityId.FromInt32(abilityIndex)].SelectionTypes & (AbilitySelectionTypes.CustomizeLeader | AbilitySelectionTypes.HeroUpgrade)) != AbilitySelectionTypes.None)
             {
-                if (gamePack.AbilityControl[AbilityId.FromInt32(i)].CanExpand(Leader))
+                if (gamePack.AbilityControl[AbilityId.FromInt32(abilityIndex)].CanExpand(Leader))
                 {
-                    string expandName = gamePack.AbilityControl[AbilityId.FromInt32(i)].ExpandName(Leader);
-                    _ = AvailableAbilitiesList.Items.AddObject(expandName, item: IntToObject(i));
-                    int expandCost = UI.Engine.GamePack.AbilityControl[AbilityId.FromInt32(i)].ExpandCost(Leader);
+                    string expandName = gamePack.AbilityControl[AbilityId.FromInt32(abilityIndex)].ExpandName(Leader);
+                    _ = AvailableAbilitiesList.Items.AddObject(expandName, item: IntToObject(abilityIndex));
+                    int expandCost = UI.Engine.GamePack.AbilityControl[AbilityId.FromInt32(abilityIndex)].ExpandCost(Leader);
                     _ = AvailableAbilitiesCostList.Items.Add(expandCost.ToString(CultureInfo.InvariantCulture));
                 }
             }
@@ -329,15 +329,15 @@ public sealed partial class LeaderSetupWindow(UIContext ui) : UIModule(ui)
 
         SelectedAbilitiesList.Items.Clear();
         SelectedAbilitiesCostList.Items.Clear();
-        for (int i = 0, last = Leader.OwnAbilityCount - 1; i <= last; i++)
+        for (int abilityIndex = 0, last = Leader.OwnAbilityCount - 1; abilityIndex <= last; abilityIndex++)
         {
             GamePack engineGamePack = UI.Engine.GamePack;
-            Ability? ability = engineGamePack.AbilityControl[AbilityId.FromInt32(i)];
-            if (Leader.GetAbilitySetAt(AbilityId.FromInt32(i)) && (Leader.HeroResource.Abilities.GetAbilitySetAt(AbilityId.FromInt32(i)) || (ability.SelectionTypes & (AbilitySelectionTypes.CustomizeLeader | AbilitySelectionTypes.HeroUpgrade)) != AbilitySelectionTypes.None))
+            Ability? ability = engineGamePack.AbilityControl[AbilityId.FromInt32(abilityIndex)];
+            if (Leader.GetAbilitySetAt(AbilityId.FromInt32(abilityIndex)) && (Leader.HeroResource.Abilities.GetAbilitySetAt(AbilityId.FromInt32(abilityIndex)) || (ability.SelectionTypes & (AbilitySelectionTypes.CustomizeLeader | AbilitySelectionTypes.HeroUpgrade)) != AbilitySelectionTypes.None))
             {
-                string name = engineGamePack.AbilityControl[AbilityId.FromInt32(i)].GetName(Leader);
+                string name = engineGamePack.AbilityControl[AbilityId.FromInt32(abilityIndex)].GetName(Leader);
                 string cost;
-                if (Leader.HeroResource.Abilities.GetAbilitySetAt(AbilityId.FromInt32(i)) && Leader.HeroResource.Abilities.GetOwnAbilityLevel(AbilityId.FromInt32(i)) == Leader.GetAbilityLevel(AbilityId.FromInt32(i)))
+                if (Leader.HeroResource.Abilities.GetAbilitySetAt(AbilityId.FromInt32(abilityIndex)) && Leader.HeroResource.Abilities.GetOwnAbilityLevel(AbilityId.FromInt32(abilityIndex)) == Leader.GetAbilityLevel(AbilityId.FromInt32(abilityIndex)))
                 {
                     name = $"{name} ({UI.Engine.TranslateResourceString(GameText.FixedText)})";
                     cost = "-";
@@ -348,7 +348,7 @@ public sealed partial class LeaderSetupWindow(UIContext ui) : UIModule(ui)
                 }
 
                 _ = SelectedAbilitiesCostList.Items.Add(cost);
-                _ = SelectedAbilitiesList.Items.AddObject(name, item: IntToObject(i));
+                _ = SelectedAbilitiesList.Items.AddObject(name, item: IntToObject(abilityIndex));
             }
         }
 
@@ -453,10 +453,10 @@ public sealed partial class LeaderSetupWindow(UIContext ui) : UIModule(ui)
     // AoWLeaderSetup.pas:943
     public void UpdateSpheres()
     {
-        for (int i = 0; i <= 6; i++)
+        for (int sphereIndex = 0; sphereIndex <= 6; sphereIndex++)
         {
             // The loop runs over the seven buttons, so the last arm is index 6.
-            Button button = i switch
+            Button button = sphereIndex switch
             {
                 0 => SelectedSphere1Button,
                 1 => SelectedSphere2Button,
@@ -466,10 +466,10 @@ public sealed partial class LeaderSetupWindow(UIContext ui) : UIModule(ui)
                 5 => SelectedSphere6Button,
                 _ => SelectedSphere7Button,
             };
-            if (i < Leader.SphereCount)
+            if (sphereIndex < Leader.SphereCount)
             {
                 button.Visible = true;
-                switch ((int)Leader.GetSpheres(i) & 0b0111_1111)
+                switch ((int)Leader.GetSpheres(sphereIndex) & 0b0111_1111)
                 {
                     case 1:
                         button.ImageLibraryIndexDown = 28;
@@ -510,7 +510,7 @@ public sealed partial class LeaderSetupWindow(UIContext ui) : UIModule(ui)
                 button.Visible = false;
             }
 
-            if (i < _fixedSpheres)
+            if (sphereIndex < _fixedSpheres)
             {
                 button.CaptureInput = false;
                 button.ImageLibraryIndexUp++;
@@ -657,14 +657,14 @@ public sealed partial class LeaderSetupWindow(UIContext ui) : UIModule(ui)
         }
 
         Frame image = sender;
-        Rect r = new(Phase1Panel.AbsoluteLeft + image.WinLeft + 2, Phase1Panel.AbsoluteTop + image.WinTop, Phase1Panel.AbsoluteLeft + image.WinLeft + image.WinWidth - 2, Phase1Panel.AbsoluteTop + image.WinTop + image.WinHeight - 2);
+        Rect faceRectangle = new(Phase1Panel.AbsoluteLeft + image.WinLeft + 2, Phase1Panel.AbsoluteTop + image.WinTop, Phase1Panel.AbsoluteLeft + image.WinLeft + image.WinWidth - 2, Phase1Panel.AbsoluteTop + image.WinTop + image.WinHeight - 2);
 
         if (setup.OriginalLeader.GetFace() is not null)
         {
             // The index is a face of the list.
             FaceResource face = UI.Engine.GamePack.FaceResources.GetFaceResource(index)!;
             _ = face.AddRef();
-            face.FaceImage?.ShowStretched(r, lockedSurface);
+            face.FaceImage?.ShowStretched(faceRectangle, lockedSurface);
             _ = face.Release();
         }
     }
@@ -795,9 +795,9 @@ public sealed partial class LeaderSetupWindow(UIContext ui) : UIModule(ui)
         if (_phase > 1)
         {
             Frame frame = sender;
-            Rect r = new(LeaderMainPanel.AbsoluteLeft + frame.WinLeft + 2, LeaderMainPanel.AbsoluteTop + frame.WinTop, LeaderMainPanel.AbsoluteLeft + frame.WinLeft + frame.WinWidth - 2, LeaderMainPanel.AbsoluteTop + frame.WinTop + frame.WinHeight - 2);
+            Rect faceRectangle = new(LeaderMainPanel.AbsoluteLeft + frame.WinLeft + 2, LeaderMainPanel.AbsoluteTop + frame.WinTop, LeaderMainPanel.AbsoluteLeft + frame.WinLeft + frame.WinWidth - 2, LeaderMainPanel.AbsoluteTop + frame.WinTop + frame.WinHeight - 2);
 
-            setup.OriginalLeader.GetFace()?.ShowStretched(r, lockedSurface);
+            setup.OriginalLeader.GetFace()?.ShowStretched(faceRectangle, lockedSurface);
         }
     }
 
@@ -1147,7 +1147,7 @@ public sealed partial class LeaderSetupWindow(UIContext ui) : UIModule(ui)
     public void SFinalClick() => UI.General.PlayButtonSound(0);
 
     // AoWLeaderSetup.pas:725
-    public void SelectedAbilitiesCostMouseDown(MouseButton button, ShiftStates shift, int X, int Y)
+    public void SelectedAbilitiesCostMouseDown(MouseButton button, ShiftStates shift, int x, int y)
     {
         if (button == MouseButton.Right && SelectedAbilitiesList.Selected != -1)
         {
@@ -1161,7 +1161,7 @@ public sealed partial class LeaderSetupWindow(UIContext ui) : UIModule(ui)
     }
 
     // AoWLeaderSetup.pas:737
-    public void AvailableAbilitiesMouseDown(MouseButton button, ShiftStates shift, int X, int Y)
+    public void AvailableAbilitiesMouseDown(MouseButton button, ShiftStates shift, int x, int y)
     {
         if (button == MouseButton.Right && AvailableAbilitiesList.Selected != -1)
         {

@@ -17,7 +17,7 @@ public sealed partial class IntroScene(UIContext ui) : UIModule(ui)
     }
 
     // AoWIntroScene.pas:192
-    public void WindowMouseDown(MouseButton button, ShiftStates shift, int X, int Y) => Finish();
+    public void WindowMouseDown(MouseButton button, ShiftStates shift, int x, int y) => Finish();
 
     // AoWIntroScene.pas:197
     public void WindowKeyDown(in int key, ShiftStates shift)

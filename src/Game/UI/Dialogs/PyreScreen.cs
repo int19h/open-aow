@@ -208,7 +208,7 @@ public sealed partial class PyreScreen(UIContext ui) : UIModule(ui)
         UI.Graphics.PyreFrames.LoadDiscardableImageData();
         UI.TitleWindow.TitlePanel.Visible = false;
         UI.PyreScreen.DeadPanel.Visible = true;
-        UI.VideoDialog.SetSceneSize(640, H: 480);
+        UI.VideoDialog.SetSceneSize(640, height: 480);
         VideoDialog.SetVideoMode(UI.VideoDialog, fullScreen: VideoDialog.ScreenMode.Title);
         UI.VideoDialog.ApplyMode();
         UI.TitleWindow.MainWindow.Visible = true;
@@ -221,21 +221,21 @@ public sealed partial class PyreScreen(UIContext ui) : UIModule(ui)
     }
 
     // AOWPyreScrn.pas:51
-    public void DeadPnlMouseDown(MouseButton button, ShiftStates shift, int X, int Y) => FinishScreen();
+    public void DeadPnlMouseDown(MouseButton button, ShiftStates shift, int x, int y) => FinishScreen();
 
     // AOWPyreScrn.pas:54
     public void LeaderFaceFrPreDraw(LockedSurface lockedSurface)
     {
-        Rect r = default;
+        Rect faceRectangle = default;
         StrategicMap? strategicMap = UI.Engine.StrategicMapOrNull;
         if (strategicMap is not null)
         {
-            r.Left = DeadPanel.AbsoluteLeft + LeaderFaceFrame.WinLeft + 45;
-            r.Right = r.Left + 103;
-            r.Top = DeadPanel.AbsoluteTop + LeaderFaceFrame.WinTop + 35;
-            r.Bottom = r.Top + 128;
+            faceRectangle.Left = DeadPanel.AbsoluteLeft + LeaderFaceFrame.WinLeft + 45;
+            faceRectangle.Right = faceRectangle.Left + 103;
+            faceRectangle.Top = DeadPanel.AbsoluteTop + LeaderFaceFrame.WinTop + 35;
+            faceRectangle.Bottom = faceRectangle.Top + 128;
             // A leader that fell stays with the player.
-            strategicMap.Players.GetPlayers(strategicMap.SeatedPlayer).Leader!.ShowFace(r, lockedSurface);
+            strategicMap.Players.GetPlayers(strategicMap.SeatedPlayer).Leader!.ShowFace(faceRectangle, lockedSurface);
         }
     }
 
@@ -324,19 +324,19 @@ public sealed partial class PyreScreen(UIContext ui) : UIModule(ui)
         AudioPlayback.FadeMusicVolume(window.UI.SoundDialog.MusicVolumeSlider.Position, speed: 1);
         window.Players.Clear();
         StrategicMap strategicMap = window.UI.Engine.StrategicMap;
-        for (int i = 1, last = strategicMap.Players.Count - 1; i <= last; i++)
+        for (int playerIndex = 1, last = strategicMap.Players.Count - 1; playerIndex <= last; playerIndex++)
         {
-            if (strategicMap.Players.GetPlayers(i).PlayerType != PlayerType.Independent)
+            if (strategicMap.Players.GetPlayers(playerIndex).PlayerType != PlayerType.Independent)
             {
-                window.Players.Add(i.TruncateToByte());
+                window.Players.Add(playerIndex.TruncateToByte());
             }
         }
 
-        for (int i = 0; i <= 11; i++)
+        for (int controlIndex = 0; controlIndex <= 11; controlIndex++)
         {
-            window.Controls[i].Visible = i < window.Players.Count;
-            bool condition = i < window.Players.Count && window.Players[i] == PlayerIdExtensions.ToOriginal(window.UI.Engine.StrategicMap.SeatedPlayer);
-            window.Controls[i].Checked = condition;
+            window.Controls[controlIndex].Visible = controlIndex < window.Players.Count;
+            bool condition = controlIndex < window.Players.Count && window.Players[controlIndex] == PlayerIdExtensions.ToOriginal(window.UI.Engine.StrategicMap.SeatedPlayer);
+            window.Controls[controlIndex].Checked = condition;
         }
 
         if (window.UI.Engine.Campaign is not null && window.UI.Engine.StrategicMap.Players.GetPlayers(window.UI.Engine.StrategicMap.SeatedPlayer).GameOverStatus == GameOverStatus.Lost)

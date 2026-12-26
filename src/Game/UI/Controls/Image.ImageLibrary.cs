@@ -51,12 +51,12 @@ public sealed partial class Image
                 return;
             }
 
-            RaisePreDraw(surfDesc: surface);
+            RaisePreDraw(lockedSurface: surface);
             SizedRectangle rectangle = new(Window.AbsoluteLeft + WinLeft,
                 Window.AbsoluteTop + WinTop, WinWidth, WinHeight);
             // Validate accepts the control only with its library.
             _imageLibrary!.DrawTiled(_currentImage, area: rectangle, lockedSurface: ref surface);
-            RaiseDraw(surfDesc: surface);
+            RaiseDraw(lockedSurface: surface);
         }
         catch (Exception error)
         {

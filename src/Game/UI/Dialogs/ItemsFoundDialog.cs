@@ -130,7 +130,7 @@ public sealed partial class ItemsFoundDialog(UIContext ui) : UIModule(ui)
     }
 
     // AoWItemsFoundDlg.pas:136
-    public void Gnd3MouseDown(CheckBox sender, MouseButton button, ShiftStates shift, int X, int Y, int slot)
+    public void Gnd3MouseDown(CheckBox sender, MouseButton button, ShiftStates shift, int x, int y, int slot)
     {
         CheckBox box = sender;
         if (button == MouseButton.Right)

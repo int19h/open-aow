@@ -86,18 +86,18 @@ public sealed class ToolTip : GenericWindow
         }
 
         _lines.Clear();
-        int i = 0;
+        int lineIndex = 0;
         int last = Items.Count - 1;
-        for (; i <= last; i += 1)
+        for (; lineIndex <= last; lineIndex += 1)
         {
-            string item = Items[i];
+            string item = Items[lineIndex];
             _ = _lines.Add(item);
         }
 
         if (_lines.Count > 0)
         {
-            i = 0;
-            while (i < _lines.Count)
+            lineIndex = 0;
+            while (lineIndex < _lines.Count)
             {
                 bool moved = false;
                 bool done = true;
@@ -106,67 +106,67 @@ public sealed class ToolTip : GenericWindow
                     bool notDone = !done;
                     if (!notDone)
                     {
-                        string line = _lines[i];
+                        string line = _lines[lineIndex];
                         int textWidth = Font.GetTextWidth(line);
                         LibraryImage frameLeft = ImageDraw.Required(ImageLibraryFrame, index: 3);
                         LibraryImage frameRightEdge = ImageDraw.Required(ImageLibraryFrame, index: 4);
                         notDone = textWidth > WinWidth - frameLeft.Width - frameRightEdge.Width - (BorderWidth * 2);
                     }
 
-                    if (!(notDone && _lines[i].Length > 1))
+                    if (!(notDone && _lines[lineIndex].Length > 1))
                     {
                         break;
                     }
 
                     done = false;
-                    if (i < _lines.Count - 1)
+                    if (lineIndex < _lines.Count - 1)
                     {
                         if (moved)
                         {
-                            string lineLength = _lines[i];
-                            string line = _lines[i];
-                            string line2 = _lines[i + 1];
-                            _lines[i + 1] = Copy(line, index: lineLength.Length, count: 1) + line2;
+                            string lineLength = _lines[lineIndex];
+                            string line = _lines[lineIndex];
+                            string nextLine = _lines[lineIndex + 1];
+                            _lines[lineIndex + 1] = Copy(line, index: lineLength.Length, count: 1) + nextLine;
                         }
                         else
                         {
-                            string lineLength = _lines[i];
-                            string line = _lines[i];
-                            _lines.Insert(i + 1, value: Copy(line, index: lineLength.Length, count: 1));
+                            string lineLength = _lines[lineIndex];
+                            string line = _lines[lineIndex];
+                            _lines.Insert(lineIndex + 1, value: Copy(line, index: lineLength.Length, count: 1));
                         }
                     }
                     else
                     {
-                        string lineLength = _lines[i];
-                        string line = _lines[i];
+                        string lineLength = _lines[lineIndex];
+                        string line = _lines[lineIndex];
                         _ = _lines.Add(Copy(line, index: lineLength.Length, count: 1));
                     }
 
-                    string line3 = _lines[i];
-                    string line4 = _lines[i];
-                    _lines[i] = Copy(line4, index: 1, count: line3.Length - 1);
+                    string lineForLength = _lines[lineIndex];
+                    string lineForText = _lines[lineIndex];
+                    _lines[lineIndex] = Copy(lineForText, index: 1, count: lineForLength.Length - 1);
                     moved = true;
-                    string line5 = _lines[i];
-                    if (Copy(_lines[i], index: line5.Length, count: 1) == " ")
+                    string lineForSpace = _lines[lineIndex];
+                    if (Copy(_lines[lineIndex], index: lineForSpace.Length, count: 1) == " ")
                     {
                         done = true;
                     }
                 }
 
-                i += 1;
+                lineIndex += 1;
             }
 
             LibraryImage topEdge = ImageDraw.Required(ImageLibraryFrame, index: ImageLibraryIndexFrame + 1);
             LibraryImage bottomEdge = ImageDraw.Required(ImageLibraryFrame, index: ImageLibraryIndexFrame + 6);
             int count = _lines.Count;
             SetWinHeightWithoutInvalidate(topEdge.Height + bottomEdge.Height + (BorderHeight * 2) + (count * ItemHeight));
-            string line6 = _lines[0];
-            int w = Font.GetTextWidth(line6);
+            string firstLine = _lines[0];
+            int firstLineWidth = Font.GetTextWidth(firstLine);
             LibraryImage leftCorner = ImageDraw.Required(ImageLibraryFrame, index: ImageLibraryIndexFrame);
             LibraryImage rightCorner = ImageDraw.Required(ImageLibraryFrame, index: ImageLibraryIndexFrame + 2);
-            if (w < WinWidth - leftCorner.Width - rightCorner.Width - (BorderWidth * 2))
+            if (firstLineWidth < WinWidth - leftCorner.Width - rightCorner.Width - (BorderWidth * 2))
             {
-                SetWinWidthWithoutInvalidate(w + leftCorner.Width + rightCorner.Width + (BorderWidth * 2));
+                SetWinWidthWithoutInvalidate(firstLineWidth + leftCorner.Width + rightCorner.Width + (BorderWidth * 2));
             }
         }
 
@@ -205,10 +205,10 @@ public sealed class ToolTip : GenericWindow
     // AOWToolTip.pas:162
     public override void Update()
     {
-        bool b = DoubleBuffered;
+        bool doubleBuffered = DoubleBuffered;
         DoubleBuffered = false;
         base.Update();
-        DoubleBuffered = b;
+        DoubleBuffered = doubleBuffered;
     }
 
     // AOWToolTip.pas:186
@@ -265,14 +265,14 @@ public sealed class ToolTip : GenericWindow
                 LibraryImage bottomEdge = ImageDraw.Required(ImageLibraryFrame, index: ImageLibraryIndexFrame + 6);
                 LibraryImage leftEdge = ImageDraw.Required(ImageLibraryFrame, index: ImageLibraryIndexFrame + 3);
                 LibraryImage rightEdge = ImageDraw.Required(ImageLibraryFrame, index: ImageLibraryIndexFrame + 4);
-                SizedRectangle rectangle2 = new(WinLeft + leftEdge.Width, WinTop + topEdge.Height, WinWidth - leftEdge.Width - rightEdge.Width, WinHeight - topEdge.Height - bottomEdge.Height);
-                ImageLibraryTexture!.DrawTiled(ImageLibraryIndexTexture, area: rectangle2, ref lockedSurface);
+                SizedRectangle interiorRectangle = new(WinLeft + leftEdge.Width, WinTop + topEdge.Height, WinWidth - leftEdge.Width - rightEdge.Width, WinHeight - topEdge.Height - bottomEdge.Height);
+                ImageLibraryTexture!.DrawTiled(ImageLibraryIndexTexture, area: interiorRectangle, ref lockedSurface);
                 Font.Color = Color;
                 Rect oldClip = lockedSurface.ClipRectangle;
                 if (_lines.Count > 0)
                 {
                     LibraryImage frameCorner = ImageDraw.Required(ImageLibraryFrame, index: ImageLibraryIndexFrame);
-                    for (int i = 0, last = _lines.Count - 1; i <= last; i++)
+                    for (int lineIndex = 0, last = _lines.Count - 1; lineIndex <= last; lineIndex++)
                     {
                         if (WinLeft + WinWidth - rightEdge.Width < oldClip.Right)
                         {
@@ -281,10 +281,10 @@ public sealed class ToolTip : GenericWindow
                             lockedSurface.ClipRectangle = clipRectangle;
                         }
 
-                        if (i < _lines.Count && _lines.Count > 0)
+                        if (lineIndex < _lines.Count && _lines.Count > 0)
                         {
-                            string line = _lines[i];
-                            Font.SetText(WinLeft + BorderWidth + leftEdge.Width, WinTop + BorderHeight + frameCorner.Height + (ItemHeight * i), text: line, lockedSurface);
+                            string line = _lines[lineIndex];
+                            Font.SetText(WinLeft + BorderWidth + leftEdge.Width, WinTop + BorderHeight + frameCorner.Height + (ItemHeight * lineIndex), text: line, lockedSurface);
                             ItemDrawn?.Invoke(this, e: EventArgs.Empty);
                         }
 
@@ -292,7 +292,7 @@ public sealed class ToolTip : GenericWindow
                     }
                 }
 
-                RaiseDraw(surfDesc: lockedSurface);
+                RaiseDraw(lockedSurface: lockedSurface);
             }
         }
         catch (Exception error)
@@ -316,8 +316,8 @@ public sealed class ToolTip : GenericWindow
         {
             string valueValue = value[i];
             _ = _lines.Add(valueValue);
-            string valueValue2 = value[i];
-            _ = Items.Add(valueValue2);
+            string itemText = value[i];
+            _ = Items.Add(itemText);
         }
 
         Sized = false;

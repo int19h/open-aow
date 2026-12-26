@@ -24,7 +24,7 @@ public sealed class PageTurnControl
     private LockedSurface _source2;
     private int _sourceX2;
     private int _sourceY2;
-    private readonly float[] _inverseCos = new float[512];
+    private readonly float[] _inverseCosine = new float[512];
     private float _radius;
     private float _shadow;
     private int _position;
@@ -35,7 +35,7 @@ public sealed class PageTurnControl
         _scale = (float)0.5;
         Speed = 2;
         _shade = 2;
-        GenerateInverseCosTable();
+        GenerateInverseCosineTable();
     }
 
     // PageTurnCtrl.pas:60
@@ -47,36 +47,36 @@ public sealed class PageTurnControl
     }
 
     // PageTurnCtrl.pas:67
-    public float GetInverseCos(float value)
+    public float GetInverseCosine(float value)
     {
         Assert((double)value is >= -1 and <= 1, message: "", file: "PageTurnCtrl.pas", line: 85);
         if ((double)value >= 0)
         {
-            return _inverseCos[Round((double)value * 511)];
+            return _inverseCosine[Round((double)value * 511)];
         }
         else
         {
             double pi = Math.PI;
-            return (float)((double)pi - _inverseCos[Round((double)-value * 511)]);
+            return (float)((double)pi - _inverseCosine[Round((double)-value * 511)]);
         }
     }
 
     // PageTurnCtrl.pas:90
-    public void GenerateInverseCosTable()
+    public void GenerateInverseCosineTable()
     {
         float angle = 0;
-        int i = 511;
+        int tableIndex = 511;
         while ((double)angle < Math.PI / 2)
         {
-            float cosValue = (float)Math.Cos(angle);
-            float target = (float)((double)i / 511);
-            if ((double)((double)cosValue - target) > 0)
+            float cosine = (float)Math.Cos(angle);
+            float target = (float)((double)tableIndex / 511);
+            if ((double)((double)cosine - target) > 0)
             {
-                _inverseCos[i] = angle;
+                _inverseCosine[tableIndex] = angle;
             }
             else
             {
-                i -= 1;
+                tableIndex -= 1;
             }
 
             angle = (float)((double)angle + 1E-05);
@@ -232,154 +232,154 @@ public sealed class PageTurnControl
     }
 
     // PageTurnCtrl.pas:215
-    public void RenderLeftRightScene(int X, int Y, in LockedSurface destination)
+    public void RenderLeftRightScene(int x, int y, in LockedSurface destination)
     {
-        Rect r = default;
+        Rect sourceRectangle = default;
         if ((double)_radius >= 1)
         {
             float height = (float)((double)_shadow * _scale);
             float width = (float)((double)_radius * _scale);
-            r.Left = _sourceX1;
-            r.Top = _sourceY1;
-            r.Right = _sourceX1 + _width + _position;
-            r.Bottom = _sourceY1 + _height;
-            _ = LockedSurface.BlitSurfaceDescriptionRectangleClipped(_source1, sourceRectangle: r, destination, X, Y);
-            r.Left = _sourceX2 + _width + _position;
-            r.Top = _sourceY2;
-            r.Right = (_width * 2) + _sourceX2;
-            r.Bottom = _sourceY2 + _height;
-            _ = LockedSurface.BlitSurfaceDescriptionRectangleClipped(_source2, sourceRectangle: r, destination, X + _width + _position, Y);
+            sourceRectangle.Left = _sourceX1;
+            sourceRectangle.Top = _sourceY1;
+            sourceRectangle.Right = _sourceX1 + _width + _position;
+            sourceRectangle.Bottom = _sourceY1 + _height;
+            _ = LockedSurface.BlitSurfaceDescriptionRectangleClipped(_source1, sourceRectangle: sourceRectangle, destination, x, y);
+            sourceRectangle.Left = _sourceX2 + _width + _position;
+            sourceRectangle.Top = _sourceY2;
+            sourceRectangle.Right = (_width * 2) + _sourceX2;
+            sourceRectangle.Bottom = _sourceY2 + _height;
+            _ = LockedSurface.BlitSurfaceDescriptionRectangleClipped(_source2, sourceRectangle: sourceRectangle, destination, x + _width + _position, y);
             double pi = Math.PI;
             int originalLength = Round((double)((double)pi * _radius) * 0.25);
             double mathPI = Math.PI;
             int arcLength = Round((double)((double)mathPI * _radius) * 0.25);
             int sourceBase = _width + _position;
             float radiusFactor = (float)((double)(2 / Math.PI) * arcLength);
-            int baseX = X + _width + _position;
+            int baseX = x + _width + _position;
             int span = Round(_shadow);
             int limit = _width - _position;
             float step = (float)((double)1 / _shadow);
-            float cosValue = 0;
+            float cosine = 0;
             int sourceOffset = 0;
-            int i = 0;
+            int column = 0;
             int offset;
             float angle;
-            while (sourceOffset < limit && i < span)
+            while (sourceOffset < limit && column < span)
             {
-                angle = GetInverseCos(cosValue);
+                angle = GetInverseCosine(cosine);
                 sourceOffset = arcLength - Round((double)radiusFactor * angle);
                 offset = Round((double)height - ((double)Math.Sin(angle) * height));
                 if (sourceOffset < limit)
                 {
                     if (arcLength - sourceOffset + arcLength < limit)
                     {
-                        BlitVerticalScanLine(sourceBase + sourceOffset, X + _width + _position + i, Y - offset, destination, top: _height - Round(width), bottom: _height);
+                        BlitVerticalScanLine(sourceBase + sourceOffset, x + _width + _position + column, y - offset, destination, top: _height - Round(width), bottom: _height);
                     }
                     else
                     {
-                        BlitVerticalScanLine(sourceBase + sourceOffset, baseX + i, Y - offset, destination, top: 0, bottom: _height);
+                        BlitVerticalScanLine(sourceBase + sourceOffset, baseX + column, y - offset, destination, top: 0, bottom: _height);
                     }
                 }
 
-                cosValue = (float)((double)cosValue + step);
-                i += 1;
+                cosine = (float)((double)cosine + step);
+                column += 1;
             }
 
             double pi2 = Math.PI;
             arcLength = Round((double)((double)pi2 * _radius) * 0.25);
             sourceBase = (_width * 3) - _position - arcLength;
             radiusFactor = (float)((double)(2 / Math.PI) * arcLength);
-            baseX = X + _width + _position;
+            baseX = x + _width + _position;
             span = Round(_shadow);
-            i = span;
-            cosValue = 1;
+            column = span;
+            cosine = 1;
             limit = (_width * 2) - sourceBase;
-            while (sourceOffset >= limit && i >= 0)
+            while (sourceOffset >= limit && column >= 0)
             {
-                angle = GetInverseCos(cosValue);
+                angle = GetInverseCosine(cosine);
                 sourceOffset = -Round((double)radiusFactor * angle);
                 offset = Round((double)((double)Math.Sin(angle) * height) + height);
                 if (sourceOffset >= limit)
                 {
-                    BlitVerticalScanLine(sourceBase + sourceOffset, baseX + i, Y - offset, destination, top: 0, bottom: _height);
+                    BlitVerticalScanLine(sourceBase + sourceOffset, baseX + column, y - offset, destination, top: 0, bottom: _height);
                 }
 
-                cosValue = (float)((double)cosValue - step);
-                i -= 1;
+                cosine = (float)((double)cosine - step);
+                column -= 1;
             }
 
             double pi3 = Math.PI;
             arcLength = Round((double)((double)((double)pi3 * _radius) * 0.25) * _shade);
             sourceBase = (_width * 3) - _position - (originalLength * 2) - arcLength;
             span = Round((double)_shadow * _shade);
-            baseX = X + _width + _position - span;
+            baseX = x + _width + _position - span;
             height = (float)((double)((double)_shadow * _scale) * 3.4142);
             width = (float)((double)((double)_radius * _scale) * 0.707);
             limit = (_width * 2) - sourceBase;
             sourceOffset = Round(arcLength);
-            i = span;
-            cosValue = 0;
+            column = span;
+            cosine = 0;
             step = (float)((double)0.707 / ((double)_shadow * _shade));
             if ((double)step > 1)
             {
                 step = 1;
             }
 
-            while (sourceOffset >= limit && i >= 0)
+            while (sourceOffset >= limit && column >= 0)
             {
-                angle = GetInverseCos(cosValue);
+                angle = GetInverseCosine(cosine);
                 double pi4 = Math.PI;
                 double pi5 = Math.PI;
                 sourceOffset = Round((double)(arcLength * ((double)angle - ((double)pi4 / 4))) * (4 / pi5));
                 offset = Round((double)((double)Math.Sin(angle) * height) - width);
                 if (sourceOffset >= limit)
                 {
-                    BlitVerticalScanLine(sourceBase + sourceOffset, baseX + i, Y - offset, destination, top: 0, bottom: _height);
+                    BlitVerticalScanLine(sourceBase + sourceOffset, baseX + column, y - offset, destination, top: 0, bottom: _height);
                 }
 
-                cosValue = (float)((double)cosValue + step);
-                i -= 1;
+                cosine = (float)((double)cosine + step);
+                column -= 1;
             }
 
-            baseX = X + _width + _position - (span * 2);
+            baseX = x + _width + _position - (span * 2);
             sourceOffset = 0;
-            i = span;
-            while (sourceOffset >= limit && i >= 0 && (double)cosValue > 0)
+            column = span;
+            while (sourceOffset >= limit && column >= 0 && (double)cosine > 0)
             {
-                cosValue = (float)((double)cosValue - step);
-                angle = GetInverseCos(cosValue);
+                cosine = (float)((double)cosine - step);
+                angle = GetInverseCosine(cosine);
                 double pi4 = Math.PI;
                 double pi5 = Math.PI;
                 sourceOffset = -Round((double)(arcLength * (4 / pi4)) * ((double)angle - ((double)pi5 / 4)));
                 offset = Round((double)(1 - Math.Sin(angle)) * height);
                 if (sourceOffset >= limit)
                 {
-                    BlitVerticalScanLine(sourceBase + sourceOffset, baseX + i, Y - offset, destination, top: 0, bottom: _height);
+                    BlitVerticalScanLine(sourceBase + sourceOffset, baseX + column, y - offset, destination, top: 0, bottom: _height);
                 }
 
-                i -= 1;
+                column -= 1;
             }
 
-            r.Left = _sourceX2;
-            r.Top = _sourceY2;
-            r.Right = _sourceX2 + _width - _position - Round(originalLength * ((double)((double)2 * _shade) + 2));
-            r.Bottom = _sourceY2 + _height;
-            if (r.Right > r.Left)
+            sourceRectangle.Left = _sourceX2;
+            sourceRectangle.Top = _sourceY2;
+            sourceRectangle.Right = _sourceX2 + _width - _position - Round(originalLength * ((double)((double)2 * _shade) + 2));
+            sourceRectangle.Bottom = _sourceY2 + _height;
+            if (sourceRectangle.Right > sourceRectangle.Left)
             {
-                _ = LockedSurface.BlitSurfaceDescriptionRectangleClipped(_source2, sourceRectangle: r, destination, baseX - (r.Right - r.Left), Y);
+                _ = LockedSurface.BlitSurfaceDescriptionRectangleClipped(_source2, sourceRectangle: sourceRectangle, destination, baseX - (sourceRectangle.Right - sourceRectangle.Left), y);
             }
         }
     }
 
     // PageTurnCtrl.pas:324
-    public void RenderOpenCloseScene(int X, int Y, in LockedSurface destination)
+    public void RenderOpenCloseScene(int x, int y, in LockedSurface destination)
     {
-        Rect r = default;
-        r.Left = _sourceX2 + _width;
-        r.Top = _sourceY2;
-        r.Right = _sourceX2 + (_width * 2);
-        r.Bottom = _sourceY2 + _height;
-        _ = LockedSurface.BlitSurfaceDescriptionRectangleClipped(_source2, sourceRectangle: r, destination, X + _width, Y);
+        Rect sourceRectangle = default;
+        sourceRectangle.Left = _sourceX2 + _width;
+        sourceRectangle.Top = _sourceY2;
+        sourceRectangle.Right = _sourceX2 + (_width * 2);
+        sourceRectangle.Bottom = _sourceY2 + _height;
+        _ = LockedSurface.BlitSurfaceDescriptionRectangleClipped(_source2, sourceRectangle: sourceRectangle, destination, x + _width, y);
         double pi = Math.PI;
         int height = Round((double)Math.Sin((double)(_position * pi) / 180) * _width);
         double mathPI = Math.PI;
@@ -391,13 +391,13 @@ public sealed class PageTurnControl
         if (width > 0)
         {
             step = (float)((double)_width / width);
-            baseX = X + _width;
+            baseX = x + _width;
             int pageWidth = _width;
             sourceX = pageWidth;
-            for (int i = 0; i <= width - 1; i++)
+            for (int column = 0; column <= width - 1; column++)
             {
-                offset = Round((double)((double)((double)i / width) * height) * _scale);
-                BlitVerticalScanLine(Round(sourceX), baseX + i, Y - offset, destination, top: 0, bottom: _height);
+                offset = Round((double)((double)((double)column / width) * height) * _scale);
+                BlitVerticalScanLine(Round(sourceX), baseX + column, y - offset, destination, top: 0, bottom: _height);
                 sourceX = (float)((double)sourceX + step);
             }
         }
@@ -407,12 +407,12 @@ public sealed class PageTurnControl
             {
                 width = -width;
                 step = (float)((double)_width / width);
-                baseX = X + _width;
+                baseX = x + _width;
                 sourceX = _width * 3;
-                for (int i = 0; i <= width - 1; i++)
+                for (int column = 0; column <= width - 1; column++)
                 {
-                    offset = Round((double)((double)((double)i / width) * height) * _scale);
-                    BlitVerticalScanLine(Round(sourceX), baseX - i, Y - offset, destination, top: 0, bottom: _height);
+                    offset = Round((double)((double)((double)column / width) * height) * _scale);
+                    BlitVerticalScanLine(Round(sourceX), baseX - column, y - offset, destination, top: 0, bottom: _height);
                     sourceX = (float)((double)sourceX - step);
                 }
             }
@@ -420,18 +420,18 @@ public sealed class PageTurnControl
     }
 
     // PageTurnCtrl.pas:387
-    public Rect RenderScene(int x, int y, in LockedSurface destination, int x1, int y1, in LockedSurface source1, int x2, int y2, in LockedSurface source2)
+    public Rect RenderScene(int x, int y, in LockedSurface destination, int firstSourceX, int firstSourceY, in LockedSurface firstSource, int secondSourceX, int secondSourceY, in LockedSurface secondSource)
     {
         Rect area = default;
         switch (_mode)
         {
             case PageTurnMode.Left:
-                _source1 = source1;
-                _sourceX1 = x1;
-                _sourceY1 = y1;
-                _source2 = source2;
-                _sourceX2 = x2;
-                _sourceY2 = y2;
+                _source1 = firstSource;
+                _sourceX1 = firstSourceX;
+                _sourceY1 = firstSourceY;
+                _source2 = secondSource;
+                _sourceX2 = secondSourceX;
+                _sourceY2 = secondSourceY;
                 RenderLeftRightScene(x, y, destination);
                 area.Left = x;
                 area.Right = x + (_width * 2);
@@ -439,12 +439,12 @@ public sealed class PageTurnControl
                 area.Bottom = y + _height;
                 break;
             case PageTurnMode.Right:
-                _source1 = source2;
-                _sourceX1 = x2;
-                _sourceY1 = y2;
-                _source2 = source1;
-                _sourceX2 = x1;
-                _sourceY2 = y1;
+                _source1 = secondSource;
+                _sourceX1 = secondSourceX;
+                _sourceY1 = secondSourceY;
+                _source2 = firstSource;
+                _sourceX2 = firstSourceX;
+                _sourceY2 = firstSourceY;
                 RenderLeftRightScene(x, y, destination);
                 area.Left = x;
                 area.Right = x + (_width * 2);
@@ -452,33 +452,33 @@ public sealed class PageTurnControl
                 area.Bottom = y + _height;
                 break;
             case PageTurnMode.Open:
-                _source1 = source1;
-                _sourceX1 = x1;
-                _sourceY1 = y1;
-                _source2 = source2;
-                _sourceX2 = x2;
-                _sourceY2 = y2;
+                _source1 = firstSource;
+                _sourceX1 = firstSourceX;
+                _sourceY1 = firstSourceY;
+                _source2 = secondSource;
+                _sourceX2 = secondSourceX;
+                _sourceY2 = secondSourceY;
                 RenderOpenCloseScene(x, y, destination);
                 area.Left = x;
                 area.Right = x + (_width * 2);
                 double pi = Math.PI;
-                double sin = Math.Sin((double)(_position * pi) / 180);
-                area.Top = y - Round((double)((double)((double)sin * _scale) * _width) + 1);
+                double openPageSine = Math.Sin((double)(_position * pi) / 180);
+                area.Top = y - Round((double)((double)((double)openPageSine * _scale) * _width) + 1);
                 area.Bottom = y + _height;
                 break;
             case PageTurnMode.Close:
-                _source1 = source2;
-                _sourceX1 = x2;
-                _sourceY1 = y2;
-                _source2 = source1;
-                _sourceX2 = x1;
-                _sourceY2 = y1;
+                _source1 = secondSource;
+                _sourceX1 = secondSourceX;
+                _sourceY1 = secondSourceY;
+                _source2 = firstSource;
+                _sourceX2 = firstSourceX;
+                _sourceY2 = firstSourceY;
                 RenderOpenCloseScene(x, y, destination);
                 area.Left = x;
                 area.Right = x + (_width * 2);
                 double mathPI = Math.PI;
-                double mathSin = Math.Sin((double)(_position * mathPI) / 180);
-                area.Top = y - Round((double)((double)((double)mathSin * _scale) * _width) + 1);
+                double closePageSine = Math.Sin((double)(_position * mathPI) / 180);
+                area.Top = y - Round((double)((double)((double)closePageSine * _scale) * _width) + 1);
                 area.Bottom = y + _height;
                 break;
             default:

@@ -169,13 +169,13 @@ public partial class Control : UIComponent
     }
 
     // AoWControl.pas:201
-    public override void CheckMouseMove(ShiftStates shift, int X, int Y)
+    public override void CheckMouseMove(ShiftStates shift, int x, int y)
     {
         // The owner keeps its own position. During dispatch the original added the owner's
         // position for the call and restored it after, so this test uses the absolute origin.
         int originLeft = _window.AbsoluteLeft;
         int originTop = _window.AbsoluteTop;
-        if (X < originLeft + WinLeft || X > originLeft + WinLeft + WinWidth - 1 || Y < originTop + WinTop || Y > originTop + WinTop + WinHeight - 1)
+        if (x < originLeft + WinLeft || x > originLeft + WinLeft + WinWidth - 1 || y < originTop + WinTop || y > originTop + WinTop + WinHeight - 1)
         {
             ToolTipCount = 0;
         }
@@ -183,7 +183,7 @@ public partial class Control : UIComponent
         {
             if (ToolTip is not null && ToolTip.ToolTipDelay > ToolTipCount)
             {
-                ToolTipLeft = X - originLeft;
+                ToolTipLeft = x - originLeft;
                 ToolTipCount = 1;
             }
         }

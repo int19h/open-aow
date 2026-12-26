@@ -29,8 +29,8 @@ public sealed class CombatMapControlLinkTests
             CombatMap combat = new(null, holder: EngineFixture.Engine);
             EngineFixture.SetCombatMap(combat);
             world.CombatMap = combat;
-            control.LinkToHsm(combat, world: world);
-            control.LinkToHsm(combat, world: world);
+            control.LinkToHexSpriteMap(combat, world: world);
+            control.LinkToHexSpriteMap(combat, world: world);
             Assert.Equal(1, RelayCount(world));
             Assert.Equal(1, EventHandlers.Count(combat, eventName: nameof(CombatMap.TurnChanged)));
             world.ReleaseCombatMap();

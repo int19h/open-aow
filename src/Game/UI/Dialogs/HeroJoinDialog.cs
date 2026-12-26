@@ -46,13 +46,13 @@ public sealed partial class HeroJoinDialog(UIContext ui) : UIModule(ui)
     // original faults on a hero that left play while the log waited (deviations.md).
     public bool ValidateJoin()
     {
-        bool result = IsOfferValid();
-        if (!result)
+        bool offerValid = IsOfferValid();
+        if (!offerValid)
         {
             Window.Visible = false;
         }
 
-        return result;
+        return offerValid;
     }
 
     private bool IsOfferValid() => JoinEvent.Validate() && UI.Engine.StrategicMap.UnitControl.FindUnitInPlay<Hero>(JoinEvent.FirstUnitId) is not null;
@@ -79,19 +79,19 @@ public sealed partial class HeroJoinDialog(UIContext ui) : UIModule(ui)
     }
 
     // AoWHeroJoinDlg.pas:94
-    public void DrawUnit(int index, in Rect R, ref LockedSurface surface)
+    public void DrawUnit(int index, in Rect unitRectangle, ref LockedSurface surface)
     {
         UnitShowInfo info;
         if (index < _units.GetCount())
         {
             Rect oldClip = surface.ClipRectangle;
-            if (!surface.TryNarrowClip(R))
+            if (!surface.TryNarrowClip(unitRectangle))
             {
                 return;
             }
 
-            int x = (R.Right + R.Left) / 2;
-            int y = (R.Top + R.Bottom) / 2;
+            int x = (unitRectangle.Right + unitRectangle.Left) / 2;
+            int y = (unitRectangle.Top + unitRectangle.Bottom) / 2;
             Units.Alignment alignment = _units.GetUnit(index).GetAlignment();
             if ((int)alignment < UI.Graphics.UnitBackgrounds.Count)
             {
@@ -169,34 +169,34 @@ public sealed partial class HeroJoinDialog(UIContext ui) : UIModule(ui)
     // AoWHeroJoinDlg.pas:165
     public void FaceFramePreDraw(LockedSurface surface)
     {
-        Rect r = default;
+        Rect faceRectangle = default;
         if (ValidateJoin())
         {
-            r.Left = FaceFrame.WinLeft + Window.WinLeft;
-            r.Right = FaceFrame.WinWidth + r.Left;
-            r.Top = FaceFrame.WinTop + Window.WinTop;
-            r.Bottom = FaceFrame.WinHeight + r.Top;
-            _faceUnit.GetFace()?.ShowStretched(r, lockedSurface: surface);
+            faceRectangle.Left = FaceFrame.WinLeft + Window.WinLeft;
+            faceRectangle.Right = FaceFrame.WinWidth + faceRectangle.Left;
+            faceRectangle.Top = FaceFrame.WinTop + Window.WinTop;
+            faceRectangle.Bottom = FaceFrame.WinHeight + faceRectangle.Top;
+            _faceUnit.GetFace()?.ShowStretched(faceRectangle, lockedSurface: surface);
         }
     }
 
     // AoWHeroJoinDlg.pas:179
     public void U1PreDraw(Frame sender, LockedSurface surface, int slot)
     {
-        Rect r = default;
+        Rect unitRectangle = default;
         if (ValidateJoin())
         {
-            r.Left = sender.WinLeft + UnitPanel.AbsoluteLeft + 1;
-            r.Right = sender.WinWidth + r.Left;
-            r.Top = sender.WinTop + UnitPanel.AbsoluteTop;
-            r.Bottom = sender.WinHeight + r.Top;
+            unitRectangle.Left = sender.WinLeft + UnitPanel.AbsoluteLeft + 1;
+            unitRectangle.Right = sender.WinWidth + unitRectangle.Left;
+            unitRectangle.Top = sender.WinTop + UnitPanel.AbsoluteTop;
+            unitRectangle.Bottom = sender.WinHeight + unitRectangle.Top;
 
-            DrawUnit(slot, r, ref surface);
+            DrawUnit(slot, unitRectangle, ref surface);
         }
     }
 
     // AoWHeroJoinDlg.pas:196
-    public void U1MouseDown(MouseButton button, ShiftStates shift, int X, int Y, int slot)
+    public void U1MouseDown(MouseButton button, ShiftStates shift, int x, int y, int slot)
     {
         if (ValidateJoin())
         {
