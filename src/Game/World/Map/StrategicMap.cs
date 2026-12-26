@@ -917,21 +917,71 @@ public sealed partial class StrategicMap : GameMap, IPlayerListObserver
         }
     }
 
-    // A save of an older version can hold two armies on a hex. The army that the map shows stays, and
-    // each other one goes to the nearest free hex (deviations.md section 220).
+    // A save can hold more than one army on a hex. When the army the hex shows was moving and
+    // another army on it was not, that resting army keeps the hex. Two movers and one army that
+    // rested follow the same rule. The count of movers is not part of it. Otherwise the army
+    // that the map shows stays. Each crowded hex is separated once, so the walk order does not
+    // leave an extra army behind (deviations.md sections 220 and 320).
     private void SeparateArmies()
     {
+        List<MapField> separated = [];
         for (int playerIndex = 0; playerIndex < Players.Count; playerIndex++)
         {
             ArmyCollection armies = Players.GetPlayers(playerIndex).Armies;
             for (int armyIndex = armies.Count - 1; armyIndex >= 0; armyIndex--)
             {
                 Army army = armies[armyIndex];
-                if (army.GetArmyHexSprite() is { Owner: { } field } shown && shown.Army != army)
+                if (army.GetArmyHexSprite() is not { Owner: { } field } shown || separated.Contains(field))
                 {
-                    ArmyHexSprite? sprite = field.HexSpriteList.OfType<ArmyHexSprite>().FirstOrDefault(child => child.Owner == field && child.Army == army);
-                    _ = sprite?.Place(field.HexX, field.HexY, field.HexLevel, mode: ArmyPlaceModes.ScanArea | ArmyPlaceModes.EnableOwnPlayerLocation);
+                    continue;
                 }
+
+                List<ArmyHexSprite> occupants = [];
+                foreach (ArmyHexSprite sprite in field.HexSpriteList.OfType<ArmyHexSprite>())
+                {
+                    if (sprite.Owner == field)
+                    {
+                        occupants.Add(sprite);
+                    }
+                }
+
+                if (occupants.Count < 2)
+                {
+                    continue;
+                }
+
+                separated.Add(field);
+                ArmyHexSprite keeper = shown;
+                ArmyHexSprite? resting = null;
+                foreach (ArmyHexSprite sprite in occupants)
+                {
+                    if (!sprite.Army.HadStoredMove())
+                    {
+                        resting ??= sprite;
+                    }
+                }
+
+                if (resting is not null && shown.Army.HadStoredMove())
+                {
+                    keeper = resting;
+                }
+
+                foreach (ArmyHexSprite sprite in occupants)
+                {
+                    if (sprite != keeper)
+                    {
+                        _ = sprite.Place(field.HexX, field.HexY, field.HexLevel, mode: ArmyPlaceModes.ScanArea | ArmyPlaceModes.EnableOwnPlayerLocation);
+                    }
+                }
+            }
+        }
+
+        for (int playerIndex = 0; playerIndex < Players.Count; playerIndex++)
+        {
+            ArmyCollection armies = Players.GetPlayers(playerIndex).Armies;
+            for (int armyIndex = 0; armyIndex < armies.Count; armyIndex++)
+            {
+                armies[armyIndex].ForgetStoredMove();
             }
         }
     }

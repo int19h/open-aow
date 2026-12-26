@@ -9437,6 +9437,7 @@
         "Army._update": null,
         "Army._upkeep": 0,
         "Army._visibilityRanges": 0,
+        "Army._wasMovingWhenStored": false,
         "EngineObject.ConstructionHolder": null,
         "EngineObject._owner": "$owner",
         "ObservableNode.CollectionChanged": null,
@@ -9535,6 +9536,7 @@
         "Army._update": null,
         "Army._upkeep": 0,
         "Army._visibilityRanges": 0,
+        "Army._wasMovingWhenStored": false,
         "ArmyView.ConcealedForPlayers": 0,
         "ArmyView.MoraleValues": [
           0,
@@ -10616,6 +10618,7 @@
           "Army._update": null,
           "Army._upkeep": 0,
           "Army._visibilityRanges": 0,
+          "Army._wasMovingWhenStored": false,
           "EngineObject.ConstructionHolder": null,
           "EngineObject._owner": null,
           "ObservableNode.CollectionChanged": null,

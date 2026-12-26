@@ -2833,7 +2833,7 @@ The price of an altar falls with its charge, and a storm takes the charge. A cho
 - The end of a move joins an army only when it belongs to the same player and takes every unit. Otherwise the arriving army goes back along its path to the last hex where it can stand, if possible one without fire, poison or other ground that hurts it. A hex that hurts it is taken only when the path has no other one, and it hurts the army again. The army joins the rest of its units there. When it can stand on no hex of its path, it goes to the nearest free hex that does not hurt it. The move points of the way stay spent.
 - No path attacks from the hex of an ally: its last hex before the enemy is a free one. `ArmyCombatMoveTokenEvent.CanMoveNext` also refuses such a battle. This is a guard, because `ExecuteCombat` takes every unit on the hex of the attacker into the battle.
 - A loaded save with two armies on a hex keeps both. The army that the hex shows stays, and the other one goes to the nearest free hex. The start of a new map is unchanged.
-- The save at the exit of the game does not wait for a move that runs. An army that stands on the hex of another one at that moment is the second army in the save. After the load the army that moved keeps the hex, and the other one stands on the nearest free hex.
+- The save at the exit of the game does not wait for a move that runs. An army that stands on the hex of another one at that moment is the second army in the save. After the load, section 320 keeps an army that was not moving on the hex when the army the hex shows was moving and another army on it was not. Otherwise the army that the hex shows stays, and the other one stands on the nearest free hex.
 - While an army crosses the hex of another one, the message about damage from a fire or from unholy ground shows the army that is hurt. The original asks the hex for its army, which can be the other one.
 - An army can refuse a unit that its old army already gave up, when the test before the join was too weak (`Army.AddUnits`, `AddUnitSelection`, `ExecuteCombat`). The unit is gone, as in the original. The log gets a warning with the unit, the army, the player and the hex.
 - The units that go through a Town Gate join the army at the target. The spell asks before that they fit.
@@ -2845,7 +2845,7 @@ The price of an altar falls with its charge, and a storm takes the charge. A cho
 | the same two after a tactical battle | the test of an ordinary move was there. The move after a victory now also stops at the unit of an ally |
 | a part of an army through a Town Gate | the units were lost, they join |
 | the end of a move without room, or on the army of another player | happened after a failure, the arriving army goes back |
-| a loaded save | both armies stay, on two hexes |
+| a loaded save | both armies stay, on two hexes. Section 320 picks which one keeps the hex when one of them was moving |
 | prisoners, a summon, an arriving or joining hero, production, rebels, deserters, negotiation, the units of a battle that go home | placed through `Troop.Place`, `ArmyHexSprite.Place` or `PlaceHex`, which join with a test or search a free hex |
 | tornado and Warp Party | the target has no army |
 | a retreat | the army does not move |
@@ -2853,7 +2853,7 @@ The price of an altar falls with its charge, and a storm takes the charge. A cho
 
 | layer | handling |
 |---|---|
-| product tests | `OneArmyPerHex682Tests` fights quick and tactical battles with eight attackers and a taken defender, with a save and a load, with six attackers that fit, and with the taken unit of an ally. It opens a save with two armies on a hex in the port and under emulation, ends a move without room, shows the messages of damage of two armies on one hex, reads the warnings about refused units, and casts Town Gate with a part of an army. `StormFinish676Tests` leaves the game with a save in the middle of a move and loads it. It fails a move on the hex of an ally, of an enemy, of an independent army and of a full army, with fire on the way back, with fire on every hex of the way back and with no way back. It tests the guard with an army that the test puts in the way |
+| product tests | `OneArmyPerHex682Tests` fights quick and tactical battles with eight attackers and a taken defender, with a save and a load, with six attackers that fit, and with the taken unit of an ally. It opens a save with two armies on a hex in the port and under emulation, ends a move without room, shows the messages of damage of two armies on one hex, reads the warnings about refused units, and casts Town Gate with a part of an army. `StormFinish676Tests` leaves the game with a save in the middle of a move and loads it, and `ALoadedMoveLeavesTheRestingArmyOnTheHex` keeps the garrison on the town hex. `StormFinish676Tests` fails a move on the hex of an ally, of an enemy, of an independent army and of a full army, with fire on the way back, with fire on every hex of the way back and with no way back. It tests the guard with an army that the test puts in the way |
 | oracle, scenarios, frames | emulated |
 | persistence | the format is unchanged. The load of a save with two armies on a hex differs as described |
 
@@ -3272,3 +3272,65 @@ With `GateSwitches.EmulateOriginalBugs` each of these paths stays as the origina
 | product tests | `Issue716VictorySaveTests.AFailedVictorySaveStillShowsTheResults` refuses the write for turn play and for simultaneous play. It reads the warning "Could not save Valley_Won.oacg", one results event for the winner, and the other player's loss |
 | oracle, scenarios, frames | unaffected. A compared run writes the victory save |
 | persistence | unaffected. A successful victory save is the same file. A failed write leaves the previous campaign file in place |
+
+## 320. The resting army keeps the hex (issue 688)
+
+**Original.** A save stores `amMoving` on the army that is in a move. The load clears that flag (`Army.PAS` 1915) and then shows one army on the hex. The sprite of the army that was moving was put back on top of the hex, so that army keeps the hex and the other one is the one that steps aside. A garrison that was standing in its town leaves the town empty.
+
+**Port.** The load still clears `Moving` after it has been read, and it remembers the bit on that army (`Army._wasMovingWhenStored`) until the map separates the hex. The mark is a private field of the army. It is set in `PersistFields` on a load, read by `SeparateArmies`, and cleared after that pass. It is not stored. When a loaded hex holds more than one army and the army the hex shows was moving, an army that was not moving keeps the hex and every other army steps aside. When two of three armies were moving and one rested, that resting army keeps the hex. The count of moving armies is not part of the choice. The army that keeps the hex is the first occupant that was not moving. When the army the hex shows was not moving, it keeps the hex. When every army on the hex was moving, or none was, the army the hex shows stays and the others step aside, which is the rule in section 220. A hex with one army is left as it is. Each crowded hex is separated once, so the order of the walk does not leave an extra army on it. A garrison therefore stays in its town. The bits are forgotten after every hex has been separated, so the next save does not store a move that the load already finished. Under `GateSwitches.EmulateOriginalBugs` the separation does not run, and the shown army keeps the hex as before.
+
+The bit is the stored signal. `InitializeMove` sets `Moving` for the whole move and `FinishMove` clears it, so an exit during a move has the bit and a finished army does not. The save writes `Mode` before the load clears the bit, so the file still contains it. A path is stored on the move event without the step index, and a unit sprite stores its facing without the step, so those do not say which army was moving. Two armies that share a hex for another reason in section 220, a quick battle or a Town Gate, do not have the bit, and the shown army stays.
+
+| layer | handling |
+|---|---|
+| product tests | `StormFinish676Tests.ALoadedMoveLeavesTheRestingArmyOnTheHex` walks an army onto a town that already holds that player's garrison, saves at the exit and loads. The garrison unit stays on the town and the walker stands one hex away. `ALoadedHexWithTwoMovingArmiesKeepsTheOneThatRested` puts a second moving army on that hex before the save. The army that was not moving stays, and both movers stand off it. `TheSaveOfTheExitKeepsAnArmyOnTheHexOfAnotherOne` still keeps every unit and leaves no hex with two armies |
+| oracle, scenarios, frames | emulated. A compared run keeps the shown army |
+| persistence | the format is unchanged. The load reads the existing `Mode` bit and does not store a new field |
+
+## 321. A computer player's turn start continues after a failed step (issue 693)
+
+**Original.** `TTurnPlayerControl.NewTurn` (`PlayerC.PAS` 589) activates the token control, shows the turn notice, runs the inherited start, and then activates a computer player. `TPlayerControl.NewTurn` (`PlayerC.PAS` 177) credits gold and morale, counts the day, walks the turn start and raises the turn-started event as one sequence. An exception in any of these steps leaves the procedure. The computer player is not activated and does not move that turn. Issue 623 gives the map and visibility counts back and still lets the exception leave.
+
+**Port.** For a player who is not human, each step is separate. A step that fails is logged with its name and is not run again. The later steps run, and the computer player is activated, so that player takes the turn and the game goes on. The steps are the token control, the turn notice, crop income, gold and morale, the day, the turn-start walk, the selected army, the turn-started event, the completed turn start and the mana victory. Crop income and the mana victory already stay out under the emulation switch. The debug save keeps the catch it had. A human player's start still stops at the failure. `GateSwitches.EmulateOriginalBugs` keeps that stop for a computer player too. `OutOfMemoryException` and `AccessViolationException` still leave. The turn-start walk is one step. A node inside it is not given another catch. Section 261 still gives an army its lock back. A simultaneous turn calls the same inherited start and then activates the player, so a failure in that start still reaches the activation. An independent player is not human and follows the same rule.
+
+| layer | handling |
+|---|---|
+| product tests | `ComputerTurnStart693Tests` makes the turn-started step throw for a computer player. The log names `turn started`, the completed turn start still runs, the map shows that the player is moving, the executor drives the player and the turn passes to the next player. The same failure in a simultaneous game still drives the player and the executor runs a cycle. With the switch on, the exception leaves and the player is not driven. `HeldLock623Tests.ATurnStartThatFailsKeepsTheMapAndTheVisibilityAlive` still expects a human turn start to throw |
+| oracle, scenarios, frames | emulated. A compared run that throws during a computer turn start still stops there |
+| persistence | unaffected |
+
+## 322. Reply is hidden when the sender has left (issue 700)
+
+**Original.** Reply builds a message back to the sender (`AoWRelations.pas` 901, `Player.PAS` 1185). `CreateDiplomaticAction` returns no action once that player is not playing. The window still opens the compose panel. Cancel then uses the missing action.
+
+**Port.** When the action's source is not playing, Reply is hidden. The window hides a control that does not apply. It does not disable one. The button is set when the message is shown and on each glow tick while the message panel is open, so a sender who falls during a simultaneous game loses Reply and the window stays open. Cancel then hides the window, and that hide finishes the dialog. Reply does not open the compose panel when the sender is out or when the new action is missing. An impersonated message shows the other player's name and still replies to the source, so Reply follows the source. The seated player who is not playing already ends this show. Under `GateSwitches.EmulateOriginalBugs` Reply stays visible, the compose panel still opens with no action, and Cancel keeps the old path.
+
+| layer | handling |
+|---|---|
+| product tests | `DiplomacySender700Tests` shows a message from a player who has already left, hides Reply and closes the window with Cancel. It leaves the sender while the window is open in a simultaneous game and does the same. With the switch on, Reply stays and Cancel leaves the window open |
+| oracle, scenarios, frames | emulated. The diplomacy window is reachable in play, so a compared run keeps the original click |
+| persistence | unaffected |
+
+## 323. Windows that name a player when that player has left (issue 700)
+
+The search is for a step in a window that needs a living player and fails when the player has left. The only window that builds a new diplomatic action is `RelationWindow.ReplyButtonClick`, and section 322 covers it. The other places below were read and left as they are.
+
+| place | result |
+|---|---|
+| `RelationWindow.FillPlayers` | already hides a player who is not playing |
+| `RelationWindow.ShowDiplomaticEvent` | already ends the show when the seated player is not playing |
+| Accept, reject and send on `RelationWindow` | use the action the window already holds. They do not build a new one. Send uses the seated player's token |
+| Leader pictures on the relation window, the new-turn dialog, the pyre, the results, the magic window, the spell book, the unit window, setup events and the world map | draw the leader the player still has. They do not ask whether the player is playing |
+| `MessageReceiveDialog` | shows a defeated player's shield. Close hides the window |
+| `ChatWindow` | colors a listed player. It builds no action. Send is not implemented |
+| `TaskBar` and `SetupEvents` | already limit the list to a playing or terminated player |
+| `MapEvents.RefreshRelations` | calls `ShowPlayerActions` and `ShowPlayerInformation`, which do not require a playing player |
+| `DiplomaticActionEventLog.IsDueAfterBattle` | already skips an unanswered offer whose source has left. A message is still shown |
+| `CityScreen.SelectAction` | city actions. The issue records that case as settled, and this item does not change it |
+| `DiplomacyAIPlayerAction` and the proposal executors | not windows. `CreateDiplomaticAction` returns null and the caller already handles that |
+
+| layer | handling |
+|---|---|
+| product tests | the reply cases are in section 322. This section records the search and changes no other window |
+| oracle, scenarios, frames | unaffected |
+| persistence | unaffected |

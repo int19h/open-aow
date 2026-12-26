@@ -87,6 +87,12 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
     private bool _hasPendingIndependentRelation;
     private int _pendingIndependentRelation;
 
+    // Set when a load reads Moving, read while crowded hexes are separated, then cleared
+    // (deviations.md section 320).
+    private bool _wasMovingWhenStored;
+
+    internal bool HadStoredMove() => _wasMovingWhenStored;
+
     // Army.PAS:1898
     public override void PersistFields(IPersister persister)
     {
@@ -105,9 +111,13 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
         OldAIBehavior = persister.Enum("OldAIBehavior", value: OldAIBehavior);
         Mode = persister.Set("Mode", value: Mode);
         // The translate stream's mode holds read, so the original clears the flag there too.
-        if ((persister.Loading || persister.Translating()) && Mode.Contains(ArmyModes.Moving))
+        if (persister.Loading || persister.Translating())
         {
-            Mode &= ~ArmyModes.Moving;
+            _wasMovingWhenStored = Mode.Contains(ArmyModes.Moving);
+            if (_wasMovingWhenStored)
+            {
+                Mode &= ~ArmyModes.Moving;
+            }
         }
 
         _hasPendingIndependentRelation = persister.PortInt32(
@@ -116,6 +126,8 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
             loaded: out _pendingIndependentRelation,
             storeWhen: IndependentRelation != -1);
     }
+
+    internal void ForgetStoredMove() => _wasMovingWhenStored = false;
 
     internal void ApplyStoredLoad()
     {
@@ -255,6 +267,7 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
         IndependentRelation = -1;
         _hasPendingIndependentRelation = false;
         _pendingIndependentRelation = -1;
+        _wasMovingWhenStored = false;
     }
 
     // Unit.PAS:2184

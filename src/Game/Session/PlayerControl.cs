@@ -197,6 +197,27 @@ public class PlayerControl(CustomNode? owner) : EngineObject(owner)
         }
     }
 
+    // A failed step of a computer player's turn start is logged and is not run again. The later steps
+    // still run. A human player's start stops at the failure. The emulation switch keeps that stop
+    // (deviations.md section 321).
+    protected void Step(PlayerId? player, string name, Action step, string location)
+    {
+        if (GateSwitches.EmulateOriginalBugs || GetEngine().StrategicMap.Players.GetPlayers(player).PlayerType == PlayerType.Human)
+        {
+            step();
+            return;
+        }
+
+        try
+        {
+            step();
+        }
+        catch (Exception error) when (error is not (OutOfMemoryException or AccessViolationException))
+        {
+            HostLog.FallbackWithText(RtlHost.Logger, error: error, text: name, location: location);
+        }
+    }
+
     // PlayerC.PAS:177
     public virtual void NewTurn(PlayerId? player)
     {
@@ -206,42 +227,28 @@ public class PlayerControl(CustomNode? owner) : EngineObject(owner)
             // The gold credit reads Income. Port mode refreshes the crop cache first.
             if (!GateSwitches.EmulateOriginalBugs)
             {
-                strategicMap.Players.GetPlayers(player).RefreshCropIncome();
+                Step(player, name: "crop income", step: () => strategicMap.Players.GetPlayers(player).RefreshCropIncome(), location: nameof(NewTurn));
             }
 
-            Player? turnPlayer = strategicMap.Players.GetPlayers(player);
-            Player? turnPlayerForIncome = strategicMap.Players.GetPlayers(player);
-            int upkeep = strategicMap.Players.GetPlayers(player).GetUpkeep();
-            strategicMap.Players.GetPlayers(player).SetGems(turnPlayer.Gems + turnPlayerForIncome.Income - upkeep);
-            StrategicMap engineStrategicMap = GetEngine().StrategicMap;
-            if (engineStrategicMap.Players.GetPlayers(player).Gems < 0)
-            {
-                engineStrategicMap.Players.GetPlayers(player).SetGems(0);
-                StrategicMap getPlayersStrategicMap = GetEngine().StrategicMap;
-                Player? turnPlayerForMorale = getPlayersStrategicMap.Players.GetPlayers(player);
-                turnPlayerForMorale.MoraleValue = (turnPlayerForMorale.MoraleValue - 5).TruncateToSByte();
-                if (getPlayersStrategicMap.Players.GetPlayers(player).MoraleValue < -50)
-                {
-                    getPlayersStrategicMap.Players.GetPlayers(player).MoraleValue = -50;
-                }
-            }
-            else
-            {
-                GetEngine().StrategicMap.Players.GetPlayers(player).MoraleValue = 0;
-            }
-
-            GetEngine().StrategicMap.Players.GetPlayers(player).SetEndTurn(false);
+            Step(player, name: "gold and morale", step: () => CreditGoldAndMorale(player), location: nameof(NewTurn));
         }
 
         StrategicMap lockUpdateVisibilityStrategicMap = GetEngine().StrategicMap;
-        Player? turnPlayerForDay = lockUpdateVisibilityStrategicMap.Players.GetPlayers(player);
-        turnPlayerForDay.Day += 1;
+        Step(
+            player,
+            name: "day",
+            step: () =>
+            {
+                Player? turnPlayerForDay = lockUpdateVisibilityStrategicMap.Players.GetPlayers(player);
+                turnPlayerForDay.Day += 1;
+            },
+            location: nameof(NewTurn));
         using (lockUpdateVisibilityStrategicMap.LockUpdateVisibility())
         {
-            ITurnCycle.WalkStartTurnBelow(lockUpdateVisibilityStrategicMap, player: player);
-            lockUpdateVisibilityStrategicMap.UpdateSelectedArmyAfterTurnStart(player);
-            GetEngine().StrategicMap.OnTurnStarted((sbyte)PlayerIdExtensions.ToOriginal(player));
-            ITurnCycle.WalkCompleteTurnStartBelow(GetEngine().StrategicMap, player: player);
+            Step(player, name: "turn-start walk", step: () => ITurnCycle.WalkStartTurnBelow(lockUpdateVisibilityStrategicMap, player: player), location: nameof(NewTurn));
+            Step(player, name: "selected army", step: () => lockUpdateVisibilityStrategicMap.UpdateSelectedArmyAfterTurnStart(player), location: nameof(NewTurn));
+            Step(player, name: "turn started", step: () => GetEngine().StrategicMap.OnTurnStarted((sbyte)PlayerIdExtensions.ToOriginal(player)), location: nameof(NewTurn));
+            Step(player, name: "complete turn start", step: () => ITurnCycle.WalkCompleteTurnStartBelow(GetEngine().StrategicMap, player: player), location: nameof(NewTurn));
         }
         // SetMana tests for the victory, and the income of the turn does not pass through it. A victory takes the
         // armies and the structures from the losers, so this test waits for the end of the walks of the turn start.
@@ -249,7 +256,7 @@ public class PlayerControl(CustomNode? owner) : EngineObject(owner)
         // original (deviations.md section 144).
         if (!GateSwitches.EmulateOriginalBugs)
         {
-            GetEngine().StrategicMap.Players.GetPlayers(player).MagicControl.CheckManaVictory();
+            Step(player, name: "mana victory", step: () => GetEngine().StrategicMap.Players.GetPlayers(player).MagicControl.CheckManaVictory(), location: nameof(NewTurn));
         }
 
         StrategicMap saveHsmStrategicMap = GetEngine().StrategicMap;
@@ -275,6 +282,33 @@ public class PlayerControl(CustomNode? owner) : EngineObject(owner)
                 HostLog.FallbackAtCallSite(RtlHost.Logger, error: error);
             }
         }
+    }
+
+    private void CreditGoldAndMorale(PlayerId? player)
+    {
+        StrategicMap strategicMap = GetEngine().StrategicMap;
+        Player? turnPlayer = strategicMap.Players.GetPlayers(player);
+        Player? turnPlayerForIncome = strategicMap.Players.GetPlayers(player);
+        int upkeep = strategicMap.Players.GetPlayers(player).GetUpkeep();
+        strategicMap.Players.GetPlayers(player).SetGems(turnPlayer.Gems + turnPlayerForIncome.Income - upkeep);
+        StrategicMap engineStrategicMap = GetEngine().StrategicMap;
+        if (engineStrategicMap.Players.GetPlayers(player).Gems < 0)
+        {
+            engineStrategicMap.Players.GetPlayers(player).SetGems(0);
+            StrategicMap getPlayersStrategicMap = GetEngine().StrategicMap;
+            Player? turnPlayerForMorale = getPlayersStrategicMap.Players.GetPlayers(player);
+            turnPlayerForMorale.MoraleValue = (turnPlayerForMorale.MoraleValue - 5).TruncateToSByte();
+            if (getPlayersStrategicMap.Players.GetPlayers(player).MoraleValue < -50)
+            {
+                getPlayersStrategicMap.Players.GetPlayers(player).MoraleValue = -50;
+            }
+        }
+        else
+        {
+            GetEngine().StrategicMap.Players.GetPlayers(player).MoraleValue = 0;
+        }
+
+        GetEngine().StrategicMap.Players.GetPlayers(player).SetEndTurn(false);
     }
 
     // PlayerC.PAS:133
