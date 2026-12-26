@@ -166,7 +166,7 @@ public sealed class QuantityWrapTests
         using OwnerCombat combat = new(owner);
         try
         {
-            ability.NewCombatTurn(combat, player: PlayerId.Player1);
+            ability.NewCombatTurn(combat, combatPlayer: new CombatPlayerId(1));
         }
         catch (NullReferenceException)
         {
@@ -185,7 +185,7 @@ public sealed class QuantityWrapTests
         using OwnerCombat combat = new(owner);
         try
         {
-            ability.NewCombatTurn(combat, player: PlayerId.Player1);
+            ability.NewCombatTurn(combat, combatPlayer: new CombatPlayerId(1));
         }
         catch (NullReferenceException)
         {
@@ -200,7 +200,7 @@ public sealed class QuantityWrapTests
     public void EnchantmentOf300Stores127AndReads127()
     {
         using Unit owner = new(null) { Holder = EngineFixture.Engine, UnitId = 1 };
-        DayEnchantment enchantment = new(EngineFixture.Engine);
+        BattleEnchantment enchantment = new(EngineFixture.Engine);
         Assert.True(enchantment.Expand(owner));
         UnitEnchantmentAbilityData data = owner.GetAbilityData<UnitEnchantmentAbilityData>(AbilityId.Walking);
         Assert.Equal(127, data.EnchantmentDuration);
@@ -212,12 +212,12 @@ public sealed class QuantityWrapTests
     public void PermanentEnchantmentReadsAsMinusOne()
     {
         using Unit owner = new(null) { Holder = EngineFixture.Engine };
-        DayEnchantment enchantment = new(EngineFixture.Engine);
+        BattleEnchantment enchantment = new(EngineFixture.Engine);
         UnitEnchantmentAbilityData data = new(null)
         {
             Holder = EngineFixture.Engine,
             EnchantmentDuration = -1,
-            EnchantmentPlayerIndex = PlayerId.Player1,
+            EnchantmentPlayerIndex = new CombatPlayerId(1),
             EnchantmentAbilityId = (ushort)AbilityId.Walking.Value,
         };
         owner.AddAbilityData(data);
@@ -228,16 +228,16 @@ public sealed class QuantityWrapTests
     public void EnchantmentInsideTheDomainCountsDown()
     {
         using Unit owner = new(null) { Holder = EngineFixture.Engine };
-        DayEnchantment enchantment = new(EngineFixture.Engine);
+        BattleEnchantment enchantment = new(EngineFixture.Engine);
         UnitEnchantmentAbilityData data = new(null)
         {
             Holder = EngineFixture.Engine,
             EnchantmentDuration = 2,
-            EnchantmentPlayerIndex = PlayerId.Player1,
+            EnchantmentPlayerIndex = new CombatPlayerId(1),
             EnchantmentAbilityId = (ushort)AbilityId.Walking.Value,
         };
         owner.AddAbilityData(data);
-        enchantment.NewTurn(owner, player: PlayerId.Player1);
+        enchantment.NewCombatTurn(new OwnerCombat(owner), combatPlayer: new CombatPlayerId(1));
         Assert.Equal(1, data.EnchantmentDuration);
     }
 
@@ -611,7 +611,7 @@ public sealed class QuantityWrapTests
         {
             Holder = EngineFixture.Engine,
             Duration = duration,
-            PlayerIndex = PlayerId.Player1,
+            PlayerIndex = new CombatPlayerId(1),
             AbilityId = (ushort)abilityId.Value,
         };
         owner.AddAbilityData(data);
@@ -659,11 +659,11 @@ public sealed class QuantityWrapTests
         public override int TotalDuration => 300;
     }
 
-    private sealed class DayEnchantment(EngineObject holder) : UnitEnchantmentAbility(null, holder, abilityId: AbilityId.Walking)
+    private sealed class BattleEnchantment(EngineObject holder) : UnitEnchantmentAbility(null, holder, abilityId: AbilityId.Walking)
     {
         public override int TotalDuration => 300;
 
-        public override DurationMode GetDurationMode() => DurationMode.Day;
+        public override DurationMode GetDurationMode() => DurationMode.CombatTurn;
     }
 
     private sealed class OwnerCombat(AbilityOwner owner) : CombatObject(null)

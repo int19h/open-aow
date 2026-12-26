@@ -22,12 +22,12 @@ public partial class MapField
         return data.Priority != 0;
     }
 
-    public void GetDefenseRequirements(PlayerId? player, out DefenseRequirements requirements)
+    public DefenseRequirements GetDefenseRequirements(PlayerId? player)
     {
         PlayerId? normalizedPlayer = player.NormalizeOptional();
         DefenseRequirements running = default;
         _ = Ask<Structure, bool>((structure, visit) =>
             structure.GetDefenseRequirements(normalizedPlayer, requirements: ref running, visit: visit) ? true : null);
-        requirements = running;
+        return running;
     }
 }

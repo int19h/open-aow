@@ -532,10 +532,9 @@ public sealed class DiplomaticProposalTests
                 }
 
                 checks += 5;
-                string error = "";
-                Assert.Equal(kind != 5, actual: proposal.CanSend(new DiplomaticAction(null) { Holder = EngineFixture.Engine, Proposal = proposal }, errorText: ref error));
-                Assert.Equal(kind == 5 ? AbilityRules.TranslateResourceString(EngineFixture.Engine, S: MakeTribute.NoGoldManaSpecifiedText) : "", error);
-                Assert.True(proposal.WithOffer(0, mana: 1).CanSend(new DiplomaticAction(null) { Holder = EngineFixture.Engine }, errorText: ref error));
+                Verdict expectedVerdict = kind == 5 ? new Verdict.Refused(AbilityRules.TranslateResourceString(EngineFixture.Engine, S: MakeTribute.NoGoldManaSpecifiedText)) : Verdict.Allow;
+                Assert.Equal(expectedVerdict, proposal.CanSend(new DiplomaticAction(null) { Holder = EngineFixture.Engine, Proposal = proposal }));
+                Assert.True(proposal.WithOffer(0, mana: 1).CanSend(new DiplomaticAction(null) { Holder = EngineFixture.Engine }).IsAllowed);
                 checks += 2;
                 foreach (byte reaction in new byte[] { 0, 1, 2, 3, 4 })
                 {

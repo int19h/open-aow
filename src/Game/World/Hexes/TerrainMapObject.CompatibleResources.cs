@@ -43,7 +43,7 @@ public partial class TerrainMapObject
                 continue;
             }
 
-            if (decorationType != -1 && resource.DecorationType != decorationType)
+            if (decorationType != TerrainMapObjectResource.NoDecoration && resource.DecorationType != decorationType)
             {
                 continue;
             }

@@ -41,17 +41,12 @@ public sealed record ResearchSpell(int Index) : ProductionOrder
         return AbilityRules.Format(AbilityRules.TranslateResourceString(control.GetEngine(), S: s_installingFormat), arguments: [unitName]);
     }
 
-    public override bool CanExecute(ProductionControl control, ref string reason)
+    public override Verdict CanExecute(ProductionControl control)
     {
-        Waiting(control, ref reason);
         Player player = control.GetEngine().StrategicMap.Players.GetPlayers(control.GetPlayer());
-        if (control.UnitResearchGold(Index) <= player.Gems)
-        {
-            return true;
-        }
-
-        reason = AbilityRules.TranslateResourceString(control.GetEngine(), S: GameText.NotEnoughGoldText);
-        return false;
+        return control.UnitResearchGold(Index) <= player.Gems
+            ? AllowWithWaitingNote(control)
+            : new Verdict.Refused(AbilityRules.TranslateResourceString(control.GetEngine(), S: GameText.NotEnoughGoldText));
     }
 
     public override void Execute(ProductionControl control)
@@ -79,7 +74,7 @@ public sealed record ResearchSpell(int Index) : ProductionOrder
 
     public override int ActivityImage(City city) => 5;
 
-    public override int? CitySequence(City city, int row) => -1;
+    public override int? CitySequence(City city, int row) => NoCityPicture;
 
     public override string RealmActivity(City city) => "5";
 

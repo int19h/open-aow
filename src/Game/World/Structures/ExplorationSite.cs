@@ -443,8 +443,7 @@ public partial class ExplorationSite : Structure
 
         // Defender lists live on the exploration resource. Another resource throws, as the old cast did.
         ExplorationSiteResource siteResource = GetResource<ExplorationSiteResource>();
-        int collection = siteResource.DefenderCollections.GetRandomCollection(GetEngine().Random);
-        if (collection != -1)
+        if (siteResource.DefenderCollections.GetRandomCollection(GetEngine().Random) is { } collection)
         {
             UnitIndexList list = new();
             UnitIndexListCollection collections = siteResource.DefenderCollections;

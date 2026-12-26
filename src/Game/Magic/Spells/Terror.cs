@@ -21,7 +21,7 @@ public class Terror : CombatSpell
         spellCombatInfo.Damage = 0;
         spellCombatInfo.DamageTypes = DamageTypes.Death;
         spellCombatInfo.RepeatCount = 1;
-        spellCombatInfo.Range = -1;
+        spellCombatInfo.Range = SpellCombatInfo.UnlimitedRange;
 
         CombatInfo = spellCombatInfo;
     }

@@ -25,16 +25,10 @@ public sealed record MakeTribute(int Gold = 0, int Mana = 0) : OfferProposal(Gol
     public override void DefaultMessage(DiplomaticMessageText text, DiplomaticActionReaction reaction, DiplomaticRelation relation)
         => text.Exchange(reaction, proposedTextNumber: 118, acceptedTextNumber: 133, rejectedTextNumber: 136);
 
-    public override bool CanSend(DiplomaticAction action, ref string errorText)
-    {
-        if (Gold == 0 && Mana == 0)
-        {
-            errorText = AbilityRules.TranslateResourceString(action.GetEngine(), S: NoGoldManaSpecifiedText);
-            return false;
-        }
-
-        return true;
-    }
+    public override Verdict CanSend(DiplomaticAction action)
+        => Gold == 0 && Mana == 0
+            ? new Verdict.Refused(AbilityRules.TranslateResourceString(action.GetEngine(), S: NoGoldManaSpecifiedText))
+            : Verdict.Allow;
 
     public override void Sent(DiplomaticAction action) => Deliver(action);
 

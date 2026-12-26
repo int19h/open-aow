@@ -18,7 +18,7 @@ public class Tremors : CombatSpell
         spellCombatInfo.Damage = 5;
         spellCombatInfo.DamageTypes = DamageTypes.Physical | DamageTypes.Wall;
         spellCombatInfo.RepeatCount = 1;
-        spellCombatInfo.Range = -1;
+        spellCombatInfo.Range = SpellCombatInfo.UnlimitedRange;
         spellCombatInfo.Radius = 5;
 
         CombatInfo = spellCombatInfo;
