@@ -10,6 +10,7 @@ using Aow.Game.UI.Windows;
 using Aow.Game.World.Map;
 using Aow.Graphics;
 using Aow.Rtl;
+using Aow.Rtl.Host;
 namespace Aow.Game.UI.Dialogs;
 
 // diplomatic actions, player indices, race indices, controls
@@ -847,6 +848,11 @@ public partial class RelationWindow(UIContext ui) : UIModule(ui)
         }
 
         PlayerGlow.IsDrawn = false;
+        // The sender can leave while the message stays open. This tick already runs every frame the window is up.
+        if (ReceivedMessagePanel.Visible)
+        {
+            ShowReplyForAPlayingSender();
+        }
     }
 
     // AoWRelations.pas:763
@@ -1036,8 +1042,20 @@ public partial class RelationWindow(UIContext ui) : UIModule(ui)
     // AoWRelations.pas:901
     public void ReplyButtonClick()
     {
+        // A reply goes to the sender. CreateDiplomaticAction returns null once that player has left, and the
+        // compose panel then has no action for Cancel (issue 700). The original still opens that panel.
+        if (!GateSwitches.EmulateOriginalBugs && !SenderIsPlaying())
+        {
+            return;
+        }
+
         // The panel shows the message of an action.
         DiplomaticAction? action = UI.Engine.StrategicMap.Players.GetPlayers(_action!.Target).CreateDiplomaticAction(new SendMessage(), target: _action.Source, other: null);
+        if (!GateSwitches.EmulateOriginalBugs && action is null)
+        {
+            return;
+        }
+
         ClearActions();
         SetAction(action);
         NewActionPanel.Visible = false;
@@ -1047,6 +1065,13 @@ public partial class RelationWindow(UIContext ui) : UIModule(ui)
     // AoWRelations.pas:912
     public void RMCancelBtnClick()
     {
+        // Cancel closes the window once the sender has left. Exit hides the window, and that hide finishes the dialog.
+        if (!GateSwitches.EmulateOriginalBugs && !SenderIsPlaying())
+        {
+            MainWindow.Visible = false;
+            return;
+        }
+
         if (_event is not null)
         {
             FinishEvent();
@@ -1081,6 +1106,41 @@ public partial class RelationWindow(UIContext ui) : UIModule(ui)
     }
 
     private static readonly string s_noContactText = "No Contact";
+
+    // Reply addresses the action's source. An impersonated message shows the other player's name and still replies to the source.
+    private bool SenderIsPlaying()
+    {
+        DiplomaticAction? action = _action;
+        return action is not null && UI.Engine.StrategicMap.Players.GetPlayers(action.Source).Status == PlayerStatus.Playing;
+    }
+
+    // FillPlayers hides a player who is not in the game. Reply follows that and is hidden, not disabled.
+    private void ShowReplyForAPlayingSender()
+    {
+        if (GateSwitches.EmulateOriginalBugs)
+        {
+            return;
+        }
+
+        if (ReplyButton() is Button reply)
+        {
+            reply.Visible = SenderIsPlaying();
+        }
+    }
+
+    private Button? ReplyButton()
+    {
+        Panel panel = ReceivedMessagePanel;
+        for (int i = 0; i < panel.Children.Count; i++)
+        {
+            if (panel.Children[i] is Button button && button.Name == "RMReplyBtn")
+            {
+                return button;
+            }
+        }
+
+        return null;
+    }
 
     internal static void ShowDiplomaticEvent(RelationWindow dialog, DiplomaticActionEventLog eventValue, ExecuteDoneEvent? done)
     {
@@ -1117,6 +1177,7 @@ public partial class RelationWindow(UIContext ui) : UIModule(ui)
                 string name = dialog.UI.Engine.StrategicMap.Players.GetPlayers(from).GetName();
                 string format = AbilityRules.Format(dialog.UI.Engine.TranslateResourceString(GameText.MessageFormat), arguments: [name]);
                 dialog.ReceivedMessageHeaderLabel.Text = format;
+                dialog.ShowReplyForAPlayingSender();
             }
             else if (view == ProposalView.Offer)
             {
