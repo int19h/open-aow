@@ -631,18 +631,15 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
         AIGroup? group = GetEngine().StrategicMap.AIGroupManager.CreateGroup(Player, relation: IndependentRelation, behavior);
         if (group is not null)
         {
-            RefCountedInitialization.HandOffAndRelease(group, handOff: () =>
+            for (int i = 0, last = Units.Count - 1; i <= last; i++)
             {
-                for (int i = 0, last = Units.Count - 1; i <= last; i++)
+                if ((selection & 1) != 0)
                 {
-                    if ((selection & 1) != 0)
-                    {
-                        _ = group.AddUnit(Units[i]);
-                    }
-
-                    selection >>>= 1;
+                    _ = group.AddUnit(Units[i]);
                 }
-            });
+
+                selection >>>= 1;
+            }
         }
     }
 

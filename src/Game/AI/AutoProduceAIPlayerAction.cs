@@ -28,9 +28,6 @@ public class AutoProduceAIPlayerAction(CustomNode? owner) : AIPlayerAction(owner
     private int _manaUpkeep;
     private readonly List<AutoProduction> _productions = [];
 
-    // AI.pas:1208
-    public override void Dispose() => base.Dispose();
-
     // AI.pas:1532
     public override bool Process()
     {

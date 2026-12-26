@@ -16,10 +16,7 @@ public class SkirmishAIGroupControl(CustomNode? owner) : BehaviorAIGroupControl(
         {
             case 0:
                 Targets.Clear();
-                AIGroupTargetFinder finder = RefCountedInitialization.Run(
-                    () => new AIGroupTargetFinder(null),
-                    initialize: built => built.Holder = CreationHolder());
-                RefCountedInitialization.HandOffAndRelease(finder, handOff: () =>
+                StartPlugin(new AIGroupTargetFinder(null) { Holder = CreationHolder() }, setup: finder =>
                 {
                     _ = finder.Setup(this);
                     if (Group.Transporter is null)
@@ -31,8 +28,6 @@ public class SkirmishAIGroupControl(CustomNode? owner) : BehaviorAIGroupControl(
                     {
                         finder.Selector.SetTransporter(Group.Transporter);
                     }
-
-                    ActivatePlugin(finder);
                 });
                 State += 1;
                 break;
@@ -90,7 +85,7 @@ public class SkirmishAIGroupControl(CustomNode? owner) : BehaviorAIGroupControl(
 
                 GroupBehavior randomGroupBehavior = GetEngine().StrategicMap.Players.GetPlayers(Group.Player).AIControl.GetRandomGroupBehavior();
                 AIGroup group = GetEngine().StrategicMap.AIGroupManager.CreateGroup(Group.Player, relation: 0, behavior: randomGroupBehavior);
-                RefCountedInitialization.HandOffAndRelease(group, handOff: () => _ = group.AddUnits(Group.Units));
+                _ = group.AddUnits(Group.Units);
                 Done();
                 break;
             default:

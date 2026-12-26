@@ -37,25 +37,17 @@ public class TransportMoveExecutorControl(CustomNode? owner) : AIMoveExecutorCon
                 {
                     if (aiMoveExecutorArmyList.GetArmies(armyIndex).TransportStatus == AIMoveExecutorTransportStatus.Idle)
                     {
-                        AIMoveControlSettings settings = RefCountedInitialization.Run(
-                            () => new AIMoveControlSettings(null, done: CalculateTransportPathCallback),
-                            initialize: built =>
-                            {
-                                built.Holder = CreationHolder();
-                                aiMoveExecutorArmyList.GetArmies(armyIndex).RetrieveArmy(255, army: out ArmyHexSprite? armyHexSprite, armySelection: out selection);
-                                built.Setup(armyHexSprite!, selection, Executor.Destination.X, Executor.Destination.Y, mapLevel: Executor.Destination.MapLevel);
-                                built.Transporter = Executor.Transporter!.Troop;
-                                built.MoveMode = MoveModes.AI;
-                                MoveControl.Reset();
-                            });
-                        RefCountedInitialization.HandOffAndRelease(settings, handOff: () =>
+                        AIMoveControlSettings settings = new(null, done: CalculateTransportPathCallback) { Holder = CreationHolder() };
+                        aiMoveExecutorArmyList.GetArmies(armyIndex).RetrieveArmy(255, army: out ArmyHexSprite? armyHexSprite, armySelection: out selection);
+                        settings.Setup(armyHexSprite!, selection, Executor.Destination.X, Executor.Destination.Y, mapLevel: Executor.Destination.MapLevel);
+                        settings.Transporter = Executor.Transporter!.Troop;
+                        settings.MoveMode = MoveModes.AI;
+                        MoveControl.Reset();
+                        _ = MoveControl.CanMove(settings);
+                        if (MoveControl.Status != AIMoveControlStatus.Processing)
                         {
-                            _ = MoveControl.CanMove(settings);
-                            if (MoveControl.Status != AIMoveControlStatus.Processing)
-                            {
-                                timeLeft = GetEngine().StrategicMap.AIExecutor.ProcessTimeLeft;
-                            }
-                        });
+                            timeLeft = GetEngine().StrategicMap.AIExecutor.ProcessTimeLeft;
+                        }
                     }
 
                     armyIndex += 1;
@@ -75,7 +67,6 @@ public class TransportMoveExecutorControl(CustomNode? owner) : AIMoveExecutorCon
                     }
                 }
 
-                aiMoveExecutorArmyList.Dispose();
                 break;
             case 1:
                 aiMoveExecutorArmyList = Executor.CreateArmies(AIMoveExecutorUnitStatuses.Ready);
@@ -96,7 +87,6 @@ public class TransportMoveExecutorControl(CustomNode? owner) : AIMoveExecutorCon
                     State += 1;
                 }
 
-                aiMoveExecutorArmyList.Dispose();
                 break;
             case 2:
                 aiMoveExecutorArmyList = Executor.CreateArmies(AIMoveExecutorUnitStatuses.Ready | AIMoveExecutorUnitStatuses.Done);
@@ -142,7 +132,6 @@ public class TransportMoveExecutorControl(CustomNode? owner) : AIMoveExecutorCon
                     State += 1;
                 }
 
-                aiMoveExecutorArmyList.Dispose();
                 break;
             case 3:
                 aiMoveExecutorArmyList = Executor.CreateArmies(AIMoveExecutorUnitStatuses.Ready);
@@ -202,11 +191,8 @@ public class TransportMoveExecutorControl(CustomNode? owner) : AIMoveExecutorCon
                         aiMoveExecutorArmyList.GetArmies(index).SetTransportStatus(255, status: AIMoveExecutorTransportStatus.Done);
                         Executor.ExecuteMoves();
                     }
-
-                    transporters.Dispose();
                 }
 
-                aiMoveExecutorArmyList.Dispose();
                 State += 1;
                 break;
             case 4:
@@ -225,8 +211,6 @@ public class TransportMoveExecutorControl(CustomNode? owner) : AIMoveExecutorCon
                             Executor.Transporter!.Status = AIMoveExecutorUnitStatus.Done;
                         }
                     }
-
-                    aiMoveExecutorArmyList.Dispose();
                 }
 
                 State += 1;
@@ -260,7 +244,6 @@ public class TransportMoveExecutorControl(CustomNode? owner) : AIMoveExecutorCon
                     State += 1;
                 }
 
-                aiMoveExecutorArmyList.Dispose();
                 break;
             case 6:
                 if (Executor.Transporter!.Status == AIMoveExecutorUnitStatus.Ready)
@@ -279,8 +262,6 @@ public class TransportMoveExecutorControl(CustomNode? owner) : AIMoveExecutorCon
                             }
                         }
                     }
-
-                    aiMoveExecutorArmyList.Dispose();
                 }
 
                 State += 1;
@@ -314,8 +295,6 @@ public class TransportMoveExecutorControl(CustomNode? owner) : AIMoveExecutorCon
                             }
                         }
                     }
-
-                    aiMoveExecutorArmyList.Dispose();
                 }
 
                 State += 1;
@@ -432,8 +411,6 @@ public class TransportMoveExecutorControl(CustomNode? owner) : AIMoveExecutorCon
                     }
                 }
             }
-
-            army.Dispose();
         });
 
         return move;
@@ -646,8 +623,6 @@ public class TransportMoveExecutorControl(CustomNode? owner) : AIMoveExecutorCon
                     }
                 });
             }
-
-            aiMoveExecutorArmyList.Dispose();
         }
 
         if (!found)
@@ -734,7 +709,5 @@ public class TransportMoveExecutorControl(CustomNode? owner) : AIMoveExecutorCon
         {
             Executor.Status = AIMoveExecutorStatus.Failed;
         }
-
-        armies.Dispose();
     }
 }

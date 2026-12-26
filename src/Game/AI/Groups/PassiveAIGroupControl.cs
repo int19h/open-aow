@@ -26,17 +26,14 @@ public class PassiveAIGroupControl(CustomNode? owner) : AIGroupControl(owner)
                 {
                     GroupBehavior randomGroupBehavior = GetEngine().StrategicMap.Players.GetPlayers(Group.Player).AIControl.GetRandomGroupBehavior();
                     AIGroup group = GetEngine().StrategicMap.AIGroupManager.CreateGroup(Group.Player, relation: Group.IndependentRelation, behavior: randomGroupBehavior);
-                    RefCountedInitialization.HandOffAndRelease(group, handOff: () =>
+                    for (int i = Group.Units.Count - 1; i >= 0; i--)
                     {
-                        for (int i = Group.Units.Count - 1; i >= 0; i--)
+                        Troop? troop = Group.Units.GetUnit(i);
+                        if (selector.Defenders.IndexOf(troop) == -1)
                         {
-                            Troop? troop = Group.Units.GetUnit(i);
-                            if (selector.Defenders.IndexOf(troop) == -1)
-                            {
-                                _ = group.AddUnit(troop);
-                            }
+                            _ = group.AddUnit(troop);
                         }
-                    });
+                    }
                 }
 
                 if (selector.DefenseLocation != MapCoordinate.None)

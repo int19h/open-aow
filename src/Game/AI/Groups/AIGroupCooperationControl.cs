@@ -16,17 +16,7 @@ public class AIGroupCooperationControl : AIGroupTask
 {
     // AIGroup.pas:2839
     public AIGroupCooperationControl(CustomNode? owner) : base(owner)
-    {
-        try
-        {
-            Groups = new AIRecruitmentGroupList(null) { Holder = CreationHolder() };
-        }
-        catch
-        {
-            RefCountedInitialization.ReleaseOnFailure(this);
-            throw;
-        }
-    }
+        => Groups = new AIRecruitmentGroupList(null) { Holder = CreationHolder() };
 
     public bool Complete { get; private set; }
 
@@ -51,8 +41,7 @@ public class AIGroupCooperationControl : AIGroupTask
     // AIGroup.pas:2845
     public override void Dispose()
     {
-        // A task whose constructor threw is released half built, so this test is live.
-        Groups?.Dispose();
+        Groups.Dispose();
         base.Dispose();
     }
 

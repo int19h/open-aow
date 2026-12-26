@@ -466,18 +466,15 @@ public partial class Structure(CustomNode? owner) : FixedImageLibraryTerrainMapO
     {
         int unitsToIndependentRelation = UnitList.UnitsToIndependentRelation(defenders, defaultRelation: 5);
         HuntAIGroup group = GetEngine().StrategicMap.AIGroupManager.CreateGroup<HuntAIGroup>(PlayerId.Independent, relation: unitsToIndependentRelation);
-        RefCountedInitialization.HandOffAndRelease(group, handOff: () =>
+        _ = group.AddUnits(defenders.Units);
+        for (int i = attackers.Count - 1; i >= 0; i--)
         {
-            _ = group.AddUnits(defenders.Units);
-            for (int i = attackers.Count - 1; i >= 0; i--)
+            if (attackers.GetUnit(i).Player != PlayerId.Independent)
             {
-                if (attackers.GetUnit(i).Player != PlayerId.Independent)
-                {
-                    Troop? troop = attackers.GetUnit(i);
-                    group.TargetUnitIds.Add(troop.UnitId);
-                }
+                Troop? troop = attackers.GetUnit(i);
+                group.TargetUnitIds.Add(troop.UnitId);
             }
-        });
+        }
     }
 
     // Structur.PAS:1130

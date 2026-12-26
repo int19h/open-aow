@@ -6,7 +6,7 @@ using Aow.Game.World.Structures;
 namespace Aow.Game.AI.Groups;
 
 // children
-public class AIGroupProductionLocationList(CustomNode? owner) : ReferenceNode(owner), IChildList<AIGroupProductionLocation>
+public class AIGroupProductionLocationList(CustomNode? owner) : OwningNode(owner), IChildList<AIGroupProductionLocation>
 {
     // The child in slot index, read as the original reads the list, without a range check.
     // AcceptsChild admits only an AIGroupProductionLocation, so the cast never fails.

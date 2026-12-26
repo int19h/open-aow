@@ -4686,7 +4686,7 @@ public sealed class FiveSiteTroopDisposalTests
         Assert.Null(unit.Group);
         Assert.Equal(-1, group.Units.IndexOf(unit));
         Assert.False(keeper.IsDisposed);
-        ClearHeldGroup(group);
+        group.Clear();
         Assert.Empty(InvariantChecks.Check(world.Invariants));
     }
 
@@ -4710,7 +4710,7 @@ public sealed class FiveSiteTroopDisposalTests
         Assert.Null(unit.Group);
         Assert.Equal(-1, group.Units.IndexOf(unit));
         Assert.False(keeper.IsDisposed);
-        ClearHeldGroup(group);
+        group.Clear();
         Assert.Empty(InvariantChecks.Check(world.Invariants));
     }
 
@@ -4734,7 +4734,7 @@ public sealed class FiveSiteTroopDisposalTests
         Assert.Null(hero.Group);
         Assert.Equal(-1, group.Units.IndexOf(hero));
         Assert.False(keeper.IsDisposed);
-        ClearHeldGroup(group);
+        group.Clear();
         Assert.Empty(InvariantChecks.Check(world.Invariants));
     }
 
@@ -4758,7 +4758,7 @@ public sealed class FiveSiteTroopDisposalTests
         Assert.Null(hero.Group);
         Assert.Equal(-1, group.Units.IndexOf(hero));
         Assert.False(keeper.IsDisposed);
-        ClearHeldGroup(group);
+        group.Clear();
         Assert.Empty(InvariantChecks.Check(world.Invariants));
     }
 
@@ -4784,7 +4784,7 @@ public sealed class FiveSiteTroopDisposalTests
         Assert.Same(group, unit.Group);
         Assert.NotEqual(-1, group.Units.IndexOf(unit));
         Assert.False(keeper.IsDisposed);
-        ClearHeldGroup(group);
+        group.Clear();
         Assert.Empty(InvariantChecks.Check(world.Invariants));
     }
 
@@ -4814,7 +4814,7 @@ public sealed class FiveSiteTroopDisposalTests
         Assert.Equal(-1, group.Units.IndexOf(unit));
         Assert.False(staying.IsDisposed);
         Assert.False(keeper.IsDisposed);
-        ClearHeldGroup(group);
+        group.Clear();
         Assert.Empty(InvariantChecks.Check(world.Invariants));
     }
 
@@ -4969,7 +4969,7 @@ public sealed class FiveSiteTroopDisposalTests
         Assert.Null(hero.Group);
         Assert.Equal(-1, group.Units.IndexOf(hero));
         Assert.False(keeper.IsDisposed);
-        ClearHeldGroup(group);
+        group.Clear();
         Assert.Empty(InvariantChecks.Check(world.Invariants));
     }
 
@@ -6462,15 +6462,6 @@ public sealed class FiveSiteTroopDisposalTests
         Holder = EngineFixture.Engine,
         Player = player,
     };
-
-    // The group's own last release disposes it from inside Clear. The extra hold lets Clear finish,
-    // and the matching release disposes the empty group once.
-    private static void ClearHeldGroup(NormalAIGroup group)
-    {
-        _ = group.AddRef();
-        group.Clear();
-        _ = group.Release();
-    }
 
     private static UnitResource WalkingResource()
     {

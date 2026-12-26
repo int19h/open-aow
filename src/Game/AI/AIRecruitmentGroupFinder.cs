@@ -14,24 +14,7 @@ public class AIRecruitmentGroupFinder : AIGroupTask
 {
     // AIGroup.pas:1981
     public AIRecruitmentGroupFinder(CustomNode? owner) : base(owner)
-    {
-        AIMoveTargetSelector selector = new(null);
-        try
-        {
-            selector.Holder = CreationHolder();
-            _selector = selector;
-        }
-        catch
-        {
-            if (_selector is null)
-            {
-                selector.Dispose();
-            }
-
-            RefCountedInitialization.ReleaseOnFailure(this);
-            throw;
-        }
-    }
+        => _selector = new AIMoveTargetSelector(null) { Holder = CreationHolder() };
 
     // Activate sets it before the task runs.
     private AIGroupControl _control = null!;
@@ -44,8 +27,7 @@ public class AIRecruitmentGroupFinder : AIGroupTask
     // AIGroup.pas:1987
     public override void Dispose()
     {
-        // A task whose constructor threw is released half built, so this test is live.
-        _selector?.Dispose();
+        _selector.Dispose();
         base.Dispose();
     }
 
@@ -109,22 +91,20 @@ public class AIRecruitmentGroupFinder : AIGroupTask
                 Troop? troop = armyHexSprite.Army.Units.GetUnit(i);
                 if (troop.Group is not null && troop.Group.Leader == troop && troop.Group != _control.Group)
                 {
-                    AIRecruitmentGroup group = RefCountedInitialization.Run(
-                        () => new AIRecruitmentGroup(null),
-                        initialize: built =>
-                        {
-                            built.Holder = CreationHolder();
-                            built.SetGroup(troop.Group);
-                            built.Location = target.Location;
-                            built.MovePoints = target.MovePoints;
-                            built.TransporterId = target.TransporterId;
-                            if (_mode.Contains(Modes.CalculateMovePathBfs))
-                            {
-                                built.PathStrength = AbilityRules.GetMovePathBattleFieldStrength(_control.Group.Player, _control.Group.IndependentRelation, target.MovePath, _targetRange, _range, _step, engine: GetEngine());
-                            }
-                        });
-                    bool isSearchDone = searchDone;
-                    RefCountedInitialization.HandOffAndRelease(group, handOff: () => _control.RecruitmentGroupFoundEvent(group, searchDone: isSearchDone));
+                    AIRecruitmentGroup group = new(null)
+                    {
+                        Holder = CreationHolder(),
+                        Group = troop.Group,
+                        Location = target.Location,
+                        MovePoints = target.MovePoints,
+                        TransporterId = target.TransporterId
+                    };
+                    if (_mode.Contains(Modes.CalculateMovePathBfs))
+                    {
+                        group.PathStrength = AbilityRules.GetMovePathBattleFieldStrength(_control.Group.Player, _control.Group.IndependentRelation, target.MovePath, _targetRange, _range, _step, engine: GetEngine());
+                    }
+
+                    _control.RecruitmentGroupFoundEvent(group, searchDone);
                 }
             }
         }

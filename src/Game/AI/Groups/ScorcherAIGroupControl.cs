@@ -15,21 +15,16 @@ public class ScorcherAIGroupControl(CustomNode? owner) : BehaviorAIGroupControl(
         switch (State)
         {
             case 0:
-                AIGroupDefenseControl defense = RefCountedInitialization.Run(
-                    () => new AIGroupDefenseControl(null)
-                    {
-                        DefendMode = AIGroupDefenseControl.GroupDefendMode.Split
-                    },
-                    initialize: built => built.Holder = CreationHolder());
-                RefCountedInitialization.HandOffAndRelease(defense, handOff: () => ActivatePlugin(defense));
+                StartPlugin(new AIGroupDefenseControl(null)
+                {
+                    Holder = CreationHolder(),
+                    DefendMode = AIGroupDefenseControl.GroupDefendMode.Split
+                });
                 State += 1;
                 break;
             case 1:
                 Targets.Clear();
-                AIGroupTargetFinder finder = RefCountedInitialization.Run(
-                    () => new AIGroupTargetFinder(null),
-                    initialize: built => built.Holder = CreationHolder());
-                RefCountedInitialization.HandOffAndRelease(finder, handOff: () =>
+                StartPlugin(new AIGroupTargetFinder(null) { Holder = CreationHolder() }, setup: finder =>
                 {
                     _ = finder.Setup(this);
                     if (Group.Transporter is null)
@@ -41,22 +36,13 @@ public class ScorcherAIGroupControl(CustomNode? owner) : BehaviorAIGroupControl(
                     {
                         finder.Selector.SetTransporter(Group.Transporter);
                     }
-
-                    ActivatePlugin(finder);
                 });
                 State += 1;
                 break;
             case 2:
                 if (Targets.Count != 0)
                 {
-                    AIRecruitmentGroupFinder recruitment = RefCountedInitialization.Run(
-                        () => new AIRecruitmentGroupFinder(null),
-                        initialize: built => built.Holder = CreationHolder());
-                    RefCountedInitialization.HandOffAndRelease(recruitment, handOff: () =>
-                    {
-                        _ = recruitment.Setup(this);
-                        ActivatePlugin(recruitment);
-                    });
+                    StartPlugin(new AIRecruitmentGroupFinder(null) { Holder = CreationHolder() }, setup: recruitment => _ = recruitment.Setup(this));
                     State += 1;
                 }
                 else
@@ -69,14 +55,7 @@ public class ScorcherAIGroupControl(CustomNode? owner) : BehaviorAIGroupControl(
                 if (Targets.Count != 0)
                 {
                     ProductionLocations.Clear();
-                    AIProductionLocationFinder production = RefCountedInitialization.Run(
-                        () => new AIProductionLocationFinder(null),
-                        initialize: built => built.Holder = CreationHolder());
-                    RefCountedInitialization.HandOffAndRelease(production, handOff: () =>
-                    {
-                        _ = production.Setup(this);
-                        ActivatePlugin(production);
-                    });
+                    StartPlugin(new AIProductionLocationFinder(null) { Holder = CreationHolder() }, setup: production => _ = production.Setup(this));
                     State += 1;
                 }
                 else
@@ -104,15 +83,11 @@ public class ScorcherAIGroupControl(CustomNode? owner) : BehaviorAIGroupControl(
             case 5:
                 if (TargetSelector.TargetStatus == AIGroupTargetingStatus.TargetConquered)
                 {
-                    AIGroupRazeControl raze = RefCountedInitialization.Run(
-                        () => new AIGroupRazeControl(null),
-                        initialize: built => built.Holder = CreationHolder());
-                    RefCountedInitialization.HandOffAndRelease(raze, handOff: () =>
+                    StartPlugin(new AIGroupRazeControl(null) { Holder = CreationHolder() }, setup: raze =>
                     {
                         _ = raze.Setup(this);
                         raze.Mode |= AIGroupRazeControlModes.OnMigrate;
                         raze.CityStrengthFactor = (float)1.5;
-                        ActivatePlugin(raze);
                     });
                     State = 6;
                 }
@@ -142,14 +117,10 @@ public class ScorcherAIGroupControl(CustomNode? owner) : BehaviorAIGroupControl(
 
                 break;
             case 10:
-                AIGroupWanderControl wander = RefCountedInitialization.Run(
-                    () => new AIGroupWanderControl(null),
-                    initialize: built => built.Holder = CreationHolder());
-                RefCountedInitialization.HandOffAndRelease(wander, handOff: () =>
+                StartPlugin(new AIGroupWanderControl(null) { Holder = CreationHolder() }, setup: wander =>
                 {
                     _ = wander.Setup(this);
                     wander.MovePointsMax = 100;
-                    ActivatePlugin(wander);
                 });
                 State += 1;
                 break;

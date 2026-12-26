@@ -150,12 +150,8 @@ public sealed class LinqHandNodeTests
     public void CooperateMoveDaysIncludeTheFirstGroup()
     {
         AIGroupCooperationControl control = new(null) { Holder = EngineFixture.Engine };
-        AIRecruitmentGroup first = new(null) { Holder = EngineFixture.Engine };
-        AIRecruitmentGroup second = new(null) { Holder = EngineFixture.Engine };
-        first.SetGroup(new AIGroup(null) { Holder = EngineFixture.Engine });
-        first.MovePoints = 10_001;
-        second.SetGroup(new AIGroup(null) { Holder = EngineFixture.Engine });
-        second.MovePoints = 101;
+        AIRecruitmentGroup first = new(null) { Holder = EngineFixture.Engine, Group = new AIGroup(null) { Holder = EngineFixture.Engine }, MovePoints = 10_001 };
+        AIRecruitmentGroup second = new(null) { Holder = EngineFixture.Engine, Group = new AIGroup(null) { Holder = EngineFixture.Engine }, MovePoints = 101 };
         _ = control.Groups.AddChild(first);
         Assert.Equal(200, control.GetCooperateMoveDays());
         _ = control.Groups.AddChild(second);
@@ -183,10 +179,8 @@ public sealed class LinqHandNodeTests
         AIGroup secondGroup = new(null) { Holder = EngineFixture.Engine };
         _ = firstGroup.AddChild(troop);
         _ = secondGroup.AddChild(troop);
-        AIRecruitmentGroup first = new(null) { Holder = EngineFixture.Engine };
-        AIRecruitmentGroup second = new(null) { Holder = EngineFixture.Engine };
-        first.SetGroup(firstGroup);
-        second.SetGroup(secondGroup);
+        AIRecruitmentGroup first = new(null) { Holder = EngineFixture.Engine, Group = firstGroup };
+        AIRecruitmentGroup second = new(null) { Holder = EngineFixture.Engine, Group = secondGroup };
         _ = list.AddChild(first);
         _ = list.AddChild(second);
         Assert.Same(second, list.Groups.FindUnit(troop));

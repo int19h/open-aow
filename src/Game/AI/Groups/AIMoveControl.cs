@@ -60,13 +60,7 @@ public sealed class AIMoveControl : EngineObject
     // AIGroup.pas:3925
     public override void Clear()
     {
-        AIMoveControlSettings? settings = SettingsOrNull;
-        if (settings is not null)
-        {
-            _ = settings.Release();
-            Settings = null;
-        }
-
+        Settings = null;
         Status = AIMoveControlStatus.Idle;
         _processCycles = 0;
         _pathSettings.Reset();
@@ -344,10 +338,6 @@ public sealed class AIMoveControl : EngineObject
     // AIGroup.pas:4128
     public void Initialize(AIMoveControlSettings? settings)
     {
-        AIMoveControlSettings? oldSettings = SettingsOrNull;
-        _ = (oldSettings?.Release());
-
-        _ = (settings?.AddRef());
         Settings = settings;
         if (SettingsOrNull is not null)
         {
