@@ -862,10 +862,10 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
     public virtual int InherentResistance => 0;
 
     // Unit.PAS:534
-    public virtual bool GetInherentAbility(AbilityId abilityId) => GetAbilitySetAt(abilityId) && GetEngine().GamePack.AbilityControl[abilityId].GetInherent(this);
+    public virtual bool GetInherentAbility(AbilityId abilityId) => HasOwnAbility(abilityId) && GetEngine().GamePack.AbilityControl[abilityId].GetInherent(this);
 
     // Unit.PAS:543
-    public virtual int GetInherentAbilityLevel(AbilityId abilityId) => GetAbilitySetAt(abilityId)
+    public virtual int GetInherentAbilityLevel(AbilityId abilityId) => HasOwnAbility(abilityId)
         ? GetEngine().GamePack.AbilityControl[abilityId].GetInherentLevel(this)
         : 0;
 
@@ -1070,7 +1070,7 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
     public virtual string GetAbilityName(AbilityId abilityId) => GetEngine().GamePack.AbilityControl[abilityId].GetName(this);
 
     // Unit.PAS:582
-    public virtual AbilityOwner? GetAbilityOwner(AbilityId abilityId) => GetAbilitySetAt(abilityId) ? this : (AbilityOwner?)null;
+    public virtual AbilityOwner? GetAbilityOwner(AbilityId abilityId) => HasOwnAbility(abilityId) ? this : (AbilityOwner?)null;
 
     /// <summary>The abilities that count for this troop, in the order of the catalog.</summary>
     public virtual AbilitySet AvailableAbilities => OwnAbilities;
@@ -2761,7 +2761,8 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
         }
     }
 
-    public virtual bool GetAbilitySet(AbilityId index) => GetAbilitySetAt(index);
+    /// <summary>True when one of the <see cref="AvailableAbilities"/> has this id.</summary>
+    public virtual bool HasAbility(AbilityId abilityId) => HasOwnAbility(abilityId);
 
     public override bool RemoveAbility(AbilityId ability)
     {

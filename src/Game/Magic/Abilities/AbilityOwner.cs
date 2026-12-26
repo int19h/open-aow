@@ -22,20 +22,14 @@ public class AbilityOwner(CustomNode? owner) : CustomAbilityList(owner), ITurnCy
 
     // Ability.PAS:1762
     // The load follows AbilityDataIds, as the original ReadWrite does: one AbilityData per stored id, from the slot of
-    // that id, and a slot AbilityDataIds does not name stays unread. The original ReadWrite reads neither member when the
-    // ability bits (property 3) are absent.
+    // that id, and a slot AbilityDataIds does not name stays unread. The original reads the data only beside ability bits,
+    // and its count that never shrinks keeps the bits of an owner that lost all abilities. That count is gone here
+    // (deviations.md, section 281), so the data of such an owner stands alone and is read as well.
     public override void PersistFields(IPersister persister)
     {
         base.PersistFields(persister);
         if (persister.Loading)
         {
-            if (!persister.Has("AbilityBits"))
-            {
-                persister.Skip("AbilityDataIds");
-                persister.Skip("AbilityData");
-                return;
-            }
-
             List<int> ids = [];
             _ = persister.Int32List(name: "AbilityDataIds", list: ids, defaultValue: 0);
             AbilityData? previous = null;

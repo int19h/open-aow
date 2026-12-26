@@ -5,7 +5,6 @@
         "$jsonText": {
           "$type": "Aow.Game.Magic.Abilities.Hero",
           "AbilityOwner.AbilityData": null,
-          "CustomAbilityList.AbilityCount": 0,
           "CustomAbilityList.OwnAbilities": {
             "$type": "Aow.Game.Magic.Abilities.AbilitySet",
             "AbilitySet._abilities": {
@@ -115,7 +114,6 @@
         "$jsonText": {
           "$type": "Aow.Game.Magic.Abilities.Hero",
           "AbilityOwner.AbilityData": null,
-          "CustomAbilityList.AbilityCount": 0,
           "CustomAbilityList.OwnAbilities": {
             "$type": "Aow.Game.Magic.Abilities.AbilitySet",
             "AbilitySet._abilities": {
@@ -225,7 +223,6 @@
         "$jsonText": {
           "$type": "Aow.Game.Magic.Abilities.Hero",
           "AbilityOwner.AbilityData": null,
-          "CustomAbilityList.AbilityCount": 0,
           "CustomAbilityList.OwnAbilities": {
             "$type": "Aow.Game.Magic.Abilities.AbilitySet",
             "AbilitySet._abilities": {
@@ -339,7 +336,6 @@
         "$jsonText": {
           "$type": "Aow.Game.Magic.Abilities.HypotheticalUnit",
           "AbilityOwner.AbilityData": null,
-          "CustomAbilityList.AbilityCount": 0,
           "CustomAbilityList.OwnAbilities": {
             "$type": "Aow.Game.Magic.Abilities.AbilitySet",
             "AbilitySet._abilities": {
@@ -394,7 +390,6 @@
         "$jsonText": {
           "$type": "Aow.Game.Magic.Abilities.HypotheticalUnit",
           "AbilityOwner.AbilityData": null,
-          "CustomAbilityList.AbilityCount": 0,
           "CustomAbilityList.OwnAbilities": {
             "$type": "Aow.Game.Magic.Abilities.AbilitySet",
             "AbilitySet._abilities": {
@@ -449,7 +444,6 @@
         "$jsonText": {
           "$type": "Aow.Game.Magic.Abilities.HypotheticalUnit",
           "AbilityOwner.AbilityData": null,
-          "CustomAbilityList.AbilityCount": 0,
           "CustomAbilityList.OwnAbilities": {
             "$type": "Aow.Game.Magic.Abilities.AbilitySet",
             "AbilitySet._abilities": {
@@ -508,7 +502,6 @@
         "$jsonText": {
           "$type": "Aow.Game.Magic.Abilities.Leader",
           "AbilityOwner.AbilityData": null,
-          "CustomAbilityList.AbilityCount": 0,
           "CustomAbilityList.OwnAbilities": {
             "$type": "Aow.Game.Magic.Abilities.AbilitySet",
             "AbilitySet._abilities": {
@@ -621,7 +614,6 @@
         "$jsonText": {
           "$type": "Aow.Game.Magic.Abilities.Leader",
           "AbilityOwner.AbilityData": null,
-          "CustomAbilityList.AbilityCount": 0,
           "CustomAbilityList.OwnAbilities": {
             "$type": "Aow.Game.Magic.Abilities.AbilitySet",
             "AbilitySet._abilities": {
@@ -734,7 +726,6 @@
         "$jsonText": {
           "$type": "Aow.Game.Magic.Abilities.Leader",
           "AbilityOwner.AbilityData": null,
-          "CustomAbilityList.AbilityCount": 0,
           "CustomAbilityList.OwnAbilities": {
             "$type": "Aow.Game.Magic.Abilities.AbilitySet",
             "AbilitySet._abilities": {
@@ -851,7 +842,6 @@
         "$jsonText": {
           "$type": "Aow.Game.Magic.Abilities.Troop",
           "AbilityOwner.AbilityData": null,
-          "CustomAbilityList.AbilityCount": 0,
           "CustomAbilityList.OwnAbilities": {
             "$type": "Aow.Game.Magic.Abilities.AbilitySet",
             "AbilitySet._abilities": {
@@ -898,7 +888,6 @@
         "$jsonText": {
           "$type": "Aow.Game.Magic.Abilities.Troop",
           "AbilityOwner.AbilityData": null,
-          "CustomAbilityList.AbilityCount": 0,
           "CustomAbilityList.OwnAbilities": {
             "$type": "Aow.Game.Magic.Abilities.AbilitySet",
             "AbilitySet._abilities": {
@@ -945,7 +934,6 @@
         "$jsonText": {
           "$type": "Aow.Game.Magic.Abilities.Troop",
           "AbilityOwner.AbilityData": null,
-          "CustomAbilityList.AbilityCount": 0,
           "CustomAbilityList.OwnAbilities": {
             "$type": "Aow.Game.Magic.Abilities.AbilitySet",
             "AbilitySet._abilities": {
@@ -996,7 +984,6 @@
         "$jsonText": {
           "$type": "Aow.Game.Units.Unit",
           "AbilityOwner.AbilityData": null,
-          "CustomAbilityList.AbilityCount": 0,
           "CustomAbilityList.OwnAbilities": {
             "$type": "Aow.Game.Magic.Abilities.AbilitySet",
             "AbilitySet._abilities": {
@@ -1051,7 +1038,6 @@
         "$jsonText": {
           "$type": "Aow.Game.Units.Unit",
           "AbilityOwner.AbilityData": null,
-          "CustomAbilityList.AbilityCount": 0,
           "CustomAbilityList.OwnAbilities": {
             "$type": "Aow.Game.Magic.Abilities.AbilitySet",
             "AbilitySet._abilities": {
@@ -1106,7 +1092,6 @@
         "$jsonText": {
           "$type": "Aow.Game.Units.Unit",
           "AbilityOwner.AbilityData": null,
-          "CustomAbilityList.AbilityCount": 0,
           "CustomAbilityList.OwnAbilities": {
             "$type": "Aow.Game.Magic.Abilities.AbilitySet",
             "AbilitySet._abilities": {
@@ -1165,7 +1150,6 @@
         "$jsonText": {
           "$type": "Aow.Game.Magic.Abilities.WallCombatant",
           "AbilityOwner.AbilityData": null,
-          "CustomAbilityList.AbilityCount": 0,
           "CustomAbilityList.OwnAbilities": {
             "$type": "Aow.Game.Magic.Abilities.AbilitySet",
             "AbilitySet._abilities": {
@@ -1215,7 +1199,6 @@
         "$jsonText": {
           "$type": "Aow.Game.Magic.Abilities.WallCombatant",
           "AbilityOwner.AbilityData": null,
-          "CustomAbilityList.AbilityCount": 0,
           "CustomAbilityList.OwnAbilities": {
             "$type": "Aow.Game.Magic.Abilities.AbilitySet",
             "AbilitySet._abilities": {
@@ -1265,7 +1248,6 @@
         "$jsonText": {
           "$type": "Aow.Game.Magic.Abilities.WallCombatant",
           "AbilityOwner.AbilityData": null,
-          "CustomAbilityList.AbilityCount": 0,
           "CustomAbilityList.OwnAbilities": {
             "$type": "Aow.Game.Magic.Abilities.AbilitySet",
             "AbilitySet._abilities": {

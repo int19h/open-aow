@@ -131,30 +131,30 @@ public sealed class AbilitySetTests : IDisposable
         Assert.True(twenty.Equals(less.Add(second)));
     }
 
-    // The rules of the count that the original stores beside its bits (SetAbSet, AssignAb and SetAbCount in Ability.PAS).
+    // The count of the original never shrinks (SetAbSet in Ability.PAS), and the stored count here follows the set
+    // (deviations.md, section 281).
     [Fact]
-    public void TheStoredCountFollowsTheOriginal()
+    public void TheStoredCountEndsAtTheLastAbility()
     {
         using AbilityOwner owner = new(null) { Holder = EngineFixture.Engine };
         using AbilityOwner source = new(null) { Holder = EngineFixture.Engine };
         source.AddOwnAbility(Create(AbilityId.Walking));
 
         owner.AddOwnAbility(Create(AbilityId.Mountaineering));
-        Assert.Equal(AbilityId.Mountaineering.Value + 1, owner.AbilityCount);
+        owner.AddOwnAbility(Create(AbilityId.Walking));
+        Assert.Equal(AbilityId.Mountaineering.Value + 1, OriginalAbilityBits.CountFor(owner.OwnAbilities));
         owner.RemoveOwnAbility(AbilityId.Mountaineering);
-        Assert.Equal(AbilityId.Mountaineering.Value + 1, owner.AbilityCount);
+        Assert.Equal(1, OriginalAbilityBits.CountFor(owner.OwnAbilities));
 
-        // An ability that is not there raises the count too when it is removed.
+        // The original raises its count for an ability that is not there.
         owner.RemoveOwnAbility(AbilityId.Dominate);
-        Assert.Equal(AbilityId.Dominate.Value + 1, owner.AbilityCount);
-        Assert.Empty(owner.OwnAbilities);
+        Assert.Equal(1, OriginalAbilityBits.CountFor(owner.OwnAbilities));
 
         owner.AssignAbility(source);
-        Assert.Equal(1, owner.AbilityCount);
         Assert.Same(source.OwnAbilities, owner.OwnAbilities);
 
         owner.ClearOwnAbilities();
-        Assert.Equal(0, owner.AbilityCount);
+        Assert.Equal(0, OriginalAbilityBits.CountFor(owner.OwnAbilities));
         _ = Assert.Single(source.OwnAbilities);
     }
 

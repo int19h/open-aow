@@ -453,12 +453,12 @@ public class Ability(AbilityId abilityId, CustomNode? owner) : EngineObject(owne
     // Ability.PAS:1445
     public virtual EngineClass? AbilityDataClass() => default;
 
-    public virtual bool CanExpand(AbilityOwner owner) => !owner.GetAbilitySetAt(AbilityId) && (owner.GetAbilitySelectionTypes() & SelectionTypes) != default;
+    public virtual bool CanExpand(AbilityOwner owner) => !owner.HasOwnAbility(AbilityId) && (owner.GetAbilitySelectionTypes() & SelectionTypes) != default;
     public virtual int ExpandCost(AbilityOwner owner) => SkillPointCost;
 
     public virtual bool Remove(AbilityOwner owner)
     {
-        if (!owner.GetAbilitySetAt(AbilityId))
+        if (!owner.HasOwnAbility(AbilityId))
         {
             return false;
         }
@@ -467,9 +467,9 @@ public class Ability(AbilityId abilityId, CustomNode? owner) : EngineObject(owne
         return true;
     }
 
-    public virtual bool GetInherent(AbilityOwner owner) => owner.GetAbilitySetAt(AbilityId);
-    public virtual int GetSkillPoints(AbilityOwner owner) => owner.GetAbilitySetAt(AbilityId) ? SkillPointCost : 0;
-    public virtual bool GetEnabled(AbilityOwner owner) => owner.GetAbilitySetAt(AbilityId);
+    public virtual bool GetInherent(AbilityOwner owner) => owner.HasOwnAbility(AbilityId);
+    public virtual int GetSkillPoints(AbilityOwner owner) => owner.HasOwnAbility(AbilityId) ? SkillPointCost : 0;
+    public virtual bool GetEnabled(AbilityOwner owner) => owner.HasOwnAbility(AbilityId);
 
     // The original fills this table from resource strings in its package initialization (AoWEPACK.dpl InitResStrings table, slots 558E8100 to 558E8114).
     private static readonly ImmutableArray<string> s_combatModeTexts = [GameText.NoneText, "Melee", "Touch", "Short Range", "Medium Range", "Long Range"];

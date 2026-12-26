@@ -216,11 +216,11 @@ public sealed class SiegeAttackTests
         public override DamageTypes GetImmunityTypes() => ImmunityValue;
 
         // The test pack registers no movement or strike ability, so a set ability is an enabled one.
-        public override bool GetAbilityEnabled(AbilityId abilityId) => GetAbilitySet(abilityId);
+        public override bool GetAbilityEnabled(AbilityId abilityId) => HasAbility(abilityId);
 
         // Flying, Wind Walking and Floating give the flying move type (Ability.PAS:1886).
         public override MoveTypes GetMoveTypes()
-            => GetAbilitySet(AbilityId.Flying) || GetAbilitySet(AbilityId.WindWalking) || GetAbilitySet(AbilityId.Floating)
+            => HasAbility(AbilityId.Flying) || HasAbility(AbilityId.WindWalking) || HasAbility(AbilityId.Floating)
                 ? MoveTypes.Walking | MoveTypes.Flying
                 : MoveTypes.Walking;
 

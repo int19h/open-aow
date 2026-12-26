@@ -6001,7 +6001,6 @@
             "HeroUpgradeTokenEvent.Abilities": {
               "$type": "Aow.Game.Magic.Abilities.AbilityOwner",
               "AbilityOwner.AbilityData": null,
-              "CustomAbilityList.AbilityCount": 0,
               "CustomAbilityList.OwnAbilities": {
                 "$type": "Aow.Game.Magic.Abilities.AbilitySet",
                 "AbilitySet._abilities": {
@@ -6050,7 +6049,6 @@
             "HeroUpgradeTokenEvent.Abilities": {
               "$type": "Aow.Game.Magic.Abilities.AbilityOwner",
               "AbilityOwner.AbilityData": null,
-              "CustomAbilityList.AbilityCount": 0,
               "CustomAbilityList.OwnAbilities": {
                 "$type": "Aow.Game.Magic.Abilities.AbilitySet",
                 "AbilitySet._abilities": {
@@ -8554,7 +8552,6 @@
           "$jsonText": {
             "$type": "Aow.Game.Magic.Abilities.AbilityOwner",
             "AbilityOwner.AbilityData": null,
-            "CustomAbilityList.AbilityCount": 0,
             "CustomAbilityList.OwnAbilities": {
               "$type": "Aow.Game.Magic.Abilities.AbilitySet",
               "AbilitySet._abilities": {
@@ -8588,7 +8585,6 @@
           "$jsonText": {
             "$type": "Aow.Game.Magic.Abilities.AbilityOwner",
             "AbilityOwner.AbilityData": null,
-            "CustomAbilityList.AbilityCount": 0,
             "CustomAbilityList.OwnAbilities": {
               "$type": "Aow.Game.Magic.Abilities.AbilitySet",
               "AbilitySet._abilities": {
@@ -8609,7 +8605,6 @@
             "$jsonText": {
               "$type": "Aow.Game.Magic.Abilities.AbilityOwner",
               "AbilityOwner.AbilityData": null,
-              "CustomAbilityList.AbilityCount": 0,
               "CustomAbilityList.OwnAbilities": {
                 "$type": "Aow.Game.Magic.Abilities.AbilitySet",
                 "AbilitySet._abilities": {
@@ -9511,7 +9506,6 @@
             "LeaderSetupControl.Leader": {
               "$type": "Aow.Game.Magic.Abilities.Leader",
               "AbilityOwner.AbilityData": null,
-              "CustomAbilityList.AbilityCount": 0,
               "CustomAbilityList.OwnAbilities": {
                 "$type": "Aow.Game.Magic.Abilities.AbilitySet",
                 "AbilitySet._abilities": {
@@ -9622,7 +9616,6 @@
             "LeaderSetupControl.OriginalLeader": {
               "$type": "Aow.Game.Magic.Abilities.Leader",
               "AbilityOwner.AbilityData": null,
-              "CustomAbilityList.AbilityCount": 0,
               "CustomAbilityList.OwnAbilities": "$ref:$.LeaderSetupControl.Leader.CustomAbilityList.OwnAbilities",
               "EngineObject.ConstructionHolder": null,
               "EngineObject._owner": null,
@@ -9753,7 +9746,6 @@
             "LeaderSetupControl.Leader": {
               "$type": "Aow.Game.Magic.Abilities.Leader",
               "AbilityOwner.AbilityData": null,
-              "CustomAbilityList.AbilityCount": 0,
               "CustomAbilityList.OwnAbilities": {
                 "$type": "Aow.Game.Magic.Abilities.AbilitySet",
                 "AbilitySet._abilities": {
@@ -9864,7 +9856,6 @@
             "LeaderSetupControl.OriginalLeader": {
               "$type": "Aow.Game.Magic.Abilities.Leader",
               "AbilityOwner.AbilityData": null,
-              "CustomAbilityList.AbilityCount": 0,
               "CustomAbilityList.OwnAbilities": "$ref:$.LeaderSetupControl.Leader.CustomAbilityList.OwnAbilities",
               "EngineObject.ConstructionHolder": null,
               "EngineObject._owner": null,
@@ -12997,7 +12988,6 @@
                     "Player.LeaderSetup": {
                       "$type": "Aow.Game.Magic.Abilities.Leader",
                       "AbilityOwner.AbilityData": null,
-                      "CustomAbilityList.AbilityCount": 0,
                       "CustomAbilityList.OwnAbilities": {
                         "$type": "Aow.Game.Magic.Abilities.AbilitySet",
                         "AbilitySet._abilities": {
@@ -13503,7 +13493,6 @@
                     "Player.LeaderSetup": {
                       "$type": "Aow.Game.Magic.Abilities.Leader",
                       "AbilityOwner.AbilityData": null,
-                      "CustomAbilityList.AbilityCount": 0,
                       "CustomAbilityList.OwnAbilities": "$ref:$.StrategicMap.Players.OwningNode._children.DelphiList\u00601.items[0].Player.LeaderSetup.CustomAbilityList.OwnAbilities",
                       "EngineObject.ConstructionHolder": null,
                       "EngineObject._owner": null,
@@ -14002,7 +13991,6 @@
                     "Player.LeaderSetup": {
                       "$type": "Aow.Game.Magic.Abilities.Leader",
                       "AbilityOwner.AbilityData": null,
-                      "CustomAbilityList.AbilityCount": 0,
                       "CustomAbilityList.OwnAbilities": "$ref:$.StrategicMap.Players.OwningNode._children.DelphiList\u00601.items[0].Player.LeaderSetup.CustomAbilityList.OwnAbilities",
                       "EngineObject.ConstructionHolder": null,
                       "EngineObject._owner": null,
@@ -16229,7 +16217,6 @@
                     "Player.LeaderSetup": {
                       "$type": "Aow.Game.Magic.Abilities.Leader",
                       "AbilityOwner.AbilityData": null,
-                      "CustomAbilityList.AbilityCount": 0,
                       "CustomAbilityList.OwnAbilities": {
                         "$type": "Aow.Game.Magic.Abilities.AbilitySet",
                         "AbilitySet._abilities": {
@@ -16735,7 +16722,6 @@
                     "Player.LeaderSetup": {
                       "$type": "Aow.Game.Magic.Abilities.Leader",
                       "AbilityOwner.AbilityData": null,
-                      "CustomAbilityList.AbilityCount": 0,
                       "CustomAbilityList.OwnAbilities": "$ref:$.StrategicMap.Players.OwningNode._children.DelphiList\u00601.items[0].Player.LeaderSetup.CustomAbilityList.OwnAbilities",
                       "EngineObject.ConstructionHolder": null,
                       "EngineObject._owner": null,
@@ -17234,7 +17220,6 @@
                     "Player.LeaderSetup": {
                       "$type": "Aow.Game.Magic.Abilities.Leader",
                       "AbilityOwner.AbilityData": null,
-                      "CustomAbilityList.AbilityCount": 0,
                       "CustomAbilityList.OwnAbilities": "$ref:$.StrategicMap.Players.OwningNode._children.DelphiList\u00601.items[0].Player.LeaderSetup.CustomAbilityList.OwnAbilities",
                       "EngineObject.ConstructionHolder": null,
                       "EngineObject._owner": null,

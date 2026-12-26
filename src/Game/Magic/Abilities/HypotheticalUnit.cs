@@ -51,8 +51,9 @@ public class HypotheticalUnit : Troop
     public void MakeDefaultLevelUnit(int level)
     {
         SetLevelStatistics(level);
-        SetAbilitySet(AbilityId.Strike, value: 1);
-        SetAbilitySet(AbilityId.Walking, value: 1);
+        AbilityControl abilities = GetEngine().GamePack.AbilityControl;
+        AddOwnAbility(abilities[AbilityId.Strike]);
+        AddOwnAbility(abilities[AbilityId.Walking]);
     }
 
     // The constructor calls this part alone. An ability comes from the pack of the engine, and the

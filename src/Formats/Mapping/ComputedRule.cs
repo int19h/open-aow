@@ -314,8 +314,8 @@ internal sealed class AbilityDataIdsRule : ComputedRule
 /// <summary>
 /// The length of the bit list of the abilities is the highest ability plus one. The original
 /// keeps a longer list, and nothing in the game tells a longer list from a short one, so a higher
-/// count is residue. A lower count is state and the document states it. The bits past it are no
-/// abilities, and they are again once the list grows inside its last byte.
+/// count is residue. The game itself writes no such count. A lower count is state of the file and
+/// the document states it. The bits past it are no abilities, and the game drops them when it loads.
 /// </summary>
 internal sealed class AbilityCountRule : ComputedRule
 {

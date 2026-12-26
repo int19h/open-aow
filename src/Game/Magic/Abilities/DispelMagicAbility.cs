@@ -37,7 +37,7 @@ public class DispelMagicAbility : TouchAbility
     {
         if (owner is not null)
         {
-            if (owner.GetAbilitySetAt(AbilityId.DispelMagic))
+            if (owner.HasOwnAbility(AbilityId.DispelMagic))
             {
                 DispelMagicAbilityData? data = GetData(owner);
                 return data is not null ? data.Level : 1;
@@ -56,7 +56,7 @@ public class DispelMagicAbility : TouchAbility
     // AoWAb.PAS:4064
     public override bool GetEnabled(AbilityOwner owner)
     {
-        bool result = owner.GetAbilitySetAt(AbilityId);
+        bool result = owner.HasOwnAbility(AbilityId);
         if (result)
         {
             DispelMagicAbilityData? data = GetData(owner);

@@ -45,9 +45,6 @@ public sealed class AbilitySet : IReadOnlyCollection<Ability>, IEquatable<Abilit
     /// <summary>The set with the ability, or this set when it holds one with the same place.</summary>
     public AbilitySet Add(Ability ability) => With(_abilities.Add(ability));
 
-    /// <summary>The set without the ability, or this set when it does not hold it.</summary>
-    public AbilitySet Remove(Ability ability) => With(_abilities.Remove(ability));
-
     /// <summary>The set without the ability with this id, or this set when it does not hold it.</summary>
     public AbilitySet Remove(AbilityId abilityId) => With(_abilities.RemoveKey(PlaceOf(abilityId)));
 
@@ -68,6 +65,9 @@ public sealed class AbilitySet : IReadOnlyCollection<Ability>, IEquatable<Abilit
         CatalogPosition place = PlaceOf(abilityId);
         return (_filter & FilterBit(place)) == 0 ? null : _abilities.GetValueOrDefault(place);
     }
+
+    /// <summary>The ability with the last place, or null in an empty set.</summary>
+    public Ability? LastOrDefault() => _abilities.LastOrDefault();
 
     public ImmutableOrderedSet<Ability, CatalogPosition>.Enumerator GetEnumerator() => _abilities.GetEnumerator();
 

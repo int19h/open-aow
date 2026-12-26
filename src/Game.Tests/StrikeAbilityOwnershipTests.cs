@@ -42,8 +42,8 @@ public sealed class StrikeAbilityOwnershipTests
         Assert.NotSame(engine.GamePack.ImageLibraryManager, otherStrike.ImageSequences.ImageLibraryManager);
         Assert.True(otherStrike.Remove(owner));
 
-        Assert.False(owner.GetAbilitySetAt(AbilityId.Strike));
-        Assert.False(owner.GetAbilitySetAt(AbilityId.FromInt32(enhancementId)));
+        Assert.False(owner.HasOwnAbility(AbilityId.Strike));
+        Assert.False(owner.HasOwnAbility(AbilityId.FromInt32(enhancementId)));
         Assert.Equal(AbilityId.Strike.Value + 1, otherPack.AbilityControl.Abilities.Count);
         List<Ability?> live = [];
         foreach (CatalogSlot<Ability?> slot in CatalogSequence.Forward(otherPack.AbilityControl.Abilities))

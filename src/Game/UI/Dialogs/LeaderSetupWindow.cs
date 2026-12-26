@@ -627,7 +627,7 @@ public sealed partial class LeaderSetupWindow(UIContext ui) : UIModule(ui)
         if (SelectedAbilitiesList.Selected != -1)
         {
             int abilityId = ObjectToInt(SelectedAbilitiesList.Items.Objects[SelectedAbilitiesList.Selected]);
-            if (Leader.HeroResource.Abilities.GetAbilitySetAt(AbilityId.FromInt32(abilityId)) && Leader.HeroResource.Abilities.GetOwnAbilityLevel(AbilityId.FromInt32(abilityId)) == Leader.GetAbilityLevel(AbilityId.FromInt32(abilityId)))
+            if (Leader.HeroResource.Abilities.HasOwnAbility(AbilityId.FromInt32(abilityId)) && Leader.HeroResource.Abilities.GetOwnAbilityLevel(AbilityId.FromInt32(abilityId)) == Leader.GetAbilityLevel(AbilityId.FromInt32(abilityId)))
             {
                 return;
             }

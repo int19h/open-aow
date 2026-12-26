@@ -495,7 +495,8 @@ highest ability. An army in column 0 has the place -1, -1, -1 in the original, b
 activation takes 0 for no place, and each load does the same again. `AbilityCount` is
 stated in one case: a list that is shorter than its highest bit. The bits past the count are no
 abilities, so the count that hides them is state of the file and no copy. The game drops these bits
-when it loads the file (`deviations.md` section 280). Three values look like copies and are none, so they stay: the `Player` of an event,
+when it loads the file (`deviations.md` section 280). It keeps no count of its own either, so a save
+of the game has neither of the two (section 281). Three values look like copies and are none, so they stay: the `Player` of an event,
 the counters such as `NextUnitId`, and `ItemCount` above.
 
 The table names each operation by its Delphi method, the codec name the schema keeps. The C#

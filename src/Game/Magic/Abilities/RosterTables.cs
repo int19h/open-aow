@@ -49,28 +49,33 @@ internal static class RosterTables
                 if (unit.GetCombatValue(defaultUnit, mode: 0) > 0)
                 {
                     result = (unit.GetStrengthMax(AbilityRules.AllDamageTypes & ~DamageTypes.Wall) / 100) + (resource.Level * 100) + (resource.Moves * 10) + (relationValue / 2);
-                    if (resource.Abilities[(int)Unit.Rank.None].GetAbilitySetAt(AbilityId.ShootJavelin) || resource.Abilities[(int)Unit.Rank.None].GetAbilitySetAt(AbilityId.ShootBlackJavelin))
+                    AbilitySet abilities = resource.Abilities[(int)Unit.Rank.None].OwnAbilities;
+                    if (abilities.Contains(AbilityId.ShootJavelin) || abilities.Contains(AbilityId.ShootBlackJavelin))
                     {
                         result += 100;
                     }
 
-                    if (resource.Abilities[(int)Unit.Rank.None].GetAbilitySetAt(AbilityId.PhysicalImmunity))
+                    if (abilities.Contains(AbilityId.PhysicalImmunity))
                     {
                         result += 150;
                     }
 
                     StrategicMap? strategicMap = engine.StrategicMapOrNull;
-                    if (strategicMap is not null && strategicMap.Day > 20 && (resource.Abilities[(int)Unit.Rank.None].GetAbilitySetAt(AbilityId.MagicStrike) || resource.Abilities[(int)Unit.Rank.None].GetAbilitySetAt(AbilityId.HolyStrike) || resource.Abilities[(int)Unit.Rank.None].GetAbilitySetAt(AbilityId.DeathStrike) || resource.Abilities[(int)Unit.Rank.None].GetAbilitySetAt(AbilityId.MagicBolts) || resource.Abilities[(int)Unit.Rank.None].GetAbilitySetAt(AbilityId.BlackBreath) || resource.Abilities[(int)Unit.Rank.None].GetAbilitySetAt(AbilityId.DivineBreath)))
+                    if (strategicMap is not null && strategicMap.Day > 20
+                        && (abilities.Contains(AbilityId.MagicStrike) || abilities.Contains(AbilityId.HolyStrike) || abilities.Contains(AbilityId.DeathStrike)
+                            || abilities.Contains(AbilityId.MagicBolts) || abilities.Contains(AbilityId.BlackBreath) || abilities.Contains(AbilityId.DivineBreath)))
                     {
                         result += 100;
                     }
 
-                    if (resource.Abilities[(int)Unit.Rank.None].GetAbilitySetAt(AbilityId.Flying) || resource.Abilities[(int)Unit.Rank.None].GetAbilitySetAt(AbilityId.WallClimbing) || resource.Abilities[(int)Unit.Rank.None].GetAbilitySetAt(AbilityId.PassWall) || resource.Abilities[(int)Unit.Rank.None].GetAbilitySetAt(AbilityId.HurlBoulder) || resource.Abilities[(int)Unit.Rank.None].GetAbilitySetAt(AbilityId.FireCannon) || (resource.Abilities[(int)Unit.Rank.None].GetAbilitySetAt(AbilityId.WallCrushing) && resource.Abilities[(int)Unit.Rank.None].GetAbilitySetAt(AbilityId.Strike)))
+                    if (abilities.Contains(AbilityId.Flying) || abilities.Contains(AbilityId.WallClimbing) || abilities.Contains(AbilityId.PassWall)
+                        || abilities.Contains(AbilityId.HurlBoulder) || abilities.Contains(AbilityId.FireCannon)
+                        || (abilities.Contains(AbilityId.WallCrushing) && abilities.Contains(AbilityId.Strike)))
                     {
                         result += 100;
                     }
 
-                    if (resource.Abilities[(int)Unit.Rank.None].GetAbilitySetAt(AbilityId.SelfDestruct))
+                    if (abilities.Contains(AbilityId.SelfDestruct))
                     {
                         result /= 2;
                     }

@@ -6,6 +6,9 @@ namespace Aow.Game.Magic.Abilities;
 /// </summary>
 internal static class OriginalAbilityBits
 {
+    /// <summary>One more than the highest number in the set, and 0 for an empty set.</summary>
+    public static int CountFor(AbilitySet abilities) => abilities.LastOrDefault() is { } last ? last.CatalogPosition.Slot + 1 : 0;
+
     /// <summary>The bytes for <paramref name="count"/> bits. An ability at or past the count is left out.</summary>
     public static byte[] Write(AbilitySet abilities, int count)
     {

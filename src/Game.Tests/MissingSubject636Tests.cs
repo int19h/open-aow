@@ -314,7 +314,7 @@ public sealed class MissingSubject636Tests
         using UnitMapScope scope = new();
         Battle battle = new(null) { Holder = EngineFixture.Engine };
         Hero troop = NewHero(scope, id: CasterId);
-        troop.SetAbilitySet(AbilityId.Charmed, value: 1);
+        EngineFixture.GiveAbility(troop, abilityId: AbilityId.Charmed);
         FastBattleUnit unit = new(battle.CombatData.CombatObjects) { Combat = battle, Id = 1 };
         unit.SetUnit(troop);
         Assert.True(troop.GetAbilityEnabled(AbilityId.Charmed));

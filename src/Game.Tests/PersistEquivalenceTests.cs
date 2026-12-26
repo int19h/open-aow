@@ -782,11 +782,8 @@ public sealed partial class PersistEquivalenceTests
         tree.Add("AbilityDataIds", new DefaultListNode(width: 4, defaultValue: stored.Default, items: [33, 99]));
         SameImageLoad("Item", image: OriginalBackend.Write(tree, classValue: item, s_schema, engine: "game"));
         JsonObject noBits = PilotImage.Decode(Image(source), className: "Item");
-        // ReadWrite tests the ability bits (property 3), not the count.
-        _ = noBits.Remove("AbilityBits");
-        _ = Original(noBits).Remove("AbilityBits");
-        _ = Original(noBits).Remove("$absent");
-        _ = Original(noBits).Add("$absent", new JsonArray().Add(new JsonString("AbilityBits")));
+        // A count without its bits (property 3), as no writer leaves it.
+        _ = noBits.Add("$original", new JsonObject().Add("AbilityCount", new JsonInteger(170)).Add("$absent", new JsonArray().Add(new JsonString("AbilityBits"))));
         SameLoad("Item", document: noBits);
     }
 
@@ -855,7 +852,7 @@ public sealed partial class PersistEquivalenceTests
     // AddAbilityData puts each new item first, so the chain holds the reverse of this order.
     private static Item AbilityItem(bool withData)
     {
-        Item item = new(null) { Holder = EngineFixture.Engine, ItemId = 12, Name = "Staff", AbilityCount = 170 };
+        Item item = new(null) { Holder = EngineFixture.Engine, ItemId = 12, Name = "Staff" };
         if (!withData)
         {
             return item;
@@ -1201,11 +1198,7 @@ public sealed partial class PersistEquivalenceTests
 
     [Fact]
     public void CustomAbilityListMatchesTheConverter()
-    {
-        Check("CustomAbilityList", new CustomAbilityList(null) { Holder = EngineFixture.Engine });
-        CustomAbilityList emptyByte = new(null) { Holder = EngineFixture.Engine, AbilityCount = 8 };
-        Check("CustomAbilityList", emptyByte);
-    }
+        => Check("CustomAbilityList", new CustomAbilityList(null) { Holder = EngineFixture.Engine });
 
     [Fact]
     public void RegisteredAbilityBitsSurviveTheCleanup()
@@ -1216,10 +1209,10 @@ public sealed partial class PersistEquivalenceTests
             placed.Add(PlaceAbility(AbilityId.Walking));
             placed.Add(PlaceAbility(AbilityId.Flying));
             placed.Add(PlaceAbility(AbilityId.Forestry));
-            CustomAbilityList list = new(null) { Holder = EngineFixture.Engine, AbilityCount = 8 };
-            list.SetAbilitySet(AbilityId.Walking, value: 1);
-            list.SetAbilitySet(AbilityId.Flying, value: 1);
-            list.SetAbilitySet(AbilityId.Forestry, value: 1);
+            CustomAbilityList list = new(null) { Holder = EngineFixture.Engine };
+            EngineFixture.GiveAbility(list, abilityId: AbilityId.Walking);
+            EngineFixture.GiveAbility(list, abilityId: AbilityId.Flying);
+            EngineFixture.GiveAbility(list, abilityId: AbilityId.Forestry);
             Check("CustomAbilityList", list);
         }
         finally
@@ -1233,7 +1226,7 @@ public sealed partial class PersistEquivalenceTests
 
     // The original clears the bit of an ability that is not registered after a load, and it does not
     // do so in a preview. The set holds registered abilities alone, so a preview gives the same set.
-    // The count stays in both, as the original leaves it.
+    // The count of the file goes with the ability that it covered (deviations.md, section 281).
     [Fact]
     public void AnAbilityThatIsNotRegisteredIsLeftOut()
     {
@@ -1243,10 +1236,8 @@ public sealed partial class PersistEquivalenceTests
         try
         {
             using CustomAbilityList list = new(null) { Holder = EngineFixture.Engine };
-            list.SetAbilitySet(AbilityId.Walking, value: 1);
-            list.SetAbilitySet(AbilityId.Flying, value: 1);
-            int storedCount = AbilityId.Flying.Value + 1;
-            Assert.Equal(storedCount, list.AbilityCount);
+            EngineFixture.GiveAbility(list, abilityId: AbilityId.Walking);
+            EngineFixture.GiveAbility(list, abilityId: AbilityId.Flying);
             SchemaClass classValue = s_schema.Get("CustomAbilityList");
             byte[] image = Image(list);
             JsonObject document = PilotImage.Decode(image, className: "CustomAbilityList");
@@ -1268,8 +1259,7 @@ public sealed partial class PersistEquivalenceTests
             Assert.All(loaded, owner =>
             {
                 Assert.Same(walking, Assert.Single(owner.OwnAbilities));
-                Assert.Equal(storedCount, owner.AbilityCount);
-                EqualBytes(Image(loaded[0]), Image(owner), label: "missing ability loads");
+                Assert.Equal("""{"AbilityBits":[0]}""", JsonWriter.ToMinimalText(DocumentBackend.Write(TreeWriter.Write(owner, Factory), classValue, s_schema, engine: "game")));
             });
         }
         finally
@@ -1461,36 +1451,44 @@ public sealed partial class PersistEquivalenceTests
         Assert.Equal(settings.OriginalBehavior, read.OriginalBehavior);
     }
 
-    // own-formats.md 2.3: a list longer than its highest ability is residue, so a document without
-    // $original loads as the same game.
+    // own-formats.md 2.3: a list longer than its highest ability is residue. A file can hold one, and the
+    // game writes the exact length (deviations.md, section 281).
     [Fact]
-    public void AnAbilityListWithoutTheResidueOfItsLengthIsTheSameToTheGame()
+    public void AnAbilityListThatIsLongerThanItsAbilitiesIsWrittenExact()
     {
         using RegisteredAbilities registered = new(AbilityId.Walking, AbilityId.FireImmunity, AbilityId.FromInt32(100));
         using Item source = AbilityItem(withData: true);
-        source.SetAbilitySet(AbilityId.Walking, value: 1);
-        source.SetAbilitySet(AbilityId.FireImmunity, value: 1);
+        EngineFixture.GiveAbility(source, abilityId: AbilityId.Walking);
+        EngineFixture.GiveAbility(source, abilityId: AbilityId.FireImmunity);
         SchemaClass classValue = s_schema.Get("Item");
-        JsonObject document = DocumentBackend.Write(TreeWriter.Write(source, Factory), classValue, s_schema, engine: "game");
-        Assert.True(Original(document).Remove("AbilityCount"));
-        using Item loaded = new(null) { Holder = EngineFixture.Engine };
-        TreeReader.Read(DocumentBackend.Read(document, classValue, s_schema, engine: "game"), objectValue: loaded, Factory);
-        Assert.Equal(170, source.AbilityCount);
-        Assert.Equal(8, loaded.AbilityCount);
-        for (int i = 0; i < 256; i++)
-        {
-            Assert.Equal(source.GetAbilitySetAt(AbilityId.FromInt32(i)), actual: loaded.GetAbilitySetAt(AbilityId.FromInt32(i)));
-        }
+        JsonObject exact = DocumentBackend.Write(TreeWriter.Write(source, Factory), classValue, s_schema, engine: "game");
+        Assert.Null(exact["$original"]);
+        JsonObject longer = DocumentBackend.Write(TreeWriter.Write(source, Factory), classValue, s_schema, engine: "game");
+        _ = longer.Add("$original", new JsonObject().Add("AbilityCount", new JsonInteger(170)));
+        using Item fromDocument = new(null) { Holder = EngineFixture.Engine };
+        TreeReader.Read(DocumentBackend.Read(longer, classValue, s_schema, engine: "game"), objectValue: fromDocument, Factory);
+        using Item fromImage = new(null) { Holder = EngineFixture.Engine };
+        Load(fromImage, image: PilotImage.Encode(longer, className: "Item"));
 
-        // Growth past the end gives no ability that the longer list does not have.
-        source.SetAbilitySet(AbilityId.FromInt32(100), value: 1);
-        loaded.SetAbilitySet(AbilityId.FromInt32(100), value: 1);
-        JsonObject expected = DocumentBackend.Write(TreeWriter.Write(source, Factory), classValue, s_schema, engine: "game");
-        Assert.True(Original(expected).Remove("AbilityCount"));
-        Assert.Empty(Original(expected).Members);
-        Assert.True(expected.Remove("$original"));
-        JsonObject actual = DocumentBackend.Write(TreeWriter.Write(loaded, Factory), classValue, s_schema, engine: "game");
-        EqualJson(expected, actual, label: "an ability list of another length");
+        Assert.Equal([AbilityId.Walking, AbilityId.FireImmunity], fromDocument.OwnAbilities.Select(static ability => ability.AbilityId));
+        EqualJson(exact, DocumentBackend.Write(TreeWriter.Write(fromDocument, Factory), classValue, s_schema, engine: "game"), label: "a longer ability list in a document");
+        EqualJson(exact, DocumentBackend.Write(TreeWriter.Write(fromImage, Factory), classValue, s_schema, engine: "game"), label: "a longer ability list in an original");
+    }
+
+    // The original reads the data of the abilities only beside their bits, and its count that never shrinks keeps
+    // the bits of an owner that lost all abilities. Here such an owner has no bits, and its data comes back too.
+    [Fact]
+    public void TheDataOfAnOwnerWithoutAbilitiesComesBack()
+    {
+        using Item source = new(null) { Holder = EngineFixture.Engine };
+        source.AddAbilityData(new DurationAbilityData(null) { Holder = EngineFixture.Engine, AbilityId = 7, Duration = 2 });
+        using Item loaded = new(null) { Holder = EngineFixture.Engine };
+
+        Load(loaded, image: Image(source));
+
+        Assert.Empty(loaded.OwnAbilities);
+        Assert.Equal(2, Assert.IsType<DurationAbilityData>(loaded.AbilityData).Duration);
+        EqualBytes(Image(source), Image(loaded), label: "ability data without an ability");
     }
 
     // In the original, AssignAbility leaves the bits past the shorter count in the last byte
@@ -1502,13 +1500,12 @@ public sealed partial class PersistEquivalenceTests
         using RegisteredAbilities registered = new(AbilityId.Walking, AbilityId.Forestry, AbilityId.Mountaineering);
         using AbilityOwner leader = new(null) { Holder = EngineFixture.Engine };
         using AbilityOwner original = new(null) { Holder = EngineFixture.Engine };
-        original.SetAbilitySet(AbilityId.Walking, value: 1);
+        EngineFixture.GiveAbility(original, abilityId: AbilityId.Walking);
         leader.AssignAbility(original);
-        leader.SetAbilitySet(AbilityId.Forestry, value: 1);
+        EngineFixture.GiveAbility(leader, abilityId: AbilityId.Forestry);
         leader.AssignAbility(original);
-        Assert.Equal(1, leader.AbilityCount);
 
-        leader.SetAbilitySet(AbilityId.Mountaineering, value: 1);
+        EngineFixture.GiveAbility(leader, abilityId: AbilityId.Mountaineering);
 
         Assert.Equal([AbilityId.Walking, AbilityId.Mountaineering], leader.OwnAbilities.Select(static ability => ability.AbilityId));
     }
@@ -1526,9 +1523,8 @@ public sealed partial class PersistEquivalenceTests
         TreeReader.Read(DocumentBackend.Read(document, classValue, s_schema, engine: "game"), objectValue: loaded, Factory);
 
         Assert.Equal(AbilityId.Walking, Assert.Single(loaded.OwnAbilities).AbilityId);
-        loaded.AbilityCount = 8;
-        Assert.False(loaded.GetAbilitySetAt(AbilityId.FireImmunity));
-        Assert.Equal([1], OriginalAbilityBits.Write(loaded.OwnAbilities, count: loaded.AbilityCount));
+        Assert.False(loaded.HasOwnAbility(AbilityId.FireImmunity));
+        Assert.Equal([1], OriginalAbilityBits.Write(loaded.OwnAbilities, count: 8));
     }
 
     [Fact]

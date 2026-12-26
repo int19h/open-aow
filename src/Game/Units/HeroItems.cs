@@ -195,7 +195,7 @@ public sealed partial class HeroItems : ObservableNode, IChildList<Item>, IItemH
         for (int i = 0, last = Items.Count - 1; i <= last; i++)
         {
             Item? item = Items[i];
-            if (item is not null && item.GetAbilitySetAt(abilityId))
+            if (item is not null && item.HasOwnAbility(abilityId))
             {
                 if (result is null || item.GetOwnAbilityLevel(abilityId) > result.GetOwnAbilityLevel(abilityId))
                 {
@@ -216,10 +216,10 @@ public sealed partial class HeroItems : ObservableNode, IChildList<Item>, IItemH
     }
 
     // Hero.PAS:537
-    public bool GetAbilitySet(AbilityId abilityId)
+    public bool HasAbility(AbilityId abilityId)
     {
         bool result = false;
-        result = Items.Any(item => item is not null && item.GetAbilitySetAt(abilityId));
+        result = Items.Any(item => item is not null && item.HasOwnAbility(abilityId));
         return result;
     }
 

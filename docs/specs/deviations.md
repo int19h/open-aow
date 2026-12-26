@@ -3151,6 +3151,20 @@ The counter of the enchantments of the world (`TGlobalMagicControl`, `Spells.PAS
 | oracle, scenarios, frames | unaffected. No compared run has such a bit |
 | persistence | the format is unchanged. A file with such a bit loses it at the next save |
 
+## 281. The stored count of abilities ends at the highest ability (issue 465)
+
+**Original.** The count beside the ability bits never shrinks. `SetAbSet` (`Ability.PAS` 944) raises it to the id and one more, also when it clears a bit, and an ability that leaves does not lower it. A unit that lost its highest ability is saved with a longer list of zero bits, and with a count above 0 when it has no ability at all. `THero.CompatibleHero` (`Hero.PAS` 952) and `TItemControl.RegisterItem` (`Army.PAS` 4786) compare the count too, so a stale count makes two equal heroes or items differ. `TAbilityOwner.ReadWrite` (1762) reads the data of the abilities only when the list of bits is stored.
+
+**Port.** An owner keeps no count. A save in either form has the highest ability and one more, and an owner without abilities stores neither count nor bits. In a file of the original form that the port writes, the property 2 of such an owner is lower, its property 3 is shorter, and the offsets behind them move. The original reads the same abilities from such a file, and it leaves out the data of an owner without abilities. Two heroes or two items that differ only in the count are equal, so a hero of the map that is a copy of the arriving one is recognised and gives up its place. The data of an owner without abilities is read as well, because no count holds the place for it. No stored owner of 685,241 has data and no bit for it. A conversion between the two forms that does not load the game keeps the count of the file (`own-formats.md` 2.3).
+
+A census of 185,092 owners in the original files found 7,494 with a higher count, in 484 files.
+
+| layer | handling |
+|---|---|
+| product tests | `AbilitySetTests.TheStoredCountEndsAtTheLastAbility`, and in `PersistEquivalenceTests` `AnAbilityListThatIsLongerThanItsAbilitiesIsWrittenExact` and `TheDataOfAnOwnerWithoutAbilitiesComesBack` |
+| oracle, scenarios, frames | the comparison of two saves takes the count of each owner on both sides as its bits give it, in the bytes and in the tree. Everything else is compared as before |
+| persistence | the converter is unchanged. A file that the game loads and saves loses a higher count |
+
 ## 290. A loaded group with the empty mark leaves play (issue 334)
 
 **Original.** A group that loses its last unit gets the mark `Empty` and gives up its first reference. It leaves play when the last work with it ends (`AIGroup.pas` 94 and 321). A save does not store the mark, and a load starts the reference count at 1. The port stores the mark in its own format (section 68). A group that was empty and still held at the save came back with the mark and with a reference that nothing gave up, so it stayed in play for good.

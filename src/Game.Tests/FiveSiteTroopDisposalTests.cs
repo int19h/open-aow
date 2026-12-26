@@ -2450,7 +2450,7 @@ public sealed class FiveSiteTroopDisposalTests
             _ = nestedEntangle.Release();
         });
         EngineFixture.Engine.GamePack.AbilityControl.RegisterAbility(probeAbility);
-        summonedDefender.SetAbilitySet(probeAbility.AbilityId, value: 1);
+        EngineFixture.GiveAbility(summonedDefender, abilityId: probeAbility.AbilityId);
 
         using FastBattle battle = new(null!) { Holder = EngineFixture.Engine };
         Assert.True(battle.Setup(

@@ -579,7 +579,7 @@ public partial class Hero : Troop, IPlayerListObserver, IEditorDropTarget
     public override bool GetAbilityEnabled(AbilityId abilityId) => base.GetAbilityEnabled(abilityId) || HeroItems.GetAbilityEnabled(abilityId) || Inventory.GetAbilityEnabled(abilityId);
 
     // Hero.PAS:1403
-    public override bool GetAbilitySet(AbilityId abilityId) => base.GetAbilitySet(abilityId) || HeroItems.GetAbilitySet(abilityId) || Inventory.GetAbilitySet(abilityId);
+    public override bool HasAbility(AbilityId abilityId) => base.HasAbility(abilityId) || HeroItems.HasAbility(abilityId) || Inventory.HasAbility(abilityId);
 
     // Hero.PAS:1410
     public override string GetAbilityName(AbilityId abilityId)
@@ -1587,7 +1587,7 @@ public partial class Hero : Troop, IPlayerListObserver, IEditorDropTarget
     // Hero.PAS:1378
     public AbilityOwner? GetSuperlativeAbilityOwner(AbilityId abilityId)
     {
-        AbilityOwner? best = GetAbilitySetAt(abilityId) ? this : (AbilityOwner?)null;
+        AbilityOwner? best = HasOwnAbility(abilityId) ? this : (AbilityOwner?)null;
         AbilityOwner? candidate = HeroItems.GetSuperlativeAbilityOwner(abilityId);
         if (candidate is not null)
         {

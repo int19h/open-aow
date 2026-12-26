@@ -1,12 +1,15 @@
 using Aow.Game.Magic.Abilities;
+using Aow.Game.Session;
 using Aow.Game.Units;
+using Aow.Game.World.Map;
 
 namespace Aow.Game.Invariants.Rules;
 
 /// <summary>
-/// Each ability of a registered unit is the object that the pack of its engine registers. An ability of
-/// another pack answers with the values of that pack. The rule reads every ability of every unit, so it
-/// runs with the turn-end rules.
+/// Each ability of an ability owner is the object that the game pack registers. An ability of another
+/// pack answers with the values of that pack. The rule reads the troops, the heroes and leaders outside
+/// of the unit registry, the items, and the resources and libraries of the pack. That is every ability of
+/// every owner, so it runs with the turn-end rules.
 /// </summary>
 public sealed class OwnAbilitiesRule : InvariantRule
 {
@@ -14,24 +17,139 @@ public sealed class OwnAbilitiesRule : InvariantRule
 
     public override IEnumerable<InvariantViolation> Check(InvariantWorld world)
     {
-        if (world.UnitControl is not UnitControl control)
+        if (world.GamePack is not GamePack pack)
         {
             yield break;
         }
 
-        for (int i = 0; i < control.Units.Count; i++)
+        foreach ((string kind, int id, object subject, AbilityOwner owner) in Owners(world, pack: pack))
         {
-            if (control.Units[i] is not Troop { IsDisposed: false } troop)
+            foreach (Ability ability in owner.OwnAbilities)
+            {
+                if (!ReferenceEquals(ability, objB: pack.AbilityControl.FindAbility(ability.AbilityId)))
+                {
+                    yield return Violation(world, key: $"{kind}{id}:a{ability.AbilityId.Value}", subject: subject, message: $"has the ability {ability.AbilityId}, and its pack registers another object there");
+                }
+            }
+        }
+    }
+
+    // Every live owner once. The kind and the id name it in the key of a violation.
+    private static IEnumerable<(string Kind, int Id, object Subject, AbilityOwner Owner)> Owners(InvariantWorld world, GamePack pack)
+    {
+        KeyedReferenceSet<int, AbilityOwner> seenTroops = new();
+        KeyedReferenceSet<int, AbilityOwner> seenItems = new();
+        foreach (Troop? troop in world.UnitControl?.Units ?? [])
+        {
+            if (troop is { IsDisposed: false } && seenTroops.Add(troop.UnitId, value: troop))
+            {
+                yield return ("u", troop.UnitId, troop, troop);
+            }
+        }
+
+        for (int i = 0; i < (world.ItemControl?.GetCount() ?? 0); i++)
+        {
+            Item item = world.ItemControl![i];
+            if (!item.IsDisposed && seenItems.Add(item.ItemId, value: item))
+            {
+                yield return ("i", item.ItemId, item, item);
+            }
+        }
+
+        foreach ((string kind, int id, Hero hero) in Heroes(world, pack: pack))
+        {
+            if (hero.IsDisposed)
             {
                 continue;
             }
 
-            foreach (Ability ability in troop.OwnAbilities)
+            if (seenTroops.Add(hero.UnitId, value: hero))
             {
-                if (!ReferenceEquals(ability, objB: troop.GetEngine().GamePack.AbilityControl.FindAbility(ability.AbilityId)))
+                yield return (kind, id, hero, hero);
+            }
+
+            // The item registry holds the items of a hero in play. The items of a leader in the setup are in no registry.
+            for (int i = 0; i < hero.HeroItems.Items.Count; i++)
+            {
+                if (hero.HeroItems.Items[i] is Item { IsDisposed: false } worn && seenItems.Add(worn.ItemId, value: worn))
                 {
-                    yield return Violation(world, key: $"u{troop.UnitId}:a{ability.AbilityId.Value}", subject: troop, message: $"has the ability {ability.AbilityId}, and its pack registers another object there");
+                    yield return ($"{kind}{id}:worn", i, worn, worn);
                 }
+            }
+
+            for (int i = 0; i < hero.Inventory.Items.Count; i++)
+            {
+                if (hero.Inventory.Items[i] is Item { IsDisposed: false } carried && seenItems.Add(carried.ItemId, value: carried))
+                {
+                    yield return ($"{kind}{id}:bag", i, carried, carried);
+                }
+            }
+        }
+
+        ItemCollection libraryItems = pack.ItemLibraries.SystemLibrary.Items;
+        for (int i = 0; i < libraryItems.Count; i++)
+        {
+            if (libraryItems[i] is Item { IsDisposed: false } item)
+            {
+                yield return ("library-item", item.LibraryId, item, item);
+            }
+        }
+
+        for (int i = 0; i < pack.UnitResources.Count; i++)
+        {
+            if (pack.UnitResources.GetUnitResourceOrNull(i) is UnitResource resource)
+            {
+                yield return ("unit-resource-none", i, resource, resource.Abilities[(int)Unit.Rank.None]);
+                yield return ("unit-resource-silver", i, resource, resource.Abilities[(int)Unit.Rank.Silver]);
+                yield return ("unit-resource-gold", i, resource, resource.Abilities[(int)Unit.Rank.Gold]);
+            }
+        }
+
+        for (int i = 0; i < pack.HeroResources.Count; i++)
+        {
+            if (pack.HeroResources.GetHeroResource(i) is HeroResource resource)
+            {
+                yield return ("hero-resource", i, resource, resource.Abilities);
+            }
+        }
+    }
+
+    // The heroes and leaders that a registry, a player or the library holds. One hero can come more than once.
+    private static IEnumerable<(string Kind, int Id, Hero Hero)> Heroes(InvariantWorld world, GamePack pack)
+    {
+        for (int i = 0; i < (world.HeroControl?.GetCount() ?? 0); i++)
+        {
+            if (world.HeroControl!.GetRawChild(i) is Hero hero)
+            {
+                yield return ("h", hero.UnitId, hero);
+            }
+        }
+
+        for (int slot = 0; slot < world.Players.Count; slot++)
+        {
+            Player player = world.Players[slot];
+            for (int i = 0; i < player.Heroes.GetCount(); i++)
+            {
+                if (player.Heroes.GetChild(i) is Hero hero)
+                {
+                    yield return ("h", hero.UnitId, hero);
+                }
+            }
+
+            if (player.Leader is Leader leader)
+            {
+                yield return ("leader", slot, leader);
+            }
+
+            yield return ("leader-setup", slot, player.LeaderSetup);
+        }
+
+        HeroCollection libraryHeroes = pack.HeroLibraries.SystemLibrary.Heroes;
+        for (int i = 0; i < libraryHeroes.Count; i++)
+        {
+            if (libraryHeroes[i] is Hero hero)
+            {
+                yield return ("library-hero", hero.LibraryId, hero);
             }
         }
     }

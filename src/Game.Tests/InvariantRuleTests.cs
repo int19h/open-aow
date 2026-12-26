@@ -474,6 +474,59 @@ public sealed class InvariantRuleTests
         AssertBroken(world, rule: "own-abilities");
     }
 
+    // One owner of each kind outside of the unit registry has the foreign ability, and a registered one that is no violation.
+    [Fact]
+    public void TheOwnAbilitiesOfEveryKindOfOwnerAreChecked()
+    {
+        using GamePack pack = new(null, holder: EngineFixture.Engine);
+        using IDisposable packScope = EngineFixture.UsePack(pack);
+        Ability registered = new(null, holder: EngineFixture.Engine, abilityId: AbilityId.Strike);
+        pack.AbilityControl.RegisterAbility(registered);
+        using Ability stranger = new(null, holder: EngineFixture.Engine, abilityId: AbilityId.Forestry);
+        using World world = new();
+
+        UnitResource unitResource = new(null) { Holder = EngineFixture.Engine };
+        int unitResourceIndex = pack.UnitResources.AddChild(unitResource);
+        HeroResource heroResource = new(null) { Holder = EngineFixture.Engine };
+        int heroResourceIndex = pack.HeroResources.AddChild(heroResource);
+        Item libraryItem = new(null) { Holder = EngineFixture.Engine };
+        _ = pack.ItemLibraries.SystemLibrary.AddChild(libraryItem);
+        Item dropped = new(null) { Holder = EngineFixture.Engine };
+        world.Map.ItemControl.RegisterItem(dropped);
+        Hero hero = new(null) { Holder = EngineFixture.Engine, HeroResource = heroResource, UnitId = 77 };
+        _ = world.Map.HeroControl.RegisterHero(hero);
+        Leader setup = world.Map.Players[PlayerId.Player1].LeaderSetup;
+        Item worn = new(null) { Holder = EngineFixture.Engine };
+        worn.SetArrayOwner(setup.HeroItems, index: 2);
+        Item carried = new(null) { Holder = EngineFixture.Engine };
+        carried.SetArrayOwner(setup.Inventory, index: 3);
+
+        AbilityOwner[] owners =
+        [
+            unitResource.Abilities[(int)Unit.Rank.None], unitResource.Abilities[(int)Unit.Rank.Silver], unitResource.Abilities[(int)Unit.Rank.Gold],
+            heroResource.Abilities, libraryItem, dropped, hero, setup, worn, carried,
+        ];
+        foreach (AbilityOwner owner in owners)
+        {
+            owner.AddOwnAbility(registered);
+        }
+
+        Assert.DoesNotContain(InvariantChecks.Check(world.Invariants), static violation => violation.Rule == "own-abilities");
+        foreach (AbilityOwner owner in owners)
+        {
+            owner.AddOwnAbility(stranger);
+        }
+
+        string[] expected =
+        [
+            $"unit-resource-none{unitResourceIndex}", $"unit-resource-silver{unitResourceIndex}", $"unit-resource-gold{unitResourceIndex}",
+            $"hero-resource{heroResourceIndex}", $"library-item{libraryItem.LibraryId}", $"i{dropped.ItemId}", "h77", "leader-setup1", "leader-setup1:worn2", "leader-setup1:bag3",
+        ];
+        Assert.Equal(
+            expected.Select(name => $"own-abilities:{name}:a{stranger.AbilityId.Value}").Order(StringComparer.Ordinal),
+            InvariantChecks.Check(world.Invariants).Where(static violation => violation.Rule == "own-abilities").Select(static violation => violation.Key).Order(StringComparer.Ordinal));
+    }
+
     [Fact]
     public void ASiteArmyUnitOutOfRangeBreaksHitPointsAndMovePoints()
     {

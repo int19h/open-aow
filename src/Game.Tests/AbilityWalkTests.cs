@@ -1,3 +1,4 @@
+using Aow.Game.Combat;
 using Aow.Game.Magic.Abilities;
 using Aow.Game.Session;
 using Aow.Game.Units;
@@ -100,22 +101,19 @@ public sealed class AbilityWalkTests : IDisposable
         // Each new item goes to the front of the data, and the walk ends with the first ability.
         Assert.Equal([.. abilityIds.OrderBy(static abilityId => abilityId.Value)], dataIds);
         Assert.Equal(dataIds, owner.OwnAbilities.Select(static ability => ability.AbilityId));
-        Assert.Equal(source.AbilityCount, actual: owner.AbilityCount);
     }
 
     [Fact]
-    public void TheOwnerTypeKeepsTheCountOfWhatItRefuses()
+    public void TheOwnerTypeTakesAwayWhatItRefuses()
     {
         AbilityOwner owner = NewOwner();
         Give(owner, abilityId: AbilityId.Walking, calls: []);
         Give(owner, abilityId: AbilityId.Vision, calls: []);
-        int count = owner.AbilityCount;
 
         // An owner without a type takes no ability at all.
         owner.ValidateOwnerTypeAbilities();
 
         Assert.Empty(owner.OwnAbilities);
-        Assert.Equal(count, actual: owner.AbilityCount);
     }
 
     // The set and the question about one ability go different ways through the items, and they agree.
@@ -141,7 +139,7 @@ public sealed class AbilityWalkTests : IDisposable
         {
             AbilityId abilityId = AbilityId.FromInt32(i);
             bool isAvailable = hero.AvailableAbilities.Contains(abilityId);
-            Assert.Equal(isAvailable, actual: hero.GetAbilitySet(abilityId));
+            Assert.Equal(isAvailable, actual: hero.HasAbility(abilityId));
             Assert.Equal(isAvailable, actual: hero.GetAbilityEnabled(abilityId));
             Assert.Equal(isAvailable, actual: hero.GetAbilityOwner(abilityId) is not null);
         }
@@ -161,6 +159,25 @@ public sealed class AbilityWalkTests : IDisposable
         Assert.Equal(attack + 2, actual: hero.GetAttack());
         hero.AddOwnAbility(strong);
         Assert.Equal(attack + 2, actual: hero.GetAttack());
+    }
+
+    // Combat.pas 1500 walks from the end of the catalog to its start and stops at the first answer.
+    [Theory]
+    [InlineData(CombatModes.Melee, true, new[] { 107 })]
+    [InlineData(CombatModes.LongRange, false, new[] { 107, 7 })]
+    public void AUnitInABattleAsksForItsCombatModesFromTheEnd(CombatModes modes, bool isSupported, int[] asked)
+    {
+        List<AbilityId> calls = [];
+        using FastBattle battle = new(null) { Holder = EngineFixture.Engine };
+        CombatUnit combatUnit = new(battle.CombatData.CombatObjects) { Holder = EngineFixture.Engine, Combat = battle };
+        Unit unit = new(null) { Holder = EngineFixture.Engine, UnitResource = new UnitResource(null) { Holder = EngineFixture.Engine } };
+        unit.SetHitPoints(3);
+        unit.AddOwnAbility(Create(AbilityId.FromInt32(7), calls: calls, combatMode: CombatMode.Melee));
+        unit.AddOwnAbility(Create(AbilityId.FromInt32(107), calls: calls, combatMode: CombatMode.Melee));
+        combatUnit.SetUnit(unit);
+
+        Assert.Equal(isSupported, actual: combatUnit.SupportCombatMode(modes));
+        Assert.Equal(asked, calls.Select(static abilityId => abilityId.Value));
     }
 
     // The question which owner has the higher level goes to the registry of the pack.
@@ -183,16 +200,22 @@ public sealed class AbilityWalkTests : IDisposable
     private void Give(AbilityOwner owner, AbilityId abilityId, List<AbilityId> calls, Action<AbilityOwner>? act = null)
         => owner.AddOwnAbility(Create(abilityId, calls: calls, act: act));
 
-    private Probe Create(AbilityId abilityId, List<AbilityId> calls, Action<AbilityOwner>? act = null, int attack = 0)
+    private Probe Create(AbilityId abilityId, List<AbilityId> calls, Action<AbilityOwner>? act = null, int attack = 0, CombatMode combatMode = CombatMode.None)
     {
-        Probe ability = new(abilityId, calls: calls, act: act, attack: attack);
+        Probe ability = new(abilityId, calls: calls, act: act, attack: attack, combatMode: combatMode);
         _created.Add(ability);
         return ability;
     }
 
-    private sealed class Probe(AbilityId abilityId, List<AbilityId> calls, Action<AbilityOwner>? act, int attack) : Ability(null, holder: EngineFixture.Engine, abilityId: abilityId)
+    private sealed class Probe(AbilityId abilityId, List<AbilityId> calls, Action<AbilityOwner>? act, int attack, CombatMode combatMode) : Ability(null, holder: EngineFixture.Engine, abilityId: abilityId)
     {
         public override int GetAttack(AbilityOwner? owner) => attack;
+
+        public override CombatMode GetCombatMode(AbilityOwner? owner)
+        {
+            calls.Add(AbilityId);
+            return combatMode;
+        }
 
         public override void NewDay(AbilityOwner owner) => Act(owner);
 

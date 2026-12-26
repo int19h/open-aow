@@ -425,7 +425,7 @@ public class CombatUnit : CombatObject
             return false;
         }
 
-        foreach (Ability ability in troop.AvailableAbilities)
+        foreach (Ability ability in troop.AvailableAbilities.Reversed)
         {
             if (troop.GetAbilityEnabled(ability.AbilityId) && modes.Contains(ability.GetCombatMode(troop).ToFlag()))
             {

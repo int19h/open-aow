@@ -293,22 +293,25 @@ public sealed class AsmStubsProbeTests
         List<string> lines = [];
         AbilityOwner abilities = new(null) { Holder = EngineFixture.Engine };
         Troop troop = new(null) { Holder = EngineFixture.Engine };
+        // The routines of the original grow a count that never shrinks. The indices ascend, so it is the last one and one more.
+        int count = 0;
         for (int i = 1; i < s_indices.Length; i++)
         {
             EngineFixture.GiveAbility(abilities, abilityId: AbilityId.FromInt32(s_indices[i]));
-            AddNumber(lines, label: $"AoWE.TCustomAbilityList.SetAbSet_count_{Decrement(i)}", value: abilities.AbilityCount);
-            for (int k = -1; k <= abilities.AbilityCount; k++)
+            count = OriginalAbilityBits.CountFor(abilities.OwnAbilities);
+            AddNumber(lines, label: $"AoWE.TCustomAbilityList.SetAbSet_count_{Decrement(i)}", value: count);
+            for (int k = -1; k <= count; k++)
             {
-                AddNumber(lines, label: $"AoWE.TCustomAbilityList.GetAbSet_{Decrement(i)}_{Decrement(k)}", value: abilities.GetAbilitySetAt(AbilityId.FromInt32(k)) ? 1 : 0);
+                AddNumber(lines, label: $"AoWE.TCustomAbilityList.GetAbSet_{Decrement(i)}_{Decrement(k)}", value: abilities.HasOwnAbility(AbilityId.FromInt32(k)) ? 1 : 0);
             }
 
-            abilities.SetAbilitySet(AbilityId.FromInt32(s_indices[i]), value: 0);
-            AddNumber(lines, label: $"AoWE.TCustomAbilityList.SetAbSet_clear_{Decrement(i)}", value: abilities.GetAbilitySetAt(AbilityId.FromInt32(s_indices[i])) ? 1 : 0);
+            abilities.RemoveOwnAbility(AbilityId.FromInt32(s_indices[i]));
+            AddNumber(lines, label: $"AoWE.TCustomAbilityList.SetAbSet_clear_{Decrement(i)}", value: abilities.HasOwnAbility(AbilityId.FromInt32(s_indices[i])) ? 1 : 0);
         }
 
         for (int j = 0; j <= 1; j++)
         {
-            for (int i = 0; i <= abilities.AbilityCount - 1; i++)
+            for (int i = 0; i <= count - 1; i++)
             {
                 if (((i + j) & 1) == 0)
                 {
@@ -321,9 +324,9 @@ public sealed class AsmStubsProbeTests
             }
 
             troop.AssignAbility(abilities);
-            for (int i = -1; i <= troop.AbilityCount + 1; i++)
+            for (int i = -1; i <= count + 1; i++)
             {
-                AddNumber(lines, label: $"AoWE.TAbstractUnit.GetAbilitySet_{Decrement(j)}_{Decrement(i)}", value: troop.GetAbilitySet(AbilityId.FromInt32(i)) ? 1 : 0);
+                AddNumber(lines, label: $"AoWE.TAbstractUnit.GetAbilitySet_{Decrement(j)}_{Decrement(i)}", value: troop.HasAbility(AbilityId.FromInt32(i)) ? 1 : 0);
             }
         }
 
