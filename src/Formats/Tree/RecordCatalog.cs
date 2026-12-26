@@ -91,6 +91,12 @@ public static class RecordCatalog
 
     internal static RecordTypeInfo? Find(string typeName)
     {
+        RecordTypeInfo? found = FindRegistered(typeName);
+        return found is not null || !UnitAssembly.EnsureLoaded() ? found : FindRegistered(typeName);
+    }
+
+    private static RecordTypeInfo? FindRegistered(string typeName)
+    {
         lock (s_gate)
         {
             RecordTypeInfo? found = Lookup(typeName);
@@ -294,18 +300,18 @@ internal sealed partial class RecordTypeInfo
                 throw new InvalidOperationException($"{type.Name}.{name} does not fit the record.");
             }
 
-            for (int i = 0; i < length; i++)
+            for (int byteIndex = 0; byteIndex < length; byteIndex++)
             {
-                if (cover[offset + i])
+                if (cover[offset + byteIndex])
                 {
-                    throw new InvalidOperationException($"{type.Name} covers byte {offset + i} twice.");
+                    throw new InvalidOperationException($"{type.Name} covers byte {offset + byteIndex} twice.");
                 }
 
-                cover[offset + i] = true;
+                cover[offset + byteIndex] = true;
             }
         }
         // A record stores each byte once (own-formats.md 2.3): a field that overlaps another is refused.
-        named.Sort(static (a, b) => a.Offset.CompareTo(b.Offset));
+        named.Sort(static (left, right) => left.Offset.CompareTo(right.Offset));
         foreach (RecordFieldInfo field in named)
         {
             Cover(field.Offset, length: field.Size, field.Name);
@@ -316,14 +322,14 @@ internal sealed partial class RecordTypeInfo
             Cover(offset, length, name: "padding");
         }
 
-        for (int i = 0; i < size; i++)
+        for (int byteIndex = 0; byteIndex < size; byteIndex++)
         {
-            if (!cover[i])
+            if (!cover[byteIndex])
             {
-                throw new InvalidOperationException($"{type.Name} leaves byte {i} uncovered. Declare a field or [StoredPadding].");
+                throw new InvalidOperationException($"{type.Name} leaves byte {byteIndex} uncovered. Declare a field or [StoredPadding].");
             }
         }
-        padding.Sort(static (a, b) => a.Offset.CompareTo(b.Offset));
+        padding.Sort(static (left, right) => left.Offset.CompareTo(right.Offset));
         bool bare = named.Count == 1 && named[0].Kind == RecordFieldKind.Set && padding.Count == 0;
         return new RecordTypeInfo { Name = StoredName(type), Image = type, Size = size, Fields = named, Padding = padding, BareSet = bare };
     }

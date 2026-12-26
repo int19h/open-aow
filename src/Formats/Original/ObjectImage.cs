@@ -48,32 +48,32 @@ internal static class ObjectImage
     /// <summary>Checks the members of an object against its class and the allowed reserved names.</summary>
     public static void CheckMembers(EncodeContext context, JsonObject objectValue, SchemaClass classValue, DocumentNodePath path, params ReadOnlySpan<string> reserved)
     {
-        foreach (JsonMember m in objectValue.Members)
+        foreach (JsonMember member in objectValue.Members)
         {
-            if (reserved.Contains(m.Name))
+            if (reserved.Contains(member.Name))
             {
                 continue;
             }
 
-            if (m.Name.StartsWith('$'))
+            if (member.Name.StartsWith('$'))
             {
                 throw new ConversionException(new FormatDiagnostic(Codes.ReservedMember,
-                    Message: Reserved.IsKnown(m.Name) ? $"Reserved member \"{m.Name}\" is not allowed here." : $"Unknown reserved member \"{m.Name}\".")
+                    Message: Reserved.IsKnown(member.Name) ? $"Reserved member \"{member.Name}\" is not allowed here." : $"Unknown reserved member \"{member.Name}\".")
                 {
                     File = context.File,
-                    Span = m.NameSpan,
-                    Path = path.Member(m.Name).ToString(),
-                    Value = m.Name,
+                    Span = member.NameSpan,
+                    Path = path.Member(member.Name).ToString(),
+                    Value = member.Name,
                 });
             }
-            if (classValue.PropertyByDocumentName(m.Name) is null)
+            if (classValue.PropertyByDocumentName(member.Name) is null)
             {
-                throw new ConversionException(new FormatDiagnostic(Codes.UnknownMember, Message: $"Class {classValue.Name} has no member \"{m.Name}\".")
+                throw new ConversionException(new FormatDiagnostic(Codes.UnknownMember, Message: $"Class {classValue.Name} has no member \"{member.Name}\".")
                 {
                     File = context.File,
-                    Span = m.NameSpan,
-                    Path = path.Member(m.Name).ToString(),
-                    Value = m.Name,
+                    Span = member.NameSpan,
+                    Path = path.Member(member.Name).ToString(),
+                    Value = member.Name,
                 });
             }
         }

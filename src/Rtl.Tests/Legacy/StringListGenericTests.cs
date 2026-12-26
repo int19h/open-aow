@@ -30,8 +30,8 @@ public sealed class StringListGenericTests
 
         list.Exchange(0, second: 1);
         list.Move(2, target: 0);
-        Assert.Equal(["c", "b", "a"], Enumerable.Range(0, list.Count).Select(i => list[i]));
-        Assert.Equal([first, first, second], Enumerable.Range(0, list.Count).Select(i => list.Objects[i]));
+        Assert.Equal(["c", "b", "a"], Enumerable.Range(0, list.Count).Select(index => list[index]));
+        Assert.Equal([first, first, second], Enumerable.Range(0, list.Count).Select(index => list.Objects[index]));
 
         DelphiStringList<Tagged> copy = [];
         copy.AddStrings(list);

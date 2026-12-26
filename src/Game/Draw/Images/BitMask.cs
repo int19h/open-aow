@@ -352,7 +352,7 @@ public class BitMask(CustomImageLibrary? owner) : LibraryImage(owner), ILibraryI
         }
     }
 
-    private static void ShowBitMask16(int x, int y, in LockedSurface lockedSurface, ReadOnlySpan<byte> mask, int width, int height) => Blit.ShowBitMask16(x, y, destination: lockedSurface.View(), data: mask, w: width, h: height);
+    private static void ShowBitMask16(int x, int y, in LockedSurface lockedSurface, ReadOnlySpan<byte> mask, int width, int height) => Blit.ShowBitMask16(x, y, destination: lockedSurface.View(), data: mask, width: width, height: height);
 
     // Inverse (grab the non-transparent rectangle with MinimizeInvTransparentRect)
     public sealed class GrabInfo : Images.GrabInfo

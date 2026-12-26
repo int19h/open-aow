@@ -74,9 +74,9 @@ public sealed class TextControl(CustomNode? owner) : OwningNode(owner), IChildLi
     {
         GameEngine? engine = FindEngine();
         return engine is { } found && found.GamePackOrNull is { } pack && ReferenceEquals(this, pack.TextControl)
-            ? Path.GetFileName(GamePack.TextListPath(found.HssFileName))
+            ? DelphiPaths.ExtractFileName(GamePack.TextListPath(found.HssFileName))
             : engine?.StrategicMapOrNull is { } map && ReferenceEquals(this, map.TextControl)
-                ? map.FileName.Length == 0 ? "StrategicMap" : Path.GetFileName(map.FileName)
+                ? map.FileName.Length == 0 ? "StrategicMap" : DelphiPaths.ExtractFileName(map.FileName)
                 : "TextControl";
     }
 

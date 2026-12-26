@@ -88,7 +88,7 @@ public sealed class SelectedArmy(EngineObject creator) : MoveSelector(creator)
             else
             {
                 StrategicMap engineStrategicMap = Creator.GetEngine().StrategicMap;
-                if (engineStrategicMap.Mouse.Shift.Contains(ShiftStates.Ctrl))
+                if (engineStrategicMap.Mouse.Shift.Contains(ShiftStates.Control))
                 {
                     // Off-map HexY == -1 skips GetField (docs/specs/deviations.md section 80).
                     if (MoveSettingsList.Count > 1 && engineStrategicMap.Mouse.HexX != -1 && engineStrategicMap.Mouse.HexY != -1)

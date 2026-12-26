@@ -15,7 +15,7 @@ internal sealed partial class MapFieldsCodec
     private static SchemaClass TreeFieldClass(FormatSchema schema, SchemaClass? ownerClass, SchemaProperty property)
         => schema.Get((ownerClass ?? property.Owner).FieldClass ?? "MapField");
 
-    private static int NodeDimension(ObjectNode? parent, string name) => parent?.Find(name) is IntegerNode n ? (int)n.Value : 0;
+    private static int NodeDimension(ObjectNode? parent, string name) => parent?.Find(name) is IntegerNode integer ? (int)integer.Value : 0;
 
     internal override void WriteImage(TreeValue value, EncodeContext context, ByteBuffer data, ImageFrame frame)
     {
@@ -53,9 +53,9 @@ internal sealed partial class MapFieldsCodec
         SchemaClass fieldClass = TreeFieldClass(context.Schema, frame.OwnerClass, frame.Property);
         ObjectNode[] fields = new ObjectNode[count];
         int position = start;
-        for (int i = 0; i < fields.Length; i++)
+        for (int fieldIndex = 0; fieldIndex < fields.Length; fieldIndex++)
         {
-            int y = Math.DivRem(i, width, result: out int x);
+            int y = Math.DivRem(fieldIndex, width, result: out int x);
             if (position + 4 > end)
             {
                 throw context.Fail(Codes.Dimensions, message: $"The field stream ends before field [{y}][{x}] of a {width} by {height} level.", offset: position, frame.Path);
@@ -67,7 +67,7 @@ internal sealed partial class MapFieldsCodec
                 throw context.Fail(Codes.Corrupt, message: $"Field [{y}][{x}] has an invalid length {length}.", offset: position, path: frame.Path.Item(y).Item(x));
             }
 
-            fields[i] = ImageTree.ReadBody(context, start: position + 4, end: position + 4 + length, classValue: fieldClass, path: frame.Path.Item(y).Item(x), className: null, slot: null);
+            fields[fieldIndex] = ImageTree.ReadBody(context, start: position + 4, end: position + 4 + length, classValue: fieldClass, path: frame.Path.Item(y).Item(x), className: null, slot: null);
             position += 4 + length;
         }
         return position != end
@@ -212,11 +212,11 @@ internal sealed partial class CampaignMapCodec
             throw site.Mismatch("Map is a nested document.", at: value);
         }
 
-        foreach (JsonMember m in map.Members)
+        foreach (JsonMember member in map.Members)
         {
-            if (m.Name is not ("$container" or "root"))
+            if (member.Name is not ("$container" or "root"))
             {
-                throw site.At(site.Path.Member(m.Name), element: false).Fail(m.Name.StartsWith('$') ? Codes.ReservedMember : Codes.UnknownMember, message: $"Map has no member \"{m.Name}\".", at: m.Value, value: m.Name);
+                throw site.At(site.Path.Member(member.Name), element: false).Fail(member.Name.StartsWith('$') ? Codes.ReservedMember : Codes.UnknownMember, message: $"Map has no member \"{member.Name}\".", at: member.Value, value: member.Name);
             }
         }
 

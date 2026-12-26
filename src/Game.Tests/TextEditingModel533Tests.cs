@@ -292,7 +292,7 @@ public sealed class TextEditingModel533Tests
         mapper.Wheel(1, direction: 0, 10, 10, viewport, sink);
         mapper.Key('x', scancode: 0, keyModifiers: 1_024, down: true, repeat: false, sink);
 
-        Assert.DoesNotContain(ShiftStates.Ctrl, collection: sink.Shifts);
+        Assert.DoesNotContain(ShiftStates.Control, collection: sink.Shifts);
         Assert.True(InputMapper.IsCommandV('V', scancode: 25, modifiers: 1_024, macOS: true));
         Assert.True(InputMapper.IsCommandV('v', scancode: 25, modifiers: 1_024, macOS: true));
         Assert.False(InputMapper.IsCommandV('X', scancode: 24, modifiers: 1_024, macOS: true));
@@ -419,7 +419,7 @@ public sealed class TextEditingModel533Tests
             ActionKind.Down => 40,
             _ => 0,
         };
-        memo.CheckKeyDown(ref keyDown, shift: action.Kind == ActionKind.Paste ? ShiftStates.Ctrl : ShiftStates.None);
+        memo.CheckKeyDown(ref keyDown, shift: action.Kind == ActionKind.Paste ? ShiftStates.Control : ShiftStates.None);
     }
 
     private static void Apply(Edit edit, EditorAction action)
@@ -451,7 +451,7 @@ public sealed class TextEditingModel533Tests
             ActionKind.Down => 40,
             _ => 0,
         };
-        edit.CheckKeyDown(ref keyDown, shift: action.Kind == ActionKind.Paste ? ShiftStates.Ctrl : ShiftStates.None);
+        edit.CheckKeyDown(ref keyDown, shift: action.Kind == ActionKind.Paste ? ShiftStates.Control : ShiftStates.None);
     }
 
     private static void AssertMemoState(Memo memo, TextModel model, int scenario, int step, ActionKind kind)

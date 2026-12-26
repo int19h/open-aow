@@ -10,19 +10,19 @@ public sealed class HostTests
         DelphiRandomGenerator generator = new();
         List<RandomTraceEvent> events = [];
         generator.Trace = events.Add;
-        generator.Seed = 123456789;
+        generator.Seed = 123_456_789;
         int integer = generator.Next(20);
         double fraction = generator.NextDouble();
         int after = generator.Seed;
         generator.Trace = null;
-        generator.Seed = 123456789;
+        generator.Seed = 123_456_789;
         Assert.Equal(integer, generator.Next(20));
         Assert.Equal(fraction, generator.NextDouble());
         Assert.Equal(after, generator.Seed);
         Assert.Equal(3, events.Count);
         Assert.Equal("seed", events[0].Kind);
-        Assert.Equal(123456789, events[0].After);
-        Assert.Equal(new RandomTraceEvent("random", Argument: 20, Result: integer, Before: 123456789, events[1].After), events[1]);
+        Assert.Equal(123_456_789, events[0].After);
+        Assert.Equal(new RandomTraceEvent("random", Argument: 20, Result: integer, Before: 123_456_789, events[1].After), events[1]);
         Assert.Equal(new RandomTraceEvent("random", Argument: null, Result: fraction, Before: events[1].After, after), events[2]);
     }
 
@@ -30,14 +30,14 @@ public sealed class HostTests
     public void SeededRandomizeLeavesTheCurrentStreamAlone()
     {
         DelphiRandomGenerator generator = new() { Seed = 123_456_789, IsRandomizeSuppressed = true };
-        int first = generator.Next(1000);
+        int first = generator.Next(1_000);
         int afterFirst = generator.Seed;
         generator.Randomize();
         Assert.Equal(afterFirst, generator.Seed);
-        int next = generator.Next(1000);
-        generator.Seed = 123456789;
-        Assert.Equal(first, generator.Next(1000));
-        Assert.Equal(next, generator.Next(1000));
+        int next = generator.Next(1_000);
+        generator.Seed = 123_456_789;
+        Assert.Equal(first, generator.Next(1_000));
+        Assert.Equal(next, generator.Next(1_000));
     }
 
     [Fact]

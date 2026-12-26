@@ -7,8 +7,8 @@
           "CombatUnitSelectionControl.MouseOverTarget": null,
           "CombatUnitSelectionControl.Obstacles": {
             "$type": "Aow.Rtl.DelphiList\u00601[[Aow.Game.Combat.RangedObstacle, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
-            "DelphiList\u00601.count": 0,
-            "DelphiList\u00601.items": []
+            "DelphiList\u00601._count": 0,
+            "DelphiList\u00601._items": []
           },
           "CombatUnitSelectionControl.RangedPath": {
             "$type": "Aow.Game.Draw.Point3DList",
@@ -29,8 +29,8 @@
               "Component.Name": "",
               "Component.Owner": null,
               "Component.Tag": 0,
-              "Component.children": [],
-              "Component.freeNotifies": null,
+              "Component._children": [],
+              "Component._freeNotifies": null,
               "CustomImageLibrary.Capacity": 0,
               "CustomImageLibrary.Changed": null,
               "CustomImageLibrary.DataOffset": 0,
@@ -392,8 +392,8 @@
             "MoveControlSettings.Player": -1,
             "MoveControlSettings.ProcessedMapFields": {
               "$type": "Aow.Rtl.DelphiList\u00601[[Aow.Game.World.Map.MapField, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
-              "DelphiList\u00601.count": 0,
-              "DelphiList\u00601.items": []
+              "DelphiList\u00601._count": 0,
+              "DelphiList\u00601._items": []
             },
             "MoveControlSettings.Selection": 0,
             "MoveControlSettings.Source": {
@@ -409,8 +409,8 @@
               "EngineObject._owner": null,
               "OwningNode._children": {
                 "$type": "Aow.Engine.Nodes.EngineObjectList",
-                "DelphiList\u00601.count": 0,
-                "DelphiList\u00601.items": []
+                "DelphiList\u00601._count": 0,
+                "DelphiList\u00601._items": []
               }
             },
             "MoveControlSettings.TransporterArmy": null,
@@ -421,8 +421,8 @@
               "ObservableNode.UpdateCount": 0,
               "ObservableNode._children": {
                 "$type": "Aow.Engine.Nodes.EngineObjectList",
-                "DelphiList\u00601.count": 0,
-                "DelphiList\u00601.items": "$ref:$.CombatUnitSelectionControl._combatMoveSettings.MoveControlSettings.SubMoves.OwningNode._children.DelphiList\u00601.items"
+                "DelphiList\u00601._count": 0,
+                "DelphiList\u00601._items": "$ref:$.CombatUnitSelectionControl._combatMoveSettings.MoveControlSettings.SubMoves.OwningNode._children.DelphiList\u00601._items"
               }
             },
             "MoveControlSettings._height": 0,
@@ -446,8 +446,8 @@
             "EngineObject._owner": null,
             "OwningNode._children": {
               "$type": "Aow.Engine.Nodes.EngineObjectList",
-              "DelphiList\u00601.count": 0,
-              "DelphiList\u00601.items": "$ref:$.CombatUnitSelectionControl._combatMoveSettings.MoveControlSettings.SubMoves.OwningNode._children.DelphiList\u00601.items"
+              "DelphiList\u00601._count": 0,
+              "DelphiList\u00601._items": "$ref:$.CombatUnitSelectionControl._combatMoveSettings.MoveControlSettings.SubMoves.OwningNode._children.DelphiList\u00601._items"
             }
           },
           "MoveSelector.Status": 0

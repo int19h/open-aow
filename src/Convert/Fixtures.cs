@@ -60,13 +60,13 @@ public static partial class Fixtures
     public static Summary Run(TextWriter errors)
     {
         int cases = 0, failed = 0, own = 0, ownFailed = 0;
-        foreach (Case c in All())
+        foreach (Case fixture in All())
         {
             cases++;
             Outcome outcome;
             try
             {
-                outcome = c.Run();
+                outcome = fixture.Run();
             }
             catch (Exception error) when (error is ConversionException or IOException or InvalidOperationException or InvalidCastException or KeyNotFoundException or NullReferenceException)
             {
@@ -81,7 +81,7 @@ public static partial class Fixtures
                     ownFailed += outcome.OwnDocuments;
                 }
 
-                errors.WriteLine($"fixture {c.Group}/{c.Name}: {outcome.Detail}");
+                errors.WriteLine($"fixture {fixture.Group}/{fixture.Name}: {outcome.Detail}");
             }
         }
         return new Summary(cases, failed, OwnDocuments: own, ownFailed);
@@ -198,11 +198,11 @@ public static partial class Fixtures
     /// <summary>G1 and G2 over one original file, and G-own over its document.</summary>
     private static Outcome RoundTrip(byte[] file, string profile, string kind, Func<JsonObject, string?>? inspect = null, OriginalMatchKind? expectedKind = null)
     {
-        FileProfile p = FindProfile(profile);
-        ImportResult imported = GameFiles.Import(file, profile: p, kind);
+        FileProfile fileProfile = FindProfile(profile);
+        ImportResult imported = GameFiles.Import(file, profile: fileProfile, kind);
         byte[] text = GameFiles.Write(imported.Document);
         ExportResult exported = GameFiles.Export(GameFiles.Read(text).Document);
-        OriginalComparisonResult comparison = GameFiles.CompareG1(file, exported: exported.Bytes, profile: p, document: imported.Document, kind: kind);
+        OriginalComparisonResult comparison = GameFiles.CompareG1(file, exported: exported.Bytes, profile: fileProfile, document: imported.Document, kind: kind);
         if (comparison.Kind == OriginalMatchKind.Mismatch)
         {
             return Fail($"G1 differs at {comparison.FirstDifferenceOffset}: {comparison.Detail}");
@@ -213,14 +213,14 @@ public static partial class Fixtures
             return Fail($"G1 expected {required}, got {comparison.Kind}");
         }
 
-        byte[] again = GameFiles.Write(GameFiles.Import(exported.Bytes, profile: p, kind).Document);
+        byte[] again = GameFiles.Write(GameFiles.Import(exported.Bytes, profile: fileProfile, kind).Document);
         if (!again.AsSpan().SequenceEqual(text))
         {
             return Fail("G2 differs");
         }
 
-        byte[] n1 = GameFiles.Normalize(text);
-        return !GameFiles.Normalize(n1).AsSpan().SequenceEqual(n1)
+        byte[] normalized = GameFiles.Normalize(text);
+        return !GameFiles.Normalize(normalized).AsSpan().SequenceEqual(normalized)
             ? Fail("G-own differs")
             : inspect?.Invoke(imported.Document) is string problem
             ? Fail(problem)
@@ -245,10 +245,10 @@ public static partial class Fixtures
             return Fail("G2 differs");
         }
 
-        byte[] n1 = GameFiles.Normalize(GameFiles.Write(document));
-        return !n1.AsSpan().SequenceEqual(text)
+        byte[] normalized = GameFiles.Normalize(GameFiles.Write(document));
+        return !normalized.AsSpan().SequenceEqual(text)
             ? Fail("N(D) differs from the import of the export")
-            : !GameFiles.Normalize(n1).AsSpan().SequenceEqual(n1)
+            : !GameFiles.Normalize(normalized).AsSpan().SequenceEqual(normalized)
             ? Fail("G-own differs")
             : inspect?.Invoke(normal, exported.Bytes) is string problem ? Fail(problem) : Pass("G2 and G-own hold", own: 1);
     }
@@ -270,29 +270,29 @@ public static partial class Fixtures
         return Fail($"expected {code}, the conversion succeeded");
     }
 
-    private static string? Located(FormatDiagnostic d)
-        => d.Span.IsKnown || d.Offset is not null ? null : "the diagnostic has no location";
+    private static string? Located(FormatDiagnostic diagnostic)
+        => diagnostic.Span.IsKnown || diagnostic.Offset is not null ? null : "the diagnostic has no location";
 
     // ---- Binary helpers ------------------------------------------------------------------------
 
-    private static byte[] Payload(byte[] cfs) => cfs[4] == 0 ? cfs[5..] : Cfs.Inflate(cfs.AsSpan(5), limit: 1L << 30, m => new InvalidDataException(m));
+    private static byte[] Payload(byte[] cfs) => cfs[4] == 0 ? cfs[5..] : Cfs.Inflate(cfs.AsSpan(5), limit: 1L << 30, message => new InvalidDataException(message));
 
     private static byte[] Concat(params byte[][] parts)
     {
-        ByteBuffer b = new();
-        foreach (byte[] p in parts)
+        ByteBuffer buffer = new();
+        foreach (byte[] part in parts)
         {
-            b.Bytes(p);
+            buffer.Bytes(part);
         }
 
-        return b.ToArray();
+        return buffer.ToArray();
     }
 
-    private static byte[] I32(int v)
+    private static byte[] I32(int value)
     {
-        byte[] b = new byte[4];
-        BinaryPrimitives.WriteInt32LittleEndian(b, value: v);
-        return b;
+        byte[] bytes = new byte[4];
+        BinaryPrimitives.WriteInt32LittleEndian(bytes, value: value);
+        return bytes;
     }
 
     /// <summary>A written hero list: the outer table, then a THeroLibrary table and data.</summary>

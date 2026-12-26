@@ -33,7 +33,18 @@ public partial class TurnPlayerControl(CustomNode? owner) : PlayerControl(owner)
     // The steps of NewTurn that change the map without a redraw.
     private void StartTurn(PlayerId? player)
     {
-        GetEngine().StrategicMap.TokenManager.TokenExecutor.ActivateTokenControl(PlayerIdExtensions.ToOriginal(player));
+        Step(player, name: "token control", step: () => GetEngine().StrategicMap.TokenManager.TokenExecutor.ActivateTokenControl(PlayerIdExtensions.ToOriginal(player)), location: nameof(StartTurn));
+        Step(player, name: "turn notice", step: () => ShowTurnNotice(player), location: nameof(StartTurn));
+        base.NewTurn(player);
+        StrategicMap playersStrategicMap = GetEngine().StrategicMap;
+        if (playersStrategicMap.Players.GetPlayers(player).PlayerType == PlayerType.Human && playersStrategicMap.ConnectionType != PlayerConnectionType.Email && GetEngine().Registry.GetAutoSave())
+        {
+            AutoSave();
+        }
+    }
+
+    private void ShowTurnNotice(PlayerId? player)
+    {
         NewTurnEventLog log;
         StrategicMap engineStrategicMap = GetEngine().StrategicMap;
         if (engineStrategicMap.RequestCombatType)
@@ -106,13 +117,6 @@ public partial class TurnPlayerControl(CustomNode? owner) : PlayerControl(owner)
                     GetEngine().StrategicMap.TutorialControl.ShowMessage(50, immediate: false, onceOnly: true);
                 }
             }
-        }
-
-        base.NewTurn(player);
-        StrategicMap playersStrategicMap = GetEngine().StrategicMap;
-        if (playersStrategicMap.Players.GetPlayers(player).PlayerType == PlayerType.Human && playersStrategicMap.ConnectionType != PlayerConnectionType.Email && GetEngine().Registry.GetAutoSave())
-        {
-            AutoSave();
         }
     }
 

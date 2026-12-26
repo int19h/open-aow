@@ -149,12 +149,12 @@ public sealed class CoordinateTests : FormatsTest
     private static int IndexOf(byte[] image, byte[] pattern)
     {
         int found = -1;
-        for (int i = 0; i <= image.Length - pattern.Length; i++)
+        for (int offset = 0; offset <= image.Length - pattern.Length; offset++)
         {
             bool match = true;
             for (int j = 0; j < pattern.Length; j++)
             {
-                if (image[i + j] != pattern[j])
+                if (image[offset + j] != pattern[j])
                 {
                     match = false;
                     break;
@@ -171,7 +171,7 @@ public sealed class CoordinateTests : FormatsTest
                 throw new InvalidOperationException("The stored 127 is not unique.");
             }
 
-            found = i;
+            found = offset;
         }
         return found < 0 ? throw new InvalidOperationException("The stored 127 is absent.") : found;
     }

@@ -189,14 +189,14 @@ public sealed partial class MapWindow(UIContext ui) : UIModule(ui)
                 switch (key)
                 {
                     case 65:
-                        if (shift.Contains(ShiftStates.Ctrl))
+                        if (shift.Contains(ShiftStates.Control))
                         {
                             mappedKey = 79;
                         }
 
                         break;
                     case 71:
-                        if (shift.Contains(ShiftStates.Ctrl))
+                        if (shift.Contains(ShiftStates.Control))
                         {
                             mappedKey = 83;
                         }
@@ -254,7 +254,7 @@ public sealed partial class MapWindow(UIContext ui) : UIModule(ui)
                     break;
                 case 69:
                 case 13:
-                    if (shift.Contains(ShiftStates.Ctrl) && UI.Engine.CombatMapOrNull is not null)
+                    if (shift.Contains(ShiftStates.Control) && UI.Engine.CombatMapOrNull is not null)
                     {
                         _ = UI.Engine.CombatMap.EndTurn(false);
                         sender.Handled = true;
@@ -263,7 +263,7 @@ public sealed partial class MapWindow(UIContext ui) : UIModule(ui)
                     break;
                 case 79:
                 case 114:
-                    if (UI.Engine.CombatMapOrNull is null && (mappedKey == 114 || shift.Contains(ShiftStates.Ctrl)))
+                    if (UI.Engine.CombatMapOrNull is null && (mappedKey == 114 || shift.Contains(ShiftStates.Control)))
                     {
                         UI.FileDialogWindow.Mode = 0;
                         UI.FileDialogWindow.Window.Visible = true;
@@ -272,7 +272,7 @@ public sealed partial class MapWindow(UIContext ui) : UIModule(ui)
                     break;
                 case 83:
                 case 115:
-                    if (UI.Engine.CombatMapOrNull is null && (mappedKey == 115 || shift.Contains(ShiftStates.Ctrl)))
+                    if (UI.Engine.CombatMapOrNull is null && (mappedKey == 115 || shift.Contains(ShiftStates.Control)))
                     {
                         UI.FileDialogWindow.Mode = 1;
                         UI.FileDialogWindow.Window.Visible = true;

@@ -79,10 +79,10 @@ public sealed record WaveData(int SampleRate, int Channels, float[] Samples)
         }
 
         float[] samples = new float[data.Length / (bits / 8)];
-        for (int i = 0; i < samples.Length; i++)
+        for (int sampleIndex = 0; sampleIndex < samples.Length; sampleIndex++)
         {
-            samples[i] = format.FormatTag == 7 ? MuLaw(data[i]) / 32768f :
-                bits == 8 ? (data[i] - 128) / 128f : BinaryPrimitives.ReadInt16LittleEndian(data[(i * 2)..]) / 32768f;
+            samples[sampleIndex] = format.FormatTag == 7 ? MuLaw(data[sampleIndex]) / 32_768f :
+                bits == 8 ? (data[sampleIndex] - 128) / 128f : BinaryPrimitives.ReadInt16LittleEndian(data[(sampleIndex * 2)..]) / 32_768f;
         }
 
         return new(format.SamplesPerSecond, channels, samples);
@@ -90,8 +90,8 @@ public sealed record WaveData(int SampleRate, int Channels, float[] Samples)
 
     private static int MuLaw(byte input)
     {
-        int value = (~input) & 255;
-        int magnitude = (((value & 15) << 3) + 132) << ((value >> 4) & 7);
-        return (value & 128) != 0 ? 132 - magnitude : magnitude - 132;
+        int value = (~input) & 0xFF;
+        int magnitude = (((value & 0xF) << 3) + 132) << ((value >> 4) & 0b111);
+        return (value & 0b1000_0000) != 0 ? 132 - magnitude : magnitude - 132;
     }
 }

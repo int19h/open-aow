@@ -82,9 +82,9 @@ public sealed class DocumentFormTests
     [Fact]
     public void AnUnusualDefaultOfAnEmptyListThatTheOriginalLeavesOutIsKept()
     {
-        const string Json = """{"$original":{"AbilityDataIds":{"default":7}}}""";
-        Assert.Equal(Json, Again("Unit", Json));
-        Assert.Equal(7, ((DefaultListNode)Read("Unit", Json).Find("AbilityDataIds")!).Default);
+        const string jsonText = """{"$original":{"AbilityDataIds":{"default":7}}}""";
+        Assert.Equal(jsonText, Again("Unit", json: jsonText));
+        Assert.Equal(7, ((DefaultListNode)Read("Unit", json: jsonText).Find("AbilityDataIds")!).Default);
     }
 
     [Fact]
@@ -194,11 +194,11 @@ public sealed class DocumentFormTests
     [Fact]
     public void APlaceBelowALevelLeavesOutTheLevel()
     {
-        const string Level = """{"Width":1,"Height":1,"HexLevel":1,"Things":[{"$class":"ArmyHexSprite","At":[0,0],"Army":{"Destination":@}}]}""";
-        string own = Level.Replace("@", "[4,5]");
+        const string levelText = """{"Width":1,"Height":1,"HexLevel":1,"Things":[{"$class":"ArmyHexSprite","At":[0,0],"Army":{"Destination":@}}]}""";
+        string own = levelText.Replace("@", "[4,5]");
         Assert.Equal(own, Write("MapLevel", node: Read("MapLevel", json: own)));
-        Assert.Equal(own, Write("MapLevel", node: Read("MapLevel", json: Level.Replace("@", """[4,5,"Underground"]"""))));
-        string other = Level.Replace("@", """[4,5,"Surface"]""");
+        Assert.Equal(own, Write("MapLevel", node: Read("MapLevel", json: levelText.Replace("@", """[4,5,"Underground"]"""))));
+        string other = levelText.Replace("@", """[4,5,"Surface"]""");
         Assert.Equal(other, Write("MapLevel", node: Read("MapLevel", json: other)));
     }
 }

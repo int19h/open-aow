@@ -195,7 +195,7 @@ internal sealed class LzmaDecoder
         }
 
         int directBits = (slot >> 1) - 1;
-        uint distance = (2u | ((uint)slot & 1)) << directBits;
+        uint distance = (0b10u | ((uint)slot & 1)) << directBits;
         return slot < EndModelDistanceSlot
             ? distance + DecodeReverseTree(_distances.AsSpan((int)distance - slot), bits: directBits)
             : distance + (DecodeDirectBits(directBits - AlignmentBits) << AlignmentBits) + DecodeReverseTree(_alignment, bits: AlignmentBits);
@@ -284,11 +284,11 @@ internal sealed class LzmaDecoder
     {
         int symbol = 1;
         uint value = 0;
-        for (int i = 0; i < bits; i++)
+        for (int bitIndex = 0; bitIndex < bits; bitIndex++)
         {
             int bit = DecodeBit(ref probabilities[symbol]);
             symbol = (symbol << 1) | bit;
-            value |= (uint)bit << i;
+            value |= (uint)bit << bitIndex;
         }
 
         return value;

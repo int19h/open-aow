@@ -121,7 +121,7 @@ public sealed class StringFormatTests
         Assert.Equal("Integer -2147483648", CaseOf(int.MinValue));
         Assert.Equal("Integer -2", CaseOf(-2));
         Assert.Equal("Integer -3", CaseOf(-3));
-        Assert.Equal("Integer 65535", CaseOf(65535));
+        Assert.Equal("Integer 65535", CaseOf(65_535));
         Assert.Equal("Integer 65", CaseOf((int)(byte)65));
         // A Delphi Char is a byte and enters through the frozen map.
         Assert.Equal("Char U+0041", CaseOf((byte)65));
@@ -195,11 +195,11 @@ public sealed class StringFormatTests
         Assert.True(type.IsValueType);
         Assert.True(typeof(IUnion).IsAssignableFrom(type));
         Assert.True(type.IsDefined(typeof(UnionAttribute)));
-        string[] cases = [.. type.GetConstructors().Select(c => c.GetParameters()).Where(p => p.Length == 1)
-            .Select(p => p[0].ParameterType.Name).Order(StringComparer.Ordinal)];
+        string[] cases = [.. type.GetConstructors().Select(constructor => constructor.GetParameters()).Where(parameters => parameters.Length == 1)
+            .Select(parameters => parameters[0].ParameterType.Name).Order(StringComparer.Ordinal)];
         Assert.Equal(new[] { "Boolean", "Char", "Double", "Int32", "Object", "PointerArg", "String" }, cases);
-        string[] conversions = [.. type.GetMethods(BindingFlags.Public | BindingFlags.Static).Where(m => m.Name == "op_Implicit")
-            .Select(m => m.GetParameters()[0].ParameterType.Name).Order(StringComparer.Ordinal)];
+        string[] conversions = [.. type.GetMethods(BindingFlags.Public | BindingFlags.Static).Where(method => method.Name == "op_Implicit")
+            .Select(method => method.GetParameters()[0].ParameterType.Name).Order(StringComparer.Ordinal)];
         Assert.Equal(new[] { "Boolean", "Byte", "Char", "Double", "Int32", "PointerArg", "String" }, conversions);
     }
 

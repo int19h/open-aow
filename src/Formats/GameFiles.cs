@@ -75,15 +75,15 @@ public static class GameFiles
     /// </summary>
     public static FileProfile? ProfileFor(string kind, byte[] file)
     {
-        List<FileProfile> candidates = [.. FileProfile.All.Where(p => p.Kinds.Contains(kind))];
+        List<FileProfile> candidates = [.. FileProfile.All.Where(profile => profile.Kinds.Contains(kind))];
         if (candidates.Count == 1)
         {
             return candidates[0];
         }
 
-        if (candidates.All(p => p is HsmProfile) && HsmProfile.HeaderClassId(file) is int id)
+        if (candidates.All(profile => profile is HsmProfile) && HsmProfile.HeaderClassId(file) is int id)
         {
-            List<FileProfile> matching = [.. candidates.Where(p => Schema.Resolve(p.Engine, classId: id) is { } c && c.InheritsFrom(p.RootFamily))];
+            List<FileProfile> matching = [.. candidates.Where(profile => Schema.Resolve(profile.Engine, classId: id) is { } schemaClass && schemaClass.InheritsFrom(profile.RootFamily))];
             if (matching.Count == 1)
             {
                 return matching[0];
@@ -94,6 +94,7 @@ public static class GameFiles
 
     public static ImportResult Import(byte[] file, FileProfile profile, string kind, string? fileName = null, FormatLimits? limits = null)
     {
+        _ = UnitAssembly.EnsureLoaded();
         if (!profile.Kinds.Contains(kind))
         {
             throw new ConversionException(new FormatDiagnostic(Codes.Kind, Message: $"Profile {profile.Name} does not hold kind {kind}.") { File = fileName, Profile = profile.Name });
@@ -151,6 +152,7 @@ public static class GameFiles
     /// <summary>Imports an image the engine wrote, in the profile's game container.</summary>
     public static ImportResult ImportImage(byte[] image, FileProfile profile, string kind, string? fileName = null, FormatLimits? limits = null)
     {
+        _ = UnitAssembly.EnsureLoaded();
         if (!profile.Kinds.Contains(kind))
         {
             throw new ConversionException(new FormatDiagnostic(Codes.Kind, Message: $"Profile {profile.Name} does not hold kind {kind}.") { File = fileName, Profile = profile.Name });
@@ -187,8 +189,8 @@ public static class GameFiles
     /// </summary>
     public static long? FirstG1Difference(byte[] file, FileProfile profile, JsonObject container, byte[] image, FormatLimits? limits = null)
     {
-        OriginalComparisonResult result = CompareG1Image(file, profile: profile, container: container, image: image, document: null, kind: null, limits: limits);
-        return result.Kind == OriginalMatchKind.Mismatch ? result.FirstDifferenceOffset : null;
+        OriginalComparisonResult comparison = CompareG1Image(file, profile: profile, container: container, image: image, document: null, kind: null, limits: limits);
+        return comparison.Kind == OriginalMatchKind.Mismatch ? comparison.FirstDifferenceOffset : null;
     }
 
     internal static JsonObject NewDocument(string kind, JsonObject container, JsonObject root) => new JsonObject()
@@ -203,27 +205,27 @@ public static class GameFiles
     {
         ConversionException Fail(string code, string message, JsonValue at, string path, string? value = null)
             => new(new FormatDiagnostic(code, message) { File = fileName, Span = at.Span, Path = path, Value = value });
-        foreach (JsonMember m in document.Members)
+        foreach (JsonMember member in document.Members)
         {
-            if (m.Name is "$format" or "$version" or "$kind" or "$container" or "root")
+            if (member.Name is "$format" or "$version" or "$kind" or "$container" or "root")
             {
                 continue;
             }
 
             // The names of the mods and of the record of a save are taken. Their content is not decided.
-            if (m.Name is "$mods" or "$record")
+            if (member.Name is "$mods" or "$record")
             {
-                if (m.Name == "$mods" ? m.Value is JsonArray : m.Value is JsonObject)
+                if (member.Name == "$mods" ? member.Value is JsonArray : member.Value is JsonObject)
                 {
                     continue;
                 }
 
-                throw Fail(Codes.Type, message: m.Name == "$mods" ? "$mods is a list." : "$record is an object.", at: m.Value, path: m.Name);
+                throw Fail(Codes.Type, message: member.Name == "$mods" ? "$mods is a list." : "$record is an object.", at: member.Value, path: member.Name);
             }
 
-            throw new ConversionException(new FormatDiagnostic(m.Name.StartsWith('$') ? Codes.ReservedMember : Codes.UnknownMember,
-                Message: m.Name == "$ext" ? $"Reserved member \"{m.Name}\" is not accepted in version {OwnFormat.CurrentVersion}." : $"The document has no member \"{m.Name}\".")
-            { File = fileName, Span = m.NameSpan, Path = m.Name, Value = m.Name });
+            throw new ConversionException(new FormatDiagnostic(member.Name.StartsWith('$') ? Codes.ReservedMember : Codes.UnknownMember,
+                Message: member.Name == "$ext" ? $"Reserved member \"{member.Name}\" is not accepted in version {OwnFormat.CurrentVersion}." : $"The document has no member \"{member.Name}\".")
+            { File = fileName, Span = member.NameSpan, Path = member.Name, Value = member.Name });
         }
         if (document["$format"] is not JsonString { Value: OwnFormat.FormatName })
         {
@@ -268,13 +270,13 @@ public static class GameFiles
     /// <summary>Whether the first non-whitespace character after an optional BOM is '{'.</summary>
     public static bool IsJsonCandidate(ReadOnlySpan<byte> bytes)
     {
-        int i = bytes.StartsWith("\uFEFF"u8) ? 3 : 0;
-        while (i < bytes.Length && bytes[i] is (byte)' ' or (byte)'\t' or (byte)'\r' or (byte)'\n')
+        int byteIndex = bytes.StartsWith("\uFEFF"u8) ? 3 : 0;
+        while (byteIndex < bytes.Length && bytes[byteIndex] is (byte)' ' or (byte)'\t' or (byte)'\r' or (byte)'\n')
         {
-            i++;
+            byteIndex++;
         }
 
-        return i < bytes.Length && bytes[i] == (byte)'{';
+        return byteIndex < bytes.Length && bytes[byteIndex] == (byte)'{';
     }
 
     /// <summary>
@@ -316,7 +318,7 @@ public static class GameFiles
             using MemoryStream input = new(bytes, writable: false);
             using GZipStream gz = new(input, mode: CompressionMode.Decompress);
             using MemoryStream output = new();
-            byte[] buffer = new byte[81920];
+            byte[] buffer = new byte[81_920];
             int read;
             while ((read = gz.Read(buffer, offset: 0, count: buffer.Length)) > 0)
             {
@@ -378,9 +380,9 @@ public static class GameFiles
             return new Classification(DetectedFormat.Unknown, Profile: null, Kind: null, Version: null, Error: null);
         }
 
-        FileProfile? p = profileName is not null ? FileProfile.Find(profileName) : ProfileFor(kind, file: bytes);
-        return p is null || !p.Kinds.Contains(kind)
+        FileProfile? originalProfile = profileName is not null ? FileProfile.Find(profileName) : ProfileFor(kind, file: bytes);
+        return originalProfile is null || !originalProfile.Kinds.Contains(kind)
             ? new Classification(DetectedFormat.Unknown, Profile: null, kind, Version: null, Error: null)
-            : new Classification(DetectedFormat.Original, Profile: p, kind, Version: null, Error: null);
+            : new Classification(DetectedFormat.Original, Profile: originalProfile, kind, Version: null, Error: null);
     }
 }

@@ -24,8 +24,8 @@
             "ObservableNode.UpdateCount": 0,
             "ObservableNode._children": {
               "$type": "Aow.Engine.Nodes.EngineObjectList",
-              "DelphiList\u00601.count": 0,
-              "DelphiList\u00601.items": []
+              "DelphiList\u00601._count": 0,
+              "DelphiList\u00601._items": []
             }
           },
           "Hero.HeroName": "",
@@ -42,8 +42,8 @@
             "ObservableNode.UpdateCount": 0,
             "ObservableNode._children": {
               "$type": "Aow.Engine.Nodes.EngineObjectList",
-              "DelphiList\u00601.count": 0,
-              "DelphiList\u00601.items": "$ref:$.Hero.HeroItems.ObservableNode._children.DelphiList\u00601.items"
+              "DelphiList\u00601._count": 0,
+              "DelphiList\u00601._items": "$ref:$.Hero.HeroItems.ObservableNode._children.DelphiList\u00601._items"
             }
           },
           "Hero.Level": 1,
@@ -127,8 +127,8 @@
             "ObservableNode.UpdateCount": 0,
             "ObservableNode._children": {
               "$type": "Aow.Engine.Nodes.EngineObjectList",
-              "DelphiList\u00601.count": 0,
-              "DelphiList\u00601.items": []
+              "DelphiList\u00601._count": 0,
+              "DelphiList\u00601._items": []
             }
           },
           "Hero.HeroName": "",
@@ -145,8 +145,8 @@
             "ObservableNode.UpdateCount": 0,
             "ObservableNode._children": {
               "$type": "Aow.Engine.Nodes.EngineObjectList",
-              "DelphiList\u00601.count": 0,
-              "DelphiList\u00601.items": "$ref:$.Hero.HeroItems.ObservableNode._children.DelphiList\u00601.items"
+              "DelphiList\u00601._count": 0,
+              "DelphiList\u00601._items": "$ref:$.Hero.HeroItems.ObservableNode._children.DelphiList\u00601._items"
             }
           },
           "Hero.Level": 1,
@@ -230,8 +230,8 @@
             "ObservableNode.UpdateCount": 0,
             "ObservableNode._children": {
               "$type": "Aow.Engine.Nodes.EngineObjectList",
-              "DelphiList\u00601.count": 0,
-              "DelphiList\u00601.items": []
+              "DelphiList\u00601._count": 0,
+              "DelphiList\u00601._items": []
             }
           },
           "Hero.HeroName": "",
@@ -248,8 +248,8 @@
             "ObservableNode.UpdateCount": 0,
             "ObservableNode._children": {
               "$type": "Aow.Engine.Nodes.EngineObjectList",
-              "DelphiList\u00601.count": 0,
-              "DelphiList\u00601.items": "$ref:$.Hero.HeroItems.ObservableNode._children.DelphiList\u00601.items"
+              "DelphiList\u00601._count": 0,
+              "DelphiList\u00601._items": "$ref:$.Hero.HeroItems.ObservableNode._children.DelphiList\u00601._items"
             }
           },
           "Hero.Level": 1,
@@ -497,8 +497,8 @@
             "ObservableNode.UpdateCount": 0,
             "ObservableNode._children": {
               "$type": "Aow.Engine.Nodes.EngineObjectList",
-              "DelphiList\u00601.count": 0,
-              "DelphiList\u00601.items": []
+              "DelphiList\u00601._count": 0,
+              "DelphiList\u00601._items": []
             }
           },
           "Hero.HeroName": "",
@@ -515,8 +515,8 @@
             "ObservableNode.UpdateCount": 0,
             "ObservableNode._children": {
               "$type": "Aow.Engine.Nodes.EngineObjectList",
-              "DelphiList\u00601.count": 0,
-              "DelphiList\u00601.items": "$ref:$.Hero.HeroItems.ObservableNode._children.DelphiList\u00601.items"
+              "DelphiList\u00601._count": 0,
+              "DelphiList\u00601._items": "$ref:$.Hero.HeroItems.ObservableNode._children.DelphiList\u00601._items"
             }
           },
           "Hero.Level": 1,
@@ -603,8 +603,8 @@
             "ObservableNode.UpdateCount": 0,
             "ObservableNode._children": {
               "$type": "Aow.Engine.Nodes.EngineObjectList",
-              "DelphiList\u00601.count": 0,
-              "DelphiList\u00601.items": []
+              "DelphiList\u00601._count": 0,
+              "DelphiList\u00601._items": []
             }
           },
           "Hero.HeroName": "",
@@ -621,8 +621,8 @@
             "ObservableNode.UpdateCount": 0,
             "ObservableNode._children": {
               "$type": "Aow.Engine.Nodes.EngineObjectList",
-              "DelphiList\u00601.count": 0,
-              "DelphiList\u00601.items": "$ref:$.Hero.HeroItems.ObservableNode._children.DelphiList\u00601.items"
+              "DelphiList\u00601._count": 0,
+              "DelphiList\u00601._items": "$ref:$.Hero.HeroItems.ObservableNode._children.DelphiList\u00601._items"
             }
           },
           "Hero.Level": 1,
@@ -709,8 +709,8 @@
             "ObservableNode.UpdateCount": 0,
             "ObservableNode._children": {
               "$type": "Aow.Engine.Nodes.EngineObjectList",
-              "DelphiList\u00601.count": 0,
-              "DelphiList\u00601.items": []
+              "DelphiList\u00601._count": 0,
+              "DelphiList\u00601._items": []
             }
           },
           "Hero.HeroName": "",
@@ -727,8 +727,8 @@
             "ObservableNode.UpdateCount": 0,
             "ObservableNode._children": {
               "$type": "Aow.Engine.Nodes.EngineObjectList",
-              "DelphiList\u00601.count": 0,
-              "DelphiList\u00601.items": "$ref:$.Hero.HeroItems.ObservableNode._children.DelphiList\u00601.items"
+              "DelphiList\u00601._count": 0,
+              "DelphiList\u00601._items": "$ref:$.Hero.HeroItems.ObservableNode._children.DelphiList\u00601._items"
             }
           },
           "Hero.Level": 1,

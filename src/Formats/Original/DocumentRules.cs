@@ -205,8 +205,8 @@ internal sealed partial class DataCodec
     {
         return value is not BytesNode node
             ? throw site.Mismatch($"{site.Property?.Name ?? "The value"} is lowercase hexadecimal bytes.")
-            : Size is int n && node.Data.Length != n
-            ? throw site.Fail(Codes.Range, message: $"{site.Property?.Name ?? "The value"} holds exactly {n} bytes.", value: Text(node.Data.Length), constraint: $"{n} bytes")
+            : Size is int byteCount && node.Data.Length != byteCount
+            ? throw site.Fail(Codes.Range, message: $"{site.Property?.Name ?? "The value"} holds exactly {byteCount} bytes.", value: Text(node.Data.Length), constraint: $"{byteCount} bytes")
             : node.Data.Length > site.Context.Limits.DecompressedBytes
             ? throw site.Fail(Codes.Limit, message: "A payload is too large.")
             : (JsonValue)new JsonString(HexText.Encode(node.Data));
@@ -225,8 +225,8 @@ internal sealed partial class DataCodec
         }
 
         byte[] bytes = HexText.Decode(text.Value);
-        return Size is int n && bytes.Length != n
-            ? throw site.Fail(Codes.Range, message: $"{site.Property?.Name ?? "The value"} holds exactly {n} bytes.", at: text, value: Text(bytes.Length), constraint: $"{n} bytes")
+        return Size is int byteCount && bytes.Length != byteCount
+            ? throw site.Fail(Codes.Range, message: $"{site.Property?.Name ?? "The value"} holds exactly {byteCount} bytes.", at: text, value: Text(bytes.Length), constraint: $"{byteCount} bytes")
             : (TreeValue)new BytesNode(bytes);
     }
 }
@@ -301,10 +301,10 @@ internal sealed partial class FixedObjectCodec
 
         SchemaClass classValue = context.Schema.Get(ClassName);
         HashSet<int> used = [];
-        for (int i = 0; i < node.Entries.Count; i++)
+        for (int index = 0; index < node.Entries.Count; index++)
         {
-            (int slot, TreeValue? item) = node.Entries[i];
-            DocumentNodePath itemPath = frame.Property.Slots.ItemPath(frame.Path, position: i, slot, count: node.Entries.Count);
+            (int slot, TreeValue? item) = node.Entries[index];
+            DocumentNodePath itemPath = frame.Property.Slots.ItemPath(frame.Path, position: index, slot, count: node.Entries.Count);
             long id = (long)slot + slotBase;
             if (slot < 0 || id < frame.Property.DynamicMinimum!.Value || id > int.MaxValue)
             {
@@ -321,7 +321,7 @@ internal sealed partial class FixedObjectCodec
                 throw context.Fail(Codes.Type, message: $"An item of {name} is a fixed object at its slot.", at: null, path: itemPath);
             }
 
-            writer.Begin((int)id, prop: frame.Property, elementIndex: i);
+            writer.Begin((int)id, prop: frame.Property, elementIndex: index);
             ImageTree.WriteBody(objectNode, classValue, context, writer.Data, path: itemPath, allowIdentity: true);
             writer.End();
         }
@@ -337,11 +337,11 @@ internal sealed partial class FixedObjectCodec
         context.CheckItems(entries.Count, offset: entries[0].Start, frame.Path);
         SchemaClass classValue = context.Schema.Get(ClassName);
         SlotListNode node = new();
-        for (int i = 0; i < entries.Count; i++)
+        for (int index = 0; index < entries.Count; index++)
         {
-            (int id, int start, int end) = entries[i];
-            context.CheckSlot(id - slotBase, offset: start, path: frame.Path.Item(i));
-            node.Add(id - slotBase, value: ImageTree.ReadBody(context, start, end, classValue, path: frame.Path.Item(i), className: null, slot: id - slotBase));
+            (int id, int start, int end) = entries[index];
+            context.CheckSlot(id - slotBase, offset: start, path: frame.Path.Item(index));
+            node.Add(id - slotBase, value: ImageTree.ReadBody(context, start, end, classValue, path: frame.Path.Item(index), className: null, slot: id - slotBase));
         }
         return node;
     }
@@ -404,10 +404,10 @@ internal sealed partial class CreatedObjectCodec
         }
 
         HashSet<int> used = [];
-        for (int i = 0; i < node.Entries.Count; i++)
+        for (int index = 0; index < node.Entries.Count; index++)
         {
-            (int slot, TreeValue? item) = node.Entries[i];
-            DocumentNodePath itemPath = frame.Property.Slots.ItemPath(frame.Path, position: i, slot, count: node.Entries.Count);
+            (int slot, TreeValue? item) = node.Entries[index];
+            DocumentNodePath itemPath = frame.Property.Slots.ItemPath(frame.Path, position: index, slot, count: node.Entries.Count);
             long id = (long)slot + slotBase;
             if (slot < 0 || id < frame.Property.DynamicMinimum!.Value || id > int.MaxValue)
             {
@@ -424,7 +424,7 @@ internal sealed partial class CreatedObjectCodec
                 throw context.Fail(Codes.Slot, message: $"An item of {name} states slot {Text(stated)} at slot {Text(slot)}.", at: null, path: itemPath);
             }
 
-            writer.Begin((int)id, prop: frame.Property, elementIndex: i);
+            writer.Begin((int)id, prop: frame.Property, elementIndex: index);
             WriteImage(item, context, writer.Data, frame: new ImageFrame { Property = frame.Property, Id = (int)id, Path = itemPath, Parent = frame.Parent });
             writer.End();
         }
@@ -439,11 +439,11 @@ internal sealed partial class CreatedObjectCodec
 
         context.CheckItems(entries.Count, offset: entries[0].Start, frame.Path);
         SlotListNode node = new();
-        for (int i = 0; i < entries.Count; i++)
+        for (int index = 0; index < entries.Count; index++)
         {
-            (int id, int start, int end) = entries[i];
-            context.CheckSlot(id - slotBase, offset: start, path: frame.Path.Item(i));
-            node.Add(id - slotBase, value: ReadCreated(frame: new ImageFrame { Property = frame.Property, Id = id, Path = frame.Path.Item(i), Parent = frame.Parent }, context: context, start: start, end: end, slot: id - slotBase));
+            (int id, int start, int end) = entries[index];
+            context.CheckSlot(id - slotBase, offset: start, path: frame.Path.Item(index));
+            node.Add(id - slotBase, value: ReadCreated(frame: new ImageFrame { Property = frame.Property, Id = id, Path = frame.Path.Item(index), Parent = frame.Parent }, context: context, start: start, end: end, slot: id - slotBase));
         }
         return node;
     }
@@ -517,16 +517,16 @@ internal sealed partial class CreatedObjectCodec
             throw context.Fail(Codes.Range, message: $"{name} has more items than its ids hold.", at: null, frame.Path);
         }
 
-        for (int i = 0; i < node.Items.Count; i++)
+        for (int index = 0; index < node.Items.Count; index++)
         {
-            TreeValue item = node.Items[i];
+            TreeValue item = node.Items[index];
             if (item is ObjectNode { Slot: not null })
             {
-                throw context.Fail(Codes.ReservedMember, message: $"Items of {name} have no slot.", at: null, path: frame.Path.Item(i));
+                throw context.Fail(Codes.ReservedMember, message: $"Items of {name} have no slot.", at: null, path: frame.Path.Item(index));
             }
 
-            writer.Begin(first + i, prop: frame.Property, elementIndex: i);
-            WriteImage(item, context, writer.Data, frame: new ImageFrame { Property = frame.Property, Id = first + i, Path = frame.Path.Item(i), Parent = frame.Parent });
+            writer.Begin(first + index, prop: frame.Property, elementIndex: index);
+            WriteImage(item, context, writer.Data, frame: new ImageFrame { Property = frame.Property, Id = first + index, Path = frame.Path.Item(index), Parent = frame.Parent });
             writer.End();
         }
     }
@@ -537,10 +537,10 @@ internal sealed partial class CreatedObjectCodec
     {
         context.CheckItems(entries.Count, offset: entries[0].Start, frame.Path);
         TreeValue[] items = new TreeValue[entries.Count];
-        for (int i = 0; i < entries.Count; i++)
+        for (int index = 0; index < entries.Count; index++)
         {
-            (int id, int start, int end) = entries[i];
-            items[i] = ReadCreated(context, start, end, frame: new ImageFrame { Property = frame.Property, Id = id, Path = frame.Path.Item(i), Parent = frame.Parent }, slot: null);
+            (int id, int start, int end) = entries[index];
+            items[index] = ReadCreated(context, start, end, frame: new ImageFrame { Property = frame.Property, Id = id, Path = frame.Path.Item(index), Parent = frame.Parent }, slot: null);
         }
         return new SequenceNode(items);
     }
@@ -559,9 +559,9 @@ internal sealed partial class CreatedObjectCodec
         }
 
         JsonArray array = new();
-        for (int i = 0; i < node.Items.Count; i++)
+        for (int index = 0; index < node.Items.Count; index++)
         {
-            _ = array.Add(WriteItem(node.Items[i], site: site.At(site.Path.Item(i), element: false), key: null));
+            _ = array.Add(WriteItem(node.Items[index], site: site.At(site.Path.Item(index), element: false), key: null));
         }
         return array;
     }
@@ -598,9 +598,9 @@ internal sealed partial class CreatedObjectCodec
         }
 
         TreeValue[] items = new TreeValue[array.Items.Count];
-        for (int i = 0; i < array.Items.Count; i++)
+        for (int index = 0; index < array.Items.Count; index++)
         {
-            items[i] = ReadItem(array.Items[i], site: site.At(site.Path.Item(i), element: false), keyName: null);
+            items[index] = ReadItem(array.Items[index], site: site.At(site.Path.Item(index), element: false), keyName: null);
         }
         return new SequenceNode(items);
     }
@@ -708,15 +708,15 @@ internal sealed partial class ChildrenCodec
 
         ObjectWriter writer = new();
         HashSet<int> slots = [];
-        for (int i = 0; i < node.Children.Count; i++)
+        for (int index = 0; index < node.Children.Count; index++)
         {
-            ObjectNode child = node.Children[i];
+            ObjectNode child = node.Children[index];
             if (child.Slot is not int slot || slot < 0)
             {
-                throw context.Fail(Codes.MissingMember, message: "A child needs a non-negative slot.", at: null, path: frame.Path.Item(i));
+                throw context.Fail(Codes.MissingMember, message: "A child needs a non-negative slot.", at: null, path: frame.Path.Item(index));
             }
 
-            DocumentNodePath itemPath = ItemPath(frame, position: i, slot, count: node.Children.Count);
+            DocumentNodePath itemPath = ItemPath(frame, position: index, slot, count: node.Children.Count);
 
             if (!slots.Add(slot))
             {
@@ -736,7 +736,7 @@ internal sealed partial class ChildrenCodec
             }
 
             (string Rule, SchemaClass Shape)? shape = context.Schema.LegacyShape($"{frame.Property.Owner.Name}.{frame.Property.Name}", className: classValue.Name);
-            writer.Begin(slot, prop: frame.Property, elementIndex: i);
+            writer.Begin(slot, prop: frame.Property, elementIndex: index);
             writer.Data.Int32(id);
             ImageTree.WriteBody(child, classValue: shape?.Shape ?? classValue, context, writer.Data, path: itemPath, allowIdentity: true);
             writer.End();
@@ -752,10 +752,10 @@ internal sealed partial class ChildrenCodec
         List<TableEntry> order = [.. table.Entries.OrderBy(entry => entry.Offset).ThenBy(entry => entry.Index)];
         HashSet<int> slots = [];
         List<ObjectNode> children = [];
-        for (int i = 0; i < order.Count; i++)
+        for (int index = 0; index < order.Count; index++)
         {
-            TableEntry entry = order[i];
-            if (i + 1 < order.Count && order[i + 1].Offset == entry.Offset)
+            TableEntry entry = order[index];
+            if (index + 1 < order.Count && order[index + 1].Offset == entry.Offset)
             {
                 throw context.Fail(Codes.Layout, message: "Two children share one offset.", offset: db + entry.Offset, frame.Path);
             }
@@ -771,7 +771,7 @@ internal sealed partial class ChildrenCodec
                 throw context.Fail(Codes.Corrupt, message: $"Child {entry.Id} starts at the end of its data.", offset: db + entry.Offset, frame.Path);
             }
 
-            DocumentNodePath itemPath = ItemPath(frame, position: i, slot: entry.Id, count: order.Count);
+            DocumentNodePath itemPath = ItemPath(frame, position: index, slot: entry.Id, count: order.Count);
             int childStart = db + entry.Offset;
             int childEnd = db + next;
             SlotForm slotForm = frame.OwnerClass?.Slots ?? SlotForm.Position;
@@ -818,9 +818,9 @@ internal sealed partial class ChildrenCodec
         }
 
         List<SlotEntry> children = [with(node.Children.Count)];
-        for (int i = 0; i < node.Children.Count; i++)
+        for (int index = 0; index < node.Children.Count; index++)
         {
-            children.Add(new SlotEntry(node.Children[i].Slot ?? throw site.At(site.Path.Item(i), element: false).Fail(Codes.MissingMember, message: "A child needs a slot."), Value: node.Children[i]));
+            children.Add(new SlotEntry(node.Children[index].Slot ?? throw site.At(site.Path.Item(index), element: false).Fail(Codes.MissingMember, message: "A child needs a slot."), Value: node.Children[index]));
         }
 
         return SlotDocument.Write(children, slots: Slots(site), site, writeItem: (child, at, mark) => child is ObjectNode { ClassName: string name } childNode
@@ -872,10 +872,10 @@ internal sealed class ListCodec(PropertyCodec element, bool storesList) : Proper
         }
 
         JsonArray array = new();
-        for (int i = 0; i < node.Items.Count; i++)
+        for (int index = 0; index < node.Items.Count; index++)
         {
-            DocumentSite item = site.At(site.Path.Item(i), element: true);
-            _ = array.Add(element.WriteTree(node.Items[i], site: item) ?? throw item.Fail(Codes.MissingMember, message: "A list item stores one value."));
+            DocumentSite item = site.At(site.Path.Item(index), element: true);
+            _ = array.Add(element.WriteTree(node.Items[index], site: item) ?? throw item.Fail(Codes.MissingMember, message: "A list item stores one value."));
         }
         return array;
     }
@@ -914,10 +914,10 @@ internal sealed class RecordCodec(JsonObject source, FormatSchema schema, string
 
     internal override JsonValue? DefaultDocument(DocumentSite site) => EmptyObject;
 
-    private readonly (string Name, PropertyCodec Codec)[] _fields = [.. ((JsonArray)source["fields"]!).Items.Cast<JsonObject>().Select(f =>
+    private readonly (string Name, PropertyCodec Codec)[] _fields = [.. ((JsonArray)source["fields"]!).Items.Cast<JsonObject>().Select(field =>
         {
-            string name = ((JsonString)f["name"]!).Value;
-            return (name, Create(f, schema, path: $"{path}.{name}"));
+            string name = ((JsonString)field["name"]!).Value;
+            return (name, Create(field, schema, path: $"{path}.{name}"));
         })];
 
     internal override JsonValue? WriteTree(TreeValue value, DocumentSite site)
@@ -973,7 +973,7 @@ internal sealed class RecordCodec(JsonObject source, FormatSchema schema, string
             throw site.Mismatch($"{site.Property?.Name ?? "The value"} is a record.", at: value);
         }
 
-        HashSet<string> known = _fields.Select(f => f.Name).ToHashSet(StringComparer.Ordinal);
+        HashSet<string> known = _fields.Select(field => field.Name).ToHashSet(StringComparer.Ordinal);
         foreach (JsonMember member in objectValue.Members)
         {
             if (member.Name.StartsWith('$') && member.Name != "$text")

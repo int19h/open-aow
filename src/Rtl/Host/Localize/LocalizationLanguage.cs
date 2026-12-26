@@ -33,7 +33,7 @@ public static class LocalizationLanguage
         int setting;
         if (OperatingSystem.IsWindows())
         {
-            setting = (GetUserDefaultUILanguage() & 0x3ff) switch
+            setting = (GetUserDefaultUILanguage() & 0b11_1111_1111) switch
             {
                 7 => 2,
                 12 => 3,

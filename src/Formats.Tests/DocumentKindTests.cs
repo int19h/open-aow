@@ -41,7 +41,7 @@ public sealed class DocumentKindTests : FormatsTest
     [Fact]
     public void TheKindsAreTheProfileKinds()
     {
-        Assert.Equal(DocumentKind.All.Select(k => k.Name), FileProfile.AllKinds);
+        Assert.Equal(DocumentKind.All.Select(kind => kind.Name), FileProfile.AllKinds);
         foreach (FileProfile profile in FileProfile.All)
         {
             foreach (string kind in profile.Kinds)

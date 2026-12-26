@@ -69,7 +69,7 @@ public sealed class StringNullTests
             () => DelphiTextCompare.AnsiCompareStr(null, ""), () => DelphiTextCompare.AnsiCompareStr("", null),
             () => DelphiTextCompare.AnsiCompareText(null, ""), () => DelphiTextCompare.AnsiCompareText("", null),
             () => DelphiStrings.TrimLeft(DelphiStrings.TrimRight(null)), () => DelphiStrings.TrimLeft(null), () => DelphiStrings.TrimRight(null),
-            () => DelphiStrings.QuotedStr(null), () => DelphiConversions.StrToIntDef(null, fallback: 1),
+            () => DelphiStrings.QuotedString(null), () => DelphiConversions.StrToIntDef(null, fallback: 1),
             () => DelphiFormat.Format(null), () => DelphiFormat.Format("%s", (string?)null),
             () => DelphiAssert.Assert(true, message: null, file: "file.pas", line: 1),
             () => DelphiPaths.ExtractFileName(null), () => DelphiPaths.ExtractFileDrive(null),

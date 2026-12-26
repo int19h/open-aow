@@ -204,19 +204,19 @@ public sealed class ListShapeTests : FormatsTest
         ByteBuffer data = new();
         data.Int32(defaultValue);
         data.Int32(items.Length);
-        int i = 0;
-        while (i < items.Length)
+        int index = 0;
+        while (index < items.Length)
         {
-            if (items[i] != defaultValue)
+            if (items[index] != defaultValue)
             {
-                data.Int32((int)items[i++]);
+                data.Int32((int)items[index++]);
                 continue;
             }
             int run = 0;
-            while (i < items.Length && items[i] == defaultValue)
+            while (index < items.Length && items[index] == defaultValue)
             {
                 run++;
-                i++;
+                index++;
             }
             data.Int32(defaultValue);
             data.Int32(run);

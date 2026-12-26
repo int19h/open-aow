@@ -361,6 +361,7 @@ public partial class GameEngine : OwningNode
     // document.
     public void LoadHss(string fileName, bool edit, ProgressEvent? progress, GameProfile profile)
     {
+        GameReadFailures.Clear();
         GameFileTree tree = FileBoundary.OpenOrRaise(ExpandFileName(fileName), profile: profile);
         GamePack.Clear();
         // The name is read through the Delphi path routines, so it keeps the Delphi form

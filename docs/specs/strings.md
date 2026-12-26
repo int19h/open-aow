@@ -231,9 +231,9 @@ passes through unchanged and keeps two strings that differ apart.
 | `CompareText` | `CompareStr` after ASCII upper-casing |
 | `AnsiCompareText`, `AnsiCompareStr` | the fold and collation tables of `rtl-shim.md` 3.2 over bytes, unchanged inside the image. A char outside the table orders after every mapped char by its code, as in `Compare` (P1b). The pinned 15,568 order exceptions stay valid |
 | `Trim` family | chars at most 32 at the ends |
-| `IntToStr`, `IntToHex`, `StrToInt`, `StrToIntDef` | invariant culture, `Val` acceptance rules unchanged |
+| `IntToStr`, `IntegerToHex`, `StrToInt`, `StrToIntDef` | invariant culture, `Val` acceptance rules unchanged |
 | `Format` | the shim's own `FormatBuf` implementation over `string`, never `string.Format`. `TVarRec.Str` is a `string`, `TVarRec.Chr` is a `char`, and `TVarRec(byte)` stays the Char case (2.3) |
-| `StringOfChar(char, n)`, `QuotedStr` | as Delphi, with the `byte` overloads of 2.3 where transpiled callers pass a Delphi `Char` |
+| `StringOfChar(char, n)`, `QuotedString` | as Delphi, with the `byte` overloads of 2.3 where transpiled callers pass a Delphi `Char` |
 | `StrPas`, `FromPChar`, `SetString` | `Decode` of a byte span, stopping at the first zero byte where the source was a `PChar` |
 
 The check of 3.4 keeps culture, Unicode-category and zero-based .NET string calls out of game text

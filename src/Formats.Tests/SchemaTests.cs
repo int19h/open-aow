@@ -35,12 +35,12 @@ public sealed class SchemaTests : FormatsTest
                 Assert.Equal(id, classValue.Id);
             }
         }
-        Assert.Equal(NameTable.ResolveStored("TAoWHSMap"), Schema.Resolve("game", classId: 131089)!.Name);
-        Assert.Equal(NameTable.ResolveStored("TCity"), Schema.Resolve("game", classId: 131336)!.Name);
-        Assert.Null(Schema.Resolve("game", classId: 2228482));
-        Assert.Equal(NameTable.ResolveStored("TAoWCombatMapLevel"), Schema.Resolve("tactical", classId: 2228482)!.Name);
-        Assert.Equal(NameTable.ResolveStored("TWMCampaign"), Schema.Resolve("campaign", classId: 2248704)!.Name);
-        Assert.Null(Schema.Resolve("game", classId: 2248704));
+        Assert.Equal(NameTable.ResolveStored("TAoWHSMap"), Schema.Resolve("game", classId: 131_089)!.Name);
+        Assert.Equal(NameTable.ResolveStored("TCity"), Schema.Resolve("game", classId: 131_336)!.Name);
+        Assert.Null(Schema.Resolve("game", classId: 2_228_482));
+        Assert.Equal(NameTable.ResolveStored("TAoWCombatMapLevel"), Schema.Resolve("tactical", classId: 2_228_482)!.Name);
+        Assert.Equal(NameTable.ResolveStored("TWMCampaign"), Schema.Resolve("campaign", classId: 2_248_704)!.Name);
+        Assert.Null(Schema.Resolve("game", classId: 2_248_704));
     }
 
     [Fact]
@@ -64,14 +64,14 @@ public sealed class SchemaTests : FormatsTest
     {
         foreach (SchemaClass classValue in Schema.Classes)
         {
-            List<string> names = [.. classValue.Properties.Select(p => p.Name)];
+            List<string> names = [.. classValue.Properties.Select(property => property.Name)];
             Assert.Equal(names.Count, names.Distinct(StringComparer.Ordinal).Count());
-            foreach (SchemaProperty p in classValue.Properties)
+            foreach (SchemaProperty property in classValue.Properties)
             {
-                Assert.False(p.Name.StartsWith('$'), userMessage: $"{classValue.Name}.{p.Name}");
-                if (p.Id is int id)
+                Assert.False(property.Name.StartsWith('$'), userMessage: $"{classValue.Name}.{property.Name}");
+                if (property.Id is int id)
                 {
-                    Assert.Same(p, classValue.PropertyById(id));
+                    Assert.Same(property, classValue.PropertyById(id));
                 }
             }
         }
@@ -81,13 +81,13 @@ public sealed class SchemaTests : FormatsTest
     public void ChildrenComeLastAndBaseFieldsFirst()
     {
         SchemaClass level = Schema.Get("TAoWMapLevel");
-        Assert.Equal(["Width", "Height", "HexLevel", "Fields", "Children"], level.Properties.Select(p => p.Name));
+        Assert.Equal(["Width", "Height", "HexLevel", "Fields", "Children"], level.Properties.Select(property => property.Name));
         Assert.Equal(NameTable.ResolveStored("TAoWMapField"), level.FieldClass);
         SchemaClass map = Schema.Get("TAoWHSMap");
         Assert.Equal("ConnectionType", map.Properties[0].Name);
         Assert.Equal("Children", map.Properties[^1].Name);
         SchemaClass field = Schema.Get("TAoWMapField");
-        Assert.Equal(["HexSpriteList", "FieldFlags"], field.Properties.Select(p => p.Name));
+        Assert.Equal(["HexSpriteList", "FieldFlags"], field.Properties.Select(property => property.Name));
     }
 
     [Fact]
@@ -104,7 +104,7 @@ public sealed class SchemaTests : FormatsTest
         (string Rule, SchemaClass Shape)? shape = Schema.LegacyShape("TMapField.HexSpriteList", className: "TFlagMessageEventResource");
         _ = Assert.NotNull(shape);
         Assert.Equal("LEGACY_VALLEY01_SPRITE", shape.Value.Rule);
-        Assert.Equal(["ResourceId", "LegacyHexX", "LegacyHexY", "UnknownProperty10", "UnknownProperty12"], shape.Value.Shape.Properties.Select(p => p.Name));
+        Assert.Equal(["ResourceId", "LegacyHexX", "LegacyHexY", "UnknownProperty10", "UnknownProperty12"], shape.Value.Shape.Properties.Select(property => property.Name));
         Assert.Null(Schema.LegacyShape("TECustomNode.Children", className: "TFlagMessageEventResource"));
     }
 
@@ -119,15 +119,15 @@ public sealed class SchemaTests : FormatsTest
     [Fact]
     public void ProfilesCoverEveryInScopeKind()
     {
-        Assert.Equal(["world-hsm", "tactical-hsm", "campaign", "scenario-set", "hero-list", "item-list"], FileProfile.All.Select(p => p.Name));
+        Assert.Equal(["world-hsm", "tactical-hsm", "campaign", "scenario-set", "hero-list", "item-list"], FileProfile.All.Select(profile => profile.Name));
         foreach (string kind in FileProfile.AllKinds)
         {
-            Assert.Contains(FileProfile.All, p => p.Kinds.Contains(kind));
+            Assert.Contains(FileProfile.All, profile => profile.Kinds.Contains(kind));
         }
 
-        foreach (FileProfile p in FileProfile.All)
+        foreach (FileProfile profile in FileProfile.All)
         {
-            Assert.NotNull(Schema.Find(p.RootFamily));
+            Assert.NotNull(Schema.Find(profile.RootFamily));
         }
     }
 }

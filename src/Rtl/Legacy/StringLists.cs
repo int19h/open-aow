@@ -102,11 +102,11 @@ public abstract class DelphiStringCollection : Persistent, IReadOnlyList<string>
 
     public int IndexOfObject(object? item)
     {
-        for (int i = 0; i < Count; i++)
+        for (int index = 0; index < Count; index++)
         {
-            if (ReferenceEquals(GetObject(i), item))
+            if (ReferenceEquals(GetObject(index), item))
             {
-                return i;
+                return index;
             }
         }
 
@@ -162,9 +162,9 @@ public abstract class DelphiStringCollection : Persistent, IReadOnlyList<string>
             }
 
             string text = "";
-            for (int i = 0; i < Count; i++)
+            for (int itemIndex = 0; itemIndex < Count; itemIndex++)
             {
-                string itemText = this[i];
+                string itemText = this[itemIndex];
                 bool needsQuotes = false;
                 for (int position = 1; position <= itemText.Length && itemText[position - 1] != 0; position++)
                 {
@@ -180,7 +180,7 @@ public abstract class DelphiStringCollection : Persistent, IReadOnlyList<string>
                     itemText = $"\"{itemText.Replace("\"", "\"\"")}\"";
                 }
 
-                if (i > 0)
+                if (itemIndex > 0)
                 {
                     text += ",";
                 }
@@ -432,22 +432,22 @@ public class DelphiStringList : DelphiStringCollection
             => throw new NotSupportedException("StringItem does not support identity hashing on the game thread (issue 417).");
     }
 
-    private StringItem[] items = [];
-    private int count;
+    private StringItem[] _items = [];
+    private int _count;
 
-    public override int Count => count;
+    public override int Count => _count;
 
     // CLASSES.PAS TStringList.SetCapacity.
     public override int Capacity
     {
-        get => items.Length; set
+        get => _items.Length; set
         {
-            if (value < count)
+            if (value < _count)
             {
                 Error("List capacity out of bounds (%d)", value: value);
             }
 
-            Array.Resize(ref items, newSize: value);
+            Array.Resize(ref _items, newSize: value);
         }
     }
 
@@ -486,7 +486,7 @@ public class DelphiStringList : DelphiStringCollection
 
     private void Check(int index)
     {
-        if (index < 0 || index >= count)
+        if (index < 0 || index >= _count)
         {
             Error("List index out of bounds (%d)", value: index);
         }
@@ -498,7 +498,7 @@ public class DelphiStringList : DelphiStringCollection
         get
         {
             Check(index);
-            return items[index].Text;
+            return _items[index].Text;
         }
         set
         {
@@ -509,7 +509,7 @@ public class DelphiStringList : DelphiStringCollection
 
             Check(index);
             Changing();
-            items[index].Text = value;
+            _items[index].Text = value;
             Changed();
         }
     }
@@ -518,14 +518,14 @@ public class DelphiStringList : DelphiStringCollection
     protected override object? GetObject(int index)
     {
         Check(index);
-        return items[index].Object;
+        return _items[index].Object;
     }
 
     protected override void PutObject(int index, object? value)
     {
         Check(index);
         Changing();
-        items[index].Object = value;
+        _items[index].Object = value;
         Changed();
     }
 
@@ -555,21 +555,21 @@ public class DelphiStringList : DelphiStringCollection
     private void InsertItem(int index, string value)
     {
         Changing();
-        if (count == Capacity)
+        if (_count == Capacity)
         {
             Grow();
         }
 
-        Array.Copy(items, sourceIndex: index, destinationArray: items, destinationIndex: index + 1, length: count - index);
-        items[index] = new(value, Object: null);
-        count++;
+        Array.Copy(_items, sourceIndex: index, destinationArray: _items, destinationIndex: index + 1, length: _count - index);
+        _items[index] = new(value, Object: null);
+        _count++;
         Changed();
     }
 
     // CLASSES.PAS TStringList.Add.
     public override int Add(string value)
     {
-        int index = count;
+        int index = _count;
         if (Sorted && Find(value, index: out index))
         {
             if (Duplicates == Duplicates.Ignore)
@@ -594,7 +594,7 @@ public class DelphiStringList : DelphiStringCollection
             Error("Operation not allowed on sorted string list", value: 0);
         }
 
-        if (index < 0 || index > count)
+        if (index < 0 || index > _count)
         {
             Error("List index out of bounds (%d)", value: index);
         }
@@ -606,21 +606,21 @@ public class DelphiStringList : DelphiStringCollection
     {
         Check(index);
         Changing();
-        count--;
-        Array.Copy(items, sourceIndex: index + 1, destinationArray: items, destinationIndex: index, length: count - index);
-        items[count] = default;
+        _count--;
+        Array.Copy(_items, sourceIndex: index + 1, destinationArray: _items, destinationIndex: index, length: _count - index);
+        _items[_count] = default;
         Changed();
     }
 
     public override void Clear()
     {
-        if (count == 0)
+        if (_count == 0)
         {
             return;
         }
 
         Changing();
-        count = 0;
+        _count = 0;
         Capacity = 0;
         Changed();
     }
@@ -631,7 +631,7 @@ public class DelphiStringList : DelphiStringCollection
         Check(first);
         Check(second);
         Changing();
-        (items[first], items[second]) = (items[second], items[first]);
+        (_items[first], _items[second]) = (_items[second], _items[first]);
         Changed();
     }
 
@@ -639,10 +639,10 @@ public class DelphiStringList : DelphiStringCollection
     public bool Find(string value, out int index)
     {
         bool result = false;
-        int low = 0, high = count - 1;
+        int low = 0, high = _count - 1;
         while (low <= high)
         {
-            int middle = (low + high) >> 1, comparison = AnsiCompareText(items[middle].Text, value);
+            int middle = (low + high) >> 1, comparison = AnsiCompareText(_items[middle].Text, value);
             if (comparison < 0)
             {
                 low = middle + 1;
@@ -670,13 +670,13 @@ public class DelphiStringList : DelphiStringCollection
     // CLASSES.PAS TStringList.Sort and QuickSort.
     public void Sort()
     {
-        if (Sorted || count <= 1)
+        if (Sorted || _count <= 1)
         {
             return;
         }
 
         Changing();
-        QuickSort(0, last: count - 1);
+        QuickSort(0, last: _count - 1);
         Changed();
     }
 
@@ -687,22 +687,22 @@ public class DelphiStringList : DelphiStringCollection
         {
             leftIndex = first;
             int rightIndex = last;
-            string pivot = items[(first + last) >> 1].Text;
+            string pivot = _items[(first + last) >> 1].Text;
             do
             {
-                while (AnsiCompareText(items[leftIndex].Text, pivot) < 0)
+                while (AnsiCompareText(_items[leftIndex].Text, pivot) < 0)
                 {
                     leftIndex++;
                 }
 
-                while (AnsiCompareText(items[rightIndex].Text, pivot) > 0)
+                while (AnsiCompareText(_items[rightIndex].Text, pivot) > 0)
                 {
                     rightIndex--;
                 }
 
                 if (leftIndex <= rightIndex)
                 {
-                    (items[leftIndex], items[rightIndex]) = (items[rightIndex], items[leftIndex]);
+                    (_items[leftIndex], _items[rightIndex]) = (_items[rightIndex], _items[leftIndex]);
                     leftIndex++;
                     rightIndex--;
                 }
@@ -722,7 +722,7 @@ public class DelphiStringList : DelphiStringCollection
         OnChange = null;
         OnChanging = null;
         base.Dispose();
-        count = 0;
+        _count = 0;
         Capacity = 0;
     }
 }

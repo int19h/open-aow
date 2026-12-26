@@ -5,7 +5,7 @@ namespace Aow.Rtl;
 
 public static class DelphiFiles
 {
-    public const int faReadOnly = 1, faHidden = 2, faDirectory = 16, faAnyFile = 63;
+    public const int FileAttributeReadOnly = 1, FileAttributeHidden = 2, FileAttributeDirectory = 16, FileAttributeAnyFile = 63;
 
     public static int FileAge(string name) => Files.LastWriteTime(name) is { } time ? FileDate(time) : -1;
 }

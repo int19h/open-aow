@@ -193,7 +193,7 @@ internal static class ImageDraw
         }
 
         string fileName = library.FileName;
-        return fileName.Length == 0 ? library.GetType().Name : Path.GetFileName(fileName);
+        return fileName.Length == 0 ? library.GetType().Name : DelphiPaths.ExtractFileName(fileName);
     }
 
     private static string Message(string caller, string libraryName, int index, bool missingLibrary)

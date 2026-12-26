@@ -86,7 +86,7 @@ public static class RtlHost
 
     public static int MessageBox(int handle, string text, string caption, int flags)
     {
-        int[] buttons = (flags & 15) switch
+        int[] buttons = (flags & 0xF) switch
         {
             1 => [1, 2],
             2 => [3, 4, 5],
@@ -95,7 +95,7 @@ public static class RtlHost
             5 => [4, 2],
             _ => [1]
         };
-        int selected = Math.Min((flags >> 8) & 3, buttons.Length - 1);
+        int selected = Math.Min((flags >> 8) & 0b11, buttons.Length - 1);
         return (Dialogs ?? throw new InvalidOperationException(text)).Show(new(text, caption, flags, DefaultResult: buttons[selected]));
     }
 

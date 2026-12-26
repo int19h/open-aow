@@ -155,7 +155,7 @@ public sealed class CombatUnitSelectionControl : MoveSelector
                     else
                     {
                         CombatMap containsCombatMap = Creator.GetEngine().CombatMap;
-                        if (containsCombatMap.Mouse.Shift.Contains(ShiftStates.Ctrl))
+                        if (containsCombatMap.Mouse.Shift.Contains(ShiftStates.Control))
                         {
                             // Off-map HexY == -1 skips GetField (docs/specs/deviations.md section 80).
                             if (MoveSettingsList.GetCount() > 0 && containsCombatMap.Mouse.HexX != -1 && containsCombatMap.Mouse.HexY != -1)

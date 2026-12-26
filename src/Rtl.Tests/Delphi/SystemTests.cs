@@ -21,7 +21,7 @@ public sealed class SystemTests
         Assert.Equal(int.MinValue, Round(int.MinValue - 0.5));
         Assert.Equal(int.MaxValue, Trunc(int.MaxValue + 0.9));
         Assert.Equal(int.MinValue, Trunc(int.MinValue - 0.9));
-        foreach (double value in new[] { double.NaN, double.PositiveInfinity, double.NegativeInfinity, 2147483648.0, -2147483649.0 })
+        foreach (double value in new[] { double.NaN, double.PositiveInfinity, double.NegativeInfinity, 2_147_483_648.0, -2_147_483_649.0 })
         {
             // SYSTEM.PAS:1776 and :1787 use FISTP dword with invalid operation unmasked.
             _ = Assert.Throws<ArithmeticException>(() => Round(value));
@@ -56,11 +56,11 @@ public sealed class SystemTests
         Assert.Equal(0x08088405, generator.Next(-1));
         Assert.Equal(0x08088406, generator.Seed);
         generator.Seed = 0;
-        Assert.Equal(1.0 / 4294967296, generator.NextDouble());
+        Assert.Equal(1.0 / 4_294_967_296, generator.NextDouble());
         double before = DateTime.UtcNow.TimeOfDay.TotalMilliseconds;
         generator.Randomize();
         double after = DateTime.UtcNow.TimeOfDay.TotalMilliseconds;
-        Assert.InRange((generator.Seed - Math.Floor(before) + 86400000) % 86400000, low: 0, high: Math.Ceiling((after - before + 86400000) % 86400000) + 1);
+        Assert.InRange((generator.Seed - Math.Floor(before) + 86_400_000) % 86_400_000, low: 0, high: Math.Ceiling((after - before + 86_400_000) % 86_400_000) + 1);
     }
 
     [Fact]
@@ -77,13 +77,13 @@ public sealed class SystemTests
         Assert.Equal(0, Pos("x", haystack: text));
         Assert.Equal(4, RequireString((string?)text).Length);
         Assert.Equal(1, Convert.ToInt32(Flag.Second));
-        for (int i = 0; i <= 255; i++)
+        for (int byteValue = 0; byteValue <= 255; byteValue++)
         {
-            Assert.Equal(i is >= 97 and <= 122 ? i - 32 : i, UpCase((byte)i));
+            Assert.Equal(byteValue is >= 97 and <= 122 ? byteValue - 32 : byteValue, UpCase((byte)byteValue));
         }
 
         Ptr<byte> pointer = Ptr<byte>.Unbox("ab\0cd");
-        Assert.Equal(2, StrLen(pointer));
+        Assert.Equal(2, NullTerminatedLength(pointer));
         Assert.Equal("ab", FromPChar(pointer));
         Assert.Equal("b", FromPChar(pointer + 1));
         Assert.Equal("", FromPChar(default));
@@ -108,19 +108,19 @@ public sealed class SystemTests
                 : Cp1252.Decode(((Ptr<byte>)default).Array.AsSpan(((Ptr<byte>)default).Index, length: -1).ToArray()));
         Ptr<byte> destination = Ptr<byte>.Alloc(10);
         Ptr<byte>.Fill(destination, count: 10, value: 255);
-        Assert.Equal(destination, StrCopy(destination + 0, source: pointer));
+        Assert.Equal(destination, StringCopy(destination + 0, source: pointer));
         Assert.Equal(0, destination[2]);
         Assert.Equal(255, destination[3]);
-        Assert.Equal(0, StrLComp(pointer, destination, maxLength: 10));
-        Assert.Equal(0, StrLComp(default, default, maxLength: 0));
-        Assert.Equal(0, StrLComp(Ptr<byte>.Unbox("abc"), Ptr<byte>.Unbox("abd"), maxLength: 2));
-        Assert.Equal(-1, StrLComp(Ptr<byte>.Unbox("abc"), Ptr<byte>.Unbox("abd"), maxLength: 3));
-        Assert.Equal(127, StrLComp(Ptr<byte>.Unbox("\u00FF"), Ptr<byte>.Unbox("\u20AC"), maxLength: 2));
-        Assert.Equal(-99, StrLComp(Ptr<byte>.Unbox("ab"), Ptr<byte>.Unbox("abc"), maxLength: 10));
-        Assert.Equal(pointer + 1, StrScan(pointer, character: (byte)'c'));
-        Assert.Equal(pointer + 2, StrScan(pointer, character: 0));
-        Assert.True(StrScan(pointer, character: (byte)'d').IsNull);
-        Assert.Equal(pointer, StrScan(pointer, character: (byte)'a'));
+        Assert.Equal(0, CompareStringLimited(pointer, destination, maxLength: 10));
+        Assert.Equal(0, CompareStringLimited(default, default, maxLength: 0));
+        Assert.Equal(0, CompareStringLimited(Ptr<byte>.Unbox("abc"), Ptr<byte>.Unbox("abd"), maxLength: 2));
+        Assert.Equal(-1, CompareStringLimited(Ptr<byte>.Unbox("abc"), Ptr<byte>.Unbox("abd"), maxLength: 3));
+        Assert.Equal(127, CompareStringLimited(Ptr<byte>.Unbox("\u00FF"), Ptr<byte>.Unbox("\u20AC"), maxLength: 2));
+        Assert.Equal(-99, CompareStringLimited(Ptr<byte>.Unbox("ab"), Ptr<byte>.Unbox("abc"), maxLength: 10));
+        Assert.Equal(pointer + 1, StringScan(pointer, character: (byte)'c'));
+        Assert.Equal(pointer + 2, StringScan(pointer, character: 0));
+        Assert.True(StringScan(pointer, character: (byte)'d').IsNull);
+        Assert.Equal(pointer, StringScan(pointer, character: (byte)'a'));
     }
 
     [StoredLayout]
@@ -180,16 +180,16 @@ public sealed class SystemTests
         Assert.Equal(new byte[] { 128, 128, 128, 3, 4, 0, 0, 0 }, bytes.ToArray());
         Move([], destination: [], count: -1);
         Span<byte> destination = [];
-        int count2 = 0;
-        byte value2 = 1;
-        if (count2 > destination.Length)
+        int emptyCount = 0;
+        byte emptyFill = 1;
+        if (emptyCount > destination.Length)
         {
             throw new ArgumentOutOfRangeException(paramName: null, message: "FillChar exceeds the buffer");
         }
 
-        if (count2 > 0)
+        if (emptyCount > 0)
         {
-            destination[..count2].Fill(value2);
+            destination[..emptyCount].Fill(emptyFill);
         }
         Assert.True(CompareMem([], [], count: 0));
         _ = Assert.Throws<ArgumentOutOfRangeException>(() => Move(new byte[1], destination: new byte[1], count: 2));
@@ -222,7 +222,7 @@ public sealed class SystemTests
     [Fact]
     public void ExceptionFormattingUsesTaggedArguments()
     {
-        Assert.Equal("0007 x   FF", Format("%.4d %-3s %X", 7, "x", -1 & 255));
+        Assert.Equal("0007 x   FF", Format("%.4d %-3s %X", 7, "x", -1 & 0xFF));
         Assert.Equal("bb:aa", Format("%1:s:%0:s", "aa", "bb"));
         Assert.Equal("   abc", Format("%*.*s", 6, 3, "abcdef"));
         Assert.Equal("-0007", Format("%.4d", -7));

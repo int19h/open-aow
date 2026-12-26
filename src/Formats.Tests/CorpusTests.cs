@@ -75,14 +75,14 @@ public sealed class CorpusTests : FormatsTest
         InstalledGame.SkipUnlessShipped(relative);
         string path = Path.Combine(Checker.GameRoot, relative);
         byte[] bytes = File.ReadAllBytes(path);
-        Classification c = GameFiles.Classify(bytes, extension: Path.GetExtension(path));
-        Assert.Equal(DetectedFormat.Original, c.Format);
-        ImportResult imported = GameFiles.Import(bytes, c.Profile!, c.Kind!, fileName: relative);
+        Classification classification = GameFiles.Classify(bytes, extension: Path.GetExtension(path));
+        Assert.Equal(DetectedFormat.Original, classification.Format);
+        ImportResult imported = GameFiles.Import(bytes, classification.Profile!, classification.Kind!, fileName: relative);
         byte[] text = GameFiles.Write(imported.Document);
         ExportResult exported = GameFiles.Export(GameFiles.Read(text, fileName: relative).Document, fileName: relative);
-        OriginalComparisonResult comparison = GameFiles.CompareG1(bytes, exported: exported.Bytes, profile: c.Profile!, document: imported.Document, kind: c.Kind!);
+        OriginalComparisonResult comparison = GameFiles.CompareG1(bytes, exported: exported.Bytes, profile: classification.Profile!, document: imported.Document, kind: classification.Kind!);
         Assert.NotEqual(OriginalMatchKind.Mismatch, comparison.Kind);
-        byte[] again = GameFiles.Write(GameFiles.Import(exported.Bytes, c.Profile!, c.Kind!, fileName: relative).Document);
+        byte[] again = GameFiles.Write(GameFiles.Import(exported.Bytes, classification.Profile!, classification.Kind!, fileName: relative).Document);
         Assert.True(again.AsSpan().SequenceEqual(text), userMessage: "G2");
     }
 
@@ -142,9 +142,9 @@ public sealed class CorpusTests : FormatsTest
     {
         string folder = Path.Combine(root, directory.Replace('/', Path.DirectorySeparatorChar));
         _ = Directory.CreateDirectory(folder);
-        for (int i = 0; i < count; i++)
+        for (int index = 0; index < count; index++)
         {
-            File.WriteAllBytes(Path.Combine(folder, $"{prefix}{i}{extension}"), bytes: [0]);
+            File.WriteAllBytes(Path.Combine(folder, $"{prefix}{index}{extension}"), bytes: [0]);
         }
     }
 }

@@ -34,13 +34,13 @@ internal static partial class UnicodeFormC
     private static string Apply(string text)
     {
         List<int> decomposed = [];
-        for (int i = 0; i < text.Length; i++)
+        for (int characterIndex = 0; characterIndex < text.Length; characterIndex++)
         {
-            int code = text[i];
-            if (char.IsHighSurrogate((char)code) && i + 1 < text.Length && char.IsLowSurrogate(text[i + 1]))
+            int code = text[characterIndex];
+            if (char.IsHighSurrogate((char)code) && characterIndex + 1 < text.Length && char.IsLowSurrogate(text[characterIndex + 1]))
             {
-                code = char.ConvertToUtf32(text[i], lowSurrogate: text[i + 1]);
-                i++;
+                code = char.ConvertToUtf32(text[characterIndex], lowSurrogate: text[characterIndex + 1]);
+                characterIndex++;
             }
 
             Decompose(code, into: decomposed);
@@ -101,11 +101,11 @@ internal static partial class UnicodeFormC
                 end++;
             }
 
-            for (int i = start + 1; i < end; i++)
+            for (int index = start + 1; index < end; index++)
             {
-                int code = codes[i];
+                int code = codes[index];
                 int codeClass = CombiningClass(code);
-                int position = i;
+                int position = index;
                 while (position > start && CombiningClass(codes[position - 1]) > codeClass)
                 {
                     codes[position] = codes[position - 1];
@@ -263,7 +263,7 @@ internal static partial class UnicodeFormC
             {
                 int shifted = code - 0x1_0000;
                 _ = built.Append((char)(0xD800 + (shifted >> 10)));
-                _ = built.Append((char)(0xDC00 + (shifted & 0x3FF)));
+                _ = built.Append((char)(0xDC00 + (shifted & 0b11_1111_1111)));
             }
         }
 

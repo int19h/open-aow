@@ -143,13 +143,13 @@ internal sealed class LevelWriter
     private int TakeLayers(IReadOnlyList<TreeValue> sprites, int index, int x, int y)
     {
         int highest = CellClass.NoLayer;
-        for (int i = 0; i < sprites.Count; i++)
+        for (int spriteIndex = 0; spriteIndex < sprites.Count; spriteIndex++)
         {
-            if (sprites[i] is not ObjectNode { ClassName: { } className, Slot: null } node
+            if (sprites[spriteIndex] is not ObjectNode { ClassName: { } className, Slot: null } node
                 || _classes.Get(className) is not { } cellClass || cellClass.Layer <= highest
                 || cellClass.EntryOf(node, x, y) is not { } entry)
             {
-                return i;
+                return spriteIndex;
             }
 
             highest = cellClass.Layer;
@@ -228,9 +228,9 @@ internal sealed class LevelWriter
     private void WriteMarks(Residue residue)
     {
         bool isOwn = false;
-        for (int i = 0; i < _flags.Length && !isOwn; i++)
+        for (int cellIndex = 0; cellIndex < _flags.Length && !isOwn; cellIndex++)
         {
-            isOwn = Mark(i) != CellPicture.Nothing;
+            isOwn = Mark(cellIndex) != CellPicture.Nothing;
         }
 
         if (isOwn)

@@ -21,10 +21,10 @@ public sealed class PathIdentityTests
     private static void AcceptLayerRootUnderLinkedVar(string tail)
     {
         using ProbeDirectory probe = new();
-        string realVar = Path.Combine(probe.Root, "private", "var");
-        _ = Directory.CreateDirectory(realVar);
+        string realPath = Path.Combine(probe.Root, "private", "var");
+        _ = Directory.CreateDirectory(realPath);
         string link = Path.Combine(probe.Root, "var");
-        _ = Directory.CreateSymbolicLink(link, pathToTarget: realVar);
+        _ = Directory.CreateSymbolicLink(link, pathToTarget: realPath);
         string? interior = null;
         try
         {
@@ -49,7 +49,7 @@ public sealed class PathIdentityTests
             Assert.Empty(files.Enumerate(@"Save\linked"));
             _ = Assert.Throws<UnauthorizedAccessException>(() => files.Open(@"Save\linked\old.asg", mode: FileOpenMode.Read));
             _ = Assert.Throws<UnauthorizedAccessException>(() => files.Open(@"Save\linked\old.asg", mode: FileOpenMode.Write));
-            RefuseAbsoluteInterior(files, user: user, realUser: Path.Combine(realVar, tail, "user"), elsewhere: elsewhere);
+            RefuseAbsoluteInterior(files, user: user, realUser: Path.Combine(realPath, tail, "user"), elsewhere: elsewhere);
         }
         finally
         {
@@ -81,24 +81,24 @@ public sealed class PathIdentityTests
     private static void RefuseAbsoluteInteriorLink(bool relativeTarget)
     {
         string root = Path.Combine(AppContext.BaseDirectory, "path-identity-" + Guid.NewGuid().ToString("N"));
-        string? varLink = null;
+        string? varDirectoryLink = null;
         string? interior = null;
         try
         {
-            string realVar = Path.Combine(root, "private", "var");
+            string realPath = Path.Combine(root, "private", "var");
             string tail = Path.Combine("folders", "T");
-            string user = Path.Combine(realVar, tail, "user");
-            string game = Path.Combine(realVar, tail, "game");
+            string user = Path.Combine(realPath, tail, "user");
+            string game = Path.Combine(realPath, tail, "game");
             _ = Directory.CreateDirectory(game);
             _ = Directory.CreateDirectory(Path.Combine(user, "Save"));
             string elsewhere = Path.Combine(user, "elsewhere");
             _ = Directory.CreateDirectory(elsewhere);
             string payload = Path.Combine(elsewhere, "old.asg");
             File.WriteAllText(payload, contents: "old");
-            varLink = Path.Combine(root, "var");
-            _ = Directory.CreateSymbolicLink(varLink, pathToTarget: realVar);
-            string storedUser = Path.Combine(varLink, tail, "user");
-            string storedGame = Path.Combine(varLink, tail, "game");
+            varDirectoryLink = Path.Combine(root, "var");
+            _ = Directory.CreateSymbolicLink(varDirectoryLink, pathToTarget: realPath);
+            string storedUser = Path.Combine(varDirectoryLink, tail, "user");
+            string storedGame = Path.Combine(varDirectoryLink, tail, "game");
             interior = Path.Combine(storedUser, "Save", "linked");
             string linkTarget = relativeTarget ? Path.Combine("..", "elsewhere") : elsewhere;
             _ = Directory.CreateSymbolicLink(interior, pathToTarget: linkTarget);
@@ -113,9 +113,9 @@ public sealed class PathIdentityTests
                 Directory.Delete(interior);
             }
 
-            if (varLink is not null && new DirectoryInfo(varLink).LinkTarget is not null)
+            if (varDirectoryLink is not null && new DirectoryInfo(varDirectoryLink).LinkTarget is not null)
             {
-                Directory.Delete(varLink);
+                Directory.Delete(varDirectoryLink);
             }
 
             if (Directory.Exists(root) && new DirectoryInfo(root).LinkTarget is null)

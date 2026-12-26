@@ -11,22 +11,27 @@ internal sealed class ImportScreen : UIViewController
 {
     private readonly string _folder;
     private readonly Action<Exception> _log;
+    private readonly MobileStart _mode;
+    private readonly UILabel _title = new() { Font = UIFont.PreferredTitle1!, TextColor = UIColor.White };
+    private readonly UILabel _explanation = new() { Lines = 0, Font = UIFont.PreferredBody!, TextColor = UIColor.LightGray };
     private readonly UILabel _message = new() { Lines = 0, TextColor = UIColor.SystemOrange, Font = UIFont.PreferredBody!, Hidden = true };
     private readonly UIProgressView _progress = new(UIProgressViewStyle.Default) { Hidden = true };
     private readonly UIButton _choose = new(UIButtonType.System) { AccessibilityIdentifier = "choose" };
+    private nfloat _textWidth;
     private float _done;
     private bool _finished;
 
-    private ImportScreen(string folder, Action<Exception> log)
+    private ImportScreen(string folder, Action<Exception> log, MobileStart mode)
     {
         _folder = folder;
         _log = log;
+        _mode = mode;
     }
 
     /// <summary>Shows the screen until the game files are unpacked into the folder.</summary>
-    public static void Run(string folder, Action<Exception> log)
+    public static void Run(string folder, Action<Exception> log, MobileStart mode)
     {
-        using ImportScreen screen = new(folder, log);
+        using ImportScreen screen = new(folder, log: log, mode: mode);
         using UIWindow window = new(WaitForScene());
         window.OverrideUserInterfaceStyle = UIUserInterfaceStyle.Dark;
         window.RootViewController = screen;
@@ -61,14 +66,19 @@ internal sealed class ImportScreen : UIViewController
         base.ViewDidLoad();
         View!.BackgroundColor = UIColor.Black;
 
-        UILabel title = new() { Text = ImportScreenText.Title, Font = UIFont.PreferredTitle1!, TextColor = UIColor.White };
-        UILabel text = new() { Text = ImportScreenText.Explanation, Lines = 0, Font = UIFont.PreferredBody!, TextColor = UIColor.LightGray };
+        _title.Text = ImportScreenText.TitleFor(_mode);
+        _explanation.Text = ImportScreenText.ExplanationFor(_mode, refusal: GameDataImporter.LastRefusal);
+        // A multiline label in a stack reports no height until it knows its width, so the last paragraph stays visible.
+        float required = (float)UILayoutPriority.Required;
+        _title.SetContentCompressionResistancePriority(required, axis: UILayoutConstraintAxis.Vertical);
+        _explanation.SetContentCompressionResistancePriority(required, axis: UILayoutConstraintAxis.Vertical);
+        _message.SetContentCompressionResistancePriority(required, axis: UILayoutConstraintAxis.Vertical);
         UIButtonConfiguration configuration = UIButtonConfiguration.FilledButtonConfiguration;
         configuration.Title = ImportScreenText.Choose;
         _choose.Configuration = configuration;
         _choose.TouchUpInside += (_, _) => Choose();
 
-        UIStackView stack = new([title, text, _message, _progress, _choose])
+        UIStackView stack = new([_title, _explanation, _message, _progress, _choose])
         {
             Axis = UILayoutConstraintAxis.Vertical,
             Alignment = UIStackViewAlignment.Fill,
@@ -94,6 +104,22 @@ internal sealed class ImportScreen : UIViewController
             stack.WidthAnchor.ConstraintLessThanOrEqualTo(scroll.FrameLayoutGuide.WidthAnchor, multiplier: 1, constant: -32),
             width,
         ]);
+    }
+
+    public override void ViewDidLayoutSubviews()
+    {
+        base.ViewDidLayoutSubviews();
+        nfloat width = (nfloat)Math.Min(val1: 560, val2: Math.Max(val1: 0, val2: (double)View!.Bounds.Width - 32));
+        if (width == _textWidth)
+        {
+            return;
+        }
+
+        _textWidth = width;
+        _title.PreferredMaxLayoutWidth = width;
+        _explanation.PreferredMaxLayoutWidth = width;
+        _message.PreferredMaxLayoutWidth = width;
+        View.SetNeedsLayout();
     }
 
     private void Choose()

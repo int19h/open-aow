@@ -35,7 +35,16 @@ public static class PlayerFolders
                 }
             }
         }, logger);
-        Try(() => _ = Directory.CreateDirectory(Existing(playerDirectory, name: SaveFolder)), logger);
+        EnsureTurnFolders(playerDirectory, logger);
+    }
+
+    /// <summary>Makes Save, EmailIn and EmailOut on the first use of <paramref name="playerDirectory"/>.</summary>
+    public static void EnsureTurnFolders(string playerDirectory, ILogger logger)
+    {
+        foreach (string name in new[] { "EmailIn", "EmailOut", SaveFolder })
+        {
+            Try(() => _ = Directory.CreateDirectory(Existing(playerDirectory, name: name)), logger);
+        }
     }
 
     private static void Try(Action action, ILogger logger)

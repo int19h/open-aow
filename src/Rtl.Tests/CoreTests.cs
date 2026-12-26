@@ -15,10 +15,10 @@ public sealed class CoreTests
     {
         DelphiRandomGenerator generator = new() { IsRandomizeSuppressed = true, FixedSeed = 123_456_789 };
         generator.Randomize();
-        int first = generator.Next(10000);
-        _ = generator.Next(10000);
+        int first = generator.Next(10_000);
+        _ = generator.Next(10_000);
         generator.Randomize();
-        Assert.Equal(first, generator.Next(10000));
+        Assert.Equal(first, generator.Next(10_000));
         generator.FixedSeed = null;
         int retained = generator.Seed;
         generator.Randomize();
@@ -44,17 +44,17 @@ public sealed class CoreTests
         Assert.True(next.Destroyed);
         _ = Assert.Throws<InvalidOperationException>(() => FailingSample.Create(1));
         Assert.True(FailingSample.LastInstance!.Destroyed);
-        SampleRecord result = GeneratedStyleSample.Run();
-        Assert.Equal(20, result.Value);
-        Assert.Equal("abcde", result.Name);
-        Assert.Equal(AllFlags, result.Flags);
-        SampleRecord copy = result;
+        SampleRecord sample = GeneratedStyleSample.Run();
+        Assert.Equal(20, sample.Value);
+        Assert.Equal("abcde", sample.Name);
+        Assert.Equal(AllFlags, sample.Flags);
+        SampleRecord copy = sample;
         copy.Name = "x";
         copy.Flags = default;
-        Assert.Equal("abcde", result.Name);
-        Assert.Equal(3, BitOperations.PopCount((uint)result.Flags));
+        Assert.Equal("abcde", sample.Name);
+        Assert.Equal(3, BitOperations.PopCount((uint)sample.Flags));
         Assert.Equal(12, Marshal.SizeOf<SampleRecord>());
-        Span<byte> image = Bytes.Of(ref result);
+        Span<byte> image = Bytes.Of(ref sample);
         Assert.Equal(7, image[0]);
         Assert.Equal(new byte[] { 5, 97, 98, 99, 100, 101 }, image.Slice(1, length: 6).ToArray());
         Assert.Equal(6, Marshal.SizeOf<ByteArray6>());
@@ -79,7 +79,7 @@ public sealed class CoreTests
         Assert.Equal((byte)63, Cp1252.Byte('\u0080'));
         Assert.Equal((byte)128, Cp1252.Byte('\u20ac'));
         Assert.Equal("?", Cp1252.Normalize("\u4e2d"));
-        byte[] all = [.. Enumerable.Range(0, count: 256).Select(i => (byte)i)];
+        byte[] all = [.. Enumerable.Range(0, count: 256).Select(byteValue => (byte)byteValue)];
         string full = Cp1252.Decode(all);
         Assert.Equal(256, full.Length);
         Assert.Equal(all, Cp1252.Encode(full));

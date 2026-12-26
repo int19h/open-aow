@@ -24,10 +24,10 @@ internal static class SlotDocument
 
         HashSet<int> used = [];
         List<(int Slot, JsonObject Item)> written = [with(items.Count)];
-        for (int i = 0; i < items.Count; i++)
+        for (int index = 0; index < items.Count; index++)
         {
-            (int slot, TreeValue item) = items[i];
-            DocumentSite at = site.AtItem(slots.ItemPath(site.Path, position: i, slot, count: items.Count), position: i);
+            (int slot, TreeValue item) = items[index];
+            DocumentSite at = site.AtItem(slots.ItemPath(site.Path, position: index, slot, count: items.Count), position: index);
             CheckSlot(slot, site: at);
             if (!used.Add(slot))
             {
@@ -39,7 +39,7 @@ internal static class SlotDocument
                 throw at.Fail(Codes.Slot, message: $"The item at slot {slot.ToString(CultureInfo.InvariantCulture)} states slot {stated.ToString(CultureInfo.InvariantCulture)}.");
             }
 
-            written.Add((slot, writeItem(item, at, slots.Mark(item as ObjectNode, slot, position: i, site: at))));
+            written.Add((slot, writeItem(item, at, slots.Mark(item as ObjectNode, slot, position: index, site: at))));
         }
 
         return slots.Pack(written);

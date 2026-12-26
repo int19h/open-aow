@@ -12,8 +12,8 @@
             "DelphiStringList.OnChange": null,
             "DelphiStringList.OnChanging": null,
             "DelphiStringList.Sorted": false,
-            "DelphiStringList.count": 0,
-            "DelphiStringList.items": []
+            "DelphiStringList._count": 0,
+            "DelphiStringList._items": []
           },
           "ArmyEventLog.ArmyText": "",
           "ArmyEventLog.ArmyView": {
@@ -43,6 +43,7 @@
             "Army._update": null,
             "Army._upkeep": 0,
             "Army._visibilityRanges": 0,
+            "Army._wasMovingWhenStored": false,
             "ArmyView.ConcealedForPlayers": 0,
             "ArmyView.MoraleValues": [
               0,
@@ -69,8 +70,8 @@
             "ObservableNode.UpdateCount": 0,
             "ObservableNode._children": {
               "$type": "Aow.Engine.Nodes.EngineObjectList",
-              "DelphiList\u00601.count": 0,
-              "DelphiList\u00601.items": []
+              "DelphiList\u00601._count": 0,
+              "DelphiList\u00601._items": []
             }
           },
           "ArmyEventLog.DamageTypes": [],
@@ -115,8 +116,8 @@
             "DelphiStringList.OnChange": null,
             "DelphiStringList.OnChanging": null,
             "DelphiStringList.Sorted": false,
-            "DelphiStringList.count": 0,
-            "DelphiStringList.items": []
+            "DelphiStringList._count": 0,
+            "DelphiStringList._items": []
           },
           "ArmyEventLog.ArmyText": "",
           "ArmyEventLog.ArmyView": {
@@ -146,6 +147,7 @@
             "Army._update": null,
             "Army._upkeep": 0,
             "Army._visibilityRanges": 0,
+            "Army._wasMovingWhenStored": false,
             "ArmyView.ConcealedForPlayers": 0,
             "ArmyView.MoraleValues": [
               0,
@@ -172,8 +174,8 @@
             "ObservableNode.UpdateCount": 0,
             "ObservableNode._children": {
               "$type": "Aow.Engine.Nodes.EngineObjectList",
-              "DelphiList\u00601.count": 0,
-              "DelphiList\u00601.items": []
+              "DelphiList\u00601._count": 0,
+              "DelphiList\u00601._items": []
             }
           },
           "ArmyEventLog.DamageTypes": [],
@@ -250,8 +252,8 @@
             "DelphiStringList.OnChange": null,
             "DelphiStringList.OnChanging": null,
             "DelphiStringList.Sorted": false,
-            "DelphiStringList.count": 0,
-            "DelphiStringList.items": []
+            "DelphiStringList._count": 0,
+            "DelphiStringList._items": []
           },
           "ArmyEventLog.ArmyText": "",
           "ArmyEventLog.ArmyView": {
@@ -281,6 +283,7 @@
             "Army._update": null,
             "Army._upkeep": 0,
             "Army._visibilityRanges": 0,
+            "Army._wasMovingWhenStored": false,
             "ArmyView.ConcealedForPlayers": 0,
             "ArmyView.MoraleValues": [
               0,
@@ -307,8 +310,8 @@
             "ObservableNode.UpdateCount": 0,
             "ObservableNode._children": {
               "$type": "Aow.Engine.Nodes.EngineObjectList",
-              "DelphiList\u00601.count": 0,
-              "DelphiList\u00601.items": []
+              "DelphiList\u00601._count": 0,
+              "DelphiList\u00601._items": []
             }
           },
           "ArmyEventLog.DamageTypes": [],
@@ -353,8 +356,8 @@
             "DelphiStringList.OnChange": null,
             "DelphiStringList.OnChanging": null,
             "DelphiStringList.Sorted": false,
-            "DelphiStringList.count": 0,
-            "DelphiStringList.items": []
+            "DelphiStringList._count": 0,
+            "DelphiStringList._items": []
           },
           "ArmyEventLog.ArmyText": "",
           "ArmyEventLog.ArmyView": {
@@ -384,6 +387,7 @@
             "Army._update": null,
             "Army._upkeep": 0,
             "Army._visibilityRanges": 0,
+            "Army._wasMovingWhenStored": false,
             "ArmyView.ConcealedForPlayers": 0,
             "ArmyView.MoraleValues": [
               0,
@@ -410,8 +414,8 @@
             "ObservableNode.UpdateCount": 0,
             "ObservableNode._children": {
               "$type": "Aow.Engine.Nodes.EngineObjectList",
-              "DelphiList\u00601.count": 0,
-              "DelphiList\u00601.items": []
+              "DelphiList\u00601._count": 0,
+              "DelphiList\u00601._items": []
             }
           },
           "ArmyEventLog.DamageTypes": [],
@@ -507,6 +511,7 @@
             "Army._update": null,
             "Army._upkeep": 0,
             "Army._visibilityRanges": 0,
+            "Army._wasMovingWhenStored": false,
             "ArmyView.ConcealedForPlayers": 0,
             "ArmyView.MoraleValues": [
               0,
@@ -533,8 +538,8 @@
             "ObservableNode.UpdateCount": 0,
             "ObservableNode._children": {
               "$type": "Aow.Engine.Nodes.EngineObjectList",
-              "DelphiList\u00601.count": 0,
-              "DelphiList\u00601.items": []
+              "DelphiList\u00601._count": 0,
+              "DelphiList\u00601._items": []
             }
           },
           "ArmyInfoEventLog.Description": "",
@@ -545,8 +550,8 @@
             "DelphiStringList.OnChange": null,
             "DelphiStringList.OnChanging": null,
             "DelphiStringList.Sorted": false,
-            "DelphiStringList.count": 0,
-            "DelphiStringList.items": []
+            "DelphiStringList._count": 0,
+            "DelphiStringList._items": []
           },
           "ArmyInfoEventLog.Selection": 0,
           "ArmyInfoEventLog.Text": "",
@@ -608,6 +613,7 @@
             "Army._update": null,
             "Army._upkeep": 0,
             "Army._visibilityRanges": 0,
+            "Army._wasMovingWhenStored": false,
             "ArmyView.ConcealedForPlayers": 0,
             "ArmyView.MoraleValues": [
               0,
@@ -634,8 +640,8 @@
             "ObservableNode.UpdateCount": 0,
             "ObservableNode._children": {
               "$type": "Aow.Engine.Nodes.EngineObjectList",
-              "DelphiList\u00601.count": 0,
-              "DelphiList\u00601.items": []
+              "DelphiList\u00601._count": 0,
+              "DelphiList\u00601._items": []
             }
           },
           "ArmyInfoEventLog.Description": "",
@@ -646,8 +652,8 @@
             "DelphiStringList.OnChange": null,
             "DelphiStringList.OnChanging": null,
             "DelphiStringList.Sorted": false,
-            "DelphiStringList.count": 0,
-            "DelphiStringList.items": []
+            "DelphiStringList._count": 0,
+            "DelphiStringList._items": []
           },
           "ArmyInfoEventLog.Selection": 0,
           "ArmyInfoEventLog.Text": "",
@@ -739,6 +745,7 @@
             "Army._update": null,
             "Army._upkeep": 0,
             "Army._visibilityRanges": 0,
+            "Army._wasMovingWhenStored": false,
             "ArmyView.ConcealedForPlayers": 0,
             "ArmyView.MoraleValues": [
               0,
@@ -765,8 +772,8 @@
             "ObservableNode.UpdateCount": 0,
             "ObservableNode._children": {
               "$type": "Aow.Engine.Nodes.EngineObjectList",
-              "DelphiList\u00601.count": 0,
-              "DelphiList\u00601.items": []
+              "DelphiList\u00601._count": 0,
+              "DelphiList\u00601._items": []
             }
           },
           "ArmyInfoEventLog.Description": "",
@@ -777,8 +784,8 @@
             "DelphiStringList.OnChange": null,
             "DelphiStringList.OnChanging": null,
             "DelphiStringList.Sorted": false,
-            "DelphiStringList.count": 0,
-            "DelphiStringList.items": []
+            "DelphiStringList._count": 0,
+            "DelphiStringList._items": []
           },
           "ArmyInfoEventLog.Selection": 0,
           "ArmyInfoEventLog.Text": "",
@@ -840,6 +847,7 @@
             "Army._update": null,
             "Army._upkeep": 0,
             "Army._visibilityRanges": 0,
+            "Army._wasMovingWhenStored": false,
             "ArmyView.ConcealedForPlayers": 0,
             "ArmyView.MoraleValues": [
               0,
@@ -866,8 +874,8 @@
             "ObservableNode.UpdateCount": 0,
             "ObservableNode._children": {
               "$type": "Aow.Engine.Nodes.EngineObjectList",
-              "DelphiList\u00601.count": 0,
-              "DelphiList\u00601.items": []
+              "DelphiList\u00601._count": 0,
+              "DelphiList\u00601._items": []
             }
           },
           "ArmyInfoEventLog.Description": "",
@@ -878,8 +886,8 @@
             "DelphiStringList.OnChange": null,
             "DelphiStringList.OnChanging": null,
             "DelphiStringList.Sorted": false,
-            "DelphiStringList.count": 0,
-            "DelphiStringList.items": []
+            "DelphiStringList._count": 0,
+            "DelphiStringList._items": []
           },
           "ArmyInfoEventLog.Selection": 0,
           "ArmyInfoEventLog.Text": "",
@@ -2287,8 +2295,8 @@
             "DelphiStringList.OnChange": null,
             "DelphiStringList.OnChanging": null,
             "DelphiStringList.Sorted": false,
-            "DelphiStringList.count": 0,
-            "DelphiStringList.items": []
+            "DelphiStringList._count": 0,
+            "DelphiStringList._items": []
           },
           "MessageEventLog.PressedButton": 0,
           "MessageEventLog.Title": "Message"
@@ -2332,8 +2340,8 @@
             "DelphiStringList.OnChange": null,
             "DelphiStringList.OnChanging": null,
             "DelphiStringList.Sorted": false,
-            "DelphiStringList.count": 0,
-            "DelphiStringList.items": []
+            "DelphiStringList._count": 0,
+            "DelphiStringList._items": []
           },
           "MessageEventLog.PressedButton": 0,
           "MessageEventLog.Title": "Message"
@@ -2407,8 +2415,8 @@
             "DelphiStringList.OnChange": null,
             "DelphiStringList.OnChanging": null,
             "DelphiStringList.Sorted": false,
-            "DelphiStringList.count": 0,
-            "DelphiStringList.items": []
+            "DelphiStringList._count": 0,
+            "DelphiStringList._items": []
           },
           "MessageEventLog.PressedButton": 0,
           "MessageEventLog.Title": "Message"
@@ -2452,8 +2460,8 @@
             "DelphiStringList.OnChange": null,
             "DelphiStringList.OnChanging": null,
             "DelphiStringList.Sorted": false,
-            "DelphiStringList.count": 0,
-            "DelphiStringList.items": []
+            "DelphiStringList._count": 0,
+            "DelphiStringList._items": []
           },
           "MessageEventLog.PressedButton": 0,
           "MessageEventLog.Title": "Message"
@@ -2854,8 +2862,8 @@
             "DelphiStringList.OnChange": null,
             "DelphiStringList.OnChanging": null,
             "DelphiStringList.Sorted": false,
-            "DelphiStringList.count": 0,
-            "DelphiStringList.items": []
+            "DelphiStringList._count": 0,
+            "DelphiStringList._items": []
           },
           "HelpMessageEventLog.Mode": 0
         }
@@ -2895,8 +2903,8 @@
             "DelphiStringList.OnChange": null,
             "DelphiStringList.OnChanging": null,
             "DelphiStringList.Sorted": false,
-            "DelphiStringList.count": 0,
-            "DelphiStringList.items": []
+            "DelphiStringList._count": 0,
+            "DelphiStringList._items": []
           },
           "HelpMessageEventLog.Mode": 0
         }
@@ -2962,8 +2970,8 @@
             "DelphiStringList.OnChange": null,
             "DelphiStringList.OnChanging": null,
             "DelphiStringList.Sorted": false,
-            "DelphiStringList.count": 0,
-            "DelphiStringList.items": []
+            "DelphiStringList._count": 0,
+            "DelphiStringList._items": []
           },
           "HelpMessageEventLog.Mode": 0
         }
@@ -3003,8 +3011,8 @@
             "DelphiStringList.OnChange": null,
             "DelphiStringList.OnChanging": null,
             "DelphiStringList.Sorted": false,
-            "DelphiStringList.count": 0,
-            "DelphiStringList.items": []
+            "DelphiStringList._count": 0,
+            "DelphiStringList._items": []
           },
           "HelpMessageEventLog.Mode": 0
         }
@@ -3069,8 +3077,8 @@
             "DelphiStringList.OnChange": null,
             "DelphiStringList.OnChanging": null,
             "DelphiStringList.Sorted": false,
-            "DelphiStringList.count": 0,
-            "DelphiStringList.items": []
+            "DelphiStringList._count": 0,
+            "DelphiStringList._items": []
           },
           "GameOverEventLog.TargetPlayer": 0
         }
@@ -3109,8 +3117,8 @@
             "DelphiStringList.OnChange": null,
             "DelphiStringList.OnChanging": null,
             "DelphiStringList.Sorted": false,
-            "DelphiStringList.count": 0,
-            "DelphiStringList.items": []
+            "DelphiStringList._count": 0,
+            "DelphiStringList._items": []
           },
           "GameOverEventLog.TargetPlayer": 0
         }
@@ -3141,8 +3149,8 @@
                   "DelphiStringList.OnChange": null,
                   "DelphiStringList.OnChanging": null,
                   "DelphiStringList.Sorted": false,
-                  "DelphiStringList.count": 0,
-                  "DelphiStringList.items": []
+                  "DelphiStringList._count": 0,
+                  "DelphiStringList._items": []
                 },
                 "GameOverEventLog.TargetPlayer": 0
               }
@@ -3183,8 +3191,8 @@
             "DelphiStringList.OnChange": null,
             "DelphiStringList.OnChanging": null,
             "DelphiStringList.Sorted": false,
-            "DelphiStringList.count": 0,
-            "DelphiStringList.items": []
+            "DelphiStringList._count": 0,
+            "DelphiStringList._items": []
           },
           "GameOverEventLog.TargetPlayer": 0
         }
@@ -3223,8 +3231,8 @@
             "DelphiStringList.OnChange": null,
             "DelphiStringList.OnChanging": null,
             "DelphiStringList.Sorted": false,
-            "DelphiStringList.count": 0,
-            "DelphiStringList.items": []
+            "DelphiStringList._count": 0,
+            "DelphiStringList._items": []
           },
           "GameOverEventLog.TargetPlayer": 0
         }
@@ -3255,8 +3263,8 @@
                   "DelphiStringList.OnChange": null,
                   "DelphiStringList.OnChanging": null,
                   "DelphiStringList.Sorted": false,
-                  "DelphiStringList.count": 0,
-                  "DelphiStringList.items": []
+                  "DelphiStringList._count": 0,
+                  "DelphiStringList._items": []
                 },
                 "GameOverEventLog.TargetPlayer": 0
               }
@@ -3508,8 +3516,8 @@
             "DelphiStringList.OnChange": null,
             "DelphiStringList.OnChanging": null,
             "DelphiStringList.Sorted": false,
-            "DelphiStringList.count": 0,
-            "DelphiStringList.items": []
+            "DelphiStringList._count": 0,
+            "DelphiStringList._items": []
           },
           "HelpMessageEventLog.Mode": 0
         }
@@ -3549,8 +3557,8 @@
             "DelphiStringList.OnChange": null,
             "DelphiStringList.OnChanging": null,
             "DelphiStringList.Sorted": false,
-            "DelphiStringList.count": 0,
-            "DelphiStringList.items": []
+            "DelphiStringList._count": 0,
+            "DelphiStringList._items": []
           },
           "HelpMessageEventLog.Mode": 0
         }
@@ -3616,8 +3624,8 @@
             "DelphiStringList.OnChange": null,
             "DelphiStringList.OnChanging": null,
             "DelphiStringList.Sorted": false,
-            "DelphiStringList.count": 0,
-            "DelphiStringList.items": []
+            "DelphiStringList._count": 0,
+            "DelphiStringList._items": []
           },
           "HelpMessageEventLog.Mode": 0
         }
@@ -3657,8 +3665,8 @@
             "DelphiStringList.OnChange": null,
             "DelphiStringList.OnChanging": null,
             "DelphiStringList.Sorted": false,
-            "DelphiStringList.count": 0,
-            "DelphiStringList.items": []
+            "DelphiStringList._count": 0,
+            "DelphiStringList._items": []
           },
           "HelpMessageEventLog.Mode": 0
         }
@@ -3918,8 +3926,8 @@
             "DelphiStringList.OnChange": null,
             "DelphiStringList.OnChanging": null,
             "DelphiStringList.Sorted": false,
-            "DelphiStringList.count": 0,
-            "DelphiStringList.items": []
+            "DelphiStringList._count": 0,
+            "DelphiStringList._items": []
           },
           "JoinEventLog.JoinMode": 0,
           "JoinEventLog.Selection": 0,
@@ -3971,8 +3979,8 @@
             "DelphiStringList.OnChange": null,
             "DelphiStringList.OnChanging": null,
             "DelphiStringList.Sorted": false,
-            "DelphiStringList.count": 0,
-            "DelphiStringList.items": []
+            "DelphiStringList._count": 0,
+            "DelphiStringList._items": []
           },
           "JoinEventLog.JoinMode": 0,
           "JoinEventLog.Selection": 0,
@@ -4016,8 +4024,8 @@
                   "DelphiStringList.OnChange": null,
                   "DelphiStringList.OnChanging": null,
                   "DelphiStringList.Sorted": false,
-                  "DelphiStringList.count": 0,
-                  "DelphiStringList.items": []
+                  "DelphiStringList._count": 0,
+                  "DelphiStringList._items": []
                 },
                 "JoinEventLog.JoinMode": 0,
                 "JoinEventLog.Selection": 0,
@@ -4071,8 +4079,8 @@
             "DelphiStringList.OnChange": null,
             "DelphiStringList.OnChanging": null,
             "DelphiStringList.Sorted": false,
-            "DelphiStringList.count": 0,
-            "DelphiStringList.items": []
+            "DelphiStringList._count": 0,
+            "DelphiStringList._items": []
           },
           "JoinEventLog.JoinMode": 0,
           "JoinEventLog.Selection": 0,
@@ -4124,8 +4132,8 @@
             "DelphiStringList.OnChange": null,
             "DelphiStringList.OnChanging": null,
             "DelphiStringList.Sorted": false,
-            "DelphiStringList.count": 0,
-            "DelphiStringList.items": []
+            "DelphiStringList._count": 0,
+            "DelphiStringList._items": []
           },
           "JoinEventLog.JoinMode": 0,
           "JoinEventLog.Selection": 0,
@@ -4169,8 +4177,8 @@
                   "DelphiStringList.OnChange": null,
                   "DelphiStringList.OnChanging": null,
                   "DelphiStringList.Sorted": false,
-                  "DelphiStringList.count": 0,
-                  "DelphiStringList.items": []
+                  "DelphiStringList._count": 0,
+                  "DelphiStringList._items": []
                 },
                 "JoinEventLog.JoinMode": 0,
                 "JoinEventLog.Selection": 0,
@@ -4415,8 +4423,8 @@
             "DelphiStringList.OnChange": null,
             "DelphiStringList.OnChanging": null,
             "DelphiStringList.Sorted": false,
-            "DelphiStringList.count": 0,
-            "DelphiStringList.items": []
+            "DelphiStringList._count": 0,
+            "DelphiStringList._items": []
           },
           "ItemExplorationSiteEventLog.Title": ""
         }
@@ -4463,8 +4471,8 @@
             "DelphiStringList.OnChange": null,
             "DelphiStringList.OnChanging": null,
             "DelphiStringList.Sorted": false,
-            "DelphiStringList.count": 0,
-            "DelphiStringList.items": []
+            "DelphiStringList._count": 0,
+            "DelphiStringList._items": []
           },
           "ItemExplorationSiteEventLog.Title": ""
         }
@@ -4503,8 +4511,8 @@
                   "DelphiStringList.OnChange": null,
                   "DelphiStringList.OnChanging": null,
                   "DelphiStringList.Sorted": false,
-                  "DelphiStringList.count": 0,
-                  "DelphiStringList.items": []
+                  "DelphiStringList._count": 0,
+                  "DelphiStringList._items": []
                 },
                 "ItemExplorationSiteEventLog.Title": ""
               }
@@ -4553,8 +4561,8 @@
             "DelphiStringList.OnChange": null,
             "DelphiStringList.OnChanging": null,
             "DelphiStringList.Sorted": false,
-            "DelphiStringList.count": 0,
-            "DelphiStringList.items": []
+            "DelphiStringList._count": 0,
+            "DelphiStringList._items": []
           },
           "ItemExplorationSiteEventLog.Title": ""
         }
@@ -4601,8 +4609,8 @@
             "DelphiStringList.OnChange": null,
             "DelphiStringList.OnChanging": null,
             "DelphiStringList.Sorted": false,
-            "DelphiStringList.count": 0,
-            "DelphiStringList.items": []
+            "DelphiStringList._count": 0,
+            "DelphiStringList._items": []
           },
           "ItemExplorationSiteEventLog.Title": ""
         }
@@ -4641,8 +4649,8 @@
                   "DelphiStringList.OnChange": null,
                   "DelphiStringList.OnChanging": null,
                   "DelphiStringList.Sorted": false,
-                  "DelphiStringList.count": 0,
-                  "DelphiStringList.items": []
+                  "DelphiStringList._count": 0,
+                  "DelphiStringList._items": []
                 },
                 "ItemExplorationSiteEventLog.Title": ""
               }
@@ -4686,8 +4694,8 @@
             "DelphiStringList.OnChange": null,
             "DelphiStringList.OnChanging": null,
             "DelphiStringList.Sorted": false,
-            "DelphiStringList.count": 0,
-            "DelphiStringList.items": []
+            "DelphiStringList._count": 0,
+            "DelphiStringList._items": []
           },
           "JoinEventLog.JoinMode": 0,
           "JoinEventLog.Selection": 0,
@@ -4739,8 +4747,8 @@
             "DelphiStringList.OnChange": null,
             "DelphiStringList.OnChanging": null,
             "DelphiStringList.Sorted": false,
-            "DelphiStringList.count": 0,
-            "DelphiStringList.items": []
+            "DelphiStringList._count": 0,
+            "DelphiStringList._items": []
           },
           "JoinEventLog.JoinMode": 0,
           "JoinEventLog.Selection": 0,
@@ -4784,8 +4792,8 @@
                   "DelphiStringList.OnChange": null,
                   "DelphiStringList.OnChanging": null,
                   "DelphiStringList.Sorted": false,
-                  "DelphiStringList.count": 0,
-                  "DelphiStringList.items": []
+                  "DelphiStringList._count": 0,
+                  "DelphiStringList._items": []
                 },
                 "JoinEventLog.JoinMode": 0,
                 "JoinEventLog.Selection": 0,
@@ -4839,8 +4847,8 @@
             "DelphiStringList.OnChange": null,
             "DelphiStringList.OnChanging": null,
             "DelphiStringList.Sorted": false,
-            "DelphiStringList.count": 0,
-            "DelphiStringList.items": []
+            "DelphiStringList._count": 0,
+            "DelphiStringList._items": []
           },
           "JoinEventLog.JoinMode": 0,
           "JoinEventLog.Selection": 0,
@@ -4892,8 +4900,8 @@
             "DelphiStringList.OnChange": null,
             "DelphiStringList.OnChanging": null,
             "DelphiStringList.Sorted": false,
-            "DelphiStringList.count": 0,
-            "DelphiStringList.items": []
+            "DelphiStringList._count": 0,
+            "DelphiStringList._items": []
           },
           "JoinEventLog.JoinMode": 0,
           "JoinEventLog.Selection": 0,
@@ -4937,8 +4945,8 @@
                   "DelphiStringList.OnChange": null,
                   "DelphiStringList.OnChanging": null,
                   "DelphiStringList.Sorted": false,
-                  "DelphiStringList.count": 0,
-                  "DelphiStringList.items": []
+                  "DelphiStringList._count": 0,
+                  "DelphiStringList._items": []
                 },
                 "JoinEventLog.JoinMode": 0,
                 "JoinEventLog.Selection": 0,
@@ -5196,8 +5204,8 @@
             "DelphiStringList.OnChange": null,
             "DelphiStringList.OnChanging": null,
             "DelphiStringList.Sorted": false,
-            "DelphiStringList.count": 0,
-            "DelphiStringList.items": []
+            "DelphiStringList._count": 0,
+            "DelphiStringList._items": []
           },
           "MessageEventLog.PressedButton": 0,
           "MessageEventLog.Title": "Message"
@@ -5240,8 +5248,8 @@
             "DelphiStringList.OnChange": null,
             "DelphiStringList.OnChanging": null,
             "DelphiStringList.Sorted": false,
-            "DelphiStringList.count": 0,
-            "DelphiStringList.items": []
+            "DelphiStringList._count": 0,
+            "DelphiStringList._items": []
           },
           "MessageEventLog.PressedButton": 0,
           "MessageEventLog.Title": "Message"
@@ -5313,8 +5321,8 @@
             "DelphiStringList.OnChange": null,
             "DelphiStringList.OnChanging": null,
             "DelphiStringList.Sorted": false,
-            "DelphiStringList.count": 0,
-            "DelphiStringList.items": []
+            "DelphiStringList._count": 0,
+            "DelphiStringList._items": []
           },
           "MessageEventLog.PressedButton": 0,
           "MessageEventLog.Title": "Message"
@@ -5357,8 +5365,8 @@
             "DelphiStringList.OnChange": null,
             "DelphiStringList.OnChanging": null,
             "DelphiStringList.Sorted": false,
-            "DelphiStringList.count": 0,
-            "DelphiStringList.items": []
+            "DelphiStringList._count": 0,
+            "DelphiStringList._items": []
           },
           "MessageEventLog.PressedButton": 0,
           "MessageEventLog.Title": "Message"
@@ -5430,8 +5438,8 @@
             "DelphiStringList.OnChange": null,
             "DelphiStringList.OnChanging": null,
             "DelphiStringList.Sorted": false,
-            "DelphiStringList.count": 0,
-            "DelphiStringList.items": []
+            "DelphiStringList._count": 0,
+            "DelphiStringList._items": []
           },
           "JoinEventLog.JoinMode": 0,
           "JoinEventLog.Selection": 0,
@@ -5492,8 +5500,8 @@
             "DelphiStringList.OnChange": null,
             "DelphiStringList.OnChanging": null,
             "DelphiStringList.Sorted": false,
-            "DelphiStringList.count": 0,
-            "DelphiStringList.items": []
+            "DelphiStringList._count": 0,
+            "DelphiStringList._items": []
           },
           "JoinEventLog.JoinMode": 0,
           "JoinEventLog.Selection": 0,
@@ -5546,8 +5554,8 @@
                   "DelphiStringList.OnChange": null,
                   "DelphiStringList.OnChanging": null,
                   "DelphiStringList.Sorted": false,
-                  "DelphiStringList.count": 0,
-                  "DelphiStringList.items": []
+                  "DelphiStringList._count": 0,
+                  "DelphiStringList._items": []
                 },
                 "JoinEventLog.JoinMode": 0,
                 "JoinEventLog.Selection": 0,
@@ -5610,8 +5618,8 @@
             "DelphiStringList.OnChange": null,
             "DelphiStringList.OnChanging": null,
             "DelphiStringList.Sorted": false,
-            "DelphiStringList.count": 0,
-            "DelphiStringList.items": []
+            "DelphiStringList._count": 0,
+            "DelphiStringList._items": []
           },
           "JoinEventLog.JoinMode": 0,
           "JoinEventLog.Selection": 0,
@@ -5672,8 +5680,8 @@
             "DelphiStringList.OnChange": null,
             "DelphiStringList.OnChanging": null,
             "DelphiStringList.Sorted": false,
-            "DelphiStringList.count": 0,
-            "DelphiStringList.items": []
+            "DelphiStringList._count": 0,
+            "DelphiStringList._items": []
           },
           "JoinEventLog.JoinMode": 0,
           "JoinEventLog.Selection": 0,
@@ -5726,8 +5734,8 @@
                   "DelphiStringList.OnChange": null,
                   "DelphiStringList.OnChanging": null,
                   "DelphiStringList.Sorted": false,
-                  "DelphiStringList.count": 0,
-                  "DelphiStringList.items": []
+                  "DelphiStringList._count": 0,
+                  "DelphiStringList._items": []
                 },
                 "JoinEventLog.JoinMode": 0,
                 "JoinEventLog.Selection": 0,
@@ -6330,8 +6338,8 @@
             "DelphiStringList.OnChange": null,
             "DelphiStringList.OnChanging": null,
             "DelphiStringList.Sorted": false,
-            "DelphiStringList.count": 0,
-            "DelphiStringList.items": []
+            "DelphiStringList._count": 0,
+            "DelphiStringList._items": []
           },
           "MessageEventLog.PressedButton": 0,
           "MessageEventLog.Title": "Message",
@@ -6376,8 +6384,8 @@
             "DelphiStringList.OnChange": null,
             "DelphiStringList.OnChanging": null,
             "DelphiStringList.Sorted": false,
-            "DelphiStringList.count": 0,
-            "DelphiStringList.items": []
+            "DelphiStringList._count": 0,
+            "DelphiStringList._items": []
           },
           "MessageEventLog.PressedButton": 0,
           "MessageEventLog.Title": "Message",
@@ -6453,8 +6461,8 @@
             "DelphiStringList.OnChange": null,
             "DelphiStringList.OnChanging": null,
             "DelphiStringList.Sorted": false,
-            "DelphiStringList.count": 0,
-            "DelphiStringList.items": []
+            "DelphiStringList._count": 0,
+            "DelphiStringList._items": []
           },
           "MessageEventLog.PressedButton": 0,
           "MessageEventLog.Title": "Message",
@@ -6499,8 +6507,8 @@
             "DelphiStringList.OnChange": null,
             "DelphiStringList.OnChanging": null,
             "DelphiStringList.Sorted": false,
-            "DelphiStringList.count": 0,
-            "DelphiStringList.items": []
+            "DelphiStringList._count": 0,
+            "DelphiStringList._items": []
           },
           "MessageEventLog.PressedButton": 0,
           "MessageEventLog.Title": "Message",
@@ -6798,8 +6806,8 @@
             "DelphiStringList.OnChange": null,
             "DelphiStringList.OnChanging": null,
             "DelphiStringList.Sorted": false,
-            "DelphiStringList.count": 0,
-            "DelphiStringList.items": []
+            "DelphiStringList._count": 0,
+            "DelphiStringList._items": []
           },
           "JoinEventLog.JoinMode": 0,
           "JoinEventLog.Selection": 0,
@@ -6857,8 +6865,8 @@
             "DelphiStringList.OnChange": null,
             "DelphiStringList.OnChanging": null,
             "DelphiStringList.Sorted": false,
-            "DelphiStringList.count": 0,
-            "DelphiStringList.items": []
+            "DelphiStringList._count": 0,
+            "DelphiStringList._items": []
           },
           "JoinEventLog.JoinMode": 0,
           "JoinEventLog.Selection": 0,
@@ -6908,8 +6916,8 @@
                   "DelphiStringList.OnChange": null,
                   "DelphiStringList.OnChanging": null,
                   "DelphiStringList.Sorted": false,
-                  "DelphiStringList.count": 0,
-                  "DelphiStringList.items": []
+                  "DelphiStringList._count": 0,
+                  "DelphiStringList._items": []
                 },
                 "JoinEventLog.JoinMode": 0,
                 "JoinEventLog.Selection": 0,
@@ -6969,8 +6977,8 @@
             "DelphiStringList.OnChange": null,
             "DelphiStringList.OnChanging": null,
             "DelphiStringList.Sorted": false,
-            "DelphiStringList.count": 0,
-            "DelphiStringList.items": []
+            "DelphiStringList._count": 0,
+            "DelphiStringList._items": []
           },
           "JoinEventLog.JoinMode": 0,
           "JoinEventLog.Selection": 0,
@@ -7028,8 +7036,8 @@
             "DelphiStringList.OnChange": null,
             "DelphiStringList.OnChanging": null,
             "DelphiStringList.Sorted": false,
-            "DelphiStringList.count": 0,
-            "DelphiStringList.items": []
+            "DelphiStringList._count": 0,
+            "DelphiStringList._items": []
           },
           "JoinEventLog.JoinMode": 0,
           "JoinEventLog.Selection": 0,
@@ -7079,8 +7087,8 @@
                   "DelphiStringList.OnChange": null,
                   "DelphiStringList.OnChanging": null,
                   "DelphiStringList.Sorted": false,
-                  "DelphiStringList.count": 0,
-                  "DelphiStringList.items": []
+                  "DelphiStringList._count": 0,
+                  "DelphiStringList._items": []
                 },
                 "JoinEventLog.JoinMode": 0,
                 "JoinEventLog.Selection": 0,
@@ -7548,8 +7556,8 @@
             "DelphiStringList.OnChange": null,
             "DelphiStringList.OnChanging": null,
             "DelphiStringList.Sorted": false,
-            "DelphiStringList.count": 0,
-            "DelphiStringList.items": []
+            "DelphiStringList._count": 0,
+            "DelphiStringList._items": []
           },
           "MessageEventLog.PressedButton": 0,
           "MessageEventLog.Title": "Message",
@@ -7593,8 +7601,8 @@
             "DelphiStringList.OnChange": null,
             "DelphiStringList.OnChanging": null,
             "DelphiStringList.Sorted": false,
-            "DelphiStringList.count": 0,
-            "DelphiStringList.items": []
+            "DelphiStringList._count": 0,
+            "DelphiStringList._items": []
           },
           "MessageEventLog.PressedButton": 0,
           "MessageEventLog.Title": "Message",
@@ -7668,8 +7676,8 @@
             "DelphiStringList.OnChange": null,
             "DelphiStringList.OnChanging": null,
             "DelphiStringList.Sorted": false,
-            "DelphiStringList.count": 0,
-            "DelphiStringList.items": []
+            "DelphiStringList._count": 0,
+            "DelphiStringList._items": []
           },
           "MessageEventLog.PressedButton": 0,
           "MessageEventLog.Title": "Message",
@@ -7713,8 +7721,8 @@
             "DelphiStringList.OnChange": null,
             "DelphiStringList.OnChanging": null,
             "DelphiStringList.Sorted": false,
-            "DelphiStringList.count": 0,
-            "DelphiStringList.items": []
+            "DelphiStringList._count": 0,
+            "DelphiStringList._items": []
           },
           "MessageEventLog.PressedButton": 0,
           "MessageEventLog.Title": "Message",
@@ -7788,8 +7796,8 @@
             "DelphiStringList.OnChange": null,
             "DelphiStringList.OnChanging": null,
             "DelphiStringList.Sorted": false,
-            "DelphiStringList.count": 0,
-            "DelphiStringList.items": []
+            "DelphiStringList._count": 0,
+            "DelphiStringList._items": []
           },
           "MessageEventLog.PressedButton": 0,
           "MessageEventLog.Title": "Message"
@@ -7832,8 +7840,8 @@
             "DelphiStringList.OnChange": null,
             "DelphiStringList.OnChanging": null,
             "DelphiStringList.Sorted": false,
-            "DelphiStringList.count": 0,
-            "DelphiStringList.items": []
+            "DelphiStringList._count": 0,
+            "DelphiStringList._items": []
           },
           "MessageEventLog.PressedButton": 0,
           "MessageEventLog.Title": "Message"
@@ -7905,8 +7913,8 @@
             "DelphiStringList.OnChange": null,
             "DelphiStringList.OnChanging": null,
             "DelphiStringList.Sorted": false,
-            "DelphiStringList.count": 0,
-            "DelphiStringList.items": []
+            "DelphiStringList._count": 0,
+            "DelphiStringList._items": []
           },
           "MessageEventLog.PressedButton": 0,
           "MessageEventLog.Title": "Message"
@@ -7949,8 +7957,8 @@
             "DelphiStringList.OnChange": null,
             "DelphiStringList.OnChanging": null,
             "DelphiStringList.Sorted": false,
-            "DelphiStringList.count": 0,
-            "DelphiStringList.items": []
+            "DelphiStringList._count": 0,
+            "DelphiStringList._items": []
           },
           "MessageEventLog.PressedButton": 0,
           "MessageEventLog.Title": "Message"
@@ -8550,8 +8558,8 @@
             "DelphiStringList.OnChange": null,
             "DelphiStringList.OnChanging": null,
             "DelphiStringList.Sorted": false,
-            "DelphiStringList.count": 0,
-            "DelphiStringList.items": []
+            "DelphiStringList._count": 0,
+            "DelphiStringList._items": []
           },
           "SmtpEventLog.Subject": "",
           "SmtpEventLog.Success": false,
@@ -8595,8 +8603,8 @@
             "DelphiStringList.OnChange": null,
             "DelphiStringList.OnChanging": null,
             "DelphiStringList.Sorted": false,
-            "DelphiStringList.count": 0,
-            "DelphiStringList.items": []
+            "DelphiStringList._count": 0,
+            "DelphiStringList._items": []
           },
           "SmtpEventLog.Subject": "",
           "SmtpEventLog.Success": false,
@@ -8632,8 +8640,8 @@
                   "DelphiStringList.OnChange": null,
                   "DelphiStringList.OnChanging": null,
                   "DelphiStringList.Sorted": false,
-                  "DelphiStringList.count": 0,
-                  "DelphiStringList.items": []
+                  "DelphiStringList._count": 0,
+                  "DelphiStringList._items": []
                 },
                 "SmtpEventLog.Subject": "",
                 "SmtpEventLog.Success": false,
@@ -8679,8 +8687,8 @@
             "DelphiStringList.OnChange": null,
             "DelphiStringList.OnChanging": null,
             "DelphiStringList.Sorted": false,
-            "DelphiStringList.count": 0,
-            "DelphiStringList.items": []
+            "DelphiStringList._count": 0,
+            "DelphiStringList._items": []
           },
           "SmtpEventLog.Subject": "",
           "SmtpEventLog.Success": false,
@@ -8724,8 +8732,8 @@
             "DelphiStringList.OnChange": null,
             "DelphiStringList.OnChanging": null,
             "DelphiStringList.Sorted": false,
-            "DelphiStringList.count": 0,
-            "DelphiStringList.items": []
+            "DelphiStringList._count": 0,
+            "DelphiStringList._items": []
           },
           "SmtpEventLog.Subject": "",
           "SmtpEventLog.Success": false,
@@ -8761,8 +8769,8 @@
                   "DelphiStringList.OnChange": null,
                   "DelphiStringList.OnChanging": null,
                   "DelphiStringList.Sorted": false,
-                  "DelphiStringList.count": 0,
-                  "DelphiStringList.items": []
+                  "DelphiStringList._count": 0,
+                  "DelphiStringList._items": []
                 },
                 "SmtpEventLog.Subject": "",
                 "SmtpEventLog.Success": false,
@@ -9148,8 +9156,8 @@
             "DelphiStringList.OnChange": null,
             "DelphiStringList.OnChanging": null,
             "DelphiStringList.Sorted": false,
-            "DelphiStringList.count": 0,
-            "DelphiStringList.items": []
+            "DelphiStringList._count": 0,
+            "DelphiStringList._items": []
           },
           "HelpMessageEventLog.Mode": 0
         }
@@ -9189,8 +9197,8 @@
             "DelphiStringList.OnChange": null,
             "DelphiStringList.OnChanging": null,
             "DelphiStringList.Sorted": false,
-            "DelphiStringList.count": 0,
-            "DelphiStringList.items": []
+            "DelphiStringList._count": 0,
+            "DelphiStringList._items": []
           },
           "HelpMessageEventLog.Mode": 0
         }
@@ -9256,8 +9264,8 @@
             "DelphiStringList.OnChange": null,
             "DelphiStringList.OnChanging": null,
             "DelphiStringList.Sorted": false,
-            "DelphiStringList.count": 0,
-            "DelphiStringList.items": []
+            "DelphiStringList._count": 0,
+            "DelphiStringList._items": []
           },
           "HelpMessageEventLog.Mode": 0
         }
@@ -9297,8 +9305,8 @@
             "DelphiStringList.OnChange": null,
             "DelphiStringList.OnChanging": null,
             "DelphiStringList.Sorted": false,
-            "DelphiStringList.count": 0,
-            "DelphiStringList.items": []
+            "DelphiStringList._count": 0,
+            "DelphiStringList._items": []
           },
           "HelpMessageEventLog.Mode": 0
         }

@@ -608,7 +608,7 @@ internal sealed class MemberPersister : IPersister
                     throw TreeErrors.Fail(Codes.Range, message: $"{name} is outside its storage range.", path: _path.Member(name), value: index.ToString(System.Globalization.CultureInfo.InvariantCulture));
                 }
 
-                bits[index >> 3] |= (byte)(1 << (index & 7));
+                bits[index >> 3] |= (byte)(1 << (index & 0b111));
             }
 
             return;
@@ -620,11 +620,11 @@ internal sealed class MemberPersister : IPersister
 
         int totalBits = length * 8;
         List<int> indices = [];
-        for (int i = 0; i < totalBits; i++)
+        for (int bitIndex = 0; bitIndex < totalBits; bitIndex++)
         {
-            if ((bits[i >> 3] & (1 << (i & 7))) != 0)
+            if ((bits[bitIndex >> 3] & (1 << (bitIndex & 0b111))) != 0)
             {
-                indices.Add(i);
+                indices.Add(bitIndex);
             }
         }
 
@@ -649,10 +649,10 @@ internal sealed class MemberPersister : IPersister
             byte[] bits = new byte[(node.Count + 7) >> 3];
             foreach (int index in node.Indices)
             {
-                bits[index >> 3] |= (byte)(1 << (index & 7));
+                bits[index >> 3] |= (byte)(1 << (index & 0b111));
             }
 
-            if ((node.Count & 7) != 0 && bits.Length != 0)
+            if ((node.Count & 0b111) != 0 && bits.Length != 0)
             {
                 bits[^1] |= BitListCodec.ExpectedTail(node.Default, node.Count);
             }
@@ -665,11 +665,11 @@ internal sealed class MemberPersister : IPersister
         }
 
         List<int> indices = [];
-        for (int i = 0; i < value.Count; i++)
+        for (int bitIndex = 0; bitIndex < value.Count; bitIndex++)
         {
-            if ((value.Bits[i >> 3] & (1 << (i & 7))) != 0)
+            if ((value.Bits[bitIndex >> 3] & (1 << (bitIndex & 0b111))) != 0)
             {
-                indices.Add(i);
+                indices.Add(bitIndex);
             }
         }
 
@@ -749,23 +749,23 @@ internal sealed class MemberPersister : IPersister
 
             return;
         }
-        for (int i = 0; i < entries.Count; i++)
+        for (int entryIndex = 0; entryIndex < entries.Count; entryIndex++)
         {
-            if (entries[i] is not { } layers)
+            if (entries[entryIndex] is not { } layers)
             {
                 continue;
             }
 
             if (layers.Count == 0)
             {
-                throw TreeErrors.Fail(Codes.Type, message: $"A sequence of {name} has at least one layer.", path: at.Item(i));
+                throw TreeErrors.Fail(Codes.Type, message: $"A sequence of {name} has at least one layer.", path: at.Item(entryIndex));
             }
 
-            for (int k = 0; k < layers.Count; k++)
+            for (int layerIndex = 0; layerIndex < layers.Count; layerIndex++)
             {
-                if ((layers[k].Frames is not null) != SequenceLayer.HasFrameTable(layers[k].Mode))
+                if ((layers[layerIndex].Frames is not null) != SequenceLayer.HasFrameTable(layers[layerIndex].Mode))
                 {
-                    throw TreeErrors.Fail(Codes.Type, message: "A layer stores a frame table exactly when its mode is FrameTable or RandomFrameTable.", path: at.Item(i).Item(k));
+                    throw TreeErrors.Fail(Codes.Type, message: "A layer stores a frame table exactly when its mode is FrameTable or RandomFrameTable.", path: at.Item(entryIndex).Item(layerIndex));
                 }
             }
         }
@@ -1070,16 +1070,16 @@ internal sealed class MemberPersister : IPersister
             return;
         }
         List<ObjectNode> written = [];
-        for (int i = 0; i < children.Count; i++)
+        for (int index = 0; index < children.Count; index++)
         {
-            if (!children.IsStored(i))
+            if (!children.IsStored(index))
             {
                 continue;
             }
 
-            IPersistable child = children.Get(i) ?? throw TreeErrors.Fail(Codes.Corrupt, message: "A stored child is missing.", path: _path.Member(name).Item(i));
-            ObjectNode node = new(Factory.ClassName(child), slot: children.Slot(i));
-            child.Persist(new MemberPersister(node, loading: false, Factory, path: _path.Member(name).Item(children.Slot(i)), _errors, preview: Preview));
+            IPersistable child = children.Get(index) ?? throw TreeErrors.Fail(Codes.Corrupt, message: "A stored child is missing.", path: _path.Member(name).Item(index));
+            ObjectNode node = new(Factory.ClassName(child), slot: children.Slot(index));
+            child.Persist(new MemberPersister(node, loading: false, Factory, path: _path.Member(name).Item(children.Slot(index)), _errors, preview: Preview));
             written.Add(node);
         }
         Store(name, new ChildListNode(written));
@@ -1113,33 +1113,33 @@ internal sealed class MemberPersister : IPersister
                     value: $"{node.Width} by {node.Height}", constraint: $"{width} by {height}");
             }
 
-            for (int i = 0; i < fields.Count; i++)
+            for (int index = 0; index < fields.Count; index++)
             {
                 // The original object read wraps the main visit and leaves the field in place.
-                MemberPersister reader = new(node.Fields[i], loading: true, factory: Factory, path: FieldPath(at, index: i, width), errors: _errors, preview: Preview);
+                MemberPersister reader = new(node.Fields[index], loading: true, factory: Factory, path: FieldPath(at, index: index, width), errors: _errors, preview: Preview);
                 try
                 {
-                    fields[i].Persist(reader);
+                    fields[index].Persist(reader);
                     reader.Finish();
                 }
                 catch (Exception error)
                 {
-                    if (!Continue(error, at: FieldPath(at, index: i, width), objectValue: fields[i]))
+                    if (!Continue(error, at: FieldPath(at, index: index, width), objectValue: fields[index]))
                     {
                         throw;
                     }
                 }
-                visited?.Invoke(i);
+                visited?.Invoke(index);
             }
             return;
         }
         ObjectNode[] written = new ObjectNode[fields.Count];
-        for (int i = 0; i < fields.Count; i++)
+        for (int index = 0; index < fields.Count; index++)
         {
             ObjectNode field = new(null, slot: null);
-            fields[i].Persist(new MemberPersister(field, loading: false, factory: Factory, path: FieldPath(at, index: i, width), errors: _errors, preview: Preview));
-            written[i] = field;
-            visited?.Invoke(i);
+            fields[index].Persist(new MemberPersister(field, loading: false, factory: Factory, path: FieldPath(at, index: index, width), errors: _errors, preview: Preview));
+            written[index] = field;
+            visited?.Invoke(index);
         }
         Store(name, new GridNode(width, height, fields: written));
     }
@@ -1167,17 +1167,17 @@ internal sealed class MemberPersister : IPersister
                 throw Type(name, expected: "a sequence of created objects");
             }
 
-            for (int k = 0; k < node.Items.Count; k++)
+            for (int index = 0; index < node.Items.Count; index++)
             {
                 // The original created-object read with an owner: a stored null creates nothing.
-                if (node.Items[k] is NullNode)
+                if (node.Items[index] is NullNode)
                 {
                     continue;
                 }
 
-                if (node.Items[k] is not ObjectNode { ClassName: string className } item)
+                if (node.Items[index] is not ObjectNode { ClassName: string className } item)
                 {
-                    throw TreeErrors.Fail(Codes.Type, message: $"An item of {name} is a created object.", path: at.Item(k));
+                    throw TreeErrors.Fail(Codes.Type, message: $"An item of {name} is a created object.", path: at.Item(index));
                 }
 
                 IPersistable? created = null;
@@ -1185,16 +1185,16 @@ internal sealed class MemberPersister : IPersister
                 {
                     created = Factory.Create(className);
                     items.Attach(created);
-                    MemberPersister reader = new(item, loading: true, factory: Factory, path: at.Item(k), errors: _errors, preview: Preview);
+                    MemberPersister reader = new(item, loading: true, factory: Factory, path: at.Item(index), errors: _errors, preview: Preview);
                     created.Persist(reader);
                     reader.Finish();
-                    items.Place(k, child: created);
+                    items.Place(index, child: created);
                 }
                 catch (Exception error)
                 {
                     Exception? releaseError = created is not null ? CreatedObjectRollback.Release(created, Factory) : null;
-                    bool continueLoad = Continue(error, at: at.Item(k), className: className);
-                    CreatedObjectRollback.Log(releaseError, at: at.Item(k), className: className);
+                    bool continueLoad = Continue(error, at: at.Item(index), className: className);
+                    CreatedObjectRollback.Log(releaseError, at: at.Item(index), className: className);
                     if (!continueLoad)
                     {
                         throw;
@@ -1204,14 +1204,14 @@ internal sealed class MemberPersister : IPersister
             return;
         }
         List<TreeValue>? written = null;
-        for (int i = 0; i < items.Count; i++)
+        for (int index = 0; index < items.Count; index++)
         {
-            if (!items.IsStored(i))
+            if (!items.IsStored(index))
             {
                 continue;
             }
 
-            IPersistable item = items.Get(i) ?? throw TreeErrors.Fail(Codes.Corrupt, message: "A stored item is missing.", path: at.Item(i));
+            IPersistable item = items.Get(index) ?? throw TreeErrors.Fail(Codes.Corrupt, message: "A stored item is missing.", path: at.Item(index));
             written ??= [];
             ObjectNode node = new(Factory.ClassName(item), slot: null);
             item.Persist(new MemberPersister(node, loading: false, factory: Factory, path: at.Item(written.Count), errors: _errors, preview: Preview));
@@ -1296,9 +1296,9 @@ internal sealed class MemberPersister : IPersister
                 throw Type(name, expected: "a list");
             }
 
-            for (int i = 0; i < list.Items.Count; i++)
+            for (int index = 0; index < list.Items.Count; index++)
             {
-                ItemSlot slot = new(list.Items[i], loading: true, Factory, path: _path.Member(name).Item(i), _errors, preview: Preview);
+                ItemSlot slot = new(list.Items[index], loading: true, Factory, path: _path.Member(name).Item(index), _errors, preview: Preview);
                 T value = transfer(slot, default!);
                 _ = slot.Finish();
                 items.Add(value);
@@ -1311,10 +1311,10 @@ internal sealed class MemberPersister : IPersister
         }
 
         ListNode written = new();
-        for (int i = 0; i < items.Count; i++)
+        for (int index = 0; index < items.Count; index++)
         {
-            ItemSlot slot = new(null, loading: false, Factory, path: _path.Member(name).Item(i), _errors, preview: Preview);
-            items[i] = transfer(slot, items[i]);
+            ItemSlot slot = new(null, loading: false, Factory, path: _path.Member(name).Item(index), _errors, preview: Preview);
+            items[index] = transfer(slot, items[index]);
             written.Items.Add(slot.Finish());
         }
         Store(name, written);
@@ -1420,24 +1420,24 @@ internal sealed class MemberPersister : IPersister
     private static List<string> Split(string text)
     {
         List<string> lines = [];
-        int i = 0;
-        while (i < text.Length && text[i] != '\0')
+        int characterIndex = 0;
+        while (characterIndex < text.Length && text[characterIndex] != '\0')
         {
-            int start = i;
-            while (i < text.Length && text[i] is not ('\0' or '\r' or '\n'))
+            int start = characterIndex;
+            while (characterIndex < text.Length && text[characterIndex] is not ('\0' or '\r' or '\n'))
             {
-                i++;
+                characterIndex++;
             }
 
-            lines.Add(text[start..i]);
-            if (i < text.Length && text[i] == '\r')
+            lines.Add(text[start..characterIndex]);
+            if (characterIndex < text.Length && text[characterIndex] == '\r')
             {
-                i++;
+                characterIndex++;
             }
 
-            if (i < text.Length && text[i] == '\n')
+            if (characterIndex < text.Length && text[characterIndex] == '\n')
             {
-                i++;
+                characterIndex++;
             }
         }
         return lines;

@@ -70,14 +70,14 @@ public sealed class StringsTests
         // CLASSES.PAS:2575..2615, :2719..2733 and :2775..2788.
         DelphiStringList list = [];
         List<string> events = [];
-        list.OnChanging = s =>
+        list.OnChanging = sender =>
         {
-            Assert.Same(list, s);
+            Assert.Same(list, sender);
             events.Add("changing");
         };
-        list.OnChange = s =>
+        list.OnChange = sender =>
         {
-            Assert.Same(list, s);
+            Assert.Same(list, sender);
             events.Add("changed");
         };
         list.Clear();
@@ -117,14 +117,14 @@ public sealed class StringsTests
         Assert.Equal(8, list.Capacity);
         _ = list.Add("a");
         _ = Assert.Throws<ArgumentOutOfRangeException>(() => list.Capacity = 0);
-        foreach (int i in new[] { -1, 1 })
+        foreach (int invalidIndex in new[] { -1, 1 })
         {
-            _ = Assert.Throws<ArgumentOutOfRangeException>(() => list[i]);
-            _ = Assert.Throws<ArgumentOutOfRangeException>(() => list[i] = "x");
-            _ = Assert.Throws<ArgumentOutOfRangeException>(() => list.Objects[i]);
-            _ = Assert.Throws<ArgumentOutOfRangeException>(() => list.Objects[i] = null);
-            _ = Assert.Throws<ArgumentOutOfRangeException>(() => list.Delete(i));
-            _ = Assert.Throws<ArgumentOutOfRangeException>(() => list.Exchange(0, second: i));
+            _ = Assert.Throws<ArgumentOutOfRangeException>(() => list[invalidIndex]);
+            _ = Assert.Throws<ArgumentOutOfRangeException>(() => list[invalidIndex] = "x");
+            _ = Assert.Throws<ArgumentOutOfRangeException>(() => list.Objects[invalidIndex]);
+            _ = Assert.Throws<ArgumentOutOfRangeException>(() => list.Objects[invalidIndex] = null);
+            _ = Assert.Throws<ArgumentOutOfRangeException>(() => list.Delete(invalidIndex));
+            _ = Assert.Throws<ArgumentOutOfRangeException>(() => list.Exchange(0, second: invalidIndex));
         }
         _ = Assert.Throws<ArgumentOutOfRangeException>(() => list.Insert(-1, value: "x"));
         _ = Assert.Throws<ArgumentOutOfRangeException>(() => list.Insert(2, value: "x"));
@@ -151,7 +151,7 @@ public sealed class StringsTests
             ("\"\"",[""],"\"\""), ("\"unterminated",["unterminated"],"unterminated"), ("a\0b",["a"],"a") })
         {
             list.CommaText = input;
-            Assert.Equal(expected, Enumerable.Range(0, list.Count).Select(i => list[i]));
+            Assert.Equal(expected, Enumerable.Range(0, list.Count).Select(index => list[index]));
             Assert.Equal(canonical, list.CommaText);
         }
         list.Clear();
@@ -160,7 +160,7 @@ public sealed class StringsTests
         Assert.Equal("\"a\tb\",c\0d", list.CommaText);
         // Both branches keep a char outside the table (strings.md 2.6).
         list.CommaText = "\"\u0141,x\",\u03a9";
-        Assert.Equal(new[] { "\u0141,x", "\u03a9" }, Enumerable.Range(0, list.Count).Select(i => list[i]));
+        Assert.Equal(new[] { "\u0141,x", "\u03a9" }, Enumerable.Range(0, list.Count).Select(index => list[index]));
     }
 
     // A minimal TStrings descendant exercises the base implementations separately from TStringList.
@@ -218,7 +218,7 @@ public sealed class StringsTests
         Assert.Equal("error 1", Assert.Throws<ArgumentException>(() => DelphiStringCollection.Error("error %d", value: 1)).Message);
         copy.BeginUpdate();
         copy.EndUpdate();
-        IndexedProperty<int, int> readOnly = new(i => i + 1);
+        IndexedProperty<int, int> readOnly = new(index => index + 1);
         Assert.Equal(3, readOnly[2]);
         _ = Assert.Throws<InvalidOperationException>(() => readOnly[2] = 4);
     }

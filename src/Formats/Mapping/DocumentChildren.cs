@@ -23,7 +23,7 @@ public static class DocumentChildren
         {
             JsonObject table when classValue!.Slots is NamedSlots => table.Members.Select(member => (member.Value, list.Member(member.Name))),
             JsonObject only => [(only, list)],
-            JsonArray items => items.Items.Select((item, i) => (item, list.Item(i))),
+            JsonArray items => items.Items.Select((item, index) => (item, list.Item(index))),
             _ => [],
         };
         foreach ((JsonValue value, DocumentNodePath childPath) in children)

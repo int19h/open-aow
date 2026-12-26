@@ -65,8 +65,8 @@ public sealed class Shadow(CustomImageLibrary? owner) : BitMask(owner), ILibrary
         }
     }
 
-    private static void ShowShadow565(int x, int y, in LockedSurface lockedSurface, ReadOnlySpan<byte> mask, int width, int height) => Blit.ShowShadow565(x, y, destination: lockedSurface.View(), data: mask, w: width, h: height);
+    private static void ShowShadow565(int x, int y, in LockedSurface lockedSurface, ReadOnlySpan<byte> mask, int width, int height) => Blit.ShowShadow565(x, y, destination: lockedSurface.View(), data: mask, width: width, height: height);
 
-    private static void ShowShadow555(int x, int y, in LockedSurface lockedSurface, ReadOnlySpan<byte> mask, int width, int height) => Blit.ShowShadow555(x, y, destination: lockedSurface.View(), data: mask, w: width, h: height);
+    private static void ShowShadow555(int x, int y, in LockedSurface lockedSurface, ReadOnlySpan<byte> mask, int width, int height) => Blit.ShowShadow555(x, y, destination: lockedSurface.View(), data: mask, width: width, height: height);
 
 }

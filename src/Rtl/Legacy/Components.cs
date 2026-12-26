@@ -53,8 +53,8 @@ public delegate void NotifyEvent<in TSender>(TSender sender);
 
 public class Component : Persistent
 {
-    private readonly List<Component> children = [];
-    private List<Component>? freeNotifies;
+    private readonly List<Component> _children = [];
+    private List<Component>? _freeNotifies;
 
     public Component(Component? owner = null) => owner?.InsertComponent(this);
 
@@ -62,17 +62,17 @@ public class Component : Persistent
     public int Tag { get; set; }
     // The layout session sets the loading flags from outside the component.
     public ComponentStates ComponentState { get; protected internal set; }
-    public int ComponentCount => children.Count;
+    public int ComponentCount => _children.Count;
 
     // CLASSES.PAS TComponent.GetComponent uses TList's range error.
     public IndexedProperty<int, Component> Components => new(index =>
     {
-        if (index < 0 || index >= children.Count)
+        if (index < 0 || index >= _children.Count)
         {
             DelphiListCore.Error("List index out of bounds (%d)", value: index);
         }
 
-        return children[index];
+        return _children[index];
     });
 
     // CLASSES.PAS TComponent.SetName and ValidateRename.
@@ -108,7 +108,7 @@ public class Component : Persistent
     // CLASSES.PAS TComponent.GetComponentIndex and SetComponentIndex.
     public int ComponentIndex
     {
-        get => Owner?.children.IndexOf(this) ?? -1;
+        get => Owner?._children.IndexOf(this) ?? -1;
         internal set
         {
             if (Owner is null)
@@ -116,11 +116,11 @@ public class Component : Persistent
                 return;
             }
 
-            int currentIndex = ComponentIndex, targetIndex = Math.Clamp(value, 0, Owner.children.Count - 1);
+            int currentIndex = ComponentIndex, targetIndex = Math.Clamp(value, 0, Owner._children.Count - 1);
             if (currentIndex >= 0 && currentIndex != targetIndex)
             {
-                Owner.children.RemoveAt(currentIndex);
-                Owner.children.Insert(targetIndex, item: this);
+                Owner._children.RemoveAt(currentIndex);
+                Owner._children.Insert(targetIndex, item: this);
             }
         }
     }
@@ -130,7 +130,7 @@ public class Component : Persistent
     {
         component.ValidateContainer(this);
         ValidateRename(component, "", component.Name);
-        children.Add(component);
+        _children.Add(component);
         component.Owner = this;
         Notification(component, operation: Operation.Insert);
     }
@@ -144,12 +144,12 @@ public class Component : Persistent
     {
         Notification(component, operation: Operation.Remove);
         component.Owner = null;
-        _ = children.Remove(component);
+        _ = _children.Remove(component);
         ValidateRename(component, component.Name, "");
     }
 
     // CLASSES.PAS TComponent.FindComponent.
-    public Component? FindComponent(string name) => name.Length == 0 ? null : children.FirstOrDefault(component => DelphiTextCompare.CompareText(component.Name, name) == 0);
+    public Component? FindComponent(string name) => name.Length == 0 ? null : _children.FirstOrDefault(component => DelphiTextCompare.CompareText(component.Name, name) == 0);
 
     // CLASSES.PAS TComponent.FreeNotification establishes reciprocal notifications.
     public void FreeNotification(Component component)
@@ -159,10 +159,10 @@ public class Component : Persistent
             return;
         }
 
-        freeNotifies ??= [];
-        if (!freeNotifies.Contains(component))
+        _freeNotifies ??= [];
+        if (!_freeNotifies.Contains(component))
         {
-            freeNotifies.Add(component);
+            _freeNotifies.Add(component);
             component.FreeNotification(this);
         }
     }
@@ -170,17 +170,17 @@ public class Component : Persistent
     // CLASSES.PAS TComponent.Notification.
     public virtual void Notification(Component component, Operation operation)
     {
-        if (operation == Operation.Remove && freeNotifies is not null)
+        if (operation == Operation.Remove && _freeNotifies is not null)
         {
-            _ = freeNotifies.Remove(component);
-            if (freeNotifies.Count == 0)
+            _ = _freeNotifies.Remove(component);
+            if (_freeNotifies.Count == 0)
             {
-                freeNotifies = null;
+                _freeNotifies = null;
             }
         }
-        for (int i = 0; i < children.Count; i++)
+        for (int i = 0; i < _children.Count; i++)
         {
-            children[i].Notification(component, operation);
+            _children[i].Notification(component, operation);
         }
     }
 
@@ -193,7 +193,7 @@ public class Component : Persistent
         }
 
         ComponentState |= ComponentStates.Destroying;
-        foreach (Component child in children)
+        foreach (Component child in _children)
         {
             child.Destroying();
         }
@@ -202,11 +202,11 @@ public class Component : Persistent
     // CLASSES.PAS TComponent.DestroyComponents detaches before calling the destructor.
     public void DestroyComponents()
     {
-        while (children.Count != 0)
+        while (_children.Count != 0)
         {
-            Component child = children[^1];
+            Component child = _children[^1];
             child.Owner = null;
-            children.RemoveAt(children.Count - 1);
+            _children.RemoveAt(_children.Count - 1);
             child.Dispose();
         }
     }
@@ -214,14 +214,14 @@ public class Component : Persistent
     // CLASSES.PAS TComponent.Destroy delivers free notifications before Destroying.
     public override void Dispose()
     {
-        if (freeNotifies is not null)
+        if (_freeNotifies is not null)
         {
-            for (int i = 0; freeNotifies is not null && i < freeNotifies.Count; i++)
+            for (int i = 0; _freeNotifies is not null && i < _freeNotifies.Count; i++)
             {
-                freeNotifies[i].Notification(this, operation: Operation.Remove);
+                _freeNotifies[i].Notification(this, operation: Operation.Remove);
             }
 
-            freeNotifies = null;
+            _freeNotifies = null;
         }
         Destroying();
         DestroyComponents();

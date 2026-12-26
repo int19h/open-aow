@@ -48,7 +48,7 @@ public sealed class SelectionNoCurrentUnitTests
         CombatUnitSelectionControl selection = arena.Map.UnitSelection;
         arena.Click(x: 8, y: 8, shift: ShiftStates.None);
         Assert.Same(first, selection.TacticalBattleUnitHexSprite);
-        arena.Click(x: 8, y: 8, shift: ShiftStates.Ctrl);
+        arena.Click(x: 8, y: 8, shift: ShiftStates.Control);
         Assert.Equal(1, selection.MoveSettingsList.GetCount());
         Assert.Equal(0, selection.CurrentMove);
         Assert.Same(first, selection.TacticalBattleUnitHexSprite);
@@ -64,7 +64,7 @@ public sealed class SelectionNoCurrentUnitTests
         CombatUnitSelectionControl selection = arena.Map.UnitSelection;
         arena.Click(x: 8, y: 8, shift: ShiftStates.None);
         Assert.Same(first, selection.TacticalBattleUnitHexSprite);
-        arena.Click(x: 8, y: 8, shift: ShiftStates.Ctrl);
+        arena.Click(x: 8, y: 8, shift: ShiftStates.Control);
         arena.Click(x: 8, y: 8, shift: ShiftStates.Shift);
         Assert.Equal(0, selection.MoveSettingsList.GetCount());
         Assert.Equal(-1, selection.CurrentMove);
@@ -484,7 +484,7 @@ public sealed class SelectionNoCurrentUnitTests
             arena.Map.Selection.Deselected += (_, _) => events.Add("D");
             arena.Click(x: 8, y: 8, shift: ShiftStates.None);
             arena.Click(x: 8, y: 10, shift: ShiftStates.Shift);
-            arena.Click(x: 8, y: 8, shift: ShiftStates.Ctrl);
+            arena.Click(x: 8, y: 8, shift: ShiftStates.Control);
             arena.Click(x: 8, y: 8, shift: ShiftStates.Shift);
         }
 
@@ -512,7 +512,7 @@ public sealed class SelectionNoCurrentUnitTests
             arena.Map.Selection.Deselected += (_, _) => events.Add($"D{arena.Map.SelectedArmy.Selection}");
             arena.Click(x: 8, y: 8, shift: ShiftStates.None);
             arena.Click(x: 8, y: 10, shift: ShiftStates.Shift);
-            arena.Click(x: 8, y: 8, shift: ShiftStates.Ctrl);
+            arena.Click(x: 8, y: 8, shift: ShiftStates.Control);
             arena.Click(x: 8, y: 8, shift: ShiftStates.Shift);
         }
 
