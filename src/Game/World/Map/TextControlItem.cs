@@ -1,14 +1,16 @@
 // Translated from AoWE.pas.
 using Aow.Engine;
+using Aow.Engine.Collections;
 using Aow.Engine.Nodes;
 using Aow.Formats.Tree;
+using Aow.Game.Magic;
 
 using Aow.Rtl;
 
 namespace Aow.Game.World.Map;
 
 // ID, Text, Name
-public sealed class TextControlItem(CustomNode? owner) : EngineObject(owner)
+public sealed class TextControlItem(CustomNode? owner) : EngineObject(owner), IStableOrdered<CatalogKey>
 {
 
     public new const int ClassId = 131_738;
@@ -18,6 +20,10 @@ public sealed class TextControlItem(CustomNode? owner) : EngineObject(owner)
     public DelphiStringCollection Text { get; } = new DelphiStringList();
 
     public string Name { get; set; } = "";
+
+    public CatalogKey StableKey => Owner is TextControl catalog
+        ? catalog.KeyOf(this)
+        : throw new InvalidOperationException("A text item must have its place in the text catalog before its key is read.");
 
     // Structur.PAS:4400
     public override void Dispose() => base.Dispose();

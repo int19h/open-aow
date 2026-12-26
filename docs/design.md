@@ -468,6 +468,16 @@ by type or id:
   stored in a save into the kind, and an id that no kind registered reads and writes back
   unchanged.
 
+A catalog entry's id is a qualified name, a mod id and a local name, and that name stays once it is published.
+Display text is a separate localized string. A base-game row takes its local name from the committed mapping table
+for its family. Every other row takes `<derived name>.<id>`, where the id is the library id for items and heroes,
+the slot for units, races and hero resources, and the `Id` for texts. The derived name depends on the entry alone,
+not on its neighbours, list order or other loaded rows. A world item or hero uses the derived name of its template
+when the library lookup finds that template, and its own derived name otherwise. Original indices live only in the
+mapping tables and at the original-format boundary. They are not part of the id. Mod entries follow base-game rows
+in mod load and declaration order. At run time code holds the catalog object. A live object's id is a string of the
+form `Kind[n]`, with the serial that family allocates.
+
 `ClassRegistry.cs` registers the original kinds and renderers. Registration from another assembly,
 with the ids the mod loader assigns, is the work of milestone 10 (`milestones.md` section 10).
 

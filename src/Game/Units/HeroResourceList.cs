@@ -1,10 +1,9 @@
 // Translated from AoWE.pas.
 using Aow.Engine;
-
 using Aow.Engine.Nodes;
-
+using Aow.Game.Catalog;
+using Aow.Game.Magic;
 using Aow.Rtl;
-
 using static Aow.Rtl.IntegerObjects;
 
 namespace Aow.Game.Units;
@@ -21,6 +20,18 @@ public sealed class HeroResourceList : ResourceCollection, IChildList<HeroResour
 
     // Hero.PAS:2360
     public HeroResourceList(CustomNode? owner) : base(owner) => SetControlStyle(ControlStyles.SaveLoad | ControlStyles.FixedChild | ControlStyles.ArrayMode);
+
+    public CatalogKey KeyOf(HeroResource resource)
+    {
+        int slot = FindChildIndex(resource);
+        if (!ReferenceEquals(resource.Owner, this) || slot < 0)
+        {
+            throw new InvalidOperationException("A hero resource must have its place in the hero catalog before its key is read.");
+        }
+
+        string name = CatalogName.ForRow(CatalogMaps.Heroes, position: slot, derivedName: CatalogName.ForHeroResource(resource));
+        return new(CatalogKey.BaseModId, Name: name);
+    }
 
     // Hero.PAS:2363
     public HeroResource? GetHeroResource(int index) => index >= 0 && index < Count ? this[index] : null;

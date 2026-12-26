@@ -1,11 +1,11 @@
 // Translated from AoWE.pas.
 using System.Diagnostics.CodeAnalysis;
 using Aow.Engine;
+using Aow.Engine.Collections;
 using Aow.Engine.Nodes;
 using Aow.Formats.Tree;
-
 using Aow.Game.Draw.Images;
-
+using Aow.Game.Magic;
 using Aow.Game.Magic.Abilities;
 
 using Aow.Game.Units;
@@ -19,7 +19,7 @@ namespace Aow.Game.Session;
 // { Interface declaration run owned by P1. }
 // face library, city library, library name, name, race name, description, alignments,
 // references, units, hero unit, special units, hero names
-public sealed class RaceResource(CustomNode? owner) : EngineResource(owner), IEngineAttachment
+public sealed class RaceResource(CustomNode? owner) : EngineResource(owner), IEngineAttachment, IStableOrdered<CatalogKey>
 {
 
     public new const int ClassId = 131_585;
@@ -32,7 +32,12 @@ public sealed class RaceResource(CustomNode? owner) : EngineResource(owner), IEn
     public CustomImageLibrary? ImageLibraryOrNull => ImageLibrary;
 
     private string _imageLibraryName = "";
-    private string _name = "";
+
+    public string Name { get; private set; } = "";
+
+    public CatalogKey StableKey => Owner is RaceResourceList catalog
+        ? catalog.KeyOf(this)
+        : throw new InvalidOperationException("A race resource must have its place in the race catalog before its key is read.");
 
     public string RaceName { get; private set; } = "";
 
@@ -63,7 +68,7 @@ public sealed class RaceResource(CustomNode? owner) : EngineResource(owner), IEn
     public override void PersistFields(IPersister persister)
     {
         base.PersistFields(persister);
-        _name = persister.String("Name", value: _name);
+        Name = persister.String("Name", value: Name);
         RaceName = persister.String("RaceName", value: RaceName);
         _description = persister.String("Description", value: _description);
         // The original ReadWrite leaves out the image library name under text only (the translate

@@ -14,7 +14,7 @@ public class SummonBlackDragon : SummonSpell
         BaseManaCost = 5;
         SpellLevel = 4;
         MagicSphere = MagicSphere.Death;
-        UnitIndices.Items.Add(217);
+        UnitIndices.Items.Add(GetUnitReference("BlackDragon"));
         CastDuration = 40;
         AIBasePriority = 750;
     }

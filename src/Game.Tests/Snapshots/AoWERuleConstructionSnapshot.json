@@ -23198,7 +23198,7 @@
                 },
                 "RaceResource._heroUnitIndex": 0,
                 "RaceResource._imageLibraryName": "",
-                "RaceResource._name": "",
+                "RaceResource.Name": "",
                 "RaceResource._references": 0
               }
             }
@@ -23232,7 +23232,7 @@
         },
         "RaceResource._heroUnitIndex": 0,
         "RaceResource._imageLibraryName": "",
-        "RaceResource._name": "",
+        "RaceResource.Name": "",
         "RaceResource._references": 0
       }
     }
@@ -26298,8 +26298,8 @@
                 "UnitResource.Resistance": 0,
                 "UnitResource.UnitSize": 0,
                 "UnitResource.UnitType": 0,
-                "UnitResource._name": "",
-                "UnitResource._nickname": "",
+                "UnitResource.Name": "",
+                "UnitResource.Nickname": "",
                 "UnitResource._transportCapacity": 0
               }
             }
@@ -26358,8 +26358,8 @@
         "UnitResource.Resistance": 3,
         "UnitResource.UnitSize": 1,
         "UnitResource.UnitType": 0,
-        "UnitResource._name": "",
-        "UnitResource._nickname": "",
+        "UnitResource.Name": "",
+        "UnitResource.Nickname": "",
         "UnitResource._transportCapacity": 0
       }
     }
@@ -26390,7 +26390,9 @@
           "$type": "Aow.Engine.Nodes.EngineObjectList",
           "DelphiList\u00601._count": 0,
           "DelphiList\u00601._items": []
-        }
+        },
+        "UnitResourceList._byKey": null,
+        "UnitResourceList._keysBySlot": null
       }
     }
   },

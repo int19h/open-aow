@@ -1,0 +1,6 @@
+name,slot
+ConstructionControl,0
+RebuildConstructionControl,1
+BuildRoadsControl,2
+TowerConstructionControl,3
+ShipyardConstructionControl,4

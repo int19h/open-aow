@@ -1,5 +1,7 @@
 // Translated from AoWE.pas.
 using Aow.Engine.Nodes;
+using Aow.Game.Catalog;
+using Aow.Game.Magic;
 
 namespace Aow.Game.Session;
 
@@ -15,6 +17,18 @@ public sealed class RaceResourceList : ResourceCollection, IChildList<RaceResour
 
     // PlayerC.PAS:1890
     public RaceResourceList(CustomNode? owner) : base(owner) => SetControlStyle(ControlStyles.SaveLoad | ControlStyles.FixedChild | ControlStyles.ArrayMode);
+
+    public CatalogKey KeyOf(RaceResource resource)
+    {
+        int slot = FindChildIndex(resource);
+        if (!ReferenceEquals(resource.Owner, this) || slot < 0)
+        {
+            throw new InvalidOperationException("A race resource must have its place in the race catalog before its key is read.");
+        }
+
+        string name = CatalogName.ForRow(CatalogMaps.Races, position: slot, derivedName: CatalogName.ForRace(resource));
+        return new(CatalogKey.BaseModId, Name: name);
+    }
 
     // PlayerC.PAS:1896
     // A caller passes a race of the game set. Another index still reads as null, and a reader that asks

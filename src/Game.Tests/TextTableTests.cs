@@ -117,6 +117,9 @@ public sealed partial class TextTableTests
         Add(shapes, reason: notice, type: "Aow.Game.Magic.IMasteryWatcher", "ValidateLifeMasteryNotice", "ValidateDeathMasteryNotice", "NotifyMasterySpellCastNotice");
         Add(shapes, reason: viewKey, type: "Aow.Game.Magic.Spells.SpellCasterView", "None", "UnitTargets", "Disjunction", "CosmagicSurgery");
         Add(shapes, reason: live, type: "Aow.Game.Saves.FileBoundary", "LastFailure", "Previews");
+        Add(shapes, reason: catalog, type: "Aow.Game.Catalog.CatalogMaps",
+            "Abilities", "Spells", "CityEnchantments", "ProductionOrders", "ConstructionControls", "DiplomaticProposals",
+            "Units", "Races", "Items", "Heroes", "HeroLibrary", "Text");
         Add(shapes, reason: catalog, type: "Aow.Game.Session.DiplomaticProposal", "s_kinds");
         Add(shapes, reason: notice, type: "Aow.Game.Session.IPlayerListObserver", "PlayersChangedNotice");
         Add(shapes, reason: notice, type: "Aow.Game.Session.ISeatedPlayerView", "ForgetRememberedUnfogNotice", "UpdateForSeatedPlayerNotice", "UpdateVisibilityNotice", "UpdateVisibleForSeatedPlayerNotice");

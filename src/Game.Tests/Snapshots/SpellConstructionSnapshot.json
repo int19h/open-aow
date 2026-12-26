@@ -9013,10 +9013,19 @@
         "Spell.SpellType": 2,
         "SummonSpell.AIBasePriority": 750,
         "SummonSpell.UnitIndices": {
-          "$type": "Aow.Game.Units.UnitIndexList",
-          "UnitIndexList.Default": -1,
-          "UnitIndexList.Items": [
-            224
+          "$type": "Aow.Game.Units.UnitReferenceList",
+          "UnitReferenceList.Default": -1,
+          "UnitReferenceList.Items": [
+            {
+              "$type": "Aow.Game.Units.UnitReference",
+              "UnitReference.KindKey": {
+                "$type": "Aow.Game.Magic.CatalogKey",
+                "CatalogKey.ModId": "",
+                "CatalogKey.Name": "AirElemental"
+              },
+              "UnitReference.OriginalIndex": 224,
+              "UnitReference.Resource": null
+            }
           ]
         }
       }
@@ -9093,10 +9102,19 @@
         "Spell.SpellType": 2,
         "SummonSpell.AIBasePriority": 750,
         "SummonSpell.UnitIndices": {
-          "$type": "Aow.Game.Units.UnitIndexList",
-          "UnitIndexList.Default": -1,
-          "UnitIndexList.Items": [
-            217
+          "$type": "Aow.Game.Units.UnitReferenceList",
+          "UnitReferenceList.Default": -1,
+          "UnitReferenceList.Items": [
+            {
+              "$type": "Aow.Game.Units.UnitReference",
+              "UnitReference.KindKey": {
+                "$type": "Aow.Game.Magic.CatalogKey",
+                "CatalogKey.ModId": "",
+                "CatalogKey.Name": "BlackDragon"
+              },
+              "UnitReference.OriginalIndex": 217,
+              "UnitReference.Resource": null
+            }
           ]
         }
       }
@@ -9173,10 +9191,19 @@
         "Spell.SpellType": 2,
         "SummonSpell.AIBasePriority": 200,
         "SummonSpell.UnitIndices": {
-          "$type": "Aow.Game.Units.UnitIndexList",
-          "UnitIndexList.Default": -1,
-          "UnitIndexList.Items": [
-            222
+          "$type": "Aow.Game.Units.UnitReferenceList",
+          "UnitReferenceList.Default": -1,
+          "UnitReferenceList.Items": [
+            {
+              "$type": "Aow.Game.Units.UnitReference",
+              "UnitReference.KindKey": {
+                "$type": "Aow.Game.Magic.CatalogKey",
+                "CatalogKey.ModId": "",
+                "CatalogKey.Name": "BlackSpider"
+              },
+              "UnitReference.OriginalIndex": 222,
+              "UnitReference.Resource": null
+            }
           ]
         }
       }
@@ -9253,10 +9280,19 @@
         "Spell.SpellType": 2,
         "SummonSpell.AIBasePriority": null,
         "SummonSpell.UnitIndices": {
-          "$type": "Aow.Game.Units.UnitIndexList",
-          "UnitIndexList.Default": -1,
-          "UnitIndexList.Items": [
-            235
+          "$type": "Aow.Game.Units.UnitReferenceList",
+          "UnitReferenceList.Default": -1,
+          "UnitReferenceList.Items": [
+            {
+              "$type": "Aow.Game.Units.UnitReference",
+              "UnitReference.KindKey": {
+                "$type": "Aow.Game.Magic.CatalogKey",
+                "CatalogKey.ModId": "",
+                "CatalogKey.Name": "WildBoar"
+              },
+              "UnitReference.OriginalIndex": 235,
+              "UnitReference.Resource": null
+            }
           ]
         }
       }
@@ -9333,10 +9369,19 @@
         "Spell.SpellType": 2,
         "SummonSpell.AIBasePriority": 750,
         "SummonSpell.UnitIndices": {
-          "$type": "Aow.Game.Units.UnitIndexList",
-          "UnitIndexList.Default": -1,
-          "UnitIndexList.Items": [
-            225
+          "$type": "Aow.Game.Units.UnitReferenceList",
+          "UnitReferenceList.Default": -1,
+          "UnitReferenceList.Items": [
+            {
+              "$type": "Aow.Game.Units.UnitReference",
+              "UnitReference.KindKey": {
+                "$type": "Aow.Game.Magic.CatalogKey",
+                "CatalogKey.ModId": "",
+                "CatalogKey.Name": "EarthElemental"
+              },
+              "UnitReference.OriginalIndex": 225,
+              "UnitReference.Resource": null
+            }
           ]
         }
       }
@@ -9413,10 +9458,19 @@
         "Spell.SpellType": 2,
         "SummonSpell.AIBasePriority": 500,
         "SummonSpell.UnitIndices": {
-          "$type": "Aow.Game.Units.UnitIndexList",
-          "UnitIndexList.Default": -1,
-          "UnitIndexList.Items": [
-            226
+          "$type": "Aow.Game.Units.UnitReferenceList",
+          "UnitReferenceList.Default": -1,
+          "UnitReferenceList.Items": [
+            {
+              "$type": "Aow.Game.Units.UnitReference",
+              "UnitReference.KindKey": {
+                "$type": "Aow.Game.Magic.CatalogKey",
+                "CatalogKey.ModId": "",
+                "CatalogKey.Name": "FireElemental"
+              },
+              "UnitReference.OriginalIndex": 226,
+              "UnitReference.Resource": null
+            }
           ]
         }
       }
@@ -9493,10 +9547,19 @@
         "Spell.SpellType": 2,
         "SummonSpell.AIBasePriority": 200,
         "SummonSpell.UnitIndices": {
-          "$type": "Aow.Game.Units.UnitIndexList",
-          "UnitIndexList.Default": -1,
-          "UnitIndexList.Items": [
-            228
+          "$type": "Aow.Game.Units.UnitReferenceList",
+          "UnitReferenceList.Default": -1,
+          "UnitReferenceList.Items": [
+            {
+              "$type": "Aow.Game.Units.UnitReference",
+              "UnitReference.KindKey": {
+                "$type": "Aow.Game.Magic.CatalogKey",
+                "CatalogKey.ModId": "",
+                "CatalogKey.Name": "FireSprite"
+              },
+              "UnitReference.OriginalIndex": 228,
+              "UnitReference.Resource": null
+            }
           ]
         }
       }
@@ -9573,10 +9636,19 @@
         "Spell.SpellType": 2,
         "SummonSpell.AIBasePriority": 200,
         "SummonSpell.UnitIndices": {
-          "$type": "Aow.Game.Units.UnitIndexList",
-          "UnitIndexList.Default": -1,
-          "UnitIndexList.Items": [
-            236
+          "$type": "Aow.Game.Units.UnitReferenceList",
+          "UnitReferenceList.Default": -1,
+          "UnitReferenceList.Items": [
+            {
+              "$type": "Aow.Game.Units.UnitReference",
+              "UnitReference.KindKey": {
+                "$type": "Aow.Game.Magic.CatalogKey",
+                "CatalogKey.ModId": "",
+                "CatalogKey.Name": "GiantFrog"
+              },
+              "UnitReference.OriginalIndex": 236,
+              "UnitReference.Resource": null
+            }
           ]
         }
       }
@@ -9653,10 +9725,19 @@
         "Spell.SpellType": 2,
         "SummonSpell.AIBasePriority": 750,
         "SummonSpell.UnitIndices": {
-          "$type": "Aow.Game.Units.UnitIndexList",
-          "UnitIndexList.Default": -1,
-          "UnitIndexList.Items": [
-            216
+          "$type": "Aow.Game.Units.UnitReferenceList",
+          "UnitReferenceList.Default": -1,
+          "UnitReferenceList.Items": [
+            {
+              "$type": "Aow.Game.Units.UnitReference",
+              "UnitReference.KindKey": {
+                "$type": "Aow.Game.Magic.CatalogKey",
+                "CatalogKey.ModId": "",
+                "CatalogKey.Name": "GoldDragon"
+              },
+              "UnitReference.OriginalIndex": 216,
+              "UnitReference.Resource": null
+            }
           ]
         }
       }
@@ -9733,10 +9814,19 @@
         "Spell.SpellType": 2,
         "SummonSpell.AIBasePriority": 250,
         "SummonSpell.UnitIndices": {
-          "$type": "Aow.Game.Units.UnitIndexList",
-          "UnitIndexList.Default": -1,
-          "UnitIndexList.Items": [
-            234
+          "$type": "Aow.Game.Units.UnitReferenceList",
+          "UnitReferenceList.Default": -1,
+          "UnitReferenceList.Items": [
+            {
+              "$type": "Aow.Game.Units.UnitReference",
+              "UnitReference.KindKey": {
+                "$type": "Aow.Game.Magic.CatalogKey",
+                "CatalogKey.ModId": "",
+                "CatalogKey.Name": "GreatEagle"
+              },
+              "UnitReference.OriginalIndex": 234,
+              "UnitReference.Resource": null
+            }
           ]
         }
       }
@@ -9813,10 +9903,19 @@
         "Spell.SpellType": 2,
         "SummonSpell.AIBasePriority": null,
         "SummonSpell.UnitIndices": {
-          "$type": "Aow.Game.Units.UnitIndexList",
-          "UnitIndexList.Default": -1,
-          "UnitIndexList.Items": [
-            218
+          "$type": "Aow.Game.Units.UnitReferenceList",
+          "UnitReferenceList.Default": -1,
+          "UnitReferenceList.Items": [
+            {
+              "$type": "Aow.Game.Units.UnitReference",
+              "UnitReference.KindKey": {
+                "$type": "Aow.Game.Magic.CatalogKey",
+                "CatalogKey.ModId": "",
+                "CatalogKey.Name": "Mermaid"
+              },
+              "UnitReference.OriginalIndex": 218,
+              "UnitReference.Resource": null
+            }
           ]
         }
       }
@@ -9893,10 +9992,19 @@
         "Spell.SpellType": 2,
         "SummonSpell.AIBasePriority": 500,
         "SummonSpell.UnitIndices": {
-          "$type": "Aow.Game.Units.UnitIndexList",
-          "UnitIndexList.Default": -1,
-          "UnitIndexList.Items": [
-            221
+          "$type": "Aow.Game.Units.UnitReferenceList",
+          "UnitReferenceList.Default": -1,
+          "UnitReferenceList.Items": [
+            {
+              "$type": "Aow.Game.Units.UnitReference",
+              "UnitReference.KindKey": {
+                "$type": "Aow.Game.Magic.CatalogKey",
+                "CatalogKey.ModId": "",
+                "CatalogKey.Name": "Syron"
+              },
+              "UnitReference.OriginalIndex": 221,
+              "UnitReference.Resource": null
+            }
           ]
         }
       }
@@ -9973,10 +10081,19 @@
         "Spell.SpellType": 2,
         "SummonSpell.AIBasePriority": 500,
         "SummonSpell.UnitIndices": {
-          "$type": "Aow.Game.Units.UnitIndexList",
-          "UnitIndexList.Default": -1,
-          "UnitIndexList.Items": [
-            227
+          "$type": "Aow.Game.Units.UnitReferenceList",
+          "UnitReferenceList.Default": -1,
+          "UnitReferenceList.Items": [
+            {
+              "$type": "Aow.Game.Units.UnitReference",
+              "UnitReference.KindKey": {
+                "$type": "Aow.Game.Magic.CatalogKey",
+                "CatalogKey.ModId": "",
+                "CatalogKey.Name": "WaterElemental"
+              },
+              "UnitReference.OriginalIndex": 227,
+              "UnitReference.Resource": null
+            }
           ]
         }
       }

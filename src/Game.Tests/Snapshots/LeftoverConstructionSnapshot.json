@@ -7061,9 +7061,9 @@
             "SpellTokenEvent.EventSourceId": 0,
             "SpellTokenEvent.EventSpellId": 0,
             "SummonSpellTokenEvent.UnitIndices": {
-              "$type": "Aow.Game.Units.UnitIndexList",
-              "UnitIndexList.Default": -1,
-              "UnitIndexList.Items": []
+              "$type": "Aow.Game.Units.UnitReferenceList",
+              "UnitReferenceList.Default": -1,
+              "UnitReferenceList.Items": []
             },
             "TokenEvent.RefCount": 1,
             "TokenEvent.TokenCounter": -1
@@ -7096,9 +7096,9 @@
             "SpellTokenEvent.EventSourceId": 0,
             "SpellTokenEvent.EventSpellId": 0,
             "SummonSpellTokenEvent.UnitIndices": {
-              "$type": "Aow.Game.Units.UnitIndexList",
-              "UnitIndexList.Default": -1,
-              "UnitIndexList.Items": []
+              "$type": "Aow.Game.Units.UnitReferenceList",
+              "UnitReferenceList.Default": -1,
+              "UnitReferenceList.Items": []
             },
             "TokenEvent.RefCount": 1,
             "TokenEvent.TokenCounter": -1
@@ -7118,9 +7118,9 @@
               "SpellTokenEvent.EventSourceId": 0,
               "SpellTokenEvent.EventSpellId": 0,
               "SummonSpellTokenEvent.UnitIndices": {
-                "$type": "Aow.Game.Units.UnitIndexList",
-                "UnitIndexList.Default": -1,
-                "UnitIndexList.Items": []
+                "$type": "Aow.Game.Units.UnitReferenceList",
+                "UnitReferenceList.Default": -1,
+                "UnitReferenceList.Items": []
               },
               "TokenEvent.RefCount": 1,
               "TokenEvent.TokenCounter": -1
@@ -10641,7 +10641,9 @@
                 "$type": "Aow.Engine.Nodes.EngineObjectList",
                 "DelphiList\u00601._count": 0,
                 "DelphiList\u00601._items": "$ref:$.GamePack.CombatResources.OwningNode._children.DelphiList\u00601._items"
-              }
+              },
+              "UnitResourceList._byKey": null,
+              "UnitResourceList._keysBySlot": null
             },
             "GamePack._loadedFromDocument": false,
             "OwningNode._children": {
@@ -11380,7 +11382,9 @@
                 "$type": "Aow.Engine.Nodes.EngineObjectList",
                 "DelphiList\u00601._count": 0,
                 "DelphiList\u00601._items": "$ref:$.GamePack.CombatResources.OwningNode._children.DelphiList\u00601._items"
-              }
+              },
+              "UnitResourceList._byKey": null,
+              "UnitResourceList._keysBySlot": null
             },
             "GamePack._loadedFromDocument": false,
             "OwningNode._children": {

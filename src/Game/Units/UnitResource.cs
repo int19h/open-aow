@@ -1,10 +1,10 @@
 // Translated from AoWE.pas.
 using Aow.Engine;
+using Aow.Engine.Collections;
 using Aow.Engine.Nodes;
 using Aow.Formats.Tree;
-
 using Aow.Game.Draw;
-
+using Aow.Game.Magic;
 using Aow.Game.Magic.Abilities;
 using Aow.Game.Session;
 using Aow.Game.World.Map;
@@ -18,7 +18,7 @@ namespace Aow.Game.Units;
 
 // Name. Race. Champion. Nickname. unit statistics. Abilities[rank]. TransportCapacity.
 // Description. ObtainValue. size. blood
-public class UnitResource : TroopResource
+public class UnitResource : TroopResource, IStableOrdered<CatalogKey>
 {
     public new const int ClassId = 131_602;
 
@@ -45,13 +45,16 @@ public class UnitResource : TroopResource
         BloodType = BloodType.Red;
     }
 
-    private string _name = "";
-
     public int Race { get; set; }
 
     public bool Champion { get; internal set; }
 
-    private string _nickname = "";
+    public string Name { get; private set; } = "";
+    public string Nickname { get; private set; } = "";
+
+    public CatalogKey StableKey => Owner is UnitResourceList catalog
+        ? catalog.KeyOf(this)
+        : throw new InvalidOperationException("A unit resource must have its place in the unit catalog before its key is read.");
 
     public Alignment Alignment { get; private set; }
     public int Attack { get; set; }
@@ -90,8 +93,8 @@ public class UnitResource : TroopResource
     public override void PersistFields(IPersister persister)
     {
         base.PersistFields(persister);
-        _name = persister.String("Name", value: _name);
-        _nickname = persister.String("Nickname", value: _nickname);
+        Name = persister.String("Name", value: Name);
+        Nickname = persister.String("Nickname", value: Nickname);
         Alignment = persister.Enum("Alignment", value: Alignment);
         Race = persister.UnsignedByte(name: "Race", value: Race);
         Attack = persister.UnsignedByte(name: "Attack", value: Attack);
@@ -104,7 +107,7 @@ public class UnitResource : TroopResource
         // UnitRes.PAS:171 stores the byte with no range check. A value outside 1 to 4 is refused here.
         if (persister.Loading)
         {
-            LevelCap.Require(field: "Level", value: Level, objectName: _name.Length > 0 ? _name : "UnitResource");
+            LevelCap.Require(field: "Level", value: Level, objectName: Name.Length > 0 ? Name : "UnitResource");
         }
 
         UnitType = persister.Enum("UnitType", value: UnitType);
@@ -188,7 +191,7 @@ public class UnitResource : TroopResource
     // UnitRes.PAS:149
     public string GetUnitName()
     {
-        string result = _name;
-        return !IsEmpty(_nickname) ? $"{result} {_nickname}" : result;
+        string result = Name;
+        return !IsEmpty(Nickname) ? $"{result} {Nickname}" : result;
     }
 }

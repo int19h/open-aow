@@ -14,7 +14,7 @@ public class SummonFrog : SummonSpell
         BaseManaCost = 5;
         SpellLevel = 1;
         MagicSphere = MagicSphere.Water;
-        UnitIndices.Items.Add(236);
+        UnitIndices.Items.Add(GetUnitReference("GiantFrog"));
         CastDuration = 5;
         AIBasePriority = 200;
     }

@@ -7,6 +7,7 @@ using Aow.Engine.Collections;
 using Aow.Engine.Nodes;
 using Aow.Formats.Tree;
 using Aow.Game.AI.Groups;
+using Aow.Game.Catalog;
 using Aow.Game.Combat;
 using Aow.Game.Commands;
 using Aow.Game.Draw;
@@ -87,6 +88,21 @@ public partial class Hero : Troop, IPlayerListObserver, IEditorDropTarget
     public int CastingProgress { get; private set; }
     public int LibraryId { get; set; }
     public string LibraryName { get; set; } = "";
+
+    /// <summary>The base or library-qualified hero key, or null when the hero has no library.</summary>
+    public CatalogKey? LibraryKindKey
+    {
+        get
+        {
+            bool systemHero = Owner is HeroLibrary library
+                ? ReferenceEquals(library, GetEngine().GamePack.HeroLibraries.SystemLibrary)
+                : LibraryName is "" or "SystemLibrary";
+            string modId = Owner is HeroLibrary ownerLibrary ? ownerLibrary.LibraryName : LibraryName;
+            Hero? template = GetEngine().GamePack.HeroLibraries.FindHero(LibraryName, libraryId: LibraryId);
+            return CatalogName.ForLibraryEntry(CatalogMaps.HeroLibrary, libraryId: LibraryId, systemLibrary: systemHero,
+                modId: modId, derivedName: CatalogName.ForLibraryHero(template ?? this));
+        }
+    }
 
     public bool Registered { get; set; }
 

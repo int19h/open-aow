@@ -838,7 +838,7 @@ public sealed partial class PersistEquivalenceTests
     {
         SummonSpellTokenEvent tokenEvent = new(null) { Holder = EngineFixture.Engine };
         tokenEvent.UnitIndices.Default = defaultValue;
-        tokenEvent.UnitIndices.Items.AddRange(items);
+        tokenEvent.UnitIndices.Items.AddRange(items.Select(static originalIndex => new UnitReference(originalIndex)));
         return tokenEvent;
     }
 

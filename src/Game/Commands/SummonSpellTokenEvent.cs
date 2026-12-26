@@ -20,7 +20,7 @@ public class SummonSpellTokenEvent(CustomNode? owner) : SpellTokenEvent(owner)
     // SummonSpells.pas:171
     public new const int ClassId = 135_947;
 
-    public UnitIndexList UnitIndices { get; } = new();
+    public UnitReferenceList UnitIndices { get; } = new();
 
     // SummonSpells.pas:165
     public override void Dispose() => base.Dispose();
@@ -29,7 +29,7 @@ public class SummonSpellTokenEvent(CustomNode? owner) : SpellTokenEvent(owner)
     public override void PersistFields(IPersister persister)
     {
         base.PersistFields(persister);
-        persister.UnitIndexList(name: "UnitIndices", list: UnitIndices);
+        persister.UnitReferenceList(name: "UnitIndices", list: UnitIndices, engine: GetEngine());
     }
 
     // SummonSpells.pas:182
@@ -41,12 +41,10 @@ public class SummonSpellTokenEvent(CustomNode? owner) : SpellTokenEvent(owner)
         int x = location.X;
         int y = location.Y;
         int mapLevel = location.MapLevel;
-        foreach (CatalogSlot<int> unitRow in CatalogSequence.Forward(UnitIndices.Items))
+        foreach (CatalogSlot<UnitReference> unitRow in CatalogSequence.Forward(UnitIndices.Items))
         {
-            int slot = unitRow.Slot;
             Unit unit = new(null) { Holder = CreationHolder() };
-            int unitIndex = UnitIndices.Items[slot];
-            unit.SetUnitResource(GetEngine().GamePack.UnitResources.GetUnitResource(unitIndex));
+            unit.SetUnitResource(unitRow.Entry.Resolve(GetEngine().GamePack.UnitResources).Resource);
             using (unit.PinOperation())
             {
                 ArmyHexSprite? armyHexSprite = unit.Place(x, y, L: mapLevel, source.Player, mode: UnitPlaceModes.ScanArea);
