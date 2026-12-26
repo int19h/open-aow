@@ -29,7 +29,7 @@ public sealed partial class TitleWindow(UIContext ui) : UIModule(ui)
     // AOWTitleWindow.pas:73
     public void InitializeSplash()
     {
-        UI.VideoDialog.SetSceneSize(640, H: 480);
+        UI.VideoDialog.SetSceneSize(640, height: 480);
         VideoDialog.SetVideoMode(UI.VideoDialog, fullScreen: VideoDialog.ScreenMode.Title);
         UI.VideoDialog.ApplyMode();
         MainWindow.Visible = true;
@@ -65,7 +65,7 @@ public sealed partial class TitleWindow(UIContext ui) : UIModule(ui)
     }
 
     // AOWTitleWindow.pas:42
-    public void TitleWinDrawSurface(Surface? surface, int X, int Y)
+    public void TitleWinDrawSurface(Surface? surface, int x, int y)
     {
         if (UI.FactionSelectionWindow.FactionPanel.Visible && UI.FactionSelectionWindow.Fade >= 0)
         {
@@ -116,5 +116,5 @@ public sealed partial class TitleWindow(UIContext ui) : UIModule(ui)
     }
 
     // AOWTitleWindow.pas:131
-    public void SplashPnlMouseDown(MouseButton button, ShiftStates shift, int X, int Y) => NextSplash();
+    public void SplashPnlMouseDown(MouseButton button, ShiftStates shift, int x, int y) => NextSplash();
 }

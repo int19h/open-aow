@@ -123,12 +123,12 @@ public sealed partial class PowerDialog(UIContext ui) : UIModule(ui)
     {
         if (turns == 1)
         {
-            string s = engine.TranslateResourceString(s_turnFormat);
-            FormatArg value = (FormatArg)(byte)49;
-            return AbilityRules.Format(s, arguments: new ReadOnlySpan<FormatArg>(ref value));
+            string oneTurnFormat = engine.TranslateResourceString(s_turnFormat);
+            FormatArg oneTurnArgument = (FormatArg)(byte)49;
+            return AbilityRules.Format(oneTurnFormat, arguments: new ReadOnlySpan<FormatArg>(ref oneTurnArgument));
         }
-        string s2 = engine.TranslateResourceString(GameText.TurnsFormat);
-        FormatArg value2 = (FormatArg)turns.ToString(CultureInfo.InvariantCulture);
-        return AbilityRules.Format(s2, arguments: new ReadOnlySpan<FormatArg>(ref value2));
+        string manyTurnsFormat = engine.TranslateResourceString(GameText.TurnsFormat);
+        FormatArg turnsArgument = (FormatArg)turns.ToString(CultureInfo.InvariantCulture);
+        return AbilityRules.Format(manyTurnsFormat, arguments: new ReadOnlySpan<FormatArg>(ref turnsArgument));
     }
 }

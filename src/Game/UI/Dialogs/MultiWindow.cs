@@ -34,34 +34,34 @@ public sealed partial class MultiWindow(UIContext ui) : UIModule(ui)
     // AOWMultiWin.pas:362
     public int ConnectProvider(ConnectionType kind)
     {
-        int i = 0;
+        int connectionIndex = 0;
         int found = -1;
-        int result = 0;
-        while (i < UI.SetupEvents.DirectPlay.ConnectionItems.Count)
+        int connectStatus = 0;
+        while (connectionIndex < UI.SetupEvents.DirectPlay.ConnectionItems.Count)
         {
             // No slot of the connection list is empty.
-            if (UI.SetupEvents.DirectPlay.ConnectionItems[i]!.FType == kind)
+            if (UI.SetupEvents.DirectPlay.ConnectionItems[connectionIndex]!.FType == kind)
             {
-                found = i;
-                i = UI.SetupEvents.DirectPlay.ConnectionItems.Count;
+                found = connectionIndex;
+                connectionIndex = UI.SetupEvents.DirectPlay.ConnectionItems.Count;
             }
 
-            i++;
+            connectionIndex++;
         }
 
         if (found > -1)
         {
             UI.SetupEvents.DirectPlay.TCPPort = IPAddressEdit.Text;
-            result = UI.SetupEvents.DirectPlay.Connect(found);
+            connectStatus = UI.SetupEvents.DirectPlay.Connect(found);
             // The port's own message. The offline component never connects, and the caller
             // leaves the window as it is when the connection fails.
-            if (result != 0)
+            if (connectStatus != 0)
             {
                 ShowMessage(NetworkPlayNotAvailableText);
             }
         }
 
-        return result;
+        return connectStatus;
     }
 
     // AOWMultiWin.pas:385

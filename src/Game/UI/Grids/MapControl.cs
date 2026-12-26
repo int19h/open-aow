@@ -135,7 +135,7 @@ public sealed class MapControl : Component
         {
             _engine.HexSpriteMapLoaded -= engine_HexSpriteMapLoaded;
             _engine.HexSpriteMapClosing -= engine_HexSpriteMapClosing;
-            ReleaseHsm();
+            ReleaseHexSpriteMap();
         }
 
         base.Dispose();
@@ -154,7 +154,7 @@ public sealed class MapControl : Component
             StrategicMap? strategicMap = _engine.StrategicMapOrNull;
             if (strategicMap is not null)
             {
-                LinkToHsm(strategicMap);
+                LinkToHexSpriteMap(strategicMap);
             }
         }
     }
@@ -163,14 +163,14 @@ public sealed class MapControl : Component
     // second raise for the live map adds a second copy of every relay (MapCtrl.pas:197, 291).
     // The port remembers the map it linked: linking it again changes nothing, and linking
     // another map releases the first (issue 326, the at-most-one-handler check).
-    public void LinkToHsm(StrategicMap map)
+    public void LinkToHexSpriteMap(StrategicMap map)
     {
         if (_linkedMap == map)
         {
             return;
         }
 
-        ReleaseHsm();
+        ReleaseHexSpriteMap();
         _linkedMap = map;
         _linkedPlayers = [.. Enumerable.Range(0, map.Players.Count).Select(map.Players.GetPlayers)];
         map.Mouse.DoubleClicked += DoubleClick;
@@ -217,7 +217,7 @@ public sealed class MapControl : Component
     }
 
     // MapCtrl.pas:244
-    public void ReleaseHsm()
+    public void ReleaseHexSpriteMap()
     {
         if (_linkedMap is not StrategicMap map)
         {
@@ -275,7 +275,7 @@ public sealed class MapControl : Component
     {
         if (e.Map.EngineClass.ClassId == StrategicMap.ClassId)
         {
-            LinkToHsm((StrategicMap)e.Map);
+            LinkToHexSpriteMap((StrategicMap)e.Map);
             HexSpriteMapLoaded?.Invoke(this, e: EventArgs.Empty);
         }
     }
@@ -287,7 +287,7 @@ public sealed class MapControl : Component
         {
             HexSpriteMapClosing?.Invoke(this);
 
-            ReleaseHsm();
+            ReleaseHexSpriteMap();
         }
     }
 
@@ -469,7 +469,7 @@ public sealed class MapControl : Component
                 // The event comes from the engine that the control listens to.
                 Player? listed = _engine!.StrategicMap.Players.GetPlayers(e.PlayerIndex);
                 // A player of the map ends the turn.
-                TurnEnded(e.PlayerIndex, Automatic: !listed!.SingleProcessCycle);
+                TurnEnded(e.PlayerIndex, automatic: !listed!.SingleProcessCycle);
             }
         }
         catch (Exception error)
@@ -808,7 +808,7 @@ public sealed class MapControl : Component
             // The event comes from the engine that the control listens to.
             if (TargetSelectionChanged is not null && control is not null && (((int)_engine!.StrategicMap.TargetSelection.TargetMode) & 8) != 0)
             {
-                TargetSelectionChanged(control, e.Change);
+                TargetSelectionChanged(control, selectionChange: e.Change);
             }
         }
         catch (Exception error)
@@ -869,11 +869,11 @@ public sealed class MapControl : Component
         }
     }
 
-    public delegate void MapPlayerEvent(sbyte Player);
-    public delegate void MapDayEvent(int Day);
-    public delegate void MapObjectEvent<in TSender>(TSender Obj);
-    public delegate void MapRefEvent<TInfo>(ref readonly TInfo Info);
-    public delegate void MapEndTurnEvent(sbyte Player, bool Automatic);
-    public delegate void MapExecuteLogEvent(EventLog Log, bool Immediate, ExecuteDoneEvent? Done);
-    public delegate void MapTargetEvent(TargetSelectionControl Control, TargetSelectionChange Change);
+    public delegate void MapPlayerEvent(sbyte playerNumber);
+    public delegate void MapDayEvent(int dayNumber);
+    public delegate void MapObjectEvent<in TSender>(TSender sender);
+    public delegate void MapRefEvent<TInfo>(ref readonly TInfo info);
+    public delegate void MapEndTurnEvent(sbyte playerNumber, bool automatic);
+    public delegate void MapExecuteLogEvent(EventLog eventLog, bool immediate, ExecuteDoneEvent? done);
+    public delegate void MapTargetEvent(TargetSelectionControl selectionControl, TargetSelectionChange selectionChange);
 }

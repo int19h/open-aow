@@ -97,7 +97,7 @@ public sealed partial class CombatUnitInfo(UIContext ui) : UIModule(ui)
     }
 
     // AoWTCUnit.pas:152
-    public void UAbilLBMouseDown(MouseButton button, ShiftStates shift, int X, int Y)
+    public void UAbilLBMouseDown(MouseButton button, ShiftStates shift, int x, int y)
     {
         if (UnitAbilityList.Selected > -1)
         {
@@ -124,7 +124,7 @@ public sealed partial class CombatUnitInfo(UIContext ui) : UIModule(ui)
     }
 
     // AoWTCUnit.pas:168
-    public void UAbilLBMouseMove(ShiftStates shift, int X, int Y)
+    public void UAbilLBMouseMove(ShiftStates shift, int x, int y)
     {
         if (UI.General.CombatUnit is not null)
         {
@@ -149,7 +149,7 @@ public sealed partial class CombatUnitInfo(UIContext ui) : UIModule(ui)
     }
 
     // AoWTCUnit.pas:187
-    public void HeroSMapMouseDown(MouseButton button, ShiftStates shift, int X, int Y)
+    public void HeroSMapMouseDown(MouseButton button, ShiftStates shift, int x, int y)
     {
         // The combat unit window is open only while a unit is selected.
         UI.General.SelectedUnit = UI.General.CombatUnit!.Unit.Troop;

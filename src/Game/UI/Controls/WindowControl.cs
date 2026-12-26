@@ -117,7 +117,7 @@ public class WindowControl(Component? owner) : UIComponent(owner)
     [Published]
     public event EventHandler<SurfaceEventArgs>? BackgroundDrawn;
 
-    protected void RaiseDrawBack(LockedSurface surfDesc) => BackgroundDrawn?.Invoke(this, e: new SurfaceEventArgs { Surface = surfDesc });
+    protected void RaiseDrawBack(LockedSurface lockedSurface) => BackgroundDrawn?.Invoke(this, e: new SurfaceEventArgs { Surface = lockedSurface });
 
     [Published]
     public event EventHandler? MouseEntered;
@@ -176,10 +176,10 @@ public class WindowControl(Component? owner) : UIComponent(owner)
         {
             for (int i = Children.Count - 1; i >= 0; i--)
             {
-                UIComponent? c = Children[i];
+                UIComponent? child = Children[i];
                 // No slot of the child list is empty.
-                c!.CheckKeyPress(ref key);
-                if (c.Handled)
+                child!.CheckKeyPress(ref key);
+                if (child.Handled)
                 {
                     Handled = true;
                 }
@@ -205,10 +205,10 @@ public class WindowControl(Component? owner) : UIComponent(owner)
         {
             for (int i = Children.Count - 1; i >= 0; i--)
             {
-                UIComponent? c = Children[i];
+                UIComponent? child = Children[i];
                 // No slot of the child list is empty.
-                c!.CheckKeyDown(ref key, shift);
-                if (c.Handled)
+                child!.CheckKeyDown(ref key, shift);
+                if (child.Handled)
                 {
                     Handled = true;
                 }
@@ -233,16 +233,16 @@ public class WindowControl(Component? owner) : UIComponent(owner)
     {
         Blitting?.Invoke(this, e: new DrawSurfaceEventArgs { Surface = surface, Left = WinLeft, Top = WinTop });
 
-        Rect r = new(0, 0, WinWidth, WinHeight);
+        Rect windowRectangle = new(0, 0, WinWidth, WinHeight);
         if (!Masked)
         {
             // The window draws into its back surface before it copies it, and the caller passes the display's surface.
-            _ = BackSurface!.BlitAreaClipped(surface!, area: r, WinLeft, WinTop);
+            _ = BackSurface!.BlitAreaClipped(surface!, area: windowRectangle, WinLeft, WinTop);
         }
         else
         {
             int color2PixelInfo = PixelFormats.Color2PixelInfo(pixelFormatId: BackSurface!.GetPixelFormatId(), color: MaskColor, palette: null);
-            _ = BackSurface.BlitAreaColorKeyClipped(surface!, area: r, WinLeft, WinTop, colorKey: color2PixelInfo);
+            _ = BackSurface.BlitAreaColorKeyClipped(surface!, area: windowRectangle, WinLeft, WinTop, colorKey: color2PixelInfo);
         }
 
         Blitted?.Invoke(this, e: new DrawSurfaceEventArgs { Surface = surface, Left = WinLeft, Top = WinTop });
@@ -257,13 +257,13 @@ public class WindowControl(Component? owner) : UIComponent(owner)
     {
         for (int i = 0, last = Children.Count - 1; i <= last; i++)
         {
-            UIComponent? c = Children[i];
+            UIComponent? child = Children[i];
             // No slot of the child list is empty.
-            if (sender.RadioIndex == c!.RadioIndex && c != sender && c.Checked)
+            if (sender.RadioIndex == child!.RadioIndex && child != sender && child.Checked)
             {
-                c.Checked = false;
-                c.IsDrawn = false;
-                c.RaiseChange();
+                child.Checked = false;
+                child.IsDrawn = false;
+                child.RaiseChange();
             }
         }
     }

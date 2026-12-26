@@ -165,7 +165,7 @@ public sealed class Scanner(Component owner) : Control(owner)
         {
             if (Valid && Visible)
             {
-                RaisePreDraw(surfDesc: lockedSurface);
+                RaisePreDraw(lockedSurface: lockedSurface);
 
                 ResetSurfaces(lockedSurface.PixelFormatId);
 
@@ -203,26 +203,26 @@ public sealed class Scanner(Component owner) : Control(owner)
                     DrawObjects();
                 }
 
-                Rect r = new(0, 0, WinWidth, WinHeight);
+                Rect sourceRectangle = new(0, 0, WinWidth, WinHeight);
                 surfaceDescription = lockedSurface;
                 Rect rectangle = new(Window.AbsoluteLeft + WinLeft, Window.AbsoluteTop + WinTop, Window.AbsoluteLeft + WinLeft + WinWidth, Window.AbsoluteTop + WinTop + WinHeight);
                 if (surfaceDescription.TryNarrowClip(rectangle))
                 {
                     _ = _mapSurface.Lock(ref lockedSurface);
-                    _ = LockedSurface.BlitSurfaceDescriptionRectangleClipped(lockedSurface, sourceRectangle: r, destination: surfaceDescription, Window.AbsoluteLeft + WinLeft, Window.AbsoluteTop + WinTop);
+                    _ = LockedSurface.BlitSurfaceDescriptionRectangleClipped(lockedSurface, sourceRectangle: sourceRectangle, destination: surfaceDescription, Window.AbsoluteLeft + WinLeft, Window.AbsoluteTop + WinTop);
                     _ = _mapSurface.Unlock();
                     // Draw makes the two surfaces together.
                     _ = _objectSurface!.Lock(ref lockedSurface);
-                    _ = LockedSurface.BlitSpriteClipped16(lockedSurface, sourceRectangle: r, destination: surfaceDescription, Window.AbsoluteLeft + WinLeft, Window.AbsoluteTop + WinTop, colorKey: Color.Lime);
+                    _ = LockedSurface.BlitSpriteClipped16(lockedSurface, sourceRectangle: sourceRectangle, destination: surfaceDescription, Window.AbsoluteLeft + WinLeft, Window.AbsoluteTop + WinTop, colorKey: Color.Lime);
                     _ = _objectSurface.Unlock();
                     if (_mapWidth > 0 && _mapHeight > 0)
                     {
-                        SizedRectangle rectangle2 = new(Window.AbsoluteLeft + WinLeft + (TLeft * WinWidth / _mapWidth), Window.AbsoluteTop + WinTop + (TTop * WinHeight / _mapHeight), _tWidth * WinWidth / _mapWidth, (_tHeight + 2) * WinHeight / _mapHeight);
+                        SizedRectangle viewFrame = new(Window.AbsoluteLeft + WinLeft + (TLeft * WinWidth / _mapWidth), Window.AbsoluteTop + WinTop + (TTop * WinHeight / _mapHeight), _tWidth * WinWidth / _mapWidth, (_tHeight + 2) * WinHeight / _mapHeight);
                         // Validate accepts the control, and picks its style, by the libraries that it has.
-                        _imageLibraryFrame!.DrawFrame(_imageLibraryIndexFrame, area: rectangle2, lockedSurface: ref surfaceDescription);
+                        _imageLibraryFrame!.DrawFrame(_imageLibraryIndexFrame, area: viewFrame, lockedSurface: ref surfaceDescription);
                     }
 
-                    RaiseDraw(surfDesc: surfaceDescription);
+                    RaiseDraw(lockedSurface: surfaceDescription);
                 }
             }
         }
@@ -256,32 +256,32 @@ public sealed class Scanner(Component owner) : Control(owner)
     }
 
     // Scanner.pas:452
-    public override void CheckMouseUp(MouseButton button, ShiftStates shift, int X, int Y)
+    public override void CheckMouseUp(MouseButton button, ShiftStates shift, int x, int y)
     {
         Handled = false;
-        if (X > Window.AbsoluteLeft + WinLeft - 1 && X < Window.AbsoluteLeft + WinLeft + WinWidth && Y > Window.AbsoluteTop + WinTop - 1 && Y < Window.AbsoluteTop + WinTop + WinHeight)
+        if (x > Window.AbsoluteLeft + WinLeft - 1 && x < Window.AbsoluteLeft + WinLeft + WinWidth && y > Window.AbsoluteTop + WinTop - 1 && y < Window.AbsoluteTop + WinTop + WinHeight)
         {
             Handled = true;
-            RaiseMouseUp(button, shift, X, Y);
+            RaiseMouseUp(button, shift, x, y);
         }
 
         IsMouseDown = false;
     }
 
     // Scanner.pas:455
-    public override void CheckMouseMove(ShiftStates shift, int X, int Y)
+    public override void CheckMouseMove(ShiftStates shift, int x, int y)
     {
-        base.CheckMouseMove(shift, X, Y);
+        base.CheckMouseMove(shift, x, y);
         Handled = false;
-        if (X >= Window.AbsoluteLeft + WinLeft && X <= Window.AbsoluteLeft + WinLeft + WinWidth - 1 && Y >= Window.AbsoluteTop + WinTop && Y <= Window.AbsoluteTop + WinTop + WinHeight - 1)
+        if (x >= Window.AbsoluteLeft + WinLeft && x <= Window.AbsoluteLeft + WinLeft + WinWidth - 1 && y >= Window.AbsoluteTop + WinTop && y <= Window.AbsoluteTop + WinTop + WinHeight - 1)
         {
             Handled = true;
             if (IsMouseDown)
             {
                 int oldLeft = TLeft;
                 int oldTop = TTop;
-                int mapX = (X - Window.AbsoluteLeft - WinLeft) * _mapWidth / WinWidth;
-                int mapY = (Y - Window.AbsoluteTop - WinTop) * _mapHeight / _drawableHeight;
+                int mapX = (x - Window.AbsoluteLeft - WinLeft) * _mapWidth / WinWidth;
+                int mapY = (y - Window.AbsoluteTop - WinTop) * _mapHeight / _drawableHeight;
                 TLeft = mapX - (_tWidth / 2);
                 TTop = mapY - (_tHeight / 2);
                 if (TTop != oldTop || TLeft != oldLeft)
@@ -291,7 +291,7 @@ public sealed class Scanner(Component owner) : Control(owner)
                 }
             }
 
-            RaiseMouseMove(shift, X, Y);
+            RaiseMouseMove(shift, x, y);
         }
     }
 
@@ -393,22 +393,22 @@ public sealed class Scanner(Component owner) : Control(owner)
     }
 
     // Scanner.pas:217
-    public int GetTerrain(int X, int Y)
+    public int GetTerrain(int x, int y)
     {
         return _engine.StrategicMap.CombatMap is not null
-            ? Level.GetField(X + 8, Y + 6).TerrainNumber.TruncateToByte() : Level.GetField(X + 6, Y + 6).TerrainNumber.TruncateToByte();
+            ? Level.GetField(x + 8, y + 6).TerrainNumber.TruncateToByte() : Level.GetField(x + 6, y + 6).TerrainNumber.TruncateToByte();
     }
 
     // Scanner.pas:223
-    public void SetTerrain(int X, int Y, int value)
+    public void SetTerrain(int x, int y, int value)
     {
     }
 
     // Scanner.pas:226
-    public int GetOverlay(int X, int Y)
+    public int GetOverlay(int x, int y)
     {
         return _engine.StrategicMap.CombatMap is not null
-            ? Level.GetField(X + 8, Y + 6).GetDecorationType() switch
+            ? Level.GetField(x + 8, y + 6).GetDecorationType() switch
             {
                 1 or 2 or 3 or 9 => 1,
                 4 or 5 => 9,
@@ -416,22 +416,22 @@ public sealed class Scanner(Component owner) : Control(owner)
                 10 => 3,
                 11 or 12 => 6,
                 13 => 2,
-                _ => Level.GetField(X + 8, Y + 6).OverlayType.ToOriginal(),
+                _ => Level.GetField(x + 8, y + 6).OverlayType.ToOriginal(),
             }
-            : Level.GetField(X + 6, Y + 6).OverlayType.ToOriginal();
+            : Level.GetField(x + 6, y + 6).OverlayType.ToOriginal();
     }
 
     // Scanner.pas:243
-    public void SetOverlay(int X, int Y, int value)
+    public void SetOverlay(int x, int y, int value)
     {
     }
 
     // Scanner.pas:246
-    public int GetExplored(int X, int Y)
+    public int GetExplored(int x, int y)
     {
-        _ = Level.GetField(_engine.StrategicMap.CombatMap is not null ? X + 8 : X + 6, Y + 6);
+        _ = Level.GetField(_engine.StrategicMap.CombatMap is not null ? x + 8 : x + 6, y + 6);
 
-        MapField field = _engine.StrategicMap.CombatMap is not null ? Level.GetField(X + 8, Y + 6) : Level.GetField(X + 6, Y + 6);
+        MapField field = _engine.StrategicMap.CombatMap is not null ? Level.GetField(x + 8, y + 6) : Level.GetField(x + 6, y + 6);
 
         // Validate accepts the scanner only with a map.
         return _map!.ExplorationEnabled
@@ -440,23 +440,23 @@ public sealed class Scanner(Component owner) : Control(owner)
     }
 
     // Scanner.pas:277
-    public void SetExplored(int X, int Y, int value)
+    public void SetExplored(int x, int y, int value)
     {
     }
 
     // Scanner.pas:280
-    public int GetObject(int X, int Y)
+    public int GetObject(int x, int y)
     {
         return _engine.StrategicMap.CombatMap is not null
-            ? Level.GetField(X + 8, Y + 6).GetScannerIcon()
-            : Level.GetField(X + 6, Y + 6).GetScannerIcon();
+            ? Level.GetField(x + 8, y + 6).GetScannerIcon()
+            : Level.GetField(x + 6, y + 6).GetScannerIcon();
     }
 
     // Scanner.pas:287
     public int ObjectSize => 1;
 
     // Scanner.pas:292
-    public void SetObjectSize(int X, int Y, int value)
+    public void SetObjectSize(int x, int y, int value)
     {
     }
 
@@ -566,42 +566,42 @@ public sealed class Scanner(Component owner) : Control(owner)
     }
 
     // Scanner.pas:440
-    public void DrawMap(int X, int Y, int width, int height)
+    public void DrawMap(int x, int y, int width, int height)
     {
         LockedSurface lockedSurface = default;
         try
         {
             if (Valid && _mapSurface is not null && Visible)
             {
-                if (X < 0)
+                if (x < 0)
                 {
-                    width += X;
-                    X = 0;
+                    width += x;
+                    x = 0;
                 }
 
-                if (Y < 0)
+                if (y < 0)
                 {
-                    height += Y;
-                    Y = 0;
+                    height += y;
+                    y = 0;
                 }
 
-                int yOffset = X == X / 2 * 2 ? 0 : _halfRowInset;
+                int yOffset = x == x / 2 * 2 ? 0 : _halfRowInset;
 
                 if (_mapSurface.Lock(ref lockedSurface) >= 0)
                 {
-                    if (_mapWidth < width + X)
+                    if (_mapWidth < width + x)
                     {
-                        width = _mapWidth - X;
+                        width = _mapWidth - x;
                     }
 
-                    if (_mapHeight < Y + height)
+                    if (_mapHeight < y + height)
                     {
-                        height = _mapHeight - Y;
+                        height = _mapHeight - y;
                     }
 
-                    for (int mapX = X; mapX <= width + X - 1; mapX++)
+                    for (int mapX = x; mapX <= width + x - 1; mapX++)
                     {
-                        for (int mapY = Y; mapY <= Y + height - 1; mapY++)
+                        for (int mapY = y; mapY <= y + height - 1; mapY++)
                         {
                             Rect rectangle = new(WinWidth * mapX / _mapWidth, (_drawableHeight * mapY / _mapHeight) + yOffset, (mapX + 1) * WinWidth / _mapWidth, ((mapY + 1) * _drawableHeight / _mapHeight) + yOffset);
                             lockedSurface.ClipRectangle = rectangle;
