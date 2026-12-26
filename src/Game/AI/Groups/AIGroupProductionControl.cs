@@ -1,6 +1,5 @@
 // Translated from AoWE.pas.
 
-using System.Diagnostics.CodeAnalysis;
 using Aow.Engine.Nodes;
 
 using Aow.Game.Combat;
@@ -25,16 +24,9 @@ public class AIGroupProductionControl : AIGroupTask
     // AIGroup.pas:2440
     public AIGroupProductionControl(CustomNode? owner) : base(owner)
     {
-        try
-        {
-            Productions = new AIGroupUnitProductionList(null) { Holder = CreationHolder() };
-            _producibleUnits = new AIGroupUnitProductionList(null) { Holder = CreationHolder() };
-        }
-        catch
-        {
-            RefCountedInitialization.ReleaseOnFailure(this);
-            throw;
-        }
+        Productions = new AIGroupUnitProductionList(null) { Holder = CreationHolder() };
+        _producibleUnits = new AIGroupUnitProductionList(null) { Holder = CreationHolder(), OtherList = Productions };
+        Productions.OtherList = _producibleUnits;
     }
 
     // Activate sets it before the task runs.
@@ -48,14 +40,9 @@ public class AIGroupProductionControl : AIGroupTask
     private int _goldUpkeep;
     private int _manaUpkeep;
 
-    // The constructor makes it. Only a disposed control has none, and a reader that asks for that state reads the
-    // nullable twin.
-    [AllowNull]
-    public AIGroupUnitProductionList Productions { get; private set; }
-    public AIGroupUnitProductionList? ProductionsOrNull => Productions;
+    public AIGroupUnitProductionList Productions { get; }
 
-    // The constructor makes it, and only Dispose drops it, so the readers below read on.
-    private AIGroupUnitProductionList? _producibleUnits;
+    private readonly AIGroupUnitProductionList _producibleUnits;
     private readonly int[] _remainingStrengths = new int[10];
     private int _remainingStrength;
 
@@ -76,15 +63,12 @@ public class AIGroupProductionControl : AIGroupTask
     private int _movesMin;
     private float _pathStrengthFactor;
 
-    // AIGroup.pas:2447
+    // AIGroup.pas:2447. Each list discards the prototypes of its productions.
     public override void Dispose()
     {
-        // A task whose constructor threw is released half built, so this test is live.
         TeardownSequence teardown = new();
-        teardown.Step("productions", step: () => ProductionsOrNull?.Dispose());
-        Productions = null;
-        teardown.Step("producible units", step: () => _producibleUnits?.Dispose());
-        _producibleUnits = null;
+        teardown.Step("productions", step: Productions.Dispose);
+        teardown.Step("producible units", step: _producibleUnits.Dispose);
         teardown.Step("production control", step: base.Dispose);
         teardown.Finish();
     }
@@ -120,16 +104,16 @@ public class AIGroupProductionControl : AIGroupTask
                     while (!Complete && !finished)
                     {
                         UpdateProducibleUnits();
-                        if (_producibleUnits!.Count != 0)
+                        if (_producibleUnits.Count != 0)
                         {
                             int index = 0;
                             while (true)
                             {
-                                bool isNearBest = _producibleUnits!.Count > index + 1;
+                                bool isNearBest = _producibleUnits.Count > index + 1;
                                 if (isNearBest)
                                 {
-                                    AIGroupUnitProduction production = _producibleUnits!.GetUnitProductions(index + 1);
-                                    AIGroupUnitProduction bestProduction = _producibleUnits!.GetUnitProductions(0);
+                                    AIGroupUnitProduction production = _producibleUnits.GetUnitProductions(index + 1);
+                                    AIGroupUnitProduction bestProduction = _producibleUnits.GetUnitProductions(0);
                                     isNearBest = production.Priority > bestProduction.Priority - _priorityRange;
                                 }
 
@@ -142,7 +126,7 @@ public class AIGroupProductionControl : AIGroupTask
                             }
 
                             index = GetEngine().StrategicMap.Random(ProductionCandidateDrawCount(index));
-                            AddProduction(_producibleUnits!.GetUnitProductions(index));
+                            AddProduction(_producibleUnits.GetUnitProductions(index));
                             if (!_multiple)
                             {
                                 finished = true;
@@ -165,28 +149,24 @@ public class AIGroupProductionControl : AIGroupTask
                 {
                     for (int i = 0, last = _control.Group.Productions.Count - 1; i <= last; i++)
                     {
-                        AIGroupUnitProduction production = RefCountedInitialization.Run(
-                            () => new AIGroupUnitProduction(null),
-                            initialize: built => built.Holder = CreationHolder());
-                        RefCountedInitialization.HandOffAndRelease(production, handOff: () =>
+                        // The unit is the one in production and no prototype, so an entry that joins no list needs no end.
+                        AIGroupUnitProduction production = new(null) { Holder = CreationHolder() };
+                        production.SetU(_control.Group.Productions.GetProductions(i).Control.Settings.Unit);
+                        if (production.Unit is not null)
                         {
-                            production.SetU(_control.Group.Productions.GetProductions(i).Control.Settings.Unit);
-                            if (production.Unit is not null)
+                            production.Gold = 0;
+                            production.Mana = 0;
+                            production.GoldUpkeep = 0;
+                            production.ManaUpkeep = 0;
+                            AIGroupProduction groupProduction = _control.Group.Productions.GetProductions(i);
+                            production.ProductionLocation = _control.ProductionLocations.FindPC(groupProduction.Control);
+                            production.Priority = 0;
+                            production.Research = false;
+                            if (production.ProductionLocation is not null)
                             {
-                                production.Gold = 0;
-                                production.Mana = 0;
-                                production.GoldUpkeep = 0;
-                                production.ManaUpkeep = 0;
-                                AIGroupProduction groupProduction = _control.Group.Productions.GetProductions(i);
-                                production.SetProductionLocation(_control.ProductionLocations.FindPC(groupProduction.Control));
-                                production.Priority = 0;
-                                production.Research = false;
-                                if (production.ProductionLocation is not null)
-                                {
-                                    AddProduction(production);
-                                }
+                                AddProduction(production);
                             }
-                        });
+                        }
                     }
 
                     Done();
@@ -467,22 +447,17 @@ public class AIGroupProductionControl : AIGroupTask
                                 newUnit.MarkProductionPrototype();
                                 UnitProduction? acceptedProduction = location.ProductionControl.UnitProductions.GetItem(i);
                                 newUnit.SetUnitResource(GetEngine().GamePack.UnitResources.GetUnitResource(acceptedProduction.UnitIndex));
-                                production = RefCountedInitialization.Run(
-                                    () => new AIGroupUnitProduction(null),
-                                    initialize: built =>
-                                    {
-                                        built.Holder = CreationHolder();
-                                        built.SetU(newUnit);
-                                        built.Gold = location.ProductionControl.UnitProductionGold(i);
-                                        built.Mana = location.ProductionControl.UnitProductionMana(i);
-                                        built.GoldUpkeep = location.ProductionControl.UnitProductionGoldUpkeep(i);
-                                        built.ManaUpkeep = location.ProductionControl.UnitProductionManaUpkeep(i);
-                                        built.SetProductionLocation(location);
-                                        built.Priority = (_movePointPriority * location.MovePoints) + priority;
-                                        built.Research = false;
-                                        built.ProductionTime = location.ProductionControl.UnitProductionTime(i);
-                                    });
-                                RefCountedInitialization.HandOffAndRelease(production, handOff: () => _ = _producibleUnits!.AddChild(production));
+                                production = new AIGroupUnitProduction(null) { Holder = CreationHolder() };
+                                production.SetU(newUnit);
+                                production.Gold = location.ProductionControl.UnitProductionGold(i);
+                                production.Mana = location.ProductionControl.UnitProductionMana(i);
+                                production.GoldUpkeep = location.ProductionControl.UnitProductionGoldUpkeep(i);
+                                production.ManaUpkeep = location.ProductionControl.UnitProductionManaUpkeep(i);
+                                production.ProductionLocation = location;
+                                production.Priority = (_movePointPriority * location.MovePoints) + priority;
+                                production.Research = false;
+                                production.ProductionTime = location.ProductionControl.UnitProductionTime(i);
+                                _ = _producibleUnits.AddChild(production);
                                 result = true;
                             }
                         }
@@ -504,21 +479,16 @@ public class AIGroupProductionControl : AIGroupTask
                                     newUnit.MarkProductionPrototype();
                                     UnitProduction? acceptedProduction = location.ProductionControl.UnitProductions.GetItem(i);
                                     newUnit.SetUnitResource(GetEngine().GamePack.UnitResources.GetUnitResource(acceptedProduction.UnitIndex));
-                                    production = RefCountedInitialization.Run(
-                                        () => new AIGroupUnitProduction(null),
-                                        initialize: built =>
-                                        {
-                                            built.Holder = CreationHolder();
-                                            built.SetU(newUnit);
-                                            built.Gold = location.ProductionControl.UnitResearchGold(i);
-                                            built.Mana = location.ProductionControl.UnitResearchMana(i);
-                                            built.GoldUpkeep = location.ProductionControl.UnitProductionGoldUpkeep(i);
-                                            built.ManaUpkeep = location.ProductionControl.UnitProductionManaUpkeep(i);
-                                            built.SetProductionLocation(location);
-                                            built.Priority = (_movePointPriority * location.MovePoints) + priority + _researchPriority;
-                                            built.Research = true;
-                                        });
-                                    RefCountedInitialization.HandOffAndRelease(production, handOff: () => _ = _producibleUnits!.AddChild(production));
+                                    production = new AIGroupUnitProduction(null) { Holder = CreationHolder() };
+                                    production.SetU(newUnit);
+                                    production.Gold = location.ProductionControl.UnitResearchGold(i);
+                                    production.Mana = location.ProductionControl.UnitResearchMana(i);
+                                    production.GoldUpkeep = location.ProductionControl.UnitProductionGoldUpkeep(i);
+                                    production.ManaUpkeep = location.ProductionControl.UnitProductionManaUpkeep(i);
+                                    production.ProductionLocation = location;
+                                    production.Priority = (_movePointPriority * location.MovePoints) + priority + _researchPriority;
+                                    production.Research = true;
+                                    _ = _producibleUnits.AddChild(production);
                                     result = true;
                                 }
                             }
@@ -539,7 +509,7 @@ public class AIGroupProductionControl : AIGroupTask
     // AIGroup.pas:2761
     public void UpdateProducibleUnits()
     {
-        _producibleUnits!.Clear();
+        _producibleUnits.Clear();
         for (int i = 0, last = _control.ProductionLocations.Count - 1; i <= last; i++)
         {
             if (ValidProductionLocation(_control.ProductionLocations.GetProductionLocation(i)))
@@ -548,7 +518,7 @@ public class AIGroupProductionControl : AIGroupTask
             }
         }
 
-        _producibleUnits!.SortChildren<AIGroupUnitProduction>(CompareProducibleUnits);
+        _producibleUnits.SortChildren<AIGroupUnitProduction>(CompareProducibleUnits);
     }
 
     private static int CompareProducibleUnits(AIGroupUnitProduction firstProduction, AIGroupUnitProduction secondProduction) => secondProduction.Priority - firstProduction.Priority;

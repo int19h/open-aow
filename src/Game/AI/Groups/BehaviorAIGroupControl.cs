@@ -1,6 +1,5 @@
 // Translated from BehaviorAG.pas.
 using Aow.Engine.Nodes;
-using Aow.Game.Combat;
 
 namespace Aow.Game.AI.Groups;
 
@@ -12,15 +11,11 @@ public class BehaviorAIGroupControl : AIGroupControl
     // BehaviorAG.pas:150
     public override void Dispose()
     {
-        _ = TargetSelector.Release();
+        TargetSelector.Dispose();
         base.Dispose();
     }
 
     // BehaviorAG.pas:144
     public BehaviorAIGroupControl(CustomNode? owner) : base(owner)
-    {
-        TargetSelector = RefCountedInitialization.Run(
-            () => new AIGroupTargetSelector(null),
-            initialize: built => built.Holder = CreationHolder());
-    }
+        => TargetSelector = new AIGroupTargetSelector(null) { Holder = CreationHolder() };
 }

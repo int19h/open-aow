@@ -1327,11 +1327,11 @@ A built combat action is executed inside `HandOffAndRelease`, and the lookup of 
 
 **Original.** `AttachToEngineAfterChildren` calls `Activate` and then `ValidateEmpty` (`AIGroup.PAS` 515, the port at `AIGroup.cs`). `ValidateEmpty` sets `Empty` and calls `Release` when the group has no units and no transporter. `Release` drops the reference count to 0 and disposes the group. A reload therefore drops an empty group that continuous play still holds.
 
-**Port.** While the engine is loading a map and the emulation switch is off, the attach skips `ValidateEmpty`. The `Empty` flag stays unset and the reference count stays 1. A later `AddUnit` does not add a second reference. An attach with the load bit clear still validates, and so does an attach under the emulation switch. `AddUnit`, `DeleteUnit`, `Army.SetBehavior` and `AIGroupManager.CreateGroup` are unchanged.
+**Port.** While the engine is loading a map and the emulation switch is off, the attach skips `ValidateEmpty`. The `Empty` flag stays unset and the group stays in play. The port has no reference count for a group (issue 334). An empty group leaves play in `ValidateEmpty`, or at the end of the last `AIGroupHold` when some work holds it. An attach with the load bit clear still validates, and so does an attach under the emulation switch. `AddUnit`, `DeleteUnit`, `Army.SetBehavior` and `AIGroupManager.CreateGroup` are unchanged.
 
 | layer | handling |
 |---|---|
-| product tests | `EmptyAIGroupLoadTests` pins the kept group on a load, the release under the switch, the release in play, the reference count after a later `AddUnit`, and the release when `DeleteUnit` empties the group after the load |
+| product tests | `EmptyAIGroupLoadTests` pins the kept group on a load, its end under the switch, its end in play, the group that stays after a later `AddUnit`, and its end when `DeleteUnit` empties the group after the load. `AIGroupHoldTests` pins the holds |
 | oracle, scenarios, frames | emulated. The hosts start with the switch, so a load still releases an empty group |
 | persistence | unaffected. The save already writes the group. This path changes the load attach only |
 
@@ -3138,6 +3138,18 @@ The counter of the enchantments of the world (`TGlobalMagicControl`, `Spells.PAS
 | product tests | `IdCounter674Tests` covers a unit that takes the place of a dead one, a stored counter below the id of a loaded unit, and a map without a counter of enchantments, each with the switch on and off. |
 | oracle, scenarios, frames | the old rule stays behind `GateSwitches.EmulateOriginalBugs`, so every run against the original keeps its ids |
 | persistence | an original without the counter keeps that fact in `$original.$absent`. Its export is unchanged |
+
+## 290. A loaded group with the empty mark leaves play (issue 334)
+
+**Original.** A group that loses its last unit gets the mark `Empty` and gives up its first reference. It leaves play when the last work with it ends (`AIGroup.pas` 94 and 321). A save does not store the mark, and a load starts the reference count at 1. The port stores the mark in its own format (section 68). A group that was empty and still held at the save came back with the mark and with a reference that nothing gave up, so it stayed in play for good.
+
+**Port.** A group has no reference count. A loaded group with the mark leaves play when its next `AIGroupHold` ends, as it does without a save in between. A unit that joins the group before that clears the mark, and the group stays.
+
+| layer | handling |
+|---|---|
+| product tests | `EmptyAIGroupLoadTests.ALoadedGroupWithTheEmptyMarkLeavesWhenItsNextHoldEnds` writes and reads such a group, with and without a new unit |
+| oracle, scenarios, frames | unaffected. Under the emulation switch a save omits the mark and a load skips it |
+| persistence | unaffected. The stored members stay the same |
 
 ## 200. Damaged files get a bounded refusal (issue 671)
 

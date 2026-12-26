@@ -992,9 +992,10 @@
             "AIGroup.Transporter": null,
             "AIGroup.TransporterId": -1,
             "AIGroup._hasPendingStatus": false,
+            "AIGroup._holdCount": 0,
+            "AIGroup._isEnding": false,
             "AIGroup._pendingStatus": 0,
             "AIGroup._pendingUnitOrder": null,
-            "AIGroup._refCount": 1,
             "EngineObject.ConstructionHolder": null,
             "EngineObject._owner": null,
             "ObservableNode.CollectionChanged": null,
@@ -1059,9 +1060,10 @@
             "AIGroup.Transporter": null,
             "AIGroup.TransporterId": -1,
             "AIGroup._hasPendingStatus": false,
+            "AIGroup._holdCount": 0,
+            "AIGroup._isEnding": false,
             "AIGroup._pendingStatus": 0,
             "AIGroup._pendingUnitOrder": null,
-            "AIGroup._refCount": 1,
             "EngineObject.ConstructionHolder": null,
             "EngineObject._owner": "$owner",
             "ObservableNode.CollectionChanged": null,
@@ -1104,9 +1106,10 @@
               "AIGroup.Transporter": null,
               "AIGroup.TransporterId": 0,
               "AIGroup._hasPendingStatus": false,
+              "AIGroup._holdCount": 0,
+              "AIGroup._isEnding": false,
               "AIGroup._pendingStatus": 0,
               "AIGroup._pendingUnitOrder": null,
-              "AIGroup._refCount": 0,
               "EngineObject.ConstructionHolder": null,
               "EngineObject._owner": "$owner",
               "ObservableNode.CollectionChanged": null,
@@ -1520,6 +1523,7 @@
             },
             "AIGroupControl.RecruitmentGroups": {
               "$type": "Aow.Game.AI.AIRecruitmentGroupList",
+              "AIRecruitmentGroupList._holds": [],
               "EngineObject.ConstructionHolder": null,
               "EngineObject._owner": null,
               "OwningNode._children": {
@@ -1544,8 +1548,10 @@
             },
             "AIGroupControl._aiGroupTask": null,
             "AIGroupControl._failedMoveCount": 0,
+            "AIGroupControl._groupHold": null,
             "AIGroupControl._immunityTypes": 0,
             "AIGroupControl._movePointsAtFailedMove": null,
+            "AIGroupControl._ownedTask": null,
             "AIGroupControl._processCycles": 0,
             "AIGroupControl._status": 0,
             "AIGroupControl._strength": [
@@ -1565,7 +1571,6 @@
           }
         }
       },
-      "destroy:System.NullReferenceException:Object reference not set to an instance of an object.",
       "owner:0"
     ]
   },
@@ -1967,6 +1972,7 @@
             },
             "AIGroupControl.RecruitmentGroups": {
               "$type": "Aow.Game.AI.AIRecruitmentGroupList",
+              "AIRecruitmentGroupList._holds": [],
               "EngineObject.ConstructionHolder": null,
               "EngineObject._owner": null,
               "OwningNode._children": {
@@ -1991,8 +1997,10 @@
             },
             "AIGroupControl._aiGroupTask": null,
             "AIGroupControl._failedMoveCount": 0,
+            "AIGroupControl._groupHold": null,
             "AIGroupControl._immunityTypes": 0,
             "AIGroupControl._movePointsAtFailedMove": null,
+            "AIGroupControl._ownedTask": null,
             "AIGroupControl._processCycles": 0,
             "AIGroupControl._status": 0,
             "AIGroupControl._strength": [
@@ -2012,8 +2020,7 @@
           }
         }
       },
-      "destroy:System.NullReferenceException:Object reference not set to an instance of an object.",
-      "owner:1",
+      "owner:0",
       {
         "$jsonText": [
           {
@@ -2328,8 +2335,10 @@
               "AIGroupControl.Targets": null,
               "AIGroupControl._aiGroupTask": null,
               "AIGroupControl._failedMoveCount": 0,
+              "AIGroupControl._groupHold": null,
               "AIGroupControl._immunityTypes": 0,
               "AIGroupControl._movePointsAtFailedMove": null,
+              "AIGroupControl._ownedTask": null,
               "AIGroupControl._processCycles": 0,
               "AIGroupControl._status": 0,
               "AIGroupControl._strength": [
@@ -2369,10 +2378,10 @@
           "$jsonText": {
             "$type": "Aow.Game.AI.Groups.AIGroupTask",
             "AIGroupTask.GroupControl": null,
+            "AIGroupTask.IsDisposed": false,
             "AIGroupTask.State": -1,
             "AIGroupTask.Status": 0,
             "AIGroupTask._processCycles": 0,
-            "AIGroupTask._refCount": 1,
             "EngineObject.ConstructionHolder": null,
             "EngineObject._owner": null
           }
@@ -2398,10 +2407,10 @@
           "$jsonText": {
             "$type": "Aow.Game.AI.Groups.AIGroupTask",
             "AIGroupTask.GroupControl": null,
+            "AIGroupTask.IsDisposed": false,
             "AIGroupTask.State": -1,
             "AIGroupTask.Status": 0,
             "AIGroupTask._processCycles": 0,
-            "AIGroupTask._refCount": 1,
             "EngineObject.ConstructionHolder": null,
             "EngineObject._owner": "$owner"
           }
@@ -2414,10 +2423,10 @@
             "$jsonText": {
               "$type": "Aow.Game.AI.Groups.AIGroupTask",
               "AIGroupTask.GroupControl": null,
+              "AIGroupTask.IsDisposed": false,
               "AIGroupTask.State": -1,
               "AIGroupTask.Status": 0,
               "AIGroupTask._processCycles": 0,
-              "AIGroupTask._refCount": 1,
               "EngineObject.ConstructionHolder": null,
               "EngineObject._owner": "$owner"
             }

@@ -266,7 +266,6 @@ public sealed class HeldLock623Tests
     {
         using NetworkWorld world = new(PlayMode.Turn, seatedPlayer: PlayerId.Player1);
         ProbeGroup group = new(null) { Holder = EngineFixture.Engine, IsFailing = true, Player = PlayerId.Player2 };
-        _ = group.AddRef();
         AIPlayerAction action = isLoop
             ? new GroupControlLoopAIPlayerAction(null) { Holder = EngineFixture.Engine }
             : new GroupControlAIPlayerAction(null) { Holder = EngineFixture.Engine };
@@ -290,7 +289,7 @@ public sealed class HeldLock623Tests
         deactivate();
         Assert.Equal([1, 1, 1], group.DisposeCounts);
         action.Dispose();
-        _ = group.Release();
+        group.Dispose();
     }
 
     [Fact]
@@ -457,9 +456,7 @@ public sealed class HeldLock623Tests
 
         public override AIGroupControl CreateGroupControl()
         {
-            ProbeGroupControl control = new(this) { Holder = EngineFixture.Engine };
-            _ = AddRef();
-            control.Group = this;
+            ProbeGroupControl control = new(this) { Holder = EngineFixture.Engine, Group = this };
             _controls.Add(control);
             return control;
         }

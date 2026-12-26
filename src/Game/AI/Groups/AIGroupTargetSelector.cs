@@ -25,25 +25,11 @@ public class AIGroupTargetSelector : AIGroupTask
     // AIGroup.pas:3041
     public AIGroupTargetSelector(CustomNode? owner) : base(owner)
     {
-        try
-        {
-            _recruitment = RefCountedInitialization.Run(
-                () => new AIGroupRecruitControl(null),
-                initialize: built => built.Holder = CreationHolder());
-            _production = RefCountedInitialization.Run(
-                () => new AIGroupProductionControl(null),
-                initialize: built => built.Holder = CreationHolder());
-            _cooperation = RefCountedInitialization.Run(
-                () => new AIGroupCooperationControl(null),
-                initialize: built => built.Holder = CreationHolder());
-            Priorities = new PrioritySettings();
-            _spareUnits = new UnitUserList(null) { Holder = CreationHolder() };
-        }
-        catch
-        {
-            RefCountedInitialization.ReleaseOnFailure(this);
-            throw;
-        }
+        _recruitment = new AIGroupRecruitControl(null) { Holder = CreationHolder() };
+        _production = new AIGroupProductionControl(null) { Holder = CreationHolder() };
+        _cooperation = new AIGroupCooperationControl(null) { Holder = CreationHolder() };
+        Priorities = new PrioritySettings();
+        _spareUnits = new UnitUserList(null) { Holder = CreationHolder() };
     }
 
     public AIGroupTargetingStatus TargetStatus { get; private set; }
@@ -88,11 +74,10 @@ public class AIGroupTargetSelector : AIGroupTask
     public override void Dispose()
     {
         DeactivatePlugin();
-        _ = _recruitment.Release();
-        _ = _production.Release();
-        _ = _cooperation.Release();
-        // A task whose constructor threw is released half built, so this test is live.
-        _spareUnits?.Dispose();
+        _recruitment.Dispose();
+        _production.Dispose();
+        _cooperation.Dispose();
+        _spareUnits.Dispose();
         base.Dispose();
     }
 
@@ -680,11 +665,8 @@ public class AIGroupTargetSelector : AIGroupTask
                             AIGroup group = GroupControl.Group;
                             GroupBehavior behavior = group.GroupClass.Behavior;
                             AIGroup aiGroup = GetEngine().StrategicMap.AIGroupManager.CreateGroup(group.Player, relation: group.IndependentRelation, behavior);
-                            RefCountedInitialization.HandOffAndRelease(aiGroup, handOff: () =>
-                            {
-                                _ = aiGroup.AddUnits(required.Units);
-                                _ = aiGroup.SetupTarget(_nextTarget, targetType: AIGroupTargetStatus.Execute, mode: 0);
-                            });
+                            _ = aiGroup.AddUnits(required.Units);
+                            _ = aiGroup.SetupTarget(_nextTarget, targetType: AIGroupTargetStatus.Execute, mode: 0);
                             _spareUnits.Clear();
                             _ = _spareUnits.AddUnits(optional.Units);
                             if (_spareUnits.Count == 0)
@@ -840,17 +822,12 @@ public class AIGroupTargetSelector : AIGroupTask
     public void ActivatePlugin(AIGroupTask aiGroupTask)
     {
         DeactivatePlugin();
-        _ = aiGroupTask.AddRef();
         _aiGroupTask = aiGroupTask;
         _ = _aiGroupTask.Activate(GroupControl);
     }
 
-    // AIGroup.pas:3181
-    public void DeactivatePlugin()
-    {
-        _ = (_aiGroupTask?.Release());
-        _aiGroupTask = null;
-    }
+    // AIGroup.pas:3181. This selector keeps its three tasks in fields and ends them with itself.
+    public void DeactivatePlugin() => _aiGroupTask = null;
 
     // AIGroup.pas:3190
     public int GetTargetSetupPriority(AIGroupControlTarget target)

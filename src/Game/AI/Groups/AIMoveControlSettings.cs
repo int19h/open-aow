@@ -1,6 +1,5 @@
 // Translated from AoWE.pas.
 using Aow.Engine.Nodes;
-using Aow.Game.Combat;
 using Aow.Game.Draw;
 using Aow.Game.Magic.Abilities;
 using Aow.Game.Session;
@@ -11,29 +10,19 @@ using Aow.Rtl.Host;
 
 namespace Aow.Game.AI.Groups;
 
-// references, player, source, destination, move table, completion event, transporter, search
+// player, source, destination, move table, completion event, transporter, search
 // limits, mode, army, selection, cycles, status, cost, path, transport locations
-public class AIMoveControlSettings : EngineObject, IRefCounted
+public class AIMoveControlSettings : EngineObject
 {
     // AIGroup.pas:3841
     public AIMoveControlSettings(CustomNode? owner) : base(owner)
     {
         TransportPath = [];
-        RefCount = 1;
-        try
-        {
-            Clear();
-        }
-        catch
-        {
-            RefCountedInitialization.ReleaseOnFailure(this);
-            throw;
-        }
+        Clear();
     }
 
     public AIMoveControlSettings(CustomNode? owner, NotifyEvent<object>? done) : this(owner) => _done = done;
 
-    public int RefCount { get; private set; }
     public PlayerId? Player { get; private set; } = PlayerId.Independent;
     public MapCoordinate Source { get; private set; }
     public MapCoordinate Destination { get; private set; }
@@ -59,34 +48,6 @@ public class AIMoveControlSettings : EngineObject, IRefCounted
     public MapCoordinate ArrivalPoint { get; internal set; }
     public MapCoordinate TransportSource { get; internal set; }
     public MapCoordinate TransportDestination { get; internal set; }
-
-    // AIGroup.pas:3849
-    public override void Dispose()
-    {
-        // Settings whose constructor threw are released half built, so this test is live.
-        TransportPath?.Dispose();
-        base.Dispose();
-    }
-
-    // AIGroup.pas:3874
-    public override int AddRef()
-    {
-        RefCount += 1;
-        return RefCount;
-    }
-
-    // AIGroup.pas:3880
-    public override int Release()
-    {
-        RefCount -= 1;
-        int result = RefCount;
-        if (RefCount == 0)
-        {
-            Dispose();
-        }
-
-        return result;
-    }
 
     // AIGroup.pas:3855
     public override void Clear()
