@@ -4,7 +4,6 @@ using Aow.Platform.Logging;
 using Aow.Rtl;
 using Aow.Rtl.Host;
 using Microsoft.Extensions.Logging;
-using SDL;
 using static SDL.SDL3;
 
 namespace Aow.Mobile;
@@ -112,6 +111,5 @@ internal static class GameStart
         }
     }
 
-    private static unsafe void ShowError(string text)
-        => _ = SDL_ShowSimpleMessageBox(SDL_MessageBoxFlags.SDL_MESSAGEBOX_ERROR, title: "OpenAoW", message: text, window: null);
+    private static void ShowError(string text) => HostErrorBox.Show(text);
 }

@@ -107,15 +107,18 @@ internal static class Program
 
             // A mode from the command line, the device's included, applies to this run only.
             bool? fullscreen = requestedSize.Fullscreen(requestedMode.Fullscreen);
+            // Set before Create. A file that fails while the engine starts is still told after the host
+            // is gone. The ask clears this once its message has been shown, so a later error does not
+            // show that message again. A tool run returns above and stays silent.
+            playing = true;
             using SdlHost host = SdlHost.ForPlayer(root, userDirectory: single ?? Value(arguments, name: "--user-data"), scale, fullscreen: fullscreen, vsync: arguments.Contains("--no-vsync") ? false : null, loggerFactory: loggerFactory, displayModeForced: fullscreen is not null, minimumImage: (requestedSize.MinimumWidth, requestedSize.MinimumHeight));
             RtlHost.InstallHost(host);
             using MainForm form = MainForm.Create(host.Display, argument: arguments.FirstOrDefault(MainForm.IsSaveName) ?? "", mute: arguments.Contains("--mute"), audioOutput: true, playIntro: true);
             // Create presents the first frame. A game file that did not read is one message, then the title.
-            // A throw from that message still reaches the outer catch, which reads the recorder.
-            playing = true;
             if (ImportScreenText.DesktopDamagedFiles() is { } damaged)
             {
                 LegacyApplication.ShowMessage(damaged);
+                playing = false;
             }
 
             ImportScreenText.WatchLateFiles(root, offerAgain: false);
@@ -135,11 +138,11 @@ internal static class Program
         catch (Exception error)
         {
             HostLog.HostError(loggerFactory.CreateLogger("OpenAoW"), error: error, location: "Program.Main");
-            if (playing && ImportScreenText.DesktopDamagedFiles() is { } damaged)
+            if (ImportScreenText.DesktopOuterMessage(playing) is { } text)
             {
                 try
                 {
-                    LegacyApplication.ShowMessage(damaged);
+                    HostErrorBox.Show(text);
                 }
                 catch (Exception shown)
                 {

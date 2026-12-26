@@ -62,6 +62,13 @@ public static class ImportScreenText
         => GameReadFailures.StartAny ? DamagedFiles() : null;
 
     /// <summary>
+    /// The text of the desktop outer catch, or null when this run is not playing or the start
+    /// recorded no game file. A test calls this and does not open a window.
+    /// </summary>
+    public static string? DesktopOuterMessage(bool playing)
+        => playing ? DesktopDamagedFiles() : null;
+
+    /// <summary>
     /// One late game file, after the host has asked. Pictures and texts name the kind of file.
     /// On a phone the same message says the next start offers the files again.
     /// </summary>

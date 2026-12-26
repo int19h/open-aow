@@ -52,6 +52,9 @@ public static class DrawFault
         }
     }
 
+    /// <summary>Drops the waiting draw text of this frame. A later frame can still report a draw.</summary>
+    public static void DropPending() => Current.DropPending();
+
     internal static void ResetForGame() => Current.ClearKeys();
 
     internal static IDisposable IsolateForTests()
@@ -127,6 +130,17 @@ public static class DrawFault
             string? text = _pending;
             _pending = null;
             return text;
+        }
+
+        public void DropPending()
+        {
+            if (_pending is null)
+            {
+                return;
+            }
+
+            _pending = null;
+            _told = false;
         }
 
         public void ClearKeys()

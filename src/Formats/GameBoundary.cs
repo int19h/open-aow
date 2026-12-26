@@ -169,7 +169,7 @@ public static class GameBoundary
         HostLog.Fallback(RtlHost.Logger, error: error, location: $"preflight of {fileName ?? "an unnamed file"}");
         FormatDiagnostic diagnostic = IsProgramFailure(error)
             ? ProgramReadFailure(fileName, error)
-            : new FormatDiagnostic(Codes.Corrupt, Message: $"The file cannot be decoded: {error.Message}") { File = fileName };
+            : new FormatDiagnostic(Codes.Corrupt, Message: $"The file cannot be decoded: {FormatDiagnostic.WithoutPath(error, fileName: fileName ?? "")}") { File = fileName };
         return new ConversionException(diagnostic);
     }
 
@@ -190,7 +190,7 @@ public static class GameBoundary
 
         return !IsFileDamage(error) && IsProgramFailure(error)
             ? ProgramReadFailure(fileName, error)
-            : new FormatDiagnostic(Codes.Corrupt, Message: $"{operation} did not read the file: {error.Message}") { File = fileName };
+            : new FormatDiagnostic(Codes.Corrupt, Message: $"{operation} did not read the file: {FormatDiagnostic.WithoutPath(error, fileName: fileName ?? "")}") { File = fileName };
     }
 
     /// <summary>True when <paramref name="error"/> is an error of the program, including one wrapped inside another.</summary>

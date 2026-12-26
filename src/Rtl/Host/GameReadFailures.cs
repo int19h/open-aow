@@ -11,11 +11,14 @@ namespace Aow.Rtl.Host;
 /// <see cref="StartAny"/> and <see cref="StartText"/> list entries recorded before <see cref="HandOver"/>.
 /// The failed-start message, the host ask and the outer catch of each host use those.
 /// <see cref="LoadBlameText"/> lists entries recorded since <see cref="BeginLoad"/>, and set files of the
-/// set that is loaded now. A program error of a load uses that text.
+/// set that is loaded now. A program error of a load uses that text. A file already recorded takes the
+/// generation of the present load, so a second failure of the same file is still named.
 /// <see cref="HoldsSetFile"/> is true when a set file of the set loaded now is recorded. The unit check
 /// uses it and shows no box for each missing unit.
-/// After <see cref="HandOver"/>, each new game file is queued once. <see cref="ShowPending"/> tells the
-/// host after the frame. The platform owns the words and the reimport mark.
+/// After <see cref="HandOver"/>, each new game file is queued once. A known name is not queued again.
+/// <see cref="ShowPending"/> tells the host after the frame and returns whether a file was told.
+/// The platform owns the words and the reimport mark.
+/// <see cref="IsPlayerFile"/> reads only the part of the path below <see cref="UseGameFolder"/>.
 /// </remarks>
 public static class GameReadFailures
 {
@@ -46,27 +49,12 @@ public static class GameReadFailures
     /// <summary>Creates the shared list on this flow when the host starts.</summary>
     public static void Open() => _ = StateNow();
 
-    /// <summary>Opens the window of one load. A nested load stays in the same window.</summary>
+    /// <summary>Starts one load. The next call starts another.</summary>
     public static void BeginLoad()
     {
         State state = StateNow();
-        if (state.Depth == 0)
-        {
-            state.Generation++;
-            state.LoadGeneration = state.Generation;
-        }
-
-        state.Depth++;
-    }
-
-    /// <summary>Closes one nested load. The window stays until the next <see cref="BeginLoad"/>.</summary>
-    public static void EndLoad()
-    {
-        State? state = s_state.Value;
-        if (state is not null && state.Depth > 0)
-        {
-            state.Depth--;
-        }
+        state.Generation++;
+        state.LoadGeneration = state.Generation;
     }
 
     public static void Clear()
@@ -76,7 +64,6 @@ public static class GameReadFailures
         state.Pending.Clear();
         state.Generation = 0;
         state.LoadGeneration = 0;
-        state.Depth = 0;
         state.HandedOver = false;
         state.Tell = null;
     }
@@ -85,9 +72,16 @@ public static class GameReadFailures
     public static void ClearSetFiles()
         => StateNow().Entries.RemoveAll(entry => entry.SetFile);
 
+    /// <summary>
+    /// The startup directory. <see cref="IsPlayerFile"/> reads the path below this folder, so a
+    /// folder named User or Save above the game is not a player file.
+    /// </summary>
+    public static void UseGameFolder(string folder)
+        => StateNow().GameFolder = folder.Replace('/', '\\').TrimEnd('\\');
+
     /// <summary>True when <paramref name="fileName"/> is a save, an e-mail file or a player library.</summary>
     public static bool IsPlayerFile(string fileName)
-        => fileName.Split(['\\', '/'], options: StringSplitOptions.RemoveEmptyEntries)
+        => BelowGameFolder(fileName).Split(['\\', '/'], options: StringSplitOptions.RemoveEmptyEntries)
             .Any(part => part.Equals("Save", comparisonType: StringComparison.OrdinalIgnoreCase)
                 || part.Equals("EmailIn", comparisonType: StringComparison.OrdinalIgnoreCase)
                 || part.Equals("EmailOut", comparisonType: StringComparison.OrdinalIgnoreCase)
@@ -101,51 +95,49 @@ public static class GameReadFailures
         State state = StateNow();
         state.Tell = tell;
         state.HandedOver = true;
-        foreach (Failure entry in state.Entries)
-        {
-            entry.Told = true;
-        }
-
         state.Pending.Clear();
     }
 
-    /// <summary>Delivers each queued file once. The frame calls this beside the draw-fault message.</summary>
-    public static void ShowPending()
+    /// <summary>
+    /// Delivers each queued file once. The frame calls this before the draw-fault message.
+    /// Returns whether a file was told.
+    /// </summary>
+    public static bool ShowPending()
     {
         State? state = s_state.Value;
         if (state is null || state.Pending.Count == 0 || state.Tell is null)
         {
-            return;
+            return false;
         }
 
         Failure[] due = [.. state.Pending];
         state.Pending.Clear();
+        bool told = false;
         foreach (Failure entry in due)
         {
-            if (entry.Told)
-            {
-                continue;
-            }
-
-            entry.Told = true;
             try
             {
                 state.Tell(entry.Name);
+                told = true;
             }
             catch (Exception shown)
             {
                 HostLog.HostError(RtlHost.Logger, error: shown, location: "GameReadFailures.ShowPending");
             }
         }
+
+        return told;
     }
 
-    /// <summary>Records <paramref name="fileName"/> once and writes one log line.</summary>
+    /// <summary>Records <paramref name="fileName"/> once and writes one log line. A known name takes the generation of now.</summary>
     public static void Note(string fileName, string reason)
     {
         string name = fileName.Replace('/', '\\');
         State state = StateNow();
-        if (state.Entries.Exists(entry => string.Equals(entry.Name, name, comparisonType: StringComparison.OrdinalIgnoreCase)))
+        Failure? known = state.Entries.Find(entry => string.Equals(entry.Name, name, comparisonType: StringComparison.OrdinalIgnoreCase));
+        if (known is not null)
         {
+            known.Generation = state.Generation;
             return;
         }
 
@@ -175,6 +167,16 @@ public static class GameReadFailures
         }
     }
 
+    private static string BelowGameFolder(string fileName)
+    {
+        string name = fileName.Replace('/', '\\');
+        string folder = s_state.Value?.GameFolder ?? "";
+        bool outside = folder.Length == 0
+            || !name.StartsWith(folder, comparisonType: StringComparison.OrdinalIgnoreCase)
+            || (name.Length != folder.Length && name[folder.Length] != '\\');
+        return outside ? name : name.Length == folder.Length ? "" : name[(folder.Length + 1)..];
+    }
+
     private static bool Blamed(State state, Failure entry)
         => entry.SetFile || (state.LoadGeneration > 0 && entry.Generation >= state.LoadGeneration);
 
@@ -187,13 +189,11 @@ public static class GameReadFailures
     {
         public required string Name { get; init; }
 
-        public required int Generation { get; init; }
+        public required int Generation { get; set; }
 
         public bool SetFile { get; init; }
 
         public bool Start { get; init; }
-
-        public bool Told { get; set; }
     }
 
     private sealed class State
@@ -206,7 +206,7 @@ public static class GameReadFailures
 
         public int LoadGeneration { get; set; }
 
-        public int Depth { get; set; }
+        public string GameFolder { get; set; } = "";
 
         public bool HandedOver { get; set; }
 

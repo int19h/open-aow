@@ -50,7 +50,7 @@ internal static unsafe class Program
         catch (Exception error) when (error is IOException or UnauthorizedAccessException)
         {
             string parent = Path.GetDirectoryName(settingsDirectory) ?? library;
-            _ = SDL_ShowSimpleMessageBox(SDL.SDL_MessageBoxFlags.SDL_MESSAGEBOX_ERROR, title: "OpenAoW", message: $"The game folders cannot be created in {parent}.\n\n{error.Message}", window: null);
+            HostErrorBox.Show($"The game folders cannot be created in {parent}.\n\n{error.Message}");
             return 1;
         }
         _ = SDL_SetHint(SDL_HINT_ORIENTATIONS, value: "LandscapeLeft LandscapeRight");
@@ -78,7 +78,7 @@ internal static unsafe class Program
             // Create presents the first frame. A game file that did not read stops here, before the loop.
             if (ImportScreenText.DamagedStart(gameRoot) is { } damaged)
             {
-                _ = SDL_ShowSimpleMessageBox(SDL.SDL_MessageBoxFlags.SDL_MESSAGEBOX_ERROR, title: "OpenAoW", message: damaged, window: null);
+                HostErrorBox.Show(damaged);
                 return 1;
             }
 
@@ -91,7 +91,7 @@ internal static unsafe class Program
             catch (Exception error)
             {
                 HostLog.HostError(logger, error: error, location: "Ios.RunGame");
-                _ = SDL_ShowSimpleMessageBox(SDL.SDL_MessageBoxFlags.SDL_MESSAGEBOX_ERROR, title: "OpenAoW", message: $"OpenAoW stopped.\n\n{error.Message}", window: null);
+                HostErrorBox.Show($"OpenAoW stopped.\n\n{error.Message}");
                 return 1;
             }
         }
@@ -102,7 +102,7 @@ internal static unsafe class Program
             {
                 try
                 {
-                    _ = SDL_ShowSimpleMessageBox(SDL.SDL_MessageBoxFlags.SDL_MESSAGEBOX_ERROR, title: "OpenAoW", message: damaged, window: null);
+                    HostErrorBox.Show(damaged);
                 }
                 catch (Exception shown)
                 {
@@ -114,11 +114,11 @@ internal static unsafe class Program
 
             if (GameDataImporter.Next(gameRoot, playerFolder: playerDirectory, failure: error) == MobileStart.ImportDamaged)
             {
-                _ = SDL_ShowSimpleMessageBox(SDL.SDL_MessageBoxFlags.SDL_MESSAGEBOX_ERROR, title: "OpenAoW", message: ImportScreenText.FailedStartMessage(error, playerFolder: playerDirectory), window: null);
+                HostErrorBox.Show(ImportScreenText.FailedStartMessage(error, playerFolder: playerDirectory));
                 return 1;
             }
 
-            _ = SDL_ShowSimpleMessageBox(SDL.SDL_MessageBoxFlags.SDL_MESSAGEBOX_ERROR, title: "OpenAoW", message: $"OpenAoW stopped.\n\n{error.Message}", window: null);
+            HostErrorBox.Show($"OpenAoW stopped.\n\n{error.Message}");
             return 1;
         }
     }

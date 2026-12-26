@@ -169,6 +169,7 @@ public partial class GameEngine : OwningNode
         if (RegistryOrNull is null)
         {
             _startupDirectory = ExtractFilePath(LegacyApplication.Application.ExeName);
+            GameReadFailures.UseGameFolder(_startupDirectory);
             return;
         }
 
@@ -189,6 +190,7 @@ public partial class GameEngine : OwningNode
             SetStartupDirectory($"{StartupDirectory}\\");
         }
 
+        GameReadFailures.UseGameFolder(StartupDirectory);
         ImageLibraries.BaseImageLibraryPath = StartupDirectory;
         AudioHost.BaseSoundEnginePath = StartupDirectory;
         Dictionary.FileName = $"{StartupDirectory}Dict\\ResStr.mld";

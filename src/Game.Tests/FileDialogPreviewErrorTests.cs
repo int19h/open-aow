@@ -37,31 +37,92 @@ namespace Aow.Game.Tests;
 public sealed class FileDialogPreviewErrorTests
 {
     [Fact]
-    public void ASentenceThatIsOnlyTheStoredPathUsesTheFallback()
+    public void AnEmptySentenceSaysTheFileWasNotRead()
     {
-        string path = ReviewWidePath();
-        FormatDiagnostic diagnostic = new(Codes.Corrupt, Message: path) { File = path };
+        FormatDiagnostic diagnostic = new(Codes.Corrupt, Message: "") { File = "wide.asg" };
         Assert.Equal("The file was not read.", diagnostic.PlayerSentence());
-        Assert.Contains(path, diagnostic.ToString(), comparisonType: StringComparison.Ordinal);
+        Assert.Contains("wide.asg", diagnostic.ToString(), comparisonType: StringComparison.Ordinal);
     }
 
     [Fact]
-    public void ABareNameRemovesTheFullPathThatEndsWithIt()
+    public void APathThatIsTheWholeMessageSaysTheFileIsNotThere()
     {
-        FormatDiagnostic diagnostic = new(Codes.Corrupt, Message: "The file " + ReviewWidePath() + " is cut") { File = "wide.asg" };
-        string sentence = diagnostic.PlayerSentence();
-        Assert.Equal("The file is cut", sentence);
-        Assert.DoesNotContain(string.Concat("C:", str1: @"\game"), sentence, comparisonType: StringComparison.OrdinalIgnoreCase);
+        string path = Path.Combine("Age of Wonders", "it's gone.asg");
+        Assert.Equal("The file is not there.", FormatDiagnostic.WithoutPath(new IOException(path), fileName: path));
     }
 
     [Fact]
-    public void AWrappedPathLeavesNoEmptyQuotes()
+    public void AQuotedPathWithAnApostropheLeavesTheReason()
     {
-        FormatDiagnostic diagnostic = new(Codes.Corrupt, Message: "The file cannot be decoded: Could not find file '" + ReviewWidePath() + "'.") { File = ReviewWidePath() };
-        string sentence = diagnostic.PlayerSentence();
-        Assert.Equal("The file cannot be decoded: Could not find file.", sentence);
+        string path = Path.Combine("Age of Wonders", "it's gone.asg");
+        string sentence = FormatDiagnostic.WithoutPath(new IOException("Could not find file '" + path + "'."), fileName: path);
+        Assert.Equal("Could not find file.", sentence);
         Assert.DoesNotContain("''", sentence, comparisonType: StringComparison.Ordinal);
         Assert.DoesNotContain("\"\"", sentence, comparisonType: StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void AMissingFileADeniedFileAndAFullDiskLoseThePath()
+    {
+        string root = Directory.CreateTempSubdirectory("aow-sentence-").FullName;
+        string path = Path.Combine(root, "Age of Wonders", "it's gone.asg");
+        try
+        {
+            _ = Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+            Exception missing = Assert.ThrowsAny<IOException>(() => File.ReadAllBytes(path));
+            Assert.Contains(path, missing.Message, comparisonType: StringComparison.OrdinalIgnoreCase);
+            AssertNoKnownPath(FormatDiagnostic.WithoutPath(missing, fileName: path), path: path);
+
+            Exception denied = DeniedRead(path);
+            Assert.Contains(path, denied.Message, comparisonType: StringComparison.OrdinalIgnoreCase);
+            AssertNoKnownPath(FormatDiagnostic.WithoutPath(denied, fileName: path), path: path);
+
+            string reason = new System.ComponentModel.Win32Exception(112).Message;
+            Exception full = new IOException(reason + " " + path);
+            string fullText = FormatDiagnostic.WithoutPath(full, fileName: path);
+            AssertNoKnownPath(fullText, path: path);
+            Assert.Contains(reason, fullText, comparisonType: StringComparison.Ordinal);
+
+            // Double quotes are not the system pattern. The known path still goes.
+            string missed = FormatDiagnostic.WithoutPath(new IOException("Cannot use \"" + path + "\" now"), fileName: path);
+            AssertNoKnownPath(missed, path: path);
+            Assert.Contains("Cannot use", missed, comparisonType: StringComparison.Ordinal);
+            Assert.Contains("now", missed, comparisonType: StringComparison.Ordinal);
+        }
+        finally
+        {
+            if (!OperatingSystem.IsWindows() && File.Exists(path))
+            {
+                File.SetUnixFileMode(path, mode: UnixFileMode.UserRead | UnixFileMode.UserWrite);
+            }
+
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
+    private static Exception DeniedRead(string path)
+    {
+        // The owner of a Windows file can still read it after a deny entry. A directory in the
+        // file's place is refused, and a privileged Unix process can still read a mode of none.
+        if (OperatingSystem.IsWindows() || Environment.IsPrivilegedProcess)
+        {
+            _ = Directory.CreateDirectory(path);
+            return Assert.ThrowsAny<Exception>(() => File.ReadAllBytes(path));
+        }
+
+        File.WriteAllBytes(path, bytes: [1]);
+        File.SetUnixFileMode(path, mode: UnixFileMode.None);
+        return Assert.ThrowsAny<Exception>(() => File.ReadAllBytes(path));
+    }
+
+    private static void AssertNoKnownPath(string text, string path)
+    {
+        Assert.True(text.Length > 0);
+        Assert.DoesNotContain(path, text, comparisonType: StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("Age of Wonders", text, comparisonType: StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("it's gone.asg", text, comparisonType: StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("''", text, comparisonType: StringComparison.Ordinal);
+        Assert.DoesNotContain("\"\"", text, comparisonType: StringComparison.Ordinal);
     }
 
     [Fact]
@@ -80,9 +141,6 @@ public sealed class FileDialogPreviewErrorTests
         Assert.DoesNotContain("E_RANGE", sentence, comparisonType: StringComparison.Ordinal);
         Assert.Equal("X is outside -128 to 127. root.Army.Destination. Value: 300.", sentence);
     }
-
-    // The review path, joined so the source text has no rooted name.
-    private static string ReviewWidePath() => string.Concat("C:", str1: @"\game", str2: @"\Save", str3: @"\wide.asg");
 
     [Fact]
     public void ARefusedPreviewLogsThePathAndTheCode()

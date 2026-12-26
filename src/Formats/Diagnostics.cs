@@ -1,4 +1,5 @@
 using System.Text;
+using System.Text.RegularExpressions;
 
 namespace Aow.Formats;
 
@@ -72,148 +73,64 @@ public sealed record FormatDiagnostic(string Code, string Message)
     }
 
     /// <summary>
-    /// The sentence a player reads. A stored file path is left out of it, and so is a longer path
-    /// that ends with that name. Empty quotes left behind are left out too. The member path and
-    /// the refused value stay. The log keeps the file path and the code. An empty result says the
-    /// file was not read.
+    /// The sentence a player reads. The member path and the refused value stay. The file path is
+    /// left out where the message is made. The log keeps the file path and the code. An empty
+    /// message says the file was not read.
     /// </summary>
     public string PlayerSentence()
     {
-        string sentence = Clean(Message);
-        if (sentence.Length == 0)
+        string sentence = Message.Length > 0 ? Message : "The file was not read.";
+        if (Path is { Length: > 0 } path && !sentence.Contains(path, comparisonType: StringComparison.Ordinal))
         {
-            sentence = "The file was not read.";
+            sentence = $"{sentence} {path}.";
         }
 
-        string location = Clean(Path ?? "");
-        if (location.Length > 0 && !sentence.Contains(location, comparisonType: StringComparison.Ordinal))
-        {
-            sentence = $"{sentence} {location}.";
-        }
-
-        string stored = Clean(Value ?? "");
-        if (stored.Length > 0)
-        {
-            sentence = $"{sentence} Value: {stored}.";
-        }
-
-        return sentence;
+        return Value is { Length: > 0 } value ? $"{sentence} Value: {value}." : sentence;
     }
 
-    private string Clean(string text)
+    /// <summary>
+    /// The text of a system error with the file path left out. A quoted path is left out, and so is
+    /// <paramref name="fileName"/> when that pattern does not match. An empty result says the file
+    /// is not there.
+    /// </summary>
+    public static string WithoutPath(Exception error, string fileName)
     {
-        if (File is { Length: > 0 } file)
+        string text = error.Message;
+        string quoted = Regex.Replace(text, pattern: "( :)? '.*'", replacement: "");
+        if (!string.Equals(quoted, text, comparisonType: StringComparison.Ordinal))
         {
-            text = RemoveLongerPaths(text, stored: file);
-            text = RemoveStored(text, stored: file);
-            text = text.Replace("''", newValue: "", comparisonType: StringComparison.Ordinal);
-            text = text.Replace("\"\"", newValue: "", comparisonType: StringComparison.Ordinal);
+            text = quoted;
         }
 
-        return Collapse(text).Trim().TrimEnd(':').Trim();
+        text = StripKnown(text, fileName: fileName);
+        text = text.Replace("''", newValue: "", comparisonType: StringComparison.Ordinal);
+        text = text.Replace("\"\"", newValue: "", comparisonType: StringComparison.Ordinal);
+        text = text.Replace(" .", newValue: ".", comparisonType: StringComparison.Ordinal);
+        text = text.Trim().TrimEnd(':').Trim();
+        return text.Length == 0 ? "The file is not there." : text;
     }
 
-    private static string RemoveStored(string sentence, string stored)
+    private static string StripKnown(string text, string fileName)
     {
-        sentence = RemoveExact(sentence, path: stored);
-        string slashed = stored.Replace('\\', '/');
-        if (!string.Equals(slashed, stored, comparisonType: StringComparison.Ordinal))
+        if (fileName.Length == 0)
         {
-            sentence = RemoveExact(sentence, path: slashed);
+            return text;
         }
 
-        string backslashed = stored.Replace('/', '\\');
-        if (!string.Equals(backslashed, stored, comparisonType: StringComparison.Ordinal))
+        text = text.Replace(fileName, newValue: "", comparisonType: StringComparison.OrdinalIgnoreCase);
+        string slashed = fileName.Replace('\\', '/');
+        if (!string.Equals(slashed, fileName, comparisonType: StringComparison.Ordinal))
         {
-            sentence = RemoveExact(sentence, path: backslashed);
+            text = text.Replace(slashed, newValue: "", comparisonType: StringComparison.OrdinalIgnoreCase);
         }
 
-        return sentence;
-    }
-
-    private static string RemoveExact(string sentence, string path)
-        => path.Length == 0 ? sentence : sentence.Replace(path, newValue: "", comparisonType: StringComparison.OrdinalIgnoreCase);
-
-    private static string RemoveLongerPaths(string sentence, string stored)
-    {
-        string segment = LastSegment(stored);
-        if (segment.Length == 0)
+        string backslashed = fileName.Replace('/', '\\');
+        if (!string.Equals(backslashed, fileName, comparisonType: StringComparison.Ordinal))
         {
-            return sentence;
+            text = text.Replace(backslashed, newValue: "", comparisonType: StringComparison.OrdinalIgnoreCase);
         }
 
-        StringBuilder result = new();
-        int index = 0;
-        while (index < sentence.Length)
-        {
-            int found = sentence.IndexOf(segment, startIndex: index, comparisonType: StringComparison.OrdinalIgnoreCase);
-            if (found < 0)
-            {
-                _ = result.Append(sentence.AsSpan(index));
-                break;
-            }
-
-            int start = PathStart(sentence, nameAt: found);
-            bool boundary = found == start || sentence[found - 1] is '\\' or '/';
-            bool hasSeparator = false;
-            for (int i = start; i < found; i++)
-            {
-                if (sentence[i] is '\\' or '/')
-                {
-                    hasSeparator = true;
-                    break;
-                }
-            }
-
-            if (hasSeparator && boundary)
-            {
-                _ = result.Append(sentence.AsSpan(index, length: start - index));
-                index = found + segment.Length;
-            }
-            else
-            {
-                _ = result.Append(sentence.AsSpan(index, length: found + segment.Length - index));
-                index = found + segment.Length;
-            }
-        }
-
-        return result.ToString();
-    }
-
-    private static int PathStart(string sentence, int nameAt)
-    {
-        int start = nameAt;
-        while (start > 0)
-        {
-            char previous = sentence[start - 1];
-            if (previous is ' ' or '\t' or '\r' or '\n' or '\'' or '"')
-            {
-                break;
-            }
-
-            start--;
-        }
-
-        return start;
-    }
-
-    private static string LastSegment(string stored)
-    {
-        int slash = stored.LastIndexOf('\\');
-        int slashOther = stored.LastIndexOf('/');
-        int cut = Math.Max(slash, slashOther);
-        return cut < 0 ? stored : stored[(cut + 1)..];
-    }
-
-    private static string Collapse(string sentence)
-    {
-        while (sentence.Contains("  ", comparisonType: StringComparison.Ordinal))
-        {
-            sentence = sentence.Replace("  ", newValue: " ", comparisonType: StringComparison.Ordinal);
-        }
-
-        return sentence.Replace(" .", newValue: ".", comparisonType: StringComparison.Ordinal)
-            .Replace(" :", newValue: ":", comparisonType: StringComparison.Ordinal);
+        return text;
     }
 }
 

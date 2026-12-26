@@ -3,6 +3,7 @@ using System.IO.Compression;
 using Aow.Formats;
 using Aow.Formats.Original;
 using Aow.Game.Saves;
+using Aow.Platform;
 using Aow.Platform.Import;
 
 namespace Aow.Game.Tests;
@@ -177,6 +178,125 @@ public sealed class MobileImportTests : IDisposable
         {
             await Task.Run(() => GameReadFailures.Note(@"Images\TargHex.ILB", reason: "cut"));
             Assert.Contains("TargHex", GameReadFailures.Text, comparisonType: StringComparison.OrdinalIgnoreCase);
+        }
+        finally
+        {
+            GameReadFailures.Clear();
+        }
+    }
+
+    [Fact]
+    public void AKnownFileTakesTheGenerationOfThePresentLoad()
+    {
+        GameReadFailures.Open();
+        GameReadFailures.Clear();
+        List<string> shown = [];
+        try
+        {
+            GameReadFailures.BeginLoad();
+            GameReadFailures.Note(@"Images\A.ILB", reason: "cut");
+            Assert.Contains("A.ILB", GameReadFailures.LoadBlameText, comparisonType: StringComparison.OrdinalIgnoreCase);
+            GameReadFailures.BeginLoad();
+            Assert.DoesNotContain("A.ILB", GameReadFailures.LoadBlameText, comparisonType: StringComparison.OrdinalIgnoreCase);
+            GameReadFailures.Note(@"Images\a.ilb", reason: "cut");
+            Assert.Contains("A.ILB", GameReadFailures.LoadBlameText, comparisonType: StringComparison.OrdinalIgnoreCase);
+            GameReadFailures.HandOver(shown.Add);
+            Assert.False(GameReadFailures.ShowPending());
+            GameReadFailures.BeginLoad();
+            GameReadFailures.Note(@"Images\B.ILB", reason: "cut");
+            Assert.True(GameReadFailures.ShowPending());
+            Assert.Equal(@"Images\B.ILB", Assert.Single(shown));
+            GameReadFailures.BeginLoad();
+            GameReadFailures.Note(@"Images\B.ILB", reason: "cut");
+            Assert.Contains("B.ILB", GameReadFailures.LoadBlameText, comparisonType: StringComparison.OrdinalIgnoreCase);
+            Assert.DoesNotContain("A.ILB", GameReadFailures.LoadBlameText, comparisonType: StringComparison.OrdinalIgnoreCase);
+            Assert.False(GameReadFailures.ShowPending());
+            _ = Assert.Single(shown);
+        }
+        finally
+        {
+            GameReadFailures.Clear();
+        }
+    }
+
+    [Fact]
+    public void AGameFolderWithUserAndSaveInItsPathStillRecordsItsFiles()
+    {
+        string folder = Path.Combine(_root, "User", "Save", "Age of Wonders");
+        string library = Path.Combine(folder, "Images", "TargHex.ILB");
+        GameReadFailures.Open();
+        GameReadFailures.Clear();
+        GameReadFailures.UseGameFolder(folder);
+        try
+        {
+            Assert.False(GameReadFailures.IsPlayerFile(library));
+            Assert.False(GameReadFailures.IsPlayerFile(library.ToUpperInvariant()));
+            Assert.False(GameReadFailures.IsPlayerFile(library.Replace('\\', '/')));
+            Assert.True(GameReadFailures.IsPlayerFile(Path.Combine(folder, "Save", "wide.asg")));
+            Assert.True(GameReadFailures.IsPlayerFile(Path.Combine(folder, "User", "narrow.oail")));
+            Assert.True(GameReadFailures.IsPlayerFile(Path.Combine(folder, "EmailIn", "turn.asg")));
+            Assert.True(GameReadFailures.IsPlayerFile(Path.Combine(folder, "EmailOut", "turn.asg")));
+            Assert.False(GameReadFailures.IsPlayerFile(@"Images\TargHex.ILB"));
+            Assert.True(GameReadFailures.IsPlayerFile(@"User\narrow.oail"));
+            GameReadFailures.NoteGameFile(library, reason: "cut");
+            Assert.Contains("TargHex.ILB", GameReadFailures.Text, comparisonType: StringComparison.OrdinalIgnoreCase);
+        }
+        finally
+        {
+            GameReadFailures.Clear();
+            GameReadFailures.UseGameFolder("");
+        }
+    }
+
+    [Fact]
+    public void ANamedPictureFileComesFirstAndTheDrawTextGoes()
+    {
+        using (DrawFault.IsolateForTests())
+        {
+            DrawFault.Reporting = true;
+            List<string> shown = [];
+            DrawFault.ShowMessage = shown.Add;
+            GameReadFailures.Open();
+            GameReadFailures.Clear();
+            try
+            {
+                GameReadFailures.HandOver(name => shown.Add(ImportScreenText.LateFile(name, offerAgain: false)));
+                GameReadFailures.Note(@"Images\TargHex.ILB", reason: "cut");
+                Assert.True(DrawFault.Record(new InvalidDataException("cut picture"), itemKind: "Target"));
+                MainForm.ShowPendingMessages();
+                string message = Assert.Single(shown);
+                Assert.Contains("TARGHEX.ILB", message, comparisonType: StringComparison.OrdinalIgnoreCase);
+                Assert.Contains("pictures", message, comparisonType: StringComparison.Ordinal);
+                Assert.DoesNotContain("while drawing", message, comparisonType: StringComparison.Ordinal);
+                DrawFault.ShowPending();
+                _ = Assert.Single(shown);
+            }
+            finally
+            {
+                DrawFault.ShowMessage = null;
+                DrawFault.Reporting = false;
+                GameReadFailures.Clear();
+            }
+        }
+    }
+
+    [Fact]
+    public void ASilentToolAndAPlayingStartAreTheOuterChoice()
+    {
+        GameReadFailures.Open();
+        GameReadFailures.Clear();
+        try
+        {
+            Assert.Null(ImportScreenText.DesktopOuterMessage(playing: false));
+            GameReadFailures.Note(@"Dict\ResStr.mld", reason: "cut");
+            Assert.Null(ImportScreenText.DesktopOuterMessage(playing: false));
+            string text = ImportScreenText.DesktopOuterMessage(playing: true) ?? throw new InvalidOperationException("The start has no text.");
+            Assert.Contains("ResStr.mld", text, comparisonType: StringComparison.OrdinalIgnoreCase);
+            Assert.Contains("damaged or incomplete", text, comparisonType: StringComparison.Ordinal);
+            GameReadFailures.Clear();
+            GameReadFailures.HandOver(_ => { });
+            GameReadFailures.Note(@"Images\TargHex.ILB", reason: "cut");
+            Assert.Null(ImportScreenText.DesktopOuterMessage(playing: true));
         }
         finally
         {
