@@ -30,7 +30,7 @@ public sealed class SlotIdentityTests
             _ => throw new InvalidOperationException(member),
         };
         owner.AddAbilityData(data);
-        owner.SetAbilityCount(3);
+        owner.AbilityCount = 3;
         ObjectNode root = TreeWriter.Write(owner, Factory);
         ObjectNode stored = (ObjectNode)((SlotListNode)root.Find("AbilityData")!).Entries[0].Value;
         _ = stored.Remove(member);

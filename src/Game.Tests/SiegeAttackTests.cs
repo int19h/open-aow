@@ -231,7 +231,7 @@ public sealed class SiegeAttackTests
             FixedTroop troop = new(null) { Holder = EngineFixture.Engine, HitPointsValue = hitPoints, ImmunityValue = immunity };
             foreach (AbilityId ability in abilities)
             {
-                troop.SetAbilitySet(ability, value: 1);
+                EngineFixture.GiveAbility(troop, abilityId: ability);
             }
 
             return troop;

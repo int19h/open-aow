@@ -60,7 +60,7 @@ public class MultiLevelAbility(CustomNode? owner, EngineObject holder, AbilityId
             data = CreateData();
             data.LevelAbilityId = (ushort)AbilityId.Value;
             data.Level = 1;
-            SetAbility(owner, index: AbilityId, value: 1);
+            owner.AddOwnAbility(this);
             owner.AddAbilityData(data);
             return true;
         }
@@ -78,12 +78,12 @@ public class MultiLevelAbility(CustomNode? owner, EngineObject holder, AbilityId
         MultiLevelAbilityData? data = GetData(owner);
         if (data is null)
         {
-            SetAbility(owner, index: AbilityId, value: 0);
+            owner.RemoveOwnAbility(AbilityId);
             return false;
         }
         if (data.Level == 1)
         {
-            SetAbility(owner, index: AbilityId, value: 0);
+            owner.RemoveOwnAbility(AbilityId);
             owner.RemoveAbilityData(data);
         }
         else

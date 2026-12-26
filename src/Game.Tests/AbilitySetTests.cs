@@ -1,5 +1,3 @@
-global using AbilitySet = Aow.Engine.Collections.ImmutableOrderedSet<Aow.Game.Magic.Abilities.Ability, Aow.Game.Magic.CatalogPosition>;
-
 using Aow.Game.Magic.Abilities;
 
 namespace Aow.Game.Tests;
@@ -86,6 +84,21 @@ public sealed class AbilitySetTests : IDisposable
         Assert.Equal([AbilityId.Strike], set.Remove(AbilityId.Walking).Select(static ability => ability.AbilityId));
     }
 
+    // The filter of the set folds the places to 64, so these three abilities share one. The search still tells them apart.
+    [Fact]
+    public void AbilitiesWithTheSamePlaceInTheFilterAreDifferent()
+    {
+        AbilitySet set = AbilitySet.Empty.Add(Create(AbilityId.FromInt32(1))).Add(Create(AbilityId.FromInt32(129)));
+        Assert.True(set.Contains(AbilityId.FromInt32(1)));
+        Assert.False(set.Contains(AbilityId.FromInt32(65)));
+        Assert.Null(set.Find(AbilityId.FromInt32(65)));
+        Assert.Same(set, set.Remove(AbilityId.FromInt32(65)));
+        Assert.Equal([1, 65, 129], set.Add(Create(AbilityId.FromInt32(65))).Select(static ability => ability.AbilityId.Value));
+        AbilitySet smaller = set.Remove(AbilityId.FromInt32(1));
+        Assert.False(smaller.Contains(AbilityId.FromInt32(1)));
+        Assert.True(smaller.Contains(AbilityId.FromInt32(129)));
+    }
+
     // The set asks for the place only. An ability of a mod has no name in the table of the base game.
     [Fact]
     public void AnAbilityBehindTheBaseGameWalksLast()
@@ -116,6 +129,33 @@ public sealed class AbilitySetTests : IDisposable
         Assert.False(twenty.Contains(AbilityId.Dominate));
         Assert.True(twenty.Equals(more.Remove(AbilityId.Dominate)));
         Assert.True(twenty.Equals(less.Add(second)));
+    }
+
+    // The rules of the count that the original stores beside its bits (SetAbSet, AssignAb and SetAbCount in Ability.PAS).
+    [Fact]
+    public void TheStoredCountFollowsTheOriginal()
+    {
+        using AbilityOwner owner = new(null) { Holder = EngineFixture.Engine };
+        using AbilityOwner source = new(null) { Holder = EngineFixture.Engine };
+        source.AddOwnAbility(Create(AbilityId.Walking));
+
+        owner.AddOwnAbility(Create(AbilityId.Mountaineering));
+        Assert.Equal(AbilityId.Mountaineering.Value + 1, owner.AbilityCount);
+        owner.RemoveOwnAbility(AbilityId.Mountaineering);
+        Assert.Equal(AbilityId.Mountaineering.Value + 1, owner.AbilityCount);
+
+        // An ability that is not there raises the count too when it is removed.
+        owner.RemoveOwnAbility(AbilityId.Dominate);
+        Assert.Equal(AbilityId.Dominate.Value + 1, owner.AbilityCount);
+        Assert.Empty(owner.OwnAbilities);
+
+        owner.AssignAbility(source);
+        Assert.Equal(1, owner.AbilityCount);
+        Assert.Same(source.OwnAbilities, owner.OwnAbilities);
+
+        owner.ClearOwnAbilities();
+        Assert.Equal(0, owner.AbilityCount);
+        _ = Assert.Single(source.OwnAbilities);
     }
 
     private Ability[] AllAbilities()

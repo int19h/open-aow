@@ -3139,6 +3139,18 @@ The counter of the enchantments of the world (`TGlobalMagicControl`, `Spells.PAS
 | oracle, scenarios, frames | the old rule stays behind `GateSwitches.EmulateOriginalBugs`, so every run against the original keeps its ids |
 | persistence | an original without the counter keeps that fact in `$original.$absent`. Its export is unchanged |
 
+## 280. An ability does not return after Reset (issue 465)
+
+**Original.** An owner keeps its abilities as bits with a count. `TAbilityOwner.AssignAb` (`Ability.PAS` 1643) takes the shorter count of its source and clears only the bits below it. `SetAbCount` (1114) shows the old bits of the last byte again when the count grows. In the leader setup (`AoWLeaderSetup.pas` 808 and 837) a player who buys Forestry, presses Reset and buys Mountaineering has Forestry again and pays its points. 14 of the 36 hero records of the game have a pair of abilities that shows this.
+
+**Port.** An owner holds a set of abilities, and Reset replaces it. A bit past the count in a file gives no ability, now or later. There is no emulation, because no recording and no stored file has such a bit: a census of 685,241 stored owners found none.
+
+| layer | handling |
+|---|---|
+| product tests | `PersistEquivalenceTests.AnAbilityDoesNotReturnAfterReset` buys an ability after a reset, and `ABitPastTheCountIsNotRead` loads a document with such a bit |
+| oracle, scenarios, frames | unaffected. No compared run has such a bit |
+| persistence | the format is unchanged. A file with such a bit loses it at the next save |
+
 ## 290. A loaded group with the empty mark leaves play (issue 334)
 
 **Original.** A group that loses its last unit gets the mark `Empty` and gives up its first reference. It leaves play when the last work with it ends (`AIGroup.pas` 94 and 321). A save does not store the mark, and a load starts the reference count at 1. The port stores the mark in its own format (section 68). A group that was empty and still held at the save came back with the mark and with a reference that nothing gave up, so it stayed in play for good.

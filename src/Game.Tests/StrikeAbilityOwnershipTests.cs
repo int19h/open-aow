@@ -27,9 +27,8 @@ public sealed class StrikeAbilityOwnershipTests
         }
         Assert.True(enhancementId >= 0);
         AbilityOwner owner = new(null) { Holder = engine };
-        owner.SetAbilityCount(control.Abilities.Count);
-        owner.SetAbilitySet(AbilityId.Strike, value: 1);
-        owner.SetAbilitySet(AbilityId.FromInt32(enhancementId), value: 1);
+        EngineFixture.GiveAbility(owner, abilityId: AbilityId.Strike);
+        EngineFixture.GiveAbility(owner, abilityId: AbilityId.FromInt32(enhancementId));
 
         GameEngine otherEngine = new(null);
         GamePack otherPack = GamePack.Create(null, holder: otherEngine);

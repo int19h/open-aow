@@ -89,7 +89,7 @@ public class LeadershipAbility : MultiLevelAbility
         LeadershipAbilityData? data = GetData(owner);
         if (data is null)
         {
-            SetAbility(owner, index: AbilityId, value: 1);
+            owner.AddOwnAbility(this);
             data = new LeadershipAbilityData(null)
             {
                 Holder = CreationHolder(),
@@ -125,7 +125,7 @@ public class LeadershipAbility : MultiLevelAbility
             }
             else
             {
-                SetAbility(owner, index: AbilityId, value: 0);
+                owner.RemoveOwnAbility(AbilityId);
                 owner.RemoveAbilityData(data);
             }
         }

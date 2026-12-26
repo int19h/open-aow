@@ -329,15 +329,14 @@ public sealed partial class LeaderSetupWindow(UIContext ui) : UIModule(ui)
 
         SelectedAbilitiesList.Items.Clear();
         SelectedAbilitiesCostList.Items.Clear();
-        for (int i = 0, last = Leader.OwnAbilityCount - 1; i <= last; i++)
+        AbilitySet resourceAbilities = Leader.HeroResource.Abilities.OwnAbilities;
+        foreach (Ability ability in Leader.OwnAbilities)
         {
-            GamePack engineGamePack = UI.Engine.GamePack;
-            Ability? ability = engineGamePack.AbilityControl[AbilityId.FromInt32(i)];
-            if (Leader.GetAbilitySetAt(AbilityId.FromInt32(i)) && (Leader.HeroResource.Abilities.GetAbilitySetAt(AbilityId.FromInt32(i)) || (ability.SelectionTypes & (AbilitySelectionTypes.CustomizeLeader | AbilitySelectionTypes.HeroUpgrade)) != AbilitySelectionTypes.None))
+            if (resourceAbilities.Contains(ability) || (ability.SelectionTypes & (AbilitySelectionTypes.CustomizeLeader | AbilitySelectionTypes.HeroUpgrade)) != AbilitySelectionTypes.None)
             {
-                string name = engineGamePack.AbilityControl[AbilityId.FromInt32(i)].GetName(Leader);
+                string name = ability.GetName(Leader);
                 string cost;
-                if (Leader.HeroResource.Abilities.GetAbilitySetAt(AbilityId.FromInt32(i)) && Leader.HeroResource.Abilities.GetOwnAbilityLevel(AbilityId.FromInt32(i)) == Leader.GetAbilityLevel(AbilityId.FromInt32(i)))
+                if (resourceAbilities.Contains(ability) && ability.GetLevel(Leader.HeroResource.Abilities) == Leader.GetAbilityLevel(ability.AbilityId))
                 {
                     name = $"{name} ({UI.Engine.TranslateResourceString(GameText.FixedText)})";
                     cost = "-";
@@ -348,7 +347,7 @@ public sealed partial class LeaderSetupWindow(UIContext ui) : UIModule(ui)
                 }
 
                 _ = SelectedAbilitiesCostList.Items.Add(cost);
-                _ = SelectedAbilitiesList.Items.AddObject(name, item: IntToObject(i));
+                _ = SelectedAbilitiesList.Items.AddObject(name, item: IntToObject(ability.AbilityId.Value));
             }
         }
 

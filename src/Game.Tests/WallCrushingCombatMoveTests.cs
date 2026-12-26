@@ -101,8 +101,8 @@ public sealed class WallCrushingCombatMoveTests
             SetWallHitPoints(wall);
 
             Troop troop = new(null) { Holder = EngineFixture.Engine };
-            troop.SetAbilitySet(AbilityId.Walking, value: 1);
-            troop.SetAbilitySet(ability, value: 1);
+            EngineFixture.GiveAbility(troop, abilityId: AbilityId.Walking);
+            EngineFixture.GiveAbility(troop, abilityId: ability);
             TacticalBattle combat = new(null) { Holder = EngineFixture.Engine };
             TacticalBattlePlayer combatPlayer = new(null) { Holder = EngineFixture.Engine, Player = (sbyte)PlayerIdExtensions.ToOriginal(PlayerId.Player1) };
             combatPlayer.SetOwner(combat.CombatData.Players);

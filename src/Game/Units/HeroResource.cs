@@ -81,12 +81,9 @@ public class HeroResource : TroopResource
     public int UsedSkillPoints()
     {
         int result = (Attack * 5) + (Defense * 5) + (Damage * 10) + (Resistance * 5) + (Hits * 5) + (Moves * 2);
-        for (int i = Abilities.OwnAbilityCount - 1; i >= 0; i--)
+        foreach (Ability ability in Abilities.OwnAbilities)
         {
-            if (Abilities.GetAbilitySetAt(AbilityId.FromInt32(i)))
-            {
-                result += GetEngine().GamePack.AbilityControl[AbilityId.FromInt32(i)].GetSkillPoints(Abilities);
-            }
+            result += ability.GetSkillPoints(Abilities);
         }
 
         return result;

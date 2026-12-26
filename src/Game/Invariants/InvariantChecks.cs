@@ -47,7 +47,8 @@ public sealed class InvariantChecks
     // AIGroupMembershipRule) read only registries, player lists and AI groups. Only the eight
     // turn-end rules consume the shared map and site lists: FieldSpriteListRule walks Fields, and
     // OneArmyPerFieldRule, ArmyLocationRule, ArmySizeRule, ArmyTroopsRule, ArmyRegistrationRule,
-    // HitPointsRule and MovePointsRule read ArmySprites, UnownedArmySprites and SiteArmies. Both
+    // HitPointsRule and MovePointsRule read ArmySprites, UnownedArmySprites and SiteArmies.
+    // OwnAbilitiesRule reads the unit registry alone and runs with them for its cost. Both
     // AfterTokenEvent and Check therefore skip BuildSharedLists when isCheapOnly is true. Any new
     // cheap rule that reads one of those lists requires revisiting this exemption.
     /// <summary>The rules, the structural ones first.</summary>
@@ -69,6 +70,7 @@ public sealed class InvariantChecks
         new AIGroupMembershipRule(),
         new HitPointsRule(),
         new MovePointsRule(),
+        new OwnAbilitiesRule(),
     ];
 
     /// <summary>The number of checks this checker ran.</summary>

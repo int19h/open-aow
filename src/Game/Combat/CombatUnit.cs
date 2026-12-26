@@ -5,6 +5,7 @@ using Aow.Engine.Nodes;
 using Aow.Formats.Tree;
 using Aow.Game.Draw;
 using Aow.Game.Draw.Images;
+using Aow.Game.Magic;
 using Aow.Game.Magic.Abilities;
 using Aow.Game.Session;
 using Aow.Game.Units;
@@ -279,13 +280,20 @@ public class CombatUnit : CombatObject
     public override bool GetAbilityEnabled(AbilityId abilityId) => TroopOrNull is not null && Troop.GetAbilityEnabled(abilityId);
 
     // Combat.pas:1271
-    public override void SetAbilityEnabled(AbilityId abilityId, bool enabled) => Troop.SetAbilitySet(abilityId, value: enabled ? 1 : 0);
+    public override void SetAbilityEnabled(AbilityId abilityId, bool enabled)
+    {
+        if (enabled)
+        {
+            Troop.AddOwnAbility(GetEngine().GamePack.AbilityControl[abilityId]);
+        }
+        else
+        {
+            Troop.RemoveOwnAbility(abilityId);
+        }
+    }
 
     // Combat.pas:1274
     public override int GetAbilityLevel(AbilityId abilityId) => Troop.GetAbilityLevel(abilityId);
-
-    // Combat.pas:1277
-    public override int GetAbilityCount() => TroopOrNull is not null ? Troop.GetAbilityCount() : 0;
 
     // Combat.pas:1263
     public override AbilityOwner? AbilityOwner => Troop;
@@ -412,24 +420,20 @@ public class CombatUnit : CombatObject
     // Combat.pas:1494
     public override bool SupportCombatMode(CombatModes modes)
     {
-        Troop? troop = TroopOrNull;
-        bool result;
-        if (troop is not null && troop.GetHitPoints() > 0)
-        {
-            result = false;
-            int abilityIndex = Troop.GetAbilityCount();
-            while (abilityIndex != 0 && !result)
-            {
-                abilityIndex -= 1;
-                result = Troop.GetAbilityEnabled(AbilityId.FromInt32(abilityIndex)) && modes.Contains(GetEngine().GamePack.AbilityControl[AbilityId.FromInt32(abilityIndex)].GetCombatMode(Troop).ToFlag());
-            }
-        }
-        else
+        if (TroopOrNull is not { } troop || troop.GetHitPoints() <= 0)
         {
             return false;
         }
 
-        return result;
+        foreach (Ability ability in troop.AvailableAbilities)
+        {
+            if (troop.GetAbilityEnabled(ability.AbilityId) && modes.Contains(ability.GetCombatMode(troop).ToFlag()))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     // Combat.pas:1151
@@ -602,11 +606,13 @@ public class CombatUnit : CombatObject
         }
         else if (troop is not null)
         {
-            for (int abilityIndex = troop.GetAbilityCount() - 1; abilityIndex >= 0; abilityIndex--)
+            // This walk asks the whole catalog, because a callback can change the unit. A possessed unit leaves its
+            // Incarnate behind, and from then on the original asks the Incarnate.
+            foreach (CatalogSlot<Ability?> row in CatalogSequence.Reverse(GetEngine().GamePack.AbilityControl.Abilities))
             {
-                if (Troop.GetAbilityEnabled(AbilityId.FromInt32(abilityIndex)))
+                if (row.Entry is { } ability && Troop.GetAbilityEnabled(ability.AbilityId))
                 {
-                    GetEngine().GamePack.AbilityControl[AbilityId.FromInt32(abilityIndex)].CombatObjectDestroyed(this);
+                    ability.CombatObjectDestroyed(this);
                 }
             }
         }

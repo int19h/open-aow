@@ -240,22 +240,28 @@ public sealed class LinqHandSessionTests
     }
 
     [Fact]
-    public void InventoryAndWornItemsTakeTheHighestAbilityCount()
+    public void InventoryAndWornItemsUniteTheirAbilities()
     {
         HeroInventory inventory = new(null) { Holder = EngineFixture.Engine };
-        Assert.Equal(0, inventory.GetAbilityCount());
-        _ = new Item(inventory) { AbilityCount = -3 };
-        _ = new Item(inventory) { AbilityCount = 2 };
-        _ = new Item(inventory) { AbilityCount = 2 };
-        Assert.Equal(2, inventory.GetAbilityCount());
+        Assert.Empty(inventory.UsableAbilities);
+        Item potion = new(inventory) { ItemType = ItemType.Use };
+        Item sword = new(inventory) { ItemType = ItemType.Attack };
+        EngineFixture.GiveAbility(potion, abilityId: AbilityId.Vision);
+        EngineFixture.GiveAbility(sword, abilityId: AbilityId.Strike);
+        // A sword in the bag does nothing.
+        Assert.Equal([AbilityId.Vision], inventory.UsableAbilities.Select(static ability => ability.AbilityId));
 
         HeroItems worn = new(null) { Holder = EngineFixture.Engine };
         Assert.Equal(MoveTypes.None, worn.GetMoveTypes());
         Assert.Equal(DamageTypes.None, worn.GetImmunityTypes());
         Assert.Equal(DamageTypes.None, worn.GetProtectionTypes());
-        Assert.Equal(0, worn.GetAbilityCount());
-        _ = new Item(worn) { AbilityCount = 5 };
-        Assert.Equal(5, worn.GetAbilityCount());
+        Assert.Empty(worn.Abilities);
+        Item helmet = new(worn);
+        Item boots = new(worn);
+        EngineFixture.GiveAbility(helmet, abilityId: AbilityId.Vision);
+        EngineFixture.GiveAbility(boots, abilityId: AbilityId.Walking);
+        EngineFixture.GiveAbility(boots, abilityId: AbilityId.Vision);
+        Assert.Equal([AbilityId.Walking, AbilityId.Vision], worn.Abilities.Select(static ability => ability.AbilityId));
     }
 
     [Fact]

@@ -104,22 +104,15 @@ public class AbilityOwner(CustomNode? owner) : CustomAbilityList(owner), ITurnCy
     {
     }
 
-    // Ability.PAS:1754
-    public override void SetAbilitySet(AbilityId index, int value) => base.SetAbilitySet(index, value);
-
     // Ability.PAS:2004
     public override void ListAbilities(DelphiStringCollection text, AbilitySelectionTypes types)
     {
         text.Clear();
-        for (int abilityId = 0, last = AbilityCount - 1; abilityId <= last; abilityId++)
+        foreach (Ability ability in OwnAbilities)
         {
-            if (GetAbilitySetAt(AbilityId.FromInt32(abilityId)))
+            if ((ability.SelectionTypes & types) != AbilitySelectionTypes.None)
             {
-                Ability ability = GetEngine().GamePack.AbilityControl[AbilityId.FromInt32(abilityId)];
-                if ((ability.SelectionTypes & types) != AbilitySelectionTypes.None)
-                {
-                    _ = text.AddObject(ability.GetName(this), item: IntToObject(abilityId));
-                }
+                _ = text.AddObject(ability.GetName(this), item: IntToObject(ability.AbilityId.Value));
             }
         }
     }
@@ -132,18 +125,6 @@ public class AbilityOwner(CustomNode? owner) : CustomAbilityList(owner), ITurnCy
 
     // Ability.PAS:1927
     public virtual string GetOwnAbilityName(AbilityId abilityId) => GetEngine().GamePack.AbilityControl[abilityId].GetName(this);
-
-    // Ability.PAS:1931
-    public virtual int GetAbilityAttack(AbilityId abilityId) => GetEngine().GamePack.AbilityControl[abilityId].GetAttack(this);
-
-    // Ability.PAS:1935
-    public virtual int GetAbilityDefense(AbilityId abilityId) => GetEngine().GamePack.AbilityControl[abilityId].GetDefense(this);
-
-    // Ability.PAS:1939
-    public virtual int GetAbilityResistance(AbilityId abilityId) => GetEngine().GamePack.AbilityControl[abilityId].GetResistance(this);
-
-    // Ability.PAS:1943
-    public virtual int GetAbilityDamage(AbilityId abilityId) => GetEngine().GamePack.AbilityControl[abilityId].GetDamage(this);
 
     // Ability.PAS:1947
     public virtual MoveTypes GetAbilityMoveTypes(AbilityId abilityId) => GetEngine().GamePack.AbilityControl[abilityId].GetMoveTypes(this);
@@ -158,7 +139,7 @@ public class AbilityOwner(CustomNode? owner) : CustomAbilityList(owner), ITurnCy
     public virtual int GetOwnAbilityLevel(AbilityId abilityId) => GetEngine().GamePack.AbilityControl[abilityId].GetLevel(this);
 
     // Ability.PAS:1963
-    public virtual bool GetOwnAbilityEnabled(AbilityId abilityId) => GetAbilitySetAt(abilityId) && GetEngine().GamePack.AbilityControl[abilityId].GetEnabled(this);
+    public virtual bool GetOwnAbilityEnabled(AbilityId abilityId) => OwnAbilities.Find(abilityId) is { } ability && ability.GetEnabled(this);
 
     // Ability.PAS:1672
     public virtual AbilitySelectionTypes GetAbilitySelectionTypes() => AbilitySelectionTypes.None;
@@ -196,13 +177,7 @@ public class AbilityOwner(CustomNode? owner) : CustomAbilityList(owner), ITurnCy
     public void ValidateOwnerTypeAbilities()
     {
         AbilitySelectionTypes types = GetAbilitySelectionTypes();
-        for (int abilityId = OwnAbilityCount - 1; abilityId >= 0; abilityId--)
-        {
-            if (GetAbilitySetAt(AbilityId.FromInt32(abilityId)) && (GetEngine().GamePack.AbilityControl[AbilityId.FromInt32(abilityId)].SelectionTypes & types) == AbilitySelectionTypes.None)
-            {
-                SetAbilitySet(AbilityId.FromInt32(abilityId), value: 0);
-            }
-        }
+        KeepOwnAbilities(ability => (ability.SelectionTypes & types) != AbilitySelectionTypes.None);
     }
 
     // Ability.PAS:1688
@@ -234,15 +209,7 @@ public class AbilityOwner(CustomNode? owner) : CustomAbilityList(owner), ITurnCy
             RemoveAbilityData(AbilityData);
         }
 
-        SetAbilityCount(source.OwnAbilityCount);
-        for (int abilityId = source.OwnAbilityCount - 1; abilityId >= 0; abilityId--)
-        {
-            if (source.GetAbilitySetAt(AbilityId.FromInt32(abilityId)) != GetAbilitySetAt(AbilityId.FromInt32(abilityId)))
-            {
-                SetAbilitySet(AbilityId.FromInt32(abilityId), value: source.GetAbilitySetAt(AbilityId.FromInt32(abilityId)) ? 1 : 0);
-            }
-        }
-
+        TakeOwnAbilities(source);
         AbilityData? data = source.AbilityData;
         while (data is not null)
         {
@@ -314,19 +281,20 @@ public class AbilityOwner(CustomNode? owner) : CustomAbilityList(owner), ITurnCy
     // Ability.PAS:1818
     public void UpdateDefaultAbilities(AbilityOwner source)
     {
-        for (int abilityId = source.OwnAbilityCount - 1; abilityId >= 0; abilityId--)
+        // The walk goes from the last ability to the first, and the order of the data follows from it.
+        foreach (Ability ability in source.OwnAbilities.Reversed)
         {
-            if (source.GetAbilitySetAt(AbilityId.FromInt32(abilityId)) && (!GetAbilitySetAt(AbilityId.FromInt32(abilityId)) || source.GetOwnAbilityLevel(AbilityId.FromInt32(abilityId)) > GetOwnAbilityLevel(AbilityId.FromInt32(abilityId))))
+            if (!OwnAbilities.Contains(ability) || ability.GetLevel(source) > ability.GetLevel(this))
             {
-                AbilityData? data = source.GetAbilityData(AbilityId.FromInt32(abilityId));
+                AbilityData? data = source.GetAbilityData(ability.AbilityId);
                 if (data is not null)
                 {
-                    RemoveAbilityDataId(AbilityId.FromInt32(abilityId));
+                    RemoveAbilityDataId(ability.AbilityId);
                     data = data.Copy<AbilityData>(GetEngine());
                     AddAbilityData(data);
                 }
 
-                SetAbilitySet(AbilityId.FromInt32(abilityId), value: 1);
+                AddOwnAbility(ability);
             }
         }
     }
@@ -335,11 +303,11 @@ public class AbilityOwner(CustomNode? owner) : CustomAbilityList(owner), ITurnCy
     public int GetAbilityAttackAll()
     {
         int result = 0;
-        for (int abilityId = 0, last = OwnAbilityCount - 1; abilityId <= last; abilityId++)
+        foreach (Ability ability in OwnAbilities)
         {
-            if (GetOwnAbilityEnabled(AbilityId.FromInt32(abilityId)))
+            if (ability.GetEnabled(this))
             {
-                result = (result + GetEngine().GamePack.AbilityControl[AbilityId.FromInt32(abilityId)].GetAttack(this)).TruncateToSByte();
+                result = (result + ability.GetAttack(this)).TruncateToSByte();
             }
         }
 
@@ -350,11 +318,11 @@ public class AbilityOwner(CustomNode? owner) : CustomAbilityList(owner), ITurnCy
     public int GetAbilityDefenseAll()
     {
         int result = 0;
-        for (int abilityId = 0, last = OwnAbilityCount - 1; abilityId <= last; abilityId++)
+        foreach (Ability ability in OwnAbilities)
         {
-            if (GetOwnAbilityEnabled(AbilityId.FromInt32(abilityId)))
+            if (ability.GetEnabled(this))
             {
-                result = (result + GetEngine().GamePack.AbilityControl[AbilityId.FromInt32(abilityId)].GetDefense(this)).TruncateToSByte();
+                result = (result + ability.GetDefense(this)).TruncateToSByte();
             }
         }
 
@@ -365,11 +333,11 @@ public class AbilityOwner(CustomNode? owner) : CustomAbilityList(owner), ITurnCy
     public int GetAbilityResistanceAll()
     {
         int result = 0;
-        for (int abilityId = 0, last = OwnAbilityCount - 1; abilityId <= last; abilityId++)
+        foreach (Ability ability in OwnAbilities)
         {
-            if (GetOwnAbilityEnabled(AbilityId.FromInt32(abilityId)))
+            if (ability.GetEnabled(this))
             {
-                result = (result + GetEngine().GamePack.AbilityControl[AbilityId.FromInt32(abilityId)].GetResistance(this)).TruncateToSByte();
+                result = (result + ability.GetResistance(this)).TruncateToSByte();
             }
         }
 
@@ -380,11 +348,11 @@ public class AbilityOwner(CustomNode? owner) : CustomAbilityList(owner), ITurnCy
     public int GetAbilityDamageAll()
     {
         int result = 0;
-        for (int abilityId = 0, last = OwnAbilityCount - 1; abilityId <= last; abilityId++)
+        foreach (Ability ability in OwnAbilities)
         {
-            if (GetOwnAbilityEnabled(AbilityId.FromInt32(abilityId)))
+            if (ability.GetEnabled(this))
             {
-                result = (result + GetEngine().GamePack.AbilityControl[AbilityId.FromInt32(abilityId)].GetDamage(this)).TruncateToSByte();
+                result = (result + ability.GetDamage(this)).TruncateToSByte();
             }
         }
 
@@ -441,20 +409,8 @@ public class AbilityOwner(CustomNode? owner) : CustomAbilityList(owner), ITurnCy
     }
 
     // Ability.PAS:1894
-    public WallCombatFeatures GetAbilityWallCombatFeatures()
-    {
-        WallCombatFeatures result = WallCombatFeatures.None;
-        // { Original intersects into an empty set, so the result is always empty. }
-        for (int abilityId = OwnAbilityCount - 1; abilityId >= 0; abilityId--)
-        {
-            if (GetOwnAbilityEnabled(AbilityId.FromInt32(abilityId)))
-            {
-                result &= GetEngine().GamePack.AbilityControl[AbilityId.FromInt32(abilityId)].GetWallCombatFeatures(this);
-            }
-        }
-
-        return result;
-    }
+    // The original intersects into an empty set, so the result is always empty.
+    public WallCombatFeatures GetAbilityWallCombatFeatures() => WallCombatFeatures.None;
 
     // Ability.PAS:1903
     public DamageTypes GetAbilityProtectionTypesAll()
@@ -556,11 +512,12 @@ public class AbilityOwner(CustomNode? owner) : CustomAbilityList(owner), ITurnCy
         using Troop.OperationPin pin = this is Troop troop ? troop.PinOperation() : default;
         try
         {
-            for (int abilityId = 0, last = OwnAbilityCount - 1; abilityId <= last; abilityId++)
+            foreach (Ability ability in OwnAbilities)
             {
-                if (GetAbilitySetAt(AbilityId.FromInt32(abilityId)))
+                // An ability can take another one away, and what left does not act any more.
+                if (OwnAbilities.Contains(ability))
                 {
-                    GetEngine().GamePack.AbilityControl[AbilityId.FromInt32(abilityId)].NewDay(this);
+                    ability.NewDay(this);
                 }
             }
         }
@@ -574,11 +531,12 @@ public class AbilityOwner(CustomNode? owner) : CustomAbilityList(owner), ITurnCy
     public void TriggerNewTurn(PlayerId player)
     {
         using Troop.OperationPin pin = this is Troop troop ? troop.PinOperation() : default;
-        for (int abilityId = 0, last = OwnAbilityCount - 1; abilityId <= last; abilityId++)
+        foreach (Ability ability in OwnAbilities)
         {
-            if (GetAbilitySetAt(AbilityId.FromInt32(abilityId)))
+            // An ability can take another one away, and what left does not act any more.
+            if (OwnAbilities.Contains(ability))
             {
-                GetEngine().GamePack.AbilityControl[AbilityId.FromInt32(abilityId)].NewTurn(this, player);
+                ability.NewTurn(this, player);
             }
         }
     }
@@ -587,11 +545,12 @@ public class AbilityOwner(CustomNode? owner) : CustomAbilityList(owner), ITurnCy
     public void TriggerNewCombatTurn(CombatObject combat, CombatPlayerId combatPlayer)
     {
         using Troop.OperationPin pin = this is Troop troop ? troop.PinOperation() : default;
-        for (int abilityId = 0, last = OwnAbilityCount - 1; abilityId <= last; abilityId++)
+        foreach (Ability ability in OwnAbilities)
         {
-            if (GetAbilitySetAt(AbilityId.FromInt32(abilityId)))
+            // An ability can take another one away, and what left does not act any more.
+            if (OwnAbilities.Contains(ability))
             {
-                GetEngine().GamePack.AbilityControl[AbilityId.FromInt32(abilityId)].NewCombatTurn(combat, combatPlayer);
+                ability.NewCombatTurn(combat, combatPlayer);
             }
         }
     }
@@ -600,11 +559,12 @@ public class AbilityOwner(CustomNode? owner) : CustomAbilityList(owner), ITurnCy
     public void TriggerCombatDone(CombatObject combat)
     {
         using Troop.OperationPin pin = this is Troop troop ? troop.PinOperation() : default;
-        for (int abilityId = 0, last = OwnAbilityCount - 1; abilityId <= last; abilityId++)
+        foreach (Ability ability in OwnAbilities)
         {
-            if (GetAbilitySetAt(AbilityId.FromInt32(abilityId)))
+            // An ability can take another one away, and what left does not act any more.
+            if (OwnAbilities.Contains(ability))
             {
-                GetEngine().GamePack.AbilityControl[AbilityId.FromInt32(abilityId)].CombatDone(combat);
+                ability.CombatDone(combat);
             }
         }
     }
@@ -613,16 +573,12 @@ public class AbilityOwner(CustomNode? owner) : CustomAbilityList(owner), ITurnCy
     public void ListAbilities(DelphiStringCollection text)
     {
         text.Clear();
-        for (int abilityId = 0, last = AbilityCount - 1; abilityId <= last; abilityId++)
+        foreach (Ability ability in OwnAbilities)
         {
-            if (GetAbilitySetAt(AbilityId.FromInt32(abilityId)))
+            string name = ability.GetName(this);
+            if (!IsEmpty(name))
             {
-                Ability ability = GetEngine().GamePack.AbilityControl[AbilityId.FromInt32(abilityId)];
-                string name = ability.GetName(this);
-                if (!IsEmpty(name))
-                {
-                    _ = text.AddObject(name, item: IntToObject(abilityId));
-                }
+                _ = text.AddObject(name, item: IntToObject(ability.AbilityId.Value));
             }
         }
     }

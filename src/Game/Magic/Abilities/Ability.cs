@@ -273,7 +273,7 @@ public class Ability(AbilityId abilityId, CustomNode? owner) : EngineObject(owne
     // Ability.PAS:1382
     public virtual bool Expand(AbilityOwner owner)
     {
-        owner.SetAbilitySet(AbilityId, value: 1);
+        owner.AddOwnAbility(this);
         return true;
     }
 
@@ -450,9 +450,6 @@ public class Ability(AbilityId abilityId, CustomNode? owner) : EngineObject(owne
     // class receiver
     public void ShowInfo(AbilityOwner owner, ImageLibraryFont font, int X, int Y, in LockedSurface surface) => font.SetText(X, Y, text: GetName(owner), lockedSurface: surface);
 
-    // Ability.PAS:1260
-    public void SetAbility(AbilityOwner owner, AbilityId index, byte value) => owner.SetAbilitySet(index, value);
-
     // Ability.PAS:1445
     public virtual EngineClass? AbilityDataClass() => default;
 
@@ -466,7 +463,7 @@ public class Ability(AbilityId abilityId, CustomNode? owner) : EngineObject(owne
             return false;
         }
 
-        owner.SetAbilitySet(AbilityId, value: 0);
+        owner.RemoveOwnAbility(AbilityId);
         return true;
     }
 

@@ -262,9 +262,6 @@ public class CombatObject(CustomNode? owner) : EngineObject(owner)
     // Combat.pas:5791
     public virtual int GetAbilityLevel(AbilityId abilityId) => 0;
 
-    // Combat.pas:5794
-    public virtual int GetAbilityCount() => 0;
-
     // Combat.pas:5782
     public virtual AbilityOwner? AbilityOwner => null;
 
@@ -497,14 +494,6 @@ public class CombatObject(CustomNode? owner) : EngineObject(owner)
     {
         SetHitPoints(0);
         Status |= CombatObjectStatuses.Destroyed;
-        for (int i = GetAbilityCount() - 1; i >= 0; i--)
-        {
-            if (GetAbilityEnabled(AbilityId.FromInt32(i)))
-            {
-                GetEngine().GamePack.AbilityControl[AbilityId.FromInt32(i)].CombatObjectDestroyed(this);
-            }
-        }
-
         if (Status.Contains(CombatObjectStatuses.Destroyed))
         {
             ResetTargets();

@@ -289,11 +289,11 @@ public class StrikeAbility : AdjustableAbility
         }
 
         _ = base.Remove(owner);
-        for (int abilityId = owner.OwnAbilityCount - 1; abilityId >= 0; --abilityId)
+        foreach (Ability ability in owner.OwnAbilities.Reversed)
         {
-            if (owner.GetOwnAbilityEnabled(AbilityId.FromInt32(abilityId)) && owner.GetEngine().GamePack.AbilityControl[AbilityId.FromInt32(abilityId)] is StrikeEnhancementAbility)
+            if (ability is StrikeEnhancementAbility && owner.GetOwnAbilityEnabled(ability.AbilityId))
             {
-                while (owner.GetEngine().GamePack.AbilityControl[AbilityId.FromInt32(abilityId)].Remove(owner))
+                while (ability.Remove(owner))
                 {
                 }
             }

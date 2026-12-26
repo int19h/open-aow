@@ -105,9 +105,9 @@ public sealed partial class HeroInventory : ObservableNode, IChildList<Item>, II
         return -1;
     }
 
-    // Hero.PAS:307
-    public int GetAbilityCount()
-        => Items.Select(static item => item is not null ? item.OwnAbilityCount : 0).Prepend(0).Max();
+    /// <summary>The abilities of the items that work in the bag, in the order of the catalog. An item can change hands at any time, so nothing keeps this set.</summary>
+    public AbilitySet UsableAbilities
+        => Items.Where(static item => item is not null && item.ItemType == ItemType.Use).Aggregate(AbilitySet.Empty, func: static (abilities, item) => abilities.Union(item.OwnAbilities));
 
     // Hero.PAS:318
     public AbilityOwner? GetSuperlativeEnabledAbilityOwner(AbilityId abilityId)

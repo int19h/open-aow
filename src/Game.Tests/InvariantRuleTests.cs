@@ -464,6 +464,17 @@ public sealed class InvariantRuleTests
     }
 
     [Fact]
+    public void AnAbilityThatThePackDoesNotRegisterBreaksTheOwnAbilities()
+    {
+        using World world = new();
+        (_, Unit unit) = world.PlaceArmy(x: 0, y: 0, player: PlayerId.Player1);
+        using Ability stranger = new(null, holder: EngineFixture.Engine, abilityId: AbilityId.Forestry);
+        unit.AddOwnAbility(stranger);
+
+        AssertBroken(world, rule: "own-abilities");
+    }
+
+    [Fact]
     public void ASiteArmyUnitOutOfRangeBreaksHitPointsAndMovePoints()
     {
         using World world = new();

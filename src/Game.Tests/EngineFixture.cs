@@ -4,6 +4,7 @@ using Aow.Engine.Nodes;
 
 using Aow.Game.Combat;
 using Aow.Game.Draw.Images;
+using Aow.Game.Magic.Abilities;
 using Aow.Game.Magic.Spells;
 using Aow.Game.Session;
 
@@ -130,6 +131,13 @@ public sealed partial class EngineFixture : IDisposable
         MemberNames.Field(typeof(GamePack), name: "ImageLibraryManager")!.SetValue(value, value: manager);
         return value;
     }
+
+    /// <summary>
+    /// Gives the ability to the owner. The fixture registers a part of the abilities, and one that it
+    /// lacks is made for this owner alone.
+    /// </summary>
+    internal static void GiveAbility(CustomAbilityList owner, AbilityId abilityId)
+        => owner.AddOwnAbility(Engine.GamePack.AbilityControl.FindAbility(abilityId) ?? new Ability(null, holder: Engine, abilityId: abilityId));
 
     // Observers override insertion around this one membership and removal implementation.
     internal class Owner : CustomNode

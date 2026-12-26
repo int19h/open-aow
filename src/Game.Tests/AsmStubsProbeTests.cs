@@ -18,6 +18,8 @@ namespace Aow.Game.Tests;
 // HPtoHXs stores four bytes at each shortint argument, which aliases Small[1] and Small[7].
 // The zero-count triple fill is aimed 12 bytes before an unmapped page, so the span stops at 12 bytes.
 // The negative bit write views a 64-byte block from offset 32, and index -1 stores into byte 31.
+[Collection("Engine")]
+[EngineState]
 public sealed class AsmStubsProbeTests
 {
     private readonly record struct Family(string Name, string[] Prefixes);
@@ -289,12 +291,11 @@ public sealed class AsmStubsProbeTests
     private static List<string> AbilityLines()
     {
         List<string> lines = [];
-        CustomAbilityList abilities = new(null) { Holder = EngineFixture.Engine };
+        AbilityOwner abilities = new(null) { Holder = EngineFixture.Engine };
         Troop troop = new(null) { Holder = EngineFixture.Engine };
-        abilities.SetAbilityCount(0);
         for (int i = 1; i < s_indices.Length; i++)
         {
-            abilities.SetAbilitySet(AbilityId.FromInt32(s_indices[i]), value: i.TruncateToByte());
+            EngineFixture.GiveAbility(abilities, abilityId: AbilityId.FromInt32(s_indices[i]));
             AddNumber(lines, label: $"AoWE.TCustomAbilityList.SetAbSet_count_{Decrement(i)}", value: abilities.AbilityCount);
             for (int k = -1; k <= abilities.AbilityCount; k++)
             {
@@ -309,11 +310,17 @@ public sealed class AsmStubsProbeTests
         {
             for (int i = 0; i <= abilities.AbilityCount - 1; i++)
             {
-                abilities.SetAbilitySet(AbilityId.FromInt32(i), value: (i + j) & 1);
+                if (((i + j) & 1) == 0)
+                {
+                    abilities.RemoveOwnAbility(AbilityId.FromInt32(i));
+                }
+                else
+                {
+                    EngineFixture.GiveAbility(abilities, abilityId: AbilityId.FromInt32(i));
+                }
             }
 
-            troop.AbilityCount = abilities.AbilityCount;
-            troop.AbilityBits = abilities.AbilityBits;
+            troop.AssignAbility(abilities);
             for (int i = -1; i <= troop.AbilityCount + 1; i++)
             {
                 AddNumber(lines, label: $"AoWE.TAbstractUnit.GetAbilitySet_{Decrement(j)}_{Decrement(i)}", value: troop.GetAbilitySet(AbilityId.FromInt32(i)) ? 1 : 0);

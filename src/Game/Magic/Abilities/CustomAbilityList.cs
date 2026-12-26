@@ -9,12 +9,20 @@ using static Aow.Rtl.IntegerObjects;
 
 namespace Aow.Game.Magic.Abilities;
 
-// ability-bit buffer, bit count
+// The abilities of an owner. The original keeps a buffer of bits and their count.
 public class CustomAbilityList(CustomNode? owner) : EngineObject(owner)
 {
-    public byte[] AbilityBits { get; internal set; } = [];
+    /// <summary>
+    /// The abilities that this owner itself has, in the order of the catalog. Each element is the
+    /// object that the pack of this owner registers. The value is immutable: a change replaces it.
+    /// </summary>
+    public AbilitySet OwnAbilities { get; private set; } = AbilitySet.Empty;
 
-    public int AbilityCount { get; set; }
+    /// <summary>
+    /// The count that the original stores beside the bits: one more than the highest id that was
+    /// ever added or removed. It does not shrink when an ability leaves.
+    /// </summary>
+    public int AbilityCount { get; internal set; }
 
     // Ability.PAS:942
     public override void Dispose()
@@ -27,26 +35,14 @@ public class CustomAbilityList(CustomNode? owner) : EngineObject(owner)
     public override void PersistFields(IPersister persister)
     {
         base.PersistFields(persister);
-        int count = AbilityCount;
-        count = persister.Int32("AbilityCount", count);
+        int count = persister.Int32("AbilityCount", AbilityCount);
+        // A load without the bits keeps the abilities of the owner, so the buffer starts with them.
+        byte[] bits = OriginalAbilityBits.Write(OwnAbilities, count: count);
+        persister.BitArray("AbilityBits", count: count, bits: bits);
         if (persister.Loading)
         {
-            SetAbilityCount(count);
-        }
-
-        int length = (AbilityCount + 7) >>> 3;
-        persister.BitArray("AbilityBits", count: AbilityCount, bits: AbilityBits.AsSpan(0, length));
-        if (persister.Preview)
-        {
-            return;
-        }
-
-        for (int index = 0; index < AbilityCount; index++)
-        {
-            if (GetAbilitySetAt(AbilityId.FromInt32(index)) && GetEngine().GamePack.AbilityControl.FindAbility(AbilityId.FromInt32(index)) is null)
-            {
-                SetAbilitySet(AbilityId.FromInt32(index), value: 0);
-            }
+            AbilityCount = count;
+            OwnAbilities = count == 0 ? AbilitySet.Empty : OriginalAbilityBits.Read(bits, count: count, abilities: GetEngine().GamePack.AbilityControl);
         }
     }
 
@@ -54,80 +50,63 @@ public class CustomAbilityList(CustomNode? owner) : EngineObject(owner)
     public override void Clear()
     {
         base.Clear();
-        SetAbilityCount(0);
+        ClearOwnAbilities();
     }
-
-    // Ability.PAS:1130
-    public virtual int OwnAbilityCount => AbilityCount;
 
     // Ability.PAS:1216
     public virtual void ListAbilities(DelphiStringCollection text, AbilitySelectionTypes types)
     {
         text.Clear();
-        for (int abilityId = 0, last = AbilityCount - 1; abilityId <= last; abilityId++)
+        foreach (Ability ability in OwnAbilities)
         {
-            if (GetAbilitySetAt(AbilityId.FromInt32(abilityId)))
+            if ((ability.SelectionTypes & types) != AbilitySelectionTypes.None)
             {
-                Ability ability = GetEngine().GamePack.AbilityControl[AbilityId.FromInt32(abilityId)];
-                if ((ability.SelectionTypes & types) != AbilitySelectionTypes.None)
-                {
-                    _ = text.AddObject(ability.GetName(null), item: IntToObject(abilityId));
-                }
+                _ = text.AddObject(ability.GetName(null), item: IntToObject(ability.AbilityId.Value));
             }
         }
     }
 
-    // Ability.PAS:994
-    public void SetAbilityCount(int newCount)
+    internal void AddOwnAbility(Ability ability)
     {
-        // Ability.PAS:1119 asserts a bounds predicate that admits every Integer, so no check remains.
-        int oldByteCount = (AbilityCount + 7) >>> 3;
-        int newByteCount = (newCount + 7) >>> 3;
-        if (newByteCount != oldByteCount)
-        {
-            byte[] abilityBits = AbilityBits;
-            Array.Resize(ref abilityBits, newSize: newByteCount);
-            AbilityBits = abilityBits;
-            if (newByteCount > oldByteCount)
-            {
-                AbilityBits.AsSpan(oldByteCount, length: newByteCount - oldByteCount).Fill(unchecked(0));
-            }
-        }
-
-        AbilityCount = newCount;
+        OwnAbilities = OwnAbilities.Add(ability);
+        CoverPosition(ability.CatalogPosition);
     }
 
-    // Ability.PAS:1144
-    public bool CompareAbility(CustomAbilityList source)
+    internal void RemoveOwnAbility(AbilityId abilityId)
     {
-        bool result = source.OwnAbilityCount == AbilityCount;
-        if (result)
-        {
-            int abilityCount = OwnAbilityCount;
-            return AbilityBits.AsSpan(0, length: (abilityCount + 7) >>> 3).SequenceEqual(source.AbilityBits.AsSpan(0, length: (abilityCount + 7) >>> 3));
-        }
-
-        return result;
+        OwnAbilities = OwnAbilities.Remove(abilityId);
+        // The original grows its buffer before it clears a bit, also for an ability that is not there.
+        CoverPosition(new CatalogPosition(abilityId.Value));
     }
 
-    public virtual void SetAbilitySet(AbilityId index, int value)
-    {
-        if ((uint)index.Value >= (uint)AbilityCount)
-        {
-            SetAbilityCount(index.Value + 1);
-        }
+    /// <summary>Takes away each own ability that <paramref name="predicate"/> refuses. The data of an ability stays.</summary>
+    private protected void KeepOwnAbilities(Func<Ability, bool> predicate) => OwnAbilities = OwnAbilities.Where(predicate);
 
-        byte[] bits = AbilityBits;
-        byte mask = (byte)(1 << (index.Value & 0b0111));
-        if (value != 0)
-        {
-            bits[index.Value >> 3] |= mask;
-        }
-        else
-        {
-            bits[index.Value >> 3] &= (byte)~mask;
-        }
+    internal void ClearOwnAbilities()
+    {
+        OwnAbilities = AbilitySet.Empty;
+        AbilityCount = 0;
     }
 
-    public virtual bool GetAbilitySetAt(AbilityId index) => (uint)index.Value < (uint)AbilityCount && (AbilityBits[index.Value >> 3] & (1 << (index.Value & 7))) != 0;
+    private protected void TakeOwnAbilities(CustomAbilityList source)
+    {
+        OwnAbilities = source.OwnAbilities;
+        AbilityCount = source.AbilityCount;
+    }
+
+    private void CoverPosition(CatalogPosition position) => AbilityCount = Math.Max(AbilityCount, position.Slot + 1);
+
+    public void SetAbilitySet(AbilityId index, int value)
+    {
+        if (value == 0)
+        {
+            RemoveOwnAbility(index);
+            return;
+        }
+
+        AddOwnAbility(GetEngine().GamePack.AbilityControl.FindAbility(index)
+            ?? throw new InvalidOperationException($"No ability is registered for {index}."));
+    }
+
+    public bool GetAbilitySetAt(AbilityId index) => OwnAbilities.Contains(index);
 }

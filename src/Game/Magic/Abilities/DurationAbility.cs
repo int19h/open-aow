@@ -100,7 +100,7 @@ public class DurationAbility(CustomNode? owner, EngineObject holder, AbilityId a
                 AbilityId = (ushort)AbilityId.Value,
                 Duration = CountDomain.FitByte(TotalDuration)
             };
-            SetAbility(owner, index: AbilityId, value: 1);
+            owner.AddOwnAbility(this);
             owner.AddAbilityData(data);
             return true;
         }
@@ -178,7 +178,7 @@ public class DurationAbility(CustomNode? owner, EngineObject holder, AbilityId a
     public override bool Remove(AbilityOwner owner)
     {
         AbilityData? data = owner.GetAbilityData(AbilityId);
-        SetAbility(owner, index: AbilityId, value: 0);
+        owner.RemoveOwnAbility(AbilityId);
         if (data is null)
         {
             return false;
