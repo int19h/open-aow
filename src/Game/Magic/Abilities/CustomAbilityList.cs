@@ -1,13 +1,10 @@
 // Translated from AoWE.pas.
-using System.Globalization;
 using Aow.Engine.Nodes;
 
 using Aow.Formats.Tree;
 
 using Aow.Rtl;
 
-using static Aow.Rtl.DelphiConversions;
-using static Aow.Rtl.DelphiStrings;
 using static Aow.Rtl.IntegerObjects;
 
 namespace Aow.Game.Magic.Abilities;
@@ -100,19 +97,6 @@ public class CustomAbilityList(CustomNode? owner) : EngineObject(owner)
         AbilityCount = newCount;
     }
 
-    // Ability.PAS:1134
-    public void AssignAbility(CustomAbilityList source)
-    {
-        int count = source.OwnAbilityCount > OwnAbilityCount ? source.OwnAbilityCount : OwnAbilityCount;
-        for (int abilityId = 0; abilityId <= count - 1; abilityId++)
-        {
-            if (source.GetAbilitySetAt(AbilityId.FromInt32(abilityId)) != GetAbilitySetAt(AbilityId.FromInt32(abilityId)))
-            {
-                SetAbilitySet(AbilityId.FromInt32(abilityId), value: source.GetAbilitySetAt(AbilityId.FromInt32(abilityId)) ? 1 : 0);
-            }
-        }
-    }
-
     // Ability.PAS:1144
     public bool CompareAbility(CustomAbilityList source)
     {
@@ -124,65 +108,6 @@ public class CustomAbilityList(CustomNode? owner) : EngineObject(owner)
         }
 
         return result;
-    }
-
-    // Ability.PAS:1149
-    public bool ComposeAbility(CustomAbilityList source)
-    {
-        bool result = false;
-        for (int abilityId = 0, last = source.OwnAbilityCount - 1; abilityId <= last; abilityId++)
-        {
-            if (source.GetAbilitySetAt(AbilityId.FromInt32(abilityId)) && !GetAbilitySetAt(AbilityId.FromInt32(abilityId)))
-            {
-                SetAbilitySet(AbilityId.FromInt32(abilityId), value: 1);
-                result = true;
-            }
-        }
-
-        return result;
-    }
-
-    // Ability.PAS:1184
-    public string GetItemString()
-    {
-        string result = "";
-        for (int abilityId = 0, last = AbilityCount - 1; abilityId <= last; abilityId++)
-        {
-            if (GetAbilitySetAt(AbilityId.FromInt32(abilityId)))
-            {
-                result = $"{result}{abilityId.ToString(CultureInfo.InvariantCulture)},";
-            }
-        }
-
-        return !IsEmpty(result) ? DelphiStrings.Copy(result, index: 1, count: result.Length - 1) : result;
-    }
-
-    // Ability.PAS:1193
-    public void SetItemString(string itemText)
-    {
-        Clear();
-        int commaPosition = Pos(",", haystack: itemText);
-        while (!IsEmpty(itemText))
-        {
-            string part;
-            if (commaPosition != 0)
-            {
-                part = DelphiStrings.Copy(itemText, index: 1, count: commaPosition - 1);
-                itemText = Delete(itemText, index: 1, count: commaPosition);
-            }
-            else
-            {
-                part = itemText;
-                itemText = "";
-            }
-
-            if (!IsEmpty(part))
-            {
-                SetAbilitySet(AbilityId.FromInt32(StrToInt(part)), value: 1);
-            }
-
-            commaPosition = Pos(",", haystack: itemText);
-        }
     }
 
     public virtual void SetAbilitySet(AbilityId index, int value)

@@ -22,11 +22,9 @@ using Aow.Game.Session;
 using Aow.Game.Units;
 using Aow.Game.World.Map;
 using Aow.Game.World.Movement;
-using Aow.Game.World.Terrain;
 using Aow.Rtl;
 using Aow.Rtl.Localize;
 using static Aow.Rtl.DelphiStreams;
-using static Aow.Rtl.DelphiStrings;
 using static Aow.Rtl.DelphiTextCompare;
 
 namespace Aow.Game;
@@ -374,34 +372,6 @@ public partial class GameEngine : OwningNode, IChildList<GameEngineChild>
         {
             return "";
         }
-    }
-
-    // Army.PAS:6026
-    public bool RequestAccess(string name, string code)
-    {
-        static string RegistrationCode(string text)
-        {
-            string result = "";
-            if (text.Length >= 4)
-            {
-                int checksum = 0;
-                for (int i = 1; i <= text.Length; i++)
-                {
-                    checksum += Cp1252.Byte(text[i - 1]);
-                }
-
-                for (int i = 1; i <= 4; i++)
-                {
-                    string hex = unchecked((uint)((Cp1252.Byte(text[i - 1]) * checksum) + i)).ToString("X6", provider: CultureInfo.InvariantCulture);
-                    result += hex[^1].ToString();
-                    checksum += Cp1252.Byte(hex[^1]) + Cp1252.Byte(hex[0]);
-                }
-            }
-
-            return result;
-        }
-
-        return RegisteredTo() == name && !IsEmpty(name) && code == RegistrationCode(name);
     }
 
     // Army.PAS:6050. Every step runs. The slot is cleared when it still holds this campaign.
@@ -982,158 +952,4 @@ public partial class GameEngine : OwningNode, IChildList<GameEngineChild>
     private static void RegisterNetworkEngine(GameEngine engine) => engine.RegisterEngineClasses([EngineClass.Of<TokenPackage>(), EngineClass.Of<PassTokenTokenEvent>(), EngineClass.Of<SyncTokenEvent>()]);
 
     private static void RegisterSoundEngineClasses(GameEngine engine) => engine.RegisterEngineClasses([EngineClass.Of<SfxSequence>(), EngineClass.Of<SfxLibrary>(), EngineClass.Of<Sfx>()]);
-
-    internal static void UnregisterCitySpells(GameEngine engine)
-    {
-        engine.UnregisterEngineClasses([EngineClass.Of<CityEnchantmentSpellTokenEvent>(), EngineClass.Of<CityTargetSpellTokenEvent>(), EngineClass.Of<TownGateTokenEvent>()]);
-        SpellControl spellControl = engine.GamePack.SpellControl;
-        spellControl.UnregisterSpellId(SpellId.Anarchy);
-        // { Original leaves Town Quake ($47) registered. }
-        spellControl.UnregisterSpellId(SpellId.TownGate);
-        spellControl.UnregisterSpellId(SpellId.FountainOfLife);
-        spellControl.UnregisterSpellId(SpellId.GoldRush);
-        spellControl.UnregisterSpellId(SpellId.AntiMagicShell);
-        spellControl.UnregisterSpellId(SpellId.Warmonger);
-        spellControl.UnregisterSpellId(SpellId.AnimateRuins);
-    }
-
-    internal static void UnregisterCombatSpells(GameEngine engine)
-    {
-        SpellControl control = engine.GamePack.SpellControl;
-        engine.UnregisterEngineClasses([EngineClass.Of<CombatSpellCombatAction>(), EngineClass.Of<FastBattleTerrorCombatAction>(), EngineClass.Of<TacticalBattleTerrorCombatAction>(), EngineClass.Of<RecallSpiritCombatAction>(), EngineClass.Of<AnimateDeadCombatAction>(), EngineClass.Of<FastBattleHighPrayerCombatAction>(), EngineClass.Of<TacticalBattleHighPrayerCombatAction>(), EngineClass.Of<EntangleSpellCombatAction>(), EngineClass.Of<MindDecayCombatAction>(), EngineClass.Of<TurnUndeadSpellCombatAction>(), EngineClass.Of<SlowCombatAction>()]);
-        control.UnregisterSpellId(SpellId.SolarFlare);
-        control.UnregisterSpellId(SpellId.TurnUndead);
-        control.UnregisterSpellId(SpellId.HighPrayer);
-        control.UnregisterSpellId(SpellId.DeathRay);
-        control.UnregisterSpellId(SpellId.DiseaseCloud);
-        control.UnregisterSpellId(SpellId.Terror);
-        control.UnregisterSpellId(SpellId.MindDecay);
-        control.UnregisterSpellId(SpellId.ChainLightning);
-        control.UnregisterSpellId(SpellId.ColdBreath);
-        control.UnregisterSpellId(SpellId.Slow);
-        control.UnregisterSpellId(SpellId.Entangle);
-        control.UnregisterSpellId(SpellId.Tremors);
-        control.UnregisterSpellId(SpellId.CallFlames);
-        control.UnregisterSpellId(SpellId.FireBreath);
-        control.UnregisterSpellId(SpellId.Swarm);
-        control.UnregisterSpellId(SpellId.GreatHail);
-        control.UnregisterSpellId(SpellId.Fireball);
-        control.UnregisterSpellId(SpellId.Geyser);
-        control.UnregisterSpellId(SpellId.IceShards);
-        control.UnregisterSpellId(SpellId.FrostBeam);
-        control.UnregisterSpellId(SpellId.Vaporize);
-        control.UnregisterSpellId(SpellId.Stoning);
-        control.UnregisterSpellId(SpellId.FlamingArrow);
-        control.UnregisterSpellId(SpellId.Ooze);
-        control.UnregisterSpellId(SpellId.SacredWrath);
-        control.UnregisterSpellId(SpellId.AnimateDead);
-        control.UnregisterSpellId(SpellId.RecallSpirits);
-        control.UnregisterSpellId(SpellId.WindsOfFury);
-        control.UnregisterSpellId(SpellId.ShockWave);
-        control.UnregisterSpellId(SpellId.SacrificialFlame);
-    }
-
-    internal static void UnregisterGlobalSpells(GameEngine engine)
-    {
-        SpellControl control = engine.GamePack.SpellControl;
-        engine.UnregisterEngineClasses([EngineClass.Of<WarpPartyTokenEvent>(), EngineClass.Of<DisjunctionTokenEvent>()]);
-        control.UnregisterSpellId(SpellId.ConcealArea);
-        control.UnregisterSpellId(SpellId.BirdsView);
-        control.UnregisterSpellId(SpellId.WarpParty);
-        control.UnregisterSpellId(SpellId.Disjunction);
-        control.UnregisterSpellId(SpellId.ResurrectHero);
-        control.UnregisterSpellId(SpellId.AnimateHero);
-        control.UnregisterSpellId(SpellId.CallHero);
-        control.UnregisterSpellId(SpellId.Crusade);
-    }
-
-    internal static void UnregisterGlobalEnchantmentSpells(GameEngine engine)
-    {
-        SpellControl control = engine.GamePack.SpellControl;
-        control.UnregisterSpellId(SpellId.EnchantedRoads);
-        control.UnregisterSpellId(SpellId.Hatred);
-        control.UnregisterSpellId(SpellId.Harmony);
-        control.UnregisterSpellId(SpellId.PowerLeak);
-        control.UnregisterSpellId(SpellId.Flood);
-        control.UnregisterSpellId(SpellId.AirMastery);
-        control.UnregisterSpellId(SpellId.LifeMastery);
-        control.UnregisterSpellId(SpellId.DeathMastery);
-        control.UnregisterSpellId(SpellId.FireMastery);
-        control.UnregisterSpellId(SpellId.EarthMastery);
-        control.UnregisterSpellId(SpellId.WaterMastery);
-        control.UnregisterSpellId(SpellId.SpellWard);
-        engine.UnregisterEngineClasses([EngineClass.Of<EnchantedRoadsEnchantment>(), EngineClass.Of<GlobalEnchantmentSpellTokenEvent>(), EngineClass.Of<GlobalEnchantmentEventLog>()]);
-        engine.UnregisterEngineClasses([EngineClass.Of<WaterMasteryEnchantment>(), EngineClass.Of<HatredEnchantment>(), EngineClass.Of<HarmonyEnchantment>(), EngineClass.Of<PowerLeakEnchantment>(), EngineClass.Of<FloodEnchantment>(), EngineClass.Of<AirMasteryEnchantment>()]);
-        engine.UnregisterEngineClasses([EngineClass.Of<LifeMasteryEnchantment>(), EngineClass.Of<DeathMasteryEnchantment>(), EngineClass.Of<FireMasteryEnchantment>(), EngineClass.Of<EarthMasteryEnchantment>(), EngineClass.Of<SpellWardEnchantment>()]);
-    }
-
-    internal static void UnregisterGlobalTargetSpells(GameEngine engine)
-    {
-        SpellControl control = engine.GamePack.SpellControl;
-        control.UnregisterSpellId(SpellId.FreezeWater);
-        control.UnregisterSpellId(SpellId.FireBarrier);
-        control.UnregisterSpellId(SpellId.LevelTerrain);
-        control.UnregisterSpellId(SpellId.Rejuvenate);
-        control.UnregisterSpellId(SpellId.Watcher);
-        control.UnregisterSpellId(SpellId.Tornado);
-        control.UnregisterSpellId(SpellId.Vortex);
-        control.UnregisterSpellId(SpellId.HealingShowers);
-        control.UnregisterSpellId(SpellId.SmokeCloud);
-        engine.UnregisterEngineClasses([EngineClass.Of<FreezeWaterTokenEvent>(), EngineClass.Of<FrozenWaterHexSprite>(), EngineClass.Of<FireBarrierTokenEvent>(), EngineClass.Of<LevelTerrainTokenEvent>(), EngineClass.Of<RejuvenateTokenEvent>(), EngineClass.Of<WatcherTokenEvent>(), EngineClass.Of<WatcherHexSprite>(), EngineClass.Of<TornadoTokenEvent>(), EngineClass.Of<VortexTokenEvent>(), EngineClass.Of<HealingShowersTokenEvent>(), EngineClass.Of<GlobalTargetSpellTokenEvent>()]);
-    }
-
-    internal static void UnregisterSummonSpells(GameEngine engine)
-    {
-        SpellControl control = engine.GamePack.SpellControl;
-        engine.UnregisterEngineClasses([EngineClass.Of<SummonSpellTokenEvent>()]);
-        control.UnregisterSpellId(SpellId.SummonSyron);
-        control.UnregisterSpellId(SpellId.SummonFrog);
-        control.UnregisterSpellId(SpellId.SummonBoar);
-        control.UnregisterSpellId(SpellId.SummonAirElemental);
-        control.UnregisterSpellId(SpellId.SummonEarthElemental);
-        control.UnregisterSpellId(SpellId.SummonFireElemental);
-        control.UnregisterSpellId(SpellId.SummonWaterElemental);
-        control.UnregisterSpellId(SpellId.SummonGoldDragon);
-        control.UnregisterSpellId(SpellId.SummonBlackDragon);
-        control.UnregisterSpellId(SpellId.SummonGreatEagle);
-        control.UnregisterSpellId(SpellId.SummonFireSprite);
-        control.UnregisterSpellId(SpellId.SummonBlackSpider);
-        control.UnregisterSpellId(SpellId.SummonMermaid);
-    }
-
-    internal static void UnregisterUnitSpells(GameEngine engine)
-    {
-        SpellControl control = engine.GamePack.SpellControl;
-        control.UnregisterSpellId(SpellId.DispelMagic);
-        control.UnregisterSpellId(SpellId.Haste);
-        control.UnregisterSpellId(SpellId.StoneSkin);
-        control.UnregisterSpellId(SpellId.EnchantWeapon);
-        control.UnregisterSpellId(SpellId.Fury);
-        control.UnregisterSpellId(SpellId.FreeMovement);
-        control.UnregisterSpellId(SpellId.Remedy);
-        control.UnregisterSpellId(SpellId.UnholyChampion);
-        control.UnregisterSpellId(SpellId.HolyChampion);
-        control.UnregisterSpellId(SpellId.Concealment);
-        control.UnregisterSpellId(SpellId.FireAura);
-        control.UnregisterSpellId(SpellId.WaterWalking);
-        control.UnregisterSpellId(SpellId.WindWalking);
-        control.UnregisterSpellId(SpellId.LiquidForm);
-        control.UnregisterSpellId(SpellId.HealingWater);
-        control.UnregisterSpellId(SpellId.Bless);
-        control.UnregisterSpellId(SpellId.CosmagicSurgery);
-        control.UnregisterSpellId(SpellId.DarkGift);
-        engine.UnregisterEngineClasses([EngineClass.Of<DispelMagicSpellCombatAction>()]);
-    }
-
-    internal static void UnregisterPoisonPlant(GameEngine engine)
-    {
-        engine.UnregisterEngineClasses([EngineClass.Of<PoisonPlant>(), EngineClass.Of<PoisonPlant.Resource>(), EngineClass.Of<PoisonPlantSpellTokenEvent>()]);
-        engine.GamePack.SpellControl.UnregisterSpellId(SpellId.PoisonPlants);
-    }
-
-    internal static void UnregisterUnholyGround(GameEngine engine)
-    {
-        engine.UnregisterEngineClasses([EngineClass.Of<UnholyGround>(), EngineClass.Of<UnholyGround.Resource>(), EngineClass.Of<UnholyGroundSpellTokenEvent>()]);
-        engine.GamePack.SpellControl.UnregisterSpellId(SpellId.EvilWoods);
-    }
 }

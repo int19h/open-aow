@@ -45,14 +45,6 @@ public sealed class UnitIndexList
         }
     }
 
-    // UnitRes.PAS:245
-    public void SetUnitIndex(int index, int unitIndex)
-    {
-        Assert(index >= 0, message: "List index out of bounds (TUnitIndexList)", file: "UnitRes.PAS", line: 250);
-        // A slot past the stored items grows the list and the gap takes the list default.
-        Items.SetGrowing(index, value: unitIndex, fill: Default);
-    }
-
     // UnitRes.PAS:262
     public void SortUnits(GameEngine engine)
     {

@@ -44,9 +44,6 @@ public sealed class AIMoveExecutorArmyList(CustomNode? owner) : OwningNode(owner
         return -1;
     }
 
-    // AIGroup.pas:4673
-    public int IndexOfMapCoordinate(int x, int y, int mapLevel) => this.FindLastIndex(army => x == army.Location.X && army.Location.Y == y && army.Location.MapLevel == mapLevel);
-
     // AIGroup.pas:4693
     public int IndexOfLocation(MapCoordinate location) => this.FindLastIndex(army => army.Location == location);
 

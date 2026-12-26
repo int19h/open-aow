@@ -111,7 +111,7 @@ public sealed class AIGroupHoldTests
         cooperating.Add(entry);
         Assert.True(group.DeleteUnit(unit));
 
-        found.Delete(0);
+        _ = found.RemoveChild(found.GetRecruitmentGroups(0));
 
         Assert.True(scope.IsInPlay(group));
         cooperating.Dispose();

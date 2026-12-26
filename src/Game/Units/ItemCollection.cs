@@ -14,7 +14,6 @@ namespace Aow.Game.Units;
 /// </summary>
 public readonly struct ItemCollection : IReadOnlyList<Item>
 {
-
     // Each holder admits only items (AcceptsChild), so every slot holds an item or is empty.
     internal ItemCollection(ItemList holder) => Holder = holder;
 
@@ -49,15 +48,6 @@ public readonly struct ItemCollection : IReadOnlyList<Item>
     // Army.PAS:4570
     public Item? FindItem(int itemId) => this.FirstOrDefault(item => item is not null && itemId == item.ItemId);
 
-    // Army.PAS:4593
-    public void Update() => SortOnType();
-
-    // Army.PAS:4609
-    public void SortOnName() => Holder.SortChildrenStable<Item>(ItemList.CompareItemNames);
-
-    // Army.PAS:4619
-    public void SortOnType() => Holder.SortChildrenStable<Item>(CompareItemTypes);
-
     // Army.PAS:4622
     public void RegisterItems()
     {
@@ -72,8 +62,6 @@ public readonly struct ItemCollection : IReadOnlyList<Item>
             }
         }
     }
-
-    private static int CompareItemTypes(Item leftItem, Item rightItem) => leftItem.ItemType - rightItem.ItemType;
 
     // Equals and GetHashCode throw so a hash of this value cannot take an identity hash on the game thread (issue 417).
     public override bool Equals(object? obj)

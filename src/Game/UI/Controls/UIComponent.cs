@@ -19,7 +19,6 @@ namespace Aow.Game.UI.Controls;
 // SurfaceValid
 public partial class UIComponent(Rtl.Component? owner) : Rtl.Component(owner)
 {
-
     public Color Color { get; private set; }
     public Color SelectedColor { get; private set; }
     public bool Valid { get; set; }
@@ -1070,13 +1069,6 @@ public partial class UIComponent(Rtl.Component? owner) : Rtl.Component(owner)
 
     // AoWComp.pas:673
     public virtual void CheckKeyDown(ref ushort key, ShiftStates shift) => Handled = false;
-
-    // AoWComp.pas:256
-    public void SetAlign(Alignment value)
-    {
-        Alignment.Assign(value);
-        Aligned = false;
-    }
 
     public int Priority { get => _priority; set => SetPriority(value); }
 

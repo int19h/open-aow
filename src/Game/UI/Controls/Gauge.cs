@@ -10,7 +10,6 @@ namespace Aow.Game.UI.Controls;
 // _imageLibraryIndexFrame, _imageLibraryIndexTNormal, _imageLibraryIndexTSelected
 public sealed partial class Gauge(Component owner) : Control(owner)
 {
-
     private int _position;
     private InterfaceImageLibrary? _imageLibraryFrame;
     private InterfaceImageLibrary? _imageLibraryTextureNormal;
@@ -222,16 +221,6 @@ public sealed partial class Gauge(Component owner) : Control(owner)
         {
             Valid = false;
             _imageLibraryTextureSelected = value;
-        }
-    }
-
-    // AOWGauge.pas:114
-    public void SetILFIndex(int value)
-    {
-        if (value != ImageLibraryIndexFrame)
-        {
-            ImageLibraryIndexFrame = value;
-            Valid = false;
         }
     }
 

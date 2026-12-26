@@ -16,7 +16,6 @@ namespace Aow.Game.UI.Controls;
 // _imageLibraryIndexTexture, _dockable
 public class WindowControl(Component? owner) : UIComponent(owner)
 {
-
     [Published]
     public bool Modal { get; set; }
 
@@ -52,7 +51,7 @@ public class WindowControl(Component? owner) : UIComponent(owner)
     [Published]
     public int DragHeight { get; set; }
 
-    // AoWWinGeneric publishes this through SetOverlap. The write marks the window dirty.
+    // The original publishes it with the writer SetOverlap (AoWWinGeneric). The write marks the window dirty.
     [Published]
     public bool OverlapTopCorners
     {
@@ -139,9 +138,6 @@ public class WindowControl(Component? owner) : UIComponent(owner)
 
     [Published]
     public bool Dockable { get; set; }
-
-    // AoWWinControl.pas:110
-    public override void Dispose() => base.Dispose();
 
     // AoWWinControl.pas:120
     public override void Validate()
@@ -247,9 +243,6 @@ public class WindowControl(Component? owner) : UIComponent(owner)
 
         Blitted?.Invoke(this, e: new DrawSurfaceEventArgs { Surface = surface, Left = WinLeft, Top = WinTop });
     }
-
-    // AoWWinControl.pas:142
-    public void SetOverlap(bool value) => OverlapTopCorners = value;
 
     // AoWWinControl.pas:149
     // { RadioChange unchecks the other children of the radio group of Sender }

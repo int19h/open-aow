@@ -805,7 +805,7 @@ public sealed class OriginalAIBugTests
             Holder = EngineFixture.Engine,
             Source = new MapCoordinate(0, 0, 0),
         };
-        move.AddUnit(entry);
+        _ = move.AddChild(entry);
         move.SetOwner(executor.Moves);
         move.SetUnitStatus(AIMoveExecutorUnitStatus.Queued);
     }

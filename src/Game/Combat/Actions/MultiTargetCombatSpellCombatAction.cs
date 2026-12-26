@@ -11,7 +11,6 @@ namespace Aow.Game.Combat.Actions;
 // source ID, target byte list, casting mana, success, spell ID
 public class MultiTargetCombatSpellCombatAction(CustomNode? owner) : CombatAction(owner)
 {
-
     public byte SourceId { get; protected set; }
 
     public List<byte> TargetIds { get; } = [];
@@ -24,9 +23,6 @@ public class MultiTargetCombatSpellCombatAction(CustomNode? owner) : CombatActio
     private bool _succeeded;
 
     public SpellId? SpellId { get; protected set; } = null;
-
-    // CombatSpells.pas:563
-    public override void Dispose() => base.Dispose();
 
     // CombatSpells.pas:569
     public override void PersistFields(IPersister persister)

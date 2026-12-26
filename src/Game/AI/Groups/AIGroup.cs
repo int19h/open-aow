@@ -755,24 +755,6 @@ public partial class AIGroup : ObservableNode, IChildList<Troop>, IUnitHolder, I
         }
     }
 
-    // AIGroup.pas:498
-    public void SetPlayer(PlayerId? player)
-    {
-        if (player != Player)
-        {
-            if (Status.Contains(AIGroupStatuses.Activated) && Player is not null)
-            {
-                _ = GetEngine().StrategicMap.Players.GetPlayers(Player).AIGroups.RemoveChild(this);
-            }
-
-            Player = player;
-            if (Status.Contains(AIGroupStatuses.Activated) && Player is not null)
-            {
-                _ = GetEngine().StrategicMap.Players.GetPlayers(Player).AIGroups.AddChild(this);
-            }
-        }
-    }
-
     // AIGroup.pas:123
     public virtual EngineClass GroupControlClass() => EngineClass.Of<AIGroupControl>();
 

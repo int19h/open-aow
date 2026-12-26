@@ -16,8 +16,3 @@ public readonly record struct EventLogId(int Value) : IOptionalOriginalId<EventL
     public static EventLogId? FromOriginal(int value) => value == NoneValue ? null : FromInt32(value);
     public override string ToString() => Value.ToString(CultureInfo.InvariantCulture);
 }
-
-public static class EventLogIdExtensions
-{
-    public static int ToOriginal(this EventLogId? log) => log?.Value ?? EventLogId.NoneValue;
-}

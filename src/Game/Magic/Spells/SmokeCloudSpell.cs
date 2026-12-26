@@ -84,10 +84,4 @@ public class SmokeCloudSpell : GlobalTargetSpell
         RefCountedInitialization.HandOffAndRelease(tokenEvent, handOff: () => tokenControl.AddEvent(tokenEvent));
         return true;
     }
-
-    // GlobalTargetSpells.pas:2339
-    public override bool ValidTargetSelectionMapField(MapField field) => base.ValidTargetSelectionMapField(field);
-
-    // GlobalTargetSpells.pas:2335
-    public override bool ValidTargetMapField(MapField field) => base.ValidTargetMapField(field);
 }

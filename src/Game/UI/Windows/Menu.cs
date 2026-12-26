@@ -14,14 +14,13 @@ namespace Aow.Game.UI.Windows;
 // Fields: PopupOwner, _imageLibraryIndexTSelected, MenuLeft, MenuTop (SetWinLeft and SetWinTop store
 // the position here while the menu is hidden), FShowPending (SetVisible was called while
 // hidden), FSelectedItem (the item clicked last, -1 for none. read by OnSelect),
-// FILTextureSelected, FItems, FItemTypes (never created: SetITStrings fails, original bug),
+// FILTextureSelected, FItems,
 // OnDrawItem, _itemHeight, _ownerMenuBar, _ownerMenu, _subMenuShowDelay, OnSelect,
 // FHighlighted (the item under the mouse, -1 for none), FSubMenuItem (the item whose submenus
 // are shown), FSubMenus (sorted by priority), FShowDelay (updates since the highlight moved),
 // FDrawItem, FDrawItemRect (the item drawn last, for OnDrawItem)
 public partial class Menu : GenericWindow
 {
-
     private int _imageLibraryIndexTSelected;
 
     public int MenuLeft { get; private set; }
@@ -895,29 +894,6 @@ public partial class Menu : GenericWindow
         }
     }
 
-    // AOWMenu.pas:440
-    public void SetFStrings(DelphiStringList value)
-    {
-        Items.Clear();
-        for (int i = 0, last = value.Count - 1; i <= last; i++)
-        {
-            string valueValue = value[i];
-            _ = Items.Add(valueValue);
-        }
-    }
-
-    // AOWMenu.pas:449
-    public void SetITStrings(DelphiStringList value)
-    {
-        // Nothing makes the list, so a call fails here as in the original (#636). The game never calls it.
-        ItemTypes!.Clear();
-        for (int i = 0, last = value.Count - 1; i <= last; i++)
-        {
-            string valueValue = value[i];
-            _ = ItemTypes.Add(valueValue);
-        }
-    }
-
     // AOWMenu.pas:458
     public void SetPopupOwner(UIComponent value)
     {
@@ -937,9 +913,6 @@ public partial class Menu : GenericWindow
 
     [Published]
     public DelphiStringList Items { get; }
-
-    [Published]
-    public DelphiStringList? ItemTypes { get; }
 
     [Published]
     public int ItemHeight { get; set; }

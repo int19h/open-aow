@@ -220,19 +220,6 @@ public class OwningNode : CustomNode
         _children?.Dispose();
     }
 
-    // Engine.pas:3022
-    public void DestroyEObjects(int classId)
-    {
-        for (int i = _children.Count - 1; i >= 0; i--)
-        {
-            EngineObject? child = _children.List[i];
-            if (child is not null && classId == child.EngineClass.ClassId && child.Owner == this)
-            {
-                child.Dispose();
-            }
-        }
-    }
-
     // The child in slot index, with the range check of TList.Get. GetChild reads the slot without it.
     public EngineObject? GetChildInRange(int index) => _children[index];
 
@@ -244,17 +231,13 @@ public class OwningNode : CustomNode
     public int IndexOfChild(EngineObject? child) => _children.IndexOf(child);
 
     // The members below reorder or drop child slots as the original's direct writes of FChildren
-    // do: no change notification, no reference count, no release.
-    public void SortChildren(Comparison<EngineObject?> compare) => _children.Sort(compare);
-
-    // Keeps the order of equal children.
-    public void SortChildrenStable(Comparison<EngineObject?> compare) => _children.SortStable(compare);
-
-    // The same sorts with a comparer of the child type a typed list admits. The lists that sort this
-    // way hold no empty slot, so their comparers take none.
+    // do: no change notification, no reference count, no release. A sort takes a comparer of the child
+    // type a typed list admits. The lists that sort this way hold no empty slot, so their comparers
+    // take none.
     public void SortChildren<T>(Comparison<T> compare)
         where T : EngineObject => _children.Sort(compare!);
 
+    // Keeps the order of equal children.
     public void SortChildrenStable<T>(Comparison<T> compare)
         where T : EngineObject => _children.SortStable(compare!);
 
@@ -267,9 +250,6 @@ public class OwningNode : CustomNode
 
     protected void DeleteChildAt(int index) => _children.Delete(index);
 
-    // Removes the empty slots.
-    protected void PackChildren() => _children.Pack();
-
     // Drops every slot without disposing or releasing a child.
     public void ClearChildren() => _children.Clear();
 
@@ -279,18 +259,5 @@ public class OwningNode : CustomNode
     {
         CheckChild(child);
         return _children.Add(child);
-    }
-
-    // Writes the child into slot index after the check, padding the slots before it with empty
-    // ones. The previous child of the slot is not disposed or released.
-    protected void PlaceChild(int index, EngineObject child)
-    {
-        CheckChild(child);
-        while (index >= Count)
-        {
-            _ = _children.Add(null);
-        }
-
-        _children.List[index] = child;
     }
 }

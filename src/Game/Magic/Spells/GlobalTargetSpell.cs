@@ -1,5 +1,4 @@
 // Translated from GlobalTargetSpells.pas.
-using System.Diagnostics.CodeAnalysis;
 using Aow.Engine.Nodes;
 using Aow.Game.Combat;
 using Aow.Game.Draw;
@@ -17,7 +16,6 @@ namespace Aow.Game.Magic.Spells;
 // class with-scope, record fields, record with-scope and reversed coordinate local order
 public class GlobalTargetSpell : Spell
 {
-
     private int _casterId;
     private PlayerId? _casterPlayer = PlayerId.Independent;
 
@@ -150,44 +148,6 @@ public class GlobalTargetSpell : Spell
         {
             target.Changed -= TargetSelection_Changed;
             target.Deactivate();
-        }
-    }
-
-    internal static bool GlobalTargetCanActivate(GlobalTargetSpell spell, Troop caster, ref string messageText)
-    {
-        bool result = spell.CanActivateStatic(caster, ref messageText);
-        if (result && spell.AboveGroundOnly)
-        {
-            MapCoordinate location = caster.GetLocation();
-            _ = location.X;
-            _ = location.Y;
-            int mapLevel = location.MapLevel;
-            if (mapLevel != 0)
-            {
-                result = false;
-                messageText = AbilityRules.TranslateResourceString(spell.GetEngine(), S: GameText.CannotCastSpellInUndergroundText);
-            }
-        }
-
-        return result;
-    }
-
-    [SuppressMessage("Style", "IDE0060:Remove unused parameter", Justification = "The Delphi signature keeps unused on purpose.")]
-    internal static bool GlobalTargetActivate(GlobalTargetSpell spell, Troop caster, int unused)
-    {
-        string messageText = "";
-        _ = spell.ActivateStatic(caster);
-        if (spell.CanActivate(caster, ref messageText))
-        {
-            spell._casterId = caster.UnitId;
-            spell._casterPlayer = caster.Player;
-            spell.SetupTargetSelection(caster, spell.GetEngine().StrategicMap.TargetSelection);
-            spell.GetEngine().StrategicMap.TargetSelection.Activate();
-            return true;
-        }
-        else
-        {
-            return false;
         }
     }
 }

@@ -1,10 +1,8 @@
 // Translated from AoWE.pas.
-using Aow.Engine;
 using Aow.Engine.Collections;
 using Aow.Engine.Nodes;
 
 using Aow.Game.Combat;
-using Aow.Game.Magic.Abilities;
 
 using Aow.Game.Session;
 
@@ -223,40 +221,6 @@ public class DiplomacyAIPlayerAction(CustomNode? owner) : AIPlayerAction(owner),
         return false;
     }
 
-    // Diplomacy.pas:1670
-    public void ListDebugInfo()
-    {
-        List<byte> idealPeace = [];
-        List<byte> idealWar = [];
-        Control.ListIdealPeaceWarPlayers(idealPeace, war: idealWar);
-        int ownPlayerNumber = PlayerIdExtensions.ToOriginal(Control.Player.PlayerIndex);
-        Player? ownPlayer = GetEngine().StrategicMap.Players.GetPlayers(ownPlayerNumber);
-        string playerText = AbilityRules.TranslateResourceString(GetEngine(), S: GameTables.RaceNamesPluralTexts[ownPlayer.PlayerRace]);
-        string name = GetEngine().StrategicMap.Players.GetPlayers(ownPlayerNumber).GetName();
-        playerText = $"{playerText}/{name}";
-        GetEngine().OutputDebugMessage(DebugChannel.AI, S: $"DIPLOMACY ({playerText})");
-        GetEngine().OutputDebugMessage(DebugChannel.AI, S: "IDEAL PEACE PLAYERS");
-        for (int i = 0, last = idealPeace.Count - 1; i <= last; i++)
-        {
-            int playerNumber = idealPeace[i];
-            Player? otherPlayer = GetEngine().StrategicMap.Players.GetPlayers(playerNumber);
-            playerText = AbilityRules.TranslateResourceString(GetEngine(), S: GameTables.RaceNamesPluralTexts[otherPlayer.PlayerRace]);
-            int idealPeaceItem = idealPeace[i];
-            string otherName = GetEngine().StrategicMap.Players.GetPlayers(idealPeaceItem).GetName();
-            playerText = $"{playerText}/{otherName}";
-            GetEngine().OutputDebugMessage(DebugChannel.AI, S: playerText);
-        }
-
-        GetEngine().OutputDebugMessage(DebugChannel.AI, S: "IDEAL WAR PLAYERS");
-        for (int i = 0, last = idealWar.Count - 1; i <= last; i++)
-        {
-            int playerNumber = idealWar[i];
-            string otherName = GetEngine().StrategicMap.Players.GetPlayers(playerNumber).GetName();
-            GetEngine().OutputDebugMessage(DebugChannel.AI, S: otherName);
-        }
-    }
-
     // Diplomacy.pas:1546
     public static new int Priority => 14;
-
 }

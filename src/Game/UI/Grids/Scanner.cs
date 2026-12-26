@@ -14,7 +14,6 @@ namespace Aow.Game.UI.Grids;
 // surfaces, update step, incremental
 public sealed class Scanner(Component owner) : Control(owner)
 {
-
     private int _halfRowInset;
     private ImageLibrary? _tilesImageLibrary;
     private ImageLibrary? _highlightImageLibrary;
@@ -58,9 +57,6 @@ public sealed class Scanner(Component owner) : Control(owner)
 
     public int UpdateStep { get; set; }
     public bool Incremental { get; set; }
-
-    // Scanner.pas:126
-    public override void Dispose() => base.Dispose();
 
     // Scanner.pas:398
     public override void Validate()
@@ -375,33 +371,11 @@ public sealed class Scanner(Component owner) : Control(owner)
         }
     }
 
-    // Scanner.pas:205
-    public void SetMapWidth(int value) => _mapWidth = _engine.StrategicMap.CombatMap is not null ? value - 16 : value - 12;
-
-    // Scanner.pas:211
-    public void SetMapHeight(int value)
-    {
-        if (_engine.StrategicMap.CombatMap is not null)
-        {
-            _mapHeight = value - 12;
-        }
-        else
-        {
-            // { Both original branches subtract 12. }
-            _mapHeight = value - 12;
-        }
-    }
-
     // Scanner.pas:217
     public int GetTerrain(int X, int Y)
     {
         return _engine.StrategicMap.CombatMap is not null
             ? Level.GetField(X + 8, Y + 6).TerrainNumber.TruncateToByte() : Level.GetField(X + 6, Y + 6).TerrainNumber.TruncateToByte();
-    }
-
-    // Scanner.pas:223
-    public void SetTerrain(int X, int Y, int value)
-    {
     }
 
     // Scanner.pas:226
@@ -421,11 +395,6 @@ public sealed class Scanner(Component owner) : Control(owner)
             : Level.GetField(X + 6, Y + 6).OverlayType.ToOriginal();
     }
 
-    // Scanner.pas:243
-    public void SetOverlay(int X, int Y, int value)
-    {
-    }
-
     // Scanner.pas:246
     public int GetExplored(int X, int Y)
     {
@@ -439,11 +408,6 @@ public sealed class Scanner(Component owner) : Control(owner)
             : _map.FogEnabled ? field.FogCount == 0 ? 2 : 1 : 1;
     }
 
-    // Scanner.pas:277
-    public void SetExplored(int X, int Y, int value)
-    {
-    }
-
     // Scanner.pas:280
     public int GetObject(int X, int Y)
     {
@@ -454,11 +418,6 @@ public sealed class Scanner(Component owner) : Control(owner)
 
     // Scanner.pas:287
     public int ObjectSize => 1;
-
-    // Scanner.pas:292
-    public void SetObjectSize(int X, int Y, int value)
-    {
-    }
 
     // Scanner.pas:295
     public void SetImageLibrary(ImageLibrary? value)

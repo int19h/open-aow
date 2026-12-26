@@ -156,15 +156,6 @@ public sealed class TokenControl : IDisposable
     // NetworkE.pas:1218
     public void AddLocalEvent(TokenEvent tokenEvent) => Add(tokenEvent);
 
-    // NetworkE.pas:1238
-    public void AddEvents(TokenEventList events)
-    {
-        for (int i = 0, last = events.Count - 1; i <= last; i++)
-        {
-            AddEvent(events[i]);
-        }
-    }
-
     // NetworkE.pas:1180
     public void Dispose()
     {
@@ -235,5 +226,4 @@ public sealed class TokenControl : IDisposable
     public PlayerId? Player { get; } = PlayerId.Independent;
     public bool Active { get; set; }
     public int Count => GetCount();
-
 }

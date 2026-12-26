@@ -2,7 +2,6 @@
 using Aow.Game.UI.Controls;
 using Aow.Game.UI.Windows;
 using Aow.Rtl;
-using static Aow.Rtl.DelphiAssert;
 
 namespace Aow.Game.UI.Dialogs;
 
@@ -252,7 +251,4 @@ public static class WindowActions
             alignment.BottomOffset = controller.UI.TaskBar.TaskWindow.WinHeight;
         }
     }
-
-    public static void OriginalAssert(string message, string fileName, int lineNumber) => Assert(false, message, file: fileName, line: lineNumber);
-
 }

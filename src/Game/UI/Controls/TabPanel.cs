@@ -221,17 +221,6 @@ public sealed partial class TabPanel : Control
         }
     }
 
-    // AoWTabPanel.pas:133
-    public void SetFStrings(DelphiStringList value)
-    {
-        Items.Clear();
-        for (int i = 0, last = value.Count - 1; i <= last; i++)
-        {
-            string valueValue = value[i];
-            _ = Items.Add(valueValue);
-        }
-    }
-
     // AoWTabPanel.pas:143
     // { SetIndex selects a tab: the panels of the tab are shown, the others hidden }
     public void SetIndex(int value)

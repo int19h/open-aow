@@ -66,10 +66,6 @@ public sealed class FaceResource(CustomNode? owner) : EngineResource(owner)
         return result;
     }
 
-    // Ability.PAS:448
-    // The resource list owns every resource of the game set.
-    public int FaceResourceIndex() => Owner!.FindChildIndex(this);
-
     // Ability.PAS:451
     public void LinkToImageLibrary()
     {

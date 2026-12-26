@@ -8,7 +8,6 @@ namespace Aow.Game.World;
 
 public class CenterViewLocation(CustomNode? owner) : MapObject(owner)
 {
-
     // CenterViewLoc.pas:46
     public new const int ClassId = 2_233_640;
 
@@ -52,9 +51,6 @@ public class CenterViewLocation(CustomNode? owner) : MapObject(owner)
     // CenterViewLoc.pas:52
     public override bool CanPlace(MapContainer mapContainer, int hexX, int hexY, int hexLevel) => true;
 
-    // CenterViewLoc.pas:58
-    public override bool PlaceHex(MapContainer mapContainer, int hexX, int hexY, int hexLevel) => base.PlaceHex(mapContainer, hexX, hexY, hexLevel);
-
     public new class Resource : MapObjectResource
     {
         public Resource(CustomNode? owner) : base(owner) => SetLevel(27);
@@ -70,6 +66,5 @@ public class CenterViewLocation(CustomNode? owner) : MapObject(owner)
 
         // CenterViewLoc.pas:99
         public override string ResourceEditName() => "Center View Location";
-
     }
 }

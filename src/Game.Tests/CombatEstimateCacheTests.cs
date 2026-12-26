@@ -224,8 +224,8 @@ public sealed class CombatEstimateCacheTests
 
         scope.Predictor.DeleteUnit(deleted.Troop!);
 
-        Assert.Equal(emulatesOriginalBugs ? 55 : 21, scope.Predictor.Sides[0].GetStrength(DamageType.Fire));
-        Assert.Equal(23, scope.Predictor.Sides[1].GetStrength(DamageType.Fire));
+        Assert.Equal(emulatesOriginalBugs ? 55 : 21, scope.Predictor.Sides[0].Strength[(int)DamageType.Fire]);
+        Assert.Equal(23, scope.Predictor.Sides[1].Strength[(int)DamageType.Fire]);
         if (!emulatesOriginalBugs)
         {
             AssertSideStrengthsFromScratch(scope.Predictor);
@@ -348,7 +348,7 @@ public sealed class CombatEstimateCacheTests
             {
                 DamageType damageType = (DamageType)ordinal;
                 int expected = Enumerable.Range(0, side.Count).Sum(index => side.GetUnits(index)!.Troop!.GetStrength(damageType));
-                Assert.Equal(expected, side.GetStrength(damageType));
+                Assert.Equal(expected, side.Strength[(int)damageType]);
             }
         }
     }

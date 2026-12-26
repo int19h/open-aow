@@ -20,7 +20,6 @@ namespace Aow.Game.Session;
 // exit callback, exit mode, password, disconnected-player list, sync warning shown
 public class PlayerControl(CustomNode? owner) : EngineObject(owner)
 {
-
     private ExitGameCallBack? _exitCallback;
     private ExitGameMode _exitMode;
     private string _password = "";
@@ -446,7 +445,7 @@ public class PlayerControl(CustomNode? owner) : EngineObject(owner)
                         () => new MessageEventLog(null, holder: CreationHolder()),
                         initialize: built =>
                         {
-                            built.Title = AbilityRules.TranslateResourceString(GetEngine(), S: LobbyText.ConfirmText);
+                            built.Title = AbilityRules.TranslateResourceString(GetEngine(), S: s_confirmText);
                             built.Buttons = MessageEventLogButtons.YesNoCancel;
                             built.Layout = MessageEventLogLayout.Normal;
                             string yourAboutToExitAMultiPlayerGame = AbilityRules.TranslateResourceString(GetEngine(), S: s_yourAboutToExitMultiPlayerGameText);
@@ -498,7 +497,7 @@ public class PlayerControl(CustomNode? owner) : EngineObject(owner)
                                 () => new MessageEventLog(null, holder: CreationHolder()),
                                 initialize: built =>
                                 {
-                                    built.Title = AbilityRules.TranslateResourceString(GetEngine(), S: LobbyText.ConfirmText);
+                                    built.Title = AbilityRules.TranslateResourceString(GetEngine(), S: s_confirmText);
                                     built.Buttons = MessageEventLogButtons.YesNoCancel;
                                     built.Layout = MessageEventLogLayout.Normal;
                                     if (namedFile is not null)

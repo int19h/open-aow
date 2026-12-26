@@ -34,9 +34,6 @@ public sealed class ToolTip : GenericWindow
         ItemHeight = 10;
     }
 
-    // AOWToolTip.pas:72
-    public override void Dispose() => base.Dispose();
-
     // AOWToolTip.pas:79
     public override void Validate()
     {

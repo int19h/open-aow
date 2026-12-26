@@ -14,8 +14,3 @@ public readonly record struct ScenarioId(int Value) : IOptionalOriginalId<Scenar
     public static ScenarioId? FromOriginal(int value) => value == NoneValue ? null : FromInt32(value);
     public override string ToString() => Value.ToString(CultureInfo.InvariantCulture);
 }
-
-public static class ScenarioIdExtensions
-{
-    public static int ToOriginal(this ScenarioId? scenario) => scenario?.Value ?? ScenarioId.NoneValue;
-}

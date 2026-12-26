@@ -73,7 +73,7 @@ public sealed class AIUncheckedIndexTests
         Assert.Equal(1, dialogsAfterFirst);
         Assert.Equal(dialogsAfterFirst, harness.Dialogs);
         harness.AssertOneEndTurnToken();
-        Assert.Equal(-1, harness.Actions.IndexOf(throwing));
+        Assert.Equal(-1, harness.Actions.IndexOfChild(throwing));
         Assert.Equal(1, throwing.Deactivations);
         Assert.Equal(1, later.Runs);
         Assert.Equal(1, endTurnAction.Runs);
@@ -93,7 +93,7 @@ public sealed class AIUncheckedIndexTests
         harness.Map.AIExecutor.Process();
 
         harness.AssertOneEndTurnToken();
-        Assert.Equal(-1, harness.Actions.IndexOf(throwing));
+        Assert.Equal(-1, harness.Actions.IndexOfChild(throwing));
         _ = Assert.IsType<InvalidOperationException>(Assert.Single(harness.Errors).Error);
         Assert.Equal(1, harness.Dialogs);
     }
@@ -109,7 +109,7 @@ public sealed class AIUncheckedIndexTests
         harness.Map.AIExecutor.Process();
 
         harness.AssertOneEndTurnToken();
-        Assert.Equal(-1, harness.Actions.IndexOf(throwing));
+        Assert.Equal(-1, harness.Actions.IndexOfChild(throwing));
         Assert.Equal(1, throwing.Deactivations);
         _ = Assert.IsType<InvalidOperationException>(Assert.Single(harness.Errors).Error);
         Assert.Equal(1, harness.Dialogs);
@@ -130,7 +130,7 @@ public sealed class AIUncheckedIndexTests
         harness.Map.AIExecutor.Process();
 
         Assert.Equal(0, harness.Tokens.GetCount());
-        Assert.Equal(0, harness.Actions.IndexOf(throwing));
+        Assert.Equal(0, harness.Actions.IndexOfChild(throwing));
         Assert.Equal(2, throwing.Deactivations);
         _ = Assert.IsType<InvalidOperationException>(Assert.Single(harness.Errors).Error);
         LogLine debugLine = Assert.Single(harness.Lines, static line => line.Level == LogLevel.Debug && line.Error is InvalidOperationException);
@@ -153,7 +153,7 @@ public sealed class AIUncheckedIndexTests
 
         Assert.Equal(1, later.Runs);
         Assert.Equal(1, later.Deactivations);
-        Assert.Equal(0, harness.Actions.IndexOf(throwing));
+        Assert.Equal(0, harness.Actions.IndexOfChild(throwing));
         Assert.Equal(1, throwing.Deactivations);
         Assert.Equal(0, harness.Tokens.GetCount());
         _ = Assert.IsType<InvalidOperationException>(Assert.Single(harness.Errors).Error);
@@ -175,7 +175,7 @@ public sealed class AIUncheckedIndexTests
         harness.Map.AIExecutor.Process();
 
         harness.AssertCleanedUp();
-        Assert.Equal(-1, harness.Actions.IndexOf(throwing));
+        Assert.Equal(-1, harness.Actions.IndexOfChild(throwing));
         Assert.Equal(0, throwing.Runs);
         Assert.Equal(1, later.Runs);
         Assert.Equal(1, endTurnAction.Runs);
@@ -201,7 +201,7 @@ public sealed class AIUncheckedIndexTests
         harness.Map.AIExecutor.Process();
 
         harness.AssertCleanedUp();
-        Assert.Equal(-1, harness.Actions.IndexOf(throwing));
+        Assert.Equal(-1, harness.Actions.IndexOfChild(throwing));
         Assert.Equal(1, throwing.Runs);
         Assert.Equal(1, later.Runs);
         Assert.Equal(1, endTurnAction.Runs);
@@ -224,7 +224,7 @@ public sealed class AIUncheckedIndexTests
         harness.Map.AIExecutor.Process();
 
         harness.AssertCleanedUp();
-        Assert.Equal(-1, harness.Actions.IndexOf(throwing));
+        Assert.Equal(-1, harness.Actions.IndexOfChild(throwing));
         Assert.Equal(1, endTurnAction.Runs);
         harness.AssertOneEndTurnToken();
         Assert.Equal(2, harness.Errors.Count);
@@ -250,7 +250,7 @@ public sealed class AIUncheckedIndexTests
 
         harness.AssertCleanedUp();
         Assert.Equal(1, throwing.Runs);
-        Assert.Equal(-1, harness.Actions.IndexOf(throwing));
+        Assert.Equal(-1, harness.Actions.IndexOfChild(throwing));
         Assert.Null(throwing.Owner);
         harness.AssertOneEndTurnToken();
         LogLine errorLine = Assert.Single(harness.Errors);
@@ -273,7 +273,7 @@ public sealed class AIUncheckedIndexTests
         harness.Map.AIExecutor.Process();
 
         Assert.Equal(0, throwing.Runs);
-        Assert.Equal(0, harness.Actions.IndexOf(throwing));
+        Assert.Equal(0, harness.Actions.IndexOfChild(throwing));
         Assert.Equal(1, later.Runs);
         Assert.Equal(1, later.Deactivations);
         Assert.Equal(0, harness.Tokens.GetCount());
@@ -297,7 +297,7 @@ public sealed class AIUncheckedIndexTests
         harness.Map.AIExecutor.Process();
 
         Assert.Equal(1, throwing.Runs);
-        Assert.Equal(0, harness.Actions.IndexOf(throwing));
+        Assert.Equal(0, harness.Actions.IndexOfChild(throwing));
         Assert.Equal(1, later.Runs);
         Assert.Equal(1, later.Deactivations);
         Assert.Equal(0, harness.Tokens.GetCount());

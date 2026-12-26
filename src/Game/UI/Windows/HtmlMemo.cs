@@ -876,13 +876,6 @@ public sealed partial class HtmlMemo : BaseWindow
     // AoWHTMLMemo.pas:134
     public void SetWindow(BaseWindow? value) => SetOwner(value);
 
-    // AoWHTMLMemo.pas:139
-    public void SetFStrings(DelphiStringList value)
-    {
-        Items.Clear();
-        Items.AddStrings(value);
-    }
-
     // AoWHTMLMemo.pas:145
     public void SetVScroll(VerticalScrollBar? value)
     {

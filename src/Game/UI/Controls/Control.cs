@@ -22,9 +22,6 @@ public partial class Control : UIComponent
         CaptureInput = true;
     }
 
-    // AoWControl.pas:53
-    public override void Dispose() => base.Dispose();
-
     // AoWControl.pas:84
     // { Update counts the tool tip delay and shows or hides the tool tip, and asks the owner to redraw
     //   the control's old and new places when it moved, changed size or became hidden. FOldRect holds
@@ -194,17 +191,6 @@ public partial class Control : UIComponent
 
     // AoWControl.pas:59
     public void SetWindow(BaseWindow? value) => SetOwner(value);
-
-    // AoWControl.pas:70
-    public void SetToolStrings(DelphiStringList value)
-    {
-        ToolTipText.Clear();
-        for (int i = 0, last = value.Count - 1; i <= last; i++)
-        {
-            string valueValue = value[i];
-            _ = ToolTipText.Add(valueValue);
-        }
-    }
 
     // The window the control lies in. A control has none until its form gives it one.
     [Published]

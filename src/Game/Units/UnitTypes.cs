@@ -19,12 +19,4 @@ public static class UnitTypeConversions
         /// <summary>The flag of the value. A value outside the members' ordinals has no flag, as it is in no Delphi set.</summary>
         public UnitTypes ToFlag() => (int)value is >= 0 and <= 2 ? (UnitTypes)(1U << (int)value) : UnitTypes.None;
     }
-
-    extension(UnitTypes flags)
-    {
-        /// <summary>The member of a value that holds exactly one member.</summary>
-        public UnitType ToUnitType() => System.Numerics.BitOperations.IsPow2((uint)flags)
-            ? (UnitType)System.Numerics.BitOperations.TrailingZeroCount((uint)flags)
-            : throw new ArgumentOutOfRangeException(paramName: nameof(flags), message: "The value does not hold exactly one member.");
-    }
 }

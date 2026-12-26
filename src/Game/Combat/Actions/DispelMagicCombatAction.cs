@@ -13,14 +13,10 @@ namespace Aow.Game.Combat.Actions;
 // (dispelled enchantment IDs)
 public class DispelMagicCombatAction(CustomNode? owner) : SingleTargetCombatAction(owner)
 {
-
     public List<int> EnchantmentIds { get; } = [];
 
     /// <summary>The stored default of <see cref="EnchantmentIds"/>, 0 from the constructor. A load keeps a different one.</summary>
     public int EnchantmentIdsDefault { get; private set; }
-
-    // AoWAb.PAS:3941
-    public override void Dispose() => base.Dispose();
 
     // AoWAb.PAS:3946
     public override void PersistFields(IPersister persister)

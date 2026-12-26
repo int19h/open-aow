@@ -71,10 +71,6 @@ public sealed class ItemGraphics(CustomNode? owner) : EngineResource(owner)
         return image;
     }
 
-    // Army.PAS:5103
-    // The resource list owns every resource of the game set.
-    public int ItemGraphicsIndex() => Owner!.FindChildIndex(this);
-
     // Army.PAS:5108
     public void LinkToImageLibrary()
     {
@@ -117,5 +113,4 @@ public sealed class ItemGraphics(CustomNode? owner) : EngineResource(owner)
     // Army.PAS:5161
     // Null for a resource without a library and for an index that the library does not have.
     public LibraryImage? ItemImage => _imageLibrary?.GetSafe(ImageIndex);
-
 }

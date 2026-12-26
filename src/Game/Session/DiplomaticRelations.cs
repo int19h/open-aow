@@ -20,12 +20,4 @@ public static class DiplomaticRelationConversions
         /// <summary>The flag of the relation. A value outside the members' ordinals has no flag, as it is in no Delphi set.</summary>
         public DiplomaticRelations ToFlag() => (int)relation is >= 0 and <= 3 ? (DiplomaticRelations)(1U << (int)relation) : DiplomaticRelations.None;
     }
-
-    extension(DiplomaticRelations relations)
-    {
-        /// <summary>The member of a value that holds exactly one member.</summary>
-        public DiplomaticRelation ToDiplomaticRelation() => System.Numerics.BitOperations.IsPow2((uint)relations)
-            ? (DiplomaticRelation)System.Numerics.BitOperations.TrailingZeroCount((uint)relations)
-            : throw new ArgumentOutOfRangeException(paramName: nameof(relations), message: "The value does not hold exactly one member.");
-    }
 }

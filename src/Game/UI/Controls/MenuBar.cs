@@ -274,17 +274,6 @@ public sealed partial class MenuBar : Control
         }
     }
 
-    // AOWMenuBar.pas:149
-    public void SetFStrings(DelphiStringList value)
-    {
-        Items.Clear();
-        for (int i = 0, last = value.Count - 1; i <= last; i++)
-        {
-            string valueValue = value[i];
-            _ = Items.Add(valueValue);
-        }
-    }
-
     [Published]
     public DelphiStringList Items { get; }
 

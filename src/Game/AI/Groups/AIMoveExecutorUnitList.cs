@@ -26,9 +26,6 @@ public class AIMoveExecutorUnitList(CustomNode? owner) : OwningNode(owner), IChi
     // AIGroup.pas:4344
     public int IndexOfUnit(Troop? troop) => this.FindLastIndex(unit => unit.Troop == troop);
 
-    // AIGroup.pas:4355
-    public int FindStatusUnit(AIMoveExecutorUnitStatus status) => this.FindLastIndex(unit => unit.Status == status);
-
     // AIGroup.pas:4366
     public int ValidateSelection(int selection)
     {

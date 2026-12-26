@@ -22,7 +22,6 @@ type,BitArrayNode,Aow.Formats.Tree.BitArrayNode
 type,BitListCodec,Aow.Formats.Original.BitListCodec
 type,BlendValue,Aow.Game.Draw.BlendValue
 type,Blit,Aow.Graphics.Blit
-type,BlitRects,Aow.Game.Draw.BlitRects
 type,BoolCodec,Aow.Formats.Original.BooleanCodec
 type,BoolNode,Aow.Formats.Tree.BooleanNode
 type,BoolRecordField,Aow.Formats.Tree.BooleanRecordField

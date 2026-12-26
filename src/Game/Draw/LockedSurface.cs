@@ -53,22 +53,6 @@ public struct LockedSurface
     // the descriptor's clip rectangle.
     public readonly SurfaceView View(int offset = 0) => new(Data, start: DataIndex + offset, Pitch, clip: ClipRectangle);
 
-    internal static GraphicsResult BlitSprite16(in LockedSurface source, Rect sourceRectangle, in LockedSurface destination, int x, int y, Color colorKey)
-    {
-        if (source.BitCount == 16 && destination.PixelFormatId == source.PixelFormatId)
-        {
-            int key = PixelFormats.Color2PixelInfo(colorKey, source.PixelFormatId, palette: null);
-            SurfaceView sourceView = source.View((source.Pitch * sourceRectangle.Top) + (sourceRectangle.Left * 2));
-            SurfaceView destinationView = destination.View((destination.Pitch * y) + (x * 2));
-            Blit.BlitColorKey16(sourceView, d: destinationView, w: sourceRectangle.Right - sourceRectangle.Left, h: sourceRectangle.Bottom - sourceRectangle.Top, key: key);
-            return GraphicsResult.Ok;
-        }
-        else
-        {
-            return GraphicsResult.PixelFormatNotSupported;
-        }
-    }
-
     internal static GraphicsResult BlitSurfaceDescriptionRectangleClipped(in LockedSurface source, Rect sourceRectangle, in LockedSurface destination, int x, int y)
     {
         if (sourceRectangle.Right > source.ClipRectangle.Right)

@@ -35,6 +35,7 @@ public sealed class LinqHandSessionTests
     public void SetupSettingsKeepTheFirstMatchAndThrowOnANullSlot()
     {
         SetupSettings empty = new(null) { Holder = EngineFixture.Engine };
+        Assert.Equal(-1, empty.IndexOfPlayer(PlayerId.Player4));
         Assert.Equal(-1, empty.IndexOfRemoteId(9));
         Assert.Equal(-1, empty.IndexOfRace(4));
 
@@ -51,10 +52,12 @@ public sealed class LinqHandSessionTests
             Race = 4,
             Behavior = new SetupPlayerBehavior(PlayerType: 0, Flags: 9),
         };
+        Assert.Equal(0, settings.IndexOfPlayer(PlayerId.Player4));
         Assert.Equal(0, settings.IndexOfRemoteId(9));
         Assert.Equal(0, settings.IndexOfRace(4));
         Assert.Same(first, settings.GetSettings(0));
         _ = settings.AddChild(null);
+        _ = Assert.Throws<NullReferenceException>(() => settings.IndexOfPlayer(PlayerId.Player3));
         _ = Assert.Throws<NullReferenceException>(() => settings.IndexOfRemoteId(8));
         _ = Assert.Throws<NullReferenceException>(() => settings.IndexOfRace(3));
     }

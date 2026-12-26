@@ -9,7 +9,6 @@ namespace Aow.Game.Commands;
 // Enchantment
 public class GlobalEnchantmentSpellTokenEvent(CustomNode? owner) : SpellTokenEvent(owner)
 {
-
     // GlobalEnchantmentSpells.pas:389
     public new const int ClassId = 135_954;
 
@@ -43,7 +42,4 @@ public class GlobalEnchantmentSpellTokenEvent(CustomNode? owner) : SpellTokenEve
         // The spell gives the event its enchantment, or the load reads it.
         return result && Enchantment!.CanCast(source.Player, ref reason);
     }
-
-    // GlobalEnchantmentSpells.pas:408
-    public override bool Process(Troop source, int executeCount) => base.Process(source, executeCount);
 }

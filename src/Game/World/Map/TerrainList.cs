@@ -98,21 +98,6 @@ public sealed class TerrainList : IDisposable
         return count;
     }
 
-    // HSEngine.pas:1492
-    public int UsedOverlays()
-    {
-        int count = 0;
-        for (int i = 0; i < _count; i++)
-        {
-            if (_list[i].Overlay > -1)
-            {
-                count++;
-            }
-        }
-
-        return count;
-    }
-
     // HSEngine.pas:1506
     public void Pack()
     {
@@ -213,5 +198,4 @@ public sealed class TerrainList : IDisposable
     }
 
     public UsedAccessor Used => new(this);
-
 }

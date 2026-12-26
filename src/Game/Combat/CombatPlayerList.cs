@@ -25,7 +25,4 @@ public sealed class CombatPlayerList(CustomNode? owner) : OwningNode(owner), ICh
 
     // Combat2.pas:146
     public int IndexOf(byte playerNumber, int relation) => this.FindLastIndex(combatPlayer => (sbyte)playerNumber == combatPlayer.Player && combatPlayer.IndependentRelation == relation);
-
-    // Combat2.pas:159
-    public void Delete(int index) => GetPlayers((sbyte)index).Dispose();
 }

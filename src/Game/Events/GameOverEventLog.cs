@@ -13,15 +13,11 @@ namespace Aow.Game.Events;
 // message, inherited player
 public partial class GameOverEventLog(CustomNode? owner, EngineObject holder) : EventLog(owner, holder: holder)
 {
-
     // EventLog.pas:777
     public new const int ClassId = 131_812;
 
     public DelphiStringList Message { get; } = [];
     public PlayerId? TargetPlayer { get; set; } = PlayerId.Independent;
-
-    // EventLog.pas:774
-    public override void Dispose() => base.Dispose();
 
     // EventLog.pas:780
     public override void PersistFields(IPersister persister)
@@ -84,5 +80,4 @@ public partial class GameOverEventLog(CustomNode? owner, EngineObject holder) : 
 
     private static readonly string s_gameOverDefeatEventLogFormat = "%s is defeated!";
     private static readonly string s_gameOverVictoryEventLogFormat = "%s is victorious!";
-
 }

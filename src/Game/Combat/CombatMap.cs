@@ -22,7 +22,6 @@ namespace Aow.Game.Combat;
 // PositionStatus. Round
 public class CombatMap : GameMap
 {
-
     public event EventHandler<AbilityActivationEventArgs>? AbilityActivated;
 
     internal void OnAbilityActivated(AbilityActivation abilityActivation)
@@ -574,18 +573,6 @@ public class CombatMap : GameMap
     {
     }
 
-    // AoWTC.pas:2373
-    public bool GetEndTurnStatus()
-    {
-        bool result = true;
-        for (int i = 0, last = Players.GetCount() - 1; i <= last; i++)
-        {
-            result = result && Players.GetPlayers((sbyte)i).EndTurn;
-        }
-
-        return result;
-    }
-
     // AoWTC.pas:2381
     public TacticalBattleUnit? GetNextUnit(TacticalBattleUnit? unit, bool allUnits, bool forward)
     {
@@ -760,8 +747,6 @@ public class CombatMap : GameMap
             RefCountedInitialization.HandOffAndRelease(tokenEvent, handOff: () => tokenControl.AddEvent(tokenEvent));
         }
     }
-
-    private static readonly string s_independentsText = "Independents";
 
     private static readonly string s_beginRoundText = "begin their round.";
 

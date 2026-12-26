@@ -95,18 +95,6 @@ public sealed class EventLogbook : EngineObject
     // A missing id stays null, and a log of another kind throws.
     public T? FindId<T>(int id) where T : EventLog => (T?)FindId(id);
 
-    // EventLog.pas:575
-    public int FindFirstLog(PlayerId? player, int day)
-    {
-        int result = 0;
-        while (result != _events.Count && (_events[result].Player != player || _events[result].Day != day))
-        {
-            result += 1;
-        }
-
-        return result == _events.Count ? -1 : result;
-    }
-
     // EventLog.pas:587
     public int FindFirstLog(int classId, PlayerId? player, int day)
     {
@@ -130,5 +118,4 @@ public sealed class EventLogbook : EngineObject
 
     // EventLog.pas:710
     public void RemoveEvent(EventLog log) => _events.RemoveChild(log);
-
 }

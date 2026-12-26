@@ -124,8 +124,7 @@ public sealed class ObservableNodeTests
         _ = node.AddChild(second);
         node.Trace.Clear();
         node.MoveChild(0, target: 1);
-        node.ExchangeChildren(0, second: 1);
-        node.SortChildren((left, right) => Tag(left) - Tag(right));
+        node.SortChildren<EngineObject>((left, right) => Tag(left) - Tag(right));
         Assert.Empty(node.Trace);
         ObservableChange moved = ObservableChange.Moved(0, newIndex: 1, item: first);
         Assert.Equal(ObservableChangeKind.Moved, moved.Kind);

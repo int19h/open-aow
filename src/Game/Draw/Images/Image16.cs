@@ -42,12 +42,8 @@ public class Image16(CustomImageLibrary? owner) : LibraryImage(owner), ILibraryI
         PixelFormatId = StoredPixelFormatId;
     }
 
-    // ImageLib.pas:2123
-    public override void WriteDiscardableImageData(Stream stream) => base.WriteDiscardableImageData(stream);
-
     // ImageLib.pas:2128
     public override void ShowDeviceContext(Rect? sourceRectangle, Rect? destinationRectangle, int deviceContext, Color backgroundColor)
         /* TODO: Implement Windows.WindowFromDC in the platform or editor service. */
         => throw new NotImplementedException();
-
 }

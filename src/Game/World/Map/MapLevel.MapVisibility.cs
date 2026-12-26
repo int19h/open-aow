@@ -110,14 +110,6 @@ public partial class MapLevel
         }
     }
 
-    public void ResetUnFog()
-    {
-        for (int i = 0; i < Count; i++)
-        {
-            GetChild<MapField>(i).SetFogCount(1);
-        }
-    }
-
     public void Reset()
     {
         for (int i = 0; i < Count; i++)

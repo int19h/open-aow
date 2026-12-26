@@ -1,5 +1,4 @@
 using System.Text;
-using Aow.Engine;
 using Aow.Engine.Collections;
 using Aow.Engine.Nodes;
 using Aow.Formats;
@@ -21,7 +20,6 @@ public sealed class LinqHandTests
         BitList empty = [];
         Assert.Equal(0, empty.GetBitsSet());
         Assert.Equal(0, empty.GetBitsCleared());
-        Assert.Equal(-1, empty.IndexOf(true));
 
         // Add grows through Put, which raises the count to the new index. Count assigns three slots.
         BitList bits = [];
@@ -30,8 +28,6 @@ public sealed class LinqHandTests
         bits[2] = true;
         Assert.Equal(2, bits.GetBitsSet());
         Assert.Equal(1, bits.GetBitsCleared());
-        Assert.Equal(0, bits.IndexOf(true));
-        Assert.Equal(1, bits.IndexOf(false));
     }
 
     [Fact]
@@ -121,25 +117,6 @@ public sealed class LinqHandNodeTests
     }
 
     [Fact]
-    public void FindClassReturnsTheFirstRegisteredClass()
-    {
-        EngineClass first = EngineClass.All[0];
-        EngineClass second = EngineClass.All.First(engineClass => engineClass.ClassId != first.ClassId);
-        EngineObjectClassList empty = [];
-        Assert.Null(empty.FindClass(first.ClassId));
-        Assert.Equal(-1, empty.FindClassIndex(first.ClassId));
-
-        EngineObjectClassList list = [];
-        _ = list.Add(first);
-        _ = list.Add(second);
-        _ = list.Add(first);
-        Assert.Equal(0, list.FindClassIndex(first.ClassId));
-        Assert.Same(first, list.FindClass(first.ClassId));
-        _ = list.Add(null);
-        _ = Assert.Throws<NullReferenceException>(() => list.FindClass(-1));
-    }
-
-    [Fact]
     public void EmptyGroupMinimaStayAtTheSeed()
     {
         AIGroup group = new(null) { Holder = EngineFixture.Engine };
@@ -172,7 +149,6 @@ public sealed class LinqHandNodeTests
         AIRecruitmentGroupList list = new(null) { Holder = EngineFixture.Engine };
         Troop troop = new(null) { Holder = EngineFixture.Engine };
         Assert.Null(list.Groups.FindUnit(troop));
-        Assert.False(list.Groups.UnitExists(troop));
 
         AIGroup firstGroup = new(null) { Holder = EngineFixture.Engine };
         AIGroup secondGroup = new(null) { Holder = EngineFixture.Engine };
@@ -183,25 +159,6 @@ public sealed class LinqHandNodeTests
         _ = list.AddChild(first);
         _ = list.AddChild(second);
         Assert.Same(second, list.Groups.FindUnit(troop));
-        Assert.True(list.Groups.UnitExists(troop));
-    }
-
-    [Fact]
-    public void FindObjectReturnsTheFirstMatchAndSkipsAnEmptySlot()
-    {
-        EngineObjectList objects = [];
-        AIGroup first = new(null) { Holder = EngineFixture.Engine };
-        AIGroup second = new(null) { Holder = EngineFixture.Engine };
-        int classId = first.EngineClass.ClassId;
-        Assert.Null(objects.FindObject(classId));
-        Assert.Equal(-1, objects.FindObjectIndex(classId));
-        _ = objects.Add(null);
-        _ = objects.Add(new OwningNode(null) { Holder = EngineFixture.Engine });
-        _ = objects.Add(first);
-        _ = objects.Add(null);
-        _ = objects.Add(second);
-        Assert.Same(first, objects.FindObject(classId));
-        Assert.Equal(2, objects.FindObjectIndex(classId));
     }
 
     [Fact]

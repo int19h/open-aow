@@ -14,7 +14,7 @@ public class CosmagicSurgery : UnitSpell
     // UnitSpells.pas:901
     public CosmagicSurgery(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, spellId: SpellId.CosmagicSurgery)
     {
-        SpellName = AbilityRules.TranslateResourceString(GetEngine(), S: GameText.CosmagicSurgeryText);
+        SpellName = AbilityRules.TranslateResourceString(GetEngine(), S: s_cosmagicSurgeryText);
         SpellType = SpellType.Unit;
         SpellLevel = 1;
         MagicSphere = MagicSphere.Secret;

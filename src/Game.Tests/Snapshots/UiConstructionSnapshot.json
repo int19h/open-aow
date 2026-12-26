@@ -18166,7 +18166,6 @@
             "Menu.ItemDrawn": null,
             "Menu.ItemHeight": 10,
             "Menu.ItemSelected": null,
-            "Menu.ItemTypes": null,
             "Menu.Items": {
               "$type": "Aow.Rtl.DelphiStringList",
               "DelphiStringCollection.UpdateCount": 0,
@@ -18357,7 +18356,6 @@
             "Menu.ItemDrawn": null,
             "Menu.ItemHeight": 10,
             "Menu.ItemSelected": null,
-            "Menu.ItemTypes": null,
             "Menu.Items": {
               "$type": "Aow.Rtl.DelphiStringList",
               "DelphiStringCollection.UpdateCount": 0,
@@ -18543,7 +18541,6 @@
               "Menu.ItemDrawn": null,
               "Menu.ItemHeight": 0,
               "Menu.ItemSelected": null,
-              "Menu.ItemTypes": null,
               "Menu.Items": null,
               "Menu.MenuLeft": 0,
               "Menu.MenuTop": 0,
@@ -19210,7 +19207,6 @@
             "Menu.ItemDrawn": null,
             "Menu.ItemHeight": 10,
             "Menu.ItemSelected": null,
-            "Menu.ItemTypes": null,
             "Menu.Items": {
               "$type": "Aow.Rtl.DelphiStringList",
               "DelphiStringCollection.UpdateCount": 0,
@@ -19402,7 +19398,6 @@
             "Menu.ItemDrawn": null,
             "Menu.ItemHeight": 10,
             "Menu.ItemSelected": null,
-            "Menu.ItemTypes": null,
             "Menu.Items": {
               "$type": "Aow.Rtl.DelphiStringList",
               "DelphiStringCollection.UpdateCount": 0,
@@ -19589,7 +19584,6 @@
               "Menu.ItemDrawn": null,
               "Menu.ItemHeight": 0,
               "Menu.ItemSelected": null,
-              "Menu.ItemTypes": null,
               "Menu.Items": null,
               "Menu.MenuLeft": 0,
               "Menu.MenuTop": 0,

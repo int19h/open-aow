@@ -575,8 +575,7 @@ public sealed class FiveSiteTroopDisposalTests
             using (WithRecordingListener(assertFailures))
             {
                 using AIMoveTargetSelector searchSelector = new(null) { Holder = EngineFixture.Engine };
-                searchSelector.SetTransporter(deserted);
-                searchSelector.MovePointsMax = 0;
+                searchSelector.SetupTransport(deserted, resetSettings: true);
                 searchSelector.MovePointsMin = 10;
                 searchSelector.SourceLocation = new MapCoordinate(2, 2, 0);
                 AITargetInfo targetInfo = searchSelector.TargetInfo;
@@ -1221,11 +1220,11 @@ public sealed class FiveSiteTroopDisposalTests
     }
 
     [Fact]
-    public void CombatPredictorReadersPruneDisposedTroopsBeforeListingRequiredUnits()
+    public void CombatPredictorReadersPruneDisposedTroopsBeforeListingRequiredAndUselessUnits()
     {
         // Package 3 fold 2: a disposed cached troop is removed at reader entry.
-        // ListRequiredUnits never passes it to AddUnit, and it does not report a timing-gate
-        // break for a slot that was already gone.
+        // ListRequiredUnits and ListUselessUnits never pass it to AddUnit, and they do not
+        // report a timing-gate break for a slot that was already gone.
         using DisposalWorld world = new();
         (Army attackerArmy, Unit summoned) = world.PlaceUnitArmy(x: 1, y: 1, player: PlayerId.Player1);
         Unit keeper = world.AddUnitToArmy(attackerArmy, player: PlayerId.Player1);
@@ -1245,6 +1244,7 @@ public sealed class FiveSiteTroopDisposalTests
         using UnitUserList required = new(null) { Holder = EngineFixture.Engine };
         using UnitUserList optional = new(null) { Holder = EngineFixture.Engine };
         using UnitUserList useless = new(null) { Holder = EngineFixture.Engine };
+        using UnitList uselessList = new(null) { Holder = EngineFixture.Engine };
 
         List<string> assertFailures = [];
         using (WithRecordingListener(assertFailures))
@@ -1253,6 +1253,7 @@ public sealed class FiveSiteTroopDisposalTests
             _ = predictor.Execute();
             _ = predictor.GetEfficiency();
             predictor.ListRequiredUnits(required, optional, useless, superiority: 100);
+            predictor.ListUselessUnits(uselessList);
         }
 
         Assert.Empty(assertFailures);
@@ -1260,6 +1261,7 @@ public sealed class FiveSiteTroopDisposalTests
         Assert.Equal(-1, required.IndexOf(summoned));
         Assert.Equal(-1, optional.IndexOf(summoned));
         Assert.Equal(-1, useless.IndexOf(summoned));
+        Assert.Equal(-1, uselessList.IndexOf(summoned));
 
         Assert.True(
             required.IndexOf(keeper) != -1
@@ -1269,6 +1271,12 @@ public sealed class FiveSiteTroopDisposalTests
         required.Clear();
         optional.Clear();
         useless.Clear();
+        if (uselessList.IndexOf(keeper) != -1)
+        {
+            _ = attackerArmy.AddUnit(keeper);
+        }
+
+        uselessList.Clear();
         Assert.Empty(InvariantChecks.Check(world.Invariants));
     }
 
@@ -4892,16 +4900,15 @@ public sealed class FiveSiteTroopDisposalTests
     }
 
     [Fact]
-    public void ATroopThatLeavesItsArmyStaysAliveAndJoinsAnother()
+    public void ArmyDeleteUnitTransfersALiveTroop()
     {
-        // Package 5. An owner of null only detaches. The troop stays in play and joins another army.
+        // Package 5. DeleteUnit only detaches. The troop stays in play and joins another army.
         using DisposalWorld world = new();
         (Army source, Unit unit) = world.PlaceUnitArmy(x: 1, y: 1, player: PlayerId.Player1);
         (Army destination, _) = world.PlaceUnitArmy(x: 2, y: 2, player: PlayerId.Player1);
 
-        unit.SetOwner(null);
+        Assert.True(source.DeleteUnit(unit));
 
-        Assert.Empty(source.Units);
         Assert.Null(unit.Owner);
         Assert.False(unit.IsRetired);
         Assert.False(unit.IsDisposed);

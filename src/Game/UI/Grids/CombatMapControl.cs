@@ -61,8 +61,6 @@ public sealed class CombatMapControl : Component
     [Published]
     public event EventHandler<ExecutingEventLogEventArgs>? ExecutingEventLog;
 
-    internal void ClearExecuteEventLogHandler() => ExecutingEventLog = null;
-
     [Published]
     public event MapChangedEvent? MapChanged;
     [Published]
