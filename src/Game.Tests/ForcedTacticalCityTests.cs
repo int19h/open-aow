@@ -68,7 +68,7 @@ public sealed class ForcedTacticalCityTests
             FixedTroop troop = new(null, storesHitPoints: storesHitPoints) { Holder = EngineFixture.Engine };
             if (ability is { } set)
             {
-                troop.SetAbilitySet(set, value: 1);
+                EngineFixture.GiveAbility(troop, abilityId: set);
             }
 
             return troop;
@@ -440,8 +440,8 @@ public sealed class ForcedTacticalCityTests
                 Player = PlayerId.Player1,
                 HeroResource = new HeroResource(null) { Holder = EngineFixture.Engine, HeroType = HeroType.Hero },
             };
-            hero.SetAbilitySet(AbilityId.SpellCasting, value: 1);
-            hero.SetAbilitySet(AbilityId.Strike, value: 1);
+            EngineFixture.GiveAbility(hero, abilityId: AbilityId.SpellCasting);
+            EngineFixture.GiveAbility(hero, abilityId: AbilityId.Strike);
             return hero;
         });
     }

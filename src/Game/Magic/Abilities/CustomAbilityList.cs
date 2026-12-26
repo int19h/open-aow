@@ -9,12 +9,15 @@ using static Aow.Rtl.IntegerObjects;
 
 namespace Aow.Game.Magic.Abilities;
 
-// ability-bit buffer, bit count
+// The abilities of an owner. The original keeps a buffer of bits and a count of bits that never shrinks.
+// The count is not kept here (deviations.md, section 281).
 public class CustomAbilityList(CustomNode? owner) : EngineObject(owner)
 {
-    public byte[] AbilityBits { get; internal set; } = [];
-
-    public int AbilityCount { get; set; }
+    /// <summary>
+    /// The abilities that this owner itself has, in the order of the catalog. Each element is the
+    /// object that the pack of this owner registers. The value is immutable: a change replaces it.
+    /// </summary>
+    public AbilitySet OwnAbilities { get; private set; } = AbilitySet.Empty;
 
     // Ability.PAS:942
     public override void Dispose()
@@ -27,26 +30,13 @@ public class CustomAbilityList(CustomNode? owner) : EngineObject(owner)
     public override void PersistFields(IPersister persister)
     {
         base.PersistFields(persister);
-        int count = AbilityCount;
-        count = persister.Int32("AbilityCount", count);
+        int count = persister.Int32("AbilityCount", OriginalAbilityBits.CountFor(OwnAbilities));
+        // A load without the bits keeps the abilities of the owner, so the buffer starts with them.
+        byte[] bits = OriginalAbilityBits.Write(OwnAbilities, count: count);
+        persister.BitArray("AbilityBits", count: count, bits: bits);
         if (persister.Loading)
         {
-            SetAbilityCount(count);
-        }
-
-        int length = (AbilityCount + 7) >>> 3;
-        persister.BitArray("AbilityBits", count: AbilityCount, bits: AbilityBits.AsSpan(0, length));
-        if (persister.Preview)
-        {
-            return;
-        }
-
-        for (int index = 0; index < AbilityCount; index++)
-        {
-            if (GetAbilitySetAt(AbilityId.FromInt32(index)) && GetEngine().GamePack.AbilityControl.FindAbility(AbilityId.FromInt32(index)) is null)
-            {
-                SetAbilitySet(AbilityId.FromInt32(index), value: 0);
-            }
+            OwnAbilities = OriginalAbilityBits.Read(bits, count: count, abilities: GetEngine().GamePack.AbilityControl);
         }
     }
 
@@ -54,80 +44,33 @@ public class CustomAbilityList(CustomNode? owner) : EngineObject(owner)
     public override void Clear()
     {
         base.Clear();
-        SetAbilityCount(0);
+        ClearOwnAbilities();
     }
-
-    // Ability.PAS:1130
-    public virtual int OwnAbilityCount => AbilityCount;
 
     // Ability.PAS:1216
     public virtual void ListAbilities(DelphiStringCollection text, AbilitySelectionTypes types)
     {
         text.Clear();
-        for (int abilityId = 0, last = AbilityCount - 1; abilityId <= last; abilityId++)
+        foreach (Ability ability in OwnAbilities)
         {
-            if (GetAbilitySetAt(AbilityId.FromInt32(abilityId)))
+            if ((ability.SelectionTypes & types) != AbilitySelectionTypes.None)
             {
-                Ability ability = GetEngine().GamePack.AbilityControl[AbilityId.FromInt32(abilityId)];
-                if ((ability.SelectionTypes & types) != AbilitySelectionTypes.None)
-                {
-                    _ = text.AddObject(ability.GetName(null), item: IntToObject(abilityId));
-                }
+                _ = text.AddObject(ability.GetName(null), item: IntToObject(ability.AbilityId.Value));
             }
         }
     }
 
-    // Ability.PAS:994
-    public void SetAbilityCount(int newCount)
-    {
-        // Ability.PAS:1119 asserts a bounds predicate that admits every Integer, so no check remains.
-        int oldByteCount = (AbilityCount + 7) >>> 3;
-        int newByteCount = (newCount + 7) >>> 3;
-        if (newByteCount != oldByteCount)
-        {
-            byte[] abilityBits = AbilityBits;
-            Array.Resize(ref abilityBits, newSize: newByteCount);
-            AbilityBits = abilityBits;
-            if (newByteCount > oldByteCount)
-            {
-                AbilityBits.AsSpan(oldByteCount, length: newByteCount - oldByteCount).Fill(unchecked(0));
-            }
-        }
+    internal void AddOwnAbility(Ability ability) => OwnAbilities = OwnAbilities.Add(ability);
 
-        AbilityCount = newCount;
-    }
+    internal void RemoveOwnAbility(AbilityId abilityId) => OwnAbilities = OwnAbilities.Remove(abilityId);
 
-    // Ability.PAS:1144
-    public bool CompareAbility(CustomAbilityList source)
-    {
-        bool result = source.OwnAbilityCount == AbilityCount;
-        if (result)
-        {
-            int abilityCount = OwnAbilityCount;
-            return AbilityBits.AsSpan(0, length: (abilityCount + 7) >>> 3).SequenceEqual(source.AbilityBits.AsSpan(0, length: (abilityCount + 7) >>> 3));
-        }
+    /// <summary>Takes away each own ability that <paramref name="predicate"/> refuses. The data of an ability stays.</summary>
+    private protected void KeepOwnAbilities(Func<Ability, bool> predicate) => OwnAbilities = OwnAbilities.Where(predicate);
 
-        return result;
-    }
+    internal void ClearOwnAbilities() => OwnAbilities = AbilitySet.Empty;
 
-    public virtual void SetAbilitySet(AbilityId index, int value)
-    {
-        if ((uint)index.Value >= (uint)AbilityCount)
-        {
-            SetAbilityCount(index.Value + 1);
-        }
+    private protected void TakeOwnAbilities(CustomAbilityList source) => OwnAbilities = source.OwnAbilities;
 
-        byte[] bits = AbilityBits;
-        byte mask = (byte)(1 << (index.Value & 0b0111));
-        if (value != 0)
-        {
-            bits[index.Value >> 3] |= mask;
-        }
-        else
-        {
-            bits[index.Value >> 3] &= (byte)~mask;
-        }
-    }
-
-    public virtual bool GetAbilitySetAt(AbilityId index) => (uint)index.Value < (uint)AbilityCount && (AbilityBits[index.Value >> 3] & (1 << (index.Value & 7))) != 0;
+    /// <summary>True when the owner itself has the ability. A hero asks for his items too with <see cref="Troop.HasAbility"/>.</summary>
+    public bool HasOwnAbility(AbilityId abilityId) => OwnAbilities.Contains(abilityId);
 }

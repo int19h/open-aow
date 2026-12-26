@@ -651,7 +651,7 @@ public sealed partial class PersistEquivalenceTests
 
     // The members that size an array the object keeps beside them. A value of their own would
     // write past that array on both paths.
-    private static readonly HashSet<string> s_sizes = ["AbilityCount", "Width", "Height"];
+    private static readonly HashSet<string> s_sizes = ["Width", "Height"];
 
     public static TheoryData<string> CopiedClasses()
     {

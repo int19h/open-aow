@@ -27,6 +27,12 @@ public sealed class InvariantWorld
     /// <summary>The registry of the heroes, including unrecruited and dead heroes.</summary>
     public HeroControl? HeroControl { get; init; }
 
+    /// <summary>The registry of the items, worn, in a bag, on the map or in a site.</summary>
+    public ItemControl? ItemControl { get; init; }
+
+    /// <summary>The game pack of the engine that holds the map, with its resources and libraries.</summary>
+    public GamePack? GamePack { get; init; }
+
     /// <summary>The registry of the structures, by id.</summary>
     public StructureControl? StructureControl { get; init; }
 
@@ -87,6 +93,8 @@ public sealed class InvariantWorld
             Players = CollectPlayers(map.Players),
             UnitControl = map.UnitControl,
             HeroControl = map.HeroControl,
+            ItemControl = map.ItemControlOrNull,
+            GamePack = map.FindEngine()?.GamePackOrNull,
             StructureControl = map.StructureControl,
             GroupManager = map.AIGroupManager,
             Groups = CollectGroups(map.AIGroupManager),

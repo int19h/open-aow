@@ -244,7 +244,7 @@ public sealed class PortReview578Tests
             MemberNames.Field(typeof(CombatMap), name: "CurrentCombatPlayer")!.SetValue(combatMap, value: (sbyte)0);
 
             using Troop lockedTroop = new(null) { Holder = EngineFixture.Engine };
-            lockedTroop.SetAbilitySet(AbilityId.Frozen, value: 1);
+            EngineFixture.GiveAbility(lockedTroop, abilityId: AbilityId.Frozen);
             using TacticalBattleUnit lockedUnit = new(null) { Holder = EngineFixture.Engine, MovePoints = 20, Combat = combat };
             lockedUnit.SetUnit(lockedTroop);
             lockedUnit.SetCombatPlayer(0);

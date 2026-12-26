@@ -165,9 +165,9 @@ public sealed partial class HeroItems : ObservableNode, IChildList<Item>, IItemH
     public DamageTypes GetProtectionTypes()
         => Items.Aggregate(DamageTypes.None, func: static (protectionTypes, item) => item is not null ? protectionTypes | item.GetAbilityProtectionTypesAll() : protectionTypes);
 
-    // Hero.PAS:487
-    public int GetAbilityCount()
-        => Items.Select(static item => item is not null ? item.OwnAbilityCount : 0).Prepend(0).Max();
+    /// <summary>The abilities of all worn items, in the order of the catalog. An item can change hands at any time, so nothing keeps this set.</summary>
+    public AbilitySet Abilities
+        => Items.Where(static item => item is not null).Aggregate(AbilitySet.Empty, func: static (abilities, item) => abilities.Union(item.OwnAbilities));
 
     // Hero.PAS:498
     public AbilityOwner? GetSuperlativeEnabledAbilityOwner(AbilityId abilityId)
@@ -195,7 +195,7 @@ public sealed partial class HeroItems : ObservableNode, IChildList<Item>, IItemH
         for (int i = 0, last = Items.Count - 1; i <= last; i++)
         {
             Item? item = Items[i];
-            if (item is not null && item.GetAbilitySetAt(abilityId))
+            if (item is not null && item.HasOwnAbility(abilityId))
             {
                 if (result is null || item.GetOwnAbilityLevel(abilityId) > result.GetOwnAbilityLevel(abilityId))
                 {
@@ -216,10 +216,10 @@ public sealed partial class HeroItems : ObservableNode, IChildList<Item>, IItemH
     }
 
     // Hero.PAS:537
-    public bool GetAbilitySet(AbilityId abilityId)
+    public bool HasAbility(AbilityId abilityId)
     {
         bool result = false;
-        result = Items.Any(item => item is not null && item.GetAbilitySetAt(abilityId));
+        result = Items.Any(item => item is not null && item.HasOwnAbility(abilityId));
         return result;
     }
 

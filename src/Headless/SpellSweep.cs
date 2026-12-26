@@ -3835,13 +3835,9 @@ internal static partial class SpellSweep
             Troop troop = Units(map)[i];
             hitPointTotal += troop.GetHitPoints();
             abilityHash = unchecked((abilityHash * 31) + troop.UnitId);
-            int abilityCount = troop.GetAbilityCount();
-            for (int ability = 0; ability < abilityCount; ability++)
+            foreach (Ability ability in troop.AvailableAbilities)
             {
-                if (troop.GetAbilitySet(AbilityId.FromInt32(ability)))
-                {
-                    abilityHash = unchecked((abilityHash * 31) + ability);
-                }
+                abilityHash = unchecked((abilityHash * 31) + ability.AbilityId.Value);
             }
 
             statusHash = unchecked((statusHash * 31) + (int)troop.UnitStatus);

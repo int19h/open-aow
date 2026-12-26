@@ -39,7 +39,7 @@ public class HealingAbility : TouchAbility
     // AoWAb.PAS:3640
     public override bool GetEnabled(AbilityOwner owner)
     {
-        bool result = owner.GetAbilitySetAt(AbilityId);
+        bool result = owner.HasOwnAbility(AbilityId);
         if (result)
         {
             HealingAbilityData? data = GetData(owner);

@@ -192,12 +192,13 @@ public class CommandAbility : TouchAbility
         // { The returned class is consumed by its constructor. }
         Uncommand(target);
         // { Inline the returned class receiver. }
-        CommandedAbilityData targetData = GetEngine().GamePack.AbilityControl.GetAbility<CommandedAbility>(CommandedAbilityId).AbilityDataClass().Create<CommandedAbilityData>(null, holder: CreationHolder());
+        CommandedAbility commandedAbility = GetEngine().GamePack.AbilityControl.GetAbility<CommandedAbility>(CommandedAbilityId);
+        CommandedAbilityData targetData = commandedAbility.AbilityDataClass().Create<CommandedAbilityData>(null, holder: CreationHolder());
         targetData.AbilityId = CommandedAbilityId;
         targetData.CommandAbilityId = AbilityId;
         targetData.SourceId = source.Id;
         targetData.OriginalCombatPlayer = (byte)target.CombatPlayer;
-        SetAbility(target.Troop, index: CommandedAbilityId, value: 1);
+        target.Troop.AddOwnAbility(commandedAbility);
         target.Troop.AddAbilityData(targetData);
         target.SetCombatPlayer((byte)source.CombatPlayer);
         CommandAbilityData? sourceData = GetData(source.Troop);
@@ -220,7 +221,7 @@ public class CommandAbility : TouchAbility
     {
         if (from.GetAbilityEnabled(CommandedAbilityId) && from.FindAbilityData<CommandedAbilityData>(CommandedAbilityId) is { } data)
         {
-            SetAbility(to, index: CommandedAbilityId, value: 1);
+            to.AddOwnAbility(GetEngine().GamePack.AbilityControl[CommandedAbilityId]);
             to.AddAbilityData(new CommandedAbilityData(null)
             {
                 Holder = CreationHolder(),

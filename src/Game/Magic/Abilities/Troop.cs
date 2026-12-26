@@ -862,10 +862,10 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
     public virtual int InherentResistance => 0;
 
     // Unit.PAS:534
-    public virtual bool GetInherentAbility(AbilityId abilityId) => GetAbilitySetAt(abilityId) && GetEngine().GamePack.AbilityControl[abilityId].GetInherent(this);
+    public virtual bool GetInherentAbility(AbilityId abilityId) => HasOwnAbility(abilityId) && GetEngine().GamePack.AbilityControl[abilityId].GetInherent(this);
 
     // Unit.PAS:543
-    public virtual int GetInherentAbilityLevel(AbilityId abilityId) => GetAbilitySetAt(abilityId)
+    public virtual int GetInherentAbilityLevel(AbilityId abilityId) => HasOwnAbility(abilityId)
         ? GetEngine().GamePack.AbilityControl[abilityId].GetInherentLevel(this)
         : 0;
 
@@ -1064,16 +1064,16 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
     public virtual int GetAbilityLevel(AbilityId abilityId) => GetEngine().GamePack.AbilityControl[abilityId].GetLevel(this);
 
     // Unit.PAS:552
-    public virtual bool GetAbilityEnabled(AbilityId abilityId) => GetAbilitySet(abilityId) && GetEngine().GamePack.AbilityControl[abilityId].GetEnabled(this);
+    public virtual bool GetAbilityEnabled(AbilityId abilityId) => GetOwnAbilityEnabled(abilityId);
 
     // Unit.PAS:574
     public virtual string GetAbilityName(AbilityId abilityId) => GetEngine().GamePack.AbilityControl[abilityId].GetName(this);
 
     // Unit.PAS:582
-    public virtual AbilityOwner? GetAbilityOwner(AbilityId abilityId) => GetAbilitySetAt(abilityId) ? this : (AbilityOwner?)null;
+    public virtual AbilityOwner? GetAbilityOwner(AbilityId abilityId) => HasOwnAbility(abilityId) ? this : (AbilityOwner?)null;
 
-    // Unit.PAS:530
-    public virtual int GetAbilityCount() => AbilityCount;
+    /// <summary>The abilities that count for this troop, in the order of the catalog.</summary>
+    public virtual AbilitySet AvailableAbilities => OwnAbilities;
 
     // Unit.PAS:747
     public virtual int GetExperience() => 0;
@@ -2761,7 +2761,8 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
         }
     }
 
-    public virtual bool GetAbilitySet(AbilityId index) => (uint)index.Value < (uint)AbilityCount && (AbilityBits[index.Value >> 3] & (1 << (index.Value & 7))) != 0;
+    /// <summary>True when one of the <see cref="AvailableAbilities"/> has this id.</summary>
+    public virtual bool HasAbility(AbilityId abilityId) => HasOwnAbility(abilityId);
 
     public override bool RemoveAbility(AbilityId ability)
     {
@@ -2778,25 +2779,20 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
     {
         names.Clear();
         sources?.Clear();
-        for (int i = 0; i < GetAbilityCount(); i++)
+        foreach (Ability ability in AvailableAbilities)
         {
-            if (!GetAbilitySet(AbilityId.FromInt32(i)))
-            {
-                continue;
-            }
-
             // The troop has the ability, so one of its owners holds it.
-            AbilityOwner owner = GetAbilityOwner(AbilityId.FromInt32(i))!;
-            Ability ability = GetEngine().GamePack.AbilityControl[AbilityId.FromInt32(i)];
+            AbilityOwner owner = GetAbilityOwner(ability.AbilityId)!;
+            object? row = IntToObject(ability.AbilityId.Value);
             string name = ability.GetName(owner);
             if (!IsEmpty(name))
             {
-                _ = names.AddObject(name, item: IntToObject(i));
+                _ = names.AddObject(name, item: row);
             }
 
-            _ = (types?.AddObject(AbilityRules.TranslateResourceString(GetEngine(), S: GameTables.AbilityTypeTexts[(int)ability.GetAbilityType()]), item: IntToObject(i)));
+            _ = (types?.AddObject(AbilityRules.TranslateResourceString(GetEngine(), S: GameTables.AbilityTypeTexts[(int)ability.GetAbilityType()]), item: row));
             string source = ability.GetSourceName(owner);
-            _ = (sources?.AddObject(source, item: IntToObject(i)));
+            _ = (sources?.AddObject(source, item: row));
         }
     }
 

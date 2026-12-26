@@ -1,7 +1,6 @@
 // Translated from AoWItemBanner.pas.
 using System.Globalization;
 using Aow.Game.Draw;
-using Aow.Game.Magic;
 using Aow.Game.Magic.Abilities;
 using Aow.Game.UI.Controls;
 using Aow.Game.UI.Windows;
@@ -117,13 +116,12 @@ public sealed partial class ItemBanner(UIContext ui) : UIModule(ui)
 
             AbilityList.Items.Clear();
             AbilityList.Alignment.TopOffset = y + 10;
-            foreach (CatalogSlot<Ability?> abilityRow in CatalogSequence.Range(UI.Engine.GamePack.AbilityControl.Abilities, first: 1, last: 169))
+            foreach (Ability ability in item.OwnAbilities)
             {
-                x = abilityRow.Slot;
-                if (item.GetOwnAbilityEnabled(AbilityId.FromInt32(x)))
+                // The list leaves Walking out, as the original starts after it.
+                if (ability.AbilityId != AbilityId.Walking && ability.GetEnabled(item))
                 {
-                    string name = UI.Engine.GamePack.AbilityControl[AbilityId.FromInt32(x)].GetName(item);
-                    _ = AbilityList.Items.AddObject(name, item: IntToObject(x));
+                    _ = AbilityList.Items.AddObject(ability.GetName(item), item: IntToObject(ability.AbilityId.Value));
                 }
             }
 
