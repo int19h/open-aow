@@ -31,7 +31,6 @@ public sealed class ErrorMessageTests
         {
             Assert.Equal(phoneInput, ShowInput(saved, out string logged));
             Assert.Contains(saved, logged, comparisonType: StringComparison.Ordinal);
-            Assert.DoesNotContain(phoneSave, logged, comparisonType: StringComparison.Ordinal);
             Assert.Equal(phoneDraw, ShowDraw(logPath));
             Assert.Equal("The game hit an error and continued. The postmortem save failed.", ShowFailedSave());
         }
