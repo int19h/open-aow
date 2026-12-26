@@ -98,7 +98,17 @@ public class AIGroupControl : EngineObject
     private int _failedMoveCount;
     private int? _movePointsAtFailedMove;
 
-    public int State { get; set; }
+    public bool IsDone { get; private set; }
+
+    protected void ClearDone() => IsDone = false;
+
+    protected void MarkDone() => IsDone = true;
+
+    // The machine returns to its first step. A start after done clears the mark.
+    protected internal virtual void Restart() => ClearDone();
+
+    // A custom defense that names nothing else starts the group again.
+    protected internal virtual void ContinueAfterDefense() => Restart();
 
     // AIGroup.pas:983
     public override void Dispose()
@@ -133,7 +143,7 @@ public class AIGroupControl : EngineObject
             }
             else
             {
-                State = 0;
+                Restart();
             }
         }
         else
@@ -269,7 +279,7 @@ public class AIGroupControl : EngineObject
     // AIGroup.pas:1214
     public virtual void Activate()
     {
-        State = 0;
+        Restart();
         StrategicMap strategicMap = GetEngine().StrategicMap;
         MoveExecutor = strategicMap.Players.GetPlayers(Group.Player).AIControl.MoveExecutor;
         strategicMap.AIExecutor.UseProcessTime(100);
@@ -337,7 +347,7 @@ public class AIGroupControl : EngineObject
     public void Done()
     {
         Group.Status |= AIGroupStatuses.Done;
-        State = -1;
+        MarkDone();
     }
 
     // AIGroup.pas:1000

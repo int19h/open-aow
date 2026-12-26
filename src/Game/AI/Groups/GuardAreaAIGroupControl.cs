@@ -15,9 +15,9 @@ public class GuardAreaAIGroupControl(CustomNode? owner) : AIGroupControl(owner)
     // IndependentAG.pas:189
     public override void MoveExecutorDone(object sender)
     {
-        switch (State)
+        switch (_step)
         {
-            case 1:
+            case Step.MoveToGuardTarget:
                 if (MoveExecutor.Status == AIMoveExecutorStatus.OutOfMovePoints)
                 {
                     Done();
@@ -31,7 +31,7 @@ public class GuardAreaAIGroupControl(CustomNode? owner) : AIGroupControl(owner)
                 }
 
                 break;
-            case 2:
+            case Step.ReturnToPost:
                 if (MoveExecutor.Status == AIMoveExecutorStatus.Failed)
                 {
                     Group.GuardLocation = MapCoordinate.None;
@@ -42,6 +42,9 @@ public class GuardAreaAIGroupControl(CustomNode? owner) : AIGroupControl(owner)
                     Done();
                 }
 
+                break;
+            // A finished move is read while the group walks. Finding targets leaves the group as it is.
+            case Step.FindGuardTargets:
                 break;
             default:
                 break;
@@ -70,9 +73,9 @@ public class GuardAreaAIGroupControl(CustomNode? owner) : AIGroupControl(owner)
     // IndependentAG.pas:205
     public override void ProcessStates()
     {
-        switch (State)
+        switch (_step)
         {
-            case 0:
+            case Step.FindGuardTargets:
                 if (Group.GuardLocation.X == -1)
                 {
                     Group.GuardLocation = Location;
@@ -91,9 +94,9 @@ public class GuardAreaAIGroupControl(CustomNode? owner) : AIGroupControl(owner)
                     int moves = Army.Moves(Selection);
                     finder.Selector.MovePointsMax = moves;
                 });
-                State += 1;
+                Enter(Step.MoveToGuardTarget);
                 break;
-            case 1:
+            case Step.MoveToGuardTarget:
                 _ = Targets.Validate();
                 if (Targets.Count != 0)
                 {
@@ -136,16 +139,16 @@ public class GuardAreaAIGroupControl(CustomNode? owner) : AIGroupControl(owner)
                     }
                     else
                     {
-                        State = 2;
+                        Enter(Step.ReturnToPost);
                     }
                 }
                 else
                 {
-                    State = 2;
+                    Enter(Step.ReturnToPost);
                 }
 
                 break;
-            case 2:
+            case Step.ReturnToPost:
                 if (Group.GuardLocation != Location)
                 {
                     MapField mapField = GetEngine().StrategicMap.MapContainer.GetFieldMapCoordinate(Group.GuardLocation);
@@ -173,4 +176,21 @@ public class GuardAreaAIGroupControl(CustomNode? owner) : AIGroupControl(owner)
 
     // IndependentAG.pas:280
     public override void ProcessStatesLooped() => ProcessStates();
+
+    private Step _step;
+
+    private void Enter(Step step)
+    {
+        _step = step;
+        ClearDone();
+    }
+
+    protected internal override void Restart() => Enter(Step.FindGuardTargets);
+
+    private enum Step
+    {
+        FindGuardTargets,
+        MoveToGuardTarget,
+        ReturnToPost,
+    }
 }

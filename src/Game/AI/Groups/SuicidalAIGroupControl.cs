@@ -11,9 +11,9 @@ public class SuicidalAIGroupControl(CustomNode? owner) : AIGroupControl(owner)
     // MainAG.pas:750
     public override void MoveExecutorDone(object sender)
     {
-        switch (State)
+        switch (_step)
         {
-            case 1:
+            case Step.MoveToTarget:
                 if (MoveExecutor.Status == AIMoveExecutorStatus.OutOfMovePoints)
                 {
                     Done();
@@ -26,6 +26,9 @@ public class SuicidalAIGroupControl(CustomNode? owner) : AIGroupControl(owner)
                     }
                 }
 
+                break;
+            // A finished move is read while the group walks to a target. The other steps leave the group as it is.
+            case Step.FindTargets:
                 break;
             default:
                 break;
@@ -53,17 +56,17 @@ public class SuicidalAIGroupControl(CustomNode? owner) : AIGroupControl(owner)
     // MainAG.pas:759
     public override void ProcessStates()
     {
-        switch (State)
+        switch (_step)
         {
-            case 0:
+            case Step.FindTargets:
                 StartPlugin(new AIGroupTargetFinder(null) { Holder = CreationHolder() }, setup: finder =>
                 {
                     _ = finder.Setup(this);
                     finder.Selector.MovePointsMax = 100;
                 });
-                State += 1;
+                Enter(Step.MoveToTarget);
                 break;
-            case 1:
+            case Step.MoveToTarget:
                 _ = Targets.Validate();
                 if (Targets.Count != 0)
                 {
@@ -83,5 +86,21 @@ public class SuicidalAIGroupControl(CustomNode? owner) : AIGroupControl(owner)
             default:
                 break;
         }
+    }
+
+    private Step _step;
+
+    private void Enter(Step step)
+    {
+        _step = step;
+        ClearDone();
+    }
+
+    protected internal override void Restart() => Enter(Step.FindTargets);
+
+    private enum Step
+    {
+        FindTargets,
+        MoveToTarget,
     }
 }

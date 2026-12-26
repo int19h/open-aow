@@ -39,9 +39,9 @@ public class AdjacentMoveExecutorControl : AIMoveExecutorControl
         AIMoveExecutorArmyList aiMoveExecutorArmyList;
         AIMoveExecutorMove? move;
         byte moveResult;
-        switch (State)
+        switch (_step)
         {
-            case 0:
+            case Step.PlanAdjacentPaths:
                 aiMoveExecutorArmyList = Executor.CreateArmies(AIMoveExecutorUnitStatuses.Ready);
                 armyIndex = 0;
                 while (true)
@@ -105,16 +105,16 @@ public class AdjacentMoveExecutorControl : AIMoveExecutorControl
                     armyIndex = _adjacentArmies.FindLastIndex(static army => army.Path.Count == 0);
                     if (armyIndex < 0)
                     {
-                        State += 1;
+                        Enter(Step.ChooseMeetingOrSurround);
                     }
                     else
                     {
-                        State = 4;
+                        Enter(Step.CheckShortPaths);
                     }
                 }
 
                 break;
-            case 1:
+            case Step.ChooseMeetingOrSurround:
                 // GetSlowestArmy is -1 on an empty list. The dereference of the -1 slot raises an access violation and the executor catch sets Invalidated (AIGroup.pas:6269).
                 if (_adjacentArmies.GetAdjacent())
                 {
@@ -127,18 +127,18 @@ public class AdjacentMoveExecutorControl : AIMoveExecutorControl
                     {
                         if (ExecuteSurroundMove())
                         {
-                            State = 5;
+                            Enter(Step.CountSurroundMoves);
                         }
                         else
                         {
                             _meetingPoint = new PathStep(Location: Executor.Destination, MoveCost: 0);
-                            State = 2;
+                            Enter(Step.QueueMeetingMoves);
                         }
                     }
                     else
                     {
                         _meetingPoint = new PathStep(Location: Executor.Destination, MoveCost: 0);
-                        State = 2;
+                        Enter(Step.QueueMeetingMoves);
                     }
                 }
                 else
@@ -150,17 +150,17 @@ public class AdjacentMoveExecutorControl : AIMoveExecutorControl
                     }
                     else if ((double)slowestArmy.GetMovementDays() <= 1 && Executor.Mode.Contains(AIMoveExecutorModes.Attack))
                     {
-                        State = ExecuteSurroundMove() ? 5 : 3;
+                        Enter(ExecuteSurroundMove() ? Step.CountSurroundMoves : Step.Finish);
                     }
                     else
                     {
                         _ = ExecuteMeetingPointMove();
-                        State = 3;
+                        Enter(Step.Finish);
                     }
                 }
 
                 break;
-            case 2:
+            case Step.QueueMeetingMoves:
                 aiMoveExecutorArmyList = Executor.CreateArmies(AIMoveExecutorUnitStatuses.Ready);
                 aiMoveExecutorArmyList.SortOnMovePoints();
                 if (aiMoveExecutorArmyList.Count != 0)
@@ -187,20 +187,20 @@ public class AdjacentMoveExecutorControl : AIMoveExecutorControl
                             {
                                 if (moveResult == 1)
                                 {
-                                    State = 3;
+                                    Enter(Step.Finish);
                                 }
                                 else
                                 {
                                     if (moveResult == 3)
                                     {
                                         Executor.Status = AIMoveExecutorStatus.Failed;
-                                        State = 3;
+                                        Enter(Step.Finish);
                                     }
                                     else
                                     {
                                         if (moveResult != 2)
                                         {
-                                            State = 3;
+                                            Enter(Step.Finish);
                                         }
                                     }
                                 }
@@ -215,7 +215,7 @@ public class AdjacentMoveExecutorControl : AIMoveExecutorControl
                         else
                         {
                             Executor.ControlQueue.Add(0);
-                            State = 3;
+                            Enter(Step.Finish);
                         }
                     }
                     else
@@ -252,12 +252,12 @@ public class AdjacentMoveExecutorControl : AIMoveExecutorControl
                                 {
                                     Executor.Status = AIMoveExecutorStatus.Failed;
                                     Executor.Moves.Reset();
-                                    State = 3;
+                                    Enter(Step.Finish);
                                 }
                                 else
                                 {
                                     Executor.Moves.Reset();
-                                    State = 3;
+                                    Enter(Step.Finish);
                                 }
                             }
                         }
@@ -266,36 +266,36 @@ public class AdjacentMoveExecutorControl : AIMoveExecutorControl
                 else
                 {
                     Executor.ExecuteMoves();
-                    State = 3;
+                    Enter(Step.Finish);
                 }
 
                 break;
-            case 3:
+            case Step.Finish:
                 Done();
                 break;
-            case 4:
+            case Step.CheckShortPaths:
                 if (Executor.Mode.Contains(AIMoveExecutorModes.Attack))
                 {
                     // Path.Count is a field. FindLastIndex stops at the first path of length 2 from the end.
                     armyIndex = _adjacentArmies.FindLastIndex(static army => army.Path.Count == 2);
                     if (armyIndex >= 0)
                     {
-                        State = 5;
+                        Enter(Step.CountSurroundMoves);
                     }
                     else
                     {
                         Executor.Status = AIMoveExecutorStatus.Failed;
-                        State = 3;
+                        Enter(Step.Finish);
                     }
                 }
                 else
                 {
                     Executor.Status = AIMoveExecutorStatus.Failed;
-                    State = 3;
+                    Enter(Step.Finish);
                 }
 
                 break;
-            case 5:
+            case Step.CountSurroundMoves:
                 armyIndex = 0;
                 int ready = 0;
                 int failed = 0;
@@ -485,5 +485,25 @@ public class AdjacentMoveExecutorControl : AIMoveExecutorControl
             Executor.ExecuteMoves();
         }
         return result;
+    }
+
+    private Step _step;
+
+    private void Enter(Step step)
+    {
+        _step = step;
+        ClearDone();
+    }
+
+    protected internal override void Restart() => Enter(Step.PlanAdjacentPaths);
+
+    private enum Step
+    {
+        PlanAdjacentPaths,
+        ChooseMeetingOrSurround,
+        QueueMeetingMoves,
+        Finish,
+        CheckShortPaths,
+        CountSurroundMoves,
     }
 }

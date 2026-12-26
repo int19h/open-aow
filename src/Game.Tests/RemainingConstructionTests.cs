@@ -85,6 +85,12 @@ public sealed class RemainingConstructionTests
                 return text;
             }
 
+            // A machine step is stored by its name. The ordinal is not a file value.
+            if (type is { IsEnum: true, IsNested: true, Name: "Step" })
+            {
+                return item.ToString();
+            }
+
             if (type.IsEnum)
             {
                 return Convert.ToInt64(item);

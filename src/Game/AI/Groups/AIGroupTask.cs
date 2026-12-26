@@ -1,6 +1,5 @@
 // Translated from AoWE.pas.
 using System.Diagnostics.CodeAnalysis;
-using System.Globalization;
 using Aow.Engine.Nodes;
 using Aow.Rtl;
 
@@ -15,7 +14,16 @@ public class AIGroupTask(CustomNode? owner) : EngineObject(owner)
     // Activate sets it.
     public AIGroupControl GroupControl { get; protected set; } = null!;
     public AIGroupTaskStatuses Status { get; private set; }
-    public int State { get; protected set; } = -1;
+    public bool IsDone { get; private set; } = true;
+
+    protected void ClearDone() => IsDone = false;
+
+    protected void MarkDone() => IsDone = true;
+
+    // The machine returns to its first step. A start after done clears the mark.
+    protected internal virtual void Restart() => ClearDone();
+
+    protected internal virtual string StepName => IsDone ? "Done" : "Start";
 
     public bool IsDisposed { get; private set; }
 
@@ -33,7 +41,7 @@ public class AIGroupTask(CustomNode? owner) : EngineObject(owner)
     }
 
     // AIGroup.pas:1383
-    public virtual bool Busy => Status.Contains(AIGroupTaskStatuses.Activated) && State != -1;
+    public virtual bool Busy => Status.Contains(AIGroupTaskStatuses.Activated) && !IsDone;
 
     // AIGroup.pas:1388
     public virtual bool Activate(AIGroupControl control)
@@ -41,7 +49,7 @@ public class AIGroupTask(CustomNode? owner) : EngineObject(owner)
         _processCycles = 0;
         GroupControl = control;
         Status |= AIGroupTaskStatuses.Activated;
-        State = 0;
+        Restart();
         return true;
     }
 
@@ -56,7 +64,7 @@ public class AIGroupTask(CustomNode? owner) : EngineObject(owner)
     }
 
     // AIGroup.pas:1378
-    public void Done() => State = -1;
+    public void Done() => MarkDone();
 
     // AIGroup.pas:1408
     public bool MainProcess()
@@ -67,7 +75,7 @@ public class AIGroupTask(CustomNode? owner) : EngineObject(owner)
             Validate();
             bool busy = false;
             int cycleCount = 0;
-            while (!busy && State != -1 && (cycleCount == 0 || GetEngine().StrategicMap.AIExecutor.ProcessTimeLeft > 0))
+            while (!busy && !IsDone && (cycleCount == 0 || GetEngine().StrategicMap.AIExecutor.ProcessTimeLeft > 0))
             {
                 cycleCount += 1;
                 busy = Process();
@@ -75,11 +83,11 @@ public class AIGroupTask(CustomNode? owner) : EngineObject(owner)
         }
         catch (Exception error)
         {
-            string text = $"{GetType().Name} exception during state ({State.ToString(CultureInfo.InvariantCulture)})";
+            string text = $"{GetType().Name} exception during state ({StepName})";
             HostLog.CaughtFailure(RtlHost.Logger, error: error, text: text);
             throw new InvalidOperationException(text);
         }
 
-        return State != -1;
+        return !IsDone;
     }
 }

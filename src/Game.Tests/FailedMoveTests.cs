@@ -35,7 +35,7 @@ public sealed class FailedMoveTests
         troop.SetMovePoints(troop.Moves);
         AIGroup group = map.AIGroupManager.CreateGroup(playerId, relation: -1, behavior: GroupBehavior.Aggressive);
         Assert.True(group.AddUnit(troop));
-        using AIGroupControl groupControl = new(null) { Holder = session.Engine, Group = group };
+        using PlanningGroupControl groupControl = new(null) { Holder = session.Engine, Group = group };
         groupControl.Activate();
         AIMoveExecutor executor = groupControl.MoveExecutor;
 
@@ -46,7 +46,7 @@ public sealed class FailedMoveTests
                 Plan(groupControl, target);
                 Assert.True(executor.HasFailed);
                 Assert.False(group.Status.Contains(AIGroupStatuses.Done));
-                Assert.Equal(0, actual: groupControl.State);
+                Assert.True(groupControl.IsReady);
             }
         }
 
@@ -61,9 +61,9 @@ public sealed class FailedMoveTests
         Assert.Empty(session.Reported);
     }
 
-    private static void Plan(AIGroupControl groupControl, MapCoordinate target)
+    private static void Plan(PlanningGroupControl groupControl, MapCoordinate target)
     {
-        groupControl.State = 5;
+        groupControl.BeginPlan();
         groupControl.SetupME();
         groupControl.ExecuteME(target.X, target.Y, mapLevel: target.MapLevel);
     }
