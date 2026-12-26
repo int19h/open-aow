@@ -127,9 +127,6 @@ public class TownGate : CityTargetSpell
         return false;
     }
 
-    // CitySpells.pas:540
-    public override bool CanActivate(Troop source, ref string messageText) => base.CanActivate(source, ref messageText);
-
     // CitySpells.pas:545
     public override void SetupTargetSelection(Troop source, TargetSelectionControl targetSelection)
     {

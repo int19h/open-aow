@@ -183,9 +183,6 @@ public sealed class TokenExecutor : IDisposable
     // NetworkE.pas:1395
     public void RemoveTokenControl(TokenControl tokenControl) => TokenControls.Remove(tokenControl);
 
-    // NetworkE.pas:1400
-    public void InsertTokenControl(int index, TokenControl tokenControl) => TokenControls.Insert(index, item: tokenControl);
-
     // NetworkE.pas:1405
     public void Reset()
     {

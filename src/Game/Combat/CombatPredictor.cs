@@ -829,42 +829,7 @@ public sealed class CombatPredictor : IDisposable
     // CombatPredictor.pas:988
     public void ListRequiredUnits(UnitUserList required, int superiority) => ListRequiredUnits(required, optional: null, useless: null, superiority);
 
-    // CombatPredictor.pas:994
-    public void ListUselessUnits(UnitList useless)
-    {
-        PruneDepartedUnits();
-        for (int i = Sides[0].Count - 1; i >= 0; i--)
-        {
-            CombatPredictorUnit unit = Sides[0].List[i]!;
-            if (unit.CombatValueTotal <= 0)
-            {
-                AddLiveUnit(useless, troop: unit.Troop, caller: nameof(ListUselessUnits));
-            }
-        }
-    }
-
     private static void AddLiveUnit(UnitUserList? list, Troop? troop, string caller)
-    {
-        if (list is null || troop is null)
-        {
-            return;
-        }
-
-        if (troop.IsDisposed)
-        {
-            Debug.Assert(false, message: $"CombatPredictor timing gate broke: cached troop was disposed before {caller}.");
-            return;
-        }
-
-        if (troop.IsRetired)
-        {
-            return;
-        }
-
-        _ = list.AddUnit(troop);
-    }
-
-    private static void AddLiveUnit(UnitList? list, Troop? troop, string caller)
     {
         if (list is null || troop is null)
         {

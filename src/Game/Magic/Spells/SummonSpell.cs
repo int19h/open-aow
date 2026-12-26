@@ -19,9 +19,6 @@ public class SummonSpell : Spell
     public int? AIBasePriority { get; protected init; }
     public UnitReferenceList UnitIndices { get; }
 
-    // SummonSpells.pas:249
-    public override void Dispose() => base.Dispose();
-
     // SummonSpells.pas:241
     public SummonSpell(CustomNode? owner, EngineObject holder, SpellId spellId) : base(owner, holder: holder, spellId: spellId)
     {

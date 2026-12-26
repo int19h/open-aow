@@ -134,9 +134,6 @@ public partial class ArmyEventLog : EventLog
         }
     }
 
-    // Army.PAS:181
-    public void SetArmyView(ArmyView armyView) => ArmyView.Assign(armyView, engine: GetEngine());
-
     // Army.PAS:187
     public bool LeaderKilled()
     {

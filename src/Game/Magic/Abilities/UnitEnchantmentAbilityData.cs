@@ -57,13 +57,4 @@ public class UnitEnchantmentAbilityData(CustomNode? owner) : AbilityData(owner)
 
     // AoWAb.PAS:577
     public override AbilityId? GetAbilityId() => AbilityId.FromOriginal(EnchantmentAbilityId);
-
-    // AoWAb.PAS:582
-    public void SetEnchantment(UnitEnchantment enchantment)
-    {
-        UnitEnchantment? oldEnchantment = EnchantmentOrNull;
-        oldEnchantment?.Dispose();
-
-        Enchantment = enchantment;
-    }
 }

@@ -262,45 +262,6 @@ public sealed class GlobalMagicControl : EngineObject
         return index != -1 && Enchantments.GetEnchantments(index).Dispel(PlayerId.FromOriginal((byte)PlayerIdExtensions.ToOriginal(player)));
     }
 
-    // Spells.PAS:2712
-    public bool DispelEnchantment(PlayerId? player, GlobalEnchantment enchantment)
-    {
-        if (!GetEngine().StrategicMap.Players.GetPlayers(player).GetBusy() && IndexOfId(enchantment.EnchantmentId) != -1)
-        {
-            string reason = "";
-            if (enchantment.CanDispel(player, ref reason))
-            {
-                // The initializer below sets it.
-                TokenControl eventControl = null!;
-                ChangeGlobalMagicTokenEvent eventValue = RefCountedInitialization.Run(
-                    CreateChangeMagicTokenEvent,
-                    initialize: built =>
-                    {
-                        built.Mode = ChangeGlobalMagicTokenEventMode.DispelEnchantment;
-                        built.EnchantmentId = enchantment.EnchantmentId;
-                        built.PlayerIndex = PlayerId.FromOriginal((byte)PlayerIdExtensions.ToOriginal(player));
-                        eventControl = GetEngine().StrategicMap.TokenManager.GetTokenControl(player);
-                    });
-                RefCountedInitialization.HandOffAndRelease(eventValue, handOff: () => eventControl.AddEvent(eventValue));
-                return true;
-            }
-            else
-            {
-                StrategicMap strategicMap = GetEngine().StrategicMap;
-                if (player == strategicMap.SeatedPlayer)
-                {
-                    strategicMap.ShowWarning(reason);
-                }
-
-                return false;
-            }
-        }
-        else
-        {
-            return false;
-        }
-    }
-
     // Spells.PAS:2714
     public bool ExecuteRemoveEnchantment(PlayerId? player, int enchantmentId)
     {

@@ -1,6 +1,5 @@
 // Translated from PassiveAb.pas.
 using Aow.Engine.Nodes;
-using Aow.Game.Combat;
 
 using Aow.Game.World.Movement;
 
@@ -21,12 +20,4 @@ public class MovementAbility : AdjustableAbility
 
     // PassiveAb.pas:1417
     public override MoveTypes GetMoveTypes(AbilityOwner owner) => MoveTypes;
-
-    // PassiveAb.pas:1422
-    public override WallCombatFeatures GetWallCombatFeatures(AbilityOwner owner)
-    {
-        return AbilityId == AbilityId.Flying
-            ? WallCombatFeatures.WallPassing | WallCombatFeatures.Participate
-            : WallCombatFeatures.None;
-    }
 }

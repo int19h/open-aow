@@ -167,9 +167,6 @@ public sealed partial class PlayerInfoWindow(UIContext ui) : UIModule(ui)
         }
     }
 
-    // AoWPInfoWin.pas:132
-    public void RaceButtonClick() => UI.General.PlayButtonSound(0);
-
     // AoWPInfoWin.pas:137
     public void FaceFrDraw(LockedSurface lockedSurface)
     {

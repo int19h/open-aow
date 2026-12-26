@@ -1384,9 +1384,6 @@ public partial class Hero : Troop, IPlayerListObserver, IEditorDropTarget
         }
     }
 
-    // Hero.PAS:1221
-    public void ListSpells(SpellList list) => GetEngine().StrategicMap.Players.GetPlayers(Player).MagicControl.ListSpells(list, spellTypes: SpellTypes.Combat | SpellTypes.Unit | SpellTypes.Global);
-
     private enum HeroUpgradeKind
     {
         Attack = 0,
@@ -1571,9 +1568,6 @@ public partial class Hero : Troop, IPlayerListObserver, IEditorDropTarget
             }
         }
     }
-
-    // Hero.PAS:1350
-    public bool GetUnitAbilityEnabled(AbilityId abilityId) => base.GetAbilityEnabled(abilityId);
 
     // Hero.PAS:1363
     public AbilityOwner? GetSuperlativeEnabledAbilityOwner(AbilityId abilityId)

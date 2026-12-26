@@ -402,10 +402,6 @@ public class AbilityOwner(CustomNode? owner) : CustomAbilityList(owner), ITurnCy
         return result;
     }
 
-    // Ability.PAS:1894
-    // The original intersects into an empty set, so the result is always empty.
-    public WallCombatFeatures GetAbilityWallCombatFeatures() => WallCombatFeatures.None;
-
     // Ability.PAS:1903
     public DamageTypes GetAbilityProtectionTypesAll()
     {

@@ -25,9 +25,6 @@ public sealed class TextControlItem(CustomNode? owner) : EngineObject(owner), IS
         ? catalog.KeyOf(this)
         : throw new InvalidOperationException("A text item must have its place in the text catalog before its key is read.");
 
-    // Structur.PAS:4400
-    public override void Dispose() => base.Dispose();
-
     // Structur.PAS:4411
     public override void PersistFields(IPersister persister)
     {

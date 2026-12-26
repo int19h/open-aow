@@ -480,9 +480,6 @@ public class CombatUnit : CombatObject
         }
     }
 
-    // Combat.pas:1124
-    public override void NewRound() => base.NewRound();
-
     // Combat.pas:1127
     public override void CombatDone()
     {

@@ -128,8 +128,8 @@ public sealed class DelphiListOperationTests
         {
             while (map.Races.Count < 12)
             {
-                Race race = new(map.Races);
-                race.SetRace(map.Races.Count - 1);
+                Race race = new(map.Races) { RaceIndex = map.Races.Count - 1 };
+                race.ResetDefaultRaceRelations();
             }
 
             map.Players.SetNumberOfPlayers(3);

@@ -38,14 +38,6 @@ public class RangedAttackAbility : AdjustableAbility
     // AoWAb.PAS:4694
     public override CombatMode GetCombatMode(AbilityOwner? owner) => CombatRangeToCombatMode(GetRangeRangedAttack(owner));
 
-    // AoWAb.PAS:4698
-    public override WallCombatFeatures GetWallCombatFeatures(AbilityOwner owner)
-    {
-        return GetDamageTypesRangedAttack(owner).Contains(DamageTypes.Wall)
-            ? WallCombatFeatures.WallBreaching | WallCombatFeatures.Participate
-            : WallCombatFeatures.Participate;
-    }
-
     // AoWAb.PAS:4659
     public override AbilityControlTypes GetControlType(AbilityOwner owner) => AbilityControlTypes.CombatAction;
 

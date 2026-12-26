@@ -1134,7 +1134,7 @@ public partial class GameMap : OwningNode, IEngineAttachment
 
     public event EventHandler<MapChangedEventArgs>? ScannerIconsChanged;
 
-    private int _scannerIconsChangedLockCount;
+    private readonly int _scannerIconsChangedLockCount;
 
     public bool FogEnabled { get; protected set; }
     public bool ExplorationEnabled { get; set; }
@@ -1402,16 +1402,6 @@ public partial class GameMap : OwningNode, IEngineAttachment
         handlers?.Invoke(this, e: new MapChangedEventArgs(info));
     }
 
-    // AoWHSMap.PAS:490
-    public void LockScannerIconsChangedEvent() => _scannerIconsChangedLockCount += 1;
-
-    // AoWHSMap.PAS:495
-    public void UnlockScannerIconsChangedEvent()
-    {
-        Assert(_scannerIconsChangedLockCount != 0, message: "Invalid ScannerIcons Lock usage", file: "AoWHSMap.PAS", line: 497);
-        _scannerIconsChangedLockCount -= 1;
-    }
-
     // AoWHSMap.PAS:500
     public void NotifyScannerIconsChanged(in Rect R, int L)
     {
@@ -1451,20 +1441,6 @@ public partial class GameMap : OwningNode, IEngineAttachment
         }
 
         NotifyScannerIconsChanged(r, L: hexLevel);
-    }
-
-    // AoWHSMap.PAS:522
-    public void InvalidateScannerIcons()
-    {
-        Rect r = default;
-        r.Left = 0;
-        r.Right = MapContainer.Width;
-        r.Top = 0;
-        r.Bottom = MapContainer.Height;
-        for (int i = 0, last = MapContainer.LevelCount - 1; i <= last; i++)
-        {
-            NotifyScannerIconsChanged(r, L: i);
-        }
     }
 
     // AoWHSMap.PAS:533
@@ -1550,44 +1526,6 @@ public partial class GameMap : OwningNode, IEngineAttachment
         else
         {
             return false;
-        }
-
-        return result;
-    }
-
-    // AoWHSMap.PAS:622
-    public FogExplorationChanges UnFogExploreArea(int X, int Y, int level, PlayerId? player, int range)
-    {
-        FogExplorationChanges result = default;
-        int radius = range;
-        Assert(radius <= 15, message: "Invalid Unfog Range", file: "AoWHSMap.PAS", line: 624);
-
-        // { Original leaves Result undefined when a fog-only operation changes nothing. }
-        if (!Status.Contains(HexSpriteMapStatuses.Editting))
-        {
-            if (PlayerIdExtensions.ToOriginal(player) >= 0)
-            {
-                result = MapContainer.GetMapLevel(level).UnFogExploreArea(X, Y, player, radius);
-            }
-            else
-            {
-                if (MapContainer.GetMapLevel(level).UnFogArea(X, Y, radius))
-                {
-                    result = FogExplorationChanges.Fog;
-                }
-            }
-        }
-        else
-        {
-            if (MapContainer.GetMapLevel(level).UnFogArea(X, Y, radius))
-            {
-                result = FogExplorationChanges.Fog;
-            }
-        }
-
-        if (MapChangedLockCount == 0 && ((result.Contains(FogExplorationChanges.Fog) && FogEnabled) || (result.Contains(FogExplorationChanges.Exploration) && ExplorationEnabled && player == SeatedPlayer)))
-        {
-            MapChangedRadius(X, Y, L: level, radius);
         }
 
         return result;

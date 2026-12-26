@@ -192,13 +192,6 @@ public sealed class Race(CustomNode? owner) : EngineObject(owner), IOwned<RaceLi
         }
     }
 
-    // Ability.PAS:326
-    public void SetRace(int raceIndex)
-    {
-        RaceIndex = raceIndex;
-        ResetDefaultRaceRelations();
-    }
-
     // Ability.PAS:332
     public void SetEnabled(bool enabled)
     {

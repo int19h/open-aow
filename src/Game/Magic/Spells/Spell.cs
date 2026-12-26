@@ -164,26 +164,6 @@ public class Spell(SpellId spellId, CustomNode? owner) : EngineObject(owner), IS
         }
     }
 
-    public bool CanActivateStatic(Troop source, ref string messageText)
-    {
-        if (SpellType == SpellType.Global)
-        {
-            if (GetEngine().StrategicMap.GlobalMagicControl.ActiveEnchantments.Contains(GlobalEnchantmentTypes.SpellWard))
-            {
-                messageText = AbilityRules.TranslateResourceString(GetEngine(), S: GameText.CannotCastGlobalEnchantmentWhenSpellWardIsActiveText);
-                return false;
-            }
-            else
-            {
-                return true;
-            }
-        }
-        else
-        {
-            return true;
-        }
-    }
-
     // Spells.PAS:54
     public virtual bool Activate(Troop source)
     {
@@ -195,25 +175,6 @@ public class Spell(SpellId spellId, CustomNode? owner) : EngineObject(owner), IS
             int y = coordinate77.Y;
             int l = coordinate77.MapLevel;
             if (coordinate77.IsPlaced)
-            {
-                strategicMap.MakeVisible(x, y, l, radius: 3);
-            }
-        }
-
-        // { Original returns False after optionally centering the view. }
-        return false;
-    }
-
-    public bool ActivateStatic(Troop source)
-    {
-        StrategicMap strategicMap = GetEngine().StrategicMap;
-        if (strategicMap.SeatedPlayer == source.Player)
-        {
-            MapCoordinate coordinate78 = source.GetLocation();
-            int x = coordinate78.X;
-            int y = coordinate78.Y;
-            int l = coordinate78.MapLevel;
-            if (coordinate78.IsPlaced)
             {
                 strategicMap.MakeVisible(x, y, l, radius: 3);
             }

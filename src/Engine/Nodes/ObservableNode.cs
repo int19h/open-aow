@@ -353,17 +353,4 @@ public class ObservableNode(CustomNode? owner) : CustomNode(owner)
         CheckChild(child);
         return _children!.Add(child);
     }
-
-    // Writes the child into slot index after the check, padding the slots before it with empty
-    // ones. The previous child of the slot is not disposed or released.
-    protected void PlaceChild(int index, EngineObject? child)
-    {
-        CheckChild(child);
-        while (index >= Count)
-        {
-            _ = _children!.Add(null);
-        }
-
-        _children!.List[index] = child;
-    }
 }

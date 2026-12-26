@@ -116,14 +116,6 @@ public class AIGroupRecruitControl : AIGroupTask
     // AIGroup.pas:2092
     public void SetRecruitStrength(DamageType damageType, int strength) => _recruitStrengths[(int)damageType] = strength;
 
-    // AIGroup.pas:2102
-    // GetUnit(i) is the enumerated troop. FindUnit and Moves only read. A negative day stays -1.
-    public int GetRecruitMoveDays() => Units.Select(troop =>
-    {
-        AIRecruitmentGroup? group = _control.RecruitmentGroups.FindUnit(troop);
-        return group is not null && troop.Moves != 0 ? Math.Max((group.MovePoints - 1) / troop.Moves, val2: -1) : -1;
-    }).DefaultIfEmpty(-1).Max();
-
     // AIGroup.pas:2119
     public bool UsefulRecruitUnit(Troop troop)
     {
@@ -199,30 +191,6 @@ public class AIGroupRecruitControl : AIGroupTask
         }
 
         UpdateCompletion();
-    }
-
-    // AIGroup.pas:2175
-    public void DeleteRecruitUnit(Troop troop)
-    {
-        if (Units.IndexOf(troop) != -1)
-        {
-            for (int damageTypeOrdinal = (int)DamageType.Fire; damageTypeOrdinal <= (int)DamageType.NonSpecific; damageTypeOrdinal++)
-            {
-                DamageType damageType = (DamageType)damageTypeOrdinal;
-                int strength = troop.GetStrength(damageType);
-                _remainingStrengths[(int)damageType] += strength;
-            }
-
-            int strengthMax = troop.GetStrengthMax(_damageTypes);
-            _remainingStrength += strengthMax;
-            if (Superiority != -1)
-            {
-                _control.CombatPredictor.DeleteUnit(troop);
-            }
-
-            _ = Units.DeleteUnit(troop);
-            UpdateCompletion();
-        }
     }
 
     // AIGroup.pas:2191

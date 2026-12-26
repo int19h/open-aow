@@ -1,6 +1,5 @@
 // Translated from ReflectingPool.pas.
 using Aow.Engine.Nodes;
-using Aow.Formats.Tree;
 
 using Aow.Game.Magic.Abilities;
 using Aow.Game.Session;
@@ -17,9 +16,6 @@ public partial class ReflectingPool(CustomNode? owner) : PlayerStructure(owner)
     public new const int ClassId = 132_670;
 
     private int? _centerFrame;
-
-    // ReflectingPool.pas:80
-    public override void PersistFields(IPersister persister) => base.PersistFields(persister);
 
     public override bool? SeesFor(PlayerId? player, int radius, MapFieldVisit visit)
     {

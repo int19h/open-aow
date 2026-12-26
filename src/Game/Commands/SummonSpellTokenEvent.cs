@@ -22,9 +22,6 @@ public class SummonSpellTokenEvent(CustomNode? owner) : SpellTokenEvent(owner)
 
     public UnitReferenceList UnitIndices { get; } = new();
 
-    // SummonSpells.pas:165
-    public override void Dispose() => base.Dispose();
-
     // SummonSpells.pas:176
     public override void PersistFields(IPersister persister)
     {

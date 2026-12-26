@@ -331,9 +331,6 @@ public partial class Structure(CustomNode? owner) : FixedImageLibraryTerrainMapO
         }
     }
 
-    // Structur.PAS:1212
-    public override void Unselect() => base.Unselect();
-
     // Structur.PAS:1308
     public override bool CanPlace(MapContainer mapContainer, int hexX, int hexY, int hexLevel)
     {

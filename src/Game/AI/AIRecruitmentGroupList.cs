@@ -1,7 +1,6 @@
 // Translated from AoWE.pas.
 using Aow.Engine.Nodes;
 using Aow.Game.AI.Groups;
-using Aow.Game.Magic.Abilities;
 
 namespace Aow.Game.AI;
 
@@ -66,7 +65,4 @@ public class AIRecruitmentGroupList(CustomNode? owner) : OwningNode(owner), IChi
 
         return result;
     }
-
-    // AIGroup.pas:874
-    public AIRecruitmentGroup? FindUnit(Troop troop) => Groups.FindUnit(troop);
 }

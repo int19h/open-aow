@@ -975,31 +975,6 @@ public sealed class Player : EngineObject, IOwned<PlayerCollection>, IOwnedSink<
         }
     }
 
-    // Player.PAS:499
-    public bool Win()
-    {
-        if (!GetBusy() && GameOverStatus == GameOverStatus.None)
-        {
-            // The initialize step below sets it.
-            TokenControl tokenEventControl = null!;
-            GameOverTokenEvent tokenEvent = RefCountedInitialization.Run(
-                () => new GameOverTokenEvent(null),
-                initialize: built =>
-                {
-                    built.Holder = CreationHolder();
-                    built.Player = PlayerIndex;
-                    built.GameOverStatus = GameOverStatus.Won;
-                    tokenEventControl = GetEngine().StrategicMap.TokenManager.GetTokenControl(PlayerIndex);
-                });
-            RefCountedInitialization.HandOffAndRelease(tokenEvent, handOff: () => tokenEventControl.AddEvent(tokenEvent));
-            return true;
-        }
-        else
-        {
-            return false;
-        }
-    }
-
     // Player.PAS:515
     public bool Validate(DelphiStringCollection errors)
     {
@@ -1284,23 +1259,6 @@ public sealed class Player : EngineObject, IOwned<PlayerCollection>, IOwnedSink<
         else
         {
             return GetName();
-        }
-    }
-
-    // Player.PAS:671
-    public void SetName(string name)
-    {
-        if (PlayerIndex != PlayerId.Independent)
-        {
-            if (Leader is not null)
-            {
-                Leader.HeroName = name;
-                Leader.SetNickname("");
-            }
-            else
-            {
-                Name = name;
-            }
         }
     }
 
@@ -1730,10 +1688,6 @@ public sealed class Player : EngineObject, IOwned<PlayerCollection>, IOwnedSink<
     // Player.PAS:1108
     // No player (index -1) passes the count test and reads the stored default. An index past the end returns -1, as this method did.
     public int GetFirstDaySeen(PlayerId? player) => player != PlayerIndex ? PlayerIdExtensions.ToOriginal(player) < FirstDaySeen.Count ? FirstDaySeen.ItemOrDefault(PlayerIdExtensions.ToOriginal(player), defaultValue: FirstDaySeenDefault) : NeverSeen : 0;
-
-    // Player.PAS:1116
-    // The none player (index -1) passes the count test and reads the stored default. An index past the end returns -1, as this method did.
-    public int GetLastDaySeen(PlayerId player) => player != PlayerIndex ? player.Value < _lastDaySeen.Count ? _lastDaySeen.ItemOrDefault(player.Value, defaultValue: LastDaySeenDefault) : NeverSeen : GetEngine().StrategicMap.Day;
 
     // Player.PAS:1124
     public void PlayerSeen(PlayerId? player)

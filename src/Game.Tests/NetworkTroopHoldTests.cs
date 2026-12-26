@@ -1250,7 +1250,8 @@ public sealed class NetworkTroopHoldTests
                 for (int raceIndex = 0; raceIndex < Map.Races.Count; raceIndex++)
                 {
                     Race race = Map.Races[raceIndex];
-                    race.SetRace(raceIndex);
+                    race.RaceIndex = raceIndex;
+                    race.ResetDefaultRaceRelations();
                     race.ResetPlayerRelations();
                 }
 

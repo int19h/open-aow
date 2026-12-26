@@ -152,13 +152,6 @@ public sealed partial class FactionSelectionWindow(UIContext ui) : UIModule(ui)
         }
     }
 
-    // AoWSelFactionWin.pas:168
-    public void AbortButtonClick()
-    {
-        UI.General.PlayButtonSound(0);
-        CloseSelection();
-    }
-
     // AoWSelFactionWin.pas:174
     public void FactionPnlUpdate()
     {
