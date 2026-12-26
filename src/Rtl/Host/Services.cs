@@ -21,6 +21,12 @@ public interface IRtlHost
     /// </summary>
     bool WritesOwnExtensions => true;
 
+    /// <summary>
+    /// Whether the player can open the folders the game writes. A desktop host can, and its
+    /// messages name the full path. A phone host cannot.
+    /// </summary>
+    bool PlayerSeesFiles => true;
+
     // A host without a desktop refuses the request.
     IShellService Shell => RefusingShell.Instance;
 
