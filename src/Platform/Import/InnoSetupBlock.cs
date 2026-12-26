@@ -10,7 +10,7 @@ namespace Aow.Platform.Import;
 /// </summary>
 internal sealed class InnoSetupBlock
 {
-    private const int PieceLength = 4096;
+    private const int PieceLength = 4_096;
     private const int MaximumStoredLength = 64 << 20;
     private const int MaximumLength = 256 << 20;
 

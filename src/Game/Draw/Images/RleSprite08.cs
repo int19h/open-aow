@@ -360,8 +360,8 @@ public sealed class RleSprite08(CustomImageLibrary? owner) : Image08(owner), ILi
         return true;
     }
 
-    private static void ShowRle08(int x, int y, in LockedSurface lockedSurface, ReadOnlySpan<byte> encodedRows, int width, int height, byte colorKey) => Blit.ShowRle08(x, y, destination: lockedSurface.View(), data: encodedRows, w: width, h: height, key: colorKey);
+    private static void ShowRle08(int x, int y, in LockedSurface lockedSurface, ReadOnlySpan<byte> encodedRows, int width, int height, byte colorKey) => Blit.ShowRle08(x, y, destination: lockedSurface.View(), data: encodedRows, width: width, height: height, key: colorKey);
 
-    private static void ShowRle08To16(int x, int y, in LockedSurface lockedSurface, ReadOnlySpan<byte> encodedRows, int width, int height, byte colorKey, ReadOnlySpan<uint> palette) => Blit.ShowRle08To16(x, y, destination: lockedSurface.View(), data: encodedRows, w: width, h: height, key: colorKey, palette);
+    private static void ShowRle08To16(int x, int y, in LockedSurface lockedSurface, ReadOnlySpan<byte> encodedRows, int width, int height, byte colorKey, ReadOnlySpan<uint> palette) => Blit.ShowRle08To16(x, y, destination: lockedSurface.View(), data: encodedRows, width: width, height: height, key: colorKey, palette);
 
 }

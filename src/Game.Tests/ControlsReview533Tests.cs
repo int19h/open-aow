@@ -117,7 +117,7 @@ public sealed class ControlsReview533Tests
             SetField(edit, "_cursorPosition", 1);
             ushort key = 'V';
 
-            edit.CheckKeyDown(ref key, shift: ShiftStates.Ctrl);
+            edit.CheckKeyDown(ref key, shift: ShiftStates.Control);
 
             Assert.Equal("acdéb", edit.Text);
             Assert.Equal(4, GetField<int>(edit, name: "_cursorPosition"));
@@ -145,7 +145,7 @@ public sealed class ControlsReview533Tests
             Assert.Equal("pasted", RtlHost.Clipboard.Text);
             Assert.True(edit.Editable && edit.Redraw && edit.Valid && edit.Visible, userMessage: $"Editable={edit.Editable} Redraw={edit.Redraw} Valid={edit.Valid} Visible={edit.Visible}");
             ushort key = 'V';
-            edit.CheckKeyDown(ref key, shift: ShiftStates.Ctrl);
+            edit.CheckKeyDown(ref key, shift: ShiftStates.Control);
             Assert.Equal("pasted", edit.Text);
             AssertLegalScroll(edit);
 

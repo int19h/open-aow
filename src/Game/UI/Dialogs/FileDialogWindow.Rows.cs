@@ -52,7 +52,7 @@ public sealed partial class FileDialogWindow
             _ = SaveList.Items.Add(row.Name);
             _ = row.Stamp is null
                 ? DateList.Items.Add("")
-                : DateList.Items.AddObject(DateTimeToStr(row.Stamp.Time), item: row.Stamp);
+                : DateList.Items.AddObject(DateTimeToString(row.Stamp.Time), item: row.Stamp);
         }
     }
 

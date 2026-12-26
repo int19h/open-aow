@@ -497,15 +497,15 @@ public sealed class MapShapeTests : FormatsTest
     private static LevelProbe Level(int width, int height, int[] spritesPerField)
     {
         LevelProbe level = new() { Width = (byte)width, Height = (byte)height, HexLevel = 1, Fields = new FieldProbe[width * height] };
-        for (int i = 0; i < level.Fields.Length; i++)
+        for (int fieldIndex = 0; fieldIndex < level.Fields.Length; fieldIndex++)
         {
-            FieldProbe field = new() { Flags = (ushort)((i * 1000) + 7) };
-            for (int k = 0; k < spritesPerField[i]; k++)
+            FieldProbe field = new() { Flags = (ushort)((fieldIndex * 1_000) + 7) };
+            for (int spriteIndex = 0; spriteIndex < spritesPerField[fieldIndex]; spriteIndex++)
             {
-                field.Sprites.Add(new SpriteProbe { DaysRemaining = (sbyte)(k + i), CasterPlayer = (sbyte)(k - 1) });
+                field.Sprites.Add(new SpriteProbe { DaysRemaining = (sbyte)(spriteIndex + fieldIndex), CasterPlayer = (sbyte)(spriteIndex - 1) });
             }
 
-            level.Fields[i] = field;
+            level.Fields[fieldIndex] = field;
         }
         return level;
     }

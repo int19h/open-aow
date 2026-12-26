@@ -126,7 +126,7 @@ public sealed class FileLoggerProvider : ILoggerProvider
         }
 
         // LOCK_EX | LOCK_NB. The kernel releases this advisory lock when the handle closes.
-        if (Flock(stream.SafeFileHandle.DangerousGetHandle(), operation: 2 | 4) != 0)
+        if (Flock(stream.SafeFileHandle.DangerousGetHandle(), operation: 0b10 | 0b100) != 0)
         {
             throw new IOException($"The log lock is held: {Marshal.GetLastPInvokeError()}");
         }

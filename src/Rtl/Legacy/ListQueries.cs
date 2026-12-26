@@ -11,11 +11,11 @@ public static class ListQueries
         public int FindIndex(Func<T, bool> match)
         {
             ArgumentNullException.ThrowIfNull(match);
-            for (int i = 0; i < list.Count; i++)
+            for (int index = 0; index < list.Count; index++)
             {
-                if (match(list[i]))
+                if (match(list[index]))
                 {
-                    return i;
+                    return index;
                 }
             }
 
@@ -28,11 +28,11 @@ public static class ListQueries
         public int FindIndex<TState>(TState state, Func<TState, T, bool> match)
         {
             ArgumentNullException.ThrowIfNull(match);
-            for (int i = 0; i < list.Count; i++)
+            for (int index = 0; index < list.Count; index++)
             {
-                if (match(state, list[i]))
+                if (match(state, list[index]))
                 {
-                    return i;
+                    return index;
                 }
             }
 
@@ -68,11 +68,11 @@ public static class ListQueries
                 throw new ArgumentOutOfRangeException(nameof(startIndex));
             }
 
-            for (int i = startIndex; i < list.Count; i++)
+            for (int index = startIndex; index < list.Count; index++)
             {
-                if (match(list[i]))
+                if (match(list[index]))
                 {
-                    return i;
+                    return index;
                 }
             }
 
@@ -84,11 +84,11 @@ public static class ListQueries
         public int FindLastIndex(Func<T, bool> match)
         {
             ArgumentNullException.ThrowIfNull(match);
-            for (int i = list.Count - 1; i >= 0; i--)
+            for (int index = list.Count - 1; index >= 0; index--)
             {
-                if (match(list[i]))
+                if (match(list[index]))
                 {
-                    return i;
+                    return index;
                 }
             }
 
@@ -101,11 +101,11 @@ public static class ListQueries
         public int FindLastIndex<TState>(TState state, Func<TState, T, bool> match)
         {
             ArgumentNullException.ThrowIfNull(match);
-            for (int i = list.Count - 1; i >= 0; i--)
+            for (int index = list.Count - 1; index >= 0; index--)
             {
-                if (match(state, list[i]))
+                if (match(state, list[index]))
                 {
-                    return i;
+                    return index;
                 }
             }
 
@@ -123,11 +123,11 @@ public static class ListQueries
                 throw new ArgumentOutOfRangeException(nameof(startIndex));
             }
 
-            for (int i = startIndex; i >= 0; i--)
+            for (int index = startIndex; index >= 0; index--)
             {
-                if (match(list[i]))
+                if (match(list[index]))
                 {
-                    return i;
+                    return index;
                 }
             }
 

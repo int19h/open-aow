@@ -211,9 +211,9 @@ public sealed class PropertyTable
         int shortCount = data[at++];
         int longCount = 0;
         bool marker = false;
-        if ((shortCount & 0x80) != 0)
+        if ((shortCount & 0b1000_0000) != 0)
         {
-            shortCount &= 0x7F;
+            shortCount &= 0b0111_1111;
             context.Need(at, count: 4, end, path, what: "property table");
             longCount = context.Int32(at);
             at += 4;
@@ -242,11 +242,11 @@ public sealed class PropertyTable
         }
 
         int length = end - at;
-        foreach (TableEntry e in entries)
+        foreach (TableEntry entry in entries)
         {
-            if (e.Offset < 0 || e.Offset > length)
+            if (entry.Offset < 0 || entry.Offset > length)
             {
-                throw context.Fail(Codes.Corrupt, message: $"Property {e.Id} has an offset outside its object.", offset: start, path, value: e.Offset.ToString(System.Globalization.CultureInfo.InvariantCulture), constraint: $"0 to {length}");
+                throw context.Fail(Codes.Corrupt, message: $"Property {entry.Id} has an offset outside its object.", offset: start, path, value: entry.Offset.ToString(System.Globalization.CultureInfo.InvariantCulture), constraint: $"0 to {length}");
             }
         }
 
@@ -284,7 +284,7 @@ public sealed class PropertyTable
 
         if (longCount != 0)
         {
-            output.Byte((byte)(shortCount | 0x80));
+            output.Byte((byte)(shortCount | 0b1000_0000));
             output.Int32(longCount);
         }
         else

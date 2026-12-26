@@ -76,12 +76,12 @@ public sealed class ExpectationTests : FormatsTest, IDisposable
                 ["world-hsm"] = new(9, Masked: 2, Document: 1),
             },
             legacyRules: Rules("install:Scenario/Campaign/Valley01.CSM", "install:Scenario/Campaign/Other.csm"));
-        Assert.Contains(problems, p => p.StartsWith("G1 exact files", comparisonType: StringComparison.Ordinal));
-        Assert.Contains(problems, p => p.StartsWith("G1 masked files", comparisonType: StringComparison.Ordinal));
-        Assert.Contains(problems, p => p.StartsWith("masked rule hss-header-tail", comparisonType: StringComparison.Ordinal));
-        Assert.Contains(problems, p => p.StartsWith("profile world-hsm", comparisonType: StringComparison.Ordinal));
-        Assert.Contains(problems, p => p.StartsWith("legacy rule LEGACY_VALLEY01_SPRITE occurrences", comparisonType: StringComparison.Ordinal));
-        Assert.Contains(problems, p => p.StartsWith("legacy rule LEGACY_VALLEY01_SPRITE files", comparisonType: StringComparison.Ordinal));
+        Assert.Contains(problems, problem => problem.StartsWith("G1 exact files", comparisonType: StringComparison.Ordinal));
+        Assert.Contains(problems, problem => problem.StartsWith("G1 masked files", comparisonType: StringComparison.Ordinal));
+        Assert.Contains(problems, problem => problem.StartsWith("masked rule hss-header-tail", comparisonType: StringComparison.Ordinal));
+        Assert.Contains(problems, problem => problem.StartsWith("profile world-hsm", comparisonType: StringComparison.Ordinal));
+        Assert.Contains(problems, problem => problem.StartsWith("legacy rule LEGACY_VALLEY01_SPRITE occurrences", comparisonType: StringComparison.Ordinal));
+        Assert.Contains(problems, problem => problem.StartsWith("legacy rule LEGACY_VALLEY01_SPRITE files", comparisonType: StringComparison.Ordinal));
     }
 
     [Fact]

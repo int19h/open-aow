@@ -117,7 +117,7 @@ internal static class Verification
         }
 
         Check(sink.Characters.SequenceEqual(new byte[] { 13, 8, 27, 9 }), label: "synthesized WM_CHAR controls");
-        Check(sink.Shift.Contains(ShiftStates.Shift) && sink.Shift.Contains(ShiftStates.Ctrl) && sink.Shift.Contains(ShiftStates.Alt), label: "key modifiers");
+        Check(sink.Shift.Contains(ShiftStates.Shift) && sink.Shift.Contains(ShiftStates.Control) && sink.Shift.Contains(ShiftStates.Alt), label: "key modifiers");
         mapper.Key('a', scancode: 4, keyModifiers: 0, down: true, repeat: false, sink);
         mapper.Key('a', scancode: 4, keyModifiers: 0, down: true, repeat: true, sink);
         mapper.Key('a', scancode: 4, keyModifiers: 0, down: false, repeat: false, sink);
@@ -393,7 +393,7 @@ internal static class Verification
             {
                 Equal(0, files.Enumerate("PLUGINS").Count(), label: "missing directory enumerates no entries");
                 Equal(0, RtlHost.Files.FindEntries(@"PLUGINS\*.dll", attributes: 0).Count, label: "missing plugin directory finds nothing");
-                Equal(0, RtlHost.Files.FindEntries(@"PLUGINS\*", attributes: DelphiFiles.faDirectory).Count, label: "missing directory has no synthetic dot entries");
+                Equal(0, RtlHost.Files.FindEntries(@"PLUGINS\*", attributes: DelphiFiles.FileAttributeDirectory).Count, label: "missing directory has no synthetic dot entries");
                 Equal(0, missingDirectoryExceptions, label: "missing directory emits no first chance exception");
             }
             finally

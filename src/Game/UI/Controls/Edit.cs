@@ -425,7 +425,7 @@ public sealed partial class Edit(Component? owner) : Control(owner)
                 }
                 break;
             default:
-                if (shift.Contains(ShiftStates.Ctrl) && key is 'V' or 'v')
+                if (shift.Contains(ShiftStates.Control) && key is 'V' or 'v')
                 {
                     InsertText(Clipboard.Text);
                     ScrollAfterTyping();

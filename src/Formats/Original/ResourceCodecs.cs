@@ -201,14 +201,14 @@ internal sealed class TerrainListCodec : PropertyCodec
         }
 
         List<(sbyte First, sbyte Second)> pairs = [with(array.Items.Count)];
-        for (int i = 0; i < array.Items.Count; i++)
+        for (int index = 0; index < array.Items.Count; index++)
         {
-            if (array.Items[i] is not JsonArray { Items.Count: 2 } pair)
+            if (array.Items[index] is not JsonArray { Items.Count: 2 } pair)
             {
-                throw context.Fail(Codes.Type, message: "A terrain pair is an array of two signed bytes.", at: array.Items[i], path: path.Item(i), value: array.Items[i].KindName);
+                throw context.Fail(Codes.Type, message: "A terrain pair is an array of two signed bytes.", at: array.Items[index], path: path.Item(index), value: array.Items[index].KindName);
             }
 
-            pairs.Add((SignedByte(context, value: pair.Items[0], path: path.Item(i).Item(0)), SignedByte(context, value: pair.Items[1], path: path.Item(i).Item(1))));
+            pairs.Add((SignedByte(context, value: pair.Items[0], path: path.Item(index).Item(0)), SignedByte(context, value: pair.Items[1], path: path.Item(index).Item(1))));
         }
         return pairs;
     }
@@ -296,19 +296,19 @@ internal sealed class TerrainGridCodec(string widthName, string heightName) : Pr
     private static JsonArray Document(ReadOnlySpan<byte> bytes, int width)
     {
         JsonArray array = new();
-        for (int i = 0; i + 1 < bytes.Length; i += 2)
+        for (int pairOffset = 0; pairOffset + 1 < bytes.Length; pairOffset += 2)
         {
-            if (bytes[i] == 0 && bytes[i + 1] == 0)
+            if (bytes[pairOffset] == 0 && bytes[pairOffset + 1] == 0)
             {
                 continue;
             }
 
-            int y = Math.DivRem(i / 2, width, result: out int x);
+            int y = Math.DivRem(pairOffset / 2, width, result: out int x);
             _ = array.Add(new JsonObject()
                 .Add("X", new JsonInteger(x))
                 .Add("Y", new JsonInteger(y))
-                .Add("Terrain", new JsonInteger((sbyte)bytes[i]))
-                .Add("Overlay", new JsonInteger((sbyte)bytes[i + 1])));
+                .Add("Terrain", new JsonInteger((sbyte)bytes[pairOffset]))
+                .Add("Overlay", new JsonInteger((sbyte)bytes[pairOffset + 1])));
         }
         return array;
     }
@@ -328,12 +328,12 @@ internal sealed class TerrainGridCodec(string widthName, string heightName) : Pr
 
         byte[] bytes = new byte[cells * 2];
         long previous = -1;
-        for (int i = 0; i < array.Items.Count; i++)
+        for (int hexagonIndex = 0; hexagonIndex < array.Items.Count; hexagonIndex++)
         {
-            DocumentNodePath at = path.Item(i);
-            if (array.Items[i] is not JsonObject hexagon)
+            DocumentNodePath at = path.Item(hexagonIndex);
+            if (array.Items[hexagonIndex] is not JsonObject hexagon)
             {
-                throw context.Fail(Codes.Type, message: "A changed hexagon is an object.", at: array.Items[i], path: at, value: array.Items[i].KindName);
+                throw context.Fail(Codes.Type, message: "A changed hexagon is an object.", at: array.Items[hexagonIndex], path: at, value: array.Items[hexagonIndex].KindName);
             }
 
             foreach (JsonMember member in hexagon.Members)
@@ -518,22 +518,22 @@ internal sealed class ImageLibraryCodec : PropertyCodec
         }
 
         int indexEnd = BinaryPrimitives.ReadInt32LittleEndian(bytes[16..]);
-        int pos = HeaderSize;
-        if (!TryReadInt32(bytes, ref pos, limit: indexEnd, value: out int paletteCount) || paletteCount < 0)
+        int offset = HeaderSize;
+        if (!TryReadInt32(bytes, ref offset, limit: indexEnd, value: out int paletteCount) || paletteCount < 0)
         {
             return false;
         }
 
-        long paletteBytes = paletteCount * 1028L;
-        if (pos + paletteBytes > indexEnd)
+        long paletteBytes = paletteCount * 1_028L;
+        if (offset + paletteBytes > indexEnd)
         {
             return false;
         }
 
-        pos += (int)paletteBytes;
+        offset += (int)paletteBytes;
         while (true)
         {
-            if (!TryReadInt32(bytes, ref pos, limit: indexEnd, value: out int index))
+            if (!TryReadInt32(bytes, ref offset, limit: indexEnd, value: out int index))
             {
                 return false;
             }
@@ -543,24 +543,24 @@ internal sealed class ImageLibraryCodec : PropertyCodec
                 break;
             }
 
-            if (!WalkImage(bytes, ref pos, limit: indexEnd, offsets: offsets, depth: 0, hasImage: out _))
+            if (!WalkImage(bytes, ref offset, limit: indexEnd, offsets: offsets, depth: 0, hasImage: out _))
             {
                 return false;
             }
 
-            if (!TrySkip(ref pos, count: 4, limit: indexEnd))
+            if (!TrySkip(ref offset, count: 4, limit: indexEnd))
             {
                 return false;
             }
         }
 
-        return pos == indexEnd;
+        return offset == indexEnd;
     }
 
-    private static bool WalkImage(ReadOnlySpan<byte> bytes, ref int pos, int limit, List<int> offsets, int depth, out bool hasImage)
+    private static bool WalkImage(ReadOnlySpan<byte> bytes, ref int offset, int limit, List<int> offsets, int depth, out bool hasImage)
     {
         hasImage = false;
-        if (depth > 32 || !TryReadInt32(bytes, ref pos, limit: limit, value: out int classId))
+        if (depth > 32 || !TryReadInt32(bytes, ref offset, limit: limit, value: out int classId))
         {
             return false;
         }
@@ -574,7 +574,7 @@ internal sealed class ImageLibraryCodec : PropertyCodec
         {
             while (true)
             {
-                if (!WalkImage(bytes, ref pos, limit: limit, offsets: offsets, depth: depth + 1, hasImage: out bool subImage))
+                if (!WalkImage(bytes, ref offset, limit: limit, offsets: offsets, depth: depth + 1, hasImage: out bool subImage))
                 {
                     return false;
                 }
@@ -592,60 +592,60 @@ internal sealed class ImageLibraryCodec : PropertyCodec
             return false;
         }
 
-        if (pos >= limit)
+        if (offset >= limit)
         {
             return false;
         }
 
-        byte version = bytes[pos++];
-        if (!TryReadInt32(bytes, ref pos, limit: limit, value: out int nameLength) || nameLength < 0 || !TrySkip(ref pos, count: nameLength, limit: limit))
+        byte version = bytes[offset++];
+        if (!TryReadInt32(bytes, ref offset, limit: limit, value: out int nameLength) || nameLength < 0 || !TrySkip(ref offset, count: nameLength, limit: limit))
         {
             return false;
         }
 
         // Five 32-bit common metrics and LoadMode byte.
-        if (!TrySkip(ref pos, count: 21, limit: limit))
+        if (!TrySkip(ref offset, count: 21, limit: limit))
         {
             return false;
         }
 
-        if (!TryReadInt32(bytes, ref pos, limit: limit, value: out int dataSize) || dataSize < 0)
+        if (!TryReadInt32(bytes, ref offset, limit: limit, value: out int dataSize) || dataSize < 0)
         {
             return false;
         }
 
         int dataPosition = -1;
-        if (version >= 2 && !TryReadInt32(bytes, ref pos, limit: limit, value: out dataPosition))
+        if (version >= 2 && !TryReadInt32(bytes, ref offset, limit: limit, value: out dataPosition))
         {
             return false;
         }
 
-        if (version > 0 && !TrySkip(ref pos, count: 8, limit: limit))
+        if (version > 0 && !TrySkip(ref offset, count: 8, limit: limit))
         {
             return false;
         }
 
-        if (version >= 3 && !TrySkip(ref pos, count: 8, limit: limit))
+        if (version >= 3 && !TrySkip(ref offset, count: 8, limit: limit))
         {
             return false;
         }
 
         if (classId is 16 or 17 or 18 or 21 or 22)
         {
-            if (!TrySkip(ref pos, count: 4, limit: limit))
+            if (!TrySkip(ref offset, count: 4, limit: limit))
             {
                 return false;
             }
         }
         else if (classId is 1 or 2)
         {
-            if (pos >= limit)
+            if (offset >= limit)
             {
                 return false;
             }
 
-            byte hasPalette = bytes[pos++];
-            if (!TrySkip(ref pos, count: hasPalette != 0 ? 1028 : 4, limit: limit))
+            byte hasPalette = bytes[offset++];
+            if (!TrySkip(ref offset, count: hasPalette != 0 ? 1_028 : 4, limit: limit))
             {
                 return false;
             }
@@ -653,34 +653,34 @@ internal sealed class ImageLibraryCodec : PropertyCodec
 
         if (classId is 2 or 17 or 18)
         {
-            if (pos + 24L > limit)
+            if (offset + 24L > limit)
             {
                 return false;
             }
 
             if (classId is 17 or 18)
             {
-                offsets.Add(pos + 20);
+                offsets.Add(offset + 20);
             }
 
-            pos += 24;
+            offset += 24;
         }
         else if (classId == 22)
         {
-            if (!TrySkip(ref pos, count: 20, limit: limit))
+            if (!TrySkip(ref offset, count: 20, limit: limit))
             {
                 return false;
             }
         }
         else if (classId is 19 or 20)
         {
-            if (!TrySkip(ref pos, count: 16, limit: limit))
+            if (!TrySkip(ref offset, count: 16, limit: limit))
             {
                 return false;
             }
         }
 
-        if (dataPosition == -1 && !TrySkip(ref pos, count: dataSize, limit: limit))
+        if (dataPosition == -1 && !TrySkip(ref offset, count: dataSize, limit: limit))
         {
             return false;
         }
@@ -689,27 +689,27 @@ internal sealed class ImageLibraryCodec : PropertyCodec
         return true;
     }
 
-    private static bool TryReadInt32(ReadOnlySpan<byte> bytes, ref int pos, int limit, out int value)
+    private static bool TryReadInt32(ReadOnlySpan<byte> bytes, ref int offset, int limit, out int value)
     {
-        if (pos + 4L > limit)
+        if (offset + 4L > limit)
         {
             value = 0;
             return false;
         }
 
-        value = BinaryPrimitives.ReadInt32LittleEndian(bytes[pos..]);
-        pos += 4;
+        value = BinaryPrimitives.ReadInt32LittleEndian(bytes[offset..]);
+        offset += 4;
         return true;
     }
 
-    private static bool TrySkip(ref int pos, int count, int limit)
+    private static bool TrySkip(ref int offset, int count, int limit)
     {
-        if (count < 0 || pos + (long)count > limit)
+        if (count < 0 || offset + (long)count > limit)
         {
             return false;
         }
 
-        pos += count;
+        offset += count;
         return true;
     }
 
@@ -805,22 +805,22 @@ internal sealed class ImageSequencesCodec : PropertyCodec
             throw fail(Codes.Limit, "A collection has too many items.", path);
         }
 
-        for (int i = 0; i < node.Entries.Count; i++)
+        for (int entryIndex = 0; entryIndex < node.Entries.Count; entryIndex++)
         {
-            if (node.Entries[i] is not { } layers)
+            if (node.Entries[entryIndex] is not { } layers)
             {
                 continue;
             }
 
             if (layers.Count == 0)
             {
-                throw fail(Codes.Type, "A sequence has at least one layer.", path.Item(i));
+                throw fail(Codes.Type, "A sequence has at least one layer.", path.Item(entryIndex));
             }
 
-            for (int k = 0; k < layers.Count; k++)
+            for (int layerIndex = 0; layerIndex < layers.Count; layerIndex++)
             {
-                SequenceLayer layer = layers[k];
-                DocumentNodePath at = path.Item(i).Item(k);
+                SequenceLayer layer = layers[layerIndex];
+                DocumentNodePath at = path.Item(entryIndex).Item(layerIndex);
                 if ((layer.Frames is not null) != SequenceLayer.HasFrameTable(layer.Mode))
                 {
                     throw fail(Codes.Type, "A layer stores a frame table exactly when its mode is FrameTable or RandomFrameTable.", at);
@@ -851,9 +851,9 @@ internal sealed class ImageSequencesCodec : PropertyCodec
         context.CheckItems(count, offset: start, path);
         List<IReadOnlyList<SequenceLayer>?> entries = [with(count)];
         int at = start + 4;
-        for (int i = 0; i < count; i++)
+        for (int entryIndex = 0; entryIndex < count; entryIndex++)
         {
-            context.Need(at, count: 1, end, path: path.Item(i), what: "nil byte");
+            context.Need(at, count: 1, end, path: path.Item(entryIndex), what: "nil byte");
             if (context.Data[at++] != 0)
             {
                 entries.Add(null);
@@ -863,7 +863,7 @@ internal sealed class ImageSequencesCodec : PropertyCodec
             bool next;
             do
             {
-                DocumentNodePath layerPath = path.Item(i).Item(layers.Count);
+                DocumentNodePath layerPath = path.Item(entryIndex).Item(layers.Count);
                 context.CheckItems(1, offset: at, path);
                 context.Need(at, count: 4, end, path: layerPath, what: "library name length");
                 int length = context.Int32(at);
@@ -909,9 +909,9 @@ internal sealed class ImageSequencesCodec : PropertyCodec
                     context.CheckItems(frames, offset: at - 4, path: layerPath);
                     context.Need(at, count: 4 * frames, end, path: layerPath, what: "frame table");
                     int[] items = new int[frames];
-                    for (int k = 0; k < frames; k++)
+                    for (int frameIndex = 0; frameIndex < frames; frameIndex++)
                     {
-                        items[k] = context.Int32(at + (4 * k));
+                        items[frameIndex] = context.Int32(at + (4 * frameIndex));
                     }
 
                     at += 4 * frames;
@@ -939,9 +939,9 @@ internal sealed class ImageSequencesCodec : PropertyCodec
                 continue;
             }
             data.Byte(0);
-            for (int k = 0; k < layers.Count; k++)
+            for (int layerIndex = 0; layerIndex < layers.Count; layerIndex++)
             {
-                SequenceLayer layer = layers[k];
+                SequenceLayer layer = layers[layerIndex];
                 byte[] name = Cp1252.Encode(layer.Library);
                 data.Int32(name.Length);
                 data.Bytes(name);
@@ -960,7 +960,7 @@ internal sealed class ImageSequencesCodec : PropertyCodec
                         data.Int32(item);
                     }
                 }
-                data.Byte(k + 1 < layers.Count ? (byte)1 : (byte)0);
+                data.Byte(layerIndex + 1 < layers.Count ? (byte)1 : (byte)0);
             }
         }
         return data.ToArray();
@@ -969,17 +969,17 @@ internal sealed class ImageSequencesCodec : PropertyCodec
     private JsonArray Document(IReadOnlyList<IReadOnlyList<SequenceLayer>?> entries, string? file, DocumentNodePath path)
     {
         JsonArray array = new();
-        for (int i = 0; i < entries.Count; i++)
+        for (int entryIndex = 0; entryIndex < entries.Count; entryIndex++)
         {
-            if (entries[i] is not { } layers)
+            if (entries[entryIndex] is not { } layers)
             {
                 _ = array.Add(new JsonNull());
                 continue;
             }
             JsonArray chain = new();
-            for (int k = 0; k < layers.Count; k++)
+            for (int layerIndex = 0; layerIndex < layers.Count; layerIndex++)
             {
-                SequenceLayer layer = layers[k];
+                SequenceLayer layer = layers[layerIndex];
                 JsonObject item = new();
                 if (layer.Library.Length != 0)
                 {
@@ -998,7 +998,7 @@ internal sealed class ImageSequencesCodec : PropertyCodec
 
                 if (layer.Mode != 0)
                 {
-                    _ = item.Add("Mode", s_mode.MemberText(layer.Mode, file, path: path.Item(i).Item(k).Member("Mode").ToString()));
+                    _ = item.Add("Mode", s_mode.MemberText(layer.Mode, file, path: path.Item(entryIndex).Item(layerIndex).Member("Mode").ToString()));
                 }
 
                 if (layer.ImageIndex != 0)
@@ -1047,10 +1047,10 @@ internal sealed class ImageSequencesCodec : PropertyCodec
         }
 
         List<IReadOnlyList<SequenceLayer>?> entries = [with(array.Items.Count)];
-        for (int i = 0; i < array.Items.Count; i++)
+        for (int entryIndex = 0; entryIndex < array.Items.Count; entryIndex++)
         {
-            DocumentNodePath at = path.Item(i);
-            switch (array.Items[i])
+            DocumentNodePath at = path.Item(entryIndex);
+            switch (array.Items[entryIndex])
             {
                 case JsonNull:
                     entries.Add(null);
@@ -1069,7 +1069,7 @@ internal sealed class ImageSequencesCodec : PropertyCodec
                 case JsonArray empty:
                     throw context.Fail(Codes.Type, message: "A sequence has at least one layer.", at: empty, path: at);
                 default:
-                    throw context.Fail(Codes.Type, message: "An entry is null or an array of layers.", at: array.Items[i], path: at, value: array.Items[i].KindName);
+                    throw context.Fail(Codes.Type, message: "An entry is null or an array of layers.", at: array.Items[entryIndex], path: at, value: array.Items[entryIndex].KindName);
             }
         }
         return entries;
@@ -1144,9 +1144,9 @@ internal sealed class ImageSequencesCodec : PropertyCodec
         }
 
         int[] frames = new int[items.Items.Count];
-        for (int k = 0; k < frames.Length; k++)
+        for (int frameIndex = 0; frameIndex < frames.Length; frameIndex++)
         {
-            frames[k] = (int)Integer(context, value: items.Items[k], path: path.Item(k), min: int.MinValue, max: int.MaxValue);
+            frames[frameIndex] = (int)Integer(context, value: items.Items[frameIndex], path: path.Item(frameIndex), min: int.MinValue, max: int.MaxValue);
         }
 
         JsonValue? defaultValue = ((residue as JsonObject)?["Frames"] as JsonObject)?["default"];

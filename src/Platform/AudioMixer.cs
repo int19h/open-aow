@@ -58,7 +58,7 @@ public sealed class AudioMixer : IDisposable
 
     public Ramp MusicGain { get; } = new();
     public Ramp SfxGain { get; } = new();
-    public int Rate { get; set; } = 44100;
+    public int Rate { get; set; } = 44_100;
     public int VoiceLimit { get; set; } = 16;
     public long RenderedFrames { get; private set; }
     public bool MusicEnabled { get; set; } = true;

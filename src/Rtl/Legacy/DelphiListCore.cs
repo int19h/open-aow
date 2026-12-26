@@ -54,7 +54,7 @@ internal static class DelphiListCore
 
     internal static void SetCount<T>(ref T[] items, ref int count, int newCount)
     {
-        if (newCount is < 0 or > 134217727)
+        if (newCount is < 0 or > 134_217_727)
         {
             Error("List count out of bounds (%d)", value: newCount);
         }
@@ -74,7 +74,7 @@ internal static class DelphiListCore
 
     internal static void SetCapacity<T>(ref T[] items, int count, int newCapacity)
     {
-        if (newCapacity < count || newCapacity > 134217727)
+        if (newCapacity < count || newCapacity > 134_217_727)
         {
             Error("List capacity out of bounds (%d)", value: newCapacity);
         }
@@ -103,11 +103,11 @@ internal static class DelphiListCore
 
     internal static int IndexOf<T>(T[] items, int count, T item)
     {
-        for (int i = 0; i < count; i++)
+        for (int index = 0; index < count; index++)
         {
-            if (Same(items[i], item))
+            if (Same(items[index], item))
             {
-                return i;
+                return index;
             }
         }
 
@@ -174,10 +174,10 @@ internal static class DelphiListCore
     private static void SortStable<T, TCompare>(T[] items, int count, TCompare compare)
         where TCompare : ICompare<T>
     {
-        for (int i = 1; i < count; i++)
+        for (int index = 1; index < count; index++)
         {
-            T item = items[i];
-            int position = i - 1;
+            T item = items[index];
+            int position = index - 1;
             while (position >= 0 && compare.Compare(items[position], item) > 0)
             {
                 items[position + 1] = items[position];

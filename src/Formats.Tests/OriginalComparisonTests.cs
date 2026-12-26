@@ -63,9 +63,9 @@ public sealed class OriginalComparisonTests : FormatsTest
 
         // Build a StrategicMap image with Day (id 19, 4 bytes), skipped id 57, and DefendersSeed (id 28, 4 bytes).
         byte[] skippedBytes = new byte[skippedDataLength];
-        for (int i = 0; i < skippedDataLength; i++)
+        for (int index = 0; index < skippedDataLength; index++)
         {
-            skippedBytes[i] = (byte)(0x41 + i);
+            skippedBytes[index] = (byte)(0x41 + index);
         }
 
         ByteBuffer body = new();
@@ -138,18 +138,18 @@ public sealed class OriginalComparisonTests : FormatsTest
     [Fact]
     public void IlbNormalizationClearsHeaderPaddingAndSpriteDwordAndComparisonFailsOutsideThem()
     {
-        (byte[] ilb, int reservedOffset) = BuildIlbWithSprite16(headerPad: [0x16, 0x50, 0x55], reservedDword: 0x5520B020, colorKey: 0x00001234);
+        (byte[] imageLibrary, int reservedOffset) = BuildIlbWithSprite16(headerPad: [0x16, 0x50, 0x55], reservedDword: 0x5520B020, colorKey: 0x00001234);
 
         // Wrap ILB inside a MapObjectResource in a written-object profile.
-        byte[] resourceImage = WrapMapObjectResourceIlb(ilb);
+        byte[] resourceImage = WrapMapObjectResourceIlb(imageLibrary);
         WrittenObjectProfile profile = new("pfs", kinds: ["pfs"], rootClass: "MapObjectResource", engine: "game");
         ImportResult imported = GameFiles.Import(resourceImage, profile, kind: "pfs");
         JsonObject root = (JsonObject)imported.Document["root"]!;
-        JsonObject ilbJson = (JsonObject)root["ImageLibrary"]!;
-        byte[] decodedIlb = System.Convert.FromBase64String(((JsonString)ilbJson["$ilb"]!).Value);
-        Assert.Equal([0, 0, 0], decodedIlb[5..8]);
-        Assert.Equal(0u, BinaryPrimitives.ReadUInt32LittleEndian(decodedIlb.AsSpan(reservedOffset)));
-        Assert.Equal(0x00001234u, BinaryPrimitives.ReadUInt32LittleEndian(decodedIlb.AsSpan(reservedOffset - 4)));
+        JsonObject imageLibraryJson = (JsonObject)root["ImageLibrary"]!;
+        byte[] decodedLibrary = System.Convert.FromBase64String(((JsonString)imageLibraryJson["$ilb"]!).Value);
+        Assert.Equal([0, 0, 0], decodedLibrary[5..8]);
+        Assert.Equal(0u, BinaryPrimitives.ReadUInt32LittleEndian(decodedLibrary.AsSpan(reservedOffset)));
+        Assert.Equal(0x00001234u, BinaryPrimitives.ReadUInt32LittleEndian(decodedLibrary.AsSpan(reservedOffset - 4)));
 
         // Export matches original outside the two declared ILB rules.
         byte[] exported = profile.Export(
@@ -163,11 +163,11 @@ public sealed class OriginalComparisonTests : FormatsTest
 
         // Corrupting ColorKey (4 bytes before Reserved) in exported must fail G1.
         byte[] corrupted = (byte[])exported.Clone();
-        int ilbStartInExport = exported.AsSpan().IndexOf("\u0004ILB\0"u8);
-        corrupted[ilbStartInExport + reservedOffset - 4] ^= 0xFF;
+        int libraryStartInExport = exported.AsSpan().IndexOf("\u0004ILB\0"u8);
+        corrupted[libraryStartInExport + reservedOffset - 4] ^= 0xFF;
         OriginalComparisonResult mismatch = GameFiles.CompareG1(resourceImage, exported: corrupted, profile: profile, document: imported.Document, kind: "pfs");
         Assert.Equal(OriginalMatchKind.Mismatch, mismatch.Kind);
-        Assert.Equal(ilbStartInExport + reservedOffset - 4, mismatch.FirstDifferenceOffset);
+        Assert.Equal(libraryStartInExport + reservedOffset - 4, mismatch.FirstDifferenceOffset);
     }
 
     [Fact]
@@ -181,7 +181,7 @@ public sealed class OriginalComparisonTests : FormatsTest
 
         // Corrupting only the CRC byte in exported fails G1 because no covered byte changed.
         byte[] badCrc = (byte[])exported.Clone();
-        badCrc[^1] ^= 0x01;
+        badCrc[^1] ^= 0b1;
         OriginalComparisonResult mismatch = GameFiles.CompareG1(clean, exported: badCrc, profile: profile, document: imported.Document, kind: "scenario-set");
         Assert.Equal(OriginalMatchKind.Mismatch, mismatch.Kind);
         Assert.Equal(clean.Length - 1, mismatch.FirstDifferenceOffset);
@@ -222,7 +222,7 @@ public sealed class OriginalComparisonTests : FormatsTest
 
         // Changing a data byte in exported must fail G1.
         byte[] corrupted = (byte[])exported.Clone();
-        corrupted[^1] ^= 0x01;
+        corrupted[^1] ^= 0b1;
         OriginalComparisonResult mismatch = GameFiles.CompareG1(file, exported: corrupted, profile: profile, document: imported.Document, kind: "hero-list");
         Assert.Equal(OriginalMatchKind.Mismatch, mismatch.Kind);
     }
@@ -255,13 +255,13 @@ public sealed class OriginalComparisonTests : FormatsTest
         return body.ToArray();
     }
 
-    private static byte[] WrapMapObjectResourceIlb(byte[] ilb)
+    private static byte[] WrapMapObjectResourceIlb(byte[] imageLibrary)
     {
         // MapObjectResource ImageLibrary is property id 8.
         ByteBuffer body = new();
         body.Bytes([1, 0, 0]); // outer table
         body.Bytes([1, 8, 0]); // 1 short entry: id 8 at offset 0
-        body.Bytes(ilb);
+        body.Bytes(imageLibrary);
         return body.ToArray();
     }
 

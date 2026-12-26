@@ -346,7 +346,7 @@ public sealed class FileDialogRegressionTests : IDisposable
         {
             RtlHost.Clipboard = new MemoryClipboard { Text = @"C:\evil" };
             ushort key = 'V';
-            fixture.Dialog.SaveFileNameEdit.CheckKeyDown(ref key, shift: ShiftStates.Ctrl);
+            fixture.Dialog.SaveFileNameEdit.CheckKeyDown(ref key, shift: ShiftStates.Control);
             Assert.Equal(@"C:\evil", fixture.Dialog.SaveFileNameEdit.Text);
             fixture.Dialog.OpenbutClick();
         }

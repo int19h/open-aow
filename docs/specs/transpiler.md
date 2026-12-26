@@ -854,7 +854,7 @@ deleted. The emitter writes:
 | `S[i] := c` | `S = WithChar(S, i, c)`, 1-based |
 | `Length(S)` | `S.Length` |
 | `SetLength(S, n)` | `S = Resized(S, n)` |
-| `Copy`, `Pos`, `Delete`, `Insert`, `UpperCase`, `LowerCase`, `Trim`, `CompareText`, `IntToStr`, `StrToInt`, `Format`, `StrPas`, `StrLComp` | the `Rtl` functions with Delphi semantics |
+| `Copy`, `Pos`, `Delete`, `Insert`, `UpperCase`, `LowerCase`, `Trim`, `CompareText`, `IntToStr`, `StrToInt`, `Format`, `StrPas`, `CompareStringLimited` | the `Rtl` functions with Delphi semantics |
 | `PChar(S)` | `Ptr<byte>.Unbox(S)`, a pointer to a zero-terminated encoded copy |
 | `string(P)` from `PChar` | `StrPas(P)`, which decodes up to the first zero byte |
 | a new array of `n` strings | `Strings(n)`, every element `""` |

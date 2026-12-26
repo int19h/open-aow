@@ -102,7 +102,7 @@ public sealed class MainForm : IGameHost, IDisplayEvents, IDisposable
             DrawFault.ShowMessage = LegacyApplication.ShowMessage;
         }
         Display.SetUpdateFrameHandler(DisplayUpdateFrame);
-        Display.SetResizeBackSurfaceHandler((_, w, h) => DisplayResizeBackSurface(w, h));
+        Display.SetResizeBackSurfaceHandler((_, width, height) => DisplayResizeBackSurface(width, height));
         Display.SetSurfaceDataLostHandler((_, _) => UI.General.Manager.Aligned = false);
         Display.SetSwapDisplayControllerHandler(_ => DisplaySwapDisplayController());
         Display.PrimaryDisplayController = WinDisplayController;
@@ -125,31 +125,31 @@ public sealed class MainForm : IGameHost, IDisplayEvents, IDisposable
         _windowState = UI.Engine.Registry.GetMainWindowState();
         UI.SoundDialog.MusicVolumeSlider.Position = UI.Engine.Registry.GetMusicVolume();
         UI.SoundDialog.EffectsVolumeSlider.Position = UI.Engine.Registry.GetSfxVolume();
-        SoundSettings settings = UI.SoundDialog.Settings;
-        settings.MusicEnabled = UI.Engine.Registry.GetMusicEnabled();
-        UI.SoundDialog.Settings = settings;
-        SoundSettings settings2 = UI.SoundDialog.Settings;
-        settings2.SfxEnabled = UI.Engine.Registry.GetSfxEnabled();
-        UI.SoundDialog.Settings = settings2;
-        SoundSettings settings3 = UI.SoundDialog.Settings;
-        settings3.UseDirectSound = UI.Engine.Registry.GetUseDirectSound();
-        UI.SoundDialog.Settings = settings3;
+        SoundSettings musicSettings = UI.SoundDialog.Settings;
+        musicSettings.MusicEnabled = UI.Engine.Registry.GetMusicEnabled();
+        UI.SoundDialog.Settings = musicSettings;
+        SoundSettings sfxSettings = UI.SoundDialog.Settings;
+        sfxSettings.SfxEnabled = UI.Engine.Registry.GetSfxEnabled();
+        UI.SoundDialog.Settings = sfxSettings;
+        SoundSettings directSoundSettings = UI.SoundDialog.Settings;
+        directSoundSettings.UseDirectSound = UI.Engine.Registry.GetUseDirectSound();
+        UI.SoundDialog.Settings = directSoundSettings;
         UI.SoundDialog.SoundQuality = UI.Engine.Registry.GetSoundQuality();
-        SoundSettings settings4 = UI.SoundDialog.Settings;
-        settings4.SampleVoices = 16;
-        UI.SoundDialog.Settings = settings4;
-        SoundSettings settings5 = UI.SoundDialog.Settings;
-        settings5.SampleRate = UI.SoundDialog.SoundQuality == 1 ? 22050 : 44100;
-        UI.SoundDialog.Settings = settings5;
-        SoundSettings settings6 = UI.SoundDialog.Settings;
-        settings6.OutputMode = UI.SoundDialog.SoundQuality switch
+        SoundSettings sampleVoiceSettings = UI.SoundDialog.Settings;
+        sampleVoiceSettings.SampleVoices = 16;
+        UI.SoundDialog.Settings = sampleVoiceSettings;
+        SoundSettings sampleRateSettings = UI.SoundDialog.Settings;
+        sampleRateSettings.SampleRate = UI.SoundDialog.SoundQuality == 1 ? 22_050 : 44_100;
+        UI.SoundDialog.Settings = sampleRateSettings;
+        SoundSettings outputModeSettings = UI.SoundDialog.Settings;
+        outputModeSettings.OutputMode = UI.SoundDialog.SoundQuality switch
         {
             1 => SoundOutputModes.Mono | SoundOutputModes.Bits8,
             2 => SoundOutputModes.Mono | SoundOutputModes.Bits16,
             3 => SoundOutputModes.Stereo | SoundOutputModes.Bits16,
             _ => SoundOutputModes.Stereo | SoundOutputModes.Bits16 | SoundOutputModes.HighQuality
         };
-        UI.SoundDialog.Settings = settings6;
+        UI.SoundDialog.Settings = outputModeSettings;
         if (UI.SoundDialog.SoundQuality != 0)
         {
             _ = AudioPlayback.InitializeSoundSystem("SDL", UI.SoundDialog.Settings);
@@ -455,7 +455,7 @@ public sealed class MainForm : IGameHost, IDisplayEvents, IDisposable
         }
     }
 
-    private int CursorIndex => FCursor == 9999 && UI.Engine.StrategicMapOrNull is not null ? UI.Engine.StrategicMap.Mouse.Cursor : FCursor;
+    private int CursorIndex => FCursor == 9_999 && UI.Engine.StrategicMapOrNull is not null ? UI.Engine.StrategicMap.Mouse.Cursor : FCursor;
 
     public Rect GetCursorRectangle(int x, int y)
     {
@@ -465,7 +465,7 @@ public sealed class MainForm : IGameHost, IDisplayEvents, IDisposable
             return rectangle;
         }
 
-        void Include(LibraryImage? image, int dx, int dy)
+        void Include(LibraryImage? image, int deltaX, int deltaY)
         {
             if (image is null)
             {
@@ -473,10 +473,10 @@ public sealed class MainForm : IGameHost, IDisplayEvents, IDisposable
             }
 
             Rect bounds = image.GetVisualDimensions();
-            bounds.Left += x + dx;
-            bounds.Right += x + dx;
-            bounds.Top += y + dy;
-            bounds.Bottom += y + dy;
+            bounds.Left += x + deltaX;
+            bounds.Right += x + deltaX;
+            bounds.Top += y + deltaY;
+            bounds.Bottom += y + deltaY;
             _ = _cursorBounds.Union(right: bounds, result: out _cursorBounds);
         }
         _cursorBounds = default;
@@ -587,13 +587,13 @@ public sealed class MainForm : IGameHost, IDisplayEvents, IDisposable
 
         // The fog and the shadows are a checkerboard of single pixels that belongs to the map. A move by
         // an odd number of pixels swaps its two colors on the screen, which flickers.
-        const int Grain = 2;
+        const int grain = 2;
         _panX += x;
         _panY += y;
-        (int stepsX, _panX) = Math.DivRem(_panX, Grain);
-        (int stepsY, _panY) = Math.DivRem(_panY, Grain);
-        UI.MapWindow.MapViewer.SceneX -= stepsX * Grain;
-        UI.MapWindow.MapViewer.SceneY -= stepsY * Grain;
+        (int stepsX, _panX) = Math.DivRem(_panX, grain);
+        (int stepsY, _panY) = Math.DivRem(_panY, grain);
+        UI.MapWindow.MapViewer.SceneX -= stepsX * grain;
+        UI.MapWindow.MapViewer.SceneY -= stepsY * grain;
         UI.ScannerWindow.Scanner.SetTLeft((UI.MapWindow.MapViewer.SceneX / 32) - 6);
         UI.ScannerWindow.Scanner.SetTTop((UI.MapWindow.MapViewer.SceneY / 32) - 6);
     }

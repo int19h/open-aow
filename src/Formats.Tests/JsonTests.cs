@@ -12,7 +12,7 @@ public sealed class JsonTests : FormatsTest
     public void ParsesMembersInOrderWithSpans()
     {
         JsonObject value = (JsonObject)JsonReader.Parse("{\n  \"b\": 1,\n  \"a\": [true, null, \"x\"]\n}");
-        Assert.Equal(["b", "a"], value.Members.Select(m => m.Name));
+        Assert.Equal(["b", "a"], value.Members.Select(member => member.Name));
         Assert.Equal(new TextSpan(9, Line: 2, Column: 8), value.Members[0].Value.Span);
         JsonArray array = (JsonArray)value["a"]!;
         Assert.Equal(3, array.Items.Count);
@@ -142,7 +142,7 @@ public sealed class JsonTests : FormatsTest
     [Fact]
     public void WritesTheRowsOfAMapOnSingleLines()
     {
-        const string Text = """
+        const string text = """
             {
               "Ground": {
                 "Legend": {
@@ -179,7 +179,7 @@ public sealed class JsonTests : FormatsTest
             }
 
             """;
-        Assert.Equal(Text.ReplaceLineEndings("\n"), JsonWriter.ToText(JsonReader.Parse(Text)));
+        Assert.Equal(text.ReplaceLineEndings("\n"), JsonWriter.ToText(JsonReader.Parse(text)));
     }
 
     [Fact]
@@ -202,13 +202,13 @@ public sealed class JsonTests : FormatsTest
     [Fact]
     public void DiagnosticTextHasFileLineColumnCodeAndPath()
     {
-        FormatDiagnostic d = new(Codes.Reference, Message: "Leader id 17 is absent from root.Leaders.")
+        FormatDiagnostic diagnostic = new(Codes.Reference, Message: "Leader id 17 is absent from root.Leaders.")
         {
             File = "Save/edited.asg",
             Span = new TextSpan(0, Line: 42, Column: 19),
             Path = "root.Players[1].LeaderId",
         };
-        Assert.Equal("Save/edited.asg:42:19 E_REFERENCE root.Players[1].LeaderId\nLeader id 17 is absent from root.Leaders.", d.ToString());
+        Assert.Equal("Save/edited.asg:42:19 E_REFERENCE root.Players[1].LeaderId\nLeader id 17 is absent from root.Leaders.", diagnostic.ToString());
         FormatDiagnostic binary = new(Codes.Corrupt, Message: "Bad.") { File = "a.hsm", Offset = 0x41565, Profile = "world-hsm", Path = "root" };
         Assert.Equal("a.hsm:0x41565 E_CORRUPT root [world-hsm]\nBad.", binary.ToString());
     }

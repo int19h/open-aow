@@ -405,7 +405,7 @@ public sealed class PortReview578Tests
         map.SelectedArmy.SetCurrentMove(-1);
         map.Mouse.SetCapture(map.SelectedArmy);
 
-        map.Mouse.Down(MouseButton.Left, shift: ShiftStates.Ctrl, viewX: 48, viewY: 4);
+        map.Mouse.Down(MouseButton.Left, shift: ShiftStates.Control, viewX: 48, viewY: 4);
         map.SelectedArmy.MouseDownEvent(map.Mouse, e: EventArgs.Empty);
 
         Assert.Equal(2, map.SelectedArmy.MoveSettingsList.Count);

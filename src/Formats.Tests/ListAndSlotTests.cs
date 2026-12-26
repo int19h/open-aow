@@ -280,13 +280,13 @@ public sealed class ListAndSlotTests : FormatsTest
     public void LongSlotListsUseHashBasedLookups(int slots)
     {
         SlotListNode list = new();
-        for (int i = 0; i < slots; i++)
+        for (int index = 0; index < slots; index++)
         {
-            list.Add(i, value: NullNode.Instance);
+            list.Add(index, value: NullNode.Instance);
         }
-        for (int i = 0; i < slots; i++)
+        for (int index = 0; index < slots; index++)
         {
-            Assert.Same(NullNode.Instance, list.Find(i));
+            Assert.Same(NullNode.Instance, list.Find(index));
         }
         Assert.Null(list.Find(slots));
     }
@@ -296,9 +296,9 @@ public sealed class ListAndSlotTests : FormatsTest
     {
         SlotListNode list = new();
         IntegerNode first = new(4, signed: true, value: 1);
-        for (int i = 0; i < 32; i++)
+        for (int index = 0; index < 32; index++)
         {
-            list.Add(i, value: i == 5 ? first : NullNode.Instance);
+            list.Add(index, value: index == 5 ? first : NullNode.Instance);
         }
         Assert.Same(first, list.Find(5));
         list.Add(5, value: new IntegerNode(4, signed: true, value: 2));

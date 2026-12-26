@@ -77,19 +77,19 @@ public sealed unsafe class SdlAudioOutput : IDisposable
             {
                 int count = Math.Min(frames, output._pcm.Length / 2);
                 output._mixer.Render(output._pcm.AsSpan(0, length: count * 2));
-                for (int i = 0; i < count; i++)
+                for (int frameIndex = 0; frameIndex < count; frameIndex++)
                 {
                     for (int channel = 0; channel < output._channels; channel++)
                     {
-                        float sample = output._channels == 1 ? (output._pcm[i * 2] + output._pcm[(i * 2) + 1]) / 2 : output._pcm[(i * 2) + channel];
-                        int at = ((i * output._channels) + channel) * output._bytesPerSample;
+                        float sample = output._channels == 1 ? (output._pcm[frameIndex * 2] + output._pcm[(frameIndex * 2) + 1]) / 2 : output._pcm[(frameIndex * 2) + channel];
+                        int at = ((frameIndex * output._channels) + channel) * output._bytesPerSample;
                         if (output._bytesPerSample == 1)
                         {
                             output._encoded[at] = (byte)Math.Clamp((int)Math.Round((sample * 128) + 128), 0, 255);
                         }
                         else
                         {
-                            BinaryPrimitives.WriteInt16LittleEndian(output._encoded.AsSpan(at), value: (short)Math.Clamp((int)Math.Round(sample * 32768), -32768, 32767));
+                            BinaryPrimitives.WriteInt16LittleEndian(output._encoded.AsSpan(at), value: (short)Math.Clamp((int)Math.Round(sample * 32_768), -32_768, 32_767));
                         }
                     }
                 }

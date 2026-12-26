@@ -131,9 +131,9 @@ public sealed class NameTableTests : FormatsTest
                     }
 
                     Assert.Equal(element, NameTable.ResolveStored(element));
-                    if (field.ClrType is { IsEnum: true } clrType)
+                    if (field.ClrType is { IsEnum: true } runtimeType)
                     {
-                        RoundTripEnum(element, path: field.Name, clrType);
+                        RoundTripEnum(element, path: field.Name, runtimeType);
                     }
                 }
                 break;
@@ -148,18 +148,18 @@ public sealed class NameTableTests : FormatsTest
         }
     }
 
-    private static void RoundTripEnum(string typeName, string path, Type? clrType = null)
+    private static void RoundTripEnum(string typeName, string path, Type? runtimeType = null)
     {
         Assert.Equal(typeName, NameTable.ResolveStored(typeName));
         EnumTypeInfo info = EnumCatalog.Require(typeName, file: null, path);
-        clrType ??= info.ClrType;
+        runtimeType ??= info.ClrType;
         foreach (string member in info.ByName.Keys)
         {
             Assert.True(info.TryNumber(member, out long number));
             Assert.Equal(info.ByName[member], number);
-            Assert.Equal(member, NameTable.StoredMember(clrType, member));
-            string delphi = NameTable.DelphiMember(clrType, member);
-            Assert.Equal(member, NameTable.StoredMember(clrType, member: delphi));
+            Assert.Equal(member, NameTable.StoredMember(runtimeType, member));
+            string delphi = NameTable.DelphiMember(runtimeType, member);
+            Assert.Equal(member, NameTable.StoredMember(runtimeType, member: delphi));
             Assert.True(info.TryNumber(delphi, number: out long fromDelphi));
             Assert.Equal(number, fromDelphi);
         }

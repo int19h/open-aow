@@ -30,12 +30,12 @@ public static class FileSearch
             }
 
             List<RtlFileEntry> all = [.. files.Enumerate(directory)];
-            all.Add(new(Name: ".", Size: 0, Attribute: DelphiFiles.faDirectory, Modified: RtlHost.Clock.Now));
-            all.Add(new(Name: "..", Size: 0, Attribute: DelphiFiles.faDirectory, Modified: RtlHost.Clock.Now));
+            all.Add(new(Name: ".", Size: 0, Attribute: DelphiFiles.FileAttributeDirectory, Modified: RtlHost.Clock.Now));
+            all.Add(new(Name: "..", Size: 0, Attribute: DelphiFiles.FileAttributeDirectory, Modified: RtlHost.Clock.Now));
             string expression = FileSystemName.TranslateWin32Expression(pattern);
             return [.. all
                 .Where(entry => FileSystemName.MatchesWin32Expression(expression, entry.Name, ignoreCase: true))
-                .Where(entry => (entry.Attribute & ~attributes & 30) == 0)
+                .Where(entry => (entry.Attribute & ~attributes & 0b1_1110) == 0)
                 .OrderBy(entry => entry.Name.ToUpperInvariant(), comparer: StringComparer.Ordinal)
                 .ThenBy(entry => entry.Name, comparer: StringComparer.Ordinal)];
         }

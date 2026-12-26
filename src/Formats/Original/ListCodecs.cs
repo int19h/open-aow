@@ -42,10 +42,10 @@ internal sealed class RunListCodec(int width, ListElement? element = null, strin
 
         long defaultValue = OriginalWidth.Require(context, frame.Property, path: frame.Path, value: node.Default, width, signed: width != 1);
         List<long> items = [with(node.Items.Count)];
-        for (int i = 0; i < node.Items.Count; i++)
+        for (int index = 0; index < node.Items.Count; index++)
         {
-            long item = node.Items[i];
-            item = OriginalWidth.Require(context, frame.Property, path: frame.Path.Item(i), value: item, width, signed: width != 1);
+            long item = node.Items[index];
+            item = OriginalWidth.Require(context, frame.Property, path: frame.Path.Item(index), value: item, width, signed: width != 1);
             items.Add(item);
         }
         data.Bytes(Canonical(defaultValue, items));
@@ -70,15 +70,15 @@ internal sealed class RunListCodec(int width, ListElement? element = null, strin
         }
 
         JsonArray array = new();
-        for (int i = 0; i < node.Items.Count; i++)
+        for (int index = 0; index < node.Items.Count; index++)
         {
-            long item = node.Items[i];
+            long item = node.Items[index];
             if (item < Min || item > Max)
             {
-                throw site.At(site.Path.Item(i), element: true).Fail(Codes.Range, message: "A list value is outside its storage range.", value: Text(item), constraint: $"{Min} to {Max}");
+                throw site.At(site.Path.Item(index), element: true).Fail(Codes.Range, message: "A list value is outside its storage range.", value: Text(item), constraint: $"{Min} to {Max}");
             }
 
-            _ = array.Add(Value(item, context: site.Context, path: site.Path.Item(i)));
+            _ = array.Add(Value(item, context: site.Context, path: site.Path.Item(index)));
         }
         return array;
     }
@@ -99,7 +99,7 @@ internal sealed class RunListCodec(int width, ListElement? element = null, strin
         {
             return Element is not null
                 ? Element.Read(item, site.Context, at.Path)
-                : item is JsonInteger n && n.Value >= Min && n.Value <= Max ? n.Value
+                : item is JsonInteger integer && integer.Value >= Min && integer.Value <= Max ? integer.Value
                 : throw at.Fail(item is JsonInteger ? Codes.Range : Codes.Type, message: "A list value is outside its storage range.", at: item, value: null, constraint: $"{Min} to {Max}");
         }
 
@@ -114,9 +114,9 @@ internal sealed class RunListCodec(int width, ListElement? element = null, strin
         }
 
         long[] items = new long[array.Items.Count];
-        for (int i = 0; i < items.Length; i++)
+        for (int index = 0; index < items.Length; index++)
         {
-            items[i] = Item(array.Items[i], at: site.At(site.Path.Item(i), element: true));
+            items[index] = Item(array.Items[index], at: site.At(site.Path.Item(index), element: true));
         }
 
         long defaultValue = (site.Original as JsonObject)?["default"] is { } stored ? Item(stored, at: site) : UsualDefault(items.Length);
@@ -156,13 +156,13 @@ internal sealed class RunListCodec(int width, ListElement? element = null, strin
         while (items.Count < count)
         {
             context.Need(at, count: width, end, path, what: "list item");
-            long v = Read(context.Data, at);
+            long value = Read(context.Data, at);
             at += width;
             if (Element is EnumListElement itemEnum)
             {
-                itemEnum.RequireDeclared(v, context, offset: at - width, path: path.Item(items.Count));
+                itemEnum.RequireDeclared(value, context, offset: at - width, path: path.Item(items.Count));
             }
-            if (v == defaultValue)
+            if (value == defaultValue)
             {
                 context.Need(at, count: width, end, path, what: "list run");
                 long run = Read(context.Data, at);
@@ -179,57 +179,57 @@ internal sealed class RunListCodec(int width, ListElement? element = null, strin
             }
             else
             {
-                items.Add(v);
+                items.Add(value);
             }
         }
         return (at != end ? throw Mismatch(context, start: at, path, message: "Bytes follow the list items.") : items, defaultValue);
     }
 
-    private void Put(ByteBuffer b, long v)
+    private void Put(ByteBuffer buffer, long value)
     {
         if (width == 1)
         {
-            b.Byte((byte)v);
+            buffer.Byte((byte)value);
         }
         else
         {
-            b.Int32((int)v);
+            buffer.Int32((int)value);
         }
     }
 
     private byte[] Canonical(long defaultValue, List<long> items)
     {
-        ByteBuffer b = new((items.Count * width) + 8);
-        Put(b, v: defaultValue);
-        b.Int32(items.Count);
-        int i = 0;
-        while (i < items.Count)
+        ByteBuffer buffer = new((items.Count * width) + 8);
+        Put(buffer, value: defaultValue);
+        buffer.Int32(items.Count);
+        int index = 0;
+        while (index < items.Count)
         {
-            if (items[i] == defaultValue)
+            if (items[index] == defaultValue)
             {
-                int j = i;
-                while (j < items.Count && items[j] == defaultValue)
+                int runEnd = index;
+                while (runEnd < items.Count && items[runEnd] == defaultValue)
                 {
-                    j++;
+                    runEnd++;
                 }
 
-                int run = j - i;
+                int run = runEnd - index;
                 while (width == 1 && run > 255)
                 {
-                    Put(b, v: defaultValue);
-                    Put(b, v: 255);
+                    Put(buffer, value: defaultValue);
+                    Put(buffer, value: 255);
                     run -= 255;
                 }
-                Put(b, v: defaultValue);
-                Put(b, v: run);
-                i = j;
+                Put(buffer, value: defaultValue);
+                Put(buffer, value: run);
+                index = runEnd;
             }
             else
             {
-                Put(b, v: items[i++]);
+                Put(buffer, value: items[index++]);
             }
         }
-        return b.ToArray();
+        return buffer.ToArray();
     }
 }
 
@@ -329,10 +329,10 @@ internal sealed class GroupedListCodec(int size, string? domain = null) : Proper
         }
 
         List<long> items = [with((int)full)];
-        for (int i = 0; i < groups.Items.Count; i++)
+        for (int groupIndex = 0; groupIndex < groups.Items.Count; groupIndex++)
         {
-            Tree.DocumentSite at = site.At(site.Path.Item(i), element: true);
-            JsonArray group = groups.Items[i] as JsonArray ?? throw at.Mismatch("A group is an array of values.", at: groups.Items[i]);
+            Tree.DocumentSite at = site.At(site.Path.Item(groupIndex), element: true);
+            JsonArray group = groups.Items[groupIndex] as JsonArray ?? throw at.Mismatch("A group is an array of values.", at: groups.Items[groupIndex]);
             if (group.Items.Count > Size)
             {
                 throw at.Fail(Codes.Range, message: $"A group holds at most {Size} values.", at: group, value: Text(group.Items.Count), constraint: $"at most {Size} values");
@@ -385,7 +385,7 @@ internal sealed class BitListCodec(int? usualCount = null) : PropertyCodec
     /// <summary>The tail bits past <paramref name="count"/> in the last byte, filled with the default bit.</summary>
     internal static byte ExpectedTail(byte defaultValue, int count)
     {
-        int used = count & 7;
+        int used = count & 0b111;
         return used == 0 || defaultValue == 0 ? (byte)0 : (byte)(0xFF << used);
     }
 
@@ -432,7 +432,7 @@ internal sealed class BitListCodec(int? usualCount = null) : PropertyCodec
     internal static ReadOnlyMemory<byte> ReadPast(byte[] data, int count, int end)
     {
         long stored = (count + 7L) >> 3;
-        long read = ((count + 31L) & ~31L) >> 3;
+        long read = ((count + 31L) & ~0b1_1111L) >> 3;
         int taken = (int)Math.Min(read - stored, Math.Max(data.Length - end, 0));
         // A copy, so the node does not keep the whole image alive.
         return data.AsSpan(end, length: taken).ToArray();
@@ -480,7 +480,7 @@ internal sealed class BitListCodec(int? usualCount = null) : PropertyCodec
 
     private int UsualCount(IReadOnlyList<int> indices)
     {
-        int needed = indices.Count == 0 ? 0 : (indices.Max() + 32) & ~31;
+        int needed = indices.Count == 0 ? 0 : (indices.Max() + 32) & ~0b1_1111;
         return usualCount is int usual && usual >= needed ? usual : needed;
     }
 
@@ -489,10 +489,10 @@ internal sealed class BitListCodec(int? usualCount = null) : PropertyCodec
         byte[] bits = new byte[(node.Count + 7) >> 3];
         foreach (int index in node.Indices)
         {
-            bits[index >> 3] |= (byte)(1 << (index & 7));
+            bits[index >> 3] |= (byte)(1 << (index & 0b111));
         }
 
-        if ((node.Count & 7) != 0 && bits.Length != 0)
+        if ((node.Count & 0b111) != 0 && bits.Length != 0)
         {
             bits[^1] |= ExpectedTail(node.Default, node.Count);
         }
@@ -502,7 +502,7 @@ internal sealed class BitListCodec(int? usualCount = null) : PropertyCodec
 
     private static int[] Unpack(byte defaultValue, int count, ReadOnlySpan<byte> bytes, Func<string, string, ConversionException> refuse)
     {
-        int used = count & 7;
+        int used = count & 0b111;
         if (used != 0 && bytes.Length != 0)
         {
             byte tail = (byte)(bytes[^1] & (byte)(0xFF << used));
@@ -514,11 +514,11 @@ internal sealed class BitListCodec(int? usualCount = null) : PropertyCodec
         }
 
         List<int> indices = [];
-        for (int i = 0; i < count; i++)
+        for (int bitIndex = 0; bitIndex < count; bitIndex++)
         {
-            if ((bytes[i >> 3] & (1 << (i & 7))) != 0)
+            if ((bytes[bitIndex >> 3] & (1 << (bitIndex & 0b111))) != 0)
             {
-                indices.Add(i);
+                indices.Add(bitIndex);
             }
         }
 

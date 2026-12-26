@@ -104,7 +104,7 @@ public static class StreamExtensions
         }
 
         int result = count;
-        byte[] buffer = new byte[Math.Min(count, 61440)];
+        byte[] buffer = new byte[Math.Min(count, 61_440)];
         while (count != 0)
         {
             int chunkLength = Math.Min(count, buffer.Length);

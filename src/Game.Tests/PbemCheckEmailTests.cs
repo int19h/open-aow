@@ -441,7 +441,7 @@ public sealed class PbemCheckEmailTests
         }
 
         string gameFolder = RtlHost.Files.UserFolder("Attachments") ?? throw new InvalidOperationException("The attachment folder is not in the user directory.");
-        string[] listed = TwinNames(RtlHost.Files.FindEntries($"{gameFolder}\\*.asg", attributes: DelphiFiles.faDirectory));
+        string[] listed = TwinNames(RtlHost.Files.FindEntries($"{gameFolder}\\*.asg", attributes: DelphiFiles.FileAttributeDirectory));
         Assert.Equal(winner, Assert.Single(listed));
 
         OpenLog files = new(RtlHost.Files);
@@ -1005,15 +1005,15 @@ public sealed class PbemCheckEmailTests
 
     private static string[] TwinNames(IEnumerable<RtlFileEntry> entries)
         => TwinNames(entries
-            .Where(static entry => (entry.Attribute & DelphiFiles.faDirectory) == 0)
+            .Where(static entry => (entry.Attribute & DelphiFiles.FileAttributeDirectory) == 0)
             .Select(static entry => entry.Name));
 
     // The last-change time the game listing stores for the one kept spelling.
     private static DateTime ListedTwinTime(string gameFolder, string winner)
     {
         RtlFileEntry entry = Assert.Single(
-            RtlHost.Files.FindEntries($"{gameFolder}\\*.asg", attributes: DelphiFiles.faDirectory),
-            predicate: candidate => (candidate.Attribute & DelphiFiles.faDirectory) == 0
+            RtlHost.Files.FindEntries($"{gameFolder}\\*.asg", attributes: DelphiFiles.FileAttributeDirectory),
+            predicate: candidate => (candidate.Attribute & DelphiFiles.FileAttributeDirectory) == 0
                 && string.Equals(candidate.Name, winner, comparisonType: StringComparison.Ordinal));
         return entry.Modified;
     }

@@ -11,7 +11,7 @@ public static class IntegerObjects
         public int Value { get; } = value;
     }
 
-    private static readonly Dictionary<int, object> integerObjects = [];
+    private static readonly Dictionary<int, object> s_integerObjects = [];
 
     public static object? IntToObject(int value)
     {
@@ -20,11 +20,11 @@ public static class IntegerObjects
             return null;
         }
 
-        lock (integerObjects)
+        lock (s_integerObjects)
         {
-            if (!integerObjects.TryGetValue(value, out object? box))
+            if (!s_integerObjects.TryGetValue(value, out object? box))
             {
-                integerObjects.Add(value, box = new IntegerObject(value));
+                s_integerObjects.Add(value, box = new IntegerObject(value));
             }
 
             return box;

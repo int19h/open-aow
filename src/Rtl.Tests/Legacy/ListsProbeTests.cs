@@ -14,166 +14,166 @@ public sealed class ListsProbeTests
     [ProbeFact("lists")]
     public void ListsFixture()
     {
-        ProbeLines p = new("lists");
-        DelphiList<Item> l = [];
-        Item[] items = [.. Enumerable.Range(0, count: 257).Select(i => new Item(i, key: i % 3))];
+        ProbeLines probe = new("lists");
+        DelphiList<Item> list = [];
+        Item[] items = [.. Enumerable.Range(0, count: 257).Select(itemIndex => new Item(itemIndex, key: itemIndex % 3))];
         void State(string tag)
         {
-            p.Fact($"{tag}_count", value: l.Count);
-            p.Fact($"{tag}_capacity", value: l.Capacity);
-            for (int i = 0; i < l.Count; i++)
+            probe.Fact($"{tag}_count", value: list.Count);
+            probe.Fact($"{tag}_capacity", value: list.Capacity);
+            for (int itemIndex = 0; itemIndex < list.Count; itemIndex++)
             {
-                p.Fact($"{tag}_item_{i}", value: l[i] is Item item ? item.Id : "nil");
+                probe.Fact($"{tag}_item_{itemIndex}", value: list[itemIndex] is Item item ? item.Id : "nil");
             }
         }
-        p.Fact("growth_initial_capacity", value: l.Capacity);
-        for (int i = 0; i < 140; i++)
+        probe.Fact("growth_initial_capacity", value: list.Capacity);
+        for (int itemIndex = 0; itemIndex < 140; itemIndex++)
         {
-            p.Fact($"growth_add_index_{i}", value: l.Add(items[i]));
-            p.Fact($"growth_capacity_{i}", value: l.Capacity);
+            probe.Fact($"growth_add_index_{itemIndex}", value: list.Add(items[itemIndex]));
+            probe.Fact($"growth_capacity_{itemIndex}", value: list.Capacity);
         }
-        l.Clear();
+        list.Clear();
         State("clear");
-        for (int i = 0; i < 4; i++)
+        for (int itemIndex = 0; itemIndex < 4; itemIndex++)
         {
-            _ = l.Add(items[i]);
+            _ = list.Add(items[itemIndex]);
         }
 
         State("filled_four");
-        l.Insert(0, item: items[4]);
+        list.Insert(0, item: items[4]);
         State("insert_start");
-        l.Insert(3, item: items[5]);
+        list.Insert(3, item: items[5]);
         State("insert_middle");
-        l.Insert(l.Count, item: items[6]);
+        list.Insert(list.Count, item: items[6]);
         State("insert_end");
-        p.Fact("indexof_present", value: l.IndexOf(items[5]));
-        p.Fact("indexof_absent", value: l.IndexOf(items[99]));
-        p.Fact("indexof_nil_absent", value: l.IndexOf(null));
-        l.Exchange(0, second: l.Count - 1);
+        probe.Fact("indexof_present", value: list.IndexOf(items[5]));
+        probe.Fact("indexof_absent", value: list.IndexOf(items[99]));
+        probe.Fact("indexof_nil_absent", value: list.IndexOf(null));
+        list.Exchange(0, second: list.Count - 1);
         State("exchange");
-        l.Delete(2);
+        list.Delete(2);
         State("delete_middle");
-        l.Delete(0);
+        list.Delete(0);
         State("delete_first");
-        l.Delete(l.Count - 1);
+        list.Delete(list.Count - 1);
         State("delete_last");
-        _ = l.Add(null);
-        l.Insert(1, item: null);
-        _ = l.Add(items[1]);
+        _ = list.Add(null);
+        list.Insert(1, item: null);
+        _ = list.Add(items[1]);
         State("nil_entries");
-        p.Fact("indexof_nil", value: l.IndexOf(null));
-        l.Pack();
+        probe.Fact("indexof_nil", value: list.IndexOf(null));
+        list.Pack();
         State("pack");
-        p.Fact("remove_present", value: l.Remove(items[1]));
+        probe.Fact("remove_present", value: list.Remove(items[1]));
         State("remove");
-        p.Fact("remove_absent", value: l.Remove(items[99]));
-        l.Move(0, target: l.Count - 1);
+        probe.Fact("remove_absent", value: list.Remove(items[99]));
+        list.Move(0, target: list.Count - 1);
         State("move");
-        p.Fact("first_identity", value: l.First()!.Id);
-        p.Fact("last_identity", value: l.Last()!.Id);
-        l.Capacity = l.Count;
+        probe.Fact("first_identity", value: list.First()!.Id);
+        probe.Fact("last_identity", value: list.Last()!.Id);
+        list.Capacity = list.Count;
         State("capacity_exact");
-        _ = l.Expand();
+        _ = list.Expand();
         State("expand_full");
-        _ = l.Expand();
+        _ = list.Expand();
         State("expand_spare");
-        p.Fact("delete_outside", value: p.Thrown(() => l.Delete(l.Count)));
-        p.Fact("insert_outside", value: p.Thrown(() => l.Insert(-1, item: null)));
+        probe.Fact("delete_outside", value: probe.Thrown(() => list.Delete(list.Count)));
+        probe.Fact("insert_outside", value: probe.Thrown(() => list.Insert(-1, item: null)));
         foreach (int capacity in new[] { 8, 64 })
         {
-            l.Clear();
-            l.Capacity = capacity;
-            for (int i = 0; i < capacity; i++)
+            list.Clear();
+            list.Capacity = capacity;
+            for (int itemIndex = 0; itemIndex < capacity; itemIndex++)
             {
-                _ = l.Add(items[i]);
+                _ = list.Add(items[itemIndex]);
             }
 
-            _ = l.Expand();
+            _ = list.Expand();
             State($"expand_capacity{capacity}");
         }
         for (int pattern = 0; pattern <= 2; pattern++)
         {
-            foreach (int n in new[] { 0, 1, 2, 3, 4, 5, 7, 8, 9, 16, 17, 32, 64, 65, 100, 257 })
+            foreach (int itemCount in new[] { 0, 1, 2, 3, 4, 5, 7, 8, 9, 16, 17, 32, 64, 65, 100, 257 })
             {
-                l.Clear();
-                for (int i = 0; i < n; i++)
+                list.Clear();
+                for (int itemIndex = 0; itemIndex < itemCount; itemIndex++)
                 {
-                    items[i].Key = pattern switch { 0 => 0, 1 => i % 3, _ => (n - i) % 5 };
-                    _ = l.Add(items[i]);
+                    items[itemIndex].Key = pattern switch { 0 => 0, 1 => itemIndex % 3, _ => (itemCount - itemIndex) % 5 };
+                    _ = list.Add(items[itemIndex]);
                 }
-                l.Sort((a, b) => a!.Key - b!.Key);
-                for (int i = 0; i < n; i++)
+                list.Sort((left, right) => left!.Key - right!.Key);
+                for (int itemIndex = 0; itemIndex < itemCount; itemIndex++)
                 {
-                    p.Fact($"sort_{pattern}_{n}_id_{i}", value: l[i]!.Id);
-                    p.Fact($"sort_{pattern}_{n}_key_{i}", value: l[i]!.Key);
+                    probe.Fact($"sort_{pattern}_{itemCount}_id_{itemIndex}", value: list[itemIndex]!.Id);
+                    probe.Fact($"sort_{pattern}_{itemCount}_key_{itemIndex}", value: list[itemIndex]!.Key);
                 }
-                p.Fact($"sort_{pattern}_{n}_count", value: l.Count);
+                probe.Fact($"sort_{pattern}_{itemCount}_count", value: list.Count);
             }
         }
 
         DelphiStringList sl = [];
         void StringState(string tag)
         {
-            p.Fact($"{tag}_count", value: sl.Count);
-            for (int i = 0; i < sl.Count; i++)
+            probe.Fact($"{tag}_count", value: sl.Count);
+            for (int itemIndex = 0; itemIndex < sl.Count; itemIndex++)
             {
-                p.Fact($"{tag}_text_{i}", value: $"[{sl[i]}]");
-                p.Fact($"{tag}_object_{i}", value: (sl.Objects[i] as ObjectId)?.Id ?? 0);
+                probe.Fact($"{tag}_text_{itemIndex}", value: $"[{sl[itemIndex]}]");
+                probe.Fact($"{tag}_object_{itemIndex}", value: (sl.Objects[itemIndex] as ObjectId)?.Id ?? 0);
             }
         }
-        void Add(string tag, string s, int id)
+        void Add(string tag, string text, int id)
         {
             try
             {
-                p.Fact($"{tag}_index", value: sl.AddObject(s, item: new ObjectId(id)));
+                probe.Fact($"{tag}_index", value: sl.AddObject(text, item: new ObjectId(id)));
             }
-            catch (Exception e)
+            catch (Exception error)
             {
-                p.Fact($"{tag}_error", value: p.DelphiName(e));
+                probe.Fact($"{tag}_error", value: probe.DelphiName(error));
             }
             StringState(tag);
         }
-        void Lookup(string tag, string s)
+        void Lookup(string tag, string text)
         {
-            p.Fact($"{tag}_found", value: sl.Find(s, index: out int at) ? 1 : 0);
-            p.Fact($"{tag}_insertion_index", value: at);
-            p.Fact($"{tag}_indexof", value: sl.IndexOf(s));
+            probe.Fact($"{tag}_found", value: sl.Find(text, index: out int at) ? 1 : 0);
+            probe.Fact($"{tag}_insertion_index", value: at);
+            probe.Fact($"{tag}_indexof", value: sl.IndexOf(text));
         }
-        p.Fact("default_sorted", value: sl.Sorted ? 1 : 0);
-        p.Fact("default_duplicates", value: (int)sl.Duplicates);
-        for (int d = 0; d < 3; d++)
+        probe.Fact("default_sorted", value: sl.Sorted ? 1 : 0);
+        probe.Fact("default_duplicates", value: (int)sl.Duplicates);
+        for (int duplicatesMode = 0; duplicatesMode < 3; duplicatesMode++)
         {
             sl.Sorted = false;
             sl.Clear();
-            sl.Duplicates = (Duplicates)d;
-            Add($"unsorted_{d}_z", s: "zeta", id: 1);
-            Add($"unsorted_{d}_b", s: "Beta", id: 2);
-            Add($"unsorted_{d}_a", s: "alpha", id: 3);
-            Add($"unsorted_{d}_duplicate", s: "ALPHA", id: 4);
-            Lookup($"unsorted_{d}_lookup", s: "Alpha");
-            Lookup($"unsorted_{d}_missing", s: "delta");
+            sl.Duplicates = (Duplicates)duplicatesMode;
+            Add($"unsorted_{duplicatesMode}_z", text: "zeta", id: 1);
+            Add($"unsorted_{duplicatesMode}_b", text: "Beta", id: 2);
+            Add($"unsorted_{duplicatesMode}_a", text: "alpha", id: 3);
+            Add($"unsorted_{duplicatesMode}_duplicate", text: "ALPHA", id: 4);
+            Lookup($"unsorted_{duplicatesMode}_lookup", text: "Alpha");
+            Lookup($"unsorted_{duplicatesMode}_missing", text: "delta");
             sl.Sorted = true;
-            StringState($"enabled_sorted_{d}");
-            Lookup($"enabled_{d}_lookup", s: "alpha");
+            StringState($"enabled_sorted_{duplicatesMode}");
+            Lookup($"enabled_{duplicatesMode}_lookup", text: "alpha");
             sl.Clear();
-            Add($"sorted_{d}_z", s: "zeta", id: 1);
-            Add($"sorted_{d}_b", s: "Beta", id: 2);
-            Add($"sorted_{d}_a", s: "alpha", id: 3);
-            Add($"sorted_{d}_duplicate", s: "ALPHA", id: 4);
-            Add($"sorted_{d}_same", s: "alpha", id: 5);
-            Add($"sorted_{d}_empty", s: "", id: 6);
-            Add($"sorted_{d}_prefix", s: "alp", id: 7);
-            Lookup($"sorted_{d}_lookup", s: "Alpha");
-            Lookup($"sorted_{d}_before", s: "!");
-            Lookup($"sorted_{d}_between", s: "delta");
-            Lookup($"sorted_{d}_after", s: "zzzz");
-            Lookup($"sorted_{d}_empty_lookup", s: "");
-            p.Fact($"sorted_{d}_insert_error", value: p.Thrown(() => sl.Insert(0, value: "illegal")));
+            Add($"sorted_{duplicatesMode}_z", text: "zeta", id: 1);
+            Add($"sorted_{duplicatesMode}_b", text: "Beta", id: 2);
+            Add($"sorted_{duplicatesMode}_a", text: "alpha", id: 3);
+            Add($"sorted_{duplicatesMode}_duplicate", text: "ALPHA", id: 4);
+            Add($"sorted_{duplicatesMode}_same", text: "alpha", id: 5);
+            Add($"sorted_{duplicatesMode}_empty", text: "", id: 6);
+            Add($"sorted_{duplicatesMode}_prefix", text: "alp", id: 7);
+            Lookup($"sorted_{duplicatesMode}_lookup", text: "Alpha");
+            Lookup($"sorted_{duplicatesMode}_before", text: "!");
+            Lookup($"sorted_{duplicatesMode}_between", text: "delta");
+            Lookup($"sorted_{duplicatesMode}_after", text: "zzzz");
+            Lookup($"sorted_{duplicatesMode}_empty_lookup", text: "");
+            probe.Fact($"sorted_{duplicatesMode}_insert_error", value: probe.Thrown(() => sl.Insert(0, value: "illegal")));
         }
         sl.Clear();
-        p.Fact("empty_find", value: sl.Find("absent", out int index) ? 1 : 0);
-        p.Fact("empty_find_index", value: index);
-        p.Fact("empty_indexof", value: sl.IndexOf("absent"));
-        p.End();
+        probe.Fact("empty_find", value: sl.Find("absent", out int index) ? 1 : 0);
+        probe.Fact("empty_find_index", value: index);
+        probe.Fact("empty_indexof", value: sl.IndexOf("absent"));
+        probe.End();
     }
 }

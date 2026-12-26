@@ -92,31 +92,31 @@ public sealed class Options
             throw new UsageException("No command.");
         }
 
-        Options o = new() { Command = arguments[0] };
-        for (int i = 1; i < arguments.Length; i++)
+        Options options = new() { Command = arguments[0] };
+        for (int argumentIndex = 1; argumentIndex < arguments.Length; argumentIndex++)
         {
-            string a = arguments[i];
-            string Value() => i + 1 < arguments.Length ? arguments[++i] : throw new UsageException($"{a} needs a value.");
-            switch (a)
+            string argument = arguments[argumentIndex];
+            string Value() => argumentIndex + 1 < arguments.Length ? arguments[++argumentIndex] : throw new UsageException($"{argument} needs a value.");
+            switch (argument)
             {
-                case "--kind": o.Kind = Value(); break;
-                case "--profile": o.Profile = Value(); break;
-                case "--overwrite": o.Overwrite = true; break;
-                case "--allow-lossy": o.AllowLossy = true; break;
-                case "--dir": o.Directory = Value(); break;
-                case "--out": o.Out = Value(); break;
-                case "--profiles": o.Profiles = Value(); break;
-                case "--expect": o.Expect = Value(); break;
+                case "--kind": options.Kind = Value(); break;
+                case "--profile": options.Profile = Value(); break;
+                case "--overwrite": options.Overwrite = true; break;
+                case "--allow-lossy": options.AllowLossy = true; break;
+                case "--dir": options.Directory = Value(); break;
+                case "--out": options.Out = Value(); break;
+                case "--profiles": options.Profiles = Value(); break;
+                case "--expect": options.Expect = Value(); break;
                 default:
-                    if (a.StartsWith("--", comparisonType: StringComparison.Ordinal))
+                    if (argument.StartsWith("--", comparisonType: StringComparison.Ordinal))
                     {
-                        throw new UsageException($"Unknown option {a}.");
+                        throw new UsageException($"Unknown option {argument}.");
                     }
 
-                    o.Positional.Add(a);
+                    options.Positional.Add(argument);
                     break;
             }
         }
-        return o;
+        return options;
     }
 }

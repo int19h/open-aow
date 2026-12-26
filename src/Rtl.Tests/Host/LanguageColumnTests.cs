@@ -87,7 +87,7 @@ public sealed class LanguageColumnTests
             writer.Write((ushort)0);
             writer.Write((ushort)0);
             writer.Write((ushort)0);
-            writer.Write((ushort)1252);
+            writer.Write((ushort)1_252);
             writer.Write((byte)0);
             writer.Write((ushort)0);
             writer.Write((ushort)0);

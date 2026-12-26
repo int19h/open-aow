@@ -29,37 +29,37 @@ internal static class Commands
             throw new ConversionException(new FormatDiagnostic(Codes.Format, Message: "The input is an own document, not an original file. Use normalize.") { File = path });
         }
 
-        Classification c = GameFiles.Classify(bytes, extension: Path.GetExtension(path), kind, profileName: profile);
-        return c.Format != DetectedFormat.Original || c.Profile is null || c.Kind is null
+        Classification classification = GameFiles.Classify(bytes, extension: Path.GetExtension(path), kind, profileName: profile);
+        return classification.Format != DetectedFormat.Original || classification.Profile is null || classification.Kind is null
             ? throw new ConversionException(new FormatDiagnostic(Codes.Unknown,
                 Message: "The input is not a recognized original file. Give --kind and --profile for headerless or ambiguous input.")
             { File = path })
-            : GameFiles.Import(bytes, c.Profile, c.Kind, fileName: path);
+            : GameFiles.Import(bytes, classification.Profile, classification.Kind, fileName: path);
     }
 
-    internal static int ToOwn(Options o, TextWriter output, TextWriter errors)
+    internal static int ToOwn(Options options, TextWriter output, TextWriter errors)
     {
-        if (o.Directory is not null)
+        if (options.Directory is not null)
         {
-            return ToOwnDirectory(o, output, errors);
+            return ToOwnDirectory(options, output, errors);
         }
 
-        if (o.Positional.Count != 2)
+        if (options.Positional.Count != 2)
         {
             throw new UsageException("to-own needs <in> and <out>.");
         }
 
-        string input = o.Positional[0], target = o.Positional[1];
-        if (SafeOutput.CheckFile(input, output: target, o.Overwrite) is { } refusal)
+        string input = options.Positional[0], target = options.Positional[1];
+        if (SafeOutput.CheckFile(input, output: target, options.Overwrite) is { } refusal)
         {
             return Fail(errors, message: refusal);
         }
 
         try
         {
-            ImportResult result = ImportOriginal(File.ReadAllBytes(input), path: input, o.Kind, o.Profile);
-            SafeOutput.Replace(target, bytes: GameFiles.Write(result.Document));
-            output.WriteLine($"{input}: {Describe(result.Document)} -> {target}");
+            ImportResult imported = ImportOriginal(File.ReadAllBytes(input), path: input, options.Kind, options.Profile);
+            SafeOutput.Replace(target, bytes: GameFiles.Write(imported.Document));
+            output.WriteLine($"{input}: {Describe(imported.Document)} -> {target}");
             return Program.Success;
         }
         catch (ConversionException error)
@@ -68,20 +68,20 @@ internal static class Commands
         }
     }
 
-    internal static int ToOriginal(Options o, TextWriter output, TextWriter errors)
+    internal static int ToOriginal(Options options, TextWriter output, TextWriter errors)
     {
-        if (o.Directory is not null)
+        if (options.Directory is not null)
         {
-            return ToOriginalDirectory(o, output, errors);
+            return ToOriginalDirectory(options, output, errors);
         }
 
-        if (o.Positional.Count != 2)
+        if (options.Positional.Count != 2)
         {
             throw new UsageException("to-original needs <in> and <out>.");
         }
 
-        string input = o.Positional[0], target = o.Positional[1];
-        if (SafeOutput.CheckFile(input, output: target, o.Overwrite) is { } refusal)
+        string input = options.Positional[0], target = options.Positional[1];
+        if (SafeOutput.CheckFile(input, output: target, options.Overwrite) is { } refusal)
         {
             return Fail(errors, message: refusal);
         }
@@ -89,7 +89,7 @@ internal static class Commands
         try
         {
             ReadResult read = GameFiles.Read(File.ReadAllBytes(input), fileName: input);
-            ExportResult exported = ExportDocument(o, read.Document, fileName: input);
+            ExportResult exported = ExportDocument(options, read.Document, fileName: input);
             SafeOutput.Replace(target, exported.Bytes);
             return ReportLosses(output, prefix: $"{input}: {Describe(read.Document)} -> {target}", losses: exported.Losses);
         }
@@ -99,15 +99,15 @@ internal static class Commands
         }
     }
 
-    internal static int Normalize(Options o, TextWriter output, TextWriter errors)
+    internal static int Normalize(Options options, TextWriter output, TextWriter errors)
     {
-        if (o.Positional.Count != 2)
+        if (options.Positional.Count != 2)
         {
             throw new UsageException("normalize needs <in> and <out>.");
         }
 
-        string input = o.Positional[0], target = o.Positional[1];
-        if (SafeOutput.CheckFile(input, output: target, o.Overwrite) is { } refusal)
+        string input = options.Positional[0], target = options.Positional[1];
+        if (SafeOutput.CheckFile(input, output: target, options.Overwrite) is { } refusal)
         {
             return Fail(errors, message: refusal);
         }
@@ -129,14 +129,14 @@ internal static class Commands
     {
         (FileProfile? profile, string? kind, Formats.Json.JsonObject? container, Formats.Json.JsonValue _) = GameFiles.Envelope(document, fileName: null);
         string compression = ((Formats.Json.JsonString)container["compression"]!).Value;
-        string level = container["level"] is Formats.Json.JsonInteger l ? $" level {l.Value}" : "";
+        string level = container["level"] is Formats.Json.JsonInteger storedLevel ? $" level {storedLevel.Value}" : "";
         return $"profile {profile.Name}, kind {kind}, {compression}{level}";
     }
 
     /// <summary>Sorted relative paths of every file under a directory.</summary>
     internal static List<string> Enumerate(string directory)
         => [.. Directory.EnumerateFiles(directory, searchPattern: "*", searchOption: SearchOption.AllDirectories)
-            .Select(f => Path.GetRelativePath(directory, path: f))
+            .Select(file => Path.GetRelativePath(directory, path: file))
             .Order(StringComparer.Ordinal)];
 
     private static Dictionary<string, (string? Kind, string? Profile)> Manifest(string? path)
@@ -148,33 +148,33 @@ internal static class Commands
         }
 
         using JsonDocument doc = JsonDocument.Parse(File.ReadAllBytes(path));
-        foreach (JsonProperty p in doc.RootElement.EnumerateObject())
+        foreach (JsonProperty property in doc.RootElement.EnumerateObject())
         {
-            result[p.Name.Replace('/', Path.DirectorySeparatorChar)] = (
-                p.Value.TryGetProperty("kind", out JsonElement k) ? k.GetString() : null,
-                p.Value.TryGetProperty("profile", out JsonElement f) ? f.GetString() : null);
+            result[property.Name.Replace('/', Path.DirectorySeparatorChar)] = (
+                property.Value.TryGetProperty("kind", out JsonElement kind) ? kind.GetString() : null,
+                property.Value.TryGetProperty("profile", out JsonElement profile) ? profile.GetString() : null);
         }
 
         return result;
     }
 
-    private static int ToOwnDirectory(Options o, TextWriter output, TextWriter errors)
+    private static int ToOwnDirectory(Options options, TextWriter output, TextWriter errors)
     {
-        if (o.Out is null || o.Positional.Count != 0)
+        if (options.Out is null || options.Positional.Count != 0)
         {
             throw new UsageException("to-own --dir needs --out and no other paths.");
         }
 
-        if (SafeOutput.Overlaps(o.Directory!, o.Out))
+        if (SafeOutput.Overlaps(options.Directory!, options.Out))
         {
             return Fail(errors, message: "The input and output directory trees overlap.");
         }
 
-        Dictionary<string, (string? Kind, string? Profile)> manifest = Manifest(o.Profiles);
+        Dictionary<string, (string? Kind, string? Profile)> manifest = Manifest(options.Profiles);
         int done = 0, failed = 0, skipped = 0;
-        foreach (string relative in Enumerate(o.Directory!))
+        foreach (string relative in Enumerate(options.Directory!))
         {
-            string input = Path.Combine(o.Directory!, relative);
+            string input = Path.Combine(options.Directory!, relative);
             _ = manifest.TryGetValue(relative, out (string? Kind, string? Profile) entry);
             string extension = Path.GetExtension(relative);
             if (entry.Kind is null && (DocumentKind.ForExtension(extension) is not { } byName || byName.IsOwnExtension(extension)))
@@ -185,17 +185,17 @@ internal static class Commands
             }
             try
             {
-                ImportResult result = ImportOriginal(File.ReadAllBytes(input), path: input, entry.Kind, entry.Profile);
+                ImportResult imported = ImportOriginal(File.ReadAllBytes(input), path: input, entry.Kind, entry.Profile);
                 // A derived output name takes the kind's own extension (own-formats.md 3.2).
-                string target = Path.Combine(o.Out, DerivedName(relative, result.Document, own: true));
-                if (SafeOutput.CheckFile(input, output: target, o.Overwrite) is { } refusal)
+                string target = Path.Combine(options.Out, DerivedName(relative, imported.Document, own: true));
+                if (SafeOutput.CheckFile(input, output: target, options.Overwrite) is { } refusal)
                 {
                     errors.WriteLine($"{relative}: {refusal}");
                     failed++;
                     continue;
                 }
-                SafeOutput.Replace(target, bytes: GameFiles.Write(result.Document));
-                output.WriteLine($"{relative}: {Describe(result.Document)}");
+                SafeOutput.Replace(target, bytes: GameFiles.Write(imported.Document));
+                output.WriteLine($"{relative}: {Describe(imported.Document)}");
                 done++;
             }
             catch (ConversionException error)
@@ -208,23 +208,23 @@ internal static class Commands
         return failed > 0 ? Program.Error : Program.Success;
     }
 
-    private static int ToOriginalDirectory(Options o, TextWriter output, TextWriter errors)
+    private static int ToOriginalDirectory(Options options, TextWriter output, TextWriter errors)
     {
-        if (o.Out is null || o.Positional.Count != 0)
+        if (options.Out is null || options.Positional.Count != 0)
         {
             throw new UsageException("to-original --dir needs --out and no other paths.");
         }
 
-        if (SafeOutput.Overlaps(o.Directory!, o.Out))
+        if (SafeOutput.Overlaps(options.Directory!, options.Out))
         {
             return Fail(errors, message: "The input and output directory trees overlap.");
         }
 
         int done = 0, failed = 0, skipped = 0, losses = 0;
         Dictionary<string, string> sources = [with(HostNameComparer.OrdinalIgnoreCase)];
-        foreach (string relative in Enumerate(o.Directory!))
+        foreach (string relative in Enumerate(options.Directory!))
         {
-            string input = Path.Combine(o.Directory!, relative);
+            string input = Path.Combine(options.Directory!, relative);
             byte[] bytes = File.ReadAllBytes(input);
             if (!GameFiles.IsGzip(bytes) && !GameFiles.IsJsonCandidate(bytes))
             {
@@ -235,9 +235,9 @@ internal static class Commands
             try
             {
                 ReadResult read = GameFiles.Read(bytes, fileName: input);
-                ExportResult exported = ExportDocument(o, read.Document, fileName: input);
+                ExportResult exported = ExportDocument(options, read.Document, fileName: input);
                 // A derived output name takes the kind's original extension (own-formats.md 3.2).
-                string target = Path.Combine(o.Out, DerivedName(relative, read.Document, own: false));
+                string target = Path.Combine(options.Out, DerivedName(relative, read.Document, own: false));
                 // Foo.asg and Foo.oasg both export to Foo.asg: the second is refused by name.
                 if (sources.TryGetValue(target, out string? first))
                 {
@@ -246,7 +246,7 @@ internal static class Commands
                     continue;
                 }
                 sources[target] = relative;
-                if (SafeOutput.CheckFile(input, output: target, o.Overwrite) is { } refusal)
+                if (SafeOutput.CheckFile(input, output: target, options.Overwrite) is { } refusal)
                 {
                     errors.WriteLine($"{relative}: {refusal}");
                     failed++;
@@ -269,8 +269,8 @@ internal static class Commands
         return failed > 0 ? Program.Error : losses > 0 ? Program.Lossy : Program.Success;
     }
 
-    private static ExportResult ExportDocument(Options o, Formats.Json.JsonObject document, string fileName)
-        => o.AllowLossy
+    private static ExportResult ExportDocument(Options options, Formats.Json.JsonObject document, string fileName)
+        => options.AllowLossy
             ? GameFiles.ExportAllowingProjections(document, fileName: fileName)
             : GameFiles.Export(document, fileName: fileName);
 
@@ -301,14 +301,14 @@ internal static class Commands
     }
 
     /// <summary>Profile, kind, version, representability, residue, coverage and the cost of one file.</summary>
-    internal static int Info(Options o, TextWriter output, TextWriter errors)
+    internal static int Info(Options options, TextWriter output, TextWriter errors)
     {
-        if (o.Positional.Count != 1)
+        if (options.Positional.Count != 1)
         {
             throw new UsageException("info needs one <file>.");
         }
 
-        string input = o.Positional[0];
+        string input = options.Positional[0];
         try
         {
             byte[] bytes = File.ReadAllBytes(input);
@@ -332,10 +332,10 @@ internal static class Commands
             }
             else
             {
-                ImportResult result = ImportOriginal(bytes, path: input, o.Kind, o.Profile);
+                ImportResult imported = ImportOriginal(bytes, path: input, options.Kind, options.Profile);
                 importMilliseconds = watch.Elapsed.TotalMilliseconds;
-                document = result.Document;
-                legacyRules = result.LegacyRules;
+                document = imported.Document;
+                legacyRules = imported.LegacyRules;
                 format = "original";
                 watch.Restart();
                 text = GameFiles.Write(document);
@@ -354,7 +354,7 @@ internal static class Commands
             output.WriteLine("Representable: yes, strict export lost nothing");
             output.WriteLine(legacyRules.Count == 0
                 ? "Legacy rules: none"
-                : $"Legacy rules: {string.Join(", ", values: legacyRules.OrderBy(c => c.Key, comparer: StringComparer.Ordinal).Select(c => $"{c.Key} {c.Value}"))}");
+                : $"Legacy rules: {string.Join(", ", values: legacyRules.OrderBy(rule => rule.Key, comparer: StringComparer.Ordinal).Select(rule => $"{rule.Key} {rule.Value}"))}");
             output.WriteLine("Validation: structural (schema, codecs, limits). Game content validation arrives with 9.7-3.");
             output.WriteLine(string.Create(CultureInfo.InvariantCulture,
                 handler: $"Size: original {bytes.Length} bytes, exported {exported.Bytes.Length} bytes, own JSON {text.Length} bytes"));
@@ -362,7 +362,7 @@ internal static class Commands
                 handler: $"Latency: import {importMilliseconds:F1} ms, write {writeMilliseconds:F1} ms, parse {parseMilliseconds:F1} ms, export {exportMilliseconds:F1} ms"));
             using Process process = Process.GetCurrentProcess();
             output.WriteLine(string.Create(CultureInfo.InvariantCulture,
-                handler: $"Memory: peak working set {process.PeakWorkingSet64 / (1024.0 * 1024.0):F1} MiB, managed heap {GC.GetTotalMemory(false) / (1024.0 * 1024.0):F1} MiB"));
+                handler: $"Memory: peak working set {process.PeakWorkingSet64 / (1_024.0 * 1_024.0):F1} MiB, managed heap {GC.GetTotalMemory(false) / (1_024.0 * 1_024.0):F1} MiB"));
             return Program.Success;
         }
         catch (ConversionException error)

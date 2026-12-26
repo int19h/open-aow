@@ -54,15 +54,15 @@ public sealed class EphemeronListTests
         using Barrier barrier = new(threadCount);
         Value[] values = new Value[threadCount];
         Thread[] threads = new Thread[threadCount];
-        for (int i = 0; i < threadCount; i++)
+        for (int threadIndex = 0; threadIndex < threadCount; threadIndex++)
         {
-            int index = i;
-            threads[i] = new Thread(() =>
+            int index = threadIndex;
+            threads[threadIndex] = new Thread(() =>
             {
                 barrier.SignalAndWait();
                 values[index] = table.GetOrAdd(key, create: () => new Value(key));
             });
-            threads[i].Start();
+            threads[threadIndex].Start();
         }
 
         foreach (Thread thread in threads)
@@ -80,14 +80,14 @@ public sealed class EphemeronListTests
         EphemeronList<Key, Value> table = new();
         Key key = new();
         Value? inner = null;
-        Value result = table.GetOrAdd(key, create: () =>
+        Value stored = table.GetOrAdd(key, create: () =>
         {
             inner = table.GetOrAdd(key, create: () => new Value(key));
             return new Value(key);
         });
 
-        Assert.Same(inner, result);
-        Assert.Same(result, table.Find(key));
+        Assert.Same(inner, stored);
+        Assert.Same(stored, table.Find(key));
         Assert.Equal(1, table.Count);
     }
 

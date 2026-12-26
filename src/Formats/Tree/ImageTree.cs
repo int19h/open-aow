@@ -148,41 +148,41 @@ internal static class ImageTree
         // The entries with their properties, sorted by schema order and then by data order. Small
         // tables allocate no dictionary. A long table checks ids in constant time per entry.
         Located[] located = new Located[count];
-        for (int i = 0; i < count; i++)
+        for (int index = 0; index < count; index++)
         {
-            TableEntry entry = entries[i];
+            TableEntry entry = entries[index];
             if (classValue.IsSkippedId(entry.Id))
             {
-                if (Duplicate(i, id: entry.Id))
+                if (Duplicate(index, id: entry.Id))
                 {
                     throw context.Fail(Codes.Duplicate, message: $"Property {entry.Id} of class {classValue.Name} is stored twice.", offset: start, path);
                 }
 
-                located[i] = new Located(entry, Property: null, Ordinal: int.MaxValue, Start: db + entry.Offset, End: db + entry.Offset);
+                located[index] = new Located(entry, Property: null, Ordinal: int.MaxValue, Start: db + entry.Offset, End: db + entry.Offset);
                 continue;
             }
 
             SchemaProperty prop = classValue.PropertyById(entry.Id)
                 ?? throw context.Fail(Codes.UnknownProperty, message: $"Class {classValue.Name} has no property {entry.Id}.", offset: db + entry.Offset, path, value: entry.Id.ToString(CultureInfo.InvariantCulture));
-            if (Duplicate(i, id: entry.Id))
+            if (Duplicate(index, id: entry.Id))
             {
                 throw context.Fail(Codes.Duplicate, message: $"{(prop.IsDynamic ? "Dynamic id " : "Property ")}{entry.Id} of class {classValue.Name} is stored twice.", offset: start, path);
             }
 
-            located[i] = new Located(entry, Property: prop, Ordinal: classValue.Ordinal(prop), Start: db + entry.Offset, End: db + entry.Offset);
+            located[index] = new Located(entry, Property: prop, Ordinal: classValue.Ordinal(prop), Start: db + entry.Offset, End: db + entry.Offset);
         }
         // Each valued entry runs to the next larger stored offset, or to the end of the object.
         Array.Sort(located, static (left, right) => left.Entry.Offset != right.Entry.Offset
             ? left.Entry.Offset.CompareTo(right.Entry.Offset) : left.Entry.Index.CompareTo(right.Entry.Index));
         int valuedAt = -1;
-        for (int i = 0; i < count; i++)
+        for (int index = 0; index < count; index++)
         {
-            if (located[i].Property is not { } prop || prop.Codec.ZeroSize)
+            if (located[index].Property is not { } prop || prop.Codec.ZeroSize)
             {
                 continue;
             }
 
-            int offset = located[i].Entry.Offset;
+            int offset = located[index].Entry.Offset;
             if (offset == valuedAt)
             {
                 throw context.Fail(Codes.Layout, message: $"Two valued properties of class {classValue.Name} share offset {offset}.", offset: db + offset, path);
@@ -190,7 +190,7 @@ internal static class ImageTree
 
             valuedAt = offset;
             int next = length;
-            for (int k = i + 1; k < count; k++)
+            for (int k = index + 1; k < count; k++)
             {
                 if (located[k].Entry.Offset > offset)
                 {
@@ -199,7 +199,7 @@ internal static class ImageTree
                 }
             }
 
-            located[i] = located[i] with { End = db + next };
+            located[index] = located[index] with { End = db + next };
         }
         Array.Sort(located, static (left, right) => left.Ordinal != right.Ordinal ? left.Ordinal.CompareTo(right.Ordinal)
             : left.Entry.Offset != right.Entry.Offset ? left.Entry.Offset.CompareTo(right.Entry.Offset) : left.Entry.Index.CompareTo(right.Entry.Index));

@@ -29,13 +29,13 @@ public sealed class JsonReader
     }
 
     /// <summary>Decodes strict UTF-8 and parses it. The bytes are never retried as another format.</summary>
-    public static JsonValue Parse(ReadOnlySpan<byte> utf8, string? file = null, bool decompressed = false, FormatLimits? limits = null)
+    public static JsonValue Parse(ReadOnlySpan<byte> utf8Bytes, string? file = null, bool decompressed = false, FormatLimits? limits = null)
     {
         UTF8Encoding encoding = new(false, throwOnInvalidBytes: true);
         string text;
         try
         {
-            text = encoding.GetString(utf8);
+            text = encoding.GetString(utf8Bytes);
         }
         catch (DecoderFallbackException error)
         {
@@ -356,13 +356,13 @@ public sealed class JsonReader
             }
         }
         string result = builder.ToString();
-        for (int i = 0; i < result.Length; i++)
+        for (int characterIndex = 0; characterIndex < result.Length; characterIndex++)
         {
-            if (char.IsHighSurrogate(result[i]) && i + 1 < result.Length && char.IsLowSurrogate(result[i + 1]))
+            if (char.IsHighSurrogate(result[characterIndex]) && characterIndex + 1 < result.Length && char.IsLowSurrogate(result[characterIndex + 1]))
             {
-                i++;
+                characterIndex++;
             }
-            else if (char.IsSurrogate(result[i]))
+            else if (char.IsSurrogate(result[characterIndex]))
             {
                 throw Error(Codes.Surrogate, message: "A string holds an unpaired surrogate.", span: start);
             }

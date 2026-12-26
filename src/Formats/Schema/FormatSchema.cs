@@ -57,9 +57,9 @@ public sealed class FormatSchema
         return Load(memory.ToArray(), file: "schema.json");
     }
 
-    public static FormatSchema Load(byte[] utf8, string file)
+    public static FormatSchema Load(byte[] utf8Bytes, string file)
     {
-        JsonObject root = JsonReader.Parse(utf8, file) as JsonObject
+        JsonObject root = JsonReader.Parse(utf8Bytes, file) as JsonObject
             ?? throw new InvalidOperationException("The schema is not an object.");
         return new FormatSchema(root, hash: Convert.ToHexStringLower(SHA256.HashData(JsonWriter.ToUtf8(root))));
     }
@@ -537,9 +537,9 @@ public sealed class SchemaClass
             }
         }
 
-        for (int i = 0; i < _effective.Count; i++)
+        for (int index = 0; index < _effective.Count; index++)
         {
-            _ordinals.Add(_effective[i].Name, i);
+            _ordinals.Add(_effective[index].Name, index);
         }
 
         Computed = [.. _effective.Where(static property => property.Computed is not null)];

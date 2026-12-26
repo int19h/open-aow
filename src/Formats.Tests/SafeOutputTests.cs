@@ -83,18 +83,18 @@ public sealed class SafeOutputTests : FormatsTest
         string? link = null;
         try
         {
-            string realVar = Path.Combine(root, "private", "var");
-            string save = Path.Combine(realVar, tail, "Save");
+            string realPath = Path.Combine(root, "private", "var");
+            string save = Path.Combine(realPath, tail, "Save");
             _ = Directory.CreateDirectory(save);
             string throughReal = Path.Combine(save, "Foo.asg");
             File.WriteAllText(throughReal, contents: "x");
             link = Path.Combine(root, "var");
-            _ = Directory.CreateSymbolicLink(link, pathToTarget: realVar);
+            _ = Directory.CreateSymbolicLink(link, pathToTarget: realPath);
             string throughLink = Path.Combine(link, tail, "Save", "Foo.asg");
             string resolvedReal = SafeOutput.Resolve(throughReal);
             string resolvedLink = SafeOutput.Resolve(throughLink);
             Assert.Equal(resolvedReal, resolvedLink);
-            Assert.StartsWith(SafeOutput.Resolve(realVar), resolvedLink);
+            Assert.StartsWith(SafeOutput.Resolve(realPath), resolvedLink);
             Assert.True(SafeOutput.SamePath(throughLink, throughReal));
             Assert.Equal($"The output {throughLink} is the input file.", SafeOutput.CheckFile(throughReal, output: throughLink, overwrite: true));
         }
@@ -217,9 +217,9 @@ public sealed class SafeOutputTests : FormatsTest
         {
             _ = Directory.CreateDirectory(end);
             string previous = end;
-            for (int i = 40; i >= 0; i--)
+            for (int index = 40; index >= 0; index--)
             {
-                string link = Path.Combine(root, $"link{i}");
+                string link = Path.Combine(root, $"link{index}");
                 _ = Directory.CreateSymbolicLink(link, pathToTarget: previous);
                 previous = link;
             }
@@ -230,9 +230,9 @@ public sealed class SafeOutputTests : FormatsTest
         }
         finally
         {
-            for (int i = 0; i <= 40; i++)
+            for (int index = 0; index <= 40; index++)
             {
-                RemoveLink(Path.Combine(root, $"link{i}"));
+                RemoveLink(Path.Combine(root, $"link{index}"));
             }
 
             DeleteRoot(root);
@@ -296,16 +296,16 @@ public sealed class SafeOutputTests : FormatsTest
     public void ResolveFollowsAnInnerLinkThatPassesThroughTheSameAncestorLink()
     {
         string root = NewRoot();
-        string varLink = Path.Combine(root, "var");
-        string jump = Path.Combine(varLink, "folders", "T", "jump");
+        string variableLink = Path.Combine(root, "var");
+        string jump = Path.Combine(variableLink, "folders", "T", "jump");
         try
         {
             string save = Path.Combine(root, "private", "var", "folders", "T", "Save");
             _ = Directory.CreateDirectory(save);
             string file = Path.Combine(save, "Foo.asg");
             File.WriteAllText(file, contents: "x");
-            _ = Directory.CreateSymbolicLink(varLink, pathToTarget: Path.Combine(root, "private", "var"));
-            string throughAncestor = Path.Combine(varLink, "folders", "T", "Save");
+            _ = Directory.CreateSymbolicLink(variableLink, pathToTarget: Path.Combine(root, "private", "var"));
+            string throughAncestor = Path.Combine(variableLink, "folders", "T", "Save");
             _ = Directory.CreateDirectory(Path.GetDirectoryName(jump)!);
             _ = Directory.CreateSymbolicLink(jump, pathToTarget: throughAncestor);
             Assert.Equal(SafeOutput.Resolve(file), SafeOutput.Resolve(Path.Combine(jump, "Foo.asg")));
@@ -313,7 +313,7 @@ public sealed class SafeOutputTests : FormatsTest
         finally
         {
             RemoveLink(jump);
-            RemoveLink(varLink);
+            RemoveLink(variableLink);
             DeleteRoot(root);
         }
     }
@@ -351,9 +351,9 @@ public sealed class SafeOutputTests : FormatsTest
             string file = Path.Combine(end, "file.txt");
             File.WriteAllText(file, contents: "x");
             string previous = end;
-            for (int i = 39; i >= 0; i--)
+            for (int index = 39; index >= 0; index--)
             {
-                string link = Path.Combine(root, $"link{i}");
+                string link = Path.Combine(root, $"link{index}");
                 _ = Directory.CreateSymbolicLink(link, pathToTarget: previous);
                 previous = link;
             }
@@ -362,9 +362,9 @@ public sealed class SafeOutputTests : FormatsTest
         }
         finally
         {
-            for (int i = 0; i <= 39; i++)
+            for (int index = 0; index <= 39; index++)
             {
-                RemoveLink(Path.Combine(root, $"link{i}"));
+                RemoveLink(Path.Combine(root, $"link{index}"));
             }
 
             DeleteRoot(root);

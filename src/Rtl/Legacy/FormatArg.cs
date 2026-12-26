@@ -18,50 +18,50 @@ public readonly struct FormatArg : IUnion
 
     private enum Case : byte { None, Integer, Boolean, Char, Extended, String, Object, Pointer }
 
-    private readonly long bits;
-    private readonly object? reference;
-    private readonly Case kind;
+    private readonly long _bits;
+    private readonly object? _reference;
+    private readonly Case _kind;
 
     public FormatArg(int value)
     {
-        bits = value;
-        kind = Case.Integer;
+        _bits = value;
+        _kind = Case.Integer;
     }
 
     public FormatArg(bool value)
     {
-        bits = value ? 1 : 0;
-        kind = Case.Boolean;
+        _bits = value ? 1 : 0;
+        _kind = Case.Boolean;
     }
 
     public FormatArg(char value)
     {
-        bits = value;
-        kind = Case.Char;
+        _bits = value;
+        _kind = Case.Char;
     }
 
     public FormatArg(double value)
     {
-        bits = BitConverter.DoubleToInt64Bits(value);
-        kind = Case.Extended;
+        _bits = BitConverter.DoubleToInt64Bits(value);
+        _kind = Case.Extended;
     }
 
     public FormatArg(string value)
     {
-        reference = DelphiStrings.RequireString(value);
-        kind = Case.String;
+        _reference = DelphiStrings.RequireString(value);
+        _kind = Case.String;
     }
 
     public FormatArg(object? value)
     {
-        reference = value;
-        kind = value is null ? Case.None : Case.Object;
+        _reference = value;
+        _kind = value is null ? Case.None : Case.Object;
     }
 
     public FormatArg(PointerArg value)
     {
-        bits = value.Value;
-        kind = Case.Pointer;
+        _bits = value.Value;
+        _kind = Case.Pointer;
     }
 
     // The compiler prefers a user-defined conversion to a union conversion. Declaring one per
@@ -78,58 +78,58 @@ public readonly struct FormatArg : IUnion
     public static implicit operator FormatArg(PointerArg value) => new(value);
 
     // Patterns read the cases through TryGetValue. Value boxes and serves only reflection.
-    public object? Value => kind switch
+    public object? Value => _kind switch
     {
-        Case.Integer => (int)bits,
-        Case.Boolean => bits != 0,
-        Case.Char => (char)bits,
-        Case.Extended => BitConverter.Int64BitsToDouble(bits),
-        Case.String or Case.Object => reference,
-        Case.Pointer => new PointerArg((uint)bits),
+        Case.Integer => (int)_bits,
+        Case.Boolean => _bits != 0,
+        Case.Char => (char)_bits,
+        Case.Extended => BitConverter.Int64BitsToDouble(_bits),
+        Case.String or Case.Object => _reference,
+        Case.Pointer => new PointerArg((uint)_bits),
         Case.None or _ => null,
     };
 
-    public bool HasValue => kind != Case.None;
+    public bool HasValue => _kind != Case.None;
 
     public bool TryGetValue(out int value)
     {
-        value = kind == Case.Integer ? (int)bits : 0;
-        return kind == Case.Integer;
+        value = _kind == Case.Integer ? (int)_bits : 0;
+        return _kind == Case.Integer;
     }
 
     public bool TryGetValue(out bool value)
     {
-        value = kind == Case.Boolean && bits != 0;
-        return kind == Case.Boolean;
+        value = _kind == Case.Boolean && _bits != 0;
+        return _kind == Case.Boolean;
     }
 
     public bool TryGetValue(out char value)
     {
-        value = kind == Case.Char ? (char)bits : '\0';
-        return kind == Case.Char;
+        value = _kind == Case.Char ? (char)_bits : '\0';
+        return _kind == Case.Char;
     }
 
     public bool TryGetValue(out double value)
     {
-        value = kind == Case.Extended ? BitConverter.Int64BitsToDouble(bits) : 0;
-        return kind == Case.Extended;
+        value = _kind == Case.Extended ? BitConverter.Int64BitsToDouble(_bits) : 0;
+        return _kind == Case.Extended;
     }
 
     public bool TryGetValue([MaybeNullWhen(false)] out string value)
     {
-        value = kind == Case.String ? (string)reference! : null;
-        return kind == Case.String;
+        value = _kind == Case.String ? (string)_reference! : null;
+        return _kind == Case.String;
     }
 
     public bool TryGetValue([MaybeNullWhen(false)] out object value)
     {
-        value = kind == Case.Object ? reference : null;
-        return kind == Case.Object;
+        value = _kind == Case.Object ? _reference : null;
+        return _kind == Case.Object;
     }
 
     public bool TryGetValue(out PointerArg value)
     {
-        value = kind == Case.Pointer ? new PointerArg((uint)bits) : default;
-        return kind == Case.Pointer;
+        value = _kind == Case.Pointer ? new PointerArg((uint)_bits) : default;
+        return _kind == Case.Pointer;
     }
 }

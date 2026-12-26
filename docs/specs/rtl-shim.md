@@ -142,7 +142,7 @@ contract (`strings.md` 2.1 and 2.7).
   `Rtl.Tests` and `Aow.Game.Tests` projects turn it on in a module initializer.
 - `PChar`. `Ptr<byte>.Unbox(s)` returns a pointer to a zero-terminated encoded copy of `s`, so a
   write through it does not reach the string. `Rtl.StrPas(p)` and `Rtl.FromPChar(p)` decode up to
-  the first zero byte, and a null pointer reads `""`. `Rtl.StrPasBuffer(span)` does the same over a
+  the first zero byte, and a null pointer reads `""`. `Rtl.PascalStringFromBuffer(span)` does the same over a
   byte buffer. `Rtl.NullTerminatedText(s)` cuts a string at its first `'\0'`.
 - Bytes exist only at the boundaries of `strings.md` 2.4: a stream writer encodes, a stream reader
   decodes, `Rtl.ReadShortString` decodes a Pascal length-prefixed image and `Rtl.WriteShortString`
@@ -346,7 +346,7 @@ that differ apart.
 - `SetString(ref S, P, Len)` decodes `Len` bytes from a `Ptr<byte>`, and the overload
   `SetString(P, Len)` returns the same string. A null pointer gives `Len` chars `'\0'`, and
   `Len` at most 0 gives `""`.
-- `StrLen`, `StrPas`, `StrCopy`, `StrLComp`, `StrScan` on `Ptr<byte>` with zero termination.
+- `NullTerminatedLength`, `StrPas`, `StringCopy`, `CompareStringLimited`, `StringScan` on `Ptr<byte>` with zero termination.
   `StrPas` and `FromPChar` decode up to the first zero byte (section 1.2).
 
 ### 2.4 Memory and misc
@@ -372,7 +372,7 @@ passes through unchanged.
 | routine | semantics |
 |---|---|
 | `IntToStr(int)` | decimal, minus sign for negatives, invariant culture |
-| `IntToHex(int, digits)` | uppercase hex of the unsigned value, left padded with zeros to `digits` when `digits` is 1 to 15, as `FormatBuf` ignores another precision |
+| `IntegerToHex(int, digits)` | uppercase hex of the unsigned value, left padded with zeros to `digits` when `digits` is 1 to 15, as `FormatBuf` ignores another precision |
 | `StrToInt(S)` | `Val` semantics: leading spaces skipped, optional `+` or `-`, `$` prefix for hex (not after a sign), digits to the end or to the first `'\0'`, anything else raises `EConvertError` with the message `'%s' is not a valid integer value` |
 | `StrToIntDef(S, def)` | the same, returns `def` on error |
 | `UpperCase`, `LowerCase` | ASCII letters only. Every other char stays |
@@ -382,7 +382,7 @@ passes through unchanged.
 | `AnsiCompareStr`, `AnsiCompareText` | section 3.2 |
 | `Trim`, `TrimLeft`, `TrimRight` | remove chars at most 32 at the ends. U+00A0 (byte 0xA0) stays, as in Delphi |
 | `Format(fmt, args)` | section 3.3 |
-| `QuotedStr` | doubles every `'` and encloses the result in `'` |
+| `QuotedString` | doubles every `'` and encloses the result in `'` |
 | `StringOfChar(c, n)` | `n` copies of `c`, `""` for `n` at most 0. A `byte` overload takes a Delphi `Char` through `Cp1252.Char` |
 | `AnsiPos` | `Pos` (section 2.3) |
 | `FloatToStr` | not in the demand list, not implemented until it is |
@@ -440,7 +440,7 @@ outside the table. The implementation is the shim's own `FormatBuf` port in
 | `FindFirst`, `FindNext`, `FindClose` with `TSearchRec` | replaced by `IFileSystem.FindEntries`, a list of `RtlFileEntry` (`Name`, `Size`, `Attribute`, `Modified`, and `FileDate` for the DOS time of `Time`), section 3.5 |
 | `FileAge`, `FileDateToDateTime` | the file's modification time as `TDateTime` |
 
-Attributes: `faDirectory`, `faAnyFile`, `faReadOnly`, `faHidden`, `faArchive`. Delphi 3 filters
+The port constants are `FileAttributeDirectory`, `FileAttributeAnyFile`, `FileAttributeReadOnly` and `FileAttributeHidden`. Delphi 3 also names `faArchive`. Delphi 3 filters
 on the hidden, system, volume and directory bits only: an entry is returned unless it has one of
 those bits and `Attr` does not, so read-only and archive files come back whatever the mask, and a
 plain file reports attribute 128. A search that includes directories also returns `.` and `..`.
@@ -467,7 +467,7 @@ Probe `files` compares against a real NTFS listing of a prepared directory.
 ### 3.6 Time
 
 `Now`, `Time`, `Date` return `TDateTime` (a `double`, days since 1899-12-30, fraction of day).
-`DecodeTime`, `DecodeDate`, `EncodeTime`, `EncodeDate`, `DateTimeToStr` (with the Delphi default
+`DecodeTime`, `DecodeDate`, `EncodeTime`, `EncodeDate`, `DateTimeToString` (with the Delphi default
 format `dd.mm.yy hh:nn:ss` replaced by the host locale's short format, used once for display).
 `GetTickCount` and `timeGetTime` return milliseconds from the host clock. The headless harness
 replaces the clock with a fixed one (`testing.md`).

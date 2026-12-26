@@ -218,9 +218,9 @@ public sealed class DroppedObjectTests : FormatsTest
                 Sequence.Clear();
             }
 
-            for (int i = 0; i < Slots.Length; i++)
+            for (int slotIndex = 0; slotIndex < Slots.Length; slotIndex++)
             {
-                persister.ObjectSlot("Slots", slot: i, objectValue: Slots[i]);
+                persister.ObjectSlot("Slots", slot: slotIndex, objectValue: Slots[slotIndex]);
             }
 
             persister.Grid("Fields", width: 2, height: 2, fields: Fields);

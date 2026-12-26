@@ -32,9 +32,9 @@ public abstract class FileProfile
     ];
 
     /// <summary>The names of the document kinds (DocumentKind.All), which own the extensions.</summary>
-    public static IReadOnlyList<string> AllKinds { get; } = [.. DocumentKind.All.Select(k => k.Name)];
+    public static IReadOnlyList<string> AllKinds { get; } = [.. DocumentKind.All.Select(kind => kind.Name)];
 
-    public static FileProfile? Find(string name) => All.FirstOrDefault(p => p.Name == name);
+    public static FileProfile? Find(string name) => All.FirstOrDefault(profile => profile.Name == name);
 
     /// <summary>The bytes G1 compares: the whole file, or for CFS the prefix and the inflated payload.</summary>
     public virtual byte[] Comparable(byte[] file, FormatLimits limits) => file;
@@ -87,9 +87,9 @@ public abstract class FileProfile
     internal JsonObject NewContainer(string compression, int? level)
     {
         JsonObject container = new JsonObject().Add("profile", new JsonString(Name)).Add("compression", new JsonString(compression));
-        if (level is int l)
+        if (level is int compressionLevel)
         {
-            _ = container.Add("level", new JsonInteger(l));
+            _ = container.Add("level", new JsonInteger(compressionLevel));
         }
 
         return container;
@@ -176,8 +176,8 @@ public abstract class FileProfile
         DocumentNodePath classPath = path.Member("$class");
         if (!RootHasClass)
         {
-            return root.Find("$class") is { } m
-                ? throw context.Fail(Codes.ReservedMember, message: $"The {Name} root has a fixed class and no $class.", at: m.Value, path: classPath)
+            return root.Find("$class") is { } classMember
+                ? throw context.Fail(Codes.ReservedMember, message: $"The {Name} root has a fixed class and no $class.", at: classMember.Value, path: classPath)
                 : context.Schema.Get(RootFamily);
         }
         if (root["$class"] is not JsonString name)
@@ -195,13 +195,13 @@ public abstract class FileProfile
 
     internal static void CheckContainer(EncodeContext context, JsonObject container, params string[] allowed)
     {
-        foreach (JsonMember m in container.Members)
+        foreach (JsonMember member in container.Members)
         {
-            if (Array.IndexOf(allowed, value: m.Name) < 0)
+            if (Array.IndexOf(allowed, value: member.Name) < 0)
             {
-                throw new ConversionException(new FormatDiagnostic(m.Name.StartsWith('$') ? Codes.ReservedMember : Codes.UnknownMember,
-                    Message: $"$container has no member \"{m.Name}\".")
-                { File = context.File, Span = m.NameSpan, Path = $"$container.{m.Name}" });
+                throw new ConversionException(new FormatDiagnostic(member.Name.StartsWith('$') ? Codes.ReservedMember : Codes.UnknownMember,
+                    Message: $"$container has no member \"{member.Name}\".")
+                { File = context.File, Span = member.NameSpan, Path = $"$container.{member.Name}" });
             }
         }
     }
@@ -209,17 +209,17 @@ public abstract class FileProfile
     internal static string CompressionOf(EncodeContext context, JsonObject container, out int level)
     {
         level = 0;
-        string compression = container["compression"] is JsonString c ? c.Value
+        string compression = container["compression"] is JsonString compressionText ? compressionText.Value
             : throw context.Fail(Codes.MissingMember, message: "$container needs compression.", at: container, path: DocumentNodePath.Named("$container"));
         JsonValue? levelValue = container["level"];
         if (compression == "cfs")
         {
-            if (levelValue is not JsonInteger { Value: >= 0 and <= 3 } l)
+            if (levelValue is not JsonInteger { Value: >= 0 and <= 3 } compressionLevel)
             {
                 throw context.Fail(Codes.Range, message: "A CFS container needs level 0, 1, 2 or 3.", at: levelValue ?? container, path: DocumentNodePath.Named("$container.level"));
             }
 
-            level = (int)l.Value;
+            level = (int)compressionLevel.Value;
         }
         else if (compression == "none")
         {
@@ -230,7 +230,7 @@ public abstract class FileProfile
         }
         else
         {
-            throw context.Fail(Codes.Range, message: "compression is cfs or none.", at: c, path: DocumentNodePath.Named("$container.compression"), value: compression);
+            throw context.Fail(Codes.Range, message: "compression is cfs or none.", at: compressionText, path: DocumentNodePath.Named("$container.compression"), value: compression);
         }
 
         return compression;
@@ -268,7 +268,7 @@ public sealed class HsmProfile(string name, string engine, string[] kinds, strin
             return file;
         }
 
-        byte[] inflated = Cfs.Inflate(file.AsSpan(5), limit: limits.DecompressedBytes, m => new ConversionException(new FormatDiagnostic(Codes.Compression, Message: m)));
+        byte[] inflated = Cfs.Inflate(file.AsSpan(5), limit: limits.DecompressedBytes, message => new ConversionException(new FormatDiagnostic(Codes.Compression, Message: message)));
         byte[] result = new byte[5 + inflated.Length];
         file.AsSpan(0, length: 5).CopyTo(result);
         inflated.CopyTo(result, index: 5);
@@ -344,7 +344,7 @@ public sealed class HsmProfile(string name, string engine, string[] kinds, strin
 
         long remaining = Math.Max(0, session.Limits.DecompressedBytes - session.Budget.Bytes);
         byte[] payload = Cfs.Inflate(file.AsSpan(5), limit: Math.Min(session.Limits.DecompressedBytes, remaining),
-            m => new ConversionException(new FormatDiagnostic(Codes.Compression, Message: m) { File = session.File, Offset = 5, Profile = Name }));
+            message => new ConversionException(new FormatDiagnostic(Codes.Compression, Message: message) { File = session.File, Offset = 5, Profile = Name }));
         return (payload, level, true);
     }
 
@@ -555,11 +555,11 @@ public sealed class ScenarioSetProfile : FileProfile
         }
 
         JsonObject header = container["header"] as JsonObject ?? throw context.Fail(Codes.MissingMember, message: "A scenario set needs header.Name.", at: container, path: DocumentNodePath.Named("$container"));
-        foreach (JsonMember m in header.Members)
+        foreach (JsonMember member in header.Members)
         {
-            if (m.Name != "Name")
+            if (member.Name != "Name")
             {
-                throw context.Fail(Codes.UnknownMember, message: $"The scenario set header has no member \"{m.Name}\".", at: m.Value, path: DocumentNodePath.Named($"$container.header.{m.Name}"));
+                throw context.Fail(Codes.UnknownMember, message: $"The scenario set header has no member \"{member.Name}\".", at: member.Value, path: DocumentNodePath.Named($"$container.header.{member.Name}"));
             }
         }
 
