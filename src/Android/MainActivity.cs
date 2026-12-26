@@ -1,3 +1,4 @@
+using Android.Content;
 using Android.Content.PM;
 using Android.Views;
 using Org.Libsdl.App;
@@ -25,7 +26,15 @@ public sealed class MainActivity : SDLActivity
     {
         // One game pixel for about one point, as on an iPhone: 3 on a phone with 440 pixels per inch, 2 on most tablets.
         int scale = Math.Max(1, (int)MathF.Round(Resources?.DisplayMetrics?.Density ?? 1));
-        GameStart.Run(GameFolders.Root(this), scale);
+        if (!GameStart.Run(GameFolders.Root(this), scale: scale))
+        {
+            RunOnUiThread(() =>
+            {
+                StartActivity(new Intent(this, type: typeof(ImportActivity)));
+                Finish();
+            });
+            return;
+        }
 
         // The process services of the game start once, so a second start needs a new process.
         Java.Lang.JavaSystem.Exit(0);

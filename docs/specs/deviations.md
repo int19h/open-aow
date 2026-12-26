@@ -3332,5 +3332,87 @@ The search is for a step in a window that needs a living player and fails when t
 | layer | handling |
 |---|---|
 | product tests | the reply cases are in section 322. This section records the search and changes no other window |
+
+## 310. The phone asks once which start to run (issue 722)
+
+**Original.** The original has no importer. The files sit beside the program under the names the installer wrote.
+
+**Port.** `GameDataImporter.Next` is the one decision. It returns `Play`, `Import`, `ImportAfterDamage`, `ImportIncomplete` or `ImportDamaged`. A failure that is not game data returns `Play` and writes no mark. A failure of the game data writes the mark and returns `ImportDamaged`. With no failure, a mark returns `ImportAfterDamage` and the mark is deleted. A folder the start accepts returns `Play`. A folder that exists and already has a refusal returns `ImportIncomplete`. Anything else returns `Import`. Android creates the player folder and opens its log before `ReadyToPlay`, and it creates the game folder only after that check passes. `GameStart` does not call `Next`, so the import screen is the call that consumes the mark. A recreated import screen reads the stored mode and does not ask again. iOS already has its log before the gate. `Import`, `ImportAfterDamage` and `ImportIncomplete` show the import screen and continue to the host only after it returns. `ImportDamaged` shows one message and stops. `Play` after a caught failure shows the plain stop.
+
+| layer | handling |
+|---|---|
+| product tests | `MobileImportTests.ThePhoneAsksOnceAndASecondStartPlays`, `APlayerFileStopsAndAGameFileAsksAgain` and `AnEmptyFolderAsksAndAPartialCopySaysIncomplete` |
+| oracle, scenarios, frames | unaffected |
+| persistence | unaffected |
+
+## 311. A start that fails on the game data offers the import again (issue 722)
+
+**Original.** The original has no second import. A broken install stays beside the program.
+
+**Port.** On Android and on iOS, `IsGameDataFailure` walks the exception and its inner exceptions. `OutOfMemoryException`, or a file of the player, returns false and writes no mark. Every other failure writes `<folder>.reimport`. A mark that cannot be written is logged and the offer still stands. A file of the player has layer `user`, or a path segment `Save`, `EmailIn`, `EmailOut` or `User`, or it lies under the host player folder. A failure that names no file is game data. An install name that differs only by letter case is game data. The player sees the fixed message and the log keeps the name. The e-mail index stays a player file. One try covers its checksum and its read. A mismatch or a file that does not open logs one warning that names `egames.pfs` and leaves the list unloaded. The next start that sees the mark opens the import screen and deletes the mark. A player who leaves without a file gets the normal start the next time. A completed import deletes the mark too. The desktop start does not use this offer.
+
+| layer | handling |
+|---|---|
+| product tests | `MobileImportTests.AFailedStartOffersImportAgainAndAGoodCopyReplacesOnlyTheGame`, `ACancelledSecondImportLeavesTheSavesAndTheOffer`, `TheImportOfferIsOneStart`, `APlayerFileIsNotAFailureOfTheGameData`, `AFailureWithNoFileAsksForTheGameAgain` and `AGameFileAndAnAmbiguousInstallAreFailuresOfTheGameData`. `EmailTurnFolderTests.ARefusedEmailIndexLeavesTheStartWithTheFileInTheLog`, `AChecksumMismatchNamesTheEmailIndexAndLeavesItUnloaded` and `AnEmailIndexThatDoesNotOpenLeavesTheStartWithTheFileInTheLog` |
+| oracle, scenarios, frames | unaffected |
+| persistence | unaffected. Saves stay in the player folder |
+
+## 312. The start and the import require the files the game opens (issue 722)
+
+**Original.** The game reads `Release.hss` as a scenario set when it starts, and it opens the set files, the image libraries and the dictionaries beside it.
+
+**Port.** `GameContent.Required` names the files under `Release`, `Images`, `Int`, `Dict` and `Scenario` that the engine opens at creation and at the start of a game. Music, films and sound are not in the list. Only names that every version of the game has are in it. The import checks the list before it replaces the present copy, and a missing name leaves that copy in place. `CanStart` checks the same names by existence and logs each missing one. The screen says the copy is not complete. `GameContent.CampaignMaps` names the scenario maps stored by `Keepers.CAM` and `Storm.CAM`. The import checks that list before the swap, with the same words as any other missing file, and a missing map leaves the present copy in place. `CanStart` does not refuse a copy that lacks one of those maps. It writes the missing names to the log, and the player plays everything else. `Release.hss` is refused when the reader reports it truncated, with a bad checksum, corrupt, badly compressed or badly laid out, or when the read ends early. `E_TYPE` and any other error of the program are logged and the copy is accepted. A reader that has not used a game type loads `Aow.Game` and runs its module initializer, which registers the enum and record catalogs. `Assembly.Load` returns before that initializer, so the reader runs it itself. `HoldsGame` stays the short check that a restore uses. The desktop check `ConfiguredPaths.MissingShippedContent` stays an exact spelling. On Windows a case-sensitive directory still hides a mixed-case copy from `FindGame`, and the same copy is found on Linux and on macOS.
+
+| layer | handling |
+|---|---|
+| product tests | `GameContentStartTests.TheStartListCoversWhatTheTitleOpens`, `AMissingFileOfEachClassRefusesTheStartAndNamesItself`, `ACutFileKeepsTheStartExceptForRelease`, `APartialZipLeavesThePresentCopy`, `AZipWithACutReleaseLeavesThePresentCopy`, `AFreshProcessReadsTheRealReleaseFile`, `TheCampaignMapListMatchesTheTwoCampaigns` and `AMissingCampaignMapIsLoggedAndAZipWithoutItLeavesTheCopy`. `MobileImportTests.AnUnreadableReleaseFileIsRefused`, `AStartRefusesAReleaseFileTheReaderCannotRead`, `AHandBuiltReleaseFileReads` and `AMixedCaseGameIsPresentForTheStart` |
+| oracle, scenarios, frames | unaffected |
+| persistence | unaffected |
+
+## 313. Save, EmailIn and EmailOut exist on first use (issue 723)
+
+**Original.** The save and e-mail dialogs change to `Save`, `EmailIn` and `EmailOut` and ignore a failed directory change. A missing folder then offers a name in the previous directory, and a sent turn takes the own extension.
+
+**Port.** `PlayerFolders` creates the three folders on the first start on iOS and on Android. The file dialog reads `Save`, `EmailIn` and `EmailOut` with `DelphiPaths.ExtractFileName`, creates a missing one of those three, and offers a name only after the directory has opened. A folder that does not open shows an empty list and an empty path, in the save event, in the dialog show and in the e-mail load. It also clears the save name and the file name. Opening that empty name does not load a file and leaves the directory and the list unchanged. The campaign folder that does not open shows the message that the folder did not open. The sound search clears its song list and returns when `Songs` does not open. A restore of a directory the process had already opened stays a restore.
+
+| layer | handling |
+|---|---|
+| product tests | `PlayerFoldersTests.TheFirstUseMakesTheSaveAndEmailFolders`, `EmailTurnFolderTests.ATurnGoesToEmailOutAndTheReceiverFindsIt`, `ASaveOffersNoNameWhenTheFolderDoesNotOpen`, `AClosedFolderShowsNoListAndNoPath`, `AClosedCustomFolderShowsNoListAndNoPath` and `AClosedEmailInShowsNoListAndNoPath`. `WorldMapLoadFailureTests.AClosedCampaignFolderShowsItsMessage` |
+| oracle, scenarios, frames | unaffected |
+| persistence | unaffected. The turn file keeps the `.asg` name |
+
+## 314. Conceal Area particles use the hex center at every detail (issue 719)
+
+**Original.** `TConcealAreaHS.Show` (`GlobalSpells.pas` 259 to 294) assigns `Xhp` and `Yhp` only inside the `AnimationDetail = 2` branch. The particle loop always runs and reads those locals. The source marks them uninitialized outside high detail.
+
+**Port.** The center is computed before that branch, so both positions of the view move the particles at every detail. The hex images stay inside the high-detail branch. The draws of `PresentationRandom` stay in the same order. With `GateSwitches.EmulateOriginalBugs` the center stays inside the high-detail branch, and the other details draw from the corner, which is the port's stand-in for the uninitialized locals.
+
+| layer | handling |
+|---|---|
+| product tests | `ConcealAreaDetailTests.ParticlesFollowBothViewsAtEveryDetail` and `EmulatedParticlesStayAtTheCornerBelowHighDetail` |
+| oracle, scenarios, frames | emulated. A compared run keeps the original placement |
+| persistence | unaffected. The draw has no stored state |
+
+## 315. A load does not call a good save corrupt when the game files failed (issue 722)
+
+**Original.** A save the game cannot read is reported as damaged. The original does not continue after a missing set file and then blame the save.
+
+**Port.** A set file that does not read is recorded once, with its name, on the load that is in progress. A later load that ends in an error of the program uses `E_TYPE`. The errors are `NullReferenceException`, `InvalidOperationException`, `InvalidCastException`, `IndexOutOfRangeException`, `NotSupportedException`, `ArgumentException` and a conversion whose code is `E_TYPE`, including when one of those is an inner exception. When a set file was recorded, the message names those files and says the save was not read. It does not say the save is corrupt. The same words are used on the desktop. Damage of the file being read, and a missing key in that file, stay `E_CORRUPT`.
+
+| layer | handling |
+|---|---|
+| product tests | `GameContentStartTests.AGoodSaveWithAMissingHeroSetIsNotCalledCorrupt` |
+| oracle, scenarios, frames | unaffected |
+| persistence | a good save is left as it is. The message names the game file that did not read |
+
+## 317. The import screen says what is wrong and shows its whole text (issue 722)
+
+**Original.** The original has no import screen.
+
+**Port.** After damage the title is "Add the game files again" and the first line is "The game files on this device are damaged or incomplete. Your saved games are kept." The message at a failed start ends with "Open OpenAoW again to add the game files again. Your saved games are kept." A picked copy whose `Release.hss` the reader calls damaged says "This copy of the game is damaged. Download or copy it again." An install name that differs only by letter case is written to the log and is not shown. The iOS import screen puts the labels in a scroll view. After layout each label takes the screen width, up to 560 points, so the last paragraph gets a height and the player can scroll to it. The Android screen already scrolls.
+
+| layer | handling |
+|---|---|
+| product tests | `GameContentStartTests.APartialZipLeavesThePresentCopy`, `AZipWithACutReleaseLeavesThePresentCopy`, `AMissingFileOfEachClassRefusesTheStartAndNamesItself` and `MobileImportTests.AnUnreadableReleaseFileIsRefused`. The iOS project is not in the solution, so the scroll is not in this run |
 | oracle, scenarios, frames | unaffected |
 | persistence | unaffected |

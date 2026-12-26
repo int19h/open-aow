@@ -77,6 +77,12 @@ public sealed class ImageLibraryManager : Component
             }
         }
 
+        string directory = Files.CurrentDirectory;
+        if (!Files.SetCurrentDirectory(path))
+        {
+            return;
+        }
+
         DiskList.Clear();
         SearchPath = UpperCase(path);
         if (SearchPath[^1] != 92)
@@ -84,10 +90,11 @@ public sealed class ImageLibraryManager : Component
             SearchPath += "\\";
         }
 
-        string directory = Files.CurrentDirectory;
-        _ = Files.SetCurrentDirectory(path);
         SearchDirectory("");
-        _ = Files.SetCurrentDirectory(directory);
+        if (!Files.SetCurrentDirectory(directory))
+        {
+            SearchPath = UpperCase(Files.CurrentDirectory);
+        }
     }
 
     // ImageLib.pas:8331

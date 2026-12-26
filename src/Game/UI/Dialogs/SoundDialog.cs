@@ -136,7 +136,10 @@ public sealed partial class SoundDialog(UIContext ui) : UIModule(ui)
     {
         SongList.Items.Clear();
         _songFiles.Clear();
-        _ = Files.SetCurrentDirectory($"{UI.Engine.StartupDirectory}\\Songs");
+        if (!Files.SetCurrentDirectory($"{UI.Engine.StartupDirectory}\\Songs"))
+        {
+            return;
+        }
         string directory = Files.CurrentDirectory;
         if (Copy(directory, index: directory.Length, count: 1) == "\\")
         {

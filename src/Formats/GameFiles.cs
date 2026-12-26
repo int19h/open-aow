@@ -94,6 +94,7 @@ public static class GameFiles
 
     public static ImportResult Import(byte[] file, FileProfile profile, string kind, string? fileName = null, FormatLimits? limits = null)
     {
+        _ = UnitAssembly.EnsureLoaded();
         if (!profile.Kinds.Contains(kind))
         {
             throw new ConversionException(new FormatDiagnostic(Codes.Kind, Message: $"Profile {profile.Name} does not hold kind {kind}.") { File = fileName, Profile = profile.Name });
@@ -151,6 +152,7 @@ public static class GameFiles
     /// <summary>Imports an image the engine wrote, in the profile's game container.</summary>
     public static ImportResult ImportImage(byte[] image, FileProfile profile, string kind, string? fileName = null, FormatLimits? limits = null)
     {
+        _ = UnitAssembly.EnsureLoaded();
         if (!profile.Kinds.Contains(kind))
         {
             throw new ConversionException(new FormatDiagnostic(Codes.Kind, Message: $"Profile {profile.Name} does not hold kind {kind}.") { File = fileName, Profile = profile.Name });

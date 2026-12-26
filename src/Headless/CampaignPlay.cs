@@ -54,7 +54,10 @@ internal static class CampaignPlay
 
         campaign.TransferSettings.AutoSelect();
         campaign.StartScenario(offer.Index, progress: null);
-        _ = RtlHost.Files.SetCurrentDirectory(directory);
+        if (!RtlHost.Files.SetCurrentDirectory(directory))
+        {
+            throw new InvalidDataException("The campaign folder did not open.");
+        }
         engine.LoadHsm(FileBoundary.ReadName(offer.FileName), edit: false, progress: null, profile: GameProfile.WorldMap, dropped: dropped);
         // A refused load leaves no strategic map. SetupScenario reads that map, so the host stops here.
         if (engine.HexSpriteMap is not StrategicMap)

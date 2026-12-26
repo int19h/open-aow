@@ -1096,11 +1096,12 @@ public sealed partial class FileDialogWindow(UIContext ui) : UIModule(ui)
     // AoWFileDialog.pas:462
     public void FileDialogShow()
     {
+        bool opened = false;
         switch (Mode)
         {
             case 0:
-                _ = RtlHost.Files.SetCurrentDirectory(Directory);
-                string fileName = ExtractFileName(LastFileName);
+                opened = OpenAskedFolder(Directory);
+                string fileName = opened ? ExtractFileName(LastFileName) : "";
                 SaveFileNameEdit.Text = fileName;
                 FileNameEdit.Text = SaveFileNameEdit.Text;
                 string selectAFileToLoad = UI.Engine.TranslateResourceString(s_selectFileToLoadText);
@@ -1112,11 +1113,11 @@ public sealed partial class FileDialogWindow(UIContext ui) : UIModule(ui)
                 NewPanel.Visible = false;
                 break;
             case 1:
-                _ = RtlHost.Files.SetCurrentDirectory(Directory);
-                string fileName2 = ExtractFileName(LastFileName);
+                opened = OpenAskedFolder(Directory);
+                string fileName2 = opened ? ExtractFileName(LastFileName) : "";
                 DocumentKind kind = UI.Engine.Campaign is not null ? DocumentKind.CampaignSave : DocumentKind.Save;
                 SaveFileNameEdit.Text = SaveBaseName(fileName2, kind: kind, fromFile: true);
-                if (!IsEmpty(SaveFileNameEdit.Text))
+                if (opened && !IsEmpty(SaveFileNameEdit.Text))
                 {
                     // The default name shows the file the save writes (own-formats.md 4.2).
                     // A stored name the host refuses stays unexpanded.
@@ -1152,7 +1153,11 @@ public sealed partial class FileDialogWindow(UIContext ui) : UIModule(ui)
                     FileNameEdit.Text = "";
                 }
 
-                _ = RtlHost.Files.SetCurrentDirectory($"{UI.Engine.StartupDirectory}Scenario\\Custom\\");
+                opened = RtlHost.Files.SetCurrentDirectory($"{UI.Engine.StartupDirectory}Scenario\\Custom\\");
+                if (!opened)
+                {
+                    FileNameEdit.Text = "";
+                }
                 string selectAMap = UI.Engine.TranslateResourceString(s_selectMapText);
                 UI.FileDialogWindow.TitleLabel.Text = selectAMap;
                 string select = UI.Engine.TranslateResourceString(s_selectText);
@@ -1164,7 +1169,14 @@ public sealed partial class FileDialogWindow(UIContext ui) : UIModule(ui)
                 break;
         }
 
-        UI.FileDialogWindow.FindDrives();
+        if (opened)
+        {
+            UI.FileDialogWindow.FindDrives();
+        }
+        else
+        {
+            ShowClosedFolder();
+        }
     }
 
     // AoWFileDialog.pas:502
@@ -1632,13 +1644,67 @@ public sealed partial class FileDialogWindow(UIContext ui) : UIModule(ui)
         dialog._saveEvent = eventValue;
         dialog.Mode = 1;
         dialog.Window.Visible = true;
-        if (!IsEmpty(eventValue.Directory))
+        if (!IsEmpty(eventValue.Directory) && !OpenAskedFolder(eventValue.Directory))
         {
-            _ = RtlHost.Files.SetCurrentDirectory(eventValue.Directory);
+            dialog.SaveFileNameEdit.Text = "";
+            dialog.TitleLabel.Text = eventValue.Title;
+            dialog.ShowClosedFolder();
+            return;
         }
 
         dialog.SaveFileNameEdit.Text = eventValue.DefaultName;
         dialog.TitleLabel.Text = eventValue.Title;
         dialog.FindFiles();
+    }
+
+    // Save, EmailIn and EmailOut are created the first time a dialog asks for them. The name is
+    // offered only after that folder has opened.
+    internal static bool OpenAskedFolder(string directory)
+    {
+        if (IsPlayerFolder(directory) && !RtlHost.Files.DirectoryExists(directory))
+        {
+            _ = RtlHost.Files.CreateDirectory(directory);
+        }
+
+        return RtlHost.Files.SetCurrentDirectory(directory);
+    }
+
+    // A folder that did not open keeps no names from the directory that was current.
+    internal void ShowClosedFolder()
+    {
+        for (int i = 0, last = DateList.Items.Count - 1; i <= last; i++)
+        {
+            if (DateList.Items.Objects[i] != null)
+            {
+                (DateList.Items.Objects[i] as IDisposable)?.Dispose();
+            }
+        }
+
+        Directories.Clear();
+        Files.Clear();
+        ScenarioPlayersLabel.Text = "";
+        ScenarioSizeLabel.Text = "";
+        ScenarioTownsLabel.Text = "";
+        SavedPlayersLabel.Text = "";
+        SavedSizeLabel.Text = "";
+        SavedTownsLabel.Text = "";
+        SavedTurnsLabel.Text = "";
+        RestoreStatStrips();
+        FileList.Selected = -1;
+        SaveList.Selected = -1;
+        DateList.Selected = -1;
+        FileList.ListOffset = 0;
+        SaveList.ListOffset = 0;
+        DateList.ListOffset = 0;
+        PathEdit.Text = "";
+        SaveFileNameEdit.Text = "";
+        FileNameEdit.Text = "";
+        ShowListedFiles();
+    }
+
+    private static bool IsPlayerFolder(string directory)
+    {
+        string name = ExtractFileName(directory.TrimEnd('\\'));
+        return CompareText(name, "Save") == 0 || CompareText(name, "EmailIn") == 0 || CompareText(name, "EmailOut") == 0;
     }
 }

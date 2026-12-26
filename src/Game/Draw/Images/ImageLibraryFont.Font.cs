@@ -77,7 +77,7 @@ public sealed partial class ImageLibraryFont
         char glyph = Cp1252.Char((byte)code);
         int point = glyph;
         string mark = glyph is >= ' ' and <= '~' and not '\'' and not '"' ? $" '{glyph}'" : "";
-        string label = FileName.Length == 0 ? nameof(ImageLibraryFont) : Path.GetFileName(FileName);
+        string label = FileName.Length == 0 ? nameof(ImageLibraryFont) : DelphiPaths.ExtractFileName(FileName);
         HostLog.Warning(RtlHost.Logger, text: string.Create(CultureInfo.InvariantCulture, handler: $"{label} has no glyph for U+{point:X4}{mark} (code {code}) in \"{Sample(text)}\"."));
     }
 

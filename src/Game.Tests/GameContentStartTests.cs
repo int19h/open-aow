@@ -1,0 +1,410 @@
+using System.Diagnostics;
+using System.IO.Compression;
+using Aow.Formats;
+using Aow.Formats.Json;
+using Aow.Formats.Tree;
+using Aow.Game.Audio;
+using Aow.Game.Combat;
+using Aow.Game.Draw.Images;
+using Aow.Game.Saves;
+using Aow.Game.Session;
+using Aow.Game.World.Map;
+using Aow.Platform;
+using Aow.Platform.Import;
+using Aow.Rtl.Localize;
+
+namespace Aow.Game.Tests;
+
+/// <summary>
+/// A copy of the installed game with one file missing or cut, and a save loaded after the hero
+/// set failed to read. The cases skip when the installed game is absent.
+/// </summary>
+[Collection("Engine")]
+[EngineState]
+public sealed class GameContentStartTests
+{
+    [Fact]
+    public void TheStartListCoversWhatTheTitleOpens()
+    {
+        foreach (string name in InstalledWindowGate.MainFormStartupFiles)
+        {
+            Assert.Contains(GameContent.Required, required => required.Equals(name, comparisonType: StringComparison.OrdinalIgnoreCase));
+        }
+    }
+
+    [SkippableFact]
+    public void AMissingFileOfEachClassRefusesTheStartAndNamesItself()
+    {
+        SkipWithoutGame();
+        using CopyHold copy = CopyHold.Create();
+        AssertMissing(copy, relative: "Release/HERORES.PFS");
+        AssertMissing(copy, relative: "Images/General.ilb");
+        AssertMissing(copy, relative: "Dict/ResStr.mld");
+        AssertMissing(copy, relative: "Release/Release.hss");
+    }
+
+    [SkippableFact]
+    public void ACutFileKeepsTheStartExceptForRelease()
+    {
+        SkipWithoutGame();
+        using CopyHold copy = CopyHold.Create();
+        Cut(copy, relative: "Release/Ability.pfs");
+        Assert.True(GameDataImporter.CanStart(copy.Folder));
+        Restore(copy, relative: "Release/Ability.pfs");
+
+        Cut(copy, relative: "Images/General.ilb");
+        Assert.True(GameDataImporter.CanStart(copy.Folder));
+        Restore(copy, relative: "Images/General.ilb");
+
+        Cut(copy, relative: "Dict/ResStr.mld");
+        Assert.True(GameDataImporter.CanStart(copy.Folder));
+        Restore(copy, relative: "Dict/ResStr.mld");
+
+        Cut(copy, relative: "Release/Release.hss");
+        WarningLogger logs = new();
+        using IDisposable scope = logs.Isolate();
+        Assert.False(GameDataImporter.CanStart(copy.Folder));
+        Assert.Equal(ImportScreenText.DamagedCopy, GameDataImporter.LastRefusal);
+        Assert.Contains(logs.Texts, text => text.Contains("Release.hss was refused", comparisonType: StringComparison.Ordinal));
+    }
+
+    [SkippableFact]
+    public void APartialZipLeavesThePresentCopy()
+    {
+        SkipWithoutGame();
+        using CopyHold copy = CopyHold.Create();
+        string kept = Path.Combine(copy.Folder, "Images", "General.ilb");
+        long length = new FileInfo(kept).Length;
+        using MemoryStream zip = ZipOf(copy.Folder, include: relative => relative.StartsWith("Release/", comparisonType: StringComparison.OrdinalIgnoreCase) || relative.StartsWith("Scenario/", comparisonType: StringComparison.OrdinalIgnoreCase));
+        GameImportException error = Assert.Throws<GameImportException>(() => GameDataImporter.Import(zip, folder: copy.Folder));
+        Assert.Equal(ImportScreenText.Incomplete, error.Message);
+        Assert.Equal(length, new FileInfo(kept).Length);
+        Assert.True(GameDataImporter.CanStart(copy.Folder));
+    }
+
+    [SkippableFact]
+    public void AZipWithACutReleaseLeavesThePresentCopy()
+    {
+        SkipWithoutGame();
+        using CopyHold copy = CopyHold.Create();
+        string release = Path.Combine(copy.Folder, "Release", "Release.hss");
+        byte[] kept = File.ReadAllBytes(release);
+        using MemoryStream zip = ZipOf(copy.Folder, include: relative => true, cutRelease: true);
+        GameImportException error = Assert.Throws<GameImportException>(() => GameDataImporter.Import(zip, folder: copy.Folder));
+        Assert.Equal(ImportScreenText.DamagedCopy, error.Message);
+        Assert.Equal(kept, File.ReadAllBytes(release));
+    }
+
+    [SkippableFact]
+    public async Task AFreshProcessReadsTheRealReleaseFile()
+    {
+        SkipWithoutGame();
+        using CopyHold copy = CopyHold.Create();
+        string zipPath = Path.Combine(copy.Root, "game.zip");
+        using (FileStream file = File.Create(zipPath))
+        {
+            using ZipArchive zip = new(file, mode: ZipArchiveMode.Create);
+            foreach (string relative in CopiedNames())
+            {
+                string source = Path.Combine(copy.Folder, relative.Replace('/', Path.DirectorySeparatorChar));
+                ZipArchiveEntry entry = zip.CreateEntry(relative);
+                using Stream written = entry.Open();
+                using FileStream read = File.OpenRead(source);
+                read.CopyTo(written);
+            }
+        }
+
+        string dll = typeof(GameContentStartTests).Assembly.Location;
+        ProcessStartInfo start = new()
+        {
+            FileName = "dotnet",
+            CreateNoWindow = true,
+            UseShellExecute = false,
+            RedirectStandardOutput = true,
+            RedirectStandardError = true,
+        };
+        start.ArgumentList.Add("exec");
+        start.ArgumentList.Add(dll);
+        start.ArgumentList.Add("--release-probe");
+        start.ArgumentList.Add(copy.Folder);
+        start.ArgumentList.Add(zipPath);
+        using Process process = Process.Start(start) ?? throw new InvalidOperationException("dotnet did not start.");
+        Task<string> outputTask = process.StandardOutput.ReadToEndAsync();
+        Task<string> errorTask = process.StandardError.ReadToEndAsync();
+        if (!process.WaitForExit(milliseconds: 180_000))
+        {
+            process.Kill(entireProcessTree: true);
+            throw new InvalidOperationException("The release probe did not finish.");
+        }
+
+        string output = await outputTask;
+        string errorOutput = await errorTask;
+
+        Assert.True(process.ExitCode == 0, userMessage: output + errorOutput);
+        Assert.Contains("RELEASE_READ=ok", output, comparisonType: StringComparison.Ordinal);
+        Assert.Contains("CAN_START=true", output, comparisonType: StringComparison.Ordinal);
+        Assert.Contains("IMPORT=ok", output, comparisonType: StringComparison.Ordinal);
+    }
+
+    [SkippableFact]
+    public void AGoodSaveWithAMissingHeroSetIsNotCalledCorrupt()
+    {
+        SkipWithoutGame();
+        string? save = TestData.Save(TestData.PlayedSaveName);
+        Skip.If(save is null || !File.Exists(save), reason: TestData.MissingSaveMessage(TestData.PlayedSaveName) ?? "The played save is absent.");
+        using CopyHold copy = CopyHold.Create();
+        string heroes = Path.Combine(copy.Folder, "Release", "HERORES.PFS");
+        File.Delete(heroes);
+        string user = Path.Combine(copy.Root, "user");
+        string savedDirectory = Directory.GetCurrentDirectory();
+        IFileSystem savedFiles = RtlHost.Files;
+        string savedExe = LegacyApplication.Application.ExeName;
+        string savedImage = ImageLibraries.BaseImageLibraryPath;
+        string savedSound = AudioHost.BaseSoundEnginePath;
+        string savedLocalization = LocalizationRuntime.StartupDirectory;
+        StrategicMap? savedMap = EngineFixture.Engine.StrategicMap;
+        GamePack? savedPack = EngineFixture.Engine.GamePack;
+        CombatMap? savedCombat = EngineFixture.Engine.CombatMap;
+        Action<string> savedMessage = LegacyApplication.MessageHandler;
+        List<string> shown = [];
+        GameEngine? engine = null;
+        try
+        {
+            LegacyApplication.MessageHandler = shown.Add;
+            LayeredFileSystem layered = new(copy.Folder, userDirectory: user);
+            _ = layered.SetCurrentDirectory(copy.Folder);
+            RtlHost.Files = layered;
+            LegacyApplication.Application.ExeName = Path.Combine(copy.Folder, "AoW.exe");
+            Startup.InitializeAll();
+            engine = Startup.CreateEngine(PlayerInput.Unattended);
+            NullSoundSystem.Install();
+            CombatClasses.Register(engine);
+            engine.Registry.SetAutoSave(false);
+            engine.InitializeHexSpriteSet($"{engine.StartupDirectory}RELEASE\\RELEASE.HSS", progress: null);
+            string staged = InstalledSave.Stage(user);
+            FileLogRecord? previous = FileBoundary.LastFailure;
+            List<DroppedObject> dropped = [];
+            engine.LoadHsm(staged, edit: false, progress: null, profile: GameProfile.WorldMap, dropped: dropped);
+            string text = FileBoundary.LastFailure?.ToString() ?? "";
+            Assert.False(ReferenceEquals(FileBoundary.LastFailure, previous), userMessage: text + " " + string.Join(" | ", values: shown));
+            Assert.DoesNotContain("E_CORRUPT", text, comparisonType: StringComparison.Ordinal);
+            Assert.DoesNotContain("corrupt", text, comparisonType: StringComparison.OrdinalIgnoreCase);
+            Assert.Contains("HERORES", text, comparisonType: StringComparison.OrdinalIgnoreCase);
+        }
+        finally
+        {
+            try
+            {
+                engine?.Dispose();
+            }
+            finally
+            {
+                Directory.SetCurrentDirectory(savedDirectory);
+                RtlHost.Files = savedFiles;
+                LegacyApplication.Application.ExeName = savedExe;
+                ImageLibraries.BaseImageLibraryPath = savedImage;
+                AudioHost.BaseSoundEnginePath = savedSound;
+                LocalizationRuntime.StartupDirectory = savedLocalization;
+                EngineFixture.Engine.StrategicMap = savedMap;
+                EngineFixture.Engine.GamePack = savedPack;
+                EngineFixture.Engine.CombatMap = savedCombat;
+                LegacyApplication.MessageHandler = savedMessage;
+            }
+        }
+    }
+
+    [SkippableFact]
+    public void TheCampaignMapListMatchesTheTwoCampaigns()
+    {
+        SkipWithoutGame();
+        string root = ConfiguredPaths.ConfiguredFullGameRoot ?? throw new InvalidOperationException("AOW_GAME_ROOT is not set.");
+        HashSet<string> named = [with(StringComparer.OrdinalIgnoreCase)];
+        foreach (string campaign in (string[])["Scenario/Campaign/Keepers.CAM", "Scenario/Campaign/Storm.CAM"])
+        {
+            string? located = GameContent.Located(root, relative: campaign);
+            Skip.If(located is null, reason: campaign + " is absent.");
+            if (located is null)
+            {
+                return;
+            }
+
+            foreach (string fileName in ScenarioFileNames(File.ReadAllBytes(located)))
+            {
+                _ = named.Add("Scenario/Campaign/" + fileName);
+            }
+        }
+
+        Assert.Equal(named.Count, GameContent.CampaignMaps.Count);
+        foreach (string relative in GameContent.CampaignMaps)
+        {
+            Assert.Contains(named, name => name.Equals(relative, comparisonType: StringComparison.OrdinalIgnoreCase));
+        }
+    }
+
+    [SkippableFact]
+    public void AMissingCampaignMapIsLoggedAndAZipWithoutItLeavesTheCopy()
+    {
+        SkipWithoutGame();
+        using CopyHold copy = CopyHold.Create();
+        const string relative = "Scenario/Campaign/Elf1.csm";
+        string? located = GameContent.Located(copy.Folder, relative: relative);
+        Assert.NotNull(located);
+        File.Delete(located);
+        WarningLogger logs = new();
+        using (IDisposable scope = logs.Isolate())
+        {
+            Assert.True(GameDataImporter.CanStart(copy.Folder));
+            Assert.Null(GameDataImporter.LastRefusal);
+            Assert.Contains(logs.Texts, text => text.Contains(relative, comparisonType: StringComparison.OrdinalIgnoreCase));
+        }
+
+        Restore(copy, relative: relative);
+        using MemoryStream zip = ZipOf(copy.Folder, include: name => !name.Equals(relative, comparisonType: StringComparison.OrdinalIgnoreCase));
+        GameImportException error = Assert.Throws<GameImportException>(() => GameDataImporter.Import(zip, folder: copy.Folder));
+        Assert.Equal(ImportScreenText.Incomplete, error.Message);
+        Assert.NotNull(GameContent.Located(copy.Folder, relative: relative));
+        Assert.True(GameDataImporter.CanStart(copy.Folder));
+    }
+
+    private static void SkipWithoutGame()
+    {
+        string? configured = ConfiguredPaths.ConfiguredFullGameRoot;
+        Skip.If(configured is null, reason: "AOW_GAME_ROOT is not set.");
+        Skip.If(configured is null || GameContent.Located(configured, relative: "Release/Release.hss") is null, reason: "The installed game has no Release.hss.");
+    }
+
+    private static void AssertMissing(CopyHold copy, string relative)
+    {
+        string path = Path.Combine(copy.Folder, relative.Replace('/', Path.DirectorySeparatorChar));
+        File.Delete(path);
+        WarningLogger logs = new();
+        using IDisposable scope = logs.Isolate();
+        Assert.False(GameDataImporter.CanStart(copy.Folder));
+        Assert.Equal(ImportScreenText.Incomplete, GameDataImporter.LastRefusal);
+        Assert.Contains(logs.Texts, text => text.Contains(relative, comparisonType: StringComparison.Ordinal));
+        Restore(copy, relative: relative);
+    }
+
+    private static void Cut(CopyHold copy, string relative)
+    {
+        string path = Path.Combine(copy.Folder, relative.Replace('/', Path.DirectorySeparatorChar));
+        File.WriteAllBytes(path, bytes: [1]);
+    }
+
+    private static void Restore(CopyHold copy, string relative)
+    {
+        string sourceRoot = ConfiguredPaths.ConfiguredFullGameRoot ?? throw new InvalidOperationException("AOW_GAME_ROOT is not set.");
+        string? source = GameContent.Located(sourceRoot, relative: relative);
+        Assert.NotNull(source);
+        string path = Path.Combine(copy.Folder, relative.Replace('/', Path.DirectorySeparatorChar));
+        File.Copy(source, destFileName: path, overwrite: true);
+    }
+
+    private static IEnumerable<string> CopiedNames() => GameContent.Required.Concat(GameContent.CampaignMaps);
+
+    private static List<string> ScenarioFileNames(byte[] file)
+    {
+        JsonObject document = GameFiles.Import(file, profile: GameProfile.Campaign.Profile, kind: "campaign").Document;
+        if (document["root"] is not JsonObject root || root["Scenarios"] is not JsonArray scenarios)
+        {
+            throw new InvalidOperationException("A campaign does not list its scenarios as an array.");
+        }
+
+        List<string> names = [];
+        foreach (JsonValue item in scenarios.Items)
+        {
+            // The document omits a file name at its empty default. That scenario names no map.
+            if (item is not JsonObject scenario)
+            {
+                throw new InvalidOperationException("A campaign scenario is not an object.");
+            }
+
+            if (scenario["FileName"] is null)
+            {
+                continue;
+            }
+
+            if (scenario["FileName"] is not JsonString fileName || fileName.Value.Length == 0)
+            {
+                throw new InvalidOperationException("A campaign scenario has no file name.");
+            }
+
+            names.Add(fileName.Value);
+        }
+
+        return names;
+    }
+
+    private static MemoryStream ZipOf(string folder, Func<string, bool> include, bool cutRelease = false)
+    {
+        MemoryStream stream = new();
+        using (ZipArchive zip = new(stream, mode: ZipArchiveMode.Create, leaveOpen: true))
+        {
+            foreach (string relative in CopiedNames())
+            {
+                if (!include(relative))
+                {
+                    continue;
+                }
+
+                byte[] body = relative.Equals("Release/Release.hss", comparisonType: StringComparison.OrdinalIgnoreCase) && cutRelease
+                    ? "release"u8.ToArray()
+                    : File.ReadAllBytes(Path.Combine(folder, relative.Replace('/', Path.DirectorySeparatorChar)));
+                using Stream entry = zip.CreateEntry(relative).Open();
+                entry.Write(body);
+            }
+        }
+
+        stream.Position = 0;
+        return stream;
+    }
+
+    private sealed class CopyHold : IDisposable
+    {
+        private CopyHold(string root, string folder)
+        {
+            Root = root;
+            Folder = folder;
+        }
+
+        public string Root { get; }
+
+        public string Folder { get; }
+
+        public static CopyHold Create()
+        {
+            string root = Directory.CreateTempSubdirectory("aow-g722-content-").FullName;
+            string folder = Path.Combine(root, "game");
+            string source = ConfiguredPaths.ConfiguredFullGameRoot ?? throw new InvalidOperationException("AOW_GAME_ROOT is not set.");
+            foreach (string relative in CopiedNames())
+            {
+                string? located = GameContent.Located(source, relative);
+                if (located is null)
+                {
+                    Directory.Delete(root, recursive: true);
+                    throw new InvalidOperationException($"The installed game has no {relative}.");
+                }
+
+                string target = Path.Combine(folder, relative.Replace('/', Path.DirectorySeparatorChar));
+                _ = Directory.CreateDirectory(Path.GetDirectoryName(target)!);
+                File.Copy(located, destFileName: target, overwrite: false);
+            }
+
+            return new CopyHold(root, folder);
+        }
+
+        public void Dispose()
+        {
+            if (Directory.Exists(Root))
+            {
+                Directory.Delete(Root, recursive: true);
+            }
+
+            string imported = Folder + ".probe-import";
+            if (Directory.Exists(imported))
+            {
+                Directory.Delete(imported, recursive: true);
+            }
+        }
+    }
+}

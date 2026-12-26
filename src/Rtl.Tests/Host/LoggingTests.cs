@@ -318,6 +318,36 @@ public sealed class LoggingTests
     }
 
     [Fact]
+    public void AConsoleThePlatformRefusesNamesTheStepAtWarning()
+    {
+        string root = TemporaryDirectory();
+        PropertyInfo? encoding = typeof(HostLogging).GetProperty("ConsoleEncodingForTests", bindingAttr: BindingFlags.Static | BindingFlags.NonPublic);
+        PropertyInfo? console = typeof(HostLogging).GetProperty("ConsoleProviderForTests", bindingAttr: BindingFlags.Static | BindingFlags.NonPublic);
+        Assert.NotNull(encoding);
+        Assert.NotNull(console);
+        try
+        {
+            encoding.SetValue(null, value: (Action)(() => throw new PlatformNotSupportedException("Operation is not supported on this platform.")));
+            console.SetValue(null, value: (Action)(() => throw new PlatformNotSupportedException("Operation is not supported on this platform.")));
+            using ILoggerFactory factory = HostLogging.Create(root, honorEnvironmentOverrides: false);
+            _ = factory;
+            string text = ReadLive(Path.Combine(root, "openaow.log"));
+            Assert.Contains("Warning OpenAoW.Startup: The console encoding was not set: Operation is not supported on this platform.", text, comparisonType: StringComparison.Ordinal);
+            Assert.Contains("Warning OpenAoW.Startup: The console log is unavailable: Operation is not supported on this platform.", text, comparisonType: StringComparison.Ordinal);
+            Assert.DoesNotContain("Error OpenAoW.Startup: Operation is not supported on this platform.", text, comparisonType: StringComparison.Ordinal);
+        }
+        finally
+        {
+            encoding?.SetValue(null, value: null);
+            console?.SetValue(null, value: null);
+            if (Directory.Exists(root))
+            {
+                Directory.Delete(root, recursive: true);
+            }
+        }
+    }
+
+    [Fact]
     public void ATotalLoggingFailureWritesTheReasonToStandardError()
     {
         string root = TemporaryDirectory();

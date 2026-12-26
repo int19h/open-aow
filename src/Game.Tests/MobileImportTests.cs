@@ -1,0 +1,414 @@
+using System.Diagnostics;
+using System.IO.Compression;
+using Aow.Formats;
+using Aow.Formats.Original;
+using Aow.Game.Saves;
+using Aow.Platform.Import;
+
+namespace Aow.Game.Tests;
+
+/// <summary>
+/// Issue 722. The start uses the importer's rule, and a Release.hss the reader cannot read is refused.
+/// On Windows the case check uses the WSL filesystem, because File.Exists there tells letter case
+/// apart and Win32 ignores MatchCasing. This host refuses fsutil file setCaseSensitiveInfo with
+/// access denied. On Linux a temporary directory tells letter case apart. On macOS the check mounts
+/// a case-sensitive APFS image, because the default disk does not tell letter case apart.
+/// </summary>
+public sealed class MobileImportTests : IDisposable
+{
+    private readonly string _root = Directory.CreateTempSubdirectory("aow-mobile-import-").FullName;
+    private readonly List<(string Mount, string? Image)> _caseMounts = [];
+
+    private string Game => Path.Combine(_root, "GameData");
+
+    private string Saves => Path.Combine(_root, "user", "Save", "keep.asg");
+
+    public void Dispose()
+    {
+        Directory.Delete(_root, recursive: true);
+        foreach ((string mount, string? image) in _caseMounts)
+        {
+            if (image is not null)
+            {
+                DetachImage(mount);
+            }
+
+            if (Directory.Exists(mount))
+            {
+                Directory.Delete(mount, recursive: true);
+            }
+
+            if (image is null)
+            {
+                continue;
+            }
+
+            if (Directory.Exists(image))
+            {
+                Directory.Delete(image, recursive: true);
+            }
+            else if (File.Exists(image))
+            {
+                File.Delete(image);
+            }
+        }
+    }
+
+    [Fact]
+    public void AHandBuiltReleaseFileReads()
+    {
+        FileProfile profile = FileProfile.Find("scenario-set") ?? throw new InvalidOperationException("The scenario-set profile is missing.");
+        _ = GameFiles.Import(ReleaseFile(), profile, kind: "scenario-set", fileName: "Release.hss");
+    }
+
+    [Fact]
+    public void AnUnreadableReleaseFileIsRefused()
+    {
+        PutSave();
+        using MemoryStream zip = Zip(("Release/Release.hss", "release"u8.ToArray()), ("Scenario/Custom/A.hsm", "map"u8.ToArray()));
+        _ = Assert.Throws<GameImportException>(() => GameDataImporter.Import(zip, folder: Game));
+        Assert.Equal("kept", File.ReadAllText(Saves));
+        Assert.False(Directory.Exists(Game));
+
+        using MemoryStream damaged = Zip(RequiredEntries("release"u8.ToArray()));
+        GameImportException refused = Assert.Throws<GameImportException>(() => GameDataImporter.Import(damaged, folder: Game));
+        Assert.Equal(ImportScreenText.DamagedCopy, refused.Message);
+        Assert.Equal("kept", File.ReadAllText(Saves));
+        Assert.False(Directory.Exists(Game));
+    }
+
+    [Fact]
+    public void AStartRefusesAReleaseFileTheReaderCannotRead()
+    {
+        PutNames(body: "release"u8.ToArray());
+        Assert.False(GameDataImporter.FindGame(Game));
+    }
+
+    [Fact]
+    public void AFailedStartOffersImportAgainAndAGoodCopyReplacesOnlyTheGame()
+    {
+        PutNames(body: ReleaseFile());
+        PutSave();
+        GameDataImporter.OfferAgain(Game);
+        Assert.False(GameDataImporter.FindGame(Game));
+        Assert.Equal("kept", File.ReadAllText(Saves));
+
+        using MemoryStream zip = Zip(RequiredEntries(ReleaseFile()));
+        GameDataImporter.Import(zip, folder: Game);
+        Assert.False(File.Exists(Game + ".reimport"));
+        Assert.True(GameDataImporter.FindGame(Game));
+        Assert.Equal("kept", File.ReadAllText(Saves));
+    }
+
+    [Fact]
+    public void ACancelledSecondImportLeavesTheSavesAndTheOffer()
+    {
+        PutNames(body: ReleaseFile());
+        PutSave();
+        GameDataImporter.OfferAgain(Game);
+        Assert.False(GameDataImporter.FindGame(Game));
+        Assert.True(File.Exists(Game + ".reimport"));
+        Assert.Equal("kept", File.ReadAllText(Saves));
+        Assert.True(File.Exists(Path.Combine(Game, "Release", "Release.hss")));
+    }
+
+    [Fact]
+    public void APlayerFileIsNotAFailureOfTheGameData()
+    {
+        PutSave();
+        string player = Path.Combine(_root, "user");
+        Assert.False(GameDataImporter.IsGameDataFailure(FileError(Saves, layer: "user"), playerFolder: player));
+        Assert.False(GameDataImporter.IsGameDataFailure(new InvalidOperationException("outer", innerException: FileError(Saves, layer: "user")), playerFolder: player));
+        Assert.False(GameDataImporter.IsGameDataFailure(new ConversionException(new FormatDiagnostic(Codes.Corrupt, Message: "refused") { File = Saves }), playerFolder: player));
+        Assert.False(GameDataImporter.IsGameDataFailure(FileError(Saves, layer: "root"), playerFolder: player));
+        Assert.False(GameDataImporter.IsGameDataFailure(new ConversionException(new FormatDiagnostic(Codes.Corrupt, Message: "refused") { File = @"EmailIn\egames.pfs" }), playerFolder: player));
+        Assert.False(GameDataImporter.IsGameDataFailure(new ConversionException(new FormatDiagnostic(Codes.Corrupt, Message: "refused") { File = @"game\User\list.ahl" }), playerFolder: player));
+    }
+
+    [Fact]
+    public void AFailureWithNoFileAsksForTheGameAgain()
+    {
+        string player = Path.Combine(_root, "user");
+        Assert.True(GameDataImporter.IsGameDataFailure(new ConversionException(new FormatDiagnostic(Codes.Corrupt, Message: "refused")), playerFolder: player));
+        Assert.True(GameDataImporter.IsGameDataFailure(new IOException("The disk is full."), playerFolder: player));
+        Assert.True(GameDataImporter.IsGameDataFailure(new InvalidDataException("Invalid MLD header"), playerFolder: player));
+        Assert.False(GameDataImporter.IsGameDataFailure(new OutOfMemoryException(), playerFolder: player));
+    }
+
+    [Fact]
+    public void AGameFileAndAnAmbiguousInstallAreFailuresOfTheGameData()
+    {
+        string player = Path.Combine(_root, "user");
+        string release = Path.Combine(Game, "Release", "Release.hss");
+        Assert.True(GameDataImporter.IsGameDataFailure(FileError(release, layer: "root"), playerFolder: player));
+        Assert.True(GameDataImporter.IsGameDataFailure(new ConversionException(new FormatDiagnostic(Codes.Corrupt, Message: "refused") { File = release }), playerFolder: player));
+        Assert.True(GameDataImporter.IsGameDataFailure(new IOException("Ambiguous install name: Release"), playerFolder: player));
+        Assert.True(GameDataImporter.IsGameDataFailure(new ConversionException(new FormatDiagnostic(Codes.Corrupt, Message: "refused") { File = @"RELEASE\Heroes.PFS" }), playerFolder: player));
+        Assert.True(GameDataImporter.IsGameDataFailure(new ConversionException(new FormatDiagnostic(Codes.Corrupt, Message: "refused") { File = @"Users\list.ahl" }), playerFolder: player));
+        Assert.True(GameDataImporter.IsGameDataFailure(new ConversionException(new FormatDiagnostic(Codes.Corrupt, Message: "refused") { File = @"Game\User.txt" }), playerFolder: player));
+    }
+
+    [Fact]
+    public void ThePhoneAsksOnceAndASecondStartPlays()
+    {
+        PutNames(body: ReleaseFile());
+        string player = Path.Combine(_root, "user");
+        Assert.Equal(MobileStart.Play, GameDataImporter.Next(Game, playerFolder: player));
+        GameDataImporter.OfferAgain(Game);
+        Assert.Equal(MobileStart.ImportAfterDamage, GameDataImporter.Next(Game, playerFolder: player));
+        Assert.False(File.Exists(Game + ".reimport"));
+        Assert.Equal(MobileStart.Play, GameDataImporter.Next(Game, playerFolder: player));
+    }
+
+    [Fact]
+    public void APlayerFileStopsAndAGameFileAsksAgain()
+    {
+        string player = Path.Combine(_root, "user");
+        Assert.Equal(MobileStart.Play, GameDataImporter.Next(Game, playerFolder: player, failure: new OutOfMemoryException()));
+        Assert.False(File.Exists(Game + ".reimport"));
+        Assert.Equal(MobileStart.Play, GameDataImporter.Next(Game, playerFolder: player, failure: FileError(Saves, layer: "user")));
+        Assert.False(File.Exists(Game + ".reimport"));
+        Assert.Equal(MobileStart.ImportDamaged, GameDataImporter.Next(Game, playerFolder: player, failure: new IOException("The disk is full.")));
+        Assert.True(File.Exists(Game + ".reimport"));
+        File.Delete(Game + ".reimport");
+        string release = Path.Combine(Game, "Release", "Release.hss");
+        Assert.Equal(MobileStart.ImportDamaged, GameDataImporter.Next(Game, playerFolder: player, failure: FileError(release, layer: "root")));
+        Assert.True(File.Exists(Game + ".reimport"));
+    }
+
+    [Fact]
+    public void AnEmptyFolderAsksAndAPartialCopySaysIncomplete()
+    {
+        string player = Path.Combine(_root, "user");
+        Assert.Equal(MobileStart.Import, GameDataImporter.Next(Path.Combine(_root, "absent"), playerFolder: player));
+        _ = Directory.CreateDirectory(Game);
+        Assert.Equal(MobileStart.ImportIncomplete, GameDataImporter.Next(Game, playerFolder: player));
+    }
+
+    [Fact]
+    public void TheImportOfferIsOneStart()
+    {
+        PutNames(body: ReleaseFile());
+        PutSave();
+        GameDataImporter.OfferAgain(Game);
+        Assert.True(GameDataImporter.TakeImportOffer(Game));
+        Assert.False(File.Exists(Game + ".reimport"));
+        Assert.True(GameDataImporter.FindGame(Game));
+        Assert.Equal("kept", File.ReadAllText(Saves));
+    }
+
+    [Fact]
+    public void AMixedCaseGameIsPresentForTheStart()
+    {
+        string folder = CaseSensitiveDirectory();
+        _ = Directory.CreateDirectory(Path.Combine(folder, "RELEASE"));
+        File.WriteAllBytes(Path.Combine(folder, "RELEASE", "release.HSS"), bytes: ReleaseFile());
+        _ = Directory.CreateDirectory(Path.Combine(folder, "Scenario", "Custom"));
+        WriteRequiredExceptRelease(folder, release: ReleaseFile());
+        Assert.False(File.Exists(Path.Combine(folder, "Release", "Release.hss")), userMessage: "The exact spelling exists, so this directory does not tell letter case apart.");
+        string? shipped = ConfiguredPaths.MissingShippedContent(folder);
+        if (OperatingSystem.IsWindows())
+        {
+            // Win32 matches names itself and ignores EnumerationOptions.MatchCasing.
+            Assert.False(GameDataImporter.FindGame(folder));
+            Assert.NotNull(shipped);
+        }
+        else
+        {
+            Assert.True(GameDataImporter.FindGame(folder));
+            Assert.NotNull(shipped);
+        }
+    }
+
+    private static GameFileErrorException FileError(string path, string layer)
+        => new(new FileLogRecord(path, layer: layer, report: new GameFileReport
+        {
+            Operation = "open",
+            Profile = GameProfile.WorldMap,
+            Error = new FormatDiagnostic(Codes.Corrupt, Message: "refused") { File = path },
+        }));
+
+    private void PutSave()
+    {
+        _ = Directory.CreateDirectory(Path.GetDirectoryName(Saves)!);
+        File.WriteAllText(Saves, contents: "kept");
+    }
+
+    private void PutNames(byte[] body)
+    {
+        foreach ((string name, byte[] content) in RequiredEntries(body))
+        {
+            string path = Path.Combine(Game, name.Replace('/', Path.DirectorySeparatorChar));
+            _ = Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+            File.WriteAllBytes(path, bytes: content);
+        }
+    }
+
+    // The other required names, in their own spelling. Release.hss stays the mixed-case file already written.
+    private static void WriteRequiredExceptRelease(string folder, byte[] release)
+    {
+        foreach ((string name, byte[] content) in RequiredEntries(release))
+        {
+            if (name.Equals("Release/Release.hss", comparisonType: StringComparison.OrdinalIgnoreCase))
+            {
+                continue;
+            }
+
+            string relative = name.StartsWith("Release/", comparisonType: StringComparison.OrdinalIgnoreCase)
+                ? Path.Combine("RELEASE", name["Release/".Length..].Replace('/', Path.DirectorySeparatorChar))
+                : name.Replace('/', Path.DirectorySeparatorChar);
+            string path = Path.Combine(folder, relative);
+            _ = Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+            File.WriteAllBytes(path, bytes: content);
+        }
+    }
+
+    // Release.hss is the given body. Every other name is one byte. The campaign maps are here because
+    // a successful import refuses a copy that lacks one of them.
+    internal static (string Name, byte[] Body)[] RequiredEntries(byte[] release)
+    {
+        byte[] one = [1];
+        return
+        [
+            .. GameContent.Required.Select(relative => (
+                Name: relative,
+                Body: relative.Equals("Release/Release.hss", comparisonType: StringComparison.OrdinalIgnoreCase) ? release : one)),
+            .. GameContent.CampaignMaps.Select(relative => (Name: relative, Body: one)),
+        ];
+    }
+
+    private string CaseSensitiveDirectory()
+    {
+        if (OperatingSystem.IsWindows())
+        {
+            return WindowsCaseDirectory();
+        }
+
+        if (OperatingSystem.IsMacOS())
+        {
+            return MacCaseDirectory();
+        }
+
+        string created = Directory.CreateTempSubdirectory("aow-case-").FullName;
+        _caseMounts.Add((created, null));
+        ProveCaseApart(created);
+        return created;
+    }
+
+    private string WindowsCaseDirectory()
+    {
+        string name = "aow-g722-" + Guid.NewGuid().ToString("N");
+        string linux = "/tmp/" + name;
+        string windows = RunTool(
+            fileName: "wsl.exe",
+            arguments: ["-e", "bash", "-lc", $"mkdir -p {linux} && wslpath -w {linux}"]);
+        _caseMounts.Add((windows, null));
+        ProveCaseApart(windows);
+        return windows;
+    }
+
+    private string MacCaseDirectory()
+    {
+        string name = "aow-g722-" + Guid.NewGuid().ToString("N");
+        string image = Path.Combine(Path.GetTempPath(), name + ".sparseimage");
+        string mount = Path.Combine(Path.GetTempPath(), name);
+        _ = Directory.CreateDirectory(mount);
+        _caseMounts.Add((mount, image));
+        _ = RunTool(
+            fileName: "/usr/bin/hdiutil",
+            arguments: ["create", "-size", "20m", "-fs", "Case-sensitive APFS", "-volname", name, "-type", "SPARSE", "-quiet", image]);
+        _ = RunTool(
+            fileName: "/usr/bin/hdiutil",
+            arguments: ["attach", image, "-nobrowse", "-mountpoint", mount]);
+        ProveCaseApart(mount);
+        return mount;
+    }
+
+    private static string RunTool(string fileName, IReadOnlyList<string> arguments)
+    {
+        ProcessStartInfo start = new()
+        {
+            FileName = fileName,
+            CreateNoWindow = true,
+            UseShellExecute = false,
+            RedirectStandardOutput = true,
+            RedirectStandardError = true,
+        };
+        foreach (string argument in arguments)
+        {
+            start.ArgumentList.Add(argument);
+        }
+
+        using Process process = Process.Start(start) ?? throw new InvalidOperationException($"{fileName} did not start.");
+        string output = process.StandardOutput.ReadToEnd();
+        string error = process.StandardError.ReadToEnd();
+        process.WaitForExit();
+        if (process.ExitCode != 0)
+        {
+            string detail = error.Length == 0 ? output : error;
+            throw new InvalidOperationException(detail.Length == 0 ? $"{fileName} failed." : detail.Trim());
+        }
+
+        return output.Trim();
+    }
+
+    private static void DetachImage(string mount)
+    {
+        ProcessStartInfo start = new()
+        {
+            FileName = "/usr/bin/hdiutil",
+            CreateNoWindow = true,
+            UseShellExecute = false,
+            RedirectStandardOutput = true,
+            RedirectStandardError = true,
+        };
+        start.ArgumentList.Add("detach");
+        start.ArgumentList.Add(mount);
+        start.ArgumentList.Add("-force");
+        using Process? process = Process.Start(start);
+        if (process is null)
+        {
+            return;
+        }
+
+        _ = process.StandardOutput.ReadToEnd();
+        _ = process.StandardError.ReadToEnd();
+        process.WaitForExit();
+    }
+
+    private static void ProveCaseApart(string directory)
+    {
+        string spelled = Path.Combine(directory, "Aa.txt");
+        File.WriteAllText(spelled, contents: "A");
+        Assert.False(File.Exists(Path.Combine(directory, "aa.txt")), userMessage: "The directory does not tell letter case apart.");
+        File.Delete(spelled);
+    }
+
+    // Header 52, one outer entry, an empty GamePack table, and the CRC-32 the reader checks.
+    internal static byte[] ReleaseFile()
+    {
+        byte[] file = new byte[60];
+        file[0] = 52;
+        file[4] = 4;
+        "HSS"u8.CopyTo(file.AsSpan(5, length: 3));
+        file[52] = 1;
+        System.Buffers.Binary.BinaryPrimitives.WriteUInt32LittleEndian(file.AsSpan(56), value: Crc32.Compute(file.AsSpan(0, length: 56)));
+        return file;
+    }
+
+    private static MemoryStream Zip(params (string Name, byte[] Body)[] files)
+    {
+        MemoryStream stream = new();
+        using (ZipArchive zip = new(stream, mode: ZipArchiveMode.Create, leaveOpen: true))
+        {
+            foreach ((string name, byte[] body) in files)
+            {
+                using Stream entry = zip.CreateEntry(name).Open();
+                entry.Write(body);
+            }
+        }
+
+        stream.Position = 0;
+        return stream;
+    }
+}
