@@ -91,6 +91,12 @@ public static class RecordCatalog
 
     internal static RecordTypeInfo? Find(string typeName)
     {
+        RecordTypeInfo? found = FindRegistered(typeName);
+        return found is not null || !UnitAssembly.EnsureLoaded() ? found : FindRegistered(typeName);
+    }
+
+    private static RecordTypeInfo? FindRegistered(string typeName)
+    {
         lock (s_gate)
         {
             RecordTypeInfo? found = Lookup(typeName);

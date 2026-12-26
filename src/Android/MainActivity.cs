@@ -26,7 +26,7 @@ public sealed class MainActivity : SDLActivity
     {
         // One game pixel for about one point, as on an iPhone: 3 on a phone with 440 pixels per inch, 2 on most tablets.
         int scale = Math.Max(1, (int)MathF.Round(Resources?.DisplayMetrics?.Density ?? 1));
-        if (!GameStart.Run(GameFolders.Root(this), scale))
+        if (!GameStart.Run(GameFolders.Root(this), scale: scale))
         {
             RunOnUiThread(() =>
             {

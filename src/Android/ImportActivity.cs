@@ -3,6 +3,10 @@ using Android.Content.PM;
 using Android.OS;
 using Android.Views;
 using Aow.Platform.Import;
+using Aow.Platform.Logging;
+using Aow.Rtl;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Win32.SafeHandles;
 using Color = Android.Graphics.Color;
 
@@ -30,6 +34,8 @@ public sealed class ImportActivity : Activity
 
     private readonly CancellationTokenSource _closed = new();
     private string _folder = "";
+    private MobileStart _mode = MobileStart.Import;
+    private ILoggerFactory? _logs;
     private TextView? _message;
     private ProgressBar? _progress;
     private Button? _choose;
@@ -40,37 +46,70 @@ public sealed class ImportActivity : Activity
         _folder = GameFolders.Game(GameFolders.Root(this));
         if (savedInstanceState is not null)
         {
+            _mode = (MobileStart)savedInstanceState.GetInt("import-mode", defaultValue: (int)MobileStart.Import);
+            OpenLog();
             SetContentView(CreateView());
             return;
         }
 
-        bool offered;
-        bool found;
+        OpenLog();
+        MobileStart next;
         lock (s_import)
         {
-            offered = GameDataImporter.TakeImportOffer(_folder);
-            found = !offered && GameDataImporter.FindGame(_folder);
+            next = GameDataImporter.Next(_folder, playerFolder: Path.Combine(GameFolders.Root(this), path2: "user"));
         }
 
-        if (found)
+        if (next == MobileStart.Play)
         {
             StartGame();
             return;
         }
 
+        _mode = next;
         SetContentView(CreateView());
     }
 
     protected override void OnSaveInstanceState(Bundle outState)
     {
         base.OnSaveInstanceState(outState);
-        outState.PutBoolean("import-open", true);
+        outState.PutBoolean("import-open", value: true);
+        outState.PutInt("import-mode", value: (int)_mode);
     }
 
     protected override void OnDestroy()
     {
         _closed.Cancel();
+        DisposeLog();
         base.OnDestroy();
+    }
+
+    private void OpenLog()
+    {
+        if (_logs is not null)
+        {
+            return;
+        }
+
+        string user = Path.Combine(GameFolders.Root(this), path2: "user");
+        _ = Directory.CreateDirectory(user);
+        _logs = HostLogging.Create(user);
+        RtlHost.LoggerFactory = _logs;
+    }
+
+    private void DisposeLog()
+    {
+        if (_logs is null)
+        {
+            return;
+        }
+
+        if (ReferenceEquals(RtlHost.LoggerFactory, _logs))
+        {
+            RtlHost.LoggerFactory = NullLoggerFactory.Instance;
+        }
+
+        _logs.Dispose();
+        _logs = null;
     }
 
     protected override void OnActivityResult(int requestCode, Result resultCode, Intent? data)
@@ -84,9 +123,10 @@ public sealed class ImportActivity : Activity
 
     private View CreateView()
     {
-        TextView title = new(this) { Text = ImportScreenText.Title, TextSize = 26 };
+        TextView title = new(this) { Text = ImportScreenText.TitleFor(_mode), TextSize = 26 };
         title.SetTextColor(Color.White);
-        TextView text = new(this) { Text = ImportScreenText.Explanation, TextSize = 16 };
+        TextView text = new(this) { Text = ImportScreenText.ExplanationFor(_mode, refusal: GameDataImporter.LastRefusal), TextSize = 16 };
+        text.SetSingleLine(false);
         _message = new TextView(this) { TextSize = 16, Visibility = ViewStates.Gone };
         _message.SetTextColor(Color.Orange);
         _progress = new ProgressBar(this, attrs: null, defStyleAttr: Android.Resource.Attribute.ProgressBarStyleHorizontal) { Max = ProgressSteps, Visibility = ViewStates.Gone };
@@ -205,6 +245,7 @@ public sealed class ImportActivity : Activity
 
     private void StartGame()
     {
+        DisposeLog();
         StartActivity(new Intent(this, type: typeof(MainActivity)));
         Finish();
     }

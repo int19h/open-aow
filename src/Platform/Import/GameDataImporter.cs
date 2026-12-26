@@ -2,6 +2,7 @@ using System.IO.Compression;
 using Aow.Formats;
 using Aow.Formats.Original;
 using Aow.Game.Saves;
+using Aow.Rtl;
 
 namespace Aow.Platform.Import;
 
@@ -20,6 +21,9 @@ public static class GameDataImporter
     private static readonly string[] s_programExtensions = [".exe", ".dll", ".dpl", ".cmd", ".bat"];
 
     private static readonly EnumerationOptions s_anyCase = new() { MatchCasing = MatchCasing.CaseInsensitive, MatchType = MatchType.Simple };
+
+    /// <summary>The sentence of the last start that refused the copy. A successful check clears it.</summary>
+    public static string? LastRefusal { get; private set; }
 
     /// <summary>True when the folder holds the files that the game cannot start without, in any letter case.</summary>
     public static bool HoldsGame(string folder)
@@ -57,8 +61,56 @@ public static class GameDataImporter
     /// </summary>
     public static bool CanStart(string folder)
     {
+        LastRefusal = null;
         string root = Path.TrimEndingDirectorySeparator(Path.GetFullPath(folder));
-        return !File.Exists(root + ReimportSuffix) && HoldsGame(root) && ReleaseReads(root);
+        if (File.Exists(root + ReimportSuffix))
+        {
+            return false;
+        }
+
+        IReadOnlyList<string> missing = GameContent.Missing(root);
+        if (missing.Count > 0)
+        {
+            LastRefusal = ImportScreenText.Incomplete;
+            HostLog.Error(RtlHost.Logger, text: "The copy of the game is not complete. Missing: " + string.Join(", ", values: missing));
+            return false;
+        }
+
+        return ReleaseReads(root);
+    }
+
+    /// <summary>
+    /// What the phone does next. A failure that names a player file, and an out of memory failure,
+    /// keep the plain stop. Every other failure asks for the game again. With no failure, a mark
+    /// opens the screen that says the files are damaged, a missing name says the copy is not
+    /// complete, and a folder with no game opens the ordinary screen.
+    /// </summary>
+    public static MobileStart Next(string gameFolder, string playerFolder, Exception? failure = null)
+    {
+        if (failure is not null)
+        {
+            if (!IsGameDataFailure(failure, playerFolder: playerFolder))
+            {
+                return MobileStart.Play;
+            }
+
+            try
+            {
+                OfferAgain(gameFolder);
+            }
+            catch (Exception write) when (write is IOException or UnauthorizedAccessException)
+            {
+                HostLog.HostError(RtlHost.Logger, error: write, location: "GameDataImporter.OfferAgain");
+            }
+
+            return MobileStart.ImportDamaged;
+        }
+
+        return TakeImportOffer(gameFolder)
+            ? MobileStart.ImportAfterDamage
+            : FindGame(gameFolder)
+                ? MobileStart.Play
+                : Directory.Exists(gameFolder) && LastRefusal is not null ? MobileStart.ImportIncomplete : MobileStart.Import;
     }
 
     /// <summary>
@@ -72,15 +124,62 @@ public static class GameDataImporter
     }
 
     /// <summary>
-    /// True when <paramref name="error"/> names a file in <paramref name="gameFolder"/>, or the
-    /// install names of that folder differ only by letter case. A file in the player folder is
-    /// left out. A failure that names no file is left out.
+    /// True when the next start asks for the game again. A file in <paramref name="playerFolder"/>,
+    /// a path that names Save, EmailIn, EmailOut or User, and an out of memory failure do not.
+    /// A failure that names no file does.
     /// </summary>
-    public static bool IsGameDataFailure(Exception error, string gameFolder)
+    public static bool IsGameDataFailure(Exception error, string playerFolder)
     {
         for (Exception? current = error; current is not null; current = current.InnerException)
         {
-            if (IsGameFile(current, gameFolder))
+            if (current is OutOfMemoryException || NamesPlayerFile(current, playerFolder))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    private static bool NamesPlayerFile(Exception error, string playerFolder)
+    {
+        if (error is GameFileErrorException fileError && string.Equals(fileError.Record.Layer, "user", comparisonType: StringComparison.Ordinal))
+        {
+            return true;
+        }
+
+        string? path = error switch
+        {
+            GameFileErrorException named => named.Record.Path,
+            ConversionException conversion => conversion.Diagnostic.File,
+            _ => null,
+        };
+        return path is { Length: > 0 } && (LiesUnder(path, folder: playerFolder) || HasPlayerSegment(path));
+    }
+
+    private static bool LiesUnder(string path, string folder)
+    {
+        if (folder.Length == 0)
+        {
+            return false;
+        }
+
+        char separator = Path.DirectorySeparatorChar;
+        string root = folder.TrimEnd(separator);
+        string candidate = path.Replace('\\', separator).Replace('/', separator);
+        StringComparison comparison = OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
+        return string.Equals(candidate, root, comparisonType: comparison)
+            || candidate.StartsWith(root + separator, comparisonType: comparison);
+    }
+
+    private static bool HasPlayerSegment(string path)
+    {
+        foreach (string part in path.Split(['\\', '/'], options: StringSplitOptions.RemoveEmptyEntries))
+        {
+            if (part.Equals("Save", comparisonType: StringComparison.OrdinalIgnoreCase)
+                || part.Equals("EmailIn", comparisonType: StringComparison.OrdinalIgnoreCase)
+                || part.Equals("EmailOut", comparisonType: StringComparison.OrdinalIgnoreCase)
+                || part.Equals("User", comparisonType: StringComparison.OrdinalIgnoreCase))
             {
                 return true;
             }
@@ -115,41 +214,6 @@ public static class GameDataImporter
         return true;
     }
 
-    // Two install names that differ only by letter case are a damaged copy of the game.
-    private static bool IsGameFile(Exception error, string gameFolder)
-        => (error is IOException io && io.Message.StartsWith("Ambiguous install name:", comparisonType: StringComparison.Ordinal))
-            || (error is GameFileErrorException fileError
-                && FileIsGameData(fileError.Record.Path, layer: fileError.Record.Layer, gameFolder))
-            || (error is ConversionException conversion
-                && conversion.Diagnostic.File is { Length: > 0 } file
-                && FileIsGameData(file, layer: "", gameFolder));
-
-    private static bool FileIsGameData(string path, string layer, string gameFolder)
-        => !string.Equals(layer, "user", comparisonType: StringComparison.Ordinal)
-            && (string.Equals(layer, "root", comparisonType: StringComparison.Ordinal)
-                || LiesInFolder(path, folder: gameFolder));
-
-    private static bool LiesInFolder(string path, string folder)
-    {
-        if (path.Length == 0 || folder.Length == 0)
-        {
-            return false;
-        }
-
-        try
-        {
-            string root = Path.TrimEndingDirectorySeparator(Path.GetFullPath(folder));
-            string candidate = Path.IsPathRooted(path) ? Path.GetFullPath(path) : path;
-            StringComparison comparison = OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
-            return string.Equals(candidate, root, comparisonType: comparison)
-                || candidate.StartsWith(root + Path.DirectorySeparatorChar, comparisonType: comparison);
-        }
-        catch (Exception error) when (error is ArgumentException or NotSupportedException or PathTooLongException or IOException)
-        {
-            return false;
-        }
-    }
-
     /// <summary>
     /// Unpacks the game from <paramref name="source"/> into <paramref name="folder"/>, which this creates or
     /// replaces. The folder appears only when every file is complete. Until then an earlier one stays as it is.
@@ -169,9 +233,11 @@ public static class GameDataImporter
                 Unpack(archive.Files, folder: unfinished, progress, cancellation);
             }
 
-            if (!HoldsGame(unfinished))
+            IReadOnlyList<string> missing = GameContent.Missing(unfinished);
+            if (missing.Count > 0)
             {
-                throw new GameImportException("The file holds only a part of Age of Wonders.");
+                HostLog.Error(RtlHost.Logger, text: "The copy of the game is not complete. Missing: " + string.Join(", ", values: missing));
+                throw new GameImportException(ImportScreenText.Incomplete);
             }
 
             RequireRelease(unfinished);
@@ -224,24 +290,47 @@ public static class GameDataImporter
         }
         catch (Exception error) when (error is GameImportException or IOException or UnauthorizedAccessException)
         {
+            LastRefusal = error is GameImportException import ? import.Message : ImportScreenText.DamagedCopy;
+            string detail = error.InnerException is { } inner ? " " + inner.GetType().Name + ": " + inner.Message : "";
+            HostLog.Error(RtlHost.Logger, text: "Release.hss was refused (" + error.GetType().Name + "): " + error.Message + detail);
             return false;
         }
     }
 
     private static void RequireRelease(string folder)
     {
-        string? path = ReleasePath(folder) ?? throw new GameImportException("The file holds only a part of Age of Wonders.");
-        FileProfile profile = FileProfile.Find("scenario-set") ?? throw new GameImportException("The game files cannot be read.");
+        if (GameContent.Missing(folder).Count > 0)
+        {
+            throw new GameImportException(ImportScreenText.Incomplete);
+        }
+
+        string? path = ReleasePath(folder) ?? throw new GameImportException(ImportScreenText.Incomplete);
+        FileProfile? profile = FileProfile.Find("scenario-set");
+        if (profile is null)
+        {
+            HostLog.Error(RtlHost.Logger, text: "Release.hss was not judged damaged (InvalidOperationException): The scenario-set profile is missing.");
+            return;
+        }
+
         try
         {
             byte[] file = File.ReadAllBytes(path);
             _ = GameFiles.Import(file, profile: profile, kind: "scenario-set", fileName: "Release.hss");
         }
-        catch (Exception error) when (error is ConversionException or IOException or UnauthorizedAccessException)
+        catch (Exception error) when (IsDamaged(error))
         {
-            throw new GameImportException("Release.hss cannot be read. The copy of the game is damaged.", innerException: error);
+            throw new GameImportException(ImportScreenText.DamagedCopy, innerException: error);
+        }
+        catch (Exception error)
+        {
+            HostLog.Error(RtlHost.Logger, text: "Release.hss was not judged damaged (" + error.GetType().Name + "): " + error.Message);
         }
     }
+
+    private static bool IsDamaged(Exception error)
+        => error is FileNotFoundException or DirectoryNotFoundException or EndOfStreamException
+            || (error is ConversionException conversion
+                && conversion.Diagnostic.Code is Codes.Truncated or Codes.Checksum or Codes.Corrupt or Codes.Compression or Codes.Layout);
 
     private static Archive Open(Stream source)
     {

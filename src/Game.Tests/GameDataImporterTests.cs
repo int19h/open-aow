@@ -13,14 +13,7 @@ public sealed class GameDataImporterTests : IDisposable
 
     private string Game => Path.Combine(_root, "GameData");
 
-    private static (string Name, byte[][] Parts)[] SmallGame { get; } =
-    [
-        ("Release\\Release.hss", [MobileImportTests.ReleaseFile()]),
-        ("Scenario\\Custom\\Oracle''s Eye.hsm", ["map"u8.ToArray()]),
-        ("Images\\Scenes\\Intro.avi", ["first "u8.ToArray(), "second "u8.ToArray(), "third"u8.ToArray()]),
-        ("AoW.exe", ["program"u8.ToArray()]),
-        ("Release\\Empty.pfs", [""u8.ToArray()]),
-    ];
+    private static (string Name, byte[][] Parts)[] SmallGame { get; } = BuildSmallGame();
 
     public void Dispose() => Directory.Delete(_root, recursive: true);
 
@@ -51,8 +44,9 @@ public sealed class GameDataImporterTests : IDisposable
         Assert.Equal("first second third", File.ReadAllText(Path.Combine(Game, "Images", "Scenes", "Intro.avi")));
         Assert.Empty(File.ReadAllBytes(Path.Combine(Game, "Release", "Empty.pfs")));
         Assert.False(File.Exists(Path.Combine(Game, "AoW.exe")));
-        Assert.Equal(new GameImportProgress(0, TotalBytes: 81), reports[0]);
-        Assert.Equal(new GameImportProgress(81, TotalBytes: 81), reports[^1]);
+        long total = PayloadBytes();
+        Assert.Equal(new GameImportProgress(0, TotalBytes: total), reports[0]);
+        Assert.Equal(new GameImportProgress(total, TotalBytes: total), reports[^1]);
         Assert.Equal([Game], Directory.GetFileSystemEntries(_root));
     }
 
@@ -96,15 +90,33 @@ public sealed class GameDataImporterTests : IDisposable
     {
         PutEarlierGame();
         char separator = folder.Contains('\\') ? '\\' : '/';
-        using MemoryStream zip = Zip(
+        List<(string Name, byte[] Body)> entries =
+        [
             ("__MACOSX/Age of Wonders/Release/._Release.hss", "attributes"u8.ToArray()),
             (folder + $"RELEASE{separator}release.HSS", MobileImportTests.ReleaseFile()),
             (folder + $"Scenario{separator}Custom{separator}A.hsm", "map"u8.ToArray()),
-            (folder + "Galaxy.DLL", "program"u8.ToArray()));
+            (folder + "Galaxy.DLL", "program"u8.ToArray()),
+        ];
+        foreach ((string name, byte[] body) in MobileImportTests.RequiredEntries(MobileImportTests.ReleaseFile()))
+        {
+            if (name.Equals("Release/Release.hss", comparisonType: StringComparison.OrdinalIgnoreCase))
+            {
+                continue;
+            }
+
+            entries.Add((folder + name.Replace('/', newChar: separator), body));
+        }
+
+        using MemoryStream zip = Zip([.. entries]);
         GameDataImporter.Import(zip, folder: Game);
 
         Assert.True(GameDataImporter.HoldsGame(Game));
-        Assert.Equal(["A.hsm", "release.HSS"], Directory.GetFiles(Game, searchPattern: "*", searchOption: SearchOption.AllDirectories).Select(Path.GetFileName).Order(StringComparer.Ordinal));
+        Assert.True(GameDataImporter.FindGame(Game));
+        string[] leaves = [.. Directory.GetFiles(Game, searchPattern: "*", searchOption: SearchOption.AllDirectories).Select(path => Path.GetFileName(path) ?? "")];
+        Assert.Contains("release.HSS", collection: leaves);
+        Assert.Contains("A.hsm", collection: leaves);
+        Assert.DoesNotContain("Galaxy.DLL", collection: leaves);
+        Assert.DoesNotContain(leaves, name => name.StartsWith("._", comparisonType: StringComparison.Ordinal));
         Assert.Equal([Game], Directory.GetFileSystemEntries(_root));
     }
 
@@ -198,17 +210,56 @@ public sealed class GameDataImporterTests : IDisposable
     [Fact]
     public void FoldersThatDifferOnlyInTheLetterCaseAreOne()
     {
-        using MemoryStream zip = Zip(
-            ("Game/Release/Release.hss", MobileImportTests.ReleaseFile()),
-            ("game/Scenario/Custom/A.hsm", "map"u8.ToArray()),
-            ("GAME/scenario/CUSTOM/B.hsm", "map"u8.ToArray()),
-            ("game/scenario/Other/C.hsm", "map"u8.ToArray()));
+        List<(string Name, byte[] Body)> entries = [];
+        foreach ((string name, byte[] body) in MobileImportTests.RequiredEntries(MobileImportTests.ReleaseFile()))
+        {
+            entries.Add(("Game/" + name, body));
+        }
+
+        entries.Add(("game/Scenario/Custom/A.hsm", "map"u8.ToArray()));
+        entries.Add(("GAME/scenario/CUSTOM/B.hsm", "map"u8.ToArray()));
+        entries.Add(("game/scenario/Other/C.hsm", "map"u8.ToArray()));
+        using MemoryStream zip = Zip([.. entries]);
         GameDataImporter.Import(zip, folder: Game);
-        Assert.Equal(["Release", "Scenario"], Names(Game));
-        Assert.Equal(["Custom", "Other"], Names(Path.Combine(Game, "Scenario")));
-        Assert.Equal(["A.hsm", "B.hsm"], Names(Path.Combine(Game, "Scenario", "Custom")));
+        Assert.Equal(["Dict", "Images", "Int", "Release", "Scenario"], Names(Game));
+        Assert.Equal(["Campaign", "Custom", "Other"], Names(Path.Combine(Game, "Scenario")));
+        Assert.Equal(["A.hsm", "B.hsm", "Tutorial.hsm"], Names(Path.Combine(Game, "Scenario", "Custom")));
 
         static IEnumerable<string?> Names(string folder) => Directory.GetFileSystemEntries(folder).Select(Path.GetFileName).Order(StringComparer.Ordinal);
+    }
+
+    private static (string Name, byte[][] Parts)[] BuildSmallGame()
+    {
+        List<(string Name, byte[][] Parts)> files = [];
+        foreach ((string name, byte[] body) in MobileImportTests.RequiredEntries(MobileImportTests.ReleaseFile()))
+        {
+            files.Add((name, [body]));
+        }
+
+        files.Add(("Scenario/Custom/Oracle''s Eye.hsm", ["map"u8.ToArray()]));
+        files.Add(("Images/Scenes/Intro.avi", ["first "u8.ToArray(), "second "u8.ToArray(), "third"u8.ToArray()]));
+        files.Add(("AoW.exe", ["program"u8.ToArray()]));
+        files.Add(("Release/Empty.pfs", [""u8.ToArray()]));
+        return [.. files];
+    }
+
+    private static long PayloadBytes()
+    {
+        long total = 0;
+        foreach ((string name, byte[][] parts) in SmallGame)
+        {
+            if (name.EndsWith(".exe", comparisonType: StringComparison.OrdinalIgnoreCase))
+            {
+                continue;
+            }
+
+            foreach (byte[] part in parts)
+            {
+                total += part.Length;
+            }
+        }
+
+        return total;
     }
 
     private void PutEarlierGame()

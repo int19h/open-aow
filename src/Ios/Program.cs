@@ -54,9 +54,10 @@ internal static unsafe class Program
         PlayerFolders.Prepare(playerDirectory, settingsDirectory, logger);
         try
         {
-            if (GameDataImporter.TakeImportOffer(gameRoot) || !GameDataImporter.FindGame(gameRoot))
+            MobileStart next = GameDataImporter.Next(gameRoot, playerFolder: playerDirectory);
+            if (next is MobileStart.Import or MobileStart.ImportAfterDamage or MobileStart.ImportIncomplete)
             {
-                ImportScreen.Run(gameRoot, log: error => HostLog.HostError(logger, error: error, location: "Ios.ImportScreen"));
+                ImportScreen.Run(gameRoot, log: error => HostLog.HostError(logger, error: error, location: "Ios.ImportScreen"), mode: next);
             }
 
             // One game pixel for one point: 3 on an iPhone 15 Pro, 2 on an iPad.
@@ -69,23 +70,13 @@ internal static unsafe class Program
         }
         catch (Exception error)
         {
-            if (GameDataImporter.IsGameDataFailure(error, gameRoot))
+            HostLog.HostError(logger, error: error, location: "Ios.RunGame");
+            if (GameDataImporter.Next(gameRoot, playerFolder: playerDirectory, failure: error) == MobileStart.ImportDamaged)
             {
-                try
-                {
-                    GameDataImporter.OfferAgain(gameRoot);
-                }
-                catch (Exception write) when (write is IOException or UnauthorizedAccessException)
-                {
-                    HostLog.HostError(logger, error: write, location: "Ios.OfferAgain");
-                }
-
-                HostLog.HostError(logger, error: error, location: "Ios.RunGame");
-                _ = SDL_ShowSimpleMessageBox(SDL.SDL_MessageBoxFlags.SDL_MESSAGEBOX_ERROR, title: "OpenAoW", message: $"The Age of Wonders game files cannot be read.\n\n{error.Message}\n\nThe next start asks for the game again. Your saved games are kept.", window: null);
+                _ = SDL_ShowSimpleMessageBox(SDL.SDL_MessageBoxFlags.SDL_MESSAGEBOX_ERROR, title: "OpenAoW", message: ImportScreenText.FailedStartMessage(), window: null);
                 return 1;
             }
 
-            HostLog.HostError(logger, error: error, location: "Ios.RunGame");
             _ = SDL_ShowSimpleMessageBox(SDL.SDL_MessageBoxFlags.SDL_MESSAGEBOX_ERROR, title: "OpenAoW", message: $"OpenAoW stopped.\n\n{error.Message}", window: null);
             return 1;
         }

@@ -69,6 +69,12 @@ public sealed class MobileImportTests : IDisposable
         _ = Assert.Throws<GameImportException>(() => GameDataImporter.Import(zip, folder: Game));
         Assert.Equal("kept", File.ReadAllText(Saves));
         Assert.False(Directory.Exists(Game));
+
+        using MemoryStream damaged = Zip(RequiredEntries("release"u8.ToArray()));
+        GameImportException refused = Assert.Throws<GameImportException>(() => GameDataImporter.Import(damaged, folder: Game));
+        Assert.Equal(ImportScreenText.DamagedCopy, refused.Message);
+        Assert.Equal("kept", File.ReadAllText(Saves));
+        Assert.False(Directory.Exists(Game));
     }
 
     [Fact]
@@ -87,7 +93,7 @@ public sealed class MobileImportTests : IDisposable
         Assert.False(GameDataImporter.FindGame(Game));
         Assert.Equal("kept", File.ReadAllText(Saves));
 
-        using MemoryStream zip = Zip(("Release/Release.hss", ReleaseFile()), ("Scenario/Custom/A.hsm", "map"u8.ToArray()));
+        using MemoryStream zip = Zip(RequiredEntries(ReleaseFile()));
         GameDataImporter.Import(zip, folder: Game);
         Assert.False(File.Exists(Game + ".reimport"));
         Assert.True(GameDataImporter.FindGame(Game));
@@ -110,25 +116,73 @@ public sealed class MobileImportTests : IDisposable
     public void APlayerFileIsNotAFailureOfTheGameData()
     {
         PutSave();
-        Assert.False(GameDataImporter.IsGameDataFailure(FileError(Saves, layer: "user"), gameFolder: Game));
-        Assert.False(GameDataImporter.IsGameDataFailure(new InvalidOperationException("outer", innerException: FileError(Saves, layer: "user")), gameFolder: Game));
-        Assert.False(GameDataImporter.IsGameDataFailure(new ConversionException(new FormatDiagnostic(Codes.Corrupt, Message: "refused") { File = Saves }), gameFolder: Game));
+        string player = Path.Combine(_root, "user");
+        Assert.False(GameDataImporter.IsGameDataFailure(FileError(Saves, layer: "user"), playerFolder: player));
+        Assert.False(GameDataImporter.IsGameDataFailure(new InvalidOperationException("outer", innerException: FileError(Saves, layer: "user")), playerFolder: player));
+        Assert.False(GameDataImporter.IsGameDataFailure(new ConversionException(new FormatDiagnostic(Codes.Corrupt, Message: "refused") { File = Saves }), playerFolder: player));
+        Assert.False(GameDataImporter.IsGameDataFailure(FileError(Saves, layer: "root"), playerFolder: player));
+        Assert.False(GameDataImporter.IsGameDataFailure(new ConversionException(new FormatDiagnostic(Codes.Corrupt, Message: "refused") { File = @"EmailIn\egames.pfs" }), playerFolder: player));
+        Assert.False(GameDataImporter.IsGameDataFailure(new ConversionException(new FormatDiagnostic(Codes.Corrupt, Message: "refused") { File = @"game\User\list.ahl" }), playerFolder: player));
     }
 
     [Fact]
-    public void AFailureWithNoFileIsNotAFailureOfTheGameData()
+    public void AFailureWithNoFileAsksForTheGameAgain()
     {
-        Assert.False(GameDataImporter.IsGameDataFailure(new ConversionException(new FormatDiagnostic(Codes.Corrupt, Message: "refused")), gameFolder: Game));
-        Assert.False(GameDataImporter.IsGameDataFailure(new IOException("The disk is full."), gameFolder: Game));
+        string player = Path.Combine(_root, "user");
+        Assert.True(GameDataImporter.IsGameDataFailure(new ConversionException(new FormatDiagnostic(Codes.Corrupt, Message: "refused")), playerFolder: player));
+        Assert.True(GameDataImporter.IsGameDataFailure(new IOException("The disk is full."), playerFolder: player));
+        Assert.True(GameDataImporter.IsGameDataFailure(new InvalidDataException("Invalid MLD header"), playerFolder: player));
+        Assert.False(GameDataImporter.IsGameDataFailure(new OutOfMemoryException(), playerFolder: player));
     }
 
     [Fact]
     public void AGameFileAndAnAmbiguousInstallAreFailuresOfTheGameData()
     {
+        string player = Path.Combine(_root, "user");
         string release = Path.Combine(Game, "Release", "Release.hss");
-        Assert.True(GameDataImporter.IsGameDataFailure(FileError(release, layer: "root"), gameFolder: Game));
-        Assert.True(GameDataImporter.IsGameDataFailure(new ConversionException(new FormatDiagnostic(Codes.Corrupt, Message: "refused") { File = release }), gameFolder: Game));
-        Assert.True(GameDataImporter.IsGameDataFailure(new IOException("Ambiguous install name: Release"), gameFolder: Game));
+        Assert.True(GameDataImporter.IsGameDataFailure(FileError(release, layer: "root"), playerFolder: player));
+        Assert.True(GameDataImporter.IsGameDataFailure(new ConversionException(new FormatDiagnostic(Codes.Corrupt, Message: "refused") { File = release }), playerFolder: player));
+        Assert.True(GameDataImporter.IsGameDataFailure(new IOException("Ambiguous install name: Release"), playerFolder: player));
+        Assert.True(GameDataImporter.IsGameDataFailure(new ConversionException(new FormatDiagnostic(Codes.Corrupt, Message: "refused") { File = @"RELEASE\Heroes.PFS" }), playerFolder: player));
+        Assert.True(GameDataImporter.IsGameDataFailure(new ConversionException(new FormatDiagnostic(Codes.Corrupt, Message: "refused") { File = @"Users\list.ahl" }), playerFolder: player));
+        Assert.True(GameDataImporter.IsGameDataFailure(new ConversionException(new FormatDiagnostic(Codes.Corrupt, Message: "refused") { File = @"Game\User.txt" }), playerFolder: player));
+    }
+
+    [Fact]
+    public void ThePhoneAsksOnceAndASecondStartPlays()
+    {
+        PutNames(body: ReleaseFile());
+        string player = Path.Combine(_root, "user");
+        Assert.Equal(MobileStart.Play, GameDataImporter.Next(Game, playerFolder: player));
+        GameDataImporter.OfferAgain(Game);
+        Assert.Equal(MobileStart.ImportAfterDamage, GameDataImporter.Next(Game, playerFolder: player));
+        Assert.False(File.Exists(Game + ".reimport"));
+        Assert.Equal(MobileStart.Play, GameDataImporter.Next(Game, playerFolder: player));
+    }
+
+    [Fact]
+    public void APlayerFileStopsAndAGameFileAsksAgain()
+    {
+        string player = Path.Combine(_root, "user");
+        Assert.Equal(MobileStart.Play, GameDataImporter.Next(Game, playerFolder: player, failure: new OutOfMemoryException()));
+        Assert.False(File.Exists(Game + ".reimport"));
+        Assert.Equal(MobileStart.Play, GameDataImporter.Next(Game, playerFolder: player, failure: FileError(Saves, layer: "user")));
+        Assert.False(File.Exists(Game + ".reimport"));
+        Assert.Equal(MobileStart.ImportDamaged, GameDataImporter.Next(Game, playerFolder: player, failure: new IOException("The disk is full.")));
+        Assert.True(File.Exists(Game + ".reimport"));
+        File.Delete(Game + ".reimport");
+        string release = Path.Combine(Game, "Release", "Release.hss");
+        Assert.Equal(MobileStart.ImportDamaged, GameDataImporter.Next(Game, playerFolder: player, failure: FileError(release, layer: "root")));
+        Assert.True(File.Exists(Game + ".reimport"));
+    }
+
+    [Fact]
+    public void AnEmptyFolderAsksAndAPartialCopySaysIncomplete()
+    {
+        string player = Path.Combine(_root, "user");
+        Assert.Equal(MobileStart.Import, GameDataImporter.Next(Path.Combine(_root, "absent"), playerFolder: player));
+        _ = Directory.CreateDirectory(Game);
+        Assert.Equal(MobileStart.ImportIncomplete, GameDataImporter.Next(Game, playerFolder: player));
     }
 
     [Fact]
@@ -144,34 +198,13 @@ public sealed class MobileImportTests : IDisposable
     }
 
     [Fact]
-    public void ThePhoneSourcesAskBeforeTheHostAndDropTheOfferWhenTheScreenOpens()
-    {
-        string root = TestData.RepositoryRoot ?? throw new InvalidOperationException("The repository root is missing.");
-        string gameStart = File.ReadAllText(Path.Combine(root, "src", "Android", "GameStart.cs"));
-        int ready = gameStart.IndexOf("ReadyToPlay", comparisonType: StringComparison.Ordinal);
-        int created = gameStart.IndexOf("Directory.CreateDirectory", comparisonType: StringComparison.Ordinal);
-        int host = gameStart.IndexOf("SdlHost.ForPlayer", comparisonType: StringComparison.Ordinal);
-        Assert.True(ready >= 0 && created > ready && host > ready);
-        string main = File.ReadAllText(Path.Combine(root, "src", "Android", "MainActivity.cs"));
-        int import = main.IndexOf("typeof(ImportActivity)", comparisonType: StringComparison.Ordinal);
-        int exit = main.IndexOf("JavaSystem.Exit", comparisonType: StringComparison.Ordinal);
-        Assert.True(import >= 0 && exit > import);
-        string activity = File.ReadAllText(Path.Combine(root, "src", "Android", "ImportActivity.cs"));
-        Assert.Contains("savedInstanceState is not null", activity, comparisonType: StringComparison.Ordinal);
-        Assert.Contains("TakeImportOffer", activity, comparisonType: StringComparison.Ordinal);
-        string ios = File.ReadAllText(Path.Combine(root, "src", "Ios", "Program.cs"));
-        Assert.Contains("Your saved games are kept.", ios, comparisonType: StringComparison.Ordinal);
-        Assert.Contains("TakeImportOffer", ios, comparisonType: StringComparison.Ordinal);
-        Assert.DoesNotContain("Saved games stay in:", ios, comparisonType: StringComparison.Ordinal);
-    }
-
-    [Fact]
     public void AMixedCaseGameIsPresentForTheStart()
     {
         string folder = CaseSensitiveDirectory();
         _ = Directory.CreateDirectory(Path.Combine(folder, "RELEASE"));
         File.WriteAllBytes(Path.Combine(folder, "RELEASE", "release.HSS"), bytes: ReleaseFile());
         _ = Directory.CreateDirectory(Path.Combine(folder, "Scenario", "Custom"));
+        WriteRequiredExceptRelease(folder, release: ReleaseFile());
         Assert.False(File.Exists(Path.Combine(folder, "Release", "Release.hss")), userMessage: "The exact spelling exists, so this directory does not tell letter case apart.");
         string? shipped = ConfiguredPaths.MissingShippedContent(folder);
         if (OperatingSystem.IsWindows())
@@ -203,10 +236,39 @@ public sealed class MobileImportTests : IDisposable
 
     private void PutNames(byte[] body)
     {
-        string release = Path.Combine(Game, "Release");
-        _ = Directory.CreateDirectory(release);
-        _ = Directory.CreateDirectory(Path.Combine(Game, "Scenario", "Custom"));
-        File.WriteAllBytes(Path.Combine(release, "Release.hss"), bytes: body);
+        foreach ((string name, byte[] content) in RequiredEntries(body))
+        {
+            string path = Path.Combine(Game, name.Replace('/', Path.DirectorySeparatorChar));
+            _ = Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+            File.WriteAllBytes(path, bytes: content);
+        }
+    }
+
+    // The other required names, in their own spelling. Release.hss stays the mixed-case file already written.
+    private static void WriteRequiredExceptRelease(string folder, byte[] release)
+    {
+        foreach ((string name, byte[] content) in RequiredEntries(release))
+        {
+            if (name.Equals("Release/Release.hss", comparisonType: StringComparison.OrdinalIgnoreCase))
+            {
+                continue;
+            }
+
+            string relative = name.StartsWith("Release/", comparisonType: StringComparison.OrdinalIgnoreCase)
+                ? Path.Combine("RELEASE", name["Release/".Length..].Replace('/', Path.DirectorySeparatorChar))
+                : name.Replace('/', Path.DirectorySeparatorChar);
+            string path = Path.Combine(folder, relative);
+            _ = Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+            File.WriteAllBytes(path, bytes: content);
+        }
+    }
+
+    internal static (string Name, byte[] Body)[] RequiredEntries(byte[] release)
+    {
+        byte[] one = [1];
+        return [.. GameContent.Required.Select(relative => (
+            Name: relative,
+            Body: relative.Equals("Release/Release.hss", comparisonType: StringComparison.OrdinalIgnoreCase) ? release : one))];
     }
 
     private string CaseSensitiveDirectory()

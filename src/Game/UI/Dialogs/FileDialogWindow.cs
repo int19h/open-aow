@@ -1669,6 +1669,8 @@ public sealed partial class FileDialogWindow(UIContext ui) : UIModule(ui)
         SaveList.ListOffset = 0;
         DateList.ListOffset = 0;
         PathEdit.Text = "";
+        SaveFileNameEdit.Text = "";
+        FileNameEdit.Text = "";
         ShowListedFiles();
     }
 

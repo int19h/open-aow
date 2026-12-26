@@ -138,9 +138,21 @@ public sealed class EmailTurnFolderTests : IDisposable
         Assert.True(fixture.Dialog.Files.Count > 0);
         MultiWindow multi = fixture.Ui.Add(new MultiWindow(fixture.Ui));
 
+        fixture.Dialog.SaveFileNameEdit.Text = "Old.asg";
+        fixture.Dialog.FileNameEdit.Text = "Old.asg";
+
         multi.LoadPBEMGameBtnClick();
 
         Assert.Equal("", fixture.Dialog.PathEdit.Text);
+        Assert.Equal("", fixture.Dialog.SaveFileNameEdit.Text);
+        Assert.Equal("", fixture.Dialog.FileNameEdit.Text);
+        Assert.Equal(0, fixture.Dialog.Files.Count);
+        Assert.Equal(0, fixture.Dialog.Directories.Count);
+        string directory = fixture.Dialog.Directory;
+        fixture.Dialog.Mode = 0;
+        fixture.Dialog.OpenbutClick();
+        Assert.Equal("", fixture.Dialog.SaveFileNameEdit.Text);
+        Assert.Equal(directory, fixture.Dialog.Directory);
         Assert.Equal(0, fixture.Dialog.Files.Count);
         Assert.Equal(0, fixture.Dialog.Directories.Count);
     }
@@ -182,6 +194,83 @@ public sealed class EmailTurnFolderTests : IDisposable
             EngineFixture.Engine.StartupDirectory = previousStartup;
             settings.Write(serialKey, value: previousSerial ?? "none");
             _ = RtlHost.Files.DeleteFile(fileName);
+        }
+    }
+
+    [Fact]
+    public void AChecksumMismatchNamesTheEmailIndexAndLeavesItUnloaded()
+    {
+        UseLayers();
+        string startup = GameStartup();
+        string previousStartup = EngineFixture.Engine.StartupDirectory;
+        const string serialKey = @"\Software\Triumph Studios\Age of Wonders\General\Serial number";
+        ISettingsStore settings = RtlHost.Settings ?? throw new InvalidOperationException("The settings store is missing.");
+        object? previousSerial = settings.Read(serialKey);
+        string fileName = startup + @"EmailIn\egames.pfs";
+        try
+        {
+            EngineFixture.Engine.StartupDirectory = startup;
+            Assert.True(RtlHost.Files.CreateDirectory(startup + @"EmailIn\"));
+            byte[] garbage = "not-an-email-index"u8.ToArray();
+            using (Stream created = RtlHost.Files.Open(fileName, mode: FileOpenMode.Create))
+            {
+                created.Write(garbage);
+            }
+
+            int crc = EngineServices.GetCrc32(garbage, size: garbage.Length);
+            EngineFixture.Engine.Registry.SetEmailGamesCrc(crc + 1);
+            using CollectingLoggerFactory logs = new();
+            using (RtlHost.IsolateLoggerFactory(logs))
+            {
+                EngineFixture.Engine.EmailGames.Load();
+                Assert.Equal(1, EngineFixture.Engine.EmailGames.CreateUniqueLocalId());
+                Assert.Contains(logs.Entries, entry => entry.Level == LogLevel.Warning && entry.Text.Contains("egames.pfs", comparisonType: StringComparison.Ordinal) && entry.Text.Contains("The checksum does not match.", comparisonType: StringComparison.Ordinal));
+            }
+        }
+        finally
+        {
+            EngineFixture.Engine.StartupDirectory = previousStartup;
+            settings.Write(serialKey, value: previousSerial ?? "none");
+            _ = RtlHost.Files.DeleteFile(fileName);
+        }
+    }
+
+    [Fact]
+    public void AnEmailIndexThatDoesNotOpenLeavesTheStartWithTheFileInTheLog()
+    {
+        UseLayers();
+        string startup = GameStartup();
+        string previousStartup = EngineFixture.Engine.StartupDirectory;
+        const string serialKey = @"\Software\Triumph Studios\Age of Wonders\General\Serial number";
+        ISettingsStore settings = RtlHost.Settings ?? throw new InvalidOperationException("The settings store is missing.");
+        object? previousSerial = settings.Read(serialKey);
+        string fileName = startup + @"EmailIn\egames.pfs";
+        IFileSystem layered = RtlHost.Files;
+        try
+        {
+            EngineFixture.Engine.StartupDirectory = startup;
+            Assert.True(layered.CreateDirectory(startup + @"EmailIn\"));
+            using (Stream created = layered.Open(fileName, mode: FileOpenMode.Create))
+            {
+                created.Write("not-an-email-index"u8);
+            }
+
+            RtlHost.Files = new EmailIndexRefusal(layered);
+            EngineFixture.Engine.Registry.SetEmailGamesCrc(0);
+            using CollectingLoggerFactory logs = new();
+            using (RtlHost.IsolateLoggerFactory(logs))
+            {
+                EngineFixture.Engine.EmailGames.Load();
+                Assert.Equal(1, EngineFixture.Engine.EmailGames.CreateUniqueLocalId());
+                Assert.Contains(logs.Entries, entry => entry.Level == LogLevel.Warning && entry.Text.Contains("egames.pfs", comparisonType: StringComparison.Ordinal) && entry.Text.Contains("Cannot open file", comparisonType: StringComparison.Ordinal));
+            }
+        }
+        finally
+        {
+            RtlHost.Files = layered;
+            EngineFixture.Engine.StartupDirectory = previousStartup;
+            settings.Write(serialKey, value: previousSerial ?? "none");
+            _ = layered.DeleteFile(fileName);
         }
     }
 
@@ -272,5 +361,13 @@ public sealed class EmailTurnFolderTests : IDisposable
             public void Log<TState>(LogLevel logLevel, EventId eventId, TState state, Exception? exception, Func<TState, Exception?, string> formatter)
                 => entries.Enqueue(new LogEntry(Level: logLevel, Text: formatter(state, exception)));
         }
+    }
+
+    private sealed class EmailIndexRefusal(IFileSystem inner) : DelegatingFileSystem(inner)
+    {
+        public override Stream Open(string path, FileOpenMode mode)
+            => path.Contains("egames.pfs", comparisonType: StringComparison.OrdinalIgnoreCase)
+                ? throw new IOException("The e-mail index cannot be opened.")
+                : base.Open(path, mode: mode);
     }
 }

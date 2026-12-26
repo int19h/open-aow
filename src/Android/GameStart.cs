@@ -18,15 +18,9 @@ internal static class GameStart
     public static bool Run(string root, int scale)
     {
         string game = GameFolders.Game(root);
-        string user = Path.Combine(root, "user");
-        if (!GameDataImporter.ReadyToPlay(game))
-        {
-            return false;
-        }
-
+        string user = Path.Combine(root, path2: "user");
         try
         {
-            _ = Directory.CreateDirectory(game);
             _ = Directory.CreateDirectory(user);
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException)
@@ -38,6 +32,21 @@ internal static class GameStart
         using ILoggerFactory loggerFactory = HostLogging.Create(user);
         GlobalExceptionHandlers.Install(loggerFactory);
         RtlHost.LoggerFactory = loggerFactory;
+        if (!GameDataImporter.ReadyToPlay(game))
+        {
+            return false;
+        }
+
+        try
+        {
+            _ = Directory.CreateDirectory(game);
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException)
+        {
+            ShowError($"The game folders cannot be created in {root}.\n\n{error.Message}");
+            return true;
+        }
+
         try
         {
             if (GateSwitches.CultureError("OpenAoW") is { } culture)
@@ -59,23 +68,13 @@ internal static class GameStart
         }
         catch (Exception error)
         {
-            if (GameDataImporter.IsGameDataFailure(error, game))
+            HostLog.HostError(loggerFactory.CreateLogger("OpenAoW"), error: error, location: "GameStart.Run");
+            if (GameDataImporter.Next(game, playerFolder: user, failure: error) == MobileStart.ImportDamaged)
             {
-                try
-                {
-                    GameDataImporter.OfferAgain(game);
-                }
-                catch (Exception write) when (write is IOException or UnauthorizedAccessException)
-                {
-                    HostLog.HostError(loggerFactory.CreateLogger("OpenAoW"), error: write, location: "GameStart.OfferAgain");
-                }
-
-                HostLog.HostError(loggerFactory.CreateLogger("OpenAoW"), error: error, location: "GameStart.Run");
-                ShowError($"The Age of Wonders game files cannot be read.\n\n{error.Message}\n\nThe next start asks for the game again. Saved games stay in:\n{user}");
+                ShowError(ImportScreenText.FailedStartMessage());
                 return true;
             }
 
-            HostLog.HostError(loggerFactory.CreateLogger("OpenAoW"), error: error, location: "GameStart.Run");
             ShowError($"OpenAoW stopped.\n\n{error.Message}\n\nThe log is in:\n{user}");
             return true;
         }

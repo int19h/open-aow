@@ -652,9 +652,7 @@ public static class FileBoundary
     /// </summary>
     public static void RecordLoadFailure(string fileName, GameProfile profile, string operation, Exception error)
     {
-        FormatDiagnostic diagnostic = error is ConversionException conversion
-            ? conversion.Diagnostic.File is { Length: > 0 } ? conversion.Diagnostic : conversion.Diagnostic with { File = fileName }
-            : new FormatDiagnostic(Codes.Corrupt, Message: $"{operation} did not read the file: {error.Message}") { File = fileName };
+        FormatDiagnostic diagnostic = GameBoundary.LoadDiagnostic(error, fileName, operation);
         Record(RtlHost.Files, fileName: fileName, report: new GameFileReport
         {
             Operation = operation,
@@ -676,11 +674,13 @@ public static class FileBoundary
     /// </summary>
     public static void RecordDropped(string fileName, GameProfile profile, string operation, DroppedObject dropped)
     {
-        FormatDiagnostic diagnostic = new(Codes.Corrupt, Message: $"{dropped.ClassName} at {dropped.Path}: {dropped.Message}")
-        {
-            File = fileName,
-            Path = dropped.Path,
-        };
+        FormatDiagnostic diagnostic = GameBoundary.IsProgramFailure(dropped.Error)
+            ? GameBoundary.LoadDiagnostic(dropped.Error, fileName, operation)
+            : new FormatDiagnostic(Codes.Corrupt, Message: $"{dropped.ClassName} at {dropped.Path}: {dropped.Message}")
+            {
+                File = fileName,
+                Path = dropped.Path,
+            };
         Record(RtlHost.Files, fileName: fileName, report: new GameFileReport
         {
             Operation = operation,
