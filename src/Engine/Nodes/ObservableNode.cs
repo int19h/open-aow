@@ -134,16 +134,15 @@ public class ObservableNode(CustomNode? owner) : CustomNode(owner)
     // The children changed as a whole: a batch ended or the list was compacted.
     private void EmitReset() => Emit(ObservableChange.Reset());
 
-    // A batch disposes by calling EndUpdate. KeepRaised tells Dispose to leave the count raised.
+    // A batch disposes by calling EndUpdate. KeepRaised clears the node, so Dispose leaves the count raised.
     // A default batch does nothing, so a conditional update is `using var batch = loading ? BeginUpdate() : default`.
     // Nested batches dispose from the inside out and the count reaches zero once.
     public struct UpdateBatch : IDisposable
     {
-        // Null in a default batch, and after Dispose.
+        // Null in a default batch, after Dispose, and after KeepRaised.
         private ObservableNode? _node;
         // The exception of a catch block that the batch runs in, 0 without one.
         private readonly nint _outerException;
-        private bool _keepRaised;
 
         internal UpdateBatch(ObservableNode node)
         {
@@ -152,17 +151,11 @@ public class ObservableNode(CustomNode? owner) : CustomNode(owner)
         }
 
         /// <summary>The count stays raised past this batch. Dispose leaves it raised. Another method ends the update, or it ends with the node.</summary>
-        public void KeepRaised() => _keepRaised = true;
+        public void KeepRaised() => _node = null;
 
         // The reaction to the end of a batch can throw. It does not hide the exception that ended the batch.
         public void Dispose()
         {
-            if (_keepRaised)
-            {
-                _node = null;
-                return;
-            }
-
             ObservableNode? node = _node;
             _node = null;
             nint exception = Marshal.GetExceptionPointers();

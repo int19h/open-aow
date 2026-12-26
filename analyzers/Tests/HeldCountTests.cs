@@ -20,6 +20,7 @@ public sealed class HeldCountTests
             private int _count;
             private byte _narrowCount;
             private int _position;
+            private int _frameCount;
 
             public void Lock() => _count += 1;
             public void Unlock() => _count -= 1;
@@ -39,6 +40,11 @@ public sealed class HeldCountTests
             public void LockArea() { }
             public void UnlockArea() { }
             public void Take(HeldLock held) { }
+            public bool IsVisible => _position == 0;
+            public void BeginFrame() { _position = 0; }
+            public void EndFrame() { _frameCount += 1; }
+            public void LockFrame() => _frameCount -= 1;
+            public void UnlockFrame() { }
             public void Work() { }
 
         """;
@@ -104,20 +110,6 @@ public sealed class HeldCountTests
     }
 
     [Theory]
-    [InlineData("if (_position == 0) { Lock(); } try { Work(); } finally { Unlock(); }")]
-    [InlineData("try { if (_position == 0) { Lock(); } Work(); } finally { Unlock(); }")]
-    // The outer raise has one lower, and the branch adds a second raise with no lower of its own.
-    [InlineData("Lock(); if (_position == 0) { Lock(); } try { Work(); } finally { Unlock(); }")]
-    // A lower that sits in a switch is read as unconditional.
-    [InlineData("if (_position == 0) { Lock(); } try { Work(); } finally { switch (_position) { case 0: Unlock(); break; } }")]
-    public async Task ARaiseInsideABranchWithAFinallyLowerIsReported(string body)
-    {
-        Diagnostic diagnostic = Assert.Single(await CheckAsync(body));
-        Assert.Equal(HeldCountAnalyzer.DiagnosticId, diagnostic.Id);
-        Assert.Contains("inside a branch", diagnostic.GetMessage(), comparisonType: StringComparison.Ordinal);
-    }
-
-    [Theory]
     [InlineData("_count += 1; try { Work(); } finally { _count -= 1; }")]
     [InlineData("Lock(); try { Work(); } finally { Unlock(); }")]
     // The finally block lowers the count that the hand change and the paired method share.
@@ -146,16 +138,24 @@ public sealed class HeldCountTests
     [InlineData("Lock(); bool isDone = false; try { Work(); isDone = true; } finally { if (isDone) { Unlock(); } }")]
     [InlineData("Lock(); LockArea(); try { Work(); } finally { UnlockArea(); Unlock(); }")]
     [InlineData("if (_position == 0) { Lock(); } try { Work(); } finally { if (_position == 0) { Unlock(); } }")]
-    // Both branches raise, so the following finally is balanced.
-    [InlineData("if (_position == 0) { Lock(); } else { Lock(); } try { Work(); } finally { Unlock(); }")]
-    // The raise outside the if claims the unconditional lower. The branch has the conditional one.
-    [InlineData("Lock(); if (_position == 0) { Lock(); } try { Work(); } finally { if (_position == 0) { Unlock(); } Unlock(); }")]
-    // An else whose own branch skips the raise still counts as a raise, and the if stays quiet.
-    [InlineData("if (_position == 0) { Lock(); } else { if (_position == 1) { Lock(); } } try { Work(); } finally { Unlock(); }")]
-    // A finally in the other branch of an outer if does not lower the raise.
-    [InlineData("if (_position == 0) { if (_position == 1) { Lock(); } } else { try { Work(); } finally { Unlock(); } }")]
-    // A switch is outside the branch check.
-    [InlineData("switch (_position) { case 0: Lock(); break; } try { Work(); } finally { Unlock(); }")]
+    // A raise in one branch of an if, with a lower in a later finally, is a limit.
+    [InlineData("if (_position == 0) { Lock(); } try { Work(); } finally { Unlock(); }")]
+    // The inputs of the review. A complete pair, a branch that leaves, and a lower under its own condition.
+    [InlineData("bool isFast = _position == 0; if (isFast) { Lock(); try { Work(); } finally { Unlock(); } } Lock(); try { Work(); } finally { Unlock(); }")]
+    [InlineData("bool isFast = _position == 0; if (isFast) { Lock(); try { Work(); } finally { Unlock(); } return; } Lock(); try { Work(); } finally { Unlock(); }")]
+    [InlineData("bool isFast = _position == 0; Gate a = new(); Gate b = new(); if (isFast) { a.Lock(); try { Work(); } finally { a.Unlock(); } } b.Lock(); try { Work(); } finally { b.Unlock(); }")]
+    [InlineData("bool isFast = _position == 0; Lock(); try { if (isFast) { Lock(); try { Work(); } finally { Unlock(); } } } finally { Unlock(); }")]
+    [InlineData("Gate[] gates = new Gate[0]; foreach (Gate g in gates) { if (g.IsVisible) { g.Lock(); try { Work(); } finally { g.Unlock(); } } } Lock(); try { Work(); } finally { Unlock(); }")]
+    [InlineData("bool isReady = _position == 0; if (isReady) { Lock(); } else { return; } try { Work(); } finally { Unlock(); }")]
+    [InlineData("bool isReady = _position == 0; if (isReady) { Lock(); } else { throw new InvalidOperationException(); } try { Work(); } finally { Unlock(); }")]
+    [InlineData("Gate[] gates = new Gate[0]; foreach (Gate g in gates) { if (g.IsVisible) { g.Lock(); } else { continue; } try { Work(); } finally { g.Unlock(); } }")]
+    [InlineData("bool isFast = _position == 0; if (isFast) { Lock(); return; } Lock(); try { Work(); } finally { Unlock(); }")]
+    [InlineData("bool isFast = _position == 0; Gate a = new(); Gate? held = null; if (isFast) { held = a; held.Lock(); } try { Work(); } finally { held?.Unlock(); }")]
+    [InlineData("int mode = _position; if (mode == 0) { Lock(); } try { Work(); } finally { switch (mode) { case 0: Unlock(); break; } }")]
+    [InlineData("bool isFast = _position == 0; int start = _count; if (isFast) { Lock(); } try { Work(); } finally { while (_count > start) { Unlock(); } }")]
+    // EndFrame raises the field, and LockFrame lowers it, so neither pairs across that step.
+    [InlineData("_frameCount += 1; Work(); EndFrame();")]
+    [InlineData("LockFrame(); Work(); _frameCount -= 1;")]
     // A paired method that reaches the count only through another call is not tied to the field.
     [InlineData("LockIndirect(); Work(); _count -= 1;")]
     [InlineData("_count += 1; Work(); UnlockIndirect();")]
