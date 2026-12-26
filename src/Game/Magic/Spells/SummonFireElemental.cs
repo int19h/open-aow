@@ -14,7 +14,7 @@ public class SummonFireElemental : SummonSpell
         BaseManaCost = 5;
         SpellLevel = 4;
         MagicSphere = MagicSphere.Fire;
-        UnitIndices.Items.Add(226);
+        UnitIndices.Items.Add(GetUnitReference("FireElemental"));
         CastDuration = 40;
         AIBasePriority = 500;
     }

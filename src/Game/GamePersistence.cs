@@ -61,6 +61,32 @@ public static class GamePersistence
         => list.Default = persister.Int32List(name, list: list.Items, defaultValue: list.Default);
 
     /// <summary>
+    /// A summon unit list. The document retains original indices while play holds unit resources.
+    /// Unknown indices remain raw and resolve to a null resource.
+    /// </summary>
+    public static void UnitReferenceList(this IPersister persister, string name, UnitReferenceList list, GameEngine engine)
+    {
+        if (persister.Loading && !persister.Has(name))
+        {
+            return;
+        }
+
+        List<int> stored = persister.Loading ? [] : [.. list.Items.Select(static reference => reference.OriginalIndex)];
+        list.Default = persister.Int32List(name, list: stored, defaultValue: list.Default);
+        if (!persister.Loading)
+        {
+            return;
+        }
+
+        list.Items.Clear();
+        foreach (int originalIndex in stored)
+        {
+            UnitResource? resource = engine.GamePack.UnitResources.GetUnitResourceOrNull(originalIndex);
+            list.Items.Add(new UnitReference(originalIndex, resource: resource));
+        }
+    }
+
+    /// <summary>
     /// A TUnitIndexListCollection stream: the flat TUnitIndexList of its groups. The document
     /// cuts it into groups of the schema's size.
     /// </summary>

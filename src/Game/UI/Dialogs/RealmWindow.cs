@@ -560,27 +560,6 @@ public sealed partial class RealmWindow(UIContext ui) : UIModule(ui)
         }
     }
 
-    // AoWRealm.pas:549
-    public void CityLevelListDoubleClick()
-    {
-        UI.RealmWindow.UpdateOverview();
-        UI.RealmWindow.Window.Visible = true;
-    }
-
-    // AoWRealm.pas:555
-    public void CityWallListDoubleClick()
-    {
-        UI.RealmWindow.UpdateOverview();
-        UI.RealmWindow.Window.Visible = true;
-    }
-
-    // AoWRealm.pas:561
-    public void CityRaceListDoubleClick()
-    {
-        UI.RealmWindow.UpdateOverview();
-        UI.RealmWindow.Window.Visible = true;
-    }
-
     // AoWRealm.pas:567
     public void T2ActLBDrawItem(in Rect drawRectangle, int drawItem, ref readonly LockedSurface lockedSurface)
     {
@@ -591,13 +570,6 @@ public sealed partial class RealmWindow(UIContext ui) : UIModule(ui)
             LibraryImage listBoxIcon = ImageDraw.Required(UI.Graphics.ListIcons, index: icon - 23);
             listBoxIcon.ShowClipped(drawRectangle.Left + ((drawRectangle.Right - drawRectangle.Left) / 2) - (listBoxIcon.Width / 2), drawRectangle.Top, lockedSurface);
         }
-    }
-
-    // AoWRealm.pas:577
-    public void CityActionListDoubleClick()
-    {
-        UI.RealmWindow.UpdateOverview();
-        UI.RealmWindow.Window.Visible = true;
     }
 
     // AoWRealm.pas:583
@@ -911,9 +883,6 @@ public sealed partial class RealmWindow(UIContext ui) : UIModule(ui)
         UI.General.SortLists(lists, order: 2);
     }
 
-    // AoWRealm.pas:911
-    public void GotoButClick() => UI.General.PlayButtonSound(0);
-
     // AoWRealm.pas:916
     public void T4PnlShow()
     {
@@ -939,24 +908,6 @@ public sealed partial class RealmWindow(UIContext ui) : UIModule(ui)
                 int unitGraphicsResourceIndex = strategicMap.Players.GetPlayers(strategicMap.SeatedPlayer).Armies.GetArmy(i).Units.GetUnit(j).UnitGraphicsResourceIndex;
                 _ = UI.Engine.GamePack.UnitGraphicsResources.GetUnitGraphicsResource(unitGraphicsResourceIndex).Release();
             }
-        }
-    }
-
-    // AoWRealm.pas:936
-    public void OverWindowShow()
-    {
-        if (PartyPanel.Visible)
-        {
-            T4PnlShow();
-        }
-    }
-
-    // AoWRealm.pas:941
-    public void OverWindowHide()
-    {
-        if (PartyPanel.Visible)
-        {
-            T4PnlHide();
         }
     }
 

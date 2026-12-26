@@ -355,35 +355,6 @@ public class AIGroupProductionControl : AIGroupTask
         UpdateCompletion();
     }
 
-    // AIGroup.pas:2599
-    public void DeleteProduction(int index)
-    {
-        if (index >= 0 && index < Productions.Count)
-        {
-            AIGroupUnitProduction production = Productions.GetUnitProductions(index);
-            _gold -= production.Gold;
-            _mana -= production.Mana;
-            _goldUpkeep -= production.GoldUpkeep;
-            _manaUpkeep -= production.ManaUpkeep;
-            for (int damageTypeOrdinal = (int)DamageType.Fire; damageTypeOrdinal <= (int)DamageType.NonSpecific; damageTypeOrdinal++)
-            {
-                DamageType damageType = (DamageType)damageTypeOrdinal;
-                int strength = production.Unit.GetStrength(damageType);
-                _remainingStrengths[(int)damageType] += strength;
-            }
-
-            int strengthMax = production.Unit.GetStrengthMax(_damageTypes);
-            _remainingStrength += strengthMax;
-            if (Superiority != -1)
-            {
-                _control.CombatPredictor.DeleteUnit(production.Unit);
-            }
-
-            _ = Productions.RemoveChild(production);
-            UpdateCompletion();
-        }
-    }
-
     // AIGroup.pas:2621
     public void Reset()
     {

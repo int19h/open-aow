@@ -107,6 +107,7 @@ public sealed partial class TextTableTests
         Add(shapes, reason: descriptor, type: "Aow.Game.Draw.Images.BitMask+GrabInfo", "Descriptor");
         Add(shapes, reason: descriptor, type: "Aow.Game.Draw.Images.GrabInfo", "Descriptor");
         Add(shapes, reason: live, type: "Aow.Game.Draw.Images.ImageDraw", "s_gate");
+        Add(shapes, reason: "The empty set of abilities. It holds no entries.", type: "Aow.Game.Magic.Abilities.AbilitySet", "Empty");
         Add(shapes, reason: catalog, type: "Aow.Game.Draw.Images.ImageLibraries", "LibraryImageClasses");
         Add(shapes, reason: catalog, type: "Aow.Game.Draw.Images.LibraryImageClass", "s_catalog", "All");
         Add(shapes, reason: viewKey, type: "Aow.Game.Events.EventView", "None", "Acknowledge", "Combat", "ArmyEvent", "CityRebellion", "DiplomaticAction", "CityNegotiation", "PartyJoin", "HeroNegotiation", "GameOver", "ReceivedMessage", "NewTurn", "CombatType", "InformationBook", "SpellResearched", "OutOfMana", "StartResearch", "HeroUpgrade", "HeroJoin", "ArmyInfo", "HeroInfo", "PrisonerHero", "PrisonersJoin", "WizardsTower", "Arena", "Message", "Tutorial", "FlagMessage", "Help", "SaveGame", "SendEmailGame", "Smtp", "Password", "ItemsFound", "CityProduction", "ProductionPlace");
@@ -117,6 +118,9 @@ public sealed partial class TextTableTests
         Add(shapes, reason: notice, type: "Aow.Game.Magic.IMasteryWatcher", "ValidateLifeMasteryNotice", "ValidateDeathMasteryNotice", "NotifyMasterySpellCastNotice");
         Add(shapes, reason: viewKey, type: "Aow.Game.Magic.Spells.SpellCasterView", "None", "UnitTargets", "Disjunction", "CosmagicSurgery");
         Add(shapes, reason: live, type: "Aow.Game.Saves.FileBoundary", "LastFailure", "Previews");
+        Add(shapes, reason: catalog, type: "Aow.Game.Catalog.CatalogMaps",
+            "Abilities", "Spells", "CityEnchantments", "ProductionOrders", "ConstructionControls", "DiplomaticProposals",
+            "Units", "Races", "Items", "Heroes", "HeroLibrary", "Text");
         Add(shapes, reason: catalog, type: "Aow.Game.Session.DiplomaticProposal", "s_kinds");
         Add(shapes, reason: notice, type: "Aow.Game.Session.IPlayerListObserver", "PlayersChangedNotice");
         Add(shapes, reason: notice, type: "Aow.Game.Session.ISeatedPlayerView", "ForgetRememberedUnfogNotice", "UpdateForSeatedPlayerNotice", "UpdateVisibilityNotice", "UpdateVisibleForSeatedPlayerNotice");

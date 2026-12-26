@@ -211,25 +211,26 @@ public sealed partial class HeroUpgradeDialog(UIContext ui) : UIModule(ui)
 
         SelectedAbilitiesList.Items.Clear();
         SelectedAbilitiesCostList.Items.Clear();
-        for (int abilityIndex = 1, last = EditedHero.OwnAbilityCount - 1; abilityIndex <= last; abilityIndex++)
+        foreach (Ability ownAbility in EditedHero.OwnAbilities)
         {
-            if (EditedHero.GetInherentAbility(AbilityId.FromInt32(abilityIndex)))
+            AbilityId abilityId = ownAbility.AbilityId;
+            // The list leaves Walking out, because every hero walks.
+            if (abilityId != AbilityId.Walking && EditedHero.GetInherentAbility(abilityId))
             {
-                ability = UI.Engine.GamePack.AbilityControl[AbilityId.FromInt32(abilityIndex)];
-                string name = ability.GetName(EditedHero);
+                string name = ownAbility.GetName(EditedHero);
                 string cost;
-                if (Hero.GetOwnAbilityEnabled(AbilityId.FromInt32(abilityIndex)) && Hero.GetInherentAbilityLevel(AbilityId.FromInt32(abilityIndex)) == EditedHero.GetInherentAbilityLevel(AbilityId.FromInt32(abilityIndex)))
+                if (Hero.GetOwnAbilityEnabled(abilityId) && Hero.GetInherentAbilityLevel(abilityId) == EditedHero.GetInherentAbilityLevel(abilityId))
                 {
                     name = $"{name} ({UI.Engine.TranslateResourceString(GameText.FixedText)})";
                     cost = "-";
                 }
                 else
                 {
-                    cost = (ability.GetSkillPoints(EditedHero) - ability.GetSkillPoints(Hero)).ToString(CultureInfo.InvariantCulture);
+                    cost = (ownAbility.GetSkillPoints(EditedHero) - ownAbility.GetSkillPoints(Hero)).ToString(CultureInfo.InvariantCulture);
                 }
 
                 _ = SelectedAbilitiesCostList.Items.Add(cost);
-                _ = SelectedAbilitiesList.Items.AddObject(name, item: IntToObject(abilityIndex));
+                _ = SelectedAbilitiesList.Items.AddObject(name, item: IntToObject(abilityId.Value));
             }
         }
 

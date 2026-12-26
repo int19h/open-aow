@@ -1164,15 +1164,6 @@ public sealed partial class FileDialogWindow(UIContext ui) : UIModule(ui)
         }
     }
 
-    // AoWFileDialog.pas:502
-    public void MSBarChange(VerticalScrollBar sender)
-    {
-        VerticalScrollBar bar = sender;
-        FileList.ListOffset = bar.Position;
-        SaveList.ListOffset = bar.Position;
-        DateList.ListOffset = bar.Position;
-    }
-
     // AoWFileDialog.pas:511
     public void SFileNameReturn() => OpenbutClick();
 

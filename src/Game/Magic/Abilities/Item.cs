@@ -4,6 +4,7 @@ using Aow.Engine;
 using Aow.Engine.Nodes;
 using Aow.Formats.Tree;
 using Aow.Game.Audio;
+using Aow.Game.Catalog;
 using Aow.Game.Combat;
 using Aow.Game.Commands;
 using Aow.Game.Draw;
@@ -70,8 +71,20 @@ public sealed class Item : AbilityOwner, IOwned<ItemOwner>, IOwnedSink<ItemOwner
     public int LibraryId { get; set; }
     public string LibraryName { get; set; } = "";
 
-    /// <summary>The library name and id this item names, as <see cref="ItemLibraryManager.FindItem(ItemKindKey)"/> takes them.</summary>
-    public ItemKindKey KindKey => new(LibraryName, LibraryId: LibraryId);
+    /// <summary>The base or library-qualified catalog key, or null when the item has no library.</summary>
+    public CatalogKey? KindKey
+    {
+        get
+        {
+            bool systemItem = Owner is ItemLibrary library
+                ? ReferenceEquals(library, GetEngine().GamePack.ItemLibraries.SystemLibrary)
+                : LibraryName is "" or "SystemLibrary";
+            string modId = Owner is ItemLibrary ownerLibrary ? ownerLibrary.Name : LibraryName;
+            Item? template = GetEngine().GamePack.ItemLibraries.FindItem(LibraryName, libraryId: LibraryId);
+            return CatalogName.ForLibraryEntry(CatalogMaps.Items, libraryId: LibraryId, systemLibrary: systemItem, modId: modId,
+                derivedName: CatalogName.ForItem(template ?? this), library: "SystemLibrary");
+        }
+    }
 
     private int _obtainValue;
 
@@ -420,7 +433,7 @@ public sealed class Item : AbilityOwner, IOwned<ItemOwner>, IOwnedSink<ItemOwner
         ThrowIfDisposed();
         if (LibraryId != -1)
         {
-            Item? item = GetEngine().GamePack.ItemLibraries.FindItem(KindKey);
+            Item? item = GetEngine().GamePack.ItemLibraries.FindItem(LibraryName, libraryId: LibraryId);
             if (item is not null)
             {
                 int id = ItemId;

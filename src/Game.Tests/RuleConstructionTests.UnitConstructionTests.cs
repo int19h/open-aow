@@ -149,7 +149,7 @@ public sealed partial class RuleConstructionTests
 
             if (source is HypotheticalUnit adjustable)
             {
-                adjustable.SetAbilityCount(0);
+                adjustable.ClearOwnAbilities();
             }
 
             ((Troop)source).UnitId = 317;

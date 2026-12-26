@@ -112,13 +112,6 @@ public sealed partial class TaskBar(UIContext ui) : UIModule(ui)
         _ = UI.Engine.StrategicMap.SelectNextArmy();
     }
 
-    // AoWTBWindow.pas:159
-    public void UnitButtonClick()
-    {
-        UI.General.PlayButtonSound(0);
-        UI.UnitWindow.MainWindow.Visible = true;
-    }
-
     // AoWTBWindow.pas:165
     public void InfoBtnClick()
     {
@@ -132,12 +125,6 @@ public sealed partial class TaskBar(UIContext ui) : UIModule(ui)
             UI.PlayerInfoWindow.UpdatePlayer();
         }
     }
-
-    // AoWTBWindow.pas:172
-    public void ProductionButtonClick() => UI.General.PlayButtonSound(0);
-
-    // AoWTBWindow.pas:177
-    public void COButtonClick() => UI.General.PlayButtonSound(0);
 
     // AoWTBWindow.pas:182
     public void ChatBtnClick()

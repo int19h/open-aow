@@ -1,5 +1,4 @@
 using System.Collections;
-using Aow.Game.Magic.Abilities;
 using Aow.Rtl;
 
 namespace Aow.Game.AI;
@@ -38,9 +37,6 @@ public readonly struct AIRecruitmentGroupCollection : IReadOnlyList<AIRecruitmen
         DelphiAssert.Assert(index >= 0 && index < Count, message: "", file: "AIGroup.pas", line: 802);
         return this[index];
     }
-
-    // AIGroup.pas:874. FindLast keeps the last slot, which is the first hit of the backward walk.
-    public AIRecruitmentGroup? FindUnit(Troop troop) => this.FindLast(group => group.Group.Units.IndexOf(troop) != -1);
 
     // Equals and GetHashCode throw so a hash of this value cannot take an identity hash on the game thread (issue 417).
     public override bool Equals(object? obj)

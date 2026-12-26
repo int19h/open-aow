@@ -1,10 +1,6 @@
 // Translated from AoWE.pas.
 using Aow.Engine.Nodes;
 
-using Aow.Game.Draw.Images;
-
-using Aow.Rtl;
-
 namespace Aow.Game.Units;
 
 public sealed class FaceResourceList : ResourceCollection, IChildList<FaceResource>
@@ -19,10 +15,6 @@ public sealed class FaceResourceList : ResourceCollection, IChildList<FaceResour
 
     // Ability.PAS:520
     public FaceResourceList(CustomNode? owner) : base(owner) => SetControlStyle(ControlStyles.SaveLoad | ControlStyles.FixedChild | ControlStyles.ArrayMode);
-
-    // Ability.PAS:526
-    public int IndexOfFaceImage(LibraryImage image)
-        => ((IReadOnlyList<FaceResource>)this).FindLastIndex(image, match: static (sought, face) => face is not null && face.FaceImage == sought);
 
     // Ability.PAS:540
     public FaceResource? GetFaceResource(int index) => index < Count && index >= 0 ? this[index] : null;

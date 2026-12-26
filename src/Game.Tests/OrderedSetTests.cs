@@ -475,6 +475,186 @@ public sealed class OrderedSetTests
         Assert.Same(kept, set.Last());
     }
 
+    [Fact]
+    public void CreateRangeSortsTheElementsAndRefusesTwoWithOneKey()
+    {
+        Item[] items = Items([4, 1, 3, 2]);
+        ImmutableOrderedSet<Item, int> set = ImmutableOrderedSet<Item, int>.CreateRange(items);
+        Assert.Equal([1, 2, 3, 4], Keys(set));
+        Assert.Same(items[0], set.LastOrDefault());
+        Assert.Same(ImmutableOrderedSet<Item, int>.Empty, ImmutableOrderedSet<Item, int>.CreateRange([]));
+        ArgumentException refused = Assert.Throws<ArgumentException>(() => ImmutableOrderedSet<Item, int>.CreateRange(Items([7, 5, 7])));
+        Assert.Contains("7", refused.Message, comparisonType: StringComparison.Ordinal);
+        _ = Assert.Throws<ArgumentNullException>(() => ImmutableOrderedSet<Item, int>.CreateRange(null!));
+        _ = Assert.Throws<ArgumentNullException>(() => ImmutableOrderedSet<Item, int>.CreateRange([null!]));
+    }
+
+    [Fact]
+    public void QuestionsByKeyUseTheStoredKeys()
+    {
+        Item low = new() { StableKey = 1 };
+        Item high = new() { StableKey = 9 };
+        ImmutableOrderedSet<Item, int> set = ImmutableOrderedSet<Item, int>.Empty.Add(high).Add(low);
+        high.StableKey = 5;
+        Assert.True(set.ContainsKey(9));
+        Assert.False(set.ContainsKey(5));
+        Assert.Same(high, set.GetValueOrDefault(9));
+        Assert.Null(set.GetValueOrDefault(5));
+        Assert.Same(high, set.LastOrDefault());
+        Assert.Same(set, set.RemoveKey(5));
+        Assert.Same(low, Assert.Single(set.RemoveKey(9)));
+        Assert.Same(ImmutableOrderedSet<Item, int>.Empty, set.RemoveKey(9).RemoveKey(1));
+        Assert.Null(ImmutableOrderedSet<Item, int>.Empty.LastOrDefault());
+        Assert.Null(ImmutableOrderedSet<Item, int>.Empty.GetValueOrDefault(0));
+    }
+
+    [Fact]
+    public void ReversedIsTheMirrorOfTheWalk()
+    {
+        foreach (int[] keys in (int[][])[[], [1], [1, 2, 3, 4]])
+        {
+            ImmutableOrderedSet<Item, int> set = Immutable(keys);
+            Item[] reversed = [.. set.Reversed];
+            Assert.Equal(keys.Reverse(), Keys(reversed));
+
+            // A walk that ended stays at its end, and Reset starts it again.
+            foreach (ImmutableOrderedSet<Item, int>.Enumerator start in (ImmutableOrderedSet<Item, int>.Enumerator[])[set.GetEnumerator(), set.Reversed.GetEnumerator()])
+            {
+                ImmutableOrderedSet<Item, int>.Enumerator walk = start;
+                for (int round = 0; round < 2; round++)
+                {
+                    int count = 0;
+                    while (walk.MoveNext())
+                    {
+                        count++;
+                    }
+
+                    Assert.Equal(keys.Length, count);
+                    Assert.False(walk.MoveNext());
+                    walk.Reset();
+                }
+            }
+        }
+    }
+
+    // A walk whose body changes the owner of the set goes on over the set of its start.
+    [Fact]
+    public void AWalkKeepsTheSetOfItsStart()
+    {
+        ImmutableOrderedSet<Item, int> current = Immutable([1, 2, 3]);
+        List<int> visited = [];
+        foreach (Item item in current)
+        {
+            visited.Add(item.StableKey);
+            current = current.RemoveKey(item.StableKey + 1).Add(new Item { StableKey = item.StableKey + 10 });
+        }
+
+        Assert.Equal([1, 2, 3], visited);
+        Assert.Equal([1, 11, 12, 13], Keys(current));
+    }
+
+    [Fact]
+    public void AWalkAllocatesNothing()
+    {
+        ImmutableOrderedSet<Item, int> set = Immutable([1, 2, 3]);
+        _ = SumOfKeys(set);
+        long before = GC.GetAllocatedBytesForCurrentThread();
+        int sum = SumOfKeys(set);
+        long allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+        Assert.Equal(12, sum);
+        Assert.Equal(0, allocated);
+
+        static int SumOfKeys(ImmutableOrderedSet<Item, int> items)
+        {
+            int sum = 0;
+            foreach (Item item in items)
+            {
+                sum += item.StableKey;
+            }
+
+            foreach (Item item in items.Reversed)
+            {
+                sum += item.StableKey;
+            }
+
+            return sum;
+        }
+    }
+
+    [Fact]
+    public void UnionAndWhereMatchAKeySetOnEveryPair()
+    {
+        int[][] keyLists = [[], [1], [2], [1, 2, 3], [3, 4], [1, 3, 5], [2, 4, 6], [5, 6], [1, 2, 3, 4, 5, 6]];
+        foreach (int[] ownKeys in keyLists)
+        {
+            foreach (int[] otherKeys in keyLists)
+            {
+                ImmutableOrderedSet<Item, int> own = Immutable(ownKeys);
+                ImmutableOrderedSet<Item, int> other = Immutable(otherKeys);
+                ImmutableOrderedSet<Item, int> union = own.Union(other);
+                Assert.Equal(KeysAfter(ownKeys, mutate: keys => keys.UnionWith(otherKeys)), Keys(union));
+                foreach (Item item in own)
+                {
+                    Assert.Same(item, union.GetValueOrDefault(item.StableKey));
+                }
+
+                if (ownKeys.Length > 0 && other.IsSubsetOf(own))
+                {
+                    Assert.Same(own, union);
+                }
+
+                List<int> asked = [];
+                ImmutableOrderedSet<Item, int> filtered = own.Where(item =>
+                {
+                    asked.Add(item.StableKey);
+                    return other.Contains(item);
+                });
+                Assert.Equal(ownKeys, asked);
+                Assert.Equal(KeysAfter(ownKeys, mutate: keys => keys.IntersectWith(otherKeys)), Keys(filtered));
+                if (own.IsSubsetOf(other))
+                {
+                    Assert.Same(own, filtered);
+                }
+                else if (filtered.Count == 0)
+                {
+                    Assert.Same(ImmutableOrderedSet<Item, int>.Empty, filtered);
+                }
+
+                // Neither call changed the sets that it read.
+                Assert.Equal(ownKeys, Keys(own));
+                Assert.Equal(otherKeys, Keys(other));
+            }
+        }
+
+        ImmutableOrderedSet<Item, int> set = Immutable([1]);
+        Assert.Same(set, ImmutableOrderedSet<Item, int>.Empty.Union(set));
+        _ = Assert.Throws<ArgumentNullException>(() => set.Union(null!));
+        _ = Assert.Throws<ArgumentNullException>(() => set.Where(null!));
+    }
+
+    // The numbers lock the hash: it is the same in every process, and no element is hashed.
+    [Fact]
+    public void EqualityAndHashAreThoseOfTheKeys()
+    {
+        ImmutableOrderedSet<Item, int> set = Immutable([1, 2, 3]);
+        ImmutableOrderedSet<Item, int> same = Immutable([3, 1, 2]);
+        Assert.True(set.Equals(same));
+        Assert.True(set.Equals((object)same));
+        Assert.True(set.Equals(set));
+        Assert.Equal(1_456_420_779, set.GetHashCode());
+        Assert.Equal(1_456_420_779, same.GetHashCode());
+        Assert.Equal(-2_128_831_035, ImmutableOrderedSet<Item, int>.Empty.GetHashCode());
+        Assert.False(set.Equals(Immutable([1, 2])));
+        Assert.False(set.Equals(Immutable([1, 2, 4])));
+        Assert.False(set.Equals(null));
+        Assert.False(set.Equals(new object()));
+        Assert.Equal(set.GetHashCode(), actual: set.Add(new Item { StableKey = 4 }).RemoveKey(4).GetHashCode());
+
+        ImmutableOrderedSet<ThrowingItem, ThrowingKey> first = ImmutableOrderedSet<ThrowingItem, ThrowingKey>.Empty.Add(new ThrowingItem { StableKey = new ThrowingKey(1), Name = "first" });
+        ImmutableOrderedSet<ThrowingItem, ThrowingKey> second = ImmutableOrderedSet<ThrowingItem, ThrowingKey>.Empty.Add(new ThrowingItem { StableKey = new ThrowingKey(1), Name = "second" });
+        Assert.True(first.Equals(second));
+    }
+
     private static Item[] Items(int[] keys) => [.. keys.Select(static key => new Item { StableKey = key })];
 
     private static OrderedSet<Item, int> Mutable(int[] keys)

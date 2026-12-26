@@ -154,7 +154,8 @@ public sealed class BattleRules681Tests(ITestOutputHelper output)
                     {
                         // Its player sits at the screen and selects it.
                         map.SetSeatedCombatPlayer(unit.CombatPlayer);
-                        map.UnitSelection.Select(unit.UnitHexSprite);
+                        map.Selection.UnselectLocation();
+                        map.Selection.SelectLocationHexSprite(unit.UnitHexSprite);
                         Assert.Same(unit.UnitHexSprite, map.UnitSelection.TacticalBattleUnitHexSprite);
                         using (EmulatedOriginalBugs emulation = new(emulatesOriginalBugs))
                         {

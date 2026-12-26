@@ -1,7 +1,6 @@
 // Translated from AoWE.pas.
 using Aow.Engine.Nodes;
 using Aow.Game.Combat;
-using Aow.Game.Draw;
 using Aow.Game.Magic.Abilities;
 using Aow.Game.Session;
 using Aow.Game.Units;
@@ -142,41 +141,6 @@ public sealed class AIMoveTargetSelector : EngineObject
         _targets.Clear();
         Mode = AIMoveTargetSelectorModes.None;
         Units.Clear();
-    }
-
-    // AIGroup.pas:6421
-    public bool SetupArmy(ArmyHexSprite army, int selection)
-    {
-        Reset();
-        MapCoordinate mapCoordinate = army.MapCoordinate;
-        SourceLocation = mapCoordinate;
-        Units.AddUnits(army.Army.Units, selection);
-        AITargetInfo targetInfo = TargetInfo;
-        targetInfo.Player = army.Army.Player;
-        TargetInfo = targetInfo;
-        if (TargetInfo.Player == PlayerId.Independent)
-        {
-            AITargetInfo targetInfo2 = TargetInfo;
-            targetInfo2.IndependentRelation = (sbyte)army.Army.IndependentRelation;
-            TargetInfo = targetInfo2;
-        }
-
-        _ = MovePointTable;
-        MovePointTable movePointTable = army.Army.CreateMovePointTable(selection);
-        MovePointTable = movePointTable;
-        return true;
-    }
-
-    // AIGroup.pas:6432
-    public void SetupTransport(Troop transporter, bool resetSettings)
-    {
-        if (resetSettings)
-        {
-            Reset();
-        }
-
-        SetTransporter(transporter);
-        MovePointsMax = 0;
     }
 
     // AIGroup.pas:6439

@@ -14,7 +14,7 @@ public class SummonGoldDragon : SummonSpell
         BaseManaCost = 5;
         SpellLevel = 4;
         MagicSphere = MagicSphere.Life;
-        UnitIndices.Items.Add(216);
+        UnitIndices.Items.Add(GetUnitReference("GoldDragon"));
         CastDuration = 40;
         AIBasePriority = 750;
     }

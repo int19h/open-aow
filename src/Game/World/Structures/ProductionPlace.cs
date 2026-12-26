@@ -134,9 +134,6 @@ public partial class ProductionPlace : PlayerStructure, IMasteryWatcher
         base.Deactivate();
     }
 
-    // PrdPlace.pas:698
-    public override void Select() => base.Select();
-
     // PrdPlace.pas:391
     public override void SetRazed(bool value)
     {
@@ -545,29 +542,11 @@ public partial class ProductionPlace : PlayerStructure, IMasteryWatcher
     // PrdPlace.pas:472
     public bool Produce(int index, bool queue) => ProductionControl.ProduceUnit(index, queue);
 
-    // PrdPlace.pas:475
-    public int ProductionGold(int index) => ProductionControl.UnitProductionGold(index);
-
-    // PrdPlace.pas:478
-    public int ProductionMana(int index) => ProductionControl.UnitProductionMana(index);
-
-    // PrdPlace.pas:481
-    public int ProductionTime(int index) => ProductionControl.UnitProductionTime(index);
-
     // PrdPlace.pas:484
     public Verdict CanResearch(int index, bool queue) => ProductionControl.CanResearchUnit(index, queue);
 
     // PrdPlace.pas:487
     public bool Research(int index, bool queue) => ProductionControl.ResearchUnit(index, queue);
-
-    // PrdPlace.pas:490
-    public int ResearchGold(int index) => ProductionControl.UnitResearchGold(index);
-
-    // PrdPlace.pas:493
-    public int ResearchMana(int index) => ProductionControl.UnitResearchMana(index);
-
-    // PrdPlace.pas:496
-    public int ResearchTime(int index) => ProductionControl.UnitResearchTime(index);
 
     // PrdPlace.pas:499
     public Verdict CanTrade(bool queue)

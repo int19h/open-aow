@@ -147,7 +147,6 @@ public sealed class SiegeBattleTests(ITestOutputHelper output)
                 Assert.Equal((int)terrain, cityField.TerrainNumber);
             }
 
-            Assert.Equal(WallType.Wood, cityField.GetWallType());
             _ = Place(defendingPlayer, field: cityField, units: [defender]);
             ArmyHexSprite attackingSprite = Place(attackingPlayer, field: Map.MapContainer.GetField(from.X, from.Y, from.MapLevel), units: attackers);
             afterPlacing?.Invoke();

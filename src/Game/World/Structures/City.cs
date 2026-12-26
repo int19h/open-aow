@@ -14,7 +14,6 @@ using Aow.Game.Draw.Images;
 using Aow.Game.Events;
 using Aow.Game.Magic;
 using Aow.Game.Magic.Abilities;
-using Aow.Game.Net;
 using Aow.Game.Session;
 using Aow.Game.Units;
 
@@ -351,9 +350,6 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
         }
     }
 
-    // City.pas:2617
-    public override void Select() => base.Select();
-
     // City.pas:1787
     public override int GetValidTerrainType(MapLevel mapLevel, int hexX, int hexY) => GetMostFrequentMapFieldTerrainType(mapLevel, hexX, hexY, defaultValue: -1);
 
@@ -457,9 +453,6 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
             base.SetupRazeDefenderAIGroup(armies, defenders: units);
         }
     }
-
-    // City.pas:864
-    public override ExecuteResult ExecuteTokenEvent(StructureTokenEvent tokenEvent, TokenExecutor executor) => base.ExecuteTokenEvent(tokenEvent, executor);
 
     // City.pas:1134
     public override bool GetDefenseRequirements(PlayerId? player, ref DefenseRequirements requirements)
@@ -1436,34 +1429,6 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
     // City.pas:1256
     public int Size => GetResource<Resource>().Size;
 
-    // City.pas:1259
-    public int GetObtainUnitsValue()
-    {
-        HexNumberWalkData hexNumberWalkData = default;
-        ref HexNumberWalkData walk = ref hexNumberWalkData;
-        int result = 0;
-        int count = TerrainCount;
-        MapLevel mapLevel = Owner.Owner;
-        int hexY = HexY;
-        int hexX = HexX;
-        HexNumberWalkData.InitializeHexNumberWalk(out hexNumberWalkData, hexX, hexY, radius: 0);
-        while (walk.HexNumber < count)
-        {
-            if (Resource.TerrainList.GetTerrain(walk.HexNumber).Value is not null && walk.X >= 0 && walk.Y >= 0 && walk.X < mapLevel.Width && walk.Y < mapLevel.Height)
-            {
-                ArmyHexSprite? army = mapLevel.GetField(walk.X, walk.Y).GetArmyHexSprite();
-                if (army is not null)
-                {
-                    result += army.Army.ObtainValue(255);
-                }
-            }
-
-            HexNumberWalkData.WalkToNextHexNumber(ref hexNumberWalkData);
-        }
-
-        return result;
-    }
-
     // City.pas:1348
     public int UpgradeCost()
     {
@@ -1559,12 +1524,6 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
         }
     }
 
-    // City.pas:1430
-    public int ProductionCost(int index) => Production.UnitProductionGold(index);
-
-    // City.pas:1435
-    public int ProductionTime(int index) => Production.UnitProductionTime(index);
-
     // City.pas:1440
     public (bool Allowed, string Reason) CanProduce(int index, bool queue) => Production.CanProduceUnit(index, queue);
 
@@ -1573,9 +1532,6 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
 
     // City.pas:1450
     public int ResearchCost(int index) => Production.UnitResearchGold(index);
-
-    // City.pas:1455
-    public int ResearchTime(int index) => Production.UnitResearchTime(index);
 
     // City.pas:1460
     public Verdict CanResearch(int index, bool queue) => Production.CanResearchUnit(index, queue);
