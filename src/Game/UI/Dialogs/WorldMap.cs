@@ -1241,8 +1241,8 @@ public sealed partial class WorldMap(UIContext ui) : UIModule(ui)
             campaign.SelectNextScenario(campaign.Scenarios.IndexOfId(path));
             if (WorldMapCampaign.GetCampaignScenario(campaign, index: campaign.NextScenarioId).GetPath(3) == -1)
             {
-                int thirdPathId = WorldMapCampaign.GetCampaignScenario(campaign, index: campaign.CurrentScenarioId).GetPath(3);
-                WorldMapCampaign.GetCampaignScenario(campaign, index: campaign.NextScenarioId).SetPath(3, value: thirdPathId);
+                int enemyPathId = WorldMapCampaign.GetCampaignScenario(campaign, index: campaign.CurrentScenarioId).GetPath(3);
+                WorldMapCampaign.GetCampaignScenario(campaign, index: campaign.NextScenarioId).SetPath(3, value: enemyPathId);
             }
         }
     }
