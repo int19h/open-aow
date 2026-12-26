@@ -73,10 +73,6 @@ public class HeroResource : TroopResource
     // Hero.PAS:2326
     public override int ResourceUserClassId() => Hero.ClassId;
 
-    // Hero.PAS:2329
-    // The resource list owns every resource of the game set.
-    public int HeroResourceIndex() => Owner!.FindChildIndex(this);
-
     // Hero.PAS:2332
     public int UsedSkillPoints()
     {

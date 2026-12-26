@@ -403,21 +403,8 @@ public sealed class MapFieldSightAndBattleTests
     }
 
     [Fact]
-    public void GetWallTypeAndInitializeCombatStopBeforeTrailingSprites()
+    public void InitializeCombatStopsBeforeTrailingSprites()
     {
-        MapField field = CreateField();
-        RecordingPlayerStructure trailingWall = new(priority: 1, wallType: 1);
-        RecordingPlayerStructure midWall = new(priority: 2, wallType: 2);
-        RecordingPlayerStructure highWall = new(priority: 3, wallType: null);
-        _ = field.AddHexSprite(trailingWall, hexNumber: 0);
-        _ = field.AddHexSprite(midWall, hexNumber: 0);
-        _ = field.AddHexSprite(highWall, hexNumber: 0);
-
-        Assert.Equal(WallType.Stone, field.GetWallType());
-        Assert.Equal(1, highWall.WallTypeCalls);
-        Assert.Equal(1, midWall.WallTypeCalls);
-        Assert.Equal(0, trailingWall.WallTypeCalls);
-
         (StrategicMap map, MapLevel level, IDisposable restore) = CreateSmallStrategicMap();
         using (restore)
         {

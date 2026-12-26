@@ -35,9 +35,6 @@ public partial class PlayerStructure(CustomNode? owner) : Structure(owner), IFie
 
     public byte UnfogRange { get; protected set; }
 
-    // Structur.PAS:1977
-    public override void Dispose() => base.Dispose();
-
     // Structur.PAS:2180
     public override void PersistFields(IPersister persister)
     {
@@ -371,9 +368,6 @@ public partial class PlayerStructure(CustomNode? owner) : Structure(owner), IFie
                 break;
         }
     }
-
-    // Structur.PAS:2030
-    public override Verdict CanRebuild(Troop troop) => base.CanRebuild(troop);
 
     // Structur.PAS:2130
     public virtual void SetPlayer(PlayerId? player)

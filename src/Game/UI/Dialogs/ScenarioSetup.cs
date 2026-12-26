@@ -373,20 +373,6 @@ public sealed partial class ScenarioSetup(UIContext ui) : UIModule(ui)
         UpdateTurnTime();
     }
 
-    // AoWScenSetup.pas:409
-    public void TurnsCheckBoxChange(CheckBox sender)
-    {
-        TurnsSlChange();
-        if (sender.Checked)
-        {
-            UI.General.PlayButtonSound(1);
-        }
-        else
-        {
-            UI.General.PlayButtonSound(2);
-        }
-    }
-
     // AoWScenSetup.pas:415
     public void TurnsSlChange()
     {
@@ -492,9 +478,6 @@ public sealed partial class ScenarioSetup(UIContext ui) : UIModule(ui)
 
     // AoWScenSetup.pas:468
     public void AlwaysViewTCCBChange() => SetupControl.SetAlwaysViewTacticalBattle(AlwaysViewTacticalCombatCheckBox.Checked);
-
-    // AoWScenSetup.pas:473
-    public void SettingsClick() => UI.General.PlayButtonSound(0);
 
     // AoWScenSetup.pas:483
     public void ChatSBUpdate()

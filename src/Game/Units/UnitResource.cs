@@ -175,12 +175,6 @@ public class UnitResource : TroopResource
         return result < _transportCapacity ? _transportCapacity : result;
     }
 
-    // UnitRes.PAS:118
-    public int GetUpkeep() => CountDomain.FitByte(checked(Level + 1));
-
-    // UnitRes.PAS:126
-    public void SetDescription(DelphiStringCollection value) => Description.Assign(value);
-
     // UnitRes.PAS:141
     // The resource list owns every resource of the game set.
     public int UnitResourceIndex() => Owner!.FindChildIndex(this);

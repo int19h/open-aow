@@ -238,9 +238,6 @@ public class Leader(CustomNode? owner) : Hero(owner)
         }
     }
 
-    // Hero.PAS:2957
-    public override void Deactivate() => base.Deactivate();
-
     // Hero.PAS:2972
     public override (bool Allowed, string Reason) CanDisband() => (false, "");
 

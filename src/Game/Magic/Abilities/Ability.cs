@@ -8,7 +8,6 @@ using Aow.Formats.Tree;
 using Aow.Game.Audio;
 using Aow.Game.Combat;
 using Aow.Game.Combat.Actions;
-using Aow.Game.Draw;
 using Aow.Game.Draw.Images;
 using Aow.Game.Magic;
 using Aow.Game.Session;
@@ -131,9 +130,6 @@ public class Ability(AbilityId abilityId, CustomNode? owner) : EngineObject(owne
 
     // Ability.PAS:1268
     public virtual CombatMode GetCombatMode(AbilityOwner? owner) => 0;
-
-    // Ability.PAS:1341
-    public virtual WallCombatFeatures GetWallCombatFeatures(AbilityOwner owner) => s_emptyWallFeatures;
 
     // Ability.PAS:1256
     public virtual string GetSourceName(AbilityOwner owner) => owner.GetOwnerName();
@@ -441,10 +437,6 @@ public class Ability(AbilityId abilityId, CustomNode? owner) : EngineObject(owne
         abilityCombatInfo.RepeatCount = AbilityCombatInfo.None;
     }
 
-    // Ability.PAS:1252
-    // class receiver
-    public void ShowInfo(AbilityOwner owner, ImageLibraryFont font, int X, int Y, in LockedSurface surface) => font.SetText(X, Y, text: GetName(owner), lockedSurface: surface);
-
     // Ability.PAS:1260
     public void SetAbility(AbilityOwner owner, AbilityId index, byte value) => owner.SetAbilitySet(index, value);
 
@@ -475,6 +467,5 @@ public class Ability(AbilityId abilityId, CustomNode? owner) : EngineObject(owne
     private static readonly ImmutableArray<string> s_damageTypeTexts = [GameTables.FireText, GameText.ColdText, GameText.LightningText, GameText.MagicText, GameText.PoisonText, GameTables.DeathText, GameText.HolyText, GameText.PhysicalText, GameText.WallText, GameText.NoneText];
     private static readonly MoveTypes s_emptyMoveTypes = MoveTypes.None;
     private static readonly DamageTypes s_emptyDamageTypes = DamageTypes.None;
-    private static readonly WallCombatFeatures s_emptyWallFeatures = WallCombatFeatures.None;
     private static readonly AbilityControlTypes s_emptyControlType = AbilityControlTypes.None;
 }

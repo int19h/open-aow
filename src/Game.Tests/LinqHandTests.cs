@@ -7,7 +7,6 @@ using Aow.Formats.Schema;
 using Aow.Formats.Tree;
 using Aow.Game.AI;
 using Aow.Game.AI.Groups;
-using Aow.Game.Magic.Abilities;
 
 namespace Aow.Game.Tests;
 
@@ -141,24 +140,6 @@ public sealed class LinqHandNodeTests
     {
         AIGroupProductionControl production = new(null) { Holder = EngineFixture.Engine };
         Assert.Equal(-1, production.GetCurrentProductionTime());
-    }
-
-    [Fact]
-    public void FindUnitReturnsTheLastOfTwoMatchingGroups()
-    {
-        AIRecruitmentGroupList list = new(null) { Holder = EngineFixture.Engine };
-        Troop troop = new(null) { Holder = EngineFixture.Engine };
-        Assert.Null(list.Groups.FindUnit(troop));
-
-        AIGroup firstGroup = new(null) { Holder = EngineFixture.Engine };
-        AIGroup secondGroup = new(null) { Holder = EngineFixture.Engine };
-        _ = firstGroup.AddChild(troop);
-        _ = secondGroup.AddChild(troop);
-        AIRecruitmentGroup first = new(null) { Holder = EngineFixture.Engine, Group = firstGroup };
-        AIRecruitmentGroup second = new(null) { Holder = EngineFixture.Engine, Group = secondGroup };
-        _ = list.AddChild(first);
-        _ = list.AddChild(second);
-        Assert.Same(second, list.Groups.FindUnit(troop));
     }
 
     [Fact]

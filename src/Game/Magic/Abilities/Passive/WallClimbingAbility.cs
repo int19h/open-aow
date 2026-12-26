@@ -1,6 +1,5 @@
 // Translated from PassiveAb.pas.
 using Aow.Engine.Nodes;
-using Aow.Game.Combat;
 
 namespace Aow.Game.Magic.Abilities.Passive;
 
@@ -13,9 +12,6 @@ public class WallClimbingAbility : AdjustableAbility
         AbilityName = AbilityRules.TranslateResourceString(GetEngine(), S: s_wallClimbingText);
         SelectionTypes = AbilitySelectionTypes.Unit | AbilitySelectionTypes.HeadItem | AbilitySelectionTypes.TorsoItem | AbilitySelectionTypes.DefenseItem | AbilitySelectionTypes.RingItem | AbilitySelectionTypes.Editor;
     }
-
-    // PassiveAb.pas:931
-    public override WallCombatFeatures GetWallCombatFeatures(AbilityOwner owner) => WallCombatFeatures.WallPassing | WallCombatFeatures.Participate;
 
     private static readonly string s_wallClimbingText = "Wall Climbing";
 }

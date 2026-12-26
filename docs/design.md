@@ -591,7 +591,7 @@ The second stage starts when milestone 2.4 passes and the C# tree becomes the so
   owner still lives in the untyped field of `EngineObject`. The children of an `OwningNode` or an
   `ObservableNode` live in a private `EngineObjectList`, a `DelphiList<EngineObject>` that
   keeps empty slots in place (the slot is the stored slot). Every write of a child goes through
-  the checked adder, setter, `InsertChild`, `AppendChild` or `PlaceChild`. Reads go through
+  the checked adder, setter, `InsertChild` or `AppendChild`. Reads go through
   `GetChild` (the slot without a range check, as the original reads it), `GetChildInRange` and
   the typed indexers, and the original's direct reorderings of the list are node members that do
   not notify: `SortChildren`, `MoveChild`, `ExchangeChildren`, `PackChildren`, `DropChild`,

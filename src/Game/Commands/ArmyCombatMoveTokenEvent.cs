@@ -83,12 +83,6 @@ public partial class ArmyCombatMoveTokenEvent(CustomNode? owner) : MoveArmyToken
         return result;
     }
 
-    // MoveT.PAS:2519
-    public override bool Validate() => base.Validate();
-
-    // MoveT.PAS:2522
-    public override void InitializeMove() => base.InitializeMove();
-
     // MoveT.PAS:3030
     public override bool Animating()
     {
@@ -838,24 +832,6 @@ public partial class ArmyCombatMoveTokenEvent(CustomNode? owner) : MoveArmyToken
                 GetEngine().StrategicMap.SynchronizeEnd();
             }
         }
-    }
-
-    // MoveT.PAS:3019
-    public MoveStatus ExecuteLastMove()
-    {
-        if (GetMapField(Path[MoveIndex - 1].Location).FindOwnedChild(ArmyHexSprite.ClassId) is null)
-        {
-            MapField mapField = GetMapField(Path[MoveIndex - 1].Location);
-            PathStep step = Path[MoveIndex - 1];
-            _ = ArmyHexSprite.MoveTo(mapField, step.MoveCost);
-            ArmyHexSprite = null;
-        }
-        else
-        {
-            ArmyHexSprite.CancelMove();
-        }
-
-        return MoveStatus.Done;
     }
 
     private static readonly string s_youAreBeingAttackedText = "You're being attacked!";

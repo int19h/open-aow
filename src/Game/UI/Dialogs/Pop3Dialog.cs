@@ -440,9 +440,6 @@ public sealed partial class Pop3Dialog(UIContext ui) : UIModule(ui)
         Window.Visible = true;
     }
 
-    // AoWPOP3Dlg.pas:130
-    public void CancelButtonClick() => Window.Visible = false;
-
     // AoWPOP3Dlg.pas:135
     public void DlgUpdate()
     {

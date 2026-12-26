@@ -9,16 +9,13 @@
 M:Aow.FlagsExtensions.MemberBits(System.Type)~System.Collections.Generic.IEnumerable{System.ValueTuple{System.String,System.Int32}}
 M:Aow.FrameFixture.Run(System.String,System.String,System.String,System.String,System.Nullable{System.Int32})~System.Int32
 M:Aow.Game.AI.AIPlayerProcessPhaseConversions.<G>$D5D0F1341AAE99B1D3D5E4EAC03E6274.ToFlag~Aow.Game.AI.AIPlayerProcessPhases
-M:Aow.Game.AI.Groups.AIGroupControl.GetStrengthMax(Aow.Game.Combat.DamageTypes)~System.Int32
 M:Aow.Game.AI.Groups.AIGroupControl.UpdateGroupChanges
 M:Aow.Game.AI.Groups.AIGroupCooperationControl.AddCooperationGroup(Aow.Game.AI.AIRecruitmentGroup)
 M:Aow.Game.AI.Groups.AIGroupCooperationControl.UpdateCompletion
 M:Aow.Game.AI.Groups.AIGroupProductionControl.AddProduction(Aow.Game.AI.Groups.AIGroupUnitProduction)
-M:Aow.Game.AI.Groups.AIGroupProductionControl.DeleteProduction(System.Int32)
 M:Aow.Game.AI.Groups.AIGroupProductionControl.UnitProductionPriority(Aow.Game.Units.Unit)~System.Int32
 M:Aow.Game.AI.Groups.AIGroupProductionControl.UpdateCompletion
 M:Aow.Game.AI.Groups.AIGroupRecruitControl.AddRecruitUnit(Aow.Game.Magic.Abilities.Troop)
-M:Aow.Game.AI.Groups.AIGroupRecruitControl.DeleteRecruitUnit(Aow.Game.Magic.Abilities.Troop)
 M:Aow.Game.AI.Groups.AIGroupRecruitControl.UpdateCompletion
 M:Aow.Game.AI.Groups.AIGroupRecruitControl.UsefulRecruitUnit(Aow.Game.Magic.Abilities.Troop)~System.Boolean
 M:Aow.Game.AI.Groups.AIGroupTargetSelector.StrengthInfoMax(System.ReadOnlySpan{System.Int32})~System.Int32
@@ -67,7 +64,6 @@ M:Aow.Game.Magic.Abilities.Leader.GetSpheres(System.Int32)~Aow.Game.Magic.MagicS
 M:Aow.Game.Magic.Abilities.Troop.GetCombatValue(Aow.Game.Magic.Abilities.Troop,System.Int32)~System.Int32
 M:Aow.Game.Magic.Abilities.Troop.GetStrengthMax(Aow.Game.Combat.DamageTypes)~System.Int32
 M:Aow.Game.Magic.Abilities.Troop.GetUnitMoraleValue(System.Nullable{Aow.Game.Session.PlayerId},System.Int32)~System.Int32
-M:Aow.Game.Magic.Abilities.Troop.OptimalDamageType(Aow.Game.Combat.DamageTypes)~Aow.Game.Combat.DamageType
 M:Aow.Game.Magic.Abilities.Troop.UpdateOffensiveStrength
 M:Aow.Game.Magic.GlobalEnchantmentTypeConversions.<G>$33E629BBC7802DCDE86BAB03BE63AE56.ToFlag~Aow.Game.Magic.GlobalEnchantmentTypes
 M:Aow.Game.Magic.MagicSphereConversions.<G>$75BBEF48F31789865A84674899BECE1D.ToFlag~Aow.Game.Magic.MagicSpheres
@@ -111,7 +107,6 @@ M:Aow.Game.Units.Unit.SetUnitResource(Aow.Game.Units.UnitResource)
 M:Aow.Game.Units.UnitResource.#ctor(Aow.Engine.Nodes.CustomNode)
 M:Aow.Game.Units.UnitResource.Dispose
 M:Aow.Game.Units.UnitTypeConversions.<G>$6B5F6652558ACAC4DE36017D44833FC7.ToFlag~Aow.Game.Units.UnitTypes
-M:Aow.Game.World.Map.MapField.GetWallType~Aow.Game.Combat.WallType
 M:Aow.Game.World.Map.OverlayCellConversions.<G>$402DE8865E11A561AF3EB29AF9ED9B77.FromOriginal(System.Int32)~Aow.Game.World.Map.FootprintCell{Aow.Game.World.Map.OverlayType}
 M:Aow.Game.World.Map.OverlayTypeConversions.<G>$D88A1712CA5ADB6947CE40915561F3FC.FromOriginal(System.Int32)~System.Nullable{Aow.Game.World.Map.OverlayType}
 M:Aow.Game.World.Map.StrategicMap.Activate

@@ -125,8 +125,4 @@ public partial class ArmyInfoEventLog : EventLog
             CenterViewTo(army.Location.X, army.Location.Y, mapLevel: army.Location.MapLevel);
         }
     }
-
-    // Army.PAS:284
-    public void SetArmyView(ArmyView armyView) => ArmyView.Assign(armyView, engine: GetEngine());
-
 }

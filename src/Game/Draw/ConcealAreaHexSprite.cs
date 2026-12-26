@@ -17,9 +17,6 @@ public sealed class ConcealAreaHexSprite(CustomNode? owner) : FixedVisibleHexSpr
     private readonly List<int> _hexes = [];
     private int _frame;
 
-    // GlobalSpells.pas:205
-    public override void Dispose() => base.Dispose();
-
     // GlobalSpells.pas:211
     public override int GetShowPriority() => 2_013_265_920;
 

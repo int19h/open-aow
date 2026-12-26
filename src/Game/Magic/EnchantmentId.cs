@@ -16,8 +16,3 @@ public readonly record struct EnchantmentId(int Value) : IOptionalOriginalId<Enc
     public static EnchantmentId? FromOriginal(int value) => value == NoneValue ? null : FromInt32(value);
     public override string ToString() => Value.ToString(CultureInfo.InvariantCulture);
 }
-
-public static class EnchantmentIdExtensions
-{
-    public static int ToOriginal(this EnchantmentId? enchantment) => enchantment?.Value ?? EnchantmentId.NoneValue;
-}

@@ -162,29 +162,6 @@ public sealed class AIMoveExecutor : EngineObject
         return unitEntry;
     }
 
-    // AIGroup.pas:6047
-    public void AddUnits(UnitList units)
-    {
-        for (int i = units.Count - 1; i >= 0; i--)
-        {
-            _ = AddUnit(units.GetUnit(i));
-        }
-    }
-
-    // AIGroup.pas:6053
-    public void AddArmy(ArmyHexSprite army, int selection)
-    {
-        for (int i = 0, last = army.Army.Units.Count - 1; i <= last; i++)
-        {
-            if ((selection & 1) != 0)
-            {
-                _ = AddUnit(army.Army.Units.GetUnit(i));
-            }
-
-            selection >>>= 1;
-        }
-    }
-
     // AIGroup.pas:6063
     public void AddTransporter(Troop troop)
     {
@@ -289,28 +266,12 @@ public sealed class AIMoveExecutor : EngineObject
         return armies;
     }
 
-    // AIGroup.pas:6142
-    public void FinishMoves() => Status = AIMoveExecutorStatus.Done;
-
     // AIGroup.pas:6147
     public void ExecuteMoves()
     {
         if (Moves.Count != 0)
         {
             Enter(Step.ExecuteMoves);
-        }
-    }
-
-    // AIGroup.pas:6152
-    public void UnitsMoveDone()
-    {
-        foreach (AIMoveExecutorUnit unit in Units.Reverse())
-        {
-            if (unit.Status != AIMoveExecutorUnitStatus.Lost)
-            {
-                AIMoveExecutorUnit movedUnit = unit;
-                unit.Troop.UnitStatus = movedUnit.Troop.UnitStatus | UnitStatuses.MoveDone;
-            }
         }
     }
 

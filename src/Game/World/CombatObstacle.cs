@@ -114,9 +114,6 @@ public class CombatObstacle(CustomNode? owner) : MultiHexMapObject(owner)
     // CombatObstacle.pas:104
     public override bool CanPlace(MapContainer mapContainer, int hexX, int hexY, int hexLevel) => true;
 
-    // CombatObstacle.pas:203
-    public override bool PlaceHex(MapContainer mapContainer, int hexX, int hexY, int hexLevel) => base.PlaceHex(mapContainer, hexX, hexY, hexLevel);
-
     // CombatObstacle.pas:125
     public void CreateShadow()
     {

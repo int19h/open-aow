@@ -104,9 +104,6 @@ public class AbilityOwner(CustomNode? owner) : CustomAbilityList(owner), ITurnCy
     {
     }
 
-    // Ability.PAS:1754
-    public override void SetAbilitySet(AbilityId index, int value) => base.SetAbilitySet(index, value);
-
     // Ability.PAS:2004
     public override void ListAbilities(DelphiStringCollection text, AbilitySelectionTypes types)
     {
@@ -435,22 +432,6 @@ public class AbilityOwner(CustomNode? owner) : CustomAbilityList(owner), ITurnCy
         {
             // The original set constant is $80.
             result |= MoveTypes.Tunneling;
-        }
-
-        return result;
-    }
-
-    // Ability.PAS:1894
-    public WallCombatFeatures GetAbilityWallCombatFeatures()
-    {
-        WallCombatFeatures result = WallCombatFeatures.None;
-        // { Original intersects into an empty set, so the result is always empty. }
-        for (int abilityId = OwnAbilityCount - 1; abilityId >= 0; abilityId--)
-        {
-            if (GetOwnAbilityEnabled(AbilityId.FromInt32(abilityId)))
-            {
-                result &= GetEngine().GamePack.AbilityControl[AbilityId.FromInt32(abilityId)].GetWallCombatFeatures(this);
-            }
         }
 
         return result;

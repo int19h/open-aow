@@ -118,11 +118,6 @@ public sealed partial class InfoWindow(UIContext ui) : UIModule(ui)
     {
     }
 
-    // AoWInfoWin.pas:162
-    public void ProdOrb1Draw()
-    {
-    }
-
     // AoWInfoWin.pas:165
     public void CenterClick()
     {

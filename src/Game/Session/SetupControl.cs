@@ -938,19 +938,6 @@ public sealed class SetupControl : Component
         }
     }
 
-    // AoWSetup.pas:889
-    public void BeginUpdate() => _updateCount += 1;
-
-    // AoWSetup.pas:893
-    public void EndUpdate()
-    {
-        _updateCount -= 1;
-        if (_updateCount == 0)
-        {
-            UpdateSettings();
-        }
-    }
-
     // AoWSetup.pas:898
     public bool GetRemote() => Status.Contains(SetupStatuses.Remote);
 
@@ -969,21 +956,8 @@ public sealed class SetupControl : Component
         Stream.Clear();
     }
 
-    // AoWSetup.pas:916
-    public void Disconnect() => SendHostMessage(SetupMessage.DisconnectPlayer, objectValue: null, RemotePlayer.RemoteId, 0);
-
     // AoWSetup.pas:920
     public string PlayerName => RemotePlayer.Name;
-
-    // AoWSetup.pas:924
-    public void SetPlayerName(string name)
-    {
-        if (name != RemotePlayer.Name)
-        {
-            RemotePlayer.Name = name;
-            SendHostMessage(SetupMessage.UpdatePlayer, objectValue: RemotePlayer, 0, 0);
-        }
-    }
 
     // AoWSetup.pas:932
     public int PreferredRace => RemotePlayer.PreferredRace.TruncateToSByte();
@@ -1448,16 +1422,6 @@ public sealed class SetupControl : Component
                 }
             }
 
-            UpdateSettings();
-        }
-    }
-
-    // AoWSetup.pas:1201
-    public void SetIndependentAIMode(int independentAIMode)
-    {
-        if (GetHost() && independentAIMode != Settings.IndependentAIMode)
-        {
-            Settings.IndependentAIMode = independentAIMode;
             UpdateSettings();
         }
     }

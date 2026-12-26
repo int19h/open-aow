@@ -141,12 +141,6 @@ public sealed class ImageLibraryManager : Component
         }
     }
 
-    // ImageLib.pas:8361
-    public void SaveToStream(Stream stream) => OwnedList.SaveToStream(stream);
-
-    // ImageLib.pas:8366
-    public void LoadFromStream(Stream stream) => OwnedList.LoadFromStream(stream);
-
     public ImageLibraryManagerList DiskList { get; }
     public ImageLibraryManagerList OwnedList { get; }
 

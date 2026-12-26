@@ -1524,7 +1524,6 @@ public sealed partial class PersistEquivalenceTests
             Assert.Equal(1, target.AbilityCount);
             Assert.False(target.GetAbilitySetAt(AbilityId.FireImmunity));
             Assert.Equal(0x81, target.AbilityBits[0]);
-            Assert.False(target.CompareAbility(source));
 
             SchemaClass classValue = s_schema.Get("CustomAbilityList");
             JsonObject document = DocumentBackend.Write(TreeWriter.Write(target, Factory), classValue, s_schema, engine: "game");
@@ -1536,8 +1535,6 @@ public sealed partial class PersistEquivalenceTests
             TreeReader.Read(DocumentBackend.Read(document, classValue, s_schema, engine: "game"), objectValue: reloaded, Factory);
             Assert.Equal(1, reloaded.AbilityCount);
             Assert.Equal(0x81, reloaded.AbilityBits[0]);
-            Assert.True(reloaded.CompareAbility(target));
-            Assert.False(reloaded.CompareAbility(source));
             // Growing the count inside the same byte revives bit 7 (Ability.PAS:954-977, :1122-1126).
             reloaded.SetAbilityCount(8);
             Assert.Equal(8, reloaded.AbilityCount);

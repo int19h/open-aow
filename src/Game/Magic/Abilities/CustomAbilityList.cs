@@ -97,19 +97,6 @@ public class CustomAbilityList(CustomNode? owner) : EngineObject(owner)
         AbilityCount = newCount;
     }
 
-    // Ability.PAS:1144
-    public bool CompareAbility(CustomAbilityList source)
-    {
-        bool result = source.OwnAbilityCount == AbilityCount;
-        if (result)
-        {
-            int abilityCount = OwnAbilityCount;
-            return AbilityBits.AsSpan(0, length: (abilityCount + 7) >>> 3).SequenceEqual(source.AbilityBits.AsSpan(0, length: (abilityCount + 7) >>> 3));
-        }
-
-        return result;
-    }
-
     public virtual void SetAbilitySet(AbilityId index, int value)
     {
         if ((uint)index.Value >= (uint)AbilityCount)

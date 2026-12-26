@@ -454,10 +454,6 @@ public class CityAIPlayerAction(CustomNode? owner) : AIPlayerAction(owner), IAIP
         }
     }
 
-    // City.pas:3087
-    // Size and UpgradeLevel are fields.
-    public int UpgradeableCities() => Control.Player.Structures.Count(static structure => structure is City city && city.Size > city.UpgradeLevel);
-
     // City.pas:3102
     public void UpdateStatistics()
     {
