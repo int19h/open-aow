@@ -124,10 +124,10 @@ public sealed class MissingSubject636Tests
         magic.SetMana(1_000);
         SpellTokenEvent spellEvent = new(null) { Holder = map.GetEngine() };
         spellEvent.Initialize(spell.SpellId, playerIndex: PlayerId.Player1, sourceId: caster.UnitId, mana: spell.BaseManaCost);
-        string reason = "";
 
-        Assert.False(spell.CanActivate(caster, messageText: ref reason));
-        Assert.Equal("No nearby summon location found", reason);
+        Verdict verdict = spell.CanActivate(caster);
+        Assert.False(verdict.IsAllowed);
+        Assert.Equal("No nearby summon location found", verdict.Text);
         Assert.False(spell.ExecuteTokenEvent(spellEvent, source: caster, executeCount: 20));
 
         Assert.Equal(["No nearby summon location found"], shown);
@@ -140,8 +140,7 @@ public sealed class MissingSubject636Tests
             field.SetTerrain(TerrainType.FromOriginal(terrain));
         }
 
-        reason = "";
-        Assert.True(spell.CanActivate(caster, messageText: ref reason));
+        Assert.True(spell.CanActivate(caster).IsAllowed);
         Assert.False(spell.ExecuteTokenEvent(spellEvent, source: caster, executeCount: 20));
 
         _ = Assert.Single(heroes, static hero => hero.Owner is Army && !hero.UnitStatus.Contains(UnitStatuses.Killed));

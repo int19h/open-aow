@@ -14,14 +14,14 @@ public class DiseaseCloud : CombatSpell
     public DiseaseCloud(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, spellId: SpellId.DiseaseCloud)
     {
         SpellName = AbilityRules.TranslateResourceString(GetEngine(), S: s_diseaseCloudText);
-        SpellCombatInfo spellCombatInfo = CombatInfo;
-        spellCombatInfo.Attack = 6;
-        spellCombatInfo.Damage = 3;
-        spellCombatInfo.DamageTypes = DamageTypes.Death;
-        spellCombatInfo.RepeatCount = 1;
-        spellCombatInfo.Range = 12;
-
-        CombatInfo = spellCombatInfo;
+        CombatInfo = CombatInfo with
+        {
+            Attack = 6,
+            Damage = 3,
+            DamageTypes = DamageTypes.Death,
+            RepeatCount = 1,
+            Range = 12
+        };
     }
 
     public override StrikeTargets StrikeReach => StrikeTargets.Units;

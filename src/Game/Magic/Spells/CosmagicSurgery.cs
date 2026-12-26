@@ -25,12 +25,7 @@ public class CosmagicSurgery : UnitSpell
     }
 
     // UnitSpells.pas:968
-    public override void GetCombatInfo(Troop? source, ref SpellCombatInfo info)
-    {
-        // { The original saves Self and Source as well as Info; this compiler saves only Info. }
-        base.GetCombatInfo(source, ref info);
-        info.TargetTypes = CombatTargetTypes.Enemy;
-    }
+    public override SpellCombatInfo GetCombatInfo(Troop? source) => base.GetCombatInfo(source) with { TargetTypes = CombatTargetTypes.Enemy };
 
     // UnitSpells.pas:940
     public override bool ValidTargetUnit(Troop source, Troop target)

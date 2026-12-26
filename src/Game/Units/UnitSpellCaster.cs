@@ -40,69 +40,45 @@ public partial class UnitSpellCaster : SpellCaster
     }
 
     // Spells.PAS:947
-    public override bool CanCast(ref string reason)
+    public override Verdict CanCast()
     {
         StrategicMap strategicMap = GetEngine().StrategicMap;
-        Hero? hero = strategicMap.UnitControl.FindUnitInPlay<Hero>(CasterSourceId);
-        bool result;
-        if (hero is not null)
+        if (strategicMap.UnitControl.FindUnitInPlay<Hero>(CasterSourceId) is not { } hero)
         {
-            if (SelectionMask != 0)
-            {
-                if (!strategicMap.Players.GetPlayers(hero.Player).MagicControl.GetCheatEnabled())
-                {
-                    int mana = GetRequiredMana();
-                    if (hero.CastingReady() && hero.CastingSpellId == CasterSpellId)
-                    {
-                        // The token charges nothing for the first successful target and one current
-                        // per-target cost for each later one. The gate credits that current cost, so
-                        // it asks for the same amount.
-                        mana -= hero.CastingMana(GetEngine().GamePack.SpellControl[CasterSpellId]);
-                    }
-
-                    if (mana <= hero.GetCastingPoints())
-                    {
-                        if (mana <= strategicMap.Players.GetPlayers(hero.Player).MagicControl.Mana)
-                        {
-                            return true;
-                        }
-                        else
-                        {
-                            result = false;
-                            reason = AbilityRules.TranslateResourceString(GetEngine(), S: GameText.NotEnoughManaText);
-                        }
-                    }
-                    else
-                    {
-                        result = false;
-                        reason = AbilityRules.TranslateResourceString(GetEngine(), S: GameText.NotEnoughChannelingPointsText);
-                    }
-                }
-                else
-                {
-                    return true;
-                }
-            }
-            else
-            {
-                result = false;
-                reason = AbilityRules.TranslateResourceString(GetEngine(), S: GameText.NoUnitSelectedText);
-            }
-        }
-        else
-        {
-            return false;
+            return new Verdict.Refused();
         }
 
-        return result;
+        if (SelectionMask == 0)
+        {
+            return new Verdict.Refused(AbilityRules.TranslateResourceString(GetEngine(), S: GameText.NoUnitSelectedText));
+        }
+
+        if (strategicMap.Players.GetPlayers(hero.Player).MagicControl.GetCheatEnabled())
+        {
+            return Verdict.Allow;
+        }
+
+        int mana = GetRequiredMana();
+        if (hero.CastingReady() && hero.CastingSpellId == CasterSpellId)
+        {
+            // The token charges nothing for the first successful target and one current
+            // per-target cost for each later one. The gate credits that current cost, so
+            // it asks for the same amount.
+            mana -= hero.CastingMana(GetEngine().GamePack.SpellControl[CasterSpellId]);
+        }
+
+        return mana > hero.GetCastingPoints()
+            ? new Verdict.Refused(AbilityRules.TranslateResourceString(GetEngine(), S: GameText.NotEnoughChannelingPointsText))
+            : mana <= strategicMap.Players.GetPlayers(hero.Player).MagicControl.Mana
+                ? Verdict.Allow
+                : new Verdict.Refused(AbilityRules.TranslateResourceString(GetEngine(), S: GameText.NotEnoughManaText));
     }
 
     // Spells.PAS:981
     public override bool Cast()
     {
         bool result;
-        string reason = "";
-        if (CanCast(ref reason))
+        if (CanCast().IsAllowed)
         {
             Troop? source = GetEngine().StrategicMap.UnitControl.FindUnit(CasterSourceId);
             if (source is not null)

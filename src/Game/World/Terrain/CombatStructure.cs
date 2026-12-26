@@ -32,8 +32,7 @@ public class CombatStructure : CombatFixedImageLibraryTerrain, ICombatStrikeTarg
     {
         if (visit.HexNumber == 0 && ability.StrikeReach.HasFlag(StrikeTargets.Structures))
         {
-            AbilityCombatInfo abilityInfo = default;
-            ability.GetCombatInfo(strike.Attacker.Troop, info: ref abilityInfo);
+            AbilityCombatInfo abilityInfo = ability.GetCombatInfo(strike.Attacker.Troop, info: default);
             GetEngine().Random.Seed = GetEngine().StrategicMap.Random(16_777_215);
             int defense = GetDefense();
             int executeDamageRole = AbilityRules.ExecuteDamageRole(abilityInfo.Damage, attackDefense: abilityInfo.Attack - defense, engine: GetEngine());
@@ -51,8 +50,7 @@ public class CombatStructure : CombatFixedImageLibraryTerrain, ICombatStrikeTarg
                 _playSound = !strike.SoundPlayed;
             }
 
-            SpellCombatInfo spellInfo = default;
-            spell.GetCombatInfo(strike.Attacker.Troop, info: ref spellInfo);
+            SpellCombatInfo spellInfo = spell.GetCombatInfo(strike.Attacker.Troop);
             GetEngine().Random.Seed = GetEngine().StrategicMap.Random(16_777_215);
             int defense = GetDefense();
             int executeDamageRole = AbilityRules.ExecuteDamageRole(spellInfo.Damage, attackDefense: spellInfo.Attack - defense, engine: GetEngine());
@@ -77,18 +75,20 @@ public class CombatStructure : CombatFixedImageLibraryTerrain, ICombatStrikeTarg
     }
 
     // CombatStructure.pas:216
-    public override void CanMoveOn(in HexSpriteMoveOnInfo info, ref HexSpriteMoveOnResult moveResult)
+    public override HexSpriteMoveOnResult CanMoveOn(in HexSpriteMoveOnInfo info, HexSpriteMoveOnResult moveResult)
     {
         if (((MapObject)this).Resource.TerrainList.GetUsed(info.HexNumber))
         {
-            moveResult.Code = HitPoints == 0
+            int cost = HitPoints == 0
                 ? ((MoveControl)info.Sender).MovePointTable.CostOf(info.MapField.TerrainNumber, overlayIndex: 6 - MovementTables.FirstOverlay)
                 : ((CombatMoveControl)info.Sender).UnitHexSprite.Unit.GetAbilityEnabled(AbilityId.Floating)
                     ? -1
                     : ((MoveControl)info.Sender).MovePointTable.CostOf(info.MapField.TerrainNumber, overlayIndex: 8 - MovementTables.FirstOverlay);
 
-            moveResult.Done = true;
+            return new HexSpriteMoveOnResult(cost, Done: true);
         }
+
+        return moveResult;
     }
 
     // CombatStructure.pas:60

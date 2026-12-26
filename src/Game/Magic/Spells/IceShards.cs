@@ -14,14 +14,14 @@ public class IceShards : CombatSpell
     public IceShards(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, spellId: SpellId.IceShards)
     {
         SpellName = AbilityRules.TranslateResourceString(GetEngine(), S: s_iceShardsText);
-        SpellCombatInfo spellCombatInfo = CombatInfo;
-        spellCombatInfo.Attack = 6;
-        spellCombatInfo.Damage = 4;
-        spellCombatInfo.DamageTypes = DamageTypes.Physical;
-        spellCombatInfo.RepeatCount = 3;
-        spellCombatInfo.Range = 12;
-
-        CombatInfo = spellCombatInfo;
+        CombatInfo = CombatInfo with
+        {
+            Attack = 6,
+            Damage = 4,
+            DamageTypes = DamageTypes.Physical,
+            RepeatCount = 3,
+            Range = 12
+        };
     }
 
     private static readonly string s_iceShardsText = "Ice Shards";

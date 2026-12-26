@@ -28,8 +28,7 @@ public class CityTargetSpell : Spell
     // CitySpells.pas:377
     public override bool Activate(Troop source)
     {
-        string reason = "";
-        if (CanActivate(source, messageText: ref reason))
+        if (CanActivate(source).IsAllowed)
         {
             _sourceId = source.UnitId;
             SetupTargetSelection(source, GetEngine().StrategicMap.TargetSelection);

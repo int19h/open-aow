@@ -74,10 +74,9 @@ public sealed class InvariantFlowTests
         long checksBefore = session.Engine.Hooks.Invariants.CheckCount;
         HeroJoinEventLog? joinLog = offer.CreateHeroJoinEventLog();
         Assert.NotNull(joinLog);
-        string errorText = "";
-        bool isAccepted = joinLog.Accept(ref errorText);
+        Verdict verdict = joinLog.Accept();
         _ = joinLog.Release();
-        Assert.True(isAccepted, userMessage: errorText);
+        Assert.True(verdict.IsAllowed, userMessage: verdict.Text);
 
         session.DrainPlayer(buyerId);
 

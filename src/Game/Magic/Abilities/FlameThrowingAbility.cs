@@ -19,13 +19,12 @@ public class FlameThrowingAbility : BreathAbility
     public override StrikeTargets StrikeReach => StrikeTargets.Units | StrikeTargets.Structures | StrikeTargets.Terrain;
 
     // AoWAb.PAS:4943
-    public override void GetOffensiveStrength(AbilityOwner? owner, ref int strength, ref DamageTypes types)
+    public override OffensiveStrength GetOffensiveStrength(AbilityOwner? owner, OffensiveStrength strength)
     {
         int attackRepeatRangedAttack = GetAttackRepeatRangedAttack(owner);
         int damageRangedAttack = GetDamageRangedAttack(owner);
-        strength = AbilityRules.LimitedDamage(GetAttackRangedAttack(owner), defense: damageRangedAttack, damage: attackRepeatRangedAttack);
-        strength *= 2;
-        types = GetDamageTypesRangedAttack(owner);
+        int damage = AbilityRules.LimitedDamage(GetAttackRangedAttack(owner), defense: damageRangedAttack, damage: attackRepeatRangedAttack);
+        return new OffensiveStrength(damage * 2, DamageTypes: GetDamageTypesRangedAttack(owner));
     }
 
     private static readonly string s_flameThrowingText = "Flame Throwing";

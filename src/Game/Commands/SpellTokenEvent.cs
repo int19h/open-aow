@@ -45,10 +45,7 @@ public class SpellTokenEvent(CustomNode? owner) : TokenEvent(owner)
     public Troop Source => GetEngine().StrategicMap.UnitControl.FindUnit(EventSourceId)!;
 
     public virtual bool Validate(Hero source)
-    {
-        string reason = "";
-        return (byte)PlayerIdExtensions.ToOriginal(source.Player) == (byte)PlayerIdExtensions.ToOriginal(EventPlayerIndex) && source.CanCastSpellInstantly(SpellId.FromInt32(SpellIdExtensions.ToOriginal(EventSpellId)), mana: EventMana, ref reason);
-    }
+        => (byte)PlayerIdExtensions.ToOriginal(source.Player) == (byte)PlayerIdExtensions.ToOriginal(EventPlayerIndex) && source.CanCastSpellInstantly(SpellId.FromInt32(SpellIdExtensions.ToOriginal(EventSpellId)), mana: EventMana).IsAllowed;
 
     public virtual bool Process(Troop source, int executeCount) => GetEngine().GamePack.SpellControl[SpellId.FromInt32(SpellIdExtensions.ToOriginal(EventSpellId))].ExecuteTokenEvent(this, source, executeCount: executeCount);
 

@@ -456,8 +456,9 @@ public sealed class PreparedUnitSpellCastTests
         Assert.Equal(1, prepared.SpellCastingActivations);
         prepared.OpenWithTargets(count: 1);
         UnitSpellCaster caster = prepared.Caster ?? throw new InvalidOperationException("The caster did not open.");
-        string reason = "";
-        bool allowed = caster.CanCast(ref reason);
+        Verdict verdict = caster.CanCast();
+        bool allowed = verdict.IsAllowed;
+        string reason = verdict.Text ?? "";
         string log = prepared.Describe(caster, allowed: allowed, reason: reason);
         Assert.True(allowed, userMessage: log);
         Assert.Equal(string.Empty, reason);
@@ -478,8 +479,9 @@ public sealed class PreparedUnitSpellCastTests
         prepared.ExecuteReadyEvent();
         prepared.OpenWithTargets(count: 1);
         UnitSpellCaster caster = prepared.Caster ?? throw new InvalidOperationException("The caster did not open.");
-        string reason = "";
-        bool allowed = caster.CanCast(ref reason);
+        Verdict verdict = caster.CanCast();
+        bool allowed = verdict.IsAllowed;
+        string reason = verdict.Text ?? "";
         string log = prepared.Describe(caster, allowed: allowed, reason: reason);
         Assert.True(allowed, userMessage: log);
         Assert.Equal(string.Empty, reason);
@@ -490,9 +492,9 @@ public sealed class PreparedUnitSpellCastTests
         Assert.Equal(1, caster.GetSelectionCount());
         Assert.Equal(12, prepared.Hero.GetCastingPoints());
         Assert.Equal(412, prepared.Human.MagicControl.Mana);
-        string combatReason = "";
-        Assert.True(prepared.Hero.CanCastCombatSpell(SpellId.WindWalking, reason: ref combatReason), userMessage: combatReason);
-        Assert.Equal(string.Empty, combatReason);
+        Verdict combatVerdict = prepared.Hero.CanCastCombatSpell(SpellId.WindWalking);
+        Assert.True(combatVerdict.IsAllowed, userMessage: combatVerdict.Text);
+        Assert.Null(combatVerdict.Text);
         AssertProcessed(prepared, caster: caster, mana: 412, points: 12, log: log);
     }
 
@@ -515,8 +517,9 @@ public sealed class PreparedUnitSpellCastTests
         Assert.True(prepared.Hero.CastingSpellId == SpellId.WindWalking);
         prepared.OpenWithTargets(count: 1);
         UnitSpellCaster caster = prepared.Caster ?? throw new InvalidOperationException("The caster did not open.");
-        string reason = "";
-        bool allowed = caster.CanCast(ref reason);
+        Verdict verdict = caster.CanCast();
+        bool allowed = verdict.IsAllowed;
+        string reason = verdict.Text ?? "";
         string log = prepared.Describe(caster, allowed: allowed, reason: reason);
         Assert.True(allowed, userMessage: log);
         Assert.Equal(string.Empty, reason);
@@ -538,8 +541,9 @@ public sealed class PreparedUnitSpellCastTests
         prepared.ExecuteReadyEvent();
         prepared.OpenWithTargets(count: 2);
         UnitSpellCaster caster = prepared.Caster ?? throw new InvalidOperationException("The caster did not open.");
-        string reason = "";
-        bool allowed = caster.CanCast(ref reason);
+        Verdict verdict = caster.CanCast();
+        bool allowed = verdict.IsAllowed;
+        string reason = verdict.Text ?? "";
         string log = prepared.Describe(caster, allowed: allowed, reason: reason);
         Assert.Equal(2, caster.GetSelectionCount());
         Assert.Equal(40, caster.GetRequiredMana());
@@ -566,8 +570,9 @@ public sealed class PreparedUnitSpellCastTests
         prepared.SetAirDoubled(doubled: true);
         prepared.OpenWithTargets(count: 1);
         UnitSpellCaster caster = prepared.Caster ?? throw new InvalidOperationException("The caster did not open.");
-        string reason = "";
-        bool allowed = caster.CanCast(ref reason);
+        Verdict verdict = caster.CanCast();
+        bool allowed = verdict.IsAllowed;
+        string reason = verdict.Text ?? "";
         string log = prepared.Describe(caster, allowed: allowed, reason: reason);
         Assert.Equal(88, prepared.Hero.CastingMana(prepared.Spell));
         Assert.Equal(88, caster.GetRequiredMana());
@@ -587,8 +592,9 @@ public sealed class PreparedUnitSpellCastTests
         prepared.SetAirDoubled(doubled: false);
         prepared.OpenWithTargets(count: 1);
         UnitSpellCaster caster = prepared.Caster ?? throw new InvalidOperationException("The caster did not open.");
-        string reason = "";
-        bool allowed = caster.CanCast(ref reason);
+        Verdict verdict = caster.CanCast();
+        bool allowed = verdict.IsAllowed;
+        string reason = verdict.Text ?? "";
         string log = prepared.Describe(caster, allowed: allowed, reason: reason);
         Assert.Equal(44, prepared.Hero.CastingMana(prepared.Spell));
         Assert.Equal(88, prepared.Hero.CastingProgress);
@@ -611,8 +617,9 @@ public sealed class PreparedUnitSpellCastTests
         prepared.SetAirDoubled(doubled: false);
         prepared.OpenWithTargets(count: 2);
         UnitSpellCaster caster = prepared.Caster ?? throw new InvalidOperationException("The caster did not open.");
-        string reason = "";
-        bool allowed = caster.CanCast(ref reason);
+        Verdict verdict = caster.CanCast();
+        bool allowed = verdict.IsAllowed;
+        string reason = verdict.Text ?? "";
         string log = prepared.Describe(caster, allowed: allowed, reason: reason);
         Assert.Equal(2, caster.GetSelectionCount());
         Assert.Equal(44, prepared.Hero.CastingMana(prepared.Spell));
@@ -641,8 +648,9 @@ public sealed class PreparedUnitSpellCastTests
         prepared.Hero.NewTurn(PlayerId.Player1);
         prepared.OpenWithTargets(count: 2);
         UnitSpellCaster caster = prepared.Caster ?? throw new InvalidOperationException("The caster did not open.");
-        string reason = "";
-        bool allowed = caster.CanCast(ref reason);
+        Verdict verdict = caster.CanCast();
+        bool allowed = verdict.IsAllowed;
+        string reason = verdict.Text ?? "";
         string log = prepared.Describe(caster, allowed: allowed, reason: reason);
         Assert.Equal(50, prepared.Hero.GetCastingPoints());
         Assert.Equal(2, caster.GetSelectionCount());
@@ -659,12 +667,12 @@ public sealed class PreparedUnitSpellCastTests
     public void ReadyWindWalkingStaysCastableThroughCombatAndInstantChecks()
     {
         using PreparedCast prepared = PreparedCast.Channel(baseManaCost: 88, doubleAir: false);
-        string instantReason = "";
-        Assert.True(prepared.Hero.CanCastSpellInstantly(SpellId.WindWalking, mana: prepared.Hero.CastingMana(prepared.Spell), reason: ref instantReason), userMessage: instantReason);
-        Assert.Equal(string.Empty, instantReason);
-        string combatReason = "";
-        Assert.True(prepared.Hero.CanCastCombatSpell(SpellId.WindWalking, reason: ref combatReason), userMessage: combatReason);
-        Assert.Equal(string.Empty, combatReason);
+        Verdict instantVerdict = prepared.Hero.CanCastSpellInstantly(SpellId.WindWalking, mana: prepared.Hero.CastingMana(prepared.Spell));
+        Assert.True(instantVerdict.IsAllowed, userMessage: instantVerdict.Text);
+        Assert.Null(instantVerdict.Text);
+        Verdict combatVerdict = prepared.Hero.CanCastCombatSpell(SpellId.WindWalking);
+        Assert.True(combatVerdict.IsAllowed, userMessage: combatVerdict.Text);
+        Assert.Null(combatVerdict.Text);
         Assert.Equal(12, prepared.Hero.GetCastingPoints());
         Assert.Equal(88, prepared.Hero.CastingMana(prepared.Spell));
     }
@@ -865,8 +873,9 @@ public sealed class PreparedUnitSpellCastTests
                 ClickFirstUnit(dialog.Unit2CheckBox);
             }
 
-            string reason = "";
-            bool allowed = caster.CanCast(ref reason);
+            Verdict verdict = caster.CanCast();
+            bool allowed = verdict.IsAllowed;
+            string reason = verdict.Text ?? "";
             int required = caster.GetRequiredMana();
             string text = dialog.SelectionInfoLabel.Text;
             Color color = dialog.SelectionInfoLabel.TextColor;

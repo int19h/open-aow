@@ -98,7 +98,7 @@ public sealed partial class WindowManager : UIComponent
     //   (a rectangle from a window only when that window is not below the overlay priority): a
     //   double-buffered window adds it, in its own coordinates, to its blit list, any other window adds
     //   it to its draw list. The window itself is passed as the Sender. }
-    public override void InvalidateRectangle(int index, ref Rect rectangle, UIComponent? sender)
+    public override Rect InvalidateRectangle(int index, Rect rectangle, UIComponent? sender)
     {
         if (Valid && Visible)
         {
@@ -114,16 +114,18 @@ public sealed partial class WindowManager : UIComponent
                         if (child.DoubleBuffered)
                         {
                             Rect windowRectangle = new(rectangle.Left - child.WinLeft, rectangle.Top - child.WinTop, rectangle.Right - child.WinLeft, rectangle.Bottom - child.WinTop);
-                            child.AddBlitRectangle(ref windowRectangle, sender: child);
+                            _ = child.AddBlitRectangle(windowRectangle, sender: child);
                         }
                         else
                         {
-                            child.AddDrawRectangle(ref rectangle, sender: child);
+                            rectangle = child.AddDrawRectangle(rectangle, sender: child);
                         }
                     }
                 }
             }
         }
+
+        return rectangle;
     }
 
     internal static Rect[] MovedLeftMaskedRectangles(WindowControl window)
@@ -156,7 +158,6 @@ public sealed partial class WindowManager : UIComponent
             Setup();
             Update();
             WindowControl window;
-            Rect r;
             if (Valid)
             {
                 {
@@ -181,8 +182,7 @@ public sealed partial class WindowManager : UIComponent
                             if (window.IsHidden)
                             {
                                 window.IsHidden = false;
-                                r = new Rect(window.WinLeft, window.WinTop, window.WinLeft + window.WinWidth, window.WinTop + window.WinHeight);
-                                AddDrawRectangle(ref r, sender: window);
+                                _ = AddDrawRectangle(new Rect(window.WinLeft, window.WinTop, window.WinLeft + window.WinWidth, window.WinTop + window.WinHeight), sender: window);
                             }
                             else
                             {
@@ -195,17 +195,13 @@ public sealed partial class WindowManager : UIComponent
                                         {
                                             // deviations.md section 97
                                             int topFrame = GateSwitches.EmulateOriginalBugs ? window.FrameBottom : window.FrameTop;
-                                            r = new Rect(window.BackRectangle.Left, window.BackRectangle.Top, window.WinLeft + window.FrameLeft, window.BackRectangle.Top + window.BackRectangle.Height);
-                                            AddDrawRectangle(ref r, sender: window);
-                                            r = new Rect(window.BackRectangle.Left, window.BackRectangle.Top, window.BackRectangle.Left + window.BackRectangle.Width, window.BackRectangle.Top + topFrame);
-                                            AddDrawRectangle(ref r, sender: window);
-                                            r = new Rect(window.BackRectangle.Left, window.BackRectangle.Top + topFrame, window.BackRectangle.Left + window.BackRectangle.Width, window.BackRectangle.Top + window.BackRectangle.Height);
-                                            AddDrawRectangle(ref r, sender: window);
+                                            _ = AddDrawRectangle(new Rect(window.BackRectangle.Left, window.BackRectangle.Top, window.WinLeft + window.FrameLeft, window.BackRectangle.Top + window.BackRectangle.Height), sender: window);
+                                            _ = AddDrawRectangle(new Rect(window.BackRectangle.Left, window.BackRectangle.Top, window.BackRectangle.Left + window.BackRectangle.Width, window.BackRectangle.Top + topFrame), sender: window);
+                                            _ = AddDrawRectangle(new Rect(window.BackRectangle.Left, window.BackRectangle.Top + topFrame, window.BackRectangle.Left + window.BackRectangle.Width, window.BackRectangle.Top + window.BackRectangle.Height), sender: window);
                                         }
                                         else
                                         {
-                                            r = new Rect(window.BackRectangle.Left, window.BackRectangle.Top, window.WinLeft, window.BackRectangle.Top + window.BackRectangle.Height);
-                                            AddDrawRectangle(ref r, sender: window);
+                                            _ = AddDrawRectangle(new Rect(window.BackRectangle.Left, window.BackRectangle.Top, window.WinLeft, window.BackRectangle.Top + window.BackRectangle.Height), sender: window);
                                         }
                                     }
 
@@ -213,17 +209,13 @@ public sealed partial class WindowManager : UIComponent
                                     {
                                         if (window.Masked)
                                         {
-                                            r = new Rect(window.BackRectangle.Left, window.BackRectangle.Top, window.BackRectangle.Left + window.BackRectangle.Width, window.WinTop + window.FrameTop);
-                                            AddDrawRectangle(ref r, sender: window);
-                                            r = new Rect(window.BackRectangle.Left, window.BackRectangle.Top, window.BackRectangle.Left + window.FrameLeft, window.BackRectangle.Top + window.BackRectangle.Height);
-                                            AddDrawRectangle(ref r, sender: window);
-                                            r = new Rect(window.BackRectangle.Left + window.FrameRight, window.BackRectangle.Top, window.BackRectangle.Left + window.BackRectangle.Width, window.BackRectangle.Top + window.BackRectangle.Height);
-                                            AddDrawRectangle(ref r, sender: window);
+                                            _ = AddDrawRectangle(new Rect(window.BackRectangle.Left, window.BackRectangle.Top, window.BackRectangle.Left + window.BackRectangle.Width, window.WinTop + window.FrameTop), sender: window);
+                                            _ = AddDrawRectangle(new Rect(window.BackRectangle.Left, window.BackRectangle.Top, window.BackRectangle.Left + window.FrameLeft, window.BackRectangle.Top + window.BackRectangle.Height), sender: window);
+                                            _ = AddDrawRectangle(new Rect(window.BackRectangle.Left + window.FrameRight, window.BackRectangle.Top, window.BackRectangle.Left + window.BackRectangle.Width, window.BackRectangle.Top + window.BackRectangle.Height), sender: window);
                                         }
                                         else
                                         {
-                                            r = new Rect(window.BackRectangle.Left, window.BackRectangle.Top, window.BackRectangle.Left + window.BackRectangle.Width, window.WinTop);
-                                            AddDrawRectangle(ref r, sender: window);
+                                            _ = AddDrawRectangle(new Rect(window.BackRectangle.Left, window.BackRectangle.Top, window.BackRectangle.Left + window.BackRectangle.Width, window.WinTop), sender: window);
                                         }
                                     }
 
@@ -233,14 +225,12 @@ public sealed partial class WindowManager : UIComponent
                                         {
                                             foreach (Rect uncovered in MovedLeftMaskedRectangles(window))
                                             {
-                                                r = uncovered;
-                                                AddDrawRectangle(ref r, sender: window);
+                                                _ = AddDrawRectangle(uncovered, sender: window);
                                             }
                                         }
                                         else
                                         {
-                                            r = new Rect(window.WinLeft + window.WinWidth, window.BackRectangle.Top, window.BackRectangle.Left + window.BackRectangle.Width, window.BackRectangle.Top + window.BackRectangle.Height);
-                                            AddDrawRectangle(ref r, sender: window);
+                                            _ = AddDrawRectangle(new Rect(window.WinLeft + window.WinWidth, window.BackRectangle.Top, window.BackRectangle.Left + window.BackRectangle.Width, window.BackRectangle.Top + window.BackRectangle.Height), sender: window);
                                         }
                                     }
 
@@ -248,17 +238,13 @@ public sealed partial class WindowManager : UIComponent
                                     {
                                         if (window.Masked)
                                         {
-                                            r = new Rect(window.BackRectangle.Left, window.WinTop + window.FrameTop, window.BackRectangle.Left + window.BackRectangle.Width, window.BackRectangle.Top + window.BackRectangle.Height);
-                                            AddDrawRectangle(ref r, sender: window);
-                                            r = new Rect(window.BackRectangle.Left, window.BackRectangle.Top, window.BackRectangle.Left + window.FrameLeft, window.BackRectangle.Top + window.BackRectangle.Height);
-                                            AddDrawRectangle(ref r, sender: window);
-                                            r = new Rect(window.BackRectangle.Left + window.FrameRight, window.BackRectangle.Top, window.BackRectangle.Left + window.BackRectangle.Width, window.BackRectangle.Top + window.BackRectangle.Height);
-                                            AddDrawRectangle(ref r, sender: window);
+                                            _ = AddDrawRectangle(new Rect(window.BackRectangle.Left, window.WinTop + window.FrameTop, window.BackRectangle.Left + window.BackRectangle.Width, window.BackRectangle.Top + window.BackRectangle.Height), sender: window);
+                                            _ = AddDrawRectangle(new Rect(window.BackRectangle.Left, window.BackRectangle.Top, window.BackRectangle.Left + window.FrameLeft, window.BackRectangle.Top + window.BackRectangle.Height), sender: window);
+                                            _ = AddDrawRectangle(new Rect(window.BackRectangle.Left + window.FrameRight, window.BackRectangle.Top, window.BackRectangle.Left + window.BackRectangle.Width, window.BackRectangle.Top + window.BackRectangle.Height), sender: window);
                                         }
                                         else
                                         {
-                                            r = new Rect(window.BackRectangle.Left, window.WinTop + window.WinHeight, window.BackRectangle.Left + window.BackRectangle.Width, window.BackRectangle.Top + window.BackRectangle.Height);
-                                            AddDrawRectangle(ref r, sender: window);
+                                            _ = AddDrawRectangle(new Rect(window.BackRectangle.Left, window.WinTop + window.WinHeight, window.BackRectangle.Left + window.BackRectangle.Width, window.BackRectangle.Top + window.BackRectangle.Height), sender: window);
                                         }
                                     }
                                 }
@@ -339,9 +325,7 @@ public sealed partial class WindowManager : UIComponent
                             _foregroundTexture!.DrawTiled(_imageLibraryIndexTFore, area: overlayRectangle, ref lockedSurface);
                         }
 
-                        Rect passedRectangle = entry.Rectangle;
-                        InvalidateRectangle(0, rectangle: ref passedRectangle, sender: null);
-                        entry.Rectangle = passedRectangle;
+                        entry.Rectangle = InvalidateRectangle(0, entry.Rectangle, sender: null);
                     }
 
                     DrawCount = 0;
@@ -376,8 +360,7 @@ public sealed partial class WindowManager : UIComponent
 
                     if (!wasValid || !window.SurfaceValid)
                     {
-                        r = new Rect(window.WinLeft, window.WinTop, window.WinLeft + window.WinWidth, window.WinTop + window.WinHeight);
-                        AddBlitRectangle(ref r, sender: window);
+                        _ = AddBlitRectangle(new Rect(window.WinLeft, window.WinTop, window.WinLeft + window.WinWidth, window.WinTop + window.WinHeight), sender: window);
                     }
 
                     window.IsDrawn = true;
@@ -385,9 +368,7 @@ public sealed partial class WindowManager : UIComponent
                     for (int j = 0, lastJ = BlitCount - 1; j <= lastJ; j++)
                     {
                         entry = BlitList[j];
-                        Rect passedRectangle = entry.Rectangle;
-                        InvalidateRectangle(windowIndex + 1, rectangle: ref passedRectangle, sender: null);
-                        entry.Rectangle = passedRectangle;
+                        entry.Rectangle = InvalidateRectangle(windowIndex + 1, entry.Rectangle, sender: null);
                     }
 
                     if (DrawOverlay && window.Priority < _overlayPriority)

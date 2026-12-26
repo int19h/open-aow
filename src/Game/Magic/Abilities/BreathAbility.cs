@@ -69,19 +69,18 @@ public class BreathAbility : RangedAttackAbility
     }
 
     // AoWAb.PAS:4860
-    public override void GetOffensiveStrength(AbilityOwner? owner, ref int strength, ref DamageTypes types)
+    public override OffensiveStrength GetOffensiveStrength(AbilityOwner? owner, OffensiveStrength strength)
     {
         int attackRepeatRangedAttack = GetAttackRepeatRangedAttack(owner);
         int damageRangedAttack = GetDamageRangedAttack(owner);
-        strength = AbilityRules.LimitedDamage(GetAttackRangedAttack(owner), defense: damageRangedAttack, damage: attackRepeatRangedAttack);
-        strength *= 2;
-        types = GetDamageTypesRangedAttack(owner);
+        int damage = AbilityRules.LimitedDamage(GetAttackRangedAttack(owner), defense: damageRangedAttack, damage: attackRepeatRangedAttack);
+        return new OffensiveStrength(damage * 2, DamageTypes: GetDamageTypesRangedAttack(owner));
     }
 
     // AoWAb.PAS:4866
-    public override void FastBattleGetDamageValues(CombatObject attacker, CombatObject defender, WallSituation wallSituation, ref AbilityDamageValues damageValues)
+    public override AbilityDamageValues FastBattleGetDamageValues(CombatObject attacker, CombatObject defender, WallSituation wallSituation, AbilityDamageValues damageValues)
     {
-        base.FastBattleGetDamageValues(attacker, defender, wallSituation, ref damageValues);
+        damageValues = base.FastBattleGetDamageValues(attacker, defender, wallSituation, damageValues);
         if (damageValues.SourceDamage != 0)
         {
             Battle combat = attacker.Combat;
@@ -110,11 +109,13 @@ public class BreathAbility : RangedAttackAbility
                     count = 3;
                 }
 
-                damageValues.SourceDamage += Round((double)(damageValues.SourceDamage * count) / 3);
+                return damageValues with { SourceDamage = damageValues.SourceDamage + Round((double)(damageValues.SourceDamage * count) / 3) };
             }
         }
+
+        return damageValues;
     }
 
     // AoWAb.PAS:4930
-    public override void TacticalBattleGetDamageValues(CombatObject attacker, CombatObject defender, ref AbilityDamageValues damageValues) => base.FastBattleGetDamageValues(attacker, defender, wallSituation: WallSituation.None, ref damageValues);
+    public override AbilityDamageValues TacticalBattleGetDamageValues(CombatObject attacker, CombatObject defender, AbilityDamageValues damageValues) => base.FastBattleGetDamageValues(attacker, defender, wallSituation: WallSituation.None, damageValues);
 }

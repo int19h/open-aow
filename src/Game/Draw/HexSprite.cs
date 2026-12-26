@@ -188,9 +188,8 @@ public class HexSprite(CustomNode? owner) : EngineObject(owner), IOwned<MapField
     }
 
     // HXSPRITE.PAS:30
-    public virtual void CanMoveOn(in HexSpriteMoveOnInfo info, ref HexSpriteMoveOnResult moveResult)
-    {
-    }
+    // The answer builds on the answer of the sprites above this one. A sprite without an opinion returns it as it came.
+    public virtual HexSpriteMoveOnResult CanMoveOn(in HexSpriteMoveOnInfo info, HexSpriteMoveOnResult moveResult) => moveResult;
 
     // HXSPRITE.PAS:34
     public virtual int CanMoveOver(in HexSpriteSenderInfo info) => 1;

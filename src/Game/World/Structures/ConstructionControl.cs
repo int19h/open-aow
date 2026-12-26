@@ -17,18 +17,12 @@ public class ConstructionControl(CustomNode? owner) : EngineObject(owner)
     }
 
     // AoWAb.PAS:5500
-    public virtual bool CanConstruct(Troop troop, ref string reason)
+    public virtual Verdict CanConstruct(Troop troop)
     {
         GetInfo(troop, text: out _, out int gold, days: out _);
-        if (GetEngine().StrategicMap.Players.GetPlayers(troop.Player).Gems < gold)
-        {
-            reason = AbilityRules.TranslateResourceString(GetEngine(), S: GameText.NotEnoughGoldText);
-            return false;
-        }
-        else
-        {
-            return true;
-        }
+        return GetEngine().StrategicMap.Players.GetPlayers(troop.Player).Gems < gold
+            ? new Verdict.Refused(AbilityRules.TranslateResourceString(GetEngine(), S: GameText.NotEnoughGoldText))
+            : Verdict.Allow;
     }
 
     // AoWAb.PAS:5513

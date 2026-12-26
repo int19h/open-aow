@@ -1701,20 +1701,8 @@ public partial class Hero : Troop, IPlayerListObserver, IEditorDropTarget
     }
 
     // Hero.PAS:1722
-    public bool CanUseItem(int itemId, ref string reason)
-    {
-        Item? item = GetEngine().StrategicMap.ItemControl.FindItem(itemId);
-        if (item is not null)
-        {
-            return item.CanUse(this).IsAllowedElse(ref reason);
-        }
-        else
-        {
-            reason = "";
-        }
-
-        return false;
-    }
+    public Verdict CanUseItem(int itemId)
+        => GetEngine().StrategicMap.ItemControl.FindItem(itemId) is { } item ? item.CanUse(this) : new Verdict.Refused();
 
     // Hero.PAS:1734
     public bool UseItem(int itemId)
@@ -2108,72 +2096,47 @@ public partial class Hero : Troop, IPlayerListObserver, IEditorDropTarget
     }
 
     // Hero.PAS:2136
-    public override bool CanCastSpellInstantly(SpellId spellId, int mana, ref string reason)
-    {
-        if (!GetEngine().StrategicMap.Players.GetPlayers(Player).MagicControl.GetCheatEnabled())
-        {
-            if (mana <= CastingPoints || (spellId == CastingSpellId && Casting() && CastingReady()))
-            {
-                return CanCastSpell(spellId, ref reason);
-            }
-            else
-            {
-                reason = AbilityRules.TranslateResourceString(GetEngine(), S: GameText.NotEnoughChannelingPointsText);
-            }
-        }
-        else
-        {
-            return true;
-        }
-
-        return false;
-    }
+    public override Verdict CanCastSpellInstantly(SpellId spellId, int mana)
+        => GetEngine().StrategicMap.Players.GetPlayers(Player).MagicControl.GetCheatEnabled()
+            ? Verdict.Allow
+            : mana <= CastingPoints || (spellId == CastingSpellId && Casting() && CastingReady())
+                ? CanCastSpell(spellId)
+                : new Verdict.Refused(AbilityRules.TranslateResourceString(GetEngine(), S: GameText.NotEnoughChannelingPointsText));
 
     // Hero.PAS:2149
-    public override bool CanCastSpell(SpellId spellId, ref string reason)
+    public override Verdict CanCastSpell(SpellId spellId)
     {
-        bool result;
         if (CastingSpellId is null)
         {
             Spell spell = GetEngine().GamePack.SpellControl[spellId];
             StrategicMap strategicMap = GetEngine().StrategicMap;
             Player players = strategicMap.Players.GetPlayers(Player);
             int castingMana = CastingMana(spell);
-            if (players.MagicControl.Mana >= castingMana || strategicMap.Players.GetPlayers(Player).MagicControl.GetCheatEnabled())
-            {
-                return spell.CanActivate(this, messageText: ref reason);
-            }
-            else
-            {
-                result = false;
-                reason = AbilityRules.TranslateResourceString(GetEngine(), S: GameText.NotEnoughManaText);
-            }
-        }
-        else
-        {
-            result = spellId == CastingSpellId;
-            if (result && GetEngine().GamePack.SpellControl[spellId].SpellType == SpellType.Global && GetEngine().StrategicMap.CombatMap is not null)
-            {
-                reason = AbilityRules.TranslateResourceString(GetEngine(), S: s_cannotCastSpellInCombatText);
-                return false;
-            }
+            return players.MagicControl.Mana >= castingMana || strategicMap.Players.GetPlayers(Player).MagicControl.GetCheatEnabled()
+                ? spell.CanActivate(this)
+                : new Verdict.Refused(AbilityRules.TranslateResourceString(GetEngine(), S: GameText.NotEnoughManaText));
         }
 
-        return result;
+        // A hero that prepares a cast can only finish that one.
+        return spellId != CastingSpellId
+            ? new Verdict.Refused()
+            : GetEngine().GamePack.SpellControl[spellId].SpellType == SpellType.Global && GetEngine().StrategicMap.CombatMap is not null
+                ? new Verdict.Refused(AbilityRules.TranslateResourceString(GetEngine(), S: s_cannotCastSpellInCombatText))
+                : Verdict.Allow;
     }
 
     // Hero.PAS:2176
-    public bool CastSpell(SpellId spellId, ref string reason)
+    public Verdict CastSpell(SpellId spellId)
     {
-        if (CanCastSpell(spellId, ref reason))
+        Verdict verdict = CanCastSpell(spellId);
+        if (verdict.IsAllowed)
         {
-            Spell spell;
             if (CastingSpellId is null)
             {
-                spell = GetEngine().GamePack.SpellControl[spellId];
+                Spell spell = GetEngine().GamePack.SpellControl[spellId];
                 if (CastingMana(spell) <= CastingPoints || GetEngine().StrategicMap.Players.GetPlayers(Player).MagicControl.GetCheatEnabled())
                 {
-                    return spell.CanActivate(this, messageText: ref reason) && spell.Activate(this);
+                    return ActivateSpell(spell);
                 }
                 else
                 {
@@ -2191,44 +2154,40 @@ public partial class Hero : Troop, IPlayerListObserver, IEditorDropTarget
                                 tokenEvent.ItemId = spellId.Value;
                                 strategicMap.TokenManager.GetTokenControl(Player).AddEvent(tokenEvent);
                             });
-                            return true;
+                            return Verdict.Allow;
                         }
                         else
                         {
-                            reason = AbilityRules.TranslateResourceString(GetEngine(), S: GameText.NotEnoughManaText);
+                            return new Verdict.Refused(AbilityRules.TranslateResourceString(GetEngine(), S: GameText.NotEnoughManaText));
                         }
                     }
                     else
                     {
-                        return false;
+                        return new Verdict.Refused();
                     }
                 }
             }
             else
             {
-                if (CastingReady())
-                {
-                    spell = GetEngine().GamePack.SpellControl[spellId];
-                    return spell.CanActivate(this, messageText: ref reason) && spell.Activate(this);
-                }
-                else
-                {
-                    return true;
-                }
+                return CastingReady() ? ActivateSpell(GetEngine().GamePack.SpellControl[spellId]) : Verdict.Allow;
             }
         }
         else
         {
-            return false;
+            return verdict;
         }
+    }
 
-        return false;
+    // The answer of a spell that starts now. A spell that refuses in Activate gives no text.
+    private Verdict ActivateSpell(Spell spell)
+    {
+        Verdict verdict = spell.CanActivate(this);
+        return verdict.IsAllowed && !spell.Activate(this) ? new Verdict.Refused() : verdict;
     }
 
     // Hero.PAS:2220
-    public bool CanCastCombatSpell(SpellId spellId, ref string reason)
+    public Verdict CanCastCombatSpell(SpellId spellId)
     {
-        bool result;
         Spell spell;
         if (CastingSpellId is null)
         {
@@ -2238,36 +2197,36 @@ public partial class Hero : Troop, IPlayerListObserver, IEditorDropTarget
                 StrategicMap strategicMap = GetEngine().StrategicMap;
                 Player players = strategicMap.Players.GetPlayers(Player);
                 int castingMana = CastingMana(spell);
-                if (players.MagicControl.Mana >= castingMana || strategicMap.Players.GetPlayers(Player).MagicControl.GetCheatEnabled())
-                {
-                    return spell.CanActivateCombat(this, ref reason);
-                }
-                else
-                {
-                    result = false;
-                    reason = AbilityRules.TranslateResourceString(GetEngine(), S: GameText.NotEnoughManaText);
-                }
+                return players.MagicControl.Mana >= castingMana || strategicMap.Players.GetPlayers(Player).MagicControl.GetCheatEnabled()
+                    ? spell.CanActivateCombat(this)
+                    : new Verdict.Refused(AbilityRules.TranslateResourceString(GetEngine(), S: GameText.NotEnoughManaText));
             }
             else
             {
-                result = false;
-                reason = AbilityRules.TranslateResourceString(GetEngine(), S: s_notEnoughChannelingPointsText);
+                return new Verdict.Refused(AbilityRules.TranslateResourceString(GetEngine(), S: s_notEnoughChannelingPointsText));
             }
         }
         else
         {
             spell = GetEngine().GamePack.SpellControl[spellId];
-            return spell.SpellType is SpellType.Combat or SpellType.Unit && CanCastSpellInstantly(spellId, mana: CastingMana(spell), ref reason);
+            return spell.SpellType is SpellType.Combat or SpellType.Unit
+                ? CanCastSpellInstantly(spellId, mana: CastingMana(spell))
+                : new Verdict.Refused();
         }
-
-        return result;
     }
 
     // Hero.PAS:2252
-    public bool CastCombatSpell(SpellId spellId, ref string reason)
+    public Verdict CastCombatSpell(SpellId spellId)
     {
         Spell spell = GetEngine().GamePack.SpellControl[spellId];
-        return CanCastCombatSpell(spellId, ref reason) && spell.CanActivateCombat(this, ref reason) && spell.ActivateCombat(this);
+        Verdict castVerdict = CanCastCombatSpell(spellId);
+        if (!castVerdict.IsAllowed)
+        {
+            return castVerdict;
+        }
+
+        Verdict spellVerdict = spell.CanActivateCombat(this);
+        return spellVerdict.IsAllowed && !spell.ActivateCombat(this) ? new Verdict.Refused() : spellVerdict;
     }
 
     // Hero.PAS:2264

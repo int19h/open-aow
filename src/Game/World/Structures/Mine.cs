@@ -86,7 +86,7 @@ public partial class Mine : PlayerStructure
     }
 
     // Mine.pas:99
-    public override void UpdateAITarget(in AITargetInfo info, ref AITargetData data)
+    public override AITargetData UpdateAITarget(in AITargetInfo info, AITargetData data)
     {
         if (!GetRazed() || Building)
         {
@@ -122,7 +122,7 @@ public partial class Mine : PlayerStructure
                 case AITargetMode.Defend:
                     if ((byte)PlayerIdExtensions.ToOriginal(info.Player) == (byte)PlayerIdExtensions.ToOriginal(Player))
                     {
-                        data.Priority = 20;
+                        data = data with { Priority = 20 };
                     }
 
                     break;
@@ -140,9 +140,11 @@ public partial class Mine : PlayerStructure
             // { Original can overwrite the special kind-6 priority with the previous higher value. }
             if (data.Priority < candidatePriority)
             {
-                data.Priority = candidatePriority;
+                data = data with { Priority = candidatePriority };
             }
         }
+
+        return data;
     }
 
     // Mine.pas:126

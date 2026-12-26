@@ -52,9 +52,9 @@ public partial class Tower(CustomNode? owner) : PlayerStructure(owner)
     public override bool GetRazed() => State.Contains(States.Razed);
 
     // Tower.pas:73
-    public override void UpdateAITarget(in AITargetInfo info, ref AITargetData data)
+    public override AITargetData UpdateAITarget(in AITargetInfo info, AITargetData data)
     {
-        base.UpdateAITarget(info, ref data);
+        data = base.UpdateAITarget(info, data);
         if (!State.Contains(States.Razed))
         {
             switch (info.Mode)
@@ -62,7 +62,7 @@ public partial class Tower(CustomNode? owner) : PlayerStructure(owner)
                 case AITargetMode.Fortify:
                     if (info.Player == Player)
                     {
-                        data.Priority = 50;
+                        data = data with { Priority = 50 };
                     }
 
                     break;
@@ -78,6 +78,8 @@ public partial class Tower(CustomNode? owner) : PlayerStructure(owner)
                     break;
             }
         }
+
+        return data;
     }
 
     // Tower.pas:58

@@ -292,9 +292,7 @@ public partial class ArmyHexSprite : UnitHexSprite, IFieldOwner, INegotiationPar
     {
         if (visit.HexNumber == 0)
         {
-            AITargetData data = query.Data;
-            Army.UpdateAITarget(query.Info, ref data);
-            query.Data = data;
+            query.Data = Army.UpdateAITarget(query.Info, query.Data);
             if (query.Data.Priority < 0)
             {
                 return true;
@@ -305,7 +303,7 @@ public partial class ArmyHexSprite : UnitHexSprite, IFieldOwner, INegotiationPar
     }
 
     // Army.PAS:3114
-    public override void CanMoveOn(in HexSpriteMoveOnInfo info, ref HexSpriteMoveOnResult moveResult)
+    public override HexSpriteMoveOnResult CanMoveOn(in HexSpriteMoveOnInfo info, HexSpriteMoveOnResult moveResult)
     {
         if (info.HexNumber == 0)
         {
@@ -317,25 +315,24 @@ public partial class ArmyHexSprite : UnitHexSprite, IFieldOwner, INegotiationPar
                 {
                     if (control.ArmyHexSprite is not null && Army.IndexOfTransporter(255) != -1 && control.ArmyHexSprite.Army.Transporter(control.Selection.TruncateToByte()) is null)
                     {
-                        moveResult.Code = 4;
-                        moveResult.Done = true;
+                        return new HexSpriteMoveOnResult(4, Done: true);
                     }
                 }
                 else
                 {
-                    moveResult.Code = -1;
-                    moveResult.Done = true;
+                    return new HexSpriteMoveOnResult(MovePoints.Impassable, Done: true);
                 }
             }
             else
             {
                 if (info.MoveOverCode != 1)
                 {
-                    moveResult.Code = -1;
-                    moveResult.Done = true;
+                    return new HexSpriteMoveOnResult(MovePoints.Impassable, Done: true);
                 }
             }
         }
+
+        return moveResult;
     }
 
     // Army.PAS:3080

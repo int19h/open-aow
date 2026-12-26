@@ -1969,7 +1969,7 @@ public sealed class Player : EngineObject, IOwned<PlayerCollection>, IOwnedSink<
     private bool UsesCpuAttackTable() => PlayerType == PlayerType.Human && GetEngine().Hooks.DriveHumanSeats;
 
     // Player.PAS:1398
-    public bool ChangePlayerSettings(string settings, string error)
+    public bool ChangePlayerSettings(string settings)
     {
         if (!GetBusy())
         {

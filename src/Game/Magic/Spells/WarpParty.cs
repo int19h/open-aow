@@ -29,10 +29,9 @@ public class WarpParty : Spell
     // GlobalSpells.pas:719
     public override bool Activate(Troop source)
     {
-        string reason = "";
         _ = base.Activate(source);
         bool result = false;
-        if (CanActivate(source, messageText: ref reason) && !GetEngine().StrategicMap.Players.GetPlayers(source.Player).GetBusy())
+        if (CanActivate(source).IsAllowed && !GetEngine().StrategicMap.Players.GetPlayers(source.Player).GetBusy())
         {
             // Without an army the source has no party to move.
             if (source.ArmyOwner is not Army armyOwner)

@@ -63,7 +63,7 @@ public class GlobalEnchantment(CustomNode? owner) : EngineObject(owner)
     public virtual int GetAIUpkeepPriority() => 0;
 
     // Spells.PAS:2563
-    public virtual bool CanDeactivate(PlayerId? player, ref string reason) => true;
+    public virtual Verdict CanDeactivate(PlayerId? player) => Verdict.Allow;
 
     // Spells.PAS:2565
     public virtual bool Deactivate(PlayerId? player)
@@ -88,19 +88,10 @@ public class GlobalEnchantment(CustomNode? owner) : EngineObject(owner)
     }
 
     // Spells.PAS:2536
-    public virtual bool CanActivate(PlayerId? player, ref string reason)
-    {
-        if (EnchantmentType != GlobalEnchantmentType.None && GetEngine().StrategicMap.GlobalMagicControl.ActiveEnchantments.Contains(EnchantmentType.ToFlag()))
-        {
-            reason = AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), S: GameText.IsAlreadyActiveFormat), arguments: [Name]);
-            return false;
-        }
-        else
-        {
-            reason = "";
-            return true;
-        }
-    }
+    public virtual Verdict CanActivate(PlayerId? player)
+        => EnchantmentType != GlobalEnchantmentType.None && GetEngine().StrategicMap.GlobalMagicControl.ActiveEnchantments.Contains(EnchantmentType.ToFlag())
+            ? new Verdict.Refused(AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), S: GameText.IsAlreadyActiveFormat), arguments: [Name]))
+            : Verdict.Allow;
 
     // Spells.PAS:2550
     public virtual bool Activate(PlayerId? player)
@@ -127,14 +118,13 @@ public class GlobalEnchantment(CustomNode? owner) : EngineObject(owner)
     }
 
     // Spells.PAS:2575
-    public virtual bool CanCast(PlayerId? player, ref string reason) => CanActivate(player, ref reason);
+    public virtual Verdict CanCast(PlayerId? player) => CanActivate(player);
 
     // Spells.PAS:2577
     public virtual bool Cast(PlayerId? player)
     {
         bool result;
-        string reason = "";
-        if (CanCast(player, ref reason))
+        if (CanCast(player).IsAllowed)
         {
             result = Activate(player);
             if (result)
@@ -159,14 +149,13 @@ public class GlobalEnchantment(CustomNode? owner) : EngineObject(owner)
     }
 
     // Spells.PAS:2597
-    public virtual bool CanDispel(PlayerId? player, ref string reason) => CanDeactivate(PlayerId.FromOriginal((byte)PlayerIdExtensions.ToOriginal(player)), ref reason);
+    public virtual Verdict CanDispel(PlayerId? player) => CanDeactivate(PlayerId.FromOriginal((byte)PlayerIdExtensions.ToOriginal(player)));
 
     // Spells.PAS:2599
     public virtual bool Dispel(PlayerId? player)
     {
         bool result;
-        string reason = "";
-        if (CanDispel(PlayerId.FromOriginal((sbyte)PlayerIdExtensions.ToOriginal(player)), ref reason))
+        if (CanDispel(PlayerId.FromOriginal((sbyte)PlayerIdExtensions.ToOriginal(player))).IsAllowed)
         {
             MapCoordinate location = GetLocation();
             for (int playerNumber = 1, last = GetEngine().StrategicMap.Players.GetCount() - 1; playerNumber <= last; playerNumber++)
@@ -206,14 +195,14 @@ public class GlobalEnchantment(CustomNode? owner) : EngineObject(owner)
     }
 
     // Spells.PAS:2626
-    public virtual bool CanRemove(PlayerId? player, ref string reason) => player == PlayerIndex && CanDeactivate(PlayerId.FromOriginal((byte)PlayerIdExtensions.ToOriginal(PlayerIndex)), ref reason);
+    public virtual Verdict CanRemove(PlayerId? player)
+        => player == PlayerIndex ? CanDeactivate(PlayerId.FromOriginal((byte)PlayerIdExtensions.ToOriginal(PlayerIndex))) : new Verdict.Refused();
 
     // Spells.PAS:2631
     public virtual bool Remove(PlayerId? player)
     {
         bool result;
-        string reason = "";
-        if (CanRemove(PlayerId.FromOriginal((sbyte)PlayerIdExtensions.ToOriginal(player)), ref reason))
+        if (CanRemove(PlayerId.FromOriginal((sbyte)PlayerIdExtensions.ToOriginal(player))).IsAllowed)
         {
             MapCoordinate location = GetLocation();
             for (int playerNumber = 1, last = GetEngine().StrategicMap.Players.GetCount() - 1; playerNumber <= last; playerNumber++)

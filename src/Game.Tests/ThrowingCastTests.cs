@@ -112,8 +112,7 @@ public sealed class ThrowingCastTests
             count = info.UnitSelector.Units.GetCount();
         };
         HealingAbility ability = new(null, holder: EngineFixture.Engine);
-        string reason = "";
-        Assert.True(ability.Activate(troop, ref reason));
+        Assert.True(ability.Activate(troop).IsAllowed);
         Assert.Equal(9, source);
         Assert.Equal(0, count);
 
@@ -121,7 +120,7 @@ public sealed class ThrowingCastTests
         Troop listed = new(null) { Holder = EngineFixture.Engine, UnitId = 8 };
         listed.SetOwnerWithoutNotify(list);
         source = -1;
-        Assert.True(ability.Activate(listed, ref reason));
+        Assert.True(ability.Activate(listed).IsAllowed);
         Assert.Equal(8, source);
     }
 

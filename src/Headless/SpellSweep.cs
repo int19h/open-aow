@@ -236,11 +236,11 @@ internal static partial class SpellSweep
             manaBefore = ManaTotal(map);
         }
 
-        string reason = "";
-        bool accepted = hero.CastSpell(entry.Spell.SpellId, reason: ref reason);
+        Verdict verdict = hero.CastSpell(entry.Spell.SpellId);
+        bool accepted = verdict.IsAllowed;
         if (!accepted)
         {
-            FinishRefused(map, hero: hero, entry: entry, watch: watch, castWatch: castWatch, reason: DescribeRefusal(hero, player: player, spell: entry.Spell, reason: reason), cost: cost);
+            FinishRefused(map, hero: hero, entry: entry, watch: watch, castWatch: castWatch, reason: DescribeRefusal(hero, player: player, spell: entry.Spell, reason: verdict.Text ?? ""), cost: cost);
             return;
         }
 
@@ -266,11 +266,11 @@ internal static partial class SpellSweep
             PrepareCastHex(map, player: player, hero: hero, spell: entry.Spell);
             before = Digest(map);
             manaBefore = ManaTotal(map);
-            string resolveReason = "";
-            bool resolved = hero.CastSpell(entry.Spell.SpellId, reason: ref resolveReason);
+            Verdict resolveVerdict = hero.CastSpell(entry.Spell.SpellId);
+            bool resolved = resolveVerdict.IsAllowed;
             if (!resolved)
             {
-                FinishRefused(map, hero: hero, entry: entry, watch: watch, castWatch: castWatch, reason: DescribeRefusal(hero, player: player, spell: entry.Spell, reason: resolveReason), cost: cost);
+                FinishRefused(map, hero: hero, entry: entry, watch: watch, castWatch: castWatch, reason: DescribeRefusal(hero, player: player, spell: entry.Spell, reason: resolveVerdict.Text ?? ""), cost: cost);
                 return;
             }
         }
@@ -408,11 +408,11 @@ internal static partial class SpellSweep
         int cost = hero.CastingMana(entry.Spell);
         EffectDigest before = Digest(map);
         int manaBefore = ManaTotal(map);
-        string reason = "";
-        bool accepted = hero.CastCombatSpell(entry.Spell.SpellId, reason: ref reason);
+        Verdict verdict = hero.CastCombatSpell(entry.Spell.SpellId);
+        bool accepted = verdict.IsAllowed;
         if (!accepted)
         {
-            FinishRefused(map, hero: hero, entry: entry, watch: watch, castWatch: castWatch, reason: DescribeRefusal(hero, player: player, spell: entry.Spell, reason: reason), cost: cost);
+            FinishRefused(map, hero: hero, entry: entry, watch: watch, castWatch: castWatch, reason: DescribeRefusal(hero, player: player, spell: entry.Spell, reason: verdict.Text ?? ""), cost: cost);
             return false;
         }
 
@@ -528,8 +528,7 @@ internal static partial class SpellSweep
             return false;
         }
 
-        SpellCombatInfo info = default;
-        spell.GetCombatInfo(source: null, info: ref info);
+        SpellCombatInfo info = spell.GetCombatInfo(source: null);
         return spell.SpellId == SpellId.DispelMagic || info.Attack > 0 || info.Damage > 0;
     }
 
@@ -828,8 +827,7 @@ internal static partial class SpellSweep
             return false;
         }
 
-        SpellCombatInfo info = default;
-        spell.GetCombatInfo(source: null, info: ref info);
+        SpellCombatInfo info = spell.GetCombatInfo(source: null);
         return info.Damage > 0 || info.Attack > 0 || spell is UnitSpell;
     }
 
@@ -2001,9 +1999,8 @@ internal static partial class SpellSweep
 
     private static void EnsureForeignEnchantment(StrategicMap map, Hero hero)
     {
-        string reason = "";
         Spell? spell = Engine(map).GamePack.SpellControl[SpellId.Disjunction];
-        if (spell is not null && spell.CanActivate(hero, messageText: ref reason))
+        if (spell is not null && spell.CanActivate(hero).IsAllowed)
         {
             return;
         }
@@ -2036,7 +2033,7 @@ internal static partial class SpellSweep
         bool handedOff = false;
         try
         {
-            if (!enchantment.CanActivate(other.PlayerIndex, reason: ref reason))
+            if (!enchantment.CanActivate(other.PlayerIndex).IsAllowed)
             {
                 return;
             }

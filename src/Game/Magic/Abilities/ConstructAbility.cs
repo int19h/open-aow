@@ -34,7 +34,7 @@ public class ConstructAbility : AdjustableAbility
     public override AbilityControlTypes GetControlType(AbilityOwner owner) => AbilityControlTypes.Action;
 
     // AoWAb.PAS:5555
-    public override bool CanActivate(AbilityOwner owner, ref string reason) => owner is Troop;
+    public override Verdict CanActivate(AbilityOwner owner) => owner is Troop ? Verdict.Allow : new Verdict.Refused();
 
     // AoWAb.PAS:5560
     public void RegisterConstructionControl(ConstructionControl control)

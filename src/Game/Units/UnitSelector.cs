@@ -66,18 +66,10 @@ public class UnitSelector : IDisposable, IRefCounted
     }
 
     // Ability.PAS:623
-    public virtual bool CanSelect(ref string error)
-    {
-        if (Selection == 0)
-        {
-            error = AbilityRules.TranslateResourceString(Creator.GetEngine(), S: GameText.NoUnitSelectedText);
-            return false;
-        }
-        else
-        {
-            return true;
-        }
-    }
+    public virtual Verdict CanSelect()
+        => Selection == 0
+            ? new Verdict.Refused(AbilityRules.TranslateResourceString(Creator.GetEngine(), S: GameText.NoUnitSelectedText))
+            : Verdict.Allow;
 
     // Ability.PAS:651
     public virtual void OnCancel() => Canceled?.Invoke(this, e: EventArgs.Empty);

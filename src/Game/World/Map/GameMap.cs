@@ -1298,6 +1298,20 @@ public partial class GameMap : OwningNode, IEngineAttachment
         _messageFrame = 160;
     }
 
+    /// <summary>
+    /// Whether <paramref name="verdict"/> allows the order. A refusal shows its text as a warning, and an empty
+    /// warning when it has none.
+    /// </summary>
+    public bool WarnUnlessAllowed(Verdict verdict)
+    {
+        if (!verdict.IsAllowed)
+        {
+            ShowWarning(verdict.Text ?? "");
+        }
+
+        return verdict.IsAllowed;
+    }
+
     // AoWHSMap.PAS:420
     public void PlayCenterAnimation(int X, int Y, int L)
     {

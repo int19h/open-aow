@@ -14,15 +14,15 @@ public class GreatHail : CombatSpell
     public GreatHail(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, spellId: SpellId.GreatHail)
     {
         SpellName = AbilityRules.TranslateResourceString(GetEngine(), S: s_greatHailText);
-        SpellCombatInfo spellCombatInfo = CombatInfo;
-        spellCombatInfo.Attack = 5;
-        spellCombatInfo.Damage = 5;
-        spellCombatInfo.DamageTypes = DamageTypes.Physical | DamageTypes.Wall;
-        spellCombatInfo.RepeatCount = 3;
-        spellCombatInfo.Range = 12;
-        spellCombatInfo.Radius = 2;
-
-        CombatInfo = spellCombatInfo;
+        CombatInfo = CombatInfo with
+        {
+            Attack = 5,
+            Damage = 5,
+            DamageTypes = DamageTypes.Physical | DamageTypes.Wall,
+            RepeatCount = 3,
+            Range = 12,
+            Radius = 2
+        };
     }
 
     public override StrikeTargets StrikeReach => StrikeTargets.Units | StrikeTargets.AllWalls | StrikeTargets.Structures | StrikeTargets.Terrain;

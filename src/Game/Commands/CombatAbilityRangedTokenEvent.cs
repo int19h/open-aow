@@ -197,8 +197,7 @@ public class CombatAbilityRangedTokenEvent(CustomNode? owner) : TokenEvent(owner
                                 default:
                                     if (AbilityId == Magic.Abilities.AbilityId.SpellCasting)
                                     {
-                                        SpellCombatInfo info = default;
-                                        GetEngine().GamePack.SpellControl[Magic.Spells.SpellId.FromRawOrNull(SpellId)].GetCombatInfo(_unit!.Troop, ref info);
+                                        SpellCombatInfo info = GetEngine().GamePack.SpellControl[Magic.Spells.SpellId.FromRawOrNull(SpellId)].GetCombatInfo(_unit!.Troop);
                                         _strikeCount = info.RepeatCount;
                                     }
                                     else

@@ -21,63 +21,44 @@ public class DisjunctionSpellCaster(CustomNode? owner) : SpellCaster(owner)
     public int DispelChance { get; private set; } = 50;
 
     // GlobalSpells.pas:868
-    public override bool CanCast(ref string reason)
+    public override Verdict CanCast()
     {
         // FPlayer is on TAbstractUnit. FCastingProgress is on THero, so only that read tests for a hero.
-        bool result = base.CanCast(ref reason);
-        Troop? source = GetEngine().StrategicMap.UnitControl.FindUnit(CasterSourceId);
-        if (result && SelectedEnchantment() is not null)
+        Verdict verdict = base.CanCast();
+        if (!verdict.IsAllowed)
         {
-            // The test above found the enchantment.
-            if (!GetEngine().StrategicMap.GlobalMagicControl.ActiveEnchantments.Contains(GlobalEnchantmentTypes.SpellWard) || SelectedEnchantment()!.EnchantmentType == GlobalEnchantmentType.SpellWard)
-            {
-                // The base test found the caster.
-                if (!GetEngine().StrategicMap.Players.GetPlayers(source!.Player).MagicControl.GetCheatEnabled())
-                {
-                    if (source is Hero hero)
-                    {
-                        Spell? spell = GetEngine().GamePack.SpellControl[SpellId.Disjunction];
-                        int mana = GetMana();
-                        if (GetEngine().StrategicMap.Players.GetPlayers(source.Player).MagicControl.Mana + hero.CastingProgress >= spell.GetCastingManaWithOriginalSlip() + mana)
-                        {
-                            return true;
-                        }
-                        else
-                        {
-                            result = false;
-                            reason = AbilityRules.TranslateResourceString(GetEngine(), S: GameText.NotEnoughManaText);
-                        }
-                    }
-                }
-                else
-                {
-                    return true;
-                }
-            }
-            else
-            {
-                result = false;
-                reason = AbilityRules.TranslateResourceString(GetEngine(), S: CannotDispelWhenSpellWardIsActiveText);
-            }
-        }
-        else
-        {
-            if (result && !GateSwitches.EmulateOriginalBugs)
-            {
-                reason = EnchantmentNoLongerActiveText;
-            }
-
-            return false;
+            return verdict;
         }
 
-        return result;
+        if (SelectedEnchantment() is not { } enchantment)
+        {
+            return new Verdict.Refused(GateSwitches.EmulateOriginalBugs ? null : EnchantmentNoLongerActiveText);
+        }
+
+        if (GetEngine().StrategicMap.GlobalMagicControl.ActiveEnchantments.Contains(GlobalEnchantmentTypes.SpellWard) && enchantment.EnchantmentType != GlobalEnchantmentType.SpellWard)
+        {
+            return new Verdict.Refused(AbilityRules.TranslateResourceString(GetEngine(), S: CannotDispelWhenSpellWardIsActiveText));
+        }
+
+        // The base test found the caster.
+        Troop source = GetEngine().StrategicMap.UnitControl.FindUnit(CasterSourceId)!;
+        if (GetEngine().StrategicMap.Players.GetPlayers(source.Player).MagicControl.GetCheatEnabled() || source is not Hero hero)
+        {
+            return verdict;
+        }
+
+        Spell? spell = GetEngine().GamePack.SpellControl[SpellId.Disjunction];
+        int mana = GetMana();
+        return GetEngine().StrategicMap.Players.GetPlayers(source.Player).MagicControl.Mana + hero.CastingProgress >= spell.GetCastingManaWithOriginalSlip() + mana
+            ? verdict
+            : new Verdict.Refused(AbilityRules.TranslateResourceString(GetEngine(), S: GameText.NotEnoughManaText));
     }
 
     // GlobalSpells.pas:901
     public override bool Cast()
     {
-        string reason = "";
-        if (CanCast(ref reason))
+        Verdict verdict = CanCast();
+        if (verdict.IsAllowed)
         {
             StrategicMap strategicMap = GetEngine().StrategicMap;
             // CanCast found the caster.
@@ -107,7 +88,7 @@ public class DisjunctionSpellCaster(CustomNode? owner) : SpellCaster(owner)
         }
         else
         {
-            GetEngine().StrategicMap.ShowMessage(reason);
+            GetEngine().StrategicMap.ShowMessage(verdict.Text ?? "");
         }
 
         return false;

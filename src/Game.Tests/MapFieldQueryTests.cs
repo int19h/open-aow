@@ -128,9 +128,7 @@ public sealed class MapFieldQueryTests
         public bool? UpdateAITarget(AITargetQuery query, MapFieldVisit visit)
         {
             Calls++;
-            AITargetData data = query.Data;
-            data.Priority = resultingPriority;
-            query.Data = data;
+            query.Data = query.Data with { Priority = resultingPriority };
             return resultingPriority < 0 ? true : null;
         }
     }

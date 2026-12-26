@@ -118,25 +118,16 @@ public class JoinEventLog(CustomNode? owner, EngineObject holder) : EventLog(own
     }
 
     // Diplomacy.pas:93
-    public virtual bool Accept(ref string errorText)
-    {
-        if (GetEngine().StrategicMap.Players.GetPlayers(Player).Gems >= Gold)
-        {
-            return true;
-        }
-        else
-        {
-            errorText = AbilityRules.TranslateResourceString(GetEngine(), S: GameText.NotEnoughGoldText);
-        }
-
-        return false;
-    }
+    public virtual Verdict Accept()
+        => GetEngine().StrategicMap.Players.GetPlayers(Player).Gems >= Gold
+            ? Verdict.Allow
+            : new Verdict.Refused(AbilityRules.TranslateResourceString(GetEngine(), S: GameText.NotEnoughGoldText));
 
     // Diplomacy.pas:105
     public virtual bool Cancel() => true;
 
     // Diplomacy.pas:110
-    public virtual bool Reject(ref string errorText) => true;
+    public virtual Verdict Reject() => Verdict.Allow;
 
     // Diplomacy.pas:33
     public void SetupJoinArmy(Army army, PlayerId? player, JoinMode joinMode)

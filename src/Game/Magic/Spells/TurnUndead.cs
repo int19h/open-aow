@@ -18,14 +18,14 @@ public class TurnUndead : CombatSpell
     {
         SpellName = AbilityRules.TranslateResourceString(GetEngine(), S: GameText.TurnUndeadText);
         DamageMode = 1;
-        SpellCombatInfo spellCombatInfo = CombatInfo;
-        spellCombatInfo.Attack = 6;
-        spellCombatInfo.Damage = 5;
-        spellCombatInfo.DamageTypes = DamageTypes.Holy;
-        spellCombatInfo.RepeatCount = 1;
-        spellCombatInfo.Range = 12;
-
-        CombatInfo = spellCombatInfo;
+        CombatInfo = CombatInfo with
+        {
+            Attack = 6,
+            Damage = 5,
+            DamageTypes = DamageTypes.Holy,
+            RepeatCount = 1,
+            Range = 12
+        };
     }
 
     // CombatSpells.pas:905
@@ -51,19 +51,10 @@ public class TurnUndead : CombatSpell
     }
 
     // CombatSpells.pas:922
-    public override void FastBattleGetDamageValues(CombatObject source, CombatObject target, WallSituation wallSituation, ref AbilityDamageValues values)
+    public override AbilityDamageValues FastBattleGetDamageValues(CombatObject source, CombatObject target, WallSituation wallSituation, AbilityDamageValues values)
     {
-        if (target is CombatUnit targetUnit && targetUnit.Troop.GetUnitType() is UnitType.Humanoid or UnitType.Creature && (targetUnit.Troop.GetRace() == 11 || targetUnit.Troop.GetAbilityEnabled(AbilityId.Animated)))
-        {
-            base.FastBattleGetDamageValues(source, target, wallSituation, ref values);
-        }
-        else
-        {
-            values.SourceDamage = 0;
-            values.SourceCost = 0;
-            values.TargetDamage = 0;
-            values.TargetCost = 0;
-            values.DamageTypes = DamageTypes.None;
-        }
+        return target is CombatUnit targetUnit && targetUnit.Troop.GetUnitType() is UnitType.Humanoid or UnitType.Creature && (targetUnit.Troop.GetRace() == 11 || targetUnit.Troop.GetAbilityEnabled(AbilityId.Animated))
+            ? base.FastBattleGetDamageValues(source, target, wallSituation, values)
+            : default;
     }
 }

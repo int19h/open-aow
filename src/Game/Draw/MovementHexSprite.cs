@@ -22,12 +22,6 @@ public sealed class MovementHexSprite(CustomNode? owner) : SingleHexSprite(owner
     }
 
     // FleeLoc.pas:178
-    public override void CanMoveOn(in HexSpriteMoveOnInfo info, ref HexSpriteMoveOnResult moveResult)
-    {
-        if (info.HexNumber == 0 && !Enabled)
-        {
-            moveResult.Code = -1;
-            moveResult.Done = true;
-        }
-    }
+    public override HexSpriteMoveOnResult CanMoveOn(in HexSpriteMoveOnInfo info, HexSpriteMoveOnResult moveResult)
+        => info.HexNumber == 0 && !Enabled ? new HexSpriteMoveOnResult(MovePoints.Impassable, Done: true) : moveResult;
 }

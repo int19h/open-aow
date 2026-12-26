@@ -38,10 +38,9 @@ public sealed record MakeTribute(int Gold = 0, int Mana = 0) : OfferProposal(Gol
 
     public override void AnswerAI(DiplomaticAction action, PlayerId? player, DiplomaticRelation relation, List<byte> idealPeace, List<byte> idealWar)
     {
-        string errorText = "";
         _ = relation is DiplomaticRelation.Peace or DiplomaticRelation.Alliance
-            ? action.Accept(errorText)
-            : action.GetEngine().StrategicMap.Random(200) + 50 < Gold + Mana ? action.Accept(errorText) : action.Reject(errorText);
+            ? action.Accept()
+            : action.GetEngine().StrategicMap.Random(200) + 50 < Gold + Mana ? action.Accept() : action.Reject();
     }
 
     internal static string MakeTributeText { get; } = "Make tribute";
