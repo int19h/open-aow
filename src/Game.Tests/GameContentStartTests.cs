@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.IO.Compression;
 using Aow.Formats;
+using Aow.Formats.Json;
 using Aow.Formats.Tree;
 using Aow.Game.Audio;
 using Aow.Game.Combat;
@@ -103,7 +104,7 @@ public sealed class GameContentStartTests
         using (FileStream file = File.Create(zipPath))
         {
             using ZipArchive zip = new(file, mode: ZipArchiveMode.Create);
-            foreach (string relative in GameContent.Required)
+            foreach (string relative in CopiedNames())
             {
                 string source = Path.Combine(copy.Folder, relative.Replace('/', Path.DirectorySeparatorChar));
                 ZipArchiveEntry entry = zip.CreateEntry(relative);
@@ -212,6 +213,59 @@ public sealed class GameContentStartTests
         }
     }
 
+    [SkippableFact]
+    public void TheCampaignMapListMatchesTheTwoCampaigns()
+    {
+        SkipWithoutGame();
+        string root = ConfiguredPaths.ConfiguredFullGameRoot ?? throw new InvalidOperationException("AOW_GAME_ROOT is not set.");
+        HashSet<string> named = [with(StringComparer.OrdinalIgnoreCase)];
+        foreach (string campaign in (string[])["Scenario/Campaign/Keepers.CAM", "Scenario/Campaign/Storm.CAM"])
+        {
+            string? located = GameContent.Located(root, relative: campaign);
+            Skip.If(located is null, reason: campaign + " is absent.");
+            if (located is null)
+            {
+                return;
+            }
+
+            foreach (string fileName in ScenarioFileNames(File.ReadAllBytes(located)))
+            {
+                _ = named.Add("Scenario/Campaign/" + fileName);
+            }
+        }
+
+        Assert.Equal(named.Count, GameContent.CampaignMaps.Count);
+        foreach (string relative in GameContent.CampaignMaps)
+        {
+            Assert.Contains(named, name => name.Equals(relative, comparisonType: StringComparison.OrdinalIgnoreCase));
+        }
+    }
+
+    [SkippableFact]
+    public void AMissingCampaignMapIsLoggedAndAZipWithoutItLeavesTheCopy()
+    {
+        SkipWithoutGame();
+        using CopyHold copy = CopyHold.Create();
+        const string relative = "Scenario/Campaign/Elf1.csm";
+        string? located = GameContent.Located(copy.Folder, relative: relative);
+        Assert.NotNull(located);
+        File.Delete(located);
+        WarningLogger logs = new();
+        using (IDisposable scope = logs.Isolate())
+        {
+            Assert.True(GameDataImporter.CanStart(copy.Folder));
+            Assert.Null(GameDataImporter.LastRefusal);
+            Assert.Contains(logs.Texts, text => text.Contains(relative, comparisonType: StringComparison.OrdinalIgnoreCase));
+        }
+
+        Restore(copy, relative: relative);
+        using MemoryStream zip = ZipOf(copy.Folder, include: name => !name.Equals(relative, comparisonType: StringComparison.OrdinalIgnoreCase));
+        GameImportException error = Assert.Throws<GameImportException>(() => GameDataImporter.Import(zip, folder: copy.Folder));
+        Assert.Equal(ImportScreenText.Incomplete, error.Message);
+        Assert.NotNull(GameContent.Located(copy.Folder, relative: relative));
+        Assert.True(GameDataImporter.CanStart(copy.Folder));
+    }
+
     private static void SkipWithoutGame()
     {
         string? configured = ConfiguredPaths.ConfiguredFullGameRoot;
@@ -246,12 +300,47 @@ public sealed class GameContentStartTests
         File.Copy(source, destFileName: path, overwrite: true);
     }
 
+    private static IEnumerable<string> CopiedNames() => GameContent.Required.Concat(GameContent.CampaignMaps);
+
+    private static List<string> ScenarioFileNames(byte[] file)
+    {
+        JsonObject document = GameFiles.Import(file, profile: GameProfile.Campaign.Profile, kind: "campaign").Document;
+        if (document["root"] is not JsonObject root || root["Scenarios"] is not JsonArray scenarios)
+        {
+            throw new InvalidOperationException("A campaign does not list its scenarios as an array.");
+        }
+
+        List<string> names = [];
+        foreach (JsonValue item in scenarios.Items)
+        {
+            // The document omits a file name at its empty default. That scenario names no map.
+            if (item is not JsonObject scenario)
+            {
+                throw new InvalidOperationException("A campaign scenario is not an object.");
+            }
+
+            if (scenario["FileName"] is null)
+            {
+                continue;
+            }
+
+            if (scenario["FileName"] is not JsonString fileName || fileName.Value.Length == 0)
+            {
+                throw new InvalidOperationException("A campaign scenario has no file name.");
+            }
+
+            names.Add(fileName.Value);
+        }
+
+        return names;
+    }
+
     private static MemoryStream ZipOf(string folder, Func<string, bool> include, bool cutRelease = false)
     {
         MemoryStream stream = new();
         using (ZipArchive zip = new(stream, mode: ZipArchiveMode.Create, leaveOpen: true))
         {
-            foreach (string relative in GameContent.Required)
+            foreach (string relative in CopiedNames())
             {
                 if (!include(relative))
                 {
@@ -287,7 +376,7 @@ public sealed class GameContentStartTests
             string root = Directory.CreateTempSubdirectory("aow-g722-content-").FullName;
             string folder = Path.Combine(root, "game");
             string source = ConfiguredPaths.ConfiguredFullGameRoot ?? throw new InvalidOperationException("AOW_GAME_ROOT is not set.");
-            foreach (string relative in GameContent.Required)
+            foreach (string relative in CopiedNames())
             {
                 string? located = GameContent.Located(source, relative);
                 if (located is null)

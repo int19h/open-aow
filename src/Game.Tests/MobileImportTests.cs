@@ -263,12 +263,18 @@ public sealed class MobileImportTests : IDisposable
         }
     }
 
+    // Release.hss is the given body. Every other name is one byte. The campaign maps are here because
+    // a successful import refuses a copy that lacks one of them.
     internal static (string Name, byte[] Body)[] RequiredEntries(byte[] release)
     {
         byte[] one = [1];
-        return [.. GameContent.Required.Select(relative => (
-            Name: relative,
-            Body: relative.Equals("Release/Release.hss", comparisonType: StringComparison.OrdinalIgnoreCase) ? release : one))];
+        return
+        [
+            .. GameContent.Required.Select(relative => (
+                Name: relative,
+                Body: relative.Equals("Release/Release.hss", comparisonType: StringComparison.OrdinalIgnoreCase) ? release : one)),
+            .. GameContent.CampaignMaps.Select(relative => (Name: relative, Body: one)),
+        ];
     }
 
     private string CaseSensitiveDirectory()

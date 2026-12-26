@@ -43,16 +43,19 @@ public sealed class ImportActivity : Activity
     protected override void OnCreate(Bundle? savedInstanceState)
     {
         base.OnCreate(savedInstanceState);
+        if (!OpenLog())
+        {
+            return;
+        }
+
         _folder = GameFolders.Game(GameFolders.Root(this));
         if (savedInstanceState is not null)
         {
-            _mode = (MobileStart)savedInstanceState.GetInt("import-mode", defaultValue: (int)MobileStart.Import);
-            OpenLog();
+            _mode = Enum.TryParse(savedInstanceState.GetString("import-mode"), out MobileStart mode) ? mode : MobileStart.Import;
             SetContentView(CreateView());
             return;
         }
 
-        OpenLog();
         MobileStart next;
         lock (s_import)
         {
@@ -73,7 +76,7 @@ public sealed class ImportActivity : Activity
     {
         base.OnSaveInstanceState(outState);
         outState.PutBoolean("import-open", value: true);
-        outState.PutInt("import-mode", value: (int)_mode);
+        outState.PutString("import-mode", value: _mode.ToString());
     }
 
     protected override void OnDestroy()
@@ -83,17 +86,55 @@ public sealed class ImportActivity : Activity
         base.OnDestroy();
     }
 
-    private void OpenLog()
+    // False when the player folder cannot be made. The screen then shows the same words as GameStart and the start stops.
+    private bool OpenLog()
     {
         if (_logs is not null)
         {
-            return;
+            return true;
         }
 
-        string user = Path.Combine(GameFolders.Root(this), path2: "user");
-        _ = Directory.CreateDirectory(user);
+        string root = GameFolders.Root(this);
+        string user = Path.Combine(root, path2: "user");
+        try
+        {
+            _ = Directory.CreateDirectory(user);
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException)
+        {
+            ShowFolderError(root, error);
+            return false;
+        }
+
         _logs = HostLogging.Create(user);
         RtlHost.LoggerFactory = _logs;
+        return true;
+    }
+
+    private void ShowFolderError(string root, Exception error)
+    {
+        TextView text = new(this)
+        {
+            Text = $"The game folders cannot be created in {root}.\n\n{error.Message}",
+            TextSize = 16,
+        };
+        text.SetTextColor(Color.White);
+        text.SetSingleLine(false);
+        Button close = new(this) { Text = "OK" };
+        close.SetAllCaps(false);
+        close.Click += (_, _) => Finish();
+        int gap = Pixels(12);
+        LinearLayout column = new(this) { Orientation = Orientation.Vertical };
+        column.SetPadding(gap * 2, top: gap, right: gap * 2, bottom: gap);
+        LinearLayout.LayoutParams textLayout = new(ViewGroup.LayoutParams.MatchParent, height: ViewGroup.LayoutParams.WrapContent) { TopMargin = gap };
+        LinearLayout.LayoutParams closeLayout = new(ViewGroup.LayoutParams.MatchParent, height: ViewGroup.LayoutParams.WrapContent) { TopMargin = gap };
+        column.AddView(text, @params: textLayout);
+        column.AddView(close, @params: closeLayout);
+        ScrollView scroll = new(this);
+        scroll.SetBackgroundColor(Color.Black);
+        int width = Math.Min(Pixels(600), Resources?.DisplayMetrics?.WidthPixels ?? int.MaxValue);
+        scroll.AddView(column, @params: new FrameLayout.LayoutParams(width, height: ViewGroup.LayoutParams.WrapContent, gravity: GravityFlags.CenterHorizontal));
+        SetContentView(scroll);
     }
 
     private void DisposeLog()

@@ -4,6 +4,8 @@ namespace Aow.Platform.Import;
 /// The files the engine opens while it is created and while a game starts. The spelling is the
 /// GOG v1.36 disk. Music, films and sound are not on the list. A dictionary that returns when the
 /// file is absent is still on the list, because the engine opens it.
+/// <see cref="CampaignMaps"/> names the scenario maps the two shipped campaigns store. The import
+/// asks for those maps. The start does not.
 /// </summary>
 public static class GameContent
 {
@@ -305,11 +307,64 @@ public static class GameContent
         "Scenario/Custom/Tutorial.hsm",
     ];
 
+    /// <summary>
+    /// The scenario maps named by Keepers.CAM and Storm.CAM. The spelling is the one stored in
+    /// those two files. The import asks for every name. The start only writes the ones that are absent.
+    /// </summary>
+    public static IReadOnlyList<string> CampaignMaps { get; } =
+    [
+        "Scenario/Campaign/Darkelf1.csm",
+        "Scenario/Campaign/Darkelf2.csm",
+        "Scenario/Campaign/Darkelf3.csm",
+        "Scenario/Campaign/Darkelf4.csm",
+        "Scenario/Campaign/Dwarf1.CSM",
+        "Scenario/Campaign/Dwarf2.CSM",
+        "Scenario/Campaign/Dwarf3.CSM",
+        "Scenario/Campaign/Dwarf4.CSM",
+        "Scenario/Campaign/Elf1.csm",
+        "Scenario/Campaign/Elf2.csm",
+        "Scenario/Campaign/Elf3.csm",
+        "Scenario/Campaign/Elf4.csm",
+        "Scenario/Campaign/Goblin1.csm",
+        "Scenario/Campaign/Goblin2a.csm",
+        "Scenario/Campaign/Goblin2b.csm",
+        "Scenario/Campaign/Goblin3.csm",
+        "Scenario/Campaign/Halfling1.csm",
+        "Scenario/Campaign/Halfling2a.csm",
+        "Scenario/Campaign/Halfling2b.csm",
+        "Scenario/Campaign/Halfling3.CSM",
+        "Scenario/Campaign/Highman1.csm",
+        "Scenario/Campaign/Highman2.csm",
+        "Scenario/Campaign/Highman3.csm",
+        "Scenario/Campaign/Highman4.csm",
+        "Scenario/Campaign/Lizardman1.csm",
+        "Scenario/Campaign/Lizardman2.csm",
+        "Scenario/Campaign/Lizardman3.csm",
+        "Scenario/Campaign/Lizardman4.csm",
+        "Scenario/Campaign/Orc1.csm",
+        "Scenario/Campaign/Orc2.csm",
+        "Scenario/Campaign/Orc3.csm",
+        "Scenario/Campaign/Orc4.csm",
+        "Scenario/Campaign/Undead1.csm",
+        "Scenario/Campaign/Undead2.csm",
+        "Scenario/Campaign/Undead3.csm",
+        "Scenario/Campaign/Undead4.csm",
+        "Scenario/Campaign/Valley DarkElf.csm",
+        "Scenario/Campaign/Valley Elf.csm",
+        "Scenario/Campaign/Valley Highman.csm",
+        "Scenario/Campaign/Valley Undead.csm",
+    ];
+
     /// <summary>The required names that <paramref name="root"/> does not hold, in list order.</summary>
-    public static IReadOnlyList<string> Missing(string root)
+    public static IReadOnlyList<string> Missing(string root) => Absent(root, names: Required);
+
+    /// <summary>The campaign maps that <paramref name="root"/> does not hold, in list order.</summary>
+    public static IReadOnlyList<string> MissingCampaignMaps(string root) => Absent(root, names: CampaignMaps);
+
+    private static List<string> Absent(string root, IReadOnlyList<string> names)
     {
         List<string> missing = [];
-        foreach (string relative in Required)
+        foreach (string relative in names)
         {
             if (Located(root, relative) is null)
             {

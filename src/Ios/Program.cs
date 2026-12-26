@@ -42,7 +42,16 @@ internal static unsafe class Program
         string settingsDirectory = Path.Combine(library, "Application Support", "OpenAoW");
         // The Files app shows this folder, so the player can copy saves and e-mail games in and out.
         string playerDirectory = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Documents");
-        _ = Directory.CreateDirectory(settingsDirectory);
+        try
+        {
+            _ = Directory.CreateDirectory(settingsDirectory);
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException)
+        {
+            string parent = Path.GetDirectoryName(settingsDirectory) ?? library;
+            _ = SDL_ShowSimpleMessageBox(SDL.SDL_MessageBoxFlags.SDL_MESSAGEBOX_ERROR, title: "OpenAoW", message: $"The game folders cannot be created in {parent}.\n\n{error.Message}", window: null);
+            return 1;
+        }
         _ = SDL_SetHint(SDL_HINT_ORIENTATIONS, value: "LandscapeLeft LandscapeRight");
         // The silent switch mutes the game, and the player's own music goes on. SDL's default ignores the switch.
         _ = SDL_SetHint(SDL_HINT_AUDIO_CATEGORY, value: "ambient");

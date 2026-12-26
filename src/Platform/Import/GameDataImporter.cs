@@ -76,6 +76,13 @@ public static class GameDataImporter
             return false;
         }
 
+        // A missing campaign map does not stop the start. The log names it, and the rest of the game plays.
+        IReadOnlyList<string> maps = GameContent.MissingCampaignMaps(root);
+        if (maps.Count > 0)
+        {
+            HostLog.Error(RtlHost.Logger, text: "Missing campaign maps: " + string.Join(", ", values: maps));
+        }
+
         return ReleaseReads(root);
     }
 
@@ -233,7 +240,7 @@ public static class GameDataImporter
                 Unpack(archive.Files, folder: unfinished, progress, cancellation);
             }
 
-            IReadOnlyList<string> missing = GameContent.Missing(unfinished);
+            List<string> missing = [.. GameContent.Missing(unfinished), .. GameContent.MissingCampaignMaps(unfinished)];
             if (missing.Count > 0)
             {
                 HostLog.Error(RtlHost.Logger, text: "The copy of the game is not complete. Missing: " + string.Join(", ", values: missing));
