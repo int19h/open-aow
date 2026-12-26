@@ -12,6 +12,9 @@ using Aow.Game.UI.Windows;
 using Aow.Game.Units;
 using Aow.Graphics;
 using Aow.Rtl;
+using HeroChoice = Aow.Game.Session.CampaignTransferCandidate.HeroChoice;
+using ItemChoice = Aow.Game.Session.CampaignTransferCandidate.ItemChoice;
+using UnitChoice = Aow.Game.Session.CampaignTransferCandidate.UnitChoice;
 namespace Aow.Game.UI.Dialogs;
 
 // hero scroll. unit scroll. item scroll. left selection kind/index. right selection kind/index
@@ -81,6 +84,9 @@ public sealed partial class CampaignTransferDialog(UIContext ui) : UIModule(ui)
     private int _rightKind;
     private int _rightSelection;
 
+    // One pass over the candidate list. Every slot of a draw reuses it until the controls update.
+    private IReadOnlyList<CampaignTransferCandidate>? _candidates;
+
     // The world map opens this dialog, and it shows a campaign.
     private CampaignTransferSettings TransferSettings => UI.Engine.Campaign!.TransferSettings;
 
@@ -95,21 +101,19 @@ public sealed partial class CampaignTransferDialog(UIContext ui) : UIModule(ui)
         AvailableGoldLabel.Text = (transferSettings.TransferGoldMax - transferSettings.SelectedTransferGold).ToString(CultureInfo.InvariantCulture);
         ManaSlider.Position = transferSettings.SelectedTransferMana;
         GoldSlider.Position = transferSettings.SelectedTransferGold;
+        ForgetCandidates();
         AvailableHeroPreviousButton.Visible = _leftHero != 0;
-        int count = CountOf(kind: 1);
-        AvailableHeroNextButton.Visible = count > _leftHero + 4;
+        AvailableHeroNextButton.Visible = transferSettings.Heroes.Count > _leftHero + 4;
         AvailableItemPreviousButton.Visible = _leftItem != 0;
-        int fItemsCount = CountOf(kind: 2);
-        AvailableItemNextButton.Visible = fItemsCount > _leftItem + 4;
+        AvailableItemNextButton.Visible = transferSettings.Items.Count > _leftItem + 4;
         AvailableUnitPreviousButton.Visible = _leftUnit != 0;
-        int fUnitsCount = CountOf(kind: 3);
-        AvailableUnitNextButton.Visible = fUnitsCount > _leftUnit + 4;
+        AvailableUnitNextButton.Visible = transferSettings.Units.Count > _leftUnit + 4;
         TransferHeroPreviousButton.Visible = _rightHero != 0;
-        TransferHeroNextButton.Visible = _rightHero + 4 < SelectedCount(kind: 1);
+        TransferHeroNextButton.Visible = _rightHero + 4 < Selected<HeroChoice>();
         TransferItemPreviousButton.Visible = _rightItem != 0;
-        TransferItemNextButton.Visible = _rightItem + 4 < SelectedCount(kind: 2);
+        TransferItemNextButton.Visible = _rightItem + 4 < Selected<ItemChoice>();
         TransferUnitPreviousButton.Visible = _rightUnit != 0;
-        TransferUnitNextButton.Visible = _rightUnit + 4 < SelectedCount(kind: 3);
+        TransferUnitNextButton.Visible = _rightUnit + 4 < Selected<UnitChoice>();
         Book.IsDrawn = false;
     }
 
@@ -218,7 +222,7 @@ public sealed partial class CampaignTransferDialog(UIContext ui) : UIModule(ui)
     // AoWCampaignTransferDlg.pas:211
     public void LHeroRBClick()
     {
-        if (CountOf(kind: 1) > _leftHero + 4)
+        if (TransferSettings.Heroes.Count > _leftHero + 4)
         {
             _leftHero += 1;
         }
@@ -242,7 +246,7 @@ public sealed partial class CampaignTransferDialog(UIContext ui) : UIModule(ui)
     // AoWCampaignTransferDlg.pas:225
     public void LItemRBClick()
     {
-        if (CountOf(kind: 2) > _leftItem + 4)
+        if (TransferSettings.Items.Count > _leftItem + 4)
         {
             _leftItem += 1;
         }
@@ -266,7 +270,7 @@ public sealed partial class CampaignTransferDialog(UIContext ui) : UIModule(ui)
     // AoWCampaignTransferDlg.pas:239
     public void LUnitRBClick()
     {
-        if (CountOf(kind: 3) > _leftUnit + 4)
+        if (TransferSettings.Units.Count > _leftUnit + 4)
         {
             _leftUnit += 1;
         }
@@ -290,7 +294,7 @@ public sealed partial class CampaignTransferDialog(UIContext ui) : UIModule(ui)
     // AoWCampaignTransferDlg.pas:253
     public void RHeroRBClick()
     {
-        if (_rightHero + 4 < SelectedCount(kind: 1))
+        if (_rightHero + 4 < Selected<HeroChoice>())
         {
             _rightHero += 1;
         }
@@ -314,7 +318,7 @@ public sealed partial class CampaignTransferDialog(UIContext ui) : UIModule(ui)
     // AoWCampaignTransferDlg.pas:267
     public void RItemRBClick()
     {
-        if (_rightItem + 4 < SelectedCount(kind: 2))
+        if (_rightItem + 4 < Selected<ItemChoice>())
         {
             _rightItem += 1;
         }
@@ -338,7 +342,7 @@ public sealed partial class CampaignTransferDialog(UIContext ui) : UIModule(ui)
     // AoWCampaignTransferDlg.pas:281
     public void RUnitRBClick()
     {
-        if (_rightUnit + 4 < SelectedCount(kind: 3))
+        if (_rightUnit + 4 < Selected<UnitChoice>())
         {
             _rightUnit += 1;
         }
@@ -351,7 +355,7 @@ public sealed partial class CampaignTransferDialog(UIContext ui) : UIModule(ui)
     public void LHeroesDraw(CheckBox sender, LockedSurface lockedSurface, int slot)
     {
         Rect slotRectangle;
-        if (Candidate(kind: 1, index: _leftHero + slot) is CampaignTransferCandidate.HeroChoice { Hero: Hero objectValue } candidate)
+        if (At<HeroChoice>(_leftHero + slot) is { Hero: Hero objectValue } candidate)
         {
             CheckBox checkBox = sender;
             slotRectangle = new Rect(AvailableHeroPanel.AbsoluteLeft + checkBox.WinLeft + 1, AvailableHeroPanel.AbsoluteTop + checkBox.WinTop + 2, AvailableHeroPanel.AbsoluteLeft + checkBox.WinLeft + checkBox.WinWidth - 2, AvailableHeroPanel.AbsoluteTop + checkBox.WinTop + checkBox.WinHeight - 2);
@@ -379,10 +383,10 @@ public sealed partial class CampaignTransferDialog(UIContext ui) : UIModule(ui)
     public void RHeroesDraw(CheckBox sender, LockedSurface lockedSurface, int slot)
     {
         Rect slotRectangle;
-        if (_rightHero + slot < SelectedCount(kind: 1))
+        if (_rightHero + slot < Selected<HeroChoice>())
         {
             int selectedHero = TransferSettings.SelectedHeroes[_rightHero + slot];
-            if (Candidate(kind: 1, index: selectedHero) is CampaignTransferCandidate.HeroChoice { Hero: Hero objectValue } candidate)
+            if (At<HeroChoice>(selectedHero) is { Hero: Hero objectValue } candidate)
             {
                 CheckBox checkBox = sender;
                 slotRectangle = new Rect(TransferHeroPanel.AbsoluteLeft + checkBox.WinLeft + 1, TransferHeroPanel.AbsoluteTop + checkBox.WinTop + 2, TransferHeroPanel.AbsoluteLeft + checkBox.WinLeft + checkBox.WinWidth - 2, TransferHeroPanel.AbsoluteTop + checkBox.WinTop + checkBox.WinHeight - 2);
@@ -406,7 +410,7 @@ public sealed partial class CampaignTransferDialog(UIContext ui) : UIModule(ui)
     public void LUnitsDraw(CheckBox sender, LockedSurface lockedSurface, int slot)
     {
         UnitShowInfo info = default;
-        if (Candidate(kind: 3, index: _leftUnit + slot) is CampaignTransferCandidate.UnitChoice { Unit: Troop objectValue } candidate)
+        if (At<UnitChoice>(_leftUnit + slot) is { Unit: Troop objectValue } candidate)
         {
             CheckBox checkBox = sender;
             Rect slotRectangle = new(AvailableUnitPanel.AbsoluteLeft + checkBox.WinLeft + 1, AvailableUnitPanel.AbsoluteTop + checkBox.WinTop + 2, AvailableUnitPanel.AbsoluteLeft + checkBox.WinLeft + checkBox.WinWidth - 2, AvailableUnitPanel.AbsoluteTop + checkBox.WinTop + checkBox.WinHeight - 2);
@@ -437,10 +441,10 @@ public sealed partial class CampaignTransferDialog(UIContext ui) : UIModule(ui)
     public void RUnitsDraw(CheckBox sender, LockedSurface lockedSurface, int slot)
     {
         UnitShowInfo info = default;
-        if (_rightUnit + slot < SelectedCount(kind: 3))
+        if (_rightUnit + slot < Selected<UnitChoice>())
         {
             int selectedUnit = TransferSettings.SelectedUnits[_rightUnit + slot];
-            if (Candidate(kind: 3, index: selectedUnit) is CampaignTransferCandidate.UnitChoice { Unit: Troop objectValue } candidate)
+            if (At<UnitChoice>(selectedUnit) is { Unit: Troop objectValue } candidate)
             {
                 CheckBox checkBox = sender;
                 Rect slotRectangle = new(TransferUnitPanel.AbsoluteLeft + checkBox.WinLeft + 1, TransferUnitPanel.AbsoluteTop + checkBox.WinTop + 2, TransferUnitPanel.AbsoluteLeft + checkBox.WinLeft + checkBox.WinWidth - 2, TransferUnitPanel.AbsoluteTop + checkBox.WinTop + checkBox.WinHeight - 2);
@@ -466,7 +470,7 @@ public sealed partial class CampaignTransferDialog(UIContext ui) : UIModule(ui)
     // AoWCampaignTransferDlg.pas:415
     public void LItemsDraw(CheckBox sender, LockedSurface lockedSurface, int slot)
     {
-        if (Candidate(kind: 2, index: _leftItem + slot) is CampaignTransferCandidate.ItemChoice { Item: Item objectValue } candidate)
+        if (At<ItemChoice>(_leftItem + slot) is { Item: Item objectValue } candidate)
         {
             CheckBox checkBox = sender;
             Rect slotRectangle = new(AvailableItemPanel.AbsoluteLeft + checkBox.WinLeft + 2, AvailableItemPanel.AbsoluteTop + checkBox.WinTop + 2, AvailableItemPanel.AbsoluteLeft + checkBox.WinLeft + checkBox.WinWidth - 4, AvailableItemPanel.AbsoluteTop + checkBox.WinTop + checkBox.WinHeight - 2);
@@ -491,10 +495,10 @@ public sealed partial class CampaignTransferDialog(UIContext ui) : UIModule(ui)
     // AoWCampaignTransferDlg.pas:442
     public void RItemsDraw(CheckBox sender, LockedSurface lockedSurface, int slot)
     {
-        if (_rightItem + slot < SelectedCount(kind: 2))
+        if (_rightItem + slot < Selected<ItemChoice>())
         {
             int selectedItem = TransferSettings.SelectedItems[_rightItem + slot];
-            if (Candidate(kind: 2, index: selectedItem) is CampaignTransferCandidate.ItemChoice { Item: Item objectValue } candidate)
+            if (At<ItemChoice>(selectedItem) is { Item: Item objectValue } candidate)
             {
                 CheckBox checkBox = sender;
                 Rect slotRectangle = new(TransferItemPanel.AbsoluteLeft + checkBox.WinLeft + 2, TransferItemPanel.AbsoluteTop + checkBox.WinTop + 2, TransferItemPanel.AbsoluteLeft + checkBox.WinLeft + checkBox.WinWidth - 4, TransferItemPanel.AbsoluteTop + checkBox.WinTop + checkBox.WinHeight - 2);
@@ -578,7 +582,7 @@ public sealed partial class CampaignTransferDialog(UIContext ui) : UIModule(ui)
     // AoWCampaignTransferDlg.pas:539
     public void AddBtnClick()
     {
-        CampaignTransferCandidate? candidate = Candidate(kind: _leftKind, index: _leftSelection);
+        CampaignTransferCandidate? candidate = Choice(_leftKind, index: _leftSelection);
         if (candidate is not null && TransferSettings.Add(candidate))
         {
             MarkTransferPanels(candidate);
@@ -599,7 +603,7 @@ public sealed partial class CampaignTransferDialog(UIContext ui) : UIModule(ui)
             3 => transferSettings.SelectedUnits.ItemOrDefault(_rightSelection, defaultValue: 0),
             _ => -1,
         };
-        CampaignTransferCandidate? candidate = index < 0 ? null : Candidate(kind: _rightKind, index: index);
+        CampaignTransferCandidate? candidate = index < 0 ? null : Choice(_rightKind, index: index);
         if (candidate is not null && transferSettings.Delete(candidate))
         {
             MarkTransferPanels(candidate);
@@ -613,7 +617,7 @@ public sealed partial class CampaignTransferDialog(UIContext ui) : UIModule(ui)
     // AoWCampaignTransferDlg.pas:605
     public void LHeroesUpdate(CheckBox sender, int slot)
     {
-        CampaignTransferCandidate? candidate = Candidate(kind: 1, index: slot + _leftHero);
+        HeroChoice? candidate = At<HeroChoice>(slot + _leftHero);
         sender.Checked = _leftKind == 1 && slot + _leftHero == _leftSelection;
         CheckBox checkBox = sender;
         checkBox.CaptureInput = !checkBox.Checked && candidate is { State: CampaignTransferState.Available };
@@ -622,7 +626,7 @@ public sealed partial class CampaignTransferDialog(UIContext ui) : UIModule(ui)
     // AoWCampaignTransferDlg.pas:617
     public void LItemsUpdate(CheckBox sender, int slot)
     {
-        CampaignTransferCandidate? candidate = Candidate(kind: 2, index: slot + _leftItem);
+        ItemChoice? candidate = At<ItemChoice>(slot + _leftItem);
         sender.Checked = _leftKind == 2 && slot + _leftItem == _leftSelection;
         CheckBox checkBox = sender;
         checkBox.CaptureInput = !checkBox.Checked && candidate is { State: CampaignTransferState.Available };
@@ -631,7 +635,7 @@ public sealed partial class CampaignTransferDialog(UIContext ui) : UIModule(ui)
     // AoWCampaignTransferDlg.pas:629
     public void LUnitsUpdate(CheckBox sender, int slot)
     {
-        CampaignTransferCandidate? candidate = Candidate(kind: 3, index: slot + _leftUnit);
+        UnitChoice? candidate = At<UnitChoice>(slot + _leftUnit);
         sender.Checked = _leftKind == 3 && slot + _leftUnit == _leftSelection;
         CheckBox checkBox = sender;
         checkBox.CaptureInput = !checkBox.Checked && candidate is { State: CampaignTransferState.Available };
@@ -642,7 +646,7 @@ public sealed partial class CampaignTransferDialog(UIContext ui) : UIModule(ui)
     {
         sender.Checked = _rightKind == 1 && slot + _rightHero == _rightSelection;
         CheckBox checkBox = sender;
-        checkBox.CaptureInput = !checkBox.Checked && slot + _rightHero < SelectedCount(kind: 1);
+        checkBox.CaptureInput = !checkBox.Checked && slot + _rightHero < Selected<HeroChoice>();
     }
 
     // AoWCampaignTransferDlg.pas:652
@@ -650,7 +654,7 @@ public sealed partial class CampaignTransferDialog(UIContext ui) : UIModule(ui)
     {
         sender.Checked = _rightKind == 2 && slot + _rightItem == _rightSelection;
         CheckBox checkBox = sender;
-        checkBox.CaptureInput = !checkBox.Checked && slot + _rightItem < SelectedCount(kind: 2);
+        checkBox.CaptureInput = !checkBox.Checked && slot + _rightItem < Selected<ItemChoice>();
     }
 
     // AoWCampaignTransferDlg.pas:663
@@ -658,7 +662,7 @@ public sealed partial class CampaignTransferDialog(UIContext ui) : UIModule(ui)
     {
         sender.Checked = _rightKind == 3 && slot + _rightUnit == _rightSelection;
         CheckBox checkBox = sender;
-        checkBox.CaptureInput = !checkBox.Checked && slot + _rightUnit < SelectedCount(kind: 3);
+        checkBox.CaptureInput = !checkBox.Checked && slot + _rightUnit < Selected<UnitChoice>();
     }
 
     // AoWCampaignTransferDlg.pas:674
@@ -703,25 +707,30 @@ public sealed partial class CampaignTransferDialog(UIContext ui) : UIModule(ui)
         return true;
     }
 
-    private CampaignTransferCandidate? Candidate(int kind, int index)
+    private void ForgetCandidates() => _candidates = null;
+
+    private IReadOnlyList<CampaignTransferCandidate> Candidates()
+        => _candidates ??= TransferSettings.Candidates;
+
+    private T? At<T>(int index) where T : CampaignTransferCandidate
     {
-        foreach (CampaignTransferCandidate candidate in TransferSettings.Candidates)
+        foreach (CampaignTransferCandidate candidate in Candidates())
         {
-            if (candidate.Index == index && KindOf(candidate) == kind)
+            if (candidate is T choice && choice.Index == index)
             {
-                return candidate;
+                return choice;
             }
         }
 
         return null;
     }
 
-    private int CountOf(int kind)
+    private int Selected<T>() where T : CampaignTransferCandidate
     {
         int count = 0;
-        foreach (CampaignTransferCandidate candidate in TransferSettings.Candidates)
+        foreach (CampaignTransferCandidate candidate in Candidates())
         {
-            if (KindOf(candidate) == kind)
+            if (candidate is T { State: CampaignTransferState.Selected })
             {
                 count++;
             }
@@ -730,42 +739,28 @@ public sealed partial class CampaignTransferDialog(UIContext ui) : UIModule(ui)
         return count;
     }
 
-    private int SelectedCount(int kind)
-    {
-        int count = 0;
-        foreach (CampaignTransferCandidate candidate in TransferSettings.Candidates)
+    private CampaignTransferCandidate? Choice(int kind, int index)
+        => kind switch
         {
-            if (candidate.State == CampaignTransferState.Selected && KindOf(candidate) == kind)
-            {
-                count++;
-            }
-        }
-
-        return count;
-    }
-
-    private static int KindOf(CampaignTransferCandidate candidate)
-        => candidate switch
-        {
-            CampaignTransferCandidate.HeroChoice => 1,
-            CampaignTransferCandidate.ItemChoice => 2,
-            CampaignTransferCandidate.UnitChoice => 3,
-            _ => 0,
+            1 => At<HeroChoice>(index),
+            2 => At<ItemChoice>(index),
+            3 => At<UnitChoice>(index),
+            _ => null,
         };
 
     private void MarkTransferPanels(CampaignTransferCandidate candidate)
     {
         switch (candidate)
         {
-            case CampaignTransferCandidate.HeroChoice:
+            case HeroChoice:
                 AvailableHeroPanel.IsDrawn = false;
                 TransferHeroPanel.IsDrawn = false;
                 break;
-            case CampaignTransferCandidate.ItemChoice:
+            case ItemChoice:
                 AvailableItemPanel.IsDrawn = false;
                 TransferItemPanel.IsDrawn = false;
                 break;
-            case CampaignTransferCandidate.UnitChoice:
+            case UnitChoice:
                 AvailableUnitPanel.IsDrawn = false;
                 TransferUnitPanel.IsDrawn = false;
                 break;

@@ -212,12 +212,12 @@ public sealed class SdlSoundSystem : SoundSystem
             }
         }
 
-        // The file and the tracker load stay outside the mixer lock. The callback takes that
-        // lock to mix, so a song change does not hold it across the load. The swap stays under
-        // the lock, and the previous song is released after the swap.
         return InstallSong(name, newFadeIn: newFadeIn, repeat: repeat, onInstalled: null);
     }
 
+    // The game thread alone calls the song methods. The audio callback only mixes under the lock.
+    // The file and the tracker load stay outside that lock. The swap stays under it, and the
+    // previous song is released after the swap.
     private bool InstallSong(string name, int newFadeIn, bool repeat, Action? onInstalled)
     {
         TrackerSong? song;

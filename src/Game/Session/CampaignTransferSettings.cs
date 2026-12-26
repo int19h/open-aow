@@ -385,7 +385,8 @@ public sealed class CampaignTransferSettings : EngineObject
 
     // Diplomacy.pas:1955
     public bool AddItem(int index)
-        => AddIndexed(SelectedItems, index, count: Items.Count, price: () => Items.GetItem(index)!.CampaignTransferPoints);
+        => (uint)index < (uint)Items.Count
+            && AddKnown(SelectedItems, index, count: Items.Count, points: Items.GetItem(index)!.CampaignTransferPoints);
 
     // Diplomacy.pas:1968
     public bool DeleteItem(int index)
@@ -393,7 +394,8 @@ public sealed class CampaignTransferSettings : EngineObject
 
     // Diplomacy.pas:1978
     public bool AddHero(int index)
-        => AddIndexed(SelectedHeroes, index, count: Heroes.Count, price: () => Heroes.GetHero(index).GetCampaignTransferPoints());
+        => (uint)index < (uint)Heroes.Count
+            && AddKnown(SelectedHeroes, index, count: Heroes.Count, points: Heroes.GetHero(index).GetCampaignTransferPoints());
 
     // Diplomacy.pas:1991
     public bool DeleteHero(int index)
@@ -401,7 +403,8 @@ public sealed class CampaignTransferSettings : EngineObject
 
     // Diplomacy.pas:2001
     public bool AddUnit(int index)
-        => AddIndexed(SelectedUnits, index, count: Units.Count, price: () => Units.GetUnit(index).GetCampaignTransferPoints());
+        => (uint)index < (uint)Units.Count
+            && AddKnown(SelectedUnits, index, count: Units.Count, points: Units.GetUnit(index).GetCampaignTransferPoints());
 
     // Diplomacy.pas:2014
     public bool DeleteUnit(int index)
@@ -410,9 +413,9 @@ public sealed class CampaignTransferSettings : EngineObject
     internal bool Add(CampaignTransferCandidate candidate)
         => candidate switch
         {
-            CampaignTransferCandidate.HeroChoice choice => AddHero(choice.Index),
-            CampaignTransferCandidate.ItemChoice choice => AddItem(choice.Index),
-            CampaignTransferCandidate.UnitChoice choice => AddUnit(choice.Index),
+            CampaignTransferCandidate.HeroChoice choice => AddKnown(SelectedHeroes, choice.Index, count: Heroes.Count, points: choice.Price),
+            CampaignTransferCandidate.ItemChoice choice => AddKnown(SelectedItems, choice.Index, count: Items.Count, points: choice.Price),
+            CampaignTransferCandidate.UnitChoice choice => AddKnown(SelectedUnits, choice.Index, count: Units.Count, points: choice.Price),
             _ => false,
         };
 
@@ -425,11 +428,11 @@ public sealed class CampaignTransferSettings : EngineObject
             _ => false,
         };
 
-    private bool AddIndexed(List<int> selected, int index, int count, Func<int> price)
+    // The points are the one price read for this add. A candidate already holds that price.
+    private bool AddKnown(List<int> selected, int index, int count, int points)
     {
-        if (index >= 0 && index < count && selected.IndexOf(index) == -1 && price() <= TransferPointsLeft)
+        if (index >= 0 && index < count && selected.IndexOf(index) == -1 && points <= TransferPointsLeft)
         {
-            int points = price();
             TransferPointsLeft -= points;
             selected.Add(index);
             return true;

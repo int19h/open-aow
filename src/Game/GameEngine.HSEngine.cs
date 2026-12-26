@@ -516,9 +516,7 @@ public partial class GameEngine : OwningNode
             owned: owned,
             progress: progress,
             edit: edit,
-            assignFileName: true,
-            recordOwnedDrop: true,
-            logOuterFailure: true);
+            use: BesideRead.File);
     }
 
     // HSEngine.pas:5251
@@ -579,16 +577,20 @@ public partial class GameEngine : OwningNode
             owned: null,
             progress: progress,
             edit: edit,
-            assignFileName: false,
-            recordOwnedDrop: false,
-            logOuterFailure: false);
+            use: BesideRead.Detached);
+
+    // File stores the name, records an owned drop and logs an outer failure.
+    // Detached is a campaign document or a setup stream, and it does none of those.
+    private enum BesideRead
+    {
+        File,
+        Detached,
+    }
 
     // Files, a campaign map and a setup stream share this read. The new map is current while
     // sign text loads and activation runs. The installed map is put back before this returns,
-    // and it is disposed only when the caller installs a map this read returned. A file assigns
-    // the file name, records an owned drop and logs an outer failure. A campaign map and a
-    // setup stream do not. Opening a file stays outside this method, so a refused file never
-    // moves the installed map.
+    // and it is disposed only when the caller installs a map this read returned. Opening a
+    // file stays outside this method, so a refused file never moves the installed map.
     private GameMap? ReadBesideInstalled(
         Func<GameFileTree> open,
         string fileName,
@@ -597,18 +599,17 @@ public partial class GameEngine : OwningNode
         List<DroppedObject>? owned,
         ProgressEvent? progress,
         bool edit,
-        bool assignFileName,
-        bool recordOwnedDrop,
-        bool logOuterFailure)
+        BesideRead use)
     {
         GameMap? result = null;
         GameMap? previousMap = _hexSpriteMap;
         bool swapped = false;
+        bool fileUse = use == BesideRead.File;
         try
         {
             GameFileTree tree = open();
             result = CreateEngineObject<GameMap>(tree.ClassId, owner: this);
-            if (assignFileName)
+            if (fileUse)
             {
                 result.FileName = fileName;
             }
@@ -627,7 +628,7 @@ public partial class GameEngine : OwningNode
                 ReadTree(tree, objectValue: result, progress: progress, onError: EditorErrorHandler(result), dropped: dropped);
                 FailMapActivation?.Invoke(result);
                 ActivateEngineObject(result);
-                if (recordOwnedDrop)
+                if (fileUse)
                 {
                     result.SetProgressHandler(null);
                     RecordOwnedDrop(fileName, profile, operation: "open", owned: owned);
@@ -663,7 +664,7 @@ public partial class GameEngine : OwningNode
 
             DiscardFailedMap(result, installed: false);
             result = null;
-            if (logOuterFailure)
+            if (fileUse)
             {
                 HostLog.FallbackAtCallSite(Logger, error: error);
             }
