@@ -1,4 +1,7 @@
 using System.IO.Compression;
+using Aow.Formats;
+using Aow.Formats.Original;
+using Aow.Game.Saves;
 
 namespace Aow.Platform.Import;
 
@@ -10,6 +13,7 @@ namespace Aow.Platform.Import;
 public static class GameDataImporter
 {
     private const string ReplacedSuffix = ".replaced";
+    private const string ReimportSuffix = ".reimport";
     private const long MaximumTotalLength = 4L << 30;
 
     // The port does not run or read the original's program files.
@@ -39,8 +43,34 @@ public static class GameDataImporter
             // The next import tries again and reports the error.
         }
 
-        return HoldsGame(root);
+        return CanStart(root);
     }
+
+    /// <summary>
+    /// True when <paramref name="folder"/> is the game the mobile start runs. The letter case of the
+    /// two folders follows <see cref="HoldsGame"/>, and <c>Release.hss</c> has to be a scenario set
+    /// the reader accepts. A start that failed on the game data leaves a sibling mark, and this
+    /// returns false while that mark is there.
+    /// </summary>
+    public static bool CanStart(string folder)
+    {
+        string root = Path.TrimEndingDirectorySeparator(Path.GetFullPath(folder));
+        return !File.Exists(root + ReimportSuffix) && HoldsGame(root) && ReleaseReads(root);
+    }
+
+    /// <summary>
+    /// Asks for the game again on the next start. The mark is a sibling of <paramref name="folder"/>.
+    /// The folder itself and the player's saves stay as they are.
+    /// </summary>
+    public static void OfferAgain(string folder)
+    {
+        string root = Path.TrimEndingDirectorySeparator(Path.GetFullPath(folder));
+        File.WriteAllText(root + ReimportSuffix, contents: "");
+    }
+
+    /// <summary>True when the failure is a game file the start read, so the next start asks for the game again.</summary>
+    public static bool IsGameDataFailure(Exception error)
+        => error is GameFileErrorException or ConversionException || error.InnerException is GameFileErrorException or ConversionException;
 
     /// <summary>
     /// Unpacks the game from <paramref name="source"/> into <paramref name="folder"/>, which this creates or
@@ -66,6 +96,7 @@ public static class GameDataImporter
                 throw new GameImportException("The file holds only a part of Age of Wonders.");
             }
 
+            RequireRelease(unfinished);
             if (Directory.Exists(root))
             {
                 Directory.Move(root, destDirName: replaced);
@@ -73,6 +104,14 @@ public static class GameDataImporter
 
             Directory.Move(unfinished, destDirName: root);
             Remove(replaced);
+            try
+            {
+                File.Delete(root + ReimportSuffix);
+            }
+            catch (Exception error) when (error is IOException or UnauthorizedAccessException)
+            {
+                // The game is in place. The next start asks again when the mark stays.
+            }
         }
         catch (Exception error) when (error is InvalidDataException or EndOfStreamException)
         {
@@ -88,6 +127,41 @@ public static class GameDataImporter
         {
             RemoveQuietly(unfinished);
             throw;
+        }
+    }
+
+    // The two names HoldsGame already resolved. This reads that one file and no other.
+    private static string? ReleasePath(string folder)
+    {
+        string? release = Directory.EnumerateDirectories(folder, searchPattern: "Release", enumerationOptions: s_anyCase).FirstOrDefault();
+        return release is null ? null : Directory.EnumerateFiles(release, searchPattern: "Release.hss", enumerationOptions: s_anyCase).FirstOrDefault();
+    }
+
+    private static bool ReleaseReads(string folder)
+    {
+        try
+        {
+            RequireRelease(folder);
+            return true;
+        }
+        catch (Exception error) when (error is GameImportException or IOException or UnauthorizedAccessException)
+        {
+            return false;
+        }
+    }
+
+    private static void RequireRelease(string folder)
+    {
+        string? path = ReleasePath(folder) ?? throw new GameImportException("The file holds only a part of Age of Wonders.");
+        FileProfile profile = FileProfile.Find("scenario-set") ?? throw new GameImportException("The game files cannot be read.");
+        try
+        {
+            byte[] file = File.ReadAllBytes(path);
+            _ = GameFiles.Import(file, profile: profile, kind: "scenario-set", fileName: "Release.hss");
+        }
+        catch (Exception error) when (error is ConversionException or IOException or UnauthorizedAccessException)
+        {
+            throw new GameImportException("Release.hss cannot be read. The copy of the game is damaged.", innerException: error);
         }
     }
 

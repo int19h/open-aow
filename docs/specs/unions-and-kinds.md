@@ -235,7 +235,7 @@ state they consulted, including the random seed after the site map draw.
 ### 3.6 Production orders
 
 ```csharp
-public abstract record ProductionOrder                                   // AoWE.ProductionOrders.cs
+public abstract record ProductionOrder                                   // src/Game/World/Structures/ProductionOrder.cs
 {
     public abstract (int Id, int Parameter, int GroupId) ToFields();
     public static ProductionOrder FromFields(int Id, int Parameter, int GroupId);  // registry, else UnknownOrder
@@ -278,7 +278,7 @@ until it is set or read. Finding an equal item (`ProductionQueue.IndexOf` (Delph
 ### 3.7 Diplomatic proposals
 
 ```csharp
-public abstract record DiplomaticProposal                                // AoWE.DiplomaticProposals.cs
+public abstract record DiplomaticProposal                                // src/Game/Session/DiplomaticProposal.cs
 {
     public IReadOnlyList<string> Message { get; init; }                 // property 27, in every kind
     public abstract (byte Kind, int Gold, int Mana) ToFields();

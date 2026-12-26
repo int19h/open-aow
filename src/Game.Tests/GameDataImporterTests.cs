@@ -13,13 +13,13 @@ public sealed class GameDataImporterTests : IDisposable
 
     private string Game => Path.Combine(_root, "GameData");
 
-    private static (string Name, string[] Parts)[] SmallGame { get; } =
+    private static (string Name, byte[][] Parts)[] SmallGame { get; } =
     [
-        ("Release\\Release.hss", ["release"]),
-        ("Scenario\\Custom\\Oracle''s Eye.hsm", ["map"]),
-        ("Images\\Scenes\\Intro.avi", ["first ", "second ", "third"]),
-        ("AoW.exe", ["program"]),
-        ("Release\\Empty.pfs", [""]),
+        ("Release\\Release.hss", [MobileImportTests.ReleaseFile()]),
+        ("Scenario\\Custom\\Oracle''s Eye.hsm", ["map"u8.ToArray()]),
+        ("Images\\Scenes\\Intro.avi", ["first "u8.ToArray(), "second "u8.ToArray(), "third"u8.ToArray()]),
+        ("AoW.exe", ["program"u8.ToArray()]),
+        ("Release\\Empty.pfs", [""u8.ToArray()]),
     ];
 
     public void Dispose() => Directory.Delete(_root, recursive: true);
@@ -46,13 +46,13 @@ public sealed class GameDataImporterTests : IDisposable
         GameDataImporter.Import(installer, folder: Game, progress: new Reports(reports));
 
         Assert.True(GameDataImporter.HoldsGame(Game));
-        Assert.Equal("release", File.ReadAllText(Path.Combine(Game, "Release", "Release.hss")));
+        Assert.Equal(MobileImportTests.ReleaseFile(), File.ReadAllBytes(Path.Combine(Game, "Release", "Release.hss")));
         Assert.Equal("map", File.ReadAllText(Path.Combine(Game, "Scenario", "Custom", "Oracle's Eye.hsm")));
         Assert.Equal("first second third", File.ReadAllText(Path.Combine(Game, "Images", "Scenes", "Intro.avi")));
         Assert.Empty(File.ReadAllBytes(Path.Combine(Game, "Release", "Empty.pfs")));
         Assert.False(File.Exists(Path.Combine(Game, "AoW.exe")));
-        Assert.Equal(new GameImportProgress(0, TotalBytes: 28), reports[0]);
-        Assert.Equal(new GameImportProgress(28, TotalBytes: 28), reports[^1]);
+        Assert.Equal(new GameImportProgress(0, TotalBytes: 81), reports[0]);
+        Assert.Equal(new GameImportProgress(81, TotalBytes: 81), reports[^1]);
         Assert.Equal([Game], Directory.GetFileSystemEntries(_root));
     }
 
@@ -97,10 +97,10 @@ public sealed class GameDataImporterTests : IDisposable
         PutEarlierGame();
         char separator = folder.Contains('\\') ? '\\' : '/';
         using MemoryStream zip = Zip(
-            ("__MACOSX/Age of Wonders/Release/._Release.hss", "attributes"),
-            (folder + $"RELEASE{separator}release.HSS", "release"),
-            (folder + $"Scenario{separator}Custom{separator}A.hsm", "map"),
-            (folder + "Galaxy.DLL", "program"));
+            ("__MACOSX/Age of Wonders/Release/._Release.hss", "attributes"u8.ToArray()),
+            (folder + $"RELEASE{separator}release.HSS", MobileImportTests.ReleaseFile()),
+            (folder + $"Scenario{separator}Custom{separator}A.hsm", "map"u8.ToArray()),
+            (folder + "Galaxy.DLL", "program"u8.ToArray()));
         GameDataImporter.Import(zip, folder: Game);
 
         Assert.True(GameDataImporter.HoldsGame(Game));
@@ -199,10 +199,10 @@ public sealed class GameDataImporterTests : IDisposable
     public void FoldersThatDifferOnlyInTheLetterCaseAreOne()
     {
         using MemoryStream zip = Zip(
-            ("Game/Release/Release.hss", "release"),
-            ("game/Scenario/Custom/A.hsm", "map"),
-            ("GAME/scenario/CUSTOM/B.hsm", "map"),
-            ("game/scenario/Other/C.hsm", "map"));
+            ("Game/Release/Release.hss", MobileImportTests.ReleaseFile()),
+            ("game/Scenario/Custom/A.hsm", "map"u8.ToArray()),
+            ("GAME/scenario/CUSTOM/B.hsm", "map"u8.ToArray()),
+            ("game/scenario/Other/C.hsm", "map"u8.ToArray()));
         GameDataImporter.Import(zip, folder: Game);
         Assert.Equal(["Release", "Scenario"], Names(Game));
         Assert.Equal(["Custom", "Other"], Names(Path.Combine(Game, "Scenario")));
@@ -224,14 +224,17 @@ public sealed class GameDataImporterTests : IDisposable
     }
 
     private static MemoryStream Zip(params (string Name, string Text)[] files)
+        => Zip(files.Select(file => (file.Name, Encoding.ASCII.GetBytes(file.Text))).ToArray());
+
+    private static MemoryStream Zip(params (string Name, byte[] Body)[] files)
     {
         MemoryStream stream = new();
         using (ZipArchive zip = new(stream, mode: ZipArchiveMode.Create, leaveOpen: true))
         {
-            foreach ((string name, string text) in files)
+            foreach ((string name, byte[] body) in files)
             {
                 using Stream entry = zip.CreateEntry(name).Open();
-                entry.Write(Encoding.ASCII.GetBytes(text));
+                entry.Write(body);
             }
         }
 
@@ -239,19 +242,18 @@ public sealed class GameDataImporterTests : IDisposable
     }
 
     // An installer with the layout that GOG's has. Its header blocks are not compressed, which the format allows.
-    private static MemoryStream Installer((string Name, string[] Parts)[] files, string version = "Inno Setup Setup Data (5.5.7) (u)")
+    private static MemoryStream Installer((string Name, byte[][] Parts)[] files, string version = "Inno Setup Setup Data (5.5.7) (u)")
     {
         const int SetupProgramLength = 100, OffsetTableLength = 44;
         using MemoryStream chunks = new(), entries = new(), locations = new();
         using BinaryWriter entry = new(entries), location = new(locations);
         int partCount = 0;
-        foreach ((string name, string[] parts) in files)
+        foreach ((string name, byte[][] parts) in files)
         {
-            foreach ((int part, string text) in parts.Index())
+            foreach ((int part, byte[] content) in parts.Index())
             {
-                byte[] content = Encoding.ASCII.GetBytes(text);
                 long offset = chunks.Length;
-                chunks.Write([(byte)'z', (byte)'l', (byte)'b', 0x1A]);
+                chunks.Write("zlb\u001A"u8);
                 using (ZLibStream compressed = new(chunks, mode: CompressionMode.Compress, leaveOpen: true))
                 {
                     compressed.Write(content);
@@ -303,7 +305,8 @@ public sealed class GameDataImporterTests : IDisposable
         output.Write(new byte[SetupProgramLength - 2]);
         using MemoryStream table = new();
         using BinaryWriter offsets = new(table);
-        offsets.Write([(byte)'r', (byte)'D', (byte)'l', (byte)'P', (byte)'t', (byte)'S', 0xCD, 0xE6, 0xD7, 0x7B, 0x0B, 0x2A]);
+        offsets.Write("rDlPtS"u8);
+        offsets.Write([0xCD, 0xE6, 0xD7, 0x7B, 0x0B, 0x2A]);
         foreach (int value in (int[])[1, 0, 0, 0, 0, SetupProgramLength + OffsetTableLength, SetupProgramLength + OffsetTableLength + blocks.Length])
         {
             offsets.Write(value);

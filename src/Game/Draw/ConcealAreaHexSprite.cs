@@ -5,6 +5,7 @@ using Aow.Game.Magic.Abilities;
 using Aow.Game.Magic.Spells;
 using Aow.Game.World.Map;
 using Aow.Game.World.Movement;
+using Aow.Rtl.Host;
 namespace Aow.Game.Draw;
 
 // X/Y/layer explored hexagons, animation frame
@@ -33,12 +34,18 @@ public sealed class ConcealAreaHexSprite(CustomNode? owner) : FixedVisibleHexSpr
             _frame += 1;
             int pixelX = default;
             int pixelY = default;
-            if (engine.AnimationDetail == 2 && strategicMap.ViewMapLevel == _layer)
+            // The original assigns the center only at high detail, and the particle loop reads it anyway.
+            bool highDetail = engine.AnimationDetail == 2;
+            if (highDetail || !GateSwitches.EmulateOriginalBugs)
             {
-                int intensity = 60 - Math.Abs((_frame * 3) - 60);
                 HexGeometry.HexToPixel(_x, _y, out pixelX, out pixelY);
                 pixelX = pixelX - pixelXSurface - 8;
                 pixelY -= pixelYSurface;
+            }
+
+            if (highDetail)
+            {
+                int intensity = 60 - Math.Abs((_frame * 3) - 60);
                 int imageX = default;
                 int imageY = default;
                 for (int i = _hexes.Count - 1; i >= 0; i--)

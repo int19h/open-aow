@@ -439,7 +439,16 @@ public sealed partial class WorldMap(UIContext ui) : UIModule(ui)
                     {
                         WorldMapCampaign campaign2 = Campaign;
                         int nextScenario = campaign2.NextScenarioId;
-                        _ = RtlHost.Files.SetCurrentDirectory($"{UI.Engine.StartupDirectory}Scenario\\Campaign\\");
+                        if (!RtlHost.Files.SetCurrentDirectory($"{UI.Engine.StartupDirectory}Scenario\\Campaign\\"))
+                        {
+                            string closed = WorldMapCampaign.GetCampaignScenario(Campaign, index: nextScenario).FileName;
+                            UI.FileDialogWindow.PresentLoadFailure(closed, previousFailure: FileBoundary.LastFailure);
+                            Campaign.ResetNextScenario();
+                            Campaign.State = 1;
+                            UpdateCampaignState();
+                            break;
+                        }
+
                         WorldMapCampaignScenario campaignScenario = WorldMapCampaign.GetCampaignScenario(Campaign, index: nextScenario);
                         string scenarioFile = FileBoundary.ReadName(campaignScenario.FileName);
                         FileLogRecord? previousFailure = FileBoundary.LastFailure;

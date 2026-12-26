@@ -265,8 +265,10 @@ public sealed partial class MultiWindow(UIContext ui) : UIModule(ui)
     {
         UI.FileDialogWindow.Mode = 0;
         UI.FileDialogWindow.Window.Visible = true;
-        _ = RtlHost.Files.SetCurrentDirectory($"{UI.Engine.StartupDirectory}EmailIn\\");
-        UI.FileDialogWindow.FindFiles();
+        if (FileDialogWindow.OpenAskedFolder($"{UI.Engine.StartupDirectory}EmailIn\\"))
+        {
+            UI.FileDialogWindow.FindFiles();
+        }
     }
 
     // AOWMultiWin.pas:343

@@ -3248,3 +3248,63 @@ With `GateSwitches.EmulateOriginalBugs` each of these paths stays as the origina
 | product tests | `EventWindowBattle670Tests`: `AFailingScreenLeavesAsTheContinueButtonDoes` runs each kind of game of the first table with a first screen and with a results screen that fails, `AFailingScreenOfACampaignKeepsTheCampaignAndItsWins` the campaign, its start and its load, `AnEndThatFailsReturnsToTheTitle`, `ASecondReportOfTheDefeatDoesNothing`, `ATurnEndsWhenAWaitingCallbackFails`, `AFailingShowDropsTheOverlayOfTheWindowThatItClosed`, `AFailingDefeatScreenGivesTheScreenSizeBack`, and the clear, a second show and a fast battle. The defeat, the clear and the second show run with the switch on too. The network rows run without a second machine |
 | oracle, scenarios, frames | emulated. A compared run has no failing picture load and no callback that fails during a clear |
 | persistence | unaffected. The reference count is not stored |
+
+## 310. The mobile start uses the importer's rule for the game files (issue 722)
+
+**Original.** The original has no importer. The files sit beside the program under the names the installer wrote.
+
+**Port.** Android and iOS ask one question, `GameDataImporter.CanStart`, which is the rule `FindGame` uses. It accepts `Release`, `Release.hss` and `Scenario/Custom` in any letter case. The desktop check `ConfiguredPaths.MissingShippedContent` stays an exact spelling, because a desktop install uses the names the installer wrote. On Windows the file system matches names without regard to case, so `EnumerationOptions.MatchCasing` does not show the disagreement there. The case test reaches a directory that tells letter case apart through WSL on Windows, through a temporary directory on Linux, and through a case-sensitive APFS image on macOS. The default macOS disk does not tell letter case apart.
+
+| layer | handling |
+|---|---|
+| product tests | `MobileImportTests.AMixedCaseGameIsPresentForTheStart` |
+| oracle, scenarios, frames | unaffected |
+| persistence | unaffected |
+
+## 311. A start that fails on the game data offers the import again (issue 722)
+
+**Original.** The original has no second import. A broken install stays beside the program.
+
+**Port.** A start that fails while reading the game data writes a sibling file `<folder>.reimport` and does not change the player folder. The next start sees the mark and asks for the game again. A completed import deletes the mark. Leaving the import without choosing a file does not run the import, so the mark, the game folder and the saves stay.
+
+| layer | handling |
+|---|---|
+| product tests | `MobileImportTests.AFailedStartOffersImportAgainAndAGoodCopyReplacesOnlyTheGame` and `ACancelledSecondImportLeavesTheSavesAndTheOffer` |
+| oracle, scenarios, frames | unaffected |
+| persistence | unaffected. Saves stay in the player folder |
+
+## 312. The import reads Release.hss before it accepts the folder (issue 722)
+
+**Original.** The game reads `Release.hss` as a scenario set when it starts.
+
+**Port.** After the names are present and before the new folder replaces the old one, the import reads that one file with `GameFiles` and the scenario-set profile. A file the reader refuses is not accepted. The import does not scan the other files.
+
+| layer | handling |
+|---|---|
+| product tests | `MobileImportTests.AnUnreadableReleaseFileIsRefused` and `AStartRefusesAReleaseFileTheReaderCannotRead` |
+| oracle, scenarios, frames | unaffected |
+| persistence | unaffected |
+
+## 313. Save, EmailIn and EmailOut exist on first use (issue 723)
+
+**Original.** The save and e-mail dialogs change to `Save`, `EmailIn` and `EmailOut` and ignore a failed directory change. A missing folder then offers a name in the previous directory, and a sent turn takes the own extension.
+
+**Port.** `PlayerFolders` creates the three folders on the first start on iOS and on Android. The file dialog creates the same three when it is asked for one, and it offers a name only after the directory has opened. A folder that does not open gets an empty name. A failed change into `Scenario\Custom`, `Songs`, a sound search, an image-library search or the campaign folder no longer lists or loads the previous directory. A restore of a directory the process had already opened stays a restore.
+
+| layer | handling |
+|---|---|
+| product tests | `PlayerFoldersTests.TheFirstUseMakesTheSaveAndEmailFolders`, `EmailTurnFolderTests.ATurnGoesToEmailOutAndTheReceiverFindsIt` and `ASaveOffersNoNameWhenTheFolderDoesNotOpen` |
+| oracle, scenarios, frames | unaffected |
+| persistence | unaffected. The turn file keeps the `.asg` name |
+
+## 314. Conceal Area particles use the hex center at every detail (issue 719)
+
+**Original.** `TConcealAreaHS.Show` (`GlobalSpells.pas` 259 to 294) assigns `Xhp` and `Yhp` only inside the `AnimationDetail = 2` branch. The particle loop always runs and reads those locals. The source marks them uninitialized outside high detail.
+
+**Port.** The center is computed before that branch, so both positions of the view move the particles at every detail. The hex images stay inside the high-detail branch. The draws of `PresentationRandom` stay in the same order. With `GateSwitches.EmulateOriginalBugs` the center stays inside the high-detail branch, and the other details draw from the corner, which is the port's stand-in for the uninitialized locals.
+
+| layer | handling |
+|---|---|
+| product tests | `ConcealAreaDetailTests.ParticlesFollowBothViewsAtEveryDetail` and `EmulatedParticlesStayAtTheCornerBelowHighDetail` |
+| oracle, scenarios, frames | emulated. A compared run keeps the original placement |
+| persistence | unaffected. The draw has no stored state |

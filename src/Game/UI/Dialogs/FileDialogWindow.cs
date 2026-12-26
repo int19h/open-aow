@@ -1078,8 +1078,8 @@ public sealed partial class FileDialogWindow(UIContext ui) : UIModule(ui)
         switch (Mode)
         {
             case 0:
-                _ = RtlHost.Files.SetCurrentDirectory(Directory);
-                string fileName = ExtractFileName(LastFileName);
+                bool loadOpened = OpenAskedFolder(Directory);
+                string fileName = loadOpened ? ExtractFileName(LastFileName) : "";
                 SaveFileNameEdit.Text = fileName;
                 FileNameEdit.Text = SaveFileNameEdit.Text;
                 string selectAFileToLoad = UI.Engine.TranslateResourceString(s_selectFileToLoadText);
@@ -1091,11 +1091,11 @@ public sealed partial class FileDialogWindow(UIContext ui) : UIModule(ui)
                 NewPanel.Visible = false;
                 break;
             case 1:
-                _ = RtlHost.Files.SetCurrentDirectory(Directory);
-                string fileName2 = ExtractFileName(LastFileName);
+                bool saveOpened = OpenAskedFolder(Directory);
+                string fileName2 = saveOpened ? ExtractFileName(LastFileName) : "";
                 DocumentKind kind = UI.Engine.Campaign is not null ? DocumentKind.CampaignSave : DocumentKind.Save;
                 SaveFileNameEdit.Text = SaveBaseName(fileName2, kind: kind, fromFile: true);
-                if (!IsEmpty(SaveFileNameEdit.Text))
+                if (saveOpened && !IsEmpty(SaveFileNameEdit.Text))
                 {
                     // The default name shows the file the save writes (own-formats.md 4.2).
                     // A stored name the host refuses stays unexpanded.
@@ -1131,7 +1131,10 @@ public sealed partial class FileDialogWindow(UIContext ui) : UIModule(ui)
                     FileNameEdit.Text = "";
                 }
 
-                _ = RtlHost.Files.SetCurrentDirectory($"{UI.Engine.StartupDirectory}Scenario\\Custom\\");
+                if (!RtlHost.Files.SetCurrentDirectory($"{UI.Engine.StartupDirectory}Scenario\\Custom\\"))
+                {
+                    FileNameEdit.Text = "";
+                }
                 string selectAMap = UI.Engine.TranslateResourceString(s_selectMapText);
                 UI.FileDialogWindow.TitleLabel.Text = selectAMap;
                 string select = UI.Engine.TranslateResourceString(s_selectText);
@@ -1604,13 +1607,34 @@ public sealed partial class FileDialogWindow(UIContext ui) : UIModule(ui)
         dialog._saveEvent = eventValue;
         dialog.Mode = 1;
         dialog.Window.Visible = true;
-        if (!IsEmpty(eventValue.Directory))
+        if (!IsEmpty(eventValue.Directory) && !OpenAskedFolder(eventValue.Directory))
         {
-            _ = RtlHost.Files.SetCurrentDirectory(eventValue.Directory);
+            dialog.SaveFileNameEdit.Text = "";
+            dialog.TitleLabel.Text = eventValue.Title;
+            dialog.FindFiles();
+            return;
         }
 
         dialog.SaveFileNameEdit.Text = eventValue.DefaultName;
         dialog.TitleLabel.Text = eventValue.Title;
         dialog.FindFiles();
+    }
+
+    // Save, EmailIn and EmailOut are created the first time a dialog asks for them. The name is
+    // offered only after that folder has opened.
+    internal static bool OpenAskedFolder(string directory)
+    {
+        if (IsPlayerFolder(directory) && !RtlHost.Files.DirectoryExists(directory))
+        {
+            _ = RtlHost.Files.CreateDirectory(directory);
+        }
+
+        return RtlHost.Files.SetCurrentDirectory(directory);
+    }
+
+    private static bool IsPlayerFolder(string directory)
+    {
+        string name = Path.GetFileName(directory.TrimEnd('\\', '/'));
+        return CompareText(name, "Save") == 0 || CompareText(name, "EmailIn") == 0 || CompareText(name, "EmailOut") == 0;
     }
 }

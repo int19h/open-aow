@@ -1,4 +1,5 @@
 using Aow.Platform;
+using Aow.Platform.Import;
 using Aow.Platform.Logging;
 using Aow.Rtl;
 using Aow.Rtl.Host;
@@ -41,13 +42,7 @@ internal static class GameStart
             }
 
             GateSwitches.Enter("Game", arguments: []);
-            if (ConfiguredPaths.MissingShippedContent(game) is { } missing)
-            {
-                HostLog.Error(loggerFactory.CreateLogger("OpenAoW"), text: missing);
-                ShowError($"The Age of Wonders game files are not here yet.\n\nCopy the contents of your installed game folder into:\n{game}\n\nThen start OpenAoW again.");
-                return;
-            }
-
+            PlayerFolders.EnsureTurnFolders(user, logger: loggerFactory.CreateLogger("OpenAoW"));
             _ = SDL_SetHint("SDL_ORIENTATIONS", "LandscapeLeft LandscapeRight");
             // Without this, Back ends the activity in the middle of a game.
             _ = SDL_SetHint("SDL_ANDROID_TRAP_BACK_BUTTON", "1");
@@ -58,6 +53,22 @@ internal static class GameStart
         }
         catch (Exception error)
         {
+            if (GameDataImporter.IsGameDataFailure(error))
+            {
+                try
+                {
+                    GameDataImporter.OfferAgain(game);
+                }
+                catch (Exception write) when (write is IOException or UnauthorizedAccessException)
+                {
+                    HostLog.HostError(loggerFactory.CreateLogger("OpenAoW"), error: write, location: "GameStart.OfferAgain");
+                }
+
+                HostLog.HostError(loggerFactory.CreateLogger("OpenAoW"), error: error, location: "GameStart.Run");
+                ShowError($"The Age of Wonders game files cannot be read.\n\n{error.Message}\n\nThe next start asks for the game again. Saved games stay in:\n{user}");
+                return;
+            }
+
             HostLog.HostError(loggerFactory.CreateLogger("OpenAoW"), error: error, location: "GameStart.Run");
             ShowError($"OpenAoW stopped.\n\n{error.Message}\n\nThe log is in:\n{user}");
         }

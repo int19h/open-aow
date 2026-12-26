@@ -69,6 +69,22 @@ internal static unsafe class Program
         }
         catch (Exception error)
         {
+            if (GameDataImporter.IsGameDataFailure(error))
+            {
+                try
+                {
+                    GameDataImporter.OfferAgain(gameRoot);
+                }
+                catch (Exception write) when (write is IOException or UnauthorizedAccessException)
+                {
+                    HostLog.HostError(logger, error: write, location: "Ios.OfferAgain");
+                }
+
+                HostLog.HostError(logger, error: error, location: "Ios.RunGame");
+                _ = SDL_ShowSimpleMessageBox(SDL.SDL_MessageBoxFlags.SDL_MESSAGEBOX_ERROR, title: "OpenAoW", message: $"The Age of Wonders game files cannot be read.\n\n{error.Message}\n\nThe next start asks for the game again. Saved games stay in:\n{playerDirectory}", window: null);
+                return 1;
+            }
+
             HostLog.HostError(logger, error: error, location: "Ios.RunGame");
             _ = SDL_ShowSimpleMessageBox(SDL.SDL_MessageBoxFlags.SDL_MESSAGEBOX_ERROR, title: "OpenAoW", message: $"OpenAoW stopped.\n\n{error.Message}", window: null);
             return 1;

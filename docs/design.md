@@ -463,7 +463,8 @@ by type or id:
   enters a rules class. The tactical map generator asks the structure for its map name.
 - Production orders and diplomatic proposals. A production item holds a `ProductionOrder` and a
   diplomatic action a `DiplomaticProposal`, open abstract records whose kinds carry the behavior
-  (`AoWE.ProductionOrders.cs`, `AoWE.DiplomaticProposals.cs`). A `Catalog` registry turns the id
+  (`src/Game/World/Structures/ProductionOrder.cs`, `src/Game/World/Structures/ProduceUnit.cs`,
+  `src/Game/Session/DiplomaticProposal.cs`, `src/Game/Session/DeclareWar.cs`). A `Catalog` registry turns the id
   stored in a save into the kind, and an id that no kind registered reads and writes back
   unchanged.
 
