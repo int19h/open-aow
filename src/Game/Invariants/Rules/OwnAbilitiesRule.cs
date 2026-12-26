@@ -8,8 +8,8 @@ namespace Aow.Game.Invariants.Rules;
 /// <summary>
 /// Each ability of an ability owner is the object that the game pack registers. An ability of another
 /// pack answers with the values of that pack. The rule reads the troops, the heroes and leaders outside
-/// of the unit registry, the items, and the resources and libraries of the pack. That is every ability of
-/// every owner, so it runs with the turn-end rules.
+/// of the unit registry, the items, the resources, and the system libraries and the player libraries.
+/// That is every ability of every owner, so it runs with the turn-end rules.
 /// </summary>
 public sealed class OwnAbilitiesRule : InvariantRule
 {
@@ -86,12 +86,15 @@ public sealed class OwnAbilitiesRule : InvariantRule
             }
         }
 
-        ItemCollection libraryItems = pack.ItemLibraries.SystemLibrary.Items;
-        for (int i = 0; i < libraryItems.Count; i++)
+        foreach (ItemLibrary library in ItemLibrariesOf(pack))
         {
-            if (libraryItems[i] is Item { IsDisposed: false } item)
+            ItemCollection libraryItems = library.Items;
+            for (int i = 0; i < libraryItems.Count; i++)
             {
-                yield return ("library-item", item.LibraryId, item, item);
+                if (libraryItems[i] is Item { IsDisposed: false } item)
+                {
+                    yield return ("library-item", item.LibraryId, item, item);
+                }
             }
         }
 
@@ -144,12 +147,44 @@ public sealed class OwnAbilitiesRule : InvariantRule
             yield return ("leader-setup", slot, player.LeaderSetup);
         }
 
-        HeroCollection libraryHeroes = pack.HeroLibraries.SystemLibrary.Heroes;
-        for (int i = 0; i < libraryHeroes.Count; i++)
+        foreach (HeroLibrary library in HeroLibrariesOf(pack))
         {
-            if (libraryHeroes[i] is Hero hero)
+            HeroCollection libraryHeroes = library.Heroes;
+            for (int i = 0; i < libraryHeroes.Count; i++)
             {
-                yield return ("library-hero", hero.LibraryId, hero);
+                if (libraryHeroes[i] is Hero hero)
+                {
+                    yield return ("library-hero", hero.LibraryId, hero);
+                }
+            }
+        }
+    }
+
+    // The system library is its own object until a load adds it as the first child. A later child is a player library.
+    private static IEnumerable<ItemLibrary> ItemLibrariesOf(GamePack pack)
+    {
+        ItemLibrary systemLibrary = pack.ItemLibraries.SystemLibrary;
+        yield return systemLibrary;
+        for (int i = 0; i < pack.ItemLibraries.GetCount(); i++)
+        {
+            ItemLibrary library = pack.ItemLibraries[i];
+            if (!ReferenceEquals(library, systemLibrary))
+            {
+                yield return library;
+            }
+        }
+    }
+
+    private static IEnumerable<HeroLibrary> HeroLibrariesOf(GamePack pack)
+    {
+        HeroLibrary systemLibrary = pack.HeroLibraries.SystemLibrary;
+        yield return systemLibrary;
+        for (int i = 0; i < pack.HeroLibraries.GetCount(); i++)
+        {
+            HeroLibrary library = pack.HeroLibraries[i];
+            if (!ReferenceEquals(library, systemLibrary))
+            {
+                yield return library;
             }
         }
     }

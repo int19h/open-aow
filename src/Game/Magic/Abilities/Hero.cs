@@ -94,11 +94,15 @@ public partial class Hero : Troop, IPlayerListObserver, IEditorDropTarget
     {
         get
         {
-            bool systemHero = Owner is HeroLibrary library
-                ? ReferenceEquals(library, GetEngine().GamePack.HeroLibraries.SystemLibrary)
+            HeroLibrary? ownerLibrary = Owner as HeroLibrary;
+            bool systemHero = ownerLibrary is not null
+                ? ReferenceEquals(ownerLibrary, GetEngine().GamePack.HeroLibraries.SystemLibrary)
                 : LibraryName is "" or "SystemLibrary";
-            string modId = Owner is HeroLibrary ownerLibrary ? ownerLibrary.LibraryName : LibraryName;
-            Hero? template = GetEngine().GamePack.HeroLibraries.FindHero(LibraryName, libraryId: LibraryId);
+            string modId = ownerLibrary is not null ? ownerLibrary.LibraryName : LibraryName;
+            // The hero that sits in a library is that library's template. Its stored LibraryName can name another library.
+            Hero? template = ownerLibrary is not null
+                ? this
+                : GetEngine().GamePack.HeroLibraries.FindHero(LibraryName, libraryId: LibraryId);
             return CatalogName.ForLibraryEntry(CatalogMaps.HeroLibrary, libraryId: LibraryId, systemLibrary: systemHero,
                 modId: modId, derivedName: CatalogName.ForLibraryHero(template ?? this));
         }

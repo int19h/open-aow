@@ -1134,8 +1134,6 @@ public partial class GameMap : OwningNode, IEngineAttachment
 
     public event EventHandler<MapChangedEventArgs>? ScannerIconsChanged;
 
-    private readonly int _scannerIconsChangedLockCount;
-
     public bool FogEnabled { get; protected set; }
     public bool ExplorationEnabled { get; set; }
 
@@ -1402,10 +1400,10 @@ public partial class GameMap : OwningNode, IEngineAttachment
         handlers?.Invoke(this, e: new MapChangedEventArgs(info));
     }
 
-    // AoWHSMap.PAS:500
+    // AoWHSMap.PAS:500. LockScannerIconsChangedEvent has no caller in the original, so the notify is not held back.
     public void NotifyScannerIconsChanged(in Rect R, int L)
     {
-        if (_scannerIconsChangedLockCount == 0 && ((HexSpriteMapStatuses.Activated | HexSpriteMapStatuses.Destroying) & Status) == HexSpriteMapStatuses.Activated)
+        if (((HexSpriteMapStatuses.Activated | HexSpriteMapStatuses.Destroying) & Status) == HexSpriteMapStatuses.Activated)
         {
             TriggerScannerIconsChangedEvent(R, L);
         }

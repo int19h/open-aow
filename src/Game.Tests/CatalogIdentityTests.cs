@@ -217,6 +217,94 @@ public sealed class CatalogIdentityTests
     }
 
     [Fact]
+    public void ALibraryResidentKeepsItsOwnKindWhenTheStoredLibraryNameNamesAnotherLibrary()
+    {
+        ItemLibraryManager itemManager = EngineFixture.Engine.GamePack.ItemLibraries;
+        using ItemLibrary relics = new(itemManager.Libraries) { Name = "FoldRelics" };
+        using ItemLibrary arms = new(itemManager.Libraries) { Name = "FoldArms" };
+        Item template = new(null)
+        {
+            Holder = EngineFixture.Engine,
+            LibraryName = "FoldArms",
+            LibraryId = 5,
+            OwnerName = "Moved template",
+            Name = "Moved template",
+        };
+        template.SetOwner(relics);
+        Item otherItem = new(null)
+        {
+            Holder = EngineFixture.Engine,
+            LibraryName = "FoldArms",
+            LibraryId = 5,
+            OwnerName = "Other arms",
+            Name = "Other arms",
+        };
+        otherItem.SetOwner(arms);
+        Item worldItem = new(null)
+        {
+            Holder = EngineFixture.Engine,
+            LibraryName = "FoldRelics",
+            LibraryId = 5,
+            OwnerName = "Stale copy",
+            Name = "Stale copy",
+        };
+
+        HeroLibraryManager heroManager = EngineFixture.Engine.GamePack.HeroLibraries;
+        OwningNode heroLibraries = (OwningNode)typeof(HeroLibraryManager).GetField("_libraries", bindingAttr: BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(heroManager)!;
+        using HeroLibrary heroRelics = new(heroLibraries) { Holder = EngineFixture.Engine, LibraryName = "FoldRelics" };
+        using HeroLibrary heroArms = new(heroLibraries) { Holder = EngineFixture.Engine, LibraryName = "FoldArms" };
+        Hero templateHero = new(null)
+        {
+            Holder = EngineFixture.Engine,
+            LibraryName = "FoldArms",
+            LibraryId = 5,
+            HeroName = "Moved hero",
+        };
+        templateHero.SetOwner(heroRelics);
+        Hero otherHero = new(null)
+        {
+            Holder = EngineFixture.Engine,
+            LibraryName = "FoldArms",
+            LibraryId = 5,
+            HeroName = "Other arms",
+        };
+        otherHero.SetOwner(heroArms);
+        Hero worldHero = new(null)
+        {
+            Holder = EngineFixture.Engine,
+            LibraryName = "FoldRelics",
+            LibraryId = 5,
+            HeroName = "Stale hero",
+        };
+        try
+        {
+            CatalogKey itemKey = new("FoldRelics", Name: "MovedTemplate.5");
+            Assert.Equal(5, template.LibraryId);
+            Assert.Equal(itemKey, template.KindKey);
+            Assert.Equal(itemKey, worldItem.KindKey);
+            Assert.Equal(new CatalogKey("FoldArms", Name: "OtherArms.5"), otherItem.KindKey);
+            Assert.Same(template, itemManager.FindItem(itemKey));
+
+            CatalogKey heroKey = new("FoldRelics", Name: "MovedHero.5");
+            Assert.Equal(5, templateHero.LibraryId);
+            Assert.Equal(heroKey, templateHero.LibraryKindKey);
+            Assert.Equal(heroKey, worldHero.LibraryKindKey);
+            Assert.Equal(new CatalogKey("FoldArms", Name: "OtherArms.5"), otherHero.LibraryKindKey);
+            Assert.Same(templateHero, heroManager.FindHero("FoldRelics", libraryId: 5));
+            Assert.Same(otherHero, heroManager.FindHero("FoldArms", libraryId: 5));
+        }
+        finally
+        {
+            worldItem.Dispose();
+            template.Dispose();
+            otherItem.Dispose();
+            worldHero.Dispose();
+            templateHero.Dispose();
+            otherHero.Dispose();
+        }
+    }
+
+    [Fact]
     public void UpdateFromLibraryUsesTheOriginalAddressWhenTheCatalogNameDiffers()
     {
         ItemLibraryManager manager = EngineFixture.Engine.GamePack.ItemLibraries;
