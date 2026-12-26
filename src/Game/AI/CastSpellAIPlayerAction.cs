@@ -21,7 +21,10 @@ public class CastSpellAIPlayerAction : AIPlayerAction, IAIPlayerActionClass
         _castSpellActions = new AICastSpellActionList(null) { Holder = CreationHolder() };
     }
 
-    private int _state;
+    private Step _step;
+
+    private bool IsDone { get; set; }
+
     private readonly List<int> _castingHeroes;
     private readonly List<int> _idleHeroes;
     private readonly List<int> _pendingHeroes;
@@ -34,7 +37,7 @@ public class CastSpellAIPlayerAction : AIPlayerAction, IAIPlayerActionClass
         Player player = Control.Player;
         if (player.PlayerIndex != PlayerId.Independent)
         {
-            _state = 0;
+            Enter(Step.CollectCastingHeroes);
             for (int i = 0, last = player.Heroes.GetCount() - 1; i <= last; i++)
             {
                 Hero hero = player.Heroes.GetHero(i);
@@ -54,12 +57,12 @@ public class CastSpellAIPlayerAction : AIPlayerAction, IAIPlayerActionClass
         Player player = Control.Player;
         if (player.PlayerIndex != PlayerId.Independent)
         {
-            while (_state != -1 && GetEngine().StrategicMap.AIExecutor.ProcessTimeLeft > 0 && !player.GetBusy())
+            while (!IsDone && GetEngine().StrategicMap.AIExecutor.ProcessTimeLeft > 0 && !player.GetBusy())
             {
                 ProcessStates();
             }
 
-            return _state != -1;
+            return !IsDone;
         }
         else
         {
@@ -94,22 +97,22 @@ public class CastSpellAIPlayerAction : AIPlayerAction, IAIPlayerActionClass
     {
         Hero? hero;
         bool done;
-        switch (_state)
+        switch (_step)
         {
-            case 0:
+            case Step.CollectCastingHeroes:
                 if (_castingHeroes.Count != 0)
                 {
                     _pendingHeroes.Clear();
                     _pendingHeroes.AddRange(_castingHeroes);
-                    _state += 1;
+                    Enter(Step.FinishCastingHeroes);
                 }
                 else
                 {
-                    _state = 2;
+                    Enter(Step.OfferNewCasts);
                 }
 
                 break;
-            case 1:
+            case Step.FinishCastingHeroes:
                 if (_pendingHeroes.Count != 0)
                 {
                     done = false;
@@ -134,26 +137,26 @@ public class CastSpellAIPlayerAction : AIPlayerAction, IAIPlayerActionClass
                 }
                 else
                 {
-                    _state += 1;
+                    Enter(Step.OfferNewCasts);
                 }
 
                 break;
-            case 2:
+            case Step.OfferNewCasts:
                 int castingHeroesMax = CastingHeroesMax();
                 if (_castingHeroes.Count < castingHeroesMax && _idleHeroes.Count != 0)
                 {
                     _pendingHeroes.Clear();
                     _pendingHeroes.AddRange(_idleHeroes);
                     _castSpellActions.Clear();
-                    _state += 1;
+                    Enter(Step.PrefetchIdleHeroes);
                 }
                 else
                 {
-                    _state = -1;
+                    MarkDone();
                 }
 
                 break;
-            case 3:
+            case Step.PrefetchIdleHeroes:
                 if (_pendingHeroes.Count != 0)
                 {
                     int heroId = _pendingHeroes[0];
@@ -167,11 +170,11 @@ public class CastSpellAIPlayerAction : AIPlayerAction, IAIPlayerActionClass
                 }
                 else
                 {
-                    _state += 1;
+                    Enter(Step.CastBestSpell);
                 }
 
                 break;
-            case 4:
+            case Step.CastBestSpell:
                 if (_castSpellActions.GetCount() != 0)
                 {
                     _castSpellActions.SortOnPriority();
@@ -214,11 +217,18 @@ public class CastSpellAIPlayerAction : AIPlayerAction, IAIPlayerActionClass
                         _castSpellActions.GetCastSpellActions(index).Dispose();
                     }
 
-                    _state = done ? 2 : -1;
+                    if (done)
+                    {
+                        Enter(Step.OfferNewCasts);
+                    }
+                    else
+                    {
+                        MarkDone();
+                    }
                 }
                 else
                 {
-                    _state = -1;
+                    MarkDone();
                 }
 
                 break;
@@ -230,4 +240,20 @@ public class CastSpellAIPlayerAction : AIPlayerAction, IAIPlayerActionClass
     // Spells.PAS:1559
     public static new int Priority => 23;
 
+    private void Enter(Step step)
+    {
+        _step = step;
+        IsDone = false;
+    }
+
+    private void MarkDone() => IsDone = true;
+
+    private enum Step
+    {
+        CollectCastingHeroes,
+        FinishCastingHeroes,
+        OfferNewCasts,
+        PrefetchIdleHeroes,
+        CastBestSpell,
+    }
 }

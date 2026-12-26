@@ -57,7 +57,7 @@ public sealed class SdlClock : IClock
 /// <summary>The deadline starts at the last completed frame. Slow frames never accumulate debt.</summary>
 public sealed class FramePacer(IClock clock, int frameRate = 30)
 {
-    private readonly int _frameTime = frameRate > 0 ? 1000 / frameRate : throw new ArgumentOutOfRangeException(nameof(frameRate));
+    private readonly int _frameTime = frameRate > 0 ? 1_000 / frameRate : throw new ArgumentOutOfRangeException(nameof(frameRate));
     private double _last = clock.ElapsedMilliseconds;
 
     public void Wait()

@@ -77,6 +77,12 @@ public sealed class ImageLibraryManager : Component
             }
         }
 
+        string directory = Files.CurrentDirectory;
+        if (!Files.SetCurrentDirectory(path))
+        {
+            return;
+        }
+
         DiskList.Clear();
         SearchPath = UpperCase(path);
         if (SearchPath[^1] != 92)
@@ -84,10 +90,11 @@ public sealed class ImageLibraryManager : Component
             SearchPath += "\\";
         }
 
-        string directory = Files.CurrentDirectory;
-        _ = Files.SetCurrentDirectory(path);
         SearchDirectory("");
-        _ = Files.SetCurrentDirectory(directory);
+        if (!Files.SetCurrentDirectory(directory))
+        {
+            SearchPath = UpperCase(Files.CurrentDirectory);
+        }
     }
 
     // ImageLib.pas:8331
@@ -140,12 +147,6 @@ public sealed class ImageLibraryManager : Component
             _ = OwnedList.ReleaseImageLibrary(fileName);
         }
     }
-
-    // ImageLib.pas:8361
-    public void SaveToStream(Stream stream) => OwnedList.SaveToStream(stream);
-
-    // ImageLib.pas:8366
-    public void LoadFromStream(Stream stream) => OwnedList.LoadFromStream(stream);
 
     public ImageLibraryManagerList DiskList { get; }
     public ImageLibraryManagerList OwnedList { get; }

@@ -51,10 +51,10 @@ public sealed partial class EmailGameSettingsDialog(UIContext ui) : UIModule(ui)
     // AoWEmailGameSettingsDlg.pas:100
     public void EmailAddressEdit1Change(Edit sender, int slot)
     {
-        int i = slot + PlayerScrollBar.Position;
-        if (i < EmailAddresses.Count)
+        int addressIndex = slot + PlayerScrollBar.Position;
+        if (addressIndex < EmailAddresses.Count)
         {
-            EmailAddresses[i] = sender.Text;
+            EmailAddresses[addressIndex] = sender.Text;
         }
     }
 
@@ -109,14 +109,14 @@ public sealed partial class EmailGameSettingsDialog(UIContext ui) : UIModule(ui)
     public void Player6PnlDrawBack(Panel sender, LockedSurface lockedSurface, int slot)
     {
         Panel panel = sender;
-        int i = slot + PlayerScrollBar.Position;
-        if (i < EmailAddresses.Count)
+        int addressIndex = slot + PlayerScrollBar.Position;
+        if (addressIndex < EmailAddresses.Count)
         {
-            object? objectValue = EmailAddresses.Objects[i];
-            RaceResource? r = UI.Engine.GamePack.RaceResources.GetRaceResource(ObjectToInt(objectValue));
-            _ = r.AddRef();
-            ImageDraw.Required(r.ImageLibrary, index: 38).Show(panel.AbsoluteLeft, panel.AbsoluteTop, lockedSurface);
-            _ = r.Release();
+            object? objectValue = EmailAddresses.Objects[addressIndex];
+            RaceResource? raceResource = UI.Engine.GamePack.RaceResources.GetRaceResource(ObjectToInt(objectValue));
+            _ = raceResource.AddRef();
+            ImageDraw.Required(raceResource.ImageLibrary, index: 38).Show(panel.AbsoluteLeft, panel.AbsoluteTop, lockedSurface);
+            _ = raceResource.Release();
         }
     }
 
@@ -166,15 +166,15 @@ public sealed partial class EmailGameSettingsDialog(UIContext ui) : UIModule(ui)
     // AoWEmailGameSettingsDlg.pas:199
     public bool SettingsComplete()
     {
-        int i = EmailAddresses.Count;
-        bool result = !IsEmpty(LocalEmailAddressEdit.Text) && !IsEmpty(EmailGameNameEdit.Text);
-        while (result && i != 0)
+        int addressIndex = EmailAddresses.Count;
+        bool fieldsFilled = !IsEmpty(LocalEmailAddressEdit.Text) && !IsEmpty(EmailGameNameEdit.Text);
+        while (fieldsFilled && addressIndex != 0)
         {
-            i -= 1;
-            result = !IsEmpty(EmailAddresses[i]);
+            addressIndex -= 1;
+            fieldsFilled = !IsEmpty(EmailAddresses[addressIndex]);
         }
 
-        return result;
+        return fieldsFilled;
     }
 
     // AoWEmailGameSettingsDlg.pas:211
@@ -193,12 +193,12 @@ public sealed partial class EmailGameSettingsDialog(UIContext ui) : UIModule(ui)
     {
         ResetSettings();
         _setupControl = control;
-        SetupControl c = _setupControl;
-        for (int i = 0, last = c.Settings.Count - 1; i <= last; i++)
+        SetupControl setupControl = _setupControl;
+        for (int i = 0, last = setupControl.Settings.Count - 1; i <= last; i++)
         {
-            if (c.Settings.GetSettings(i).Behavior.PlayerType == 0)
+            if (setupControl.Settings.GetSettings(i).Behavior.PlayerType == 0)
             {
-                PlayerSetupSettings? setting = c.Settings.GetSettings(i);
+                PlayerSetupSettings? setting = setupControl.Settings.GetSettings(i);
                 string localEmailAddress = UI.Engine.Registry.GetLocalEmailAddress();
                 _ = EmailAddresses.AddObject(localEmailAddress, item: IntToObject(setting.Race));
             }

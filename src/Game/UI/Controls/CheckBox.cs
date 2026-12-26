@@ -78,24 +78,24 @@ public sealed partial class CheckBox(Component? owner) : BaseButton(owner)
     }
 
     // AoWCheckBox.pas:105
-    public override void CheckMouseUp(MouseButton button, ShiftStates shift, int X, int Y)
+    public override void CheckMouseUp(MouseButton button, ShiftStates shift, int x, int y)
     {
         Handled = false;
         Lit = false;
-        if (X > Window.AbsoluteLeft + WinLeft - 1 && X < Window.AbsoluteLeft + WinLeft + WinWidth && Y > Window.AbsoluteTop + WinTop - 1 && Y < Window.AbsoluteTop + WinTop + WinHeight && Valid && Visible)
+        if (x > Window.AbsoluteLeft + WinLeft - 1 && x < Window.AbsoluteLeft + WinLeft + WinWidth && y > Window.AbsoluteTop + WinTop - 1 && y < Window.AbsoluteTop + WinTop + WinHeight && Valid && Visible)
         {
             Handled = true;
-            RaiseMouseUp(button, shift, X, Y);
+            RaiseMouseUp(button, shift, x, y);
         }
     }
 
     // AoWCheckBox.pas:119
-    public override void CheckMouseMove(ShiftStates shift, int X, int Y)
+    public override void CheckMouseMove(ShiftStates shift, int x, int y)
     {
-        base.CheckMouseMove(shift, X, Y);
+        base.CheckMouseMove(shift, x, y);
         Handled = false;
         bool oldLit = Lit;
-        if (X < Window.AbsoluteLeft + WinLeft || X > Window.AbsoluteLeft + WinLeft + WinWidth - 1 || Y < Window.AbsoluteTop + WinTop || Y > Window.AbsoluteTop + WinTop + WinHeight - 1)
+        if (x < Window.AbsoluteLeft + WinLeft || x > Window.AbsoluteLeft + WinLeft + WinWidth - 1 || y < Window.AbsoluteTop + WinTop || y > Window.AbsoluteTop + WinTop + WinHeight - 1)
         {
             Lit = false;
         }
@@ -104,7 +104,7 @@ public sealed partial class CheckBox(Component? owner) : BaseButton(owner)
             Handled = true;
             // The window or the panel that the box lies in passes the mouse on.
             Lit = !base.Checked && !OwnerComponent!.Handled;
-            RaiseMouseMove(shift, X, Y);
+            RaiseMouseMove(shift, x, y);
         }
 
         Redraw = Lit;

@@ -5,7 +5,7 @@ namespace Aow.Rtl.Tests;
 public sealed class Cp1252Tests
 {
     private static string HeldText(FormatArg argument) => argument is string text ? text : throw new InvalidOperationException("not the String case");
-    private static char HeldChar(FormatArg argument) => argument is char c ? c : throw new InvalidOperationException("not the Char case");
+    private static char HeldChar(FormatArg argument) => argument is char character ? character : throw new InvalidOperationException("not the Char case");
 
     private static char ExpectedChar(byte value) => value switch
     {
@@ -43,15 +43,15 @@ public sealed class Cp1252Tests
     public void EveryByteHasTheSpecifiedCharAndInverseAndCachedText()
     {
         HashSet<char> chars = [];
-        for (int b = 0; b < 256; b++)
+        for (int byteValue = 0; byteValue < 256; byteValue++)
         {
-            char c = Cp1252.Char((byte)b);
-            Assert.Equal(ExpectedChar((byte)b), c);
-            Assert.Equal(Cp1252.Text((byte)b), c.ToString());
-            Assert.True(chars.Add(c));
-            Assert.Equal((byte)b, Cp1252.Byte(c));
-            Assert.Equal(c.ToString(), Cp1252.Text((byte)b));
-            Assert.Same(Cp1252.Text((byte)b), Cp1252.Text((byte)b));
+            char character = Cp1252.Char((byte)byteValue);
+            Assert.Equal(ExpectedChar((byte)byteValue), character);
+            Assert.Equal(Cp1252.Text((byte)byteValue), character.ToString());
+            Assert.True(chars.Add(character));
+            Assert.Equal((byte)byteValue, Cp1252.Byte(character));
+            Assert.Equal(character.ToString(), Cp1252.Text((byte)byteValue));
+            Assert.Same(Cp1252.Text((byte)byteValue), Cp1252.Text((byte)byteValue));
         }
         Assert.Equal(256, chars.Count);
     }
@@ -59,10 +59,10 @@ public sealed class Cp1252Tests
     [Fact]
     public void EveryCharMapsToItsByteOrQuestionMark()
     {
-        Dictionary<char, byte> inverse = Enumerable.Range(0, count: 256).ToDictionary(i => ExpectedChar((byte)i), i => (byte)i);
-        for (int c = 0; c <= char.MaxValue; c++)
+        Dictionary<char, byte> inverse = Enumerable.Range(0, count: 256).ToDictionary(byteValue => ExpectedChar((byte)byteValue), byteValue => (byte)byteValue);
+        for (int characterCode = 0; characterCode <= char.MaxValue; characterCode++)
         {
-            Assert.Equal(inverse.GetValueOrDefault((char)c, (byte)63), Cp1252.Byte((char)c));
+            Assert.Equal(inverse.GetValueOrDefault((char)characterCode, (byte)63), Cp1252.Byte((char)characterCode));
         }
     }
 
@@ -70,11 +70,11 @@ public sealed class Cp1252Tests
     public void CompareUsesUnsignedBytesOverEveryPair()
     {
         using StringMode mode = new(false);
-        for (int a = 0; a < 256; a++)
+        for (int left = 0; left < 256; left++)
         {
-            for (int b = 0; b < 256; b++)
+            for (int right = 0; right < 256; right++)
             {
-                Assert.Equal(a - b, Cp1252.Compare(Cp1252.Text((byte)a), Cp1252.Text((byte)b)));
+                Assert.Equal(left - right, Cp1252.Compare(Cp1252.Text((byte)left), Cp1252.Text((byte)right)));
             }
         }
 
@@ -91,8 +91,8 @@ public sealed class Cp1252Tests
     public void DecodeEncodeRoundTripsRandomBuffersIncludingEmbeddedZeros()
     {
         using StringMode mode = new(false);
-        Random random = new(9501);
-        foreach (int length in new[] { 0, 1, 2, 3, 31, 256, 4096 })
+        Random random = new(9_501);
+        foreach (int length in new[] { 0, 1, 2, 3, 31, 256, 4_096 })
         {
             for (int run = 0; run < 32; run++)
             {
@@ -109,7 +109,7 @@ public sealed class Cp1252Tests
                 Assert.Equal(Cp1252.Decode(bytes), text);
             }
         }
-        byte[] all = [.. Enumerable.Range(0, count: 256).Select(i => (byte)i)];
+        byte[] all = [.. Enumerable.Range(0, count: 256).Select(byteValue => (byte)byteValue)];
         Assert.Equal(all, Cp1252.Encode(Cp1252.Decode(all)));
         Assert.Equal(new byte[] { 0, 128, 63, 63, 63 }, Cp1252.Encode("\0\u20ac\u0080\u2603\ud800"));
         Assert.Empty(Cp1252.Encode(null));
@@ -119,21 +119,21 @@ public sealed class Cp1252Tests
     [Fact]
     public void AnsiCaseTablesMatchEveryByte()
     {
-        string all = Cp1252.Decode(Enumerable.Range(0, count: 256).Select(i => (byte)i).ToArray());
+        string all = Cp1252.Decode(Enumerable.Range(0, count: 256).Select(byteValue => (byte)byteValue).ToArray());
         Assert.Equal(DelphiTextCompare.UpperCase(all), DelphiTextCompare.UpperCase(all));
         Assert.Equal(DelphiTextCompare.LowerCase(all), DelphiTextCompare.LowerCase(all));
         Assert.Equal(DelphiTextCompare.AnsiUpperCase(all), DelphiTextCompare.AnsiUpperCase(all));
         Assert.Equal(DelphiTextCompare.AnsiLowerCase(all), DelphiTextCompare.AnsiLowerCase(all));
-        for (int b = 0; b < 256; b++)
+        for (int byteValue = 0; byteValue < 256; byteValue++)
         {
-            string ansi = Cp1252.Text((byte)b);
-            string text = Cp1252.Text((byte)b);
+            string ansi = Cp1252.Text((byte)byteValue);
+            string text = Cp1252.Text((byte)byteValue);
             Assert.Equal(DelphiTextCompare.AnsiUpperCase(ansi), DelphiTextCompare.AnsiUpperCase(text));
             Assert.Equal(DelphiTextCompare.AnsiLowerCase(ansi), DelphiTextCompare.AnsiLowerCase(text));
             Assert.Equal(DelphiTextCompare.UpperCase(ansi), DelphiTextCompare.UpperCase(text));
             Assert.Equal(DelphiTextCompare.LowerCase(ansi), DelphiTextCompare.LowerCase(text));
-            Assert.Equal(Cp1252.Char(DelphiOrdinals.UpCase((byte)b)), DelphiOrdinals.UpCase(Cp1252.Char((byte)b)));
-            Assert.Equal(b, Cp1252.Byte(Cp1252.Char((byte)b)));
+            Assert.Equal(Cp1252.Char(DelphiOrdinals.UpCase((byte)byteValue)), DelphiOrdinals.UpCase(Cp1252.Char((byte)byteValue)));
+            Assert.Equal(byteValue, Cp1252.Byte(Cp1252.Char((byte)byteValue)));
         }
         Assert.Equal("\u00b5", DelphiTextCompare.AnsiUpperCase("\u00b5"));
     }
@@ -141,12 +141,12 @@ public sealed class Cp1252Tests
     [Fact]
     public void FormatPreservesEveryHighCharAsStringCharByteAndPChar()
     {
-        for (int b = 128; b < 256; b++)
+        for (int byteValue = 128; byteValue < 256; byteValue++)
         {
-            string text = Cp1252.Text((byte)b);
+            string text = Cp1252.Text((byte)byteValue);
             Assert.Equal(text, DelphiFormat.Format("%s", text));
             Assert.Equal(text, DelphiFormat.Format("%s", text[0]));
-            Assert.Equal(text, DelphiFormat.Format("%s", (byte)b));
+            Assert.Equal(text, DelphiFormat.Format("%s", (byte)byteValue));
             Assert.Equal(text, DelphiFormat.Format("%s", PCharStrings.FromPChar(Ptr<byte>.Unbox(text))));
             Assert.Equal($"[{text}\0{text}]", DelphiFormat.Format("[%s]", text + "\0" + text));
         }
@@ -161,9 +161,9 @@ public sealed class Cp1252Tests
     [Fact]
     public void OneEncoderMatchesTheFrozenMapForEveryCharAndEveryProducer()
     {
-        Dictionary<char, byte> inverse = Enumerable.Range(0, count: 256).ToDictionary(i => ExpectedChar((byte)i), i => (byte)i);
-        string text = new([.. Enumerable.Range(0, count: char.MaxValue + 1).Select(i => (char)i)]);
-        byte[] expected = [.. text.Select(c => inverse.GetValueOrDefault(c, (byte)63))];
+        Dictionary<char, byte> inverse = Enumerable.Range(0, count: 256).ToDictionary(byteValue => ExpectedChar((byte)byteValue), byteValue => (byte)byteValue);
+        string text = new([.. Enumerable.Range(0, count: char.MaxValue + 1).Select(characterCode => (char)characterCode)]);
+        byte[] expected = [.. text.Select(character => inverse.GetValueOrDefault(character, (byte)63))];
         string normalized = new([.. expected.Select(ExpectedChar)]);
         Assert.Equal(expected, Cp1252.Encode(text));
         Assert.Equal(expected, Cp1252.Encode(HeldText(text)));
@@ -173,25 +173,25 @@ public sealed class Cp1252Tests
         // A host string keeps its chars through Format and meets the table at Encode and Byte.
         Assert.Equal(text, DelphiFormat.Format("%s", text));
         int changed = 0;
-        for (int i = 0; i <= char.MaxValue; i++)
+        for (int characterCode = 0; characterCode <= char.MaxValue; characterCode++)
         {
-            char c = (char)i;
-            string single = c.ToString();
-            Assert.Equal(inverse.ContainsKey(c), actual: Cp1252.IsMapped(c));
-            Assert.Equal(expected[i], Cp1252.Byte(c));
-            Assert.Equal(expected[i], Cp1252.Encode(single)[0]);
-            Assert.Equal(expected[i], Cp1252.Byte(HeldChar(c)));
-            Assert.Equal(expected[i], Cp1252.Byte(HeldText(single)[0]));
-            Assert.Equal(single, DelphiFormat.Format("%s", c));
-            Assert.Equal(normalized[i].ToString(), Cp1252.Normalize(single));
+            char character = (char)characterCode;
+            string single = character.ToString();
+            Assert.Equal(inverse.ContainsKey(character), actual: Cp1252.IsMapped(character));
+            Assert.Equal(expected[characterCode], Cp1252.Byte(character));
+            Assert.Equal(expected[characterCode], Cp1252.Encode(single)[0]);
+            Assert.Equal(expected[characterCode], Cp1252.Byte(HeldChar(character)));
+            Assert.Equal(expected[characterCode], Cp1252.Byte(HeldText(single)[0]));
+            Assert.Equal(single, DelphiFormat.Format("%s", character));
+            Assert.Equal(normalized[characterCode].ToString(), Cp1252.Normalize(single));
 
             // The old shim accepted Latin-1 C1 escapes before consulting its CP1252 table.
-            byte oldShim = c <= 255 ? (byte)c : inverse.GetValueOrDefault(c, (byte)63);
-            bool correctedC1 = c is >= '\u0080' and <= '\u009f' && !inverse.ContainsKey(c);
-            Assert.Equal(correctedC1, actual: oldShim != expected[i]);
-            if (correctedC1)
+            byte oldShim = character <= 255 ? (byte)character : inverse.GetValueOrDefault(character, (byte)63);
+            bool correctedControl = character is >= '\u0080' and <= '\u009f' && !inverse.ContainsKey(character);
+            Assert.Equal(correctedControl, actual: oldShim != expected[characterCode]);
+            if (correctedControl)
             {
-                Assert.Equal((byte)63, expected[i]);
+                Assert.Equal((byte)63, expected[characterCode]);
                 changed++;
             }
         }
@@ -207,12 +207,12 @@ public sealed class Cp1252Tests
             (DelphiTextCompare.CompareText, DelphiTextCompare.CompareText), (DelphiTextCompare.AnsiCompareStr, DelphiTextCompare.AnsiCompareStr),
             (DelphiTextCompare.AnsiCompareText, DelphiTextCompare.AnsiCompareText) })
         {
-            for (int a = 0; a < 256; a++)
+            for (int left = 0; left < 256; left++)
             {
-                for (int b = 0; b < 256; b++)
+                for (int right = 0; right < 256; right++)
                 {
-                    Assert.Equal(byteCompare(Cp1252.Text((byte)a), Cp1252.Text((byte)b)),
-                        textCompare(ExpectedChar((byte)a).ToString(), ExpectedChar((byte)b).ToString()));
+                    Assert.Equal(byteCompare(Cp1252.Text((byte)left), Cp1252.Text((byte)right)),
+                        textCompare(ExpectedChar((byte)left).ToString(), ExpectedChar((byte)right).ToString()));
                 }
             }
         }
@@ -221,16 +221,16 @@ public sealed class Cp1252Tests
     [Fact]
     public void UnmappedCharsKeepTheirCaseAndOrderAfterEveryMappedChar()
     {
-        HashSet<char> mapped = [.. Enumerable.Range(0, count: 256).Select(i => ExpectedChar((byte)i))];
-        for (int i = 0; i <= char.MaxValue; i++)
+        HashSet<char> mapped = [.. Enumerable.Range(0, count: 256).Select(byteValue => ExpectedChar((byte)byteValue))];
+        for (int characterCode = 0; characterCode <= char.MaxValue; characterCode++)
         {
-            char c = (char)i;
-            if (mapped.Contains(c))
+            char character = (char)characterCode;
+            if (mapped.Contains(character))
             {
                 continue;
             }
 
-            string text = c.ToString();
+            string text = character.ToString();
             Assert.Equal(text, DelphiTextCompare.UpperCase(text));
             Assert.Equal(text, DelphiTextCompare.LowerCase(text));
             Assert.Equal(text, DelphiTextCompare.AnsiUpperCase(text));
@@ -238,54 +238,54 @@ public sealed class Cp1252Tests
             foreach (Func<string?, string?, int> compare in new Func<string?, string?, int>[] {
                 Cp1252.Compare, DelphiTextCompare.CompareStr, DelphiTextCompare.CompareText, DelphiTextCompare.AnsiCompareStr, DelphiTextCompare.AnsiCompareText })
             {
-                Assert.Equal(256 + c - 255, compare(text, "\u00ff"));
-                Assert.Equal(255 - 256 - c, compare("\u00ff", text));
+                Assert.Equal(256 + character - 255, compare(text, "\u00ff"));
+                Assert.Equal(255 - 256 - character, compare("\u00ff", text));
                 Assert.Equal(0, compare(text, text));
-                if (i < char.MaxValue && !mapped.Contains((char)(i + 1)))
+                if (characterCode < char.MaxValue && !mapped.Contains((char)(characterCode + 1)))
                 {
-                    Assert.Equal(-1, compare(text, ((char)(i + 1)).ToString()));
+                    Assert.Equal(-1, compare(text, ((char)(characterCode + 1)).ToString()));
                 }
             }
         }
-        foreach (char c in mapped)
+        foreach (char character in mapped)
         {
-            Assert.True(Cp1252.Compare(c.ToString(), "\u0080") < 0);
+            Assert.True(Cp1252.Compare(character.ToString(), "\u0080") < 0);
         }
     }
 
     [Fact]
     public void CompareAndComparerGiveAnInjectiveTotalOrderOutsideTheImage()
     {
-        Random random = new(95102);
-        string Next() => new([.. Enumerable.Range(0, count: random.Next(9)).Select(_ => (char)random.Next(65536))]);
-        Dictionary<char, int> inverse = Enumerable.Range(0, count: 256).ToDictionary(i => ExpectedChar((byte)i), i => i);
-        int Key(char c) => inverse.GetValueOrDefault(c, 256 + c);
-        int Expected(string a, string b)
+        Random random = new(95_102);
+        string Next() => new([.. Enumerable.Range(0, count: random.Next(9)).Select(_ => (char)random.Next(65_536))]);
+        Dictionary<char, int> inverse = Enumerable.Range(0, count: 256).ToDictionary(byteValue => ExpectedChar((byte)byteValue), byteValue => byteValue);
+        int Key(char character) => inverse.GetValueOrDefault(character, 256 + character);
+        int Expected(string left, string right)
         {
-            for (int i = 0; i < Math.Min(a.Length, b.Length); i++)
+            for (int i = 0; i < Math.Min(left.Length, right.Length); i++)
             {
-                int difference = Key(a[i]) - Key(b[i]);
+                int difference = Key(left[i]) - Key(right[i]);
                 if (difference != 0)
                 {
                     return difference;
                 }
             }
-            return a.Length - b.Length;
+            return left.Length - right.Length;
         }
-        for (int run = 0; run < 4096; run++)
+        for (int run = 0; run < 4_096; run++)
         {
-            string a = Next();
-            string b = run % 3 == 0 ? new string(a.ToCharArray()) : run % 3 == 1 ? a + Next() : Next();
-            string c = Next();
-            int order = Cp1252.Compare(a, b);
-            Assert.Equal(Expected(a, b), order);
-            Assert.Equal(a == b, actual: order == 0);
-            Assert.Equal(order, DelphiTextCompare.CompareStr(a, b));
-            Assert.Equal(order, Cp1252.Comparer.Compare(a, b));
-            Assert.Equal(-order, Cp1252.Compare(b, a));
-            if (order <= 0 && Cp1252.Compare(b, c) <= 0)
+            string left = Next();
+            string right = run % 3 == 0 ? new string(left.ToCharArray()) : run % 3 == 1 ? left + Next() : Next();
+            string third = Next();
+            int order = Cp1252.Compare(left, right);
+            Assert.Equal(Expected(left, right), order);
+            Assert.Equal(left == right, actual: order == 0);
+            Assert.Equal(order, DelphiTextCompare.CompareStr(left, right));
+            Assert.Equal(order, Cp1252.Comparer.Compare(left, right));
+            Assert.Equal(-order, Cp1252.Compare(right, left));
+            if (order <= 0 && Cp1252.Compare(right, third) <= 0)
             {
-                Assert.True(Cp1252.Compare(a, c) <= 0);
+                Assert.True(Cp1252.Compare(left, third) <= 0);
             }
         }
         string[] values = ["\u0080", "?", "\u20ac", "\u00ff", "\u2603", "\u0081", "\ud800", "\0"];

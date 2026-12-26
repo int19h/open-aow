@@ -286,7 +286,7 @@ internal sealed class BitArrayCodec(string countName) : PropertyCodec
         byte[] bytes = new byte[length];
         foreach (int index in indices)
         {
-            bytes[index >> 3] |= (byte)(1 << (index & 7));
+            bytes[index >> 3] |= (byte)(1 << (index & 0b111));
         }
 
         return bytes;
@@ -312,11 +312,11 @@ internal sealed class BitArrayCodec(string countName) : PropertyCodec
     {
         int storedBits = bytes.Length * 8;
         List<int> indices = [];
-        for (int i = 0; i < storedBits; i++)
+        for (int bitIndex = 0; bitIndex < storedBits; bitIndex++)
         {
-            if ((bytes[i >> 3] & (1 << (i & 7))) != 0)
+            if ((bytes[bitIndex >> 3] & (1 << (bitIndex & 0b111))) != 0)
             {
-                indices.Add(i);
+                indices.Add(bitIndex);
             }
         }
 
@@ -333,31 +333,31 @@ internal sealed class BitArrayCodec(string countName) : PropertyCodec
 
         int[] indices = new int[array.Items.Count];
         int previous = -1;
-        for (int i = 0; i < array.Items.Count; i++)
+        for (int itemIndex = 0; itemIndex < array.Items.Count; itemIndex++)
         {
-            if (array.Items[i] is not JsonInteger number)
+            if (array.Items[itemIndex] is not JsonInteger number)
             {
-                throw context.Fail(Codes.Type, message: $"{name} is an integer.", at: array.Items[i], path: path.Item(i), value: array.Items[i].KindName);
+                throw context.Fail(Codes.Type, message: $"{name} is an integer.", at: array.Items[itemIndex], path: path.Item(itemIndex), value: array.Items[itemIndex].KindName);
             }
 
             if (number.Value < 0 || number.Value >= limit)
             {
-                throw context.Fail(Codes.Range, message: $"{name} is outside its storage range.", at: array.Items[i], path: path.Item(i), value: Text(number.Value), constraint: $"0 to {limit - 1}");
+                throw context.Fail(Codes.Range, message: $"{name} is outside its storage range.", at: array.Items[itemIndex], path: path.Item(itemIndex), value: Text(number.Value), constraint: $"0 to {limit - 1}");
             }
 
             int index = (int)number.Value;
             if (index == previous)
             {
-                throw context.Fail(Codes.Duplicate, message: $"{name} lists bit {index} twice.", at: array.Items[i], path: path.Item(i));
+                throw context.Fail(Codes.Duplicate, message: $"{name} lists bit {index} twice.", at: array.Items[itemIndex], path: path.Item(itemIndex));
             }
 
             if (index < previous)
             {
-                throw context.Fail(Codes.Range, message: $"{name} lists bits out of order.", at: array.Items[i], path: path.Item(i), value: Text(index));
+                throw context.Fail(Codes.Range, message: $"{name} lists bits out of order.", at: array.Items[itemIndex], path: path.Item(itemIndex), value: Text(index));
             }
 
             previous = index;
-            indices[i] = index;
+            indices[itemIndex] = index;
         }
         return indices;
     }

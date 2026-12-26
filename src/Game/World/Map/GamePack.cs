@@ -299,13 +299,27 @@ public class GamePack : EngineNode, IChildList<GamePackChild>
 
     private bool LoadResource(IPersister persister, string member, EngineObject resource, string fileName, string classTable = "game")
     {
-        if (!persister.Has(member))
+        if (persister.Has(member))
         {
-            return GetEngine().ReadFromFileCrc(fileName, objectValue: resource, progress: null, classTable: classTable);
+            InlineResource(persister, member: member, resource: resource);
+            return true;
         }
 
-        InlineResource(persister, member: member, resource: resource);
-        return true;
+        try
+        {
+            if (GetEngine().ReadFromFileCrc(fileName, objectValue: resource, progress: null, classTable: classTable))
+            {
+                return true;
+            }
+
+            GameReadFailures.Note(fileName, reason: "The file is missing, cut or its checksum does not match.");
+            return false;
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException)
+        {
+            GameReadFailures.Note(fileName, reason: error.Message);
+            return false;
+        }
     }
 
     private void SaveResource(IPersister persister, string member, EngineObject resource, string fileName, string classTable = "game")

@@ -32,8 +32,8 @@ public sealed partial class SynchronizeDialog(UIContext ui) : UIModule(ui)
         PlayerSetupSettings? settings = GetPlayerSetup();
         if (settings is not null)
         {
-            Rect r = new(Window.WinLeft + 188, Window.WinTop + 40, Window.WinLeft + 188 + 103, Window.WinTop + 40 + 128);
-            settings.Leader.ShowFace(r, lockedSurface: surface);
+            Rect faceRectangle = new(Window.WinLeft + 188, Window.WinTop + 40, Window.WinLeft + 188 + 103, Window.WinTop + 40 + 128);
+            settings.Leader.ShowFace(faceRectangle, lockedSurface: surface);
         }
     }
 
@@ -45,10 +45,10 @@ public sealed partial class SynchronizeDialog(UIContext ui) : UIModule(ui)
         {
             if (!UI.SetupEvents.SetupControl.Settings.CustomizeLeaders)
             {
-                int i = UI.SetupEvents.SetupControl.Settings.RemotePlayers.IndexOfRemoteId(UI.SetupEvents.SetupControl.RemotePlayer.RemoteId);
-                if (i != -1)
+                int remotePlayerIndex = UI.SetupEvents.SetupControl.Settings.RemotePlayers.IndexOfRemoteId(UI.SetupEvents.SetupControl.RemotePlayer.RemoteId);
+                if (remotePlayerIndex != -1)
                 {
-                    RemotePlayer player = UI.SetupEvents.SetupControl.Settings.RemotePlayers.GetPlayers(i);
+                    RemotePlayer player = UI.SetupEvents.SetupControl.Settings.RemotePlayers.GetPlayers(remotePlayerIndex);
                     PlayerNameLabel.Text = player.Name;
                 }
                 else
@@ -63,14 +63,14 @@ public sealed partial class SynchronizeDialog(UIContext ui) : UIModule(ui)
 
             string raceNamesPlural = UI.Engine.TranslateResourceString(GameTables.RaceNamesPluralTexts[settings.Race]);
             PlayerRaceLabel.Text = raceNamesPlural;
-            int day2 = UI.Engine.StrategicMap.Day;
-            if (day2 == 0)
+            int dayNumber = UI.Engine.StrategicMap.Day;
+            if (dayNumber == 0)
             {
-                day2 = 1;
+                dayNumber = 1;
             }
 
             string day = UI.Engine.TranslateResourceString(GameText.DayText);
-            TurnLabel.Text = $"{day} {day2.ToString(CultureInfo.InvariantCulture)}";
+            TurnLabel.Text = $"{day} {dayNumber.ToString(CultureInfo.InvariantCulture)}";
             LeftShield.CurrentImage = settings.Race + 26;
             RightShield.CurrentImage = settings.Race + 26;
         }

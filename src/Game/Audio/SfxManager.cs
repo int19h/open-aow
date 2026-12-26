@@ -45,6 +45,12 @@ public sealed class SfxManager(Component? owner) : Component(owner)
             }
         }
 
+        string oldDirectory = Files.CurrentDirectory;
+        if (!Files.SetCurrentDirectory(path))
+        {
+            return;
+        }
+
         Sfx.Clear();
         SearchPath = UpperCase(path);
         if (SearchPath[^1] != 92)
@@ -52,11 +58,11 @@ public sealed class SfxManager(Component? owner) : Component(owner)
             SearchPath += "\\";
         }
 
-        string oldDirectory = Files.CurrentDirectory;
-        _ = Files.SetCurrentDirectory(path);
         Search("");
-        _ = Files.SetCurrentDirectory(oldDirectory);
-        SearchPath = UpperCase(Files.ExtractRelativePath(AudioHost.BaseSoundEnginePath, destination: SearchPath));
+        if (Files.SetCurrentDirectory(oldDirectory))
+        {
+            SearchPath = UpperCase(Files.ExtractRelativePath(AudioHost.BaseSoundEnginePath, destination: SearchPath));
+        }
     }
 
     [Published]

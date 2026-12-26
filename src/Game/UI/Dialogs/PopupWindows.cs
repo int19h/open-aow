@@ -221,79 +221,79 @@ public sealed partial class PopupWindows(UIContext ui) : UIModule(ui)
         dialog.RightPageMemo.Items.Clear();
         if (dialog.UI.Engine.StrategicMap.VictoryCondition == StrategicMapVictoryCondition.None)
         {
-            string text2 = dialog.UI.Engine.TranslateResourceString(s_conquerMapText);
-            string s = dialog.UI.Engine.TranslateResourceString(s_objectiveFormat);
-            FormatArg value = (FormatArg)text2;
-            string text3 = AbilityRules.Format(s, arguments: new ReadOnlySpan<FormatArg>(ref value));
-            _ = dialog.RightPageMemo.Items.Add(text3);
+            string conquerMapText = dialog.UI.Engine.TranslateResourceString(s_conquerMapText);
+            string objectiveFormat = dialog.UI.Engine.TranslateResourceString(s_objectiveFormat);
+            FormatArg objectiveArgument = (FormatArg)conquerMapText;
+            string objectiveLine = AbilityRules.Format(objectiveFormat, arguments: new ReadOnlySpan<FormatArg>(ref objectiveArgument));
+            _ = dialog.RightPageMemo.Items.Add(objectiveLine);
         }
         else
         {
-            string text4 = dialog.UI.Engine.TranslateResourceString(s_victoryConditionTexts[(int)dialog.UI.Engine.StrategicMap.VictoryCondition]);
-            string s2 = dialog.UI.Engine.TranslateResourceString(s_objectiveFormat);
-            FormatArg value2 = (FormatArg)text4;
-            string text5 = AbilityRules.Format(s2, arguments: new ReadOnlySpan<FormatArg>(ref value2));
-            _ = dialog.RightPageMemo.Items.Add(text5);
+            string victoryConditionText = dialog.UI.Engine.TranslateResourceString(s_victoryConditionTexts[(int)dialog.UI.Engine.StrategicMap.VictoryCondition]);
+            string objectiveFormat = dialog.UI.Engine.TranslateResourceString(s_objectiveFormat);
+            FormatArg objectiveArgument = (FormatArg)victoryConditionText;
+            string objectiveLine = AbilityRules.Format(objectiveFormat, arguments: new ReadOnlySpan<FormatArg>(ref objectiveArgument));
+            _ = dialog.RightPageMemo.Items.Add(objectiveLine);
         }
         if (dialog.UI.Engine.StrategicMap.DayLimit > 0)
         {
-            string s3 = dialog.UI.Engine.TranslateResourceString(s_dayLimitFormat);
-            FormatArg value3 = (FormatArg)dialog.UI.Engine.StrategicMap.DayLimit.ToString(CultureInfo.InvariantCulture);
-            string text6 = AbilityRules.Format(s3, arguments: new ReadOnlySpan<FormatArg>(ref value3));
-            _ = dialog.RightPageMemo.Items.Add(text6);
+            string dayLimitFormat = dialog.UI.Engine.TranslateResourceString(s_dayLimitFormat);
+            FormatArg dayLimitArgument = (FormatArg)dialog.UI.Engine.StrategicMap.DayLimit.ToString(CultureInfo.InvariantCulture);
+            string dayLimitLine = AbilityRules.Format(dayLimitFormat, arguments: new ReadOnlySpan<FormatArg>(ref dayLimitArgument));
+            _ = dialog.RightPageMemo.Items.Add(dayLimitLine);
         }
         if (dialog.UI.Engine.StrategicMap.AlliedVictory)
         {
-            string text7 = dialog.UI.Engine.TranslateResourceString(s_enabledText);
-            string s4 = dialog.UI.Engine.TranslateResourceString(s_alliedVictoryFormat);
-            FormatArg value4 = (FormatArg)text7;
-            string text8 = AbilityRules.Format(s4, arguments: new ReadOnlySpan<FormatArg>(ref value4));
-            _ = dialog.RightPageMemo.Items.Add(text8);
+            string enabledText = dialog.UI.Engine.TranslateResourceString(s_enabledText);
+            string alliedVictoryFormat = dialog.UI.Engine.TranslateResourceString(s_alliedVictoryFormat);
+            FormatArg enabledArgument = (FormatArg)enabledText;
+            string alliedLine = AbilityRules.Format(alliedVictoryFormat, arguments: new ReadOnlySpan<FormatArg>(ref enabledArgument));
+            _ = dialog.RightPageMemo.Items.Add(alliedLine);
         }
         else
         {
-            string text9 = dialog.UI.Engine.TranslateResourceString(s_disabledText);
-            string s5 = dialog.UI.Engine.TranslateResourceString(s_alliedVictoryFormat);
-            FormatArg value5 = (FormatArg)text9;
-            string text10 = AbilityRules.Format(s5, arguments: new ReadOnlySpan<FormatArg>(ref value5));
-            _ = dialog.RightPageMemo.Items.Add(text10);
+            string disabledText = dialog.UI.Engine.TranslateResourceString(s_disabledText);
+            string alliedVictoryFormat = dialog.UI.Engine.TranslateResourceString(s_alliedVictoryFormat);
+            FormatArg disabledArgument = (FormatArg)disabledText;
+            string alliedLine = AbilityRules.Format(alliedVictoryFormat, arguments: new ReadOnlySpan<FormatArg>(ref disabledArgument));
+            _ = dialog.RightPageMemo.Items.Add(alliedLine);
         }
         int count = dialog.UI.Engine.StrategicMap.Players.GetCount();
-        string s6 = dialog.UI.Engine.TranslateResourceString(s_playersOnMapFormat);
-        FormatArg value6 = (FormatArg)(count - 1).ToString(CultureInfo.InvariantCulture);
-        string text11 = AbilityRules.Format(s6, arguments: new ReadOnlySpan<FormatArg>(ref value6));
-        _ = dialog.RightPageMemo.Items.Add(text11);
-        string s7 = dialog.UI.Engine.TranslateResourceString(s_maximumSphereLevelFormat);
-        FormatArg value7 = (FormatArg)dialog.UI.Engine.StrategicMap.SphereCount.ToString(CultureInfo.InvariantCulture);
-        string text12 = AbilityRules.Format(s7, arguments: new ReadOnlySpan<FormatArg>(ref value7));
-        _ = dialog.RightPageMemo.Items.Add(text12);
-        string s8 = dialog.UI.Engine.TranslateResourceString(s_maximumPlayerHeroesFormat);
-        FormatArg value8 = (FormatArg)dialog.UI.Engine.StrategicMap.HeroCountMax.ToString(CultureInfo.InvariantCulture);
-        string text13 = AbilityRules.Format(s8, arguments: new ReadOnlySpan<FormatArg>(ref value8));
-        _ = dialog.RightPageMemo.Items.Add(text13);
+        string playersOnMapFormat = dialog.UI.Engine.TranslateResourceString(s_playersOnMapFormat);
+        FormatArg playerCountArgument = (FormatArg)(count - 1).ToString(CultureInfo.InvariantCulture);
+        string playersOnMapLine = AbilityRules.Format(playersOnMapFormat, arguments: new ReadOnlySpan<FormatArg>(ref playerCountArgument));
+        _ = dialog.RightPageMemo.Items.Add(playersOnMapLine);
+        string maximumSphereFormat = dialog.UI.Engine.TranslateResourceString(s_maximumSphereLevelFormat);
+        FormatArg sphereCountArgument = (FormatArg)dialog.UI.Engine.StrategicMap.SphereCount.ToString(CultureInfo.InvariantCulture);
+        string sphereLevelLine = AbilityRules.Format(maximumSphereFormat, arguments: new ReadOnlySpan<FormatArg>(ref sphereCountArgument));
+        _ = dialog.RightPageMemo.Items.Add(sphereLevelLine);
+        string maximumHeroesFormat = dialog.UI.Engine.TranslateResourceString(s_maximumPlayerHeroesFormat);
+        FormatArg heroCountArgument = (FormatArg)dialog.UI.Engine.StrategicMap.HeroCountMax.ToString(CultureInfo.InvariantCulture);
+        string heroesLine = AbilityRules.Format(maximumHeroesFormat, arguments: new ReadOnlySpan<FormatArg>(ref heroCountArgument));
+        _ = dialog.RightPageMemo.Items.Add(heroesLine);
         StrategicMap strategicMap = dialog.UI.Engine.StrategicMap;
         if (strategicMap.ConnectionType == PlayerConnectionType.Local && strategicMap.RequestCombatType)
         {
-            string text14 = dialog.UI.Engine.TranslateResourceString(s_playerConnectionTypeTexts[(int)strategicMap.ConnectionType]);
-            string text15 = dialog.UI.Engine.TranslateResourceString(s_hotSeatText);
-            string s9 = dialog.UI.Engine.TranslateResourceString(s_gameTypeFormat);
-            FormatArg value9 = (FormatArg)(text14 + "/" + text15);
-            string text16 = AbilityRules.Format(s9, arguments: new ReadOnlySpan<FormatArg>(ref value9));
-            _ = dialog.RightPageMemo.Items.Add(text16);
+            string connectionTypeText = dialog.UI.Engine.TranslateResourceString(s_playerConnectionTypeTexts[(int)strategicMap.ConnectionType]);
+            string hotSeatText = dialog.UI.Engine.TranslateResourceString(s_hotSeatText);
+            string gameTypeFormat = dialog.UI.Engine.TranslateResourceString(s_gameTypeFormat);
+            FormatArg gameTypeArgument = (FormatArg)(connectionTypeText + "/" + hotSeatText);
+            string gameTypeLine = AbilityRules.Format(gameTypeFormat, arguments: new ReadOnlySpan<FormatArg>(ref gameTypeArgument));
+            _ = dialog.RightPageMemo.Items.Add(gameTypeLine);
         }
         else
         {
-            string text17 = dialog.UI.Engine.TranslateResourceString(s_playerConnectionTypeTexts[(int)dialog.UI.Engine.StrategicMap.ConnectionType]);
-            string s10 = dialog.UI.Engine.TranslateResourceString(s_gameTypeFormat);
-            FormatArg value10 = (FormatArg)text17;
-            string text18 = AbilityRules.Format(s10, arguments: new ReadOnlySpan<FormatArg>(ref value10));
-            _ = dialog.RightPageMemo.Items.Add(text18);
+            string connectionTypeText = dialog.UI.Engine.TranslateResourceString(s_playerConnectionTypeTexts[(int)dialog.UI.Engine.StrategicMap.ConnectionType]);
+            string gameTypeFormat = dialog.UI.Engine.TranslateResourceString(s_gameTypeFormat);
+            FormatArg gameTypeArgument = (FormatArg)connectionTypeText;
+            string gameTypeLine = AbilityRules.Format(gameTypeFormat, arguments: new ReadOnlySpan<FormatArg>(ref gameTypeArgument));
+            _ = dialog.RightPageMemo.Items.Add(gameTypeLine);
         }
-        string text19 = dialog.UI.Engine.TranslateResourceString(GameText.PlayModeTexts[(int)dialog.UI.Engine.StrategicMap.PlayMode]);
-        string s11 = dialog.UI.Engine.TranslateResourceString(s_turnModeFormat);
-        FormatArg value11 = (FormatArg)text19;
-        string text20 = AbilityRules.Format(s11, arguments: new ReadOnlySpan<FormatArg>(ref value11));
-        _ = dialog.RightPageMemo.Items.Add(text20);
+        string playModeText = dialog.UI.Engine.TranslateResourceString(GameText.PlayModeTexts[(int)dialog.UI.Engine.StrategicMap.PlayMode]);
+        string turnModeFormat = dialog.UI.Engine.TranslateResourceString(s_turnModeFormat);
+        FormatArg playModeArgument = (FormatArg)playModeText;
+        string turnModeLine = AbilityRules.Format(turnModeFormat, arguments: new ReadOnlySpan<FormatArg>(ref playModeArgument));
+        _ = dialog.RightPageMemo.Items.Add(turnModeLine);
         dialog.LeftPagePicture.Visible = false;
         dialog.RightPagePicture.Visible = false;
         dialog.LeftPageMemo.Visible = true;

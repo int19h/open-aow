@@ -1,4 +1,5 @@
 using Aow.Platform;
+using Aow.Platform.Import;
 using Aow.Platform.Logging;
 using Aow.Rtl;
 using Aow.Rtl.Host;
@@ -14,40 +15,48 @@ namespace Aow.Mobile;
 /// </summary>
 internal static class GameStart
 {
-    public static void Run(string root, int scale)
+    public static bool Run(string root, int scale)
     {
         string game = GameFolders.Game(root);
-        string user = Path.Combine(root, "user");
+        string user = Path.Combine(root, path2: "user");
         try
         {
-            _ = Directory.CreateDirectory(game);
             _ = Directory.CreateDirectory(user);
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException)
         {
             ShowError($"The game folders cannot be created in {root}.\n\n{error.Message}");
-            return;
+            return true;
         }
 
         using ILoggerFactory loggerFactory = HostLogging.Create(user);
         GlobalExceptionHandlers.Install(loggerFactory);
         RtlHost.LoggerFactory = loggerFactory;
+        if (!GameDataImporter.ReadyToPlay(game))
+        {
+            return false;
+        }
+
+        try
+        {
+            _ = Directory.CreateDirectory(game);
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException)
+        {
+            ShowError($"The game folders cannot be created in {root}.\n\n{error.Message}");
+            return true;
+        }
+
         try
         {
             if (GateSwitches.CultureError("OpenAoW") is { } culture)
             {
                 ShowError(culture);
-                return;
+                return true;
             }
 
             GateSwitches.Enter("Game", arguments: []);
-            if (ConfiguredPaths.MissingShippedContent(game) is { } missing)
-            {
-                HostLog.Error(loggerFactory.CreateLogger("OpenAoW"), text: missing);
-                ShowError($"The Age of Wonders game files are not here yet.\n\nCopy the contents of your installed game folder into:\n{game}\n\nThen start OpenAoW again.");
-                return;
-            }
-
+            PlayerFolders.EnsureTurnFolders(user, logger: loggerFactory.CreateLogger("OpenAoW"));
             _ = SDL_SetHint("SDL_ORIENTATIONS", "LandscapeLeft LandscapeRight");
             // Without this, Back ends the activity in the middle of a game.
             _ = SDL_SetHint("SDL_ANDROID_TRAP_BACK_BUTTON", "1");
@@ -55,11 +64,19 @@ internal static class GameStart
             RtlHost.InstallHost(host);
             using MainForm form = MainForm.Create(host.Display, mute: false, audioOutput: true, playIntro: true);
             form.Run();
+            return true;
         }
         catch (Exception error)
         {
             HostLog.HostError(loggerFactory.CreateLogger("OpenAoW"), error: error, location: "GameStart.Run");
+            if (GameDataImporter.Next(game, playerFolder: user, failure: error) == MobileStart.ImportDamaged)
+            {
+                ShowError(ImportScreenText.FailedStartMessage());
+                return true;
+            }
+
             ShowError($"OpenAoW stopped.\n\n{error.Message}\n\nThe log is in:\n{user}");
+            return true;
         }
     }
 

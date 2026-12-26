@@ -111,7 +111,7 @@ public sealed partial class TurnButton(Component? owner) : Control(owner)
         {
             if (Visible && Valid)
             {
-                RaisePreDraw(surfDesc: lockedSurface);
+                RaisePreDraw(lockedSurface: lockedSurface);
 
                 if (!Animating && ButtonChecked)
                 {
@@ -122,7 +122,7 @@ public sealed partial class TurnButton(Component? owner) : Control(owner)
                     ImageDraw.Required(_imageLibrary, index: _frameOffset + AnimationFrame).ShowClipped(Window.AbsoluteLeft + WinLeft, Window.AbsoluteTop + WinTop, lockedSurface);
                 }
 
-                RaiseDraw(surfDesc: lockedSurface);
+                RaiseDraw(lockedSurface: lockedSurface);
             }
         }
         catch (Exception error)
@@ -150,25 +150,25 @@ public sealed partial class TurnButton(Component? owner) : Control(owner)
     }
 
     // TurnButton.pas:169
-    public override void CheckMouseUp(MouseButton button, ShiftStates shift, int X, int Y)
+    public override void CheckMouseUp(MouseButton button, ShiftStates shift, int x, int y)
     {
         Handled = false;
-        if (X > Window.AbsoluteLeft + WinLeft - 1 && X < Window.AbsoluteLeft + WinLeft + WinWidth && Y > Window.AbsoluteTop + WinTop - 1 && Y < Window.AbsoluteTop + WinTop + WinHeight)
+        if (x > Window.AbsoluteLeft + WinLeft - 1 && x < Window.AbsoluteLeft + WinLeft + WinWidth && y > Window.AbsoluteTop + WinTop - 1 && y < Window.AbsoluteTop + WinTop + WinHeight)
         {
             Handled = true;
-            RaiseMouseUp(button, shift, X, Y);
+            RaiseMouseUp(button, shift, x, y);
         }
     }
 
     // TurnButton.pas:180
-    public override void CheckMouseMove(ShiftStates shift, int X, int Y)
+    public override void CheckMouseMove(ShiftStates shift, int x, int y)
     {
-        base.CheckMouseMove(shift, X, Y);
+        base.CheckMouseMove(shift, x, y);
         Handled = false;
-        if (X >= Window.AbsoluteLeft + WinLeft && X <= Window.AbsoluteLeft + WinLeft + WinWidth - 1 && Y >= Window.AbsoluteTop + WinTop && Y <= Window.AbsoluteTop + WinTop + WinHeight - 1)
+        if (x >= Window.AbsoluteLeft + WinLeft && x <= Window.AbsoluteLeft + WinLeft + WinWidth - 1 && y >= Window.AbsoluteTop + WinTop && y <= Window.AbsoluteTop + WinTop + WinHeight - 1)
         {
             Handled = true;
-            RaiseMouseMove(shift, X, Y);
+            RaiseMouseMove(shift, x, y);
         }
     }
 

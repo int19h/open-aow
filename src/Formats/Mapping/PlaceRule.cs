@@ -54,8 +54,8 @@ internal sealed class CoordinatePlace(CoordinateCodec codec, bool cornerIsDefaul
             return stored is not null && IsLeftOut(CoordinateCodec.Parts(stored)) ? stored : cornerIsDefault ? null : codec.Node(s_none);
         }
 
-        (JsonInteger x, JsonInteger y, JsonInteger level) = PlaceText.Read(value, site);
-        TreeValue? node = codec.ReadParts(x, y, level, site);
+        (JsonInteger placeX, JsonInteger placeY, JsonInteger level) = PlaceText.Read(value, site);
+        TreeValue? node = codec.ReadParts(placeX, placeY, level, site);
         return stored is not null && CoordinateCodec.Parts(stored) == CoordinateCodec.Parts(node as RecordNode) ? stored : node;
     }
 
@@ -117,8 +117,8 @@ internal sealed class PackedPlace(IntegerCodec codec, long absent) : PlaceRule
     /// <summary>The packed number of a document place.</summary>
     internal static long Number(JsonValue value, DocumentSite site)
     {
-        (JsonInteger x, JsonInteger y, JsonInteger level) = PlaceText.Read(value, site);
-        return Part(x, site) | (Part(y, site) << 8) | (Part(level, site) << 16);
+        (JsonInteger placeX, JsonInteger placeY, JsonInteger level) = PlaceText.Read(value, site);
+        return Part(placeX, site) | (Part(placeY, site) << 8) | (Part(level, site) << 16);
     }
 
     private static long Part(JsonInteger part, DocumentSite site) => part.Value is >= 0 and <= 0xFF

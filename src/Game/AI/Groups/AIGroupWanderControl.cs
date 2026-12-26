@@ -48,16 +48,16 @@ public class AIGroupWanderControl : AIGroupTask
     public override bool Activate(AIGroupControl control)
     {
         _control = control;
-        State = 0;
+        Enter(Step.MeasureReach);
         return true;
     }
 
     // AGCPlugins.pas:329
     public override bool Process()
     {
-        switch (State)
+        switch (_step)
         {
-            case 0:
+            case Step.MeasureReach:
                 AIGroupControl control = _control;
                 _moveSettings.Reset();
                 {
@@ -80,13 +80,13 @@ public class AIGroupWanderControl : AIGroupTask
                     AIGroup group = control.Group;
                     // { Original reloads the current control. }
                     MapCoordinate aimed = _control.Group.TargetLocation ?? MapCoordinate.None;
-                    State = group.TargetMode == 1 && WanderTargetColumnIsValid(aimed) && _moveSettings.GetMovePoints(aimed.X, aimed.Y, aimed.MapLevel) != 16777215 && _control.Group.TargetLocation != control.Location
-                        ? 2
-                        : 1;
+                    Enter(group.TargetMode == 1 && WanderTargetColumnIsValid(aimed) && _moveSettings.GetMovePoints(aimed.X, aimed.Y, aimed.MapLevel) != 16777215 && _control.Group.TargetLocation != control.Location
+                        ? Step.MoveToTarget
+                        : Step.PickField);
                 }
 
                 return false;
-            case 1:
+            case Step.PickField:
                 MoveControlSettings settings = _moveSettings;
                 List<WanderField> fields = [];
                 MapField? field;
@@ -143,7 +143,7 @@ public class AIGroupWanderControl : AIGroupTask
                         int targetWeight = fields[index].MovePoints;
                         MapCoordinate location = field.MapCoordinate;
                         _ = _control.Group.SetupTarget(location, movePoints: targetWeight, targetType: AIGroupTargetStatus.Execute, mode: 1, transporterId: -1, gold: 0, mana: 0);
-                        State += 1;
+                        Enter(Step.MoveToTarget);
                     }
                     else
                     {
@@ -157,7 +157,7 @@ public class AIGroupWanderControl : AIGroupTask
                 }
 
                 return false;
-            case 2:
+            case Step.MoveToTarget:
                 {
                     AIGroupControl aiGroupControl = _control;
                     aiGroupControl.SetupME();
@@ -165,9 +165,9 @@ public class AIGroupWanderControl : AIGroupTask
                     aiGroupControl.ExecuteME(aimed.X, aimed.Y, mapLevel: aimed.MapLevel);
                 }
 
-                State += 1;
+                Enter(Step.Finish);
                 return false;
-            case 3:
+            case Step.Finish:
                 Done();
                 return false;
             default:
@@ -195,5 +195,25 @@ public class AIGroupWanderControl : AIGroupTask
     public enum ModeElement : byte
     {
         TransportersAllowed = 0
+    }
+
+    private Step _step;
+
+    private void Enter(Step step)
+    {
+        _step = step;
+        ClearDone();
+    }
+
+    protected internal override void Restart() => Enter(Step.MeasureReach);
+
+    protected internal override string StepName => IsDone ? "Done" : _step.ToString();
+
+    private enum Step
+    {
+        MeasureReach,
+        PickField,
+        MoveToTarget,
+        Finish,
     }
 }

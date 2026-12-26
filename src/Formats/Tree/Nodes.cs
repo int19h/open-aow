@@ -577,17 +577,17 @@ public sealed class SlotListNode : TreeValue
 
     internal override void RejectVersion(int version, DocumentNodePath path)
     {
-        for (int i = 0; i < _entries.Count; i++)
+        for (int index = 0; index < _entries.Count; index++)
         {
-            _entries[i].Value.RejectVersion(version, path: path.Item(i));
+            _entries[index].Value.RejectVersion(version, path: path.Item(index));
         }
     }
 
     internal override IEnumerable<(string Path, int Key)> ReferencesIn(string domain, string path)
     {
-        for (int i = 0; i < _entries.Count; i++)
+        for (int index = 0; index < _entries.Count; index++)
         {
-            foreach ((string Path, int Key) hit in _entries[i].Value.ReferencesIn(domain, path: string.Create(CultureInfo.InvariantCulture, handler: $"{path}[{i}]")))
+            foreach ((string Path, int Key) hit in _entries[index].Value.ReferencesIn(domain, path: string.Create(CultureInfo.InvariantCulture, handler: $"{path}[{index}]")))
             {
                 yield return hit;
             }
@@ -613,19 +613,19 @@ public sealed class GridNode(int width, int height, IReadOnlyList<ObjectNode> fi
 
     internal override void RejectVersion(int version, DocumentNodePath path)
     {
-        for (int i = 0; i < Fields.Count; i++)
+        for (int index = 0; index < Fields.Count; index++)
         {
-            int y = Math.DivRem(i, Width, result: out int x);
-            Fields[i].RejectVersion(version, path: path.Item(y).Item(x));
+            int y = Math.DivRem(index, Width, result: out int x);
+            Fields[index].RejectVersion(version, path: path.Item(y).Item(x));
         }
     }
 
     internal override IEnumerable<(string Path, int Key)> ReferencesIn(string domain, string path)
     {
-        for (int i = 0; i < Fields.Count; i++)
+        for (int index = 0; index < Fields.Count; index++)
         {
-            int y = Math.DivRem(i, Width, result: out int x);
-            foreach ((string Path, int Key) hit in Fields[i].ReferencesIn(domain, path: string.Create(CultureInfo.InvariantCulture, handler: $"{path}[{y}][{x}]")))
+            int y = Math.DivRem(index, Width, result: out int x);
+            foreach ((string Path, int Key) hit in Fields[index].ReferencesIn(domain, path: string.Create(CultureInfo.InvariantCulture, handler: $"{path}[{y}][{x}]")))
             {
                 yield return hit;
             }
@@ -647,17 +647,17 @@ public sealed class SequenceNode(IReadOnlyList<TreeValue> items) : TreeValue
 
     internal override void RejectVersion(int version, DocumentNodePath path)
     {
-        for (int i = 0; i < Items.Count; i++)
+        for (int index = 0; index < Items.Count; index++)
         {
-            Items[i].RejectVersion(version, path: path.Item(i));
+            Items[index].RejectVersion(version, path: path.Item(index));
         }
     }
 
     internal override IEnumerable<(string Path, int Key)> ReferencesIn(string domain, string path)
     {
-        for (int i = 0; i < Items.Count; i++)
+        for (int index = 0; index < Items.Count; index++)
         {
-            foreach ((string Path, int Key) hit in Items[i].ReferencesIn(domain, path: string.Create(CultureInfo.InvariantCulture, handler: $"{path}[{i}]")))
+            foreach ((string Path, int Key) hit in Items[index].ReferencesIn(domain, path: string.Create(CultureInfo.InvariantCulture, handler: $"{path}[{index}]")))
             {
                 yield return hit;
             }
@@ -680,17 +680,17 @@ public sealed class ListNode : TreeValue
             throw TreeErrors.Fail(Codes.Type, message: "Version 1 does not store a list.", path);
         }
 
-        for (int i = 0; i < Items.Count; i++)
+        for (int index = 0; index < Items.Count; index++)
         {
-            Items[i].RejectVersion(version, path: path.Item(i));
+            Items[index].RejectVersion(version, path: path.Item(index));
         }
     }
 
     internal override IEnumerable<(string Path, int Key)> ReferencesIn(string domain, string path)
     {
-        for (int i = 0; i < Items.Count; i++)
+        for (int index = 0; index < Items.Count; index++)
         {
-            foreach ((string Path, int Key) hit in Items[i].ReferencesIn(domain, path: string.Create(CultureInfo.InvariantCulture, handler: $"{path}[{i}]")))
+            foreach ((string Path, int Key) hit in Items[index].ReferencesIn(domain, path: string.Create(CultureInfo.InvariantCulture, handler: $"{path}[{index}]")))
             {
                 yield return hit;
             }
@@ -708,17 +708,17 @@ public sealed class ChildListNode(IReadOnlyList<ObjectNode> children) : TreeValu
 
     internal override void RejectVersion(int version, DocumentNodePath path)
     {
-        for (int i = 0; i < Children.Count; i++)
+        for (int index = 0; index < Children.Count; index++)
         {
-            Children[i].RejectVersion(version, path: path.Item(i));
+            Children[index].RejectVersion(version, path: path.Item(index));
         }
     }
 
     internal override IEnumerable<(string Path, int Key)> ReferencesIn(string domain, string path)
     {
-        for (int i = 0; i < Children.Count; i++)
+        for (int index = 0; index < Children.Count; index++)
         {
-            foreach ((string Path, int Key) hit in Children[i].ReferencesIn(domain, path: string.Create(CultureInfo.InvariantCulture, handler: $"{path}[{i}]")))
+            foreach ((string Path, int Key) hit in Children[index].ReferencesIn(domain, path: string.Create(CultureInfo.InvariantCulture, handler: $"{path}[{index}]")))
             {
                 yield return hit;
             }

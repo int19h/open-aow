@@ -78,22 +78,22 @@ public sealed partial class TitleScene(UIContext ui) : UIModule(ui)
                 }
             }
 
-            for (int i = 1, last = lines.Count - 1; i <= last; i++)
+            for (int lineIndex = 1, last = lines.Count - 1; lineIndex <= last; lineIndex++)
             {
-                alpha = _creditFrame > duration ? 100 - ((_creditFrame - duration) * 5) : (_creditFrame - ((i * 30) + 20)) * 10;
+                alpha = _creditFrame > duration ? 100 - ((_creditFrame - duration) * 5) : (_creditFrame - ((lineIndex * 30) + 20)) * 10;
 
                 if (alpha > 0)
                 {
                     info.Blend = alpha;
                     if (alpha < 100)
                     {
-                        string line = lines[i];
-                        _creditsFont.SetText(x, y + (i * 25) + 5, text: line, lockedSurface: surface, mode: SetTextModes.Center, showInfo: info);
+                        string line = lines[lineIndex];
+                        _creditsFont.SetText(x, y + (lineIndex * 25) + 5, text: line, lockedSurface: surface, mode: SetTextModes.Center, showInfo: info);
                     }
                     else
                     {
-                        string line = lines[i];
-                        _creditsFont.SetTextCentered(x, y + (i * 25) + 5, text: line, lockedSurface: surface);
+                        string line = lines[lineIndex];
+                        _creditsFont.SetTextCentered(x, y + (lineIndex * 25) + 5, text: line, lockedSurface: surface);
                     }
                 }
             }
@@ -225,16 +225,16 @@ public sealed partial class TitleScene(UIContext ui) : UIModule(ui)
     // AoWTitleScene.pas:212
     public void DrawScene(ref readonly LockedSurface surface)
     {
-        Rect r;
+        Rect fillRectangle;
         _sceneRectangle.Left = 0;
         _sceneRectangle.Right = surface.Width;
         _sceneRectangle.Top = (surface.Height / 2) - 240;
         _sceneRectangle.Bottom = _sceneRectangle.Top + 480;
         if (_redrawBackground)
         {
-            r = _sceneRectangle;
-            r.Top += ImageDraw.Required(TitleSceneImages, index: 0).Height;
-            _ = PixelFormats.ColorFillSurfaceDescription(r, color: Color.Black, lockedSurface: surface);
+            fillRectangle = _sceneRectangle;
+            fillRectangle.Top += ImageDraw.Required(TitleSceneImages, index: 0).Height;
+            _ = PixelFormats.ColorFillSurfaceDescription(fillRectangle, color: Color.Black, lockedSurface: surface);
         }
 
         int y = _sceneRectangle.Top;
@@ -275,20 +275,20 @@ public sealed partial class TitleScene(UIContext ui) : UIModule(ui)
         int spacing = 120;
         LibraryImage buttonFace = ImageDraw.Required(TitleSceneImages, index: 10);
         x = ((buttonFace.Width + _sceneRectangle.Left + _sceneRectangle.Right) / 2) - 320;
-        for (int i = 0; i <= 4; i++)
+        for (int buttonIndex = 0; buttonIndex <= 4; buttonIndex++)
         {
-            int image = i == _pressedButton && i == HitTest() ? 2 : _pressedButton == -1 && i == _hoverButton ? 1 : 0;
-            ImageDraw.Required(TitleSceneImages, index: (i * 3) + 10 + image).Show(x + (spacing * i), y + 355, lockedSurface: surface);
-            if (i == HitTest())
+            int image = buttonIndex == _pressedButton && buttonIndex == HitTest() ? 2 : _pressedButton == -1 && buttonIndex == _hoverButton ? 1 : 0;
+            ImageDraw.Required(TitleSceneImages, index: (buttonIndex * 3) + 10 + image).Show(x + (spacing * buttonIndex), y + 355, lockedSurface: surface);
+            if (buttonIndex == HitTest())
             {
                 _font.Color = Color.White;
-                string translatedText = UI.Engine.TranslateResourceString(TitleCaptions.TitleButtons[i]);
-                _font.SetTextCentered(x + (spacing * i) + (buttonFace.Width / 2), y + 445, text: translatedText, lockedSurface: surface);
+                string translatedText = UI.Engine.TranslateResourceString(TitleCaptions.TitleButtons[buttonIndex]);
+                _font.SetTextCentered(x + (spacing * buttonIndex) + (buttonFace.Width / 2), y + 445, text: translatedText, lockedSurface: surface);
             }
 
             if (UI.Engine.AnimationDetail == 2)
             {
-                ImageDraw.Required(TitleSceneImages, index: 25).Show(x + (spacing * i), y + 355, lockedSurface: surface);
+                ImageDraw.Required(TitleSceneImages, index: 25).Show(x + (spacing * buttonIndex), y + 355, lockedSurface: surface);
             }
         }
 
@@ -340,18 +340,18 @@ public sealed partial class TitleScene(UIContext ui) : UIModule(ui)
     // AoWTitleScene.pas:293
     public int HitTest()
     {
-        int result;
+        int buttonIndex;
         if (_sceneRectangle.Bottom - 125 < _mouseY && _mouseY < _sceneRectangle.Bottom)
         {
             int spacing = 120;
             LibraryImage buttonFace = ImageDraw.Required(TitleSceneImages, index: 10);
             int x = ((buttonFace.Width + _sceneRectangle.Left + _sceneRectangle.Right) / 2) - 320;
-            result = 5;
+            buttonIndex = 5;
             bool found = false;
-            while (result != 0 && !found)
+            while (buttonIndex != 0 && !found)
             {
-                result -= 1;
-                found = (spacing * result) + x < _mouseX && buttonFace.Width + x + (spacing * result) > _mouseX;
+                buttonIndex -= 1;
+                found = (spacing * buttonIndex) + x < _mouseX && buttonFace.Width + x + (spacing * buttonIndex) > _mouseX;
             }
 
             if (!found)
@@ -364,7 +364,7 @@ public sealed partial class TitleScene(UIContext ui) : UIModule(ui)
             return -1;
         }
 
-        return result;
+        return buttonIndex;
     }
 
     // AoWTitleScene.pas:315
@@ -532,18 +532,18 @@ public sealed partial class TitleScene(UIContext ui) : UIModule(ui)
     }
 
     // AoWTitleScene.pas:462
-    public void WindowMouseDown(MouseButton button, ShiftStates shift, int X, int Y)
+    public void WindowMouseDown(MouseButton button, ShiftStates shift, int x, int y)
     {
-        _mouseX = X;
-        _mouseY = Y;
+        _mouseX = x;
+        _mouseY = y;
         _pressedButton = HitTest();
     }
 
     // AoWTitleScene.pas:470
-    public void WindowMouseMove(ShiftStates shift, int X, int Y)
+    public void WindowMouseMove(ShiftStates shift, int x, int y)
     {
-        _mouseX = X;
-        _mouseY = Y;
+        _mouseX = x;
+        _mouseY = y;
         if (_hoverButton != -1)
         {
             _redrawBackground = true;

@@ -41,13 +41,13 @@ public sealed partial class UnitSelectionDialog(UIContext ui) : UIModule(ui)
     private UnitSelectionActivation? _eventLog;
 
     // AoWUnitSelDlg.pas:66
-    public void DrawUnit(int index, int X, int Y, ref LockedSurface lockedSurface)
+    public void DrawUnit(int index, int x, int y, ref LockedSurface lockedSurface)
     {
         UnitShowInfo info;
         if (index < Event.Units.GetCount())
         {
             Rect saveRectangle = lockedSurface.ClipRectangle;
-            Rect rectangle = new(X + 5, Y + 4, X + 46, Y + 56);
+            Rect rectangle = new(x + 5, y + 4, x + 46, y + 56);
             if (!lockedSurface.TryNarrowClip(rectangle))
             {
                 return;
@@ -59,17 +59,17 @@ public sealed partial class UnitSelectionDialog(UIContext ui) : UIModule(ui)
             {
                 // { D3 masks the enum index after the original full-byte guard. }
                 image = ImageDraw.Required(UI.Graphics.UnitBackgrounds, index: (int)alignment);
-                image.ShowClipped(X + 25 - (image.Width / 2), Y + 30 - (image.Height / 2), lockedSurface);
+                image.ShowClipped(x + 25 - (image.Width / 2), y + 30 - (image.Height / 2), lockedSurface);
             }
 
             info = default;
             info.Direction = 3;
             info.Overlays = UnitOverlayModes.HitPoints | UnitOverlayModes.Rank;
-            _ = Event.Units.GetUnit(index).Show(X - 8, Y - 5, lockedSurface, info);
+            _ = Event.Units.GetUnit(index).Show(x - 8, y - 5, lockedSurface, info);
             if (((Event.Selectable >>> index) & 1) == 0)
             {
                 image = ImageDraw.Required(UI.Graphics.UnitBackgrounds, index: 7);
-                image.ShowClipped(X + 25 - (image.Width / 2), Y + 30 - (image.Height / 2), lockedSurface);
+                image.ShowClipped(x + 25 - (image.Width / 2), y + 30 - (image.Height / 2), lockedSurface);
             }
 
             lockedSurface.ClipRectangle = saveRectangle;
@@ -106,11 +106,11 @@ public sealed partial class UnitSelectionDialog(UIContext ui) : UIModule(ui)
         UnitSelector selector = request.UnitSelector!;
         _ = selector.AddRef();
         Event = selector;
-        Troop? u = UI.Engine.StrategicMap.UnitControl.FindUnitInPlay(Event.SourceUnitId);
-        if (u is not null)
+        Troop? sourceUnit = UI.Engine.StrategicMap.UnitControl.FindUnitInPlay(Event.SourceUnitId);
+        if (sourceUnit is not null)
         {
             SourcePanel.Visible = true;
-            string name = u.GetName();
+            string name = sourceUnit.GetName();
             SourceNameLabel.Text = name;
         }
         else
@@ -221,18 +221,18 @@ public sealed partial class UnitSelectionDialog(UIContext ui) : UIModule(ui)
     // AoWUnitSelDlg.pas:151
     public void SourceFacePreDraw(LockedSurface lockedSurface)
     {
-        Rect r = default;
+        Rect faceRectangle = default;
         if (EventOrNull is not null)
         {
-            Troop? u = UI.Engine.StrategicMap.UnitControl.FindUnitInPlay(Event.SourceUnitId);
-            if (u is not null)
+            Troop? sourceUnit = UI.Engine.StrategicMap.UnitControl.FindUnitInPlay(Event.SourceUnitId);
+            if (sourceUnit is not null)
             {
-                r.Left = SourceFace.WinLeft + SourcePanel.AbsoluteLeft;
-                r.Right = SourceFace.WinWidth + r.Left;
-                r.Top = SourceFace.WinTop + SourcePanel.AbsoluteTop;
-                r.Bottom = SourceFace.WinHeight + r.Top;
+                faceRectangle.Left = SourceFace.WinLeft + SourcePanel.AbsoluteLeft;
+                faceRectangle.Right = SourceFace.WinWidth + faceRectangle.Left;
+                faceRectangle.Top = SourceFace.WinTop + SourcePanel.AbsoluteTop;
+                faceRectangle.Bottom = SourceFace.WinHeight + faceRectangle.Top;
 
-                u.GetFace()?.ShowStretched(r, lockedSurface);
+                sourceUnit.GetFace()?.ShowStretched(faceRectangle, lockedSurface);
             }
         }
     }

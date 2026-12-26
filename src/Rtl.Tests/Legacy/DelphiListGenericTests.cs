@@ -20,40 +20,40 @@ public sealed class DelphiListGenericTests
     // element, and equal keys keep the swap order of the original.
     private static void ReferenceQuickSort<T>(T[] items, int left, int right, Func<T, T, int> compare)
     {
-        int i;
+        int lowIndex;
         do
         {
-            i = left;
-            int j = right;
+            lowIndex = left;
+            int highIndex = right;
             T pivot = items[(left + right) >> 1];
             do
             {
-                while (compare(items[i], pivot) < 0)
+                while (compare(items[lowIndex], pivot) < 0)
                 {
-                    i++;
+                    lowIndex++;
                 }
 
-                while (compare(items[j], pivot) > 0)
+                while (compare(items[highIndex], pivot) > 0)
                 {
-                    j--;
+                    highIndex--;
                 }
 
-                if (i <= j)
+                if (lowIndex <= highIndex)
                 {
-                    (items[i], items[j]) = (items[j], items[i]);
-                    i++;
-                    j--;
+                    (items[lowIndex], items[highIndex]) = (items[highIndex], items[lowIndex]);
+                    lowIndex++;
+                    highIndex--;
                 }
             }
-            while (i <= j);
-            if (left < j)
+            while (lowIndex <= highIndex);
+            if (left < highIndex)
             {
-                ReferenceQuickSort(items, left, j, compare);
+                ReferenceQuickSort(items, left, highIndex, compare);
             }
 
-            left = i;
+            left = lowIndex;
         }
-        while (i < right);
+        while (lowIndex < right);
     }
 
     [Fact]
@@ -80,19 +80,19 @@ public sealed class DelphiListGenericTests
 
         foreach (int pattern in new[] { 0, 1, 2 })
         {
-            foreach (int n in new[] { 1, 2, 3, 4, 5, 7, 8, 9, 16, 17, 32 })
+            foreach (int itemCount in new[] { 1, 2, 3, 4, 5, 7, 8, 9, 16, 17, 32 })
             {
-                Keyed[] keys = [.. Enumerable.Range(0, count: n).Select(i => new Keyed(i, key: pattern switch { 0 => 0, 1 => i % 3, _ => (n - i) % 5 }))];
+                Keyed[] keys = [.. Enumerable.Range(0, count: itemCount).Select(index => new Keyed(index, key: pattern switch { 0 => 0, 1 => index % 3, _ => (itemCount - index) % 5 }))];
                 DelphiList<Keyed> sorted = [];
                 foreach (Keyed key in keys)
                 {
                     _ = sorted.Add(key);
                 }
 
-                sorted.Sort((a, b) => a!.Key - b!.Key);
+                sorted.Sort((left, right) => left!.Key - right!.Key);
                 Keyed[] expected = [.. keys];
-                ReferenceQuickSort(expected, left: 0, right: n - 1, (a, b) => a.Key - b.Key);
-                Assert.Equal(expected, sorted.List.Take(n));
+                ReferenceQuickSort(expected, left: 0, right: itemCount - 1, (left, right) => left.Key - right.Key);
+                Assert.Equal(expected, sorted.List.Take(itemCount));
 
                 DelphiList<Keyed> stable = [];
                 foreach (Keyed key in keys)
@@ -100,8 +100,8 @@ public sealed class DelphiListGenericTests
                     _ = stable.Add(key);
                 }
 
-                stable.SortStable((a, b) => a!.Key - b!.Key);
-                Assert.Equal(keys.OrderBy(key => key.Key), stable.List.Take(n));
+                stable.SortStable((left, right) => left!.Key - right!.Key);
+                Assert.Equal(keys.OrderBy(key => key.Key), stable.List.Take(itemCount));
             }
         }
     }
@@ -109,9 +109,9 @@ public sealed class DelphiListGenericTests
     [Fact]
     public void NarrowedSortsMatchTheElementSortsAndTraceTheirComparer()
     {
-        foreach (int n in new[] { 1, 2, 5, 9, 17, 32 })
+        foreach (int itemCount in new[] { 1, 2, 5, 9, 17, 32 })
         {
-            Keyed[] keys = [.. Enumerable.Range(0, count: n).Select(i => new DerivedKeyed(i, key: (n - i) % 5))];
+            Keyed[] keys = [.. Enumerable.Range(0, count: itemCount).Select(index => new DerivedKeyed(index, key: (itemCount - index) % 5))];
             DelphiList<Keyed> plain = [];
             DelphiList<Keyed> narrowed = [];
             foreach (Keyed key in keys)
@@ -120,11 +120,11 @@ public sealed class DelphiListGenericTests
                 _ = narrowed.Add(key);
             }
 
-            plain.Sort((a, b) => a!.Key - b!.Key);
-            narrowed.Sort<DerivedKeyed>((a, b) => a!.Key - b!.Key);
+            plain.Sort((left, right) => left!.Key - right!.Key);
+            narrowed.Sort<DerivedKeyed>((left, right) => left!.Key - right!.Key);
             Assert.Equal(plain.List, narrowed.List);
-            plain.SortStable((a, b) => b!.Key - a!.Key);
-            narrowed.SortStable<DerivedKeyed>((a, b) => b!.Key - a!.Key);
+            plain.SortStable((left, right) => right!.Key - left!.Key);
+            narrowed.SortStable<DerivedKeyed>((left, right) => right!.Key - left!.Key);
             Assert.Equal(plain.List, narrowed.List);
         }
 
@@ -132,7 +132,7 @@ public sealed class DelphiListGenericTests
         DelphiList<Keyed>.TraceSort = (_, compare) => traced = compare;
         try
         {
-            Comparison<DerivedKeyed?> compare = (a, b) => a!.Id - b!.Id;
+            Comparison<DerivedKeyed?> compare = (left, right) => left!.Id - right!.Id;
             DelphiList<Keyed> list = [];
             _ = list.Add(new DerivedKeyed(id: 1, key: 0));
             list.Sort(compare);
@@ -147,29 +147,29 @@ public sealed class DelphiListGenericTests
     [Fact]
     public void RemoveReturnsTheIndexAndLeavesTheSpareSlot()
     {
-        object a = new();
-        object b = new();
-        object c = new();
+        object first = new();
+        object second = new();
+        object third = new();
         DelphiList<object> list = [];
-        _ = list.Add(a);
-        _ = list.Add(b);
-        _ = list.Add(c);
-        Assert.Equal(1, list.Remove(b));
-        Assert.Same(c, list.List[list.Count]);
+        _ = list.Add(first);
+        _ = list.Add(second);
+        _ = list.Add(third);
+        Assert.Equal(1, list.Remove(second));
+        Assert.Same(third, list.List[list.Count]);
         _ = list.Add(null);
         Assert.Equal(2, list.Remove(null));
-        Assert.Equal(-1, list.Remove(b));
+        Assert.Equal(-1, list.Remove(second));
         Assert.Equal(-1, list.Remove(new object()));
-        Assert.Equal(0, list.Remove(a));
-        Assert.Equal(0, list.Remove(c));
+        Assert.Equal(0, list.Remove(first));
+        Assert.Equal(0, list.Remove(third));
         Assert.Empty(list);
 
-        _ = list.Add(a);
+        _ = list.Add(first);
         _ = list.Add(null);
-        _ = list.Add(b);
+        _ = list.Add(second);
         _ = list.Add(null);
         list.Pack();
-        Assert.Equal([a, b], list.List.Take(list.Count));
+        Assert.Equal([first, second], list.List.Take(list.Count));
         list.Capacity = list.Count;
         Assert.Same(list, list.Expand());
         Assert.Equal(6, list.Capacity);
@@ -197,13 +197,13 @@ public sealed class DelphiListGenericTests
 
         DelphiList<object> empty = [];
         Assert.Equal("List index out of bounds (0)", Assert.Throws<ArgumentOutOfRangeException>(() => empty.Delete(0)).Message);
-        _ = empty.Add(a);
+        _ = empty.Add(first);
         empty.Count = 3;
         Assert.Null(empty[1]);
         Assert.Null(empty[2]);
         empty.Move(-1, target: -1);
         empty.Exchange(0, second: 0);
         empty.Move(0, target: 2);
-        Assert.Equal([null, null, a], empty.List.Take(3));
+        Assert.Equal([null, null, first], empty.List.Take(3));
     }
 }

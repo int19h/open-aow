@@ -5,7 +5,7 @@ namespace Aow.Game.UI.Windows;
 
 public partial class Window
 {
-    public override bool ContainsPoint(int X, int Y) => PointInside(X, Y, WinLeft, WinTop, WinWidth, WinHeight);
+    public override bool ContainsPoint(int x, int y) => PointInside(x, y, WinLeft, WinTop, WinWidth, WinHeight);
 
     // A book starts a page animation from the button handler. One wheel event turns one page, so a
     // second step in the same event does not restart that animation.
@@ -13,15 +13,15 @@ public partial class Window
 
     // Children first. A child that handles the wheel stops it. Otherwise the page buttons, then
     // one vertical scroll bar. Containing the pointer does not by itself consume the wheel.
-    public override bool CheckMouseWheel(int steps, ShiftStates shift, int X, int Y)
+    public override bool CheckMouseWheel(int steps, ShiftStates shift, int x, int y)
     {
-        if (steps == 0 || WindowManagerOrNull is null || !Visible || !ContainsPoint(X, Y))
+        if (steps == 0 || WindowManagerOrNull is null || !Visible || !ContainsPoint(x, y))
         {
             return false;
         }
 
-        UIComponent? child = TopWheelChild(X, Y);
-        return (child is not null && child.CheckMouseWheel(steps, shift, X, Y)) || TurnPages(steps) || ScrollOwnedBar(steps);
+        UIComponent? child = TopWheelChild(x, y);
+        return (child is not null && child.CheckMouseWheel(steps, shift, x, y)) || TurnPages(steps) || ScrollOwnedBar(steps);
     }
 
     private bool TurnPages(int steps)
@@ -52,6 +52,6 @@ public partial class Window
         return turned;
     }
 
-    public override int WheelStepHeight(int X, int Y)
-        => WindowManagerOrNull is not null && Visible && ContainsPoint(X, Y) ? ChildStepHeight(X, Y) : 0;
+    public override int WheelStepHeight(int x, int y)
+        => WindowManagerOrNull is not null && Visible && ContainsPoint(x, y) ? ChildStepHeight(x, y) : 0;
 }

@@ -63,8 +63,8 @@ public sealed class HeadlessServicesTests
         DelphiRegistry registry = new();
         _ = registry.OpenKey("General", create: true);
         registry.WriteBinaryData("Movement Speed", buffer: [2, 7, 9], byteCount: 2);
-        byte[] result = [0xff, 0xff, 0xff, 0xff];
-        Assert.Equal(2, registry.ReadBinaryData("Movement Speed", buffer: result, byteCount: result.Length));
-        Assert.Equal(new byte[] { 2, 7, 0xff, 0xff }, result);
+        byte[] buffer = [0xff, 0xff, 0xff, 0xff];
+        Assert.Equal(2, registry.ReadBinaryData("Movement Speed", buffer: buffer, byteCount: buffer.Length));
+        Assert.Equal(new byte[] { 2, 7, 0xff, 0xff }, buffer);
     }
 }

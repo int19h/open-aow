@@ -658,6 +658,18 @@ public sealed partial class FileDialogWindow(UIContext ui) : UIModule(ui)
             : fromFile || kind?.HasExtension(ExtractFileExt(name)) == true ? RemoveFinalExtension(name) : name;
     }
 
+    private static bool IsEmailExchangeFolder(string fileName)
+    {
+        try
+        {
+            return FileBoundary.IsEmailExchange(fileName);
+        }
+        catch (Exception error) when (error is ArgumentException or UnauthorizedAccessException or NotSupportedException or PathTooLongException or IOException)
+        {
+            return false;
+        }
+    }
+
     private static bool IsSafeSaveName(string name)
     {
         string[] parts = name.Split(['\\', '/'], options: StringSplitOptions.None);
@@ -864,6 +876,9 @@ public sealed partial class FileDialogWindow(UIContext ui) : UIModule(ui)
                     {
                         Window.Visible = false;
                         LoadSelectedGame(chosenFileName);
+                        // This click already opened the file. Clearing the deferred open keeps the
+                        // next frame from loading it again.
+                        GameHost.DeferredSetupAction = 0;
                     }
 
                     LastFileName = chosenFileName;
@@ -873,7 +888,12 @@ public sealed partial class FileDialogWindow(UIContext ui) : UIModule(ui)
                     if (!IsEmpty(SaveFileNameEdit.Text))
                     {
                         string typed = SaveFileNameEdit.Text;
-                        DocumentKind kind = UI.Engine.Campaign is not null ? DocumentKind.CampaignSave : DocumentKind.Save;
+                        // A waiting save event takes the chosen name, and its callback writes the file.
+                        // The campaign save in this dialog runs only when no event is waiting (issue 714).
+                        // An e-mail turn keeps the scenario extension. EmailIn and EmailOut keep that name.
+                        // A name the host cannot expand is not an e-mail folder. The safety check refuses it.
+                        bool emailExchange = IsEmailExchangeFolder(path + typed);
+                        DocumentKind kind = !emailExchange && UI.Engine.Campaign is not null ? DocumentKind.CampaignSave : DocumentKind.Save;
                         string edited = SaveBaseName(typed, kind: kind);
                         if (IsEmpty(edited) || !IsSafeSaveName(edited))
                         {
@@ -884,21 +904,22 @@ public sealed partial class FileDialogWindow(UIContext ui) : UIModule(ui)
                         FileLogRecord? previousFailure = FileBoundary.LastFailure;
                         try
                         {
-                            if (UI.Engine.Campaign is not null)
+                            string written = FileBoundary.WriteName(edited + kind.OriginalExtension, directory: path);
+                            if (_saveEvent is not null)
+                            {
+                                _saveEvent.FileName = written;
+                                SaveFileNameEdit.Text = written;
+                            }
+                            else if (UI.Engine.Campaign is not null)
                             {
                                 // The save takes the extension the host writes, beside an original of the same name
                                 // (own-formats.md 4.2).
-                                SaveFileNameEdit.Text = FileBoundary.WriteName(edited + DocumentKind.CampaignSave.OriginalExtension);
+                                SaveFileNameEdit.Text = written;
                                 SaveCampaign(SaveFileNameEdit.Text);
-                            }
-                            else if (_saveEvent is not null)
-                            {
-                                _saveEvent.FileName = FileBoundary.WriteName(edited + DocumentKind.Save.OriginalExtension, directory: path);
-                                SaveFileNameEdit.Text = _saveEvent.FileName;
                             }
                             else
                             {
-                                SaveFileNameEdit.Text = FileBoundary.WriteName(edited + DocumentKind.Save.OriginalExtension);
+                                SaveFileNameEdit.Text = written;
                                 SaveGame(SaveFileNameEdit.Text);
                             }
 
@@ -1075,11 +1096,12 @@ public sealed partial class FileDialogWindow(UIContext ui) : UIModule(ui)
     // AoWFileDialog.pas:462
     public void FileDialogShow()
     {
+        bool opened = false;
         switch (Mode)
         {
             case 0:
-                _ = RtlHost.Files.SetCurrentDirectory(Directory);
-                string fileName = ExtractFileName(LastFileName);
+                opened = OpenAskedFolder(Directory);
+                string fileName = opened ? ExtractFileName(LastFileName) : "";
                 SaveFileNameEdit.Text = fileName;
                 FileNameEdit.Text = SaveFileNameEdit.Text;
                 string selectAFileToLoad = UI.Engine.TranslateResourceString(s_selectFileToLoadText);
@@ -1091,11 +1113,11 @@ public sealed partial class FileDialogWindow(UIContext ui) : UIModule(ui)
                 NewPanel.Visible = false;
                 break;
             case 1:
-                _ = RtlHost.Files.SetCurrentDirectory(Directory);
-                string fileName2 = ExtractFileName(LastFileName);
+                opened = OpenAskedFolder(Directory);
+                string fileName2 = opened ? ExtractFileName(LastFileName) : "";
                 DocumentKind kind = UI.Engine.Campaign is not null ? DocumentKind.CampaignSave : DocumentKind.Save;
                 SaveFileNameEdit.Text = SaveBaseName(fileName2, kind: kind, fromFile: true);
-                if (!IsEmpty(SaveFileNameEdit.Text))
+                if (opened && !IsEmpty(SaveFileNameEdit.Text))
                 {
                     // The default name shows the file the save writes (own-formats.md 4.2).
                     // A stored name the host refuses stays unexpanded.
@@ -1131,7 +1153,11 @@ public sealed partial class FileDialogWindow(UIContext ui) : UIModule(ui)
                     FileNameEdit.Text = "";
                 }
 
-                _ = RtlHost.Files.SetCurrentDirectory($"{UI.Engine.StartupDirectory}Scenario\\Custom\\");
+                opened = RtlHost.Files.SetCurrentDirectory($"{UI.Engine.StartupDirectory}Scenario\\Custom\\");
+                if (!opened)
+                {
+                    FileNameEdit.Text = "";
+                }
                 string selectAMap = UI.Engine.TranslateResourceString(s_selectMapText);
                 UI.FileDialogWindow.TitleLabel.Text = selectAMap;
                 string select = UI.Engine.TranslateResourceString(s_selectText);
@@ -1143,16 +1169,14 @@ public sealed partial class FileDialogWindow(UIContext ui) : UIModule(ui)
                 break;
         }
 
-        UI.FileDialogWindow.FindDrives();
-    }
-
-    // AoWFileDialog.pas:502
-    public void MSBarChange(VerticalScrollBar sender)
-    {
-        VerticalScrollBar bar = sender;
-        FileList.ListOffset = bar.Position;
-        SaveList.ListOffset = bar.Position;
-        DateList.ListOffset = bar.Position;
+        if (opened)
+        {
+            UI.FileDialogWindow.FindDrives();
+        }
+        else
+        {
+            ShowClosedFolder();
+        }
     }
 
     // AoWFileDialog.pas:511
@@ -1594,7 +1618,14 @@ public sealed partial class FileDialogWindow(UIContext ui) : UIModule(ui)
         dialog.UI.FileDialogWindow.Window.Visible = false;
     }
 
-    internal static void OpenSelectedGame(FileDialogWindow dialog) => dialog.LoadSelectedGame(dialog.LastFileName);
+    internal static void OpenSelectedGame(FileDialogWindow dialog)
+    {
+        // A waiting save edits LastFileName. The load that was prepared stays the one that opens
+        // (deviations.md section 300). With no prepared load, the last name is the request, as a
+        // command-line open is.
+        string name = dialog._attemptName ?? dialog.LastFileName;
+        dialog.LoadSelectedGame(name);
+    }
 
     internal static void ShowSaveGameEvent(FileDialogWindow dialog, SaveGameEventLog eventValue, ExecuteDoneEvent? done)
     {
@@ -1604,13 +1635,67 @@ public sealed partial class FileDialogWindow(UIContext ui) : UIModule(ui)
         dialog._saveEvent = eventValue;
         dialog.Mode = 1;
         dialog.Window.Visible = true;
-        if (!IsEmpty(eventValue.Directory))
+        if (!IsEmpty(eventValue.Directory) && !OpenAskedFolder(eventValue.Directory))
         {
-            _ = RtlHost.Files.SetCurrentDirectory(eventValue.Directory);
+            dialog.SaveFileNameEdit.Text = "";
+            dialog.TitleLabel.Text = eventValue.Title;
+            dialog.ShowClosedFolder();
+            return;
         }
 
         dialog.SaveFileNameEdit.Text = eventValue.DefaultName;
         dialog.TitleLabel.Text = eventValue.Title;
         dialog.FindFiles();
+    }
+
+    // Save, EmailIn and EmailOut are created the first time a dialog asks for them. The name is
+    // offered only after that folder has opened.
+    internal static bool OpenAskedFolder(string directory)
+    {
+        if (IsPlayerFolder(directory) && !RtlHost.Files.DirectoryExists(directory))
+        {
+            _ = RtlHost.Files.CreateDirectory(directory);
+        }
+
+        return RtlHost.Files.SetCurrentDirectory(directory);
+    }
+
+    // A folder that did not open keeps no names from the directory that was current.
+    internal void ShowClosedFolder()
+    {
+        for (int i = 0, last = DateList.Items.Count - 1; i <= last; i++)
+        {
+            if (DateList.Items.Objects[i] != null)
+            {
+                (DateList.Items.Objects[i] as IDisposable)?.Dispose();
+            }
+        }
+
+        Directories.Clear();
+        Files.Clear();
+        ScenarioPlayersLabel.Text = "";
+        ScenarioSizeLabel.Text = "";
+        ScenarioTownsLabel.Text = "";
+        SavedPlayersLabel.Text = "";
+        SavedSizeLabel.Text = "";
+        SavedTownsLabel.Text = "";
+        SavedTurnsLabel.Text = "";
+        RestoreStatStrips();
+        FileList.Selected = -1;
+        SaveList.Selected = -1;
+        DateList.Selected = -1;
+        FileList.ListOffset = 0;
+        SaveList.ListOffset = 0;
+        DateList.ListOffset = 0;
+        PathEdit.Text = "";
+        SaveFileNameEdit.Text = "";
+        FileNameEdit.Text = "";
+        ShowListedFiles();
+    }
+
+    private static bool IsPlayerFolder(string directory)
+    {
+        string name = ExtractFileName(directory.TrimEnd('\\'));
+        return CompareText(name, "Save") == 0 || CompareText(name, "EmailIn") == 0 || CompareText(name, "EmailOut") == 0;
     }
 }

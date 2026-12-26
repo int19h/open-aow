@@ -79,8 +79,9 @@ public sealed class EnumTypeInfo
         }
 
         IEnumerable<(string Name, long Value)> members = isFlags
-            ? FlagsExtensions.MemberBits(type).Select(m => (m.Name, (long)m.Bit))
-            : Enum.GetNames(type).Select(n => (n, ToInt64(value: Enum.Parse(type, value: n))));
+            ? FlagsExtensions.MemberBits(type).Select(flagMember => (flagMember.Name, (long)flagMember.Bit))
+            // The first element keeps the name n. A bare enumName renames that tuple element.
+            : Enum.GetNames(type).Select(enumName => (n: enumName, ToInt64(value: Enum.Parse(type, value: enumName))));
         foreach ((string name, long value) in members)
         {
             byName.Add(name, value);

@@ -7,7 +7,7 @@ namespace Aow.Rtl;
 public static class DelphiConversions
 {
     // SYSUTILS.PAS IntToHex uses FormatBuf, which ignores precision outside 0..15.
-    public static string IntToHex(int value, int digits) => ((uint)value).ToString("X", provider: CultureInfo.InvariantCulture).PadLeft(digits is > 0 and < 16 ? digits : 0, paddingChar: '0');
+    public static string IntegerToHex(int value, int digits) => ((uint)value).ToString("X", provider: CultureInfo.InvariantCulture).PadLeft(digits is > 0 and < 16 ? digits : 0, paddingChar: '0');
 
     public static int StrToInt(string? value) => TryInteger(value, out int result) ? result
         : throw new FormatException($"'{value}' is not a valid integer value");

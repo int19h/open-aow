@@ -100,10 +100,10 @@ public sealed class ColdRecordCodecTests : FormatsTest
 
     private static void Expect(RecordNode node)
     {
-        for (int i = 0; i < ColdRaceRecord.FieldCount; i++)
+        for (int fieldIndex = 0; fieldIndex < ColdRaceRecord.FieldCount; fieldIndex++)
         {
-            IntegerNode number = Assert.IsType<IntegerNode>(node.Find($"A{i}"));
-            Assert.Equal(expected: i + 1L, actual: number.Value);
+            IntegerNode number = Assert.IsType<IntegerNode>(node.Find($"A{fieldIndex}"));
+            Assert.Equal(expected: fieldIndex + 1L, actual: number.Value);
         }
     }
 
@@ -113,10 +113,10 @@ public sealed class ColdRecordCodecTests : FormatsTest
         using Barrier barrier = new(Threads);
         Exception?[] errors = new Exception?[Threads];
         Thread[] threads = new Thread[Threads];
-        for (int i = 0; i < Threads; i++)
+        for (int threadIndex = 0; threadIndex < Threads; threadIndex++)
         {
-            int index = i;
-            threads[i] = new Thread(() =>
+            int index = threadIndex;
+            threads[threadIndex] = new Thread(() =>
             {
                 try
                 {
@@ -132,7 +132,7 @@ public sealed class ColdRecordCodecTests : FormatsTest
                 IsBackground = true,
                 Name = "cold-record",
             };
-            threads[i].Start();
+            threads[threadIndex].Start();
         }
 
         bool finished = true;
@@ -152,9 +152,9 @@ public sealed class ColdRecordCodecTests : FormatsTest
     private static JsonObject Fields()
     {
         JsonObject record = new();
-        for (int i = 0; i < ColdRaceRecord.FieldCount; i++)
+        for (int fieldIndex = 0; fieldIndex < ColdRaceRecord.FieldCount; fieldIndex++)
         {
-            _ = record.Add($"A{i}", value: new JsonInteger(i + 1));
+            _ = record.Add($"A{fieldIndex}", value: new JsonInteger(fieldIndex + 1));
         }
 
         return record;

@@ -69,10 +69,10 @@ internal sealed class CoordinateCodec : PropertyCodec
     }
 
     /// <summary>The coordinate of three document numbers without its zero parts, or null when each part is zero.</summary>
-    internal TreeValue? ReadParts(JsonInteger x, JsonInteger y, JsonInteger level, DocumentSite site)
+    internal TreeValue? ReadParts(JsonInteger placeX, JsonInteger placeY, JsonInteger level, DocumentSite site)
     {
         JsonObject parts = new();
-        foreach ((string name, JsonInteger value) in new[] { ("X", x), ("Y", y), ("MapLevel", level) })
+        foreach ((string name, JsonInteger value) in new[] { ("X", placeX), ("Y", placeY), ("MapLevel", level) })
         {
             if (value.Value != 0)
             {
@@ -112,21 +112,21 @@ internal sealed class CoordinateCodec : PropertyCodec
 
         string[] expected = ["X", "Y", "MapLevel"];
         (string Name, int Id)[] parsed = new (string Name, int Id)[3];
-        for (int i = 0; i < 3; i++)
+        for (int partIndex = 0; partIndex < 3; partIndex++)
         {
-            if (parts.Items[i] is not JsonObject part
+            if (parts.Items[partIndex] is not JsonObject part
                 || part["name"] is not JsonString { Value: var name }
                 || part["id"] is not JsonInteger id)
             {
-                throw new InvalidOperationException($"{path} coordinate part {expected[i]} names itself and its id.");
+                throw new InvalidOperationException($"{path} coordinate part {expected[partIndex]} names itself and its id.");
             }
 
-            if (name != expected[i])
+            if (name != expected[partIndex])
             {
-                throw new InvalidOperationException(string.Create(CultureInfo.InvariantCulture, handler: $"{path} part {i} is {expected[i]}."));
+                throw new InvalidOperationException(string.Create(CultureInfo.InvariantCulture, handler: $"{path} part {partIndex} is {expected[partIndex]}."));
             }
 
-            parsed[i] = (name, (int)id.Value);
+            parsed[partIndex] = (name, (int)id.Value);
         }
         int modelWidth = source["modelWidth"] is JsonInteger declaredModelWidth ? (int)declaredModelWidth.Value : (int)width.Value;
         return modelWidth is not (1 or 4) || modelWidth < width.Value

@@ -46,7 +46,7 @@ public sealed class AIMoveControl : EngineObject
     private MovePointTable _transportMovePointTable;
     private bool _multipleTransportGaps;
     private AIMoveControlMode _mode;
-    private int _state;
+    private Step _step;
     private readonly MoveControlSettings _pathSettings;
 
     // AIGroup.pas:3918
@@ -81,9 +81,9 @@ public sealed class AIMoveControl : EngineObject
     // AIGroup.pas:3951
     public void ProcessCanMove()
     {
-        switch (_state)
+        switch (_step)
         {
-            case 0:
+            case Step.FastCheck:
                 _pathSettings.MovePointsMax = Settings.QuickMovePointsMax;
                 int points = GetEngine().StrategicMap.MoveControl.CanMove(_pathSettings, mode: CanMoveModes.Fast);
                 Settings.MovePoints = points;
@@ -93,7 +93,7 @@ public sealed class AIMoveControl : EngineObject
                 }
                 else
                 {
-                    _state += 1;
+                    Enter(Step.ExactCanMove);
                     if (GetEngine().StrategicMap.AIExecutor.ProcessTimeLeft > 6)
                     {
                         ProcessCanMove();
@@ -101,12 +101,17 @@ public sealed class AIMoveControl : EngineObject
                 }
 
                 break;
-            case 1:
+            case Step.ExactCanMove:
                 _pathSettings.MovePointsMax = Settings.MovePointsMax;
                 int canMove = GetEngine().StrategicMap.MoveControl.CanMove(_pathSettings, mode: CanMoveModes.Exact);
                 Settings.MovePoints = canMove;
                 Settings.TransportPath.Assign(_pathSettings.Path);
                 ProcessingDone(AIMoveControlStatus.Done);
+                break;
+            // The transport legs belong to ProcessTransporterCanMove.
+            case Step.TransportLegFast:
+                break;
+            case Step.TransportLegExact:
                 break;
             default:
                 break;
@@ -203,16 +208,16 @@ public sealed class AIMoveControl : EngineObject
     public void ProcessTransporterCanMove()
     {
         int points;
-        switch (_state)
+        switch (_step)
         {
-            case 0:
+            case Step.FastCheck:
                 _pathSettings.MovePointTable = _movePointTable;
                 _pathSettings.MovePointsMax = Settings.QuickMovePointsMax;
                 points = GetEngine().StrategicMap.MoveControl.CanMove(_pathSettings, mode: CanMoveModes.Fast);
                 Settings.MovePoints = points;
                 if (points == -1)
                 {
-                    _state += 1;
+                    Enter(Step.ExactCanMove);
                     if (GetEngine().StrategicMap.AIExecutor.ProcessTimeLeft > 6)
                     {
                         ProcessTransporterCanMove();
@@ -224,7 +229,8 @@ public sealed class AIMoveControl : EngineObject
                 }
 
                 break;
-            case 1:
+            // A walking group runs CanMove exact on this step. A transporter searches the combined path. The gap check is TransportLegExact.
+            case Step.ExactCanMove:
                 SelectCombinedTransporterArmyMpT();
                 _pathSettings.MovePointsMax = Settings.MovePointsMax;
                 _pathSettings.Mode = Settings.MoveMode | MoveModes.AvoidArmies;
@@ -239,7 +245,7 @@ public sealed class AIMoveControl : EngineObject
                     Settings.TransportPath.Assign(_pathSettings.Path);
                     if (CalculateTransportGaps(_pathSettings.Path, table: _movePointTable))
                     {
-                        _state = 2;
+                        Enter(Step.TransportLegFast);
                         _pathSettings.MovePointTable = _transportMovePointTable;
                         // This mode runs only for settings with a transporter.
                         MapCoordinate transporterLocation = Settings.Transporter!.GetLocation();
@@ -267,12 +273,12 @@ public sealed class AIMoveControl : EngineObject
                 }
 
                 break;
-            case 2:
+            case Step.TransportLegFast:
                 _pathSettings.MovePointsMax = Settings.QuickMovePointsMax;
                 points = GetEngine().StrategicMap.MoveControl.CanMove(_pathSettings, mode: CanMoveModes.Fast);
                 if (points == -1)
                 {
-                    _state = 3;
+                    Enter(Step.TransportLegExact);
                     if (GetEngine().StrategicMap.AIExecutor.ProcessTimeLeft > 6)
                     {
                         ProcessTransporterCanMove();
@@ -299,7 +305,7 @@ public sealed class AIMoveControl : EngineObject
                 }
 
                 break;
-            case 3:
+            case Step.TransportLegExact:
                 _pathSettings.MovePointTable = _transportMovePointTable;
                 _pathSettings.MovePointsMax = Settings.MovePointsMax;
                 points = GetEngine().StrategicMap.MoveControl.CanMove(_pathSettings, mode: CanMoveModes.Exact);
@@ -317,7 +323,7 @@ public sealed class AIMoveControl : EngineObject
                         _pathSettings.SetDestinationPosition(location);
 
                         _multipleTransportGaps = false;
-                        _state = 2;
+                        Enter(Step.TransportLegFast);
                         if (GetEngine().StrategicMap.AIExecutor.ProcessTimeLeft > 1)
                         {
                             ProcessTransporterCanMove();
@@ -378,7 +384,7 @@ public sealed class AIMoveControl : EngineObject
             _pathSettings.MovePointTable = _movePointTable;
             if (Settings.Source.MapLevel == Settings.Destination.MapLevel)
             {
-                _state = 0;
+                Enter(Step.FastCheck);
                 if (GetEngine().StrategicMap.AIExecutor.ProcessTimeLeft > 1)
                 {
                     ProcessCanMove();
@@ -386,7 +392,7 @@ public sealed class AIMoveControl : EngineObject
             }
             else
             {
-                _state = 1;
+                Enter(Step.ExactCanMove);
             }
 
             return true;
@@ -398,7 +404,7 @@ public sealed class AIMoveControl : EngineObject
             _pathSettings.TransporterArmy = armyHexSprite;
             if (Settings.Source.MapLevel == Settings.Destination.MapLevel)
             {
-                _state = 0;
+                Enter(Step.FastCheck);
                 if (GetEngine().StrategicMap.AIExecutor.ProcessTimeLeft > 1)
                 {
                     ProcessTransporterCanMove();
@@ -406,7 +412,7 @@ public sealed class AIMoveControl : EngineObject
             }
             else
             {
-                _state = 1;
+                Enter(Step.ExactCanMove);
             }
 
             return true;
@@ -453,6 +459,18 @@ public sealed class AIMoveControl : EngineObject
 
     private static MapCoordinate GetNextTransportDestination(AIMoveControlSettings settings)
         => GateSwitches.EmulateOriginalBugs ? settings.TransportSource : settings.TransportDestination;
+
+    internal void BeginTransportLegFast() => Enter(Step.TransportLegFast);
+
+    private void Enter(Step step) => _step = step;
+
+    private enum Step
+    {
+        FastCheck,
+        ExactCanMove,
+        TransportLegFast,
+        TransportLegExact,
+    }
 }
 
 public enum AIMoveControlMode : byte

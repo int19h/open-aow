@@ -14,7 +14,7 @@ public sealed class TransportProfileTests : FormatsTest
 {
     // 0x40000000 and 0x50000000. The disk schema has no member in either range.
     private const int PortId = 0x40000000;
-    private const int ModId = 0x50000000;
+    private const int ModificationId = 0x50000000;
 
     private const string SampleSchema = """
         {"version": 6, "classes": [
@@ -74,7 +74,7 @@ public sealed class TransportProfileTests : FormatsTest
     }
 
     [Fact]
-    public void AModRangeMemberIsRefusedWithItsPath()
+    public void AModificationRangeMemberIsRefusedWithItsPath()
     {
         FormatSchema schema = Sample;
         SchemaClass classValue = schema.Get("TokenEvent");
@@ -87,7 +87,7 @@ public sealed class TransportProfileTests : FormatsTest
         ConversionException error = Assert.Throws<ConversionException>(() => Packet(node, schema));
         Assert.Equal(Codes.Unrepresentable, error.Diagnostic.Code);
         Assert.Equal("root.ModState", error.Diagnostic.Path);
-        Assert.Equal(ModId.ToString(System.Globalization.CultureInfo.InvariantCulture), error.Diagnostic.Value);
+        Assert.Equal(ModificationId.ToString(System.Globalization.CultureInfo.InvariantCulture), error.Diagnostic.Value);
     }
 
     [Fact]
@@ -164,7 +164,7 @@ public sealed class TransportProfileTests : FormatsTest
         Assert.Equal(actual: OriginalBackend.Write(node, classValue: classValue, schema: schema, engine: "game", profile: TransportProfile.Name), expected: disk);
 
         byte[] packet = Packet(node, schema);
-        Assert.Equal(1361, GameBoundary.ReadPacketClassId(packet));
+        Assert.Equal(1_361, GameBoundary.ReadPacketClassId(packet));
         Assert.True(packet.AsSpan(packet.Length - disk.Length).SequenceEqual(disk));
     }
 
@@ -176,5 +176,5 @@ public sealed class TransportProfileTests : FormatsTest
     }
 
     private static byte[] Packet(ObjectNode node, FormatSchema schema)
-        => GameBoundary.WritePacket(node, classId: 1361, className: "TokenEvent", schema: schema);
+        => GameBoundary.WritePacket(node, classId: 1_361, className: "TokenEvent", schema: schema);
 }

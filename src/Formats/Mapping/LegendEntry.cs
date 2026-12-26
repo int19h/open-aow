@@ -70,11 +70,11 @@ internal sealed class LegendEntry(CellClass cellClass, long resourceId)
         if (length >= CompleteLength && letters.Length != Class.Name.Length)
         {
             _ = code.Append('X');
-            for (int i = 0; i < Class.Name.Length; i++)
+            for (int characterIndex = 0; characterIndex < Class.Name.Length; characterIndex++)
             {
-                if (!char.IsAsciiLetterOrDigit(Class.Name[i]))
+                if (!char.IsAsciiLetterOrDigit(Class.Name[characterIndex]))
                 {
-                    _ = code.Append(CultureInfo.InvariantCulture, handler: $"{i:X4}{(int)Class.Name[i]:X4}");
+                    _ = code.Append(CultureInfo.InvariantCulture, handler: $"{characterIndex:X4}{(int)Class.Name[characterIndex]:X4}");
                 }
             }
 

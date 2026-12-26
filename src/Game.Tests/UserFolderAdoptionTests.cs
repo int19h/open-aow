@@ -174,8 +174,8 @@ public sealed class UserFolderAdoptionTests
     }
 
     private static int CountTurnFiles(LayeredFileSystem files, string folder)
-        => files.FindEntries($"{folder}\\*.asg", attributes: DelphiFiles.faDirectory)
-            .Count(entry => (entry.Attribute & DelphiFiles.faDirectory) == 0
+        => files.FindEntries($"{folder}\\*.asg", attributes: DelphiFiles.FileAttributeDirectory)
+            .Count(entry => (entry.Attribute & DelphiFiles.FileAttributeDirectory) == 0
                 && entry.Name.EndsWith(".asg", comparisonType: StringComparison.OrdinalIgnoreCase));
 
     private static string RealRoot(ProbeRoot probe) => Path.Combine(probe.Root, "real");

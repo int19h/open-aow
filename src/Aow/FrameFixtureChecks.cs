@@ -46,7 +46,7 @@ internal static class FrameFixtureChecks
         FixtureClock clock = new(new(2000, 1, 1, 12, 0, 0));
         clock.WaitMilliseconds(90000);
         Check(clock.Now == new DateTime(2000, 1, 1, 12, 0, 0) && clock.ElapsedMilliseconds == 90000, label: "wall time stays fixed while pacing advances");
-        Check(DelphiDateTime.DateTimeToStr(DelphiDateTime.EncodeDate(2000, 1, 1) + DelphiDateTime.EncodeTime(12, 0, 0, millisecond: 0)) == "1/1/2000 12:00:00 PM", label: "native English file date includes seconds and the day period");
+        Check(DelphiDateTime.DateTimeToString(DelphiDateTime.EncodeDate(2000, 1, 1) + DelphiDateTime.EncodeTime(12, 0, 0, millisecond: 0)) == "1/1/2000 12:00:00 PM", label: "native English file date includes seconds and the day period");
 
         DateTime displayedFileTime = new(2000, 1, 1, 13, 0, 0);
         Check(FrameFixture.FileStampUtc(displayedFileTime, offset: TimeSpan.FromHours(-7)) ==

@@ -64,22 +64,22 @@ public sealed class MemoryProbeTests
     {
         ProbeLines probe = new("record-move");
         Ptr<Item> items = Ptr<Item>.Alloc(5);
-        for (int i = 0; i < 5; i++)
+        for (int index = 0; index < 5; index++)
         {
-            items[i].First = i + 1;
-            items[i].Second = (i + 1) * 10;
+            items[index].First = index + 1;
+            items[index].Second = (index + 1) * 10;
         }
         int count = 3;
         Ptr<Item>.Copy(items + 1, destination: items, count);
-        for (int i = 0; i < 5; i++)
+        for (int index = 0; index < 5; index++)
         {
-            probe.Fact("left", value: $"{i} {items[i].First} {items[i].Second}");
+            probe.Fact("left", value: $"{index} {items[index].First} {items[index].Second}");
         }
 
         Ptr<Item>.Copy(items, destination: items + 1, count);
-        for (int i = 0; i < 5; i++)
+        for (int index = 0; index < 5; index++)
         {
-            probe.Fact("right", value: $"{i} {items[i].First} {items[i].Second}");
+            probe.Fact("right", value: $"{index} {items[index].First} {items[index].Second}");
         }
 
         count = 0;

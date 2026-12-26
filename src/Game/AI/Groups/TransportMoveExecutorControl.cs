@@ -27,9 +27,9 @@ public class TransportMoveExecutorControl(CustomNode? owner) : AIMoveExecutorCon
         int selection;
         AIMoveExecutorArmy army;
         AIMoveExecutorMove? move;
-        switch (State)
+        switch (_step)
         {
-            case 0:
+            case Step.PlanIdlePaths:
                 aiMoveExecutorArmyList = Executor.CreateArmies(AIMoveExecutorUnitStatuses.Ready | AIMoveExecutorUnitStatuses.Done);
                 armyIndex = 0;
                 timeLeft = 5;
@@ -58,7 +58,7 @@ public class TransportMoveExecutorControl(CustomNode? owner) : AIMoveExecutorCon
                 {
                     if (!TransportDone())
                     {
-                        State += 1;
+                        Enter(Step.MoveArrivingArmies);
                         UpdateTransportMeetingPoint();
                     }
                     else
@@ -68,7 +68,7 @@ public class TransportMoveExecutorControl(CustomNode? owner) : AIMoveExecutorCon
                 }
 
                 break;
-            case 1:
+            case Step.MoveArrivingArmies:
                 aiMoveExecutorArmyList = Executor.CreateArmies(AIMoveExecutorUnitStatuses.Ready);
                 index = aiMoveExecutorArmyList.IndexOfTransportStatus(AIMoveExecutorTransportStatus.Arriving);
                 if (index != -1)
@@ -84,11 +84,11 @@ public class TransportMoveExecutorControl(CustomNode? owner) : AIMoveExecutorCon
                 }
                 else
                 {
-                    State += 1;
+                    Enter(Step.DumpBeforeBoarding);
                 }
 
                 break;
-            case 2:
+            case Step.DumpBeforeBoarding:
                 aiMoveExecutorArmyList = Executor.CreateArmies(AIMoveExecutorUnitStatuses.Ready | AIMoveExecutorUnitStatuses.Done);
                 index = aiMoveExecutorArmyList.IndexOfTransportStatus(AIMoveExecutorTransportStatus.Boarding);
                 bool isAtBoardingPoint = index != -1;
@@ -100,7 +100,7 @@ public class TransportMoveExecutorControl(CustomNode? owner) : AIMoveExecutorCon
 
                 if (isAtBoardingPoint)
                 {
-                    // AIGroup.pas TTransportMEC.CalculateMoves state 2. TimeLeft starts at 5 and the loop keeps TimeLeft > 2.
+                    // AIGroup.pas TTransportMEC.CalculateMoves, Delphi state 2, this DumpBeforeBoarding step. TimeLeft starts at 5 and the loop keeps TimeLeft > 2.
                     // The loop does not lower TimeLeft, so the guard stays true.
                     armyIndex = 0;
                     timeLeft = 5;
@@ -119,7 +119,7 @@ public class TransportMoveExecutorControl(CustomNode? owner) : AIMoveExecutorCon
                     {
                         if (!TransportDone())
                         {
-                            State += 1;
+                            Enter(Step.MoveTransportedArmy);
                         }
                         else
                         {
@@ -129,11 +129,11 @@ public class TransportMoveExecutorControl(CustomNode? owner) : AIMoveExecutorCon
                 }
                 else
                 {
-                    State += 1;
+                    Enter(Step.MoveTransportedArmy);
                 }
 
                 break;
-            case 3:
+            case Step.MoveTransportedArmy:
                 aiMoveExecutorArmyList = Executor.CreateArmies(AIMoveExecutorUnitStatuses.Ready);
                 index = aiMoveExecutorArmyList.IndexOfTransportStatus(AIMoveExecutorTransportStatus.Transporting);
                 bool isAtDestination = index != -1;
@@ -193,9 +193,9 @@ public class TransportMoveExecutorControl(CustomNode? owner) : AIMoveExecutorCon
                     }
                 }
 
-                State += 1;
+                Enter(Step.MoveTransporterToDestination);
                 break;
-            case 4:
+            case Step.MoveTransporterToDestination:
                 if (Executor.Transporter!.Status == AIMoveExecutorUnitStatus.Ready)
                 {
                     aiMoveExecutorArmyList = Executor.CreateArmies(AIMoveExecutorUnitStatuses.Ready | AIMoveExecutorUnitStatuses.Done);
@@ -213,9 +213,9 @@ public class TransportMoveExecutorControl(CustomNode? owner) : AIMoveExecutorCon
                     }
                 }
 
-                State += 1;
+                Enter(Step.MoveBoardersToPoint);
                 break;
-            case 5:
+            case Step.MoveBoardersToPoint:
                 aiMoveExecutorArmyList = Executor.CreateArmies(AIMoveExecutorUnitStatuses.Ready);
                 armyIndex = 0;
                 timeLeft = 5;
@@ -241,11 +241,11 @@ public class TransportMoveExecutorControl(CustomNode? owner) : AIMoveExecutorCon
 
                 if (armyIndex == aiMoveExecutorArmyList.Count)
                 {
-                    State += 1;
+                    Enter(Step.MoveTransporterToSource);
                 }
 
                 break;
-            case 6:
+            case Step.MoveTransporterToSource:
                 if (Executor.Transporter!.Status == AIMoveExecutorUnitStatus.Ready)
                 {
                     aiMoveExecutorArmyList = Executor.CreateArmies(AIMoveExecutorUnitStatuses.Ready | AIMoveExecutorUnitStatuses.Queued | AIMoveExecutorUnitStatuses.Done);
@@ -264,9 +264,9 @@ public class TransportMoveExecutorControl(CustomNode? owner) : AIMoveExecutorCon
                     }
                 }
 
-                State += 1;
+                Enter(Step.LoadWaitingBoarders);
                 break;
-            case 7:
+            case Step.LoadWaitingBoarders:
                 if (Executor.Transporter!.Status == AIMoveExecutorUnitStatus.Ready)
                 {
                     aiMoveExecutorArmyList = Executor.CreateArmies(AIMoveExecutorUnitStatuses.Ready | AIMoveExecutorUnitStatuses.Queued | AIMoveExecutorUnitStatuses.Done);
@@ -297,16 +297,16 @@ public class TransportMoveExecutorControl(CustomNode? owner) : AIMoveExecutorCon
                     }
                 }
 
-                State += 1;
+                Enter(Step.RunQueuedMoves);
                 break;
-            case 8:
+            case Step.RunQueuedMoves:
                 if (Executor.Moves.Count == 0)
                 {
                     Done();
                 }
                 else
                 {
-                    State = 1;
+                    Enter(Step.MoveArrivingArmies);
                     Executor.ExecuteMoves();
                 }
 
@@ -333,7 +333,7 @@ public class TransportMoveExecutorControl(CustomNode? owner) : AIMoveExecutorCon
             }
         }
 
-        State = -1;
+        MarkDone();
     }
 
     // AIGroup.pas:5465
@@ -709,5 +709,28 @@ public class TransportMoveExecutorControl(CustomNode? owner) : AIMoveExecutorCon
         {
             Executor.Status = AIMoveExecutorStatus.Failed;
         }
+    }
+
+    private Step _step;
+
+    private void Enter(Step step)
+    {
+        _step = step;
+        ClearDone();
+    }
+
+    protected internal override void Restart() => Enter(Step.PlanIdlePaths);
+
+    private enum Step
+    {
+        PlanIdlePaths,
+        MoveArrivingArmies,
+        DumpBeforeBoarding,
+        MoveTransportedArmy,
+        MoveTransporterToDestination,
+        MoveBoardersToPoint,
+        MoveTransporterToSource,
+        LoadWaitingBoarders,
+        RunQueuedMoves,
     }
 }

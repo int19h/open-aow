@@ -174,10 +174,10 @@ internal sealed partial class SetCodec(string typeName, int width) : PropertyCod
         ulong mask = 0;
         int bits = Width * 8;
         HashSet<int> seen = [];
-        for (int i = 0; i < array.Items.Count; i++)
+        for (int index = 0; index < array.Items.Count; index++)
         {
-            JsonValue item = array.Items[i];
-            DocumentNodePath at = path.Item(i);
+            JsonValue item = array.Items[index];
+            DocumentNodePath at = path.Item(index);
             long ordinal;
             if (item is JsonString text)
             {
@@ -222,9 +222,9 @@ internal sealed partial class SetCodec(string typeName, int width) : PropertyCod
     internal static ulong Mask(ReadOnlySpan<byte> bytes)
     {
         ulong mask = 0;
-        for (int i = 0; i < bytes.Length; i++)
+        for (int byteIndex = 0; byteIndex < bytes.Length; byteIndex++)
         {
-            mask |= (ulong)bytes[i] << (8 * i);
+            mask |= (ulong)bytes[byteIndex] << (8 * byteIndex);
         }
 
         return mask;
@@ -267,10 +267,10 @@ internal sealed partial class FixedArrayCodec(int width, bool signed, int count)
         }
 
         JsonArray array = new();
-        for (int i = 0; i < node.Items.Count; i++)
+        for (int index = 0; index < node.Items.Count; index++)
         {
-            DocumentSite item = site.At(site.Path.Item(i), element: true);
-            if (node.Items[i] is not IntegerNode integer || integer.Width != Width || integer.Signed != Signed)
+            DocumentSite item = site.At(site.Path.Item(index), element: true);
+            if (node.Items[index] is not IntegerNode integer || integer.Width != Width || integer.Signed != Signed)
             {
                 throw item.Mismatch($"{site.Property?.Name ?? "The value"} is an integer.");
             }
@@ -307,11 +307,11 @@ internal sealed partial class FixedArrayCodec(int width, bool signed, int count)
         }
 
         List<long> numbers = [with(array.Items.Count)];
-        for (int i = 0; i < array.Items.Count; i++)
+        for (int index = 0; index < array.Items.Count; index++)
         {
-            if (array.Items[i] is not JsonInteger integer)
+            if (array.Items[index] is not JsonInteger integer)
             {
-                throw context.Fail(Codes.Type, message: $"{name} is an integer.", at: array.Items[i], path: path.Item(i), value: array.Items[i].KindName);
+                throw context.Fail(Codes.Type, message: $"{name} is an integer.", at: array.Items[index], path: path.Item(index), value: array.Items[index].KindName);
             }
 
             numbers.Add(integer.Value);

@@ -14,9 +14,9 @@ public class DefaultMoveExecutorControl(CustomNode? owner) : AIMoveExecutorContr
         AIMoveExecutorArmyList armies;
         AIMoveExecutorMove? move;
         byte moveResult;
-        switch (State)
+        switch (_step)
         {
-            case 0:
+            case Step.CreateMoves:
                 armies = Executor.CreateArmies(AIMoveExecutorUnitStatuses.Ready);
                 if (armies.Count != 0)
                 {
@@ -42,7 +42,7 @@ public class DefaultMoveExecutorControl(CustomNode? owner) : AIMoveExecutorContr
                     if (Executor.Moves.Count != 0)
                     {
                         Executor.ExecuteMoves();
-                        State = Executor.Mode.Contains(AIMoveExecutorModes.Attack) ? 1 : 2;
+                        Enter(Executor.Mode.Contains(AIMoveExecutorModes.Attack) ? Step.TrySurround : Step.Finish);
                     }
                 }
 
@@ -50,7 +50,7 @@ public class DefaultMoveExecutorControl(CustomNode? owner) : AIMoveExecutorContr
                 {
                     if (Executor.Mode.Contains(AIMoveExecutorModes.Attack))
                     {
-                        State = 1;
+                        Enter(Step.TrySurround);
                     }
                     else
                     {
@@ -59,7 +59,7 @@ public class DefaultMoveExecutorControl(CustomNode? owner) : AIMoveExecutorContr
                 }
 
                 break;
-            case 1:
+            case Step.TrySurround:
                 int index = 0;
                 bool cannotMove = true;
                 armies = Executor.CreateArmies(AIMoveExecutorUnitStatuses.Ready | AIMoveExecutorUnitStatuses.Done);
@@ -89,11 +89,28 @@ public class DefaultMoveExecutorControl(CustomNode? owner) : AIMoveExecutorContr
 
                 Done();
                 break;
-            case 2:
+            case Step.Finish:
                 Done();
                 break;
             default:
                 break;
         }
+    }
+
+    private Step _step;
+
+    private void Enter(Step step)
+    {
+        _step = step;
+        ClearDone();
+    }
+
+    protected internal override void Restart() => Enter(Step.CreateMoves);
+
+    private enum Step
+    {
+        CreateMoves,
+        TrySurround,
+        Finish,
     }
 }

@@ -463,9 +463,20 @@ by type or id:
   enters a rules class. The tactical map generator asks the structure for its map name.
 - Production orders and diplomatic proposals. A production item holds a `ProductionOrder` and a
   diplomatic action a `DiplomaticProposal`, open abstract records whose kinds carry the behavior
-  (`AoWE.ProductionOrders.cs`, `AoWE.DiplomaticProposals.cs`). A `Catalog` registry turns the id
+  (`src/Game/World/Structures/ProductionOrder.cs`, `src/Game/World/Structures/ProduceUnit.cs`,
+  `src/Game/Session/DiplomaticProposal.cs`, `src/Game/Session/DeclareWar.cs`). A `Catalog` registry turns the id
   stored in a save into the kind, and an id that no kind registered reads and writes back
   unchanged.
+
+A catalog entry's id is a qualified name, a mod id and a local name, and that name stays once it is published.
+Display text is a separate localized string. A base-game row takes its local name from the committed mapping table
+for its family. Every other row takes `<derived name>.<id>`, where the id is the library id for items and heroes,
+the slot for units, races and hero resources, and the `Id` for texts. The derived name depends on the entry alone,
+not on its neighbours, list order or other loaded rows. A world item or hero uses the derived name of its template
+when the library lookup finds that template, and its own derived name otherwise. Original indices live only in the
+mapping tables and at the original-format boundary. They are not part of the id. Mod entries follow base-game rows
+in mod load and declaration order. At run time code holds the catalog object. A live object's id is a string of the
+form `Kind[n]`, with the serial that family allocates.
 
 `ClassRegistry.cs` registers the original kinds and renderers. Registration from another assembly,
 with the ids the mod loader assigns, is the work of milestone 10 (`milestones.md` section 10).
@@ -591,7 +602,7 @@ The second stage starts when milestone 2.4 passes and the C# tree becomes the so
   owner still lives in the untyped field of `EngineObject`. The children of an `OwningNode` or an
   `ObservableNode` live in a private `EngineObjectList`, a `DelphiList<EngineObject>` that
   keeps empty slots in place (the slot is the stored slot). Every write of a child goes through
-  the checked adder, setter, `InsertChild`, `AppendChild` or `PlaceChild`. Reads go through
+  the checked adder, setter, `InsertChild` or `AppendChild`. Reads go through
   `GetChild` (the slot without a range check, as the original reads it), `GetChildInRange` and
   the typed indexers, and the original's direct reorderings of the list are node members that do
   not notify: `SortChildren`, `MoveChild`, `ExchangeChildren`, `PackChildren`, `DropChild`,

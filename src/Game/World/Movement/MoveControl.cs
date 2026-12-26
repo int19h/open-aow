@@ -180,19 +180,6 @@ public partial class MoveControl(GameMap owner) : IDisposable
         }
     }
 
-    // MoveT.PAS:274
-    public void Clear()
-    {
-        Deactivate();
-        Player = null;
-        MapLevel = null;
-        Source = MapCoordinate.None;
-        Destination = MapCoordinate.None;
-        _processedCount = 0;
-        _movePoint = DefaultMoveOnMovePointProc;
-        _processedMapFields = null!;
-    }
-
     // MoveT.PAS:299
     public int DefaultMoveOnMovePointProc(MapField mapField, int moveOverCode)
     {

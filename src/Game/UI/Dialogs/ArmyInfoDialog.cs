@@ -34,19 +34,19 @@ public sealed partial class ArmyInfoDialog(UIContext ui) : UIModule(ui)
     private ArmyInfoEventLog? EventOrNull => Event;
 
     // AoWArmyInfoDlg.pas:63
-    public void DrawUnit(int index, in Rect R, ref LockedSurface lockedSurface)
+    public void DrawUnit(int index, in Rect unitRectangle, ref LockedSurface lockedSurface)
     {
         UnitShowInfo info;
         if (index < Event.ArmyView.Units.Count)
         {
             Rect saveRectangle = lockedSurface.ClipRectangle;
-            if (!lockedSurface.TryNarrowClip(R))
+            if (!lockedSurface.TryNarrowClip(unitRectangle))
             {
                 return;
             }
 
-            int x = (R.Right + R.Left) / 2;
-            int y = (R.Top + R.Bottom) / 2;
+            int x = (unitRectangle.Right + unitRectangle.Left) / 2;
+            int y = (unitRectangle.Top + unitRectangle.Bottom) / 2;
             Units.Alignment alignment = Event.ArmyView.Units.GetUnit(index).GetAlignment();
             LibraryImage? image;
             if ((int)alignment < UI.Graphics.UnitBackgrounds.Count)
@@ -105,7 +105,7 @@ public sealed partial class ArmyInfoDialog(UIContext ui) : UIModule(ui)
     }
 
     // AoWArmyInfoDlg.pas:121
-    public void U1MouseDown(MouseButton button, ShiftStates shift, int X, int Y, int slot)
+    public void U1MouseDown(MouseButton button, ShiftStates shift, int x, int y, int slot)
     {
         int count = Event.ArmyView.Units.Count;
         if (slot < count)
@@ -124,32 +124,32 @@ public sealed partial class ArmyInfoDialog(UIContext ui) : UIModule(ui)
     // AoWArmyInfoDlg.pas:134
     public void U1PreDraw(Frame sender, LockedSurface lockedSurface, int slot)
     {
-        Rect r = default;
-        r.Left = sender.WinLeft + UnitPanel.AbsoluteLeft + 1;
-        r.Right = sender.WinWidth + r.Left;
-        r.Top = sender.WinTop + UnitPanel.AbsoluteTop;
-        r.Bottom = sender.WinHeight + r.Top;
-        DrawUnit(slot, r, ref lockedSurface);
+        Rect unitRectangle = default;
+        unitRectangle.Left = sender.WinLeft + UnitPanel.AbsoluteLeft + 1;
+        unitRectangle.Right = sender.WinWidth + unitRectangle.Left;
+        unitRectangle.Top = sender.WinTop + UnitPanel.AbsoluteTop;
+        unitRectangle.Bottom = sender.WinHeight + unitRectangle.Top;
+        DrawUnit(slot, unitRectangle, ref lockedSurface);
     }
 
     // AoWArmyInfoDlg.pas:146
     public void FaceFramePreDraw(LockedSurface lockedSurface)
     {
-        Rect r = default;
-        r.Left = FaceFrame.WinLeft + Window.WinLeft;
-        r.Right = FaceFrame.WinWidth + r.Left;
-        r.Top = FaceFrame.WinTop + Window.WinTop;
-        r.Bottom = FaceFrame.WinHeight + r.Top;
+        Rect faceRectangle = default;
+        faceRectangle.Left = FaceFrame.WinLeft + Window.WinLeft;
+        faceRectangle.Right = FaceFrame.WinWidth + faceRectangle.Left;
+        faceRectangle.Top = FaceFrame.WinTop + Window.WinTop;
+        faceRectangle.Bottom = FaceFrame.WinHeight + faceRectangle.Top;
 
-        int i = 0;
-        while ((Event.Selection & (1 << i)) == 0 && i != Event.ArmyView.Units.Count)
+        int selectedUnitIndex = 0;
+        while ((Event.Selection & (1 << selectedUnitIndex)) == 0 && selectedUnitIndex != Event.ArmyView.Units.Count)
         {
-            i += 1;
+            selectedUnitIndex += 1;
         }
 
-        if (i < Event.ArmyView.Units.Count)
+        if (selectedUnitIndex < Event.ArmyView.Units.Count)
         {
-            Event.ArmyView.Units.GetUnit(i).ShowFace(r, lockedSurface);
+            Event.ArmyView.Units.GetUnit(selectedUnitIndex).ShowFace(faceRectangle, lockedSurface);
         }
     }
 

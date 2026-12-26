@@ -162,20 +162,20 @@ public static partial class Fixtures
     private static string CasesOf(JsonValue value, string classValue)
     {
         List<string> found = [];
-        void Walk(JsonValue v)
+        void Walk(JsonValue node)
         {
-            switch (v)
+            switch (node)
             {
                 case JsonObject objectValue:
                     if (objectValue["$class"] is JsonString { } name && name.Value == classValue && objectValue["$case"] is JsonString kind)
                     {
-                        IEnumerable<string> fields = objectValue.Members.Where(m => !m.Name.StartsWith('$') && m.Name is not ("Source" or "Target" or "OtherPlayer"))
-                            .Select(m => $"{m.Name}={(m.Value is JsonInteger i ? i.Value.ToString(System.Globalization.CultureInfo.InvariantCulture) : $"\"{((JsonString)m.Value).Value}\"")}");
+                        IEnumerable<string> fields = objectValue.Members.Where(member => !member.Name.StartsWith('$') && member.Name is not ("Source" or "Target" or "OtherPlayer"))
+                            .Select(member => $"{member.Name}={(member.Value is JsonInteger integer ? integer.Value.ToString(System.Globalization.CultureInfo.InvariantCulture) : $"\"{((JsonString)member.Value).Value}\"")}");
                         found.Add($"{kind.Value}{{{(objectValue["$residue"] is null ? string.Join(",", values: fields) : "$residue")}}}");
                     }
-                    foreach (JsonMember m in objectValue.Members)
+                    foreach (JsonMember member in objectValue.Members)
                     {
-                        Walk(m.Value);
+                        Walk(member.Value);
                     }
 
                     break;

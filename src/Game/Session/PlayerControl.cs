@@ -17,15 +17,63 @@ using static Aow.Rtl.DelphiStrings;
 
 namespace Aow.Game.Session;
 
-// exit callback, exit mode, password, disconnected-player list, sync warning shown
+// waiting exit, password, disconnected-player list, sync warning shown
 public class PlayerControl(CustomNode? owner) : EngineObject(owner)
 {
-    private ExitGameCallBack? _exitCallback;
-    private ExitGameMode _exitMode;
     private string _password = "";
     private readonly List<DisconnectedPlayer> _disconnectedPlayers = [];
 
     private readonly record struct DisconnectedPlayer(int PlayerIndex, int FramesLeft);
+
+    // The question and the write share this decision. Reading the map extension again after the
+    // question had named the file opened a second dialog and left the game open (issue 714).
+    private readonly record struct ExitSaveChoice(bool AsksForAName, string StoredName, bool IsCampaign)
+    {
+        public static ExitSaveChoice Decide(GameEngine engine)
+        {
+            if (engine.Campaign is { } campaign)
+            {
+                string name = campaign.FileName;
+                bool direct = IsDirectCampaignSave(name) && !IsExternal(name);
+                return new(AsksForAName: !direct, StoredName: name, IsCampaign: true);
+            }
+
+            string mapName = engine.StrategicMap.FileName;
+            bool mapDirect = !IsEmpty(mapName)
+                && !DocumentKind.Map.HasExtension(ExtractFileExt(mapName))
+                && !IsExternal(mapName);
+            return new(AsksForAName: !mapDirect, StoredName: mapName, IsCampaign: false);
+        }
+
+        private static bool IsDirectCampaignSave(string name)
+            => !IsEmpty(name) && DocumentKind.CampaignSave.HasExtension(ExtractFileExt(name));
+
+        private static bool IsExternal(string name)
+        {
+            try
+            {
+                return RtlHost.Files.IsExternalPath(name);
+            }
+            catch (Exception error) when (error is ArgumentException or UnauthorizedAccessException or NotSupportedException or PathTooLongException)
+            {
+                return false;
+            }
+        }
+    }
+
+    // One value, so an exit with no callback still waits. Taking it out clears the mode, the
+    // callback and the save choice together.
+    // Equals and GetHashCode throw so a hash of this value cannot take an identity hash on the game thread (issue 417).
+    private readonly record struct WaitingExit(ExitGameMode Mode, ExitGameCallBack? Callback, ExitSaveChoice? SaveChoice)
+    {
+        public bool Equals(WaitingExit other)
+            => throw new NotSupportedException("WaitingExit does not support value equality or identity hashing (issue 417).");
+
+        public override int GetHashCode()
+            => throw new NotSupportedException("WaitingExit does not support identity hashing on the game thread (issue 417).");
+    }
+
+    private WaitingExit? _waitingExit;
 
     private bool _outOfSyncShown;
 
@@ -157,6 +205,27 @@ public class PlayerControl(CustomNode? owner) : EngineObject(owner)
         }
     }
 
+    // A failed step of a computer player's turn start is logged and is not run again. The later steps
+    // still run. A human player's start stops at the failure. The emulation switch keeps that stop
+    // (deviations.md section 321).
+    protected void Step(PlayerId? player, string name, Action step, string location)
+    {
+        if (GateSwitches.EmulateOriginalBugs || GetEngine().StrategicMap.Players.GetPlayers(player).PlayerType == PlayerType.Human)
+        {
+            step();
+            return;
+        }
+
+        try
+        {
+            step();
+        }
+        catch (Exception error) when (error is not (OutOfMemoryException or AccessViolationException))
+        {
+            HostLog.FallbackWithText(RtlHost.Logger, error: error, text: name, location: location);
+        }
+    }
+
     // PlayerC.PAS:177
     public virtual void NewTurn(PlayerId? player)
     {
@@ -166,42 +235,28 @@ public class PlayerControl(CustomNode? owner) : EngineObject(owner)
             // The gold credit reads Income. Port mode refreshes the crop cache first.
             if (!GateSwitches.EmulateOriginalBugs)
             {
-                strategicMap.Players.GetPlayers(player).RefreshCropIncome();
+                Step(player, name: "crop income", step: () => strategicMap.Players.GetPlayers(player).RefreshCropIncome(), location: nameof(NewTurn));
             }
 
-            Player? turnPlayer = strategicMap.Players.GetPlayers(player);
-            Player? turnPlayerForIncome = strategicMap.Players.GetPlayers(player);
-            int upkeep = strategicMap.Players.GetPlayers(player).GetUpkeep();
-            strategicMap.Players.GetPlayers(player).SetGems(turnPlayer.Gems + turnPlayerForIncome.Income - upkeep);
-            StrategicMap engineStrategicMap = GetEngine().StrategicMap;
-            if (engineStrategicMap.Players.GetPlayers(player).Gems < 0)
-            {
-                engineStrategicMap.Players.GetPlayers(player).SetGems(0);
-                StrategicMap getPlayersStrategicMap = GetEngine().StrategicMap;
-                Player? turnPlayerForMorale = getPlayersStrategicMap.Players.GetPlayers(player);
-                turnPlayerForMorale.MoraleValue = (turnPlayerForMorale.MoraleValue - 5).TruncateToSByte();
-                if (getPlayersStrategicMap.Players.GetPlayers(player).MoraleValue < -50)
-                {
-                    getPlayersStrategicMap.Players.GetPlayers(player).MoraleValue = -50;
-                }
-            }
-            else
-            {
-                GetEngine().StrategicMap.Players.GetPlayers(player).MoraleValue = 0;
-            }
-
-            GetEngine().StrategicMap.Players.GetPlayers(player).SetEndTurn(false);
+            Step(player, name: "gold and morale", step: () => CreditGoldAndMorale(player), location: nameof(NewTurn));
         }
 
         StrategicMap lockUpdateVisibilityStrategicMap = GetEngine().StrategicMap;
-        Player? turnPlayerForDay = lockUpdateVisibilityStrategicMap.Players.GetPlayers(player);
-        turnPlayerForDay.Day += 1;
+        Step(
+            player,
+            name: "day",
+            step: () =>
+            {
+                Player? turnPlayerForDay = lockUpdateVisibilityStrategicMap.Players.GetPlayers(player);
+                turnPlayerForDay.Day += 1;
+            },
+            location: nameof(NewTurn));
         using (lockUpdateVisibilityStrategicMap.LockUpdateVisibility())
         {
-            ITurnCycle.WalkStartTurnBelow(lockUpdateVisibilityStrategicMap, player: player);
-            lockUpdateVisibilityStrategicMap.UpdateSelectedArmyAfterTurnStart(player);
-            GetEngine().StrategicMap.OnTurnStarted((sbyte)PlayerIdExtensions.ToOriginal(player));
-            ITurnCycle.WalkCompleteTurnStartBelow(GetEngine().StrategicMap, player: player);
+            Step(player, name: "turn-start walk", step: () => ITurnCycle.WalkStartTurnBelow(lockUpdateVisibilityStrategicMap, player: player), location: nameof(NewTurn));
+            Step(player, name: "selected army", step: () => lockUpdateVisibilityStrategicMap.UpdateSelectedArmyAfterTurnStart(player), location: nameof(NewTurn));
+            Step(player, name: "turn started", step: () => GetEngine().StrategicMap.OnTurnStarted((sbyte)PlayerIdExtensions.ToOriginal(player)), location: nameof(NewTurn));
+            Step(player, name: "complete turn start", step: () => ITurnCycle.WalkCompleteTurnStartBelow(GetEngine().StrategicMap, player: player), location: nameof(NewTurn));
         }
         // SetMana tests for the victory, and the income of the turn does not pass through it. A victory takes the
         // armies and the structures from the losers, so this test waits for the end of the walks of the turn start.
@@ -209,7 +264,7 @@ public class PlayerControl(CustomNode? owner) : EngineObject(owner)
         // original (deviations.md section 144).
         if (!GateSwitches.EmulateOriginalBugs)
         {
-            GetEngine().StrategicMap.Players.GetPlayers(player).MagicControl.CheckManaVictory();
+            Step(player, name: "mana victory", step: () => GetEngine().StrategicMap.Players.GetPlayers(player).MagicControl.CheckManaVictory(), location: nameof(NewTurn));
         }
 
         StrategicMap saveHsmStrategicMap = GetEngine().StrategicMap;
@@ -237,6 +292,33 @@ public class PlayerControl(CustomNode? owner) : EngineObject(owner)
         }
     }
 
+    private void CreditGoldAndMorale(PlayerId? player)
+    {
+        StrategicMap strategicMap = GetEngine().StrategicMap;
+        Player? turnPlayer = strategicMap.Players.GetPlayers(player);
+        Player? turnPlayerForIncome = strategicMap.Players.GetPlayers(player);
+        int upkeep = strategicMap.Players.GetPlayers(player).GetUpkeep();
+        strategicMap.Players.GetPlayers(player).SetGems(turnPlayer.Gems + turnPlayerForIncome.Income - upkeep);
+        StrategicMap engineStrategicMap = GetEngine().StrategicMap;
+        if (engineStrategicMap.Players.GetPlayers(player).Gems < 0)
+        {
+            engineStrategicMap.Players.GetPlayers(player).SetGems(0);
+            StrategicMap getPlayersStrategicMap = GetEngine().StrategicMap;
+            Player? turnPlayerForMorale = getPlayersStrategicMap.Players.GetPlayers(player);
+            turnPlayerForMorale.MoraleValue = (turnPlayerForMorale.MoraleValue - 5).TruncateToSByte();
+            if (getPlayersStrategicMap.Players.GetPlayers(player).MoraleValue < -50)
+            {
+                getPlayersStrategicMap.Players.GetPlayers(player).MoraleValue = -50;
+            }
+        }
+        else
+        {
+            GetEngine().StrategicMap.Players.GetPlayers(player).MoraleValue = 0;
+        }
+
+        GetEngine().StrategicMap.Players.GetPlayers(player).SetEndTurn(false);
+    }
+
     // PlayerC.PAS:133
     public virtual void AutoSave()
     {
@@ -249,8 +331,9 @@ public class PlayerControl(CustomNode? owner) : EngineObject(owner)
                 fileName = $"autosave{FileBoundary.WriteExtension(DocumentKind.CampaignSave)}";
                 GetEngine().SaveCampaign($"{GetEngine().StartupDirectory}Save\\{fileName}");
             }
-            catch
+            catch (Exception error)
             {
+                HostLog.FallbackAtCallSite(RtlHost.Logger, error: error);
                 string format = AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), S: GameText.CouldNotSaveFormat), arguments: [fileName]);
                 GetEngine().StrategicMap.ShowWarning(format);
             }
@@ -262,8 +345,9 @@ public class PlayerControl(CustomNode? owner) : EngineObject(owner)
                 fileName = $"autosave{FileBoundary.WriteExtension(DocumentKind.Save)}";
                 GetEngine().SaveHsm($"{GetEngine().StartupDirectory}Save\\{fileName}", progress: null, profile: GameProfile.WorldMap);
             }
-            catch
+            catch (Exception error)
             {
+                HostLog.FallbackAtCallSite(RtlHost.Logger, error: error);
                 string format = AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), S: GameText.CouldNotSaveFormat), arguments: [fileName]);
                 GetEngine().StrategicMap.ShowWarning(format);
             }
@@ -439,8 +523,14 @@ public class PlayerControl(CustomNode? owner) : EngineObject(owner)
             {
                 if (strategicMap.PlayMode == PlayMode.Simultaneous || strategicMap.CurrentPlayer == strategicMap.SeatedPlayer)
                 {
-                    _exitMode = mode;
-                    _exitCallback = done;
+                    // A close replaces the waiting exit and keeps this question. A second Exit or
+                    // Load is refused. The original replaced the callback and asked again.
+                    if (ReplaceOrRefuseWaitingExit(mode, done: done))
+                    {
+                        return;
+                    }
+
+                    _waitingExit = new WaitingExit(mode, Callback: done, SaveChoice: null);
                     log = RefCountedInitialization.Run(
                         () => new MessageEventLog(null, holder: CreationHolder()),
                         initialize: built =>
@@ -475,24 +565,16 @@ public class PlayerControl(CustomNode? owner) : EngineObject(owner)
                 StrategicMap engineStrategicMap = GetEngine().StrategicMap;
                 if (engineStrategicMap.Status.Contains(HexSpriteMapStatuses.Modified) && engineStrategicMap.GameStatus != StrategicMapGameStatus.Terminated && engineStrategicMap.GameType != GameType.Tutorial)
                 {
-                    if (_exitCallback is null)
+                    if (_waitingExit is null)
                     {
                         if (mode != ExitGameMode.Reload)
                         {
-                            string? namedFile = null;
                             GameEngine promptEngine = GetEngine();
-                            if (promptEngine.Campaign is null && !IsEmpty(promptEngine.StrategicMap.FileName) && !DocumentKind.Map.HasExtension(ExtractFileExt(promptEngine.StrategicMap.FileName)))
-                            {
-                                namedFile = PromptFileName(promptEngine.StrategicMap.FileName);
-                            }
-                            else if (promptEngine.Campaign is not null && !IsEmpty(promptEngine.Campaign.FileName) && !DocumentKind.CampaignMap.HasExtension(ExtractFileExt(promptEngine.Campaign.FileName)))
-                            {
-                                // The campaign save name decides (deviations.md section 103).
-                                namedFile = PromptFileName(promptEngine.Campaign.FileName);
-                            }
-
-                            _exitMode = mode;
-                            _exitCallback = done;
+                            ExitSaveChoice choice = ExitSaveChoice.Decide(promptEngine);
+                            // Only a campaign save is a direct target. A definition asks for a name
+                            // (deviations.md section 103).
+                            string? namedFile = choice.AsksForAName ? null : PromptFileName(choice.StoredName);
+                            _waitingExit = new WaitingExit(mode, Callback: done, SaveChoice: choice);
                             log = RefCountedInitialization.Run(
                                 () => new MessageEventLog(null, holder: CreationHolder()),
                                 initialize: built =>
@@ -522,7 +604,10 @@ public class PlayerControl(CustomNode? owner) : EngineObject(owner)
                     }
                     else
                     {
-                        _exitCallback(_exitMode, Exited: false);
+                        // A window close replaces the waiting exit, including one with no callback.
+                        // A second Exit or Load is refused. The original called the waiting callback
+                        // with false and left it set, so the answer ran that callback again.
+                        _ = ReplaceOrRefuseWaitingExit(mode, done: done);
                     }
                 }
                 else
@@ -668,33 +753,44 @@ public class PlayerControl(CustomNode? owner) : EngineObject(owner)
         }
     }
 
-    // PlayerC.PAS:295
-    public void ListPlayerInfo(DelphiStringCollection strings)
+    // A close replaces a waiting exit, including one with no callback. Exit and Load leave that
+    // exit in place and answer the new request once with false. The earlier callback runs once,
+    // and the waiting exit is clear before that call. True means the caller does not ask again.
+    protected bool ReplaceOrRefuseWaitingExit(ExitGameMode mode, ExitGameCallBack? done)
     {
-        PlayerCommunicationControl playerCommunicationControl = GetEngine().StrategicMap.PlayerCommunicator.PlayerCommunicationControl;
-        for (int playerNumber = 0, last = GetEngine().StrategicMap.Players.Count - 1; playerNumber <= last; playerNumber++)
+        if (_waitingExit is not WaitingExit waiting)
         {
-            string text = $"Player {playerNumber.ToString(CultureInfo.InvariantCulture)}";
-            int raceIndex = GetEngine().StrategicMap.Players.GetPlayers(playerNumber).PlayerRace;
-            if (raceIndex != -1)
-            {
-                string raceNamesPlural = AbilityRules.TranslateResourceString(GetEngine(), S: GameTables.RaceNamesPluralTexts[raceIndex]);
-                text = $"{text}({raceNamesPlural})";
-            }
-
-            text = $"{text} at system {playerCommunicationControl.Players[playerNumber].SystemId.ToString(CultureInfo.InvariantCulture)}";
-            _ = (strings?.Add(text));
-
-            GetEngine().OutputDebugString(text);
+            return false;
         }
+
+        if (mode != ExitGameMode.Terminate)
+        {
+            done?.Invoke(mode, Exited: false);
+            return true;
+        }
+
+        bool restore = waiting.SaveChoice is not null;
+        _waitingExit = null;
+        waiting.Callback?.Invoke(waiting.Mode, Exited: false);
+        _waitingExit = new WaitingExit(
+            ExitGameMode.Terminate,
+            Callback: done,
+            SaveChoice: restore ? ExitSaveChoice.Decide(GetEngine()) : null);
+        return true;
     }
 
-    // The field is cleared before the continuation runs, so a throw leaves no callback set.
-    private void InvokeExitCallback(bool hasExited)
+    protected void StoreExitContinuation(ExitGameMode mode, ExitGameCallBack? done)
+        => _waitingExit = new WaitingExit(mode, Callback: done, SaveChoice: null);
+
+    // The waiting exit is taken out before the continuation runs, so a throw leaves nothing waiting.
+    protected void InvokeExitCallback(bool hasExited)
     {
-        ExitGameCallBack? callback = _exitCallback;
-        _exitCallback = null;
-        callback?.Invoke(_exitMode, Exited: hasExited);
+        WaitingExit? waiting = _waitingExit;
+        _waitingExit = null;
+        if (waiting is WaitingExit exit)
+        {
+            exit.Callback?.Invoke(exit.Mode, Exited: hasExited);
+        }
     }
 
     // PlayerC.PAS:313
@@ -717,8 +813,9 @@ public class PlayerControl(CustomNode? owner) : EngineObject(owner)
                 GetEngine().StrategicMap.ExecuteExitGame();
                 hasExited = true;
             }
-            catch
+            catch (Exception error)
             {
+                HostLog.FallbackAtCallSite(RtlHost.Logger, error: error);
                 string format = AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), S: GameText.CouldNotSaveFormat), arguments: [RtlHost.Files.HostPath(log.FileName)]);
                 GetEngine().StrategicMap.ShowWarning(format);
             }
@@ -730,18 +827,21 @@ public class PlayerControl(CustomNode? owner) : EngineObject(owner)
     // PlayerC.PAS:326
     public void SaveGameOnExitCallback(MessageEventLog log)
     {
+        ExitSaveChoice choice = _waitingExit?.SaveChoice ?? ExitSaveChoice.Decide(GetEngine());
+        if (_waitingExit is WaitingExit waiting)
+        {
+            _waitingExit = waiting with { SaveChoice = null };
+        }
         if (log.PressedButton == PressedEventLogButton.Yes)
         {
-            // Each read of the campaign below follows a test of it, and nothing runs between them.
-            string currentFileName = GetEngine().Campaign is not null ? GetEngine().Campaign!.FileName : GetEngine().StrategicMap.FileName;
-            if (RtlHost.Files.IsExternalPath(currentFileName) || (GetEngine().Campaign is null && (IsEmpty(GetEngine().StrategicMap.FileName) || DocumentKind.Map.HasExtension(ExtractFileExt(GetEngine().StrategicMap.FileName)))) || (GetEngine().Campaign is not null && (IsEmpty(GetEngine().Campaign!.FileName) || DocumentKind.CampaignMap.HasExtension(ExtractFileExt(GetEngine().StrategicMap.FileName)))))
+            if (choice.AsksForAName)
             {
                 StrategicMap strategicMap = GetEngine().StrategicMap;
                 SaveGameEventLog saveLog = RefCountedInitialization.Run(
                     () => new SaveGameEventLog(null, holder: CreationHolder()),
                     initialize: built =>
                     {
-                        string fileName = Path.GetFileName(currentFileName.Replace('\\', Path.DirectorySeparatorChar));
+                        string fileName = Path.GetFileName(choice.StoredName.Replace('\\', Path.DirectorySeparatorChar));
                         if (IsEmpty(fileName))
                         {
                             fileName = Path.GetFileName(strategicMap.FileName.Replace('\\', Path.DirectorySeparatorChar));
@@ -756,26 +856,27 @@ public class PlayerControl(CustomNode? owner) : EngineObject(owner)
             else
             {
                 GameEngine engine = GetEngine();
-                string savedName = currentFileName;
+                string savedName = choice.StoredName;
                 // The save writes the own sibling of an original's name, which stays untouched
                 // (own-formats.md 4.2). A throwing exit continuation warns nothing and runs once.
                 bool hasExited = false;
                 try
                 {
-                    if (engine.Campaign is not null)
+                    if (choice.IsCampaign)
                     {
-                        engine.SaveCampaign(FileBoundary.WriteName(engine.Campaign.FileName));
+                        engine.SaveCampaign(FileBoundary.WriteName(choice.StoredName));
                     }
                     else
                     {
-                        engine.SaveHsm(FileBoundary.WriteName(engine.StrategicMap.FileName), progress: null, profile: GameProfile.WorldMap);
+                        engine.SaveHsm(FileBoundary.WriteName(choice.StoredName), progress: null, profile: GameProfile.WorldMap);
                     }
 
                     engine.StrategicMap.ExecuteExitGame();
                     hasExited = true;
                 }
-                catch
+                catch (Exception error)
                 {
+                    HostLog.FallbackAtCallSite(RtlHost.Logger, error: error);
                     string format = AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), S: GameText.CouldNotSaveFormat), arguments: [RtlHost.Files.HostPath(savedName)]);
                     engine.StrategicMap.ShowWarning(format);
                 }
@@ -804,9 +905,9 @@ public class PlayerControl(CustomNode? owner) : EngineObject(owner)
         StrategicMap strategicMap = GetEngine().StrategicMap;
         if (log.PressedButton == PressedEventLogButton.Yes && (strategicMap.PlayMode == PlayMode.Simultaneous || strategicMap.CurrentPlayer == strategicMap.SeatedPlayer))
         {
-            // The token owns the callback from here on. A callback that stays set blocks the next exit.
-            ExitGameCallBack? exitCallback = _exitCallback;
-            _exitCallback = null;
+            // The token owns the exit from here on. A waiting exit that stays set blocks the next one.
+            WaitingExit? waiting = _waitingExit;
+            _waitingExit = null;
             // The initialize step below sets it.
             TokenControl tokenEventControl = null!;
             TerminatePlayerTokenEvent tokenEvent = RefCountedInitialization.Run(
@@ -815,8 +916,8 @@ public class PlayerControl(CustomNode? owner) : EngineObject(owner)
                 {
                     built.Holder = CreationHolder();
                     built.Player = strategicMap.SeatedPlayer;
-                    built.ExitCallback = exitCallback;
-                    built.ExitMode = _exitMode;
+                    built.ExitCallback = waiting?.Callback;
+                    built.ExitMode = waiting?.Mode ?? ExitGameMode.Exit;
                     tokenEventControl = strategicMap.TokenManager.GetTokenControl(strategicMap.SeatedPlayer);
                 });
             RefCountedInitialization.HandOffAndRelease(tokenEvent, handOff: () => tokenEventControl.AddEvent(tokenEvent));

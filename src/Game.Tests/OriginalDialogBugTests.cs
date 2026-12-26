@@ -468,7 +468,7 @@ public sealed class OriginalDialogBugTests
         Rect rectangle = new(0, 0, 10, 10);
         LockedSurface surface = new() { Width = 10, Height = 10, ClipRectangle = rectangle };
 
-        dialog.DrawUnit(0, R: rectangle, lockedSurface: ref surface);
+        dialog.DrawUnit(0, unitRectangle: rectangle, lockedSurface: ref surface);
 
         Assert.Equal(1, sorted.Shows);
         Assert.Equal(0, unsorted.Shows);

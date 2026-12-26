@@ -166,7 +166,61 @@ public static class GameBoundary
     {
         ArgumentNullException.ThrowIfNull(error);
         HostLog.Fallback(RtlHost.Logger, error: error, location: $"preflight of {fileName ?? "an unnamed file"}");
-        return new ConversionException(new FormatDiagnostic(Codes.Corrupt, Message: $"The file cannot be decoded: {error.Message}") { File = fileName });
+        FormatDiagnostic diagnostic = IsProgramFailure(error)
+            ? ProgramReadFailure(fileName, error)
+            : new FormatDiagnostic(Codes.Corrupt, Message: $"The file cannot be decoded: {error.Message}") { File = fileName };
+        return new ConversionException(diagnostic);
+    }
+
+    /// <summary>
+    /// The diagnostic a swallowed load stores. Damage of the file keeps <see cref="Codes.Corrupt"/>
+    /// or the code the reader already chose. An error of the program uses <see cref="Codes.Type"/>
+    /// and, when a set file failed earlier, names that file instead of the save.
+    /// </summary>
+    public static FormatDiagnostic LoadDiagnostic(Exception error, string? fileName, string operation)
+    {
+        if (error is ConversionException conversion)
+        {
+            FormatDiagnostic diagnostic = conversion.Diagnostic.File is { Length: > 0 }
+                ? conversion.Diagnostic
+                : conversion.Diagnostic with { File = fileName };
+            return diagnostic.Code == Codes.Type ? ProgramReadFailure(fileName, error) : diagnostic;
+        }
+
+        return !IsFileDamage(error) && IsProgramFailure(error)
+            ? ProgramReadFailure(fileName, error)
+            : new FormatDiagnostic(Codes.Corrupt, Message: $"{operation} did not read the file: {error.Message}") { File = fileName };
+    }
+
+    /// <summary>True when <paramref name="error"/> is an error of the program, including one wrapped inside another.</summary>
+    public static bool IsProgramFailure(Exception error)
+    {
+        for (Exception? current = error; current is not null; current = current.InnerException)
+        {
+            if (current is NullReferenceException or InvalidOperationException or InvalidCastException
+                or IndexOutOfRangeException or NotSupportedException or ArgumentException)
+            {
+                return true;
+            }
+
+            if (current is ConversionException conversion && conversion.Diagnostic.Code == Codes.Type)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static bool IsFileDamage(Exception error)
+        => error is InvalidDataException or EndOfStreamException or FileNotFoundException or DirectoryNotFoundException;
+
+    private static FormatDiagnostic ProgramReadFailure(string? fileName, Exception error)
+    {
+        string message = GameReadFailures.Any
+            ? $"The game files are damaged or incomplete: {GameReadFailures.Text}. The save was not read."
+            : $"The program failed to read the file: {error.Message}";
+        return new FormatDiagnostic(Codes.Type, Message: message) { File = fileName };
     }
 
     private static GameFileResult LoadOwn(byte[] bytes, string? fileName, GameProfile use, IReadOnlyList<IDocumentValidator> validators, GameFileReport report)

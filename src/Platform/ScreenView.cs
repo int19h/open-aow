@@ -140,9 +140,9 @@ public sealed class ScreenView
 
     private (float X, float Y, float Span) Pair()
     {
-        (_, float ax, float ay) = _fingers[0];
-        (_, float bx, float by) = _fingers[1];
-        return ((ax + bx) / 2, (ay + by) / 2, MathF.Sqrt(((ax - bx) * (ax - bx)) + ((ay - by) * (ay - by))));
+        (_, float firstX, float firstY) = _fingers[0];
+        (_, float secondX, float secondY) = _fingers[1];
+        return ((firstX + secondX) / 2, (firstY + secondY) / 2, MathF.Sqrt(((firstX - secondX) * (firstX - secondX)) + ((firstY - secondY) * (firstY - secondY))));
     }
 
     // The image covers the glass where it is large enough, and is centered where it is not.

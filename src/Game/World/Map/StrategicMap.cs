@@ -177,7 +177,15 @@ public sealed partial class StrategicMap : GameMap, IPlayerListObserver
 
     public event EventHandler? SeatedPlayerChanged;
 
-    public event EventHandler<BattleEventArgs>? CombatTriggered;
+    // MapControl subscribes. Nothing in the port raises the event, so the backing field stays.
+    [SuppressMessage("Style", "IDE0052:Remove unread private members", Justification = "MapControl subscribes. Nothing in the port raises CombatTriggered.")]
+    private EventHandler<BattleEventArgs>? _combatTriggered;
+
+    public event EventHandler<BattleEventArgs>? CombatTriggered
+    {
+        add => _combatTriggered += value;
+        remove => _combatTriggered -= value;
+    }
 
     public event EventHandler<PlayerIndexEventArgs>? PlayerTerminated;
 
@@ -227,8 +235,8 @@ public sealed partial class StrategicMap : GameMap, IPlayerListObserver
 
     private int _updateVisibilityLockCount;
     private bool _visibilityChanged;
-    private int _armyUpdateCount;
-    private int _structureUpdateCount;
+    private readonly int _armyUpdateCount;
+    private readonly int _structureUpdateCount;
     private int _unitUpdateCount;
 
     // Issue 326 keeps the ordered store: TargetSelectionControl.UnitChanged deactivates the target
@@ -360,7 +368,7 @@ public sealed partial class StrategicMap : GameMap, IPlayerListObserver
         LeaderChanged = null;
         teardown.Step("player control", step: () => PlayerControlOrNull?.Dispose());
         teardown.Step("text control", step: () => TextControl?.Dispose());
-        CombatTriggered = null;
+        _combatTriggered = null;
         PlayerChanged = null;
         ExecutingEventLog = null;
         AbilityActivated = null;
@@ -917,21 +925,71 @@ public sealed partial class StrategicMap : GameMap, IPlayerListObserver
         }
     }
 
-    // A save of an older version can hold two armies on a hex. The army that the map shows stays, and
-    // each other one goes to the nearest free hex (deviations.md section 220).
+    // A save can hold more than one army on a hex. When the army the hex shows was moving and
+    // another army on it was not, that resting army keeps the hex. Two movers and one army that
+    // rested follow the same rule. The count of movers is not part of it. Otherwise the army
+    // that the map shows stays. Each crowded hex is separated once, so the walk order does not
+    // leave an extra army behind (deviations.md sections 220 and 320).
     private void SeparateArmies()
     {
+        List<MapField> separated = [];
         for (int playerIndex = 0; playerIndex < Players.Count; playerIndex++)
         {
             ArmyCollection armies = Players.GetPlayers(playerIndex).Armies;
             for (int armyIndex = armies.Count - 1; armyIndex >= 0; armyIndex--)
             {
                 Army army = armies[armyIndex];
-                if (army.GetArmyHexSprite() is { Owner: { } field } shown && shown.Army != army)
+                if (army.GetArmyHexSprite() is not { Owner: { } field } shown || separated.Contains(field))
                 {
-                    ArmyHexSprite? sprite = field.HexSpriteList.OfType<ArmyHexSprite>().FirstOrDefault(child => child.Owner == field && child.Army == army);
-                    _ = sprite?.Place(field.HexX, field.HexY, field.HexLevel, mode: ArmyPlaceModes.ScanArea | ArmyPlaceModes.EnableOwnPlayerLocation);
+                    continue;
                 }
+
+                List<ArmyHexSprite> occupants = [];
+                foreach (ArmyHexSprite sprite in field.HexSpriteList.OfType<ArmyHexSprite>())
+                {
+                    if (sprite.Owner == field)
+                    {
+                        occupants.Add(sprite);
+                    }
+                }
+
+                if (occupants.Count < 2)
+                {
+                    continue;
+                }
+
+                separated.Add(field);
+                ArmyHexSprite keeper = shown;
+                ArmyHexSprite? resting = null;
+                foreach (ArmyHexSprite sprite in occupants)
+                {
+                    if (!sprite.Army.HadStoredMove())
+                    {
+                        resting ??= sprite;
+                    }
+                }
+
+                if (resting is not null && shown.Army.HadStoredMove())
+                {
+                    keeper = resting;
+                }
+
+                foreach (ArmyHexSprite sprite in occupants)
+                {
+                    if (sprite != keeper)
+                    {
+                        _ = sprite.Place(field.HexX, field.HexY, field.HexLevel, mode: ArmyPlaceModes.ScanArea | ArmyPlaceModes.EnableOwnPlayerLocation);
+                    }
+                }
+            }
+        }
+
+        for (int playerIndex = 0; playerIndex < Players.Count; playerIndex++)
+        {
+            ArmyCollection armies = Players.GetPlayers(playerIndex).Armies;
+            for (int armyIndex = 0; armyIndex < armies.Count; armyIndex++)
+            {
+                armies[armyIndex].ForgetStoredMove();
             }
         }
     }
@@ -967,9 +1025,6 @@ public sealed partial class StrategicMap : GameMap, IPlayerListObserver
             (StructureControl[index] as Dungeon)?.ReleaseItemsOfExploredDungeon();
         }
     }
-
-    // AoWHSMap.PAS:2326
-    public override bool CreateNewMap(NewHexSpriteMapSettings settings) => base.CreateNewMap(settings);
 
     // AoWHSMap.PAS:3130
     public override int ChangeTerrain(EngineObject? mapObject, int X, int Y, int L, int radius, int terrainType)
@@ -1028,14 +1083,6 @@ public sealed partial class StrategicMap : GameMap, IPlayerListObserver
 
     // AoWHSMap.PAS:1554
     public override void SetSeatedPlayer(PlayerId? player) => PlayerControl.SetSeatedPlayer(player);
-
-    // AoWHSMap.PAS:1887
-    public void TriggerCombatEvent(Battle combat)
-    {
-        EventHandler<BattleEventArgs>? handlers = CombatTriggered;
-        EventChecks.AtMostOneHandler(handlers, owner: this, eventName: nameof(CombatTriggered));
-        handlers?.Invoke(this, e: new BattleEventArgs(combat));
-    }
 
     // AoWHSMap.PAS:1892
     public void TriggerGameTerminatedEvent()
@@ -1407,10 +1454,6 @@ public sealed partial class StrategicMap : GameMap, IPlayerListObserver
         return result;
     }
 
-    // AoWHSMap.PAS:1704. Nothing in the port calls this. A lock ends by disposing its holder.
-    public void UnlockGameOverEventCallback()
-        => throw new InvalidOperationException("A game over lock ends by disposing its holder.");
-
     // AoWHSMap.PAS:1709
     public bool SelectNextHero()
     {
@@ -1598,19 +1641,6 @@ public sealed partial class StrategicMap : GameMap, IPlayerListObserver
         }
     }
 
-    // AoWHSMap.PAS:1844
-    public void BeginArmyUpdate() => _armyUpdateCount += 1;
-
-    // AoWHSMap.PAS:1849
-    public void EndArmyUpdate()
-    {
-        _armyUpdateCount -= 1;
-        if (_armyUpdateCount == 0)
-        {
-            NotifyArmyChanged(null);
-        }
-    }
-
     // AoWHSMap.PAS:1855
     public void NotifyArmyChanged(Army? army)
     {
@@ -1626,19 +1656,6 @@ public sealed partial class StrategicMap : GameMap, IPlayerListObserver
     public void NotifyArmyDestroyed(Army army)
         // TArmy.Destroy passes its Self pointer
         => ArmyDestroyed?.Invoke(this, e: new ArmyEventArgs(army));
-
-    // AoWHSMap.PAS:1866
-    public void BeginStructureUpdate() => _structureUpdateCount += 1;
-
-    // AoWHSMap.PAS:1871
-    public void EndStructureUpdate()
-    {
-        _structureUpdateCount -= 1;
-        if (_structureUpdateCount == 0)
-        {
-            NotifyStructureChanged(null);
-        }
-    }
 
     // AoWHSMap.PAS:1877
     public void NotifyStructureChanged(Structure? structure)
@@ -1924,11 +1941,6 @@ public sealed partial class StrategicMap : GameMap, IPlayerListObserver
         {
             PlayerControl.GameOver(player, status);
         }
-    }
-
-    // AoWHSMap.PAS:2085
-    public void VerifyAddOnPacks()
-    {
     }
 
     // AoWHSMap.PAS:2088
@@ -2427,11 +2439,6 @@ public sealed partial class StrategicMap : GameMap, IPlayerListObserver
                 MapContainer.GetMapLevel(i).Reset();
             }
         }
-    }
-
-    // AoWHSMap.PAS:2867
-    public void ExecuteNegotiateMove(int armyId, int X, int Y, int L, int movePoints)
-    {
     }
 
     // AoWHSMap.PAS:2870

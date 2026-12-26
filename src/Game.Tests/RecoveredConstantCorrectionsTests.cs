@@ -150,11 +150,11 @@ public sealed class RecoveredConstantCorrectionsTests
 
     private sealed class CountingDefenseControl(CustomNode? owner) : AIGroupDefenseControl(owner)
     {
-        internal List<int> StatesVisited { get; } = [];
+        internal List<string> StepsVisited { get; } = [];
 
         public override bool Process()
         {
-            StatesVisited.Add(State);
+            StepsVisited.Add(StepName);
             return base.Process();
         }
     }
@@ -384,7 +384,7 @@ public sealed class RecoveredConstantCorrectionsTests
         Assert.Equal(2, map.AIGroupManager.Groups.Count);
         Assert.Equal(2, group.Units.Count);
         Assert.True(group.Status.Contains(AIGroupStatuses.Done));
-        Assert.Equal(-1, control.State);
+        Assert.True(control.IsDone);
 
         // Turn boundary for another player leaves both Done and Split untouched.
         ITurnCycle.WalkStartTurnBelow(map, player: otherPlayer);
@@ -401,7 +401,7 @@ public sealed class RecoveredConstantCorrectionsTests
         Assert.False(group.Status.Contains(AIGroupStatuses.Split));
 
         // Turn 2: a failed move splits secondStragglerTroop into a third group instead of marking Done.
-        control.State = 0;
+        control.Restart();
         control.MoveExecutor.Status = AIMoveExecutorStatus.Failed;
         control.MoveExecutorDone(control.MoveExecutor);
 
@@ -409,7 +409,7 @@ public sealed class RecoveredConstantCorrectionsTests
         Assert.Same(leaderTroop, Assert.Single(group.Units));
         Assert.True(group.Status.Contains(AIGroupStatuses.Split));
         Assert.False(group.Status.Contains(AIGroupStatuses.Done));
-        Assert.Equal(0, control.State);
+        Assert.False(control.IsDone);
     }
 
     // AoWEPACK/inc/AIGroup.pas:1811. AoWEPACK.dpl 0x55739F70 holds 0x05 (Produce | OptimizeLocation).
@@ -425,8 +425,8 @@ public sealed class RecoveredConstantCorrectionsTests
     }
 
     // AoWEPACK/inc/AIGroup.pas:1811,1834. Runs AIGroupDefenseControl in Wait mode with a non-empty
-    // defender list through MainProcess to completion, verifying it finishes in two Process steps
-    // (state 0 -> state 1 -> Done) and runs GroupDefenseSelector once.
+    // defender list through MainProcess to completion. It finishes in two Process steps
+    // (ChooseDefenders, then Finish, then done) and runs GroupDefenseSelector once.
     [Fact]
     public void AIGroupDefenseControlWaitModeCompletesWithoutRerunningSelector()
     {
@@ -471,13 +471,13 @@ public sealed class RecoveredConstantCorrectionsTests
 
         GroupDefenseSelector selector = defenseControl.Selector;
         Assert.False(isStillBusy);
-        Assert.Equal(-1, defenseControl.State);
-        Assert.Equal([0, 1], defenseControl.StatesVisited);
+        Assert.True(defenseControl.IsDone);
+        Assert.Equal(["ChooseDefenders", "Finish"], defenseControl.StepsVisited);
         Assert.Equal(1, selector.Defenders.Count);
         Assert.Same(defenderTroop, selector.Defenders[0]);
         Assert.Equal(30, map.AIExecutor.ProcessTimeElapsed);
         Assert.True(group.Status.Contains(AIGroupStatuses.Done));
-        Assert.Equal(-1, groupControl.State);
+        Assert.True(groupControl.IsDone);
     }
 
     // AoWEPACK/inc/AoWAb.PAS:2002. AoWEPACK.dpl 0x55768614 holds 0x0101 (Fire | Wall).

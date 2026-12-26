@@ -50,13 +50,13 @@ public sealed partial class Image(Component? owner) : Control(owner)
             else
             {
                 _frameCount = AnimationFrameDelay;
-                int i = _currentImage + 1;
-                if (i > _animationEnd)
+                int nextFrame = _currentImage + 1;
+                if (nextFrame > _animationEnd)
                 {
-                    i = _animationStart;
+                    nextFrame = _animationStart;
                 }
 
-                SetCurrent(i);
+                SetCurrent(nextFrame);
             }
         }
 
@@ -76,26 +76,26 @@ public sealed partial class Image(Component? owner) : Control(owner)
     }
 
     // AoWImage.pas:177
-    public override void CheckMouseUp(MouseButton button, ShiftStates shift, int X, int Y)
+    public override void CheckMouseUp(MouseButton button, ShiftStates shift, int x, int y)
     {
         Handled = false;
         Redraw = false;
-        if (X > Window.AbsoluteLeft + WinLeft - 1 && X < Window.AbsoluteLeft + WinLeft + WinWidth && Y > Window.AbsoluteTop + WinTop - 1 && Y < Window.AbsoluteTop + WinTop + WinHeight)
+        if (x > Window.AbsoluteLeft + WinLeft - 1 && x < Window.AbsoluteLeft + WinLeft + WinWidth && y > Window.AbsoluteTop + WinTop - 1 && y < Window.AbsoluteTop + WinTop + WinHeight)
         {
             Handled = CaptureInput;
-            RaiseMouseUp(button, shift, X, Y);
+            RaiseMouseUp(button, shift, x, y);
         }
     }
 
     // AoWImage.pas:190
-    public override void CheckMouseMove(ShiftStates shift, int X, int Y)
+    public override void CheckMouseMove(ShiftStates shift, int x, int y)
     {
-        base.CheckMouseMove(shift, X, Y);
+        base.CheckMouseMove(shift, x, y);
         Handled = false;
-        if (X > Window.AbsoluteLeft + WinLeft - 1 && X < Window.AbsoluteLeft + WinLeft + WinWidth && Y > Window.AbsoluteTop + WinTop - 1 && Y < Window.AbsoluteTop + WinTop + WinHeight)
+        if (x > Window.AbsoluteLeft + WinLeft - 1 && x < Window.AbsoluteLeft + WinLeft + WinWidth && y > Window.AbsoluteTop + WinTop - 1 && y < Window.AbsoluteTop + WinTop + WinHeight)
         {
             Handled = CaptureInput;
-            RaiseMouseMove(shift, X - Window.AbsoluteLeft - WinLeft, Y - Window.AbsoluteTop - WinTop);
+            RaiseMouseMove(shift, x - Window.AbsoluteLeft - WinLeft, y - Window.AbsoluteTop - WinTop);
         }
     }
 

@@ -27,13 +27,13 @@ public sealed class HostPathTests
         try
         {
             Files = new PhysicalFileSystem();
-            for (int i = 0; i < s_names.Length; i++)
+            for (int nameIndex = 0; nameIndex < s_names.Length; nameIndex++)
             {
-                File.WriteAllBytes(Path.Combine(directory.Root, s_names[i]), bytes: [(byte)i]);
+                File.WriteAllBytes(Path.Combine(directory.Root, s_names[nameIndex]), bytes: [(byte)nameIndex]);
             }
 
             List<string> found = [];
-            foreach (RtlFileEntry entry in Files.FindEntries("*.sav", attributes: faAnyFile))
+            foreach (RtlFileEntry entry in Files.FindEntries("*.sav", attributes: FileAttributeAnyFile))
             {
                 found.Add(entry.Name);
             }
@@ -57,14 +57,14 @@ public sealed class HostPathTests
         Assert.Equal("\u0141\u00f3d\u017a.sav", AnsiLowerCase("\u0141\u00d3D\u017a.SAV"));
         Assert.Equal("\u03a9.SAV", AnsiUpperCase("\u03a9.sav"));
         Assert.Equal("\u4e2d.SAV", UpperCase("\u4e2d.sav"));
-        for (int i = 0; i < s_names.Length; i++)
+        for (int nameIndex = 0; nameIndex < s_names.Length; nameIndex++)
         {
-            for (int j = 0; j < s_names.Length; j++)
+            for (int otherNameIndex = 0; otherNameIndex < s_names.Length; otherNameIndex++)
             {
-                Assert.Equal(i == j, actual: AnsiCompareText(s_names[i], s_names[j]) == 0);
-                Assert.Equal(i == j, actual: AnsiCompareStr(s_names[i], s_names[j]) == 0);
-                Assert.Equal(i == j, actual: CompareText(s_names[i], s_names[j]) == 0);
-                Assert.Equal(Math.Sign(AnsiCompareText(s_names[i], s_names[j])), -Math.Sign(AnsiCompareText(s_names[j], s_names[i])));
+                Assert.Equal(nameIndex == otherNameIndex, actual: AnsiCompareText(s_names[nameIndex], s_names[otherNameIndex]) == 0);
+                Assert.Equal(nameIndex == otherNameIndex, actual: AnsiCompareStr(s_names[nameIndex], s_names[otherNameIndex]) == 0);
+                Assert.Equal(nameIndex == otherNameIndex, actual: CompareText(s_names[nameIndex], s_names[otherNameIndex]) == 0);
+                Assert.Equal(Math.Sign(AnsiCompareText(s_names[nameIndex], s_names[otherNameIndex])), -Math.Sign(AnsiCompareText(s_names[otherNameIndex], s_names[nameIndex])));
             }
         }
 

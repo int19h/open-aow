@@ -344,13 +344,13 @@ public sealed class LayeredFileSystem : IFileSystem
         string[] parts = relative.Split(Path.DirectorySeparatorChar, options: StringSplitOptions.RemoveEmptyEntries);
         string prefix = "";
         string storedFull = GameRoot;
-        for (int i = 0; i < parts.Length; i++)
+        for (int partIndex = 0; partIndex < parts.Length; partIndex++)
         {
-            string next = prefix.Length == 0 ? parts[i] : Path.Combine(prefix, parts[i]);
+            string next = prefix.Length == 0 ? parts[partIndex] : Path.Combine(prefix, parts[partIndex]);
             string? found = _rootTree.GetValueOrDefault(next);
             if (found is null)
             {
-                for (int j = i; j < parts.Length; j++)
+                for (int j = partIndex; j < parts.Length; j++)
                 {
                     storedFull = Path.Combine(storedFull, parts[j]);
                 }
@@ -450,7 +450,7 @@ public sealed class LayeredFileSystem : IFileSystem
 
     private static Exception OpenRefusal(string path, FileOpenMode mode)
     {
-        bool writing = mode == FileOpenMode.Create || ((int)mode & 3) != 0;
+        bool writing = mode == FileOpenMode.Create || ((int)mode & 0b11) != 0;
         return writing
             ? new IOException($"The name cannot be written: {path}")
             : new FileNotFoundException($"No such file: {path}", fileName: path);
@@ -670,9 +670,9 @@ public sealed class LayeredFileSystem : IFileSystem
     {
         string[] parts = relative.Split(Path.DirectorySeparatorChar, options: StringSplitOptions.RemoveEmptyEntries);
         string location = UserDirectory;
-        for (int i = 0; i < parts.Length; i++)
+        for (int partIndex = 0; partIndex < parts.Length; partIndex++)
         {
-            string? match = ExistingPart(location, part: parts[i]);
+            string? match = ExistingPart(location, part: parts[partIndex]);
             if (match is null)
             {
                 return SameHost(GameRoot, UserDirectory) ? null : _rootTree.GetValueOrDefault(relative);
@@ -681,7 +681,7 @@ public sealed class LayeredFileSystem : IFileSystem
             RejectLink(match);
             if (!Directory.Exists(match))
             {
-                return i == parts.Length - 1 ? match : null;
+                return partIndex == parts.Length - 1 ? match : null;
             }
 
             location = match;
@@ -715,7 +715,7 @@ public sealed class LayeredFileSystem : IFileSystem
             relative = Relative(path);
             return true;
         }
-        catch (UnauthorizedAccessException) when (mode == FileOpenMode.Create || ((int)mode & 3) != 0)
+        catch (UnauthorizedAccessException) when (mode == FileOpenMode.Create || ((int)mode & 0b11) != 0)
         {
             throw;
         }
@@ -730,7 +730,7 @@ public sealed class LayeredFileSystem : IFileSystem
     {
         if (External(path) is { } external)
         {
-            bool writing = mode == FileOpenMode.Create || ((int)mode & 3) != 0;
+            bool writing = mode == FileOpenMode.Create || ((int)mode & 0b11) != 0;
             if (writing)
             {
                 string message = external.Length >= 2 && external[1] == ':' && !Same(external[..2], VirtualDrive)
@@ -754,7 +754,7 @@ public sealed class LayeredFileSystem : IFileSystem
         }
 
         bool create = mode == FileOpenMode.Create;
-        FileAccess access = create ? FileAccess.ReadWrite : ((int)mode & 3) switch { 0 => FileAccess.Read, 1 => FileAccess.Write, 2 => FileAccess.ReadWrite, _ => throw new ArgumentException("Invalid open mode.") };
+        FileAccess access = create ? FileAccess.ReadWrite : ((int)mode & 0b11) switch { 0 => FileAccess.Read, 1 => FileAccess.Write, 2 => FileAccess.ReadWrite, _ => throw new ArgumentException("Invalid open mode.") };
         string target;
         try
         {

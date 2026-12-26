@@ -105,11 +105,11 @@ internal static class OriginalComparison
             Limits = limits,
             LegacyRules = [with(StringComparer.Ordinal)],
         };
-        if (profile is HsmProfile hsm)
+        if (profile is HsmProfile mapProfile)
         {
             bool inflated = container["compression"] is JsonString { Value: "cfs" } && container["level"] is JsonInteger { Value: > 0 };
             JsonObject containerCopy = CopyContainer(container);
-            (JsonObject importedContainer, JsonObject root) = hsm.ImportEnginePayload(exportedImage, container: containerCopy, inflated: inflated, session: session);
+            (JsonObject importedContainer, JsonObject root) = mapProfile.ImportEnginePayload(exportedImage, container: containerCopy, inflated: inflated, session: session);
             return GameFiles.NewDocument(kind, container: importedContainer, root: root);
         }
 
@@ -228,9 +228,9 @@ internal static class OriginalComparison
         int exportedEnd,
         bool hasCfsPrefix)
     {
-        if (profile is HsmProfile hsm)
+        if (profile is HsmProfile mapProfile)
         {
-            CompareHsm(state, hsm: hsm, originalStart: originalStart, originalEnd: originalEnd, exportedStart: exportedStart, exportedEnd: exportedEnd, hasCfsPrefix: hasCfsPrefix);
+            CompareHsm(state, profile: mapProfile, originalStart: originalStart, originalEnd: originalEnd, exportedStart: exportedStart, exportedEnd: exportedEnd, hasCfsPrefix: hasCfsPrefix);
             return;
         }
 
@@ -242,44 +242,44 @@ internal static class OriginalComparison
 
         if (profile is StoredObjectProfile stored)
         {
-            if (!CompareTop(state, originalStart: originalStart, originalEnd: originalEnd, exportedStart: exportedStart, exportedEnd: exportedEnd, out int origRoot, out int expRoot))
+            if (!CompareTop(state, originalStart: originalStart, originalEnd: originalEnd, exportedStart: exportedStart, exportedEnd: exportedEnd, out int originalRoot, out int exportedRoot))
             {
                 return;
             }
 
-            if (origRoot + 4 > originalEnd || expRoot + 4 > exportedEnd)
+            if (originalRoot + 4 > originalEnd || exportedRoot + 4 > exportedEnd)
             {
-                state.Fail(origRoot, detail: "Root class id is truncated.");
+                state.Fail(originalRoot, detail: "Root class id is truncated.");
                 return;
             }
 
-            int origClassId = BinaryPrimitives.ReadInt32LittleEndian(state.Original.AsSpan(origRoot));
-            int expClassId = BinaryPrimitives.ReadInt32LittleEndian(state.Exported.AsSpan(expRoot));
-            if (origClassId != expClassId)
+            int originalClassId = BinaryPrimitives.ReadInt32LittleEndian(state.Original.AsSpan(originalRoot));
+            int exportedClassId = BinaryPrimitives.ReadInt32LittleEndian(state.Exported.AsSpan(exportedRoot));
+            if (originalClassId != exportedClassId)
             {
-                state.Fail(origRoot + state.Original.AsSpan(origRoot, length: 4).CommonPrefixLength(state.Exported.AsSpan(expRoot, length: 4)), detail: "Root class id differs.");
+                state.Fail(originalRoot + state.Original.AsSpan(originalRoot, length: 4).CommonPrefixLength(state.Exported.AsSpan(exportedRoot, length: 4)), detail: "Root class id differs.");
                 return;
             }
 
-            SchemaClass? classValue = state.Schema.Resolve(stored.Engine, classId: origClassId);
+            SchemaClass? classValue = state.Schema.Resolve(stored.Engine, classId: originalClassId);
             if (classValue is null)
             {
-                state.Fail(origRoot, detail: "Unknown root class id.");
+                state.Fail(originalRoot, detail: "Unknown root class id.");
                 return;
             }
 
-            CompareObject(state, engine: stored.Engine, classValue: classValue, originalStart: origRoot + 4, originalEnd: originalEnd, exportedStart: expRoot + 4, exportedEnd: exportedEnd);
+            CompareObject(state, engine: stored.Engine, classValue: classValue, originalStart: originalRoot + 4, originalEnd: originalEnd, exportedStart: exportedRoot + 4, exportedEnd: exportedEnd);
             return;
         }
 
         if (profile is WrittenObjectProfile written)
         {
-            if (!CompareTop(state, originalStart: originalStart, originalEnd: originalEnd, exportedStart: exportedStart, exportedEnd: exportedEnd, out int origRoot, out int expRoot))
+            if (!CompareTop(state, originalStart: originalStart, originalEnd: originalEnd, exportedStart: exportedStart, exportedEnd: exportedEnd, out int originalRoot, out int exportedRoot))
             {
                 return;
             }
 
-            CompareObject(state, engine: written.Engine, classValue: state.Schema.Get(written.RootFamily), originalStart: origRoot, originalEnd: originalEnd, exportedStart: expRoot, exportedEnd: exportedEnd);
+            CompareObject(state, engine: written.Engine, classValue: state.Schema.Get(written.RootFamily), originalStart: originalRoot, originalEnd: originalEnd, exportedStart: exportedRoot, exportedEnd: exportedEnd);
             return;
         }
 
@@ -288,7 +288,7 @@ internal static class OriginalComparison
 
     private static void CompareHsm(
         State state,
-        HsmProfile hsm,
+        HsmProfile profile,
         int originalStart,
         int originalEnd,
         int exportedStart,
@@ -303,11 +303,11 @@ internal static class OriginalComparison
                 return;
             }
 
-            ReadOnlySpan<byte> origPrefix = state.Original.AsSpan(originalStart, length: 5);
-            ReadOnlySpan<byte> expPrefix = state.Exported.AsSpan(exportedStart, length: 5);
-            if (!origPrefix.SequenceEqual(expPrefix))
+            ReadOnlySpan<byte> originalPrefix = state.Original.AsSpan(originalStart, length: 5);
+            ReadOnlySpan<byte> exportedPrefix = state.Exported.AsSpan(exportedStart, length: 5);
+            if (!originalPrefix.SequenceEqual(exportedPrefix))
             {
-                state.Fail(originalStart + origPrefix.CommonPrefixLength(expPrefix), detail: "CFS prefix differs.");
+                state.Fail(originalStart + originalPrefix.CommonPrefixLength(exportedPrefix), detail: "CFS prefix differs.");
                 return;
             }
 
@@ -326,9 +326,9 @@ internal static class OriginalComparison
             return;
         }
 
-        int origSize = BinaryPrimitives.ReadInt32LittleEndian(state.Original.AsSpan(originalStart));
-        int expSize = BinaryPrimitives.ReadInt32LittleEndian(state.Exported.AsSpan(exportedStart));
-        if (origSize < 16 || originalStart + origSize > originalEnd || expSize != 16 || exportedStart + expSize > exportedEnd)
+        int originalHeaderLength = BinaryPrimitives.ReadInt32LittleEndian(state.Original.AsSpan(originalStart));
+        int exportedHeaderLength = BinaryPrimitives.ReadInt32LittleEndian(state.Exported.AsSpan(exportedStart));
+        if (originalHeaderLength < 16 || originalStart + originalHeaderLength > originalEnd || exportedHeaderLength != 16 || exportedStart + exportedHeaderLength > exportedEnd)
         {
             state.Fail(originalStart, detail: "HSM header size differs.");
             return;
@@ -340,45 +340,45 @@ internal static class OriginalComparison
             return;
         }
 
-        ReadOnlySpan<byte> origReserved = state.Original.AsSpan(originalStart + 8, length: 4);
-        ReadOnlySpan<byte> expReserved = state.Exported.AsSpan(exportedStart + 8, length: 4);
-        if (!origReserved.SequenceEqual(expReserved))
+        ReadOnlySpan<byte> originalReserved = state.Original.AsSpan(originalStart + 8, length: 4);
+        ReadOnlySpan<byte> exportedReserved = state.Exported.AsSpan(exportedStart + 8, length: 4);
+        if (!originalReserved.SequenceEqual(exportedReserved))
         {
-            if (expReserved.ContainsAnyExcept((byte)0))
+            if (exportedReserved.ContainsAnyExcept((byte)0))
             {
-                state.Fail(originalStart + 8 + origReserved.CommonPrefixLength(expReserved), detail: "Exported HSM reserved field is not zero.");
+                state.Fail(originalStart + 8 + originalReserved.CommonPrefixLength(exportedReserved), detail: "Exported HSM reserved field is not zero.");
                 return;
             }
 
             state.Mask(RuleHsmHeaderReserved, bytes: 4);
         }
 
-        int origClassId = BinaryPrimitives.ReadInt32LittleEndian(state.Original.AsSpan(originalStart + 12));
-        int expClassId = BinaryPrimitives.ReadInt32LittleEndian(state.Exported.AsSpan(exportedStart + 12));
-        if (origClassId != expClassId)
+        int originalClassId = BinaryPrimitives.ReadInt32LittleEndian(state.Original.AsSpan(originalStart + 12));
+        int exportedClassId = BinaryPrimitives.ReadInt32LittleEndian(state.Exported.AsSpan(exportedStart + 12));
+        if (originalClassId != exportedClassId)
         {
             state.Fail(originalStart + 12 + state.Original.AsSpan(originalStart + 12, length: 4).CommonPrefixLength(state.Exported.AsSpan(exportedStart + 12, length: 4)), detail: "HSM root class id differs.");
             return;
         }
 
-        if (origSize > 16)
+        if (originalHeaderLength > 16)
         {
-            state.Mask(RuleHsmHeaderExtension, bytes: origSize - 16);
+            state.Mask(RuleHsmHeaderExtension, bytes: originalHeaderLength - 16);
         }
 
-        SchemaClass? classValue = state.Schema.Resolve(hsm.Engine, classId: origClassId);
+        SchemaClass? classValue = state.Schema.Resolve(profile.Engine, classId: originalClassId);
         if (classValue is null)
         {
             state.Fail(originalStart + 12, detail: "Unknown HSM root class id.");
             return;
         }
 
-        if (!CompareTop(state, originalStart: originalStart + origSize, originalEnd: originalEnd, exportedStart: exportedStart + expSize, exportedEnd: exportedEnd, out int origRoot, out int expRoot))
+        if (!CompareTop(state, originalStart: originalStart + originalHeaderLength, originalEnd: originalEnd, exportedStart: exportedStart + exportedHeaderLength, exportedEnd: exportedEnd, out int originalRoot, out int exportedRoot))
         {
             return;
         }
 
-        CompareObject(state, engine: hsm.Engine, classValue: classValue, originalStart: origRoot, originalEnd: originalEnd, exportedStart: expRoot, exportedEnd: exportedEnd);
+        CompareObject(state, engine: profile.Engine, classValue: classValue, originalStart: originalRoot, originalEnd: originalEnd, exportedStart: exportedRoot, exportedEnd: exportedEnd);
     }
 
     private static void CompareHss(State state, int originalStart, int originalEnd, int exportedStart, int exportedEnd)
@@ -390,20 +390,20 @@ internal static class OriginalComparison
             return;
         }
 
-        int origSize = BinaryPrimitives.ReadInt32LittleEndian(state.Original.AsSpan(originalStart));
-        int expSize = BinaryPrimitives.ReadInt32LittleEndian(state.Exported.AsSpan(exportedStart));
-        if (origSize < HeaderSize || originalStart + origSize > originalEnd - 4 || expSize != HeaderSize || exportedStart + expSize > exportedEnd - 4)
+        int originalHeaderLength = BinaryPrimitives.ReadInt32LittleEndian(state.Original.AsSpan(originalStart));
+        int exportedHeaderLength = BinaryPrimitives.ReadInt32LittleEndian(state.Exported.AsSpan(exportedStart));
+        if (originalHeaderLength < HeaderSize || originalStart + originalHeaderLength > originalEnd - 4 || exportedHeaderLength != HeaderSize || exportedStart + exportedHeaderLength > exportedEnd - 4)
         {
             state.Fail(originalStart, detail: "HSS header size differs.");
             return;
         }
 
         // Identifier (4..8) and name length (9).
-        ReadOnlySpan<byte> origId = state.Original.AsSpan(originalStart + 4, length: 6);
-        ReadOnlySpan<byte> expId = state.Exported.AsSpan(exportedStart + 4, length: 6);
-        if (!origId.SequenceEqual(expId))
+        ReadOnlySpan<byte> originalId = state.Original.AsSpan(originalStart + 4, length: 6);
+        ReadOnlySpan<byte> exportedId = state.Exported.AsSpan(exportedStart + 4, length: 6);
+        if (!originalId.SequenceEqual(exportedId))
         {
-            state.Fail(originalStart + 4 + origId.CommonPrefixLength(expId), detail: "HSS identifier or name length differs.");
+            state.Fail(originalStart + 4 + originalId.CommonPrefixLength(exportedId), detail: "HSS identifier or name length differs.");
             return;
         }
 
@@ -414,58 +414,58 @@ internal static class OriginalComparison
             return;
         }
 
-        ReadOnlySpan<byte> origName = state.Original.AsSpan(originalStart + 10, length: nameLength);
-        ReadOnlySpan<byte> expName = state.Exported.AsSpan(exportedStart + 10, length: nameLength);
-        if (!origName.SequenceEqual(expName))
+        ReadOnlySpan<byte> originalName = state.Original.AsSpan(originalStart + 10, length: nameLength);
+        ReadOnlySpan<byte> exportedName = state.Exported.AsSpan(exportedStart + 10, length: nameLength);
+        if (!originalName.SequenceEqual(exportedName))
         {
-            state.Fail(originalStart + 10 + origName.CommonPrefixLength(expName), detail: "HSS header name differs.");
+            state.Fail(originalStart + 10 + originalName.CommonPrefixLength(exportedName), detail: "HSS header name differs.");
             return;
         }
 
         int tailOffset = 10 + nameLength;
         int tailLength = HeaderSize - tailOffset;
-        ReadOnlySpan<byte> origTail = state.Original.AsSpan(originalStart + tailOffset, length: tailLength);
-        ReadOnlySpan<byte> expTail = state.Exported.AsSpan(exportedStart + tailOffset, length: tailLength);
-        if (!origTail.SequenceEqual(expTail))
+        ReadOnlySpan<byte> originalTail = state.Original.AsSpan(originalStart + tailOffset, length: tailLength);
+        ReadOnlySpan<byte> exportedTail = state.Exported.AsSpan(exportedStart + tailOffset, length: tailLength);
+        if (!originalTail.SequenceEqual(exportedTail))
         {
-            if (expTail.ContainsAnyExcept((byte)0))
+            if (exportedTail.ContainsAnyExcept((byte)0))
             {
-                state.Fail(originalStart + tailOffset + origTail.CommonPrefixLength(expTail), detail: "Exported HSS header tail is not zero.");
+                state.Fail(originalStart + tailOffset + originalTail.CommonPrefixLength(exportedTail), detail: "Exported HSS header tail is not zero.");
                 return;
             }
 
             state.Mask(RuleHssHeaderTail, bytes: tailLength);
         }
 
-        if (origSize > HeaderSize)
+        if (originalHeaderLength > HeaderSize)
         {
-            state.Mask(RuleHssHeaderExtension, bytes: origSize - HeaderSize);
+            state.Mask(RuleHssHeaderExtension, bytes: originalHeaderLength - HeaderSize);
         }
 
-        int origBodyEnd = originalEnd - 4;
-        int expBodyEnd = exportedEnd - 4;
-        if (!CompareTop(state, originalStart: originalStart + origSize, originalEnd: origBodyEnd, exportedStart: exportedStart + expSize, exportedEnd: expBodyEnd, out int origRoot, out int expRoot))
+        int originalBodyEnd = originalEnd - 4;
+        int exportedBodyEnd = exportedEnd - 4;
+        if (!CompareTop(state, originalStart: originalStart + originalHeaderLength, originalEnd: originalBodyEnd, exportedStart: exportedStart + exportedHeaderLength, exportedEnd: exportedBodyEnd, out int originalRoot, out int exportedRoot))
         {
             return;
         }
 
-        CompareObject(state, engine: "game", classValue: state.Schema.Get("GamePack"), originalStart: origRoot, originalEnd: origBodyEnd, exportedStart: expRoot, exportedEnd: expBodyEnd);
+        CompareObject(state, engine: "game", classValue: state.Schema.Get("GamePack"), originalStart: originalRoot, originalEnd: originalBodyEnd, exportedStart: exportedRoot, exportedEnd: exportedBodyEnd);
         if (state.Stopped)
         {
             return;
         }
 
-        ReadOnlySpan<byte> origCrcBytes = state.Original.AsSpan(origBodyEnd, length: 4);
-        ReadOnlySpan<byte> expCrcBytes = state.Exported.AsSpan(expBodyEnd, length: 4);
-        if (!origCrcBytes.SequenceEqual(expCrcBytes))
+        ReadOnlySpan<byte> originalCrcBytes = state.Original.AsSpan(originalBodyEnd, length: 4);
+        ReadOnlySpan<byte> exportedCrcBytes = state.Exported.AsSpan(exportedBodyEnd, length: 4);
+        if (!originalCrcBytes.SequenceEqual(exportedCrcBytes))
         {
-            uint origCrc = BinaryPrimitives.ReadUInt32LittleEndian(origCrcBytes);
-            uint expCrc = BinaryPrimitives.ReadUInt32LittleEndian(expCrcBytes);
-            uint computedOrig = Crc32.Compute(state.Original.AsSpan(originalStart, length: origBodyEnd - originalStart));
-            uint computedExp = Crc32.Compute(state.Exported.AsSpan(exportedStart, length: expBodyEnd - exportedStart));
-            if (state.MaskedBytesByRule.Count == 0 || origCrc != computedOrig || expCrc != computedExp)
+            uint originalCrc = BinaryPrimitives.ReadUInt32LittleEndian(originalCrcBytes);
+            uint exportedCrc = BinaryPrimitives.ReadUInt32LittleEndian(exportedCrcBytes);
+            uint computedOriginal = Crc32.Compute(state.Original.AsSpan(originalStart, length: originalBodyEnd - originalStart));
+            uint computedExported = Crc32.Compute(state.Exported.AsSpan(exportedStart, length: exportedBodyEnd - exportedStart));
+            if (state.MaskedBytesByRule.Count == 0 || originalCrc != computedOriginal || exportedCrc != computedExported)
             {
-                state.Fail(origBodyEnd + origCrcBytes.CommonPrefixLength(expCrcBytes), detail: "HSS checksum differs without a declared change in its covered bytes.");
+                state.Fail(originalBodyEnd + originalCrcBytes.CommonPrefixLength(exportedCrcBytes), detail: "HSS checksum differs without a declared change in its covered bytes.");
                 return;
             }
 
@@ -479,42 +479,42 @@ internal static class OriginalComparison
         int originalEnd,
         int exportedStart,
         int exportedEnd,
-        out int origRoot,
-        out int expRoot)
+        out int originalRoot,
+        out int exportedRoot)
     {
-        origRoot = 0;
-        expRoot = 0;
-        PropertyTable origTable = PropertyTable.Read(state.OriginalContext("game"), start: originalStart, end: originalEnd, path: DocumentNodePath.Envelope);
-        PropertyTable expTable = PropertyTable.Read(state.ExportedContext("game"), start: exportedStart, end: exportedEnd, path: DocumentNodePath.Envelope);
-        if (origTable.Entries.Count != 1 || origTable.Entries[0].Id != 0 || expTable.Entries.Count != 1 || expTable.Entries[0].Id != 0)
+        originalRoot = 0;
+        exportedRoot = 0;
+        PropertyTable originalTable = PropertyTable.Read(state.OriginalContext("game"), start: originalStart, end: originalEnd, path: DocumentNodePath.Envelope);
+        PropertyTable exportedTable = PropertyTable.Read(state.ExportedContext("game"), start: exportedStart, end: exportedEnd, path: DocumentNodePath.Envelope);
+        if (originalTable.Entries.Count != 1 || originalTable.Entries[0].Id != 0 || exportedTable.Entries.Count != 1 || exportedTable.Entries[0].Id != 0)
         {
             state.Fail(originalStart, detail: "Outer table does not hold only id 0.");
             return false;
         }
 
-        TableEntry origEntry = origTable.Entries[0];
-        TableEntry expEntry = expTable.Entries[0];
-        if (origEntry.Offset != 0)
+        TableEntry originalEntry = originalTable.Entries[0];
+        TableEntry exportedEntry = exportedTable.Entries[0];
+        if (originalEntry.Offset != 0)
         {
             state.Fallback("outer-gap");
             return false;
         }
 
-        if (expEntry.Offset != 0 || expEntry.Long || expTable.EmptyLongMarker)
+        if (exportedEntry.Offset != 0 || exportedEntry.Long || exportedTable.EmptyLongMarker)
         {
             state.Fail(originalStart, detail: "Exported outer table is not canonical.");
             return false;
         }
 
-        if (origEntry.Long || origTable.EmptyLongMarker)
+        if (originalEntry.Long || originalTable.EmptyLongMarker)
         {
-            int origLen = origTable.DataBase - originalStart;
-            int expLen = expTable.DataBase - exportedStart;
-            state.Mask(RuleTableEntries, bytes: Math.Max(origLen, expLen));
+            int originalLength = originalTable.DataBase - originalStart;
+            int exportedLength = exportedTable.DataBase - exportedStart;
+            state.Mask(RuleTableEntries, bytes: Math.Max(originalLength, exportedLength));
         }
 
-        origRoot = origTable.DataBase + origEntry.Offset;
-        expRoot = expTable.DataBase + expEntry.Offset;
+        originalRoot = originalTable.DataBase + originalEntry.Offset;
+        exportedRoot = exportedTable.DataBase + exportedEntry.Offset;
         return true;
     }
 
@@ -540,61 +540,61 @@ internal static class OriginalComparison
             return;
         }
 
-        PropertyTable origTable = PropertyTable.Read(state.OriginalContext(engine), start: originalStart, end: originalEnd, path: DocumentNodePath.Root);
-        PropertyTable expTable = PropertyTable.Read(state.ExportedContext(engine), start: exportedStart, end: exportedEnd, path: DocumentNodePath.Root);
+        PropertyTable originalTable = PropertyTable.Read(state.OriginalContext(engine), start: originalStart, end: originalEnd, path: DocumentNodePath.Root);
+        PropertyTable exportedTable = PropertyTable.Read(state.ExportedContext(engine), start: exportedStart, end: exportedEnd, path: DocumentNodePath.Root);
 
-        int origBase = origTable.DataBase;
-        int origLen = originalEnd - origBase;
-        int[] origBoundaries = [.. origTable.Entries.Select(e => e.Offset).Append(origLen).Distinct().Order()];
+        int originalBase = originalTable.DataBase;
+        int originalLength = originalEnd - originalBase;
+        int[] originalBoundaries = [.. originalTable.Entries.Select(entry => entry.Offset).Append(originalLength).Distinct().Order()];
 
-        List<EntrySlice> origSlots = [with(origTable.Entries.Count)];
-        List<EntrySlice> origSkipped = [];
-        HashSet<int> origValuedOffsets = [];
-        foreach (TableEntry entry in origTable.Entries)
+        List<EntrySlice> originalSlots = [with(originalTable.Entries.Count)];
+        List<EntrySlice> originalSkipped = [];
+        HashSet<int> originalValuedOffsets = [];
+        foreach (TableEntry entry in originalTable.Entries)
         {
             if (classValue.IsSkippedId(entry.Id))
             {
-                origSkipped.Add(new EntrySlice(entry, Property: null, Start: origBase + entry.Offset, End: origBase + entry.Offset));
+                originalSkipped.Add(new EntrySlice(entry, Property: null, Start: originalBase + entry.Offset, End: originalBase + entry.Offset));
                 continue;
             }
 
             SchemaProperty? prop = classValue.PropertyById(entry.Id);
             if (prop is null)
             {
-                state.Fail(origBase + entry.Offset, detail: $"Class {classValue.Name} has no property {entry.Id}.");
+                state.Fail(originalBase + entry.Offset, detail: $"Class {classValue.Name} has no property {entry.Id}.");
                 return;
             }
 
-            int slotStart = origBase + entry.Offset;
+            int slotStart = originalBase + entry.Offset;
             int slotEnd = slotStart;
             if (!prop.Codec.ZeroSize)
             {
-                int next = Array.BinarySearch(origBoundaries, value: entry.Offset);
-                slotEnd = origBase + (next + 1 < origBoundaries.Length ? origBoundaries[next + 1] : origLen);
-                _ = origValuedOffsets.Add(entry.Offset);
+                int next = Array.BinarySearch(originalBoundaries, value: entry.Offset);
+                slotEnd = originalBase + (next + 1 < originalBoundaries.Length ? originalBoundaries[next + 1] : originalLength);
+                _ = originalValuedOffsets.Add(entry.Offset);
             }
 
-            origSlots.Add(new EntrySlice(entry, Property: prop, Start: slotStart, End: slotEnd));
+            originalSlots.Add(new EntrySlice(entry, Property: prop, Start: slotStart, End: slotEnd));
         }
 
         // Compute spans of skipped entries: if no valued property starts at the skipped offset,
         // its data runs to the next boundary.
         long skippedDataBytes = 0;
-        for (int i = 0; i < origSkipped.Count; i++)
+        for (int i = 0; i < originalSkipped.Count; i++)
         {
-            EntrySlice skipped = origSkipped[i];
-            if (!origValuedOffsets.Contains(skipped.Entry.Offset))
+            EntrySlice skipped = originalSkipped[i];
+            if (!originalValuedOffsets.Contains(skipped.Entry.Offset))
             {
-                int next = Array.BinarySearch(origBoundaries, value: skipped.Entry.Offset);
-                int skippedEnd = origBase + (next + 1 < origBoundaries.Length ? origBoundaries[next + 1] : origLen);
-                origSkipped[i] = skipped with { End = skippedEnd };
+                int next = Array.BinarySearch(originalBoundaries, value: skipped.Entry.Offset);
+                int skippedEnd = originalBase + (next + 1 < originalBoundaries.Length ? originalBoundaries[next + 1] : originalLength);
+                originalSkipped[i] = skipped with { End = skippedEnd };
                 skippedDataBytes += skippedEnd - skipped.Start;
             }
         }
 
         // Check for unclaimed gap bytes in original data.
-        int cursor = origBase;
-        foreach (EntrySlice slice in origSlots.Concat(origSkipped).Where(s => s.End > s.Start).OrderBy(s => s.Start))
+        int cursor = originalBase;
+        foreach (EntrySlice slice in originalSlots.Concat(originalSkipped).Where(slot => slot.End > slot.Start).OrderBy(slot => slot.Start))
         {
             if (slice.Start > cursor)
             {
@@ -611,11 +611,11 @@ internal static class OriginalComparison
             return;
         }
 
-        int expBase = expTable.DataBase;
-        int expLen = exportedEnd - expBase;
-        int[] expBoundaries = [.. expTable.Entries.Select(e => e.Offset).Append(expLen).Distinct().Order()];
-        List<EntrySlice> expSlots = [with(expTable.Entries.Count)];
-        foreach (TableEntry entry in expTable.Entries)
+        int exportedBase = exportedTable.DataBase;
+        int exportedLength = exportedEnd - exportedBase;
+        int[] exportedBoundaries = [.. exportedTable.Entries.Select(entry => entry.Offset).Append(exportedLength).Distinct().Order()];
+        List<EntrySlice> exportedSlots = [with(exportedTable.Entries.Count)];
+        foreach (TableEntry entry in exportedTable.Entries)
         {
             SchemaProperty? prop = classValue.PropertyById(entry.Id);
             if (prop is null)
@@ -624,34 +624,34 @@ internal static class OriginalComparison
                 return;
             }
 
-            int slotStart = expBase + entry.Offset;
+            int slotStart = exportedBase + entry.Offset;
             int slotEnd = slotStart;
             if (!prop.Codec.ZeroSize)
             {
-                int next = Array.BinarySearch(expBoundaries, value: entry.Offset);
-                slotEnd = expBase + (next + 1 < expBoundaries.Length ? expBoundaries[next + 1] : expLen);
+                int next = Array.BinarySearch(exportedBoundaries, value: entry.Offset);
+                slotEnd = exportedBase + (next + 1 < exportedBoundaries.Length ? exportedBoundaries[next + 1] : exportedLength);
             }
 
-            expSlots.Add(new EntrySlice(entry, Property: prop, Start: slotStart, End: slotEnd));
+            exportedSlots.Add(new EntrySlice(entry, Property: prop, Start: slotStart, End: slotEnd));
         }
 
-        if (origSlots.Count != expSlots.Count)
+        if (originalSlots.Count != exportedSlots.Count)
         {
             state.FailLeaf(originalStart, originalEnd: originalEnd, exportedStart: exportedStart, exportedEnd: exportedEnd, detail: $"Property count differs on {classValue.Name}.");
             return;
         }
 
-        List<EntrySlice> origOrdered = [.. origSlots.OrderBy(s => s.Entry.Offset).ThenBy(s => s.End > s.Start ? 1 : 0).ThenBy(s => s.Entry.Index)];
-        List<EntrySlice> expOrdered = [.. expSlots.OrderBy(s => s.Entry.Offset).ThenBy(s => s.End > s.Start ? 1 : 0).ThenBy(s => s.Entry.Index)];
+        List<EntrySlice> originalOrdered = [.. originalSlots.OrderBy(slot => slot.Entry.Offset).ThenBy(slot => slot.End > slot.Start ? 1 : 0).ThenBy(slot => slot.Entry.Index)];
+        List<EntrySlice> exportedOrdered = [.. exportedSlots.OrderBy(slot => slot.Entry.Offset).ThenBy(slot => slot.End > slot.Start ? 1 : 0).ThenBy(slot => slot.Entry.Index)];
 
         // Check whether properties appear in the same data order.
         bool sameDataOrder = true;
-        for (int i = 0; i < origOrdered.Count; i++)
+        for (int i = 0; i < originalOrdered.Count; i++)
         {
-            EntrySlice o = origOrdered[i];
-            EntrySlice e = expOrdered[i];
-            bool sameSlot = ReferenceEquals(o.Property, e.Property)
-                && (o.Property is { IsDynamic: true, SlotBase: null } || o.Entry.Id == e.Entry.Id);
+            EntrySlice originalSlice = originalOrdered[i];
+            EntrySlice exportedSlice = exportedOrdered[i];
+            bool sameSlot = ReferenceEquals(originalSlice.Property, exportedSlice.Property)
+                && (originalSlice.Property is { IsDynamic: true, SlotBase: null } || originalSlice.Entry.Id == exportedSlice.Entry.Id);
             if (!sameSlot)
             {
                 sameDataOrder = false;
@@ -662,7 +662,7 @@ internal static class OriginalComparison
         if (!sameDataOrder)
         {
             // Verify the two objects carry the same set of properties before allowing document fallback.
-            if (SamePropertyMultiset(origOrdered, expOrdered))
+            if (SamePropertyMultiset(originalOrdered, exportedOrdered))
             {
                 state.Fallback("data-order");
                 return;
@@ -673,21 +673,21 @@ internal static class OriginalComparison
         }
 
         // Compare each property value in order.
-        for (int i = 0; i < origOrdered.Count; i++)
+        for (int i = 0; i < originalOrdered.Count; i++)
         {
-            EntrySlice o = origOrdered[i];
-            EntrySlice e = expOrdered[i];
-            SchemaProperty prop = o.Property!;
+            EntrySlice originalSlice = originalOrdered[i];
+            EntrySlice exportedSlice = exportedOrdered[i];
+            SchemaProperty prop = originalSlice.Property!;
             CompareValue(
                 state,
                 engine: engine,
                 ownerClass: classValue,
                 property: prop,
-                entryId: o.Entry.Id,
-                originalStart: o.Start,
-                originalEnd: o.End,
-                exportedStart: e.Start,
-                exportedEnd: e.End);
+                entryId: originalSlice.Entry.Id,
+                originalStart: originalSlice.Start,
+                originalEnd: originalSlice.End,
+                exportedStart: exportedSlice.Start,
+                exportedEnd: exportedSlice.End);
             if (state.Stopped)
             {
                 return;
@@ -695,17 +695,17 @@ internal static class OriginalComparison
         }
 
         // Record table-level rules (skipped-property and table-entries).
-        if (origSkipped.Count != 0)
+        if (originalSkipped.Count != 0)
         {
             long entryBytes = 0;
-            foreach (EntrySlice skipped in origSkipped)
+            foreach (EntrySlice skipped in originalSkipped)
             {
                 entryBytes += skipped.Entry.Long ? 8 : 2;
             }
 
-            bool origHasLong = origTable.EmptyLongMarker || origTable.Entries.Any(e => e.Long);
-            bool expHasLong = expTable.EmptyLongMarker || expTable.Entries.Any(e => e.Long);
-            if (origHasLong && !expHasLong)
+            bool originalHasLong = originalTable.EmptyLongMarker || originalTable.Entries.Any(entry => entry.Long);
+            bool exportedHasLong = exportedTable.EmptyLongMarker || exportedTable.Entries.Any(entry => entry.Long);
+            if (originalHasLong && !exportedHasLong)
             {
                 entryBytes += 4;
             }
@@ -714,8 +714,8 @@ internal static class OriginalComparison
         }
 
         // Check whether the remaining non-skipped table entries differ in form, order, empty-long-marker, or sequential ids.
-        List<TableEntry> origNonSkippedTable = [.. origTable.Entries.Where(e => !classValue.IsSkippedId(e.Id))];
-        long tableRuleBytes = CountTableRuleDifference(origNonSkippedTable, origEmptyLong: origTable.EmptyLongMarker, expTableEntries: expTable.Entries, expEmptyLong: expTable.EmptyLongMarker, origOrdered, expOrdered);
+        List<TableEntry> originalNonSkippedTable = [.. originalTable.Entries.Where(entry => !classValue.IsSkippedId(entry.Id))];
+        long tableRuleBytes = CountTableRuleDifference(originalNonSkippedTable, originalEmptyLong: originalTable.EmptyLongMarker, exportedTableEntries: exportedTable.Entries, exportedEmptyLong: exportedTable.EmptyLongMarker, originalOrdered, exportedOrdered);
         if (tableRuleBytes > 0)
         {
             state.Mask(RuleTableEntries, bytes: tableRuleBytes);
@@ -751,44 +751,44 @@ internal static class OriginalComparison
     }
 
     private static long CountTableRuleDifference(
-        List<TableEntry> origTableEntries,
-        bool origEmptyLong,
-        IReadOnlyList<TableEntry> expTableEntries,
-        bool expEmptyLong,
-        List<EntrySlice> origOrdered,
-        List<EntrySlice> expOrdered)
+        List<TableEntry> originalTableEntries,
+        bool originalEmptyLong,
+        IReadOnlyList<TableEntry> exportedTableEntries,
+        bool exportedEmptyLong,
+        List<EntrySlice> originalOrdered,
+        List<EntrySlice> exportedOrdered)
     {
         // Map each original entry index to its paired exported entry index (matching by position in data order).
-        Dictionary<int, TableEntry> paired = [with(origOrdered.Count)];
-        for (int i = 0; i < origOrdered.Count; i++)
+        Dictionary<int, TableEntry> paired = [with(originalOrdered.Count)];
+        for (int i = 0; i < originalOrdered.Count; i++)
         {
-            paired[origOrdered[i].Entry.Index] = expOrdered[i].Entry;
+            paired[originalOrdered[i].Entry.Index] = exportedOrdered[i].Entry;
         }
 
         long bytes = 0;
-        if (origEmptyLong != expEmptyLong)
+        if (originalEmptyLong != exportedEmptyLong)
         {
             bytes += 4;
         }
 
-        for (int i = 0; i < origTableEntries.Count; i++)
+        for (int i = 0; i < originalTableEntries.Count; i++)
         {
-            TableEntry o = origTableEntries[i];
-            TableEntry expected = expTableEntries[i];
-            TableEntry pairedExp = paired[o.Index];
+            TableEntry originalEntry = originalTableEntries[i];
+            TableEntry expected = exportedTableEntries[i];
+            TableEntry pairedExported = paired[originalEntry.Index];
 
             // Position in the table differs, or short/long form differs (beyond offset growth forcing long),
             // or a sequential dynamic id was renumbered.
-            bool samePosition = pairedExp.Index == expected.Index;
-            bool formDiffers = o.Long != pairedExp.Long && !(o.Long && !PropertyTable.IsShort(o.Id, o.Offset));
-            bool idDiffers = o.Id != pairedExp.Id;
+            bool samePosition = pairedExported.Index == expected.Index;
+            bool formDiffers = originalEntry.Long != pairedExported.Long && !(originalEntry.Long && !PropertyTable.IsShort(originalEntry.Id, originalEntry.Offset));
+            bool idDiffers = originalEntry.Id != pairedExported.Id;
             if (!samePosition || formDiffers)
             {
-                bytes += o.Long ? 8 : 2;
+                bytes += originalEntry.Long ? 8 : 2;
             }
             else if (idDiffers)
             {
-                bytes += o.Long ? 4 : 1;
+                bytes += originalEntry.Long ? 4 : 1;
             }
         }
 
@@ -806,9 +806,9 @@ internal static class OriginalComparison
         int exportedStart,
         int exportedEnd)
     {
-        ReadOnlySpan<byte> origSpan = state.Original.AsSpan(originalStart, length: originalEnd - originalStart);
-        ReadOnlySpan<byte> expSpan = state.Exported.AsSpan(exportedStart, length: exportedEnd - exportedStart);
-        if (origSpan.SequenceEqual(expSpan))
+        ReadOnlySpan<byte> originalSpan = state.Original.AsSpan(originalStart, length: originalEnd - originalStart);
+        ReadOnlySpan<byte> exportedSpan = state.Exported.AsSpan(exportedStart, length: exportedEnd - exportedStart);
+        if (originalSpan.SequenceEqual(exportedSpan))
         {
             return;
         }
@@ -857,16 +857,16 @@ internal static class OriginalComparison
 
     private static void CompareIlb(State state, int originalStart, int originalEnd, int exportedStart, int exportedEnd)
     {
-        ReadOnlySpan<byte> orig = state.Original.AsSpan(originalStart, length: originalEnd - originalStart);
-        ReadOnlySpan<byte> exp = state.Exported.AsSpan(exportedStart, length: exportedEnd - exportedStart);
-        if (orig.Length != exp.Length || ImageLibraryCodec.Problem(orig) is not null || ImageLibraryCodec.Problem(exp) is not null)
+        ReadOnlySpan<byte> original = state.Original.AsSpan(originalStart, length: originalEnd - originalStart);
+        ReadOnlySpan<byte> exported = state.Exported.AsSpan(exportedStart, length: exportedEnd - exportedStart);
+        if (original.Length != exported.Length || ImageLibraryCodec.Problem(original) is not null || ImageLibraryCodec.Problem(exported) is not null)
         {
             state.FailLeaf(originalStart, originalEnd: originalEnd, exportedStart: exportedStart, exportedEnd: exportedEnd, detail: "ILB library differs.");
             return;
         }
 
         List<int> spriteDwords = [];
-        _ = ImageLibraryCodec.TryFindSpriteReservedOffsets(orig, offsets: spriteDwords);
+        _ = ImageLibraryCodec.TryFindSpriteReservedOffsets(original, offsets: spriteDwords);
         spriteDwords.Sort();
 
         // Walk byte ranges between allowed masks: header bytes 5..7, then each sprite reserved dword.
@@ -876,13 +876,13 @@ internal static class OriginalComparison
             return;
         }
 
-        ReadOnlySpan<byte> origPad = orig.Slice(5, length: 3);
-        ReadOnlySpan<byte> expPad = exp.Slice(5, length: 3);
-        if (!origPad.SequenceEqual(expPad))
+        ReadOnlySpan<byte> originalPadding = original.Slice(5, length: 3);
+        ReadOnlySpan<byte> exportedPadding = exported.Slice(5, length: 3);
+        if (!originalPadding.SequenceEqual(exportedPadding))
         {
-            if (expPad.ContainsAnyExcept((byte)0))
+            if (exportedPadding.ContainsAnyExcept((byte)0))
             {
-                state.Fail(originalStart + 5 + origPad.CommonPrefixLength(expPad), detail: "Exported ILB header padding is not zero.");
+                state.Fail(originalStart + 5 + originalPadding.CommonPrefixLength(exportedPadding), detail: "Exported ILB header padding is not zero.");
                 return;
             }
 
@@ -892,7 +892,7 @@ internal static class OriginalComparison
         cursor = 8;
         foreach (int offset in spriteDwords)
         {
-            if (offset < cursor || offset + 4 > orig.Length)
+            if (offset < cursor || offset + 4 > original.Length)
             {
                 continue;
             }
@@ -902,13 +902,13 @@ internal static class OriginalComparison
                 return;
             }
 
-            ReadOnlySpan<byte> origDword = orig.Slice(offset, length: 4);
-            ReadOnlySpan<byte> expDword = exp.Slice(offset, length: 4);
-            if (!origDword.SequenceEqual(expDword))
+            ReadOnlySpan<byte> originalDword = original.Slice(offset, length: 4);
+            ReadOnlySpan<byte> exportedDword = exported.Slice(offset, length: 4);
+            if (!originalDword.SequenceEqual(exportedDword))
             {
-                if (expDword.ContainsAnyExcept((byte)0))
+                if (exportedDword.ContainsAnyExcept((byte)0))
                 {
-                    state.Fail(originalStart + offset + origDword.CommonPrefixLength(expDword), detail: "Exported ILB sprite reserved dword is not zero.");
+                    state.Fail(originalStart + offset + originalDword.CommonPrefixLength(exportedDword), detail: "Exported ILB sprite reserved dword is not zero.");
                     return;
                 }
 
@@ -918,7 +918,7 @@ internal static class OriginalComparison
             cursor = offset + 4;
         }
 
-        _ = CheckEqualSegment(state, originalStart: originalStart, exportedStart: exportedStart, from: cursor, to: orig.Length);
+        _ = CheckEqualSegment(state, originalStart: originalStart, exportedStart: exportedStart, from: cursor, to: original.Length);
     }
 
     private static bool CheckEqualSegment(State state, int originalStart, int exportedStart, int from, int to)
@@ -928,14 +928,14 @@ internal static class OriginalComparison
             return true;
         }
 
-        ReadOnlySpan<byte> origSeg = state.Original.AsSpan(originalStart + from, length: to - from);
-        ReadOnlySpan<byte> expSeg = state.Exported.AsSpan(exportedStart + from, length: to - from);
-        if (origSeg.SequenceEqual(expSeg))
+        ReadOnlySpan<byte> originalSegment = state.Original.AsSpan(originalStart + from, length: to - from);
+        ReadOnlySpan<byte> exportedSegment = state.Exported.AsSpan(exportedStart + from, length: to - from);
+        if (originalSegment.SequenceEqual(exportedSegment))
         {
             return true;
         }
 
-        state.Fail(originalStart + from + origSeg.CommonPrefixLength(expSeg), detail: "ILB library differs outside declared don't-care regions.");
+        state.Fail(originalStart + from + originalSegment.CommonPrefixLength(exportedSegment), detail: "ILB library differs outside declared don't-care regions.");
         return false;
     }
 
@@ -954,21 +954,21 @@ internal static class OriginalComparison
             return;
         }
 
-        int origClassId = BinaryPrimitives.ReadInt32LittleEndian(state.Original.AsSpan(originalStart));
-        int expClassId = BinaryPrimitives.ReadInt32LittleEndian(state.Exported.AsSpan(exportedStart));
-        if (origClassId != expClassId)
+        int originalClassId = BinaryPrimitives.ReadInt32LittleEndian(state.Original.AsSpan(originalStart));
+        int exportedClassId = BinaryPrimitives.ReadInt32LittleEndian(state.Exported.AsSpan(exportedStart));
+        if (originalClassId != exportedClassId)
         {
             state.Fail(originalStart + state.Original.AsSpan(originalStart, length: 4).CommonPrefixLength(state.Exported.AsSpan(exportedStart, length: 4)), detail: "Created object class id differs.");
             return;
         }
 
-        if (origClassId == 0)
+        if (originalClassId == 0)
         {
             state.FailLeaf(originalStart, originalEnd: originalEnd, exportedStart: exportedStart, exportedEnd: exportedEnd, detail: "Nil object differs.");
             return;
         }
 
-        SchemaClass? classValue = state.Schema.Resolve(engine, classId: origClassId);
+        SchemaClass? classValue = state.Schema.Resolve(engine, classId: originalClassId);
         if (classValue is null)
         {
             state.Fail(originalStart, detail: "Unknown created object class id.");
@@ -988,20 +988,20 @@ internal static class OriginalComparison
         int exportedStart,
         int exportedEnd)
     {
-        PropertyTable origTable = PropertyTable.Read(state.OriginalContext(engine), start: originalStart, end: originalEnd, path: DocumentNodePath.Root);
-        PropertyTable expTable = PropertyTable.Read(state.ExportedContext(engine), start: exportedStart, end: exportedEnd, path: DocumentNodePath.Root);
-        if (origTable.Entries.Count != expTable.Entries.Count)
+        PropertyTable originalTable = PropertyTable.Read(state.OriginalContext(engine), start: originalStart, end: originalEnd, path: DocumentNodePath.Root);
+        PropertyTable exportedTable = PropertyTable.Read(state.ExportedContext(engine), start: exportedStart, end: exportedEnd, path: DocumentNodePath.Root);
+        if (originalTable.Entries.Count != exportedTable.Entries.Count)
         {
             state.FailLeaf(originalStart, originalEnd: originalEnd, exportedStart: exportedStart, exportedEnd: exportedEnd, detail: "Children count differs.");
             return;
         }
 
-        int origBase = origTable.DataBase;
-        int origLen = originalEnd - origBase;
-        int[] origBounds = [.. origTable.Entries.Select(e => e.Offset).Append(origLen).Distinct().Order()];
-        List<EntrySlice> origOrdered = [with(origTable.Entries.Count)];
+        int originalBase = originalTable.DataBase;
+        int originalLength = originalEnd - originalBase;
+        int[] originalBounds = [.. originalTable.Entries.Select(child => child.Offset).Append(originalLength).Distinct().Order()];
+        List<EntrySlice> originalOrdered = [with(originalTable.Entries.Count)];
         int cursor = 0;
-        foreach (TableEntry entry in origTable.Entries.OrderBy(e => e.Offset).ThenBy(e => e.Index))
+        foreach (TableEntry entry in originalTable.Entries.OrderBy(child => child.Offset).ThenBy(child => child.Index))
         {
             if (entry.Offset > cursor)
             {
@@ -1009,40 +1009,40 @@ internal static class OriginalComparison
                 return;
             }
 
-            int next = PropertyTable.FollowingBoundary(origBounds, offset: entry.Offset);
+            int next = PropertyTable.FollowingBoundary(originalBounds, offset: entry.Offset);
             if (next < 0)
             {
                 state.FailLeaf(originalStart, originalEnd, exportedStart, exportedEnd, detail: $"Child {entry.Id} starts at the end of its data.");
                 return;
             }
-            origOrdered.Add(new EntrySlice(entry, Property: property, Start: origBase + entry.Offset, End: origBase + next));
+            originalOrdered.Add(new EntrySlice(entry, Property: property, Start: originalBase + entry.Offset, End: originalBase + next));
             cursor = next;
         }
 
-        if (cursor < origLen)
+        if (cursor < originalLength)
         {
             state.Fallback("children-gaps");
             return;
         }
 
-        int expBase = expTable.DataBase;
-        int expLen = exportedEnd - expBase;
-        int[] expBounds = [.. expTable.Entries.Select(e => e.Offset).Append(expLen).Distinct().Order()];
-        List<EntrySlice> expOrdered = [with(expTable.Entries.Count)];
-        foreach (TableEntry entry in expTable.Entries.OrderBy(static entry => entry.Offset).ThenBy(static entry => entry.Index))
+        int exportedBase = exportedTable.DataBase;
+        int exportedLength = exportedEnd - exportedBase;
+        int[] exportedBounds = [.. exportedTable.Entries.Select(child => child.Offset).Append(exportedLength).Distinct().Order()];
+        List<EntrySlice> exportedOrdered = [with(exportedTable.Entries.Count)];
+        foreach (TableEntry entry in exportedTable.Entries.OrderBy(static entry => entry.Offset).ThenBy(static entry => entry.Index))
         {
-            int next = PropertyTable.FollowingBoundary(expBounds, offset: entry.Offset);
+            int next = PropertyTable.FollowingBoundary(exportedBounds, offset: entry.Offset);
             if (next < 0)
             {
                 state.FailLeaf(originalStart, originalEnd, exportedStart, exportedEnd, detail: $"Child {entry.Id} starts at the end of its data.");
                 return;
             }
-            expOrdered.Add(new EntrySlice(entry, Property: property, Start: expBase + entry.Offset, End: expBase + next));
+            exportedOrdered.Add(new EntrySlice(entry, Property: property, Start: exportedBase + entry.Offset, End: exportedBase + next));
         }
 
-        for (int i = 0; i < origOrdered.Count; i++)
+        for (int i = 0; i < originalOrdered.Count; i++)
         {
-            if (origOrdered[i].Entry.Id != expOrdered[i].Entry.Id)
+            if (originalOrdered[i].Entry.Id != exportedOrdered[i].Entry.Id)
             {
                 state.FailLeaf(originalStart, originalEnd: originalEnd, exportedStart: exportedStart, exportedEnd: exportedEnd, detail: "Children order differs.");
                 return;
@@ -1052,17 +1052,17 @@ internal static class OriginalComparison
                 state,
                 engine: engine,
                 property: property,
-                originalStart: origOrdered[i].Start,
-                originalEnd: origOrdered[i].End,
-                exportedStart: expOrdered[i].Start,
-                exportedEnd: expOrdered[i].End);
+                originalStart: originalOrdered[i].Start,
+                originalEnd: originalOrdered[i].End,
+                exportedStart: exportedOrdered[i].Start,
+                exportedEnd: exportedOrdered[i].End);
             if (state.Stopped)
             {
                 return;
             }
         }
 
-        long tableRuleBytes = CountTableRuleDifference([.. origTable.Entries], origEmptyLong: origTable.EmptyLongMarker, expTableEntries: expTable.Entries, expEmptyLong: expTable.EmptyLongMarker, origOrdered, expOrdered);
+        long tableRuleBytes = CountTableRuleDifference([.. originalTable.Entries], originalEmptyLong: originalTable.EmptyLongMarker, exportedTableEntries: exportedTable.Entries, exportedEmptyLong: exportedTable.EmptyLongMarker, originalOrdered, exportedOrdered);
         if (tableRuleBytes > 0)
         {
             state.Mask(RuleTableEntries, bytes: tableRuleBytes);
@@ -1079,21 +1079,21 @@ internal static class OriginalComparison
         int exportedEnd)
     {
         SchemaClass fieldClass = state.Schema.Get(ownerClass.FieldClass ?? "MapField");
-        int origAt = originalStart;
-        int expAt = exportedStart;
-        while (origAt < originalEnd && expAt < exportedEnd)
+        int originalOffset = originalStart;
+        int exportedOffset = exportedStart;
+        while (originalOffset < originalEnd && exportedOffset < exportedEnd)
         {
-            if (origAt + 4 > originalEnd || expAt + 4 > exportedEnd)
+            if (originalOffset + 4 > originalEnd || exportedOffset + 4 > exportedEnd)
             {
-                state.FailLeaf(origAt, originalEnd: originalEnd, exportedStart: expAt, exportedEnd: exportedEnd, detail: "Map field length is truncated.");
+                state.FailLeaf(originalOffset, originalEnd: originalEnd, exportedStart: exportedOffset, exportedEnd: exportedEnd, detail: "Map field length is truncated.");
                 return;
             }
 
-            int origLength = BinaryPrimitives.ReadInt32LittleEndian(state.Original.AsSpan(origAt));
-            int expLength = BinaryPrimitives.ReadInt32LittleEndian(state.Exported.AsSpan(expAt));
-            if (origLength <= 0 || origAt + 4L + origLength > originalEnd || expLength <= 0 || expAt + 4L + expLength > exportedEnd)
+            int originalLength = BinaryPrimitives.ReadInt32LittleEndian(state.Original.AsSpan(originalOffset));
+            int exportedLength = BinaryPrimitives.ReadInt32LittleEndian(state.Exported.AsSpan(exportedOffset));
+            if (originalLength <= 0 || originalOffset + 4L + originalLength > originalEnd || exportedLength <= 0 || exportedOffset + 4L + exportedLength > exportedEnd)
             {
-                state.Fail(origAt, detail: "Map field length is invalid.");
+                state.Fail(originalOffset, detail: "Map field length is invalid.");
                 return;
             }
 
@@ -1101,22 +1101,22 @@ internal static class OriginalComparison
                 state,
                 engine: engine,
                 classValue: fieldClass,
-                originalStart: origAt + 4,
-                originalEnd: origAt + 4 + origLength,
-                exportedStart: expAt + 4,
-                exportedEnd: expAt + 4 + expLength);
+                originalStart: originalOffset + 4,
+                originalEnd: originalOffset + 4 + originalLength,
+                exportedStart: exportedOffset + 4,
+                exportedEnd: exportedOffset + 4 + exportedLength);
             if (state.Stopped)
             {
                 return;
             }
 
-            origAt += 4 + origLength;
-            expAt += 4 + expLength;
+            originalOffset += 4 + originalLength;
+            exportedOffset += 4 + exportedLength;
         }
 
-        if (origAt != originalEnd || expAt != exportedEnd)
+        if (originalOffset != originalEnd || exportedOffset != exportedEnd)
         {
-            state.FailLeaf(origAt, originalEnd: originalEnd, exportedStart: expAt, exportedEnd: exportedEnd, detail: "Map field count differs.");
+            state.FailLeaf(originalOffset, originalEnd: originalEnd, exportedStart: exportedOffset, exportedEnd: exportedEnd, detail: "Map field count differs.");
         }
     }
 
@@ -1154,12 +1154,12 @@ internal static class OriginalComparison
     private static void CompareString(State state, int originalStart, int originalEnd, int exportedStart, int exportedEnd)
     {
         // A long 5-byte prefix (0xFF + 4-byte length) for a string shorter than 255 bytes.
-        ReadOnlySpan<byte> orig = state.Original.AsSpan(originalStart, length: originalEnd - originalStart);
-        ReadOnlySpan<byte> exp = state.Exported.AsSpan(exportedStart, length: exportedEnd - exportedStart);
-        if (orig.Length >= 5 && orig[0] == 255 && exp.Length >= 1 && exp[0] < 255)
+        ReadOnlySpan<byte> original = state.Original.AsSpan(originalStart, length: originalEnd - originalStart);
+        ReadOnlySpan<byte> exported = state.Exported.AsSpan(exportedStart, length: exportedEnd - exportedStart);
+        if (original.Length >= 5 && original[0] == 255 && exported.Length >= 1 && exported[0] < 255)
         {
-            int origLen = BinaryPrimitives.ReadInt32LittleEndian(orig[1..]);
-            if (origLen == exp[0] && orig.Length == 5 + origLen && exp.Length == 1 + origLen && orig[5..].SequenceEqual(exp[1..]))
+            int originalLength = BinaryPrimitives.ReadInt32LittleEndian(original[1..]);
+            if (originalLength == exported[0] && original.Length == 5 + originalLength && exported.Length == 1 + originalLength && original[5..].SequenceEqual(exported[1..]))
             {
                 state.Fallback("long-string-prefix");
                 return;

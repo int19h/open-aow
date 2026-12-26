@@ -80,9 +80,8 @@ The C# sources under `src/` follow one format, and the verification suite checks
   `dotnet format --verify-no-changes` checks the same rules. A rule at suggestion has remaining
   sites. The comment next to it in `.editorconfig` names the fix group that fixes the sites and
   raises the rule to warning.
-- Nullable reference types are on in every project. A new file is nullable-checked. An existing
-  file that is not nullable-clean carries a file-level `#nullable disable` as its first
-  directive until conversion removes it.
+- Nullable reference types are on in every project, and every file is nullable-checked. No file
+  carries a `#nullable` directive.
 - Blank lines between members follow one rule: every member of a type, a namespace or a file is
   separated from the next by exactly one blank line. Consecutive single-line members of one kind
   (fields, properties, expression-bodied or bodiless methods, enum members, delegates) keep zero or

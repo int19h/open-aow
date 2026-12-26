@@ -5,18 +5,18 @@ namespace Aow.Game.UI.Windows;
 
 public partial class Menu
 {
-    public override bool ContainsPoint(int X, int Y) => PointInside(X, Y, WinLeft, WinTop, WinWidth, WinHeight);
+    public override bool ContainsPoint(int x, int y) => PointInside(x, y, WinLeft, WinTop, WinWidth, WinHeight);
 
-    public override bool CheckMouseWheel(int steps, ShiftStates shift, int X, int Y)
+    public override bool CheckMouseWheel(int steps, ShiftStates shift, int x, int y)
     {
-        if (steps == 0 || !Visible || !ContainsPoint(X, Y))
+        if (steps == 0 || !Visible || !ContainsPoint(x, y))
         {
             return false;
         }
 
-        UIComponent? child = TopWheelChild(X, Y);
-        return (child is not null && child.CheckMouseWheel(steps, shift, X, Y)) || ScrollOwnedBar(steps);
+        UIComponent? child = TopWheelChild(x, y);
+        return (child is not null && child.CheckMouseWheel(steps, shift, x, y)) || ScrollOwnedBar(steps);
     }
 
-    public override int WheelStepHeight(int X, int Y) => Visible && ContainsPoint(X, Y) ? ChildStepHeight(X, Y) : 0;
+    public override int WheelStepHeight(int x, int y) => Visible && ContainsPoint(x, y) ? ChildStepHeight(x, y) : 0;
 }

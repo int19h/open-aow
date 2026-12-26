@@ -17,9 +17,6 @@ public partial class WallCrushingAbility : TouchAbility
         SelectionTypes = AbilitySelectionTypes.Unit | AbilitySelectionTypes.AttackItem | AbilitySelectionTypes.UseItem;
     }
 
-    // AoWAb.PAS:2076
-    public override WallCombatFeatures GetWallCombatFeatures(AbilityOwner owner) => WallCombatFeatures.WallBreaching | WallCombatFeatures.Participate;
-
     // AoWAb.PAS:2000
     public override int GetDamageValue(Troop attacker, Troop defender)
     {

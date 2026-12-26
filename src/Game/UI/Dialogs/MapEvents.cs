@@ -191,11 +191,11 @@ public sealed partial class MapEvents(UIContext ui) : UIModule(ui)
             UI.General.SelectedUnits[i] = -1;
         }
 
-        for (int i = 0, last = army.Units.Count - 1; i <= last; i++)
+        for (int unitIndex = 0, last = army.Units.Count - 1; unitIndex <= last; unitIndex++)
         {
-            if (!army.GetUnitConcealedForPlayer(i, player: UI.Engine.StrategicMap.SeatedPlayer))
+            if (!army.GetUnitConcealedForPlayer(unitIndex, player: UI.Engine.StrategicMap.SeatedPlayer))
             {
-                UI.General.SelectedUnits[count] = i;
+                UI.General.SelectedUnits[count] = unitIndex;
                 count += 1;
             }
         }
@@ -663,9 +663,9 @@ public sealed partial class MapEvents(UIContext ui) : UIModule(ui)
     public void TheMapTargetSelectionChange(TargetSelectionControl control, TargetSelectionChange change) => ShowTargetSelection(UI.TargetSelectionDialog, control, change);
 
     // aowMapEvents.pas:490
-    public void TheMapUnitChanged(Troop U)
+    public void TheMapUnitChanged(Troop unit)
     {
-        if (U == UI.General.SelectedUnit)
+        if (unit == UI.General.SelectedUnit)
         {
             if (UI.UnitWindow.MainWindow.Visible)
             {
@@ -678,7 +678,7 @@ public sealed partial class MapEvents(UIContext ui) : UIModule(ui)
             }
         }
 
-        UI.SpellBook.UnitChanged(U);
+        UI.SpellBook.UnitChanged(unit);
     }
 
     // aowMapEvents.pas:500. The caster view key selects the dialog in the catalog.
@@ -795,13 +795,13 @@ public sealed partial class MapEvents(UIContext ui) : UIModule(ui)
             dialog.ItemBagMemo.Visible = false;
             Hero? hero = armyHexSprite.Army.Hero(255, types: RosterTables.AllHeroTypes);
             dialog.MainButton.Visible = hero is not null;
-            string text2 = dialog.UI.Engine.TranslateResourceString(s_pickupText);
-            dialog.MainButton.Text = text2;
+            string pickupText = dialog.UI.Engine.TranslateResourceString(s_pickupText);
+            dialog.MainButton.Text = pickupText;
             dialog.ItemBagList.Visible = true;
             dialog.ItemBagList.Items.Clear();
             dialog.ItemBagScrollBar.Visible = true;
-            int i = 0;
-            for (int number = items.Items.Count - 1; i <= number; i++)
+            int itemIndex = 0;
+            for (int number = items.Items.Count - 1; itemIndex <= number; itemIndex++)
             {
                 _ = dialog.ItemBagList.Items.Add("");
             }
@@ -926,30 +926,30 @@ public sealed partial class MapEvents(UIContext ui) : UIModule(ui)
         });
         Spell? spell = dialog.UI.Engine.GamePack.SpellControl[dialog.Caster.CasterSpellId];
         dialog.SpellNameLabel.Text = spell.SpellName;
-        int number = hero.CastingMana(spell);
-        string text2 = dialog.UI.Engine.TranslateResourceString(GameText.CastingCostText);
-        string text3 = dialog.UI.Engine.TranslateResourceString(GameText.ManaText);
+        int castingMana = hero.CastingMana(spell);
+        string castingCostText = dialog.UI.Engine.TranslateResourceString(GameText.CastingCostText);
+        string castingManaText = dialog.UI.Engine.TranslateResourceString(GameText.ManaText);
         dialog.SpellManaLabel.Text = string.Concat(new string[5]
         {
-            text2,
+            castingCostText,
             ": ",
-            number.ToString(CultureInfo.InvariantCulture),
+            castingMana.ToString(CultureInfo.InvariantCulture),
             " ",
-            text3
+            castingManaText
         });
-        string text4 = dialog.UI.Engine.TranslateResourceString(s_upkeepText);
-        string text5 = dialog.UI.Engine.TranslateResourceString(GameText.ManaText);
+        string upkeepText = dialog.UI.Engine.TranslateResourceString(s_upkeepText);
+        string upkeepManaText = dialog.UI.Engine.TranslateResourceString(GameText.ManaText);
         dialog.SpellUpkeepLabel.Text = string.Concat(new string[5]
         {
-            text4,
+            upkeepText,
             ": ",
             spell.ManaUpkeep.ToString(CultureInfo.InvariantCulture),
             " ",
-            text5
+            upkeepManaText
         });
         Player? players = dialog.UI.Engine.StrategicMap.Players.GetPlayers(hero.Player);
-        string text6 = dialog.UI.Engine.TranslateResourceString(GameText.ManaText);
-        dialog.CastingManaLabel.Text = $"{text6}: {players.MagicControl.Mana.ToString(CultureInfo.InvariantCulture)}";
+        string playerManaText = dialog.UI.Engine.TranslateResourceString(GameText.ManaText);
+        dialog.CastingManaLabel.Text = $"{playerManaText}: {players.MagicControl.Mana.ToString(CultureInfo.InvariantCulture)}";
         dialog.Unit1CheckBox.Checked = false;
         dialog.Unit2CheckBox.Checked = false;
         dialog.Unit3CheckBox.Checked = false;

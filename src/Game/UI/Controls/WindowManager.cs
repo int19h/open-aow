@@ -71,10 +71,10 @@ public sealed partial class WindowManager : UIComponent
                 for (int i = 0, last = Children.Count - 1; i <= last; i++)
                 {
                     // No slot of the child list is empty.
-                    UIComponent c = Children[i]!;
-                    if (c.Visible && c.Priority >= _overlayPriority)
+                    UIComponent child = Children[i]!;
+                    if (child.Visible && child.Priority >= _overlayPriority)
                     {
-                        c.Update();
+                        child.Update();
                     }
                 }
 
@@ -108,17 +108,17 @@ public sealed partial class WindowManager : UIComponent
                 for (int i = index, last = Children.Count - 1; i <= last; i++)
                 {
                     // No slot of the child list is empty.
-                    UIComponent c = Children[i]!;
-                    if (c.Valid && c.Visible && WinLeft + c.WinLeft <= rectangle.Right && WinLeft + c.WinLeft + c.WinWidth >= rectangle.Left && WinTop + c.WinTop <= rectangle.Bottom && WinTop + c.WinTop + c.WinHeight >= rectangle.Top && rectangle.Left <= rectangle.Right && rectangle.Top <= rectangle.Bottom)
+                    UIComponent child = Children[i]!;
+                    if (child.Valid && child.Visible && WinLeft + child.WinLeft <= rectangle.Right && WinLeft + child.WinLeft + child.WinWidth >= rectangle.Left && WinTop + child.WinTop <= rectangle.Bottom && WinTop + child.WinTop + child.WinHeight >= rectangle.Top && rectangle.Left <= rectangle.Right && rectangle.Top <= rectangle.Bottom)
                     {
-                        if (c.DoubleBuffered)
+                        if (child.DoubleBuffered)
                         {
-                            Rect r = new(rectangle.Left - c.WinLeft, rectangle.Top - c.WinTop, rectangle.Right - c.WinLeft, rectangle.Bottom - c.WinTop);
-                            _ = c.AddBlitRectangle(r, sender: c);
+                            Rect windowRectangle = new(rectangle.Left - child.WinLeft, rectangle.Top - child.WinTop, rectangle.Right - child.WinLeft, rectangle.Bottom - child.WinTop);
+                            _ = child.AddBlitRectangle(windowRectangle, sender: child);
                         }
                         else
                         {
-                            rectangle = c.AddDrawRectangle(rectangle, sender: c);
+                            rectangle = child.AddDrawRectangle(rectangle, sender: child);
                         }
                     }
                 }
@@ -157,106 +157,106 @@ public sealed partial class WindowManager : UIComponent
         {
             Setup();
             Update();
-            WindowControl c;
+            WindowControl window;
             if (Valid)
             {
                 {
                     foreach (UIComponent? component in Children)
                     {
                         // The child list is UIComponent. The manager shows windows, and the cast stays. No slot of the list is empty.
-                        c = (WindowControl)component!;
-                        if (c.Valid)
+                        window = (WindowControl)component!;
+                        if (window.Valid)
                         {
                             if (!IsDrawn)
                             {
-                                if (c.DoubleBuffered)
+                                if (window.DoubleBuffered)
                                 {
-                                    c.SurfaceValid = false;
+                                    window.SurfaceValid = false;
                                 }
                                 else
                                 {
-                                    c.IsDrawn = false;
+                                    window.IsDrawn = false;
                                 }
                             }
 
-                            if (c.IsHidden)
+                            if (window.IsHidden)
                             {
-                                c.IsHidden = false;
-                                _ = AddDrawRectangle(new Rect(c.WinLeft, c.WinTop, c.WinLeft + c.WinWidth, c.WinTop + c.WinHeight), sender: c);
+                                window.IsHidden = false;
+                                _ = AddDrawRectangle(new Rect(window.WinLeft, window.WinTop, window.WinLeft + window.WinWidth, window.WinTop + window.WinHeight), sender: window);
                             }
                             else
                             {
-                                if (c.Visible && IsDrawn && c.BackRectangle.Width > 0 && c.BackRectangle.Height > 0)
+                                if (window.Visible && IsDrawn && window.BackRectangle.Width > 0 && window.BackRectangle.Height > 0)
                                 {
                                     // { the window moved: add the parts of its old place it no longer covers }
-                                    if (c.BackRectangle.Left < c.WinLeft)
+                                    if (window.BackRectangle.Left < window.WinLeft)
                                     {
-                                        if (c.Masked)
+                                        if (window.Masked)
                                         {
                                             // deviations.md section 97
-                                            int topFrame = GateSwitches.EmulateOriginalBugs ? c.FrameBottom : c.FrameTop;
-                                            _ = AddDrawRectangle(new Rect(c.BackRectangle.Left, c.BackRectangle.Top, c.WinLeft + c.FrameLeft, c.BackRectangle.Top + c.BackRectangle.Height), sender: c);
-                                            _ = AddDrawRectangle(new Rect(c.BackRectangle.Left, c.BackRectangle.Top, c.BackRectangle.Left + c.BackRectangle.Width, c.BackRectangle.Top + topFrame), sender: c);
-                                            _ = AddDrawRectangle(new Rect(c.BackRectangle.Left, c.BackRectangle.Top + topFrame, c.BackRectangle.Left + c.BackRectangle.Width, c.BackRectangle.Top + c.BackRectangle.Height), sender: c);
+                                            int topFrame = GateSwitches.EmulateOriginalBugs ? window.FrameBottom : window.FrameTop;
+                                            _ = AddDrawRectangle(new Rect(window.BackRectangle.Left, window.BackRectangle.Top, window.WinLeft + window.FrameLeft, window.BackRectangle.Top + window.BackRectangle.Height), sender: window);
+                                            _ = AddDrawRectangle(new Rect(window.BackRectangle.Left, window.BackRectangle.Top, window.BackRectangle.Left + window.BackRectangle.Width, window.BackRectangle.Top + topFrame), sender: window);
+                                            _ = AddDrawRectangle(new Rect(window.BackRectangle.Left, window.BackRectangle.Top + topFrame, window.BackRectangle.Left + window.BackRectangle.Width, window.BackRectangle.Top + window.BackRectangle.Height), sender: window);
                                         }
                                         else
                                         {
-                                            _ = AddDrawRectangle(new Rect(c.BackRectangle.Left, c.BackRectangle.Top, c.WinLeft, c.BackRectangle.Top + c.BackRectangle.Height), sender: c);
+                                            _ = AddDrawRectangle(new Rect(window.BackRectangle.Left, window.BackRectangle.Top, window.WinLeft, window.BackRectangle.Top + window.BackRectangle.Height), sender: window);
                                         }
                                     }
 
-                                    if (c.BackRectangle.Top < c.WinTop)
+                                    if (window.BackRectangle.Top < window.WinTop)
                                     {
-                                        if (c.Masked)
+                                        if (window.Masked)
                                         {
-                                            _ = AddDrawRectangle(new Rect(c.BackRectangle.Left, c.BackRectangle.Top, c.BackRectangle.Left + c.BackRectangle.Width, c.WinTop + c.FrameTop), sender: c);
-                                            _ = AddDrawRectangle(new Rect(c.BackRectangle.Left, c.BackRectangle.Top, c.BackRectangle.Left + c.FrameLeft, c.BackRectangle.Top + c.BackRectangle.Height), sender: c);
-                                            _ = AddDrawRectangle(new Rect(c.BackRectangle.Left + c.FrameRight, c.BackRectangle.Top, c.BackRectangle.Left + c.BackRectangle.Width, c.BackRectangle.Top + c.BackRectangle.Height), sender: c);
+                                            _ = AddDrawRectangle(new Rect(window.BackRectangle.Left, window.BackRectangle.Top, window.BackRectangle.Left + window.BackRectangle.Width, window.WinTop + window.FrameTop), sender: window);
+                                            _ = AddDrawRectangle(new Rect(window.BackRectangle.Left, window.BackRectangle.Top, window.BackRectangle.Left + window.FrameLeft, window.BackRectangle.Top + window.BackRectangle.Height), sender: window);
+                                            _ = AddDrawRectangle(new Rect(window.BackRectangle.Left + window.FrameRight, window.BackRectangle.Top, window.BackRectangle.Left + window.BackRectangle.Width, window.BackRectangle.Top + window.BackRectangle.Height), sender: window);
                                         }
                                         else
                                         {
-                                            _ = AddDrawRectangle(new Rect(c.BackRectangle.Left, c.BackRectangle.Top, c.BackRectangle.Left + c.BackRectangle.Width, c.WinTop), sender: c);
+                                            _ = AddDrawRectangle(new Rect(window.BackRectangle.Left, window.BackRectangle.Top, window.BackRectangle.Left + window.BackRectangle.Width, window.WinTop), sender: window);
                                         }
                                     }
 
-                                    if (c.BackRectangle.Left + c.BackRectangle.Width > c.WinLeft + c.WinWidth)
+                                    if (window.BackRectangle.Left + window.BackRectangle.Width > window.WinLeft + window.WinWidth)
                                     {
-                                        if (c.Masked)
+                                        if (window.Masked)
                                         {
-                                            foreach (Rect uncovered in MovedLeftMaskedRectangles(c))
+                                            foreach (Rect uncovered in MovedLeftMaskedRectangles(window))
                                             {
-                                                _ = AddDrawRectangle(uncovered, sender: c);
+                                                _ = AddDrawRectangle(uncovered, sender: window);
                                             }
                                         }
                                         else
                                         {
-                                            _ = AddDrawRectangle(new Rect(c.WinLeft + c.WinWidth, c.BackRectangle.Top, c.BackRectangle.Left + c.BackRectangle.Width, c.BackRectangle.Top + c.BackRectangle.Height), sender: c);
+                                            _ = AddDrawRectangle(new Rect(window.WinLeft + window.WinWidth, window.BackRectangle.Top, window.BackRectangle.Left + window.BackRectangle.Width, window.BackRectangle.Top + window.BackRectangle.Height), sender: window);
                                         }
                                     }
 
-                                    if (c.BackRectangle.Top + c.BackRectangle.Height > c.WinTop + c.WinHeight)
+                                    if (window.BackRectangle.Top + window.BackRectangle.Height > window.WinTop + window.WinHeight)
                                     {
-                                        if (c.Masked)
+                                        if (window.Masked)
                                         {
-                                            _ = AddDrawRectangle(new Rect(c.BackRectangle.Left, c.WinTop + c.FrameTop, c.BackRectangle.Left + c.BackRectangle.Width, c.BackRectangle.Top + c.BackRectangle.Height), sender: c);
-                                            _ = AddDrawRectangle(new Rect(c.BackRectangle.Left, c.BackRectangle.Top, c.BackRectangle.Left + c.FrameLeft, c.BackRectangle.Top + c.BackRectangle.Height), sender: c);
-                                            _ = AddDrawRectangle(new Rect(c.BackRectangle.Left + c.FrameRight, c.BackRectangle.Top, c.BackRectangle.Left + c.BackRectangle.Width, c.BackRectangle.Top + c.BackRectangle.Height), sender: c);
+                                            _ = AddDrawRectangle(new Rect(window.BackRectangle.Left, window.WinTop + window.FrameTop, window.BackRectangle.Left + window.BackRectangle.Width, window.BackRectangle.Top + window.BackRectangle.Height), sender: window);
+                                            _ = AddDrawRectangle(new Rect(window.BackRectangle.Left, window.BackRectangle.Top, window.BackRectangle.Left + window.FrameLeft, window.BackRectangle.Top + window.BackRectangle.Height), sender: window);
+                                            _ = AddDrawRectangle(new Rect(window.BackRectangle.Left + window.FrameRight, window.BackRectangle.Top, window.BackRectangle.Left + window.BackRectangle.Width, window.BackRectangle.Top + window.BackRectangle.Height), sender: window);
                                         }
                                         else
                                         {
-                                            _ = AddDrawRectangle(new Rect(c.BackRectangle.Left, c.WinTop + c.WinHeight, c.BackRectangle.Left + c.BackRectangle.Width, c.BackRectangle.Top + c.BackRectangle.Height), sender: c);
+                                            _ = AddDrawRectangle(new Rect(window.BackRectangle.Left, window.WinTop + window.WinHeight, window.BackRectangle.Left + window.BackRectangle.Width, window.BackRectangle.Top + window.BackRectangle.Height), sender: window);
                                         }
                                     }
                                 }
 
-                                c.BackRectangle = new SizedRectangle(c.WinLeft, c.WinTop, c.WinWidth, c.WinHeight);
+                                window.BackRectangle = new SizedRectangle(window.WinLeft, window.WinTop, window.WinWidth, window.WinHeight);
                             }
                         }
                     }
                 }
             }
 
-            DirtyRectangle d;
+            DirtyRectangle entry;
             if (!IsDrawn)
             {
                 // The caller passes the surface of the display.
@@ -280,52 +280,52 @@ public sealed partial class WindowManager : UIComponent
                 {
                     for (int j = 0, last = DrawCount - 1; j <= last; j++)
                     {
-                        d = DrawList[j];
-                        if (WinLeft > d.Rectangle.Left)
+                        entry = DrawList[j];
+                        if (WinLeft > entry.Rectangle.Left)
                         {
-                            Rect rectangle3 = d.Rectangle;
-                            rectangle3.Left = WinLeft;
-                            d.Rectangle = rectangle3;
+                            Rect drawRectangleLeft = entry.Rectangle;
+                            drawRectangleLeft.Left = WinLeft;
+                            entry.Rectangle = drawRectangleLeft;
                         }
 
-                        if (WinTop > d.Rectangle.Top)
+                        if (WinTop > entry.Rectangle.Top)
                         {
-                            Rect rectangle4 = d.Rectangle;
-                            rectangle4.Top = WinTop;
-                            d.Rectangle = rectangle4;
+                            Rect drawRectangleTop = entry.Rectangle;
+                            drawRectangleTop.Top = WinTop;
+                            entry.Rectangle = drawRectangleTop;
                         }
 
-                        Rect rectangle5 = d.Rectangle;
-                        rectangle5.Right += 1;
-                        d.Rectangle = rectangle5;
-                        Rect rectangle6 = d.Rectangle;
-                        rectangle6.Bottom += 1;
-                        d.Rectangle = rectangle6;
-                        if (WinLeft + WinWidth < d.Rectangle.Right)
+                        Rect drawRectangleRight = entry.Rectangle;
+                        drawRectangleRight.Right += 1;
+                        entry.Rectangle = drawRectangleRight;
+                        Rect drawRectangleBottom = entry.Rectangle;
+                        drawRectangleBottom.Bottom += 1;
+                        entry.Rectangle = drawRectangleBottom;
+                        if (WinLeft + WinWidth < entry.Rectangle.Right)
                         {
-                            Rect rectangle7 = d.Rectangle;
-                            rectangle7.Right = WinLeft + WinWidth;
-                            d.Rectangle = rectangle7;
+                            Rect drawRectangleRightClipped = entry.Rectangle;
+                            drawRectangleRightClipped.Right = WinLeft + WinWidth;
+                            entry.Rectangle = drawRectangleRightClipped;
                         }
 
-                        if (WinTop + WinHeight < d.Rectangle.Bottom)
+                        if (WinTop + WinHeight < entry.Rectangle.Bottom)
                         {
-                            Rect rectangle8 = d.Rectangle;
-                            rectangle8.Bottom = WinTop + WinHeight;
-                            d.Rectangle = rectangle8;
+                            Rect drawRectangleBottomClipped = entry.Rectangle;
+                            drawRectangleBottomClipped.Bottom = WinTop + WinHeight;
+                            entry.Rectangle = drawRectangleBottomClipped;
                         }
 
-                        Rect rectangle = new(d.Rectangle.Left, d.Rectangle.Top, d.Rectangle.Right, d.Rectangle.Bottom);
+                        Rect rectangle = new(entry.Rectangle.Left, entry.Rectangle.Top, entry.Rectangle.Right, entry.Rectangle.Bottom);
                         lockedSurface.ClipRectangle = rectangle;
                         Draw(lockedSurface);
                         if (DrawOverlay && _overlayPriority > 0)
                         {
-                            SizedRectangle rectangle2 = new(WinLeft, WinTop, WinWidth, WinHeight);
+                            SizedRectangle overlayRectangle = new(WinLeft, WinTop, WinWidth, WinHeight);
                             // The layout of the general screen sets the overlay texture.
-                            _foregroundTexture!.DrawTiled(_imageLibraryIndexTFore, area: rectangle2, ref lockedSurface);
+                            _foregroundTexture!.DrawTiled(_imageLibraryIndexTFore, area: overlayRectangle, ref lockedSurface);
                         }
 
-                        d.Rectangle = InvalidateRectangle(0, d.Rectangle, sender: null);
+                        entry.Rectangle = InvalidateRectangle(0, entry.Rectangle, sender: null);
                     }
 
                     DrawCount = 0;
@@ -333,91 +333,91 @@ public sealed partial class WindowManager : UIComponent
                 }
             }
 
-            for (int i = 0, last = Children.Count - 1; i <= last; i++)
+            for (int windowIndex = 0, last = Children.Count - 1; windowIndex <= last; windowIndex++)
             {
                 // The child list is UIComponent. The manager shows windows, and the cast stays. No slot of the list is empty.
-                c = (WindowControl)Children[i]!;
-                c.IsHidden = false;
-                if (c.Valid && c.Visible)
+                window = (WindowControl)Children[windowIndex]!;
+                window.IsHidden = false;
+                if (window.Valid && window.Visible)
                 {
-                    bool wasValid = c.SurfaceValid;
-                    if (!c.IsDrawn)
+                    bool wasValid = window.SurfaceValid;
+                    if (!window.IsDrawn)
                     {
                         wasValid = false;
                     }
 
                     try
                     {
-                        c.DrawSurface(surface);
+                        window.DrawSurface(surface);
                     }
                     catch (Exception error)
                     {
-                        if (!DrawFault.Record(error, itemKind: c.GetType().Name))
+                        if (!DrawFault.Record(error, itemKind: window.GetType().Name))
                         {
                             throw;
                         }
                     }
 
-                    if (!wasValid || !c.SurfaceValid)
+                    if (!wasValid || !window.SurfaceValid)
                     {
-                        _ = AddBlitRectangle(new Rect(c.WinLeft, c.WinTop, c.WinLeft + c.WinWidth, c.WinTop + c.WinHeight), sender: c);
+                        _ = AddBlitRectangle(new Rect(window.WinLeft, window.WinTop, window.WinLeft + window.WinWidth, window.WinTop + window.WinHeight), sender: window);
                     }
 
-                    c.IsDrawn = true;
-                    c.SurfaceValid = true;
+                    window.IsDrawn = true;
+                    window.SurfaceValid = true;
                     for (int j = 0, lastJ = BlitCount - 1; j <= lastJ; j++)
                     {
-                        d = BlitList[j];
-                        d.Rectangle = InvalidateRectangle(i + 1, d.Rectangle, sender: null);
+                        entry = BlitList[j];
+                        entry.Rectangle = InvalidateRectangle(windowIndex + 1, entry.Rectangle, sender: null);
                     }
 
-                    if (DrawOverlay && c.Priority < _overlayPriority)
+                    if (DrawOverlay && window.Priority < _overlayPriority)
                     {
                         // The caller passes the surface of the display.
                         if (surface!.Lock(ref lockedSurface) >= 0)
                         {
                             for (int j = 0, lastJ = BlitCount - 1; j <= lastJ; j++)
                             {
-                                d = BlitList[j];
-                                if (c.WinLeft > d.Rectangle.Left)
+                                entry = BlitList[j];
+                                if (window.WinLeft > entry.Rectangle.Left)
                                 {
-                                    Rect rectangle11 = d.Rectangle;
-                                    rectangle11.Left = c.WinLeft;
-                                    d.Rectangle = rectangle11;
+                                    Rect drawRectangleLeft = entry.Rectangle;
+                                    drawRectangleLeft.Left = window.WinLeft;
+                                    entry.Rectangle = drawRectangleLeft;
                                 }
 
-                                if (c.WinTop > d.Rectangle.Top)
+                                if (window.WinTop > entry.Rectangle.Top)
                                 {
-                                    Rect rectangle12 = d.Rectangle;
-                                    rectangle12.Top = c.WinTop;
-                                    d.Rectangle = rectangle12;
+                                    Rect drawRectangleTop = entry.Rectangle;
+                                    drawRectangleTop.Top = window.WinTop;
+                                    entry.Rectangle = drawRectangleTop;
                                 }
 
-                                Rect rectangle13 = d.Rectangle;
-                                rectangle13.Right += 1;
-                                d.Rectangle = rectangle13;
-                                Rect rectangle14 = d.Rectangle;
-                                rectangle14.Bottom += 1;
-                                d.Rectangle = rectangle14;
-                                if (c.WinLeft + c.WinWidth < d.Rectangle.Right)
+                                Rect drawRectangleRight = entry.Rectangle;
+                                drawRectangleRight.Right += 1;
+                                entry.Rectangle = drawRectangleRight;
+                                Rect drawRectangleBottom = entry.Rectangle;
+                                drawRectangleBottom.Bottom += 1;
+                                entry.Rectangle = drawRectangleBottom;
+                                if (window.WinLeft + window.WinWidth < entry.Rectangle.Right)
                                 {
-                                    Rect rectangle15 = d.Rectangle;
-                                    rectangle15.Right = c.WinLeft + c.WinWidth;
-                                    d.Rectangle = rectangle15;
+                                    Rect drawRectangleRightClipped = entry.Rectangle;
+                                    drawRectangleRightClipped.Right = window.WinLeft + window.WinWidth;
+                                    entry.Rectangle = drawRectangleRightClipped;
                                 }
 
-                                if (c.WinTop + c.WinHeight < d.Rectangle.Bottom)
+                                if (window.WinTop + window.WinHeight < entry.Rectangle.Bottom)
                                 {
-                                    Rect rectangle16 = d.Rectangle;
-                                    rectangle16.Bottom = c.WinTop + c.WinHeight;
-                                    d.Rectangle = rectangle16;
+                                    Rect drawRectangleBottomClipped = entry.Rectangle;
+                                    drawRectangleBottomClipped.Bottom = window.WinTop + window.WinHeight;
+                                    entry.Rectangle = drawRectangleBottomClipped;
                                 }
 
-                                Rect rectangle = new(d.Rectangle.Left, d.Rectangle.Top, d.Rectangle.Right, d.Rectangle.Bottom);
+                                Rect rectangle = new(entry.Rectangle.Left, entry.Rectangle.Top, entry.Rectangle.Right, entry.Rectangle.Bottom);
                                 lockedSurface.ClipRectangle = rectangle;
-                                SizedRectangle rectangle2 = new(WinLeft, WinTop, WinWidth, WinHeight);
+                                SizedRectangle overlayRectangle = new(WinLeft, WinTop, WinWidth, WinHeight);
                                 // The layout of the general screen sets the overlay texture.
-                                _foregroundTexture!.DrawTiled(_imageLibraryIndexTFore, area: rectangle2, ref lockedSurface);
+                                _foregroundTexture!.DrawTiled(_imageLibraryIndexTFore, area: overlayRectangle, ref lockedSurface);
                             }
 
                             _ = surface.Unlock();
@@ -446,13 +446,13 @@ public sealed partial class WindowManager : UIComponent
     {
         if (_overlayPriority > PendingOverlayPriority)
         {
-            foreach (UIComponent? c in Children)
+            foreach (UIComponent? child in Children)
             {
                 // No slot of the child list is empty.
-                if (c!.Priority >= PendingOverlayPriority && c.Priority < _overlayPriority && c.Visible)
+                if (child!.Priority >= PendingOverlayPriority && child.Priority < _overlayPriority && child.Visible)
                 {
-                    c.IsDrawn = false;
-                    c.SurfaceValid = false;
+                    child.IsDrawn = false;
+                    child.SurfaceValid = false;
                 }
             }
         }
@@ -470,17 +470,17 @@ public sealed partial class WindowManager : UIComponent
         for (int i = Children.Count - 1; i >= 0; i--)
         {
             // No slot of the child list is empty.
-            UIComponent c = Children[i]!;
-            if (c.Priority >= _overlayPriority)
+            UIComponent child = Children[i]!;
+            if (child.Priority >= _overlayPriority)
             {
-                bool redraw = c.Redraw;
-                c.Handled = false;
+                bool redraw = child.Redraw;
+                child.Handled = false;
                 if (!Handled || redraw)
                 {
-                    c.CheckMouseDown(button, shift, x, y);
+                    child.CheckMouseDown(button, shift, x, y);
                 }
 
-                if (c.Handled)
+                if (child.Handled)
                 {
                     Handled = true;
                 }
@@ -491,82 +491,82 @@ public sealed partial class WindowManager : UIComponent
     }
 
     // AOWWinManager.pas:473
-    public override void CheckMouseUp(MouseButton button, ShiftStates shift, int X, int Y)
+    public override void CheckMouseUp(MouseButton button, ShiftStates shift, int x, int y)
     {
         Handled = false;
         for (int i = Children.Count - 1; i >= 0; i--)
         {
             // No slot of the child list is empty.
-            UIComponent c = Children[i]!;
-            if (c.Priority >= _overlayPriority)
+            UIComponent child = Children[i]!;
+            if (child.Priority >= _overlayPriority)
             {
-                if (!Handled || c.Redraw)
+                if (!Handled || child.Redraw)
                 {
-                    c.CheckMouseUp(button, shift, X, Y);
+                    child.CheckMouseUp(button, shift, x, y);
                 }
 
-                if (c.Handled)
+                if (child.Handled)
                 {
                     Handled = true;
                 }
             }
         }
 
-        RaiseMouseUp(button, shift, X, Y);
+        RaiseMouseUp(button, shift, x, y);
     }
 
     // AOWWinManager.pas:494
-    public override void CheckMouseMove(ShiftStates shift, int X, int Y)
+    public override void CheckMouseMove(ShiftStates shift, int x, int y)
     {
         Handled = false;
         _oldCursor = base.Cursor;
         base.Cursor = _defaultCursor;
-        if (X < 0)
+        if (x < 0)
         {
-            X = 0;
+            x = 0;
         }
 
-        if (Y < 0)
+        if (y < 0)
         {
-            Y = 0;
+            y = 0;
         }
 
-        if (WinWidth <= X)
+        if (WinWidth <= x)
         {
-            X = WinWidth - 1;
+            x = WinWidth - 1;
         }
 
-        if (WinHeight <= Y)
+        if (WinHeight <= y)
         {
-            Y = WinHeight - 1;
+            y = WinHeight - 1;
         }
 
         for (int i = Children.Count - 1; i >= 0; i--)
         {
             // The child list is UIComponent. The manager shows windows, and the cast stays. No slot of the list is empty.
-            WindowControl c = (WindowControl)Children[i]!;
-            if (c.Priority >= _overlayPriority)
+            WindowControl window = (WindowControl)Children[i]!;
+            if (window.Priority >= _overlayPriority)
             {
-                if (!Handled || c.Redraw)
+                if (!Handled || window.Redraw)
                 {
-                    c.CheckMouseMove(shift, X, Y);
-                    if (c.Handled)
+                    window.CheckMouseMove(shift, x, y);
+                    if (window.Handled)
                     {
                         if (!Handled)
                         {
-                            base.Cursor = c.Cursor;
-                            if (!c.MouseInside)
+                            base.Cursor = window.Cursor;
+                            if (!window.MouseInside)
                             {
-                                c.MouseInside = true;
-                                c.RaiseEnter();
+                                window.MouseInside = true;
+                                window.RaiseEnter();
                             }
                         }
                         else
                         {
-                            if (c.MouseInside)
+                            if (window.MouseInside)
                             {
-                                c.MouseInside = false;
-                                c.RaiseExit();
+                                window.MouseInside = false;
+                                window.RaiseExit();
                             }
                         }
 
@@ -574,19 +574,19 @@ public sealed partial class WindowManager : UIComponent
                     }
                     else
                     {
-                        if (c.MouseInside)
+                        if (window.MouseInside)
                         {
-                            c.MouseInside = false;
-                            c.RaiseExit();
+                            window.MouseInside = false;
+                            window.RaiseExit();
                         }
                     }
                 }
                 else
                 {
-                    if (c.MouseInside)
+                    if (window.MouseInside)
                     {
-                        c.MouseInside = false;
-                        c.RaiseExit();
+                        window.MouseInside = false;
+                        window.RaiseExit();
                     }
                 }
             }
@@ -597,7 +597,7 @@ public sealed partial class WindowManager : UIComponent
             CursorChanged?.Invoke(this, e: EventArgs.Empty);
         }
 
-        RaiseMouseMove(shift, X, Y);
+        RaiseMouseMove(shift, x, y);
     }
 
     // AOWWinManager.pas:558
@@ -607,11 +607,11 @@ public sealed partial class WindowManager : UIComponent
         for (int i = Children.Count - 1; i >= 0; i--)
         {
             // No slot of the child list is empty.
-            UIComponent c = Children[i]!;
-            if (c.Priority >= _overlayPriority)
+            UIComponent child = Children[i]!;
+            if (child.Priority >= _overlayPriority)
             {
-                c.CheckKeyPress(ref key);
-                if (c.Handled)
+                child.CheckKeyPress(ref key);
+                if (child.Handled)
                 {
                     Handled = true;
                 }
@@ -672,11 +672,11 @@ public sealed partial class WindowManager : UIComponent
         for (int i = Children.Count - 1; i >= 0; i--)
         {
             // No slot of the child list is empty.
-            UIComponent c = Children[i]!;
-            if (!Handled && c.Priority >= _overlayPriority && c.Visible)
+            UIComponent child = Children[i]!;
+            if (!Handled && child.Priority >= _overlayPriority && child.Visible)
             {
-                c.CheckKeyDown(ref key, shift);
-                if (c.Handled)
+                child.CheckKeyDown(ref key, shift);
+                if (child.Handled)
                 {
                     Handled = true;
                 }

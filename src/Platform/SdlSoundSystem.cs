@@ -320,7 +320,7 @@ public sealed class SdlSoundSystem : SoundSystem
 
 internal class SdlSampleData : SampleData
 {
-    public WaveData Wave { get; } = new(44100, Channels: 1, Samples: []);
+    public WaveData Wave { get; } = new(44_100, Channels: 1, Samples: []);
 
     public static new SdlSampleData Create(string name)
         => ConstructionContext.Create(name, static (context, value) => new SdlSampleData(context, name: value));
@@ -407,7 +407,7 @@ internal class SdlSample : Sample
         }
 
         _voice.Loop = _loop;
-        _voice.Volume = _volume == -1 ? 1 : (float)(Math.Round(Math.Clamp(_volume, 0, 100) * 32767.0 / 100) / 32767);
+        _voice.Volume = _volume == -1 ? 1 : (float)(Math.Round(Math.Clamp(_volume, 0, 100) * 32_767.0 / 100) / 32_767);
         _voice.Pan = _pan switch { SamplePanning.Left => -1, SamplePanning.Right => 1, SamplePanning.Center or SamplePanning.Surround or _ => 0 };
     }
 

@@ -699,7 +699,7 @@ public sealed class DialogReviewFold3Tests
         return false;
     }
 
-    private static JsonObject MapDocument(bool dropDungeon = false)
+    private static JsonObject MapDocument(bool dropDungeon = false, int day = 4)
     {
         JsonArray things = new();
         if (dropDungeon)
@@ -724,7 +724,7 @@ public sealed class DialogReviewFold3Tests
             .Add(player1);
         JsonObject root = new JsonObject()
             .Add("$class", new JsonString("StrategicMap"))
-            .Add("Day", new JsonInteger(4))
+            .Add("Day", new JsonInteger(day))
             .Add("CurrentPlayer", new JsonInteger(1))
             .Add("Players", players)
             .Add("Map", container);
@@ -763,7 +763,7 @@ public sealed class DialogReviewFold3Tests
         public void EjectPlayer(int remoteId) => _ = remoteId;
     }
 
-    private sealed class VolumeProbe : SoundSystem
+    internal sealed class VolumeProbe : SoundSystem
     {
         public int FadeCount { get; private set; }
 
@@ -799,13 +799,14 @@ public sealed class DialogReviewFold3Tests
         public override bool StopSong() => true;
     }
 
-    private sealed class RunningGame : IDisposable
+    internal sealed class RunningGame : IDisposable
     {
         private readonly SoundSystem? _sound;
         private readonly SongPlayer? _songs;
         private readonly IFileSystem _files;
         private readonly string _executable;
         private readonly bool _debug;
+        private readonly bool _suppressAi;
         private readonly int _deferred;
         private readonly Action<string> _message;
         private readonly Action<GameMap>? _fail;
@@ -822,6 +823,7 @@ public sealed class DialogReviewFold3Tests
             _files = RtlHost.Files;
             _executable = LegacyApplication.Application.ExeName;
             _debug = EngineFixture.Engine.Debug;
+            _suppressAi = EngineFixture.Engine.Hooks.SuppressAI;
             _deferred = GameHost.DeferredSetupAction;
             _message = LegacyApplication.MessageHandler;
             _fail = EngineFixture.Engine.FailMapActivation;
@@ -903,11 +905,73 @@ public sealed class DialogReviewFold3Tests
             }
         }
 
-        public string WriteSave(string name)
+        public string WriteSave(string name) => WriteSave(name, day: 4);
+
+        public string WriteSave(string name, int day)
         {
             string path = Path.Combine(SaveDirectory, name);
-            File.WriteAllBytes(path, bytes: GameFiles.Write(MapDocument()));
+            File.WriteAllBytes(path, bytes: GameFiles.Write(MapDocument(day: day)));
             return path;
+        }
+
+        public string InstallScenario(string name, int day)
+        {
+            string path = WriteSave(name, day: day);
+            Assert.True(General.LoadGame(General, name: path), userMessage: FileBoundary.LastFailure?.ToString());
+            return path;
+        }
+
+        // The question and the save window, then the frames that open the next log. Fill does not
+        // run the layout, so the hide events are wired here and both windows start hidden.
+        public void ArmDialogs()
+        {
+            StrategicMap map = Engine.StrategicMap ?? throw new InvalidOperationException("The running map is missing.");
+            map.ExecutingEventLog += (_, args) =>
+            {
+                switch (args.Info.Log)
+                {
+                    case MessageEventLog message:
+                        MessageDialog.ShowMessageEvent(Message, eventValue: message, done: args.Info.Done);
+                        break;
+                    case SaveGameEventLog save:
+                        FileDialogWindow.ShowSaveGameEvent(FileDialog, eventValue: save, done: args.Info.Done);
+                        break;
+                    default:
+                        break;
+                }
+            };
+            Message.Window.Hidden += (_, _) => Message.DlgHide();
+            FileDialog.Window.Hidden += (_, _) => FileDialog.FileDialogHide();
+            FileDialog.FileDialogWindowCreate();
+            Message.Window.Visible = false;
+            FileDialog.Window.Visible = false;
+            Engine.Hooks.SuppressAI = true;
+            map.SetupPlayerControl(PlayMode.Turn, connection: PlayerConnectionType.Local);
+            map.Status |= HexSpriteMapStatuses.Activated;
+        }
+
+        public void AskByLoading(string fileName)
+        {
+            Assert.True(RtlHost.Files.SetCurrentDirectory(SaveDirectory));
+            FileDialog.Mode = 0;
+            FileDialog.SaveFileNameEdit.Text = fileName;
+            FileDialog.OpenbutClick();
+        }
+
+        public void NextFrames(int count)
+        {
+            StrategicMap map = Engine.StrategicMap ?? throw new InvalidOperationException("The running map is missing.");
+            for (int i = 0; i < count; i++)
+            {
+                map.NewFrame();
+            }
+        }
+
+        // MainForm.DisplayUpdateFrame case 2. The flag is cleared and the prepared game opens.
+        public void OpenDeferredGame()
+        {
+            GameHost.DeferredSetupAction = 0;
+            FileDialogWindow.OpenSelectedGame(FileDialog);
         }
 
         public void EnsureCampaignClass()
@@ -931,6 +995,7 @@ public sealed class DialogReviewFold3Tests
             Engine.HexSpriteMapClosing -= _onClosing;
             Engine.FailMapActivation = _fail;
             Engine.Debug = _debug;
+            Engine.Hooks.SuppressAI = _suppressAi;
             GameHost.DeferredSetupAction = _deferred;
             LegacyApplication.Application.ExeName = _executable;
             LegacyApplication.MessageHandler = _message;

@@ -277,13 +277,5 @@ public class GlobalEnchantment(CustomNode? owner) : EngineObject(owner)
         }
     }
 
-    // Spells.PAS:2530
-    public void Setup(GlobalEnchantmentType kind, string name, int upkeep)
-    {
-        EnchantmentType = kind;
-        Name = name;
-        EnchantmentManaUpkeep = upkeep;
-    }
-
     private static readonly string s_dispelledFormat = "%s dispelled";
 }

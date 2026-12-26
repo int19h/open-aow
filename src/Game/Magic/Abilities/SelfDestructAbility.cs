@@ -21,9 +21,6 @@ public class SelfDestructAbility : TouchAbility
     public override DamageCombatAction CreateStrikeCombatAction(CombatObject attacker, CombatUnit target)
         => CreateSelfDestructCombatAction(attacker, target: target);
 
-    // AoWAb.PAS:2211
-    public override WallCombatFeatures GetWallCombatFeatures(AbilityOwner owner) => WallCombatFeatures.WallBreaching | WallCombatFeatures.Participate;
-
     // AoWAb.PAS:2222
     public override bool FastBattleExecuteCombatCommand(FastBattleUnit source, FastBattleCommand command)
     {

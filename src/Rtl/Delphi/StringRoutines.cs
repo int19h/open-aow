@@ -92,6 +92,6 @@ public static class DelphiStrings
     }
 
     public static string Trim(string? value) => TrimLeft(TrimRight(value));
-    public static string QuotedStr(string? value) => $"'{RequireString(value).Replace("'", "''")}'";
+    public static string QuotedString(string? value) => $"'{RequireString(value).Replace("'", "''")}'";
     public static string StringOfChar(char character, int count) => new(character, count: Math.Max(0, count));
 }

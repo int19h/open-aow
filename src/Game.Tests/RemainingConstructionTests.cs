@@ -85,6 +85,12 @@ public sealed class RemainingConstructionTests
                 return text;
             }
 
+            // A machine step is stored by its name. The ordinal is not a file value.
+            if (type is { IsEnum: true, IsNested: true, Name: "Step" })
+            {
+                return item.ToString();
+            }
+
             if (type.IsEnum)
             {
                 return Convert.ToInt64(item);
@@ -136,7 +142,7 @@ public sealed class RemainingConstructionTests
                 {
                     if (MemberNames.Of(field) is "_engineClass" or "EngineClass" or "_actionClass" or "ActionClass" or "_groupClass" or "GroupClass" or "Holder" or "_rememberedEngine" or "GameEngine" or "Aow.Rtl.IAddressed.Address" or "Creator")
                     {
-                        continue; // the descriptor caches and the link to the engine are not constructor state
+                        continue; // the descriptor cache and the link to the engine are not constructor state
                     }
 
                     string key = $"{current.Name}.{MemberNames.Of(field)}";

@@ -47,15 +47,15 @@ public sealed partial class UnitBanner(UIContext ui) : UIModule(ui)
             int resistance = UI.General.SelectedUnit.GetResistance();
             ResistanceLabel.Text = resistance.ToString(CultureInfo.InvariantCulture);
             MoveTypes moveTypes = UI.General.SelectedUnit.GetMoveTypes();
-            int moveTypesToInt32 = UI.General.MoveTypesToInt32(moveTypes);
-            MovesIcon.CurrentImage = moveTypesToInt32;
+            int moveIconIndex = UI.General.MoveTypesToInt32(moveTypes);
+            MovesIcon.CurrentImage = moveIconIndex;
             AbilityList.Items.Clear();
             UI.General.BuildAbilities();
             for (int i = 0, last = UI.General.Abilities.Count - 1; i <= last; i++)
             {
-                CombatAbilityRef a = UI.General.Abilities[i];
-                string name2 = UI.Engine.GamePack.AbilityControl[a.Ability].GetName(UI.General.SelectedUnit);
-                _ = AbilityList.Items.Add(name2);
+                CombatAbilityRef ability = UI.General.Abilities[i];
+                string abilityName = UI.Engine.GamePack.AbilityControl[ability.Ability].GetName(UI.General.SelectedUnit);
+                _ = AbilityList.Items.Add(abilityName);
             }
 
             AbilityList.Selected = -1;
@@ -74,7 +74,7 @@ public sealed partial class UnitBanner(UIContext ui) : UIModule(ui)
     }
 
     // AoWUnitBanner.pas:85
-    public void AbLBMouseMove(ShiftStates shift, int X, int Y)
+    public void AbLBMouseMove(ShiftStates shift, int x, int y)
     {
         if (UI.General.SelectedUnit is not null && AbilityList.HoverItem >= UI.General.ActiveAbilityCount)
         {
@@ -83,7 +83,7 @@ public sealed partial class UnitBanner(UIContext ui) : UIModule(ui)
     }
 
     // AoWUnitBanner.pas:90
-    public void BannerPopupMouseDown(int sender, int button, int shift, int X, int Y)
+    public void BannerPopupMouseDown(int sender, int button, int shift, int x, int y)
     {
         if (button == 1)
         {
@@ -92,7 +92,7 @@ public sealed partial class UnitBanner(UIContext ui) : UIModule(ui)
     }
 
     // AoWUnitBanner.pas:95
-    public void AbLBMouseDown(MouseButton button, ShiftStates shift, int X, int Y)
+    public void AbLBMouseDown(MouseButton button, ShiftStates shift, int x, int y)
     {
         if (UI.General.SelectedUnit is not null)
         {

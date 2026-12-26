@@ -59,12 +59,25 @@ public sealed class EmailGameControl : EngineObject
     {
         _games.Clear();
         string fileName = $"{GetEngine().StartupDirectory}EmailIn\\egames.pfs";
-        if (RtlHost.Files.FileExists(fileName))
+        if (!RtlHost.Files.FileExists(fileName))
         {
-            if (GetFileCrc32(fileName) == GetEngine().Registry.GetEmailGamesCrc())
+            return;
+        }
+
+        try
+        {
+            if (GetFileCrc32(fileName) != GetEngine().Registry.GetEmailGamesCrc())
             {
-                GetEngine().ReadFromFile(fileName, _games, progress: null);
+                HostLog.Warning(RtlHost.Logger, text: $"The e-mail game index was not loaded: {fileName}. The checksum does not match.");
+                return;
             }
+
+            GetEngine().ReadFromFile(fileName, _games, progress: null);
+        }
+        catch (Exception error) when (error is ConversionException or IOException or UnauthorizedAccessException)
+        {
+            _games.Clear();
+            HostLog.Warning(RtlHost.Logger, text: $"The e-mail game index was not loaded: {fileName}. {error.Message}");
         }
     }
 

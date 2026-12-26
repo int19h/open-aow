@@ -252,15 +252,15 @@ public sealed class FilesAndStreamsTests
             Assert.False(Files.CreateDirectory("a"));
             Assert.True(Files.DirectoryExists("a"));
             Assert.False(Files.FileExists("a"));
-            using (Stream f = OpenFile("a/test.bin", mode: FileOpenMode.Create))
+            using (Stream file = OpenFile("a/test.bin", mode: FileOpenMode.Create))
             {
-                f.WriteBuffer([1, 2, 3]);
+                file.WriteBuffer([1, 2, 3]);
             }
 
             Assert.True(Files.FileExists("a\\test.bin"));
             Assert.True(Files.FileExists("A/TEST.BIN"));
             Assert.False(Files.DirectoryExists("a/test.bin"));
-            DateTime modified = new(2024, 2, 29, 12, 34, 56);
+            DateTime modified = new(2_024, 2, 29, 12, 34, 56);
             File.SetLastWriteTime("a/test.bin", lastWriteTime: modified);
             // The native file API uses the current Windows time-zone bias.
             DateTime nativeTime = OperatingSystem.IsWindows() ? modified.ToUniversalTime() + TimeZoneInfo.Local.GetUtcOffset(DateTime.Now) : modified;
@@ -283,15 +283,15 @@ public sealed class FilesAndStreamsTests
             Assert.False(Files.DeleteFile("a/new.bin"));
             Assert.Equal("Cannot open file missing", Assert.Throws<FileNotFoundException>(() => OpenFile("missing", mode: FileOpenMode.Read)).Message);
             Assert.Equal("Cannot create file absent/file", Assert.Throws<IOException>(() => OpenFile("absent/file", mode: FileOpenMode.Create)).Message);
-            Assert.Empty(Files.FindEntries("absent\\*", attributes: faAnyFile));
+            Assert.Empty(Files.FindEntries("absent\\*", attributes: FileAttributeAnyFile));
             File.WriteAllBytes("a/hidden", bytes: []);
             File.SetAttributes("a/hidden", fileAttributes: FileAttributes.Hidden);
             // Only Windows has a hidden attribute. On Linux a hidden file is one whose name starts with a dot.
             if (OperatingSystem.IsWindows())
             {
                 Assert.Empty(Files.FindEntries("a\\hidden", attributes: 0));
-                RtlFileEntry hidden = Assert.Single(Files.FindEntries("a/hidden", attributes: faHidden));
-                Assert.True((hidden.Attribute & faHidden) != 0);
+                RtlFileEntry hidden = Assert.Single(Files.FindEntries("a/hidden", attributes: FileAttributeHidden));
+                Assert.True((hidden.Attribute & FileAttributeHidden) != 0);
             }
             Assert.Equal("C:\\", ExtractFileDir("C:\\file.ext"));
             Assert.Equal("\\", ExtractFileDir("\\file"));
@@ -380,12 +380,12 @@ public sealed class FilesAndStreamsTests
             return true;
         }
 
-        public DateTime? LastWriteTime(string path) => new DateTime(2020, 1, 2);
+        public DateTime? LastWriteTime(string path) => new DateTime(2_020, 1, 2);
 
         public IEnumerable<RtlFileEntry> Enumerate(string directory)
         {
             Calls.Add($"enumerate {directory}");
-            return new[] { new RtlFileEntry("b", Size: 3, Attribute: 128, Modified: new DateTime(2020, 1, 2)), new RtlFileEntry("A", Size: 1, Attribute: 128, Modified: new DateTime(2020, 1, 2)) };
+            return new[] { new RtlFileEntry("b", Size: 3, Attribute: 128, Modified: new DateTime(2_020, 1, 2)), new RtlFileEntry("A", Size: 1, Attribute: 128, Modified: new DateTime(2_020, 1, 2)) };
         }
     }
 
@@ -399,7 +399,7 @@ public sealed class FilesAndStreamsTests
         try
         {
             Files = new UnsortedFiles();
-            IReadOnlyList<RtlFileEntry> entries = Files.FindEntries(@"fake\*.txt", attributes: faAnyFile);
+            IReadOnlyList<RtlFileEntry> entries = Files.FindEntries(@"fake\*.txt", attributes: FileAttributeAnyFile);
             Assert.Equal(["A.TXT", "a.txt", "B.TXT", "b.txt"], [.. entries.Select(entry => entry.Name)]);
         }
         finally
@@ -426,14 +426,14 @@ public sealed class FilesAndStreamsTests
 
         public bool CreateDirectory(string path) => true;
 
-        public DateTime? LastWriteTime(string path) => new DateTime(2020, 1, 2);
+        public DateTime? LastWriteTime(string path) => new DateTime(2_020, 1, 2);
 
         public IEnumerable<RtlFileEntry> Enumerate(string directory)
             => [
-                new RtlFileEntry("b.txt", Size: 1, Attribute: 0, Modified: new DateTime(2020, 1, 2)),
-                new RtlFileEntry("B.TXT", Size: 1, Attribute: 0, Modified: new DateTime(2020, 1, 2)),
-                new RtlFileEntry("a.txt", Size: 1, Attribute: 0, Modified: new DateTime(2020, 1, 2)),
-                new RtlFileEntry("A.TXT", Size: 1, Attribute: 0, Modified: new DateTime(2020, 1, 2)),
+                new RtlFileEntry("b.txt", Size: 1, Attribute: 0, Modified: new DateTime(2_020, 1, 2)),
+                new RtlFileEntry("B.TXT", Size: 1, Attribute: 0, Modified: new DateTime(2_020, 1, 2)),
+                new RtlFileEntry("a.txt", Size: 1, Attribute: 0, Modified: new DateTime(2_020, 1, 2)),
+                new RtlFileEntry("A.TXT", Size: 1, Attribute: 0, Modified: new DateTime(2_020, 1, 2)),
             ];
     }
 

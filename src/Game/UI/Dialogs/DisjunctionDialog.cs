@@ -289,12 +289,12 @@ public sealed partial class DisjunctionDialog(UIContext ui) : UIModule(ui)
     // AoWDisjunctionDlg.pas:148
     public void MapViewDraw(UIComponent sender, LockedSurface lockedSurface)
     {
-        Rect r = new(Window.WinLeft + sender.WinLeft + 1, Window.WinTop + sender.WinTop + 1, Window.WinLeft + sender.WinLeft + sender.WinWidth - 2, Window.WinTop + sender.WinTop + sender.WinHeight - 2);
-        int w = r.Right - r.Left;
-        int h = r.Bottom - r.Top;
+        Rect viewRectangle = new(Window.WinLeft + sender.WinLeft + 1, Window.WinTop + sender.WinTop + 1, Window.WinLeft + sender.WinLeft + sender.WinWidth - 2, Window.WinTop + sender.WinTop + sender.WinHeight - 2);
+        int viewWidth = viewRectangle.Right - viewRectangle.Left;
+        int viewHeight = viewRectangle.Bottom - viewRectangle.Top;
         HexGeometry.HexToPixel(Location.X, Location.Y, out int x, out int y);
-        x = x + 16 - (w >>> 1);
-        y = y + 16 - (h >>> 1);
+        x = x + 16 - (viewWidth >>> 1);
+        y = y + 16 - (viewHeight >>> 1);
         if (x < 16)
         {
             x = 16;
@@ -305,8 +305,8 @@ public sealed partial class DisjunctionDialog(UIContext ui) : UIModule(ui)
             y = 16;
         }
 
-        LockedSurface mapSurfaceDescription = LockedSurface.CreateFrom(lockedSurface, region: r);
-        _ = UI.Engine.StrategicMap.SetViewPort(x, y, mapLevel: Location.MapLevel, r.Right - r.Left, r.Bottom - r.Top);
+        LockedSurface mapSurfaceDescription = LockedSurface.CreateFrom(lockedSurface, region: viewRectangle);
+        _ = UI.Engine.StrategicMap.SetViewPort(x, y, mapLevel: Location.MapLevel, viewRectangle.Right - viewRectangle.Left, viewRectangle.Bottom - viewRectangle.Top);
         UI.Engine.StrategicMap.UpdateStaticScene();
         UI.Engine.StrategicMap.UpdateDynamicScene();
         UI.Engine.StrategicMap.DrawStaticScene(in mapSurfaceDescription);

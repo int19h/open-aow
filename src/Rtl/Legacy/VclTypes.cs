@@ -10,7 +10,7 @@ public enum ShiftStates : byte
     None = 0,
     Shift = 1 << 0,
     Alt = 1 << 1,
-    Ctrl = 1 << 2,
+    Control = 1 << 2,
     Left = 1 << 3,
     Right = 1 << 4,
     Middle = 1 << 5,

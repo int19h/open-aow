@@ -19,19 +19,19 @@ public partial class UIComponent
     // the component alive.
     private static readonly EphemeronList<UIComponent, WheelLink> s_wheelLinks = new();
 
-    internal static bool PointInside(int X, int Y, int left, int top, int width, int height)
-        => X > left - 1 && X < left + width && Y > top - 1 && Y < top + height;
+    internal static bool PointInside(int x, int y, int left, int top, int width, int height)
+        => x > left - 1 && x < left + width && y > top - 1 && y < top + height;
 
-    public virtual bool ContainsPoint(int X, int Y) => false;
+    public virtual bool ContainsPoint(int x, int y) => false;
 
     // Visible and willing to take a click. A wheel follows that, then bubbles to the parent.
     public virtual bool WantsMouseWheel => _visible && CaptureInput;
 
-    public virtual bool CheckMouseWheel(int steps, ShiftStates shift, int X, int Y) => false;
+    public virtual bool CheckMouseWheel(int steps, ShiftStates shift, int x, int y) => false;
 
     // The height in pixels that one wheel step scrolls at this point, or 0 where the wheel scrolls
     // nothing. A finger that drags a list takes its steps from it.
-    public virtual int WheelStepHeight(int X, int Y) => 0;
+    public virtual int WheelStepHeight(int x, int y) => 0;
 
     // The height for a bar that moves an area of the given height.
     protected static int BarStepHeight(VerticalScrollBar? bar, int areaHeight)
@@ -39,15 +39,15 @@ public partial class UIComponent
 
     // For a component with children: the child decides, then the component's own bar. A finger on a
     // scroll bar holds its tab, so nothing scrolls under it.
-    protected int ChildStepHeight(int X, int Y)
+    protected int ChildStepHeight(int x, int y)
     {
-        UIComponent? child = TopWheelChild(X, Y);
+        UIComponent? child = TopWheelChild(x, y);
         if (child is ScrollBar)
         {
             return 0;
         }
 
-        int height = child is null ? 0 : child.WheelStepHeight(X, Y);
+        int height = child is null ? 0 : child.WheelStepHeight(x, y);
         return height > 0 ? height : OwnedBar() is { } bar ? BarStepHeight(bar, areaHeight: bar.WinHeight) : 0;
     }
 
@@ -74,7 +74,7 @@ public partial class UIComponent
     private WheelLink Link() => s_wheelLinks.GetOrAdd(this, create: static () => new WheelLink());
 
     // No slot of the child list is empty.
-    protected UIComponent? TopWheelChild(int X, int Y) => Children.Reverse().FirstOrDefault(item => item!.WantsMouseWheel && item.ContainsPoint(X, Y));
+    protected UIComponent? TopWheelChild(int x, int y) => Children.Reverse().FirstOrDefault(item => item!.WantsMouseWheel && item.ContainsPoint(x, y));
 
     // The named bar wins. A hidden named bar does not fall through to another bar. With no named
     // bar, exactly one visible enabled vertical scroll bar among the direct children is used.

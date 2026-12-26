@@ -16,10 +16,10 @@ public sealed class FilesProbeTests
         }
 
         using ProbeDirectory directory = new();
-        ProbeLines p = new("files");
+        ProbeLines probe = new("files");
         _ = Directory.CreateDirectory("probe-files");
         File.SetAttributes("probe-files", fileAttributes: FileAttributes.Directory);
-        static int Attributes(int n) => (n & 7) | ((n & 8) != 0 ? 32 : 0);
+        static int Attributes(int attributeBits) => (attributeBits & 0b111) | ((attributeBits & 0b1000) != 0 ? 32 : 0);
         void Make(string name, int attributes)
         {
             File.WriteAllBytes(Path.Combine("probe-files", name), bytes: [65, 0, 255]);
@@ -30,16 +30,16 @@ public sealed class FilesProbeTests
             Make(name, attributes: 0);
         }
 
-        for (int i = 15; i >= 0; i--)
+        for (int index = 15; index >= 0; index--)
         {
-            Make($"f{i:X2}.dat", attributes: Attributes(i));
+            Make($"f{index:X2}.dat", attributes: Attributes(index));
         }
 
-        for (int i = 7; i >= 0; i--)
+        for (int index = 7; index >= 0; index--)
         {
-            string path = Path.Combine("probe-files", $"d{i:X2}");
+            string path = Path.Combine("probe-files", $"d{index:X2}");
             _ = Directory.CreateDirectory(path);
-            File.SetAttributes(path, fileAttributes: (FileAttributes)(faDirectory | Attributes(i)));
+            File.SetAttributes(path, fileAttributes: (FileAttributes)(FileAttributeDirectory | Attributes(index)));
         }
         // The search lists entries without the Delphi result codes. The recording holds them, and with the
         // probe's files they follow from the count: 0 then 18 for a search with entries, 2 then 2 for one
@@ -47,37 +47,37 @@ public sealed class FilesProbeTests
         void Enumerate(string tag, string pattern, int attribute)
         {
             IReadOnlyList<RtlFileEntry> entries = Files.FindEntries($"probe-files\\{pattern}", attributes: attribute);
-            p.Fact($"{tag}_first_code", value: entries.Count == 0 ? 2 : 0);
-            int n = 0;
+            probe.Fact($"{tag}_first_code", value: entries.Count == 0 ? 2 : 0);
+            int entryIndex = 0;
             foreach (RtlFileEntry entry in entries)
             {
-                p.Fact($"{tag}_name_{n}", value: entry.Name);
-                p.Fact($"{tag}_attr_{n}", value: entry.Attribute);
-                p.Fact($"{tag}_size_{n}", value: entry.Size);
-                n++;
+                probe.Fact($"{tag}_name_{entryIndex}", value: entry.Name);
+                probe.Fact($"{tag}_attr_{entryIndex}", value: entry.Attribute);
+                probe.Fact($"{tag}_size_{entryIndex}", value: entry.Size);
+                entryIndex++;
             }
-            p.Fact($"{tag}_terminal_code", value: entries.Count == 0 ? 2 : 18);
-            p.Fact($"{tag}_count", value: n);
+            probe.Fact($"{tag}_terminal_code", value: entries.Count == 0 ? 2 : 18);
+            probe.Fact($"{tag}_count", value: entryIndex);
         }
-        for (int mask = 0; mask <= faAnyFile; mask++)
+        for (int mask = 0; mask <= FileAttributeAnyFile; mask++)
         {
             Enumerate($"mask_{mask:X2}", pattern: "*", attribute: mask);
         }
 
-        Enumerate("all_dot_star", pattern: "*.*", attribute: faAnyFile);
-        Enumerate("txt", pattern: "*.txt", attribute: faAnyFile);
-        Enumerate("a_prefix", pattern: "A*", attribute: faAnyFile);
-        Enumerate("no_extension", pattern: "*.", attribute: faAnyFile);
-        Enumerate("missing", pattern: "absent*", attribute: faAnyFile);
+        Enumerate("all_dot_star", pattern: "*.*", attribute: FileAttributeAnyFile);
+        Enumerate("txt", pattern: "*.txt", attribute: FileAttributeAnyFile);
+        Enumerate("a_prefix", pattern: "A*", attribute: FileAttributeAnyFile);
+        Enumerate("no_extension", pattern: "*.", attribute: FileAttributeAnyFile);
+        Enumerate("missing", pattern: "absent*", attribute: FileAttributeAnyFile);
         void PathFacts(string tag, string path)
         {
-            p.Fact($"{tag}_input", value: path);
-            p.Fact($"{tag}_name", value: ExtractFileName(path));
-            p.Fact($"{tag}_path", value: ExtractFilePath(path));
-            p.Fact($"{tag}_dir", value: ExtractFileDir(path));
-            p.Fact($"{tag}_ext", value: ExtractFileExt(path));
-            p.Fact($"{tag}_changed", value: ChangeFileExt(path, extension: ".new"));
-            p.Fact($"{tag}_removed", value: ChangeFileExt(path, extension: ""));
+            probe.Fact($"{tag}_input", value: path);
+            probe.Fact($"{tag}_name", value: ExtractFileName(path));
+            probe.Fact($"{tag}_path", value: ExtractFilePath(path));
+            probe.Fact($"{tag}_dir", value: ExtractFileDir(path));
+            probe.Fact($"{tag}_ext", value: ExtractFileExt(path));
+            probe.Fact($"{tag}_changed", value: ChangeFileExt(path, extension: ".new"));
+            probe.Fact($"{tag}_removed", value: ChangeFileExt(path, extension: ""));
         }
         foreach ((string? tag, string? path) in new[] { ("plain", "alpha.TXT"), ("nested", "sub\\alpha.tar.gz"), ("relative", ".\\sub\\..\\alpha.txt"), ("trailing", "sub\\"), ("empty", ""), ("dotfile", ".hidden"), ("noext", "NoExt"), ("trailing_dot", "name."), ("drive", "C:alpha.txt"), ("forward", "sub/name.ext"), ("dotted_dir", "sub.ext\\name") })
         {
@@ -88,10 +88,10 @@ public sealed class FilesProbeTests
         {
             string full = ExpandFileName(path).ToString(), root = Files.CurrentDirectory;
             string relative = full.Length == 0 ? "" : full == root ? "." : full == Path.GetDirectoryName(root) ? ".." : $".\\{Path.GetRelativePath(root, path: full).Replace('/', '\\')}";
-            p.Fact($"expand_{tag}_input", value: path);
-            p.Fact($"expand_{tag}_relative", value: relative);
+            probe.Fact($"expand_{tag}_input", value: path);
+            probe.Fact($"expand_{tag}_relative", value: relative);
         }
-        p.End();
+        probe.End();
     }
 
     // On non-Windows platforms a name that starts with a dot is hidden and the
@@ -116,17 +116,17 @@ public sealed class FilesProbeTests
             => [.. Files.FindEntries($"probe-files\\{pattern}", attributes: attribute).Select(entry => entry.Name)];
         Assert.Equal(
             [".", "..", ".dot", "a-2.txt", "alpha.TXT", "a_1.TXT", "Beta.txt", "d00", "NoExt", "zeta.txt"],
-            Names("*", attribute: faAnyFile));
+            Names("*", attribute: FileAttributeAnyFile));
         Assert.Equal(
             ["a-2.txt", "alpha.TXT", "a_1.TXT", "Beta.txt", "NoExt", "zeta.txt"],
             Names("*", attribute: 0));
         Assert.Equal(
             [".dot", "a-2.txt", "alpha.TXT", "a_1.TXT", "Beta.txt", "NoExt", "zeta.txt"],
-            Names("*", attribute: faHidden));
+            Names("*", attribute: FileAttributeHidden));
         Assert.Equal(
             ["a-2.txt", "alpha.TXT", "a_1.TXT", "Beta.txt", "zeta.txt"],
-            Names("*.txt", attribute: faAnyFile));
-        Assert.Equal([], Names("absent*", attribute: faAnyFile));
+            Names("*.txt", attribute: FileAttributeAnyFile));
+        Assert.Equal([], Names("absent*", attribute: FileAttributeAnyFile));
         Assert.Equal("alpha.TXT", ExtractFileName("sub\\alpha.TXT"));
         Assert.Equal("sub\\", ExtractFilePath("sub\\alpha.TXT"));
         Assert.Equal("sub/name.ext", ExtractFileName("sub/name.ext"));

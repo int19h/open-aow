@@ -47,9 +47,6 @@ public class RaceList : ControlStyleNode, IChildList<Race>, IChildSlotLimit
     /// <summary>The race under the index, or null when the map has none.</summary>
     public Race? FindRace(int index) => GetRace(index);
 
-    // Ability.PAS:385
-    public int GetEnabledRaces() => this.Count(static race => race is not null && race.Enabled);
-
     // Ability.PAS:394
     public int GetRandomRace()
     {

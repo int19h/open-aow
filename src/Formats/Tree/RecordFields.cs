@@ -274,17 +274,17 @@ internal sealed class SetRecordField : RecordFieldInfo
     {
         byte[] image = (byte[])box[0];
         ulong mask = 0;
-        for (int i = 0; i < image.Length; i++)
+        for (int byteIndex = 0; byteIndex < image.Length; byteIndex++)
         {
-            mask |= (ulong)image[i] << (8 * i);
+            mask |= (ulong)image[byteIndex] << (8 * byteIndex);
         }
 
         F value = persister.Set(name, FlagsExtensions.FromBits<F>(mask));
         ulong bits = FlagsExtensions.Bits(value);
         byte[] written = new byte[image.Length];
-        for (int i = 0; i < written.Length; i++)
+        for (int byteIndex = 0; byteIndex < written.Length; byteIndex++)
         {
-            written[i] = (byte)(bits >> (8 * i));
+            written[byteIndex] = (byte)(bits >> (8 * byteIndex));
         }
 
         box[0] = written;
@@ -352,9 +352,9 @@ internal sealed class ArrayRecordField : RecordFieldInfo
     private void Move<T>(IPersister persister, Span<byte> image, Func<IItemSlot, long, long> transfer) where T : unmanaged
     {
         List<long> items = [with(ElementCount)];
-        for (int i = 0; i < ElementCount; i++)
+        for (int elementIndex = 0; elementIndex < ElementCount; elementIndex++)
         {
-            items.Add(Convert.ToInt64(ReadItem<T>(image.Slice(i * ElementWidth, length: ElementWidth)), provider: System.Globalization.CultureInfo.InvariantCulture));
+            items.Add(Convert.ToInt64(ReadItem<T>(image.Slice(elementIndex * ElementWidth, length: ElementWidth)), provider: System.Globalization.CultureInfo.InvariantCulture));
         }
 
         persister.List(Name, items, transfer);
@@ -368,12 +368,12 @@ internal sealed class ArrayRecordField : RecordFieldInfo
             throw new InvalidOperationException($"{Name} holds at most {ElementCount} values.");
         }
 
-        for (int i = 0; i < ElementCount; i++)
+        for (int elementIndex = 0; elementIndex < ElementCount; elementIndex++)
         {
-            Span<byte> slot = image.Slice(i * ElementWidth, length: ElementWidth);
-            if (i < items.Count)
+            Span<byte> slot = image.Slice(elementIndex * ElementWidth, length: ElementWidth);
+            if (elementIndex < items.Count)
             {
-                WriteItem<T>(slot, value: Convert.ToInt64(PersistNarrowing.Narrow<T>(persister, $"{Name}[{i}]", items[i])));
+                WriteItem<T>(slot, value: Convert.ToInt64(PersistNarrowing.Narrow<T>(persister, $"{Name}[{elementIndex}]", items[elementIndex])));
             }
             else
             {

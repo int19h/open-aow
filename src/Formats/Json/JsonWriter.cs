@@ -46,13 +46,13 @@ public static class JsonWriter
                     return;
                 }
                 _ = builder.Append("{\n");
-                for (int i = 0; i < objectValue.Members.Count; i++)
+                for (int index = 0; index < objectValue.Members.Count; index++)
                 {
                     int lineStart = builder.Length;
                     Indent(builder, depth: depth + 1);
-                    WriteString(builder, value: objectValue.Members[i].Name);
+                    WriteString(builder, value: objectValue.Members[index].Name);
                     _ = builder.Append(": ");
-                    JsonMember member = objectValue.Members[i];
+                    JsonMember member = objectValue.Members[index];
                     if (member.Value is JsonArray { Items.Count: > 0 } rows && (s_rowMembers.Contains(member.Name) || isPictures))
                     {
                         WriteRows(builder, rows, depth: depth + 1);
@@ -70,7 +70,7 @@ public static class JsonWriter
                         Write(builder, member.Value, depth: depth + 1, column: builder.Length - lineStart);
                     }
 
-                    _ = builder.Append(i + 1 < objectValue.Members.Count ? ",\n" : "\n");
+                    _ = builder.Append(index + 1 < objectValue.Members.Count ? ",\n" : "\n");
                 }
                 Indent(builder, depth);
                 _ = builder.Append('}');
@@ -87,11 +87,11 @@ public static class JsonWriter
                     return;
                 }
                 _ = builder.Append("[\n");
-                for (int i = 0; i < array.Items.Count; i++)
+                for (int index = 0; index < array.Items.Count; index++)
                 {
                     Indent(builder, depth: depth + 1);
-                    Write(builder, value: array.Items[i], depth: depth + 1, column: (depth + 1) * 2);
-                    _ = builder.Append(i + 1 < array.Items.Count ? ",\n" : "\n");
+                    Write(builder, value: array.Items[index], depth: depth + 1, column: (depth + 1) * 2);
+                    _ = builder.Append(index + 1 < array.Items.Count ? ",\n" : "\n");
                 }
                 Indent(builder, depth);
                 _ = builder.Append(']');
@@ -127,10 +127,10 @@ public static class JsonWriter
 
         _ = builder.Append('[');
         int length = LineWidth;
-        for (int i = 0; i < words.Count; i++)
+        for (int index = 0; index < words.Count; index++)
         {
             // Every word takes its comma, and all but the first of a line take a space before it.
-            if (length + words[i].Length + 2 > LineWidth)
+            if (length + words[index].Length + 2 > LineWidth)
             {
                 _ = builder.Append('\n');
                 Indent(builder, depth: depth + 1);
@@ -142,8 +142,8 @@ public static class JsonWriter
                 length++;
             }
 
-            _ = builder.Append(words[i]).Append(i + 1 < words.Count ? "," : "");
-            length += words[i].Length + 1;
+            _ = builder.Append(words[index]).Append(index + 1 < words.Count ? "," : "");
+            length += words[index].Length + 1;
         }
 
         _ = builder.Append('\n');
@@ -154,11 +154,11 @@ public static class JsonWriter
     private static void WriteRows(StringBuilder builder, JsonArray rows, int depth)
     {
         _ = builder.Append("[\n");
-        for (int i = 0; i < rows.Items.Count; i++)
+        for (int index = 0; index < rows.Items.Count; index++)
         {
             Indent(builder, depth: depth + 1);
-            WriteCompact(builder, value: rows.Items[i]);
-            _ = builder.Append(i + 1 < rows.Items.Count ? ",\n" : "\n");
+            WriteCompact(builder, value: rows.Items[index]);
+            _ = builder.Append(index + 1 < rows.Items.Count ? ",\n" : "\n");
         }
         Indent(builder, depth);
         _ = builder.Append(']');
@@ -167,13 +167,13 @@ public static class JsonWriter
     private static void WriteLegend(StringBuilder builder, JsonObject legend, int depth)
     {
         _ = builder.Append("{\n");
-        for (int i = 0; i < legend.Members.Count; i++)
+        for (int index = 0; index < legend.Members.Count; index++)
         {
             Indent(builder, depth: depth + 1);
-            WriteString(builder, value: legend.Members[i].Name);
+            WriteString(builder, value: legend.Members[index].Name);
             _ = builder.Append(": ");
-            WriteCompact(builder, value: legend.Members[i].Value);
-            _ = builder.Append(i + 1 < legend.Members.Count ? ",\n" : "\n");
+            WriteCompact(builder, value: legend.Members[index].Value);
+            _ = builder.Append(index + 1 < legend.Members.Count ? ",\n" : "\n");
         }
         Indent(builder, depth);
         _ = builder.Append('}');
@@ -197,29 +197,29 @@ public static class JsonWriter
         {
             case JsonObject objectValue:
                 _ = builder.Append('{');
-                for (int i = 0; i < objectValue.Members.Count; i++)
+                for (int index = 0; index < objectValue.Members.Count; index++)
                 {
-                    if (i > 0)
+                    if (index > 0)
                     {
                         _ = builder.Append(',');
                     }
 
-                    WriteString(builder, value: objectValue.Members[i].Name);
+                    WriteString(builder, value: objectValue.Members[index].Name);
                     _ = builder.Append(':');
-                    WriteMinimal(builder, value: objectValue.Members[i].Value);
+                    WriteMinimal(builder, value: objectValue.Members[index].Value);
                 }
                 _ = builder.Append('}');
                 return;
             case JsonArray array:
                 _ = builder.Append('[');
-                for (int i = 0; i < array.Items.Count; i++)
+                for (int index = 0; index < array.Items.Count; index++)
                 {
-                    if (i > 0)
+                    if (index > 0)
                     {
                         _ = builder.Append(',');
                     }
 
-                    WriteMinimal(builder, value: array.Items[i]);
+                    WriteMinimal(builder, value: array.Items[index]);
                 }
                 _ = builder.Append(']');
                 return;
@@ -236,29 +236,29 @@ public static class JsonWriter
         {
             case JsonObject objectValue:
                 _ = builder.Append('{');
-                for (int i = 0; i < objectValue.Members.Count; i++)
+                for (int index = 0; index < objectValue.Members.Count; index++)
                 {
-                    if (i > 0)
+                    if (index > 0)
                     {
                         _ = builder.Append(", ");
                     }
 
-                    WriteString(builder, value: objectValue.Members[i].Name);
+                    WriteString(builder, value: objectValue.Members[index].Name);
                     _ = builder.Append(": ");
-                    WriteCompact(builder, objectValue.Members[i].Value);
+                    WriteCompact(builder, objectValue.Members[index].Value);
                 }
                 _ = builder.Append('}');
                 return;
             case JsonArray array:
                 _ = builder.Append('[');
-                for (int i = 0; i < array.Items.Count; i++)
+                for (int index = 0; index < array.Items.Count; index++)
                 {
-                    if (i > 0)
+                    if (index > 0)
                     {
                         _ = builder.Append(", ");
                     }
 
-                    WriteCompact(builder, value: array.Items[i]);
+                    WriteCompact(builder, value: array.Items[index]);
                 }
                 _ = builder.Append(']');
                 return;
@@ -295,9 +295,9 @@ public static class JsonWriter
     public static void WriteString(StringBuilder builder, string value)
     {
         _ = builder.Append('"');
-        for (int i = 0; i < value.Length; i++)
+        for (int characterIndex = 0; characterIndex < value.Length; characterIndex++)
         {
-            char character = value[i];
+            char character = value[characterIndex];
             switch (character)
             {
                 case '"': _ = builder.Append("\\\""); break;
@@ -312,10 +312,10 @@ public static class JsonWriter
                     {
                         _ = builder.Append("\\u").Append(((int)character).ToString("x4", provider: CultureInfo.InvariantCulture));
                     }
-                    else if (char.IsHighSurrogate(character) && i + 1 < value.Length && char.IsLowSurrogate(value[i + 1]))
+                    else if (char.IsHighSurrogate(character) && characterIndex + 1 < value.Length && char.IsLowSurrogate(value[characterIndex + 1]))
                     {
-                        _ = builder.Append(character).Append(value[i + 1]);
-                        i++;
+                        _ = builder.Append(character).Append(value[characterIndex + 1]);
+                        characterIndex++;
                     }
                     else
                     {

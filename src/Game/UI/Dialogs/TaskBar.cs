@@ -112,13 +112,6 @@ public sealed partial class TaskBar(UIContext ui) : UIModule(ui)
         _ = UI.Engine.StrategicMap.SelectNextArmy();
     }
 
-    // AoWTBWindow.pas:159
-    public void UnitButtonClick()
-    {
-        UI.General.PlayButtonSound(0);
-        UI.UnitWindow.MainWindow.Visible = true;
-    }
-
     // AoWTBWindow.pas:165
     public void InfoBtnClick()
     {
@@ -132,12 +125,6 @@ public sealed partial class TaskBar(UIContext ui) : UIModule(ui)
             UI.PlayerInfoWindow.UpdatePlayer();
         }
     }
-
-    // AoWTBWindow.pas:172
-    public void ProdButtonClick() => UI.General.PlayButtonSound(0);
-
-    // AoWTBWindow.pas:177
-    public void COButtonClick() => UI.General.PlayButtonSound(0);
 
     // AoWTBWindow.pas:182
     public void ChatBtnClick()
@@ -175,11 +162,11 @@ public sealed partial class TaskBar(UIContext ui) : UIModule(ui)
         if (strategicMap is not null)
         {
             int position = 0;
-            for (int i = 0, last = strategicMap.Players.GetCount() - 1; i <= last; i++)
+            for (int playerIndex = 0, last = strategicMap.Players.GetCount() - 1; playerIndex <= last; playerIndex++)
             {
-                if (strategicMap.Players.GetPlayers(i).Status == PlayerStatus.Playing)
+                if (strategicMap.Players.GetPlayers(playerIndex).Status == PlayerStatus.Playing)
                 {
-                    int race = strategicMap.Players.GetPlayers(i).PlayerRace;
+                    int race = strategicMap.Players.GetPlayers(playerIndex).PlayerRace;
                     if (race == -1)
                     {
                         race = 12;
@@ -187,7 +174,7 @@ public sealed partial class TaskBar(UIContext ui) : UIModule(ui)
                     ImageDraw.Required(UI.Graphics.TaskBar, index: race + 32).ShowClipped(PlayerIndicatorFrame.WinLeft + 3 + (position * 5), PlayerIndicatorFrame.WinTop + 2, lockedSurface: surface);
                     if (strategicMap.PlayMode == PlayMode.Turn)
                     {
-                        if (i == PlayerIdExtensions.ToOriginal(strategicMap.CurrentPlayer))
+                        if (playerIndex == PlayerIdExtensions.ToOriginal(strategicMap.CurrentPlayer))
                         {
                             CurrentPlayerImage.WinLeft = PlayerIndicatorFrame.WinLeft + 2 + (position * 5);
                             CurrentPlayerImage.WinTop = PlayerIndicatorFrame.WinTop + 11;
@@ -195,7 +182,7 @@ public sealed partial class TaskBar(UIContext ui) : UIModule(ui)
                     }
                     else
                     {
-                        if (strategicMap.Players.GetPlayers(i).SingleProcessCycle)
+                        if (strategicMap.Players.GetPlayers(playerIndex).SingleProcessCycle)
                         {
                             ImageDraw.Required(UI.Graphics.TaskBar, index: 50).ShowClipped(PlayerIndicatorFrame.WinLeft + 2 + (position * 5), PlayerIndicatorFrame.WinTop + 11, lockedSurface: surface);
                         }

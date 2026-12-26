@@ -1542,9 +1542,6 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
         }
     }
 
-    // Unit.PAS:256
-    public Status GetRelation(PlayerId? player, int independentRelation) => Race.StatusValueToStatus(GetRelationValue(player, independentRelation));
-
     // Unit.PAS:301
     public Status UnitRelation(Troop troop)
     {
@@ -2581,24 +2578,6 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
         return result;
     }
 
-    // Unit.PAS:1635
-    public bool ExecuteResistanceRole(int attack, DamageType damageType)
-    {
-        if (!GetImmunityTypes().Contains(damageType.ToFlag()))
-        {
-            if (GetProtectionTypes().Contains(damageType.ToFlag()))
-            {
-                attack -= 2;
-            }
-
-            return HitChance.HitRole(attack - GetResistance(), engine: GetEngine());
-        }
-        else
-        {
-            return false;
-        }
-    }
-
     // Unit.PAS:1644
     public DamageTypes ExecuteDamageEffectsRole(DamageTypes damageTypes)
     {
@@ -2694,33 +2673,6 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
             if (active.Contains(DamageTypes.Holy) && ExpandAbility(AbilityId.Vertigo))
             {
                 result |= DamageTypes.Holy;
-            }
-        }
-
-        return result;
-    }
-
-    // Unit.PAS:1747
-    public DamageType OptimalDamageType(DamageTypes damageTypes)
-    {
-        DamageType result = DamageType.NonSpecific;
-        DamageTypes active = damageTypes & ~GetImmunityTypes();
-        if (active != DamageTypes.None)
-        {
-            DamageTypes protection = GetProtectionTypes();
-            if (protection == DamageTypes.None || (active & ~protection) == DamageTypes.None)
-            {
-                while (!active.Contains(result.ToFlag()))
-                {
-                    result = (DamageType)((int)result - 1);
-                }
-            }
-            else
-            {
-                while (!active.Contains(result.ToFlag()) || protection.Contains(result.ToFlag()))
-                {
-                    result = (DamageType)((int)result - 1);
-                }
             }
         }
 

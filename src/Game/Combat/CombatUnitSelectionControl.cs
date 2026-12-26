@@ -155,7 +155,7 @@ public sealed class CombatUnitSelectionControl : MoveSelector
                     else
                     {
                         CombatMap containsCombatMap = Creator.GetEngine().CombatMap;
-                        if (containsCombatMap.Mouse.Shift.Contains(ShiftStates.Ctrl))
+                        if (containsCombatMap.Mouse.Shift.Contains(ShiftStates.Control))
                         {
                             // Off-map HexY == -1 skips GetField (docs/specs/deviations.md section 80).
                             if (MoveSettingsList.GetCount() > 0 && containsCombatMap.Mouse.HexX != -1 && containsCombatMap.Mouse.HexY != -1)
@@ -752,44 +752,6 @@ public sealed class CombatUnitSelectionControl : MoveSelector
             }
 
             Update();
-        }
-    }
-
-    // AoWTC.pas:2807
-    public void MoveSelectionEvent()
-    {
-        CombatMap combatMap = Creator.GetEngine().CombatMap;
-        if (combatMap.SeatedCombatPlayer == combatMap.CurrentCombatPlayer)
-        {
-            if (combatMap.Mouse.Capture != this)
-            {
-                combatMap.Selection.UnselectLocation();
-            }
-            else
-            {
-                CombatMap engineCombatMap = Creator.GetEngine().CombatMap;
-                if (engineCombatMap.Mouse.Button == MouseButton.Right)
-                {
-                    if (RangedPath.Count == 0)
-                    {
-                        engineCombatMap.Selection.UnselectLocation();
-                    }
-                    else
-                    {
-                        RangedPath.Clear();
-                        MouseOverTarget = null;
-                        Creator.GetEngine().CombatMap.OnMouseOverTargetChanged(MouseOverTarget);
-                    }
-                }
-                else
-                {
-                    CombatMap mouseCombatMap = Creator.GetEngine().CombatMap;
-                    if (mouseCombatMap.Mouse.Capture == this && mouseCombatMap.Mouse.Button == MouseButton.Left)
-                    {
-                        ExecuteMoveSelection();
-                    }
-                }
-            }
         }
     }
 
@@ -1396,16 +1358,6 @@ public sealed class CombatUnitSelectionControl : MoveSelector
                 RangedPath.Clear();
                 UpdateMoveCursor();
             }
-        }
-    }
-
-    // AoWTC.pas:3325
-    public void Select(TacticalBattleUnitHexSprite unitHexSprite)
-    {
-        Creator.GetEngine().CombatMap.Selection.UnselectLocation();
-        if (unitHexSprite is not null)
-        {
-            Creator.GetEngine().CombatMap.Selection.SelectLocationHexSprite(unitHexSprite);
         }
     }
 

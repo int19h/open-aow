@@ -44,7 +44,10 @@ public sealed class AIMoveExecutor : EngineObject
     public AIMoveExecutorUnit? Transporter { get; private set; }
     public int MovePointsMax { get; private set; }
     public AIMoveExecutorModes Mode { get; set; }
-    public int State { get; private set; }
+
+    private Step _step;
+
+    internal bool IsRunningControls => _step == Step.RunControls;
     public AIMoveExecutorStatus Status { get; set; }
 
     // Whether the last move ended on a failure of its own and not on a change of the map.
@@ -159,29 +162,6 @@ public sealed class AIMoveExecutor : EngineObject
         return unitEntry;
     }
 
-    // AIGroup.pas:6047
-    public void AddUnits(UnitList units)
-    {
-        for (int i = units.Count - 1; i >= 0; i--)
-        {
-            _ = AddUnit(units.GetUnit(i));
-        }
-    }
-
-    // AIGroup.pas:6053
-    public void AddArmy(ArmyHexSprite army, int selection)
-    {
-        for (int i = 0, last = army.Army.Units.Count - 1; i <= last; i++)
-        {
-            if ((selection & 1) != 0)
-            {
-                _ = AddUnit(army.Army.Units.GetUnit(i));
-            }
-
-            selection >>>= 1;
-        }
-    }
-
     // AIGroup.pas:6063
     public void AddTransporter(Troop troop)
     {
@@ -226,7 +206,7 @@ public sealed class AIMoveExecutor : EngineObject
         Clear();
         HasFailed = false;
         Status = AIMoveExecutorStatus.Idle;
-        State = 0;
+        Enter(Step.RunControls);
         _done = null;
         ControlQueue.Clear();
         _player = null;
@@ -286,28 +266,12 @@ public sealed class AIMoveExecutor : EngineObject
         return armies;
     }
 
-    // AIGroup.pas:6142
-    public void FinishMoves() => Status = AIMoveExecutorStatus.Done;
-
     // AIGroup.pas:6147
     public void ExecuteMoves()
     {
         if (Moves.Count != 0)
         {
-            State = 1;
-        }
-    }
-
-    // AIGroup.pas:6152
-    public void UnitsMoveDone()
-    {
-        foreach (AIMoveExecutorUnit unit in Units.Reverse())
-        {
-            if (unit.Status != AIMoveExecutorUnitStatus.Lost)
-            {
-                AIMoveExecutorUnit movedUnit = unit;
-                unit.Troop.UnitStatus = movedUnit.Troop.UnitStatus | UnitStatuses.MoveDone;
-            }
+            Enter(Step.ExecuteMoves);
         }
     }
 
@@ -417,7 +381,7 @@ public sealed class AIMoveExecutor : EngineObject
         }
         else
         {
-            State = 0;
+            Enter(Step.RunControls);
         }
     }
 
@@ -425,7 +389,7 @@ public sealed class AIMoveExecutor : EngineObject
     public void ProcessMoveExecutorControls()
     {
         int timeLeft = 5;
-        while (timeLeft > 0 && (Control is not null || ControlQueue.Count != 0) && Status == AIMoveExecutorStatus.Busy && State == 0)
+        while (timeLeft > 0 && (Control is not null || ControlQueue.Count != 0) && Status == AIMoveExecutorStatus.Busy && IsRunningControls)
         {
             if (Control is not null)
             {
@@ -458,7 +422,7 @@ public sealed class AIMoveExecutor : EngineObject
             }
         }
 
-        if (Control is null && Status == AIMoveExecutorStatus.Busy && State == 0)
+        if (Control is null && Status == AIMoveExecutorStatus.Busy && IsRunningControls)
         {
             Status = AIMoveExecutorStatus.Done;
         }
@@ -474,12 +438,12 @@ public sealed class AIMoveExecutor : EngineObject
                 if (Status == AIMoveExecutorStatus.Busy)
                 {
                     _processCycles += 1;
-                    if (State == 1)
+                    if (_step == Step.ExecuteMoves)
                     {
                         ProcessExecuteMoves();
                     }
 
-                    if (State == 0)
+                    if (IsRunningControls)
                     {
                         ProcessMoveExecutorControls();
                     }
@@ -579,7 +543,7 @@ public sealed class AIMoveExecutor : EngineObject
         bool started;
         if (Status != AIMoveExecutorStatus.Busy)
         {
-            State = 0;
+            Enter(Step.RunControls);
             _processCycles = 0;
             Destination = new MapCoordinate((sbyte)x, (sbyte)y, (sbyte)mapLevel);
             AIMoveExecutorArmyList aiMoveExecutorArmyList = CreateArmies(AIMoveExecutorUnitStatuses.Idle);
@@ -629,6 +593,14 @@ public sealed class AIMoveExecutor : EngineObject
         }
 
         return started;
+    }
+
+    private void Enter(Step step) => _step = step;
+
+    private enum Step
+    {
+        RunControls,
+        ExecuteMoves,
     }
 }
 

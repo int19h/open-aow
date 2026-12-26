@@ -6,9 +6,9 @@ public sealed partial class ComboBox
 {
     // A closed list leaves the wheel for the parent. An open list scrolls with its bar and moves F12C
     // in the same call, which is what Update copies from the bar on the next frame.
-    public override bool CheckMouseWheel(int steps, ShiftStates shift, int X, int Y)
+    public override bool CheckMouseWheel(int steps, ShiftStates shift, int x, int y)
     {
-        if (steps == 0 || !_open || _verticalScrollBar is null || !ContainsPoint(X, Y))
+        if (steps == 0 || !_open || _verticalScrollBar is null || !ContainsPoint(x, y))
         {
             return false;
         }
@@ -30,6 +30,6 @@ public sealed partial class ComboBox
         return true;
     }
 
-    public override int WheelStepHeight(int X, int Y)
-        => _open && _verticalScrollBar is { } bar && ContainsPoint(X, Y) ? BarStepHeight(bar, areaHeight: bar.WinHeight) : 0;
+    public override int WheelStepHeight(int x, int y)
+        => _open && _verticalScrollBar is { } bar && ContainsPoint(x, y) ? BarStepHeight(bar, areaHeight: bar.WinHeight) : 0;
 }

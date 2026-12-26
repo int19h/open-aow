@@ -100,12 +100,12 @@ public sealed partial class CombatChoice(UIContext ui) : UIModule(ui)
     // TCFCDlg.pas:88
     public void MapViewDraw(UserDrawBox sender, LockedSurface lockedSurface)
     {
-        Rect r = new(Window.WinLeft + sender.WinLeft, Window.WinTop + sender.WinTop, Window.WinLeft + sender.WinLeft + sender.WinWidth, Window.WinTop + sender.WinTop + sender.WinHeight);
-        int w = r.Right - r.Left;
-        int h = r.Bottom - r.Top;
+        Rect viewRectangle = new(Window.WinLeft + sender.WinLeft, Window.WinTop + sender.WinTop, Window.WinLeft + sender.WinLeft + sender.WinWidth, Window.WinTop + sender.WinTop + sender.WinHeight);
+        int viewWidth = viewRectangle.Right - viewRectangle.Left;
+        int viewHeight = viewRectangle.Bottom - viewRectangle.Top;
         HexGeometry.HexToPixel(Request.Location.X, Request.Location.Y, out int x, out int y);
-        x = x + 16 - (w >>> 1);
-        y = y + 16 - (h >>> 1);
+        x = x + 16 - (viewWidth >>> 1);
+        y = y + 16 - (viewHeight >>> 1);
         if (x < 16)
         {
             x = 16;
@@ -116,8 +116,8 @@ public sealed partial class CombatChoice(UIContext ui) : UIModule(ui)
             y = 16;
         }
 
-        LockedSurface viewSurfaceDescription = LockedSurface.CreateFrom(lockedSurface, region: r);
-        _ = UI.Engine.StrategicMap.SetViewPort(x, y, mapLevel: Request.Location.MapLevel, r.Right - r.Left, r.Bottom - r.Top);
+        LockedSurface viewSurfaceDescription = LockedSurface.CreateFrom(lockedSurface, region: viewRectangle);
+        _ = UI.Engine.StrategicMap.SetViewPort(x, y, mapLevel: Request.Location.MapLevel, viewRectangle.Right - viewRectangle.Left, viewRectangle.Bottom - viewRectangle.Top);
         UI.Engine.StrategicMap.UpdateStaticScene();
         UI.Engine.StrategicMap.UpdateDynamicScene();
         UI.Engine.StrategicMap.DrawStaticScene(in viewSurfaceDescription);

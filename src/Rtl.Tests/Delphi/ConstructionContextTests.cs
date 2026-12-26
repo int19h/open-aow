@@ -240,9 +240,9 @@ public sealed class ConstructionContextTests
             {
                 objectValue = Leaf.New(trace, failAt);
             }
-            catch (Construct e)
+            catch (Construct error)
             {
-                trace.Fact("chain_exception", value: e.Message);
+                trace.Fact("chain_exception", value: error.Message);
             }
             trace.Number("chain_result_nil", value: objectValue is null ? 1 : 0);
         }
@@ -252,9 +252,9 @@ public sealed class ConstructionContextTests
         {
             owned = Owned.New(trace, owner);
         }
-        catch (Construct e)
+        catch (Construct error)
         {
-            trace.Fact("owner_exception", value: e.Message);
+            trace.Fact("owner_exception", value: error.Message);
         }
         trace.Number("owner_after", value: owner.Count);
         trace.Number("owner_result_nil", value: owned is null ? 1 : 0);
@@ -263,9 +263,9 @@ public sealed class ConstructionContextTests
         {
             parent = Parent.New(trace);
         }
-        catch (Construct e)
+        catch (Construct error)
         {
-            trace.Fact("parent_exception", value: e.Message);
+            trace.Fact("parent_exception", value: error.Message);
         }
         trace.Number("parent_result_nil", value: parent is null ? 1 : 0);
         Throwing? throwing = null;
@@ -273,10 +273,10 @@ public sealed class ConstructionContextTests
         {
             throwing = Throwing.New(trace);
         }
-        catch (Construct e)
+        catch (Construct error)
         {
-            trace.Fact("throwing_exception_class", value: e.GetType().Name);
-            trace.Fact("throwing_exception", value: e.Message);
+            trace.Fact("throwing_exception_class", value: error.GetType().Name);
+            trace.Fact("throwing_exception", value: error.Message);
         }
         trace.Number("throwing_result_nil", value: throwing is null ? 1 : 0);
         _ = VirtualLeaf.New(trace);
@@ -287,9 +287,9 @@ public sealed class ConstructionContextTests
             {
                 plain.Reenter();
             }
-            catch (Construct e)
+            catch (Construct error)
             {
-                trace.Fact("plain_exception", value: e.Message);
+                trace.Fact("plain_exception", value: error.Message);
             }
             trace.Number("plain_after", plain.Value);
         }

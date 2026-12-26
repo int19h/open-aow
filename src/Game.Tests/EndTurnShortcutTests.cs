@@ -214,7 +214,7 @@ public sealed class EndTurnShortcutTests
 
         private TaskBar Bar => UI.TaskBar;
 
-        public void Press(ushort key) => Window.MainWindow.CheckKeyDown(ref key, shift: ShiftStates.Ctrl);
+        public void Press(ushort key) => Window.MainWindow.CheckKeyDown(ref key, shift: ShiftStates.Control);
 
         public void Release(int key) => Window.ReleaseEndTurnKey(key);
 

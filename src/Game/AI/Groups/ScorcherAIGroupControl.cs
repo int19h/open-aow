@@ -11,17 +11,17 @@ public class ScorcherAIGroupControl(CustomNode? owner) : BehaviorAIGroupControl(
     // BehaviorAG.pas:625
     public override void ProcessStates()
     {
-        switch (State)
+        switch (_step)
         {
-            case 0:
+            case Step.SplitDefense:
                 StartPlugin(new AIGroupDefenseControl(null)
                 {
                     Holder = CreationHolder(),
                     DefendMode = AIGroupDefenseControl.GroupDefendMode.Split
                 });
-                State += 1;
+                Enter(Step.FindTargets);
                 break;
-            case 1:
+            case Step.FindTargets:
                 Targets.Clear();
                 StartPlugin(new AIGroupTargetFinder(null) { Holder = CreationHolder() }, setup: finder =>
                 {
@@ -36,34 +36,34 @@ public class ScorcherAIGroupControl(CustomNode? owner) : BehaviorAIGroupControl(
                         finder.Selector.SetTransporter(Group.Transporter);
                     }
                 });
-                State += 1;
+                Enter(Step.FindRecruits);
                 break;
-            case 2:
+            case Step.FindRecruits:
                 if (Targets.Count != 0)
                 {
                     StartPlugin(new AIRecruitmentGroupFinder(null) { Holder = CreationHolder() }, setup: recruitment => _ = recruitment.Setup(this));
-                    State += 1;
+                    Enter(Step.FindProduction);
                 }
                 else
                 {
-                    State = 10;
+                    Enter(Step.Wander);
                 }
 
                 break;
-            case 3:
+            case Step.FindProduction:
                 if (Targets.Count != 0)
                 {
                     ProductionLocations.Clear();
                     StartPlugin(new AIProductionLocationFinder(null) { Holder = CreationHolder() }, setup: production => _ = production.Setup(this));
-                    State += 1;
+                    Enter(Step.SelectTarget);
                 }
                 else
                 {
-                    State = 10;
+                    Enter(Step.Wander);
                 }
 
                 break;
-            case 4:
+            case Step.SelectTarget:
                 if (Targets.Count != 0)
                 {
                     _ = TargetSelector.Setup(this);
@@ -71,15 +71,15 @@ public class ScorcherAIGroupControl(CustomNode? owner) : BehaviorAIGroupControl(
                     TargetSelector.NearSuperiority = (float)1.3;
                     TargetSelector.MultiTargetFactor = 200;
                     ActivatePlugin(TargetSelector);
-                    State += 1;
+                    Enter(Step.FollowSelection);
                 }
                 else
                 {
-                    State += 1;
+                    Enter(Step.FollowSelection);
                 }
 
                 break;
-            case 5:
+            case Step.FollowSelection:
                 if (TargetSelector.TargetStatus == AIGroupTargetingStatus.TargetConquered)
                 {
                     StartPlugin(new AIGroupRazeControl(null) { Holder = CreationHolder() }, setup: raze =>
@@ -88,13 +88,13 @@ public class ScorcherAIGroupControl(CustomNode? owner) : BehaviorAIGroupControl(
                         raze.Mode |= AIGroupRazeControlModes.OnMigrate;
                         raze.CityStrengthFactor = (float)1.5;
                     });
-                    State = 6;
+                    Enter(Step.RestartOrFinish);
                 }
                 else
                 {
                     if (TargetSelector.TargetStatus == AIGroupTargetingStatus.NoTargetsFound)
                     {
-                        State = 10;
+                        Enter(Step.Wander);
                     }
                     else
                     {
@@ -103,11 +103,11 @@ public class ScorcherAIGroupControl(CustomNode? owner) : BehaviorAIGroupControl(
                 }
 
                 break;
-            case 6:
+            case Step.RestartOrFinish:
                 Player? player = GetEngine().StrategicMap.Players.GetPlayers(Group.Player);
                 if (player.PlayerType is PlayerType.Cpu3 or PlayerType.Cpu4 or PlayerType.Cpu5)
                 {
-                    State = 0;
+                    Enter(Step.SplitDefense);
                 }
                 else
                 {
@@ -115,15 +115,15 @@ public class ScorcherAIGroupControl(CustomNode? owner) : BehaviorAIGroupControl(
                 }
 
                 break;
-            case 10:
+            case Step.Wander:
                 StartPlugin(new AIGroupWanderControl(null) { Holder = CreationHolder() }, setup: wander =>
                 {
                     _ = wander.Setup(this);
                     wander.MovePointsMax = 100;
                 });
-                State += 1;
+                Enter(Step.ReleaseTransport);
                 break;
-            case 11:
+            case Step.ReleaseTransport:
                 if (Group.Transporter is not null)
                 {
                     _ = Group.DeleteUnit(Group.Transporter);
@@ -135,5 +135,28 @@ public class ScorcherAIGroupControl(CustomNode? owner) : BehaviorAIGroupControl(
             default:
                 break;
         }
+    }
+
+    private Step _step;
+
+    private void Enter(Step step)
+    {
+        _step = step;
+        ClearDone();
+    }
+
+    protected internal override void Restart() => Enter(Step.SplitDefense);
+
+    private enum Step
+    {
+        SplitDefense,
+        FindTargets,
+        FindRecruits,
+        FindProduction,
+        SelectTarget,
+        FollowSelection,
+        RestartOrFinish,
+        Wander,
+        ReleaseTransport,
     }
 }

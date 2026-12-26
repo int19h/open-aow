@@ -12,7 +12,7 @@ public sealed class HostilePreflightTests
         using IDisposable isolation = logger.Isolate();
         GameFileResult result = GameBoundary.PrepareLoad(Document(), fileName: "broken.asg", use: GameProfile.WorldMap, validators: [new ThrowingValidator(new IndexOutOfRangeException("decoder slip"))]);
         Assert.False(result.Succeeded);
-        Assert.Equal(Codes.Corrupt, result.Report.Error!.Code);
+        Assert.Equal(Codes.Type, result.Report.Error!.Code);
         Assert.Equal("broken.asg", result.Report.Error.File);
         Assert.Contains("decoder slip", result.Report.Error.Message, comparisonType: StringComparison.Ordinal);
         Assert.Contains(logger.Texts, text => text.Contains("preflight of broken.asg", comparisonType: StringComparison.Ordinal));

@@ -64,9 +64,9 @@ public class FortifyAIGroupControl : AIGroupControl
     {
         int targetIndex;
         City? city;
-        switch (State)
+        switch (_step)
         {
-            case 0:
+            case Step.FindFortifySites:
                 StartPlugin(new AIGroupTargetFinder(null) { Holder = CreationHolder() }, setup: finder =>
                 {
                     _ = finder.Setup(this);
@@ -76,9 +76,9 @@ public class FortifyAIGroupControl : AIGroupControl
                     finder.Mode |= AIGroupTargetFinderModes.CalculateMovePathBfs;
                     finder.Range = 12;
                 });
-                State += 1;
+                Enter(Step.ScoreSurroundingEnemies);
                 break;
-            case 1:
+            case Step.ScoreSurroundingEnemies:
                 // FindIndex returns -1 where the loop left the count. Status.Contains reads the set.
                 targetIndex = Targets.FindIndex(static target => !target.Status.Contains(AIGroupTargetFlags.Done));
                 if (targetIndex >= 0)
@@ -90,11 +90,11 @@ public class FortifyAIGroupControl : AIGroupControl
                 }
                 else
                 {
-                    State += 1;
+                    Enter(Step.ChooseFortifySite);
                 }
 
                 break;
-            case 2:
+            case Step.ChooseFortifySite:
                 _ = Targets.Validate();
                 AIGroupControlTarget? newTarget = null;
                 targetIndex = Targets.IndexOfMapCoordinate(Location);
@@ -154,30 +154,30 @@ public class FortifyAIGroupControl : AIGroupControl
                     ? newTarget.Location
                     : currentTarget is not null ? currentTarget.Location : MapCoordinate.None;
 
-                State += 1;
+                Enter(Step.MeasureEnemyAtSite);
                 break;
-            case 3:
+            case Step.MeasureEnemyAtSite:
                 _enemyStrength = _fortifyLocation == MapCoordinate.None
                     ? GetSurroundingEnemyStrength(Location, radius: 70)
                     : GetSurroundingEnemyStrength(_fortifyLocation, radius: 70);
 
                 UpdateRequiredStrength();
-                State += 1;
+                Enter(Step.FindRecruits);
                 break;
-            case 4:
+            case Step.FindRecruits:
                 StartPlugin(new AIRecruitmentGroupFinder(null) { Holder = CreationHolder() }, setup: recruitment => _ = recruitment.Setup(this));
-                State += 1;
+                Enter(Step.FindProduction);
                 break;
-            case 5:
+            case Step.FindProduction:
                 ProductionLocations.Clear();
                 StartPlugin(new AIProductionLocationFinder(null) { Holder = CreationHolder() }, setup: productionFinder =>
                 {
                     _ = productionFinder.Setup(this);
                     productionFinder.Selector.MovePointsMax = 24;
                 });
-                State += 1;
+                Enter(Step.RecruitIfShort);
                 break;
-            case 6:
+            case Step.RecruitIfShort:
                 if (RecruitmentGroups.Count != 0 && _requiredStrength > StrengthMax)
                 {
                     StartPlugin(new AIGroupRecruitControl(null) { Holder = CreationHolder() }, setup: recruit =>
@@ -187,15 +187,15 @@ public class FortifyAIGroupControl : AIGroupControl
                         recruit.RecruitStrength = _requiredStrength - (strengthMax + StrengthMax);
                         recruit.Mode = AIGroupRecruitControlMode.AutoRecruit;
                     });
-                    State += 1;
+                    Enter(Step.ForceRecruitIfShort);
                 }
                 else
                 {
-                    State = 10;
+                    Enter(Step.FindArmiesNearSite);
                 }
 
                 break;
-            case 7:
+            case Step.ForceRecruitIfShort:
                 _ = RecruitmentGroups.Validate(this);
                 if (StrengthMax < _requiredStrength && RecruitmentGroups.Count != 0)
                 {
@@ -208,9 +208,9 @@ public class FortifyAIGroupControl : AIGroupControl
                     });
                 }
 
-                State = 10;
+                Enter(Step.FindArmiesNearSite);
                 break;
-            case 10:
+            case Step.FindArmiesNearSite:
                 if (StrengthMax >= _enemyStrength && Group.GetAdjacent())
                 {
                     Targets.Clear();
@@ -226,15 +226,15 @@ public class FortifyAIGroupControl : AIGroupControl
                         finder.Mode |= AIGroupTargetFinderModes.CalculateMovePathBfs;
                         finder.Range = 12;
                     });
-                    State += 1;
+                    Enter(Step.SelectArmyNearSite);
                 }
                 else
                 {
-                    State = StrengthMax < _enemyStrength ? 18 : 17;
+                    Enter(StrengthMax < _enemyStrength ? Step.MoveToFortifySite : Step.DefendIfStrong);
                 }
 
                 break;
-            case 11:
+            case Step.SelectArmyNearSite:
                 if (Targets.Count >= 1)
                 {
                     if (Targets.Count == 1 || FortifyCity() is null || CanBreachWall())
@@ -246,23 +246,23 @@ public class FortifyAIGroupControl : AIGroupControl
                         _targetSelector.NearSuperiority = (float)1.4;
                         _targetSelector.Mode &= ~AIGroupTargetingModes.MultiTargets;
                         ActivatePlugin(_targetSelector);
-                        State += 1;
+                        Enter(Step.AfterArmyNearSite);
                     }
                     else
                     {
-                        State = 18;
+                        Enter(Step.MoveToFortifySite);
                     }
                 }
                 else
                 {
-                    State = 13;
+                    Enter(Step.AskDefenseDuringMigration);
                 }
 
                 break;
-            case 12:
+            case Step.AfterArmyNearSite:
                 if (_targetSelector.TargetStatus == AIGroupTargetingStatus.TargetConquered)
                 {
-                    State = 10;
+                    Enter(Step.FindArmiesNearSite);
                 }
                 else
                 {
@@ -272,11 +272,11 @@ public class FortifyAIGroupControl : AIGroupControl
                         ExecuteME(_fortifyLocation.X, _fortifyLocation.Y, mapLevel: _fortifyLocation.MapLevel);
                     }
 
-                    State = 20;
+                    Enter(Step.OpenFortify);
                 }
 
                 break;
-            case 13:
+            case Step.AskDefenseDuringMigration:
                 city = GetEngine().StrategicMap.MapContainer.GetFieldMapCoordinate(Location).FindNoneTransparentHexSprite<City>();
                 if (city is not null && city.ActiveAction == CityAction.Migrate)
                 {
@@ -284,13 +284,12 @@ public class FortifyAIGroupControl : AIGroupControl
                     {
                         Holder = CreationHolder(),
                         DefendMode = AIGroupDefenseControl.GroupDefendMode.Custom,
-                        CustomState = 19
                     });
                 }
 
-                State += 1;
+                Enter(Step.FindStructuresGemsAndArmies);
                 break;
-            case 14:
+            case Step.FindStructuresGemsAndArmies:
                 Targets.Clear();
                 StartPlugin(new AIGroupTargetFinder(null) { Holder = CreationHolder() }, setup: finder =>
                 {
@@ -304,9 +303,9 @@ public class FortifyAIGroupControl : AIGroupControl
                     finder.Mode |= AIGroupTargetFinderModes.CalculateMovePathBfs;
                     finder.Range = 12;
                 });
-                State += 1;
+                Enter(Step.SelectStructuresGemsAndArmies);
                 break;
-            case 15:
+            case Step.SelectStructuresGemsAndArmies:
                 if (Targets.Count >= 1)
                 {
                     _ = _targetSelector.Setup(this);
@@ -316,18 +315,18 @@ public class FortifyAIGroupControl : AIGroupControl
                     _targetSelector.NearSuperiority = (float)1.4;
                     _targetSelector.Mode &= ~AIGroupTargetingModes.MultiTargets;
                     ActivatePlugin(_targetSelector);
-                    State += 1;
+                    Enter(Step.AfterStructuresGemsAndArmies);
                 }
                 else
                 {
-                    State = 18;
+                    Enter(Step.MoveToFortifySite);
                 }
 
                 break;
-            case 16:
+            case Step.AfterStructuresGemsAndArmies:
                 if (_targetSelector.TargetStatus == AIGroupTargetingStatus.TargetConquered)
                 {
-                    State = 13;
+                    Enter(Step.AskDefenseDuringMigration);
                 }
                 else
                 {
@@ -337,11 +336,11 @@ public class FortifyAIGroupControl : AIGroupControl
                         ExecuteME(_fortifyLocation.X, _fortifyLocation.Y, mapLevel: _fortifyLocation.MapLevel);
                     }
 
-                    State = 20;
+                    Enter(Step.OpenFortify);
                 }
 
                 break;
-            case 17:
+            case Step.DefendIfStrong:
                 if (StrengthMax >= _enemyStrength)
                 {
                     city = GetEngine().StrategicMap.MapContainer.GetFieldMapCoordinate(Location).FindNoneTransparentHexSprite<City>();
@@ -351,14 +350,13 @@ public class FortifyAIGroupControl : AIGroupControl
                         {
                             Holder = CreationHolder(),
                             DefendMode = AIGroupDefenseControl.GroupDefendMode.Custom,
-                            CustomState = 19
                         });
                     }
                 }
 
-                State += 1;
+                Enter(Step.MoveToFortifySite);
                 break;
-            case 18:
+            case Step.MoveToFortifySite:
                 if (_fortifyLocation == MapCoordinate.None)
                 {
                     SetupME();
@@ -370,17 +368,17 @@ public class FortifyAIGroupControl : AIGroupControl
                     ExecuteME(_fortifyLocation.X, _fortifyLocation.Y, mapLevel: _fortifyLocation.MapLevel);
                 }
 
-                State = 20;
+                Enter(Step.OpenFortify);
                 break;
-            case 19:
+            case Step.StayWhileCityMigrates:
                 SetupME();
                 ExecuteME(Location.X, Location.Y, mapLevel: Location.MapLevel);
-                State = 20;
+                Enter(Step.OpenFortify);
                 break;
-            case 20:
+            case Step.OpenFortify:
                 if (FortifyCity() is not null)
                 {
-                    State = 21;
+                    Enter(Step.BuildWall);
                 }
                 else
                 {
@@ -388,7 +386,7 @@ public class FortifyAIGroupControl : AIGroupControl
                 }
 
                 break;
-            case 21:
+            case Step.BuildWall:
                 city = FortifyCity();
                 if (city is not null && city.Production.Status == ProductionControlStatus.Idle)
                 {
@@ -421,9 +419,9 @@ public class FortifyAIGroupControl : AIGroupControl
                     }
                 }
 
-                State += 1;
+                Enter(Step.FindMoreProduction);
                 break;
-            case 22:
+            case Step.FindMoreProduction:
                 if (Group.Productions.GetStrengthMax(AbilityRules.AllDamageTypes & ~DamageTypes.Wall) + StrengthMax < _requiredStrength)
                 {
                     ProductionLocations.Clear();
@@ -432,15 +430,15 @@ public class FortifyAIGroupControl : AIGroupControl
                         _ = productionFinder.Setup(this);
                         productionFinder.Selector.MovePointsMax = 24;
                     });
-                    State += 1;
+                    Enter(Step.ProduceUpToStrength);
                 }
                 else
                 {
-                    State += 1;
+                    Enter(Step.ProduceUpToStrength);
                 }
 
                 break;
-            case 23:
+            case Step.ProduceUpToStrength:
                 if (ProductionLocations.Count > 0)
                 {
                     StartPlugin(new AIGroupProductionControl(null) { Holder = CreationHolder() }, setup: produce =>
@@ -452,9 +450,9 @@ public class FortifyAIGroupControl : AIGroupControl
                     });
                 }
 
-                State += 1;
+                Enter(Step.ReleaseUselessUnits);
                 break;
-            case 24:
+            case Step.ReleaseUselessUnits:
                 switch (Group.TargetType)
                 {
                     case AIGroupTargetStatus.None:
@@ -467,9 +465,9 @@ public class FortifyAIGroupControl : AIGroupControl
                         break;
                 }
 
-                State += 1;
+                Enter(Step.Finish);
                 break;
-            case 25:
+            case Step.Finish:
                 Done();
                 break;
             default:
@@ -648,5 +646,45 @@ public class FortifyAIGroupControl : AIGroupControl
             secondStrength += 16_777_215;
         }
         return secondStrength - firstStrength;
+    }
+
+    private Step _step;
+
+    private void Enter(Step step)
+    {
+        _step = step;
+        ClearDone();
+    }
+
+    protected internal override void Restart() => Enter(Step.FindFortifySites);
+
+    protected internal override void ContinueAfterDefense() => Enter(Step.StayWhileCityMigrates);
+
+    private enum Step
+    {
+        FindFortifySites,
+        ScoreSurroundingEnemies,
+        ChooseFortifySite,
+        MeasureEnemyAtSite,
+        FindRecruits,
+        FindProduction,
+        RecruitIfShort,
+        ForceRecruitIfShort,
+        FindArmiesNearSite,
+        SelectArmyNearSite,
+        AfterArmyNearSite,
+        AskDefenseDuringMigration,
+        FindStructuresGemsAndArmies,
+        SelectStructuresGemsAndArmies,
+        AfterStructuresGemsAndArmies,
+        DefendIfStrong,
+        MoveToFortifySite,
+        StayWhileCityMigrates,
+        OpenFortify,
+        BuildWall,
+        FindMoreProduction,
+        ProduceUpToStrength,
+        ReleaseUselessUnits,
+        Finish,
     }
 }

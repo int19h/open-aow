@@ -1,4 +1,5 @@
 using Aow.Engine.Nodes;
+using Aow.Game.AI;
 using Aow.Game.AI.Groups;
 using Aow.Game.Draw;
 using Aow.Game.Magic.Abilities;
@@ -35,7 +36,7 @@ public sealed class FailedMoveTests
         troop.SetMovePoints(troop.Moves);
         AIGroup group = map.AIGroupManager.CreateGroup(playerId, relation: -1, behavior: GroupBehavior.Aggressive);
         Assert.True(group.AddUnit(troop));
-        using AIGroupControl groupControl = new(null) { Holder = session.Engine, Group = group };
+        using PlanningGroupControl groupControl = new(null) { Holder = session.Engine, Group = group };
         groupControl.Activate();
         AIMoveExecutor executor = groupControl.MoveExecutor;
 
@@ -46,7 +47,7 @@ public sealed class FailedMoveTests
                 Plan(groupControl, target);
                 Assert.True(executor.HasFailed);
                 Assert.False(group.Status.Contains(AIGroupStatuses.Done));
-                Assert.Equal(0, actual: groupControl.State);
+                Assert.True(groupControl.IsReady);
             }
         }
 
@@ -61,9 +62,9 @@ public sealed class FailedMoveTests
         Assert.Empty(session.Reported);
     }
 
-    private static void Plan(AIGroupControl groupControl, MapCoordinate target)
+    private static void Plan(PlanningGroupControl groupControl, MapCoordinate target)
     {
-        groupControl.State = 5;
+        groupControl.BeginPlan();
         groupControl.SetupME();
         groupControl.ExecuteME(target.X, target.Y, mapLevel: target.MapLevel);
     }
@@ -111,7 +112,21 @@ public sealed class FailedMoveTests
         AssertThrowsAndIsFree(settings =>
         {
             using AIMoveTargetSelector selector = new(null) { Holder = session.Engine };
-            _ = selector.SetupArmy(sprite, selection: 1 << unitIndex);
+            selector.Reset();
+            selector.SourceLocation = sprite.MapCoordinate;
+            selector.Units.AddUnits(sprite.Army.Units, selection: 1 << unitIndex);
+            AITargetInfo targetInfo = selector.TargetInfo;
+            targetInfo.Player = sprite.Army.Player;
+            selector.TargetInfo = targetInfo;
+            if (selector.TargetInfo.Player == PlayerId.Independent)
+            {
+                AITargetInfo independentInfo = selector.TargetInfo;
+                independentInfo.IndependentRelation = (sbyte)sprite.Army.IndependentRelation;
+                selector.TargetInfo = independentInfo;
+            }
+
+            _ = selector.MovePointTable;
+            selector.MovePointTable = sprite.Army.CreateMovePointTable(1 << unitIndex);
             map.SynchronizeBegin();
             try
             {

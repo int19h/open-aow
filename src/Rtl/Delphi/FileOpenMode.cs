@@ -9,5 +9,5 @@ public enum FileOpenMode
     Write = 1,
     ReadWrite = 2,
     ShareDenyWrite = 32,
-    Create = 65535,
+    Create = 65_535,
 }

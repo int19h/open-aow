@@ -11,9 +11,9 @@ public class SkirmishAIGroupControl(CustomNode? owner) : BehaviorAIGroupControl(
     // BehaviorAG.pas:738
     public override void ProcessStates()
     {
-        switch (State)
+        switch (_step)
         {
-            case 0:
+            case Step.FindTargets:
                 Targets.Clear();
                 StartPlugin(new AIGroupTargetFinder(null) { Holder = CreationHolder() }, setup: finder =>
                 {
@@ -28,9 +28,9 @@ public class SkirmishAIGroupControl(CustomNode? owner) : BehaviorAIGroupControl(
                         finder.Selector.SetTransporter(Group.Transporter);
                     }
                 });
-                State += 1;
+                Enter(Step.SelectTarget);
                 break;
-            case 1:
+            case Step.SelectTarget:
                 if (Targets.Count != 0)
                 {
                     _ = TargetSelector.Setup(this);
@@ -38,24 +38,24 @@ public class SkirmishAIGroupControl(CustomNode? owner) : BehaviorAIGroupControl(
                     TargetSelector.NearSuperiority = 2;
                     TargetSelector.Mode &= ~(AIGroupTargetingModes.Cooperate | AIGroupTargetingModes.Recruit | AIGroupTargetingModes.Produce);
                     ActivatePlugin(TargetSelector);
-                    State += 1;
+                    Enter(Step.FollowSelection);
                 }
                 else
                 {
-                    State = 10;
+                    Enter(Step.ReassignGroup);
                 }
 
                 break;
-            case 2:
+            case Step.FollowSelection:
                 if (TargetSelector.TargetStatus == AIGroupTargetingStatus.TargetConquered)
                 {
-                    State = 5;
+                    Enter(Step.RestartOrFinish);
                 }
                 else
                 {
                     if (TargetSelector.TargetStatus == AIGroupTargetingStatus.NoTargetsFound)
                     {
-                        State = 10;
+                        Enter(Step.ReassignGroup);
                     }
                     else
                     {
@@ -64,11 +64,11 @@ public class SkirmishAIGroupControl(CustomNode? owner) : BehaviorAIGroupControl(
                 }
 
                 break;
-            case 5:
+            case Step.RestartOrFinish:
                 Player? player = GetEngine().StrategicMap.Players.GetPlayers(Group.Player);
                 if (player.PlayerType is PlayerType.Cpu3 or PlayerType.Cpu4 or PlayerType.Cpu5)
                 {
-                    State = 0;
+                    Enter(Step.FindTargets);
                 }
                 else
                 {
@@ -76,7 +76,7 @@ public class SkirmishAIGroupControl(CustomNode? owner) : BehaviorAIGroupControl(
                 }
 
                 break;
-            case 10:
+            case Step.ReassignGroup:
                 if (Group.Transporter is not null)
                 {
                     _ = Group.DeleteUnit(Group.Transporter);
@@ -90,5 +90,24 @@ public class SkirmishAIGroupControl(CustomNode? owner) : BehaviorAIGroupControl(
             default:
                 break;
         }
+    }
+
+    private Step _step;
+
+    private void Enter(Step step)
+    {
+        _step = step;
+        ClearDone();
+    }
+
+    protected internal override void Restart() => Enter(Step.FindTargets);
+
+    private enum Step
+    {
+        FindTargets,
+        SelectTarget,
+        FollowSelection,
+        RestartOrFinish,
+        ReassignGroup,
     }
 }

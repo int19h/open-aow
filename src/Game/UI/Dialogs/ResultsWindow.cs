@@ -82,32 +82,32 @@ public sealed partial class ResultsWindow(UIContext ui) : UIModule(ui)
 
             for (int j = 0, lastJ = stats.TurnInfo.GetCount() - 1; j <= lastJ; j++)
             {
-                TurnInfoItem turnInfo = stats.TurnInfo.GetTurnInfo(j);
-                if (_maxArmies < turnInfo.ArmyStrength)
+                TurnInfoItem armyTurnInfo = stats.TurnInfo.GetTurnInfo(j);
+                if (_maxArmies < armyTurnInfo.ArmyStrength)
                 {
                     _maxArmies = stats.TurnInfo.GetTurnInfo(j).ArmyStrength;
                 }
 
-                TurnInfoItem fTurnInfoTurnInfo = stats.TurnInfo.GetTurnInfo(j);
-                if (_maxGold < fTurnInfoTurnInfo.Gold)
+                TurnInfoItem goldTurnInfo = stats.TurnInfo.GetTurnInfo(j);
+                if (_maxGold < goldTurnInfo.Gold)
                 {
                     _maxGold = stats.TurnInfo.GetTurnInfo(j).Gold;
                 }
 
-                TurnInfoItem turnInfo2 = stats.TurnInfo.GetTurnInfo(j);
-                if (_maxMana < turnInfo2.Mana)
+                TurnInfoItem manaTurnInfo = stats.TurnInfo.GetTurnInfo(j);
+                if (_maxMana < manaTurnInfo.Mana)
                 {
                     _maxMana = stats.TurnInfo.GetTurnInfo(j).Mana;
                 }
 
-                TurnInfoItem turnInfo3 = stats.TurnInfo.GetTurnInfo(j);
-                if (_maxHeroes < turnInfo3.Heroes)
+                TurnInfoItem heroTurnInfo = stats.TurnInfo.GetTurnInfo(j);
+                if (_maxHeroes < heroTurnInfo.Heroes)
                 {
                     _maxHeroes = stats.TurnInfo.GetTurnInfo(j).Heroes;
                 }
 
-                TurnInfoItem turnInfo4 = stats.TurnInfo.GetTurnInfo(j);
-                if (_maxStructures < turnInfo4.Structures)
+                TurnInfoItem structureTurnInfo = stats.TurnInfo.GetTurnInfo(j);
+                if (_maxStructures < structureTurnInfo.Structures)
                 {
                     _maxStructures = stats.TurnInfo.GetTurnInfo(j).Structures;
                 }
@@ -136,82 +136,82 @@ public sealed partial class ResultsWindow(UIContext ui) : UIModule(ui)
         {
             if (GoldCheckBox.Checked)
             {
-                DrawGold(PlayerId.FromInt32((sbyte)Players[i]), R: bounds, surface);
+                DrawGold(PlayerId.FromInt32((sbyte)Players[i]), graphRectangle: bounds, surface);
             }
 
             if (ManaCheckBox.Checked)
             {
-                DrawMana(PlayerId.FromInt32((sbyte)Players[i]), R: bounds, surface);
+                DrawMana(PlayerId.FromInt32((sbyte)Players[i]), graphRectangle: bounds, surface);
             }
 
             if (HeroesCheckBox.Checked)
             {
-                DrawHeroes(PlayerId.FromInt32((sbyte)Players[i]), R: bounds, surface);
+                DrawHeroes(PlayerId.FromInt32((sbyte)Players[i]), graphRectangle: bounds, surface);
             }
 
             if (StructuresCheckBox.Checked)
             {
-                DrawStructures(PlayerId.FromInt32((sbyte)Players[i]), R: bounds, surface);
+                DrawStructures(PlayerId.FromInt32((sbyte)Players[i]), graphRectangle: bounds, surface);
             }
 
             if (ArmiesCheckBox.Checked)
             {
-                DrawArmies(PlayerId.FromInt32((sbyte)Players[i]), R: bounds, surface);
+                DrawArmies(PlayerId.FromInt32((sbyte)Players[i]), graphRectangle: bounds, surface);
             }
 
             if (StrengthCheckBox.Checked)
             {
-                DrawStrength(PlayerId.FromInt32((sbyte)Players[i]), R: bounds, surface);
+                DrawStrength(PlayerId.FromInt32((sbyte)Players[i]), graphRectangle: bounds, surface);
             }
         }
     }
 
     // AoWResultsWin.pas:123
-    public void DrawGraph(LibraryImage? image, List<int> values, int turns, int maximum, in Rect R, in LockedSurface surface)
+    public void DrawGraph(LibraryImage? image, List<int> values, int turns, int maximum, in Rect graphRectangle, in LockedSurface surface)
     {
         if (values.Count != 0)
         {
-            int width = R.Right - R.Left;
-            int height = R.Bottom - R.Top;
+            int width = graphRectangle.Right - graphRectangle.Left;
+            int height = graphRectangle.Bottom - graphRectangle.Top;
             float xStep = turns >= 2 ? (float)((double)width / (turns - 1)) : width;
 
             float yStep = (float)((double)height / maximum);
             int lastY = values[0];
-            int y1;
-            int x2;
+            int startY;
+            int endX;
             int nextY;
-            int x1;
-            int y2;
-            for (int i = 1, last = values.Count - 1; i <= last; i++)
+            int startX;
+            int endY;
+            for (int turnIndex = 1, last = values.Count - 1; turnIndex <= last; turnIndex++)
             {
-                nextY = values[i];
-                x1 = Round((double)(i - 1) * xStep);
-                y1 = Round((double)lastY * yStep);
+                nextY = values[turnIndex];
+                startX = Round((double)(turnIndex - 1) * xStep);
+                startY = Round((double)lastY * yStep);
                 // { Original advances from the rounded previous x coordinate. }
-                x2 = Round((double)x1 + xStep);
-                y2 = Round((double)nextY * yStep);
+                endX = Round((double)startX + xStep);
+                endY = Round((double)nextY * yStep);
                 // The scene library has a line image for every race.
-                DrawImageLine(image!, x1 + R.Left, R.Bottom - y1, R.Left + x2, R.Bottom - y2, spacing: 1, lockedSurface: surface);
+                DrawImageLine(image!, startX + graphRectangle.Left, graphRectangle.Bottom - startY, graphRectangle.Left + endX, graphRectangle.Bottom - endY, spacing: 1, lockedSurface: surface);
                 lastY = nextY;
             }
 
             if (values.Count == 1)
             {
-                x1 = 0;
+                startX = 0;
                 nextY = Round((double)lastY * yStep);
-                y1 = nextY;
-                x2 = width - 1;
+                startY = nextY;
+                endX = width - 1;
                 // { Original repeats the rounding and discards its result. }
                 _ = Round((double)lastY * yStep);
-                y2 = nextY;
+                endY = nextY;
                 // The scene library has a line image for every race.
-                DrawImageLine(image!, x1 + R.Left, R.Bottom - y1, R.Left + x2, R.Bottom - y2, spacing: 1, lockedSurface: surface);
+                DrawImageLine(image!, startX + graphRectangle.Left, graphRectangle.Bottom - startY, graphRectangle.Left + endX, graphRectangle.Bottom - endY, spacing: 1, lockedSurface: surface);
             }
         }
     }
 
     // AoWResultsWin.pas:160
-    public void DrawGold(PlayerId player, in Rect R, in LockedSurface surface)
+    public void DrawGold(PlayerId player, in Rect graphRectangle, in LockedSurface surface)
     {
         List<int> values = [];
         StrategicMap strategicMap = UI.Engine.StrategicMap;
@@ -222,12 +222,12 @@ public sealed partial class ResultsWindow(UIContext ui) : UIModule(ui)
         }
 
         Player? playerLocal = strategicMap.Players.GetPlayers(player);
-        DrawGraph(UI.Graphics.EndScene[playerLocal.PlayerRace + 13], values, turns: _maxTurns, maximum: _maxGold, R, surface);
+        DrawGraph(UI.Graphics.EndScene[playerLocal.PlayerRace + 13], values, turns: _maxTurns, maximum: _maxGold, graphRectangle, surface);
         KeyMaximumLabel.Text = _maxGold.ToString(CultureInfo.InvariantCulture);
     }
 
     // AoWResultsWin.pas:175
-    public void DrawMana(PlayerId player, in Rect R, in LockedSurface surface)
+    public void DrawMana(PlayerId player, in Rect graphRectangle, in LockedSurface surface)
     {
         List<int> values = [];
         StrategicMap strategicMap = UI.Engine.StrategicMap;
@@ -238,12 +238,12 @@ public sealed partial class ResultsWindow(UIContext ui) : UIModule(ui)
         }
 
         Player? playerLocal = strategicMap.Players.GetPlayers(player);
-        DrawGraph(UI.Graphics.EndScene[playerLocal.PlayerRace + 13], values, turns: _maxTurns, maximum: _maxMana, R, surface);
+        DrawGraph(UI.Graphics.EndScene[playerLocal.PlayerRace + 13], values, turns: _maxTurns, maximum: _maxMana, graphRectangle, surface);
         KeyMaximumLabel.Text = _maxMana.ToString(CultureInfo.InvariantCulture);
     }
 
     // AoWResultsWin.pas:190
-    public void DrawHeroes(PlayerId player, in Rect R, in LockedSurface surface)
+    public void DrawHeroes(PlayerId player, in Rect graphRectangle, in LockedSurface surface)
     {
         List<int> values = [];
         StrategicMap strategicMap = UI.Engine.StrategicMap;
@@ -254,12 +254,12 @@ public sealed partial class ResultsWindow(UIContext ui) : UIModule(ui)
         }
 
         Player? playerLocal = strategicMap.Players.GetPlayers(player);
-        DrawGraph(UI.Graphics.EndScene[playerLocal.PlayerRace + 13], values, turns: _maxTurns, maximum: _maxHeroes, R, surface);
+        DrawGraph(UI.Graphics.EndScene[playerLocal.PlayerRace + 13], values, turns: _maxTurns, maximum: _maxHeroes, graphRectangle, surface);
         KeyMaximumLabel.Text = _maxHeroes.ToString(CultureInfo.InvariantCulture);
     }
 
     // AoWResultsWin.pas:205
-    public void DrawArmies(PlayerId player, in Rect R, in LockedSurface surface)
+    public void DrawArmies(PlayerId player, in Rect graphRectangle, in LockedSurface surface)
     {
         List<int> values = [];
         StrategicMap strategicMap = UI.Engine.StrategicMap;
@@ -270,12 +270,12 @@ public sealed partial class ResultsWindow(UIContext ui) : UIModule(ui)
         }
 
         Player? playerLocal = strategicMap.Players.GetPlayers(player);
-        DrawGraph(UI.Graphics.EndScene[playerLocal.PlayerRace + 13], values, turns: _maxTurns, maximum: _maxArmies, R, surface);
+        DrawGraph(UI.Graphics.EndScene[playerLocal.PlayerRace + 13], values, turns: _maxTurns, maximum: _maxArmies, graphRectangle, surface);
         KeyMaximumLabel.Text = _maxArmies.ToString(CultureInfo.InvariantCulture);
     }
 
     // AoWResultsWin.pas:220
-    public void DrawStructures(PlayerId player, in Rect R, in LockedSurface surface)
+    public void DrawStructures(PlayerId player, in Rect graphRectangle, in LockedSurface surface)
     {
         List<int> values = [];
         StrategicMap strategicMap = UI.Engine.StrategicMap;
@@ -286,12 +286,12 @@ public sealed partial class ResultsWindow(UIContext ui) : UIModule(ui)
         }
 
         Player? playerLocal = strategicMap.Players.GetPlayers(player);
-        DrawGraph(UI.Graphics.EndScene[playerLocal.PlayerRace + 13], values, turns: _maxTurns, maximum: _maxStructures, R, surface);
+        DrawGraph(UI.Graphics.EndScene[playerLocal.PlayerRace + 13], values, turns: _maxTurns, maximum: _maxStructures, graphRectangle, surface);
         KeyMaximumLabel.Text = _maxStructures.ToString(CultureInfo.InvariantCulture);
     }
 
     // AoWResultsWin.pas:235
-    public void DrawStrength(PlayerId player, in Rect R, in LockedSurface surface)
+    public void DrawStrength(PlayerId player, in Rect graphRectangle, in LockedSurface surface)
     {
         List<int> values = [];
         StrategicMap strategicMap = UI.Engine.StrategicMap;
@@ -302,7 +302,7 @@ public sealed partial class ResultsWindow(UIContext ui) : UIModule(ui)
         }
 
         Player? playerLocal = strategicMap.Players.GetPlayers(player);
-        DrawGraph(UI.Graphics.EndScene[playerLocal.PlayerRace + 13], values, turns: _maxTurns, maximum: _maxStrength, R, surface);
+        DrawGraph(UI.Graphics.EndScene[playerLocal.PlayerRace + 13], values, turns: _maxTurns, maximum: _maxStrength, graphRectangle, surface);
         KeyMaximumLabel.Text = _maxStrength.ToString(CultureInfo.InvariantCulture);
     }
 
@@ -442,17 +442,17 @@ public sealed partial class ResultsWindow(UIContext ui) : UIModule(ui)
         CheckBox component = sender;
         if (slot < Players.Count)
         {
-            Rect r = new(component.WinLeft + ResultsPanel.AbsoluteLeft + 1, component.WinTop + ResultsPanel.AbsoluteTop + 1, component.WinLeft + component.WinWidth + ResultsPanel.AbsoluteLeft - 1, component.WinTop + component.WinHeight + ResultsPanel.AbsoluteTop - 1);
+            Rect faceRectangle = new(component.WinLeft + ResultsPanel.AbsoluteLeft + 1, component.WinTop + ResultsPanel.AbsoluteTop + 1, component.WinLeft + component.WinWidth + ResultsPanel.AbsoluteLeft - 1, component.WinTop + component.WinHeight + ResultsPanel.AbsoluteTop - 1);
             byte player = Players[slot];
             if (UI.Engine.StrategicMap.Players.GetPlayers(player).GetFace() is not null)
             {
-                byte player2 = Players[slot];
+                byte playerNumberForFace = Players[slot];
                 // The face that the test found is the face of the leader.
-                UI.Engine.StrategicMap.Players.GetPlayers(player2).Leader!.ShowFace(r, lockedSurface: surface);
+                UI.Engine.StrategicMap.Players.GetPlayers(playerNumberForFace).Leader!.ShowFace(faceRectangle, lockedSurface: surface);
             }
 
-            byte player3 = Players[slot];
-            Player? playerPlayerRace = UI.Engine.StrategicMap.Players.GetPlayers(player3);
+            byte playerNumberForShield = Players[slot];
+            Player? playerPlayerRace = UI.Engine.StrategicMap.Players.GetPlayers(playerNumberForShield);
             ImageDraw.Required(UI.Graphics.RelationWindow, index: playerPlayerRace.PlayerRace + 16).ShowClipped(component.WinLeft + ResultsPanel.AbsoluteLeft, component.WinTop + ResultsPanel.AbsoluteTop, lockedSurface: surface);
         }
     }
@@ -499,158 +499,158 @@ public sealed partial class ResultsWindow(UIContext ui) : UIModule(ui)
         _ = fGameOverEvent.Release();
     }
 
-    private static void DrawImageLine(LibraryImage image, int x1, int y1, int x2, int y2, int spacing, in LockedSurface lockedSurface)
+    private static void DrawImageLine(LibraryImage image, int startX, int startY, int endX, int endY, int spacing, in LockedSurface lockedSurface)
     {
         int number = 0;
-        int i;
-        int j;
-        if (x1 > x2)
+        int currentX;
+        int currentY;
+        if (startX > endX)
         {
-            i = x2;
-            x2 = x1;
-            x1 = i;
-            j = y2;
-            y2 = y1;
-            y1 = j;
+            currentX = endX;
+            endX = startX;
+            startX = currentX;
+            currentY = endY;
+            endY = startY;
+            startY = currentY;
         }
         else
         {
-            i = x1;
-            j = y1;
+            currentX = startX;
+            currentY = startY;
         }
-        int number2;
-        int number3;
-        int number4;
-        int number7;
-        int number6;
-        if (y1 <= y2)
+        int deltaX;
+        int deltaY;
+        int decisionStep;
+        int twiceDeltaY;
+        int lineError;
+        if (startY <= endY)
         {
-            number2 = x2 - x1;
-            number3 = y2 - y1;
-            if (number3 >= number2)
+            deltaX = endX - startX;
+            deltaY = endY - startY;
+            if (deltaY >= deltaX)
             {
-                number4 = (number2 - number3) * 2;
-                int number5 = number2 * 2;
-                number6 = number5 - number3;
-                for (; j != y2; j++)
+                decisionStep = (deltaX - deltaY) * 2;
+                int twiceDeltaX = deltaX * 2;
+                lineError = twiceDeltaX - deltaY;
+                for (; currentY != endY; currentY++)
                 {
                     if (number == 0)
                     {
-                        image.Show(i, j, in lockedSurface);
+                        image.Show(currentX, currentY, in lockedSurface);
                         number = spacing;
                     }
                     else
                     {
                         number--;
                     }
-                    if (number6 >= 0)
+                    if (lineError >= 0)
                     {
-                        number6 += number4;
-                        i++;
+                        lineError += decisionStep;
+                        currentX++;
                     }
                     else
                     {
-                        number6 += number5;
+                        lineError += twiceDeltaX;
                     }
                 }
                 if (number == 0)
                 {
-                    image.Show(i, j, in lockedSurface);
+                    image.Show(currentX, currentY, in lockedSurface);
                 }
                 return;
             }
-            number4 = (number3 - number2) * 2;
-            number7 = number3 * 2;
-            number6 = number7 - number2;
-            for (; i != x2; i++)
+            decisionStep = (deltaY - deltaX) * 2;
+            twiceDeltaY = deltaY * 2;
+            lineError = twiceDeltaY - deltaX;
+            for (; currentX != endX; currentX++)
             {
                 if (number == 0)
                 {
-                    image.Show(i, j, in lockedSurface);
+                    image.Show(currentX, currentY, in lockedSurface);
                     number = spacing;
                 }
                 else
                 {
                     number--;
                 }
-                if (number6 >= 0)
+                if (lineError >= 0)
                 {
-                    number6 += number4;
-                    j++;
+                    lineError += decisionStep;
+                    currentY++;
                 }
                 else
                 {
-                    number6 += number7;
+                    lineError += twiceDeltaY;
                 }
             }
             if (number == 0)
             {
-                image.Show(i, j, in lockedSurface);
+                image.Show(currentX, currentY, in lockedSurface);
             }
             return;
         }
-        number2 = x2 - x1;
-        number3 = y1 - y2;
-        if (number3 >= number2)
+        deltaX = endX - startX;
+        deltaY = startY - endY;
+        if (deltaY >= deltaX)
         {
-            number4 = (number2 - number3) * 2;
-            int number5 = number2 * 2;
-            number6 = number5 - number3;
-            while (j != y2)
+            decisionStep = (deltaX - deltaY) * 2;
+            int twiceDeltaX = deltaX * 2;
+            lineError = twiceDeltaX - deltaY;
+            while (currentY != endY)
             {
                 if (number == 0)
                 {
-                    image.Show(i, j, in lockedSurface);
+                    image.Show(currentX, currentY, in lockedSurface);
                     number = spacing;
                 }
                 else
                 {
                     number--;
                 }
-                if (number6 >= 0)
+                if (lineError >= 0)
                 {
-                    number6 += number4;
-                    i++;
+                    lineError += decisionStep;
+                    currentX++;
                 }
                 else
                 {
-                    number6 += number5;
+                    lineError += twiceDeltaX;
                 }
-                j--;
+                currentY--;
             }
             if (number == 0)
             {
-                image.Show(i, j, in lockedSurface);
+                image.Show(currentX, currentY, in lockedSurface);
             }
             return;
         }
-        number4 = (number3 - number2) * 2;
-        number7 = number3 * 2;
-        number6 = number7 - number2;
-        for (; i != x2; i++)
+        decisionStep = (deltaY - deltaX) * 2;
+        twiceDeltaY = deltaY * 2;
+        lineError = twiceDeltaY - deltaX;
+        for (; currentX != endX; currentX++)
         {
             if (number == 0)
             {
-                image.Show(i, j, in lockedSurface);
+                image.Show(currentX, currentY, in lockedSurface);
                 number = spacing;
             }
             else
             {
                 number--;
             }
-            if (number6 >= 0)
+            if (lineError >= 0)
             {
-                number6 += number4;
-                j--;
+                lineError += decisionStep;
+                currentY--;
             }
             else
             {
-                number6 += number7;
+                lineError += twiceDeltaY;
             }
         }
         if (number == 0)
         {
-            image.Show(i, j, in lockedSurface);
+            image.Show(currentX, currentY, in lockedSurface);
         }
     }
 }

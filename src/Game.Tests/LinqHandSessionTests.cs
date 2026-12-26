@@ -1,7 +1,6 @@
 using Aow.Engine.Nodes;
 using Aow.Game.AI.Groups;
 using Aow.Game.Combat;
-using Aow.Game.Draw.Images;
 using Aow.Game.Magic.Abilities;
 using Aow.Game.Session;
 using Aow.Game.Units;
@@ -35,7 +34,6 @@ public sealed class LinqHandSessionTests
     public void SetupSettingsKeepTheFirstMatchAndThrowOnANullSlot()
     {
         SetupSettings empty = new(null) { Holder = EngineFixture.Engine };
-        Assert.Equal(-1, empty.IndexOfPlayer(PlayerId.Player4));
         Assert.Equal(-1, empty.IndexOfRemoteId(9));
         Assert.Equal(-1, empty.IndexOfRace(4));
 
@@ -52,26 +50,12 @@ public sealed class LinqHandSessionTests
             Race = 4,
             Behavior = new SetupPlayerBehavior(PlayerType: 0, Flags: 9),
         };
-        Assert.Equal(0, settings.IndexOfPlayer(PlayerId.Player4));
         Assert.Equal(0, settings.IndexOfRemoteId(9));
         Assert.Equal(0, settings.IndexOfRace(4));
         Assert.Same(first, settings.GetSettings(0));
         _ = settings.AddChild(null);
-        _ = Assert.Throws<NullReferenceException>(() => settings.IndexOfPlayer(PlayerId.Player3));
         _ = Assert.Throws<NullReferenceException>(() => settings.IndexOfRemoteId(8));
         _ = Assert.Throws<NullReferenceException>(() => settings.IndexOfRace(3));
-    }
-
-    [Fact]
-    public void RaceListCountsEnabledRacesAndSkipsANullSlot()
-    {
-        RaceList races = new(null) { Holder = EngineFixture.Engine };
-        Assert.Equal(0, races.GetEnabledRaces());
-        _ = races.AddChild(null);
-        _ = new Race(races) { Enabled = false };
-        _ = new Race(races) { Enabled = true };
-        _ = new Race(races) { Enabled = true };
-        Assert.Equal(2, races.GetEnabledRaces());
     }
 
     [Fact]
@@ -84,18 +68,6 @@ public sealed class LinqHandSessionTests
         Assert.Equal(-1, races.GetRandomRace());
         _ = new Race(races) { Enabled = true, RaceIndex = 7 };
         Assert.Equal(7, races.GetRandomRace());
-    }
-
-    [Fact]
-    public void FaceListReturnsTheLastUnlinkedImageAndSkipsANullSlot()
-    {
-        FaceResourceList faces = new(null!) { Holder = EngineFixture.Engine };
-        Assert.Equal(-1, faces.IndexOfFaceImage(null!));
-        _ = new FaceResource(faces);
-        _ = faces.AddChild(null);
-        _ = new FaceResource(faces);
-        Assert.Equal(2, faces.IndexOfFaceImage(null!));
-        Assert.Equal(-1, faces.IndexOfFaceImage(new LibraryImage(null)));
     }
 
     [Fact]
@@ -265,12 +237,11 @@ public sealed class LinqHandSessionTests
     }
 
     [Fact]
-    public void ArmyGroupSearchReturnsTheLastMatchAndAnEmptyArmyStaysAtEight()
+    public void ArmyBehaviorSearchReturnsTheLastMatchAndAnEmptyArmyStaysAtEight()
     {
         Army army = new(null) { Holder = EngineFixture.Engine };
         Assert.Equal(8, army.MaxSize());
         Assert.Equal(-1, army.Units.IndexOfBehavior(GroupBehavior.Fortify));
-        Assert.Equal(-1, army.Units.IndexOfGroupId(7));
         _ = new Troop(army) { Holder = EngineFixture.Engine };
         Assert.Equal(8, army.MaxSize());
         FortifyAIGroup first = new(null) { Holder = EngineFixture.Engine, GroupId = 7 };
@@ -278,9 +249,7 @@ public sealed class LinqHandSessionTests
         _ = new Troop(army) { Holder = EngineFixture.Engine, Group = first };
         _ = new Troop(army) { Holder = EngineFixture.Engine, Group = second };
         Assert.Equal(2, army.Units.IndexOfBehavior(GroupBehavior.Fortify));
-        Assert.Equal(2, army.Units.IndexOfGroupId(7));
         Assert.Equal(-1, army.Units.IndexOfBehavior(GroupBehavior.Scout));
-        Assert.Equal(-1, army.Units.IndexOfGroupId(8));
     }
 
     [Fact]

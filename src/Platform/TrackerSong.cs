@@ -66,10 +66,10 @@ public sealed unsafe class TrackerSong : IDisposable
         {
             int code = 0;
             nint message = 0;
-            nint result;
+            nint module;
             fixed (byte* data = bytes)
             {
-                result = Create(data, size: (nuint)bytes.Length, s_log, logUser: 0, error: s_errorHandler, errorUser: 0, code: &code, message: &message, controls: 0);
+                module = Create(data, size: (nuint)bytes.Length, s_log, logUser: 0, error: s_errorHandler, errorUser: 0, code: &code, message: &message, controls: 0);
             }
 
             string? detail = message == 0 ? null : Marshal.PtrToStringUTF8(message);
@@ -78,12 +78,12 @@ public sealed unsafe class TrackerSong : IDisposable
                 FreeString(message);
             }
 
-            if (result == 0)
+            if (module == 0)
             {
                 throw new InvalidDataException($"libopenmpt failed to load the song ({code}): {detail}");
             }
 
-            TrackerSong song = new(result);
+            TrackerSong song = new(module);
             song.SetLoop(loop);
             LastError = null;
             return song;

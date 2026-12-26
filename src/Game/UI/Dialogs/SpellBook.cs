@@ -254,41 +254,41 @@ public sealed partial class SpellBook(UIContext ui) : UIModule(ui)
                     _spells.Clear();
                     UI.Engine.StrategicMap.Players.GetPlayers(UI.Engine.StrategicMap.SeatedPlayer).MagicControl.ListSpells(_spells, spellTypes: _spellType.ToFlag());
                     _spells.SortOnLevel();
-                    string spellType3 = UI.Engine.TranslateResourceString(GameTables.SpellTypeTexts[(int)_spellType]);
-                    string format2 = AbilityRules.Format(UI.Engine.TranslateResourceString(s_castSpellFormat), arguments: [spellType3]);
-                    LeftHeaderLabel.Text = format2;
-                    string spellType4 = UI.Engine.TranslateResourceString(GameTables.SpellTypeTexts[(int)_spellType]);
-                    string format3 = AbilityRules.Format(UI.Engine.TranslateResourceString(s_castSpellFormat), arguments: [spellType4]);
-                    RightHeaderLabel.Text = format3;
+                    string strategicLeftSpellTypeText = UI.Engine.TranslateResourceString(GameTables.SpellTypeTexts[(int)_spellType]);
+                    string strategicLeftHeader = AbilityRules.Format(UI.Engine.TranslateResourceString(s_castSpellFormat), arguments: [strategicLeftSpellTypeText]);
+                    LeftHeaderLabel.Text = strategicLeftHeader;
+                    string strategicRightSpellTypeText = UI.Engine.TranslateResourceString(GameTables.SpellTypeTexts[(int)_spellType]);
+                    string strategicRightHeader = AbilityRules.Format(UI.Engine.TranslateResourceString(s_castSpellFormat), arguments: [strategicRightSpellTypeText]);
+                    RightHeaderLabel.Text = strategicRightHeader;
                     break;
                 case 1:
                     _spells.Clear();
                     UI.Engine.StrategicMap.Players.GetPlayers(UI.Engine.CombatMap.SeatedPlayer).MagicControl.ListSpells(_spells, spellTypes: _spellType.ToFlag());
                     _spells.SortOnLevel();
-                    string spellType5 = UI.Engine.TranslateResourceString(GameTables.SpellTypeTexts[(int)_spellType]);
-                    string format4 = AbilityRules.Format(UI.Engine.TranslateResourceString(s_castSpellFormat), arguments: [spellType5]);
-                    LeftHeaderLabel.Text = format4;
-                    string spellType6 = UI.Engine.TranslateResourceString(GameTables.SpellTypeTexts[(int)_spellType]);
-                    string format5 = AbilityRules.Format(UI.Engine.TranslateResourceString(s_castSpellFormat), arguments: [spellType6]);
-                    RightHeaderLabel.Text = format5;
+                    string combatLeftSpellTypeText = UI.Engine.TranslateResourceString(GameTables.SpellTypeTexts[(int)_spellType]);
+                    string combatLeftHeader = AbilityRules.Format(UI.Engine.TranslateResourceString(s_castSpellFormat), arguments: [combatLeftSpellTypeText]);
+                    LeftHeaderLabel.Text = combatLeftHeader;
+                    string combatRightSpellTypeText = UI.Engine.TranslateResourceString(GameTables.SpellTypeTexts[(int)_spellType]);
+                    string combatRightHeader = AbilityRules.Format(UI.Engine.TranslateResourceString(s_castSpellFormat), arguments: [combatRightSpellTypeText]);
+                    RightHeaderLabel.Text = combatRightHeader;
                     break;
                 default:
                     break;
             }
 
-            for (int i = _spells.GetCount() - 1; i >= 0; i--)
+            for (int spellIndex = _spells.GetCount() - 1; spellIndex >= 0; spellIndex--)
             {
                 // The list has no empty slot below its count.
-                bool condition = _spells[i]!.SpellId.Value >= 100;
+                bool condition = _spells[spellIndex]!.SpellId.Value >= 100;
                 if (condition)
                 {
-                    Spell spell = _spells[i]!;
+                    Spell spell = _spells[spellIndex]!;
                     condition = TacticalTables.SpellTypes[spell.SpellId.Value] == BattleEffectType.None;
                 }
 
                 if (condition)
                 {
-                    _spells.Delete(i);
+                    _spells.Delete(spellIndex);
                 }
             }
 
@@ -332,14 +332,14 @@ public sealed partial class SpellBook(UIContext ui) : UIModule(ui)
     {
         if (ValidateHero())
         {
-            sbyte player2 = Mode == 1 ? (sbyte)PlayerIdExtensions.ToOriginal(UI.Engine.CombatMap.SeatedPlayer) : (sbyte)PlayerIdExtensions.ToOriginal(UI.Engine.StrategicMap.SeatedPlayer);
+            sbyte playerNumber = Mode == 1 ? (sbyte)PlayerIdExtensions.ToOriginal(UI.Engine.CombatMap.SeatedPlayer) : (sbyte)PlayerIdExtensions.ToOriginal(UI.Engine.StrategicMap.SeatedPlayer);
 
             // Every player above the independents has a leader, and a leader that fell stays with his player.
-            Leader leader = UI.Engine.StrategicMap.Players.GetPlayers(player2).Leader!;
-            for (int i = 0; i <= 6; i++)
+            Leader leader = UI.Engine.StrategicMap.Players.GetPlayers(playerNumber).Leader!;
+            for (int sphereIndex = 0; sphereIndex <= 6; sphereIndex++)
             {
                 // The loop runs over the seven buttons, so the last arm is index 6.
-                Button button = i switch
+                Button button = sphereIndex switch
                 {
                     0 => Sphere1Button,
                     1 => Sphere2Button,
@@ -349,10 +349,10 @@ public sealed partial class SpellBook(UIContext ui) : UIModule(ui)
                     5 => Sphere6Button,
                     _ => Sphere7Button,
                 };
-                if (i < leader.SphereCount)
+                if (sphereIndex < leader.SphereCount)
                 {
                     button.Visible = true;
-                    switch ((int)leader.GetSpheres(i) & 0b0111_1111)
+                    switch ((int)leader.GetSpheres(sphereIndex) & 0b0111_1111)
                     {
                         case 1:
                             button.ImageLibraryIndexDown = 28;
@@ -396,7 +396,7 @@ public sealed partial class SpellBook(UIContext ui) : UIModule(ui)
             }
 
             NameLabel.Text = Hero.HeroName;
-            Player? player = UI.Engine.StrategicMap.Players.GetPlayers(player2);
+            Player? player = UI.Engine.StrategicMap.Players.GetPlayers(playerNumber);
             string manaPool = UI.Engine.TranslateResourceString(s_manaPoolText);
             ManaPoolLabel.Text = $"{manaPool}: {player.MagicControl.Mana.ToString(CultureInfo.InvariantCulture)}";
             int castingPoints = Hero.GetCastingPoints();
@@ -404,7 +404,7 @@ public sealed partial class SpellBook(UIContext ui) : UIModule(ui)
             int castingPointsMax = Hero.GetCastingPointsMax();
             CastingPointsLabel.Text = $"{castingPointsText}: {castingPoints.ToString(CultureInfo.InvariantCulture)}/{castingPointsMax.ToString(CultureInfo.InvariantCulture)}";
             ResearchManaPoolLabel.Text = ManaPoolLabel.Text;
-            int netPowerToResearch = UI.Engine.StrategicMap.Players.GetPlayers(player2).MagicControl.GetNetPowerToResearch();
+            int netPowerToResearch = UI.Engine.StrategicMap.Players.GetPlayers(playerNumber).MagicControl.GetNetPowerToResearch();
             string researchPoints = UI.Engine.TranslateResourceString(s_researchPointsText);
             ResearchPointsLabel.Text = $"{researchPoints}: {netPowerToResearch.ToString(CultureInfo.InvariantCulture)}";
             Spell? spell;
@@ -415,7 +415,7 @@ public sealed partial class SpellBook(UIContext ui) : UIModule(ui)
                 SpellBookLabel.Visible = false;
                 ResearchBookLabel.Visible = true;
                 CastingPage.Visible = false;
-                PlayerMagicControl control = UI.Engine.StrategicMap.Players.GetPlayers(player2).MagicControl;
+                PlayerMagicControl control = UI.Engine.StrategicMap.Players.GetPlayers(playerNumber).MagicControl;
                 if (control.ResearchSpellId is not null)
                 {
                     ResearchPanel.Visible = true;
@@ -516,8 +516,8 @@ public sealed partial class SpellBook(UIContext ui) : UIModule(ui)
                         else
                         {
                             CastingButton.Visible = false;
-                            string formatTurnsLeftString2 = DurationText.FormatTurnsLeftString(UI.Engine, turns: Hero.CastingTurnsLeft());
-                            CastingStatusLabel.Text = $"({formatTurnsLeftString2})";
+                            string turnsLeftText = DurationText.FormatTurnsLeftString(UI.Engine, turns: Hero.CastingTurnsLeft());
+                            CastingStatusLabel.Text = $"({turnsLeftText})";
                         }
                     }
                     else
@@ -733,9 +733,9 @@ public sealed partial class SpellBook(UIContext ui) : UIModule(ui)
     }
 
     // AoWSpellBook.pas:421
-    public void UnitChanged(Troop U)
+    public void UnitChanged(Troop unit)
     {
-        if (Book.Visible && (U is null || (Mode is 0 or 1 && U == Hero)))
+        if (Book.Visible && (unit is null || (Mode is 0 or 1 && unit == Hero)))
         {
             UpdateSpellPages();
             UpdateInfoPages();
@@ -1107,9 +1107,9 @@ public sealed partial class SpellBook(UIContext ui) : UIModule(ui)
     // AoWSpellBook.pas:315
     public void FaceDraw(Image sender, LockedSurface lockedSurface)
     {
-        Rect r = new(LeftInfoPage.AbsoluteLeft + sender.WinLeft, LeftInfoPage.AbsoluteTop + sender.WinTop, LeftInfoPage.AbsoluteLeft + sender.WinLeft + sender.WinWidth, LeftInfoPage.AbsoluteTop + sender.WinTop + sender.WinHeight);
+        Rect faceRectangle = new(LeftInfoPage.AbsoluteLeft + sender.WinLeft, LeftInfoPage.AbsoluteTop + sender.WinTop, LeftInfoPage.AbsoluteLeft + sender.WinLeft + sender.WinWidth, LeftInfoPage.AbsoluteTop + sender.WinTop + sender.WinHeight);
 
-        HeroOrNull?.GetFace()?.ShowStretched(r, lockedSurface);
+        HeroOrNull?.GetFace()?.ShowStretched(faceRectangle, lockedSurface);
     }
 
     // AoWSpellBook.pas:325

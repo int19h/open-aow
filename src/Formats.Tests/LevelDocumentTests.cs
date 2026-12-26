@@ -132,7 +132,7 @@ public sealed class LevelDocumentTests
         Assert.Equal("Hex:10 Terrain:10000 Road:1", Cell(level, x: 2, y: 0));
         Assert.Equal("Hex:10 MountainMapObject:7 MountainMapObject:7 Road:1", Cell(level, x: 1, y: 1));
         Assert.Equal("", Cell(level, x: 2, y: 1));
-        Assert.Equal([0x1001 | 0x6000, 1, 0, 0, 0, 0x800], from y in Enumerable.Range(0, count: 2) from x in Enumerable.Range(0, count: 3) select Flags(level, x, y));
+        Assert.Equal([0b1_0000_0000_0001 | 0b110_0000_0000_0000, 1, 0, 0, 0, 0x800], from y in Enumerable.Range(0, count: 2) from x in Enumerable.Range(0, count: 3) select Flags(level, x, y));
         Assert.Equal(Level.ReplaceLineEndings("\n"), Text(Write(level)));
     }
 
@@ -158,8 +158,8 @@ public sealed class LevelDocumentTests
     [Fact]
     public void AnUnknownNumberIsAKind()
     {
-        const string Text = """{"Width":1,"Height":1,"Ground":{"Legend":{"H7f":{"$class":"Hex","ResourceId":-1953719669}},"Rows":["H7f"]}}""";
-        ObjectNode level = Read(Parse(Text));
+        const string text = """{"Width":1,"Height":1,"Ground":{"Legend":{"H7f":{"$class":"Hex","ResourceId":-1953719669}},"Rows":["H7f"]}}""";
+        ObjectNode level = Read(Parse(text));
         Assert.Equal("Hex:-1953719669", Cell(level, x: 0, y: 0));
         string written = JsonWriter.ToMinimalText(Write(level));
         Assert.Equal("Hex:-1953719669", Cell(Read(Parse(written)), x: 0, y: 0));
@@ -237,7 +237,7 @@ public sealed class LevelDocumentTests
     public void TheCodesOfALayerDiffer()
     {
         // 5, 5 + 36 * 36 and 5 + 36 * 36 * 36 end in the same two digits, and the first and the last in the same three.
-        string[] kinds = [.. new[] { 5, 1301, 46_661, 7 }.Select(static (number, i) => $$"""  "k{{i}}": {"$class": "Hex", "ResourceId": {{number}}}""")];
+        string[] kinds = [.. new[] { 5, 1_301, 46_661, 7 }.Select(static (number, index) => $$"""  "k{{index}}": {"$class": "Hex", "ResourceId": {{number}}}""")];
         string text = $$$"""{"Width":4,"Height":1,"Ground":{"Legend":{ {{{string.Join(',', value: kinds)}}} },"Rows":["k0 k1 k2 k3"]}}""";
         JsonObject ground = (JsonObject)Write(Read(Parse(text)))["Ground"]!;
         Assert.Equal(["H0005", "H07", "H105", "H1005"], ((JsonObject)ground["Legend"]!).Members.Select(static kind => kind.Name));
@@ -275,14 +275,14 @@ public sealed class LevelDocumentTests
     [Fact]
     public void AMarkThatTheObjectsDoNotGiveIsResidue()
     {
-        const string Marks = """{"Width":3,"Height":1,"Viewed":["#.."],"Things":[{"$class":"Mine","At":[0,0]}],"$original":{"Fields":{"MoveMarks":["01z"]}}}""";
-        ObjectNode level = Read(Parse(Marks));
+        const string documentText = """{"Width":3,"Height":1,"Viewed":["#.."],"Things":[{"$class":"Mine","At":[0,0]}],"$original":{"Fields":{"MoveMarks":["01z"]}}}""";
+        ObjectNode level = Read(Parse(documentText));
         Assert.Equal([0x1000, 0x2000, 0], Enumerable.Range(0, count: 3).Select(x => Flags(level, x, y: 0)));
         Assert.NotNull(((GridNode)level.Find("Fields")!).Fields[2].Find("FieldFlags"));
-        Assert.Equal(Marks, JsonWriter.ToMinimalText(Write(level)));
+        Assert.Equal(documentText, JsonWriter.ToMinimalText(Write(level)));
 
         // The document without the residue loads with the marks of its objects.
-        JsonObject document = Parse(Marks);
+        JsonObject document = Parse(documentText);
         Assert.True(document.Remove("$original"));
         Assert.Equal([0x7000, 0, 0], Enumerable.Range(0, count: 3).Select(x => Flags(Read(document), x, y: 0)));
     }
@@ -307,11 +307,11 @@ public sealed class LevelDocumentTests
     [Fact]
     public void ALevelWithoutLayersListsItsCells()
     {
-        const string Text = """{"Width":2,"Height":1,"Explored":{"Player[2]":[".#"]},"Cells":[[[{"$class":"Hex","ResourceId":3},{"$class":"CityWall","ResourceId":9}],[]]],"$original":{"Fields":{"MoveMarks":["0."]}}}""";
-        ObjectNode level = Read(Parse(Text), className: "CombatMapLevel");
+        const string text = """{"Width":2,"Height":1,"Explored":{"Player[2]":[".#"]},"Cells":[[[{"$class":"Hex","ResourceId":3},{"$class":"CityWall","ResourceId":9}],[]]],"$original":{"Fields":{"MoveMarks":["0."]}}}""";
+        ObjectNode level = Read(Parse(text), className: "CombatMapLevel");
         Assert.Equal("Hex:3 CityWall:9", Cell(level, x: 0, y: 0));
         Assert.Equal((0, 2), (Flags(level, x: 0, y: 0), Flags(level, x: 1, y: 0)));
-        Assert.Equal(Text, JsonWriter.ToMinimalText(Write(level, className: "CombatMapLevel")));
+        Assert.Equal(text, JsonWriter.ToMinimalText(Write(level, className: "CombatMapLevel")));
     }
 
     // The levels of a map.
@@ -357,11 +357,11 @@ public sealed class LevelDocumentTests
             .Add(Parse("""{"name":"Cloud","parent":"MapObject","id":900002,"engines":["game"],"layer":"Sky","moveMarks":{"marks":["MoveOn"],"hexes":[0]},"properties":[]}"""))
             .Add(Parse("""{"name":"SkyLevel","parent":"MapLevel","id":900003,"engines":["game"],"layers":["Ground","Cover","Roads","Sky"],"properties":[]}"""));
         FormatSchema schema = FormatSchema.Load(JsonWriter.ToUtf8(root), file: "mod.json");
-        const string Text = """{"Width":2,"Height":1,"Ground":{"Legend":{"L05":{"$class":"LavaHex","ResourceId":5}},"Rows":["L05 L05"]},"Sky":{"Legend":{"C02":{"$class":"Cloud","ResourceId":2}},"Rows":[".   C02"]}}""";
-        ObjectNode level = Read(Parse(Text), className: "SkyLevel", schema);
+        const string text = """{"Width":2,"Height":1,"Ground":{"Legend":{"L05":{"$class":"LavaHex","ResourceId":5}},"Rows":["L05 L05"]},"Sky":{"Legend":{"C02":{"$class":"Cloud","ResourceId":2}},"Rows":[".   C02"]}}""";
+        ObjectNode level = Read(Parse(text), className: "SkyLevel", schema);
         Assert.Equal("LavaHex:5 Cloud:2", Cell(level, x: 1, y: 0));
         Assert.Equal("02", Marks(level));
-        Assert.Equal(Text, JsonWriter.ToMinimalText(Write(level, className: "SkyLevel", schema)));
+        Assert.Equal(text, JsonWriter.ToMinimalText(Write(level, className: "SkyLevel", schema)));
     }
 
     /// <summary>
@@ -430,13 +430,13 @@ public sealed class LevelDocumentTests
         ];
         JsonObject root = Parse(Encoding.UTF8.GetString(SchemaText()));
         JsonArray classes = (JsonArray)root["classes"]!;
-        for (int i = 0; i < kinds.Length; i++)
+        for (int index = 0; index < kinds.Length; index++)
         {
-            _ = classes.Add(Parse($$"""{"name":"{{kinds[i].Name}}","parent":"AbstractHexagon","id":{{900_001 + i}},"engines":["game"],"properties":[]}"""));
+            _ = classes.Add(Parse($$"""{"name":"{{kinds[index].Name}}","parent":"AbstractHexagon","id":{{900_001 + index}},"engines":["game"],"properties":[]}"""));
         }
 
         FormatSchema schema = FormatSchema.Load(JsonWriter.ToUtf8(root), file: "mod.json");
-        string things = string.Join(",", values: kinds.Select(static (kind, i) => $$"""{"$class":"{{kind.Name}}","At":[{{i}},0],"ResourceId":5}"""));
+        string things = string.Join(",", values: kinds.Select(static (kind, index) => $$"""{"$class":"{{kind.Name}}","At":[{{index}},0],"ResourceId":5}"""));
         ObjectNode level = Read(Parse($$"""{"Width":{{kinds.Length}},"Height":1,"Things":[{{things}}]}"""), className: "MapLevel", schema);
         JsonObject written = Write(level, className: "MapLevel", schema);
         JsonObject legend = (JsonObject)((JsonObject)written["Ground"]!)["Legend"]!;

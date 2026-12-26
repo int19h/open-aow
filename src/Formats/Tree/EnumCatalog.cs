@@ -70,6 +70,12 @@ public static class EnumCatalog
 
     public static EnumTypeInfo? Find(string typeName)
     {
+        EnumTypeInfo? found = FindRegistered(typeName);
+        return found is not null || !UnitAssembly.EnsureLoaded() ? found : FindRegistered(typeName);
+    }
+
+    private static EnumTypeInfo? FindRegistered(string typeName)
+    {
         lock (s_gate)
         {
             EnumTypeInfo? found = Lookup(typeName);

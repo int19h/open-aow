@@ -26,12 +26,12 @@ public static class SafeOutput
     /// <summary>The full path with every symbolic link along it resolved.</summary>
     public static string Resolve(string path) => PhysicalFileSystem.Canonical(path, followFinalLink: true);
 
-    public static bool SamePath(string a, string b) => Compare(Resolve(a), right: Resolve(b), whole: true);
+    public static bool SamePath(string left, string right) => Compare(Resolve(left), right: Resolve(right), whole: true);
 
     private static string Fold(string path) => PhysicalFileSystem.FormC(path);
 
     /// <summary>Whether one directory tree contains the other.</summary>
-    public static bool Overlaps(string a, string b) => Compare(Resolve(a), right: Resolve(b), whole: false);
+    public static bool Overlaps(string left, string right) => Compare(Resolve(left), right: Resolve(right), whole: false);
 
     private static bool Compare(string left, string right, bool whole)
     {
@@ -50,12 +50,12 @@ public static class SafeOutput
         int count = whole ? leftParts.Length : Math.Min(leftParts.Length, rightParts.Length);
         int leftUnlisted = FirstUnlisted(left, parts: leftParts);
         int rightUnlisted = FirstUnlisted(right, parts: rightParts);
-        for (int i = 0; i < count; i++)
+        for (int partIndex = 0; partIndex < count; partIndex++)
         {
-            StringComparison comparison = i >= leftUnlisted || i >= rightUnlisted
+            StringComparison comparison = partIndex >= leftUnlisted || partIndex >= rightUnlisted
                 ? StringComparison.OrdinalIgnoreCase
                 : StringComparison.Ordinal;
-            if (!string.Equals(Fold(leftParts[i]), Fold(rightParts[i]), comparisonType: comparison))
+            if (!string.Equals(Fold(leftParts[partIndex]), Fold(rightParts[partIndex]), comparisonType: comparison))
             {
                 return false;
             }
@@ -75,14 +75,14 @@ public static class SafeOutput
     private static int FirstUnlisted(string resolved, string[] parts)
     {
         string current = Path.GetPathRoot(resolved) ?? "";
-        for (int i = 0; i < parts.Length; i++)
+        for (int unlistedIndex = 0; unlistedIndex < parts.Length; unlistedIndex++)
         {
-            if (!ListingHolds(current, part: parts[i]))
+            if (!ListingHolds(current, part: parts[unlistedIndex]))
             {
-                return i;
+                return unlistedIndex;
             }
 
-            current = Path.Combine(current, parts[i]);
+            current = Path.Combine(current, parts[unlistedIndex]);
         }
 
         return parts.Length;

@@ -10,7 +10,7 @@ public struct Ptr<T> : IEquatable<Ptr<T>>, IPointerBox
     public T[]? Array { get; init; }
     public int Index { get; private set; }
 
-    private PointerElement<T>? view;
+    private PointerElement<T>? _view;
 
     private object? Storage { readonly get => field ?? Array; init; }
     private int StorageBytes { readonly get => Array is null ? field : checked(Array.Length * Unsafe.SizeOf<T>()); init; }
@@ -18,8 +18,8 @@ public struct Ptr<T> : IEquatable<Ptr<T>>, IPointerBox
     public int ByteIndex { readonly get => field + (Index * Unsafe.SizeOf<T>()); private init; }
     public readonly ref T Value => ref this[0];
 
-    private readonly ref T RawReference(int index) => ref view is null
-        ? ref Unsafe.Add(ref MemoryMarshal.GetArrayDataReference(Array!), elementOffset: Index + index) : ref view(Index + index);
+    private readonly ref T RawReference(int index) => ref _view is null
+        ? ref Unsafe.Add(ref MemoryMarshal.GetArrayDataReference(Array!), elementOffset: Index + index) : ref _view(Index + index);
 
     public readonly ref T this[int index]
     {
@@ -81,14 +81,14 @@ public struct Ptr<T> : IEquatable<Ptr<T>>, IPointerBox
         // so reading through a chain of reinterpretations costs one step.
         Array root = (Array)Storage!;
         int start = ByteIndex + offset;
-        return new Ptr<U> { Storage = root, StorageBytes = StorageBytes, ByteIndex = start, view = View<U>(root, start) };
+        return new Ptr<U> { Storage = root, StorageBytes = StorageBytes, ByteIndex = start, _view = View<U>(root, start) };
     }
 
     private static PointerElement<U> View<U>(Array root, int start)
         => index => ref Unsafe.As<byte, U>(ref Unsafe.Add(ref MemoryMarshal.GetArrayDataReference(root), elementOffset: start + (index * Unsafe.SizeOf<U>())));
 
     // The state a view captures, for the tests that pin that views never nest.
-    internal readonly object? ViewState => view?.Target;
+    internal readonly object? ViewState => _view?.Target;
 
     public static Ptr<T> To(T[] array, int index) => new() { Array = array, Index = index };
 

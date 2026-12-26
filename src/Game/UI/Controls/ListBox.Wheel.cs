@@ -5,13 +5,13 @@ namespace Aow.Game.UI.Controls;
 
 public partial class ListBox
 {
-    public override bool ContainsPoint(int X, int Y) => WindowOrNull is not null && PointInside(X, Y, Window.AbsoluteLeft + WinLeft, Window.AbsoluteTop + WinTop, WinWidth - _scrollWidth, WinHeight);
+    public override bool ContainsPoint(int x, int y) => WindowOrNull is not null && PointInside(x, y, Window.AbsoluteLeft + WinLeft, Window.AbsoluteTop + WinTop, WinWidth - _scrollWidth, WinHeight);
 
     // A linked bar with room to move scrolls even when it is hidden, so shared columns stay together.
     // A bar with no room, or no bar when every item fits, leaves the wheel for the parent.
-    public override bool CheckMouseWheel(int steps, ShiftStates shift, int X, int Y)
+    public override bool CheckMouseWheel(int steps, ShiftStates shift, int x, int y)
     {
-        if (steps == 0 || !ContainsPoint(X, Y))
+        if (steps == 0 || !ContainsPoint(x, y))
         {
             return false;
         }
@@ -59,8 +59,8 @@ public partial class ListBox
         return true;
     }
 
-    public override int WheelStepHeight(int X, int Y)
-        => !ContainsPoint(X, Y) ? 0
+    public override int WheelStepHeight(int x, int y)
+        => !ContainsPoint(x, y) ? 0
             : (WheelScrollBar ?? _verticalScrollBar) is { } bar ? (bar.HasWheelRange() ? ItemHeight * bar.SmallChange : 0)
             : _items.Count > VisibleRows ? ItemHeight : 0;
 }

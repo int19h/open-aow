@@ -1,8 +1,6 @@
 // Translated from SummonSpells.pas.
 using Aow.Engine.Nodes;
 
-using Aow.Game.Commands;
-
 using Aow.Game.Magic.Abilities;
 
 namespace Aow.Game.Magic.Spells;
@@ -16,13 +14,10 @@ public class SummonBlackSpider : SummonSpell
         BaseManaCost = 5;
         SpellLevel = 1;
         MagicSphere = MagicSphere.Death;
-        UnitIndices.Items.Add(222);
+        UnitIndices.Items.Add(GetUnitReference("BlackSpider"));
         CastDuration = 5;
         AIBasePriority = 200;
     }
-
-    // SummonSpells.pas:470
-    public override void SetupSummonSpellTokenEvent(SummonSpellTokenEvent tokenEvent) => base.SetupSummonSpellTokenEvent(tokenEvent);
 
     private static readonly string s_summonBlackSpiderText = "Summon Black Spider";
 }

@@ -52,20 +52,20 @@ internal static partial class GogInstaller
 
         List<GameArchiveFile> files = [];
         HashSet<string> names = [with(StringComparer.OrdinalIgnoreCase)];
-        for (int i = 0; i < entries.Count; i++)
+        for (int entryIndex = 0; entryIndex < entries.Count; entryIndex++)
         {
-            if (NamedFile().Match(entries[i].BeforeInstall) is not { Success: true } named)
+            if (NamedFile().Match(entries[entryIndex].BeforeInstall) is not { Success: true } named)
             {
                 continue;
             }
 
             int partCount = int.Parse(named.Groups["parts"].ValueSpan, provider: CultureInfo.InvariantCulture);
-            if (partCount < 1 || partCount > entries.Count - i)
+            if (partCount < 1 || partCount > entries.Count - entryIndex)
             {
                 throw new InvalidDataException("A file of the installer has a wrong number of parts.");
             }
 
-            Part[] parts = [.. entries.GetRange(i, count: partCount).Select(entry => ReadPart(entry, locations: stored, dataOffset))];
+            Part[] parts = [.. entries.GetRange(entryIndex, count: partCount).Select(entry => ReadPart(entry, locations: stored, dataOffset))];
             // A Pascal string writes an apostrophe twice.
             string name = named.Groups["name"].Value.Replace("''", newValue: "'").Replace('\\', newChar: '/');
             // An installer with several languages has a file once for each. The first one is English.
@@ -74,7 +74,7 @@ internal static partial class GogInstaller
                 files.Add(new GameArchiveFile(name, length: parts.Sum(part => part.Length), copyTo: target => Copy(installer, parts, target)));
             }
 
-            i += partCount - 1;
+            entryIndex += partCount - 1;
         }
 
         return files;
@@ -107,13 +107,13 @@ internal static partial class GogInstaller
     // Inno Setup writes every kind of entry one after the other, so the import walks over the kinds before the files.
     private static (List<FileEntry> Entries, int LocationCount) ReadEntries(InnoSetupBlock header)
     {
-        const int HeaderTextCount = 32;
-        header.SkipTexts(HeaderTextCount);
+        const int headerTextCount = 32;
+        header.SkipTexts(headerTextCount);
         int languageCount = header.Count(), messageCount = header.Count(), permissionCount = header.Count();
         int typeCount = header.Count(), componentCount = header.Count(), taskCount = header.Count(), directoryCount = header.Count();
         int fileCount = header.Count(), locationCount = header.Count();
-        const int LaterKindCount = 7;
-        header.Skip(LaterKindCount * sizeof(int));
+        const int laterKindCount = 7;
+        header.Skip(laterKindCount * sizeof(int));
         header.Skip(UnusedHeaderLength);
 
         Skip(languageCount, texts: 10, fixedLength: 21);

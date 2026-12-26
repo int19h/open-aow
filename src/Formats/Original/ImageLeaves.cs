@@ -195,9 +195,9 @@ internal sealed partial class StringsWithValuesCodec
         context.CheckValues(count, offset: after, path: frame.Path);
 
         int[] ids = new int[count];
-        for (int i = 0; i < count; i++)
+        for (int index = 0; index < count; index++)
         {
-            ids[i] = context.Int32(after + (4 * i));
+            ids[index] = context.Int32(after + (4 * index));
         }
 
         return LinesWithValuesNode.FromText(text, objects: ids);
@@ -213,9 +213,9 @@ internal sealed partial class DataCodec
             throw context.Fail(Codes.Type, message: $"{frame.Property?.Name ?? "The value"} is lowercase hexadecimal bytes.", at: null, frame.Path);
         }
 
-        if (Size is int n && node.Data.Length != n)
+        if (Size is int byteCount && node.Data.Length != byteCount)
         {
-            throw context.Fail(Codes.Range, message: $"{frame.Property?.Name ?? "The value"} holds exactly {n} bytes.", at: null, frame.Path, value: Text(node.Data.Length), constraint: $"{n} bytes");
+            throw context.Fail(Codes.Range, message: $"{frame.Property?.Name ?? "The value"} holds exactly {byteCount} bytes.", at: null, frame.Path, value: Text(node.Data.Length), constraint: $"{byteCount} bytes");
         }
 
         if (node.Data.Length > context.Limits.DecompressedBytes)
@@ -229,9 +229,9 @@ internal sealed partial class DataCodec
     internal override TreeValue ReadImage(DecodeContext context, int start, int end, ImageFrame frame)
     {
         int length = end - start;
-        if (Size is int n && length != n)
+        if (Size is int byteCount && length != byteCount)
         {
-            throw Mismatch(context, start, frame.Path, message: $"A record of {n} bytes is stored in {length} bytes.");
+            throw Mismatch(context, start, frame.Path, message: $"A record of {byteCount} bytes is stored in {length} bytes.");
         }
 
         if (length > context.Limits.DecompressedBytes)
@@ -304,19 +304,19 @@ internal sealed partial class FixedArrayCodec
             throw context.Fail(Codes.Range, message: $"{name} holds at most {Count} values. Export does not truncate.", at: null, frame.Path, value: Text(node.Items.Count), constraint: $"{Count} values");
         }
 
-        for (int i = 0; i < Count; i++)
+        for (int index = 0; index < Count; index++)
         {
-            if (i >= node.Items.Count)
+            if (index >= node.Items.Count)
             {
                 IntegerBytes.Write(data, value: 0, Width);
                 continue;
             }
-            if (node.Items[i] is not IntegerNode integer || integer.Width != Width || integer.Signed != Signed)
+            if (node.Items[index] is not IntegerNode integer || integer.Width != Width || integer.Signed != Signed)
             {
-                throw context.Fail(Codes.Type, message: $"{name} is an integer.", at: null, path: frame.Path.Item(i));
+                throw context.Fail(Codes.Type, message: $"{name} is an integer.", at: null, path: frame.Path.Item(index));
             }
 
-            long stored = OriginalWidth.Require(context, frame.Property, path: frame.Path.Item(i), value: integer.Value, Width, Signed);
+            long stored = OriginalWidth.Require(context, frame.Property, path: frame.Path.Item(index), value: integer.Value, Width, Signed);
             IntegerBytes.Write(data, value: stored, Width);
         }
     }
@@ -331,9 +331,9 @@ internal sealed partial class FixedArrayCodec
 
         context.CheckItems(Count, offset: start, frame.Path);
         ListNode node = new();
-        for (int i = 0; i < Count; i++)
+        for (int index = 0; index < Count; index++)
         {
-            node.Items.Add(new IntegerNode(Width, Signed, value: IntegerBytes.Read(context.Data.AsSpan(start + (i * Width), length: Width), Width, Signed)));
+            node.Items.Add(new IntegerNode(Width, Signed, value: IntegerBytes.Read(context.Data.AsSpan(start + (index * Width), length: Width), Width, Signed)));
         }
 
         return node;

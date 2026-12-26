@@ -575,7 +575,9 @@ public sealed class FiveSiteTroopDisposalTests
             using (WithRecordingListener(assertFailures))
             {
                 using AIMoveTargetSelector searchSelector = new(null) { Holder = EngineFixture.Engine };
-                searchSelector.SetupTransport(deserted, resetSettings: true);
+                searchSelector.Reset();
+                searchSelector.SetTransporter(deserted);
+                searchSelector.MovePointsMax = 0;
                 searchSelector.MovePointsMin = 10;
                 searchSelector.SourceLocation = new MapCoordinate(2, 2, 0);
                 AITargetInfo targetInfo = searchSelector.TargetInfo;
@@ -659,8 +661,9 @@ public sealed class FiveSiteTroopDisposalTests
     [Fact]
     public void MoveTargetSelectorClearsRetiredTransporterAtStateGuardsAndDisposeReturns()
     {
-        // Package 3 fold: a retired transporter disposes once at the state 10 guard, the state 12
-        // guard, and ProcessBufferedTransportTargets. A second Dispose returns without a second notice.
+        // Package 3 fold: a retired transporter disposes once at the PrepareTransportSearch guard, the
+        // CollectTransportTargets guard, and ProcessBufferedTransportTargets. A second Dispose returns
+        // without a second notice.
         using DisposalWorld world = new();
         (Army army, Unit state10Unit) = world.PlaceUnitArmy(x: 2, y: 2, player: PlayerId.Player1);
         Unit state12Unit = world.AddUnitToArmy(army, player: PlayerId.Player1);
@@ -720,7 +723,7 @@ public sealed class FiveSiteTroopDisposalTests
 
             state12Selector = new AIMoveTargetSelector(null) { Holder = EngineFixture.Engine };
             state12Selector.SetTransporter(state12Unit);
-            SetMoveTargetSelectorState(state12Selector, state: 12);
+            state12Selector.BeginCollectTransportTargets();
             Assert.True(state12Unit.RemoveAbility(AbilityId.Summoned));
             Assert.True(state12Unit.IsRetired);
             Assert.False(state12Unit.IsDisposed);
@@ -896,10 +899,6 @@ public sealed class FiveSiteTroopDisposalTests
 
         _ = Assert.Throws<InvalidOperationException>(() => list.AddUnit(unit));
         Assert.Equal(0, list.Count);
-
-        _ = Assert.Throws<ArgumentOutOfRangeException>(() => list.SetUnit(-1, troop: unit));
-        _ = Assert.Throws<InvalidOperationException>(() => list.SetUnit(0, troop: unit));
-        Assert.Null(list.GetChild(0));
 
         // Barred inherited slot operations throw through both UnitUserList and ObservableNode.
         ObservableNode baseView = list;
@@ -1223,7 +1222,7 @@ public sealed class FiveSiteTroopDisposalTests
     public void CombatPredictorReadersPruneDisposedTroopsBeforeListingRequiredAndUselessUnits()
     {
         // Package 3 fold 2: a disposed cached troop is removed at reader entry.
-        // ListRequiredUnits and ListUselessUnits never pass it to AddUnit, and they do not
+        // ListRequiredUnits never passes it to AddUnit, and it does not
         // report a timing-gate break for a slot that was already gone.
         using DisposalWorld world = new();
         (Army attackerArmy, Unit summoned) = world.PlaceUnitArmy(x: 1, y: 1, player: PlayerId.Player1);
@@ -1244,7 +1243,6 @@ public sealed class FiveSiteTroopDisposalTests
         using UnitUserList required = new(null) { Holder = EngineFixture.Engine };
         using UnitUserList optional = new(null) { Holder = EngineFixture.Engine };
         using UnitUserList useless = new(null) { Holder = EngineFixture.Engine };
-        using UnitList uselessList = new(null) { Holder = EngineFixture.Engine };
 
         List<string> assertFailures = [];
         using (WithRecordingListener(assertFailures))
@@ -1253,7 +1251,6 @@ public sealed class FiveSiteTroopDisposalTests
             _ = predictor.Execute();
             _ = predictor.GetEfficiency();
             predictor.ListRequiredUnits(required, optional, useless, superiority: 100);
-            predictor.ListUselessUnits(uselessList);
         }
 
         Assert.Empty(assertFailures);
@@ -1261,7 +1258,6 @@ public sealed class FiveSiteTroopDisposalTests
         Assert.Equal(-1, required.IndexOf(summoned));
         Assert.Equal(-1, optional.IndexOf(summoned));
         Assert.Equal(-1, useless.IndexOf(summoned));
-        Assert.Equal(-1, uselessList.IndexOf(summoned));
 
         Assert.True(
             required.IndexOf(keeper) != -1
@@ -1271,46 +1267,7 @@ public sealed class FiveSiteTroopDisposalTests
         required.Clear();
         optional.Clear();
         useless.Clear();
-        if (uselessList.IndexOf(keeper) != -1)
-        {
-            _ = attackerArmy.AddUnit(keeper);
-        }
-
-        uselessList.Clear();
         Assert.Empty(InvariantChecks.Check(world.Invariants));
-    }
-
-    [Fact]
-    public void UnitUserListSetUnitWithSameTroopReturnsEarlyWithoutDisposingRetiredTroop()
-    {
-        // Fold 2 R6: writing the same troop into a UnitUserList slot that already holds it returns
-        // early without dropping its holder pin, disposing a retired troop, or firing a spurious change.
-        using DisposalWorld world = new();
-        (_, Unit counted) = world.PlaceUnitArmy(x: 1, y: 1, player: PlayerId.Player1);
-        (_, Unit retiring) = world.PlaceUnitArmy(x: 2, y: 2, player: PlayerId.Player1);
-
-        using UnitUserList list = new(null) { Holder = EngineFixture.Engine };
-        Assert.True(list.AddUnit(counted));
-        Assert.True(list.AddUnit(retiring));
-
-        int changeCount = 0;
-        list.CollectionChanged += (_, _) => changeCount += 1;
-
-        list.SetUnit(0, troop: counted);
-        Assert.Equal(0, changeCount);
-
-        retiring.Retire();
-        Assert.True(retiring.IsRetired);
-        Assert.False(retiring.IsDisposed);
-
-        list.SetUnit(1, troop: retiring);
-        Assert.False(retiring.IsDisposed);
-        Assert.Same(retiring, list[1]);
-        Assert.Equal(0, changeCount);
-
-        list.Clear();
-        Assert.True(retiring.IsDisposed);
-        Assert.False(counted.IsDisposed);
     }
 
     [Fact]
@@ -2789,43 +2746,26 @@ public sealed class FiveSiteTroopDisposalTests
     }
 
     [Fact]
-    public void UnitUserListClearAndSetUnitHandleReentrantWritesFromUnitDestroyedCallback()
+    public void UnitUserListClearHandlesReentrantWritesFromUnitDestroyedCallback()
     {
-        // Finding 4: when a UnitDestroyed handler writes to the UnitUserList during Clear or SetUnit,
-        // Clear drains the newly added troop with balanced pins and SetUnit drops the callback-placed
-        // troop cleanly before writing the incoming troop.
+        // Finding 4: when a UnitDestroyed handler writes to the UnitUserList during Clear,
+        // Clear drains the newly added troop with balanced pins.
         using DisposalWorld world = new();
         (_, Unit clearedRetiree) = world.PlaceUnitArmy(x: 1, y: 1, player: PlayerId.Player1);
         (_, Unit addedByClearCallback) = world.PlaceUnitArmy(x: 2, y: 1, player: PlayerId.Player1);
-        (_, Unit replacedRetiree) = world.PlaceUnitArmy(x: 1, y: 2, player: PlayerId.Player1);
-        (_, Unit placedBySetUnitCallback) = world.PlaceUnitArmy(x: 2, y: 2, player: PlayerId.Player1);
-        (_, Unit incomingReplacement) = world.PlaceUnitArmy(x: 3, y: 2, player: PlayerId.Player1);
 
         using UnitUserList clearList = new(null) { Holder = EngineFixture.Engine };
         Assert.True(clearList.AddUnit(clearedRetiree));
         clearedRetiree.Retire();
         Assert.False(clearedRetiree.IsDisposed);
 
-        using UnitUserList setUnitList = new(null) { Holder = EngineFixture.Engine };
-        Assert.True(setUnitList.AddUnit(replacedRetiree));
-        replacedRetiree.Retire();
-        Assert.False(replacedRetiree.IsDisposed);
-
         bool clearCallbackRan = false;
-        bool setUnitCallbackRan = false;
         void OnUnitDestroyed(object? sender, TroopEventArgs e)
         {
             if (ReferenceEquals(e.Troop, clearedRetiree))
             {
                 clearCallbackRan = true;
                 _ = clearList.AddUnit(addedByClearCallback);
-            }
-            else if (ReferenceEquals(e.Troop, replacedRetiree))
-            {
-                setUnitCallbackRan = true;
-                // SetUnit transfers a caller reference (Unit.PAS:2287), so take a ref before placing.
-                _ = placedBySetUnitCallback.AddRef();
-                setUnitList.SetUnit(0, troop: placedBySetUnitCallback);
             }
         }
 
@@ -2837,28 +2777,14 @@ public sealed class FiveSiteTroopDisposalTests
             Assert.True(clearedRetiree.IsDisposed);
             Assert.Equal(0, clearList.Count);
             Assert.False(addedByClearCallback.IsDisposed);
-
-            _ = incomingReplacement.AddRef();
-            setUnitList.SetUnit(0, troop: incomingReplacement);
-            Assert.True(setUnitCallbackRan);
-            Assert.True(replacedRetiree.IsDisposed);
-            Assert.Equal(1, setUnitList.Count);
-            Assert.Same(incomingReplacement, setUnitList[0]);
-            Assert.False(placedBySetUnitCallback.IsDisposed);
         }
         finally
         {
             world.Map.UnitDestroyed -= OnUnitDestroyed;
         }
 
-        // Neither callback-touched troop leaked a holder pin: retiring each disposes it immediately.
         addedByClearCallback.Retire();
         Assert.True(addedByClearCallback.IsDisposed);
-        placedBySetUnitCallback.Retire();
-        Assert.True(placedBySetUnitCallback.IsDisposed);
-
-        setUnitList.Clear();
-        Assert.False(incomingReplacement.IsDisposed);
         Assert.Empty(InvariantChecks.Check(world.Invariants));
     }
 
@@ -4900,26 +4826,6 @@ public sealed class FiveSiteTroopDisposalTests
     }
 
     [Fact]
-    public void ArmyDeleteUnitTransfersALiveTroop()
-    {
-        // Package 5. DeleteUnit only detaches. The troop stays in play and joins another army.
-        using DisposalWorld world = new();
-        (Army source, Unit unit) = world.PlaceUnitArmy(x: 1, y: 1, player: PlayerId.Player1);
-        (Army destination, _) = world.PlaceUnitArmy(x: 2, y: 2, player: PlayerId.Player1);
-
-        Assert.True(source.DeleteUnit(unit));
-
-        Assert.Null(unit.Owner);
-        Assert.False(unit.IsRetired);
-        Assert.False(unit.IsDisposed);
-        Assert.True(destination.AddUnit(unit));
-        Assert.Same(destination, unit.Owner);
-        Assert.False(unit.IsRetired);
-        Assert.False(unit.IsDisposed);
-        Assert.Empty(InvariantChecks.Check(world.Invariants));
-    }
-
-    [Fact]
     public void TwoBattleUnitsRetireAnOwnerlessTroopWhenTheLastLetsGo()
     {
         // Package 5. Two battle units hold one ownerless troop. The first to let go leaves it in play.
@@ -5144,7 +5050,7 @@ public sealed class FiveSiteTroopDisposalTests
         world.Map.UnitDestroyed += OnUnitDestroyed;
         SummonSpellTokenEvent spell = new(null) { Holder = EngineFixture.Engine };
         spell.Initialize(SpellId.DispelMagic, playerIndex: PlayerId.Player2, sourceId: caster.UnitId, mana: 0);
-        spell.UnitIndices.Items.Add(0);
+        spell.UnitIndices.Items.Add(new UnitReference(EngineFixture.Engine.GamePack.UnitResources.GetUnitResource(0)));
         try
         {
             _ = spell.Process(caster, executeCount: 0);
@@ -5200,7 +5106,7 @@ public sealed class FiveSiteTroopDisposalTests
         world.Map.UnitDestroyed += OnUnitDestroyed;
         SummonSpellTokenEvent spell = new(null) { Holder = EngineFixture.Engine };
         spell.Initialize(SpellId.DispelMagic, playerIndex: PlayerId.Player2, sourceId: caster.UnitId, mana: 0);
-        spell.UnitIndices.Items.Add(0);
+        spell.UnitIndices.Items.Add(new UnitReference(EngineFixture.Engine.GamePack.UnitResources.GetUnitResource(0)));
         try
         {
             _ = spell.Process(caster, executeCount: 0);
@@ -6546,15 +6452,6 @@ public sealed class FiveSiteTroopDisposalTests
             bindingAttr: BindingFlags.Instance | BindingFlags.NonPublic);
         Assert.NotNull(field);
         return Convert.ToInt32(field.GetValue(action), provider: System.Globalization.CultureInfo.InvariantCulture);
-    }
-
-    private static void SetMoveTargetSelectorState(AIMoveTargetSelector selector, int state)
-    {
-        FieldInfo? stateField = typeof(AIMoveTargetSelector).GetField(
-            "_state",
-            bindingAttr: BindingFlags.Instance | BindingFlags.NonPublic);
-        Assert.NotNull(stateField);
-        stateField.SetValue(selector, value: state);
     }
 
     private static CombatUnit? FindCombatUnit(Battle battle, Troop troop)

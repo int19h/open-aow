@@ -204,23 +204,23 @@ internal sealed class LevelReader
     {
         JsonArray things = value as JsonArray ?? throw site.Mismatch("Things is a list of objects.", at: value);
         CheckCount(things, site);
-        for (int i = 0; i < things.Items.Count; i++)
+        for (int index = 0; index < things.Items.Count; index++)
         {
-            DocumentSite at = site.At(site.Path.Item(i), element: false);
-            JsonObject thing = things.Items[i] as JsonObject ?? throw at.Mismatch("A thing is an object.", at: things.Items[i]);
+            DocumentSite at = site.At(site.Path.Item(index), element: false);
+            JsonObject thing = things.Items[index] as JsonObject ?? throw at.Mismatch("A thing is an object.", at: things.Items[index]);
             JsonValue place = thing[LevelDocument.Place] ?? throw at.Fail(Codes.MissingMember, message: $"A thing needs {LevelDocument.Place}.", at: thing);
-            if (place is not JsonArray { Items: [JsonInteger x, JsonInteger y] })
+            if (place is not JsonArray { Items: [JsonInteger placeX, JsonInteger placeY] })
             {
                 throw at.ForName(LevelDocument.Place).Mismatch("The place of a thing is [x, y].", at: place);
             }
 
-            if (x.Value < 0 || x.Value >= _width || y.Value < 0 || y.Value >= _height)
+            if (placeX.Value < 0 || placeX.Value >= _width || placeY.Value < 0 || placeY.Value >= _height)
             {
                 throw at.ForName(LevelDocument.Place).Fail(Codes.Range, message: "The place of a thing is outside the level.", at: place, value: JsonWriter.ToMinimalText(place),
                     constraint: string.Create(CultureInfo.InvariantCulture, handler: $"a cell of a level of {_width} by {_height}"));
             }
 
-            AddSprite(thing, x: (int)x.Value, y: (int)y.Value, at.Path, keyName: LevelDocument.Place);
+            AddSprite(thing, x: (int)placeX.Value, y: (int)placeY.Value, at.Path, keyName: LevelDocument.Place);
         }
     }
 
@@ -241,9 +241,9 @@ internal sealed class LevelReader
                 DocumentSite at = rowSite.At(rowSite.Path.Item(x), element: false);
                 JsonArray cell = row.Items[x] as JsonArray ?? throw at.Mismatch("A cell is the list of its objects.", at: row.Items[x]);
                 CheckCount(cell, site: at);
-                for (int i = 0; i < cell.Items.Count; i++)
+                for (int spriteIndex = 0; spriteIndex < cell.Items.Count; spriteIndex++)
                 {
-                    AddSprite(cell.Items[i], x, y, path: at.Path.Item(i), keyName: null);
+                    AddSprite(cell.Items[spriteIndex], x, y, path: at.Path.Item(spriteIndex), keyName: null);
                 }
             }
         }
@@ -268,15 +268,15 @@ internal sealed class LevelReader
     private void ReadMarks()
     {
         CellMarks marks = new(_classes, _width, _height);
-        for (int i = 0; i < _flags.Length; i++)
+        for (int cellIndex = 0; cellIndex < _flags.Length; cellIndex++)
         {
-            int y = Math.DivRem(i, _width, result: out int x);
+            int y = Math.DivRem(cellIndex, _width, result: out int x);
             foreach (PlainObject?[] layer in _layers)
             {
-                layer[i]?.AddTo(marks, x, y);
+                layer[cellIndex]?.AddTo(marks, x, y);
             }
 
-            foreach (TreeValue thing in _things[i] ?? [])
+            foreach (TreeValue thing in _things[cellIndex] ?? [])
             {
                 marks.Add(thing, x, y);
             }
@@ -291,20 +291,20 @@ internal sealed class LevelReader
             picture = lines.Length == _height && Array.TrueForAll(lines, line => line.Value.Length == _width) ? lines : null;
         }
 
-        for (int i = 0; i < _flags.Length; i++)
+        for (int cellIndex = 0; cellIndex < _flags.Length; cellIndex++)
         {
-            int y = Math.DivRem(i, _width, result: out int x);
+            int y = Math.DivRem(cellIndex, _width, result: out int x);
             char mark = picture?[y].Value[x] ?? CellPicture.Nothing;
-            _isStoredZero[i] = mark == LevelDocument.StoredZero;
+            _isStoredZero[cellIndex] = mark == LevelDocument.StoredZero;
             int stored = mark switch
             {
-                CellPicture.Nothing => marks[i],
+                CellPicture.Nothing => marks[cellIndex],
                 >= '0' and <= '7' => mark - '0',
                 LevelDocument.StoredZero => 0,
                 _ => throw site.ForName(LevelDocument.Marks).Fail(Codes.Legend, message: string.Create(CultureInfo.InvariantCulture, handler: $"The mark of cell [{x}, {y}] is \"{mark}\"."),
                     at: CellPicture.At(picture![y], offset: x), value: mark.ToString(), constraint: $"{CellPicture.Nothing}, 0 to 7 or {LevelDocument.StoredZero}"),
             };
-            _flags[i] |= stored << MoveMarks.Shift;
+            _flags[cellIndex] |= stored << MoveMarks.Shift;
         }
     }
 
@@ -313,25 +313,25 @@ internal sealed class LevelReader
         IntegerCodec codec = (IntegerCodec)_fieldClass.PropertyByName(LevelDocument.Flags)!.Codec;
         Dictionary<int, IntegerNode> numbers = [];
         ObjectNode[] fields = new ObjectNode[_flags.Length];
-        for (int i = 0; i < fields.Length; i++)
+        for (int index = 0; index < fields.Length; index++)
         {
             ObjectNode field = new(className: null, slot: null);
-            if (Sprites(i) is { } sprites)
+            if (Sprites(index) is { } sprites)
             {
                 field.Add(LevelDocument.Sprites, sprites);
             }
 
-            if (_flags[i] != 0 || _isStoredZero[i])
+            if (_flags[index] != 0 || _isStoredZero[index])
             {
-                if (!numbers.TryGetValue(_flags[i], out IntegerNode? number))
+                if (!numbers.TryGetValue(_flags[index], out IntegerNode? number))
                 {
-                    numbers.Add(_flags[i], number = codec.Node(_flags[i]));
+                    numbers.Add(_flags[index], number = codec.Node(_flags[index]));
                 }
 
                 field.Add(LevelDocument.Flags, number);
             }
 
-            fields[i] = field;
+            fields[index] = field;
         }
 
         return fields;

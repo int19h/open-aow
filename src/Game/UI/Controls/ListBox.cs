@@ -236,14 +236,14 @@ public partial class ListBox : Control
         {
             if (Valid && Visible)
             {
-                RaisePreDraw(surfDesc: lockedSurface);
+                RaisePreDraw(lockedSurface: lockedSurface);
 
                 base.Font.Color = Color;
                 Rect oldClip = lockedSurface.ClipRectangle;
-                int l;
-                int w;
-                int t;
-                int h;
+                int x;
+                int interiorWidth;
+                int y;
+                int interiorHeight;
                 switch (_textOnly)
                 {
                     case 0:
@@ -253,42 +253,42 @@ public partial class ListBox : Control
                         LibraryImage topEdge = ImageDraw.Required(_imageLibraryFrame, index: _imageLibraryIndexFrame + 1);
                         LibraryImage bottomEdge = ImageDraw.Required(_imageLibraryFrame, index: _imageLibraryIndexFrame + 6);
                         LibraryImage leftEdge = ImageDraw.Required(_imageLibraryFrame, index: _imageLibraryIndexFrame + 3);
-                        SizedRectangle rectangle2 = new(Window.AbsoluteLeft + WinLeft + leftEdge.Width, Window.AbsoluteTop + WinTop + topEdge.Height, WinWidth - leftEdge.Width - _scrollWidth, WinHeight - topEdge.Height - bottomEdge.Height);
-                        _imageLibraryTextureNormal!.DrawTiled(_imageLibraryIndexTNormal, area: rectangle2, ref lockedSurface);
-                        l = Window.AbsoluteLeft + WinLeft + leftEdge.Width;
-                        t = Window.AbsoluteTop + WinTop + topEdge.Height;
-                        h = WinHeight - topEdge.Height - bottomEdge.Height;
-                        w = WinWidth - leftEdge.Width - _scrollWidth;
+                        SizedRectangle interiorRectangle = new(Window.AbsoluteLeft + WinLeft + leftEdge.Width, Window.AbsoluteTop + WinTop + topEdge.Height, WinWidth - leftEdge.Width - _scrollWidth, WinHeight - topEdge.Height - bottomEdge.Height);
+                        _imageLibraryTextureNormal!.DrawTiled(_imageLibraryIndexTNormal, area: interiorRectangle, ref lockedSurface);
+                        x = Window.AbsoluteLeft + WinLeft + leftEdge.Width;
+                        y = Window.AbsoluteTop + WinTop + topEdge.Height;
+                        interiorHeight = WinHeight - topEdge.Height - bottomEdge.Height;
+                        interiorWidth = WinWidth - leftEdge.Width - _scrollWidth;
                         break;
                     default:
-                        l = Window.AbsoluteLeft + WinLeft;
-                        t = Window.AbsoluteTop + WinTop;
-                        h = WinHeight;
-                        w = WinWidth - _scrollWidth;
+                        x = Window.AbsoluteLeft + WinLeft;
+                        y = Window.AbsoluteTop + WinTop;
+                        interiorHeight = WinHeight;
+                        interiorWidth = WinWidth - _scrollWidth;
                         break;
                 }
 
-                if (l + w < oldClip.Right)
+                if (x + interiorWidth < oldClip.Right)
                 {
                     Rect clipRectangle = lockedSurface.ClipRectangle;
-                    clipRectangle.Right = l + w;
+                    clipRectangle.Right = x + interiorWidth;
                     lockedSurface.ClipRectangle = clipRectangle;
                 }
 
-                if (t + h < oldClip.Bottom)
+                if (y + interiorHeight < oldClip.Bottom)
                 {
-                    Rect clipRectangle2 = lockedSurface.ClipRectangle;
-                    clipRectangle2.Bottom = t + h;
-                    lockedSurface.ClipRectangle = clipRectangle2;
+                    Rect bottomClipRectangle = lockedSurface.ClipRectangle;
+                    bottomClipRectangle.Bottom = y + interiorHeight;
+                    lockedSurface.ClipRectangle = bottomClipRectangle;
                 }
 
-                for (int i = 0, last = VisibleRows; i <= last; i++)
+                for (int rowIndex = 0, last = VisibleRows; rowIndex <= last; rowIndex++)
                 {
                     int count = _items.Count;
-                    if (FirstShownItem + i < count)
+                    if (FirstShownItem + rowIndex < count)
                     {
-                        _drawItem = FirstShownItem + i;
-                        _drawItemRectangle = new Rect(l, (ItemHeight * i) + t, l + w, ((i + 1) * ItemHeight) + t);
+                        _drawItem = FirstShownItem + rowIndex;
+                        _drawItemRectangle = new Rect(x, (ItemHeight * rowIndex) + y, x + interiorWidth, ((rowIndex + 1) * ItemHeight) + y);
                         if (_drawItemRectangle.Bottom > lockedSurface.ClipRectangle.Bottom)
                         {
                             _drawItemRectangle.Bottom = lockedSurface.ClipRectangle.Bottom;
@@ -312,12 +312,12 @@ public partial class ListBox : Control
                             }
                         }
 
-                        if (FirstShownItem + i == _selected)
+                        if (FirstShownItem + rowIndex == _selected)
                         {
                             base.Font.Color = SelectedColor;
                             if (_textOnly == 0)
                             {
-                                SizedRectangle rectangle = new(l, (ItemHeight * i) + t, w, ItemHeight);
+                                SizedRectangle rectangle = new(x, (ItemHeight * rowIndex) + y, interiorWidth, ItemHeight);
                                 _imageLibraryTextureSelected!.DrawTiled(_imageLibraryIndexTSelected, area: rectangle, ref lockedSurface);
                             }
                         }
@@ -329,21 +329,21 @@ public partial class ListBox : Control
                         switch (TextAlign)
                         {
                             case TextAlignment.Left:
-                                string item = _items[FirstShownItem + i];
-                                base.Font.SetText(BorderWidth + l, BorderHeight + t + (ItemHeight * i), text: item, lockedSurface);
+                                string item = _items[FirstShownItem + rowIndex];
+                                base.Font.SetText(BorderWidth + x, BorderHeight + y + (ItemHeight * rowIndex), text: item, lockedSurface);
                                 break;
                             case TextAlignment.Right:
-                                string item2 = _items[FirstShownItem + i];
-                                int textWidth = base.Font.GetTextWidth(item2);
-                                string item3 = _items[FirstShownItem + i];
-                                base.Font.SetText(l + w - BorderWidth - textWidth, BorderHeight + t + (ItemHeight * i), text: item3, lockedSurface);
+                                string rightItemForWidth = _items[FirstShownItem + rowIndex];
+                                int textWidth = base.Font.GetTextWidth(rightItemForWidth);
+                                string rightItemText = _items[FirstShownItem + rowIndex];
+                                base.Font.SetText(x + interiorWidth - BorderWidth - textWidth, BorderHeight + y + (ItemHeight * rowIndex), text: rightItemText, lockedSurface);
                                 break;
                             case TextAlignment.Center:
                             default:
-                                string item4 = _items[FirstShownItem + i];
-                                int fontTextWidth = base.Font.GetTextWidth(item4);
-                                string item5 = _items[FirstShownItem + i];
-                                base.Font.SetText(l + (w / 2) - (fontTextWidth / 2), BorderHeight + t + (ItemHeight * i), text: item5, lockedSurface);
+                                string centerItemForWidth = _items[FirstShownItem + rowIndex];
+                                int fontTextWidth = base.Font.GetTextWidth(centerItemForWidth);
+                                string centerItemText = _items[FirstShownItem + rowIndex];
+                                base.Font.SetText(x + (interiorWidth / 2) - (fontTextWidth / 2), BorderHeight + y + (ItemHeight * rowIndex), text: centerItemText, lockedSurface);
                                 break;
                         }
 
@@ -368,7 +368,7 @@ public partial class ListBox : Control
                 }
 
                 lockedSurface.ClipRectangle = oldClip;
-                RaiseDraw(surfDesc: lockedSurface);
+                RaiseDraw(lockedSurface: lockedSurface);
             }
         }
         catch (Exception error)
@@ -392,22 +392,22 @@ public partial class ListBox : Control
         if (!OwnerComponent!.Handled && X > Window.AbsoluteLeft + WinLeft - 1 && X < Window.AbsoluteLeft + WinLeft + WinWidth - _scrollWidth && Y > Window.AbsoluteTop + WinTop - 1 && Y < Window.AbsoluteTop + WinTop + WinHeight)
         {
             Handled = true;
-            int i;
+            int itemIndex;
             if (_textOnly == 0)
             {
                 LibraryImage topEdge = ImageDraw.Required(_imageLibraryFrame, index: _imageLibraryIndexFrame + 1);
-                i = ((Y - Window.AbsoluteTop - WinTop - topEdge.Height) / ItemHeight) + FirstShownItem;
+                itemIndex = ((Y - Window.AbsoluteTop - WinTop - topEdge.Height) / ItemHeight) + FirstShownItem;
             }
             else
             {
-                i = ((Y - Window.AbsoluteTop - WinTop) / ItemHeight) + FirstShownItem;
+                itemIndex = ((Y - Window.AbsoluteTop - WinTop) / ItemHeight) + FirstShownItem;
             }
 
-            if (_items.Count > i)
+            if (_items.Count > itemIndex)
             {
-                if (i != _selected)
+                if (itemIndex != _selected)
                 {
-                    _selected = i;
+                    _selected = itemIndex;
                     IsDrawn = false;
                     RaiseChange();
                 }
@@ -459,23 +459,23 @@ public partial class ListBox : Control
     }
 
     // AoWListBox.pas:460
-    public override void CheckMouseUp(MouseButton button, ShiftStates shift, int X, int Y)
+    public override void CheckMouseUp(MouseButton button, ShiftStates shift, int x, int y)
     {
         Handled = false;
-        if (X > Window.AbsoluteLeft + WinLeft - 1 && X < Window.AbsoluteLeft + WinLeft + WinWidth - _scrollWidth && Y > Window.AbsoluteTop + WinTop - 1 && Y < Window.AbsoluteTop + WinTop + WinHeight)
+        if (x > Window.AbsoluteLeft + WinLeft - 1 && x < Window.AbsoluteLeft + WinLeft + WinWidth - _scrollWidth && y > Window.AbsoluteTop + WinTop - 1 && y < Window.AbsoluteTop + WinTop + WinHeight)
         {
             Handled = true;
-            RaiseMouseUp(button, shift, X, Y);
+            RaiseMouseUp(button, shift, x, y);
         }
     }
 
     // AoWListBox.pas:475
     // { CheckMouseMove tracks the item under the mouse }
-    public override void CheckMouseMove(ShiftStates shift, int X, int Y)
+    public override void CheckMouseMove(ShiftStates shift, int x, int y)
     {
-        base.CheckMouseMove(shift, X, Y);
+        base.CheckMouseMove(shift, x, y);
         Handled = false;
-        if (X < Window.AbsoluteLeft + WinLeft || X > Window.AbsoluteLeft + WinLeft + WinWidth - _scrollWidth - 1 || Y < Window.AbsoluteTop + WinTop || Y > Window.AbsoluteTop + WinTop + WinHeight - 1)
+        if (x < Window.AbsoluteLeft + WinLeft || x > Window.AbsoluteLeft + WinLeft + WinWidth - _scrollWidth - 1 || y < Window.AbsoluteTop + WinTop || y > Window.AbsoluteTop + WinTop + WinHeight - 1)
         {
             HoverItem = -1;
         }
@@ -485,14 +485,14 @@ public partial class ListBox : Control
             if (_textOnly == 0)
             {
                 LibraryImage topEdge = ImageDraw.Required(_imageLibraryFrame, index: _imageLibraryIndexFrame + 1);
-                HoverItem = ((Y - Window.AbsoluteTop - WinTop - topEdge.Height) / ItemHeight) + FirstShownItem;
+                HoverItem = ((y - Window.AbsoluteTop - WinTop - topEdge.Height) / ItemHeight) + FirstShownItem;
             }
             else
             {
-                HoverItem = ((Y - Window.AbsoluteTop - WinTop) / ItemHeight) + FirstShownItem;
+                HoverItem = ((y - Window.AbsoluteTop - WinTop) / ItemHeight) + FirstShownItem;
             }
 
-            RaiseMouseMove(shift, X, Y);
+            RaiseMouseMove(shift, x, y);
         }
     }
 

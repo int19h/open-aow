@@ -30,7 +30,7 @@ public sealed class SysUtilsTests
         Assert.Equal("000000000000001", unchecked((uint)1).ToString("X15", provider: CultureInfo.InvariantCulture));
         foreach (int width in new[] { int.MinValue, -1, 0, 16, 32, int.MaxValue })
         {
-            Assert.Equal("1", IntToHex(1, digits: width));
+            Assert.Equal("1", IntegerToHex(1, digits: width));
         }
 
         Assert.Equal("80000000", unchecked((uint)int.MinValue).ToString("X1", provider: CultureInfo.InvariantCulture));
@@ -50,17 +50,17 @@ public sealed class SysUtilsTests
         // SYSUTILS.PAS:2171 and :2180 use CP1252 CharUpperBuff and CharLowerBuff.
         (int Upper, int Lower)[] pairs =
         [
-            .. Enumerable.Range(65, count: 26).Select(c => (Upper: c, Lower: c + 32))
+            .. Enumerable.Range(65, count: 26).Select(byteValue => (Upper: byteValue, Lower: byteValue + 32))
 ,
-            .. Enumerable.Range(192, count: 23).Select(c => (Upper: c, Lower: c + 32)),
-            .. Enumerable.Range(216, count: 7).Select(c => (Upper: c, Lower: c + 32)),
+            .. Enumerable.Range(192, count: 23).Select(byteValue => (Upper: byteValue, Lower: byteValue + 32)),
+            .. Enumerable.Range(216, count: 7).Select(byteValue => (Upper: byteValue, Lower: byteValue + 32)),
             .. new[] { (Upper: 138, Lower: 154), (Upper: 140, Lower: 156), (Upper: 142, Lower: 158), (Upper: 159, Lower: 255) },
         ];
-        for (int c = 0; c < 256; c++)
+        for (int byteValue = 0; byteValue < 256; byteValue++)
         {
-            int lower = pairs.Where(p => p.Upper == c).Select(p => p.Lower).DefaultIfEmpty(c).Single();
-            int upper = pairs.Where(p => p.Lower == c).Select(p => p.Upper).DefaultIfEmpty(c).Single();
-            string value = Cp1252.Text((byte)c);
+            int lower = pairs.Where(casePair => casePair.Upper == byteValue).Select(casePair => casePair.Lower).DefaultIfEmpty(byteValue).Single();
+            int upper = pairs.Where(casePair => casePair.Lower == byteValue).Select(casePair => casePair.Upper).DefaultIfEmpty(byteValue).Single();
+            string value = Cp1252.Text((byte)byteValue);
             Assert.Equal(Cp1252.Text((byte)lower), AnsiLowerCase(value));
             Assert.Equal(Cp1252.Text((byte)upper), AnsiUpperCase(value));
         }
@@ -123,8 +123,8 @@ public sealed class SysUtilsTests
 
     private sealed class FixedClock : IClock
     {
-        public DateTime Now => new(2024, 2, 29, 12, 34, 56, millisecond: 789, kind: DateTimeKind.Local);
-        public DateTime UtcNow => new(2024, 2, 29, 20, 34, 56, millisecond: 789, kind: DateTimeKind.Utc);
+        public DateTime Now => new(2_024, 2, 29, 12, 34, 56, millisecond: 789, kind: DateTimeKind.Local);
+        public DateTime UtcNow => new(2_024, 2, 29, 20, 34, 56, millisecond: 789, kind: DateTimeKind.Utc);
         public uint TickCount => uint.MaxValue;
         public double ElapsedMilliseconds => 0;
 
@@ -138,20 +138,20 @@ public sealed class SysUtilsTests
         try
         {
             Clock = new FixedClock();
-            double date = EncodeDate(2024, 2, 29), time = EncodeTime(12, 34, 56, millisecond: 789);
+            double date = EncodeDate(2_024, 2, 29), time = EncodeTime(12, 34, 56, millisecond: 789);
             DelphiRandomGenerator generator = new();
             generator.Randomize();
-            Assert.Equal(74096789, generator.Seed);
-            Assert.Equal(0, EncodeDate(1899, 12, 30));
-            Assert.Equal(-1, EncodeDate(1899, 12, 29));
-            Assert.Equal("2/29/2024 12:34:56 PM", DateTimeToStr(date + time));
+            Assert.Equal(74_096_789, generator.Seed);
+            Assert.Equal(0, EncodeDate(1_899, 12, 30));
+            Assert.Equal(-1, EncodeDate(1_899, 12, 29));
+            Assert.Equal("2/29/2024 12:34:56 PM", DateTimeToString(date + time));
             int dos = FileDate(Clock.Now);
             Assert.Equal(date + EncodeTime(12, 34, 56, millisecond: 0), FileDateToDateTime(dos));
-            _ = Assert.Throws<FormatException>(() => EncodeDate(1900, 2, 29));
+            _ = Assert.Throws<FormatException>(() => EncodeDate(1_900, 2, 29));
             _ = Assert.Throws<FormatException>(() => EncodeDate(0, 1, 1));
-            foreach ((int h, int m, int s, int milliseconds) in new[] { (-1, 0, 0, 0), (24, 0, 0, 0), (0, 60, 0, 0), (0, 0, 60, 0), (0, 0, 0, 1000) })
+            foreach ((int hour, int minute, int second, int milliseconds) in new[] { (-1, 0, 0, 0), (24, 0, 0, 0), (0, 60, 0, 0), (0, 0, 60, 0), (0, 0, 0, 1_000) })
             {
-                _ = Assert.Throws<FormatException>(() => EncodeTime(h, m, s, millisecond: milliseconds));
+                _ = Assert.Throws<FormatException>(() => EncodeTime(hour, minute, second, millisecond: milliseconds));
             }
         }
         finally
@@ -162,6 +162,6 @@ public sealed class SysUtilsTests
         Assert.InRange((DateTime.Now - system.Now).Duration(), TimeSpan.Zero, TimeSpan.FromSeconds(1));
         Assert.InRange((DateTime.UtcNow - system.UtcNow).Duration(), TimeSpan.Zero, TimeSpan.FromSeconds(1));
         uint systemTick = system.TickCount;
-        Assert.InRange(unchecked((uint)Environment.TickCount64 - systemTick), 0u, 1000u);
+        Assert.InRange(unchecked((uint)Environment.TickCount64 - systemTick), 0u, 1_000u);
     }
 }

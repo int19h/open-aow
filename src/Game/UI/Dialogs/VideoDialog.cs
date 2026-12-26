@@ -36,11 +36,11 @@ public sealed partial class VideoDialog(UIContext ui) : UIModule(ui)
 
     // AoWVideoDlg.pas:366. An explicit size clears the title mark. The pyre, the splash and the
     // start of play store a size. The title stores the mark instead, through SetTitleScene.
-    public void SetSceneSize(int W, int H)
+    public void SetSceneSize(int width, int height)
     {
         _isTitleScene = false;
-        _sceneWidth = W;
-        _sceneHeight = H;
+        _sceneWidth = width;
+        _sceneHeight = height;
         if (_fullScreen == ScreenMode.Title)
         {
             ModeChanged = true;
@@ -113,13 +113,13 @@ public sealed partial class VideoDialog(UIContext ui) : UIModule(ui)
         DisplayModesList.Items.Clear();
         string desktopWindow = UI.Engine.TranslateResourceString(s_desktopWindowText);
         _ = DisplayModesList.Items.AddObject(desktopWindow, item: IntToObject(-1));
-        for (int i = 0, last = _displayModes.Count - 1; i <= last; i++)
+        for (int modeIndex = 0, last = _displayModes.Count - 1; modeIndex <= last; modeIndex++)
         {
-            DisplayModeItem mode = _displayModes.Items[i];
+            DisplayModeItem mode = _displayModes.Items[modeIndex];
             if (mode.Width >= 640 && mode.Height >= 480)
             {
                 string fullScreen = UI.Engine.TranslateResourceString(s_fullScreenText);
-                _ = DisplayModesList.Items.AddObject($"{fullScreen}:{mode.Width.ToString(CultureInfo.InvariantCulture)}x{mode.Height.ToString(CultureInfo.InvariantCulture)}", item: IntToObject(i));
+                _ = DisplayModesList.Items.AddObject($"{fullScreen}:{mode.Width.ToString(CultureInfo.InvariantCulture)}x{mode.Height.ToString(CultureInfo.InvariantCulture)}", item: IntToObject(modeIndex));
             }
         }
 
@@ -127,9 +127,9 @@ public sealed partial class VideoDialog(UIContext ui) : UIModule(ui)
         DisplayModesList.Selected = currentMode;
         if (DisplayModesList.Selected != -1)
         {
-            string s = DisplayModesList.Items[DisplayModesList.Selected];
-            s = $"{s} ({LowerCase(UI.Engine.TranslateResourceString(s_currentText))})";
-            DisplayModesList.Items[DisplayModesList.Selected] = s;
+            string modeText = DisplayModesList.Items[DisplayModesList.Selected];
+            modeText = $"{modeText} ({LowerCase(UI.Engine.TranslateResourceString(s_currentText))})";
+            DisplayModesList.Items[DisplayModesList.Selected] = modeText;
         }
     }
 
@@ -164,14 +164,14 @@ public sealed partial class VideoDialog(UIContext ui) : UIModule(ui)
         UI.General.PlayButtonSound(0);
         if (DisplayModesList.Selected != -1)
         {
-            int i = ObjectToInt(DisplayModesList.Items.Objects[DisplayModesList.Selected]);
-            if (i != -1)
+            int modeIndex = ObjectToInt(DisplayModesList.Items.Objects[DisplayModesList.Selected]);
+            if (modeIndex != -1)
             {
-                DisplayWidth = _displayModes.Items[i].Width;
-                DisplayHeight = _displayModes.Items[i].Height;
+                DisplayWidth = _displayModes.Items[modeIndex].Width;
+                DisplayHeight = _displayModes.Items[modeIndex].Height;
                 // The chosen entry is the play scene. The original keeps the scene from the start
                 // of the game, and the swap then takes that stored size (AoWUnit.pas:448).
-                SetSceneSize(DisplayWidth, H: DisplayHeight);
+                SetSceneSize(DisplayWidth, height: DisplayHeight);
                 (int width, int height) = FitToDesktop(DisplayWidth, DisplayHeight);
                 ChangeResolution(width, height);
                 _fullScreen = ScreenMode.Game;

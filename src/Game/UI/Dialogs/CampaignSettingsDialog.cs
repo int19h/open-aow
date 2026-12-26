@@ -44,8 +44,8 @@ public sealed partial class CampaignSettingsDialog(UIContext ui) : UIModule(ui)
         object? objectValue = DifficultyLevelComboBox.Items.Objects[DifficultyLevelComboBox.Selected];
         // The world map opens this dialog, and it shows a campaign.
         UI.Engine.Campaign!.DifficultyLevel = (CampaignDifficultyLevel)ObjectToInt(objectValue);
-        object? objectValue2 = TurnModeComboBox.Items.Objects[TurnModeComboBox.Selected];
-        UI.Engine.Campaign.PlayMode = (PlayMode)ObjectToInt(objectValue2);
+        object? playModeValue = TurnModeComboBox.Items.Objects[TurnModeComboBox.Selected];
+        UI.Engine.Campaign.PlayMode = (PlayMode)ObjectToInt(playModeValue);
         Window.Visible = false;
     }
 

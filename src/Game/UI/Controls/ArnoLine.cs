@@ -58,7 +58,7 @@ public sealed class ArnoLine : Control
         {
             if (Valid && Visible)
             {
-                RaisePreDraw(surfDesc: lockedSurface);
+                RaisePreDraw(lockedSurface: lockedSurface);
 
                 Rect oldClip = lockedSurface.ClipRectangle;
                 if (WinTop > lockedSurface.ClipRectangle.Top)
@@ -70,7 +70,7 @@ public sealed class ArnoLine : Control
 
                 SizedRectangle rectangle = new(Window.AbsoluteLeft + WinLeft, Window.AbsoluteTop + WinTop, WinWidth, WinHeight);
                 _lineLibrary.DrawVerticalStrip(0, area: rectangle, ref lockedSurface);
-                RaiseDraw(surfDesc: lockedSurface);
+                RaiseDraw(lockedSurface: lockedSurface);
 
                 lockedSurface.ClipRectangle = oldClip;
             }

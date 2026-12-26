@@ -108,7 +108,18 @@ public sealed class PlayerFoldersTests : IDisposable
     public void ANewInstallHasAnEmptySaveFolder()
     {
         Prepare();
-        Assert.Equal([Path.Combine(Player, "Save")], Directory.GetFileSystemEntries(Player));
+        Assert.True(Directory.Exists(Path.Combine(Player, "Save")));
+        Assert.Empty(Directory.GetFileSystemEntries(Path.Combine(Player, "Save")));
+    }
+
+    // Issue 723. The first use of the player folder makes the three folders a turn needs.
+    [Fact]
+    public void TheFirstUseMakesTheSaveAndEmailFolders()
+    {
+        Prepare();
+        Assert.Equal(
+            [Path.Combine(Player, "EmailIn"), Path.Combine(Player, "EmailOut"), Path.Combine(Player, "Save")],
+            Directory.GetFileSystemEntries(Player).Order(StringComparer.Ordinal));
     }
 
     private void Prepare() => PlayerFolders.Prepare(playerDirectory: Player, settingsDirectory: Settings, logger: NullLogger.Instance);

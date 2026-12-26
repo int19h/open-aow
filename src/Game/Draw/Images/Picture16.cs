@@ -630,18 +630,18 @@ public partial class Picture16(CustomImageLibrary? owner) : Image16(owner), ILib
         }
     }
 
-    private static void BlitTransparent565(SurfaceView source, SurfaceView destination, int width, int height) => Blit.BlitTransparent565(source, d: destination, w: width, h: height);
+    private static void BlitTransparent565(SurfaceView source, SurfaceView destination, int width, int height) => Blit.BlitTransparent565(source, d: destination, width: width, height: height);
 
-    private static void BlitTransparent555(SurfaceView source, SurfaceView destination, int width, int height) => Blit.BlitTransparent555(source, d: destination, w: width, h: height);
+    private static void BlitTransparent555(SurfaceView source, SurfaceView destination, int width, int height) => Blit.BlitTransparent555(source, d: destination, width: width, height: height);
 
-    internal static void BlitStretched16(SurfaceView source, ReadOnlySpan<int> rowTable, ReadOnlySpan<int> columnTable, SurfaceView destination, int width, int height) => Blit.BlitStretched16(source, rows: rowTable, cols: columnTable, destination, w: width, h: height);
+    internal static void BlitStretched16(SurfaceView source, ReadOnlySpan<int> rowTable, ReadOnlySpan<int> columnTable, SurfaceView destination, int width, int height) => Blit.BlitStretched16(source, rows: rowTable, cols: columnTable, destination, width: width, height: height);
 
-    private static void BlendSurface555(SurfaceView source, SurfaceView destination, int width, int height, ReadOnlySpan<byte> table) => Blit.BlendSurface555(source, d: destination, w: width, h: height, t: table);
+    private static void BlendSurface555(SurfaceView source, SurfaceView destination, int width, int height, ReadOnlySpan<byte> table) => Blit.BlendSurface555(source, d: destination, width: width, height: height, t: table);
 
-    private static void BlendSurface565(SurfaceView source, SurfaceView destination, int width, int height, ReadOnlySpan<byte> table) => Blit.BlendSurface565(source, d: destination, w: width, h: height, t: table);
+    private static void BlendSurface565(SurfaceView source, SurfaceView destination, int width, int height, ReadOnlySpan<byte> table) => Blit.BlendSurface565(source, d: destination, width: width, height: height, t: table);
 
-    internal static void BlendStretched555(SurfaceView source, ReadOnlySpan<int> rowTable, ReadOnlySpan<int> columnTable, SurfaceView destination, int width, int height, ReadOnlySpan<byte> table) => Blit.BlendStretched555(source, rows: rowTable, cols: columnTable, destination, w: width, h: height, table);
+    internal static void BlendStretched555(SurfaceView source, ReadOnlySpan<int> rowTable, ReadOnlySpan<int> columnTable, SurfaceView destination, int width, int height, ReadOnlySpan<byte> table) => Blit.BlendStretched555(source, rows: rowTable, cols: columnTable, destination, width: width, height: height, table);
 
-    private static void BlendStretched565(SurfaceView source, ReadOnlySpan<int> rowTable, ReadOnlySpan<int> columnTable, SurfaceView destination, int width, int height, ReadOnlySpan<byte> table) => Blit.BlendStretched565(source, rows: rowTable, cols: columnTable, destination, w: width, h: height, table);
+    private static void BlendStretched565(SurfaceView source, ReadOnlySpan<int> rowTable, ReadOnlySpan<int> columnTable, SurfaceView destination, int width, int height, ReadOnlySpan<byte> table) => Blit.BlendStretched565(source, rows: rowTable, cols: columnTable, destination, width: width, height: height, table);
 
 }

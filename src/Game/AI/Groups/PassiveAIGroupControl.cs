@@ -13,9 +13,9 @@ public class PassiveAIGroupControl(CustomNode? owner) : AIGroupControl(owner)
     // MainAG.pas:199
     public override void ProcessStates()
     {
-        switch (State)
+        switch (_step)
         {
-            case 0:
+            case Step.HoldOrRelease:
                 CombinePassiveGroups();
                 MapCoordinate location = Group.GetLocation();
                 GroupDefenseSelector selector = new(this);
@@ -72,5 +72,20 @@ public class PassiveAIGroupControl(CustomNode? owner) : AIGroupControl(owner)
                 }
             }
         }
+    }
+
+    private Step _step;
+
+    private void Enter(Step step)
+    {
+        _step = step;
+        ClearDone();
+    }
+
+    protected internal override void Restart() => Enter(Step.HoldOrRelease);
+
+    private enum Step
+    {
+        HoldOrRelease,
     }
 }

@@ -29,10 +29,10 @@ public sealed partial class CosmagicSurgeryDialog(UIContext ui) : UIModule(ui)
         _ = (CasterOrNull?.Release());
         _ = caster.AddRef();
         Caster = caster;
-        Troop? u = UI.Engine.StrategicMap.UnitControl.FindUnitInPlay(Caster.TargetUnitId);
-        if (u is not null)
+        Troop? targetUnit = UI.Engine.StrategicMap.UnitControl.FindUnitInPlay(Caster.TargetUnitId);
+        if (targetUnit is not null)
         {
-            string name = u.GetName();
+            string name = targetUnit.GetName();
             UnitNameLabel.Text = name;
             Window.HasSubject = () => CasterOrNull is null || Caster.Valid();
             Window.Visible = true;
@@ -95,13 +95,13 @@ public sealed partial class CosmagicSurgeryDialog(UIContext ui) : UIModule(ui)
             face = UI.Engine.GamePack.FaceResources.NextFace(face);
         }
 
-        Rect r = new(Window.WinLeft + sender.WinLeft + 2, Window.WinTop + sender.WinTop, Window.WinLeft + sender.WinLeft + sender.WinWidth - 2, Window.WinTop + sender.WinTop + sender.WinHeight - 2);
+        Rect faceRectangle = new(Window.WinLeft + sender.WinLeft + 2, Window.WinTop + sender.WinTop, Window.WinLeft + sender.WinLeft + sender.WinWidth - 2, Window.WinTop + sender.WinTop + sender.WinHeight - 2);
         if (face != -1)
         {
             // The index is a face of the list.
             FaceResource resource = UI.Engine.GamePack.FaceResources.GetFaceResource(face)!;
             _ = resource.AddRef();
-            resource.FaceImage?.ShowStretched(r, lockedSurface);
+            resource.FaceImage?.ShowStretched(faceRectangle, lockedSurface);
             _ = resource.Release();
         }
     }

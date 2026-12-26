@@ -71,21 +71,21 @@ public sealed class PointerViewTests
     [Fact]
     public void BoxUnboxAndOffsetChainsReadTheRightByteWithoutViews()
     {
-        Ptr<byte> bytes = Ptr<byte>.Alloc(2048);
-        for (int i = 0; i < 2048; i++)
+        Ptr<byte> bytes = Ptr<byte>.Alloc(2_048);
+        for (int index = 0; index < 2_048; index++)
         {
-            bytes[i] = (byte)(i * 7);
+            bytes[index] = (byte)(index * 7);
         }
 
         object boxed = new PtrBox<byte>(bytes);
-        for (int i = 0; i < 1000; i++)
+        for (int index = 0; index < 1_000; index++)
         {
             boxed = new PtrBox<byte>(Ptr<byte>.Unbox(boxed) + 1);
         }
 
         Ptr<byte> end = Ptr<byte>.Unbox(boxed);
-        Assert.Equal(1000, end.ByteIndex);
-        Assert.Equal(unchecked((byte)(1000 * 7)), end.Value);
+        Assert.Equal(1_000, end.ByteIndex);
+        Assert.Equal(unchecked((byte)(1_000 * 7)), end.Value);
         Assert.Same(bytes.Array, end.Array);
         Assert.Null(end.ViewState);
     }
@@ -93,22 +93,22 @@ public sealed class PointerViewTests
     [Fact]
     public void ViewsOfViewsAddressTheOriginalStorage()
     {
-        Ptr<byte> bytes = Ptr<byte>.Alloc(2048);
-        for (int i = 0; i < 2048; i++)
+        Ptr<byte> bytes = Ptr<byte>.Alloc(2_048);
+        for (int index = 0; index < 2_048; index++)
         {
-            bytes[i] = (byte)(i * 7);
+            bytes[index] = (byte)(index * 7);
         }
 
         Ptr<ushort> words = bytes.Reinterpret<ushort>();
-        for (int i = 0; i < 1000; i++)
+        for (int index = 0; index < 1_000; index++)
         {
             Ptr<byte> step = ((IPointerBox)new PtrBox<ushort>(words)).As<byte>() + 1;
             AssertFlat(step.ViewState);
             words = ((IPointerBox)new PtrBox<byte>(step)).As<ushort>();
             AssertFlat(words.ViewState);
         }
-        Assert.Equal(1000, words.ByteIndex);
-        Assert.Equal((ushort)(bytes[1000] | (bytes[1001] << 8)), words.Value);
+        Assert.Equal(1_000, words.ByteIndex);
+        Assert.Equal((ushort)(bytes[1_000] | (bytes[1_001] << 8)), words.Value);
         Assert.Same(bytes.StorageIdentity, words.StorageIdentity);
     }
 

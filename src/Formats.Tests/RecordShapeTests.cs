@@ -58,16 +58,16 @@ public sealed class RecordShapeTests : FormatsTest
             Wide = 0,
             Flag = false,
         };
-        SampleBehavior behavior2 = source.Behavior;
-        Poke(ref behavior2, offset: 1, stored: 1);
-        source.Behavior = behavior2;
-        SampleBehavior behavior3 = source.Behavior;
-        Poke(ref behavior3, offset: 3, stored: 2);
-        source.Behavior = behavior3;
+        SampleBehavior pokedOnce = source.Behavior;
+        Poke(ref pokedOnce, offset: 1, stored: 1);
+        source.Behavior = pokedOnce;
+        SampleBehavior pokedTwice = source.Behavior;
+        Poke(ref pokedTwice, offset: 3, stored: 2);
+        source.Behavior = pokedTwice;
         ObjectNode node = TreeWriter.Write(source, s_factory);
         JsonObject document = DocumentBackend.Write(node, classValue, schema, engine: "game");
         JsonObject behavior = (JsonObject)document["Behavior"]!;
-        Assert.Equal(["PlayerType", "Flags"], behavior.Members.Select(m => m.Name).ToList());
+        Assert.Equal(["PlayerType", "Flags"], behavior.Members.Select(member => member.Name).ToList());
         Assert.Equal(2, ((JsonInteger)behavior["PlayerType"]!).Value);
         Assert.Equal(9, ((JsonInteger)behavior["Flags"]!).Value);
         Assert.Equal(["None", 7L], Items(document["Marks"]!));
@@ -108,13 +108,13 @@ public sealed class RecordShapeTests : FormatsTest
         byte[] raw = [2, 0x11, 0x22, 0x33, 9, 0, 0, 0];
         DecodeContext decode = new(raw, schema, engine: "game", profile: "game", file: null, limits: FormatLimits.Default);
         JsonObject decoded = (JsonObject)OneValue.Decode(decode, property);
-        Assert.Equal(["PlayerType", "Flags"], decoded.Members.Select(m => m.Name).ToList());
+        Assert.Equal(["PlayerType", "Flags"], decoded.Members.Select(member => member.Name).ToList());
         EncodeContext encode = new(schema, engine: "game", profile: "game", file: null, limits: FormatLimits.Default);
         Assert.Equal([2, 0, 0, 0, 9, 0, 0, 0], OneValue.Encode(encode, property, value: decoded));
 
         ImageFrame frame = new() { Property = property, Id = property.Id ?? 0, Path = DocumentNodePath.Root.Member("Behavior") };
         RecordNode tree = (RecordNode)property.Codec.ReadImage(decode, start: 0, end: raw.Length, frame);
-        Assert.Equal(["PlayerType", "Flags"], tree.Members.Select(m => m.Name).ToList());
+        Assert.Equal(["PlayerType", "Flags"], tree.Members.Select(member => member.Name).ToList());
         ByteBuffer treeBytes = new();
         property.Codec.WriteImage(tree, context: encode, data: treeBytes, frame);
         Assert.Equal([2, 0, 0, 0, 9, 0, 0, 0], treeBytes.ToArray());
@@ -278,15 +278,15 @@ public sealed class RecordShapeTests : FormatsTest
         Assert.Equal(2, ((IntegerNode)stored.Find("Flag")!).Value);
         Holder loaded = new();
         TreeReader.Read(stored, objectValue: loaded, s_factory);
-        bool flag2 = loaded.Flag;
-        Assert.Equal(2, Unsafe.As<bool, byte>(ref flag2));
-        loaded.Flag = flag2;
+        bool loadedFlag = loaded.Flag;
+        Assert.Equal(2, Unsafe.As<bool, byte>(ref loadedFlag));
+        loaded.Flag = loadedFlag;
         ObjectNode round = OriginalBackend.Read(OriginalBackend.Write(stored, classValue, schema, engine: "game"), classValue, schema, engine: "game");
         Holder again = new();
         TreeReader.Read(round, objectValue: again, s_factory);
-        bool flag3 = again.Flag;
-        Assert.Equal(2, Unsafe.As<bool, byte>(ref flag3));
-        again.Flag = flag3;
+        bool reloadedFlag = again.Flag;
+        Assert.Equal(2, Unsafe.As<bool, byte>(ref reloadedFlag));
+        again.Flag = reloadedFlag;
     }
 
     [Fact]
@@ -374,7 +374,7 @@ public sealed class RecordShapeTests : FormatsTest
         animation.Add("Dimensions", rectangle);
         JsonObject animationDocument = RoundTrip(schema.Get("TAnimation"), schema, node: animation);
         JsonObject dimensions = (JsonObject)animationDocument["Dimensions"]!;
-        Assert.Equal(["Left", "Bottom"], dimensions.Members.Select(m => m.Name).ToList());
+        Assert.Equal(["Left", "Bottom"], dimensions.Members.Select(member => member.Name).ToList());
         Assert.Equal(int.MinValue, ((JsonInteger)dimensions["Left"]!).Value);
 
         SetNode effects = new("DamageType", width: 2, mask: (1UL << 9) | (1UL << 15));
@@ -390,7 +390,7 @@ public sealed class RecordShapeTests : FormatsTest
         player.Add("Behavior", behavior);
         JsonObject playerDocument = RoundTrip(schema.Get("TPlayerSetupSettings"), schema, node: player);
         JsonObject stored = (JsonObject)playerDocument["Behavior"]!;
-        Assert.Equal(["PlayerType", "Flags"], stored.Members.Select(m => m.Name).ToList());
+        Assert.Equal(["PlayerType", "Flags"], stored.Members.Select(member => member.Name).ToList());
 
         ObjectNode list = new(null, slot: null);
         list.Add("AbilityCount", new IntegerNode(4, signed: true, value: 1));

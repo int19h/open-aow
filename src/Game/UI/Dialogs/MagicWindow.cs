@@ -285,7 +285,7 @@ public sealed partial class MagicWindow(UIContext ui) : UIModule(ui)
     }
 
     // AoWMagic.pas:210
-    public void EnchantmentListMouseDown(MouseButton button, ShiftStates shift, int X, int Y)
+    public void EnchantmentListMouseDown(MouseButton button, ShiftStates shift, int x, int y)
     {
         if (button == MouseButton.Right)
         {
@@ -424,7 +424,7 @@ public sealed partial class MagicWindow(UIContext ui) : UIModule(ui)
     }
 
     // AoWMagic.pas:323
-    public void PowerValueListMouseDown(MouseButton button, ShiftStates shift, int X, int Y)
+    public void PowerValueListMouseDown(MouseButton button, ShiftStates shift, int x, int y)
     {
         if (button == MouseButton.Right)
         {
@@ -564,7 +564,7 @@ public sealed partial class MagicWindow(UIContext ui) : UIModule(ui)
     }
 
     // AoWMagic.pas:462
-    public void GlobalEnchantmentMouseDown(MouseButton button, ShiftStates shift, int X, int Y)
+    public void GlobalEnchantmentMouseDown(MouseButton button, ShiftStates shift, int x, int y)
     {
         if (button == MouseButton.Right)
         {

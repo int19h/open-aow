@@ -80,14 +80,14 @@ public sealed partial class WizardsTowerDialog(UIContext ui) : UIModule(ui)
         WizardsTower wizardsTower = Event.Tower;
         if (wizardsTower.SpellId is not null)
         {
-            Spell? s = UI.Engine.GamePack.SpellControl.FindSpell(SpellId.FromInt32(SpellIdExtensions.ToOriginal(wizardsTower.SpellId)));
-            if (s is not null)
+            Spell? spell = UI.Engine.GamePack.SpellControl.FindSpell(SpellId.FromInt32(SpellIdExtensions.ToOriginal(wizardsTower.SpellId)));
+            if (spell is not null)
             {
-                if (s.CastImages.GetImageSequence(10) is not null)
+                if (spell.CastImages.GetImageSequence(10) is not null)
                 {
                     int x = sender.Window.AbsoluteLeft;
                     int y = sender.Window.AbsoluteTop;
-                    _ = s.CastImages.Show(10, sender.WinLeft + x, sender.WinTop + y, frame: 0, lockedSurface);
+                    _ = spell.CastImages.Show(10, sender.WinLeft + x, sender.WinTop + y, frame: 0, lockedSurface);
                 }
             }
         }

@@ -31,13 +31,14 @@
             "Army._update": null,
             "Army._upkeep": 0,
             "Army._visibilityRanges": 0,
+            "Army._wasMovingWhenStored": false,
             "EngineObject._owner": null,
             "ObservableNode.CollectionChanged": null,
             "ObservableNode.UpdateCount": 0,
             "ObservableNode._children": {
               "$type": "Aow.Engine.Nodes.EngineObjectList",
-              "DelphiList\u00601.count": 0,
-              "DelphiList\u00601.items": []
+              "DelphiList\u00601._count": 0,
+              "DelphiList\u00601._items": []
             }
           },
           "ArmyHexSprite.MoveSteps": 0,
@@ -99,13 +100,14 @@
             "Army._update": null,
             "Army._upkeep": 0,
             "Army._visibilityRanges": 0,
+            "Army._wasMovingWhenStored": false,
             "EngineObject._owner": null,
             "ObservableNode.CollectionChanged": null,
             "ObservableNode.UpdateCount": 0,
             "ObservableNode._children": {
               "$type": "Aow.Engine.Nodes.EngineObjectList",
-              "DelphiList\u00601.count": 0,
-              "DelphiList\u00601.items": []
+              "DelphiList\u00601._count": 0,
+              "DelphiList\u00601._items": []
             }
           },
           "ArmyHexSprite.MoveSteps": 0,

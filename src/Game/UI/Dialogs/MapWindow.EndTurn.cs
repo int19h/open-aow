@@ -27,7 +27,7 @@ public sealed partial class MapWindow
             return;
         }
 
-        if (!shift.Contains(ShiftStates.Ctrl) || key is not 69 and not 13)
+        if (!shift.Contains(ShiftStates.Control) || key is not 69 and not 13)
         {
             return;
         }

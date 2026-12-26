@@ -65,10 +65,10 @@ internal abstract class SlotForm
     {
         List<(int? Stated, JsonObject Item, DocumentSite Site)> items = Items(value, site);
         List<(int Slot, JsonObject Item, DocumentSite Site)> result = [with(items.Count)];
-        for (int i = 0; i < items.Count; i++)
+        for (int index = 0; index < items.Count; index++)
         {
-            (int? stated, JsonObject item, DocumentSite at) = items[i];
-            result.Add((Residue.SlotOf(item, site: at) ?? stated ?? i, item, at.AtItem(at.Path, position: i)));
+            (int? stated, JsonObject item, DocumentSite at) = items[index];
+            result.Add((Residue.SlotOf(item, site: at) ?? stated ?? index, item, at.AtItem(at.Path, position: index)));
         }
 
         HashSet<int> used = [];
@@ -80,13 +80,13 @@ internal abstract class SlotForm
         // An item with a stated slot stays where it is. A list that a person changed can hold the
         // slot of a residue twice, and the residue then no longer describes the list.
         used.Clear();
-        for (int i = 0; i < items.Count; i++)
+        for (int index = 0; index < items.Count; index++)
         {
-            int? stated = items[i].Stated;
-            (_, JsonObject item, DocumentSite at) = result[i];
-            result[i] = used.Add(stated ?? i)
-                ? (stated ?? i, item, at)
-                : throw at.Fail(Codes.Slot, message: $"{site.Property?.Name ?? "The list"} holds slot {(stated ?? i).ToString(CultureInfo.InvariantCulture)} twice.", at: item);
+            int? stated = items[index].Stated;
+            (_, JsonObject item, DocumentSite at) = result[index];
+            result[index] = used.Add(stated ?? index)
+                ? (stated ?? index, item, at)
+                : throw at.Fail(Codes.Slot, message: $"{site.Property?.Name ?? "The list"} holds slot {(stated ?? index).ToString(CultureInfo.InvariantCulture)} twice.", at: item);
         }
 
         return result;
@@ -102,10 +102,10 @@ internal abstract class SlotForm
         }
 
         List<(int?, JsonObject, DocumentSite)> items = [with(array.Items.Count)];
-        for (int i = 0; i < array.Items.Count; i++)
+        for (int index = 0; index < array.Items.Count; index++)
         {
-            DocumentSite at = site.At(site.Path.Item(i), element: false);
-            JsonObject item = array.Items[i] as JsonObject ?? throw at.Mismatch($"An item of {name} is an object.", at: array.Items[i]);
+            DocumentSite at = site.At(site.Path.Item(index), element: false);
+            JsonObject item = array.Items[index] as JsonObject ?? throw at.Mismatch($"An item of {name} is an object.", at: array.Items[index]);
             items.Add((Stated(item, site: at), item, at));
         }
 
@@ -219,10 +219,10 @@ internal sealed class NamedSlots(string[] names, bool isDense) : SlotForm
         }
 
         items = [.. items.OrderBy(static item => item.Item1)];
-        for (int i = 0; isDense && i < items.Count; i++)
+        for (int index = 0; isDense && index < items.Count; index++)
         {
-            (int? slot, JsonObject item, DocumentSite at) = items[i];
-            _ = slot == i ? i : throw Gap(slot!.Value, position: i, site: at, at: item);
+            (int? slot, JsonObject item, DocumentSite at) = items[index];
+            _ = slot == index ? index : throw Gap(slot!.Value, position: index, site: at, at: item);
         }
 
         return items;

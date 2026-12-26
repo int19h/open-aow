@@ -172,82 +172,82 @@ public sealed partial class General(UIContext ui) : UIModule(ui)
     public void SaveLayout()
     {
         // { Read the saved rectangle through the window pointer cell. }
-        Rect rectangle = new(UI.PlayerInfoWindow.MainWindow.Alignment.RightOffset, UI.PlayerInfoWindow.MainWindow.Alignment.BottomOffset, UI.PlayerInfoWindow.MainWindow.WinWidth, UI.PlayerInfoWindow.MainWindow.WinHeight);
-        UI.Engine.Registry.SetRectangle(0, value: rectangle);
-        Rect rectangle2 = new(UI.ControlWindow.MainWindow.Alignment.RightOffset, UI.ControlWindow.MainWindow.Alignment.TopOffset, UI.ControlWindow.MainWindow.WinWidth, UI.ControlWindow.MainWindow.WinHeight);
-        UI.Engine.Registry.SetRectangle(1, value: rectangle2);
+        Rect playerInfoRectangle = new(UI.PlayerInfoWindow.MainWindow.Alignment.RightOffset, UI.PlayerInfoWindow.MainWindow.Alignment.BottomOffset, UI.PlayerInfoWindow.MainWindow.WinWidth, UI.PlayerInfoWindow.MainWindow.WinHeight);
+        UI.Engine.Registry.SetRectangle(0, value: playerInfoRectangle);
+        Rect controlWindowRectangle = new(UI.ControlWindow.MainWindow.Alignment.RightOffset, UI.ControlWindow.MainWindow.Alignment.TopOffset, UI.ControlWindow.MainWindow.WinWidth, UI.ControlWindow.MainWindow.WinHeight);
+        UI.Engine.Registry.SetRectangle(1, value: controlWindowRectangle);
         if (UI.UnitWindow.MainWindow.Alignment.AlignWidth != AlignWidth.Center)
         {
-            Rect rectangle3 = new(UI.UnitWindow.MainWindow.Alignment.LeftOffset, UI.UnitWindow.MainWindow.Alignment.TopOffset, UI.UnitWindow.MainWindow.WinWidth, UI.UnitWindow.MainWindow.WinHeight);
-            UI.Engine.Registry.SetRectangle(2, value: rectangle3);
+            Rect unitWindowRectangle = new(UI.UnitWindow.MainWindow.Alignment.LeftOffset, UI.UnitWindow.MainWindow.Alignment.TopOffset, UI.UnitWindow.MainWindow.WinWidth, UI.UnitWindow.MainWindow.WinHeight);
+            UI.Engine.Registry.SetRectangle(2, value: unitWindowRectangle);
         }
         else
         {
-            Rect rectangle3 = new(0, 0, 0, 0);
-            UI.Engine.Registry.SetRectangle(2, value: rectangle3);
+            Rect unitWindowRectangle = new(0, 0, 0, 0);
+            UI.Engine.Registry.SetRectangle(2, value: unitWindowRectangle);
         }
 
         if (UI.RealmWindow.Window.Alignment.AlignWidth != AlignWidth.Both)
         {
-            Rect rectangle3 = new(UI.RealmWindow.Window.Alignment.LeftOffset, UI.RealmWindow.Window.Alignment.TopOffset, UI.RealmWindow.Window.WinWidth, UI.RealmWindow.Window.WinHeight);
-            UI.Engine.Registry.SetRectangle(5, value: rectangle3);
+            Rect realmWindowRectangle = new(UI.RealmWindow.Window.Alignment.LeftOffset, UI.RealmWindow.Window.Alignment.TopOffset, UI.RealmWindow.Window.WinWidth, UI.RealmWindow.Window.WinHeight);
+            UI.Engine.Registry.SetRectangle(5, value: realmWindowRectangle);
         }
         else
         {
-            Rect rectangle3 = new(0, 0, 0, 0);
-            UI.Engine.Registry.SetRectangle(5, value: rectangle3);
+            Rect realmWindowRectangle = new(0, 0, 0, 0);
+            UI.Engine.Registry.SetRectangle(5, value: realmWindowRectangle);
         }
 
         if (UI.MagicWindow.Window.Alignment.AlignWidth != AlignWidth.Both)
         {
-            Rect rectangle3 = new(UI.MagicWindow.Window.Alignment.LeftOffset, UI.MagicWindow.Window.Alignment.TopOffset, UI.MagicWindow.Window.WinWidth, UI.MagicWindow.Window.WinHeight);
-            UI.Engine.Registry.SetRectangle(13, value: rectangle3);
+            Rect magicWindowRectangle = new(UI.MagicWindow.Window.Alignment.LeftOffset, UI.MagicWindow.Window.Alignment.TopOffset, UI.MagicWindow.Window.WinWidth, UI.MagicWindow.Window.WinHeight);
+            UI.Engine.Registry.SetRectangle(13, value: magicWindowRectangle);
         }
         else
         {
-            Rect rectangle3 = new(0, 0, 0, 0);
-            UI.Engine.Registry.SetRectangle(13, value: rectangle3);
+            Rect magicWindowRectangle = new(0, 0, 0, 0);
+            UI.Engine.Registry.SetRectangle(13, value: magicWindowRectangle);
         }
 
-        Rect rectangle4 = new(UI.ScannerWindow.MainWindow.Alignment.RightOffset, UI.ScannerWindow.MainWindow.Alignment.TopOffset, UI.ScannerWindow.MainWindow.WinWidth, UI.ScannerWindow.MainWindow.WinHeight);
-        UI.Engine.Registry.SetRectangle(6, value: rectangle4);
-        Rect rectangle5 = new(UI.InfoWindow.MainWindow.Alignment.RightOffset, UI.InfoWindow.MainWindow.Alignment.TopOffset, UI.InfoWindow.MainWindow.WinWidth, UI.InfoWindow.MainWindow.WinHeight);
-        UI.Engine.Registry.SetRectangle(7, value: rectangle5);
+        Rect scannerWindowRectangle = new(UI.ScannerWindow.MainWindow.Alignment.RightOffset, UI.ScannerWindow.MainWindow.Alignment.TopOffset, UI.ScannerWindow.MainWindow.WinWidth, UI.ScannerWindow.MainWindow.WinHeight);
+        UI.Engine.Registry.SetRectangle(6, value: scannerWindowRectangle);
+        Rect infoWindowRectangle = new(UI.InfoWindow.MainWindow.Alignment.RightOffset, UI.InfoWindow.MainWindow.Alignment.TopOffset, UI.InfoWindow.MainWindow.WinWidth, UI.InfoWindow.MainWindow.WinHeight);
+        UI.Engine.Registry.SetRectangle(7, value: infoWindowRectangle);
         if (UI.ChatWindow.MainWindow.Alignment.AlignWidth != AlignWidth.Both)
         {
-            Rect rectangle3 = new(UI.ChatWindow.MainWindow.Alignment.LeftOffset, UI.ChatWindow.MainWindow.Alignment.BottomOffset, UI.ChatWindow.MainWindow.WinWidth, UI.ChatWindow.MainWindow.WinHeight);
-            UI.Engine.Registry.SetRectangle(8, value: rectangle3);
+            Rect chatWindowRectangle = new(UI.ChatWindow.MainWindow.Alignment.LeftOffset, UI.ChatWindow.MainWindow.Alignment.BottomOffset, UI.ChatWindow.MainWindow.WinWidth, UI.ChatWindow.MainWindow.WinHeight);
+            UI.Engine.Registry.SetRectangle(8, value: chatWindowRectangle);
         }
         else
         {
-            Rect rectangle3 = new(0, 0, 0, 0);
-            UI.Engine.Registry.SetRectangle(8, value: rectangle3);
+            Rect chatWindowRectangle = new(0, 0, 0, 0);
+            UI.Engine.Registry.SetRectangle(8, value: chatWindowRectangle);
         }
 
         if (UI.MapWindow.MainWindow.Alignment.AlignWidth != AlignWidth.Both)
         {
-            Rect rectangle3 = new(UI.MapWindow.MainWindow.Alignment.LeftOffset, UI.MapWindow.MainWindow.Alignment.TopOffset, UI.MapWindow.MainWindow.WinWidth, UI.MapWindow.MainWindow.WinHeight);
-            UI.Engine.Registry.SetRectangle(9, value: rectangle3);
+            Rect mapWindowRectangle = new(UI.MapWindow.MainWindow.Alignment.LeftOffset, UI.MapWindow.MainWindow.Alignment.TopOffset, UI.MapWindow.MainWindow.WinWidth, UI.MapWindow.MainWindow.WinHeight);
+            UI.Engine.Registry.SetRectangle(9, value: mapWindowRectangle);
         }
         else
         {
-            Rect rectangle3 = new(0, 0, 0, 0);
-            UI.Engine.Registry.SetRectangle(9, value: rectangle3);
+            Rect mapWindowRectangle = new(0, 0, 0, 0);
+            UI.Engine.Registry.SetRectangle(9, value: mapWindowRectangle);
         }
 
-        Rect rectangle6 = new(UI.CombatScanner.CombatScannerWindow.Alignment.RightOffset, UI.CombatScanner.CombatScannerWindow.Alignment.TopOffset, UI.CombatScanner.CombatScannerWindow.WinWidth, UI.CombatScanner.CombatScannerWindow.WinHeight);
-        UI.Engine.Registry.SetRectangle(12, value: rectangle6);
-        Rect rectangle7 = new(UI.CombatUnitInfo.MainWindow.Alignment.RightOffset, UI.CombatUnitInfo.MainWindow.Alignment.BottomOffset, UI.CombatUnitInfo.MainWindow.WinWidth, UI.CombatUnitInfo.MainWindow.WinHeight);
-        UI.Engine.Registry.SetRectangle(10, value: rectangle7);
+        Rect combatScannerRectangle = new(UI.CombatScanner.CombatScannerWindow.Alignment.RightOffset, UI.CombatScanner.CombatScannerWindow.Alignment.TopOffset, UI.CombatScanner.CombatScannerWindow.WinWidth, UI.CombatScanner.CombatScannerWindow.WinHeight);
+        UI.Engine.Registry.SetRectangle(12, value: combatScannerRectangle);
+        Rect combatUnitInfoRectangle = new(UI.CombatUnitInfo.MainWindow.Alignment.RightOffset, UI.CombatUnitInfo.MainWindow.Alignment.BottomOffset, UI.CombatUnitInfo.MainWindow.WinWidth, UI.CombatUnitInfo.MainWindow.WinHeight);
+        UI.Engine.Registry.SetRectangle(10, value: combatUnitInfoRectangle);
         if (UI.MapWindow.MapAlignWidth != AlignWidth.Both)
         {
-            Rect rectangle3 = new(UI.MapWindow.MapRectangle.Left, UI.MapWindow.MapRectangle.Top, UI.MapWindow.MapRectangle.Right, UI.MapWindow.MapRectangle.Bottom);
-            UI.Engine.Registry.SetRectangle(11, value: rectangle3);
+            Rect mapViewRectangle = new(UI.MapWindow.MapRectangle.Left, UI.MapWindow.MapRectangle.Top, UI.MapWindow.MapRectangle.Right, UI.MapWindow.MapRectangle.Bottom);
+            UI.Engine.Registry.SetRectangle(11, value: mapViewRectangle);
         }
         else
         {
-            Rect rectangle3 = new(0, 0, 0, 0);
-            UI.Engine.Registry.SetRectangle(11, value: rectangle3);
+            Rect mapViewRectangle = new(0, 0, 0, 0);
+            UI.Engine.Registry.SetRectangle(11, value: mapViewRectangle);
         }
     }
 
@@ -278,9 +278,9 @@ public sealed partial class General(UIContext ui) : UIModule(ui)
     {
         // The caller fills the list with the columns of its page.
         ListBox l = lists[0]!;
-        for (int i = 1, last = l.Items.Count - 1; i <= last; i++)
+        for (int itemIndex = 1, last = l.Items.Count - 1; itemIndex <= last; itemIndex++)
         {
-            int j = i - 1;
+            int j = itemIndex - 1;
             int insertAt = -1;
             while (j > -1)
             {
@@ -289,16 +289,16 @@ public sealed partial class General(UIContext ui) : UIModule(ui)
                 switch (order)
                 {
                     case 0:
-                        string item = l.Items[j];
-                        if (CompareStr(UpperCase(l.Items[i]), UpperCase(item)) < 0)
+                        string ascendingItem = l.Items[j];
+                        if (CompareStr(UpperCase(l.Items[itemIndex]), UpperCase(ascendingItem)) < 0)
                         {
                             insertAt = j;
                         }
 
                         break;
                     case 1:
-                        string item2 = l.Items[j];
-                        if (CompareStr(UpperCase(l.Items[i]), UpperCase(item2)) > 0)
+                        string descendingItem = l.Items[j];
+                        if (CompareStr(UpperCase(l.Items[itemIndex]), UpperCase(descendingItem)) > 0)
                         {
                             insertAt = j;
                         }
@@ -307,7 +307,7 @@ public sealed partial class General(UIContext ui) : UIModule(ui)
                     case 2:
                         try
                         {
-                            valueI = StrToInt(l.Items[i]);
+                            valueI = StrToInt(l.Items[itemIndex]);
                             valueJ = StrToInt(l.Items[j]);
                             if (valueI > valueJ)
                             {
@@ -323,7 +323,7 @@ public sealed partial class General(UIContext ui) : UIModule(ui)
                     case 3:
                         try
                         {
-                            valueI = StrToInt(l.Items[i]);
+                            valueI = StrToInt(l.Items[itemIndex]);
                             valueJ = StrToInt(l.Items[j]);
                             if (valueI < valueJ)
                             {
@@ -349,7 +349,7 @@ public sealed partial class General(UIContext ui) : UIModule(ui)
                 int limit = lists.Count - 1;
                 for (; j <= limit; j += 1)
                 {
-                    lists[j]!.Items.Move(i, target: insertAt);
+                    lists[j]!.Items.Move(itemIndex, target: insertAt);
                 }
             }
         }
@@ -394,24 +394,24 @@ public sealed partial class General(UIContext ui) : UIModule(ui)
     }
 
     // AoWWinMan.pas:89
-    public int IndexOfUnit(Troop? U)
+    public int IndexOfUnit(Troop? unit)
     {
-        int result = -1;
+        int foundSlot = -1;
         if (SelectedUnits[0] > -1 && UnitList is not null)
         {
-            for (int i = 0; i <= 7; i++)
+            for (int slotIndex = 0; slotIndex <= 7; slotIndex++)
             {
-                if (SelectedUnits[i] > -1 && i < UnitList.Units.Count)
+                if (SelectedUnits[slotIndex] > -1 && slotIndex < UnitList.Units.Count)
                 {
-                    if (U == UnitList.Units.GetUnit(SelectedUnits[i]))
+                    if (unit == UnitList.Units.GetUnit(SelectedUnits[slotIndex]))
                     {
-                        result = i;
+                        foundSlot = slotIndex;
                     }
                 }
             }
         }
 
-        return result;
+        return foundSlot;
     }
 
     // AoWWinMan.pas:100
@@ -426,22 +426,22 @@ public sealed partial class General(UIContext ui) : UIModule(ui)
         Abilities.Clear();
         foreach (CatalogSlot<Ability?> abilityRow in CatalogSequence.Range(UI.Engine.GamePack.AbilityControl.Abilities, first: 0, last: 169))
         {
-            int i = abilityRow.Slot;
+            int abilityIndex = abilityRow.Slot;
             // The caller sets the unit before it opens the ability list.
-            if (SelectedUnit!.GetAbilityEnabled(AbilityId.FromInt32(i)))
+            if (SelectedUnit!.GetAbilityEnabled(AbilityId.FromInt32(abilityIndex)))
             {
-                CombatAbilityRef a = new()
+                CombatAbilityRef ability = new()
                 {
-                    Ability = AbilityId.FromInt32(i)
+                    Ability = AbilityId.FromInt32(abilityIndex)
                 };
-                if (UI.General.SelectedUnit!.Player == UI.Engine.StrategicMap.SeatedPlayer && (UI.Engine.GamePack.AbilityControl[AbilityId.FromInt32(i)].GetControlType(UI.General.SelectedUnit) & AbilityControlTypes.Action) != AbilityControlTypes.None)
+                if (UI.General.SelectedUnit!.Player == UI.Engine.StrategicMap.SeatedPlayer && (UI.Engine.GamePack.AbilityControl[AbilityId.FromInt32(abilityIndex)].GetControlType(UI.General.SelectedUnit) & AbilityControlTypes.Action) != AbilityControlTypes.None)
                 {
-                    Abilities.Insert(ActiveAbilityCount, item: a);
+                    Abilities.Insert(ActiveAbilityCount, item: ability);
                     ActiveAbilityCount += 1;
                 }
                 else
                 {
-                    Abilities.Add(a);
+                    Abilities.Add(ability);
                 }
             }
         }
@@ -450,48 +450,48 @@ public sealed partial class General(UIContext ui) : UIModule(ui)
     // AoWWinMan.pas:197
     public int MoveTypesToInt32(MoveTypes moveTypes)
     {
-        int result = 0;
+        int moveIconIndex = 0;
         if ((moveTypes & MoveTypes.Forestry) == MoveTypes.Forestry)
         {
-            result = 2;
+            moveIconIndex = 2;
         }
 
         if ((moveTypes & MoveTypes.Mountaineering) == MoveTypes.Mountaineering)
         {
-            result = 4;
+            moveIconIndex = 4;
         }
 
         if ((moveTypes & MoveTypes.Swimming) == MoveTypes.Swimming)
         {
-            result = 6;
+            moveIconIndex = 6;
         }
 
         if ((moveTypes & (MoveTypes.Walking | MoveTypes.Swimming)) == (MoveTypes.Walking | MoveTypes.Swimming))
         {
-            result = 8;
+            moveIconIndex = 8;
         }
 
         if ((moveTypes & (MoveTypes.Swimming | MoveTypes.Forestry)) == (MoveTypes.Swimming | MoveTypes.Forestry))
         {
-            result = 10;
+            moveIconIndex = 10;
         }
 
         if ((moveTypes & (MoveTypes.Swimming | MoveTypes.Mountaineering)) == (MoveTypes.Swimming | MoveTypes.Mountaineering))
         {
-            result = 12;
+            moveIconIndex = 12;
         }
 
         if ((moveTypes & (MoveTypes.Forestry | MoveTypes.Mountaineering)) == (MoveTypes.Forestry | MoveTypes.Mountaineering))
         {
-            result = 14;
+            moveIconIndex = 14;
         }
 
         if ((moveTypes & (MoveTypes.Swimming | MoveTypes.Forestry | MoveTypes.Mountaineering)) == (MoveTypes.Swimming | MoveTypes.Forestry | MoveTypes.Mountaineering))
         {
-            result = 16;
+            moveIconIndex = 16;
         }
 
-        return (moveTypes & MoveTypes.Flying) == MoveTypes.Flying ? 18 : result;
+        return (moveTypes & MoveTypes.Flying) == MoveTypes.Flying ? 18 : moveIconIndex;
     }
 
     // AoWWinMan.pas:185
@@ -514,9 +514,9 @@ public sealed partial class General(UIContext ui) : UIModule(ui)
         UnitShowInfo unitShowInfo = UnitShowInfo;
         unitShowInfo.Direction = 3;
         UnitShowInfo = unitShowInfo;
-        UnitShowInfo unitShowInfo2 = UnitShowInfo;
-        unitShowInfo2.Overlays = UnitOverlayModes.Rank;
-        UnitShowInfo = unitShowInfo2;
+        UnitShowInfo rankedShowInfo = UnitShowInfo;
+        rankedShowInfo.Overlays = UnitOverlayModes.Rank;
+        UnitShowInfo = rankedShowInfo;
         Abilities = [];
     }
 
@@ -664,12 +664,12 @@ public sealed partial class General(UIContext ui) : UIModule(ui)
 
         UI.MapWindow.WorldAlignHeight = AlignHeight.Both;
         UI.MapWindow.WorldAlignWidth = AlignWidth.Both;
-        Rect rectangle = new(0, 0, scanner.WinWidth, UI.TaskBar.TaskWindow.WinHeight);
-        UI.MapWindow.WorldRectangle = rectangle;
+        Rect worldRectangle = new(0, 0, scanner.WinWidth, UI.TaskBar.TaskWindow.WinHeight);
+        UI.MapWindow.WorldRectangle = worldRectangle;
         UI.MapWindow.MapAlignHeight = AlignHeight.Both;
         UI.MapWindow.MapAlignWidth = AlignWidth.Both;
-        Rect rectangle2 = new(0, 0, tacticalBattleScanner.WinWidth, UI.TaskBar.TaskWindow.WinHeight);
-        UI.MapWindow.MapRectangle = rectangle2;
+        Rect mapRectangle = new(0, 0, tacticalBattleScanner.WinWidth, UI.TaskBar.TaskWindow.WinHeight);
+        UI.MapWindow.MapRectangle = mapRectangle;
         StrategicMap? resetLayoutStrategicMap = UI.Engine.StrategicMapOrNull;
         if (resetLayoutStrategicMap is not null)
         {
@@ -1035,6 +1035,6 @@ public sealed partial class General(UIContext ui) : UIModule(ui)
         controller.UI.TaskBar.WorldClockDelay = 0;
         controller.UI.TaskBar.ChatButton.ImageLibraryIndexUp = 14;
         controller.UI.TaskBar.ChatFlash = 0;
-        controller.UI.VideoDialog.SetSceneSize(controller.UI.VideoDialog.DisplayWidth, H: controller.UI.VideoDialog.DisplayHeight);
+        controller.UI.VideoDialog.SetSceneSize(controller.UI.VideoDialog.DisplayWidth, height: controller.UI.VideoDialog.DisplayHeight);
     }
 }

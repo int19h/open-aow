@@ -138,16 +138,16 @@ public sealed class PhysicalFileSystem : IFileSystem
         }
 
         int start = path.Length >= 4 && path[0] == '\\' && path[1] == '\\' && path[2] == '?' && path[3] == '\\' ? 4 : 0;
-        for (int i = start; i < path.Length; i++)
+        for (int characterIndex = start; characterIndex < path.Length; characterIndex++)
         {
-            char character = path[i];
+            char character = path[characterIndex];
             if (character is '\\' or '/')
             {
                 continue;
             }
 
             // "C:" at the start, or "\\?\C:", is a drive mark. Any other colon is a refused name part.
-            if (character == ':' && i == start + 1)
+            if (character == ':' && characterIndex == start + 1)
             {
                 continue;
             }
@@ -163,7 +163,7 @@ public sealed class PhysicalFileSystem : IFileSystem
 
     private static Exception OpenRefusal(string path, FileOpenMode mode)
     {
-        bool writing = mode == FileOpenMode.Create || ((int)mode & 3) != 0;
+        bool writing = mode == FileOpenMode.Create || ((int)mode & 0b11) != 0;
         return writing
             ? new IOException($"The name cannot be written: {path}")
             : new FileNotFoundException($"No such file: {path}", fileName: path);
@@ -333,16 +333,16 @@ public sealed class PhysicalFileSystem : IFileSystem
         string[] parts = full.Length <= root.Length
             ? []
             : full[root.Length..].Split(Path.DirectorySeparatorChar, options: StringSplitOptions.RemoveEmptyEntries);
-        for (int i = 0; i < parts.Length; i++)
+        for (int partIndex = 0; partIndex < parts.Length; partIndex++)
         {
-            currentPath = Path.Combine(currentPath, ListPart(currentPath, part: parts[i]));
+            currentPath = Path.Combine(currentPath, ListPart(currentPath, part: parts[partIndex]));
             string? link = LinkText(currentPath);
             if (link is null)
             {
                 continue;
             }
 
-            if (i == parts.Length - 1 && !followFinalLink)
+            if (partIndex == parts.Length - 1 && !followFinalLink)
             {
                 break;
             }
@@ -358,7 +358,7 @@ public sealed class PhysicalFileSystem : IFileSystem
 
             steps = NextLinkStep(steps, origin);
 
-            for (int j = i + 1; j < parts.Length; j++)
+            for (int j = partIndex + 1; j < parts.Length; j++)
             {
                 target = Path.Combine(target, parts[j]);
             }
@@ -436,17 +436,17 @@ public sealed class PhysicalFileSystem : IFileSystem
         string[] parts = full.Length <= root.Length
             ? []
             : full[root.Length..].Split(Path.DirectorySeparatorChar, options: StringSplitOptions.RemoveEmptyEntries);
-        for (int i = 0; i < parts.Length; i++)
+        for (int partIndex = 0; partIndex < parts.Length; partIndex++)
         {
-            currentPath = Path.Combine(currentPath, ListPart(currentPath, part: parts[i]));
+            currentPath = Path.Combine(currentPath, ListPart(currentPath, part: parts[partIndex]));
             if (SameCanonical(currentPath, firstCanonical))
             {
-                return AppendRest(firstStored, parts, start: i + 1);
+                return AppendRest(firstStored, parts, start: partIndex + 1);
             }
 
             if (SameCanonical(currentPath, secondCanonical))
             {
-                return AppendRest(secondStored, parts, start: i + 1);
+                return AppendRest(secondStored, parts, start: partIndex + 1);
             }
 
             string? link = LinkText(currentPath);
@@ -459,7 +459,7 @@ public sealed class PhysicalFileSystem : IFileSystem
             string target = Path.IsPathFullyQualified(link) ? link : Path.GetFullPath(link, basePath: parent);
             steps = NextLinkStep(steps, origin);
 
-            for (int j = i + 1; j < parts.Length; j++)
+            for (int j = partIndex + 1; j < parts.Length; j++)
             {
                 target = Path.Combine(target, parts[j]);
             }
@@ -502,11 +502,11 @@ public sealed class PhysicalFileSystem : IFileSystem
     private static string AppendRest(string stored, string[] parts, int start)
     {
         string currentPath = stored;
-        for (int i = start; i < parts.Length; i++)
+        for (int partIndex = start; partIndex < parts.Length; partIndex++)
         {
             if (StopsListing(currentPath))
             {
-                for (int j = i; j < parts.Length; j++)
+                for (int j = partIndex; j < parts.Length; j++)
                 {
                     currentPath = Path.Combine(currentPath, parts[j]);
                 }
@@ -514,7 +514,7 @@ public sealed class PhysicalFileSystem : IFileSystem
                 return currentPath;
             }
 
-            currentPath = Path.Combine(currentPath, ListPart(currentPath, part: parts[i]));
+            currentPath = Path.Combine(currentPath, ListPart(currentPath, part: parts[partIndex]));
         }
 
         return currentPath;
@@ -577,7 +577,7 @@ public sealed class PhysicalFileSystem : IFileSystem
     {
         string opened = TryExpand(path, out string full) ? full : throw OpenRefusal(path, mode);
         return new FileStream(opened, mode: mode == FileOpenMode.Create ? FileMode.Create : FileMode.Open,
-            access: mode == FileOpenMode.Create ? FileAccess.ReadWrite : ((int)mode & 3) switch { 0 => FileAccess.Read, 1 => FileAccess.Write, _ => FileAccess.ReadWrite },
+            access: mode == FileOpenMode.Create ? FileAccess.ReadWrite : ((int)mode & 0b11) switch { 0 => FileAccess.Read, 1 => FileAccess.Write, _ => FileAccess.ReadWrite },
             share: ((int)mode & 0xF0) == (int)FileOpenMode.ShareDenyWrite ? FileShare.Read : FileShare.ReadWrite);
     }
 

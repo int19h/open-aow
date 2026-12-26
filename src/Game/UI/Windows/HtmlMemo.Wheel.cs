@@ -7,7 +7,7 @@ public sealed partial class HtmlMemo
 {
     public override bool WantsMouseWheel => Visible;
 
-    public override bool ContainsPoint(int X, int Y)
+    public override bool ContainsPoint(int x, int y)
     {
         int left = WinLeft;
         int top = WinTop;
@@ -17,12 +17,12 @@ public sealed partial class HtmlMemo
             top += _window.AbsoluteTop;
         }
 
-        return PointInside(X, Y, left, top, WinWidth, WinHeight);
+        return PointInside(x, y, left, top, WinWidth, WinHeight);
     }
 
-    public override bool CheckMouseWheel(int steps, ShiftStates shift, int X, int Y)
+    public override bool CheckMouseWheel(int steps, ShiftStates shift, int x, int y)
     {
-        if (steps == 0 || !ContainsPoint(X, Y))
+        if (steps == 0 || !ContainsPoint(x, y))
         {
             return false;
         }
@@ -38,6 +38,6 @@ public sealed partial class HtmlMemo
         return true;
     }
 
-    public override int WheelStepHeight(int X, int Y)
-        => ContainsPoint(X, Y) ? BarStepHeight(WheelScrollBar ?? _verticalScrollBar, areaHeight: WinHeight) : 0;
+    public override int WheelStepHeight(int x, int y)
+        => ContainsPoint(x, y) ? BarStepHeight(WheelScrollBar ?? _verticalScrollBar, areaHeight: WinHeight) : 0;
 }

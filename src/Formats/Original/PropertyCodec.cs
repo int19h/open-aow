@@ -132,7 +132,7 @@ public abstract class PropertyCodec
     internal static PropertyCodec Create(JsonObject source, FormatSchema schema, string path)
     {
         string codec = ((JsonString)source["codec"]!).Value;
-        int? size = source["size"] is JsonInteger s ? (int)s.Value : null;
+        int? size = source["size"] is JsonInteger sizeInteger ? (int)sizeInteger.Value : null;
         string? classValue = (source["class"] as JsonString)?.Value;
         string? family = (source["family"] as JsonString)?.Value;
         return codec switch
@@ -301,12 +301,12 @@ internal static class TextCodec
 
     internal static TextProblem? Problem(string text, int limit)
     {
-        for (int i = 0; i < text.Length; i++)
+        for (int characterIndex = 0; characterIndex < text.Length; characterIndex++)
         {
-            if (!Cp1252.IsMapped(text[i]))
+            if (!Cp1252.IsMapped(text[characterIndex]))
             {
-                return new TextProblem(Codes.Text, Message: $"Character U+{(int)text[i]:X4} at index {i} has no code page 1252 byte.",
-                    Value: ((int)text[i]).ToString("X4", provider: CultureInfo.InvariantCulture), Constraint: "code page 1252 characters");
+                return new TextProblem(Codes.Text, Message: $"Character U+{(int)text[characterIndex]:X4} at index {characterIndex} has no code page 1252 byte.",
+                    Value: ((int)text[characterIndex]).ToString("X4", provider: CultureInfo.InvariantCulture), Constraint: "code page 1252 characters");
             }
         }
 
@@ -364,23 +364,23 @@ internal partial class StringsCodec : PropertyCodec
     /// <summary>The line count of TStrings.SetTextStr: CR, LF or CR LF end a line, NUL ends the text.</summary>
     internal static int LineCount(string text)
     {
-        int count = 0, i = 0;
-        while (i < text.Length && text[i] != '\0')
+        int count = 0, characterIndex = 0;
+        while (characterIndex < text.Length && text[characterIndex] != '\0')
         {
-            while (i < text.Length && text[i] is not ('\0' or '\r' or '\n'))
+            while (characterIndex < text.Length && text[characterIndex] is not ('\0' or '\r' or '\n'))
             {
-                i++;
+                characterIndex++;
             }
 
             count++;
-            if (i < text.Length && text[i] == '\r')
+            if (characterIndex < text.Length && text[characterIndex] == '\r')
             {
-                i++;
+                characterIndex++;
             }
 
-            if (i < text.Length && text[i] == '\n')
+            if (characterIndex < text.Length && text[characterIndex] == '\n')
             {
-                i++;
+                characterIndex++;
             }
         }
         return count;
@@ -404,19 +404,19 @@ internal partial class StringsCodec : PropertyCodec
         if (value is JsonArray array)
         {
             string[] parts = new string[array.Items.Count];
-            for (int i = 0; i < array.Items.Count; i++)
+            for (int lineIndex = 0; lineIndex < array.Items.Count; lineIndex++)
             {
-                if (array.Items[i] is not JsonString line)
+                if (array.Items[lineIndex] is not JsonString line)
                 {
-                    throw context.Fail(Codes.Type, message: "A line is a string.", at: array.Items[i], path: path.Item(i));
+                    throw context.Fail(Codes.Type, message: "A line is a string.", at: array.Items[lineIndex], path: path.Item(lineIndex));
                 }
 
                 if (line.Value.AsSpan().IndexOfAny('\r', '\n', '\0') >= 0)
                 {
-                    throw context.Fail(Codes.Text, message: "A line holds CR, LF or NUL. Use { \"$text\": ... } for such text.", at: line, path: path.Item(i));
+                    throw context.Fail(Codes.Text, message: "A line holds CR, LF or NUL. Use { \"$text\": ... } for such text.", at: line, path: path.Item(lineIndex));
                 }
 
-                parts[i] = line.Value;
+                parts[lineIndex] = line.Value;
             }
             lines = array.Items.Count;
             return Join(parts);
@@ -431,13 +431,13 @@ internal partial class StringsCodec : PropertyCodec
 
     protected static void CheckOnly(EncodeContext context, JsonObject objectValue, DocumentNodePath path, params string[] names)
     {
-        foreach (JsonMember m in objectValue.Members)
+        foreach (JsonMember member in objectValue.Members)
         {
-            if (Array.IndexOf(names, value: m.Name) < 0)
+            if (Array.IndexOf(names, value: member.Name) < 0)
             {
-                throw new ConversionException(new FormatDiagnostic(m.Name.StartsWith('$') ? Codes.ReservedMember : Codes.UnknownMember,
-                    Message: $"Member \"{m.Name}\" is not allowed here.")
-                { File = context.File, Span = m.NameSpan, Path = path.Member(m.Name).ToString() });
+                throw new ConversionException(new FormatDiagnostic(member.Name.StartsWith('$') ? Codes.ReservedMember : Codes.UnknownMember,
+                    Message: $"Member \"{member.Name}\" is not allowed here.")
+                { File = context.File, Span = member.NameSpan, Path = path.Member(member.Name).ToString() });
             }
         }
     }
@@ -461,14 +461,14 @@ internal sealed partial class StringsWithValuesCodec : StringsCodec
         }
 
         List<int> ids = [with(objects.Items.Count)];
-        for (int i = 0; i < objects.Items.Count; i++)
+        for (int index = 0; index < objects.Items.Count; index++)
         {
-            if (objects.Items[i] is not JsonInteger n || n.Value is < int.MinValue or > int.MaxValue)
+            if (objects.Items[index] is not JsonInteger integer || integer.Value is < int.MinValue or > int.MaxValue)
             {
-                throw context.Fail(Codes.Range, message: "An object value is a signed 32-bit integer.", at: objects.Items[i], path: path.Member("objects").Item(i));
+                throw context.Fail(Codes.Range, message: "An object value is a signed 32-bit integer.", at: objects.Items[index], path: path.Member("objects").Item(index));
             }
 
-            ids.Add((int)n.Value);
+            ids.Add((int)integer.Value);
         }
         return (text, ids);
     }
@@ -482,10 +482,10 @@ internal sealed partial class DataCodec(int? size) : PropertyCodec
 
     internal static byte[] HexValue(EncodeContext context, JsonValue value, Tree.DocumentSite site)
     {
-        return value is not JsonString s || !HexText.IsLowerHex(s.Value)
+        return value is not JsonString hexText || !HexText.IsLowerHex(hexText.Value)
             ? throw context.Fail(Codes.Type, message: $"{site.Property?.Name ?? "The value"} is lowercase hexadecimal bytes.", at: value, site.Path, value: value.KindName)
-            : s.Value.Length / 2 > context.Limits.DecompressedBytes
+            : hexText.Value.Length / 2 > context.Limits.DecompressedBytes
             ? throw context.Fail(Codes.Limit, message: "A payload is too large.", at: value, site.Path)
-            : HexText.Decode(s.Value);
+            : HexText.Decode(hexText.Value);
     }
 }

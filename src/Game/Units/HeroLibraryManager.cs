@@ -189,17 +189,4 @@ public sealed class HeroLibraryManager : EngineObject
 
         return result;
     }
-
-    // Hero.PAS:2750
-    public void DeleteLibrary(int index)
-    {
-        if (index < _libraries.GetCount() && index > 0)
-        {
-            string name = this[index].GetName();
-            // The list goes in both forms, so an original of the same name does not return.
-            _ = RtlHost.Files.DeleteFile($"{GetEngine().StartupDirectory}User\\{name}{DocumentKind.HeroList.OriginalExtension}");
-            _ = RtlHost.Files.DeleteFile($"{GetEngine().StartupDirectory}User\\{name}{DocumentKind.HeroList.OwnExtension}");
-            this[index].Dispose();
-        }
-    }
 }

@@ -4,7 +4,7 @@ namespace Aow.Rtl;
 
 public static class PCharStrings
 {
-    public static int StrLen(Ptr<byte> value)
+    public static int NullTerminatedLength(Ptr<byte> value)
     {
         int count = 0;
         while (value[count] != 0)
@@ -15,19 +15,19 @@ public static class PCharStrings
         return count;
     }
 
-    public static string StrPasBuffer(ReadOnlySpan<byte> value)
+    public static string PascalStringFromBuffer(ReadOnlySpan<byte> value)
     {
         int end = value.IndexOf((byte)0);
         return Cp1252.Decode((end < 0 ? value : value[..end]).ToArray());
     }
 
-    public static Ptr<byte> StrCopy(Ptr<byte> destination, Ptr<byte> source)
+    public static Ptr<byte> StringCopy(Ptr<byte> destination, Ptr<byte> source)
     {
-        Ptr<byte>.Copy(source, destination, count: StrLen(source) + 1);
+        Ptr<byte>.Copy(source, destination, count: NullTerminatedLength(source) + 1);
         return destination;
     }
 
-    public static int StrLComp(Ptr<byte> left, Ptr<byte> right, int maxLength)
+    public static int CompareStringLimited(Ptr<byte> left, Ptr<byte> right, int maxLength)
     {
         for (int i = 0; i < maxLength; i++)
         {
@@ -40,16 +40,16 @@ public static class PCharStrings
         return 0;
     }
 
-    public static Ptr<byte> StrScan(Ptr<byte> value, byte character)
+    public static Ptr<byte> StringScan(Ptr<byte> value, byte character)
     {
-        for (int i = 0; ; i++)
+        for (int offset = 0; ; offset++)
         {
-            if (value[i] == character)
+            if (value[offset] == character)
             {
-                return value + i;
+                return value + offset;
             }
 
-            if (value[i] == 0)
+            if (value[offset] == 0)
             {
                 return default;
             }
@@ -59,7 +59,7 @@ public static class PCharStrings
     public static string SetString(Ptr<byte> source, int length) => length <= 0 ? ""
         : source.IsNull ? new string('\0', count: length) : Cp1252.Decode(source.AsSpan(length));
 
-    public static string FromPChar(Ptr<byte> value) => value.IsNull ? "" : Cp1252.Decode(value.AsSpan(StrLen(value)));
+    public static string FromPChar(Ptr<byte> value) => value.IsNull ? "" : Cp1252.Decode(value.AsSpan(NullTerminatedLength(value)));
 
     public static string NullTerminatedText(string? value)
     {

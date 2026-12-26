@@ -21,7 +21,10 @@ public class AutoProduceAIPlayerAction(CustomNode? owner) : AIPlayerAction(owner
 {
 
     private int _productionIndex;
-    private int _state;
+    private Step _step;
+
+    private bool IsDone { get; set; }
+
     private int _goldUpkeep;
     private int _manaUpkeep;
     private readonly List<AutoProduction> _productions = [];
@@ -29,9 +32,9 @@ public class AutoProduceAIPlayerAction(CustomNode? owner) : AIPlayerAction(owner
     // AI.pas:1532
     public override bool Process()
     {
-        switch (_state)
+        switch (_step)
         {
-            case 0:
+            case Step.ReserveUpkeep:
                 {
                     Player player = Control.Player;
                     if (player.PlayerIndex != PlayerId.Independent)
@@ -76,22 +79,22 @@ public class AutoProduceAIPlayerAction(CustomNode? owner) : AIPlayerAction(owner
                         if (player.PlayerIndex != PlayerId.Independent && (player.AIBudget.Gold > 25 || player.AIBudget.Mana > 25) && (_goldUpkeep > 0 || _manaUpkeep > 0))
                         {
                             _productionIndex = -1;
-                            _state += 1;
+                            Enter(Step.RankProductions);
                         }
                         else
                         {
-                            _state = -1;
+                            MarkDone();
                         }
                     }
                     else
                     {
-                        _state = -1;
+                        MarkDone();
                     }
                 }
 
                 break;
-            case 1:
-                while (_state == 1)
+            case Step.RankProductions:
+                while (!IsDone && _step == Step.RankProductions)
                 {
                     _productionIndex += 1;
                     ProductionControlList controls = Control.Player.ProductionControls;
@@ -104,18 +107,18 @@ public class AutoProduceAIPlayerAction(CustomNode? owner) : AIPlayerAction(owner
                         _productions.SortDelphiDescending(key: static production => production.Priority);
                         if (_productions.Count != 0)
                         {
-                            _state += 1;
+                            Enter(Step.Produce);
                         }
                         else
                         {
-                            _state = -1;
+                            MarkDone();
                         }
                     }
                 }
 
                 break;
-            case 2:
-                while (_state == 2 && !Control.Player.GetBusy())
+            case Step.Produce:
+                while (!IsDone && _step == Step.Produce && !Control.Player.GetBusy())
                 {
                     int index = 0;
                     int priority = Round(_productions[0].Priority * 0.8);
@@ -142,7 +145,7 @@ public class AutoProduceAIPlayerAction(CustomNode? owner) : AIPlayerAction(owner
                     _productions.RemoveAt(index);
                     if (!(_productions.Count != 0 && (_goldUpkeep > 2 || _manaUpkeep > 2) && (Control.Player.AIBudget.Gold > 25 || Control.Player.AIBudget.Mana > 25)))
                     {
-                        _state = -1;
+                        MarkDone();
                     }
                 }
 
@@ -151,7 +154,7 @@ public class AutoProduceAIPlayerAction(CustomNode? owner) : AIPlayerAction(owner
                 break;
         }
 
-        return _state != -1;
+        return !IsDone;
     }
 
     // AI.pas:1222
@@ -530,5 +533,20 @@ public class AutoProduceAIPlayerAction(CustomNode? owner) : AIPlayerAction(owner
 
         public override int GetHashCode()
             => throw new NotSupportedException("AutoProduction does not support identity hashing on the game thread (issue 417).");
+    }
+
+    private void Enter(Step step)
+    {
+        _step = step;
+        IsDone = false;
+    }
+
+    private void MarkDone() => IsDone = true;
+
+    private enum Step
+    {
+        ReserveUpkeep,
+        RankProductions,
+        Produce,
     }
 }

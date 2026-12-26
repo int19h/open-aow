@@ -84,9 +84,9 @@ public sealed class EngineSupportTests
     [Fact]
     public void DelegateHalvesRemainDistinctFromFullDelegateEquality()
     {
-        Receiver a = new();
-        Receiver b = new();
-        NotifyEvent<object> first = a.Event, second = b.Event;
+        Receiver firstReceiver = new();
+        Receiver secondReceiver = new();
+        NotifyEvent<object> first = firstReceiver.Event, second = secondReceiver.Event;
         Assert.Equal(((Delegate?)first)?.Method, ((Delegate?)second)?.Method);
         Assert.NotSame(((Delegate?)first)?.Target, ((Delegate?)second)?.Target);
         Assert.Null(((Delegate?)null)?.Method);
@@ -114,7 +114,7 @@ public sealed class EngineSupportTests
     {
         foreach (CompressionLevel level in new[] { CompressionLevel.NoCompression, CompressionLevel.Fastest, CompressionLevel.Optimal, CompressionLevel.SmallestSize })
         {
-            byte[] expected = [.. Enumerable.Range(0, count: 8193).Select(i => (byte)(i * 17))];
+            byte[] expected = [.. Enumerable.Range(0, count: 8_193).Select(index => (byte)(index * 17))];
             MemoryStream backing = new();
             ZLibStream compressor = new(backing, compressionLevel: level, leaveOpen: true);
             compressor.Write(expected);

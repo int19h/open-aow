@@ -11,6 +11,7 @@
     <NoWarn>$(NoWarn);CS0162;CS0465;CS0649;CA2255</NoWarn>
   </PropertyGroup>
   <ItemGroup>
+    <EmbeddedResource Include="Catalog\Maps\*.csv" LogicalName="Aow.Game.Catalog.Maps.%(Filename)%(Extension)" />
     <InternalsVisibleTo Include="Aow" />
     <!-- The oracle host sends a directed move order (issue 344, decision 5). -->
     <InternalsVisibleTo Include="Aow.Headless" />

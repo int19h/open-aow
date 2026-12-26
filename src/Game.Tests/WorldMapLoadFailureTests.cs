@@ -64,6 +64,24 @@ public sealed class WorldMapLoadFailureTests : IDisposable
     }
 
     [Fact]
+    public void AClosedCampaignFolderShowsItsMessage()
+    {
+        WorldMap world = Prepare(state: 7, campaign: out _, owner: out Component owner, ui: out UIContext ui);
+        using (owner)
+        using (ui)
+        {
+            Directory.Delete(Path.Combine(_directory, "root", "Scenario", "Campaign"));
+            string? shown = null;
+            LegacyApplication.MessageHandler = text => shown = text;
+
+            world.UpdateCampaignState();
+
+            Assert.NotNull(shown);
+            Assert.Contains("The campaign folder did not open.", shown, comparisonType: StringComparison.Ordinal);
+        }
+    }
+
+    [Fact]
     public void AFailedTransferLeavesTheWorldControlsAndTheSelection()
     {
         WorldMap world = Prepare(state: 3, out WorldMapCampaign campaign, out Component owner, out UIContext ui);

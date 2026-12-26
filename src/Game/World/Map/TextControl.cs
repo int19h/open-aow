@@ -1,7 +1,8 @@
 // Translated from AoWE.pas.
 using System.Globalization;
 using Aow.Engine.Nodes;
-
+using Aow.Game.Catalog;
+using Aow.Game.Magic;
 using Aow.Rtl;
 
 namespace Aow.Game.World.Map;
@@ -18,6 +19,18 @@ public sealed class TextControl(CustomNode? owner) : OwningNode(owner), IChildLi
     protected sealed override bool AcceptsChild(EngineObject child) => child is TextControlItem;
 
     int IChildSink<TextControlItem>.AddChild(TextControlItem child) => AddChild(child);
+
+    public CatalogKey KeyOf(TextControlItem item)
+    {
+        int slot = FindChildIndex(item);
+        if (!ReferenceEquals(item.Owner, this) || slot < 0)
+        {
+            throw new InvalidOperationException("A text item must have its place in the text catalog before its key is read.");
+        }
+
+        string name = CatalogName.ForRow(CatalogMaps.Text, position: item.Id, derivedName: CatalogName.ForText(item));
+        return new(CatalogKey.BaseModId, Name: name);
+    }
 
     // Structur.PAS:4419
     public TextControlItem? GetItem(int index) => index >= 0 && index < Count ? this[index] : null;
@@ -74,9 +87,9 @@ public sealed class TextControl(CustomNode? owner) : OwningNode(owner), IChildLi
     {
         GameEngine? engine = FindEngine();
         return engine is { } found && found.GamePackOrNull is { } pack && ReferenceEquals(this, pack.TextControl)
-            ? Path.GetFileName(GamePack.TextListPath(found.HssFileName))
+            ? DelphiPaths.ExtractFileName(GamePack.TextListPath(found.HssFileName))
             : engine?.StrategicMapOrNull is { } map && ReferenceEquals(this, map.TextControl)
-                ? map.FileName.Length == 0 ? "StrategicMap" : Path.GetFileName(map.FileName)
+                ? map.FileName.Length == 0 ? "StrategicMap" : DelphiPaths.ExtractFileName(map.FileName)
                 : "TextControl";
     }
 

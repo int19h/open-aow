@@ -48,7 +48,7 @@ public sealed class Checker(TextWriter output, TextWriter errors)
 
     public static string OracleRoot => ConfiguredPaths.RequireConfiguredOracleRoot();
 
-    public int Run(Options o)
+    public int Run(Options options)
     {
         if (ConfiguredGameRoot is null)
         {
@@ -59,15 +59,15 @@ public sealed class Checker(TextWriter output, TextWriter errors)
         int pinned = 0, expected = 0;
         Expectation? expectation = null;
         CensusFacts? census = null;
-        if (o.Expect is not null)
+        if (options.Expect is not null)
         {
             try
             {
-                (census, expectation) = Expectation.Load(o.Expect);
+                (census, expectation) = Expectation.Load(options.Expect);
             }
             catch (ExpectationException error)
             {
-                errors.WriteLine($"{o.Expect}: {error.Message}");
+                errors.WriteLine($"{options.Expect}: {error.Message}");
                 return Program.Error;
             }
             foreach (CensusRow row in census.Rows)
@@ -108,12 +108,12 @@ public sealed class Checker(TextWriter output, TextWriter errors)
                 CheckOriginal(row.Identity, bytes, profile: FileProfile.Find(row.Profile), row.Kind, inCensus: true);
             }
         }
-        foreach (string target in o.Positional)
+        foreach (string target in options.Positional)
         {
-            List<string> files = Directory.Exists(target) ? [.. Commands.Enumerate(target).Select(r => Path.Combine(target, r))] : [target];
+            List<string> files = Directory.Exists(target) ? [.. Commands.Enumerate(target).Select(relativePath => Path.Combine(target, relativePath))] : [target];
             foreach (string file in files)
             {
-                CheckFile(file, o.Kind, o.Profile);
+                CheckFile(file, options.Kind, options.Profile);
             }
         }
 
@@ -131,16 +131,16 @@ public sealed class Checker(TextWriter output, TextWriter errors)
         output.WriteLine($"G1: {_exactRoundTrips} byte-exact, {_maskedRoundTrips} exact outside marks, {_documentG1RoundTrips} compared as documents");
         if (_maskedBytesByRule.Count > 0)
         {
-            output.WriteLine($"Masked bytes by rule: {string.Join(", ", values: _maskedBytesByRule.Select(r => $"{r.Key} {r.Value}"))}");
+            output.WriteLine($"Masked bytes by rule: {string.Join(", ", values: _maskedBytesByRule.Select(rule => $"{rule.Key} {rule.Value}"))}");
         }
-        output.WriteLine($"Validation: {_validated} imported documents pass the unit validators ({string.Join(", ", values: FormatMapping.Validators.Select(v => v.Name))}, {FormatMapping.All.Count} mapped classes), {_refused} refused");
+        output.WriteLine($"Validation: {_validated} imported documents pass the unit validators ({string.Join(", ", values: FormatMapping.Validators.Select(validator => validator.Name))}, {FormatMapping.All.Count} mapped classes), {_refused} refused");
         output.WriteLine((census is null
             ? "Schema: unclassified sites not checked without a census, "
             : $"Schema: {census.UnexplainedSites} unclassified sites (census {census.Sha256[..12]}), ") +
             $"{schema.RegistrationAmbiguities.Count} registration ambiguities in {schema.Engines.Count} engine tables (measured at schema load, {schema.Classes.Count} classes, schema {schema.Hash[..12]})");
-        foreach (string a in schema.RegistrationAmbiguities)
+        foreach (string ambiguity in schema.RegistrationAmbiguities)
         {
-            errors.WriteLine($"registration ambiguity: {a}");
+            errors.WriteLine($"registration ambiguity: {ambiguity}");
         }
 
         if (census is not null)
@@ -148,15 +148,15 @@ public sealed class Checker(TextWriter output, TextWriter errors)
             output.WriteLine($"Pinned: {pinned} of {expected} census files present with their pinned SHA-256");
         }
 
-        foreach ((string profile, ProfileTally t) in _tallies)
+        foreach ((string profile, ProfileTally tally) in _tallies)
         {
-            output.WriteLine($"Profile {profile}: {t.Files} files, {t.OriginalRoundTrips} G1 ({t.Exact} exact, {t.Masked} masked, {t.Document} document), {t.DocumentRoundTrips} G2, {t.StableNormalizations} G-own");
+            output.WriteLine($"Profile {profile}: {tally.Files} files, {tally.OriginalRoundTrips} G1 ({tally.Exact} exact, {tally.Masked} masked, {tally.Document} document), {tally.DocumentRoundTrips} G2, {tally.StableNormalizations} G-own");
         }
 
         output.WriteLine(_legacy.Count == 0 ? "Legacy rules: none fired" :
-            $"Legacy rules: {string.Join(", ", values: _legacy.Select(l => $"{l.Key} {l.Value.Occurrences} in {l.Value.Files.Count} file(s) ({string.Join(", ", values: l.Value.Files)})"))}");
+            $"Legacy rules: {string.Join(", ", values: _legacy.Select(legacy => $"{legacy.Key} {legacy.Value.Occurrences} in {legacy.Value.Files.Count} file(s) ({string.Join(", ", values: legacy.Value.Files)})"))}");
         output.WriteLine("G3: unavailable in aowconv. Independent model-reader checks for world-hsm and tactical-hsm payloads run in the external verification suite. Other profiles have no independent reader yet.");
-        foreach ((string name, string profile, long size, long inflated, double importMs, double exportMs, long json) in _timings.OrderByDescending(t => t.Inflated).Take(3))
+        foreach ((string name, string profile, long size, long inflated, double importMs, double exportMs, long json) in _timings.OrderByDescending(timing => timing.Inflated).Take(3))
         {
             output.WriteLine(string.Create(CultureInfo.InvariantCulture,
                 handler: $"Measure: {name} ({profile}), {size} bytes, {inflated} payload bytes, own JSON {json} bytes, import {importMs:F0} ms, export {exportMs:F0} ms"));
@@ -166,15 +166,15 @@ public sealed class Checker(TextWriter output, TextWriter errors)
         if (expectation is not null)
         {
             List<string> problems = expectation.Compare(_corpusExact, masked: _corpusMasked, document: _corpusDocument, maskedRules: _corpusMaskedRules, profiles: _corpusProfiles, legacyRules: _corpusLegacy);
-            foreach (string p in problems)
+            foreach (string problem in problems)
             {
-                errors.WriteLine($"expectation drift: {p}");
+                errors.WriteLine($"expectation drift: {problem}");
             }
 
             drift = problems.Count > 0;
             output.WriteLine(drift
-                ? $"Expect: {problems.Count} pinned G1 counts differ from {o.Expect}"
-                : $"Expect: G1 counts, masked bytes by rule, per-profile counts and legacy rules match {Path.GetFileName(o.Expect)} ({expectation.Sha256[..12]})");
+                ? $"Expect: {problems.Count} pinned G1 counts differ from {options.Expect}"
+                : $"Expect: G1 counts, masked bytes by rule, per-profile counts and legacy rules match {Path.GetFileName(options.Expect)} ({expectation.Sha256[..12]})");
         }
         else if (census is not null)
         {
@@ -194,22 +194,22 @@ public sealed class Checker(TextWriter output, TextWriter errors)
 
     private ProfileTally Tally(string profile)
     {
-        if (!_tallies.TryGetValue(profile, out ProfileTally? t))
+        if (!_tallies.TryGetValue(profile, out ProfileTally? tally))
         {
-            _tallies[profile] = t = new ProfileTally();
+            _tallies[profile] = tally = new ProfileTally();
         }
 
-        return t;
+        return tally;
     }
 
     private void CheckFile(string path, string? kind, string? profile)
     {
         byte[] bytes = File.ReadAllBytes(path);
-        Classification c = GameFiles.Classify(bytes, extension: Path.GetExtension(path), kind, profileName: profile);
-        switch (c.Format)
+        Classification classification = GameFiles.Classify(bytes, extension: Path.GetExtension(path), kind, profileName: profile);
+        switch (classification.Format)
         {
             case DetectedFormat.Original:
-                CheckOriginal(path, bytes, c.Profile, c.Kind!, inCensus: false);
+                CheckOriginal(path, bytes, classification.Profile, classification.Kind!, inCensus: false);
                 break;
             case DetectedFormat.OwnJson or DetectedFormat.GzipOwnJson:
                 CheckOwn(path, bytes);
@@ -219,7 +219,7 @@ public sealed class Checker(TextWriter output, TextWriter errors)
             case DetectedFormat.UnsupportedKind:
             case DetectedFormat.Unknown:
             default:
-                Failure(path, message: c.Error?.ToString() ?? $"unknown format ({c.Format})");
+                Failure(path, message: classification.Error?.ToString() ?? $"unknown format ({classification.Format})");
                 break;
         }
     }
@@ -230,9 +230,9 @@ public sealed class Checker(TextWriter output, TextWriter errors)
         _ownDocuments++;
         try
         {
-            byte[] n1 = GameFiles.Normalize(bytes, fileName: name);
-            byte[] n2 = GameFiles.Normalize(n1, fileName: name);
-            if (n1.AsSpan().SequenceEqual(n2))
+            byte[] firstNormalization = GameFiles.Normalize(bytes, fileName: name);
+            byte[] secondNormalization = GameFiles.Normalize(firstNormalization, fileName: name);
+            if (firstNormalization.AsSpan().SequenceEqual(secondNormalization))
             {
                 _stableNormalizations++;
             }
@@ -278,7 +278,7 @@ public sealed class Checker(TextWriter output, TextWriter errors)
             // The unit validators the game runs before it loads (own-formats.md 2.7). A refusal of
             // an original the game loads is a failure of the validators.
             ValidationContext context = new(imported.Document, profile, kind, file: name);
-            List<FormatDiagnostic> findings = [.. FormatMapping.Validators.SelectMany(v => v.Validate(context))];
+            List<FormatDiagnostic> findings = [.. FormatMapping.Validators.SelectMany(validator => validator.Validate(context))];
             if (findings.Count == 0)
             {
                 _validated++;
@@ -365,11 +365,11 @@ public sealed class Checker(TextWriter output, TextWriter errors)
             }
 
             ImportResult again = GameFiles.Import(exported.Bytes, profile, kind, fileName: name);
-            byte[] text2 = GameFiles.Write(again.Document);
-            if (!text.AsSpan().SequenceEqual(text2))
+            byte[] againText = GameFiles.Write(again.Document);
+            if (!text.AsSpan().SequenceEqual(againText))
             {
                 _differences++;
-                int at = text.AsSpan().CommonPrefixLength(text2);
+                int at = text.AsSpan().CommonPrefixLength(againText);
                 errors.WriteLine($"{name}: G2 differs at document byte {at}");
                 return;
             }

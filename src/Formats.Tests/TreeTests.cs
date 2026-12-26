@@ -25,7 +25,7 @@ public sealed class TreeTests : FormatsTest
     {
         Sample source = Full();
         JsonObject document = Write(source);
-        Assert.Equal(SampleClass.Properties.Select(SampleClass.DocumentName).Where(name => document.Find(name) is not null), document.Members.Select(m => m.Name));
+        Assert.Equal(SampleClass.Properties.Select(SampleClass.DocumentName).Where(name => document.Find(name) is not null), document.Members.Select(member => member.Name));
         Assert.Equal("0a0b0c0d", ((JsonString)document["Blob"]!).Value);
         Assert.Equal("Jörg", ((JsonString)document["Title"]!).Value);
         Assert.Equal(4, ((JsonInteger)document["Player"]!).Value);
@@ -40,7 +40,7 @@ public sealed class TreeTests : FormatsTest
     public void FallbacksAndEmptyValuesAreAbsent()
     {
         JsonObject document = Write(new Sample());
-        Assert.Equal(["Blob"], document.Members.Select(m => m.Name).ToList());
+        Assert.Equal(["Blob"], document.Members.Select(member => member.Name).ToList());
         Assert.Equal("00000000", ((JsonString)document["Blob"]!).Value);
         Sample loaded = new()
         {
@@ -79,7 +79,7 @@ public sealed class TreeTests : FormatsTest
             Small = 255,
             SmallFallback = 0,
             SignedByte = -128,
-            Word = 65535,
+            Word = 65_535,
             WordFallback = 0,
             Flag = true,
         });
@@ -88,15 +88,15 @@ public sealed class TreeTests : FormatsTest
         Assert.Equal(255, loaded.Small);
         Assert.Equal(0, loaded.SmallFallback);
         Assert.Equal(-128, loaded.SignedByte);
-        Assert.Equal(65535, loaded.Word);
+        Assert.Equal(65_535, loaded.Word);
         Assert.Equal(0, loaded.WordFallback);
         Assert.True(loaded.Flag);
-        Sample other = RoundTrip(new Sample { Number = int.MaxValue, NumberFallback = 8, SmallFallback = 255, SignedByte = 127, WordFallback = 65535 });
+        Sample other = RoundTrip(new Sample { Number = int.MaxValue, NumberFallback = 8, SmallFallback = 255, SignedByte = 127, WordFallback = 65_535 });
         Assert.Equal(int.MaxValue, other.Number);
         Assert.Equal(8, other.NumberFallback);
         Assert.Equal(255, other.SmallFallback);
         Assert.Equal(127, other.SignedByte);
-        Assert.Equal(65535, other.WordFallback);
+        Assert.Equal(65_535, other.WordFallback);
     }
 
     [Fact]
@@ -176,7 +176,7 @@ public sealed class TreeTests : FormatsTest
         Assert.Equal(6, continued.Number);
         Sample stopped = new() { Number = 1 };
         ConversionException createdError = Assert.Throws<ConversionException>(() =>
-            TreeReader.Read(created, objectValue: stopped, factory: new TestFactory(), static (_, out cont) => cont = false));
+            TreeReader.Read(created, objectValue: stopped, factory: new TestFactory(), static (_, out continueLoad) => continueLoad = false));
         Assert.Equal(Codes.Required, createdError.Diagnostic.Code);
         Assert.Equal("root.Made.Extra", createdError.Diagnostic.Path);
         Assert.Equal(1, stopped.Number);
@@ -197,7 +197,7 @@ public sealed class TreeTests : FormatsTest
         refused.Fixed.Number = 4;
         Inner refusedFixed = refused.Fixed;
         ConversionException fixedError = Assert.Throws<ConversionException>(() =>
-            TreeReader.Read(parent, objectValue: refused, factory: new TestFactory(), static (_, out cont) => cont = false));
+            TreeReader.Read(parent, objectValue: refused, factory: new TestFactory(), static (_, out continueLoad) => continueLoad = false));
         Assert.Equal(Codes.Type, fixedError.Diagnostic.Code);
         Assert.Equal("root.Fixed.N", fixedError.Diagnostic.Path);
         Assert.Same(refusedFixed, refused.Fixed);
@@ -252,7 +252,7 @@ public sealed class TreeTests : FormatsTest
 
         List<DroppedObject> stoppedList = [];
         _ = Assert.Throws<ConversionException>(() =>
-            TreeReader.Read(root, objectValue: new Sample(), factory: new TestFactory(), onError: static (_, out cont) => cont = false, dropped: stoppedList));
+            TreeReader.Read(root, objectValue: new Sample(), factory: new TestFactory(), onError: static (_, out continueLoad) => continueLoad = false, dropped: stoppedList));
         Assert.Empty(stoppedList);
 
         List<DroppedObject> clean = [];
@@ -298,9 +298,9 @@ public sealed class TreeTests : FormatsTest
     public void AListLongerThanAFixedArrayRoundTrips()
     {
         Sample source = new();
-        for (int i = 0; i < 300; i++)
+        for (int index = 0; index < 300; index++)
         {
-            source.Scores.Add(i - 10);
+            source.Scores.Add(index - 10);
         }
 
         source.Scores[0] = 0;
@@ -329,7 +329,7 @@ public sealed class TreeTests : FormatsTest
         Assert.Equal(0, absent.PairA);
         Assert.Equal(4, absent.PairB);
         JsonObject written = Write(new Sample { PairA = 2, PairB = 4 });
-        Assert.Equal(["A"], ((JsonObject)written["Pair"]!).Members.Select(m => m.Name).ToList());
+        Assert.Equal(["A"], ((JsonObject)written["Pair"]!).Members.Select(member => member.Name).ToList());
     }
 
     [Fact]
@@ -457,7 +457,7 @@ public sealed class TreeTests : FormatsTest
             Small = 255,
             SmallFallback = 1,
             SignedByte = 127,
-            Word = 65535,
+            Word = 65_535,
             WordFallback = 10,
             Flag = true,
             Title = "Jörg",
@@ -504,7 +504,7 @@ public sealed class TreeTests : FormatsTest
         Assert.Equal(expected.EditorObjects, actual.EditorObjects);
         Assert.Equal(expected.Scores, actual.Scores);
         Assert.Equal(expected.Flags, actual.Flags);
-        Assert.Equal(expected.Kids.Select(k => k.Number).ToList(), [.. actual.Kids.Select(k => k.Number)]);
+        Assert.Equal(expected.Kids.Select(kid => kid.Number).ToList(), [.. actual.Kids.Select(kid => kid.Number)]);
         Assert.Equal(expected.Made is Inner made ? made.Number : -1, actual.Made is Inner loaded ? loaded.Number : -1);
         Assert.Equal(expected.Fixed.Number, actual.Fixed.Number);
     }

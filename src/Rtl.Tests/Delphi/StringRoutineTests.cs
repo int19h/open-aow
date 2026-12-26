@@ -65,9 +65,9 @@ public sealed class StringRoutineTests
             Assert.Equal(DelphiStrings.RequireString((string?)ansi).Length, DelphiStrings.RequireString((string?)text).Length);
             for (int i = 1; i <= text.Length; i++)
             {
-                foreach (byte b in new byte[] { 0, 88, 128, 255 })
+                foreach (byte byteValue in new byte[] { 0, 88, 128, 255 })
                 {
-                    Assert.Equal(DelphiStrings.WithChar(ansi, index: i, character: Cp1252.Char(b)), DelphiStrings.WithChar(text, index: i, character: Cp1252.Char(b)));
+                    Assert.Equal(DelphiStrings.WithChar(ansi, index: i, character: Cp1252.Char(byteValue)), DelphiStrings.WithChar(text, index: i, character: Cp1252.Char(byteValue)));
                 }
             }
 
@@ -100,27 +100,27 @@ public sealed class StringRoutineTests
     [Fact]
     public void ComparisonsMatchAnsiRoutinesOverEveryBytePairAndProbeStrings()
     {
-        for (int a = 0; a < 256; a++)
+        for (int left = 0; left < 256; left++)
         {
-            for (int b = 0; b < 256; b++)
+            for (int right = 0; right < 256; right++)
             {
-                string first = Cp1252.Text((byte)a);
-                string second = Cp1252.Text((byte)b);
-                string x = Cp1252.Text((byte)a), y = Cp1252.Text((byte)b);
-                Assert.Equal(DelphiTextCompare.CompareStr(first, second), DelphiTextCompare.CompareStr(x, y));
-                Assert.Equal(DelphiTextCompare.CompareText(first, second), DelphiTextCompare.CompareText(x, y));
-                Assert.Equal(DelphiTextCompare.AnsiCompareStr(first, second), DelphiTextCompare.AnsiCompareStr(x, y));
-                Assert.Equal(DelphiTextCompare.AnsiCompareText(first, second), DelphiTextCompare.AnsiCompareText(x, y));
+                string first = Cp1252.Text((byte)left);
+                string second = Cp1252.Text((byte)right);
+                string againLeft = Cp1252.Text((byte)left), againRight = Cp1252.Text((byte)right);
+                Assert.Equal(DelphiTextCompare.CompareStr(first, second), DelphiTextCompare.CompareStr(againLeft, againRight));
+                Assert.Equal(DelphiTextCompare.CompareText(first, second), DelphiTextCompare.CompareText(againLeft, againRight));
+                Assert.Equal(DelphiTextCompare.AnsiCompareStr(first, second), DelphiTextCompare.AnsiCompareStr(againLeft, againRight));
+                Assert.Equal(DelphiTextCompare.AnsiCompareText(first, second), DelphiTextCompare.AnsiCompareText(againLeft, againRight));
             }
         }
-        foreach ((string? a, string? b) in new[] {
+        foreach ((string? left, string? right) in new[] {
             ("abc", "ABC"), ("ab", "ABC"), ("\u00e0", "\u00c0"), ("", "a"),
             ("a\0b", "A\0c"), ("a", "abc"), ("\u00c0\u0160\u0152\u0178", "\u00e0\u0161\u0153\u00ff") })
         {
-            Assert.Equal(DelphiTextCompare.CompareStr(Ansi(a), Ansi(b)), DelphiTextCompare.CompareStr(a, b));
-            Assert.Equal(DelphiTextCompare.CompareText(Ansi(a), Ansi(b)), DelphiTextCompare.CompareText(a, b));
-            Assert.Equal(DelphiTextCompare.AnsiCompareStr(Ansi(a), Ansi(b)), DelphiTextCompare.AnsiCompareStr(a, b));
-            Assert.Equal(DelphiTextCompare.AnsiCompareText(Ansi(a), Ansi(b)), DelphiTextCompare.AnsiCompareText(a, b));
+            Assert.Equal(DelphiTextCompare.CompareStr(Ansi(left), Ansi(right)), DelphiTextCompare.CompareStr(left, right));
+            Assert.Equal(DelphiTextCompare.CompareText(Ansi(left), Ansi(right)), DelphiTextCompare.CompareText(left, right));
+            Assert.Equal(DelphiTextCompare.AnsiCompareStr(Ansi(left), Ansi(right)), DelphiTextCompare.AnsiCompareStr(left, right));
+            Assert.Equal(DelphiTextCompare.AnsiCompareText(Ansi(left), Ansi(right)), DelphiTextCompare.AnsiCompareText(left, right));
         }
     }
 
@@ -134,11 +134,11 @@ public sealed class StringRoutineTests
             Assert.Equal(DelphiStrings.TrimRight(Ansi(text)), DelphiStrings.TrimRight(text));
             Assert.Equal($"'{DelphiStrings.RequireString((string?)Ansi(text)).Replace("'", "''")}'", $"'{DelphiStrings.RequireString((string?)text).Replace("'", "''")}'");
         }
-        for (int b = 0; b < 256; b++)
+        for (int byteValue = 0; byteValue < 256; byteValue++)
         {
             foreach (int count in new[] { -1, 0, 1, 3 })
             {
-                Assert.Equal(DelphiStrings.StringOfChar(Cp1252.Char((byte)b), count), DelphiStrings.StringOfChar(Cp1252.Char((byte)b), count));
+                Assert.Equal(DelphiStrings.StringOfChar(Cp1252.Char((byte)byteValue), count), DelphiStrings.StringOfChar(Cp1252.Char((byte)byteValue), count));
             }
         }
     }

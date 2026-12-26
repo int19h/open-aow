@@ -28,22 +28,22 @@ public sealed class InputMapper
     public void SetModifiers(int modifiers) => _modifiers = modifiers;
 
     internal static bool IsCommandV(int keycode, int scancode, int modifiers, bool macOS)
-        => macOS && VirtualKey(keycode, scancode) == 'V' && (modifiers & 3_072) != 0;
+        => macOS && VirtualKey(keycode, scancode) == 'V' && (modifiers & 0b1100_0000_0000) != 0;
 
     private ShiftStates Shift(bool twice = false)
     {
         ShiftStates state = default;
-        if ((_modifiers & 3) != 0)
+        if ((_modifiers & 0b11) != 0)
         {
             state |= ShiftStates.Shift;
         }
 
-        if ((_modifiers & 192) != 0)
+        if ((_modifiers & 0b1100_0000) != 0)
         {
-            state |= ShiftStates.Ctrl;
+            state |= ShiftStates.Control;
         }
 
-        if ((_modifiers & 768) != 0)
+        if ((_modifiers & 0b11_0000_0000) != 0)
         {
             state |= ShiftStates.Alt;
         }
@@ -53,7 +53,7 @@ public sealed class InputMapper
             state |= ShiftStates.Left;
         }
 
-        if ((_buttons & 4) != 0)
+        if ((_buttons & 0b100) != 0)
         {
             state |= ShiftStates.Right;
         }
@@ -63,7 +63,7 @@ public sealed class InputMapper
 
     public void Motion(float x, float y, uint state, DisplayViewport viewport, IDisplayEvents sink)
     {
-        _buttons = state & 5;
+        _buttons = state & 0b101;
         (int mappedX, int mappedY, bool inside) = viewport.Map(x, y);
         bool wasInside = _inside;
         _inside = inside;
@@ -190,7 +190,7 @@ public sealed class InputMapper
         ShiftStates shift = Shift();
         if (IsCommandV(keycode, scancode, _modifiers, macOS: OperatingSystem.IsMacOS()))
         {
-            shift |= ShiftStates.Ctrl;
+            shift |= ShiftStates.Control;
         }
 
         sink.KeyDown(key, shift);

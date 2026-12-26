@@ -372,17 +372,17 @@ public static class NameTable
             bool isQuoted = false;
             bool isRecordStart = true;
             string normalized = text.Replace("\r\n", "\n").Replace('\r', '\n');
-            for (int i = 0; i < normalized.Length; i++)
+            for (int characterIndex = 0; characterIndex < normalized.Length; characterIndex++)
             {
-                char character = normalized[i];
+                char character = normalized[characterIndex];
                 if (isQuoted)
                 {
                     if (character == '"')
                     {
-                        if (i + 1 < normalized.Length && normalized[i + 1] == '"')
+                        if (characterIndex + 1 < normalized.Length && normalized[characterIndex + 1] == '"')
                         {
                             _ = field.Append('"');
-                            i++;
+                            characterIndex++;
                         }
                         else
                         {
@@ -399,8 +399,8 @@ public static class NameTable
                 }
                 if (isRecordStart && character == '#')
                 {
-                    int end = normalized.IndexOf('\n', startIndex: i);
-                    i = end < 0 ? normalized.Length - 1 : end;
+                    int end = normalized.IndexOf('\n', startIndex: characterIndex);
+                    characterIndex = end < 0 ? normalized.Length - 1 : end;
                     continue;
                 }
                 if (character == '"')
@@ -703,14 +703,14 @@ public static class NameTable
         {
             string[] parts = qualified.Split('.');
             int start = parts.Length - 1;
-            for (int i = 1; i <= parts.Length; i++)
+            for (int prefixPartCount = 1; prefixPartCount <= parts.Length; prefixPartCount++)
             {
-                if (!names.Contains(string.Join('.', value: parts[..i])))
+                if (!names.Contains(string.Join('.', value: parts[..prefixPartCount])))
                 {
                     continue;
                 }
 
-                start = i - 1;
+                start = prefixPartCount - 1;
                 break;
             }
             return start <= 0 ? "" : string.Join('.', value: parts[..start]);

@@ -502,7 +502,7 @@ public sealed unsafe class SdlDisplayHost : IDisplayHost, IDisposable
     public int ShowMessageBox(DialogRequest request)
     {
         OnThread();
-        (int Id, string Label)[] buttons = (request.Flags & 15) switch
+        (int Id, string Label)[] buttons = (request.Flags & 0xF) switch
         {
             1 => [(1, "OK"), (2, "Cancel")],
             2 => [(3, "Abort"), (4, "Retry"), (5, "Ignore")],

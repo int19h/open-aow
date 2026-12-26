@@ -90,9 +90,9 @@ public static class GeneratedStyleSample
         {
             SampleRecord[] records = new SampleRecord[3];
             Ptr<SampleRecord> pointer = Ptr<SampleRecord>.To(records, index: 0);
-            for (int i = 0; i < records.Length; i++)
+            for (int index = 0; index < records.Length; index++)
             {
-                pointer.Value.Value = instance.Value + i;
+                pointer.Value.Value = instance.Value + index;
                 pointer += 1;
             }
             ref SampleRecord sampleRecord = ref records[1];

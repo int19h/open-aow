@@ -80,14 +80,14 @@ public sealed partial class ControlWindow(UIContext ui) : UIModule(ui)
     private int _selection;
 
     // AOWControlWin.pas:294
-    public void DrawUnit(int index, in Rect R, ref LockedSurface lockedSurface)
+    public void DrawUnit(int index, in Rect unitRectangle, ref LockedSurface lockedSurface)
     {
         if (UI.General.SelectedUnits[index] != -1)
         {
             // A slot with a unit has a selected army.
             if (UI.General.UnitList!.Units.GetUnit(UI.General.SelectedUnits[index]).GetPreviewImage() is not null)
             {
-                if (!lockedSurface.TryNarrowClip(R))
+                if (!lockedSurface.TryNarrowClip(unitRectangle))
                 {
                     return;
                 }
@@ -96,13 +96,13 @@ public sealed partial class ControlWindow(UIContext ui) : UIModule(ui)
                 {
                     Units.Alignment alignment = UI.General.UnitList.Units.GetUnit(UI.General.SelectedUnits[index]).GetAlignment();
                     LibraryImage? unitBackground = ImageDraw.Required(UI.Graphics.UnitBackgrounds, index: (int)alignment);
-                    unitBackground.ShowClipped(R.Left + ((R.Right - R.Left - unitBackground.Width) / 2), R.Top + ((R.Bottom - R.Top - unitBackground.Height) / 2), lockedSurface);
+                    unitBackground.ShowClipped(unitRectangle.Left + ((unitRectangle.Right - unitRectangle.Left - unitBackground.Width) / 2), unitRectangle.Top + ((unitRectangle.Bottom - unitRectangle.Top - unitBackground.Height) / 2), lockedSurface);
                 }
 
                 // The test above found the image.
                 LibraryImage? previewImage = UI.General.UnitList.Units.GetUnit(UI.General.SelectedUnits[index]).GetPreviewImage();
-                LibraryImage? previewImage2 = UI.General.UnitList.Units.GetUnit(UI.General.SelectedUnits[index]).GetPreviewImage();
-                _ = UI.General.UnitList.Units.GetUnit(UI.General.SelectedUnits[index]).Show(R.Left + ((R.Right - R.Left - previewImage2!.Width) / 2), R.Top + ((R.Bottom - R.Top - previewImage!.Height) / 2), lockedSurface, info: UI.General.UnitShowInfo);
+                LibraryImage? previewImageForWidth = UI.General.UnitList.Units.GetUnit(UI.General.SelectedUnits[index]).GetPreviewImage();
+                _ = UI.General.UnitList.Units.GetUnit(UI.General.SelectedUnits[index]).Show(unitRectangle.Left + ((unitRectangle.Right - unitRectangle.Left - previewImageForWidth!.Width) / 2), unitRectangle.Top + ((unitRectangle.Bottom - unitRectangle.Top - previewImage!.Height) / 2), lockedSurface, info: UI.General.UnitShowInfo);
             }
         }
     }
@@ -130,7 +130,7 @@ public sealed partial class ControlWindow(UIContext ui) : UIModule(ui)
     }
 
     // AOWControlWin.pas:333
-    public void Unit1FrameMouseDown(MouseButton button, ShiftStates shift, int X, int Y, int slot)
+    public void Unit1FrameMouseDown(MouseButton button, ShiftStates shift, int x, int y, int slot)
     {
         if (UI.General.UnitList is not null && UI.General.SelectedUnits[slot] > -1 && UI.General.UnitList.Units.GetUnitOrNull(UI.General.SelectedUnits[slot]) is not null)
         {
@@ -236,19 +236,19 @@ public sealed partial class ControlWindow(UIContext ui) : UIModule(ui)
         int selection = strategicMap.SelectedArmy.Selection;
         // The party window is open only while an army is selected.
         MoveTypes partyMove = UI.General.UnitList!.GetPartyMoves(selection);
-        int moveTypesToInt32 = UI.General.MoveTypesToInt32(partyMove);
-        MoveIcon.CurrentImage = moveTypesToInt32;
+        int moveIconIndex = UI.General.MoveTypesToInt32(partyMove);
+        MoveIcon.CurrentImage = moveIconIndex;
         int fSelectedArmySelection = strategicMap.SelectedArmy.Selection;
         int movePoints = UI.General.UnitList.MovePoints(fSelectedArmySelection);
         MovesLabel.Text = movePoints.ToString(CultureInfo.InvariantCulture);
-        int selection2 = strategicMap.SelectedArmy.Selection;
-        Army.PartyStatus partyStatus = strategicMap.SelectedArmy.ArmyHexSprite!.Army.GetPartyStatus(selection2);
+        int selectionForStatus = strategicMap.SelectedArmy.Selection;
+        Army.PartyStatus partyStatus = strategicMap.SelectedArmy.ArmyHexSprite!.Army.GetPartyStatus(selectionForStatus);
         string partyStatusText = UI.Engine.TranslateResourceString(s_partyStatusTexts[(int)partyStatus]);
         PartyStatusLabel.Text = partyStatusText;
     }
 
     // AOWControlWin.pas:407
-    public void Unit1ChkMouseDown(MouseButton button, ShiftStates shift, int X, int Y)
+    public void Unit1ChkMouseDown(MouseButton button, ShiftStates shift, int x, int y)
     {
         if (button == MouseButton.Right)
         {
@@ -266,8 +266,8 @@ public sealed partial class ControlWindow(UIContext ui) : UIModule(ui)
         Army army = UI.General.UnitList!;
         UI.Engine.StrategicMap.CenterViewTo(army.Location.X, army.Location.Y, army.Location.MapLevel);
 
-        Army army2 = UI.General.UnitList!;
-        UI.Engine.StrategicMap.PlayCenterAnimation(army2.Location.X, army2.Location.Y, L: army2.Location.MapLevel);
+        Army armyForAnimation = UI.General.UnitList!;
+        UI.Engine.StrategicMap.PlayCenterAnimation(armyForAnimation.Location.X, armyForAnimation.Location.Y, L: armyForAnimation.Location.MapLevel);
     }
 
     // AOWControlWin.pas:422
@@ -278,8 +278,8 @@ public sealed partial class ControlWindow(UIContext ui) : UIModule(ui)
             UIComponent component = sender;
             Rect saveRectangle = lockedSurface.ClipRectangle;
             // A frame of this window has a parent.
-            Rect rectangle = new(component.OwnerComponent!.WinLeft + component.WinLeft + 4, component.OwnerComponent.WinTop + component.WinTop + 3, component.OwnerComponent.WinLeft + component.WinLeft + component.WinWidth - 3, component.OwnerComponent.WinTop + component.WinTop + component.WinHeight - 7);
-            DrawUnit(slot, R: rectangle, ref lockedSurface);
+            Rect unitRectangle = new(component.OwnerComponent!.WinLeft + component.WinLeft + 4, component.OwnerComponent.WinTop + component.WinTop + 3, component.OwnerComponent.WinLeft + component.WinLeft + component.WinWidth - 3, component.OwnerComponent.WinTop + component.WinTop + component.WinHeight - 7);
+            DrawUnit(slot, unitRectangle: unitRectangle, ref lockedSurface);
             lockedSurface.ClipRectangle = saveRectangle;
         }
     }

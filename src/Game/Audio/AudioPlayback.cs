@@ -105,14 +105,14 @@ public static class AudioPlayback
             {
                 _ = stream.Seek(4, origin: SeekOrigin.Begin);
                 _ = stream.Read(title);
-                return StrPasBuffer(title);
+                return PascalStringFromBuffer(title);
             }
             else
             {
                 if (extension == ".S3M")
                 {
                     _ = stream.Read(title);
-                    return StrPasBuffer(title);
+                    return PascalStringFromBuffer(title);
                 }
                 else
                 {

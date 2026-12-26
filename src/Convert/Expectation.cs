@@ -95,35 +95,35 @@ public sealed class Expectation
             throw new ExpectationException($"The census {censusPath} differs from its pinned SHA-256.");
         }
 
-        JsonElement g1 = root.GetProperty("g1");
+        JsonElement g1Section = root.GetProperty("g1");
         SortedDictionary<string, long> maskedRules = [with(StringComparer.Ordinal)];
-        foreach (JsonProperty r in g1.GetProperty("rules").EnumerateObject())
+        foreach (JsonProperty rule in g1Section.GetProperty("rules").EnumerateObject())
         {
-            maskedRules[r.Name] = r.Value.GetInt64();
+            maskedRules[rule.Name] = rule.Value.GetInt64();
         }
 
         SortedDictionary<string, ProfileG1Counts> profiles = [with(StringComparer.Ordinal)];
-        foreach (JsonProperty p in g1.GetProperty("profiles").EnumerateObject())
+        foreach (JsonProperty profile in g1Section.GetProperty("profiles").EnumerateObject())
         {
-            profiles[p.Name] = new ProfileG1Counts(
-                Exact: p.Value.GetProperty("exact").GetInt32(),
-                Masked: p.Value.GetProperty("masked").GetInt32(),
-                Document: p.Value.GetProperty("document").GetInt32());
+            profiles[profile.Name] = new ProfileG1Counts(
+                Exact: profile.Value.GetProperty("exact").GetInt32(),
+                Masked: profile.Value.GetProperty("masked").GetInt32(),
+                Document: profile.Value.GetProperty("document").GetInt32());
         }
 
         SortedDictionary<string, (int, List<string>)> legacy = [with(StringComparer.Ordinal)];
-        foreach (JsonProperty r in root.GetProperty("legacyRules").EnumerateObject())
+        foreach (JsonProperty rule in root.GetProperty("legacyRules").EnumerateObject())
         {
-            legacy[r.Name] = (r.Value.GetProperty("occurrences").GetInt32(),
-                [.. r.Value.GetProperty("files").EnumerateArray().Select(f => f.GetString()!)]);
+            legacy[rule.Name] = (rule.Value.GetProperty("occurrences").GetInt32(),
+                [.. rule.Value.GetProperty("files").EnumerateArray().Select(file => file.GetString()!)]);
         }
 
         return (census, new Expectation
         {
             Sha256 = System.Convert.ToHexStringLower(SHA256.HashData(bytes)),
-            Exact = g1.GetProperty("exact").GetInt32(),
-            Masked = g1.GetProperty("masked").GetInt32(),
-            Document = g1.GetProperty("document").GetInt32(),
+            Exact = g1Section.GetProperty("exact").GetInt32(),
+            Masked = g1Section.GetProperty("masked").GetInt32(),
+            Document = g1Section.GetProperty("document").GetInt32(),
             Rules = maskedRules,
             Profiles = profiles,
             LegacyRules = legacy,

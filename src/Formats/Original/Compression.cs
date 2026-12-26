@@ -14,13 +14,13 @@ public static class Cfs
     public static byte[] Inflate(ReadOnlySpan<byte> zlib, long limit, Func<string, Exception> fail)
     {
         using MemoryStream input = new(zlib.ToArray(), writable: false);
-        using ZLibStream z = new(input, mode: CompressionMode.Decompress);
+        using ZLibStream zlibStream = new(input, mode: CompressionMode.Decompress);
         using MemoryStream output = new();
-        byte[] buffer = new byte[81920];
+        byte[] buffer = new byte[81_920];
         try
         {
             int read;
-            while ((read = z.Read(buffer, offset: 0, count: buffer.Length)) > 0)
+            while ((read = zlibStream.Read(buffer, offset: 0, count: buffer.Length)) > 0)
             {
                 if (output.Length + read > limit)
                 {
@@ -41,10 +41,10 @@ public static class Cfs
     public static byte[] InflatePrefix(ReadOnlySpan<byte> zlib, int count)
     {
         using MemoryStream input = new(zlib.ToArray(), writable: false);
-        using ZLibStream z = new(input, mode: CompressionMode.Decompress);
+        using ZLibStream zlibStream = new(input, mode: CompressionMode.Decompress);
         byte[] buffer = new byte[count];
         int total = 0, read;
-        while (total < count && (read = z.Read(buffer, offset: total, count: count - total)) > 0)
+        while (total < count && (read = zlibStream.Read(buffer, offset: total, count: count - total)) > 0)
         {
             total += read;
         }
@@ -55,14 +55,14 @@ public static class Cfs
     public static byte[] Deflate(ReadOnlySpan<byte> payload, int level)
     {
         using MemoryStream output = new();
-        using (ZLibStream z = new(output, compressionLevel: level switch
+        using (ZLibStream zlibStream = new(output, compressionLevel: level switch
         {
             1 => CompressionLevel.Fastest,
             3 => CompressionLevel.SmallestSize,
             _ => CompressionLevel.Optimal,
         }, leaveOpen: true))
         {
-            z.Write(payload);
+            zlibStream.Write(payload);
         }
 
         return output.ToArray();
@@ -88,15 +88,15 @@ public static class Crc32
     private static uint[] Make()
     {
         uint[] table = new uint[256];
-        for (uint i = 0; i < 256; i++)
+        for (uint index = 0; index < 256; index++)
         {
-            uint c = i;
+            uint remainder = index;
             for (int k = 0; k < 8; k++)
             {
-                c = (c & 1) != 0 ? 0xEDB88320u ^ (c >> 1) : c >> 1;
+                remainder = (remainder & 1) != 0 ? 0b1110_1101_1011_1000_1000_0011_0010_0000u ^ (remainder >> 1) : remainder >> 1;
             }
 
-            table[i] = c;
+            table[index] = remainder;
         }
         return table;
     }
@@ -104,9 +104,9 @@ public static class Crc32
     public static uint Compute(ReadOnlySpan<byte> data)
     {
         uint crc = 0xFFFFFFFFu;
-        foreach (byte b in data)
+        foreach (byte dataByte in data)
         {
-            crc = s_table[(b ^ crc) & 0xFF] ^ (crc >> 8);
+            crc = s_table[(dataByte ^ crc) & 0xFF] ^ (crc >> 8);
         }
 
         return crc ^ 0xFFFFFFFFu;

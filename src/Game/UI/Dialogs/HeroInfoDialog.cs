@@ -55,19 +55,19 @@ public sealed partial class HeroInfoDialog(UIContext ui) : UIModule(ui)
     }
 
     // AoWHeroInfoDlg.pas:118
-    public void DrawUnit(int index, in Rect R, ref LockedSurface surface)
+    public void DrawUnit(int index, in Rect unitRectangle, ref LockedSurface surface)
     {
         UnitShowInfo info;
         if (index < ArmyInfo.ArmyView.Units.Count)
         {
             Rect oldClip = surface.ClipRectangle;
-            if (!surface.TryNarrowClip(R))
+            if (!surface.TryNarrowClip(unitRectangle))
             {
                 return;
             }
 
-            int x = (R.Right + R.Left) / 2;
-            int y = (R.Top + R.Bottom) / 2;
+            int x = (unitRectangle.Right + unitRectangle.Left) / 2;
+            int y = (unitRectangle.Top + unitRectangle.Bottom) / 2;
             Units.Alignment alignment = ArmyInfo.ArmyView.Units.GetUnit(index).GetAlignment();
             if ((int)alignment < UI.Graphics.UnitBackgrounds.Count)
             {
@@ -99,29 +99,29 @@ public sealed partial class HeroInfoDialog(UIContext ui) : UIModule(ui)
     // AoWHeroInfoDlg.pas:152
     public void FaceFramePreDraw(LockedSurface surface)
     {
-        Rect r = default;
-        r.Left = FaceFrame.WinLeft + Window.WinLeft;
-        r.Right = FaceFrame.WinWidth + r.Left;
-        r.Top = FaceFrame.WinTop + Window.WinTop;
-        r.Bottom = FaceFrame.WinHeight + r.Top;
+        Rect faceRectangle = default;
+        faceRectangle.Left = FaceFrame.WinLeft + Window.WinLeft;
+        faceRectangle.Right = FaceFrame.WinWidth + faceRectangle.Left;
+        faceRectangle.Top = FaceFrame.WinTop + Window.WinTop;
+        faceRectangle.Bottom = FaceFrame.WinHeight + faceRectangle.Top;
 
         // ArmyInfoEventLog.View picks this dialog only when the selection has a hero.
         Hero hero = ArmyInfo.ArmyView.Hero(ArmyInfo.Selection, types: RosterTables.AllHeroTypes)!;
         if (hero.GetFace() is not null)
         {
-            hero.ShowFace(r, lockedSurface: surface);
+            hero.ShowFace(faceRectangle, lockedSurface: surface);
         }
         else
         {
-            int i = 0;
-            while (((1 << i) & ArmyInfo.Selection) == 0 && i != ArmyInfo.ArmyView.Units.Count)
+            int selectedUnitIndex = 0;
+            while (((1 << selectedUnitIndex) & ArmyInfo.Selection) == 0 && selectedUnitIndex != ArmyInfo.ArmyView.Units.Count)
             {
-                i += 1;
+                selectedUnitIndex += 1;
             }
 
-            if (i < ArmyInfo.ArmyView.Units.Count)
+            if (selectedUnitIndex < ArmyInfo.ArmyView.Units.Count)
             {
-                ArmyInfo.ArmyView.Units.GetUnit(i).ShowFace(r, lockedSurface: surface);
+                ArmyInfo.ArmyView.Units.GetUnit(selectedUnitIndex).ShowFace(faceRectangle, lockedSurface: surface);
             }
         }
     }
@@ -129,17 +129,17 @@ public sealed partial class HeroInfoDialog(UIContext ui) : UIModule(ui)
     // AoWHeroInfoDlg.pas:175
     public void U1PreDraw(Frame sender, LockedSurface surface, int slot)
     {
-        Rect r = default;
-        r.Left = sender.WinLeft + UnitPanel.AbsoluteLeft + 1;
-        r.Right = sender.WinWidth + r.Left;
-        r.Top = sender.WinTop + UnitPanel.AbsoluteTop;
-        r.Bottom = sender.WinHeight + r.Top;
+        Rect unitRectangle = default;
+        unitRectangle.Left = sender.WinLeft + UnitPanel.AbsoluteLeft + 1;
+        unitRectangle.Right = sender.WinWidth + unitRectangle.Left;
+        unitRectangle.Top = sender.WinTop + UnitPanel.AbsoluteTop;
+        unitRectangle.Bottom = sender.WinHeight + unitRectangle.Top;
 
-        DrawUnit(slot, r, ref surface);
+        DrawUnit(slot, unitRectangle, ref surface);
     }
 
     // AoWHeroInfoDlg.pas:189
-    public void U1MouseDown(MouseButton button, ShiftStates shift, int X, int Y, int slot)
+    public void U1MouseDown(MouseButton button, ShiftStates shift, int x, int y, int slot)
     {
         int count = ArmyInfo.ArmyView.Units.Count;
         if (slot < count)

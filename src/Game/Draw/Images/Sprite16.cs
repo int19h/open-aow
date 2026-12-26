@@ -518,8 +518,8 @@ public sealed class Sprite16(CustomImageLibrary? owner) : Image16(owner), ILibra
         return true;
     }
 
-    private static void BlendColorKey555(SurfaceView source, SurfaceView destination, int width, int height, int colorKey, ReadOnlySpan<byte> table) => Blit.BlendColorKey555(source, d: destination, w: width, h: height, k: colorKey, t: table);
+    private static void BlendColorKey555(SurfaceView source, SurfaceView destination, int width, int height, int colorKey, ReadOnlySpan<byte> table) => Blit.BlendColorKey555(source, d: destination, width: width, height: height, k: colorKey, t: table);
 
-    private static void BlendColorKey565(SurfaceView source, SurfaceView destination, int width, int height, int colorKey, ReadOnlySpan<byte> table) => Blit.BlendColorKey565(source, d: destination, w: width, h: height, k: colorKey, t: table);
+    private static void BlendColorKey565(SurfaceView source, SurfaceView destination, int width, int height, int colorKey, ReadOnlySpan<byte> table) => Blit.BlendColorKey565(source, d: destination, width: width, height: height, k: colorKey, t: table);
 
 }

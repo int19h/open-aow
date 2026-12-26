@@ -47,9 +47,9 @@ public class HuntAIGroupControl(CustomNode? owner) : AIGroupControl(owner)
     // AIGroup.pas:1515
     public override void ProcessStates()
     {
-        switch (State)
+        switch (_step)
         {
-            case 0:
+            case Step.FindHuntedUnits:
                 HuntAIGroup group = Group;
                 {
                     for (int i = group.TargetUnitIds.Count - 1; i >= 0; i--)
@@ -72,7 +72,7 @@ public class HuntAIGroupControl(CustomNode? owner) : AIGroupControl(owner)
                         targetInfo.Mode = AITargetMode.Hunt;
                         finder.Selector.TargetInfo = targetInfo;
                     });
-                    State += 1;
+                    Enter(Step.MoveToHuntTarget);
                 }
                 else
                 {
@@ -82,7 +82,7 @@ public class HuntAIGroupControl(CustomNode? owner) : AIGroupControl(owner)
                 }
 
                 break;
-            case 1:
+            case Step.MoveToHuntTarget:
                 if (Targets.Count != 0)
                 {
                     SetupME();
@@ -100,5 +100,21 @@ public class HuntAIGroupControl(CustomNode? owner) : AIGroupControl(owner)
             default:
                 break;
         }
+    }
+
+    private Step _step;
+
+    private void Enter(Step step)
+    {
+        _step = step;
+        ClearDone();
+    }
+
+    protected internal override void Restart() => Enter(Step.FindHuntedUnits);
+
+    private enum Step
+    {
+        FindHuntedUnits,
+        MoveToHuntTarget,
     }
 }

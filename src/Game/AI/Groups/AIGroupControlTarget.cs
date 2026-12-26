@@ -1,5 +1,4 @@
 // Translated from AoWE.pas.
-using System.Globalization;
 using Aow.Engine.Nodes;
 using Aow.Game.World.Map;
 
@@ -40,15 +39,4 @@ public sealed class AIGroupControlTarget(CustomNode? owner) : EngineObject(owner
 
     // AIGroup.pas:671
     public int TargetMana => 0;
-
-    // AIGroup.pas:676
-    public string GetDebugInfo()
-    {
-        string text = $"Target({Location.X.ToString(CultureInfo.InvariantCulture)},{Location.Y.ToString(CultureInfo.InvariantCulture)},{Location.MapLevel.ToString(CultureInfo.InvariantCulture)}): Prio:{Data.Priority.ToString(CultureInfo.InvariantCulture)}";
-        if (TransporterId != -1)
-        {
-            text = $"{text}/Transporter({TransporterId.ToString(CultureInfo.InvariantCulture)})";
-        }
-        return text;
-    }
 }

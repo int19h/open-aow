@@ -99,13 +99,13 @@ internal sealed class StoredResidue
     private void ReadAbsent(JsonValue value, SchemaClass classValue, DocumentSite site)
     {
         JsonArray names = value as JsonArray ?? throw site.Mismatch("$absent is a list of member names.", at: value);
-        for (int i = 0; i < names.Items.Count; i++)
+        for (int index = 0; index < names.Items.Count; index++)
         {
-            DocumentSite at = site.At(site.Path.Item(i), element: true);
-            string name = names.Items[i] is JsonString text ? text.Value : throw at.Mismatch("$absent is a list of member names.", at: names.Items[i]);
+            DocumentSite at = site.At(site.Path.Item(index), element: true);
+            string name = names.Items[index] is JsonString text ? text.Value : throw at.Mismatch("$absent is a list of member names.", at: names.Items[index]);
             if (classValue.PropertyByName(name) is null)
             {
-                throw at.Fail(Codes.UnknownMember, message: $"Class {classValue.Name} has no original member \"{name}\".", at: names.Items[i], value: name);
+                throw at.Fail(Codes.UnknownMember, message: $"Class {classValue.Name} has no original member \"{name}\".", at: names.Items[index], value: name);
             }
 
             _ = _absent.Add(name);

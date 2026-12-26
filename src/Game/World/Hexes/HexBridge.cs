@@ -22,9 +22,6 @@ public class HexBridge(CustomNode? owner) : AbstractRoad(owner)
     private readonly List<byte> _sideA = [];
     private readonly List<byte> _sideB = [];
 
-    // HxBridge.pas:77
-    public override void Dispose() => base.Dispose();
-
     // HxBridge.pas:100
     public override FootprintCell<TerrainType> GetTerrain(int index) => index == 0 ? FootprintCell<TerrainType>.FromOriginal(_terrain) : FootprintCell<TerrainType>.Outside;
 
@@ -90,9 +87,6 @@ public class HexBridge(CustomNode? owner) : AbstractRoad(owner)
             _terrain = value.TerrainList.Terrain[0].ToOriginal();
         }
     }
-
-    // HxBridge.pas:327
-    public override void ChangeTerrain(in HexSpriteTerrainInfo message) => base.ChangeTerrain(message);
 
     // HxBridge.pas:321
     public override void NeighbourTerrainChanged(int hexNumber, in HexSpriteTerrainInfo message)

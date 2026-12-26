@@ -55,38 +55,38 @@ public sealed partial class FastBattleWindow(UIContext ui) : UIModule(ui)
     private EventLog? _event;
 
     // FastCombatWin.pas:231
-    public void GetPartyPosition(int index, ref int X, ref int Y)
+    public void GetPartyPosition(int index, ref int x, ref int y)
     {
         switch (index)
         {
             case 0:
-                X = Party1Panel.WinLeft;
-                Y = Party1Panel.WinTop;
+                x = Party1Panel.WinLeft;
+                y = Party1Panel.WinTop;
                 break;
             case 1:
             case 7:
-                X = Party2Panel.WinLeft;
-                Y = Party2Panel.WinTop;
+                x = Party2Panel.WinLeft;
+                y = Party2Panel.WinTop;
                 break;
             case 2:
-                X = Party3Panel.WinLeft;
-                Y = Party3Panel.WinTop;
+                x = Party3Panel.WinLeft;
+                y = Party3Panel.WinTop;
                 break;
             case 3:
-                X = Party4Panel.WinLeft;
-                Y = Party4Panel.WinTop;
+                x = Party4Panel.WinLeft;
+                y = Party4Panel.WinTop;
                 break;
             case 4:
-                X = Party5Panel.WinLeft;
-                Y = Party5Panel.WinTop;
+                x = Party5Panel.WinLeft;
+                y = Party5Panel.WinTop;
                 break;
             case 5:
-                X = Party6Panel.WinLeft;
-                Y = Party6Panel.WinTop;
+                x = Party6Panel.WinLeft;
+                y = Party6Panel.WinTop;
                 break;
             case 6:
-                X = Party7Panel.WinLeft;
-                Y = Party7Panel.WinTop;
+                x = Party7Panel.WinLeft;
+                y = Party7Panel.WinTop;
                 break;
             default:
                 break;
@@ -94,7 +94,7 @@ public sealed partial class FastBattleWindow(UIContext ui) : UIModule(ui)
     }
 
     // FastCombatWin.pas:244
-    public void DrawParties(int X, int Y, in LockedSurface surface)
+    public void DrawParties(int originX, int originY, in LockedSurface surface)
     {
         if (_viewer.Status.Contains(CombatViewerStatuses.Initialized))
         {
@@ -107,8 +107,8 @@ public sealed partial class FastBattleWindow(UIContext ui) : UIModule(ui)
                 if (objectValue.Position != 128)
                 {
                     GetPartyPosition(objectValue.Position >>> 4, ref pixelX, ref pixelY);
-                    pixelX = pixelX + X - 15;
-                    pixelY = pixelY + Y - 32;
+                    pixelX = pixelX + originX - 15;
+                    pixelY = pixelY + originY - 32;
                     int position = objectValue.Position & 0xF;
                     pixelX += position % 4 * 40;
                     if (position >= 4)
@@ -124,18 +124,18 @@ public sealed partial class FastBattleWindow(UIContext ui) : UIModule(ui)
     }
 
     // FastCombatWin.pas:270
-    public void DrawWalls(int X, int Y, in LockedSurface surface)
+    public void DrawWalls(int originX, int originY, in LockedSurface surface)
     {
-        bool HasWall(int A, int B)
+        bool HasWall(int firstPartyIndex, int secondPartyIndex)
         {
-            CombatParty? pa = _viewer.Combat.CombatData.Parties.GetParty((byte)A);
-            CombatParty? pb = _viewer.Combat.CombatData.Parties.GetParty((byte)B);
-            bool wa = pa is not null && pa.Wall != 0;
-            bool wb = pb is not null && pb.Wall != 0;
-            return wa ^ wb;
+            CombatParty? firstParty = _viewer.Combat.CombatData.Parties.GetParty((byte)firstPartyIndex);
+            CombatParty? secondParty = _viewer.Combat.CombatData.Parties.GetParty((byte)secondPartyIndex);
+            bool firstHasWall = firstParty is not null && firstParty.Wall != 0;
+            bool secondHasWall = secondParty is not null && secondParty.Wall != 0;
+            return firstHasWall ^ secondHasWall;
         }
 
-        Y -= 19;
+        originY -= 19;
         int image = _viewer.Combat.CombatData.WallType == 2 ? 80 : 60;
 
         if (_viewer.Combat.CombatData.WallBreached)
@@ -143,64 +143,64 @@ public sealed partial class FastBattleWindow(UIContext ui) : UIModule(ui)
             image += 10;
         }
 
-        if (HasWall(1, 6))
+        if (HasWall(1, secondPartyIndex: 6))
         {
-            ImageDraw.Required(UI.Engine.GamePack.CombatImages, index: image).Show(X + 180, Y + 218 - 50, lockedSurface: surface);
+            ImageDraw.Required(UI.Engine.GamePack.CombatImages, index: image).Show(originX + 180, originY + 218 - 50, lockedSurface: surface);
         }
 
-        if (HasWall(1, 2))
+        if (HasWall(1, secondPartyIndex: 2))
         {
-            ImageDraw.Required(UI.Engine.GamePack.CombatImages, index: image).Show(X + 372, Y + 218 - 50, lockedSurface: surface);
+            ImageDraw.Required(UI.Engine.GamePack.CombatImages, index: image).Show(originX + 372, originY + 218 - 50, lockedSurface: surface);
         }
 
-        if (HasWall(0, 1))
+        if (HasWall(0, secondPartyIndex: 1))
         {
-            ImageDraw.Required(UI.Engine.GamePack.CombatImages, index: image + 4).Show(X + 180, Y + 218, lockedSurface: surface);
+            ImageDraw.Required(UI.Engine.GamePack.CombatImages, index: image + 4).Show(originX + 180, originY + 218, lockedSurface: surface);
         }
 
-        if (HasWall(0, 6))
+        if (HasWall(0, secondPartyIndex: 6))
         {
-            ImageDraw.Required(UI.Engine.GamePack.CombatImages, index: image + 5).Show(X + 180, Y + 218, lockedSurface: surface);
+            ImageDraw.Required(UI.Engine.GamePack.CombatImages, index: image + 5).Show(originX + 180, originY + 218, lockedSurface: surface);
         }
 
-        if (HasWall(0, 2))
+        if (HasWall(0, secondPartyIndex: 2))
         {
-            ImageDraw.Required(UI.Engine.GamePack.CombatImages, index: image + 5).Show(X + 372, Y + 218, lockedSurface: surface);
+            ImageDraw.Required(UI.Engine.GamePack.CombatImages, index: image + 5).Show(originX + 372, originY + 218, lockedSurface: surface);
         }
 
-        if (HasWall(5, 6))
+        if (HasWall(5, secondPartyIndex: 6))
         {
-            ImageDraw.Required(UI.Engine.GamePack.CombatImages, index: image + 3).Show(X + 0, Y + 275, lockedSurface: surface);
+            ImageDraw.Required(UI.Engine.GamePack.CombatImages, index: image + 3).Show(originX + 0, originY + 275, lockedSurface: surface);
         }
 
-        if (HasWall(2, 3))
+        if (HasWall(2, secondPartyIndex: 3))
         {
-            ImageDraw.Required(UI.Engine.GamePack.CombatImages, index: image + 2).Show(X + 374, Y + 275, lockedSurface: surface);
+            ImageDraw.Required(UI.Engine.GamePack.CombatImages, index: image + 2).Show(originX + 374, originY + 275, lockedSurface: surface);
         }
 
-        if (HasWall(0, 5))
+        if (HasWall(0, secondPartyIndex: 5))
         {
-            ImageDraw.Required(UI.Engine.GamePack.CombatImages, index: image + 5).Show(X + 180, Y + 275, lockedSurface: surface);
+            ImageDraw.Required(UI.Engine.GamePack.CombatImages, index: image + 5).Show(originX + 180, originY + 275, lockedSurface: surface);
         }
 
-        if (HasWall(0, 3))
+        if (HasWall(0, secondPartyIndex: 3))
         {
-            ImageDraw.Required(UI.Engine.GamePack.CombatImages, index: image + 5).Show(X + 372, Y + 275, lockedSurface: surface);
+            ImageDraw.Required(UI.Engine.GamePack.CombatImages, index: image + 5).Show(originX + 372, originY + 275, lockedSurface: surface);
         }
 
-        if (HasWall(0, 4))
+        if (HasWall(0, secondPartyIndex: 4))
         {
-            ImageDraw.Required(UI.Engine.GamePack.CombatImages, index: image + 4).Show(X + 180, Y + 332, lockedSurface: surface);
+            ImageDraw.Required(UI.Engine.GamePack.CombatImages, index: image + 4).Show(originX + 180, originY + 332, lockedSurface: surface);
         }
 
-        if (HasWall(4, 5))
+        if (HasWall(4, secondPartyIndex: 5))
         {
-            ImageDraw.Required(UI.Engine.GamePack.CombatImages, index: image + 1).Show(X + 180, Y + 342, lockedSurface: surface);
+            ImageDraw.Required(UI.Engine.GamePack.CombatImages, index: image + 1).Show(originX + 180, originY + 342, lockedSurface: surface);
         }
 
-        if (HasWall(4, 3))
+        if (HasWall(4, secondPartyIndex: 3))
         {
-            ImageDraw.Required(UI.Engine.GamePack.CombatImages, index: image + 1).Show(X + 372, Y + 342, lockedSurface: surface);
+            ImageDraw.Required(UI.Engine.GamePack.CombatImages, index: image + 1).Show(originX + 372, originY + 342, lockedSurface: surface);
         }
 
         CombatData combatData = _viewer.Combat.CombatData;
@@ -209,20 +209,20 @@ public sealed partial class FastBattleWindow(UIContext ui) : UIModule(ui)
             CombatWall? wall = combatData.Wall;
             if (wall is not null)
             {
-                if (HasWall(0, 4))
+                if (HasWall(0, secondPartyIndex: 4))
                 {
-                    HitChance.ShowHitPercent(percent: HitChance.HitPointsToHitPercent(hits: wall.GetHits(), hitPoints: wall.HitPoints), x: X + 250, y: Y + 332 - 45, surface: surface, engine: UI.Engine);
+                    HitChance.ShowHitPercent(percent: HitChance.HitPointsToHitPercent(hits: wall.GetHits(), hitPoints: wall.HitPoints), x: originX + 250, y: originY + 332 - 45, surface: surface, engine: UI.Engine);
                 }
                 else
                 {
-                    HitChance.ShowHitPercent(percent: HitChance.HitPointsToHitPercent(hits: wall.GetHits(), hitPoints: wall.HitPoints), x: X + 250, y: Y + 218 - 45, surface: surface, engine: UI.Engine);
+                    HitChance.ShowHitPercent(percent: HitChance.HitPointsToHitPercent(hits: wall.GetHits(), hitPoints: wall.HitPoints), x: originX + 250, y: originY + 218 - 45, surface: surface, engine: UI.Engine);
                 }
             }
         }
     }
 
     // FastCombatWin.pas:316
-    public void DrawCombat(int X, int Y, ref readonly LockedSurface surface)
+    public void DrawCombat(int originX, int originY, ref readonly LockedSurface surface)
     {
         Battle combat = _viewer.Combat;
         UpdateShields();
@@ -231,30 +231,30 @@ public sealed partial class FastBattleWindow(UIContext ui) : UIModule(ui)
             ModeLabel.Text = combat.CombatData.Header;
         }
 
-        DrawParties(X, Y + 20, surface);
+        DrawParties(originX, originY + 20, surface);
         if (combat.CombatData.WallType != 0)
         {
-            DrawWalls(X, Y + 20, surface);
+            DrawWalls(originX, originY + 20, surface);
         }
 
-        _viewer.ShowFightingObjects(_animationFrame, X + 234, Y + 15, surface);
+        _viewer.ShowFightingObjects(_animationFrame, originX + 234, originY + 15, surface);
         if (_phase is 2 or 3)
         {
             int pixelX = default;
             int pixelY = default;
-            for (int i = 0; i <= 7; i++)
+            for (int partyIndex = 0; partyIndex <= 7; partyIndex++)
             {
-                if (combat.CombatData.Parties.GetParty((byte)i) is not null)
+                if (combat.CombatData.Parties.GetParty((byte)partyIndex) is not null)
                 {
                     // The test above found the party.
-                    if (combat.CombatData.Parties.GetParty((byte)i)!.Army.Units.Count == 0)
+                    if (combat.CombatData.Parties.GetParty((byte)partyIndex)!.Army.Units.Count == 0)
                     {
                         if (_viewer.Logbook.FinalData.CombatResult is not ((byte)CombatResult.CannotInflictDamage or (byte)CombatResult.Undecided or (byte)CombatResult.CannotBreachWall))
                         {
                             int glow = _phaseFrame / 2;
                             glow = Math.Abs(((glow + 7) % 15) - 7);
-                            GetPartyPosition(i, ref pixelX, ref pixelY);
-                            ImageDraw.Required(UI.Engine.GamePack.CombatImages, index: glow + 100).ShowClipped(pixelX + X - 10, pixelY + Y - 9, lockedSurface: surface);
+                            GetPartyPosition(partyIndex, ref pixelX, ref pixelY);
+                            ImageDraw.Required(UI.Engine.GamePack.CombatImages, index: glow + 100).ShowClipped(pixelX + originX - 10, pixelY + originY - 9, lockedSurface: surface);
                         }
                     }
                 }
@@ -636,10 +636,10 @@ public sealed partial class FastBattleWindow(UIContext ui) : UIModule(ui)
         dialog._viewer.Initialize(logbook);
         Battle combat = dialog._viewer.Combat;
         dialog._animationFrame = 0;
-        for (int i = 0; i <= 7; i++)
+        for (int partyIndex = 0; partyIndex <= 7; partyIndex++)
         {
             // The loop counts to 7, so the last arm is index 7.
-            Image image = i switch
+            Image image = partyIndex switch
             {
                 0 => dialog.Party1Background,
                 1 => dialog.Party2Background,
@@ -650,7 +650,7 @@ public sealed partial class FastBattleWindow(UIContext ui) : UIModule(ui)
                 6 => dialog.Party7Background,
                 _ => dialog.Party2Background, // Parties 1 and 7 share this panel and never occur together.
             };
-            CombatParty? party = combat.CombatData.Parties.GetParty((byte)i);
+            CombatParty? party = combat.CombatData.Parties.GetParty((byte)partyIndex);
             if (party is not null)
             {
                 sbyte playerIndex = combat.CombatData.Players.GetPlayers((sbyte)party.PlayerIndex).Player;
@@ -660,7 +660,7 @@ public sealed partial class FastBattleWindow(UIContext ui) : UIModule(ui)
             }
             else
             {
-                if (i != 7)
+                if (partyIndex != 7)
                 {
                     image.Visible = false;
                 }

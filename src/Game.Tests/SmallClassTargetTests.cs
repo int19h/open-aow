@@ -60,7 +60,7 @@ public sealed class SmallClassTargetTests
         });
         Assert.Equal(["deactivate", "destroy", "construct", "activate"], log);
         Assert.Same(executor, executor.Control!.Executor);
-        Assert.Equal(0, executor.Control.State);
+        Assert.False(executor.Control.IsDone);
         log.Clear();
         _ = Assert.Throws<InvalidDataException>(() => executor.ActivateMoveExecutorControl(() => throw new InvalidDataException("control")));
         Assert.Equal(["deactivate", "destroy"], log);

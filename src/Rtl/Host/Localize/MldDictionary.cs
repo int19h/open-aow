@@ -120,7 +120,7 @@ public sealed class MldDictionary
             string countries = Version >= 2 ? reader.Text() : "";
             int charset = Version >= 3 ? reader.UInt16() : 0;
             int codePage = reader.UInt16();
-            if (reader.Ansi && codePage is not (0 or 1252))
+            if (reader.Ansi && codePage is not (0 or 1_252))
             {
                 throw new InvalidDataException($"Unsupported MLD code page {codePage}");
             }
@@ -148,7 +148,7 @@ public sealed class MldDictionary
         }
         reader.Seek(entryOffset);
         MldEntry[] entries = new MldEntry[entryCount];
-        for (int i = 0; i < entryCount; i++)
+        for (int entryIndex = 0; entryIndex < entryCount; entryIndex++)
         {
             int start = reader.Position;
             string native = reader.Text();
@@ -160,7 +160,7 @@ public sealed class MldDictionary
                 translations[j] = reader.Text();
             }
 
-            entries[i] = new(i, Offset: start, native, form, component, Translations: Array.AsReadOnly(translations));
+            entries[entryIndex] = new(entryIndex, Offset: start, native, form, component, Translations: Array.AsReadOnly(translations));
         }
         coverage.Add((entryOffset, reader.Position));
         MldInfo? info = null;

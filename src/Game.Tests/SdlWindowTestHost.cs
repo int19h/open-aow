@@ -61,6 +61,35 @@ public static class SdlWindowTestHost
     public static int Main(string[] args)
     {
         ProcessSafety.Initialize();
+        // This branch returns before any type from Aow.Game is used. The window path below is a
+        // separate method, so compiling this one does not load that assembly.
+        if (args.Length > 0 && args[0] == "--release-probe")
+        {
+            if (args.Length != 3)
+            {
+                Console.WriteLine("Usage: Aow.Game.Tests --release-probe <folder> <zip>");
+                return 2;
+            }
+
+            int read = ReleaseRead.Read(args[1]);
+            if (read != 0)
+            {
+                return read;
+            }
+
+            // The name is a string so this method does not load the platform types before the read.
+            Type probe = Type.GetType("Aow.Game.Tests.ReleaseProbe")
+                ?? throw new InvalidOperationException("ReleaseProbe is missing.");
+            MethodInfo finish = probe.GetMethod(name: "InvokeFinish")
+                ?? throw new InvalidOperationException("ReleaseProbe.InvokeFinish is missing.");
+            return (int)finish.Invoke(obj: null, parameters: [args])!;
+        }
+
+        return WindowMain(args);
+    }
+
+    private static int WindowMain(string[] args)
+    {
         ProcessMainThread.Remember();
         SdlVideoGuard.RecordChildEntryThread();
         if (args.Length == 1 && args[0] == "--record-entry-twice")

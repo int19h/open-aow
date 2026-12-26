@@ -5,140 +5,177 @@ namespace Aow.Graphics;
 
 public static partial class Blit
 {
-    internal static ushort UInt16(ReadOnlySpan<byte> s, int offset) => BinaryPrimitives.ReadUInt16LittleEndian(s.Slice(offset, length: 2));
+    // The low five bits of a 555 or 565 pixel. Blue lives there, and a channel shifted down to those bits uses the same mask.
+    private const int FiveBitChannel = 0b1_1111;
 
-    internal static uint Dword(ReadOnlySpan<byte> s, int offset) => BinaryPrimitives.ReadUInt32LittleEndian(s.Slice(offset, length: 4));
+    // Bits 5 to 14, the red and green of a 555 pixel. To565 shifts them left by one.
+    private const int Rgb555RedGreen = 0b0111_1111_1110_0000;
 
-    internal static void UInt16(Span<byte> d, int offset, int value) => BinaryPrimitives.WriteUInt16LittleEndian(d.Slice(offset, length: 2), value: unchecked((ushort)value));
+    // Bits 6 to 15, the red and the upper green of a 565 pixel. To555 shifts them right by one.
+    // RemapRle keeps these bits after it shifts a 555 pixel left.
+    private const int Rgb565RedAndUpperGreen = 0b1111_1111_1100_0000;
 
-    internal static void Dword(Span<byte> d, int offset, uint value) => BinaryPrimitives.WriteUInt32LittleEndian(d.Slice(offset, length: 4), value);
+    // Bits 5 to 15. RemapRle keeps them after it shifts a 565 pixel right.
+    private const int Rgb565RedGreenShiftedRight = 0b1111_1111_1110_0000;
+
+    // Half blend. The low bit of red and of green stays clear, so a channel sum cannot carry into the next channel.
+    private const int Rgb555Half = 0b0111_1011_1101_1111;
+    private const int Rgb565Half = 0b1111_0111_1101_1111;
+
+    private const int Rgb555Red = 0b0111_1100_0000_0000;
+    private const int Rgb555Green = 0b0000_0011_1110_0000;
+    private const int Rgb565Red = 0b1111_1000_0000_0000;
+    private const int Rgb565Green = 0b0000_0111_1110_0000;
+
+    // The fourth pixel of an aligned 565 group. Its low green bit stays clear.
+    private const int Rgb565GreenWithoutLowBit = 0b0000_0111_1100_0000;
+
+    private const int Rgb555DarkHalf = 0b0011_1101_1110_1111;
+    private const int Rgb565DarkHalf = 0b0111_1011_1110_1111;
+    private const int Rgb555DarkQuarter = 0b0111_0011_1001_1100;
+    private const int Rgb565DarkQuarter = 0b1110_0111_1001_1100;
+    private const uint Rgb555DarkHalfPair = 0b0011_1101_1110_1111_0011_1101_1110_1111;
+    private const uint Rgb565DarkHalfPair = 0b0111_1011_1110_1111_0111_1011_1110_1111;
+    private const uint Rgb555DarkQuarterPair = 0b0111_0011_1001_1100_0111_0011_1001_1100;
+    private const uint Rgb565DarkQuarterPair = 0b1110_0111_1001_1100_1110_0111_1001_1100;
+
+    // The high bit of a mask dword. The mask loop shifts it out and tests it.
+    private const uint MaskHighBit = 0b1000_0000_0000_0000_0000_0000_0000_0000;
+
+    internal static ushort UInt16(ReadOnlySpan<byte> source, int offset) => BinaryPrimitives.ReadUInt16LittleEndian(source.Slice(offset, length: 2));
+
+    internal static uint Dword(ReadOnlySpan<byte> source, int offset) => BinaryPrimitives.ReadUInt32LittleEndian(source.Slice(offset, length: 4));
+
+    internal static void UInt16(Span<byte> destination, int offset, int value) => BinaryPrimitives.WriteUInt16LittleEndian(destination.Slice(offset, length: 2), value: unchecked((ushort)value));
+
+    internal static void Dword(Span<byte> destination, int offset, uint value) => BinaryPrimitives.WriteUInt32LittleEndian(destination.Slice(offset, length: 4), value);
 
     private static Span<ushort> Words(Span<byte> row) => MemoryMarshal.Cast<byte, ushort>(row);
 
     private static Span<uint> Dwords(Span<byte> row) => MemoryMarshal.Cast<byte, uint>(row);
 
-    public static void BlitRectangle(SurfaceView s, SurfaceView d, int w, int h) => RegisterBlitRectangle(s, d, w, h);
+    public static void BlitRectangle(SurfaceView sourceView, SurfaceView d, int w, int h) => RegisterBlitRectangle(sourceView, d, w, h);
 
     // Whether a row copy of `count` bytes writes what the original's forward loop writes: both
     // rows lie inside their blocks and the destination does not start inside the source row after
     // its first byte. A destination in another block, or at or before the source, receives every
     // source byte before the loop writes over it. `shared` and `shift` describe the two
     // blocks: whether they overlap and where the destination block starts in the source block.
-    private static bool Plain(SurfaceView s, int si, SurfaceView d, int di, int count, bool shared, int shift)
+    private static bool Plain(SurfaceView sourceView, int sourceIndex, SurfaceView destinationView, int destinationIndex, int count, bool shared, int shift)
     {
-        if (si < 0 || di < 0 || si > s.Memory.Length - count || di > d.Memory.Length - count)
+        if (sourceIndex < 0 || destinationIndex < 0 || sourceIndex > sourceView.Memory.Length - count || destinationIndex > destinationView.Memory.Length - count)
         {
             return false;
         }
 
-        int at = di + shift;
-        return !shared || at <= si || at >= si + count;
+        int at = destinationIndex + shift;
+        return !shared || at <= sourceIndex || at >= sourceIndex + count;
     }
 
     // The assembler aligns the source to 4 with single bytes, copies pairs of dwords, a dword and
     // the remaining bytes. When the head and the tail exceed the width the dword count wraps around
     // and the loop runs off the block, so the original's order is kept for that case, for a row
     // that leaves its block and for a destination that starts inside the source row ahead of it.
-    public static void RegisterBlitRectangle(SurfaceView s, SurfaceView d, int w, int h)
+    public static void RegisterBlitRectangle(SurfaceView sourceView, SurfaceView d, int width, int height)
     {
-        if (w == 0 || h == 0)
+        if (width == 0 || height == 0)
         {
             return;
         }
 
-        int head = (-s.Start) & 3, tail = (s.Start + w) & 3;
-        bool whole = w - tail - head >= 0;
-        uint words = unchecked((uint)(w - tail - head)) >> 2;
-        bool shared = s.Memory.Overlaps(d.Memory, elementOffset: out int shift);
-        for (int y = 0; y < h; y++)
+        int head = (-sourceView.Start) & 0b11, tail = (sourceView.Start + width) & 0b11;
+        bool whole = width - tail - head >= 0;
+        uint words = unchecked((uint)(width - tail - head)) >> 2;
+        bool shared = sourceView.Memory.Overlaps(d.Memory, elementOffset: out int shift);
+        for (int y = 0; y < height; y++)
         {
-            int si = s.RowIndex(y), di = d.RowIndex(y);
-            if (whole && Plain(s, si, d, di, count: w, shared, shift))
+            int sourceIndex = sourceView.RowIndex(y), destinationIndex = d.RowIndex(y);
+            if (whole && Plain(sourceView, sourceIndex, destinationView: d, destinationIndex, count: width, shared, shift))
             {
-                s.Memory.Slice(si, length: w).CopyTo(d.Memory.Slice(di, length: w));
+                sourceView.Memory.Slice(sourceIndex, length: width).CopyTo(d.Memory.Slice(destinationIndex, length: width));
             }
             else
             {
-                RegisterRow(s.Memory, si, destination: d.Memory, di, head, words, tail);
+                RegisterRow(sourceView.Memory, sourceIndex, destination: d.Memory, destinationIndex, head, words, tail);
             }
         }
     }
 
-    private static void RegisterRow(Span<byte> source, int si, Span<byte> destination, int di, int head, uint words, int tail)
+    private static void RegisterRow(Span<byte> source, int sourceIndex, Span<byte> destination, int destinationIndex, int head, uint words, int tail)
     {
         int offset = 0;
         for (int i = 0; i < head; i++)
         {
-            byte value = source[si + offset];
-            destination[di + offset++] = value;
+            byte value = source[sourceIndex + offset];
+            destination[destinationIndex + offset++] = value;
         }
         for (uint i = 0; i < (words >> 1); i++)
         {
-            uint first = Dword(source, offset: si + offset), second = Dword(source, offset: si + offset + 4);
-            Dword(destination, offset: di + offset, value: first);
-            Dword(destination, offset: di + offset + 4, value: second);
+            uint first = Dword(source, offset: sourceIndex + offset), second = Dword(source, offset: sourceIndex + offset + 4);
+            Dword(destination, offset: destinationIndex + offset, value: first);
+            Dword(destination, offset: destinationIndex + offset + 4, value: second);
             offset += 8;
         }
         if ((words & 1) != 0)
         {
-            Dword(value: Dword(source, offset: si + offset), d: destination, offset: di + offset);
+            Dword(value: Dword(source, offset: sourceIndex + offset), destination: destination, offset: destinationIndex + offset);
             offset += 4;
         }
         for (int i = 0; i < tail; i++)
         {
-            byte value = source[si + offset];
-            destination[di + offset++] = value;
+            byte value = source[sourceIndex + offset];
+            destination[destinationIndex + offset++] = value;
         }
     }
 
     // `rep movsd` with the bytes before and after: a row shorter than 4 bytes is copied byte by
     // byte, a longer one as the bytes that align its end, the dwords and the tail bytes. A
     // negative width copies nothing.
-    public static void RepMovsdBlitRectangle(SurfaceView s, SurfaceView d, int w, int h)
+    public static void RepMovsdBlitRectangle(SurfaceView sourceView, SurfaceView d, int width, int height)
     {
-        if (w <= 0 || h <= 0)
+        if (width <= 0 || height <= 0)
         {
             return;
         }
 
-        int tail = w < 4 ? w : (s.Start + w) & 3;
-        int head = w < 4 ? 0 : (w - tail) & 3;
-        int words = w < 4 ? 0 : (w - tail) >> 2;
-        bool shared = s.Memory.Overlaps(d.Memory, elementOffset: out int shift);
-        for (int y = 0; y < h; y++)
+        int tail = width < 4 ? width : (sourceView.Start + width) & 0b11;
+        int head = width < 4 ? 0 : (width - tail) & 0b11;
+        int words = width < 4 ? 0 : (width - tail) >> 2;
+        bool shared = sourceView.Memory.Overlaps(d.Memory, elementOffset: out int shift);
+        for (int y = 0; y < height; y++)
         {
-            int si = s.RowIndex(y), di = d.RowIndex(y);
-            if (Plain(s, si, d, di, count: w, shared, shift))
+            int sourceIndex = sourceView.RowIndex(y), destinationIndex = d.RowIndex(y);
+            if (Plain(sourceView, sourceIndex, destinationView: d, destinationIndex, count: width, shared, shift))
             {
-                s.Memory.Slice(si, length: w).CopyTo(d.Memory.Slice(di, length: w));
+                sourceView.Memory.Slice(sourceIndex, length: width).CopyTo(d.Memory.Slice(destinationIndex, length: width));
             }
             else
             {
                 int offset = 0;
                 for (int i = 0; i < head; i++)
                 {
-                    byte value = s.Memory[si + offset];
-                    d.Memory[di + offset++] = value;
+                    byte value = sourceView.Memory[sourceIndex + offset];
+                    d.Memory[destinationIndex + offset++] = value;
                 }
                 for (int i = 0; i < words; i++)
                 {
-                    Dword(value: Dword(s.Memory, offset: si + offset), d: d.Memory, offset: di + offset);
+                    Dword(value: Dword(sourceView.Memory, offset: sourceIndex + offset), destination: d.Memory, offset: destinationIndex + offset);
                     offset += 4;
                 }
                 for (int i = 0; i < tail; i++)
                 {
-                    byte value = s.Memory[si + offset];
-                    d.Memory[di + offset++] = value;
+                    byte value = sourceView.Memory[sourceIndex + offset];
+                    d.Memory[destinationIndex + offset++] = value;
                 }
             }
         }
     }
 
-    public static void BlitColorKey16(SurfaceView s, SurfaceView d, int w, int h, int key)
+    public static void BlitColorKey16(SurfaceView sourceView, SurfaceView d, int w, int h, int key)
     {
         for (int y = 0; y < h; y++)
         {
-            Span<ushort> source = Words(s.Row(y, count: w * 2));
+            Span<ushort> source = Words(sourceView.Row(y, count: w * 2));
             Span<ushort> destination = Words(d.Row(y, count: w * 2));
             for (int x = 0; x < w; x++)
             {
@@ -151,158 +188,158 @@ public static partial class Blit
         }
     }
 
-    internal static int Half(int s, int d, bool rgb565, bool high = false)
+    internal static int Half(int sourcePixel, int destinationPixel, bool isRgb565, bool high = false)
     {
-        int mask = rgb565 ? 0xF7DF : 0x7BDF;
+        int mask = isRgb565 ? Rgb565Half : Rgb555Half;
         if (high)
         {
             mask &= ~1;
         }
 
-        return ((s & mask) + (d & mask)) >> 1;
+        return ((sourcePixel & mask) + (destinationPixel & mask)) >> 1;
     }
 
-    private static void Transparent(SurfaceView s, SurfaceView d, int w, int h, bool rgb565)
+    private static void Transparent(SurfaceView sourceView, SurfaceView destinationView, int width, int height, bool isRgb565)
     {
-        int paired = ((s.Start | d.Start) & 3) == 0 ? w & ~3 : 0;
-        for (int y = 0; y < h; y++)
+        int paired = ((sourceView.Start | destinationView.Start) & 0b11) == 0 ? width & ~0b11 : 0;
+        for (int y = 0; y < height; y++)
         {
-            Span<ushort> source = Words(s.Row(y, count: w * 2));
-            Span<ushort> destination = Words(d.Row(y, count: w * 2));
-            for (int x = 0; x < w; x++)
+            Span<ushort> source = Words(sourceView.Row(y, count: width * 2));
+            Span<ushort> destination = Words(destinationView.Row(y, count: width * 2));
+            for (int x = 0; x < width; x++)
             {
-                destination[x] = (ushort)Half(source[x], d: destination[x], rgb565, high: x < paired && (x & 1) != 0);
+                destination[x] = (ushort)Half(source[x], destinationPixel: destination[x], isRgb565, high: x < paired && (x & 1) != 0);
             }
         }
     }
 
-    public static void BlitTransparent555(SurfaceView s, SurfaceView d, int w, int h) => Transparent(s, d, w, h, rgb565: false);
+    public static void BlitTransparent555(SurfaceView sourceView, SurfaceView d, int width, int height) => Transparent(sourceView, destinationView: d, width, height, isRgb565: false);
 
-    public static void BlitTransparent565(SurfaceView s, SurfaceView d, int w, int h) => Transparent(s, d, w, h, rgb565: true);
+    public static void BlitTransparent565(SurfaceView sourceView, SurfaceView d, int width, int height) => Transparent(sourceView, destinationView: d, width, height, isRgb565: true);
 
-    public static void FillInteger(Span<byte> d, int count, int value)
+    public static void FillInteger(Span<byte> destination, int count, int value)
     {
-        for (uint i = 0; i < unchecked((uint)count); i++)
+        for (uint integerIndex = 0; integerIndex < unchecked((uint)count); integerIndex++)
         {
-            if (i >= (uint)(d.Length / 4))
+            if (integerIndex >= (uint)(destination.Length / 4))
             {
                 throw new AccessViolationException("FillInt crossed the buffer");
             }
 
-            BinaryPrimitives.WriteInt32LittleEndian(d.Slice((int)i * 4, length: 4), value);
+            BinaryPrimitives.WriteInt32LittleEndian(destination.Slice((int)integerIndex * 4, length: 4), value);
         }
     }
 
-    public static void FillWord(Span<byte> d, int count, int value)
+    public static void FillWord(Span<byte> destination, int count, int value)
     {
         uint pair = unchecked(((uint)value << 16) + (uint)value), pairs = (uint)count >> 1;
-        for (uint i = 0; i < pairs; i++)
+        for (uint pairIndex = 0; pairIndex < pairs; pairIndex++)
         {
-            if (i >= (uint)(d.Length / 4))
+            if (pairIndex >= (uint)(destination.Length / 4))
             {
                 throw new AccessViolationException("FillWord crossed the buffer");
             }
 
-            BinaryPrimitives.WriteUInt32LittleEndian(d.Slice((int)i * 4, length: 4), value: pair);
+            BinaryPrimitives.WriteUInt32LittleEndian(destination.Slice((int)pairIndex * 4, length: 4), value: pair);
         }
         if ((count & 1) != 0)
         {
             int offset = checked((int)pairs * 4);
-            if (offset > d.Length - 2)
+            if (offset > destination.Length - 2)
             {
                 throw new AccessViolationException("FillWord crossed the buffer");
             }
 
-            BinaryPrimitives.WriteUInt16LittleEndian(d.Slice(offset, length: 2), value: (ushort)pair);
+            BinaryPrimitives.WriteUInt16LittleEndian(destination.Slice(offset, length: 2), value: (ushort)pair);
         }
     }
 
-    public static void FillTripleByte(Span<byte> d, int count, int value)
+    public static void FillTripleByte(Span<byte> destination, int count, int value)
     {
         int offset = 0;
         do
         {
-            if (offset > d.Length - 2)
+            if (offset > destination.Length - 2)
             {
                 throw new AccessViolationException("FillTrippleByte crossed the buffer");
             }
 
-            BinaryPrimitives.WriteUInt16LittleEndian(d.Slice(offset, length: 2), value: (ushort)value);
-            if (offset + 2 >= d.Length)
+            BinaryPrimitives.WriteUInt16LittleEndian(destination.Slice(offset, length: 2), value: (ushort)value);
+            if (offset + 2 >= destination.Length)
             {
                 throw new AccessViolationException("FillTrippleByte crossed the buffer");
             }
 
-            d[offset + 2] = (byte)(value >> 16);
+            destination[offset + 2] = (byte)(value >> 16);
             offset += 3;
         } while (--count != 0);
     }
 
     // The aligned remappers read and write four pixels at a time and run past a row shorter than
     // four pixels. The port raises there.
-    private static void CheckShortRows(SurfaceView s, SurfaceView d, int w, int h)
+    private static void CheckShortRows(SurfaceView sourceView, SurfaceView destinationView, int width, int height)
     {
-        if (w is > 0 and < 4 && h > 0 && ((s.Start | d.Start) & 3) == 0)
+        if (width is > 0 and < 4 && height > 0 && ((sourceView.Start | destinationView.Start) & 0b11) == 0)
         {
             throw new AccessViolationException("Original aligned remapper overruns short rows");
         }
     }
 
-    public static void RemapSurface16To16(SurfaceView s, SurfaceView d, ReadOnlySpan<byte> table, int w, int h)
+    public static void RemapSurface16To16(SurfaceView sourceView, SurfaceView d, ReadOnlySpan<byte> table, int width, int height)
     {
-        CheckShortRows(s, d, w, h);
+        CheckShortRows(sourceView, destinationView: d, width, height);
         ReadOnlySpan<ushort> map = MemoryMarshal.Cast<byte, ushort>(table);
-        for (int y = 0; y < h; y++)
+        for (int y = 0; y < height; y++)
         {
-            Span<ushort> source = Words(s.Row(y, count: w * 2));
-            Span<ushort> destination = Words(d.Row(y, count: w * 2));
-            for (int x = 0; x < w; x++)
+            Span<ushort> source = Words(sourceView.Row(y, count: width * 2));
+            Span<ushort> destination = Words(d.Row(y, count: width * 2));
+            for (int x = 0; x < width; x++)
             {
                 destination[x] = map[source[x]];
             }
         }
     }
 
-    public static void RemapSurface16To08(SurfaceView s, SurfaceView d, ReadOnlySpan<byte> table, int w, int h)
+    public static void RemapSurface16To08(SurfaceView sourceView, SurfaceView d, ReadOnlySpan<byte> table, int width, int height)
     {
-        CheckShortRows(s, d, w, h);
-        for (int y = 0; y < h; y++)
+        CheckShortRows(sourceView, destinationView: d, width, height);
+        for (int y = 0; y < height; y++)
         {
-            Span<ushort> source = Words(s.Row(y, count: w * 2));
-            Span<byte> destination = d.Row(y, count: w);
-            for (int x = 0; x < w; x++)
+            Span<ushort> source = Words(sourceView.Row(y, count: width * 2));
+            Span<byte> destination = d.Row(y, count: width);
+            for (int x = 0; x < width; x++)
             {
                 destination[x] = table[source[x]];
             }
         }
     }
 
-    public static void RemapSurface16To32(SurfaceView s, SurfaceView d, ReadOnlySpan<byte> table, int w, int h)
+    public static void RemapSurface16To32(SurfaceView sourceView, SurfaceView d, ReadOnlySpan<byte> table, int width, int height)
     {
-        CheckShortRows(s, d, w, h);
+        CheckShortRows(sourceView, destinationView: d, width, height);
         ReadOnlySpan<uint> map = MemoryMarshal.Cast<byte, uint>(table);
-        for (int y = 0; y < h; y++)
+        for (int y = 0; y < height; y++)
         {
-            Span<ushort> source = Words(s.Row(y, count: w * 2));
-            Span<uint> destination = Dwords(d.Row(y, count: w * 4));
-            for (int x = 0; x < w; x++)
+            Span<ushort> source = Words(sourceView.Row(y, count: width * 2));
+            Span<uint> destination = Dwords(d.Row(y, count: width * 4));
+            for (int x = 0; x < width; x++)
             {
                 destination[x] = map[source[x]];
             }
         }
     }
 
-    internal static int To565(int p) => ((p & 0x7FE0) << 1) + (p & 31);
+    internal static int To565(int pixel) => ((pixel & Rgb555RedGreen) << 1) + (pixel & FiveBitChannel);
 
-    internal static int To555(int p) => ((p & 0xFFC0) >> 1) + (p & 31);
+    internal static int To555(int pixel) => ((pixel & Rgb565RedAndUpperGreen) >> 1) + (pixel & FiveBitChannel);
 
     // In place (TImage16.RemapToPixelFormat passes one buffer as both) each pixel is read before
     // it is written, as in the original.
-    public static void RemapSurface555To565(SurfaceView s, SurfaceView d, int w, int h)
+    public static void RemapSurface555To565(SurfaceView sourceView, SurfaceView d, int w, int h)
     {
         for (int y = 0; y < h; y++)
         {
-            Span<ushort> source = Words(s.Row(y, count: w * 2));
+            Span<ushort> source = Words(sourceView.Row(y, count: w * 2));
             Span<ushort> destination = Words(d.Row(y, count: w * 2));
             for (int x = 0; x < w; x++)
             {
@@ -311,11 +348,11 @@ public static partial class Blit
         }
     }
 
-    public static void RemapSurface565To555(SurfaceView s, SurfaceView d, int w, int h)
+    public static void RemapSurface565To555(SurfaceView sourceView, SurfaceView d, int w, int h)
     {
         for (int y = 0; y < h; y++)
         {
-            Span<ushort> source = Words(s.Row(y, count: w * 2));
+            Span<ushort> source = Words(sourceView.Row(y, count: w * 2));
             Span<ushort> destination = Words(d.Row(y, count: w * 2));
             for (int x = 0; x < w; x++)
             {
@@ -324,56 +361,56 @@ public static partial class Blit
         }
     }
 
-    public static void RemapSurface555To32(SurfaceView s, SurfaceView d, int w, int h)
+    public static void RemapSurface555To32(SurfaceView sourceView, SurfaceView d, int w, int h)
     {
-        CheckShortRows(s, d, w, h);
-        int paired = ((s.Start | d.Start) & 3) == 0 ? w & ~3 : 0;
+        CheckShortRows(sourceView, destinationView: d, w, h);
+        int paired = ((sourceView.Start | d.Start) & 0b11) == 0 ? w & ~0b11 : 0;
         for (int y = 0; y < h; y++)
         {
-            Span<ushort> source = Words(s.Row(y, count: w * 2));
+            Span<ushort> source = Words(sourceView.Row(y, count: w * 2));
             Span<uint> destination = Dwords(d.Row(y, count: w * 4));
             for (int x = 0; x < w; x++)
             {
-                int p = source[x];
-                destination[x] = (uint)((x < paired ? (p & 0x7C00) << 9 : 0) + ((p & 0x3E0) << 6) + ((p & 31) << 3));
+                int pixel = source[x];
+                destination[x] = (uint)((x < paired ? (pixel & Rgb555Red) << 9 : 0) + ((pixel & Rgb555Green) << 6) + ((pixel & FiveBitChannel) << 3));
             }
         }
     }
 
-    public static void RemapSurface565To32(SurfaceView s, SurfaceView d, int w, int h)
+    public static void RemapSurface565To32(SurfaceView sourceView, SurfaceView d, int w, int h)
     {
-        CheckShortRows(s, d, w, h);
-        bool paired = ((s.Start | d.Start) & 3) == 0;
+        CheckShortRows(sourceView, destinationView: d, w, h);
+        bool paired = ((sourceView.Start | d.Start) & 0b11) == 0;
         for (int y = 0; y < h; y++)
         {
-            Span<ushort> source = Words(s.Row(y, count: w * 2));
+            Span<ushort> source = Words(sourceView.Row(y, count: w * 2));
             Span<uint> destination = Dwords(d.Row(y, count: w * 4));
             for (int x = 0; x < w; x++)
             {
-                int p = source[x];
-                destination[x] = (uint)(((p & 0xF800) << 8) + ((p & (paired && x < (w & ~3) && (x & 3) == 3 ? 0x7C0 : 0x7E0)) << 5) + ((p & 31) << 3));
+                int pixel = source[x];
+                destination[x] = (uint)(((pixel & Rgb565Red) << 8) + ((pixel & (paired && x < (w & ~0b11) && (x & 0b11) == 3 ? Rgb565GreenWithoutLowBit : Rgb565Green)) << 5) + ((pixel & FiveBitChannel) << 3));
             }
         }
     }
 
-    internal static int BlendPixel(int s, int d, ReadOnlySpan<byte> table, bool rgb565)
+    internal static int BlendPixel(int sourcePixel, int destinationPixel, ReadOnlySpan<byte> table, bool isRgb565)
     {
-        int g = rgb565 ? 6 : 5, r = rgb565 ? 11 : 10;
-        return table[((s & 31) << 5) + (d & 31)] + (table[(((s >> g) & 31) << 5) + ((d >> g) & 31)] << g) + (table[(((s >> r) & 31) << 5) + ((d >> r) & 31)] << r);
+        int greenShift = isRgb565 ? 6 : 5, redShift = isRgb565 ? 11 : 10;
+        return table[((sourcePixel & FiveBitChannel) << 5) + (destinationPixel & FiveBitChannel)] + (table[(((sourcePixel >> greenShift) & FiveBitChannel) << 5) + ((destinationPixel >> greenShift) & FiveBitChannel)] << greenShift) + (table[(((sourcePixel >> redShift) & FiveBitChannel) << 5) + ((destinationPixel >> redShift) & FiveBitChannel)] << redShift);
     }
 
-    private static void Blend(SurfaceView s, SurfaceView d, int w, int h, ReadOnlySpan<byte> table, bool rgb565, int key = -1)
+    private static void Blend(SurfaceView sourceView, SurfaceView destinationView, int width, int height, ReadOnlySpan<byte> table, bool isRgb565, int key = -1)
     {
-        for (int y = 0; y < h; y++)
+        for (int y = 0; y < height; y++)
         {
-            Span<ushort> source = Words(s.Row(y, count: w * 2));
-            Span<ushort> destination = Words(d.Row(y, count: w * 2));
-            for (int x = 0; x < w; x++)
+            Span<ushort> source = Words(sourceView.Row(y, count: width * 2));
+            Span<ushort> destination = Words(destinationView.Row(y, count: width * 2));
+            for (int x = 0; x < width; x++)
             {
-                int p = source[x];
-                if (p != key)
+                int pixel = source[x];
+                if (pixel != key)
                 {
-                    destination[x] = (ushort)BlendPixel(p, d: destination[x], table, rgb565);
+                    destination[x] = (ushort)BlendPixel(pixel, destinationPixel: destination[x], table, isRgb565);
                 }
             }
         }
@@ -382,39 +419,39 @@ public static partial class Blit
     // The 555 blender handles an unaligned first pixel alone and then pairs. A row of fewer than
     // three pixels (two when aligned) draws only that first pixel and keeps the row pitch short
     // by the pixels it did not draw.
-    public static void BlendSurface555(SurfaceView s, SurfaceView d, int w, int h, ReadOnlySpan<byte> t)
+    public static void BlendSurface555(SurfaceView sourceView, SurfaceView d, int width, int height, ReadOnlySpan<byte> t)
     {
-        int head = (d.Start & 3) == 0 ? 0 : 1;
-        int draw = (w - head) / 2 == 0 ? head : w;
-        Blend(s.WithPitch(s.Pitch - ((w - draw) * 2)), d: d.WithPitch(d.Pitch - ((w - draw) * 2)), w: draw, h, table: t, rgb565: false);
+        int head = (d.Start & 0b11) == 0 ? 0 : 1;
+        int draw = (width - head) / 2 == 0 ? head : width;
+        Blend(sourceView.WithPitch(sourceView.Pitch - ((width - draw) * 2)), destinationView: d.WithPitch(d.Pitch - ((width - draw) * 2)), width: draw, height, table: t, isRgb565: false);
     }
 
-    public static void BlendSurface565(SurfaceView s, SurfaceView d, int w, int h, ReadOnlySpan<byte> t) => Blend(s, d, w, h, table: t, rgb565: true);
+    public static void BlendSurface565(SurfaceView sourceView, SurfaceView d, int width, int height, ReadOnlySpan<byte> t) => Blend(sourceView, destinationView: d, width, height, table: t, isRgb565: true);
 
-    public static void BlendColorKey555(SurfaceView s, SurfaceView d, int w, int h, int k, ReadOnlySpan<byte> t) => Blend(s, d, w, h, table: t, rgb565: false, key: k);
+    public static void BlendColorKey555(SurfaceView sourceView, SurfaceView d, int width, int height, int k, ReadOnlySpan<byte> t) => Blend(sourceView, destinationView: d, width, height, table: t, isRgb565: false, key: k);
 
-    public static void BlendColorKey565(SurfaceView s, SurfaceView d, int w, int h, int k, ReadOnlySpan<byte> t) => Blend(s, d, w, h, table: t, rgb565: true, key: k);
+    public static void BlendColorKey565(SurfaceView sourceView, SurfaceView d, int width, int height, int k, ReadOnlySpan<byte> t) => Blend(sourceView, destinationView: d, width, height, table: t, isRgb565: true, key: k);
 
     // `rows[y]` is the byte offset of source row y from the source's first pixel (an address in
-    // the original) and `cols[x]` the source column of destination pixel x.
-    private static void Stretch(SurfaceView source, ReadOnlySpan<int> rows, ReadOnlySpan<int> cols, SurfaceView destination, int w, int h, ReadOnlySpan<byte> table, bool rgb565, bool blend)
+    // the original) and `columns[x]` the source column of destination pixel x.
+    private static void Stretch(SurfaceView source, ReadOnlySpan<int> rows, ReadOnlySpan<int> columns, SurfaceView destination, int width, int height, ReadOnlySpan<byte> table, bool isRgb565, bool blend)
     {
-        for (int y = 0; y < h; y++)
+        for (int y = 0; y < height; y++)
         {
-            Span<ushort> row = Words(destination.Row(y, count: w * 2));
-            for (int x = 0; x < w; x++)
+            Span<ushort> row = Words(destination.Row(y, count: width * 2));
+            for (int x = 0; x < width; x++)
             {
-                int p = source.UInt16(rows[y] + (cols[x] * 2));
-                row[x] = (ushort)(!blend ? p : BlendPixel(p, d: row[x], table, rgb565));
+                int pixel = source.UInt16(rows[y] + (columns[x] * 2));
+                row[x] = (ushort)(!blend ? pixel : BlendPixel(pixel, destinationPixel: row[x], table, isRgb565));
             }
         }
     }
 
-    public static void BlitStretched16(SurfaceView source, ReadOnlySpan<int> rows, ReadOnlySpan<int> cols, SurfaceView destination, int w, int h) => Stretch(source, rows, cols, destination, w, h, table: default, rgb565: false, blend: false);
+    public static void BlitStretched16(SurfaceView source, ReadOnlySpan<int> rows, ReadOnlySpan<int> cols, SurfaceView destination, int width, int height) => Stretch(source, rows, cols, destination, width, height, table: default, isRgb565: false, blend: false);
 
-    public static void BlendStretched555(SurfaceView source, ReadOnlySpan<int> rows, ReadOnlySpan<int> cols, SurfaceView destination, int w, int h, ReadOnlySpan<byte> table) => Stretch(source, rows, cols, destination, w, h, table, rgb565: false, blend: true);
+    public static void BlendStretched555(SurfaceView source, ReadOnlySpan<int> rows, ReadOnlySpan<int> cols, SurfaceView destination, int width, int height, ReadOnlySpan<byte> table) => Stretch(source, rows, cols, destination, width, height, table, isRgb565: false, blend: true);
 
-    public static void BlendStretched565(SurfaceView source, ReadOnlySpan<int> rows, ReadOnlySpan<int> cols, SurfaceView destination, int w, int h, ReadOnlySpan<byte> table) => Stretch(source, rows, cols, destination, w, h, table, rgb565: true, blend: true);
+    public static void BlendStretched565(SurfaceView source, ReadOnlySpan<int> rows, ReadOnlySpan<int> cols, SurfaceView destination, int width, int height, ReadOnlySpan<byte> table) => Stretch(source, rows, cols, destination, width, height, table, isRgb565: true, blend: true);
 
     public static int ReadTimeStampCounter() => 0;
 

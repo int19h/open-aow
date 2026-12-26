@@ -1,7 +1,6 @@
 // Translated from AoWE.pas.
 using Aow.Engine.Nodes;
 using Aow.Game.Combat;
-using Aow.Game.Draw;
 using Aow.Game.Magic.Abilities;
 using Aow.Game.Session;
 using Aow.Game.Units;
@@ -11,7 +10,7 @@ using Aow.Rtl;
 
 namespace Aow.Game.AI.Groups;
 
-// state, targets, settings, buffer, transporter movement table, transporter, control
+// step, targets, settings, buffer, transporter movement table, transporter, control
 public sealed class AIMoveTargetSelector : EngineObject
 {
     // AIGroup.pas:6375
@@ -33,7 +32,10 @@ public sealed class AIMoveTargetSelector : EngineObject
         }
     }
 
-    private int _state;
+    private Step _step;
+
+    private bool IsDone { get; set; }
+
     private readonly MoveTargetList _targets;
 
     public AIMoveTargetSelectorStatus Status { get; private set; }
@@ -122,7 +124,7 @@ public sealed class AIMoveTargetSelector : EngineObject
     // AIGroup.pas:6403
     public void Reset()
     {
-        _state = 0;
+        Enter(Step.PrepareSearch);
         Status = AIMoveTargetSelectorStatus.Idle;
         _targetFound = null;
         MovePointTable movePointTable = MovePointTable;
@@ -141,45 +143,10 @@ public sealed class AIMoveTargetSelector : EngineObject
         Units.Clear();
     }
 
-    // AIGroup.pas:6421
-    public bool SetupArmy(ArmyHexSprite army, int selection)
-    {
-        Reset();
-        MapCoordinate mapCoordinate = army.MapCoordinate;
-        SourceLocation = mapCoordinate;
-        Units.AddUnits(army.Army.Units, selection);
-        AITargetInfo targetInfo = TargetInfo;
-        targetInfo.Player = army.Army.Player;
-        TargetInfo = targetInfo;
-        if (TargetInfo.Player == PlayerId.Independent)
-        {
-            AITargetInfo targetInfo2 = TargetInfo;
-            targetInfo2.IndependentRelation = (sbyte)army.Army.IndependentRelation;
-            TargetInfo = targetInfo2;
-        }
-
-        _ = MovePointTable;
-        MovePointTable movePointTable = army.Army.CreateMovePointTable(selection);
-        MovePointTable = movePointTable;
-        return true;
-    }
-
-    // AIGroup.pas:6432
-    public void SetupTransport(Troop transporter, bool resetSettings)
-    {
-        if (resetSettings)
-        {
-            Reset();
-        }
-
-        SetTransporter(transporter);
-        MovePointsMax = 0;
-    }
-
     // AIGroup.pas:6439
     public void Done()
     {
-        _state = -1;
+        MarkDone();
         Status = AIMoveTargetSelectorStatus.Done;
     }
 
@@ -209,7 +176,7 @@ public sealed class AIMoveTargetSelector : EngineObject
             _ = _bufferedTargets.RemoveChild(removedTarget);
         }
 
-        return _bufferedTargets.Count != 0 && _state != -1;
+        return _bufferedTargets.Count != 0 && !IsDone;
     }
 
     // AIGroup.pas:6467
@@ -271,7 +238,7 @@ public sealed class AIMoveTargetSelector : EngineObject
             _ = _bufferedTargets.RemoveChild(target);
         }
 
-        return _bufferedTargets.Count != 0 && _state != -1;
+        return _bufferedTargets.Count != 0 && !IsDone;
     }
 
     // AIGroup.pas:6514
@@ -284,9 +251,9 @@ public sealed class AIMoveTargetSelector : EngineObject
         MoveControlSettings settings;
         MapField? field;
         MoveTarget target;
-        switch (_state)
+        switch (_step)
         {
-            case 0:
+            case Step.PrepareSearch:
                 if (MovePointsMax != 0)
                 {
                     _bufferedTargets.Clear();
@@ -298,16 +265,16 @@ public sealed class AIMoveTargetSelector : EngineObject
                     _settings.MovePointsMax = MovePointsMax;
                     _settings.MovePointTable = MovePointTable;
                     _ = _settings.Units.AddUnits(Units.Units);
-                    _state = 1;
+                    Enter(Step.WalkMoveFields);
                 }
                 else
                 {
-                    _state = 10;
+                    Enter(Step.PrepareTransportSearch);
                 }
 
                 mustYield = false;
                 break;
-            case 1:
+            case Step.WalkMoveFields:
                 _ = GetEngine().StrategicMap.MoveControl.Activate(_settings);
                 bool processing = true;
                 try
@@ -325,11 +292,11 @@ public sealed class AIMoveTargetSelector : EngineObject
                 mustYield = processing;
                 if (_settings.Status != MoveControlSettingsStatus.Processing)
                 {
-                    _state = 2;
+                    Enter(Step.CollectTargets);
                 }
 
                 break;
-            case 2:
+            case Step.CollectTargets:
                 settings = _settings;
                 found = false;
                 fieldIndex = settings.ProcessedMapFields.Count;
@@ -382,20 +349,20 @@ public sealed class AIMoveTargetSelector : EngineObject
                 if (_settings.ProcessedMapFields.Count == 0)
                 {
                     _bufferedTargets.SortOnMovePoints();
-                    _state = 3;
+                    Enter(Step.PublishTargets);
                 }
 
                 mustYield = false;
                 break;
-            case 3:
-                if (!ProcessBufferedTargets() && _state == 3)
+            case Step.PublishTargets:
+                if (!ProcessBufferedTargets() && !IsDone && _step == Step.PublishTargets)
                 {
-                    _state = 10;
+                    Enter(Step.PrepareTransportSearch);
                 }
 
                 mustYield = false;
                 break;
-            case 10:
+            case Step.PrepareTransportSearch:
                 if (_transporter is { IsDisposed: true } or { IsRetired: true })
                 {
                     SetTransporter(null);
@@ -426,7 +393,7 @@ public sealed class AIMoveTargetSelector : EngineObject
                         }
                     }
 
-                    _state = 11;
+                    Enter(Step.WalkTransportFields);
                 }
                 else
                 {
@@ -435,7 +402,7 @@ public sealed class AIMoveTargetSelector : EngineObject
 
                 mustYield = false;
                 break;
-            case 11:
+            case Step.WalkTransportFields:
                 _ = GetEngine().StrategicMap.MoveControl.Activate(_settings);
                 try
                 {
@@ -450,11 +417,11 @@ public sealed class AIMoveTargetSelector : EngineObject
 
                 if (_settings.Status != MoveControlSettingsStatus.Processing)
                 {
-                    _state = 12;
+                    Enter(Step.CollectTransportTargets);
                 }
 
                 break;
-            case 12:
+            case Step.CollectTransportTargets:
                 if (_transporter is null || _transporter.IsDisposed || _transporter.IsRetired)
                 {
                     SetTransporter(null);
@@ -500,13 +467,13 @@ public sealed class AIMoveTargetSelector : EngineObject
                 if (_settings.ProcessedMapFields.Count == 0)
                 {
                     _bufferedTargets.SortOnMovePoints();
-                    _state = 13;
+                    Enter(Step.PublishTransportTargets);
                 }
 
                 mustYield = false;
                 break;
-            case 13:
-                if (!ProcessBufferedTransportTargets() && _state == 13)
+            case Step.PublishTransportTargets:
+                if (!ProcessBufferedTransportTargets() && !IsDone && _step == Step.PublishTransportTargets)
                 {
                     Done();
                 }
@@ -525,7 +492,7 @@ public sealed class AIMoveTargetSelector : EngineObject
         try
         {
             bool mustYield = false;
-            while (!mustYield && _state != -1 && GetEngine().StrategicMap.AIExecutor.ProcessTimeLeft > 0)
+            while (!mustYield && !IsDone && GetEngine().StrategicMap.AIExecutor.ProcessTimeLeft > 0)
             {
                 mustYield = ProcessStates();
             }
@@ -533,10 +500,10 @@ public sealed class AIMoveTargetSelector : EngineObject
         catch (Exception error)
         {
             HostLog.DebugFallback(RtlHost.Logger, error: error, location: "AIMoveTargetSelector.Process");
-            _state = -1;
+            MarkDone();
         }
 
-        return _state != -1;
+        return !IsDone;
     }
 
     // AIGroup.pas:6690
@@ -549,7 +516,7 @@ public sealed class AIMoveTargetSelector : EngineObject
 
         if (TargetInfo.Player is not null && _targetFound is not null && SourceLocation != MapCoordinate.None && (MovePointsMax > 0 || (MovePointsMin > 0 && _transporter is not null)))
         {
-            _state = MovePointsMax > 0 ? 0 : 10;
+            Enter(MovePointsMax > 0 ? Step.PrepareSearch : Step.PrepareTransportSearch);
             _control = control;
             Status = AIMoveTargetSelectorStatus.Searching;
             return true;
@@ -595,6 +562,28 @@ public sealed class AIMoveTargetSelector : EngineObject
     }
 
     public delegate void MoveTargetFoundEvent(MoveTarget target, ref bool searchDone);
+
+    internal void BeginCollectTransportTargets() => Enter(Step.CollectTransportTargets);
+
+    private void Enter(Step step)
+    {
+        _step = step;
+        IsDone = false;
+    }
+
+    private void MarkDone() => IsDone = true;
+
+    private enum Step
+    {
+        PrepareSearch,
+        WalkMoveFields,
+        CollectTargets,
+        PublishTargets,
+        PrepareTransportSearch,
+        WalkTransportFields,
+        CollectTransportTargets,
+        PublishTransportTargets,
+    }
 }
 
 public enum AIMoveTargetSelectorStatus : byte

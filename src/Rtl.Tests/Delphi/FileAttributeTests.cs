@@ -8,10 +8,10 @@ public sealed class FileAttributeTests
     {
         using ProbeDirectory directory = new();
         File.WriteAllText("attribute-file", contents: "bytes");
-        Assert.Equal(0, RtlHost.Files.SetAttributes("attribute-file", attributes: DelphiFiles.faReadOnly));
-        Assert.Equal(DelphiFiles.faReadOnly, RtlHost.Files.GetAttributes("attribute-file") & DelphiFiles.faReadOnly);
+        Assert.Equal(0, RtlHost.Files.SetAttributes("attribute-file", attributes: DelphiFiles.FileAttributeReadOnly));
+        Assert.Equal(DelphiFiles.FileAttributeReadOnly, RtlHost.Files.GetAttributes("attribute-file") & DelphiFiles.FileAttributeReadOnly);
         Assert.Equal(0, RtlHost.Files.SetAttributes("attribute-file", attributes: 0));
-        Assert.Equal(0, RtlHost.Files.GetAttributes("attribute-file") & DelphiFiles.faReadOnly);
+        Assert.Equal(0, RtlHost.Files.GetAttributes("attribute-file") & DelphiFiles.FileAttributeReadOnly);
         Assert.Equal(-1, RtlHost.Files.GetAttributes("missing"));
         Assert.Equal(-1, RtlHost.Files.SetAttributes("missing", attributes: 0));
         _ = Directory.CreateDirectory("empty");

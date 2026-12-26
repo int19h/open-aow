@@ -51,33 +51,33 @@ public sealed partial class CombatMapEvents
         Rect worldRectangle = UI.MapWindow.WorldRectangle;
         worldRectangle.Left = UI.MapWindow.MainWindow.Alignment.LeftOffset;
         UI.MapWindow.WorldRectangle = worldRectangle;
-        Rect worldRectangle2 = UI.MapWindow.WorldRectangle;
-        worldRectangle2.Top = UI.MapWindow.MainWindow.Alignment.TopOffset;
-        UI.MapWindow.WorldRectangle = worldRectangle2;
+        Rect worldRectangleTop = UI.MapWindow.WorldRectangle;
+        worldRectangleTop.Top = UI.MapWindow.MainWindow.Alignment.TopOffset;
+        UI.MapWindow.WorldRectangle = worldRectangleTop;
         if (UI.MapWindow.WorldAlignWidth == AlignWidth.Both)
         {
-            Rect worldRectangle3 = UI.MapWindow.WorldRectangle;
-            worldRectangle3.Right = UI.MapWindow.MainWindow.Alignment.RightOffset;
-            UI.MapWindow.WorldRectangle = worldRectangle3;
+            Rect worldRectangleRight = UI.MapWindow.WorldRectangle;
+            worldRectangleRight.Right = UI.MapWindow.MainWindow.Alignment.RightOffset;
+            UI.MapWindow.WorldRectangle = worldRectangleRight;
         }
         else
         {
-            Rect worldRectangle4 = UI.MapWindow.WorldRectangle;
-            worldRectangle4.Right = UI.MapWindow.MainWindow.WinWidth;
-            UI.MapWindow.WorldRectangle = worldRectangle4;
+            Rect worldRectangleRight = UI.MapWindow.WorldRectangle;
+            worldRectangleRight.Right = UI.MapWindow.MainWindow.WinWidth;
+            UI.MapWindow.WorldRectangle = worldRectangleRight;
         }
 
         if (UI.MapWindow.WorldAlignHeight == AlignHeight.Both)
         {
-            Rect worldRectangle5 = UI.MapWindow.WorldRectangle;
-            worldRectangle5.Bottom = UI.MapWindow.MainWindow.Alignment.BottomOffset;
-            UI.MapWindow.WorldRectangle = worldRectangle5;
+            Rect worldRectangleBottom = UI.MapWindow.WorldRectangle;
+            worldRectangleBottom.Bottom = UI.MapWindow.MainWindow.Alignment.BottomOffset;
+            UI.MapWindow.WorldRectangle = worldRectangleBottom;
         }
         else
         {
-            Rect worldRectangle6 = UI.MapWindow.WorldRectangle;
-            worldRectangle6.Bottom = UI.MapWindow.MainWindow.WinHeight;
-            UI.MapWindow.WorldRectangle = worldRectangle6;
+            Rect worldRectangleBottom = UI.MapWindow.WorldRectangle;
+            worldRectangleBottom.Bottom = UI.MapWindow.MainWindow.WinHeight;
+            UI.MapWindow.WorldRectangle = worldRectangleBottom;
         }
 
         UI.MapWindow.MainWindow.Alignment.LeftOffset = UI.MapWindow.MapRectangle.Left;

@@ -100,7 +100,7 @@ public sealed class HexSpriteMapKeyboard(CustomNode? owner) : EngineObject(owner
                         break;
                 }
 
-                if (!shift.Contains(ShiftStates.Ctrl))
+                if (!shift.Contains(ShiftStates.Control))
                 {
                     switch (translatedKey)
                     {
@@ -142,7 +142,7 @@ public sealed class HexSpriteMapKeyboard(CustomNode? owner) : EngineObject(owner
                             GetEngine().StrategicMap.CenterOnLeader(GetEngine().StrategicMap.SeatedPlayer, select: true, animate: false);
                             break;
                         case 67:
-                            if (!shift.Contains(ShiftStates.Ctrl))
+                            if (!shift.Contains(ShiftStates.Control))
                             {
                                 GetEngine().StrategicMap.SelectedArmy.Center();
                             }
@@ -156,7 +156,7 @@ public sealed class HexSpriteMapKeyboard(CustomNode? owner) : EngineObject(owner
 
                             break;
                         case 83:
-                            if (!shift.Contains(ShiftStates.Ctrl) && GetEngine().Registry.GetDebugMode())
+                            if (!shift.Contains(ShiftStates.Control) && GetEngine().Registry.GetDebugMode())
                             {
                                 RunDefaultTest();
                             }
@@ -233,7 +233,7 @@ public sealed class HexSpriteMapKeyboard(CustomNode? owner) : EngineObject(owner
         }
 
         string[] commandLine = Environment.GetCommandLineArgs();
-        if (key == 67 && ((ShiftStates.Shift | ShiftStates.Ctrl) & shift) == (ShiftStates.Shift | ShiftStates.Ctrl) && commandLine.Length > 1 && CompareText(commandLine[1], "beatrix") == 0 && GetEngine().StrategicMap.ConnectionType is not PlayerConnectionType.Network and not PlayerConnectionType.Email && !GetEngine().Demo)
+        if (key == 67 && ((ShiftStates.Shift | ShiftStates.Control) & shift) == (ShiftStates.Shift | ShiftStates.Control) && commandLine.Length > 1 && CompareText(commandLine[1], "beatrix") == 0 && GetEngine().StrategicMap.ConnectionType is not PlayerConnectionType.Network and not PlayerConnectionType.Email && !GetEngine().Demo)
         {
             _ = AudioPlayback.PlaySample("SFX\\ATTACK\\MAGICB02.WAV");
             Mode = HexSpriteMapKeyboardMode.Cheat;

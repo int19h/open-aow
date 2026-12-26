@@ -6,15 +6,15 @@ namespace Aow.Game.UI.Windows;
 
 public sealed partial class Panel
 {
-    public override bool ContainsPoint(int X, int Y)
+    public override bool ContainsPoint(int x, int y)
     {
         SizedRectangle absolute = AbsoluteArea();
-        return PointInside(X, Y, absolute.Left, absolute.Top, absolute.Width, absolute.Height);
+        return PointInside(x, y, absolute.Left, absolute.Top, absolute.Width, absolute.Height);
     }
 
     // Child hit tests read AbsoluteLeft and AbsoluteTop so the panel's coordinates stay fixed.
     // A wheel that nobody handles is not consumed, so a book page can still turn.
-    public override bool CheckMouseWheel(int steps, ShiftStates shift, int X, int Y)
+    public override bool CheckMouseWheel(int steps, ShiftStates shift, int x, int y)
     {
         if (steps == 0 || !Visible)
         {
@@ -22,9 +22,9 @@ public sealed partial class Panel
         }
 
         SizedRectangle absolute = AbsoluteArea();
-        UIComponent? child = TopWheelChild(X, Y);
-        return (child is not null && child.CheckMouseWheel(steps, shift, X, Y)) || (PointInside(X, Y, absolute.Left, absolute.Top, WinWidth, WinHeight) && ScrollOwnedBar(steps));
+        UIComponent? child = TopWheelChild(x, y);
+        return (child is not null && child.CheckMouseWheel(steps, shift, x, y)) || (PointInside(x, y, absolute.Left, absolute.Top, WinWidth, WinHeight) && ScrollOwnedBar(steps));
     }
 
-    public override int WheelStepHeight(int X, int Y) => Visible && ContainsPoint(X, Y) ? ChildStepHeight(X, Y) : 0;
+    public override int WheelStepHeight(int x, int y) => Visible && ContainsPoint(x, y) ? ChildStepHeight(x, y) : 0;
 }

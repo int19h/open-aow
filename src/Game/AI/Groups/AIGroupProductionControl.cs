@@ -74,7 +74,7 @@ public class AIGroupProductionControl : AIGroupTask
     }
 
     // AIGroup.pas:2471
-    public override bool Busy => State != -1;
+    public override bool Busy => !IsDone;
 
     // AIGroup.pas:2654
     public override bool Activate(AIGroupControl control)
@@ -93,9 +93,9 @@ public class AIGroupProductionControl : AIGroupTask
     // AIGroup.pas:2772
     public override bool Process()
     {
-        switch (State)
+        switch (_step)
         {
-            case 0:
+            case Step.Produce:
                 if (_control.Group.Productions.Count == 0)
                 {
                     GetEngine().StrategicMap.AIExecutor.UseProcessTime(500);
@@ -355,40 +355,11 @@ public class AIGroupProductionControl : AIGroupTask
         UpdateCompletion();
     }
 
-    // AIGroup.pas:2599
-    public void DeleteProduction(int index)
-    {
-        if (index >= 0 && index < Productions.Count)
-        {
-            AIGroupUnitProduction production = Productions.GetUnitProductions(index);
-            _gold -= production.Gold;
-            _mana -= production.Mana;
-            _goldUpkeep -= production.GoldUpkeep;
-            _manaUpkeep -= production.ManaUpkeep;
-            for (int damageTypeOrdinal = (int)DamageType.Fire; damageTypeOrdinal <= (int)DamageType.NonSpecific; damageTypeOrdinal++)
-            {
-                DamageType damageType = (DamageType)damageTypeOrdinal;
-                int strength = production.Unit.GetStrength(damageType);
-                _remainingStrengths[(int)damageType] += strength;
-            }
-
-            int strengthMax = production.Unit.GetStrengthMax(_damageTypes);
-            _remainingStrength += strengthMax;
-            if (Superiority != -1)
-            {
-                _control.CombatPredictor.DeleteUnit(production.Unit);
-            }
-
-            _ = Productions.RemoveChild(production);
-            UpdateCompletion();
-        }
-    }
-
     // AIGroup.pas:2621
     public void Reset()
     {
         Productions.Clear();
-        State = 0;
+        Enter(Step.Produce);
         _movesMin = 0;
         Superiority = -1;
         // { Original clears the production list twice and leaves the candidate list alone. }
@@ -525,6 +496,23 @@ public class AIGroupProductionControl : AIGroupTask
 
     private static int ProductionCandidateDrawCount(int lastEligibleIndex)
         => GateSwitches.EmulateOriginalBugs ? lastEligibleIndex : lastEligibleIndex + 1;
+
+    private Step _step;
+
+    private void Enter(Step step)
+    {
+        _step = step;
+        ClearDone();
+    }
+
+    protected internal override void Restart() => Enter(Step.Produce);
+
+    protected internal override string StepName => IsDone ? "Done" : _step.ToString();
+
+    private enum Step
+    {
+        Produce,
+    }
 }
 
 public enum AIGroupProductionControlMode : byte

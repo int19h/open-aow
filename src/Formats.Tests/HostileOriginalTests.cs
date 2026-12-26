@@ -198,7 +198,7 @@ public sealed class HostileOriginalTests : FormatsTest
         ByteBuffer data = new();
         data.Int32(1);
         data.Byte(0);
-        for (int i = 0; i < layers; i++)
+        for (int layerIndex = 0; layerIndex < layers; layerIndex++)
         {
             data.Int32(0);
             data.Byte(0);
@@ -207,7 +207,7 @@ public sealed class HostileOriginalTests : FormatsTest
             data.Int32(0);
             data.Int32(0);
             data.Int32(0);
-            data.Byte(i + 1 < layers ? (byte)1 : (byte)0);
+            data.Byte(layerIndex + 1 < layers ? (byte)1 : (byte)0);
         }
 
         JsonValue decoded = Decode("Ability", propertyName: "ImageSequences", bytes: data.ToArray(), limits: new FormatLimits { DecodedValues = 100 });
@@ -234,11 +234,11 @@ public sealed class HostileOriginalTests : FormatsTest
         byte[] bytes = new byte[5 + (12 * entries)];
         bytes[0] = 0x80;
         BinaryPrimitives.WriteInt32LittleEndian(bytes.AsSpan(1, length: 4), value: entries);
-        for (int i = 0; i < entries; i++)
+        for (int entryIndex = 0; entryIndex < entries; entryIndex++)
         {
-            int id = duplicateLast && i == entries - 1 ? 50 : 50 + i;
-            BinaryPrimitives.WriteInt32LittleEndian(bytes.AsSpan(5 + (8 * i), length: 4), value: id);
-            BinaryPrimitives.WriteInt32LittleEndian(bytes.AsSpan(9 + (8 * i), length: 4), value: 4 * i);
+            int id = duplicateLast && entryIndex == entries - 1 ? 50 : 50 + entryIndex;
+            BinaryPrimitives.WriteInt32LittleEndian(bytes.AsSpan(5 + (8 * entryIndex), length: 4), value: id);
+            BinaryPrimitives.WriteInt32LittleEndian(bytes.AsSpan(9 + (8 * entryIndex), length: 4), value: 4 * entryIndex);
         }
         return bytes;
     }

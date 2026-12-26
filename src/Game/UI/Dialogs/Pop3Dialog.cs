@@ -76,23 +76,23 @@ public sealed partial class Pop3Dialog(UIContext ui) : UIModule(ui)
     // memory, so opening the window again reads each file once more.
     public int CheckAttachments()
     {
-        int result = 0;
+        int turnCount = 0;
         if (AttachmentFolder() is not { } folder)
         {
             _refusedMoves.Clear();
             _notTurns.Clear();
-            return result;
+            return turnCount;
         }
 
         {
             string emailIn = $"{UI.Engine.StartupDirectory}EmailIn\\";
-            // FindFirst with faDirectory also lists directories, and CreateFile cannot open one.
-            IReadOnlyList<RtlFileEntry> entries = RtlHost.Files.FindEntries($"{folder}\\*.asg", attributes: DelphiFiles.faDirectory);
+            // FindFirst with FileAttributeDirectory also lists directories, and CreateFile cannot open one.
+            IReadOnlyList<RtlFileEntry> entries = RtlHost.Files.FindEntries($"{folder}\\*.asg", attributes: DelphiFiles.FileAttributeDirectory);
             HashSet<string> presentNames = [with(HostNameComparer.OrdinalIgnoreCase)];
             HashSet<string> presentKeys = [with(OrdinalTextComparer.Instance)];
             foreach (RtlFileEntry entry in entries)
             {
-                if ((entry.Attribute & DelphiFiles.faDirectory) == 0)
+                if ((entry.Attribute & DelphiFiles.FileAttributeDirectory) == 0)
                 {
                     string present = $"{folder}\\{entry.Name}";
                     _ = presentNames.Add(present);
@@ -132,7 +132,7 @@ public sealed partial class Pop3Dialog(UIContext ui) : UIModule(ui)
 
             foreach (RtlFileEntry entry in entries)
             {
-                if ((entry.Attribute & DelphiFiles.faDirectory) != 0)
+                if ((entry.Attribute & DelphiFiles.FileAttributeDirectory) != 0)
                 {
                     continue;
                 }
@@ -215,12 +215,12 @@ public sealed partial class Pop3Dialog(UIContext ui) : UIModule(ui)
                         _ = FoundEmailGamesList.Items.Add(destinationName);
                     }
 
-                    result++;
+                    turnCount++;
                 }
             }
         }
 
-        return result;
+        return turnCount;
     }
 
     // One move, whole or not at all. The original skips a file it cannot open for reading and
@@ -439,9 +439,6 @@ public sealed partial class Pop3Dialog(UIContext ui) : UIModule(ui)
 
         Window.Visible = true;
     }
-
-    // AoWPOP3Dlg.pas:130
-    public void CancelButtonClick() => Window.Visible = false;
 
     // AoWPOP3Dlg.pas:135
     public void DlgUpdate()
