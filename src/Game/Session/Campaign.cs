@@ -320,8 +320,9 @@ public class Campaign : EngineObject
         {
             GetEngine().SaveCampaign($"{GetEngine().StartupDirectory}Save\\{fileName}");
         }
-        catch
+        catch (Exception error)
         {
+            HostLog.FallbackAtCallSite(RtlHost.Logger, error: error);
             string format = AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), S: GameText.CouldNotSaveFormat), arguments: [fileName]);
             GetEngine().StrategicMap.ShowWarning(format);
         }

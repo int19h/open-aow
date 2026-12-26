@@ -876,6 +876,9 @@ public sealed partial class FileDialogWindow(UIContext ui) : UIModule(ui)
                     {
                         Window.Visible = false;
                         LoadSelectedGame(chosenFileName);
+                        // This click already opened the file. Clearing the deferred open keeps the
+                        // next frame from loading it again.
+                        GameHost.DeferredSetupAction = 0;
                     }
 
                     LastFileName = chosenFileName;

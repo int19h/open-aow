@@ -288,8 +288,9 @@ public class PlayerControl(CustomNode? owner) : EngineObject(owner)
                 fileName = $"autosave{FileBoundary.WriteExtension(DocumentKind.CampaignSave)}";
                 GetEngine().SaveCampaign($"{GetEngine().StartupDirectory}Save\\{fileName}");
             }
-            catch
+            catch (Exception error)
             {
+                HostLog.FallbackAtCallSite(RtlHost.Logger, error: error);
                 string format = AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), S: GameText.CouldNotSaveFormat), arguments: [fileName]);
                 GetEngine().StrategicMap.ShowWarning(format);
             }
@@ -301,8 +302,9 @@ public class PlayerControl(CustomNode? owner) : EngineObject(owner)
                 fileName = $"autosave{FileBoundary.WriteExtension(DocumentKind.Save)}";
                 GetEngine().SaveHsm($"{GetEngine().StartupDirectory}Save\\{fileName}", progress: null, profile: GameProfile.WorldMap);
             }
-            catch
+            catch (Exception error)
             {
+                HostLog.FallbackAtCallSite(RtlHost.Logger, error: error);
                 string format = AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), S: GameText.CouldNotSaveFormat), arguments: [fileName]);
                 GetEngine().StrategicMap.ShowWarning(format);
             }
@@ -478,6 +480,13 @@ public class PlayerControl(CustomNode? owner) : EngineObject(owner)
             {
                 if (strategicMap.PlayMode == PlayMode.Simultaneous || strategicMap.CurrentPlayer == strategicMap.SeatedPlayer)
                 {
+                    // A close replaces the waiting exit and keeps this question. A second Exit or
+                    // Load is refused. The original replaced the callback and asked again.
+                    if (ReplaceOrRefuseWaitingExit(mode, done: done, restoreSaveChoice: false))
+                    {
+                        return;
+                    }
+
                     _exitMode = mode;
                     _exitCallback = done;
                     log = RefCountedInitialization.Run(
@@ -556,7 +565,10 @@ public class PlayerControl(CustomNode? owner) : EngineObject(owner)
                     }
                     else
                     {
-                        _exitCallback(_exitMode, Exited: false);
+                        // A window close replaces the waiting exit. A second Exit or Load is refused.
+                        // The original called the waiting callback with false and left it set, so the
+                        // answer ran that callback again.
+                        _ = ReplaceOrRefuseWaitingExit(mode, done: done, restoreSaveChoice: _exitSaveChoice is not null);
                     }
                 }
                 else
@@ -723,8 +735,45 @@ public class PlayerControl(CustomNode? owner) : EngineObject(owner)
         }
     }
 
+    // A close replaces a waiting exit. Exit and Load leave that exit in place. The earlier
+    // callback runs once, and both fields are clear before that call. True means the caller
+    // does not ask again.
+    protected bool ReplaceOrRefuseWaitingExit(ExitGameMode mode, ExitGameCallBack? done, bool restoreSaveChoice)
+    {
+        if (_exitCallback is null)
+        {
+            return false;
+        }
+
+        if (mode != ExitGameMode.Terminate)
+        {
+            return true;
+        }
+
+        ExitGameCallBack earlier = _exitCallback;
+        ExitGameMode earlierMode = _exitMode;
+        bool restore = restoreSaveChoice && _exitSaveChoice is not null;
+        _exitCallback = null;
+        _exitSaveChoice = null;
+        earlier.Invoke(earlierMode, Exited: false);
+        _exitMode = ExitGameMode.Terminate;
+        _exitCallback = done;
+        if (restore)
+        {
+            _exitSaveChoice = ExitSaveChoice.Decide(GetEngine());
+        }
+
+        return true;
+    }
+
+    protected void StoreExitContinuation(ExitGameMode mode, ExitGameCallBack? done)
+    {
+        _exitMode = mode;
+        _exitCallback = done;
+    }
+
     // The field is cleared before the continuation runs, so a throw leaves no callback set.
-    private void InvokeExitCallback(bool hasExited)
+    protected void InvokeExitCallback(bool hasExited)
     {
         ExitGameCallBack? callback = _exitCallback;
         _exitCallback = null;
@@ -751,8 +800,9 @@ public class PlayerControl(CustomNode? owner) : EngineObject(owner)
                 GetEngine().StrategicMap.ExecuteExitGame();
                 hasExited = true;
             }
-            catch
+            catch (Exception error)
             {
+                HostLog.FallbackAtCallSite(RtlHost.Logger, error: error);
                 string format = AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), S: GameText.CouldNotSaveFormat), arguments: [RtlHost.Files.HostPath(log.FileName)]);
                 GetEngine().StrategicMap.ShowWarning(format);
             }
@@ -808,8 +858,9 @@ public class PlayerControl(CustomNode? owner) : EngineObject(owner)
                     engine.StrategicMap.ExecuteExitGame();
                     hasExited = true;
                 }
-                catch
+                catch (Exception error)
                 {
+                    HostLog.FallbackAtCallSite(RtlHost.Logger, error: error);
                     string format = AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), S: GameText.CouldNotSaveFormat), arguments: [RtlHost.Files.HostPath(savedName)]);
                     engine.StrategicMap.ShowWarning(format);
                 }
