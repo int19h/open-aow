@@ -12,7 +12,6 @@ namespace Aow.Game.Draw;
 
 public sealed class CombatFire(CustomNode? owner) : SingleHexSprite(owner), ITurnCycle
 {
-
     // CombatFire.pas:80
     public new const int ClassId = 2_229_578;
 
@@ -32,12 +31,6 @@ public sealed class CombatFire(CustomNode? owner) : SingleHexSprite(owner), ITur
 
     // CombatFire.pas:83
     public override int Level => 27;
-
-    // CombatFire.pas:70
-    public override bool Visible
-    {
-        set => base.Visible = value;
-    }
 
     // CombatFire.pas:86
     public override int GetShowPriority() => 1_811_939_328;
@@ -77,12 +70,6 @@ public sealed class CombatFire(CustomNode? owner) : SingleHexSprite(owner), ITur
         _player = GetEngine().CombatMap.CurrentCombatPlayer;
         _firstTurn = true;
     }
-
-    // CombatFire.pas:55
-    public override void Deactivate() => base.Deactivate();
-
-    // CombatFire.pas:75
-    public override void MakeVisible(VisibilityList visibilityList) => base.MakeVisible(visibilityList);
 
     // CombatFire.pas:98
     public void NewTurn()

@@ -50,7 +50,7 @@ public class AIGroupRecruitControl : AIGroupTask
     }
 
     // AIGroup.pas:2097
-    public override bool Busy => State != -1;
+    public override bool Busy => !IsDone;
 
     // AIGroup.pas:2268
     public override bool Activate(AIGroupControl control)
@@ -69,9 +69,9 @@ public class AIGroupRecruitControl : AIGroupTask
     // AIGroup.pas:2276
     public override bool Process()
     {
-        switch (State)
+        switch (_step)
         {
-            case 0:
+            case Step.Recruit:
                 GetEngine().StrategicMap.AIExecutor.UseProcessTime(500);
                 int index = 0;
                 _ = _control.RecruitmentGroups.Validate(_control);
@@ -298,7 +298,7 @@ public class AIGroupRecruitControl : AIGroupTask
     public void Reset()
     {
         Units.Clear();
-        State = 0;
+        Enter(Step.Recruit);
         _movesMin = 0;
         Superiority = -1;
         RecruitStrength = 0;
@@ -313,6 +313,23 @@ public class AIGroupRecruitControl : AIGroupTask
         _pathStrengthFactor = (float)0.8;
         Complete = false;
         Mode = AIGroupRecruitControlMode.AutoRecruit;
+    }
+
+    private Step _step;
+
+    private void Enter(Step step)
+    {
+        _step = step;
+        ClearDone();
+    }
+
+    protected internal override void Restart() => Enter(Step.Recruit);
+
+    protected internal override string StepName => IsDone ? "Done" : _step.ToString();
+
+    private enum Step
+    {
+        Recruit,
     }
 }
 

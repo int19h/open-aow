@@ -169,32 +169,6 @@ public sealed partial class GameSettings : DelphiRegistry
         }
     }
 
-    // AoWReg.pas:266
-    public bool GetBoolean(int index)
-    {
-        bool result = default;
-        // { Original leaves Result uninitialized for a missing nonnegative index. }
-        if (index >= 0)
-        {
-            Boolean("General\\booleans", name: index.ToString(CultureInfo.InvariantCulture), value: ref result, mode: ReadWriteMode.Read);
-        }
-        else
-        {
-            result = false;
-        }
-
-        return result;
-    }
-
-    // AoWReg.pas:274
-    public void SetBoolean(int index, bool value)
-    {
-        if (index >= 0)
-        {
-            Boolean("General\\booleans", name: index.ToString(CultureInfo.InvariantCulture), ref value, mode: ReadWriteMode.Write);
-        }
-    }
-
     // AoWReg.pas:280
     public string GetString(int index)
     {
@@ -217,32 +191,6 @@ public sealed partial class GameSettings : DelphiRegistry
         if (index >= 0)
         {
             String("General\\strings", index.ToString(CultureInfo.InvariantCulture), ref value, mode: ReadWriteMode.Write);
-        }
-    }
-
-    // AoWReg.pas:293
-    public int GetInteger(int index)
-    {
-        int result = default;
-        // { Original leaves Result uninitialized for a missing nonnegative index. }
-        if (index >= 0)
-        {
-            Int32("General\\integers", index.ToString(CultureInfo.InvariantCulture), ref result, mode: ReadWriteMode.Read);
-        }
-        else
-        {
-            result = 0;
-        }
-
-        return result;
-    }
-
-    // AoWReg.pas:301
-    public void SetInteger(int index, int value)
-    {
-        if (index >= 0)
-        {
-            Int32("General\\integers", index.ToString(CultureInfo.InvariantCulture), ref value, mode: ReadWriteMode.Write);
         }
     }
 
@@ -293,17 +241,6 @@ public sealed partial class GameSettings : DelphiRegistry
     // AoWReg.pas:368
     public void SetDisplayHeight(int height) => Int32("Video", "Display Height", ref height, mode: ReadWriteMode.Write);
 
-    // AoWReg.pas:373
-    public bool GetSurfaceInVideoMemory()
-    {
-        bool result = false;
-        Boolean("Video", name: "Surface In VMem", value: ref result, mode: ReadWriteMode.Read);
-        return result;
-    }
-
-    // AoWReg.pas:379
-    public void SetSurfaceInVideoMemory(bool isInVideoMemory) => Boolean("Video", name: "Surface In VMem", value: ref isInVideoMemory, mode: ReadWriteMode.Write);
-
     // AoWReg.pas:384
     public bool GetAllowResolutionSwitches()
     {
@@ -325,17 +262,6 @@ public sealed partial class GameSettings : DelphiRegistry
 
     // AoWReg.pas:401
     public void SetDebugMode(bool enabled) => Boolean("General", name: "Debug Mode", value: ref enabled, mode: ReadWriteMode.Write);
-
-    // AoWReg.pas:406
-    public string GetRootDirectory()
-    {
-        string result = "";
-        String("General", "Root Directory", ref result, mode: ReadWriteMode.Read);
-        return result;
-    }
-
-    // AoWReg.pas:412
-    public void SetRootDirectory(string directory) => String("General", "Root Directory", ref directory, mode: ReadWriteMode.Write);
 
     // AoWReg.pas:428
     public void SetLanguage(Language language)
@@ -402,28 +328,6 @@ public sealed partial class GameSettings : DelphiRegistry
         int windowStateOrdinal = (int)windowState;
         Int32("Workspace", "Main Window State", ref windowStateOrdinal, mode: ReadWriteMode.Write);
     }
-
-    // AoWReg.pas:497
-    public Rect GetMapWindowPosition()
-    {
-        Rect result = default;
-        Rectangle("Workspace", name: "Map Window Position", rectangle: ref result, mode: ReadWriteMode.Read);
-        return result;
-    }
-
-    // AoWReg.pas:503
-    public void SetMapWindowPosition(Rect rectangle) => Rectangle("Workspace", name: "Map Window Position", ref rectangle, mode: ReadWriteMode.Write);
-
-    // AoWReg.pas:508
-    public bool GetShadowsEnabled()
-    {
-        bool result = true;
-        Boolean("Video", name: "Shadows Enabled", value: ref result, mode: ReadWriteMode.Read);
-        return result;
-    }
-
-    // AoWReg.pas:514
-    public void SetShadowsEnabled(bool enabled) => Boolean("Video", name: "Shadows Enabled", value: ref enabled, mode: ReadWriteMode.Write);
 
     // AoWReg.pas:519
     public bool GetSfxEnabled()
@@ -516,17 +420,6 @@ public sealed partial class GameSettings : DelphiRegistry
 
     // AoWReg.pas:608
     public void SetAutoDebugSave(bool enabled) => Boolean("General", name: "Auto Debug Save", value: ref enabled, mode: ReadWriteMode.Write);
-
-    // AoWReg.pas:613
-    public bool GetFastMovementEnabled()
-    {
-        bool result = false;
-        Boolean("General", name: "Fast Movement Enabled", value: ref result, mode: ReadWriteMode.Read);
-        return result;
-    }
-
-    // AoWReg.pas:619
-    public void SetFastMovementEnabled(bool enabled) => Boolean("General", name: "Fast Movement Enabled", value: ref enabled, mode: ReadWriteMode.Write);
 
     // AoWReg.pas:646
     public CombatResolveMode GetCombatResolveMode()

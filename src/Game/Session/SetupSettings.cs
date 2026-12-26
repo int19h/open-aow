@@ -104,12 +104,8 @@ public sealed class SetupSettings : OwningNode, IChildList<PlayerSetupSettings>
     }
 
     // AoWSetup.pas:359
-    // The setup asks for the players of the map. An index out of range still answers null, as in the original,
-    // and a reader that asks for that reads FindSettings.
+    // The setup asks for the players of the map. An index out of range still answers null, as in the original.
     public PlayerSetupSettings GetSettings(int index) => (index >= 0 && index < Count ? this[index] : null)!;
-
-    /// <summary>The settings of the player, or null when the index is out of range.</summary>
-    public PlayerSetupSettings? FindSettings(int index) => GetSettings(index);
 
     // AoWSetup.pas:366
     public int IndexOfPlayer(PlayerId player) => this.FindIndex(player, match: static (sought, setting) => setting.PlayerId == sought);

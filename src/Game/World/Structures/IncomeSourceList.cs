@@ -12,7 +12,4 @@ public sealed class IncomeSourceList(CustomNode? owner) : OwningNode(owner), ICh
     protected sealed override bool AcceptsChild(EngineObject child) => child is IncomeSource;
 
     int IChildSink<IncomeSource>.AddChild(IncomeSource child) => AddChild(child);
-
-    // Player.PAS:231
-    public IncomeSource GetItems(int index) => this[index];
 }

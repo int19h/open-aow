@@ -16,7 +16,4 @@ public sealed class AIPlayerActionList(CustomNode? owner) : OwningNode(owner), I
 
     // AI.pas:26
     public AIPlayerAction GetActions(int index) => this[index];
-
-    // AI.pas:31
-    public int IndexOf(AIPlayerAction action) => IndexOfChild(action);
 }

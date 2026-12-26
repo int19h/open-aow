@@ -585,22 +585,6 @@ public partial class CustomImageLibrary : Component
         Modified = true;
     }
 
-    // ImageLib.pas:10115
-    public void LoadFromFileStream(string fileName, Stream stream)
-    {
-        Status |= ImageLibraryStatuses.LoadingFromFile;
-        try
-        {
-            FileName = ExpandFileName(fileName);
-            LoadedFileName = GetFullFileName();
-            LoadFromStream(stream);
-        }
-        finally
-        {
-            Status &= ~ImageLibraryStatuses.LoadingFromFile;
-        }
-    }
-
     // ImageLib.pas:10127
     public void CopyToClipboard()
         /* TODO: Implement Clipbrd.SetComponent in the platform or editor service. */
@@ -653,36 +637,6 @@ public partial class CustomImageLibrary : Component
                 CallOnChangeEvent();
             }
         }
-    }
-
-    // ImageLib.pas:10200
-    public int Remove(LibraryImage image)
-    {
-        int result = IndexOf(image);
-        if (result != -1)
-        {
-            Images[result].Image?.Dispose();
-
-            DeleteItem(result);
-            if (_changeLock == 0)
-            {
-                CallOnChangeEvent();
-            }
-        }
-
-        return result;
-    }
-
-    // ImageLib.pas:10211
-    public int IndexOf(LibraryImage image)
-    {
-        int result = 0;
-        while (result < _count && image != Images[result].Image)
-        {
-            result += 1;
-        }
-
-        return result == _count ? -1 : result;
     }
 
     // ImageLib.pas:10218
@@ -747,32 +701,6 @@ public partial class CustomImageLibrary : Component
 
     // ImageLib.pas:10251
     public void Add(LibraryImage image) => SetImage(_count, image);
-
-    // ImageLib.pas:10256
-    public bool Empty()
-    {
-        int index = 0;
-        while (index != _count && Images[index].Image is null)
-        {
-            index += 1;
-        }
-
-        return index == _count;
-    }
-
-    // ImageLib.pas:10265
-    public void Pack()
-    {
-        DisableOnChangeEvent();
-        using HeldLock changeLock = new("image library change event", release: EnableOnChangeEvent);
-        for (int i = _count - 1; i >= 0; i--)
-        {
-            if (Get(i) is null)
-            {
-                Delete(i);
-            }
-        }
-    }
 
     // ImageLib.pas:10275
     public int GetSubCount(int index)
@@ -928,48 +856,6 @@ public partial class CustomImageLibrary : Component
         }
     }
 
-    // ImageLib.pas:10439
-    public int RemoveSub(int index, LibraryImage image)
-    {
-        LibraryImage? storedImage = Images[index].Image;
-        int result;
-        if (storedImage is ImageNode node)
-        {
-            result = node.IndexOf(image);
-            if (result != -1)
-            {
-                DeleteSub(index, subIndex: result);
-            }
-        }
-        else if (storedImage is not null)
-        {
-            if (storedImage == image)
-            {
-                storedImage.Dispose();
-                Images[index].Image = null;
-                Modified = true;
-                return 0;
-            }
-            else
-            {
-                return -1;
-            }
-        }
-        else
-        {
-            return -1;
-        }
-
-        return result;
-    }
-
-    // ImageLib.pas:10465
-    public int IndexOfSub(int index, LibraryImage image)
-    {
-        LibraryImage? storedImage = Images[index].Image;
-        return storedImage is ImageNode node ? node.IndexOf(image) : storedImage is not null && storedImage == image ? 0 : -1;
-    }
-
     // ImageLib.pas:10483
     public void InsertSub(int index, int subIndex, LibraryImage image)
     {
@@ -1017,13 +903,6 @@ public partial class CustomImageLibrary : Component
         {
             SetImage(index, image);
         }
-    }
-
-    // ImageLib.pas:10538
-    public bool SubImageExist(int index, int subIndex)
-    {
-        LibraryImage? image = Images[index].Image;
-        return image is not null && subIndex >= 0 && (image is ImageNode node ? subIndex < node.Count : subIndex == 0);
     }
 
     public int Count { get => _count; set => SetCount(value); }

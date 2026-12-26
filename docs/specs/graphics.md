@@ -532,7 +532,7 @@ controller swaps and modal VCL dialogs.
 | `ResizeBackSurfaces(W, H)` | resize both back surfaces |
 | `GetMousePosition(X, Y)` | the pointer position in back-surface pixels, or `(-1, -1)` when the pointer is outside the client area, when another window has captured the mouse, or when the window is not focused. The original also reports `-1` when the cursor leaves the parent's client rectangle |
 | `NewFrame`, `WaitForVerticalBlank`, `GetCurrentFrameRate`, `ShowFrameRate` | transpiled from `DisplayController`, on `IClock` |
-| `SetPrimarySurfaceRegion`, `GetPrimarySurfaceRegion`, `GetStatus`, `GetDisplay`, `Handle`, `OutputWindow`, `Hide`, `Show`, `SupportDisplayMode` | transpiled from `DisplayController`, with `Handle` and `OutputWindow` returning the shim's window stub |
+| `SetPrimarySurfaceRegion`, `GetPrimarySurfaceRegion`, `GetStatus`, `GetDisplay`, `Handle`, `OutputWindow`, `Hide`, `Show` | transpiled from `DisplayController`, with `Handle` and `OutputWindow` returning the shim's window stub |
 | `GetPalette`, `GetHPalette`, `SetPalette`, `RealizePaletteNow`, `UpdatePalette` | no palette: `nil`, `0`, `DD_OK` |
 | `Invalidate`, `InvalidateAll`, `InitializeInverseMatrix`, `GetInverseBlockSize`, `GetPixelPositionOfBlock`, `GetBlockPositionOfPixel`, `BlitInvalidatedSurface` | transpiled from `DisplayController` and `CustomDisplayController`; unused in `bmBltSurface` mode |
 | `WindowProc`, `WindowRecreated`, `ShowError` | `False`, nothing, `IDialogService.ShowMessage` |

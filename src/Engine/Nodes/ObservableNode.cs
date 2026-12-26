@@ -10,7 +10,6 @@ namespace Aow.Engine.Nodes;
 // Engine.TEChangeNotifyNode (16 bytes): +8 FChildren, FUpdateCount. Changed on child changes
 public class ObservableNode(CustomNode? owner) : CustomNode(owner)
 {
-
     // Engine.pas:7246
     public new const int ClassId = 265;
 
@@ -324,34 +323,17 @@ public class ObservableNode(CustomNode? owner) : CustomNode(owner)
 
     public int UpdateCount { get; private set; }
 
-    // The child in slot index, with the range check of TList.Get. GetChild reads the slot without it.
-    public EngineObject? GetChildInRange(int index) => _children![index];
-
-    // The index selects the child. A child of another class throws, the same way the call site did.
-    // The slot is a filled one. A reader of a list with empty slots reads the untyped form and tests it.
-    public T GetChildInRange<T>(int index) where T : EngineObject => (T)GetChildInRange(index)!;
-
     // The first slot that holds the child, or -1. FindChildIndex searches from the last slot.
     public int IndexOfChild(EngineObject? child) => _children!.IndexOf(child);
 
     // The members below reorder or drop child slots as the original's direct writes of FChildren
-    // do: no change notification, no reference count, no release.
-    public void SortChildren(Comparison<EngineObject?> compare) => _children!.Sort(compare);
-
-    // Keeps the order of equal children.
-    public void SortChildrenStable(Comparison<EngineObject?> compare) => _children!.SortStable(compare);
-
-    // The same sorts with a comparer of the child type a typed list admits. The lists that sort this
-    // way hold no empty slot, so their comparers take none.
+    // do: no change notification, no reference count, no release. A sort takes a comparer of the child
+    // type a typed list admits. The lists that sort this way hold no empty slot, so their comparers
+    // take none.
     public void SortChildren<T>(Comparison<T> compare)
         where T : EngineObject => _children!.Sort(compare!);
 
-    public void SortChildrenStable<T>(Comparison<T> compare)
-        where T : EngineObject => _children!.SortStable(compare!);
-
     public void MoveChild(int current, int target) => _children!.Move(current, target: target);
-
-    public void ExchangeChildren(int first, int second) => _children!.Exchange(first, second: second);
 
     // Removes the first slot that holds the child and returns its index, or -1.
     public virtual int DropChild(EngineObject child) => _children!.Remove(child);

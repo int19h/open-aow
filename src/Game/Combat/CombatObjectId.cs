@@ -15,8 +15,3 @@ public readonly record struct CombatObjectId(byte Value) : IOptionalOriginalId<C
     public static CombatObjectId? FromOriginal(int value) => value == -1 ? null : FromInt32(value);
     public override string ToString() => Value.ToString(CultureInfo.InvariantCulture);
 }
-
-public static class CombatObjectIdExtensions
-{
-    public static int ToOriginal(this CombatObjectId? objectId) => objectId?.Value ?? CombatObjectId.NoneValue;
-}

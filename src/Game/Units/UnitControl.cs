@@ -15,7 +15,6 @@ namespace Aow.Game.Units;
 // NextUnitId. UnitTable. Units
 public sealed class UnitControl(CustomNode? owner) : EngineObject(owner)
 {
-
     private const int HighestUnitId = 268_435_455;
 
     // The next id that no unit had. The original reads it as the first id to try, and so do the
@@ -70,9 +69,6 @@ public sealed class UnitControl(CustomNode? owner) : EngineObject(owner)
             move: MoveUnit,
             storedIds: order);
     }
-
-    /// <summary>Stages a stored unit order for a reorder test.</summary>
-    internal void StageStoredLoad(int[] unitOrder) => _pendingUnitOrder = unitOrder;
 
     private void MoveUnit(int current, int target)
     {

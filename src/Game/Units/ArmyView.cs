@@ -81,13 +81,6 @@ public sealed class ArmyView(CustomNode? owner) : Army(owner)
         }
     }
 
-    // Army.PAS:81
-    public void SetConcealedForPlayer(PlayerId player, bool value)
-    {
-        int mask = 1 << (player.Value - 1);
-        ConcealedForPlayers = value ? (ushort)(ConcealedForPlayers | (ushort)mask) : (ushort)(ConcealedForPlayers & ~(ushort)mask);
-    }
-
     // Army.PAS:92
     public void SetUnitConcealedForPlayer(int index, PlayerId? player, bool value)
     {

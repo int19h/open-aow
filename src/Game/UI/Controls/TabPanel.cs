@@ -35,8 +35,8 @@ public sealed partial class TabPanel : Control
     {
         foreach (Panel panel in Panels)
         {
-            WindowControl p = panel;
-            p.DetachMenuBar();
+            WindowControl window = panel;
+            window.DetachMenuBar();
         }
 
         Panels.Clear();
@@ -94,47 +94,47 @@ public sealed partial class TabPanel : Control
         {
             if (Valid && Visible)
             {
-                RaisePreDraw(surfDesc: lockedSurface);
+                RaisePreDraw(lockedSurface: lockedSurface);
 
                 Rect oldClip = lockedSurface.ClipRectangle;
-                for (int i = 0, last = Items.Count - 1; i <= last; i++)
+                for (int itemIndex = 0, last = Items.Count - 1; itemIndex <= last; itemIndex++)
                 {
-                    if (i != _selected)
+                    if (itemIndex != _selected)
                     {
                         int count = Items.Count;
                         int fItemsCount = Items.Count;
-                        SizedRectangle rectangle = new(Window.AbsoluteLeft + WinLeft + (WinWidth * i / fItemsCount), Window.AbsoluteTop + WinTop, WinWidth / count, WinHeight);
+                        SizedRectangle rectangle = new(Window.AbsoluteLeft + WinLeft + (WinWidth * itemIndex / fItemsCount), Window.AbsoluteTop + WinTop, WinWidth / count, WinHeight);
                         // Validate accepts the control, and picks its style, by the libraries that it has.
                         _imageLibraryButton!.DrawHorizontalStrip(_imageLibraryIndexUp, area: rectangle, ref lockedSurface);
                         if (FontOrNull is not null)
                         {
                             Font.Color = SelectedColor;
-                            string item = Items[i];
+                            string item = Items[itemIndex];
                             int textWidth = Font.GetTextWidth(item);
-                            int count2 = Items.Count;
-                            string item2 = Items[i];
-                            Font.SetText(Window.AbsoluteLeft + WinLeft + (WinWidth * ((2 * i) + 1) / (2 * count2)) - (textWidth / 2), Window.AbsoluteTop + WinTop + BorderHeight, text: item2, lockedSurface);
+                            int itemCountForText = Items.Count;
+                            string itemForDraw = Items[itemIndex];
+                            Font.SetText(Window.AbsoluteLeft + WinLeft + (WinWidth * ((2 * itemIndex) + 1) / (2 * itemCountForText)) - (textWidth / 2), Window.AbsoluteTop + WinTop + BorderHeight, text: itemForDraw, lockedSurface);
                         }
                     }
                     else
                     {
                         int count = Items.Count;
                         int fItemsCount = Items.Count;
-                        SizedRectangle rectangle = new(Window.AbsoluteLeft + WinLeft + (WinWidth * i / fItemsCount), Window.AbsoluteTop + WinTop, WinWidth / count, WinHeight);
+                        SizedRectangle rectangle = new(Window.AbsoluteLeft + WinLeft + (WinWidth * itemIndex / fItemsCount), Window.AbsoluteTop + WinTop, WinWidth / count, WinHeight);
                         _imageLibraryButton!.DrawHorizontalStrip(_imageLibraryIndexDown, area: rectangle, ref lockedSurface);
                         if (FontOrNull is not null)
                         {
                             Font.Color = Color;
-                            string item = Items[i];
+                            string item = Items[itemIndex];
                             int textWidth = Font.GetTextWidth(item);
-                            int count2 = Items.Count;
-                            string item2 = Items[i];
-                            Font.SetText(Window.AbsoluteLeft + WinLeft + (WinWidth * ((2 * i) + 1) / (2 * count2)) - (textWidth / 2), Window.AbsoluteTop + WinTop + BorderHeightSelected, text: item2, lockedSurface);
+                            int itemCountForText = Items.Count;
+                            string itemForDraw = Items[itemIndex];
+                            Font.SetText(Window.AbsoluteLeft + WinLeft + (WinWidth * ((2 * itemIndex) + 1) / (2 * itemCountForText)) - (textWidth / 2), Window.AbsoluteTop + WinTop + BorderHeightSelected, text: itemForDraw, lockedSurface);
                         }
                     }
                 }
 
-                RaiseDraw(surfDesc: lockedSurface);
+                RaiseDraw(lockedSurface: lockedSurface);
             }
         }
         catch (Exception error)
@@ -166,25 +166,25 @@ public sealed partial class TabPanel : Control
     }
 
     // AoWTabPanel.pas:226
-    public override void CheckMouseUp(MouseButton button, ShiftStates shift, int X, int Y)
+    public override void CheckMouseUp(MouseButton button, ShiftStates shift, int x, int y)
     {
         Handled = false;
-        if (X > Window.AbsoluteLeft + WinLeft - 1 && X < Window.AbsoluteLeft + WinLeft + WinWidth && Y > Window.AbsoluteTop + WinTop - 1 && Y < Window.AbsoluteTop + WinTop + WinHeight && Valid && Visible)
+        if (x > Window.AbsoluteLeft + WinLeft - 1 && x < Window.AbsoluteLeft + WinLeft + WinWidth && y > Window.AbsoluteTop + WinTop - 1 && y < Window.AbsoluteTop + WinTop + WinHeight && Valid && Visible)
         {
             Handled = true;
-            RaiseMouseUp(button, shift, X, Y);
+            RaiseMouseUp(button, shift, x, y);
         }
     }
 
     // AoWTabPanel.pas:239
-    public override void CheckMouseMove(ShiftStates shift, int X, int Y)
+    public override void CheckMouseMove(ShiftStates shift, int x, int y)
     {
-        base.CheckMouseMove(shift, X, Y);
+        base.CheckMouseMove(shift, x, y);
         Handled = false;
-        if (X >= Window.AbsoluteLeft + WinLeft && X <= Window.AbsoluteLeft + WinLeft + WinWidth - 1 && Y >= Window.AbsoluteTop + WinTop && Y <= Window.AbsoluteTop + WinTop + WinHeight - 1)
+        if (x >= Window.AbsoluteLeft + WinLeft && x <= Window.AbsoluteLeft + WinLeft + WinWidth - 1 && y >= Window.AbsoluteTop + WinTop && y <= Window.AbsoluteTop + WinTop + WinHeight - 1)
         {
             Handled = true;
-            RaiseMouseMove(shift, X, Y);
+            RaiseMouseMove(shift, x, y);
         }
     }
 
@@ -218,17 +218,6 @@ public sealed partial class TabPanel : Control
         {
             _imageLibraryIndexDown = value;
             Valid = false;
-        }
-    }
-
-    // AoWTabPanel.pas:133
-    public void SetFStrings(DelphiStringList value)
-    {
-        Items.Clear();
-        for (int i = 0, last = value.Count - 1; i <= last; i++)
-        {
-            string valueValue = value[i];
-            _ = Items.Add(valueValue);
         }
     }
 

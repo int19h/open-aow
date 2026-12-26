@@ -96,15 +96,6 @@ public class ItemList(CustomNode? owner) : ObservableNode(owner), IChildList<Ite
     // Army.PAS:4570
     public Item? FindItem(int itemId) => Items.FindItem(itemId);
 
-    // Army.PAS:4593
-    public void Update() => Items.Update();
-
-    // Army.PAS:4609
-    public void SortOnName() => Items.SortOnName();
-
-    // Army.PAS:4619
-    public void SortOnType() => Items.SortOnType();
-
     // Army.PAS:4622
     public void RegisterItems() => Items.RegisterItems();
 

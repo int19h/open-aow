@@ -107,9 +107,6 @@ public sealed class ItemLibrary(CustomNode? owner) : ObservableNode(owner), IChi
         base.DestroyAllChildren();
     }
 
-    // Army.PAS:4564
-    protected override void OnChange() => base.OnChange();
-
     // Army.PAS:4940
     public string GetName()
     {

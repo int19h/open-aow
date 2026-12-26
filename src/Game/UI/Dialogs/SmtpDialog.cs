@@ -166,11 +166,11 @@ public sealed partial class SmtpDialog(UIContext ui) : UIModule(ui)
             string smtpServer = dialog.UI.Engine.Registry.GetSmtpServer();
             dialog.SmtpSender.Host = smtpServer;
             dialog.SmtpSender.WinsockLoaded = true;
-            MailMessage tmsMessage = dialog.MailMessage;
-            tmsMessage.Encode = false;
-            tmsMessage.IncludeHeader = false;
-            tmsMessage.Header.From = eventValue.FromAddress;
-            tmsMessage.Recipients.Clear();
+            MailMessage mailMessage = dialog.MailMessage;
+            mailMessage.Encode = false;
+            mailMessage.IncludeHeader = false;
+            mailMessage.Header.From = eventValue.FromAddress;
+            mailMessage.Recipients.Clear();
             dialog.MailMessage.Recipients.AddAddress(eventValue.ToAddress, name: "");
 
             dialog.MailMessage.Subject = eventValue.Subject;

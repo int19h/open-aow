@@ -17,9 +17,6 @@ public sealed class SongPlayer
     private SongStatus? _backup;
     private int _pauseCount;
 
-    // Sound.pas:870
-    internal void SetSongs(DelphiStringList value) => Songs.Assign(value);
-
     // Sound.pas:875
     internal void SongsChanged(object sender)
     {

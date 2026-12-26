@@ -9,7 +9,6 @@ namespace Aow.Game.Net;
 // sends through the setup transport and hands what arrives to DataReceived
 public sealed class RemotePlayerCommunicationControl(EngineObject creator, Func<ReadOnlyMemory<byte>, int, bool> sendData) : PlayerCommunicationControl(creator)
 {
-
     private int _localSystemId;
 
     internal PackageDataList PackageDataList { get; } = new PackageDataList();
@@ -88,9 +87,6 @@ public sealed class RemotePlayerCommunicationControl(EngineObject creator, Func<
         base.Dispose();
     }
 
-    // NetworkE.pas:771
-    public void Clear() => PackageDataList.Clear();
-
     // NetworkE.pas:803
     public void SetConnectionMode(int index, ConnectionMode mode) => PlayerCommunicationSettingsList.Players[index].ConnectionMode = mode;
 
@@ -109,5 +105,4 @@ public sealed class RemotePlayerCommunicationControl(EngineObject creator, Func<
 
     // NetworkE.pas:842
     public bool SendData(object buffer, int byteCount, int systemId) => _sendData(new ReadOnlyMemory<byte>((byte[])buffer, start: 0, length: byteCount), systemId);
-
 }

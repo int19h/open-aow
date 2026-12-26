@@ -37,53 +37,6 @@ public sealed class MapCoordinateList : DefaultItemList<MapCoordinate>
         return result == Count ? -1 : result;
     }
 
-    // HSEngine.pas:1815
-    public void Sort(Comparison<MapCoordinate> compare)
-    {
-        if (List.Length != 0 && Count > 0)
-        {
-            QuickSortMapCoordinate(List, first: 0, last: Count - 1, comparison: compare);
-        }
-    }
-
-    private static void QuickSortMapCoordinate(Span<MapCoordinate> sortList, int first, int last, Comparison<MapCoordinate> comparison)
-    {
-        int leftIndex;
-        do
-        {
-            leftIndex = first;
-            int rightIndex = last;
-            MapCoordinate pivot = sortList[(first + last) >>> 1];
-            do
-            {
-                while (comparison(sortList[leftIndex], pivot) < 0)
-                {
-                    leftIndex += 1;
-                }
-
-                while (comparison(sortList[rightIndex], pivot) > 0)
-                {
-                    rightIndex -= 1;
-                }
-
-                if (leftIndex <= rightIndex)
-                {
-                    (sortList[rightIndex], sortList[leftIndex]) = (sortList[leftIndex], sortList[rightIndex]);
-                    leftIndex += 1;
-                    rightIndex -= 1;
-                }
-            }
-            while (!(leftIndex > rightIndex));
-            if (first < rightIndex)
-            {
-                QuickSortMapCoordinate(sortList, first, last: rightIndex, comparison);
-            }
-
-            first = leftIndex;
-        }
-        while (!(leftIndex >= last));
-    }
-
     // Delphi marked the reached locations in the flag byte of a working list. The marks are a
     // separate array beside it, so the locations keep their order and the result is the same.
     internal static bool LocationsConnected(MapCoordinateList list)

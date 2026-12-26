@@ -88,9 +88,6 @@ public sealed partial class HeroInventory : ObservableNode, IChildList<Item>, II
         base.DestroyAllChildren();
     }
 
-    // Army.PAS:4564
-    protected override void OnChange() => base.OnChange();
-
     // Hero.PAS:286
     public int GetFreeSlot()
     {

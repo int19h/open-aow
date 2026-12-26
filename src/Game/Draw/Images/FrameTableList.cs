@@ -129,139 +129,8 @@ public class FrameTableList : Persistent
         SetCapacity(0);
     }
 
-    // ImageLib.pas:9393
-    public void Delete(int index)
-    {
-        if (index < 0 || index >= _count)
-        {
-            Error("List index out of bounds (%d)", value: index);
-        }
-
-        _count -= 1;
-        if (index < _count)
-        {
-            MoveElements(List, sourceIndex: index + 1, destination: List, destinationIndex: index, count: _count - index);
-        }
-    }
-
-    // ImageLib.pas:9412
-    public void Exchange(int firstIndex, int secondIndex)
-    {
-        if (firstIndex < 0 || firstIndex >= _count)
-        {
-            Error("List index out of bounds (%d)", value: firstIndex);
-        }
-
-        if (secondIndex < 0 || secondIndex >= _count)
-        {
-            Error("List index out of bounds (%d)", value: secondIndex);
-        }
-
-        (List[secondIndex], List[firstIndex]) = (List[firstIndex], List[secondIndex]);
-    }
-
-    // ImageLib.pas:9423
-    public FrameTableList Expand()
-    {
-        if (_count == _capacity)
-        {
-            Grow();
-        }
-
-        return this;
-    }
-
-    // ImageLib.pas:9429
-    public int First() => Get(0);
-
-    // ImageLib.pas:9450
-    public int IndexOf(int imageIndex)
-    {
-        int result = 0;
-        while (result < _count && List[result] != imageIndex)
-        {
-            result += 1;
-        }
-
-        return result == _count ? -1 : result;
-    }
-
-    // ImageLib.pas:9457
-    public void Insert(int index, int imageIndex)
-    {
-        if (index < 0 || index > _count)
-        {
-            Error("List index out of bounds (%d)", value: index);
-        }
-
-        if (_count == _capacity)
-        {
-            Grow();
-        }
-
-        if (index < _count)
-        {
-            MoveElements(List, sourceIndex: index, destination: List, destinationIndex: index + 1, count: _count - index);
-        }
-
-        List[index] = imageIndex;
-        _count += 1;
-    }
-
     // ImageLib.pas:9467
     public int Last() => Get(_count - 1);
-
-    // ImageLib.pas:9472
-    public void Move(int currentIndex, int newIndex)
-    {
-        if (currentIndex != newIndex)
-        {
-            if (newIndex < 0 || newIndex >= _count)
-            {
-                Error("List index out of bounds (%d)", value: newIndex);
-            }
-
-            int imageIndex = Get(currentIndex);
-            Delete(currentIndex);
-            Insert(newIndex, imageIndex);
-        }
-    }
-
-    // ImageLib.pas:9493
-    public int Remove(int imageIndex)
-    {
-        int result = IndexOf(imageIndex);
-        if (result != -1)
-        {
-            Delete(result);
-        }
-
-        return result;
-    }
-
-    // ImageLib.pas:9499
-    public void Pack()
-    {
-        for (int i = _count - 1; i >= 0; i--)
-        {
-            if (this[i] == 0)
-            {
-                Delete(i);
-            }
-        }
-    }
-
-    // ImageLib.pas:9554
-    public void Sort(Comparison<int> compare)
-    {
-        if (Count > 0)
-        {
-            FrameTableQuickSort(List, first: 0, last: Count - 1, comparison: compare);
-        }
-    }
-
-    // ImageLib.pas:9560
-    public bool Compare(FrameTableList list) => list._count == _count && List.AsSpan(0, length: _count).SequenceEqual(list.List.AsSpan(0, length: _count));
 
     // ImageLib.pas:9566
     public void LoadFromStream(Stream stream)
@@ -320,7 +189,7 @@ public class FrameTableList : Persistent
         {
             if (Cp1252.Byte(text[position - 1]) is not (44 or (>= 48 and <= 57)))
             {
-                text = DelphiStrings.Delete(text, index: position, count: 1);
+                text = Delete(text, index: position, count: 1);
             }
         }
 
@@ -332,7 +201,7 @@ public class FrameTableList : Persistent
             if (position != 0)
             {
                 itemText = Copy(text, index: 1, count: position - 1);
-                text = DelphiStrings.Delete(text, index: 1, count: position);
+                text = Delete(text, index: 1, count: position);
             }
             else
             {
@@ -360,43 +229,4 @@ public class FrameTableList : Persistent
 
     // ImageLib.pas:9401
     public static void Error(string message, int value) => throw new ArgumentOutOfRangeException(paramName: null, message: Format(message, args: [value]));
-
-    private static void FrameTableQuickSort(int[] sortList, int first, int last, Comparison<int> comparison)
-    {
-        int left;
-        do
-        {
-            left = first;
-            int right = last;
-            int pivot = sortList[first + last >>> 1];
-            while (true)
-            {
-                if (comparison(sortList[left], pivot) < 0)
-                {
-                    left++;
-                    continue;
-                }
-                while (comparison(sortList[right], pivot) > 0)
-                {
-                    right--;
-                }
-                if (left <= right)
-                {
-                    (sortList[right], sortList[left]) = (sortList[left], sortList[right]);
-                    left++;
-                    right--;
-                }
-                if (left > right)
-                {
-                    break;
-                }
-            }
-            if (first < right)
-            {
-                FrameTableQuickSort(sortList, first, last: right, comparison);
-            }
-            first = left;
-        }
-        while (left < last);
-    }
 }

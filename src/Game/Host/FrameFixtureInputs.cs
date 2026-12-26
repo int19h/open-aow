@@ -31,6 +31,4 @@ public static class FrameFixtureInputs
     public static int ShimmerOffset(IAddressed instance, int frame) => ((frame % 10 * 2) + Address(instance)) % 20;
 
     public static int ArmyStagger(IAddressed? unit) => (Address(unit) >>> 3) & 0b0111;
-
-    public static int FieldFrameOffset(IAddressed field) => (Address(field) >>> 8) & 0xF;
 }

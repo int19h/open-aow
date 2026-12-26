@@ -47,9 +47,6 @@ public sealed class FastBattle(CustomNode? owner) : Battle(owner)
     // AIGroup.pas:7175
     public override CombatUnit CreateCombatUnit() => new FastBattleUnit(null) { Holder = CreationHolder() };
 
-    // AIGroup.pas:7203
-    public override bool Setup(byte attackerPlayerNumber, int attackerRelation, int attackerX, int attackerY, int attackerL, byte defenderPlayer, int defenderRelation, int x, int y, int L, bool logActions) => base.Setup(attackerPlayerNumber, attackerRelation, attackerX, attackerY, attackerL, defenderPlayer, defenderRelation, x, y, L, logActions);
-
     // AIGroup.pas:7310
     public override CombatResult Execute()
     {
@@ -102,15 +99,6 @@ public sealed class FastBattle(CustomNode? owner) : Battle(owner)
 
         return CombatResult;
     }
-
-    // AIGroup.pas:7160
-    public override void Initialize() => base.Initialize();
-
-    // AIGroup.pas:7165
-    public override void Activate() => base.Activate();
-
-    // AIGroup.pas:7170
-    public override void Deactivate() => base.Deactivate();
 
     // AIGroup.pas:7144
     public int GetRoundDistanceMax()

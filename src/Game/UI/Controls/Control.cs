@@ -22,9 +22,6 @@ public partial class Control : UIComponent
         CaptureInput = true;
     }
 
-    // AoWControl.pas:53
-    public override void Dispose() => base.Dispose();
-
     // AoWControl.pas:84
     // { Update counts the tool tip delay and shows or hides the tool tip, and asks the owner to redraw
     //   the control's old and new places when it moved, changed size or became hidden. FOldRect holds
@@ -172,13 +169,13 @@ public partial class Control : UIComponent
     }
 
     // AoWControl.pas:201
-    public override void CheckMouseMove(ShiftStates shift, int X, int Y)
+    public override void CheckMouseMove(ShiftStates shift, int x, int y)
     {
         // The owner keeps its own position. During dispatch the original added the owner's
         // position for the call and restored it after, so this test uses the absolute origin.
         int originLeft = _window.AbsoluteLeft;
         int originTop = _window.AbsoluteTop;
-        if (X < originLeft + WinLeft || X > originLeft + WinLeft + WinWidth - 1 || Y < originTop + WinTop || Y > originTop + WinTop + WinHeight - 1)
+        if (x < originLeft + WinLeft || x > originLeft + WinLeft + WinWidth - 1 || y < originTop + WinTop || y > originTop + WinTop + WinHeight - 1)
         {
             ToolTipCount = 0;
         }
@@ -186,7 +183,7 @@ public partial class Control : UIComponent
         {
             if (ToolTip is not null && ToolTip.ToolTipDelay > ToolTipCount)
             {
-                ToolTipLeft = X - originLeft;
+                ToolTipLeft = x - originLeft;
                 ToolTipCount = 1;
             }
         }
@@ -194,17 +191,6 @@ public partial class Control : UIComponent
 
     // AoWControl.pas:59
     public void SetWindow(BaseWindow? value) => SetOwner(value);
-
-    // AoWControl.pas:70
-    public void SetToolStrings(DelphiStringList value)
-    {
-        ToolTipText.Clear();
-        for (int i = 0, last = value.Count - 1; i <= last; i++)
-        {
-            string valueValue = value[i];
-            _ = ToolTipText.Add(valueValue);
-        }
-    }
 
     // The window the control lies in. A control has none until its form gives it one.
     [Published]

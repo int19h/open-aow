@@ -14,6 +14,5 @@ public readonly record struct ItemId(int Value) : IOriginalId<ItemId>
     public static ItemId FromInt32(int value) => new(value);
     /// <summary>Reads a required integer message form. Zero is a present item id.</summary>
     public static ItemId? FromOriginal(int value) => FromInt32(value);
-    public static ItemId TagOfHero(UnitId hero) => new(hero.Value);
     public override string ToString() => Value.ToString(CultureInfo.InvariantCulture);
 }

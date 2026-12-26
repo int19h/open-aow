@@ -110,16 +110,6 @@ public readonly struct UnitCollection : IReadOnlyList<Troop>
         }
     }
 
-    // Unit.PAS:2349
-    public void SortOnMoves()
-    {
-        using (Holder.BeginUpdate())
-        {
-            Holder.PackChildren();
-            Holder.SortChildren<Troop>(CompareUnitMoves);
-        }
-    }
-
     // Unit.PAS:2217
     public int IndexOf(Troop? troop) => Holder.IndexOfChild(troop);
 
@@ -130,9 +120,6 @@ public readonly struct UnitCollection : IReadOnlyList<Troop>
     public int IndexOfBehavior(GroupBehavior behavior)
         => this.FindLastIndex(behavior, match: static (sought, troop) =>
             troop.Group is AIGroup group && group.GroupClass.Behavior == sought);
-
-    // Unit.PAS:2243
-    public int IndexOfGroup(AIGroup group) => this.FindLastIndex(troop => troop.Group == group);
 
     // Unit.PAS:2253
     public int IndexOfGroupId(int id)
@@ -207,8 +194,6 @@ public readonly struct UnitCollection : IReadOnlyList<Troop>
 
         return result;
     }
-
-    private static int CompareUnitMoves(Troop leftTroop, Troop rightTroop) => rightTroop.Moves - leftTroop.Moves;
 
     // Equals and GetHashCode throw so a hash of this value cannot take an identity hash on the game thread (issue 417).
     public override bool Equals(object? obj)

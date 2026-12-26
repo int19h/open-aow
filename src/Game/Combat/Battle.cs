@@ -22,7 +22,6 @@ namespace Aow.Game.Combat;
 // ExecutedLock. OnExecuted. Terminated. OnTerminated. FVisibilityMode
 public partial class Battle : EngineObject
 {
-
     // Combat.pas:6067
     public Battle(CustomNode? owner) : base(owner)
     {
@@ -577,21 +576,6 @@ public partial class Battle : EngineObject
     {
         Sides[(int)CombatSideIndex.Attacker].UpdateSettings();
         Sides[(int)CombatSideIndex.Defender].UpdateSettings();
-    }
-
-    // Combat.pas:6190
-    public void NextTurn()
-    {
-        if (CombatData.TurnOrder.Count != 0)
-        {
-            int index = CombatData.TurnOrder.IndexOf(CombatData.CurrentPlayer) + 1;
-            if (index >= CombatData.TurnOrder.Count)
-            {
-                index = 0;
-            }
-
-            NewTurn(CombatData.TurnOrder[index]);
-        }
     }
 
     // Combat.pas:6201

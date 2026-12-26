@@ -16,8 +16,3 @@ public readonly record struct UnitTypeId(int Value) : IOptionalOriginalId<UnitTy
     public int CompareTo(UnitTypeId other) => Value.CompareTo(other.Value);
     public override string ToString() => Value.ToString(CultureInfo.InvariantCulture);
 }
-
-public static class UnitTypeIdExtensions
-{
-    public static int ToOriginal(this UnitTypeId? unitType) => unitType?.Value ?? UnitTypeId.NoneValue;
-}

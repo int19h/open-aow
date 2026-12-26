@@ -9,7 +9,6 @@ namespace Aow.Game.AI.Groups;
 // it creates and reads them through Groups. A player's AIGroups list is a separate index.
 public sealed class AIGroupManager(CustomNode? owner) : OwningNode(owner), IChildList<AIGroup>
 {
-
     /// <summary>The groups this manager owns, in their stored order.</summary>
     public AIGroupCollection Groups => new(this);
 
@@ -40,15 +39,6 @@ public sealed class AIGroupManager(CustomNode? owner) : OwningNode(owner), IChil
             {
                 RegisteredClasses.Add(groupClass);
             }
-        }
-    }
-
-    // AIGroup.pas:592
-    public void UnregisterAIGroupClasses(ReadOnlySpan<AIGroupClass> classes)
-    {
-        foreach (AIGroupClass groupClass in classes)
-        {
-            _ = RegisteredClasses.Remove(groupClass);
         }
     }
 

@@ -4,7 +4,6 @@ using Aow.Formats.Tree;
 using Aow.Game.AI.Groups;
 using Aow.Game.Combat;
 using Aow.Game.Magic.Abilities;
-using Aow.Game.Session;
 using Aow.Game.World.Map;
 
 namespace Aow.Game.Units;
@@ -210,9 +209,6 @@ public sealed class UnitUserList(CustomNode? owner) : ObservableNode(owner), ICh
         return -1;
     }
 
-    // Unit.PAS:2362
-    public PlayerId? GetPlayer() => null;
-
     // Unit.PAS:2366
     public int GetStrength(DamageType damageType) => Units.GetStrength(damageType);
 
@@ -226,9 +222,6 @@ public sealed class UnitUserList(CustomNode? owner) : ObservableNode(owner), ICh
 
     // Unit.PAS:2338
     public void SortUnits() => Units.Sort();
-
-    // Unit.PAS:2349
-    public void SortOnMoves() => Units.SortOnMoves();
 
     // Unit.PAS:2188
     public bool CanAddUnit(Troop troop) => troop.CanAddToList(Units);
@@ -299,12 +292,6 @@ public sealed class UnitUserList(CustomNode? owner) : ObservableNode(owner), ICh
 
     // Unit.PAS:2231
     public int IndexOfBehavior(GroupBehavior behavior) => Units.IndexOfBehavior(behavior);
-
-    // Unit.PAS:2243
-    public int IndexOfGroup(AIGroup group) => Units.IndexOfGroup(group);
-
-    // Unit.PAS:2253
-    public int IndexOfGroupId(int id) => Units.IndexOfGroupId(id);
 
     // Unit.PAS:2265
     public Troop? FindId(int id) => Units.FindId(id);

@@ -6,6 +6,7 @@ using Aow.Formats;
 using Aow.Formats.Tree;
 
 using Aow.Game.Magic;
+using Aow.Game.Magic.Abilities;
 using Aow.Game.Magic.Spells;
 
 using Aow.Game.Saves;
@@ -312,8 +313,19 @@ public class Campaign : EngineObject
             RaceHistory.Add(humanPlayerForHistory.PlayerRace.TruncateToByte());
         }
 
+        // A failed write of the victory save is reported, and the results still run
+        // (deviations.md section 301).
         string fileName = GetAutoSaveFileName(CampaignAutoSaveType.ScenarioFinished);
-        GetEngine().SaveCampaign($"{GetEngine().StartupDirectory}Save\\{fileName}");
+        try
+        {
+            GetEngine().SaveCampaign($"{GetEngine().StartupDirectory}Save\\{fileName}");
+        }
+        catch (Exception error)
+        {
+            HostLog.FallbackAtCallSite(RtlHost.Logger, error: error);
+            string format = AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), S: GameText.CouldNotSaveFormat), arguments: [fileName]);
+            GetEngine().StrategicMap.ShowWarning(format);
+        }
     }
 
     // Diplomacy.pas:2432

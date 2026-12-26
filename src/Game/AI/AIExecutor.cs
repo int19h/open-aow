@@ -18,7 +18,6 @@ namespace Aow.Game.AI;
 // time, start, token cycles, token cycle, lock count
 public sealed partial class AIExecutor(CustomNode? owner) : EngineObject(owner)
 {
-
     public int ProcessCycles { get; set; }
 
     private readonly List<byte> _players = [];
@@ -38,21 +37,6 @@ public sealed partial class AIExecutor(CustomNode? owner) : EngineObject(owner)
     private int _tokenCycle;
 
     public int LockCount { get; private set; }
-
-    // AI.pas:575
-    public bool RequestProcessTime(int time)
-    {
-        switch (_processTimeMode)
-        {
-            case AIExecutorProcessTimeMode.Static:
-                int used = _processTimeUsed;
-                return used == 0 || time <= _processTime - used;
-            case AIExecutorProcessTimeMode.Dynamic:
-                return _processTimeUsed == 0 || time < ProcessTimeLeft;
-            default:
-                return false;
-        }
-    }
 
     // AI.pas:593
     public int ProcessTimeLeft

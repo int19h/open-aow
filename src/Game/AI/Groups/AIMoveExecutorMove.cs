@@ -31,9 +31,6 @@ public sealed class AIMoveExecutorMove(CustomNode? owner) : AIMoveExecutorUnitLi
         }
     }
 
-    // AIGroup.pas:4471
-    public void AddUnit(AIMoveExecutorUnit unitEntry) => AddChild(unitEntry);
-
     // AIGroup.pas:4476
     public void SetUnitStatus(AIMoveExecutorUnitStatus status)
     {

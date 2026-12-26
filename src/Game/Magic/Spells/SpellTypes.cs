@@ -19,12 +19,4 @@ public static class SpellTypeConversions
         /// <summary>The flag of the value. A value outside the members' ordinals has no flag, as it is in no Delphi set.</summary>
         public SpellTypes ToFlag() => (int)value is >= 0 and <= 2 ? (SpellTypes)(1U << (int)value) : SpellTypes.None;
     }
-
-    extension(SpellTypes flags)
-    {
-        /// <summary>The member of a value that holds exactly one member.</summary>
-        public SpellType ToSpellType() => System.Numerics.BitOperations.IsPow2((uint)flags)
-            ? (SpellType)System.Numerics.BitOperations.TrailingZeroCount((uint)flags)
-            : throw new ArgumentOutOfRangeException(paramName: nameof(flags), message: "The value does not hold exactly one member.");
-    }
 }

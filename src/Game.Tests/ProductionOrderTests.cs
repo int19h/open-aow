@@ -167,7 +167,6 @@ public sealed class ProductionOrderTests
         Assert.Equal(3, queue.IndexOf(new Upgrade()));
         Assert.Equal(-1, queue.IndexOf(new Fortify()));
         Assert.Equal(-1, queue.IndexOf(new UnknownOrder(11, Parameter: 0, GroupId: 0)));
-        Assert.Equal(1, queue.IndexOfId(2));
     }
 
     // City.pas:3220 ProductionIDToCityAction.

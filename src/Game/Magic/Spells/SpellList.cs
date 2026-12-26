@@ -29,9 +29,6 @@ public sealed class SpellList : IDisposable
     // Spells.PAS:724
     public void Clear() => _spells.Clear();
 
-    // Spells.PAS:734
-    public void SortOnName() => _spells.Sort(CompareSpellNames);
-
     // Spells.PAS:744
     public void SortOnLevel() => _spells.Sort(CompareSpellLevels);
 

@@ -8,7 +8,6 @@ namespace Aow.Game.Commands;
 // UnitIds
 public class ArenaTokenEvent(CustomNode? owner) : StructureTokenEvent(owner)
 {
-
     // Arena.pas:86
     public new const int ClassId = 133_294;
 
@@ -16,9 +15,6 @@ public class ArenaTokenEvent(CustomNode? owner) : StructureTokenEvent(owner)
 
     /// <summary>The stored default of <see cref="UnitIds"/>, 0 from the constructor. A load keeps a different one.</summary>
     public int UnitIdsDefault { get; private set; }
-
-    // Arena.pas:80
-    public override void Dispose() => base.Dispose();
 
     // Arena.pas:89
     public override void PersistFields(IPersister persister)

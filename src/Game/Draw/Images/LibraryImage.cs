@@ -636,9 +636,6 @@ public class LibraryImage : Persistent, ILibraryImageClass
         base.Dispose();
     }
 
-    // ImageLib.pas:1648
-    public Rect GetDimensions() => new() { Left = 0, Right = _width, Top = 0, Bottom = _height };
-
     // ImageLib.pas:2061
     public void ShowClipped(int x, int y, in LockedSurface lockedSurface) => Show(x, y, lockedSurface);
 

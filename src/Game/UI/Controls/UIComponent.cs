@@ -19,7 +19,6 @@ namespace Aow.Game.UI.Controls;
 // SurfaceValid
 public partial class UIComponent(Rtl.Component? owner) : Rtl.Component(owner)
 {
-
     public Color Color { get; private set; }
     public Color SelectedColor { get; private set; }
     public bool Valid { get; set; }
@@ -32,12 +31,12 @@ public partial class UIComponent(Rtl.Component? owner) : Rtl.Component(owner)
     [Published]
     public event EventHandler<SurfaceEventArgs>? Drawn;
 
-    protected void RaiseDraw(LockedSurface surfDesc) => Drawn?.Invoke(this, e: new SurfaceEventArgs { Surface = surfDesc });
+    protected void RaiseDraw(LockedSurface lockedSurface) => Drawn?.Invoke(this, e: new SurfaceEventArgs { Surface = lockedSurface });
 
     [Published]
     public event EventHandler<SurfaceEventArgs>? Drawing;
 
-    protected void RaisePreDraw(LockedSurface surfDesc) => Drawing?.Invoke(this, e: new SurfaceEventArgs { Surface = surfDesc });
+    protected void RaisePreDraw(LockedSurface lockedSurface) => Drawing?.Invoke(this, e: new SurfaceEventArgs { Surface = lockedSurface });
 
     [Published]
     public event EventHandler<MouseEventArgs>? MousePressed;
@@ -482,40 +481,40 @@ public partial class UIComponent(Rtl.Component? owner) : Rtl.Component(owner)
                 rectangle.Top = 0;
             }
 
-            DirtyRectangle r;
+            DirtyRectangle entry;
             if (rectangle.Right < rectangle.Left || rectangle.Bottom < rectangle.Top)
             {
                 add = false;
             }
             else
             {
-                int i = 0;
-                while (i < count && add)
+                int listIndex = 0;
+                while (listIndex < count && add)
                 {
-                    r = BlitList[i];
-                    if (rectangle.Right >= r.Rectangle.Left && rectangle.Left <= r.Rectangle.Right && rectangle.Bottom >= r.Rectangle.Top && rectangle.Top <= r.Rectangle.Bottom)
+                    entry = BlitList[listIndex];
+                    if (rectangle.Right >= entry.Rectangle.Left && rectangle.Left <= entry.Rectangle.Right && rectangle.Bottom >= entry.Rectangle.Top && rectangle.Top <= entry.Rectangle.Bottom)
                     {
-                        DirtyRectangle n;
-                        if (r.Rectangle.Left <= rectangle.Left)
+                        DirtyRectangle piece;
+                        if (entry.Rectangle.Left <= rectangle.Left)
                         {
-                            if (rectangle.Right <= r.Rectangle.Right)
+                            if (rectangle.Right <= entry.Rectangle.Right)
                             {
-                                if (rectangle.Top >= r.Rectangle.Top)
+                                if (rectangle.Top >= entry.Rectangle.Top)
                                 {
-                                    if (rectangle.Bottom <= r.Rectangle.Bottom)
+                                    if (rectangle.Bottom <= entry.Rectangle.Bottom)
                                     {
                                         add = false;
                                     }
                                     else
                                     {
-                                        rectangle.Top = r.Rectangle.Bottom + 1;
+                                        rectangle.Top = entry.Rectangle.Bottom + 1;
                                     }
                                 }
                                 else
                                 {
-                                    if (rectangle.Bottom <= r.Rectangle.Bottom)
+                                    if (rectangle.Bottom <= entry.Rectangle.Bottom)
                                     {
-                                        rectangle.Bottom = r.Rectangle.Top - 1;
+                                        rectangle.Bottom = entry.Rectangle.Top - 1;
                                     }
                                     else
                                     {
@@ -525,20 +524,20 @@ public partial class UIComponent(Rtl.Component? owner) : Rtl.Component(owner)
                                             BlitList.Add(dirtyRectangle);
                                         }
 
-                                        n = BlitList[BlitCount];
-                                        n.Rectangle = new Rect(rectangle.Left, rectangle.Top, rectangle.Right, r.Rectangle.Top - 1);
+                                        piece = BlitList[BlitCount];
+                                        piece.Rectangle = new Rect(rectangle.Left, rectangle.Top, rectangle.Right, entry.Rectangle.Top - 1);
                                         BlitCount += 1;
-                                        rectangle.Top = r.Rectangle.Bottom + 1;
+                                        rectangle.Top = entry.Rectangle.Bottom + 1;
                                     }
                                 }
                             }
                             else
                             {
-                                if (rectangle.Top >= r.Rectangle.Top)
+                                if (rectangle.Top >= entry.Rectangle.Top)
                                 {
-                                    if (rectangle.Bottom <= r.Rectangle.Bottom)
+                                    if (rectangle.Bottom <= entry.Rectangle.Bottom)
                                     {
-                                        rectangle.Left = r.Rectangle.Right + 1;
+                                        rectangle.Left = entry.Rectangle.Right + 1;
                                     }
                                     else
                                     {
@@ -548,15 +547,15 @@ public partial class UIComponent(Rtl.Component? owner) : Rtl.Component(owner)
                                             BlitList.Add(dirtyRectangle);
                                         }
 
-                                        n = BlitList[BlitCount];
-                                        n.Rectangle = new Rect(rectangle.Left, r.Rectangle.Bottom + 1, r.Rectangle.Right, rectangle.Bottom);
+                                        piece = BlitList[BlitCount];
+                                        piece.Rectangle = new Rect(rectangle.Left, entry.Rectangle.Bottom + 1, entry.Rectangle.Right, rectangle.Bottom);
                                         BlitCount += 1;
-                                        rectangle.Left = r.Rectangle.Right + 1;
+                                        rectangle.Left = entry.Rectangle.Right + 1;
                                     }
                                 }
                                 else
                                 {
-                                    if (rectangle.Bottom <= r.Rectangle.Bottom)
+                                    if (rectangle.Bottom <= entry.Rectangle.Bottom)
                                     {
                                         if (BlitCount == BlitList.Count)
                                         {
@@ -564,29 +563,29 @@ public partial class UIComponent(Rtl.Component? owner) : Rtl.Component(owner)
                                             BlitList.Add(dirtyRectangle);
                                         }
 
-                                        n = BlitList[BlitCount];
-                                        n.Rectangle = new Rect(rectangle.Left, rectangle.Top, r.Rectangle.Right, r.Rectangle.Top - 1);
+                                        piece = BlitList[BlitCount];
+                                        piece.Rectangle = new Rect(rectangle.Left, rectangle.Top, entry.Rectangle.Right, entry.Rectangle.Top - 1);
                                         BlitCount += 1;
-                                        rectangle.Left = r.Rectangle.Right + 1;
+                                        rectangle.Left = entry.Rectangle.Right + 1;
                                     }
                                     else
                                     {
-                                        Rect rectangle2 = r.Rectangle;
-                                        rectangle2.Right = rectangle.Left - 1;
-                                        r.Rectangle = rectangle2;
+                                        Rect leftRemainder = entry.Rectangle;
+                                        leftRemainder.Right = rectangle.Left - 1;
+                                        entry.Rectangle = leftRemainder;
                                     }
                                 }
                             }
                         }
                         else
                         {
-                            if (rectangle.Right <= r.Rectangle.Right)
+                            if (rectangle.Right <= entry.Rectangle.Right)
                             {
-                                if (rectangle.Top >= r.Rectangle.Top)
+                                if (rectangle.Top >= entry.Rectangle.Top)
                                 {
-                                    if (rectangle.Bottom <= r.Rectangle.Bottom)
+                                    if (rectangle.Bottom <= entry.Rectangle.Bottom)
                                     {
-                                        rectangle.Right = r.Rectangle.Left - 1;
+                                        rectangle.Right = entry.Rectangle.Left - 1;
                                     }
                                     else
                                     {
@@ -596,15 +595,15 @@ public partial class UIComponent(Rtl.Component? owner) : Rtl.Component(owner)
                                             BlitList.Add(dirtyRectangle);
                                         }
 
-                                        n = BlitList[BlitCount];
-                                        n.Rectangle = new Rect(r.Rectangle.Left, r.Rectangle.Bottom + 1, rectangle.Right, rectangle.Bottom);
+                                        piece = BlitList[BlitCount];
+                                        piece.Rectangle = new Rect(entry.Rectangle.Left, entry.Rectangle.Bottom + 1, rectangle.Right, rectangle.Bottom);
                                         BlitCount += 1;
-                                        rectangle.Right = r.Rectangle.Left - 1;
+                                        rectangle.Right = entry.Rectangle.Left - 1;
                                     }
                                 }
                                 else
                                 {
-                                    if (rectangle.Bottom <= r.Rectangle.Bottom)
+                                    if (rectangle.Bottom <= entry.Rectangle.Bottom)
                                     {
                                         if (BlitCount == BlitList.Count)
                                         {
@@ -612,24 +611,24 @@ public partial class UIComponent(Rtl.Component? owner) : Rtl.Component(owner)
                                             BlitList.Add(dirtyRectangle);
                                         }
 
-                                        n = BlitList[BlitCount];
-                                        n.Rectangle = new Rect(r.Rectangle.Left, rectangle.Top, rectangle.Right, r.Rectangle.Top - 1);
+                                        piece = BlitList[BlitCount];
+                                        piece.Rectangle = new Rect(entry.Rectangle.Left, rectangle.Top, rectangle.Right, entry.Rectangle.Top - 1);
                                         BlitCount += 1;
-                                        rectangle.Right = r.Rectangle.Left - 1;
+                                        rectangle.Right = entry.Rectangle.Left - 1;
                                     }
                                     else
                                     {
-                                        Rect rectangle3 = r.Rectangle;
-                                        rectangle3.Left = rectangle.Right + 1;
-                                        r.Rectangle = rectangle3;
+                                        Rect rightRemainder = entry.Rectangle;
+                                        rightRemainder.Left = rectangle.Right + 1;
+                                        entry.Rectangle = rightRemainder;
                                     }
                                 }
                             }
                             else
                             {
-                                if (rectangle.Top >= r.Rectangle.Top)
+                                if (rectangle.Top >= entry.Rectangle.Top)
                                 {
-                                    if (rectangle.Bottom <= r.Rectangle.Bottom)
+                                    if (rectangle.Bottom <= entry.Rectangle.Bottom)
                                     {
                                         if (BlitCount == BlitList.Count)
                                         {
@@ -637,36 +636,36 @@ public partial class UIComponent(Rtl.Component? owner) : Rtl.Component(owner)
                                             BlitList.Add(dirtyRectangle);
                                         }
 
-                                        n = BlitList[BlitCount];
-                                        n.Rectangle = new Rect(rectangle.Left, rectangle.Top, r.Rectangle.Left - 1, rectangle.Bottom);
+                                        piece = BlitList[BlitCount];
+                                        piece.Rectangle = new Rect(rectangle.Left, rectangle.Top, entry.Rectangle.Left - 1, rectangle.Bottom);
                                         BlitCount += 1;
-                                        rectangle.Left = r.Rectangle.Right + 1;
+                                        rectangle.Left = entry.Rectangle.Right + 1;
                                     }
                                     else
                                     {
-                                        Rect rectangle4 = r.Rectangle;
-                                        rectangle4.Bottom = rectangle.Top - 1;
-                                        r.Rectangle = rectangle4;
+                                        Rect topRemainder = entry.Rectangle;
+                                        topRemainder.Bottom = rectangle.Top - 1;
+                                        entry.Rectangle = topRemainder;
                                     }
                                 }
                                 else
                                 {
-                                    if (rectangle.Bottom <= r.Rectangle.Bottom)
+                                    if (rectangle.Bottom <= entry.Rectangle.Bottom)
                                     {
-                                        Rect rectangle5 = r.Rectangle;
-                                        rectangle5.Top = rectangle.Bottom + 1;
-                                        r.Rectangle = rectangle5;
+                                        Rect bottomRemainder = entry.Rectangle;
+                                        bottomRemainder.Top = rectangle.Bottom + 1;
+                                        entry.Rectangle = bottomRemainder;
                                     }
                                     else
                                     {
-                                        r.Rectangle = new Rect(0, 0, 0, 0);
+                                        entry.Rectangle = new Rect(0, 0, 0, 0);
                                     }
                                 }
                             }
                         }
                     }
 
-                    i += 1;
+                    listIndex += 1;
                 }
             }
 
@@ -678,8 +677,8 @@ public partial class UIComponent(Rtl.Component? owner) : Rtl.Component(owner)
                     BlitList.Add(dirtyRectangle);
                 }
 
-                r = BlitList[BlitCount];
-                r.Rectangle = rectangle;
+                entry = BlitList[BlitCount];
+                entry.Rectangle = rectangle;
                 BlitCount += 1;
             }
         }
@@ -703,40 +702,40 @@ public partial class UIComponent(Rtl.Component? owner) : Rtl.Component(owner)
                 rectangle.Top = 0;
             }
 
-            DirtyRectangle r;
+            DirtyRectangle entry;
             if (rectangle.Right < rectangle.Left || rectangle.Bottom < rectangle.Top)
             {
                 add = false;
             }
             else
             {
-                int i = 0;
-                while (i < count && add)
+                int listIndex = 0;
+                while (listIndex < count && add)
                 {
-                    r = DrawList[i];
-                    if (rectangle.Right >= r.Rectangle.Left && rectangle.Left <= r.Rectangle.Right && rectangle.Bottom >= r.Rectangle.Top && rectangle.Top <= r.Rectangle.Bottom)
+                    entry = DrawList[listIndex];
+                    if (rectangle.Right >= entry.Rectangle.Left && rectangle.Left <= entry.Rectangle.Right && rectangle.Bottom >= entry.Rectangle.Top && rectangle.Top <= entry.Rectangle.Bottom)
                     {
-                        DirtyRectangle n;
-                        if (r.Rectangle.Left <= rectangle.Left)
+                        DirtyRectangle piece;
+                        if (entry.Rectangle.Left <= rectangle.Left)
                         {
-                            if (rectangle.Right <= r.Rectangle.Right)
+                            if (rectangle.Right <= entry.Rectangle.Right)
                             {
-                                if (rectangle.Top >= r.Rectangle.Top)
+                                if (rectangle.Top >= entry.Rectangle.Top)
                                 {
-                                    if (rectangle.Bottom <= r.Rectangle.Bottom)
+                                    if (rectangle.Bottom <= entry.Rectangle.Bottom)
                                     {
                                         add = false;
                                     }
                                     else
                                     {
-                                        rectangle.Top = r.Rectangle.Bottom + 1;
+                                        rectangle.Top = entry.Rectangle.Bottom + 1;
                                     }
                                 }
                                 else
                                 {
-                                    if (rectangle.Bottom <= r.Rectangle.Bottom)
+                                    if (rectangle.Bottom <= entry.Rectangle.Bottom)
                                     {
-                                        rectangle.Bottom = r.Rectangle.Top - 1;
+                                        rectangle.Bottom = entry.Rectangle.Top - 1;
                                     }
                                     else
                                     {
@@ -746,20 +745,20 @@ public partial class UIComponent(Rtl.Component? owner) : Rtl.Component(owner)
                                             DrawList.Add(dirtyRectangle);
                                         }
 
-                                        n = DrawList[DrawCount];
-                                        n.Rectangle = new Rect(rectangle.Left, rectangle.Top, rectangle.Right, r.Rectangle.Top - 1);
+                                        piece = DrawList[DrawCount];
+                                        piece.Rectangle = new Rect(rectangle.Left, rectangle.Top, rectangle.Right, entry.Rectangle.Top - 1);
                                         DrawCount += 1;
-                                        rectangle.Top = r.Rectangle.Bottom + 1;
+                                        rectangle.Top = entry.Rectangle.Bottom + 1;
                                     }
                                 }
                             }
                             else
                             {
-                                if (rectangle.Top >= r.Rectangle.Top)
+                                if (rectangle.Top >= entry.Rectangle.Top)
                                 {
-                                    if (rectangle.Bottom <= r.Rectangle.Bottom)
+                                    if (rectangle.Bottom <= entry.Rectangle.Bottom)
                                     {
-                                        rectangle.Left = r.Rectangle.Right + 1;
+                                        rectangle.Left = entry.Rectangle.Right + 1;
                                     }
                                     else
                                     {
@@ -769,15 +768,15 @@ public partial class UIComponent(Rtl.Component? owner) : Rtl.Component(owner)
                                             DrawList.Add(dirtyRectangle);
                                         }
 
-                                        n = DrawList[DrawCount];
-                                        n.Rectangle = new Rect(rectangle.Left, r.Rectangle.Bottom + 1, r.Rectangle.Right, rectangle.Bottom);
+                                        piece = DrawList[DrawCount];
+                                        piece.Rectangle = new Rect(rectangle.Left, entry.Rectangle.Bottom + 1, entry.Rectangle.Right, rectangle.Bottom);
                                         DrawCount += 1;
-                                        rectangle.Left = r.Rectangle.Right + 1;
+                                        rectangle.Left = entry.Rectangle.Right + 1;
                                     }
                                 }
                                 else
                                 {
-                                    if (rectangle.Bottom <= r.Rectangle.Bottom)
+                                    if (rectangle.Bottom <= entry.Rectangle.Bottom)
                                     {
                                         if (DrawCount == DrawList.Count)
                                         {
@@ -785,29 +784,29 @@ public partial class UIComponent(Rtl.Component? owner) : Rtl.Component(owner)
                                             DrawList.Add(dirtyRectangle);
                                         }
 
-                                        n = DrawList[DrawCount];
-                                        n.Rectangle = new Rect(rectangle.Left, rectangle.Top, r.Rectangle.Right, r.Rectangle.Top - 1);
+                                        piece = DrawList[DrawCount];
+                                        piece.Rectangle = new Rect(rectangle.Left, rectangle.Top, entry.Rectangle.Right, entry.Rectangle.Top - 1);
                                         DrawCount += 1;
-                                        rectangle.Left = r.Rectangle.Right + 1;
+                                        rectangle.Left = entry.Rectangle.Right + 1;
                                     }
                                     else
                                     {
-                                        Rect rectangle2 = r.Rectangle;
-                                        rectangle2.Right = rectangle.Left - 1;
-                                        r.Rectangle = rectangle2;
+                                        Rect leftRemainder = entry.Rectangle;
+                                        leftRemainder.Right = rectangle.Left - 1;
+                                        entry.Rectangle = leftRemainder;
                                     }
                                 }
                             }
                         }
                         else
                         {
-                            if (rectangle.Right <= r.Rectangle.Right)
+                            if (rectangle.Right <= entry.Rectangle.Right)
                             {
-                                if (rectangle.Top >= r.Rectangle.Top)
+                                if (rectangle.Top >= entry.Rectangle.Top)
                                 {
-                                    if (rectangle.Bottom <= r.Rectangle.Bottom)
+                                    if (rectangle.Bottom <= entry.Rectangle.Bottom)
                                     {
-                                        rectangle.Right = r.Rectangle.Left - 1;
+                                        rectangle.Right = entry.Rectangle.Left - 1;
                                     }
                                     else
                                     {
@@ -817,15 +816,15 @@ public partial class UIComponent(Rtl.Component? owner) : Rtl.Component(owner)
                                             DrawList.Add(dirtyRectangle);
                                         }
 
-                                        n = DrawList[DrawCount];
-                                        n.Rectangle = new Rect(r.Rectangle.Left, r.Rectangle.Bottom + 1, rectangle.Right, rectangle.Bottom);
+                                        piece = DrawList[DrawCount];
+                                        piece.Rectangle = new Rect(entry.Rectangle.Left, entry.Rectangle.Bottom + 1, rectangle.Right, rectangle.Bottom);
                                         DrawCount += 1;
-                                        rectangle.Right = r.Rectangle.Left - 1;
+                                        rectangle.Right = entry.Rectangle.Left - 1;
                                     }
                                 }
                                 else
                                 {
-                                    if (rectangle.Bottom <= r.Rectangle.Bottom)
+                                    if (rectangle.Bottom <= entry.Rectangle.Bottom)
                                     {
                                         if (DrawCount == DrawList.Count)
                                         {
@@ -833,24 +832,24 @@ public partial class UIComponent(Rtl.Component? owner) : Rtl.Component(owner)
                                             DrawList.Add(dirtyRectangle);
                                         }
 
-                                        n = DrawList[DrawCount];
-                                        n.Rectangle = new Rect(r.Rectangle.Left, rectangle.Top, rectangle.Right, r.Rectangle.Top - 1);
+                                        piece = DrawList[DrawCount];
+                                        piece.Rectangle = new Rect(entry.Rectangle.Left, rectangle.Top, rectangle.Right, entry.Rectangle.Top - 1);
                                         DrawCount += 1;
-                                        rectangle.Right = r.Rectangle.Left - 1;
+                                        rectangle.Right = entry.Rectangle.Left - 1;
                                     }
                                     else
                                     {
-                                        Rect rectangle3 = r.Rectangle;
-                                        rectangle3.Left = rectangle.Right + 1;
-                                        r.Rectangle = rectangle3;
+                                        Rect rightRemainder = entry.Rectangle;
+                                        rightRemainder.Left = rectangle.Right + 1;
+                                        entry.Rectangle = rightRemainder;
                                     }
                                 }
                             }
                             else
                             {
-                                if (rectangle.Top >= r.Rectangle.Top)
+                                if (rectangle.Top >= entry.Rectangle.Top)
                                 {
-                                    if (rectangle.Bottom <= r.Rectangle.Bottom)
+                                    if (rectangle.Bottom <= entry.Rectangle.Bottom)
                                     {
                                         if (DrawCount == DrawList.Count)
                                         {
@@ -858,36 +857,36 @@ public partial class UIComponent(Rtl.Component? owner) : Rtl.Component(owner)
                                             DrawList.Add(dirtyRectangle);
                                         }
 
-                                        n = DrawList[DrawCount];
-                                        n.Rectangle = new Rect(rectangle.Left, rectangle.Top, r.Rectangle.Left - 1, rectangle.Bottom);
+                                        piece = DrawList[DrawCount];
+                                        piece.Rectangle = new Rect(rectangle.Left, rectangle.Top, entry.Rectangle.Left - 1, rectangle.Bottom);
                                         DrawCount += 1;
-                                        rectangle.Left = r.Rectangle.Right + 1;
+                                        rectangle.Left = entry.Rectangle.Right + 1;
                                     }
                                     else
                                     {
-                                        Rect rectangle4 = r.Rectangle;
-                                        rectangle4.Bottom = rectangle.Top - 1;
-                                        r.Rectangle = rectangle4;
+                                        Rect topRemainder = entry.Rectangle;
+                                        topRemainder.Bottom = rectangle.Top - 1;
+                                        entry.Rectangle = topRemainder;
                                     }
                                 }
                                 else
                                 {
-                                    if (rectangle.Bottom <= r.Rectangle.Bottom)
+                                    if (rectangle.Bottom <= entry.Rectangle.Bottom)
                                     {
-                                        Rect rectangle5 = r.Rectangle;
-                                        rectangle5.Top = rectangle.Bottom + 1;
-                                        r.Rectangle = rectangle5;
+                                        Rect bottomRemainder = entry.Rectangle;
+                                        bottomRemainder.Top = rectangle.Bottom + 1;
+                                        entry.Rectangle = bottomRemainder;
                                     }
                                     else
                                     {
-                                        r.Rectangle = new Rect(0, 0, 0, 0);
+                                        entry.Rectangle = new Rect(0, 0, 0, 0);
                                     }
                                 }
                             }
                         }
                     }
 
-                    i += 1;
+                    listIndex += 1;
                 }
             }
 
@@ -899,9 +898,9 @@ public partial class UIComponent(Rtl.Component? owner) : Rtl.Component(owner)
                     DrawList.Add(dirtyRectangle);
                 }
 
-                r = DrawList[DrawCount];
-                r.Rectangle = rectangle;
-                r.Owner = sender;
+                entry = DrawList[DrawCount];
+                entry.Rectangle = rectangle;
+                entry.Owner = sender;
                 DrawCount += 1;
             }
         }
@@ -930,18 +929,18 @@ public partial class UIComponent(Rtl.Component? owner) : Rtl.Component(owner)
         int newIndex = -1;
         if (_ownerComponent is not null)
         {
-            int i = 0;
-            while (i < _ownerComponent.Children.Count)
+            int childIndex = 0;
+            while (childIndex < _ownerComponent.Children.Count)
             {
                 // No slot of the child list is empty.
-                if (_ownerComponent.Children[i]!._priority > _priority)
+                if (_ownerComponent.Children[childIndex]!._priority > _priority)
                 {
-                    newIndex = i;
-                    i = _ownerComponent.Children.Count;
+                    newIndex = childIndex;
+                    childIndex = _ownerComponent.Children.Count;
                 }
                 else
                 {
-                    i += 1;
+                    childIndex += 1;
                 }
             }
 
@@ -1060,23 +1059,16 @@ public partial class UIComponent(Rtl.Component? owner) : Rtl.Component(owner)
     public virtual void CheckMouseDown(MouseButton button, ShiftStates shift, int X, int Y) => Handled = false;
 
     // AoWComp.pas:658
-    public virtual void CheckMouseUp(MouseButton button, ShiftStates shift, int X, int Y) => Handled = false;
+    public virtual void CheckMouseUp(MouseButton button, ShiftStates shift, int x, int y) => Handled = false;
 
     // AoWComp.pas:663
-    public virtual void CheckMouseMove(ShiftStates shift, int X, int Y) => Handled = false;
+    public virtual void CheckMouseMove(ShiftStates shift, int x, int y) => Handled = false;
 
     // AoWComp.pas:668
     public virtual void CheckKeyPress(ref byte key) => Handled = false;
 
     // AoWComp.pas:673
     public virtual void CheckKeyDown(ref ushort key, ShiftStates shift) => Handled = false;
-
-    // AoWComp.pas:256
-    public void SetAlign(Alignment value)
-    {
-        Alignment.Assign(value);
-        Aligned = false;
-    }
 
     public int Priority { get => _priority; set => SetPriority(value); }
 
@@ -1119,7 +1111,7 @@ public partial class UIComponent(Rtl.Component? owner) : Rtl.Component(owner)
 
     protected internal void SetVisibleWithoutUpdate(bool value) => _visible = value;
 
-    public delegate void AoWOnDebugEvent(string Dtext);
+    public delegate void AoWOnDebugEvent(string debugText);
 }
 
 public enum UIComponentButtonType : byte

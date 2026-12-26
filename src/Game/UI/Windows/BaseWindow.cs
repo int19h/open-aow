@@ -76,17 +76,17 @@ public class BaseWindow(Component? owner) : WindowControl(owner)
         {
             for (int i = index, last = Children.Count - 1; i <= last; i++)
             {
-                UIComponent? c = Children[i];
+                UIComponent? child = Children[i];
                 // No slot of the child list is empty.
-                if (c!.Valid && c.Visible && rectangle.Right >= c.WinLeft && c.WinLeft + c.WinWidth >= rectangle.Left && rectangle.Bottom >= c.WinTop && c.WinTop + c.WinHeight >= rectangle.Top && c != sender)
+                if (child!.Valid && child.Visible && rectangle.Right >= child.WinLeft && child.WinLeft + child.WinWidth >= rectangle.Left && rectangle.Bottom >= child.WinTop && child.WinTop + child.WinHeight >= rectangle.Top && child != sender)
                 {
-                    if (c is BaseWindow)
+                    if (child is BaseWindow)
                     {
-                        c.InvalidateRectangle(0, ref rectangle, sender: this);
+                        child.InvalidateRectangle(0, ref rectangle, sender: this);
                     }
                     else
                     {
-                        c.IsDrawn = false;
+                        child.IsDrawn = false;
                     }
                 }
             }
@@ -202,7 +202,7 @@ public class BaseWindow(Component? owner) : WindowControl(owner)
 
                 if (locked)
                 {
-                    DirtyRectangle d;
+                    DirtyRectangle entry;
                     Rect r;
                     try
                     {
@@ -227,11 +227,11 @@ public class BaseWindow(Component? owner) : WindowControl(owner)
                             {
                                 for (int j = 0, last = DrawCount - 1; j <= last; j++)
                                 {
-                                    d = DrawList[j];
+                                    entry = DrawList[j];
                                     r = lockedSurface.ClipRectangle;
                                     // A child can reach past a window smaller than its layout (issue 663). Only the
                                     // part on the surface is drawn.
-                                    Rect rectangle = new(d.Rectangle.Left, d.Rectangle.Top, d.Rectangle.Right + 1, d.Rectangle.Bottom + 1);
+                                    Rect rectangle = new(entry.Rectangle.Left, entry.Rectangle.Top, entry.Rectangle.Right + 1, entry.Rectangle.Bottom + 1);
                                     if (rectangle.Intersect(lockedSurface.Bounds, result: out Rect drawnRectangle))
                                     {
                                         lockedSurface.ClipRectangle = drawnRectangle;
@@ -239,9 +239,9 @@ public class BaseWindow(Component? owner) : WindowControl(owner)
                                         lockedSurface.ClipRectangle = r;
                                     }
 
-                                    Rect rectangle2 = d.Rectangle;
-                                    InvalidateRectangle(0, rectangle: ref rectangle2, sender: null);
-                                    d.Rectangle = rectangle2;
+                                    Rect entryRectangle = entry.Rectangle;
+                                    InvalidateRectangle(0, rectangle: ref entryRectangle, sender: null);
+                                    entry.Rectangle = entryRectangle;
                                 }
                             }
                         }
@@ -256,30 +256,30 @@ public class BaseWindow(Component? owner) : WindowControl(owner)
                         }
                     }
 
-                    UIComponent? c;
+                    UIComponent? child;
                     if (DoubleBuffered)
                     {
                         if (Priority >= WindowManager.OverlayPriority || !IsDrawn)
                         {
-                            for (int i = 0, lastI = Children.Count - 1; i <= lastI; i++)
+                            for (int childIndex = 0, lastI = Children.Count - 1; childIndex <= lastI; childIndex++)
                             {
-                                c = Children[i];
+                                child = Children[childIndex];
                                 // No slot of the child list is empty.
-                                if (c!.Valid && c.Visible && (!IsDrawn || !c.IsDrawn))
+                                if (child!.Valid && child.Visible && (!IsDrawn || !child.IsDrawn))
                                 {
-                                    if (!IsDrawn && c is BaseWindow)
+                                    if (!IsDrawn && child is BaseWindow)
                                     {
-                                        c.SurfaceValid = false;
+                                        child.SurfaceValid = false;
                                     }
 
-                                    c.IsDrawn = false;
+                                    child.IsDrawn = false;
                                     try
                                     {
-                                        c.Draw(lockedSurface);
+                                        child.Draw(lockedSurface);
                                     }
                                     catch (Exception error)
                                     {
-                                        if (!DrawFault.Record(error, itemKind: c.GetType().Name))
+                                        if (!DrawFault.Record(error, itemKind: child.GetType().Name))
                                         {
                                             throw;
                                         }
@@ -287,31 +287,31 @@ public class BaseWindow(Component? owner) : WindowControl(owner)
 
                                     for (int j = 0, last = DrawCount - 1; j <= last; j++)
                                     {
-                                        d = DrawList[j];
-                                        Rect rectangle3 = d.Rectangle;
-                                        InvalidateRectangle(i + 1, rectangle: ref rectangle3, sender: null);
-                                        d.Rectangle = rectangle3;
+                                        entry = DrawList[j];
+                                        Rect entryRectangle = entry.Rectangle;
+                                        InvalidateRectangle(childIndex + 1, rectangle: ref entryRectangle, sender: null);
+                                        entry.Rectangle = entryRectangle;
                                     }
 
                                     DrawCount = 0;
-                                    if (!c.IsDrawn || !IsDrawn)
+                                    if (!child.IsDrawn || !IsDrawn)
                                     {
                                         if (SurfaceValid)
                                         {
-                                            r = new Rect(c.WinLeft, c.WinTop, c.WinLeft + c.WinWidth, c.WinTop + c.WinHeight);
-                                            AddBlitRectangle(ref r, sender: c);
+                                            r = new Rect(child.WinLeft, child.WinTop, child.WinLeft + child.WinWidth, child.WinTop + child.WinHeight);
+                                            AddBlitRectangle(ref r, sender: child);
                                         }
 
-                                        c.FirstDraw = c.IsDrawn;
-                                        r = new Rect(WinLeft + c.WinLeft, WinTop + c.WinTop, WinLeft + c.WinLeft + c.WinWidth - 1, WinTop + c.WinTop + c.WinHeight - 1);
-                                        InvalidateRectangle(i + 1, rectangle: ref r, sender: c);
+                                        child.FirstDraw = child.IsDrawn;
+                                        r = new Rect(WinLeft + child.WinLeft, WinTop + child.WinTop, WinLeft + child.WinLeft + child.WinWidth - 1, WinTop + child.WinTop + child.WinHeight - 1);
+                                        InvalidateRectangle(childIndex + 1, rectangle: ref r, sender: child);
                                     }
 
-                                    c.IsDrawn = true;
+                                    child.IsDrawn = true;
                                 }
                             }
 
-                            RaiseDraw(surfDesc: lockedSurface);
+                            RaiseDraw(lockedSurface: lockedSurface);
                         }
 
                         if (locked)
@@ -331,19 +331,19 @@ public class BaseWindow(Component? owner) : WindowControl(owner)
 
                                     for (int j = 0, last = BlitCount - 1; j <= last; j++)
                                     {
-                                        d = BlitList[j];
-                                        r = new Rect(d.Rectangle.Left, d.Rectangle.Top, d.Rectangle.Right + 1, d.Rectangle.Bottom + 1);
+                                        entry = BlitList[j];
+                                        r = new Rect(entry.Rectangle.Left, entry.Rectangle.Top, entry.Rectangle.Right + 1, entry.Rectangle.Bottom + 1);
                                         if (!Masked)
                                         {
-                                            _ = BackSurface!.BlitAreaClipped(surface!, area: r, d.Rectangle.Left + oldLeft, d.Rectangle.Top + oldTop);
+                                            _ = BackSurface!.BlitAreaClipped(surface!, area: r, entry.Rectangle.Left + oldLeft, entry.Rectangle.Top + oldTop);
                                         }
                                         else
                                         {
                                             int color2PixelInfo = PixelFormats.Color2PixelInfo(pixelFormatId: BackSurface!.GetPixelFormatId(), color: MaskColor, palette: null);
-                                            _ = BackSurface.BlitAreaColorKeyClipped(surface!, area: r, d.Rectangle.Left + oldLeft, d.Rectangle.Top + oldTop, colorKey: color2PixelInfo);
+                                            _ = BackSurface.BlitAreaColorKeyClipped(surface!, area: r, entry.Rectangle.Left + oldLeft, entry.Rectangle.Top + oldTop, colorKey: color2PixelInfo);
                                         }
 
-                                        r = new Rect(d.Rectangle.Left + oldLeft, d.Rectangle.Top + oldTop, d.Rectangle.Right + oldLeft, d.Rectangle.Bottom + oldTop);
+                                        r = new Rect(entry.Rectangle.Left + oldLeft, entry.Rectangle.Top + oldTop, entry.Rectangle.Right + oldLeft, entry.Rectangle.Bottom + oldTop);
                                         WindowManager.AddBlitRectangle(ref r, sender: this);
                                     }
 
@@ -367,26 +367,26 @@ public class BaseWindow(Component? owner) : WindowControl(owner)
                     {
                         for (int i = 0, last = Children.Count - 1; i <= last; i++)
                         {
-                            c = Children[i];
-                            if (!IsDrawn || !c!.IsDrawn || c is BaseWindow)
+                            child = Children[i];
+                            if (!IsDrawn || !child!.IsDrawn || child is BaseWindow)
                             {
                                 try
                                 {
-                                    c!.Draw(lockedSurface);
+                                    child!.Draw(lockedSurface);
                                 }
                                 catch (Exception error)
                                 {
-                                    if (!DrawFault.Record(error, itemKind: c!.GetType().Name))
+                                    if (!DrawFault.Record(error, itemKind: child!.GetType().Name))
                                     {
                                         throw;
                                     }
                                 }
 
-                                c!.IsDrawn = true;
+                                child!.IsDrawn = true;
                             }
                         }
 
-                        RaiseDraw(surfDesc: lockedSurface);
+                        RaiseDraw(lockedSurface: lockedSurface);
 
                         if (locked)
                         {
@@ -477,16 +477,16 @@ public class BaseWindow(Component? owner) : WindowControl(owner)
                 Draw(lockedSurface);
                 for (int i = 0, last = Children.Count - 1; i <= last; i++)
                 {
-                    UIComponent? c = Children[i];
+                    UIComponent? child = Children[i];
                     // No slot of the child list is empty.
-                    if (c!.Valid && c.Visible && (!IsDrawn || !c.IsDrawn))
+                    if (child!.Valid && child.Visible && (!IsDrawn || !child.IsDrawn))
                     {
-                        c.Draw(lockedSurface);
-                        c.IsDrawn = true;
+                        child.Draw(lockedSurface);
+                        child.IsDrawn = true;
                     }
                 }
 
-                RaiseDraw(surfDesc: lockedSurface);
+                RaiseDraw(lockedSurface: lockedSurface);
 
                 if (DoubleBuffered)
                 {

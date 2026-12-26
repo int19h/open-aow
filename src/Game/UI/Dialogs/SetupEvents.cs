@@ -42,13 +42,13 @@ public sealed partial class SetupEvents(UIContext ui) : UIModule(ui), ISetupHost
         _ = UI.ChatWindow.PlayerList.Items.AddObject(allPlayers, item: null);
         if (UI.Engine.StrategicMapOrNull is not null)
         {
-            for (int i = 1, last = UI.Engine.StrategicMap.Players.Count - 1; i <= last; i++)
+            for (int playerIndex = 1, last = UI.Engine.StrategicMap.Players.Count - 1; playerIndex <= last; playerIndex++)
             {
                 StrategicMap strategicMap = UI.Engine.StrategicMap;
-                if (i != PlayerIdExtensions.ToOriginal(strategicMap.SeatedPlayer) && strategicMap.Players.GetPlayers(i).Status != PlayerStatus.Terminated && strategicMap.PlayerCommunicator.PlayerCommunicationControl.Players[i].ConnectionMode == ConnectionMode.Remote)
+                if (playerIndex != PlayerIdExtensions.ToOriginal(strategicMap.SeatedPlayer) && strategicMap.Players.GetPlayers(playerIndex).Status != PlayerStatus.Terminated && strategicMap.PlayerCommunicator.PlayerCommunicationControl.Players[playerIndex].ConnectionMode == ConnectionMode.Remote)
                 {
-                    PlayerCommunicationSettings? player = strategicMap.PlayerCommunicator.PlayerCommunicationControl.Players[i];
-                    Player? playerLeader = strategicMap.Players.GetPlayers(i);
+                    PlayerCommunicationSettings? player = strategicMap.PlayerCommunicator.PlayerCommunicationControl.Players[playerIndex];
+                    Player? playerLeader = strategicMap.Players.GetPlayers(playerIndex);
                     // Every player above the independents has a leader, and a leader that fell stays with his player.
                     _ = UI.ChatWindow.PlayerList.Items.AddObject(playerLeader.Leader!.HeroName, item: IntToObject(player.SystemId));
                     UI.ChatWindow.PlayerList.Selected = 0;
@@ -194,8 +194,8 @@ public sealed partial class SetupEvents(UIContext ui) : UIModule(ui), ISetupHost
                 UI.Engine.InstallReadMap(beside);
                 if (fromStream)
                 {
-                    string fileName2 = ExtractFileName(fileName);
-                    UI.Engine.StrategicMap.FileName = Combine(Combine(UI.Engine.StartupDirectory, name: "Save"), name: fileName2);
+                    string saveFileName = ExtractFileName(fileName);
+                    UI.Engine.StrategicMap.FileName = Combine(Combine(UI.Engine.StartupDirectory, name: "Save"), name: saveFileName);
                 }
             }
         }

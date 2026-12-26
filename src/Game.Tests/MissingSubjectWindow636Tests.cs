@@ -136,7 +136,7 @@ public sealed class MissingSubjectWindow636Tests
         hero.Killed();
         HeroInfoDialog.ShowHeroInfo(dialog, eventValue: log, done: static _ => { });
 
-        dialog.U1MouseDown(MouseButton.Left, shift: ShiftStates.None, X: 0, Y: 0, slot: slot);
+        dialog.U1MouseDown(MouseButton.Left, shift: ShiftStates.None, x: 0, y: 0, slot: slot);
 
         ShowsTheDeadHero(windows, shown: (Hero)log.ArmyView.Units.GetUnit(slot));
         _ = log.Release();
@@ -313,12 +313,12 @@ public sealed class MissingSubjectWindow636Tests
         realm.HeroNameList.Selected = Enumerable.Range(0, count: realm.HeroHealthList.Items.Count).Single(index => realm.HeroHealthList.Items.Objects[index] == hero);
         List<int> centers = [];
         windows.Map.SetCenterViewHandler((hexX, _, _) => centers.Add(hexX));
-        realm.HeroListMouseDown(realm.HeroNameList, button: MouseButton.Left, shift: ShiftStates.None, X: 0, Y: 0);
+        realm.HeroListMouseDown(realm.HeroNameList, button: MouseButton.Left, shift: ShiftStates.None, mouseX: 0, mouseY: 0);
         realm.HeroListDoubleClick(realm.HeroNameList);
         Assert.Equal(2, actual: centers.Count);
         hero.Killed();
 
-        realm.HeroListMouseDown(realm.HeroNameList, button: MouseButton.Left, shift: ShiftStates.None, X: 0, Y: 0);
+        realm.HeroListMouseDown(realm.HeroNameList, button: MouseButton.Left, shift: ShiftStates.None, mouseX: 0, mouseY: 0);
         realm.HeroListDoubleClick(realm.HeroNameList);
 
         Assert.Equal(2, actual: centers.Count);

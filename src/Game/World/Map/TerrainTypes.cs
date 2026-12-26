@@ -36,14 +36,6 @@ public static class TerrainTypeConversions
         public sbyte ToOriginal() => (sbyte)value;
     }
 
-    extension(TerrainTypes flags)
-    {
-        /// <summary>The member of a value that holds exactly one member.</summary>
-        public TerrainType ToTerrainType() => System.Numerics.BitOperations.IsPow2((uint)flags)
-            ? (TerrainType)System.Numerics.BitOperations.TrailingZeroCount((uint)flags)
-            : throw new ArgumentOutOfRangeException(paramName: nameof(flags), message: "The value does not hold exactly one member.");
-    }
-
     extension(TerrainType)
     {
         /// <summary>The terrain of an original terrain number: -1 is no terrain, 0 to 15 a member. Any other number throws.</summary>

@@ -258,9 +258,6 @@ public partial class CustomDisplay : Component
         Shown?.Invoke(this, e: EventArgs.Empty);
     }
 
-    // DisplayC.pas:1669
-    public DisplayControllerError SupportDisplayController(DisplayController? displayController) => displayController is not null ? displayController.SupportDisplayMode(this) : DisplayControllerError.NotSupported;
-
     // DisplayC.pas:1755
     public DisplayControllerError DeactivateDisplayController()
     {

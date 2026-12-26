@@ -13,7 +13,6 @@ namespace Aow.Game.Events;
 // ItemIds, Messages, Title, Location
 public partial class ItemExplorationSiteEventLog(CustomNode? owner, EngineObject holder) : EventLog(owner, holder: holder)
 {
-
     // ItemExpS.pas:201
     public new const int ClassId = 132_085;
 
@@ -27,9 +26,6 @@ public partial class ItemExplorationSiteEventLog(CustomNode? owner, EngineObject
     public string Title { get; set; } = "";
 
     public MapCoordinate Location { get; internal set; }
-
-    // ItemExpS.pas:194
-    public override void Dispose() => base.Dispose();
 
     // ItemExpS.pas:204
     public override void PersistFields(IPersister persister)

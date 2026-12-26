@@ -96,13 +96,13 @@ public sealed partial class HeroUpgradeDialog(UIContext ui) : UIModule(ui)
     public bool ValidateHero()
     {
         Hero = UI.Engine.StrategicMap.UnitControl.FindUnitInPlay<Hero>(ReferencedHero.UnitId);
-        bool result = HeroOrNull is not null;
-        if (!result)
+        bool heroInPlay = HeroOrNull is not null;
+        if (!heroInPlay)
         {
             Window.Visible = false;
         }
 
-        return result;
+        return heroInPlay;
     }
 
     // AoWHeroUpgradeDlg.pas:257
@@ -198,12 +198,12 @@ public sealed partial class HeroUpgradeDialog(UIContext ui) : UIModule(ui)
         Ability? ability;
         foreach (CatalogSlot<Ability?> abilityRow in CatalogSequence.Range(UI.Engine.GamePack.AbilityControl.Abilities, first: 1, last: UI.Engine.GamePack.AbilityControl.GetCount() - 1))
         {
-            int i = abilityRow.Slot;
-            ability = UI.Engine.GamePack.AbilityControl[AbilityId.FromInt32(i)];
+            int abilityIndex = abilityRow.Slot;
+            ability = UI.Engine.GamePack.AbilityControl[AbilityId.FromInt32(abilityIndex)];
             if (ability is not null && ability.CanExpand(EditedHero) && ability.SelectionTypes.Contains(AbilitySelectionTypes.HeroUpgrade))
             {
                 string expandName = ability.ExpandName(EditedHero);
-                _ = AvailableAbilitiesList.Items.AddObject(expandName, item: IntToObject(i));
+                _ = AvailableAbilitiesList.Items.AddObject(expandName, item: IntToObject(abilityIndex));
                 int expandCost = ability.ExpandCost(EditedHero);
                 _ = AvailableAbilitiesCostList.Items.Add(expandCost.ToString(CultureInfo.InvariantCulture));
             }
@@ -211,14 +211,14 @@ public sealed partial class HeroUpgradeDialog(UIContext ui) : UIModule(ui)
 
         SelectedAbilitiesList.Items.Clear();
         SelectedAbilitiesCostList.Items.Clear();
-        for (int i = 1, last = EditedHero.OwnAbilityCount - 1; i <= last; i++)
+        for (int abilityIndex = 1, last = EditedHero.OwnAbilityCount - 1; abilityIndex <= last; abilityIndex++)
         {
-            if (EditedHero.GetInherentAbility(AbilityId.FromInt32(i)))
+            if (EditedHero.GetInherentAbility(AbilityId.FromInt32(abilityIndex)))
             {
-                ability = UI.Engine.GamePack.AbilityControl[AbilityId.FromInt32(i)];
+                ability = UI.Engine.GamePack.AbilityControl[AbilityId.FromInt32(abilityIndex)];
                 string name = ability.GetName(EditedHero);
                 string cost;
-                if (Hero.GetOwnAbilityEnabled(AbilityId.FromInt32(i)) && Hero.GetInherentAbilityLevel(AbilityId.FromInt32(i)) == EditedHero.GetInherentAbilityLevel(AbilityId.FromInt32(i)))
+                if (Hero.GetOwnAbilityEnabled(AbilityId.FromInt32(abilityIndex)) && Hero.GetInherentAbilityLevel(AbilityId.FromInt32(abilityIndex)) == EditedHero.GetInherentAbilityLevel(AbilityId.FromInt32(abilityIndex)))
                 {
                     name = $"{name} ({UI.Engine.TranslateResourceString(GameText.FixedText)})";
                     cost = "-";
@@ -229,7 +229,7 @@ public sealed partial class HeroUpgradeDialog(UIContext ui) : UIModule(ui)
                 }
 
                 _ = SelectedAbilitiesCostList.Items.Add(cost);
-                _ = SelectedAbilitiesList.Items.AddObject(name, item: IntToObject(i));
+                _ = SelectedAbilitiesList.Items.AddObject(name, item: IntToObject(abilityIndex));
             }
         }
 
@@ -275,9 +275,9 @@ public sealed partial class HeroUpgradeDialog(UIContext ui) : UIModule(ui)
         if (ValidateHero())
         {
             UIComponent image = sender;
-            Rect r = new(TopPanel.AbsoluteLeft + image.WinLeft + 2, TopPanel.AbsoluteTop + image.WinTop, TopPanel.AbsoluteLeft + image.WinLeft + image.WinWidth - 2, TopPanel.AbsoluteTop + image.WinTop + image.WinHeight - 2);
+            Rect faceRectangle = new(TopPanel.AbsoluteLeft + image.WinLeft + 2, TopPanel.AbsoluteTop + image.WinTop, TopPanel.AbsoluteLeft + image.WinLeft + image.WinWidth - 2, TopPanel.AbsoluteTop + image.WinTop + image.WinHeight - 2);
 
-            Hero.GetFace()?.ShowStretched(r, lockedSurface);
+            Hero.GetFace()?.ShowStretched(faceRectangle, lockedSurface);
         }
     }
 
@@ -538,7 +538,7 @@ public sealed partial class HeroUpgradeDialog(UIContext ui) : UIModule(ui)
     public void DlgHide() => ClearHero();
 
     // AoWHeroUpgradeDlg.pas:544
-    public void AvailableAbilitiesMouseDown(MouseButton button, ShiftStates shift, int X, int Y)
+    public void AvailableAbilitiesMouseDown(MouseButton button, ShiftStates shift, int x, int y)
     {
         if (button == MouseButton.Right && AvailableAbilitiesList.Selected != -1)
         {
@@ -552,7 +552,7 @@ public sealed partial class HeroUpgradeDialog(UIContext ui) : UIModule(ui)
     }
 
     // AoWHeroUpgradeDlg.pas:556
-    public void SelectedAbilitiesMouseDown(MouseButton button, ShiftStates shift, int X, int Y)
+    public void SelectedAbilitiesMouseDown(MouseButton button, ShiftStates shift, int x, int y)
     {
         if (button == MouseButton.Right && SelectedAbilitiesList.Selected != -1)
         {

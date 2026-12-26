@@ -55,16 +55,6 @@ public sealed class PackageDataList : IDisposable
         _list.Add(stream);
     }
 
-    // NetworkE.pas:925
-    public void Insert(int index, MemoryStream stream)
-    {
-        MemoryStream copy = new();
-        copy.SetLength(stream.Length);
-        int byteCount = (int)copy.Length;
-        Move(stream.GetBuffer().AsSpan(0, length: byteCount), destination: copy.GetBuffer().AsSpan(0, length: byteCount), count: byteCount);
-        _list.Insert(index, item: copy);
-    }
-
     // NetworkE.pas:935
     public void Delete(int index)
     {
@@ -80,5 +70,4 @@ public sealed class PackageDataList : IDisposable
     }
 
     public PackageDataAccessor PackageData => new(this);
-
 }

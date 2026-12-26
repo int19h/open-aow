@@ -203,7 +203,7 @@ public sealed partial class Panel : BaseWindow
     // { Update: when the panel moved or changed size, its old rectangle is redrawn in the owner }
     public override void Update()
     {
-        Rect r;
+        Rect redrawRectangle;
         if (Visible)
         {
             RaiseUpdate();
@@ -217,17 +217,17 @@ public sealed partial class Panel : BaseWindow
             if (OldRectangle.Width > 0 && OldRectangle.Height > 0 && (OldRectangle.Left != WinLeft || OldRectangle.Top != WinTop || OldRectangle.Width != WinWidth || OldRectangle.Height != WinHeight))
             {
                 // The owner is a window or a panel of one, so it has an owner itself.
-                r = OwnerComponent!.OwnerComponent!.OwnerComponent is null
+                redrawRectangle = OwnerComponent!.OwnerComponent!.OwnerComponent is null
                     ? new Rect(OldRectangle.Left, OldRectangle.Top, OldRectangle.Left + OldRectangle.Width - 1, OldRectangle.Top + OldRectangle.Height - 1)
                     : new Rect(OwnerComponent.WindowRelativeLeft + OldRectangle.Left, OwnerComponent.WindowRelativeTop + OldRectangle.Top, OwnerComponent.WindowRelativeLeft + OldRectangle.Left + OldRectangle.Width - 1, OwnerComponent.WindowRelativeTop + OldRectangle.Top + OldRectangle.Height - 1);
 
                 if (Masked)
                 {
-                    OwnerComponent.AddDrawRectangle(ref r, sender: this);
+                    OwnerComponent.AddDrawRectangle(ref redrawRectangle, sender: this);
                 }
                 else
                 {
-                    OwnerComponent.AddBlitRectangle(ref r, sender: this);
+                    OwnerComponent.AddBlitRectangle(ref redrawRectangle, sender: this);
                 }
             }
 
@@ -238,11 +238,11 @@ public sealed partial class Panel : BaseWindow
             if (IsHidden)
             {
                 // The owner is a window or a panel of one, so it has an owner itself.
-                r = OwnerComponent!.OwnerComponent!.OwnerComponent is null
+                redrawRectangle = OwnerComponent!.OwnerComponent!.OwnerComponent is null
                     ? new Rect(WinLeft, WinTop, WinLeft + WinWidth - 1, WinTop + WinHeight - 1)
                     : new Rect(OwnerComponent.WindowRelativeLeft + WinLeft, OwnerComponent.WindowRelativeTop + WinTop, OwnerComponent.WindowRelativeLeft + WinLeft + WinWidth - 1, OwnerComponent.WindowRelativeTop + WinTop + WinHeight - 1);
 
-                OwnerComponent.AddDrawRectangle(ref r, sender: this);
+                OwnerComponent.AddDrawRectangle(ref redrawRectangle, sender: this);
                 IsHidden = false;
             }
         }
@@ -262,29 +262,29 @@ public sealed partial class Panel : BaseWindow
             AddDrawRectangle(ref rectangle, sender);
         }
 
-        int absLeft = AbsoluteLeft;
-        int absTop = AbsoluteTop;
+        int absoluteLeft = AbsoluteLeft;
+        int absoluteTop = AbsoluteTop;
         for (int i = index, last = Children.Count - 1; i <= last; i++)
         {
-            UIComponent? c = Children[i];
+            UIComponent? child = Children[i];
             // No slot of the child list is empty.
-            if (c!.Visible)
+            if (child!.Visible)
             {
-                if (((absLeft + c.WinLeft >= rectangle.Left && absLeft + c.WinLeft <= rectangle.Right) || (absLeft + c.WinLeft <= rectangle.Left && rectangle.Left <= absLeft + c.WinLeft + c.WinWidth)) && ((absTop + c.WinTop >= rectangle.Top && absTop + c.WinTop <= rectangle.Bottom) || (absTop + c.WinTop <= rectangle.Top && rectangle.Top <= absTop + c.WinTop + c.WinHeight)) && c != sender)
+                if (((absoluteLeft + child.WinLeft >= rectangle.Left && absoluteLeft + child.WinLeft <= rectangle.Right) || (absoluteLeft + child.WinLeft <= rectangle.Left && rectangle.Left <= absoluteLeft + child.WinLeft + child.WinWidth)) && ((absoluteTop + child.WinTop >= rectangle.Top && absoluteTop + child.WinTop <= rectangle.Bottom) || (absoluteTop + child.WinTop <= rectangle.Top && rectangle.Top <= absoluteTop + child.WinTop + child.WinHeight)) && child != sender)
                 {
-                    if (c is BaseWindow)
+                    if (child is BaseWindow)
                     {
-                        c.InvalidateRectangle(0, ref rectangle, sender: this);
+                        child.InvalidateRectangle(0, ref rectangle, sender: this);
                     }
                     else
                     {
-                        if (c.IsDrawn)
+                        if (child.IsDrawn)
                         {
-                            c.IsDrawn = false;
-                            if (c.Masked)
+                            child.IsDrawn = false;
+                            if (child.Masked)
                             {
-                                Rect r = new(absLeft + c.WinLeft, absTop + c.WinTop, absLeft + c.WinLeft + c.WinWidth, absTop + c.WinTop + c.WinHeight);
-                                AddDrawRectangle(ref r, sender: this);
+                                Rect childRectangle = new(absoluteLeft + child.WinLeft, absoluteTop + child.WinTop, absoluteLeft + child.WinLeft + child.WinWidth, absoluteTop + child.WinTop + child.WinHeight);
+                                AddDrawRectangle(ref childRectangle, sender: this);
                             }
                         }
                     }
@@ -373,8 +373,8 @@ public sealed partial class Panel : BaseWindow
     public override void Draw(LockedSurface lockedSurface)
     {
         Rect blitRectangle;
-        int absLeft = AbsoluteLeft;
-        int absTop = AbsoluteTop;
+        int absoluteLeft = AbsoluteLeft;
+        int absoluteTop = AbsoluteTop;
         void DrawBack()
         {
             if (WindowStyle != Style.Blank)
@@ -382,23 +382,23 @@ public sealed partial class Panel : BaseWindow
                 switch (WindowStyle)
                 {
                     case Style.Normal:
-                        SizedRectangle rectangle = new(absLeft, absTop, WinWidth, WinHeight);
+                        SizedRectangle rectangle = new(absoluteLeft, absoluteTop, WinWidth, WinHeight);
                         // Validate accepts the control, and picks its style, by the libraries that it has.
                         ImageLibraryFrame!.DrawFrame(ImageLibraryIndexFrame, area: rectangle, ref lockedSurface);
                         LibraryImage topEdge = ImageDraw.Required(ImageLibraryFrame, index: ImageLibraryIndexFrame + 1);
                         LibraryImage bottomEdge = ImageDraw.Required(ImageLibraryFrame, index: ImageLibraryIndexFrame + 6);
                         LibraryImage leftEdge = ImageDraw.Required(ImageLibraryFrame, index: ImageLibraryIndexFrame + 3);
                         LibraryImage rightEdge = ImageDraw.Required(ImageLibraryFrame, index: ImageLibraryIndexFrame + 4);
-                        SizedRectangle rectangle2 = new(absLeft + leftEdge.Width, absTop + topEdge.Height, WinWidth - leftEdge.Width - rightEdge.Width, WinHeight - topEdge.Height - bottomEdge.Height);
-                        ImageLibraryTexture!.DrawTiled(ImageLibraryIndexTexture, area: rectangle2, ref lockedSurface);
+                        SizedRectangle interiorRectangle = new(absoluteLeft + leftEdge.Width, absoluteTop + topEdge.Height, WinWidth - leftEdge.Width - rightEdge.Width, WinHeight - topEdge.Height - bottomEdge.Height);
+                        ImageLibraryTexture!.DrawTiled(ImageLibraryIndexTexture, area: interiorRectangle, ref lockedSurface);
                         break;
                     case Style.Hollow:
-                        SizedRectangle rectangle3 = new(absLeft, absTop, WinWidth, WinHeight);
-                        ImageLibraryFrame!.DrawFrame(ImageLibraryIndexFrame, area: rectangle3, ref lockedSurface);
+                        SizedRectangle frameRectangle = new(absoluteLeft, absoluteTop, WinWidth, WinHeight);
+                        ImageLibraryFrame!.DrawFrame(ImageLibraryIndexFrame, area: frameRectangle, ref lockedSurface);
                         break;
                     case Style.Borderless:
-                        SizedRectangle rectangle4 = new(absLeft, absTop, WinWidth, WinHeight);
-                        ImageLibraryTexture!.DrawTiled(ImageLibraryIndexTexture, area: rectangle4, ref lockedSurface);
+                        SizedRectangle borderlessRectangle = new(absoluteLeft, absoluteTop, WinWidth, WinHeight);
+                        ImageLibraryTexture!.DrawTiled(ImageLibraryIndexTexture, area: borderlessRectangle, ref lockedSurface);
                         break;
                     case Style.Blank:
                     default:
@@ -415,45 +415,45 @@ public sealed partial class Panel : BaseWindow
         {
             if (Valid && Visible)
             {
-                if (absLeft < lockedSurface.ClipRectangle.Right && absLeft > lockedSurface.ClipRectangle.Left)
+                if (absoluteLeft < lockedSurface.ClipRectangle.Right && absoluteLeft > lockedSurface.ClipRectangle.Left)
                 {
                     Rect clipRectangle = lockedSurface.ClipRectangle;
-                    clipRectangle.Left = absLeft;
+                    clipRectangle.Left = absoluteLeft;
                     lockedSurface.ClipRectangle = clipRectangle;
                 }
 
-                if (absTop < lockedSurface.ClipRectangle.Bottom && absTop > lockedSurface.ClipRectangle.Top)
+                if (absoluteTop < lockedSurface.ClipRectangle.Bottom && absoluteTop > lockedSurface.ClipRectangle.Top)
                 {
-                    Rect clipRectangle2 = lockedSurface.ClipRectangle;
-                    clipRectangle2.Top = absTop;
-                    lockedSurface.ClipRectangle = clipRectangle2;
+                    Rect clipRectangleTop = lockedSurface.ClipRectangle;
+                    clipRectangleTop.Top = absoluteTop;
+                    lockedSurface.ClipRectangle = clipRectangleTop;
                 }
 
-                if (absLeft + WinWidth > lockedSurface.ClipRectangle.Left && absLeft + WinWidth < lockedSurface.ClipRectangle.Right)
+                if (absoluteLeft + WinWidth > lockedSurface.ClipRectangle.Left && absoluteLeft + WinWidth < lockedSurface.ClipRectangle.Right)
                 {
-                    Rect clipRectangle3 = lockedSurface.ClipRectangle;
-                    clipRectangle3.Right = absLeft + WinWidth;
-                    lockedSurface.ClipRectangle = clipRectangle3;
+                    Rect clipRectangleRight = lockedSurface.ClipRectangle;
+                    clipRectangleRight.Right = absoluteLeft + WinWidth;
+                    lockedSurface.ClipRectangle = clipRectangleRight;
                 }
 
-                if (absTop + WinHeight > lockedSurface.ClipRectangle.Top && absTop + WinHeight < lockedSurface.ClipRectangle.Bottom)
+                if (absoluteTop + WinHeight > lockedSurface.ClipRectangle.Top && absoluteTop + WinHeight < lockedSurface.ClipRectangle.Bottom)
                 {
-                    Rect clipRectangle4 = lockedSurface.ClipRectangle;
-                    clipRectangle4.Bottom = absTop + WinHeight;
-                    lockedSurface.ClipRectangle = clipRectangle4;
+                    Rect clipRectangleBottom = lockedSurface.ClipRectangle;
+                    clipRectangleBottom.Bottom = absoluteTop + WinHeight;
+                    lockedSurface.ClipRectangle = clipRectangleBottom;
                 }
 
-                DirtyRectangle d;
+                DirtyRectangle entry;
                 Rect oldClip = default;
                 if (SurfaceValid)
                 {
                     for (int j = 0, last = DrawCount - 1; j <= last; j++)
                     {
-                        d = DrawList[j];
+                        entry = DrawList[j];
                         oldClip = lockedSurface.ClipRectangle;
                         // A panel can reach past a surface smaller than its layout (issue 663). Only the part
                         // on the surface is drawn.
-                        Rect rectangle = new(d.Rectangle.Left, d.Rectangle.Top, d.Rectangle.Right + 1, d.Rectangle.Bottom + 1);
+                        Rect rectangle = new(entry.Rectangle.Left, entry.Rectangle.Top, entry.Rectangle.Right + 1, entry.Rectangle.Bottom + 1);
                         if (rectangle.Intersect(lockedSurface.Bounds, result: out Rect drawnRectangle))
                         {
                             lockedSurface.ClipRectangle = drawnRectangle;
@@ -461,55 +461,55 @@ public sealed partial class Panel : BaseWindow
                             lockedSurface.ClipRectangle = oldClip;
                         }
 
-                        Rect rectangle5 = d.Rectangle;
-                        InvalidateRectangle(0, rectangle: ref rectangle5, sender: d.Owner);
-                        d.Rectangle = rectangle5;
+                        Rect entryRectangle = entry.Rectangle;
+                        InvalidateRectangle(0, rectangle: ref entryRectangle, sender: entry.Owner);
+                        entry.Rectangle = entryRectangle;
                     }
                 }
                 else
                 {
                     DrawBack();
-                    RaiseDrawBack(surfDesc: lockedSurface);
+                    RaiseDrawBack(lockedSurface: lockedSurface);
                 }
 
                 DrawCount = 0;
                 IsDrawn = SurfaceValid;
-                for (int i = 0, lastI = Children.Count - 1; i <= lastI; i++)
+                for (int childIndex = 0, lastI = Children.Count - 1; childIndex <= lastI; childIndex++)
                 {
-                    UIComponent? c = Children[i];
+                    UIComponent? child = Children[childIndex];
                     // No slot of the child list is empty.
-                    if (c!.Valid && c.Visible && (!IsDrawn || !c.IsDrawn))
+                    if (child!.Valid && child.Visible && (!IsDrawn || !child.IsDrawn))
                     {
-                        c.IsDrawn = false;
-                        if (!IsDrawn && c is BaseWindow)
+                        child.IsDrawn = false;
+                        if (!IsDrawn && child is BaseWindow)
                         {
-                            c.SurfaceValid = false;
+                            child.SurfaceValid = false;
                         }
 
-                        c.Draw(lockedSurface);
-                        c.FirstDraw = c.IsDrawn;
-                        c.IsDrawn = true;
+                        child.Draw(lockedSurface);
+                        child.FirstDraw = child.IsDrawn;
+                        child.IsDrawn = true;
                         for (int j = 0, last = DrawCount - 1; j <= last; j++)
                         {
-                            d = DrawList[j];
-                            Rect rectangle6 = d.Rectangle;
-                            InvalidateRectangle(i + 1, rectangle: ref rectangle6, sender: null);
-                            d.Rectangle = rectangle6;
+                            entry = DrawList[j];
+                            Rect entryRectangle = entry.Rectangle;
+                            InvalidateRectangle(childIndex + 1, rectangle: ref entryRectangle, sender: null);
+                            entry.Rectangle = entryRectangle;
                         }
 
                         DrawCount = 0;
-                        if (!IsDrawn || !c.FirstDraw)
+                        if (!IsDrawn || !child.FirstDraw)
                         {
-                            blitRectangle = new Rect(absLeft + c.WinLeft, absTop + c.WinTop, absLeft + c.WinLeft + c.WinWidth, absTop + c.WinTop + c.WinHeight);
+                            blitRectangle = new Rect(absoluteLeft + child.WinLeft, absoluteTop + child.WinTop, absoluteLeft + child.WinLeft + child.WinWidth, absoluteTop + child.WinTop + child.WinHeight);
                             // A panel lies in its owner.
                             OwnerComponent!.AddBlitRectangle(ref blitRectangle, sender: this);
-                            blitRectangle = new Rect(absLeft + c.WinLeft, absTop + c.WinTop, absLeft + c.WinLeft + c.WinWidth - 1, absTop + c.WinTop + c.WinHeight - 1);
-                            InvalidateRectangle(i + 1, rectangle: ref blitRectangle, sender: c);
+                            blitRectangle = new Rect(absoluteLeft + child.WinLeft, absoluteTop + child.WinTop, absoluteLeft + child.WinLeft + child.WinWidth - 1, absoluteTop + child.WinTop + child.WinHeight - 1);
+                            InvalidateRectangle(childIndex + 1, rectangle: ref blitRectangle, sender: child);
                         }
                     }
                 }
 
-                RaiseDraw(surfDesc: lockedSurface);
+                RaiseDraw(lockedSurface: lockedSurface);
 
                 IsDrawn = SurfaceValid;
                 lockedSurface.ClipRectangle = oldClip;
@@ -544,22 +544,22 @@ public sealed partial class Panel : BaseWindow
 
             for (int i = Children.Count - 1; i >= 0; i--)
             {
-                UIComponent? c = Children[i];
+                UIComponent? child = Children[i];
                 // No slot of the child list is empty.
-                c!.Handled = false;
-                if ((!Handled || c.Redraw) && c.Visible && c.CaptureInput)
+                child!.Handled = false;
+                if ((!Handled || child.Redraw) && child.Visible && child.CaptureInput)
                 {
-                    c.CheckMouseDown(button, shift, X, Y);
+                    child.CheckMouseDown(button, shift, X, Y);
                 }
 
-                if (c.Handled)
+                if (child.Handled)
                 {
                     Handled = true;
                 }
 
-                if (c.Handled)
+                if (child.Handled)
                 {
-                    c.Redraw = true;
+                    child.Redraw = true;
                 }
             }
 
@@ -573,7 +573,7 @@ public sealed partial class Panel : BaseWindow
     }
 
     // AoWPanel.pas:558
-    public override void CheckMouseUp(MouseButton button, ShiftStates shift, int X, int Y)
+    public override void CheckMouseUp(MouseButton button, ShiftStates shift, int x, int y)
     {
         Handled = false;
         if (Visible)
@@ -586,30 +586,30 @@ public sealed partial class Panel : BaseWindow
 
             for (int i = Children.Count - 1; i >= 0; i--)
             {
-                UIComponent? c = Children[i];
+                UIComponent? child = Children[i];
                 // No slot of the child list is empty.
-                c!.Handled = false;
-                if ((!Handled || c.Redraw) && c.Visible && c.CaptureInput)
+                child!.Handled = false;
+                if ((!Handled || child.Redraw) && child.Visible && child.CaptureInput)
                 {
-                    c.CheckMouseUp(button, shift, X, Y);
+                    child.CheckMouseUp(button, shift, x, y);
                 }
 
-                if (c.Handled)
+                if (child.Handled)
                 {
                     Handled = true;
                 }
             }
 
-            if (X > absolute.Left - 1 && X < absolute.Left + WinWidth && Y > absolute.Top - 1 && Y < absolute.Top + WinHeight)
+            if (x > absolute.Left - 1 && x < absolute.Left + WinWidth && y > absolute.Top - 1 && y < absolute.Top + WinHeight)
             {
                 Handled = true;
-                RaiseMouseUp(button, shift, X, Y);
+                RaiseMouseUp(button, shift, x, y);
             }
         }
     }
 
     // AoWPanel.pas:600
-    public override void CheckMouseMove(ShiftStates shift, int X, int Y)
+    public override void CheckMouseMove(ShiftStates shift, int x, int y)
     {
         Handled = false;
         if (Visible)
@@ -622,24 +622,24 @@ public sealed partial class Panel : BaseWindow
 
             for (int i = Children.Count - 1; i >= 0; i--)
             {
-                UIComponent? c = Children[i];
+                UIComponent? child = Children[i];
                 // No slot of the child list is empty.
-                c!.Handled = false;
-                if ((!Handled || c.Redraw || c.ToolTipCount > 0) && c.Visible && c.CaptureInput)
+                child!.Handled = false;
+                if ((!Handled || child.Redraw || child.ToolTipCount > 0) && child.Visible && child.CaptureInput)
                 {
-                    c.CheckMouseMove(shift, X, Y);
+                    child.CheckMouseMove(shift, x, y);
                 }
 
-                if (c.Handled)
+                if (child.Handled)
                 {
                     Handled = true;
                 }
             }
 
-            if (X > absolute.Left - 1 && X < absolute.Left + WinWidth && Y > absolute.Top - 1 && Y < absolute.Top + WinHeight)
+            if (x > absolute.Left - 1 && x < absolute.Left + WinWidth && y > absolute.Top - 1 && y < absolute.Top + WinHeight)
             {
                 Handled = true;
-                RaiseMouseMove(shift, X, Y);
+                RaiseMouseMove(shift, x, y);
             }
         }
     }
@@ -654,39 +654,39 @@ public sealed partial class Panel : BaseWindow
     {
         if (value != _tabPanel)
         {
-            int i;
-            Panel p;
+            int index;
+            Panel listedPanel;
             if (_tabPanel is not null)
             {
-                i = 0;
-                while (i < _tabPanel.Panels.Count)
+                index = 0;
+                while (index < _tabPanel.Panels.Count)
                 {
-                    p = _tabPanel.Panels[i];
-                    if (p == this)
+                    listedPanel = _tabPanel.Panels[index];
+                    if (listedPanel == this)
                     {
-                        _tabPanel.Panels.RemoveAt(i);
-                        i = _tabPanel.Panels.Count;
+                        _tabPanel.Panels.RemoveAt(index);
+                        index = _tabPanel.Panels.Count;
                     }
 
-                    i += 1;
+                    index += 1;
                 }
             }
 
             _tabPanel = value;
             if (_tabPanel is not null)
             {
-                i = 0;
+                index = 0;
                 int newIndex = -1;
-                while (i < _tabPanel.Panels.Count)
+                while (index < _tabPanel.Panels.Count)
                 {
-                    p = _tabPanel.Panels[i];
-                    if (p.Priority > Priority)
+                    listedPanel = _tabPanel.Panels[index];
+                    if (listedPanel.Priority > Priority)
                     {
-                        newIndex = i;
-                        i = _tabPanel.Panels.Count;
+                        newIndex = index;
+                        index = _tabPanel.Panels.Count;
                     }
 
-                    i += 1;
+                    index += 1;
                 }
 
                 if (newIndex == -1)

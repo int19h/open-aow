@@ -149,7 +149,7 @@ public sealed class OwnershipTroopTests
         IOwner<Troop> typed = army;
         Assert.Same(first, typed[0]);
         Assert.Equal(1, typed.Count);
-        Assert.True(army.DeleteUnit(first));
+        first.SetOwner(null);
         Assert.Null(first.Owner);
         Assert.Empty(army.Units);
     }
@@ -345,15 +345,13 @@ public sealed class OwnershipTroopTests
         Assert.Equal(4, list.Count);
         Assert.Equal(new object?[] { first, null, second, third }, ((IOwner)list).Children.Cast<object>());
         Assert.Null(list.GetChild(1));
-        Assert.Null(list.GetChildInRange(1));
-        _ = Assert.Throws<ArgumentOutOfRangeException>(() => list.GetChildInRange(4));
         Assert.Equal(2, list.IndexOfChild(second));
 
         list.ExchangeChildren(0, second: 3);
         Assert.Equal(new object?[] { third, null, second, first }, ((IOwner)list).Children.Cast<object>());
         list.MoveChild(3, target: 1);
         Assert.Equal(new object?[] { third, first, null, second }, ((IOwner)list).Children.Cast<object>());
-        list.SortChildren((left, right) => (left is null ? 0 : left == first ? 1 : left == second ? 2 : 3)
+        list.SortChildren<EngineObject>((left, right) => (left is null ? 0 : left == first ? 1 : left == second ? 2 : 3)
             - (right is null ? 0 : right == first ? 1 : right == second ? 2 : 3));
         Assert.Equal(new object?[] { null, first, second, third }, ((IOwner)list).Children.Cast<object>());
         Assert.Equal(0, list.DropChild(null));
@@ -373,8 +371,8 @@ public sealed class OwnershipTroopTests
         second.SetOwner(items);
         items.SetChangedHandler(_ => changes++);
         static int ById(EngineObject? left, EngineObject? right) => ((Item)right!).ItemId - ((Item)left!).ItemId;
-        items.SortChildren(ById);
-        items.ExchangeChildren(0, second: 1);
+        items.SortChildren<EngineObject>(ById);
+        items.MoveChild(1, target: 0);
         items.MoveChild(0, target: 1);
         Assert.Equal(0, changes);
         Assert.Same(first, items[1]);
