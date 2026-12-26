@@ -64,7 +64,7 @@ public partial class HeroJoinEventLog(CustomNode? owner, EngineObject holder) : 
                     built.Location = new MapCoordinate(unchecked((sbyte)(byte)location.X), unchecked((sbyte)(byte)location.Y), unchecked((sbyte)(byte)location.MapLevel));
                     built.Mode = NegotiateModes.None;
                     built.Result = NegotiateTokenEvent.NegotiateResult.Accept;
-                    built.EventLogId = JoinIndex;
+                    built.EventLogId = JoinIndex.ToOriginal();
                     tokenEventControl = strategicMap.TokenManager.GetTokenControl(Player);
                 });
             RefCountedInitialization.HandOffAndRelease(tokenEvent, handOff: () => tokenEventControl.AddEvent(tokenEvent));

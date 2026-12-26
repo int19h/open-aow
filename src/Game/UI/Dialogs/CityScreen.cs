@@ -789,12 +789,10 @@ public sealed partial class CityScreen(UIContext ui) : UIModule(ui)
             }
             else
             {
-                string reason = "";
                 string nameProgressive = City.Production.Queue.GetItem(0).GetNameProgressive();
                 ActiveActionLabel.Text = nameProgressive;
                 ProductionItem? queue = City.Production.Queue.GetItem(0);
-                _ = City.Production.CanExecuteProduction(queue, ref reason);
-                ActiveActionTurnsLabel.Text = reason;
+                ActiveActionTurnsLabel.Text = City.Production.CanExecuteProduction(queue).Text ?? "";
                 ActiveActionTurnsLabel.TextColor = Color.Red;
                 ActiveActionTurnsBar.Visible = false;
                 int activityImage = City.Production.Queue.GetItem(0).Order.ActivityImage(City);
@@ -1015,7 +1013,7 @@ public sealed partial class CityScreen(UIContext ui) : UIModule(ui)
 
                         break;
                     case CityAction.Upgrade:
-                        if (City.CanUpgrade(false, ref reason))
+                        if (City.CanUpgrade(false).IsAllowedElse(ref reason))
                         {
                             _ = City.Upgrade(false);
                             SetMode(0);
@@ -1027,7 +1025,7 @@ public sealed partial class CityScreen(UIContext ui) : UIModule(ui)
 
                         break;
                     case CityAction.Fortify:
-                        if (City.CanFortify(false, ref reason))
+                        if (City.CanFortify(false).IsAllowedElse(ref reason))
                         {
                             _ = City.Fortify(false);
                             SetMode(0);
@@ -1053,7 +1051,7 @@ public sealed partial class CityScreen(UIContext ui) : UIModule(ui)
 
                         break;
                     case CityAction.Research:
-                        if (City.CanResearch(_productionIndex, queue: false, ref reason))
+                        if (City.CanResearch(_productionIndex, queue: false).IsAllowedElse(ref reason))
                         {
                             _ = City.Research(_productionIndex, queue: false);
                             SetMode(0);
@@ -1116,7 +1114,7 @@ public sealed partial class CityScreen(UIContext ui) : UIModule(ui)
 
                         break;
                     case CityAction.Upgrade:
-                        if (City.CanUpgrade(true, ref reason))
+                        if (City.CanUpgrade(true).IsAllowedElse(ref reason))
                         {
                             _ = City.Upgrade(true);
                         }
@@ -1127,7 +1125,7 @@ public sealed partial class CityScreen(UIContext ui) : UIModule(ui)
 
                         break;
                     case CityAction.Fortify:
-                        if (City.CanFortify(true, ref reason))
+                        if (City.CanFortify(true).IsAllowedElse(ref reason))
                         {
                             _ = City.Fortify(true);
                         }
@@ -1150,7 +1148,7 @@ public sealed partial class CityScreen(UIContext ui) : UIModule(ui)
 
                         break;
                     case CityAction.Research:
-                        if (City.CanResearch(_productionIndex, queue: true, ref reason))
+                        if (City.CanResearch(_productionIndex, queue: true).IsAllowedElse(ref reason))
                         {
                             _ = City.Research(_productionIndex, queue: true);
                         }

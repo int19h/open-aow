@@ -74,7 +74,7 @@ public partial class EnterArenaEventLog(CustomNode? owner, EngineObject holder) 
             }
         }
 
-        bool result = Arena.CanTrainUnits(GetEngine().StrategicMap.SeatedPlayer, unitIds: unitIds, ref errorText);
+        bool result = Arena.CanTrainUnits(GetEngine().StrategicMap.SeatedPlayer, unitIds: unitIds).IsAllowedElse(ref errorText);
         return result;
     }
 

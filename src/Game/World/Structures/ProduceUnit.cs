@@ -1,7 +1,6 @@
 using Aow.Game.Magic.Abilities;
 using Aow.Game.Session;
 using Aow.Game.Units;
-using Aow.Game.World.Map;
 
 using Aow.Rtl;
 
@@ -44,32 +43,14 @@ public sealed record ProduceUnit(int Index, int GroupId) : ProductionOrder
         return AbilityRules.Format(AbilityRules.TranslateResourceString(control.GetEngine(), S: format), arguments: [unitName]);
     }
 
-    public override bool CanExecute(ProductionControl control, ref string reason)
+    public override Verdict CanExecute(ProductionControl control)
     {
-        Waiting(control, ref reason);
-        StrategicMap strategicMap = control.GetEngine().StrategicMap;
-        Player player = strategicMap.Players.GetPlayers(control.GetPlayer());
-        bool result;
-        if (control.UnitProductionGold(Index) <= player.Gems)
-        {
-            Player playerForMana = strategicMap.Players.GetPlayers(control.GetPlayer());
-            if (control.UnitProductionMana(Index) <= playerForMana.MagicControl.Mana)
-            {
-                return true;
-            }
-            else
-            {
-                result = false;
-                reason = AbilityRules.TranslateResourceString(control.GetEngine(), S: GameText.NotEnoughManaText);
-            }
-        }
-        else
-        {
-            result = false;
-            reason = AbilityRules.TranslateResourceString(control.GetEngine(), S: GameText.NotEnoughGoldText);
-        }
-
-        return result;
+        Player player = control.GetEngine().StrategicMap.Players.GetPlayers(control.GetPlayer());
+        return control.UnitProductionGold(Index) > player.Gems
+            ? new Verdict.Refused(AbilityRules.TranslateResourceString(control.GetEngine(), S: GameText.NotEnoughGoldText))
+            : control.UnitProductionMana(Index) > player.MagicControl.Mana
+                ? new Verdict.Refused(AbilityRules.TranslateResourceString(control.GetEngine(), S: GameText.NotEnoughManaText))
+                : AllowWithWaitingNote(control);
     }
 
     public override void Execute(ProductionControl control)

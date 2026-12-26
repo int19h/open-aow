@@ -97,7 +97,7 @@ public class WarpParty : Spell
             if (walk.X >= 0 && walk.Y >= 0 && walk.X < level.Width && walk.Y < level.Height)
             {
                 field = level.GetField(walk.X, walk.Y);
-                if (table.CostOf(field.TerrainNumber, overlayIndex: field.OverlayType.ToOriginal() - MovementTables.FirstOverlay) != -1)
+                if (table.CostOf(field.TerrainNumber, overlayIndex: field.OverlayType.ToOriginal() - MovementTables.FirstOverlay) != MovePoints.Impassable)
                 {
                     _ = candidates.Add(field);
                 }
@@ -119,7 +119,7 @@ public class WarpParty : Spell
                     if (walk.X >= 0 && walk.Y >= 0 && walk.X < level.Width && walk.Y < level.Height)
                     {
                         field = level.GetField(walk.X, walk.Y);
-                        if (table.CostOf(field.TerrainNumber, overlayIndex: field.OverlayType.ToOriginal() - MovementTables.FirstOverlay) != -1)
+                        if (table.CostOf(field.TerrainNumber, overlayIndex: field.OverlayType.ToOriginal() - MovementTables.FirstOverlay) != MovePoints.Impassable)
                         {
                             _ = candidates.Add(field);
                         }

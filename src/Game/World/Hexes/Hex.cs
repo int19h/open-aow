@@ -105,13 +105,16 @@ public class Hex(CustomNode? owner) : AbstractHexagon(owner)
         }
     }
 
+    // The picture number of a side without a transition.
+    protected const byte NoTransition = 255;
+
     // AoWHex.pas:150 (Hexagon.pas:70 is empty)
     public virtual void UpdateTransition(int side)
     {
         int nHexX = default;
         int nHexY = default;
         bool shifted = false;
-        Transitions[side] = 255;
+        Transitions[side] = NoTransition;
         TransitionSides &= SideClear[side];
         MapLevel mapLevel = Owner.Owner;
         HexGeometry.HexNumberToHex(SideHexNumber[side], ref nHexX, ref nHexY);
@@ -238,7 +241,7 @@ public class Hex(CustomNode? owner) : AbstractHexagon(owner)
             }
         }
 
-        if (Transitions[side] != 255)
+        if (Transitions[side] != NoTransition)
         {
             // A library file that is not there links no library, and the side has no transition then.
             if (GetResource<HexagonResource>().TransitionLibrary?.GetSafe(Transitions[side]) is not null)

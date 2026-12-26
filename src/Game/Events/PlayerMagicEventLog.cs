@@ -77,10 +77,9 @@ public partial class PlayerMagicEventLog(CustomNode? owner, EngineObject holder)
     // Spells.PAS:1863
     public override void ViewLocation()
     {
-        int x = Location.X;
-        if (x != -1)
+        if (Location.IsPlaced)
         {
-            GetEngine().StrategicMap.CenterViewTo(x, Location.Y, Location.MapLevel);
+            GetEngine().StrategicMap.CenterViewTo(Location.X, Location.Y, Location.MapLevel);
             GetEngine().StrategicMap.PlayCenterAnimation(Location.X, Location.Y, L: Location.MapLevel);
         }
     }

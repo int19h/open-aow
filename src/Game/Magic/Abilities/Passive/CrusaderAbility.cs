@@ -23,7 +23,7 @@ public class CrusaderAbility : DurationAbility
         if (DurationMode == DurationMode.Day)
         {
             DurationAbilityData? data = GetData(owner);
-            if (data is not null && data.Duration != 0 && data.PlayerIndex == player)
+            if (data is not null && data.Duration != 0 && data.CountsTurnsOf(player))
             {
                 data.Duration = CountDomain.StepDownByte(data.Duration);
             }

@@ -5,7 +5,6 @@ using Aow.Formats.Tree;
 using Aow.Game.Draw;
 
 using Aow.Game.Magic.Abilities;
-using Aow.Game.Session;
 
 namespace Aow.Game.Combat.Actions;
 
@@ -35,7 +34,7 @@ public class EntangleCombatAction(CustomNode? owner) : SingleTargetCombatAction(
             CombatUnit target = combat.CombatData.FindId<CombatUnit>(TargetId)!;
             _ = GetEngine().GamePack.AbilityControl[AbilityId.Entangled].Expand(target.Troop);
             UnitEnchantmentAbilityData? data = target.Troop.FindAbilityData<UnitEnchantmentAbilityData>(AbilityId.Entangled);
-            data?.EnchantmentPlayerIndex = PlayerId.FromOriginal(source.CombatPlayer);
+            data?.EnchantmentPlayerIndex = CombatPlayerId.FromOriginal(source.CombatPlayer);
         }
     }
 

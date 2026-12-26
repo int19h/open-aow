@@ -104,7 +104,7 @@ internal static class Program
 
             // A mode from the command line, the device's included, applies to this run only.
             bool? fullscreen = requestedSize.Fullscreen(requestedMode.Fullscreen);
-            using SdlHost host = new(root, userDirectory: single ?? Value(arguments, name: "--user-data"), scale, fullscreen: fullscreen, vsync: arguments.Contains("--no-vsync") ? false : null, loggerFactory: loggerFactory, displayModeForced: fullscreen is not null, reportInputExceptions: true, minimumImage: (requestedSize.MinimumWidth, requestedSize.MinimumHeight));
+            using SdlHost host = SdlHost.ForPlayer(root, userDirectory: single ?? Value(arguments, name: "--user-data"), scale, fullscreen: fullscreen, vsync: arguments.Contains("--no-vsync") ? false : null, loggerFactory: loggerFactory, displayModeForced: fullscreen is not null, minimumImage: (requestedSize.MinimumWidth, requestedSize.MinimumHeight));
             RtlHost.InstallHost(host);
             using MainForm form = MainForm.Create(host.Display, argument: arguments.FirstOrDefault(MainForm.IsSaveName) ?? "", mute: arguments.Contains("--mute"), audioOutput: true, playIntro: true);
             form.Run(frames);

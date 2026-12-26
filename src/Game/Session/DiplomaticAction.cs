@@ -206,41 +206,26 @@ public partial class DiplomaticAction(CustomNode? owner) : EngineObject(owner), 
     }
 
     // Diplomacy.pas:1055
-    public virtual bool CanSend(ref string errorText)
+    public virtual Verdict CanSend()
     {
         (byte _, int gold, int mana) = Proposal.ToFields();
         if (Reaction != DiplomaticActionReaction.None || _sent)
         {
-            return false;
+            return new Verdict.Refused();
         }
 
-        bool result;
         StrategicMap strategicMap = GetEngine().StrategicMap;
-        if (strategicMap.Players.GetPlayers(Source).Gems >= gold)
-        {
-            if (strategicMap.Players.GetPlayers(Source).MagicControl.Mana >= mana)
-            {
-                return Proposal.CanSend(this, ref errorText);
-            }
-            else
-            {
-                result = false;
-                errorText = AbilityRules.TranslateResourceString(GetEngine(), S: GameText.NotEnoughManaText);
-            }
-        }
-        else
-        {
-            result = false;
-            errorText = AbilityRules.TranslateResourceString(GetEngine(), S: GameText.NotEnoughGoldText);
-        }
-
-        return result;
+        return strategicMap.Players.GetPlayers(Source).Gems < gold
+            ? new Verdict.Refused(AbilityRules.TranslateResourceString(GetEngine(), S: GameText.NotEnoughGoldText))
+            : strategicMap.Players.GetPlayers(Source).MagicControl.Mana < mana
+                ? new Verdict.Refused(AbilityRules.TranslateResourceString(GetEngine(), S: GameText.NotEnoughManaText))
+                : Proposal.CanSend(this);
     }
 
     // Diplomacy.pas:1081
     public virtual bool Send(ref string errorText)
     {
-        if (CanSend(ref errorText) && !GetEngine().StrategicMap.Players.GetPlayers(Source).GetBusy())
+        if (CanSend().IsAllowedElse(ref errorText) && !GetEngine().StrategicMap.Players.GetPlayers(Source).GetBusy())
         {
             Day = GetEngine().StrategicMap.Day;
             // The initialize step below sets it.

@@ -11,14 +11,13 @@ public partial class Altar
     {
         if (!Targeting)
         {
-            string reason = "";
-            if (CanTarget(ref reason))
+            if (CanTarget() is Verdict.Refused refused)
             {
-                _ = Target();
+                GetEngine().StrategicMap.ShowWarning(refused.Reason ?? "");
             }
             else
             {
-                GetEngine().StrategicMap.ShowWarning(reason);
+                _ = Target();
             }
         }
         else

@@ -20,7 +20,7 @@ public class CosmagicSurgery : UnitSpell
         MagicSphere = MagicSphere.Secret;
         AllowMultipleTargets = false;
         UnitDispelResistance = 10;
-        TargetRange = -1;
+        TargetRange = UnlimitedRange;
         SpellControlTypes = SpellControlTypes.Global;
     }
 

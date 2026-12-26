@@ -33,7 +33,7 @@ public class HeroPowerSource(CustomNode? owner) : PowerSource(owner)
         int x = location.X;
         int y = location.Y;
         int mapLevel = location.MapLevel;
-        if (x != -1)
+        if (location.IsPlaced)
         {
             StrategicMap strategicMap = GetEngine().StrategicMap;
             ArmyHexSprite? armyHexSprite = strategicMap.MapContainer.GetField(x, y, mapLevel).GetArmyHexSprite();

@@ -943,7 +943,7 @@ public class AIGroupTargetSelector : AIGroupTask
             info.FriendlyRelations = DiplomaticRelations.None;
             GetEngine().StrategicMap.RetrieveBattleFieldInfo(target.Location.X, target.Location.Y, target.Location.MapLevel, radius: 1, ref info);
             result = Round((double)GetRequiredSuperiority(target) * info.Strength);
-            GetEngine().StrategicMap.MapContainer.GetFieldMapCoordinate(target.Location).GetDefenseRequirements(GroupControl.Group.Player, requirements: out DefenseRequirements strengths);
+            DefenseRequirements strengths = GetEngine().StrategicMap.MapContainer.GetFieldMapCoordinate(target.Location).GetDefenseRequirements(GroupControl.Group.Player);
             Array10<int> damageStrengths = strengths.DamageStrengths;
             result += StrengthInfoMax(damageStrengths) / 2;
         }

@@ -96,7 +96,7 @@ public abstract record DiplomaticProposal
     }
 
     // The check the kind adds once the source can pay the offer (Diplomacy.pas:1055).
-    public virtual bool CanSend(DiplomaticAction action, ref string errorText) => true;
+    public virtual Verdict CanSend(DiplomaticAction action) => Verdict.Allow;
 
     // What sending does once the offer sits in escrow (Diplomacy.pas:992).
     public virtual void Sent(DiplomaticAction action)
@@ -155,13 +155,13 @@ public abstract record DiplomaticProposal
         }
     }
 
-    // Announces the action to every player who knows both sides but Exclude, and shows it to Viewer.
-    protected static void Broadcast(DiplomaticAction action, int excludedPlayerNumber, PlayerId? viewer)
+    // Announces the action to every player who knows both sides but the excluded one, and shows it to Viewer.
+    protected static void Broadcast(DiplomaticAction action, PlayerId? excludedPlayer, PlayerId? viewer)
     {
         DiplomaticActionEventLog log = action.CreateEventLog();
         RefCountedInitialization.HandOffAndRelease(log, handOff: () =>
         {
-            BroadcastDiplomaticEvent(log, excludedPlayerNumber);
+            BroadcastDiplomaticEvent(log, excludedPlayer);
             ShowTo(log, player: viewer);
         });
     }
@@ -222,14 +222,14 @@ public abstract record DiplomaticProposal
     internal static string AcceptedFormat { get; } = "%s accepted";
     internal static string IgnoredFormat { get; } = "%s ignored";
 
-    private static void BroadcastDiplomaticEvent(DiplomaticActionEventLog log, int excludedPlayerNumber)
+    private static void BroadcastDiplomaticEvent(DiplomaticActionEventLog log, PlayerId? excludedPlayer)
     {
         int playerNumber = 0;
         for (int lastPlayerNumber = log.GetEngine().StrategicMap.Players.Count - 1; playerNumber <= lastPlayerNumber; playerNumber++)
         {
             StrategicMap strategicMap = log.GetEngine().StrategicMap;
             Player? player = strategicMap.Players.GetPlayers(playerNumber);
-            if (player.Status == PlayerStatus.Playing && playerNumber != excludedPlayerNumber && (playerNumber == PlayerIdExtensions.ToOriginal(log.Action.Source) || playerNumber == PlayerIdExtensions.ToOriginal(log.Action.Target) || (strategicMap.Players.GetPlayers(playerNumber).GetFirstDaySeen(PlayerId.FromOriginal((sbyte)(byte)PlayerIdExtensions.ToOriginal(log.Action.Source))) != -1 && strategicMap.Players.GetPlayers(playerNumber).GetFirstDaySeen(PlayerId.FromOriginal((sbyte)(byte)PlayerIdExtensions.ToOriginal(log.Action.Target))) != -1)))
+            if (player.Status == PlayerStatus.Playing && playerNumber != excludedPlayer?.Value && (playerNumber == PlayerIdExtensions.ToOriginal(log.Action.Source) || playerNumber == PlayerIdExtensions.ToOriginal(log.Action.Target) || (strategicMap.Players.GetPlayers(playerNumber).GetFirstDaySeen(PlayerId.FromOriginal((sbyte)(byte)PlayerIdExtensions.ToOriginal(log.Action.Source))) != Player.NeverSeen && strategicMap.Players.GetPlayers(playerNumber).GetFirstDaySeen(PlayerId.FromOriginal((sbyte)(byte)PlayerIdExtensions.ToOriginal(log.Action.Target))) != Player.NeverSeen)))
             {
                 EventLog eventLog = log.Copy<EventLog>(log.GetEngine());
                 RefCountedInitialization.HandOffAndRelease(eventLog, handOff: () => player.EventLogbook.AddEvent(eventLog));

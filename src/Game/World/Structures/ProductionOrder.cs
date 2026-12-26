@@ -44,11 +44,7 @@ public abstract record ProductionOrder
     public virtual string NameProgressive(ProductionControl control) => AbilityRules.TranslateResourceString(control.GetEngine(), S: GameTables.UnknownText);
 
     // Whether Control can start the order now, with the reason when it cannot (Structur.PAS:361).
-    public virtual bool CanExecute(ProductionControl control, ref string reason)
-    {
-        Waiting(control, ref reason);
-        return false;
-    }
+    public virtual Verdict CanExecute(ProductionControl control) => new Verdict.Refused(WaitingNote(control));
 
     // Starts the order inside the control's update bracket (Structur.PAS:392).
     public virtual void Execute(ProductionControl control)
@@ -87,8 +83,11 @@ public abstract record ProductionOrder
     // The production screen's activity image (AoWProdScreen.pas:719).
     public virtual int ActivityImage(ProductionPlace place) => 4;
 
+    /// <summary>The answer of <see cref="CitySequence"/> for a part of the city that shows no image.</summary>
+    public const int NoCityPicture = -1;
+
     // The image sequence of City's map image while the order runs, Row 0 to 2 from the top
-    // (City.pas:2503, 2539, 2575): null for the race image, -1 for no image.
+    // (City.pas:2503, 2539, 2575): null for the race image, NoCityPicture for no image.
     public virtual int? CitySequence(City city, int row) => null;
 
     // The activity column of the realm screen (AoWRealm.pas).
@@ -97,15 +96,16 @@ public abstract record ProductionOrder
     // The info window's lines for the order at the head of Control's queue (AoWInfoWin.pas:439, 496).
     public virtual void ActivityLines(ProductionControl control, DelphiStringCollection lines) => lines.Text = NameProgressive(control);
 
-    // The base control's waiting note, which every arm of the base control sets first. The
-    // original continues checking costs after assigning the waiting text.
-    protected static void Waiting(ProductionControl control, ref string reason)
-    {
-        if (control.Status == ProductionControlStatus.Waiting)
-        {
-            reason = $"({LowerCase(AbilityRules.TranslateResourceString(control.GetEngine(), S: s_waitingText))})";
-        }
-    }
+    // The base control's waiting note, or null when the control does not wait. The original sets it
+    // first and continues with the costs, so an order that can start keeps it and a missing cost replaces it.
+    private static string? WaitingNote(ProductionControl control)
+        => control.Status == ProductionControlStatus.Waiting
+            ? $"({LowerCase(AbilityRules.TranslateResourceString(control.GetEngine(), S: s_waitingText))})"
+            : null;
+
+    // The answer for an order that Control can pay.
+    protected static Verdict AllowWithWaitingNote(ProductionControl control)
+        => WaitingNote(control) is { } note ? new Verdict.AllowedWithNote(note) : Verdict.Allow;
 
     // Changes the relation of City's race to the control's player by Change.
     protected static void ChangeRelation(ProductionControl control, City city, int change)

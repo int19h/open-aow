@@ -28,8 +28,8 @@ public class Campaign : EngineObject
         Scenarios = new AoWCampaignScenarioList(null) { Holder = CreationHolder() };
         CompletedScenarios = [];
         RaceHistory = [];
-        CurrentScenarioId = -1;
-        NextScenarioId = -1;
+        CurrentScenarioId = NoScenario;
+        NextScenarioId = NoScenario;
         ScenarioStarted = false;
         PlayMode = PlayMode.Simultaneous;
         DifficultyLevel = CampaignDifficultyLevel.Normal;
@@ -52,6 +52,9 @@ public class Campaign : EngineObject
     public bool ScenarioStarted { get; set; }
 
     public CampaignTransferSettings TransferSettings { get; }
+
+    /// <summary>The scenario number of a campaign that plays none, or that has none to play next.</summary>
+    public const int NoScenario = -1;
 
     public int CurrentScenarioId { get; set; }
 
@@ -120,7 +123,7 @@ public class Campaign : EngineObject
         Map = null;
         TransferSettings.Clear();
         Scenarios.Clear();
-        CurrentScenarioId = -1;
+        CurrentScenarioId = NoScenario;
         CompletedScenarios.Clear();
         RaceHistory.Clear();
     }
@@ -136,13 +139,13 @@ public class Campaign : EngineObject
     public virtual void SelectNextScenario(int id) => NextScenarioId = id;
 
     // Diplomacy.pas:2333
-    public virtual void ResetNextScenario() => NextScenarioId = -1;
+    public virtual void ResetNextScenario() => NextScenarioId = NoScenario;
 
     // Diplomacy.pas:2336
     public virtual void StartScenario(int id, Action<object, int, int>? progress)
     {
         Map = null;
-        NextScenarioId = -1;
+        NextScenarioId = NoScenario;
         CurrentScenarioId = id;
     }
 

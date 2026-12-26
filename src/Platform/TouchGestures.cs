@@ -86,12 +86,6 @@ public sealed class TouchGestures(InputMapper input, bool isPhone = false)
             return;
         }
 
-        // Two taps of a finger rarely meet, and the mouse's double click allows four pixels.
-        if (_lastTap is { } tap && milliseconds - tap.Time <= DoubleTapMilliseconds && Distance(x - tap.X, y - tap.Y) <= 3 * Slop(viewport))
-        {
-            (x, y) = (tap.X, tap.Y);
-        }
-
         _phase = Phase.Undecided;
         _finger = finger;
         _start = milliseconds;
@@ -159,6 +153,15 @@ public sealed class TouchGestures(InputMapper input, bool isPhone = false)
                 LeaveEdge(viewport, sink);
                 break;
             case Phase.Undecided:
+                // A second tap clicks where the first tap was. The move was measured from this finger's own down.
+                // The double click reads the last motion, so the lift moves the pointer there before the press.
+                if (_lastTap is { } tap && _start - tap.Time <= DoubleTapMilliseconds && Distance(_startX - tap.X, _startY - tap.Y) <= 3 * Slop(viewport))
+                {
+                    (_x, _y) = (tap.X, tap.Y);
+                    Pointer = (tap.X, tap.Y);
+                    input.Motion(_x, _y, state: 0, viewport, sink);
+                }
+
                 _phase = Phase.Tapped;
                 _lastTap = (_start, _x, _y);
                 input.Button(LeftButton, down: true, milliseconds: _start, _x, _y, viewport, sink);
@@ -207,10 +210,12 @@ public sealed class TouchGestures(InputMapper input, bool isPhone = false)
         }
     }
 
-    /// <summary>Runs once before each drain of the event queue.</summary>
-    public void Advance(ulong milliseconds, DisplayViewport viewport, IDisplayEvents sink)
+    /// <summary>Releases a tap the previous pump left down, so the game drew the press.</summary>
+    public void ReleasePendingTap(ulong milliseconds, DisplayViewport viewport, IDisplayEvents sink) => FinishTap(milliseconds, viewport, sink);
+
+    /// <summary>A finger that is still down past the hold limit becomes the right button. At the edge it keeps scrolling the map.</summary>
+    public void SettleHold(ulong milliseconds, DisplayViewport viewport, IDisplayEvents sink)
     {
-        FinishTap(milliseconds, viewport, sink);
         // At the edge a finger that stays down scrolls the map.
         if (_phase == Phase.Undecided && milliseconds >= _start + HoldMilliseconds && !AtEdge(viewport))
         {

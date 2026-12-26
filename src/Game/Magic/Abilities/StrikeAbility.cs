@@ -215,8 +215,8 @@ public class StrikeAbility : AdjustableAbility
         }
         else
         {
-            info.Attack = -1;
-            info.Damage = -1;
+            info.Attack = AbilityCombatInfo.None;
+            info.Damage = AbilityCombatInfo.None;
             info.DamageTypes = DamageTypes.Physical;
             info.RepeatCount = 2;
         }

@@ -23,22 +23,10 @@ public class UnitEnchantmentAbility : AdjustableAbility
     // AoWAb.PAS:613
     public override string GetName(AbilityOwner? owner)
     {
-        string result;
         if (owner is not null)
         {
             switch (GetDurationMode())
             {
-                case DurationMode.Day:
-                    result = base.GetName(owner);
-                    if (GetDuration(owner) != 0)
-                    {
-                        int duration = GetDuration(owner);
-                        int totalDuration = TotalDuration;
-                        string format = AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), S: GameText.DurationDaysFormat), arguments: [duration.ToString(CultureInfo.InvariantCulture), totalDuration.ToString(CultureInfo.InvariantCulture)]);
-                        return $"{result} {format}";
-                    }
-
-                    break;
                 case DurationMode.CombatTurn:
                     int duration2 = GetDuration(owner);
                     int totalDuration2 = TotalDuration;
@@ -49,6 +37,7 @@ public class UnitEnchantmentAbility : AdjustableAbility
                     string durationEntireCombat = AbilityRules.TranslateResourceString(GetEngine(), S: GameText.DurationEntireCombatText);
                     return $"{name} {durationEntireCombat}";
                 case DurationMode.None:
+                case DurationMode.Day:
                 default:
                     return base.GetName(owner);
             }
@@ -57,8 +46,6 @@ public class UnitEnchantmentAbility : AdjustableAbility
         {
             return base.GetName(owner);
         }
-
-        return result;
     }
 
     // AoWAb.PAS:637
@@ -81,30 +68,6 @@ public class UnitEnchantmentAbility : AdjustableAbility
         else
         {
             return AbilityRules.TranslateResourceString(GetEngine(), S: GameTables.UnknownText);
-        }
-    }
-
-    // AoWAb.PAS:949
-    public override void NewTurn(AbilityOwner owner, PlayerId player)
-    {
-        if (GetDurationMode() == DurationMode.Day)
-        {
-            UnitEnchantmentAbilityData? data = owner.FindAbilityData<UnitEnchantmentAbilityData>(AbilityId);
-            if (data is not null)
-            {
-                if (data.EnchantmentDuration > 0 && player == data.EnchantmentPlayerIndex)
-                {
-                    data.EnchantmentDuration = CountDomain.StepDownSigned(data.EnchantmentDuration);
-                    if (data.EnchantmentDuration == 0)
-                    {
-                        _ = owner.RemoveAbility(AbilityId);
-                    }
-                }
-            }
-            else
-            {
-                _ = owner.RemoveAbility(AbilityId);
-            }
         }
     }
 
@@ -156,7 +119,7 @@ public class UnitEnchantmentAbility : AdjustableAbility
         {
             // The removal runs for the owner's engine, and a guard on the global map tests that engine's map.
             StrategicMap? strategicMap = owner.FindEngine()?.StrategicMapOrNull;
-            if (strategicMap is not null && data.Enchantment.Source > -1)
+            if (strategicMap is not null && data.Enchantment.Source > Enchantment.NoSource)
             {
                 _ = strategicMap.Players.GetPlayers(data.Enchantment.Source).MagicControl.UnregisterEnchantment(data.Enchantment);
             }
@@ -174,7 +137,7 @@ public class UnitEnchantmentAbility : AdjustableAbility
     }
 
     // AoWAb.PAS:970
-    public override void NewCombatTurn(CombatObject combatObject, PlayerId player)
+    public override void NewCombatTurn(CombatObject combatObject, CombatPlayerId combatPlayer)
     {
         if (GetDurationMode() == DurationMode.CombatTurn)
         {
@@ -182,7 +145,7 @@ public class UnitEnchantmentAbility : AdjustableAbility
             UnitEnchantmentAbilityData? data = combatObject.AbilityOwner!.FindAbilityData<UnitEnchantmentAbilityData>(AbilityId);
             if (data is not null)
             {
-                if (data.EnchantmentDuration > 0 && player == data.EnchantmentPlayerIndex)
+                if (data.EnchantmentDuration > 0 && data.CountsTurnsOf(combatPlayer))
                 {
                     data.EnchantmentDuration = CountDomain.StepDownSigned(data.EnchantmentDuration);
                     if (data.EnchantmentDuration == 0)
@@ -217,7 +180,8 @@ public class UnitEnchantmentAbility : AdjustableAbility
         }
     }
 
-    // AoWAb.PAS:714
+    // AoWAb.PAS:714. An enchantment of a unit counts the turns of a battle or nothing. The original also counts
+    // days here (AoWAb.PAS:943), and no enchantment of it asks for that.
     public virtual DurationMode GetDurationMode() => DurationMode.None;
 
     // AoWAb.PAS:933

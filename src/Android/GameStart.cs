@@ -46,7 +46,7 @@ internal static class GameStart
             _ = SDL_SetHint("SDL_ORIENTATIONS", "LandscapeLeft LandscapeRight");
             // Without this, Back ends the activity in the middle of a game.
             _ = SDL_SetHint("SDL_ANDROID_TRAP_BACK_BUTTON", "1");
-            using SdlHost host = new(game, userDirectory: user, scale: scale, fullscreen: false, loggerFactory: loggerFactory, displayModeForced: true, reportInputExceptions: true, minimumImage: (640, 320));
+            using SdlHost host = SdlHost.ForPlayer(game, userDirectory: user, scale: scale, fullscreen: false, loggerFactory: loggerFactory, displayModeForced: true, minimumImage: (640, 320));
             RtlHost.InstallHost(host);
             using MainForm form = MainForm.Create(host.Display, mute: false, audioOutput: true, playIntro: true);
             form.Run();

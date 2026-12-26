@@ -82,10 +82,10 @@ public sealed class Race(CustomNode? owner) : EngineObject(owner), IOwned<RaceLi
     // Ability.PAS:229
     public int GetRelationValue(int raceIndex)
     {
-        int playerNumber = GetEngine().StrategicMap.Players.RaceToPlayer(raceIndex);
+        PlayerId? player = GetEngine().StrategicMap.Players.RaceToPlayer(raceIndex);
         // A player without a stored relation reads the stored default, as TIntegerList.Get does.
         // A race outside the relation row (no row when the race index is outside 0 to 11) reads the stored default, as TByteList.Get does.
-        int result = playerNumber == -1 ? StatusToStatusValue((Status)DefaultRelations.ItemOrDefault(raceIndex, defaultValue: DefaultRelationsDefault)) : _playerRelations.ItemOrDefault(playerNumber - 1, defaultValue: _playerRelationsDefault);
+        int result = player is not { } racePlayer ? StatusToStatusValue((Status)DefaultRelations.ItemOrDefault(raceIndex, defaultValue: DefaultRelationsDefault)) : _playerRelations.ItemOrDefault(racePlayer.Value - 1, defaultValue: _playerRelationsDefault);
 
         return result + Owner.RelationOffset;
     }
@@ -94,12 +94,12 @@ public sealed class Race(CustomNode? owner) : EngineObject(owner), IOwned<RaceLi
     public Status GetRelation(int raceIndex)
     {
         StrategicMap strategicMap = GetEngine().StrategicMap;
-        int playerNumber = strategicMap.Players.RaceToPlayer(raceIndex);
+        PlayerId? player = strategicMap.Players.RaceToPlayer(raceIndex);
         // A player without a stored relation reads the stored default, as TIntegerList.Get does.
         // A race outside the relation row (no row when the race index is outside 0 to 11) reads the stored default, as TByteList.Get does.
-        return playerNumber == -1
+        return player is not { } racePlayer
             ? StatusValueToStatus(StatusToStatusValue((Status)DefaultRelations.ItemOrDefault(raceIndex, defaultValue: DefaultRelationsDefault)) + strategicMap.Races.RelationOffset)
-            : StatusValueToStatus(_playerRelations.ItemOrDefault(playerNumber - 1, defaultValue: _playerRelationsDefault) + strategicMap.Races.RelationOffset);
+            : StatusValueToStatus(_playerRelations.ItemOrDefault(racePlayer.Value - 1, defaultValue: _playerRelationsDefault) + strategicMap.Races.RelationOffset);
     }
 
     // Ability.PAS:249

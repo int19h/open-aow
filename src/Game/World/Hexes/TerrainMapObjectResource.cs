@@ -23,7 +23,10 @@ public class TerrainMapObjectResource(CustomNode? owner) : MultiHexMapObjectReso
     // Terrain.pas:322
     public override int ResourceUserClassId() => TerrainMapObject.ClassId;
 
-    public int DecorationType { get; set; } = -1;
+    /// <summary>The <see cref="DecorationType"/> of a terrain without a decoration, and in a search the request for any.</summary>
+    public const int NoDecoration = -1;
+
+    public int DecorationType { get; set; } = NoDecoration;
     public int TerrainType { get; set; }
 
     // Terrain.pas:317

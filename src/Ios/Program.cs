@@ -61,7 +61,7 @@ internal static unsafe class Program
 
             // One game pixel for one point: 3 on an iPhone 15 Pro, 2 on an iPad.
             int scale = Math.Max(1, (int)Math.Round(UITraitCollection.CurrentTraitCollection.DisplayScale));
-            using SdlHost host = new(gameRoot, userDirectory: playerDirectory, settingsDirectory: settingsDirectory, scale: scale, fullscreen: false, loggerFactory: loggerFactory, displayModeForced: true, minimumImage: (734, 372));
+            using SdlHost host = SdlHost.ForPlayer(gameRoot, userDirectory: playerDirectory, settingsDirectory: settingsDirectory, scale: scale, fullscreen: false, loggerFactory: loggerFactory, displayModeForced: true, playerSeesFiles: false, minimumImage: (734, 372));
             RtlHost.InstallHost(host);
             using MainForm form = MainForm.Create(host.Display, argument: "", mute: false, audioOutput: true);
             form.Run();

@@ -90,7 +90,7 @@ public sealed class UnitIndexListCollection : IDisposable
     }
 
     // Unit.PAS:2477
-    public int GetRandomCollection(DelphiRandomGenerator generator)
+    public int? GetRandomCollection(DelphiRandomGenerator generator)
     {
         int tries = 10;
         int index;
@@ -110,7 +110,7 @@ public sealed class UnitIndexListCollection : IDisposable
 
             if (GetCollectionCount(index) == 0)
             {
-                index = -1;
+                return null;
             }
         }
 

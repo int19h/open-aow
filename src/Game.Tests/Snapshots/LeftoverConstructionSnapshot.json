@@ -12139,7 +12139,7 @@
               "EngineObject.ConstructionHolder": null,
               "EngineObject._owner": null,
               "MapCampaignSettings.AlliedVictory": false,
-              "MapCampaignSettings.HeroLevelMax": -1,
+              "MapCampaignSettings.HeroLevelMax": null,
               "MapCampaignSettings.TransferGoldMax": 100,
               "MapCampaignSettings.TransferManaMax": 100,
               "MapCampaignSettings.TransferPointsMax": 1000
@@ -14922,7 +14922,7 @@
             "StrategicMap._tokenLog": null,
             "StrategicMap._turnTimeBeep": 0,
             "StrategicMap._turnTimeElapsed": 0,
-            "StrategicMap._turnTimerStart": -1,
+            "StrategicMap._turnTimerStart": null,
             "StrategicMap._unitChangedEventsStore": {
               "$type": "Aow.Engine.EventStore\u00601[[Aow.Game.Magic.Abilities.TroopEventArgs, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
               "EventStore\u00601.Count": 1,
@@ -15364,7 +15364,7 @@
               "EngineObject.ConstructionHolder": null,
               "EngineObject._owner": null,
               "MapCampaignSettings.AlliedVictory": false,
-              "MapCampaignSettings.HeroLevelMax": -1,
+              "MapCampaignSettings.HeroLevelMax": null,
               "MapCampaignSettings.TransferGoldMax": 100,
               "MapCampaignSettings.TransferManaMax": 100,
               "MapCampaignSettings.TransferPointsMax": 1000
@@ -18147,7 +18147,7 @@
             "StrategicMap._tokenLog": null,
             "StrategicMap._turnTimeBeep": 0,
             "StrategicMap._turnTimeElapsed": 0,
-            "StrategicMap._turnTimerStart": -1,
+            "StrategicMap._turnTimerStart": null,
             "StrategicMap._unitChangedEventsStore": {
               "$type": "Aow.Engine.EventStore\u00601[[Aow.Game.Magic.Abilities.TroopEventArgs, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
               "EventStore\u00601.Count": 1,
@@ -18333,7 +18333,7 @@
               "StrategicMap._tokenLog": null,
               "StrategicMap._turnTimeBeep": 0,
               "StrategicMap._turnTimeElapsed": 0,
-              "StrategicMap._turnTimerStart": 0,
+              "StrategicMap._turnTimerStart": null,
               "StrategicMap._unitChangedEventsStore": null,
               "StrategicMap._unitUpdateCount": 0,
               "StrategicMap._updateVisibilityLockCount": 0,
