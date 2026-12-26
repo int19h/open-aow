@@ -150,32 +150,28 @@ public class TurnUndeadAbility : TouchAbility
     }
 
     // AoWAb.PAS:3305
-    public override void GetDamageValues(Troop attacker, Troop defender, WallSituation wallSituation, ref AbilityDamageValues damageValues)
+    public override AbilityDamageValues GetDamageValues(Troop attacker, Troop defender, WallSituation wallSituation, AbilityDamageValues damageValues)
     {
         if (wallSituation == WallSituation.None && CanTouchUnit(attacker, target: defender) && !defender.GetImmunityTypes().Contains(DamageTypes.NonSpecific))
         {
             float probability = TouchRoleProbability(attacker, target: defender);
             int hitPoints = defender.GetHitPoints();
-            damageValues.SourceCost = hitPoints;
-            damageValues.SourceDamage = Round((double)((double)hitPoints * probability) * 100);
             int unitStrikeDamageValue = Troop.UnitStrikeDamageValue(defender, target: attacker);
-            damageValues.TargetDamage = Round(unitStrikeDamageValue * ((double)1 - probability));
-            int statisticsToMaxDamage = AbilityRules.StatisticsToMaxDamage(protectionTypes: attacker.GetProtectionTypes(), damageTypes: GetEngine().GamePack.AbilityControl.GetAbility<StrikeAbility>(AbilityId.Strike).GetDamageTypes(defender), immunityTypes: attacker.GetImmunityTypes(), damage: defender.GetDamage());
-            damageValues.TargetCost = statisticsToMaxDamage;
-            damageValues.DamageTypes = DamageTypes.Holy;
+            return new AbilityDamageValues(
+                SourceCost: hitPoints,
+                SourceDamage: Round((double)((double)hitPoints * probability) * 100),
+                TargetDamage: Round(unitStrikeDamageValue * ((double)1 - probability)),
+                TargetCost: AbilityRules.StatisticsToMaxDamage(protectionTypes: attacker.GetProtectionTypes(), damageTypes: GetEngine().GamePack.AbilityControl.GetAbility<StrikeAbility>(AbilityId.Strike).GetDamageTypes(defender), immunityTypes: attacker.GetImmunityTypes(), damage: defender.GetDamage()),
+                DamageTypes: DamageTypes.Holy);
         }
         else
         {
-            damageValues.SourceDamage = 0;
-            damageValues.SourceCost = 0;
-            damageValues.TargetDamage = 0;
-            damageValues.TargetCost = 0;
-            damageValues.DamageTypes = DamageTypes.None;
+            return default;
         }
     }
 
     // AoWAb.PAS:3168
-    public override void GetOffensiveStrength(AbilityOwner? owner, ref int strength, ref DamageTypes types)
+    public override OffensiveStrength GetOffensiveStrength(AbilityOwner? owner, OffensiveStrength strength)
     {
         if (owner is Troop troop)
         {
@@ -185,10 +181,11 @@ public class TurnUndeadAbility : TouchAbility
                 damage = 5;
             }
 
-            strength = Round(troop.GetAttack() * 4 * damage * 0.1);
             // { Original reports death damage here, although the attack deals holy damage. }
-            types = DamageTypes.Death;
+            return new OffensiveStrength(Round(troop.GetAttack() * 4 * damage * 0.1), DamageTypes: DamageTypes.Death);
         }
+
+        return strength;
     }
 
     // The prediction does not test the immunity, and the damage is holy (AoWAb.PAS:3331).
@@ -196,41 +193,36 @@ public class TurnUndeadAbility : TouchAbility
         => command.Target?.GetImmunityTypes().Contains(DamageTypes.Holy) != true;
 
     // AoWAb.PAS:3331
-    public override void FastBattleGetDamageValues(CombatObject attacker, CombatObject defender, WallSituation wallSituation, ref AbilityDamageValues damageValues)
+    public override AbilityDamageValues FastBattleGetDamageValues(CombatObject attacker, CombatObject defender, WallSituation wallSituation, AbilityDamageValues damageValues)
     {
         if (wallSituation == WallSituation.None && CanTouch(attacker, target: defender) && attacker is CombatUnit attackerUnit)
         {
             float probability = CombatTouchRoleProbability(attackerUnit, target: defender);
             int hitPoints = defender.HitPoints;
-            damageValues.SourceCost = hitPoints;
-            damageValues.SourceDamage = Round((double)((double)hitPoints * probability) * 100);
             int strikeDamageValue = CombatObject.StrikeDamageValue(defender, target: attacker);
-            damageValues.TargetDamage = Round(strikeDamageValue * ((double)1 - probability));
-            int statisticsToMaxDamage = AbilityRules.StatisticsToMaxDamage(protectionTypes: attacker.GetProtectionTypes(), immunityTypes: attacker.GetImmunityTypes(), damageTypes: CombatObject.MeleeDamageTypes(defender), damage: defender.GetDamage());
-            damageValues.TargetCost = statisticsToMaxDamage;
-            damageValues.DamageTypes = DamageTypes.Holy;
+            return new AbilityDamageValues(
+                SourceCost: hitPoints,
+                SourceDamage: Round((double)((double)hitPoints * probability) * 100),
+                TargetDamage: Round(strikeDamageValue * ((double)1 - probability)),
+                TargetCost: AbilityRules.StatisticsToMaxDamage(protectionTypes: attacker.GetProtectionTypes(), immunityTypes: attacker.GetImmunityTypes(), damageTypes: CombatObject.MeleeDamageTypes(defender), damage: defender.GetDamage()),
+                DamageTypes: DamageTypes.Holy);
         }
         else
         {
-            damageValues.SourceDamage = 0;
-            damageValues.SourceCost = 0;
-            damageValues.TargetDamage = 0;
-            damageValues.TargetCost = 0;
-            damageValues.DamageTypes = DamageTypes.None;
+            return default;
         }
     }
 
     // AoWAb.PAS:3282
-    public override void GetCombatInfo(AbilityOwner? owner, ref AbilityCombatInfo info)
+    public override AbilityCombatInfo GetCombatInfo(AbilityOwner? owner, AbilityCombatInfo info)
     {
         int level = GetLevel(owner);
-        int touchAttack = GetTouchAttack(level);
-        info.Attack = (sbyte)touchAttack;
-        int turnUndeadDamage = GetTurnUndeadDamage(level);
-        info.Damage = (sbyte)turnUndeadDamage;
-        info.DamageTypes = DamageTypes.Holy;
-        info.RepeatCount = 1;
-        info.TargetTypes = CombatTargetTypes.Enemy;
+        return new AbilityCombatInfo(
+            TargetTypes: CombatTargetTypes.Enemy,
+            Attack: (sbyte)GetTouchAttack(level),
+            Damage: (sbyte)GetTurnUndeadDamage(level),
+            DamageTypes: DamageTypes.Holy,
+            RepeatCount: 1);
     }
 
     // AoWAb.PAS:3260

@@ -145,18 +145,15 @@ public partial class TacticalBattleUnitHexSprite(CustomNode? owner) : UnitHexSpr
         => visit.HexNumber == 0 ? Unit.GetPlayer().NormalizeOptional() : null;
 
     // AoWTC.pas:3370
-    public override void CanMoveOn(in HexSpriteMoveOnInfo info, ref HexSpriteMoveOnResult moveResult)
+    public override HexSpriteMoveOnResult CanMoveOn(in HexSpriteMoveOnInfo info, HexSpriteMoveOnResult moveResult)
     {
         int x = default;
         int y = default;
         MovementHexSprite? movement;
-        AbilityCombatInfo abilityInfo = default;
-        AbilityCombatInfo enemyInfo = default;
         GameEngine engine = GetEngine();
         if (info.HexNumber == 0)
         {
-            moveResult.Code = -1;
-            moveResult.Done = true;
+            moveResult = new HexSpriteMoveOnResult(MovePoints.Impassable, Done: true);
             int hexY = HexY;
             int hexX = HexX;
             CombatMap combatMap = engine.CombatMap;
@@ -165,30 +162,28 @@ public partial class TacticalBattleUnitHexSprite(CustomNode? owner) : UnitHexSpr
             {
                 if (((CombatMoveControl)info.Sender).UnitHexSprite.Unit.Side == Unit.Side)
                 {
-                    moveResult.Code = 0;
-                    moveResult.Done = false;
-                    return;
+                    return new HexSpriteMoveOnResult(0, Done: false);
                 }
             }
 
             if (HexX != ((MoveControl)info.Sender).Destination.X && ((MoveControl)info.Sender).Destination.X != -1)
             {
-                return;
+                return moveResult;
             }
 
             if (HexY != ((MoveControl)info.Sender).Destination.Y && ((MoveControl)info.Sender).Destination.Y != -1)
             {
-                return;
+                return moveResult;
             }
 
             if (!((CombatMoveControl)info.Sender).MoveFlags.Contains(CombatMoveModes.Move) && !((CombatMoveControl)info.Sender).MoveFlags.Contains(CombatMoveModes.MoveRanged) && combatMap.UnitSelection.MoveSettingsList.GetCount() >= 2)
             {
-                return;
+                return moveResult;
             }
 
             if (((CombatMoveControl)info.Sender).UnitHexSprite.SelectedAbility <= -1 && (CombatObject.MeleeDamageTypes(((CombatMoveControl)info.Sender).UnitHexSprite.Unit) == DamageTypes.None || (Unit.GetAbilityEnabled(AbilityId.Flying) && !((CombatMoveControl)info.Sender).UnitHexSprite.Unit.GetAbilityEnabled(AbilityId.Flying))) && !((CombatMoveControl)info.Sender).MoveFlags.Contains(CombatMoveModes.MoveRanged) && !((CombatMoveControl)info.Sender).MoveFlags.Contains(CombatMoveModes.Move))
             {
-                return;
+                return moveResult;
             }
 
             if (((CombatMoveControl)info.Sender).UnitHexSprite.SelectedAbility == -1)
@@ -197,35 +192,34 @@ public partial class TacticalBattleUnitHexSprite(CustomNode? owner) : UnitHexSpr
                 {
                     if (Unit.Side == ((CombatMoveControl)info.Sender).UnitHexSprite.Unit.Side)
                     {
-                        return;
+                        return moveResult;
                     }
                 }
 
-                moveResult.Code = 0;
-                return;
+                return moveResult with { Code = 0 };
             }
 
-            engine.GamePack.AbilityControl[AbilityId.FromInt32(((CombatMoveControl)info.Sender).UnitHexSprite.SelectedAbility)].GetCombatInfo(((CombatMoveControl)info.Sender).UnitHexSprite.Unit.Troop, info: ref abilityInfo);
+            AbilityCombatInfo abilityInfo = engine.GamePack.AbilityControl[AbilityId.FromInt32(((CombatMoveControl)info.Sender).UnitHexSprite.SelectedAbility)].GetCombatInfo(((CombatMoveControl)info.Sender).UnitHexSprite.Unit.Troop, info: default);
             if (abilityInfo.TargetTypes.Contains(CombatTargetTypes.Friend) && Unit.Side == ((CombatMoveControl)info.Sender).UnitHexSprite.Unit.Side)
             {
                 goto Touch;
             }
 
-            engine.GamePack.AbilityControl[AbilityId.FromInt32(((CombatMoveControl)info.Sender).UnitHexSprite.SelectedAbility)].GetCombatInfo(((CombatMoveControl)info.Sender).UnitHexSprite.Unit.Troop, info: ref enemyInfo);
+            AbilityCombatInfo enemyInfo = engine.GamePack.AbilityControl[AbilityId.FromInt32(((CombatMoveControl)info.Sender).UnitHexSprite.SelectedAbility)].GetCombatInfo(((CombatMoveControl)info.Sender).UnitHexSprite.Unit.Troop, info: default);
             if (!enemyInfo.TargetTypes.Contains(CombatTargetTypes.Enemy))
             {
-                return;
+                return moveResult;
             }
 
             if (Unit.Side == ((CombatMoveControl)info.Sender).UnitHexSprite.Unit.Side)
             {
-                return;
+                return moveResult;
             }
 
         Touch:
             if (engine.GamePack.AbilityControl.GetAbility<TouchAbility>(AbilityId.FromInt32(((CombatMoveControl)info.Sender).UnitHexSprite.SelectedAbility)).CanTouch(((CombatMoveControl)info.Sender).UnitHexSprite.Unit, target: Unit))
             {
-                moveResult.Code = 0;
+                return moveResult with { Code = 0 };
             }
         }
         else
@@ -234,60 +228,56 @@ public partial class TacticalBattleUnitHexSprite(CustomNode? owner) : UnitHexSpr
             HexGeometry.CenterHexNumberToHex(HexX, hexY, info.HexNumber, ref x, ref y);
             if (moveResult.Code < 30)
             {
-                moveResult.Code = ((MoveControl)info.Sender).MovePointTable.CostOf(info.MapField.TerrainNumber, overlayIndex: info.MapField.OverlayType.ToOriginal() - MovementTables.FirstOverlay);
+                moveResult = moveResult with { Code = ((MoveControl)info.Sender).MovePointTable.CostOf(info.MapField.TerrainNumber, overlayIndex: info.MapField.OverlayType.ToOriginal() - MovementTables.FirstOverlay) };
             }
 
             if (moveResult.Code <= -1)
             {
-                return;
+                return moveResult;
             }
 
             if (info.HexNumber >= 7)
             {
-                return;
+                return moveResult;
             }
 
             if (HexX == ((MoveControl)info.Sender).Destination.X && HexY == ((MoveControl)info.Sender).Destination.Y)
             {
-                return;
+                return moveResult;
             }
 
             if (Unit.Side == ((CombatMoveControl)info.Sender).UnitHexSprite.Unit.Side)
             {
-                return;
+                return moveResult;
             }
 
             if (CombatObject.MeleeDamageTypes(Unit) == DamageTypes.None)
             {
-                return;
+                return moveResult;
             }
 
             if (Unit.GetLocked())
             {
-                return;
+                return moveResult;
             }
 
             if (Unit.GetAbilityEnabled(AbilityId.Flying) != ((CombatMoveControl)info.Sender).UnitHexSprite.Unit.GetAbilityEnabled(AbilityId.Flying))
             {
-                return;
+                return moveResult;
             }
 
             if (((MoveControl)info.Sender).Destination.X >= 0 && ((MoveControl)info.Sender).Destination.Y >= 0 && HexGeometry.DeltaHexToRadius(x, y, ((MoveControl)info.Sender).Destination.X, ((MoveControl)info.Sender).Destination.Y) <= 1)
             {
                 if (engine.CombatMap.MapContainer.MapLevels[0].Field[((MoveControl)info.Sender).Destination.X, ((MoveControl)info.Sender).Destination.Y].FindOwnedChild(ClassId) is not null)
                 {
-                    return;
+                    return moveResult;
                 }
             }
 
-            if (moveResult.Code > 96)
-            {
-                moveResult.Code = 127;
-                return;
-            }
-
-            moveResult.Code += 30;
+            return moveResult with { Code = moveResult.Code > 96 ? 127 : moveResult.Code + 30 };
         }
+
+        return moveResult;
     }
 
     // AoWTC.pas:3447
@@ -499,12 +489,11 @@ public partial class TacticalBattleUnitHexSprite(CustomNode? owner) : UnitHexSpr
     // AoWTC.pas:3870
     public int SelectSpell(SpellId spellId)
     {
-        SpellCombatInfo info = default;
         GameEngine engine = GetEngine();
         CombatMap combatMap = engine.CombatMap;
         combatMap.UnitSelection.DeactivateRangedPath();
         SelectedSpell = spellId.Value;
-        engine.GamePack.SpellControl[spellId].GetCombatInfo(Unit.Troop, ref info);
+        SpellCombatInfo info = engine.GamePack.SpellControl[spellId].GetCombatInfo(Unit.Troop);
         if (info.Range != 0)
         {
             combatMap.UnitSelection.RangedPathHexSprite.Range = info.Range == -1 ? 100 : info.Range.TruncateToUInt16();
@@ -704,8 +693,7 @@ public partial class TacticalBattleUnitHexSprite(CustomNode? owner) : UnitHexSpr
             }
             else
             {
-                AbilityCombatInfo abilityInfo = default;
-                engine.GamePack.AbilityControl[AbilityId.FromInt32(SelectedAbility)].GetCombatInfo(Unit.Troop, info: ref abilityInfo);
+                AbilityCombatInfo abilityInfo = engine.GamePack.AbilityControl[AbilityId.FromInt32(SelectedAbility)].GetCombatInfo(Unit.Troop, info: default);
                 if (abilityInfo.TargetTypes.Contains(CombatTargetTypes.Friend))
                 {
                     PathStep stepForY = path[0];

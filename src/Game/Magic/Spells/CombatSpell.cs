@@ -22,12 +22,7 @@ public class CombatSpell : Spell
     {
         SpellType = SpellType.Combat;
         SpellControlTypes = SpellControlTypes.Combat;
-        SpellCombatInfo combatInfo = CombatInfo;
-        combatInfo.Radius = 1;
-        CombatInfo = combatInfo;
-        SpellCombatInfo combatInfo2 = CombatInfo;
-        combatInfo2.TargetTypes = CombatTargetTypes.Enemy;
-        CombatInfo = combatInfo2;
+        CombatInfo = new SpellCombatInfo { Radius = 1, TargetTypes = CombatTargetTypes.Enemy };
         CastDuration = 5;
         DamageMode = 0;
     }
@@ -49,7 +44,7 @@ public class CombatSpell : Spell
     }
 
     // CombatSpells.pas:643
-    public override void GetCombatInfo(Troop? source, ref SpellCombatInfo info) => info = CombatInfo;
+    public override SpellCombatInfo GetCombatInfo(Troop? source) => CombatInfo;
 
     // CombatSpells.pas:648
     public override int GetCombatDamageValue(CombatObject source, CombatObject target)
@@ -63,38 +58,22 @@ public class CombatSpell : Spell
     }
 
     // CombatSpells.pas:668
-    public override void GetCombatDamageValues(CombatObject source, CombatObject target, ref AbilityDamageValues values)
+    public override AbilityDamageValues GetCombatDamageValues(CombatObject source, CombatObject target)
     {
         DamageTypes protection = target.GetProtectionTypes();
         DamageTypes immunity = target.GetImmunityTypes();
-        values.DamageTypes = CombatInfo.DamageTypes;
         int hitPoints = target.HitPoints;
-        int defense = target.GetDefense();
         int resistance = target.GetResistance();
-        int statisticsToLimitedDamageValue = AbilityRules.StatisticsToLimitedDamageValue(CombatInfo.Attack, CombatInfo.Damage, CombatInfo.DamageTypes, maximum: hitPoints, defense, resistance, immunityTypes: immunity, protectionTypes: protection);
-        values.SourceDamage = statisticsToLimitedDamageValue * CombatInfo.RepeatCount;
-        // { Original recomputes the value, using resistance in place of defense for mode 1. }
-        if (DamageMode == 1)
-        {
-            int targetHitPoints = target.HitPoints;
-            int targetResistance = target.GetResistance();
-            int resistance2 = target.GetResistance();
-            int damage = AbilityRules.StatisticsToLimitedDamageValue(CombatInfo.Attack, CombatInfo.Damage, CombatInfo.DamageTypes, maximum: targetHitPoints, defense: targetResistance, resistance: resistance2, immunityTypes: immunity, protectionTypes: protection);
-            values.SourceDamage = damage * CombatInfo.RepeatCount;
-        }
-        else
-        {
-            int a2HitPoints = target.HitPoints;
-            int targetDefense = target.GetDefense();
-            int a2Resistance = target.GetResistance();
-            int damage = AbilityRules.StatisticsToLimitedDamageValue(CombatInfo.Attack, CombatInfo.Damage, CombatInfo.DamageTypes, maximum: a2HitPoints, defense: targetDefense, resistance: a2Resistance, immunityTypes: immunity, protectionTypes: protection);
-            values.SourceDamage = damage * CombatInfo.RepeatCount;
-        }
-
-        int statisticsToMaxDamage = AbilityRules.StatisticsToMaxDamage(CombatInfo.Damage, CombatInfo.DamageTypes, immunityTypes: protection, protectionTypes: immunity);
-        values.SourceCost = statisticsToMaxDamage * CombatInfo.RepeatCount;
-        values.TargetDamage = 0;
-        values.TargetCost = 0;
+        // Mode 1 uses the resistance in place of the defense.
+        int defense = DamageMode == 1 ? resistance : target.GetDefense();
+        int damage = AbilityRules.StatisticsToLimitedDamageValue(CombatInfo.Attack, CombatInfo.Damage, CombatInfo.DamageTypes, maximum: hitPoints, defense, resistance, immunityTypes: immunity, protectionTypes: protection);
+        int maximumDamage = AbilityRules.StatisticsToMaxDamage(CombatInfo.Damage, CombatInfo.DamageTypes, immunityTypes: protection, protectionTypes: immunity);
+        return new AbilityDamageValues(
+            SourceDamage: damage * CombatInfo.RepeatCount,
+            SourceCost: maximumDamage * CombatInfo.RepeatCount,
+            TargetDamage: 0,
+            TargetCost: 0,
+            DamageTypes: CombatInfo.DamageTypes);
     }
 
     // CombatSpells.pas:754
@@ -130,7 +109,7 @@ public class CombatSpell : Spell
                 CombatObject target = commands.TargetSide.GetObjects(i);
                 if (target.GetEnabled() && target.FastBattleRoundDistance() <= distance)
                 {
-                    FastBattleGetDamageValues(wallSituation: commands.Source.Combat.GetWallSituation(commands.Source, target), source: commands.Source, target: target, values: ref values);
+                    values = FastBattleGetDamageValues(wallSituation: commands.Source.Combat.GetWallSituation(commands.Source, target), source: commands.Source, target: target, values: values);
                     if (values.SourceDamage != 0)
                     {
                         FastBattleSpellCommand command = new(AbilityId.SpellCasting, creator: this)
@@ -228,7 +207,7 @@ public class CombatSpell : Spell
     }
 
     // CombatSpells.pas:693
-    public override void FastBattleGetDamageValues(CombatObject source, CombatObject target, WallSituation wallSituation, ref AbilityDamageValues values)
+    public override AbilityDamageValues FastBattleGetDamageValues(CombatObject source, CombatObject target, WallSituation wallSituation, AbilityDamageValues values)
     {
         if (wallSituation == WallSituation.None || CombatInfo.Range is SpellCombatInfo.UnlimitedRange or >= 8)
         {
@@ -242,21 +221,17 @@ public class CombatSpell : Spell
                 defense += 2;
             }
 
-            values.DamageTypes = damageTypes;
             int hitPoints = target.HitPoints;
             int resistance = target.GetResistance();
-            int statisticsToLimitedDamageValue = AbilityRules.StatisticsToLimitedDamageValue(CombatInfo.Attack, damage, damageTypes, maximum: hitPoints, defense, resistance, immunityTypes: immunity, protectionTypes: protection);
-            values.SourceDamage = statisticsToLimitedDamageValue * CombatInfo.RepeatCount;
+            int damageValue = AbilityRules.StatisticsToLimitedDamageValue(CombatInfo.Attack, damage, damageTypes, maximum: hitPoints, defense, resistance, immunityTypes: immunity, protectionTypes: protection);
+            damageValue *= CombatInfo.RepeatCount;
             if (CombatInfo.Radius > 1)
             {
-                values.SourceDamage = (values.SourceDamage * CombatInfo.Radius) >>> 1;
+                damageValue = (damageValue * CombatInfo.Radius) >>> 1;
             }
 
-            int statisticsToMaxDamage = AbilityRules.StatisticsToMaxDamage(damage, damageTypes, immunityTypes: protection, protectionTypes: immunity);
-            values.SourceCost = statisticsToMaxDamage * CombatInfo.RepeatCount;
-            values.TargetDamage = 0;
-            values.TargetCost = 0;
-            if (values.SourceDamage != 0 && CombatInfo.Radius > 1)
+            int maximumDamage = AbilityRules.StatisticsToMaxDamage(damage, damageTypes, immunityTypes: protection, protectionTypes: immunity);
+            if (damageValue != 0 && CombatInfo.Radius > 1)
             {
                 Battle combat = source.Combat;
                 int count = 0;
@@ -297,17 +272,20 @@ public class CombatSpell : Spell
                         count = CombatInfo.Radius;
                     }
 
-                    values.SourceDamage += Round(values.SourceDamage * count * 0.5);
+                    damageValue += Round(damageValue * count * 0.5);
                 }
             }
+
+            return new AbilityDamageValues(
+                SourceDamage: damageValue,
+                SourceCost: maximumDamage * CombatInfo.RepeatCount,
+                TargetDamage: 0,
+                TargetCost: 0,
+                DamageTypes: damageTypes);
         }
         else
         {
-            values.SourceDamage = 0;
-            values.SourceCost = 0;
-            values.TargetDamage = 0;
-            values.TargetCost = 0;
-            values.DamageTypes = DamageTypes.None;
+            return default;
         }
     }
 }

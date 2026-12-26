@@ -108,7 +108,7 @@ public partial class WizardsTower(CustomNode? owner) : Structure(owner)
     }
 
     // WizardsTower.pas:107
-    public override void UpdateAITarget(in AITargetInfo info, ref AITargetData data)
+    public override AITargetData UpdateAITarget(in AITargetInfo info, AITargetData data)
     {
         if (!GetRazed() || Building)
         {
@@ -120,11 +120,11 @@ public partial class WizardsTower(CustomNode? owner) : Structure(owner)
                     {
                         if (data.Priority < 10)
                         {
-                            data.Priority = 10;
+                            data = data with { Priority = 10 };
                         }
 
                         int buyCost = BuyCost();
-                        data.Cost = buyCost;
+                        data = data with { Cost = buyCost };
                     }
 
                     break;
@@ -140,6 +140,8 @@ public partial class WizardsTower(CustomNode? owner) : Structure(owner)
                     break;
             }
         }
+
+        return data;
     }
 
     // WizardsTower.pas:96

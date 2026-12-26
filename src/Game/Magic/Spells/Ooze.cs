@@ -15,28 +15,29 @@ public class Ooze : CombatSpell
     public Ooze(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, spellId: SpellId.Ooze)
     {
         SpellName = AbilityRules.TranslateResourceString(GetEngine(), S: s_oozeText);
-        SpellCombatInfo spellCombatInfo = CombatInfo;
-        spellCombatInfo.Attack = 0;
-        spellCombatInfo.Damage = 0;
-        spellCombatInfo.DamageTypes = DamageTypes.None;
-        spellCombatInfo.RepeatCount = 0;
-        spellCombatInfo.Range = 8;
-
-        CombatInfo = spellCombatInfo;
+        CombatInfo = CombatInfo with
+        {
+            Attack = 0,
+            Damage = 0,
+            DamageTypes = DamageTypes.None,
+            RepeatCount = 0,
+            Range = 8
+        };
     }
 
     // CombatSpells.pas:1635
-    public override void GetCombatDamageValues(CombatObject source, CombatObject target, ref AbilityDamageValues values)
+    public override AbilityDamageValues GetCombatDamageValues(CombatObject source, CombatObject target)
     {
         _ = target.GetProtectionTypes();
         _ = target.GetImmunityTypes();
-        values.DamageTypes = CombatInfo.DamageTypes;
         int resistance = target.GetResistance();
         float hitRoleProbability = HitChance.HitRoleProbability(CombatInfo.Attack - resistance);
-        values.SourceDamage = Round((double)hitRoleProbability * 200);
-        values.SourceCost = 200;
-        values.TargetDamage = 0;
-        values.TargetCost = 0;
+        return new AbilityDamageValues(
+            SourceDamage: Round((double)hitRoleProbability * 200),
+            SourceCost: 200,
+            TargetDamage: 0,
+            TargetCost: 0,
+            DamageTypes: CombatInfo.DamageTypes);
     }
 
     private static readonly string s_oozeText = "Ooze";

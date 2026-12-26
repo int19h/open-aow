@@ -343,8 +343,7 @@ internal sealed class SpellSweepPlayerInput : IPlayerInput
     // A unit comes ahead of a wall. Tremors and Terror have no range limit, and the first object is often a wall.
     private static CombatObject? FindTarget(Battle battle, CombatUnit source, Spell spell)
     {
-        SpellCombatInfo info = default;
-        spell.GetCombatInfo(source: source.Troop, info: ref info);
+        SpellCombatInfo info = spell.GetCombatInfo(source: source.Troop);
         bool wantsCorpse = spell is AnimateDead or RecallSpirit;
         CombatObject? fallback = null;
         for (int i = 0; i < battle.CombatData.GetCount(); i++)

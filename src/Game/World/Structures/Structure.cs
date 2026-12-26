@@ -249,9 +249,7 @@ public partial class Structure(CustomNode? owner) : FixedImageLibraryTerrainMapO
     {
         if (Resource.TerrainList.Terrain[visit.HexNumber].Value is not null)
         {
-            AITargetData data = query.Data;
-            UpdateAITarget(query.Info, ref data);
-            query.Data = data;
+            query.Data = UpdateAITarget(query.Info, query.Data);
             if (query.Data.Priority < 0)
             {
                 return true;
@@ -821,9 +819,8 @@ public partial class Structure(CustomNode? owner) : FixedImageLibraryTerrainMapO
     public virtual bool ExecuteAI(PlayerId? player, int phase) => false;
 
     // Structur.PAS:1049
-    public virtual void UpdateAITarget(in AITargetInfo info, ref AITargetData data)
-    {
-    }
+    // The target data so far come in. A structure returns them with its own priority and cost, or as they came.
+    public virtual AITargetData UpdateAITarget(in AITargetInfo info, AITargetData data) => data;
 
     // Structur.PAS:1125
     public virtual void Update()

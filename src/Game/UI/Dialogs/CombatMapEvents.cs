@@ -303,9 +303,8 @@ public sealed partial class CombatMapEvents(UIContext ui) : UIModule(ui)
                     window.CombatUnitPanel.Visible = false;
                     window.CombatAbilityPanel.Visible = true;
                     window.TargetSelectPanel.Visible = false;
-                    SpellCombatInfo info = default;
                     GamePack gamePack = window.UI.Engine.GamePack;
-                    gamePack.SpellControl[selectedSpell].GetCombatInfo(window.UI.General.CombatUnit.Unit.Troop, ref info);
+                    SpellCombatInfo info = gamePack.SpellControl[selectedSpell].GetCombatInfo(window.UI.General.CombatUnit.Unit.Troop);
                     Spell? spell = gamePack.SpellControl[selectedSpell];
                     window.AbilityNameLabel.Text = spell.SpellName;
                     window.AbilityAttackLabel.Text = info.Attack > 0 ? ((int)info.Attack).ToString(CultureInfo.InvariantCulture) : "-";
@@ -371,9 +370,8 @@ public sealed partial class CombatMapEvents(UIContext ui) : UIModule(ui)
                     window.CombatUnitPanel.Visible = false;
                     window.CombatAbilityPanel.Visible = true;
                     window.TargetSelectPanel.Visible = false;
-                    AbilityCombatInfo abilityCombatInfo = default;
                     GamePack engineGamePack = window.UI.Engine.GamePack;
-                    engineGamePack.AbilityControl[AbilityId.FromInt32(window.UI.General.CombatUnit.SelectedAbility)].GetCombatInfo(window.UI.General.CombatUnit.Unit.Troop, info: ref abilityCombatInfo);
+                    AbilityCombatInfo abilityCombatInfo = engineGamePack.AbilityControl[AbilityId.FromInt32(window.UI.General.CombatUnit.SelectedAbility)].GetCombatInfo(window.UI.General.CombatUnit.Unit.Troop, info: default);
                     string name = engineGamePack.AbilityControl[AbilityId.FromInt32(window.UI.General.CombatUnit.SelectedAbility)].GetName(window.UI.General.CombatUnit.Unit.Troop);
                     window.AbilityNameLabel.Text = name;
                     window.AbilityAttackLabel.Text = abilityCombatInfo.Attack > 0 ? ((int)abilityCombatInfo.Attack).ToString(CultureInfo.InvariantCulture) : "-";

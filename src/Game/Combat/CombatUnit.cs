@@ -96,7 +96,7 @@ public class CombatUnit : CombatObject
                 ability = abilities.GetAbility(i);
                 if (troop.GetAbilityEnabled(ability.AbilityId))
                 {
-                    ability.TacticalBattleGetDamageValues(this, defender: target, damageValues: ref values);
+                    values = ability.TacticalBattleGetDamageValues(this, defender: target, damageValues: values);
                     if (values.SourceDamage > 0)
                     {
                         abilityValue = values.SourceDamage * values.SourceDamage / (values.TargetDamage + values.SourceDamage);
@@ -121,7 +121,7 @@ public class CombatUnit : CombatObject
             if (troop.GetAbilityEnabled(AbilityId.SpellCasting))
             {
                 ability = GetEngine().GamePack.AbilityControl[AbilityId.SpellCasting];
-                ability.TacticalBattleGetDamageValues(this, defender: target, damageValues: ref values);
+                values = ability.TacticalBattleGetDamageValues(this, defender: target, damageValues: values);
                 if (values.SourceDamage > 0)
                 {
                     abilityValue = values.SourceDamage * values.SourceDamage / (values.TargetDamage + values.SourceDamage);

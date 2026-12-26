@@ -176,8 +176,7 @@ public sealed class DoubledManaTests(ITestOutputHelper output)
 
                     Array.Clear(global.DoubleSphereManaCount);
                     global.IncrementDoubleSphereManaCount(spell.MagicSphere);
-                    SpellCombatInfo info = default;
-                    spell.GetCombatInfo(source.Troop, ref info);
+                    SpellCombatInfo info = spell.GetCombatInfo(source.Troop);
                     using CombatAction? action = spell.CreateCombatAction(source, target: info.TargetTypes.Contains(CombatTargetTypes.Enemy) ? enemy : friend, chargeMana: true);
                     object? price = (action?.GetType().GetProperty("ManaCost") ?? action?.GetType().GetProperty("Mana"))?.GetValue(action);
                     if (price is not int mana)

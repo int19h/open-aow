@@ -198,7 +198,7 @@ public sealed partial class FactionSelectionWindow(UIContext ui) : UIModule(ui)
 
             Rect r = new(FactionPanel.AbsoluteLeft, FactionPanel.AbsoluteTop, FactionPanel.AbsoluteLeft + FactionPanel.WinWidth, FactionPanel.AbsoluteTop + FactionPanel.WinHeight);
 
-            UI.TitleWindow.MainWindow.AddBlitRectangle(ref r, sender: null);
+            _ = UI.TitleWindow.MainWindow.AddBlitRectangle(r, sender: null);
         }
     }
 

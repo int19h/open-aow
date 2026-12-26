@@ -14,15 +14,15 @@ public class Swarm : CombatSpell
     public Swarm(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, spellId: SpellId.Swarm)
     {
         SpellName = AbilityRules.TranslateResourceString(GetEngine(), S: s_swarmText);
-        SpellCombatInfo spellCombatInfo = CombatInfo;
-        spellCombatInfo.Attack = 6;
-        spellCombatInfo.Damage = 2;
-        spellCombatInfo.DamageTypes = DamageTypes.Fire;
-        spellCombatInfo.RepeatCount = 1;
-        spellCombatInfo.Range = 12;
-        spellCombatInfo.Radius = 5;
-
-        CombatInfo = spellCombatInfo;
+        CombatInfo = CombatInfo with
+        {
+            Attack = 6,
+            Damage = 2,
+            DamageTypes = DamageTypes.Fire,
+            RepeatCount = 1,
+            Range = 12,
+            Radius = 5
+        };
     }
 
     private static readonly string s_swarmText = "Swarm";

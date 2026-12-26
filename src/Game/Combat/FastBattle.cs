@@ -167,7 +167,6 @@ public sealed class FastBattle(CustomNode? owner) : Battle(owner)
     private bool AttackerReachesBehindWall()
     {
         AbilityTypeList abilities = GetEngine().GamePack.AbilityControl.AbilitiesByType[(int)AbilityType.Combat];
-        AbilityDamageValues values = default;
         foreach (CombatObject source in Sides[(int)CombatSideIndex.Attacker])
         {
             // A locked unit takes no command in the round (ExecuteCombatRound).
@@ -189,8 +188,7 @@ public sealed class FastBattle(CustomNode? owner) : Battle(owner)
                     Ability ability = abilities.GetAbility(i);
                     if (source.GetAbilityEnabled(ability.AbilityId))
                     {
-                        values = default;
-                        ability.FastBattleGetDamageValues(source, defender: target, wallSituation: situation, damageValues: ref values);
+                        AbilityDamageValues values = ability.FastBattleGetDamageValues(source, defender: target, wallSituation: situation, damageValues: default);
                         if (values.SourceDamage > 0)
                         {
                             return true;
@@ -227,7 +225,6 @@ public sealed class FastBattle(CustomNode? owner) : Battle(owner)
 
         PlayerMagicControl magic = strategicMap.Players.GetPlayers(troop.Player).MagicControl;
         SpellControl spells = GetEngine().GamePack.SpellControl;
-        AbilityDamageValues values = default;
         string reason = "";
         if (magic.GetCheatEnabled())
         {
@@ -236,8 +233,7 @@ public sealed class FastBattle(CustomNode? owner) : Battle(owner)
                 Spell? spell = spellRow.Entry;
                 if (spell is not null && spell.SpellControlTypes.Contains(SpellControlTypes.Combat))
                 {
-                    values = default;
-                    spell.FastBattleGetDamageValues(source, target: target, wallSituation: situation, ref values);
+                    AbilityDamageValues values = spell.FastBattleGetDamageValues(source, target: target, wallSituation: situation, values: default);
                     if (values.SourceDamage > 0)
                     {
                         return true;
@@ -253,8 +249,7 @@ public sealed class FastBattle(CustomNode? owner) : Battle(owner)
                 if (spell is not null && spell.SpellControlTypes.Contains(SpellControlTypes.Combat)
                     && troop.CanCastSpellInstantly(spell.SpellId, mana: spell.GetCastingManaWithOriginalSlip(), ref reason))
                 {
-                    values = default;
-                    spell.FastBattleGetDamageValues(source, target: target, wallSituation: situation, ref values);
+                    AbilityDamageValues values = spell.FastBattleGetDamageValues(source, target: target, wallSituation: situation, values: default);
                     if (values.SourceDamage > 0)
                     {
                         return true;

@@ -609,18 +609,13 @@ public sealed partial class HtmlMemo : BaseWindow
                 ? new Rect(WinLeft, WinTop, WinLeft + WinWidth - 1, WinTop + WinHeight - 1)
                 : new Rect(OwnerComponent.WindowRelativeLeft + WinLeft, OwnerComponent.WindowRelativeTop + WinTop, OwnerComponent.WindowRelativeLeft + WinLeft + WinWidth - 1, OwnerComponent.WindowRelativeTop + WinTop + WinHeight - 1);
 
-            OwnerComponent.AddDrawRectangle(ref r, sender: this);
+            _ = OwnerComponent.AddDrawRectangle(r, sender: this);
         }
     }
 
     // AoWHTMLMemo.pas:122
-    public override void InvalidateRectangle(int index, ref Rect rectangle, UIComponent? sender)
-    {
-        if (Valid && Visible)
-        {
-            AddDrawRectangle(ref rectangle, sender);
-        }
-    }
+    public override Rect InvalidateRectangle(int index, Rect rectangle, UIComponent? sender)
+        => Valid && Visible ? AddDrawRectangle(rectangle, sender) : rectangle;
 
     // AoWHTMLMemo.pas:128
     public override void SetOwner(UIComponent? value)

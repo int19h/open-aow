@@ -15,14 +15,14 @@ public class AnimateDead : CombatSpell
     public AnimateDead(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, spellId: SpellId.AnimateDead)
     {
         SpellName = AbilityRules.TranslateResourceString(GetEngine(), S: s_animateDeadText);
-        SpellCombatInfo spellCombatInfo = CombatInfo;
-        spellCombatInfo.Attack = 0;
-        spellCombatInfo.Damage = 0;
-        spellCombatInfo.DamageTypes = DamageTypes.None;
-        spellCombatInfo.RepeatCount = 1;
-        spellCombatInfo.Range = SpellCombatInfo.UnlimitedRange;
-
-        CombatInfo = spellCombatInfo;
+        CombatInfo = CombatInfo with
+        {
+            Attack = 0,
+            Damage = 0,
+            DamageTypes = DamageTypes.None,
+            RepeatCount = 1,
+            Range = SpellCombatInfo.UnlimitedRange
+        };
     }
 
     // CombatSpells.pas:2079
@@ -44,21 +44,20 @@ public class AnimateDead : CombatSpell
     }
 
     // CombatSpells.pas:2061
-    public override void FastBattleGetDamageValues(CombatObject source, CombatObject target, WallSituation wallSituation, ref AbilityDamageValues values)
+    public override AbilityDamageValues FastBattleGetDamageValues(CombatObject source, CombatObject target, WallSituation wallSituation, AbilityDamageValues values)
     {
         if (target.Status.Contains(CombatObjectStatuses.Destroyed))
         {
             // { Original leaves the other damage-value fields unchanged on success. }
-            values.SourceDamage = 200;
-            values.DamageTypes = DamageTypes.None;
+            return values with
+            {
+                SourceDamage = 200,
+                DamageTypes = DamageTypes.None
+            };
         }
         else
         {
-            values.SourceDamage = 0;
-            values.SourceCost = 0;
-            values.TargetDamage = 0;
-            values.TargetCost = 0;
-            values.DamageTypes = DamageTypes.None;
+            return default;
         }
     }
 

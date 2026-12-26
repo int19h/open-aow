@@ -456,16 +456,16 @@ public partial class UIComponent(Rtl.Component? owner) : Rtl.Component(owner)
     }
 
     // AoWComp.pas:576
-    public virtual void InvalidateRectangle(int index, ref Rect rectangle, UIComponent? sender)
-    {
-    }
+    // The three rectangle methods return the rectangle as the lists cut it. A walk over several windows goes on
+    // with the cut rectangle.
+    public virtual Rect InvalidateRectangle(int index, Rect rectangle, UIComponent? sender) => rectangle;
 
     // AoWComp.pas:314
     // { AddBltRect adds ARect to the rectangles to blit, clipped against the rectangles already in the
     //   list so that no two overlap: the parts of ARect that another rectangle covers are cut off (a
     //   cut that leaves two pieces adds one of them as a new rectangle), and an old rectangle that ARect
     //   covers on one side is trimmed or emptied. }
-    public virtual void AddBlitRectangle(ref Rect rectangle, UIComponent? sender)
+    public virtual Rect AddBlitRectangle(Rect rectangle, UIComponent? sender)
     {
         if (Valid && _visible)
         {
@@ -682,11 +682,13 @@ public partial class UIComponent(Rtl.Component? owner) : Rtl.Component(owner)
                 BlitCount += 1;
             }
         }
+
+        return rectangle;
     }
 
     // AoWComp.pas:445
     // { AddDrawRect: the same for the rectangles to redraw; the rectangle added last records Sender }
-    public virtual void AddDrawRectangle(ref Rect rectangle, UIComponent? sender)
+    public virtual Rect AddDrawRectangle(Rect rectangle, UIComponent? sender)
     {
         if (Valid && _visible)
         {
@@ -904,6 +906,8 @@ public partial class UIComponent(Rtl.Component? owner) : Rtl.Component(owner)
                 DrawCount += 1;
             }
         }
+
+        return rectangle;
     }
 
     // AoWComp.pas:262

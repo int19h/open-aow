@@ -18,15 +18,15 @@ public class MindDecay : CombatSpell
     public MindDecay(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, spellId: SpellId.MindDecay)
     {
         SpellName = AbilityRules.TranslateResourceString(GetEngine(), S: s_mindDecayText);
-        SpellCombatInfo spellCombatInfo = CombatInfo;
-        spellCombatInfo.Attack = 5;
-        spellCombatInfo.Damage = 0;
-        spellCombatInfo.DamageTypes = DamageTypes.NonSpecific;
-        spellCombatInfo.RepeatCount = 1;
-        spellCombatInfo.Range = 12;
-        spellCombatInfo.Radius = 3;
-
-        CombatInfo = spellCombatInfo;
+        CombatInfo = CombatInfo with
+        {
+            Attack = 5,
+            Damage = 0,
+            DamageTypes = DamageTypes.NonSpecific,
+            RepeatCount = 1,
+            Range = 12,
+            Radius = 3
+        };
     }
 
     // CombatSpells.pas:1207

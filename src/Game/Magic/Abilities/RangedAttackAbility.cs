@@ -85,7 +85,7 @@ public class RangedAttackAbility : AdjustableAbility
             CombatObject target = commands.TargetSide.GetObjects(i);
             if (target.GetEnabled() && FastBattleValidRoundDistance(commands.Source, target))
             {
-                FastBattleGetDamageValues(wallSituation: commands.Source.Combat.GetWallSituation(commands.Source, target), attacker: commands.Source, defender: target, damageValues: ref values);
+                values = FastBattleGetDamageValues(wallSituation: commands.Source.Combat.GetWallSituation(commands.Source, target), attacker: commands.Source, defender: target, damageValues: values);
                 if (values.SourceDamage != 0)
                 {
                     FastBattleCommand command = new(AbilityId)
@@ -141,7 +141,7 @@ public class RangedAttackAbility : AdjustableAbility
 
     // AoWAb.PAS:4717
     // Original leaves both cost fields untouched.
-    public override void GetDamageValues(Troop attacker, Troop defender, WallSituation wallSituation, ref AbilityDamageValues damageValues)
+    public override AbilityDamageValues GetDamageValues(Troop attacker, Troop defender, WallSituation wallSituation, AbilityDamageValues damageValues)
     {
         int defense = defender.GetDefense();
         if (wallSituation == WallSituation.Target)
@@ -158,23 +158,25 @@ public class RangedAttackAbility : AdjustableAbility
         int damage = AbilityRules.StatisticsToLimitedDamageValue(GetAttackRangedAttack(attacker), damage: damageRangedAttack, damageTypes: damageTypesRangedAttack, maximum: hitPoints, defense, resistance, immunityTypes, protectionTypes);
         int repeats = GetAttackRepeatRangedAttack(attacker);
         damage *= repeats;
-        damageValues.SourceDamage = damage;
-        damageValues.TargetDamage = 0;
-        DamageTypes damageTypesRangedAttack2 = GetDamageTypesRangedAttack(attacker);
-        damageValues.DamageTypes = damageTypesRangedAttack2;
+        return damageValues with
+        {
+            SourceDamage = damage,
+            TargetDamage = 0,
+            DamageTypes = GetDamageTypesRangedAttack(attacker)
+        };
     }
 
     // AoWAb.PAS:4703
-    public override void GetOffensiveStrength(AbilityOwner? owner, ref int strength, ref DamageTypes types)
+    public override OffensiveStrength GetOffensiveStrength(AbilityOwner? owner, OffensiveStrength strength)
     {
         int attackRepeatRangedAttack = GetAttackRepeatRangedAttack(owner);
         int damageRangedAttack = GetDamageRangedAttack(owner);
-        strength = AbilityRules.LimitedDamage(GetAttackRangedAttack(owner), defense: damageRangedAttack, damage: attackRepeatRangedAttack);
-        types = GetDamageTypesRangedAttack(owner);
+        int damage = AbilityRules.LimitedDamage(GetAttackRangedAttack(owner), defense: damageRangedAttack, damage: attackRepeatRangedAttack);
+        return new OffensiveStrength(damage, DamageTypes: GetDamageTypesRangedAttack(owner));
     }
 
     // AoWAb.PAS:4732
-    public override void FastBattleGetDamageValues(CombatObject attacker, CombatObject defender, WallSituation wallSituation, ref AbilityDamageValues damageValues)
+    public override AbilityDamageValues FastBattleGetDamageValues(CombatObject attacker, CombatObject defender, WallSituation wallSituation, AbilityDamageValues damageValues)
     {
         CombatRange range = GetRangeRangedAttack(attacker.AbilityOwner);
         if (wallSituation == WallSituation.None || range is CombatRange.Medium or CombatRange.Long || attacker.GetAbilityEnabled(AbilityId.Flying))
@@ -189,44 +191,34 @@ public class RangedAttackAbility : AdjustableAbility
                 defense += 2;
             }
 
-            DamageTypes damageTypesRangedAttack = GetDamageTypesRangedAttack(attacker.AbilityOwner);
-            damageValues.DamageTypes = damageTypesRangedAttack;
             int hitPoints = defender.HitPoints;
             int resistance = defender.GetResistance();
             int damageValue = AbilityRules.StatisticsToLimitedDamageValue(GetAttackRangedAttack(attacker.AbilityOwner), damage, damageTypes, maximum: hitPoints, defense, resistance, immunityTypes, protectionTypes);
             int repeats = GetAttackRepeatRangedAttack(attacker.AbilityOwner);
-            damageValue *= repeats;
-            damageValues.SourceDamage = damageValue;
             // { Original swaps protection and immunity for maximum damage. }
-            damageValue = AbilityRules.StatisticsToMaxDamage(damage, damageTypes, immunityTypes: protectionTypes, protectionTypes: immunityTypes);
-            repeats = GetAttackRepeatRangedAttack(attacker.AbilityOwner);
-            damageValue *= repeats;
-            damageValues.SourceCost = damageValue;
-            damageValues.TargetDamage = 0;
-            damageValues.TargetCost = 0;
+            int maximumDamage = AbilityRules.StatisticsToMaxDamage(damage, damageTypes, immunityTypes: protectionTypes, protectionTypes: immunityTypes);
+            return new AbilityDamageValues(
+                SourceDamage: damageValue * repeats,
+                SourceCost: maximumDamage * repeats,
+                TargetDamage: 0,
+                TargetCost: 0,
+                DamageTypes: damageTypes);
         }
         else
         {
-            damageValues.SourceDamage = 0;
-            damageValues.SourceCost = 0;
-            damageValues.TargetDamage = 0;
-            damageValues.TargetCost = 0;
-            damageValues.DamageTypes = DamageTypes.None;
+            return default;
         }
     }
 
     // AoWAb.PAS:4769
-    public override void GetCombatInfo(AbilityOwner? owner, ref AbilityCombatInfo info)
+    public override AbilityCombatInfo GetCombatInfo(AbilityOwner? owner, AbilityCombatInfo info)
     {
-        int attackRangedAttack = GetAttackRangedAttack(owner);
-        info.Attack = (sbyte)attackRangedAttack;
-        int damageRangedAttack = GetDamageRangedAttack(owner);
-        info.Damage = (sbyte)damageRangedAttack;
-        DamageTypes damageTypesRangedAttack = GetDamageTypesRangedAttack(owner);
-        info.DamageTypes = damageTypesRangedAttack;
-        int attackRepeatRangedAttack = GetAttackRepeatRangedAttack(owner);
-        info.RepeatCount = (sbyte)attackRepeatRangedAttack;
-        info.TargetTypes = CombatTargetTypes.Enemy;
+        return new AbilityCombatInfo(
+            TargetTypes: CombatTargetTypes.Enemy,
+            Attack: (sbyte)GetAttackRangedAttack(owner),
+            Damage: (sbyte)GetDamageRangedAttack(owner),
+            DamageTypes: GetDamageTypesRangedAttack(owner),
+            RepeatCount: (sbyte)GetAttackRepeatRangedAttack(owner));
     }
 
     // AoWAb.PAS:4661

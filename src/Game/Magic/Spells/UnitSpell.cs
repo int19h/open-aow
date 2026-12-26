@@ -182,12 +182,8 @@ public class UnitSpell : Spell
     }
 
     // Spells.PAS:1218
-    public override void GetCombatInfo(Troop? source, ref SpellCombatInfo info)
-    {
-        base.GetCombatInfo(source, ref info);
-        info.TargetTypes = CombatTargetTypes.Friend;
-        info.Range = SpellCombatInfo.UnlimitedRange;
-    }
+    public override SpellCombatInfo GetCombatInfo(Troop? source)
+        => base.GetCombatInfo(source) with { TargetTypes = CombatTargetTypes.Friend, Range = SpellCombatInfo.UnlimitedRange };
 
     // Spells.PAS:1226
     public virtual bool ValidTargetUnit(Troop source, Troop target) => true;

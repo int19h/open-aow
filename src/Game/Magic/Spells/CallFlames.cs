@@ -14,15 +14,15 @@ public class CallFlames : CombatSpell
     public CallFlames(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, spellId: SpellId.CallFlames)
     {
         SpellName = AbilityRules.TranslateResourceString(GetEngine(), S: GameText.CallFlamesText);
-        SpellCombatInfo spellCombatInfo = CombatInfo;
-        spellCombatInfo.Attack = 9;
-        spellCombatInfo.Damage = 3;
-        spellCombatInfo.DamageTypes = DamageTypes.Fire;
-        spellCombatInfo.RepeatCount = 1;
-        spellCombatInfo.Range = 8;
-        spellCombatInfo.Radius = 1;
-
-        CombatInfo = spellCombatInfo;
+        CombatInfo = CombatInfo with
+        {
+            Attack = 9,
+            Damage = 3,
+            DamageTypes = DamageTypes.Fire,
+            RepeatCount = 1,
+            Range = 8,
+            Radius = 1
+        };
     }
 
     public override StrikeTargets StrikeReach => StrikeTargets.Units | StrikeTargets.WoodenWalls | StrikeTargets.Structures | StrikeTargets.Terrain;

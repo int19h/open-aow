@@ -38,7 +38,7 @@ public class StrikeAbility : AdjustableAbility
             CombatObject target = commands.TargetSide.GetObjects(i);
             if (target.GetEnabled() && FastBattleValidRoundDistance(commands.Source, target) && CanExecuteMelee(commands.Source, target))
             {
-                FastBattleGetDamageValues(commands.Source, defender: target, wallSituation: WallSituation.None, damageValues: ref values);
+                values = FastBattleGetDamageValues(commands.Source, defender: target, wallSituation: WallSituation.None, damageValues: values);
                 if (values.SourceDamage != 0)
                 {
                     FastBattleCommand command = new(AbilityId)
@@ -128,31 +128,33 @@ public class StrikeAbility : AdjustableAbility
     }
 
     // AoWAb.PAS:1308
-    public override void GetDamageValues(Troop attacker, Troop defender, WallSituation wallSituation, ref AbilityDamageValues damageValues)
+    public override AbilityDamageValues GetDamageValues(Troop attacker, Troop defender, WallSituation wallSituation, AbilityDamageValues damageValues)
     {
         if (wallSituation == WallSituation.None && (!defender.GetAbilityEnabled(AbilityId.Flying) || attacker.GetAbilityEnabled(AbilityId.Flying)))
         {
             MeleeRound.CalculateUnit(attacker, defender);
-            int attackerDamageValue = MeleeRound.GetAttackerDamageValue();
-            damageValues.SourceDamage = attackerDamageValue;
-            damageValues.SourceCost = 0;
-            int defenderDamageValue = MeleeRound.GetDefenderDamageValue();
-            damageValues.TargetDamage = defenderDamageValue;
-            damageValues.TargetCost = 0;
             DamageTypes immunityTypes = defender.GetImmunityTypes();
-            damageValues.DamageTypes = MeleeRound.AttackerDamageTypes & ~immunityTypes;
+            return new AbilityDamageValues(
+                SourceDamage: MeleeRound.GetAttackerDamageValue(),
+                SourceCost: 0,
+                TargetDamage: MeleeRound.GetDefenderDamageValue(),
+                TargetCost: 0,
+                DamageTypes: MeleeRound.AttackerDamageTypes & ~immunityTypes);
         }
         else
         {
             // { Original leaves the cost fields untouched on this path. }
-            damageValues.SourceDamage = 0;
-            damageValues.TargetDamage = 0;
-            damageValues.DamageTypes = DamageTypes.None;
+            return damageValues with
+            {
+                SourceDamage = 0,
+                TargetDamage = 0,
+                DamageTypes = DamageTypes.None
+            };
         }
     }
 
     // AoWAb.PAS:1274
-    public override void GetOffensiveStrength(AbilityOwner? owner, ref int strength, ref DamageTypes types)
+    public override OffensiveStrength GetOffensiveStrength(AbilityOwner? owner, OffensiveStrength strength)
     {
         if (owner is Troop troop)
         {
@@ -164,62 +166,53 @@ public class StrikeAbility : AdjustableAbility
                 repeats += 1;
             }
 
-            strength = AbilityRules.LimitedDamage(attack, defense: damage, damage: repeats);
-            types = GetDamageTypes(owner);
+            return new OffensiveStrength(AbilityRules.LimitedDamage(attack, defense: damage, damage: repeats), DamageTypes: GetDamageTypes(owner));
         }
         else
         {
-            strength = 0;
-            types = DamageTypes.None;
+            return default;
         }
     }
 
     // AoWAb.PAS:1328
-    public override void FastBattleGetDamageValues(CombatObject attacker, CombatObject defender, WallSituation wallSituation, ref AbilityDamageValues damageValues)
+    public override AbilityDamageValues FastBattleGetDamageValues(CombatObject attacker, CombatObject defender, WallSituation wallSituation, AbilityDamageValues damageValues)
     {
         if (wallSituation == WallSituation.None && (!defender.GetAbilityEnabled(AbilityId.Flying) || attacker.GetAbilityEnabled(AbilityId.Flying)))
         {
             MeleeRound.Calculate(attacker, defender);
-            int attackerDamageValue = MeleeRound.GetAttackerDamageValue();
-            damageValues.SourceDamage = attackerDamageValue;
-            damageValues.SourceCost = 0;
-            int defenderDamageValue = MeleeRound.GetDefenderDamageValue();
-            damageValues.TargetDamage = defenderDamageValue;
-            damageValues.TargetCost = 0;
             DamageTypes immunityTypes = defender.GetImmunityTypes();
-            damageValues.DamageTypes = MeleeRound.AttackerDamageTypes & ~immunityTypes;
+            return new AbilityDamageValues(
+                SourceDamage: MeleeRound.GetAttackerDamageValue(),
+                SourceCost: 0,
+                TargetDamage: MeleeRound.GetDefenderDamageValue(),
+                TargetCost: 0,
+                DamageTypes: MeleeRound.AttackerDamageTypes & ~immunityTypes);
         }
         else
         {
-            damageValues.SourceDamage = 0;
-            damageValues.SourceCost = 0;
-            damageValues.TargetDamage = 0;
-            damageValues.TargetCost = 0;
-            damageValues.DamageTypes = DamageTypes.None;
+            return default;
         }
     }
 
     // AoWAb.PAS:1378
-    public override void GetCombatInfo(AbilityOwner? owner, ref AbilityCombatInfo info)
+    // The target types stay what the caller passed in.
+    public override AbilityCombatInfo GetCombatInfo(AbilityOwner? owner, AbilityCombatInfo info)
     {
-        if (owner is Troop troop)
-        {
-            int attack = troop.GetAttack();
-            info.Attack = (sbyte)attack;
-            int damage = troop.GetDamage();
-            info.Damage = (sbyte)damage;
-
-            DamageTypes damageTypes = GetDamageTypes(owner);
-            info.DamageTypes = damageTypes;
-            info.RepeatCount = 2;
-        }
-        else
-        {
-            info.Attack = AbilityCombatInfo.None;
-            info.Damage = AbilityCombatInfo.None;
-            info.DamageTypes = DamageTypes.Physical;
-            info.RepeatCount = 2;
-        }
+        return owner is Troop troop
+            ? info with
+            {
+                Attack = (sbyte)troop.GetAttack(),
+                Damage = (sbyte)troop.GetDamage(),
+                DamageTypes = GetDamageTypes(owner),
+                RepeatCount = 2
+            }
+            : info with
+            {
+                Attack = AbilityCombatInfo.None,
+                Damage = AbilityCombatInfo.None,
+                DamageTypes = DamageTypes.Physical,
+                RepeatCount = 2
+            };
     }
 
     // AoWAb.PAS:1248

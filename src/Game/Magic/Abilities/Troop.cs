@@ -1796,7 +1796,7 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
             Ability ability = abilities.GetAbility(i);
             if (GetAbilityEnabled(ability.AbilityId))
             {
-                ability.GetDamageValues(this, defender: target, wallSituation: (WallSituation)mode, damageValues: ref info);
+                info = ability.GetDamageValues(this, defender: target, wallSituation: (WallSituation)mode, damageValues: info);
                 if (info.SourceDamage > 0)
                 {
                     int value = info.SourceDamage * info.SourceDamage / (info.TargetDamage + info.SourceDamage);
@@ -2857,9 +2857,7 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
                 continue;
             }
 
-            int strength = 0;
-            DamageTypes types = default;
-            ability.GetOffensiveStrength(this, ref strength, ref types);
+            (int strength, DamageTypes types) = ability.GetOffensiveStrength(this, strength: default);
             if (strength > 255)
             {
                 strength = 255;

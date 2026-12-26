@@ -274,17 +274,10 @@ public class Spell(SpellId spellId, CustomNode? owner) : EngineObject(owner), IS
     public virtual int GetCombatDamageValue(CombatObject source, CombatObject target) => 0;
 
     // Spells.PAS:182
-    public virtual void GetCombatDamageValues(CombatObject source, CombatObject target, ref AbilityDamageValues values)
-    {
-        values.SourceDamage = 0;
-        values.SourceCost = 0;
-        values.TargetDamage = 0;
-        values.TargetCost = 0;
-        values.DamageTypes = DamageTypes.None;
-    }
+    public virtual AbilityDamageValues GetCombatDamageValues(CombatObject source, CombatObject target) => default;
 
     // Spells.PAS:326
-    public virtual void TacticalBattleGetDamageValues(CombatObject source, CombatObject target, ref AbilityDamageValues values) => GetCombatDamageValues(source, target, ref values);
+    public virtual AbilityDamageValues TacticalBattleGetDamageValues(CombatObject source, CombatObject target) => GetCombatDamageValues(source, target);
 
     // Spells.PAS:339
     public virtual int TacticalBattleGetDamageValue(CombatObject source, CombatObject target) => GetCombatDamageValue(source, target);
@@ -298,7 +291,8 @@ public class Spell(SpellId spellId, CustomNode? owner) : EngineObject(owner), IS
     public virtual bool FastBattleExecuteCombatCommand(FastBattleUnit source, FastBattleCommand command) => false;
 
     // Spells.PAS:316
-    public virtual void FastBattleGetDamageValues(CombatObject source, CombatObject target, WallSituation wallSituation, ref AbilityDamageValues values) => values = default;
+    // The result builds on the values that come in: Animate Dead and Recall Spirits keep a part of them.
+    public virtual AbilityDamageValues FastBattleGetDamageValues(CombatObject source, CombatObject target, WallSituation wallSituation, AbilityDamageValues values) => default;
 
     // Hero.PAS:2098. The price of a cast now. A Mastery doubles the prices of the opposite sphere for every
     // player, its caster included. Every test of the price, every charge and every display takes it from here
@@ -369,16 +363,7 @@ public class Spell(SpellId spellId, CustomNode? owner) : EngineObject(owner), IS
 
     public virtual bool CanActivateCombat(Troop source, ref string reason) => GetEngine().StrategicMap.Combat is not null;
 
-    public virtual void GetCombatInfo(Troop? source, ref SpellCombatInfo info)
-    {
-        info.Attack = 0;
-        info.Damage = 0;
-        info.DamageTypes = default;
-        info.RepeatCount = 1;
-        info.Range = 0;
-        info.Radius = 0;
-        info.TargetTypes = default;
-    }
+    public virtual SpellCombatInfo GetCombatInfo(Troop? source) => new() { RepeatCount = 1 };
 
     public virtual AICastSpellAction CreateCastSpellAction()
     {

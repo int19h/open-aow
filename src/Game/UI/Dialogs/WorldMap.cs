@@ -1109,7 +1109,7 @@ public sealed partial class WorldMap(UIContext ui) : UIModule(ui)
         if (BookStartButton.Visible != _bookStartVisible)
         {
             Rect r = new(Book.WinLeft + BookStartButton.WinLeft, Book.WinTop + BookStartButton.WinTop, Book.WinLeft + BookStartButton.WinLeft + BookStartButton.WinWidth, Book.WinTop + BookStartButton.WinTop + BookStartButton.WinHeight);
-            UI.General.Manager.AddDrawRectangle(ref r, sender: Book);
+            _ = UI.General.Manager.AddDrawRectangle(r, sender: Book);
             _bookStartVisible = BookStartButton.Visible;
         }
     }

@@ -70,7 +70,7 @@ public class BaseWindow(Component? owner) : WindowControl(owner)
     }
 
     // AoWBaseWin.pas:56
-    public override void InvalidateRectangle(int index, ref Rect rectangle, UIComponent? sender)
+    public override Rect InvalidateRectangle(int index, Rect rectangle, UIComponent? sender)
     {
         if (index > -1 && Valid && Visible)
         {
@@ -82,7 +82,7 @@ public class BaseWindow(Component? owner) : WindowControl(owner)
                 {
                     if (c is BaseWindow)
                     {
-                        c.InvalidateRectangle(0, ref rectangle, sender: this);
+                        rectangle = c.InvalidateRectangle(0, rectangle, sender: this);
                     }
                     else
                     {
@@ -94,19 +94,16 @@ public class BaseWindow(Component? owner) : WindowControl(owner)
             if (OwnerComponent != sender && OwnerComponent is BaseWindow)
             {
                 int indexOf = OwnerComponent.Children.IndexOf(this);
-                OwnerComponent.InvalidateRectangle(indexOf + 1, ref rectangle, sender: this);
+                rectangle = OwnerComponent.InvalidateRectangle(indexOf + 1, rectangle, sender: this);
             }
         }
+
+        return rectangle;
     }
 
     // AoWBaseWin.pas:50
-    public override void AddBlitRectangle(ref Rect rectangle, UIComponent? sender)
-    {
-        if (DoubleBuffered && SurfaceValid)
-        {
-            base.AddBlitRectangle(ref rectangle, sender);
-        }
-    }
+    public override Rect AddBlitRectangle(Rect rectangle, UIComponent? sender)
+        => DoubleBuffered && SurfaceValid ? base.AddBlitRectangle(rectangle, sender) : rectangle;
 
     // AoWBaseWin.pas:367
     // { SetVisible: a hidden window marks itself hidden (the window manager redraws the place it
@@ -239,9 +236,7 @@ public class BaseWindow(Component? owner) : WindowControl(owner)
                                         lockedSurface.ClipRectangle = r;
                                     }
 
-                                    Rect rectangle2 = d.Rectangle;
-                                    InvalidateRectangle(0, rectangle: ref rectangle2, sender: null);
-                                    d.Rectangle = rectangle2;
+                                    d.Rectangle = InvalidateRectangle(0, d.Rectangle, sender: null);
                                 }
                             }
                         }
@@ -288,9 +283,7 @@ public class BaseWindow(Component? owner) : WindowControl(owner)
                                     for (int j = 0, last = DrawCount - 1; j <= last; j++)
                                     {
                                         d = DrawList[j];
-                                        Rect rectangle3 = d.Rectangle;
-                                        InvalidateRectangle(i + 1, rectangle: ref rectangle3, sender: null);
-                                        d.Rectangle = rectangle3;
+                                        d.Rectangle = InvalidateRectangle(i + 1, d.Rectangle, sender: null);
                                     }
 
                                     DrawCount = 0;
@@ -299,12 +292,12 @@ public class BaseWindow(Component? owner) : WindowControl(owner)
                                         if (SurfaceValid)
                                         {
                                             r = new Rect(c.WinLeft, c.WinTop, c.WinLeft + c.WinWidth, c.WinTop + c.WinHeight);
-                                            AddBlitRectangle(ref r, sender: c);
+                                            _ = AddBlitRectangle(r, sender: c);
                                         }
 
                                         c.FirstDraw = c.IsDrawn;
                                         r = new Rect(WinLeft + c.WinLeft, WinTop + c.WinTop, WinLeft + c.WinLeft + c.WinWidth - 1, WinTop + c.WinTop + c.WinHeight - 1);
-                                        InvalidateRectangle(i + 1, rectangle: ref r, sender: c);
+                                        _ = InvalidateRectangle(i + 1, rectangle: r, sender: c);
                                     }
 
                                     c.IsDrawn = true;
@@ -344,7 +337,7 @@ public class BaseWindow(Component? owner) : WindowControl(owner)
                                         }
 
                                         r = new Rect(d.Rectangle.Left + oldLeft, d.Rectangle.Top + oldTop, d.Rectangle.Right + oldLeft, d.Rectangle.Bottom + oldTop);
-                                        WindowManager.AddBlitRectangle(ref r, sender: this);
+                                        _ = WindowManager.AddBlitRectangle(r, sender: this);
                                     }
 
                                     RaiseBlitted(surface, 0, 0);

@@ -60,15 +60,9 @@ public sealed class UncheckedOwnerCastTests
         PossessAbility ability = new(null, holder: EngineFixture.Engine);
         Item item = new(null) { Holder = EngineFixture.Engine };
         Troop troop = new(null) { Holder = EngineFixture.Engine };
-        int strength = 7;
-        DamageTypes types = DamageTypes.Fire;
-        ability.GetOffensiveStrength(item, ref strength, ref types);
-        Assert.Equal(7, strength);
-        Assert.Equal(DamageTypes.Fire, types);
-
-        ability.GetOffensiveStrength(troop, ref strength, ref types);
-        Assert.Equal(0, strength);
-        Assert.Equal(DamageTypes.NonSpecific, types);
+        OffensiveStrength strength = new(7, DamageTypes: DamageTypes.Fire);
+        Assert.Equal(strength, actual: ability.GetOffensiveStrength(item, strength));
+        Assert.Equal(new OffensiveStrength(0, DamageTypes: DamageTypes.NonSpecific), actual: ability.GetOffensiveStrength(troop, strength));
     }
 
     [Fact]

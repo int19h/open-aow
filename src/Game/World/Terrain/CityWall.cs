@@ -41,8 +41,7 @@ public class CityWall(CustomNode? owner) : CombatImageLibraryTerrain(owner), ICo
                 ? ability.StrikeReach.HasFlag(StrikeTargets.WoodenWalls)
                 : ability.StrikeReach.HasFlag(StrikeTargets.StoneWalls)))
         {
-            AbilityCombatInfo abilityInfo = default;
-            ability.GetCombatInfo(strike.Attacker.Troop, info: ref abilityInfo);
+            AbilityCombatInfo abilityInfo = ability.GetCombatInfo(strike.Attacker.Troop, info: default);
             GetEngine().Random.Seed = GetEngine().StrategicMap.Random(16_777_215);
             int defense = GetDefense();
             int executeDamageRole = AbilityRules.ExecuteDamageRole(abilityInfo.Damage, attackDefense: abilityInfo.Attack - defense, engine: GetEngine());
@@ -63,8 +62,7 @@ public class CityWall(CustomNode? owner) : CombatImageLibraryTerrain(owner), ICo
                 _playSound = !strike.SoundPlayed;
             }
 
-            SpellCombatInfo spellInfo = default;
-            spell.GetCombatInfo(strike.Attacker.Troop, info: ref spellInfo);
+            SpellCombatInfo spellInfo = spell.GetCombatInfo(strike.Attacker.Troop);
             GetEngine().Random.Seed = GetEngine().StrategicMap.Random(16_777_215);
             int defense = GetDefense();
             int executeDamageRole = AbilityRules.ExecuteDamageRole(spellInfo.Damage, attackDefense: spellInfo.Attack - defense, engine: GetEngine());
@@ -89,31 +87,22 @@ public class CityWall(CustomNode? owner) : CombatImageLibraryTerrain(owner), ICo
     }
 
     // CityWall.pas:155
-    public override void CanMoveOn(in HexSpriteMoveOnInfo info, ref HexSpriteMoveOnResult moveResult)
+    public override HexSpriteMoveOnResult CanMoveOn(in HexSpriteMoveOnInfo info, HexSpriteMoveOnResult moveResult)
     {
         if (info.HexNumber == 0)
         {
-            if (HitPoints == 0)
-            {
-                moveResult.Code = ((MoveControl)info.Sender).MovePointTable.CostOf(info.MapField.TerrainNumber, overlayIndex: 6 - MovementTables.FirstOverlay);
-            }
-            else
-            {
-                if (((CombatMoveControl)info.Sender).MoveFlags.Contains(CombatMoveModes.Wall))
-                {
-                    moveResult.Code = 25;
-                    moveResult.Done = true;
-                }
-                else
-                {
-                    moveResult.Code = ((CombatMoveControl)info.Sender).MoveFlags.Contains(CombatMoveModes.WallCrushing) && HexX == ((MoveControl)info.Sender).Destination.X && HexY == ((MoveControl)info.Sender).Destination.Y
+            int cost = HitPoints == 0
+                ? ((MoveControl)info.Sender).MovePointTable.CostOf(info.MapField.TerrainNumber, overlayIndex: 6 - MovementTables.FirstOverlay)
+                : ((CombatMoveControl)info.Sender).MoveFlags.Contains(CombatMoveModes.Wall)
+                    ? 25
+                    : ((CombatMoveControl)info.Sender).MoveFlags.Contains(CombatMoveModes.WallCrushing) && HexX == ((MoveControl)info.Sender).Destination.X && HexY == ((MoveControl)info.Sender).Destination.Y
                         ? 0
                         : StandingWallMoveCost(((CombatMoveControl)info.Sender).UnitHexSprite.Unit.Troop, table: ((MoveControl)info.Sender).MovePointTable, terrainNumber: info.MapField.TerrainNumber);
-                }
-            }
 
-            moveResult.Done = true;
+            return new HexSpriteMoveOnResult(cost, Done: true);
         }
+
+        return moveResult;
     }
 
     /// <summary>

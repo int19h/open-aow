@@ -57,35 +57,26 @@ public class CityWallDoor(CustomNode? owner) : CityWall(owner)
     }
 
     // CityWall.pas:384
-    public override void CanMoveOn(in HexSpriteMoveOnInfo info, ref HexSpriteMoveOnResult moveResult)
+    public override HexSpriteMoveOnResult CanMoveOn(in HexSpriteMoveOnInfo info, HexSpriteMoveOnResult moveResult)
     {
         if (info.HexNumber == 0)
         {
-            if (HitPoints == 0)
-            {
-                moveResult.Code = ((MoveControl)info.Sender).MovePointTable.CostOf(info.MapField.TerrainNumber, overlayIndex: 6 - MovementTables.FirstOverlay);
-            }
-            else
-            {
-                if (((CombatMoveControl)info.Sender).MoveFlags.Contains(CombatMoveModes.Wall))
-                {
-                    moveResult.Code = 25;
-                    moveResult.Done = true;
-                }
-                else
-                {
-                    moveResult.Code = ((CombatMoveControl)info.Sender).MoveFlags.Contains(CombatMoveModes.WallCrushing) && HexX == ((MoveControl)info.Sender).Destination.X && HexY == ((MoveControl)info.Sender).Destination.Y
+            int cost = HitPoints == 0
+                ? ((MoveControl)info.Sender).MovePointTable.CostOf(info.MapField.TerrainNumber, overlayIndex: 6 - MovementTables.FirstOverlay)
+                : ((CombatMoveControl)info.Sender).MoveFlags.Contains(CombatMoveModes.Wall)
+                    ? 25
+                    : ((CombatMoveControl)info.Sender).MoveFlags.Contains(CombatMoveModes.WallCrushing) && HexX == ((MoveControl)info.Sender).Destination.X && HexY == ((MoveControl)info.Sender).Destination.Y
                         ? 0
                         : ((CombatMoveControl)info.Sender).UnitHexSprite.Unit.GetAbilityEnabled(AbilityId.Flying) || ((CombatMoveControl)info.Sender).UnitHexSprite.Unit.GetAbilityEnabled(AbilityId.PassWall) || ((CombatMoveControl)info.Sender).UnitHexSprite.Unit.Side == CombatSideIndex.Defender
                             ? ((MoveControl)info.Sender).MovePointTable.CostOf(info.MapField.TerrainNumber, overlayIndex: -1 - MovementTables.FirstOverlay)
                             : ((CombatMoveControl)info.Sender).UnitHexSprite.Unit.GetAbilityEnabled(AbilityId.Floating)
                                 ? -1
                                 : ((MoveControl)info.Sender).MovePointTable.CostOf(info.MapField.TerrainNumber, overlayIndex: 8 - MovementTables.FirstOverlay);
-                }
-            }
 
-            moveResult.Done = true;
+            return new HexSpriteMoveOnResult(cost, Done: true);
         }
+
+        return moveResult;
     }
 
     // CityWall.pas:409

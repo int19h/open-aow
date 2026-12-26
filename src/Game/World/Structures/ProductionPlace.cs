@@ -208,7 +208,7 @@ public partial class ProductionPlace : PlayerStructure, IMasteryWatcher
     }
 
     // PrdPlace.pas:607
-    public override void UpdateAITarget(in AITargetInfo info, ref AITargetData data)
+    public override AITargetData UpdateAITarget(in AITargetInfo info, AITargetData data)
     {
         if (!GetRazed())
         {
@@ -220,23 +220,14 @@ public partial class ProductionPlace : PlayerStructure, IMasteryWatcher
                     {
                         if (Player == PlayerId.Independent)
                         {
-                            data.Priority = 50;
+                            data = data with { Priority = 50 };
                         }
                         else
                         {
                             if (AbilityRules.ValidAttackRelation(info.Player, info.IndependentRelation, targetPlayer: Player, targetRace: 0, engine: GetEngine()))
                             {
                                 Player? player = GetEngine().StrategicMap.Players.GetPlayers(info.Player);
-                                data.Priority = 50 + (player.Income / 2);
-                                if (data.Priority < 25)
-                                {
-                                    data.Priority = 25;
-                                }
-
-                                if (data.Priority > 75)
-                                {
-                                    data.Priority = 75;
-                                }
+                                data = data with { Priority = Math.Clamp(50 + (player.Income / 2), 25, 75) };
                             }
                         }
                     }
@@ -245,14 +236,14 @@ public partial class ProductionPlace : PlayerStructure, IMasteryWatcher
                 case AITargetMode.Produce:
                     if (info.Player == Player)
                     {
-                        data.Priority |= 0b0010;
+                        data = data with { Priority = data.Priority | 0b0010 };
                     }
 
                     break;
                 case AITargetMode.Defend:
                     if (info.Player == Player)
                     {
-                        data.Priority = 30;
+                        data = data with { Priority = 30 };
                     }
 
                     break;
@@ -265,6 +256,8 @@ public partial class ProductionPlace : PlayerStructure, IMasteryWatcher
                     break;
             }
         }
+
+        return data;
     }
 
     // PrdPlace.pas:536

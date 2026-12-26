@@ -528,8 +528,7 @@ internal static partial class SpellSweep
             return false;
         }
 
-        SpellCombatInfo info = default;
-        spell.GetCombatInfo(source: null, info: ref info);
+        SpellCombatInfo info = spell.GetCombatInfo(source: null);
         return spell.SpellId == SpellId.DispelMagic || info.Attack > 0 || info.Damage > 0;
     }
 
@@ -828,8 +827,7 @@ internal static partial class SpellSweep
             return false;
         }
 
-        SpellCombatInfo info = default;
-        spell.GetCombatInfo(source: null, info: ref info);
+        SpellCombatInfo info = spell.GetCombatInfo(source: null);
         return info.Damage > 0 || info.Attack > 0 || spell is UnitSpell;
     }
 

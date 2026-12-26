@@ -14,14 +14,14 @@ public class FlamingArrow : CombatSpell
     public FlamingArrow(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, spellId: SpellId.FlamingArrow)
     {
         SpellName = AbilityRules.TranslateResourceString(GetEngine(), S: s_flamingArrowText);
-        SpellCombatInfo spellCombatInfo = CombatInfo;
-        spellCombatInfo.Attack = 8;
-        spellCombatInfo.Damage = 4;
-        spellCombatInfo.DamageTypes = DamageTypes.Fire | DamageTypes.Physical;
-        spellCombatInfo.RepeatCount = 1;
-        spellCombatInfo.Range = 12;
-
-        CombatInfo = spellCombatInfo;
+        CombatInfo = CombatInfo with
+        {
+            Attack = 8,
+            Damage = 4,
+            DamageTypes = DamageTypes.Fire | DamageTypes.Physical,
+            RepeatCount = 1,
+            Range = 12
+        };
     }
 
     private static readonly string s_flamingArrowText = "Flaming Arrow";

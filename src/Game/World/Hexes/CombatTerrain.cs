@@ -62,8 +62,7 @@ public class CombatTerrain(CustomNode? owner) : TerrainMapObject(owner), ICombat
             && ability.StrikeReach.HasFlag(StrikeTargets.Terrain)
             && (byte)base.Resource.DecorationType is >= 1 and <= 3)
         {
-            AbilityCombatInfo abilityInfo = default;
-            ability.GetCombatInfo(strike.Attacker.Troop, info: ref abilityInfo);
+            AbilityCombatInfo abilityInfo = ability.GetCombatInfo(strike.Attacker.Troop, info: default);
             GetEngine().Random.Seed = GetEngine().StrategicMap.Random(16_777_215);
             int executeDamageRole = AbilityRules.ExecuteDamageRole(abilityInfo.Damage, attackDefense: abilityInfo.Attack - _defense, engine: GetEngine());
             SetHitPoints(_hitPoints - executeDamageRole);
@@ -77,8 +76,7 @@ public class CombatTerrain(CustomNode? owner) : TerrainMapObject(owner), ICombat
             && spell.StrikeReach.HasFlag(StrikeTargets.Terrain)
             && (byte)base.Resource.DecorationType is >= 1 and <= 3)
         {
-            SpellCombatInfo spellInfo = default;
-            spell.GetCombatInfo(strike.Attacker.Troop, info: ref spellInfo);
+            SpellCombatInfo spellInfo = spell.GetCombatInfo(strike.Attacker.Troop);
             GetEngine().Random.Seed = GetEngine().StrategicMap.Random(16_777_215);
             int executeDamageRole = AbilityRules.ExecuteDamageRole(spellInfo.Damage, attackDefense: spellInfo.Attack - _defense, engine: GetEngine());
             SetHitPoints(_hitPoints - executeDamageRole);
@@ -101,16 +99,17 @@ public class CombatTerrain(CustomNode? owner) : TerrainMapObject(owner), ICombat
     }
 
     // CombatTerrain.pas:291
-    public override void CanMoveOn(in HexSpriteMoveOnInfo info, ref HexSpriteMoveOnResult moveResult)
+    public override HexSpriteMoveOnResult CanMoveOn(in HexSpriteMoveOnInfo info, HexSpriteMoveOnResult moveResult)
     {
         if (((CombatMoveControl)info.Sender).UnitHexSprite.Unit.GetAbilityEnabled(AbilityId.Floating))
         {
             if (base.Resource.TerrainList.GetOverlay(info.HexNumber).Value == OverlayType.Obstacle)
             {
-                moveResult.Code = MovePoints.Impassable;
-                moveResult.Done = true;
+                return new HexSpriteMoveOnResult(MovePoints.Impassable, Done: true);
             }
         }
+
+        return moveResult;
     }
 
     // CombatTerrain.pas:254

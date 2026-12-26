@@ -14,15 +14,15 @@ public class FrostBeams : CombatSpell
     public FrostBeams(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, spellId: SpellId.FrostBeam)
     {
         SpellName = AbilityRules.TranslateResourceString(GetEngine(), S: s_frostBeamsText);
-        SpellCombatInfo spellCombatInfo = CombatInfo;
-        spellCombatInfo.Attack = 9;
-        spellCombatInfo.Damage = 3;
-        spellCombatInfo.DamageTypes = DamageTypes.Cold;
-        spellCombatInfo.RepeatCount = 1;
-        spellCombatInfo.Range = 12;
-        spellCombatInfo.Radius = 3;
-
-        CombatInfo = spellCombatInfo;
+        CombatInfo = CombatInfo with
+        {
+            Attack = 9,
+            Damage = 3,
+            DamageTypes = DamageTypes.Cold,
+            RepeatCount = 1,
+            Range = 12,
+            Radius = 3
+        };
     }
 
     public override StrikeTargets StrikeReach => StrikeTargets.Units;

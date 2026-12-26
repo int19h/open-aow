@@ -677,7 +677,7 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
     }
 
     // City.pas:1162
-    public override void UpdateAITarget(in AITargetInfo info, ref AITargetData data)
+    public override AITargetData UpdateAITarget(in AITargetInfo info, AITargetData data)
     {
         if (!Mode.Contains(Modes.Razed))
         {
@@ -704,9 +704,8 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
                                 {
                                     if (JoinAmount(info.Player) is { } amount)
                                     {
-                                        data.Cost = amount;
+                                        data = data with { Cost = amount, TargetType = AITargetType.Negotiate };
                                         priority = 100 + ((Size - 1) * 10);
-                                        data.TargetType = AITargetType.Negotiate;
                                     }
                                     else
                                     {
@@ -729,7 +728,7 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
 
                         if (priority > data.Priority)
                         {
-                            data.Priority = priority;
+                            data = data with { Priority = priority };
                         }
                     }
 
@@ -737,7 +736,7 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
                 case AITargetMode.Produce:
                     if (info.Player == Player)
                     {
-                        data.Priority |= 0b0010;
+                        data = data with { Priority = data.Priority | 0b0010 };
                     }
 
                     break;
@@ -752,16 +751,18 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
                     if (condition && ActiveAction != CityAction.Migrate)
                     {
                         int size = Size;
-                        data.Priority = 500 + (size * 100) + (WallType * 45);
+                        int priority = 500 + (size * 100) + (WallType * 45);
                         if (Enchantments.Contains(CityEnchantmentIds.AntiMagicShell))
                         {
-                            data.Priority += 150;
+                            priority += 150;
                         }
 
                         if (HexLevel != 0)
                         {
-                            data.Priority += 50;
+                            priority += 50;
                         }
+
+                        data = data with { Priority = priority };
                     }
 
                     break;
@@ -769,7 +770,7 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
                     if (info.Player == Player)
                     {
                         int size = Size;
-                        data.Priority = 50 + (size * 20);
+                        data = data with { Priority = 50 + (size * 20) };
                     }
 
                     break;
@@ -781,6 +782,8 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
                     break;
             }
         }
+
+        return data;
     }
 
     // City.pas:867
