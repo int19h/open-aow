@@ -99,7 +99,7 @@ public class UnitEnchantmentAbility : AdjustableAbility
             data.Enchantment = enchantment;
             enchantment.EnchantmentAbilityId = AbilityId;
             enchantment.UnitId = troop.UnitId;
-            SetAbility(owner, index: AbilityId, value: 1);
+            owner.AddOwnAbility(this);
             owner.AddAbilityData(data);
             return true;
         }
@@ -124,12 +124,12 @@ public class UnitEnchantmentAbility : AdjustableAbility
                 _ = strategicMap.Players.GetPlayers(data.Enchantment.Source).MagicControl.UnregisterEnchantment(data.Enchantment);
             }
 
-            SetAbility(owner, index: AbilityId, value: 0);
+            owner.RemoveOwnAbility(AbilityId);
             owner.RemoveAbilityData(data);
         }
         else
         {
-            SetAbility(owner, index: AbilityId, value: 0);
+            owner.RemoveOwnAbility(AbilityId);
             return false;
         }
 

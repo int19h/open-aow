@@ -350,22 +350,6 @@ public class AIGroupControl : EngineObject
         MarkDone();
     }
 
-    // AIGroup.pas:1000
-    public int GetStrengthMax(DamageTypes damageTypes)
-    {
-        int result = 0;
-        for (int damageTypeOrdinal = (int)DamageType.Fire; damageTypeOrdinal <= (int)DamageType.NonSpecific; damageTypeOrdinal++)
-        {
-            DamageType damageType = (DamageType)damageTypeOrdinal;
-            if (damageTypes.Contains(damageType.ToFlag()) && result < _strength[(int)damageType])
-            {
-                result = _strength[(int)damageType];
-            }
-        }
-
-        return result;
-    }
-
     // AIGroup.pas:1010
     public void UpdateGroupChanges()
     {

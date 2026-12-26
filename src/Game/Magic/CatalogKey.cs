@@ -4,7 +4,8 @@ namespace Aow.Game.Magic;
 
 /// <summary>
 /// The ordered-set key of a catalog row. The mod id is compared ordinally, then the local name.
-/// That order is the set order. It is not the catalog walk.
+/// That order is the order of a set with this key. It is not the catalog walk. A set that is walked by game rules or
+/// shown on a screen takes <see cref="CatalogPosition"/> as its key.
 /// The hash is FNV-1a of the spelling <c>ModId + ":" + Name</c>, colon included when the mod id is empty.
 /// </summary>
 public readonly record struct CatalogKey(string ModId, string Name) : IComparable<CatalogKey>

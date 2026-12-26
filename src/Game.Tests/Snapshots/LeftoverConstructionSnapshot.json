@@ -6001,8 +6001,14 @@
             "HeroUpgradeTokenEvent.Abilities": {
               "$type": "Aow.Game.Magic.Abilities.AbilityOwner",
               "AbilityOwner.AbilityData": null,
-              "CustomAbilityList.AbilityBits": [],
-              "CustomAbilityList.AbilityCount": 0,
+              "CustomAbilityList.OwnAbilities": {
+                "$type": "Aow.Game.Magic.Abilities.AbilitySet",
+                "AbilitySet._abilities": {
+                  "$type": "Aow.Engine.Collections.ImmutableOrderedSet\u00602[[Aow.Game.Magic.Abilities.Ability, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null],[Aow.Game.Magic.CatalogPosition, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+                  "ImmutableOrderedSet\u00602._entries": []
+                },
+                "AbilitySet._filter": 0
+              },
               "EngineObject.ConstructionHolder": null,
               "EngineObject._owner": null
             },
@@ -6043,8 +6049,14 @@
             "HeroUpgradeTokenEvent.Abilities": {
               "$type": "Aow.Game.Magic.Abilities.AbilityOwner",
               "AbilityOwner.AbilityData": null,
-              "CustomAbilityList.AbilityBits": [],
-              "CustomAbilityList.AbilityCount": 0,
+              "CustomAbilityList.OwnAbilities": {
+                "$type": "Aow.Game.Magic.Abilities.AbilitySet",
+                "AbilitySet._abilities": {
+                  "$type": "Aow.Engine.Collections.ImmutableOrderedSet\u00602[[Aow.Game.Magic.Abilities.Ability, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null],[Aow.Game.Magic.CatalogPosition, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+                  "ImmutableOrderedSet\u00602._entries": []
+                },
+                "AbilitySet._filter": 0
+              },
               "EngineObject.ConstructionHolder": null,
               "EngineObject._owner": null
             },
@@ -7061,9 +7073,9 @@
             "SpellTokenEvent.EventSourceId": 0,
             "SpellTokenEvent.EventSpellId": 0,
             "SummonSpellTokenEvent.UnitIndices": {
-              "$type": "Aow.Game.Units.UnitIndexList",
-              "UnitIndexList.Default": -1,
-              "UnitIndexList.Items": []
+              "$type": "Aow.Game.Units.UnitReferenceList",
+              "UnitReferenceList.Default": -1,
+              "UnitReferenceList.Items": []
             },
             "TokenEvent.RefCount": 1,
             "TokenEvent.TokenCounter": -1
@@ -7096,9 +7108,9 @@
             "SpellTokenEvent.EventSourceId": 0,
             "SpellTokenEvent.EventSpellId": 0,
             "SummonSpellTokenEvent.UnitIndices": {
-              "$type": "Aow.Game.Units.UnitIndexList",
-              "UnitIndexList.Default": -1,
-              "UnitIndexList.Items": []
+              "$type": "Aow.Game.Units.UnitReferenceList",
+              "UnitReferenceList.Default": -1,
+              "UnitReferenceList.Items": []
             },
             "TokenEvent.RefCount": 1,
             "TokenEvent.TokenCounter": -1
@@ -7118,9 +7130,9 @@
               "SpellTokenEvent.EventSourceId": 0,
               "SpellTokenEvent.EventSpellId": 0,
               "SummonSpellTokenEvent.UnitIndices": {
-                "$type": "Aow.Game.Units.UnitIndexList",
-                "UnitIndexList.Default": -1,
-                "UnitIndexList.Items": []
+                "$type": "Aow.Game.Units.UnitReferenceList",
+                "UnitReferenceList.Default": -1,
+                "UnitReferenceList.Items": []
               },
               "TokenEvent.RefCount": 1,
               "TokenEvent.TokenCounter": -1
@@ -8540,8 +8552,14 @@
           "$jsonText": {
             "$type": "Aow.Game.Magic.Abilities.AbilityOwner",
             "AbilityOwner.AbilityData": null,
-            "CustomAbilityList.AbilityBits": [],
-            "CustomAbilityList.AbilityCount": 0,
+            "CustomAbilityList.OwnAbilities": {
+              "$type": "Aow.Game.Magic.Abilities.AbilitySet",
+              "AbilitySet._abilities": {
+                "$type": "Aow.Engine.Collections.ImmutableOrderedSet\u00602[[Aow.Game.Magic.Abilities.Ability, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null],[Aow.Game.Magic.CatalogPosition, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+                "ImmutableOrderedSet\u00602._entries": []
+              },
+              "AbilitySet._filter": 0
+            },
             "EngineObject.ConstructionHolder": null,
             "EngineObject._owner": null
           }
@@ -8567,8 +8585,14 @@
           "$jsonText": {
             "$type": "Aow.Game.Magic.Abilities.AbilityOwner",
             "AbilityOwner.AbilityData": null,
-            "CustomAbilityList.AbilityBits": [],
-            "CustomAbilityList.AbilityCount": 0,
+            "CustomAbilityList.OwnAbilities": {
+              "$type": "Aow.Game.Magic.Abilities.AbilitySet",
+              "AbilitySet._abilities": {
+                "$type": "Aow.Engine.Collections.ImmutableOrderedSet\u00602[[Aow.Game.Magic.Abilities.Ability, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null],[Aow.Game.Magic.CatalogPosition, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+                "ImmutableOrderedSet\u00602._entries": []
+              },
+              "AbilitySet._filter": 0
+            },
             "EngineObject.ConstructionHolder": null,
             "EngineObject._owner": "$owner"
           }
@@ -8581,8 +8605,14 @@
             "$jsonText": {
               "$type": "Aow.Game.Magic.Abilities.AbilityOwner",
               "AbilityOwner.AbilityData": null,
-              "CustomAbilityList.AbilityBits": [],
-              "CustomAbilityList.AbilityCount": 0,
+              "CustomAbilityList.OwnAbilities": {
+                "$type": "Aow.Game.Magic.Abilities.AbilitySet",
+                "AbilitySet._abilities": {
+                  "$type": "Aow.Engine.Collections.ImmutableOrderedSet\u00602[[Aow.Game.Magic.Abilities.Ability, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null],[Aow.Game.Magic.CatalogPosition, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+                  "ImmutableOrderedSet\u00602._entries": []
+                },
+                "AbilitySet._filter": 0
+              },
               "EngineObject.ConstructionHolder": null,
               "EngineObject._owner": "$owner"
             }
@@ -9479,8 +9509,14 @@
             "LeaderSetupControl.Leader": {
               "$type": "Aow.Game.Magic.Abilities.Leader",
               "AbilityOwner.AbilityData": null,
-              "CustomAbilityList.AbilityBits": [],
-              "CustomAbilityList.AbilityCount": 0,
+              "CustomAbilityList.OwnAbilities": {
+                "$type": "Aow.Game.Magic.Abilities.AbilitySet",
+                "AbilitySet._abilities": {
+                  "$type": "Aow.Engine.Collections.ImmutableOrderedSet\u00602[[Aow.Game.Magic.Abilities.Ability, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null],[Aow.Game.Magic.CatalogPosition, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+                  "ImmutableOrderedSet\u00602._entries": []
+                },
+                "AbilitySet._filter": 0
+              },
               "EngineObject.ConstructionHolder": null,
               "EngineObject._owner": null,
               "Hero.CastingManaValue": 0,
@@ -9583,8 +9619,7 @@
             "LeaderSetupControl.OriginalLeader": {
               "$type": "Aow.Game.Magic.Abilities.Leader",
               "AbilityOwner.AbilityData": null,
-              "CustomAbilityList.AbilityBits": "$ref:$.LeaderSetupControl.Leader.CustomAbilityList.AbilityBits",
-              "CustomAbilityList.AbilityCount": 0,
+              "CustomAbilityList.OwnAbilities": "$ref:$.LeaderSetupControl.Leader.CustomAbilityList.OwnAbilities",
               "EngineObject.ConstructionHolder": null,
               "EngineObject._owner": null,
               "Hero.CastingManaValue": 0,
@@ -9714,8 +9749,14 @@
             "LeaderSetupControl.Leader": {
               "$type": "Aow.Game.Magic.Abilities.Leader",
               "AbilityOwner.AbilityData": null,
-              "CustomAbilityList.AbilityBits": [],
-              "CustomAbilityList.AbilityCount": 0,
+              "CustomAbilityList.OwnAbilities": {
+                "$type": "Aow.Game.Magic.Abilities.AbilitySet",
+                "AbilitySet._abilities": {
+                  "$type": "Aow.Engine.Collections.ImmutableOrderedSet\u00602[[Aow.Game.Magic.Abilities.Ability, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null],[Aow.Game.Magic.CatalogPosition, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+                  "ImmutableOrderedSet\u00602._entries": []
+                },
+                "AbilitySet._filter": 0
+              },
               "EngineObject.ConstructionHolder": null,
               "EngineObject._owner": null,
               "Hero.CastingManaValue": 0,
@@ -9818,8 +9859,7 @@
             "LeaderSetupControl.OriginalLeader": {
               "$type": "Aow.Game.Magic.Abilities.Leader",
               "AbilityOwner.AbilityData": null,
-              "CustomAbilityList.AbilityBits": "$ref:$.LeaderSetupControl.Leader.CustomAbilityList.AbilityBits",
-              "CustomAbilityList.AbilityCount": 0,
+              "CustomAbilityList.OwnAbilities": "$ref:$.LeaderSetupControl.Leader.CustomAbilityList.OwnAbilities",
               "EngineObject.ConstructionHolder": null,
               "EngineObject._owner": null,
               "Hero.CastingManaValue": 0,
@@ -10641,7 +10681,9 @@
                 "$type": "Aow.Engine.Nodes.EngineObjectList",
                 "DelphiList\u00601._count": 0,
                 "DelphiList\u00601._items": "$ref:$.GamePack.CombatResources.OwningNode._children.DelphiList\u00601._items"
-              }
+              },
+              "UnitResourceList._byKey": null,
+              "UnitResourceList._keysBySlot": null
             },
             "GamePack._loadedFromDocument": false,
             "OwningNode._children": {
@@ -11380,7 +11422,9 @@
                 "$type": "Aow.Engine.Nodes.EngineObjectList",
                 "DelphiList\u00601._count": 0,
                 "DelphiList\u00601._items": "$ref:$.GamePack.CombatResources.OwningNode._children.DelphiList\u00601._items"
-              }
+              },
+              "UnitResourceList._byKey": null,
+              "UnitResourceList._keysBySlot": null
             },
             "GamePack._loadedFromDocument": false,
             "OwningNode._children": {
@@ -12151,7 +12195,7 @@
             "StrategicMap.CombatMap": null,
             "StrategicMap.CombatMapCreated": null,
             "StrategicMap.CombatMapDestroyed": null,
-            "StrategicMap.CombatTriggered": null,
+            "StrategicMap._combatTriggered": null,
             "StrategicMap.ConnectionType": 0,
             "StrategicMap.CurrentPlayerChanged": null,
             "StrategicMap.Day": 0,
@@ -12951,8 +12995,14 @@
                     "Player.LeaderSetup": {
                       "$type": "Aow.Game.Magic.Abilities.Leader",
                       "AbilityOwner.AbilityData": null,
-                      "CustomAbilityList.AbilityBits": "$ref:$.StrategicMap.PlayerCommunicator.PlayerCommunicator.ReceiveStream.MemoryStream._buffer",
-                      "CustomAbilityList.AbilityCount": 0,
+                      "CustomAbilityList.OwnAbilities": {
+                        "$type": "Aow.Game.Magic.Abilities.AbilitySet",
+                        "AbilitySet._abilities": {
+                          "$type": "Aow.Engine.Collections.ImmutableOrderedSet\u00602[[Aow.Game.Magic.Abilities.Ability, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null],[Aow.Game.Magic.CatalogPosition, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+                          "ImmutableOrderedSet\u00602._entries": []
+                        },
+                        "AbilitySet._filter": 0
+                      },
                       "EngineObject.ConstructionHolder": null,
                       "EngineObject._owner": null,
                       "Hero.CastingManaValue": 0,
@@ -13450,8 +13500,7 @@
                     "Player.LeaderSetup": {
                       "$type": "Aow.Game.Magic.Abilities.Leader",
                       "AbilityOwner.AbilityData": null,
-                      "CustomAbilityList.AbilityBits": "$ref:$.StrategicMap.PlayerCommunicator.PlayerCommunicator.ReceiveStream.MemoryStream._buffer",
-                      "CustomAbilityList.AbilityCount": 0,
+                      "CustomAbilityList.OwnAbilities": "$ref:$.StrategicMap.Players.OwningNode._children.DelphiList\u00601._items[0].Player.LeaderSetup.CustomAbilityList.OwnAbilities",
                       "EngineObject.ConstructionHolder": null,
                       "EngineObject._owner": null,
                       "Hero.CastingManaValue": 0,
@@ -13949,8 +13998,7 @@
                     "Player.LeaderSetup": {
                       "$type": "Aow.Game.Magic.Abilities.Leader",
                       "AbilityOwner.AbilityData": null,
-                      "CustomAbilityList.AbilityBits": "$ref:$.StrategicMap.PlayerCommunicator.PlayerCommunicator.ReceiveStream.MemoryStream._buffer",
-                      "CustomAbilityList.AbilityCount": 0,
+                      "CustomAbilityList.OwnAbilities": "$ref:$.StrategicMap.Players.OwningNode._children.DelphiList\u00601._items[0].Player.LeaderSetup.CustomAbilityList.OwnAbilities",
                       "EngineObject.ConstructionHolder": null,
                       "EngineObject._owner": null,
                       "Hero.CastingManaValue": 0,
@@ -15376,7 +15424,7 @@
             "StrategicMap.CombatMap": null,
             "StrategicMap.CombatMapCreated": null,
             "StrategicMap.CombatMapDestroyed": null,
-            "StrategicMap.CombatTriggered": null,
+            "StrategicMap._combatTriggered": null,
             "StrategicMap.ConnectionType": 0,
             "StrategicMap.CurrentPlayerChanged": null,
             "StrategicMap.Day": 0,
@@ -16176,8 +16224,14 @@
                     "Player.LeaderSetup": {
                       "$type": "Aow.Game.Magic.Abilities.Leader",
                       "AbilityOwner.AbilityData": null,
-                      "CustomAbilityList.AbilityBits": "$ref:$.StrategicMap.PlayerCommunicator.PlayerCommunicator.ReceiveStream.MemoryStream._buffer",
-                      "CustomAbilityList.AbilityCount": 0,
+                      "CustomAbilityList.OwnAbilities": {
+                        "$type": "Aow.Game.Magic.Abilities.AbilitySet",
+                        "AbilitySet._abilities": {
+                          "$type": "Aow.Engine.Collections.ImmutableOrderedSet\u00602[[Aow.Game.Magic.Abilities.Ability, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null],[Aow.Game.Magic.CatalogPosition, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+                          "ImmutableOrderedSet\u00602._entries": []
+                        },
+                        "AbilitySet._filter": 0
+                      },
                       "EngineObject.ConstructionHolder": null,
                       "EngineObject._owner": null,
                       "Hero.CastingManaValue": 0,
@@ -16675,8 +16729,7 @@
                     "Player.LeaderSetup": {
                       "$type": "Aow.Game.Magic.Abilities.Leader",
                       "AbilityOwner.AbilityData": null,
-                      "CustomAbilityList.AbilityBits": "$ref:$.StrategicMap.PlayerCommunicator.PlayerCommunicator.ReceiveStream.MemoryStream._buffer",
-                      "CustomAbilityList.AbilityCount": 0,
+                      "CustomAbilityList.OwnAbilities": "$ref:$.StrategicMap.Players.OwningNode._children.DelphiList\u00601._items[0].Player.LeaderSetup.CustomAbilityList.OwnAbilities",
                       "EngineObject.ConstructionHolder": null,
                       "EngineObject._owner": null,
                       "Hero.CastingManaValue": 0,
@@ -17174,8 +17227,7 @@
                     "Player.LeaderSetup": {
                       "$type": "Aow.Game.Magic.Abilities.Leader",
                       "AbilityOwner.AbilityData": null,
-                      "CustomAbilityList.AbilityBits": "$ref:$.StrategicMap.PlayerCommunicator.PlayerCommunicator.ReceiveStream.MemoryStream._buffer",
-                      "CustomAbilityList.AbilityCount": 0,
+                      "CustomAbilityList.OwnAbilities": "$ref:$.StrategicMap.Players.OwningNode._children.DelphiList\u00601._items[0].Player.LeaderSetup.CustomAbilityList.OwnAbilities",
                       "EngineObject.ConstructionHolder": null,
                       "EngineObject._owner": null,
                       "Hero.CastingManaValue": 0,
@@ -18243,7 +18295,7 @@
               "StrategicMap.CombatMap": null,
               "StrategicMap.CombatMapCreated": null,
               "StrategicMap.CombatMapDestroyed": null,
-              "StrategicMap.CombatTriggered": null,
+              "StrategicMap._combatTriggered": null,
               "StrategicMap.ConnectionType": 0,
               "StrategicMap.CurrentPlayerChanged": null,
               "StrategicMap.Day": 0,

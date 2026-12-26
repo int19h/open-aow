@@ -14,7 +14,7 @@ public class SummonBoar : SummonSpell
         BaseManaCost = 5;
         SpellLevel = 1;
         MagicSphere = MagicSphere.Earth;
-        UnitIndices.Items.Add(235);
+        UnitIndices.Items.Add(GetUnitReference("WildBoar"));
         CastDuration = 5;
     }
 

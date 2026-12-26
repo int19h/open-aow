@@ -1,6 +1,5 @@
 // Translated from PassiveAb.pas.
 using Aow.Engine.Nodes;
-using Aow.Game.Combat;
 
 namespace Aow.Game.Magic.Abilities.Passive;
 
@@ -13,9 +12,6 @@ public class PassWallAbility : AdjustableAbility
         AbilityName = AbilityRules.TranslateResourceString(GetEngine(), S: s_passWallText);
         SelectionTypes = AbilitySelectionTypes.Unit | AbilitySelectionTypes.HeadItem | AbilitySelectionTypes.TorsoItem | AbilitySelectionTypes.DefenseItem | AbilitySelectionTypes.RingItem;
     }
-
-    // PassiveAb.pas:946
-    public override WallCombatFeatures GetWallCombatFeatures(AbilityOwner owner) => WallCombatFeatures.WallPassing | WallCombatFeatures.Participate;
 
     private static readonly string s_passWallText = "Pass Wall";
 }

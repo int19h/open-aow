@@ -1,0 +1,11 @@
+name,slot
+DeclareWar,0
+OfferPeace,1
+ProposeAlliance,2
+SendMessage,3
+ThreatenToAttack,4
+MakeTribute,5
+BreakAlliance,6
+ImpersonatedMessage,7
+SuggestAllianceBreak,8
+SuggestWarDeclaration,9

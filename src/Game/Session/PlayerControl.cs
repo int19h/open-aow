@@ -753,27 +753,6 @@ public class PlayerControl(CustomNode? owner) : EngineObject(owner)
         }
     }
 
-    // PlayerC.PAS:295
-    public void ListPlayerInfo(DelphiStringCollection strings)
-    {
-        PlayerCommunicationControl playerCommunicationControl = GetEngine().StrategicMap.PlayerCommunicator.PlayerCommunicationControl;
-        for (int playerNumber = 0, last = GetEngine().StrategicMap.Players.Count - 1; playerNumber <= last; playerNumber++)
-        {
-            string text = $"Player {playerNumber.ToString(CultureInfo.InvariantCulture)}";
-            int raceIndex = GetEngine().StrategicMap.Players.GetPlayers(playerNumber).PlayerRace;
-            if (raceIndex != -1)
-            {
-                string raceNamesPlural = AbilityRules.TranslateResourceString(GetEngine(), S: GameTables.RaceNamesPluralTexts[raceIndex]);
-                text = $"{text}({raceNamesPlural})";
-            }
-
-            text = $"{text} at system {playerCommunicationControl.Players[playerNumber].SystemId.ToString(CultureInfo.InvariantCulture)}";
-            _ = (strings?.Add(text));
-
-            GetEngine().OutputDebugString(text);
-        }
-    }
-
     // A close replaces a waiting exit, including one with no callback. Exit and Load leave that
     // exit in place and answer the new request once with false. The earlier callback runs once,
     // and the waiting exit is clear before that call. True means the caller does not ask again.

@@ -120,11 +120,6 @@ public sealed partial class SetupEvents(UIContext ui) : UIModule(ui), ISetupHost
         }
     }
 
-    // aowSetupEvents.pas:150
-    public void DPlayMessageTimeout(GDMessage message)
-        /* TODO: Implement aowDPlayComp.FToID in the platform or editor service. */
-        => throw new NotImplementedException();
-
     // aowSetupEvents.pas:170
     public void DPlayEjected()
     {

@@ -286,7 +286,7 @@ public class Unit(CustomNode? owner) : Troop(owner)
         base.NewDay();
         if (GetEngine().StrategicMap.Day == 1)
         {
-            SetAbilityCount(0);
+            ClearOwnAbilities();
             for (int rankOrdinal = (int)Rank.None, last = (int)GetRank(); rankOrdinal <= last; rankOrdinal++)
             {
                 Rank rank = (Rank)rankOrdinal;

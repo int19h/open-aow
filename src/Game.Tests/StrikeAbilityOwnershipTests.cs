@@ -27,9 +27,8 @@ public sealed class StrikeAbilityOwnershipTests
         }
         Assert.True(enhancementId >= 0);
         AbilityOwner owner = new(null) { Holder = engine };
-        owner.SetAbilityCount(control.Abilities.Count);
-        owner.SetAbilitySet(AbilityId.Strike, value: 1);
-        owner.SetAbilitySet(AbilityId.FromInt32(enhancementId), value: 1);
+        EngineFixture.GiveAbility(owner, abilityId: AbilityId.Strike);
+        EngineFixture.GiveAbility(owner, abilityId: AbilityId.FromInt32(enhancementId));
 
         GameEngine otherEngine = new(null);
         GamePack otherPack = GamePack.Create(null, holder: otherEngine);
@@ -43,8 +42,8 @@ public sealed class StrikeAbilityOwnershipTests
         Assert.NotSame(engine.GamePack.ImageLibraryManager, otherStrike.ImageSequences.ImageLibraryManager);
         Assert.True(otherStrike.Remove(owner));
 
-        Assert.False(owner.GetAbilitySetAt(AbilityId.Strike));
-        Assert.False(owner.GetAbilitySetAt(AbilityId.FromInt32(enhancementId)));
+        Assert.False(owner.HasOwnAbility(AbilityId.Strike));
+        Assert.False(owner.HasOwnAbility(AbilityId.FromInt32(enhancementId)));
         Assert.Equal(AbilityId.Strike.Value + 1, otherPack.AbilityControl.Abilities.Count);
         List<Ability?> live = [];
         foreach (CatalogSlot<Ability?> slot in CatalogSequence.Forward(otherPack.AbilityControl.Abilities))

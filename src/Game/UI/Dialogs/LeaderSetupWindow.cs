@@ -329,15 +329,14 @@ public sealed partial class LeaderSetupWindow(UIContext ui) : UIModule(ui)
 
         SelectedAbilitiesList.Items.Clear();
         SelectedAbilitiesCostList.Items.Clear();
-        for (int abilityIndex = 0, last = Leader.OwnAbilityCount - 1; abilityIndex <= last; abilityIndex++)
+        AbilitySet resourceAbilities = Leader.HeroResource.Abilities.OwnAbilities;
+        foreach (Ability ability in Leader.OwnAbilities)
         {
-            GamePack engineGamePack = UI.Engine.GamePack;
-            Ability? ability = engineGamePack.AbilityControl[AbilityId.FromInt32(abilityIndex)];
-            if (Leader.GetAbilitySetAt(AbilityId.FromInt32(abilityIndex)) && (Leader.HeroResource.Abilities.GetAbilitySetAt(AbilityId.FromInt32(abilityIndex)) || (ability.SelectionTypes & (AbilitySelectionTypes.CustomizeLeader | AbilitySelectionTypes.HeroUpgrade)) != AbilitySelectionTypes.None))
+            if (resourceAbilities.Contains(ability) || (ability.SelectionTypes & (AbilitySelectionTypes.CustomizeLeader | AbilitySelectionTypes.HeroUpgrade)) != AbilitySelectionTypes.None)
             {
-                string name = engineGamePack.AbilityControl[AbilityId.FromInt32(abilityIndex)].GetName(Leader);
+                string name = ability.GetName(Leader);
                 string cost;
-                if (Leader.HeroResource.Abilities.GetAbilitySetAt(AbilityId.FromInt32(abilityIndex)) && Leader.HeroResource.Abilities.GetOwnAbilityLevel(AbilityId.FromInt32(abilityIndex)) == Leader.GetAbilityLevel(AbilityId.FromInt32(abilityIndex)))
+                if (resourceAbilities.Contains(ability) && ability.GetLevel(Leader.HeroResource.Abilities) == Leader.GetAbilityLevel(ability.AbilityId))
                 {
                     name = $"{name} ({UI.Engine.TranslateResourceString(GameText.FixedText)})";
                     cost = "-";
@@ -348,7 +347,7 @@ public sealed partial class LeaderSetupWindow(UIContext ui) : UIModule(ui)
                 }
 
                 _ = SelectedAbilitiesCostList.Items.Add(cost);
-                _ = SelectedAbilitiesList.Items.AddObject(name, item: IntToObject(abilityIndex));
+                _ = SelectedAbilitiesList.Items.AddObject(name, item: IntToObject(ability.AbilityId.Value));
             }
         }
 
@@ -628,7 +627,7 @@ public sealed partial class LeaderSetupWindow(UIContext ui) : UIModule(ui)
         if (SelectedAbilitiesList.Selected != -1)
         {
             int abilityId = ObjectToInt(SelectedAbilitiesList.Items.Objects[SelectedAbilitiesList.Selected]);
-            if (Leader.HeroResource.Abilities.GetAbilitySetAt(AbilityId.FromInt32(abilityId)) && Leader.HeroResource.Abilities.GetOwnAbilityLevel(AbilityId.FromInt32(abilityId)) == Leader.GetAbilityLevel(AbilityId.FromInt32(abilityId)))
+            if (Leader.HeroResource.Abilities.HasOwnAbility(AbilityId.FromInt32(abilityId)) && Leader.HeroResource.Abilities.GetOwnAbilityLevel(AbilityId.FromInt32(abilityId)) == Leader.GetAbilityLevel(AbilityId.FromInt32(abilityId)))
             {
                 return;
             }

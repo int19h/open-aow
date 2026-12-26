@@ -8,7 +8,6 @@ using Aow.Formats.Tree;
 using Aow.Game.Audio;
 using Aow.Game.Combat;
 using Aow.Game.Combat.Actions;
-using Aow.Game.Draw;
 using Aow.Game.Draw.Images;
 using Aow.Game.Magic;
 using Aow.Game.Session;
@@ -21,7 +20,7 @@ namespace Aow.Game.Magic.Abilities;
 
 // name, ID, description, cost, Sfx library, image sequences, selection types. Procedure
 // return-ABI adapters preserve unmarked overrides in other packages
-public class Ability(AbilityId abilityId, CustomNode? owner) : EngineObject(owner), IStableOrdered<CatalogKey>
+public class Ability(AbilityId abilityId, CustomNode? owner) : EngineObject(owner), IStableOrdered<CatalogKey>, IStableOrdered<CatalogPosition>
 {
     // Ability.PAS:1238
     public Ability(CustomNode? owner, EngineObject holder, AbilityId abilityId) : this(abilityId, owner)
@@ -49,6 +48,11 @@ public class Ability(AbilityId abilityId, CustomNode? owner) : EngineObject(owne
             return new(CatalogKey.BaseModId, Name: name);
         }
     }
+
+    /// <summary>The place in the catalog walk. It is the slot of the ability in <see cref="AbilityControl.Abilities"/>.</summary>
+    public CatalogPosition CatalogPosition => new(AbilityId.Value);
+
+    CatalogPosition IStableOrdered<CatalogPosition>.StableKey => CatalogPosition;
 
     /// <summary>Equal when the catalog names match.</summary>
     public override bool Equals(object? obj) => obj is Ability other && StableKey.Equals(other.StableKey);
@@ -131,9 +135,6 @@ public class Ability(AbilityId abilityId, CustomNode? owner) : EngineObject(owne
 
     // Ability.PAS:1268
     public virtual CombatMode GetCombatMode(AbilityOwner? owner) => 0;
-
-    // Ability.PAS:1341
-    public virtual WallCombatFeatures GetWallCombatFeatures(AbilityOwner owner) => s_emptyWallFeatures;
 
     // Ability.PAS:1256
     public virtual string GetSourceName(AbilityOwner owner) => owner.GetOwnerName();
@@ -268,7 +269,7 @@ public class Ability(AbilityId abilityId, CustomNode? owner) : EngineObject(owne
     // Ability.PAS:1382
     public virtual bool Expand(AbilityOwner owner)
     {
-        owner.SetAbilitySet(AbilityId, value: 1);
+        owner.AddOwnAbility(this);
         return true;
     }
 
@@ -441,33 +442,26 @@ public class Ability(AbilityId abilityId, CustomNode? owner) : EngineObject(owne
         abilityCombatInfo.RepeatCount = AbilityCombatInfo.None;
     }
 
-    // Ability.PAS:1252
-    // class receiver
-    public void ShowInfo(AbilityOwner owner, ImageLibraryFont font, int X, int Y, in LockedSurface surface) => font.SetText(X, Y, text: GetName(owner), lockedSurface: surface);
-
-    // Ability.PAS:1260
-    public void SetAbility(AbilityOwner owner, AbilityId index, byte value) => owner.SetAbilitySet(index, value);
-
     // Ability.PAS:1445
     public virtual EngineClass? AbilityDataClass() => default;
 
-    public virtual bool CanExpand(AbilityOwner owner) => !owner.GetAbilitySetAt(AbilityId) && (owner.GetAbilitySelectionTypes() & SelectionTypes) != default;
+    public virtual bool CanExpand(AbilityOwner owner) => !owner.HasOwnAbility(AbilityId) && (owner.GetAbilitySelectionTypes() & SelectionTypes) != default;
     public virtual int ExpandCost(AbilityOwner owner) => SkillPointCost;
 
     public virtual bool Remove(AbilityOwner owner)
     {
-        if (!owner.GetAbilitySetAt(AbilityId))
+        if (!owner.HasOwnAbility(AbilityId))
         {
             return false;
         }
 
-        owner.SetAbilitySet(AbilityId, value: 0);
+        owner.RemoveOwnAbility(AbilityId);
         return true;
     }
 
-    public virtual bool GetInherent(AbilityOwner owner) => owner.GetAbilitySetAt(AbilityId);
-    public virtual int GetSkillPoints(AbilityOwner owner) => owner.GetAbilitySetAt(AbilityId) ? SkillPointCost : 0;
-    public virtual bool GetEnabled(AbilityOwner owner) => owner.GetAbilitySetAt(AbilityId);
+    public virtual bool GetInherent(AbilityOwner owner) => owner.HasOwnAbility(AbilityId);
+    public virtual int GetSkillPoints(AbilityOwner owner) => owner.HasOwnAbility(AbilityId) ? SkillPointCost : 0;
+    public virtual bool GetEnabled(AbilityOwner owner) => owner.HasOwnAbility(AbilityId);
 
     // The original fills this table from resource strings in its package initialization (AoWEPACK.dpl InitResStrings table, slots 558E8100 to 558E8114).
     private static readonly ImmutableArray<string> s_combatModeTexts = [GameText.NoneText, "Melee", "Touch", "Short Range", "Medium Range", "Long Range"];
@@ -475,6 +469,5 @@ public class Ability(AbilityId abilityId, CustomNode? owner) : EngineObject(owne
     private static readonly ImmutableArray<string> s_damageTypeTexts = [GameTables.FireText, GameText.ColdText, GameText.LightningText, GameText.MagicText, GameText.PoisonText, GameTables.DeathText, GameText.HolyText, GameText.PhysicalText, GameText.WallText, GameText.NoneText];
     private static readonly MoveTypes s_emptyMoveTypes = MoveTypes.None;
     private static readonly DamageTypes s_emptyDamageTypes = DamageTypes.None;
-    private static readonly WallCombatFeatures s_emptyWallFeatures = WallCombatFeatures.None;
     private static readonly AbilityControlTypes s_emptyControlType = AbilityControlTypes.None;
 }

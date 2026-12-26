@@ -1,4 +1,5 @@
 using Aow.Engine.Nodes;
+using Aow.Game.AI;
 using Aow.Game.AI.Groups;
 using Aow.Game.Draw;
 using Aow.Game.Magic.Abilities;
@@ -111,7 +112,21 @@ public sealed class FailedMoveTests
         AssertThrowsAndIsFree(settings =>
         {
             using AIMoveTargetSelector selector = new(null) { Holder = session.Engine };
-            _ = selector.SetupArmy(sprite, selection: 1 << unitIndex);
+            selector.Reset();
+            selector.SourceLocation = sprite.MapCoordinate;
+            selector.Units.AddUnits(sprite.Army.Units, selection: 1 << unitIndex);
+            AITargetInfo targetInfo = selector.TargetInfo;
+            targetInfo.Player = sprite.Army.Player;
+            selector.TargetInfo = targetInfo;
+            if (selector.TargetInfo.Player == PlayerId.Independent)
+            {
+                AITargetInfo independentInfo = selector.TargetInfo;
+                independentInfo.IndependentRelation = (sbyte)sprite.Army.IndependentRelation;
+                selector.TargetInfo = independentInfo;
+            }
+
+            _ = selector.MovePointTable;
+            selector.MovePointTable = sprite.Army.CreateMovePointTable(1 << unitIndex);
             map.SynchronizeBegin();
             try
             {

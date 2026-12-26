@@ -94,7 +94,7 @@ public class TurnUndeadAbility : TouchAbility
                 LevelAbilityId = (ushort)AbilityId.Value,
                 Level = 1
             };
-            SetAbility(owner, index: AbilityId, value: 1);
+            owner.AddOwnAbility(this);
             owner.AddAbilityData(data);
             return true;
         }
@@ -118,7 +118,7 @@ public class TurnUndeadAbility : TouchAbility
         {
             if (data.Level == 1)
             {
-                SetAbility(owner, index: AbilityId, value: 0);
+                owner.RemoveOwnAbility(AbilityId);
                 owner.RemoveAbilityData(data);
             }
             else
@@ -128,7 +128,7 @@ public class TurnUndeadAbility : TouchAbility
         }
         else
         {
-            SetAbility(owner, index: AbilityId, value: 0);
+            owner.RemoveOwnAbility(AbilityId);
             return false;
         }
 

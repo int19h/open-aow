@@ -18,7 +18,7 @@ public class HypotheticalUnit : Troop
     private int _hitPoints;
 
     // Unit.PAS:2534
-    public HypotheticalUnit(CustomNode? owner) : base(owner) => MakeDefaultLevelUnit(1);
+    public HypotheticalUnit(CustomNode? owner) : base(owner) => SetLevelStatistics(1);
 
     // Unit.PAS:2591
     public override int GetAttack() => _attack;
@@ -50,6 +50,16 @@ public class HypotheticalUnit : Troop
     // Unit.PAS:2539
     public void MakeDefaultLevelUnit(int level)
     {
+        SetLevelStatistics(level);
+        AbilityControl abilities = GetEngine().GamePack.AbilityControl;
+        AddOwnAbility(abilities[AbilityId.Strike]);
+        AddOwnAbility(abilities[AbilityId.Walking]);
+    }
+
+    // The constructor calls this part alone. An ability comes from the pack of the engine, and the
+    // engine arrives after the constructor.
+    private void SetLevelStatistics(int level)
+    {
         // { Original retains protection from an earlier, higher-level setup. }
         switch (level)
         {
@@ -59,8 +69,6 @@ public class HypotheticalUnit : Troop
                 _resistance = 3;
                 _damage = 3;
                 _hits = 5;
-                SetAbilitySet(AbilityId.Strike, value: 1);
-                SetAbilitySet(AbilityId.Walking, value: 1);
                 _immunityTypes = DamageTypes.Wall;
                 break;
             case (sbyte)CompressStream.Level.Default:
@@ -69,8 +77,6 @@ public class HypotheticalUnit : Troop
                 _resistance = 3;
                 _damage = 3;
                 _hits = 8;
-                SetAbilitySet(AbilityId.Strike, value: 1);
-                SetAbilitySet(AbilityId.Walking, value: 1);
                 _immunityTypes = DamageTypes.Wall;
                 break;
             case (sbyte)CompressStream.Level.Max:
@@ -79,8 +85,6 @@ public class HypotheticalUnit : Troop
                 _resistance = 4;
                 _damage = 7;
                 _hits = 15;
-                SetAbilitySet(AbilityId.Strike, value: 1);
-                SetAbilitySet(AbilityId.Walking, value: 1);
                 _immunityTypes = DamageTypes.Wall;
                 _protectionTypes = DamageTypes.Physical;
                 break;
@@ -92,8 +96,6 @@ public class HypotheticalUnit : Troop
                     _damage = 7;
                     _hits = 20;
                     _immunityTypes = DamageTypes.Physical | DamageTypes.Wall;
-                    SetAbilitySet(AbilityId.Strike, value: 1);
-                    SetAbilitySet(AbilityId.Walking, value: 1);
                 }
 
                 break;

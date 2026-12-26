@@ -27,7 +27,7 @@ public class PossessedAbility : PossessAbility
         if (data is null)
         {
             data = new PossessedAbilityData(null) { Holder = CreationHolder() };
-            SetAbility(owner, index: AbilityId, value: 1);
+            owner.AddOwnAbility(this);
             owner.AddAbilityData(data);
             return true;
         }
@@ -41,12 +41,12 @@ public class PossessedAbility : PossessAbility
         PossessedAbilityData? data = GetData(owner);
         if (data is not null)
         {
-            SetAbility(owner, index: AbilityId, value: 0);
+            owner.RemoveOwnAbility(AbilityId);
             owner.RemoveAbilityData(data);
         }
         else
         {
-            SetAbility(owner, index: AbilityId, value: 0);
+            owner.RemoveOwnAbility(AbilityId);
         }
 
         return true;

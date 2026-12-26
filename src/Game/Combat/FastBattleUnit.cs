@@ -262,21 +262,26 @@ public class FastBattleUnit(CustomNode? owner) : CombatUnit(owner)
         return result;
     }
 
+    // The walk goes from the last ability to the first, and the order of the commands follows from it.
+    private void PrefetchCombatCommands(FastBattleCommandList commands)
+    {
+        Troop troop = Troop;
+        foreach (Ability ability in troop.AvailableAbilities.Reversed)
+        {
+            if (troop.GetAbilityEnabled(ability.AbilityId))
+            {
+                ability.FastBattlePrefetchCombatCommands(commands);
+            }
+        }
+    }
+
     // AIGroup.pas:7048
     public override bool FastBattleExecute(int moveCost)
     {
         FastBattle combat = FastCombat;
         CombatSideIndex side = Side;
         FastBattleCommandList fastBattleCommandList = new(this, combat, side: combat.Sides[(int)side]);
-        Troop? troop = Troop;
-        for (int abilityIndex = troop.GetAbilityCount() - 1; abilityIndex >= 0; abilityIndex--)
-        {
-            if (troop.GetAbilityEnabled(AbilityId.FromInt32(abilityIndex)))
-            {
-                Ability? ability = GetEngine().GamePack.AbilityControl[AbilityId.FromInt32(abilityIndex)];
-                ability.FastBattlePrefetchCombatCommands(fastBattleCommandList);
-            }
-        }
+        PrefetchCombatCommands(fastBattleCommandList);
 
         if (fastBattleCommandList.GetCount() == 0)
         {
@@ -287,15 +292,7 @@ public class FastBattleUnit(CustomNode? owner) : CombatUnit(owner)
                     State |= FastBattleUnitStates.OutsideWall;
                     try
                     {
-                        troop = Troop;
-                        for (int abilityIndex = troop.GetAbilityCount() - 1; abilityIndex >= 0; abilityIndex--)
-                        {
-                            if (troop.GetAbilityEnabled(AbilityId.FromInt32(abilityIndex)))
-                            {
-                                Ability? ability = GetEngine().GamePack.AbilityControl[AbilityId.FromInt32(abilityIndex)];
-                                ability.FastBattlePrefetchCombatCommands(fastBattleCommandList);
-                            }
-                        }
+                        PrefetchCombatCommands(fastBattleCommandList);
                     }
                     finally
                     {

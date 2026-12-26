@@ -182,12 +182,10 @@ public sealed class CatalogIdentityTests
         using Item second = new(null) { Holder = EngineFixture.Engine, LibraryName = "Arms", LibraryId = 3 };
         Assert.Equal(first.KindKey, second.KindKey);
         Assert.Equal(first.KindKey.GetHashCode(), second.KindKey.GetHashCode());
-        Assert.Equal(3, first.KindKey.GetHashCode());
         Assert.NotSame(first, second);
         Assert.False(first.Equals(second));
-        ItemKindKey otherName = new("Other", LibraryId: 3);
+        CatalogKey otherName = new(CatalogKey.BaseModId, Name: "Other");
         Assert.NotEqual(first.KindKey, otherName);
-        Assert.Equal(first.KindKey.GetHashCode(), otherName.GetHashCode());
     }
 
     [Fact]
@@ -195,26 +193,210 @@ public sealed class CatalogIdentityTests
     {
         ItemLibraryManager manager = EngineFixture.Engine.GamePack.ItemLibraries;
         using ItemLibrary library = new(manager.Libraries) { Name = "FoldRelics" };
-        Item template = new(null) { Holder = EngineFixture.Engine, LibraryName = "FoldArms", Name = "Moved template" };
+        Item template = new(null) { Holder = EngineFixture.Engine, LibraryName = "FoldArms", OwnerName = "Moved template", Name = "Moved template" };
         template.SetOwner(library);
         template.DisposeIfUnheld();
         Assert.NotEqual(library.Name, template.LibraryName);
 
         Assert.Same(template, manager.FindItem("FoldRelics", libraryId: template.LibraryId));
         Assert.Same(template, manager.FindItem("foldrelics", libraryId: template.LibraryId));
-        Assert.Same(template, manager.FindItem(new ItemKindKey("FoldRelics", LibraryId: template.LibraryId)));
+        Assert.Same(template, manager.FindItem(new CatalogKey("FoldRelics", Name: "MovedTemplate.1")));
 
         Item worldItem = new(null)
         {
             Holder = EngineFixture.Engine,
             LibraryName = "FoldRelics",
             LibraryId = template.LibraryId,
+            OwnerName = "Moved template",
             Name = "Stale copy"
         };
         worldItem.UpdateFromLibrary();
         Assert.False(worldItem.IsDisposed);
         Assert.Equal("Moved template", worldItem.Name);
         worldItem.Dispose();
+    }
+
+    [Fact]
+    public void UpdateFromLibraryUsesTheOriginalAddressWhenTheCatalogNameDiffers()
+    {
+        ItemLibraryManager manager = EngineFixture.Engine.GamePack.ItemLibraries;
+        using ItemLibrary library = new(manager.Libraries) { Name = "FoldRelics" };
+        Item template = new(null) { Holder = EngineFixture.Engine, LibraryName = "FoldRelics", OwnerName = "TemplateName", Name = "Template display" };
+        template.SetOwner(library);
+        Item worldItem = new(null)
+        {
+            Holder = EngineFixture.Engine,
+            LibraryName = "FoldRelics",
+            LibraryId = template.LibraryId,
+            OwnerName = "DifferentName",
+            Name = "Stale copy"
+        };
+        try
+        {
+            CatalogKey? beforeUpdate = worldItem.KindKey;
+            worldItem.UpdateFromLibrary();
+            Assert.False(worldItem.IsDisposed);
+            Assert.Equal("Template display", worldItem.Name);
+            Assert.Equal("TemplateName", worldItem.OwnerName);
+            Assert.Equal(beforeUpdate, worldItem.KindKey);
+            Assert.Equal(new CatalogKey("FoldRelics", Name: "TemplateName.1"), worldItem.KindKey);
+        }
+        finally
+        {
+            worldItem.Dispose();
+            template.Dispose();
+        }
+    }
+
+    [Fact]
+    public void UpdateFromLibrarySelectsThePlayerLibraryWhenTwoLibrariesShareAnItemName()
+    {
+        ItemLibraryManager manager = EngineFixture.Engine.GamePack.ItemLibraries;
+        using ItemLibrary playerLibrary = new(manager.Libraries) { Name = "PlayerRelics" };
+        Item systemTemplate = new(null) { Holder = EngineFixture.Engine, OwnerName = "SharedName", Name = "System template" };
+        systemTemplate.SetOwner(manager.SystemLibrary);
+        Item playerTemplate = new(null) { Holder = EngineFixture.Engine, LibraryName = "PlayerRelics", OwnerName = "SharedName", Name = "Player template" };
+        playerTemplate.SetOwner(playerLibrary);
+        Item worldItem = new(null)
+        {
+            Holder = EngineFixture.Engine,
+            LibraryName = "PlayerRelics",
+            LibraryId = playerTemplate.LibraryId,
+            OwnerName = "SharedName",
+            Name = "Stale copy"
+        };
+        try
+        {
+            worldItem.UpdateFromLibrary();
+            Assert.False(worldItem.IsDisposed);
+            Assert.Equal("Player template", worldItem.Name);
+            Assert.Equal("PlayerRelics", worldItem.LibraryName);
+        }
+        finally
+        {
+            worldItem.Dispose();
+            playerTemplate.Dispose();
+            systemTemplate.Dispose();
+        }
+    }
+
+    [Fact]
+    public void HeroLibraryKindFollowsTheUpdatedTemplateName()
+    {
+        HeroLibraryManager manager = EngineFixture.Engine.GamePack.HeroLibraries;
+        OwningNode libraries = (OwningNode)typeof(HeroLibraryManager).GetField("_libraries", bindingAttr: BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(manager)!;
+        using HeroLibrary library = new(libraries) { Holder = EngineFixture.Engine, LibraryName = "FoldHeroes" };
+        Hero template = new(null) { Holder = EngineFixture.Engine, LibraryName = "FoldHeroes", LibraryId = 42, HeroName = "TemplateHero" };
+        template.SetOwner(library);
+        Hero worldHero = new(null)
+        {
+            Holder = EngineFixture.Engine,
+            LibraryName = "FoldHeroes",
+            LibraryId = template.LibraryId,
+            HeroName = "DifferentHero"
+        };
+        try
+        {
+            Assert.Same(template, manager.FindHero("FoldHeroes", libraryId: template.LibraryId));
+            CatalogKey? beforeUpdate = worldHero.LibraryKindKey;
+            worldHero.UpdateFromLibrary();
+            Assert.Equal("TemplateHero", worldHero.HeroName);
+            Assert.Equal(beforeUpdate, worldHero.LibraryKindKey);
+            Assert.Equal(new CatalogKey("FoldHeroes", Name: "TemplateHero.42"), worldHero.LibraryKindKey);
+        }
+        finally
+        {
+            worldHero.Dispose();
+            template.Dispose();
+        }
+    }
+
+    [Fact]
+    public void WorldItemsAndHeroesUseTheTemplateNameAndLibraryId()
+    {
+        ItemLibraryManager itemManager = EngineFixture.Engine.GamePack.ItemLibraries;
+        using ItemLibrary itemLibrary = new(itemManager.Libraries) { Name = "PlayerRelics" };
+        Item firstTemplate = new(null) { Holder = EngineFixture.Engine, LibraryName = "PlayerRelics", LibraryId = 7, OwnerName = "Custom Axe", Name = "First axe" };
+        firstTemplate.SetOwner(itemLibrary);
+        Item secondTemplate = new(null) { Holder = EngineFixture.Engine, LibraryName = "PlayerRelics", LibraryId = 9, OwnerName = "Custom Axe", Name = "Second axe" };
+        secondTemplate.SetOwner(itemLibrary);
+        Item firstWorld = new(null) { Holder = EngineFixture.Engine, LibraryName = "PlayerRelics", LibraryId = 7, OwnerName = "First copy" };
+        Item secondWorld = new(null) { Holder = EngineFixture.Engine, LibraryName = "PlayerRelics", LibraryId = 9, OwnerName = "Second copy" };
+
+        HeroLibraryManager heroManager = EngineFixture.Engine.GamePack.HeroLibraries;
+        OwningNode heroLibraries = (OwningNode)typeof(HeroLibraryManager).GetField("_libraries", bindingAttr: BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(heroManager)!;
+        using HeroLibrary heroLibrary = new(heroLibraries) { Holder = EngineFixture.Engine, LibraryName = "PlayerRelics" };
+        Hero firstHero = new(null) { Holder = EngineFixture.Engine, LibraryName = "PlayerRelics", LibraryId = 7, HeroName = "Custom Hero" };
+        firstHero.SetOwner(heroLibrary);
+        Hero secondHero = new(null) { Holder = EngineFixture.Engine, LibraryName = "PlayerRelics", LibraryId = 9, HeroName = "Custom Hero" };
+        secondHero.SetOwner(heroLibrary);
+        Hero firstWorldHero = new(null) { Holder = EngineFixture.Engine, LibraryName = "PlayerRelics", LibraryId = 7, HeroName = "First hero copy" };
+        Hero secondWorldHero = new(null) { Holder = EngineFixture.Engine, LibraryName = "PlayerRelics", LibraryId = 9, HeroName = "Second hero copy" };
+        try
+        {
+            CatalogKey firstKey = new("PlayerRelics", Name: "CustomAxe.7");
+            CatalogKey secondKey = new("PlayerRelics", Name: "CustomAxe.9");
+            Assert.Equal(firstKey, firstWorld.KindKey);
+            Assert.Equal(secondKey, secondWorld.KindKey);
+            firstWorld.UpdateFromLibrary();
+            secondWorld.UpdateFromLibrary();
+            Assert.Equal(firstKey, firstWorld.KindKey);
+            Assert.Equal(secondKey, secondWorld.KindKey);
+            Assert.Same(firstTemplate, itemManager.FindItem(firstKey));
+            Assert.Same(secondTemplate, itemManager.FindItem(secondKey));
+
+            Assert.Equal(new CatalogKey("PlayerRelics", Name: "CustomHero.7"), firstWorldHero.LibraryKindKey);
+            Assert.Equal(new CatalogKey("PlayerRelics", Name: "CustomHero.9"), secondWorldHero.LibraryKindKey);
+            firstWorldHero.UpdateFromLibrary();
+            secondWorldHero.UpdateFromLibrary();
+            Assert.Equal(new CatalogKey("PlayerRelics", Name: "CustomHero.7"), firstWorldHero.LibraryKindKey);
+            Assert.Equal(new CatalogKey("PlayerRelics", Name: "CustomHero.9"), secondWorldHero.LibraryKindKey);
+
+            itemLibrary.SortChildren<Item>((left, right) => ReferenceEquals(left, firstTemplate) ? 1 : -1);
+            heroLibrary.MoveChild(0, target: 1);
+            Assert.Equal(firstKey, firstTemplate.KindKey);
+            Assert.Equal(secondKey, secondTemplate.KindKey);
+            Assert.Equal(new CatalogKey("PlayerRelics", Name: "CustomHero.7"), firstHero.LibraryKindKey);
+            Assert.Equal(new CatalogKey("PlayerRelics", Name: "CustomHero.9"), secondHero.LibraryKindKey);
+
+            using Item fallback = new(null) { Holder = EngineFixture.Engine, LibraryName = "Missing", LibraryId = 9, OwnerName = "Own Name" };
+            Assert.Equal(new CatalogKey("Missing", Name: "OwnName.9"), fallback.KindKey);
+        }
+        finally
+        {
+            firstWorld.Dispose();
+            secondWorld.Dispose();
+            firstTemplate.Dispose();
+            secondTemplate.Dispose();
+            firstWorldHero.Dispose();
+            secondWorldHero.Dispose();
+            firstHero.Dispose();
+            secondHero.Dispose();
+        }
+    }
+
+    [Fact]
+    public void BaseLibrariesUseTableNamesAndOtherLibrariesUseQualifiedNames()
+    {
+        using Item baseItem = new(null) { Holder = EngineFixture.Engine, LibraryId = 93, OwnerName = "Patched item" };
+        Assert.Equal(new CatalogKey(CatalogKey.BaseModId, Name: "AnkhOfTurning"), baseItem.KindKey);
+        using Item playerItem = new(null) { Holder = EngineFixture.Engine, LibraryName = "PlayerRelics", LibraryId = 93, OwnerName = "Fire Axe" };
+        CatalogKey playerItemKey = new("PlayerRelics", Name: "FireAxe.93");
+        Assert.Equal(playerItemKey, playerItem.KindKey);
+        using Item secondPlayerItem = new(null) { Holder = EngineFixture.Engine, LibraryName = "PlayerRelics", LibraryId = 94, OwnerName = "Fire Axe" };
+        Assert.Equal(new CatalogKey("PlayerRelics", Name: "FireAxe.94"), secondPlayerItem.KindKey);
+        Assert.Null(EngineFixture.Engine.GamePack.ItemLibraries.FindItem(new CatalogKey("Other", Name: playerItemKey.Name)));
+        using Item noLibraryItem = new(null) { Holder = EngineFixture.Engine, LibraryId = -1, OwnerName = "Fire Axe" };
+        Assert.Null(noLibraryItem.KindKey);
+
+        using Hero baseHero = new(null) { Holder = EngineFixture.Engine, LibraryId = 1, HeroName = "Patched hero" };
+        Assert.Equal(new CatalogKey(CatalogKey.BaseModId, Name: "Conan"), baseHero.LibraryKindKey);
+        using Hero playerHero = new(null) { Holder = EngineFixture.Engine, LibraryName = "PlayerHeroes", LibraryId = 1, HeroName = "Conan" };
+        Assert.Equal(new CatalogKey("PlayerHeroes", Name: "Conan.1"), playerHero.LibraryKindKey);
+        using Hero secondPlayerHero = new(null) { Holder = EngineFixture.Engine, LibraryName = "PlayerHeroes", LibraryId = 2, HeroName = "Conan" };
+        Assert.Equal(new CatalogKey("PlayerHeroes", Name: "Conan.2"), secondPlayerHero.LibraryKindKey);
+        using Hero noLibraryHero = new(null) { Holder = EngineFixture.Engine, LibraryId = -1, HeroName = "Conan" };
+        Assert.Null(noLibraryHero.LibraryKindKey);
     }
 
     [Fact]

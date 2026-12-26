@@ -228,9 +228,6 @@ public partial class MoveControlSettings : EngineObject, IRefCounted
             _movePointsClear = true;
         }
     }
-
-    // MoveT.PAS:238
-    public int[]? GetMovePointLevelData(int level) => _levelData[level];
 }
 
 public enum MoveControlSettingsStatus : byte

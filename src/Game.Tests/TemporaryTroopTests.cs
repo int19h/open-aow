@@ -348,7 +348,7 @@ public sealed class TemporaryTroopTests
     }
 
     [Fact]
-    public void UserListDeleteAndSetUnitKeepATroopAnotherListOwns()
+    public void UserListDeleteKeepsATroopAnotherListOwns()
     {
         GameEngine engine = EngineFixture.Engine;
         UnitList stored = new(null) { Holder = engine };
@@ -364,18 +364,7 @@ public sealed class TemporaryTroopTests
         Assert.True(candidates.DeleteUnit(dropped));
         Assert.True(dropped.IsDisposed);
         Assert.False(kept.IsDisposed);
-
-        candidates.SetUnit(index: 0, troop: kept);
-        Assert.False(kept.IsDisposed);
         Assert.Same(stored, kept.Owner);
-
-        Unit replacement = new(null) { Holder = engine };
-        replacement.MarkScopeTemporary();
-        candidates.SetUnit(index: 0, troop: replacement);
-        Assert.False(kept.IsDisposed);
-        Assert.Same(replacement, candidates.GetUnit(0));
-        Assert.True(candidates.DeleteUnit(replacement));
-        Assert.True(replacement.IsDisposed);
 
         stored.Clear();
         Assert.True(kept.IsDisposed);

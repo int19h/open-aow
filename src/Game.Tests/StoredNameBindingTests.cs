@@ -33,6 +33,8 @@ public sealed class StoredNameBindingTests(ITestOutputHelper output)
         [("Battle", "AttackerSide")] = "Sides[CombatSideIndex.Attacker]",
         [("Battle", "DefenderSide")] = "Sides[CombatSideIndex.Defender]",
         [("ChangePlayerMagicTokenEvent", "ExtraValue")] = "Delphi TChangePlayerMagicTE.FExtraValue (id 23), always 0 (omitted) and never read",
+        [("CustomAbilityList", "AbilityCount")] = "the highest ability of OwnAbilities and one more",
+        [("CustomAbilityList", "AbilityBits")] = "OwnAbilities, whose stored form OriginalAbilityBits reads and writes",
         [("DiplomaticAction", "Gold")] = "Proposal.ToFields().Gold",
         [("DiplomaticAction", "Mana")] = "Proposal.ToFields().Mana",
         [("DiplomaticAction", "Kind")] = "Proposal.ToFields().Kind",

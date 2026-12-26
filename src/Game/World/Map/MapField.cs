@@ -185,9 +185,6 @@ public partial class MapField : CustomNode, IOwned<MapLevel>, IOwnedSink<MapLeve
     // HSEngine.pas:1938
     public MapCoordinate MapCoordinate => Location;
 
-    // HSEngine.pas:1955
-    public int HexSpriteListDataSize() => (Capacity << 2) + ((Capacity + 3) & 0b1111_1100);
-
     // HSEngine.pas:2163
     public HexSprite? FindHexSprite(Type spriteClass)
     {
@@ -244,61 +241,6 @@ public partial class MapField : CustomNode, IOwned<MapLevel>, IOwnedSink<MapLeve
         for (int i = StaticCount - 1; i >= 0; i--)
         {
             _hexSpriteList[i].MakeVisible(list);
-        }
-    }
-
-    // HSEngine.pas:2316
-    public void ResetDynamicVisibleHexSprite()
-    {
-        int last = StaticCount;
-        for (int i = StoredCount - 1; i >= last; i--)
-        {
-            _hexSpriteList[i].Visible = false;
-        }
-    }
-
-    // HSEngine.pas:2324
-    public void ResetStaticVisibleHexSprite()
-    {
-        for (int i = StaticCount - 1; i >= 0; i--)
-        {
-            _hexSpriteList[i].Visible = false;
-        }
-    }
-
-    // HSEngine.pas:2335
-    // { The sprites with a level from MinLevel to MaxLevel that a map field owns are destroyed; the list
-    //   is sorted, so the walk stops at the first sprite below MinLevel. The HP position is computed and
-    //   never used. }
-    public void DestroyLevelHexSprite(int minLevel, int maxLevel)
-    {
-        HexGeometry.HexToPixel(Location.X, Location.Y, out _, out _);
-        int index = StoredCount - 1;
-        // { Preserve the original stack slot. }
-        bool done = false;
-        while (!done && index >= 0)
-        {
-            int level = _hexSpriteList[index].Level;
-            if (level <= maxLevel)
-            {
-                if (level >= minLevel)
-                {
-                    if (_hexSpriteList[index].OwnerOrNull is not null)
-                    {
-                        _hexSpriteList[index].Dispose();
-                    }
-                }
-                else
-                {
-                    done = true;
-                }
-            }
-
-            index -= 1;
-            if (index >= StoredCount)
-            {
-                index = StoredCount - 1;
-            }
         }
     }
 
@@ -618,9 +560,6 @@ public partial class MapField : CustomNode, IOwned<MapLevel>, IOwnedSink<MapLeve
         DefensePriority priority = Ask<Structure, DefensePriority>(static (structure, visit) => structure.GetDefensePriority(visit)) ?? DefensePriority.None;
         return ((int)priority).TruncateToByte();
     }
-
-    // AoWHSMap.PAS:204
-    public WallType GetWallType() => (WallType)(Ask<PlayerStructure, int>((structure, visit) => structure.GetWallType(this, visit: visit)) ?? 0);
 
     // AoWHSMap.PAS:214
     // Only ArmyHexSprite registers 131607, and the game has no subclass of it. A field with no army has none.

@@ -124,7 +124,4 @@ public class CityEnchantmentSpell(CustomNode? owner, EngineObject holder, SpellI
         => RefCountedInitialization.Run(
             () => new CityEnchantmentSpellTokenEvent(null),
             initialize: built => built.Holder = CreationHolder());
-
-    // CitySpells.pas:565
-    public override bool SetupTokenEvent(CityTargetSpellTokenEvent tokenEvent, Troop source, int x, int y, int mapLevel) => base.SetupTokenEvent(tokenEvent, source, x, y, mapLevel);
 }

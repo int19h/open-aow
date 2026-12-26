@@ -37,7 +37,7 @@ public class DispelMagicAbility : TouchAbility
     {
         if (owner is not null)
         {
-            if (owner.GetAbilitySetAt(AbilityId.DispelMagic))
+            if (owner.HasOwnAbility(AbilityId.DispelMagic))
             {
                 DispelMagicAbilityData? data = GetData(owner);
                 return data is not null ? data.Level : 1;
@@ -56,7 +56,7 @@ public class DispelMagicAbility : TouchAbility
     // AoWAb.PAS:4064
     public override bool GetEnabled(AbilityOwner owner)
     {
-        bool result = owner.GetAbilitySetAt(AbilityId);
+        bool result = owner.HasOwnAbility(AbilityId);
         if (result)
         {
             DispelMagicAbilityData? data = GetData(owner);
@@ -199,7 +199,7 @@ public class DispelMagicAbility : TouchAbility
                 Level = 1,
                 Enabled = true
             };
-            SetAbility(owner, index: AbilityId, value: 1);
+            owner.AddOwnAbility(this);
             owner.AddAbilityData(data);
             return true;
         }
@@ -228,7 +228,7 @@ public class DispelMagicAbility : TouchAbility
         {
             if (data.Level == 1)
             {
-                SetAbility(owner, index: AbilityId, value: 0);
+                owner.RemoveOwnAbility(AbilityId);
                 owner.RemoveAbilityData(data);
             }
             else
@@ -238,7 +238,7 @@ public class DispelMagicAbility : TouchAbility
         }
         else
         {
-            SetAbility(owner, index: AbilityId, value: 0);
+            owner.RemoveOwnAbility(AbilityId);
             return false;
         }
 

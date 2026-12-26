@@ -215,12 +215,6 @@ public sealed partial class MultiWindow(UIContext ui) : UIModule(ui)
         UI.ScenarioSetup.Execute(UI.SetupEvents.SetupControl);
     }
 
-    // AOWMultiWin.pas:285
-    public void ModemButtonClick() => UI.General.PlayButtonSound(0);
-
-    // AOWMultiWin.pas:291
-    public void DirectButtonClick() => UI.General.PlayButtonSound(0);
-
     // AOWMultiWin.pas:297
     public void EmailBtnClick()
     {

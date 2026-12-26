@@ -20,9 +20,6 @@ public class StrikeAbility : AdjustableAbility
 
     public MeleeRound MeleeRound { get; }
 
-    // AoWAb.PAS:1220
-    public override void Dispose() => base.Dispose();
-
     // AoWAb.PAS:1349
     public override CombatMode GetCombatMode(AbilityOwner? owner) => CombatMode.Melee;
 
@@ -289,11 +286,11 @@ public class StrikeAbility : AdjustableAbility
         }
 
         _ = base.Remove(owner);
-        for (int abilityId = owner.OwnAbilityCount - 1; abilityId >= 0; --abilityId)
+        foreach (Ability ability in owner.OwnAbilities.Reversed)
         {
-            if (owner.GetOwnAbilityEnabled(AbilityId.FromInt32(abilityId)) && owner.GetEngine().GamePack.AbilityControl[AbilityId.FromInt32(abilityId)] is StrikeEnhancementAbility)
+            if (ability is StrikeEnhancementAbility && owner.GetOwnAbilityEnabled(ability.AbilityId))
             {
-                while (owner.GetEngine().GamePack.AbilityControl[AbilityId.FromInt32(abilityId)].Remove(owner))
+                while (ability.Remove(owner))
                 {
                 }
             }

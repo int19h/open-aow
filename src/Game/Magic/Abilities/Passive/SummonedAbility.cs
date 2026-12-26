@@ -60,9 +60,9 @@ public class SummonedAbility : UnitEnchantmentAbility
     public static int GetDefaultDispelResistance(Troop? troop) => troop is Unit ? troop.UnitLevel + 3 : 0;
 
     // PassiveAb.pas:1147
-    public int UnitIndexToAIUpkeepPriority(int unitIndex)
+    public int UnitToAIUpkeepPriority(UnitResource unit)
     {
-        return GetEngine().GamePack.UnitResources.GetUnitResource(unitIndex).Level switch
+        return unit.Level switch
         {
             1 => 250,
             2 => 250,

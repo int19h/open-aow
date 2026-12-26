@@ -14,7 +14,7 @@ public class SummonSyron : SummonSpell
         BaseManaCost = 5;
         SpellLevel = 4;
         MagicSphere = MagicSphere.Cosmos;
-        UnitIndices.Items.Add(221);
+        UnitIndices.Items.Add(GetUnitReference("Syron"));
         CastDuration = 40;
         AIBasePriority = 500;
     }

@@ -17,9 +17,6 @@ public partial class EnterArenaEventLog(CustomNode? owner, EngineObject holder) 
     public int Trainable { get; set; }
     public List<int> UnitIds { get; } = [];
 
-    // Arena.pas:265
-    public override void Dispose() => base.Dispose();
-
     // Arena.pas:271
     public int GetCount() => UnitIds.Count;
 

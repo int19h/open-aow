@@ -313,13 +313,6 @@ public sealed partial class UnitWindow(UIContext ui) : UIModule(ui)
         AbilityTypeList.ListOffset = AbilityScrollBar.Position;
     }
 
-    // AoWUnitWindow.pas:568
-    public void ItemRHMouseDown(CheckBox sender, MouseButton button, ShiftStates shift, int x, int y)
-    {
-        CheckBox check = sender;
-        UI.ItemBanner.ItemId = check.Tag;
-    }
-
     // AoWUnitWindow.pas:575
     public void UnitWinResize()
     {

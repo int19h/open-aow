@@ -1,13 +1,14 @@
 // Translated from AoWE.pas.
+using Aow.Engine.Collections;
 using Aow.Engine.Nodes;
 using Aow.Formats.Tree;
-
+using Aow.Game.Magic;
 using Aow.Game.Magic.Abilities;
 
 namespace Aow.Game.Units;
 
 // Race. HeroType. Name. Alignment. Hidden. base statistics. Abilities. FaceIndex
-public class HeroResource : TroopResource
+public class HeroResource : TroopResource, IStableOrdered<CatalogKey>
 {
     public new const int ClassId = 131_633;
 
@@ -24,6 +25,11 @@ public class HeroResource : TroopResource
     }
 
     public string Name { get; set; } = "";
+
+    public CatalogKey StableKey => Owner is HeroResourceList catalog
+        ? catalog.KeyOf(this)
+        : throw new InvalidOperationException("A hero resource must have its place in the hero catalog before its key is read.");
+
     public int Race { get; private set; }
     public HeroType HeroType { get; set; }
     public Alignment Alignment { get; private set; }
@@ -73,20 +79,13 @@ public class HeroResource : TroopResource
     // Hero.PAS:2326
     public override int ResourceUserClassId() => Hero.ClassId;
 
-    // Hero.PAS:2329
-    // The resource list owns every resource of the game set.
-    public int HeroResourceIndex() => Owner!.FindChildIndex(this);
-
     // Hero.PAS:2332
     public int UsedSkillPoints()
     {
         int result = (Attack * 5) + (Defense * 5) + (Damage * 10) + (Resistance * 5) + (Hits * 5) + (Moves * 2);
-        for (int i = Abilities.OwnAbilityCount - 1; i >= 0; i--)
+        foreach (Ability ability in Abilities.OwnAbilities)
         {
-            if (Abilities.GetAbilitySetAt(AbilityId.FromInt32(i)))
-            {
-                result += GetEngine().GamePack.AbilityControl[AbilityId.FromInt32(i)].GetSkillPoints(Abilities);
-            }
+            result += ability.GetSkillPoints(Abilities);
         }
 
         return result;

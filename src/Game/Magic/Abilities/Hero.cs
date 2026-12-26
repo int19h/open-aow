@@ -7,6 +7,7 @@ using Aow.Engine.Collections;
 using Aow.Engine.Nodes;
 using Aow.Formats.Tree;
 using Aow.Game.AI.Groups;
+using Aow.Game.Catalog;
 using Aow.Game.Combat;
 using Aow.Game.Commands;
 using Aow.Game.Draw;
@@ -87,6 +88,21 @@ public partial class Hero : Troop, IPlayerListObserver, IEditorDropTarget
     public int CastingProgress { get; private set; }
     public int LibraryId { get; set; }
     public string LibraryName { get; set; } = "";
+
+    /// <summary>The base or library-qualified hero key, or null when the hero has no library.</summary>
+    public CatalogKey? LibraryKindKey
+    {
+        get
+        {
+            bool systemHero = Owner is HeroLibrary library
+                ? ReferenceEquals(library, GetEngine().GamePack.HeroLibraries.SystemLibrary)
+                : LibraryName is "" or "SystemLibrary";
+            string modId = Owner is HeroLibrary ownerLibrary ? ownerLibrary.LibraryName : LibraryName;
+            Hero? template = GetEngine().GamePack.HeroLibraries.FindHero(LibraryName, libraryId: LibraryId);
+            return CatalogName.ForLibraryEntry(CatalogMaps.HeroLibrary, libraryId: LibraryId, systemLibrary: systemHero,
+                modId: modId, derivedName: CatalogName.ForLibraryHero(template ?? this));
+        }
+    }
 
     public bool Registered { get; set; }
 
@@ -256,12 +272,6 @@ public partial class Hero : Troop, IPlayerListObserver, IEditorDropTarget
         drop.IsPlaced = placed;
     }
 
-    // Hero.PAS:1347
-    public override bool GetAbilitySetAt(AbilityId index) => base.GetAbilitySetAt(index);
-
-    // Hero.PAS:1344
-    public override void SetAbilitySet(AbilityId index, int value) => base.SetAbilitySet(index, value);
-
     // Hero.PAS:697
     public override AbilitySelectionTypes GetAbilitySelectionTypes() => AbilitySelectionTypes.Editor;
 
@@ -300,18 +310,7 @@ public partial class Hero : Troop, IPlayerListObserver, IEditorDropTarget
     // Hero.PAS:1429
     public override int GetAttack()
     {
-        int count = GetAbilityCount();
-        int result = 0;
-        // { Original includes the ability-count index in the scan. }
-        for (int i = 0; i <= count; i++)
-        {
-            AbilityOwner? owner = GetSuperlativeEnabledAbilityOwner(AbilityId.FromInt32(i));
-            if (owner is not null)
-            {
-                result = (result + owner.GetAbilityAttack(AbilityId.FromInt32(i))).TruncateToSByte();
-            }
-        }
-
+        int result = SumOfAbilities(static (ability, owner) => ability.GetAttack(owner));
         result = (HeroItems.GetAttack() + UnitAttack + result + HeroResource.Attack).TruncateToSByte();
         if (result < 1)
         {
@@ -324,17 +323,7 @@ public partial class Hero : Troop, IPlayerListObserver, IEditorDropTarget
     // Hero.PAS:1448
     public override int GetDefense()
     {
-        int count = GetAbilityCount();
-        int result = 0;
-        // { Original includes the ability-count index in the scan. }
-        for (int i = 0; i <= count; i++)
-        {
-            AbilityOwner? owner = GetSuperlativeEnabledAbilityOwner(AbilityId.FromInt32(i));
-            if (owner is not null)
-            {
-                result = (result + owner.GetAbilityDefense(AbilityId.FromInt32(i))).TruncateToSByte();
-            }
-        }
+        int result = SumOfAbilities(static (ability, owner) => ability.GetDefense(owner));
 
         int defense = HeroItems.GetDefense();
         Morale morale = GetMorale();
@@ -350,18 +339,7 @@ public partial class Hero : Troop, IPlayerListObserver, IEditorDropTarget
     // Hero.PAS:1467
     public override int GetDamage()
     {
-        int count = GetAbilityCount();
-        int result = 0;
-        // { Original includes the ability-count index in the scan. }
-        for (int i = 0; i <= count; i++)
-        {
-            AbilityOwner? owner = GetSuperlativeEnabledAbilityOwner(AbilityId.FromInt32(i));
-            if (owner is not null)
-            {
-                result = (result + owner.GetAbilityDamage(AbilityId.FromInt32(i))).TruncateToSByte();
-            }
-        }
-
+        int result = SumOfAbilities(static (ability, owner) => ability.GetDamage(owner));
         result = (HeroItems.GetDamage() + UnitDamage + result + HeroResource.Damage).TruncateToSByte();
         if (result < 1)
         {
@@ -374,17 +352,7 @@ public partial class Hero : Troop, IPlayerListObserver, IEditorDropTarget
     // Hero.PAS:1486
     public override int GetResistance()
     {
-        int count = GetAbilityCount();
-        int result = 0;
-        // { Original includes the ability-count index in the scan. }
-        for (int i = 0; i <= count; i++)
-        {
-            AbilityOwner? owner = GetSuperlativeEnabledAbilityOwner(AbilityId.FromInt32(i));
-            if (owner is not null)
-            {
-                result = (result + owner.GetAbilityResistance(AbilityId.FromInt32(i))).TruncateToSByte();
-            }
-        }
+        int result = SumOfAbilities(static (ability, owner) => ability.GetResistance(owner));
 
         int resistance = HeroItems.GetResistance();
         Morale morale = GetMorale();
@@ -627,7 +595,7 @@ public partial class Hero : Troop, IPlayerListObserver, IEditorDropTarget
     public override bool GetAbilityEnabled(AbilityId abilityId) => base.GetAbilityEnabled(abilityId) || HeroItems.GetAbilityEnabled(abilityId) || Inventory.GetAbilityEnabled(abilityId);
 
     // Hero.PAS:1403
-    public override bool GetAbilitySet(AbilityId abilityId) => base.GetAbilitySet(abilityId) || HeroItems.GetAbilitySet(abilityId) || Inventory.GetAbilitySet(abilityId);
+    public override bool HasAbility(AbilityId abilityId) => base.HasAbility(abilityId) || HeroItems.HasAbility(abilityId) || Inventory.HasAbility(abilityId);
 
     // Hero.PAS:1410
     public override string GetAbilityName(AbilityId abilityId)
@@ -639,18 +607,22 @@ public partial class Hero : Troop, IPlayerListObserver, IEditorDropTarget
     // Hero.PAS:1393
     public override AbilityOwner? GetAbilityOwner(AbilityId abilityId) => GetSuperlativeAbilityOwner(abilityId);
 
-    // Hero.PAS:1353
-    public override int GetAbilityCount()
+    /// <summary>The own abilities, those of the worn items and those of the items that work in the bag.</summary>
+    public override AbilitySet AvailableAbilities => OwnAbilities.Union(HeroItems.Abilities).Union(Inventory.UsableAbilities);
+
+    // Each enabled ability counts once, with the owner that has the highest level of it.
+    private int SumOfAbilities(Func<Ability, AbilityOwner, int> value)
     {
-        int result = OwnAbilityCount;
-        int count = HeroItems.GetAbilityCount();
-        if (count > result)
+        int sum = 0;
+        foreach (Ability ability in AvailableAbilities)
         {
-            result = count;
+            if (GetSuperlativeEnabledAbilityOwner(ability.AbilityId) is { } owner)
+            {
+                sum = (sum + value(ability, owner)).TruncateToSByte();
+            }
         }
 
-        count = Inventory.GetAbilityCount();
-        return count > result ? count : result;
+        return sum;
     }
 
     // Hero.PAS:1028
@@ -1052,16 +1024,12 @@ public partial class Hero : Troop, IPlayerListObserver, IEditorDropTarget
     public int UsedSkillPoints()
     {
         int result = (UnitAttack * 5) + (UnitDefense * 5) + (UnitDamage * 10) + (UnitResistance * 5) + (UnitHits * 5) + (UnitMoves * 2);
-        for (int i = OwnAbilityCount - 1; i >= 0; i--)
+        foreach (Ability ability in OwnAbilities)
         {
-            if (GetAbilitySetAt(AbilityId.FromInt32(i)))
+            result += ability.GetSkillPoints(this);
+            if (HeroResource.Abilities.OwnAbilities.Contains(ability))
             {
-                GamePack gamePack = GetEngine().GamePack;
-                result += gamePack.AbilityControl[AbilityId.FromInt32(i)].GetSkillPoints(this);
-                if (HeroResource.Abilities.GetAbilitySetAt(AbilityId.FromInt32(i)))
-                {
-                    result -= gamePack.AbilityControl[AbilityId.FromInt32(i)].GetSkillPoints(HeroResource.Abilities);
-                }
+                result -= ability.GetSkillPoints(HeroResource.Abilities);
             }
         }
 
@@ -1416,9 +1384,6 @@ public partial class Hero : Troop, IPlayerListObserver, IEditorDropTarget
         }
     }
 
-    // Hero.PAS:1221
-    public void ListSpells(SpellList list) => GetEngine().StrategicMap.Players.GetPlayers(Player).MagicControl.ListSpells(list, spellTypes: SpellTypes.Combat | SpellTypes.Unit | SpellTypes.Global);
-
     private enum HeroUpgradeKind
     {
         Attack = 0,
@@ -1604,9 +1569,6 @@ public partial class Hero : Troop, IPlayerListObserver, IEditorDropTarget
         }
     }
 
-    // Hero.PAS:1350
-    public bool GetUnitAbilityEnabled(AbilityId abilityId) => base.GetAbilityEnabled(abilityId);
-
     // Hero.PAS:1363
     public AbilityOwner? GetSuperlativeEnabledAbilityOwner(AbilityId abilityId)
     {
@@ -1635,7 +1597,7 @@ public partial class Hero : Troop, IPlayerListObserver, IEditorDropTarget
     // Hero.PAS:1378
     public AbilityOwner? GetSuperlativeAbilityOwner(AbilityId abilityId)
     {
-        AbilityOwner? best = GetAbilitySetAt(abilityId) ? this : (AbilityOwner?)null;
+        AbilityOwner? best = HasOwnAbility(abilityId) ? this : (AbilityOwner?)null;
         AbilityOwner? candidate = HeroItems.GetSuperlativeAbilityOwner(abilityId);
         if (candidate is not null)
         {

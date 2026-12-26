@@ -121,11 +121,6 @@ public readonly struct UnitCollection : IReadOnlyList<Troop>
         => this.FindLastIndex(behavior, match: static (sought, troop) =>
             troop.Group is AIGroup group && group.GroupClass.Behavior == sought);
 
-    // Unit.PAS:2253
-    public int IndexOfGroupId(int id)
-        => this.FindLastIndex(id, match: static (sought, troop) =>
-            troop.Group is AIGroup group && group.GroupId == sought);
-
     // Unit.PAS:2265
     public Troop? FindId(int id) => this.FindLast(troop => troop.UnitId == id);
 
