@@ -340,97 +340,114 @@ public sealed class CampaignTransferSettings : EngineObject
         SelectedSpheres.Clear();
     }
 
-    // Diplomacy.pas:1955
-    public bool AddItem(int index)
+    /// <summary>
+    /// Heroes, then items, then units, each in list order. The window and
+    /// <see cref="AutoSelect"/> both read this list.
+    /// </summary>
+    internal IReadOnlyList<CampaignTransferCandidate> Candidates
     {
-        if (index >= 0 && index < Items.Count && SelectedItems.IndexOf(index) == -1 && Items.GetItem(index)!.CampaignTransferPoints <= TransferPointsLeft)
+        get
         {
-            int campaignTransferPoints = Items.GetItem(index)!.CampaignTransferPoints;
-            TransferPointsLeft -= campaignTransferPoints;
-            SelectedItems.Add(index);
-            return true;
-        }
-        else
-        {
-            return false;
+            List<CampaignTransferCandidate> candidates = [];
+            for (int i = 0; i < Heroes.Count; i++)
+            {
+                Hero hero = Heroes.GetHero(i);
+                candidates.Add(new CampaignTransferCandidate.HeroChoice(
+                    hero,
+                    price: hero.GetCampaignTransferPoints(),
+                    index: i,
+                    state: SelectedHeroes.IndexOf(i) == -1 ? CampaignTransferState.Available : CampaignTransferState.Selected));
+            }
+
+            for (int i = 0; i < Items.Count; i++)
+            {
+                Item item = Items.GetItem(i)!;
+                candidates.Add(new CampaignTransferCandidate.ItemChoice(
+                    item,
+                    price: item.CampaignTransferPoints,
+                    index: i,
+                    state: SelectedItems.IndexOf(i) == -1 ? CampaignTransferState.Available : CampaignTransferState.Selected));
+            }
+
+            for (int i = 0; i < Units.Count; i++)
+            {
+                Troop unit = Units.GetUnit(i);
+                candidates.Add(new CampaignTransferCandidate.UnitChoice(
+                    unit,
+                    price: unit.GetCampaignTransferPoints(),
+                    index: i,
+                    state: SelectedUnits.IndexOf(i) == -1 ? CampaignTransferState.Available : CampaignTransferState.Selected));
+            }
+
+            return candidates;
         }
     }
+
+    // Diplomacy.pas:1955
+    public bool AddItem(int index)
+        => AddIndexed(SelectedItems, index, count: Items.Count, price: () => Items.GetItem(index)!.CampaignTransferPoints);
 
     // Diplomacy.pas:1968
     public bool DeleteItem(int index)
-    {
-        if (SelectedItems.Remove(index))
-        {
-            int campaignTransferPoints = Items.GetItem(index)!.CampaignTransferPoints;
-            TransferPointsLeft += campaignTransferPoints;
-            return true;
-        }
-        else
-        {
-            return false;
-        }
-    }
+        => DeleteIndexed(SelectedItems, index, price: () => Items.GetItem(index)!.CampaignTransferPoints);
 
     // Diplomacy.pas:1978
     public bool AddHero(int index)
-    {
-        if (index >= 0 && index < Heroes.Count && SelectedHeroes.IndexOf(index) == -1 && Heroes.GetHero(index).GetCampaignTransferPoints() <= TransferPointsLeft)
-        {
-            int campaignTransferPoints = Heroes.GetHero(index).GetCampaignTransferPoints();
-            TransferPointsLeft -= campaignTransferPoints;
-            SelectedHeroes.Add(index);
-            return true;
-        }
-        else
-        {
-            return false;
-        }
-    }
+        => AddIndexed(SelectedHeroes, index, count: Heroes.Count, price: () => Heroes.GetHero(index).GetCampaignTransferPoints());
 
     // Diplomacy.pas:1991
     public bool DeleteHero(int index)
-    {
-        if (SelectedHeroes.Remove(index))
-        {
-            int campaignTransferPoints = Heroes.GetHero(index).GetCampaignTransferPoints();
-            TransferPointsLeft += campaignTransferPoints;
-            return true;
-        }
-        else
-        {
-            return false;
-        }
-    }
+        => DeleteIndexed(SelectedHeroes, index, price: () => Heroes.GetHero(index).GetCampaignTransferPoints());
 
     // Diplomacy.pas:2001
     public bool AddUnit(int index)
-    {
-        if (index >= 0 && index < Units.Count && SelectedUnits.IndexOf(index) == -1 && Units.GetUnit(index).GetCampaignTransferPoints() <= TransferPointsLeft)
-        {
-            int campaignTransferPoints = Units.GetUnit(index).GetCampaignTransferPoints();
-            TransferPointsLeft -= campaignTransferPoints;
-            SelectedUnits.Add(index);
-            return true;
-        }
-        else
-        {
-            return false;
-        }
-    }
+        => AddIndexed(SelectedUnits, index, count: Units.Count, price: () => Units.GetUnit(index).GetCampaignTransferPoints());
 
     // Diplomacy.pas:2014
     public bool DeleteUnit(int index)
-    {
-        if (SelectedUnits.Remove(index))
+        => DeleteIndexed(SelectedUnits, index, price: () => Units.GetUnit(index).GetCampaignTransferPoints());
+
+    internal bool Add(CampaignTransferCandidate candidate)
+        => candidate switch
         {
-            int campaignTransferPoints = Units.GetUnit(index).GetCampaignTransferPoints();
-            TransferPointsLeft += campaignTransferPoints;
+            CampaignTransferCandidate.HeroChoice choice => AddHero(choice.Index),
+            CampaignTransferCandidate.ItemChoice choice => AddItem(choice.Index),
+            CampaignTransferCandidate.UnitChoice choice => AddUnit(choice.Index),
+            _ => false,
+        };
+
+    internal bool Delete(CampaignTransferCandidate candidate)
+        => candidate switch
+        {
+            CampaignTransferCandidate.HeroChoice choice => DeleteHero(choice.Index),
+            CampaignTransferCandidate.ItemChoice choice => DeleteItem(choice.Index),
+            CampaignTransferCandidate.UnitChoice choice => DeleteUnit(choice.Index),
+            _ => false,
+        };
+
+    private bool AddIndexed(List<int> selected, int index, int count, Func<int> price)
+    {
+        if (index >= 0 && index < count && selected.IndexOf(index) == -1 && price() <= TransferPointsLeft)
+        {
+            int points = price();
+            TransferPointsLeft -= points;
+            selected.Add(index);
             return true;
         }
-        else
+
+        return false;
+    }
+
+    private bool DeleteIndexed(List<int> selected, int index, Func<int> price)
+    {
+        if (selected.Remove(index))
         {
-            return false;
+            int points = price();
+            TransferPointsLeft += points;
+            return true;
         }
+
+        return false;
     }
 
     // Diplomacy.pas:2024
@@ -507,68 +524,28 @@ public sealed class CampaignTransferSettings : EngineObject
     }
 
     // Diplomacy.pas:2065
+    // The shared list is heroes, then items, then units. Affordable ones that are still
+    // available are sorted by price with the Delphi descending quicksort, and the first is taken.
     public void AutoSelect()
     {
         ClearSelection();
-        List<CampaignTransferCandidate> candidates = [];
+        List<CampaignTransferCandidate> affordable = [];
         bool done = false;
         while (!done)
         {
-            candidates.Clear();
-            int points;
-            for (int i = 0, last = Heroes.Count - 1; i <= last; i++)
+            affordable.Clear();
+            foreach (CampaignTransferCandidate candidate in Candidates)
             {
-                if (SelectedHeroes.IndexOf(i) == -1)
+                if (candidate.State == CampaignTransferState.Available && candidate.Price <= TransferPointsLeft)
                 {
-                    points = Heroes.GetHero(i).GetCampaignTransferPoints();
-                    if (points <= TransferPointsLeft)
-                    {
-                        candidates.Add(new CampaignTransferCandidate(CampaignTransferKind.Hero, Index: i, Points: points));
-                    }
+                    affordable.Add(candidate);
                 }
             }
 
-            for (int i = 0, last = Items.Count - 1; i <= last; i++)
+            affordable.SortDelphiDescending(key: static candidate => candidate.Price);
+            if (affordable.Count != 0)
             {
-                if (SelectedItems.IndexOf(i) == -1)
-                {
-                    points = Items.GetItem(i)!.CampaignTransferPoints;
-                    if (points <= TransferPointsLeft)
-                    {
-                        candidates.Add(new CampaignTransferCandidate(CampaignTransferKind.Item, Index: i, Points: points));
-                    }
-                }
-            }
-
-            for (int i = 0, last = Units.Count - 1; i <= last; i++)
-            {
-                if (SelectedUnits.IndexOf(i) == -1)
-                {
-                    points = Units.GetUnit(i).GetCampaignTransferPoints();
-                    if (points <= TransferPointsLeft)
-                    {
-                        candidates.Add(new CampaignTransferCandidate(CampaignTransferKind.Unit, Index: i, Points: points));
-                    }
-                }
-            }
-
-            candidates.SortDelphiDescending(key: static candidate => candidate.Points);
-            if (candidates.Count != 0)
-            {
-                switch (candidates[0].Kind)
-                {
-                    case CampaignTransferKind.Hero:
-                        _ = AddHero(candidates[0].Index);
-                        break;
-                    case CampaignTransferKind.Item:
-                        _ = AddItem(candidates[0].Index);
-                        break;
-                    case CampaignTransferKind.Unit:
-                        _ = AddUnit(candidates[0].Index);
-                        break;
-                    default:
-                        break;
-                }
+                _ = Add(affordable[0]);
             }
             else
             {
@@ -716,13 +693,4 @@ public sealed class CampaignTransferSettings : EngineObject
             }
         }
     }
-
-    private enum CampaignTransferKind
-    {
-        Hero = 0,
-        Item = 1,
-        Unit = 2,
-    }
-
-    private readonly record struct CampaignTransferCandidate(CampaignTransferKind Kind, int Index, int Points);
 }

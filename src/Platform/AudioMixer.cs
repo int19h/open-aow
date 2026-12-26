@@ -68,10 +68,17 @@ public sealed class AudioMixer : IDisposable
 
     public void ReplaceSong(TrackerSong? song)
     {
+        TrackerSong? previous = ExchangeSong(song);
+        previous?.Dispose();
+    }
+
+    // The caller disposes the returned song after it leaves the mixer lock.
+    internal TrackerSong? ExchangeSong(TrackerSong? song)
+    {
         TrackerSong? previous = Song;
         Song = song;
         SongEnded = false;
-        previous?.Dispose();
+        return previous;
     }
 
     public Voice? Play(WaveData data)
