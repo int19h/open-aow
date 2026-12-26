@@ -6268,7 +6268,7 @@ public sealed class FiveSiteTroopDisposalTests
         Assert.NotEqual(0, army.UnitsInTransporter() & passengerBit);
         Assert.Equal(0, army.ValidateMoveSelection(boatBit));
         Assert.Equal(passengerBit | boatBit, army.ValidateMoveSelection(passengerBit | boatBit));
-        Assert.False(boat.CanDisband().Allowed);
+        Assert.False(boat.CanDisband().IsAllowed);
 
         Assert.True(land.AddUnit(passenger));
         Assert.False(passenger.IsDisposed);
@@ -6276,7 +6276,7 @@ public sealed class FiveSiteTroopDisposalTests
         Assert.Equal(0, army.UnitsInTransporter());
         boatBit = 1 << army.IndexOfChild(boat);
         Assert.Equal(boatBit, army.ValidateMoveSelection(boatBit));
-        Assert.True(boat.CanDisband().Allowed);
+        Assert.True(boat.CanDisband().IsAllowed);
         Assert.Empty(InvariantChecks.Check(world.Invariants));
     }
 
