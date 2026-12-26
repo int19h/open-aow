@@ -10,7 +10,6 @@ namespace Aow.Game.Draw;
 // (the output rectangle), FInvMatrix, FRealizePalet, FLastVBTime
 public partial class DisplayController(Component? owner) : Component(owner)
 {
-
     // DisplayC.pas:554
     // An activated controller has a surface for each index that its display uses, and the blits below run only then.
     public virtual Surface? GetSurface(int index) => null;
@@ -238,9 +237,6 @@ public partial class DisplayController(Component? owner) : Component(owner)
 
         return DisplayControllerError.Ok;
     }
-
-    // DisplayC.pas:762
-    public virtual DisplayControllerError SupportDisplayMode(CustomDisplay display) => DisplayControllerError.NotSupported;
 
     // DisplayC.pas:767
     public virtual DisplayControllerError SetPalette(Palette palette) => DisplayControllerError.NotSupported;

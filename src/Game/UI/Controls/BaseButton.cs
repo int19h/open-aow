@@ -121,7 +121,7 @@ public class BaseButton(Component? owner) : Control(owner)
         {
             if (Visible && Valid)
             {
-                RaisePreDraw(surfDesc: lockedSurface);
+                RaisePreDraw(lockedSurface: lockedSurface);
 
                 if (Checked)
                 {
@@ -181,7 +181,7 @@ public class BaseButton(Component? owner) : Control(owner)
                     }
                 }
 
-                RaiseDraw(surfDesc: lockedSurface);
+                RaiseDraw(lockedSurface: lockedSurface);
             }
         }
         catch (Exception error)

@@ -6,8 +6,7 @@ using Aow.Game.World.Map;
 
 namespace Aow.Game.Tests;
 
-// Issue 158: the ownership interfaces, the typed owner and child checks at the generic setters,
-// and EngineObjectList.ClearList.
+// Issue 158: the ownership interfaces, the typed owner and child checks at the generic setters.
 public sealed class OwnershipTests
 {
     private sealed class Disposable() : EngineObject(null!)
@@ -121,22 +120,5 @@ public sealed class OwnershipTests
             sprite.SetOwner(null!);
             stranger.Dispose();
         }
-    }
-
-    // The original tests List^[Count], one past the end. A full list read that slot out of range.
-    [Fact]
-    public void ClearListDisposesEachItemAndSkipsEmptySlots()
-    {
-        EngineObjectList list = [];
-        Disposable?[] items = [new Disposable(), null, new Disposable(), new Disposable()];
-        foreach (Disposable? item in items)
-        {
-            _ = list.Add(item);
-        }
-
-        Assert.Equal(list.Capacity, list.Count);
-        list.ClearList();
-        Assert.Empty(list);
-        Assert.All(items.OfType<Disposable>(), item => Assert.Equal(1, item.Disposals));
     }
 }

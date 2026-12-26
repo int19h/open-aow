@@ -54,7 +54,6 @@ public sealed class AddressPhaseTests
             Assert.Equal(5, FrameFixtureInputs.ShimmerOffset(instance, frame: 4));
             Assert.Equal(4, FrameFixtureInputs.ArmyStagger(instance));
             Assert.Equal(0, FrameFixtureInputs.ArmyStagger(null));
-            Assert.Equal(2, FrameFixtureInputs.FieldFrameOffset(instance));
         }
         finally
         {

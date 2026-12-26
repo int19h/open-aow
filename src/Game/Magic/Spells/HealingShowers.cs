@@ -51,11 +51,5 @@ public class HealingShowers : GlobalTargetSpell
         return true;
     }
 
-    // GlobalTargetSpells.pas:2291
-    public override bool ValidTargetSelectionMapField(MapField field) => base.ValidTargetSelectionMapField(field);
-
-    // GlobalTargetSpells.pas:2287
-    public override bool ValidTargetMapField(MapField field) => base.ValidTargetMapField(field);
-
     private static readonly string s_healingShowersText = "Healing Showers";
 }

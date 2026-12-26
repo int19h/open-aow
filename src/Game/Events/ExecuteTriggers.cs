@@ -19,12 +19,4 @@ public static class ExecuteTriggerConversions
         /// <summary>The flag of the trigger. A value outside the members' ordinals has no flag, as it is in no Delphi set.</summary>
         public ExecuteTriggers ToFlag() => (int)trigger is >= 0 and <= 2 ? (ExecuteTriggers)(1U << (int)trigger) : ExecuteTriggers.None;
     }
-
-    extension(ExecuteTriggers triggers)
-    {
-        /// <summary>The member of a value that holds exactly one member.</summary>
-        public ExecuteTrigger ToExecuteTrigger() => System.Numerics.BitOperations.IsPow2((uint)triggers)
-            ? (ExecuteTrigger)System.Numerics.BitOperations.TrailingZeroCount((uint)triggers)
-            : throw new ArgumentOutOfRangeException(paramName: nameof(triggers), message: "The value does not hold exactly one member.");
-    }
 }

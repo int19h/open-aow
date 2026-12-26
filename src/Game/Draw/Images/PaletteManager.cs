@@ -11,9 +11,6 @@ public sealed class PaletteManager : IDisposable
     // ImageLib.pas:6984
     internal int GetCount() => Palettes.Count;
 
-    // ImageLib.pas:6989
-    internal LibraryImagePalette GetPalette(int index) => Palettes[index];
-
     // ImageLib.pas:6994
     internal void UpdateIndices()
     {
@@ -118,5 +115,4 @@ public sealed class PaletteManager : IDisposable
     }
 
     public int Count => GetCount();
-
 }

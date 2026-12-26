@@ -56,14 +56,4 @@ public static class EngineServices
 
         return ImmutableArray.Create(table);
     }
-
-    internal static void Fill<T>(Span<T> buffer, int count, T value)
-    {
-        if (count < 0)
-        {
-            throw new ArgumentOutOfRangeException(paramName: null, message: "Negative fill count");
-        }
-
-        buffer[..count].Fill(value);
-    }
 }

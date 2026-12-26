@@ -36,8 +36,8 @@
             "ObservableNode.UpdateCount": 0,
             "ObservableNode._children": {
               "$type": "Aow.Engine.Nodes.EngineObjectList",
-              "DelphiList\u00601.count": 0,
-              "DelphiList\u00601.items": []
+              "DelphiList\u00601._count": 0,
+              "DelphiList\u00601._items": []
             }
           },
           "ArmyHexSprite.MoveSteps": 0,
@@ -104,8 +104,8 @@
             "ObservableNode.UpdateCount": 0,
             "ObservableNode._children": {
               "$type": "Aow.Engine.Nodes.EngineObjectList",
-              "DelphiList\u00601.count": 0,
-              "DelphiList\u00601.items": []
+              "DelphiList\u00601._count": 0,
+              "DelphiList\u00601._items": []
             }
           },
           "ArmyHexSprite.MoveSteps": 0,

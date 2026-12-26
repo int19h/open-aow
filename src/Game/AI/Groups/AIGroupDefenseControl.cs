@@ -5,7 +5,7 @@ using Aow.Game.Units;
 
 namespace Aow.Game.AI.Groups;
 
-// selector, custom state, mode, defend mode
+// selector, mode, defend mode
 public class AIGroupDefenseControl : AIGroupTask
 {
     // AIGroup.pas:1807
@@ -15,13 +15,11 @@ public class AIGroupDefenseControl : AIGroupTask
         // AIGroup.pas:1811. AoWEPACK.dpl 0x55739F70 holds 0x05 (Produce | OptimizeLocation).
         _mode = Modes.Produce | Modes.OptimizeLocation;
         DefendMode = GroupDefendMode.Wait;
-        State = 0;
+        Enter(Step.ChooseDefenders);
     }
 
     [SuppressMessage("Style", "IDE0032:Use auto property", Justification = "Construction snapshots record this field, and an auto property changes the recorded name.")]
     private readonly GroupDefenseSelector _selector;
-
-    public int CustomState { get; init; }
 
     [SuppressMessage("Style", "IDE0032:Use auto property", Justification = "Construction snapshots record this field, and an auto property changes the recorded name.")]
     private readonly Modes _mode;
@@ -40,22 +38,22 @@ public class AIGroupDefenseControl : AIGroupTask
     }
 
     // AIGroup.pas:1822
-    public override bool Busy => State != -1 && Status.Contains(AIGroupTaskStatuses.Activated);
+    public override bool Busy => !IsDone && Status.Contains(AIGroupTaskStatuses.Activated);
 
     // AIGroup.pas:1827
     public override bool Activate(AIGroupControl control)
     {
         GroupControl = control;
-        State = 0;
+        Enter(Step.ChooseDefenders);
         return true;
     }
 
     // AIGroup.pas:1834
     public override bool Process()
     {
-        switch (State)
+        switch (_step)
         {
-            case 0:
+            case Step.ChooseDefenders:
                 {
                     AIGroupControl aiGroupControl = GroupControl;
                     _ = _selector.Execute(aiGroupControl.Group, aiGroupControl.Location.X, aiGroupControl.Location.Y, mapLevel: aiGroupControl.Location.MapLevel, units: null);
@@ -97,12 +95,12 @@ public class AIGroupDefenseControl : AIGroupTask
                             GroupControl.Done();
                             if (_mode.Contains(Modes.Produce))
                             {
-                                State = 1;
+                                Enter(Step.Finish);
                             }
 
                             break;
                         case GroupDefendMode.Custom:
-                            GroupControl.State = CustomState;
+                            GroupControl.ContinueAfterDefense();
                             Done();
                             break;
                         default:
@@ -115,7 +113,7 @@ public class AIGroupDefenseControl : AIGroupTask
                 }
 
                 break;
-            case 1:
+            case Step.Finish:
                 Done();
                 break;
             default:
@@ -137,5 +135,23 @@ public class AIGroupDefenseControl : AIGroupTask
     public enum GroupDefendMode : byte
     {
         Split = 0, Wait = 1, Custom = 2
+    }
+
+    private Step _step;
+
+    private void Enter(Step step)
+    {
+        _step = step;
+        ClearDone();
+    }
+
+    protected internal override void Restart() => Enter(Step.ChooseDefenders);
+
+    protected internal override string StepName => IsDone ? "Done" : _step.ToString();
+
+    private enum Step
+    {
+        ChooseDefenders,
+        Finish,
     }
 }

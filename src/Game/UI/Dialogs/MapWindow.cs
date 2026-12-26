@@ -27,7 +27,7 @@ public sealed partial class MapWindow(UIContext ui) : UIModule(ui)
     public AlignHeight MapAlignHeight { get; set; }
 
     // AOWMWindow.pas:61
-    public bool InsideMap(int X, int Y) => X > MainWindow.WinLeft + 12 && X < MainWindow.WinLeft + MainWindow.WinWidth - 12 && Y > MainWindow.WinTop + 12 && Y < MainWindow.WinTop + MainWindow.WinHeight - 12;
+    public bool InsideMap(int x, int y) => x > MainWindow.WinLeft + 12 && x < MainWindow.WinLeft + MainWindow.WinWidth - 12 && y > MainWindow.WinTop + 12 && y < MainWindow.WinTop + MainWindow.WinHeight - 12;
 
     // AOWMWindow.pas:53
     public void MWindowCreate()
@@ -153,7 +153,7 @@ public sealed partial class MapWindow(UIContext ui) : UIModule(ui)
     public void MapWindowExit() => UI.Engine.StrategicMapOrNull?.Mouse.Move(ShiftStates.None, -1, -1);
 
     // AOWMWindow.pas:150
-    public void MapWindowPreDrawSurface(Surface? surface, int X, int Y)
+    public void MapWindowPreDrawSurface(Surface? surface, int x, int y)
     {
         if (UI.Engine.StrategicMapOrNull is not null)
         {
@@ -167,7 +167,7 @@ public sealed partial class MapWindow(UIContext ui) : UIModule(ui)
             else
             {
                 // The window passes the display's surface.
-                MapViewer.ShowScene(X + 12, Y + 12, surface: surface!);
+                MapViewer.ShowScene(x + 12, y + 12, surface: surface!);
             }
         }
     }
@@ -182,7 +182,7 @@ public sealed partial class MapWindow(UIContext ui) : UIModule(ui)
             PressEndTurnShortcut(key, shift);
         }
 
-        int k = key;
+        int mappedKey = key;
         switch (UI.Engine.Language)
         {
             case (byte)GameSettings.Language.Spanish:
@@ -191,14 +191,14 @@ public sealed partial class MapWindow(UIContext ui) : UIModule(ui)
                     case 65:
                         if (shift.Contains(ShiftStates.Control))
                         {
-                            k = 79;
+                            mappedKey = 79;
                         }
 
                         break;
                     case 71:
                         if (shift.Contains(ShiftStates.Control))
                         {
-                            k = 83;
+                            mappedKey = 83;
                         }
 
                         break;
@@ -213,7 +213,7 @@ public sealed partial class MapWindow(UIContext ui) : UIModule(ui)
 
         if (MapViewer is not null && UI.Engine.StrategicMapOrNull is not null)
         {
-            switch (k)
+            switch (mappedKey)
             {
                 case 37:
                     UI.MapWindow.MapViewer.SceneX = UI.MapWindow.MapViewer.SceneX - 32;
@@ -263,7 +263,7 @@ public sealed partial class MapWindow(UIContext ui) : UIModule(ui)
                     break;
                 case 79:
                 case 114:
-                    if (UI.Engine.CombatMapOrNull is null && (k == 114 || shift.Contains(ShiftStates.Control)))
+                    if (UI.Engine.CombatMapOrNull is null && (mappedKey == 114 || shift.Contains(ShiftStates.Control)))
                     {
                         UI.FileDialogWindow.Mode = 0;
                         UI.FileDialogWindow.Window.Visible = true;
@@ -272,7 +272,7 @@ public sealed partial class MapWindow(UIContext ui) : UIModule(ui)
                     break;
                 case 83:
                 case 115:
-                    if (UI.Engine.CombatMapOrNull is null && (k == 115 || shift.Contains(ShiftStates.Control)))
+                    if (UI.Engine.CombatMapOrNull is null && (mappedKey == 115 || shift.Contains(ShiftStates.Control)))
                     {
                         UI.FileDialogWindow.Mode = 1;
                         UI.FileDialogWindow.Window.Visible = true;

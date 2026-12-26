@@ -57,7 +57,7 @@ public sealed partial class FactionSelectionWindow(UIContext ui) : UIModule(ui)
     }
 
     // AoWSelFactionWin.pas:82
-    public void LightPnlMouseDown(MouseButton button, ShiftStates shift, int X, int Y)
+    public void LightPnlMouseDown(MouseButton button, ShiftStates shift, int x, int y)
     {
         if (!DarkNameLabel.Visible && !LightNameLabel.Visible)
         {
@@ -76,7 +76,7 @@ public sealed partial class FactionSelectionWindow(UIContext ui) : UIModule(ui)
     }
 
     // AoWSelFactionWin.pas:100
-    public void DarkPnlMouseDown(MouseButton button, ShiftStates shift, int X, int Y)
+    public void DarkPnlMouseDown(MouseButton button, ShiftStates shift, int x, int y)
     {
         if (!LightNameLabel.Visible && !DarkNameLabel.Visible)
         {
@@ -117,7 +117,7 @@ public sealed partial class FactionSelectionWindow(UIContext ui) : UIModule(ui)
     }
 
     // AoWSelFactionWin.pas:138
-    public void FactionPnlMouseMove(ShiftStates shift, int X, int Y)
+    public void FactionPnlMouseMove(ShiftStates shift, int x, int y)
     {
         if (!LightPanel.Handled && !DarkNameLabel.Visible && !DarkPanel.Handled && !LightNameLabel.Visible)
         {
@@ -129,7 +129,7 @@ public sealed partial class FactionSelectionWindow(UIContext ui) : UIModule(ui)
     }
 
     // AoWSelFactionWin.pas:148
-    public void LightPnlMouseMove(ShiftStates shift, int X, int Y)
+    public void LightPnlMouseMove(ShiftStates shift, int x, int y)
     {
         if (!LightNameLabel.Visible && !DarkSphereImage.Visible)
         {
@@ -141,7 +141,7 @@ public sealed partial class FactionSelectionWindow(UIContext ui) : UIModule(ui)
     }
 
     // AoWSelFactionWin.pas:158
-    public void DarkPnlMouseMove(ShiftStates shift, int X, int Y)
+    public void DarkPnlMouseMove(ShiftStates shift, int x, int y)
     {
         if (!DarkNameLabel.Visible && !LightSphereImage.Visible)
         {
@@ -196,9 +196,9 @@ public sealed partial class FactionSelectionWindow(UIContext ui) : UIModule(ui)
                 }
             }
 
-            Rect r = new(FactionPanel.AbsoluteLeft, FactionPanel.AbsoluteTop, FactionPanel.AbsoluteLeft + FactionPanel.WinWidth, FactionPanel.AbsoluteTop + FactionPanel.WinHeight);
+            Rect panelRectangle = new(FactionPanel.AbsoluteLeft, FactionPanel.AbsoluteTop, FactionPanel.AbsoluteLeft + FactionPanel.WinWidth, FactionPanel.AbsoluteTop + FactionPanel.WinHeight);
 
-            UI.TitleWindow.MainWindow.AddBlitRectangle(ref r, sender: null);
+            UI.TitleWindow.MainWindow.AddBlitRectangle(ref panelRectangle, sender: null);
         }
     }
 
@@ -262,11 +262,11 @@ public sealed partial class FactionSelectionWindow(UIContext ui) : UIModule(ui)
             return false;
         }
 
-        int i;
-        for (i = 0; i < hexSpriteMap.Players.Count && hexSpriteMap.Players.GetPlayers(i).PlayerType != PlayerType.Human; i++)
+        int playerIndex;
+        for (playerIndex = 0; playerIndex < hexSpriteMap.Players.Count && hexSpriteMap.Players.GetPlayers(playerIndex).PlayerType != PlayerType.Human; playerIndex++)
         {
         }
-        Player? players = hexSpriteMap.Players.FindPlayer(i);
+        Player? players = hexSpriteMap.Players.FindPlayer(playerIndex);
         if (players is null)
         {
             InvalidOperationException error = new("The first campaign scenario has no human player.");
@@ -321,21 +321,21 @@ public sealed partial class FactionSelectionWindow(UIContext ui) : UIModule(ui)
 
     private static void ParseFontText(string text, DelphiStringCollection strings, ImageLibraryFont font, int maxWidth)
     {
-        int i = 1;
+        int characterIndex = 1;
         int number = 0;
         string textLocal = "";
-        int j;
-        for (int length = text.Length; i <= length; i += j)
+        int wordLength;
+        for (int length = text.Length; characterIndex <= length; characterIndex += wordLength)
         {
-            if (Cp1252.Byte(text[i - 1]) is 13 or 32)
+            if (Cp1252.Byte(text[characterIndex - 1]) is 13 or 32)
             {
-                i++;
+                characterIndex++;
             }
-            for (j = 0; i + j <= length && Cp1252.Byte(text[i + j - 1]) is not (10 or 13 or 32); j++)
+            for (wordLength = 0; characterIndex + wordLength <= length && Cp1252.Byte(text[characterIndex + wordLength - 1]) is not (10 or 13 or 32); wordLength++)
             {
             }
-            string text2 = DelphiStrings.Copy(text, index: i, count: j);
-            int textWidth = font.GetTextWidth(text2);
+            string word = DelphiStrings.Copy(text, index: characterIndex, count: wordLength);
+            int textWidth = font.GetTextWidth(word);
             if (number + textWidth > maxWidth && !DelphiStrings.IsEmpty(textLocal))
             {
                 _ = strings.Add(textLocal);
@@ -344,20 +344,20 @@ public sealed partial class FactionSelectionWindow(UIContext ui) : UIModule(ui)
             }
             if (!DelphiStrings.IsEmpty(textLocal))
             {
-                textLocal = $"{textLocal} {text2}";
+                textLocal = $"{textLocal} {word}";
                 number = number + textWidth + font.GetTextWidth(" ");
             }
             else
             {
-                textLocal += text2;
+                textLocal += word;
                 number += textWidth;
             }
-            if (i + j <= length && text[i + j - 1] == '\n')
+            if (characterIndex + wordLength <= length && text[characterIndex + wordLength - 1] == '\n')
             {
                 _ = strings.Add(textLocal);
                 textLocal = "";
                 number = 0;
-                i++;
+                characterIndex++;
             }
         }
         if (!DelphiStrings.IsEmpty(textLocal))

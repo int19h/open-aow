@@ -74,7 +74,7 @@ public class AIGroupProductionControl : AIGroupTask
     }
 
     // AIGroup.pas:2471
-    public override bool Busy => State != -1;
+    public override bool Busy => !IsDone;
 
     // AIGroup.pas:2654
     public override bool Activate(AIGroupControl control)
@@ -93,9 +93,9 @@ public class AIGroupProductionControl : AIGroupTask
     // AIGroup.pas:2772
     public override bool Process()
     {
-        switch (State)
+        switch (_step)
         {
-            case 0:
+            case Step.Produce:
                 if (_control.Group.Productions.Count == 0)
                 {
                     GetEngine().StrategicMap.AIExecutor.UseProcessTime(500);
@@ -388,7 +388,7 @@ public class AIGroupProductionControl : AIGroupTask
     public void Reset()
     {
         Productions.Clear();
-        State = 0;
+        Enter(Step.Produce);
         _movesMin = 0;
         Superiority = -1;
         // { Original clears the production list twice and leaves the candidate list alone. }
@@ -525,6 +525,23 @@ public class AIGroupProductionControl : AIGroupTask
 
     private static int ProductionCandidateDrawCount(int lastEligibleIndex)
         => GateSwitches.EmulateOriginalBugs ? lastEligibleIndex : lastEligibleIndex + 1;
+
+    private Step _step;
+
+    private void Enter(Step step)
+    {
+        _step = step;
+        ClearDone();
+    }
+
+    protected internal override void Restart() => Enter(Step.Produce);
+
+    protected internal override string StepName => IsDone ? "Done" : _step.ToString();
+
+    private enum Step
+    {
+        Produce,
+    }
 }
 
 public enum AIGroupProductionControlMode : byte

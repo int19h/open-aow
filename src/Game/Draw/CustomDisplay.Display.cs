@@ -66,7 +66,6 @@ public partial class CustomDisplay
     }
 
     internal int GetCursor() => _cursor;
-    public override void Loaded() => base.Loaded();
 
     public virtual void Resize()
     {

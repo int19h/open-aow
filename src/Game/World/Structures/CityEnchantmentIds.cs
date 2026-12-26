@@ -20,12 +20,4 @@ public static class CityEnchantmentIdConversions
         /// <summary>The flag of the value. A value outside the members' ordinals has no flag, as it is in no Delphi set.</summary>
         public CityEnchantmentIds ToFlag() => (int)value is >= 0 and <= 3 ? (CityEnchantmentIds)(1U << (int)value) : CityEnchantmentIds.None;
     }
-
-    extension(CityEnchantmentIds flags)
-    {
-        /// <summary>The member of a value that holds exactly one member.</summary>
-        public CityEnchantmentId ToCityEnchantmentId() => System.Numerics.BitOperations.IsPow2((uint)flags)
-            ? (CityEnchantmentId)System.Numerics.BitOperations.TrailingZeroCount((uint)flags)
-            : throw new ArgumentOutOfRangeException(paramName: nameof(flags), message: "The value does not hold exactly one member.");
-    }
 }

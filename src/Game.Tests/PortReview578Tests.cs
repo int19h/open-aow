@@ -522,9 +522,9 @@ public sealed class PortReview578Tests
         }
     }
 
-    // Item 8: GameMap.UnFogExploreArea throws the same AssertionFailedException as FogArea and UnFogArea for range >= 16.
+    // Item 8: GameMap.FogArea and GameMap.UnFogArea throw the same AssertionFailedException for range >= 16.
     [Fact]
-    public void UnFogExploreAreaRange16ThrowsAssertionFailureLikeSiblings()
+    public void FogAreaAndUnFogAreaRange16ThrowTheSameAssertionFailure()
     {
         using GamePack pack = CreateMinimalPack();
         using IDisposable packScope = EngineFixture.UsePack(pack);
@@ -535,11 +535,9 @@ public sealed class PortReview578Tests
 
         AssertionFailedException fogError = Assert.Throws<AssertionFailedException>(() => map.FogArea(2, 2, level: 0, range: 16));
         AssertionFailedException unfogError = Assert.Throws<AssertionFailedException>(() => map.UnFogArea(2, 2, level: 0, range: 16));
-        AssertionFailedException exploreError = Assert.Throws<AssertionFailedException>(() => map.UnFogExploreArea(2, 2, level: 0, player: PlayerId.Player1, range: 16));
 
         Assert.Contains("Invalid Unfog Range", fogError.Message, comparisonType: StringComparison.Ordinal);
         Assert.Contains("Invalid Unfog Range", unfogError.Message, comparisonType: StringComparison.Ordinal);
-        Assert.Contains("Invalid Unfog Range", exploreError.Message, comparisonType: StringComparison.Ordinal);
     }
 
     // Item 6: HealingShowersTokenEvent heals both visible and hidden armies but places

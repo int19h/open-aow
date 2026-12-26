@@ -16,8 +16,3 @@ public readonly record struct StructureId(int Value) : IOptionalOriginalId<Struc
     public static StructureId? FromOriginal(int value) => value == NoneValue ? null : FromInt32(value);
     public override string ToString() => Value.ToString(CultureInfo.InvariantCulture);
 }
-
-public static class StructureIdExtensions
-{
-    public static int ToOriginal(this StructureId? structure) => structure?.Value ?? StructureId.NoneValue;
-}

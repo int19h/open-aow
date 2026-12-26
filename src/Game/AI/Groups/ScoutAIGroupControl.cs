@@ -13,9 +13,15 @@ public class ScoutAIGroupControl(CustomNode? owner) : AIGroupControl(owner)
     // IndependentAG.pas:671
     public override void MoveExecutorDone(object sender)
     {
-        switch (State)
+        // The last step stays stored after the group is done, and it no longer says what to do.
+        if (IsDone)
         {
-            case 1:
+            return;
+        }
+
+        switch (_step)
+        {
+            case Step.MoveToTarget:
                 if (MoveExecutor.Status == AIMoveExecutorStatus.OutOfMovePoints)
                 {
                     Done();
@@ -28,6 +34,13 @@ public class ScoutAIGroupControl(CustomNode? owner) : AIGroupControl(owner)
                     }
                 }
 
+                break;
+            // A finished move is read while the group walks to a target. The other steps leave the group as it is.
+            case Step.FindTargets:
+                break;
+            case Step.Wander:
+                break;
+            case Step.Finish:
                 break;
             default:
                 break;
@@ -55,9 +68,9 @@ public class ScoutAIGroupControl(CustomNode? owner) : AIGroupControl(owner)
     // IndependentAG.pas:680
     public override void ProcessStates()
     {
-        switch (State)
+        switch (_step)
         {
-            case 0:
+            case Step.FindTargets:
                 bool isActive = Group.Player != PlayerId.Independent;
                 if (!isActive)
                 {
@@ -74,7 +87,7 @@ public class ScoutAIGroupControl(CustomNode? owner) : AIGroupControl(owner)
                         int movePointsMin = Group.GetMovePointsMin();
                         finder.Selector.MovePointsMax = movePointsMin;
                     });
-                    State += 1;
+                    Enter(Step.MoveToTarget);
                 }
                 else
                 {
@@ -82,7 +95,7 @@ public class ScoutAIGroupControl(CustomNode? owner) : AIGroupControl(owner)
                 }
 
                 break;
-            case 1:
+            case Step.MoveToTarget:
                 _ = Targets.Validate();
                 if (Targets.Count != 0)
                 {
@@ -95,23 +108,41 @@ public class ScoutAIGroupControl(CustomNode? owner) : AIGroupControl(owner)
                 }
                 else
                 {
-                    State += 1;
+                    Enter(Step.Wander);
                 }
 
                 break;
-            case 2:
+            case Step.Wander:
                 StartPlugin(new AIGroupWanderControl(null) { Holder = CreationHolder() }, setup: wander =>
                 {
                     _ = wander.Setup(this);
                     wander.MovePointsMax = 125;
                 });
-                State += 1;
+                Enter(Step.Finish);
                 break;
-            case 3:
+            case Step.Finish:
                 Done();
                 break;
             default:
                 break;
         }
+    }
+
+    private Step _step;
+
+    private void Enter(Step step)
+    {
+        _step = step;
+        ClearDone();
+    }
+
+    protected internal override void Restart() => Enter(Step.FindTargets);
+
+    private enum Step
+    {
+        FindTargets,
+        MoveToTarget,
+        Wander,
+        Finish,
     }
 }

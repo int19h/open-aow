@@ -14,14 +14,13 @@ namespace Aow.Game.UI.Windows;
 // Fields: PopupOwner, _imageLibraryIndexTSelected, MenuLeft, MenuTop (SetWinLeft and SetWinTop store
 // the position here while the menu is hidden), FShowPending (SetVisible was called while
 // hidden), FSelectedItem (the item clicked last, -1 for none. read by OnSelect),
-// FILTextureSelected, FItems, FItemTypes (never created: SetITStrings fails, original bug),
+// FILTextureSelected, FItems,
 // OnDrawItem, _itemHeight, _ownerMenuBar, _ownerMenu, _subMenuShowDelay, OnSelect,
 // FHighlighted (the item under the mouse, -1 for none), FSubMenuItem (the item whose submenus
 // are shown), FSubMenus (sorted by priority), FShowDelay (updates since the highlight moved),
 // FDrawItem, FDrawItemRect (the item drawn last, for OnDrawItem)
 public partial class Menu : GenericWindow
 {
-
     private int _imageLibraryIndexTSelected;
 
     public int MenuLeft { get; private set; }
@@ -89,22 +88,22 @@ public partial class Menu : GenericWindow
     //   submenus }
     public override void Dispose()
     {
-        int i = 0;
-        Menu m;
+        int index = 0;
+        Menu listedMenu;
         if (_ownerMenu is not null)
         {
             try
             {
-                while (i < _ownerMenu.SubMenus.Count)
+                while (index < _ownerMenu.SubMenus.Count)
                 {
-                    m = _ownerMenu.SubMenus[i];
-                    if (m == this)
+                    listedMenu = _ownerMenu.SubMenus[index];
+                    if (listedMenu == this)
                     {
-                        _ownerMenu.SubMenus.RemoveAt(i);
-                        i = _ownerMenu.SubMenus.Count;
+                        _ownerMenu.SubMenus.RemoveAt(index);
+                        index = _ownerMenu.SubMenus.Count;
                     }
 
-                    i += 1;
+                    index += 1;
                 }
             }
             catch (Exception error)
@@ -113,21 +112,21 @@ public partial class Menu : GenericWindow
             }
         }
 
-        i = 0;
+        index = 0;
         if (_ownerMenuBar is not null)
         {
             try
             {
-                while (i < _ownerMenuBar.Menus.Count)
+                while (index < _ownerMenuBar.Menus.Count)
                 {
-                    m = _ownerMenuBar.Menus[i];
-                    if (m == this)
+                    listedMenu = _ownerMenuBar.Menus[index];
+                    if (listedMenu == this)
                     {
-                        _ownerMenuBar.Menus.RemoveAt(i);
-                        i = _ownerMenuBar.Menus.Count;
+                        _ownerMenuBar.Menus.RemoveAt(index);
+                        index = _ownerMenuBar.Menus.Count;
                     }
 
-                    i += 1;
+                    index += 1;
                 }
             }
             catch (Exception error)
@@ -207,11 +206,11 @@ public partial class Menu : GenericWindow
         if (WindowManagerOrNull is not null && _ownerMenuBar is not null)
         {
             MenuBar mb = _ownerMenuBar;
-            BaseWindow? w = mb.WindowOrNull;
-            if (w is not null)
+            BaseWindow? window = mb.WindowOrNull;
+            if (window is not null)
             {
                 int count = mb.Items.Count;
-                SetWinLeftWithoutInvalidate(w.AbsoluteLeft + mb.WinLeft + (mb.WinWidth / count * _ownerMenuBar.Selected));
+                SetWinLeftWithoutInvalidate(window.AbsoluteLeft + mb.WinLeft + (mb.WinWidth / count * _ownerMenuBar.Selected));
                 SetWinTopWithoutInvalidate(_ownerMenuBar.Window.AbsoluteTop + _ownerMenuBar.WinTop + _ownerMenuBar.WinHeight);
                 if (WindowManager.WinWidth < WinLeft + WinWidth)
                 {
@@ -288,29 +287,29 @@ public partial class Menu : GenericWindow
                 }
                 else
                 {
-                    Menu m;
+                    Menu subMenu;
                     if (Highlighted != _subMenuItem)
                     {
                         for (int i = 0, last = SubMenus.Count - 1; i <= last; i++)
                         {
-                            m = SubMenus[i];
-                            if (m.OwnerItem == _subMenuItem)
+                            subMenu = SubMenus[i];
+                            if (subMenu.OwnerItem == _subMenuItem)
                             {
-                                m.SetVisible(false);
+                                subMenu.SetVisible(false);
                             }
                         }
                     }
 
                     for (int i = 0, last = SubMenus.Count - 1; i <= last; i++)
                     {
-                        m = SubMenus[i];
-                        if (m.OwnerItem == Highlighted)
+                        subMenu = SubMenus[i];
+                        if (subMenu.OwnerItem == Highlighted)
                         {
                             LibraryImage frameRight = ImageDraw.Required(ImageLibraryFrame, index: ImageLibraryIndexFrame + 2);
-                            m.SetWinLeft(WinLeft + WinWidth - frameRight.Width);
+                            subMenu.SetWinLeft(WinLeft + WinWidth - frameRight.Width);
                             LibraryImage frameCorner = ImageDraw.Required(ImageLibraryFrame, index: ImageLibraryIndexFrame);
-                            m.SetWinTop(WinTop + frameCorner.Height + (ItemHeight * Highlighted));
-                            m.SetVisible(true);
+                            subMenu.SetWinTop(WinTop + frameCorner.Height + (ItemHeight * Highlighted));
+                            subMenu.SetVisible(true);
                             _subMenuItem = Highlighted;
                         }
                     }
@@ -369,11 +368,11 @@ public partial class Menu : GenericWindow
                     if (WindowManagerOrNull is not null && _ownerMenuBar is not null)
                     {
                         MenuBar mb = _ownerMenuBar;
-                        BaseWindow? w = mb.WindowOrNull;
-                        if (w is not null)
+                        BaseWindow? window = mb.WindowOrNull;
+                        if (window is not null)
                         {
                             int count = mb.Items.Count;
-                            SetWinLeftWithoutInvalidate(w.AbsoluteLeft + mb.WinLeft + (mb.WinWidth / count * _ownerMenuBar.Selected));
+                            SetWinLeftWithoutInvalidate(window.AbsoluteLeft + mb.WinLeft + (mb.WinWidth / count * _ownerMenuBar.Selected));
                             SetWinTopWithoutInvalidate(_ownerMenuBar.Window.AbsoluteTop + _ownerMenuBar.WinTop + _ownerMenuBar.WinHeight);
                             if (WindowManager.WinWidth < WinLeft + WinWidth)
                             {
@@ -442,13 +441,13 @@ public partial class Menu : GenericWindow
                 LibraryImage leftEdge = ImageDraw.Required(ImageLibraryFrame, index: ImageLibraryIndexFrame + 3);
                 LibraryImage rightEdge = ImageDraw.Required(ImageLibraryFrame, index: ImageLibraryIndexFrame + 4);
                 LibraryImage frameCorner = ImageDraw.Required(ImageLibraryFrame, index: ImageLibraryIndexFrame);
-                SizedRectangle rectangle2 = new(WinLeft + leftEdge.Width, WinTop + topEdge.Height, WinWidth - leftEdge.Width - rightEdge.Width, WinHeight - topEdge.Height - bottomEdge.Height);
-                ImageLibraryTexture!.DrawTiled(ImageLibraryIndexTexture, area: rectangle2, ref lockedSurface);
+                SizedRectangle interiorRectangle = new(WinLeft + leftEdge.Width, WinTop + topEdge.Height, WinWidth - leftEdge.Width - rightEdge.Width, WinHeight - topEdge.Height - bottomEdge.Height);
+                ImageLibraryTexture!.DrawTiled(ImageLibraryIndexTexture, area: interiorRectangle, ref lockedSurface);
                 base.Font.Color = Color;
                 Rect oldClip = lockedSurface.ClipRectangle;
                 if (Items.Count > 0)
                 {
-                    for (int i = 0, last = Items.Count - 1; i <= last; i++)
+                    for (int itemIndex = 0, last = Items.Count - 1; itemIndex <= last; itemIndex++)
                     {
                         if (WinLeft + WinWidth - rightEdge.Width < oldClip.Right)
                         {
@@ -457,23 +456,23 @@ public partial class Menu : GenericWindow
                             lockedSurface.ClipRectangle = clipRectangle;
                         }
 
-                        if (i < Items.Count && Items.Count > 0)
+                        if (itemIndex < Items.Count && Items.Count > 0)
                         {
-                            if (i == Highlighted)
+                            if (itemIndex == Highlighted)
                             {
                                 base.Font.Color = SelectedColor;
-                                SizedRectangle rectangle3 = new(WinLeft + leftEdge.Width, WinTop + frameCorner.Height + (ItemHeight * i), WinWidth - leftEdge.Width - rightEdge.Width, ItemHeight);
-                                _imageLibraryTextureSelected!.DrawTiled(_imageLibraryIndexTSelected, area: rectangle3, ref lockedSurface);
+                                SizedRectangle highlightRectangle = new(WinLeft + leftEdge.Width, WinTop + frameCorner.Height + (ItemHeight * itemIndex), WinWidth - leftEdge.Width - rightEdge.Width, ItemHeight);
+                                _imageLibraryTextureSelected!.DrawTiled(_imageLibraryIndexTSelected, area: highlightRectangle, ref lockedSurface);
                             }
                             else
                             {
                                 base.Font.Color = Color;
                             }
 
-                            string item = Items[i];
-                            base.Font.SetText(WinLeft + BorderWidth + leftEdge.Width, WinTop + BorderHeight + frameCorner.Height + (ItemHeight * i), text: item, lockedSurface);
-                            int drawItem = i;
-                            Rect drawItemRectangle = new(WinLeft + leftEdge.Width, WinTop + topEdge.Height + (leftEdge.Height * i), WinLeft + WinWidth, WinTop + topEdge.Height + (leftEdge.Height * (i + 1)));
+                            string item = Items[itemIndex];
+                            base.Font.SetText(WinLeft + BorderWidth + leftEdge.Width, WinTop + BorderHeight + frameCorner.Height + (ItemHeight * itemIndex), text: item, lockedSurface);
+                            int drawItem = itemIndex;
+                            Rect drawItemRectangle = new(WinLeft + leftEdge.Width, WinTop + topEdge.Height + (leftEdge.Height * itemIndex), WinLeft + WinWidth, WinTop + topEdge.Height + (leftEdge.Height * (itemIndex + 1)));
                             if (ItemDrawn is not null)
                             {
                                 DrawItemEventArgs e = new()
@@ -519,21 +518,21 @@ public partial class Menu : GenericWindow
         {
             for (int i = Children.Count - 1; i >= 0; i--)
             {
-                UIComponent? c = Children[i];
+                UIComponent? child = Children[i];
                 // No slot of the child list is empty.
-                if (!Handled && c!.CaptureInput)
+                if (!Handled && child!.CaptureInput)
                 {
-                    c.CheckMouseDown(button, shift, X, Y);
+                    child.CheckMouseDown(button, shift, X, Y);
                 }
 
-                if (c!.Handled)
+                if (child!.Handled)
                 {
                     Handled = true;
                 }
             }
 
             bool show = Visible;
-            Menu m;
+            Menu subMenu;
             if (X > WinLeft - 1 && X < WinLeft + WinWidth && Y > WinTop - 1 && Y < WinTop + WinHeight)
             {
                 if (!Handled)
@@ -545,19 +544,19 @@ public partial class Menu : GenericWindow
                         show = false;
                         for (int i = 0, last = SubMenus.Count - 1; i <= last; i++)
                         {
-                            m = SubMenus[i];
-                            if (m.Handled && m.Visible)
+                            subMenu = SubMenus[i];
+                            if (subMenu.Handled && subMenu.Visible)
                             {
                                 show = true;
                             }
 
-                            if (m.OwnerItem == Highlighted && !m.Handled)
+                            if (subMenu.OwnerItem == Highlighted && !subMenu.Handled)
                             {
                                 LibraryImage frameRight = ImageDraw.Required(ImageLibraryFrame, index: ImageLibraryIndexFrame + 2);
-                                m.SetWinLeft(WinLeft + WinWidth - frameRight.Width);
+                                subMenu.SetWinLeft(WinLeft + WinWidth - frameRight.Width);
                                 LibraryImage frameCorner = ImageDraw.Required(ImageLibraryFrame, index: ImageLibraryIndexFrame);
-                                m.SetWinTop(WinTop + frameCorner.Height + (ItemHeight * Highlighted));
-                                m.SetVisible(true);
+                                subMenu.SetWinTop(WinTop + frameCorner.Height + (ItemHeight * Highlighted));
+                                subMenu.SetVisible(true);
                                 show = true;
                                 Redraw = true;
                                 _subMenuItem = Highlighted;
@@ -575,10 +574,10 @@ public partial class Menu : GenericWindow
                 bool keep = true;
                 foreach (Menu menu in SubMenus)
                 {
-                    m = menu;
-                    if (m.Handled)
+                    subMenu = menu;
+                    if (subMenu.Handled)
                     {
-                        if (m.Visible)
+                        if (subMenu.Visible)
                         {
                             show = true;
                             Redraw = true;
@@ -609,7 +608,7 @@ public partial class Menu : GenericWindow
     }
 
     // AOWMenu.pas:634
-    public override void CheckMouseUp(MouseButton button, ShiftStates shift, int X, int Y)
+    public override void CheckMouseUp(MouseButton button, ShiftStates shift, int x, int y)
     {
         Handled = false;
         if (Visible)
@@ -617,22 +616,22 @@ public partial class Menu : GenericWindow
             for (int i = Children.Count - 1; i >= 0; i--)
             {
                 // No slot of the child list is empty.
-                UIComponent c = Children[i]!;
-                if ((!Handled || c.Redraw) && c.CaptureInput)
+                UIComponent child = Children[i]!;
+                if ((!Handled || child.Redraw) && child.CaptureInput)
                 {
-                    c.CheckMouseUp(button, shift, X, Y);
+                    child.CheckMouseUp(button, shift, x, y);
                 }
 
-                if (c.Handled)
+                if (child.Handled)
                 {
                     Handled = true;
                 }
             }
 
-            if (X > WinLeft - 1 && X < WinLeft + WinWidth && Y > WinTop - 1 && Y < WinTop + WinHeight)
+            if (x > WinLeft - 1 && x < WinLeft + WinWidth && y > WinTop - 1 && y < WinTop + WinHeight)
             {
                 Handled = true;
-                RaiseMouseUp(button, shift, X, Y);
+                RaiseMouseUp(button, shift, x, y);
             }
         }
     }
@@ -640,7 +639,7 @@ public partial class Menu : GenericWindow
     // AOWMenu.pas:662
     // { CheckMouseMove highlights the item under the mouse; when the highlight moves, the submenus of
     //   the old item are hidden (by the item index into the submenu list: original bug) }
-    public override void CheckMouseMove(ShiftStates shift, int X, int Y)
+    public override void CheckMouseMove(ShiftStates shift, int x, int y)
     {
         // { Keep the child on the stack and I in a register. }
         Handled = false;
@@ -657,7 +656,7 @@ public partial class Menu : GenericWindow
                 UIComponent c = Children[i]!;
                 if ((!Handled || c.Redraw || c.ToolTipCount > 0) && c.CaptureInput)
                 {
-                    c.CheckMouseMove(shift, X, Y);
+                    c.CheckMouseMove(shift, x, y);
                 }
 
                 if (c.Handled)
@@ -669,28 +668,28 @@ public partial class Menu : GenericWindow
             Handled = true;
             i = -1;
             LibraryImage frameCorner = ImageDraw.Required(ImageLibraryFrame, index: ImageLibraryIndexFrame);
-            bool condition = X > WinLeft + frameCorner.Width - 1;
+            bool condition = x > WinLeft + frameCorner.Width - 1;
             if (condition)
             {
-                condition = X < WinLeft + WinWidth - ImageDraw.Required(ImageLibraryFrame, index: ImageLibraryIndexFrame + 7).Width;
+                condition = x < WinLeft + WinWidth - ImageDraw.Required(ImageLibraryFrame, index: ImageLibraryIndexFrame + 7).Width;
             }
 
             bool test = condition;
             if (test)
             {
-                test = Y > WinTop + frameCorner.Height - 1;
+                test = y > WinTop + frameCorner.Height - 1;
             }
 
             bool passed = test;
             if (passed)
             {
-                passed = Y < WinTop + WinHeight - ImageDraw.Required(ImageLibraryFrame, index: ImageLibraryIndexFrame + 7).Height;
+                passed = y < WinTop + WinHeight - ImageDraw.Required(ImageLibraryFrame, index: ImageLibraryIndexFrame + 7).Height;
             }
 
             if (passed)
             {
-                i = (Y - WinTop - frameCorner.Height) / ItemHeight;
-                RaiseMouseMove(shift, X, Y);
+                i = (y - WinTop - frameCorner.Height) / ItemHeight;
+                RaiseMouseMove(shift, x, y);
             }
 
             if (i > -2 && i < Items.Count)
@@ -732,10 +731,10 @@ public partial class Menu : GenericWindow
         Handled = false;
         for (int i = 0, last = Children.Count - 1; i <= last; i++)
         {
-            UIComponent? c = Children[i];
+            UIComponent? child = Children[i];
             // No slot of the child list is empty.
-            c!.CheckKeyPress(ref key);
-            if (c.Handled)
+            child!.CheckKeyPress(ref key);
+            if (child.Handled)
             {
                 Handled = true;
             }
@@ -750,10 +749,10 @@ public partial class Menu : GenericWindow
         Handled = false;
         for (int i = 0, last = Children.Count - 1; i <= last; i++)
         {
-            UIComponent? c = Children[i];
+            UIComponent? child = Children[i];
             // No slot of the child list is empty.
-            c!.CheckKeyDown(ref key, shift);
-            if (c.Handled)
+            child!.CheckKeyDown(ref key, shift);
+            if (child.Handled)
             {
                 Handled = true;
             }
@@ -772,39 +771,39 @@ public partial class Menu : GenericWindow
     {
         if (value != _ownerMenu)
         {
-            int i;
-            Menu m;
+            int index;
+            Menu listedMenu;
             if (_ownerMenu is not null)
             {
-                i = 0;
-                while (i < _ownerMenu.SubMenus.Count)
+                index = 0;
+                while (index < _ownerMenu.SubMenus.Count)
                 {
-                    m = _ownerMenu.SubMenus[i];
-                    if (m == this)
+                    listedMenu = _ownerMenu.SubMenus[index];
+                    if (listedMenu == this)
                     {
-                        _ownerMenu.SubMenus.RemoveAt(i);
-                        i = _ownerMenu.SubMenus.Count;
+                        _ownerMenu.SubMenus.RemoveAt(index);
+                        index = _ownerMenu.SubMenus.Count;
                     }
 
-                    i += 1;
+                    index += 1;
                 }
             }
 
             _ownerMenu = value;
             if (_ownerMenu != this && _ownerMenu is not null)
             {
-                i = 0;
+                index = 0;
                 int newIndex = -1;
-                while (i < _ownerMenu.SubMenus.Count)
+                while (index < _ownerMenu.SubMenus.Count)
                 {
-                    m = _ownerMenu.SubMenus[i];
-                    if (m.Priority > Priority)
+                    listedMenu = _ownerMenu.SubMenus[index];
+                    if (listedMenu.Priority > Priority)
                     {
-                        newIndex = i;
-                        i = _ownerMenu.SubMenus.Count;
+                        newIndex = index;
+                        index = _ownerMenu.SubMenus.Count;
                     }
 
-                    i += 1;
+                    index += 1;
                 }
 
                 if (newIndex == -1)
@@ -825,39 +824,39 @@ public partial class Menu : GenericWindow
     {
         if (value != _ownerMenuBar)
         {
-            int i;
-            Menu m;
+            int index;
+            Menu listedMenu;
             if (_ownerMenuBar is not null)
             {
-                i = 0;
-                while (i < _ownerMenuBar.Menus.Count)
+                index = 0;
+                while (index < _ownerMenuBar.Menus.Count)
                 {
-                    m = _ownerMenuBar.Menus[i];
-                    if (m == this)
+                    listedMenu = _ownerMenuBar.Menus[index];
+                    if (listedMenu == this)
                     {
-                        _ownerMenuBar.Menus.RemoveAt(i);
-                        i = _ownerMenuBar.Menus.Count;
+                        _ownerMenuBar.Menus.RemoveAt(index);
+                        index = _ownerMenuBar.Menus.Count;
                     }
 
-                    i += 1;
+                    index += 1;
                 }
             }
 
             _ownerMenuBar = value;
             if (_ownerMenuBar is not null)
             {
-                i = 0;
+                index = 0;
                 int newIndex = -1;
-                while (i < _ownerMenuBar.Menus.Count)
+                while (index < _ownerMenuBar.Menus.Count)
                 {
-                    m = _ownerMenuBar.Menus[i];
-                    if (m.Priority > Priority)
+                    listedMenu = _ownerMenuBar.Menus[index];
+                    if (listedMenu.Priority > Priority)
                     {
-                        newIndex = i;
-                        i = _ownerMenuBar.Menus.Count;
+                        newIndex = index;
+                        index = _ownerMenuBar.Menus.Count;
                     }
 
-                    i += 1;
+                    index += 1;
                 }
 
                 if (newIndex == -1)
@@ -895,29 +894,6 @@ public partial class Menu : GenericWindow
         }
     }
 
-    // AOWMenu.pas:440
-    public void SetFStrings(DelphiStringList value)
-    {
-        Items.Clear();
-        for (int i = 0, last = value.Count - 1; i <= last; i++)
-        {
-            string valueValue = value[i];
-            _ = Items.Add(valueValue);
-        }
-    }
-
-    // AOWMenu.pas:449
-    public void SetITStrings(DelphiStringList value)
-    {
-        // Nothing makes the list, so a call fails here as in the original (#636). The game never calls it.
-        ItemTypes!.Clear();
-        for (int i = 0, last = value.Count - 1; i <= last; i++)
-        {
-            string valueValue = value[i];
-            _ = ItemTypes.Add(valueValue);
-        }
-    }
-
     // AOWMenu.pas:458
     public void SetPopupOwner(UIComponent value)
     {
@@ -937,9 +913,6 @@ public partial class Menu : GenericWindow
 
     [Published]
     public DelphiStringList Items { get; }
-
-    [Published]
-    public DelphiStringList? ItemTypes { get; }
 
     [Published]
     public int ItemHeight { get; set; }

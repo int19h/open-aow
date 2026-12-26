@@ -431,9 +431,6 @@ public class FastBattleUnit(CustomNode? owner) : CombatUnit(owner)
         }
     }
 
-    // AIGroup.pas:6792
-    public override void SetUnit(Troop? troop) => base.SetUnit(troop);
-
     // AIGroup.pas:6783
     public override void KillUnit()
     {

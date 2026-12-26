@@ -103,7 +103,7 @@ public sealed partial class Edit(Component? owner) : Control(owner)
         {
             if (Valid && Visible)
             {
-                RaisePreDraw(surfDesc: lockedSurface);
+                RaisePreDraw(lockedSurface: lockedSurface);
 
                 SizedRectangle rectangle = new(Window.AbsoluteLeft + WinLeft, Window.AbsoluteTop + WinTop, WinWidth, WinHeight);
                 // Validate accepts the control, and picks its style, by the libraries that it has.
@@ -124,13 +124,13 @@ public sealed partial class Edit(Component? owner) : Control(owner)
                 }
                 else
                 {
-                    string s = "";
+                    string passwordText = "";
                     for (int i = 0, last = _shownChars - 1; i <= last; i++)
                     {
-                        s += Cp1252.Text((byte)PassWordChar);
+                        passwordText += Cp1252.Text((byte)PassWordChar);
                     }
 
-                    Font.SetText(Window.AbsoluteLeft + WinLeft + BorderWidth, Window.AbsoluteTop + WinTop + BorderHeight, text: s, lockedSurface);
+                    Font.SetText(Window.AbsoluteLeft + WinLeft + BorderWidth, Window.AbsoluteTop + WinTop + BorderHeight, text: passwordText, lockedSurface);
                 }
 
                 lockedSurface.ClipRectangle = oldClip;
@@ -140,7 +140,7 @@ public sealed partial class Edit(Component? owner) : Control(owner)
                     Font.SetText(Window.AbsoluteLeft + WinLeft + BorderWidth + textWidth, Window.AbsoluteTop + WinTop + BorderHeight, text: Cp1252.Text(CursorChar), lockedSurface);
                 }
 
-                RaiseDraw(surfDesc: lockedSurface);
+                RaiseDraw(lockedSurface: lockedSurface);
             }
         }
         catch (Exception error)
@@ -187,15 +187,15 @@ public sealed partial class Edit(Component? owner) : Control(owner)
                     }
                     else
                     {
-                        int i = 0;
-                        int w = Font.GetTextWidth(Copy(base.Text, index: FirstChar, count: i + 1));
-                        while (X > Window.AbsoluteLeft + WinLeft + BorderWidth + w && base.Text.Length > i + FirstChar - 1)
+                        int characterIndex = 0;
+                        int prefixWidth = Font.GetTextWidth(Copy(base.Text, index: FirstChar, count: characterIndex + 1));
+                        while (X > Window.AbsoluteLeft + WinLeft + BorderWidth + prefixWidth && base.Text.Length > characterIndex + FirstChar - 1)
                         {
-                            i += 1;
-                            w = Font.GetTextWidth(Copy(base.Text, index: FirstChar, count: i + 1));
+                            characterIndex += 1;
+                            prefixWidth = Font.GetTextWidth(Copy(base.Text, index: FirstChar, count: characterIndex + 1));
                         }
 
-                        _cursorPosition = i;
+                        _cursorPosition = characterIndex;
                     }
 
                     _cursorShown = Editable;
@@ -224,22 +224,22 @@ public sealed partial class Edit(Component? owner) : Control(owner)
     }
 
     // AoWEdit.pas:261
-    public override void CheckMouseUp(MouseButton button, ShiftStates shift, int X, int Y)
+    public override void CheckMouseUp(MouseButton button, ShiftStates shift, int x, int y)
     {
         Handled = false;
-        if (X > Window.AbsoluteLeft + WinLeft - 1 && X < Window.AbsoluteLeft + WinLeft + WinWidth && Y > Window.AbsoluteTop + WinTop - 1 && Y < Window.AbsoluteTop + WinTop + WinHeight)
+        if (x > Window.AbsoluteLeft + WinLeft - 1 && x < Window.AbsoluteLeft + WinLeft + WinWidth && y > Window.AbsoluteTop + WinTop - 1 && y < Window.AbsoluteTop + WinTop + WinHeight)
         {
             Handled = true;
-            RaiseMouseUp(button, shift, X, Y);
+            RaiseMouseUp(button, shift, x, y);
         }
     }
 
     // AoWEdit.pas:273
-    public override void CheckMouseMove(ShiftStates shift, int X, int Y)
+    public override void CheckMouseMove(ShiftStates shift, int x, int y)
     {
-        base.CheckMouseMove(shift, X, Y);
+        base.CheckMouseMove(shift, x, y);
         Handled = false;
-        if (Visible && X > Window.AbsoluteLeft + WinLeft - 1 && X < Window.AbsoluteLeft + WinLeft + WinWidth && Y > Window.AbsoluteTop + WinTop - 1 && Y < Window.AbsoluteTop + WinTop + WinHeight)
+        if (Visible && x > Window.AbsoluteLeft + WinLeft - 1 && x < Window.AbsoluteLeft + WinLeft + WinWidth && y > Window.AbsoluteTop + WinTop - 1 && y < Window.AbsoluteTop + WinTop + WinHeight)
         {
             Handled = true;
             if (Editable)
@@ -247,7 +247,7 @@ public sealed partial class Edit(Component? owner) : Control(owner)
                 Window.Cursor = -4;
             }
 
-            RaiseMouseMove(shift, X, Y);
+            RaiseMouseMove(shift, x, y);
         }
     }
 
@@ -280,8 +280,8 @@ public sealed partial class Edit(Component? owner) : Control(owner)
                 case >= 14 and <= 31:
                     break;
                 default:
-                    int c = key;
-                    InsertText(Cp1252.Text((byte)c));
+                    int characterCode = key;
+                    InsertText(Cp1252.Text((byte)characterCode));
                     break;
             }
 
@@ -349,11 +349,11 @@ public sealed partial class Edit(Component? owner) : Control(owner)
     private void InsertText(string text)
     {
         string accepted = "";
-        foreach (char c in text)
+        foreach (char character in text)
         {
-            if (Cp1252.IsMapped(c) && Cp1252.Byte(c) >= 32 && (MaxChars == 0 || base.Text.Length + accepted.Length < MaxChars))
+            if (Cp1252.IsMapped(character) && Cp1252.Byte(character) >= 32 && (MaxChars == 0 || base.Text.Length + accepted.Length < MaxChars))
             {
-                accepted += c;
+                accepted += character;
             }
         }
 

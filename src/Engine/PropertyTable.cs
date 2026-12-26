@@ -59,14 +59,6 @@ public sealed class PropertyTable : IDisposable
         }
     }
 
-    // Engine.pas:2284
-    public void Clear()
-    {
-        _nextIndex = 0;
-        _maxId = 0;
-        SetCapacity(0);
-    }
-
     // Engine.pas:2291
     public int FindOffset(int id)
     {
@@ -113,22 +105,6 @@ public sealed class PropertyTable : IDisposable
         {
             return false;
         }
-    }
-
-    // The smallest stored offset of the current table above an offset, or -1. A stored value runs
-    // to the next larger offset, as the original backend bounds it.
-    public int NextOffset(int offset)
-    {
-        int result = -1;
-        for (int i = First; i < Count; i++)
-        {
-            if (_items[i].Offset > offset && (result == -1 || _items[i].Offset < result))
-            {
-                result = _items[i].Offset;
-            }
-        }
-
-        return result;
     }
 
     // Engine.pas:2330

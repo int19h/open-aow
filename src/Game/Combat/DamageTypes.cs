@@ -26,12 +26,4 @@ public static class DamageTypeConversions
         /// <summary>The flag of the value. A value outside the members' ordinals has no flag, as it is in no Delphi set.</summary>
         public DamageTypes ToFlag() => (int)damageType is >= 0 and <= 9 ? (DamageTypes)(1U << (int)damageType) : DamageTypes.None;
     }
-
-    extension(DamageTypes damageTypes)
-    {
-        /// <summary>The member of a value that holds exactly one member.</summary>
-        public DamageType ToDamageType() => System.Numerics.BitOperations.IsPow2((uint)damageTypes)
-            ? (DamageType)System.Numerics.BitOperations.TrailingZeroCount((uint)damageTypes)
-            : throw new ArgumentOutOfRangeException(paramName: nameof(damageTypes), message: "The value does not hold exactly one member.");
-    }
 }

@@ -2,7 +2,6 @@
 using Aow.Engine.Nodes;
 
 using Aow.Formats.Tree;
-using Aow.Game.AI.Groups;
 using Aow.Game.Combat;
 
 using Aow.Game.Magic.Abilities;
@@ -109,19 +108,10 @@ public class UnitList(CustomNode? owner) : ObservableNode(owner), IChildList<Tro
     // Unit.PAS:2366
     public int GetStrength(DamageType damageType) => Units.GetStrength(damageType);
 
-    // Unit.PAS:2373
-    public int GetStrengthMax(DamageTypes damageTypes) => Units.GetStrengthMax(damageTypes);
-
     // Unit.PAS:2356
     public virtual MapCoordinate GetLocation() => MapCoordinate.None;
 
     void IUnitHolder.NotifyChildChanged(Troop child) => NotifyChildChanged(child);
-
-    // Unit.PAS:2338
-    public void SortUnits() => Units.Sort();
-
-    // Unit.PAS:2349
-    public void SortOnMoves() => Units.SortOnMoves();
 
     // Unit.PAS:2188
     public virtual bool CanAddUnit(Troop troop) => troop.CanAddToList(Units);
@@ -152,67 +142,17 @@ public class UnitList(CustomNode? owner) : ObservableNode(owner), IChildList<Tro
         return true;
     }
 
-    // Unit.PAS:2201
-    public virtual bool AddUnits(UnitCollection units)
-    {
-        for (int i = units.Count - 1; i >= 0; i--)
-        {
-            _ = AddUnit(units.GetUnit(i));
-        }
-
-        return true;
-    }
-
     // Unit.PAS:2217
     public int IndexOf(Troop? troop) => Units.IndexOf(troop);
 
     // Unit.PAS:2221
     public int IndexOfId(int id) => Units.IndexOfId(id);
 
-    // Unit.PAS:2231
-    public int IndexOfBehavior(GroupBehavior behavior) => Units.IndexOfBehavior(behavior);
-
-    // Unit.PAS:2243
-    public int IndexOfGroup(AIGroup group) => Units.IndexOfGroup(group);
-
-    // Unit.PAS:2253
-    public int IndexOfGroupId(int id) => Units.IndexOfGroupId(id);
-
     // Unit.PAS:2265
     public Troop? FindId(int id) => Units.FindId(id);
 
     // Unit.PAS:2277
     public Troop GetUnit(int index) => Units.GetUnit(index);
-
-    // Unit.PAS:2287
-    public void SetUnit(int index, Troop troop)
-    {
-        CheckChild(troop);
-        EngineObject? previous = index < Count ? GetChild(index) : null;
-        if (index >= Count)
-        {
-            // Pads the slots up to index with empty ones, as the original adds nil slots.
-            PlaceChild(index, child: null);
-        }
-
-        if (GetChild(index) is Troop occupied)
-        {
-            if (occupied.IsScopeTemporary)
-            {
-                occupied.DiscardScope();
-            }
-            else
-            {
-                _ = occupied.Release();
-            }
-        }
-
-        PlaceChild(index, child: troop);
-        if (UpdateCount == 0)
-        {
-            RaiseChange(ObservableChange.Replaced(index, item: troop, previous: previous));
-        }
-    }
 
     internal static int UnitsToIndependentRelation(UnitUserList units, int defaultRelation)
     {

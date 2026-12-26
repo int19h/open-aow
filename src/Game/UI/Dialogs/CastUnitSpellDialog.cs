@@ -50,13 +50,13 @@ public sealed partial class CastUnitSpellDialog(UIContext ui) : UIModule(ui)
     }
 
     // AoWCastUnitSpellDlg.pas:85
-    public void DrawUnit(int index, int X, int Y, ref LockedSurface surface)
+    public void DrawUnit(int index, int x, int y, ref LockedSurface surface)
     {
         UnitShowInfo info;
         if (index < Caster.TargetUnits.GetCount())
         {
             Rect oldClip = surface.ClipRectangle;
-            Rect rectangle = new(X + 5, Y + 4, X + 46, Y + 56);
+            Rect rectangle = new(x + 5, y + 4, x + 46, y + 56);
             if (!surface.TryNarrowClip(rectangle))
             {
                 return;
@@ -66,17 +66,17 @@ public sealed partial class CastUnitSpellDialog(UIContext ui) : UIModule(ui)
             if ((int)alignment < UI.Graphics.UnitBackgrounds.Count)
             {
                 LibraryImage? image = ImageDraw.Required(UI.Graphics.UnitBackgrounds, index: (int)alignment);
-                image.ShowClipped(X + 25 - (image.Width / 2), Y + 30 - (image.Height / 2), lockedSurface: surface);
+                image.ShowClipped(x + 25 - (image.Width / 2), y + 30 - (image.Height / 2), lockedSurface: surface);
             }
 
             info = default;
             info.Direction = 3;
             info.Overlays = UnitOverlayModes.HitPoints | UnitOverlayModes.Rank;
-            _ = Caster.TargetUnits.GetUnit(index).Show(X - 8, Y - 4, lockedSurface: surface, info);
+            _ = Caster.TargetUnits.GetUnit(index).Show(x - 8, y - 4, lockedSurface: surface, info);
             if (((Caster.ValidSelection >>> index) & 1) == 0)
             {
                 LibraryImage? image = ImageDraw.Required(UI.Graphics.UnitBackgrounds, index: 7);
-                image.ShowClipped(X + 25 - (image.Width / 2), Y + 30 - (image.Height / 2), lockedSurface: surface);
+                image.ShowClipped(x + 25 - (image.Width / 2), y + 30 - (image.Height / 2), lockedSurface: surface);
             }
 
             surface.ClipRectangle = oldClip;
@@ -114,19 +114,19 @@ public sealed partial class CastUnitSpellDialog(UIContext ui) : UIModule(ui)
     // AoWCastUnitSpellDlg.pas:163
     public void FaceFramePreDraw(LockedSurface surface)
     {
-        Rect r = default;
-        Troop? u = UI.Engine.StrategicMap.UnitControl.FindUnit(Caster.CasterSourceId);
-        if (u is not null)
+        Rect faceRectangle = default;
+        Troop? casterUnit = UI.Engine.StrategicMap.UnitControl.FindUnit(Caster.CasterSourceId);
+        if (casterUnit is not null)
         {
-            if (u.GetFace() is not null)
+            if (casterUnit.GetFace() is not null)
             {
                 // The test above found the face.
-                r.Left = FaceFrame.WinLeft + TopPanel.AbsoluteLeft;
-                r.Right = r.Left + FaceFrame.WinWidth;
-                r.Top = FaceFrame.WinTop + TopPanel.AbsoluteTop;
-                r.Bottom = r.Top + FaceFrame.WinHeight;
+                faceRectangle.Left = FaceFrame.WinLeft + TopPanel.AbsoluteLeft;
+                faceRectangle.Right = faceRectangle.Left + FaceFrame.WinWidth;
+                faceRectangle.Top = FaceFrame.WinTop + TopPanel.AbsoluteTop;
+                faceRectangle.Bottom = faceRectangle.Top + FaceFrame.WinHeight;
 
-                u.GetFace()!.ShowStretched(r, lockedSurface: surface);
+                casterUnit.GetFace()!.ShowStretched(faceRectangle, lockedSurface: surface);
             }
         }
     }
@@ -139,20 +139,20 @@ public sealed partial class CastUnitSpellDialog(UIContext ui) : UIModule(ui)
     // AoWCastUnitSpellDlg.pas:191
     public void SpellFrPreDraw(LockedSurface surface)
     {
-        Rect r = default;
+        Rect spellRectangle = default;
         if (CasterOrNull is not null)
         {
             Spell? spell = UI.Engine.GamePack.SpellControl[Caster.CasterSpellId];
             if (spell is not null)
             {
-                r.Left = SpellFrame.WinLeft + TopPanel.AbsoluteLeft;
-                r.Right = r.Left + SpellFrame.WinWidth;
-                r.Top = SpellFrame.WinTop + TopPanel.AbsoluteTop;
-                r.Bottom = r.Top + SpellFrame.WinHeight;
+                spellRectangle.Left = SpellFrame.WinLeft + TopPanel.AbsoluteLeft;
+                spellRectangle.Right = spellRectangle.Left + SpellFrame.WinWidth;
+                spellRectangle.Top = SpellFrame.WinTop + TopPanel.AbsoluteTop;
+                spellRectangle.Bottom = spellRectangle.Top + SpellFrame.WinHeight;
 
                 if (spell.CastImages.GetImageSequence(10) is not null)
                 {
-                    _ = spell.CastImages.Show(10, r.Left + 5, r.Top + 15, frame: 0, lockedSurface: surface);
+                    _ = spell.CastImages.Show(10, spellRectangle.Left + 5, spellRectangle.Top + 15, frame: 0, lockedSurface: surface);
                 }
             }
         }
@@ -177,9 +177,9 @@ public sealed partial class CastUnitSpellDialog(UIContext ui) : UIModule(ui)
             ? Caster.AllowMultipleTargets ? Caster.SelectionMask | bit : bit
             : Caster.SelectionMask & ~bit).TruncateToByte());
         CheckBox[] checks = [Unit1CheckBox, Unit2CheckBox, Unit3CheckBox, Unit4CheckBox, Unit5CheckBox, Unit6CheckBox, Unit7CheckBox, Unit8CheckBox];
-        for (int i = 0; i < checks.Length; i++)
+        for (int unitIndex = 0; unitIndex < checks.Length; unitIndex++)
         {
-            checks[i].Checked = (Caster.SelectionMask & (1 << i)) != 0;
+            checks[unitIndex].Checked = (Caster.SelectionMask & (1 << unitIndex)) != 0;
         }
 
         if (Caster.SelectionMask != oldSelection)

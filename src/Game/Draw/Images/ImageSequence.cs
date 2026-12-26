@@ -1,7 +1,6 @@
 // Translated from ImageLib.pas.
 using System.Diagnostics.CodeAnalysis;
 using Aow.Formats.Tree;
-using Aow.Graphics;
 using Aow.Rtl;
 using static Aow.Rtl.DelphiStrings;
 
@@ -499,26 +498,4 @@ public sealed class ImageSequence(ImageSequenceList? owner) : IDisposable
     public int ImageIndex { get => _imageIndex; set => _imageIndex = value; }
     public int OffsetX { get => _offsetX; set => _offsetX = value; }
     public int OffsetY { get => _offsetY; set => _offsetY = value; }
-
-    internal static void BlitImageSequence(ImageSequence? sequence, int x, int y, in Rect rectangle, int frame, Color backgroundColor)
-    {
-        LockedSurface lockedSurface = default;
-        Dib16Surface surface = new(rectangle.Right - rectangle.Left, rectangle.Bottom - rectangle.Top, pixelFormatId: PixelFormat.Rgb565);
-        _ = surface.Clear(backgroundColor);
-        _ = surface.Lock(ref lockedSurface);
-        while (sequence is not null)
-        {
-            int index = sequence.GetUnloopedFrameIndex(frame);
-            if (index != -1 && sequence.ImageLibraryOrNull is not null && ImageDraw.Optional(sequence.ImageLibrary, index: index) is { } drawnImage)
-            {
-                drawnImage.Show(x + sequence._offsetX, y + sequence._offsetY, lockedSurface);
-            }
-
-            sequence = sequence.Next;
-        }
-
-        _ = surface.Unlock();
-        /* TODO: Implement cell or array backing for this address. */
-        throw new NotImplementedException();
-    }
 }

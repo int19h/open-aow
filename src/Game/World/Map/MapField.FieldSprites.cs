@@ -22,18 +22,6 @@ public partial class MapField
         Capacity = capacity;
     }
 
-    public int GetHexNumber(int index) => index >= StoredCount ? throw new IndexOutOfRangeException("Index out of bounds") : _directions[index];
-
-    public void SetHexNumber(int index, int hexNumber)
-    {
-        if (index >= StoredCount)
-        {
-            throw new IndexOutOfRangeException("Index out of bounds");
-        }
-
-        _directions[index] = (byte)hexNumber;
-    }
-
     public int AddHexSprite(HexSprite? sprite, int hexNumber)
     {
         try
@@ -121,20 +109,6 @@ public partial class MapField
             }
         }
         return StoredCount;
-    }
-
-    public void Remove(int index)
-    {
-        StoredCount = (StoredCount - 1).TruncateToByte();
-        if (index < StoredCount)
-        {
-            Array.Copy(_directions, sourceIndex: index + 1, destinationArray: _directions, destinationIndex: index, length: StoredCount - index);
-            Array.Copy(_hexSpriteList, sourceIndex: index + 1, destinationArray: _hexSpriteList, destinationIndex: index, length: StoredCount - index);
-        }
-        if (Capacity > StoredCount + 1)
-        {
-            Resize(StoredCount);
-        }
     }
 
     public void Sort()
@@ -245,8 +219,6 @@ public partial class MapField
     }
 
     public HexSprite? GetMaxLevelNoneTransparentHexSprite() => FindTop((sprite, hexNumber) => sprite.GetTerrain(hexNumber).Value is not null || sprite.GetOverlay(hexNumber).Value is not null);
-    public HexSprite? GetMaxLevelTerrainHexSprite() => FindTop((sprite, hexNumber) => sprite.GetTerrain(hexNumber).Value is not null);
-    public HexSprite? GetMaxLevelOverlayHexSprite() => FindTop((sprite, hexNumber) => sprite.GetOverlay(hexNumber).Value is not null);
 
     // The terrain and the overlay of the topmost sprites that give one. A sprite that answers outside or
     // keep leaves the search going.
@@ -488,17 +460,4 @@ public partial class MapField
 
     // The type selects the sprite, the same test typeof used. Another class throws, and null stays null.
     public T? FindNoneTransparentHexSprite<T>() where T : HexSprite => (T?)FindNoneTransparentHexSprite(typeof(T));
-
-    public HexSprite? FindNoneTransparentHexSpriteClassId(int classId)
-    {
-        for (int i = 0; i < StoredCount; i++)
-        {
-            if (_hexSpriteList[i].EngineClass.ClassId == classId && _hexSpriteList[i].GetTerrain(_directions[i]).Value is not null)
-            {
-                return _hexSpriteList[i];
-            }
-        }
-
-        return null;
-    }
 }

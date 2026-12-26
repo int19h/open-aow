@@ -15,9 +15,6 @@ public sealed class LibraryImagePalette : Persistent
     // ImageLib.pas:7084
     public LibraryImagePalette() => Palette = new Palette();
 
-    // ImageLib.pas:7090
-    public override void Dispose() => base.Dispose();
-
     // ImageLib.pas:7097
     public void SaveToStream(Stream stream) => Palette.SaveToStream(stream);
 

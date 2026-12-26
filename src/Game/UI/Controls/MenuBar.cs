@@ -39,8 +39,8 @@ public sealed partial class MenuBar : Control
     {
         foreach (Menu menu in Menus)
         {
-            WindowControl m = menu;
-            m.DetachMenuBar();
+            WindowControl window = menu;
+            window.DetachMenuBar();
         }
 
         Menus.Clear();
@@ -110,43 +110,43 @@ public sealed partial class MenuBar : Control
         {
             if (Valid && Visible)
             {
-                RaisePreDraw(surfDesc: lockedSurface);
+                RaisePreDraw(lockedSurface: lockedSurface);
 
                 Rect oldClip = lockedSurface.ClipRectangle;
-                for (int i = 0, last = Items.Count - 1; i <= last; i++)
+                for (int itemIndex = 0, last = Items.Count - 1; itemIndex <= last; itemIndex++)
                 {
-                    if (i != Selected)
+                    if (itemIndex != Selected)
                     {
                         int count = Items.Count;
                         int fItemsCount = Items.Count;
-                        SizedRectangle rectangle = new(Window.AbsoluteLeft + WinLeft + (WinWidth * i / fItemsCount), Window.AbsoluteTop + WinTop, WinWidth / count, WinHeight);
+                        SizedRectangle rectangle = new(Window.AbsoluteLeft + WinLeft + (WinWidth * itemIndex / fItemsCount), Window.AbsoluteTop + WinTop, WinWidth / count, WinHeight);
                         // Validate accepts the control, and picks its style, by the libraries that it has.
                         _imageLibraryButton!.DrawHorizontalStrip(_imageLibraryIndexDown, area: rectangle, ref lockedSurface);
                         if (FontOrNull is not null)
                         {
                             Font.Color = SelectedColor;
-                            string item = Items[i];
-                            int count2 = Items.Count;
-                            Font.SetText(Window.AbsoluteLeft + WinLeft + (WinWidth * i / count2) + BorderWidth, Window.AbsoluteTop + WinTop + BorderHeight, text: item, lockedSurface);
+                            string item = Items[itemIndex];
+                            int itemCountForText = Items.Count;
+                            Font.SetText(Window.AbsoluteLeft + WinLeft + (WinWidth * itemIndex / itemCountForText) + BorderWidth, Window.AbsoluteTop + WinTop + BorderHeight, text: item, lockedSurface);
                         }
                     }
                     else
                     {
                         int count = Items.Count;
                         int fItemsCount = Items.Count;
-                        SizedRectangle rectangle = new(Window.AbsoluteLeft + WinLeft + (WinWidth * i / fItemsCount), Window.AbsoluteTop + WinTop, WinWidth / count, WinHeight);
+                        SizedRectangle rectangle = new(Window.AbsoluteLeft + WinLeft + (WinWidth * itemIndex / fItemsCount), Window.AbsoluteTop + WinTop, WinWidth / count, WinHeight);
                         _imageLibraryButton!.DrawHorizontalStrip(_imageLibraryIndexUp, area: rectangle, ref lockedSurface);
                         if (FontOrNull is not null)
                         {
                             Font.Color = Color;
-                            string item = Items[i];
-                            int count2 = Items.Count;
-                            Font.SetText(Window.AbsoluteLeft + WinLeft + (WinWidth * i / count2) + BorderWidth, Window.AbsoluteTop + WinTop + BorderHeight + 1, text: item, lockedSurface);
+                            string item = Items[itemIndex];
+                            int itemCountForText = Items.Count;
+                            Font.SetText(Window.AbsoluteLeft + WinLeft + (WinWidth * itemIndex / itemCountForText) + BorderWidth, Window.AbsoluteTop + WinTop + BorderHeight + 1, text: item, lockedSurface);
                         }
                     }
                 }
 
-                RaiseDraw(surfDesc: lockedSurface);
+                RaiseDraw(lockedSurface: lockedSurface);
             }
         }
         catch (Exception error)
@@ -219,25 +219,25 @@ public sealed partial class MenuBar : Control
     }
 
     // AOWMenuBar.pas:251
-    public override void CheckMouseUp(MouseButton button, ShiftStates shift, int X, int Y)
+    public override void CheckMouseUp(MouseButton button, ShiftStates shift, int x, int y)
     {
         Handled = false;
-        if (X > Window.AbsoluteLeft + WinLeft - 1 && X < Window.AbsoluteLeft + WinLeft + WinWidth && Y > Window.AbsoluteTop + WinTop - 1 && Y < Window.AbsoluteTop + WinTop + WinHeight && Valid && Visible)
+        if (x > Window.AbsoluteLeft + WinLeft - 1 && x < Window.AbsoluteLeft + WinLeft + WinWidth && y > Window.AbsoluteTop + WinTop - 1 && y < Window.AbsoluteTop + WinTop + WinHeight && Valid && Visible)
         {
             Handled = true;
-            RaiseMouseUp(button, shift, X, Y);
+            RaiseMouseUp(button, shift, x, y);
         }
     }
 
     // AOWMenuBar.pas:264
-    public override void CheckMouseMove(ShiftStates shift, int X, int Y)
+    public override void CheckMouseMove(ShiftStates shift, int x, int y)
     {
-        base.CheckMouseMove(shift, X, Y);
+        base.CheckMouseMove(shift, x, y);
         Handled = false;
-        if (X >= Window.AbsoluteLeft + WinLeft && X <= Window.AbsoluteLeft + WinLeft + WinWidth - 1 && Y >= Window.AbsoluteTop + WinTop && Y <= Window.AbsoluteTop + WinTop + WinHeight - 1)
+        if (x >= Window.AbsoluteLeft + WinLeft && x <= Window.AbsoluteLeft + WinLeft + WinWidth - 1 && y >= Window.AbsoluteTop + WinTop && y <= Window.AbsoluteTop + WinTop + WinHeight - 1)
         {
             Handled = true;
-            RaiseMouseMove(shift, X, Y);
+            RaiseMouseMove(shift, x, y);
         }
     }
 
@@ -271,17 +271,6 @@ public sealed partial class MenuBar : Control
         {
             _imageLibraryIndexDown = value;
             Valid = false;
-        }
-    }
-
-    // AOWMenuBar.pas:149
-    public void SetFStrings(DelphiStringList value)
-    {
-        Items.Clear();
-        for (int i = 0, last = value.Count - 1; i <= last; i++)
-        {
-            string valueValue = value[i];
-            _ = Items.Add(valueValue);
         }
     }
 

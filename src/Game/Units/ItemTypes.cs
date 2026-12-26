@@ -23,12 +23,4 @@ public static class ItemTypeConversions
         /// <summary>The flag of the value. A value outside the members' ordinals has no flag, as it is in no Delphi set.</summary>
         public ItemTypes ToFlag() => (int)value is >= 0 and <= 6 ? (ItemTypes)(1U << (int)value) : ItemTypes.None;
     }
-
-    extension(ItemTypes flags)
-    {
-        /// <summary>The member of a value that holds exactly one member.</summary>
-        public ItemType ToItemType() => System.Numerics.BitOperations.IsPow2((uint)flags)
-            ? (ItemType)System.Numerics.BitOperations.TrailingZeroCount((uint)flags)
-            : throw new ArgumentOutOfRangeException(paramName: nameof(flags), message: "The value does not hold exactly one member.");
-    }
 }

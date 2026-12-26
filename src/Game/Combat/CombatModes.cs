@@ -21,12 +21,4 @@ public static class CombatModeConversions
         /// <summary>The flag of the value. A value outside the members' ordinals has no flag, as it is in no Delphi set.</summary>
         public CombatModes ToFlag() => (int)mode is >= 0 and <= 5 ? (CombatModes)(1U << (int)mode) : CombatModes.None;
     }
-
-    extension(CombatModes modes)
-    {
-        /// <summary>The member of a value that holds exactly one member.</summary>
-        public CombatMode ToCombatMode() => System.Numerics.BitOperations.IsPow2((uint)modes)
-            ? (CombatMode)System.Numerics.BitOperations.TrailingZeroCount((uint)modes)
-            : throw new ArgumentOutOfRangeException(paramName: nameof(modes), message: "The value does not hold exactly one member.");
-    }
 }

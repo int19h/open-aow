@@ -270,24 +270,6 @@ public sealed class HeroControl : EngineObject, IEngineAttachment, IMapRelease
         }
     }
 
-    // Hero.PAS:2531
-    public int GetAverageFreeHeroLevel()
-    {
-        int result = 0;
-        int count = 0;
-        for (int i = _heroes.Count - 1; i >= 0; i--)
-        {
-            Hero hero = _heroes[i];
-            if (!hero.HeroStatus.Contains(HeroStatuses.Died) && PlayerIdExtensions.ToOriginal(hero.Player) <= 0)
-            {
-                result += hero.GetLevel();
-                count += 1;
-            }
-        }
-
-        return count != 0 ? result / count : 0;
-    }
-
     // Hero.PAS:2545
     public int GetMinFreeHeroLevel()
         => _heroes.Where(static hero => !hero.HeroStatus.Contains(HeroStatuses.Died) && PlayerIdExtensions.ToOriginal(hero.Player) <= 0)

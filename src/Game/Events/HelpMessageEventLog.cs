@@ -31,9 +31,5 @@ public partial class HelpMessageEventLog : EventLog
     public string HelpFileName { get; set; } = "";
     public int Mode { get; }
 
-    // EventLog.pas:868
-    public override void Dispose() => base.Dispose();
-
     private static readonly string s_helpText = "Help";
-
 }

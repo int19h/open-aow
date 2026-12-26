@@ -115,10 +115,10 @@ public sealed partial class UnitWindow(UIContext ui) : UIModule(ui)
         Ground3CheckBox.Checked = false;
         Ground4CheckBox.Checked = false;
         Ground5CheckBox.Checked = false;
-        Troop? u = UI.General.SelectedUnit;
-        if (u is not null)
+        Troop? unit = UI.General.SelectedUnit;
+        if (unit is not null)
         {
-            if (u is Hero hero)
+            if (unit is Hero hero)
             {
                 if (hero.GetItemsOnGround() is not null)
                 {
@@ -181,28 +181,28 @@ public sealed partial class UnitWindow(UIContext ui) : UIModule(ui)
     public void PreDrawAbilityItem(UIComponent sender, in Rect drawRectangle, int drawItem, ref LockedSurface lockedSurface)
     {
         object? objectValue = AbilityAbilityList.Items.Objects[drawItem];
-        Ability? a = UI.Engine.GamePack.AbilityControl.FindAbility(AbilityId.FromInt32(ObjectToInt(objectValue)));
+        Ability? ability = UI.Engine.GamePack.AbilityControl.FindAbility(AbilityId.FromInt32(ObjectToInt(objectValue)));
         bool enabled;
         StrategicMap strategicMap = UI.Engine.StrategicMap;
         if (strategicMap.CombatMap is null)
         {
-            enabled = a is not null && UI.General.SelectedUnit is not null && UI.General.SelectedUnit.Player == strategicMap.SeatedPlayer && a.GetControlType(UI.General.SelectedUnit).Contains(AbilityControlTypes.Action);
+            enabled = ability is not null && UI.General.SelectedUnit is not null && UI.General.SelectedUnit.Player == strategicMap.SeatedPlayer && ability.GetControlType(UI.General.SelectedUnit).Contains(AbilityControlTypes.Action);
         }
         else
         {
-            bool condition = a is not null && UI.General.CombatUnit is not null;
+            bool condition = ability is not null && UI.General.CombatUnit is not null;
             if (condition)
             {
-                object? objectValue2 = AbilityAbilityList.Items.Objects[drawItem];
-                condition = UI.Engine.GamePack.AbilityControl[AbilityId.FromInt32(ObjectToInt(objectValue2))].GetControlType(UI.General.CombatUnit!.Unit.Troop).Contains(AbilityControlTypes.CombatAction);
+                object? listedAbilityObject = AbilityAbilityList.Items.Objects[drawItem];
+                condition = UI.Engine.GamePack.AbilityControl[AbilityId.FromInt32(ObjectToInt(listedAbilityObject))].GetControlType(UI.General.CombatUnit!.Unit.Troop).Contains(AbilityControlTypes.CombatAction);
             }
 
             // The condition holds only with a combat unit.
             bool test = condition && UI.General.CombatUnit!.Unit.GetPlayer() == UI.Engine.CombatMap.SeatedPlayer && UI.General.CombatUnit.Unit.MovePoints > 0;
             if (test)
             {
-                object? objectValue2 = AbilityAbilityList.Items.Objects[drawItem];
-                CombatMode combatMode = UI.Engine.GamePack.AbilityControl[AbilityId.FromInt32(ObjectToInt(objectValue2))].GetCombatMode(UI.General.CombatUnit!.Unit.Troop);
+                object? listedAbilityObject = AbilityAbilityList.Items.Objects[drawItem];
+                CombatMode combatMode = UI.Engine.GamePack.AbilityControl[AbilityId.FromInt32(ObjectToInt(listedAbilityObject))].GetCombatMode(UI.General.CombatUnit!.Unit.Troop);
                 test = !(combatMode is >= CombatMode.ShortRange and <= CombatMode.LongRange || ObjectToInt(AbilityAbilityList.Items.Objects[drawItem]) == 52) || UI.General.CombatUnit.Unit.Troop.Moves == UI.General.CombatUnit.Unit.MovePoints;
             }
 
@@ -235,22 +235,22 @@ public sealed partial class UnitWindow(UIContext ui) : UIModule(ui)
             if (UI.General.SelectedUnit!.Player == strategicMap.SeatedPlayer && AbilityAbilityList.Selected > -1)
             {
                 object? objectValue = AbilityAbilityList.Items.Objects[AbilityAbilityList.Selected];
-                Ability? a = UI.Engine.GamePack.AbilityControl.FindAbility(AbilityId.FromInt32(ObjectToInt(objectValue)));
-                if (a is not null && a.GetEnabled(UI.General.SelectedUnit))
+                Ability? ability = UI.Engine.GamePack.AbilityControl.FindAbility(AbilityId.FromInt32(ObjectToInt(objectValue)));
+                if (ability is not null && ability.GetEnabled(UI.General.SelectedUnit))
                 {
                     if (UI.Engine.StrategicMap.CombatMap is null)
                     {
-                        AbilityControlTypes controlType = a.GetControlType(UI.General.SelectedUnit);
+                        AbilityControlTypes controlType = ability.GetControlType(UI.General.SelectedUnit);
                         AbilityUseButton.Visible = controlType.Contains(AbilityControlTypes.Action);
                     }
                     else
                     {
-                        object? objectValue2 = AbilityAbilityList.Items.Objects[AbilityAbilityList.Selected];
-                        bool condition = UI.Engine.GamePack.AbilityControl[AbilityId.FromInt32(ObjectToInt(objectValue2))].GetCombatMode(UI.General.SelectedUnit) != CombatMode.None;
+                        object? combatModeObject = AbilityAbilityList.Items.Objects[AbilityAbilityList.Selected];
+                        bool condition = UI.Engine.GamePack.AbilityControl[AbilityId.FromInt32(ObjectToInt(combatModeObject))].GetCombatMode(UI.General.SelectedUnit) != CombatMode.None;
                         if (condition)
                         {
-                            object? objectValue3 = AbilityAbilityList.Items.Objects[AbilityAbilityList.Selected];
-                            condition = UI.Engine.GamePack.AbilityControl[AbilityId.FromInt32(ObjectToInt(objectValue3))].GetCombatMode(UI.General.SelectedUnit) != CombatMode.Melee;
+                            object? meleeModeObject = AbilityAbilityList.Items.Objects[AbilityAbilityList.Selected];
+                            condition = UI.Engine.GamePack.AbilityControl[AbilityId.FromInt32(ObjectToInt(meleeModeObject))].GetCombatMode(UI.General.SelectedUnit) != CombatMode.Melee;
                         }
 
                         AbilityUseButton.Visible = condition;
@@ -258,7 +258,7 @@ public sealed partial class UnitWindow(UIContext ui) : UIModule(ui)
 
                     if (AbilityUseButton.Visible)
                     {
-                        string name = a.GetName(UI.General.SelectedUnit);
+                        string name = ability.GetName(UI.General.SelectedUnit);
                         string format = AbilityRules.Format(UI.Engine.TranslateResourceString(s_useFormat), arguments: [name]);
                         AbilityUseButton.Text = format;
                     }
@@ -314,7 +314,7 @@ public sealed partial class UnitWindow(UIContext ui) : UIModule(ui)
     }
 
     // AoWUnitWindow.pas:568
-    public void ItemRHMouseDown(CheckBox sender, MouseButton button, ShiftStates shift, int X, int Y)
+    public void ItemRHMouseDown(CheckBox sender, MouseButton button, ShiftStates shift, int x, int y)
     {
         CheckBox check = sender;
         UI.ItemBanner.ItemId = check.Tag;
@@ -431,9 +431,9 @@ public sealed partial class UnitWindow(UIContext ui) : UIModule(ui)
 
         UI.General.PlayButtonSound(0);
         object? objectValue = AbilityAbilityList.Items.Objects[AbilityAbilityList.Selected];
-        Ability? a = UI.Engine.GamePack.AbilityControl.FindAbility(AbilityId.FromInt32(ObjectToInt(objectValue)));
+        Ability? ability = UI.Engine.GamePack.AbilityControl.FindAbility(AbilityId.FromInt32(ObjectToInt(objectValue)));
         // ValidateSubject tested the unit.
-        if (a is not null && a.GetEnabled(UI.General.SelectedUnit!))
+        if (ability is not null && ability.GetEnabled(UI.General.SelectedUnit!))
         {
             StrategicMap strategicMap = UI.Engine.StrategicMap;
             if (strategicMap.CombatMap is null)
@@ -441,7 +441,7 @@ public sealed partial class UnitWindow(UIContext ui) : UIModule(ui)
                 if (UI.General.SelectedUnit!.Player == strategicMap.SeatedPlayer)
                 {
                     string reason = "";
-                    if (a.Activate(UI.General.SelectedUnit, ref reason))
+                    if (ability.Activate(UI.General.SelectedUnit, ref reason))
                     {
                         MainWindow.Visible = false;
                     }
@@ -458,8 +458,8 @@ public sealed partial class UnitWindow(UIContext ui) : UIModule(ui)
             {
                 if (UI.General.CombatUnit is not null && UI.General.CombatUnit.Unit.CombatPlayer == UI.Engine.CombatMap.SeatedCombatPlayer)
                 {
-                    object? objectValue2 = AbilityAbilityList.Items.Objects[AbilityAbilityList.Selected];
-                    if (UI.General.CombatUnit.SelectAbility(ObjectToInt(objectValue2)) > -1)
+                    object? selectedAbilityObject = AbilityAbilityList.Items.Objects[AbilityAbilityList.Selected];
+                    if (UI.General.CombatUnit.SelectAbility(ObjectToInt(selectedAbilityObject)) > -1)
                     {
                         MainWindow.Visible = false;
                     }
@@ -490,7 +490,7 @@ public sealed partial class UnitWindow(UIContext ui) : UIModule(ui)
     public void UnitTabChange() => UI.General.PlayButtonSound(0);
 
     // AoWUnitWindow.pas:693
-    public void UnitWinMouseDown(MouseButton button, ShiftStates shift, int X, int Y)
+    public void UnitWinMouseDown(MouseButton button, ShiftStates shift, int x, int y)
     {
         if (button == MouseButton.Right && _selectedItem is not null)
         {
@@ -517,14 +517,14 @@ public sealed partial class UnitWindow(UIContext ui) : UIModule(ui)
         UIComponent component = sender;
         if (component.Tag != -1 && UI.General.SelectedUnit is Hero heroUnit)
         {
-            Hero u = heroUnit;
-            Item? item = u.Inventory.Items.FindItem(component.Tag) ?? u.HeroItems.Items.FindItem(component.Tag);
+            Hero hero = heroUnit;
+            Item? item = hero.Inventory.Items.FindItem(component.Tag) ?? hero.HeroItems.Items.FindItem(component.Tag);
             if (item is null)
             {
-                if (u.GetItemsOnGround() is not null)
+                if (hero.GetItemsOnGround() is not null)
                 {
                     // The test above read the ground.
-                    item = u.GetItemsOnGround()!.FindItem(component.Tag);
+                    item = hero.GetItemsOnGround()!.FindItem(component.Tag);
                 }
             }
 
@@ -544,9 +544,9 @@ public sealed partial class UnitWindow(UIContext ui) : UIModule(ui)
             if (UI.General.SelectedUnit.GetFace() is not null)
             {
                 UIComponent image = sender;
-                Rect r = new(image.WinLeft + 29, image.WinTop + 28, image.WinLeft + 132, image.WinTop + 156);
+                Rect faceRectangle = new(image.WinLeft + 29, image.WinTop + 28, image.WinLeft + 132, image.WinTop + 156);
 
-                UI.General.SelectedUnit.ShowFace(r, lockedSurface);
+                UI.General.SelectedUnit.ShowFace(faceRectangle, lockedSurface);
             }
         }
     }
@@ -567,7 +567,7 @@ public sealed partial class UnitWindow(UIContext ui) : UIModule(ui)
     }
 
     // AoWUnitWindow.pas:855
-    public void Gnd3MouseDown(CheckBox sender, MouseButton button, ShiftStates shift, int X, int Y)
+    public void Gnd3MouseDown(CheckBox sender, MouseButton button, ShiftStates shift, int x, int y)
     {
         // A dead hero has no player, and nobody moves his items.
         if (UI.General.SelectedUnit is { Player: not null })
@@ -675,15 +675,15 @@ public sealed partial class UnitWindow(UIContext ui) : UIModule(ui)
     }
 
     // AoWUnitWindow.pas:926
-    public void T1AbilityLBMouseDown(MouseButton button, ShiftStates shift, int X, int Y)
+    public void T1AbilityLBMouseDown(MouseButton button, ShiftStates shift, int x, int y)
     {
         if (button == MouseButton.Right && UI.General.SelectedUnit is not null && AbilityAbilityList.Selected != -1)
         {
             object? objectValue = AbilityAbilityList.Items.Objects[AbilityAbilityList.Selected];
-            Ability? a = UI.Engine.GamePack.AbilityControl.FindAbility(AbilityId.FromInt32(ObjectToInt(objectValue)));
-            if (a is not null)
+            Ability? ability = UI.Engine.GamePack.AbilityControl.FindAbility(AbilityId.FromInt32(ObjectToInt(objectValue)));
+            if (ability is not null)
             {
-                UI.InfoBanner.ShowInfo(a.GetName(null), description: a.Description);
+                UI.InfoBanner.ShowInfo(ability.GetName(null), description: ability.Description);
             }
         }
     }
@@ -703,20 +703,20 @@ public sealed partial class UnitWindow(UIContext ui) : UIModule(ui)
         UI.General.PlayButtonSound(0);
         if (UI.General.UnitList is not null)
         {
-            int i = UI.General.IndexOfUnit(UI.General.SelectedUnit);
-            if (i > -1 && UI.General.SelectedUnits[0] > -1)
+            int slotIndex = UI.General.IndexOfUnit(UI.General.SelectedUnit);
+            if (slotIndex > -1 && UI.General.SelectedUnits[0] > -1)
             {
-                i -= 1;
-                if (i < 0)
+                slotIndex -= 1;
+                if (slotIndex < 0)
                 {
-                    i = 7;
-                    while (UI.General.SelectedUnits[i] == -1)
+                    slotIndex = 7;
+                    while (UI.General.SelectedUnits[slotIndex] == -1)
                     {
-                        i -= 1;
+                        slotIndex -= 1;
                     }
                 }
 
-                Troop? troop = UI.General.UnitList.Units.GetUnit(UI.General.SelectedUnits[i]);
+                Troop? troop = UI.General.UnitList.Units.GetUnit(UI.General.SelectedUnits[slotIndex]);
                 UI.General.SelectedUnit = troop;
                 ShowUnit();
             }
@@ -729,21 +729,21 @@ public sealed partial class UnitWindow(UIContext ui) : UIModule(ui)
         UI.General.PlayButtonSound(0);
         if (UI.General.UnitList is not null)
         {
-            int i = UI.General.IndexOfUnit(UI.General.SelectedUnit);
-            if (i > -1)
+            int slotIndex = UI.General.IndexOfUnit(UI.General.SelectedUnit);
+            if (slotIndex > -1)
             {
-                i += 1;
-                if (i > 7)
+                slotIndex += 1;
+                if (slotIndex > 7)
                 {
-                    i = 0;
+                    slotIndex = 0;
                 }
 
-                if (UI.General.SelectedUnits[i] == -1)
+                if (UI.General.SelectedUnits[slotIndex] == -1)
                 {
-                    i = 0;
+                    slotIndex = 0;
                 }
 
-                Troop? troop = UI.General.UnitList.Units.GetUnit(UI.General.SelectedUnits[i]);
+                Troop? troop = UI.General.UnitList.Units.GetUnit(UI.General.SelectedUnits[slotIndex]);
                 UI.General.SelectedUnit = troop;
                 ShowUnit();
             }
@@ -769,19 +769,19 @@ public sealed partial class UnitWindow(UIContext ui) : UIModule(ui)
     private static readonly string s_experienceText = "Exp";
     private static readonly string s_disbandUnitText = "Disband this unit?";
 
-    private int CompareUnitAbilities(string s1, string s2, object? o1, object? o2)
+    private int CompareUnitAbilities(string leftName, string rightName, object? leftAbilityObject, object? rightAbilityObject)
     {
         GamePack gamePack = UI.Engine.GamePack;
-        Ability? ability = gamePack.AbilityControl[AbilityId.FromInt32(ObjectToInt(o1))];
-        Ability? ability2 = gamePack.AbilityControl[AbilityId.FromInt32(ObjectToInt(o2))];
+        Ability? leftAbility = gamePack.AbilityControl[AbilityId.FromInt32(ObjectToInt(leftAbilityObject))];
+        Ability? rightAbility = gamePack.AbilityControl[AbilityId.FromInt32(ObjectToInt(rightAbilityObject))];
         // The window sorts the abilities of the unit that it shows.
-        int number = (ability.GetEnabled(UI.General.SelectedUnit!) && ability.GetControlType(UI.General.SelectedUnit!).Contains(AbilityControlTypes.Action)) ? 10 : 0;
-        int number2 = (ability2.GetEnabled(UI.General.SelectedUnit!) && ability2.GetControlType(UI.General.SelectedUnit!).Contains(AbilityControlTypes.Action)) ? 10 : 0;
-        int number3 = number2 - number;
-        if (number3 == 0)
+        int leftRank = (leftAbility.GetEnabled(UI.General.SelectedUnit!) && leftAbility.GetControlType(UI.General.SelectedUnit!).Contains(AbilityControlTypes.Action)) ? 10 : 0;
+        int rightRank = (rightAbility.GetEnabled(UI.General.SelectedUnit!) && rightAbility.GetControlType(UI.General.SelectedUnit!).Contains(AbilityControlTypes.Action)) ? 10 : 0;
+        int sortOrder = rightRank - leftRank;
+        if (sortOrder == 0)
         {
-            number3 = CompareStr(s1, s2);
+            sortOrder = CompareStr(leftName, rightName);
         }
-        return number3;
+        return sortOrder;
     }
 }

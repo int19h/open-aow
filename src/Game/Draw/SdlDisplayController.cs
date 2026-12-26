@@ -113,8 +113,6 @@ public sealed class SdlDisplayController(IDisplayHost host, Component? owner = n
         return DisplayControllerError.Ok;
     }
 
-    public override DisplayControllerError SupportDisplayMode(CustomDisplay display) => DisplayControllerError.Ok;
-
     public override void WindowRecreated() { }
 
     private sealed class ScreenSurface(IDisplayHost host) : Surface

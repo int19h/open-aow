@@ -144,7 +144,7 @@ public sealed class RelationBandTests
 
     private static void MarkChecks(RelationWindow window)
     {
-        foreach (CheckBox check in window.FChecks)
+        foreach (CheckBox check in window.SlotCheckBoxes)
         {
             check.Checked = true;
             check.Alignment.TopOffset = 99;
@@ -183,8 +183,8 @@ public sealed class RelationBandTests
         Assert.False(window.Race1CheckBox.Visible);
         Assert.Equal("P1", window.Player1CheckBox.ToolTipText[0]);
         Assert.Equal("P12", window.Player12CheckBox.ToolTipText[0]);
-        Assert.Same(window.Player1CheckBox, window.FChecks[0]);
-        Assert.Same(window.Player12CheckBox, window.FChecks[11]);
+        Assert.Same(window.Player1CheckBox, window.SlotCheckBoxes[0]);
+        Assert.Same(window.Player12CheckBox, window.SlotCheckBoxes[11]);
     }
 
     [Fact]
@@ -366,9 +366,9 @@ public sealed class RelationBandTests
         Assert.True(window.Player12CheckBox.Checked);
         Assert.Equal(20, window.Player12CheckBox.Alignment.TopOffset);
         Assert.Equal(10, window.PlayerGlow.Alignment.TopOffset);
-        Assert.Same(window.Player12CheckBox, window.FChecks[11]);
-        Assert.Same(window.Player1Image, window.FImages[0]);
-        Assert.Same(window.Race12Image, window.FImages[23]);
+        Assert.Same(window.Player12CheckBox, window.SlotCheckBoxes[11]);
+        Assert.Same(window.Player1Image, window.SlotImages[0]);
+        Assert.Same(window.Race12Image, window.SlotImages[23]);
     }
 
     [Fact]
@@ -409,7 +409,7 @@ public sealed class RelationBandTests
         Assert.True(window.Race12CheckBox.Checked);
         Assert.False(window.Player12CheckBox.Checked);
         Assert.Equal(175, window.Race12CheckBox.Alignment.TopOffset);
-        Assert.Same(window.Race12CheckBox, window.FChecks[23]);
+        Assert.Same(window.Race12CheckBox, window.SlotCheckBoxes[23]);
     }
 
     [Fact]

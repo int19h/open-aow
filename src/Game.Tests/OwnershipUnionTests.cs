@@ -184,7 +184,7 @@ public sealed class OwnershipUnionTests
             _ = Assert.Throws<ArgumentException>(() => list.SetChild(1, child: stranger));
             Assert.Same(first, list[0]);
             Assert.Same(second, list[1]);
-            Assert.Equal(4, list.GetSortValue(0));
+            Assert.Equal(4, list.Items[0].SortValue);
             _ = Assert.Throws<ArgumentException>(() => map.Selection.AddChild(stranger));
             Assert.Equal(0, map.Selection.Count);
         }

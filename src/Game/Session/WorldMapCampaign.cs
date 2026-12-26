@@ -27,9 +27,6 @@ public sealed class WorldMapCampaign(CustomNode? owner) : Campaign(owner)
         Faction = persister.Int32("Faction", value: Faction);
     }
 
-    // AoWVideoDlg.pas:348
-    public override void Clear() => base.Clear();
-
     // AoWVideoDlg.pas:343
     public override CampaignScenario CreateScenario() => new WorldMapCampaignScenario(null) { Holder = CreationHolder() };
 

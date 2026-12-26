@@ -22,7 +22,6 @@ namespace Aow.Game.Session;
 // sets, changed events)
 public sealed class PlayerMagicControl : EngineObject, ITurnCycle
 {
-
     // Spells.PAS:1908
     // next enchantment ID, cheat, player, update count, external mana, external power, external
     // source, mana, spheres, research percentage, spells, research spell, points, enchantments,
@@ -319,15 +318,6 @@ public sealed class PlayerMagicControl : EngineObject, ITurnCycle
         }
     }
 
-    // Spells.PAS:2056
-    public bool ValidateEnchantmentsUpkeep()
-    {
-        int manaIncome = GetManaIncome();
-        int manaUpkeep = GetManaUpkeep();
-        int balance = Mana + manaIncome - manaUpkeep;
-        return balance >= 0 || GetManaUpkeep() == 0;
-    }
-
     // Spells.PAS:2064
     public bool ExecuteSpellResearched(SpellId spellId)
     {
@@ -433,14 +423,6 @@ public sealed class PlayerMagicControl : EngineObject, ITurnCycle
         // The original calls SetMana here with the value that is already stored, which does nothing (Spells.PAS:2198).
         // PlayerControl.NewTurn counts the income for the victory (deviations.md section 144).
         Update();
-    }
-
-    // Spells.PAS:2140
-    public void SetSpheres(MagicSpheres spheres)
-    {
-        if ((spheres & (MagicSpheres.Earth | MagicSpheres.Air)) != (MagicSpheres.Earth | MagicSpheres.Air) && (spheres & (MagicSpheres.Fire | MagicSpheres.Water)) != (MagicSpheres.Fire | MagicSpheres.Water) && (spheres & (MagicSpheres.Life | MagicSpheres.Death)) != (MagicSpheres.Life | MagicSpheres.Death))
-        {
-        }
     }
 
     // Spells.PAS:2146

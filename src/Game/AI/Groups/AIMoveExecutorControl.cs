@@ -40,7 +40,14 @@ public partial class AIMoveExecutorControl : EngineObject
 
     // The executor sets itself when it activates the control.
     public AIMoveExecutor Executor { get; private set; } = null!;
-    public int State { get; protected set; }
+    public bool IsDone { get; private set; }
+
+    protected void ClearDone() => IsDone = false;
+
+    protected void MarkDone() => IsDone = true;
+
+    // The machine returns to its first step. A start after done clears the mark.
+    protected internal virtual void Restart() => ClearDone();
 
     // AIGroup.pas:4732
     public override void Dispose()
@@ -303,7 +310,7 @@ public partial class AIMoveExecutorControl : EngineObject
     public virtual void Activate(AIMoveExecutor executor)
     {
         Executor = executor;
-        State = 0;
+        Restart();
     }
 
     // AIGroup.pas:4948
@@ -312,7 +319,7 @@ public partial class AIMoveExecutorControl : EngineObject
     }
 
     // AIGroup.pas:4957
-    public virtual void Done() => State = -1;
+    public virtual void Done() => MarkDone();
 
     // AIGroup.pas:4962
     public virtual bool Process()
@@ -323,12 +330,12 @@ public partial class AIMoveExecutorControl : EngineObject
             _ = MoveControl.Process();
         }
 
-        while (MoveControl.Status != AIMoveControlStatus.Processing && timeLeft > 0 && Executor.Status == AIMoveExecutorStatus.Busy && Executor.State == 0 && State != -1)
+        while (MoveControl.Status != AIMoveControlStatus.Processing && timeLeft > 0 && Executor.Status == AIMoveExecutorStatus.Busy && Executor.IsRunningControls && !IsDone)
         {
             CalculateMoves();
             timeLeft = GetEngine().StrategicMap.AIExecutor.ProcessTimeLeft;
         }
 
-        return State != -1;
+        return !IsDone;
     }
 }

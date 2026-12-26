@@ -128,39 +128,6 @@ public sealed class ImageNode : LibraryImage, ILibraryImageClass
         Count += 1;
     }
 
-    // ImageLib.pas:1376
-    public void Remove(LibraryImage image)
-    {
-        int index = Count;
-        while (index >= 0 && image != Images[index])
-        {
-            index -= 1;
-        }
-
-        if (index >= 0)
-        {
-            Count -= 1;
-            if (index < Count)
-            {
-                MoveElements(Images, sourceIndex: index + 1, destination: Images, destinationIndex: index, count: Count - index);
-            }
-
-            UpdateDimensions();
-        }
-    }
-
-    // ImageLib.pas:1391
-    public int IndexOf(LibraryImage image)
-    {
-        int result = Count - 1;
-        while (result >= 0 && image != Images[result])
-        {
-            result -= 1;
-        }
-
-        return result;
-    }
-
     // ImageLib.pas:1397
     public void Delete(int index)
     {
@@ -377,5 +344,4 @@ public sealed class ImageNode : LibraryImage, ILibraryImageClass
     public int Count { get; internal set; }
 
     public LibraryImage this[int index] => GetImage(index);
-
 }

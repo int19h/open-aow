@@ -18,15 +18,11 @@ namespace Aow.Game.World.Structures;
 // Text, TextSeen
 public partial class Sign(CustomNode? owner) : Structure(owner)
 {
-
     // Sign.pas:99
     public new const int ClassId = 131_330;
 
     public DelphiStringList Text { get; } = [];
     public BitList TextSeen { get; } = [];
-
-    // Sign.pas:92
-    public override void Dispose() => base.Dispose();
 
     // Sign.pas:105
     public override void PersistFields(IPersister persister)
@@ -152,6 +148,5 @@ public partial class Sign(CustomNode? owner) : Structure(owner)
         public override string ResourceEditName() => AbilityRules.TranslateResourceString(GetEngine(), S: s_signText);
 
         private static readonly string s_signText = "Sign";
-
     }
 }

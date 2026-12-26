@@ -14,9 +14,6 @@ public sealed class AIMoveExecutorMoveQueue(CustomNode? owner) : OwningNode(owne
 
     int IChildSink<AIMoveExecutorMove>.AddChild(AIMoveExecutorMove child) => AddChild(child);
 
-    // AIGroup.pas:4522
-    public override void Clear() => base.Clear();
-
     // AIGroup.pas:4508
     public AIMoveExecutorMove GetMoves(int index) => this[index];
 

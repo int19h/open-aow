@@ -42,7 +42,7 @@ public class AIGroupTargetSelector : AIGroupTask
     public AIGroupTargetingModes Mode { get; set; }
 
     private int _movesMin;
-    // State 0 or 10 takes the target, and the states after them and the methods that they call read it with `!`.
+    // GradeNextTarget or ChooseReadyTarget takes the target, and the steps after them and the methods that they call read it with `!`.
     // Validate sends a state whose target is gone back to 0 or 10.
     private AIGroupControlTarget? _target;
     private int _priority;
@@ -97,31 +97,30 @@ public class AIGroupTargetSelector : AIGroupTask
         // entry, so a later release in this frame cannot meet the next reader.
         GroupControl.CombatPredictor.PruneDepartedUnits();
         _ = GroupControl.Targets.Validate();
-        if (State != 21)
+        if (IsDone || _step != Step.AfterMoveToTarget)
         {
             DropTargetsWithoutTransporter();
         }
 
-        if (State != 21 && _target is not null)
+        if ((IsDone || _step != Step.AfterMoveToTarget) && _target is not null)
         {
             if (GroupControl.Targets.IndexOfChild(_target) == -1)
             {
                 _target = null;
-                if (State is > 0 and < 10)
+                if (!IsDone && _step is Step.ReadCooperation or Step.StartRecruitment or Step.ReadRecruitment or Step.StartProduction or Step.ReadProduction)
                 {
-                    State = 0;
+                    Enter(Step.GradeNextTarget);
                 }
-
-                if (State > 10)
+                else if (!IsDone && _step is Step.ReadAutoCooperation or Step.StartAutoRecruit or Step.ReadAutoRecruit or Step.StartAutoProduce or Step.ExecuteChoice or Step.AfterMoveToBuild or Step.SplitSpareUnits or Step.HandOffSpareUnits or Step.MoveAfterSplit)
                 {
-                    State = 10;
+                    Enter(Step.ChooseReadyTarget);
                 }
             }
         }
     }
 
     // A target that needs a transporter is gone when that transporter is gone (docs/specs/deviations.md section 152).
-    // State 21 keeps its target, because the group moved already.
+    // AfterMoveToTarget keeps its target, because the group moved already.
     private void DropTargetsWithoutTransporter()
     {
         for (int i = GroupControl.Targets.Count - 1; i >= 0; i--)
@@ -135,7 +134,7 @@ public class AIGroupTargetSelector : AIGroupTask
     }
 
     // AIGroup.pas:3062
-    public override bool Busy => State != -1;
+    public override bool Busy => !IsDone;
 
     // AIGroup.pas:3228
     public override bool Activate(AIGroupControl control)
@@ -242,9 +241,9 @@ public class AIGroupTargetSelector : AIGroupTask
         {
             result = false;
             int targetIndex;
-            switch (State)
+            switch (_step)
             {
-                case 0:
+                case Step.GradeNextTarget:
                     // FindIndex returns -1 where the loop left the count.
                     targetIndex = GroupControl.Targets.FindIndex(static target => !target.Status.Contains(AIGroupTargetFlags.Done));
                     if (targetIndex >= 0 && GetValidTargets() < _validTargetLimit)
@@ -275,19 +274,19 @@ public class AIGroupTargetSelector : AIGroupTask
                                     _cooperation.CooperateStrength = strength - GroupControl.StrengthMax;
                                     _cooperation.Mode = AIGroupCooperationControl.CooperationMode.None;
                                     ActivatePlugin(_cooperation);
-                                    State = 1;
+                                    Enter(Step.ReadCooperation);
                                 }
                                 else
                                 {
                                     if (Mode.Contains(AIGroupTargetingModes.Recruit))
                                     {
-                                        State = 2;
+                                        Enter(Step.StartRecruitment);
                                     }
                                     else
                                     {
                                         if (Mode.Contains(AIGroupTargetingModes.Produce))
                                         {
-                                            State = 4;
+                                            Enter(Step.StartProduction);
                                         }
                                         else
                                         {
@@ -316,11 +315,11 @@ public class AIGroupTargetSelector : AIGroupTask
                     else
                     {
                         GroupControl.Targets.SortChildren<AIGroupControlTarget>(CompareTargetSetupPriority);
-                        State = 10;
+                        Enter(Step.ChooseReadyTarget);
                     }
 
                     break;
-                case 1:
+                case Step.ReadCooperation:
                     if (_cooperation.Complete)
                     {
                         _target!.Status |= AIGroupTargetFlags.Valid | AIGroupTargetFlags.Cooperate;
@@ -349,13 +348,13 @@ public class AIGroupTargetSelector : AIGroupTask
 
                         if (Mode.Contains(AIGroupTargetingModes.Recruit))
                         {
-                            State = 2;
+                            Enter(Step.StartRecruitment);
                         }
                         else
                         {
                             if (Mode.Contains(AIGroupTargetingModes.Produce))
                             {
-                                State = 4;
+                                Enter(Step.StartProduction);
                             }
                             else
                             {
@@ -365,7 +364,7 @@ public class AIGroupTargetSelector : AIGroupTask
                     }
 
                     break;
-                case 2:
+                case Step.StartRecruitment:
                     _ = _recruitment.Setup(GroupControl);
                     int recruitmentSuperiority = GetRequiredCombatPredictorSuperiority(_target!);
                     _recruitment.Superiority = recruitmentSuperiority;
@@ -379,9 +378,9 @@ public class AIGroupTargetSelector : AIGroupTask
 
                     _recruitment.Mode = AIGroupRecruitControlMode.None;
                     ActivatePlugin(_recruitment);
-                    State = 3;
+                    Enter(Step.ReadRecruitment);
                     break;
-                case 3:
+                case Step.ReadRecruitment:
                     if (_recruitment.Complete)
                     {
                         _target!.Status |= AIGroupTargetFlags.Valid | AIGroupTargetFlags.Recruit;
@@ -398,7 +397,7 @@ public class AIGroupTargetSelector : AIGroupTask
 
                         if (Mode.Contains(AIGroupTargetingModes.Produce))
                         {
-                            State = 4;
+                            Enter(Step.StartProduction);
                         }
                         else
                         {
@@ -407,7 +406,7 @@ public class AIGroupTargetSelector : AIGroupTask
                     }
 
                     break;
-                case 4:
+                case Step.StartProduction:
                     _ = _production.Setup(GroupControl);
                     int productionSuperiority = GetRequiredCombatPredictorSuperiority(_target!);
                     _production.Superiority = productionSuperiority;
@@ -427,9 +426,9 @@ public class AIGroupTargetSelector : AIGroupTask
 
                     _production.Mode = AIGroupProductionControlMode.None;
                     ActivatePlugin(_production);
-                    State = 5;
+                    Enter(Step.ReadProduction);
                     break;
-                case 5:
+                case Step.ReadProduction:
                     int time;
                     if (_production.Complete)
                     {
@@ -456,7 +455,7 @@ public class AIGroupTargetSelector : AIGroupTask
 
                     TargetProcessed();
                     break;
-                case 10:
+                case Step.ChooseReadyTarget:
                     // FindIndex returns -1 where the loop left the count.
                     targetIndex = GroupControl.Targets.FindIndex(static target => target.Status.Contains(AIGroupTargetFlags.Valid));
                     if (targetIndex < 0)
@@ -479,42 +478,42 @@ public class AIGroupTargetSelector : AIGroupTask
                                 _cooperation.CooperateStrength = cooperationStrength - GroupControl.StrengthMax;
                                 _cooperation.Mode = AIGroupCooperationControl.CooperationMode.AutoCooperate;
                                 ActivatePlugin(_cooperation);
-                                State = 11;
+                                Enter(Step.ReadAutoCooperation);
                             }
                             else
                             {
-                                State = _target!.Status.Contains(AIGroupTargetFlags.Recruit)
-                                    ? 12
+                                Enter(_target!.Status.Contains(AIGroupTargetFlags.Recruit)
+                                    ? Step.StartAutoRecruit
                                     : _target!.Status.Contains(AIGroupTargetFlags.Produce)
-                                    ? 14
-                                    : 20;
+                                    ? Step.StartAutoProduce
+                                    : Step.ExecuteChoice);
                             }
                         }
                         else
                         {
                             _target!.Status |= AIGroupTargetFlags.Ready;
-                            State = 20;
+                            Enter(Step.ExecuteChoice);
                         }
                     }
 
                     break;
-                case 11:
+                case Step.ReadAutoCooperation:
                     if (_cooperation.Complete)
                     {
                         _target!.Status |= AIGroupTargetFlags.Ready;
-                        State = 20;
+                        Enter(Step.ExecuteChoice);
                     }
                     else
                     {
-                        State = _target!.Status.Contains(AIGroupTargetFlags.Recruit)
-                            ? 12
+                        Enter(_target!.Status.Contains(AIGroupTargetFlags.Recruit)
+                            ? Step.StartAutoRecruit
                             : _target!.Status.Contains(AIGroupTargetFlags.Produce)
-                            ? 14
-                            : 20;
+                            ? Step.StartAutoProduce
+                            : Step.ExecuteChoice);
                     }
 
                     break;
-                case 12:
+                case Step.StartAutoRecruit:
                     _ = _recruitment.Setup(GroupControl);
                     int autoRecruitSuperiority = GetRequiredCombatPredictorSuperiority(_target!);
                     _recruitment.Superiority = autoRecruitSuperiority;
@@ -522,21 +521,21 @@ public class AIGroupTargetSelector : AIGroupTask
                     _recruitment.RecruitStrength = autoRecruitStrength - GroupControl.StrengthMax;
                     _recruitment.Mode = AIGroupRecruitControlMode.AutoRecruit;
                     ActivatePlugin(_recruitment);
-                    State += 1;
+                    Enter(Step.ReadAutoRecruit);
                     break;
-                case 13:
+                case Step.ReadAutoRecruit:
                     if (_recruitment.Complete)
                     {
                         _target!.Status |= AIGroupTargetFlags.Ready;
-                        State = 20;
+                        Enter(Step.ExecuteChoice);
                     }
                     else
                     {
-                        State = _target!.Status.Contains(AIGroupTargetFlags.Produce) ? 14 : 20;
+                        Enter(_target!.Status.Contains(AIGroupTargetFlags.Produce) ? Step.StartAutoProduce : Step.ExecuteChoice);
                     }
 
                     break;
-                case 14:
+                case Step.StartAutoProduce:
                     _ = _production.Setup(GroupControl);
                     int autoProduceSuperiority = GetRequiredCombatPredictorSuperiority(_target!);
                     _production.Superiority = autoProduceSuperiority;
@@ -544,9 +543,9 @@ public class AIGroupTargetSelector : AIGroupTask
                     _production.ProduceStrength = autoProduceStrength - GroupControl.StrengthMax;
                     _production.Mode = AIGroupProductionControlMode.AutoProduce;
                     ActivatePlugin(_production);
-                    State = 20;
+                    Enter(Step.ExecuteChoice);
                     break;
-                case 20:
+                case Step.ExecuteChoice:
                     if (_target!.Status.Contains(AIGroupTargetFlags.Ready))
                     {
                         if (_target!.TransporterId != -1)
@@ -565,7 +564,7 @@ public class AIGroupTargetSelector : AIGroupTask
 
                         if (AllowMultiTargets(_target!))
                         {
-                            State = 30;
+                            Enter(Step.SplitSpareUnits);
                         }
                         else
                         {
@@ -573,7 +572,7 @@ public class AIGroupTargetSelector : AIGroupTask
                             GroupControl.SetupME();
                             GroupControl.ExecuteME(_target!.Location.X, _target!.Location.Y, mapLevel: _target!.Location.MapLevel);
                             result = true;
-                            State = 21;
+                            Enter(Step.AfterMoveToTarget);
                         }
                     }
                     else
@@ -588,7 +587,7 @@ public class AIGroupTargetSelector : AIGroupTask
                             GroupControl.SetupME();
                             GroupControl.ExecuteME(location.X, location.Y, mapLevel: location.MapLevel);
                             result = true;
-                            State = 22;
+                            Enter(Step.AfterMoveToBuild);
                         }
                         else
                         {
@@ -598,7 +597,7 @@ public class AIGroupTargetSelector : AIGroupTask
                                 GroupControl.SetupME();
                                 GroupControl.ExecuteME(GroupControl.Location.X, GroupControl.Location.Y, mapLevel: GroupControl.Location.MapLevel);
                                 result = true;
-                                State = 22;
+                                Enter(Step.AfterMoveToBuild);
                             }
                             else
                             {
@@ -608,13 +607,13 @@ public class AIGroupTargetSelector : AIGroupTask
                                 AIGroupProductionLocation locationForX = GroupControl.ProductionLocations.GetProductionLocation(0);
                                 GroupControl.ExecuteME(locationForX.Location.X, locationForY.Location.Y, mapLevel: locationForLevel.Location.MapLevel);
                                 result = true;
-                                State = 22;
+                                Enter(Step.AfterMoveToBuild);
                             }
                         }
                     }
 
                     break;
-                case 21:
+                case Step.AfterMoveToTarget:
                     if (GroupControl.Targets.IndexOfChild(_target!) == -1)
                     {
                         GroupControl.Group.ResetTargetExpense();
@@ -628,26 +627,26 @@ public class AIGroupTargetSelector : AIGroupTask
                     }
 
                     break;
-                case 22:
+                case Step.AfterMoveToBuild:
                     _ = GroupControl.Group.SetupTarget(_target, targetType: AIGroupTargetStatus.Setup, mode: 0);
                     TargetStatus = AIGroupTargetingStatus.SettingUpTarget;
                     Done();
                     break;
-                case 30:
+                case Step.SplitSpareUnits:
                     _ = ValidateTargetRequirements(GroupControl.Group.Units, _target!, required: null, optional: _spareUnits, MinimumStrength);
                     if (_spareUnits.Count != 0)
                     {
                         _target!.Status &= ~AIGroupTargetFlags.Valid;
                         _nextTarget = null;
-                        State = 31;
+                        Enter(Step.HandOffSpareUnits);
                     }
                     else
                     {
-                        State = 32;
+                        Enter(Step.MoveAfterSplit);
                     }
 
                     break;
-                case 31:
+                case Step.HandOffSpareUnits:
                     // A missing child is -1. The loop then starts at slot 0. FindIndex returns -1
                     // where the loop left the count.
                     targetIndex = GroupControl.Targets.IndexOfChild(_nextTarget);
@@ -671,7 +670,7 @@ public class AIGroupTargetSelector : AIGroupTask
                             _ = _spareUnits.AddUnits(optional.Units);
                             if (_spareUnits.Count == 0)
                             {
-                                State = 32;
+                                Enter(Step.MoveAfterSplit);
                             }
                         }
 
@@ -681,20 +680,16 @@ public class AIGroupTargetSelector : AIGroupTask
                     }
                     else
                     {
-                        State = 32;
+                        Enter(Step.MoveAfterSplit);
                     }
 
                     break;
-                case 32:
+                case Step.MoveAfterSplit:
                     _ = GroupControl.Group.SetupTarget(_target, targetType: AIGroupTargetStatus.Execute, mode: 0);
                     GroupControl.SetupME();
                     GroupControl.ExecuteME(_target!.Location.X, _target!.Location.Y, mapLevel: _target!.Location.MapLevel);
-                    State = 21;
+                    Enter(Step.AfterMoveToTarget);
                     return true;
-                case 40:
-                    NoTargetsFound();
-                    Done();
-                    break;
                 default:
                     break;
             }
@@ -785,7 +780,7 @@ public class AIGroupTargetSelector : AIGroupTask
     // AIGroup.pas:3134
     public void Reset()
     {
-        State = 0;
+        Enter(Step.GradeNextTarget);
         TargetStatus = AIGroupTargetingStatus.Idle;
         Superiority = (float)1.5;
         NearSuperiority = (float)1.25;
@@ -901,7 +896,7 @@ public class AIGroupTargetSelector : AIGroupTask
         _target!.DataA = _priority;
         _target.Status |= AIGroupTargetFlags.Done;
         _target = null;
-        State = 0;
+        Enter(Step.GradeNextTarget);
     }
 
     // AIGroup.pas:3273
@@ -1234,5 +1229,38 @@ public class AIGroupTargetSelector : AIGroupTask
         public int MoveDayPenalty { get; set; }
         public int PartialProductionPenalty { get; set; }
         public int ProductionDayPenalty { get; set; }
+    }
+
+    private Step _step;
+
+    internal void Enter(Step step)
+    {
+        _step = step;
+        ClearDone();
+    }
+
+    protected internal override void Restart() => Enter(Step.GradeNextTarget);
+
+    protected internal override string StepName => IsDone ? "Done" : _step.ToString();
+
+    internal enum Step
+    {
+        GradeNextTarget,
+        ReadCooperation,
+        StartRecruitment,
+        ReadRecruitment,
+        StartProduction,
+        ReadProduction,
+        ChooseReadyTarget,
+        ReadAutoCooperation,
+        StartAutoRecruit,
+        ReadAutoRecruit,
+        StartAutoProduce,
+        ExecuteChoice,
+        AfterMoveToTarget,
+        AfterMoveToBuild,
+        SplitSpareUnits,
+        HandOffSpareUnits,
+        MoveAfterSplit,
     }
 }

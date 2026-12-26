@@ -16,8 +16,3 @@ public readonly record struct RaceId(sbyte Value) : IOptionalOriginalId<RaceId>,
     public int CompareTo(RaceId other) => Value.CompareTo(other.Value);
     public override string ToString() => Value.ToString(CultureInfo.InvariantCulture);
 }
-
-public static class RaceIdExtensions
-{
-    public static int ToOriginal(this RaceId? race) => race?.Value ?? RaceId.NoneValue;
-}
