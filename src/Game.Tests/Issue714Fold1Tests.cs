@@ -1,8 +1,11 @@
 using System.Diagnostics;
+using System.Reflection;
 using Aow.Formats;
+using Aow.Game.Events;
 using Aow.Game.Host;
 using Aow.Game.Session;
 using Aow.Game.UI.Dialogs;
+using Aow.Game.UI.Windows;
 using Aow.Game.World.Map;
 using Aow.Platform;
 
@@ -30,12 +33,12 @@ public sealed class Issue714Fold1Tests
         run.Map.ExitGame(ExitGameMode.Load, (_, exited) => second.Add(exited));
 
         Assert.Empty(first);
-        Assert.Empty(second);
+        Assert.Equal([false], second);
         Assert.Contains("Do you want to save this game?", run.Prompt, comparisonType: StringComparison.Ordinal);
         run.CancelQuestion();
 
         Assert.Equal([false], first);
-        Assert.Empty(second);
+        Assert.Equal([false], second);
         Assert.False(run.Map.ExitPending);
     }
 
@@ -156,6 +159,12 @@ public sealed class Issue714Fold1WindowTests
     [InstalledCreateFact]
     public Task AnEmailQuitFromTheWindowCloseSavesAndCloses() => RunAlone(EmailQuit);
 
+    [InstalledCreateFact]
+    public Task AMenuExitThenAWindowCloseAsksOnceSavesAndCloses() => RunAlone(MenuExitThenClose);
+
+    [InstalledCreateFact]
+    public Task AnEmailMenuExitThenAWindowCloseSavesOnceAndCloses() => RunAlone(EmailMenuExitThenClose);
+
     private static void CloseDuringLoad(MainForm form, string user)
     {
         StrategicMap map = form.UI.Engine.StrategicMap;
@@ -199,6 +208,70 @@ public sealed class Issue714Fold1WindowTests
 
         Assert.True(form.IsClosed, userMessage: $"closed={form.IsClosed} exit={form.UI.Engine.StrategicMapOrNull?.ExitPending}");
         Assert.True(File.Exists(Path.Combine(user, "EmailIn", "kept.asg")));
+    }
+
+    private static void MenuExitThenClose(MainForm form, string user)
+    {
+        StrategicMap map = form.UI.Engine.StrategicMap;
+        map.FileName = "valley.hsm";
+        map.SetModified();
+        PickExitToTitle(form);
+        Run(form, count: 5);
+        string question = form.UI.MessageDialog.MessageMemo.Items.Text;
+        Assert.Contains("Do you want to save this game?", question, comparisonType: StringComparison.Ordinal);
+        int queued = QueuedLogs(map);
+        Assert.False(form.CloseRequested());
+        Assert.Equal(expected: queued, actual: QueuedLogs(map));
+        Assert.Equal(expected: question, actual: form.UI.MessageDialog.MessageMemo.Items.Text);
+        Assert.False(form.IsClosed);
+        form.UI.MessageDialog.YesBtnClick();
+        Run(form, count: 3);
+        FileDialogWindow dialog = form.UI.FileDialogWindow;
+        Assert.True(dialog.Window.Visible, userMessage: "Yes did not open the save window");
+        dialog.SaveFileNameEdit.Text = "other";
+        dialog.OpenbutClick();
+        Run(form, count: 5);
+
+        Assert.True(
+            form.IsClosed && !form.UI.MessageDialog.Window.Visible && File.Exists(Path.Combine(user, "Save", "other.oasg")),
+            userMessage: $"closed={form.IsClosed} message={form.UI.MessageDialog.Window.Visible} queued={QueuedLogs(map)}");
+    }
+
+    private static void EmailMenuExitThenClose(MainForm form, string user)
+    {
+        PrepareEmail(form, user: user);
+        StrategicMap map = form.UI.Engine.StrategicMap;
+        PickExitToTitle(form);
+        Run(form, count: 5);
+        FileDialogWindow dialog = form.UI.FileDialogWindow;
+        Assert.True(dialog.Window.Visible, userMessage: "the menu exit did not open the e-mail save");
+        int queued = QueuedLogs(map);
+        Assert.False(form.CloseRequested());
+        Assert.Equal(expected: queued, actual: QueuedLogs(map));
+        Assert.True(dialog.Window.Visible, userMessage: "the close replaced the e-mail save window");
+        Assert.False(form.IsClosed);
+        dialog.SaveFileNameEdit.Text = "kept";
+        dialog.OpenbutClick();
+        Run(form, count: 5);
+
+        Assert.True(
+            form.IsClosed && !dialog.Window.Visible && File.Exists(Path.Combine(user, "EmailIn", "kept.asg")),
+            userMessage: $"closed={form.IsClosed} save={dialog.Window.Visible} queued={QueuedLogs(map)}");
+    }
+
+    private static void PickExitToTitle(MainForm form)
+    {
+        Menu endMenu = form.UI.General.Manager.Children.OfType<Menu>().Single(menu => menu.Name == "EndMenu");
+        endMenu.SelectedItem = 1;
+        form.UI.PopupWindows.EndMenuSelect(endMenu);
+    }
+
+    private static int QueuedLogs(StrategicMap map)
+    {
+        FieldInfo field = typeof(StrategicMap).GetField(name: "_executeEventLogCallBacks", bindingAttr: BindingFlags.Instance | BindingFlags.NonPublic)
+            ?? throw new InvalidOperationException("The event queue is missing.");
+        ExecuteEventLogCallbackList list = (ExecuteEventLogCallbackList)field.GetValue(map)!;
+        return list.GetCount();
     }
 
     private static void PrepareEmail(MainForm form, string user)

@@ -17,11 +17,9 @@ using static Aow.Rtl.DelphiStrings;
 
 namespace Aow.Game.Session;
 
-// exit callback, exit mode, password, disconnected-player list, sync warning shown
+// waiting exit, password, disconnected-player list, sync warning shown
 public class PlayerControl(CustomNode? owner) : EngineObject(owner)
 {
-    private ExitGameCallBack? _exitCallback;
-    private ExitGameMode _exitMode;
     private string _password = "";
     private readonly List<DisconnectedPlayer> _disconnectedPlayers = [];
 
@@ -63,7 +61,11 @@ public class PlayerControl(CustomNode? owner) : EngineObject(owner)
         }
     }
 
-    private ExitSaveChoice? _exitSaveChoice;
+    // One value, so an exit with no callback still waits. Taking it out clears the mode, the
+    // callback and the save choice together.
+    private readonly record struct WaitingExit(ExitGameMode Mode, ExitGameCallBack? Callback, ExitSaveChoice? SaveChoice);
+
+    private WaitingExit? _waitingExit;
 
     private bool _outOfSyncShown;
 
@@ -481,13 +483,12 @@ public class PlayerControl(CustomNode? owner) : EngineObject(owner)
                 {
                     // A close replaces the waiting exit and keeps this question. A second Exit or
                     // Load is refused. The original replaced the callback and asked again.
-                    if (ReplaceOrRefuseWaitingExit(mode, done: done, restoreSaveChoice: false))
+                    if (ReplaceOrRefuseWaitingExit(mode, done: done))
                     {
                         return;
                     }
 
-                    _exitMode = mode;
-                    _exitCallback = done;
+                    _waitingExit = new WaitingExit(mode, Callback: done, SaveChoice: null);
                     log = RefCountedInitialization.Run(
                         () => new MessageEventLog(null, holder: CreationHolder()),
                         initialize: built =>
@@ -522,19 +523,16 @@ public class PlayerControl(CustomNode? owner) : EngineObject(owner)
                 StrategicMap engineStrategicMap = GetEngine().StrategicMap;
                 if (engineStrategicMap.Status.Contains(HexSpriteMapStatuses.Modified) && engineStrategicMap.GameStatus != StrategicMapGameStatus.Terminated && engineStrategicMap.GameType != GameType.Tutorial)
                 {
-                    if (_exitCallback is null)
+                    if (_waitingExit is null)
                     {
                         if (mode != ExitGameMode.Reload)
                         {
                             GameEngine promptEngine = GetEngine();
                             ExitSaveChoice choice = ExitSaveChoice.Decide(promptEngine);
-                            _exitSaveChoice = choice;
                             // Only a campaign save is a direct target. A definition asks for a name
                             // (deviations.md section 103).
                             string? namedFile = choice.AsksForAName ? null : PromptFileName(choice.StoredName);
-
-                            _exitMode = mode;
-                            _exitCallback = done;
+                            _waitingExit = new WaitingExit(mode, Callback: done, SaveChoice: choice);
                             log = RefCountedInitialization.Run(
                                 () => new MessageEventLog(null, holder: CreationHolder()),
                                 initialize: built =>
@@ -564,10 +562,10 @@ public class PlayerControl(CustomNode? owner) : EngineObject(owner)
                     }
                     else
                     {
-                        // A window close replaces the waiting exit. A second Exit or Load is refused.
-                        // The original called the waiting callback with false and left it set, so the
-                        // answer ran that callback again.
-                        _ = ReplaceOrRefuseWaitingExit(mode, done: done, restoreSaveChoice: _exitSaveChoice is not null);
+                        // A window close replaces the waiting exit, including one with no callback.
+                        // A second Exit or Load is refused. The original called the waiting callback
+                        // with false and left it set, so the answer ran that callback again.
+                        _ = ReplaceOrRefuseWaitingExit(mode, done: done);
                     }
                 }
                 else
@@ -734,49 +732,44 @@ public class PlayerControl(CustomNode? owner) : EngineObject(owner)
         }
     }
 
-    // A close replaces a waiting exit. Exit and Load leave that exit in place. The earlier
-    // callback runs once, and both fields are clear before that call. True means the caller
-    // does not ask again.
-    protected bool ReplaceOrRefuseWaitingExit(ExitGameMode mode, ExitGameCallBack? done, bool restoreSaveChoice)
+    // A close replaces a waiting exit, including one with no callback. Exit and Load leave that
+    // exit in place and answer the new request once with false. The earlier callback runs once,
+    // and the waiting exit is clear before that call. True means the caller does not ask again.
+    protected bool ReplaceOrRefuseWaitingExit(ExitGameMode mode, ExitGameCallBack? done)
     {
-        if (_exitCallback is null)
+        if (_waitingExit is not WaitingExit waiting)
         {
             return false;
         }
 
         if (mode != ExitGameMode.Terminate)
         {
+            done?.Invoke(mode, Exited: false);
             return true;
         }
 
-        ExitGameCallBack earlier = _exitCallback;
-        ExitGameMode earlierMode = _exitMode;
-        bool restore = restoreSaveChoice && _exitSaveChoice is not null;
-        _exitCallback = null;
-        _exitSaveChoice = null;
-        earlier.Invoke(earlierMode, Exited: false);
-        _exitMode = ExitGameMode.Terminate;
-        _exitCallback = done;
-        if (restore)
-        {
-            _exitSaveChoice = ExitSaveChoice.Decide(GetEngine());
-        }
-
+        bool restore = waiting.SaveChoice is not null;
+        _waitingExit = null;
+        waiting.Callback?.Invoke(waiting.Mode, Exited: false);
+        _waitingExit = new WaitingExit(
+            ExitGameMode.Terminate,
+            Callback: done,
+            SaveChoice: restore ? ExitSaveChoice.Decide(GetEngine()) : null);
         return true;
     }
 
     protected void StoreExitContinuation(ExitGameMode mode, ExitGameCallBack? done)
-    {
-        _exitMode = mode;
-        _exitCallback = done;
-    }
+        => _waitingExit = new WaitingExit(mode, Callback: done, SaveChoice: null);
 
-    // The field is cleared before the continuation runs, so a throw leaves no callback set.
+    // The waiting exit is taken out before the continuation runs, so a throw leaves nothing waiting.
     protected void InvokeExitCallback(bool hasExited)
     {
-        ExitGameCallBack? callback = _exitCallback;
-        _exitCallback = null;
-        callback?.Invoke(_exitMode, Exited: hasExited);
+        WaitingExit? waiting = _waitingExit;
+        _waitingExit = null;
+        if (waiting is WaitingExit exit)
+        {
+            exit.Callback?.Invoke(exit.Mode, Exited: hasExited);
+        }
     }
 
     // PlayerC.PAS:313
@@ -813,8 +806,11 @@ public class PlayerControl(CustomNode? owner) : EngineObject(owner)
     // PlayerC.PAS:326
     public void SaveGameOnExitCallback(MessageEventLog log)
     {
-        ExitSaveChoice choice = _exitSaveChoice ?? ExitSaveChoice.Decide(GetEngine());
-        _exitSaveChoice = null;
+        ExitSaveChoice choice = _waitingExit?.SaveChoice ?? ExitSaveChoice.Decide(GetEngine());
+        if (_waitingExit is WaitingExit waiting)
+        {
+            _waitingExit = waiting with { SaveChoice = null };
+        }
         if (log.PressedButton == PressedEventLogButton.Yes)
         {
             if (choice.AsksForAName)
@@ -888,9 +884,9 @@ public class PlayerControl(CustomNode? owner) : EngineObject(owner)
         StrategicMap strategicMap = GetEngine().StrategicMap;
         if (log.PressedButton == PressedEventLogButton.Yes && (strategicMap.PlayMode == PlayMode.Simultaneous || strategicMap.CurrentPlayer == strategicMap.SeatedPlayer))
         {
-            // The token owns the callback from here on. A callback that stays set blocks the next exit.
-            ExitGameCallBack? exitCallback = _exitCallback;
-            _exitCallback = null;
+            // The token owns the exit from here on. A waiting exit that stays set blocks the next one.
+            WaitingExit? waiting = _waitingExit;
+            _waitingExit = null;
             // The initialize step below sets it.
             TokenControl tokenEventControl = null!;
             TerminatePlayerTokenEvent tokenEvent = RefCountedInitialization.Run(
@@ -899,8 +895,8 @@ public class PlayerControl(CustomNode? owner) : EngineObject(owner)
                 {
                     built.Holder = CreationHolder();
                     built.Player = strategicMap.SeatedPlayer;
-                    built.ExitCallback = exitCallback;
-                    built.ExitMode = _exitMode;
+                    built.ExitCallback = waiting?.Callback;
+                    built.ExitMode = waiting?.Mode ?? ExitGameMode.Exit;
                     tokenEventControl = strategicMap.TokenManager.GetTokenControl(strategicMap.SeatedPlayer);
                 });
             RefCountedInitialization.HandOffAndRelease(tokenEvent, handOff: () => tokenEventControl.AddEvent(tokenEvent));

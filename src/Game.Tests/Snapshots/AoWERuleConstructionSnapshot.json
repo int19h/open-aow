@@ -20490,11 +20490,9 @@
         "EngineObject._owner": "$owner",
         "PbemPlayerControl._localPlayer": 0,
         "PlayerControl._disconnectedPlayers": [],
-        "PlayerControl._exitCallback": null,
-        "PlayerControl._exitMode": 0,
-        "PlayerControl._exitSaveChoice": null,
         "PlayerControl._outOfSyncShown": false,
-        "PlayerControl._password": ""
+        "PlayerControl._password": "",
+        "PlayerControl._waitingExit": null
       }
     }
   },
@@ -22551,11 +22549,9 @@
         "EngineObject.ConstructionHolder": null,
         "EngineObject._owner": "$owner",
         "PlayerControl._disconnectedPlayers": [],
-        "PlayerControl._exitCallback": null,
-        "PlayerControl._exitMode": 0,
-        "PlayerControl._exitSaveChoice": null,
         "PlayerControl._outOfSyncShown": false,
-        "PlayerControl._password": ""
+        "PlayerControl._password": "",
+        "PlayerControl._waitingExit": null
       }
     }
   },
@@ -24156,11 +24152,9 @@
         "EngineObject.ConstructionHolder": null,
         "EngineObject._owner": "$owner",
         "PlayerControl._disconnectedPlayers": [],
-        "PlayerControl._exitCallback": null,
-        "PlayerControl._exitMode": 0,
-        "PlayerControl._exitSaveChoice": null,
         "PlayerControl._outOfSyncShown": false,
-        "PlayerControl._password": ""
+        "PlayerControl._password": "",
+        "PlayerControl._waitingExit": null
       }
     }
   },
@@ -25826,11 +25820,9 @@
         "EngineObject.ConstructionHolder": null,
         "EngineObject._owner": "$owner",
         "PlayerControl._disconnectedPlayers": [],
-        "PlayerControl._exitCallback": null,
-        "PlayerControl._exitMode": 0,
-        "PlayerControl._exitSaveChoice": null,
         "PlayerControl._outOfSyncShown": false,
-        "PlayerControl._password": ""
+        "PlayerControl._password": "",
+        "PlayerControl._waitingExit": null
       }
     }
   },

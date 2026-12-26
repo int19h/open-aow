@@ -146,7 +146,7 @@ public sealed class PbemPlayerControl(CustomNode? owner) : TurnPlayerControl(own
     {
         // The e-mail save window stays. A close replaces the waiting exit. A second Exit or Load
         // is refused. The original ignored the continuation.
-        if (ReplaceOrRefuseWaitingExit(mode, done: done, restoreSaveChoice: false))
+        if (ReplaceOrRefuseWaitingExit(mode, done: done))
         {
             return;
         }
