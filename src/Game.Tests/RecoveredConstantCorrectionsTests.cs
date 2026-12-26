@@ -410,8 +410,6 @@ public sealed class RecoveredConstantCorrectionsTests
         Assert.True(group.Status.Contains(AIGroupStatuses.Split));
         Assert.False(group.Status.Contains(AIGroupStatuses.Done));
         Assert.Equal(0, control.State);
-
-        _ = group.Release();
     }
 
     // AoWEPACK/inc/AIGroup.pas:1811. AoWEPACK.dpl 0x55739F70 holds 0x05 (Produce | OptimizeLocation).
@@ -480,8 +478,6 @@ public sealed class RecoveredConstantCorrectionsTests
         Assert.Equal(30, map.AIExecutor.ProcessTimeElapsed);
         Assert.True(group.Status.Contains(AIGroupStatuses.Done));
         Assert.Equal(-1, groupControl.State);
-
-        _ = group.Release();
     }
 
     // AoWEPACK/inc/AoWAb.PAS:2002. AoWEPACK.dpl 0x55768614 holds 0x0101 (Fire | Wall).

@@ -81,13 +81,11 @@ public class PatrolAIGroupControl(CustomNode? owner) : AIGroupControl(owner)
                     Group.PatrolStrength = StrengthMax;
                 }
 
-                AIGroupDefenseControl defense = RefCountedInitialization.Run(
-                    () => new AIGroupDefenseControl(null)
-                    {
-                        DefendMode = AIGroupDefenseControl.GroupDefendMode.Wait
-                    },
-                    initialize: built => built.Holder = CreationHolder());
-                RefCountedInitialization.HandOffAndRelease(defense, handOff: () => ActivatePlugin(defense));
+                StartPlugin(new AIGroupDefenseControl(null)
+                {
+                    Holder = CreationHolder(),
+                    DefendMode = AIGroupDefenseControl.GroupDefendMode.Wait
+                });
                 State = 1;
                 break;
             case 1:
@@ -102,14 +100,7 @@ public class PatrolAIGroupControl(CustomNode? owner) : AIGroupControl(owner)
                 if (StrengthMax < Group.PatrolStrength)
                 {
                     State += 1;
-                    AIRecruitmentGroupFinder recruitment = RefCountedInitialization.Run(
-                        () => new AIRecruitmentGroupFinder(null),
-                        initialize: built => built.Holder = CreationHolder());
-                    RefCountedInitialization.HandOffAndRelease(recruitment, handOff: () =>
-                    {
-                        _ = recruitment.Setup(this);
-                        ActivatePlugin(recruitment);
-                    });
+                    StartPlugin(new AIRecruitmentGroupFinder(null) { Holder = CreationHolder() }, setup: recruitment => _ = recruitment.Setup(this));
                 }
                 else
                 {
@@ -120,30 +111,22 @@ public class PatrolAIGroupControl(CustomNode? owner) : AIGroupControl(owner)
             case 3:
                 if (RecruitmentGroups.Count != 0 && StrengthMax < Group.PatrolStrength)
                 {
-                    AIGroupRecruitControl recruit = RefCountedInitialization.Run(
-                        () => new AIGroupRecruitControl(null),
-                        initialize: built => built.Holder = CreationHolder());
-                    RefCountedInitialization.HandOffAndRelease(recruit, handOff: () =>
+                    StartPlugin(new AIGroupRecruitControl(null) { Holder = CreationHolder() }, setup: recruit =>
                     {
                         recruit.Reset();
                         recruit.RecruitStrength = Group.PatrolStrength - StrengthMax;
                         recruit.Mode = AIGroupRecruitControlMode.AutoRecruit;
-                        ActivatePlugin(recruit);
                     });
                 }
 
                 State += 1;
                 break;
             case 4:
-                AIGroupTargetFinder finder = RefCountedInitialization.Run(
-                    () => new AIGroupTargetFinder(null),
-                    initialize: built => built.Holder = CreationHolder());
-                RefCountedInitialization.HandOffAndRelease(finder, handOff: () =>
+                StartPlugin(new AIGroupTargetFinder(null) { Holder = CreationHolder() }, setup: finder =>
                 {
                     _ = finder.Setup(this);
                     int moves = Army.Moves(Selection);
                     finder.Selector.MovePointsMax = moves;
-                    ActivatePlugin(finder);
                 });
                 State += 1;
                 break;

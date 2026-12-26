@@ -68,15 +68,11 @@ public class ScoutAIGroupControl(CustomNode? owner) : AIGroupControl(owner)
 
                 if (isActive)
                 {
-                    AIGroupTargetFinder finder = RefCountedInitialization.Run(
-                        () => new AIGroupTargetFinder(null),
-                        initialize: built => built.Holder = CreationHolder());
-                    RefCountedInitialization.HandOffAndRelease(finder, handOff: () =>
+                    StartPlugin(new AIGroupTargetFinder(null) { Holder = CreationHolder() }, setup: finder =>
                     {
                         _ = finder.Setup(this);
                         int movePointsMin = Group.GetMovePointsMin();
                         finder.Selector.MovePointsMax = movePointsMin;
-                        ActivatePlugin(finder);
                     });
                     State += 1;
                 }
@@ -104,14 +100,10 @@ public class ScoutAIGroupControl(CustomNode? owner) : AIGroupControl(owner)
 
                 break;
             case 2:
-                AIGroupWanderControl wander = RefCountedInitialization.Run(
-                    () => new AIGroupWanderControl(null),
-                    initialize: built => built.Holder = CreationHolder());
-                RefCountedInitialization.HandOffAndRelease(wander, handOff: () =>
+                StartPlugin(new AIGroupWanderControl(null) { Holder = CreationHolder() }, setup: wander =>
                 {
                     _ = wander.Setup(this);
                     wander.MovePointsMax = 125;
-                    ActivatePlugin(wander);
                 });
                 State += 1;
                 break;

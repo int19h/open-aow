@@ -283,11 +283,9 @@ public sealed class OriginalAIBugTests
         using AIGroup firstGroup = CreateGroup(moves: 10);
         using AIGroup secondGroup = CreateGroup(moves: 10);
         using AIGroupCooperationControl cooperation = new(null) { Holder = EngineFixture.Engine };
-        AIRecruitmentGroup first = new(null) { Holder = EngineFixture.Engine, MovePoints = 25 };
-        first.SetGroup(firstGroup);
+        AIRecruitmentGroup first = new(null) { Holder = EngineFixture.Engine, MovePoints = 25, Group = firstGroup };
         _ = cooperation.Groups.AddChild(first);
-        AIRecruitmentGroup second = new(null) { Holder = EngineFixture.Engine, MovePoints = 5 };
-        second.SetGroup(secondGroup);
+        AIRecruitmentGroup second = new(null) { Holder = EngineFixture.Engine, MovePoints = 5, Group = secondGroup };
         _ = cooperation.Groups.AddChild(second);
 
         Assert.Equal(expectedDays, actual: cooperation.GetCooperateMoveDays());
@@ -315,8 +313,8 @@ public sealed class OriginalAIBugTests
             Holder = EngineFixture.Engine,
             MovePoints = 100,
             PathStrength = 1_000,
+            Group = candidateGroup,
         };
-        candidate.SetGroup(candidateGroup);
 
         bool valid = cooperation.ValidCooperationGroup(candidate);
 
@@ -413,8 +411,8 @@ public sealed class OriginalAIBugTests
         {
             Holder = EngineFixture.Engine,
             Location = new MapCoordinate(0, 0, 0),
+            Group = candidateGroup,
         };
-        recruitmentGroup.SetGroup(candidateGroup);
         groupControl.RecruitmentGroups.Add(recruitmentGroup);
         using FreeProductionControl productionControl = new(null) { Holder = EngineFixture.Engine, ProductionTime = 1 };
         if (targetingMode == AIGroupTargetingModes.Produce)
@@ -826,7 +824,6 @@ public sealed class OriginalAIBugTests
         item.SetU(unit);
         _ = unit.Release();
         production.AddProduction(item);
-        _ = item.Release();
     }
 
     private static void AddProductionLocation(AIGroupControl groupControl, ProductionControl productionControl, int movePoints)

@@ -622,8 +622,6 @@ public sealed class AIMoveExecutor : EngineObject
                 Status = AIMoveExecutorStatus.Failed;
                 started = false;
             }
-
-            aiMoveExecutorArmyList.Dispose();
         }
         else
         {

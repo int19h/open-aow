@@ -7,9 +7,13 @@ using Aow.Game.Magic.Abilities;
 
 namespace Aow.Game.AI;
 
-// children
-public class AIRecruitmentGroupList(CustomNode? owner) : ReferenceNode(owner), IChildList<AIRecruitmentGroup>
+// The list names its entries and does not own them. It holds the group of each entry, so a group that loses its last
+// unit stays in play while an entry of a list names it.
+public class AIRecruitmentGroupList(CustomNode? owner) : OwningNode(owner), IChildList<AIRecruitmentGroup>
 {
+    // One hold for each entry. Two holds of one group are alike, so the entry finds its hold by the group.
+    private readonly List<AIGroupHold> _holds = [];
+
     // The child in slot index, read as the original reads the list, without a range check.
     // AcceptsChild admits only an AIRecruitmentGroup, so the cast never fails.
     public AIRecruitmentGroup this[int index] => Groups[index];
@@ -17,6 +21,27 @@ public class AIRecruitmentGroupList(CustomNode? owner) : ReferenceNode(owner), I
     protected sealed override bool AcceptsChild(EngineObject child) => child is AIRecruitmentGroup;
 
     int IChildSink<AIRecruitmentGroup>.AddChild(AIRecruitmentGroup child) => AddChild(child);
+
+    public override int AddChild(EngineObject? child)
+    {
+        int index = base.AddChild(child);
+        _holds.Add(((AIRecruitmentGroup)child!).Group.Hold());
+        return index;
+    }
+
+    public override int RemoveChild(EngineObject? child)
+    {
+        int index = base.RemoveChild(child);
+        if (index != -1)
+        {
+            AIGroup group = ((AIRecruitmentGroup)child!).Group;
+            AIGroupHold hold = _holds.Find(candidate => candidate.Group == group)!;
+            _ = _holds.Remove(hold);
+            hold.Dispose();
+        }
+
+        return index;
+    }
 
     /// <summary>The recruitment groups of this list, in their stored order.</summary>
     public AIRecruitmentGroupCollection Groups => new(this);

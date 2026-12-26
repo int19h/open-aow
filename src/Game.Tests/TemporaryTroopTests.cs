@@ -104,14 +104,13 @@ public sealed class TemporaryTroopTests
         Assert.False(prototype.IsDisposed);
         Assert.Same(prototype, production.Unit);
 
-        production.SetU(null);
+        production.DropUnit();
 
         Assert.False(prototype.IsDisposed);
         Assert.Null(production.UnitOrNull);
         slot.Dispose();
         Assert.True(prototype.IsDisposed);
         predictor.Dispose();
-        production.Dispose();
     }
 
     [Fact]
@@ -130,7 +129,7 @@ public sealed class TemporaryTroopTests
 
         Assert.False(prototype.IsDisposed);
         Assert.Same(prototype, production.Unit);
-        production.Dispose();
+        production.DropUnit();
         Assert.True(prototype.IsDisposed);
         Assert.Null(production.UnitOrNull);
         predictor.Dispose();
@@ -145,11 +144,10 @@ public sealed class TemporaryTroopTests
         production.SetU(unit);
         Assert.False(unit.IsProductionPrototype);
 
-        production.SetU(null);
+        production.DropUnit();
 
         Assert.False(unit.IsDisposed);
         Assert.False(unit.IsRetired);
-        production.Dispose();
         unit.Dispose();
         Assert.True(unit.IsDisposed);
         unit.Dispose();
@@ -176,7 +174,7 @@ public sealed class TemporaryTroopTests
         Assert.Same(prototype, slot.Troop);
         Assert.Null(second.Troop);
         slot.Dispose();
-        production.Dispose();
+        production.DropUnit();
         Assert.True(prototype.IsDisposed);
         predictor.Dispose();
     }
@@ -286,9 +284,8 @@ public sealed class TemporaryTroopTests
         Assert.False(prototype.IsDisposed);
         Assert.Same(prototype, production.Unit);
         Assert.Null(second.UnitOrNull);
-        production.Dispose();
+        production.DropUnit();
         Assert.True(prototype.IsDisposed);
-        second.Dispose();
     }
 
     [Fact]

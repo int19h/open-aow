@@ -48,13 +48,6 @@ public sealed class AIBudgetManager : EngineObject, IEngineAttachment
     public AIBudget DefaultBudget { get; private set; }
     public AIBudget? DefaultBudgetOrNull => DefaultBudget;
 
-    // AI.pas:1722
-    public override void Dispose()
-    {
-        Budgets.Dispose();
-        base.Dispose();
-    }
-
     // AI.pas:1728
     public override void PersistFields(IPersister persister)
     {

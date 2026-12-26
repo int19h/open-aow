@@ -27,13 +27,6 @@ public class CastSpellAIPlayerAction : AIPlayerAction, IAIPlayerActionClass
     private readonly List<int> _pendingHeroes;
     private readonly AICastSpellActionList _castSpellActions;
 
-    // Spells.PAS:1551
-    public override void Dispose()
-    {
-        _castSpellActions.Dispose();
-        base.Dispose();
-    }
-
     // Spells.PAS:1561
     public override bool Activate()
     {

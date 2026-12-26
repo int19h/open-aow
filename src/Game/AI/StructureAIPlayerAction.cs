@@ -15,9 +15,6 @@ public class StructureAIPlayerAction(CustomNode? owner) : AIPlayerAction(owner)
 
     private readonly List<int> _structureIds = [];
 
-    // Structur.PAS:3324
-    public override void Dispose() => base.Dispose();
-
     // Structur.PAS:3330
     public override bool Activate()
     {

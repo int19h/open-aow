@@ -406,7 +406,7 @@ public sealed partial class RuleConstructionTests
 
         public override void Clear()
         {
-            SawInitializedFields = TransportPath is not null && RefCount == 1;
+            SawInitializedFields = TransportPath is not null;
             base.Clear();
         }
     }
