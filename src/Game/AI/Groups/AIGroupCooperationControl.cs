@@ -46,7 +46,7 @@ public class AIGroupCooperationControl : AIGroupTask
     }
 
     // AIGroup.pas:2919
-    public override bool Busy => State != -1;
+    public override bool Busy => !IsDone;
 
     // AIGroup.pas:2932
     public override bool Activate(AIGroupControl control)
@@ -65,9 +65,9 @@ public class AIGroupCooperationControl : AIGroupTask
     // AIGroup.pas:3017
     public override bool Process()
     {
-        switch (State)
+        switch (_step)
         {
-            case 0:
+            case Step.Cooperate:
                 GetEngine().StrategicMap.AIExecutor.UseProcessTime(500);
                 _ = _control.RecruitmentGroups.Validate(_control);
                 int index = 0;
@@ -168,7 +168,7 @@ public class AIGroupCooperationControl : AIGroupTask
 
         Superiority = 120;
         _pathStrengthFactor = (float)0.8;
-        State = 0;
+        Enter(Step.Cooperate);
     }
 
     // AIGroup.pas:2940
@@ -293,5 +293,22 @@ public class AIGroupCooperationControl : AIGroupTask
     public enum CooperationMode : byte
     {
         None = 0, AutoCooperate = 1, CompleteCooperateOnly = 2
+    }
+
+    private Step _step;
+
+    private void Enter(Step step)
+    {
+        _step = step;
+        ClearDone();
+    }
+
+    protected internal override void Restart() => Enter(Step.Cooperate);
+
+    protected internal override string StepName => IsDone ? "Done" : _step.ToString();
+
+    private enum Step
+    {
+        Cooperate,
     }
 }

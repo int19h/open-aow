@@ -67,7 +67,7 @@ public sealed class OriginalAIBugTests
         control.Initialize(settings);
         settings.TransportSource = new MapCoordinate(10, 11, 0);
         settings.TransportDestination = new MapCoordinate(20, 21, 0);
-        SetField(control, name: "_state", value: 2);
+        control.BeginTransportLegFast();
         SetField(control, name: "_multipleTransportGaps", value: true);
         MoveControlSettings pathSettings = GetField<MoveControlSettings>(control, name: "_pathSettings");
         pathSettings.SetSourcePosition(0, 0, level: 0);
@@ -443,12 +443,12 @@ public sealed class OriginalAIBugTests
         selector.Reset();
         selector.Mode = targetingMode;
         _ = selector.Activate(groupControl);
-        for (int step = 0; step < 100 && selector.State != 20 && selector.State != -1; step++)
+        for (int step = 0; step < 100 && selector.StepName != nameof(AIGroupTargetSelector.Step.ExecuteChoice) && !selector.IsDone; step++)
         {
             _ = selector.Process();
         }
 
-        Assert.Equal(20, actual: selector.State);
+        Assert.Equal(nameof(AIGroupTargetSelector.Step.ExecuteChoice), actual: selector.StepName);
         Assert.Equal(int.MinValue, actual: unreachableTarget.DataA);
         AIGroupControlTarget selectedTarget = GetField<AIGroupControlTarget>(selector, name: "_target");
         Assert.Same(includeReachableTarget ? reachableTarget : unreachableTarget, selectedTarget);
@@ -539,18 +539,18 @@ public sealed class OriginalAIBugTests
     }
 
     [Theory]
-    [InlineData(0, false, 2)]
-    [InlineData(0, true, 1)]
-    [InlineData(1, false, 2)]
-    [InlineData(1, true, 2)]
-    public void WanderResumeAcceptsColumnZero(int x, bool emulatesOriginalBugs, int expectedState)
+    [InlineData(0, false, "MoveToTarget")]
+    [InlineData(0, true, "PickField")]
+    [InlineData(1, false, "MoveToTarget")]
+    [InlineData(1, true, "MoveToTarget")]
+    public void WanderResumeAcceptsColumnZero(int x, bool emulatesOriginalBugs, string expectedStep)
     {
         using EmulatedOriginalBugs emulation = new(emulatesOriginalBugs);
         using MapScope map = new();
         using AIGroupControl groupControl = CreateGroupControl();
         groupControl.Group.TargetLocation = new MapCoordinate((sbyte)x, 1, 0);
         groupControl.Group.TargetMode = 1;
-        using AIGroupWanderControl wander = new(null) { Holder = EngineFixture.Engine };
+        using NamedWander wander = new(null) { Holder = EngineFixture.Engine };
         _ = wander.Activate(groupControl);
         MoveControl previousMoveControl = map.Map.MoveControl;
         using WanderMoveControl moveControl = new(map.Map);
@@ -564,40 +564,41 @@ public sealed class OriginalAIBugTests
             SetField(map.Map, name: "<MoveControl>k__BackingField", value: previousMoveControl);
         }
 
-        Assert.Equal(expectedState, actual: wander.State);
+        Assert.Equal(expectedStep, actual: wander.CurrentStep);
     }
 
-    // Issue 657, deviations.md section 152. A sunk ship is no longer registered. The states 20, 22 and 32 read
-    // the ship of the target, and the unchanged port failed there and ended the group's day.
+    // Issue 657, deviations.md section 152. A sunk ship is no longer registered. ExecuteChoice,
+    // AfterMoveToBuild and MoveAfterSplit read the ship of the target, and the unchanged port failed there
+    // and ended the group's day.
     [Theory]
-    [InlineData(20)]
-    [InlineData(22)]
-    [InlineData(32)]
-    public void ASunkShipDropsTheTargetAndTheNextOneIsTaken(int state)
+    [InlineData(nameof(AIGroupTargetSelector.Step.ExecuteChoice))]
+    [InlineData(nameof(AIGroupTargetSelector.Step.AfterMoveToBuild))]
+    [InlineData(nameof(AIGroupTargetSelector.Step.MoveAfterSplit))]
+    public void ASunkShipDropsTheTargetAndTheNextOneIsTaken(string stepName)
     {
         using MapScope map = new();
-        (AIGroupControl groupControl, AIGroupTargetSelector selector, AIGroupControlTarget shipTarget, AIGroupControlTarget landTarget) = SelectShipTarget(map, state);
+        (AIGroupControl groupControl, AIGroupTargetSelector selector, AIGroupControlTarget shipTarget, AIGroupControlTarget landTarget) = SelectShipTarget(map, step: Enum.Parse<AIGroupTargetSelector.Step>(stepName));
         using AIGroupControl controlScope = groupControl;
         using AIGroupTargetSelector selectorScope = selector;
 
         selector.Validate();
 
         Assert.Equal(-1, actual: groupControl.Targets.IndexOfChild(shipTarget));
-        Assert.Equal(10, actual: selector.State);
+        Assert.Equal(nameof(AIGroupTargetSelector.Step.ChooseReadyTarget), actual: selector.StepName);
         _ = selector.Process();
         Assert.Same(landTarget, GetField<AIGroupControlTarget>(selector, name: "_target"));
-        Assert.Equal(20, actual: selector.State);
+        Assert.Equal(nameof(AIGroupTargetSelector.Step.ExecuteChoice), actual: selector.StepName);
     }
 
     // The last target needs the sunk ship, so the group ends its search as it does without any target.
     [Theory]
-    [InlineData(20)]
-    [InlineData(22)]
-    [InlineData(32)]
-    public void ASunkShipOfTheLastTargetEndsTheSearch(int state)
+    [InlineData(nameof(AIGroupTargetSelector.Step.ExecuteChoice))]
+    [InlineData(nameof(AIGroupTargetSelector.Step.AfterMoveToBuild))]
+    [InlineData(nameof(AIGroupTargetSelector.Step.MoveAfterSplit))]
+    public void ASunkShipOfTheLastTargetEndsTheSearch(string stepName)
     {
         using MapScope map = new();
-        (AIGroupControl groupControl, AIGroupTargetSelector selector, _, AIGroupControlTarget landTarget) = SelectShipTarget(map, state);
+        (AIGroupControl groupControl, AIGroupTargetSelector selector, _, AIGroupControlTarget landTarget) = SelectShipTarget(map, step: Enum.Parse<AIGroupTargetSelector.Step>(stepName));
         using AIGroupControl controlScope = groupControl;
         using AIGroupTargetSelector selectorScope = selector;
         _ = groupControl.Targets.RemoveChild(landTarget);
@@ -653,7 +654,7 @@ public sealed class OriginalAIBugTests
     public void AMoveThatFailsAgainWithoutProgressEndsTheDayOfTheGroup()
     {
         using MapScope map = new();
-        using AIGroupControl groupControl = CreateGroupControl();
+        using PlanningGroupControl groupControl = CreateGroupControl();
         using AIMoveExecutor executor = new(null) { Holder = EngineFixture.Engine };
         SetField(groupControl, name: "MoveExecutor", value: executor);
 
@@ -665,7 +666,7 @@ public sealed class OriginalAIBugTests
         }
 
         Assert.Equal(FailedMoveLimit, actual: plans);
-        Assert.Equal(-1, actual: groupControl.State);
+        Assert.True(groupControl.IsDone);
     }
 
     // A move that another change of the world ends is no failure, and it is no progress either. The group plans on
@@ -674,30 +675,30 @@ public sealed class OriginalAIBugTests
     public void AMoveThatEndsWithoutAFailureDoesNotHideTheFailedOnes()
     {
         using MapScope map = new();
-        using AIGroupControl groupControl = CreateGroupControl();
+        using PlanningGroupControl groupControl = CreateGroupControl();
         using AIMoveExecutor executor = new(null) { Holder = EngineFixture.Engine };
         SetField(groupControl, name: "MoveExecutor", value: executor);
 
         for (int failure = 1; failure < FailedMoveLimit; failure++)
         {
             FailMove(groupControl, executor);
-            Assert.Equal(0, actual: groupControl.State);
+            Assert.True(groupControl.IsReady);
             Assert.False(groupControl.Group.Status.Contains(AIGroupStatuses.Done));
 
-            groupControl.State = 5;
+            groupControl.BeginPlan();
             groupControl.ResetME();
             executor.Status = AIMoveExecutorStatus.Busy;
             executor.InvalidateMove(null, selection: 0);
             Assert.False(executor.Process());
             Assert.False(executor.HasFailed);
-            Assert.Equal(0, actual: groupControl.State);
+            Assert.True(groupControl.IsReady);
             Assert.False(groupControl.Group.Status.Contains(AIGroupStatuses.Done));
         }
 
         FailMove(groupControl, executor);
 
         Assert.True(groupControl.Group.Status.Contains(AIGroupStatuses.Done));
-        Assert.Equal(-1, actual: groupControl.State);
+        Assert.True(groupControl.IsDone);
     }
 
     // A group that moved between two failures is not stuck, so it plans again as in the original.
@@ -705,7 +706,7 @@ public sealed class OriginalAIBugTests
     public void AMoveThatFailsAfterProgressIsPlannedAgain()
     {
         using MapScope map = new();
-        using AIGroupControl groupControl = CreateGroupControl();
+        using PlanningGroupControl groupControl = CreateGroupControl();
         using AIMoveExecutor executor = new(null) { Holder = EngineFixture.Engine };
         SetField(groupControl, name: "MoveExecutor", value: executor);
         Troop troop = groupControl.Group.Units.GetUnit(0);
@@ -715,7 +716,7 @@ public sealed class OriginalAIBugTests
         {
             troop.SetMovePoints(movePoints);
             FailMove(groupControl, executor);
-            Assert.Equal(0, actual: groupControl.State);
+            Assert.True(groupControl.IsReady);
             Assert.False(groupControl.Group.Status.Contains(AIGroupStatuses.Done));
         }
     }
@@ -757,13 +758,13 @@ public sealed class OriginalAIBugTests
     private const int ShipId = 77;
 
     // The source is off the map, so the move throws inside the executor.
-    private static void FailMove(AIGroupControl groupControl, AIMoveExecutor executor)
+    private static void FailMove(PlanningGroupControl groupControl, AIMoveExecutor executor)
     {
-        groupControl.State = 5;
+        groupControl.BeginPlan();
         groupControl.ResetME();
         AIMoveExecutorMove move = new(null) { Holder = EngineFixture.Engine, Source = new MapCoordinate(-2, 0, 0) };
         move.SetOwner(executor.Moves);
-        SetField(executor, name: "State", value: 1);
+        executor.ExecuteMoves();
         executor.Status = AIMoveExecutorStatus.Busy;
         Assert.False(executor.Process());
         Assert.Equal(AIMoveExecutorStatus.Invalidated, actual: executor.Status);
@@ -771,7 +772,7 @@ public sealed class OriginalAIBugTests
 
     // A selector in the given state whose target needs a ship that is not registered, and a second target that
     // needs none.
-    private static (AIGroupControl GroupControl, AIGroupTargetSelector Selector, AIGroupControlTarget ShipTarget, AIGroupControlTarget LandTarget) SelectShipTarget(MapScope map, int state)
+    private static (AIGroupControl GroupControl, AIGroupTargetSelector Selector, AIGroupControlTarget ShipTarget, AIGroupControlTarget LandTarget) SelectShipTarget(MapScope map, AIGroupTargetSelector.Step step)
     {
         _ = map.Map.MapContainer.GetField(0, 0, level: 0).AddHexSprite(new AITargetSprite { Holder = EngineFixture.Engine }, hexNumber: 0);
         AIGroupControl groupControl = CreateGroupControl();
@@ -794,7 +795,7 @@ public sealed class OriginalAIBugTests
         selector.Reset();
         SetField(selector, name: "GroupControl", value: groupControl);
         SetField(selector, name: "_target", value: shipTarget);
-        SetField(selector, name: "State", value: state);
+        selector.Enter(step);
         return (groupControl, selector, shipTarget, landTarget);
     }
 
@@ -845,10 +846,10 @@ public sealed class OriginalAIBugTests
         field.FieldFlags |= MapField.BattleFieldInfoFlag;
     }
 
-    private static AIGroupControl CreateGroupControl(int moves = 10)
+    private static PlanningGroupControl CreateGroupControl(int moves = 10)
     {
         AIGroup group = CreateGroup(moves);
-        return new AIGroupControl(null) { Holder = EngineFixture.Engine, Group = group };
+        return new PlanningGroupControl(null) { Holder = EngineFixture.Engine, Group = group };
     }
 
     private static AIGroupControl CreateLocatedGroupControl(MapCoordinate location)
@@ -898,6 +899,12 @@ public sealed class OriginalAIBugTests
 
     private static void SetField<T>(object target, string name, T value)
         => MemberNames.Field(target.GetType(), name: name)!.SetValue(target, value: value);
+
+    // The wander steps stay private. The test reads the name the log prints.
+    private sealed class NamedWander(CustomNode? owner) : AIGroupWanderControl(owner)
+    {
+        internal string CurrentStep => StepName;
+    }
 
     private sealed class TestUnit(CustomNode? owner) : Unit(owner)
     {

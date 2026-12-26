@@ -250,6 +250,7 @@
           "CombatPredictor._wall": null
         },
         "AIGroupControl.Group": null,
+        "AIGroupControl.IsDone": false,
         "AIGroupControl.Location": {
           "$type": "Aow.Game.World.Map.MapCoordinate",
           "MapCoordinate.MapLevel": 0,
@@ -569,7 +570,6 @@
           }
         },
         "AIGroupControl.Selection": 0,
-        "AIGroupControl.State": 0,
         "AIGroupControl.StrengthMax": 0,
         "AIGroupControl.Targets": {
           "$type": "Aow.Game.AI.Groups.AIGroupControlTargetList",
@@ -705,10 +705,11 @@
           0,
           0
         ],
+        "AIGroupCooperationControl._step": "Cooperate",
         "AIGroupCooperationControl._target": null,
         "AIGroupTask.GroupControl": null,
         "AIGroupTask.IsDisposed": false,
-        "AIGroupTask.State": -1,
+        "AIGroupTask.IsDone": true,
         "AIGroupTask.Status": 0,
         "AIGroupTask._processCycles": 0,
         "EngineObject.ConstructionHolder": null,
@@ -721,7 +722,6 @@
     "$value": {
       "$jsonText": {
         "$type": "Aow.Game.AI.Groups.AIGroupDefenseControl",
-        "AIGroupDefenseControl.CustomState": 0,
         "AIGroupDefenseControl.DefendMode": 1,
         "AIGroupDefenseControl._mode": 5,
         "AIGroupDefenseControl._selector": {
@@ -745,9 +745,10 @@
             "MapCoordinate.Y": 0
           }
         },
+        "AIGroupDefenseControl._step": "ChooseDefenders",
         "AIGroupTask.GroupControl": null,
         "AIGroupTask.IsDisposed": false,
-        "AIGroupTask.State": 0,
+        "AIGroupTask.IsDone": false,
         "AIGroupTask.Status": 0,
         "AIGroupTask._processCycles": 0,
         "EngineObject.ConstructionHolder": null,
@@ -870,9 +871,10 @@
           0
         ],
         "AIGroupProductionControl._researchPriority": 0,
+        "AIGroupProductionControl._step": "Produce",
         "AIGroupTask.GroupControl": null,
         "AIGroupTask.IsDisposed": false,
-        "AIGroupTask.State": -1,
+        "AIGroupTask.IsDone": true,
         "AIGroupTask.Status": 0,
         "AIGroupTask._processCycles": 0,
         "EngineObject.ConstructionHolder": null,
@@ -981,9 +983,10 @@
           0,
           0
         ],
+        "AIGroupRecruitControl._step": "Recruit",
         "AIGroupTask.GroupControl": null,
         "AIGroupTask.IsDisposed": false,
-        "AIGroupTask.State": -1,
+        "AIGroupTask.IsDone": true,
         "AIGroupTask.Status": 0,
         "AIGroupTask._processCycles": 0,
         "EngineObject.ConstructionHolder": null,
@@ -1000,6 +1003,7 @@
         "AIGroupTargetFinder.Range": 0,
         "AIGroupTargetFinder.Selector": {
           "$type": "Aow.Game.AI.Groups.AIMoveTargetSelector",
+          "AIMoveTargetSelector.IsDone": false,
           "AIMoveTargetSelector.Mode": 0,
           "AIMoveTargetSelector.MovePointTable": [
             [
@@ -1717,7 +1721,7 @@
             "MoveControlSettings._rowOffsets": [],
             "MoveControlSettings._width": 0
           },
-          "AIMoveTargetSelector._state": 0,
+          "AIMoveTargetSelector._step": "PrepareSearch",
           "AIMoveTargetSelector._targetFound": null,
           "AIMoveTargetSelector._targets": {
             "$type": "Aow.Game.World.Movement.MoveTargetList",
@@ -2028,7 +2032,7 @@
         "AIGroupTargetFinder._targetRange": 0,
         "AIGroupTask.GroupControl": null,
         "AIGroupTask.IsDisposed": false,
-        "AIGroupTask.State": -1,
+        "AIGroupTask.IsDone": true,
         "AIGroupTask.Status": 0,
         "AIGroupTask._processCycles": 0,
         "EngineObject.ConstructionHolder": null,
@@ -2117,10 +2121,11 @@
             0,
             0
           ],
+          "AIGroupCooperationControl._step": "Cooperate",
           "AIGroupCooperationControl._target": null,
           "AIGroupTask.GroupControl": null,
           "AIGroupTask.IsDisposed": false,
-          "AIGroupTask.State": -1,
+          "AIGroupTask.IsDone": true,
           "AIGroupTask.Status": 0,
           "AIGroupTask._processCycles": 0,
           "EngineObject.ConstructionHolder": null,
@@ -2198,9 +2203,10 @@
             0
           ],
           "AIGroupProductionControl._researchPriority": 0,
+          "AIGroupProductionControl._step": "Produce",
           "AIGroupTask.GroupControl": null,
           "AIGroupTask.IsDisposed": false,
-          "AIGroupTask.State": -1,
+          "AIGroupTask.IsDone": true,
           "AIGroupTask.Status": 0,
           "AIGroupTask._processCycles": 0,
           "EngineObject.ConstructionHolder": null,
@@ -2254,9 +2260,10 @@
             0,
             0
           ],
+          "AIGroupRecruitControl._step": "Recruit",
           "AIGroupTask.GroupControl": null,
           "AIGroupTask.IsDisposed": false,
-          "AIGroupTask.State": -1,
+          "AIGroupTask.IsDone": true,
           "AIGroupTask.Status": 0,
           "AIGroupTask._processCycles": 0,
           "EngineObject.ConstructionHolder": null,
@@ -2274,12 +2281,13 @@
             "DelphiList\u00601.items": "$ref:$.AIGroupTargetSelector._cooperation.AIGroupCooperationControl.Groups.OwningNode._children.DelphiList\u00601.items"
           }
         },
+        "AIGroupTargetSelector._step": "GradeNextTarget",
         "AIGroupTargetSelector._target": null,
         "AIGroupTargetSelector._targetLimit": 0,
         "AIGroupTargetSelector._validTargetLimit": 0,
         "AIGroupTask.GroupControl": null,
         "AIGroupTask.IsDisposed": false,
-        "AIGroupTask.State": -1,
+        "AIGroupTask.IsDone": true,
         "AIGroupTask.Status": 0,
         "AIGroupTask._processCycles": 0,
         "EngineObject.ConstructionHolder": null,
@@ -2294,7 +2302,7 @@
         "$type": "Aow.Game.AI.Groups.AIGroupTask",
         "AIGroupTask.GroupControl": null,
         "AIGroupTask.IsDisposed": false,
-        "AIGroupTask.State": -1,
+        "AIGroupTask.IsDone": true,
         "AIGroupTask.Status": 0,
         "AIGroupTask._processCycles": 0,
         "EngineObject.ConstructionHolder": null,
@@ -3023,7 +3031,7 @@
           "MoveControlSettings._width": 0
         },
         "AIMoveControl._processCycles": 0,
-        "AIMoveControl._state": 0,
+        "AIMoveControl._step": "FastCheck",
         "AIMoveControl._transportMovePointTable": [
           [
             0,
@@ -3707,7 +3715,6 @@
             "DelphiList\u00601.items": []
           }
         },
-        "AIMoveExecutor.State": 0,
         "AIMoveExecutor.Status": 0,
         "AIMoveExecutor.Transporter": null,
         "AIMoveExecutor.Units": {
@@ -3723,6 +3730,7 @@
         "AIMoveExecutor._done": null,
         "AIMoveExecutor._player": 0,
         "AIMoveExecutor._processCycles": 0,
+        "AIMoveExecutor._step": "RunControls",
         "EngineObject.ConstructionHolder": null,
         "EngineObject._owner": "$owner"
       }
@@ -3806,6 +3814,7 @@
       "$jsonText": {
         "$type": "Aow.Game.AI.Groups.AIMoveExecutorControl",
         "AIMoveExecutorControl.Executor": null,
+        "AIMoveExecutorControl.IsDone": false,
         "AIMoveExecutorControl.MoveControl": {
           "$type": "Aow.Game.AI.Groups.AIMoveControl",
           "AIMoveControl.Settings": null,
@@ -4489,7 +4498,7 @@
             "MoveControlSettings._width": 0
           },
           "AIMoveControl._processCycles": 0,
-          "AIMoveControl._state": 0,
+          "AIMoveControl._step": "FastCheck",
           "AIMoveControl._transportMovePointTable": [
             [
               0,
@@ -4783,7 +4792,6 @@
           "EngineObject.ConstructionHolder": null,
           "EngineObject._owner": null
         },
-        "AIMoveExecutorControl.State": 0,
         "EngineObject.ConstructionHolder": null,
         "EngineObject._owner": "$owner"
       }
@@ -4931,6 +4939,7 @@
     "$value": {
       "$jsonText": {
         "$type": "Aow.Game.AI.Groups.AIMoveTargetSelector",
+        "AIMoveTargetSelector.IsDone": false,
         "AIMoveTargetSelector.Mode": 0,
         "AIMoveTargetSelector.MovePointTable": [
           [
@@ -5648,7 +5657,7 @@
           "MoveControlSettings._rowOffsets": [],
           "MoveControlSettings._width": 0
         },
-        "AIMoveTargetSelector._state": 0,
+        "AIMoveTargetSelector._step": "PrepareSearch",
         "AIMoveTargetSelector._targetFound": null,
         "AIMoveTargetSelector._targets": {
           "$type": "Aow.Game.World.Movement.MoveTargetList",
@@ -6037,7 +6046,6 @@
               "DelphiList\u00601.items": "$ref:$.AIPlayerControl.Actions.OwningNode._children.DelphiList\u00601.items"
             }
           },
-          "AIMoveExecutor.State": 0,
           "AIMoveExecutor.Status": 0,
           "AIMoveExecutor.Transporter": null,
           "AIMoveExecutor.Units": {
@@ -6053,6 +6061,7 @@
           "AIMoveExecutor._done": null,
           "AIMoveExecutor._player": 0,
           "AIMoveExecutor._processCycles": 0,
+          "AIMoveExecutor._step": "RunControls",
           "EngineObject.ConstructionHolder": null,
           "EngineObject._owner": null
         },
@@ -6074,11 +6083,12 @@
         "$type": "Aow.Game.AI.AIProductionLocationFinder",
         "AIGroupTask.GroupControl": null,
         "AIGroupTask.IsDisposed": false,
-        "AIGroupTask.State": -1,
+        "AIGroupTask.IsDone": true,
         "AIGroupTask.Status": 0,
         "AIGroupTask._processCycles": 0,
         "AIProductionLocationFinder.Selector": {
           "$type": "Aow.Game.AI.Groups.AIMoveTargetSelector",
+          "AIMoveTargetSelector.IsDone": false,
           "AIMoveTargetSelector.Mode": 0,
           "AIMoveTargetSelector.MovePointTable": [
             [
@@ -6796,7 +6806,7 @@
             "MoveControlSettings._rowOffsets": [],
             "MoveControlSettings._width": 0
           },
-          "AIMoveTargetSelector._state": 0,
+          "AIMoveTargetSelector._step": "PrepareSearch",
           "AIMoveTargetSelector._targetFound": null,
           "AIMoveTargetSelector._targets": {
             "$type": "Aow.Game.World.Movement.MoveTargetList",
@@ -7139,7 +7149,7 @@
         "$type": "Aow.Game.AI.AIRecruitmentGroupFinder",
         "AIGroupTask.GroupControl": null,
         "AIGroupTask.IsDisposed": false,
-        "AIGroupTask.State": -1,
+        "AIGroupTask.IsDone": true,
         "AIGroupTask.Status": 0,
         "AIGroupTask._processCycles": 0,
         "AIRecruitmentGroupFinder._control": null,
@@ -7147,6 +7157,7 @@
         "AIRecruitmentGroupFinder._range": 0,
         "AIRecruitmentGroupFinder._selector": {
           "$type": "Aow.Game.AI.Groups.AIMoveTargetSelector",
+          "AIMoveTargetSelector.IsDone": false,
           "AIMoveTargetSelector.Mode": 0,
           "AIMoveTargetSelector.MovePointTable": [
             [
@@ -7864,7 +7875,7 @@
             "MoveControlSettings._rowOffsets": [],
             "MoveControlSettings._width": 0
           },
-          "AIMoveTargetSelector._state": 0,
+          "AIMoveTargetSelector._step": "PrepareSearch",
           "AIMoveTargetSelector._targetFound": null,
           "AIMoveTargetSelector._targets": {
             "$type": "Aow.Game.World.Movement.MoveTargetList",
@@ -8377,6 +8388,7 @@
       "$jsonText": {
         "$type": "Aow.Game.AI.Groups.AdjacentMoveExecutorControl",
         "AIMoveExecutorControl.Executor": null,
+        "AIMoveExecutorControl.IsDone": false,
         "AIMoveExecutorControl.MoveControl": {
           "$type": "Aow.Game.AI.Groups.AIMoveControl",
           "AIMoveControl.Settings": null,
@@ -9060,7 +9072,7 @@
             "MoveControlSettings._width": 0
           },
           "AIMoveControl._processCycles": 0,
-          "AIMoveControl._state": 0,
+          "AIMoveControl._step": "FastCheck",
           "AIMoveControl._transportMovePointTable": [
             [
               0,
@@ -9354,7 +9366,6 @@
           "EngineObject.ConstructionHolder": null,
           "EngineObject._owner": null
         },
-        "AIMoveExecutorControl.State": 0,
         "AdjacentMoveExecutorControl._adjacentArmies": {
           "$type": "Aow.Game.Units.AdjacentArmyList",
           "EngineObject.ConstructionHolder": null,
@@ -9375,6 +9386,7 @@
           },
           "PathStep.MoveCost": 0
         },
+        "AdjacentMoveExecutorControl._step": "PlanAdjacentPaths",
         "EngineObject.ConstructionHolder": null,
         "EngineObject._owner": "$owner"
       }
@@ -9563,11 +9575,12 @@
         "$type": "Aow.Game.AI.AutoProduceAIPlayerAction",
         "AIPlayerAction.Control": null,
         "AIPlayerAction._processCycles": 0,
+        "AutoProduceAIPlayerAction.IsDone": false,
         "AutoProduceAIPlayerAction._goldUpkeep": 0,
         "AutoProduceAIPlayerAction._manaUpkeep": 0,
         "AutoProduceAIPlayerAction._productionIndex": 0,
         "AutoProduceAIPlayerAction._productions": [],
-        "AutoProduceAIPlayerAction._state": 0,
+        "AutoProduceAIPlayerAction._step": "ReserveUpkeep",
         "EngineObject.ConstructionHolder": null,
         "EngineObject._owner": "$owner"
       }
@@ -10032,6 +10045,7 @@
         "$type": "Aow.Game.AI.CastSpellAIPlayerAction",
         "AIPlayerAction.Control": null,
         "AIPlayerAction._processCycles": 0,
+        "CastSpellAIPlayerAction.IsDone": false,
         "CastSpellAIPlayerAction._castSpellActions": {
           "$type": "Aow.Game.AI.AICastSpellActionList",
           "EngineObject.ConstructionHolder": null,
@@ -10045,7 +10059,7 @@
         "CastSpellAIPlayerAction._castingHeroes": [],
         "CastSpellAIPlayerAction._idleHeroes": [],
         "CastSpellAIPlayerAction._pendingHeroes": [],
-        "CastSpellAIPlayerAction._state": 0,
+        "CastSpellAIPlayerAction._step": "CollectCastingHeroes",
         "EngineObject.ConstructionHolder": null,
         "EngineObject._owner": "$owner"
       }
@@ -11550,6 +11564,7 @@
       "$jsonText": {
         "$type": "Aow.Game.AI.Groups.DefaultMoveExecutorControl",
         "AIMoveExecutorControl.Executor": null,
+        "AIMoveExecutorControl.IsDone": false,
         "AIMoveExecutorControl.MoveControl": {
           "$type": "Aow.Game.AI.Groups.AIMoveControl",
           "AIMoveControl.Settings": null,
@@ -12233,7 +12248,7 @@
             "MoveControlSettings._width": 0
           },
           "AIMoveControl._processCycles": 0,
-          "AIMoveControl._state": 0,
+          "AIMoveControl._step": "FastCheck",
           "AIMoveControl._transportMovePointTable": [
             [
               0,
@@ -12527,7 +12542,7 @@
           "EngineObject.ConstructionHolder": null,
           "EngineObject._owner": null
         },
-        "AIMoveExecutorControl.State": 0,
+        "DefaultMoveExecutorControl._step": "CreateMoves",
         "EngineObject.ConstructionHolder": null,
         "EngineObject._owner": "$owner"
       }
@@ -14750,6 +14765,7 @@
           "CombatPredictor._wall": null
         },
         "AIGroupControl.Group": null,
+        "AIGroupControl.IsDone": false,
         "AIGroupControl.Location": {
           "$type": "Aow.Game.World.Map.MapCoordinate",
           "MapCoordinate.MapLevel": 0,
@@ -15069,7 +15085,6 @@
           }
         },
         "AIGroupControl.Selection": 0,
-        "AIGroupControl.State": 0,
         "AIGroupControl.StrengthMax": 0,
         "AIGroupControl.Targets": {
           "$type": "Aow.Game.AI.Groups.AIGroupControlTargetList",
@@ -15103,7 +15118,8 @@
           0
         ],
         "EngineObject.ConstructionHolder": null,
-        "EngineObject._owner": "$owner"
+        "EngineObject._owner": "$owner",
+        "HuntAIGroupControl._step": "FindHuntedUnits"
       }
     }
   },
@@ -16975,7 +16991,6 @@
                           "DelphiList\u00601.items": "$ref:$.MoveControl.Map.StrategicMap.AIGroupManager.OwningNode._children.DelphiList\u00601.items"
                         }
                       },
-                      "AIMoveExecutor.State": 0,
                       "AIMoveExecutor.Status": 0,
                       "AIMoveExecutor.Transporter": null,
                       "AIMoveExecutor.Units": {
@@ -16991,6 +17006,7 @@
                       "AIMoveExecutor._done": null,
                       "AIMoveExecutor._player": 0,
                       "AIMoveExecutor._processCycles": 0,
+                      "AIMoveExecutor._step": "RunControls",
                       "EngineObject.ConstructionHolder": null,
                       "EngineObject._owner": null
                     },
@@ -17474,7 +17490,6 @@
                           "DelphiList\u00601.items": "$ref:$.MoveControl.Map.StrategicMap.AIGroupManager.OwningNode._children.DelphiList\u00601.items"
                         }
                       },
-                      "AIMoveExecutor.State": 0,
                       "AIMoveExecutor.Status": 0,
                       "AIMoveExecutor.Transporter": null,
                       "AIMoveExecutor.Units": {
@@ -17490,6 +17505,7 @@
                       "AIMoveExecutor._done": null,
                       "AIMoveExecutor._player": 0,
                       "AIMoveExecutor._processCycles": 0,
+                      "AIMoveExecutor._step": "RunControls",
                       "EngineObject.ConstructionHolder": null,
                       "EngineObject._owner": null
                     },
@@ -17973,7 +17989,6 @@
                           "DelphiList\u00601.items": "$ref:$.MoveControl.Map.StrategicMap.AIGroupManager.OwningNode._children.DelphiList\u00601.items"
                         }
                       },
-                      "AIMoveExecutor.State": 0,
                       "AIMoveExecutor.Status": 0,
                       "AIMoveExecutor.Transporter": null,
                       "AIMoveExecutor.Units": {
@@ -17989,6 +18004,7 @@
                       "AIMoveExecutor._done": null,
                       "AIMoveExecutor._player": 0,
                       "AIMoveExecutor._processCycles": 0,
+                      "AIMoveExecutor._step": "RunControls",
                       "EngineObject.ConstructionHolder": null,
                       "EngineObject._owner": null
                     },
@@ -20573,7 +20589,6 @@
                 "DelphiList\u00601.items": "$ref:$.Player.AIBudget.AIBudgetManager.Budgets.OwningNode._children.DelphiList\u00601.items"
               }
             },
-            "AIMoveExecutor.State": 0,
             "AIMoveExecutor.Status": 0,
             "AIMoveExecutor.Transporter": null,
             "AIMoveExecutor.Units": {
@@ -20589,6 +20604,7 @@
             "AIMoveExecutor._done": null,
             "AIMoveExecutor._player": 0,
             "AIMoveExecutor._processCycles": 0,
+            "AIMoveExecutor._step": "RunControls",
             "EngineObject.ConstructionHolder": null,
             "EngineObject._owner": null
           },
@@ -21086,7 +21102,6 @@
                       "DelphiList\u00601.items": "$ref:$.OwningNode._children.DelphiList\u00601.items[0].Player.AIBudget.AIBudgetManager.Budgets.OwningNode._children.DelphiList\u00601.items"
                     }
                   },
-                  "AIMoveExecutor.State": 0,
                   "AIMoveExecutor.Status": 0,
                   "AIMoveExecutor.Transporter": null,
                   "AIMoveExecutor.Units": {
@@ -21102,6 +21117,7 @@
                   "AIMoveExecutor._done": null,
                   "AIMoveExecutor._player": 0,
                   "AIMoveExecutor._processCycles": 0,
+                  "AIMoveExecutor._step": "RunControls",
                   "EngineObject.ConstructionHolder": null,
                   "EngineObject._owner": null
                 },
@@ -21585,7 +21601,6 @@
                       "DelphiList\u00601.items": "$ref:$.OwningNode._children.DelphiList\u00601.items[0].Player.AIBudget.AIBudgetManager.Budgets.OwningNode._children.DelphiList\u00601.items"
                     }
                   },
-                  "AIMoveExecutor.State": 0,
                   "AIMoveExecutor.Status": 0,
                   "AIMoveExecutor.Transporter": null,
                   "AIMoveExecutor.Units": {
@@ -21601,6 +21616,7 @@
                   "AIMoveExecutor._done": null,
                   "AIMoveExecutor._player": 0,
                   "AIMoveExecutor._processCycles": 0,
+                  "AIMoveExecutor._step": "RunControls",
                   "EngineObject.ConstructionHolder": null,
                   "EngineObject._owner": null
                 },
@@ -22084,7 +22100,6 @@
                       "DelphiList\u00601.items": "$ref:$.OwningNode._children.DelphiList\u00601.items[0].Player.AIBudget.AIBudgetManager.Budgets.OwningNode._children.DelphiList\u00601.items"
                     }
                   },
-                  "AIMoveExecutor.State": 0,
                   "AIMoveExecutor.Status": 0,
                   "AIMoveExecutor.Transporter": null,
                   "AIMoveExecutor.Units": {
@@ -22100,6 +22115,7 @@
                   "AIMoveExecutor._done": null,
                   "AIMoveExecutor._player": 0,
                   "AIMoveExecutor._processCycles": 0,
+                  "AIMoveExecutor._step": "RunControls",
                   "EngineObject.ConstructionHolder": null,
                   "EngineObject._owner": null
                 },
@@ -24737,6 +24753,7 @@
       "$jsonText": {
         "$type": "Aow.Game.AI.Groups.TransportMoveExecutorControl",
         "AIMoveExecutorControl.Executor": null,
+        "AIMoveExecutorControl.IsDone": false,
         "AIMoveExecutorControl.MoveControl": {
           "$type": "Aow.Game.AI.Groups.AIMoveControl",
           "AIMoveControl.Settings": null,
@@ -25420,7 +25437,7 @@
             "MoveControlSettings._width": 0
           },
           "AIMoveControl._processCycles": 0,
-          "AIMoveControl._state": 0,
+          "AIMoveControl._step": "FastCheck",
           "AIMoveControl._transportMovePointTable": [
             [
               0,
@@ -25714,7 +25731,6 @@
           "EngineObject.ConstructionHolder": null,
           "EngineObject._owner": null
         },
-        "AIMoveExecutorControl.State": 0,
         "EngineObject.ConstructionHolder": null,
         "EngineObject._owner": "$owner",
         "TransportMoveExecutorControl._meetingPoint": {
@@ -25726,7 +25742,8 @@
             "MapCoordinate.Y": 0
           },
           "PathStep.MoveCost": 0
-        }
+        },
+        "TransportMoveExecutorControl._step": "PlanIdlePaths"
       }
     }
   },
@@ -26091,7 +26108,9 @@
               "DelphiList\u00601.items": []
             },
             "SfxLibrary.ListName": "",
-            "SfxLibrary.NameSource": ["lambda in Aow.Game.Units.UnitGraphicsResource..ctor"],
+            "SfxLibrary.NameSource": [
+              "lambda in Aow.Game.Units.UnitGraphicsResource..ctor"
+            ],
             "SfxLibrary._reportedIds": null
           },
           {
@@ -26104,7 +26123,9 @@
               "DelphiList\u00601.items": "$ref:$.UnitGraphicsResource.SfxLibraries[0].OwningNode._children.DelphiList\u00601.items"
             },
             "SfxLibrary.ListName": "",
-            "SfxLibrary.NameSource": ["lambda in Aow.Game.Units.UnitGraphicsResource..ctor"],
+            "SfxLibrary.NameSource": [
+              "lambda in Aow.Game.Units.UnitGraphicsResource..ctor"
+            ],
             "SfxLibrary._reportedIds": null
           },
           {
@@ -26117,7 +26138,9 @@
               "DelphiList\u00601.items": "$ref:$.UnitGraphicsResource.SfxLibraries[0].OwningNode._children.DelphiList\u00601.items"
             },
             "SfxLibrary.ListName": "",
-            "SfxLibrary.NameSource": ["lambda in Aow.Game.Units.UnitGraphicsResource..ctor"],
+            "SfxLibrary.NameSource": [
+              "lambda in Aow.Game.Units.UnitGraphicsResource..ctor"
+            ],
             "SfxLibrary._reportedIds": null
           },
           {
@@ -26130,7 +26153,9 @@
               "DelphiList\u00601.items": "$ref:$.UnitGraphicsResource.SfxLibraries[0].OwningNode._children.DelphiList\u00601.items"
             },
             "SfxLibrary.ListName": "",
-            "SfxLibrary.NameSource": ["lambda in Aow.Game.Units.UnitGraphicsResource..ctor"],
+            "SfxLibrary.NameSource": [
+              "lambda in Aow.Game.Units.UnitGraphicsResource..ctor"
+            ],
             "SfxLibrary._reportedIds": null
           },
           {
@@ -26143,7 +26168,9 @@
               "DelphiList\u00601.items": "$ref:$.UnitGraphicsResource.SfxLibraries[0].OwningNode._children.DelphiList\u00601.items"
             },
             "SfxLibrary.ListName": "",
-            "SfxLibrary.NameSource": ["lambda in Aow.Game.Units.UnitGraphicsResource..ctor"],
+            "SfxLibrary.NameSource": [
+              "lambda in Aow.Game.Units.UnitGraphicsResource..ctor"
+            ],
             "SfxLibrary._reportedIds": null
           }
         ],

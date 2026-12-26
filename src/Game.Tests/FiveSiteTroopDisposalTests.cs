@@ -659,8 +659,9 @@ public sealed class FiveSiteTroopDisposalTests
     [Fact]
     public void MoveTargetSelectorClearsRetiredTransporterAtStateGuardsAndDisposeReturns()
     {
-        // Package 3 fold: a retired transporter disposes once at the state 10 guard, the state 12
-        // guard, and ProcessBufferedTransportTargets. A second Dispose returns without a second notice.
+        // Package 3 fold: a retired transporter disposes once at the PrepareTransportSearch guard, the
+        // CollectTransportTargets guard, and ProcessBufferedTransportTargets. A second Dispose returns
+        // without a second notice.
         using DisposalWorld world = new();
         (Army army, Unit state10Unit) = world.PlaceUnitArmy(x: 2, y: 2, player: PlayerId.Player1);
         Unit state12Unit = world.AddUnitToArmy(army, player: PlayerId.Player1);
@@ -720,7 +721,7 @@ public sealed class FiveSiteTroopDisposalTests
 
             state12Selector = new AIMoveTargetSelector(null) { Holder = EngineFixture.Engine };
             state12Selector.SetTransporter(state12Unit);
-            SetMoveTargetSelectorState(state12Selector, state: 12);
+            state12Selector.BeginCollectTransportTargets();
             Assert.True(state12Unit.RemoveAbility(AbilityId.Summoned));
             Assert.True(state12Unit.IsRetired);
             Assert.False(state12Unit.IsDisposed);
@@ -6546,15 +6547,6 @@ public sealed class FiveSiteTroopDisposalTests
             bindingAttr: BindingFlags.Instance | BindingFlags.NonPublic);
         Assert.NotNull(field);
         return Convert.ToInt32(field.GetValue(action), provider: System.Globalization.CultureInfo.InvariantCulture);
-    }
-
-    private static void SetMoveTargetSelectorState(AIMoveTargetSelector selector, int state)
-    {
-        FieldInfo? stateField = typeof(AIMoveTargetSelector).GetField(
-            "_state",
-            bindingAttr: BindingFlags.Instance | BindingFlags.NonPublic);
-        Assert.NotNull(stateField);
-        stateField.SetValue(selector, value: state);
     }
 
     private static CombatUnit? FindCombatUnit(Battle battle, Troop troop)

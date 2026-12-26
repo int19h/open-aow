@@ -26,7 +26,7 @@ public class PatrolAIGroupControl(CustomNode? owner) : AIGroupControl(owner)
                 Done();
                 break;
             case AIMoveExecutorStatus.Failed:
-                if (State == 7)
+                if (!IsDone && _step == Step.CheckReturnPath)
                 {
                     Group.PatrolTo = MapCoordinate.None;
                 }
@@ -73,9 +73,9 @@ public class PatrolAIGroupControl(CustomNode? owner) : AIGroupControl(owner)
     // IndependentAG.pas:444
     public override void ProcessStates()
     {
-        switch (State)
+        switch (_step)
         {
-            case 0:
+            case Step.RecordStrengthAndDefend:
                 if (Group.PatrolStrength == 0)
                 {
                     Group.PatrolStrength = StrengthMax;
@@ -86,29 +86,29 @@ public class PatrolAIGroupControl(CustomNode? owner) : AIGroupControl(owner)
                     Holder = CreationHolder(),
                     DefendMode = AIGroupDefenseControl.GroupDefendMode.Wait
                 });
-                State = 1;
+                Enter(Step.PickPatrolEnd);
                 break;
-            case 1:
+            case Step.PickPatrolEnd:
                 if (Group.PatrolTo.X == -1 || (Group.PatrolTo.MapLevel == Location.MapLevel && HexGeometry.DeltaHexToRadius(Group.PatrolTo.X, Group.PatrolTo.Y, Location.X, Location.Y) <= 2))
                 {
                     _ = ResetPatrolToLocation();
                 }
 
-                State += 1;
+                Enter(Step.SeekRecruits);
                 break;
-            case 2:
+            case Step.SeekRecruits:
                 if (StrengthMax < Group.PatrolStrength)
                 {
-                    State += 1;
+                    Enter(Step.RecruitUpToStrength);
                     StartPlugin(new AIRecruitmentGroupFinder(null) { Holder = CreationHolder() }, setup: recruitment => _ = recruitment.Setup(this));
                 }
                 else
                 {
-                    State = 4;
+                    Enter(Step.FindPatrolTargets);
                 }
 
                 break;
-            case 3:
+            case Step.RecruitUpToStrength:
                 if (RecruitmentGroups.Count != 0 && StrengthMax < Group.PatrolStrength)
                 {
                     StartPlugin(new AIGroupRecruitControl(null) { Holder = CreationHolder() }, setup: recruit =>
@@ -119,18 +119,18 @@ public class PatrolAIGroupControl(CustomNode? owner) : AIGroupControl(owner)
                     });
                 }
 
-                State += 1;
+                Enter(Step.FindPatrolTargets);
                 break;
-            case 4:
+            case Step.FindPatrolTargets:
                 StartPlugin(new AIGroupTargetFinder(null) { Holder = CreationHolder() }, setup: finder =>
                 {
                     _ = finder.Setup(this);
                     int moves = Army.Moves(Selection);
                     finder.Selector.MovePointsMax = moves;
                 });
-                State += 1;
+                Enter(Step.MoveToPatrolTarget);
                 break;
-            case 5:
+            case Step.MoveToPatrolTarget:
                 _ = Targets.Validate();
                 if (Targets.Count != 0)
                 {
@@ -142,14 +142,14 @@ public class PatrolAIGroupControl(CustomNode? owner) : AIGroupControl(owner)
                 }
                 else
                 {
-                    State += 1;
+                    Enter(Step.WalkTowardPatrolEnd);
                 }
 
                 break;
-            case 6:
+            case Step.WalkTowardPatrolEnd:
                 if (GetEngine().StrategicMap.Random(3) != 0 && Group.PatrolTo.X != -1)
                 {
-                    State += 1;
+                    Enter(Step.CheckReturnPath);
                     SetupME();
                     ExecuteME(Group.PatrolTo.X, Group.PatrolTo.Y, mapLevel: Group.PatrolTo.MapLevel);
                 }
@@ -159,7 +159,7 @@ public class PatrolAIGroupControl(CustomNode? owner) : AIGroupControl(owner)
                 }
 
                 break;
-            case 7:
+            case Step.CheckReturnPath:
                 MoveControlSettings settings = RefCountedInitialization.Run(
                     () => new MoveControlSettings(null),
                     initialize: built =>
@@ -337,5 +337,27 @@ public class PatrolAIGroupControl(CustomNode? owner) : AIGroupControl(owner)
             distance = 6 - distance;
         }
         return distance;
+    }
+
+    private Step _step;
+
+    private void Enter(Step step)
+    {
+        _step = step;
+        ClearDone();
+    }
+
+    protected internal override void Restart() => Enter(Step.RecordStrengthAndDefend);
+
+    private enum Step
+    {
+        RecordStrengthAndDefend,
+        PickPatrolEnd,
+        SeekRecruits,
+        RecruitUpToStrength,
+        FindPatrolTargets,
+        MoveToPatrolTarget,
+        WalkTowardPatrolEnd,
+        CheckReturnPath,
     }
 }

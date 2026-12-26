@@ -29,7 +29,7 @@ public class AIGroupRazeControl(CustomNode? owner) : AIGroupTask(owner)
     // AGCPlugins.pas:101
     public override bool Activate(AIGroupControl control)
     {
-        State = 0;
+        Enter(Step.Raze);
         _control = control;
         return true;
     }
@@ -37,7 +37,7 @@ public class AIGroupRazeControl(CustomNode? owner) : AIGroupTask(owner)
     // AGCPlugins.pas:133
     public override bool Process()
     {
-        if (State == 0)
+        if (!IsDone && _step == Step.Raze)
         {
             StrategicMap strategicMap = GetEngine().StrategicMap;
             Structure? structure = strategicMap.MapContainer.GetFieldMapCoordinate(_control.Location).FindNoneTransparentHexSprite<Structure>();
@@ -122,5 +122,22 @@ public class AIGroupRazeControl(CustomNode? owner) : AIGroupTask(owner)
         }
 
         return (Mode.Contains(AIGroupRazeControlModes.CannotDefend) && Round((double)info.FriendlyStrength * _structureStrengthFactor) < info.Strength) || result;
+    }
+
+    private Step _step;
+
+    private void Enter(Step step)
+    {
+        _step = step;
+        ClearDone();
+    }
+
+    protected internal override void Restart() => Enter(Step.Raze);
+
+    protected internal override string StepName => IsDone ? "Done" : _step.ToString();
+
+    private enum Step
+    {
+        Raze,
     }
 }
