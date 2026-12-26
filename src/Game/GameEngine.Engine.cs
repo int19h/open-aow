@@ -74,6 +74,9 @@ public partial class GameEngine : OwningNode
 
     private protected GameEngine(ConstructionContext? context, CustomNode? owner, IPlayerInput playerInput) : base(context, owner)
     {
+        // A new engine starts its own list. Notes from a library or a dictionary read below stay
+        // until the host asks. A later set load drops only the set files.
+        GameReadFailures.Clear();
         LocalInput = playerInput ?? throw new ArgumentNullException(nameof(playerInput));
         UpdateStartupDirectory();
         Options = VerifyClasses;
@@ -487,7 +490,15 @@ public partial class GameEngine : OwningNode
 
         try
         {
-            ReadObjectImage(m.ToArray(), objectValue: objectValue, progress: progress, classTable: "game");
+            try
+            {
+                ReadObjectImage(m.ToArray(), objectValue: objectValue, progress: progress, classTable: "game");
+            }
+            catch (Exception error) when (error is not OutOfMemoryException)
+            {
+                GameReadFailures.NoteGameFile(fileName, reason: error.Message);
+                throw;
+            }
         }
         finally
         {

@@ -63,15 +63,31 @@ internal static class GameStart
             using SdlHost host = SdlHost.ForPlayer(game, userDirectory: user, scale: scale, fullscreen: false, loggerFactory: loggerFactory, displayModeForced: true, minimumImage: (640, 320));
             RtlHost.InstallHost(host);
             using MainForm form = MainForm.Create(host.Display, mute: false, audioOutput: true, playIntro: true);
-            form.Run();
-            return true;
+            // Create presents the first frame. A game file that did not read stops here, before the loop.
+            if (ImportScreenText.DamagedStart(game) is { } damaged)
+            {
+                ShowError(damaged);
+                return true;
+            }
+
+            try
+            {
+                form.Run();
+                return true;
+            }
+            catch (Exception error)
+            {
+                HostLog.HostError(loggerFactory.CreateLogger("OpenAoW"), error: error, location: "GameStart.Run");
+                ShowError($"OpenAoW stopped.\n\n{error.Message}\n\nThe log is in:\n{user}");
+                return true;
+            }
         }
         catch (Exception error)
         {
             HostLog.HostError(loggerFactory.CreateLogger("OpenAoW"), error: error, location: "GameStart.Run");
             if (GameDataImporter.Next(game, playerFolder: user, failure: error) == MobileStart.ImportDamaged)
             {
-                ShowError(ImportScreenText.FailedStartMessage());
+                ShowError(ImportScreenText.FailedStartMessage(error, playerFolder: user));
                 return true;
             }
 

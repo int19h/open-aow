@@ -37,6 +37,25 @@ namespace Aow.Game.Tests;
 public sealed class FileDialogPreviewErrorTests
 {
     [Fact]
+    public void ARefusedPreviewLogsThePathAndTheCode()
+    {
+        using DialogRun run = new();
+        _ = run.InstallGame();
+        run.Write("logged.asg", contents: "{ \"x\": 1 }\n");
+        run.List("logged.asg");
+        WarningLogger logs = new();
+        using IDisposable scope = logs.Isolate();
+        run.Dialog.FileLBChange(run.Dialog.FileList);
+        string inline = run.Dialog.InlineText(scenario: false);
+        Assert.Contains("logged.asg", inline, comparisonType: StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("E_", inline, comparisonType: StringComparison.Ordinal);
+        string logged = Assert.Single(logs.Texts, text => text.Contains("E_FORMAT", comparisonType: StringComparison.Ordinal));
+        Assert.Contains("logged.asg", logged, comparisonType: StringComparison.OrdinalIgnoreCase);
+        Assert.True(logged.Contains('\\') || logged.Contains('/'), userMessage: logged);
+        Assert.DoesNotContain(logged, inline, comparisonType: StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void ARefusedOpenKeepsTheMapAndTheCampaignAndNamesTheDiagnostic()
     {
         using DialogRun run = new();
@@ -820,7 +839,7 @@ public sealed class FileDialogPreviewErrorTests
         int shownBefore = run.Shown.Count;
         Exception? error = Record.Exception(multi.SingleBtnClick);
         Assert.True(run.Shown.Count > shownBefore);
-        Assert.Contains("E_", run.Shown[^1], comparisonType: StringComparison.Ordinal);
+        Assert.DoesNotContain("E_", run.Shown[^1], comparisonType: StringComparison.Ordinal);
         Assert.Contains("missing.hsm", run.Shown[^1], comparisonType: StringComparison.OrdinalIgnoreCase);
         if (error is not null)
         {
@@ -841,7 +860,8 @@ public sealed class FileDialogPreviewErrorTests
         run.Dialog.OpenbutClick();
         Assert.Empty(run.Shown);
         Assert.Contains("memo.asg", messages.MessageMemo.Items.Text, comparisonType: StringComparison.OrdinalIgnoreCase);
-        Assert.Contains("E_FORMAT", messages.MessageMemo.Items.Text, comparisonType: StringComparison.Ordinal);
+        Assert.DoesNotContain("E_FORMAT", messages.MessageMemo.Items.Text, comparisonType: StringComparison.Ordinal);
+        Assert.StartsWith("$format", messages.MessageMemo.Items[0], comparisonType: StringComparison.Ordinal);
         Assert.True(messages.Window.Visible);
         Assert.Same(map, EngineFixture.Engine.HexSpriteMap);
         Assert.False(map.ExitPending);
@@ -1029,10 +1049,10 @@ public sealed class FileDialogPreviewErrorTests
             MethodInfo wrap = typeof(FileDialogWindow).GetMethod("WrapInline", bindingAttr: BindingFlags.NonPublic | BindingFlags.Static)
                 ?? throw new InvalidOperationException("WrapInline is missing.");
             string longName = new string('p', count: 120) + ".oasg";
-            string longCode = "E_FORMAT root.children.item " + new string('N', count: 80);
-            string[] longRows = Assert.IsType<string[]>(wrap.Invoke(obj: null, parameters: [longName, longCode, "The open did not read the file.", font, 306, 60]));
+            string longMessage = "The open did not read the file. " + new string('N', count: 80);
+            string[] longRows = Assert.IsType<string[]>(wrap.Invoke(obj: null, parameters: [longMessage, longName, font, 306, 60]));
             AssertReadableRows(font, rows: longRows, fileName: "pppppppp");
-            Assert.Contains("...", longRows[0], comparisonType: StringComparison.Ordinal);
+            Assert.Contains("...", string.Join(separator: "", values: longRows), comparisonType: StringComparison.Ordinal);
         }
         finally
         {
@@ -1047,8 +1067,10 @@ public sealed class FileDialogPreviewErrorTests
     private static void AssertReadableRows(ImageLibraryFont font, string[] rows, string fileName)
     {
         Assert.NotEmpty(rows);
-        Assert.Contains(fileName, rows[0], comparisonType: StringComparison.OrdinalIgnoreCase);
-        Assert.Contains("E_", string.Join(separator: " ", values: rows), comparisonType: StringComparison.Ordinal);
+        string joined = string.Join(separator: " ", values: rows);
+        Assert.Contains(fileName, joined, comparisonType: StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain(fileName, rows[0], comparisonType: StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("E_", joined, comparisonType: StringComparison.Ordinal);
         for (int i = 0; i < rows.Length; i++)
         {
             int drawn = font.GetTextWidth(rows[i]);
@@ -1064,7 +1086,10 @@ public sealed class FileDialogPreviewErrorTests
     private static void AssertNames(string fileName, string code, string text)
     {
         Assert.Contains(fileName, text, comparisonType: StringComparison.OrdinalIgnoreCase);
-        Assert.Contains(code, text, comparisonType: StringComparison.Ordinal);
+        Assert.DoesNotContain(code, text, comparisonType: StringComparison.Ordinal);
+        int newline = text.IndexOf('\n');
+        Assert.True(newline > 0, userMessage: text);
+        Assert.DoesNotContain(fileName, text[..newline], comparisonType: StringComparison.OrdinalIgnoreCase);
     }
 
     private static void AssertInline(DialogRun run, string fileName, string code)
@@ -1073,10 +1098,10 @@ public sealed class FileDialogPreviewErrorTests
         string[] rows = run.Dialog.InlineRows(scenario);
         string text = run.Dialog.InlineText(scenario);
         Assert.NotEmpty(rows);
-        Assert.Contains(fileName, rows[0], comparisonType: StringComparison.OrdinalIgnoreCase);
-        Assert.Contains(code, text, comparisonType: StringComparison.Ordinal);
+        Assert.Contains(fileName, text, comparisonType: StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain(code, text, comparisonType: StringComparison.Ordinal);
+        Assert.DoesNotContain(fileName, rows[0], comparisonType: StringComparison.OrdinalIgnoreCase);
         Assert.DoesNotContain("\n", text, comparisonType: StringComparison.Ordinal);
-        Assert.DoesNotContain(code, rows[0], comparisonType: StringComparison.Ordinal);
         Assert.False(scenario ? run.Dialog.ScenarioPlayersLabel.Visible : run.Dialog.SavedPlayersLabel.Visible);
     }
 

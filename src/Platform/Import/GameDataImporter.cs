@@ -68,6 +68,12 @@ public static class GameDataImporter
             return false;
         }
 
+        if (!Directory.Exists(root))
+        {
+            HostLog.Information(RtlHost.Logger, text: "No game files yet");
+            return false;
+        }
+
         IReadOnlyList<string> missing = GameContent.Missing(root);
         if (missing.Count > 0)
         {
@@ -146,6 +152,31 @@ public static class GameDataImporter
         }
 
         return true;
+    }
+
+    /// <summary>True when <paramref name="error"/> or an inner exception names a game file.</summary>
+    public static bool NamesGameFile(Exception error, string playerFolder)
+    {
+        for (Exception? current = error; current is not null; current = current.InnerException)
+        {
+            if (HasNamedGameFile(current, playerFolder))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static bool HasNamedGameFile(Exception error, string playerFolder)
+    {
+        string? path = error switch
+        {
+            GameFileErrorException named => named.Record.Path,
+            ConversionException conversion => conversion.Diagnostic.File,
+            _ => null,
+        };
+        return path is { Length: > 0 } && !NamesPlayerFile(error, playerFolder);
     }
 
     private static bool NamesPlayerFile(Exception error, string playerFolder)

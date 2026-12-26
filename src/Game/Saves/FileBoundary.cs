@@ -674,9 +674,13 @@ public static class FileBoundary
     /// </summary>
     public static void RecordDropped(string fileName, GameProfile profile, string operation, DroppedObject dropped)
     {
+        string reason = dropped.Error is ConversionException conversion ? conversion.Diagnostic.Message : dropped.Message;
+        string sentence = dropped.ClassName.Length > 0 && DelphiStrings.Pos(dropped.ClassName, haystack: reason) == 0
+            ? $"{dropped.ClassName} at {dropped.Path}: {reason}"
+            : reason;
         FormatDiagnostic diagnostic = GameBoundary.IsProgramFailure(dropped.Error)
             ? GameBoundary.LoadDiagnostic(dropped.Error, fileName, operation)
-            : new FormatDiagnostic(Codes.Corrupt, Message: $"{dropped.ClassName} at {dropped.Path}: {dropped.Message}")
+            : new FormatDiagnostic(Codes.Corrupt, Message: sentence)
             {
                 File = fileName,
                 Path = dropped.Path,

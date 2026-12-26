@@ -1,6 +1,7 @@
 // Translated from AoWE.pas.
 using System.Globalization;
 using Aow.Engine.Collections;
+using Aow.Formats;
 using Aow.Game.Magic;
 using Aow.Rtl;
 using static Aow.Rtl.DelphiAssert;
@@ -35,7 +36,8 @@ public sealed class UnitIndexList
             int unitIndex = unitRow.Entry;
             if (unitIndex != -1 && engine.GamePack.UnitResources.GetUnitResourceOrNull(unitIndex) is null)
             {
-                if (showErrors)
+                // One damaged set file stands for every unit it left out.
+                if (showErrors && !GameReadFailures.HoldsSetFile)
                 {
                     ShowMessage($"Used unit missing (unit index:{unitIndex.ToString(CultureInfo.InvariantCulture)})");
                 }

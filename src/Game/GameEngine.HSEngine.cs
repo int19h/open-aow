@@ -321,7 +321,13 @@ public partial class GameEngine : OwningNode
                 byte[] head = FileBoundary.ListingHeader(directory + entry.Name, profile: GameProfile.ScenarioSet, count: 52);
                 if (head.Length != 52 && FileBoundary.LastFailure is { } failure && !ReferenceEquals(previousFailure, failure))
                 {
-                    DeferUserMessage($"The scenario set {entry.Name} was not loaded: {failure.Report.Error?.Message}");
+                    if (failure.Report.Error is { } diagnostic)
+                    {
+                        HostLog.Error(Logger, text: diagnostic.ToString());
+                    }
+
+                    string sentence = failure.Report.Error?.PlayerSentence() is { Length: > 0 } text ? text : "The set was not read.";
+                    DeferUserMessage($"The scenario set {entry.Name} was not loaded: {sentence}");
                 }
 
                 if (head.Length == 52)
@@ -361,7 +367,7 @@ public partial class GameEngine : OwningNode
     // document.
     public void LoadHss(string fileName, bool edit, ProgressEvent? progress, GameProfile profile)
     {
-        GameReadFailures.Clear();
+        GameReadFailures.ClearSetFiles();
         GameFileTree tree = FileBoundary.OpenOrRaise(ExpandFileName(fileName), profile: profile);
         GamePack.Clear();
         // The name is read through the Delphi path routines, so it keeps the Delphi form

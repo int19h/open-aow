@@ -129,10 +129,70 @@ public sealed class MobileImportTests : IDisposable
     public void AFailureWithNoFileAsksForTheGameAgain()
     {
         string player = Path.Combine(_root, "user");
+        IOException disk = new("The disk is full.");
         Assert.True(GameDataImporter.IsGameDataFailure(new ConversionException(new FormatDiagnostic(Codes.Corrupt, Message: "refused")), playerFolder: player));
-        Assert.True(GameDataImporter.IsGameDataFailure(new IOException("The disk is full."), playerFolder: player));
+        Assert.True(GameDataImporter.IsGameDataFailure(disk, playerFolder: player));
         Assert.True(GameDataImporter.IsGameDataFailure(new InvalidDataException("Invalid MLD header"), playerFolder: player));
         Assert.False(GameDataImporter.IsGameDataFailure(new OutOfMemoryException(), playerFolder: player));
+        string text = ImportScreenText.FailedStartMessage(disk, playerFolder: player);
+        Assert.Contains("The game did not start.", text, comparisonType: StringComparison.Ordinal);
+        Assert.Contains("The disk is full.", text, comparisonType: StringComparison.Ordinal);
+        Assert.Contains("The game files can be added again at the next start if they are the cause.", text, comparisonType: StringComparison.Ordinal);
+        Assert.DoesNotContain("cannot be read", text, comparisonType: StringComparison.Ordinal);
+        Assert.Equal(MobileStart.ImportDamaged, GameDataImporter.Next(Game, playerFolder: player, failure: disk));
+        Assert.True(File.Exists(Game + ".reimport"));
+    }
+
+    [Fact]
+    public void ANamedGameFileAndARecordedFileBlameTheGameFiles()
+    {
+        string player = Path.Combine(_root, "user");
+        string release = Path.Combine(Game, "Release", "Release.hss");
+        GameReadFailures.Clear();
+        try
+        {
+            Assert.Equal(ImportScreenText.FailedStartMessage(), ImportScreenText.FailedStartMessage(FileError(release, layer: "root"), playerFolder: player));
+            GameReadFailures.Note(@"Release\Ability.pfs", reason: "cut");
+            Assert.Equal(ImportScreenText.FailedStartMessage(), ImportScreenText.FailedStartMessage(new IOException("The disk is full."), playerFolder: player));
+            Assert.Contains("Ability.pfs", ImportScreenText.DamagedFiles(), comparisonType: StringComparison.OrdinalIgnoreCase);
+            string? desktop = ImportScreenText.DesktopDamagedFiles();
+            Assert.NotNull(desktop);
+            Assert.Contains("Ability.pfs", desktop, comparisonType: StringComparison.OrdinalIgnoreCase);
+            Assert.Equal(ImportScreenText.FailedStartMessage(), ImportScreenText.DamagedStart(Game));
+            Assert.True(File.Exists(Game + ".reimport"));
+        }
+        finally
+        {
+            GameReadFailures.Clear();
+            Assert.Null(ImportScreenText.DesktopDamagedFiles());
+        }
+    }
+
+    [Fact]
+    public void AMessageLeavesOutTheUnpackParagraph()
+    {
+        Assert.Contains("unpacks the file", ImportScreenText.ExplanationFor(MobileStart.Import), comparisonType: StringComparison.Ordinal);
+        Assert.DoesNotContain("unpacks the file", ImportScreenText.ExplanationFor(MobileStart.ImportAfterDamage), comparisonType: StringComparison.Ordinal);
+        Assert.DoesNotContain("unpacks the file", ImportScreenText.ExplanationFor(MobileStart.ImportIncomplete), comparisonType: StringComparison.Ordinal);
+        Assert.Contains("Choose one of these", ImportScreenText.ExplanationFor(MobileStart.ImportAfterDamage), comparisonType: StringComparison.Ordinal);
+        Assert.Contains("Choose one of these", ImportScreenText.ExplanationFor(MobileStart.ImportIncomplete), comparisonType: StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void AMissingFolderLogsThatThereAreNoGameFilesYet()
+    {
+        WarningLogger logs = new();
+        using IDisposable scope = logs.Isolate();
+        Assert.False(GameDataImporter.CanStart(Path.Combine(_root, "absent")));
+        Assert.Null(GameDataImporter.LastRefusal);
+        Assert.Contains(logs.Texts, text => text.Contains("No game files yet", comparisonType: StringComparison.Ordinal));
+        Assert.DoesNotContain(logs.Texts, text => text.Contains("Missing:", comparisonType: StringComparison.Ordinal));
+        logs.Texts.Clear();
+        _ = Directory.CreateDirectory(Game);
+        Assert.False(GameDataImporter.CanStart(Game));
+        Assert.Equal(ImportScreenText.Incomplete, GameDataImporter.LastRefusal);
+        Assert.Contains(logs.Texts, text => text.Contains("Missing:", comparisonType: StringComparison.Ordinal));
+        Assert.DoesNotContain(logs.Texts, text => text.Contains("No game files yet", comparisonType: StringComparison.Ordinal));
     }
 
     [Fact]

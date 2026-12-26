@@ -1,4 +1,5 @@
 using Aow.Platform;
+using Aow.Platform.Import;
 using Aow.Platform.Logging;
 using Aow.Rtl;
 using Aow.Rtl.Host;
@@ -107,7 +108,22 @@ internal static class Program
             using SdlHost host = SdlHost.ForPlayer(root, userDirectory: single ?? Value(arguments, name: "--user-data"), scale, fullscreen: fullscreen, vsync: arguments.Contains("--no-vsync") ? false : null, loggerFactory: loggerFactory, displayModeForced: fullscreen is not null, minimumImage: (requestedSize.MinimumWidth, requestedSize.MinimumHeight));
             RtlHost.InstallHost(host);
             using MainForm form = MainForm.Create(host.Display, argument: arguments.FirstOrDefault(MainForm.IsSaveName) ?? "", mute: arguments.Contains("--mute"), audioOutput: true, playIntro: true);
-            form.Run(frames);
+            // Create presents the first frame. A game file that did not read is one message, then the title.
+            if (ImportScreenText.DesktopDamagedFiles() is { } damaged)
+            {
+                LegacyApplication.ShowMessage(damaged);
+            }
+
+            try
+            {
+                form.Run(frames);
+            }
+            catch (Exception error)
+            {
+                HostLog.HostError(loggerFactory.CreateLogger("OpenAoW"), error: error, location: "Program.Main");
+                return 1;
+            }
+
             Console.WriteLine($"Title scene: presented {form.Display.PresentedFrames} frames, mute={arguments.Contains("--mute")}");
             return 0;
         }

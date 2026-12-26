@@ -1,6 +1,7 @@
 using System.Reflection;
 using Aow.Engine;
 using Aow.Engine.Nodes;
+using Aow.Formats;
 using Aow.Game.Audio;
 using Aow.Game.Draw.Images;
 using Aow.Game.World;
@@ -320,13 +321,29 @@ public sealed class ControlStyleConstructionTests
     [InlineData(true)]
     public void FlagLoadFailureRestoresTheLinkCountAndOwner(bool throughMeta)
     {
+        GameReadFailures.Clear();
         using FlagFixture fixture = new(loaded: false);
         Assert.Equal(0, fixture.Entry.RefCount);
-        IOException error = Assert.Throws<IOException>(() => CreateFlag(fixture.Owner, throughMeta));
-        Assert.Equal("Error loading: 9.3b-2-missing/FLAGS.ILB", error.Message);
-        Assert.Equal(0, fixture.Entry.RefCount);
-        Assert.Empty(fixture.Owner.Members);
-        Assert.NotNull(fixture.Entry.ImageLibrary);
+        List<string> shown = [];
+        Action<string> previous = LegacyApplication.MessageHandler;
+        LegacyApplication.MessageHandler = shown.Add;
+        try
+        {
+            FlagControl control = CreateFlag(fixture.Owner, throughMeta);
+            Assert.Empty(shown);
+            Assert.Contains("FLAGS.ILB", GameReadFailures.Text, comparisonType: StringComparison.OrdinalIgnoreCase);
+            Assert.Equal(1, fixture.Entry.RefCount);
+            Assert.Same(control, Assert.Single(fixture.Owner.Members));
+            Assert.NotNull(fixture.Entry.ImageLibrary);
+            control.Dispose();
+            Assert.Equal(0, fixture.Entry.RefCount);
+            Assert.Empty(fixture.Owner.Members);
+        }
+        finally
+        {
+            LegacyApplication.MessageHandler = previous;
+            GameReadFailures.Clear();
+        }
     }
 
     [Theory]
@@ -339,7 +356,7 @@ public sealed class ControlStyleConstructionTests
         _ = Directory.CreateDirectory(directory);
         try
         {
-            // The version-4 index is truncated, so ReadBuffer fails before any image-class lookup.
+            // The header names a length past the file, so the length check fails before any image-class lookup.
             ImageLibraryHeader header = new() { Id = "ILB", Version = 4, HeaderSize = 24, IndexEnd = 28, Size = 28 };
             string path = Path.Combine(directory, "FLAGS.ILB");
             File.WriteAllBytes(path, bytes: Bytes.Of(ref header, count: 24).ToArray());
@@ -352,12 +369,27 @@ public sealed class ControlStyleConstructionTests
                 }
 
                 fixture.Files.OpenedPaths.Clear();
-                IOException error = Assert.Throws<IOException>(() => FlagControl.Create(fixture.Owner));
-                Assert.Contains("Error loading:", error.Message, comparisonType: StringComparison.Ordinal);
-                Assert.Equal(path.ToUpperInvariant(), Assert.Single(fixture.Files.OpenedPaths).ToUpperInvariant());
-                Assert.Contains(fixture.Files.EnumeratedDirectories, entry => entry.Equals(directory, comparisonType: StringComparison.OrdinalIgnoreCase));
-                Assert.Equal(0, fixture.Entry.RefCount);
-                Assert.Empty(fixture.Owner.Members);
+                GameReadFailures.Clear();
+                List<string> shown = [];
+                Action<string> previous = LegacyApplication.MessageHandler;
+                LegacyApplication.MessageHandler = shown.Add;
+                try
+                {
+                    FlagControl control = FlagControl.Create(fixture.Owner);
+                    Assert.Empty(shown);
+                    Assert.Contains("FLAGS.ILB", GameReadFailures.Text, comparisonType: StringComparison.OrdinalIgnoreCase);
+                    Assert.Equal(path.ToUpperInvariant(), Assert.Single(fixture.Files.OpenedPaths).ToUpperInvariant());
+                    Assert.Contains(fixture.Files.EnumeratedDirectories, entry => entry.Equals(directory, comparisonType: StringComparison.OrdinalIgnoreCase));
+                    Assert.Equal(1, fixture.Entry.RefCount);
+                    control.Dispose();
+                    Assert.Equal(0, fixture.Entry.RefCount);
+                    Assert.Empty(fixture.Owner.Members);
+                }
+                finally
+                {
+                    LegacyApplication.MessageHandler = previous;
+                    GameReadFailures.Clear();
+                }
             }
         }
         finally

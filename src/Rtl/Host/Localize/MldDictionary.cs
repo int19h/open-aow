@@ -1,6 +1,7 @@
 using System.Buffers.Binary;
 using System.Collections.ObjectModel;
 using System.Text;
+using Aow.Formats;
 
 namespace Aow.Rtl.Localize;
 
@@ -56,9 +57,17 @@ public sealed class MldDictionary
             return;
         }
 
-        using Stream stream = RtlHost.Files.Open(path, mode: FileOpenMode.Read);
-        Read(stream);
-        _fileName = path;
+        try
+        {
+            using Stream stream = RtlHost.Files.Open(path, mode: FileOpenMode.Read);
+            Read(stream);
+            _fileName = path;
+        }
+        catch (Exception error) when (error is not OutOfMemoryException)
+        {
+            GameReadFailures.NoteGameFile(path, reason: error.Message);
+            throw;
+        }
     }
 
     public void Read(Stream stream)

@@ -261,97 +261,83 @@ public sealed partial class FileDialogWindow(UIContext ui) : UIModule(ui)
     private static string FileErrorText(string fileName, FileLogRecord? previousFailure)
     {
         FileLogRecord? failure = FileBoundary.LastFailure;
-        if (!ReferenceEquals(failure, objB: previousFailure) && failure is not null)
-        {
-            (string text, bool namesTheFile) = ShownRecordText(fileName, record: failure);
-            return namesTheFile ? text : $"{RtlHost.Files.HostPath(fileName)}\n{text}";
-        }
-
-        return $"{RtlHost.Files.HostPath(fileName)}\nThe open did not read the file.";
+        return !ReferenceEquals(failure, objB: previousFailure) && failure is not null
+            ? ShownRecordText(fileName, record: failure)
+            : PlayerFileText("The open did not read the file.", fileName: fileName);
     }
 
     private static string DropNotice(string name, FileLogRecord failure)
+        => DroppedObjectReport.DroppedObjectText + "\n" + ShownRecordText(name, record: failure);
+
+    // The player reads the sentence, then the save name. The log keeps the path and the code.
+    private static string ShownRecordText(string fileName, FileLogRecord record)
     {
-        string notice = DroppedObjectReport.DroppedObjectText;
-        (string text, bool namesTheFile) = ShownRecordText(name, record: failure);
-        return namesTheFile ? $"{notice}\n{text}" : $"{RtlHost.Files.HostPath(name)}\n{notice}\n{text}";
+        HostLog.Error(RtlHost.Logger, text: record.ToString());
+        FormatDiagnostic? diagnostic = record.Report.Error;
+        string named = record.Path;
+        if (fileName.Length > 0)
+        {
+            named = fileName;
+        }
+
+        if (diagnostic?.File is { Length: > 0 } failed)
+        {
+            named = failed;
+        }
+
+        string sentence = diagnostic?.PlayerSentence() is { Length: > 0 } text ? text : "The open did not read the file.";
+        return PlayerFileText(sentence, fileName: named);
     }
 
-    // The record names the file by its game path. The text the player reads names the host path
-    // where the file really is (platform.md section 9). The second item says whether the text names
-    // the file at all.
-    private static (string, bool NamesTheFile) ShownRecordText(string fileName, FileLogRecord record)
+    private static string PlayerFileText(string sentence, string fileName)
     {
-        string text = record.ToString();
-        if (fileName.Length == 0)
-        {
-            return (text, false);
-        }
+        string name = BareFileName(fileName);
+        return name.Length == 0 ? sentence : sentence + "\n" + name;
+    }
 
-        string expanded;
-        try
-        {
-            expanded = RtlHost.Files.ExpandPath(fileName);
-        }
-        catch (Exception error) when (error is ArgumentException or UnauthorizedAccessException or NotSupportedException or PathTooLongException)
-        {
-            expanded = fileName;
-        }
-
-        // Pos is one-based, and the upper-case forms keep the lengths of the cp1252 text.
-        int position = Pos(AnsiUpperCase(expanded), haystack: AnsiUpperCase(text));
-        if (position > 0)
-        {
-            string shown = RtlHost.Files.HostPath(fileName);
-            return ($"{text[..(position - 1)]}{shown}{text[(position - 1 + expanded.Length)..]}", true);
-        }
-
-        return (text, Pos(AnsiUpperCase(fileName), haystack: AnsiUpperCase(text)) > 0);
+    private static string BareFileName(string path)
+    {
+        int slash = path.LastIndexOfAny(['\\', '/']);
+        return slash < 0 ? path : path[(slash + 1)..];
     }
 
     // The stat cells sit in a 310 by 60 strip. A refusal hides those cells and draws the error
-    // as full-width rows in the same strip: the file name fitted with an ellipsis, then the
-    // stable code and the location wrapped by words, then the message wrapped by words. A word
+    // as full-width rows in the same strip. The sentence comes first, then the save name. A word
     // wider than the strip is fitted with an ellipsis. The last row ends with an ellipsis when
     // more words remain. A good preview puts the cells back. The modal on Open keeps the full text.
     private void ShowPreviewError(string fileName, FileLogRecord? previousFailure)
     {
         FileLogRecord? failure = FileBoundary.LastFailure;
-        string codeLine = "";
         string message = "The open did not read the file.";
         if (!ReferenceEquals(failure, objB: previousFailure) && failure is not null && failure.Report.Error is FormatDiagnostic diagnostic)
         {
-            codeLine = LocationLine(diagnostic);
-            message = diagnostic.Message;
+            HostLog.Error(RtlHost.Logger, text: diagnostic.ToString());
+            message = diagnostic.PlayerSentence() is { Length: > 0 } text ? text : message;
+            if (diagnostic.File is { Length: > 0 } failed)
+            {
+                fileName = failed;
+            }
         }
 
-        ShowInline(ExtractFileName(fileName), codeLine: codeLine, message: message, scenario: Mode == 2);
+        ShowInline(message, fileName: ExtractFileName(fileName), scenario: Mode == 2);
     }
 
     private void ShowDroppedPreview(string fileName, DroppedObject dropped)
     {
-        string location = dropped.Error is ConversionException conversion
-            ? LocationLine(conversion.Diagnostic)
-            : dropped.Path is { Length: > 0 } path ? $"{dropped.ClassName} {path}" : dropped.ClassName;
-        if (dropped.ClassName.Length > 0 && Pos(dropped.ClassName, haystack: location) == 0)
+        string message = dropped.Error is ConversionException conversion
+            ? conversion.Diagnostic.PlayerSentence()
+            : dropped.Message.Length > 0 ? dropped.Message : DroppedObjectReport.DroppedObjectText;
+        if (dropped.ClassName.Length > 0 && Pos(dropped.ClassName, haystack: message) == 0)
         {
-            location = location.Length == 0 ? dropped.ClassName : $"{dropped.ClassName} {location}";
+            message = message.Length == 0 ? dropped.ClassName : $"{dropped.ClassName}: {message}";
         }
 
-        string message = dropped.Message.Length > 0 ? dropped.Message : DroppedObjectReport.DroppedObjectText;
-        ShowInline(ExtractFileName(fileName), codeLine: location, message: message, scenario: Mode == 2);
-    }
+        if (dropped.Error is ConversionException logged)
+        {
+            HostLog.Error(RtlHost.Logger, text: logged.Diagnostic.ToString());
+        }
 
-    private static string LocationLine(FormatDiagnostic diagnostic)
-    {
-        string location = diagnostic.Path is { Length: > 0 } path
-            ? path
-            : diagnostic.Span.IsKnown
-                ? string.Create(CultureInfo.InvariantCulture, handler: $"{diagnostic.Span.Line}:{diagnostic.Span.Column}")
-                : diagnostic.Offset is long offset
-                    ? string.Create(CultureInfo.InvariantCulture, handler: $"0x{offset:x}")
-                    : "";
-        return location.Length == 0 ? diagnostic.Code : $"{diagnostic.Code} {location}";
+        ShowInline(message, fileName: ExtractFileName(fileName), scenario: Mode == 2);
     }
 
     private const int InlineStripWidth = 310;
@@ -362,7 +348,7 @@ public sealed partial class FileDialogWindow(UIContext ui) : UIModule(ui)
     // cells used, so the name the player is opening stays visible.
     private const int InlineEditBand = 16;
 
-    private void ShowInline(string fileName, string codeLine, string message, bool scenario)
+    private void ShowInline(string message, string fileName, bool scenario)
     {
         ShowStatCells(scenario, visible: false);
         // A dialog without its layout has no stat label, no strip and no font.
@@ -373,7 +359,7 @@ public sealed partial class FileDialogWindow(UIContext ui) : UIModule(ui)
         int height = strip is not null && strip.WinHeight > top ? strip.WinHeight - top : InlineStripHeight - top;
         int limit = Math.Max(1, width - 4);
         ImageLibraryFont? font = source?.FontOrNull;
-        string[] lines = WrapInline(fileName, codeLine: codeLine, message: message, font: font, width: limit, height: height);
+        string[] lines = WrapInline(message, fileName: fileName, font: font, width: limit, height: height);
         List<Label> rows = EnsureRows(scenario, count: lines.Length, source: source, strip: strip, width: width);
         int rowHeight = RowHeight(font);
         for (int i = 0; i < rows.Count; i++)
@@ -511,18 +497,17 @@ public sealed partial class FileDialogWindow(UIContext ui) : UIModule(ui)
         return rows;
     }
 
-    private static string[] WrapInline(string fileName, string codeLine, string message, ImageLibraryFont? font, int width, int height)
+    private static string[] WrapInline(string message, string fileName, ImageLibraryFont? font, int width, int height)
     {
         int rowHeight = RowHeight(font);
         int maxRows = Math.Max(1, height / rowHeight);
         List<string> lines = [];
-        if (fileName.Length > 0)
+        AppendWrapped(lines, text: message, font: font, width: width, maxRows: maxRows);
+        if (fileName.Length > 0 && lines.Count < maxRows)
         {
             lines.Add(FitWidth(font, width: width, text: fileName, ellipsis: true));
         }
 
-        AppendWrapped(lines, text: codeLine, font: font, width: width, maxRows: maxRows);
-        AppendWrapped(lines, text: message, font: font, width: width, maxRows: maxRows);
         return [.. lines];
     }
 

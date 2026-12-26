@@ -106,7 +106,9 @@ public sealed class ItemLibraryManager : EngineObject
             }
             catch (GameFileErrorException error)
             {
-                GetEngine().DeferUserMessage($"The item list {listed} was not loaded: {error.Message}");
+                HostLog.Error(RtlHost.Logger, text: error.Record.ToString());
+                string sentence = error.Record.Report.Error?.PlayerSentence() is { Length: > 0 } text ? text : "The list was not read.";
+                GetEngine().DeferUserMessage($"The item list {listed} was not loaded: {sentence}");
                 itemLibrary.Dispose();
             }
             catch

@@ -393,6 +393,10 @@ dotnet_diagnostic.IDE0130.severity = none
 [src/Rtl/Host/{ConsoleOutput,Installation}.cs]
 dotnet_diagnostic.IDE0130.severity = none
 
+# The recorder stays in the Aow.Formats namespace. It lives in Rtl so a dictionary can call it.
+[src/Rtl/Host/GameReadFailures.cs]
+dotnet_diagnostic.IDE0130.severity = none
+
 [src/Rtl.Tests/Delphi/*.cs]
 dotnet_diagnostic.IDE0130.severity = none
 

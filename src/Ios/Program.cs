@@ -74,15 +74,31 @@ internal static unsafe class Program
             using SdlHost host = SdlHost.ForPlayer(gameRoot, userDirectory: playerDirectory, settingsDirectory: settingsDirectory, scale: scale, fullscreen: false, loggerFactory: loggerFactory, displayModeForced: true, playerSeesFiles: false, minimumImage: (734, 372));
             RtlHost.InstallHost(host);
             using MainForm form = MainForm.Create(host.Display, argument: "", mute: false, audioOutput: true);
-            form.Run();
-            return 0;
+            // Create presents the first frame. A game file that did not read stops here, before the loop.
+            if (ImportScreenText.DamagedStart(gameRoot) is { } damaged)
+            {
+                _ = SDL_ShowSimpleMessageBox(SDL.SDL_MessageBoxFlags.SDL_MESSAGEBOX_ERROR, title: "OpenAoW", message: damaged, window: null);
+                return 1;
+            }
+
+            try
+            {
+                form.Run();
+                return 0;
+            }
+            catch (Exception error)
+            {
+                HostLog.HostError(logger, error: error, location: "Ios.RunGame");
+                _ = SDL_ShowSimpleMessageBox(SDL.SDL_MessageBoxFlags.SDL_MESSAGEBOX_ERROR, title: "OpenAoW", message: $"OpenAoW stopped.\n\n{error.Message}", window: null);
+                return 1;
+            }
         }
         catch (Exception error)
         {
             HostLog.HostError(logger, error: error, location: "Ios.RunGame");
             if (GameDataImporter.Next(gameRoot, playerFolder: playerDirectory, failure: error) == MobileStart.ImportDamaged)
             {
-                _ = SDL_ShowSimpleMessageBox(SDL.SDL_MessageBoxFlags.SDL_MESSAGEBOX_ERROR, title: "OpenAoW", message: ImportScreenText.FailedStartMessage(), window: null);
+                _ = SDL_ShowSimpleMessageBox(SDL.SDL_MessageBoxFlags.SDL_MESSAGEBOX_ERROR, title: "OpenAoW", message: ImportScreenText.FailedStartMessage(error, playerFolder: playerDirectory), window: null);
                 return 1;
             }
 

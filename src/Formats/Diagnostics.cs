@@ -70,6 +70,35 @@ public sealed record FormatDiagnostic(string Code, string Message)
 
         return text.ToString();
     }
+
+    /// <summary>
+    /// The sentence a player reads. A stored file path is left out of it. The log keeps that path and the code.
+    /// </summary>
+    public string PlayerSentence()
+    {
+        if (File is not { Length: > 0 } file)
+        {
+            return Message;
+        }
+
+        string sentence = RemovePath(Message, path: file);
+        string slashed = file.Replace('\\', '/');
+        if (!string.Equals(slashed, file, comparisonType: StringComparison.Ordinal))
+        {
+            sentence = RemovePath(sentence, path: slashed);
+        }
+
+        string backslashed = file.Replace('/', '\\');
+        if (!string.Equals(backslashed, file, comparisonType: StringComparison.Ordinal))
+        {
+            sentence = RemovePath(sentence, path: backslashed);
+        }
+
+        return sentence.Trim().TrimEnd(':').Trim();
+    }
+
+    private static string RemovePath(string sentence, string path)
+        => path.Length == 0 ? sentence : sentence.Replace(path, newValue: "", comparisonType: StringComparison.OrdinalIgnoreCase);
 }
 
 /// <summary>The stable diagnostic codes.</summary>
