@@ -88,12 +88,17 @@ public sealed class OwnAbilitiesRule : InvariantRule
 
         foreach (ItemLibrary library in ItemLibrariesOf(pack))
         {
+            // Two libraries share one id space. A player library key carries the library name.
+            // A system library key stays the id alone.
+            string kind = ReferenceEquals(library, pack.ItemLibraries.SystemLibrary)
+                ? "library-item"
+                : $"library-item:{library.Name}";
             ItemCollection libraryItems = library.Items;
             for (int i = 0; i < libraryItems.Count; i++)
             {
                 if (libraryItems[i] is Item { IsDisposed: false } item)
                 {
-                    yield return ("library-item", item.LibraryId, item, item);
+                    yield return (kind, item.LibraryId, item, item);
                 }
             }
         }
@@ -149,12 +154,17 @@ public sealed class OwnAbilitiesRule : InvariantRule
 
         foreach (HeroLibrary library in HeroLibrariesOf(pack))
         {
+            // Two libraries share one id space. A player library key carries the library name.
+            // A system library key stays the id alone.
+            string kind = ReferenceEquals(library, pack.HeroLibraries.SystemLibrary)
+                ? "library-hero"
+                : $"library-hero:{library.LibraryName}";
             HeroCollection libraryHeroes = library.Heroes;
             for (int i = 0; i < libraryHeroes.Count; i++)
             {
                 if (libraryHeroes[i] is Hero hero)
                 {
-                    yield return ("library-hero", hero.LibraryId, hero);
+                    yield return (kind, hero.LibraryId, hero);
                 }
             }
         }

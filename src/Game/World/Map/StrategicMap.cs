@@ -917,9 +917,11 @@ public sealed partial class StrategicMap : GameMap, IPlayerListObserver
     // rested follow the same rule. The count of movers is not part of it. Otherwise the army
     // that the map shows stays. Each field is visited once (deviations.md sections 220 and 320).
     // An army that finds no free hex stays on the crowded hex, and the map writes one log line
-    // for that army.
-    private void SeparateArmies()
+    // for that army. After every field is separated, the pass forgets the stored move of each
+    // army it saw on a field. A player list is not required.
+    internal void SeparateArmies()
     {
+        List<Army> seen = [];
         for (int levelIndex = 0; levelIndex < MapContainer.LevelCount; levelIndex++)
         {
             MapLevel level = MapContainer.GetMapLevel(levelIndex);
@@ -927,18 +929,23 @@ public sealed partial class StrategicMap : GameMap, IPlayerListObserver
             {
                 for (int x = 0; x < level.Width; x++)
                 {
-                    SeparateCrowdedField(level.GetField(x, y));
+                    MapField field = level.GetField(x, y);
+                    foreach (ArmyHexSprite sprite in field.HexSpriteList.OfType<ArmyHexSprite>())
+                    {
+                        if (sprite.Owner == field)
+                        {
+                            seen.Add(sprite.Army);
+                        }
+                    }
+
+                    SeparateCrowdedField(field);
                 }
             }
         }
 
-        for (int playerIndex = 0; playerIndex < Players.Count; playerIndex++)
+        for (int i = 0; i < seen.Count; i++)
         {
-            ArmyCollection armies = Players.GetPlayers(playerIndex).Armies;
-            for (int armyIndex = 0; armyIndex < armies.Count; armyIndex++)
-            {
-                armies[armyIndex].ForgetStoredMove();
-            }
+            seen[i].ForgetStoredMove();
         }
     }
 

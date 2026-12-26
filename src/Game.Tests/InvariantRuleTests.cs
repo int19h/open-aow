@@ -486,6 +486,7 @@ public sealed class InvariantRuleTests
 
     // One owner of each kind outside of the unit registry has the foreign ability, and a registered one that is no violation.
     // The library kinds are the system item list, a player item list, the system hero list and a player hero list.
+    // The system entry and the player entry of each kind share one library id, and both reports come back.
     [Fact]
     public void TheOwnAbilitiesOfEveryKindOfOwnerAreChecked()
     {
@@ -500,9 +501,9 @@ public sealed class InvariantRuleTests
         int unitResourceIndex = pack.UnitResources.AddChild(unitResource);
         HeroResource heroResource = new(null) { Holder = EngineFixture.Engine };
         int heroResourceIndex = pack.HeroResources.AddChild(heroResource);
-        Item libraryItem = new(null) { Holder = EngineFixture.Engine };
+        Item libraryItem = new(null) { Holder = EngineFixture.Engine, LibraryId = 4 };
         _ = pack.ItemLibraries.SystemLibrary.AddChild(libraryItem);
-        Hero systemLibraryHero = new(null) { Holder = EngineFixture.Engine, HeroResource = heroResource, UnitId = 81 };
+        Hero systemLibraryHero = new(null) { Holder = EngineFixture.Engine, HeroResource = heroResource, UnitId = 81, LibraryId = 5 };
         _ = pack.HeroLibraries.SystemLibrary.AddChild(systemLibraryHero);
         using ItemLibrary playerItemLibrary = new(pack.ItemLibraries.Libraries) { Name = "PlayerRelics" };
         Item playerLibraryItem = new(null) { Holder = EngineFixture.Engine, LibraryId = 4 };
@@ -511,6 +512,8 @@ public sealed class InvariantRuleTests
         using HeroLibrary playerHeroLibrary = new(heroLibraries) { Holder = EngineFixture.Engine, LibraryName = "PlayerHeroes" };
         Hero playerLibraryHero = new(null) { Holder = EngineFixture.Engine, HeroResource = heroResource, UnitId = 82, LibraryId = 5 };
         playerLibraryHero.SetOwner(playerHeroLibrary);
+        Assert.Equal(libraryItem.LibraryId, playerLibraryItem.LibraryId);
+        Assert.Equal(systemLibraryHero.LibraryId, playerLibraryHero.LibraryId);
         Item dropped = new(null) { Holder = EngineFixture.Engine };
         world.Map.ItemControl.RegisterItem(dropped);
         Hero hero = new(null) { Holder = EngineFixture.Engine, HeroResource = heroResource, UnitId = 77 };
@@ -541,7 +544,7 @@ public sealed class InvariantRuleTests
         [
             $"unit-resource-none{unitResourceIndex}", $"unit-resource-silver{unitResourceIndex}", $"unit-resource-gold{unitResourceIndex}",
             $"hero-resource{heroResourceIndex}", $"library-item{libraryItem.LibraryId}", $"library-hero{systemLibraryHero.LibraryId}",
-            $"library-item{playerLibraryItem.LibraryId}", $"library-hero{playerLibraryHero.LibraryId}",
+            $"library-item:{playerItemLibrary.Name}{playerLibraryItem.LibraryId}", $"library-hero:{playerHeroLibrary.LibraryName}{playerLibraryHero.LibraryId}",
             $"i{dropped.ItemId}", "h77", "leader-setup1", "leader-setup1:worn2", "leader-setup1:bag3",
         ];
         Assert.Equal(
