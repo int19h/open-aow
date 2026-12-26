@@ -10,7 +10,7 @@ namespace Aow.Game.Units;
 
 /// <summary>
 /// Unit resource indexes with a stored default (Delphi <c>TUnitIndexList</c>, UnitRes.PAS). A slot
-/// past the end reads as <see cref="Default"/>, and a write past the end fills the gap with it. The
+/// past the end reads as <see cref="Default"/>. The
 /// constructor's default is -1, the empty slot. A load keeps a stored default that differs.
 /// </summary>
 public sealed class UnitIndexList
@@ -18,7 +18,7 @@ public sealed class UnitIndexList
     /// <summary>The stored indexes, in stored order.</summary>
     public List<int> Items { get; } = [];
 
-    /// <summary>The value of a slot past the end and of the gap a growing write fills.</summary>
+    /// <summary>The value of a slot past the end.</summary>
     public int Default { get; set; } = -1;
 
     public int Count => Items.Count;
