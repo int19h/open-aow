@@ -21,7 +21,7 @@ namespace Aow.Game.Magic.Abilities;
 
 // name, ID, description, cost, Sfx library, image sequences, selection types. Procedure
 // return-ABI adapters preserve unmarked overrides in other packages
-public class Ability(AbilityId abilityId, CustomNode? owner) : EngineObject(owner), IStableOrdered<CatalogKey>
+public class Ability(AbilityId abilityId, CustomNode? owner) : EngineObject(owner), IStableOrdered<CatalogKey>, IStableOrdered<CatalogPosition>
 {
     // Ability.PAS:1238
     public Ability(CustomNode? owner, EngineObject holder, AbilityId abilityId) : this(abilityId, owner)
@@ -49,6 +49,11 @@ public class Ability(AbilityId abilityId, CustomNode? owner) : EngineObject(owne
             return new(CatalogKey.BaseModId, Name: name);
         }
     }
+
+    /// <summary>The place in the catalog walk. It is the slot of the ability in <see cref="AbilityControl.Abilities"/>.</summary>
+    public CatalogPosition CatalogPosition => new(AbilityId.Value);
+
+    CatalogPosition IStableOrdered<CatalogPosition>.StableKey => CatalogPosition;
 
     /// <summary>Equal when the catalog names match.</summary>
     public override bool Equals(object? obj) => obj is Ability other && StableKey.Equals(other.StableKey);
