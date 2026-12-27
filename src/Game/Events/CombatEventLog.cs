@@ -23,11 +23,10 @@ public partial class CombatEventLog(CustomNode? owner, EngineObject holder) : Ev
     // Combat2.pas:413
     public new const int ClassId = 131_810;
 
-    // SetCombatLogbook files it when the log is created, and a stored log loads its own. Before that and
-    // after Dispose it is null, and a reader that asks for that state reads the nullable twin.
+    // SetCombatLogbook files it when the log is created, and a stored log loads its own. Before
+    // that it is null.
     [AllowNull]
     public CombatLogbook Logbook { get; private set; }
-    public CombatLogbook? LogbookOrNull => Logbook;
 
     // Combat2.pas:428
     public override void PersistFields(IPersister persister)

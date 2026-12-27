@@ -371,8 +371,6 @@ public sealed class NetworkTroopHoldTests
 
             Assert.Equal(ExecuteResult.Done, result);
 
-            // Release the old move before driving Choose callback to prove request and recreated move stay valid (item 4).
-
             if (resolveMode == GameSettings.CombatResolveMode.Choose)
             {
                 Assert.NotNull(capturedRequest);

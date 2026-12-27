@@ -152,9 +152,8 @@ public sealed partial class CampaignJoinDialog(UIContext ui) : UIModule(ui)
 
     // AoWCampaignJoin.pas:91. The button hands this dialog's leader to the settings and takes a
     // fresh leader, the same construction as CampaignJoinDialogCreate. WorldMap.Campaign returns
-    // UI.Engine.Campaign, so this is the settings object the button uses. The original holds that
-    // one leader from the dialog create (AoWCampaignJoin.pas:59) and again from the settings AddRef
-    // (Diplomacy.pas:1801). Each settings release drops one hold and leaves the dialog's hold.
+    // UI.Engine.Campaign, so this is the settings object the button uses. The original shares
+    // one leader between the dialog (AoWCampaignJoin.pas:59) and the settings (Diplomacy.pas:1801).
     // The port ends a leader at its one owner, so the dialog keeps a new leader for the next join.
     public void DefaultBtnClick()
     {

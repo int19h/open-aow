@@ -6787,7 +6787,7 @@ public sealed class FiveSiteTroopDisposalTests
             _ = army.AddChild(troop);
             troop.SetOwnerWithoutNotify(army);
             army.Status = previous;
-            // The army owns the troop. Release does not end it.
+            // The army owns the troop and ends it.
             troop.UnitStatus |= UnitStatuses.Registered | UnitStatuses.Activated;
             Map.UnitControl.UnitTable.Add(troop.UnitId, value: troop);
             Map.UnitControl.Units.Add(troop);

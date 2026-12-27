@@ -19,11 +19,14 @@ public partial class UnitSpellCaster : SpellCaster
     public bool AllowMultipleTargets { get; set; }
     public int ValidSelection { get; set; }
 
+    public bool IsDisposed { get; private set; }
+
     // Spells.PAS:864
     // The input that takes the caster disposes it, or the window that it opens does. That gives back the
     // holds of TargetUnits on its troops.
     public override void Dispose()
     {
+        IsDisposed = true;
         TargetUnits.Dispose();
         base.Dispose();
     }
@@ -72,7 +75,7 @@ public partial class UnitSpellCaster : SpellCaster
             Troop? source = GetEngine().StrategicMap.UnitControl.FindUnit(CasterSourceId);
             if (source is not null)
             {
-                UnitUserList targets = new(null)
+                using UnitUserList targets = new(null)
                 {
                     Holder = CreationHolder()
                 };
@@ -85,7 +88,6 @@ public partial class UnitSpellCaster : SpellCaster
                 }
 
                 result = GetEngine().GamePack.SpellControl.GetSpell<UnitSpell>(CasterSpellId).CastSpell(source, targets);
-                targets.Dispose();
             }
             else
             {

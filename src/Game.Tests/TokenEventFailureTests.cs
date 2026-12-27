@@ -130,6 +130,10 @@ public sealed class TokenEventFailureTests
         executor.Dispose();
         Assert.Equal(1, executedToken.EndCount);
         Assert.Equal(1, waitingToken.EndCount);
+        Assert.True(executedToken.IsDisposed);
+        Assert.True(waitingToken.IsDisposed);
+        Assert.True(executor.IsDisposed);
+        _ = Assert.Throws<ObjectDisposedException>(() => executor.AddSystemEvent(new TwoRunToken()));
     }
 
     [Fact]
@@ -318,7 +322,7 @@ public sealed class TokenEventFailureTests
     }
 
     // The strike is executed and the combat logbook takes it. GetEnabled then throws.
-    // One logbook reference remains, so the logged action is still live.
+    // The logged action stays in the logbook.
     [Fact]
     public void AnExecutedMeleeStrikeStaysInTheLogbookWhenALaterCallThrows()
     {

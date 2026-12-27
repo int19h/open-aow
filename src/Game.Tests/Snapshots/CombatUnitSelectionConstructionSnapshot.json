@@ -70,6 +70,7 @@
               0,
               0
             ],
+            "MoveControlSettings.IsDisposed": false,
             "MoveControlSettings.Mode": 0,
             "MoveControlSettings.MovePointTable": [
               [
@@ -438,6 +439,7 @@
           "CombatUnitSelectionControl._targetX": 0,
           "CombatUnitSelectionControl._targetY": 0,
           "MoveSelector.CurrentMove": -1,
+          "MoveSelector.IsDisposed": false,
           "MoveSelector.Map": null,
           "MoveSelector.MoveControlSettings": "$ref:$.CombatUnitSelectionControl._combatMoveSettings",
           "MoveSelector.MoveSettingsList": {

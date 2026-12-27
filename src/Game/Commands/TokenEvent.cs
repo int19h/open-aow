@@ -42,6 +42,14 @@ public class TokenEvent(CustomNode? owner) : EngineObject(owner), IOwned<TokenEv
 
     public int TokenCounter { get; set; } = -1;
 
+    public bool IsDisposed { get; private set; }
+
+    public override void Dispose()
+    {
+        IsDisposed = true;
+        base.Dispose();
+    }
+
     private const short ClassIdTokenEvent = 1_361;
 
 }

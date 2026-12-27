@@ -93,8 +93,23 @@ public sealed partial class UnitSelectionDialog(UIContext ui) : UIModule(ui)
         SelectionInfoLabel.Text = "";
     }
 
-    // AoWUnitSelDlg.pas:186
+    // An open that throws leaves no window and no activation behind.
     public void Execute(UnitSelectionActivation request)
+    {
+        try
+        {
+            Open(request);
+        }
+        catch
+        {
+            ClearEvent();
+            Window.Visible = false;
+            throw;
+        }
+    }
+
+    // AoWUnitSelDlg.pas:186
+    private void Open(UnitSelectionActivation request)
     {
         ResetSelection();
         _activation = request;

@@ -718,7 +718,7 @@
                 }
               },
               "AIMoveTargetSelector._control": null,
-              "AIMoveTargetSelector._disposed": false,
+              "AIMoveTargetSelector.IsDisposed": false,
               "AIMoveTargetSelector._holdsTransporterPin": false,
               "AIMoveTargetSelector._settings": {
                 "$type": "Aow.Game.World.Movement.MoveControlSettings",
@@ -741,6 +741,7 @@
                   0,
                   0
                 ],
+                "MoveControlSettings.IsDisposed": false,
                 "MoveControlSettings.Mode": 0,
                 "MoveControlSettings.MovePointTable": [
                   [
@@ -1790,7 +1791,7 @@
                 }
               },
               "AIMoveTargetSelector._control": null,
-              "AIMoveTargetSelector._disposed": false,
+              "AIMoveTargetSelector.IsDisposed": false,
               "AIMoveTargetSelector._holdsTransporterPin": false,
               "AIMoveTargetSelector._settings": {
                 "$type": "Aow.Game.World.Movement.MoveControlSettings",
@@ -1813,6 +1814,7 @@
                   0,
                   0
                 ],
+                "MoveControlSettings.IsDisposed": false,
                 "MoveControlSettings.Mode": 0,
                 "MoveControlSettings.MovePointTable": [
                   [
@@ -2669,6 +2671,7 @@
                 0,
                 0
               ],
+              "MoveControlSettings.IsDisposed": false,
               "MoveControlSettings.Mode": 0,
               "MoveControlSettings.MovePointTable": [
                 [
@@ -3086,6 +3089,7 @@
                 0,
                 0
               ],
+              "MoveControlSettings.IsDisposed": false,
               "MoveControlSettings.Mode": 0,
               "MoveControlSettings.MovePointTable": [
                 [
@@ -31774,6 +31778,7 @@
               0,
               0
             ],
+            "MoveControlSettings.IsDisposed": false,
             "MoveControlSettings.Mode": 0,
             "MoveControlSettings.MovePointTable": [
               [
@@ -32179,6 +32184,7 @@
               0,
               0
             ],
+            "MoveControlSettings.IsDisposed": false,
             "MoveControlSettings.Mode": 0,
             "MoveControlSettings.MovePointTable": [
               [
@@ -32571,6 +32577,7 @@
                 0,
                 0
               ],
+              "MoveControlSettings.IsDisposed": false,
               "MoveControlSettings.Mode": 0,
               "MoveControlSettings.MovePointTable": [
                 [

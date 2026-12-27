@@ -49,8 +49,9 @@ public sealed class AIMoveTargetSelector : EngineObject
     public int MovePointsMin { get; set; }
 
     private bool _holdsTransporterPin;
-    private bool _disposed;
     private Troop? _transporter;
+
+    public bool IsDisposed { get; private set; }
 
     public UnitUserList Units { get; }
 
@@ -61,12 +62,12 @@ public sealed class AIMoveTargetSelector : EngineObject
     // A second call returns. The child lists null their storage on the first call, and a repeat Clear reads that null.
     public override void Dispose()
     {
-        if (_disposed)
+        if (IsDisposed)
         {
             return;
         }
 
-        _disposed = true;
+        IsDisposed = true;
         SetTransporter(null);
         _settings.Dispose();
         _targets.Dispose();

@@ -902,7 +902,22 @@ public sealed partial class MapEvents(UIContext ui) : UIModule(ui)
         }
     }
 
+    // An open that throws leaves no window and no caster behind.
     internal static void ShowUnitSpellCaster(CastUnitSpellDialog dialog, UnitSpellCaster caster)
+    {
+        try
+        {
+            OpenUnitSpellCaster(dialog, caster);
+        }
+        catch
+        {
+            dialog.ClearCaster();
+            dialog.Window.Visible = false;
+            throw;
+        }
+    }
+
+    private static void OpenUnitSpellCaster(CastUnitSpellDialog dialog, UnitSpellCaster caster)
     {
         dialog.ClearCaster();
         dialog.Caster = caster;

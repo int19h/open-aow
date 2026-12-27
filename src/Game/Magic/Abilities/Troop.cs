@@ -28,7 +28,7 @@ using static Aow.Rtl.IntegerObjects;
 
 namespace Aow.Game.Magic.Abilities;
 
-// FRefCount. FUnitID. FGroupID. FGroup: TAIGroup. FUnitStatus
+// FUnitID. FGroupID. FGroup: TAIGroup. FUnitStatus
 public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopOwner>, IMasteryWatcher
 {
     [SuppressMessage("Style", "IDE0290", Justification = "Hero.cs:746 and Hero.cs:759 read UnitId from CanActivate and Activate while an owner AddChild runs during the base constructor. Delphi sees 0, and FindId looks up that id. The constructor then stores -1.")]

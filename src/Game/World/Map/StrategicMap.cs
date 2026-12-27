@@ -205,16 +205,25 @@ public sealed partial class StrategicMap : GameMap, IPlayerListObserver
 
     internal void OnAbilityActivated(AbilityActivation abilityActivation)
     {
-        EventHandler<AbilityActivationEventArgs>? handlers = AbilityActivated;
-        EventChecks.AtMostOneHandler(handlers, owner: this, eventName: nameof(AbilityActivated));
-        // The window that the handler opens disposes the activation.
-        if (handlers is null)
+        // The window that the handler opens disposes the activation. Without a handler, or when it throws, no
+        // window took it, so it ends here.
+        try
+        {
+            EventHandler<AbilityActivationEventArgs>? handlers = AbilityActivated;
+            EventChecks.AtMostOneHandler(handlers, owner: this, eventName: nameof(AbilityActivated));
+            if (handlers is null)
+            {
+                abilityActivation.Dispose();
+                return;
+            }
+
+            handlers(this, e: new AbilityActivationEventArgs(abilityActivation));
+        }
+        catch
         {
             abilityActivation.Dispose();
-            return;
+            throw;
         }
-
-        handlers(this, e: new AbilityActivationEventArgs(abilityActivation));
     }
 
     public event EventHandler<DiplomaticRelationsEventArgs>? DiplomaticRelationsChanged;

@@ -752,14 +752,11 @@ preview is one such read. Production code does not install a map through the `Ga
 `SetHexSpriteMap` stays public and does not clear the failure log. Tests assign a map through
 the internal setter without clearing the log.
 
-The failure end releases what the token created in this call and has not executed. Each held
-combat action and each held strike is released once, by the code that owns that hold, and the
-hold is cleared at the release. The owner is the only release of that hold. Effects the ranged
-token created in this call that have not run are removed. `ReleaseCreated` also clears
-`CombatAction` on every effect the state 1 walk touched whose action this call is releasing.
-An effect walked by an earlier call keeps its action when this call is not the one releasing
-it. A state 1 failure leaves effects from earlier calls to finish their flight. Damage and mana
-that already applied stay applied.
+The failure end takes back what the token created in this call and has not executed. Each effect
+that the state 1 walk of this call touched loses its `CombatAction`, so no later command runs it.
+Effects the ranged token created in this call that have not run are removed. A state 1
+failure leaves effects from earlier calls to finish their flight. Damage and mana that already
+applied stay applied.
 A ranged state 1 throw in the middle of the walk keeps the strikes already applied and loses
 the rest. A touch round attack keeps a neighbour strike that already applied. A combat move
 free strike keeps the visuals already shown, and damage that `EndStrike` left unapplied is lost.
@@ -771,7 +768,7 @@ right. The emulation switch stays off. The endless dialog is the bug this change
 
 | layer | handling |
 |---|---|
-| product tests | `TokenEventFailureTests.ASpellPastTheTableLeavesTheQueueAfterOneDialog` builds a ranged token with spell id 10000, runs the executor at most four times, and reads an empty queue, one dialog "Error during Token Start", one error log 35521 whose exception is `IndexOutOfRangeException`, move points 0, and an empty effect list. `AMeleeOuterCatchSpendsTheActivationAndReleasesTheStrike` throws from `ExecuteStrike` through the outer catch and reads move points 0, a released strike, and a disposed melee round. `ACombatMoveThrowMidStepClearsMoving` throws on the second step and reads `Moving()` false and move points 0. `ACleanupThrowLogsOnceAndSpendsTheActivation` throws again inside the cleanup and reads one dialog, one error 35521, one debug 35522, and move points 0. `ARepeatedDialogSiteLogsTheFirstErrorAndTheRepeatAtDebug` enters one dialog site twice and reads error 35521 then debug 35522. `AnExecutedMeleeStrikeStaysInTheLogbookWhenALaterCallThrows` and `AnExecutedMeleeStrikeStaysInTheLogbookWhenUnselectThrows` read refcount 1 on a logged strike. `ATouchFailureAfterTheActionIsCreatedReleasesIt` reads a released touch action. `TwoFailedTokensEachLogAtError` records at debug and reads two error logs 35521 and zero debug logs 35522. `AGameLoadLogsTheFirstFailureOfASiteAtErrorAgain` reads error, debug, debug after the map is assigned, then error after a game load. `ARunningGameKeepsTheSiteGuardAcrossADetachedRead` reads error, debug, then debug after a detached read restores the running map. `AMeleeGetEnabledThrowClearsTheSelection`, `ATouchGetEnabledThrowClearsTheSelection`, `ARangedGetEnabledThrowClearsTheSelection` and `ACombatMoveGetEnabledThrowClearsTheSelection` each throw from `GetEnabled` on the failure end and read both selection fields at -1, the last hex stored, and one debug 35522 whose exception is `InvalidOperationException`. `BattleAIOverflowShapeTests.RangedExecuteOverflowWritesTheWarningAndANullUnitReachesTheDialog` reads `Done` for the null unit, an error log for that dialog, and `Retry` for the overflow |
+| product tests | `TokenEventFailureTests.ASpellPastTheTableLeavesTheQueueAfterOneDialog` builds a ranged token with spell id 10000, runs the executor at most four times, and reads an empty queue, one dialog "Error during Token Start", one error log 35521 whose exception is `IndexOutOfRangeException`, move points 0, and an empty effect list. `AMeleeOuterCatchSpendsTheActivation` throws from `ExecuteStrike` through the outer catch and reads move points 0 and an empty melee round. `ACombatMoveThrowMidStepClearsMoving` throws on the second step and reads `Moving()` false and move points 0. `ACleanupThrowLogsOnceAndSpendsTheActivation` throws again inside the cleanup and reads one dialog, one error 35521, one debug 35522, and move points 0. `ARepeatedDialogSiteLogsTheFirstErrorAndTheRepeatAtDebug` enters one dialog site twice and reads error 35521 then debug 35522. `AnExecutedMeleeStrikeStaysInTheLogbookWhenALaterCallThrows` and `AnExecutedMeleeStrikeStaysInTheLogbookWhenUnselectThrows` read the logged strike in the logbook. `ATouchFailureAfterTheActionIsCreatedEndsTheMove` reads one dialog and move points 0. `TwoFailedTokensEachLogAtError` records at debug and reads two error logs 35521 and zero debug logs 35522. `AGameLoadLogsTheFirstFailureOfASiteAtErrorAgain` reads error, debug, debug after the map is assigned, then error after a game load. `ARunningGameKeepsTheSiteGuardAcrossADetachedRead` reads error, debug, then debug after a detached read restores the running map. `AMeleeGetEnabledThrowClearsTheSelection`, `ATouchGetEnabledThrowClearsTheSelection`, `ARangedGetEnabledThrowClearsTheSelection` and `ACombatMoveGetEnabledThrowClearsTheSelection` each throw from `GetEnabled` on the failure end and read both selection fields at -1, the last hex stored, and one debug 35522 whose exception is `InvalidOperationException`. `BattleAIOverflowShapeTests.RangedExecuteOverflowWritesTheWarningAndANullUnitReachesTheDialog` reads `Done` for the null unit, an error log for that dialog, and `Retry` for the overflow |
 | oracle, scenarios, frames | unaffected. A compared run does not throw inside a combat token. A throw in the original repeats the dialog, so a compared run that threw does not finish |
 | persistence | unaffected. The change adds no stored state. The live queue drops an event only when that event throws |
 
@@ -1187,7 +1184,7 @@ no caster read.
 
 | layer | handling |
 |---|---|
-| product tests | `OriginalDialogBugTests.CosmagicSurgeryReleasesEachCasterOnceAcrossReplacementAndHide` replaces a caster with one whose target is gone from both visibility states. It dispatches a face draw and Cast press after the failure and counts one dialog release for each caster |
+| product tests | `OriginalDialogBugTests.CosmagicSurgeryClosesWhenTheReplacingTargetIsGone` replaces a caster with one whose target is gone from both visibility states. It dispatches a face draw and Cast press after the failure and reads a closed window |
 | oracle, scenarios, frames, persistence | unaffected: no compared run replaces this dialog's caster and then hides it after a failed lookup |
 
 ## 58. The wizards tower completes a replaced event (issue 538)
@@ -1272,6 +1269,7 @@ explicit finish. Both paths complete it once and show no city negotiation conten
 - `TokenExecutor` ends a token event after its last run, and ends the events that wait when it ends itself. That stops the sound and takes the picture of the event, and a global enchantment that never became active ends there.
 - A `UnitSpellTokenEvent` and a `UnitSpellCaster` hold their target units until they end. The window or the input that shows a caster ends it.
 - A `UnitSelectionActivation` ends its unit selector, and the window that shows the activation ends the activation.
+- A caster or an activation that no window took ends with the caller that handed it over: nothing listens, the handler throws, or the window throws while it opens. Such a window closes.
 
 A combat action that throws in its run after the battle log took it stays in the battle log, as in the original. `Spell.CreateCombatAction<TAction>` casts the built action, so a wrong class throws `InvalidCastException`.
 
@@ -1279,7 +1277,7 @@ A combat action that throws in its run after the battle log took it stays in the
 
 | layer | handling |
 |---|---|
-| product tests | `CombatActionFactoryTests` covers the cast and the action that throws in its run. `NetworkTroopHoldTests.AValidatedUnitSpellHoldsItsTargetUntilItEnds` covers the hold of a spell event. `StormFinish676Tests` covers the sound and the pictures of an event that ends early |
+| product tests | `CombatActionFactoryTests` covers the cast and the action that throws in its run. `NetworkTroopHoldTests.AValidatedUnitSpellHoldsItsTargetUntilItEnds` covers the hold of a spell event. `LocalPlayerInputTests` covers a caster and an activation that no window took. `StormFinish676Tests` covers the sound and the pictures of an event that ends early |
 | oracle, scenarios, frames | unaffected. The moments that a compared run sees are the same |
 | persistence | unaffected. No count is stored |
 

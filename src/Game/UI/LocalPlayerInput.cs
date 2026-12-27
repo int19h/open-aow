@@ -29,6 +29,7 @@ public sealed class LocalPlayerInput(Func<UIContext?> ui) : IPlayerInput
     }
 
     // The call hands the caster to this input. The dialog that opens takes the caster over and disposes it.
+    // An open that throws took nothing, so the input ends the caster.
     public void ChooseSpellTargets(SpellCaster caster)
     {
         UIContext context;
@@ -48,6 +49,7 @@ public sealed class LocalPlayerInput(Func<UIContext?> ui) : IPlayerInput
         }
         catch (Exception error)
         {
+            caster.Dispose();
             ShowMessageLogged("Exception occurred during OnCastSpell event (TAoWMapControl)", error: error);
         }
     }

@@ -148,6 +148,7 @@ public sealed class TokenControl : IDisposable
     // NetworkE.pas:1180
     public void Dispose()
     {
+        IsDisposed = true;
         if (_tokenManager is not null && _tokenManager.TokenExecutor is not null)
         {
             _tokenManager.TokenExecutor.RemoveTokenControl(this);
@@ -212,5 +213,6 @@ public sealed class TokenControl : IDisposable
     public TokenEventList Events { get; }
     public PlayerId? Player { get; } = PlayerId.Independent;
     public bool Active { get; set; }
+    public bool IsDisposed { get; private set; }
     public int Count => GetCount();
 }

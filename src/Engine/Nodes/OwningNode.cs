@@ -243,7 +243,7 @@ public class OwningNode : CustomNode
     public int IndexOfChild(EngineObject? child) => _children.IndexOf(child);
 
     // The members below reorder or drop child slots as the original's direct writes of FChildren
-    // do: no change notification, no reference count, no release. A sort takes a comparer of the child
+    // do: no change notification. A sort takes a comparer of the child
     // type a typed list admits. The lists that sort this way hold no empty slot, so their comparers
     // take none.
     public void SortChildren<T>(Comparison<T> compare)

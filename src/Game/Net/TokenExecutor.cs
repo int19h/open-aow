@@ -160,6 +160,7 @@ public sealed class TokenExecutor : IDisposable
     // NetworkE.pas:1361
     public void Dispose()
     {
+        IsDisposed = true;
         Reset();
         EndAll(Events);
         TokenControls.Clear();
@@ -348,8 +349,10 @@ public sealed class TokenExecutor : IDisposable
     }
 
     // NetworkE.pas:1543
+    // Nothing ends an event that enters after the end of the executor. The other queue refuses it by its state.
     public void AddSystemEvent(TokenEvent tokenEvent)
     {
+        ObjectDisposedException.ThrowIf(IsDisposed, instance: this);
         SystemEvents.Add(tokenEvent);
         ReportAdded(tokenEvent, queue: TokenEventQueue.System, player: null);
     }
@@ -447,6 +450,7 @@ public sealed class TokenExecutor : IDisposable
     public TokenExecutorStates State { get; private set; }
     public bool HoldTokenControl { get; set; }
     public bool Executing { get; private set; }
+    public bool IsDisposed { get; private set; }
 
     public delegate int GetSyncValueEvent();
 }

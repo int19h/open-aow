@@ -236,7 +236,7 @@ public sealed class OriginalDialogBugTests
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
-    public void CosmagicSurgeryReleasesEachCasterOnceAcrossReplacementAndHide(bool visible)
+    public void CosmagicSurgeryClosesWhenTheReplacingTargetIsGone(bool visible)
     {
         using UnitMapScope scope = new();
         using Troop troop = new(null) { Holder = EngineFixture.Engine, UnitId = 42 };

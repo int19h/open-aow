@@ -1,13 +1,19 @@
 using Aow.Game.Combat;
+using Aow.Game.Draw.Images;
+using Aow.Game.Layout;
+using Aow.Game.Magic.Abilities;
 using Aow.Game.Magic.Spells;
 using Aow.Game.UI;
 using Aow.Game.UI.Dialogs;
+using Aow.Game.UI.Grids;
 using Aow.Game.Units;
+using Aow.Game.World.Map;
 
 namespace Aow.Game.Tests;
 
-// Issue 349 part B, review finding 5. A caster that LocalPlayerInput hands to no dialog
-// ends once: without a screen for it and with a missing UI. A handler that throws stays in the input.
+// Issue 349 part B, review finding 5, and issue 334. A spell caster or a unit selection that no dialog took
+// ends: without a screen or a handler for it, with a missing UI, and when the handler or the dialog throws.
+// The end gives back the hold on each target. An error of the handler stays in the input.
 [Collection("Engine")]
 [EngineState]
 public sealed class LocalPlayerInputTests
@@ -44,13 +50,159 @@ public sealed class LocalPlayerInputTests
         Assert.Equal(1, caster.DisposeCount);
     }
 
+    // The UI has no dialog for the caster, so the screen throws before a dialog sees it.
     [Fact]
-    public void AThrowOfTheHandlerStaysInTheInput()
+    public void AThrowOfTheHandlerStaysInTheInputAndEndsTheCaster()
     {
+        using ShownMessages messages = new();
         UIContext ui = MinimalUi();
         LocalPlayerInput input = new(() => ui);
-        input.ChooseSpellTargets(new UnitSpellCaster(null) { Holder = EngineFixture.Engine, CasterSpellId = SpellId.ConcealArea, CasterSourceId = 11 });
+        (UnitSpellCaster caster, Troop target) = HoldingCaster();
+
+        input.ChooseSpellTargets(caster);
         input.ChooseCombatSpellTarget(new CombatSpellCaster(null) { Holder = EngineFixture.Engine, CombatCasterSpellId = SpellId.ConcealArea, CombatCasterSourceId = 11 });
+
+        Assert.Equal(["Exception occurred during OnCastSpell event (TAoWMapControl)", "Exception occurred during OnCastSpell event (TAoWCombatMapControl)"], messages.Texts);
+        Assert.True(caster.IsDisposed);
+        Assert.False(target.HasHolderPin);
+    }
+
+    // No map is loaded, so the dialog throws after it stored the caster.
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void AThrowInTheSpellDialogEndsTheCasterAndClosesTheWindow(bool isOpen)
+    {
+        using ShownMessages messages = new();
+        using UIContext ui = new(EngineFixture.Engine);
+        CastUnitSpellDialog dialog = LoadDialog(ui, dialog: new CastUnitSpellDialog(ui));
+        (UnitSpellCaster shownCaster, Troop shownTarget) = HoldingCaster();
+        dialog.Caster = shownCaster;
+        dialog.Window.Visible = isOpen;
+        (UnitSpellCaster caster, Troop target) = HoldingCaster();
+
+        new LocalPlayerInput(() => ui).ChooseSpellTargets(caster);
+
+        Assert.Equal(["Exception occurred during OnCastSpell event (TAoWMapControl)"], messages.Texts);
+        Assert.False(dialog.Window.Visible);
+        Assert.Null(dialog.CasterOrNull);
+        Assert.True(shownCaster.IsDisposed);
+        Assert.False(shownTarget.HasHolderPin);
+        Assert.True(caster.IsDisposed);
+        Assert.False(target.HasHolderPin);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void AnActivationThatNoHandlerTookEndsAtTheMapControl(bool handlerThrows)
+    {
+        using ShownMessages messages = new();
+        using MapControl control = new(null!);
+        if (handlerThrows)
+        {
+            control.AbilityActivated += static _ => throw new InvalidOperationException("handler");
+        }
+
+        (UnitSelectionActivation activation, Troop target) = HoldingActivation();
+
+        control.StrategicMap_AbilityActivated(sender: null, e: new AbilityActivationEventArgs(activation));
+
+        Assert.Equal(handlerThrows ? ["Exception occurred during OnActivateAbility event (TAoWMapControl)"] : [], messages.Texts);
+        Assert.True(activation.IsDisposed);
+        Assert.False(target.HasHolderPin);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void AnActivationThatNoHandlerTookEndsAtTheMap(bool handlerThrows)
+    {
+        using StrategicMap map = new(null, holder: EngineFixture.Engine);
+        if (handlerThrows)
+        {
+            map.AbilityActivated += static (_, _) => throw new InvalidOperationException("handler");
+        }
+
+        (UnitSelectionActivation activation, Troop target) = HoldingActivation();
+
+        Exception? error = Record.Exception(() => map.OnAbilityActivated(activation));
+
+        Assert.Equal(handlerThrows, actual: error is InvalidOperationException);
+        Assert.True(activation.IsDisposed);
+        Assert.False(target.HasHolderPin);
+    }
+
+    // No map is loaded, so the dialog throws after it stored the activation.
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void AThrowInTheSelectionDialogEndsTheActivationAndClosesTheWindow(bool isOpen)
+    {
+        using ShownMessages messages = new();
+        using UIContext ui = new(EngineFixture.Engine);
+        UnitSelectionDialog dialog = LoadDialog(ui, dialog: new UnitSelectionDialog(ui));
+        dialog.Window.Visible = isOpen;
+        using MapControl control = new(null!);
+        control.AbilityActivated += ui.MapEvents.TheMapActivateAbility;
+        (UnitSelectionActivation activation, Troop target) = HoldingActivation();
+
+        control.StrategicMap_AbilityActivated(sender: null, e: new AbilityActivationEventArgs(activation));
+
+        Assert.Equal(["Exception occurred during OnActivateAbility event (TAoWMapControl)"], messages.Texts);
+        Assert.False(dialog.Window.Visible);
+        Assert.Null(dialog.EventOrNull);
+        Assert.True(activation.IsDisposed);
+        Assert.False(target.HasHolderPin);
+    }
+
+    private static (UnitSpellCaster Caster, Troop Target) HoldingCaster()
+    {
+        UnitSpellCaster caster = new(null) { Holder = EngineFixture.Engine, CasterSpellId = SpellId.ConcealArea, CasterSourceId = 11 };
+        Troop target = new(null) { Holder = EngineFixture.Engine };
+        _ = caster.TargetUnits.AddUnit(target);
+        Assert.True(target.HasHolderPin);
+        return (caster, target);
+    }
+
+    private static (UnitSelectionActivation Activation, Troop Target) HoldingActivation()
+    {
+        UnitSelector selector = new(EngineFixture.Engine);
+        Troop target = new(null) { Holder = EngineFixture.Engine };
+        _ = selector.Units.AddUnit(target);
+        Assert.True(target.HasHolderPin);
+        return (new UnitSelectionActivation(null) { Holder = EngineFixture.Engine, UnitSelector = selector }, target);
+    }
+
+    private static TDialog LoadDialog<TDialog>(UIContext ui, TDialog dialog)
+        where TDialog : UIModule, ILayoutModule
+    {
+        string previousImagePath = ImageLibraries.BaseImageLibraryPath;
+        try
+        {
+            ImageLibraries.BaseImageLibraryPath = EngineFixture.Root + Path.DirectorySeparatorChar;
+            LayoutSession session = new();
+            _ = ui.Load(session, module: new UIGraphics());
+            _ = ui.Load(session, module: new UIFonts());
+            _ = ui.Load(session, module: new General(ui));
+            _ = ui.Add(new MapEvents(ui));
+            return ui.Load(session, module: dialog);
+        }
+        finally
+        {
+            ImageLibraries.BaseImageLibraryPath = previousImagePath;
+        }
+    }
+
+    private sealed class ShownMessages : IDisposable
+    {
+        private readonly Action<string> _previous = LegacyApplication.MessageHandler;
+
+        public ShownMessages() => LegacyApplication.MessageHandler = Texts.Add;
+
+        internal List<string> Texts { get; } = [];
+
+        public void Dispose() => LegacyApplication.MessageHandler = _previous;
     }
 
     [Fact]
