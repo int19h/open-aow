@@ -20,13 +20,6 @@ public class ExplorationSiteResource : StructureResource
 
     public UnitIndexListCollection DefenderCollections { get; }
 
-    // ExploreS.pas:364
-    public override void Dispose()
-    {
-        DefenderCollections.Dispose();
-        base.Dispose();
-    }
-
     // ExploreS.pas:376
     public override void PersistFields(IPersister persister)
     {

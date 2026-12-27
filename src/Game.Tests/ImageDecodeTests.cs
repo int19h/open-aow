@@ -178,7 +178,6 @@ public sealed class ImageDecodeTests(ITestOutputHelper output)
                         LibraryImage image = create();
                         if (!image.SupportGrabPixelFormat(lockedSurface.PixelFormatId) || (inverse && image is not BitMask))
                         {
-                            image.Dispose();
                             continue;
                         }
                         hash.Add($"{RecordedTypeName(image.GetType())} {name} {rectangle.Left} {inverse}");
@@ -191,28 +190,21 @@ public sealed class ImageDecodeTests(ITestOutputHelper output)
                             mask.Inverse = inverse;
                         }
 
+                        bool grabbed;
                         try
                         {
-                            bool grabbed;
-                            try
-                            {
-                                grabbed = image.GrabImage(lockedSurface, rectangle: rectangle, grabInfo: grab);
-                            }
-                            catch (Exception error)
-                            {
-                                hash.Add(error.GetType().Name);
-                                grabbed = false;
-                            }
-                            hash.Add(grabbed ? 1 : 0);
-                            if (grabbed)
-                            {
-                                Pin(image, hash);
-                                RoundTrip(image, hash);
-                            }
+                            grabbed = image.GrabImage(lockedSurface, rectangle: rectangle, grabInfo: grab);
                         }
-                        finally
+                        catch (Exception error)
                         {
-                            image.Dispose();
+                            hash.Add(error.GetType().Name);
+                            grabbed = false;
+                        }
+                        hash.Add(grabbed ? 1 : 0);
+                        if (grabbed)
+                        {
+                            Pin(image, hash);
+                            RoundTrip(image, hash);
                         }
                     }
                 }
@@ -236,14 +228,7 @@ public sealed class ImageDecodeTests(ITestOutputHelper output)
             hash.Add(stream.GetBuffer().AsSpan(0, length: (int)stream.Length));
             stream.Position = 0;
             LibraryImage copy = ImageStreams.ReadImageFromStream(stream, owner: null)!;
-            try
-            {
-                Pin(copy, hash);
-            }
-            finally
-            {
-                copy.Dispose();
-            }
+            Pin(copy, hash);
         }
         catch (Exception error)
         {
@@ -277,80 +262,71 @@ public sealed class ImageDecodeTests(ITestOutputHelper output)
                     int h = 3 + (w % 3);
                     DataSurface surface = new(w, h, pixelFormatId: format, palette: format == PixelFormat.Pal8 ? palette : null);
                     Fnv hash = new();
-                    try
+                    LockedSurface lockedSurface = surface.Lock().SurfaceOrDefault;
+                    Span<byte> bytes = lockedSurface.Data.AsSpan(lockedSurface.DataIndex, length: lockedSurface.Pitch * h);
+                    for (int i = 0; i < bytes.Length; i++)
                     {
-                        LockedSurface lockedSurface = surface.Lock().SurfaceOrDefault;
-                        Span<byte> bytes = lockedSurface.Data.AsSpan(lockedSurface.DataIndex, length: lockedSurface.Pitch * h);
-                        for (int i = 0; i < bytes.Length; i++)
+                        bytes[i] = (byte)(((i * 7) + w) % 5 == 0 ? 0xC3 : (i * 29) + 1);
+                    }
+
+                    hash.Add(lockedSurface.Pitch);
+                    for (int y = 0; y < h; y++)
+                    {
+                        for (int x = 0; x < w; x++)
                         {
-                            bytes[i] = (byte)(((i * 7) + w) % 5 == 0 ? 0xC3 : (i * 29) + 1);
+                            hash.Add(Read(() => surface.GetPixelInfo(x, y)));
+                            hash.Add(Read(() => surface.GetColor(x, y)?.ToPacked() ?? -1));
+                            hash.Add(Read(() => BitMask.GetPixelInfo(lockedSurface, x, y)));
                         }
+                    }
 
-                        hash.Add(lockedSurface.Pitch);
-                        for (int y = 0; y < h; y++)
+                    foreach (int key in new[] { Read(() => BitMask.GetPixelInfo(lockedSurface, 0, 0)), Read(() => surface.GetPixelInfo(w - 1, h - 1)), 0xC3, 0xC3C3 })
+                    {
+                        Rect whole = new(0, 0, w, h);
+                        Rect inset = new(0, 1, Math.Max(0, w - 1), h);
+                        foreach (Rect rectangle in new[] { whole, inset })
                         {
-                            for (int x = 0; x < w; x++)
-                            {
-                                hash.Add(Read(() => surface.GetPixelInfo(x, y)));
-                                hash.Add(Read(() => surface.GetColor(x, y)?.ToPacked() ?? -1));
-                                hash.Add(Read(() => BitMask.GetPixelInfo(lockedSurface, x, y)));
-                            }
-                        }
-
-                        foreach (int key in new[] { Read(() => BitMask.GetPixelInfo(lockedSurface, 0, 0)), Read(() => surface.GetPixelInfo(w - 1, h - 1)), 0xC3, 0xC3C3 })
-                        {
-                            Rect whole = new(0, 0, w, h);
-                            Rect inset = new(0, 1, Math.Max(0, w - 1), h);
-                            foreach (Rect rectangle in new[] { whole, inset })
-                            {
-                                Rect found = default;
-                                hash.Add(Read(() =>
-                                {
-                                    found = LockedSurface.MinimizeTransparentRectangle(lockedSurface, searchRectangle: rectangle, transparentColor: key);
-                                    return 0;
-                                }));
-                                foreach (int value in new[] { found.Left, found.Top, found.Right, found.Bottom })
-                                {
-                                    hash.Add(value);
-                                }
-
-                                found = default;
-                                hash.Add(Read(() =>
-                                {
-                                    found = BitMask.MinimizeInverseTransparentRectangle(lockedSurface, searchRectangle: rectangle, transparentColor: key);
-                                    return 0;
-                                }));
-                                foreach (int value in new[] { found.Left, found.Top, found.Right, found.Bottom })
-                                {
-                                    hash.Add(value);
-                                }
-                            }
-                            RectangleList? list = null;
+                            Rect found = default;
                             hash.Add(Read(() =>
                             {
-                                list = LibraryImageClass.GetSurfaceRectangles(lockedSurface, transparentColor: key, onProgress: null);
+                                found = LockedSurface.MinimizeTransparentRectangle(lockedSurface, searchRectangle: rectangle, transparentColor: key);
                                 return 0;
                             }));
-                            hash.Add(list?.Count ?? -1);
-                            if (list is not null)
+                            foreach (int value in new[] { found.Left, found.Top, found.Right, found.Bottom })
                             {
-                                for (int i = 0; i < list.Count; i++)
-                                {
-                                    foreach (int value in new[] { list.GetRectangle(i)!.Bounds.Left, list.GetRectangle(i)!.Bounds.Top, list.GetRectangle(i)!.Bounds.Right, list.GetRectangle(i)!.Bounds.Bottom })
-                                    {
-                                        hash.Add(value);
-                                    }
-                                }
+                                hash.Add(value);
+                            }
 
-                                list.Dispose();
+                            found = default;
+                            hash.Add(Read(() =>
+                            {
+                                found = BitMask.MinimizeInverseTransparentRectangle(lockedSurface, searchRectangle: rectangle, transparentColor: key);
+                                return 0;
+                            }));
+                            foreach (int value in new[] { found.Left, found.Top, found.Right, found.Bottom })
+                            {
+                                hash.Add(value);
                             }
                         }
-                        _ = surface.Unlock();
+                        RectangleList? list = null;
+                        hash.Add(Read(() =>
+                        {
+                            list = LibraryImageClass.GetSurfaceRectangles(lockedSurface, transparentColor: key, onProgress: null);
+                            return 0;
+                        }));
+                        hash.Add(list?.Count ?? -1);
+                        if (list is not null)
+                        {
+                            for (int i = 0; i < list.Count; i++)
+                            {
+                                foreach (int value in new[] { list.GetRectangle(i)!.Bounds.Left, list.GetRectangle(i)!.Bounds.Top, list.GetRectangle(i)!.Bounds.Right, list.GetRectangle(i)!.Bounds.Bottom })
+                                {
+                                    hash.Add(value);
+                                }
+                            }
+                        }
                     }
-                    finally
-                    {
-                        surface.Dispose();
-                    }
+                    _ = surface.Unlock();
                     entries.Add(new Entry($"{(int)format:X8} {w}", Images: h, Hash: hash.Value.ToString("X16")));
                 }
             }
@@ -433,8 +409,7 @@ public sealed class ImageDecodeTests(ITestOutputHelper output)
     // Loads a library and hands every image to the action, the images of the nodes in order.
     private static void Decode(string file, bool onDemand, Action<LibraryImage> action)
     {
-        using ImageLibrary library = new(null);
-        library.LoadOnDemand = onDemand;
+        ImageLibrary library = new(null) { LoadOnDemand = onDemand };
         library.LoadFromFile(file);
         for (int i = 0; i < library.Count; i++)
         {

@@ -55,9 +55,6 @@ public sealed class ImageLibraryManagerList(ImageLibraryManager owner) : DelphiS
     // ImageLib.pas:8153
     public override void Delete(int index)
     {
-        ImageLibraryManagerObject? managerObject = Objects[index];
-        managerObject?.ImageLibrary?.Dispose();
-
         string key = Strings[index];
         _ = HashTable.Remove(key);
         base.Delete(index);
@@ -67,25 +64,20 @@ public sealed class ImageLibraryManagerList(ImageLibraryManager owner) : DelphiS
     public override void Clear()
     {
         HashTable.Clear();
-        for (int i = Count - 1; i >= 0; i--)
-        {
-            ImageLibraryManagerObject? managerObject = Objects[i];
-            managerObject?.ImageLibrary?.Dispose();
-        }
-
         base.Clear();
     }
 
     // ImageLib.pas:8187
     // { Links to the library of FileName (relative to the search path), loading it on the first link.
-    //   The original clears FileName at the end (a second @LStrClr of the parameter). }
+    //   The library then stays until the engine ends. The original counts the links and drops the
+    //   pixels with the last one, and the next draw reads them again. The original clears FileName
+    //   at the end (a second @LStrClr of the parameter). }
     public CustomImageLibrary? LinkToImageLibrary(string fileName)
     {
         fileName = UpperCase(fileName);
         _ = HashTable.TryGetValue(fileName, out ImageLibraryManagerObject? managerObject);
         if (managerObject is not null)
         {
-            managerObject.RefCount += 1;
             if (managerObject.ImageLibrary is null)
             {
                 managerObject.ImageLibrary = new ImageLibrary(null)
@@ -118,30 +110,6 @@ public sealed class ImageLibraryManagerList(ImageLibraryManager owner) : DelphiS
         else
         {
             return null;
-        }
-    }
-
-    // ImageLib.pas:8213
-    public bool ReleaseImageLibrary(string fileName)
-    {
-        fileName = UpperCase(fileName);
-        _ = HashTable.TryGetValue(fileName, out ImageLibraryManagerObject? managerObject);
-        if (managerObject is not null)
-        {
-            managerObject.RefCount -= 1;
-            // In play the pixels stay after the last link, because the next frame can draw them again.
-            // The editor drops them with the last link.
-            if (managerObject.RefCount == 0 && _owner.GameEngine?.MapIsEditing == true)
-            {
-                // The link that is released here loaded the library.
-                managerObject.ImageLibrary!.ReleaseDiscardableImageData();
-            }
-
-            return true;
-        }
-        else
-        {
-            return false;
         }
     }
 

@@ -33,7 +33,7 @@ public sealed class CityEnchantmentDispelManaTests
         CityEnchantmentId expectedEnchantmentId,
         int expectedDispelMana)
     {
-        using ImageLibraryManager imageLibraryManager = new(null);
+        ImageLibraryManager imageLibraryManager = new(null);
         GamePack pack = EngineFixture.CreateGamePack(imageLibraryManager);
         using IDisposable packScope = EngineFixture.UsePack(pack);
 

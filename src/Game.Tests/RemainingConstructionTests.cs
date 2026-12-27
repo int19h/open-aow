@@ -55,7 +55,6 @@ public sealed class RemainingConstructionTests
             _previousSetScope.Dispose();
             _previousMapScope.Dispose();
             _combatResources.Dispose();
-            _manager.Dispose();
         }
     }
 

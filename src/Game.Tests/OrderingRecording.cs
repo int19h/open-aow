@@ -109,7 +109,6 @@ internal static class OrderingRecording
             _setScope.Dispose();
             _mapScope.Dispose();
             EngineFixture.Engine.Random.Seed = _seed;
-            Manager.Dispose();
         }
     }
 

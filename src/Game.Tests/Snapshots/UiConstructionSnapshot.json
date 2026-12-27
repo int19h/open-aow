@@ -10107,7 +10107,6 @@
             "EmailGameSettingsDialog.PlayerPanel": null,
             "EmailGameSettingsDialog.PlayerScrollBar": null,
             "EmailGameSettingsDialog.Window": null,
-            "EmailGameSettingsDialog._hasLayout": false,
             "EmailGameSettingsDialog._setupControl": null,
             "UIModule.UI": "Aow.Game.UI.Dialogs.UIContext"
           }
@@ -12455,7 +12454,6 @@
             "SoundDialog.SoundQualityMediumCheckBox": null,
             "SoundDialog.SoundQualityNoneCheckBox": null,
             "SoundDialog.Window": null,
-            "SoundDialog._hasLayout": false,
             "SoundDialog._songFiles": null,
             "UIModule.UI": "Aow.Game.UI.Dialogs.UIContext"
           }
@@ -13257,7 +13255,6 @@
             "VideoDialog.Window": null,
             "VideoDialog._displayModes": null,
             "VideoDialog._fullScreen": 0,
-            "VideoDialog._hasLayout": false,
             "VideoDialog._isTitleScene": false,
             "VideoDialog._lastFullscreenMode": 0,
             "VideoDialog._sceneHeight": 0,

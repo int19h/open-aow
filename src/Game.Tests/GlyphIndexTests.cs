@@ -73,41 +73,34 @@ public sealed class GlyphIndexTests
     {
         ImageLibraryFont font = new(null);
         int drawn = 0;
-        try
+        font.LoadFromFile(file);
+        Assert.Equal(file, font.LoadedFileName);
+        string name = Path.GetFileName(file);
+        int width = 16, height = 16;
+        for (int code = 0; code < 256; code++)
         {
-            font.LoadFromFile(file);
-            Assert.Equal(file, font.LoadedFileName);
-            string name = Path.GetFileName(file);
-            int width = 16, height = 16;
-            for (int code = 0; code < 256; code++)
+            if (font.GetSafe(code) is { } image)
             {
-                if (font.GetSafe(code) is { } image)
-                {
-                    width = Math.Max(width, image.Width);
-                    height = Math.Max(height, image.Height);
-                }
-            }
-
-            width += 64;
-            height += 64;
-            for (int code = 0; code < 256; code++)
-            {
-                string text = Cp1252.Text((byte)code);
-                Assert.True(text.Length == 1 && Cp1252.Byte(text[0]) == code, userMessage: $"{name}: the one-char string of byte {code}");
-                LibraryImage? glyph = font.GetSafe(code);
-                Assert.True((glyph?.Width ?? 5) + font.CharacterDistance == font.TextWidth(text), userMessage: $"{name}: TextWidth of byte {code}");
-                byte[] shown = Draw(width, height, lockedSurface => font.ShowText(24, 24, text, lockedSurface));
-                byte[] expected = Draw(width, height, lockedSurface => glyph?.Show(24, 24, lockedSurface));
-                Assert.True(expected.AsSpan().SequenceEqual(shown), userMessage: $"{name}: ShowText of byte {code} draws another glyph");
-                if (glyph is not null && expected.Any(value => value != 0))
-                {
-                    drawn++;
-                }
+                width = Math.Max(width, image.Width);
+                height = Math.Max(height, image.Height);
             }
         }
-        finally
+
+        width += 64;
+        height += 64;
+        for (int code = 0; code < 256; code++)
         {
-            font.Dispose();
+            string text = Cp1252.Text((byte)code);
+            Assert.True(text.Length == 1 && Cp1252.Byte(text[0]) == code, userMessage: $"{name}: the one-char string of byte {code}");
+            LibraryImage? glyph = font.GetSafe(code);
+            Assert.True((glyph?.Width ?? 5) + font.CharacterDistance == font.TextWidth(text), userMessage: $"{name}: TextWidth of byte {code}");
+            byte[] shown = Draw(width, height, lockedSurface => font.ShowText(24, 24, text, lockedSurface));
+            byte[] expected = Draw(width, height, lockedSurface => glyph?.Show(24, 24, lockedSurface));
+            Assert.True(expected.AsSpan().SequenceEqual(shown), userMessage: $"{name}: ShowText of byte {code} draws another glyph");
+            if (glyph is not null && expected.Any(value => value != 0))
+            {
+                drawn++;
+            }
         }
         return drawn;
     }

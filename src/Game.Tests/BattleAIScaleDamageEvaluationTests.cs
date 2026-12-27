@@ -11,7 +11,7 @@ public sealed class BattleAIScaleDamageEvaluationTests
     [Fact]
     public void ScaleDamageEvaluationOverflowUsesTheSwappedOrder()
     {
-        using BattleAI battleAi = new(null!);
+        BattleAI battleAi = new(null!);
         Assert.Equal(30, battleAi.ScaleDamageEvaluation(20, multiplier: 3, divider: 2));
         Assert.Equal(10, battleAi.ScaleDamageEvaluation(10, multiplier: 1, divider: 0));
         Assert.Equal(100_000, battleAi.ScaleDamageEvaluation(100_000, multiplier: 100_000, divider: 100_000));

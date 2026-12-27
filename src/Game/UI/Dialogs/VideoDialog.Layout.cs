@@ -13,7 +13,6 @@ public sealed partial class VideoDialog : ILayoutModule
     {
         session.Begin(this);
         Name = "VideoDialog";
-        _hasLayout = true;
         Window = new Window(this);
         session.BeginRead(Window);
         Window.Name = "Dlg";

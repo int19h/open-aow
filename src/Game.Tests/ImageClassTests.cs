@@ -89,8 +89,6 @@ public sealed class ImageClassTests
         finally
         {
             stream.Dispose();
-            loaded.Dispose();
-            source.Dispose();
         }
     }
 
@@ -158,7 +156,6 @@ public sealed class ImageClassTests
         finally
         {
             _ = surface.Unlock();
-            library.Dispose();
         }
     }
 }

@@ -151,7 +151,6 @@ public sealed class CitySpellWithoutOwnerTests
             Map.Dispose();
             _resource.Dispose();
             _packScope.Dispose();
-            _imageLibraryManager.Dispose();
         }
     }
 }

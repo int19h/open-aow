@@ -25,7 +25,7 @@ public sealed class BattleAIEvalPathOverflowTests
     {
         using EngineObject creator = new(null);
         using TacticalBattleUnit unit = new(null);
-        using BattleAI battleAi = new(creator);
+        BattleAI battleAi = new(creator);
         (int blocked, int moveValue) = battleAi.EvalPath(
             value,
             ignore: null!,

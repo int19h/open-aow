@@ -724,16 +724,6 @@ public class DelphiStringList : DelphiStringCollection
             first = leftIndex;
         } while (leftIndex < last);
     }
-
-    // CLASSES.PAS TStringList.Destroy does not destroy associated objects.
-    public override void Dispose()
-    {
-        OnChange = null;
-        OnChanging = null;
-        base.Dispose();
-        _count = 0;
-        Capacity = 0;
-    }
 }
 
 // A string list whose object slots hold a T each. A write of anything else, through the untyped

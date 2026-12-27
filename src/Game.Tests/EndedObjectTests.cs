@@ -15,34 +15,57 @@ namespace Aow.Game.Tests;
 [EngineState]
 public sealed class EndedObjectTests
 {
-    // The roots mark the end in their Dispose. An override that leaves out the base call marks it itself, as MapField does.
+    // The roots mark the end in their Dispose, so an override that leaves out the base call loses the mark.
+    // MapField is the one that does. It marks the end itself, and the test below holds it.
     [Fact]
     public void EveryDisposeOfARootReachesTheMark()
     {
-        (IReadOnlyList<SoundDrawScan.MethodCalls> methods, _) = SoundDrawScan.Read(AppContext.BaseDirectory, assemblies: ["Aow.Rtl", "Aow.Game", "Aow.Platform"]);
-        ILookup<string, SoundDrawScan.Callee> calls = methods
-            .SelectMany(method => method.Callees.Select(callee => (method.Site, Callee: callee)))
-            .ToLookup(pair => pair.Site, pair => pair.Callee);
-        Type[] overriding = [.. new[] { typeof(Component).Assembly, typeof(EngineObject).Assembly, typeof(Platform.MainForm).Assembly }
-            .SelectMany(assembly => assembly.GetTypes())
-            .Where(type => type.IsSubclassOf(typeof(EngineObject)) || type.IsSubclassOf(typeof(Component)))
-            .Where(type => type.GetMethod("Dispose", bindingAttr: BindingFlags.Instance | BindingFlags.Public | BindingFlags.DeclaredOnly, types: []) is not null)];
-
-        Assert.True(overriding.Length > 100, userMessage: $"Only {overriding.Length} types were found.");
-        Assert.Empty(overriding.Where(type => !calls[$"{type.Name}.Dispose"].Any(callee => ReachesTheMark(type, callee))).Select(type => type.FullName));
+        Assembly[] assemblies = [typeof(Component).Assembly, typeof(EngineObject).Assembly, typeof(Platform.MainForm).Assembly];
+        (IReadOnlyList<Type> overriding, IReadOnlyList<Type> without) = DisposeWithoutBaseCall(assemblies);
+        Assert.True(overriding.Count > 100, userMessage: $"Only {overriding.Count} types were found.");
+        Assert.Equal([typeof(MapField)], without);
     }
 
-    // A base call in a lambda goes through a method that the compiler makes and names <>n__0.
-    private static bool ReachesTheMark(Type type, SoundDrawScan.Callee callee)
+    // The scan tells the base call from the end of a child, and the types of one name from each other.
+    [Fact]
+    public void TheDisposeScanFindsEveryShapeWithoutABaseCall()
     {
-        if (callee.Name == "MarkDisposed" || (callee.Name.StartsWith("<>n__", comparisonType: StringComparison.Ordinal) && callee.TypeName == type.Name))
+        (_, IReadOnlyList<Type> without) = DisposeWithoutBaseCall([typeof(EndedObjectTests).Assembly]);
+        Assert.Equal([typeof(EndsOnlyAChild), typeof(EndsOnlyAChildInAStep), typeof(EndsOnlyAComponent), typeof(SameName.Without.Ending)],
+            without.Where(type => type.FullName!.StartsWith(typeof(EndedObjectTests).FullName!, comparisonType: StringComparison.Ordinal)));
+    }
+
+    // The types under a root that declare a Dispose, and those among them that never call the Dispose of their base.
+    private static (IReadOnlyList<Type> Overriding, IReadOnlyList<Type> WithoutBaseCall) DisposeWithoutBaseCall(IReadOnlyList<Assembly> assemblies)
+    {
+        (IReadOnlyList<SoundDrawScan.MethodCalls> methods, _) = SoundDrawScan.Read(AppContext.BaseDirectory, assemblies: assemblies.Select(assembly => assembly.GetName().Name!));
+        ILookup<(string, string), SoundDrawScan.Callee> calls = methods
+            .SelectMany(method => method.Callees.Select(callee => (Key: (method.FullTypeName, method.Site), Callee: callee)))
+            .ToLookup(pair => pair.Key, pair => pair.Callee);
+        Type[] overriding = [.. assemblies
+            .SelectMany(assembly => assembly.GetTypes())
+            .Where(type => type.IsSubclassOf(typeof(EngineObject)) || type.IsSubclassOf(typeof(Component)))
+            .Where(type => type.GetMethod("Dispose", bindingAttr: BindingFlags.Instance | BindingFlags.Public | BindingFlags.DeclaredOnly, types: []) is not null)
+            .OrderBy(type => type.FullName, comparer: StringComparer.Ordinal)];
+        return (overriding, [.. overriding.Where(type => !CallsBase(type, method: "Dispose"))]);
+
+        // A base call in a lambda goes through a method that the compiler makes and names <>n__0.
+        bool CallsBase(Type type, string method) => calls[(type.FullName!, $"{type.Name}.{method}")].Any(callee => IsBaseDispose(type, callee)
+            || (callee.FullTypeName == type.FullName && callee.Name.StartsWith("<>n__", comparisonType: StringComparison.Ordinal) && CallsBase(type, method: callee.Name)));
+    }
+
+    private static bool IsBaseDispose(Type type, SoundDrawScan.Callee callee)
+    {
+        if (callee.IsVirtual || callee.Name != "Dispose")
         {
-            return true;
+            return false;
         }
 
-        for (Type? ancestor = type.BaseType; ancestor is not null && callee.Name == "Dispose"; ancestor = ancestor.BaseType)
+        Type ancestor = type;
+        while (ancestor != typeof(EngineObject) && ancestor != typeof(Component))
         {
-            if (callee.TypeName == ancestor.Name)
+            ancestor = ancestor.BaseType!;
+            if (callee.FullTypeName == (ancestor.IsGenericType ? ancestor.GetGenericTypeDefinition() : ancestor).FullName)
             {
                 return true;
             }
@@ -180,6 +203,63 @@ public sealed class EndedObjectTests
         Assert.True(file.IsDisposed);
         _ = Assert.Throws<ObjectDisposedException>(() => file.ReadFrame(0).Length);
         _ = Assert.Throws<ObjectDisposedException>(() => file.ReadSound(0, data: new byte[4]));
+    }
+
+    private sealed class EndsOnlyAChild(EngineObject child) : EngineObject(null)
+    {
+        public override void Dispose() => child.Dispose();
+    }
+
+    private sealed class EndsOnlyAChildInAStep(EngineObject child) : EngineObject(null)
+    {
+        public override void Dispose()
+        {
+            Action step = child.Dispose;
+            step();
+        }
+    }
+
+    private sealed class EndsOnlyAComponent(Component child) : Component(null)
+    {
+        public override void Dispose() => child.Dispose();
+    }
+
+    private sealed class EndsInAStep(EngineObject child) : EngineObject(null)
+    {
+        public override void Dispose()
+        {
+            // The captured local puts the lambda in a class of its own.
+            EngineObject ended = child;
+            Array.ForEach([1], action: _ =>
+            {
+                ended.Dispose();
+                base.Dispose();
+            });
+        }
+    }
+
+    // Two types of one name. The end of the second does not count for the first.
+    private static class SameName
+    {
+        internal static class Without
+        {
+            internal sealed class Ending(EngineObject child) : EngineObject(null)
+            {
+                public override void Dispose() => child.Dispose();
+            }
+        }
+
+        internal static class With
+        {
+            internal sealed class Ending(EngineObject child) : EngineObject(null)
+            {
+                public override void Dispose()
+                {
+                    child.Dispose();
+                    base.Dispose();
+                }
+            }
+        }
     }
 
     private sealed class ProbeUnit : Unit

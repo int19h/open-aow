@@ -4,16 +4,15 @@ using Aow.Rtl;
 namespace Aow.Game.Audio;
 
 // every Sample (ProcessSound updates them)
-public sealed class SampleList : DelphiList<Sample>
+public sealed class SampleList : DelphiList<Sample>, IDisposable
 {
     public bool IsDisposed { get; private set; }
 
     // Sound.pas:710
-    public override void Dispose()
+    public void Dispose()
     {
         IsDisposed = true;
         Clear();
-        base.Dispose();
     }
 
     // Sound.pas:716

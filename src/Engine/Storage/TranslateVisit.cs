@@ -9,7 +9,7 @@ namespace Aow.Engine.Storage;
 // Visits every string of an object tree through TranslateString and TranslateStrings. Nothing
 // is read or written. The visit is MainPersist, and the persister is not loading, so the visit
 // clears nothing.
-public class TranslateVisit(GameEngine engine) : IDisposable
+public class TranslateVisit(GameEngine engine)
 {
     // Answers true to go on after the failure.
     public delegate bool TranslateErrorHandler(string message);
@@ -17,11 +17,6 @@ public class TranslateVisit(GameEngine engine) : IDisposable
     private TranslateErrorHandler? _onError;
 
     public GameEngine Engine { get; } = engine;
-
-    // Engine.pas:10831
-    public virtual void Dispose()
-    {
-    }
 
     public void SetErrorHandler(TranslateErrorHandler handler) => _onError = handler;
 

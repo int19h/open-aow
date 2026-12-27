@@ -342,7 +342,7 @@ public sealed class BuildRoadTests
         Assert.Equal(20, cost);
 
         // The installed control reports a valid path, so the gold comparison is the refusal.
-        using AcceptingMoveControl accepting = new(map);
+        AcceptingMoveControl accepting = new(map);
         MoveControl previous = InstallMoveControl(map, replacement: accepting);
         try
         {

@@ -508,15 +508,7 @@ public sealed partial class TitleScene(UIContext ui) : UIModule(ui)
     }
 
     // AoWTitleScene.pas:448
-    public void TitleSceneDestroy()
-    {
-        for (int i = _credits.Count - 1; i >= 0; i--)
-        {
-            (_credits[i] as IDisposable)?.Dispose();
-        }
-
-        _credits?.Clear();
-    }
+    public void TitleSceneDestroy() => _credits?.Clear();
 
     // AoWTitleScene.pas:456
     public void WindowUpdate()

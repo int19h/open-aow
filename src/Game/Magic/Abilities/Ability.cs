@@ -80,7 +80,6 @@ public class Ability(AbilityId abilityId, CustomNode? owner) : EngineObject(owne
     public override void Dispose()
     {
         SfxLibrary.Dispose();
-        ImageSequences.Dispose();
         base.Dispose();
     }
 

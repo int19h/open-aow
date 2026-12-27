@@ -553,7 +553,7 @@ public sealed class OriginalAIBugTests
         using NamedWander wander = new(null) { Holder = EngineFixture.Engine };
         _ = wander.Activate(groupControl);
         MoveControl previousMoveControl = map.Map.MoveControl;
-        using WanderMoveControl moveControl = new(map.Map);
+        WanderMoveControl moveControl = new(map.Map);
         SetField(map.Map, name: "<MoveControl>k__BackingField", value: moveControl);
         try
         {

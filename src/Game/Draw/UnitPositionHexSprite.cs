@@ -74,7 +74,6 @@ public sealed class UnitPositionHexSprite(CustomNode? owner) : SingleHexSprite(o
         if (Activated() && Owner.Owner.Map.Status.Contains(HexSpriteMapStatuses.Editting))
         {
             GameEngine engine = GetEngine();
-            engine.GamePack.ImageLibraryManager.ReleaseImageLibrary(ImageLibraryManagerCategories.Disk, fileName: "TCUNITS.ILB");
             // The battle can be over before the position goes.
             if (engine.CombatMapOrNull is not { } combatMap)
             {

@@ -60,7 +60,6 @@ public sealed class UnitGraphicsResource : EngineResource, IEngineAttachment
     // UnitHS.PAS:12
     public override void Dispose()
     {
-        _sequences.Dispose();
         SfxLibraries[0].Dispose();
         SfxLibraries[1].Dispose();
         SfxLibraries[2].Dispose();

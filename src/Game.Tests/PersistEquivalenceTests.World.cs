@@ -332,33 +332,27 @@ public sealed partial class PersistEquivalenceTests
             TextControlItem item = new(null!) { Holder = EngineFixture.Engine, Id = 3, Name = "Intro" };
             _ = item.Text.Add("Welcome");
             item.SetOwner(texts);
-            using (DictionaryStream stream = new(dictionary))
-            {
-                stream.Object(texts, id: 0);
-                Assert.Equal(["lines 1"], stream.Visited);
-                Assert.Equal(["TextControl", "TextControlItem"], stream.Objects);
-            }
+            DictionaryStream stream = new(dictionary);
+            stream.Object(texts, id: 0);
+            Assert.Equal(["lines 1"], stream.Visited);
+            Assert.Equal(["TextControl", "TextControlItem"], stream.Objects);
             Assert.Equal("Willkommen", item.Text[0]);
             Assert.Equal("Intro", item.Name);
 
             using Sign sign = new(null!) { Holder = EngineFixture.Engine };
             _ = sign.Text.Add("Beware");
-            using (DictionaryStream stream = new(dictionary))
-            {
-                stream.Object(sign, id: 0);
-                Assert.Equal(["lines 1"], stream.Visited);
-            }
+            stream = new(dictionary);
+            stream.Object(sign, id: 0);
+            Assert.Equal(["lines 1"], stream.Visited);
             Assert.Equal("Vorsicht", sign.Text[0]);
 
             using StructureResource resource = new(null!) { Holder = EngineFixture.Engine };
             _ = resource.Description.Add("A tall tower");
             typeof(StructureResource).GetProperty(nameof(StructureResource.SelectSfx))!.SetValue(resource, value: "bell.wav");
-            using (DictionaryStream stream = new(dictionary))
-            {
-                stream.Object(resource, id: 0);
-                Assert.Contains("lines 1", collection: stream.Visited);
-                Assert.DoesNotContain("bell.wav", collection: stream.Visited);
-            }
+            stream = new(dictionary);
+            stream.Object(resource, id: 0);
+            Assert.Contains("lines 1", collection: stream.Visited);
+            Assert.DoesNotContain("bell.wav", collection: stream.Visited);
             Assert.Equal("Ein hoher Turm", resource.Description[0]);
             Assert.Equal("bell.wav", resource.SelectSfx);
 
@@ -372,25 +366,21 @@ public sealed partial class PersistEquivalenceTests
             post.SetOwnerWithoutNotify(field);
             field.HexSpriteList = [post];
             field.StoredCount = 1;
-            using (DictionaryStream stream = new(dictionary))
-            {
-                stream.Object(level, id: 0);
-                Assert.Equal(["lines 1"], stream.Visited);
-                Assert.Equal(["MapLevel", "MapField", "Sign"], stream.Objects);
-            }
+            stream = new(dictionary);
+            stream.Object(level, id: 0);
+            Assert.Equal(["lines 1"], stream.Visited);
+            Assert.Equal(["MapLevel", "MapField", "Sign"], stream.Objects);
             Assert.Equal("Vorsicht", post.Text[0]);
 
             map.MapName = "Tower";
             _ = map.Description.Add("Welcome");
             map.SetModified();
-            using (DictionaryStream stream = new(dictionary))
-            {
-                stream.Object(map, id: 0);
-                Assert.Contains("Tower", collection: stream.Visited);
-                Assert.Contains("TextControl", collection: stream.Objects);
-                Assert.DoesNotContain("StartupSongList", collection: stream.Objects);
-                Assert.DoesNotContain("SongList", collection: stream.Objects);
-            }
+            stream = new(dictionary);
+            stream.Object(map, id: 0);
+            Assert.Contains("Tower", collection: stream.Visited);
+            Assert.Contains("TextControl", collection: stream.Objects);
+            Assert.DoesNotContain("StartupSongList", collection: stream.Objects);
+            Assert.DoesNotContain("SongList", collection: stream.Objects);
             Assert.Equal("Turm", map.MapName);
             Assert.Equal("Willkommen", map.Description[0]);
             Assert.True(map.Status.Contains(HexSpriteMapStatuses.Modified));

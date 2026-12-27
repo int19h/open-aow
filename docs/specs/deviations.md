@@ -2766,7 +2766,7 @@ Section 260 has the units and the armies after a failure.
 
 A storm that kills its caster ends in the original too. A dead hero stays registered (section 141), so the event finds him on its next run.
 
-**Port.** The storm remembers the map that waits for it. `Storm.FinalizeStorm` gives the lock and the images back once, and `Storm.Dispose` calls it for a storm that did not reach its last frame. `StormSpellTokenEvent` and `Altar` dispose of the storm when a run fails, and the failure goes on to the executor as before. A map that closes disposes of the storm on it, and no event window opens on that map any more.
+**Port.** The storm remembers the map that waits for it. `Storm.FinalizeStorm` gives the lock back once and lets go of the images, and `Storm.Dispose` calls it for a storm that did not reach its last frame. `StormSpellTokenEvent` and `Altar` dispose of the storm when a run fails, and the failure goes on to the executor as before. A map that closes disposes of the storm on it, and no event window opens on that map any more. An image library stays loaded from its first use to the end of the engine and counts no links (issue 334), so no storm leaves one too many.
 
 No save stores a storm, in the original and in the port. A save from a game with a storm that stayed loads without it.
 
@@ -3423,7 +3423,7 @@ The search is for a step in a window that needs a living player and fails when t
 
 | layer | handling |
 |---|---|
-| product tests | `GameContentStartTests.AGoodSaveWithAMissingHeroSetIsNotCalledCorrupt`, `AHalfSetAndHalfLibrariesAreRecordedWithoutAUnitBox`, `AHalfImageLibraryIsRecordedAndAPlayerLibraryKeepsItsMessage`, `AHalfDictionaryIsRecordedAndAPlayerDictionaryIsNot`, `TheStartDoesNotOpenTitleScr`, `AHalfTitleScreenStillFailsTheLengthCheck`, `AVersion3LibraryIgnoresAStaleLength` and `ACutTargetLibraryIsNamedOnceAndALaterLoadKeepsItsOwnReason`. `ControlStyleConstructionTests.ADamagedFlagLibraryStaysLinkedUntilDispose` and `APlayerLibraryLinkThrowsAndIsNotRecorded`. `MobileImportTests.AKnownFileTakesTheGenerationOfThePresentLoad`, `ALaterAimOfADamagedTargetLibraryQueuesNoDrawMessage`, `ADamagedCombatLibraryLogsTheMissAndQueuesNoDrawMessage`, `ANotedMissAndAPlainMissOfOneKindStayApart` and `AMissingLibraryDrawQueuesNoSecondMessage`. `BattleAIOverflowShapeTests.ARoundAttackOnAnEmptyLibraryStops` |
+| product tests | `GameContentStartTests.AGoodSaveWithAMissingHeroSetIsNotCalledCorrupt`, `AHalfSetAndHalfLibrariesAreRecordedWithoutAUnitBox`, `AHalfImageLibraryIsRecordedAndAPlayerLibraryKeepsItsMessage`, `AHalfDictionaryIsRecordedAndAPlayerDictionaryIsNot`, `TheStartDoesNotOpenTitleScr`, `AHalfTitleScreenStillFailsTheLengthCheck`, `AVersion3LibraryIgnoresAStaleLength` and `ACutTargetLibraryIsNamedOnceAndALaterLoadKeepsItsOwnReason`. `ControlStyleConstructionTests.ADamagedFlagLibraryIsStillTheLibraryOfTheFlags` and `APlayerLibraryLinkThrowsAndIsNotRecorded`. `MobileImportTests.AKnownFileTakesTheGenerationOfThePresentLoad`, `ALaterAimOfADamagedTargetLibraryQueuesNoDrawMessage`, `ADamagedCombatLibraryLogsTheMissAndQueuesNoDrawMessage`, `ANotedMissAndAPlainMissOfOneKindStayApart` and `AMissingLibraryDrawQueuesNoSecondMessage`. `BattleAIOverflowShapeTests.ARoundAttackOnAnEmptyLibraryStops` |
 | oracle, scenarios, frames | unaffected |
 | persistence | a good save is left as it is. The message names the game file that did not read |
 

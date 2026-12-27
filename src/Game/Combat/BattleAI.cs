@@ -17,7 +17,7 @@ namespace Aow.Game.Combat;
 
 // Side. Units. Allies. Enemies. Moves. Walls. CurrentMove. UnitIndex. UnitLimit. MinMoves.
 // HeroMoves. NormalUnits. IgnoreWalls. Flee. Status
-public sealed class BattleAI(EngineObject creator) : IDisposable
+public sealed class BattleAI(EngineObject creator)
 {
     private CombatSideIndex _side;
 
@@ -44,28 +44,6 @@ public sealed class BattleAI(EngineObject creator) : IDisposable
     private bool _isFailureReported;
 
     public AIStatus Status { get; set; }
-
-    // AoWTC.pas:762
-    public void Dispose()
-    {
-        _units.Clear();
-        _allies.Clear();
-        _enemies.Clear();
-        _walls.Clear();
-        _siegeShooters.Clear();
-        _siegeDefenders.Clear();
-        ClearMoves();
-    }
-
-    private void ClearMoves()
-    {
-        for (int i = 0, last = _moves.Count - 1; i <= last; i++)
-        {
-            (_moves[i] as IDisposable)?.Dispose();
-        }
-
-        _moves.Clear();
-    }
 
     // The node that created this battle AI. It and the nodes it creates reach the engine through it.
     public EngineObject Creator { get; } = creator;
@@ -854,12 +832,6 @@ public sealed class BattleAI(EngineObject creator) : IDisposable
                 }
 
                 TacticalArithmetic.AddTo(ref moveValue, amount: total, procedure: "TCAI.EvalPath");
-                {
-                    for (int i = 0, last = obstacles.Count - 1; i <= last; i++)
-                    {
-                        (obstacles[i] as IDisposable)?.Dispose();
-                    }
-                }
                 return (TacticalArithmetic.Subtract(originalValue, right: moveValue, procedure: "TCAI.EvalPath"), moveValue);
             case BattleEffectType.None:
             case BattleEffectType.Touch:
@@ -2080,10 +2052,6 @@ public sealed class BattleAI(EngineObject creator) : IDisposable
                 }
             }
         }
-
-        movePath.Dispose();
-        basePath.Dispose();
-        detourPath.Dispose();
     }
 
     // AoWTC.pas:2073, AoWTC.pas:2095, AoWTC.pas:2121, AoWTC.pas:2132. The original compares
@@ -2100,7 +2068,7 @@ public sealed class BattleAI(EngineObject creator) : IDisposable
     {
         Status = AIStatus.Done;
         _currentMove = 0;
-        ClearMoves();
+        _moves.Clear();
         ReportFailure(exception, dialogText);
     }
 
@@ -2137,7 +2105,7 @@ public sealed class BattleAI(EngineObject creator) : IDisposable
                         _units.Clear();
                         _allies.Clear();
                         _enemies.Clear();
-                        ClearMoves();
+                        _moves.Clear();
                         _walls.Clear();
                         _siegeShooters.Clear();
                         CombatMap combatMap = Creator.GetEngine().CombatMap;
@@ -2441,13 +2409,6 @@ public sealed class BattleAI(EngineObject creator) : IDisposable
                                     }
                                 }
 
-                                i = 0;
-                                int limit = abilities.Count - 1;
-                                for (; i <= limit; i += 1)
-                                {
-                                    (abilities[i] as IDisposable)?.Dispose();
-                                }
-
                                 abilities.Clear();
                                 try
                                 {
@@ -2518,15 +2479,6 @@ public sealed class BattleAI(EngineObject creator) : IDisposable
                                         }
                                     }
                                 }
-
-                                i = 0;
-                                int lastAbilityIndex = abilities.Count - 1;
-                                for (; i <= lastAbilityIndex; i += 1)
-                                {
-                                    (abilities[i] as IDisposable)?.Dispose();
-                                }
-
-                                abilities.Dispose();
                             }
 
                             _unitIndex += 1;
@@ -2731,16 +2683,7 @@ public sealed class BattleAI(EngineObject creator) : IDisposable
                                             CheckUnit(cityWall.HexX, hexY, hits: cityWall.HitPoints * 2, hitPoints: TacticalTables.WallMaxHitPoints[cityWall.WallType - 1], settings, unit: unit, target: checkUnitCombatMap.Combat.CombatData.Wall!, abilities, wall: cityWall);
                                         }
                                     }
-
-                                    i = 0;
-                                    int lastAbilityIndex = abilities.Count - 1;
-                                    for (; i <= lastAbilityIndex; i += 1)
-                                    {
-                                        (abilities[i] as IDisposable)?.Dispose();
-                                    }
                                 }
-
-                                abilities.Dispose();
                             }
 
                             _unitIndex += 1;
@@ -3210,9 +3153,6 @@ public sealed class BattleAI(EngineObject creator) : IDisposable
                                     move.UnitHexSprite.Unit.MovePoints = movePointsBefore;
                                 }
                             }
-
-                            (
-                            _moves[0] as IDisposable)?.Dispose();
                             _moves.RemoveAt(0);
                         }
 
@@ -3221,7 +3161,7 @@ public sealed class BattleAI(EngineObject creator) : IDisposable
                             Status = AIStatus.Done;
                         }
 
-                        ClearMoves();
+                        _moves.Clear();
                         _currentMove = 0;
                     }
                     catch (Exception exception)

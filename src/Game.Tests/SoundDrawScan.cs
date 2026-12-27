@@ -28,14 +28,22 @@ internal static class SoundDrawScan
         .Select(field => (OpCode)field.GetValue(null)!)
         .ToFrozenDictionary(opCode => opCode.Value, opCode => opCode.OperandType);
 
-    /// <summary>A call a method makes: the declaring type's namespace and name, and the member's name.</summary>
-    public readonly record struct Callee(string Namespace, string TypeName, string Name)
+    /// <summary>
+    /// A call a method makes: the declaring type's namespace, name and full name, the member's name,
+    /// and whether the receiver's own override runs. The compiler names the type that declares a
+    /// virtual method first, so only <paramref name="IsVirtual"/> tells <c>base.Dispose()</c> from
+    /// <c>child.Dispose()</c>.
+    /// </summary>
+    public readonly record struct Callee(string Namespace, string TypeName, string FullTypeName, string Name, bool IsVirtual)
     {
         public override string ToString() => $"{TypeName}.{Name}";
     }
 
-    /// <summary>The calls of one source method, named <c>Type.Method</c>.</summary>
-    public sealed record MethodCalls(string Site, IReadOnlyList<Callee> Callees);
+    /// <summary>
+    /// The calls of one source method, named <c>Type.Method</c>. Types of one name in different
+    /// places have an entry each, with the full name in <paramref name="FullTypeName"/>.
+    /// </summary>
+    public sealed record MethodCalls(string FullTypeName, string Site, IReadOnlyList<Callee> Callees);
 
     /// <summary>
     /// A random draw from the game's generators: any member named <c>Random</c> or
@@ -68,7 +76,7 @@ internal static class SoundDrawScan
     /// </summary>
     public static (IReadOnlyList<MethodCalls> Methods, IReadOnlySet<string> Wrappers) Read(string directory, IEnumerable<string> assemblies)
     {
-        Dictionary<string, List<Callee>> calls = [];
+        Dictionary<(string FullTypeName, string Site), List<Callee>> calls = [];
         HashSet<string> wrappers = [];
         foreach (string name in assemblies)
         {
@@ -91,7 +99,7 @@ internal static class SoundDrawScan
                     _ = wrappers.Add(methodName);
                 }
 
-                string site = Site(reader, method);
+                (string FullTypeName, string Site) site = Site(reader, method);
                 if (!calls.TryGetValue(site, out List<Callee>? list))
                 {
                     calls[site] = list = [];
@@ -101,7 +109,7 @@ internal static class SoundDrawScan
             }
         }
 
-        return ([.. calls.Select(pair => new MethodCalls(pair.Key, Callees: pair.Value))], wrappers);
+        return ([.. calls.Select(pair => new MethodCalls(pair.Key.FullTypeName, Site: pair.Key.Site, Callees: pair.Value))], wrappers);
     }
 
     private static List<Callee> Callees(MetadataReader reader, MethodBodyBlock body)
@@ -120,7 +128,8 @@ internal static class SoundDrawScan
             if (operandType == OperandType.InlineMethod)
             {
                 int token = il.ReadInt32();
-                if (Resolve(reader, handle: MetadataTokens.EntityHandle(token)) is Callee callee)
+                bool isVirtual = value == OpCodes.Callvirt.Value || value == OpCodes.Ldvirtftn.Value;
+                if (Resolve(reader, handle: MetadataTokens.EntityHandle(token), isVirtual) is Callee callee)
                 {
                     callees.Add(callee);
                 }
@@ -144,44 +153,42 @@ internal static class SoundDrawScan
         : operandType == OperandType.InlineSwitch ? 4 * il.ReadInt32()
         : 4;
 
-    private static Callee? Resolve(MetadataReader reader, EntityHandle handle)
+    private static Callee? Resolve(MetadataReader reader, EntityHandle handle, bool isVirtual)
     {
         if (handle.Kind == HandleKind.MethodDefinition)
         {
             MethodDefinition definition = reader.GetMethodDefinition((MethodDefinitionHandle)handle);
-            (string definitionNamespace, string definitionType) = TypeName(reader, handle: definition.GetDeclaringType());
-            return new Callee(definitionNamespace, TypeName: definitionType, Name: reader.GetString(definition.Name));
+            (string definitionNamespace, string definitionType, string definitionFullType) = TypeName(reader, handle: definition.GetDeclaringType());
+            return new Callee(definitionNamespace, TypeName: definitionType, FullTypeName: definitionFullType, Name: reader.GetString(definition.Name), isVirtual);
         }
 
         if (handle.Kind == HandleKind.MemberReference)
         {
             MemberReference reference = reader.GetMemberReference((MemberReferenceHandle)handle);
-            (string referenceNamespace, string referenceType) = TypeName(reader, handle: reference.Parent);
-            return new Callee(referenceNamespace, TypeName: referenceType, Name: reader.GetString(reference.Name));
+            (string referenceNamespace, string referenceType, string referenceFullType) = TypeName(reader, handle: reference.Parent);
+            return new Callee(referenceNamespace, TypeName: referenceType, FullTypeName: referenceFullType, Name: reader.GetString(reference.Name), isVirtual);
         }
 
         return handle.Kind == HandleKind.MethodSpecification
-            ? Resolve(reader, handle: reader.GetMethodSpecification((MethodSpecificationHandle)handle).Method)
+            ? Resolve(reader, handle: reader.GetMethodSpecification((MethodSpecificationHandle)handle).Method, isVirtual)
             : null;
     }
 
-    private static (string Namespace, string Name) TypeName(MetadataReader reader, EntityHandle handle)
+    // The full name is the one of reflection: a nested type follows its outer type and a plus sign.
+    private static (string Namespace, string Name, string FullName) TypeName(MetadataReader reader, EntityHandle handle)
     {
         if (handle.Kind == HandleKind.TypeDefinition)
         {
             TypeDefinition definition = reader.GetTypeDefinition((TypeDefinitionHandle)handle);
             TypeDefinitionHandle outer = definition.GetDeclaringType();
-            return outer.IsNil
-                ? (reader.GetString(definition.Namespace), reader.GetString(definition.Name))
-                : (TypeName(reader, handle: outer).Namespace, reader.GetString(definition.Name));
+            return NamedType(reader, typeNamespace: definition.Namespace, name: definition.Name, outer: outer.IsNil ? null : outer);
         }
 
         if (handle.Kind == HandleKind.TypeReference)
         {
             TypeReference reference = reader.GetTypeReference((TypeReferenceHandle)handle);
-            return reference.ResolutionScope.Kind == HandleKind.TypeReference
-                ? (TypeName(reader, handle: reference.ResolutionScope).Namespace, reader.GetString(reference.Name))
-                : (reader.GetString(reference.Namespace), reader.GetString(reference.Name));
+            return NamedType(reader, typeNamespace: reference.Namespace, name: reference.Name,
+                outer: reference.ResolutionScope.Kind == HandleKind.TypeReference ? reference.ResolutionScope : null);
         }
 
         if (handle.Kind == HandleKind.TypeSpecification)
@@ -194,7 +201,20 @@ internal static class SoundDrawScan
             }
         }
 
-        return ("", "");
+        return ("", "", "");
+    }
+
+    private static (string Namespace, string Name, string FullName) NamedType(MetadataReader reader, StringHandle typeNamespace, StringHandle name, EntityHandle? outer)
+    {
+        string typeName = reader.GetString(name);
+        if (outer is EntityHandle outerHandle)
+        {
+            (string outerNamespace, _, string outerFullName) = TypeName(reader, handle: outerHandle);
+            return (outerNamespace, typeName, $"{outerFullName}+{typeName}");
+        }
+
+        string namespaceName = reader.GetString(typeNamespace);
+        return (namespaceName, typeName, namespaceName.Length == 0 ? typeName : $"{namespaceName}.{typeName}");
     }
 
     private static EntityHandle ReadGenericType(ref BlobReader blob)
@@ -205,7 +225,7 @@ internal static class SoundDrawScan
 
     // The method as written in source: a compiler-generated method or type takes the name of the
     // source method that holds it (<Outer>b__0_0, <Outer>g__Local|0_0, <Outer>d__3.MoveNext).
-    private static string Site(MetadataReader reader, MethodDefinition method)
+    private static (string FullTypeName, string Site) Site(MetadataReader reader, MethodDefinition method)
     {
         string methodName = reader.GetString(method.Name);
         TypeDefinitionHandle typeHandle = method.GetDeclaringType();
@@ -216,7 +236,7 @@ internal static class SoundDrawScan
             string typeName = reader.GetString(type.Name);
             if (!typeName.StartsWith('<') || type.GetDeclaringType().IsNil)
             {
-                return $"{typeName}.{generatedFrom ?? methodName}";
+                return (TypeName(reader, handle: typeHandle).FullName, $"{typeName}.{generatedFrom ?? methodName}");
             }
 
             generatedFrom ??= SourceName(typeName);

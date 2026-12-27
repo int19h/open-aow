@@ -60,8 +60,6 @@ public sealed class CombatPredictor : IDisposable
     {
         IsDisposed = true;
         Reset();
-        Sides[0].Dispose();
-        Sides[1].Dispose();
     }
 
     // CombatPredictor.pas:311

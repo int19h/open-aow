@@ -95,7 +95,7 @@ public sealed class EmptyTerrainReadTests
         {
             MapField field = AttachContainer(map, width: 1, height: 1).GetField(0, 0, level: 0);
             Assert.True(map.SetViewPort(0, pixelY: 0, mapLevel: 0, width: 64, height: 64));
-            using Dib16Surface blank = new(128, height: 128, pixelFormatId: PixelFormat.Rgb555);
+            Dib16Surface blank = new(128, height: 128, pixelFormatId: PixelFormat.Rgb555);
             Assert.Equal(GraphicsResult.Ok, blank.Clear(Color.Black));
             DrawGrid(map, surface: blank);
             if (flag is not null)
@@ -108,7 +108,7 @@ public sealed class EmptyTerrainReadTests
             }
 
             field.SetTerrain(TerrainType.Border);
-            using Dib16Surface border = new(128, height: 128, pixelFormatId: PixelFormat.Rgb555);
+            Dib16Surface border = new(128, height: 128, pixelFormatId: PixelFormat.Rgb555);
             Assert.Equal(GraphicsResult.Ok, border.Clear(Color.Black));
             DrawGrid(map, surface: border);
             if (flag is not null)
@@ -125,14 +125,7 @@ public sealed class EmptyTerrainReadTests
             if (flag is not null)
             {
                 flagControl.Flags = previousLibrary;
-                if (previousLibrary is null)
-                {
-                    lentLibrary!.Dispose();
-                }
-                else
-                {
-                    previousLibrary.SetImage(7, image: null);
-                }
+                previousLibrary?.SetImage(7, image: null);
             }
 
             map.Dispose();
@@ -365,11 +358,6 @@ public sealed class EmptyTerrainReadTests
 
         [SuppressMessage("Style", "IDE0060:Remove unused parameter", Justification = "LibraryImage.Show requires the coordinates and the surface, and this override only counts the call.")]
         public override void Show(int x, int y, in LockedSurface lockedSurface) => Shows += 1;
-
-        // LibraryImage.Dispose looks the image class up in the catalog. This stand-in is not registered.
-        public override void Dispose()
-        {
-        }
     }
 
     private sealed class OneHexBuilder(StructureResource resource) : StructureConstructionControl(null!)

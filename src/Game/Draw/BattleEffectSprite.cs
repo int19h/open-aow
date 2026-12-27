@@ -39,13 +39,6 @@ public sealed partial class BattleEffectSprite(CustomNode? owner) : FixedVisible
     public CombatAction? CombatAction { get; set; }
     public BattleEffectType EffectType { get; set; }
 
-    // AoWTC.pas:5221
-    public override void Dispose()
-    {
-        Path.Dispose();
-        base.Dispose();
-    }
-
     // AoWTC.pas:5239
     public override int GetShowPriority() => 1_811_939_328;
 
@@ -1436,8 +1429,6 @@ public sealed partial class BattleEffectSprite(CustomNode? owner) : FixedVisible
 
                             TacticalArithmetic.AddTo(ref i, amount: 1, procedure: "TfxHS.NewFrame");
                         }
-
-                        Path.Dispose();
                         Path = newPath;
                         int count22 = Path.Count;
                         int difference114 = TacticalArithmetic.Subtract(count22, right: 1, procedure: "TfxHS.NewFrame");

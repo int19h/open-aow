@@ -36,12 +36,6 @@ public sealed class AbilityControl : EngineObject
     public override void Dispose()
     {
         UnregisterAll();
-        for (int kindOrdinal = (int)AbilityType.Enhancement; kindOrdinal <= (int)AbilityType.Enchantment; kindOrdinal++)
-        {
-            AbilityType kind = (AbilityType)kindOrdinal;
-            AbilitiesByType[(int)kind].Dispose();
-        }
-
         Abilities.Clear();
         base.Dispose();
     }
@@ -108,7 +102,6 @@ public sealed class AbilityControl : EngineObject
             {
                 AbilityType abilityType = ability.GetAbilityType();
                 _ = AbilitiesByType[(int)abilityType].Remove(ability);
-                Abilities[id]!.ImageSequences.ReleaseImageLibrary();
                 (Abilities[id] as IDisposable)?.Dispose();
                 Abilities[id] = null;
             }

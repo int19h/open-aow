@@ -39,7 +39,7 @@ public sealed class FilmPlayerTests
     {
         using FilmPlayer film = new(new MemoryStream(s_film), _clock);
         film.Play(soundSystem: null);
-        using DataSurface surface = new(24, 20, pixelFormatId: PixelFormat.Rgb555, palette: null);
+        DataSurface surface = new(24, 20, pixelFormatId: PixelFormat.Rgb555, palette: null);
         MemoryMarshal.Cast<byte, ushort>(surface.Data).Fill(0b0111_1100_0000_0000);
         SurfaceLock surfaceLock = surface.Lock();
         Assert.True(surfaceLock.Result.IsSuccess());

@@ -53,7 +53,7 @@ public sealed class DoubledManaTests(ITestOutputHelper output)
 
                 Hero caster = Caster(combat);
                 Spell spell = combat.GetEngine().GamePack.SpellControl[spellId];
-                using UIContext ui = new(combat.GetEngine());
+                UIContext ui = new(combat.GetEngine());
                 SpellBook book = LoadBook(ui);
                 try
                 {

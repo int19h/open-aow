@@ -99,7 +99,7 @@ public sealed class CatalogWalkCoverageTests
             source.SetUnit(troop);
 
             ability = new SpellCastingAbility(null, holder: EngineFixture.Engine);
-            using FastBattleCommandList commands = new(source, combat: battle, side: battle.Sides[(int)CombatSideIndex.Attacker]);
+            FastBattleCommandList commands = new(source, combat: battle, side: battle.Sides[(int)CombatSideIndex.Attacker]);
             ability.FastBattlePrefetchCombatCommands(commands);
 
             Assert.Equal([SpellId.DispelMagic.Value, SpellId.Bless.Value, SpellId.Fireball.Value], visits);

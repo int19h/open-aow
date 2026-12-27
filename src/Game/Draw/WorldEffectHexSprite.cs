@@ -25,13 +25,6 @@ public sealed class WorldEffectHexSprite(CustomNode? owner) : FixedVisibleHexSpr
 
     public WorldEffectType EffectType { get; set; }
 
-    // Army.PAS:5334
-    public override void Dispose()
-    {
-        Path.Dispose();
-        base.Dispose();
-    }
-
     // Army.PAS:5353
     public override int GetShowPriority() => 1_811_939_328;
 

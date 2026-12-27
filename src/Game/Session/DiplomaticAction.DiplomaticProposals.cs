@@ -9,7 +9,7 @@ public partial class DiplomaticAction
     // Diplomacy.pas:826, 950).
     public void RetrieveDefaultMessage(PlayerId? source, int target, PlayerId? other, DiplomaticActionReaction reaction)
     {
-        using DelphiStringList text = new();
+        DelphiStringList text = [];
         RetrieveDefaultDiplomaticActionMessage(source, target: PlayerId.FromOriginal(target), otherPlayerNumber: PlayerIdExtensions.ToOriginal(other), Proposal, reaction, text, engine: GetEngine());
         Proposal = Proposal with { Message = DiplomaticProposal.Lines(text) };
     }

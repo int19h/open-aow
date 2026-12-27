@@ -41,7 +41,6 @@ public sealed class HexSpriteMapViewer : Component
             _hexSpriteMap.SetCenterViewHandler(null);
             _hexSpriteMap.SetViewLevelHandler(null);
         }
-        CenteredSurface?.Dispose();
         base.Dispose();
     }
 
@@ -216,7 +215,6 @@ public sealed class HexSpriteMapViewer : Component
                 }
                 else
                 {
-                    CenteredSurface?.Dispose();
                     CenteredSurface = null;
                 }
 
@@ -352,7 +350,6 @@ public sealed class HexSpriteMapViewer : Component
     {
         if (CenteredSurface is not null && CenteredSurface.GetPixelFormatId() != surface.GetPixelFormatId())
         {
-            CenteredSurface.Dispose();
             CenteredSurface = null;
         }
 

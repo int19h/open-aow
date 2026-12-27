@@ -1,7 +1,7 @@
 namespace Aow.Rtl;
 
 // CLASSES.PAS TList with a typed element. The algorithms are DelphiListCore.
-public class DelphiList<T> : IDisposable, IReadOnlyList<T?> where T : class
+public class DelphiList<T> : IReadOnlyList<T?> where T : class
 {
     private T?[] _items = [];
     private int _count;
@@ -147,9 +147,6 @@ public class DelphiList<T> : IDisposable, IReadOnlyList<T?> where T : class
         TraceSort?.Invoke(this, compare);
         DelphiListCore.SortStableAs(_items, _count, compare);
     }
-
-    // CLASSES.PAS TList.Destroy.
-    public virtual void Dispose() => Clear();
 
     // The items from the first to the last in index order, read through the indexer. Each step
     // reads the count again, as the index loop over a live count does.

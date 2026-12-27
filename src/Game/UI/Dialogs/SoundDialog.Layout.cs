@@ -14,7 +14,6 @@ public sealed partial class SoundDialog : ILayoutModule
     {
         session.Begin(this);
         Name = "SoundDlg";
-        _hasLayout = true;
         Window = new Window(this);
         session.BeginRead(Window);
         Window.Name = "Dlg";

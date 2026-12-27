@@ -329,7 +329,6 @@ public sealed class EmptyTerrainNoticeTests
             _ = control.Resources[0].Remove(waterResource);
             if (addedList)
             {
-                control.Resources[0].Dispose();
                 control.Resources.RemoveAt(0);
             }
 

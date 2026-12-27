@@ -12,7 +12,7 @@ namespace Aow.Game.Combat;
 
 // count, capacity, strikes, combat objects, cached damage values, units, strike counts,
 // attacker/defender damage types
-public sealed class MeleeRound(EngineObject creator) : IDisposable
+public sealed class MeleeRound(EngineObject creator)
 {
     // The node that created this round. It and the nodes it creates reach the engine through it.
     public EngineObject Creator { get; } = creator;
@@ -35,9 +35,6 @@ public sealed class MeleeRound(EngineObject creator) : IDisposable
     public DamageTypes AttackerDamageTypes { get; private set; }
 
     private DamageTypes _defenderDamageTypes;
-
-    // AoWAb.PAS:1492
-    public void Dispose() => SetCapacity(0);
 
     // AoWAb.PAS:1498
     public void SetCapacity(int newCapacity)

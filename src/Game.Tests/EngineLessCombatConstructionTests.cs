@@ -18,7 +18,7 @@ public sealed class EngineLessCombatConstructionTests
     {
         DetachedNode creator = new();
         Assert.Null(creator.GetEngine());
-        using TargetSelectionControl selection = new(creator);
+        TargetSelectionControl selection = new(creator);
         Assert.Same(creator, selection.Creator);
         _ = Assert.Throws<NullReferenceException>(() => selection.Initialize(creator));
         _ = Assert.Throws<NullReferenceException>(selection.Activate);

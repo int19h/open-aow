@@ -17,7 +17,7 @@ namespace Aow.Game.Combat;
 
 // FItems. FRandomTerrain. neighbor weights. terrain weights. terrain-tag weights. terrain
 // samples. tag samples. resource lists. FHomePosition
-public sealed class RandomBattleMapGenerator : IDisposable
+public sealed class RandomBattleMapGenerator
 {
     public ItemList? Items { get; private set; }
 
@@ -31,15 +31,6 @@ public sealed class RandomBattleMapGenerator : IDisposable
     private readonly List<MapObjectResource>[] _resources = new List<MapObjectResource>[286];
     // original allocates one extra list
     private int _homePosition;
-
-    // AoWTC.pas:4149
-    public void Dispose()
-    {
-        for (int i = 0; i <= 285; i++)
-        {
-            _resources[i].Clear();
-        }
-    }
 
     // AoWTC.pas:4137
     public RandomBattleMapGenerator(EngineObject creator)

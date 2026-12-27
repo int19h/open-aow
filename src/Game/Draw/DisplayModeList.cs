@@ -2,7 +2,7 @@
 namespace Aow.Game.Draw;
 
 // _list
-public sealed class DisplayModeList : IDisposable
+public sealed class DisplayModeList
 {
     private readonly List<DisplayModeItem> _list;
 
@@ -14,13 +14,6 @@ public sealed class DisplayModeList : IDisposable
 
     // GFXE.pas:12611
     public DisplayModeList() => _list = [];
-
-    // GFXE.pas:12617
-    public void Dispose()
-    {
-        Clear();
-        _list.Clear();
-    }
 
     // GFXE.pas:12624
     public void Clear()

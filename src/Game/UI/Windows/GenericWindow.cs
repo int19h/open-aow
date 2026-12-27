@@ -9,14 +9,6 @@ namespace Aow.Game.UI.Windows;
 // no fields of its own
 public class GenericWindow(Component? owner) : BaseWindow(owner)
 {
-
-    // AoWWinGeneric.pas:39
-    public override void Dispose()
-    {
-        (Buffer as IDisposable)?.Dispose();
-        base.Dispose();
-    }
-
     // AoWWinGeneric.pas:45
     public override void SetOwner(UIComponent? value)
     {

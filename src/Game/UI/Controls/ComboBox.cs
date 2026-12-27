@@ -56,13 +56,6 @@ public sealed partial class ComboBox : Control
         _hoverItem = -1;
     }
 
-    // AoWComboBox.pas:122
-    public override void Dispose()
-    {
-        _items.Dispose();
-        base.Dispose();
-    }
-
     // AoWComboBox.pas:128
     public override void Validate()
     {

@@ -14,14 +14,6 @@ public sealed class ArnoLine : Control
     private LibraryImage? _imageBottom;
     private readonly InterfaceImageLibrary _lineLibrary;
 
-    // AoWArnoLine.pas:47
-    public override void Dispose()
-    {
-        // A constructor that fails leaves the control with its owner before it has set the member.
-        _lineLibrary?.Dispose();
-        base.Dispose();
-    }
-
     // AoWArnoLine.pas:41
     public ArnoLine(Component owner) : base(owner) => _lineLibrary = new InterfaceImageLibrary(this);
 

@@ -32,7 +32,7 @@ public sealed class BattleAIOverflowShapeTests
     public void DamageEvaluationOverflowLeavesTheMethod()
     {
         using EngineObject creator = new(null);
-        using BattleAI battleAI = new(creator);
+        BattleAI battleAI = new(creator);
         using CombatObject source = new(null);
         using CombatObject target = new(null);
         using CombatObject anchor = new(null);
@@ -111,7 +111,7 @@ public sealed class BattleAIOverflowShapeTests
     public void DamageEvaluationSubtractionOverflowLeavesTheMethod()
     {
         using EngineObject creator = new(null);
-        using BattleAI battleAI = new(creator);
+        BattleAI battleAI = new(creator);
         using CombatObject source = new(null);
         using CombatObject target = new(null);
         using CombatObject anchor = new(null);
@@ -363,7 +363,7 @@ public sealed class BattleAIOverflowShapeTests
         ImageSequence sequence = new(null) { SequenceMode = SequenceMode.FrameTable, SequenceSpeed = 255 };
         sequence.FrameTable.SetCount(8_388_608);
         SetMember(sequence, name: "ImageLibrary", value: new CustomImageLibrary(null));
-        using ImageSequenceList list = new(null, imageLibrary: null);
+        ImageSequenceList list = new(null, imageLibrary: null);
         list.SetImageSequence(5, sequence: sequence);
         GamePack pack = EngineFixture.GamePack;
         FieldInfo sequences = MemberNames.Field(typeof(GamePack), name: "ImageSequences") ?? throw new MissingFieldException("ImageSequences");
@@ -394,7 +394,7 @@ public sealed class BattleAIOverflowShapeTests
     public void ARoundAttackOnAnEmptyLibraryStops()
     {
         GameEngine engine = EngineFixture.Engine;
-        using ImageSequenceList attacks = new(null, imageLibrary: null);
+        ImageSequenceList attacks = new(null, imageLibrary: null);
         ImageSequence attack = new(attacks) { SequenceMode = SequenceMode.FrameTable, SequenceSpeed = 0 };
         attack.FrameTable.SetCount(1);
         attack.FrameTable.List[0] = 4;
@@ -430,7 +430,6 @@ public sealed class BattleAIOverflowShapeTests
             sprite.Dispose();
             unit.Dispose();
             resource.Dispose();
-            body.Dispose();
             field.Dispose();
         }
     }
@@ -442,7 +441,7 @@ public sealed class BattleAIOverflowShapeTests
     {
         using StrategicMap map = new(null, holder: EngineFixture.Engine) { InitialRandomSeed = int.MaxValue };
         using IDisposable mapScope = EngineFixture.UseMap(map);
-        using RandomBattleMapGenerator generator = new(EngineFixture.Engine);
+        RandomBattleMapGenerator generator = new(EngineFixture.Engine);
         int seed = EngineFixture.Engine.Random.Seed;
         MapCoordinate battleLocation = EngineFixture.Engine.BattleLocation;
         try
@@ -722,7 +721,6 @@ public sealed class BattleAIOverflowShapeTests
             if (useGamePack)
             {
                 sequences.SetValue(obj: pack, value: originalSequences);
-                packList?.Dispose();
             }
 
             SetMember(sprite, name: "Abilities", value: new List<CombatAbilityRef>());
@@ -736,7 +734,7 @@ public sealed class BattleAIOverflowShapeTests
         using StrategicMap map = new(null, holder: EngineFixture.Engine);
         using IDisposable mapScope = EngineFixture.UseMap(map);
         CountedImage image = new();
-        using ImageSequence sequence = new(null) { SequenceMode = SequenceMode.None, OffsetX = offsetX, OffsetY = offsetY };
+        ImageSequence sequence = new(null) { SequenceMode = SequenceMode.None, OffsetX = offsetX, OffsetY = offsetY };
         CustomImageLibrary library = new(null) { Count = 1 };
         CustomImageLibrary.ImageItem[] images = [new() { Image = image, Reference = -1 }];
         SetMember(library, name: "Images", value: images);
@@ -1015,7 +1013,6 @@ public sealed class BattleAIOverflowShapeTests
 
         public void Dispose()
         {
-            BattleAI.Dispose();
             _combatScope.Dispose();
             _packScope.Dispose();
         }

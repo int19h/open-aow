@@ -180,7 +180,6 @@ public class GamePack : EngineNode, IChildList<GamePackChild>
     // tests are live.
     public override void Dispose()
     {
-        ImageSequences?.Dispose();
         TextControl?.Dispose();
         AbilityControl?.UnregisterAll();
         SpellControl?.UnregisterAll();
@@ -194,9 +193,7 @@ public class GamePack : EngineNode, IChildList<GamePackChild>
         TerrainTypes = null!;
         OverlayTypes = null!;
         DecorationTypes = null!;
-        ImageLibraryManagerOrNull?.Dispose();
         ImageLibraryManager = null;
-        SfxManager?.Dispose();
         SfxManager = null;
 
         Status &= ~HexSpriteSetStatuses.Destroying;

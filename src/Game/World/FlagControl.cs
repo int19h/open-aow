@@ -22,20 +22,6 @@ public class FlagControl : ControlStyleObject
 
     public CustomImageLibrary? Flags { get; set; }
 
-    // PlayerC.PAS:1920. The flags go back to the pack that owns this control, the one the
-    // constructor linked them from (issue 335, second-engine ownership). A detached or already
-    // disposed control has no pack to release from.
-    public override void Dispose()
-    {
-        if (Owner is GamePack gamePack)
-        {
-            gamePack.ImageLibraryManagerOrNull?.ReleaseImageLibrary(ImageLibraryManagerCategories.Disk, fileName: "Flags.ILB");
-        }
-
-        Flags = null;
-        base.Dispose();
-    }
-
     // PlayerC.PAS:1909
     private protected FlagControl(ConstructionContext context, CustomNode owner) : base(context, owner)
     {

@@ -78,24 +78,20 @@ public sealed partial class PersistEquivalenceTests
         using CombatUnit unit = new(null) { Holder = EngineFixture.Engine, Id = 3 };
         unit.SetUnit(hero);
         unit.Status = CombatObjectStatuses.Activated | CombatObjectStatuses.Destroyed;
-        using (DictionaryStream stream = new(dictionary))
-        {
-            stream.Object(unit, id: 0);
-            Assert.Contains("Archer", collection: stream.Visited);
-            Assert.Equal(["CombatUnit", "Hero"], stream.Objects.Take(2));
-        }
+        DictionaryStream stream = new(dictionary);
+        stream.Object(unit, id: 0);
+        Assert.Contains("Archer", collection: stream.Visited);
+        Assert.Equal(["CombatUnit", "Hero"], stream.Objects.Take(2));
         Assert.Same(hero, unit.Troop);
         Assert.Equal("Bogenschütze", hero.HeroName);
         Assert.Equal(CombatObjectStatuses.Destroyed, unit.Status);
 
         using CombatData data = new(null) { Holder = EngineFixture.Engine, Header = "Siege", Round = 4 };
         UpdateHeaderCombatAction action = new(null) { Holder = EngineFixture.Engine, Header = "Ambush" };
-        using (DictionaryStream stream = new(dictionary))
-        {
-            stream.Object(data, id: 0);
-            stream.Object(action, id: 0);
-            Assert.Equal(["Siege", "Ambush"], stream.Visited);
-        }
+        stream = new(dictionary);
+        stream.Object(data, id: 0);
+        stream.Object(action, id: 0);
+        Assert.Equal(["Siege", "Ambush"], stream.Visited);
         Assert.Equal(("Belagerung", 4, "Hinterhalt"), (data.Header, data.Round, action.Header));
 
         // The settings stand alone, without an owner.
@@ -103,12 +99,10 @@ public sealed partial class PersistEquivalenceTests
         Assert.Equal(1, settings.GetEditId("Painter"));
         using PluginControl plugins = new(null) { Holder = EngineFixture.Engine };
         _ = plugins.UsedPlugins.Add("Abilities");
-        using (DictionaryStream stream = new(dictionary))
-        {
-            stream.Object(settings, id: 0);
-            stream.Object(plugins, id: 0);
-            Assert.Empty(stream.Visited);
-        }
+        stream = new(dictionary);
+        stream.Object(settings, id: 0);
+        stream.Object(plugins, id: 0);
+        Assert.Empty(stream.Visited);
         Assert.Equal("Painter", settings.Editors[0]);
         Assert.Equal("Abilities", plugins.UsedPlugins[0]);
     }

@@ -80,7 +80,6 @@ public sealed class MissingSubjectWindow636Tests
 
         public void Dispose()
         {
-            UI.Dispose();
             _owner.Dispose();
             _session.Dispose();
         }

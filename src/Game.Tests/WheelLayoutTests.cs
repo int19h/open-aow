@@ -80,7 +80,6 @@ public sealed class WheelLayoutTests(WheelLayoutTests.Host host) : IClassFixture
             ("title", static ui => ui.Find<TitleWindow>()),
             ("unit banner", static ui => ui.Find<UnitBanner>()),
             ("general", static ui => ui.Find<General>()),
-            ("context", static ui => ui),
         ];
 
         public void Dispose() => Release(
@@ -170,7 +169,6 @@ public sealed class WheelLayoutTests(WheelLayoutTests.Host host) : IClassFixture
     [InlineData("title")]
     [InlineData("unit banner")]
     [InlineData("general")]
-    [InlineData("context")]
     public void AFailedWindowDisposeStillRunsTheOtherSteps(string failingWindow)
     {
         Host.Saved saved = Host.Saved.Capture();

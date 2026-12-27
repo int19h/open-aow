@@ -146,12 +146,10 @@ public class CombatMap : GameMap
         teardown.Step("clear battle started", step: () => BattleStarted = null);
         teardown.Step("clear mouse over target", step: () => MouseOverTargetChanged = null);
         teardown.Step("clear unit changed", step: () => UnitChanged = null);
-        teardown.Step("dispose move control", step: () => MoveControl?.Dispose());
         teardown.Step("dispose unit selection", step: () => UnitSelection?.Dispose());
         teardown.Step("clear effects", step: () => Effects?.Clear());
         teardown.Step("clear walls", step: () => Walls?.Clear());
         teardown.Step("clear flee locations", step: () => FleeLocations?.Clear());
-        teardown.Step("dispose battle ai", step: () => AI?.Dispose());
         teardown.Step("detach owner", step: () => SetOwner(null));
         teardown.Finish();
 

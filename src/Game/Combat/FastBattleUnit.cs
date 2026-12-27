@@ -360,8 +360,6 @@ public class FastBattleUnit(CustomNode? owner) : CombatUnit(owner)
                 executed = false;
             }
         }
-
-        fastBattleCommandList.Dispose();
         return executed;
     }
 

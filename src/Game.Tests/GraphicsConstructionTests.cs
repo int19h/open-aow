@@ -33,7 +33,7 @@ public sealed class GraphicsConstructionTests
     [MemberData(nameof(Images))]
     public void ImagesKeepDefaultsAndOwner(Type type, Func<CustomImageLibrary, LibraryImage> create, Func<CustomImageLibrary, LibraryImage> direct)
     {
-        using ImageLibrary owner = new(null!);
+        ImageLibrary owner = new(null!);
         LibraryImageClass descriptor = LibraryImageClass.Of(type);
         Assert.Equal(type, descriptor.Type);
         foreach (Func<CustomImageLibrary, LibraryImage>? construct in new[] { direct, create })
@@ -60,7 +60,6 @@ public sealed class GraphicsConstructionTests
 
                 Assert.Equal(0, owner.Count);
                 Assert.Empty((System.Collections.IEnumerable)Field(Field(owner, name: "PaletteManager")!, name: "Palettes")!);
-                image.Dispose();
             }
         }
     }
@@ -301,7 +300,7 @@ public sealed class GraphicsConstructionTests
     public void VirtualOwnerCallSeesBaseDefaultsBeforeDerivedBody()
     {
         _ = LibraryImageClass.Register<ObservedImage>();
-        using ObservedImage image = new(null);
+        ObservedImage image = new(null);
         Assert.Equal(0, image.SeenDerivedValue);
         Assert.Equal(-1, image.SeenPosition);
         Assert.Equal(77, image.DerivedValue);

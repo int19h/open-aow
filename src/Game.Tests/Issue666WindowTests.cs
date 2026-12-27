@@ -837,8 +837,6 @@ public sealed class Issue666WindowTests
             {
                 Spells.UnregisterSpell(_added);
             }
-
-            Ui.Dispose();
             Owner.Dispose();
             Scope.Dispose();
         }
@@ -908,7 +906,6 @@ public sealed class Issue666WindowTests
             }
 
             _disposed = true;
-            Ui.Dispose();
             Owner.Dispose();
             Scope.Dispose();
         }
@@ -1029,7 +1026,6 @@ public sealed class Issue666WindowTests
             }
 
             _disposed = true;
-            Ui.Dispose();
             Owner.Dispose();
             Scope.Dispose();
         }

@@ -67,23 +67,16 @@ public sealed class BlankTerrainIndexTests
         using LevelMap map = LevelMap.Open(width: 3, height: 3, levels: 2);
         Cave cave = PlaceCave(map.Field(0, 0));
         MoveControl control = new(map.Map);
-        try
+        HexSpriteSenderInfo info = new()
         {
-            HexSpriteSenderInfo info = new()
-            {
-                Sender = control,
-                MapField = map.Field(0, 0),
-                HexNumber = 0,
-            };
-            // The start is not the default coordinate. A move would replace it.
-            control.Destination = new MapCoordinate(2, 2, 1);
-            cave.MoveExclusive(info);
-            Assert.Equal(new MapCoordinate(2, 2, 1), control.Destination);
-        }
-        finally
-        {
-            control.Dispose();
-        }
+            Sender = control,
+            MapField = map.Field(0, 0),
+            HexNumber = 0,
+        };
+        // The start is not the default coordinate. A move would replace it.
+        control.Destination = new MapCoordinate(2, 2, 1);
+        cave.MoveExclusive(info);
+        Assert.Equal(new MapCoordinate(2, 2, 1), control.Destination);
     }
 
     // Cave.pas:300. MovePointCost indexes the destination terrain. Terrain -1 throws
@@ -131,7 +124,7 @@ public sealed class BlankTerrainIndexTests
     public void RandomBattleNextToABlankFieldUsesTheBattleTerrain()
     {
         using BattleEngine battle = new();
-        using RandomBattleMapGenerator generator = new(battle.Engine);
+        RandomBattleMapGenerator generator = new(battle.Engine);
         CombatMap? generated = generator.RandomMap(null, x: 32, y: 32, mapLevel: 0);
         Assert.True(generated is not null, userMessage: "The tactical map load returned null.");
         sbyte[] samples = (sbyte[])MemberNames.Field(typeof(RandomBattleMapGenerator), name: "_terrain")!.GetValue(generator)!;
@@ -150,7 +143,7 @@ public sealed class BlankTerrainIndexTests
     public void RandomBattleOnABlankCentreKeepsTheLoadedMap()
     {
         using BattleEngine battle = new(grassCentre: false);
-        using RandomBattleMapGenerator generator = new(battle.Engine);
+        RandomBattleMapGenerator generator = new(battle.Engine);
         CombatMap? generated = generator.RandomMap(null, x: 32, y: 32, mapLevel: 0);
         Assert.True(generated is not null, userMessage: "The tactical map load returned null.");
         sbyte[] samples = (sbyte[])MemberNames.Field(typeof(RandomBattleMapGenerator), name: "_terrain")!.GetValue(generator)!;
@@ -178,7 +171,7 @@ public sealed class BlankTerrainIndexTests
             Assert.Null(level.Field[x, y].TryGetTerrain());
         }
 
-        using RandomBattleMapGenerator generator = new(battle.Engine);
+        RandomBattleMapGenerator generator = new(battle.Engine);
         CombatMap? generated = generator.RandomMap(null, x: 32, y: 32, mapLevel: 0);
         Assert.True(generated is not null, userMessage: "The tactical map load returned null.");
         sbyte[] samples = (sbyte[])MemberNames.Field(typeof(RandomBattleMapGenerator), name: "_terrain")!.GetValue(generator)!;
@@ -385,7 +378,6 @@ public sealed class BlankTerrainIndexTests
         }
         finally
         {
-            control.Dispose();
             settings.Dispose();
             fire.Dispose();
             // The sprite was never activated. Deactivate reads Abilities and throws, so the fact leaves the sprite and the unit.
@@ -475,14 +467,7 @@ public sealed class BlankTerrainIndexTests
     {
         using LevelMap map = LevelMap.Open(width: 1, height: 1);
         MoveControl control = new(map.Map);
-        try
-        {
-            Assert.Equal(-1, control.DefaultMoveOnMovePointProc(map.Field(0, 0), moveOverCode: 0));
-        }
-        finally
-        {
-            control.Dispose();
-        }
+        Assert.Equal(-1, control.DefaultMoveOnMovePointProc(map.Field(0, 0), moveOverCode: 0));
     }
 
     private static int[] PlayableTerrains(GameEngine engine)

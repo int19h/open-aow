@@ -223,7 +223,7 @@ public sealed class BattleAISpellEffectTests
         }
 
         (TacticalBattleUnit unit, _, CombatMoveControlSettings settings) = CreateUnitPair();
-        using BattleAI battleAI = new(EngineFixture.Engine);
+        BattleAI battleAI = new(EngineFixture.Engine);
         DelphiList<CombatAbilityRef> abilities = [];
 
         for (int spellIndex = 0; spellIndex < TacticalTables.SpellTypes.Length; spellIndex++)
@@ -261,7 +261,7 @@ public sealed class BattleAISpellEffectTests
         }
 
         (TacticalBattleUnit unit, TacticalBattleUnit allyTarget, CombatMoveControlSettings settings) = CreateUnitPair();
-        using BattleAI battleAI = new(EngineFixture.Engine);
+        BattleAI battleAI = new(EngineFixture.Engine);
         DelphiList<CombatAbilityRef> abilities = [];
 
         for (int abilityIndex = 0; abilityIndex < TacticalTables.AbilityTypes.Length; abilityIndex++)

@@ -140,8 +140,6 @@ internal sealed class ExitWindowRun : IDisposable
         {
             EngineFixture.Engine.UnregisterEngineClasses([EngineClass.Of<WorldMapCampaign>()]);
         }
-
-        _ui.Dispose();
         _owner.Dispose();
         EngineFixture.Engine.SetHexSpriteMap(_previousHex);
         _mapScope?.Dispose();

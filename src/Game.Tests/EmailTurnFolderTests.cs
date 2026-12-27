@@ -323,7 +323,6 @@ public sealed class EmailTurnFolderTests : IDisposable
             _ = typeof(FileDialogWindow).GetMethod("ReleaseAttempt", bindingAttr: BindingFlags.Instance | BindingFlags.NonPublic)?.Invoke(Dialog, parameters: null);
             Dialog.Dispose();
             Owner.Dispose();
-            Ui.Dispose();
         }
 
         private static void SetProperty(object target, string name, object? value)

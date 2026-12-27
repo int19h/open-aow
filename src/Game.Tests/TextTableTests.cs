@@ -1111,7 +1111,6 @@ public sealed partial class TextTableTests
         {
             module?.Dispose();
             ui.Find<General>()?.Dispose();
-            ui.Dispose();
             ImageLibraries.BaseImageLibraryPath = previousImagePath;
             LegacyApplication.MessageHandler = previousMessage;
         }

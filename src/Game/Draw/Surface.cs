@@ -6,7 +6,7 @@ using static Aow.Rtl.DelphiAssert;
 namespace Aow.Game.Draw;
 
 // the abstract surface. GetWidth and GetHeight are abstract
-public partial class Surface : IDisposable
+public partial class Surface
 {
     // GFXE.pas:11964
     public virtual Color? GetColor(int x, int y)
@@ -462,8 +462,4 @@ public partial class Surface : IDisposable
     public virtual GraphicsResult Resize(int width, int height) => GraphicsResult.NotSupported;
 
     public PixelFormat PixelFormatId => GetPixelFormatId();
-
-    public virtual void Dispose()
-    {
-    }
 }

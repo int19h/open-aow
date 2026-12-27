@@ -977,8 +977,8 @@ public sealed class TitleSceneSizeTests(ITestOutputHelper output)
         int width = plain.Width;
         int height = plain.Height;
         Assert.True(width > 0 && height > 0, userMessage: $"button face {width}x{height}");
-        using Dib16Surface plainSurface = new(width, height, pixelFormatId: PixelFormat.Rgb555);
-        using Dib16Surface litSurface = new(width, height, pixelFormatId: PixelFormat.Rgb555);
+        Dib16Surface plainSurface = new(width, height, pixelFormatId: PixelFormat.Rgb555);
+        Dib16Surface litSurface = new(width, height, pixelFormatId: PixelFormat.Rgb555);
         Assert.Equal(GraphicsResult.Ok, plainSurface.Clear(Color.Black));
         Assert.Equal(GraphicsResult.Ok, litSurface.Clear(Color.Black));
         Surface back = form.WinDisplayController.GetSurface(1) ?? throw new InvalidOperationException("The title back surface is missing.");

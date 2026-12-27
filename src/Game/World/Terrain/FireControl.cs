@@ -5,14 +5,11 @@ namespace Aow.Game.World.Terrain;
 
 // Resources. Structur.PAS:3720. The game set that creates the control is its creator, through
 // which a placed fire reaches the world map of the game set's engine.
-public sealed class FireControl(GamePack creator) : IDisposable
+public sealed class FireControl(GamePack creator)
 {
     private GamePack Creator { get; } = creator;
 
     private readonly List<Fire.Resource> _resources = [];
-
-    // Structur.PAS:3726
-    public void Dispose() => _resources.Clear();
 
     // Structur.PAS:3732
     public Fire.Resource? GetRandomFireResource(FireType fireType)

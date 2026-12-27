@@ -41,10 +41,6 @@ public sealed partial class EmailGameSettingsDialog(UIContext ui) : UIModule(ui)
     // AoWEmailGameSettingsDlg.pas:85
     public void EmailGameSettingsDialogCreate() => EmailAddresses = [];
 
-    // AoWEmailGameSettingsDlg.pas:90
-    // A session without create events never made the list.
-    public void EmailGameSettingsDialogDestroy() => EmailAddresses?.Dispose();
-
     // AoWEmailGameSettingsDlg.pas:95
     public void PlayerSBChange() => UpdatePlayers();
 

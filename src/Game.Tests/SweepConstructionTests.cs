@@ -64,7 +64,6 @@ public sealed class SweepConstructionTests
             _previousSetScope.Dispose();
             _previousMapScope.Dispose();
             _combatResources.Dispose();
-            _manager.Dispose();
         }
     }
 

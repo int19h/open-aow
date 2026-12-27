@@ -24,7 +24,7 @@ public sealed class SoundDialogStartTests
         SoundSystemList? previousSystems = AudioHost.SoundSystems;
         SampleList? previousSamples = AudioHost.SampleList;
         using Component owner = new();
-        using UIContext ui = new(EngineFixture.Engine);
+        UIContext ui = new(EngineFixture.Engine);
         try
         {
             AudioHost.SoundSystem = null;

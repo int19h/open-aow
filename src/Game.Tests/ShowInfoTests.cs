@@ -113,7 +113,7 @@ public sealed class ShowInfoTests(ITestOutputHelper output)
     // of an image in a library file (TLibraryImage.ReadImageData).
     private static BlendRecorder FromFile(ShowInfo info)
     {
-        using BlendRecorder writer = new(null);
+        BlendRecorder writer = new(null);
         using MemoryStream stream = new();
         writer.ShowInfo = info;
         writer.WriteImageData(stream);
@@ -130,33 +130,26 @@ public sealed class ShowInfoTests(ITestOutputHelper output)
     {
         BlendRecorder image = FromFile(new ShowInfo { ShowMode = ShowMode.Blended, BlendMode = BlendMode.User, Blend = 1234 });
         BlendTable5Bit table = new();
-        try
-        {
-            Assert.Equal(BlendMode.User, image.ShowInfo.BlendMode);
-            Assert.True(image.ShowInfo.Blend is int value && value == 1234);
-            LockedSurface lockedSurface = default;
-            image.Show(0, 0, lockedSurface);
-            image.ShowStretched(s_square, lockedSurface);
-            image.Show(0, 0, lockedSurface, showInfo: new ShowInfo { ShowMode = ShowMode.Blended, BlendMode = BlendMode.User, Blend = 50 });
-            image.Show(0, 0, lockedSurface, showInfo: new ShowInfo { ShowMode = ShowMode.Blended, BlendMode = BlendMode.Alpha, Blend = 50 });
-            Assert.Empty(image.Drawn);
+        Assert.Equal(BlendMode.User, image.ShowInfo.BlendMode);
+        Assert.True(image.ShowInfo.Blend is int value && value == 1234);
+        LockedSurface lockedSurface = default;
+        image.Show(0, 0, lockedSurface);
+        image.ShowStretched(s_square, lockedSurface);
+        image.Show(0, 0, lockedSurface, showInfo: new ShowInfo { ShowMode = ShowMode.Blended, BlendMode = BlendMode.User, Blend = 50 });
+        image.Show(0, 0, lockedSurface, showInfo: new ShowInfo { ShowMode = ShowMode.Blended, BlendMode = BlendMode.Alpha, Blend = 50 });
+        Assert.Empty(image.Drawn);
 
-            // ShowEx reads the image's own blend mode with the caller's blend value
-            // (transpiler.md 4.3): a caller's table draws through the image's bmUser arm.
-            image.Show(0, 0, lockedSurface, showInfo: new ShowInfo { ShowMode = ShowMode.Blended, BlendMode = BlendMode.Alpha, Blend = table });
-            Assert.Equal(new BlendTable[] { table }, image.Drawn);
+        // ShowEx reads the image's own blend mode with the caller's blend value
+        // (transpiler.md 4.3): a caller's table draws through the image's bmUser arm.
+        image.Show(0, 0, lockedSurface, showInfo: new ShowInfo { ShowMode = ShowMode.Blended, BlendMode = BlendMode.Alpha, Blend = table });
+        Assert.Equal(new BlendTable[] { table }, image.Drawn);
 
-            // The image's own table, set in memory, draws through Show and ShowStretched.
-            image.Drawn.Clear();
-            image.ShowInfo = new ShowInfo { ShowMode = ShowMode.Blended, BlendMode = BlendMode.User, Blend = table };
-            image.Show(0, 0, lockedSurface);
-            image.ShowStretched(s_square, lockedSurface);
-            Assert.Equal(new BlendTable[] { table, table }, image.Drawn);
-        }
-        finally
-        {
-            image.Dispose();
-        }
+        // The image's own table, set in memory, draws through Show and ShowStretched.
+        image.Drawn.Clear();
+        image.ShowInfo = new ShowInfo { ShowMode = ShowMode.Blended, BlendMode = BlendMode.User, Blend = table };
+        image.Show(0, 0, lockedSurface);
+        image.ShowStretched(s_square, lockedSurface);
+        Assert.Equal(new BlendTable[] { table, table }, image.Drawn);
     }
 
     [Fact]
@@ -174,34 +167,27 @@ public sealed class ShowInfoTests(ITestOutputHelper output)
             foreach ((BlendMode mode, LookupBlendTableCollection100? tables) in collections)
             {
                 BlendRecorder image = FromFile(new ShowInfo { ShowMode = ShowMode.Blended, BlendMode = mode, Blend = 30 });
-                try
+                image.Show(0, 0, lockedSurface);
+                image.ShowStretched(s_square, lockedSurface);
+                List<BlendTable> expected = [tables.Lookup[30], tables.Lookup[30]];
+                // ShowEx has no bmLinearAlpha arm in the original.
+                image.Show(0, 0, lockedSurface, showInfo: new ShowInfo { ShowMode = ShowMode.Blended, Blend = 70 });
+                if (mode != BlendMode.LinearAlpha)
                 {
-                    image.Show(0, 0, lockedSurface);
-                    image.ShowStretched(s_square, lockedSurface);
-                    List<BlendTable> expected = [tables.Lookup[30], tables.Lookup[30]];
-                    // ShowEx has no bmLinearAlpha arm in the original.
-                    image.Show(0, 0, lockedSurface, showInfo: new ShowInfo { ShowMode = ShowMode.Blended, Blend = 70 });
-                    if (mode != BlendMode.LinearAlpha)
-                    {
-                        expected.Add(tables.Lookup[70]);
-                    }
-
-                    Assert.Equal(expected, image.Drawn);
-                    Assert.DoesNotContain(null, collection: image.Drawn);
-
-                    // A table in a percentage arm has no percentage to read.
-                    if (mode != BlendMode.LinearAlpha)
-                    {
-                        _ = Assert.Throws<InvalidCastException>(() => image.Show(0, 0, lockedSurface, showInfo: new ShowInfo { ShowMode = ShowMode.Blended, Blend = table }));
-                    }
-
-                    image.ShowInfo = new ShowInfo { ShowMode = ShowMode.Blended, BlendMode = mode, Blend = table };
-                    _ = Assert.Throws<InvalidCastException>(() => image.Show(0, 0, lockedSurface));
+                    expected.Add(tables.Lookup[70]);
                 }
-                finally
+
+                Assert.Equal(expected, image.Drawn);
+                Assert.DoesNotContain(null, collection: image.Drawn);
+
+                // A table in a percentage arm has no percentage to read.
+                if (mode != BlendMode.LinearAlpha)
                 {
-                    image.Dispose();
+                    _ = Assert.Throws<InvalidCastException>(() => image.Show(0, 0, lockedSurface, showInfo: new ShowInfo { ShowMode = ShowMode.Blended, Blend = table }));
                 }
+
+                image.ShowInfo = new ShowInfo { ShowMode = ShowMode.Blended, BlendMode = mode, Blend = table };
+                _ = Assert.Throws<InvalidCastException>(() => image.Show(0, 0, lockedSurface));
             }
         }
     });
@@ -210,8 +196,7 @@ public sealed class ShowInfoTests(ITestOutputHelper output)
     [Fact]
     public void DrawingThroughTheBlendSlotAllocatesNothing() => WithBlendTables(() =>
     {
-        using LibraryImage image = new(null);
-        image.ShowInfoValue = new ShowInfo { ShowMode = ShowMode.Blended, BlendMode = BlendMode.Shadow, Blend = 40 };
+        LibraryImage image = new(null) { ShowInfoValue = new ShowInfo { ShowMode = ShowMode.Blended, BlendMode = BlendMode.Shadow, Blend = 40 } };
         ShowInfo caller = new() { ShowMode = ShowMode.Blended, Blend = 60 };
         LockedSurface lockedSurface = default;
         image.Show(0, 0, lockedSurface);
@@ -242,11 +227,6 @@ public sealed class ShowInfoTests(ITestOutputHelper output)
             // The saved tables stay installed until the new tables replace them.
             if (!ReferenceEquals(GraphicsState.AlphaBlendTable, previous.AlphaBlendTable))
             {
-                GraphicsState.AlphaBlendTable?.Dispose();
-                GraphicsState.IntensityBlendTable?.Dispose();
-                GraphicsState.BrightenBlendTable?.Dispose();
-                GraphicsState.ShadowBlendTable?.Dispose();
-                GraphicsState.LinearAlphaBlendTable?.Dispose();
                 (GraphicsState.AlphaBlendTable, GraphicsState.IntensityBlendTable, GraphicsState.BrightenBlendTable, GraphicsState.ShadowBlendTable, GraphicsState.LinearAlphaBlendTable) = previous;
             }
         }
@@ -307,7 +287,7 @@ public sealed class ShowInfoTests(ITestOutputHelper output)
     private static void CheckLibrary(string file, Tally tally)
     {
         byte[] bytes = File.ReadAllBytes(file);
-        using ImageLibrary library = new(null);
+        ImageLibrary library = new(null);
         library.LoadFromFile(file);
         tally.Libraries++;
         int from = 0;

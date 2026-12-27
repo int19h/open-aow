@@ -458,16 +458,12 @@
           },
           "MoveSelector.Status": 0
         }
-      },
-      "Before": 0,
-      "After": 2
+      }
     }
   },
   "fail1": {
     "$jsonText": {
-      "State": "System.NullReferenceException:Object reference not set to an instance of an object.",
-      "Before": 0,
-      "After": 0
+      "State": "System.NullReferenceException:Object reference not set to an instance of an object."
     }
   }
 }

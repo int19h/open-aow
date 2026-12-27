@@ -42,15 +42,7 @@ public sealed class UnitPositionControl : EngineObject, IEditorDropTarget
     // AoWTC.pas:4943
     public override void Dispose()
     {
-        try
-        {
-            PositionsOrNull?.Dispose();
-        }
-        finally
-        {
-            Positions = null;
-        }
-
+        Positions = null;
         base.Dispose();
     }
 

@@ -628,13 +628,6 @@ public class LibraryImage : Persistent, ILibraryImageClass
     // ImageLib.pas:1920
     public virtual GrabInfo CreateGrabInfo() => new();
 
-    // ImageLib.pas:1607
-    public override void Dispose()
-    {
-        Clear();
-        base.Dispose();
-    }
-
     // ImageLib.pas:2061
     public void ShowClipped(int x, int y, in LockedSurface lockedSurface) => Show(x, y, lockedSurface);
 

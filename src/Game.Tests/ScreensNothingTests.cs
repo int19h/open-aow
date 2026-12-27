@@ -160,8 +160,8 @@ public sealed class ScreensNothingTests
     [Fact]
     public void ATitleButtonLightsOnHoverAndAReleaseOutsideClearsThePress()
     {
-        using UIContext ui = new(EngineFixture.Engine);
-        using ImageLibrary images = new(null);
+        UIContext ui = new(EngineFixture.Engine);
+        ImageLibrary images = new(null);
         TitleScene title = ui.Add(new TitleScene(ui));
         images.SetImage(10, image: new LibraryImage(images) { Width = 80 });
         MemberNames.Field(typeof(TitleScene), name: nameof(TitleScene.TitleSceneImages))!.SetValue(title, value: images);

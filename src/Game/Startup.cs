@@ -17,7 +17,7 @@ public static class Startup
     // The units in the order the Delphi program initializes them. Finalization runs the table
     // backwards.
     internal static ImmutableArray<StartupUnit> Units { get; } = [
-        new("GFXE", GraphicsState.Initialize, GraphicsState.Finalize),
+        new("GFXE", GraphicsState.Initialize, Finalize: null),
         new("ImageLib", ImageLibraries.Initialize, ImageLibraries.Finalize),
         new("Sound", AudioHost.Initialize, AudioHost.Finalize),
     ];

@@ -7,7 +7,7 @@ namespace Aow.Game.Draw;
 // a byte matrix (the invalidated blocks of a surface). FData, FWidth, FHeight. The port's FData
 // is the array of FWidth * FHeight bytes, row by row, and null for an empty matrix as GetMem of
 // size 0 gives nil.
-public sealed class Matrix : IDisposable
+public sealed class Matrix
 {
     // Null for an empty matrix, and no block of one is read.
     [AllowNull]
@@ -21,9 +21,6 @@ public sealed class Matrix : IDisposable
         Height = height;
         Data = Width * Height == 0 ? null : new byte[Width * Height];
     }
-
-    // DisplayC.pas:3155
-    public void Dispose() => Data = null;
 
     // DisplayC.pas:3166
     // { The value at x, y, clipped to 2. }

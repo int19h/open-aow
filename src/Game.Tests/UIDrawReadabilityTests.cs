@@ -25,7 +25,7 @@ public sealed class UIDrawReadabilityTests
         GameEngine engine = EngineFixture.Engine;
         StrategicMap map = new(null, holder: engine);
         IDisposable restore = EngineFixture.UseMap(map);
-        using UIContext ui = new(engine);
+        UIContext ui = new(engine);
         using ModuleHost host = new(ui);
         MapControl control = new(host);
         try
@@ -71,13 +71,13 @@ public sealed class UIDrawReadabilityTests
     [Fact]
     public void PaletteManagerWritesEachPalette()
     {
-        using PaletteManager manager = new();
+        PaletteManager manager = new();
         LibraryImagePalette palette = new();
         manager.Palettes.Add(palette);
         MemoryStream stream = new();
         manager.SaveToStream(stream);
         stream.Position = 0;
-        using PaletteManager loaded = new();
+        PaletteManager loaded = new();
         loaded.LoadFromStream(stream);
         LibraryImagePalette loadedPalette = Assert.Single(loaded.Palettes);
         Assert.True(palette.Palette.Pixels.SequenceEqual(loadedPalette.Palette.Pixels));
@@ -133,7 +133,7 @@ public sealed class UIDrawReadabilityTests
         memo.Valid = true;
         // Plain text leaves the change list empty, and Draw reads the first change.
         memo.Changes.Add(new HtmlMemo.ChangeInfo());
-        using DataSurface canvas = new(width: 64, height: 32, pixelFormatId: PixelFormat.Rgb565, palette: null);
+        DataSurface canvas = new(width: 64, height: 32, pixelFormatId: PixelFormat.Rgb565, palette: null);
         LockedSurface locked = canvas.Lock().SurfaceOrDefault;
         try
         {

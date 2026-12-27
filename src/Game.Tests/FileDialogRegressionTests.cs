@@ -757,7 +757,6 @@ public sealed class FileDialogRegressionTests : IDisposable
             _ = typeof(FileDialogWindow).GetMethod("ReleaseAttempt", bindingAttr: BindingFlags.Instance | BindingFlags.NonPublic)?.Invoke(Dialog, parameters: null);
             Dialog.Dispose();
             Owner.Dispose();
-            Ui.Dispose();
         }
     }
 }

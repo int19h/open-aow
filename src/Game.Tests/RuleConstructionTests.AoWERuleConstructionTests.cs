@@ -66,7 +66,6 @@ public sealed partial class RuleConstructionTests
         {
             _previousSetScope.Dispose();
             _previousMapScope.Dispose();
-            _manager.Dispose();
             Map.Races.Dispose();
             Map.UnitControl.Dispose();
             Map.HeroControl.Dispose();

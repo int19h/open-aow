@@ -268,13 +268,6 @@ public partial class Dungeon : ExplorationSite
 
         public UnitIndexListCollection PrisonerCollections { get; } = new UnitIndexListCollection();
 
-        // Dungeon.pas:271
-        public override void Dispose()
-        {
-            PrisonerCollections.Dispose();
-            base.Dispose();
-        }
-
         // Dungeon.pas:286
         public override void PersistFields(IPersister persister)
         {

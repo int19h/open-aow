@@ -218,7 +218,7 @@ public sealed class TranslateTextStreamTests
         TranslateTextStream translator = new(EngineFixture.Engine);
         using IvDictionary dictionary = new();
         translator.FDictionary = dictionary;
-        using DelphiStringList lines = [];
+        DelphiStringList lines = [];
         _ = lines.Add(translation);
         translator.TranslateStrings(lines);
         return [.. lines];

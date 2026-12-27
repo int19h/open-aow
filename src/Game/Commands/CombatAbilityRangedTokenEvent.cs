@@ -1102,8 +1102,6 @@ public class CombatAbilityRangedTokenEvent(CustomNode? owner) : TokenEvent(owner
 
                 target = usedTargets[index];
             }
-
-            usedTargets.Dispose();
         }
 
         if (_strikeIndex >= _strikeCount)
@@ -1507,8 +1505,6 @@ public class CombatAbilityRangedTokenEvent(CustomNode? owner) : TokenEvent(owner
                     int hexY5 = target.UnitHexSprite.HexY;
                     target = FindTarget(target.UnitHexSprite.HexX, hexY5);
                 }
-
-                usedTargets.Dispose();
                 break;
             case BattleEffectType.Swarm:
                 int hexY7 = _unit!.UnitHexSprite.HexY;
@@ -2007,12 +2003,6 @@ public class CombatAbilityRangedTokenEvent(CustomNode? owner) : TokenEvent(owner
             }
         }
 
-        i = 0;
-        int limit = obstacles.Count - 1;
-        for (; i <= limit; i += 1)
-        {
-            (obstacles[i] as IDisposable)?.Dispose();
-        }
         _strikeIndex += 1;
     }
 

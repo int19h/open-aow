@@ -229,7 +229,7 @@ public sealed class HeldFlag623Tests
     [InlineData(true)]
     public void AnImageThatFailsToSaveKeepsItsPlaceInTheFile(bool hasDataStream)
     {
-        using LibraryImage image = new(null!);
+        LibraryImage image = new(null!);
         MemberNames.Field(typeof(LibraryImage), name: "_dataPosition")!.SetValue(image, value: 77);
         using MemoryStream full = new([], writable: false);
 
@@ -251,7 +251,7 @@ public sealed class HeldFlag623Tests
     [Fact]
     public void AnImageLibraryThatFailsToLoadIsNoLongerLoading()
     {
-        using CustomImageLibrary library = new(null);
+        CustomImageLibrary library = new(null);
 
         _ = Assert.Throws<EndOfStreamException>(() => library.LoadFromStream(new MemoryStream()));
 
@@ -293,10 +293,10 @@ public sealed class HeldFlag623Tests
             map.Effects.Add(effect);
         }
 
-        // The last effect goes first, and the end of its path fails.
-        MemberNames.Field(typeof(Point3DList), name: "_list")!.SetValue(last.Path, value: null);
+        // The last effect goes first, and its field fails when the effect leaves it.
+        last.SetOwnerWithoutNotify(new FailingField());
 
-        _ = Assert.Throws<NullReferenceException>(map.Dispose);
+        Assert.Equal(Failure, Assert.Throws<InvalidOperationException>(map.Dispose).Message);
 
         Assert.Empty(map.Effects);
         Assert.Equal(-1, map.DynamicVisibleHexSprite.FindChildIndex(first));
@@ -352,6 +352,11 @@ public sealed class HeldFlag623Tests
                 throw new InvalidOperationException(Failure);
             }
         }
+    }
+
+    private sealed class FailingField() : MapField(null)
+    {
+        public override int RemoveChild(EngineObject? child) => throw new InvalidOperationException(Failure);
     }
 
     private sealed class ProbeNode() : ObservableNode(null);

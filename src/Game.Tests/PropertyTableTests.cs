@@ -8,7 +8,7 @@ public sealed class PropertyTableTests
     [Fact]
     public void ShortEntryReadsWithZeroFilledTail()
     {
-        using PropertyTable table = new();
+        PropertyTable table = new();
         using MemoryStream stream = new([1, 2]);
         table.LoadFromStream(stream);
         Assert.Equal(1, table.Count);
@@ -19,12 +19,12 @@ public sealed class PropertyTableTests
     [Fact]
     public void ChunkedTableReadsEveryEntryByte()
     {
-        using PropertyTable written = new();
+        PropertyTable written = new();
         written.Add(2, offset: 3);
         written.Add(4, offset: 5);
         using MemoryStream image = new();
         written.SaveToStream(image);
-        using PropertyTable read = new();
+        PropertyTable read = new();
         using ChunkedReadStream input = new(image.ToArray());
         read.LoadFromStream(input);
         Assert.Equal(2, read.Count);
@@ -35,7 +35,7 @@ public sealed class PropertyTableTests
     [Fact]
     public void ShortCountStopsAtTheEndOfTheStream()
     {
-        using PropertyTable table = new();
+        PropertyTable table = new();
         using MemoryStream stream = new([100, 7, 9]);
         table.LoadFromStream(stream);
         Assert.Equal(1, table.Count);
@@ -46,7 +46,7 @@ public sealed class PropertyTableTests
     [Fact]
     public void LongCountStopsAtTheEndOfTheStream()
     {
-        using PropertyTable table = new();
+        PropertyTable table = new();
         using MemoryStream stream = new();
         stream.WriteByte(0x80);
         stream.Write(BitConverter.GetBytes(100_000));
@@ -62,7 +62,7 @@ public sealed class PropertyTableTests
     [Fact]
     public void CutLastLongEntryKeepsItsBytesAndZeroTail()
     {
-        using PropertyTable table = new();
+        PropertyTable table = new();
         using MemoryStream stream = new();
         stream.WriteByte(0x80);
         stream.Write(BitConverter.GetBytes(2));
@@ -81,7 +81,7 @@ public sealed class PropertyTableTests
     [Fact]
     public void MoreThan127ShortEntriesAreRefusedBeforeWriting()
     {
-        using PropertyTable table = new();
+        PropertyTable table = new();
         for (int i = 0; i < 128; i++)
         {
             table.Add(1, offset: 0);

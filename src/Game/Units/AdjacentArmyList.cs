@@ -36,7 +36,6 @@ public sealed class AdjacentArmyList(CustomNode? owner) : OwningNode(owner), ICh
         }
 
         bool result = MapCoordinateList.LocationsConnected(locations);
-        locations?.Dispose();
         return result;
     }
 }

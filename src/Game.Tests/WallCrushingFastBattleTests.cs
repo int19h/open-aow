@@ -21,11 +21,7 @@ public sealed class WallCrushingFastBattleTests
 
         internal Fixture() => EngineFixture.SetPack(EngineFixture.CreateGamePack(_manager));
 
-        public void Dispose()
-        {
-            _previousSetScope.Dispose();
-            _manager.Dispose();
-        }
+        public void Dispose() => _previousSetScope.Dispose();
     }
 
     private sealed class Attacker(CustomNode owner) : FastBattleUnit(owner);

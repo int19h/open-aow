@@ -17,12 +17,11 @@ namespace Aow.Game.UI.Dialogs;
 // loads every module before a window opens, and code that tests for a module asks Find.
 //
 // The context carries the game engine the host owns, so the modules reach it as UI.Engine.
-public sealed class UIContext(GameEngine engine) : IDisposable
+public sealed class UIContext(GameEngine engine)
 {
     // One slot per module type, at the type's immutable ModuleSlot index. A Type key takes no
     // identity hash, which game code keeps out (issue 417).
     private readonly List<DataModule?> _modules = [];
-    private bool _disposed;
 
     public GameEngine Engine { get; } = engine;
 
@@ -124,27 +123,6 @@ public sealed class UIContext(GameEngine engine) : IDisposable
     {
         Slot<T>() = module;
         return module;
-    }
-
-    // The interface graphics and the fonts own the image libraries and are disposed here, the
-    // fonts first, in the reverse order of loading. The dialog modules are not disposed: their
-    // destroy handlers have never run at shutdown in the port, and running them is a change of its own.
-    public void Dispose()
-    {
-        if (_disposed)
-        {
-            return;
-        }
-
-        _disposed = true;
-        try
-        {
-            Find<UIFonts>()?.Dispose();
-        }
-        finally
-        {
-            Find<UIGraphics>()?.Dispose();
-        }
     }
 
     // The module, or null when this context has not loaded it.

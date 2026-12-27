@@ -12,7 +12,6 @@ public sealed partial class BookWindow
         if (_pageSurface is not null && (_pageSurface.PixelFormatId != BackSurface!.PixelFormatId ||
             _pageSurface.Width != BackSurface.Width || _pageSurface.Height != BackSurface.Height))
         {
-            _pageSurface.Dispose();
             _pageSurface = null;
         }
         Rect area = new(0, 0, WinWidth, WinHeight);

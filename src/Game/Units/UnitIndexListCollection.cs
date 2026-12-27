@@ -6,7 +6,7 @@ using Aow.Rtl;
 namespace Aow.Game.Units;
 
 // CollectionSize. Units
-public sealed class UnitIndexListCollection : IDisposable
+public sealed class UnitIndexListCollection
 {
     // Unit.PAS:2413
     public UnitIndexListCollection()
@@ -19,9 +19,6 @@ public sealed class UnitIndexListCollection : IDisposable
 
     /// <summary>The flat list the collection cuts into groups, which its stream stores.</summary>
     internal UnitIndexList Units { get; }
-
-    // Unit.PAS:2419. TIntegerList.Dispose (Engine.pas:3268) clears the list.
-    public void Dispose() => Units.Items.Clear();
 
     // Unit.PAS:2432
     public int GetCollectionCount(int index)

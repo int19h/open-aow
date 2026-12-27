@@ -88,7 +88,6 @@ public sealed class StructureBorderTests
         finally
         {
             _ = target.Unlock();
-            library.Dispose();
         }
     }
 }

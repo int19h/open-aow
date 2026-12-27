@@ -12,12 +12,6 @@ internal static class BlendTableRestore
         {
             return;
         }
-
-        GraphicsState.AlphaBlendTable?.Dispose();
-        GraphicsState.IntensityBlendTable?.Dispose();
-        GraphicsState.BrightenBlendTable?.Dispose();
-        GraphicsState.ShadowBlendTable?.Dispose();
-        GraphicsState.LinearAlphaBlendTable?.Dispose();
         (GraphicsState.AlphaBlendTable, GraphicsState.IntensityBlendTable, GraphicsState.BrightenBlendTable, GraphicsState.ShadowBlendTable, GraphicsState.LinearAlphaBlendTable) = previousTables;
     }
 }

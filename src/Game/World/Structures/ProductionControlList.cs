@@ -6,7 +6,7 @@ namespace Aow.Game.World.Structures;
 
 // City and place production controls in the order structures register them. With the emulation
 // switch off, one control has one slot and removal deletes every older duplicate.
-public sealed class ProductionControlList : IDisposable
+public sealed class ProductionControlList
 {
     private readonly List<ProductionControl> _items = [];
 
@@ -61,6 +61,4 @@ public sealed class ProductionControlList : IDisposable
         _items.RemoveAt(current);
         _items.Insert(index: target, item: item);
     }
-
-    public void Dispose() => _items.Clear();
 }

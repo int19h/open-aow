@@ -2,7 +2,7 @@
 namespace Aow.Game.Draw;
 
 // _list
-public sealed class BlendTableList : IDisposable
+public sealed class BlendTableList
 {
     private readonly List<BlendTable> _list;
 
@@ -14,13 +14,6 @@ public sealed class BlendTableList : IDisposable
 
     // GFXE.pas:9629
     public BlendTableList() => _list = [];
-
-    // GFXE.pas:9635
-    public void Dispose()
-    {
-        Clear();
-        _list.Clear();
-    }
 
     // GFXE.pas:9647
     public void Clear()

@@ -16,7 +16,7 @@ public sealed class GraphicsArrayTests
     [Fact]
     public void LibraryItemsGrowInBlocksOfEightAndShift()
     {
-        using ImageLibrary library = new(null);
+        ImageLibrary library = new(null);
         library.SetImageReference(0, reference: 5);
         Assert.Equal(1, library.Count);
         Assert.Equal(7, library.Capacity);
@@ -69,11 +69,6 @@ public sealed class GraphicsArrayTests
         finally
         {
             node.Count = 0;
-            node.Dispose();
-            foreach (ImageNode? image in images)
-            {
-                image.Dispose();
-            }
         }
     }
 
@@ -85,30 +80,23 @@ public sealed class GraphicsArrayTests
     {
         FrameTableList list = new() { DefaultValue = 7 };
         FrameTableList copy = new();
-        try
+        Assert.Equal(0, list.Add(5));
+        Assert.Equal(4, list.Capacity);
+        list[6] = 9;
+        Assert.Equal((7, 7), (list.Count, list.Capacity));
+        Assert.Equal([5, 0x07070707, 0x07070707, 0x07070707, 0x07070707, 0x07070707, 9], list.List);
+        for (int i = 0; i < 6; i++)
         {
-            Assert.Equal(0, list.Add(5));
-            Assert.Equal(4, list.Capacity);
-            list[6] = 9;
-            Assert.Equal((7, 7), (list.Count, list.Capacity));
-            Assert.Equal([5, 0x07070707, 0x07070707, 0x07070707, 0x07070707, 0x07070707, 9], list.List);
-            for (int i = 0; i < 6; i++)
-            {
-                _ = list.Add(i);
-            }
+            _ = list.Add(i);
+        }
 
-            Assert.Equal((13, 27), (list.Count, list.Capacity));
-            copy.Assign(list);
-            Assert.Equal((13, 13), (copy.Count, copy.Capacity));
-            Assert.Equal(list.List.Take(list.Count), copy.List);
-            list.Clear();
-            Assert.Equal((0, 0), (list.Count, list.Capacity));
-            Assert.Null(list.List);
-        }
-        finally
-        {
-            list.Dispose();
-        }
+        Assert.Equal((13, 27), (list.Count, list.Capacity));
+        copy.Assign(list);
+        Assert.Equal((13, 13), (copy.Count, copy.Capacity));
+        Assert.Equal(list.List.Take(list.Count), copy.List);
+        list.Clear();
+        Assert.Equal((0, 0), (list.Count, list.Capacity));
+        Assert.Null(list.List);
     }
 
     // DisplayC.pas 3145 to 3178: the matrix starts at zero, GetVal clips at 2, SetVal outside does
@@ -127,8 +115,6 @@ public sealed class GraphicsArrayTests
         Assert.Equal(2, matrix.GetValue(1, 2));
         Assert.Equal(1, matrix.GetValue(3, 0));
         _ = Assert.Throws<ArgumentOutOfRangeException>(() => matrix.GetValue(4, 0));
-        matrix.Dispose();
-        Assert.Null(matrix.Data);
         Matrix empty = new(0, 3);
         Assert.Null(empty.Data);
         _ = Assert.Throws<ArgumentOutOfRangeException>(() => empty.GetValue(0, 0));

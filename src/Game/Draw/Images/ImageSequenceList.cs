@@ -12,27 +12,6 @@ public sealed class ImageSequenceList(ImageLibraryManager? imageLibraryManager, 
 {
     // { HSEngine's TMapObjectResource.MsgProc writes FILManager directly }
 
-    // ImageLib.pas:8911
-    public override void Dispose()
-    {
-        DestroyItems();
-        base.Dispose();
-    }
-
-    // ImageLib.pas:8928
-    public void DestroyItems()
-    {
-        for (int i = Count - 1; i >= 0; i--)
-        {
-            if (List[i] is { } sequence)
-            {
-                sequence.Dispose();
-            }
-
-            Delete(i);
-        }
-    }
-
     // ImageLib.pas:8939
     public ImageSequence? GetLayerImageSequence(int index, int layer)
     {
@@ -82,7 +61,7 @@ public sealed class ImageSequenceList(ImageLibraryManager? imageLibraryManager, 
     /// </summary>
     internal void LoadLayers(IReadOnlyList<IReadOnlyList<SequenceLayer>?> entries)
     {
-        DestroyItems();
+        Clear();
         foreach (IReadOnlyList<SequenceLayer>? layers in entries)
         {
             if (layers is not null)
@@ -113,11 +92,6 @@ public sealed class ImageSequenceList(ImageLibraryManager? imageLibraryManager, 
         while (index >= Count)
         {
             _ = Add(null);
-        }
-
-        if (List[index] is { } previous)
-        {
-            previous.Dispose();
         }
 
         List[index] = sequence;
@@ -255,24 +229,6 @@ public sealed class ImageSequenceList(ImageLibraryManager? imageLibraryManager, 
 
             // A link that throws leaves the list open, and the next reader links every sequence again.
             Linked = true;
-        }
-    }
-
-    // ImageLib.pas:9189
-    public void ReleaseImageLibrary()
-    {
-        if (Linked)
-        {
-            Linked = false;
-            for (int i = 0, last = Count - 1; i <= last; i++)
-            {
-                ImageSequence? sequence = List[i];
-                while (sequence is not null)
-                {
-                    sequence.ReleaseImageLibrary();
-                    sequence = sequence.Next;
-                }
-            }
         }
     }
 

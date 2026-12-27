@@ -50,7 +50,6 @@ public sealed class ImageLibraryTruncationTests
         }
         finally
         {
-            library.Dispose();
             stream.Dispose();
         }
     }
