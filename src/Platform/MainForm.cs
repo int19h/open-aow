@@ -449,8 +449,15 @@ public sealed class MainForm : IGameHost, IDisplayEvents, IDisposable
         }
         finally
         {
-            DrawFault.ShowPending();
+            ShowPendingMessages();
         }
+    }
+
+    /// <summary>Named files come first. A draw message that is still waiting follows them.</summary>
+    internal static void ShowPendingMessages()
+    {
+        GameReadFailures.ShowPending();
+        DrawFault.ShowPending();
     }
 
     private int CursorIndex => FCursor == 9_999 && UI.Engine.StrategicMapOrNull is not null ? UI.Engine.StrategicMap.Mouse.Cursor : FCursor;

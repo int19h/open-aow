@@ -105,6 +105,7 @@ public sealed class DrawFaultTests
 
     // Scanner.Draw asks for fog picture 0. The highlight helper is the same ImageDraw.Required call
     // DrawMap makes for picture 1. The two places are two records (deviations.md section 130).
+    // Both libraries are null, so each record is a noted miss and neither queues a message.
     [Fact]
     public void AMissingFogPictureAndAMissingHighlightPictureAreTwoRecords()
     {
@@ -137,12 +138,12 @@ public sealed class DrawFaultTests
         }
 
         string logged = string.Join('\n', values: watch.Texts);
-        Assert.Contains("Host error in Scanner InvalidOperationException Scanner.Draw", logged, comparisonType: StringComparison.Ordinal);
-        Assert.Contains("Host error in Scanner InvalidOperationException DrawFaultTests.MissingHighlightPicture", logged, comparisonType: StringComparison.Ordinal);
+        Assert.Contains("Host error in Scanner MissingPictureException Scanner.Draw noted", logged, comparisonType: StringComparison.Ordinal);
+        Assert.Contains("Host error in Scanner MissingPictureException DrawFaultTests.MissingHighlightPicture noted", logged, comparisonType: StringComparison.Ordinal);
         Assert.DoesNotContain("ImageDraw", logged, comparisonType: StringComparison.Ordinal);
         Assert.Equal(2, watch.ErrorCount);
         DrawFault.ShowPending();
-        _ = Assert.Single(watch.Shown);
+        Assert.Empty(watch.Shown);
         Assert.False(InputFault.StateUnknown);
     }
 

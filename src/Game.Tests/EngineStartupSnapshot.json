@@ -77156,6 +77156,11 @@
         "Call": "throw",
         "Argument": "System.IO.InvalidDataException: Invalid MLD header",
         "DestroyFrames": []
+      },
+      {
+        "Call": "throw",
+        "Argument": "System.IO.InvalidDataException: Invalid MLD header",
+        "DestroyFrames": []
       }
     ]
   },

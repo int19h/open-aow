@@ -3,6 +3,7 @@ using Aow.Formats;
 using Aow.Formats.Original;
 using Aow.Game.Saves;
 using Aow.Rtl;
+using Aow.Rtl.Host;
 
 namespace Aow.Platform.Import;
 
@@ -65,6 +66,12 @@ public static class GameDataImporter
         string root = Path.TrimEndingDirectorySeparator(Path.GetFullPath(folder));
         if (File.Exists(root + ReimportSuffix))
         {
+            return false;
+        }
+
+        if (!Directory.Exists(root))
+        {
+            HostLog.Information(RtlHost.Logger, text: "No game files yet");
             return false;
         }
 
@@ -161,7 +168,7 @@ public static class GameDataImporter
             ConversionException conversion => conversion.Diagnostic.File,
             _ => null,
         };
-        return path is { Length: > 0 } && (LiesUnder(path, folder: playerFolder) || HasPlayerSegment(path));
+        return path is { Length: > 0 } && (LiesUnder(path, folder: playerFolder) || GameReadFailures.IsPlayerFile(path));
     }
 
     private static bool LiesUnder(string path, string folder)
@@ -177,22 +184,6 @@ public static class GameDataImporter
         StringComparison comparison = OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
         return string.Equals(candidate, root, comparisonType: comparison)
             || candidate.StartsWith(root + separator, comparisonType: comparison);
-    }
-
-    private static bool HasPlayerSegment(string path)
-    {
-        foreach (string part in path.Split(['\\', '/'], options: StringSplitOptions.RemoveEmptyEntries))
-        {
-            if (part.Equals("Save", comparisonType: StringComparison.OrdinalIgnoreCase)
-                || part.Equals("EmailIn", comparisonType: StringComparison.OrdinalIgnoreCase)
-                || part.Equals("EmailOut", comparisonType: StringComparison.OrdinalIgnoreCase)
-                || part.Equals("User", comparisonType: StringComparison.OrdinalIgnoreCase))
-            {
-                return true;
-            }
-        }
-
-        return false;
     }
 
     /// <summary>

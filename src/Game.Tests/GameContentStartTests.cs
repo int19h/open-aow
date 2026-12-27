@@ -266,6 +266,295 @@ public sealed class GameContentStartTests
         Assert.True(GameDataImporter.CanStart(copy.Folder));
     }
 
+    [Fact]
+    public void TheStartDoesNotOpenTitleScr()
+    {
+        Assert.Contains(GameContent.Required, name => name.Equals("Int/TitleScr.ILB", comparisonType: StringComparison.OrdinalIgnoreCase));
+        Assert.DoesNotContain(InstalledWindowGate.MainFormStartupFiles, name => name.Contains("TitleScr", comparisonType: StringComparison.OrdinalIgnoreCase));
+    }
+
+    [SkippableFact]
+    public void AHalfTitleScreenStillFailsTheLengthCheck()
+    {
+        SkipWithoutGame();
+        string root = ConfiguredPaths.ConfiguredFullGameRoot ?? throw new InvalidOperationException("AOW_GAME_ROOT is not set.");
+        string? source = GameContent.Located(root, relative: "Int/TitleScr.ILB");
+        Assert.NotNull(source);
+        byte[] half = HalfOf(File.ReadAllBytes(source));
+        using ImageLibrary library = new(null);
+        using MemoryStream stream = new(half);
+        EndOfStreamException error = Assert.Throws<EndOfStreamException>(() => library.LoadFromStream(stream));
+        Assert.Contains("shorter than the length", error.Message, comparisonType: StringComparison.Ordinal);
+    }
+
+    [SkippableFact]
+    public void AVersion3LibraryIgnoresAStaleLength()
+    {
+        SkipWithoutGame();
+        string root = ConfiguredPaths.ConfiguredFullGameRoot ?? throw new InvalidOperationException("AOW_GAME_ROOT is not set.");
+        string? source = GameContent.Located(root, relative: "Images/Effects/ExplSmll.ILB");
+        Assert.NotNull(source);
+        byte[] body = File.ReadAllBytes(source);
+        float version = BitConverter.ToSingle(body, startIndex: 8);
+        Assert.True(version < 4f, userMessage: $"ExplSmll.ILB reports version {version}.");
+        BitConverter.GetBytes(body.Length + 64).CopyTo(body, index: 20);
+        using ImageLibrary library = new(null);
+        using MemoryStream stream = new(body);
+        Exception? error = Record.Exception(() => library.LoadFromStream(stream));
+        Assert.Null(error);
+    }
+
+    [SkippableFact]
+    public void AHalfImageLibraryIsRecordedAndAPlayerLibraryKeepsItsMessage()
+    {
+        SkipWithoutGame();
+        string root = ConfiguredPaths.ConfiguredFullGameRoot ?? throw new InvalidOperationException("AOW_GAME_ROOT is not set.");
+        string? source = GameContent.Located(root, relative: "Int/GenericF.ILB");
+        Assert.NotNull(source);
+        byte[] half = HalfOf(File.ReadAllBytes(source));
+        string temp = Directory.CreateTempSubdirectory("aow-g722-ilb-").FullName;
+        IFileSystem savedFiles = RtlHost.Files;
+        string savedImage = ImageLibraries.BaseImageLibraryPath;
+        Action<string> savedMessage = LegacyApplication.MessageHandler;
+        try
+        {
+            RtlHost.Files = new PhysicalFileSystem();
+            GameReadFailures.Clear();
+            using ImageLibrary library = new(null);
+            using (MemoryStream stream = new(half))
+            {
+                EndOfStreamException error = Assert.Throws<EndOfStreamException>(() => library.LoadFromStream(stream));
+                Assert.Contains("shorter than the length", error.Message, comparisonType: StringComparison.Ordinal);
+            }
+
+            string gameDir = Path.Combine(temp, "Int");
+            _ = Directory.CreateDirectory(gameDir);
+            File.WriteAllBytes(Path.Combine(gameDir, "GenericF.ILB"), bytes: half);
+            ImageLibraries.BaseImageLibraryPath = gameDir + Path.DirectorySeparatorChar;
+            List<string> shown = [];
+            LegacyApplication.MessageHandler = shown.Add;
+            library.ComponentState |= ComponentStates.Loading;
+            // A bare name is resolved against the current directory. The call names the file that was written.
+            library.SetFileName(Path.Combine(gameDir, "GenericF.ILB"));
+            Assert.Empty(shown);
+            Assert.Contains("GenericF.ILB", GameReadFailures.Text, comparisonType: StringComparison.OrdinalIgnoreCase);
+
+            GameReadFailures.Clear();
+            string userDir = Path.Combine(temp, "User");
+            _ = Directory.CreateDirectory(userDir);
+            File.WriteAllBytes(Path.Combine(userDir, "GenericF.ILB"), bytes: half);
+            ImageLibraries.BaseImageLibraryPath = userDir + Path.DirectorySeparatorChar;
+            shown.Clear();
+            library.SetFileName(Path.Combine(userDir, "GenericF.ILB"));
+            Assert.Contains(shown, text => text.StartsWith("Error loading:", comparisonType: StringComparison.Ordinal));
+            Assert.False(GameReadFailures.Any);
+        }
+        finally
+        {
+            GameReadFailures.Clear();
+            LegacyApplication.MessageHandler = savedMessage;
+            ImageLibraries.BaseImageLibraryPath = savedImage;
+            RtlHost.Files = savedFiles;
+            Directory.Delete(temp, recursive: true);
+        }
+    }
+
+    [SkippableFact]
+    public void AHalfDictionaryIsRecordedAndAPlayerDictionaryIsNot()
+    {
+        SkipWithoutGame();
+        string root = ConfiguredPaths.ConfiguredFullGameRoot ?? throw new InvalidOperationException("AOW_GAME_ROOT is not set.");
+        string? source = GameContent.Located(root, relative: "Dict/ResStr.mld");
+        Assert.NotNull(source);
+        byte[] half = HalfOf(File.ReadAllBytes(source));
+        string temp = Directory.CreateTempSubdirectory("aow-g722-mld-").FullName;
+        IFileSystem savedFiles = RtlHost.Files;
+        try
+        {
+            RtlHost.Files = new PhysicalFileSystem();
+            GameReadFailures.Clear();
+            string gameFile = Path.Combine(temp, "Dict", "ResStr.mld");
+            _ = Directory.CreateDirectory(Path.GetDirectoryName(gameFile)!);
+            File.WriteAllBytes(gameFile, bytes: half);
+            MldDictionary dictionary = new();
+            Assert.NotNull(Record.Exception(() => dictionary.Open(gameFile)));
+            Assert.Contains("ResStr.mld", GameReadFailures.Text, comparisonType: StringComparison.OrdinalIgnoreCase);
+
+            GameReadFailures.Clear();
+            string playerFile = Path.Combine(temp, "User", "ResStr.mld");
+            _ = Directory.CreateDirectory(Path.GetDirectoryName(playerFile)!);
+            File.WriteAllBytes(playerFile, bytes: half);
+            Assert.NotNull(Record.Exception(() => dictionary.Open(playerFile)));
+            Assert.False(GameReadFailures.Any);
+        }
+        finally
+        {
+            GameReadFailures.Clear();
+            RtlHost.Files = savedFiles;
+            Directory.Delete(temp, recursive: true);
+        }
+    }
+
+    [SkippableFact]
+    public void AHalfSetAndHalfLibrariesAreRecordedWithoutAUnitBox()
+    {
+        SkipWithoutGame();
+        using CopyHold copy = CopyHold.Create();
+        Half(copy, relative: "Images/General.ilb");
+        Half(copy, relative: "Release/Unitres.pfs");
+        Half(copy, relative: "Release/HEROES.PFS");
+        Half(copy, relative: "Release/ITEMS.PFS");
+        string user = Path.Combine(copy.Root, "user");
+        string savedDirectory = Directory.GetCurrentDirectory();
+        IFileSystem savedFiles = RtlHost.Files;
+        string savedExe = LegacyApplication.Application.ExeName;
+        string savedImage = ImageLibraries.BaseImageLibraryPath;
+        string savedSound = AudioHost.BaseSoundEnginePath;
+        string savedLocalization = LocalizationRuntime.StartupDirectory;
+        StrategicMap? savedMap = EngineFixture.Engine.StrategicMap;
+        GamePack? savedPack = EngineFixture.Engine.GamePack;
+        CombatMap? savedCombat = EngineFixture.Engine.CombatMap;
+        Action<string> savedMessage = LegacyApplication.MessageHandler;
+        List<string> shown = [];
+        GameEngine? engine = null;
+        GameReadFailures.Clear();
+        try
+        {
+            LegacyApplication.MessageHandler = shown.Add;
+            LayeredFileSystem layered = new(copy.Folder, userDirectory: user);
+            _ = layered.SetCurrentDirectory(copy.Folder);
+            RtlHost.Files = layered;
+            LegacyApplication.Application.ExeName = Path.Combine(copy.Folder, "AoW.exe");
+            Startup.InitializeAll();
+            engine = Startup.CreateEngine(PlayerInput.Unattended);
+            NullSoundSystem.Install();
+            CombatClasses.Register(engine);
+            engine.Registry.SetAutoSave(false);
+            engine.InitializeHexSpriteSet($"{engine.StartupDirectory}RELEASE\\RELEASE.HSS", progress: null);
+            Assert.DoesNotContain(shown, text => text.Contains("Used unit missing", comparisonType: StringComparison.Ordinal));
+            Assert.Contains("UNITRES.PFS", GameReadFailures.Text, comparisonType: StringComparison.OrdinalIgnoreCase);
+            Assert.Contains("GENERAL.ILB", GameReadFailures.Text, comparisonType: StringComparison.OrdinalIgnoreCase);
+            Restore(copy, relative: "Release/Unitres.pfs");
+            shown.Clear();
+            engine.LoadHss($"{engine.StartupDirectory}RELEASE\\RELEASE.HSS", edit: false, progress: null, profile: GameProfile.ScenarioSet);
+            Assert.DoesNotContain(shown, text => text.Contains("Used unit missing", comparisonType: StringComparison.Ordinal));
+            Assert.Contains("HEROES.PFS", GameReadFailures.Text, comparisonType: StringComparison.OrdinalIgnoreCase);
+            Assert.Contains("ITEMS.PFS", GameReadFailures.Text, comparisonType: StringComparison.OrdinalIgnoreCase);
+            Assert.Contains("GENERAL.ILB", GameReadFailures.Text, comparisonType: StringComparison.OrdinalIgnoreCase);
+            string damaged = ImportScreenText.DamagedFiles();
+            Assert.Contains("HEROES.PFS", damaged, comparisonType: StringComparison.OrdinalIgnoreCase);
+            Assert.Contains("GENERAL.ILB", damaged, comparisonType: StringComparison.OrdinalIgnoreCase);
+        }
+        finally
+        {
+            GameReadFailures.Clear();
+            try
+            {
+                engine?.Dispose();
+            }
+            finally
+            {
+                Directory.SetCurrentDirectory(savedDirectory);
+                RtlHost.Files = savedFiles;
+                LegacyApplication.Application.ExeName = savedExe;
+                ImageLibraries.BaseImageLibraryPath = savedImage;
+                AudioHost.BaseSoundEnginePath = savedSound;
+                LocalizationRuntime.StartupDirectory = savedLocalization;
+                EngineFixture.Engine.StrategicMap = savedMap;
+                EngineFixture.Engine.GamePack = savedPack;
+                EngineFixture.Engine.CombatMap = savedCombat;
+                LegacyApplication.MessageHandler = savedMessage;
+            }
+        }
+    }
+
+    [SkippableFact]
+    public void ACutTargetLibraryIsNamedOnceAndALaterLoadKeepsItsOwnReason()
+    {
+        SkipWithoutGame();
+        using CopyHold copy = CopyHold.Create();
+        string sourceRoot = ConfiguredPaths.ConfiguredFullGameRoot ?? throw new InvalidOperationException("AOW_GAME_ROOT is not set.");
+        string? targhex = GameContent.Located(sourceRoot, relative: "Images/TargHex.ILB");
+        Assert.NotNull(targhex);
+        CopyForWriting(targhex, target: Path.Combine(copy.Folder, "Images", "TargHex.ILB"), overwrite: false);
+        Half(copy, relative: "Images/TargHex.ILB");
+        string user = Path.Combine(copy.Root, "user");
+        string savedDirectory = Directory.GetCurrentDirectory();
+        IFileSystem savedFiles = RtlHost.Files;
+        string savedExe = LegacyApplication.Application.ExeName;
+        string savedImage = ImageLibraries.BaseImageLibraryPath;
+        string savedSound = AudioHost.BaseSoundEnginePath;
+        string savedLocalization = LocalizationRuntime.StartupDirectory;
+        StrategicMap? savedMap = EngineFixture.Engine.StrategicMap;
+        GamePack? savedPack = EngineFixture.Engine.GamePack;
+        CombatMap? savedCombat = EngineFixture.Engine.CombatMap;
+        Action<string> savedMessage = LegacyApplication.MessageHandler;
+        List<string> shown = [];
+        GameEngine? engine = null;
+        GameReadFailures.Clear();
+        try
+        {
+            LegacyApplication.MessageHandler = shown.Add;
+            LayeredFileSystem layered = new(copy.Folder, userDirectory: user);
+            _ = layered.SetCurrentDirectory(copy.Folder);
+            RtlHost.Files = layered;
+            LegacyApplication.Application.ExeName = Path.Combine(copy.Folder, "AoW.exe");
+            Startup.InitializeAll();
+            engine = Startup.CreateEngine(PlayerInput.Unattended);
+            NullSoundSystem.Install();
+            Assert.False(GameReadFailures.StartAny);
+            Assert.DoesNotContain("TARGHEX", GameReadFailures.Text, comparisonType: StringComparison.OrdinalIgnoreCase);
+            ImportScreenText.WatchLateFiles(copy.Folder, offerAgain: true);
+            CustomImageLibrary? library = engine.GamePack.ImageLibraryManager.LinkToImageLibrary(ImageLibraryManagerCategories.Disk, fileName: "TargHex.ILB");
+            Assert.NotNull(library);
+            Assert.Empty(shown);
+            GameReadFailures.ShowPending();
+            string message = Assert.Single(shown);
+            Assert.Contains("TARGHEX.ILB", message, comparisonType: StringComparison.OrdinalIgnoreCase);
+            Assert.Contains("is damaged", message, comparisonType: StringComparison.Ordinal);
+            Assert.Contains("pictures", message, comparisonType: StringComparison.Ordinal);
+            Assert.Contains("The next start offers to add the game files again.", message, comparisonType: StringComparison.Ordinal);
+            Assert.True(File.Exists(copy.Folder + ".reimport"));
+            _ = engine.GamePack.ImageLibraryManager.LinkToImageLibrary(ImageLibraryManagerCategories.Disk, fileName: "TargHex.ILB");
+            GameReadFailures.ShowPending();
+            _ = Assert.Single(shown);
+
+            // A missing save still opens a load window, so the library noted before this open is not this load.
+            string save = Path.Combine(user, "Save", "good.asg");
+            _ = FileBoundary.Open(save, profile: GameProfile.WorldMap);
+            FileBoundary.RecordLoadFailure(save, profile: GameProfile.WorldMap, operation: "open", error: new InvalidOperationException("The unit list has no member."));
+            FileLogRecord recorded = FileBoundary.LastFailure ?? throw new InvalidOperationException("The load recorded no failure.");
+            FormatDiagnostic diagnostic = recorded.Report.Error ?? throw new InvalidOperationException("The load recorded no diagnostic.");
+            string sentence = diagnostic.PlayerSentence();
+            Assert.Contains("The unit list has no member.", sentence, comparisonType: StringComparison.Ordinal);
+            Assert.DoesNotContain("TARGHEX", sentence, comparisonType: StringComparison.OrdinalIgnoreCase);
+            Assert.DoesNotContain("damaged or incomplete", sentence, comparisonType: StringComparison.Ordinal);
+            Assert.Contains(Codes.Type, diagnostic.ToString(), comparisonType: StringComparison.Ordinal);
+            Assert.Contains("TARGHEX", GameReadFailures.Text, comparisonType: StringComparison.OrdinalIgnoreCase);
+        }
+        finally
+        {
+            GameReadFailures.Clear();
+            try
+            {
+                engine?.Dispose();
+            }
+            finally
+            {
+                Directory.SetCurrentDirectory(savedDirectory);
+                RtlHost.Files = savedFiles;
+                LegacyApplication.Application.ExeName = savedExe;
+                ImageLibraries.BaseImageLibraryPath = savedImage;
+                AudioHost.BaseSoundEnginePath = savedSound;
+                LocalizationRuntime.StartupDirectory = savedLocalization;
+                EngineFixture.Engine.StrategicMap = savedMap;
+                EngineFixture.Engine.GamePack = savedPack;
+                EngineFixture.Engine.CombatMap = savedCombat;
+                LegacyApplication.MessageHandler = savedMessage;
+            }
+        }
+    }
+
     private static void SkipWithoutGame()
     {
         string? configured = ConfiguredPaths.ConfiguredFullGameRoot;
@@ -285,11 +574,26 @@ public sealed class GameContentStartTests
         Restore(copy, relative: relative);
     }
 
+    // On Linux and macOS the copy of a read-only file is read-only, and these tests cut their copies.
+    private static void CopyForWriting(string source, string target, bool overwrite)
+    {
+        File.Copy(source, destFileName: target, overwrite: overwrite);
+        File.SetAttributes(target, fileAttributes: FileAttributes.Normal);
+    }
+
     private static void Cut(CopyHold copy, string relative)
     {
         string path = Path.Combine(copy.Folder, relative.Replace('/', Path.DirectorySeparatorChar));
         File.WriteAllBytes(path, bytes: [1]);
     }
+
+    private static void Half(CopyHold copy, string relative)
+    {
+        string path = Path.Combine(copy.Folder, relative.Replace('/', Path.DirectorySeparatorChar));
+        File.WriteAllBytes(path, bytes: HalfOf(File.ReadAllBytes(path)));
+    }
+
+    private static byte[] HalfOf(byte[] body) => body[..(body.Length / 2)];
 
     private static void Restore(CopyHold copy, string relative)
     {
@@ -297,7 +601,7 @@ public sealed class GameContentStartTests
         string? source = GameContent.Located(sourceRoot, relative: relative);
         Assert.NotNull(source);
         string path = Path.Combine(copy.Folder, relative.Replace('/', Path.DirectorySeparatorChar));
-        File.Copy(source, destFileName: path, overwrite: true);
+        CopyForWriting(source, target: path, overwrite: true);
     }
 
     private static IEnumerable<string> CopiedNames() => GameContent.Required.Concat(GameContent.CampaignMaps);
@@ -387,7 +691,7 @@ public sealed class GameContentStartTests
 
                 string target = Path.Combine(folder, relative.Replace('/', Path.DirectorySeparatorChar));
                 _ = Directory.CreateDirectory(Path.GetDirectoryName(target)!);
-                File.Copy(located, destFileName: target, overwrite: false);
+                CopyForWriting(located, target, overwrite: false);
             }
 
             return new CopyHold(root, folder);

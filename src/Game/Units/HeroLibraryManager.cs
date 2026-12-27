@@ -106,7 +106,9 @@ public sealed class HeroLibraryManager : EngineObject
             }
             catch (GameFileErrorException error)
             {
-                GetEngine().DeferUserMessage($"The hero list {listed} was not loaded: {error.Message}");
+                HostLog.Error(RtlHost.Logger, text: error.Record.ToString());
+                string sentence = error.Record.Report.Error?.PlayerSentence() is { Length: > 0 } text ? text : "The list was not read.";
+                GetEngine().DeferUserMessage($"The hero list {listed} was not loaded: {sentence}");
                 library.Dispose();
             }
             catch

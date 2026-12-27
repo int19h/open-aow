@@ -40,7 +40,10 @@ public static class FileBoundary
     /// current game and the file stay untouched.
     /// </summary>
     public static byte[]? Load(string fileName, GameProfile profile, string operation = "open")
-        => Prepare(fileName, profile: profile, operation: operation) is { Image: { } image } ? image : null;
+    {
+        GameReadFailures.BeginLoad();
+        return Prepare(fileName, profile: profile, operation: operation) is { Image: { } image } ? image : null;
+    }
 
     /// <summary>
     /// Reads a file and prepares the tree the engine loads (own-formats.md 4.1, persistence-tree.md
@@ -49,15 +52,21 @@ public static class FileBoundary
     /// game and the file untouched.
     /// </summary>
     public static GameFileTree? Open(string fileName, GameProfile profile, string operation = "open")
-        => Prepare(fileName, profile: profile, operation: operation) is { } prepared
+    {
+        GameReadFailures.BeginLoad();
+        return Prepare(fileName, profile: profile, operation: operation) is { } prepared
             ? Tree(prepared, fileName: fileName, profile: profile)
             : null;
+    }
 
     // The bytes are already in hand, so this does not open the file.
     internal static GameFileTree? Open(byte[] bytes, string fileName, GameProfile profile, string operation)
-        => Prepare(bytes, fileName: fileName, profile: profile, operation: operation) is { } prepared
+    {
+        GameReadFailures.BeginLoad();
+        return Prepare(bytes, fileName: fileName, profile: profile, operation: operation) is { } prepared
             ? Tree(prepared, fileName: fileName, profile: profile)
             : null;
+    }
 
     private static GameFileTree? Tree(Prepared prepared, string fileName, GameProfile profile)
     {
@@ -122,7 +131,7 @@ public static class FileBoundary
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or ArgumentException)
         {
-            Record(report: new GameFileReport { Operation = operation, Profile = profile, Error = new FormatDiagnostic(Codes.Output, Message: $"The file cannot be read: {e.Message}") { File = fileName } }, files: files, fileName: fileName);
+            Record(report: new GameFileReport { Operation = operation, Profile = profile, Error = new FormatDiagnostic(Codes.Output, Message: $"The file cannot be read: {FormatDiagnostic.WithoutPath(e, fileName: fileName)}") { File = fileName } }, files: files, fileName: fileName);
             return null;
         }
 
@@ -170,6 +179,7 @@ public static class FileBoundary
     /// </summary>
     public static byte[] LoadOrRaise(string fileName, GameProfile profile)
     {
+        GameReadFailures.BeginLoad();
         if (Prepare(fileName, profile: profile, operation: "open") is not { } prepared)
         {
             throw new GameFileErrorException(LastFailure!);
@@ -230,7 +240,7 @@ public static class FileBoundary
             }
             catch (Exception e) when (e is IOException or UnauthorizedAccessException or ArgumentException)
             {
-                result.Report.Error = new FormatDiagnostic(Codes.Output, Message: $"The file cannot be written: {e.Message}") { File = fileName };
+                result.Report.Error = new FormatDiagnostic(Codes.Output, Message: $"The file cannot be written: {FormatDiagnostic.WithoutPath(e, fileName: fileName)}") { File = fileName };
                 Record(files, fileName, result.Report);
                 throw new GameFileErrorException(LastFailure!);
             }
@@ -630,7 +640,7 @@ public static class FileBoundary
             Operation = "write",
             Profile = profile,
             Kind = profile.WriteKind,
-            Error = new FormatDiagnostic(Codes.Output, Message: $"The file cannot be written: {error.Message}") { File = fileName },
+            Error = new FormatDiagnostic(Codes.Output, Message: $"The file cannot be written: {FormatDiagnostic.WithoutPath(error, fileName: fileName)}") { File = fileName },
         });
     }
 
@@ -674,9 +684,13 @@ public static class FileBoundary
     /// </summary>
     public static void RecordDropped(string fileName, GameProfile profile, string operation, DroppedObject dropped)
     {
+        string reason = dropped.Error is ConversionException conversion ? conversion.Diagnostic.Message : dropped.Message;
+        string sentence = dropped.ClassName.Length > 0 && DelphiStrings.Pos(dropped.ClassName, haystack: reason) == 0
+            ? $"{dropped.ClassName} at {dropped.Path}: {reason}"
+            : reason;
         FormatDiagnostic diagnostic = GameBoundary.IsProgramFailure(dropped.Error)
             ? GameBoundary.LoadDiagnostic(dropped.Error, fileName, operation)
-            : new FormatDiagnostic(Codes.Corrupt, Message: $"{dropped.ClassName} at {dropped.Path}: {dropped.Message}")
+            : new FormatDiagnostic(Codes.Corrupt, Message: sentence)
             {
                 File = fileName,
                 Path = dropped.Path,

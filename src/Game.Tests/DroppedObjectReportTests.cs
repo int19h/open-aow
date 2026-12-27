@@ -145,6 +145,31 @@ public sealed class DroppedObjectReportTests
     }
 
     [Fact]
+    public void AConversionDropShowsTheSentenceAndLogsTheCode()
+    {
+        string path = @"Save\wide.oasg";
+        FormatDiagnostic diagnostic = new(Codes.Type, Message: "The unit list has no member.")
+        {
+            File = path,
+            Path = "root.Units[0]",
+        };
+        ConversionException error = new(diagnostic);
+        DroppedObjectReport report = new(path);
+        report.Dropped.Add(new DroppedObject(nameof(Unit), Path: "root.Units[0]", Message: error.Message, Error: error));
+        string[] lines = [.. report.Lines(EngineFixture.Engine)];
+        Assert.Equal("Unit at root.Units[0]: The unit list has no member.", lines[1]);
+        Assert.DoesNotContain("E_TYPE", string.Join(separator: "\n", values: lines), comparisonType: StringComparison.Ordinal);
+        using DialogHost host = new();
+        using CollectingLoggerFactory logs = new();
+        using (RtlHost.IsolateLoggerFactory(logs))
+        {
+            Assert.True(report.Report(host.UI));
+        }
+
+        Assert.Contains(logs.Entries, entry => entry.Text.Contains("E_TYPE", comparisonType: StringComparison.Ordinal) && entry.Text.Contains(path, comparisonType: StringComparison.Ordinal));
+    }
+
+    [Fact]
     public void TheReportShowsTheMessageOnceAndLogsEveryObject()
     {
         using DialogHost host = new();

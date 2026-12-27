@@ -15,6 +15,7 @@ using Aow.Game.Session;
 using Aow.Game.Units;
 using Aow.Game.World.Terrain;
 using Aow.Rtl;
+using Aow.Rtl.Host;
 using static Aow.Rtl.DelphiPaths;
 using static Aow.Rtl.DelphiStreams;
 
@@ -312,12 +313,12 @@ public class GamePack : EngineNode, IChildList<GamePackChild>
                 return true;
             }
 
-            GameReadFailures.Note(fileName, reason: "The file is missing, cut or its checksum does not match.");
+            GameReadFailures.NoteGameFile(fileName, reason: "The file is missing, cut or its checksum does not match.");
             return false;
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException)
         {
-            GameReadFailures.Note(fileName, reason: error.Message);
+            GameReadFailures.NoteGameFile(fileName, reason: error.Message);
             return false;
         }
     }

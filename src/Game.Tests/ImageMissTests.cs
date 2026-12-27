@@ -117,7 +117,7 @@ public sealed class ImageMissTests
             Set(scanner, name: "_mapHeight", value: 4);
             Set(scanner, name: "_winWidth", value: 16);
             Set(scanner, name: "_winHeight", value: 16);
-            InvalidOperationException error = Assert.Throws<InvalidOperationException>(scanner.SetSize);
+            MissingPictureException error = Assert.Throws<MissingPictureException>(scanner.SetSize);
             Assert.Contains(expectedSubstring: "Scanner.SetSize", actualString: error.Message);
             Assert.Contains(expectedSubstring: "image-miss-fog.ilb", actualString: error.Message);
             Assert.Contains(expectedSubstring: "index 0", actualString: error.Message);
