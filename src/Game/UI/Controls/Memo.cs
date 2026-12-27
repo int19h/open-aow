@@ -473,7 +473,7 @@ public sealed partial class Memo : Control
     // AoWMemo.pas:715
     // { CheckKeyPress edits the text: Backspace, Enter (splits the paragraph) and the printable
     //   characters }
-    public override void CheckKeyPress(ref byte key)
+    public override byte CheckKeyPress(byte key)
     {
         Handled = Redraw;
         if (Editable && Redraw && Valid && Visible)
@@ -549,15 +549,17 @@ public sealed partial class Memo : Control
             }
 
             KeyStuff();
-            RaiseKeyPress(ref key);
+            key = RaiseKeyPress(key);
 
             RaiseChange();
         }
+
+        return key;
     }
 
     // AoWMemo.pas:627
     // { CheckKeyDown moves the cursor with the arrow keys and deletes with Delete }
-    public override void CheckKeyDown(ref ushort key, ShiftStates shift)
+    public override ushort CheckKeyDown(ushort key, ShiftStates shift)
     {
         Handled = Redraw;
         if (Editable && Redraw && Valid && Visible)
@@ -695,10 +697,11 @@ public sealed partial class Memo : Control
             }
 
             KeyStuff();
-            RaiseKeyDown(ref key, shift);
+            key = RaiseKeyDown(key, shift);
 
             RaiseChange();
         }
+        return key;
     }
 
     // AoWMemo.pas:340

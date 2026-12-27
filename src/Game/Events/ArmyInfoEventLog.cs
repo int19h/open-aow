@@ -68,10 +68,10 @@ public partial class ArmyInfoEventLog : EventLog
         Title = persister.String("Title", value: Title);
         Text = persister.String("Text", value: Text);
         Description = persister.String("Description", value: Description);
-        bool hasTriggers = persister.PortSet("Triggers", live: Triggers, loaded: out ExecuteTriggers triggers, storeWhen: Triggers != DefaultTriggers);
+        ExecuteTriggers? triggers = persister.PortSet("Triggers", live: Triggers, storeWhen: Triggers != DefaultTriggers);
         if (persister.Loading)
         {
-            Triggers = hasTriggers ? triggers : DefaultTriggers;
+            Triggers = triggers ?? DefaultTriggers;
         }
     }
 

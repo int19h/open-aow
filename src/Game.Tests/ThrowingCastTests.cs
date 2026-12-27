@@ -78,7 +78,7 @@ public sealed class ThrowingCastTests
         Leader leader = new(null) { Holder = EngineFixture.Engine };
         leader.SetOwnerWithoutNotify(player.Heroes);
         player.Leader = leader;
-        player.GetLeaderLocation(out int x, out int y, L: out int level);
+        (int x, int y, int level) = player.GetLeaderLocation();
         Assert.Equal((sbyte)-1, (sbyte)x);
         Assert.Equal((sbyte)-1, (sbyte)y);
         Assert.Equal((sbyte)-1, (sbyte)level);
@@ -90,7 +90,7 @@ public sealed class ThrowingCastTests
             Location = new MapCoordinate(4, 6, 1)
         };
         leader.SetOwnerWithoutNotify(army);
-        player.GetLeaderLocation(out x, out y, L: out level);
+        (x, y, level) = player.GetLeaderLocation();
         Assert.Equal((sbyte)4, (sbyte)x);
         Assert.Equal((sbyte)6, (sbyte)y);
         Assert.Equal((sbyte)1, (sbyte)level);
@@ -175,17 +175,13 @@ public sealed class ThrowingCastTests
             field.HexSpriteList[0] = structure;
             field.StoredCount = 1;
             BattleAI ai = new(EngineFixture.Engine);
-            int value = 7;
             // The hex has no unit, so the attacker is not read.
-            ai.EvalHex(null, ability: AbilityId.Walking, spell: null, 0, 0, moveValue: ref value, hitWalls: true, friendly: false, unit: null!, ignoreWall: null);
-            Assert.Equal(7, value);
+            Assert.Equal(7, ai.EvalHex(null, ability: AbilityId.Walking, spell: null, 0, 0, moveValue: 7, hitWalls: true, friendly: false, unit: null!, ignoreWall: null));
 
             CityWallDoor door = new(null) { Holder = EngineFixture.Engine };
             door.SetOwnerWithoutNotify(field);
             field.HexSpriteList[0] = door;
-            value = 7;
-            ai.EvalHex(null, ability: AbilityId.Walking, spell: null, 0, 0, moveValue: ref value, hitWalls: true, friendly: false, unit: null!, ignoreWall: null);
-            Assert.Equal(7, value);
+            Assert.Equal(7, ai.EvalHex(null, ability: AbilityId.Walking, spell: null, 0, 0, moveValue: 7, hitWalls: true, friendly: false, unit: null!, ignoreWall: null));
         }
         finally
         {

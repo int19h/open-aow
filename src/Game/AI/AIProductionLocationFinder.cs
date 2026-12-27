@@ -90,7 +90,7 @@ public class AIProductionLocationFinder : AIGroupTask
     }
 
     // AIGroup.pas:2320
-    public void ProductionLocationFoundEvent(MoveTarget target, ref bool searchDone)
+    public void ProductionLocationFoundEvent(MoveTarget target)
     {
         // The target of this search is a place with production.
         ProductionControl control = GetEngine().StrategicMap.MapContainer.GetField(target.Location.X, target.Location.Y, target.Location.MapLevel).GetProductionControl()!;
@@ -109,7 +109,7 @@ public class AIProductionLocationFinder : AIGroupTask
                 location.PathStrength = AbilityRules.GetMovePathBattleFieldStrength(_control.Group.Player, _control.Group.IndependentRelation, target.MovePath, _targetRange, _range, _step, engine: GetEngine());
             }
 
-            _control.ProductionLocationFoundEvent(location, searchDone);
+            _control.ProductionLocationFoundEvent(location);
         }
     }
 

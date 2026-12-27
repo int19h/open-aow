@@ -27,7 +27,7 @@ public class FleeLocation(CustomNode? owner) : MapObject(owner)
     {
         if (_alpha > 0)
         {
-            HexGeometry.HexToPixel(Owner.HexX, Owner.HexY, out int x, out int y);
+            (int x, int y) = HexGeometry.HexToPixel(Owner.HexX, Owner.HexY);
             int surfaceY = TacticalArithmetic.Subtract(y, right: pixelYSurface, procedure: "TFleeLocation.Show");
             int surfaceX = TacticalArithmetic.Subtract(x, right: pixelXSurface, procedure: "TFleeLocation.Show");
             int imageX = TacticalArithmetic.Subtract(surfaceX, right: 8, procedure: "TFleeLocation.Show");

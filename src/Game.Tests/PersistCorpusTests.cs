@@ -693,7 +693,7 @@ public abstract class PersistCorpusTests(ITestOutputHelper output)
 
     // Both loads stop on a nested error, so a dropped part fails the comparison instead of
     // vanishing from both sides.
-    private static void Stop(string message, out bool continueLoad) => continueLoad = false;
+    private static bool Stop(string message) => false;
 
     private static void Load(EngineObject objectValue, byte[] image, SchemaClass classValue, string engine, EnginePersistableFactory factory) => TreeReader.Read(OriginalBackend.Read(image, classValue: classValue, schema: FormatSchema.Current, engine: engine), objectValue: objectValue, factory: factory, onError: Stop);
 

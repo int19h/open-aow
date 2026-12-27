@@ -35,18 +35,18 @@ public class FortifyAIGroupControl : AIGroupControl
         => _targetSelector = new AIGroupTargetSelector(null) { Holder = CreationHolder() };
 
     // MainAG.pas:278
-    public override void TargetFoundEvent(AIGroupTargetFinder sender, AIGroupControlTarget target, ref bool searchDone)
+    public override void TargetFoundEvent(AIGroupTargetFinder sender, AIGroupControlTarget target)
     {
         switch (sender.Selector.TargetInfo.Mode)
         {
             case AITargetMode.Fortify:
-                base.TargetFoundEvent(sender, target, ref searchDone);
+                base.TargetFoundEvent(sender, target);
                 break;
             case AITargetMode.AttackArmies:
-                base.TargetFoundEvent(sender, target, ref searchDone);
+                base.TargetFoundEvent(sender, target);
                 break;
             case AITargetMode.Attack:
-                base.TargetFoundEvent(sender, target, ref searchDone);
+                base.TargetFoundEvent(sender, target);
                 break;
             case AITargetMode.Raid:
             case AITargetMode.Recruit:
@@ -507,7 +507,7 @@ public class FortifyAIGroupControl : AIGroupControl
             int moveTypesIndex = (byte)MoveTypes.Flying;
             settings.MovePointTable = MovementTables.MovePointTables[moveTypesIndex];
             GetEngine().StrategicMap.MoveControl.ProcessMove(settings);
-            BattleFieldInfo.SetupBattleFieldInfo(out BattleFieldInfo info, Group.Player, relation: Group.IndependentRelation, requests: BattleFieldInfoRequests.IgnorePassiveIndependents, damageTypes: AbilityRules.AllDamageTypes & ~DamageTypes.Wall);
+            BattleFieldInfo info = BattleFieldInfo.SetupBattleFieldInfo(Group.Player, relation: Group.IndependentRelation, requests: BattleFieldInfoRequests.IgnorePassiveIndependents, damageTypes: AbilityRules.AllDamageTypes & ~DamageTypes.Wall);
             info.FriendlyRelations = DiplomaticRelations.None;
             BattleFieldStrength totalStrength = default;
             for (int i = settings.ProcessedMapFields.Count - 1; i >= 0; i--)

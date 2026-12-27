@@ -162,7 +162,7 @@ public sealed class NarrowModelLoadTests
 
     private static void SetViewCenter(StrategicMap map)
     {
-        HexGeometry.HexToPixel(200, 5, out int pixelX, out int pixelY);
+        (int pixelX, int pixelY) = HexGeometry.HexToPixel(200, 5);
         typeof(StrategicMap).GetProperty(nameof(StrategicMap.ViewPixelX))!.SetValue(map, value: pixelX);
         typeof(StrategicMap).GetProperty(nameof(StrategicMap.ViewPixelY))!.SetValue(map, value: pixelY);
         typeof(StrategicMap).GetProperty(nameof(StrategicMap.ViewMapLevel))!.SetValue(map, value: 0);

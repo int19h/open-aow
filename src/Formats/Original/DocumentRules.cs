@@ -136,7 +136,7 @@ internal partial class StringsCodec
             CheckOnly(site.Context, objectValue, site.Path, "$text");
         }
 
-        string text = TextOf(site.Context, value, site.Path, lines: out _);
+        (string text, _) = TextOf(site.Context, value, site.Path);
         site.RequireText(text, at: value);
         return LinesNode.FromText(text);
     }

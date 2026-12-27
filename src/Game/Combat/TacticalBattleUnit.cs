@@ -59,8 +59,6 @@ public class TacticalBattleUnit(CustomNode? owner) : CombatUnit(owner)
                     ? PresentationRandom.Draw(5) + 10
                     : PresentationRandom.Draw(damage + 7) - 4;
 
-                int bloodX = default;
-                int bloodY = default;
                 while (bloodCount > 0)
                 {
                     int direction = PresentationRandom.Draw(12);
@@ -70,7 +68,7 @@ public class TacticalBattleUnit(CustomNode? owner) : CombatUnit(owner)
                     }
 
                     int hexY = UnitHexSprite.HexY;
-                    HexGeometry.CenterHexNumberToHex(UnitHexSprite.HexX, hexY, hexNumber: direction, ref bloodX, ref bloodY);
+                    (int bloodX, int bloodY) = HexGeometry.CenterHexNumberToHex(UnitHexSprite.HexX, hexY, hexNumber: direction);
                     CombatMap combatMap = GetEngine().CombatMap;
                     if (combatMap.MapContainer.MapLevels[0].Field[bloodX, bloodY].TerrainNumber is not (sbyte)TerrainType.Water and not (sbyte)TerrainType.Lava)
                     {
@@ -101,7 +99,7 @@ public class TacticalBattleUnit(CustomNode? owner) : CombatUnit(owner)
                         effect.AbilityIndex = AbilityId.SpellCasting;
                         effect.SpellIndex = SpellId.MindDecay.Value;
                         int hexY = UnitHexSprite.HexY;
-                        HexGeometry.HexToPixel(UnitHexSprite.HexX, hexY, out int pixelX, out int pixelY);
+                        (int pixelX, int pixelY) = HexGeometry.HexToPixel(UnitHexSprite.HexX, hexY);
                         Point3D point = new();
                         effect.Path.Add(point);
                         Point3DList pathForX = effect.Path;
@@ -125,7 +123,7 @@ public class TacticalBattleUnit(CustomNode? owner) : CombatUnit(owner)
                             int pointCountForX = effect.Path.Count;
                             Point3D? lastPointForX = effect.Path[pointCountForX - 1];
                             Point3DList arcPath = effect.Path;
-                            EffectPaths.MakeArcPath(angle: PresentationRandom.Draw(360), x: lastPointForX.X, y: lastPointForY.Y - lastPointForZ.Z, z: ref height, speed: speed, vz: ref verticalSpeed, gravity: gravity, list: arcPath);
+                            EffectPaths.MakeArcPath(angle: PresentationRandom.Draw(360), x: lastPointForX.X, y: lastPointForY.Y - lastPointForZ.Z, z: height, speed: speed, verticalSpeed: verticalSpeed, gravity: gravity, list: arcPath);
                             effect.Path = arcPath;
                         }
                     }
@@ -297,11 +295,7 @@ public class TacticalBattleUnit(CustomNode? owner) : CombatUnit(owner)
         }
 
         int hexY = unit.UnitHexSprite.HexY;
-        _ = point.X;
-        _ = point.Y;
-        HexGeometry.HexToPixel(unit.UnitHexSprite.HexX, hexY, out int x, out int y);
-        point.X = x;
-        point.Y = y;
+        (point.X, point.Y) = HexGeometry.HexToPixel(unit.UnitHexSprite.HexX, hexY);
         point.X = PresentationRandom.Draw(10) + point.X + 11;
         UnitSize unitSize = unit.Troop.UnitSize;
         point.Y = PresentationRandom.Draw(10) + point.Y + 9 - ((int)unitSize * 10);

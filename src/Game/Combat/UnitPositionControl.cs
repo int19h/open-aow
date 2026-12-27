@@ -13,7 +13,7 @@ public sealed class UnitPositionControl : EngineObject, IEditorDropTarget
     public void EditDropAfterChildren(EditorDrop drop)
     {
         int mapLevel = drop.Level;
-        HexGeometry.PixelToHex(drop.PixelX, vertical: drop.PixelY, out int x, out int y);
+        (int x, int y) = HexGeometry.PixelToHex(drop.PixelX, vertical: drop.PixelY);
         CombatMap combatMap = GetEngine().CombatMap;
         if (combatMap.MapContainer.GetField(x, y, mapLevel).TerrainNumber != TerrainType.Border.ToOriginal())
         {
@@ -74,7 +74,9 @@ public sealed class UnitPositionControl : EngineObject, IEditorDropTarget
     }
 
     // AoWTC.pas:4969
-    public bool ValidatePosition(ref sbyte position, ref sbyte index)
+    // The free place for a unit: the given one, else the first one of its group, else the first one of all. IsFree is
+    // false when every place is taken, and the place is then the one where the search ended.
+    public (sbyte Position, sbyte Index, bool IsFree) ValidatePosition(sbyte position, sbyte index)
     {
         bool result = Positions[(position * 8) + index].Location.X == -1;
         if (!result)
@@ -107,6 +109,6 @@ public sealed class UnitPositionControl : EngineObject, IEditorDropTarget
             }
         }
 
-        return result;
+        return (position, index, IsFree: result);
     }
 }

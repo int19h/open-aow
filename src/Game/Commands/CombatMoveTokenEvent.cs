@@ -92,7 +92,7 @@ public class CombatMoveTokenEvent(CustomNode? owner) : MoveTokenEvent(owner)
                 while (hexNumber <= 6)
                 {
                     int unitHexY = Unit.UnitHexSprite.HexY;
-                    HexGeometry.CenterHexNumberToHex(Unit.UnitHexSprite.HexX, unitHexY, hexNumber, ref hexX, ref hexY);
+                    (hexX, hexY) = HexGeometry.CenterHexNumberToHex(Unit.UnitHexSprite.HexX, unitHexY, hexNumber);
                     TacticalBattleUnitHexSprite? hexSprite = GetEngine().CombatMap.MapContainer.MapLevels[0].GetField(hexX, hexY).FindOwnedChild<TacticalBattleUnitHexSprite>(TacticalBattleUnitHexSprite.ClassId);
                     // The original passes over a unit that still plays the hit of the last event, and whether it does
                     // differs between the machines of a network game (deviations.md section 230).
@@ -207,7 +207,7 @@ public class CombatMoveTokenEvent(CustomNode? owner) : MoveTokenEvent(owner)
                                 }
 
                                 int hexY = Unit.UnitHexSprite.HexY;
-                                HexGeometry.HexToPixel(Unit.UnitHexSprite.HexX, hexY, out int x, out int y);
+                                (int x, int y) = HexGeometry.HexToPixel(Unit.UnitHexSprite.HexX, hexY);
                                 if ((Strike.DamageTypes & ~Strike.Effects) != DamageTypes.None || Strike.Effects != DamageTypes.None)
                                 {
                                     GameEngine engine = FindEngine() ?? throw new InvalidOperationException("A combat move token has no engine.");

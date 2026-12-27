@@ -147,8 +147,6 @@ public partial class TacticalBattleUnitHexSprite(CustomNode? owner) : UnitHexSpr
     // AoWTC.pas:3370
     public override HexSpriteMoveOnResult CanMoveOn(in HexSpriteMoveOnInfo info, HexSpriteMoveOnResult moveResult)
     {
-        int x = default;
-        int y = default;
         MovementHexSprite? movement;
         GameEngine engine = GetEngine();
         if (info.HexNumber == 0)
@@ -225,7 +223,7 @@ public partial class TacticalBattleUnitHexSprite(CustomNode? owner) : UnitHexSpr
         else
         {
             int hexY = HexY;
-            HexGeometry.CenterHexNumberToHex(HexX, hexY, info.HexNumber, ref x, ref y);
+            (int x, int y) = HexGeometry.CenterHexNumberToHex(HexX, hexY, info.HexNumber);
             if (moveResult.Code < 30)
             {
                 moveResult = moveResult with { Code = ((MoveControl)info.Sender).MovePointTable.CostOf(info.MapField.TerrainNumber, overlayIndex: info.MapField.OverlayType.ToOriginal() - MovementTables.FirstOverlay) };

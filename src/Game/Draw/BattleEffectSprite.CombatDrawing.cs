@@ -634,7 +634,7 @@ public sealed partial class BattleEffectSprite
                     case BattleEffectType.SWComet:
                         // The comet falls on its target.
                         int hexY = Target!.UnitHexSprite.HexY;
-                        HexGeometry.HexToPixel(Target.UnitHexSprite.HexX, hexY, out i, out j);
+                        (i, j) = HexGeometry.HexToPixel(Target.UnitHexSprite.HexX, hexY);
                         Point3DList path5 = Path;
                         int sum14 = TacticalArithmetic.Add(lockedSurfaceValue.Height / 2, right: pixelYSurface, procedure: "TfxHS.Show");
                         int sum13 = TacticalArithmetic.Add(lockedSurfaceValue.Width / 2, right: pixelXSurface, procedure: "TfxHS.Show");

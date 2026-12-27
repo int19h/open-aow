@@ -115,15 +115,17 @@ public sealed partial class StrategicMap
         GetEngine().OutputDebugString(message);
     }
 
-    public void OnStreamError(string message, ref bool handled)
+    // Asks the player to ignore the failure. Null says that the player chose to ignore all of them before, and
+    // the caller then takes its own default.
+    public bool? OnStreamError(string message)
     {
         if (IgnoreStreamErrors)
         {
-            return;
+            return null;
         }
 
         int answer = (RtlHost.Dialogs ?? throw new InvalidOperationException(message)).Show(new($"{message} Ignore failure?", Caption: "Error", Flags: 0, DefaultResult: 7));
-        handled = answer is 6 or 8;
         IgnoreStreamErrors = answer == 8;
+        return answer is 6 or 8;
     }
 }

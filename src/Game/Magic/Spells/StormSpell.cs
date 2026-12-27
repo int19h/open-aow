@@ -51,7 +51,7 @@ public class StormSpell : Spell
                 int y = location.Y;
                 int mapLevel = location.MapLevel;
                 Storm storm = CreateStorm();
-                if (storm.GetBestTarget(source.Player, x, y, mapLevel, range: 12, out MapCoordinate target, info: out _))
+                if (storm.GetBestTarget(source.Player, x, y, mapLevel, range: 12) is ({ } target, _))
                 {
                     _ = ExecuteStormSpell(source, target.X, target.Y, mapLevel: target.MapLevel);
                     result = true;
@@ -186,7 +186,7 @@ public class StormSpell : Spell
             if (mapLevel == 0)
             {
                 Storm storm = CreateStorm();
-                if (storm.GetBestTarget(source.Player, x, y, mapLevel, range: 12, target: out _, out StormDamageInfo info))
+                if (storm.GetBestTarget(source.Player, x, y, mapLevel, range: 12) is (_, { } info))
                 {
                     int damage = info.EnemyDamage - info.FriendlyDamage;
                     if ((double)(GetCastingManaWithOriginalSlip() * 0.75) < damage)

@@ -25,9 +25,7 @@ public class GrabInfo
         int transparentPixel = TransparentPixel;
         stream.ReadExactly(Bytes.Of(ref transparentPixel));
         TransparentPixel = transparentPixel;
-        string fileName = FileName;
-        LibraryDrawing.ReadStringFromStream(ref fileName, stream);
-        FileName = fileName;
+        FileName = LibraryDrawing.ReadStringFromStream(stream);
         int fileIndex = FileIndex;
         stream.ReadExactly(Bytes.Of(ref fileIndex));
         FileIndex = fileIndex;

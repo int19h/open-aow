@@ -1706,22 +1706,7 @@ public sealed class Player : EngineObject, IOwned<PlayerCollection>, IOwnedSink<
     }
 
     // Player.PAS:1134
-    public void GetLeaderLocation(out int x, out int y, out int L)
-    {
-        if (Leader?.UnitHolder is { } holder)
-        {
-            MapCoordinate location = holder.GetLocation();
-            x = location.X;
-            y = location.Y;
-            L = location.MapLevel;
-        }
-        else
-        {
-            x = -1;
-            y = -1;
-            L = -1;
-        }
-    }
+    public MapCoordinate GetLeaderLocation() => Leader?.UnitHolder is { } holder ? holder.GetLocation() : new MapCoordinate(-1, -1, -1);
 
     // Player.PAS:1146
     public bool GetLocal()

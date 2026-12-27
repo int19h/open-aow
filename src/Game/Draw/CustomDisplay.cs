@@ -1,4 +1,5 @@
 // Translated from DisplayC.pas.
+using Aow.Game.World.Map;
 using Aow.Rtl;
 using static Aow.Rtl.DelphiRounding;
 using static Aow.Rtl.LegacyApplication;
@@ -188,7 +189,8 @@ public partial class CustomDisplay : Component
     public virtual void SurfaceDataLost(int surfaceType) => _surfaceDataLost?.Invoke(ActiveDisplayController, surfaceType);
 
     // DisplayC.pas:1469
-    public virtual void GetMousePosition(ref int x, ref int y) => ActiveDisplayController?.GetMousePosition(ref x, ref y);
+    // { -1, -1 without a controller, as when the mouse is outside }
+    public virtual PixelPoint GetMousePosition() => ActiveDisplayController?.GetMousePosition() ?? new PixelPoint(-1, -1);
 
     // DisplayC.pas:1630
     public virtual DisplayControllerError ExecuteBlitSurfaceEvent()
@@ -286,10 +288,8 @@ public partial class CustomDisplay : Component
 
     private static GraphicsResult RemapSurface(Surface source, Surface destination)
     {
-        LockedSurface lockedSource = default;
-        LockedSurface lockedDestination = default;
-        _ = source.Lock(ref lockedSource);
-        _ = destination.Lock(ref lockedDestination);
+        LockedSurface lockedSource = source.Lock().SurfaceOrDefault;
+        LockedSurface lockedDestination = destination.Lock().SurfaceOrDefault;
         GraphicsResult result = LockedSurface.RemapSurfacePart(in lockedSource, 0, 0, lockedSource.Width, lockedSource.Height, destination: in lockedDestination, 0, 0);
         _ = source.Unlock();
         _ = destination.Unlock();

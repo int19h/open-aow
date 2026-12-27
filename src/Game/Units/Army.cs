@@ -120,11 +120,9 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
             }
         }
 
-        _hasPendingIndependentRelation = persister.PortInt32(
-            "IndependentRelation",
-            live: IndependentRelation,
-            loaded: out _pendingIndependentRelation,
-            storeWhen: IndependentRelation != -1);
+        int? storedRelation = persister.PortInt32("IndependentRelation", live: IndependentRelation, storeWhen: IndependentRelation != -1);
+        _pendingIndependentRelation = storedRelation ?? 0;
+        _hasPendingIndependentRelation = storedRelation is not null;
     }
 
     internal void ForgetStoredMove() => _wasMovingWhenStored = false;
@@ -480,7 +478,7 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
         if (normalizedPlayer is not null)
         {
             MapLevel level = GetEngine().StrategicMap.MapContainer.MapLevels[Location.MapLevel];
-            HexNumberWalkData.InitializeHexNumberWalk(out HexNumberWalkData walk, Location.X, Location.Y, radius: 0);
+            HexNumberWalkData walk = new(Location.X, Location.Y, radius: 0);
             while (walk.Radius < 8)
             {
                 if (walk.X >= 0 && walk.Y >= 0 && walk.X < level.Width && walk.Y < level.Height)
@@ -491,7 +489,7 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
                     }
                 }
 
-                HexNumberWalkData.WalkToNextHexNumber(ref walk);
+                walk.Advance();
             }
 
             return true;
@@ -518,8 +516,11 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
     }
 
     // Army.PAS:370
-    public void ReturnBattleFieldInfo(ref BattleFieldInfo info)
+    // The strength that the units of this army add to a battle field.
+    public BattleFieldStrength GetBattleFieldStrength(in BattleFieldInfo info)
     {
+        int friendlyStrength = 0;
+        int enemyStrength = 0;
         DiplomaticRelation relation = AbilityRules.DiplomaticRelation(info.Player, info.IndependentRelation, otherPlayer: Player, otherIndependentRelation: IndependentRelation, engine: GetEngine());
         for (int i = Units.Count - 1; i >= 0; i--)
         {
@@ -543,15 +544,17 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
                 int strength = troop.GetStrengthMax(info.DamageTypes);
                 if (info.FriendlyRelations.Contains(relation.ToFlag()))
                 {
-                    info.FriendlyStrength += strength;
+                    friendlyStrength += strength;
                 }
 
                 if (info.EnemyRelations.Contains(relation.ToFlag()) || behavior == GroupBehavior.GuardArea)
                 {
-                    info.Strength += strength;
+                    enemyStrength += strength;
                 }
             }
         }
+
+        return new BattleFieldStrength(FriendlyStrength: friendlyStrength, Strength: enemyStrength);
     }
 
     // Army.PAS:394
@@ -2857,9 +2860,7 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
                                     }
 
                                     // { Original sign extends the wrapped byte coordinates here. }
-                                    int x = default;
-                                    int y = default;
-                                    HexGeometry.CenterHexNumberToHex(offer.Location.X, offer.Location.Y, hexNumber: side, ref x, ref y);
+                                    (int x, int y) = HexGeometry.CenterHexNumberToHex(offer.Location.X, offer.Location.Y, hexNumber: side);
                                     _ = locations.AddMapCoordinate(x.TruncateToSByte(), y.TruncateToSByte(), Location.MapLevel);
                                     side = direction - 1;
                                     if (side == 0)
@@ -2867,7 +2868,7 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
                                         side = 6;
                                     }
 
-                                    HexGeometry.CenterHexNumberToHex(offer.Location.X, offer.Location.Y, hexNumber: side, ref x, ref y);
+                                    (x, y) = HexGeometry.CenterHexNumberToHex(offer.Location.X, offer.Location.Y, hexNumber: side);
                                     _ = locations.AddMapCoordinate(x.TruncateToSByte(), y.TruncateToSByte(), Location.MapLevel);
                                 }
                             }
@@ -2992,10 +2993,14 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
     }
 
     // Army.PAS:2508
-    public void RetrieveStormDamageInfo(StormType storm, int distance, ref StormDamageInfo info)
+    public StormDamage GetStormDamage(StormType storm, in StormDamageInfo info)
     {
-        int relation = ((int)AbilityRules.DiplomaticRelation(info.Player, info.IndependentRelation, otherPlayer: Player, otherIndependentRelation: IndependentRelation, engine: GetEngine())).TruncateToByte();
-        if (info.FriendlyRelations.Contains(((DiplomaticRelation)relation).ToFlag()) || info.EnemyRelations.Contains(((DiplomaticRelation)relation).ToFlag()))
+        int friendlyValue = 0;
+        int enemyValue = 0;
+        int friendlyDamage = 0;
+        int enemyDamage = 0;
+        DiplomaticRelations relation = AbilityRules.DiplomaticRelation(info.Player, info.IndependentRelation, otherPlayer: Player, otherIndependentRelation: IndependentRelation, engine: GetEngine()).ToFlag();
+        if (info.FriendlyRelations.Contains(relation) || info.EnemyRelations.Contains(relation))
         {
             int attack;
             int damage;
@@ -3038,21 +3043,23 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
                 if (troop.Player != PlayerId.Independent || (troop.Group is not null && troop.Group.GroupClass.Behavior != GroupBehavior.Passive))
                 {
                     (int damageValue, int amount) = troop.RetrieveDamageInfo(attack.TruncateToSByte(), damage: damage.TruncateToSByte(), damageTypes: StormDamageType[(int)storm].ToFlag());
-                    if (info.FriendlyRelations.Contains(((DiplomaticRelation)relation).ToFlag()))
+                    if (info.FriendlyRelations.Contains(relation))
                     {
-                        info.FriendlyDamage += amount;
+                        friendlyDamage += amount;
                         // { Original assigns the second return to damage. }
-                        info.FriendlyValue += damageValue;
+                        friendlyValue += damageValue;
                     }
 
-                    if (info.EnemyRelations.Contains(((DiplomaticRelation)relation).ToFlag()))
+                    if (info.EnemyRelations.Contains(relation))
                     {
-                        info.EnemyDamage += amount;
-                        info.EnemyValue += damageValue;
+                        enemyDamage += amount;
+                        enemyValue += damageValue;
                     }
                 }
             }
         }
+
+        return new StormDamage(FriendlyValue: friendlyValue, EnemyValue: enemyValue, FriendlyDamage: friendlyDamage, EnemyDamage: enemyDamage);
     }
 
     // Army.PAS:2538

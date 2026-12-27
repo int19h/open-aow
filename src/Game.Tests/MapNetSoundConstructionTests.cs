@@ -120,7 +120,7 @@ public sealed class MapNetSoundConstructionTests
         switch (value)
         {
             case MapField field:
-                Assert.False(field.TryGetTerrain(out _));
+                Assert.Null(field.TryGetTerrain());
                 Assert.Null(field.OverlayType);
                 Assert.Equal(3, field.Capacity);
                 Assert.Equal(0, field.Count);

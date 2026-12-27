@@ -60,7 +60,7 @@ public sealed class DrawFaultTests
         using DataSurface surface = new(width: 80, height: 40, pixelFormatId: PixelFormat.Rgb555, palette: null);
         ProbeControl bad = new() { FailuresLeft = 1 };
         ProbeControl good = new();
-        WindowManager manager = Frame(bad, good, out ProbeWindow window);
+        (WindowManager manager, ProbeWindow window) = Frame(bad, good);
         manager.DrawSurface(surface);
         for (int frame = 0; frame < 4; frame++)
         {
@@ -117,8 +117,7 @@ public sealed class DrawFaultTests
             WinWidth = 8,
             WinHeight = 8,
         };
-        LockedSurface locked = default;
-        _ = surface.Lock(ref locked);
+        LockedSurface locked = surface.Lock().SurfaceOrDefault;
         try
         {
             scanner.Draw(locked);
@@ -331,10 +330,10 @@ public sealed class DrawFaultTests
 
     private static void MissingHighlightPicture() => _ = ImageDraw.Required(null, index: 1);
 
-    private static WindowManager Frame(ProbeControl bad, ProbeControl good, out ProbeWindow window)
+    private static (WindowManager Manager, ProbeWindow Window) Frame(ProbeControl bad, ProbeControl good)
     {
         WindowManager manager = new(owner: null);
-        window = new ProbeWindow();
+        ProbeWindow window = new();
         window.SetOwner(manager);
         window.WinWidth = 80;
         window.WinHeight = 40;
@@ -349,7 +348,7 @@ public sealed class DrawFaultTests
         Ready(window);
         manager.IsDrawn = true;
         Ready(manager);
-        return manager;
+        return (manager, window);
     }
 
     private static void Ready(UIComponent component)

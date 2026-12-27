@@ -175,13 +175,13 @@ public class AIGroupControl : EngineObject
     }
 
     // AIGroup.pas:1165
-    public virtual void TargetFoundEvent(AIGroupTargetFinder sender, AIGroupControlTarget target, ref bool searchDone) => Targets.Add(target);
+    public virtual void TargetFoundEvent(AIGroupTargetFinder sender, AIGroupControlTarget target) => Targets.Add(target);
 
     // AIGroup.pas:1155
-    public virtual void RecruitmentGroupFoundEvent(AIRecruitmentGroup group, in bool searchDone) => RecruitmentGroups.Add(group);
+    public virtual void RecruitmentGroupFoundEvent(AIRecruitmentGroup group) => RecruitmentGroups.Add(group);
 
     // AIGroup.pas:1160
-    public virtual void ProductionLocationFoundEvent(AIGroupProductionLocation location, in bool searchDone) => ProductionLocations.Add(location);
+    public virtual void ProductionLocationFoundEvent(AIGroupProductionLocation location) => ProductionLocations.Add(location);
 
     // AIGroup.pas:1266
     public virtual bool Validate()
@@ -196,11 +196,7 @@ public class AIGroupControl : EngineObject
             if (Location.X != -1)
             {
                 ArmyHexSprite = GetEngine().StrategicMap.MapContainer.GetFieldMapCoordinate(Location).GetArmyHexSprite();
-                _ = Army;
-                _ = (byte)Selection;
-                _ = RetrieveGroupArmy(Location.X, Location.Y, mapLevel: Location.MapLevel, out Army? army, out int selection);
-                Army = army;
-                Selection = selection;
+                (Army, Selection) = RetrieveGroupArmy(Location.X, Location.Y, mapLevel: Location.MapLevel);
                 UpdateGroupChanges();
                 return true;
             }
@@ -395,21 +391,11 @@ public class AIGroupControl : EngineObject
     }
 
     // AIGroup.pas:1040
-    public bool RetrieveGroupArmy(int x, int y, int mapLevel, out Army? army, out int selection)
+    // The army on the field, and the units of the group in it. A field without an army has no selection.
+    public (Army? Army, int Selection) RetrieveGroupArmy(int x, int y, int mapLevel)
     {
-        ArmyHexSprite? armyHexSprite = GetEngine().StrategicMap.MapContainer.GetField(x, y, mapLevel).GetArmyHexSprite();
-        if (armyHexSprite is not null)
-        {
-            army = armyHexSprite.Army;
-            selection = armyHexSprite.Army.GetGroupSelection(Group.GroupId);
-            return true;
-        }
-        else
-        {
-            selection = 0;
-            army = null;
-            return false;
-        }
+        Army? army = GetEngine().StrategicMap.MapContainer.GetField(x, y, mapLevel).GetArmyHexSprite()?.Army;
+        return (army, army?.GetGroupSelection(Group.GroupId) ?? 0);
     }
 
     // AIGroup.pas:1059

@@ -275,17 +275,17 @@ public class AIGroupCooperationControl : AIGroupTask
 
     private static int GetBattleFieldStrengthAdvantage(StrategicMap strategicMap, MapCoordinate location, PlayerId? player, int relation, UnitCollection units, int friendlyRadius, int enemyRadius, DamageTypes damageTypes)
     {
-        BattleFieldInfo.SetupBattleFieldInfo(out BattleFieldInfo info, player, relation, requests: BattleFieldInfoRequests.None, damageTypes);
+        BattleFieldInfo info = BattleFieldInfo.SetupBattleFieldInfo(player, relation, requests: BattleFieldInfoRequests.None, damageTypes);
         info.EnemyRelations = DiplomaticRelations.None;
         info.Units = units;
         info.Requests |= BattleFieldInfoRequests.IgnorePassiveIndependents;
-        strategicMap.RetrieveBattleFieldInfo(location.X, location.Y, location.MapLevel, radius: friendlyRadius, ref info);
+        info = strategicMap.RetrieveBattleFieldInfo(location.X, location.Y, location.MapLevel, radius: friendlyRadius, info);
         int friendlyStrength = info.FriendlyStrength;
-        BattleFieldInfo.SetupBattleFieldInfo(out info, player, relation, requests: BattleFieldInfoRequests.None, damageTypes);
+        info = BattleFieldInfo.SetupBattleFieldInfo(player, relation, requests: BattleFieldInfoRequests.None, damageTypes);
         info.FriendlyRelations = DiplomaticRelations.None;
         info.Units = units;
         info.Requests |= BattleFieldInfoRequests.IgnorePassiveIndependents;
-        strategicMap.RetrieveBattleFieldInfo(location.X, location.Y, location.MapLevel, radius: enemyRadius, ref info);
+        info = strategicMap.RetrieveBattleFieldInfo(location.X, location.Y, location.MapLevel, radius: enemyRadius, info);
         int strength = info.Strength;
         return friendlyStrength - strength;
     }

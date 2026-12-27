@@ -131,9 +131,8 @@ internal static class LocalizationFrameChecks
             Dib16Surface right = new(120, 40, pixelFormatId: PixelFormat.Rgb555);
             _ = left.Clear(Color.Black);
             _ = right.Clear(Color.Black);
-            LockedSurface l = default, r = default;
-            _ = left.Lock(ref l);
-            _ = right.Lock(ref r);
+            LockedSurface l = left.Lock().SurfaceOrDefault;
+            LockedSurface r = right.Lock().SurfaceOrDefault;
             try
             {
                 ui.Fonts.Age8.SetText(0, 0, text: undead, lockedSurface: l);

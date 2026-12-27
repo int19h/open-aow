@@ -55,9 +55,7 @@ public class CityTargetSpell : Spell
                     targetSelection.Deactivate();
                     break;
                 case TargetSelectionChange.Selected:
-                    bool isValid = default;
-                    ValidateTarget(targetSelection, checked((sbyte)targetSelection.Target.X), checked((sbyte)targetSelection.Target.Y), mapLevel: checked((sbyte)targetSelection.Target.MapLevel), ref isValid);
-                    if (isValid)
+                    if (ValidateTarget(targetSelection, checked((sbyte)targetSelection.Target.X), checked((sbyte)targetSelection.Target.Y), mapLevel: checked((sbyte)targetSelection.Target.MapLevel)))
                     {
                         if (TargetSelected(source, checked((sbyte)targetSelection.Target.X), checked((sbyte)targetSelection.Target.Y), mapLevel: checked((sbyte)targetSelection.Target.MapLevel)))
                         {
@@ -88,7 +86,7 @@ public class CityTargetSpell : Spell
         MapLevel level = GetEngine().StrategicMap.MapContainer.GetMapLevel(hexLevel);
         int hexY = targetCity.HexY;
         int hexX = targetCity.HexX;
-        HexNumberWalkData.InitializeHexNumberWalk(out HexNumberWalkData walk, hexX, hexY, radius: 0);
+        HexNumberWalkData walk = new(hexX, hexY, radius: 0);
         while (walk.HexNumber < targetCity.Resource.TerrainList.Count)
         {
             if (walk.X >= 0 && walk.Y >= 0 && walk.X < level.Width && walk.Y < level.Height && targetCity.Resource.TerrainList.Used[walk.HexNumber])
@@ -125,7 +123,7 @@ public class CityTargetSpell : Spell
                 }
             }
 
-            HexNumberWalkData.WalkToNextHexNumber(ref walk);
+            walk.Advance();
         }
 
         if (playSound)
@@ -243,7 +241,7 @@ public class CityTargetSpell : Spell
     }
 
     // CitySpells.pas:262
-    public void ValidateTarget(TargetSelectionControl targetSelection, sbyte x, sbyte y, sbyte mapLevel, ref bool isValid)
+    public bool ValidateTarget(TargetSelectionControl targetSelection, sbyte x, sbyte y, sbyte mapLevel)
     {
         StrategicMap strategicMap = GetEngine().StrategicMap;
         MapLevel level = strategicMap.MapContainer.GetMapLevel(mapLevel);
@@ -251,17 +249,14 @@ public class CityTargetSpell : Spell
         if (source is not null && x >= 0 && y >= 0 && x < level.Width && y < level.Height)
         {
             MapField field = level.GetField(x, y);
-            isValid = !strategicMap.ExplorationEnabled || field.GetExplored(source.Player);
-            if (isValid)
+            if (!strategicMap.ExplorationEnabled || field.GetExplored(source.Player))
             {
                 City? targetCity = field.FindNoneTransparentHexSprite<City>();
-                isValid = targetCity is not null && ValidTargetCity(source, targetCity);
+                return targetCity is not null && ValidTargetCity(source, targetCity);
             }
         }
-        else
-        {
-            isValid = false;
-        }
+
+        return false;
     }
 
     private static readonly string s_selectTargetCityForOnMapFormat = "Select target city for %s on map.";

@@ -86,7 +86,7 @@ public class Leader(CustomNode? owner) : Hero(owner)
     {
         MapContainer map = drop.Map;
         int mapLevel = drop.Level;
-        HexGeometry.PixelToHex(drop.PixelX, vertical: drop.PixelY, out int x, out int y);
+        (int x, int y) = HexGeometry.PixelToHex(drop.PixelX, vertical: drop.PixelY);
         bool isPlaced = x >= 0 && y >= 0 && x < map.Width && y < map.Height && Place(x, y, L: mapLevel, Player, mode: UnitPlaceModes.None) is not null;
 
         drop.IsPlaced = isPlaced;

@@ -42,7 +42,7 @@ public class FreezeWaterTokenEvent(CustomNode? owner) : GlobalTargetSpellTokenEv
     }
 
     // GlobalTargetSpells.pas:641
-    public void ChangeTerrain(MapField mapField, ref sbyte terrainType, in sbyte overlayType)
+    public sbyte ChangeTerrain(MapField mapField, sbyte terrainType, sbyte overlayType)
     {
         if (mapField.GetArmyHexSprite() is null)
         {
@@ -70,6 +70,8 @@ public class FreezeWaterTokenEvent(CustomNode? owner) : GlobalTargetSpellTokenEv
                 }
             }
         }
+
+        return terrainType;
     }
 
     // GlobalTargetSpells.pas:661. The original tests the stored terrain number, and -1 falls outside the ice terrains.

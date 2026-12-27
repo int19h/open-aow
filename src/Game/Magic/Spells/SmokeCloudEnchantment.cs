@@ -29,16 +29,14 @@ public class SmokeCloudEnchantment : GlobalEnchantment
     // SmokeCloud.pas:156
     public override bool VisibleForPlayer(PlayerId? player)
     {
-        HexNumberWalkData hexNumberWalkData = default;
         bool result = PlayerIndex == player;
-        ref HexNumberWalkData walk = ref hexNumberWalkData;
         int hexY = Cloud.HexY;
         int hexX = Cloud.HexX;
-        HexNumberWalkData.InitializeHexNumberWalk(out hexNumberWalkData, hexX, hexY, radius: 0);
+        HexNumberWalkData walk = new(hexX, hexY, radius: 0);
         while (!result && walk.Radius <= 3)
         {
             result = GetEngine().StrategicMap.VisibleForPlayer(walk.X, walk.Y, Cloud.HexLevel, player);
-            HexNumberWalkData.WalkToNextHexNumber(ref hexNumberWalkData);
+            walk.Advance();
         }
 
         return result;

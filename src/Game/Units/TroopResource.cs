@@ -30,7 +30,7 @@ public class TroopResource(CustomNode? owner) : EngineResource(owner), IEditorDr
     {
         MapContainer map = drop.Map;
         int hexLevel = drop.Level;
-        HexGeometry.PixelToHex(drop.PixelX, vertical: drop.PixelY, out int hexX, out int hexY);
+        (int hexX, int hexY) = HexGeometry.PixelToHex(drop.PixelX, vertical: drop.PixelY);
         drop.IsPlaced = hexX >= 0 && hexY >= 0 && hexX < map.Width && hexY < map.Height && DropUnit(hexX, hexY, hexLevel);
     }
 

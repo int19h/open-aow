@@ -131,7 +131,7 @@ public partial class MapObject(CustomNode? owner) : HexSprite(owner), IClearable
     // MAPOBJ.PAS:214
     public override int GetShowPriority()
     {
-        HexGeometry.HexToPixel(Owner.HexX, Owner.HexY, out int pixelX, out int pixelY);
+        (int pixelX, int pixelY) = HexGeometry.HexToPixel(Owner.HexX, Owner.HexY);
         return _resource.ShowPriorityOffset + (pixelY << 13) + pixelX;
     }
 
@@ -148,7 +148,7 @@ public partial class MapObject(CustomNode? owner) : HexSprite(owner), IClearable
     // MAPOBJ.PAS:222
     public override void Show(int pixelXSurface, int pixelYSurface, in LockedSurface lockedSurface)
     {
-        HexGeometry.HexToPixel(Owner.HexX, Owner.HexY, out int pixelX, out int pixelY);
+        (int pixelX, int pixelY) = HexGeometry.HexToPixel(Owner.HexX, Owner.HexY);
         if (_resource.ImageSequenceList is null)
         {
             ImageDraw.Required(_resource.ImageLibrary, index: 0).Show(pixelX - pixelXSurface - 8, pixelY - pixelYSurface, lockedSurface);
@@ -221,7 +221,7 @@ public partial class MapObject(CustomNode? owner) : HexSprite(owner), IClearable
         bool result;
         if (!Status.Contains(MapObjectStatuses.PlacedOnMap))
         {
-            HexGeometry.PixelToHex(pixelX, vertical: pixelY, out int hexX, out int hexY);
+            (int hexX, int hexY) = HexGeometry.PixelToHex(pixelX, vertical: pixelY);
             if (EditMode || CanPlace(mapContainer, hexX.TruncateToSByte(), hexY.TruncateToSByte(), hexLevel.TruncateToSByte()))
             {
                 result = PlaceHex(mapContainer, hexX.TruncateToSByte(), hexY.TruncateToSByte(), hexLevel.TruncateToSByte());
@@ -269,7 +269,7 @@ public partial class MapObject(CustomNode? owner) : HexSprite(owner), IClearable
     // MAPOBJ.PAS:206
     public override bool Place(MapContainer mapContainer, int pixelX, int pixelY, int hexLevel)
     {
-        HexGeometry.PixelToHex(pixelX, vertical: pixelY, out int hexX, out int hexY);
+        (int hexX, int hexY) = HexGeometry.PixelToHex(pixelX, vertical: pixelY);
         return PlaceHex(mapContainer, hexX.TruncateToSByte(), hexY.TruncateToSByte(), hexLevel.TruncateToSByte());
     }
 

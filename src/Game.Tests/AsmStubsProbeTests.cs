@@ -392,10 +392,10 @@ public sealed class AsmStubsProbeTests
                 string tag = $"{Decrement(i)}_{Decrement(j)}";
                 AddNumber(lines, label: $"HSEngine.HXtoV_{tag}", value: HexGeometry.HexToV(i, j));
                 AddNumber(lines, label: $"HSEngine.HXtoH_{tag}", value: HexGeometry.HexToH(i, j));
-                HexGeometry.HVtoHex(i, vAxis: j, out int x, out int y);
+                (int x, int y) = HexGeometry.HVtoHex(i, vAxis: j);
                 AddNumber(lines, label: $"HSEngine.HVtoHX_X_{tag}", value: x);
                 AddNumber(lines, label: $"HSEngine.HVtoHX_Y_{tag}", value: y);
-                HexGeometry.PixelToHex(i, vertical: j, out x, out y);
+                (x, y) = HexGeometry.PixelToHex(i, vertical: j);
                 AddNumber(lines, label: $"HSEngine.HPtoHX_X_{tag}", value: x);
                 AddNumber(lines, label: $"HSEngine.HPtoHX_Y_{tag}", value: y);
                 small.AsSpan().Fill(0xA5);
@@ -415,7 +415,7 @@ public sealed class AsmStubsProbeTests
         {
             AddNumber(lines, label: $"HSEngine.HXtoV_extreme_{Decrement(i)}", value: HexGeometry.HexToV(s_values[i], -1));
             AddNumber(lines, label: $"HSEngine.HXtoH_extreme_{Decrement(i)}", value: HexGeometry.HexToH(s_values[i], 0));
-            HexGeometry.PixelToHex(s_values[i], vertical: s_values[i], out int x, out int y);
+            (int x, int y) = HexGeometry.PixelToHex(s_values[i], vertical: s_values[i]);
             AddNumber(lines, label: $"HSEngine.HPtoHX_extreme_X_{Decrement(i)}", value: x);
             AddNumber(lines, label: $"HSEngine.HPtoHX_extreme_Y_{Decrement(i)}", value: y);
         }
@@ -437,7 +437,7 @@ public sealed class AsmStubsProbeTests
                 };
                 for (int i = 0; i < 80; i++)
                 {
-                    HexNumberWalkData.WalkToNextHexNumber(ref walk);
+                    walk.Advance();
                     string tag = $"{Decrement(a)}_{Decrement(b)}_{Decrement(i)}";
                     AddNumber(lines, label: $"HSEngine.WalkToNextHN_X_{tag}", value: walk.X);
                     AddNumber(lines, label: $"HSEngine.WalkToNextHN_Y_{tag}", value: walk.Y);

@@ -333,8 +333,7 @@ public partial class GameEngine : OwningNode, IChildList<GameEngineChild>
                 memory.Position = 0;
                 bool isRegistered = default;
                 _ = memory.Read(Bytes.Of(ref isRegistered));
-                string name = "";
-                StringFromStream(ref name, stream: memory);
+                _ = StringFromStream(memory);
                 return isRegistered;
             }
             finally
@@ -359,9 +358,7 @@ public partial class GameEngine : OwningNode, IChildList<GameEngineChild>
                 memory.LoadFromFile($"{StartupDirectory}RELEASE\\GENERAL.PFS");
                 bool isRegistered = default;
                 _ = memory.Read(Bytes.Of(ref isRegistered));
-                string name = "";
-                StringFromStream(ref name, stream: memory);
-                return AbilityRules.Encode(name);
+                return AbilityRules.Encode(StringFromStream(memory));
             }
             finally
             {
@@ -924,7 +921,8 @@ public partial class GameEngine : OwningNode, IChildList<GameEngineChild>
         engine.RegisterEngineClasses([EngineClass.Of<UnitSpellTokenEvent>(), EngineClass.Of<UnitSpellCombatAction>()]);
     }
 
-    internal static void StringFromStream(ref string text, Stream stream)
+    // A stream that ends early leaves zeros at the end of the text.
+    internal static string StringFromStream(Stream stream)
     {
         int length = default;
         stream.ReadExactly(Bytes.Of(ref length));
@@ -934,17 +932,8 @@ public partial class GameEngine : OwningNode, IChildList<GameEngineChild>
         }
 
         byte[] buffer = new byte[length];
-        Cp1252.Encode(text)[..Math.Min(text.Length, length)].CopyTo(buffer);
-        // A failed read leaves the resized value in the destination.
-        text = Cp1252.Decode(buffer);
-        int transferred = stream.Read(buffer);
-        if (transferred != buffer.Length)
-        {
-            text = Cp1252.Decode(buffer);
-            return;
-        }
-
-        text = Cp1252.Decode(buffer);
+        _ = stream.Read(buffer);
+        return Cp1252.Decode(buffer);
     }
 
     private static void RegisterEventLog(GameEngine engine) => engine.RegisterEngineClasses([EngineClass.Of<TextEventLog>(), EngineClass.Of<EndTurnEventLog>(), EngineClass.Of<GameOverEventLog>(), EngineClass.Of<LocationTextEventLog>()]);

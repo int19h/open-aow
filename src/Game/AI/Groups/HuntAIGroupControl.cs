@@ -16,7 +16,7 @@ public class HuntAIGroupControl(CustomNode? owner) : AIGroupControl(owner)
     public new HuntAIGroup Group => GetGroup<HuntAIGroup>();
 
     // AIGroup.pas:1479
-    public override void TargetFoundEvent(AIGroupTargetFinder sender, AIGroupControlTarget target, ref bool searchDone)
+    public override void TargetFoundEvent(AIGroupTargetFinder sender, AIGroupControlTarget target)
     {
         MapField field = GetEngine().StrategicMap.MapContainer.GetFieldMapCoordinate(target.Location);
         if (field.GetPlayer() != Group.Player)
@@ -36,7 +36,7 @@ public class HuntAIGroupControl(CustomNode? owner) : AIGroupControl(owner)
                         if (CombatPredictor.GetEfficiency() != 0)
                         {
                             target.Data = target.Data with { Priority = 1_000 - target.MovePoints };
-                            base.TargetFoundEvent(sender, target, ref searchDone);
+                            base.TargetFoundEvent(sender, target);
                         }
                     }
                 }

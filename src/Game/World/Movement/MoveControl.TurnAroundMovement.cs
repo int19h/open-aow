@@ -4,35 +4,46 @@ namespace Aow.Game.World.Movement;
 
 public partial class MoveControl
 {
+    // One of the two ways round a gap: the field that it reached, the direction of its next look, the points so
+    // far, the move over the last field, and if it still goes on and found the end of a gap.
+    private readonly record struct WayRound(MapField Field, int Direction, int Points, int Over, bool IsActive, bool IsFound)
+    {
+        // Equals and GetHashCode throw so no comparison takes an identity hash of the field on the game thread (issue 417).
+        public bool Equals(WayRound other)
+            => throw new NotSupportedException("WayRound does not support value equality or identity hashing (issue 417).");
+
+        public override int GetHashCode()
+            => throw new NotSupportedException("WayRound does not support identity hashing on the game thread (issue 417).");
+    }
+
     // MoveT.PAS:1687. Resolve native field offsets through hex neighbors.
     // The cost of the way round the gap, and the gap at whose end the way comes back to the direct route.
     public (int Points, int GapIndex) CalculateTurnAroundMovePoints(int gapIndex)
     {
         MapCoordinate start = GapStarts[gapIndex];
-        MapField rightField = MapLevel.GetField(start.X, start.Y);
-        MapField leftField = rightField;
-        int rightDirection = start.MapLevel, leftDirection = start.MapLevel;
-        int rightPoints = 0, leftPoints = 0;
-        int rightOver = rightField.CanMoveOver(this), leftOver = rightOver;
-        bool isRightActive = true, isLeftActive = true, isRightFound = false, isLeftFound = false, done = false;
+        MapField startField = MapLevel.GetField(start.X, start.Y);
+        WayRound begin = new(startField, Direction: start.MapLevel, Points: 0, Over: startField.CanMoveOver(this), IsActive: true, IsFound: false);
+        WayRound right = begin;
+        WayRound left = begin;
+        bool done = false;
         int index = gapIndex;
         while (!done)
         {
-            if (isRightActive)
+            if (right.IsActive)
             {
-                Step(true, field: ref rightField, direction: ref rightDirection, total: ref rightPoints, over: ref rightOver, isActive: ref isRightActive, found: ref isRightFound);
+                right = Step(isRight: true, way: right, isOtherActive: left.IsActive);
             }
 
-            if (isLeftActive)
+            if (left.IsActive)
             {
-                Step(false, field: ref leftField, direction: ref leftDirection, total: ref leftPoints, over: ref leftOver, isActive: ref isLeftActive, found: ref isLeftFound);
+                left = Step(isRight: false, way: left, isOtherActive: right.IsActive);
             }
         }
-        return (isLeftFound ? leftPoints : isRightFound ? rightPoints : MovePoints.Impassable, index);
+        return (left.IsFound ? left.Points : right.IsFound ? right.Points : MovePoints.Impassable, index);
 
-        void Step(bool isRight, ref MapField field, ref int direction, ref int total,
-            ref int over, ref bool isActive, ref bool found)
+        WayRound Step(bool isRight, WayRound way, bool isOtherActive)
         {
+            (MapField field, int direction, int total, int over, bool isActive, bool found) = way;
             int attempts = 0, points, nextOver;
             MapField next;
             do
@@ -89,7 +100,7 @@ public partial class MoveControl
                 if (field.HexX == start.X && field.HexY == start.Y)
                 {
                     isActive = false;
-                    if (isRight ? !isLeftActive : !isRightActive)
+                    if (!isOtherActive)
                     {
                         done = true;
                     }
@@ -98,11 +109,13 @@ public partial class MoveControl
             else
             {
                 isActive = false;
-                if (isRight ? !isLeftActive : !isRightActive)
+                if (!isOtherActive)
                 {
                     done = true;
                 }
             }
+
+            return new WayRound(field, direction, Points: total, over, isActive, IsFound: found);
         }
     }
 }

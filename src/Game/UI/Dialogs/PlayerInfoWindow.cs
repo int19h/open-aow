@@ -158,7 +158,7 @@ public sealed partial class PlayerInfoWindow(UIContext ui) : UIModule(ui)
         StrategicMap strategicMap = UI.Engine.StrategicMap;
         if (strategicMap.Players.GetPlayers(strategicMap.SeatedPlayer).Leader is not null)
         {
-            strategicMap.Players.GetPlayers(strategicMap.SeatedPlayer).GetLeaderLocation(out int x, out int y, L: out int mapLevel);
+            (int x, int y, int mapLevel) = strategicMap.Players.GetPlayers(strategicMap.SeatedPlayer).GetLeaderLocation();
             if (x > -1)
             {
                 strategicMap.CenterViewTo(x, y, mapLevel);
@@ -184,8 +184,7 @@ public sealed partial class PlayerInfoWindow(UIContext ui) : UIModule(ui)
         StrategicMap strategicMap = UI.Engine.StrategicMap;
         if (strategicMap.Players.GetPlayers(strategicMap.SeatedPlayer).Leader is not null)
         {
-            strategicMap.Players.GetPlayers(strategicMap.SeatedPlayer).GetLeaderLocation(out int hexX, out _, L: out _);
-            if (hexX > -1)
+            if (strategicMap.Players.GetPlayers(strategicMap.SeatedPlayer).GetLeaderLocation().X > -1)
             {
                 Player? player = strategicMap.Players.GetPlayers(strategicMap.SeatedPlayer);
                 UI.General.SelectedUnit = player.Leader;

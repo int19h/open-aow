@@ -105,7 +105,7 @@ public sealed class LayoutHandlerBindingTests(LayoutHandlerBindingTests.Host hos
         control.KeyPressed += (_, e) => e.Key = 0;
         ushort key = 13;
 
-        control.CheckKeyDown(ref key, shift: default);
+        key = control.CheckKeyDown(key, shift: default);
 
         Assert.Equal((ushort)0, key);
     }

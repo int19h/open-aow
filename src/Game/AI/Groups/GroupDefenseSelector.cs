@@ -111,7 +111,7 @@ public sealed class GroupDefenseSelector : IDisposable
         {
             Holder = Creator.CreationHolder()
         };
-        HexNumberWalkData.InitializeHexNumberWalk(out HexNumberWalkData walk, x, y, radius: 0);
+        HexNumberWalkData walk = new(x, y, radius: 0);
         int index;
         while (walk.Radius <= 1 && Defenders.Count != group.Units.Count)
         {
@@ -191,7 +191,7 @@ public sealed class GroupDefenseSelector : IDisposable
                 }
             }
 
-            HexNumberWalkData.WalkToNextHexNumber(ref walk);
+            walk.Advance();
         }
 
         candidates.Dispose();

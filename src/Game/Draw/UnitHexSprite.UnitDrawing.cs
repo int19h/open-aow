@@ -14,7 +14,7 @@ public partial class UnitHexSprite
     public override void Show(int pixelXSurface, int pixelYSurface, in LockedSurface lockedSurface)
     {
         Assert(Direction < UnitGraphicsResource.Sequences.Count, message: "Invalid Unit Index", file: "UnitHS.PAS", line: 853);
-        HexGeometry.HexToPixel(Owner.HexX, Owner.HexY, out int pixelX, out int pixelY);
+        (int pixelX, int pixelY) = HexGeometry.HexToPixel(Owner.HexX, Owner.HexY);
         pixelXSurface = pixelX - pixelXSurface;
         pixelYSurface = pixelY - pixelYSurface;
         ImageSequence? sequence;
@@ -22,9 +22,7 @@ public partial class UnitHexSprite
         GameEngine engine = GetEngine();
         if (MoveStep != -1)
         {
-            int deltaX = default;
-            int deltaY = default;
-            HexGeometry.HexNumberToPixel(Direction, ref deltaX, ref deltaY);
+            (int deltaX, int deltaY) = HexGeometry.HexNumberToPixel(Direction);
             if ((Status & 0b0001_0000) == 0)
             {
                 int moveSteps = GetMoveSteps();
@@ -73,14 +71,12 @@ public partial class UnitHexSprite
 
     public virtual void ShowShadow(int x, int y, in LockedSurface lockedSurface)
     {
-        HexGeometry.HexToPixel(Owner.HexX, Owner.HexY, out int pixelX, out int pixelY);
+        (int pixelX, int pixelY) = HexGeometry.HexToPixel(Owner.HexX, Owner.HexY);
         x = pixelX - x;
         y = pixelY - y;
         if (MoveStep != -1)
         {
-            int deltaX = default;
-            int deltaY = default;
-            HexGeometry.HexNumberToPixel(Direction, ref deltaX, ref deltaY);
+            (int deltaX, int deltaY) = HexGeometry.HexNumberToPixel(Direction);
             int moveSteps = GetMoveSteps();
             float progress = (float)((double)MoveStep / moveSteps);
             x += Round((double)deltaX * progress);

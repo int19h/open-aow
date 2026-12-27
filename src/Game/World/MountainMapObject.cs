@@ -24,8 +24,6 @@ public class MountainMapObject(CustomNode? owner) : Hexes.Terrain(owner)
     // Mountain.pas:136
     public override bool CanPlace(MapContainer mapContainer, int hexX, int hexY, int hexLevel)
     {
-        int x = default;
-        int y = default;
         int hexNumber = 0;
         bool isValid = true;
         TerrainList list = ((MapObject)this).Resource.TerrainList;
@@ -33,7 +31,7 @@ public class MountainMapObject(CustomNode? owner) : Hexes.Terrain(owner)
         {
             if (list.Terrain[hexNumber].Value is not null || list.Overlay[hexNumber].Value is not null)
             {
-                HexGeometry.CenterHexNumberToHex(hexX, hexY, hexNumber: hexNumber, ref x, ref y);
+                (int x, int y) = HexGeometry.CenterHexNumberToHex(hexX, hexY, hexNumber: hexNumber);
                 if (x >= 0 && y >= 0 && x < mapContainer.Width && y < mapContainer.Height)
                 {
                     MapField mapField = mapContainer.GetField(x, y, hexLevel);

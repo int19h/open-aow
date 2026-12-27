@@ -144,8 +144,7 @@ internal sealed class FilmPlayer : IDisposable
     /// surface are left out.</summary>
     public void Show(int x, int y, in LockedSurface surface)
     {
-        LockedSurface picture = default;
-        _ = _picture.Lock(ref picture);
+        LockedSurface picture = _picture.Lock().SurfaceOrDefault;
         _ = picture.PixelFormatId == surface.PixelFormatId
             ? LockedSurface.BlitSurfaceDescriptionRectangleClipped(picture, sourceRectangle: picture.ClipRectangle, destination: surface, x, y)
             : LockedSurface.RemapSurfacePart(picture, 0, 0, picture.Width, picture.Height, destination: surface, x, y);
@@ -244,8 +243,7 @@ internal sealed class FilmPlayer : IDisposable
 
     private void CopyPicture()
     {
-        LockedSurface picture = default;
-        _ = _picture.Lock(ref picture);
+        LockedSurface picture = _picture.Lock().SurfaceOrDefault;
         for (int y = 0; y < _decoder.Height; y++)
         {
             Span<ushort> row = PixelFormats.Words(picture.View().Row(y, count: _decoder.Width * 2));

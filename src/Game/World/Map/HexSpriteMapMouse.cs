@@ -245,7 +245,7 @@ public class HexSpriteMapMouse : IDisposable
             int result;
             if (X != -2147483648)
             {
-                HexGeometry.PixelToHex(HexSpriteMap.ViewPixelX + X, vertical: 0, out result, out _);
+                (result, _) = HexGeometry.PixelToHex(HexSpriteMap.ViewPixelX + X, vertical: 0);
                 if (result < 0 || HexSpriteMap.MapContainer.Width <= result || HexSpriteMap.MapContainer.Height <= result)
                 {
                     result = -1;
@@ -268,7 +268,7 @@ public class HexSpriteMapMouse : IDisposable
             int result;
             if (Y != -2147483648)
             {
-                HexGeometry.PixelToHex(HexSpriteMap.ViewPixelX + X, vertical: HexSpriteMap.ViewPixelY + Y, out _, out result);
+                (_, result) = HexGeometry.PixelToHex(HexSpriteMap.ViewPixelX + X, vertical: HexSpriteMap.ViewPixelY + Y);
                 if (result < 0 || HexSpriteMap.MapContainer.Width <= result || HexSpriteMap.MapContainer.Height <= result)
                 {
                     result = -1;

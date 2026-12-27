@@ -518,22 +518,15 @@ internal sealed class ImageLibraryCodec : PropertyCodec
         }
 
         int indexEnd = BinaryPrimitives.ReadInt32LittleEndian(bytes[16..]);
-        int offset = HeaderSize;
-        if (!TryReadInt32(bytes, ref offset, limit: indexEnd, value: out int paletteCount) || paletteCount < 0)
+        IndexReader reader = new(bytes[..indexEnd], offset: HeaderSize);
+        if (reader.ReadInt32() is not int paletteCount || paletteCount < 0 || !reader.Skip(paletteCount * 1_028L))
         {
             return false;
         }
 
-        long paletteBytes = paletteCount * 1_028L;
-        if (offset + paletteBytes > indexEnd)
-        {
-            return false;
-        }
-
-        offset += (int)paletteBytes;
         while (true)
         {
-            if (!TryReadInt32(bytes, ref offset, limit: indexEnd, value: out int index))
+            if (reader.ReadInt32() is not int index)
             {
                 return false;
             }
@@ -543,174 +536,144 @@ internal sealed class ImageLibraryCodec : PropertyCodec
                 break;
             }
 
-            if (!WalkImage(bytes, ref offset, limit: indexEnd, offsets: offsets, depth: 0, hasImage: out _))
-            {
-                return false;
-            }
-
-            if (!TrySkip(ref offset, count: 4, limit: indexEnd))
+            if (reader.WalkImage(offsets, depth: 0) is null || !reader.Skip(4))
             {
                 return false;
             }
         }
 
-        return offset == indexEnd;
+        return reader.Offset == indexEnd;
     }
 
-    private static bool WalkImage(ReadOnlySpan<byte> bytes, ref int offset, int limit, List<int> offsets, int depth, out bool hasImage)
+    // Reads the index of an ILB library from its start to its end. A read or a skip that would pass the end
+    // answers null or false and keeps the offset.
+    private ref struct IndexReader(ReadOnlySpan<byte> bytes, int offset)
     {
-        hasImage = false;
-        if (depth > 32 || !TryReadInt32(bytes, ref offset, limit: limit, value: out int classId))
+        private readonly ReadOnlySpan<byte> _bytes = bytes;
+
+        public int Offset { get; private set; } = offset;
+
+        public int? ReadInt32()
         {
-            return false;
+            if (Offset + 4L > _bytes.Length)
+            {
+                return null;
+            }
+
+            int value = BinaryPrimitives.ReadInt32LittleEndian(_bytes[Offset..]);
+            Offset += 4;
+            return value;
         }
 
-        if (classId == 0)
+        public bool Skip(long count)
         {
+            if (count < 0 || Offset + count > _bytes.Length)
+            {
+                return false;
+            }
+
+            Offset += (int)count;
             return true;
         }
 
-        if (classId == 256)
+        private byte? ReadByte() => Offset < _bytes.Length ? _bytes[Offset++] : null;
+
+        // Walks one image. True is an image, false is the empty entry that ends a list, and null is a broken index.
+        public bool? WalkImage(List<int> offsets, int depth)
         {
-            while (true)
+            if (depth > 32 || ReadInt32() is not int classId)
             {
-                if (!WalkImage(bytes, ref offset, limit: limit, offsets: offsets, depth: depth + 1, hasImage: out bool subImage))
+                return null;
+            }
+
+            if (classId == 0)
+            {
+                return false;
+            }
+
+            if (classId == 256)
+            {
+                while (true)
+                {
+                    if (WalkImage(offsets, depth: depth + 1) is not bool isSubImage)
+                    {
+                        return null;
+                    }
+
+                    if (!isSubImage)
+                    {
+                        return true;
+                    }
+                }
+            }
+
+            return classId is 1 or 2 or 16 or 17 or 18 or 19 or 20 or 21 or 22 && WalkImageData(classId, offsets) ? true : null;
+        }
+
+        private bool WalkImageData(int classId, List<int> offsets)
+        {
+            if (ReadByte() is not byte version || ReadInt32() is not int nameLength || !Skip(nameLength))
+            {
+                return false;
+            }
+
+            // Five 32-bit common metrics and LoadMode byte.
+            if (!Skip(21) || ReadInt32() is not int dataSize || dataSize < 0)
+            {
+                return false;
+            }
+
+            int dataPosition = -1;
+            if (version >= 2)
+            {
+                if (ReadInt32() is not int storedPosition)
                 {
                     return false;
                 }
 
-                if (!subImage)
+                dataPosition = storedPosition;
+            }
+
+            if ((version > 0 && !Skip(8)) || (version >= 3 && !Skip(8)))
+            {
+                return false;
+            }
+
+            if (classId is 16 or 17 or 18 or 21 or 22)
+            {
+                if (!Skip(4))
                 {
-                    hasImage = true;
-                    return true;
+                    return false;
                 }
             }
-        }
-
-        if (classId is not (1 or 2 or 16 or 17 or 18 or 19 or 20 or 21 or 22))
-        {
-            return false;
-        }
-
-        if (offset >= limit)
-        {
-            return false;
-        }
-
-        byte version = bytes[offset++];
-        if (!TryReadInt32(bytes, ref offset, limit: limit, value: out int nameLength) || nameLength < 0 || !TrySkip(ref offset, count: nameLength, limit: limit))
-        {
-            return false;
-        }
-
-        // Five 32-bit common metrics and LoadMode byte.
-        if (!TrySkip(ref offset, count: 21, limit: limit))
-        {
-            return false;
-        }
-
-        if (!TryReadInt32(bytes, ref offset, limit: limit, value: out int dataSize) || dataSize < 0)
-        {
-            return false;
-        }
-
-        int dataPosition = -1;
-        if (version >= 2 && !TryReadInt32(bytes, ref offset, limit: limit, value: out dataPosition))
-        {
-            return false;
-        }
-
-        if (version > 0 && !TrySkip(ref offset, count: 8, limit: limit))
-        {
-            return false;
-        }
-
-        if (version >= 3 && !TrySkip(ref offset, count: 8, limit: limit))
-        {
-            return false;
-        }
-
-        if (classId is 16 or 17 or 18 or 21 or 22)
-        {
-            if (!TrySkip(ref offset, count: 4, limit: limit))
+            else if (classId is 1 or 2)
             {
-                return false;
-            }
-        }
-        else if (classId is 1 or 2)
-        {
-            if (offset >= limit)
-            {
-                return false;
+                if (ReadByte() is not byte hasPalette || !Skip(hasPalette != 0 ? 1_028 : 4))
+                {
+                    return false;
+                }
             }
 
-            byte hasPalette = bytes[offset++];
-            if (!TrySkip(ref offset, count: hasPalette != 0 ? 1_028 : 4, limit: limit))
+            int imageStart = Offset;
+            int imageSize = classId switch
             {
-                return false;
-            }
-        }
-
-        if (classId is 2 or 17 or 18)
-        {
-            if (offset + 24L > limit)
+                2 or 17 or 18 => 24,
+                22 => 20,
+                19 or 20 => 16,
+                _ => 0
+            };
+            if (!Skip(imageSize))
             {
                 return false;
             }
 
             if (classId is 17 or 18)
             {
-                offsets.Add(offset + 20);
+                offsets.Add(imageStart + 20);
             }
 
-            offset += 24;
+            return dataPosition != -1 || Skip(dataSize);
         }
-        else if (classId == 22)
-        {
-            if (!TrySkip(ref offset, count: 20, limit: limit))
-            {
-                return false;
-            }
-        }
-        else if (classId is 19 or 20)
-        {
-            if (!TrySkip(ref offset, count: 16, limit: limit))
-            {
-                return false;
-            }
-        }
-
-        if (dataPosition == -1 && !TrySkip(ref offset, count: dataSize, limit: limit))
-        {
-            return false;
-        }
-
-        hasImage = true;
-        return true;
-    }
-
-    private static bool TryReadInt32(ReadOnlySpan<byte> bytes, ref int offset, int limit, out int value)
-    {
-        if (offset + 4L > limit)
-        {
-            value = 0;
-            return false;
-        }
-
-        value = BinaryPrimitives.ReadInt32LittleEndian(bytes[offset..]);
-        offset += 4;
-        return true;
-    }
-
-    private static bool TrySkip(ref int offset, int count, int limit)
-    {
-        if (count < 0 || offset + (long)count > limit)
-        {
-            return false;
-        }
-
-        offset += count;
-        return true;
     }
 
     /// <summary>The header check, or null when the header holds.</summary>

@@ -37,18 +37,17 @@ internal static class FrameVerification
             Surface back = controller.GetSurface(1)!;
             Check(screen.Width == 640 && screen.Height == 480 && back.Width == 640 && back.Height == 480, label: "screen and back sizes");
             Check(controller.SurfaceCount == 1 && controller.GetSurface(2) is null, label: "double buffering");
-            LockedSurface lockedSurface = default;
-            Check(back.Lock(ref lockedSurface) == GraphicsResult.Ok && lockedSurface.PixelFormatId == PixelFormat.Rgb555, label: "555 back surface");
+            SurfaceLock locked = back.Lock();
+            Check(locked.Result == GraphicsResult.Ok && locked.SurfaceOrDefault.PixelFormatId == PixelFormat.Rgb555, label: "555 back surface");
             _ = back.Unlock();
             Check(controller.FlipSurface(1) == DisplayControllerError.NoFlip && host.Presents == 1, label: "flip presents and reports fallback");
             display.PresentInitialFrame();
             display.PresentInitialFrame();
             Check(display.PresentedFrames == 1 && host.Presents == 2, label: "initial paint counts once");
-            int x = 0, y = 0;
-            controller.GetMousePosition(ref x, ref y);
+            (int x, int y) = controller.GetMousePosition();
             Check(x == 639 && y == 479 && !host.SystemCursor, label: "inside pointer");
             host.HasFocus = false;
-            controller.GetMousePosition(ref x, ref y);
+            (x, y) = controller.GetMousePosition();
             Check(x == -1 && y == -1 && host.SystemCursor, label: "unfocused pointer");
             host.HasFocus = true;
             host.ClientSize = (800, 600);
@@ -80,7 +79,7 @@ internal static class FrameVerification
 
             HeadlessDisplayHost recorder = new(directory);
             byte[] pixels = [1, 0, 2, 0, 99, 99, 3, 0, 4, 0, 99, 99];
-            lockedSurface = new() { Width = 2, Height = 2, Pitch = -6, BitCount = 16, PixelFormatId = PixelFormat.Rgb555, Data = pixels, DataIndex = 6 };
+            LockedSurface lockedSurface = new() { Width = 2, Height = 2, Pitch = -6, BitCount = 16, PixelFormatId = PixelFormat.Rgb555, Data = pixels, DataIndex = 6 };
             recorder.Present(lockedSurface);
             Check(File.ReadAllBytes(Path.Combine(directory, "frame-1.raw")).SequenceEqual(new byte[] { 3, 0, 4, 0, 1, 0, 2, 0 }), label: "top-down recording excludes padding and handles negative pitch");
             using JsonDocument metadata = JsonDocument.Parse(File.ReadAllText(Path.Combine(directory, "frame-1.json")));

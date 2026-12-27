@@ -26,8 +26,8 @@ public sealed class BattleAIEvalPathOverflowTests
         using EngineObject creator = new(null);
         using TacticalBattleUnit unit = new(null);
         using BattleAI battleAi = new(creator);
-        int blocked = battleAi.EvalPath(
-            ref value,
+        (int blocked, int moveValue) = battleAi.EvalPath(
+            value,
             ignore: null!,
             ability: AbilityId.Archery,
             spell: null,
@@ -38,7 +38,7 @@ public sealed class BattleAIEvalPathOverflowTests
             hitWalls: false,
             unit: unit,
             ignoreWall: null);
-        Assert.Equal(expectedValue, value);
+        Assert.Equal(expectedValue, moveValue);
         Assert.Equal(expectedBlocked, blocked);
     }
 }

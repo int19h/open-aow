@@ -47,7 +47,7 @@ public sealed class StructureShadow(CustomNode? owner) : HexSprite(owner)
             ShadowStatus |= StructureShadowStatuses.Connected;
             int count = Structure.TerrainCount;
             MapLevel level = Structure.Owner.Owner;
-            HexNumberWalkData.InitializeHexNumberWalk(out HexNumberWalkData walk, Structure.StoredHexX, Structure.StoredHexY, radius: 0);
+            HexNumberWalkData walk = new(Structure.StoredHexX, Structure.StoredHexY, radius: 0);
             while (walk.HexNumber < count)
             {
                 if (Structure.Covers(walk.HexNumber) && walk.X >= 0 && walk.Y >= 0 && walk.X < level.Width && walk.Y < level.Height)
@@ -55,7 +55,7 @@ public sealed class StructureShadow(CustomNode? owner) : HexSprite(owner)
                     _ = level.GetField(walk.X, walk.Y).AddHexSprite(this, walk.HexNumber);
                 }
 
-                HexNumberWalkData.WalkToNextHexNumber(ref walk);
+                walk.Advance();
             }
         }
     }
@@ -68,7 +68,7 @@ public sealed class StructureShadow(CustomNode? owner) : HexSprite(owner)
             int count = Structure.TerrainCount;
             ShadowStatus &= ~StructureShadowStatuses.Connected;
             MapLevel level = Structure.Owner.Owner;
-            HexNumberWalkData.InitializeHexNumberWalk(out HexNumberWalkData walk, Structure.StoredHexX, Structure.StoredHexY, radius: 0);
+            HexNumberWalkData walk = new(Structure.StoredHexX, Structure.StoredHexY, radius: 0);
             while (walk.HexNumber < count)
             {
                 if (Structure.Covers(walk.HexNumber) && walk.X >= 0 && walk.Y >= 0 && walk.X < level.Width && walk.Y < level.Height)
@@ -76,7 +76,7 @@ public sealed class StructureShadow(CustomNode? owner) : HexSprite(owner)
                     _ = level.GetField(walk.X, walk.Y).RemoveHexSprite(this);
                 }
 
-                HexNumberWalkData.WalkToNextHexNumber(ref walk);
+                walk.Advance();
             }
         }
     }

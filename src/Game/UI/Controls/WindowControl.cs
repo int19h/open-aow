@@ -165,7 +165,7 @@ public class WindowControl(Component? owner) : UIComponent(owner)
     }
 
     // AoWWinControl.pas:224
-    public override void CheckKeyPress(ref byte key)
+    public override byte CheckKeyPress(byte key)
     {
         Handled = false;
         if (Visible)
@@ -174,7 +174,7 @@ public class WindowControl(Component? owner) : UIComponent(owner)
             {
                 UIComponent? child = Children[i];
                 // No slot of the child list is empty.
-                child!.CheckKeyPress(ref key);
+                key = child!.CheckKeyPress(key);
                 if (child.Handled)
                 {
                     Handled = true;
@@ -183,7 +183,7 @@ public class WindowControl(Component? owner) : UIComponent(owner)
 
             if (Handled || Modal)
             {
-                RaiseKeyPress(ref key);
+                key = RaiseKeyPress(key);
             }
 
             if (Modal)
@@ -191,10 +191,12 @@ public class WindowControl(Component? owner) : UIComponent(owner)
                 Handled = true;
             }
         }
+
+        return key;
     }
 
     // AoWWinControl.pas:246
-    public override void CheckKeyDown(ref ushort key, ShiftStates shift)
+    public override ushort CheckKeyDown(ushort key, ShiftStates shift)
     {
         Handled = false;
         if (Visible)
@@ -203,20 +205,21 @@ public class WindowControl(Component? owner) : UIComponent(owner)
             {
                 UIComponent? child = Children[i];
                 // No slot of the child list is empty.
-                child!.CheckKeyDown(ref key, shift);
+                key = child!.CheckKeyDown(key, shift);
                 if (child.Handled)
                 {
                     Handled = true;
                 }
             }
 
-            RaiseKeyDown(ref key, shift);
+            key = RaiseKeyDown(key, shift);
 
             if (Modal)
             {
                 Handled = true;
             }
         }
+        return key;
     }
 
     // AoWWinControl.pas:116

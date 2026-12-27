@@ -16,7 +16,7 @@ public class SingleCombatHex(CustomNode? owner) : AbstractHexagon(owner)
     // SingleCombatHex.pas:47
     public override void Show(int pixelXSurface, int pixelYSurface, in LockedSurface lockedSurface)
     {
-        HexGeometry.HexToPixel(Owner.HexX, Owner.HexY, out int x, out int y);
+        (int x, int y) = HexGeometry.HexToPixel(Owner.HexX, Owner.HexY);
         int surfaceX = TacticalArithmetic.Subtract(x, right: pixelXSurface, procedure: "TSingleCombatHexagon.Show");
         int imageX = TacticalArithmetic.Subtract(surfaceX, right: 8, procedure: "TSingleCombatHexagon.Show");
         x = imageX;

@@ -27,8 +27,8 @@ public sealed class TouchMapDoubleTapTests
         float secondY = Output(s_viewport.Top, image: secondImageY);
         Assert.Equal((firstImageX, firstImageY, true), s_viewport.Map(firstX, firstY));
         Assert.Equal((secondImageX, secondImageY, true), s_viewport.Map(secondX, secondY));
-        HexGeometry.PixelToHex(firstImageX, vertical: firstImageY, out int firstHexX, out int firstHexY);
-        HexGeometry.PixelToHex(secondImageX, vertical: secondImageY, out int secondHexX, out int secondHexY);
+        (int firstHexX, int firstHexY) = HexGeometry.PixelToHex(firstImageX, vertical: firstImageY);
+        (int secondHexX, int secondHexY) = HexGeometry.PixelToHex(secondImageX, vertical: secondImageY);
         Assert.Equal(1, HexGeometry.DeltaHexToRadius(firstHexX, firstHexY, secondHexX, secondHexY));
         float traveledX = secondX - firstX;
         float traveledY = secondY - firstY;

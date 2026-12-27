@@ -26,7 +26,7 @@ public sealed class TacticalBattleOozeHexSprite(CustomNode? owner) : SingleHexSp
     // AoWTC.pas:4102
     public override void Show(int pixelXSurface, int pixelYSurface, in LockedSurface lockedSurface)
     {
-        HexGeometry.HexToPixel(Owner.HexX, Owner.HexY, out int x, out int y);
+        (int x, int y) = HexGeometry.HexToPixel(Owner.HexX, Owner.HexY);
         int surfaceX = TacticalArithmetic.Subtract(x, right: pixelXSurface, procedure: "TCOozeHS.Show");
         int imageX = TacticalArithmetic.Subtract(surfaceX, right: 16, procedure: "TCOozeHS.Show");
         pixelXSurface = imageX;

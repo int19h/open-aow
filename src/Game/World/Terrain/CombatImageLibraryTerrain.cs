@@ -59,7 +59,7 @@ public class CombatImageLibraryTerrain(CustomNode? owner) : ImageLibraryTerrainM
     // CombatILTer.pas:108
     public virtual void ShowShadow(int pixelXSurface, int pixelYSurface, in LockedSurface lockedSurface)
     {
-        HexGeometry.HexToPixel(StoredHexX, StoredHexY, out int pixelX, out int pixelY);
+        (int pixelX, int pixelY) = HexGeometry.HexToPixel(StoredHexX, StoredHexY);
         int surfaceX = TacticalArithmetic.Subtract(pixelX, right: pixelXSurface, procedure: "TCombatILTerrain.ShowShadow");
         pixelXSurface = surfaceX;
         int surfaceY = TacticalArithmetic.Subtract(pixelY, right: pixelYSurface, procedure: "TCombatILTerrain.ShowShadow");

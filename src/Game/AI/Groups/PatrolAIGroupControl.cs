@@ -46,7 +46,7 @@ public class PatrolAIGroupControl(CustomNode? owner) : AIGroupControl(owner)
     }
 
     // IndependentAG.pas:426
-    public override void TargetFoundEvent(AIGroupTargetFinder sender, AIGroupControlTarget target, ref bool searchDone)
+    public override void TargetFoundEvent(AIGroupTargetFinder sender, AIGroupControlTarget target)
     {
         MapField mapField = GetEngine().StrategicMap.MapContainer.GetFieldMapCoordinate(target.Location);
         if (mapField.GetPlayer() != Group.Player)
@@ -61,7 +61,7 @@ public class PatrolAIGroupControl(CustomNode? owner) : AIGroupControl(owner)
                     {
                         int efficiency = CombatPredictor.GetEfficiency();
                         target.Data = target.Data with { Priority = efficiency + (target.Data.Priority * 100) };
-                        base.TargetFoundEvent(sender, target, ref searchDone);
+                        base.TargetFoundEvent(sender, target);
                     }
                 }
             }

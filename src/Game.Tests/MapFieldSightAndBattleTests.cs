@@ -509,7 +509,7 @@ public sealed class MapFieldSightAndBattleTests
             _ = neighborUnflagged.AddHexSprite(unflaggedSprite, hexNumber: 0);
 
             BattleFieldInfo info = default;
-            map.RetrieveBattleFieldInfo(2, 2, level: 0, radius: 1, info: ref info);
+            info = map.RetrieveBattleFieldInfo(2, 2, level: 0, radius: 1, info: info);
 
             // Center adds (10, 20), negative neighbor is clamped by Math.Max so totals stay (10, 20),
             // and the unflagged neighbor is skipped.

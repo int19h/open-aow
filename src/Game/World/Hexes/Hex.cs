@@ -22,7 +22,7 @@ public class Hex(CustomNode? owner) : AbstractHexagon(owner)
     // Hexagon.pas:52
     public override void Show(int pixelXSurface, int pixelYSurface, in LockedSurface lockedSurface)
     {
-        HexGeometry.HexToPixel(Owner.HexX, Owner.HexY, out int pixelX, out int pixelY);
+        (int pixelX, int pixelY) = HexGeometry.HexToPixel(Owner.HexX, Owner.HexY);
         GetResource<HexagonResource>().Show(pixelX - pixelXSurface - 8, pixelY - pixelYSurface, lockedSurface, hex: this);
     }
 
@@ -64,7 +64,7 @@ public class Hex(CustomNode? owner) : AbstractHexagon(owner)
     // AoWHex.pas:139. The test at AoWHex.pas:141 is `in [0, 6, 14]`, and an empty notice (-1) falls outside it.
     public override void TerrainChanged(in HexSpriteTerrainInfo message)
     {
-        if (message.TryGetTerrain(out TerrainType terrain) && (terrain is TerrainType.Water or TerrainType.Ice or TerrainType.Coast))
+        if (message.TryGetTerrain() is TerrainType terrain && terrain is TerrainType.Water or TerrainType.Ice or TerrainType.Coast)
         {
             if (terrain != TerrainType.Coast)
             {
@@ -111,19 +111,17 @@ public class Hex(CustomNode? owner) : AbstractHexagon(owner)
     // AoWHex.pas:150 (Hexagon.pas:70 is empty)
     public virtual void UpdateTransition(int side)
     {
-        int nHexX = default;
-        int nHexY = default;
         bool shifted = false;
         Transitions[side] = NoTransition;
         TransitionSides &= SideClear[side];
         MapLevel mapLevel = Owner.Owner;
-        HexGeometry.HexNumberToHex(SideHexNumber[side], ref nHexX, ref nHexY);
-        HexGeometry.TranslateHex(0, 0, Owner.HexX, Owner.HexY, nHexX, nHexY, out nHexX, out nHexY);
+        (int nHexX, int nHexY) = HexGeometry.HexNumberToHex(SideHexNumber[side]);
+        (nHexX, nHexY) = HexGeometry.TranslateHex(0, 0, Owner.HexX, Owner.HexY, nHexX, nHexY);
         if (nHexX >= 0 && nHexY >= 0 && mapLevel.Width > nHexX && mapLevel.Height > nHexY)
         {
             // A neighbour without a terrain yet reads -1, as in the original, so the test below skips it
             // while the map is set up (AoWHex.pas:150).
-            int neighbourTerrain = mapLevel.GetField(nHexX, nHexY).TryGetTerrain(out TerrainType neighbour) ? neighbour.ToOriginal() : -1;
+            int neighbourTerrain = mapLevel.GetField(nHexX, nHexY).TerrainNumber;
             int ownTerrain = GetTerrain(0).ToOriginal();
             if (ownTerrain != neighbourTerrain && ownTerrain >= 0 && neighbourTerrain is >= 0 and not 8 and not 7 and not 15 && ownTerrain != 15)
             {

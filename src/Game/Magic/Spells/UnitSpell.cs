@@ -357,7 +357,7 @@ public class UnitSpell : Spell
     }
 
     // Spells.PAS:1269
-    public void OnValidateTarget(TargetSelectionControl control, sbyte x, sbyte y, sbyte mapLevel, ref bool isValid)
+    public bool OnValidateTarget(TargetSelectionControl control, sbyte x, sbyte y, sbyte mapLevel)
     {
         StrategicMap strategicMap = GetEngine().StrategicMap;
         Troop? source = strategicMap.UnitControl.FindUnitInPlay(control.SourceUnitId);
@@ -366,17 +366,15 @@ public class UnitSpell : Spell
             if (strategicMap.Visible(x, y, L: mapLevel, radius: 0))
             {
                 ArmyHexSprite? party = strategicMap.MapContainer.GetField(x, y, mapLevel).GetArmyHexSprite();
-                isValid = party is not null && (party.Army.Player == source.Player || !strategicMap.MapContainer.GetField(x, y, mapLevel).GetMagicShieldActive()) && ValidTargetParty(source, party);
+                return party is not null && (party.Army.Player == source.Player || !strategicMap.MapContainer.GetField(x, y, mapLevel).GetMagicShieldActive()) && ValidTargetParty(source, party);
             }
-            else
-            {
-                isValid = false;
-            }
+
+            return false;
         }
-        else
-        {
-            ResetTargetSelection();
-        }
+
+        // The caster left the game. The selection ends and does not refuse the hex.
+        ResetTargetSelection();
+        return true;
     }
 
     // Spells.PAS:1289

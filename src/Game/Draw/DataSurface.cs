@@ -56,10 +56,9 @@ public sealed partial class DataSurface : Surface
     // GFXE.pas:12446
     public GraphicsResult CaptureSurface(Surface surface, Rect? rectangle)
     {
-        LockedSurface lockedSurface = default;
         Rect wholeRectangle = default;
-        GraphicsResult result = surface.Lock(ref lockedSurface);
-        if (result.IsSuccess())
+        SurfaceLock locked = surface.Lock();
+        if (locked is { IsReady: true, Surface: var lockedSurface })
         {
             try
             {
@@ -94,7 +93,7 @@ public sealed partial class DataSurface : Surface
             return GraphicsResult.Ok;
         }
 
-        return result;
+        return locked.Result;
     }
 
     // GFXE.pas:12485

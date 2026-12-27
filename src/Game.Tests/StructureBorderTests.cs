@@ -28,8 +28,9 @@ public sealed class StructureBorderTests
         try
         {
             Assert.Equal(GraphicsResult.Ok, surface.Clear(Color.FromPacked(color)));
-            LockedSurface lockedSurface = default;
-            Assert.Equal(GraphicsResult.Ok, surface.Lock(ref lockedSurface));
+            SurfaceLock surfaceLock = surface.Lock();
+            Assert.Equal(GraphicsResult.Ok, surfaceLock.Result);
+            LockedSurface lockedSurface = surfaceLock.SurfaceOrDefault;
             Assert.Equal(GraphicsResult.Ok, LibraryImageClass.Of<Picture16>().GrabImages(lockedSurface, grabInfo: grab, imageLibrary: library, onProgress: null));
             return library[^1]!;
         }
@@ -42,9 +43,8 @@ public sealed class StructureBorderTests
     private static int Pixel(int color)
     {
         Dib16Surface surface = new(1, 1, pixelFormatId: PixelFormat.Rgb565);
-        LockedSurface lockedSurface = default;
         _ = surface.Clear(Color.FromPacked(color));
-        _ = surface.Lock(ref lockedSurface);
+        LockedSurface lockedSurface = surface.Lock().SurfaceOrDefault;
         int pixel = lockedSurface.View().UInt16(0);
         _ = surface.Unlock();
         return pixel;
@@ -64,9 +64,10 @@ public sealed class StructureBorderTests
             using IDisposable imageClasses = ImageClassListRestore.Replace([]);
             ImageLibraries.RegisterLibraryImageClasses([LibraryImageClass.Of<Picture16>()]);
             BorderStructure structure = new(Grab(library, height: 1, color: TopColor), middle: Grab(library, height: 4, color: MiddleColor), bottom: Grab(library, height: 5, color: BottomColor));
-            LockedSurface lockedSurface = default;
             Assert.Equal(GraphicsResult.Ok, target.Clear(Color.Black));
-            Assert.Equal(GraphicsResult.Ok, target.Lock(ref lockedSurface));
+            SurfaceLock surfaceLock = target.Lock();
+            Assert.Equal(GraphicsResult.Ok, surfaceLock.Result);
+            LockedSurface lockedSurface = surfaceLock.SurfaceOrDefault;
             Assert.True(structure.ShowBorderImage(lockedSurface, rectangle: new Rect(0, 0, Width, height)));
             int[] rows = new int[height];
             for (int y = 0; y < height; y++)

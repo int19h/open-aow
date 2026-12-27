@@ -281,10 +281,10 @@ public partial class MapField : CustomNode, IOwned<MapLevel>, IOwnedSink<MapLeve
         info.MapField = this;
         info.TerrainType = TerrainType;
         info.OverlayType = OverlayType;
-        HexNumberWalkData.InitializeHexNumberWalk(out HexNumberWalkData walk, Location.X, Location.Y, radius: 0);
+        HexNumberWalkData walk = new(Location.X, Location.Y, radius: 0);
         for (int i = 1; i <= 6; i++)
         {
-            HexNumberWalkData.WalkToNextHexNumber(ref walk);
+            walk.Advance();
             if (walk.X >= 0 && walk.X < Owner.Width && walk.Y >= 0 && Owner.Height > walk.Y)
             {
                 info.HexNumber = (sbyte)OppositeHexDirectionTable[i - 1];
@@ -304,12 +304,8 @@ public partial class MapField : CustomNode, IOwned<MapLevel>, IOwnedSink<MapLeve
     // The terrain of the field. Reading it before a sprite gives the field a terrain throws.
     public TerrainType Terrain => TerrainType ?? throw new InvalidOperationException("The field has no terrain yet.");
 
-    // The terrain of the field, or false while no sprite gives the field a terrain yet.
-    public bool TryGetTerrain(out TerrainType terrain)
-    {
-        terrain = TerrainType.GetValueOrDefault();
-        return TerrainType is not null;
-    }
+    // The terrain of the field, or null while no sprite gives the field a terrain yet.
+    public TerrainType? TryGetTerrain() => TerrainType;
 
     // The original terrain number, -1 while the field has no terrain yet, as the original reads it.
     public sbyte TerrainNumber => TerrainType.ToOriginal();

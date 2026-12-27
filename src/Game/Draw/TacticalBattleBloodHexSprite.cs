@@ -30,7 +30,7 @@ public sealed class TacticalBattleBloodHexSprite(CustomNode owner) : SingleHexSp
     public override void Show(int pixelXSurface, int pixelYSurface, in LockedSurface lockedSurface)
     {
         ImageSequence? sequence = GetEngine().GamePack.ImageSequences.GetImageSequence(4);
-        HexGeometry.HexToPixel(Owner.HexX, Owner.HexY, out int x, out int y);
+        (int x, int y) = HexGeometry.HexToPixel(Owner.HexX, Owner.HexY);
         if (sequence is not null)
         {
             int frame = sequence.GetUnloopedFrameIndex(Frame);

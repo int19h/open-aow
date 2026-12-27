@@ -338,7 +338,7 @@ public sealed class FiveSiteTroopDisposalTests
             world.Map.SynchronizeEnd();
         }
 
-        Assert.False(world.Field(2, 2).TryGetTerrain(out _));
+        Assert.Null(world.Field(2, 2).TryGetTerrain());
         Assert.True(unit.UnitStatus.Contains(UnitStatuses.Killed));
         Assert.True(unit.IsRetired);
         Assert.True(army.IsDisposed);
@@ -376,7 +376,7 @@ public sealed class FiveSiteTroopDisposalTests
             EngineFixture.Engine.SetHexSpriteMapWithoutCurrentMap(previousMap);
         }
 
-        Assert.False(world.Field(2, 2).TryGetTerrain(out _));
+        Assert.Null(world.Field(2, 2).TryGetTerrain());
         Assert.True(hero.HeroStatus.Contains(HeroStatuses.Died));
         ItemHexSprite? sprite = world.Field(2, 2).FindOwnedChild<ItemHexSprite>(ItemHexSprite.ClassId);
         Assert.NotNull(sprite);
@@ -583,7 +583,7 @@ public sealed class FiveSiteTroopDisposalTests
                 AITargetInfo targetInfo = searchSelector.TargetInfo;
                 targetInfo.Player = PlayerId.Player1;
                 searchSelector.TargetInfo = targetInfo;
-                searchSelector.SetTargetFoundHandler(static (_, ref _) => { });
+                searchSelector.SetTargetFoundHandler(static _ => { });
 
                 using AIMoveTargetSelector replaceSelector = new(null) { Holder = EngineFixture.Engine };
                 replaceSelector.SetTransporter(dispelled);
@@ -712,7 +712,7 @@ public sealed class FiveSiteTroopDisposalTests
             AITargetInfo state10Info = state10Selector.TargetInfo;
             state10Info.Player = PlayerId.Player1;
             state10Selector.TargetInfo = state10Info;
-            state10Selector.SetTargetFoundHandler(static (_, ref _) => { });
+            state10Selector.SetTargetFoundHandler(static _ => { });
             Assert.True(state10Selector.Search(null!));
             Assert.True(state10Unit.RemoveAbility(AbilityId.Summoned));
             Assert.True(state10Unit.IsRetired);

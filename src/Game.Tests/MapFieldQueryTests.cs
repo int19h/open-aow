@@ -45,11 +45,11 @@ public sealed class MapFieldQueryTests
 
         public override int GetShowPriority() => priority;
 
-        public override bool GetDefenseRequirements(PlayerId? player, ref DefenseRequirements requirements)
+        public override DefenseRequirements? GetDefenseRequirements(PlayerId? player)
         {
             Called = true;
             LastPlayer = player;
-            return true;
+            return new DefenseRequirements();
         }
     }
 
@@ -137,27 +137,16 @@ public sealed class MapFieldQueryTests
         int priority,
         DefensePriority defensePriority,
         int? requiredStrength,
-        bool connectsRoads,
-        bool stopOnRequirements = true) : Structure(null)
+        bool connectsRoads) : Structure(null)
     {
         public int ConnectsRoadsCalls { get; private set; }
-        public int ObservedIncomingStrength { get; private set; }
 
         public override int GetShowPriority() => priority;
 
         public override DefensePriority GetDefensePriority() => defensePriority;
 
-        public override bool GetDefenseRequirements(PlayerId? player, ref DefenseRequirements requirements)
-        {
-            ObservedIncomingStrength = requirements.Strength;
-            if (requiredStrength is int strength)
-            {
-                requirements.Strength += strength;
-                return stopOnRequirements;
-            }
-
-            return false;
-        }
+        public override DefenseRequirements? GetDefenseRequirements(PlayerId? player)
+            => requiredStrength is int strength ? new DefenseRequirements { Strength = strength } : null;
 
         public override bool ConnectsRoads(MapFieldVisit visit)
         {
@@ -422,42 +411,6 @@ public sealed class MapFieldQueryTests
         Assert.Equal(0, bottom.OfferCalls);
     }
 
-    // M8 0x1127 item 6 pin: running DefenseRequirements survives a non-stopping structure into lower structures.
-    [Fact]
-    public void GetDefenseRequirementsThreadsRunningStructThroughNonStoppingStructure()
-    {
-        using PlayerStructureResource resource = CreateStructureResource();
-        MapField field = CreateField();
-
-        TestDefenseStructure topPartial = new(
-            priority: 2_130_706_440,
-            defensePriority: DefensePriority.None,
-            requiredStrength: 75,
-            connectsRoads: false,
-            stopOnRequirements: false)
-        {
-            Holder = EngineFixture.Engine,
-        };
-        topPartial.SetResource(resource);
-        TestDefenseStructure bottomFinal = new(
-            priority: 2_130_706_400,
-            defensePriority: DefensePriority.Low,
-            requiredStrength: 25,
-            connectsRoads: false,
-            stopOnRequirements: true)
-        {
-            Holder = EngineFixture.Engine,
-        };
-        bottomFinal.SetResource(resource);
-        _ = field.AddHexSprite(bottomFinal, hexNumber: 0);
-        _ = field.AddHexSprite(topPartial, hexNumber: 0);
-
-        DefenseRequirements requirements = field.GetDefenseRequirements(PlayerId.Player1);
-
-        Assert.Equal(75, bottomFinal.ObservedIncomingStrength);
-        Assert.Equal(100, requirements.Strength);
-    }
-
     // M2 0x1100 and 0x1130 item 7 pin: a PlayerId whose Value is -1 maps to null so the walk continues.
     [Fact]
     public void GetFieldPlayerAndGetPlayerSeenContinuePastMinusOnePlayerId()
@@ -560,8 +513,7 @@ public sealed class MapFieldQueryTests
         Assert.Null(defenseSpy.LastPlayer);
 
         // Direct receiver call also normalizes PlayerId(-1) to null.
-        DefenseRequirements directRequirements = default;
-        _ = defenseSpy.GetDefenseRequirements(new PlayerId(-1), requirements: ref directRequirements, visit: new MapFieldVisit(field, HexNumber: 0));
+        _ = defenseSpy.GetDefenseRequirements(new PlayerId(-1), visit: new MapFieldVisit(field, HexNumber: 0));
         Assert.Null(defenseSpy.LastPlayer);
 
         RecordingStormTarget stormSpy = new(priority: 200);
@@ -615,10 +567,9 @@ public sealed class MapFieldQueryTests
         _ = field.AddHexSprite(top, hexNumber: 0);
 
         AITargetInfo info = default;
-        bool hasTarget = field.GetAITarget(null!, info: in info, data: out AITargetData data);
+        AITargetData? data = field.GetAITarget(null!, info: in info);
 
-        Assert.True(hasTarget);
-        Assert.Equal(-5, data.Priority);
+        Assert.Equal(-5, data?.Priority);
         Assert.Equal(1, top.Calls);
         Assert.Equal(0, bottom.Calls);
     }

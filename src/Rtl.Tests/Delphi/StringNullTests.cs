@@ -39,26 +39,6 @@ public sealed class StringNullTests
             () => DelphiStrings.Length(null), () => DelphiStrings.IsEmpty(null),
             () => DelphiStrings.Copy(null, index: 1, count: 1), () => DelphiStrings.Delete(null, index: 1, count: 1),
             () => DelphiStrings.Insert(null, value: "", index: 1), () => DelphiStrings.Insert("", value: null, index: 1),
-            () =>
-            {
-                string value = null!;
-                DelphiStrings.Delete(ref value, index: 1, count: 1);
-            },
-            () =>
-            {
-                string value = null!;
-                DelphiStrings.Insert("", ref value, index: 1);
-            },
-            () =>
-            {
-                string value = "";
-                DelphiStrings.Insert(null, ref value, index: 1);
-            },
-            () =>
-            {
-                string value = null!;
-                DelphiStrings.SetLength(ref value, length: 1);
-            },
             () => DelphiStrings.Pos(null, haystack: ""), () => DelphiStrings.Pos("", haystack: null),
             () => DelphiStrings.Pos(null, haystack: (string?)""), () => DelphiStrings.Pos((string?)"", haystack: null),
             () => DelphiStrings.Resized(null, length: 1), () => PCharStrings.NullTerminatedText(null),

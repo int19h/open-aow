@@ -38,35 +38,40 @@ public static class DelphiDateTime
     }
 
     // SYSUTILS.PAS DateTimeToTimeStamp rounds to milliseconds and uses the absolute fraction.
-    private static void DecodeTime(double value, out int hour, out int minute, out int second, out int millisecond)
+    private static (int Hour, int Minute, int Second, int Millisecond) DecodeTime(double value)
     {
         long ticks = (long)Math.Round(value * 86_400_000, mode: MidpointRounding.ToEven);
         int dayMilliseconds = (int)Math.Abs(ticks % 86_400_000);
-        hour = dayMilliseconds / 3_600_000;
-        minute = dayMilliseconds / 60_000 % 60;
-        second = dayMilliseconds / 1_000 % 60;
-        millisecond = dayMilliseconds % 1_000;
+        int hour = dayMilliseconds / 3_600_000;
+        int minute = dayMilliseconds / 60_000 % 60;
+        int second = dayMilliseconds / 1_000 % 60;
+        int millisecond = dayMilliseconds % 1_000;
+        return (hour, minute, second, millisecond);
     }
 
-    private static void DecodeDate(double value, out int year, out int month, out int day)
+    private static (int Year, int Month, int Day) DecodeDate(double value)
     {
         long rounded = (long)Math.Round(value * 86_400_000, mode: MidpointRounding.ToEven);
         long days = rounded / 86_400_000;
+        int day;
+        int month;
+        int year;
         if (days + (s_epoch - DateTime.MinValue).Days < 0)
         {
             year = month = day = 0;
-            return;
+            return (year, month, day);
         }
         DateTime date = s_epoch.AddDays(days);
         year = date.Year;
         month = date.Month;
         day = date.Day;
+        return (year, month, day);
     }
 
     public static string DateTimeToString(double value)
     {
-        DecodeDate(value, out int year, out int month, out int day);
-        DecodeTime(value, out int hour, out int minute, out int second, millisecond: out int millisecond);
+        (int year, int month, int day) = DecodeDate(value);
+        (int hour, int minute, int second, int millisecond) = DecodeTime(value);
         return new DateTime(year, month, day, hour, minute, second, millisecond: millisecond).ToString("M/d/yyyy h:mm:ss tt", provider: CultureInfo.InvariantCulture);
     }
 }

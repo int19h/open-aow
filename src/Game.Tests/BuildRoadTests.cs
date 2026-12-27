@@ -545,10 +545,8 @@ public sealed class BuildRoadTests
 
     private static MapCoordinate Neighbor(MapCoordinate origin, int hexNumber)
     {
-        int offsetX = 0;
-        int offsetY = 0;
-        HexGeometry.HexNumberToHex(hexNumber, ref offsetX, ref offsetY);
-        HexGeometry.TranslateHex(0, fromHexY: 0, toHexX: origin.X, toHexY: origin.Y, hexX: offsetX, hexY: offsetY, newHexX: out int x, newHexY: out int y);
+        (int offsetX, int offsetY) = HexGeometry.HexNumberToHex(hexNumber);
+        (int x, int y) = HexGeometry.TranslateHex(0, fromHexY: 0, toHexX: origin.X, toHexY: origin.Y, hexX: offsetX, hexY: offsetY);
         return new MapCoordinate((sbyte)x, (sbyte)y, MapLevel: origin.MapLevel);
     }
 

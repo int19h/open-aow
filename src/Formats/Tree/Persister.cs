@@ -25,10 +25,10 @@ public interface IPersistableFactory
 }
 
 /// <summary>
-/// The load's error handler. The handler sets <paramref name="continueLoad"/> true to go on
-/// or false to stop the load. A null handler continues.
+/// The load's error handler. The handler answers true to go on or false to stop the load. A null
+/// handler continues.
 /// </summary>
-public delegate void LoadErrorHandler(string message, out bool continueLoad);
+public delegate bool LoadErrorHandler(string message);
 
 /// <summary>
 /// One object a load could not read. The load went on: it left a created object or a child out,

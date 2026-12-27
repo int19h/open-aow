@@ -33,25 +33,30 @@ public partial class Menu : GenericWindow
     [Published]
     public event EventHandler<DrawItemEventArgs>? ItemDrawn;
 
-    protected void RaiseDrawItem(in Rect drawRectangle, int drawItem, ref LockedSurface lockedSurface)
+    protected LockedSurface RaiseDrawItem(in Rect drawRectangle, int drawItem, in LockedSurface lockedSurface)
     {
-        if (ItemDrawn is not null)
+        if (ItemDrawn is null)
         {
-            DrawItemEventArgs e = new()
-            {
-                Rectangle = drawRectangle,
-                Item = drawItem,
-                Surface = lockedSurface
-            };
-            try
-            {
-                ItemDrawn(this, e);
-            }
-            finally
-            {
-                lockedSurface = e.Surface;
-            }
+            return lockedSurface;
         }
+
+        DrawItemEventArgs e = new()
+        {
+            Rectangle = drawRectangle,
+            Item = drawItem,
+            Surface = lockedSurface
+        };
+        LockedSurface drawnSurface = lockedSurface;
+        try
+        {
+            ItemDrawn(this, e);
+        }
+        finally
+        {
+            drawnSurface = e.Surface;
+        }
+
+        return drawnSurface;
     }
 
     private MenuBar? _ownerMenuBar;
@@ -726,39 +731,39 @@ public partial class Menu : GenericWindow
     }
 
     // AOWMenu.pas:714
-    public override void CheckKeyPress(ref byte key)
+    public override byte CheckKeyPress(byte key)
     {
         Handled = false;
         for (int i = 0, last = Children.Count - 1; i <= last; i++)
         {
             UIComponent? child = Children[i];
             // No slot of the child list is empty.
-            child!.CheckKeyPress(ref key);
+            key = child!.CheckKeyPress(key);
             if (child.Handled)
             {
                 Handled = true;
             }
         }
 
-        RaiseKeyPress(ref key);
+        return RaiseKeyPress(key);
     }
 
     // AOWMenu.pas:731
-    public override void CheckKeyDown(ref ushort key, ShiftStates shift)
+    public override ushort CheckKeyDown(ushort key, ShiftStates shift)
     {
         Handled = false;
         for (int i = 0, last = Children.Count - 1; i <= last; i++)
         {
             UIComponent? child = Children[i];
             // No slot of the child list is empty.
-            child!.CheckKeyDown(ref key, shift);
+            key = child!.CheckKeyDown(key, shift);
             if (child.Handled)
             {
                 Handled = true;
             }
         }
 
-        RaiseKeyDown(ref key, shift);
+        return RaiseKeyDown(key, shift);
     }
 
     // AOWMenu.pas:196

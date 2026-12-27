@@ -336,10 +336,10 @@ public sealed partial class PersistEquivalenceTests
             try
             {
                 InvalidOperationException streamError = Assert.Throws<InvalidOperationException>(() =>
-                    Load(stopped, image, static (_, out cont) => cont = false));
+                    Load(stopped, image, static _ => false));
                 InvalidOperationException treeError = Assert.Throws<InvalidOperationException>(() =>
                     TreeReader.Read(OriginalBackend.Read(image, classValue, s_schema, engine: "game"), objectValue: stoppedTree, Factory,
-                        static (_, out cont) => cont = false));
+                        static _ => false));
                 Assert.Equal("frozen water failed", streamError.Message);
                 Assert.Equal("frozen water failed", treeError.Message);
             }
@@ -1317,10 +1317,10 @@ public sealed partial class PersistEquivalenceTests
             try
             {
                 InvalidOperationException streamError = Assert.Throws<InvalidOperationException>(() =>
-                    Load(stopped, image, static (_, out cont) => cont = false));
+                    Load(stopped, image, static _ => false));
                 InvalidOperationException treeError = Assert.Throws<InvalidOperationException>(() =>
                     TreeReader.Read(OriginalBackend.Read(image, classValue, s_schema, engine: "game"), objectValue: stoppedTree, Factory,
-                        static (_, out cont) => cont = false));
+                        static _ => false));
                 Assert.Equal("hatred failed", streamError.Message);
                 Assert.Equal("hatred failed", treeError.Message);
             }
@@ -1385,10 +1385,10 @@ public sealed partial class PersistEquivalenceTests
         try
         {
             InvalidOperationException streamError = Assert.Throws<InvalidOperationException>(() =>
-                Load(stopped, image, static (_, out cont) => cont = false));
+                Load(stopped, image, static _ => false));
             InvalidOperationException treeError = Assert.Throws<InvalidOperationException>(() =>
                 TreeReader.Read(OriginalBackend.Read(image, classValue, s_schema, engine: "game"), objectValue: stoppedTree, Factory,
-                    static (_, out cont) => cont = false));
+                    static _ => false));
             Assert.Equal("enchantments failed", streamError.Message);
             Assert.Equal("enchantments failed", treeError.Message);
             Assert.Same(stoppedList, stopped.Enchantments);

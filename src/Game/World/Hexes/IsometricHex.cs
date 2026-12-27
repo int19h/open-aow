@@ -60,7 +60,7 @@ public partial class IsometricHex(CustomNode? owner) : AbstractHexagon(owner)
     // IsoHex.pas:239
     public override void Show(int pixelXSurface, int pixelYSurface, in LockedSurface lockedSurface)
     {
-        HexGeometry.HexToPixel(Owner.HexX, Owner.HexY, out int pixelX, out int pixelY);
+        (int pixelX, int pixelY) = HexGeometry.HexToPixel(Owner.HexX, Owner.HexY);
         pixelX = pixelX - pixelXSurface - 8;
         pixelY -= pixelYSurface;
         // The hexagon resources of the game set all have image sequences.

@@ -92,7 +92,11 @@ public sealed partial class Label(Component owner) : Control(owner)
     }
 
     // AoWLabel.pas:128
-    public override void CheckKeyPress(ref byte key) => Handled = false;
+    public override byte CheckKeyPress(byte key)
+    {
+        Handled = false;
+        return key;
+    }
 
     // AoWLabel.pas:53
     public void SetGFont(ImageLibraryFont? value)

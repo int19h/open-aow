@@ -62,7 +62,7 @@ public class StructureConstructionControl(CustomNode? owner) : ConstructionContr
         int y = location.Y;
         int mapLevel = location.MapLevel;
         MapLevel level = GetEngine().StrategicMap.MapContainer.GetMapLevel(mapLevel);
-        HexNumberWalkData.InitializeHexNumberWalk(out HexNumberWalkData walk, x, y, radius: 0);
+        HexNumberWalkData walk = new(x, y, radius: 0);
         // Every construction control that runs names a resource of the game set.
         while (resource!.TerrainList.Count > walk.HexNumber && result)
         {
@@ -82,7 +82,7 @@ public class StructureConstructionControl(CustomNode? owner) : ConstructionContr
                 result = false;
             }
 
-            HexNumberWalkData.WalkToNextHexNumber(ref walk);
+            walk.Advance();
         }
 
         return result

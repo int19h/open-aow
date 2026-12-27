@@ -122,10 +122,8 @@ public sealed partial class BookWindow(Component? owner) : Window(owner)
         if (BackSurface is not null && _pageSurface is not null)
         {
             Rect sourceRectangle = new(0, 0, WinWidth, WinHeight);
-            LockedSurface source = default;
-            _ = BackSurface.Lock(ref source);
-            LockedSurface destination = default;
-            _ = _pageSurface.Lock(ref destination);
+            LockedSurface source = BackSurface.Lock().SurfaceOrDefault;
+            LockedSurface destination = _pageSurface.Lock().SurfaceOrDefault;
             _ = LockedSurface.BlitSurfaceDescriptionRectangleClipped(source, sourceRectangle: sourceRectangle, destination, 0, 0);
             _ = _pageSurface.Unlock();
             _ = BackSurface.Unlock();

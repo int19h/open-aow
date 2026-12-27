@@ -18,29 +18,18 @@ public sealed class StringRoutineTests
                 (int.MaxValue, int.MaxValue), (1, int.MaxValue) })
             {
                 Assert.Equal(DelphiStrings.Copy(ansi, index, count), DelphiStrings.Copy(text, index, count));
-                string changed = text;
-                string changedAnsi = ansi;
-                DelphiStrings.Delete(ref changed, index, count);
-                DelphiStrings.Delete(ref changedAnsi, index, count);
-                Assert.Equal(changedAnsi, changed);
                 Assert.Equal(DelphiStrings.Delete(ansi, index, count), DelphiStrings.Delete(text, index, count));
             }
             foreach (int index in new[] { 1, 3, 5, 99, 0, -1, int.MinValue, int.MaxValue })
             {
                 foreach (string source in new[] { "XY", "", text, "\u20ac\0" })
                 {
-                    string changed = text;
-                    string changedAnsi = ansi;
-                    DelphiStrings.Insert(source, value: ref changed, index);
-                    DelphiStrings.Insert(Ansi(source), value: ref changedAnsi, index);
-                    Assert.Equal(changedAnsi, changed);
                     Assert.Equal(DelphiStrings.Insert(Ansi(source), value: ansi, index), DelphiStrings.Insert(source, value: text, index));
                 }
             }
         }
-        string self = "abcd";
-        DelphiStrings.Insert(self, value: ref self, index: 3);
-        Assert.Equal("ababcdcd", self);
+        const string self = "abcd";
+        Assert.Equal("ababcdcd", DelphiStrings.Insert(self, value: self, index: 3));
     }
 
     [Fact]
@@ -74,11 +63,6 @@ public sealed class StringRoutineTests
             foreach (int length in new[] { 0, 1, 3, 5, 8 })
             {
                 Assert.Equal(DelphiStrings.Resized(ansi, length), DelphiStrings.Resized(text, length));
-                string resized = text;
-                string resizedAnsi = ansi;
-                DelphiStrings.SetLength(ref resized, length);
-                DelphiStrings.SetLength(ref resizedAnsi, length);
-                Assert.Equal(resizedAnsi, resized);
                 Assert.Equal(text, ansi);
             }
             foreach (int index in new[] { int.MinValue, -1, 0, text.Length + 1, int.MaxValue })
@@ -87,9 +71,6 @@ public sealed class StringRoutineTests
             }
 
             _ = Assert.Throws<ArgumentOutOfRangeException>(() => DelphiStrings.Resized(text, length: -1));
-            string invalid = text;
-            _ = Assert.Throws<ArgumentOutOfRangeException>(() => DelphiStrings.SetLength(ref invalid, length: -1));
-            Assert.Equal(text, invalid);
         }
         string original = "abc";
         Assert.Equal("aXc", DelphiStrings.WithChar(original, index: 2, character: 'X'));
@@ -214,15 +195,7 @@ public sealed class StringRoutineTests
         Assert.Equal(0, DelphiStrings.Pos(null, haystack: null));
         Assert.Equal("\0\0", DelphiStrings.Resized(null, length: 2));
         _ = Assert.Throws<IndexOutOfRangeException>(() => DelphiStrings.WithChar(null, index: 1, character: 'x'));
-        string value = null!;
-        DelphiStrings.Delete(ref value, index: 1, count: 3);
-        Assert.Equal("", value);
-        value = null!;
-        DelphiStrings.Insert(null, ref value, index: 1);
-        Assert.Equal("", value);
-        value = null!;
-        DelphiStrings.SetLength(ref value, length: 2);
-        Assert.Equal("\0\0", value);
+        Assert.Equal("", DelphiStrings.Insert(null, value: null, index: 1));
         foreach (Func<string?, string> function in new Func<string?, string>[] {
             DelphiTextCompare.UpperCase, DelphiTextCompare.LowerCase, DelphiTextCompare.AnsiUpperCase, DelphiTextCompare.AnsiLowerCase,
             DelphiStrings.Trim, DelphiStrings.TrimLeft, DelphiStrings.TrimRight, PCharStrings.NullTerminatedText })

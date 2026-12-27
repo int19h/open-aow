@@ -539,7 +539,7 @@ public sealed partial class FileDialogWindow(UIContext ui) : UIModule(ui)
         while (lines.Count < maxRows && index < words.Length)
         {
             bool last = lines.Count == maxRows - 1;
-            string taken = TakeWords(font, width: width, words: words, index: ref index, ellipsis: last);
+            (string taken, index) = TakeWords(font, width: width, words: words, index: index, ellipsis: last);
             if (taken.Length == 0)
             {
                 break;
@@ -560,18 +560,17 @@ public sealed partial class FileDialogWindow(UIContext ui) : UIModule(ui)
         return height > 0 ? height : 12;
     }
 
-    private static string TakeWords(ImageLibraryFont? font, int width, string[] words, ref int index, bool ellipsis)
+    // The text of one line, and the index of the first word that it leaves out.
+    private static (string Line, int NextIndex) TakeWords(ImageLibraryFont? font, int width, string[] words, int index, bool ellipsis)
     {
         if (index >= words.Length)
         {
-            return "";
+            return ("", index);
         }
 
         if (font is null || width <= 0)
         {
-            string rest = string.Join(separator: " ", values: words[index..]);
-            index = words.Length;
-            return rest;
+            return (string.Join(separator: " ", values: words[index..]), words.Length);
         }
 
         string built = "";
@@ -599,7 +598,7 @@ public sealed partial class FileDialogWindow(UIContext ui) : UIModule(ui)
             built = FitWidth(font, width: width, text: built.Length == 0 ? "..." : $"{built} ...", ellipsis: true);
         }
 
-        return built;
+        return (built, index);
     }
 
     private static string FitWidth(ImageLibraryFont? font, int width, string text, bool ellipsis)

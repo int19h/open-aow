@@ -116,15 +116,13 @@ public sealed class TerrainList : IDisposable
     // HSEngine.pas:1516
     public List<ushort> CreateSurroundingHexNumberTable()
     {
-        int hexX = default;
-        int hexY = default;
         List<ushort> result = [];
         for (int hexNumber = 0, last = _count - 1; hexNumber <= last; hexNumber++)
         {
             if (GetTerrain(hexNumber).Value is not null)
             {
-                HexGeometry.HexNumberToHex(hexNumber, ref hexX, ref hexY);
-                HexNumberWalkData.InitializeHexNumberWalk(out HexNumberWalkData walk, hexX, hexY, radius: 1);
+                (int hexX, int hexY) = HexGeometry.HexNumberToHex(hexNumber);
+                HexNumberWalkData walk = new(hexX, hexY, radius: 1);
                 while (walk.HexNumber != 7)
                 {
                     int neighbourHexNumber = HexGeometry.HexToHexNumber(walk.X, walk.Y);
@@ -136,7 +134,7 @@ public sealed class TerrainList : IDisposable
                         }
                     }
 
-                    HexNumberWalkData.WalkToNextHexNumber(ref walk);
+                    walk.Advance();
                 }
             }
         }

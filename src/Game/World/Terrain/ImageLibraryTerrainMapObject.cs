@@ -75,7 +75,7 @@ public class ImageLibraryTerrainMapObject(CustomNode? owner) : MultiHexMapObject
             return;
         }
 
-        HexGeometry.HexToPixel(StoredHexX, StoredHexY, out int pixelX, out int pixelY);
+        (int pixelX, int pixelY) = HexGeometry.HexToPixel(StoredHexX, StoredHexY);
         if (Resource.ImageSequenceList is null)
         {
             // The offsets live on the multi-hex resource. Another resource throws, as the old cast did.
@@ -117,7 +117,7 @@ public class ImageLibraryTerrainMapObject(CustomNode? owner) : MultiHexMapObject
         bool canPlaceHere = true;
         int count = Resource.TerrainList.Count;
         TerrainType = GetValidTerrainType(mapContainer.GetMapLevel(hexLevel), hexX, hexY);
-        HexNumberWalkData.InitializeHexNumberWalk(out HexNumberWalkData walk, hexX, hexY, radius: 0);
+        HexNumberWalkData walk = new(hexX, hexY, radius: 0);
         while (canPlaceHere && walk.HexNumber < count)
         {
             FootprintCell<TerrainType> terrainType = GetTerrain(walk.HexNumber);
@@ -128,7 +128,7 @@ public class ImageLibraryTerrainMapObject(CustomNode? owner) : MultiHexMapObject
                 canPlaceHere = hexSprite is null || CanPlaceOnHexSprite(hexSprite);
             }
 
-            HexNumberWalkData.WalkToNextHexNumber(ref walk);
+            walk.Advance();
         }
 
         if (canPlaceHere)

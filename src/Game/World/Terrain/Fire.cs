@@ -103,7 +103,7 @@ public class Fire(CustomNode? owner) : ImageLibraryTerrainMapObject(owner), IArm
             // SetupExplosion found the sequence before it set the frame.
             if (frame >= 0 && frame < base.Resource.ImageSequenceList!.GetImageSequence(20)!.TotalSequenceFrames)
             {
-                HexGeometry.HexToPixel(Owner.HexX, Owner.HexY, out int x, out int y);
+                (int x, int y) = HexGeometry.HexToPixel(Owner.HexX, Owner.HexY);
                 _ = base.Resource.ImageSequenceList.Show(20, x - pixelXSurface, y - pixelYSurface, frame, lockedSurface);
             }
             else
@@ -233,13 +233,13 @@ public class Fire(CustomNode? owner) : ImageLibraryTerrainMapObject(owner), IArm
         }
 
         counts.Clear();
-        HexNumberWalkData.InitializeHexNumberWalk(out HexNumberWalkData walk, hexX, hexY, radius: 0);
+        HexNumberWalkData walk = new(hexX, hexY, radius: 0);
         while (walk.HexNumber < terrains.Count)
         {
             if (base.Resource.TerrainList.GetTerrain(walk.HexNumber).Value is not null && walk.X >= 0 && walk.Y >= 0 && walk.X < mapLevel.Width && walk.Y < mapLevel.Height)
             {
                 // A field without a terrain yet does not count (MAPOBJ.PAS:1146 skips the -1).
-                if (mapLevel.GetField(walk.X, walk.Y).TryGetTerrain(out TerrainType fieldTerrain))
+                if (mapLevel.GetField(walk.X, walk.Y).TryGetTerrain() is TerrainType fieldTerrain)
                 {
                     int terrainType = fieldTerrain.ToOriginal();
                     counts[terrainType] = (byte)(counts[terrainType] + 1);
@@ -250,7 +250,7 @@ public class Fire(CustomNode? owner) : ImageLibraryTerrainMapObject(owner), IArm
                 }
             }
 
-            HexNumberWalkData.WalkToNextHexNumber(ref walk);
+            walk.Advance();
         }
 
         if (defaultValue >= 0)
@@ -267,7 +267,7 @@ public class Fire(CustomNode? owner) : ImageLibraryTerrainMapObject(owner), IArm
     // Structur.PAS:3422
     public void CalculateShowPriority(MapField mapField)
     {
-        HexGeometry.HexToPixel(mapField.HexX, mapField.HexY, out int x, out int y);
+        (int x, int y) = HexGeometry.HexToPixel(mapField.HexX, mapField.HexY);
         HexSprite? hexSprite = mapField.GetMaxLevelNoneTransparentHexSprite();
         _showPriority = 1_744_830_464 + ((y + 36) << 13) + x + 16;
         if (hexSprite != this && hexSprite is not null)
@@ -333,7 +333,7 @@ public class Fire(CustomNode? owner) : ImageLibraryTerrainMapObject(owner), IArm
             MapLevel mapLevel = Owner.Owner;
             int hexY = HexY;
             int hexX = HexX;
-            HexNumberWalkData.InitializeHexNumberWalk(out HexNumberWalkData walk, hexX, hexY, radius: 1);
+            HexNumberWalkData walk = new(hexX, hexY, radius: 1);
             while (walk.Radius == 1)
             {
                 // The original asks for Y > 0, so its fire never spreads into row 0 (deviations.md section 124).
@@ -354,7 +354,7 @@ public class Fire(CustomNode? owner) : ImageLibraryTerrainMapObject(owner), IArm
                     }
                 }
 
-                HexNumberWalkData.WalkToNextHexNumber(ref walk);
+                walk.Advance();
             }
         }
 

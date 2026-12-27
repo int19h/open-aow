@@ -35,7 +35,7 @@ public class MultiHexMapObject(CustomNode? owner) : MapObject(owner)
     // MAPOBJ.PAS:915
     public override int GetShowPriority()
     {
-        HexGeometry.HexToPixel(StoredHexX, StoredHexY, out int pixelX, out int pixelY);
+        (int pixelX, int pixelY) = HexGeometry.HexToPixel(StoredHexX, StoredHexY);
         return Resource.ShowPriorityOffset + (pixelY << 13) + pixelX;
     }
 
@@ -48,7 +48,7 @@ public class MultiHexMapObject(CustomNode? owner) : MapObject(owner)
             Status |= MapObjectStatuses.PlacedOnMap;
             int count = TerrainCount;
             MapLevel mapLevel = Owner.Owner;
-            HexNumberWalkData.InitializeHexNumberWalk(out HexNumberWalkData walk, StoredHexX, StoredHexY, radius: 0);
+            HexNumberWalkData walk = new(StoredHexX, StoredHexY, radius: 0);
             while (walk.HexNumber < count)
             {
                 if (Covers(walk.HexNumber) && walk.X >= 0 && walk.Y >= 0 && walk.X < mapLevel.Width && walk.Y < mapLevel.Height)
@@ -62,7 +62,7 @@ public class MultiHexMapObject(CustomNode? owner) : MapObject(owner)
                     _ = mapField.AddHexSprite(this, walk.HexNumber);
                 }
 
-                HexNumberWalkData.WalkToNextHexNumber(ref walk);
+                walk.Advance();
             }
         }
     }
@@ -75,7 +75,7 @@ public class MultiHexMapObject(CustomNode? owner) : MapObject(owner)
             int count = TerrainCount;
             MapLevel mapLevel = Owner.Owner;
             Status &= ~MapObjectStatuses.PlacedOnMap;
-            HexNumberWalkData.InitializeHexNumberWalk(out HexNumberWalkData walk, StoredHexX, StoredHexY, radius: 0);
+            HexNumberWalkData walk = new(StoredHexX, StoredHexY, radius: 0);
             while (walk.HexNumber < count)
             {
                 if (Covers(walk.HexNumber) && walk.X >= 0 && walk.Y >= 0 && walk.X < mapLevel.Width && walk.Y < mapLevel.Height)
@@ -83,7 +83,7 @@ public class MultiHexMapObject(CustomNode? owner) : MapObject(owner)
                     _ = mapLevel.GetField(walk.X, walk.Y).RemoveHexSprite(this);
                 }
 
-                HexNumberWalkData.WalkToNextHexNumber(ref walk);
+                walk.Advance();
             }
 
             Owner = null;
@@ -93,7 +93,7 @@ public class MultiHexMapObject(CustomNode? owner) : MapObject(owner)
     // MAPOBJ.PAS:930
     public override void Show(int pixelXSurface, int pixelYSurface, in LockedSurface lockedSurface)
     {
-        HexGeometry.HexToPixel(StoredHexX, StoredHexY, out int pixelX, out int pixelY);
+        (int pixelX, int pixelY) = HexGeometry.HexToPixel(StoredHexX, StoredHexY);
         if (Resource.ImageSequenceList is null)
         {
             // The offsets live on the multi-hex resource. Another resource throws, as the old cast did.
@@ -116,7 +116,7 @@ public class MultiHexMapObject(CustomNode? owner) : MapObject(owner)
             MapLevel mapLevel = Owner.Owner;
             if (Level <= 15)
             {
-                HexNumberWalkData.InitializeHexNumberWalk(out HexNumberWalkData walk, StoredHexX, StoredHexY, radius: 0);
+                HexNumberWalkData walk = new(StoredHexX, StoredHexY, radius: 0);
                 while (walk.HexNumber < count)
                 {
                     if (Covers(walk.HexNumber) && walk.X >= 0 && walk.Y >= 0 && walk.X < mapLevel.Width && walk.Y < mapLevel.Height)
@@ -124,7 +124,7 @@ public class MultiHexMapObject(CustomNode? owner) : MapObject(owner)
                         mapLevel.Map.InvalidateStaticScene(walk.X, walk.Y, Owner.HexLevel);
                     }
 
-                    HexNumberWalkData.WalkToNextHexNumber(ref walk);
+                    walk.Advance();
                 }
             }
 
@@ -148,7 +148,7 @@ public class MultiHexMapObject(CustomNode? owner) : MapObject(owner)
             if (!mapLevel.Map.Status.Contains(HexSpriteMapStatuses.Destroying))
             {
                 int count = TerrainCount;
-                HexNumberWalkData.InitializeHexNumberWalk(out HexNumberWalkData walk, StoredHexX, StoredHexY, radius: 0);
+                HexNumberWalkData walk = new(StoredHexX, StoredHexY, radius: 0);
                 while (walk.HexNumber < count)
                 {
                     FootprintCell<TerrainType> terrainType = GetTerrain(walk.HexNumber);
@@ -167,7 +167,7 @@ public class MultiHexMapObject(CustomNode? owner) : MapObject(owner)
                         }
                     }
 
-                    HexNumberWalkData.WalkToNextHexNumber(ref walk);
+                    walk.Advance();
                 }
 
                 int hexNumberToRadius = HexGeometry.HexNumberToRadius(count);
@@ -182,7 +182,7 @@ public class MultiHexMapObject(CustomNode? owner) : MapObject(owner)
         // A sprite is picked on the map that the engine runs.
         if (Resource.Engine.HexSpriteMap!.Status.Contains(HexSpriteMapStatuses.Editting))
         {
-            HexGeometry.PixelToHex(pixelX, vertical: pixelY, out int hexX, out int hexY);
+            (int hexX, int hexY) = HexGeometry.PixelToHex(pixelX, vertical: pixelY);
             int hexNumber = HexGeometry.DeltaHexToHexNumber(Owner.HexX, Owner.HexY, hexX, hexY);
             return hexNumber < Resource.TerrainList.Count && (Resource.TerrainList.GetTerrain(hexNumber).Value is not null || Resource.TerrainList.GetOverlay(hexNumber).Value is not null);
         }
@@ -197,7 +197,7 @@ public class MultiHexMapObject(CustomNode? owner) : MapObject(owner)
     {
         bool result = true;
         int count = Resource.TerrainList.Count;
-        HexNumberWalkData.InitializeHexNumberWalk(out HexNumberWalkData walk, hexX, hexY, radius: 0);
+        HexNumberWalkData walk = new(hexX, hexY, radius: 0);
         while (result && walk.HexNumber < count)
         {
             FootprintCell<TerrainType> terrainType = GetTerrain(walk.HexNumber);
@@ -208,7 +208,7 @@ public class MultiHexMapObject(CustomNode? owner) : MapObject(owner)
                 result = hexSprite is null || CanPlaceOnHexSprite(hexSprite);
             }
 
-            HexNumberWalkData.WalkToNextHexNumber(ref walk);
+            walk.Advance();
         }
 
         return result && mapContainer.Map.CanChangeTerrain(this, hexX, hexY, hexLevel, terrain: Resource.TerrainList);
@@ -226,7 +226,7 @@ public class MultiHexMapObject(CustomNode? owner) : MapObject(owner)
     public virtual void SortMapFields()
     {
         MapLevel mapLevel = Owner.Owner;
-        HexNumberWalkData.InitializeHexNumberWalk(out HexNumberWalkData walk, StoredHexX, StoredHexY, radius: 0);
+        HexNumberWalkData walk = new(StoredHexX, StoredHexY, radius: 0);
         while (true)
         {
             int terrainCount = TerrainCount;
@@ -241,7 +241,7 @@ public class MultiHexMapObject(CustomNode? owner) : MapObject(owner)
                 mapLevel.GetField(walk.X, walk.Y).Sort();
             }
 
-            HexNumberWalkData.WalkToNextHexNumber(ref walk);
+            walk.Advance();
         }
     }
 
@@ -261,13 +261,13 @@ public class MultiHexMapObject(CustomNode? owner) : MapObject(owner)
         }
 
         counts.Clear();
-        HexNumberWalkData.InitializeHexNumberWalk(out HexNumberWalkData walk, hexX, hexY, radius: 0);
+        HexNumberWalkData walk = new(hexX, hexY, radius: 0);
         while (walk.HexNumber < terrainList.Count)
         {
             if ((terrainList.GetTerrain(walk.HexNumber).Value is not null || GetOverlay(walk.HexNumber).Value is not null) && walk.X >= 0 && walk.Y >= 0 && walk.X < mapLevel.Width && walk.Y < mapLevel.Height)
             {
                 // A field without a terrain yet does not count (MAPOBJ.PAS:1146 skips the -1).
-                if (mapLevel.GetField(walk.X, walk.Y).TryGetTerrain(out TerrainType fieldTerrain))
+                if (mapLevel.GetField(walk.X, walk.Y).TryGetTerrain() is TerrainType fieldTerrain)
                 {
                     int terrainType = fieldTerrain.ToOriginal();
                     counts[terrainType] = (byte)(counts[terrainType] + 1);
@@ -278,7 +278,7 @@ public class MultiHexMapObject(CustomNode? owner) : MapObject(owner)
                 }
             }
 
-            HexNumberWalkData.WalkToNextHexNumber(ref walk);
+            walk.Advance();
         }
 
         return defaultValue >= 0 && counts[result] == counts[defaultValue] ? defaultValue : result;
@@ -288,7 +288,7 @@ public class MultiHexMapObject(CustomNode? owner) : MapObject(owner)
     public void UpdateTerrain(MapLevel mapLevel, int hexX, int hexY)
     {
         int count = Resource.TerrainList.Count;
-        HexNumberWalkData.InitializeHexNumberWalk(out HexNumberWalkData walk, hexX, hexY, radius: 0);
+        HexNumberWalkData walk = new(hexX, hexY, radius: 0);
         while (walk.HexNumber != count)
         {
             if ((GetTerrain(walk.HexNumber).Value is not null || GetOverlay(walk.HexNumber).Value is not null) && walk.X >= 0 && walk.Y >= 0 && walk.X < mapLevel.Width && walk.Y < mapLevel.Height)
@@ -296,7 +296,7 @@ public class MultiHexMapObject(CustomNode? owner) : MapObject(owner)
                 mapLevel.GetField(walk.X, walk.Y).UpdateTerrain();
             }
 
-            HexNumberWalkData.WalkToNextHexNumber(ref walk);
+            walk.Advance();
         }
     }
 
@@ -304,7 +304,7 @@ public class MultiHexMapObject(CustomNode? owner) : MapObject(owner)
     public void UpdateMapFields(MapLevel mapLevel, int hexX, int hexY)
     {
         int count = Resource.TerrainList.Count;
-        HexNumberWalkData.InitializeHexNumberWalk(out HexNumberWalkData walk, hexX, hexY, radius: 0);
+        HexNumberWalkData walk = new(hexX, hexY, radius: 0);
         while (walk.HexNumber != count)
         {
             if ((GetTerrain(walk.HexNumber).Value is not null || GetOverlay(walk.HexNumber).Value is not null) && walk.X >= 0 && walk.Y >= 0 && walk.X < mapLevel.Width && walk.Y < mapLevel.Height)
@@ -312,7 +312,7 @@ public class MultiHexMapObject(CustomNode? owner) : MapObject(owner)
                 mapLevel.GetField(walk.X, walk.Y).UpdateMapField();
             }
 
-            HexNumberWalkData.WalkToNextHexNumber(ref walk);
+            walk.Advance();
         }
     }
 
@@ -322,7 +322,7 @@ public class MultiHexMapObject(CustomNode? owner) : MapObject(owner)
         Span<sbyte> terrainAndOverlay = stackalloc sbyte[2];
         MapLevel mapLevel = Owner.Owner;
         int count = TerrainCount;
-        HexNumberWalkData.InitializeHexNumberWalk(out HexNumberWalkData walk, StoredHexX, StoredHexY, radius: 0);
+        HexNumberWalkData walk = new(StoredHexX, StoredHexY, radius: 0);
         while (walk.HexNumber < count)
         {
             if (walk.X >= 0 && walk.Y >= 0 && walk.X < mapLevel.Width && walk.Y < mapLevel.Height)
@@ -343,10 +343,10 @@ public class MultiHexMapObject(CustomNode? owner) : MapObject(owner)
                 }
             }
 
-            HexNumberWalkData.WalkToNextHexNumber(ref walk);
+            walk.Advance();
         }
 
-        HexNumberWalkData.InitializeHexNumberWalk(out walk, StoredHexX, StoredHexY, radius: 0);
+        walk = new(StoredHexX, StoredHexY, radius: 0);
         while (walk.HexNumber < count)
         {
             if ((GetTerrain(walk.HexNumber).Value is not null || GetOverlay(walk.HexNumber).Value is not null) && walk.X >= 0 && walk.Y >= 0 && walk.X < mapLevel.Width && walk.Y < mapLevel.Height)
@@ -355,7 +355,7 @@ public class MultiHexMapObject(CustomNode? owner) : MapObject(owner)
                 mapLevel.GetField(walk.X, walk.Y).TerrainChanged();
             }
 
-            HexNumberWalkData.WalkToNextHexNumber(ref walk);
+            walk.Advance();
         }
     }
 }

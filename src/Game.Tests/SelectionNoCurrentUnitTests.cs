@@ -100,8 +100,8 @@ public sealed class SelectionNoCurrentUnitTests
     public void StrategicRoadBuildEndsAtShiftAddAndUpdateAfterDestroyDoesNotThrow()
     {
         using StrategicArena arena = new();
-        ArmyHexSprite builder = arena.PlaceArmy(x: 8, y: 8, troop: out Troop pioneer);
-        ArmyHexSprite second = arena.PlaceArmy(x: 8, y: 10, troop: out _);
+        (ArmyHexSprite builder, Troop pioneer) = arena.PlaceArmyWithTroop(x: 8, y: 8);
+        ArmyHexSprite second = arena.PlaceArmy(x: 8, y: 10);
         SelectedArmy selection = arena.Map.SelectedArmy;
         selection.SelectBuildRoad(pioneer);
         Assert.Equal(SelectedArmyMode.BuildRoads, ReadMode(selection));
@@ -123,8 +123,8 @@ public sealed class SelectionNoCurrentUnitTests
     public void StrategicRoadBuildEndsWhenNonBuilderArmyBecomesCurrent()
     {
         using StrategicArena arena = new();
-        _ = arena.PlaceArmy(x: 8, y: 8, troop: out Troop pioneer);
-        ArmyHexSprite nonBuilder = arena.PlaceArmy(x: 8, y: 10, troop: out _);
+        (_, Troop pioneer) = arena.PlaceArmyWithTroop(x: 8, y: 8);
+        ArmyHexSprite nonBuilder = arena.PlaceArmy(x: 8, y: 10);
         SelectedArmy selection = arena.Map.SelectedArmy;
         selection.SelectBuildRoad(pioneer);
         arena.Click(x: 8, y: 10, shift: ShiftStates.Shift);
@@ -143,7 +143,7 @@ public sealed class SelectionNoCurrentUnitTests
         CombatUnitSelectionControl selection = new(new EngineObject(null) { Holder = EngineFixture.Engine });
         try
         {
-            HexGeometry.HexToPixel(2, 2, out int pixelX, out int pixelY);
+            (int pixelX, int pixelY) = HexGeometry.HexToPixel(2, 2);
             selection.RangedPath.Add(new Point3D { X = pixelX + 12, Y = pixelY + 12 });
             _ = selection.Obstacles.Add(new RangedObstacle { PathIndex = 1, Chance = 50 });
             Exception? error = Record.Exception(() => selection.CalculateRangedPath(x: 3, y: 3));
@@ -165,7 +165,7 @@ public sealed class SelectionNoCurrentUnitTests
         CombatUnitSelectionControl selection = new(new EngineObject(null) { Holder = EngineFixture.Engine });
         try
         {
-            HexGeometry.HexToPixel(2, 2, out int pixelX, out int pixelY);
+            (int pixelX, int pixelY) = HexGeometry.HexToPixel(2, 2);
             selection.RangedPath.Add(new Point3D { X = pixelX + 12, Y = pixelY + 12 });
             RangedPathHexSprite marker = selection.RangedPathHexSprite;
             marker.Selection = selection;
@@ -371,7 +371,7 @@ public sealed class SelectionNoCurrentUnitTests
     public void StrategicPlainClickRaisesOneSelectedWithFullMask()
     {
         using StrategicArena arena = new();
-        _ = arena.PlaceArmy(x: 8, y: 8, troop: out _);
+        _ = arena.PlaceArmy(x: 8, y: 8);
         List<(string Kind, int SelectionMask)> events = [];
         arena.Map.Selection.Selected += (_, _) => events.Add(("Select", arena.Map.SelectedArmy.Selection));
         arena.Map.Selection.Deselected += (_, _) => events.Add(("Deselect", arena.Map.SelectedArmy.Selection));
@@ -383,7 +383,7 @@ public sealed class SelectionNoCurrentUnitTests
     public void StrategicSelectBuildRoadAfterSelectingBuilderThenTwoClicksGiveRoadOrder()
     {
         using StrategicArena arena = new();
-        ArmyHexSprite builderSprite = arena.PlaceArmy(x: 8, y: 8, troop: out Troop pioneer);
+        (ArmyHexSprite builderSprite, Troop pioneer) = arena.PlaceArmyWithTroop(x: 8, y: 8);
         SelectedArmy selection = arena.Map.SelectedArmy;
         Player player = arena.Map.Players.GetPlayers(PlayerId.Player1) ?? throw new InvalidOperationException("Player is null.");
         player.SetGems(100);
@@ -408,8 +408,8 @@ public sealed class SelectionNoCurrentUnitTests
     public void StrategicSelectBuildRoadWithTwoArmiesSelectedEndsWithBuilderAloneCurrent()
     {
         using StrategicArena arena = new();
-        ArmyHexSprite builderSprite = arena.PlaceArmy(x: 8, y: 8, troop: out Troop pioneer);
-        _ = arena.PlaceArmy(x: 8, y: 10, troop: out _);
+        (ArmyHexSprite builderSprite, Troop pioneer) = arena.PlaceArmyWithTroop(x: 8, y: 8);
+        _ = arena.PlaceArmy(x: 8, y: 10);
         SelectedArmy selection = arena.Map.SelectedArmy;
         arena.Click(x: 8, y: 8, shift: ShiftStates.None);
         arena.Click(x: 8, y: 10, shift: ShiftStates.Shift);
@@ -430,8 +430,8 @@ public sealed class SelectionNoCurrentUnitTests
     public void StrategicSelectBuildRoadWithAnotherArmySelectedEndsWithBuilderAloneCurrent()
     {
         using StrategicArena arena = new();
-        ArmyHexSprite builderSprite = arena.PlaceArmy(x: 8, y: 8, troop: out Troop pioneer);
-        ArmyHexSprite other = arena.PlaceArmy(x: 8, y: 10, troop: out _);
+        (ArmyHexSprite builderSprite, Troop pioneer) = arena.PlaceArmyWithTroop(x: 8, y: 8);
+        ArmyHexSprite other = arena.PlaceArmy(x: 8, y: 10);
         SelectedArmy selection = arena.Map.SelectedArmy;
         arena.Click(x: 8, y: 10, shift: ShiftStates.None);
         Assert.Same(other, selection.ArmyHexSprite);
@@ -448,7 +448,7 @@ public sealed class SelectionNoCurrentUnitTests
     public void StrategicRoadModeEndsWhenBuilderTroopLeavesArmyThatLivesOn()
     {
         using StrategicArena arena = new();
-        ArmyHexSprite builderSprite = arena.PlaceArmy(x: 8, y: 8, troop: out Troop pioneer);
+        (ArmyHexSprite builderSprite, Troop pioneer) = arena.PlaceArmyWithTroop(x: 8, y: 8);
         Army army = builderSprite.Army ?? throw new InvalidOperationException("Army is null.");
         WalkingTroop escort = new(null) { Holder = EngineFixture.Engine };
         Assert.True(army.AddUnit(escort));
@@ -647,8 +647,8 @@ public sealed class SelectionNoCurrentUnitTests
 
         public void DragRectangle(int startX, int startY, int endX, int endY)
         {
-            HexGeometry.HexToPixel(startX, startY, out int pixelX1, out int pixelY1);
-            HexGeometry.HexToPixel(endX, endY, out int pixelX2, out int pixelY2);
+            (int pixelX1, int pixelY1) = HexGeometry.HexToPixel(startX, startY);
+            (int pixelX2, int pixelY2) = HexGeometry.HexToPixel(endX, endY);
             Map.Mouse.Down(MouseButton.Left, shift: ShiftStates.None, viewX: pixelX1, viewY: pixelY1);
             Map.Mouse.Move(ShiftStates.None, viewX: pixelX2, viewY: pixelY2);
             Map.Mouse.Up(MouseButton.Left, shift: ShiftStates.None, viewX: pixelX2, viewY: pixelY2);
@@ -656,7 +656,7 @@ public sealed class SelectionNoCurrentUnitTests
 
         public void Click(int x, int y, ShiftStates shift)
         {
-            HexGeometry.HexToPixel(x, y, out int pixelX, out int pixelY);
+            (int pixelX, int pixelY) = HexGeometry.HexToPixel(x, y);
             Map.Mouse.Down(MouseButton.Left, shift: shift, viewX: pixelX, viewY: pixelY);
         }
 
@@ -710,30 +710,29 @@ public sealed class SelectionNoCurrentUnitTests
         public StrategicMap Map { get; }
 
         public ArmyHexSprite PlaceArmy(int x, int y)
-            => PlaceArmy(x, y, troop: out _);
+            => PlaceArmyWithTroop(x, y).Sprite;
 
-        public ArmyHexSprite PlaceArmy(int x, int y, out Troop troop)
+        public (ArmyHexSprite Sprite, Troop Troop) PlaceArmyWithTroop(int x, int y)
         {
             ArmyHexSprite sprite = new(null) { Holder = EngineFixture.Engine };
             Army army = sprite.Army ?? throw new InvalidOperationException("Army is null.");
             army.SetPlayer(PlayerId.Player1);
             WalkingTroop walkingTroop = new(null) { Holder = EngineFixture.Engine };
-            troop = walkingTroop;
             Assert.True(army.AddUnit(walkingTroop));
             Assert.True(Map.PlaceHex(sprite, x, y, L: 0));
-            return sprite;
+            return (sprite, walkingTroop);
         }
 
         public void Click(int x, int y, ShiftStates shift)
         {
-            HexGeometry.HexToPixel(x, y, out int pixelX, out int pixelY);
+            (int pixelX, int pixelY) = HexGeometry.HexToPixel(x, y);
             Map.Mouse.Down(MouseButton.Left, shift: shift, viewX: pixelX, viewY: pixelY);
         }
 
         public void DragRectangle(int startX, int startY, int endX, int endY)
         {
-            HexGeometry.HexToPixel(startX, startY, out int pixelX1, out int pixelY1);
-            HexGeometry.HexToPixel(endX, endY, out int pixelX2, out int pixelY2);
+            (int pixelX1, int pixelY1) = HexGeometry.HexToPixel(startX, startY);
+            (int pixelX2, int pixelY2) = HexGeometry.HexToPixel(endX, endY);
             Map.Mouse.Down(MouseButton.Left, shift: ShiftStates.None, viewX: pixelX1, viewY: pixelY1);
             Map.Mouse.Move(ShiftStates.None, viewX: pixelX2, viewY: pixelY2);
             Map.Mouse.Up(MouseButton.Left, shift: ShiftStates.None, viewX: pixelX2, viewY: pixelY2);

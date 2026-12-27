@@ -381,11 +381,10 @@ public static class AbilityRules
         }
     }
 
-    internal static void PolarToCartesian(int degrees, int radius, out int x, out int y)
+    internal static PixelPoint PolarToCartesian(int degrees, int radius)
     {
         float radians = (float)((double)(degrees * Math.PI) / 180);
-        x = Round((double)Math.Cos(radians) * radius);
-        y = Round((double)Math.Sin(radians) * radius);
+        return new PixelPoint(Round((double)Math.Cos(radians) * radius), Round((double)Math.Sin(radians) * radius));
     }
 
     internal static string Encode(string text)
@@ -413,7 +412,7 @@ public static class AbilityRules
                 stepIndex = movePath.Count - targetRange;
             }
 
-            BattleFieldInfo.SetupBattleFieldInfo(out BattleFieldInfo info, player, relation: independentRelation, requests: BattleFieldInfoRequests.None, damageTypes: s_allDamageTypes & ~DamageTypes.Wall);
+            BattleFieldInfo info = BattleFieldInfo.SetupBattleFieldInfo(player, relation: independentRelation, requests: BattleFieldInfoRequests.None, damageTypes: s_allDamageTypes & ~DamageTypes.Wall);
             info.FriendlyRelations = DiplomaticRelations.None;
             info.Requests |= BattleFieldInfoRequests.IgnorePassiveIndependents | BattleFieldInfoRequests.EffectiveStrength;
             if (step > 0)
@@ -423,7 +422,7 @@ public static class AbilityRules
                 MapLevel level = engine.StrategicMap.MapContainer.MapLevels[stepForLevel.Location.MapLevel];
                 PathStep stepForY = movePath[^1];
                 PathStep stepForX = movePath[^1];
-                HexNumberWalkData.InitializeHexNumberWalk(out HexNumberWalkData walk, stepForX.Location.X, stepForY.Location.Y, radius: 0);
+                HexNumberWalkData walk = new(stepForX.Location.X, stepForY.Location.Y, radius: 0);
                 while (walk.Radius <= step)
                 {
                     if (walk.X >= 0 && walk.Y >= 0 && walk.X < level.Width && walk.Y < level.Height)
@@ -439,7 +438,7 @@ public static class AbilityRules
                         }
                     }
 
-                    HexNumberWalkData.WalkToNextHexNumber(ref walk);
+                    walk.Advance();
                 }
 
                 info.Units = units.Units;
@@ -451,7 +450,7 @@ public static class AbilityRules
                 PathStep stepForLevel = movePath[stepIndex];
                 PathStep stepForY = movePath[stepIndex];
                 PathStep stepForX = movePath[stepIndex];
-                engine.StrategicMap.RetrieveBattleFieldInfo(stepForX.Location.X, stepForY.Location.Y, stepForLevel.Location.MapLevel, radius: range, ref info);
+                info = engine.StrategicMap.RetrieveBattleFieldInfo(stepForX.Location.X, stepForY.Location.Y, stepForLevel.Location.MapLevel, radius: range, info);
                 if (info.Strength > result)
                 {
                     result = info.Strength;
@@ -492,7 +491,7 @@ public static class AbilityRules
                         PathStep nextStepForLevel = movePath[scanIndex + 1];
                         PathStep nextStepForY = movePath[scanIndex + 1];
                         PathStep nextStepForX = movePath[scanIndex + 1];
-                        engine.StrategicMap.RetrieveBattleFieldInfo(nextStepForX.Location.X, nextStepForY.Location.Y, nextStepForLevel.Location.MapLevel, radius: range, ref info);
+                        info = engine.StrategicMap.RetrieveBattleFieldInfo(nextStepForX.Location.X, nextStepForY.Location.Y, nextStepForLevel.Location.MapLevel, radius: range, info);
                         if (info.Strength > result)
                         {
                             result = info.Strength;
@@ -572,8 +571,8 @@ public static class AbilityRules
         return result && field.FindNoneTransparentHexSprite(typeof(Structure)) is null;
     }
 
-    public static void RetrieveStormDamageInfo(PlayerId? player, StormType storm, int x, int y,
-                int level, int innerRadius, int outerRadius, out StormDamageInfo info, GameEngine engine)
+    public static StormDamageInfo RetrieveStormDamageInfo(PlayerId? player, StormType storm, int x, int y,
+                int level, int innerRadius, int outerRadius, GameEngine engine)
     {
         StormDamageInfo context = new()
         {
@@ -583,7 +582,7 @@ public static class AbilityRules
         };
         StormDamage total = default;
         MapLevel mapLevel = engine.StrategicMap.MapContainer.GetMapLevel(level);
-        HexNumberWalkData.InitializeHexNumberWalk(out HexNumberWalkData walk, x, y, radius: innerRadius);
+        HexNumberWalkData walk = new(x, y, radius: innerRadius);
         while (walk.Radius <= outerRadius)
         {
             if (walk.X >= 0 && walk.Y >= 0 && walk.X < mapLevel.Width && walk.Y < mapLevel.Height)
@@ -594,16 +593,17 @@ public static class AbilityRules
                     fold: (sum, sprite, visit) => sum + sprite.GetStormDamage(storm, distance: distance, context: in context, visit: visit));
             }
 
-            HexNumberWalkData.WalkToNextHexNumber(ref walk);
+            walk.Advance();
         }
 
-        info = context with
+        StormDamageInfo info = context with
         {
             FriendlyValue = total.FriendlyValue,
             EnemyValue = total.EnemyValue,
             FriendlyDamage = total.FriendlyDamage,
             EnemyDamage = total.EnemyDamage
         };
+        return info;
     }
 
     internal static DamageTypes AllDamageTypes { get; } = DamageTypes.Fire | DamageTypes.Cold | DamageTypes.Lightning | DamageTypes.Magic | DamageTypes.Poison | DamageTypes.Death | DamageTypes.Holy | DamageTypes.Physical | DamageTypes.Wall | DamageTypes.NonSpecific;
@@ -612,7 +612,7 @@ public static class AbilityRules
     {
         PlayerId? normalizedPlayer = player.NormalizeOptional();
         MapLevel level = engine.StrategicMap.MapContainer.MapLevels[mapLevel];
-        HexNumberWalkData.InitializeHexNumberWalk(out HexNumberWalkData walk, x, y, radius: innerRadius);
+        HexNumberWalkData walk = new(x, y, radius: innerRadius);
         while (walk.Radius <= outerRadius)
         {
             if (walk.X >= 0 && walk.Y >= 0 && walk.X < level.Width && walk.Y < level.Height)
@@ -622,7 +622,7 @@ public static class AbilityRules
                     target.TakeStorm(storm, distance: distance, player: normalizedPlayer, visit: visit));
             }
 
-            HexNumberWalkData.WalkToNextHexNumber(ref walk);
+            walk.Advance();
         }
     }
 }

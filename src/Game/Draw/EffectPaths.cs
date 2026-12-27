@@ -106,7 +106,7 @@ internal static class EffectPaths
         list[count - 1].Z = 1;
     }
 
-    internal static void MakeArcPath(int x, int y, int angle, ref float z, in float speed, ref float vz, in float gravity, Point3DList list)
+    internal static void MakeArcPath(int x, int y, int angle, float z, float speed, float verticalSpeed, float gravity, Point3DList list)
     {
         float arcX = x;
         float arcY = y;
@@ -125,8 +125,8 @@ internal static class EffectPaths
                 list.Add(point);
                 arcX = (float)((double)arcX + deltaX);
                 arcY = (float)((double)arcY + deltaY);
-                vz = (float)((double)vz - gravity);
-                z = (float)((double)z + vz);
+                verticalSpeed = (float)((double)verticalSpeed - gravity);
+                z = (float)((double)z + verticalSpeed);
             }
         }
     }

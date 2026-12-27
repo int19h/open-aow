@@ -13,11 +13,10 @@ public class BuildRoadsControl(CustomNode? owner) : ConstructionControl(owner)
 {
 
     // AoWAb.PAS:5458
-    public override void GetInfo(Troop troop, out string text, out int gold, out int days)
+    public override (string Text, int Gold, int Days) GetInfo(Troop troop)
     {
-        text = AbilityRules.TranslateResourceString(GetEngine(), S: s_buildRoadText);
-        gold = 0;
-        days = 0;
+        string text = AbilityRules.TranslateResourceString(GetEngine(), S: s_buildRoadText);
+        return (text, Gold: 0, Days: 0);
     }
 
     // AoWAb.PAS:5464

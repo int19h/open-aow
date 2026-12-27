@@ -64,11 +64,9 @@ public class GlobalTargetSpell : Spell
     // GlobalTargetSpells.pas:445
     public virtual void ShowTargetSelection(TargetSelectionControl target, int hexNumber, int surfaceX, int surfaceY, in LockedSurface lockedSurface)
     {
-        int x = default;
-        int y = default;
         StrategicMap strategicMap = GetEngine().StrategicMap;
         MapLevel level = strategicMap.MapContainer.MapLevels[target.Target.MapLevel];
-        HexGeometry.CenterHexNumberToHex(target.Target.X, target.Target.Y, hexNumber, ref x, ref y);
+        (int x, int y) = HexGeometry.CenterHexNumberToHex(target.Target.X, target.Target.Y, hexNumber);
         // Issue 518 (docs/specs/deviations.md section 25): Width and Height are off the level. The
         // original test used <= and then read that field.
         if (x >= 0 && y >= 0 && x < level.Width && y < level.Height)

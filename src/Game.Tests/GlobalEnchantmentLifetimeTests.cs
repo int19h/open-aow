@@ -455,7 +455,7 @@ public sealed class GlobalEnchantmentLifetimeTests
                 savedControl,
                 objectValue: reloadedScope.Map.GlobalMagicControl,
                 factory: factory,
-                onError: static (_, out continueLoad) => continueLoad = false);
+                onError: static _ => false);
 
             Assert.Equal(1, reloadedScope.Map.GlobalMagicControl.Enchantments.Count);
             FloodEnchantment reloaded = Assert.IsType<FloodEnchantment>(reloadedScope.Map.GlobalMagicControl.Enchantments.GetEnchantments(0));

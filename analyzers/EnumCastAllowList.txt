@@ -98,7 +98,6 @@ M:Aow.Game.UI.Dialogs.SpellBook.ShowCasting(Aow.Game.Magic.Abilities.AbilityActi
 M:Aow.Game.UI.Dialogs.SpellBook.ShowCombatCasting(Aow.Game.Magic.Abilities.AbilityActivation)
 M:Aow.Game.Units.AlignmentConversions.<G>$241BFD64129E740F7AE03102CCFDBEEB.ToFlag~Aow.Game.Units.Alignments
 M:Aow.Game.Units.Army.GetOldAIBehavior~Aow.Game.AI.Groups.GroupBehavior
-M:Aow.Game.Units.Army.RetrieveStormDamageInfo(Aow.Game.Magic.Spells.StormType,System.Int32,Aow.Game.Combat.StormDamageInfo@)
 M:Aow.Game.Units.HeroTypeConversions.<G>$46AAA9475EEB5B8B7755A1A2D94786C7.ToFlag~Aow.Game.Units.HeroTypes
 M:Aow.Game.Units.ItemTypeConversions.<G>$FEE4BEF2C92EF9147BBE78758B957070.ToFlag~Aow.Game.Units.ItemTypes
 M:Aow.Game.Units.Unit.NewDay

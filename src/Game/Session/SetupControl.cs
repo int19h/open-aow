@@ -1111,44 +1111,27 @@ public sealed class SetupControl : Component
     }
 
     // AoWSetup.pas:995
-    public bool PlayerNameToPlayerId(string name, ref SetupPlayerBehavior behavior)
+    // The player with this name: a remote player first, and then a kind of player. Null is an unknown name.
+    public SetupPlayerBehavior? PlayerNameToPlayerId(string name)
     {
-        bool result = false;
-        int index = Settings.RemotePlayers.Count;
-        while (!result && index != 0)
+        for (int index = Settings.RemotePlayers.Count - 1; index >= 0; index--)
         {
-            index -= 1;
-            if (CompareText(Settings.RemotePlayers.GetPlayers(index).Name, name) == 0)
+            RemotePlayer player = Settings.RemotePlayers.GetPlayers(index);
+            if (CompareText(player.Name, name) == 0)
             {
-                result = true;
-                RemotePlayer player = Settings.RemotePlayers.GetPlayers(index);
-                behavior = behavior with { PlayerType = 0, Flags = player.RemoteId };
+                return new SetupPlayerBehavior(PlayerType: 0, Flags: player.RemoteId);
             }
         }
 
-        if (!result)
+        for (byte playerType = 0; playerType <= 7; playerType++)
         {
-            byte playerType = 0;
-            while (!result && playerType <= 7)
+            if (CompareText(name, _engine.TranslateResourceString(GameTables.PlayerTypeTexts[playerType])) == 0)
             {
-                if (CompareText(name, _engine.TranslateResourceString(GameTables.PlayerTypeTexts[playerType])) == 0)
-                {
-                    result = true;
-                    behavior = behavior with { PlayerType = playerType, Flags = 0 };
-                }
-                else
-                {
-                    playerType = (byte)(playerType + 1);
-                }
+                return new SetupPlayerBehavior(playerType, Flags: 0);
             }
         }
 
-        if (!result)
-        {
-            behavior = behavior with { PlayerType = 5, Flags = 0 };
-        }
-
-        return result;
+        return null;
     }
 
     // AoWSetup.pas:1027

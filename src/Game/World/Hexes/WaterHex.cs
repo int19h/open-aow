@@ -31,7 +31,7 @@ public partial class WaterHex : LowerIsometricHex
     public override void Show(int xSurface, int ySurface, in LockedSurface surface)
     {
         MapField field = Owner;
-        HexGeometry.HexToPixel(field.HexX, field.HexY, out int x, out int y);
+        (int x, int y) = HexGeometry.HexToPixel(field.HexX, field.HexY);
         x -= xSurface + 8;
         y -= ySurface;
         // The hexagon resources of the game set all have image sequences.

@@ -13,7 +13,7 @@ public partial class IsometricHex
         Sides &= 0b1100_0000;
         MapField? field = Owner;
         MapLevel level = field.Owner;
-        HexNumberWalkData.InitializeHexNumberWalk(out HexNumberWalkData walk, field.HexX, field.HexY, radius: 1);
+        HexNumberWalkData walk = new(field.HexX, field.HexY, radius: 1);
         while (walk.HexNumber <= 6)
         {
             if (walk.X >= 0 && walk.Y >= 0 && walk.X < level.Width && walk.Y < level.Height)
@@ -21,7 +21,7 @@ public partial class IsometricHex
                 MapField neighbour = level.GetField(walk.X, walk.Y);
                 // A neighbour without a terrain yet reads -1, as the original reads it, in play too (a dead tree
                 // regrowing changes the terrain beside such a field).
-                int neighbourTerrainNumber = neighbour.TryGetTerrain(out TerrainType terrain) ? terrain.ToOriginal() : -1;
+                int neighbourTerrainNumber = neighbour.TerrainNumber;
                 HexSprite? sprite = neighbour.FindOwnedHexSprite(peer);
                 bool hasPeer = sprite is not null;
                 sprite ??= neighbour.FindOwnedHexSprite(typeof(BorderHex));
@@ -39,7 +39,7 @@ public partial class IsometricHex
                     Sides |= (byte)(1 << (walk.HexNumber - 1));
                 }
             }
-            HexNumberWalkData.WalkToNextHexNumber(ref walk);
+            walk.Advance();
         }
         if (isWater || OpenSides != 0)
         {

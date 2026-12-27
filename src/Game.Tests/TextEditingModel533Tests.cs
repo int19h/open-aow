@@ -395,7 +395,7 @@ public sealed class TextEditingModel533Tests
         if (action.Kind is ActionKind.Type or ActionKind.Enter or ActionKind.Backspace)
         {
             byte key = action.Kind == ActionKind.Enter ? (byte)13 : action.Kind == ActionKind.Backspace ? (byte)8 : Cp1252.Byte(action.Text[0]);
-            memo.CheckKeyPress(ref key);
+            _ = memo.CheckKeyPress(key);
             return;
         }
 
@@ -419,7 +419,7 @@ public sealed class TextEditingModel533Tests
             ActionKind.Down => 40,
             _ => 0,
         };
-        memo.CheckKeyDown(ref keyDown, shift: action.Kind == ActionKind.Paste ? ShiftStates.Control : ShiftStates.None);
+        _ = memo.CheckKeyDown(keyDown, shift: action.Kind == ActionKind.Paste ? ShiftStates.Control : ShiftStates.None);
     }
 
     private static void Apply(Edit edit, EditorAction action)
@@ -427,7 +427,7 @@ public sealed class TextEditingModel533Tests
         if (action.Kind is ActionKind.Type or ActionKind.Enter or ActionKind.Backspace)
         {
             byte key = action.Kind == ActionKind.Enter ? (byte)13 : action.Kind == ActionKind.Backspace ? (byte)8 : Cp1252.Byte(action.Text[0]);
-            edit.CheckKeyPress(ref key);
+            _ = edit.CheckKeyPress(key);
             return;
         }
 
@@ -451,7 +451,7 @@ public sealed class TextEditingModel533Tests
             ActionKind.Down => 40,
             _ => 0,
         };
-        edit.CheckKeyDown(ref keyDown, shift: action.Kind == ActionKind.Paste ? ShiftStates.Control : ShiftStates.None);
+        _ = edit.CheckKeyDown(keyDown, shift: action.Kind == ActionKind.Paste ? ShiftStates.Control : ShiftStates.None);
     }
 
     private static void AssertMemoState(Memo memo, TextModel model, int scenario, int step, ActionKind kind)

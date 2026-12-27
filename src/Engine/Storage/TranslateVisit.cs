@@ -11,7 +11,8 @@ namespace Aow.Engine.Storage;
 // clears nothing.
 public class TranslateVisit(GameEngine engine) : IDisposable
 {
-    public delegate void TranslateErrorHandler(string message, ref bool handled);
+    // Answers true to go on after the failure.
+    public delegate bool TranslateErrorHandler(string message);
 
     private TranslateErrorHandler? _onError;
 
@@ -38,7 +39,7 @@ public class TranslateVisit(GameEngine engine) : IDisposable
             if (_onError is not null)
             {
                 int classId = objectValue.EngineClass.ClassId;
-                _onError($"Error reading object (cid:{classId.ToString(CultureInfo.InvariantCulture)})", handled: ref canContinue);
+                canContinue = _onError($"Error reading object (cid:{classId.ToString(CultureInfo.InvariantCulture)})");
             }
 
             if (!canContinue)

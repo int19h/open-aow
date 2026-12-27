@@ -87,7 +87,7 @@ public class WarpParty : Spell
         MovePointTable table = armyHexSprite.Army.CreateMovePointTable(255);
         int hexY = armyHexSprite.HexY;
         int hexX = armyHexSprite.HexX;
-        HexNumberWalkData.InitializeHexNumberWalk(out HexNumberWalkData walk, hexX, hexY, radius: 10);
+        HexNumberWalkData walk = new(hexX, hexY, radius: 10);
         StrategicMap strategicMap = GetEngine().StrategicMap;
         MapLevel level = strategicMap.MapContainer.MapLevels[armyHexSprite.HexLevel];
         MapField field;
@@ -102,7 +102,7 @@ public class WarpParty : Spell
                 }
             }
 
-            HexNumberWalkData.WalkToNextHexNumber(ref walk);
+            walk.Advance();
         }
 
         for (int mapLevel = 0, last = strategicMap.MapContainer.LevelCount - 1; mapLevel <= last; mapLevel++)
@@ -112,7 +112,7 @@ public class WarpParty : Spell
                 level = strategicMap.MapContainer.MapLevels[mapLevel];
                 int armyHexY = armyHexSprite.HexY;
                 int armyHexX = armyHexSprite.HexX;
-                HexNumberWalkData.InitializeHexNumberWalk(out walk, armyHexX, armyHexY, radius: 0);
+                walk = new(armyHexX, armyHexY, radius: 0);
                 while (walk.Radius < 10)
                 {
                     if (walk.X >= 0 && walk.Y >= 0 && walk.X < level.Width && walk.Y < level.Height)
@@ -124,7 +124,7 @@ public class WarpParty : Spell
                         }
                     }
 
-                    HexNumberWalkData.WalkToNextHexNumber(ref walk);
+                    walk.Advance();
                 }
             }
         }

@@ -27,7 +27,7 @@ public class BloodShrine(CustomNode? owner) : Structure(owner)
     // BloodShrine.pas:68
     public void ShowBlessingAnimation(Animation animation, int pixelXSurface, int pixelYSurface, in LockedSurface lockedSurface)
     {
-        HexGeometry.HexToPixel(StoredHexX, StoredHexY, out int pixelX, out int pixelY);
+        (int pixelX, int pixelY) = HexGeometry.HexToPixel(StoredHexX, StoredHexY);
         pixelX -= pixelXSurface;
         pixelY -= pixelYSurface;
         // The image file of the shrine holds sequences.

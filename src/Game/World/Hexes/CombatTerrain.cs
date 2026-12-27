@@ -211,7 +211,7 @@ public class CombatTerrain(CustomNode? owner) : TerrainMapObject(owner), ICombat
     // CombatTerrain.pas:138
     public void ShowShadow(int pixelXSurface, int pixelYSurface, in LockedSurface lockedSurface)
     {
-        HexGeometry.HexToPixel(StoredHexX, StoredHexY, out int x, out int y);
+        (int x, int y) = HexGeometry.HexToPixel(StoredHexX, StoredHexY);
         int difference = TacticalArithmetic.Subtract(x, right: pixelXSurface, procedure: "TCombatTerrain.ShowShadow");
         pixelXSurface = difference;
         int difference2 = TacticalArithmetic.Subtract(y, right: pixelYSurface, procedure: "TCombatTerrain.ShowShadow");

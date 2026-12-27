@@ -58,7 +58,7 @@ public class GuardAreaAIGroupControl(CustomNode? owner) : AIGroupControl(owner)
     }
 
     // IndependentAG.pas:176
-    public override void TargetFoundEvent(AIGroupTargetFinder sender, AIGroupControlTarget target, ref bool searchDone)
+    public override void TargetFoundEvent(AIGroupTargetFinder sender, AIGroupControlTarget target)
     {
         SetupCP(target);
         // { Original also accepts crDefeat when the subsequent efficiency tests pass. }
@@ -69,7 +69,7 @@ public class GuardAreaAIGroupControl(CustomNode? owner) : AIGroupControl(owner)
             {
                 int efficiency = CombatPredictor.GetEfficiency();
                 target.Data = target.Data with { Priority = efficiency + ((target.Data.Priority * 100) - (target.MovePoints * 5)) };
-                base.TargetFoundEvent(sender, target, ref searchDone);
+                base.TargetFoundEvent(sender, target);
             }
         }
     }

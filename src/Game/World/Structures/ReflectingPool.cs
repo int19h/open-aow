@@ -103,15 +103,13 @@ public partial class ReflectingPool(CustomNode? owner) : PlayerStructure(owner)
 
             if (range != UnfogRange)
             {
-                int x = default;
-                int y = default;
                 if (UnfogRange != 0)
                 {
                     for (int hexNumber = 0, last = base.Resource.TerrainList.Count - 1; hexNumber <= last; hexNumber++)
                     {
                         if (base.Resource.TerrainList.GetTerrain(hexNumber).Value is not null)
                         {
-                            HexGeometry.CenterHexNumberToHex(StoredHexX, StoredHexY, hexNumber: hexNumber, ref x, ref y);
+                            (int x, int y) = HexGeometry.CenterHexNumberToHex(StoredHexX, StoredHexY, hexNumber: hexNumber);
                             _ = GetEngine().StrategicMap.FogArea(x, y, Owner.HexLevel, range: UnfogRange);
                         }
                     }
@@ -124,7 +122,7 @@ public partial class ReflectingPool(CustomNode? owner) : PlayerStructure(owner)
                     {
                         if (base.Resource.TerrainList.GetTerrain(hexNumber).Value is not null)
                         {
-                            HexGeometry.CenterHexNumberToHex(StoredHexX, StoredHexY, hexNumber: hexNumber, ref x, ref y);
+                            (int x, int y) = HexGeometry.CenterHexNumberToHex(StoredHexX, StoredHexY, hexNumber: hexNumber);
                             _ = GetEngine().StrategicMap.UnFogArea(x, y, Owner.HexLevel, range: UnfogRange);
                         }
                     }
@@ -138,8 +136,6 @@ public partial class ReflectingPool(CustomNode? owner) : PlayerStructure(owner)
     {
         if (Status.Contains(MapObjectStatuses.PlacedOnMap))
         {
-            int x = default;
-            int y = default;
             for (int playerNumber = 1, last = GetEngine().StrategicMap.Players.Count - 1; playerNumber <= last; playerNumber++)
             {
                 if (PoolVisionPlayer(PlayerId.FromOriginal((sbyte)playerNumber)))
@@ -148,7 +144,7 @@ public partial class ReflectingPool(CustomNode? owner) : PlayerStructure(owner)
                     {
                         if (base.Resource.TerrainList.GetTerrain(hexNumber).Value is not null)
                         {
-                            HexGeometry.CenterHexNumberToHex(StoredHexX, StoredHexY, hexNumber: hexNumber, ref x, ref y);
+                            (int x, int y) = HexGeometry.CenterHexNumberToHex(StoredHexX, StoredHexY, hexNumber: hexNumber);
                             int visibilityRange = VisibilityRange();
                             _ = GetEngine().StrategicMap.ExploreArea(x, y, Owner.HexLevel, player: PlayerId.FromOriginal((sbyte)playerNumber), range: visibilityRange);
                         }

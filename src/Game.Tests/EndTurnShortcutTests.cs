@@ -188,18 +188,7 @@ public sealed class EndTurnShortcutTests
             Window.MainWindow = new Window(null);
             Window.MainWindow.SetVisibleWithoutUpdate(true);
             Window mainWindow = Window.MainWindow;
-            mainWindow.KeyPressed += (_, e) =>
-            {
-                ushort key = e.Key;
-                try
-                {
-                    Window.MapWindowKeyDown(mainWindow, ref key, e.Shift);
-                }
-                finally
-                {
-                    e.Key = key;
-                }
-            };
+            mainWindow.KeyPressed += (_, e) => Window.MapWindowKeyDown(mainWindow, e.Key, e.Shift);
             Window.MapViewer = new HexSpriteMapViewer(null);
             TaskBar bar = UI.Add(new TaskBar(UI));
             Button = new TurnButton(null)
@@ -214,7 +203,7 @@ public sealed class EndTurnShortcutTests
 
         private TaskBar Bar => UI.TaskBar;
 
-        public void Press(ushort key) => Window.MainWindow.CheckKeyDown(ref key, shift: ShiftStates.Control);
+        public void Press(ushort key) => _ = Window.MainWindow.CheckKeyDown(key, shift: ShiftStates.Control);
 
         public void Release(int key) => Window.ReleaseEndTurnKey(key);
 

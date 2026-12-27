@@ -386,13 +386,15 @@ public sealed class BattleAI(EngineObject creator) : IDisposable
     // The tactical AI passes the wall as Ignore. The original casts that object to TTacticalCombatUnit
     // without a check and compares the reference with the sprite's unit. Ignore is a combat object so the
     // wall reaches the same comparison.
-    public int MakeTerrainPath(CombatMoveControlSettings moveControlSettings, MovePath path, ref int terrainValue, TacticalBattleUnit unit, CombatObject? ignore, bool freeStrikes, bool findWalls, int cost)
+    // Sets the cost of each step of the path and returns the cost of the whole path, -1 for no path, with the value
+    // of the terrain and of the free strikes on the way.
+    public (int PathCost, int TerrainValue) MakeTerrainPath(CombatMoveControlSettings moveControlSettings, MovePath path, TacticalBattleUnit unit, CombatObject? ignore, bool freeStrikes, bool findWalls, int cost)
     {
         int result = path.Count < 2 ? -1 : 0;
+        int terrainValue = 0;
 
         try
         {
-            terrainValue = 0;
             if (result != -1)
             {
                 int x = default;
@@ -407,7 +409,7 @@ public sealed class BattleAI(EngineObject creator) : IDisposable
                         j = 1;
                         for (; j <= 6; j += 1)
                         {
-                            HexGeometry.CenterHexNumberToHex(path.List[i].Location.X, path.List[i].Location.Y, hexNumber: j, ref x, ref y);
+                            (x, y) = HexGeometry.CenterHexNumberToHex(path.List[i].Location.X, path.List[i].Location.Y, hexNumber: j);
                             hexSprite = combatMap.MapContainer.MapLevels[0].Field[x, y].FindOwnedChild<TacticalBattleUnitHexSprite>(TacticalBattleUnitHexSprite.ClassId);
                             if (hexSprite is not null && hexSprite.Unit != ignore && hexSprite.Unit.Side != unit.Side && CombatObject.MeleeDamageTypes(hexSprite.Unit) != DamageTypes.None && !hexSprite.Unit.GetLocked() && hexSprite.Unit.GetAbilityEnabled(AbilityId.Flying) == unit.GetAbilityEnabled(AbilityId.Flying))
                             {
@@ -513,7 +515,7 @@ public sealed class BattleAI(EngineObject creator) : IDisposable
             TacticalArithmetic.HandleMessageOnlyCatch(exception, dialogText: () => "Error during Eval Movepath", caption: () => NullTerminatedText($"Error - TCAI {unit.Troop.GetName()}"));
         }
 
-        return result;
+        return (result, terrainValue);
     }
 
     // AoWTC.pas:952. AoWTCPCK.dpl 0x00414418 calls @IntOver after each imul, so a product
@@ -599,7 +601,8 @@ public sealed class BattleAI(EngineObject creator) : IDisposable
     }
 
     // AoWTC.pas:980
-    public void EvalAll(ref int moveValue, List<TacticalBattleUnit> units, CombatObject ignore, SpellId? spell, TacticalBattleUnit unit)
+    // This evaluation and the ones below take the value of the move so far and return it with their part.
+    public int EvalAll(int moveValue, List<TacticalBattleUnit> units, CombatObject ignore, SpellId? spell, TacticalBattleUnit unit)
     {
         for (int i = 0, last = units.Count - 1; i <= last; i++)
         {
@@ -645,10 +648,12 @@ public sealed class BattleAI(EngineObject creator) : IDisposable
                 }
             }
         }
+
+        return moveValue;
     }
 
     // AoWTC.pas:1007
-    public void EvalHex(CombatObject? ignore, AbilityId ability, SpellId? spell, int x, int y, ref int moveValue, bool hitWalls, bool friendly, TacticalBattleUnit unit, object? ignoreWall)
+    public int EvalHex(CombatObject? ignore, AbilityId ability, SpellId? spell, int x, int y, int moveValue, bool hitWalls, bool friendly, TacticalBattleUnit unit, object? ignoreWall)
     {
         AbilityDamageValues damageValue = default;
         TacticalBattleUnitHexSprite? hexSprite = Creator.GetEngine().CombatMap.MapContainer.MapLevels[0].Field[x, y].FindOwnedChild<TacticalBattleUnitHexSprite>(TacticalBattleUnitHexSprite.ClassId);
@@ -755,21 +760,23 @@ public sealed class BattleAI(EngineObject creator) : IDisposable
                 }
             }
         }
+
+        return moveValue;
     }
 
     // AoWTC.pas:1072
-    public void EvalArea(ref int moveValue, CombatObject ignore, AbilityId ability, SpellId? spell, int x, int y, bool hitWalls, bool includeCenter, bool friendly, TacticalBattleUnit unit, object? ignoreWall)
+    public int EvalArea(int moveValue, CombatObject ignore, AbilityId ability, SpellId? spell, int x, int y, bool hitWalls, bool includeCenter, bool friendly, TacticalBattleUnit unit, object? ignoreWall)
     {
-        int hexX = default;
-        int hexY = default;
         for (int hexNumber = 0; hexNumber <= 6; hexNumber++)
         {
-            HexGeometry.CenterHexNumberToHex(x, y, hexNumber: hexNumber, ref hexX, ref hexY);
+            (int hexX, int hexY) = HexGeometry.CenterHexNumberToHex(x, y, hexNumber: hexNumber);
             if (includeCenter || unit.UnitHexSprite.HexX != hexX || unit.UnitHexSprite.HexY != hexY)
             {
-                EvalHex(ignore, ability, spell, hexX, hexY, ref moveValue, hitWalls, friendly, unit: unit, ignoreWall);
+                moveValue = EvalHex(ignore, ability, spell, hexX, hexY, moveValue, hitWalls, friendly, unit: unit, ignoreWall);
             }
         }
+
+        return moveValue;
     }
 
     // AoWTC.pas:1084. AoWTCPCK.dpl 0x00414da8. Each checked operation is the arithmetic
@@ -783,7 +790,8 @@ public sealed class BattleAI(EngineObject creator) : IDisposable
     // Value try: imul 0x0041505c, jno 0x0041505f, call 0x00415061.
     // Value handler: imul 0x0041508f, jno 0x00415092, call 0x00415094.
     // The divides by 100 are plain idiv.
-    public int EvalPath(ref int moveValue, CombatObject ignore, AbilityId ability, SpellId? spell, int sourceX, int sourceY, int targetX, int targetY, bool hitWalls, TacticalBattleUnit unit, object? ignoreWall)
+    // PathValue is what the obstacles on the path take away from the value of the move.
+    public (int PathValue, int MoveValue) EvalPath(int moveValue, CombatObject ignore, AbilityId ability, SpellId? spell, int sourceX, int sourceY, int targetX, int targetY, bool hitWalls, TacticalBattleUnit unit, object? ignoreWall)
     {
         BattleEffectType effect = ability == AbilityId.SpellCasting ? TacticalTables.SpellTypes[SpellIdExtensions.ToOriginal(spell)] : TacticalTables.AbilityTypes[ability.Value];
         switch (effect)
@@ -816,9 +824,8 @@ public sealed class BattleAI(EngineObject creator) : IDisposable
                         RangedObstacle obstacleForY = obstacles[i]!;
                         Point3D? pointForY = path[obstacleForY.PathIndex];
                         RangedObstacle obstacleForX = obstacles[i]!;
-                        HexGeometry.PixelToHex(path[obstacleForX.PathIndex].X, vertical: pointForY.Y, out int x, out int y);
-                        int hexValue = 0;
-                        EvalHex(ignore, ability, spell, x, y, moveValue: ref hexValue, hitWalls, friendly: true, unit, ignoreWall);
+                        (int x, int y) = HexGeometry.PixelToHex(path[obstacleForX.PathIndex].X, vertical: pointForY.Y);
+                        int hexValue = EvalHex(ignore, ability, spell, x, y, moveValue: 0, hitWalls, friendly: true, unit, ignoreWall);
                         try
                         {
                             RangedObstacle chanceObstacle = obstacles[i]!;
@@ -855,7 +862,7 @@ public sealed class BattleAI(EngineObject creator) : IDisposable
                         (obstacles[i] as IDisposable)?.Dispose();
                     }
                 }
-                return TacticalArithmetic.Subtract(originalValue, right: moveValue, procedure: "TCAI.EvalPath");
+                return (TacticalArithmetic.Subtract(originalValue, right: moveValue, procedure: "TCAI.EvalPath"), moveValue);
             case BattleEffectType.None:
             case BattleEffectType.Touch:
             case BattleEffectType.Effect:
@@ -900,43 +907,40 @@ public sealed class BattleAI(EngineObject creator) : IDisposable
             case BattleEffectType.SacFire:
             case BattleEffectType.BreathDam:
             default:
-                return 0;
+                return (0, moveValue);
         }
     }
 
     // AoWTC.pas:1130. A failed aim returns 0 before the path score. The original indexed the
     // direction table and faulted, so no compared result depends on that score.
-    public int EvalBreath(ref int moveValue, CombatObject ignore, AbilityId ability, SpellId? spell, int sourceX, int sourceY, int targetX, int targetY, TacticalBattleUnit unit)
+    public (int PathValue, int MoveValue) EvalBreath(int moveValue, CombatObject ignore, AbilityId ability, SpellId? spell, int sourceX, int sourceY, int targetX, int targetY, TacticalBattleUnit unit)
     {
         int hexNumber = HexGeometry.DeltaHexToHexNumber(sourceX, sourceY, targetX, targetY);
         if (TacticalTables.BreathAim(hexNumber) is not int aim)
         {
-            return 0;
+            return (0, moveValue);
         }
 
-        int x = default;
-        int y = default;
         int hexX = unit.UnitHexSprite.HexX;
         int hexY = unit.UnitHexSprite.HexY;
-        int result = EvalPath(ref moveValue, ignore, ability, spell, hexX, hexY, targetX, targetY, hitWalls: false, unit, ignoreWall: null);
+        (int result, moveValue) = EvalPath(moveValue, ignore, ability, spell, hexX, hexY, targetX, targetY, hitWalls: false, unit, ignoreWall: null);
 
         for (int i = 0; i <= 11; i++)
         {
-            int hexValue = 0;
-            HexGeometry.CenterHexNumberToHex(sourceX, sourceY, hexNumber: TacticalTables.BreathHexNumber[(aim * 12) + i - 12], ref x, ref y);
-            EvalHex(ignore, ability, spell, x, y, moveValue: ref hexValue, hitWalls: true, friendly: true, unit, ignoreWall: null);
+            (int x, int y) = HexGeometry.CenterHexNumberToHex(sourceX, sourceY, hexNumber: TacticalTables.BreathHexNumber[(aim * 12) + i - 12]);
+            int hexValue = EvalHex(ignore, ability, spell, x, y, moveValue: 0, hitWalls: true, friendly: true, unit, ignoreWall: null);
             if (hexValue != 0)
             {
                 int unitHexXForPath = unit.UnitHexSprite.HexX;
                 int unitHexYForPath = unit.UnitHexSprite.HexY;
-                _ = EvalPath(ref hexValue, ignore, ability, spell, unitHexXForPath, unitHexYForPath, x, y, hitWalls: false, unit, ignoreWall: null);
+                (_, hexValue) = EvalPath(hexValue, ignore, ability, spell, unitHexXForPath, unitHexYForPath, x, y, hitWalls: false, unit, ignoreWall: null);
             }
 
             TacticalArithmetic.AddTo(ref moveValue, amount: hexValue, procedure: "TCAI.EvalBreath");
             TacticalArithmetic.SubtractFrom(ref result, amount: hexValue, procedure: "TCAI.EvalBreath");
         }
 
-        return result;
+        return (result, moveValue);
     }
 
     // AoWTC.pas:1149
@@ -956,7 +960,7 @@ public sealed class BattleAI(EngineObject creator) : IDisposable
         if (unit.MovePoints > 0)
         {
             Creator.GetEngine().CombatMap.MoveControl.CalculatePath(settings, path: basePath, targetX.TruncateToSByte(), targetY.TruncateToSByte(), L: 0);
-            pathCost = MakeTerrainPath(settings, path: basePath, terrainValue: ref terrainValue, unit, ignore: target, freeStrikes: true, findWalls: target is TacticalBattleUnit && _side == CombatSideIndex.Attacker, cost: 1);
+            (pathCost, terrainValue) = MakeTerrainPath(settings, path: basePath, unit, ignore: target, freeStrikes: true, findWalls: target is TacticalBattleUnit && _side == CombatSideIndex.Attacker, cost: 1);
             i = 0;
             int last = basePath.Count - 1;
             for (; i <= last; i += 1)
@@ -1185,23 +1189,23 @@ public sealed class BattleAI(EngineObject creator) : IDisposable
                                                             case SpellId.Values.Fireball:
                                                                 int unitHexXForPath = unit.UnitHexSprite.HexX;
                                                                 int unitHexYForPath = unit.UnitHexSprite.HexY;
-                                                                pathValue = EvalPath(ref value, ignore: target, ability, spell, unitHexXForPath, unitHexYForPath, targetX, targetY, hitWalls: true, unit: unit, ignoreWall: wall);
-                                                                EvalArea(ref value, ignore: target, ability, spell, targetX, targetY, hitWalls: true, includeCenter: true, friendly: true, unit, ignoreWall: wall);
+                                                                (pathValue, value) = EvalPath(value, ignore: target, ability, spell, unitHexXForPath, unitHexYForPath, targetX, targetY, hitWalls: true, unit: unit, ignoreWall: wall);
+                                                                value = EvalArea(value, ignore: target, ability, spell, targetX, targetY, hitWalls: true, includeCenter: true, friendly: true, unit, ignoreWall: wall);
                                                                 bestIndex = targetX;
                                                                 bestValue = targetY;
                                                                 {
                                                                     i = 1;
                                                                     for (; i <= 6; i += 1)
                                                                     {
-                                                                        HexGeometry.CenterHexNumberToHex(targetX, targetY, hexNumber: i, ref hexX, ref hexY);
+                                                                        (hexX, hexY) = HexGeometry.CenterHexNumberToHex(targetX, targetY, hexNumber: i);
                                                                         int hexY2 = unit.UnitHexSprite.HexY;
                                                                         if (HexGeometry.DeltaHexToRadius(unit.UnitHexSprite.HexX, hexY2, hexX, hexY) <= range)
                                                                         {
                                                                             d = cost;
                                                                             int unitHexXForRing = unit.UnitHexSprite.HexX;
                                                                             int hexY3 = unit.UnitHexSprite.HexY;
-                                                                            v = EvalPath(ref d, ignore: target, ability, spell, unitHexXForRing, hexY3, hexX, hexY, hitWalls: true, unit: unit, ignoreWall: wall);
-                                                                            EvalArea(ref d, ignore: target, ability, spell, hexX, hexY, hitWalls: true, includeCenter: true, friendly: true, unit, ignoreWall: wall);
+                                                                            (v, d) = EvalPath(d, ignore: target, ability, spell, unitHexXForRing, hexY3, hexX, hexY, hitWalls: true, unit: unit, ignoreWall: wall);
+                                                                            d = EvalArea(d, ignore: target, ability, spell, hexX, hexY, hitWalls: true, includeCenter: true, friendly: true, unit, ignoreWall: wall);
                                                                             if (d > value)
                                                                             {
                                                                                 value = d;
@@ -1224,20 +1228,20 @@ public sealed class BattleAI(EngineObject creator) : IDisposable
                                                                     for (; i <= 36; i += 1)
                                                                     {
                                                                         int hexY2 = unit.UnitHexSprite.HexY;
-                                                                        HexGeometry.CenterHexNumberToHex(unit.UnitHexSprite.HexX, hexY2, hexNumber: i, ref hexX, ref hexY);
-                                                                        EvalHex(null, ability, spell, hexX, hexY, moveValue: ref value, hitWalls: true, friendly: true, unit: unit, ignoreWall: wall);
+                                                                        (hexX, hexY) = HexGeometry.CenterHexNumberToHex(unit.UnitHexSprite.HexX, hexY2, hexNumber: i);
+                                                                        value = EvalHex(null, ability, spell, hexX, hexY, moveValue: value, hitWalls: true, friendly: true, unit: unit, ignoreWall: wall);
                                                                     }
                                                                 }
 
                                                                 break;
                                                             case SpellId.Values.SacrificialFlame:
-                                                                EvalHex(target, ability, spell, unit.UnitHexSprite.HexX, unit.UnitHexSprite.HexY, moveValue: ref value, hitWalls: true, friendly: true, unit: unit, ignoreWall: wall);
+                                                                value = EvalHex(target, ability, spell, unit.UnitHexSprite.HexX, unit.UnitHexSprite.HexY, moveValue: value, hitWalls: true, friendly: true, unit: unit, ignoreWall: wall);
                                                                 {
                                                                     i = 0;
                                                                     for (; i <= 18; i += 1)
                                                                     {
-                                                                        HexGeometry.CenterHexNumberToHex(targetX, targetY, hexNumber: i, ref hexX, ref hexY);
-                                                                        EvalHex(target, ability, spell, hexX, hexY, moveValue: ref value, hitWalls: true, friendly: true, unit: unit, ignoreWall: wall);
+                                                                        (hexX, hexY) = HexGeometry.CenterHexNumberToHex(targetX, targetY, hexNumber: i);
+                                                                        value = EvalHex(target, ability, spell, hexX, hexY, moveValue: value, hitWalls: true, friendly: true, unit: unit, ignoreWall: wall);
                                                                     }
                                                                 }
 
@@ -1247,17 +1251,17 @@ public sealed class BattleAI(EngineObject creator) : IDisposable
                                                                     i = 1;
                                                                     for (; i <= 18; i += 1)
                                                                     {
-                                                                        HexGeometry.CenterHexNumberToHex(targetX, targetY, hexNumber: i, ref hexX, ref hexY);
+                                                                        (hexX, hexY) = HexGeometry.CenterHexNumberToHex(targetX, targetY, hexNumber: i);
                                                                         int hexY2 = unit.UnitHexSprite.HexY;
                                                                         if (HexGeometry.DeltaHexToRadius(unit.UnitHexSprite.HexX, hexY2, hexX, hexY) <= range)
                                                                         {
                                                                             d = cost;
-                                                                            EvalHex(target, ability, spell, unit.UnitHexSprite.HexX, unit.UnitHexSprite.HexY, moveValue: ref d, hitWalls: true, friendly: true, unit: unit, ignoreWall: wall);
+                                                                            d = EvalHex(target, ability, spell, unit.UnitHexSprite.HexX, unit.UnitHexSprite.HexY, moveValue: d, hitWalls: true, friendly: true, unit: unit, ignoreWall: wall);
                                                                             v = 0;
                                                                             for (; v <= 18; v += 1)
                                                                             {
-                                                                                HexGeometry.CenterHexNumberToHex(hexX, hexY, hexNumber: v, ref x, ref y);
-                                                                                EvalHex(target, ability, spell, x, y, moveValue: ref d, hitWalls: true, friendly: true, unit: unit, ignoreWall: wall);
+                                                                                (x, y) = HexGeometry.CenterHexNumberToHex(hexX, hexY, hexNumber: v);
+                                                                                d = EvalHex(target, ability, spell, x, y, moveValue: d, hitWalls: true, friendly: true, unit: unit, ignoreWall: wall);
                                                                             }
 
                                                                             if (d > value)
@@ -1280,22 +1284,22 @@ public sealed class BattleAI(EngineObject creator) : IDisposable
                                                             case SpellId.Values.FlamingArrow:
                                                                 int hexX2 = unit.UnitHexSprite.HexX;
                                                                 int hexY4 = unit.UnitHexSprite.HexY;
-                                                                pathValue = EvalPath(ref value, ignore: target, ability, spell, hexX2, hexY4, targetX, targetY, hitWalls: false, unit: unit, ignoreWall: wall);
+                                                                (pathValue, value) = EvalPath(value, ignore: target, ability, spell, hexX2, hexY4, targetX, targetY, hitWalls: false, unit: unit, ignoreWall: wall);
                                                                 break;
                                                             case SpellId.Values.GreatHail:
-                                                                EvalArea(ref value, ignore: target, ability, spell, targetX, targetY, hitWalls: true, includeCenter: true, friendly: true, unit, ignoreWall: wall);
+                                                                value = EvalArea(value, ignore: target, ability, spell, targetX, targetY, hitWalls: true, includeCenter: true, friendly: true, unit, ignoreWall: wall);
                                                                 bestIndex = targetX;
                                                                 bestValue = targetY;
                                                                 {
                                                                     i = 1;
                                                                     for (; i <= 6; i += 1)
                                                                     {
-                                                                        HexGeometry.CenterHexNumberToHex(targetX, targetY, hexNumber: i, ref hexX, ref hexY);
+                                                                        (hexX, hexY) = HexGeometry.CenterHexNumberToHex(targetX, targetY, hexNumber: i);
                                                                         int hexY2 = unit.UnitHexSprite.HexY;
                                                                         if (HexGeometry.DeltaHexToRadius(unit.UnitHexSprite.HexX, hexY2, hexX, hexY) <= range)
                                                                         {
                                                                             d = cost;
-                                                                            EvalArea(ref d, ignore: target, ability, spell, hexX, hexY, hitWalls: true, includeCenter: true, friendly: true, unit, ignoreWall: wall);
+                                                                            d = EvalArea(d, ignore: target, ability, spell, hexX, hexY, hitWalls: true, includeCenter: true, friendly: true, unit, ignoreWall: wall);
                                                                             if (d > value)
                                                                             {
                                                                                 value = d;
@@ -1311,19 +1315,19 @@ public sealed class BattleAI(EngineObject creator) : IDisposable
                                                                 break;
                                                             case SpellId.Values.DiseaseCloud:
                                                             case SpellId.Values.FrostBeam:
-                                                                EvalArea(ref value, ignore: target, ability, spell, targetX, targetY, hitWalls: false, includeCenter: true, friendly: true, unit, ignoreWall: wall);
+                                                                value = EvalArea(value, ignore: target, ability, spell, targetX, targetY, hitWalls: false, includeCenter: true, friendly: true, unit, ignoreWall: wall);
                                                                 bestIndex = targetX;
                                                                 bestValue = targetY;
                                                                 {
                                                                     i = 1;
                                                                     for (; i <= 6; i += 1)
                                                                     {
-                                                                        HexGeometry.CenterHexNumberToHex(targetX, targetY, hexNumber: i, ref hexX, ref hexY);
+                                                                        (hexX, hexY) = HexGeometry.CenterHexNumberToHex(targetX, targetY, hexNumber: i);
                                                                         int hexY2 = unit.UnitHexSprite.HexY;
                                                                         if (HexGeometry.DeltaHexToRadius(unit.UnitHexSprite.HexX, hexY2, hexX, hexY) <= range)
                                                                         {
                                                                             d = cost;
-                                                                            EvalArea(ref d, ignore: target, ability, spell, hexX, hexY, hitWalls: false, includeCenter: true, friendly: true, unit, ignoreWall: wall);
+                                                                            d = EvalArea(d, ignore: target, ability, spell, hexX, hexY, hitWalls: false, includeCenter: true, friendly: true, unit, ignoreWall: wall);
                                                                             if (d > value)
                                                                             {
                                                                                 value = d;
@@ -1338,19 +1342,19 @@ public sealed class BattleAI(EngineObject creator) : IDisposable
                                                                 targetY = bestValue;
                                                                 break;
                                                             case SpellId.Values.MindDecay:
-                                                                EvalArea(ref value, ignore: target, ability, spell, targetX, targetY, hitWalls: false, includeCenter: false, friendly: false, unit, ignoreWall: wall);
+                                                                value = EvalArea(value, ignore: target, ability, spell, targetX, targetY, hitWalls: false, includeCenter: false, friendly: false, unit, ignoreWall: wall);
                                                                 bestIndex = targetX;
                                                                 bestValue = targetY;
                                                                 {
                                                                     i = 1;
                                                                     for (; i <= 6; i += 1)
                                                                     {
-                                                                        HexGeometry.CenterHexNumberToHex(targetX, targetY, hexNumber: i, ref hexX, ref hexY);
+                                                                        (hexX, hexY) = HexGeometry.CenterHexNumberToHex(targetX, targetY, hexNumber: i);
                                                                         int hexY2 = unit.UnitHexSprite.HexY;
                                                                         if (HexGeometry.DeltaHexToRadius(unit.UnitHexSprite.HexX, hexY2, hexX, hexY) <= range)
                                                                         {
                                                                             d = cost;
-                                                                            EvalArea(ref d, ignore: target, ability, spell, hexX, hexY, hitWalls: false, includeCenter: false, friendly: false, unit, ignoreWall: wall);
+                                                                            d = EvalArea(d, ignore: target, ability, spell, hexX, hexY, hitWalls: false, includeCenter: false, friendly: false, unit, ignoreWall: wall);
                                                                             if (d > value)
                                                                             {
                                                                                 value = d;
@@ -1371,28 +1375,28 @@ public sealed class BattleAI(EngineObject creator) : IDisposable
                                                                 }
                                                                 else
                                                                 {
-                                                                    EvalAll(ref value, units: _enemies, ignore: target, spell, unit: unit);
-                                                                    EvalAll(ref value, units: _allies, ignore: target, spell, unit: unit);
-                                                                    EvalAll(ref value, units: _units, ignore: target, spell, unit: unit);
+                                                                    value = EvalAll(value, units: _enemies, ignore: target, spell, unit: unit);
+                                                                    value = EvalAll(value, units: _allies, ignore: target, spell, unit: unit);
+                                                                    value = EvalAll(value, units: _units, ignore: target, spell, unit: unit);
                                                                 }
 
                                                                 break;
                                                             case SpellId.Values.SacredWrath:
-                                                                EvalAll(ref value, units: _enemies, ignore: target, spell, unit: unit);
-                                                                EvalAll(ref value, units: _allies, ignore: target, spell, unit: unit);
-                                                                EvalAll(ref value, units: _units, ignore: target, spell, unit: unit);
+                                                                value = EvalAll(value, units: _enemies, ignore: target, spell, unit: unit);
+                                                                value = EvalAll(value, units: _allies, ignore: target, spell, unit: unit);
+                                                                value = EvalAll(value, units: _units, ignore: target, spell, unit: unit);
                                                                 break;
                                                             case SpellId.Values.HighPrayer:
-                                                                EvalAll(ref value, units: _units, ignore: target, spell, unit: unit);
+                                                                value = EvalAll(value, units: _units, ignore: target, spell, unit: unit);
                                                                 break;
                                                             case SpellId.Values.Terror:
-                                                                EvalAll(ref value, units: _enemies, ignore: target, spell, unit: unit);
+                                                                value = EvalAll(value, units: _enemies, ignore: target, spell, unit: unit);
                                                                 break;
                                                             case SpellId.Values.ColdBreath:
                                                             case SpellId.Values.FireBreath:
                                                                 int hexX3 = unit.UnitHexSprite.HexX;
                                                                 int hexY5 = unit.UnitHexSprite.HexY;
-                                                                pathValue = EvalBreath(ref value, ignore: target, ability, spell, hexX3, hexY5, targetX, targetY, unit: unit);
+                                                                (pathValue, value) = EvalBreath(value, ignore: target, ability, spell, hexX3, hexY5, targetX, targetY, unit: unit);
                                                                 break;
                                                             default:
                                                                 break;
@@ -1434,7 +1438,7 @@ public sealed class BattleAI(EngineObject creator) : IDisposable
                                                                 {
                                                                     PathStep shotStepForX = movePath[i];
                                                                     PathStep shotStepForY = movePath[i];
-                                                                    v = EvalPath(ref cost, ignore: target, ability, spell, shotStepForX.Location.X, shotStepForY.Location.Y, targetX, targetY, hitWalls: spell == SpellId.Fireball, unit: unit, ignoreWall: wall);
+                                                                    (v, _) = EvalPath(cost, ignore: target, ability, spell, shotStepForX.Location.X, shotStepForY.Location.Y, targetX, targetY, hitWalls: spell == SpellId.Fireball, unit: unit, ignoreWall: wall);
                                                                     cost = d;
                                                                     if (v < pathValue)
                                                                     {
@@ -1459,8 +1463,7 @@ public sealed class BattleAI(EngineObject creator) : IDisposable
                                                                 _ = detourPath.Add(movePath[i]);
                                                             }
 
-                                                            terrainValue = 0;
-                                                            pathCost = MakeTerrainPath(settings, path: detourPath, terrainValue: ref terrainValue, unit, ignore: target, freeStrikes: true, findWalls: false, cost: 1);
+                                                            (pathCost, terrainValue) = MakeTerrainPath(settings, path: detourPath, unit, ignore: target, freeStrikes: true, findWalls: false, cost: 1);
                                                             TacticalArithmetic.AddTo(ref pathValue, amount: bestValue, procedure: "TCAI.CheckUnit");
                                                             pathCost = movePath.PositionToMovePoints(0);
                                                         }
@@ -1477,7 +1480,7 @@ public sealed class BattleAI(EngineObject creator) : IDisposable
                                                             cost = 1_000;
                                                             PathStep shotStepForX = movePath[i];
                                                             PathStep shotStepForY = movePath[i];
-                                                            v = EvalPath(ref cost, ignore: target, ability, spell, shotStepForX.Location.X, shotStepForY.Location.Y, targetX, targetY, hitWalls: spell == SpellId.Fireball, unit: unit, ignoreWall: wall);
+                                                            (v, cost) = EvalPath(cost, ignore: target, ability, spell, shotStepForX.Location.X, shotStepForY.Location.Y, targetX, targetY, hitWalls: spell == SpellId.Fireball, unit: unit, ignoreWall: wall);
                                                             if (v == 0 && cost == 1_000)
                                                             {
                                                                 bestIndex = i;
@@ -1670,10 +1673,10 @@ public sealed class BattleAI(EngineObject creator) : IDisposable
                                                 switch (ability.Value)
                                                 {
                                                     case AbilityId.Values.SelfDestruct:
-                                                        EvalArea(ref value, ignore: target, ability, spell, movePath.List[1].Location.X, movePath.List[1].Location.Y, hitWalls: true, includeCenter: false, friendly: true, unit, ignoreWall: wall);
+                                                        value = EvalArea(value, ignore: target, ability, spell, movePath.List[1].Location.X, movePath.List[1].Location.Y, hitWalls: true, includeCenter: false, friendly: true, unit, ignoreWall: wall);
                                                         break;
                                                     case AbilityId.Values.RoundAttack:
-                                                        EvalArea(ref value, ignore: target, ability, spell, movePath.List[1].Location.X, movePath.List[1].Location.Y, hitWalls: false, includeCenter: false, friendly: true, unit, ignoreWall: wall);
+                                                        value = EvalArea(value, ignore: target, ability, spell, movePath.List[1].Location.X, movePath.List[1].Location.Y, hitWalls: false, includeCenter: false, friendly: true, unit, ignoreWall: wall);
                                                         break;
                                                     default:
                                                         break;
@@ -1827,19 +1830,19 @@ public sealed class BattleAI(EngineObject creator) : IDisposable
                                                         case >= AbilityId.Values.BlackBolts and <= AbilityId.Values.HolyBolts:
                                                             int unitHexXForPath = unit.UnitHexSprite.HexX;
                                                             int unitHexYForPath = unit.UnitHexSprite.HexY;
-                                                            pathValue = EvalPath(ref value, ignore: target, ability, spell, unitHexXForPath, unitHexYForPath, targetX, targetY, hitWalls: false, unit: unit, ignoreWall: wall);
+                                                            (pathValue, value) = EvalPath(value, ignore: target, ability, spell, unitHexXForPath, unitHexYForPath, targetX, targetY, hitWalls: false, unit: unit, ignoreWall: wall);
                                                             break;
                                                         case AbilityId.Values.HurlBoulder:
                                                         case AbilityId.Values.FireCannon:
                                                             int unitHexXForWallPath = unit.UnitHexSprite.HexX;
                                                             int hexY2 = unit.UnitHexSprite.HexY;
-                                                            pathValue = EvalPath(ref value, ignore: target, ability, spell, unitHexXForWallPath, hexY2, targetX, targetY, hitWalls: true, unit: unit, ignoreWall: wall);
+                                                            (pathValue, value) = EvalPath(value, ignore: target, ability, spell, unitHexXForWallPath, hexY2, targetX, targetY, hitWalls: true, unit: unit, ignoreWall: wall);
                                                             break;
                                                         case AbilityId.Values.FlameThrowing:
                                                         case >= AbilityId.Values.FireBreath and <= AbilityId.Values.GasBreath:
                                                             int hexX2 = unit.UnitHexSprite.HexX;
                                                             int hexY3 = unit.UnitHexSprite.HexY;
-                                                            pathValue = EvalBreath(ref value, ignore: target, ability, spell, hexX2, hexY3, targetX, targetY, unit: unit);
+                                                            (pathValue, value) = EvalBreath(value, ignore: target, ability, spell, hexX2, hexY3, targetX, targetY, unit: unit);
                                                             break;
                                                         default:
                                                             break;
@@ -1881,7 +1884,7 @@ public sealed class BattleAI(EngineObject creator) : IDisposable
                                                             {
                                                                 PathStep shotStepForX = movePath[i];
                                                                 PathStep shotStepForY = movePath[i];
-                                                                v = EvalPath(ref cost, ignore: target, ability, spell, shotStepForX.Location.X, shotStepForY.Location.Y, targetX, targetY, hitWalls: ability == AbilityId.HurlBoulder || ability == AbilityId.FireCannon, unit: unit, ignoreWall: wall);
+                                                                (v, _) = EvalPath(cost, ignore: target, ability, spell, shotStepForX.Location.X, shotStepForY.Location.Y, targetX, targetY, hitWalls: ability == AbilityId.HurlBoulder || ability == AbilityId.FireCannon, unit: unit, ignoreWall: wall);
                                                                 cost = d;
                                                                 if (v < pathValue)
                                                                 {
@@ -1906,8 +1909,7 @@ public sealed class BattleAI(EngineObject creator) : IDisposable
                                                             _ = detourPath.Add(movePath[i]);
                                                         }
 
-                                                        terrainValue = 0;
-                                                        pathCost = MakeTerrainPath(settings, path: detourPath, terrainValue: ref terrainValue, unit, ignore: target, freeStrikes: true, findWalls: false, cost: 1);
+                                                        (pathCost, terrainValue) = MakeTerrainPath(settings, path: detourPath, unit, ignore: target, freeStrikes: true, findWalls: false, cost: 1);
                                                         TacticalArithmetic.AddTo(ref pathValue, amount: bestValue, procedure: "TCAI.CheckUnit");
                                                         pathCost = movePath.PositionToMovePoints(0);
                                                     }
@@ -1924,7 +1926,7 @@ public sealed class BattleAI(EngineObject creator) : IDisposable
                                                         cost = 1_000;
                                                         PathStep shotStepForX = movePath[i];
                                                         PathStep shotStepForY = movePath[i];
-                                                        v = EvalPath(ref cost, ignore: target, ability, spell, shotStepForX.Location.X, shotStepForY.Location.Y, targetX, targetY, hitWalls: spell == SpellId.Fireball, unit: unit, ignoreWall: wall);
+                                                        (v, cost) = EvalPath(cost, ignore: target, ability, spell, shotStepForX.Location.X, shotStepForY.Location.Y, targetX, targetY, hitWalls: spell == SpellId.Fireball, unit: unit, ignoreWall: wall);
                                                         if (v == 0 && cost == 1_000)
                                                         {
                                                             bestIndex = i;
@@ -2158,7 +2160,7 @@ public sealed class BattleAI(EngineObject creator) : IDisposable
                                 while (!isVisible && j < 19)
                                 {
                                     int hexY = tacticalBattle.CombatData.GetObjects<TacticalBattleUnit>(i).UnitHexSprite.HexY;
-                                    HexGeometry.CenterHexNumberToHex(tacticalBattle.CombatData.GetObjects<TacticalBattleUnit>(i).UnitHexSprite.HexX, hexY, hexNumber: j, ref k, ref l);
+                                    (k, l) = HexGeometry.CenterHexNumberToHex(tacticalBattle.CombatData.GetObjects<TacticalBattleUnit>(i).UnitHexSprite.HexX, hexY, hexNumber: j);
                                     if (!combatMap.ExplorationEnabled || combatMap.MapContainer.GetField(k, l, 0).GetExplored(combatMap.SeatedPlayer))
                                     {
                                         isVisible = true;
@@ -2268,7 +2270,7 @@ public sealed class BattleAI(EngineObject creator) : IDisposable
                                                                     int sourceY = target.UnitHexSprite.HexY;
                                                                     int destinationX = unit.UnitHexSprite.HexX;
                                                                     int destinationY = unit.UnitHexSprite.HexY;
-                                                                    _ = EvalPath(ref value, ignore: unit, ability: AbilityId.FromInt32(l), spell: SpellId.FromOriginal(n), sourceX, sourceY, destinationX, destinationY, hitWalls: false, unit: target, ignoreWall: null);
+                                                                    (_, value) = EvalPath(value, ignore: unit, ability: AbilityId.FromInt32(l), spell: SpellId.FromOriginal(n), sourceX, sourceY, destinationX, destinationY, hitWalls: false, unit: target, ignoreWall: null);
                                                                     if (value > 0)
                                                                     {
                                                                         _ignoreWalls = true;
@@ -2308,7 +2310,7 @@ public sealed class BattleAI(EngineObject creator) : IDisposable
                                                                     int sourceY = target.UnitHexSprite.HexY;
                                                                     int destinationX = unit.UnitHexSprite.HexX;
                                                                     int destinationY = unit.UnitHexSprite.HexY;
-                                                                    _ = EvalPath(ref value, ignore: unit, ability: AbilityId.FromInt32(l), spell: null, sourceX, sourceY, destinationX, destinationY, hitWalls: false, unit: target, ignoreWall: null);
+                                                                    (_, value) = EvalPath(value, ignore: unit, ability: AbilityId.FromInt32(l), spell: null, sourceX, sourceY, destinationX, destinationY, hitWalls: false, unit: target, ignoreWall: null);
                                                                     if (value > 0)
                                                                     {
                                                                         _ignoreWalls = true;
@@ -3077,7 +3079,7 @@ public sealed class BattleAI(EngineObject creator) : IDisposable
                                                     if (settings.Path.Count > 1)
                                                     {
                                                         movePath = settings.Path;
-                                                        pathCost = MakeTerrainPath(settings, path: movePath, terrainValue: ref terrainCost, move.UnitHexSprite.Unit, ignore: null, freeStrikes: false, findWalls: false, cost: 0);
+                                                        (pathCost, terrainCost) = MakeTerrainPath(settings, path: movePath, move.UnitHexSprite.Unit, ignore: null, freeStrikes: false, findWalls: false, cost: 0);
                                                         if (movePath.Count > 1 && pathCost > -1)
                                                         {
                                                             if (movePath[^2].MoveCost > 0 && movePath[^2].MoveCost <= move.UnitHexSprite.Unit.MovePoints)
@@ -3136,7 +3138,7 @@ public sealed class BattleAI(EngineObject creator) : IDisposable
                                             if (settings.Path.Count > 1)
                                             {
                                                 movePath = settings.Path;
-                                                pathCost = MakeTerrainPath(settings, path: movePath, terrainValue: ref terrainCost, move.UnitHexSprite.Unit, ignore: null, freeStrikes: false, findWalls: false, cost: 1);
+                                                (pathCost, terrainCost) = MakeTerrainPath(settings, path: movePath, move.UnitHexSprite.Unit, ignore: null, freeStrikes: false, findWalls: false, cost: 1);
                                                 if (movePath.Count > 1 && pathCost > -1)
                                                 {
                                                     if (movePath[^2].MoveCost <= move.UnitHexSprite.Unit.MovePoints)
@@ -3179,7 +3181,7 @@ public sealed class BattleAI(EngineObject creator) : IDisposable
                                             if (settings.Path.Count > 1)
                                             {
                                                 movePath = settings.Path;
-                                                pathCost = MakeTerrainPath(settings, path: movePath, terrainValue: ref terrainCost, move.UnitHexSprite.Unit, ignore: null, freeStrikes: false, findWalls: false, cost: 1);
+                                                (pathCost, terrainCost) = MakeTerrainPath(settings, path: movePath, move.UnitHexSprite.Unit, ignore: null, freeStrikes: false, findWalls: false, cost: 1);
                                                 if (movePath.Count > 1 && pathCost > -1)
                                                 {
                                                     if (movePath[^2].MoveCost <= move.UnitHexSprite.Unit.MovePoints)

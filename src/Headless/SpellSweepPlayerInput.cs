@@ -91,19 +91,20 @@ internal sealed class SpellSweepPlayerInput : IPlayerInput
                 return;
             }
 
-            int targetX = 0;
-            int targetY = 0;
+            HexPosition targetHex = new(0, 0);
             // SelectSpell fires these five at hex 0, 0 and does not wait for a target click.
             // Ooze is a click on open ground. Every other combat spell clicks a living unit or a corpse.
             if (!FieldCast(spell))
             {
                 if (spell.SpellId == SpellId.Ooze)
                 {
-                    if (!TryOpenGround(map, originX: casterSprite.HexX, originY: casterSprite.HexY, hexX: out targetX, hexY: out targetY))
+                    if (FindOpenGround(map, originX: casterSprite.HexX, originY: casterSprite.HexY) is not { } openGround)
                     {
                         LastRefusal = "Ooze has no open hex";
                         return;
                     }
+
+                    targetHex = openGround;
                 }
                 else
                 {
@@ -116,17 +117,19 @@ internal sealed class SpellSweepPlayerInput : IPlayerInput
                         return;
                     }
 
-                    if (!TryTargetHex(map, target: target, hexX: out targetX, hexY: out targetY))
+                    if (FindTargetHex(map, target: target) is not { } hexOfTarget)
                     {
                         LastRefusal = "the combat target has no hex";
                         return;
                     }
+
+                    targetHex = hexOfTarget;
                 }
             }
 
             casterSprite.SelectedAbility = AbilityIdExtensions.ToOriginal(AbilityId.SpellCasting);
             casterSprite.SelectedSpell = spell.SpellId.Value;
-            if (!casterSprite.AbilityRangedTacticalBattle(targetX.TruncateToUInt16(), targetY.TruncateToUInt16()))
+            if (!casterSprite.AbilityRangedTacticalBattle(targetHex.X.TruncateToUInt16(), targetHex.Y.TruncateToUInt16()))
             {
                 LastRefusal = "the ranged token was not queued";
             }
@@ -222,25 +225,21 @@ internal sealed class SpellSweepPlayerInput : IPlayerInput
     }
 
     // A living unit still has its sprite. A destroyed unit keeps the hex on the corpse sprite.
-    private static bool TryTargetHex(StrategicMap map, CombatObject target, out int hexX, out int hexY)
+    private static HexPosition? FindTargetHex(StrategicMap map, CombatObject target)
     {
         if (target is TacticalBattleUnit unit && unit.UnitHexSprite is { } sprite)
         {
-            hexX = sprite.HexX;
-            hexY = sprite.HexY;
-            return true;
+            return new HexPosition(sprite.HexX, sprite.HexY);
         }
 
-        hexX = 0;
-        hexY = 0;
         if (target is not TacticalBattleUnit corpseUnit || map.CombatMap is not CombatMap combatMap)
         {
-            return false;
+            return null;
         }
 
         if (combatMap.MapContainer is not MapContainer container || container.LevelCount == 0)
         {
-            return false;
+            return null;
         }
 
         MapLevel level = container.GetMapLevel(0);
@@ -251,31 +250,25 @@ internal sealed class SpellSweepPlayerInput : IPlayerInput
                 if (level.GetField(x, y: y).FindOwnedChild(TacticalBattleCorpseHexSprite.ClassId) is TacticalBattleCorpseHexSprite corpse
                     && ReferenceEquals(corpse.Unit, corpseUnit))
                 {
-                    hexX = corpse.HexX;
-                    hexY = corpse.HexY;
-                    return true;
+                    return new HexPosition(corpse.HexX, corpse.HexY);
                 }
             }
         }
 
-        return false;
+        return null;
     }
 
     // The click prefers a hex where Ooze can leave a sprite. A corpse hex is not open ground. Any other free hex is the fallback.
-    private static bool TryOpenGround(StrategicMap map, int originX, int originY, out int hexX, out int hexY)
+    private static HexPosition? FindOpenGround(StrategicMap map, int originX, int originY)
     {
-        hexX = originX;
-        hexY = originY;
         if (map.CombatMap is not CombatMap combatMap || combatMap.MapContainer is not MapContainer container || container.LevelCount == 0)
         {
-            return false;
+            return null;
         }
 
         MapLevel level = container.GetMapLevel(0);
-        int fallbackX = 0;
-        int fallbackY = 0;
-        bool fallback = false;
-        HexNumberWalkData.InitializeHexNumberWalk(out HexNumberWalkData walk, originX, originY, radius: 0);
+        HexPosition? fallback = null;
+        HexNumberWalkData walk = new(originX, originY, radius: 0);
         while (walk.Radius <= 3)
         {
             if (walk.HexNumber != 0
@@ -284,32 +277,18 @@ internal sealed class SpellSweepPlayerInput : IPlayerInput
                 && level.GetField(walk.X, y: walk.Y).FindOwnedChild(TacticalBattleUnitHexSprite.ClassId) is null
                 && level.GetField(walk.X, y: walk.Y).FindOwnedChild(TacticalBattleCorpseHexSprite.ClassId) is null)
             {
-                if (!fallback)
-                {
-                    fallbackX = walk.X;
-                    fallbackY = walk.Y;
-                    fallback = true;
-                }
+                fallback ??= new HexPosition(walk.X, walk.Y);
 
                 if (AcceptsOoze(level.GetField(walk.X, y: walk.Y)))
                 {
-                    hexX = walk.X;
-                    hexY = walk.Y;
-                    return true;
+                    return new HexPosition(walk.X, walk.Y);
                 }
             }
 
-            HexNumberWalkData.WalkToNextHexNumber(ref walk);
+            walk.Advance();
         }
 
-        if (!fallback)
-        {
-            return false;
-        }
-
-        hexX = fallbackX;
-        hexY = fallbackY;
-        return true;
+        return fallback;
     }
 
     // CombatAbilityRangedTokenEvent places Ooze on the end hex unless the field is one of these.

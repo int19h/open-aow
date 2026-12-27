@@ -257,7 +257,7 @@ public partial class Hero : Troop, IPlayerListObserver, IEditorDropTarget
     {
         MapContainer map = drop.Map;
         int l = drop.Level;
-        HexGeometry.PixelToHex(drop.PixelX, vertical: drop.PixelY, out int x, out int y);
+        (int x, int y) = HexGeometry.PixelToHex(drop.PixelX, vertical: drop.PixelY);
         bool placed;
         if (x >= 0 && y >= 0 && x < map.Width && y < map.Height)
         {

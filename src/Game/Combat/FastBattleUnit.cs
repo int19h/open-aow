@@ -33,8 +33,10 @@ public class FastBattleUnit(CustomNode? owner) : CombatUnit(owner)
     }
 
     // AIGroup.pas:6862
-    public override void GetTargetCombatValueDamageValue(CombatObject target, out int combatValue, out int damageValue)
+    public override (int CombatValue, int DamageValue) GetTargetCombatValueDamageValue(CombatObject target)
     {
+        int damageValue;
+        int combatValue;
         if (!Status.Contains(CombatObjectStatuses.Destroyed))
         {
             Troop? troop = Troop;
@@ -100,6 +102,7 @@ public class FastBattleUnit(CustomNode? owner) : CombatUnit(owner)
             combatValue = 0;
             damageValue = 0;
         }
+        return (combatValue, damageValue);
     }
 
     // AIGroup.pas:6913

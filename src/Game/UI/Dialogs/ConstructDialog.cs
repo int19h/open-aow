@@ -68,7 +68,7 @@ public sealed partial class ConstructDialog(UIContext ui) : UIModule(ui)
         for (int i = 0, last = controls.Count - 1; i <= last; i++)
         {
             ConstructionControl control = controls.GetConstructionControl(i);
-            control.GetInfo(unit, text: out string name, out int gold, out int days);
+            (string name, int gold, int days) = control.GetInfo(unit);
             _ = ConstructionList.Items.AddObject(name, item: control);
             _ = ConstructionCostList.Items.Add(gold != 0 ? gold.ToString(CultureInfo.InvariantCulture) : "-");
 
