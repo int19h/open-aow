@@ -60,15 +60,8 @@ public sealed partial class IntroScene : ILayoutModule
         Window.Dockable = false;
         Window.SurfaceDrawing += (_, e) =>
         {
-            bool handled = e.Handled;
-            try
-            {
-                WindowDrawSurfaceEx(e.Surface, out handled);
-            }
-            finally
-            {
-                e.Handled = handled || e.Handled;
-            }
+            WindowDrawSurfaceEx(e.Surface);
+            e.Handled = true;
         };
         session.EndRead(Window);
         LayoutVideoPlayer videoPlayer = new(this);

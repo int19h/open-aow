@@ -66,7 +66,7 @@ public partial class PlayerStructure(CustomNode? owner) : Structure(owner), IFie
     // Structur.PAS:2188
     public override void Show(int pixelXSurface, int pixelYSurface, in LockedSurface lockedSurface)
     {
-        HexGeometry.HexToPixel(Owner.HexX, Owner.HexY, out int pixelX, out int pixelY);
+        (int pixelX, int pixelY) = HexGeometry.HexToPixel(Owner.HexX, Owner.HexY);
         pixelXSurface = pixelX - pixelXSurface;
         pixelYSurface = pixelY - pixelYSurface;
         if (_flagId != 63 && (!GetEngine().StrategicMap.FogEnabled || !Fogged))
@@ -484,15 +484,13 @@ public partial class PlayerStructure(CustomNode? owner) : Structure(owner), IFie
 
         if (range != UnfogRange)
         {
-            int x = default;
-            int y = default;
             if (UnfogRange != 0)
             {
                 for (int i = 0, last = Resource.TerrainList.Count - 1; i <= last; i++)
                 {
                     if (Resource.TerrainList.Terrain[i].Value is not null)
                     {
-                        HexGeometry.CenterHexNumberToHex(StoredHexX, StoredHexY, hexNumber: i, ref x, ref y);
+                        (int x, int y) = HexGeometry.CenterHexNumberToHex(StoredHexX, StoredHexY, hexNumber: i);
                         _ = GetEngine().StrategicMap.FogArea(x, y, Owner.HexLevel, range: UnfogRange);
                     }
                 }
@@ -505,7 +503,7 @@ public partial class PlayerStructure(CustomNode? owner) : Structure(owner), IFie
                 {
                     if (Resource.TerrainList.Terrain[i].Value is not null)
                     {
-                        HexGeometry.CenterHexNumberToHex(StoredHexX, StoredHexY, hexNumber: i, ref x, ref y);
+                        (int x, int y) = HexGeometry.CenterHexNumberToHex(StoredHexX, StoredHexY, hexNumber: i);
                         _ = GetEngine().StrategicMap.UnFogArea(x, y, Owner.HexLevel, range: UnfogRange);
                     }
                 }
@@ -518,8 +516,6 @@ public partial class PlayerStructure(CustomNode? owner) : Structure(owner), IFie
     {
         if (Status.Contains(MapObjectStatuses.PlacedOnMap) && PlayerIdExtensions.ToOriginal(Player) > 0)
         {
-            int x = default;
-            int y = default;
             for (int player = 1, last = GetEngine().StrategicMap.Players.Count - 1; player <= last; player++)
             {
                 if (player == PlayerIdExtensions.ToOriginal(Player) || GetEngine().StrategicMap.Players.GetPlayers(Player).DiplomaticRelations.GetDiplomaticRelation(PlayerId.FromOriginal((sbyte)player)) == DiplomaticRelation.Alliance)
@@ -528,7 +524,7 @@ public partial class PlayerStructure(CustomNode? owner) : Structure(owner), IFie
                     {
                         if (Resource.TerrainList.Terrain[i].Value is not null)
                         {
-                            HexGeometry.CenterHexNumberToHex(StoredHexX, StoredHexY, hexNumber: i, ref x, ref y);
+                            (int x, int y) = HexGeometry.CenterHexNumberToHex(StoredHexX, StoredHexY, hexNumber: i);
                             int visibilityRange = VisibilityRange();
                             _ = GetEngine().StrategicMap.ExploreArea(x, y, Owner.HexLevel, player: PlayerId.FromOriginal((sbyte)player), range: visibilityRange);
                         }
@@ -603,7 +599,7 @@ public partial class PlayerStructure(CustomNode? owner) : Structure(owner), IFie
         bool different = false;
         int count = TerrainCount;
         MapLevel level = Owner.Owner;
-        HexNumberWalkData.InitializeHexNumberWalk(out HexNumberWalkData walk, StoredHexX, StoredHexY, radius: 0);
+        HexNumberWalkData walk = new(StoredHexX, StoredHexY, radius: 0);
         while (walk.HexNumber < count && !different)
         {
             if (Resource.TerrainList.Terrain[walk.HexNumber].Value is not null && walk.X >= 0 && walk.Y >= 0 && walk.X < level.Width && walk.Y < level.Height)
@@ -622,7 +618,7 @@ public partial class PlayerStructure(CustomNode? owner) : Structure(owner), IFie
                 }
             }
 
-            HexNumberWalkData.WalkToNextHexNumber(ref walk);
+            walk.Advance();
         }
 
         if (player is not null)
@@ -702,13 +698,11 @@ public partial class PlayerStructure(CustomNode? owner) : Structure(owner), IFie
     {
         if (Status.Contains(MapObjectStatuses.PlacedOnMap) && PlayerIdExtensions.ToOriginal(Player) > 0)
         {
-            int x = default;
-            int y = default;
             for (int i = 0, last = Resource.TerrainList.Count - 1; i <= last; i++)
             {
                 if (Resource.TerrainList.Terrain[i].Value is not null)
                 {
-                    HexGeometry.CenterHexNumberToHex(StoredHexX, StoredHexY, hexNumber: i, ref x, ref y);
+                    (int x, int y) = HexGeometry.CenterHexNumberToHex(StoredHexX, StoredHexY, hexNumber: i);
                     int hexLevel = HexLevel;
                     int visibilityRange = VisibilityRange();
                     int trueVisionRange = TrueVisionRange();

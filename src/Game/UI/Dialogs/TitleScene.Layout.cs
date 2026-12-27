@@ -69,15 +69,8 @@ public sealed partial class TitleScene : ILayoutModule
         Window.Dockable = false;
         Window.SurfaceDrawing += (_, e) =>
         {
-            bool handled = e.Handled;
-            try
-            {
-                WindowDrawSurfaceEx(e.Surface, drawn: out handled);
-            }
-            finally
-            {
-                e.Handled = handled || e.Handled;
-            }
+            WindowDrawSurfaceEx(e.Surface);
+            e.Handled = true;
         };
         session.EndRead(Window);
         LegalNoticeMemo = new Memo(this);

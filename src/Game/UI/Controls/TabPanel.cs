@@ -189,7 +189,11 @@ public sealed partial class TabPanel : Control
     }
 
     // AoWTabPanel.pas:252
-    public override void CheckKeyPress(ref byte key) => Handled = false;
+    public override byte CheckKeyPress(byte key)
+    {
+        Handled = false;
+        return key;
+    }
 
     // AoWTabPanel.pas:85
     public void SetImageLibraryButton(InterfaceImageLibrary? value)

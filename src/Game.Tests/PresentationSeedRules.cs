@@ -283,6 +283,7 @@ internal static class PresentationSeedRules
         ["CombatEvents.MakeDamageEffectHexSpriteList"] = 3,
         ["CombatMoveTokenEvent.DefaultMove"] = 2,
         ["CombatSpell.FastBattleExecuteCombatCommand"] = 2,
+        ["CombatRolls.Force"] = 1,
         ["CombatStructure.TakeAbilityStrike"] = 2,
         ["CombatStructure.TakeFireDamage"] = 2,
         ["CombatStructure.TakeSpellStrike"] = 2,
@@ -365,7 +366,6 @@ internal static class PresentationSeedRules
         ["SmokeCloud.UpdateCloud"] = 2,
         ["SpellControl.GetRandomSpell"] = 1,
         ["SpellSweep.ApplyCombatRollSeed"] = 1,
-        ["SpellSweep.CastOneBattle"] = 1,
         ["SpellSweep.DrainPlayer"] = 3,
         ["StrategicMap.Activate"] = 1,
         ["StrategicMap.ChangeTerrain(6)"] = 2,
@@ -451,7 +451,7 @@ internal static class PresentationSeedRules
         ]);
         Add(list, reason: "A later combat try reads the game seed so the fixture can put that seed back after the battle closes. The new seed is the write in ApplyCombatRollSeed.", sites:
         [
-            "SpellSweep.CastOneBattle",
+            "CombatRolls.Force",
         ]);
         Add(list, reason: "The draw or the seed write chooses a game result.", sites:
         [

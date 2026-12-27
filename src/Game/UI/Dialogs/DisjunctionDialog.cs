@@ -290,7 +290,7 @@ public sealed partial class DisjunctionDialog(UIContext ui) : UIModule(ui)
         Rect viewRectangle = new(Window.WinLeft + sender.WinLeft + 1, Window.WinTop + sender.WinTop + 1, Window.WinLeft + sender.WinLeft + sender.WinWidth - 2, Window.WinTop + sender.WinTop + sender.WinHeight - 2);
         int viewWidth = viewRectangle.Right - viewRectangle.Left;
         int viewHeight = viewRectangle.Bottom - viewRectangle.Top;
-        HexGeometry.HexToPixel(Location.X, Location.Y, out int x, out int y);
+        (int x, int y) = HexGeometry.HexToPixel(Location.X, Location.Y);
         x = x + 16 - (viewWidth >>> 1);
         y = y + 16 - (viewHeight >>> 1);
         if (x < 16)

@@ -47,15 +47,11 @@ public static class DelphiStrings
             : value.Remove(index - 1, count: Math.Min(count, value.Length - index + 1));
     }
 
-    public static void Delete(ref string value, int index, int count) => value = Delete(value, index, count);
-
     public static string Insert(string? source, string? value, int index)
     {
         value = RequireString(value);
         return value.Insert(index <= 1 ? 0 : Math.Min(index - 1, value.Length), value: RequireString(source));
     }
-
-    public static void Insert(string? source, ref string value, int index) => value = Insert(source, value, index);
 
     public static int Pos(string? needle, string? haystack)
     {
@@ -64,7 +60,6 @@ public static class DelphiStrings
         return needle.Length == 0 ? 0 : haystack.AsSpan().IndexOf(needle.AsSpan()) + 1;
     }
 
-    public static void SetLength(ref string value, int length) => value = Resized(value, length);
     public static int Length(string? value) => RequireString(value).Length;
 
     public static string TrimLeft(string? value)

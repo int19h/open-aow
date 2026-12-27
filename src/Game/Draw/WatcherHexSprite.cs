@@ -87,7 +87,7 @@ public sealed class WatcherHexSprite : SingleHexSprite, IFieldViewer, ISeatedPla
         if (isVisible)
         {
             int hexY = HexY;
-            HexGeometry.HexToPixel(HexX, hexY, out int x, out int y);
+            (int x, int y) = HexGeometry.HexToPixel(HexX, hexY);
             x = x - pixelXSurface + 16;
             y = y - pixelYSurface + 16;
             engine.GamePack.SpellControl[SpellId.Watcher].CastImages?.ShowLooped(1, x, y, strategicMap.Frame, lockedSurface);
@@ -101,14 +101,12 @@ public sealed class WatcherHexSprite : SingleHexSprite, IFieldViewer, ISeatedPla
                 {
                     int intensity = 100 - _animationFrame;
                     int hexY2 = HexY;
-                    HexGeometry.HexToPixel(HexX, hexY2, out x, out y);
+                    (x, y) = HexGeometry.HexToPixel(HexX, hexY2);
                     x = x - pixelXSurface - 8;
                     y -= pixelYSurface;
-                    int pixelX = default;
-                    int pixelY = default;
                     for (int i = _unexplored.Count - 1; i >= 0; i--)
                     {
-                        HexGeometry.HexNumberToPixel(_unexplored[i], ref pixelX, ref pixelY);
+                        (int pixelX, int pixelY) = HexGeometry.HexNumberToPixel(_unexplored[i]);
                         pixelX += x;
                         pixelY += y;
                         ImageDraw.Required(engine.GamePack.GeneralImages, index: 5).ShowBlended(pixelX, pixelY, lockedSurface, table: GraphicsState.AlphaBlendTable.LookupTables[intensity]);
@@ -124,7 +122,7 @@ public sealed class WatcherHexSprite : SingleHexSprite, IFieldViewer, ISeatedPla
                     int delay = PresentationRandom.Draw(80);
                     if (_animationFrame - delay >= 0)
                     {
-                        AbilityRules.PolarToCartesian(angle, radius, out int deltaX, out int deltaY);
+                        (int deltaX, int deltaY) = AbilityRules.PolarToCartesian(angle, radius);
                         _ = engine.GamePack.SpellControl[SpellId.Watcher].CastImages.Show(0, x + deltaX, y + deltaY, frame: _animationFrame - delay, lockedSurface);
                     }
                 }
@@ -258,7 +256,7 @@ public sealed class WatcherHexSprite : SingleHexSprite, IFieldViewer, ISeatedPla
         StrategicMap strategicMap = engine.StrategicMap;
         if (strategicMap.ExplorationEnabled)
         {
-            HexNumberWalkData.InitializeHexNumberWalk(out HexNumberWalkData walk, x, y, radius: 0);
+            HexNumberWalkData walk = new(x, y, radius: 0);
             MapLevel level = strategicMap.MapContainer.MapLevels[layer];
             while (true)
             {
@@ -276,7 +274,7 @@ public sealed class WatcherHexSprite : SingleHexSprite, IFieldViewer, ISeatedPla
                     }
                 }
 
-                HexNumberWalkData.WalkToNextHexNumber(ref walk);
+                walk.Advance();
             }
         }
     }

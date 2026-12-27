@@ -79,17 +79,15 @@ public class Vortex : GlobalTargetSpell
     }
 
     // GlobalTargetSpells.pas:2088
-    public void ValidateTargetEvent(TargetSelectionControl target, sbyte x, sbyte y, sbyte mapLevel, ref bool isValid)
+    public bool ValidateTargetEvent(TargetSelectionControl target, sbyte x, sbyte y, sbyte mapLevel)
     {
         if (x != -1)
         {
             MapLevel level = GetEngine().StrategicMap.MapContainer.MapLevels[mapLevel];
             MapField field = level.GetField(x, y);
-            isValid = field.TerrainNumber is (sbyte)TerrainType.Water or (sbyte)TerrainType.UndergroundWater;
+            return field.TerrainNumber is (sbyte)TerrainType.Water or (sbyte)TerrainType.UndergroundWater;
         }
-        else
-        {
-            isValid = false;
-        }
+
+        return false;
     }
 }

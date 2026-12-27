@@ -31,7 +31,7 @@ public class FireBarrierTokenEvent(CustomNode? owner) : GlobalTargetSpellTokenEv
     {
         GetEngine().Random.Seed = GetEngine().StrategicMap.Random(16777215);
         MapLevel level = GetEngine().StrategicMap.MapContainer.MapLevels[Location.MapLevel];
-        HexNumberWalkData.InitializeHexNumberWalk(out HexNumberWalkData walk, Location.X, Location.Y, radius: 0);
+        HexNumberWalkData walk = new(Location.X, Location.Y, radius: 0);
         while (walk.Radius <= 1)
         {
             if (walk.X >= 0 && walk.Y >= 0 && walk.X < level.Width && walk.Y < level.Height)
@@ -50,7 +50,7 @@ public class FireBarrierTokenEvent(CustomNode? owner) : GlobalTargetSpellTokenEv
                 }
             }
 
-            HexNumberWalkData.WalkToNextHexNumber(ref walk);
+            walk.Advance();
         }
     }
 }

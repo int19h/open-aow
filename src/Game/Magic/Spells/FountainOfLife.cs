@@ -56,7 +56,7 @@ public class FountainOfLife : CityEnchantmentSpell
     // CitySpells.pas:666
     public void ShowFountain(Animation animation, int x, int y, in LockedSurface lockedSurface)
     {
-        HexGeometry.HexToPixel(animation.Tag & 0xFF, animation.Tag >>> 8, out int centerX, out int centerY);
+        (int centerX, int centerY) = HexGeometry.HexToPixel(animation.Tag & 0xFF, animation.Tag >>> 8);
         centerX = centerX + 10 - x;
         centerY = centerY - y + 10;
         // { Original resets the process-wide random seed for every draw. }

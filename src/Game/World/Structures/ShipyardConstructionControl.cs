@@ -13,12 +13,13 @@ public class ShipyardConstructionControl(CustomNode? owner) : StructureConstruct
 {
 
     // Shipyard.pas:93
-    public override void GetInfo(Troop troop, out string text, out int gold, out int days)
+    public override (string Text, int Gold, int Days) GetInfo(Troop troop)
     {
         string shipyard = AbilityRules.TranslateResourceString(GetEngine(), S: GameText.ShipyardText);
-        text = DelphiFormat.Format(AbilityRules.TranslateResourceString(GetEngine(), S: GameText.BuildFormat), args: [shipyard]);
-        gold = 50;
-        days = 2;
+        string text = DelphiFormat.Format(AbilityRules.TranslateResourceString(GetEngine(), S: GameText.BuildFormat), args: [shipyard]);
+        int gold = 50;
+        int days = 2;
+        return (text, gold, days);
     }
 
     // Shipyard.pas:100
@@ -36,7 +37,7 @@ public class ShipyardConstructionControl(CustomNode? owner) : StructureConstruct
         int y = location.Y;
         int mapLevel = location.MapLevel;
         MapLevel level = GetEngine().StrategicMap.MapContainer.GetMapLevel(mapLevel);
-        HexNumberWalkData.InitializeHexNumberWalk(out HexNumberWalkData walk, x, y, radius: 0);
+        HexNumberWalkData walk = new(x, y, radius: 0);
         while (walk.HexNumber < 7 && !isNextToWater)
         {
             if (walk.X >= 0 && walk.Y >= 0 && walk.X < level.Width && walk.Y < level.Height)
@@ -45,7 +46,7 @@ public class ShipyardConstructionControl(CustomNode? owner) : StructureConstruct
                 isNextToWater = field.TerrainNumber is (sbyte)TerrainType.Water or (sbyte)TerrainType.UndergroundWater;
             }
 
-            HexNumberWalkData.WalkToNextHexNumber(ref walk);
+            walk.Advance();
         }
 
         return isNextToWater

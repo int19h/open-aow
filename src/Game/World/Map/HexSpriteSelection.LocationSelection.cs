@@ -6,7 +6,7 @@ public sealed partial class HexSpriteSelection
 {
     public bool CanSelectLocation(int pixelX, int pixelY, int mapLevel)
     {
-        HexGeometry.PixelToHex(pixelX, vertical: pixelY, out int hexX, out int hexY);
+        (int hexX, int hexY) = HexGeometry.PixelToHex(pixelX, vertical: pixelY);
         bool result;
         if (hexX >= 0 && Owner.MapContainer.Width > hexX && Owner.MapContainer.Height > hexY && hexY >= 0)
         {
@@ -29,7 +29,7 @@ public sealed partial class HexSpriteSelection
 
     public void SelectLocation(int pixelX, int pixelY, int mapLevel)
     {
-        HexGeometry.PixelToHex(pixelX, vertical: pixelY, out int hexX, out int hexY);
+        (int hexX, int hexY) = HexGeometry.PixelToHex(pixelX, vertical: pixelY);
         // Off-map coordinates return before GetField (docs/specs/deviations.md section 80).
         if (hexX < 0 || hexY < 0 || hexX >= Owner.MapContainer.Width || hexY >= Owner.MapContainer.Height)
         {
@@ -77,7 +77,7 @@ public sealed partial class HexSpriteSelection
         if (LocationHexSprite.Count != 0)
         {
             int index = 0;
-            HexGeometry.HexToPixel(mapField.HexX, mapField.HexY, out int pixelX, out int pixelY);
+            (int pixelX, int pixelY) = HexGeometry.HexToPixel(mapField.HexX, mapField.HexY);
             while (result == -1 && index != mapField.Count)
             {
                 HexSprite? hexSprite = mapField.HexSpriteList[index];

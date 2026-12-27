@@ -1,63 +1,41 @@
 using System.Collections.Immutable;
+using System.Diagnostics;
 
 namespace Aow.Game.World.Map;
 
 public static class HexGeometry
 {
-    internal static void HVtoHex(int hAxis, int vAxis, out int x, out int y)
-    {
-        x = hAxis + vAxis;
-        y = (vAxis - hAxis) >> 1;
-    }
+    internal static HexPosition HVtoHex(int hAxis, int vAxis) => new(hAxis + vAxis, (vAxis - hAxis) >> 1);
 
     internal static int RadiusToHexNumber(int radius) => radius <= 10 ? RadiusToHexNumberTable[radius] : ((radius - 1) * radius * 3) + 1;
 
-    internal static void CenterHexNumberToHex(int hexX, int hexY, int hexNumber, ref int newHexX, ref int newHexY)
+    internal static HexPosition CenterHexNumberToHex(int hexX, int hexY, int hexNumber)
     {
-        if (hexNumber != 0)
-        {
-            int radius = ((int)Math.Sqrt(((hexNumber - 1) * 12) + 9) + 3) / 6;
-            hexNumber = hexNumber - ((radius - 1) * radius * 3) - 1;
-            int side = hexNumber / radius;
-            int position = hexNumber % radius;
-            switch (side)
-            {
-                case 0:
-                    HVtoHex(radius, vAxis: position - radius, out newHexX, out newHexY);
-                    break;
-                case 1:
-                    newHexX = radius;
-                    newHexY = position - ((radius + 1) / 2);
-                    break;
-                case 2:
-                    HVtoHex(-position, vAxis: radius, out newHexX, out newHexY);
-                    break;
-                case 3:
-                    HVtoHex(-radius, vAxis: radius - position, out newHexX, out newHexY);
-                    break;
-                case 4:
-                    newHexX = -radius;
-                    newHexY = -position + (radius / 2);
-                    break;
-                case 5:
-                    HVtoHex(position, vAxis: -radius, out newHexX, out newHexY);
-                    break;
-                default:
-                    break;
-            }
-        }
-        else
-        {
-            newHexX = 0;
-            newHexY = 0;
-        }
-
-        newHexY = (hexX & 1) != 0 && (newHexX & 1) != 0 ? newHexY + hexY + 1 : newHexY + hexY;
-
-        newHexX += hexX;
+        (int deltaX, int deltaY) = hexNumber != 0 ? RingHexNumberToHex(hexNumber) : default;
+        return new HexPosition(deltaX + hexX, (hexX & 1) != 0 && (deltaX & 1) != 0 ? deltaY + hexY + 1 : deltaY + hexY);
     }
 
-    internal static void TranslateHex(int fromHexX, int fromHexY, int toHexX, int toHexY, int hexX, int hexY, out int newHexX, out int newHexY)
+    // The hex of a hexagon number from 1 on, seen from an even column. The number of a ring starts at the
+    // top and each of the six sides has as many hexes as the radius.
+    private static HexPosition RingHexNumberToHex(int hexNumber)
+    {
+        int radius = ((int)Math.Sqrt(((hexNumber - 1) * 12) + 9) + 3) / 6;
+        hexNumber = hexNumber - ((radius - 1) * radius * 3) - 1;
+        int side = hexNumber / radius;
+        int position = hexNumber % radius;
+        return side switch
+        {
+            0 => HVtoHex(radius, vAxis: position - radius),
+            1 => new HexPosition(radius, position - ((radius + 1) / 2)),
+            2 => HVtoHex(-position, vAxis: radius),
+            3 => HVtoHex(-radius, vAxis: radius - position),
+            4 => new HexPosition(-radius, -position + (radius / 2)),
+            5 => HVtoHex(position, vAxis: -radius),
+            _ => throw new UnreachableException()
+        };
+    }
+
+    internal static HexPosition TranslateHex(int fromHexX, int fromHexY, int toHexX, int toHexY, int hexX, int hexY)
     {
         int dX = toHexX - fromHexX;
         int dY = toHexY - fromHexY;
@@ -79,8 +57,7 @@ public static class HexGeometry
             }
         }
 
-        newHexX = hexX + dX;
-        newHexY = hexY + dY;
+        return new HexPosition(hexX + dX, hexY + dY);
     }
 
     internal static MapCoordinate PackMapCoordinate(int x, int y, int mapLevel) => new((sbyte)x, (sbyte)y, (sbyte)mapLevel);
@@ -104,52 +81,16 @@ public static class HexGeometry
         }
     }
 
-    internal static void HexNumberToHex(int hexNumber, ref int hexX, ref int hexY)
-    {
-        if (hexNumber < 37)
-        {
-            hexX = s_hexNumberToHexTable[hexNumber][0];
-            hexY = s_hexNumberToHexTable[hexNumber][1];
-        }
-        else
-        {
-            int radius = ((int)Math.Sqrt(((hexNumber - 1) * 12) + 9) + 3) / 6;
-            hexNumber = hexNumber - ((radius - 1) * radius * 3) - 1;
-            int side = hexNumber / radius;
-            int position = hexNumber % radius;
-            switch (side)
-            {
-                case 0:
-                    HVtoHex(radius, vAxis: position - radius, out hexX, out hexY);
-                    break;
-                case 1:
-                    hexX = radius;
-                    hexY = position - ((radius + 1) / 2);
-                    break;
-                case 2:
-                    HVtoHex(-position, vAxis: radius, out hexX, out hexY);
-                    break;
-                case 3:
-                    HVtoHex(-radius, vAxis: radius - position, out hexX, out hexY);
-                    break;
-                case 4:
-                    hexX = -radius;
-                    hexY = -position + (radius / 2);
-                    break;
-                case 5:
-                    HVtoHex(position, vAxis: -radius, out hexX, out hexY);
-                    break;
-                default:
-                    break;
-            }
-        }
-    }
+    internal static HexPosition HexNumberToHex(int hexNumber)
+        => hexNumber < 37
+            ? new HexPosition(s_hexNumberToHexTable[hexNumber][0], s_hexNumberToHexTable[hexNumber][1])
+            : RingHexNumberToHex(hexNumber);
 
-    internal static void HexNumberToPixel(int hexNumber, ref int pixelX, ref int pixelY)
+    internal static PixelPoint HexNumberToPixel(int hexNumber)
     {
-        HexNumberToHex(hexNumber, ref pixelX, ref pixelY);
-        HexToPixel(pixelX, pixelY, out pixelX, out pixelY);
-        pixelX -= 8;
+        (int hexX, int hexY) = HexNumberToHex(hexNumber);
+        (int pixelX, int pixelY) = HexToPixel(hexX, hexY);
+        return new PixelPoint(pixelX - 8, pixelY);
     }
 
     internal static ImmutableArray<ImmutableArray<XYTableEntry>> HexNumberToXYTable { get; } = [[new XYTableEntry(0, 0), new XYTableEntry(0, -1), new XYTableEntry(1, -1), new XYTableEntry(1, 0), new XYTableEntry(0, 1), new XYTableEntry(-1, 0), new XYTableEntry(-1, -1), new XYTableEntry(0, 0)], [new XYTableEntry(0, 0), new XYTableEntry(0, -1), new XYTableEntry(1, 0), new XYTableEntry(1, 1), new XYTableEntry(0, 1), new XYTableEntry(-1, 1), new XYTableEntry(-1, 0), new XYTableEntry(0, 0)]];
@@ -158,11 +99,10 @@ public static class HexGeometry
 
     private static readonly ImmutableArray<ImmutableArray<int>> s_hexNumberToHexTable = [[0, 0], [0, -1], [1, -1], [1, 0], [0, 1], [-1, 0], [-1, -1], [0, -2], [1, -2], [2, -1], [2, 0], [2, 1], [1, 1], [0, 2], [-1, 1], [-2, 1], [-2, 0], [-2, -1], [-1, -2], [0, -3], [1, -3], [2, -2], [3, -2], [3, -1], [3, 0], [3, 1], [2, 2], [1, 2], [0, 3], [-1, 2], [-2, 2], [-3, 1], [-3, 0], [-3, -1], [-3, -2], [-2, -2], [-1, -3]];
 
-    internal static void PixelToHex(int horizontal, int vertical, out int x, out int y)
+    internal static HexPosition PixelToHex(int horizontal, int vertical)
     {
         int column = (horizontal - 8) >> 5;
-        x = column;
-        y = (vertical - ((column & 1) * 16)) >> 5;
+        return new HexPosition(column, (vertical - ((column & 1) * 16)) >> 5);
     }
 
     internal static int HexToV(int x, int y) => ((x + 1) >> 1) + y;
@@ -229,10 +169,11 @@ public static class HexGeometry
         return result;
     }
 
-    internal static void HexToHV(int hexX, int hexY, out int hAxis, out int vAxis)
+    internal static (int HAxis, int VAxis) HexToHV(int hexX, int hexY)
     {
-        hAxis = HexToH(hexX, hexY);
-        vAxis = HexToV(hexX, hexY);
+        int hAxis = HexToH(hexX, hexY);
+        int vAxis = HexToV(hexX, hexY);
+        return (hAxis, vAxis);
     }
 
     internal static int HexToHexNumber(int hexX, int hexY)
@@ -240,7 +181,7 @@ public static class HexGeometry
         int radius = HexToRadius(hexX, hexY);
         if (radius != 0)
         {
-            HexToHV(hexX, hexY, out int hAxis, out int vAxis);
+            (int hAxis, int vAxis) = HexToHV(hexX, hexY);
             int side;
             int position;
             if (radius == hAxis)
@@ -303,7 +244,7 @@ public static class HexGeometry
 
     internal static int DeltaHexToHexNumber(int sourceX, int sourceY, int targetX, int targetY)
     {
-        TranslateHex(sourceX, sourceY, 0, 0, targetX, targetY, out targetX, out targetY);
+        (targetX, targetY) = TranslateHex(sourceX, sourceY, 0, 0, targetX, targetY);
         return HexToHexNumber(targetX, targetY);
     }
 
@@ -314,11 +255,7 @@ public static class HexGeometry
             : !((sourceX & 1) != 0) ? targetX < sourceX ? targetY < sourceY ? 6 : 5 : targetY < sourceY ? 2 : 3 : targetX < sourceX ? targetY > sourceY ? 5 : 6 : targetY > sourceY ? 3 : 2;
     }
 
-    internal static void HexToPixel(int hexX, int hexY, out int pixelX, out int pixelY)
-    {
-        pixelX = (hexX * 32) + 8;
-        pixelY = (hexY * 32) + ((hexX & 1) * 16);
-    }
+    internal static PixelPoint HexToPixel(int hexX, int hexY) => new((hexX * 32) + 8, (hexY * 32) + ((hexX & 1) * 16));
 
     internal static int HexToHexDirection(int hexX, int hexY)
     {

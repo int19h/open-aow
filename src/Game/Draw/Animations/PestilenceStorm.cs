@@ -23,7 +23,7 @@ public class PestilenceStorm(CustomNode? owner) : Storm(owner)
     public override void Show(int pixelXSurface, int pixelYSurface, in LockedSurface lockedSurface)
     {
         int hexY = HexY;
-        HexGeometry.HexToPixel(HexX, hexY, out int x, out int y);
+        (int x, int y) = HexGeometry.HexToPixel(HexX, hexY);
         x = x - pixelXSurface + 8;
         y -= pixelYSurface;
         // The resource of a cloud has its images.
@@ -43,11 +43,8 @@ public class PestilenceStorm(CustomNode? owner) : Storm(owner)
     }
 
     // Storms.pas:725
-    public override StormDamageInfo GetTargetDamageInfo(PlayerId? player, int x, int y, int mapLevel, StormDamageInfo info)
-    {
-        AbilityRules.RetrieveStormDamageInfo(player, storm: StormType.Pestilence, x, y, mapLevel, innerRadius: 0, outerRadius: 2, out info, engine: GetEngine());
-        return info;
-    }
+    public override StormDamageInfo GetTargetDamageInfo(PlayerId? player, int x, int y, int mapLevel)
+        => AbilityRules.RetrieveStormDamageInfo(player, storm: StormType.Pestilence, x, y, mapLevel, innerRadius: 0, outerRadius: 2, engine: GetEngine());
 
     // Storms.pas:716
     public override void UpdateTargetSelection(TargetSelectionControl selection)

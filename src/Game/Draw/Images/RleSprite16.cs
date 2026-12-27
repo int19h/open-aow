@@ -366,7 +366,7 @@ public class RleSprite16(CustomImageLibrary? owner) : Image16(owner), ILibraryIm
             PixelFormatId = StoredPixelFormatId;
             position = 0;
             skip = 0;
-            LockedSurface.MinimizeTransparentRectangle(grabSurface, searchRectangle: grabRectangle, transparentColor: _colorKey, opaqueRectangle: out Rect opaqueRectangle);
+            Rect opaqueRectangle = LockedSurface.MinimizeTransparentRectangle(grabSurface, searchRectangle: grabRectangle, transparentColor: _colorKey);
             _spriteX = opaqueRectangle.Left - grabRectangle.Left;
             _spriteY = opaqueRectangle.Top - grabRectangle.Top;
             _spriteWidth = opaqueRectangle.Right - opaqueRectangle.Left;

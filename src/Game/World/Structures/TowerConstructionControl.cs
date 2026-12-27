@@ -12,12 +12,13 @@ public class TowerConstructionControl(CustomNode? owner) : StructureConstruction
 {
 
     // Tower.pas:139
-    public override void GetInfo(Troop troop, out string text, out int gold, out int days)
+    public override (string Text, int Gold, int Days) GetInfo(Troop troop)
     {
         string tower = AbilityRules.TranslateResourceString(GetEngine(), S: GameText.TowerText);
-        text = DelphiFormat.Format(AbilityRules.TranslateResourceString(GetEngine(), S: GameText.BuildFormat), args: [tower]);
-        gold = 50;
-        days = 2;
+        string text = DelphiFormat.Format(AbilityRules.TranslateResourceString(GetEngine(), S: GameText.BuildFormat), args: [tower]);
+        int gold = 50;
+        int days = 2;
+        return (text, gold, days);
     }
 
     // Tower.pas:146

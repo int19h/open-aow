@@ -159,7 +159,7 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
     // City.pas:2132
     public override void Show(int pixelXSurface, int pixelYSurface, in LockedSurface lockedSurface)
     {
-        HexGeometry.HexToPixel(StoredHexX, StoredHexY, out int x, out int y);
+        (int x, int y) = HexGeometry.HexToPixel(StoredHexX, StoredHexY);
         pixelXSurface = x - pixelXSurface;
         pixelYSurface = y - pixelYSurface;
         if (!Mode.Contains(Modes.Razed) || Building)
@@ -250,16 +250,7 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
     }
 
     public virtual BattleFieldStrength GetBattleFieldStrength(in BattleFieldInfo info, MapFieldVisit visit)
-    {
-        if (Resource.TerrainList.Terrain[visit.HexNumber].Value is not null)
-        {
-            BattleFieldInfo battleFieldInfo = info with { FriendlyStrength = 0, Strength = 0 };
-            ReturnBattleFieldInfo(ref battleFieldInfo);
-            return new BattleFieldStrength(FriendlyStrength: battleFieldInfo.FriendlyStrength, Strength: battleFieldInfo.Strength);
-        }
-
-        return default;
-    }
+        => Resource.TerrainList.Terrain[visit.HexNumber].Value is not null ? GetBattleFieldStrength(in info) : default;
 
     public virtual bool? InitializeCombat(Battle battle, ArmyHexSprite attacker, MapFieldVisit visit)
     {
@@ -455,17 +446,17 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
     }
 
     // City.pas:1134
-    public override bool GetDefenseRequirements(PlayerId? player, ref DefenseRequirements requirements)
+    public override DefenseRequirements? GetDefenseRequirements(PlayerId? player)
     {
         if ((Mode & (Modes.WarMode | Modes.Razed)) == Modes.None)
         {
-            BattleFieldInfo.SetupBattleFieldInfo(out BattleFieldInfo info, player, relation: 0, requests: BattleFieldInfoRequests.None, damageTypes: AbilityRules.AllDamageTypes & ~DamageTypes.Wall);
+            BattleFieldInfo info = BattleFieldInfo.SetupBattleFieldInfo(player, relation: 0, requests: BattleFieldInfoRequests.None, damageTypes: AbilityRules.AllDamageTypes & ~DamageTypes.Wall);
             info.Requests |= BattleFieldInfoRequests.IgnorePassiveIndependents;
             int hexLevel = HexLevel;
             int hexY = HexY;
             int hexX = HexX;
-            GetEngine().StrategicMap.RetrieveBattleFieldInfo(hexX, hexY, hexLevel, radius: 10, ref info);
-            requirements.Strength = info.Strength;
+            info = GetEngine().StrategicMap.RetrieveBattleFieldInfo(hexX, hexY, hexLevel, radius: 10, info);
+            DefenseRequirements requirements = new() { Strength = info.Strength };
             int maximum = Round(Size * 5_000);
             int minimum = Round((double)(Size * 5_000) * GetEngine().StrategicMap.Players.GetPlayers(player).AIControl.DefenseStrengthMultiplier);
             Status relation = player != PlayerId.Independent ? GetEngine().StrategicMap.Races.GetRace(Race).GetPlayerRelation(player) : Session.Status.Friendly;
@@ -487,12 +478,10 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
                 requirements.Strength = maximum;
             }
 
-            return true;
+            return requirements;
         }
-        else
-        {
-            return false;
-        }
+
+        return null;
     }
 
     // City.pas:1123
@@ -947,7 +936,7 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
             PlayerId? player = null;
             int count = TerrainCount;
             MapLevel mapLevel = Owner.Owner;
-            HexNumberWalkData.InitializeHexNumberWalk(out HexNumberWalkData walk, StoredHexX, StoredHexY, radius: 0);
+            HexNumberWalkData walk = new(StoredHexX, StoredHexY, radius: 0);
             while (walk.HexNumber < count && !multiplePlayers)
             {
                 if (Resource.TerrainList.GetTerrain(walk.HexNumber).Value is not null && walk.X >= 0 && walk.Y >= 0 && walk.X < mapLevel.Width && walk.Y < mapLevel.Height)
@@ -966,7 +955,7 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
                     }
                 }
 
-                HexNumberWalkData.WalkToNextHexNumber(ref walk);
+                walk.Advance();
             }
 
             if (multiplePlayers)
@@ -1411,7 +1400,7 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
         int count = TerrainCount;
         MapLevel mapLevel = Owner.Owner;
         // { This eliminated copy preserves the original saved registers. }
-        HexNumberWalkData.InitializeHexNumberWalk(out HexNumberWalkData walk, StoredHexX, StoredHexY, radius: 0);
+        HexNumberWalkData walk = new(StoredHexX, StoredHexY, radius: 0);
         while (walk.HexNumber < count && result)
         {
             if (Resource.TerrainList.GetTerrain(walk.HexNumber).Value is not null && walk.X >= 0 && walk.Y >= 0 && walk.X < mapLevel.Width && walk.Y < mapLevel.Height)
@@ -1423,7 +1412,7 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
                 }
             }
 
-            HexNumberWalkData.WalkToNextHexNumber(ref walk);
+            walk.Advance();
         }
 
         return result;
@@ -1601,7 +1590,7 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
             {
                 int? radius = null;
                 MapLevel mapLevel = Owner.Owner;
-                HexNumberWalkData.InitializeHexNumberWalk(out HexNumberWalkData walk, StoredHexX, StoredHexY, radius: 1);
+                HexNumberWalkData walk = new(StoredHexX, StoredHexY, radius: 1);
                 while (walk.Radius <= 20 && radius is null)
                 {
                     if (walk.X >= 0 && walk.Y >= 0 && walk.X < mapLevel.Width && walk.Y < mapLevel.Height)
@@ -1613,7 +1602,7 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
                         }
                     }
 
-                    HexNumberWalkData.WalkToNextHexNumber(ref walk);
+                    walk.Advance();
                 }
 
                 return radius is { } distance ? (distance / 10) + 3 : 5;
@@ -2309,8 +2298,11 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
     }
 
     // City.pas:2354
-    public void ReturnBattleFieldInfo(ref BattleFieldInfo info)
+    // The strength that this city takes away from both sides of a battle field.
+    private BattleFieldStrength GetBattleFieldStrength(in BattleFieldInfo info)
     {
+        int friendlyStrength = 0;
+        int enemyStrength = 0;
         if (info.Requests.Contains(BattleFieldInfoRequests.EffectiveStrength) && PlayerIdExtensions.ToOriginal(Player) > 0)
         {
             int value = 5_000;
@@ -2323,14 +2315,16 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
             DiplomaticRelation relation = AbilityRules.DiplomaticRelation(info.Player, info.IndependentRelation, otherPlayer: Player, otherIndependentRelation: 0, engine: GetEngine());
             if (info.FriendlyRelations.Contains(relation.ToFlag()))
             {
-                info.FriendlyStrength -= value;
+                friendlyStrength -= value;
             }
 
             if (info.EnemyRelations.Contains(relation.ToFlag()))
             {
-                info.Strength -= value;
+                enemyStrength -= value;
             }
         }
+
+        return new BattleFieldStrength(FriendlyStrength: friendlyStrength, Strength: enemyStrength);
     }
 
     // City.pas:2367

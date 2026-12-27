@@ -378,10 +378,7 @@ public class CombatMap : GameMap
     // AoWTC.pas:2544
     public override ItemList? GetHeroItemsOnGround(Hero hero)
     {
-        int y = default;
-        int mapLevel = default;
-        GetUnitLocation(hero, out int x, ref y, ref mapLevel);
-        if (x > -1)
+        if (GetUnitLocation(hero) is (int x and > -1, int y, int mapLevel))
         {
             ItemHexSprite? hexSprite = MapContainer.GetField(x, y, mapLevel).FindOwnedChild<ItemHexSprite>(ItemHexSprite.ClassId);
             if (hexSprite is not null)
@@ -701,7 +698,7 @@ public class CombatMap : GameMap
                     CenterViewTo(unit.UnitHexSprite.HexX, hexY, 0);
                     Selection.UnselectLocation();
                     int unitHexY = unit.UnitHexSprite.HexY;
-                    HexGeometry.HexToPixel(unit.UnitHexSprite.HexX, unitHexY, out int x, out int y);
+                    (int x, int y) = HexGeometry.HexToPixel(unit.UnitHexSprite.HexX, unitHexY);
                     Selection.SelectLocation(x, y, mapLevel: 0);
                 }
             }
@@ -712,25 +709,18 @@ public class CombatMap : GameMap
     // The combat object list holds the wall beside the units. The original casts every object to
     // TTacticalCombatUnit and reads FUnit. On a wall that offset is FWallType, FHitPoints and FLocked,
     // a small integer, so the unit comparison fails and the search continues. The port skips objects
-    // that are not tactical units, which has the same result.
-    public void GetUnitLocation(Troop unit, out int x, ref int y, ref int level)
+    // that are not tactical units, which has the same result. A unit that is not in the battle has no location.
+    public MapCoordinate? GetUnitLocation(Troop unit)
     {
-        x = -1;
-        int index = 0;
-        while (index < Combat.CombatData.GetCount())
+        for (int index = 0; index < Combat.CombatData.GetCount(); index++)
         {
             if (Combat.CombatData.GetObjects(index) is TacticalBattleUnit combatUnit && combatUnit.Troop == unit && Combat.CombatData.GetObjects(index).GetEnabled())
             {
-                x = combatUnit.UnitHexSprite.HexX;
-                y = combatUnit.UnitHexSprite.HexY;
-                level = 0;
-                index = Combat.CombatData.GetCount();
-            }
-            else
-            {
-                index += 1;
+                return new MapCoordinate(combatUnit.UnitHexSprite.HexX, combatUnit.UnitHexSprite.HexY, 0);
             }
         }
+
+        return null;
     }
 
     // AoWTC.pas:2572
@@ -764,8 +754,8 @@ public class CombatMap : GameMap
 
     internal static bool PlaceOverviewUnit(CombatMap map, Troop? unit, int position, int index)
     {
-        int x = default;
-        int y = default;
+        int x;
+        int y;
         OverviewUnitHexSprite hexSprite = new(null) { Holder = map };
         hexSprite.SetU(unit);
         MapCoordinate unitLocation = map.UnitPositions.GetUnitPosition(position, index).Location;
@@ -776,7 +766,7 @@ public class CombatMap : GameMap
         TacticalBattleUnitHexSprite? occupant;
         do
         {
-            HexGeometry.CenterHexNumberToHex(startX, startY, hexNumber: hexNumber, ref x, ref y);
+            (x, y) = HexGeometry.CenterHexNumberToHex(startX, startY, hexNumber: hexNumber);
             CombatMap combatMap = map.GetEngine().CombatMap;
             overlay = combatMap.MapContainer.MapLevels[0].Field[x, y].OverlayType.ToOriginal();
             occupant = combatMap.MapContainer.MapLevels[0].Field[x, y].FindOwnedChild<TacticalBattleUnitHexSprite>(TacticalBattleUnitHexSprite.ClassId);

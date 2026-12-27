@@ -156,16 +156,7 @@ public partial class ArmyHexSprite : UnitHexSprite, IFieldOwner, INegotiationPar
     }
 
     public virtual BattleFieldStrength GetBattleFieldStrength(in BattleFieldInfo info, MapFieldVisit visit)
-    {
-        if (visit.HexNumber == 0)
-        {
-            BattleFieldInfo battleFieldInfo = info with { FriendlyStrength = 0, Strength = 0 };
-            Army.ReturnBattleFieldInfo(ref battleFieldInfo);
-            return new BattleFieldStrength(FriendlyStrength: battleFieldInfo.FriendlyStrength, Strength: battleFieldInfo.Strength);
-        }
-
-        return default;
-    }
+        => visit.HexNumber == 0 ? Army.GetBattleFieldStrength(in info) : default;
 
     public virtual bool? SeesFor(PlayerId? player, int radius, MapFieldVisit visit)
     {
@@ -244,20 +235,7 @@ public partial class ArmyHexSprite : UnitHexSprite, IFieldOwner, INegotiationPar
     }
 
     public virtual StormDamage GetStormDamage(StormType storm, int distance, in StormDamageInfo context, MapFieldVisit visit)
-    {
-        if (visit.HexNumber == 0 && !visit.Field.GetMagicShieldActive())
-        {
-            StormDamageInfo part = context with { FriendlyValue = 0, EnemyValue = 0, FriendlyDamage = 0, EnemyDamage = 0 };
-            Army.RetrieveStormDamageInfo(storm, distance: distance, info: ref part);
-            return new StormDamage(
-                FriendlyValue: part.FriendlyValue,
-                EnemyValue: part.EnemyValue,
-                FriendlyDamage: part.FriendlyDamage,
-                EnemyDamage: part.EnemyDamage);
-        }
-
-        return default;
-    }
+        => visit.HexNumber == 0 && !visit.Field.GetMagicShieldActive() ? Army.GetStormDamage(storm, info: in context) : default;
 
     public virtual PlayerId? GetFieldPlayer(MapFieldVisit visit)
         => visit.HexNumber == 0 ? Army.Player.NormalizeOptional() : null;
@@ -558,9 +536,7 @@ public partial class ArmyHexSprite : UnitHexSprite, IFieldOwner, INegotiationPar
         {
             MapLevel level = Owner.Owner;
             int hexY = HexY;
-            int x = default;
-            int y = default;
-            HexGeometry.CenterHexNumberToHex(HexX, hexY, hexNumber: direction, ref x, ref y);
+            (int x, int y) = HexGeometry.CenterHexNumberToHex(HexX, hexY, hexNumber: direction);
             if (x >= 0 && y >= 0 && x < level.Width && y < level.Height)
             {
                 if (level.GetField(x, y).TerrainNumber == TerrainType.Earth.ToOriginal())
@@ -571,9 +547,7 @@ public partial class ArmyHexSprite : UnitHexSprite, IFieldOwner, INegotiationPar
                         ImageSequenceAnimation animation = new(null) { Holder = CreationHolder() };
                         animation.SetImageSequence(gamePack.AbilityControl[AbilityId.Tunneling].ImageSequences.GetImageSequence(0));
                         animation.AnimationLevel = 27;
-                        int deltaX = default;
-                        int deltaY = default;
-                        HexGeometry.HexNumberToPixel(direction, ref deltaX, ref deltaY);
+                        (int deltaX, int deltaY) = HexGeometry.HexNumberToPixel(direction);
                         animation.SetPixelXOffset(deltaX / 2);
                         animation.SetPixelYOffset(deltaY / 2);
                         int hexLevel = HexLevel;
@@ -733,7 +707,7 @@ public partial class ArmyHexSprite : UnitHexSprite, IFieldOwner, INegotiationPar
     {
         bool result = false;
         MapLevel level = GetEngine().StrategicMap.MapContainer.GetMapLevel(mapLevel);
-        HexNumberWalkData.InitializeHexNumberWalk(out HexNumberWalkData walk, x, y, radius: 0);
+        HexNumberWalkData walk = new(x, y, radius: 0);
         while (!result && (walk.Radius == 0 || mode.Contains(ArmyPlaceModes.ScanArea)) && walk.Radius < 30)
         {
             if (walk.X >= 0 && walk.Y >= 0 && walk.X < level.Width && walk.Y < level.Height)
@@ -756,7 +730,7 @@ public partial class ArmyHexSprite : UnitHexSprite, IFieldOwner, INegotiationPar
                 }
             }
 
-            HexNumberWalkData.WalkToNextHexNumber(ref walk);
+            walk.Advance();
         }
 
         return result;

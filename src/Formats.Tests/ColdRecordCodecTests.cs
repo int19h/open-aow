@@ -22,9 +22,9 @@ public sealed class ColdRecordCodecTests : FormatsTest
     [Fact]
     public void AColdRecordCodecConvertsDocumentsOnSeveralThreads()
     {
-        int lazyFailures = CountLazy(out string? lazyError);
-        int pinnedFailures = CountPinned(out string? pinnedError);
-        int documentFailures = CountDocuments(out string? documentError);
+        (int lazyFailures, string? lazyError) = CountLazy();
+        (int pinnedFailures, string? pinnedError) = CountPinned();
+        (int documentFailures, string? documentError) = CountDocuments();
         string first = pinnedError ?? documentError ?? lazyError ?? "";
         Assert.True(
             lazyFailures == 0 && pinnedFailures == 0 && documentFailures == 0,
@@ -32,19 +32,19 @@ public sealed class ColdRecordCodecTests : FormatsTest
     }
 
     /// <summary>Schemas built before the record is registered. The table is still cold at the barrier.</summary>
-    private static int CountLazy(out string? error)
+    private static (int, string? Error) CountLazy()
     {
         FormatSchema[] schemas = [.. Enumerable.Range(0, count: LazyRounds).Select(_ => Schema())];
         RecordCatalog.Register(new DictionaryRecordCatalog(typeof(ColdRaceRecord)));
-        return Count(schemas, action: ConvertDocument, error: out error);
+        return Count(schemas, action: ConvertDocument);
     }
 
     /// <summary>A fresh codec each round, built from the layout before the barrier.</summary>
-    private static int CountPinned(out string? error)
+    private static (int, string? Error) CountPinned()
     {
         RecordTypeInfo info = RecordTypeInfo.Describe(typeof(ColdRaceRecord));
         FormatSchema schema = Schema();
-        error = null;
+        string? error = null;
         int failures = 0;
         for (int round = 0; round < PinnedRounds; round++)
         {
@@ -56,19 +56,19 @@ public sealed class ColdRecordCodecTests : FormatsTest
             }
         }
 
-        return failures;
+        return (failures, error);
     }
 
     /// <summary>A fresh schema each round. Every thread converts the same record document.</summary>
-    private static int CountDocuments(out string? error)
+    private static (int, string? Error) CountDocuments()
     {
         FormatSchema[] schemas = [.. Enumerable.Range(0, count: DocumentRounds).Select(_ => Schema())];
-        return Count(schemas, action: ConvertDocument, error: out error);
+        return Count(schemas, action: ConvertDocument);
     }
 
-    private static int Count(FormatSchema[] schemas, Action<FormatSchema> action, out string? error)
+    private static (int, string? Error) Count(FormatSchema[] schemas, Action<FormatSchema> action)
     {
-        error = null;
+        string? error = null;
         int failures = 0;
         foreach (FormatSchema schema in schemas)
         {
@@ -80,7 +80,7 @@ public sealed class ColdRecordCodecTests : FormatsTest
             }
         }
 
-        return failures;
+        return (failures, error);
     }
 
     private static void ConvertPinned(CatalogRecordCodec codec, FormatSchema schema)

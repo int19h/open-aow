@@ -497,7 +497,11 @@ public partial class ListBox : Control
     }
 
     // AoWListBox.pas:497
-    public override void CheckKeyPress(ref byte key) => Handled = false;
+    public override byte CheckKeyPress(byte key)
+    {
+        Handled = false;
+        return key;
+    }
 
     // AoWListBox.pas:275
     public virtual void SetImageLibraryFrame(InterfaceImageLibrary? value)

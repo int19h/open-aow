@@ -23,8 +23,7 @@ public sealed class BreathOwnHexTests
     {
         using Arena arena = new();
         TacticalBattleUnit unit = arena.PlaceUnit(x: 2, y: 2);
-        int value = 0;
-        Exception? error = Record.Exception(() => arena.BattleAI.EvalBreath(ref value, ignore: null!, ability: AbilityId.FlameThrowing, spell: null, sourceX: 2, sourceY: 2, targetX: 2, targetY: 2, unit: unit));
+        Exception? error = Record.Exception(() => arena.BattleAI.EvalBreath(0, ignore: null!, ability: AbilityId.FlameThrowing, spell: null, sourceX: 2, sourceY: 2, targetX: 2, targetY: 2, unit: unit));
         Assert.Null(error);
     }
 
@@ -37,9 +36,8 @@ public sealed class BreathOwnHexTests
         TacticalBattleUnit unit = arena.PlaceUnit(x: 10, y: 10);
         int x = 0;
         int y = 0;
-        HexGeometry.CenterHexNumberToHex(10, 10, hexNumber: 61, ref x, ref y);
-        int value = 0;
-        Exception? error = Record.Exception(() => arena.BattleAI.EvalBreath(ref value, ignore: null!, ability: AbilityId.FlameThrowing, spell: null, sourceX: 10, sourceY: 10, targetX: x, targetY: y, unit: unit));
+        (x, y) = HexGeometry.CenterHexNumberToHex(10, 10, hexNumber: 61);
+        Exception? error = Record.Exception(() => arena.BattleAI.EvalBreath(0, ignore: null!, ability: AbilityId.FlameThrowing, spell: null, sourceX: 10, sourceY: 10, targetX: x, targetY: y, unit: unit));
         Assert.Null(error);
     }
 
@@ -50,15 +48,13 @@ public sealed class BreathOwnHexTests
     {
         using Arena arena = new();
         TacticalBattleUnit unit = arena.PlaceUnit(x: 10, y: 10);
-        int own = 40;
-        int ownScore = arena.BattleAI.EvalBreath(ref own, ignore: null!, ability: AbilityId.SpellCasting, spell: SpellId.FromInt32(10_000), sourceX: 10, sourceY: 10, targetX: 10, targetY: 10, unit: unit);
+        (int ownScore, int own) = arena.BattleAI.EvalBreath(40, ignore: null!, ability: AbilityId.SpellCasting, spell: SpellId.FromInt32(10_000), sourceX: 10, sourceY: 10, targetX: 10, targetY: 10, unit: unit);
         Assert.Equal(0, ownScore);
         Assert.Equal(40, own);
         int x = 0;
         int y = 0;
-        HexGeometry.CenterHexNumberToHex(10, 10, hexNumber: 61, ref x, ref y);
-        int past = 40;
-        int pastScore = arena.BattleAI.EvalBreath(ref past, ignore: null!, ability: AbilityId.SpellCasting, spell: SpellId.FromInt32(10_000), sourceX: 10, sourceY: 10, targetX: x, targetY: y, unit: unit);
+        (x, y) = HexGeometry.CenterHexNumberToHex(10, 10, hexNumber: 61);
+        (int pastScore, int past) = arena.BattleAI.EvalBreath(40, ignore: null!, ability: AbilityId.SpellCasting, spell: SpellId.FromInt32(10_000), sourceX: 10, sourceY: 10, targetX: x, targetY: y, unit: unit);
         Assert.Equal(0, pastScore);
         Assert.Equal(40, past);
     }
@@ -96,7 +92,7 @@ public sealed class BreathOwnHexTests
             _ = selection.AddUnit(sprite);
             selection.SetCurrentMove(0);
             sprite.SelectedAbility = AbilityId.FlameThrowing.Value;
-            HexGeometry.HexToPixel(2, 2, out int pixelX, out int pixelY);
+            (int pixelX, int pixelY) = HexGeometry.HexToPixel(2, 2);
             selection.RangedPath.Add(new Point3D { X = pixelX + 12, Y = pixelY + 12 });
             RangedPathHexSprite marker = selection.RangedPathHexSprite;
             marker.Selection = selection;

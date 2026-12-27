@@ -175,8 +175,8 @@ public sealed class CombatEstimateCacheTests
         defenderA.SetUnit(MeleeTroop.CreateWithDamage(10, immunities: DamageTypes.None, AbilityId.Strike));
         defenderB.SetUnit(MeleeTroop.CreateWithDamage(9, immunities: DamageTypes.None, AbilityId.Strike, AbilityId.FireStrike));
 
-        attacker.GetTargetCombatValueDamageValue(defenderA, combatValue: out int combatValueA, damageValue: out int damageValueA);
-        attacker.GetTargetCombatValueDamageValue(defenderB, combatValue: out int combatValueB, damageValue: out int damageValueB);
+        (int combatValueA, int damageValueA) = attacker.GetTargetCombatValueDamageValue(defenderA);
+        (int combatValueB, int damageValueB) = attacker.GetTargetCombatValueDamageValue(defenderB);
 
         Assert.Equal(expectedA, combatValueA);
         Assert.Equal(724, combatValueB);

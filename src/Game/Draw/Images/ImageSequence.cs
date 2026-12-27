@@ -121,7 +121,7 @@ public sealed class ImageSequence(ImageSequenceList? owner) : IDisposable
                             if (image is not null)
                             {
                                 imageDimensions = image.GetVisualDimensions();
-                                _ = dimensions.Union(right: imageDimensions, result: out dimensions);
+                                dimensions = dimensions.Union(imageDimensions);
                             }
                         }
                     }
@@ -137,7 +137,7 @@ public sealed class ImageSequence(ImageSequenceList? owner) : IDisposable
                             if (image is not null)
                             {
                                 imageDimensions = image.GetVisualDimensions();
-                                _ = dimensions.Union(right: imageDimensions, result: out dimensions);
+                                dimensions = dimensions.Union(imageDimensions);
                             }
                         }
                     }
@@ -377,7 +377,7 @@ public sealed class ImageSequence(ImageSequenceList? owner) : IDisposable
     {
         bool hasNext = default;
         ReleaseImageLibrary();
-        LibraryDrawing.ReadStringFromStream(ref _imageLibraryName, stream);
+        _imageLibraryName = LibraryDrawing.ReadStringFromStream(stream);
         stream.ReadExactly(Bytes.Of(ref _layer));
         stream.ReadExactly(Bytes.Of(ref _sequenceSpeed));
         stream.ReadExactly(Bytes.Of(ref _sequenceMode));

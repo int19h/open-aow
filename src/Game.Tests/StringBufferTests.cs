@@ -6,17 +6,8 @@ namespace Aow.Game.Tests;
 
 public sealed class StringBufferTests
 {
-    private static void Read(int shape, ref string text, Stream stream)
-    {
-        if (shape == 0)
-        {
-            GameEngine.StringFromStream(ref text, stream);
-        }
-        else
-        {
-            LibraryDrawing.ReadStringFromStream(ref text, stream);
-        }
-    }
+    private static string Read(int shape, Stream stream)
+        => shape == 0 ? GameEngine.StringFromStream(stream) : LibraryDrawing.ReadStringFromStream(stream);
 
     private static MemoryStream Input(int length, ReadOnlySpan<byte> bytes)
     {
@@ -30,45 +21,36 @@ public sealed class StringBufferTests
     [Theory]
     [InlineData(0)]
     [InlineData(2)]
-    public void StringReadersKeepEveryByteAndIndependentAliases(int shape)
+    public void StringReadersKeepEveryByte(int shape)
     {
         byte[] bytes = [.. Enumerable.Range(0, count: 256).Select(i => (byte)i)];
         using MemoryStream stream = Input(bytes.Length, bytes);
-        string text = "old", alias = text;
-        Read(shape, ref text, stream);
+        string text = Read(shape, stream);
         Assert.Equal(bytes, Cp1252.Encode(text).ToArray());
-        Assert.Equal("old", alias);
         Assert.Equal(stream.Length, stream.Position);
     }
 
     [Fact]
-    public void ShortStringFromStreamKeepsTheResizedTail()
+    public void ShortStringFromStreamEndsWithZeros()
     {
         using MemoryStream stream = Input(6, bytes: [0, 0x80, 0xFF]);
-        string text = "seedtail";
-        GameEngine.StringFromStream(ref text, stream);
-        Assert.Equal(new byte[] { 0, 0x80, 0xFF, 100, 116, 97 }, Cp1252.Encode(text).ToArray());
+        Assert.Equal(new byte[] { 0, 0x80, 0xFF, 0, 0, 0 }, Cp1252.Encode(GameEngine.StringFromStream(stream)).ToArray());
     }
 
-    [Theory]
-    [InlineData(2)]
-    public void ShortStringBodiesThrowAndKeepTheResize(int shape)
+    [Fact]
+    public void ShortStringBodiesOfAnImageLibraryThrow()
     {
         using MemoryStream stream = Input(6, bytes: [0, 0x80, 0xFF]);
-        string text = "seedtail";
-        _ = Assert.Throws<EndOfStreamException>(() => Read(shape, ref text, stream));
-        Assert.Equal("seedta"u8.ToArray(), Cp1252.Encode(text).ToArray());
+        _ = Assert.Throws<EndOfStreamException>(() => LibraryDrawing.ReadStringFromStream(stream));
     }
 
     [Theory]
     [InlineData(0)]
     [InlineData(2)]
-    public void NegativeLengthsKeepTheRangeErrorAndOutput(int shape)
+    public void NegativeLengthsKeepTheRangeError(int shape)
     {
         using MemoryStream stream = Input(-1, bytes: []);
-        string text = "old";
-        _ = Assert.Throws<ArgumentOutOfRangeException>(() => Read(shape, ref text, stream));
-        Assert.Equal("old", text);
+        _ = Assert.Throws<ArgumentOutOfRangeException>(() => Read(shape, stream));
     }
 
     private sealed class FailingBodyStream : MemoryStream
@@ -94,15 +76,13 @@ public sealed class StringBufferTests
     [Theory]
     [InlineData(0)]
     [InlineData(2)]
-    public void FailingReadsPublishOnlyTheResize(int shape)
+    public void FailingReadsKeepTheirError(int shape)
     {
         using MemoryStream input = Input(6, bytes: []);
         using FailingBodyStream stream = new() { BodyPosition = (int)input.Length };
         stream.Write(input.ToArray());
         stream.Position = 0;
-        string text = "seedtail";
-        _ = Assert.Throws<IOException>(() => Read(shape, ref text, stream));
-        Assert.Equal("seedta"u8.ToArray(), Cp1252.Encode(text).ToArray());
+        _ = Assert.Throws<IOException>(() => Read(shape, stream));
     }
 
     [Fact]

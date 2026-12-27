@@ -130,7 +130,7 @@ public sealed class TargetSelectionControl(EngineObject creator) : IDisposable
             result = result && mapField.TerrainNumber != TerrainType.Border.ToOriginal();
             if (result && _validateTarget is not null)
             {
-                _validateTarget(this, (sbyte)x, (sbyte)y, targetLevel: (sbyte)mapLevel, isValid: ref result);
+                result = _validateTarget(this, (sbyte)x, (sbyte)y, targetLevel: (sbyte)mapLevel);
             }
         }
         else
@@ -187,16 +187,14 @@ public sealed class TargetSelectionControl(EngineObject creator) : IDisposable
     {
         if (Status.Contains(TargetSelectionStatuses.Activated) && Target.X != -1 && Status.Contains(TargetSelectionStatuses.Visible))
         {
-            HexGeometry.HexToPixel(Target.X, Target.Y, out int x, out int y);
+            (int x, int y) = HexGeometry.HexToPixel(Target.X, Target.Y);
             x -= pixelXSurface;
             y -= pixelYSurface;
-            int deltaX = default;
-            int deltaY = default;
             for (int hexNumber = 0, last = HexNumbers.Count - 1; hexNumber <= last; hexNumber++)
             {
                 if (HexNumbers[hexNumber] >= 0)
                 {
-                    HexGeometry.HexNumberToPixel(hexNumber, ref deltaX, ref deltaY);
+                    (int deltaX, int deltaY) = HexGeometry.HexNumberToPixel(hexNumber);
                     int pixelX = x + deltaX;
                     int pixelY = y + deltaY;
                     if (TargetMode.Contains(TargetSelectionModes.OwnerDraw))

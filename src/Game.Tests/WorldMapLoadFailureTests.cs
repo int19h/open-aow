@@ -47,7 +47,7 @@ public sealed class WorldMapLoadFailureTests : IDisposable
     [InlineData(7)]
     public void AFailedScenarioLoadRestoresTheWorldControls(int state)
     {
-        WorldMap world = Prepare(state, out WorldMapCampaign campaign, out Component owner, out UIContext ui);
+        (WorldMap world, WorldMapCampaign campaign, Component owner, UIContext ui) = Prepare(state);
         using (owner)
         using (ui)
         {
@@ -66,7 +66,7 @@ public sealed class WorldMapLoadFailureTests : IDisposable
     [Fact]
     public void AClosedCampaignFolderShowsItsMessage()
     {
-        WorldMap world = Prepare(state: 7, campaign: out _, owner: out Component owner, ui: out UIContext ui);
+        (WorldMap world, _, Component owner, UIContext ui) = Prepare(state: 7);
         using (owner)
         using (ui)
         {
@@ -84,7 +84,7 @@ public sealed class WorldMapLoadFailureTests : IDisposable
     [Fact]
     public void AFailedTransferLeavesTheWorldControlsAndTheSelection()
     {
-        WorldMap world = Prepare(state: 3, out WorldMapCampaign campaign, out Component owner, out UIContext ui);
+        (WorldMap world, WorldMapCampaign campaign, Component owner, UIContext ui) = Prepare(state: 3);
         using (owner)
         using (ui)
         {
@@ -110,7 +110,7 @@ public sealed class WorldMapLoadFailureTests : IDisposable
     [InlineData(7)]
     public void FailedLoadsKeepTheCampaignMap(int state)
     {
-        WorldMap world = Prepare(state, out WorldMapCampaign campaign, out Component owner, out UIContext ui);
+        (WorldMap world, WorldMapCampaign campaign, Component owner, UIContext ui) = Prepare(state);
         using (owner)
         using (ui)
         {
@@ -173,7 +173,7 @@ public sealed class WorldMapLoadFailureTests : IDisposable
             .Add("root", root);
     }
 
-    private WorldMap Prepare(int state, out WorldMapCampaign campaign, out Component owner, out UIContext ui)
+    private (WorldMap, WorldMapCampaign Campaign, Component Owner, UIContext UI) Prepare(int state)
     {
         _sound = AudioHost.SoundSystem;
         _songs = AudioHost.SongPlayer;
@@ -191,7 +191,7 @@ public sealed class WorldMapLoadFailureTests : IDisposable
         }
 
         EngineFixture.Engine.NewCampaign(WorldMapCampaign.ClassId);
-        campaign = EngineFixture.Engine.Campaign!;
+        WorldMapCampaign campaign = EngineFixture.Engine.Campaign!;
         WorldMapCampaignScenario current = Scenario(campaign, id: 10);
         WorldMapCampaignScenario next = Scenario(campaign, id: 11);
         current.SetPath(0, value: next.Id);
@@ -199,8 +199,8 @@ public sealed class WorldMapLoadFailureTests : IDisposable
         campaign.CurrentScenarioId = 0;
         campaign.SelectNextScenario(1);
         campaign.State = state;
-        owner = new Component();
-        ui = new UIContext(EngineFixture.Engine);
+        Component owner = new();
+        UIContext ui = new(EngineFixture.Engine);
         General general = ui.Add(new General(ui));
         general.Manager = new WindowManager(owner);
         _ = ui.Add(new FileDialogWindow(ui));
@@ -212,7 +212,7 @@ public sealed class WorldMapLoadFailureTests : IDisposable
         Fill(title, owner);
         title.Window.Visible = true;
         LegacyApplication.MessageHandler = _ => { };
-        return world;
+        return (world, campaign, owner, ui);
     }
 
     private static WorldMapCampaignScenario Scenario(WorldMapCampaign campaign, int id)

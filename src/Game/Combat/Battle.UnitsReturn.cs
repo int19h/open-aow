@@ -213,7 +213,7 @@ public partial class Battle
     // from is not asked for its ground. A hex never gets a second army (deviations.md section 220).
     private MapField? FindPlace(MapCoordinate location, PlayerId? player, Troop troop, bool isAtHome)
     {
-        HexNumberWalkData.InitializeHexNumberWalk(out HexNumberWalkData walk, location.X, location.Y, radius: 0);
+        HexNumberWalkData walk = new(location.X, location.Y, radius: 0);
         MapContainer container = GetEngine().StrategicMap.MapContainer;
         int scanRadius = Math.Max(container.Width, container.Height);
         while (walk.Radius <= scanRadius)
@@ -233,7 +233,7 @@ public partial class Battle
                 }
             }
 
-            HexNumberWalkData.WalkToNextHexNumber(ref walk);
+            walk.Advance();
         }
 
         return null;

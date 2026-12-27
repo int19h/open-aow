@@ -130,7 +130,7 @@ public class AIGroupDefendTargetSelector : AIGroupTask
         {
             result = 0;
             int index = _pathStep;
-            BattleFieldInfo.SetupBattleFieldInfo(out BattleFieldInfo info, _control.Group.Player, relation: _control.Group.IndependentRelation, requests: BattleFieldInfoRequests.None, _damageTypes);
+            BattleFieldInfo info = BattleFieldInfo.SetupBattleFieldInfo(_control.Group.Player, relation: _control.Group.IndependentRelation, requests: BattleFieldInfoRequests.None, _damageTypes);
             info.FriendlyRelations = DiplomaticRelations.None;
             info.Requests |= BattleFieldInfoRequests.IgnorePassiveIndependents;
             while (index < path.Count)
@@ -139,7 +139,7 @@ public class AIGroupDefendTargetSelector : AIGroupTask
                 PathStep stepForLevel = path[index];
                 PathStep stepForY = path[index];
                 PathStep stepForX = path[index];
-                GetEngine().StrategicMap.RetrieveBattleFieldInfo(stepForX.Location.X, stepForY.Location.Y, stepForLevel.Location.MapLevel, radius: _battleFieldRadius, ref info);
+                info = GetEngine().StrategicMap.RetrieveBattleFieldInfo(stepForX.Location.X, stepForY.Location.Y, stepForLevel.Location.MapLevel, radius: _battleFieldRadius, info);
                 if (result < info.Strength)
                 {
                     result = info.Strength;
@@ -157,7 +157,7 @@ public class AIGroupDefendTargetSelector : AIGroupTask
     }
 
     // AGCPlugins.pas:213
-    public void TargetFoundEvent(MoveTarget target, ref bool searchDone)
+    public void TargetFoundEvent(MoveTarget target)
     {
         AIGroupControlTarget newTarget = new(null)
         {

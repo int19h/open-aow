@@ -9,10 +9,10 @@ public sealed partial class StrategicMap
 {
     // Commits each completed field into info through the pure value Fold. The legacy try/finally
     // also wrote a mid-field partial sum on a throw, and no caller catches around this method.
-    public void RetrieveBattleFieldInfo(int x, int y, int level, int radius, ref BattleFieldInfo info)
+    public BattleFieldInfo RetrieveBattleFieldInfo(int x, int y, int level, int radius, BattleFieldInfo info)
     {
         MapLevel mapLevel = MapContainer.GetMapLevel(level);
-        HexNumberWalkData.InitializeHexNumberWalk(out HexNumberWalkData walk, x, y, radius: 0);
+        HexNumberWalkData walk = new(x, y, radius: 0);
         while (walk.Radius <= radius)
         {
             if (walk.X >= 0 && walk.Y >= 0 && walk.X < mapLevel.Width && walk.Y < mapLevel.Height)
@@ -22,7 +22,8 @@ public sealed partial class StrategicMap
                 info.Strength = Math.Max(info.Strength, info.Strength + fieldStrength.Strength);
             }
 
-            HexNumberWalkData.WalkToNextHexNumber(ref walk);
+            walk.Advance();
         }
+        return info;
     }
 }

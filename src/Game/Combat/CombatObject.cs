@@ -87,10 +87,11 @@ public class CombatObject(CustomNode? owner) : EngineObject(owner)
     }
 
     // Combat.pas:5524
-    public virtual void GetTargetCombatValueDamageValue(CombatObject target, out int combatValue, out int damageValue)
+    public virtual (int CombatValue, int DamageValue) GetTargetCombatValueDamageValue(CombatObject target)
     {
-        combatValue = 0;
-        damageValue = 0;
+        int combatValue = 0;
+        int damageValue = 0;
+        return (combatValue, damageValue);
     }
 
     // Combat.pas:5527
@@ -308,7 +309,7 @@ public class CombatObject(CustomNode? owner) : EngineObject(owner)
     {
         if (combatObject.Side != Side)
         {
-            GetTargetCombatValueDamageValue(combatObject, out int combatValue, out int damageValue);
+            (int combatValue, int damageValue) = GetTargetCombatValueDamageValue(combatObject);
             int wallCombatValue = Combat.CombatData.WallType != 0 ? GetTargetWallCombatValue(combatObject) : 0;
 
             AddTarget(combatObject, combatValue, wallCombatValue, damageValue);
@@ -636,7 +637,7 @@ public class CombatObject(CustomNode? owner) : EngineObject(owner)
             CombatObject target = side.GetObjects(i);
             if (!target.Status.Contains(CombatObjectStatuses.Destroyed))
             {
-                GetTargetCombatValueDamageValue(target, out int combatValue, out int damageValue);
+                (int combatValue, int damageValue) = GetTargetCombatValueDamageValue(target);
                 int wallCombatValue = Combat.CombatData.WallType != 0 ? GetTargetWallCombatValue(target) : 0;
 
                 AddTarget(target, combatValue, wallCombatValue, damageValue);

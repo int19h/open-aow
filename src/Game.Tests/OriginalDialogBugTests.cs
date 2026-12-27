@@ -491,10 +491,9 @@ public sealed class OriginalDialogBugTests
         EngineFixture.Engine.Debug = true;
         string? message = null;
         combat.ShowingMessage += (_, args) => message = args.Info.Text;
-        ushort key = 118;
         try
         {
-            dialog.MapWindowKeyDown(dialog.MainWindow, ref key, shift: ShiftStates.None);
+            dialog.MapWindowKeyDown(dialog.MainWindow, key: 118, shift: ShiftStates.None);
 
             Assert.False(combat.ExplorationEnabled);
             Assert.Equal("Exploration Disabled", message);

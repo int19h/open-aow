@@ -727,9 +727,7 @@ public sealed partial class EventWindowBattle670Tests(ITestOutputHelper output)
         {
             for (int x = 5; x < level.Width - 5; x++)
             {
-                int nextX = 0;
-                int nextY = 0;
-                HexGeometry.CenterHexNumberToHex(x, y, hexNumber: 1, ref nextX, ref nextY);
+                (int nextX, int nextY) = HexGeometry.CenterHexNumberToHex(x, y, hexNumber: 1);
                 if (IsFree(x, y) && IsFree(nextX, nextY) && defender.Army.CanPlace(x, y, mapLevel: 0) && attacker.Army.CanPlace(nextX, nextY, mapLevel: 0))
                 {
                     Assert.True(map.PlaceHex(defender, x, y, L: 0));

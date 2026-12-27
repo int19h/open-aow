@@ -932,9 +932,9 @@ public class AIGroupTargetSelector : AIGroupTask
         int result;
         if (target.Data.TargetType != AITargetType.Negotiate)
         {
-            BattleFieldInfo.SetupBattleFieldInfo(out BattleFieldInfo info, GroupControl.Group.Player, relation: GroupControl.Group.IndependentRelation, requests: BattleFieldInfoRequests.None, _damageTypes);
+            BattleFieldInfo info = BattleFieldInfo.SetupBattleFieldInfo(GroupControl.Group.Player, relation: GroupControl.Group.IndependentRelation, requests: BattleFieldInfoRequests.None, _damageTypes);
             info.FriendlyRelations = DiplomaticRelations.None;
-            GetEngine().StrategicMap.RetrieveBattleFieldInfo(target.Location.X, target.Location.Y, target.Location.MapLevel, radius: 1, ref info);
+            info = GetEngine().StrategicMap.RetrieveBattleFieldInfo(target.Location.X, target.Location.Y, target.Location.MapLevel, radius: 1, info);
             result = Round((double)GetRequiredSuperiority(target) * info.Strength);
             DefenseRequirements strengths = GetEngine().StrategicMap.MapContainer.GetFieldMapCoordinate(target.Location).GetDefenseRequirements(GroupControl.Group.Player);
             Array10<int> damageStrengths = strengths.DamageStrengths;
@@ -963,10 +963,10 @@ public class AIGroupTargetSelector : AIGroupTask
         int result;
         if (((double)BattleFieldFactor > 0 || (double)CurrentBattleFieldFactor > 0) && target.Data.TargetType != AITargetType.Negotiate)
         {
-            BattleFieldInfo.SetupBattleFieldInfo(out BattleFieldInfo info, GroupControl.Group.Player, relation: GroupControl.Group.IndependentRelation, requests: BattleFieldInfoRequests.None, _damageTypes);
+            BattleFieldInfo info = BattleFieldInfo.SetupBattleFieldInfo(GroupControl.Group.Player, relation: GroupControl.Group.IndependentRelation, requests: BattleFieldInfoRequests.None, _damageTypes);
             info.Units = GroupControl.Group.Units;
             info.Requests |= BattleFieldInfoRequests.IgnorePassiveIndependents;
-            GetEngine().StrategicMap.RetrieveBattleFieldInfo(target.Location.X, target.Location.Y, target.Location.MapLevel, radius: _battleFieldRadius, ref info);
+            info = GetEngine().StrategicMap.RetrieveBattleFieldInfo(target.Location.X, target.Location.Y, target.Location.MapLevel, radius: _battleFieldRadius, info);
             result = Round((double)GetRequiredBattleFieldSuperiority(target) * (info.Strength - info.FriendlyStrength));
         }
         else

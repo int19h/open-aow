@@ -100,7 +100,11 @@ public sealed partial class Image(Component? owner) : Control(owner)
     }
 
     // AoWImage.pas:203
-    public override void CheckKeyPress(ref byte key) => Handled = false;
+    public override byte CheckKeyPress(byte key)
+    {
+        Handled = false;
+        return key;
+    }
 
     // AoWImage.pas:88
     public void SetAnimation(bool value)

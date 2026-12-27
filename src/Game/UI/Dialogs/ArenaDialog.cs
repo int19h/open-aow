@@ -175,7 +175,7 @@ public sealed partial class ArenaDialog(UIContext ui) : UIModule(ui)
         int viewWidth = viewRectangle.Right - viewRectangle.Left;
         int viewHeight = viewRectangle.Bottom - viewRectangle.Top;
         int hexY = Event.Arena.HexY;
-        HexGeometry.HexToPixel(Event.Arena.HexX, hexY, out int x, out int y);
+        (int x, int y) = HexGeometry.HexToPixel(Event.Arena.HexX, hexY);
         x = x + 16 - (viewWidth >>> 1);
         y = y + 16 - (viewHeight >>> 1);
         if (x < 16)

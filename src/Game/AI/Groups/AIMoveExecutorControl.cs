@@ -61,7 +61,7 @@ public partial class AIMoveExecutorControl : EngineObject
     {
         AIMoveExecutorMove? move = null;
         // The units of the executor stand on the field that their entries name, so the field has their army.
-        army.RetrieveArmy(selection, army: out ArmyHexSprite? armyHexSprite, out int armySelection);
+        (ArmyHexSprite? armyHexSprite, int armySelection) = army.RetrieveArmy(selection);
         byte moveResult = 0;
         MoveControlSettings settings = RefCountedInitialization.Run(
             () => new MoveControlSettings(null),
@@ -76,7 +76,7 @@ public partial class AIMoveExecutorControl : EngineObject
                 GetEngine().StrategicMap.MoveControl.ProcessMove(settings);
                 MapLevel level = GetEngine().StrategicMap.MapContainer.GetMapLevel(mapLevel);
                 RecordList<SurroundCandidate> candidates = [];
-                HexNumberWalkData.InitializeHexNumberWalk(out HexNumberWalkData walk, x, y, radius: 1);
+                HexNumberWalkData walk = new(x, y, radius: 1);
                 while (walk.Radius <= 1)
                 {
                     if (walk.X >= 0 && walk.Y >= 0 && walk.X < level.Width && walk.Y < level.Height)
@@ -92,7 +92,7 @@ public partial class AIMoveExecutorControl : EngineObject
                         }
                     }
 
-                    HexNumberWalkData.WalkToNextHexNumber(ref walk);
+                    walk.Advance();
                 }
 
                 if (candidates.Count != 0)

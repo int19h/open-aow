@@ -42,7 +42,7 @@ public class HexBridge(CustomNode? owner) : AbstractRoad(owner)
     public override void Connect()
     {
         MapLevel level = Owner.Owner;
-        HexNumberWalkData.InitializeHexNumberWalk(out HexNumberWalkData walk, Owner.HexX, Owner.HexY, radius: 1);
+        HexNumberWalkData walk = new(Owner.HexX, Owner.HexY, radius: 1);
         while (walk.Radius <= 1)
         {
             if (walk.X >= 0 && walk.Y >= 0 && walk.X < level.Width && walk.Y < level.Height)
@@ -51,7 +51,7 @@ public class HexBridge(CustomNode? owner) : AbstractRoad(owner)
             }
 
             // The original advances inside the test, so a neighbour off the map holds it for ever (deviations.md section 119).
-            HexNumberWalkData.WalkToNextHexNumber(ref walk);
+            walk.Advance();
         }
 
         base.Connect();
@@ -61,7 +61,7 @@ public class HexBridge(CustomNode? owner) : AbstractRoad(owner)
     public override void Disconnect()
     {
         MapLevel level = Owner.Owner;
-        HexNumberWalkData.InitializeHexNumberWalk(out HexNumberWalkData walk, Owner.HexX, Owner.HexY, radius: 1);
+        HexNumberWalkData walk = new(Owner.HexX, Owner.HexY, radius: 1);
         while (walk.Radius <= 1)
         {
             if (walk.X >= 0 && walk.Y >= 0 && walk.X < level.Width && walk.Y < level.Height)
@@ -70,7 +70,7 @@ public class HexBridge(CustomNode? owner) : AbstractRoad(owner)
             }
 
             // Section 119, as in Connect.
-            HexNumberWalkData.WalkToNextHexNumber(ref walk);
+            walk.Advance();
         }
 
         base.Disconnect();
@@ -101,7 +101,7 @@ public class HexBridge(CustomNode? owner) : AbstractRoad(owner)
     // HxBridge.pas:186
     public override void Show(int pixelXSurface, int pixelYSurface, in LockedSurface lockedSurface)
     {
-        HexGeometry.HexToPixel(Owner.HexX, Owner.HexY, out int pixelX, out int pixelY);
+        (int pixelX, int pixelY) = HexGeometry.HexToPixel(Owner.HexX, Owner.HexY);
         // A bridge without a direction has no picture, so its number -1 fails there, as in the original.
         ImageDraw.Required(base.Resource.ImageLibrary, index: Direction ?? -1).Show(pixelX - pixelXSurface - 23, pixelY - pixelYSurface - 20, lockedSurface);
     }
@@ -111,15 +111,13 @@ public class HexBridge(CustomNode? owner) : AbstractRoad(owner)
     {
         if (info.HexNumber != 0)
         {
-            int hexX = default;
-            int hexY = default;
             MapField mapField;
             if (_sideA.IndexOf((byte)info.HexNumber) != -1)
             {
                 for (int i = 0, last = _sideB.Count - 1; i <= last; i++)
                 {
                     int sideB = _sideB[i];
-                    HexGeometry.CenterHexNumberToHex(Owner.HexX, Owner.HexY, hexNumber: sideB, ref hexX, ref hexY);
+                    (int hexX, int hexY) = HexGeometry.CenterHexNumberToHex(Owner.HexX, Owner.HexY, hexNumber: sideB);
                     mapField = GetEngine().StrategicMap.MapContainer.GetField(hexX, hexY, Owner.HexLevel);
                     // A far field with no terrain is not a destination. ExecuteExternalMove treats a cost of -1 as the source points.
                     if (mapField.TerrainNumber >= 0)
@@ -135,7 +133,7 @@ public class HexBridge(CustomNode? owner) : AbstractRoad(owner)
                     for (int i = 0, last = _sideA.Count - 1; i <= last; i++)
                     {
                         int sideA = _sideA[i];
-                        HexGeometry.CenterHexNumberToHex(Owner.HexX, Owner.HexY, hexNumber: sideA, ref hexX, ref hexY);
+                        (int hexX, int hexY) = HexGeometry.CenterHexNumberToHex(Owner.HexX, Owner.HexY, hexNumber: sideA);
                         mapField = GetEngine().StrategicMap.MapContainer.GetField(hexX, hexY, Owner.HexLevel);
                         if (mapField.TerrainNumber >= 0)
                         {
@@ -241,15 +239,13 @@ public class HexBridge(CustomNode? owner) : AbstractRoad(owner)
     // HxBridge.pas:229
     public bool DirectionValid(MapField mapField, int direction)
     {
-        int hexX = default;
-        int hexY = default;
         MapLevel level = mapField.Owner;
-        HexGeometry.CenterHexNumberToHex(mapField.HexX, mapField.HexY, hexNumber: direction + 1, ref hexX, ref hexY);
+        (int hexX, int hexY) = HexGeometry.CenterHexNumberToHex(mapField.HexX, mapField.HexY, hexNumber: direction + 1);
         if (hexX >= 0 && hexY >= 0 && hexX < level.Width && hexY < level.Height)
         {
             if (Land(level.GetField(hexX, hexY)))
             {
-                HexGeometry.CenterHexNumberToHex(mapField.HexX, mapField.HexY, hexNumber: direction + 4, ref hexX, ref hexY);
+                (hexX, hexY) = HexGeometry.CenterHexNumberToHex(mapField.HexX, mapField.HexY, hexNumber: direction + 4);
                 if (hexX >= 0 && hexY >= 0 && hexX < level.Width && hexY < level.Height)
                 {
                     return Land(level.GetField(hexX, hexY));
@@ -270,30 +266,28 @@ public class HexBridge(CustomNode? owner) : AbstractRoad(owner)
             MapLevel level = Owner.Owner;
             int hexX = Owner.HexX;
             int hexY = Owner.HexY;
-            int x = default;
-            int y = default;
             switch (Direction)
             {
                 case 0:
-                    HexGeometry.CenterHexNumberToHex(hexX, hexY, hexNumber: 2, ref x, ref y);
+                    (int x, int y) = HexGeometry.CenterHexNumberToHex(hexX, hexY, hexNumber: 2);
                     if (IsExclusiveSide(level, x, y))
                     {
                         _sideB.Add(2);
                     }
 
-                    HexGeometry.CenterHexNumberToHex(hexX, hexY, hexNumber: 3, ref x, ref y);
+                    (x, y) = HexGeometry.CenterHexNumberToHex(hexX, hexY, hexNumber: 3);
                     if (IsExclusiveSide(level, x, y))
                     {
                         _sideB.Add(3);
                     }
 
-                    HexGeometry.CenterHexNumberToHex(hexX, hexY, hexNumber: 5, ref x, ref y);
+                    (x, y) = HexGeometry.CenterHexNumberToHex(hexX, hexY, hexNumber: 5);
                     if (IsExclusiveSide(level, x, y))
                     {
                         _sideA.Add(5);
                     }
 
-                    HexGeometry.CenterHexNumberToHex(hexX, hexY, hexNumber: 6, ref x, ref y);
+                    (x, y) = HexGeometry.CenterHexNumberToHex(hexX, hexY, hexNumber: 6);
                     if (IsExclusiveSide(level, x, y))
                     {
                         _sideA.Add(6);
@@ -301,25 +295,25 @@ public class HexBridge(CustomNode? owner) : AbstractRoad(owner)
 
                     break;
                 case 1:
-                    HexGeometry.CenterHexNumberToHex(hexX, hexY, hexNumber: 3, ref x, ref y);
+                    (x, y) = HexGeometry.CenterHexNumberToHex(hexX, hexY, hexNumber: 3);
                     if (IsExclusiveSide(level, x, y))
                     {
                         _sideB.Add(3);
                     }
 
-                    HexGeometry.CenterHexNumberToHex(hexX, hexY, hexNumber: 4, ref x, ref y);
+                    (x, y) = HexGeometry.CenterHexNumberToHex(hexX, hexY, hexNumber: 4);
                     if (IsExclusiveSide(level, x, y))
                     {
                         _sideB.Add(4);
                     }
 
-                    HexGeometry.CenterHexNumberToHex(hexX, hexY, hexNumber: 6, ref x, ref y);
+                    (x, y) = HexGeometry.CenterHexNumberToHex(hexX, hexY, hexNumber: 6);
                     if (IsExclusiveSide(level, x, y))
                     {
                         _sideA.Add(6);
                     }
 
-                    HexGeometry.CenterHexNumberToHex(hexX, hexY, hexNumber: 1, ref x, ref y);
+                    (x, y) = HexGeometry.CenterHexNumberToHex(hexX, hexY, hexNumber: 1);
                     if (IsExclusiveSide(level, x, y))
                     {
                         _sideA.Add(1);
@@ -327,25 +321,25 @@ public class HexBridge(CustomNode? owner) : AbstractRoad(owner)
 
                     break;
                 case 2:
-                    HexGeometry.CenterHexNumberToHex(hexX, hexY, hexNumber: 1, ref x, ref y);
+                    (x, y) = HexGeometry.CenterHexNumberToHex(hexX, hexY, hexNumber: 1);
                     if (IsExclusiveSide(level, x, y))
                     {
                         _sideB.Add(1);
                     }
 
-                    HexGeometry.CenterHexNumberToHex(hexX, hexY, hexNumber: 2, ref x, ref y);
+                    (x, y) = HexGeometry.CenterHexNumberToHex(hexX, hexY, hexNumber: 2);
                     if (IsExclusiveSide(level, x, y))
                     {
                         _sideB.Add(2);
                     }
 
-                    HexGeometry.CenterHexNumberToHex(hexX, hexY, hexNumber: 4, ref x, ref y);
+                    (x, y) = HexGeometry.CenterHexNumberToHex(hexX, hexY, hexNumber: 4);
                     if (IsExclusiveSide(level, x, y))
                     {
                         _sideA.Add(4);
                     }
 
-                    HexGeometry.CenterHexNumberToHex(hexX, hexY, hexNumber: 5, ref x, ref y);
+                    (x, y) = HexGeometry.CenterHexNumberToHex(hexX, hexY, hexNumber: 5);
                     if (IsExclusiveSide(level, x, y))
                     {
                         _sideA.Add(5);

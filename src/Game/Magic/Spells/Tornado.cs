@@ -82,7 +82,7 @@ public class Tornado : GlobalTargetSpell
         MovePointTable table = armyHexSprite.Army.CreateMovePointTable(selection);
         int hexY = armyHexSprite.HexY;
         int hexX = armyHexSprite.HexX;
-        HexNumberWalkData.InitializeHexNumberWalk(out HexNumberWalkData walk, hexX, hexY, radius: 10);
+        HexNumberWalkData walk = new(hexX, hexY, radius: 10);
         MapLevel mapLevel = GetEngine().StrategicMap.MapContainer.MapLevels[armyHexSprite.HexLevel];
         MapField mapField;
         while (walk.Radius < 15)
@@ -97,7 +97,7 @@ public class Tornado : GlobalTargetSpell
                 }
             }
 
-            HexNumberWalkData.WalkToNextHexNumber(ref walk);
+            walk.Advance();
         }
 
         bool found = false;

@@ -453,7 +453,7 @@ public sealed class InvariantFlowTests
                     {
                         int neighborX = 0;
                         int neighborY = 0;
-                        HexGeometry.CenterHexNumberToHex(army.Location.X, army.Location.Y, hexNumber: direction, ref neighborX, ref neighborY);
+                        (neighborX, neighborY) = HexGeometry.CenterHexNumberToHex(army.Location.X, army.Location.Y, hexNumber: direction);
                         if (neighborX < 0 || neighborY < 0 || neighborX >= map.MapContainer.Width || neighborY >= map.MapContainer.Height)
                         {
                             continue;

@@ -879,7 +879,7 @@ public sealed partial class CityScreen(UIContext ui) : UIModule(ui)
             if (mapObject is not null)
             {
                 int mapObjectHexY = mapObject.HexY;
-                HexGeometry.HexToPixel(mapObject.HexX, mapObjectHexY, out _viewX, out _viewY);
+                (_viewX, _viewY) = HexGeometry.HexToPixel(mapObject.HexX, mapObjectHexY);
                 _viewX = _viewX + 16 - (MapView.WinWidth / 2);
                 _viewY = _viewY + 16 - (MapView.WinHeight / 2);
             }

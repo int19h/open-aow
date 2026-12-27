@@ -533,7 +533,7 @@ public sealed class CombatPredictor : IDisposable
                 AddWall(wallType);
                 WallTerrain = targetField.TerrainNumber;
             }
-            HexNumberWalkData.InitializeHexNumberWalk(out HexNumberWalkData walk, x, y, radius: 0);
+            HexNumberWalkData walk = new(x, y, radius: 0);
             while (walk.Radius <= 1)
             {
                 if (walk.X >= 0 && walk.Y >= 0 && walk.X < level.Width && walk.Y < level.Height)
@@ -559,7 +559,7 @@ public sealed class CombatPredictor : IDisposable
                     }
                 }
 
-                HexNumberWalkData.WalkToNextHexNumber(ref walk);
+                walk.Advance();
             }
         }
     }

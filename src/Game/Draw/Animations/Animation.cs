@@ -95,7 +95,7 @@ public class Animation(CustomNode? owner, ShowAnimationEvent? show = null, Actio
     // Animation.pas:199
     public override int GetShowPriority()
     {
-        HexGeometry.HexToPixel(Location.X, Location.Y, out int x, out int y);
+        (int x, int y) = HexGeometry.HexToPixel(Location.X, Location.Y);
         return (AnimationLevel << 26) + ((y + Dimensions.Bottom) << 13) + x;
     }
 
@@ -104,7 +104,7 @@ public class Animation(CustomNode? owner, ShowAnimationEvent? show = null, Actio
     {
         if (!_state.Contains(States.Placed))
         {
-            HexGeometry.HexToPixel(Location.X, Location.Y, out int x, out int y);
+            (int x, int y) = HexGeometry.HexToPixel(Location.X, Location.Y);
             _ = AnimationControlMode().Contains(AnimationControlModes.OwnedByMap)
                 ? PlaceOnMap(AnimationMap.MapContainer, x + Dimensions.Left, y + Dimensions.Top, Location.MapLevel, x + Dimensions.Right, y + Dimensions.Bottom)
                 : PlaceUserOnMap(AnimationMap.MapContainer, x + Dimensions.Left, y + Dimensions.Top, Location.MapLevel, x + Dimensions.Right, y + Dimensions.Bottom);
@@ -118,7 +118,7 @@ public class Animation(CustomNode? owner, ShowAnimationEvent? show = null, Actio
     {
         if (_state.Contains(States.Placed))
         {
-            HexGeometry.HexToPixel(Location.X, Location.Y, out int x, out int y);
+            (int x, int y) = HexGeometry.HexToPixel(Location.X, Location.Y);
             if (AnimationControlMode().Contains(AnimationControlModes.OwnedByMap))
             {
                 RemoveFromMap(x + Dimensions.Left, y + Dimensions.Top, x + Dimensions.Right, y + Dimensions.Bottom);
@@ -138,7 +138,7 @@ public class Animation(CustomNode? owner, ShowAnimationEvent? show = null, Actio
     // Animation.pas:349
     public override bool Place(MapContainer map, int pixelX, int pixelY, int hexLevel)
     {
-        HexGeometry.PixelToHex(pixelX, vertical: pixelY, out int x, out int y);
+        (int x, int y) = HexGeometry.PixelToHex(pixelX, vertical: pixelY);
         return PlaceHex(map, x.TruncateToSByte(), y.TruncateToSByte(), hexLevel: hexLevel.TruncateToSByte());
     }
 

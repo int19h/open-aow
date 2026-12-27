@@ -308,7 +308,7 @@ public sealed class ImageDecodeTests(ITestOutputHelper output)
                                 Rect found = default;
                                 hash.Add(Read(() =>
                                 {
-                                    LockedSurface.MinimizeTransparentRectangle(lockedSurface, searchRectangle: rectangle, transparentColor: key, opaqueRectangle: out found);
+                                    found = LockedSurface.MinimizeTransparentRectangle(lockedSurface, searchRectangle: rectangle, transparentColor: key);
                                     return 0;
                                 }));
                                 foreach (int value in new[] { found.Left, found.Top, found.Right, found.Bottom })
@@ -319,7 +319,7 @@ public sealed class ImageDecodeTests(ITestOutputHelper output)
                                 found = default;
                                 hash.Add(Read(() =>
                                 {
-                                    BitMask.MinimizeInverseTransparentRectangle(lockedSurface, searchRectangle: rectangle, transparentColor: key, maskRectangle: out found);
+                                    found = BitMask.MinimizeInverseTransparentRectangle(lockedSurface, searchRectangle: rectangle, transparentColor: key);
                                     return 0;
                                 }));
                                 foreach (int value in new[] { found.Left, found.Top, found.Right, found.Bottom })

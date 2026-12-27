@@ -1970,7 +1970,7 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
     public void ExecuteTrailOfDarkness(MapField mapField)
     {
         MapLevel level = mapField.Owner;
-        HexNumberWalkData.InitializeHexNumberWalk(out HexNumberWalkData walk, mapField.HexX, mapField.HexY, radius: 0);
+        HexNumberWalkData walk = new(mapField.HexX, mapField.HexY, radius: 0);
         while (walk.Radius <= 1)
         {
             if (walk.X >= 0 && walk.X < level.Width && walk.Y >= 0 && walk.Y < level.Height)
@@ -1988,32 +1988,22 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
                 }
             }
 
-            HexNumberWalkData.WalkToNextHexNumber(ref walk);
+            walk.Advance();
         }
 
         GetEngine().StrategicMap.MapChangedRadius(mapField.HexX, mapField.HexY, L: mapField.HexLevel, radius: 1);
     }
 
     // Unit.PAS:1038
-    public void PathOfLifeTerrainChange(MapField mapField, ref sbyte terrainType, in sbyte overlayType)
-    {
-        if (terrainType is not (int)TerrainType.Ice and not (int)TerrainType.Water && mapField.HexLevel == 0)
-        {
-            terrainType = (int)TerrainType.Grass;
-        }
-    }
+    public sbyte PathOfLifeTerrainChange(MapField mapField, sbyte terrainType, sbyte overlayType)
+        => terrainType is not (int)TerrainType.Ice and not (int)TerrainType.Water && mapField.HexLevel == 0 ? (sbyte)TerrainType.Grass : terrainType;
 
     // Unit.PAS:1043
-    public void PathOfDecayTerrainChange(MapField mapField, ref sbyte terrainType, in sbyte overlayType)
-    {
-        if (terrainType is not (int)TerrainType.Ice and not (int)TerrainType.Water && mapField.HexLevel == 0)
-        {
-            terrainType = (int)TerrainType.Wasteland;
-        }
-    }
+    public sbyte PathOfDecayTerrainChange(MapField mapField, sbyte terrainType, sbyte overlayType)
+        => terrainType is not (int)TerrainType.Ice and not (int)TerrainType.Water && mapField.HexLevel == 0 ? (sbyte)TerrainType.Wasteland : terrainType;
 
     // Unit.PAS:1048
-    public void PathOfFrostTerrainChange(MapField mapField, ref sbyte terrainType, in sbyte overlayType)
+    public sbyte PathOfFrostTerrainChange(MapField mapField, sbyte terrainType, sbyte overlayType)
     {
         if (terrainType is ((int)TerrainType.Water) or ((int)TerrainType.UndergroundWater))
         {
@@ -2038,6 +2028,8 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
                 }
             }
         }
+
+        return terrainType;
     }
 
     // Unit.PAS:1066. The original tests the stored terrain number, and -1 falls outside 6 and 13.
@@ -2426,7 +2418,7 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
     /// <summary>Whether a hex that <see cref="Place"/> scans in this mode can take the unit.</summary>
     public bool CanPlaceNear(int X, int Y, int L, PlayerId? player, UnitPlaceModes mode)
     {
-        HexNumberWalkData.InitializeHexNumberWalk(out HexNumberWalkData walk, X, Y, radius: 0);
+        HexNumberWalkData walk = new(X, Y, radius: 0);
         while ((walk.Radius == 0 || mode.Contains(UnitPlaceModes.ScanArea)) && walk.Radius < PlaceScanRadius)
         {
             if (CanPlace(walk.X, walk.Y, L, player, mode))
@@ -2434,7 +2426,7 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
                 return true;
             }
 
-            HexNumberWalkData.WalkToNextHexNumber(ref walk);
+            walk.Advance();
         }
 
         return false;
@@ -2448,7 +2440,7 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
         ThrowIfDisposed();
         ThrowIfRetired();
         ArmyHexSprite? result = null;
-        HexNumberWalkData.InitializeHexNumberWalk(out HexNumberWalkData walk, X, Y, radius: 0);
+        HexNumberWalkData walk = new(X, Y, radius: 0);
         while (result is null && (walk.Radius == 0 || mode.Contains(UnitPlaceModes.ScanArea)) && walk.Radius < PlaceScanRadius)
         {
             if (CanPlace(walk.X, walk.Y, L, player, mode))
@@ -2485,7 +2477,7 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
 
             if (result is null)
             {
-                HexNumberWalkData.WalkToNextHexNumber(ref walk);
+                walk.Advance();
             }
         }
 

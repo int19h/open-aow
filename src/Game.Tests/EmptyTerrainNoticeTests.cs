@@ -222,11 +222,12 @@ public sealed class EmptyTerrainNoticeTests
                 Y: 0,
                 L: 0,
                 radius: 0,
-                changeTerrainProc: (changedField, ref terrainType, in overlayType) =>
+                changeTerrainProc: (changedField, terrainType, overlayType) =>
                 {
                     Assert.Same(field, changedField);
                     seenTerrain = terrainType;
                     seenOverlay = overlayType;
+                    return terrainType;
                 },
                 terrainChangedProc: null);
 
@@ -357,12 +358,7 @@ public sealed class EmptyTerrainNoticeTests
                 Y: 0,
                 L: 0,
                 radius: 0,
-                changeTerrainProc: static (changedField, ref terrainType, in overlayType) =>
-                {
-                    _ = changedField;
-                    _ = terrainType;
-                    _ = overlayType;
-                },
+                changeTerrainProc: static (_, terrainType, _) => terrainType,
                 terrainChangedProc: tokenEvent.TerrainChanged);
 
             Assert.Equal(1, changed);

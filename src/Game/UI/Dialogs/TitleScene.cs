@@ -368,7 +368,7 @@ public sealed partial class TitleScene(UIContext ui) : UIModule(ui)
     }
 
     // AoWTitleScene.pas:315
-    public void WindowDrawSurfaceEx(Surface? surface, out bool drawn)
+    public void WindowDrawSurfaceEx(Surface? surface)
     {
         try
         {
@@ -387,8 +387,6 @@ public sealed partial class TitleScene(UIContext ui) : UIModule(ui)
                 VersionLabel.Draw(lockedSurface);
                 _ = surface.Unlock();
             }
-
-            drawn = true;
         }
         catch (Exception error)
         {

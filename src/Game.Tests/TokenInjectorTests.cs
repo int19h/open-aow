@@ -59,7 +59,7 @@ public sealed class TokenInjectorTests
     {
         (string recordedEvents, List<string> recordedTrace) = RecordSequence();
 
-        List<string> replayedTrace = ReplaySequence(recordedEvents, summary: out TokenInjectorSummary summary);
+        (List<string> replayedTrace, TokenInjectorSummary summary) = ReplaySequence(recordedEvents);
 
         Assert.False(summary.IsStalled, userMessage: summary.StallReason ?? "");
         Assert.True(summary.IsExhausted);
@@ -161,7 +161,7 @@ public sealed class TokenInjectorTests
             lines[editIndex] = FormatJson.JsonWriter.ToMinimalText(replacement);
         }
 
-        List<string> replayedTrace = ReplaySequence(string.Join('\n', values: lines) + "\n", summary: out _);
+        (List<string> replayedTrace, _) = ReplaySequence(string.Join('\n', values: lines) + "\n");
 
         TraceMismatch? mismatch = FirstMismatch(replayedTrace, expected: recordedTrace);
         Assert.NotNull(mismatch);
@@ -180,7 +180,7 @@ public sealed class TokenInjectorTests
         Assert.True(removeIndex >= 0);
         lines.RemoveAt(removeIndex);
 
-        List<string> replayedTrace = ReplaySequence(string.Join('\n', values: lines) + "\n", summary: out TokenInjectorSummary summary);
+        (List<string> replayedTrace, TokenInjectorSummary summary) = ReplaySequence(string.Join('\n', values: lines) + "\n");
 
         Assert.True(summary.IsStalled);
         Assert.NotNull(summary.StallReason);
@@ -221,7 +221,7 @@ public sealed class TokenInjectorTests
     {
         (string recordedEvents, List<string> recordedTrace) = RecordLiveAISequence();
 
-        List<string> replayedTrace = ReplayLiveAISequence(recordedEvents, summary: out TokenInjectorSummary summary);
+        (List<string> replayedTrace, TokenInjectorSummary summary) = ReplayLiveAISequence(recordedEvents);
 
         Assert.False(summary.IsStalled, userMessage: summary.StallReason ?? "");
         Assert.True(summary.IsExhausted);
@@ -260,7 +260,7 @@ public sealed class TokenInjectorTests
             lines[editIndex] = FormatJson.JsonWriter.ToMinimalText(replacement);
         }
 
-        List<string> replayedTrace = ReplayLiveAISequence(string.Join('\n', values: lines) + "\n", summary: out _);
+        (List<string> replayedTrace, _) = ReplayLiveAISequence(string.Join('\n', values: lines) + "\n");
 
         TraceMismatch? mismatch = FirstMismatch(replayedTrace, expected: recordedTrace);
         Assert.NotNull(mismatch);
@@ -279,7 +279,7 @@ public sealed class TokenInjectorTests
         Assert.True(removeIndex >= 0);
         lines.RemoveAt(removeIndex);
 
-        List<string> replayedTrace = ReplayLiveAISequence(string.Join('\n', values: lines) + "\n", summary: out _);
+        (List<string> replayedTrace, _) = ReplayLiveAISequence(string.Join('\n', values: lines) + "\n");
 
         TraceMismatch? mismatch = FirstMismatch(replayedTrace, expected: recordedTrace);
         Assert.NotNull(mismatch);
@@ -1723,7 +1723,7 @@ public sealed class TokenInjectorTests
         return (string.Join('\n', values: lines) + "\n", Lines(trace));
     }
 
-    private static List<string> ReplayLiveAISequence(string eventsText, out TokenInjectorSummary summary)
+    private static (List<string>, TokenInjectorSummary Summary) ReplayLiveAISequence(string eventsText)
     {
         using ReplayMap replay = new();
         replay.InstallField();
@@ -1770,14 +1770,14 @@ public sealed class TokenInjectorTests
 
         replay.Drain();
         injector.VerifyComplete();
-        summary = new TokenInjectorSummary(
+        TokenInjectorSummary summary = new(
             injector.InjectedCount,
             HostActionsRun: injector.HostActionsRun,
             IsExhausted: injector.IsExhausted,
             IsStalled: injector.IsStalled,
             StallReason: injector.StallReason);
         recorder.Dispose();
-        return Lines(trace);
+        return (Lines(trace), summary);
     }
 
     private static (string EventsText, List<string> TraceLines) RecordSequence()
@@ -1807,7 +1807,7 @@ public sealed class TokenInjectorTests
         return (events.ToString(), Lines(trace));
     }
 
-    private static List<string> ReplaySequence(string eventsText, out TokenInjectorSummary summary)
+    private static (List<string>, TokenInjectorSummary Summary) ReplaySequence(string eventsText)
     {
         using ReplayMap replay = new();
         replay.InstallField();
@@ -1817,6 +1817,7 @@ public sealed class TokenInjectorTests
         replay.Map.DefendersSeed = 123_456_789;
         bool previousSuppress = EngineFixture.Engine.Hooks.SuppressAI;
         EngineFixture.Engine.Hooks.SuppressAI = true;
+        TokenInjectorSummary summary;
         try
         {
             using StringWriter events = new() { NewLine = "\n" };
@@ -1852,7 +1853,7 @@ public sealed class TokenInjectorTests
                 IsStalled: injector.IsStalled,
                 StallReason: injector.StallReason);
             recorder.Dispose();
-            return Lines(trace);
+            return (Lines(trace), summary);
         }
         finally
         {

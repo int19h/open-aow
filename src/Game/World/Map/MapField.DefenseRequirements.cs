@@ -8,26 +8,17 @@ namespace Aow.Game.World.Map;
 
 public partial class MapField
 {
-    public bool GetAITarget(AIGroupControl control, in AITargetInfo info, out AITargetData data)
+    // The target on this field, and null for a field without one.
+    public AITargetData? GetAITarget(AIGroupControl control, in AITargetInfo info)
     {
         AITargetQuery query = new() { Info = info };
-        try
-        {
-            _ = Ask<IAITarget, bool>((target, visit) => target.UpdateAITarget(query, visit: visit));
-        }
-        finally
-        {
-            data = query.Data;
-        }
-        return data.Priority != 0;
+        _ = Ask<IAITarget, bool>((target, visit) => target.UpdateAITarget(query, visit: visit));
+        return query.Data.Priority != 0 ? query.Data : null;
     }
 
     public DefenseRequirements GetDefenseRequirements(PlayerId? player)
     {
         PlayerId? normalizedPlayer = player.NormalizeOptional();
-        DefenseRequirements running = default;
-        _ = Ask<Structure, bool>((structure, visit) =>
-            structure.GetDefenseRequirements(normalizedPlayer, requirements: ref running, visit: visit) ? true : null);
-        return running;
+        return Ask<Structure, DefenseRequirements>((structure, visit) => structure.GetDefenseRequirements(normalizedPlayer, visit: visit)) ?? default;
     }
 }

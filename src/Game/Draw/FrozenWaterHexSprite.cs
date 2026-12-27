@@ -51,7 +51,7 @@ public class FrozenWaterHexSprite(CustomNode? owner) : SingleHexSprite(owner), I
     public override void Show(int pixelXSurface, int pixelYSurface, in LockedSurface lockedSurface)
     {
         int hexY = HexY;
-        HexGeometry.HexToPixel(HexX, hexY, out int x, out int y);
+        (int x, int y) = HexGeometry.HexToPixel(HexX, hexY);
         x = x - pixelXSurface + 16;
         y = y - pixelYSurface + 16;
         int hexX = HexX;

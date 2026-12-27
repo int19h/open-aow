@@ -113,18 +113,11 @@ public sealed class MapViewerCenteringTests
         Assert.Equal(new Rect(48, 0, 352, 200), viewer.GetMapDisplayRectangle());
         fixture.AssertPicture(new Rect(48, 0, 352, 200), 48, -1);
 
-        int x = 48, y = 5;
-        Assert.True(viewer.SceneToMapMouse(ref x, ref y));
-        Assert.Equal((96, 5), (x, y));
-        x = 47;
-        Assert.False(viewer.SceneToMapMouse(ref x, ref y));
-        x = 351;
-        y = 5;
-        Assert.True(viewer.SceneToMapMouse(ref x, ref y));
-        Assert.Equal(399, x);
+        Assert.Equal(new PixelPoint(96, 5), actual: viewer.SceneToMapMouse(48, 5));
+        Assert.Null(viewer.SceneToMapMouse(47, 5));
+        Assert.Equal(new PixelPoint(399, 5), actual: viewer.SceneToMapMouse(351, 5));
         // The first black column right of the map is outside.
-        x = 352;
-        Assert.False(viewer.SceneToMapMouse(ref x, ref y));
+        Assert.Null(viewer.SceneToMapMouse(352, 5));
 
         // The scene point 390 lies past MaxXhp 336 and inside the map at 310.
         HexSpriteMapMouse mouse = fixture.Map.Mouse;
@@ -145,11 +138,8 @@ public sealed class MapViewerCenteringTests
         Assert.Equal(new Rect(48, 30, 352, 270), viewer.GetMapDisplayRectangle());
         fixture.AssertPicture(new Rect(48, 30, 352, 270), 48, 30);
 
-        int x = 48, y = 29;
-        Assert.False(viewer.SceneToMapMouse(ref x, ref y));
-        y = 30;
-        Assert.True(viewer.SceneToMapMouse(ref x, ref y));
-        Assert.Equal((96, 60), (x, y));
+        Assert.Null(viewer.SceneToMapMouse(48, 29));
+        Assert.Equal(new PixelPoint(96, 60), actual: viewer.SceneToMapMouse(48, 30));
     }
 
     [Fact]
@@ -168,9 +158,7 @@ public sealed class MapViewerCenteringTests
         Assert.Null(viewer.CenteredSurface);
         fixture.AssertPicture(new Rect(0, 0, 300, 200), -4, -1);
 
-        int x = 299, y = 199;
-        Assert.True(viewer.SceneToMapMouse(ref x, ref y));
-        Assert.Equal((299, 199), (x, y));
+        Assert.Equal(new PixelPoint(299, 199), actual: viewer.SceneToMapMouse(299, 199));
     }
 
     // The original's MaxYhp reaches past the last row, so a point at the bottom of a view scrolled

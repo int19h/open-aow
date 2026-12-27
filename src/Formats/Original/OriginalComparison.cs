@@ -242,7 +242,7 @@ internal static class OriginalComparison
 
         if (profile is StoredObjectProfile stored)
         {
-            if (!CompareTop(state, originalStart: originalStart, originalEnd: originalEnd, exportedStart: exportedStart, exportedEnd: exportedEnd, out int originalRoot, out int exportedRoot))
+            if (CompareTop(state, originalStart: originalStart, originalEnd: originalEnd, exportedStart: exportedStart, exportedEnd: exportedEnd) is not (int originalRoot, int exportedRoot))
             {
                 return;
             }
@@ -274,7 +274,7 @@ internal static class OriginalComparison
 
         if (profile is WrittenObjectProfile written)
         {
-            if (!CompareTop(state, originalStart: originalStart, originalEnd: originalEnd, exportedStart: exportedStart, exportedEnd: exportedEnd, out int originalRoot, out int exportedRoot))
+            if (CompareTop(state, originalStart: originalStart, originalEnd: originalEnd, exportedStart: exportedStart, exportedEnd: exportedEnd) is not (int originalRoot, int exportedRoot))
             {
                 return;
             }
@@ -373,7 +373,7 @@ internal static class OriginalComparison
             return;
         }
 
-        if (!CompareTop(state, originalStart: originalStart + originalHeaderLength, originalEnd: originalEnd, exportedStart: exportedStart + exportedHeaderLength, exportedEnd: exportedEnd, out int originalRoot, out int exportedRoot))
+        if (CompareTop(state, originalStart: originalStart + originalHeaderLength, originalEnd: originalEnd, exportedStart: exportedStart + exportedHeaderLength, exportedEnd: exportedEnd) is not (int originalRoot, int exportedRoot))
         {
             return;
         }
@@ -444,7 +444,7 @@ internal static class OriginalComparison
 
         int originalBodyEnd = originalEnd - 4;
         int exportedBodyEnd = exportedEnd - 4;
-        if (!CompareTop(state, originalStart: originalStart + originalHeaderLength, originalEnd: originalBodyEnd, exportedStart: exportedStart + exportedHeaderLength, exportedEnd: exportedBodyEnd, out int originalRoot, out int exportedRoot))
+        if (CompareTop(state, originalStart: originalStart + originalHeaderLength, originalEnd: originalBodyEnd, exportedStart: exportedStart + exportedHeaderLength, exportedEnd: exportedBodyEnd) is not (int originalRoot, int exportedRoot))
         {
             return;
         }
@@ -473,23 +473,20 @@ internal static class OriginalComparison
         }
     }
 
-    private static bool CompareTop(
+    // The places of the root objects behind the outer tables, or null when the comparison ends here.
+    private static (int OriginalRoot, int ExportedRoot)? CompareTop(
         State state,
         int originalStart,
         int originalEnd,
         int exportedStart,
-        int exportedEnd,
-        out int originalRoot,
-        out int exportedRoot)
+        int exportedEnd)
     {
-        originalRoot = 0;
-        exportedRoot = 0;
         PropertyTable originalTable = PropertyTable.Read(state.OriginalContext("game"), start: originalStart, end: originalEnd, path: DocumentNodePath.Envelope);
         PropertyTable exportedTable = PropertyTable.Read(state.ExportedContext("game"), start: exportedStart, end: exportedEnd, path: DocumentNodePath.Envelope);
         if (originalTable.Entries.Count != 1 || originalTable.Entries[0].Id != 0 || exportedTable.Entries.Count != 1 || exportedTable.Entries[0].Id != 0)
         {
             state.Fail(originalStart, detail: "Outer table does not hold only id 0.");
-            return false;
+            return null;
         }
 
         TableEntry originalEntry = originalTable.Entries[0];
@@ -497,13 +494,13 @@ internal static class OriginalComparison
         if (originalEntry.Offset != 0)
         {
             state.Fallback("outer-gap");
-            return false;
+            return null;
         }
 
         if (exportedEntry.Offset != 0 || exportedEntry.Long || exportedTable.EmptyLongMarker)
         {
             state.Fail(originalStart, detail: "Exported outer table is not canonical.");
-            return false;
+            return null;
         }
 
         if (originalEntry.Long || originalTable.EmptyLongMarker)
@@ -513,9 +510,7 @@ internal static class OriginalComparison
             state.Mask(RuleTableEntries, bytes: Math.Max(originalLength, exportedLength));
         }
 
-        originalRoot = originalTable.DataBase + originalEntry.Offset;
-        exportedRoot = exportedTable.DataBase + exportedEntry.Offset;
-        return true;
+        return (originalTable.DataBase + originalEntry.Offset, exportedTable.DataBase + exportedEntry.Offset);
     }
 
     private sealed record EntrySlice(TableEntry Entry, SchemaProperty? Property, int Start, int End)

@@ -73,7 +73,7 @@ public partial class ExplorationSite : Structure
     {
         if (!GetEngine().StrategicMap.Status.Contains(HexSpriteMapStatuses.Editting))
         {
-            HexGeometry.PixelToHex(pixelX, vertical: pixelY, out int hexX, out int hexY);
+            (int hexX, int hexY) = HexGeometry.PixelToHex(pixelX, vertical: pixelY);
             return Owner.HexX == hexX && Owner.HexY == hexY && base.CanSelect(pixelX, pixelY);
         }
         else

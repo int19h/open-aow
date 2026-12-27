@@ -69,10 +69,10 @@ public sealed class StructCopyGuardTests
             : (opCode == OpCodes.Ldloc_3 || opCode == OpCodes.Stloc_3) ? 3 : -1;
     }
 
-    private static List<Instruction> Decode(byte[] il, out bool complete)
+    private static (List<Instruction>, bool IsComplete) Decode(byte[] il)
     {
         List<Instruction> instructions = [];
-        complete = true;
+        bool complete = true;
         int position = 0;
         while (position < il.Length)
         {
@@ -108,7 +108,7 @@ public sealed class StructCopyGuardTests
             instructions.Add(new Instruction(OpCode: opCode, LocalIndex: localIndex, Operand: operand, Offset: offset));
             position += operandSize;
         }
-        return instructions;
+        return (instructions, complete);
     }
 
     private static bool IsLoadLocal(Instruction instruction)
@@ -161,7 +161,7 @@ public sealed class StructCopyGuardTests
             return;
         }
         IList<LocalVariableInfo> locals = body.LocalVariables;
-        List<Instruction> instructions = Decode(il, out bool complete);
+        (List<Instruction> instructions, bool complete) = Decode(il);
         if (!complete)
         {
             findings.Add($"{type.FullName}.{method.Name}: undecodable method IL was not scanned");
@@ -421,14 +421,12 @@ public sealed class StructCopyGuardTests
     // takes a fresh MapCoordinate copy of a path element on each use and the element
     // coordinate never changes while a copy lives. Only the MoveCost of a step changes,
     // through a with expression that stores a whole new step back. The catch caption is a
-    // lambda, and that closure local shifts these indices by one from the census numbers.
-    private const string RuledBattleAiFinding = "Aow.Game.Combat.BattleAI.MakeTerrainPath: struct MapCoordinate copy local 10 from element of local 5 is read after the element is passed by reference";
+    // lambda, and that closure local and the terrain value shift these indices by two from the census numbers.
+    private const string RuledBattleAiFinding = "Aow.Game.Combat.BattleAI.MakeTerrainPath: struct MapCoordinate copy local 11 from element of local 6 is read after the element is passed by reference";
 
-    // Two Rtl sites ruled by reading. Both are readonly struct methods. Rect.Intersect
-    // builds the intersection once and copies it to the out result. Ptr.Reinterpret
+    // One Rtl site ruled by reading. Ptr.Reinterpret is a readonly struct method. It
     // builds a view from the pointer value and never changes the source between the
     // copy and its reads. The flagged pass by reference is the read of the value.
-    private const string RuledRectFinding = "Aow.Rtl.Rect.Intersect: struct Rect copy local 0 from local 2 is read after local 2 is passed by reference";
     private const string RuledPtrFinding = "Aow.Rtl.Ptr`1.Reinterpret: struct Ptr`1 copy local 4 from local 3 is read after local 3 is passed by reference";
 
     // Palette.Remap reads each entry copy to build a with copy and stores that copy back
@@ -439,13 +437,15 @@ public sealed class StructCopyGuardTests
     private const string RuledPaletteFinding3 = "Aow.Game.Draw.Palette.Remap: struct Entry copy local 8 from local 16 is read after local 16 is passed by reference";
     private const string RuledPaletteFinding4 = "Aow.Game.Draw.Palette.Remap: struct Entry copy local 8 from local 19 is read after local 19 is passed by reference";
 
-    // These methods replace an immutable value with a changed copy, as in "values = values with { ... }". The
+    // These methods replace an immutable value with a changed copy, as in "values = values with { ... }" or
+    // "dimensions = dimensions.Union(...)". The
     // compiler builds the copy in a temporary local and stores it back or returns it in the same statement. A second such
     // statement uses the same temporary again. No copy lives past its statement, so none is stale.
-    private const string RuledCanMoveOnFinding = "Aow.Game.Draw.TacticalBattleUnitHexSprite.CanMoveOn: struct HexSpriteMoveOnResult copy local 12 from local 21 is read after local 21 is passed by reference";
+    private const string RuledCanMoveOnFinding = "Aow.Game.Draw.TacticalBattleUnitHexSprite.CanMoveOn: struct HexSpriteMoveOnResult copy local 10 from local 19 is read after local 19 is passed by reference";
     private const string RuledEvalHexFinding1 = "Aow.Game.Combat.BattleAI.EvalHex: struct AbilityDamageValues copy local 4 from local 0 is read after local 0 is passed by reference";
     private const string RuledEvalHexFinding2 = "Aow.Game.Combat.BattleAI.EvalHex: struct AbilityDamageValues copy local 0 from local 4 is read after local 4 is passed by reference";
-    private const string RuledCheckUnitFinding = "Aow.Game.Combat.BattleAI.CheckUnit: struct AbilityDamageValues copy local 182 from local 0 is read after local 0 is passed by reference";
+    private const string RuledCheckUnitFinding = "Aow.Game.Combat.BattleAI.CheckUnit: struct AbilityDamageValues copy local 184 from local 0 is read after local 0 is passed by reference";
+    private const string RuledDimensionsFinding = "Aow.Game.Draw.Images.ImageSequence.GetDimensions: struct Rect copy local 0 from local 2 is read after local 2 is passed by reference";
 
     private static Assembly[] ProductAssemblies()
     {
@@ -462,9 +462,9 @@ public sealed class StructCopyGuardTests
     {
         string[] ruled =
         [
-            RuledBattleAiFinding, RuledRectFinding, RuledPtrFinding,
+            RuledBattleAiFinding, RuledPtrFinding,
             RuledPaletteFinding1, RuledPaletteFinding2, RuledPaletteFinding3, RuledPaletteFinding4,
-            RuledCanMoveOnFinding, RuledEvalHexFinding1, RuledEvalHexFinding2, RuledCheckUnitFinding,
+            RuledCanMoveOnFinding, RuledEvalHexFinding1, RuledEvalHexFinding2, RuledCheckUnitFinding, RuledDimensionsFinding,
         ];
         List<string> findings = [.. FindStaleStructCopies(ProductAssemblies()).Where(finding => !ruled.Contains(finding))];
         Assert.True(findings.Count == 0, userMessage: string.Join("\n", values: findings));
@@ -482,12 +482,12 @@ public sealed class StructCopyGuardTests
     [Fact]
     public void WalkRecordVisitsTheCentreAndTheFirstRingThenStops()
     {
-        HexNumberWalkData.InitializeHexNumberWalk(out HexNumberWalkData walk, hexX: 3, hexY: 3, radius: 0);
+        HexNumberWalkData walk = new(3, 3, radius: 0);
         int visits = 0;
         while (walk.Radius <= 1)
         {
             visits++;
-            HexNumberWalkData.WalkToNextHexNumber(ref walk);
+            walk.Advance();
             Assert.True(visits <= 20, userMessage: "the walk did not stop");
         }
         Assert.Equal(expected: 7, actual: visits);

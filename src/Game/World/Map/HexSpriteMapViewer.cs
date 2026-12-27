@@ -104,7 +104,7 @@ public sealed class HexSpriteMapViewer : Component
     {
         if (_hexSpriteMap is not null)
         {
-            HexGeometry.HexToPixel(hexX, hexY, out int pixelX, out int pixelY);
+            (int pixelX, int pixelY) = HexGeometry.HexToPixel(hexX, hexY);
             SetSceneX(pixelX + 16 - (_sceneWidth >>> 1));
             SetSceneY(pixelY + 16 - (_sceneHeight >>> 1));
             SetSceneL(hexLevel);
@@ -325,24 +325,22 @@ public sealed class HexSpriteMapViewer : Component
     }
 
     // Port extension: turns a point of the shown scene into the scene point of the original clamp,
-    // which the map mouse takes. A point outside the centered map gives false.
-    public bool SceneToMapMouse(ref int sceneX, ref int sceneY)
+    // which the map mouse takes. A point outside the centered map gives null.
+    public PixelPoint? SceneToMapMouse(int sceneX, int sceneY)
     {
         if (!SceneExceedsMap)
         {
-            return true;
+            return new PixelPoint(sceneX, sceneY);
         }
 
         Rect shown = GetMapDisplayRectangle();
         if (sceneX < shown.Left || sceneX >= shown.Right || sceneY < shown.Top || sceneY >= shown.Bottom)
         {
-            return false;
+            return null;
         }
 
         Rect source = GetMapSceneRectangle();
-        sceneX += source.Left - shown.Left;
-        sceneY += source.Top - shown.Top;
-        return true;
+        return new PixelPoint(sceneX + source.Left - shown.Left, sceneY + source.Top - shown.Top);
     }
 
     // Port extension: the scene-sized surface that ShowScene draws on when the scene exceeds the map.

@@ -102,7 +102,7 @@ public sealed partial class TextTableTests
 
         // A type argument can carry text, so the member is unknown. A pin names a closed form
         // and an exemption names the open member.
-        if (!TryClose(declaringType, memberType: memberType, closedDeclaring: out Type closedDeclaring, closedMember: out Type closedMember))
+        if (Close(declaringType, memberType: memberType) is not (Type closedDeclaring, Type closedMember))
         {
             return new StaticShape(TextVerdict.Unknown, Read: TextRead.None, ReportedName: openName);
         }
@@ -266,7 +266,7 @@ public sealed partial class TextTableTests
     private static TextPlan SlotPlan(Type type, PlanWalk walk)
     {
         TextVerdict verdict;
-        if (TryDictionary(type, key: out Type key, value: out Type value))
+        if (DictionaryArguments(type) is (Type key, Type value))
         {
             verdict = Combine(PlanWithin(key, walk: walk).Verdict, right: PlanWithin(value, walk: walk).Verdict);
         }
@@ -866,43 +866,17 @@ public sealed partial class TextTableTests
     private static bool IsRecord(Type type)
         => type.GetMethod(name: "<Clone>$", bindingAttr: BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic) is not null;
 
-    private static bool TryDictionary(Type type, out Type key, out Type value)
-    {
-        if (TryMapArguments(type, key: out key, value: out value))
-        {
-            return true;
-        }
+    private static (Type Key, Type Value)? DictionaryArguments(Type type)
+        => type.GetInterfaces().Prepend(type).Select(MapArguments).FirstOrDefault(static arguments => arguments is not null);
 
-        foreach (Type implemented in type.GetInterfaces())
-        {
-            if (TryMapArguments(implemented, key: out key, value: out value))
-            {
-                return true;
-            }
-        }
-
-        key = typeof(void);
-        value = typeof(void);
-        return false;
-    }
-
-    private static bool TryMapArguments(Type type, out Type key, out Type value)
-    {
-        if (type.IsGenericType
+    private static (Type Key, Type Value)? MapArguments(Type type)
+        => type.IsGenericType
             && type.GetGenericArguments().Length == 2
             && (type.GetGenericTypeDefinition() == typeof(IDictionary<,>)
                 || type.GetGenericTypeDefinition() == typeof(IReadOnlyDictionary<,>)
-                || type.GetGenericTypeDefinition() == typeof(IImmutableDictionary<,>)))
-        {
-            key = type.GetGenericArguments()[0];
-            value = type.GetGenericArguments()[1];
-            return true;
-        }
-
-        key = typeof(void);
-        value = typeof(void);
-        return false;
-    }
+                || type.GetGenericTypeDefinition() == typeof(IImmutableDictionary<,>))
+                ? (type.GetGenericArguments()[0], type.GetGenericArguments()[1])
+                : null;
 
     private static List<Type> SequenceElements(Type type)
     {
@@ -1405,29 +1379,26 @@ public sealed partial class TextTableTests
 
     // Fills every type parameter with string for the name a pin uses. A constraint that string
     // breaks leaves no closed form.
-    private static bool TryClose(Type declaringType, Type memberType, out Type closedDeclaring, out Type closedMember)
+    private static (Type Declaring, Type Member)? Close(Type declaringType, Type memberType)
     {
-        closedDeclaring = declaringType;
-        closedMember = memberType;
         Type[] parameters = declaringType.GetGenericArguments();
         if (parameters.Length == 0)
         {
-            return !memberType.ContainsGenericParameters;
+            return memberType.ContainsGenericParameters ? null : (declaringType, memberType);
         }
 
         Type[] filled = new Type[parameters.Length];
         Array.Fill(filled, value: typeof(string));
         try
         {
-            closedDeclaring = declaringType.GetGenericTypeDefinition().MakeGenericType(filled);
-            closedMember = Substitute(memberType, parameters: parameters, filled: filled);
+            Type closedDeclaring = declaringType.GetGenericTypeDefinition().MakeGenericType(filled);
+            Type closedMember = Substitute(memberType, parameters: parameters, filled: filled);
+            return closedMember.ContainsGenericParameters ? null : (closedDeclaring, closedMember);
         }
         catch (ArgumentException)
         {
-            return false;
+            return null;
         }
-
-        return !closedMember.ContainsGenericParameters;
     }
 
     private static Type Substitute(Type type, Type[] parameters, Type[] filled)

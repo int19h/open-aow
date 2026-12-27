@@ -63,7 +63,7 @@ public class HealingShowersTokenEvent(CustomNode? owner) : GlobalTargetSpellToke
             bool playSound = false;
             _ = GetEngine().StrategicMap.ChangeTerrain(null, Location.X, Location.Y, L: Location.MapLevel, radius: 1, changeTerrainProc: ChangeTerrain, terrainChangedProc: null);
             MapLevel level = GetEngine().StrategicMap.MapContainer.MapLevels[Location.MapLevel];
-            HexNumberWalkData.InitializeHexNumberWalk(out HexNumberWalkData walk, Location.X, Location.Y, radius: 0);
+            HexNumberWalkData walk = new(Location.X, Location.Y, radius: 0);
             while (walk.Radius <= 1)
             {
                 if (walk.X >= 0 && walk.Y >= 0 && walk.X < level.Width && level.Height > walk.Y)
@@ -128,7 +128,7 @@ public class HealingShowersTokenEvent(CustomNode? owner) : GlobalTargetSpellToke
                     }
                 }
 
-                HexNumberWalkData.WalkToNextHexNumber(ref walk);
+                walk.Advance();
             }
 
             if (playSound)
@@ -153,7 +153,7 @@ public class HealingShowersTokenEvent(CustomNode? owner) : GlobalTargetSpellToke
         StrategicMap strategicMap = GetEngine().StrategicMap;
         if (strategicMap.ViewMapLevel == Location.MapLevel)
         {
-            HexGeometry.HexToPixel(Location.X, Location.Y, out int pixelX, out int pixelY);
+            (int pixelX, int pixelY) = HexGeometry.HexToPixel(Location.X, Location.Y);
             pixelX -= pixelXSurface;
             pixelY -= pixelYSurface;
             int count = GetEngine().Registry.GetDetailLevel() switch
@@ -190,7 +190,7 @@ public class HealingShowersTokenEvent(CustomNode? owner) : GlobalTargetSpellToke
     }
 
     // GlobalTargetSpells.pas:2181
-    public void ChangeTerrain(MapField mapField, ref sbyte terrainType, in sbyte overlayType)
+    public sbyte ChangeTerrain(MapField mapField, sbyte terrainType, sbyte overlayType)
     {
         switch (terrainType)
         {
@@ -206,5 +206,7 @@ public class HealingShowersTokenEvent(CustomNode? owner) : GlobalTargetSpellToke
             default:
                 break;
         }
+
+        return terrainType;
     }
 }

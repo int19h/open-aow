@@ -9,7 +9,7 @@ public partial class MapLevel
 {
     private IEnumerable<MapField> Area(int x, int y, int radius)
     {
-        HexNumberWalkData.InitializeHexNumberWalk(out HexNumberWalkData walk, x, y, radius: 0);
+        HexNumberWalkData walk = new(x, y, radius: 0);
         while (walk.Radius <= radius)
         {
             if (walk.X >= 0 && walk.Y >= 0 && walk.X < Width && walk.Y < Height)
@@ -17,7 +17,7 @@ public partial class MapLevel
                 yield return GetField(walk.X, walk.Y);
             }
 
-            HexNumberWalkData.WalkToNextHexNumber(ref walk);
+            walk.Advance();
         }
     }
 

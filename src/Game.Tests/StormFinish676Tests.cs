@@ -763,9 +763,7 @@ public sealed class StormFinish676Tests(ITestOutputHelper output)
         MapLevel level = map.MapContainer.GetMapLevel(center.MapLevel);
         for (int hexNumber = 1; hexNumber <= 6; hexNumber++)
         {
-            int x = 0;
-            int y = 0;
-            HexGeometry.CenterHexNumberToHex(center.X, center.Y, hexNumber: hexNumber, ref x, ref y);
+            (int x, int y) = HexGeometry.CenterHexNumberToHex(center.X, center.Y, hexNumber: hexNumber);
             if ((uint)x >= (uint)level.Width || (uint)y >= (uint)level.Height)
             {
                 continue;
@@ -1229,7 +1227,7 @@ public sealed class StormFinish676Tests(ITestOutputHelper output)
 
     private static void Click(StrategicMap map, MapCoordinate target)
     {
-        HexGeometry.HexToPixel(target.X, target.Y, out int x, out int y);
+        (int x, int y) = HexGeometry.HexToPixel(target.X, target.Y);
         map.CenterViewTo(target.X, target.Y, hexLevel: target.MapLevel);
         int viewX = x + 16 - map.ViewPixelX;
         int viewY = y + 16 - map.ViewPixelY;
@@ -1461,9 +1459,7 @@ public sealed class StormFinish676Tests(ITestOutputHelper output)
                 bool isFree = !map.FoggedForPlayer(x, y, L: 0, player: map.SeatedPlayer!.Value) && (near is not { } center || HexGeometry.DeltaHexToRadius(center.X, center.Y, x, y) <= 10);
                 for (int hexNumber = 0; isFree && hexNumber < 19; hexNumber++)
                 {
-                    int nextX = 0;
-                    int nextY = 0;
-                    HexGeometry.CenterHexNumberToHex(x, y, hexNumber: hexNumber, ref nextX, ref nextY);
+                    (int nextX, int nextY) = HexGeometry.CenterHexNumberToHex(x, y, hexNumber: hexNumber);
                     MapField field = level.GetField(nextX, nextY);
                     isFree = field.TryGetTerrain(out TerrainType terrain) && terrain == TerrainType.Grass && field.GetArmyHexSprite() is null && field.FindNoneTransparentHexSprite<Structure>() is null;
                 }

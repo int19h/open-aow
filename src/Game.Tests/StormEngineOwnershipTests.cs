@@ -29,10 +29,8 @@ public sealed class StormEngineOwnershipTests
         using IDisposable scope = EngineFixture.UseMap(fixtureMap);
 
         Storm storm = new(null) { Holder = engine };
-        bool found = storm.GetBestTarget(PlayerId.Independent, x: 0, y: 0, mapLevel: 0, range: 1, target: out MapCoordinate target, info: out _);
 
-        Assert.False(found);
-        Assert.Equal(MapCoordinate.None, target);
+        Assert.Null(storm.GetBestTarget(PlayerId.Independent, x: 0, y: 0, mapLevel: 0, range: 1));
         Assert.Same(engineMap, engine.StrategicMap);
         Assert.Same(fixtureMap, EngineFixture.Engine.StrategicMap);
     }

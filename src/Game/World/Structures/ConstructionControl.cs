@@ -9,17 +9,18 @@ public class ConstructionControl(CustomNode? owner) : EngineObject(owner)
 {
 
     // AoWAb.PAS:5494
-    public virtual void GetInfo(Troop troop, out string text, out int gold, out int days)
+    public virtual (string Text, int Gold, int Days) GetInfo(Troop troop)
     {
-        text = "";
-        gold = 0;
-        days = 0;
+        string text = "";
+        int gold = 0;
+        int days = 0;
+        return (text, gold, days);
     }
 
     // AoWAb.PAS:5500
     public virtual Verdict CanConstruct(Troop troop)
     {
-        GetInfo(troop, text: out _, out int gold, days: out _);
+        int gold = GetInfo(troop).Gold;
         return GetEngine().StrategicMap.Players.GetPlayers(troop.Player).Gems < gold
             ? new Verdict.Refused(AbilityRules.TranslateResourceString(GetEngine(), S: GameText.NotEnoughGoldText))
             : Verdict.Allow;

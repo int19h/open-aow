@@ -49,7 +49,7 @@ public class ConcealArea : Spell
             if (strategicMap.Players.GetDiplomaticRelation(source.Player, otherPlayer: PlayerId.FromOriginal((sbyte)playerNumber)) == DiplomaticRelation.War && playerNumber != PlayerIdExtensions.ToOriginal(source.Player))
             {
                 log = null;
-                HexNumberWalkData.InitializeHexNumberWalk(out HexNumberWalkData walk, x, y, radius: 0);
+                HexNumberWalkData walk = new(x, y, radius: 0);
                 while (walk.Radius <= 14)
                 {
                     if (walk.X >= 0 && walk.Y >= 0 && walk.X < level.Width && walk.Y < level.Height)
@@ -77,7 +77,7 @@ public class ConcealArea : Spell
                         }
                     }
 
-                    HexNumberWalkData.WalkToNextHexNumber(ref walk);
+                    walk.Advance();
                 }
             }
             else

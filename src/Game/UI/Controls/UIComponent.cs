@@ -56,46 +56,33 @@ public partial class UIComponent(Rtl.Component? owner) : Rtl.Component(owner)
     [Published]
     public event EventHandler<CharacterEventArgs>? CharacterTyped;
 
-    protected void RaiseKeyPress(ref byte key)
+    // Raises the event and returns the character that the handlers leave.
+    protected byte RaiseKeyPress(byte key)
     {
-        if (CharacterTyped is not null)
+        if (CharacterTyped is null)
         {
-            CharacterEventArgs e = new()
-            {
-                Character = key
-            };
-            try
-            {
-                CharacterTyped(this, e);
-            }
-            finally
-            {
-                key = e.Character;
-            }
+            return key;
         }
+
+        CharacterEventArgs e = new() { Character = key };
+        CharacterTyped(this, e);
+        return e.Character;
     }
 
     [Published]
     public event EventHandler<KeyEventArgs>? KeyPressed;
 
-    protected void RaiseKeyDown(ref ushort key, ShiftStates shift)
+    // Raises the event and returns the key that the handlers leave.
+    protected ushort RaiseKeyDown(ushort key, ShiftStates shift)
     {
-        if (KeyPressed is not null)
+        if (KeyPressed is null)
         {
-            KeyEventArgs e = new()
-            {
-                Key = key,
-                Shift = shift
-            };
-            try
-            {
-                KeyPressed(this, e);
-            }
-            finally
-            {
-                key = e.Key;
-            }
+            return key;
         }
+
+        KeyEventArgs e = new() { Key = key, Shift = shift };
+        KeyPressed(this, e);
+        return e.Key;
     }
 
     public event EventHandler? Changed;
@@ -1069,10 +1056,20 @@ public partial class UIComponent(Rtl.Component? owner) : Rtl.Component(owner)
     public virtual void CheckMouseMove(ShiftStates shift, int x, int y) => Handled = false;
 
     // AoWComp.pas:668
-    public virtual void CheckKeyPress(ref byte key) => Handled = false;
+    // Gives the typed character to this component and returns the character that goes on to the next one.
+    public virtual byte CheckKeyPress(byte key)
+    {
+        Handled = false;
+        return key;
+    }
 
     // AoWComp.pas:673
-    public virtual void CheckKeyDown(ref ushort key, ShiftStates shift) => Handled = false;
+    // Gives the pressed key to this component and returns the key that goes on to the next one.
+    public virtual ushort CheckKeyDown(ushort key, ShiftStates shift)
+    {
+        Handled = false;
+        return key;
+    }
 
     public int Priority { get => _priority; set => SetPriority(value); }
 

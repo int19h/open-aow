@@ -82,7 +82,7 @@ public sealed class FloodControl(CustomNode? owner) : EngineObject(owner)
             {
                 if (mapLevel.GetField(x, y).TerrainNumber == TerrainType.Water.ToOriginal())
                 {
-                    HexNumberWalkData.InitializeHexNumberWalk(out HexNumberWalkData walk, x, y, radius: 1);
+                    HexNumberWalkData walk = new(x, y, radius: 1);
                     while (walk.Radius == 1)
                     {
                         if (walk.X >= 0 && walk.Y >= 0 && walk.X < mapLevel.Width && walk.Y < mapLevel.Height)
@@ -109,7 +109,7 @@ public sealed class FloodControl(CustomNode? owner) : EngineObject(owner)
                             }
                         }
 
-                        HexNumberWalkData.WalkToNextHexNumber(ref walk);
+                        walk.Advance();
                     }
                 }
             }

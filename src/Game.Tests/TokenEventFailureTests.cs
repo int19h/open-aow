@@ -149,7 +149,7 @@ public sealed class TokenEventFailureTests
         attacker.MovePoints = 5;
         int defenderX = 0;
         int defenderY = 0;
-        HexGeometry.CenterHexNumberToHex(8, 8, hexNumber: 1, ref defenderX, ref defenderY);
+        (defenderX, defenderY) = HexGeometry.CenterHexNumberToHex(8, 8, hexNumber: 1);
         GuardedTroop defenderTroop = new() { Holder = EngineFixture.Engine };
         _ = arena.Place(defenderTroop, x: defenderX, y: defenderY, sprite: new TacticalBattleUnitHexSprite(null) { Holder = EngineFixture.Engine });
         ReadableMelee token = new(null) { Holder = EngineFixture.Engine };
@@ -196,10 +196,10 @@ public sealed class TokenEventFailureTests
         using IDisposable mapScope = EngineFixture.UseMap(strategicMap);
         int middleX = 0;
         int middleY = 0;
-        HexGeometry.CenterHexNumberToHex(8, 8, hexNumber: 1, ref middleX, ref middleY);
+        (middleX, middleY) = HexGeometry.CenterHexNumberToHex(8, 8, hexNumber: 1);
         int endX = 0;
         int endY = 0;
-        HexGeometry.CenterHexNumberToHex(middleX, middleY, hexNumber: 1, ref endX, ref endY);
+        (endX, endY) = HexGeometry.CenterHexNumberToHex(middleX, middleY, hexNumber: 1);
         TacticalBattleUnitHexSprite sprite = new(null) { Holder = EngineFixture.Engine };
         TacticalBattleUnit unit = arena.PlaceUnit(x: endX, y: endY, sprite: sprite);
         unit.MovePoints = 4;
@@ -323,7 +323,7 @@ public sealed class TokenEventFailureTests
         attacker.SetHitPoints(255);
         int defenderX = 0;
         int defenderY = 0;
-        HexGeometry.CenterHexNumberToHex(8, 8, hexNumber: 1, ref defenderX, ref defenderY);
+        (defenderX, defenderY) = HexGeometry.CenterHexNumberToHex(8, 8, hexNumber: 1);
         GuardedTroop defenderTroop = new() { Holder = EngineFixture.Engine };
         ThrowsAfterDamage defender = new(null) { Holder = EngineFixture.Engine, Combat = arena.Combat };
         defender.SetUnit(defenderTroop);
@@ -394,7 +394,7 @@ public sealed class TokenEventFailureTests
         attacker.SetHitPoints(255);
         int defenderX = 0;
         int defenderY = 0;
-        HexGeometry.CenterHexNumberToHex(8, 8, hexNumber: 1, ref defenderX, ref defenderY);
+        (defenderX, defenderY) = HexGeometry.CenterHexNumberToHex(8, 8, hexNumber: 1);
         GuardedTroop defenderTroop = new() { Holder = EngineFixture.Engine };
         AlwaysHits defender = new(null) { Holder = EngineFixture.Engine, Combat = arena.Combat };
         defender.SetUnit(defenderTroop);
@@ -460,7 +460,7 @@ public sealed class TokenEventFailureTests
         attacker.MovePoints = 4;
         int defenderX = 0;
         int defenderY = 0;
-        HexGeometry.CenterHexNumberToHex(8, 8, hexNumber: 1, ref defenderX, ref defenderY);
+        (defenderX, defenderY) = HexGeometry.CenterHexNumberToHex(8, 8, hexNumber: 1);
         GuardedTroop defenderTroop = new() { Holder = EngineFixture.Engine };
         _ = arena.Place(defenderTroop, x: defenderX, y: defenderY, sprite: new TacticalBattleUnitHexSprite(null) { Holder = EngineFixture.Engine });
         CombatAbilityTouchMoveTokenEvent token = new(null) { Holder = EngineFixture.Engine, AbilityId = AbilityId.Healing };
@@ -579,7 +579,7 @@ public sealed class TokenEventFailureTests
         unit.MovePoints = 3;
         int targetX = 0;
         int targetY = 0;
-        HexGeometry.CenterHexNumberToHex(10, 10, hexNumber: 61, ref targetX, ref targetY);
+        (targetX, targetY) = HexGeometry.CenterHexNumberToHex(10, 10, hexNumber: 61);
         Assert.Equal(61, HexGeometry.DeltaHexToHexNumber(10, 10, targetX, targetY));
         Assert.InRange(targetX, low: 0, high: 19);
         Assert.InRange(targetY, low: 0, high: 19);

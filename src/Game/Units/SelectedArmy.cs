@@ -579,13 +579,13 @@ public sealed class SelectedArmy(EngineObject creator) : MoveSelector(creator)
         Rect selectionRectangle = ((GameMapMouse)sender!).SelectionRectangle;
         StrategicMap strategicMap = Creator.GetEngine().StrategicMap;
         MapLevel level = strategicMap.MapContainer.GetMapLevel(strategicMap.ViewMapLevel);
-        HexGeometry.PixelToHex(selectionRectangle.Left, vertical: selectionRectangle.Top, out int leftHexX, out int topHexY);
-        HexGeometry.PixelToHex(selectionRectangle.Right, vertical: selectionRectangle.Bottom, out int rightHexX, out int bottomHexY);
+        (int leftHexX, int topHexY) = HexGeometry.PixelToHex(selectionRectangle.Left, vertical: selectionRectangle.Top);
+        (int rightHexX, int bottomHexY) = HexGeometry.PixelToHex(selectionRectangle.Right, vertical: selectionRectangle.Bottom);
         for (int x = leftHexX - 1, last = rightHexX + 1; x <= last; x++)
         {
             for (int y = topHexY - 1, lastY = bottomHexY + 1; y <= lastY; y++)
             {
-                HexGeometry.HexToPixel(x, y, out int pixelX, out int pixelY);
+                (int pixelX, int pixelY) = HexGeometry.HexToPixel(x, y);
                 pixelX += 16;
                 pixelY += 16;
                 if (x >= 0 && x < level.Width && y > 0 && y < level.Height && pixelX >= selectionRectangle.Left && pixelX < selectionRectangle.Right && pixelY >= selectionRectangle.Top && pixelY < selectionRectangle.Bottom)

@@ -59,7 +59,7 @@ public sealed class ControlsReview533Tests
         SetField(memo, "_realColumn", 2);
         byte key = Cp1252.Byte('X');
 
-        memo.CheckKeyPress(ref key);
+        _ = memo.CheckKeyPress(key);
 
         Assert.Equal("abXcd", memo.Items[0]);
     }
@@ -72,13 +72,13 @@ public sealed class ControlsReview533Tests
         memo.CharacterTyped += (_, _) => keyPresses++;
         byte key = Cp1252.Byte('b');
 
-        memo.CheckKeyPress(ref key);
+        _ = memo.CheckKeyPress(key);
         Assert.Equal(1, keyPresses);
 
         using Memo keyDownOnly = EditableMemo("a");
         keyDownOnly.KeyPressed += (_, _) => { };
         key = Cp1252.Byte('b');
-        Exception? error = Record.Exception(() => keyDownOnly.CheckKeyPress(ref key));
+        Exception? error = Record.Exception(() => _ = keyDownOnly.CheckKeyPress(key));
 
         Assert.Null(error);
     }
@@ -90,15 +90,15 @@ public sealed class ControlsReview533Tests
         edit.FirstChar = 5;
         SetField(edit, "_cursorPosition", 2);
         ushort key = 37;
-        edit.CheckKeyDown(ref key, shift: ShiftStates.None);
-        edit.CheckKeyDown(ref key, shift: ShiftStates.None);
-        edit.CheckKeyDown(ref key, shift: ShiftStates.None);
+        key = edit.CheckKeyDown(key, shift: ShiftStates.None);
+        key = edit.CheckKeyDown(key, shift: ShiftStates.None);
+        key = edit.CheckKeyDown(key, shift: ShiftStates.None);
         Assert.Equal(4, edit.FirstChar);
 
         key = 39;
-        edit.CheckKeyDown(ref key, shift: ShiftStates.None);
-        edit.CheckKeyDown(ref key, shift: ShiftStates.None);
-        edit.CheckKeyDown(ref key, shift: ShiftStates.None);
+        key = edit.CheckKeyDown(key, shift: ShiftStates.None);
+        key = edit.CheckKeyDown(key, shift: ShiftStates.None);
+        key = edit.CheckKeyDown(key, shift: ShiftStates.None);
 
         Assert.Equal(5, edit.FirstChar);
         Assert.Equal(2, GetField<int>(edit, name: "_cursorPosition"));
@@ -117,7 +117,7 @@ public sealed class ControlsReview533Tests
             SetField(edit, "_cursorPosition", 1);
             ushort key = 'V';
 
-            edit.CheckKeyDown(ref key, shift: ShiftStates.Control);
+            key = edit.CheckKeyDown(key, shift: ShiftStates.Control);
 
             Assert.Equal("acdéb", edit.Text);
             Assert.Equal(4, GetField<int>(edit, name: "_cursorPosition"));
@@ -145,12 +145,12 @@ public sealed class ControlsReview533Tests
             Assert.Equal("pasted", RtlHost.Clipboard.Text);
             Assert.True(edit.Editable && edit.Redraw && edit.Valid && edit.Visible, userMessage: $"Editable={edit.Editable} Redraw={edit.Redraw} Valid={edit.Valid} Visible={edit.Visible}");
             ushort key = 'V';
-            edit.CheckKeyDown(ref key, shift: ShiftStates.Control);
+            key = edit.CheckKeyDown(key, shift: ShiftStates.Control);
             Assert.Equal("pasted", edit.Text);
             AssertLegalScroll(edit);
 
             key = 39;
-            edit.CheckKeyDown(ref key, shift: ShiftStates.None);
+            key = edit.CheckKeyDown(key, shift: ShiftStates.None);
             AssertLegalScroll(edit);
 
             edit.CheckMouseDown(MouseButton.Left, shift: default, X: 0, Y: 0);

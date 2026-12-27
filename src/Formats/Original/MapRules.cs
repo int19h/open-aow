@@ -229,7 +229,7 @@ internal sealed partial class CampaignMapCodec
 
         EncodeContext nested = new(site.Schema, Nested.Engine, profile: Nested.Name, site.Context.File, site.Context.Limits);
         FileProfile.CheckContainer(nested, container, "profile", "compression", "level");
-        string compression = FileProfile.CompressionOf(nested, container, out int level);
+        (string compression, int level) = FileProfile.CompressionOf(nested, container);
         DocumentNodePath path = site.Path.Member("root");
         if (root is not JsonObject rootObject)
         {

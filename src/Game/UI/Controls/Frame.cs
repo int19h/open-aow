@@ -224,7 +224,11 @@ public sealed class Frame(Component? owner) : Control(owner)
     }
 
     // AoWFrame.pas:255
-    public override void CheckKeyPress(ref byte key) => Handled = false;
+    public override byte CheckKeyPress(byte key)
+    {
+        Handled = false;
+        return key;
+    }
 
     // AoWFrame.pas:139
     public void SetImageLibraryFrame(InterfaceImageLibrary? value)

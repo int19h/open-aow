@@ -15,7 +15,7 @@ public class IceStorm(CustomNode? owner) : BlastStorm(owner)
     public new const int ClassId = 135_738;
 
     // Storms.pas:390
-    public override void ChangeStormTerrain(MapField mapField, ref sbyte terrainType, in sbyte overlayType)
+    public override sbyte ChangeStormTerrain(MapField mapField, sbyte terrainType, sbyte overlayType)
     {
         // { Original sends terrain 13 to the default branch before the ice refresh test. }
         if (terrainType == 0)
@@ -41,6 +41,8 @@ public class IceStorm(CustomNode? owner) : BlastStorm(owner)
                 }
             }
         }
+
+        return terrainType;
     }
 
     // Storms.pas:373. The original tests the stored terrain number, and -1 falls outside the ice terrains.

@@ -91,7 +91,7 @@ public class DeathMasteryEnchantment : GlobalEnchantment, ITurnCycle
                     if ((level.GetField(x, y).FieldFlags & mask) != 0)
                     {
                         bool isBorder = false;
-                        HexNumberWalkData.InitializeHexNumberWalk(out HexNumberWalkData walk, x, y, radius: 1);
+                        HexNumberWalkData walk = new(x, y, radius: 1);
                         while (walk.Radius == 1 && !isBorder)
                         {
                             if (walk.X >= 0 && walk.X < level.Width && walk.Y >= 0 && walk.Y < level.Height)
@@ -99,7 +99,7 @@ public class DeathMasteryEnchantment : GlobalEnchantment, ITurnCycle
                                 isBorder = (level.GetField(walk.X, walk.Y).FieldFlags & mask) == 0;
                             }
 
-                            HexNumberWalkData.WalkToNextHexNumber(ref walk);
+                            walk.Advance();
                         }
 
                         if (isBorder)

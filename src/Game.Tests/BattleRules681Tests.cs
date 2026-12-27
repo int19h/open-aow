@@ -96,7 +96,7 @@ public sealed class BattleRules681Tests(ITestOutputHelper output)
                     {
                         int x = 0;
                         int y = 0;
-                        HexGeometry.CenterHexNumberToHex(location.HexX, location.HexY, hexNumber: direction, ref x, ref y);
+                        (x, y) = HexGeometry.CenterHexNumberToHex(location.HexX, location.HexY, hexNumber: direction);
                         if (x < 1 || y < 1 || x >= map.MapContainer.Width - 1 || y >= map.MapContainer.Height - 1)
                         {
                             continue;
@@ -254,7 +254,7 @@ public sealed class BattleRules681Tests(ITestOutputHelper output)
         {
             int x = 0;
             int y = 0;
-            HexGeometry.CenterHexNumberToHex(city.MapCoordinate.X, city.MapCoordinate.Y, hexNumber: direction, ref x, ref y);
+            (x, y) = HexGeometry.CenterHexNumberToHex(city.MapCoordinate.X, city.MapCoordinate.Y, hexNumber: direction);
             if (map.PlaceHex(sprite, x, y, L: city.MapCoordinate.MapLevel))
             {
                 return;
@@ -269,7 +269,7 @@ public sealed class BattleRules681Tests(ITestOutputHelper output)
             {
                 int x = 0;
                 int y = 0;
-                HexGeometry.CenterHexNumberToHex(city.MapCoordinate.X, city.MapCoordinate.Y, hexNumber: direction, ref x, ref y);
+                (x, y) = HexGeometry.CenterHexNumberToHex(city.MapCoordinate.X, city.MapCoordinate.Y, hexNumber: direction);
                 if (map.MapContainer.GetField(x, y, city.MapCoordinate.MapLevel).GetArmyHexSprite() is not null)
                 {
                     return true;

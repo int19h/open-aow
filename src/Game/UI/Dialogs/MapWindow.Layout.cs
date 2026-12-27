@@ -20,18 +20,7 @@ public sealed partial class MapWindow : ILayoutModule
         MainWindow.MousePressed += (_, e) => MapWindowMouseDown(e.Button, e.Shift, e.X, e.Y);
         MainWindow.MouseReleased += (_, e) => MapWindowMouseUp(e.Button, e.Shift, e.X, e.Y);
         MainWindow.MouseMoved += (_, e) => MapWindowMouseMove(e.Shift, e.X, e.Y);
-        mainWindow.KeyPressed += (_, e) =>
-        {
-            ushort key = e.Key;
-            try
-            {
-                MapWindowKeyDown(mainWindow, ref key, e.Shift);
-            }
-            finally
-            {
-                e.Key = key;
-            }
-        };
+        mainWindow.KeyPressed += (_, e) => MapWindowKeyDown(mainWindow, e.Key, e.Shift);
         MainWindow.Updated += (_, _) => MapWindowUpdate();
         MainWindow.Visible = false;
         MainWindow.Priority = 0;

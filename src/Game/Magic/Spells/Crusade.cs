@@ -38,7 +38,7 @@ public class Crusade : Spell
             int y = location.Y;
             int mapLevel = location.MapLevel;
             _ = GetEngine().StrategicMap.ValidateObservation(source.Player, x, y, mapLevel, radius: 0);
-            HexGeometry.HexToPixel(x, y, out int pixelX, out int pixelY);
+            (int pixelX, int pixelY) = HexGeometry.HexToPixel(x, y);
             StrategicMap strategicMap = GetEngine().StrategicMap;
             WorldEffectHexSprite worldEffectHexSprite = strategicMap.AddEffect(WorldEffectType.Crusade);
             worldEffectHexSprite.X = pixelX + 16;
@@ -151,14 +151,12 @@ public class Crusade : Spell
     // GlobalSpells.pas:1313
     public bool PlaceParty(Troop source, ArmyHexSprite party)
     {
-        int targetX = default;
-        int targetY = default;
         MapCoordinate location = source.GetLocation();
         int x = location.X;
         int y = location.Y;
         int mapLevel = location.MapLevel;
         int radiusToHexNumber = HexGeometry.RadiusToHexNumber(5);
-        HexGeometry.CenterHexNumberToHex(hexNumber: GetEngine().StrategicMap.Random(radiusToHexNumber), hexX: x, hexY: y, newHexX: ref targetX, newHexY: ref targetY);
+        (int targetX, int targetY) = HexGeometry.CenterHexNumberToHex(hexNumber: GetEngine().StrategicMap.Random(radiusToHexNumber), hexX: x, hexY: y);
         if (party.Place(targetX.TruncateToSByte(), targetY.TruncateToSByte(), mapLevel, mode: ArmyPlaceModes.Safe | ArmyPlaceModes.ScanArea))
         {
             party.Activate();

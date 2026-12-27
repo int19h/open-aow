@@ -25,7 +25,7 @@ public sealed class ImageSequenceAnimation(CustomNode? owner, ShowAnimationEvent
         base.Show(pixelXSurface, pixelYSurface, lockedSurface);
         if (HexLevel == AnimationMap.ViewMapLevel)
         {
-            HexGeometry.HexToPixel(Location.X, Location.Y, out int x, out int y);
+            (int x, int y) = HexGeometry.HexToPixel(Location.X, Location.Y);
             pixelXSurface = x - pixelXSurface + 16 + PixelXOffset;
             pixelYSurface = y - pixelYSurface + 16 + PixelYOffset;
             ImageSequence? sequence;
@@ -94,7 +94,7 @@ public sealed class ImageSequenceAnimation(CustomNode? owner, ShowAnimationEvent
         {
             Rect sequenceDimensions = sequence.GetDimensions();
             Rect ownDimensions = Dimensions;
-            _ = ownDimensions.Union(right: sequenceDimensions, result: out Rect unitedDimensions);
+            Rect unitedDimensions = ownDimensions.Union(sequenceDimensions);
             Dimensions = unitedDimensions;
             sequence = sequence.Next;
         }

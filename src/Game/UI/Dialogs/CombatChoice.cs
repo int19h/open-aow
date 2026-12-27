@@ -103,7 +103,7 @@ public sealed partial class CombatChoice(UIContext ui) : UIModule(ui)
         Rect viewRectangle = new(Window.WinLeft + sender.WinLeft, Window.WinTop + sender.WinTop, Window.WinLeft + sender.WinLeft + sender.WinWidth, Window.WinTop + sender.WinTop + sender.WinHeight);
         int viewWidth = viewRectangle.Right - viewRectangle.Left;
         int viewHeight = viewRectangle.Bottom - viewRectangle.Top;
-        HexGeometry.HexToPixel(Request.Location.X, Request.Location.Y, out int x, out int y);
+        (int x, int y) = HexGeometry.HexToPixel(Request.Location.X, Request.Location.Y);
         x = x + 16 - (viewWidth >>> 1);
         y = y + 16 - (viewHeight >>> 1);
         if (x < 16)

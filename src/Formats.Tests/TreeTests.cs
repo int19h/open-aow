@@ -176,7 +176,7 @@ public sealed class TreeTests : FormatsTest
         Assert.Equal(6, continued.Number);
         Sample stopped = new() { Number = 1 };
         ConversionException createdError = Assert.Throws<ConversionException>(() =>
-            TreeReader.Read(created, objectValue: stopped, factory: new TestFactory(), static (_, out continueLoad) => continueLoad = false));
+            TreeReader.Read(created, objectValue: stopped, factory: new TestFactory(), static _ => false));
         Assert.Equal(Codes.Required, createdError.Diagnostic.Code);
         Assert.Equal("root.Made.Extra", createdError.Diagnostic.Path);
         Assert.Equal(1, stopped.Number);
@@ -197,7 +197,7 @@ public sealed class TreeTests : FormatsTest
         refused.Fixed.Number = 4;
         Inner refusedFixed = refused.Fixed;
         ConversionException fixedError = Assert.Throws<ConversionException>(() =>
-            TreeReader.Read(parent, objectValue: refused, factory: new TestFactory(), static (_, out continueLoad) => continueLoad = false));
+            TreeReader.Read(parent, objectValue: refused, factory: new TestFactory(), static _ => false));
         Assert.Equal(Codes.Type, fixedError.Diagnostic.Code);
         Assert.Equal("root.Fixed.N", fixedError.Diagnostic.Path);
         Assert.Same(refusedFixed, refused.Fixed);
@@ -252,7 +252,7 @@ public sealed class TreeTests : FormatsTest
 
         List<DroppedObject> stoppedList = [];
         _ = Assert.Throws<ConversionException>(() =>
-            TreeReader.Read(root, objectValue: new Sample(), factory: new TestFactory(), onError: static (_, out continueLoad) => continueLoad = false, dropped: stoppedList));
+            TreeReader.Read(root, objectValue: new Sample(), factory: new TestFactory(), onError: static _ => false, dropped: stoppedList));
         Assert.Empty(stoppedList);
 
         List<DroppedObject> clean = [];

@@ -18,7 +18,7 @@ public class Storm(CustomNode? owner) : Animation(owner)
     private StrategicMap? _lockedMap;
 
     // Storms.pas:34
-    public virtual StormDamageInfo GetTargetDamageInfo(PlayerId? player, int x, int y, int mapLevel, StormDamageInfo info) => throw AbstractErrorException.Create("Abstract Error");
+    public virtual StormDamageInfo GetTargetDamageInfo(PlayerId? player, int x, int y, int mapLevel) => throw AbstractErrorException.Create("Abstract Error");
 
     // Storms.pas:236
     public virtual void UpdateTargetSelection(TargetSelectionControl selection)
@@ -86,15 +86,14 @@ public class Storm(CustomNode? owner) : Animation(owner)
     }
 
     // Storms.pas:242
-    public bool GetBestTarget(PlayerId? player, int x, int y, int mapLevel, int range, out MapCoordinate target, out StormDamageInfo info)
+    // The army that the storm hurts most, and null for a range without a target.
+    public (MapCoordinate Target, StormDamageInfo Info)? GetBestTarget(PlayerId? player, int x, int y, int mapLevel, int range)
     {
         GameEngine engine = GetEngine();
         MapLevel level = engine.StrategicMap.MapContainer.MapLevels[mapLevel];
-        target = MapCoordinate.None;
-        bool result = false;
-        info = default;
-        StormDamageInfo candidate = default;
-        HexNumberWalkData.InitializeHexNumberWalk(out HexNumberWalkData walk, x, y, radius: 0);
+        MapCoordinate? target = null;
+        StormDamageInfo info = default;
+        HexNumberWalkData walk = new(x, y, radius: 0);
         while (walk.Radius <= range)
         {
             if (walk.X >= 0 && walk.Y >= 0 && walk.X < level.Width && walk.Y < level.Height)
@@ -102,20 +101,19 @@ public class Storm(CustomNode? owner) : Animation(owner)
                 ArmyHexSprite? armyHexSprite = level.Field[walk.X, walk.Y].GetArmyHexSprite();
                 if (armyHexSprite is not null && armyHexSprite.Army.Player != PlayerId.Independent && AbilityRules.ValidAttackRelation(player, independentRelation: 0, targetPlayer: armyHexSprite.Army.Player, targetRace: 0, engine: engine))
                 {
-                    candidate = GetTargetDamageInfo(player, walk.X.TruncateToSByte(), walk.Y.TruncateToSByte(), mapLevel: mapLevel.TruncateToSByte(), info: candidate);
+                    StormDamageInfo candidate = GetTargetDamageInfo(player, walk.X.TruncateToSByte(), walk.Y.TruncateToSByte(), mapLevel: mapLevel.TruncateToSByte());
                     if (info.EnemyDamage - info.FriendlyDamage < candidate.EnemyDamage - candidate.FriendlyDamage)
                     {
                         info = candidate;
                         target = new MapCoordinate((sbyte)walk.X, (sbyte)walk.Y, (sbyte)mapLevel);
-                        result = true;
                     }
                 }
             }
 
-            HexNumberWalkData.WalkToNextHexNumber(ref walk);
+            walk.Advance();
         }
 
-        return result;
+        return target is { } found ? (found, info) : null;
     }
 
     // Storms.pas:39

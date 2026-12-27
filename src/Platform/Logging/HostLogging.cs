@@ -50,7 +50,7 @@ public static class HostLogging
         {
             errors.Add(new StartupNote(LogLevel.Error, Text: $"The logging providers failed: {error.Message}"));
             consoleReady = false;
-            factory = CreateFileOnly(ref fileProvider, errors);
+            (factory, fileProvider) = CreateFileOnly(fileProvider, errors);
         }
 
         if (fileProvider is not null)
@@ -62,28 +62,27 @@ public static class HostLogging
         return new OwnedLoggerFactory(factory, fileProvider);
     }
 
-    private static ILoggerFactory CreateFileOnly(ref FileLoggerProvider? fileProvider, List<StartupNote> errors)
+    // The provider comes back null when its log cannot open.
+    private static (ILoggerFactory Factory, FileLoggerProvider? FileProvider) CreateFileOnly(FileLoggerProvider? fileProvider, List<StartupNote> errors)
     {
         if (fileProvider is null)
         {
-            return NullLoggerFactory.Instance;
+            return (NullLoggerFactory.Instance, null);
         }
 
         try
         {
-            FileLoggerProvider provider = fileProvider;
-            return LoggerFactory.Create(builder =>
+            return (LoggerFactory.Create(builder =>
             {
                 _ = builder.SetMinimumLevel(LogLevel.Debug);
-                _ = builder.AddProvider(provider);
-            });
+                _ = builder.AddProvider(fileProvider);
+            }), fileProvider);
         }
         catch (Exception error)
         {
             errors.Add(new StartupNote(LogLevel.Error, Text: $"The logging providers failed: {error.Message}"));
             fileProvider.Dispose();
-            fileProvider = null;
-            return NullLoggerFactory.Instance;
+            return (NullLoggerFactory.Instance, null);
         }
     }
 

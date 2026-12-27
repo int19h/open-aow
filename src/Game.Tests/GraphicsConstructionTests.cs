@@ -345,11 +345,7 @@ public sealed class GraphicsConstructionTests
         {
             if (operation == Operation.Insert && component is SdlDisplayController controller)
             {
-                int x = X;
-                int y = Y;
-                controller.GetMousePosition(ref x, ref y);
-                X = x;
-                Y = y;
+                (X, Y) = controller.GetMousePosition();
             }
             base.Notification(component, operation);
         }

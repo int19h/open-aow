@@ -44,11 +44,10 @@ internal static class FrameVerification
             display.PresentInitialFrame();
             display.PresentInitialFrame();
             Check(display.PresentedFrames == 1 && host.Presents == 2, label: "initial paint counts once");
-            int x = 0, y = 0;
-            controller.GetMousePosition(ref x, ref y);
+            (int x, int y) = controller.GetMousePosition();
             Check(x == 639 && y == 479 && !host.SystemCursor, label: "inside pointer");
             host.HasFocus = false;
-            controller.GetMousePosition(ref x, ref y);
+            (x, y) = controller.GetMousePosition();
             Check(x == -1 && y == -1 && host.SystemCursor, label: "unfocused pointer");
             host.HasFocus = true;
             host.ClientSize = (800, 600);

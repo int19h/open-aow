@@ -281,10 +281,10 @@ public partial class MapField : CustomNode, IOwned<MapLevel>, IOwnedSink<MapLeve
         info.MapField = this;
         info.TerrainType = TerrainType;
         info.OverlayType = OverlayType;
-        HexNumberWalkData.InitializeHexNumberWalk(out HexNumberWalkData walk, Location.X, Location.Y, radius: 0);
+        HexNumberWalkData walk = new(Location.X, Location.Y, radius: 0);
         for (int i = 1; i <= 6; i++)
         {
-            HexNumberWalkData.WalkToNextHexNumber(ref walk);
+            walk.Advance();
             if (walk.X >= 0 && walk.X < Owner.Width && walk.Y >= 0 && Owner.Height > walk.Y)
             {
                 info.HexNumber = (sbyte)OppositeHexDirectionTable[i - 1];

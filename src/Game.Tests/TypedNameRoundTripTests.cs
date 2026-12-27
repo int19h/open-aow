@@ -63,7 +63,7 @@ public sealed class TypedNameRoundTripTests
 
     private sealed class Keyboard(Edit edit) : IDisplayEvents
     {
-        public void KeyPress(byte value) => edit.CheckKeyPress(ref value);
+        public void KeyPress(byte value) => _ = edit.CheckKeyPress(value);
 
         public void KeyDown(ushort key, ShiftStates shift) { }
 

@@ -458,9 +458,7 @@ public sealed class OneArmyPerHex682Tests(ITestOutputHelper output)
         {
             for (int direction = 1; direction <= 6; direction++)
             {
-                int x = 0;
-                int y = 0;
-                HexGeometry.CenterHexNumberToHex(location.X, location.Y, hexNumber: direction, ref x, ref y);
+                (int x, int y) = HexGeometry.CenterHexNumberToHex(location.X, location.Y, hexNumber: direction);
                 yield return new MapCoordinate((sbyte)x, (sbyte)y, location.MapLevel);
             }
         }

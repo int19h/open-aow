@@ -45,7 +45,7 @@ public class ConstructStructureTokenEvent(CustomNode? owner) : TokenEvent(owner)
                 int y = location.Y;
                 int mapLevel = location.MapLevel;
                 MapLevel level = GetEngine().StrategicMap.MapContainer.GetMapLevel(mapLevel);
-                HexNumberWalkData.InitializeHexNumberWalk(out HexNumberWalkData walk, x, y, radius: 0);
+                HexNumberWalkData walk = new(x, y, radius: 0);
                 while (walk.HexNumber < resource.TerrainList.Count)
                 {
                     if (walk.X >= 0 && walk.Y >= 0 && level.Width > walk.X && level.Height > walk.Y && resource.TerrainList.GetUsed(walk.HexNumber))
@@ -53,7 +53,7 @@ public class ConstructStructureTokenEvent(CustomNode? owner) : TokenEvent(owner)
                         GetEngine().StrategicMap.ClearTerrain(walk.X, walk.Y, L: mapLevel, radius: 0, terrainType: -1);
                     }
 
-                    HexNumberWalkData.WalkToNextHexNumber(ref walk);
+                    walk.Advance();
                 }
 
                 bool isLocked = troop.Owner is not IHeroHolder;
@@ -63,7 +63,7 @@ public class ConstructStructureTokenEvent(CustomNode? owner) : TokenEvent(owner)
                 Structure? structure = resource.PlaceResourceUser<Structure>(GetEngine().StrategicMap, hexX: x, hexY: y, hexLevel: mapLevel);
                 if (structure is not null)
                 {
-                    control.GetInfo(troop, out string text, out int gold, out int days);
+                    (string text, int gold, int days) = control.GetInfo(troop);
                     _ = structure.ExecuteBuild(troop, days);
                     StrategicMap strategicMap = GetEngine().StrategicMap;
                     Player? player = strategicMap.Players.GetPlayers(troop.Player);

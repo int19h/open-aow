@@ -50,15 +50,14 @@ public sealed class BattleAIOverflowShapeTests
         TacticalBattleUnit mover = arena.PlaceMover(strength: 2_000_000, hitPoints: 100);
         int x = 0;
         int y = 0;
-        HexGeometry.CenterHexNumberToHex(8, 8, hexNumber: 1, ref x, ref y);
+        (x, y) = HexGeometry.CenterHexNumberToHex(8, 8, hexNumber: 1);
         arena.PlaceEnemy(x, y, attack: 80, damage: 80);
         List<LoggedLine> warnings = [];
         using ILoggerFactory factory = LoggerFactory.Create(builder => builder.AddProvider(new WarningList(warnings)));
         using IDisposable loggerScope = RtlHost.IsolateLoggerFactory(factory);
         MovePath path = arena.Path((8, 8), (8, 10));
-        int value = 5;
 
-        int result = arena.BattleAI.MakeTerrainPath(arena.Settings, path: path, terrainValue: ref value, unit: mover, ignore: null, freeStrikes: true, findWalls: false, cost: 1);
+        (int result, int value) = arena.BattleAI.MakeTerrainPath(arena.Settings, path: path, unit: mover, ignore: null, freeStrikes: true, findWalls: false, cost: 1);
 
         Assert.Equal(0, actual: value);
         Assert.Equal(0, actual: result);
@@ -91,7 +90,7 @@ public sealed class BattleAIOverflowShapeTests
             {
                 int neighborX = 0;
                 int neighborY = 0;
-                HexGeometry.CenterHexNumberToHex(centerX, centerY, hexNumber: hexNumber, ref neighborX, ref neighborY);
+                (neighborX, neighborY) = HexGeometry.CenterHexNumberToHex(centerX, centerY, hexNumber: hexNumber);
                 arena.PlaceEnemy(neighborX, neighborY, attack: 80, damage: 80);
             }
         }
@@ -100,9 +99,8 @@ public sealed class BattleAIOverflowShapeTests
         using ILoggerFactory factory = LoggerFactory.Create(builder => builder.AddProvider(new WarningList(warnings)));
         using IDisposable loggerScope = RtlHost.IsolateLoggerFactory(factory);
         MovePath path = arena.Path(centers);
-        int value = 0;
 
-        int result = arena.BattleAI.MakeTerrainPath(arena.Settings, path: path, terrainValue: ref value, unit: mover, ignore: null, freeStrikes: true, findWalls: false, cost: 1);
+        (int result, int value) = arena.BattleAI.MakeTerrainPath(arena.Settings, path: path, unit: mover, ignore: null, freeStrikes: true, findWalls: false, cost: 1);
 
         // A skip leaves the wrapped eleventh subtraction and only the first point's move cost.
         // A continue goes on to 24 strikes and three move costs.
@@ -183,7 +181,7 @@ public sealed class BattleAIOverflowShapeTests
 
         int destinationX = 0;
         int destinationY = 0;
-        HexGeometry.CenterHexNumberToHex(8, 8, hexNumber: 1, ref destinationX, ref destinationY);
+        (destinationX, destinationY) = HexGeometry.CenterHexNumberToHex(8, 8, hexNumber: 1);
         CombatMoveControlSettings settings = arena.Settings;
         settings.SetupMovePointData(width: 20, height: 20, levelCount: 1);
         settings.SetupLevel(0);
@@ -559,7 +557,7 @@ public sealed class BattleAIOverflowShapeTests
             sprite.SelectedAbility = 30_000;
             map.ExplorationEnabled = false;
             _ = map.SetViewPort(pixelX: 0, pixelY: 0, mapLevel: 0, width: 160, height: 160);
-            HexGeometry.HexToPixel(2, 2, out int pixelX, out int pixelY);
+            (int pixelX, int pixelY) = HexGeometry.HexToPixel(2, 2);
             SetMember(map.Mouse, name: "X", value: pixelX - map.ViewPixelX);
             SetMember(map.Mouse, name: "Y", value: pixelY - map.ViewPixelY);
             SetMember(control, name: "_cursorFrame", value: 4);

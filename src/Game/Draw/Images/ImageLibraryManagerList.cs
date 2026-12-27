@@ -141,11 +141,10 @@ public sealed class ImageLibraryManagerList(ImageLibraryManager owner) : DelphiS
     public override void LoadFromStream(Stream stream)
     {
         int count = default;
-        string name = "";
         stream.ReadExactly(Bytes.Of(ref count));
         for (int i = 0, last = count - 1; i <= last; i++)
         {
-            LibraryDrawing.ReadStringFromStream(ref name, stream);
+            string name = LibraryDrawing.ReadStringFromStream(stream);
             CustomImageLibrary imageLibrary = new ImageLibrary(null) { GameEngine = _owner.GameEngine };
             imageLibrary.LoadFromStream(stream);
             _ = AddImageLibraryManagerObject(name, imageLibrary);

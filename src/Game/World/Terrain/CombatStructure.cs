@@ -166,11 +166,7 @@ public class CombatStructure : CombatFixedImageLibraryTerrain, ICombatStrikeTarg
                 BattleEffectSprite effect = GetEngine().CombatMap.AddEffect(BattleEffectType.WallSmoke);
                 Point3D point = new();
                 effect.Path.Add(point);
-                _ = point.X;
-                _ = point.Y;
-                HexGeometry.HexToPixel(Owner.HexX, Owner.HexY, out int x, out int y);
-                point.X = x;
-                point.Y = y;
+                (point.X, point.Y) = HexGeometry.HexToPixel(Owner.HexX, Owner.HexY);
                 point.X = PresentationRandom.Draw(20) + point.X + 6;
                 point.Y = PresentationRandom.Draw(20) + point.Y - 20;
             }

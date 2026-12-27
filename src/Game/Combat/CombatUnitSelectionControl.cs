@@ -664,13 +664,11 @@ public sealed class CombatUnitSelectionControl : MoveSelector
 
             if (MoveSettingsList.GetCount() == 1 && MoveSettingsList.GetMoveSettings(0).Path.Count > 1)
             {
-                int x = default;
-                int y = default;
                 for (int i = 1; i <= 6; i++)
                 {
                     PathStep path = MoveSettingsList.GetMoveSettings(0).Path[1];
-                    HexGeometry.CenterHexNumberToHex(MoveSettingsList.GetMoveSettings(0).Path[1].Location.X, path.Location.Y, hexNumber: i, ref x, ref y);
-                    HexGeometry.HexToPixel(x, y, out int pixelX, out int pixelY);
+                    (int x, int y) = HexGeometry.CenterHexNumberToHex(MoveSettingsList.GetMoveSettings(0).Path[1].Location.X, path.Location.Y, hexNumber: i);
+                    (int pixelX, int pixelY) = HexGeometry.HexToPixel(x, y);
                     CombatMap combatMap = Creator.GetEngine().CombatMap;
                     ImageDraw.Required(TargetImages, index: 0).Show(pixelX - combatMap.ViewPixelX - 8, pixelY - combatMap.ViewPixelY + 2, lockedSurface: surface);
                 }
@@ -709,13 +707,13 @@ public sealed class CombatUnitSelectionControl : MoveSelector
         Rect selectionRectangle = ((GameMapMouse)sender!).SelectionRectangle;
         CombatMap combatMap = Creator.GetEngine().CombatMap;
         MapLevel level = combatMap.MapContainer.MapLevels[combatMap.ViewMapLevel];
-        HexGeometry.PixelToHex(selectionRectangle.Left, vertical: selectionRectangle.Top, out int leftHexX, out int topHexY);
-        HexGeometry.PixelToHex(selectionRectangle.Right, vertical: selectionRectangle.Bottom, out int rightHexX, out int bottomHexY);
+        (int leftHexX, int topHexY) = HexGeometry.PixelToHex(selectionRectangle.Left, vertical: selectionRectangle.Top);
+        (int rightHexX, int bottomHexY) = HexGeometry.PixelToHex(selectionRectangle.Right, vertical: selectionRectangle.Bottom);
         for (int x = leftHexX - 1, last = rightHexX + 1; x <= last; x++)
         {
             for (int y = topHexY - 1, lastY = bottomHexY + 1; y <= lastY; y++)
             {
-                HexGeometry.HexToPixel(x, y, out int pixelX, out int pixelY);
+                (int pixelX, int pixelY) = HexGeometry.HexToPixel(x, y);
                 pixelX += 16;
                 pixelY += 8;
                 if (x >= 0 && x < level.Width && y > 0 && y < level.Height && pixelX >= selectionRectangle.Left && pixelX < selectionRectangle.Right && pixelY >= selectionRectangle.Top && pixelY < selectionRectangle.Bottom)
@@ -824,7 +822,7 @@ public sealed class CombatUnitSelectionControl : MoveSelector
                         int unitHexSpriteHexY = unitHexSprite.HexY;
                         if (TacticalTables.BreathAim(direction) is int aim)
                         {
-                            HexGeometry.CenterHexNumberToHex(unitHexSprite.HexX, unitHexSpriteHexY, hexNumber: TacticalTables.BreathHexNumber[(aim * 12) - 12], ref hexX, ref hexY);
+                            (hexX, hexY) = HexGeometry.CenterHexNumberToHex(unitHexSprite.HexX, unitHexSpriteHexY, hexNumber: TacticalTables.BreathHexNumber[(aim * 12) - 12]);
                         }
 
                         break;
@@ -832,7 +830,7 @@ public sealed class CombatUnitSelectionControl : MoveSelector
                         if (TacticalTables.SpellTypes[unitHexSprite.SelectedSpell] == BattleEffectType.Breath && TacticalTables.BreathAim(direction) is int spellAim)
                         {
                             int hexY2 = unitHexSprite.HexY;
-                            HexGeometry.CenterHexNumberToHex(unitHexSprite.HexX, hexY2, hexNumber: TacticalTables.BreathHexNumber[(spellAim * 12) - 12], ref hexX, ref hexY);
+                            (hexX, hexY) = HexGeometry.CenterHexNumberToHex(unitHexSprite.HexX, hexY2, hexNumber: TacticalTables.BreathHexNumber[(spellAim * 12) - 12]);
                         }
 
                         break;
@@ -1040,8 +1038,6 @@ public sealed class CombatUnitSelectionControl : MoveSelector
 
                         if (MoveSettingsList.GetMoveSettings(0).Path.Count > 1)
                         {
-                            int x = default;
-                            int y = default;
                             for (int i = 1, last = MoveSettingsList.GetCount() - 1; i <= last; i++)
                             {
                                 if (((TacticalBattleUnitHexSprite)MoveSettingsList.GetMoveSettings(i).MoveObject!).Unit.GetLocked())
@@ -1055,7 +1051,7 @@ public sealed class CombatUnitSelectionControl : MoveSelector
                                     int leaderHexY = ((HexSprite)MoveSettingsList.GetMoveSettings(0).MoveObject!).HexY;
                                     int direction = HexGeometry.DeltaHexToHexNumber(((HexSprite)MoveSettingsList.GetMoveSettings(0).MoveObject!).HexX, leaderHexY, hexX, hexY);
                                     PathStep path = MoveSettingsList.GetMoveSettings(0).Path[0];
-                                    HexGeometry.CenterHexNumberToHex(MoveSettingsList.GetMoveSettings(0).Path[0].Location.X, path.Location.Y, hexNumber: direction, ref x, ref y);
+                                    (int x, int y) = HexGeometry.CenterHexNumberToHex(MoveSettingsList.GetMoveSettings(0).Path[0].Location.X, path.Location.Y, hexNumber: direction);
                                     CalculateMovePath(i, x.TruncateToSByte(), y.TruncateToSByte(), mapLevel: 0);
                                 }
                             }

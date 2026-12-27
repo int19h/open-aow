@@ -266,11 +266,7 @@ public class CityWall(CustomNode? owner) : CombatImageLibraryTerrain(owner), ICo
                 BattleEffectSprite effect = GetEngine().CombatMap.AddEffect(BattleEffectType.WallSmoke);
                 Point3D point = new();
                 effect.Path.Add(point);
-                _ = point.X;
-                _ = point.Y;
-                HexGeometry.HexToPixel(Owner.HexX, Owner.HexY, out int x, out int y);
-                point.X = x;
-                point.Y = y;
+                (point.X, point.Y) = HexGeometry.HexToPixel(Owner.HexX, Owner.HexY);
                 point.X = PresentationRandom.Draw(20) + point.X + 6;
                 point.Y = PresentationRandom.Draw(20) + point.Y - 20;
             }
@@ -293,7 +289,7 @@ public class CityWall(CustomNode? owner) : CombatImageLibraryTerrain(owner), ICo
 
     public override void Show(int pixelXSurface, int pixelYSurface, in LockedSurface lockedSurface)
     {
-        HexGeometry.HexToPixel(Owner.HexX, Owner.HexY, out int pixelX, out int pixelY);
+        (int pixelX, int pixelY) = HexGeometry.HexToPixel(Owner.HexX, Owner.HexY);
         int surfaceX = TacticalArithmetic.Subtract(pixelX, right: pixelXSurface, procedure: "TCityWall.Show");
         pixelXSurface = surfaceX;
         int surfaceY = TacticalArithmetic.Subtract(pixelY, right: pixelYSurface, procedure: "TCityWall.Show");

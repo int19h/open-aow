@@ -1,4 +1,5 @@
 using Aow.Game.Host;
+using Aow.Game.World.Map;
 using Aow.Rtl;
 using static Aow.Game.Draw.DisplayControllerStatuses;
 
@@ -94,11 +95,12 @@ public sealed class SdlDisplayController(IDisplayHost host, Component? owner = n
         return DisplayControllerError.Ok;
     }
 
-    public override void GetMousePosition(ref int x, ref int y)
+    public override PixelPoint GetMousePosition()
     {
         (int pointerX, int pointerY, bool isInside) = host.PointerPosition();
-        (x, y) = host.HasFocus && isInside ? (pointerX, pointerY) : (-1, -1);
-        host.ShowSystemCursor(x == -1);
+        PixelPoint position = host.HasFocus && isInside ? new PixelPoint(pointerX, pointerY) : new PixelPoint(-1, -1);
+        host.ShowSystemCursor(position.X == -1);
+        return position;
     }
 
     public override DisplayControllerError Hide()

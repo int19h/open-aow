@@ -16,7 +16,7 @@ public partial class UpperIsometricHex(CustomNode? owner) : IsometricHex(owner)
     {
         if (Dynamic is null)
         {
-            HexGeometry.HexToPixel(Owner.HexX, Owner.HexY, out int pixelX, out int pixelY);
+            (int pixelX, int pixelY) = HexGeometry.HexToPixel(Owner.HexX, Owner.HexY);
             pixelX = pixelX - pixelXSurface - 8;
             pixelY -= pixelYSurface;
             // The hexagon resources of the game set all have image sequences.

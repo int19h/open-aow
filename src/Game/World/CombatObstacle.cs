@@ -206,7 +206,7 @@ public class CombatObstacle(CustomNode? owner) : MultiHexMapObject(owner)
     // CombatObstacle.pas:171
     public void ShowShadow(int pixelXSurface, int pixelYSurface, in LockedSurface lockedSurface)
     {
-        HexGeometry.HexToPixel(StoredHexX, StoredHexY, out int x, out int y);
+        (int x, int y) = HexGeometry.HexToPixel(StoredHexX, StoredHexY);
         int surfaceX = TacticalArithmetic.Subtract(x, right: pixelXSurface, procedure: "TCombatObstacle.ShowShadow");
         pixelXSurface = surfaceX;
         int surfaceY = TacticalArithmetic.Subtract(y, right: pixelYSurface, procedure: "TCombatObstacle.ShowShadow");
@@ -217,7 +217,7 @@ public class CombatObstacle(CustomNode? owner) : MultiHexMapObject(owner)
     // CombatObstacle.pas:182
     public void ShowOverlay(int pixelXSurface, int pixelYSurface, in LockedSurface lockedSurface)
     {
-        HexGeometry.HexToPixel(StoredHexX, StoredHexY, out int x, out int y);
+        (int x, int y) = HexGeometry.HexToPixel(StoredHexX, StoredHexY);
         int surfaceX = TacticalArithmetic.Subtract(x, right: pixelXSurface, procedure: "TCombatObstacle.ShowOverlay");
         pixelXSurface = surfaceX;
         int surfaceY = TacticalArithmetic.Subtract(y, right: pixelYSurface, procedure: "TCombatObstacle.ShowOverlay");

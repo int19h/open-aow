@@ -329,8 +329,7 @@ public sealed class MainForm : IGameHost, IDisplayEvents, IDisposable
 
             if (displayController?.GetSurface(1) is Surface back)
             {
-                int x = -1, y = -1;
-                Display.GetMousePosition(ref x, ref y);
+                (int x, int y) = Display.GetMousePosition();
                 // The map scrolls at a finger too, but only a mouse has a cursor.
                 int cursorX = _host.CursorShown ? x : -1;
                 bool haveRectangle = false;
@@ -477,7 +476,7 @@ public sealed class MainForm : IGameHost, IDisplayEvents, IDisposable
             bounds.Right += x + deltaX;
             bounds.Top += y + deltaY;
             bounds.Bottom += y + deltaY;
-            _ = _cursorBounds.Union(right: bounds, result: out _cursorBounds);
+            _cursorBounds = _cursorBounds.Union(bounds);
         }
         _cursorBounds = default;
         if (UI.Engine.StrategicMapOrNull is not null)
@@ -655,7 +654,7 @@ public sealed class MainForm : IGameHost, IDisplayEvents, IDisposable
             _ = Display.SwapDisplayController();
             return;
         }
-        UI.General.Manager.CheckKeyDown(ref key, shift);
+        key = UI.General.Manager.CheckKeyDown(key, shift);
         if (key == 112 && UI.Engine.StrategicMapOrNull is not null && UI.Engine.StrategicMap.GameType == GameType.Tutorial)
         {
             TutorialWindow.ShowTutorialMessage(UI.TutorialWindow);
@@ -664,7 +663,7 @@ public sealed class MainForm : IGameHost, IDisplayEvents, IDisposable
 
     public void KeyUp(int key, ShiftStates shift) => UI.MapWindow.ReleaseEndTurnKey(key);
 
-    public void KeyPress(byte key) => UI.General.Manager.CheckKeyPress(ref key);
+    public void KeyPress(byte key) => _ = UI.General.Manager.CheckKeyPress(key);
 
     public void DoubleClick()
     {

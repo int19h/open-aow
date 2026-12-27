@@ -27,14 +27,12 @@ public sealed class BirdsViewHexSprite(CustomNode? owner) : FixedVisibleHexSprit
         {
             _frame += 1;
             int intensity = 100 - (_frame * 2);
-            HexGeometry.HexToPixel(_x, _y, out int pixelX, out int pixelY);
+            (int pixelX, int pixelY) = HexGeometry.HexToPixel(_x, _y);
             pixelX = pixelX - pixelXSurface - 8;
             pixelY -= pixelYSurface;
-            int imageX = default;
-            int imageY = default;
             for (int i = 0, last = _hexes.Count - 1; i <= last; i++)
             {
-                HexGeometry.HexNumberToPixel(_hexes[i], ref imageX, ref imageY);
+                (int imageX, int imageY) = HexGeometry.HexNumberToPixel(_hexes[i]);
                 imageX += pixelX;
                 imageY += pixelY;
                 ImageDraw.Required(engine.GamePack.GeneralImages, index: 5).ShowBlended(imageX, imageY, lockedSurface, table: GraphicsState.AlphaBlendTable.LookupTables[intensity]);
@@ -48,7 +46,7 @@ public sealed class BirdsViewHexSprite(CustomNode? owner) : FixedVisibleHexSprit
                 int delay = PresentationRandom.Draw(30);
                 if (_frame - delay >= 0)
                 {
-                    AbilityRules.PolarToCartesian(direction, radius, out int x, out int y);
+                    (int x, int y) = AbilityRules.PolarToCartesian(direction, radius);
                     _ = engine.GamePack.SpellControl[SpellId.Watcher].CastImages.Show(0, pixelX + x, pixelY + y, frame: _frame - delay, lockedSurface);
                 }
             }
@@ -69,7 +67,7 @@ public sealed class BirdsViewHexSprite(CustomNode? owner) : FixedVisibleHexSprit
         _frame = 0;
         GameEngine engine = GetEngine();
         _ = engine.GamePack.SpellControl[SpellId.BirdsView].CastSounds.Play(0);
-        HexNumberWalkData.InitializeHexNumberWalk(out HexNumberWalkData walk, x, y, radius: 0);
+        HexNumberWalkData walk = new(x, y, radius: 0);
         StrategicMap strategicMap = engine.StrategicMap;
         MapLevel level = strategicMap.MapContainer.MapLevels[layer];
         while (walk.Radius <= radius)
@@ -82,7 +80,7 @@ public sealed class BirdsViewHexSprite(CustomNode? owner) : FixedVisibleHexSprit
                 }
             }
 
-            HexNumberWalkData.WalkToNextHexNumber(ref walk);
+            walk.Advance();
         }
 
         _ = strategicMap.DynamicFixedVisibleHexSprite.AddChild(this);

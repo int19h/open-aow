@@ -119,9 +119,9 @@ public sealed class NegotiateTransactionTests
             communicationControl.GetPlayers(1)!.ConnectionMode = ConnectionMode.Local;
             _ = Map.PlayerCommunicator.ActivatePlayerCommunicationControl(communicationControl);
             Map.TokenManager!.Initialize(Map.PlayerCommunicator);
-            BuyerArmy = CreateArmy(level.GetField(1, 1), player: PlayerId.Player1, unit: out _);
+            (BuyerArmy, _) = CreateArmy(level.GetField(1, 1), player: PlayerId.Player1);
             MapField targetField = level.GetField(2, 1);
-            TargetArmy = CreateArmy(targetField, player: PlayerId.Independent, unit: out MinimalUnit targetUnit);
+            (TargetArmy, MinimalUnit targetUnit) = CreateArmy(targetField, player: PlayerId.Independent);
             TargetUnit = targetUnit;
             Probe = new NegotiationProbeSprite(priority: 2_130_706_440);
             _ = targetField.AddHexSprite(Probe, hexNumber: 0);
@@ -184,17 +184,17 @@ public sealed class NegotiateTransactionTests
             Map.Dispose();
         }
 
-        private Army CreateArmy(MapField field, PlayerId? player, out MinimalUnit unit)
+        private (Army Army, MinimalUnit Unit) CreateArmy(MapField field, PlayerId? player)
         {
             ArmyHexSprite sprite = new(null) { Holder = EngineFixture.Engine };
             sprite.SetOwner(field);
             sprite.Connect();
             sprite.Army.Player = player;
-            unit = new MinimalUnit(null) { Holder = EngineFixture.Engine, Player = player };
+            MinimalUnit unit = new(null) { Holder = EngineFixture.Engine, Player = player };
             _ = sprite.Army.AddChild(unit);
             unit.SetOwnerWithoutNotify(sprite.Army);
             sprite.Army.SetMapCoordinate(field.HexX, field.HexY, field.HexLevel);
-            return sprite.Army;
+            return (sprite.Army, unit);
         }
     }
 

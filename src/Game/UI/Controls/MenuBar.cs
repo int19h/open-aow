@@ -242,7 +242,11 @@ public sealed partial class MenuBar : Control
     }
 
     // AOWMenuBar.pas:277
-    public override void CheckKeyPress(ref byte key) => Handled = false;
+    public override byte CheckKeyPress(byte key)
+    {
+        Handled = false;
+        return key;
+    }
 
     // AOWMenuBar.pas:89
     public void SetImageLibraryButton(InterfaceImageLibrary? value)

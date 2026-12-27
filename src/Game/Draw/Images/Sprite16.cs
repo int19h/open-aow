@@ -494,7 +494,7 @@ public sealed class Sprite16(CustomImageLibrary? owner) : Image16(owner), ILibra
             StoredPixelFormatId = grabSurface.PixelFormatId;
             PixelFormatId = StoredPixelFormatId;
             _colorKey = _transparentColor;
-            LockedSurface.MinimizeTransparentRectangle(grabSurface, searchRectangle: grabRectangle, _transparentColor, opaqueRectangle: out Rect opaqueRectangle);
+            Rect opaqueRectangle = LockedSurface.MinimizeTransparentRectangle(grabSurface, searchRectangle: grabRectangle, _transparentColor);
             int left = opaqueRectangle.Left;
             _spriteX = left - grabRectangle.Left;
             int top = opaqueRectangle.Top;

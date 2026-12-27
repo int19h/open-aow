@@ -173,12 +173,7 @@ public partial class GameEngine : OwningNode
     {
         return map is not StrategicMap strategicMap || !strategicMap.Status.Contains(HexSpriteMapStatuses.Editting)
             ? null
-            : ((string message, out bool continueLoad) =>
-        {
-            bool handled = true;
-            strategicMap.OnStreamError(message: message, handled: ref handled);
-            continueLoad = handled;
-        });
+            : message => strategicMap.OnStreamError(message) ?? true;
     }
 
     // HSEngine.pas:5137

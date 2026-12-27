@@ -128,7 +128,7 @@ public class TacticalBattleMeleeMoveTokenEvent(CustomNode? owner) : CombatMoveTo
                                 Unit.UnitHexSprite.SetAction(TacticalBattleUnitHexSprite.SpriteAction.Hit);
                                 TacticalBattleUnit.MakeHitBlood(Unit, Strike.Damage);
                                 int hexY = Unit.UnitHexSprite.HexY;
-                                HexGeometry.HexToPixel(Unit.UnitHexSprite.HexX, hexY, out x, out y);
+                                (x, y) = HexGeometry.HexToPixel(Unit.UnitHexSprite.HexX, hexY);
                                 if ((Strike.DamageTypes & ~Strike.Effects) != DamageTypes.None || Strike.Effects != DamageTypes.None)
                                 {
                                     GameEngine engine = FindEngine() ?? throw new InvalidOperationException("A melee move token has no engine.");
@@ -156,7 +156,7 @@ public class TacticalBattleMeleeMoveTokenEvent(CustomNode? owner) : CombatMoveTo
                                     PreviousUnit.UnitHexSprite.SetAction(TacticalBattleUnitHexSprite.SpriteAction.Hit);
                                     TacticalBattleUnit.MakeHitBlood(PreviousUnit, Strike.Damage);
                                     int hexY = PreviousUnit.UnitHexSprite.HexY;
-                                    HexGeometry.HexToPixel(PreviousUnit.UnitHexSprite.HexX, hexY, out x, out y);
+                                    (x, y) = HexGeometry.HexToPixel(PreviousUnit.UnitHexSprite.HexX, hexY);
                                     if ((Strike.DamageTypes & ~Strike.Effects) != DamageTypes.None || Strike.Effects != DamageTypes.None)
                                     {
                                         GameEngine engine = FindEngine() ?? throw new InvalidOperationException("A melee move token has no engine.");

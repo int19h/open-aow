@@ -399,10 +399,9 @@ public sealed partial class ScenarioSetup(UIContext ui) : UIModule(ui)
     // AoWScenSetup.pas:428
     public void SidePlayerComboBoxChange(ComboBox sender, int slot)
     {
-        SetupPlayerBehavior behavior = default;
         ComboBox combo = sender;
         string item = combo.Items[combo.Selected];
-        if (SetupControl.PlayerNameToPlayerId(item, ref behavior))
+        if (SetupControl.PlayerNameToPlayerId(item) is { } behavior)
         {
             int indexOfRace = SetupControl.Settings.IndexOfRace(slot.TruncateToByte());
             SetupControl.SetPlayerId(indexOfRace, behavior, forced: true);
@@ -725,12 +724,11 @@ public sealed partial class ScenarioSetup(UIContext ui) : UIModule(ui)
                 }
                 bool found = false;
                 i = playerBox.Items.Count;
-                SetupPlayerBehavior behavior = default;
                 while (!found && i != 0)
                 {
                     i -= 1;
                     string item = playerBox.Items[i];
-                    if (setup.SetupControl.PlayerNameToPlayerId(item, ref behavior))
+                    if (setup.SetupControl.PlayerNameToPlayerId(item) is { } behavior)
                     {
                         found = settings.Behavior.PlayerType == behavior.PlayerType && settings.Behavior.Flags == behavior.Flags;
                     }

@@ -48,9 +48,7 @@ internal sealed class LoadErrorPolicy(LoadErrorHandler? handler, ICollection<Dro
         }
 
         string message = error.Message.Length == 0 ? "Error Reading EObject" : error.Message;
-        bool continueLoad = true;
-        handler?.Invoke(message, out continueLoad);
-        if (!continueLoad)
+        if (handler?.Invoke(message) == false)
         {
             _stopped = true;
             return false;

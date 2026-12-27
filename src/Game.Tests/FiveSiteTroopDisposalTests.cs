@@ -583,7 +583,7 @@ public sealed class FiveSiteTroopDisposalTests
                 AITargetInfo targetInfo = searchSelector.TargetInfo;
                 targetInfo.Player = PlayerId.Player1;
                 searchSelector.TargetInfo = targetInfo;
-                searchSelector.SetTargetFoundHandler(static (_, ref _) => { });
+                searchSelector.SetTargetFoundHandler(static _ => { });
 
                 using AIMoveTargetSelector replaceSelector = new(null) { Holder = EngineFixture.Engine };
                 replaceSelector.SetTransporter(dispelled);
@@ -712,7 +712,7 @@ public sealed class FiveSiteTroopDisposalTests
             AITargetInfo state10Info = state10Selector.TargetInfo;
             state10Info.Player = PlayerId.Player1;
             state10Selector.TargetInfo = state10Info;
-            state10Selector.SetTargetFoundHandler(static (_, ref _) => { });
+            state10Selector.SetTargetFoundHandler(static _ => { });
             Assert.True(state10Selector.Search(null!));
             Assert.True(state10Unit.RemoveAbility(AbilityId.Summoned));
             Assert.True(state10Unit.IsRetired);

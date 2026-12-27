@@ -151,7 +151,7 @@ public class VortexTokenEvent(CustomNode? owner) : GlobalTargetSpellTokenEvent(o
         StrategicMap strategicMap = GetEngine().StrategicMap;
         if (strategicMap.ViewMapLevel == Location.MapLevel)
         {
-            HexGeometry.HexToPixel(Location.X, Location.Y, out int pixelX, out int pixelY);
+            (int pixelX, int pixelY) = HexGeometry.HexToPixel(Location.X, Location.Y);
             pixelX -= pixelXSurface;
             pixelY -= pixelYSurface;
             // The animation that calls this is the one that Process created.

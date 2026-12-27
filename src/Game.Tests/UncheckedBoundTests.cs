@@ -160,7 +160,7 @@ public sealed class UncheckedBoundTests
         {
             int x = 0;
             int y = 0;
-            HexGeometry.CenterHexNumberToHex(cursorX, cursorY, hexNumber, ref x, ref y);
+            (x, y) = HexGeometry.CenterHexNumberToHex(cursorX, cursorY, hexNumber);
             bool acceptedByInclusiveTest = x >= 0 && y >= 0 && x <= width && y <= height;
             long index = ((long)y * width) + x;
             bool pastTheArray = index is < 0 or >= (long)width * height;
@@ -201,7 +201,7 @@ public sealed class UncheckedBoundTests
         {
             int x = 0;
             int y = 0;
-            HexGeometry.CenterHexNumberToHex(cursorX, cursorY, hexNumber, ref x, ref y);
+            (x, y) = HexGeometry.CenterHexNumberToHex(cursorX, cursorY, hexNumber);
             if (x == width && y >= 0 && y < height - 1)
             {
                 atWidth.Add(hexNumber);

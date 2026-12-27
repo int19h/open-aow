@@ -755,9 +755,7 @@ public sealed class BattleRules683Tests(ITestOutputHelper output)
                 bool isOpen = true;
                 for (int i = 0; i <= 18 && isOpen; i++)
                 {
-                    int hexX = 0;
-                    int hexY = 0;
-                    HexGeometry.CenterHexNumberToHex(x, y, hexNumber: i, ref hexX, ref hexY);
+                    (int hexX, int hexY) = HexGeometry.CenterHexNumberToHex(x, y, hexNumber: i);
                     MapField field = map.MapContainer.GetField(hexX, hexY, 0);
                     isOpen = field.OverlayType is null && field.TerrainNumber == TerrainType.Grass.ToOriginal() && field.FindChild(TacticalBattleUnitHexSprite.ClassId) is null && field.FindChild(CityWall.ClassId) is null;
                 }
@@ -774,9 +772,7 @@ public sealed class BattleRules683Tests(ITestOutputHelper output)
 
     private static MapField Neighbour(CombatMap map, MapField field, int direction)
     {
-        int x = 0;
-        int y = 0;
-        HexGeometry.CenterHexNumberToHex(field.HexX, field.HexY, hexNumber: direction, ref x, ref y);
+        (int x, int y) = HexGeometry.CenterHexNumberToHex(field.HexX, field.HexY, hexNumber: direction);
         return map.MapContainer.GetField(x, y, 0);
     }
 
@@ -934,7 +930,7 @@ public sealed class BattleRules683Tests(ITestOutputHelper output)
             {
                 int x = 0;
                 int y = 0;
-                HexGeometry.CenterHexNumberToHex(city.MapCoordinate.X, city.MapCoordinate.Y, hexNumber: direction, ref x, ref y);
+                (x, y) = HexGeometry.CenterHexNumberToHex(city.MapCoordinate.X, city.MapCoordinate.Y, hexNumber: direction);
                 neighbours.Add(map.MapContainer.GetField(x, y, city.MapCoordinate.MapLevel));
             }
 
