@@ -107,7 +107,6 @@ public sealed partial class RuleConstructionTests
         "ConstructionControlList",
         "CosmagicSurgeryAbility",
         "CosmagicSurgeryEnchantment",
-        "CustomAbilityList",
         "DamageCombatAction",
         "DefaultMoveExecutorControl",
         "DiplomacyAIPlayerAction",

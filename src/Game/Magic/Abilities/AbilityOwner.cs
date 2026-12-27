@@ -16,9 +16,22 @@ using static Aow.Rtl.IntegerObjects;
 namespace Aow.Game.Magic.Abilities;
 
 // (AbilityData,)
-public class AbilityOwner(CustomNode? owner) : CustomAbilityList(owner), ITurnCycle
+public class AbilityOwner(CustomNode? owner) : EngineObject(owner), ITurnCycle
 {
+    /// <summary>
+    /// The abilities that this owner itself has, in the order of the catalog. Each element is the
+    /// object that the pack of this owner registers. The value is immutable: a change replaces it.
+    /// </summary>
+    public AbilitySet OwnAbilities { get; private set; } = AbilitySet.Empty;
+
     public AbilityData? AbilityData { get; set; }
+
+    // Ability.PAS:942. Dispose clears the set, so a walk that is still on the old array sees no ability.
+    public override void Dispose()
+    {
+        Clear();
+        base.Dispose();
+    }
 
     // Ability.PAS:1762
     // The load follows AbilityDataIds, as the original ReadWrite does: one AbilityData per stored id, from the slot of
@@ -28,6 +41,16 @@ public class AbilityOwner(CustomNode? owner) : CustomAbilityList(owner), ITurnCy
     public override void PersistFields(IPersister persister)
     {
         base.PersistFields(persister);
+        // Ability.PAS:1161. The original writes these two properties on TCustomAbilityList, before the data.
+        int count = persister.Int32("AbilityCount", OriginalAbilityBits.CountFor(OwnAbilities));
+        // A load without the bits keeps the abilities of the owner, so the buffer starts with them.
+        byte[] bits = OriginalAbilityBits.Write(OwnAbilities, count: count);
+        persister.BitArray("AbilityBits", count: count, bits: bits);
+        if (persister.Loading)
+        {
+            OwnAbilities = OriginalAbilityBits.Read(bits, count: count, abilities: GetEngine().GamePack.AbilityControl);
+        }
+
         if (persister.Loading)
         {
             List<int> ids = [];
@@ -78,10 +101,10 @@ public class AbilityOwner(CustomNode? owner) : CustomAbilityList(owner), ITurnCy
         }
     }
 
-    // Ability.PAS:1667
+    // Ability.PAS:948 and Ability.PAS:1667
     public override void Clear()
     {
-        base.Clear();
+        ClearOwnAbilities();
         while (AbilityData is not null)
         {
             RemoveAbilityData(AbilityData);
@@ -99,7 +122,7 @@ public class AbilityOwner(CustomNode? owner) : CustomAbilityList(owner), ITurnCy
     }
 
     // Ability.PAS:2004
-    public override void ListAbilities(DelphiStringCollection text, AbilitySelectionTypes types)
+    public virtual void ListAbilities(DelphiStringCollection text, AbilitySelectionTypes types)
     {
         text.Clear();
         foreach (Ability ability in OwnAbilities)
@@ -110,6 +133,20 @@ public class AbilityOwner(CustomNode? owner) : CustomAbilityList(owner), ITurnCy
             }
         }
     }
+
+    internal void AddOwnAbility(Ability ability) => OwnAbilities = OwnAbilities.Add(ability);
+
+    internal void RemoveOwnAbility(AbilityId abilityId) => OwnAbilities = OwnAbilities.Remove(abilityId);
+
+    /// <summary>Takes away each own ability that <paramref name="predicate"/> refuses. The data of an ability stays.</summary>
+    private protected void KeepOwnAbilities(Func<Ability, bool> predicate) => OwnAbilities = OwnAbilities.Where(predicate);
+
+    internal void ClearOwnAbilities() => OwnAbilities = AbilitySet.Empty;
+
+    private protected void TakeOwnAbilities(AbilityOwner source) => OwnAbilities = source.OwnAbilities;
+
+    /// <summary>True when the owner itself has the ability. A hero asks for his items too with <see cref="Troop.HasAbility"/>.</summary>
+    public bool HasOwnAbility(AbilityId abilityId) => OwnAbilities.Contains(abilityId);
 
     // Ability.PAS:1758
     public virtual int Execute() => 1;

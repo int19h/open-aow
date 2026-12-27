@@ -289,7 +289,7 @@
   },
   "Aow.Game.Magic.Abilities.AbilityOwner": {
     "id": 80,
-    "parent": "Aow.Game.Magic.Abilities.CustomAbilityList"
+    "parent": "Aow.Engine.Nodes.EngineObject"
   },
   "Aow.Game.World.Map.GameMap": {
     "id": 66048,
@@ -586,10 +586,6 @@
   "Aow.Game.Magic.CosmagicSurgeryEnchantment": {
     "id": 135964,
     "parent": "Aow.Game.Units.UnitEnchantment"
-  },
-  "Aow.Game.Magic.Abilities.CustomAbilityList": {
-    "id": 80,
-    "parent": "Aow.Engine.Nodes.EngineObject"
   },
   "Aow.Game.Combat.Actions.DamageCombatAction": {
     "id": 131761,

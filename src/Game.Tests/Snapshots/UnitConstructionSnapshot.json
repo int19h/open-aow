@@ -5,7 +5,7 @@
         "$jsonText": {
           "$type": "Aow.Game.Magic.Abilities.Hero",
           "AbilityOwner.AbilityData": null,
-          "CustomAbilityList.OwnAbilities": {
+          "AbilityOwner.OwnAbilities": {
             "$type": "Aow.Game.Magic.Abilities.AbilitySet",
             "AbilitySet._abilities": {
               "$type": "Aow.Engine.Collections.ImmutableOrderedSet\u00602[[Aow.Game.Magic.Abilities.Ability, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null],[Aow.Game.Magic.CatalogPosition, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
@@ -114,7 +114,7 @@
         "$jsonText": {
           "$type": "Aow.Game.Magic.Abilities.Hero",
           "AbilityOwner.AbilityData": null,
-          "CustomAbilityList.OwnAbilities": {
+          "AbilityOwner.OwnAbilities": {
             "$type": "Aow.Game.Magic.Abilities.AbilitySet",
             "AbilitySet._abilities": {
               "$type": "Aow.Engine.Collections.ImmutableOrderedSet\u00602[[Aow.Game.Magic.Abilities.Ability, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null],[Aow.Game.Magic.CatalogPosition, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
@@ -223,7 +223,7 @@
         "$jsonText": {
           "$type": "Aow.Game.Magic.Abilities.Hero",
           "AbilityOwner.AbilityData": null,
-          "CustomAbilityList.OwnAbilities": {
+          "AbilityOwner.OwnAbilities": {
             "$type": "Aow.Game.Magic.Abilities.AbilitySet",
             "AbilitySet._abilities": {
               "$type": "Aow.Engine.Collections.ImmutableOrderedSet\u00602[[Aow.Game.Magic.Abilities.Ability, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null],[Aow.Game.Magic.CatalogPosition, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
@@ -336,7 +336,7 @@
         "$jsonText": {
           "$type": "Aow.Game.Magic.Abilities.HypotheticalUnit",
           "AbilityOwner.AbilityData": null,
-          "CustomAbilityList.OwnAbilities": {
+          "AbilityOwner.OwnAbilities": {
             "$type": "Aow.Game.Magic.Abilities.AbilitySet",
             "AbilitySet._abilities": {
               "$type": "Aow.Engine.Collections.ImmutableOrderedSet\u00602[[Aow.Game.Magic.Abilities.Ability, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null],[Aow.Game.Magic.CatalogPosition, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
@@ -390,7 +390,7 @@
         "$jsonText": {
           "$type": "Aow.Game.Magic.Abilities.HypotheticalUnit",
           "AbilityOwner.AbilityData": null,
-          "CustomAbilityList.OwnAbilities": {
+          "AbilityOwner.OwnAbilities": {
             "$type": "Aow.Game.Magic.Abilities.AbilitySet",
             "AbilitySet._abilities": {
               "$type": "Aow.Engine.Collections.ImmutableOrderedSet\u00602[[Aow.Game.Magic.Abilities.Ability, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null],[Aow.Game.Magic.CatalogPosition, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
@@ -444,7 +444,7 @@
         "$jsonText": {
           "$type": "Aow.Game.Magic.Abilities.HypotheticalUnit",
           "AbilityOwner.AbilityData": null,
-          "CustomAbilityList.OwnAbilities": {
+          "AbilityOwner.OwnAbilities": {
             "$type": "Aow.Game.Magic.Abilities.AbilitySet",
             "AbilitySet._abilities": {
               "$type": "Aow.Engine.Collections.ImmutableOrderedSet\u00602[[Aow.Game.Magic.Abilities.Ability, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null],[Aow.Game.Magic.CatalogPosition, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
@@ -502,7 +502,7 @@
         "$jsonText": {
           "$type": "Aow.Game.Magic.Abilities.Leader",
           "AbilityOwner.AbilityData": null,
-          "CustomAbilityList.OwnAbilities": {
+          "AbilityOwner.OwnAbilities": {
             "$type": "Aow.Game.Magic.Abilities.AbilitySet",
             "AbilitySet._abilities": {
               "$type": "Aow.Engine.Collections.ImmutableOrderedSet\u00602[[Aow.Game.Magic.Abilities.Ability, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null],[Aow.Game.Magic.CatalogPosition, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
@@ -614,7 +614,7 @@
         "$jsonText": {
           "$type": "Aow.Game.Magic.Abilities.Leader",
           "AbilityOwner.AbilityData": null,
-          "CustomAbilityList.OwnAbilities": {
+          "AbilityOwner.OwnAbilities": {
             "$type": "Aow.Game.Magic.Abilities.AbilitySet",
             "AbilitySet._abilities": {
               "$type": "Aow.Engine.Collections.ImmutableOrderedSet\u00602[[Aow.Game.Magic.Abilities.Ability, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null],[Aow.Game.Magic.CatalogPosition, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
@@ -726,7 +726,7 @@
         "$jsonText": {
           "$type": "Aow.Game.Magic.Abilities.Leader",
           "AbilityOwner.AbilityData": null,
-          "CustomAbilityList.OwnAbilities": {
+          "AbilityOwner.OwnAbilities": {
             "$type": "Aow.Game.Magic.Abilities.AbilitySet",
             "AbilitySet._abilities": {
               "$type": "Aow.Engine.Collections.ImmutableOrderedSet\u00602[[Aow.Game.Magic.Abilities.Ability, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null],[Aow.Game.Magic.CatalogPosition, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
@@ -842,7 +842,7 @@
         "$jsonText": {
           "$type": "Aow.Game.Magic.Abilities.Troop",
           "AbilityOwner.AbilityData": null,
-          "CustomAbilityList.OwnAbilities": {
+          "AbilityOwner.OwnAbilities": {
             "$type": "Aow.Game.Magic.Abilities.AbilitySet",
             "AbilitySet._abilities": {
               "$type": "Aow.Engine.Collections.ImmutableOrderedSet\u00602[[Aow.Game.Magic.Abilities.Ability, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null],[Aow.Game.Magic.CatalogPosition, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
@@ -888,7 +888,7 @@
         "$jsonText": {
           "$type": "Aow.Game.Magic.Abilities.Troop",
           "AbilityOwner.AbilityData": null,
-          "CustomAbilityList.OwnAbilities": {
+          "AbilityOwner.OwnAbilities": {
             "$type": "Aow.Game.Magic.Abilities.AbilitySet",
             "AbilitySet._abilities": {
               "$type": "Aow.Engine.Collections.ImmutableOrderedSet\u00602[[Aow.Game.Magic.Abilities.Ability, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null],[Aow.Game.Magic.CatalogPosition, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
@@ -934,7 +934,7 @@
         "$jsonText": {
           "$type": "Aow.Game.Magic.Abilities.Troop",
           "AbilityOwner.AbilityData": null,
-          "CustomAbilityList.OwnAbilities": {
+          "AbilityOwner.OwnAbilities": {
             "$type": "Aow.Game.Magic.Abilities.AbilitySet",
             "AbilitySet._abilities": {
               "$type": "Aow.Engine.Collections.ImmutableOrderedSet\u00602[[Aow.Game.Magic.Abilities.Ability, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null],[Aow.Game.Magic.CatalogPosition, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
@@ -984,7 +984,7 @@
         "$jsonText": {
           "$type": "Aow.Game.Units.Unit",
           "AbilityOwner.AbilityData": null,
-          "CustomAbilityList.OwnAbilities": {
+          "AbilityOwner.OwnAbilities": {
             "$type": "Aow.Game.Magic.Abilities.AbilitySet",
             "AbilitySet._abilities": {
               "$type": "Aow.Engine.Collections.ImmutableOrderedSet\u00602[[Aow.Game.Magic.Abilities.Ability, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null],[Aow.Game.Magic.CatalogPosition, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
@@ -1038,7 +1038,7 @@
         "$jsonText": {
           "$type": "Aow.Game.Units.Unit",
           "AbilityOwner.AbilityData": null,
-          "CustomAbilityList.OwnAbilities": {
+          "AbilityOwner.OwnAbilities": {
             "$type": "Aow.Game.Magic.Abilities.AbilitySet",
             "AbilitySet._abilities": {
               "$type": "Aow.Engine.Collections.ImmutableOrderedSet\u00602[[Aow.Game.Magic.Abilities.Ability, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null],[Aow.Game.Magic.CatalogPosition, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
@@ -1092,7 +1092,7 @@
         "$jsonText": {
           "$type": "Aow.Game.Units.Unit",
           "AbilityOwner.AbilityData": null,
-          "CustomAbilityList.OwnAbilities": {
+          "AbilityOwner.OwnAbilities": {
             "$type": "Aow.Game.Magic.Abilities.AbilitySet",
             "AbilitySet._abilities": {
               "$type": "Aow.Engine.Collections.ImmutableOrderedSet\u00602[[Aow.Game.Magic.Abilities.Ability, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null],[Aow.Game.Magic.CatalogPosition, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
@@ -1150,7 +1150,7 @@
         "$jsonText": {
           "$type": "Aow.Game.Magic.Abilities.WallCombatant",
           "AbilityOwner.AbilityData": null,
-          "CustomAbilityList.OwnAbilities": {
+          "AbilityOwner.OwnAbilities": {
             "$type": "Aow.Game.Magic.Abilities.AbilitySet",
             "AbilitySet._abilities": {
               "$type": "Aow.Engine.Collections.ImmutableOrderedSet\u00602[[Aow.Game.Magic.Abilities.Ability, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null],[Aow.Game.Magic.CatalogPosition, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
@@ -1199,7 +1199,7 @@
         "$jsonText": {
           "$type": "Aow.Game.Magic.Abilities.WallCombatant",
           "AbilityOwner.AbilityData": null,
-          "CustomAbilityList.OwnAbilities": {
+          "AbilityOwner.OwnAbilities": {
             "$type": "Aow.Game.Magic.Abilities.AbilitySet",
             "AbilitySet._abilities": {
               "$type": "Aow.Engine.Collections.ImmutableOrderedSet\u00602[[Aow.Game.Magic.Abilities.Ability, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null],[Aow.Game.Magic.CatalogPosition, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
@@ -1248,7 +1248,7 @@
         "$jsonText": {
           "$type": "Aow.Game.Magic.Abilities.WallCombatant",
           "AbilityOwner.AbilityData": null,
-          "CustomAbilityList.OwnAbilities": {
+          "AbilityOwner.OwnAbilities": {
             "$type": "Aow.Game.Magic.Abilities.AbilitySet",
             "AbilitySet._abilities": {
               "$type": "Aow.Engine.Collections.ImmutableOrderedSet\u00602[[Aow.Game.Magic.Abilities.Ability, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null],[Aow.Game.Magic.CatalogPosition, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",

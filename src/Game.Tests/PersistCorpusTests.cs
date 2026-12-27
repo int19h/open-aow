@@ -33,8 +33,8 @@ public abstract class PersistCorpusTests(ITestOutputHelper output)
         ["Scenario/Custom/*.hsm", "Scenario/Campaign/*.csm", "Scenario/Campaign/*.cam", "Release/*.ahl", "Release/*.hss", "TCMaps/*.hsm"];
 
     // These subclasses are in the installed scenarios and saves. TRaidAG, TScoutAG and the other
-    // behavior groups are absent from those files. Items prove the bit array of
-    // TCustomAbilityList, the ability-id list and the keyed ability data, item controls the keyed
+    // behavior groups are absent from those files. Items prove the bit array of an
+    // ability owner, the ability-id list and the keyed ability data, item controls the keyed
     // items, the relation and tutorial lists the byte and integer lists with a stored default, and
     // race resources the unit index lists, diplomatic action lists the reference children of
     // EReferenceNode.
@@ -79,7 +79,7 @@ public abstract class PersistCorpusTests(ITestOutputHelper output)
         "SuicidalAIGroup", "TransportAIGroup", "BehaviorAIGroup",
         "Storm", "IceStorm", "DeathStorm", "DivineStorm", "FireStorm", "LightningStorm", "PestilenceStorm", "BlastStorm",
         "Animation", "BloodShrineAnimation", "ImageSequenceAnimation", "SpringOfLifeAnimation", "TwinkleAnimation",
-        "DamageCombatAction", "SelfDestructCombatAction", "TurnUndeadCombatAction", "RemotePlayer", "CustomAbilityList", "SetupSettings", "AIGroup",
+        "DamageCombatAction", "SelfDestructCombatAction", "TurnUndeadCombatAction", "RemotePlayer", "SetupSettings", "AIGroup",
         "AIBudgetManager", "ResourceEditSettings", "GlobalMagicControl",
         "Item", "ItemControl", "PlayerDiplomaticRelations", "TutorialControl",
         "CommandAbilityData", "CommandedAbilityData", "PossessedAbilityData", "ItemExplorationSiteEventLog",

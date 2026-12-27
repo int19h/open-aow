@@ -1197,8 +1197,8 @@ public sealed partial class PersistEquivalenceTests
     }
 
     [Fact]
-    public void CustomAbilityListMatchesTheConverter()
-        => Check("CustomAbilityList", new CustomAbilityList(null) { Holder = EngineFixture.Engine });
+    public void AbilityOwnerMatchesTheConverter()
+        => Check("AbilityOwner", new AbilityOwner(null) { Holder = EngineFixture.Engine });
 
     [Fact]
     public void RegisteredAbilityBitsSurviveTheCleanup()
@@ -1209,11 +1209,11 @@ public sealed partial class PersistEquivalenceTests
             placed.Add(PlaceAbility(AbilityId.Walking));
             placed.Add(PlaceAbility(AbilityId.Flying));
             placed.Add(PlaceAbility(AbilityId.Forestry));
-            CustomAbilityList list = new(null) { Holder = EngineFixture.Engine };
+            AbilityOwner list = new(null) { Holder = EngineFixture.Engine };
             EngineFixture.GiveAbility(list, abilityId: AbilityId.Walking);
             EngineFixture.GiveAbility(list, abilityId: AbilityId.Flying);
             EngineFixture.GiveAbility(list, abilityId: AbilityId.Forestry);
-            Check("CustomAbilityList", list);
+            Check("AbilityOwner", list);
         }
         finally
         {
@@ -1232,22 +1232,22 @@ public sealed partial class PersistEquivalenceTests
     {
         Ability walking = PlaceAbility(AbilityId.Walking);
         Ability? flying = PlaceAbility(AbilityId.Flying);
-        List<CustomAbilityList> loaded = [];
+        List<AbilityOwner> loaded = [];
         try
         {
-            using CustomAbilityList list = new(null) { Holder = EngineFixture.Engine };
+            using AbilityOwner list = new(null) { Holder = EngineFixture.Engine };
             EngineFixture.GiveAbility(list, abilityId: AbilityId.Walking);
             EngineFixture.GiveAbility(list, abilityId: AbilityId.Flying);
-            SchemaClass classValue = s_schema.Get("CustomAbilityList");
+            SchemaClass classValue = s_schema.Get("AbilityOwner");
             byte[] image = Image(list);
-            JsonObject document = PilotImage.Decode(image, className: "CustomAbilityList");
+            JsonObject document = PilotImage.Decode(image, className: "AbilityOwner");
             EqualJson(document, DocumentBackend.Write(TreeWriter.Write(list, Factory), classValue, s_schema, engine: "game"), label: "missing ability document");
             ReleaseAbility(flying);
             flying = null;
 
-            CustomAbilityList Next()
+            AbilityOwner Next()
             {
-                CustomAbilityList next = (CustomAbilityList)Blank("CustomAbilityList");
+                AbilityOwner next = (AbilityOwner)Blank("AbilityOwner");
                 loaded.Add(next);
                 return next;
             }
@@ -1264,7 +1264,7 @@ public sealed partial class PersistEquivalenceTests
         }
         finally
         {
-            foreach (CustomAbilityList owner in loaded)
+            foreach (AbilityOwner owner in loaded)
             {
                 owner.Dispose();
             }
@@ -1515,11 +1515,11 @@ public sealed partial class PersistEquivalenceTests
     public void ABitPastTheCountIsNotRead()
     {
         using RegisteredAbilities registered = new(AbilityId.Walking, AbilityId.FireImmunity);
-        SchemaClass classValue = s_schema.Get("CustomAbilityList");
+        SchemaClass classValue = s_schema.Get("AbilityOwner");
         JsonObject document = new JsonObject()
             .Add("AbilityCount", new JsonInteger(1))
             .Add("Abilities", new JsonArray().Add(new JsonString("Walking")).Add(new JsonString("FireImmunity")));
-        using CustomAbilityList loaded = new(null) { Holder = EngineFixture.Engine };
+        using AbilityOwner loaded = new(null) { Holder = EngineFixture.Engine };
         TreeReader.Read(DocumentBackend.Read(document, classValue, s_schema, engine: "game"), objectValue: loaded, Factory);
 
         Assert.Equal(AbilityId.Walking, Assert.Single(loaded.OwnAbilities).AbilityId);
