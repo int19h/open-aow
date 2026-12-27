@@ -230,7 +230,7 @@ public sealed class DroppedObjectReportTests
     {
         JsonObject dungeon = new JsonObject()
             .Add("$class", new JsonString("Dungeon"))
-            .Add("ResourceId", new JsonInteger(424_242));
+            .Add("Kind", new JsonString("MapObject[424242]"));
         JsonObject level = new JsonObject()
             .Add("$class", new JsonString("MapLevel"))
             .Add("Things", new JsonArray().Add(dungeon.Add("At", new JsonArray().Add(new JsonInteger(0)).Add(new JsonInteger(0)))));
@@ -240,8 +240,8 @@ public sealed class DroppedObjectReportTests
             .Add("Height", new JsonInteger(1))
             .Add("Levels", new JsonObject().Add("Surface", level));
         JsonArray players = new JsonArray()
-            .Add(new JsonObject().Add("$class", new JsonString("Player")))
-            .Add(new JsonObject().Add("$class", new JsonString("Player")));
+            .Add(new JsonObject().Add("$class", new JsonString("Player")).Add("Race", new JsonString("Human")))
+            .Add(new JsonObject().Add("$class", new JsonString("Player")).Add("Race", new JsonString("Human")));
         JsonObject root = new JsonObject()
             .Add("$class", new JsonString("StrategicMap"))
             .Add("Day", new JsonInteger(4))

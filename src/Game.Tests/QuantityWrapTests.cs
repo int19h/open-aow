@@ -275,7 +275,7 @@ public sealed class QuantityWrapTests
         Fire fire = new(null) { Holder = EngineFixture.Engine };
         try
         {
-            JsonObject json = new JsonObject().Add("ResourceId", new JsonInteger(linked.Id)).Add("TurnsLeft", new JsonInteger(-1));
+            JsonObject json = new JsonObject().Add("Kind", new JsonString($"MapObject[{linked.Id}]")).Add("TurnsLeft", new JsonInteger(-1));
             ConversionException error = Assert.Throws<ConversionException>(() => Read(json, className: "Fire", target: fire));
             Assert.Equal(Codes.Range, error.Diagnostic.Code);
             Assert.Equal("-1", error.Diagnostic.Value);
@@ -405,7 +405,7 @@ public sealed class QuantityWrapTests
         Altar altar = new(null) { Holder = EngineFixture.Engine };
         try
         {
-            JsonObject json = new JsonObject().Add("ResourceId", new JsonInteger(linked.Id)).Add("RechargeDays", new JsonInteger(days));
+            JsonObject json = new JsonObject().Add("Kind", new JsonString($"MapObject[{linked.Id}]")).Add("RechargeDays", new JsonInteger(days));
             ConversionException error = Assert.Throws<ConversionException>(() => Read(json, className: "Altar", target: altar));
             Assert.Equal(Codes.Range, error.Diagnostic.Code);
             Assert.Equal(days.ToString(CultureInfo.InvariantCulture), error.Diagnostic.Value);
@@ -426,7 +426,7 @@ public sealed class QuantityWrapTests
         {
             using (new GrassBoard())
             {
-                Read(new JsonObject().Add("ResourceId", new JsonInteger(linked.Id)).Add("RechargeDays", new JsonInteger(9)), className: "Altar", target: altar);
+                Read(new JsonObject().Add("Kind", new JsonString($"MapObject[{linked.Id}]")).Add("RechargeDays", new JsonInteger(9)), className: "Altar", target: altar);
                 altar.NewDay();
                 Assert.Equal(10, altar.RechargeDays);
                 altar.NewDay();
@@ -447,7 +447,7 @@ public sealed class QuantityWrapTests
     {
         using ProbeResource linked = new();
         using City city = new(null, holder: EngineFixture.Engine);
-        JsonObject json = new JsonObject().Add("ResourceId", new JsonInteger(linked.Id)).Add("Name", new JsonString("Valley"));
+        JsonObject json = new JsonObject().Add("Kind", new JsonString($"MapObject[{linked.Id}]")).Add("Name", new JsonString("Valley"));
         ConversionException error = Assert.Throws<ConversionException>(() => ReadLevel(json, className: "City", member: "UpgradeLevel", level, target: city));
         Assert.Equal(Codes.Range, error.Diagnostic.Code);
         Assert.Equal(level.ToString(CultureInfo.InvariantCulture), error.Diagnostic.Value);

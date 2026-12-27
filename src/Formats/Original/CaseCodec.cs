@@ -228,6 +228,12 @@ internal static class CaseCodec
 
             flat.Members.Add(objectMember);
         }
+        // The number 0 has a name, so a field that is not there does not say which entry it means.
+        if (chosen.Fields.FirstOrDefault(field => field.Names?.NamesZero == true && objectValue[field.Field] is null) is { } missing)
+        {
+            throw context.Fail(Codes.MissingMember, message: $"Case {chosen.Name} needs {missing.Field}.", at: objectValue, path);
+        }
+
         if (chosen.Key is long key)
         {
             flat.Members.Add(new JsonMember(mapping.Discriminator, Stored(classValue, member: mapping.Discriminator, key)) { NameSpan = caseName.Span });

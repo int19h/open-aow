@@ -294,7 +294,7 @@ public static partial class Fixtures
             JsonArray things = Arr(Surface(document)["Things"]);
             foreach ((string className, int number) in new[] { ("Road", 1), ("Hex", 5), ("Terrain", 2) })
             {
-                _ = things.Add(new JsonObject().Add("$class", new JsonString(className)).Add("At", Cell(x: 7, y: 5)).Add("ResourceId", new JsonInteger(number)));
+                _ = things.Add(new JsonObject().Add("$class", new JsonString(className)).Add("At", Cell(x: 7, y: 5)).Add("Kind", new JsonString($"MapObject[{number}]")));
             }
 
             // The road is the first object and so it is in its layer. The other two lie above it.
@@ -303,9 +303,9 @@ public static partial class Fixtures
         yield return new("levels", Name: "a number without a resource is a kind", () =>
         {
             JsonObject document = MapDocument();
-            _ = Object(Ground(document)["Legend"]).Add("lost", new JsonObject().Add("$class", new JsonString("Hex")).Add("ResourceId", new JsonInteger(987_654_321)));
+            _ = Object(Ground(document)["Legend"]).Add("lost", new JsonObject().Add("$class", new JsonString("Hex")).Add("Kind", new JsonString("MapObject[987654321]")));
             EditGround(document, y: 5, static codes => [.. codes[..7], "lost", .. codes[8..]]);
-            return OwnRoundTrip(document, (normalized, _) => Object(Ground(normalized)["Legend"])[Code(normalized, layer: "Ground", x: 7, y: 5)] is JsonObject kind && kind["ResourceId"] is JsonInteger { Value: 987_654_321 } ? null : "the kind is lost");
+            return OwnRoundTrip(document, (normalized, _) => Object(Ground(normalized)["Legend"])[Code(normalized, layer: "Ground", x: 7, y: 5)] is JsonObject kind && kind["Kind"] is JsonString { Value: "MapObject[987654321]" } ? null : "the kind is lost");
         });
         yield return new("levels", Name: "a cell with nothing on it", () =>
         {

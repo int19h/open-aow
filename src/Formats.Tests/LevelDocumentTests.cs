@@ -20,9 +20,9 @@ public sealed class LevelDocumentTests
           "HexLevel": 1,
           "Ground": {
             "Legend": {
-              "H0a": {"$class": "Hex", "ResourceId": 10},
-              "H0b": {"$class": "Hex", "ResourceId": 11},
-              "W00": {"$class": "WaterHex"}
+              "H0a": {"$class": "Hex", "Kind": "Wasteland.Mountain.3"},
+              "H0b": {"$class": "Hex", "Kind": "Wasteland.Hills.1"},
+              "W00": {"$class": "WaterHex", "Kind": "Surface.Hex.Desert.1"}
             },
             "Rows": [
               "W00 H0a H0a",
@@ -31,9 +31,9 @@ public sealed class LevelDocumentTests
           },
           "Cover": {
             "Legend": {
-              "M07": {"$class": "MountainMapObject", "ResourceId": 7},
-              "T7ps": {"$class": "Terrain", "ResourceId": 10000},
-              "T8ps": {"$class": "Terrain", "ResourceId": 11296}
+              "M07": {"$class": "MountainMapObject", "Kind": "Underground.Hex.Cave.5"},
+              "T7ps": {"$class": "Terrain", "Kind": "MapObject[10000]"},
+              "T8ps": {"$class": "Terrain", "Kind": "MapObject[11296]"}
             },
             "Rows": [
               ".    M07  T7ps",
@@ -42,7 +42,7 @@ public sealed class LevelDocumentTests
           },
           "Roads": {
             "Legend": {
-              "R01": {"$class": "Road", "ResourceId": 1}
+              "R01": {"$class": "Road", "Kind": "Underground.Hex.Earth"}
             },
             "Rows": [
               ".   .   R01",
@@ -67,18 +67,19 @@ public sealed class LevelDocumentTests
             {
               "$class": "City",
               "At": [0, 0],
+              "Kind": "Surface.Hex.Desert.1",
               "Name": "Home",
               "Race": "Random"
             },
             {
               "$class": "MountainMapObject",
               "At": [1, 1],
-              "ResourceId": 7
+              "Kind": "Underground.Hex.Cave.5"
             },
             {
               "$class": "Road",
               "At": [1, 1],
-              "ResourceId": 1
+              "Kind": "Underground.Hex.Earth"
             }
           ]
         }
@@ -89,11 +90,11 @@ public sealed class LevelDocumentTests
 
     private static JsonObject Parse(string text) => (JsonObject)JsonReader.Parse(Encoding.UTF8.GetBytes(text.ReplaceLineEndings("\n")), file: "level.json");
 
-    private static ObjectNode Read(JsonObject document, string className = "MapLevel", FormatSchema? schema = null)
-        => DocumentBackend.Read(document, classValue: (schema ?? s_schema).Get(className), schema: schema ?? s_schema, engine: "game", file: "level.json");
+    private static ObjectNode Read(JsonObject document, string className = "MapLevel", FormatSchema? schema = null, string engine = "game")
+        => DocumentBackend.Read(document, classValue: (schema ?? s_schema).Get(className), schema: schema ?? s_schema, engine, file: "level.json");
 
-    private static JsonObject Write(ObjectNode node, string className = "MapLevel", FormatSchema? schema = null)
-        => DocumentBackend.Write(node, classValue: (schema ?? s_schema).Get(className), schema: schema ?? s_schema, engine: "game");
+    private static JsonObject Write(ObjectNode node, string className = "MapLevel", FormatSchema? schema = null, string engine = "game")
+        => DocumentBackend.Write(node, classValue: (schema ?? s_schema).Get(className), schema: schema ?? s_schema, engine);
 
     private static string Text(JsonObject document) => JsonWriter.ToText(document);
 
@@ -159,7 +160,7 @@ public sealed class LevelDocumentTests
     [Fact]
     public void AnUnknownNumberIsAKind()
     {
-        const string text = """{"Width":1,"Height":1,"Ground":{"Legend":{"H7f":{"$class":"Hex","ResourceId":-1953719669}},"Rows":["H7f"]}}""";
+        const string text = """{"Width":1,"Height":1,"Ground":{"Legend":{"H7f":{"$class":"Hex","Kind":"MapObject[-1953719669]"}},"Rows":["H7f"]}}""";
         ObjectNode level = Read(Parse(text));
         Assert.Equal("Hex:-1953719669", Cell(level, x: 0, y: 0));
         string written = JsonWriter.ToMinimalText(Write(level));
@@ -180,7 +181,7 @@ public sealed class LevelDocumentTests
     [Fact]
     public void ANewKindWithACodeOfThePersonIsAccepted()
     {
-        string text = Level.Replace("\"W00\": {\"$class\": \"WaterHex\"}", "\"W00\": {\"$class\": \"WaterHex\"}, \"swamp\": {\"$class\": \"Hex\", \"ResourceId\": 99}").Replace("\"W00 H0a H0a\"", "\"swamp swamp H0a\"");
+        string text = Level.Replace("\"W00\": {\"$class\": \"WaterHex\", \"Kind\": \"Surface.Hex.Desert.1\"}", "\"W00\": {\"$class\": \"WaterHex\", \"Kind\": \"Surface.Hex.Desert.1\"}, \"swamp\": {\"$class\": \"Hex\", \"Kind\": \"Surface.Crypt\"}").Replace("\"W00 H0a H0a\"", "\"swamp swamp H0a\"");
         ObjectNode level = Read(Parse(text));
         Assert.Equal("Hex:99 City:0", Cell(level, x: 0, y: 0));
         Assert.Contains("\"H2r H2r H0a\"", Text(Write(level)), comparisonType: StringComparison.Ordinal);
@@ -206,11 +207,14 @@ public sealed class LevelDocumentTests
     [InlineData("\"Player[12]\"", "\"Player[13]\"", Codes.UnknownMember, "root.Explored.Player[13]")]
     [InlineData("\"H0b\":", "\"H-b\":", Codes.Legend, "root.Ground.Legend.H-b")]
     [InlineData("\"H0b\":", "\"H0a\":", Codes.Duplicate, null)]
-    [InlineData("{\"$class\": \"WaterHex\"}", "{\"$class\": \"Road\"}", Codes.ClassFamily, "root.Ground.Legend.W00")]
-    [InlineData("{\"$class\": \"WaterHex\"}", "{\"$class\": \"City\"}", Codes.ClassFamily, "root.Ground.Legend.W00")]
-    [InlineData("{\"$class\": \"WaterHex\"}", "{\"$class\": \"NoSuchHex\"}", Codes.UnknownClass, "root.Ground.Legend.W00")]
-    [InlineData("{\"$class\": \"WaterHex\"}", "{\"ResourceId\": 4}", Codes.MissingMember, "root.Ground.Legend.W00")]
-    [InlineData("{\"$class\": \"WaterHex\"}", "{\"$class\": \"WaterHex\", \"HexX\": 1}", Codes.UnknownMember, "root.Ground.Legend.W00.HexX")]
+    [InlineData("{\"$class\": \"WaterHex\", \"Kind\": \"Surface.Hex.Desert.1\"}", "{\"$class\": \"Road\"}", Codes.ClassFamily, "root.Ground.Legend.W00")]
+    [InlineData("{\"$class\": \"WaterHex\", \"Kind\": \"Surface.Hex.Desert.1\"}", "{\"$class\": \"City\"}", Codes.ClassFamily, "root.Ground.Legend.W00")]
+    [InlineData("{\"$class\": \"WaterHex\", \"Kind\": \"Surface.Hex.Desert.1\"}", "{\"$class\": \"NoSuchHex\"}", Codes.UnknownClass, "root.Ground.Legend.W00")]
+    [InlineData("{\"$class\": \"WaterHex\", \"Kind\": \"Surface.Hex.Desert.1\"}", "{\"Kind\": \"Underground.Hex.Cave.2\"}", Codes.MissingMember, "root.Ground.Legend.W00")]
+    [InlineData("{\"$class\": \"WaterHex\", \"Kind\": \"Surface.Hex.Desert.1\"}", "{\"$class\": \"WaterHex\", \"HexX\": 1}", Codes.UnknownMember, "root.Ground.Legend.W00.HexX")]
+    [InlineData("\"H0b\": {\"$class\": \"Hex\", \"Kind\": \"Wasteland.Hills.1\"}", "\"H0b\": {\"$class\": \"Hex\"}", Codes.MissingMember, "root.Ground.Legend.H0b")]
+    [InlineData("\"Wasteland.Hills.1\"", "\"Wasteland.Hils.1\"", Codes.UnknownName, "root.Ground.Legend.H0b.Kind")]
+    [InlineData("\"Wasteland.Hills.1\"", "\"Combat.Grass.GiantToadStools.3\"", Codes.UnknownName, "root.Ground.Legend.H0b.Kind")]
     [InlineData("\"Roads\": {", "\"Roads\": {\"Name\": 1,", Codes.UnknownMember, "root.Roads.Name")]
     [InlineData("\"Rows\": [\r\n      \".   .   R01\"", "\"Row\": [\".   .   R01\"", Codes.UnknownMember, "root.Roads.Row")]
     public void AnEditThatDoesNotFitIsRefused(string text, string replacement, string code, string? path)
@@ -238,7 +242,7 @@ public sealed class LevelDocumentTests
     public void TheCodesOfALayerDiffer()
     {
         // 5, 5 + 36 * 36 and 5 + 36 * 36 * 36 end in the same two digits, and the first and the last in the same three.
-        string[] kinds = [.. new[] { 5, 1_301, 46_661, 7 }.Select(static (number, index) => $$"""  "k{{index}}": {"$class": "Hex", "ResourceId": {{number}}}""")];
+        string[] kinds = [.. new[] { 5, 1_301, 46_661, 7 }.Select(static (number, index) => $$"""  "k{{index}}": {"$class": "Hex", "Kind": "MapObject[{{number}}]"}""")];
         string text = $$$"""{"Width":4,"Height":1,"Ground":{"Legend":{ {{{string.Join(',', value: kinds)}}} },"Rows":["k0 k1 k2 k3"]}}""";
         JsonObject ground = (JsonObject)Write(Read(Parse(text)))["Ground"]!;
         Assert.Equal(["H0005", "H07", "H105", "H1005"], ((JsonObject)ground["Legend"]!).Members.Select(static kind => kind.Name));
@@ -247,7 +251,7 @@ public sealed class LevelDocumentTests
 
     // Move marks.
     private static string Thing(string className, int x, int y, long resourceId)
-        => $$$"""{"$class":"{{{className}}}","At":[{{{x}}},{{{y}}}],"ResourceId":{{{resourceId}}}}""";
+        => $$$"""{"$class":"{{{className}}}","At":[{{{x}}},{{{y}}}],"Kind":"MapObject[{{{resourceId}}}]"}""";
 
     /// <summary>A document without <c>$original</c> gets the marks that the load of the game sets.</summary>
     [Theory]
@@ -276,7 +280,7 @@ public sealed class LevelDocumentTests
     [Fact]
     public void AMarkThatTheObjectsDoNotGiveIsResidue()
     {
-        const string documentText = """{"Width":3,"Height":1,"Viewed":["#.."],"Things":[{"$class":"Mine","At":[0,0]}],"$original":{"Fields":{"MoveMarks":["01z"]}}}""";
+        const string documentText = """{"Width":3,"Height":1,"Viewed":["#.."],"Things":[{"$class":"Mine","At":[0,0],"Kind":"Surface.Hex.Desert.1"}],"$original":{"Fields":{"MoveMarks":["01z"]}}}""";
         ObjectNode level = Read(Parse(documentText));
         Assert.Equal([0x1000, 0x2000, 0], Enumerable.Range(0, count: 3).Select(x => Flags(level, x, y: 0)));
         Assert.NotNull(((GridNode)level.Find("Fields")!).Fields[2].Find("FieldFlags"));
@@ -308,11 +312,11 @@ public sealed class LevelDocumentTests
     [Fact]
     public void ALevelWithoutLayersListsItsCells()
     {
-        const string text = """{"Width":2,"Height":1,"Explored":{"Player[2]":[".#"]},"Cells":[[[{"$class":"Hex","ResourceId":3},{"$class":"CityWall","ResourceId":9}],[]]],"$original":{"Fields":{"MoveMarks":["0."]}}}""";
-        ObjectNode level = Read(Parse(text), className: "CombatMapLevel");
+        const string text = """{"Width":2,"Height":1,"Explored":{"Player[2]":[".#"]},"Cells":[[[{"$class":"Hex","Kind":"Combat.City.WallTower.1"},{"$class":"CityWall","Kind":"Combat.Grass.GiantToadStools.1"}],[]]],"$original":{"Fields":{"MoveMarks":["0."]}}}""";
+        ObjectNode level = Read(Parse(text), className: "CombatMapLevel", engine: "tactical");
         Assert.Equal("Hex:3 CityWall:9", Cell(level, x: 0, y: 0));
         Assert.Equal((0, 2), (Flags(level, x: 0, y: 0), Flags(level, x: 1, y: 0)));
-        Assert.Equal(text, JsonWriter.ToMinimalText(Write(level, className: "CombatMapLevel")));
+        Assert.Equal(text, JsonWriter.ToMinimalText(Write(level, className: "CombatMapLevel", engine: "tactical")));
     }
 
     // The levels of a map.
@@ -358,7 +362,7 @@ public sealed class LevelDocumentTests
             .Add(Parse("""{"name":"Cloud","parent":"MapObject","id":900002,"engines":["game"],"layer":"Sky","moveMarks":{"marks":["MoveOn"],"hexes":[0]},"properties":[]}"""))
             .Add(Parse("""{"name":"SkyLevel","parent":"MapLevel","id":900003,"engines":["game"],"layers":["Ground","Cover","Roads","Sky"],"properties":[]}"""));
         FormatSchema schema = FormatSchema.Load(JsonWriter.ToUtf8(root), file: "mod.json");
-        const string text = """{"Width":2,"Height":1,"Ground":{"Legend":{"L05":{"$class":"LavaHex","ResourceId":5}},"Rows":["L05 L05"]},"Sky":{"Legend":{"C02":{"$class":"Cloud","ResourceId":2}},"Rows":[".   C02"]}}""";
+        const string text = """{"Width":2,"Height":1,"Ground":{"Legend":{"L05":{"$class":"LavaHex","Kind":"Underground.Hex.Cave.3"}},"Rows":["L05 L05"]},"Sky":{"Legend":{"C02":{"$class":"Cloud","Kind":"Underground.Hex.Rock"}},"Rows":[".   C02"]}}""";
         ObjectNode level = Read(Parse(text), className: "SkyLevel", schema);
         Assert.Equal("LavaHex:5 Cloud:2", Cell(level, x: 1, y: 0));
         Assert.Equal("02", Marks(level));
@@ -437,7 +441,7 @@ public sealed class LevelDocumentTests
         }
 
         FormatSchema schema = FormatSchema.Load(JsonWriter.ToUtf8(root), file: "mod.json");
-        string things = string.Join(",", values: kinds.Select(static (kind, index) => $$"""{"$class":"{{kind.Name}}","At":[{{index}},0],"ResourceId":5}"""));
+        string things = string.Join(",", values: kinds.Select(static (kind, index) => $$"""{"$class":"{{kind.Name}}","At":[{{index}},0],"Kind":"Underground.Hex.Cave.3"}"""));
         ObjectNode level = Read(Parse($$"""{"Width":{{kinds.Length}},"Height":1,"Things":[{{things}}]}"""), className: "MapLevel", schema);
         JsonObject written = Write(level, className: "MapLevel", schema);
         JsonObject legend = (JsonObject)((JsonObject)written["Ground"]!)["Legend"]!;

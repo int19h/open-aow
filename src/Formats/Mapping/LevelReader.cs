@@ -171,7 +171,7 @@ internal sealed class LevelReader
 
         foreach (JsonMember member in kind.Members)
         {
-            if (member.Name is not ("$class" or CellClass.Kind))
+            if (member.Name != "$class" && member.Name != cellClass.KindName)
             {
                 throw site.ForName(member.Name).Fail(Codes.UnknownMember, message: $"A kind of a legend has no member \"{member.Name}\". An object with a state stands in {LevelDocument.Things}.",
                     at: member.Value, value: member.Name);
@@ -179,9 +179,10 @@ internal sealed class LevelReader
         }
 
         SchemaProperty property = classValue.PropertyByName(CellClass.Kind)!;
-        JsonValue? stated = kind[CellClass.Kind] is { } name && cellClass.KindNames is { } names ? names.Read(name, site.Context, path: site.Path.Member(CellClass.Kind), member: CellClass.Kind) : kind[CellClass.Kind];
-        IntegerNode? number = stated is null ? null : (IntegerNode)property.Codec.ReadTree(stated, site: site.For(property, parent: null, ownerClass: classValue))!;
-        return new PlainObject(cellClass, kind: number is { Value: 0 } ? null : number);
+        JsonValue name = kind[cellClass.KindName] ?? throw site.Fail(Codes.MissingMember, message: $"A kind of a legend needs {cellClass.KindName}.", at: kind);
+        JsonValue stated = cellClass.KindNames!.For(site.Engine).Read(name, site.Context, path: site.Path.Member(cellClass.KindName), member: cellClass.KindName);
+        IntegerNode number = (IntegerNode)property.Codec.ReadTree(stated, site: site.For(property, parent: null, ownerClass: classValue))!;
+        return new PlainObject(cellClass, kind: number.Value == 0 ? null : number);
     }
 
     private void ReadExplored(JsonValue value, DocumentSite site)

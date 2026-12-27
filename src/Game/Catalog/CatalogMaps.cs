@@ -30,8 +30,10 @@ public static class CatalogMaps
         Register("spells", subject: "a spell", numberWord: "Spell", table: Spells);
         Register("abilities", subject: "an ability", numberWord: "Ability", table: Abilities);
         Register("constructionControls", subject: "a construction control", numberWord: "ConstructionControl", table: ConstructionControls);
+        Register("mapObjects", subject: "an object of the world map", numberWord: "MapObject", table: MapObjects, library: "scenario");
+        Register("battleObjects", subject: "an object of a battle map", numberWord: "MapObject", table: MapObjects, library: "combat");
     }
 
-    private static void Register(string name, string subject, string numberWord, MappingTable table)
-        => CatalogNames.Register(name, catalog: new NameCatalog(subject, numberWord, Entries: [.. table.Rows.Select(static row => (row.Name, row.OriginalIndex))]));
+    private static void Register(string name, string subject, string numberWord, MappingTable table, string? library = null)
+        => CatalogNames.Register(name, catalog: new NameCatalog(subject, numberWord, Entries: [.. table.Rows.Where(row => library is null || row.Library == library).Select(static row => (row.Name, row.OriginalIndex))]));
 }

@@ -11,6 +11,10 @@ namespace Aow.Formats.Json;
 /// </summary>
 public sealed class JsonReader
 {
+    /// <summary>The longest text that the values of a document share.</summary>
+    private const int SharedLength = 40;
+
+    private readonly HashSet<string> _shared = [with(StringComparer.Ordinal)];
     private readonly string _text;
     private readonly string? _file;
     private readonly bool _decompressed;
@@ -293,10 +297,38 @@ public sealed class JsonReader
         }
     }
 
+    // A document has the same names many times.
+    private string Shared(ReadOnlySpan<char> text)
+    {
+        if (text.Length > SharedLength)
+        {
+            return text.ToString();
+        }
+
+        HashSet<string>.AlternateLookup<ReadOnlySpan<char>> known = _shared.GetAlternateLookup<ReadOnlySpan<char>>();
+        if (!known.TryGetValue(text, actualValue: out string? shared))
+        {
+            shared = text.ToString();
+            _ = _shared.Add(shared);
+        }
+
+        return shared;
+    }
+
     private string ReadString()
     {
         TextSpan start = Here;
         _position++;
+
+        // Nearly every string is a name or a plain text, and it stands as it is.
+        ReadOnlySpan<char> rest = _text.AsSpan(_position);
+        int plainLength = rest.IndexOfAnyExcept(JsonWriter.PlainCharacters);
+        if (plainLength >= 0 && plainLength <= _limits.StringBytes && rest[plainLength] == '"')
+        {
+            _position += plainLength + 1;
+            return Shared(rest[..plainLength]);
+        }
+
         StringBuilder builder = new();
         while (true)
         {

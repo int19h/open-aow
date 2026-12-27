@@ -16,6 +16,7 @@ namespace Aow.Formats.Mapping;
 /// <item><c>enum</c>: an enum of the game. A number that no value has is a number.</item>
 /// <item><c>also</c>: names with their numbers.</item>
 /// <item><c>flag</c>: the number 1 is <c>true</c>.</item>
+/// <item><c>engines</c>: another catalog for the files of an engine. The map of a battle has other objects than the world.</item>
 /// <item><c>library</c>: the member of the object with the name of a library. The catalog names the
 /// entries of the system library only.</item>
 /// </list>
@@ -26,10 +27,12 @@ internal sealed class NumberNames
     private readonly Func<NameSource> _create;
     private readonly bool _isSet;
     private readonly string? _library;
+    private readonly (string Engine, NumberNames Names)[] _engines;
     private volatile NameSource? _source;
 
-    private NumberNames(Func<NameSource> create, bool isSet, string? library)
+    private NumberNames(Func<NameSource> create, bool isSet, string? library, (string Engine, NumberNames Names)[] engines)
     {
+        _engines = engines;
         _create = create;
         _isSet = isSet;
         _library = library;
@@ -48,13 +51,13 @@ internal sealed class NumberNames
         if (source is JsonArray list)
         {
             (string, long)[] names = [.. list.Items.Select(static (name, number) => (((JsonString)name).Value, (long)number))];
-            return new NumberNames(() => new NameSource(names, subject: null, numberWord: null, acceptsNumber: false), isSet, library: null);
+            return new NumberNames(() => new NameSource(names, subject: null, numberWord: null, acceptsNumber: false), isSet, library: null, engines: []);
         }
 
         JsonObject facts = source as JsonObject ?? throw new InvalidOperationException($"{path} names is a list or an object.");
         foreach (JsonMember member in facts.Members)
         {
-            if (member.Name is not ("catalog" or "enum" or "also" or "flag" or "library"))
+            if (member.Name is not ("catalog" or "enum" or "also" or "flag" or "library" or "engines"))
             {
                 throw new InvalidOperationException($"{path} names has the unknown member {member.Name}.");
             }
@@ -63,8 +66,10 @@ internal sealed class NumberNames
         string? catalog = (facts["catalog"] as JsonString)?.Value;
         string? enumName = (facts["enum"] as JsonString)?.Value;
         (string, long)[] also = [.. (facts["also"] as JsonObject)?.Members.Select(static member => (member.Name, ((JsonInteger)member.Value).Value)) ?? []];
+        (string, NumberNames)[] engines = [.. (facts["engines"] as JsonObject)?.Members.Select(member
+            => (member.Name, new NumberNames(() => Create(((JsonString)member.Value).Value, enumName: null, also), isSet, library: null, engines: []))) ?? []];
         bool isFlag = facts["flag"] is JsonBoolean { Value: true };
-        return new NumberNames(() => isFlag ? new NameSource([], subject: null, numberWord: null, acceptsNumber: true) { IsFlag = true } : Create(catalog, enumName, also), isSet, library: (facts["library"] as JsonString)?.Value);
+        return new NumberNames(() => isFlag ? new NameSource([], subject: null, numberWord: null, acceptsNumber: true) { IsFlag = true } : Create(catalog, enumName, also), isSet, library: (facts["library"] as JsonString)?.Value, engines);
     }
 
     private NameSource Source
@@ -81,6 +86,20 @@ internal sealed class NumberNames
 
             return _source;
         }
+    }
+
+    /// <summary>The names in the files of one engine.</summary>
+    internal NumberNames For(string engine)
+    {
+        foreach ((string name, NumberNames names) in _engines)
+        {
+            if (name == engine)
+            {
+                return names;
+            }
+        }
+
+        return this;
     }
 
     /// <summary>Whether the number 0 is an entry with a name.</summary>
@@ -102,7 +121,12 @@ internal sealed class NumberNames
         if (value is JsonArray list)
         {
             JsonArray names = new();
-            names.Items.AddRange(list.Items.Select(item => Write(item, site, source, isNamed)));
+            _ = names.Items.EnsureCapacity(list.Items.Count);
+            foreach (JsonValue item in list.Items)
+            {
+                names.Items.Add(Write(item, site, source, isNamed));
+            }
+
             return names;
         }
 
@@ -122,15 +146,16 @@ internal sealed class NumberNames
         }
 
         JsonArray numbers = new() { Span = list.Span };
+        _ = numbers.Items.EnsureCapacity(list.Items.Count);
         for (int index = 0; index < list.Items.Count; index++)
         {
             JsonValue item = list.Items[index];
-            numbers.Items.Add(item is JsonArray ? Read(item, context, path: path.Item(index), member) : ReadOne(item, context, path: path.Item(index), member, source));
+            numbers.Items.Add(item is JsonArray && !_isSet ? Read(item, context, path: path.Item(index), member) : ReadOne(item, context, path: path.Item(index), member, source));
         }
 
         if (_isSet)
         {
-            CheckSet(numbers, context, path, member);
+            OrderSet(numbers, context, path, member);
         }
 
         return numbers;
@@ -151,19 +176,33 @@ internal sealed class NumberNames
             : throw context.Fail(Codes.Type, message: source.IsFlag ? $"{member} is true or false." : $"{member} is the name of {source.Subject ?? "a value"}, such as \"{source.Names.FirstOrDefault()}\".", at: value, path, value: value.KindName);
     }
 
-    private static void CheckSet(JsonArray numbers, EncodeContext context, DocumentNodePath path, string member)
+    /// <summary>Puts a set into the order of its numbers, which the tree has. The reader takes it in any order.</summary>
+    private static void OrderSet(JsonArray numbers, EncodeContext context, DocumentNodePath path, string member)
     {
-        HashSet<long> seen = [];
-        for (int index = 0; index < numbers.Items.Count; index++)
+        List<JsonValue> items = numbers.Items;
+        bool isOrdered = true;
+        for (int index = 1; index < items.Count && isOrdered; index++)
         {
-            if (numbers.Items[index] is JsonInteger number && !seen.Add(number.Value))
+            isOrdered = Number(items[index - 1]) < Number(items[index]);
+        }
+
+        if (isOrdered)
+        {
+            return;
+        }
+
+        HashSet<long> seen = [];
+        for (int index = 0; index < items.Count; index++)
+        {
+            if (!seen.Add(Number(items[index])))
             {
-                throw context.Fail(Codes.Duplicate, message: $"{member} has the same name twice.", at: number, path: path.Item(index));
+                throw context.Fail(Codes.Duplicate, message: $"{member} has the same name twice.", at: items[index], path: path.Item(index));
             }
         }
 
-        // The reader takes a set in any order. The tree has it in the order of the numbers.
-        numbers.Items.Sort(static (left, right) => (left as JsonInteger)?.Value.CompareTo((right as JsonInteger)?.Value ?? 0) ?? 0);
+        items.Sort(static (left, right) => Number(left).CompareTo(Number(right)));
+
+        static long Number(JsonValue value) => ((JsonInteger)value).Value;
     }
 
     private static NameSource Create(string? catalog, string? enumName, (string Name, long Number)[] also)

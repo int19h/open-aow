@@ -138,7 +138,7 @@ public static class DocumentBackend
         {
             if (defaultValue is not null && prop.HoldsEntryZeroWhenAbsent)
             {
-                _ = json.Add(name, prop.Names!.NameOf(0));
+                _ = json.Add(name, prop.Names!.For(site.Engine).NameOf(0));
             }
             else if (defaultValue is not null && !prop.IsDynamic && prop.StoresDefault(site))
             {
@@ -146,7 +146,7 @@ public static class DocumentBackend
             }
             else if (prop.IsWritten && defaultValue is not null)
             {
-                _ = json.Add(name, prop.Names is null ? defaultValue : prop.Names.Write(defaultValue, site));
+                _ = json.Add(name, prop.Names is null ? defaultValue : prop.Names.For(site.Engine).Write(defaultValue, site));
             }
 
             return;
@@ -197,7 +197,7 @@ public static class DocumentBackend
 
         if (!prop.IsClassFact && (!isDefault || prop.IsWritten))
         {
-            _ = json.Add(name, prop.Names is null ? written : prop.Names.Write(written, site));
+            _ = json.Add(name, prop.Names is null ? written : prop.Names.For(site.Engine).Write(written, site));
         }
     }
 
@@ -351,7 +351,7 @@ public static class DocumentBackend
         }
 
         JsonValue? defaultValue = site.OwnerClass!.DefaultOf(prop, site);
-        value = prop.IsClassFact ? site.Original : value is not null && prop.Names is { } names ? names.Read(value, site.Context, site.Path, member: site.OwnerClass.DocumentName(prop)) : value;
+        value = prop.IsClassFact ? site.Original : value is not null && prop.Names is { } names ? names.For(site.Engine).Read(value, site.Context, site.Path, member: site.OwnerClass.DocumentName(prop)) : value;
         if (defaultValue is not null && (value is null || JsonComparison.Same(value, defaultValue)))
         {
             // The residue says how the original stores a default. A value that is not the default

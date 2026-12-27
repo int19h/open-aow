@@ -1,5 +1,4 @@
 using Aow.Formats.Json;
-using Aow.Formats.Original;
 using Aow.Formats.Schema;
 using Aow.Formats.Tree;
 
@@ -94,6 +93,8 @@ public sealed class NumberNamesTests
         Assert.Contains("""["Forestry","HolyImmunity"]""", Write("Unit", node: unit), comparisonType: StringComparison.Ordinal);
         FormatDiagnostic twice = Refusal("Unit", json: """{"Abilities":["Forestry","HolyImmunity","Forestry"]}""");
         Assert.Equal((Codes.Duplicate, "root.Abilities[2]"), (twice.Code, twice.Path));
+        FormatDiagnostic nested = Refusal("Unit", json: """{"Abilities":[["Forestry"]]}""");
+        Assert.Equal((Codes.Type, "root.Abilities[0]"), (nested.Code, nested.Path));
     }
 
     /// <summary>A message says where the name stands and which names are close.</summary>
@@ -108,6 +109,34 @@ public sealed class NumberNamesTests
         FormatDiagnostic refusal = Refusal(className, json);
         Assert.Equal((Codes.UnknownName, path), (refusal.Code, refusal.Path));
         Assert.Contains(text, refusal.Message, comparisonType: StringComparison.Ordinal);
+    }
+
+    /// <summary>The number 0 is a unit kind, so an order without its unit is no order for that kind.</summary>
+    [Theory]
+    [InlineData("ProduceUnit", Codes.MissingMember)]
+    [InlineData("Migrate", Codes.MissingMember)]
+    [InlineData("ResearchSpell", null)]
+    public void AnOrderNamesWhatItMakes(string kind, string? code)
+    {
+        string order = $$"""{"$case":"{{kind}}"}""";
+        if (code is null)
+        {
+            Assert.NotNull(Read("ProductionItem", json: order));
+            return;
+        }
+
+        Assert.Equal((code, "root"), (Refusal("ProductionItem", json: order).Code, Refusal("ProductionItem", json: order).Path));
+    }
+
+    /// <summary>The map of a battle has a list of objects of its own, with the same numbers.</summary>
+    [Theory]
+    [InlineData("game", "Surface.Crypt")]
+    [InlineData("tactical", "Combat.Dirt.GiantToadStools.4")]
+    public void TheKindOfAMapObjectFollowsFromTheMap(string engine, string name)
+    {
+        ObjectNode node = DocumentBackend.Read((JsonObject)JsonReader.Parse($$"""{"Kind":"{{name}}"}"""), classValue: Class("Hex"), schema: FormatSchema.Current, engine);
+        Assert.Equal(99, ((IntegerNode)node.Find("ResourceId")!).Value);
+        Assert.Equal($$"""{"Kind":"{{name}}"}""", JsonWriter.ToMinimalText(DocumentBackend.Write(node, classValue: Class("Hex"), schema: FormatSchema.Current, engine)));
     }
 
     [Fact]

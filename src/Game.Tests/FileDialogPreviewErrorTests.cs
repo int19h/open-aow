@@ -2326,8 +2326,8 @@ public sealed class FileDialogPreviewErrorTests
             .Add("Height", new JsonInteger(1))
             .Add("Levels", new JsonObject().Add("Surface", level));
         JsonArray players = new JsonArray()
-            .Add(new JsonObject().Add("$class", new JsonString("Player")))
-            .Add(new JsonObject().Add("$class", new JsonString("Player")));
+            .Add(new JsonObject().Add("$class", new JsonString("Player")).Add("Race", new JsonString("Human")))
+            .Add(new JsonObject().Add("$class", new JsonString("Player")).Add("Race", new JsonString("Human")));
         JsonObject root = new JsonObject()
             .Add("$class", new JsonString("StrategicMap"))
             .Add("Day", new JsonInteger(4))

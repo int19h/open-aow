@@ -4275,7 +4275,7 @@
       "id": 65878,
       "inherits": false,
       "properties": [
-        {"name": "ResourceId", "id": 1, "codec": "i32"}
+        {"name": "ResourceId", "id": 1, "codec": "i32", "document": "Kind", "default": -1, "stored": true, "names": {"catalog": "mapObjects", "engines": {"tactical": "battleObjects"}}}
       ]
     },
     {

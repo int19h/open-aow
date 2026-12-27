@@ -171,7 +171,7 @@ public sealed class NameTableTests : FormatsTest
         FormatSchema schema = FormatSchema.Current;
         SchemaClass bridge = schema.Get("TBridge");
         Assert.Equal(NameTable.ResolveStored("TBridge"), bridge.Name);
-        ObjectNode loadedBridge = DocumentBackend.Read(new JsonObject(), classValue: bridge, schema, engine: "game");
+        ObjectNode loadedBridge = DocumentBackend.Read(new JsonObject().Add("Kind", new JsonString("Surface.Hex.Desert.1")), classValue: bridge, schema, engine: "game");
         Assert.Empty(loadedBridge.Members);
 
         SchemaClass group = schema.Get("TAIGroup");

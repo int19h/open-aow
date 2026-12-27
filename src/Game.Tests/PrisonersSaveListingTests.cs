@@ -368,7 +368,7 @@ public sealed class PrisonersSaveListingTests
             .Add("Kind", new JsonString("ItemKind[3]"));
         JsonObject dungeon = new JsonObject()
             .Add("$class", new JsonString("Dungeon"))
-            .Add("ResourceId", new JsonInteger(PackResourceId))
+            .Add("Kind", new JsonString($"MapObject[{PackResourceId}]"))
             .Add("Prisoners", new JsonObject().Add("Items", new JsonArray().Add(blade)));
         JsonObject level = new JsonObject()
             .Add("$class", new JsonString("MapLevel"))

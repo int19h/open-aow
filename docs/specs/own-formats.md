@@ -242,7 +242,7 @@ case tables (2.3). `legacyShapes` holds the one named legacy rule, `LEGACY_VALLE
 (section 9).
 
 `src/Formats/versions.json` pins the current version (17) with the schema's SHA-256
-`fb2b838402f2dcbc6637efad7a4673962adc3a9bd6467b259b088f64a657eadc`, the codec contracts of that
+`fad22afa445a72f9aef00ffe49354ba93aedc9b6a8060b77c8ba0f9455ec1439`, the codec contracts of that
 version (`property-table-2`, `cfs-1`, `hsm-header-2`, `hss-header-2`, `stored-object-1`, `written-object-1`, `cp1252-frozen-1`, `enum-1`, `set-1`, `int-array-1`, `record-2`, `bit-array-3`, `raw-1`, `list-element-2`, `grouped-list-2`, `bit-list-3`, `single-1`, `terrain-list-1`, `terrain-grid-1`, `ilb-2`, `image-sequences-2`, `fixed-slot-2`, `coordinate-2`) and the mapping
 contracts `DiplomaticProposal-2` and `ProductionOrder-3`. `unitMappings` names the persisted
 classes whose game load needs a unit mapping (`Altar`, `City`, `DiplomaticAction`, `Fire`, `GamePack`, `Hero`, `HolyGround`, `MapContainer`,
@@ -330,10 +330,12 @@ These rules hold since version 13. The table below them names the value of each 
 - **Default.** A member at its default is left out. The default is zero, `false`, the empty
   text, the first name of an enum, an empty list, `null` or the empty object, or the `default`
   of the schema (such as -1 for `Hero.LibraryHero`). A member that names an entry of a catalog is
-  left out where it names none, so its entry 0 is always written, as in `"Race": "Human"`. Five members are always written, because
+  left out where it names none, so its entry 0 is always written, as in `"Race": "Human"`. A
+  production order without its `Unit` or its `Race` is refused. Five members are always written, because
   their default is a number of the rules of the game and not "nothing": `Leader.SpherePicksMax`,
   `StrategicMap.SphereCount`, `PlayerMagicControl.ResearchPercentage`, `AIGroupManager.NextId`
-  and `GlobalMagicControl.NextEnchantmentId`. A member that only the port stores is written whenever it is stored,
+  and `GlobalMagicControl.NextEnchantmentId`. `City.Race`, the `TerrainType` and the `OverlayType` of a
+  resource and the `Faction` of a campaign are always written too. A member that only the port stores is written whenever it is stored,
   since its absence has a meaning of its own (6.2). The schema marks two members of the original
   with the same rule as `optional`: a scenario set without the `SystemLibrary` of its hero or item
   libraries takes them from `Heroes.PFS` and `ITEMS.PFS`.
@@ -357,9 +359,10 @@ These rules hold since version 13. The table below them names the value of each 
   - An entry of a catalog of the game (`src/Game/Catalog/Maps`) has the name of the catalog:
     `"Kind": "Dwarf.Swordsman"`, `"Race": "Elf"`, `"Abilities": ["Flying", "Strike"]`. The catalogs
     are the kinds of units, heroes and items, the heroes of the library, the races, the spells, the
-    abilities and the construction controls. A number that no entry has stands in brackets behind
+    abilities, the construction controls and the objects of a map. The `Kind` of an object in a world map
+    is one of the world, and in a battle map one of the battle, whose names start with `Combat.`. A number that no entry has stands in brackets behind
     the word of the catalog: `UnitKind[64]`, `HeroKind[n]`, `ItemKind[n]`, `LibraryHero[n]`, `Race[n]`,
-    `Spell[n]`, `Ability[n]` and `ConstructionControl[n]`. A plain number is refused. The entries of an own
+    `Spell[n]`, `Ability[n]`, `ConstructionControl[n]` and `MapObject[n]`. A plain number is refused. The entries of an own
     library have no names, so a hero or an item with a `LibraryName` other than `SystemLibrary` has its
     number in brackets.
   - A small number with a fixed set of meanings has a word for each: the walls, the directions, the
@@ -438,11 +441,11 @@ person looks for has a form of its own:
 "Surface": {
   "Ground": {
     "Legend": {
-      "H05": {"$class": "Hex", "ResourceId": 5},
-      "W00": {"$class": "WaterHex"}
+      "H05": {"$class": "Hex", "Kind": "Underground.Hex.Cave.3"},
+      "H00": {"$class": "Hex", "Kind": "Surface.Hex.Desert.1"}
     },
     "Rows": [
-      "W00 H05 H05",
+      "H00 H05 H05",
       "H05 H05 ."
     ]
   },
@@ -467,16 +470,16 @@ person looks for has a form of its own:
 ```
 
 - `Ground`, `Cover` and `Roads` are the layers, from the bottom. A layer holds the objects that have
-  no other value than their class and their `ResourceId`. `Legend` gives each kind a code, and
+  no other value than their class and their `Kind`. `Legend` gives each kind a code, and
   `Rows` has one line for each row of the map with one code for each cell and `.` for a cell without
   an object of this layer. The rows go from y = 0 and the cells from x = 0. Any number of spaces
   stands between two codes. The writer makes a code from the first letter of the class and the last
-  two digits of the number in base 36, and takes one more digit where two kinds share it. Two classes
+  two digits of the original number in base 36, and takes one more digit where two kinds share it. Two classes
   that share the letter and the number take the letters and digits of their whole names, and where
   those are the same too, a name with other signs adds the place and the number of each such sign.
   The reader takes any code of letters and digits, so a person can add a kind with a name such as
   `swamp`. A kind that no cell has is accepted, and the next save leaves it out. A number that the
-  scenario set does not have is a kind as any other.
+  scenario set does not have is a kind as any other, `MapObject[n]`. A kind without its `Kind` is refused.
 - `Explored` has a picture for each player who explored a cell, `#` for an explored cell. The name
   counts from 1, so `Player[1]` is the player with the bit 0.
 - `Viewed` is the picture of the cells where an object that sees stands or stood, such as an army or a
@@ -876,17 +879,17 @@ A layer of two by two cells is:
 ```json
 "Ground": {
   "Legend": {
-    "H05": {"$class": "Hex", "ResourceId": 5},
-    "W00": {"$class": "WaterHex"}
+    "H05": {"$class": "Hex", "Kind": "Underground.Hex.Cave.3"},
+    "H00": {"$class": "Hex", "Kind": "Surface.Hex.Desert.1"}
   },
   "Rows": [
-    "W00 H05",
+    "H00 H05",
     "H05 H05"
   ]
 }
 ```
 
-Editing the first row to `"W00 W00"` changes that line alone. Removing a code is a dimension
+Editing the first row to `"H00 H00"` changes that line alone. Removing a code is a dimension
 error, and a code outside the legend is refused with its column. Codec normalization is
 idempotent. Native load changes and game actions prevent any promise of a minimal
 diff after game load/save. Canonical ordering makes real changes visible.
