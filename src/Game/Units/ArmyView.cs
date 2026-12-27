@@ -16,9 +16,9 @@ public sealed class ArmyView(CustomNode? owner) : Army(owner)
 {
     public new const int ClassId = 131_609;
 
-    public ushort[] UnitConcealment { get; } = new ushort[8];
+    public SortedSet<PlayerId>[] UnitConcealment { get; } = [[], [], [], [], [], [], [], []];
 
-    public int ConcealedForPlayers { get; set; }
+    public SortedSet<PlayerId> ConcealedForPlayers { get; } = [];
 
     public int[] MoraleValues { get; } = new int[8];
 
@@ -26,8 +26,30 @@ public sealed class ArmyView(CustomNode? owner) : Army(owner)
     public override void PersistFields(IPersister persister)
     {
         base.PersistFields(persister);
-        persister.UInt16Array(name: "UnitConcealment", values: UnitConcealment);
-        ConcealedForPlayers = persister.UInt16("ConcealedForPlayers", ConcealedForPlayers, allowNaturalWidth: true);
+        // Army.PAS:125. Each unit slot is a word, bit (player - 1). The army mask is the same word,
+        // and a wider tree value keeps the bits past that word.
+        ushort[] unitMasks = new ushort[UnitConcealment.Length];
+        for (int i = 0; i < unitMasks.Length; i++)
+        {
+            unitMasks[i] = (ushort)PlayerSets.Mask(UnitConcealment[i], bitCount: 16);
+        }
+
+        persister.UInt16Array(name: "UnitConcealment", values: unitMasks);
+        if (persister.Loading)
+        {
+            for (int i = 0; i < unitMasks.Length; i++)
+            {
+                PlayerSets.Fill(UnitConcealment[i], mask: unitMasks[i], bitCount: 16);
+            }
+        }
+
+        int concealed = PlayerSets.Mask(ConcealedForPlayers, bitCount: 32);
+        concealed = persister.UInt16("ConcealedForPlayers", value: concealed, allowNaturalWidth: true);
+        if (persister.Loading)
+        {
+            PlayerSets.Fill(ConcealedForPlayers, mask: concealed, bitCount: 32);
+        }
+
         persister.Int32Array(name: "MoraleValues", values: MoraleValues);
     }
 
@@ -51,10 +73,12 @@ public sealed class ArmyView(CustomNode? owner) : Army(owner)
     public override MapCoordinate GetLocation() => Location;
 
     // Army.PAS:89
-    public override bool GetUnitConcealedForPlayer(int index, PlayerId? player) => ((UnitConcealment[index] >>> (PlayerIdExtensions.ToOriginal(player) - 1)) & 1) != 0;
+    public override bool GetUnitConcealedForPlayer(int index, PlayerId? player)
+        => PlayerSets.Contains(UnitConcealment[index], player);
 
     // Army.PAS:78
-    public override bool GetConcealedForPlayer(PlayerId? player) => ((ConcealedForPlayers >>> (PlayerIdExtensions.ToOriginal(player) - 1)) & 1) != 0;
+    public override bool GetConcealedForPlayer(PlayerId? player)
+        => PlayerSets.Contains(ConcealedForPlayers, player);
 
     // Army.PAS:100
     public void Setup(Army army, int selection)
@@ -81,10 +105,7 @@ public sealed class ArmyView(CustomNode? owner) : Army(owner)
         }
     }
 
-    // Army.PAS:92
+    // Army.PAS:92. A player outside the word has no bit.
     public void SetUnitConcealedForPlayer(int index, PlayerId? player, bool value)
-    {
-        int mask = 1 << (PlayerIdExtensions.ToOriginal(player) - 1);
-        UnitConcealment[index] = value ? (ushort)(UnitConcealment[index] | (ushort)mask) : (ushort)(UnitConcealment[index] & ~(ushort)mask);
-    }
+        => PlayerSets.Store(UnitConcealment[index], player, included: value, bitCount: 16);
 }
