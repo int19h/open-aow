@@ -141,16 +141,8 @@ public sealed partial class ArmyInfoDialog(UIContext ui) : UIModule(ui)
         faceRectangle.Top = FaceFrame.WinTop + Window.WinTop;
         faceRectangle.Bottom = FaceFrame.WinHeight + faceRectangle.Top;
 
-        int selectedUnitIndex = 0;
-        while ((Event.Selection & (1 << selectedUnitIndex)) == 0 && selectedUnitIndex != Event.ArmyView.Units.Count)
-        {
-            selectedUnitIndex += 1;
-        }
-
-        if (selectedUnitIndex < Event.ArmyView.Units.Count)
-        {
-            Event.ArmyView.Units.GetUnit(selectedUnitIndex).ShowFace(faceRectangle, lockedSurface);
-        }
+        Event.ArmyView.Units.Where((_, index) => (Event.Selection & (1 << index)) != 0).FirstOrDefault()
+            ?.ShowFace(faceRectangle, lockedSurface);
     }
 
     // AoWArmyInfoDlg.pas:161

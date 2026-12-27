@@ -233,25 +233,11 @@ public class UnholyGround(CustomNode? owner) : ImageLibraryTerrainMapObject(owne
 
     // UnHolyG.pas:169
     public bool CanDoDamage(UnitCollection units)
-    {
-        bool result = false;
-        int i = units.Count;
-        while (!result && i != 0)
-        {
-            i -= 1;
-            Troop? troop = units.GetUnit(i);
-            bool condition = !troop.GetImmunityTypes().Contains(DamageTypes.Death) && troop.GetAlignment() != Alignment.Unaligned;
-            if (condition)
-            {
-                Alignment alignment = troop.GetAlignment();
-                condition = AlignmentTables.PureGoodAlignments.Contains(alignment.ToFlag());
-            }
-
-            result = condition && !troop.GetAbilityEnabled(AbilityId.Flying);
-        }
-
-        return result;
-    }
+        => units.FindLastIndex(static troop =>
+            !troop.GetImmunityTypes().Contains(DamageTypes.Death)
+            && troop.GetAlignment() != Alignment.Unaligned
+            && AlignmentTables.PureGoodAlignments.Contains(troop.GetAlignment().ToFlag())
+            && !troop.GetAbilityEnabled(AbilityId.Flying)) >= 0;
 
     // UnHolyG.pas:254
     public void ShowSummonAnimation(Animation animation, int pixelXSurface, int pixelYSurface, in LockedSurface lockedSurface)

@@ -113,16 +113,8 @@ public sealed partial class HeroInfoDialog(UIContext ui) : UIModule(ui)
         }
         else
         {
-            int selectedUnitIndex = 0;
-            while (((1 << selectedUnitIndex) & ArmyInfo.Selection) == 0 && selectedUnitIndex != ArmyInfo.ArmyView.Units.Count)
-            {
-                selectedUnitIndex += 1;
-            }
-
-            if (selectedUnitIndex < ArmyInfo.ArmyView.Units.Count)
-            {
-                ArmyInfo.ArmyView.Units.GetUnit(selectedUnitIndex).ShowFace(faceRectangle, lockedSurface: surface);
-            }
+            ArmyInfo.ArmyView.Units.Where((_, index) => ((1 << index) & ArmyInfo.Selection) != 0).FirstOrDefault()
+                ?.ShowFace(faceRectangle, lockedSurface: surface);
         }
     }
 
