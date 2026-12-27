@@ -11,19 +11,19 @@ public sealed class LinqHandWorldTests
     {
         using MapCoordinateList empty = new();
         Assert.Equal(-1, empty.IndexOfXY(1, 2));
-        Assert.Equal(-1, empty.IndexOfMapCoordinate(1, 2, mapLevel: 0));
         Assert.Equal(-1, empty.IndexOf(MapCoordinate.None));
 
         using MapCoordinateList locations = new();
         _ = locations.Add(new MapCoordinate(X: 1, Y: 2, MapLevel: 0));
         _ = locations.Add(new MapCoordinate(X: 1, Y: 2, MapLevel: 0));
         _ = locations.Add(new MapCoordinate(X: 1, Y: 2, MapLevel: 1));
-        // Grow leaves the default None in spare capacity, past the count.
+        // Array.Resize leaves (0, 0, 0) in a spare slot. None is (-1, -1, -1).
         Assert.True(locations.List.Length > locations.Count);
+        Assert.Equal(default, locations.List[locations.Count]);
+        Assert.Equal(-1, locations.IndexOfXY(0, 0));
+        Assert.Equal(-1, locations.IndexOf(default));
         Assert.Equal(-1, locations.IndexOf(MapCoordinate.None));
         Assert.Equal(0, locations.IndexOfXY(1, 2));
-        Assert.Equal(0, locations.IndexOfMapCoordinate(1, 2, mapLevel: 0));
-        Assert.Equal(2, locations.IndexOfMapCoordinate(1, 2, mapLevel: 1));
         Assert.Equal(0, locations.IndexOf(new MapCoordinate(X: 1, Y: 2, MapLevel: 0)));
 
         using MapCoordinateList withNone = new();
@@ -31,6 +31,29 @@ public sealed class LinqHandWorldTests
         _ = withNone.Add(new MapCoordinate(X: 4, Y: 5, MapLevel: 0));
         Assert.Equal(0, withNone.IndexOf(MapCoordinate.None));
         Assert.Equal(1, withNone.IndexOfXY(4, 5));
+    }
+
+    [Fact]
+    public void IndexOfMapCoordinateKeepsTheFirstMatch()
+    {
+        using MapCoordinateList empty = new();
+        Assert.Equal(-1, empty.IndexOfMapCoordinate(1, 2, mapLevel: 0));
+
+        using MapCoordinateList locations = new();
+        _ = locations.Add(new MapCoordinate(X: 1, Y: 2, MapLevel: 0));
+        _ = locations.Add(new MapCoordinate(X: 1, Y: 2, MapLevel: 0));
+        _ = locations.Add(new MapCoordinate(X: 0, Y: 0, MapLevel: 0));
+        _ = locations.Add(new MapCoordinate(X: 1, Y: 2, MapLevel: 1));
+        Assert.Equal(-1, locations.IndexOfMapCoordinate(0, 0, mapLevel: 1));
+        Assert.Equal(0, locations.IndexOfMapCoordinate(1, 2, mapLevel: 0));
+        Assert.Equal(2, locations.IndexOfMapCoordinate(0, 0, mapLevel: 0));
+        Assert.Equal(3, locations.IndexOfMapCoordinate(1, 2, mapLevel: 1));
+
+        using MapCoordinateList spareOnly = new();
+        _ = spareOnly.Add(new MapCoordinate(X: 1, Y: 2, MapLevel: 0));
+        Assert.True(spareOnly.List.Length > spareOnly.Count);
+        Assert.Equal(default, spareOnly.List[spareOnly.Count]);
+        Assert.Equal(-1, spareOnly.IndexOfMapCoordinate(0, 0, mapLevel: 0));
     }
 
     [Fact]

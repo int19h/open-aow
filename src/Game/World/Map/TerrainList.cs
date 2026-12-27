@@ -84,7 +84,7 @@ public sealed class TerrainList : IDisposable
     public bool GetUsed(int index) => index < _count && !(_list[index].Terrain < 0 && _list[index].Overlay < 0);
 
     // HSEngine.pas:1478
-    public int UsedTerrain() => _list.Take(count: _count).Count(static pair => pair.Terrain > -1);
+    public int UsedTerrain() => _list.Count(static pair => pair.Terrain > -1);
 
     // HSEngine.pas:1506
     public void Pack()

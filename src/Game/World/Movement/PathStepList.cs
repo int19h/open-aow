@@ -16,15 +16,8 @@ public class PathStepList : DefaultItemList<PathStep>
 
     // HSEngine.pas:1709
     public int IndexOfMapCoordinate(int x, int y, int mapLevel)
-    {
-        int result = 0;
-        while (result < Count && (List[result].Location.X != x || List[result].Location.Y != y || List[result].Location.MapLevel != mapLevel))
-        {
-            result += 1;
-        }
-
-        return result == Count ? -1 : result;
-    }
+        => this.FindIndex((x, y, mapLevel), match: static (sought, step) =>
+            step.Location.X == sought.x && step.Location.Y == sought.y && step.Location.MapLevel == sought.mapLevel);
 
     // HSEngine.pas:1828
     // The default, the count, then each item, where an item equal to the default is followed by

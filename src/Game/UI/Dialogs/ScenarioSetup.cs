@@ -719,19 +719,13 @@ public sealed partial class ScenarioSetup(UIContext ui) : UIModule(ui)
                 {
                     playerBox.Items.EndUpdate();
                 }
-                bool found = false;
-                i = playerBox.Items.Count;
-                while (!found && i != 0)
-                {
-                    i -= 1;
-                    string item = playerBox.Items[i];
-                    if (setup.SetupControl.PlayerNameToPlayerId(item) is { } behavior)
-                    {
-                        found = settings.Behavior.PlayerType == behavior.PlayerType && settings.Behavior.Flags == behavior.Flags;
-                    }
-                }
-
-                playerBox.Selected = found ? i : -1;
+                i = playerBox.Items.FindLastIndex(
+                    (control: setup.SetupControl, behavior: settings.Behavior),
+                    match: static (sought, item) =>
+                        sought.control.PlayerNameToPlayerId(item) is { } behavior
+                        && sought.behavior.PlayerType == behavior.PlayerType
+                        && sought.behavior.Flags == behavior.Flags);
+                playerBox.Selected = i;
 
                 playerName.Visible = false;
             }
