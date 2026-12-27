@@ -228,8 +228,7 @@ public sealed class EmptyTerrainReadTests
             resource.TerrainList.SetTerrain(0, value: 1);
             army.SetMapCoordinate(0, y: 0, level: 0);
             Assert.True(army.AddUnit(troop));
-            string reason = "";
-            Assert.False(builder.ValidateLocation(troop, ref reason));
+            Assert.False(builder.ValidateLocation(troop).IsAllowed);
         }
         finally
         {

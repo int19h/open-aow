@@ -1,3 +1,4 @@
+using Aow.Game;
 using Aow.Game.Commands;
 using Aow.Game.Draw;
 using Aow.Game.Magic;
@@ -469,9 +470,9 @@ internal sealed class DirectedInputs(StrategicMap map, bool items, SpellId? spel
         Spell spellObject = RequireRegisteredSpell(dispelSpell, option: "--dispel");
         bool channelReady = hero.CastingSpellId == dispelSpell && hero.CastingReady();
         int manaBefore = player.MagicControl.Mana;
-        string reason = "";
-        bool canActivate = spellObject.CanActivate(hero, messageText: ref reason);
-        bool activateReason = reason.Length != 0;
+        Verdict verdict = spellObject.CanActivate(hero);
+        bool canActivate = verdict.IsAllowed;
+        bool activateReason = !string.IsNullOrEmpty(verdict.Text);
         bool canCast = false;
         bool cast = false;
         bool busy = player.GetBusy();
@@ -487,8 +488,8 @@ internal sealed class DirectedInputs(StrategicMap map, bool items, SpellId? spel
             caster.SetEnchantmentId(target.EnchantmentId);
             caster.SetDispelChance(75);
             dispelMana = caster.GetMana();
-            reason = "";
-            canCast = caster.CanCast(ref reason);
+            verdict = caster.CanCast();
+            canCast = verdict.IsAllowed;
             if (canCast)
             {
                 cast = caster.Cast();
@@ -522,7 +523,7 @@ internal sealed class DirectedInputs(StrategicMap map, bool items, SpellId? spel
             activate_reason = activateReason,
             dispel_mana = dispelMana,
             can_cast = canCast,
-            cast_reason = reason.Length != 0,
+            cast_reason = !string.IsNullOrEmpty(verdict.Text),
             player_busy = busy,
             cast,
             prepaid = cast && channelReady
@@ -729,14 +730,15 @@ internal sealed class DirectedInputs(StrategicMap map, bool items, SpellId? spel
         }
         SpellId globalSpell = spell ?? throw new InvalidOperationException("global cast requested without --global-spell");
         int before = SpellIdExtensions.ToOriginal(hero.CastingSpellId), required = hero.CastingProgress;
-        string reason = "";
-        bool accepted = hero.CastSpell(globalSpell, ref reason);
-        bool started = !accepted && reason.Length == 0 && before == 0 && hero.ExecuteStartCasting(globalSpell);
+        Verdict verdict = hero.CastSpell(globalSpell);
+        bool accepted = verdict.IsAllowed;
+        bool hasReason = !string.IsNullOrEmpty(verdict.Text);
+        bool started = !accepted && !hasReason && before == 0 && hero.ExecuteStartCasting(globalSpell);
         GlobalRequests.Add(new
         {
             accepted,
             started,
-            reason = reason.Length != 0,
+            reason = hasReason,
             player = _caster,
             player_busy = player.GetBusy(),
             current_player = map.CurrentPlayer,

@@ -22,36 +22,35 @@ public class ShipyardConstructionControl(CustomNode? owner) : StructureConstruct
     }
 
     // Shipyard.pas:100
-    public override bool ValidateLocation(Troop troop, ref string reason)
+    public override Verdict ValidateLocation(Troop troop)
     {
-        bool result = base.ValidateLocation(troop, ref reason);
-        if (result)
+        Verdict verdict = base.ValidateLocation(troop);
+        if (!verdict.IsAllowed)
         {
-            result = false;
-            MapCoordinate location = troop.GetLocation();
-            int x = location.X;
-            int y = location.Y;
-            int mapLevel = location.MapLevel;
-            MapLevel level = GetEngine().StrategicMap.MapContainer.GetMapLevel(mapLevel);
-            HexNumberWalkData.InitializeHexNumberWalk(out HexNumberWalkData walk, x, y, radius: 0);
-            while (walk.HexNumber < 7 && !result)
-            {
-                if (walk.X >= 0 && walk.Y >= 0 && walk.X < level.Width && walk.Y < level.Height)
-                {
-                    MapField field = level.GetField(walk.X, walk.Y);
-                    result = field.TerrainNumber is (sbyte)TerrainType.Water or (sbyte)TerrainType.UndergroundWater;
-                }
-
-                HexNumberWalkData.WalkToNextHexNumber(ref walk);
-            }
-
-            if (!result)
-            {
-                reason = AbilityRules.TranslateResourceString(GetEngine(), S: s_canOnlyBuildNextToWaterText);
-            }
+            return verdict;
         }
 
-        return result;
+        bool isNextToWater = false;
+        MapCoordinate location = troop.GetLocation();
+        int x = location.X;
+        int y = location.Y;
+        int mapLevel = location.MapLevel;
+        MapLevel level = GetEngine().StrategicMap.MapContainer.GetMapLevel(mapLevel);
+        HexNumberWalkData.InitializeHexNumberWalk(out HexNumberWalkData walk, x, y, radius: 0);
+        while (walk.HexNumber < 7 && !isNextToWater)
+        {
+            if (walk.X >= 0 && walk.Y >= 0 && walk.X < level.Width && walk.Y < level.Height)
+            {
+                MapField field = level.GetField(walk.X, walk.Y);
+                isNextToWater = field.TerrainNumber is (sbyte)TerrainType.Water or (sbyte)TerrainType.UndergroundWater;
+            }
+
+            HexNumberWalkData.WalkToNextHexNumber(ref walk);
+        }
+
+        return isNextToWater
+            ? verdict
+            : new Verdict.Refused(AbilityRules.TranslateResourceString(GetEngine(), S: s_canOnlyBuildNextToWaterText));
     }
 
     // Shipyard.pas:81

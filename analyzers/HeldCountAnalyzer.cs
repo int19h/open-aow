@@ -1,5 +1,6 @@
 using System.Collections.Immutable;
 using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Diagnostics;
 using Microsoft.CodeAnalysis.Operations;
 
@@ -7,9 +8,10 @@ namespace Aow.Analyzers;
 
 /// <summary>
 /// AOW0006: a method that raises a count and lowers the same count lowers it in a <c>finally</c>, or holds it in a
-/// <c>using</c> scope, and no call stands between the raise and that block (issue 623). A throw between the two
-/// otherwise leaves the count raised for the rest of the game. The holder of a count is kept, because a dropped one
-/// leaves the count raised as well.
+/// <c>using</c> scope, and no call stands between the raise and that block (issue 623). A raise by hand and the
+/// paired method count as the same count when the method changes that field the way its name says. A throw between
+/// the two otherwise leaves the count raised for the rest of the game. The holder of a count is kept, because a
+/// dropped one leaves the count raised as well.
 /// </summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class HeldCountAnalyzer : DiagnosticAnalyzer
@@ -58,7 +60,7 @@ public sealed class HeldCountAnalyzer : DiagnosticAnalyzer
         List<CountChange> dropped = [];
         foreach (IOperation operation in body.Descendants())
         {
-            CountChange? change = Change(operation);
+            CountChange? change = Change(operation, compilation: context.Compilation);
             if (change is not null)
             {
                 changes[operation.Syntax] = change;
@@ -112,23 +114,29 @@ public sealed class HeldCountAnalyzer : DiagnosticAnalyzer
         _ => operation.Syntax.ToString(),
     };
 
-    private static CountChange? Change(IOperation operation) => operation switch
+    // The field a step changes, and whether the step raises it. A call is not a step of the field.
+    private static (ISymbol Member, bool IsRaise)? FieldStep(IOperation operation) => operation switch
     {
-        IIncrementOrDecrementOperation step when Member(step.Target) is { } member => OfMember(operation, member: member, isRaise: step.Kind == OperationKind.Increment),
+        IIncrementOrDecrementOperation step when Member(step.Target) is { } member => (member, step.Kind == OperationKind.Increment),
         ICompoundAssignmentOperation { OperatorKind: BinaryOperatorKind.Add or BinaryOperatorKind.Subtract } assignment when IsOne(assignment.Value) && Member(assignment.Target) is { } member
-            => OfMember(operation, member: member, isRaise: assignment.OperatorKind == BinaryOperatorKind.Add),
-        ISimpleAssignmentOperation assignment when Member(assignment.Target) is { } member && StepOf(assignment.Value, member: member) is { } isRaise
-            => OfMember(operation, member: member, isRaise: isRaise),
-        IInvocationOperation { TargetMethod: { Parameters.IsEmpty: true } method } => OfMethod(operation, method: method),
+            => (member, assignment.OperatorKind == BinaryOperatorKind.Add),
+        ISimpleAssignmentOperation assignment when Member(assignment.Target) is { } member && StepOf(assignment.Value, member: member) is { } isRaise => (member, isRaise),
         _ => null,
     };
+
+    private static CountChange? Change(IOperation operation, Compilation compilation)
+        => FieldStep(operation) is { } step
+            ? OfMember(operation, member: step.Member, isRaise: step.IsRaise)
+            : operation is IInvocationOperation { TargetMethod: { Parameters.IsEmpty: true } method }
+                ? OfMethod(operation, method: method, compilation: compilation)
+                : null;
 
     private static CountChange OfMember(IOperation operation, ISymbol member, bool isRaise)
         => new(member.ToDisplayString(), Name: member.Name, IsRaise: isRaise, Operation: operation);
 
     // The counterpart is a member of the same type or of a base of it. SynchronizeBegin and SynchronizeEnd carry
     // the word at the end of the name, LockBusy and UnlockBusy at the start.
-    private static CountChange? OfMethod(IOperation operation, IMethodSymbol method)
+    private static CountChange? OfMethod(IOperation operation, IMethodSymbol method, Compilation compilation)
     {
         foreach ((string raise, string lower) in s_pairs)
         {
@@ -137,12 +145,52 @@ public sealed class HeldCountAnalyzer : DiagnosticAnalyzer
                 if (Counterpart(method.Name, word: word, counterpart: counterpart) is { } name && HasMember(method.ContainingType, name: name))
                 {
                     string raiseName = isRaise ? method.Name : name;
-                    return new CountChange($"{method.ContainingType.OriginalDefinition.ToDisplayString()}.{raiseName}", Name: method.Name, IsRaise: isRaise, Operation: operation);
+                    return new CountChange($"{method.ContainingType.OriginalDefinition.ToDisplayString()}.{raiseName}", Name: method.Name, IsRaise: isRaise, Operation: operation)
+                    {
+                        FieldKey = FieldKey(method, isRaise: isRaise, compilation: compilation),
+                    };
                 }
             }
         }
 
         return null;
+    }
+
+    // The one count field the method changes in its own body, in the direction its name says. Two fields, a step the
+    // other way, or a call onward, are not tied.
+    private static string? FieldKey(IMethodSymbol method, bool isRaise, Compilation compilation)
+    {
+        if (method.DeclaringSyntaxReferences is not [var reference] || reference.GetSyntax() is not MethodDeclarationSyntax syntax || !compilation.ContainsSyntaxTree(syntax.SyntaxTree))
+        {
+            return null;
+        }
+
+        SemanticModel model = compilation.GetSemanticModel(syntax.SyntaxTree);
+        SyntaxNode? body = (SyntaxNode?)syntax.Body ?? syntax.ExpressionBody;
+        IOperation? operation = body is null ? null : model.GetOperation(body) ?? (body is ArrowExpressionClauseSyntax arrow ? model.GetOperation(arrow.Expression) : null);
+        if (operation is null)
+        {
+            return null;
+        }
+
+        string? key = null;
+        foreach (IOperation step in operation.DescendantsAndSelf())
+        {
+            if (FieldStep(step) is not { } found)
+            {
+                continue;
+            }
+
+            string foundKey = found.Member.ToDisplayString();
+            if (found.IsRaise != isRaise || (key is not null && key != foundKey))
+            {
+                return null;
+            }
+
+            key = foundKey;
+        }
+
+        return key;
     }
 
     private static string? Counterpart(string name, string word, string counterpart)

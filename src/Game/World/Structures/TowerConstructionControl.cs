@@ -21,7 +21,7 @@ public class TowerConstructionControl(CustomNode? owner) : StructureConstruction
     }
 
     // Tower.pas:146
-    public override bool CanConstruct(Troop troop, ref string reason)
+    public override Verdict CanConstruct(Troop troop)
     {
         MapCoordinate location = troop.GetLocation();
         _ = location.X;
@@ -29,15 +29,13 @@ public class TowerConstructionControl(CustomNode? owner) : StructureConstruction
         int mapLevel = location.MapLevel;
         if (mapLevel == 0)
         {
-            return base.CanConstruct(troop, ref reason);
+            return base.CanConstruct(troop);
         }
         else
         {
             string tower = AbilityRules.TranslateResourceString(GetEngine(), S: GameText.TowerText);
-            reason = DelphiFormat.Format(AbilityRules.TranslateResourceString(GetEngine(), S: GameText.CannotBuildUndergroundFormat), args: [tower]);
+            return new Verdict.Refused(DelphiFormat.Format(AbilityRules.TranslateResourceString(GetEngine(), S: GameText.CannotBuildUndergroundFormat), args: [tower]));
         }
-
-        return false;
     }
 
     // Tower.pas:133

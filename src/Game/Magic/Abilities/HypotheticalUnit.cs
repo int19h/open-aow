@@ -51,9 +51,16 @@ public class HypotheticalUnit : Troop
     public void MakeDefaultLevelUnit(int level)
     {
         SetLevelStatistics(level);
-        AbilityControl abilities = GetEngine().GamePack.AbilityControl;
-        AddOwnAbility(abilities[AbilityId.Strike]);
-        AddOwnAbility(abilities[AbilityId.Walking]);
+        AddPackAbility(AbilityId.Strike);
+        AddPackAbility(AbilityId.Walking);
+    }
+
+    // A hand-built pack can omit an ability the original registered. The old SetAbilitySet named that id.
+    private void AddPackAbility(AbilityId abilityId)
+    {
+        Ability ability = GetEngine().GamePack.AbilityControl.FindAbility(abilityId)
+            ?? throw new InvalidOperationException($"No ability is registered for {abilityId}.");
+        AddOwnAbility(ability);
     }
 
     // The constructor calls this part alone. An ability comes from the pack of the engine, and the

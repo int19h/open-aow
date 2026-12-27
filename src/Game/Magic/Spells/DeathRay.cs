@@ -14,14 +14,14 @@ public class DeathRay : CombatSpell
     public DeathRay(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, spellId: SpellId.DeathRay)
     {
         SpellName = AbilityRules.TranslateResourceString(GetEngine(), S: s_deathRayText);
-        SpellCombatInfo spellCombatInfo = CombatInfo;
-        spellCombatInfo.Attack = 8;
-        spellCombatInfo.Damage = 4;
-        spellCombatInfo.DamageTypes = DamageTypes.Death;
-        spellCombatInfo.RepeatCount = 1;
-        spellCombatInfo.Range = 12;
-
-        CombatInfo = spellCombatInfo;
+        CombatInfo = CombatInfo with
+        {
+            Attack = 8,
+            Damage = 4,
+            DamageTypes = DamageTypes.Death,
+            RepeatCount = 1,
+            Range = 12
+        };
     }
 
     private static readonly string s_deathRayText = "Death Ray";

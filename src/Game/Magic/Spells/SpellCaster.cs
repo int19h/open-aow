@@ -50,5 +50,5 @@ public class SpellCaster(CustomNode? owner) : EngineObject(owner), IRefCounted
     /// </summary>
     public virtual bool Valid() => Source is not null;
 
-    public virtual bool CanCast(ref string reason) => Valid();
+    public virtual Verdict CanCast() => Valid() ? Verdict.Allow : new Verdict.Refused();
 }

@@ -178,8 +178,7 @@ public sealed partial class GamePlayDialog(UIContext ui) : UIModule(ui)
             }
             else
             {
-                string error = "";
-                if (!strategicMap.Players.GetPlayers(strategicMap.SeatedPlayer).ChangePlayerSettings(PasswordEdit.Text, error))
+                if (!strategicMap.Players.GetPlayers(strategicMap.SeatedPlayer).ChangePlayerSettings(PasswordEdit.Text))
                 {
                     MessageDialog.ResetMessageDialog(UI.MessageDialog);
                     _ = UI.MessageDialog.MessageMemo.Items.Add("");

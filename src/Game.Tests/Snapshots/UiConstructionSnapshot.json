@@ -9235,6 +9235,7 @@
             "CampaignTransferDialog.TransferUnitNextButton": null,
             "CampaignTransferDialog.TransferUnitPanel": null,
             "CampaignTransferDialog.TransferUnitPreviousButton": null,
+            "CampaignTransferDialog._candidates": null,
             "CampaignTransferDialog._leftHero": 0,
             "CampaignTransferDialog._leftItem": 0,
             "CampaignTransferDialog._leftKind": 0,

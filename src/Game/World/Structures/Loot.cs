@@ -30,7 +30,7 @@ public sealed record Loot : ProductionOrder
         City? city = control.ProductionCity();
         return city is null
             ? base.CanExecute(control)
-            : city.CanLoot().Allowed ? Verdict.Allow : new Verdict.Refused();
+            : city.CanLoot();
     }
 
     public override void Executed(ProductionControl control)

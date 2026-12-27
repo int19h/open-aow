@@ -94,7 +94,9 @@ public sealed class MapControl : Component
     [Published]
     public event MapPlayerEvent? SeatedPlayerChanged;
     [Published]
+#pragma warning disable CS0067 // MapCtrl.pas never raises OnCombat. The published event stays so a form can bind the name.
     public event EventHandler<CombatEventArgs>? CombatTriggered;
+#pragma warning restore CS0067
     [Published]
     public event MapExecuteLogEvent? ExecutingEventLog;
     [Published]
@@ -185,7 +187,6 @@ public sealed class MapControl : Component
         map.MapChanged += StrategicMap_MapChanged;
         map.ScannerIconsChanged += StrategicMap_ScannerIconsChanged;
         map.VisibilityUpdated += StrategicMap_VisibilityUpdated;
-        map.CombatTriggered += CombatEvent;
         map.StructureChanged += StrategicMap_StructureChanged;
         map.StructureDestroyed += StrategicMap_StructureDestroyed;
         map.ArmyChanged += StrategicMap_ArmyChanged;
@@ -237,7 +238,6 @@ public sealed class MapControl : Component
         map.MapChanged -= StrategicMap_MapChanged;
         map.ScannerIconsChanged -= StrategicMap_ScannerIconsChanged;
         map.VisibilityUpdated -= StrategicMap_VisibilityUpdated;
-        map.CombatTriggered -= CombatEvent;
         map.ArmyChanged -= StrategicMap_ArmyChanged;
         map.ArmyDestroyed -= StrategicMap_ArmyDestroyed;
         map.UnitChanged -= StrategicMap_UnitChanged;
@@ -590,19 +590,6 @@ public sealed class MapControl : Component
         catch (Exception error)
         {
             ShowMessageLogged("Exception occurred during ChangeDay event (TAoWMapControl)", error: error);
-        }
-    }
-
-    // MapCtrl.pas:485
-    public void CombatEvent(object? sender, BattleEventArgs e)
-    {
-        try
-        {
-            CombatTriggered?.Invoke(this, e: new CombatEventArgs(e.Battle));
-        }
-        catch (Exception error)
-        {
-            ShowMessageLogged("Exception occurred during on combat event (TAoWMapControl)", error: error);
         }
     }
 

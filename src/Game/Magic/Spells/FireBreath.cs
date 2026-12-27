@@ -14,15 +14,15 @@ public class FireBreath : CombatSpell
     public FireBreath(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, spellId: SpellId.FireBreath)
     {
         SpellName = AbilityRules.TranslateResourceString(GetEngine(), S: GameText.FireBreathText);
-        SpellCombatInfo spellCombatInfo = CombatInfo;
-        spellCombatInfo.Attack = 6;
-        spellCombatInfo.Damage = 5;
-        spellCombatInfo.DamageTypes = DamageTypes.Fire;
-        spellCombatInfo.RepeatCount = 1;
-        spellCombatInfo.Range = 4;
-        spellCombatInfo.Radius = 3;
-
-        CombatInfo = spellCombatInfo;
+        CombatInfo = CombatInfo with
+        {
+            Attack = 6,
+            Damage = 5,
+            DamageTypes = DamageTypes.Fire,
+            RepeatCount = 1,
+            Range = 4,
+            Radius = 3
+        };
     }
 
     public override StrikeTargets StrikeReach => StrikeTargets.Units | StrikeTargets.Structures | StrikeTargets.Terrain;

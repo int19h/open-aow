@@ -39,18 +39,12 @@ public class EnchantedRoadsEnchantment : GlobalEnchantment
     }
 
     // GlobalEnchantmentSpells.pas:545
-    public override bool CanActivate(PlayerId? player, ref string reason)
+    public override Verdict CanActivate(PlayerId? player)
     {
-        bool result = base.CanActivate(player, ref reason);
-        if (result && GetEngine().StrategicMap.Players.GetPlayers(player).MagicControl.ActiveEnchantments.Contains(PlayerEnchantmentTypes.EnchantedRoads))
-        {
-            string xIsAlreadyActive = AbilityRules.TranslateResourceString(GetEngine(), S: GameText.IsAlreadyActiveFormat);
-            string name = GetName();
-            reason = DelphiFormat.Format(xIsAlreadyActive, args: [name]);
-            return false;
-        }
-
-        return result;
+        Verdict verdict = base.CanActivate(player);
+        return verdict.IsAllowed && GetEngine().StrategicMap.Players.GetPlayers(player).MagicControl.ActiveEnchantments.Contains(PlayerEnchantmentTypes.EnchantedRoads)
+            ? new Verdict.Refused(DelphiFormat.Format(AbilityRules.TranslateResourceString(GetEngine(), S: GameText.IsAlreadyActiveFormat), args: [GetName()]))
+            : verdict;
     }
 
     // GlobalEnchantmentSpells.pas:555

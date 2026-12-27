@@ -22,12 +22,11 @@ public class CosmagicSurgerySpellCaster(CustomNode? owner) : SpellCaster(owner)
     // UnitSpells.pas:875
     public override bool Cast()
     {
-        string reason = "";
         GetEngine().GamePack.SpellControl.GetSpell<UnitSpell>(SpellId.CosmagicSurgery).ResetTargetSelection();
         StrategicMap strategicMap = GetEngine().StrategicMap;
         Troop? source = strategicMap.UnitControl.FindUnit(CasterSourceId);
         Troop? target = strategicMap.UnitControl.FindUnit(TargetUnitId);
-        if (source is not null && target is not null && CanCast(ref reason) && !strategicMap.Players.GetPlayers(source.Player).GetBusy())
+        if (source is not null && target is not null && CanCast().IsAllowed && !strategicMap.Players.GetPlayers(source.Player).GetBusy())
         {
             // The initialize step below sets it.
             TokenControl eventValueControl = null!;

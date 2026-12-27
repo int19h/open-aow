@@ -108,10 +108,10 @@ public class ConcealArea : Spell
     public override bool Enabled => GetEngine().StrategicMap.ExplorationEnabled;
 
     // GlobalSpells.pas:368
-    public override bool CanActivate(Troop source, ref string messageText)
+    public override Verdict CanActivate(Troop source)
     {
-        bool result = base.CanActivate(source, ref messageText);
-        if (result)
+        Verdict verdict = base.CanActivate(source);
+        if (verdict.IsAllowed)
         {
             bool isAtWar = false;
             StrategicMap strategicMap = GetEngine().StrategicMap;
@@ -123,20 +123,18 @@ public class ConcealArea : Spell
             if (!isAtWar)
             {
                 string concealArea = AbilityRules.TranslateResourceString(GetEngine(), S: s_concealAreaText);
-                messageText = DelphiFormat.Format(AbilityRules.TranslateResourceString(GetEngine(), S: s_warRelationIsRequiredFormat), args: [concealArea]);
-                return false;
+                return new Verdict.Refused(DelphiFormat.Format(AbilityRules.TranslateResourceString(GetEngine(), S: s_warRelationIsRequiredFormat), args: [concealArea]));
             }
         }
 
-        return result;
+        return verdict;
     }
 
     // GlobalSpells.pas:388
     public override bool Activate(Troop source)
     {
-        string reason = "";
         _ = base.Activate(source);
-        if (CanActivate(source, messageText: ref reason) && !GetEngine().StrategicMap.Players.GetPlayers(source.Player).GetBusy())
+        if (CanActivate(source).IsAllowed && !GetEngine().StrategicMap.Players.GetPlayers(source.Player).GetBusy())
         {
             // The initialize step below sets it.
             TokenControl tokenControl = null!;

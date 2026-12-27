@@ -48,10 +48,10 @@ public class BirdsView : Spell
     public override bool Enabled => GetEngine().StrategicMap.ExplorationEnabled;
 
     // GlobalSpells.pas:518
-    public override bool CanActivate(Troop source, ref string messageText)
+    public override Verdict CanActivate(Troop source)
     {
-        bool result = base.CanActivate(source, ref messageText);
-        if (result)
+        Verdict verdict = base.CanActivate(source);
+        if (verdict.IsAllowed)
         {
             MapCoordinate location = source.GetLocation();
             _ = location.X;
@@ -59,20 +59,18 @@ public class BirdsView : Spell
             int mapLevel = location.MapLevel;
             if (mapLevel != 0)
             {
-                messageText = AbilityRules.TranslateResourceString(GetEngine(), S: GameText.CannotCastSpellInUndergroundText);
-                return false;
+                return new Verdict.Refused(AbilityRules.TranslateResourceString(GetEngine(), S: GameText.CannotCastSpellInUndergroundText));
             }
         }
 
-        return result;
+        return verdict;
     }
 
     // GlobalSpells.pas:534
     public override bool Activate(Troop source)
     {
-        string reason = "";
         _ = base.Activate(source);
-        if (CanActivate(source, messageText: ref reason) && !GetEngine().StrategicMap.Players.GetPlayers(source.Player).GetBusy())
+        if (CanActivate(source).IsAllowed && !GetEngine().StrategicMap.Players.GetPlayers(source.Player).GetBusy())
         {
             // The initialize step below sets it.
             TokenControl tokenControl = null!;

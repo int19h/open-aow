@@ -489,12 +489,12 @@ public partial class ProductionControl : EngineObject
     }
 
     // Structur.PAS:604
-    public virtual (bool Allowed, string Reason) CanProduceUnit(int index, bool queue) => (true, "");
+    public virtual Verdict CanProduceUnit(int index, bool queue) => Verdict.Allow;
 
     // Structur.PAS:607
     public virtual bool ProduceUnit(int index, int groupId, bool queue)
     {
-        bool canProduce = CanProduceUnit(index, queue).Allowed;
+        bool canProduce = CanProduceUnit(index, queue).IsAllowed;
         if (canProduce)
         {
             sbyte playerNumber = (sbyte)PlayerIdExtensions.ToOriginal(GetPlayer());
@@ -658,7 +658,7 @@ public partial class ProductionControl : EngineObject
     }
 
     // Structur.PAS:741
-    public bool RetryProductionExecution(ref string reason)
+    public Verdict RetryProductionExecution()
     {
         bool canRetry = Queue.Count != 0 && Status == ProductionControlStatus.Waiting;
         if (canRetry)
@@ -668,7 +668,8 @@ public partial class ProductionControl : EngineObject
         }
         if (canRetry)
         {
-            if (CanExecuteProduction(Queue.GetItem(0)).IsAllowedElse(ref reason))
+            Verdict verdict = CanExecuteProduction(Queue.GetItem(0));
+            if (verdict.IsAllowed)
             {
                 ProductionTokenEvent tokenEvent = CreateProductionTokenEvent();
                 RefCountedInitialization.HandOffAndRelease(tokenEvent, handOff: () =>
@@ -677,16 +678,13 @@ public partial class ProductionControl : EngineObject
                     sbyte playerNumber = (sbyte)PlayerIdExtensions.ToOriginal(GetPlayer());
                     GetEngine().StrategicMap.TokenManager.GetTokenControl(PlayerId.FromOriginal(playerNumber)).AddEvent(tokenEvent);
                 });
-                return true;
             }
-            else
-            {
-                return false;
-            }
+
+            return verdict;
         }
         else
         {
-            return false;
+            return new Verdict.Refused();
         }
     }
 

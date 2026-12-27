@@ -411,13 +411,13 @@ public partial class MapField
     public int CanMoveOn(object sender, int defaultCode, int moveOverCode)
     {
         HexSpriteMoveOnInfo info = new() { Sender = sender, MapField = this, MoveOverCode = moveOverCode };
-        HexSpriteMoveOnResult result = new() { Code = defaultCode, Done = false, Data = 0 };
+        HexSpriteMoveOnResult result = new(defaultCode, Done: false);
         int index = StoredCount;
         while (!result.Done && index != 0)
         {
             index--;
             info.HexNumber = (sbyte)_directions[index];
-            _hexSpriteList[index].CanMoveOn(info, moveResult: ref result);
+            result = _hexSpriteList[index].CanMoveOn(info, moveResult: result);
         }
         return result.Code;
     }

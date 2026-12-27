@@ -235,16 +235,14 @@ public sealed class CombatUnitSelectionControl : MoveSelector
                                             {
                                                 TacticalBattleUnitHexSprite tacticalBattleUnitHexSprite = TacticalBattleUnitHexSprite;
                                                 TacticalBattleUnitHexSprite tacticalBattleUnitHexSprite2 = TacticalBattleUnitHexSprite;
-                                                SpellCombatInfo spellInfo = default;
-                                                Creator.GetEngine().GamePack.SpellControl[SpellId.FromRawOrNull(tacticalBattleUnitHexSprite2.SelectedSpell)].GetCombatInfo(tacticalBattleUnitHexSprite.Unit.Troop, info: ref spellInfo);
+                                                SpellCombatInfo spellInfo = Creator.GetEngine().GamePack.SpellControl[SpellId.FromRawOrNull(tacticalBattleUnitHexSprite2.SelectedSpell)].GetCombatInfo(tacticalBattleUnitHexSprite.Unit.Troop);
                                                 targets = spellInfo.TargetTypes;
                                             }
                                             else
                                             {
                                                 TacticalBattleUnitHexSprite tacticalBattleUnitHexSprite = TacticalBattleUnitHexSprite;
                                                 TacticalBattleUnitHexSprite tacticalBattleUnitHexSprite2 = TacticalBattleUnitHexSprite;
-                                                AbilityCombatInfo abilityInfo = default;
-                                                Creator.GetEngine().GamePack.AbilityControl[AbilityId.FromInt32(tacticalBattleUnitHexSprite2.SelectedAbility)].GetCombatInfo(tacticalBattleUnitHexSprite.Unit.Troop, info: ref abilityInfo);
+                                                AbilityCombatInfo abilityInfo = Creator.GetEngine().GamePack.AbilityControl[AbilityId.FromInt32(tacticalBattleUnitHexSprite2.SelectedAbility)].GetCombatInfo(tacticalBattleUnitHexSprite.Unit.Troop, info: default);
                                                 targets = abilityInfo.TargetTypes;
                                             }
                                         }
@@ -422,8 +420,6 @@ public sealed class CombatUnitSelectionControl : MoveSelector
         TacticalBattleUnitHexSprite? targetHexSprite;
         CombatTargetTypes targets;
         CityWall? wall;
-        SpellCombatInfo spellInfo = default;
-        AbilityCombatInfo abilityInfo = default;
         CombatMap? combatMap = Creator.FindEngine()?.CombatMapOrNull;
         if (combatMap is null)
         {
@@ -476,12 +472,12 @@ public sealed class CombatUnitSelectionControl : MoveSelector
 
             if (unitHexSprite.SelectedAbility == 52)
             {
-                Creator.GetEngine().GamePack.SpellControl[SpellId.FromRawOrNull(unitHexSprite.SelectedSpell)].GetCombatInfo(unitHexSprite.Unit.Troop, info: ref spellInfo);
+                SpellCombatInfo spellInfo = Creator.GetEngine().GamePack.SpellControl[SpellId.FromRawOrNull(unitHexSprite.SelectedSpell)].GetCombatInfo(unitHexSprite.Unit.Troop);
                 targets = spellInfo.TargetTypes;
             }
             else
             {
-                Creator.GetEngine().GamePack.AbilityControl[AbilityId.FromInt32(unitHexSprite.SelectedAbility)].GetCombatInfo(unitHexSprite.Unit.Troop, info: ref abilityInfo);
+                AbilityCombatInfo abilityInfo = Creator.GetEngine().GamePack.AbilityControl[AbilityId.FromInt32(unitHexSprite.SelectedAbility)].GetCombatInfo(unitHexSprite.Unit.Troop, info: default);
                 targets = abilityInfo.TargetTypes;
             }
 
@@ -782,8 +778,7 @@ public sealed class CombatUnitSelectionControl : MoveSelector
             int range;
             if (unitHexSprite.SelectedAbility == 52)
             {
-                SpellCombatInfo info = default;
-                Creator.GetEngine().GamePack.SpellControl[SpellId.FromRawOrNull(unitHexSprite.SelectedSpell)].GetCombatInfo(unitHexSprite.Unit.Troop, ref info);
+                SpellCombatInfo info = Creator.GetEngine().GamePack.SpellControl[SpellId.FromRawOrNull(unitHexSprite.SelectedSpell)].GetCombatInfo(unitHexSprite.Unit.Troop);
                 range = info.Range > 0 ? info.Range.TruncateToUInt16() : 100;
             }
             else

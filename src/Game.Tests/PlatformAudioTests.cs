@@ -40,6 +40,55 @@ public sealed class PlatformAudioTests
 
     [TrackerLibraryFact]
     [TrackerLibraryGuard]
+    public void AMissingSongLeavesTheMixerIdle()
+    {
+        using AudioState state = new(useInstall: true);
+        SdlSoundSystem backend = Activate();
+        Assert.True(backend.PlaySong("Songs\\TITLE.IT"));
+        AudioHost.BaseSoundEnginePath = Path.Combine(Path.GetTempPath(), "open-aow-missing-song") + Path.DirectorySeparatorChar;
+        Assert.False(backend.PlaySong("absent.it"));
+        Assert.Equal(SdlSoundSystem.SongState.Idle, backend.State);
+        Assert.Null(backend.Mixer.Song);
+    }
+
+    [TrackerLibraryFact]
+    [TrackerLibraryGuard]
+    public void AFinishedFadeStartsThePendingSongThroughProcess()
+    {
+        using AudioState state = new(useInstall: true);
+        SdlSoundSystem backend = Activate();
+        Assert.True(backend.PlaySong("Songs\\TITLE.IT"));
+        TrackerSong first = backend.Mixer.Song ?? throw new InvalidOperationException("The first song did not load.");
+        string pending = "Songs\\Combat\\DEFEND.IT";
+        Assert.True(backend.PlaySong(pending, fadeOut: 1, newFadeIn: 0, repeat: false));
+        Assert.Equal(SdlSoundSystem.SongState.WaitingForFadeIn, backend.State);
+        Assert.Same(first, backend.Mixer.Song);
+        backend.Process();
+        Assert.Same(first, backend.Mixer.Song);
+        backend.Mixer.Render(new float[2]);
+        backend.Process();
+        Assert.Equal(SdlSoundSystem.SongState.Playing, backend.State);
+        Assert.NotSame(first, backend.Mixer.Song);
+        Assert.Equal(pending, backend.GetPlayingSongFileName());
+    }
+
+    [TrackerLibraryFact]
+    [TrackerLibraryGuard]
+    public void ASongFileOpensOutsideTheMixerLock()
+    {
+        using AudioState state = new(useInstall: true);
+        SdlSoundSystem backend = Activate();
+        Assert.True(backend.PlaySong("Songs\\TITLE.IT"));
+        Assert.True(backend.PlaySong("Songs\\Combat\\DEFEND.IT", fadeOut: 1, newFadeIn: 0, repeat: false));
+        backend.Mixer.Render(new float[2]);
+        LockWhileOpening files = new(RtlHost.Files, gate: backend.Mixer.Sync);
+        RtlHost.Files = files;
+        backend.Process();
+        Assert.True(files.LockWasFree);
+    }
+
+    [TrackerLibraryFact]
+    [TrackerLibraryGuard]
     public void ARejectedOrderDoesNotFailLaterInTheMixerCallback()
     {
         using TrackerSong song = TrackerSong.Load(File.ReadAllBytes(Path.Combine(InstalledSave.Root, "Songs", "TITLE.IT")))
@@ -163,6 +212,28 @@ public sealed class PlatformAudioTests
             AudioHost.SoundSystems = _systems;
             AudioHost.BaseSoundEnginePath = _basePath;
             RtlHost.Files = _files;
+        }
+    }
+
+    private sealed class LockWhileOpening(IFileSystem inner, object gate) : DelegatingFileSystem(inner)
+    {
+        internal bool LockWasFree { get; private set; }
+
+        public override Stream Open(string path, FileOpenMode mode)
+        {
+            bool took = false;
+            Thread worker = new(() =>
+            {
+                took = Monitor.TryEnter(gate, millisecondsTimeout: 5_000);
+                if (took)
+                {
+                    Monitor.Exit(gate);
+                }
+            });
+            worker.Start();
+            worker.Join();
+            LockWasFree = took;
+            return base.Open(path, mode);
         }
     }
 

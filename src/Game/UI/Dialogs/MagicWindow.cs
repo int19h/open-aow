@@ -79,10 +79,9 @@ public sealed partial class MagicWindow(UIContext ui) : UIModule(ui)
         if (index != -1)
         {
             GlobalEnchantment? enchantment = GlobalEnchantmentList.Items.Objects[index];
-            string reason = "";
             StrategicMap? map = UI.Engine.StrategicMapOrNull;
             // No map or no enchantment means the dispel action is not possible.
-            bool canRemove = enchantment is not null && map is not null && enchantment.CanRemove(map.SeatedPlayer, reason: ref reason);
+            bool canRemove = enchantment is not null && map is not null && enchantment.CanRemove(map.SeatedPlayer).IsAllowed;
             GlobalDispelButton.Visible = canRemove;
         }
         else

@@ -274,8 +274,8 @@ public sealed class GlobalMagicControl : EngineObject
     {
         if (!GetEngine().StrategicMap.Players.GetPlayers(player).GetBusy() && IndexOfId(enchantment.EnchantmentId) != -1)
         {
-            string reason = "";
-            if (enchantment.CanRemove(player, ref reason))
+            Verdict verdict = enchantment.CanRemove(player);
+            if (verdict.IsAllowed)
             {
                 // The initializer below sets it.
                 TokenControl eventControl = null!;
@@ -296,7 +296,7 @@ public sealed class GlobalMagicControl : EngineObject
                 StrategicMap strategicMap = GetEngine().StrategicMap;
                 if (player == strategicMap.SeatedPlayer)
                 {
-                    strategicMap.ShowWarning(reason);
+                    strategicMap.ShowWarning(verdict.Text ?? "");
                 }
 
                 return false;

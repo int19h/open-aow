@@ -51,7 +51,6 @@ public sealed partial class DisjunctionDialog(UIContext ui) : UIModule(ui)
     // AoWDisjunctionDlg.pas:189
     public void UpdateEnchantments()
     {
-        string reason = "";
         GlobalMagicControl? magic = UI.Engine.StrategicMap.GlobalMagicControl;
         EnchantmentList.Items.Clear();
         OwnerList.Items.Clear();
@@ -62,9 +61,8 @@ public sealed partial class DisjunctionDialog(UIContext ui) : UIModule(ui)
             {
                 if (magic.Enchantments.GetEnchantments(i).VisibleForPlayer(strategicMap.SeatedPlayer))
                 {
-                    if (magic.Enchantments.GetEnchantments(i).CanDispel(UI.Engine.StrategicMap.SeatedPlayer, ref reason))
+                    if (magic.Enchantments.GetEnchantments(i).CanDispel(UI.Engine.StrategicMap.SeatedPlayer).IsAllowed)
                     {
-                        reason = magic.Enchantments.GetEnchantments(i).GetName();
                         string name = magic.Enchantments.GetEnchantments(i).GetName();
                         GlobalEnchantment enchantmentEnchantmentId = magic.Enchantments.GetEnchantments(i);
                         _ = EnchantmentList.Items.AddObject(name, item: IntToObject(enchantmentEnchantmentId.EnchantmentId));
@@ -178,13 +176,13 @@ public sealed partial class DisjunctionDialog(UIContext ui) : UIModule(ui)
     // AoWDisjunctionDlg.pas:82
     public void CastBtnClick()
     {
-        string reason = "";
         if (!Window.ValidateSubject())
         {
             return;
         }
 
-        if (Caster.CanCast(ref reason))
+        Verdict verdict = Caster.CanCast();
+        if (verdict.IsAllowed)
         {
             if (Caster.Cast())
             {
@@ -193,7 +191,7 @@ public sealed partial class DisjunctionDialog(UIContext ui) : UIModule(ui)
         }
         else
         {
-            UI.Engine.StrategicMap.ShowMessage(reason);
+            UI.Engine.StrategicMap.ShowMessage(verdict.Text ?? "");
         }
     }
 

@@ -16,14 +16,14 @@ public class WindsOfFury : CombatSpell
     public WindsOfFury(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, spellId: SpellId.WindsOfFury)
     {
         SpellName = AbilityRules.TranslateResourceString(GetEngine(), S: s_windsOfFuryText);
-        SpellCombatInfo spellCombatInfo = CombatInfo;
-        spellCombatInfo.Attack = 8;
-        spellCombatInfo.Damage = 5;
-        spellCombatInfo.DamageTypes = DamageTypes.Physical;
-        spellCombatInfo.RepeatCount = 1;
-        spellCombatInfo.Range = 12;
-
-        CombatInfo = spellCombatInfo;
+        CombatInfo = CombatInfo with
+        {
+            Attack = 8,
+            Damage = 5,
+            DamageTypes = DamageTypes.Physical,
+            RepeatCount = 1,
+            Range = 12
+        };
     }
 
     // CombatSpells.pas:1904

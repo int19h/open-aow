@@ -151,14 +151,9 @@ public sealed partial class InfoWindow(UIContext ui) : UIModule(ui)
         UI.General.PlayButtonSound(0);
         if (UI.General.Structure is not null)
         {
-            string reason = "";
-            if (UI.General.Structure.CanRaze(UI.Engine.StrategicMap.SeatedPlayer, ref reason))
+            if (UI.Engine.StrategicMap.WarnUnlessAllowed(UI.General.Structure.CanRaze(UI.Engine.StrategicMap.SeatedPlayer)))
             {
                 _ = UI.General.Structure.Raze(UI.Engine.StrategicMap.SeatedPlayer);
-            }
-            else
-            {
-                UI.Engine.StrategicMap.ShowWarning(reason);
             }
         }
     }

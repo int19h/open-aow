@@ -50,11 +50,8 @@ public class DispelMagic : UnitSpell
     }
 
     // UnitSpells.pas:1074
-    public override void GetCombatInfo(Troop? source, ref SpellCombatInfo info)
-    {
-        base.GetCombatInfo(source, ref info);
-        info.TargetTypes = CombatTargetTypes.Friend | CombatTargetTypes.Enemy;
-    }
+    public override SpellCombatInfo GetCombatInfo(Troop? source)
+        => base.GetCombatInfo(source) with { TargetTypes = CombatTargetTypes.Friend | CombatTargetTypes.Enemy };
 
     // UnitSpells.pas:1068
     public override bool ValidTargetUnit(Troop source, Troop target)

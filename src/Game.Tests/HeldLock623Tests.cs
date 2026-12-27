@@ -56,6 +56,84 @@ public sealed class HeldLock623Tests
     }
 
     [Fact]
+    public void ABatchThatAsksToStayRaisedDoes()
+    {
+        using ObservableNode node = new(null) { Holder = EngineFixture.Engine };
+
+        KeepOne(node);
+        Assert.Equal(1, node.UpdateCount);
+        node.BeginUpdate().KeepRaised();
+        Assert.Equal(2, node.UpdateCount);
+        UseOne(node);
+        Assert.Equal(2, node.UpdateCount);
+
+        static void KeepOne(ObservableNode node)
+        {
+            using ObservableNode.UpdateBatch batch = node.BeginUpdate();
+            batch.KeepRaised();
+        }
+
+        static void UseOne(ObservableNode node)
+        {
+            using ObservableNode.UpdateBatch batch = node.BeginUpdate();
+            Assert.Equal(3, node.UpdateCount);
+        }
+    }
+
+    [Fact]
+    public void ABatchGivesItsCountBackOnce()
+    {
+        using ObservableNode node = new(null) { Holder = EngineFixture.Engine };
+        ObservableNode.UpdateBatch batch = node.BeginUpdate();
+
+        batch.Dispose();
+        batch.Dispose();
+
+        Assert.Equal(0, node.UpdateCount);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void AHandDisposeInsideANestedCatchKeepsTheFirstError(bool isBatch)
+    {
+        ErrorList errors = new(LogLevel.Warning);
+        using ILoggerFactory factory = LoggerFactory.Create(builder => builder.AddProvider(errors));
+        using IDisposable loggerScope = RtlHost.IsolateLoggerFactory(factory);
+        using ObservableNode node = new(null) { Holder = EngineFixture.Engine };
+        NotSupportedException release = new("The release failed.");
+        node.CollectionChanged += (_, _) => throw release;
+
+        InvalidOperationException first = Assert.Throws<InvalidOperationException>(() => Leave(node, release: release, isBatch: isBatch));
+
+        Assert.Equal(Failure, first.Message);
+        string location = isBatch ? "update batch" : "test";
+        Assert.Contains(errors.Entries, entry => ReferenceEquals(entry.Error, objB: release) && entry.Message.Contains(location, comparisonType: StringComparison.Ordinal));
+
+        static void Leave(ObservableNode node, NotSupportedException release, bool isBatch)
+        {
+            IDisposable held = isBatch ? node.BeginUpdate() : new HeldLock("test", release: () => throw release);
+            try
+            {
+                throw new InvalidOperationException(Failure);
+            }
+            catch (InvalidOperationException)
+            {
+                try
+                {
+                    throw new ApplicationException("nested");
+                }
+                catch (ApplicationException)
+                {
+                    held.Dispose();
+                }
+
+                throw;
+            }
+        }
+    }
+
+    [Fact]
     public void ATurnStartThatFailsKeepsTheMapAndTheVisibilityAlive()
     {
         using NetworkWorld world = new(PlayMode.Turn, seatedPlayer: PlayerId.Player1);

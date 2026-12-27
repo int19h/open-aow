@@ -15,15 +15,15 @@ public class Geyser : CombatSpell
     public Geyser(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, spellId: SpellId.Geyser)
     {
         SpellName = AbilityRules.TranslateResourceString(GetEngine(), S: s_geyserText);
-        SpellCombatInfo spellCombatInfo = CombatInfo;
-        spellCombatInfo.Attack = 9;
-        spellCombatInfo.Damage = 5;
-        spellCombatInfo.DamageTypes = DamageTypes.Physical;
-        spellCombatInfo.RepeatCount = 1;
-        spellCombatInfo.Range = 12;
-        spellCombatInfo.Radius = 1;
-
-        CombatInfo = spellCombatInfo;
+        CombatInfo = CombatInfo with
+        {
+            Attack = 9,
+            Damage = 5,
+            DamageTypes = DamageTypes.Physical,
+            RepeatCount = 1,
+            Range = 12,
+            Radius = 1
+        };
     }
 
     // CombatSpells.pas:1522

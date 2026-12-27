@@ -433,17 +433,14 @@ public sealed partial class UnitWindow(UIContext ui) : UIModule(ui)
             {
                 if (UI.General.SelectedUnit!.Player == strategicMap.SeatedPlayer)
                 {
-                    string reason = "";
-                    if (ability.Activate(UI.General.SelectedUnit, ref reason))
+                    Verdict verdict = ability.Activate(UI.General.SelectedUnit);
+                    if (verdict.IsAllowed)
                     {
                         MainWindow.Visible = false;
                     }
-                    else
+                    else if (verdict.Text is { } text && !IsEmpty(text))
                     {
-                        if (!IsEmpty(reason))
-                        {
-                            UI.Engine.StrategicMap.ShowWarning(reason);
-                        }
+                        UI.Engine.StrategicMap.ShowWarning(text);
                     }
                 }
             }
@@ -467,14 +464,9 @@ public sealed partial class UnitWindow(UIContext ui) : UIModule(ui)
         UI.General.PlayButtonSound(0);
         if (_selectedItem is not null && UI.General.SelectedUnit is Hero hero)
         {
-            string reason = "";
-            if (hero.CanUseItem(_selectedItem.Tag, ref reason))
+            if (UI.Engine.StrategicMap.WarnUnlessAllowed(hero.CanUseItem(_selectedItem.Tag)))
             {
                 _ = hero.UseItem(_selectedItem.Tag);
-            }
-            else
-            {
-                UI.Engine.StrategicMap.ShowWarning(reason);
             }
         }
     }
@@ -652,17 +644,12 @@ public sealed partial class UnitWindow(UIContext ui) : UIModule(ui)
     {
         if (UI.General.SelectedUnit is not null)
         {
-            (bool allowed, string reason) = UI.General.SelectedUnit.CanDisband();
-            if (allowed)
+            if (UI.Engine.StrategicMap.WarnUnlessAllowed(UI.General.SelectedUnit.CanDisband()))
             {
                 if (UI.General.SelectedUnit.Disband())
                 {
                     UI.UnitWindow.MainWindow.Visible = false;
                 }
-            }
-            else
-            {
-                UI.Engine.StrategicMap.ShowWarning(reason);
             }
         }
     }

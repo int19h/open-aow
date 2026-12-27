@@ -6228,13 +6228,68 @@ public sealed class FiveSiteTroopDisposalTests
         Assert.Empty(InvariantChecks.Check(world.Invariants));
     }
 
+    [Fact]
+    public void UnitListDeleteUnitTransfersALiveTroop()
+    {
+        using DisposalWorld world = new();
+        (Army holding, Unit unit) = world.PlaceUnitArmy(x: 1, y: 1, player: PlayerId.Player1);
+        _ = world.AddUnitToArmy(holding, player: PlayerId.Player1);
+        (Army destination, _) = world.PlaceUnitArmy(x: 2, y: 2, player: PlayerId.Player1);
+        using UnitList list = new(null) { Holder = EngineFixture.Engine };
+        Assert.True(list.AddUnit(unit));
+        Assert.Same(list, unit.Owner);
+        Assert.True(list.DeleteUnit(unit));
+        Assert.Null(unit.Owner);
+        Assert.False(unit.IsRetired);
+        Assert.False(unit.IsDisposed);
+        Assert.Equal(-1, list.IndexOf(unit));
+        Assert.True(destination.AddUnit(unit));
+        Assert.Same(destination, unit.Owner);
+        Assert.False(unit.IsRetired);
+        Assert.False(unit.IsDisposed);
+        Assert.Empty(InvariantChecks.Check(world.Invariants));
+    }
+
+    [Fact]
+    public void ALoadedTransporterLeavesNeitherByAPartialMoveNorByDisband()
+    {
+        using DisposalWorld world = new();
+        (Army army, Unit passenger) = world.PlaceUnitArmy(x: 2, y: 2, player: PlayerId.Player1);
+        (Army land, _) = world.PlaceUnitArmy(x: 1, y: 1, player: PlayerId.Player1);
+        MapField field = world.Field(2, 2);
+        field.SetTerrain(TerrainType.Water);
+        Unit boat = CreateSailingTransporter(army, world);
+        int passengerBit = 1 << army.IndexOfChild(passenger);
+        int boatBit = 1 << army.IndexOfChild(boat);
+        int terrain = field.TerrainNumber;
+        int overlay = field.OverlayType.ToOriginal();
+        Assert.False(passenger.ValidTerrain(terrain, overlayType: overlay));
+        Assert.True(boat.ValidTerrain(terrain, overlayType: overlay));
+        Assert.NotEqual(0, army.UnitsInTransporter() & passengerBit);
+        Assert.Equal(0, army.ValidateMoveSelection(boatBit));
+        Assert.Equal(passengerBit | boatBit, army.ValidateMoveSelection(passengerBit | boatBit));
+        Assert.False(boat.CanDisband().IsAllowed);
+
+        Assert.True(land.AddUnit(passenger));
+        Assert.False(passenger.IsDisposed);
+        Assert.Same(land, passenger.Owner);
+        Assert.Equal(0, army.UnitsInTransporter());
+        boatBit = 1 << army.IndexOfChild(boat);
+        Assert.Equal(boatBit, army.ValidateMoveSelection(boatBit));
+        Assert.True(boat.CanDisband().IsAllowed);
+        Assert.Empty(InvariantChecks.Check(world.Invariants));
+    }
+
     private static Unit CreateSailingTransporter(Army source, DisposalWorld world)
     {
-        EngineFixture.Engine.GamePack.AbilityControl.RegisterAbility(PassiveAbilities.CreateMovementAbility(
-            AbilityId.Sailing,
-            name: "Sailing",
-            moveTypes: MoveTypes.Swimming,
-            engine: EngineFixture.Engine));
+        if (EngineFixture.Engine.GamePack.AbilityControl.FindAbility(AbilityId.Sailing) is null)
+        {
+            EngineFixture.Engine.GamePack.AbilityControl.RegisterAbility(PassiveAbilities.CreateMovementAbility(
+                AbilityId.Sailing,
+                name: "Sailing",
+                moveTypes: MoveTypes.Swimming,
+                engine: EngineFixture.Engine));
+        }
         UnitResource resource = new(null)
         {
             Holder = EngineFixture.Engine,

@@ -210,21 +210,44 @@ public sealed class SdlSoundSystem : SoundSystem
                 Mixer.MusicGain.Set(0, speed: fadeOut);
                 return true;
             }
-            Mixer.ReplaceSong(null);
-            State = SongState.Idle;
-            try
-            {
-                using Stream stream = RtlHost.Files.Open(AudioHost.BaseSoundEnginePath + name, mode: FileOpenMode.Read);
-                using MemoryStream data = new();
-                stream.CopyTo(data);
-                TrackerSong? song = TrackerSong.Load(data.GetBuffer().AsSpan(0, length: (int)data.Length), loop: repeat);
-                if (song is null)
-                {
-                    HostLog.Warning(RtlHost.Logger, text: $"Music is silent. The tracker file {name} was not read.");
-                    return false;
-                }
+        }
 
-                Mixer.ReplaceSong(song);
+        return InstallSong(name, newFadeIn: newFadeIn, repeat: repeat, onInstalled: null);
+    }
+
+    // The game thread alone calls the song methods. The audio callback only mixes under the lock.
+    // The file and the tracker load stay outside that lock. The swap stays under it, and the
+    // previous song is released after the swap.
+    private bool InstallSong(string name, int newFadeIn, bool repeat, Action? onInstalled)
+    {
+        TrackerSong? song;
+        try
+        {
+            using Stream stream = RtlHost.Files.Open(AudioHost.BaseSoundEnginePath + name, mode: FileOpenMode.Read);
+            using MemoryStream data = new();
+            stream.CopyTo(data);
+            song = TrackerSong.Load(data.GetBuffer().AsSpan(0, length: (int)data.Length), loop: repeat);
+        }
+        catch (Exception error) when (error is IOException or ArgumentException or NotSupportedException)
+        {
+            ClearPlayingSong();
+            HostLog.FallbackWithText(RtlHost.Logger, error: error, text: "Music is silent", location: "SdlSoundSystem.PlaySong");
+            return false;
+        }
+
+        if (song is null)
+        {
+            ClearPlayingSong();
+            HostLog.Warning(RtlHost.Logger, text: $"Music is silent. The tracker file {name} was not read.");
+            return false;
+        }
+
+        TrackerSong? previous = null;
+        try
+        {
+            lock (Mixer.Sync)
+            {
+                previous = Mixer.ExchangeSong(song);
                 _fileName = name;
                 _loop = repeat;
                 _fadeIn = newFadeIn;
@@ -235,24 +258,46 @@ public sealed class SdlSoundSystem : SoundSystem
                 }
 
                 Mixer.MusicGain.Set(_volume, speed: newFadeIn);
-                return true;
+                onInstalled?.Invoke();
             }
-            catch (Exception error) when (error is IOException or ArgumentException or NotSupportedException)
-            {
-                HostLog.FallbackWithText(RtlHost.Logger, error: error, text: "Music is silent", location: "SdlSoundSystem.PlaySong");
-                return false;
-            }
+        }
+        finally
+        {
+            previous?.Dispose();
+        }
+
+        return true;
+    }
+
+    private void ClearPlayingSong()
+    {
+        lock (Mixer.Sync)
+        {
+            Mixer.ReplaceSong(null);
+            State = SongState.Idle;
         }
     }
 
     protected internal override void Process()
     {
+        string pendingName = "";
+        int pendingFade = 0;
+        bool pendingLoop = false;
+        bool startPending = false;
         lock (Mixer.Sync)
         {
             if (State == SongState.WaitingForFadeIn && Mixer.MusicGain.Value == 0)
             {
-                _ = PlaySong(_fileName, fadeOut: 0, newFadeIn: _fadeIn, repeat: _loop);
+                startPending = true;
+                pendingName = _fileName;
+                pendingFade = _fadeIn;
+                pendingLoop = _loop;
             }
+        }
+
+        if (startPending)
+        {
+            _ = PlaySong(pendingName, fadeOut: 0, newFadeIn: pendingFade, repeat: pendingLoop);
         }
 
         if (_output?.CallbackFailed == true)
@@ -305,15 +350,38 @@ public sealed class SdlSoundSystem : SoundSystem
                 Mixer.MusicGain.Set(0, speed: 2);
                 return true;
             }
-            bool result = PlaySong(status.FileName);
-            if (result && status is SavedSong saved)
+        }
+
+        if (!_settings.MusicEnabled)
+        {
+            ApplyRestoreFade();
+            return false;
+        }
+
+        bool result = InstallSong(status.FileName, newFadeIn: 0, repeat: false, onInstalled: () =>
+        {
+            if (status is SavedSong saved && Mixer.Song is not null)
             {
-                Mixer.Song!.Order = saved.Order;
+                Mixer.Song.Order = saved.Order;
             }
 
             Mixer.MusicGain.Set(0, speed: 0);
             Mixer.MusicGain.Set(_volume, speed: 3);
-            return result;
+        });
+        if (!result)
+        {
+            ApplyRestoreFade();
+        }
+
+        return result;
+    }
+
+    private void ApplyRestoreFade()
+    {
+        lock (Mixer.Sync)
+        {
+            Mixer.MusicGain.Set(0, speed: 0);
+            Mixer.MusicGain.Set(_volume, speed: 3);
         }
     }
 }

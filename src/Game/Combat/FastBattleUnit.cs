@@ -49,7 +49,7 @@ public class FastBattleUnit(CustomNode? owner) : CombatUnit(owner)
                 ability = abilities.GetAbility(i);
                 if (troop.GetAbilityEnabled(ability.AbilityId))
                 {
-                    ability.FastBattleGetDamageValues(this, defender: target, wallSituation: WallSituation.None, damageValues: ref values);
+                    values = ability.FastBattleGetDamageValues(this, defender: target, wallSituation: WallSituation.None, damageValues: values);
                     if (values.SourceDamage > 0)
                     {
                         abilityValue = values.SourceDamage * values.SourceDamage / (values.TargetDamage + values.SourceDamage);
@@ -74,7 +74,7 @@ public class FastBattleUnit(CustomNode? owner) : CombatUnit(owner)
             if (troop.GetAbilityEnabled(AbilityId.SpellCasting))
             {
                 ability = GetEngine().GamePack.AbilityControl[AbilityId.SpellCasting];
-                ability.TacticalBattleGetDamageValues(this, defender: target, damageValues: ref values);
+                values = ability.TacticalBattleGetDamageValues(this, defender: target, damageValues: values);
                 if (values.SourceDamage > 0)
                 {
                     abilityValue = values.SourceDamage * values.SourceDamage / (values.TargetDamage + values.SourceDamage);
@@ -122,7 +122,7 @@ public class FastBattleUnit(CustomNode? owner) : CombatUnit(owner)
             Ability? ability = abilities.GetAbility(i);
             if (troop.GetAbilityEnabled(ability.AbilityId))
             {
-                ability.FastBattleGetDamageValues(this, defender: target, wallSituation: wall, damageValues: ref values);
+                values = ability.FastBattleGetDamageValues(this, defender: target, wallSituation: wall, damageValues: values);
                 if (values.SourceDamage > 0)
                 {
                     int abilityValue = values.SourceDamage * values.SourceDamage / (values.TargetDamage + values.SourceDamage);

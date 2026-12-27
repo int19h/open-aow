@@ -312,6 +312,13 @@ the way has no `finally` block around it that lowers the count. So the `try` sta
 and a step between the two is reported. The raise of another count is no such step, so two counts can go
 up in front of one `try`. A way that leaves the method before the lower is no pair.
 
+A raise by hand and a call of the method that lowers that count are one pair, and so are a raising method
+and a lower of its count by hand. The method is tied to the count when its own body changes exactly one
+count field and that change goes the way the name says. A body that changes the count only by calling
+another method is not tied to that field.
+
+A raise in one branch of an `if` with a lower in a later `finally` is a limit of this rule.
+
 A raise and its lower are one of these:
 
 - A field or a property that goes up by one and down by one (`+= 1`, `++`, `x = (byte)(x + 1)`). Its name

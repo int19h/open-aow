@@ -43,7 +43,6 @@ public sealed record ProposeAlliance(int Gold = 0, int Mana = 0) : OfferProposal
 
     public override void AnswerAI(DiplomaticAction action, PlayerId? player, DiplomaticRelation relation, List<byte> idealPeace, List<byte> idealWar)
     {
-        string errorText = "";
         if (action.GetEngine().StrategicMap.Players.GetPlayers(action.Target).AIControl.CanProposeAlliance(action.Source))
         {
             StrategicMap strategicMap = action.GetEngine().StrategicMap;
@@ -54,11 +53,11 @@ public sealed record ProposeAlliance(int Gold = 0, int Mana = 0) : OfferProposal
                 chance = 60;
             }
 
-            _ = action.GetEngine().Random.Next(100) < chance ? action.Accept(errorText) : action.Reject(errorText);
+            _ = action.GetEngine().Random.Next(100) < chance ? action.Accept() : action.Reject();
         }
         else
         {
-            _ = action.Reject(errorText);
+            _ = action.Reject();
         }
     }
 

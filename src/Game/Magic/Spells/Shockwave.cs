@@ -14,14 +14,14 @@ public class Shockwave : CombatSpell
     public Shockwave(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, spellId: SpellId.ShockWave)
     {
         SpellName = AbilityRules.TranslateResourceString(GetEngine(), S: s_shockwaveText);
-        SpellCombatInfo spellCombatInfo = CombatInfo;
-        spellCombatInfo.Attack = 8;
-        spellCombatInfo.Damage = 5;
-        spellCombatInfo.DamageTypes = DamageTypes.Physical | DamageTypes.Wall;
-        spellCombatInfo.RepeatCount = 1;
-        spellCombatInfo.Range = 12;
-
-        CombatInfo = spellCombatInfo;
+        CombatInfo = CombatInfo with
+        {
+            Attack = 8,
+            Damage = 5,
+            DamageTypes = DamageTypes.Physical | DamageTypes.Wall,
+            RepeatCount = 1,
+            Range = 12
+        };
     }
 
     public override StrikeTargets StrikeReach => StrikeTargets.Units | StrikeTargets.AllWalls | StrikeTargets.Structures | StrikeTargets.Terrain;
