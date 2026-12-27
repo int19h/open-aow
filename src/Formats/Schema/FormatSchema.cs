@@ -276,6 +276,8 @@ public sealed class SchemaClass
         Mapping = source["mapping"] is JsonObject mapping ? new SchemaMapping(mapping) : null;
         OwnListName = (source["list"] as JsonString)?.Value;
         OwnChildClass = (source["childClass"] as JsonString)?.Value;
+        OwnHoldsCopies = source["copies"] is JsonBoolean { Value: true };
+        OwnIsLibrary = source["library"] is JsonBoolean { Value: true };
         OwnLayers = source["layers"] is JsonArray layers ? [.. layers.Items.Select(static layer => ((JsonString)layer).Value)] : null;
         OwnLayer = (source["layer"] as JsonString)?.Value;
         OwnMoveMarks = MoveMarks.Parse(source["moveMarks"], path: Name);
@@ -328,6 +330,16 @@ public sealed class SchemaClass
 
     /// <summary>The class of a child that states none, or null when each child states its class.</summary>
     internal string? ChildClass => OwnChildClass ?? Parent?.ChildClass;
+
+    private bool OwnHoldsCopies { get; }
+
+    /// <summary>The objects in an object of this class are copies of objects that live elsewhere in the game.</summary>
+    internal bool HoldsCopies => OwnHoldsCopies || Parent?.HoldsCopies == true;
+
+    private bool OwnIsLibrary { get; }
+
+    /// <summary>The objects in an object of this class are entries of a library. The game finds them by the number that they have there.</summary>
+    internal bool IsLibrary => OwnIsLibrary || Parent?.IsLibrary == true;
 
     private IReadOnlyList<string>? OwnLayers { get; }
 
@@ -528,7 +540,7 @@ public sealed class SchemaClass
                 continue;
             }
 
-            foreach (string name in property.Codec.DocumentMembers(this) ?? [DocumentName(property)])
+            foreach (string name in property.Codec.DocumentMembers(this) ?? (property.IsIdentity ? property.IdentityNames : [DocumentName(property)]))
             {
                 if (!_byDocumentName.TryAdd(name, property))
                 {
@@ -593,15 +605,18 @@ public sealed class SchemaClass
     /// <summary>The property that a member of the document names.</summary>
     internal SchemaProperty? PropertyByDocumentName(string name) => _byDocumentName.GetValueOrDefault(name);
 
+    /// <summary>The names of the members in the document.</summary>
+    internal IReadOnlyCollection<string> DocumentNames => _byDocumentName.Keys;
+
     /// <summary>The name of a member in the document. The children of a node take the name that the class gives its list.</summary>
-    internal string DocumentName(SchemaProperty property) => property.DocumentName ?? (property.IsChildrenPhase ? ListName : property.Name);
+    internal string DocumentName(SchemaProperty property, IdentityForm form = IdentityForm.Own) => property.IsIdentity ? property.IdentityName(form) : property.DocumentName ?? (property.IsChildrenPhase ? ListName : property.Name);
 
     /// <summary>
     /// The path of a member in the document. The list of a plain list stands at the path of its
     /// object. The root of a document is always an object.
     /// </summary>
-    internal DocumentNodePath MemberPath(DocumentNodePath path, SchemaProperty property, bool plainList)
-        => plainList && property.IsChildrenPhase && !path.IsRoot ? path : path.Member(DocumentName(property));
+    internal DocumentNodePath MemberPath(DocumentNodePath path, SchemaProperty property, bool plainList, IdentityForm form = IdentityForm.Own)
+        => plainList && property.IsChildrenPhase && !path.IsRoot ? path : path.Member(DocumentName(property, form));
 
     /// <summary>
     /// The document value of a member that is left out, or null when the member has none and its
@@ -638,6 +653,22 @@ public sealed class SchemaClass
     public override string ToString() => Name;
 }
 
+/// <summary>What the number of an object says, by the place where the object stands.</summary>
+internal enum IdentityForm
+{
+    /// <summary>The object lives in the game, and the number is its own.</summary>
+    Own,
+
+    /// <summary>The object is a copy, and the number is the one of the object that it shows.</summary>
+    Copy,
+
+    /// <summary>The object is an entry of a library. No map has it, so the number says nothing.</summary>
+    Listed,
+
+    /// <summary>The object is an item on the way to the next map of a campaign, and the number is the one of the hero who carries it.</summary>
+    Carried,
+}
+
 public sealed class SchemaProperty
 {
     internal SchemaProperty(JsonObject source, SchemaClass owner, FormatSchema schema)
@@ -654,14 +685,26 @@ public sealed class SchemaProperty
         ImageIds = ImageIdList(Id, DataId, Codec);
         DocumentName = (source["document"] as JsonString)?.Value;
         Default = source["default"];
-        IsWritten = source["written"] is JsonBoolean { Value: true };
+        IsRequired = source["required"] is JsonBoolean { Value: true };
+        IsWritten = IsRequired || source["written"] is JsonBoolean { Value: true };
         IsUnstored = source["unstored"] is JsonBoolean { Value: true };
         IsStored = source["stored"] is JsonBoolean { Value: true };
         IsOptional = source["optional"] is JsonBoolean { Value: true };
         IsClassFact = source["classFact"] is JsonBoolean { Value: true };
         Slots = SlotForm.Parse(source["slots"], path: $"{owner.Name}.{Name}");
+        Keys = TableKeys.Parse(source["keys"], path: $"{owner.Name}.{Name}");
+        IsIdentity = source["identity"] is JsonBoolean { Value: true };
+        IsPooled = source["pool"] is JsonBoolean { Value: true };
+        HoldsCopies = source["copies"] is JsonBoolean { Value: true };
+        HoldsCarried = source["carried"] is JsonBoolean { Value: true };
+        if (source["owner"] is JsonObject itemOwner)
+        {
+            OwnerName = ((JsonString)itemOwner["document"]!).Value;
+            OwnerNames = NumberNames.Parse(itemOwner["names"], path: $"{owner.Name}.{Name}");
+        }
+
         Computed = ComputedRule.Parse(source["computed"], path: $"{owner.Name}.{Name}");
-        Names = source["names"] is JsonArray names ? new NumberNames([.. names.Items.Cast<JsonString>().Select(static name => name.Value)]) : null;
+        Names = NumberNames.Parse(source["names"], path: $"{owner.Name}.{Name}", isSet: Codec.IsSetOfNumbers);
         Place = source["place"] is JsonBoolean { Value: true } && Codec is IntegerCodec packed
             ? new PackedPlace(packed, absent: source["none"] is JsonInteger none ? none.Value : PackedPlace.None)
             : Codec is CoordinateCodec coordinates ? new CoordinatePlace(coordinates, cornerIsDefault: Default is not null) : null;
@@ -726,7 +769,22 @@ public sealed class SchemaProperty
     internal JsonValue? Default { get; }
 
     /// <summary>The writer keeps the member at its default, so that a document reads without the schema.</summary>
-    internal bool IsWritten { get; }
+    private bool IsWritten { get; }
+
+    /// <summary>
+    /// Whether the writer keeps the member at its default in an object of <paramref name="form"/>. An
+    /// identity stands for the object only where it is the number of the object.
+    /// </summary>
+    internal bool IsWrittenIn(IdentityForm form) => IsWritten && (!IsIdentity || form is IdentityForm.Own or IdentityForm.Copy);
+
+    /// <summary>
+    /// Whether a document without the member is refused. The game always has a value here, and none
+    /// ends in an error after the load. The writer states the member, a none included.
+    /// </summary>
+    private bool IsRequired { get; }
+
+    /// <summary>Whether an object of <paramref name="form"/> without the member is refused.</summary>
+    internal bool IsRequiredIn(IdentityForm form) => IsRequired && IsWrittenIn(form);
 
     /// <summary>Whether the original leaves out this member at its default, although it stores the default of other members of the kind.</summary>
     internal bool IsUnstored { get; }
@@ -735,10 +793,16 @@ public sealed class SchemaProperty
     internal bool IsStored { get; }
 
     /// <summary>Whether neither the document nor the original says anything about the member when it is at its default.</summary>
-    internal bool IsSilentAtDefault => Place is null && !IsWritten && !IsClassFact && (IsUnstored || Codec.LeavesDefaultOut);
+    internal bool IsSilentAtDefault(IdentityForm form) => Place is null && !IsWrittenIn(form) && !IsStored && !IsClassFact && (IsUnstored || Codec.LeavesDefaultOut);
 
     /// <summary>Whether the original stores the member at its default. The other case is residue.</summary>
     internal bool StoresDefault(DocumentSite site) => IsStored || (!IsUnstored && Codec.StoresDefault(site));
+
+    /// <summary>
+    /// Whether an original without the member holds the entry 0 of a catalog. The original leaves
+    /// out the zero, and a document without the member says that there is no entry, or is refused.
+    /// </summary>
+    internal bool HoldsEntryZeroWhenAbsent => IsStored && Codec.LeavesDefaultOut && Names is not null && (IsRequired || Names.NamesZero);
 
     /// <summary>
     /// Whether the game does something else when the original does not store the member, so an empty
@@ -754,6 +818,42 @@ public sealed class SchemaProperty
 
     /// <summary>The rule that gives the value of the member, or null when the document states it.</summary>
     internal ComputedRule? Computed { get; }
+
+    /// <summary>The names of the positions of the member, which is then a table in the document, or null for a plain list.</summary>
+    internal TableKeys? Keys { get; }
+
+    /// <summary>The name of the member in a copy of an object, in place of the name of its identity.</summary>
+    internal const string CopyName = "Of";
+
+    /// <summary>Whether the member is the number by which the game finds the object. A copy has it as <see cref="CopyName"/>.</summary>
+    internal bool IsIdentity { get; }
+
+    /// <summary>Whether the document has the object of the member in the pool of its root, and here its name.</summary>
+    internal bool IsPooled { get; }
+
+    /// <summary>Whether the objects in the member are copies of objects that live elsewhere.</summary>
+    internal bool HoldsCopies { get; }
+
+    /// <summary>Whether the items in the member have the number of their owner in place of their own.</summary>
+    internal bool HoldsCarried { get; }
+
+    private string? OwnerName { get; }
+
+    private NumberNames? OwnerNames { get; }
+
+    /// <summary>The names that the identity has in the document, one for each form.</summary>
+    internal IEnumerable<string> IdentityNames => OwnerName is null ? [IdentityName(IdentityForm.Own), CopyName] : [IdentityName(IdentityForm.Own), CopyName, OwnerName];
+
+    internal string IdentityName(IdentityForm form) => form switch
+    {
+        IdentityForm.Own or IdentityForm.Listed => DocumentName ?? Name,
+        IdentityForm.Copy => CopyName,
+        IdentityForm.Carried => OwnerName ?? CopyName,
+        _ => throw new ArgumentOutOfRangeException(nameof(form), actualValue: form, message: "The form of an identity is not known."),
+    };
+
+    /// <summary>The names of the numbers of the member in an object of <paramref name="form"/>.</summary>
+    internal NumberNames? NamesIn(IdentityForm form) => form == IdentityForm.Carried && OwnerNames is not null ? OwnerNames : Names;
 
     /// <summary>The names of the numbers of the member, or null when the document holds the number.</summary>
     internal NumberNames? Names { get; }
@@ -782,8 +882,11 @@ public sealed class SchemaMapping
         StoredMembers = [.. Cases.Append(Unknown).SelectMany(schemaCase => schemaCase.Fields.Select(field => field.Member)).Append(Discriminator).Distinct()];
     }
 
-    private static (string Field, string Member)[] Fields(JsonObject caseObject)
-        => [.. ((JsonArray)caseObject["fields"]!).Items.Cast<JsonArray>().Select(pair => (((JsonString)pair.Items[0]).Value, ((JsonString)pair.Items[1]).Value))];
+    private static SchemaCaseField[] Fields(JsonObject caseObject)
+        => [.. ((JsonArray)caseObject["fields"]!).Items.Cast<JsonArray>().Select(static field => new SchemaCaseField(((JsonString)field.Items[0]).Value, Member: ((JsonString)field.Items[1]).Value)
+        {
+            Names = NumberNames.Parse(field.Items.Count > 2 ? field.Items[2] : null, path: ((JsonString)field.Items[0]).Value),
+        })];
 
     private static HashSet<string> Refused(JsonObject caseObject)
         => caseObject["refuse"] is JsonArray list
@@ -804,9 +907,19 @@ public sealed class SchemaMapping
 }
 
 /// <summary>One case: its key (null for the unknown case), its name, its fields and the unused stored members refused when nonzero.</summary>
-public sealed record SchemaCase(long? Key, string Name, IReadOnlyList<(string Field, string Member)> Fields, IReadOnlySet<string> Refused)
+public sealed record SchemaCase(long? Key, string Name, IReadOnlyList<SchemaCaseField> Fields, IReadOnlySet<string> Refused)
 {
     // The synthesized hash takes the identity hash of the record's EqualityContract type, and game code takes no identity hash (issue 417).
     public override int GetHashCode()
         => throw new NotSupportedException("SchemaCase does not support identity hashing on the game thread (issue 417).");
+}
+
+/// <summary>A field of a case and the stored member it holds. The document has the names of its numbers when the field declares them.</summary>
+public sealed record SchemaCaseField(string Field, string Member)
+{
+    internal NumberNames? Names { get; init; }
+
+    // The synthesized hash takes the identity hash of the record's EqualityContract type, and game code takes no identity hash (issue 417).
+    public override int GetHashCode()
+        => throw new NotSupportedException("SchemaCaseField does not support identity hashing on the game thread (issue 417).");
 }

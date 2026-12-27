@@ -31,11 +31,15 @@ internal abstract class SlotForm
         string kind = Text("kind");
         return kind is "position" or "unread" ? Position
             : kind == "member" ? new MemberSlots(Text("member"))
-            : kind == "number" ? new NumberedSlots(Text("name"), first: Number("first"), count: facts["count"] is null ? null : Number("count"))
+            : kind == "number" ? new NumberedSlots(Text("name"), first: Number("first"), count: facts["count"] is null ? null : Number("count"), names: NumberNames.Parse(facts["names"], path))
             : kind == "name" ? new NamedSlots([.. ((JsonArray)facts["names"]!).Items.Cast<JsonString>().Select(static name => name.Value)], isDense: facts["dense"] is JsonBoolean { Value: true })
+            : kind == "key" ? new KeyedSlots(NumberNames.Parse(facts["names"], path)!, first: facts["first"] is null ? 0 : Number("first"))
             : kind == "fixed" ? new FixedSlot(Number("slot"))
             : throw new InvalidOperationException($"{path} has the unknown slot kind {kind}.");
     }
+
+    /// <summary>Whether the document of the list is an object with a member for each item.</summary>
+    internal virtual bool IsTable => false;
 
     /// <summary>The path of an item in the document.</summary>
     internal virtual DocumentNodePath ItemPath(DocumentNodePath list, int position, int slot, int count) => list.Item(position);
@@ -86,7 +90,7 @@ internal abstract class SlotForm
             (_, JsonObject item, DocumentSite at) = result[index];
             result[index] = used.Add(stated ?? index)
                 ? (stated ?? index, item, at)
-                : throw at.Fail(Codes.Slot, message: $"{site.Property?.Name ?? "The list"} holds slot {(stated ?? index).ToString(CultureInfo.InvariantCulture)} twice.", at: item);
+                : throw at.Fail(Codes.Slot, message: $"{site.MemberName ?? "The list"} holds slot {(stated ?? index).ToString(CultureInfo.InvariantCulture)} twice.", at: item);
         }
 
         return result;
@@ -94,7 +98,7 @@ internal abstract class SlotForm
 
     private protected virtual List<(int? Stated, JsonObject Item, DocumentSite Site)> Items(JsonValue value, DocumentSite site)
     {
-        string name = site.Property?.Name ?? "The value";
+        string name = site.MemberName ?? "The value";
         JsonArray array = value as JsonArray ?? throw site.Mismatch($"{name} is an array.", at: value);
         if (array.Items.Count > site.Context.Limits.CollectionItems)
         {
@@ -140,23 +144,26 @@ internal sealed class MemberSlots(string member) : SlotForm
         };
 }
 
-/// <summary>The slot is a number that the document names, such as the place in a bag. The class of the item has no such member.</summary>
-internal sealed class NumberedSlots(string name, int first, int? count) : SlotForm
+/// <summary>
+/// The slot is a number that the document states, such as the place in a bag, or the entry of a
+/// catalog, such as an ability. The class of the item has no such member.
+/// </summary>
+internal sealed class NumberedSlots(string name, int first, int? count, NumberNames? names) : SlotForm
 {
     internal override string? KeyName => name;
 
     internal override (JsonMember? Key, int? Original) Mark(ObjectNode? item, int slot, int position, DocumentSite site)
         => count is int limit && slot >= limit
             ? throw site.Fail(Codes.Range, message: $"Slot {slot.ToString(CultureInfo.InvariantCulture)} is outside the list.", constraint: Range(limit))
-            : (new JsonMember(name, new JsonInteger((long)slot + first)), null);
+            : (new JsonMember(name, names?.NameOf((long)slot + first) ?? new JsonInteger((long)slot + first)), null);
 
     private protected override int? Stated(JsonObject item, DocumentSite site)
     {
-        if (item[name] is not JsonInteger number)
+        JsonValue value = item[name] ?? throw site.Fail(Codes.MissingMember, message: $"An item of {site.MemberName ?? "the list"} needs {name}.", at: item);
+        value = names?.Read(value, site.Context, path: site.Path.Member(name), member: name) ?? value;
+        if (value is not JsonInteger number)
         {
-            throw item[name] is { } value
-                ? site.ForName(name).Mismatch($"{name} is an integer.", at: value)
-                : site.Fail(Codes.MissingMember, message: $"An item of {site.Property?.Name ?? "the list"} needs {name}.", at: item);
+            throw site.ForName(name).Mismatch($"{name} is an integer.", at: value);
         }
 
         long slot = number.Value - first;
@@ -175,6 +182,8 @@ internal sealed class NumberedSlots(string name, int first, int? count) : SlotFo
 /// </summary>
 internal sealed class NamedSlots(string[] names, bool isDense) : SlotForm
 {
+    internal override bool IsTable => true;
+
     /// <summary>The places of the list.</summary>
     internal override string Constraint => $"one of {string.Join(", ", value: names)}";
 
@@ -206,7 +215,7 @@ internal sealed class NamedSlots(string[] names, bool isDense) : SlotForm
             return [];
         }
 
-        string name = site.Property?.Name ?? "The value";
+        string name = site.MemberName ?? "The value";
         JsonObject table = value as JsonObject ?? throw site.Mismatch($"{name} is an object with a member for each place.", at: value);
         List<(int?, JsonObject, DocumentSite)> items = [with(table.Members.Count)];
         foreach (JsonMember member in table.Members)
@@ -232,6 +241,65 @@ internal sealed class NamedSlots(string[] names, bool isDense) : SlotForm
 
     private ConversionException Gap(int slot, int position, DocumentSite site, JsonValue? at)
         => site.Fail(Codes.Slot, message: $"The list has {names[slot]} without {names[Math.Min(position, names.Length - 1)]}.", at, value: names[slot]);
+}
+
+/// <summary>
+/// The slot is the number of a player or a race, and the document is an object keyed by its name.
+/// The order of the members means nothing. The game numbers the items by their position, so the
+/// table has no gap. The first slot has the number <c>first</c>.
+/// </summary>
+internal sealed class KeyedSlots(NumberNames names, int first) : SlotForm
+{
+    internal override bool IsTable => true;
+
+    internal override DocumentNodePath ItemPath(DocumentNodePath list, int position, int slot, int count) => list.Member(Key(slot));
+
+    internal override (JsonMember? Key, int? Original) Mark(ObjectNode? item, int slot, int position, DocumentSite site)
+        => slot == position ? (null, null) : throw Gap(slot, position, site, at: null);
+
+    internal override JsonValue Pack(IReadOnlyList<(int Slot, JsonObject Item)> items)
+    {
+        JsonObject table = new();
+        table.Members.AddRange(items.Select(item => new JsonMember(Key(item.Slot), item.Item)));
+        return table;
+    }
+
+    private protected override List<(int? Stated, JsonObject Item, DocumentSite Site)> Items(JsonValue value, DocumentSite site)
+    {
+        // An empty list reads as an empty table. It is the default of every list.
+        if (value is JsonArray { Items.Count: 0 })
+        {
+            return [];
+        }
+
+        string name = site.MemberName ?? "The value";
+        JsonObject table = value as JsonObject ?? throw site.Mismatch($"{name} is an object with a member for each {names.Kind ?? "name"}, such as \"{Key(0)}\".", at: value);
+        List<(int? Stated, JsonObject Item, DocumentSite Site)> items = [with(table.Members.Count)];
+        foreach (JsonMember member in table.Members)
+        {
+            DocumentSite at = site.ForName(member.Name);
+            items.Add((TableKeys.NumberOf(member, names, at, table: name) - first, member.Value as JsonObject ?? throw at.Mismatch($"An item of {name} is an object.", at: member.Value), at));
+        }
+
+        items = [.. items.OrderBy(static item => item.Stated)];
+        for (int index = 0; index < items.Count; index++)
+        {
+            (int? stated, JsonObject item, DocumentSite at) = items[index];
+            if (stated is int slot && slot != index)
+            {
+                throw slot < 0 ? at.Fail(Codes.Range, message: $"{name} has no place for {Key(slot)}.", at: item) : slot < index ? at.Fail(Codes.Duplicate, message: $"{name} has {Key(slot)} twice.", at: item) : Gap(slot, position: index, site: at, at: item);
+            }
+        }
+
+        return items;
+    }
+
+    private protected override int? Stated(JsonObject item, DocumentSite site) => null;
+
+    private string Key(int slot) => ((JsonString)names.NameOf(slot + first)).Value;
+
+    private ConversionException Gap(int slot, int position, DocumentSite site, JsonValue? at)
+        => site.Fail(Codes.Slot, message: $"The table has {Key(slot)} without {Key(position)}.", at, value: Key(slot));
 }
 
 /// <summary>

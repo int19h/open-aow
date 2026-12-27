@@ -11,7 +11,7 @@ namespace Aow.Formats.Mapping;
 /// </summary>
 internal sealed class CellClass
 {
-    /// <summary>The member that names the kind of a map object.</summary>
+    /// <summary>The member with the kind of a map object.</summary>
     internal const string Kind = "ResourceId";
 
     /// <summary>The layer of a class that has none.</summary>
@@ -26,6 +26,12 @@ internal sealed class CellClass
     internal CellClass(string name, SchemaClass? classValue, IReadOnlyList<string> layers)
     {
         Name = name;
+        if (classValue?.PropertyByName(Kind) is { } kind)
+        {
+            KindName = classValue.DocumentName(kind);
+            KindNames = kind.Names;
+        }
+
         Marks = classValue?.MoveMarks;
         Layer = classValue?.Layer is { } layer ? ((List<string>)[.. layers]).IndexOf(layer) : NoLayer;
         if (Layer != NoLayer)
@@ -37,6 +43,12 @@ internal sealed class CellClass
     }
 
     internal string Name { get; }
+
+    /// <summary>The name of <see cref="Kind"/> in the document.</summary>
+    internal string KindName { get; } = "";
+
+    /// <summary>The names of the kinds. Null for a class whose objects have none.</summary>
+    internal NumberNames? KindNames { get; }
 
     /// <summary>The layer of the objects of the class, counted from the bottom.</summary>
     internal int Layer { get; }

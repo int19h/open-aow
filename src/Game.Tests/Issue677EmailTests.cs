@@ -222,9 +222,8 @@ public sealed class Issue677EmailTests
     private static List<string> StatusOfPlayer(JsonObject document, int playerIndex)
     {
         JsonObject root = (JsonObject)(document["root"] ?? throw new InvalidOperationException("The document has no root."));
-        JsonArray players = (JsonArray)(root["Players"] ?? throw new InvalidOperationException("The document has no players."));
-        // The number of a player is its position.
-        JsonObject player = (JsonObject)players.Items[playerIndex];
+        JsonObject players = (JsonObject)(root["Players"] ?? throw new InvalidOperationException("The document has no players."));
+        JsonObject player = (JsonObject)players[$"Player[{playerIndex}]"]!;
         JsonObject settings = (JsonObject)(player["PbemSettings"] ?? throw new InvalidOperationException("The player has no e-mail settings."));
         JsonArray status = (JsonArray)(settings["Status"] ?? throw new InvalidOperationException("The e-mail status is missing."));
         return [.. status.Items.Select(static item => ((JsonString)item).Value)];
@@ -453,10 +452,10 @@ public sealed class Issue677EmailTests
                 .Add("Width", new JsonInteger(1))
                 .Add("Height", new JsonInteger(1))
                 .Add("Levels", new JsonObject().Add("Surface", level));
-            JsonArray players = new JsonArray()
-                .Add(new JsonObject().Add("$class", new JsonString("Player")))
-                .Add(new JsonObject().Add("$class", new JsonString("Player")))
-                .Add(new JsonObject().Add("$class", new JsonString("Player")));
+            JsonObject players = new JsonObject()
+                .Add("Player[0]", new JsonObject().Add("Race", new JsonString("Human")).Add("LeaderSetup", new JsonObject().Add("Kind", new JsonString("Human.Leader"))))
+                .Add("Player[1]", new JsonObject().Add("Race", new JsonString("Human")).Add("LeaderSetup", new JsonObject().Add("Kind", new JsonString("Human.Leader"))))
+                .Add("Player[2]", new JsonObject().Add("Race", new JsonString("Human")).Add("LeaderSetup", new JsonObject().Add("Kind", new JsonString("Human.Leader"))));
             JsonObject root = new JsonObject()
                 .Add("$class", new JsonString("StrategicMap"))
                 .Add("Day", new JsonInteger(4))

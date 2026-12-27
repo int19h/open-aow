@@ -1,3 +1,4 @@
+using System.Buffers;
 using System.Globalization;
 using System.Text;
 using Aow.Formats.Mapping;
@@ -18,6 +19,9 @@ namespace Aow.Formats.Json;
 public static class JsonWriter
 {
     private const int LineWidth = 100;
+
+    /// <summary>The characters that need no escape and no check: the printable ones of ASCII without the quote and the backslash.</summary>
+    internal static SearchValues<char> PlainCharacters { get; } = SearchValues.Create(" !#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[]^_`abcdefghijklmnopqrstuvwxyz{|}~");
 
     // The members with a line for each row of a map, and the one with a picture for each player.
     private static readonly string[] s_rowMembers = [LevelDocument.Rows, LevelDocument.Viewed, LevelDocument.Cells, LevelDocument.Marks];
@@ -105,45 +109,66 @@ public static class JsonWriter
     private static bool IsWord(JsonValue value) => value switch
     {
         JsonObject or JsonArray => false,
-        JsonString text => text.Value.Length != 0 && !text.Value.Any(char.IsWhiteSpace),
+        JsonString text => text.Value.Length != 0 && !HasWhiteSpace(text.Value),
         _ => true,
     };
+
+    private static bool HasWhiteSpace(string text)
+    {
+        foreach (char character in text)
+        {
+            if (char.IsWhiteSpace(character))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
 
     /// <summary>A list of numbers and names on one line, or filled into lines where it is too long for one.</summary>
     private static void WriteWords(StringBuilder builder, JsonArray array, int depth, int column)
     {
-        List<string> words = [.. array.Items.Select(static item =>
+        int start = builder.Length;
+        int[] lengths = new int[array.Items.Count];
+        _ = builder.Append('[');
+        for (int index = 0; index < lengths.Length; index++)
         {
-            StringBuilder word = new();
-            WriteScalar(word, value: item);
-            return word.ToString();
-        })];
+            _ = builder.Append(index == 0 ? "" : ", ");
+            int wordStart = builder.Length;
+            WriteScalar(builder, value: array.Items[index]);
+            lengths[index] = builder.Length - wordStart;
+        }
+
         // The brackets and the comma after the list belong to its line, and ", " joins the words.
-        if (column + words.Sum(static word => word.Length + 2) + 1 <= LineWidth)
+        if (column + lengths.Sum(static length => length + 2) + 1 <= LineWidth)
         {
-            _ = builder.Append('[').AppendJoin(", ", values: words).Append(']');
+            _ = builder.Append(']');
             return;
         }
 
-        _ = builder.Append('[');
-        int length = LineWidth;
-        for (int index = 0; index < words.Count; index++)
+        ReadOnlySpan<char> words = builder.ToString(start + 1, length: builder.Length - start - 1);
+        builder.Length = start + 1;
+        int lineLength = LineWidth;
+        for (int index = 0; index < lengths.Length; index++)
         {
             // Every word takes its comma, and all but the first of a line take a space before it.
-            if (length + words[index].Length + 2 > LineWidth)
+            if (lineLength + lengths[index] + 2 > LineWidth)
             {
                 _ = builder.Append('\n');
                 Indent(builder, depth: depth + 1);
-                length = (depth + 1) * 2;
+                lineLength = (depth + 1) * 2;
             }
             else
             {
                 _ = builder.Append(' ');
-                length++;
+                lineLength++;
             }
 
-            _ = builder.Append(words[index]).Append(index + 1 < words.Count ? "," : "");
-            length += words[index].Length + 1;
+            bool isLast = index + 1 == lengths.Length;
+            _ = builder.Append(words[..lengths[index]]).Append(isLast ? "" : ",");
+            lineLength += lengths[index] + 1;
+            words = isLast ? [] : words[(lengths[index] + 2)..];
         }
 
         _ = builder.Append('\n');
@@ -294,6 +319,13 @@ public static class JsonWriter
 
     public static void WriteString(StringBuilder builder, string value)
     {
+        // Nearly every string is a name or a plain text, and it stands as it is.
+        if (!value.AsSpan().ContainsAnyExcept(PlainCharacters))
+        {
+            _ = builder.Append('"').Append(value).Append('"');
+            return;
+        }
+
         _ = builder.Append('"');
         for (int characterIndex = 0; characterIndex < value.Length; characterIndex++)
         {

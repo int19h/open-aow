@@ -25,7 +25,7 @@ public sealed class TreeTests : FormatsTest
     {
         Sample source = Full();
         JsonObject document = Write(source);
-        Assert.Equal(SampleClass.Properties.Select(SampleClass.DocumentName).Where(name => document.Find(name) is not null), document.Members.Select(member => member.Name));
+        Assert.Equal(SampleClass.Properties.Select(static property => SampleClass.DocumentName(property)).Where(name => document.Find(name) is not null), document.Members.Select(member => member.Name));
         Assert.Equal("0a0b0c0d", ((JsonString)document["Blob"]!).Value);
         Assert.Equal("Jörg", ((JsonString)document["Title"]!).Value);
         Assert.Equal(4, ((JsonInteger)document["Player"]!).Value);

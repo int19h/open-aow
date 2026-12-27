@@ -45,7 +45,7 @@ public sealed class PortProjectionTests : FormatsTest
 
     [Fact]
     public void TheArmyRelationDrops()
-        => AssertDrop("Army", member: "IndependentRelation", id: 1_073_741_834, documentValue: new JsonInteger(6), imageValue: new IntegerNode(width: 4, signed: true, value: 6));
+        => AssertDrop("Army", member: "IndependentRelation", id: 1_073_741_834, documentValue: new JsonString("Halfling"), imageValue: new IntegerNode(width: 4, signed: true, value: 6));
 
     [Fact]
     public void TheTriggersOfAnArmyInfoLogDrop()
@@ -57,6 +57,11 @@ public sealed class PortProjectionTests : FormatsTest
         Assert.Equal(id, property.Id);
         Assert.Equal("drop", property.Projection);
         JsonObject document = new JsonObject().Add(member, documentValue ?? new JsonArray());
+        if (className == "Player")
+        {
+            _ = document.Add("Race", new JsonString("Human")).Add("LeaderSetup", new JsonObject().Add("Kind", new JsonString("Human.Leader")));
+        }
+
         ConversionException refused = Assert.Throws<ConversionException>(() => Export(Strict(), document, className));
         Assert.Contains($"{className}.{member}", refused.Diagnostic.Message);
         List<string> losses = [];

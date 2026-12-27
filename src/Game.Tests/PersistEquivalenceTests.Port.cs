@@ -24,7 +24,7 @@ public sealed partial class PersistEquivalenceTests
             JsonObject document = DocumentBackend.Write(tree, classValue: classValue, schema: s_schema, engine: "game");
             JsonObject stored = Assert.Single(((JsonArray)document["Items"]!).Items.Cast<JsonObject>());
             Assert.Equal("Blade", ((JsonString)stored["Name"]!).Value);
-            Assert.Equal(7L, ((JsonInteger)stored["ItemId"]!).Value);
+            Assert.Equal("Item[7]", ((JsonString)stored["Id"]!).Value);
 
             using PrisonersArmy loaded = new(null!) { Holder = EngineFixture.Engine };
             TreeReader.Read(DocumentBackend.Read(document, classValue: classValue, schema: s_schema, engine: "game"), objectValue: loaded, factory: Factory);

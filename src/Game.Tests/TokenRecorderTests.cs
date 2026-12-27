@@ -222,7 +222,7 @@ public sealed class TokenRecorderTests
         string document = FormatJson.JsonWriter.ToMinimalText(TokenEventDocument.Write(endTurn, engine: EngineFixture.Engine));
 
         Assert.Equal("EndTurnTokenEvent", TokenEventDocument.ClassName(endTurn));
-        Assert.Equal("""{"TokenCounter":-1,"Day":7,"Player":2,"Mode":"CancelEndTurn"}""", document);
+        Assert.Equal("""{"TokenCounter":-1,"Day":7,"Player":"Player[2]","Mode":"CancelEndTurn"}""", document);
     }
 
     [Fact]

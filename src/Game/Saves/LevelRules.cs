@@ -30,7 +30,8 @@ public sealed class BoundedLevelRule(string member, string field, string fallbac
 }
 
 /// <summary>
-/// A city resource size is the count of terrain cells, and that count is 1 to 4.
+/// A city resource size is the count of terrain cells, and that count is 1 to 4. A cell that keeps
+/// the terrain of the map and one outside the city do not count.
 /// </summary>
 public sealed class CitySizeRule : ContentRule
 {
@@ -63,7 +64,7 @@ public sealed class CitySizeRule : ContentRule
         int count = 0;
         foreach (JsonValue pair in pairs.Items)
         {
-            if (pair is JsonArray cells && cells.Items.Count > 0 && cells.Items[0] is JsonInteger terrain && terrain.Value >= 0)
+            if (pair is JsonArray { Items: [JsonString { Value: not ("Keep" or "Outside") } or JsonInteger { Value: >= 0 }, ..] })
             {
                 count++;
             }
@@ -102,8 +103,8 @@ public sealed class SpellSlotLevelRule : ContentRule
             }
 
             DocumentNodePath at = path.Member("SpellControl").Member("RegisteredSpells").Item(i).Member("SpellLevel");
-            string objectName = spell["Spell"] is JsonInteger slot
-                ? "spell slot " + slot.Value.ToString(CultureInfo.InvariantCulture)
+            string objectName = spell["Spell"] is JsonString name
+                ? name.Value
                 : "a spell at list position " + i.ToString(CultureInfo.InvariantCulture);
             yield return scope.Context.At(
                 Codes.Range,

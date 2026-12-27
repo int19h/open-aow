@@ -1,5 +1,7 @@
 using System.Reflection;
 using Aow.Engine;
+using Aow.Formats.Json;
+using Aow.Formats.Schema;
 using Aow.Formats.Tree;
 using Aow.Game.AI.Groups;
 using Aow.Game.Events;
@@ -351,6 +353,29 @@ public sealed class StoredMemberLoadTests
         TreeReader.Read(tree, objectValue: skipped, factory: Emulating());
         skipped.ApplyStoredLoad();
         Assert.Equal(-1, skipped.IndependentRelation);
+    }
+
+    // The race Human is the entry 0. An army that stands with the Humans keeps that through a save, and
+    // the default -1 is the one relation that the save leaves out.
+    [Theory]
+    [InlineData(0, "Human")]
+    [InlineData(6, "Dwarf")]
+    [InlineData(-3, "Neutral")]
+    public void AnArmyKeepsEachRelationThroughADocument(int relation, string name)
+    {
+        FormatSchema schema = FormatSchema.Current;
+        Army army = ArmyOf(84);
+        typeof(Army).GetField("<IndependentRelation>k__BackingField", bindingAttr: BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(army, value: relation);
+
+        JsonObject document = DocumentBackend.Write(TreeWriter.Write(army, factory: Factory()), classValue: schema.Get("Army"), schema, engine: "game");
+        ObjectNode tree = DocumentBackend.Read(document, classValue: schema.Get("Army"), schema, engine: "game");
+        Army loaded = ArmyOf(84);
+        TreeReader.Read(tree, objectValue: loaded, factory: Factory());
+        loaded.ApplyStoredLoad();
+
+        Assert.Equal(name, Assert.IsType<JsonString>(document["IndependentRelation"]).Value);
+        Assert.Equal(relation, loaded.IndependentRelation);
+        Assert.Equal(relation, army.Copy<Army>(EngineFixture.Engine).IndependentRelation);
     }
 
     // Issue 670. The triggers are absent when the log opens on all three, as in a document written

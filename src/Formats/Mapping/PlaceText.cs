@@ -30,7 +30,7 @@ internal static class PlaceText
     {
         if (value is not JsonArray { Items.Count: 2 or 3 } place)
         {
-            throw site.Mismatch($"{site.Property?.Name ?? "The value"} is a place: [x, y] or [x, y, \"Underground\"].", at: value);
+            throw site.Mismatch($"{site.MemberName ?? "The value"} is a place: [x, y] or [x, y, \"Underground\"].", at: value);
         }
 
         JsonInteger Number(int index) => place.Items[index] as JsonInteger

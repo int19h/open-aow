@@ -2,10 +2,12 @@ using System.Reflection;
 using Aow.Engine;
 using Aow.Engine.Nodes;
 using Aow.Formats;
+using Aow.Formats.Mapping;
 using Aow.Formats.Schema;
 using Aow.Game.AI;
 using Aow.Game.AI.Groups;
 using Aow.Game.Combat;
+using Aow.Game.Commands;
 using Aow.Game.Draw;
 using Aow.Game.Draw.Images;
 using Aow.Game.Events;
@@ -62,6 +64,12 @@ public sealed class ClassRegistryTests
             {
                 Assert.True(classValue.PropertyByName(member) is not null, userMessage: $"{name} has no member {member}.");
             }
+
+            // A rule that looks for a number does nothing at a name, and no message says so.
+            foreach (ContentRule rule in rules.Where(static rule => rule is not (Reference or ReferenceList)))
+            {
+                Assert.All(rule.Members, member => Assert.True(classValue.PropertyByName(member) is { Names: null, Keys: null }, userMessage: $"The rule {rule.GetType().Name} of {name}.{member} reads numbers, and the document has names."));
+            }
         }
         foreach (string name in FormatVersions.FlatMappings)
         {
@@ -106,6 +114,11 @@ public sealed class ClassRegistryTests
             Assert.Equal(c.Fields.Any(f => f.Member == "Gold"), actual: gold == 70);
             Assert.Equal(c.Fields.Any(f => f.Member == "Mana"), actual: mana == 30);
         }
+        // The words of the places are the ones of the worn items and of the bag, in the order of the enum.
+        SchemaMapping heroUpdate = schema.Get("HeroUpdateTokenEvent").Mapping!;
+        Assert.Equal(Enum.GetValues<HeroUpdateTokenEventMode>().Select(static mode => ((long)mode, mode.ToString())), heroUpdate.Cases.Select(static schemaCase => (schemaCase.Key!.Value, schemaCase.Name)));
+        NumberNames positions = heroUpdate.Cases[0].Fields[1].Names!;
+        Assert.All(Enum.GetValues<HeroItemPosition>(), position => Assert.Equal((long)position, positions.NumberOf(position.ToString().Replace("Slot", newValue: "", comparisonType: StringComparison.Ordinal))));
         _ = Assert.IsType<UnknownOrder>(ProductionOrder.FromFields(99, parameter: 0, groupId: 0));
         _ = Assert.IsType<UnknownProposal>(DiplomaticProposal.FromFields(12, gold: 0, mana: 0));
     }

@@ -40,7 +40,7 @@ TurtleBallista,63
 Basilisk,65
 Elf.Archer,72
 Elf.Cleric,73
-Elven.Scout,74
+Elf.Scout,74
 Elf.Swordsman,75
 Fairy,76
 Nymph,77
@@ -62,14 +62,14 @@ Dwarf.BoarRider,110
 Dwarf.Axeman,111
 Dwarf.Berserker,112
 Giant,113
-Dwarven.Balloon,114
+Dwarf.Balloon,114
 Dwarf.FirstBorn,115
 Dwarf.Mole,116
 Highman.Archer,126
 Highman.Saint,127
 Highman.Paladin,128
 Highman.Swordsman,129
-Spirit.Puppet,130
+SpiritPuppet,130
 Titan,131
 Valkyrie,132
 Astra,133
