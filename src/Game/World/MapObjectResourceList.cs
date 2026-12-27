@@ -27,14 +27,18 @@ public sealed class MapObjectResourceList(CustomNode? owner) : ResourceCollectio
             throw new InvalidOperationException("A map object resource must have its place in a map object catalog before its key is read.");
         }
 
-        string list = ListName;
-        string derivedName = CatalogName.ForMapObject(resource, combat: list == "combat");
-        string name = CatalogMaps.MapObjects.NameOf(slot, list: list) ?? $"{derivedName}.{resource.ResourceId}";
+        string name = CatalogMaps.MapObjects.NameOf(resource.ResourceId, library: ListName)
+            ?? $"{CatalogName.ForMapObject(resource, combat: ListName == "combat")}.{resource.ResourceId}";
         return new(CatalogKey.BaseModId, Name: name);
     }
 
     public MapObjectResource? Find(CatalogKey key)
     {
+        if (key.ModId == CatalogKey.BaseModId && CatalogMaps.MapObjects.FindName(key.Name, library: ListName) is { } row)
+        {
+            return FindResource<MapObjectResource>(row.OriginalIndex);
+        }
+
         for (int slot = 0; slot < Count; slot++)
         {
             if (this[slot] is { } resource && resource.StableKey == key)

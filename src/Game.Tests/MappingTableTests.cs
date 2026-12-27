@@ -118,9 +118,9 @@ public sealed class MappingTableTests
         Assert.Equal("VenemousTrident", CatalogMaps.Items.NameOf(154, library: "SystemLibrary"));
         Assert.Equal("TributeG", CatalogMaps.Text.NameOf(118));
         Assert.Equal("HelpTheMagicManagmentFloater", CatalogMaps.Text.NameOf(506));
-        Assert.Equal("Surface.Hex.Water.1", CatalogMaps.MapObjects.NameOf(38, list: "scenario"));
-        Assert.Equal("Surface.Hex.Water.10", CatalogMaps.MapObjects.NameOfResourceId(601_072, list: "scenario"));
-        Assert.Equal("Combat.Crypt.Wall.2", CatalogMaps.MapObjects.NameOf(429, list: "combat"));
+        Assert.Equal("Surface.Hex.Water.1", CatalogMaps.MapObjects.NameOf(37_864_491, library: "scenario"));
+        Assert.Equal("Surface.Hex.Water.10", CatalogMaps.MapObjects.NameOf(601_072, library: "scenario"));
+        Assert.Equal("Combat.Crypt.Wall.1", CatalogMaps.MapObjects.NameOf(63_300_780, library: "combat"));
         Assert.Equal("DarkElf", CatalogName.Slug("DARK ELF"));
         Assert.Equal("Ai", CatalogName.Slug("AI"));
         Assert.Equal("G", CatalogName.Slug("G"));
@@ -129,8 +129,8 @@ public sealed class MappingTableTests
     [Fact]
     public void MapObjectNamesUseReadableWordsWithoutEditorControlsOrInternalFieldNumbers()
     {
-        Assert.Equal(439, CatalogMaps.MapObjects.Rows.Count(row => row.List == "scenario"));
-        Assert.Equal(581, CatalogMaps.MapObjects.Rows.Count(row => row.List == "combat"));
+        Assert.Equal(439, CatalogMaps.MapObjects.Rows.Count(row => row.Library == "scenario"));
+        Assert.Equal(581, CatalogMaps.MapObjects.Rows.Count(row => row.Library == "combat"));
         foreach (MappingTableRow row in CatalogMaps.MapObjects.Rows)
         {
             Assert.NotEmpty(row.Name);
@@ -156,6 +156,9 @@ public sealed class MappingTableTests
                 Assert.DoesNotMatch(@"\.\d+$", row.Name);
             }
         }
+
+        Assert.DoesNotContain(CatalogMaps.MapObjects.Rows,
+            row => System.Text.RegularExpressions.Regex.IsMatch(row.Name, pattern: @"^(?:Combat\.)?[A-Za-z]+\.\d+$"));
     }
 
     [InstalledFact(
@@ -442,7 +445,7 @@ public sealed class MappingTableTests
     }
 
     [Fact]
-    public void MapObjectKeysUseTheListAndSlotThenTheResourceIdOutsideTheTable()
+    public void MapObjectKeysUseTheListAndResourceIdOutsideTheTable()
     {
         using MapObjectResourceList scenario = new(null) { Holder = EngineFixture.Engine };
         using MapObjectResource published = new(null) { Holder = EngineFixture.Engine };
@@ -469,13 +472,54 @@ public sealed class MappingTableTests
     }
 
     [Fact]
-    public void MapObjectTableRejectsRepeatedSlotsAndResourceIdsWithinOneList()
+    public void MapObjectNamesFollowResourceIdsWhenRowsCloseAndOpenGaps()
     {
-        const string header = "list,name,slot,resourceId\n";
-        _ = Assert.Throws<InvalidDataException>(() => new MappingTable("duplicate-slot.csv",
-            contents: header + "scenario,One,0,1\nscenario,Two,0,2\n"));
+        using MapObjectResourceList scenario = new(null) { Holder = EngineFixture.Engine };
+        using MapObjectResource first = new(scenario) { Holder = EngineFixture.Engine, ResourceId = 0 };
+        using MapObjectResource second = new(scenario) { Holder = EngineFixture.Engine, ResourceId = 8_423_488 };
+        using MapObjectResource third = new(scenario) { Holder = EngineFixture.Engine, ResourceId = 231_135_937 };
+        CatalogKey firstKey = first.StableKey;
+        CatalogKey thirdKey = third.StableKey;
+        Assert.Equal("Surface.Hex.Desert.1", firstKey.Name);
+        Assert.Equal("Surface.Hex.Desert.3", thirdKey.Name);
+
+        _ = scenario.RemoveChild(second);
+        Assert.Equal(firstKey, first.StableKey);
+        Assert.Equal(thirdKey, third.StableKey);
+        Assert.Same(third, scenario.Find(thirdKey));
+
+        using MapObjectResource inserted = new(null) { Holder = EngineFixture.Engine, ResourceId = 999 };
+        RenameStoredName(inserted, value: "Inserted Hex");
+        scenario.InsertChild(1, child: inserted);
+        inserted.SetOwnerWithoutNotify(scenario);
+        Assert.Equal("InsertedHex.999", inserted.StableKey.Name);
+        Assert.Equal(firstKey, first.StableKey);
+        Assert.Equal(thirdKey, third.StableKey);
+    }
+
+    [Fact]
+    public void MapObjectFindResolvesCommittedAndOutsideNames()
+    {
+        using MapObjectResourceList scenario = new(null) { Holder = EngineFixture.Engine };
+        using MapObjectResource published = new(scenario) { Holder = EngineFixture.Engine, ResourceId = 0 };
+        CatalogKey publishedKey = published.StableKey;
+        Assert.Same(published, scenario.Find(publishedKey));
+
+        using MapObjectResource custom = new(scenario) { Holder = EngineFixture.Engine, ResourceId = 123 };
+        RenameStoredName(custom, value: "Custom Hex");
+        CatalogKey customKey = custom.StableKey;
+        Assert.Same(custom, scenario.Find(customKey));
+    }
+
+    [Fact]
+    public void MapObjectTableRejectsRepeatedResourceIdsWithinOneList()
+    {
+        const string header = "list,name,resourceId\n";
         _ = Assert.Throws<InvalidDataException>(() => new MappingTable("duplicate-resource.csv",
-            contents: header + "scenario,One,0,1\nscenario,Two,1,1\n"));
+            contents: header + "scenario,One,1\nscenario,Two,1\n"));
+        MappingTable shared = new("shared-resource.csv",
+            contents: header + "scenario,One,1\ncombat,Combat.One,1\n");
+        Assert.Equal(2, shared.Rows.Count);
     }
 
     [Fact]
@@ -550,11 +594,11 @@ public sealed class MappingTableTests
         for (int slot = 0; slot < expectedCount; slot++)
         {
             MapObjectResource resource = resources[slot];
-            string committedName = CatalogMaps.MapObjects.NameOf(slot, list: list)!;
+            string committedName = CatalogMaps.MapObjects.NameOf(resource.ResourceId, library: list)!;
             CatalogKey key = new(CatalogKey.BaseModId, Name: committedName);
             Assert.Equal(key, resource.StableKey);
             Assert.Same(resource, resources.Find(key));
-            Assert.Equal(committedName, CatalogMaps.MapObjects.NameOfResourceId(resource.ResourceId, list: list));
+            Assert.Equal(committedName, CatalogMaps.MapObjects.NameOf(resource.ResourceId, library: list));
         }
     }
 
