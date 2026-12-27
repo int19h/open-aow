@@ -16,6 +16,8 @@ namespace Aow.Game.UI.Controls;
 // none)
 public partial class ListBox : Control
 {
+    public override bool TakesPress => true;
+
     private readonly DelphiStringList _items;
     private VerticalScrollBar? _verticalScrollBar;
 

@@ -14,6 +14,8 @@ namespace Aow.Game.UI.Grids;
 // surfaces, update step, incremental
 public sealed class Scanner(Component owner) : Control(owner)
 {
+    public override bool TakesPress => true;
+
     private int _halfRowInset;
     private ImageLibrary? _tilesImageLibrary;
     private ImageLibrary? _highlightImageLibrary;

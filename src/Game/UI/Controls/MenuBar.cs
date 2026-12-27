@@ -14,6 +14,8 @@ namespace Aow.Game.UI.Controls;
 // a click on the item last selected then does nothing)
 public sealed partial class MenuBar : Control
 {
+    public override bool TakesPress => true;
+
     private InterfaceImageLibrary? _imageLibraryButton;
     private int _lastSelected;
     private int _imageLibraryIndexUp;

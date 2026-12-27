@@ -17,6 +17,8 @@ namespace Aow.Game.UI.Controls;
 // FPopupMenu, FLit (the mouse is over the button). FChecked is the down state
 public class BaseButton(Component? owner) : Control(owner)
 {
+    public override bool TakesPress => true;
+
     private UIComponentButtonType _buttonType;
     private InterfaceImageLibrary? _imageLibraryButton;
     private InterfaceImageLibrary? _imageLibraryIcon;

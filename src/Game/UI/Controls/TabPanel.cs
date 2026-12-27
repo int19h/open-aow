@@ -13,6 +13,8 @@ namespace Aow.Game.UI.Controls;
 // tab), FILIndexUp, FILIndexDown, FPanels (the TAOWPanel objects of the tabs)
 public sealed partial class TabPanel : Control
 {
+    public override bool TakesPress => true;
+
     private int _selected;
     private InterfaceImageLibrary? _imageLibraryButton;
     private int _imageLibraryIndexUp;

@@ -167,11 +167,10 @@ public sealed partial class Panel : BaseWindow
             {
                 if (!Sized)
                 {
-                    // The position before SetSize, and the size after it. A short window reads these
-                    // when a press falls on a control that the layout did not stack (issue 735).
-                    ShortScreenHits.RememberOrigin(this);
+                    // The place before SetSize, and the size after it. A short window reads them (issue 735).
+                    RememberFirstOrigin();
                     SetSize();
-                    ShortScreenHits.RememberSize(this);
+                    RememberFirstSize();
                 }
 
                 if (!Aligned)
@@ -544,8 +543,7 @@ public sealed partial class Panel : BaseWindow
                 UIComponent child = Children[i]!;
                 // No slot of the child list is empty.
                 child.Handled = false;
-                if ((!Handled || child.Redraw) && child.Visible && child.CaptureInput
-                    && !ShortScreenHits.YieldsToSmallerAction(parent: this, child: child, childIndex: i, x: X, y: Y))
+                if (ReachesChild(child, childIndex: i, X, Y, countToolTip: false))
                 {
                     child.CheckMouseDown(button, shift, X, Y);
                 }
@@ -583,8 +581,7 @@ public sealed partial class Panel : BaseWindow
                 UIComponent child = Children[i]!;
                 // No slot of the child list is empty.
                 child.Handled = false;
-                if ((!Handled || child.Redraw) && child.Visible && child.CaptureInput
-                    && !ShortScreenHits.YieldsToSmallerAction(parent: this, child: child, childIndex: i, x: x, y: y))
+                if (ReachesChild(child, childIndex: i, x, y, countToolTip: false))
                 {
                     child.CheckMouseUp(button, shift, x, y);
                 }
@@ -620,8 +617,7 @@ public sealed partial class Panel : BaseWindow
                 UIComponent child = Children[i]!;
                 // No slot of the child list is empty.
                 child.Handled = false;
-                if ((!Handled || child.Redraw || child.ToolTipCount > 0) && child.Visible && child.CaptureInput
-                    && !ShortScreenHits.YieldsToSmallerAction(parent: this, child: child, childIndex: i, x: x, y: y))
+                if (ReachesChild(child, childIndex: i, x, y, countToolTip: true))
                 {
                     child.CheckMouseMove(shift, x, y);
                 }

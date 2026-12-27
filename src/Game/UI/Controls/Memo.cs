@@ -23,6 +23,7 @@ namespace Aow.Game.UI.Controls;
 // while it is set
 public sealed partial class Memo : Control
 {
+    public override bool TakesPress => true;
 
     private readonly DelphiStringList _items;
 

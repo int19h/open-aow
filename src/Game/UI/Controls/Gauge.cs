@@ -10,6 +10,8 @@ namespace Aow.Game.UI.Controls;
 // _imageLibraryIndexFrame, _imageLibraryIndexTNormal, _imageLibraryIndexTSelected
 public sealed partial class Gauge(Component owner) : Control(owner)
 {
+    public override bool TakesPress => true;
+
     private int _position;
     private InterfaceImageLibrary? _imageLibraryFrame;
     private InterfaceImageLibrary? _imageLibraryTextureNormal;

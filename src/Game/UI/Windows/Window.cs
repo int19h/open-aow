@@ -1,4 +1,5 @@
 // Translated from AoWWindow.pas.
+using System.Diagnostics.CodeAnalysis;
 using Aow.Game.Draw;
 using Aow.Game.Draw.Images;
 using Aow.Game.UI.Controls;
@@ -17,6 +18,20 @@ public partial class Window : GenericWindow
     // AoWWindow.pas:54
     public Window(Component? owner) : base(owner) => UseManagerBorders = true;
 
+    // The height of the first layout, before a short screen clamps the window (issue 735).
+    [SuppressMessage("Style", "IDE0032:Use auto property", Justification = "Construction snapshots record this field, and an auto property changes the recorded name.")]
+    private int _laidOutHeight;
+
+    internal int LaidOutHeight => _laidOutHeight;
+
+    private void RememberLaidOutHeight()
+    {
+        if (_laidOutHeight == 0 && WinHeight > 0)
+        {
+            _laidOutHeight = WinHeight;
+        }
+    }
+
     // AoWWindow.pas:63
     // { SetSize: at least as large as the frame corners, between the minimum and maximum size, and
     //   inside the window manager's screen (and borders); the frame rectangle is set for masked
@@ -24,7 +39,7 @@ public partial class Window : GenericWindow
     public override void SetSize()
     {
         // The height before the screen clamp. A later SetSize keeps the first one.
-        ShortScreenHits.RememberOrigin(this);
+        RememberLaidOutHeight();
         switch (WindowStyle)
         {
             case Style.Normal:
@@ -357,8 +372,7 @@ public partial class Window : GenericWindow
                 UIComponent child = Children[i]!;
                 // No slot of the child list is empty.
                 child.Handled = false;
-                if ((!Handled || child.Redraw) && child.Visible && child.CaptureInput
-                    && !ShortScreenHits.YieldsToSmallerAction(parent: this, child: child, childIndex: i, x: X, y: Y))
+                if (ReachesChild(child, childIndex: i, X, Y, countToolTip: false))
                 {
                     child.CheckMouseDown(button, shift, X, Y);
                 }
@@ -497,8 +511,7 @@ public partial class Window : GenericWindow
                 UIComponent child = Children[i]!;
                 // No slot of the child list is empty.
                 child.Handled = false;
-                if ((!Handled || child.Redraw) && child.Visible && child.CaptureInput
-                    && !ShortScreenHits.YieldsToSmallerAction(parent: this, child: child, childIndex: i, x: x, y: y))
+                if (ReachesChild(child, childIndex: i, x, y, countToolTip: false))
                 {
                     child.CheckMouseUp(button, shift, x, y);
                 }
@@ -712,8 +725,7 @@ public partial class Window : GenericWindow
                 UIComponent child = Children[i]!;
                 // No slot of the child list is empty.
                 child.Handled = false;
-                if ((!Handled || child.Redraw || child.ToolTipCount > 0) && child.Visible && child.CaptureInput
-                    && !ShortScreenHits.YieldsToSmallerAction(parent: this, child: child, childIndex: i, x: x, y: y))
+                if (ReachesChild(child, childIndex: i, x, y, countToolTip: true))
                 {
                     child.CheckMouseMove(shift, x, y);
                 }

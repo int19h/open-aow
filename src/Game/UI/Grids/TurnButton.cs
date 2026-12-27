@@ -11,6 +11,7 @@ namespace Aow.Game.UI.Grids;
 // change event, checked, animation frame
 public sealed partial class TurnButton(Component? owner) : Control(owner)
 {
+    public override bool TakesPress => true;
 
     private ImageLibrary? _imageLibrary;
     private int _animationPhase;

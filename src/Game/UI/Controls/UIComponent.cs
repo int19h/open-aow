@@ -113,6 +113,28 @@ public partial class UIComponent(Rtl.Component? owner) : Rtl.Component(owner)
     private int _winLeft;
     private int _winTop;
 
+    // The rectangle of the first layout, in the owner's coordinates. Null until that layout (issue 735).
+    [SuppressMessage("Style", "IDE0032:Use auto property", Justification = "Construction snapshots record this field, and an auto property changes the recorded name.")]
+    private LayoutRectangle? _firstLayout;
+
+    internal readonly record struct LayoutRectangle(int Left, int Top, int Width, int Height)
+    {
+        internal bool HasSize => Width > 0 && Height > 0;
+    }
+
+    internal LayoutRectangle? FirstLayout => _firstLayout;
+
+    internal void RememberFirstOrigin()
+        => _firstLayout ??= new LayoutRectangle(WinLeft, Top: WinTop, Width: 0, Height: 0);
+
+    internal void RememberFirstSize()
+    {
+        if (_firstLayout is { HasSize: false } layout && WinWidth > 0 && WinHeight > 0)
+        {
+            _firstLayout = layout with { Width = WinWidth, Height = WinHeight };
+        }
+    }
+
     // The layout sets it. A control that writes no text has none.
     [Published]
     [AllowNull]
@@ -334,11 +356,10 @@ public partial class UIComponent(Rtl.Component? owner) : Rtl.Component(owner)
                 {
                     if (!Sized)
                     {
-                        // The position before SetSize, and the size after it. A short window reads these
-                        // when a press falls on a control that the layout did not stack (issue 735).
-                        ShortScreenHits.RememberOrigin(this);
+                        // The place before SetSize, and the size after it. A short window reads them (issue 735).
+                        RememberFirstOrigin();
                         SetSize();
-                        ShortScreenHits.RememberSize(this);
+                        RememberFirstSize();
                     }
                 }
                 catch (Exception error)
@@ -1112,6 +1133,16 @@ public partial class UIComponent(Rtl.Component? owner) : Rtl.Component(owner)
     public Alignment Alignment { get; } = new();
     public bool Masked { get; set; }
     public bool CaptureInput { get; set; }
+
+    // True for a control a person presses. A short window can give it a point a cover also holds (issue 735).
+    public virtual bool TakesPress => false;
+
+    // Mouse down, mouse up and mouse move share this test. The child list order is the walk order.
+    protected bool ReachesChild(UIComponent child, int childIndex, int x, int y, bool countToolTip)
+        => (!Handled || child.Redraw || (countToolTip && child.ToolTipCount > 0))
+            && child.Visible
+            && child.CaptureInput
+            && !ShortScreenHits.YieldsToSmallerAction(parent: this, child: child, childIndex: childIndex, x: x, y: y);
 
     [Published]
     [DefaultValue(true)]

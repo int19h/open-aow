@@ -3,6 +3,7 @@ using Aow.Game.UI.Controls;
 using Aow.Game.UI.Dialogs;
 using Aow.Game.UI.Grids;
 using Aow.Game.UI.Windows;
+using Aow.Game.World.Map;
 using Aow.Platform;
 using Xunit.Abstractions;
 
@@ -99,6 +100,135 @@ public sealed partial class PressHitTests(ITestOutputHelper output)
         Assert.True(
             spell is not null && spell.EndsWith("got SpellBook/Dlg/Cancel", comparisonType: StringComparison.Ordinal),
             userMessage: spell ?? "spell page probe missing");
+    }
+
+    // Issue 735. The replay close is covered at 393. The press goes down on it and up on it, and the window hides.
+    [InstalledFact]
+    public void APressAndReleaseOfReplayCloseHidesTheWindow()
+    {
+        TitleSceneSizeTests.Boot(
+            fullscreen: false,
+            allowSwitches: false,
+            displayWidth: 640,
+            displayHeight: 480,
+            desktopWidth: 1_920,
+            desktopHeight: 1_080,
+            windowWidth: 1_280,
+            windowHeight: 1_024,
+            body: (form, _) =>
+            {
+                Window window = form.UI.FastBattleWindow.MainWindow;
+                LayOut(form, window, size: Phone);
+                UIComponent close = Required(window, name: "CloseBut");
+                Assert.True(window.Visible);
+                (int x, int y) = Center(close);
+                PressAndRelease(window, x, y);
+                Assert.False(window.Visible);
+            });
+    }
+
+    // Issue 735. The spell ribbon is covered at 393. The press goes down on it and up on it, and the book hides.
+    [InstalledFact]
+    public void APressAndReleaseOfTheSpellRibbonHidesTheBook()
+    {
+        TitleSceneSizeTests.Boot(
+            fullscreen: false,
+            allowSwitches: false,
+            displayWidth: 640,
+            displayHeight: 480,
+            desktopWidth: 1_920,
+            desktopHeight: 1_080,
+            windowWidth: 1_280,
+            windowHeight: 1_024,
+            body: (form, _) =>
+            {
+                SpellBook book = form.UI.SpellBook;
+                book.SetPageKind(1);
+                BookWindow window = book.Book;
+                LayOut(form, window, size: Phone);
+                UIComponent cancel = Required(window, name: "Cancel");
+                // CancelClick reads the world map. The title has none. A map with no battle lets the click hide the book.
+                form.UI.Engine.StrategicMap = new StrategicMap(null, holder: form.UI.Engine);
+                Assert.True(window.Visible);
+                (int x, int y) = Center(cancel);
+                PressAndRelease(window, x, y);
+                Assert.False(window.Visible);
+            });
+    }
+
+    // Issue 735. The screen is tall again and the window has its first height. The controls stay where
+    // the short layout put them, so the overlap remains, and the walk is the original one.
+    [InstalledFact]
+    public void AWindowAtItsLaidOutHeightUsesTheOriginalWalk()
+    {
+        TitleSceneSizeTests.Boot(
+            fullscreen: false,
+            allowSwitches: false,
+            displayWidth: 640,
+            displayHeight: 480,
+            desktopWidth: 1_920,
+            desktopHeight: 1_080,
+            windowWidth: 1_280,
+            windowHeight: 1_024,
+            body: (form, _) =>
+            {
+                Window window = form.UI.FastBattleWindow.MainWindow;
+                LayOut(form, window, size: (1_280, 1_024));
+                UIComponent portrait = Required(window, name: "Party4Bg");
+                (int fullX, int fullY) = Center(portrait);
+                Assert.Equal(expected: "Party4Bg", actual: Press(window, x: fullX, y: fullY)?.Name);
+
+                LayOut(form, window, size: Phone);
+                (int x, int y) = Center(portrait);
+                Assert.True(window.LaidOutHeight > window.WinHeight);
+                Assert.Equal(expected: "CloseBut", actual: Press(window, x, y)?.Name);
+
+                form.UI.General.Manager.WinWidth = 1_280;
+                form.UI.General.Manager.WinHeight = 1_024;
+                window.SetWinHeightWithoutInvalidate(window.LaidOutHeight);
+                Assert.Equal(expected: "Party4Bg", actual: Press(window, x, y)?.Name);
+            });
+    }
+
+    private static void LayOut(MainForm form, BaseWindow window, (int Width, int Height) size)
+    {
+        WindowManager manager = form.UI.General.Manager;
+        manager.WinWidth = size.Width;
+        manager.WinHeight = size.Height;
+        window.SetVisibleWithoutUpdate(true);
+        window.Aligned = false;
+        window.Sized = false;
+        window.Setup();
+    }
+
+    private static UIComponent Required(BaseWindow window, string name)
+    {
+        foreach (UIComponent control in Walk(window))
+        {
+            if (control.Name == name)
+            {
+                return control;
+            }
+        }
+
+        throw new InvalidOperationException(name);
+    }
+
+    private static (int X, int Y) Center(UIComponent control)
+        => (control.AbsoluteLeft + (control.WinWidth / 2), control.AbsoluteTop + (control.WinHeight / 2));
+
+    private static void PressAndRelease(BaseWindow window, int x, int y)
+    {
+        ClearMarks(window);
+        window.CheckMouseDown(MouseButton.Left, shift: ShiftStates.None, X: x, Y: y);
+        window.CheckMouseUp(MouseButton.Left, shift: ShiftStates.None, x: x, y: y);
+    }
+
+    private static UIComponent? Press(BaseWindow window, int x, int y)
+    {
+        ClearMarks(window);
+        window.CheckMouseDown(MouseButton.Left, shift: ShiftStates.None, X: x, Y: y);
+        return DeepestHandled(window);
     }
 
     private readonly record struct RestoredBox(int Left, int Top, int Width, int Height, bool Visible);

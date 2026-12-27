@@ -20,6 +20,7 @@ namespace Aow.Game.UI.Controls;
 // counted from FFirstChar). FRedraw is the input focus
 public sealed partial class Edit(Component? owner) : Control(owner)
 {
+    public override bool TakesPress => true;
 
     private bool _cursorShown = true;
     private int _blinkCount;

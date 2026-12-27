@@ -19,6 +19,7 @@ namespace Aow.Game.UI.Controls;
 // _imageLibraryIndexDecrementDown, _imageLibraryIndexBack, _thumbImageIndex
 public partial class ScrollBar(Rtl.Component owner) : Control(owner)
 {
+    public override bool TakesPress => true;
 
     private InterfaceImageLibrary? _imageLibraryImageIncrement;
     private InterfaceImageLibrary? _imageLibraryImageDecrement;

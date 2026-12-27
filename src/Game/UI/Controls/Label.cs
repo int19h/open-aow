@@ -12,6 +12,8 @@ namespace Aow.Game.UI.Controls;
 // no fields of its own
 public sealed partial class Label(Component owner) : Control(owner)
 {
+    // A label raises the press for a point inside it, so a short window treats it as one (issue 735).
+    public override bool TakesPress => true;
 
     // AoWLabel.pas:38
     public override void Validate()

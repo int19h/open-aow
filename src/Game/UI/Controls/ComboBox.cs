@@ -19,6 +19,7 @@ namespace Aow.Game.UI.Controls;
 // OnDrawItem runs)
 public sealed partial class ComboBox : Control
 {
+    public override bool TakesPress => true;
 
     private bool _open;
     private readonly DelphiStringList _items;
