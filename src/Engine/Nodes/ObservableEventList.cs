@@ -6,13 +6,6 @@ namespace Aow.Engine.Nodes;
 public class ObservableEventList(CustomNode? owner) : ObservableNode(owner)
 {
 
-    // Engine.pas:8131
-    public override void Dispose()
-    {
-        Changed = null;
-        base.Dispose();
-    }
-
     // Engine.pas:8137
     protected override void OnChange()
     {

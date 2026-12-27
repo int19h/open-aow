@@ -35,13 +35,6 @@ public sealed class EmailGameControl : EngineObject
 
     private readonly EmailGameList _games;
 
-    // Diplomacy.pas:2495
-    public override void Dispose()
-    {
-        _games.Dispose();
-        base.Dispose();
-    }
-
     // Diplomacy.pas:2498
     public int CreateUniqueLocalId()
     {

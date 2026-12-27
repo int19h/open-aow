@@ -20,13 +20,6 @@ public sealed class PbemPlayerSettings : EngineObject
 
     public EmailGame EmailGame { get; }
 
-    // Player.PAS:243
-    public override void Dispose()
-    {
-        EmailGame.Dispose();
-        base.Dispose();
-    }
-
     // Player.PAS:249
     public override void PersistFields(IPersister persister)
     {

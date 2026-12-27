@@ -13,7 +13,6 @@ public sealed partial class SpellBook : ILayoutModule
     {
         session.Begin(this);
         Name = "SpellBook";
-        _hasLayout = true;
         LeftHeaderLabel = new Label(this);
         session.BeginRead(LeftHeaderLabel);
         LeftHeaderLabel.Name = "LeftHeader";

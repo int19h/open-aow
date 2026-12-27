@@ -21,13 +21,6 @@ public sealed class StructureControl : EngineObject
 
     public int CityCount { get; private set; }
 
-    // Structur.PAS:3227
-    public override void Dispose()
-    {
-        _structures.Dispose();
-        base.Dispose();
-    }
-
     // Structur.PAS:3245
     public override void PersistFields(IPersister persister)
     {

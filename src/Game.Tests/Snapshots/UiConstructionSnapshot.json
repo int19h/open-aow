@@ -9122,7 +9122,6 @@
             "ArmyEventDialog.UnitPanel": null,
             "ArmyEventDialog._close": null,
             "ArmyEventDialog._frame": 0,
-            "ArmyEventDialog._hasLayout": false,
             "ArmyEventDialog._units": null,
             "Component.ComponentState": 0,
             "Component.IsDisposed": false,
@@ -10470,7 +10469,6 @@
             },
             "General.UnitVisible": false,
             "General.WindowsHidden": false,
-            "General._hasLayout": false,
             "General._wasGoneWhenSelected": false,
             "UIModule.UI": "Aow.Game.UI.Dialogs.UIContext"
           }
@@ -12023,7 +12021,6 @@
             "RelationWindow._event": null,
             "RelationWindow._glowIncreasing": false,
             "RelationWindow._glowIntensity": 0,
-            "RelationWindow._hasLayout": false,
             "UIModule.UI": "Aow.Game.UI.Dialogs.UIContext"
           }
         }
@@ -12084,7 +12081,6 @@
             "ResultsWindow.StrengthCheckBox": null,
             "ResultsWindow.StructuresCheckBox": null,
             "ResultsWindow.TurnLabel": null,
-            "ResultsWindow._hasLayout": false,
             "ResultsWindow._maxArmies": 0,
             "ResultsWindow._maxGold": 0,
             "ResultsWindow._maxHeroes": 0,
@@ -12599,7 +12595,6 @@
             "SpellBook._activation": null,
             "SpellBook._done": null,
             "SpellBook._event": null,
-            "SpellBook._hasLayout": false,
             "SpellBook._playerPages": null,
             "SpellBook._researchedSpell": 0,
             "SpellBook._spellType": 0,
@@ -12795,7 +12790,6 @@
             "TitleScene._creditsFont": null,
             "TitleScene._font": null,
             "TitleScene._frame": 0,
-            "TitleScene._hasLayout": false,
             "TitleScene._hoverButton": 0,
             "TitleScene._introFrame": 0,
             "TitleScene._mouseX": 0,

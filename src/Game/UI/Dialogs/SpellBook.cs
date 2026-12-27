@@ -917,9 +917,6 @@ public sealed partial class SpellBook(UIContext ui) : UIModule(ui)
         _playerPages = new PlayerSpellPages();
     }
 
-    // AoWSpellBook.pas:206
-    public void SpellBookDestroy() => _activation = null;
-
     // AoWSpellBook.pas:214
     public void CancelClick()
     {

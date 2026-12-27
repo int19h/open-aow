@@ -26,7 +26,12 @@ public sealed class VisibilityList(CustomNode? owner) : ControlStyleInverseSorte
     void IOwnedSink<GameMap>.SetOwner(GameMap owner) => SetOwner(owner);
 
     // HSEngine.pas:3871
-    public override void QuickClear() => StoredCount = 0;
+    // The array keeps its size, because every scene fills the list again.
+    public override void QuickClear()
+    {
+        Array.Clear(Items, index: 0, length: StoredCount);
+        StoredCount = 0;
+    }
 
     // HSEngine.pas:3876
     public override int RemoveChild(EngineObject? child)

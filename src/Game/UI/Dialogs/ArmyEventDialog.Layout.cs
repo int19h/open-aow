@@ -13,7 +13,6 @@ public sealed partial class ArmyEventDialog : ILayoutModule
     {
         session.Begin(this);
         Name = "ArmyEventDlg";
-        _hasLayout = true;
         ArmyEventWindow = new Window(this);
         session.BeginRead(ArmyEventWindow);
         ArmyEventWindow.Name = "ArmyEventWin";

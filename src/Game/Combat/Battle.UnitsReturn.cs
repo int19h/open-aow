@@ -266,7 +266,7 @@ public partial class Battle
             removal.Step("remove an empty army", step: () =>
             {
                 MapField? field = FindField(location);
-                // The list can name a sprite more than once. A disposed one has no army.
+                // The end of a sprite changes the list, so the loop reads a copy. A disposed sprite has no army.
                 foreach (ArmyHexSprite armyHexSprite in field?.HexSpriteList.OfType<ArmyHexSprite>().ToList() ?? [])
                 {
                     if (armyHexSprite.ArmyOrNull is { Units.Count: 0 } && armyHexSprite.Owner == field)

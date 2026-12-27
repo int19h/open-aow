@@ -456,7 +456,8 @@
               "DelphiList\u00601._items": "$ref:$.CombatUnitSelectionControl._combatMoveSettings.MoveControlSettings.SubMoves.OwningNode._children.DelphiList\u00601._items"
             }
           },
-          "MoveSelector.Status": 0
+          "MoveSelector.Status": 0,
+          "MoveSelector._leavingMove": null
         }
       }
     }

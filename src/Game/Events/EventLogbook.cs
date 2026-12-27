@@ -20,13 +20,6 @@ public sealed class EventLogbook : EngineObject
 
     private int _nextId;
 
-    // EventLog.pas:529
-    public override void Dispose()
-    {
-        _events.Dispose();
-        base.Dispose();
-    }
-
     // EventLog.pas:547
     public override void PersistFields(IPersister persister)
     {

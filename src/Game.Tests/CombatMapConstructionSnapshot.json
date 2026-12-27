@@ -936,7 +936,8 @@
             "DelphiList\u00601._items": "$ref:$.CombatMap.UnitSelection.CombatUnitSelectionControl._combatMoveSettings.MoveControlSettings.SubMoves.OwningNode._children.DelphiList\u00601._items"
           }
         },
-        "MoveSelector.Status": 0
+        "MoveSelector.Status": 0,
+        "MoveSelector._leavingMove": null
       },
       "CombatMap.Walls": [],
       "CombatMap._playerChanged": null,
@@ -2061,7 +2062,8 @@
             "DelphiList\u00601._items": "$ref:$.CombatMap.UnitSelection.CombatUnitSelectionControl._combatMoveSettings.MoveControlSettings.SubMoves.OwningNode._children.DelphiList\u00601._items"
           }
         },
-        "MoveSelector.Status": 0
+        "MoveSelector.Status": 0,
+        "MoveSelector._leavingMove": null
       },
       "CombatMap.Walls": [],
       "CombatMap._playerChanged": null,
@@ -3186,7 +3188,8 @@
             "DelphiList\u00601._items": "$ref:$.CombatMap.UnitSelection.CombatUnitSelectionControl._combatMoveSettings.MoveControlSettings.SubMoves.OwningNode._children.DelphiList\u00601._items"
           }
         },
-        "MoveSelector.Status": 0
+        "MoveSelector.Status": 0,
+        "MoveSelector._leavingMove": null
       },
       "CombatMap.Walls": [],
       "CombatMap._playerChanged": null,
@@ -4311,7 +4314,8 @@
             "DelphiList\u00601._items": "$ref:$.CombatMap.UnitSelection.CombatUnitSelectionControl._combatMoveSettings.MoveControlSettings.SubMoves.OwningNode._children.DelphiList\u00601._items"
           }
         },
-        "MoveSelector.Status": 0
+        "MoveSelector.Status": 0,
+        "MoveSelector._leavingMove": null
       },
       "CombatMap.Walls": [],
       "CombatMap._playerChanged": null,
@@ -5438,7 +5442,8 @@
             "DelphiList\u00601._items": "$ref:$.CombatMap.UnitSelection.CombatUnitSelectionControl._combatMoveSettings.MoveControlSettings.SubMoves.OwningNode._children.DelphiList\u00601._items"
           }
         },
-        "MoveSelector.Status": 0
+        "MoveSelector.Status": 0,
+        "MoveSelector._leavingMove": null
       },
       "CombatMap.Walls": [],
       "CombatMap._playerChanged": null,
@@ -6565,7 +6570,8 @@
             "DelphiList\u00601._items": "$ref:$.CombatMap.UnitSelection.CombatUnitSelectionControl._combatMoveSettings.MoveControlSettings.SubMoves.OwningNode._children.DelphiList\u00601._items"
           }
         },
-        "MoveSelector.Status": 0
+        "MoveSelector.Status": 0,
+        "MoveSelector._leavingMove": null
       },
       "CombatMap.Walls": [],
       "CombatMap._playerChanged": null,
@@ -7692,7 +7698,8 @@
             "DelphiList\u00601._items": "$ref:$.CombatMap.UnitSelection.CombatUnitSelectionControl._combatMoveSettings.MoveControlSettings.SubMoves.OwningNode._children.DelphiList\u00601._items"
           }
         },
-        "MoveSelector.Status": 0
+        "MoveSelector.Status": 0,
+        "MoveSelector._leavingMove": null
       },
       "CombatMap.Walls": [],
       "CombatMap._playerChanged": null,
@@ -8819,7 +8826,8 @@
             "DelphiList\u00601._items": "$ref:$.CombatMap.UnitSelection.CombatUnitSelectionControl._combatMoveSettings.MoveControlSettings.SubMoves.OwningNode._children.DelphiList\u00601._items"
           }
         },
-        "MoveSelector.Status": 0
+        "MoveSelector.Status": 0,
+        "MoveSelector._leavingMove": null
       },
       "CombatMap.Walls": [],
       "CombatMap._playerChanged": null,

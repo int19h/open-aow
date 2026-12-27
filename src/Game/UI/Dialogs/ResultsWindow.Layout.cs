@@ -13,7 +13,6 @@ public sealed partial class ResultsWindow : ILayoutModule
     {
         session.Begin(this);
         Name = "ResultsWin";
-        _hasLayout = true;
         CheckBox player1CheckBox = new(this);
         Player1CheckBox = player1CheckBox;
         session.BeginRead(Player1CheckBox);

@@ -103,7 +103,6 @@ M:Aow.Game.Units.Unit.NewDay
 M:Aow.Game.Units.Unit.SetExperience(System.Int32)
 M:Aow.Game.Units.Unit.SetUnitResource(Aow.Game.Units.UnitResource)
 M:Aow.Game.Units.UnitResource.#ctor(Aow.Engine.Nodes.CustomNode)
-M:Aow.Game.Units.UnitResource.Dispose
 M:Aow.Game.Units.UnitTypeConversions.<G>$6B5F6652558ACAC4DE36017D44833FC7.ToFlag~Aow.Game.Units.UnitTypes
 M:Aow.Game.World.Map.OverlayCellConversions.<G>$402DE8865E11A561AF3EB29AF9ED9B77.FromOriginal(System.Int32)~Aow.Game.World.Map.FootprintCell{Aow.Game.World.Map.OverlayType}
 M:Aow.Game.World.Map.OverlayTypeConversions.<G>$D88A1712CA5ADB6947CE40915561F3FC.FromOriginal(System.Int32)~System.Nullable{Aow.Game.World.Map.OverlayType}

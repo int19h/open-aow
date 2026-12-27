@@ -1,6 +1,6 @@
 namespace Aow.Rtl;
 
-// The TList algorithms of DelphiList<T>: the spare slot, the pointer index and the Delphi quicksort.
+// The TList algorithms of DelphiList<T>: the pointer index, the growth and the Delphi quicksort.
 internal static class DelphiListCore
 {
     private interface ICompare<T>
@@ -68,6 +68,10 @@ internal static class DelphiListCore
         {
             Array.Clear(items, index: count, length: newCount - count);
         }
+        else
+        {
+            Array.Clear(items, index: newCount, length: count - newCount);
+        }
 
         count = newCount;
     }
@@ -89,12 +93,14 @@ internal static class DelphiListCore
         count++;
     }
 
-    // CLASSES.PAS TList.Delete leaves the spare slot at List[Count].
+    // CLASSES.PAS TList.Delete leaves the removed item in the slot at List[Count]. The port clears that
+    // slot, as List<T> does, so a list does not hold an object that left it.
     internal static void Delete<T>(T[] items, ref int count, int index)
     {
         Check(index, count);
         count--;
         Array.Copy(items, sourceIndex: index + 1, destinationArray: items, destinationIndex: index, length: count - index);
+        Array.Clear(items, index: count, length: 1);
     }
 
     internal static bool Same(object? left, object? right)

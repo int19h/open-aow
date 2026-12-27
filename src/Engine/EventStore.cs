@@ -8,7 +8,7 @@ namespace Aow.Engine;
 // walk matters: GameMap.FrameStarted and MapDestroying, HexSpriteMapMouse.ButtonPressed,
 // HexSpriteSelection.Deselected and StrategicMap.UnitChanged. Every other list is a field-like
 // event. Add appends. Remove deletes the first match from index 0 by target and method, and
-// leaves the vacated tail slot. Raise reads the upper bound once, then walks that range downward
+// empties the vacated tail slot. Raise reads the upper bound once, then walks that range downward
 // on the live array. A handler that deletes a lower index shifts itself into the next step and
 // runs again. A handler appended during the raise sits past the captured bound. A null entry is
 // skipped. Clear drops the array, so a later index fails the way a nil list did in the original.
@@ -74,7 +74,8 @@ internal sealed class EventStore
         return -1;
     }
 
-    // Engine.pas:4887. The tail slot keeps the delegate that used to sit at the old end.
+    // Engine.pas:4887. The original keeps the last delegate in the tail slot. The port empties it, so a
+    // raise does not call a handler that another handler removed.
     private void Delete(int index)
     {
         Count -= 1;
@@ -83,6 +84,8 @@ internal sealed class EventStore
             // The deleted item was in the array.
             Array.Copy(_items!, sourceIndex: index + 1, destinationArray: _items!, destinationIndex: index, length: Count - index);
         }
+
+        _items![Count] = null;
     }
 
     // Engine.pas:4937. Growth replaces the array. Raise reads the field again each step.
@@ -155,7 +158,8 @@ internal sealed class EventStore<TEventArgs>
         return -1;
     }
 
-    // Engine.pas:4887. The tail slot keeps the delegate that used to sit at the old end.
+    // Engine.pas:4887. The original keeps the last delegate in the tail slot. The port empties it, so a
+    // raise does not call a handler that another handler removed.
     private void Delete(int index)
     {
         Count -= 1;
@@ -164,6 +168,8 @@ internal sealed class EventStore<TEventArgs>
             // The deleted item was in the array.
             Array.Copy(_items!, sourceIndex: index + 1, destinationArray: _items!, destinationIndex: index, length: Count - index);
         }
+
+        _items![Count] = null;
     }
 
     // Engine.pas:4937. Growth replaces the array. Raise reads the field again each step.

@@ -27,13 +27,6 @@ public sealed class UnitControl(CustomNode? owner) : EngineObject(owner)
     public Dictionary<int, Troop> UnitTable { get; internal set; } = [];
     public List<Troop> Units { get; } = [];
 
-    // Unit.PAS:8
-    public override void Dispose()
-    {
-        Units.Clear();
-        base.Dispose();
-    }
-
     // Unit.PAS:14
     public override void PersistFields(IPersister persister)
     {

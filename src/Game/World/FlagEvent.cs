@@ -13,13 +13,19 @@ public class FlagEvent(CustomNode? owner) : MapObject(owner), IFieldViewer, ITur
 {
     public FlagEventTriggerMode TriggerMode { get; private set; }
 
-    private int _triggerPlayers;
+    private readonly SortedSet<PlayerId> _triggerPlayers = [];
 
-    // FlagEvents.pas:98
+    // FlagEvents.pas:98. The file stores bit (player - 1). The set is the value in memory.
     public override void PersistFields(IPersister persister)
     {
         base.PersistFields(persister);
-        _triggerPlayers = persister.Int32("TriggerPlayers", value: _triggerPlayers);
+        int mask = PlayerSets.Mask(_triggerPlayers, bitCount: 32);
+        mask = persister.Int32("TriggerPlayers", value: mask);
+        if (persister.Loading)
+        {
+            PlayerSets.Fill(_triggerPlayers, mask, bitCount: 32);
+        }
+
         TriggerMode = persister.Enum("TriggerMode", value: TriggerMode);
     }
 
@@ -58,17 +64,12 @@ public class FlagEvent(CustomNode? owner) : MapObject(owner), IFieldViewer, ITur
     // FlagEvents.pas:129
     public virtual bool Trigger(PlayerId? player) => true;
 
-    // FlagEvents.pas:115
-    public bool GetTriggerPlayer(PlayerId? player) => PlayerIdExtensions.ToOriginal(player) > 0 && (_triggerPlayers & (1 << (PlayerIdExtensions.ToOriginal(player) - 1))) != 0;
+    // FlagEvents.pas:115. A player at or below 0 owns no bit, so the answer is false.
+    public bool GetTriggerPlayer(PlayerId? player) => PlayerSets.Contains(_triggerPlayers, player);
 
     // FlagEvents.pas:120
     public void SetTriggerPlayer(PlayerId? player, bool isTriggerPlayer)
-    {
-        if (PlayerIdExtensions.ToOriginal(player) > 0)
-        {
-            _triggerPlayers = !isTriggerPlayer ? _triggerPlayers & ~(1 << (PlayerIdExtensions.ToOriginal(player) - 1)) : _triggerPlayers | (1 << (PlayerIdExtensions.ToOriginal(player) - 1));
-        }
-    }
+        => PlayerSets.Store(_triggerPlayers, player, included: isTriggerPlayer, bitCount: 32);
 
     // FlagEvents.pas:134
     public void UpdateInstantTrigger()

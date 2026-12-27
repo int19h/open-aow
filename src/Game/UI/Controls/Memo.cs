@@ -67,17 +67,6 @@ public sealed partial class Memo : Control
         Editable = true;
     }
 
-    // AoWMemo.pas:138
-    public override void Dispose()
-    {
-        for (int i = 0, last = ColorList.Count - 1; i <= last; i++)
-        {
-        }
-
-        ColorList.Clear();
-        base.Dispose();
-    }
-
     // AoWMemo.pas:150
     public override void Validate()
     {

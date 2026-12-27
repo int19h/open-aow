@@ -949,10 +949,22 @@ public sealed partial class PersistEquivalenceTests
             Check("Army", full);
             ArmyView view = new(null) { Holder = EngineFixture.Engine };
             Check("ArmyView", view);
-            ArmyView widths = new(null) { Holder = EngineFixture.Engine, ConcealedForPlayers = ushort.MaxValue };
+            ArmyView widths = new(null) { Holder = EngineFixture.Engine };
+            for (int seat = 1; seat <= 16; seat++)
+            {
+                _ = widths.ConcealedForPlayers.Add(PlayerId.FromInt32(seat));
+            }
+
             for (int i = 0; i < 8; i++)
             {
-                widths.UnitConcealment[i] = (ushort)(i == 0 ? 0 : ushort.MaxValue);
+                if (i != 0)
+                {
+                    for (int seat = 1; seat <= 16; seat++)
+                    {
+                        _ = widths.UnitConcealment[i].Add(PlayerId.FromInt32(seat));
+                    }
+                }
+
                 widths.MoraleValues[i] = i % 2 == 0 ? int.MinValue : int.MaxValue;
             }
             Check("ArmyView", widths);

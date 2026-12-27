@@ -315,7 +315,6 @@ public sealed class Player : EngineObject, IOwned<PlayerCollection>, IOwnedSink<
             {
                 LogbookChanged = null;
                 EventLogbook.Dispose();
-                LogbookChanged = null;
             }
             catch (Exception error)
             {

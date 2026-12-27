@@ -79,13 +79,6 @@ public class Spell(SpellId spellId, CustomNode? owner) : EngineObject(owner), IS
     /// <summary>Tactical battle target classes reached when this spell triggers an area strike.</summary>
     public virtual StrikeTargets StrikeReach => StrikeTargets.None;
 
-    // Spells.PAS:20
-    public override void Dispose()
-    {
-        CastSounds.Dispose();
-        base.Dispose();
-    }
-
     // Spells.PAS:31
     public override void PersistFields(IPersister persister)
     {

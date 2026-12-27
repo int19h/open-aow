@@ -12,7 +12,6 @@ public sealed partial class General : ILayoutModule
     {
         session.Begin(this);
         Name = "General";
-        _hasLayout = true;
         Manager = new WindowManager(this);
         session.BeginRead(Manager);
         Manager.Name = "Manager";

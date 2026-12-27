@@ -174,13 +174,6 @@ public partial class UIComponent(Rtl.Component? owner) : Rtl.Component(owner)
             // No slot of the child list is empty.
             Children[0]!.SetOwner(null);
         }
-        for (int i = 0, last = DrawList.Count - 1; i <= last; i++)
-        {
-        }
-
-        for (int i = 0, last = BlitList.Count - 1; i <= last; i++)
-        {
-        }
 
         BlitList.Clear();
         DrawList.Clear();

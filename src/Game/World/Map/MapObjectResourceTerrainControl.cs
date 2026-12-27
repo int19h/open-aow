@@ -1,5 +1,4 @@
 // Translated from HSEngine.pas.
-using System.Diagnostics.CodeAnalysis;
 using Aow.Engine.Nodes;
 
 using Aow.Rtl;
@@ -26,19 +25,11 @@ public class MapObjectResourceTerrainControl(CustomNode? owner) : EngineObject(o
         }
     }
 
-    // HSEngine.pas:4497
-    public override void Dispose()
-    {
-        Clear();
-        Resources = null;
-        base.Dispose();
-    }
-
     // HSEngine.pas:4505
     public override ControlStyles GetControlStyle() => EngineServices.Shared;
 
     // HSEngine.pas:4510
-    public override void Clear() => ResourcesOrNull?.Clear();
+    public override void Clear() => Resources.Clear();
 
     // HSEngine.pas:4531
     public virtual void AttachToEngineAfterChildren(GameEngine engine)
@@ -205,11 +196,8 @@ public class MapObjectResourceTerrainControl(CustomNode? owner) : EngineObject(o
     public GameEngine? HexSpriteEngine { get; private set; }
     public int Tries { get; } = 5;
 
-    // One list for each terrain type. A disposed control has none, and Clear, which a second Dispose
-    // reaches again, asks ResourcesOrNull.
-    [AllowNull]
-    public List<DelphiList<MapObjectResource>> Resources { get; private set; } = [];
-    public List<DelphiList<MapObjectResource>>? ResourcesOrNull => Resources;
+    // One list for each terrain type.
+    public List<DelphiList<MapObjectResource>> Resources { get; } = [];
     public Type MapObjectClass { get; init; } = typeof(MapObject);
 
 }
