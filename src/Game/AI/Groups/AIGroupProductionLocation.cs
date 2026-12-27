@@ -20,10 +20,10 @@ public sealed class AIGroupProductionLocation(CustomNode? owner) : EngineObject(
     void IOwnedSink<AIGroupProductionLocationList>.SetOwner(AIGroupProductionLocationList owner) => SetOwner(owner);
 
     // The finder sets it when it makes the location.
-    public ProductionControl ProductionControl { get; set; } = null!;
-    public MapCoordinate Location { get; set; }
-    public int MovePoints { get; set; }
-    public int TransporterId { get; set; }
+    public ProductionControl ProductionControl { get; init; } = null!;
+    public MapCoordinate Location { get; init; }
+    public int MovePoints { get; init; }
+    public int TransporterId { get; init; }
     public int PathStrength { get; set; }
 
     // AIGroup.pas:903. The original always answers true. A place that was razed or taken since the finder listed it

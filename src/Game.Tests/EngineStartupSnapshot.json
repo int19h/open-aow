@@ -1064,9 +1064,6 @@
       "Engine.GamePack.PadControl.PadResources": {
         "Type": "System.Collections.Generic.List`1[[Aow.Game.World.MapObjectResource, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
       },
-      "Engine.GamePack.PadControl.TerrainTypes": {
-        "Type": "Aow.Engine.Collections.BitList"
-      },
       "Engine.GamePack.PluginControl": {
         "Type": "Aow.Engine.PluginControl"
       },
@@ -76769,9 +76766,6 @@
       },
       "Engine.GamePack.PadControl.PadResources": {
         "Type": "System.Collections.Generic.List`1[[Aow.Game.World.MapObjectResource, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
-      },
-      "Engine.GamePack.PadControl.TerrainTypes": {
-        "Type": "Aow.Engine.Collections.BitList"
       },
       "Engine.GamePack.PluginControl": {
         "Type": "Aow.Engine.PluginControl"

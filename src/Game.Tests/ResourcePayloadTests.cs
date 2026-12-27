@@ -139,53 +139,41 @@ public sealed class ResourcePayloadTests
         }
     }
 
-    // A load sets the capacity in whole 32-bit words and extends the count to it, as Delphi's
-    // TBitList.SetCapacity does through Put, so a stored list loads whole only at a count of a
-    // multiple of 32. TBitList.SaveToStream (Engine.pas:4791) writes the default byte, the count and
-    // the bytes of the bits: a list of count 13 saves 2 bytes of bits. The stream methods went with
-    // the last ReadWrite that called them (issue 185 PE-3-i), so the images are spelled out. The
-    // direct LoadImage call omits the flag, so the count still rises to the capacity. Count 32
-    // with the default byte 2 loads the stored image through both backends.
+    // A save writes default byte 0, the count and the bit bytes. A list of count 13 saves 2 bytes
+    // of bits (Engine.pas:4791). The three lists store 0 in every original file and every converted
+    // save, so the live list has no default field. A stored default other than 0 is read as false,
+    // and a save writes 0. Count 32 with default byte 2 loads the stored bits through both backends.
+    // An absent member leaves the list.
     [Fact]
     public void ABitListLoadsTheImageTheStreamLoads()
     {
-        BitList counted = new() { Count = 13 };
-        counted[0] = true;
-        counted[2] = true;
-        counted[12] = true;
+        List<bool> counted = [];
+        counted.SetGrowing(0, value: true, fill: false);
+        counted.SetGrowing(2, value: true, fill: false);
+        counted.SetGrowing(12, value: true, fill: false);
         ObjectNode saved = TreeWriter.Write(new Holder((persister, _) => PersistSupport.BitList(persister, name: "AIValidAttackPlayers", list: counted)), factory: Factory);
         Assert.Equal([0, 13, 0, 0, 0, 0x05, 0x10], Payload("Player", property: "AIValidAttackPlayers", tree: saved));
 
         byte[] payload = [2, 32, 0, 0, 0, 0x05, 0x10, 0x00, 0x80];
-        BitList source = [];
-        source.LoadImage(new BitListImage(Default: 2, Count: 32, Bits: [0x05, 0x10, 0x00, 0x80]));
-        ObjectNode written = TreeWriter.Write(new Holder((persister, _) => PersistSupport.BitList(persister, name: "AIValidAttackPlayers", list: source)), factory: Factory);
-        Assert.Equal(payload, Payload("Player", property: "AIValidAttackPlayers", tree: written));
         foreach (ObjectNode tree in Backends("Player", tree: Stored("Player", property: "AIValidAttackPlayers", payload)))
         {
-            BitList loaded = [];
-            _ = loaded.Add(true);
+            List<bool> loaded = [];
+            loaded.SetGrowing(0, value: false, fill: false);
             TreeReader.Read(tree, objectValue: new Holder((persister, _) => PersistSupport.BitList(persister, name: "AIValidAttackPlayers", list: loaded)), factory: Factory);
-            Assert.Equal(payload, BitImage(loaded));
+            Assert.Equal(32, loaded.Count);
+            Assert.True(loaded[0]);
+            Assert.True(loaded[2]);
+            Assert.True(loaded[12]);
             Assert.True(loaded[31]);
             Assert.False(loaded[30]);
+            ObjectNode rewritten = TreeWriter.Write(new Holder((persister, _) => PersistSupport.BitList(persister, name: "AIValidAttackPlayers", list: loaded)), factory: Factory);
+            Assert.Equal([0, 32, 0, 0, 0, 0x05, 0x10, 0x00, 0x80], Payload("Player", property: "AIValidAttackPlayers", tree: rewritten));
         }
-        BitList untouched = [];
-        _ = untouched.Add(true);
-        byte[] before = BitImage(untouched);
-        TreeReader.Read(new ObjectNode(null, slot: null), objectValue: new Holder((persister, _) => PersistSupport.BitList(persister, name: "AIValidAttackPlayers", list: untouched)), factory: Factory);
-        Assert.Equal(before, BitImage(untouched));
-    }
 
-    // The bytes TBitList.SaveToStream writes for a list: its default byte, its count and its bits.
-    private static byte[] BitImage(BitList list)
-    {
-        BitListImage image = list.SaveImage();
-        byte[] bytes = new byte[5 + image.Bits.Length];
-        bytes[0] = image.Default;
-        BinaryPrimitives.WriteInt32LittleEndian(bytes.AsSpan(start: 1), value: image.Count);
-        image.Bits.CopyTo(bytes, index: 5);
-        return bytes;
+        List<bool> untouched = [];
+        untouched.SetGrowing(0, value: true, fill: false);
+        TreeReader.Read(new ObjectNode(null, slot: null), objectValue: new Holder((persister, _) => PersistSupport.BitList(persister, name: "AIValidAttackPlayers", list: untouched)), factory: Factory);
+        Assert.True(Assert.Single(untouched));
     }
 
     // TImageSequenceList.LoadFromStream (ImageLib.pas:8959): the count, then per entry a nil flag

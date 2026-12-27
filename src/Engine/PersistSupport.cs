@@ -1,4 +1,4 @@
-using Aow.Engine.Collections;
+using System.Globalization;
 using Aow.Engine.Nodes;
 using Aow.Engine.Storage;
 using Aow.Formats.Schema;
@@ -240,24 +240,27 @@ public static class PersistSupport
     }
 
     /// <summary>
-    /// A TBitList stream. The save writes what <c>SaveToStream</c> writes. A present member loads
-    /// its stored bits. With the emulation switch off, the count stays the stored count. With the
-    /// switch on, the count is raised to the capacity as <c>LoadFromStream</c> raises it, and the
-    /// load takes the bytes past the stored bits (<see cref="BitListImage.ReadPast"/>,
-    /// <see cref="BitListOverRead"/>, deviations.md). An absent member leaves the list as it was.
+    /// A TBitList stream. The live value is a <see cref="List{T}"/> of bool. The save writes default
+    /// byte 0, the count and the bit bytes. A stored default other than 0 is read as false. Every
+    /// original file and every converted save stores 0 for the three lists, and <c>TBitList.Create</c>
+    /// leaves <c>FDefault</c> false (Engine.pas). The format keeps another byte as residue. The list
+    /// does not. A present member loads its stored bits into <paramref name="list"/>. With the
+    /// emulation switch off, the count stays the stored count. With the switch on, the count is
+    /// raised to the capacity as <c>LoadFromStream</c> raises it, and the load takes the bytes past
+    /// the stored bits (<see cref="BitListImage.ReadPast"/>, <see cref="BitListOverRead"/>,
+    /// deviations.md). Bits past those bytes stay false. An absent member leaves the list as it was.
     /// A load returns the stored image, for <see cref="BitListOverRead"/>, and null when the member
     /// is absent.
     /// </summary>
-    public static BitListImage? BitList(this IPersister persister, string name, BitList list)
+    public static BitListImage? BitList(this IPersister persister, string name, List<bool> list)
     {
-        if (persister.BitList(name, value: list.SaveImage()) is not { } stored || !persister.Loading)
+        if (persister.BitList(name, value: ImageOf(list)) is not { } stored || !persister.Loading)
         {
             return null;
         }
 
         bool emulateOriginalBugs = persister.EmulatesOriginalBugs();
-        BitListImage loaded = emulateOriginalBugs ? stored : stored with { ReadPast = null };
-        LoadPayload(() => list.LoadImage(loaded, raiseCountToCapacity: emulateOriginalBugs));
+        LoadPayload(() => ApplyImage(list, image: stored, raiseCountToCapacity: emulateOriginalBugs));
         return stored;
     }
 
@@ -391,7 +394,7 @@ public static class PersistSupport
     /// It emulates a bug of the original, so it runs only on a load that emulates them
     /// (<see cref="EmulatesOriginalBugs"/>, deviations.md).
     /// </summary>
-    public static void BitListOverRead(this IPersister persister, BitList list, BitListImage stored, EngineObject owner, Action<IPersister> following)
+    public static void BitListOverRead(this IPersister persister, List<bool> list, BitListImage stored, EngineObject owner, Action<IPersister> following)
     {
         int extra = ((list.Count + 7) >> 3) - stored.Bits.Length;
         if (!persister.EmulatesOriginalBugs() || extra <= 0 || stored.ReadPast is not null)
@@ -402,10 +405,71 @@ public static class PersistSupport
         ObjectNode node = TreeWriter.Write(new MemberGroup(following), factory: persister.Factory);
         FormatSchema schema = FormatSchema.Current;
         byte[] data = OriginalBackend.WriteData(node, classValue: schema.Get(NameTable.Stored(owner.GetType())), schema: schema, engine: "game");
-        Span<byte> bits = list.List.Span;
-        for (int i = 0; i < extra && i < data.Length; i++)
+        int taken = Math.Min(extra, data.Length);
+        if (taken > 0)
         {
-            bits[stored.Bits.Length + i] = data[i];
+            WriteExtraBits(list, storedByteCount: stored.Bits.Length, extra: data.AsSpan(start: 0, length: taken));
+        }
+    }
+
+    // The image SaveToStream writes for a list whose default byte is 0. Tail bits past the count stay 0.
+    private static BitListImage ImageOf(List<bool> list)
+    {
+        byte[] bits = new byte[(list.Count + 7) >> 3];
+        for (int index = 0; index < list.Count; index++)
+        {
+            if (list[index])
+            {
+                bits[index >> 3] |= (byte)(1 << (index & 7));
+            }
+        }
+
+        return new BitListImage(Default: 0, Count: list.Count, bits);
+    }
+
+    // LoadFromStream into the list. A default other than 0 is read as false, so new bits stay false
+    // until the stored bytes and ReadPast replace them. The raise is the capacity SetCapacity reaches.
+    private static void ApplyImage(List<bool> list, BitListImage image, bool raiseCountToCapacity)
+    {
+        if (image.Count is < 0 or > EngineServices.MaxListSize)
+        {
+            throw new ArgumentOutOfRangeException(paramName: null, message: $"List count out of bounds ({image.Count.ToString(CultureInfo.InvariantCulture)})");
+        }
+
+        int count = raiseCountToCapacity ? (image.Count + 31) & ~0b0001_1111 : image.Count;
+        byte[] buffer = new byte[count == 0 ? 0 : (count + 7) >> 3];
+        int copy = Math.Min(image.Bits.Length, buffer.Length);
+        if (copy > 0)
+        {
+            image.Bits.AsSpan(start: 0, length: copy).CopyTo(buffer);
+        }
+
+        if (raiseCountToCapacity && image.ReadPast is { } readPast && image.Bits.Length < buffer.Length)
+        {
+            int room = buffer.Length - image.Bits.Length;
+            readPast.Span[..Math.Min(readPast.Length, room)].CopyTo(buffer.AsSpan(image.Bits.Length));
+        }
+
+        list.Clear();
+        for (int index = 0; index < count; index++)
+        {
+            list.Add((buffer[index >> 3] & (1 << (index & 7))) != 0);
+        }
+    }
+
+    // The bytes after the stored bit bytes, written into the raised list. A load that emulates the
+    // original takes them from the following members (Engine.pas 4743 to 4789).
+    private static void WriteExtraBits(List<bool> list, int storedByteCount, ReadOnlySpan<byte> extra)
+    {
+        int limit = (list.Count + 7) >> 3;
+        for (int i = 0; i < extra.Length && storedByteCount + i < limit; i++)
+        {
+            int first = (storedByteCount + i) << 3;
+            byte value = extra[i];
+            for (int bit = 0; bit < 8 && first + bit < list.Count; bit++)
+            {
+                list[first + bit] = (value & (1 << bit)) != 0;
+            }
         }
     }
 

@@ -274,6 +274,7 @@ public sealed class StoredNameBindingTests(ITestOutputHelper output)
     }
 
     // The field or property of that name, or the private field _name, in the type or its bases.
+    // A leading two-letter acronym is both letters lower, so AIValidAttackPlayers is _aiValidAttackPlayers.
     private static MemberInfo? Member(Type type, string name)
     {
         if (MemberNames.Field(type, name) is { } field)
@@ -284,6 +285,12 @@ public sealed class StoredNameBindingTests(ITestOutputHelper output)
         if (MemberNames.Field(type, name: $"_{char.ToLowerInvariant(name[0])}{name[1..]}") is { } privateField)
         {
             return privateField;
+        }
+
+        if (name.Length > 2 && char.IsUpper(name[0]) && char.IsUpper(name[1])
+            && MemberNames.Field(type, name: $"_{char.ToLowerInvariant(name[0])}{char.ToLowerInvariant(name[1])}{name[2..]}") is { } acronymField)
+        {
+            return acronymField;
         }
 
         for (Type? current = type; current is not null; current = current.BaseType)

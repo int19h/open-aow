@@ -1,7 +1,7 @@
 // Translated from AoWE.pas.
-using Aow.Engine.Collections;
 using Aow.Engine.Nodes;
 
+using Aow.Game.World.Map;
 using Aow.Game.World.Terrain;
 
 namespace Aow.Game.World;
@@ -11,7 +11,7 @@ namespace Aow.Game.World;
 public sealed class PadControl : ControlStyleObject
 {
     public List<MapObjectResource?> PadResources { get; }
-    public BitList TerrainTypes { get; }
+    public SortedSet<TerrainType> TerrainTypes { get; }
 
     // MoveT.PAS:3622
     public override void Dispose()
