@@ -9642,7 +9642,16 @@
         "Army._upkeep": 0,
         "Army._visibilityRanges": 0,
         "Army._wasMovingWhenStored": false,
-        "ArmyView.ConcealedForPlayers": 0,
+        "ArmyView.ConcealedForPlayers": {
+          "$type": "System.Collections.Generic.SortedSet\u00601[[Aow.Game.Session.PlayerId, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+          "SortedSet\u00601.comparer": {
+            "$type": "System.Collections.Generic.GenericComparer\u00601[[Aow.Game.Session.PlayerId, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
+          },
+          "SortedSet\u00601.count": 0,
+          "SortedSet\u00601.root": null,
+          "SortedSet\u00601.siInfo": null,
+          "SortedSet\u00601.version": 0
+        },
         "ArmyView.MoraleValues": [
           0,
           0,
@@ -9654,14 +9663,70 @@
           0
         ],
         "ArmyView.UnitConcealment": [
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0
+          {
+            "$type": "System.Collections.Generic.SortedSet\u00601[[Aow.Game.Session.PlayerId, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+            "SortedSet\u00601.comparer": "$ref:$.ArmyView.ConcealedForPlayers.SortedSet\u00601.comparer",
+            "SortedSet\u00601.count": 0,
+            "SortedSet\u00601.root": null,
+            "SortedSet\u00601.siInfo": null,
+            "SortedSet\u00601.version": 0
+          },
+          {
+            "$type": "System.Collections.Generic.SortedSet\u00601[[Aow.Game.Session.PlayerId, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+            "SortedSet\u00601.comparer": "$ref:$.ArmyView.ConcealedForPlayers.SortedSet\u00601.comparer",
+            "SortedSet\u00601.count": 0,
+            "SortedSet\u00601.root": null,
+            "SortedSet\u00601.siInfo": null,
+            "SortedSet\u00601.version": 0
+          },
+          {
+            "$type": "System.Collections.Generic.SortedSet\u00601[[Aow.Game.Session.PlayerId, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+            "SortedSet\u00601.comparer": "$ref:$.ArmyView.ConcealedForPlayers.SortedSet\u00601.comparer",
+            "SortedSet\u00601.count": 0,
+            "SortedSet\u00601.root": null,
+            "SortedSet\u00601.siInfo": null,
+            "SortedSet\u00601.version": 0
+          },
+          {
+            "$type": "System.Collections.Generic.SortedSet\u00601[[Aow.Game.Session.PlayerId, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+            "SortedSet\u00601.comparer": "$ref:$.ArmyView.ConcealedForPlayers.SortedSet\u00601.comparer",
+            "SortedSet\u00601.count": 0,
+            "SortedSet\u00601.root": null,
+            "SortedSet\u00601.siInfo": null,
+            "SortedSet\u00601.version": 0
+          },
+          {
+            "$type": "System.Collections.Generic.SortedSet\u00601[[Aow.Game.Session.PlayerId, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+            "SortedSet\u00601.comparer": "$ref:$.ArmyView.ConcealedForPlayers.SortedSet\u00601.comparer",
+            "SortedSet\u00601.count": 0,
+            "SortedSet\u00601.root": null,
+            "SortedSet\u00601.siInfo": null,
+            "SortedSet\u00601.version": 0
+          },
+          {
+            "$type": "System.Collections.Generic.SortedSet\u00601[[Aow.Game.Session.PlayerId, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+            "SortedSet\u00601.comparer": "$ref:$.ArmyView.ConcealedForPlayers.SortedSet\u00601.comparer",
+            "SortedSet\u00601.count": 0,
+            "SortedSet\u00601.root": null,
+            "SortedSet\u00601.siInfo": null,
+            "SortedSet\u00601.version": 0
+          },
+          {
+            "$type": "System.Collections.Generic.SortedSet\u00601[[Aow.Game.Session.PlayerId, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+            "SortedSet\u00601.comparer": "$ref:$.ArmyView.ConcealedForPlayers.SortedSet\u00601.comparer",
+            "SortedSet\u00601.count": 0,
+            "SortedSet\u00601.root": null,
+            "SortedSet\u00601.siInfo": null,
+            "SortedSet\u00601.version": 0
+          },
+          {
+            "$type": "System.Collections.Generic.SortedSet\u00601[[Aow.Game.Session.PlayerId, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+            "SortedSet\u00601.comparer": "$ref:$.ArmyView.ConcealedForPlayers.SortedSet\u00601.comparer",
+            "SortedSet\u00601.count": 0,
+            "SortedSet\u00601.root": null,
+            "SortedSet\u00601.siInfo": null,
+            "SortedSet\u00601.version": 0
+          }
         ],
         "EngineObject.ConstructionHolder": null,
         "EngineObject.IsDisposed": false,

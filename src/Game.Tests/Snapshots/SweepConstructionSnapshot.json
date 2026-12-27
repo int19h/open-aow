@@ -6708,7 +6708,16 @@
             "EngineObject.IsDisposed": false,
             "EngineObject._owner": null,
             "FlagEvent.TriggerMode": 0,
-            "FlagEvent._triggerPlayers": 0,
+            "FlagEvent._triggerPlayers": {
+              "$type": "System.Collections.Generic.SortedSet\u00601[[Aow.Game.Session.PlayerId, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+              "SortedSet\u00601.comparer": {
+                "$type": "System.Collections.Generic.GenericComparer\u00601[[Aow.Game.Session.PlayerId, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
+              },
+              "SortedSet\u00601.count": 0,
+              "SortedSet\u00601.root": null,
+              "SortedSet\u00601.siInfo": null,
+              "SortedSet\u00601.version": 0
+            },
             "MapObject.Status": 0,
             "MapObject._resource": null,
             "MapObject._unlinkedResourceId": 0
@@ -6729,7 +6738,16 @@
             "EngineObject.IsDisposed": false,
             "EngineObject._owner": "$owner",
             "FlagEvent.TriggerMode": 0,
-            "FlagEvent._triggerPlayers": 0,
+            "FlagEvent._triggerPlayers": {
+              "$type": "System.Collections.Generic.SortedSet\u00601[[Aow.Game.Session.PlayerId, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+              "SortedSet\u00601.comparer": {
+                "$type": "System.Collections.Generic.GenericComparer\u00601[[Aow.Game.Session.PlayerId, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
+              },
+              "SortedSet\u00601.count": 0,
+              "SortedSet\u00601.root": null,
+              "SortedSet\u00601.siInfo": null,
+              "SortedSet\u00601.version": 0
+            },
             "MapObject.Status": 0,
             "MapObject._resource": null,
             "MapObject._unlinkedResourceId": 0
@@ -6746,7 +6764,16 @@
               "EngineObject.IsDisposed": false,
               "EngineObject._owner": "$owner",
               "FlagEvent.TriggerMode": 0,
-              "FlagEvent._triggerPlayers": 0,
+              "FlagEvent._triggerPlayers": {
+                "$type": "System.Collections.Generic.SortedSet\u00601[[Aow.Game.Session.PlayerId, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+                "SortedSet\u00601.comparer": {
+                  "$type": "System.Collections.Generic.GenericComparer\u00601[[Aow.Game.Session.PlayerId, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
+                },
+                "SortedSet\u00601.count": 0,
+                "SortedSet\u00601.root": null,
+                "SortedSet\u00601.siInfo": null,
+                "SortedSet\u00601.version": 0
+              },
               "MapObject.Status": 0,
               "MapObject._resource": null,
               "MapObject._unlinkedResourceId": 0
@@ -7093,7 +7120,16 @@
             "EngineObject.IsDisposed": false,
             "EngineObject._owner": null,
             "FlagEvent.TriggerMode": 0,
-            "FlagEvent._triggerPlayers": 0,
+            "FlagEvent._triggerPlayers": {
+              "$type": "System.Collections.Generic.SortedSet\u00601[[Aow.Game.Session.PlayerId, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+              "SortedSet\u00601.comparer": {
+                "$type": "System.Collections.Generic.GenericComparer\u00601[[Aow.Game.Session.PlayerId, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
+              },
+              "SortedSet\u00601.count": 0,
+              "SortedSet\u00601.root": null,
+              "SortedSet\u00601.siInfo": null,
+              "SortedSet\u00601.version": 0
+            },
             "FlagMessageEvent._helpFileName": "",
             "FlagMessageEvent._message": {
               "$type": "Aow.Rtl.DelphiStringList",
@@ -7125,7 +7161,16 @@
             "EngineObject.IsDisposed": false,
             "EngineObject._owner": "$owner",
             "FlagEvent.TriggerMode": 0,
-            "FlagEvent._triggerPlayers": 0,
+            "FlagEvent._triggerPlayers": {
+              "$type": "System.Collections.Generic.SortedSet\u00601[[Aow.Game.Session.PlayerId, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+              "SortedSet\u00601.comparer": {
+                "$type": "System.Collections.Generic.GenericComparer\u00601[[Aow.Game.Session.PlayerId, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
+              },
+              "SortedSet\u00601.count": 0,
+              "SortedSet\u00601.root": null,
+              "SortedSet\u00601.siInfo": null,
+              "SortedSet\u00601.version": 0
+            },
             "FlagMessageEvent._helpFileName": "",
             "FlagMessageEvent._message": {
               "$type": "Aow.Rtl.DelphiStringList",
@@ -7153,7 +7198,16 @@
               "EngineObject.IsDisposed": false,
               "EngineObject._owner": "$owner",
               "FlagEvent.TriggerMode": 0,
-              "FlagEvent._triggerPlayers": 0,
+              "FlagEvent._triggerPlayers": {
+                "$type": "System.Collections.Generic.SortedSet\u00601[[Aow.Game.Session.PlayerId, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+                "SortedSet\u00601.comparer": {
+                  "$type": "System.Collections.Generic.GenericComparer\u00601[[Aow.Game.Session.PlayerId, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
+                },
+                "SortedSet\u00601.count": 0,
+                "SortedSet\u00601.root": null,
+                "SortedSet\u00601.siInfo": null,
+                "SortedSet\u00601.version": 0
+              },
               "FlagMessageEvent._helpFileName": "",
               "FlagMessageEvent._message": {
                 "$type": "Aow.Rtl.DelphiStringList",
@@ -35590,7 +35644,16 @@
             "EngineObject.IsDisposed": false,
             "EngineObject._owner": null,
             "FlagEvent.TriggerMode": 0,
-            "FlagEvent._triggerPlayers": 0,
+            "FlagEvent._triggerPlayers": {
+              "$type": "System.Collections.Generic.SortedSet\u00601[[Aow.Game.Session.PlayerId, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+              "SortedSet\u00601.comparer": {
+                "$type": "System.Collections.Generic.GenericComparer\u00601[[Aow.Game.Session.PlayerId, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
+              },
+              "SortedSet\u00601.count": 0,
+              "SortedSet\u00601.root": null,
+              "SortedSet\u00601.siInfo": null,
+              "SortedSet\u00601.version": 0
+            },
             "MapObject.Status": 0,
             "MapObject._resource": null,
             "MapObject._unlinkedResourceId": 0,
@@ -35621,7 +35684,16 @@
             "EngineObject.IsDisposed": false,
             "EngineObject._owner": "$owner",
             "FlagEvent.TriggerMode": 0,
-            "FlagEvent._triggerPlayers": 0,
+            "FlagEvent._triggerPlayers": {
+              "$type": "System.Collections.Generic.SortedSet\u00601[[Aow.Game.Session.PlayerId, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+              "SortedSet\u00601.comparer": {
+                "$type": "System.Collections.Generic.GenericComparer\u00601[[Aow.Game.Session.PlayerId, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
+              },
+              "SortedSet\u00601.count": 0,
+              "SortedSet\u00601.root": null,
+              "SortedSet\u00601.siInfo": null,
+              "SortedSet\u00601.version": 0
+            },
             "MapObject.Status": 0,
             "MapObject._resource": null,
             "MapObject._unlinkedResourceId": 0,
@@ -35648,7 +35720,16 @@
               "EngineObject.IsDisposed": false,
               "EngineObject._owner": "$owner",
               "FlagEvent.TriggerMode": 0,
-              "FlagEvent._triggerPlayers": 0,
+              "FlagEvent._triggerPlayers": {
+                "$type": "System.Collections.Generic.SortedSet\u00601[[Aow.Game.Session.PlayerId, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+                "SortedSet\u00601.comparer": {
+                  "$type": "System.Collections.Generic.GenericComparer\u00601[[Aow.Game.Session.PlayerId, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
+                },
+                "SortedSet\u00601.count": 0,
+                "SortedSet\u00601.root": null,
+                "SortedSet\u00601.siInfo": null,
+                "SortedSet\u00601.version": 0
+              },
               "MapObject.Status": 0,
               "MapObject._resource": null,
               "MapObject._unlinkedResourceId": 0,
