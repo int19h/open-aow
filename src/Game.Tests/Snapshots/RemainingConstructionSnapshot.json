@@ -1102,7 +1102,6 @@
                 "MoveControlSettings._levelCount": 0,
                 "MoveControlSettings._levelData": [],
                 "MoveControlSettings._movePointsClear": false,
-                "MoveControlSettings._refCount": 1,
                 "MoveControlSettings._rowOffsets": [],
                 "MoveControlSettings._width": 0
               },
@@ -2175,7 +2174,6 @@
                 "MoveControlSettings._levelCount": 0,
                 "MoveControlSettings._levelData": [],
                 "MoveControlSettings._movePointsClear": false,
-                "MoveControlSettings._refCount": 1,
                 "MoveControlSettings._rowOffsets": [],
                 "MoveControlSettings._width": 0
               },
@@ -3032,7 +3030,6 @@
               "MoveControlSettings._levelCount": 0,
               "MoveControlSettings._levelData": [],
               "MoveControlSettings._movePointsClear": false,
-              "MoveControlSettings._refCount": 1,
               "MoveControlSettings._rowOffsets": [],
               "MoveControlSettings._width": 0
             },
@@ -3450,7 +3447,6 @@
               "MoveControlSettings._levelCount": 0,
               "MoveControlSettings._levelData": [],
               "MoveControlSettings._movePointsClear": false,
-              "MoveControlSettings._refCount": 1,
               "MoveControlSettings._rowOffsets": [],
               "MoveControlSettings._width": 0
             },
@@ -32139,7 +32135,6 @@
             "MoveControlSettings._levelCount": 0,
             "MoveControlSettings._levelData": [],
             "MoveControlSettings._movePointsClear": false,
-            "MoveControlSettings._refCount": 1,
             "MoveControlSettings._rowOffsets": [],
             "MoveControlSettings._width": 0
           }
@@ -32545,7 +32540,6 @@
             "MoveControlSettings._levelCount": 0,
             "MoveControlSettings._levelData": [],
             "MoveControlSettings._movePointsClear": false,
-            "MoveControlSettings._refCount": 1,
             "MoveControlSettings._rowOffsets": [],
             "MoveControlSettings._width": 0
           }
@@ -32899,7 +32893,6 @@
               "MoveControlSettings._levelCount": 0,
               "MoveControlSettings._levelData": [],
               "MoveControlSettings._movePointsClear": false,
-              "MoveControlSettings._refCount": 0,
               "MoveControlSettings._rowOffsets": [],
               "MoveControlSettings._width": 0
             }
@@ -34118,7 +34111,6 @@
                 "EngineObject._owner": null
               },
               "CombatLogbook.PlayerEliminated": false,
-              "CombatLogbook._refCount": 1,
               "EngineObject.ConstructionHolder": null,
               "EngineObject._owner": null
             },
@@ -34401,7 +34393,6 @@
                 "EngineObject._owner": null
               },
               "CombatLogbook.PlayerEliminated": false,
-              "CombatLogbook._refCount": 1,
               "EngineObject.ConstructionHolder": null,
               "EngineObject._owner": null
             },
@@ -37023,8 +37014,7 @@
               "Troop._use": 0
             },
             "LeaderSetupControl.Status": 0,
-            "LeaderSetupControl._done": null,
-            "LeaderSetupControl._refCount": 1
+            "LeaderSetupControl._done": null
           }
         }
       },
@@ -37265,8 +37255,7 @@
               "Troop._use": 0
             },
             "LeaderSetupControl.Status": 0,
-            "LeaderSetupControl._done": null,
-            "LeaderSetupControl._refCount": 1
+            "LeaderSetupControl._done": null
           }
         }
       },
@@ -37285,8 +37274,7 @@
               "LeaderSetupControl.Mode": 0,
               "LeaderSetupControl.OriginalLeader": null,
               "LeaderSetupControl.Status": 0,
-              "LeaderSetupControl._done": null,
-              "LeaderSetupControl._refCount": 0
+              "LeaderSetupControl._done": null
             }
           }
         ]

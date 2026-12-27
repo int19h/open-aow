@@ -5,9 +5,9 @@ using Aow.Game.Net;
 
 namespace Aow.Game.Commands;
 
-// FRefCount, FTokenCounter (stored with id 10. -1 until the executer numbers the event). The
+// FTokenCounter (stored with id 10. -1 until the executer numbers the event). The
 // base of the game's token events
-public class TokenEvent(CustomNode? owner) : EngineObject(owner), IOwned<TokenEventReferenceList>, IOwnedSink<TokenEventReferenceList>, IRefCounted
+public class TokenEvent(CustomNode? owner) : EngineObject(owner), IOwned<TokenEventReferenceList>, IOwnedSink<TokenEventReferenceList>
 {
     // A reference list holds the token event and owns it only while the list saves or loads it, and
     // nothing else owns it. AcceptsOwner admits only that list, so the read never fails.
@@ -20,8 +20,6 @@ public class TokenEvent(CustomNode? owner) : EngineObject(owner), IOwned<TokenEv
     // NetworkE.pas:950
     public new const int ClassId = ClassIdTokenEvent;
 
-    internal int RefCount { get; private set; } = 1;
-
     // NetworkE.pas:969
     public override void PersistFields(IPersister persister)
     {
@@ -29,26 +27,8 @@ public class TokenEvent(CustomNode? owner) : EngineObject(owner), IOwned<TokenEv
         TokenCounter = persister.Int32("TokenCounter", value: TokenCounter);
     }
 
-    // NetworkE.pas:955
-    public override int AddRef()
-    {
-        RefCount += 1;
-        return RefCount;
-    }
-
-    // NetworkE.pas:961
-    public override int Release()
-    {
-        RefCount -= 1;
-        int result = RefCount;
-        if (result == 0)
-        {
-            Dispose();
-        }
-
-        return result;
-    }
-
+    // The executor ends an event after its last run, or unrun when the game ends. An event gets a sound, a
+    // picture or a hold on a troop only from its first run, so a list that holds events ends none.
     // NetworkE.pas:975
     public virtual ExecuteResult Execute(TokenExecutor executor) => ExecuteResult.Done;
 

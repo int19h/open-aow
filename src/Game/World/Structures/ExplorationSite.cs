@@ -181,28 +181,17 @@ public partial class ExplorationSite : Structure
                                 combat.Deactivate();
                                 combat.Finalize();
                                 string name = GetName();
-                                // SetupCombat asks for logged actions, so the combat has a logbook.
-                                combat.Logbook!.FinalData.Header = $"{name} {combat.Logbook.FinalData.Header}";
-                                // The initialization below sets it.
-                                EventLogbook? eventValueControl = null;
-                                StrategicMap? eventLogMap = null;
-                                eventValue = RefCountedInitialization.Run(
-                                    () => new CombatEventLog(null, holder: CreationHolder()),
-                                    initialize: built =>
-                                    {
-                                        eventLogMap = GetEngine().StrategicMap;
-                                        built.SetCombatLogbook(combat.Logbook);
-                                        // The log reads the day and player of its creator engine, so it lands on that engine's map too.
-                                        eventValueControl = eventLogMap.Players.GetPlayers(player).EventLogbook;
-                                    });
-                                RefCountedInitialization.HandOffAndRelease(eventValue, handOff: () =>
+                                combat.Logbook.FinalData.Header = $"{name} {combat.Logbook.FinalData.Header}";
+                                eventValue = new CombatEventLog(null, holder: CreationHolder());
+                                StrategicMap eventLogMap = GetEngine().StrategicMap;
+                                eventValue.SetCombatLogbook(combat.Logbook);
+                                // The log reads the day and player of its creator engine, so it lands on that engine's map too.
+                                EventLogbook eventValueControl = eventLogMap.Players.GetPlayers(player).EventLogbook;
+                                eventValueControl.AddEvent(eventValue);
+                                if (PlayerIdExtensions.ToOriginal(eventLogMap.SeatedPlayer) == player && eventLogMap.Players.GetPlayers(player).PlayerType == PlayerType.Human)
                                 {
-                                    eventValueControl!.AddEvent(eventValue);
-                                    if (PlayerIdExtensions.ToOriginal(eventLogMap!.SeatedPlayer) == player && eventLogMap.Players.GetPlayers(player).PlayerType == PlayerType.Human)
-                                    {
-                                        _ = eventValue.Execute(false, trigger: ExecuteTrigger.Event, done: null);
-                                    }
-                                });
+                                    _ = eventValue.Execute(false, trigger: ExecuteTrigger.Event, done: null);
+                                }
                             }
                             finally
                             {
@@ -232,29 +221,18 @@ public partial class ExplorationSite : Structure
                             combat.Deactivate();
                             combat.Finalize();
                             string name = GetName();
-                            // SetupCombat asks for logged actions, so the combat has a logbook.
-                            combat.Logbook!.FinalData.Header = $"{name} {combat.Logbook.FinalData.Header}";
-                            // The initialization below sets the logbook. Nothing sets the map, which the original read
-                            // from its global, so a combat that ends here fails on the first read of it.
-                            EventLogbook? eventValueControl = null;
-                            StrategicMap? strategicMap = null;
-                            eventValue = RefCountedInitialization.Run(
-                                () => new CombatEventLog(null, holder: CreationHolder()),
-                                initialize: built =>
-                                {
-                                    strategicMap = GetEngine().StrategicMap;
-                                    built.SetCombatLogbook(combat.Logbook);
-                                    // The log reads the day and player of its creator engine, so it lands on that engine's map too.
-                                    eventValueControl = strategicMap!.Players.GetPlayers(player).EventLogbook;
-                                });
-                            RefCountedInitialization.HandOffAndRelease(eventValue, handOff: () =>
+                            combat.Logbook.FinalData.Header = $"{name} {combat.Logbook.FinalData.Header}";
+                            eventValue = new CombatEventLog(null, holder: CreationHolder());
+                            StrategicMap strategicMap = GetEngine().StrategicMap;
+                            eventValue.SetCombatLogbook(combat.Logbook);
+                            // The log reads the day and player of its creator engine, so it lands on that engine's map too.
+                            EventLogbook eventValueControl = strategicMap.Players.GetPlayers(player).EventLogbook;
+                            eventValueControl.AddEvent(eventValue);
+                            if (PlayerIdExtensions.ToOriginal(strategicMap.SeatedPlayer) == player && strategicMap.Players.GetPlayers(player).PlayerType == PlayerType.Human)
                             {
-                                eventValueControl!.AddEvent(eventValue);
-                                if (PlayerIdExtensions.ToOriginal(strategicMap!.SeatedPlayer) == player && strategicMap.Players.GetPlayers(player).PlayerType == PlayerType.Human)
-                                {
-                                    _ = eventValue.Execute(false, trigger: ExecuteTrigger.Event, done: null);
-                                }
-                            });
+                                _ = eventValue.Execute(false, trigger: ExecuteTrigger.Event, done: null);
+                            }
+
                             GetEngine().StrategicMap.DestroyCombat();
                         }
                     }
@@ -285,35 +263,25 @@ public partial class ExplorationSite : Structure
             PlayerCollection playerList = strategicMap.Players;
             if (playerList.HumanPlayers.Count == 1 || strategicMap.RequestCombatType)
             {
-                CombatTypeRequestEventLog request = RefCountedInitialization.Run(
-                    () => new CombatTypeRequestEventLog(null, holder: CreationHolder()),
-                    initialize: built =>
-                    {
-                        int hexLevel = HexLevel;
-                        int hexY = HexY;
-                        built.SetCenterLocation(HexX.TruncateToByte(), hexY.TruncateToByte(), L: hexLevel);
-                        built.AttackerPlayer = (sbyte)PlayerIdExtensions.ToOriginal(armyHexSprite.Army.Player);
-                        built.DefenderPlayer = 0;
-                    });
-                RefCountedInitialization.HandOffAndRelease(request, handOff: () => strategicMap.TriggerTypedExecuteEventLog(request, immediate: true, done: RequestCombatTypeCallback));
+                CombatTypeRequestEventLog request = new(null, holder: CreationHolder());
+                int hexLevel = HexLevel;
+                int hexY = HexY;
+                request.SetCenterLocation(HexX.TruncateToByte(), hexY.TruncateToByte(), L: hexLevel);
+                request.AttackerPlayer = (sbyte)PlayerIdExtensions.ToOriginal(armyHexSprite.Army.Player);
+                request.DefenderPlayer = 0;
+                strategicMap.TriggerTypedExecuteEventLog(request, immediate: true, done: RequestCombatTypeCallback);
                 return true;
             }
             else
             {
                 if (!playerList.GetPlayers(armyHexSprite.Army.Player).GetBusy())
                 {
-                    // The initialization below sets it.
-                    TokenControl? eventControl = null;
-                    StructureTokenEvent tokenEvent = RefCountedInitialization.Run(
-                        CreateTokenEvent,
-                        initialize: built =>
-                        {
-                            SetupTokenEvent(built);
-                            built.Action = 0;
-                            built.Param = 1;
-                            eventControl = GetEngine().StrategicMap.TokenManager.GetTokenControl(built.Player);
-                        });
-                    RefCountedInitialization.HandOffAndRelease(tokenEvent, handOff: () => eventControl!.AddEvent(tokenEvent));
+                    StructureTokenEvent tokenEvent = CreateTokenEvent();
+                    SetupTokenEvent(tokenEvent);
+                    tokenEvent.Action = 0;
+                    tokenEvent.Param = 1;
+                    TokenControl eventControl = GetEngine().StrategicMap.TokenManager.GetTokenControl(tokenEvent.Player);
+                    eventControl.AddEvent(tokenEvent);
                     return true;
                 }
                 else
@@ -356,7 +324,6 @@ public partial class ExplorationSite : Structure
             return;
         }
 
-        _ = troop.AddRef();
         bool added;
         try
         {
@@ -365,9 +332,8 @@ public partial class ExplorationSite : Structure
                 combatUnit.SetUnit(null);
             }
 
-            // The suspension has ended. Release does not end the troop. A refused defender
-            // has no owner and no battle pin, so retire ends it. Release runs first, because
-            // a retired troop is disposed and Release rejects a disposed troop.
+            // The suspension has ended. A refused defender has no owner and no battle pin, so the
+            // retire below ends it.
             added = _defenders.AddUnit(troop);
         }
         catch
@@ -378,7 +344,6 @@ public partial class ExplorationSite : Structure
                 takeBack.Step("take a defender back", step: () => _defenders.TakeBack(troop));
             }
 
-            takeBack.Step("release a defender", step: () => _ = troop.Release());
             try
             {
                 takeBack.Finish();
@@ -391,7 +356,6 @@ public partial class ExplorationSite : Structure
             throw;
         }
 
-        _ = troop.Release();
         if (!added)
         {
             troop.RetireForLeavePlay();
@@ -403,18 +367,12 @@ public partial class ExplorationSite : Structure
     {
         if (log.CombatType != CombatType.None)
         {
-            // The initialization below sets it.
-            TokenControl? eventControl = null;
-            StructureTokenEvent tokenEvent = RefCountedInitialization.Run(
-                CreateTokenEvent,
-                initialize: built =>
-                {
-                    SetupTokenEvent(built);
-                    built.Action = 0;
-                    built.Param = (int)log.CombatType;
-                    eventControl = GetEngine().StrategicMap.TokenManager.GetTokenControl(built.Player);
-                });
-            RefCountedInitialization.HandOffAndRelease(tokenEvent, handOff: () => eventControl!.AddEvent(tokenEvent));
+            StructureTokenEvent tokenEvent = CreateTokenEvent();
+            SetupTokenEvent(tokenEvent);
+            tokenEvent.Action = 0;
+            tokenEvent.Param = (int)log.CombatType;
+            TokenControl eventControl = GetEngine().StrategicMap.TokenManager.GetTokenControl(tokenEvent.Player);
+            eventControl.AddEvent(tokenEvent);
         }
     }
 

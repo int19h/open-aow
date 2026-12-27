@@ -1,7 +1,6 @@
 // Translated from AGCPlugins.pas.
 using Aow.Engine.Collections;
 using Aow.Engine.Nodes;
-using Aow.Game.Combat;
 
 using Aow.Game.World.Map;
 using Aow.Game.World.Movement;
@@ -32,17 +31,12 @@ public class AIGroupWanderControl : AIGroupTask
     // AGCPlugins.pas:303
     public override void Dispose()
     {
-        _ = _moveSettings.Release();
+        _moveSettings.Dispose();
         base.Dispose();
     }
 
     // AGCPlugins.pas:297
-    public AIGroupWanderControl(CustomNode? owner) : base(owner)
-    {
-        _moveSettings = RefCountedInitialization.Run(
-            () => new MoveControlSettings(null),
-            initialize: built => built.Holder = CreationHolder());
-    }
+    public AIGroupWanderControl(CustomNode? owner) : base(owner) => _moveSettings = new MoveControlSettings(null) { Holder = CreationHolder() };
 
     // AGCPlugins.pas:319
     public override bool Activate(AIGroupControl control)

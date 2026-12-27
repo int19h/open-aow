@@ -28,7 +28,7 @@ public class SelfDestructAbility : TouchAbility
         CombatObject target = command.Target!;
         FastBattleValidateMoveOutsideWall(source, target);
         SelfDestructCombatAction action = CreateSelfDestructCombatAction(source, target);
-        RefCountedInitialization.HandOffAndRelease(action, handOff: () => source.Combat.ExecuteCombatAction(action));
+        source.Combat.ExecuteCombatAction(action);
         return true;
     }
 
@@ -120,12 +120,10 @@ public class SelfDestructAbility : TouchAbility
     // AoWAb.PAS:2216
     public SelfDestructCombatAction CreateSelfDestructCombatAction(CombatObject source, CombatObject target)
     {
-        SelfDestructCombatAction result = new(null);
-        return RefCountedInitialization.Run(result, initialize: () =>
-        {
-            result.Holder = CreationHolder();
-            result.Generate(source, target, attack: 8, damage: 6, damageTypes: DamageTypes.Fire | DamageTypes.Wall);
-        });
+        SelfDestructCombatAction result = new(null) { Holder = CreationHolder() };
+        result.Generate(source, target, attack: 8, damage: 6, damageTypes: DamageTypes.Fire | DamageTypes.Wall);
+
+        return result;
     }
 
     private static readonly string s_selfDestructText = "Self Destruct";

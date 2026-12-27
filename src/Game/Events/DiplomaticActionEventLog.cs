@@ -26,19 +26,6 @@ public partial class DiplomaticActionEventLog(CustomNode? owner, EngineObject ho
     public DiplomaticAction Action { get; set; }
     public DiplomaticAction? ActionOrNull => Action;
 
-    // Diplomacy.pas:1170
-    public override void Dispose()
-    {
-        DiplomaticAction? action = ActionOrNull;
-        if (action is not null)
-        {
-            _ = action.Release();
-            Action = null;
-        }
-
-        base.Dispose();
-    }
-
     // Diplomacy.pas:1202
     public override void PersistFields(IPersister persister)
     {
@@ -218,8 +205,6 @@ public partial class DiplomaticActionEventLog(CustomNode? owner, EngineObject ho
         DiplomaticAction? previousAction = ActionOrNull;
         if (previousAction != action)
         {
-            _ = (previousAction?.Release());
-
             Action = action?.Copy<DiplomaticAction>(GetEngine());
         }
     }

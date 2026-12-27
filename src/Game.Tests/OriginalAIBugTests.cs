@@ -823,7 +823,6 @@ public sealed class OriginalAIBugTests
             ManaUpkeep = manaUpkeep,
         };
         item.SetU(unit);
-        _ = unit.Release();
         production.AddProduction(item);
     }
 
@@ -861,7 +860,6 @@ public sealed class OriginalAIBugTests
         TestUnit unit = CreateUnit();
         unit.Player = group.Player;
         _ = group.AddUnit(unit);
-        _ = unit.Release();
         return group;
     }
 
@@ -871,7 +869,6 @@ public sealed class OriginalAIBugTests
         TestUnit unit = CreateUnit(moves);
         unit.Player = group.Player;
         _ = group.AddUnit(unit);
-        _ = unit.Release();
         return group;
     }
 

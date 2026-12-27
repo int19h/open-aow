@@ -45,7 +45,7 @@ public sealed partial class CastUnitSpellDialog(UIContext ui) : UIModule(ui)
     // AoWCastUnitSpellDlg.pas:79
     public void ClearCaster()
     {
-        _ = (CasterOrNull?.Release());
+        CasterOrNull?.Dispose();
         Caster = null;
     }
 

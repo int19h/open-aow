@@ -1,7 +1,5 @@
 // Translated from AoWE.pas.
 using Aow.Engine.Nodes;
-
-using Aow.Formats.Tree;
 using Aow.Game.Combat;
 
 using Aow.Game.Magic.Abilities;
@@ -27,19 +25,6 @@ public class UnitList(CustomNode? owner) : ObservableNode(owner), IChildList<Tro
 
     /// <summary>The troops of this list.</summary>
     public UnitCollection Units => new(this);
-
-    // Unit.PAS:2294
-    public override void MainPersist(IPersister persister)
-    {
-        base.MainPersist(persister);
-        if (persister.Loading)
-        {
-            for (int i = 0, last = Count - 1; i <= last; i++)
-            {
-                _ = this[i].Release();
-            }
-        }
-    }
 
     // Unit.PAS:2177
     public override void Clear()
@@ -71,30 +56,17 @@ public class UnitList(CustomNode? owner) : ObservableNode(owner), IChildList<Tro
     // Unit.PAS:2184
     public override void DestroyAllChildren() => Clear();
 
-    // Unit.PAS:2162
-    public override int RemoveChild(EngineObject? child)
-    {
-        int result = base.RemoveChild(child);
-        if (result != -1)
-        {
-            // Found in the list, so it is a troop.
-            _ = child!.Release();
-        }
-
-        return result;
-    }
-
     // Unit.PAS:2167
     public override int AddChild(EngineObject? child)
     {
         // The check refuses a child that is not a troop before the troop is read.
         CheckChild(child);
         // A unit list takes a troop, never an empty slot.
-        EngineObject unit = child!;
-        if (CanAddUnit((Troop)unit))
+        Troop troop = (Troop)child!;
+        if (CanAddUnit(troop))
         {
-            _ = unit.AddRef();
-            return base.AddChild(child);
+            troop.ThrowIfDisposed();
+            return base.AddChild(troop);
         }
         else
         {

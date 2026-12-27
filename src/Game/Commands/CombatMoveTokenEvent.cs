@@ -42,18 +42,8 @@ public class CombatMoveTokenEvent(CustomNode? owner) : MoveTokenEvent(owner)
 
     public TokenStep Step { get; protected set; }
     // The strike in hand. The step that starts a strike creates it, and the steps up to its end read it.
-    // A reader that runs between two strikes asks StrikeOrNull.
     [AllowNull]
     public StrikeCombatAction Strike { get; protected set; }
-    public StrikeCombatAction? StrikeOrNull => Strike;
-
-    // CombatTE.pas:214
-    public override void Dispose()
-    {
-        _objects?.Clear();
-
-        base.Dispose();
-    }
 
     // CombatTE.pas:209
     public override MapField GetMapField(MapCoordinate location) => GetEngine().CombatMap.MapContainer.GetField(location.X, location.Y, 0);
@@ -133,7 +123,6 @@ public class CombatMoveTokenEvent(CustomNode? owner) : MoveTokenEvent(owner)
 
         MoveStatus result = MoveStatus.Moving;
         bool reported = false;
-        bool strikeReleased = false;
         bool activationSpent = false;
         bool moveCancelled = false;
         bool selectionCleared = false;
@@ -169,12 +158,6 @@ public class CombatMoveTokenEvent(CustomNode? owner) : MoveTokenEvent(owner)
                             if (_freeStrikeUnit.UnitHexSprite.ActionDone)
                             {
                                 GetEngine().Random.Seed = GetEngine().StrategicMap.Random(16777215);
-                                if (StrikeOrNull is not null)
-                                {
-                                    ReleaseStrike(failureEnd: false);
-                                }
-
-                                strikeReleased = false;
                                 Strike = CombatObject.CreateStrikeCombatAction(_freeStrikeUnit, target: Unit, defensive: true);
                                 if (Strike.Damage == 0)
                                 {
@@ -272,8 +255,6 @@ public class CombatMoveTokenEvent(CustomNode? owner) : MoveTokenEvent(owner)
                                         Unit.UnitHexSprite.SetAction(TacticalBattleUnitHexSprite.SpriteAction.Move);
                                     }
                                 }
-
-                                ReleaseStrike(failureEnd: false);
 
                                 _freeStrikeUnit.UnitHexSprite.SetAction(TacticalBattleUnitHexSprite.SpriteAction.Move);
                                 Step = TokenStep.Start;
@@ -403,19 +384,6 @@ public class CombatMoveTokenEvent(CustomNode? owner) : MoveTokenEvent(owner)
             }
         }
 
-        void ReleaseStrike(bool failureEnd)
-        {
-            RunStep(failureEnd, isDone: ref strikeReleased, body: () =>
-            {
-                StrikeCombatAction? held = StrikeOrNull;
-                Strike = null;
-                if (held is not null)
-                {
-                    _ = held.Release();
-                }
-            });
-        }
-
         void FinishDone(bool failureEnd)
         {
             RunStep(failureEnd, isDone: ref selectionCleared, body: () =>
@@ -451,7 +419,6 @@ public class CombatMoveTokenEvent(CustomNode? owner) : MoveTokenEvent(owner)
 
             RunStep(failureEnd: true, isDone: ref activationSpent, body: () => Unit?.MovePoints = 0);
             RunStep(failureEnd: true, isDone: ref moveCancelled, body: () => Unit?.UnitHexSpriteOrNull?.CancelMove());
-            ReleaseStrike(failureEnd: true);
             FinishDone(failureEnd: true);
         }
     }

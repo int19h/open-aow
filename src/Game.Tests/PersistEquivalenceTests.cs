@@ -1672,7 +1672,6 @@ public sealed partial class PersistEquivalenceTests
                     foreach (CombatAction action in loaded)
                     {
                         Assert.Null(action.Owner);
-                        Assert.Equal(1, action.RefCount);
                     }
                 }
                 EqualBytes(Image(viaReadWrite), Image(fromDocument), label: "reference list document read");

@@ -4,7 +4,6 @@ using Aow.Engine.Nodes;
 using Aow.Formats.Tree;
 using Aow.Game.AI;
 using Aow.Game.AI.Groups;
-using Aow.Game.Combat;
 using Aow.Game.Commands;
 using Aow.Game.Draw;
 
@@ -157,13 +156,8 @@ public partial class WizardsTower(CustomNode? owner) : Structure(owner)
     {
         if (CanEnter(GetEngine().StrategicMap.SeatedPlayer))
         {
-            EnterWizardsTowerEventLog log = RefCountedInitialization.Run(
-                () => new EnterWizardsTowerEventLog(null, holder: CreationHolder()),
-                initialize: built =>
-                {
-                    built.Tower = this;
-                });
-            RefCountedInitialization.HandOffAndRelease(log, handOff: () => _ = log.Execute(true, trigger: ExecuteTrigger.User, done: null));
+            EnterWizardsTowerEventLog log = new(null, holder: CreationHolder()) { Tower = this };
+            _ = log.Execute(true, trigger: ExecuteTrigger.User, done: null);
             return true;
         }
         else
@@ -208,18 +202,12 @@ public partial class WizardsTower(CustomNode? owner) : Structure(owner)
             return new Verdict.Refused();
         }
 
-        // The initialization below sets it.
-        TokenControl? eventControl = null;
-        StructureTokenEvent tokenEvent = RefCountedInitialization.Run(
-            CreateTokenEvent,
-            initialize: built =>
-            {
-                SetupTokenEvent(built);
-                built.Action = 1;
-                built.Param = PlayerIdExtensions.ToOriginal(player);
-                eventControl = GetEngine().StrategicMap.TokenManager.GetTokenControl(player);
-            });
-        RefCountedInitialization.HandOffAndRelease(tokenEvent, handOff: () => eventControl!.AddEvent(tokenEvent));
+        StructureTokenEvent tokenEvent = CreateTokenEvent();
+        SetupTokenEvent(tokenEvent);
+        tokenEvent.Action = 1;
+        tokenEvent.Param = PlayerIdExtensions.ToOriginal(player);
+        TokenControl eventControl = GetEngine().StrategicMap.TokenManager.GetTokenControl(player);
+        eventControl.AddEvent(tokenEvent);
         return verdict;
     }
 

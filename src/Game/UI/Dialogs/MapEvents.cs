@@ -688,6 +688,10 @@ public sealed partial class MapEvents(UIContext ui) : UIModule(ui)
         {
             screen.Open(this, caster);
         }
+        else
+        {
+            caster.Dispose();
+        }
     }
 
     // aowMapEvents.pas:507
@@ -900,8 +904,7 @@ public sealed partial class MapEvents(UIContext ui) : UIModule(ui)
 
     internal static void ShowUnitSpellCaster(CastUnitSpellDialog dialog, UnitSpellCaster caster)
     {
-        _ = (dialog.CasterOrNull?.Release());
-        _ = caster.AddRef();
+        dialog.ClearCaster();
         dialog.Caster = caster;
         Hero? hero = dialog.UI.Engine.StrategicMap.UnitControl.FindUnitInPlay<Hero>(dialog.Caster.CasterSourceId);
         if (hero is null)

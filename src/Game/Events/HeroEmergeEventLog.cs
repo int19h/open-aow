@@ -1,8 +1,6 @@
 // Translated from AoWE.pas.
 using Aow.Engine.Nodes;
 using Aow.Formats.Tree;
-
-using Aow.Game.Combat;
 using Aow.Game.Magic.Abilities;
 using Aow.Game.Session;
 using Aow.Game.World.Map;
@@ -45,7 +43,7 @@ public partial class HeroEmergeEventLog(CustomNode? owner, EngineObject holder) 
         bool result = false;
         if (log is not null)
         {
-            RefCountedInitialization.HandOffAndRelease(log, handOff: () => result = log.Execute(immediate, trigger, done));
+            result = log.Execute(immediate, trigger, done);
         }
         else
         {
@@ -111,29 +109,24 @@ public partial class HeroEmergeEventLog(CustomNode? owner, EngineObject holder) 
         HeroJoinEventLog result;
         if (hero is not null && hero.Player == PlayerId.Independent && hero.OfferToJoin(Player) && hero.ArmyOwner is { } army)
         {
-            result = RefCountedInitialization.Run(
-                () => new HeroJoinEventLog(null, holder: CreationHolder()),
-                initialize: built =>
-                {
-                    built.JoinIndex = EventLogId.FromOriginal(Id);
-                    switch (_mode)
-                    {
-                        case HeroJoinMode.Emerged:
-                            built.SetupJoinArmy(army, Player, built.JoinMode);
-                            built.FirstUnitId = hero.UnitId;
-                            string format = AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), S: s_heroEmergedOfferFormat), arguments: [hero.HeroName, LocationName, built.Gold]);
-                            built.JoinMessage.Text = format;
-                            break;
-                        case HeroJoinMode.Resurrected:
-                            built.SetupJoinArmy(army, Player, built.JoinMode);
-                            built.FirstUnitId = hero.UnitId;
-                            string formattedText = AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), S: s_heroResurrectedOfferFormat), arguments: [hero.HeroName, built.Gold]);
-                            built.JoinMessage.Text = formattedText;
-                            break;
-                        default:
-                            break;
-                    }
-                });
+            result = new HeroJoinEventLog(null, holder: CreationHolder()) { JoinIndex = EventLogId.FromOriginal(Id) };
+            switch (_mode)
+            {
+                case HeroJoinMode.Emerged:
+                    result.SetupJoinArmy(army, Player, result.JoinMode);
+                    result.FirstUnitId = hero.UnitId;
+                    string format = AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), S: s_heroEmergedOfferFormat), arguments: [hero.HeroName, LocationName, result.Gold]);
+                    result.JoinMessage.Text = format;
+                    break;
+                case HeroJoinMode.Resurrected:
+                    result.SetupJoinArmy(army, Player, result.JoinMode);
+                    result.FirstUnitId = hero.UnitId;
+                    string formattedText = AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), S: s_heroResurrectedOfferFormat), arguments: [hero.HeroName, result.Gold]);
+                    result.JoinMessage.Text = formattedText;
+                    break;
+                default:
+                    break;
+            }
         }
         else
         {
@@ -147,17 +140,7 @@ public partial class HeroEmergeEventLog(CustomNode? owner, EngineObject holder) 
     public bool ExecuteAI()
     {
         HeroJoinEventLog? log = CreateHeroJoinEventLog();
-        bool result = false;
-        if (log is not null)
-        {
-            RefCountedInitialization.HandOffAndRelease(log, handOff: () => result = log.ExecuteAI());
-        }
-        else
-        {
-            return false;
-        }
-
-        return result;
+        return log is not null && log.ExecuteAI();
     }
 
     private static readonly string s_offersToJoinFormat = "%s offers to join!";

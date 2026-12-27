@@ -2,7 +2,6 @@
 
 using System.Diagnostics.CodeAnalysis;
 using Aow.Engine.Nodes;
-using Aow.Game.Combat;
 using Aow.Game.Draw;
 using Aow.Game.Magic.Abilities;
 
@@ -19,18 +18,8 @@ public sealed class AIMoveControl : EngineObject
     // AIGroup.pas:3911
     public AIMoveControl(CustomNode? owner) : base(owner)
     {
-        _pathSettings = RefCountedInitialization.Run(
-            () => new MoveControlSettings(null),
-            initialize: built => built.Holder = CreationHolder());
-        try
-        {
-            Clear();
-        }
-        catch
-        {
-            RefCountedInitialization.ReleaseOnFailure(_pathSettings);
-            throw;
-        }
+        _pathSettings = new MoveControlSettings(null) { Holder = CreationHolder() };
+        Clear();
     }
 
     public AIMoveControlStatus Status { get; private set; }
@@ -53,7 +42,7 @@ public sealed class AIMoveControl : EngineObject
     public override void Dispose()
     {
         Clear();
-        _ = _pathSettings.Release();
+        _pathSettings.Dispose();
         base.Dispose();
     }
 

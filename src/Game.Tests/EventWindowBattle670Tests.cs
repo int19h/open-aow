@@ -287,7 +287,6 @@ public sealed partial class EventWindowBattle670Tests(ITestOutputHelper output)
         map.ExitGame(ExitGameMode.Load, done: (_, exited) => answers.Add(exited));
         MessageEventLog unanswered = new(null, holder: map);
         map.PlayerControl.ExitNetworkGameCallback(unanswered);
-        _ = unanswered.Release();
         Assert.Equal([false, false, false], answers);
 
         void AssertExitsAsk()
@@ -525,7 +524,6 @@ public sealed partial class EventWindowBattle670Tests(ITestOutputHelper output)
             map.CombatMapDestroyed -= FallOnce;
             GameOverEventLog log = NewDefeat(map, player: other);
             map.ExecuteGameOverEvent(log);
-            _ = log.Release();
         }
     }
 
@@ -604,10 +602,7 @@ public sealed partial class EventWindowBattle670Tests(ITestOutputHelper output)
     }
 
     private static void Queue(StrategicMap map, EventLog log, string text, List<string> reported)
-    {
-        map.TriggerExecuteEventLog(log, immediate: false, done: _ => reported.Add(text));
-        _ = log.Release();
-    }
+        => map.TriggerExecuteEventLog(log, immediate: false, done: _ => reported.Add(text));
 
     private static void QueueMessage(StrategicMap map, string text, List<string> reported)
     {
@@ -648,7 +643,6 @@ public sealed partial class EventWindowBattle670Tests(ITestOutputHelper output)
         ArmyCombatMoveTokenEvent move = ArmyHexSprite.CreateArmyCombatMoveTokenEvent(attacker, selection, path, mode: ArmyMoveModes.None)!;
         Assert.NotNull(move);
         map.TokenManager.GetTokenControl(attacker.Army.Player).AddEvent(move);
-        _ = move.Release();
     }
 
     // A computer player attacks a new army of the seated player.

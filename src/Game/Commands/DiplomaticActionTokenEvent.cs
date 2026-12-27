@@ -16,14 +16,6 @@ public class DiplomaticActionTokenEvent(CustomNode? owner) : TokenEvent(owner)
     public int Operation { get; set; }
     public DiplomaticAction? Action { get; set; }
 
-    // Diplomacy.pas:1117
-    public override void Dispose()
-    {
-        base.Dispose();
-        DiplomaticAction? action = Action;
-        _ = (action?.Release());
-    }
-
     // Diplomacy.pas:1140
     public override void PersistFields(IPersister persister)
     {
@@ -67,18 +59,5 @@ public class DiplomaticActionTokenEvent(CustomNode? owner) : TokenEvent(owner)
         }
 
         return ExecuteResult.Done;
-    }
-
-    // Diplomacy.pas:1128
-    public void SetDiplomaticAction(DiplomaticAction? action)
-    {
-        DiplomaticAction? previousAction = Action;
-        if (previousAction != action)
-        {
-            _ = (previousAction?.Release());
-
-            _ = (action?.AddRef());
-            Action = action;
-        }
     }
 }

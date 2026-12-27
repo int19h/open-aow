@@ -144,15 +144,8 @@ public sealed class CampaignTransferSettings : EngineObject
             return;
         }
 
-        // The settings take their reference on the new leader before they store it and before
-        // the previous leader ends, which can throw. The original stored first and took the
-        // reference last.
         Leader? previous = Leader;
-        if (leader is not null && !leader.IsScopeTemporary)
-        {
-            _ = leader.AddRef();
-        }
-
+        leader?.ThrowIfDisposed();
         Leader = leader;
         if (previous is not null)
         {

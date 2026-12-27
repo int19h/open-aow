@@ -26,8 +26,6 @@ public sealed partial class CosmagicSurgeryDialog(UIContext ui) : UIModule(ui)
     // AoWDeformFaceDlg.pas:127
     public void Execute(CosmagicSurgerySpellCaster caster)
     {
-        _ = (CasterOrNull?.Release());
-        _ = caster.AddRef();
         Caster = caster;
         Troop? targetUnit = UI.Engine.StrategicMap.UnitControl.FindUnitInPlay(Caster.TargetUnitId);
         if (targetUnit is not null)
@@ -45,11 +43,7 @@ public sealed partial class CosmagicSurgeryDialog(UIContext ui) : UIModule(ui)
     }
 
     // AoWDeformFaceDlg.pas:121
-    public void Finish()
-    {
-        _ = (CasterOrNull?.Release());
-        Caster = null;
-    }
+    public void Finish() => Caster = null;
 
     // AoWDeformFaceDlg.pas:55
     public void CancelBtnClick()

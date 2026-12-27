@@ -22,19 +22,6 @@ public class ProductionTokenEvent(CustomNode? owner) : TokenEvent(owner)
     public bool Queue { get; set; }
     public int Index { get; set; }
 
-    // Structur.PAS:155
-    public override void Dispose()
-    {
-        if (Item is not null)
-        {
-            ProductionItem item = Item;
-            Item = null;
-            item.Dispose();
-        }
-
-        base.Dispose();
-    }
-
     // Structur.PAS:168
     public override void PersistFields(IPersister persister)
     {

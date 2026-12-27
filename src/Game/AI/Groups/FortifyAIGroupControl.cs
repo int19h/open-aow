@@ -489,39 +489,28 @@ public class FortifyAIGroupControl : AIGroupControl
     // MainAG.pas:287
     public int GetSurroundingEnemyStrength(MapCoordinate location, int radius)
     {
-        MoveControlSettings settings = RefCountedInitialization.Run(
-            () => new MoveControlSettings(null),
-            initialize: built =>
-            {
-                built.Player = Group.Player;
-                built.Holder = CreationHolder();
-            });
-        int result = 0;
-        RefCountedInitialization.HandOffAndRelease(settings, handOff: () =>
+        using MoveControlSettings settings = new(null) { Player = Group.Player, Holder = CreationHolder() };
+        settings.Mode |= MoveModes.LogProcessedMapFields | MoveModes.AI;
+        settings.SetSourcePosition(location);
+        settings.MovePointsMax = radius;
+        settings.ArmyHexSprite = null;
+        settings.Selection = 0;
+        int moveTypesIndex = (byte)MoveTypes.Flying;
+        settings.MovePointTable = MovementTables.MovePointTables[moveTypesIndex];
+        GetEngine().StrategicMap.MoveControl.ProcessMove(settings);
+        BattleFieldInfo info = BattleFieldInfo.SetupBattleFieldInfo(Group.Player, relation: Group.IndependentRelation, requests: BattleFieldInfoRequests.IgnorePassiveIndependents, damageTypes: AbilityRules.AllDamageTypes & ~DamageTypes.Wall);
+        info.FriendlyRelations = DiplomaticRelations.None;
+        BattleFieldStrength totalStrength = default;
+        for (int i = settings.ProcessedMapFields.Count - 1; i >= 0; i--)
         {
-            settings.Mode |= MoveModes.LogProcessedMapFields | MoveModes.AI;
-            settings.SetSourcePosition(location);
-            settings.MovePointsMax = radius;
-            settings.ArmyHexSprite = null;
-            settings.Selection = 0;
-            int moveTypesIndex = (byte)MoveTypes.Flying;
-            settings.MovePointTable = MovementTables.MovePointTables[moveTypesIndex];
-            GetEngine().StrategicMap.MoveControl.ProcessMove(settings);
-            BattleFieldInfo info = BattleFieldInfo.SetupBattleFieldInfo(Group.Player, relation: Group.IndependentRelation, requests: BattleFieldInfoRequests.IgnorePassiveIndependents, damageTypes: AbilityRules.AllDamageTypes & ~DamageTypes.Wall);
-            info.FriendlyRelations = DiplomaticRelations.None;
-            BattleFieldStrength totalStrength = default;
-            for (int i = settings.ProcessedMapFields.Count - 1; i >= 0; i--)
-            {
-                // The index is below the count, and the move control lists only fields.
-                MapField mapField = settings.ProcessedMapFields[i]!;
-                totalStrength += mapField.GetBattleFieldStrength(in info);
-            }
+            // The index is below the count, and the move control lists only fields.
+            MapField mapField = settings.ProcessedMapFields[i]!;
+            totalStrength += mapField.GetBattleFieldStrength(in info);
+        }
 
-            info.FriendlyStrength += totalStrength.FriendlyStrength;
-            info.Strength += totalStrength.Strength;
-            result = info.Strength;
-        });
-        return result;
+        info.FriendlyStrength += totalStrength.FriendlyStrength;
+        info.Strength += totalStrength.Strength;
+        return info.Strength;
     }
 
     // MainAG.pas:315

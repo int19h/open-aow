@@ -659,7 +659,6 @@ public sealed class BattleRules683Tests(ITestOutputHelper output)
             }
 
             Assert.Equal(ExecuteResult.Done, actual: result);
-            _ = token.Release();
         }
 
         string lines = string.Join(",", values: Units(map).Select(unit => damage.GetValueOrDefault(unit).ToString(CultureInfo.InvariantCulture)));
@@ -788,7 +787,6 @@ public sealed class BattleRules683Tests(ITestOutputHelper output)
     {
         TacticalBattleEndTurnTokenEvent token = new(null) { Holder = map.GetEngine() };
         Assert.Equal(ExecuteResult.Done, actual: token.Execute(map.GetEngine().StrategicMap.TokenManager.TokenExecutor));
-        _ = token.Release();
     }
 
     private static void EndTurnUntil(CombatMap map, int player)
@@ -816,11 +814,7 @@ public sealed class BattleRules683Tests(ITestOutputHelper output)
 
     private static void Kill(TacticalBattleUnit unit) => Assert.Equal(unit.HitPoints, actual: unit.ExecuteDamage(unit.HitPoints));
 
-    private static void Execute(CombatMap map, CombatAction action)
-    {
-        map.Combat.ExecuteCombatAction(action);
-        _ = action.Release();
-    }
+    private static void Execute(CombatMap map, CombatAction action) => map.Combat.ExecuteCombatAction(action);
 
     private static void Hold(CombatMap map, TacticalBattleUnit source, TacticalBattleUnit target, bool isWeb)
     {

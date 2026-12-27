@@ -39,7 +39,7 @@ public class MoveSelector : IDisposable
     public virtual void Dispose()
     {
         Clear();
-        _ = MoveControlSettings.Release();
+        MoveControlSettings.Dispose();
         MoveSettingsList.Dispose();
     }
 

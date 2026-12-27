@@ -139,7 +139,6 @@ public sealed class MissingSubjectWindow636Tests
         dialog.U1MouseDown(MouseButton.Left, shift: ShiftStates.None, x: 0, y: 0, slot: slot);
 
         ShowsTheDeadHero(windows, shown: (Hero)log.ArmyView.Units.GetUnit(slot));
-        _ = log.Release();
     }
 
     // The window lists the units of an army. It leaves out a unit that is gone and closes without the last one.
@@ -174,7 +173,6 @@ public sealed class MissingSubjectWindow636Tests
         }
 
         Assert.False(dialog.Window.Visible);
-        _ = log.Release();
     }
 
     private static int QueuedOrders(Windows windows) => windows.Map.TokenManager.GetTokenControl(PlayerId.Player1).Count;
@@ -209,7 +207,6 @@ public sealed class MissingSubjectWindow636Tests
         Assert.False(dialog.Window.Visible);
         Assert.Equal(orders, actual: QueuedOrders(windows));
         Assert.Equal(1, completions);
-        Assert.Equal(0, log.Release());
     }
 
     private static HeroJoinEventLog NewOffer(Windows windows, Hero hero)
@@ -249,7 +246,6 @@ public sealed class MissingSubjectWindow636Tests
         Assert.False(dialog.Window.Visible);
         Assert.Equal(orders, actual: QueuedOrders(windows));
         Assert.Equal(1, completions);
-        Assert.Equal(0, log.Release());
         dialog.HeroJoinDialogDestroy();
     }
 
@@ -270,7 +266,6 @@ public sealed class MissingSubjectWindow636Tests
 
         Assert.False(dialog.Window.Visible);
         Assert.Equal(1, completions);
-        Assert.Equal(0, log.Release());
         dialog.HeroJoinDialogDestroy();
     }
 
@@ -296,7 +291,6 @@ public sealed class MissingSubjectWindow636Tests
 
         Assert.False(dialog.Window.Visible);
         Assert.Equal(1, completions);
-        Assert.Equal(0, log.Release());
         dialog.PartyJoinDialogDestroy();
     }
 
@@ -353,7 +347,6 @@ public sealed class MissingSubjectWindow636Tests
         Assert.Equal(isDead ? 0 : 1, actual: centers.Count);
         Assert.Equal(isDead ? 0 : 1, actual: activations);
         windows.Map.SetCenterViewHandler(null);
-        _ = log.Release();
     }
 
     [InstalledManifestFact(playedSave: true)]
@@ -370,7 +363,6 @@ public sealed class MissingSubjectWindow636Tests
         Assert.Equal(ExecuteResult.DoneHalt, actual: order.Execute(null!));
 
         Assert.False(scroll.IsDisposed);
-        _ = order.Release();
     }
 
     [InstalledManifestFact(playedSave: true)]
@@ -389,7 +381,6 @@ public sealed class MissingSubjectWindow636Tests
         Assert.Equal(ExecuteResult.DoneHalt, actual: city.ExecuteTokenEvent(order, executor: null!));
 
         Assert.False(city.Building);
-        _ = order.Release();
     }
 
     // The map can hold its unit events back, so the death of the caster does not end the selection by itself.

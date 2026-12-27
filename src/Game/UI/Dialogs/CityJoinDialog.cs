@@ -39,8 +39,6 @@ public sealed partial class CityJoinDialog(UIContext ui) : UIModule(ui)
         Event = null;
         // The Show method sets the callback and the log together.
         done?.Invoke(log!);
-
-        _ = (log?.Release());
     }
 
     // AoWCityJoinDlg.pas:69
@@ -100,7 +98,6 @@ public sealed partial class CityJoinDialog(UIContext ui) : UIModule(ui)
     {
         EventWindows.CloseForNextLog(dialog.Window, holdsLog: () => dialog.EventOrNull is not null, finish: dialog.FinishDialog);
         dialog._done = done;
-        _ = eventValue.AddRef();
         dialog.Event = eventValue;
         NegotiateRequestEventLog log = dialog.Event;
         string text = log.JoinMessage.Text;

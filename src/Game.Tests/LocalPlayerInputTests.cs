@@ -1,78 +1,17 @@
 using Aow.Game.Combat;
-using Aow.Game.Draw.Images;
-using Aow.Game.Layout;
 using Aow.Game.Magic.Spells;
 using Aow.Game.UI;
 using Aow.Game.UI.Dialogs;
 using Aow.Game.Units;
-using Aow.Game.World.Map;
 
 namespace Aow.Game.Tests;
 
-// Issue 349 part B, review finding 5. LocalPlayerInput releases the handed caster exactly once
-// on every exit: a dialog that opens, a handler that throws, the combat path and a missing UI.
+// Issue 349 part B, review finding 5. A caster that LocalPlayerInput hands to no dialog
+// ends once: without a screen for it and with a missing UI. A handler that throws stays in the input.
 [Collection("Engine")]
 [EngineState]
 public sealed class LocalPlayerInputTests
 {
-    private sealed class MapScope : IDisposable
-    {
-        private readonly IDisposable _previousScope = EngineFixture.UseMap(EngineFixture.Engine.StrategicMapOrNull);
-
-        public MapScope()
-        {
-            Map = new StrategicMap(null, holder: EngineFixture.Engine);
-            EngineFixture.SetMap(Map);
-        }
-
-        public StrategicMap Map { get; }
-
-        public void Dispose() => _previousScope.Dispose();
-    }
-
-    // The graphics, fonts, general module, map events and disjunction dialog, loaded the way
-    // LayoutHandlerBindingTests loads its dialog.
-    private sealed class UiHost : IDisposable
-    {
-        private readonly Action<string> _previousMessage = LegacyApplication.MessageHandler;
-        private readonly string _previousImagePath = ImageLibraries.BaseImageLibraryPath;
-
-        internal UiHost()
-        {
-            UI = new UIContext(EngineFixture.Engine);
-            try
-            {
-                LegacyApplication.MessageHandler = _ => { };
-                ImageLibraries.BaseImageLibraryPath = EngineFixture.Root + Path.DirectorySeparatorChar;
-                LayoutSession session = new();
-                _ = UI.Load(session, module: new UIGraphics());
-                _ = UI.Load(session, module: new UIFonts());
-                _ = UI.Load(session, module: new General(UI));
-                _ = UI.Load(session, module: new MapEvents(UI));
-                _ = UI.Load(session, module: new DisjunctionDialog(UI));
-            }
-            catch
-            {
-                Dispose();
-                throw;
-            }
-            finally
-            {
-                ImageLibraries.BaseImageLibraryPath = _previousImagePath;
-                LegacyApplication.MessageHandler = _previousMessage;
-            }
-        }
-
-        internal UIContext UI { get; }
-
-        public void Dispose()
-        {
-            UI.Dispose();
-            ImageLibraries.BaseImageLibraryPath = _previousImagePath;
-            LegacyApplication.MessageHandler = _previousMessage;
-        }
-    }
-
     private static UIContext MinimalUi()
     {
         UIContext ui = new(EngineFixture.Engine);
@@ -81,56 +20,45 @@ public sealed class LocalPlayerInputTests
         return ui;
     }
 
-    [Fact]
-    public void DialogOpenReleasesTheHandedReferenceOnce()
+    // The input or the dialog that it opens ends the caster once.
+    private sealed class EndedSpellCaster : SpellCaster
     {
-        using MapScope scope = new();
-        using UiHost host = new();
-        LocalPlayerInput input = new(() => host.UI);
-        DisjunctionSpellCaster caster = new(null) { Holder = EngineFixture.Engine, CasterSpellId = SpellId.Disjunction, CasterSourceId = 11 };
-        input.ChooseSpellTargets(caster);
-        // The dialog took its own reference and the handed one is gone, so this release is the
-        // dialog reference and lands on zero.
-        Assert.Equal(0, caster.Release());
-        host.UI.DisjunctionDialog.ClearCaster();
+        public EndedSpellCaster() : base(owner: null) => Holder = EngineFixture.Engine;
+
+        internal int DisposeCount { get; private set; }
+
+        public override void Dispose()
+        {
+            DisposeCount += 1;
+            base.Dispose();
+        }
     }
 
     [Fact]
-    public void NoDialogReleasesOnce()
-    {
-        UIContext ui = MinimalUi();
-        LocalPlayerInput input = new(() => ui);
-        SpellCaster caster = new(null) { Holder = EngineFixture.Engine };
-        input.ChooseSpellTargets(caster);
-        Assert.Equal(-1, caster.Release());
-    }
-
-    [Fact]
-    public void HandlerThrowReleasesOnce()
+    public void ACasterWithoutADialogEndsOnce()
     {
         UIContext ui = MinimalUi();
         LocalPlayerInput input = new(() => ui);
-        UnitSpellCaster caster = new(null) { Holder = EngineFixture.Engine, CasterSpellId = SpellId.ConcealArea, CasterSourceId = 11 };
+        EndedSpellCaster caster = new();
         input.ChooseSpellTargets(caster);
-        Assert.Equal(-1, caster.Release());
+        Assert.Equal(1, caster.DisposeCount);
     }
 
     [Fact]
-    public void CombatHandlerThrowReleasesOnce()
+    public void AThrowOfTheHandlerStaysInTheInput()
     {
         UIContext ui = MinimalUi();
         LocalPlayerInput input = new(() => ui);
-        CombatSpellCaster caster = new(null) { Holder = EngineFixture.Engine, CombatCasterSpellId = SpellId.ConcealArea, CombatCasterSourceId = 11 };
-        input.ChooseCombatSpellTarget(caster);
-        Assert.Equal(-1, caster.Release());
+        input.ChooseSpellTargets(new UnitSpellCaster(null) { Holder = EngineFixture.Engine, CasterSpellId = SpellId.ConcealArea, CasterSourceId = 11 });
+        input.ChooseCombatSpellTarget(new CombatSpellCaster(null) { Holder = EngineFixture.Engine, CombatCasterSpellId = SpellId.ConcealArea, CombatCasterSourceId = 11 });
     }
 
     [Fact]
-    public void NoUiContextThrowsAndReleases()
+    public void NoUiContextThrowsAndEndsTheCaster()
     {
         LocalPlayerInput input = new(() => null);
-        SpellCaster caster = new(null) { Holder = EngineFixture.Engine };
+        EndedSpellCaster caster = new();
         _ = Assert.Throws<InvalidOperationException>(() => input.ChooseSpellTargets(caster));
-        Assert.Equal(-1, caster.Release());
+        Assert.Equal(1, caster.DisposeCount);
     }
 }

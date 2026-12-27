@@ -1,6 +1,5 @@
 // Translated from AoWE.pas.
 using Aow.Engine.Nodes;
-using Aow.Game.Combat;
 using Aow.Game.Magic.Abilities;
 using Aow.Game.Session;
 using Aow.Game.Units;
@@ -16,20 +15,10 @@ public sealed class AIMoveTargetSelector : EngineObject
     // AIGroup.pas:6375
     public AIMoveTargetSelector(CustomNode? owner) : base(owner)
     {
-        _settings = RefCountedInitialization.Run(
-            () => new MoveControlSettings(null),
-            initialize: built => built.Holder = CreationHolder());
-        try
-        {
-            _targets = new MoveTargetList(null) { Holder = CreationHolder() };
-            _bufferedTargets = new MoveTargetList(null) { Holder = CreationHolder() };
-            Units = new UnitUserList(null) { Holder = CreationHolder() };
-        }
-        catch
-        {
-            RefCountedInitialization.ReleaseOnFailure(_settings);
-            throw;
-        }
+        _settings = new MoveControlSettings(null) { Holder = CreationHolder() };
+        _targets = new MoveTargetList(null) { Holder = CreationHolder() };
+        _bufferedTargets = new MoveTargetList(null) { Holder = CreationHolder() };
+        Units = new UnitUserList(null) { Holder = CreationHolder() };
     }
 
     private Step _step;
@@ -79,7 +68,7 @@ public sealed class AIMoveTargetSelector : EngineObject
 
         _disposed = true;
         SetTransporter(null);
-        _ = _settings.Release();
+        _settings.Dispose();
         _targets.Dispose();
         _bufferedTargets.Dispose();
         Units.Dispose();
@@ -107,15 +96,14 @@ public sealed class AIMoveTargetSelector : EngineObject
                     outgoing.DropDisposedHolderPin();
                 }
             }
-            else if (!hadPin || !outgoing.ReleaseHolderPin())
+            else if (hadPin)
             {
-                _ = outgoing.Release();
+                outgoing.ReleaseHolderPin();
             }
         }
 
         if (transporter is not null)
         {
-            _ = transporter.AddRef();
             _transporter = transporter;
             _holdsTransporterPin = transporter.AddHolderPin();
         }
@@ -304,35 +292,27 @@ public sealed class AIMoveTargetSelector : EngineObject
                         MapCoordinate mapCoordinate = field.MapCoordinate;
                         if (_targets.IndexOfMapCoordinate(mapCoordinate) == -1 && field.GetAITarget(_control, info: TargetInfo) is { } data)
                         {
-                            bool mustStore = false;
-                            target = RefCountedInitialization.Run(
-                                () => new MoveTarget(null),
-                                initialize: built =>
-                                {
-                                    built.Holder = CreationHolder();
-                                    MapCoordinate fieldMapCoordinate = field.MapCoordinate;
-                                    built.Location = fieldMapCoordinate;
-                                    built.MovePoints = settings.GetMovePoints(field.HexX, field.HexY, field.HexLevel);
-                                    built.TransporterId = -1;
-                                    built.Data = data;
-                                    if (Mode.Contains(AIMoveTargetSelectorModes.CreateMovePaths))
-                                    {
-                                        built.MovePath = [];
-                                        GetEngine().StrategicMap.MoveControl.CalculatePath(_settings, path: built.MovePath, field.HexX, field.HexY, L: field.HexLevel);
-                                        mustStore = built.MovePath.Count != 0;
-                                    }
-                                    else
-                                    {
-                                        mustStore = true;
-                                    }
-                                });
-                            RefCountedInitialization.HandOffAndRelease(target, handOff: () =>
+                            target = new MoveTarget(null)
                             {
-                                if (mustStore)
-                                {
-                                    _ = _bufferedTargets.AddChild(target);
-                                }
-                            });
+                                Holder = CreationHolder(),
+                                Location = field.MapCoordinate,
+                                MovePoints = settings.GetMovePoints(field.HexX, field.HexY, field.HexLevel),
+                                TransporterId = -1,
+                                Data = data,
+                            };
+                            bool mustStore = true;
+                            if (Mode.Contains(AIMoveTargetSelectorModes.CreateMovePaths))
+                            {
+                                target.MovePath = [];
+                                GetEngine().StrategicMap.MoveControl.CalculatePath(_settings, path: target.MovePath, field.HexX, field.HexY, L: field.HexLevel);
+                                mustStore = target.MovePath.Count != 0;
+                            }
+
+                            if (mustStore)
+                            {
+                                _ = _bufferedTargets.AddChild(target);
+                            }
+
                             found = true;
                         }
                     }
@@ -437,20 +417,17 @@ public sealed class AIMoveTargetSelector : EngineObject
                         MapCoordinate mapCoordinate = field.MapCoordinate;
                         if (_targets.IndexOfMapCoordinate(mapCoordinate) == -1 && field.GetAITarget(_control, info: TargetInfo) is { } data && MovePointTable.CostOf(field.TerrainNumber, overlayIndex: field.OverlayType.ToOriginal() - MovementTables.FirstOverlay) >= 0)
                         {
-                            target = RefCountedInitialization.Run(
-                                () => new MoveTarget(null),
-                                initialize: built =>
-                                {
-                                    built.Holder = CreationHolder();
-                                    MapCoordinate fieldMapCoordinate = field.MapCoordinate;
-                                    built.Location = fieldMapCoordinate;
-                                    built.MovePoints = settings.GetMovePoints(field.HexX, field.HexY, field.HexLevel);
-                                    built.TransporterId = _transporter.UnitId;
-                                    built.Data = data;
-                                    built.MovePath = [];
-                                    GetEngine().StrategicMap.MoveControl.CalculatePath(_settings, path: built.MovePath, field.HexX, field.HexY, L: field.HexLevel);
-                                });
-                            RefCountedInitialization.HandOffAndRelease(target, handOff: () => _ = _bufferedTargets.AddChild(target));
+                            target = new MoveTarget(null)
+                            {
+                                Holder = CreationHolder(),
+                                Location = field.MapCoordinate,
+                                MovePoints = settings.GetMovePoints(field.HexX, field.HexY, field.HexLevel),
+                                TransporterId = _transporter.UnitId,
+                                Data = data,
+                                MovePath = [],
+                            };
+                            GetEngine().StrategicMap.MoveControl.CalculatePath(_settings, path: target.MovePath, field.HexX, field.HexY, L: field.HexLevel);
+                            _ = _bufferedTargets.AddChild(target);
                             found = true;
                         }
                     }

@@ -1,7 +1,6 @@
 // Translated from CitySpells.pas.
 using Aow.Engine.Nodes;
 using Aow.Game.Audio;
-using Aow.Game.Combat;
 using Aow.Game.Commands;
 using Aow.Game.Draw;
 using Aow.Game.Draw.Animations;
@@ -29,18 +28,14 @@ public class Anarchy : CityTargetSpell
         if (executeCount == 0)
         {
             targetCity = tokenEvent.GetSelectedCity();
-            // The initialize step below sets it.
-            EventLogbook logbook = null!;
-            LocationTextEventLog log = RefCountedInitialization.Run(
-                () => new LocationTextEventLog(null, holder: CreationHolder()),
-                initialize: built =>
-                {
-                    built.Player = source.Player;
-                    built.Text = Format(AbilityRules.TranslateResourceString(GetEngine(), S: GameText.CastFormat), args: [SpellName]);
-                    built.SetLocation(level: targetCity.HexLevel, y: targetCity.HexY, x: targetCity.HexX);
-                    logbook = GetEngine().StrategicMap.Players.GetPlayers(targetCity.Player).EventLogbook;
-                });
-            RefCountedInitialization.HandOffAndRelease(log, handOff: () => logbook.AddEvent(log));
+            LocationTextEventLog log = new(null, holder: CreationHolder())
+            {
+                Player = source.Player,
+                Text = Format(AbilityRules.TranslateResourceString(GetEngine(), S: GameText.CastFormat), args: [SpellName]),
+            };
+            log.SetLocation(level: targetCity.HexLevel, y: targetCity.HexY, x: targetCity.HexX);
+            EventLogbook logbook = GetEngine().StrategicMap.Players.GetPlayers(targetCity.Player).EventLogbook;
+            logbook.AddEvent(log);
             PlayDefaultCityEffects(source, targetCity);
             _ = targetCity.ValidateObservation(source.Player);
             // The city resources of the game all have image sequences.

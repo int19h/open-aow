@@ -29,19 +29,6 @@ public partial class CombatEventLog(CustomNode? owner, EngineObject holder) : Ev
     public CombatLogbook Logbook { get; private set; }
     public CombatLogbook? LogbookOrNull => Logbook;
 
-    // Combat2.pas:405
-    public override void Dispose()
-    {
-        CombatLogbook? logbook = LogbookOrNull;
-        if (logbook is not null)
-        {
-            _ = logbook.Release();
-            Logbook = null;
-        }
-
-        base.Dispose();
-    }
-
     // Combat2.pas:428
     public override void PersistFields(IPersister persister)
     {
@@ -155,17 +142,7 @@ public partial class CombatEventLog(CustomNode? owner, EngineObject holder) : Ev
     }
 
     // Combat2.pas:416
-    public void SetCombatLogbook(CombatLogbook? logbook)
-    {
-        CombatLogbook? previousLogbook = LogbookOrNull;
-        if (previousLogbook != logbook)
-        {
-            _ = (previousLogbook?.Release());
-
-            _ = (logbook?.AddRef());
-            Logbook = logbook;
-        }
-    }
+    public void SetCombatLogbook(CombatLogbook? logbook) => Logbook = logbook;
 
     public override void ViewLocation()
     {

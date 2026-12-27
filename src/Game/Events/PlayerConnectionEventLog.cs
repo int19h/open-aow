@@ -2,8 +2,6 @@
 using Aow.Engine.Nodes;
 
 using Aow.Formats;
-
-using Aow.Game.Combat;
 using Aow.Game.Magic.Abilities;
 using Aow.Game.Session;
 using Aow.Rtl;
@@ -22,15 +20,13 @@ public class PlayerConnectionEventLog(CustomNode? owner, EngineObject holder) : 
     // PlayerC.PAS:1714
     public override bool Yes()
     {
-        SaveGameEventLog log = RefCountedInitialization.Run(
-            () => new SaveGameEventLog(null, holder: CreationHolder()),
-            initialize: built =>
-            {
-                built.ShowsDuringBattle = true;
-                built.DefaultName = "";
-                built.Directory = $"{GetEngine().StartupDirectory}Save\\";
-            });
-        RefCountedInitialization.HandOffAndRelease(log, handOff: () => GetEngine().StrategicMap.TriggerTypedExecuteEventLog(log, immediate: false, done: ExitSaveGameCallback));
+        SaveGameEventLog log = new(null, holder: CreationHolder())
+        {
+            ShowsDuringBattle = true,
+            DefaultName = "",
+            Directory = $"{GetEngine().StartupDirectory}Save\\",
+        };
+        GetEngine().StrategicMap.TriggerTypedExecuteEventLog(log, immediate: false, done: ExitSaveGameCallback);
         return true;
     }
 

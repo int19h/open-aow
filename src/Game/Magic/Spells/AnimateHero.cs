@@ -1,6 +1,5 @@
 // Translated from GlobalSpells.pas.
 using Aow.Engine.Nodes;
-using Aow.Game.Combat;
 using Aow.Game.Commands;
 using Aow.Game.Draw;
 using Aow.Game.Draw.Animations;
@@ -63,38 +62,30 @@ public class AnimateHero : Spell
                 Hero hero = heroes[GetEngine().StrategicMap.Random(count)];
                 hero.Animate();
                 ArmyHexSprite army = HeroArrival.Place(hero, source);
-                LocationTextEventLog log = RefCountedInitialization.Run(
-                    () => new LocationTextEventLog(null, holder: CreationHolder()),
-                    initialize: built =>
-                    {
-                        built.Player = source.Player;
-                        built.Text = DelphiFormat.Format(AbilityRules.TranslateResourceString(GetEngine(), S: s_animatedFormat), args: [hero.HeroName]);
-                        built.SetLocation(level: army.HexLevel, y: army.HexY, x: army.HexX);
-                    });
-                RefCountedInitialization.HandOffAndRelease(log, handOff: () => EventLog.DistributeLocationEventLog(y: army.HexY, level: army.HexLevel, x: army.HexX, log: log, player: source.Player, execute: false));
+                LocationTextEventLog log = new(null, holder: CreationHolder())
+                {
+                    Player = source.Player,
+                    Text = DelphiFormat.Format(AbilityRules.TranslateResourceString(GetEngine(), S: s_animatedFormat), args: [hero.HeroName]),
+                };
+                log.SetLocation(level: army.HexLevel, y: army.HexY, x: army.HexX);
+                EventLog.DistributeLocationEventLog(y: army.HexY, level: army.HexLevel, x: army.HexX, log: log, player: source.Player, execute: false);
                 if (hero.OfferToJoin(source.Player))
                 {
                     HeroEmergeEventLog emergeLog = new(null, holder: CreationHolder());
-                    RefCountedInitialization.HandOffAndRelease(emergeLog, handOff: () =>
-                    {
-                        emergeLog.Setup(hero, source.Player, mode: HeroEmergeEventLog.HeroJoinMode.Resurrected);
-                        _ = emergeLog.Execute(true, trigger: ExecuteTrigger.Event, done: null);
-                    });
+                    emergeLog.Setup(hero, source.Player, mode: HeroEmergeEventLog.HeroJoinMode.Resurrected);
+                    _ = emergeLog.Execute(true, trigger: ExecuteTrigger.Event, done: null);
                 }
                 else
                 {
                     ArmyInfoEventLog infoLog = new(null, holder: CreationHolder());
-                    RefCountedInitialization.HandOffAndRelease(infoLog, handOff: () =>
-                    {
-                        int indexOf = army.Army.Units.IndexOf(hero);
-                        infoLog.ArmyView.Setup(army.Army, selection: (1 << indexOf).TruncateToByte());
-                        infoLog.Selection = 255;
-                        infoLog.Player = source.Player;
-                        string noJoinAnimate = AbilityRules.TranslateResourceString(GetEngine(), S: s_noJoinAnimateText);
-                        infoLog.Messages.Text = noJoinAnimate;
-                        infoLog.Triggers = ExecuteTriggers.Event;
-                        _ = infoLog.Execute(true, trigger: ExecuteTrigger.Event, done: null);
-                    });
+                    int indexOf = army.Army.Units.IndexOf(hero);
+                    infoLog.ArmyView.Setup(army.Army, selection: (1 << indexOf).TruncateToByte());
+                    infoLog.Selection = 255;
+                    infoLog.Player = source.Player;
+                    string noJoinAnimate = AbilityRules.TranslateResourceString(GetEngine(), S: s_noJoinAnimateText);
+                    infoLog.Messages.Text = noJoinAnimate;
+                    infoLog.Triggers = ExecuteTriggers.Event;
+                    _ = infoLog.Execute(true, trigger: ExecuteTrigger.Event, done: null);
                 }
             }
             else
@@ -126,17 +117,10 @@ public class AnimateHero : Spell
         _ = base.Activate(source);
         if (CanActivate(source).IsAllowed && !GetEngine().StrategicMap.Players.GetPlayers(source.Player).GetBusy())
         {
-            // The initialize step below sets it.
-            TokenControl eventValueControl = null!;
-            SpellTokenEvent eventValue = RefCountedInitialization.Run(
-                () => new SpellTokenEvent(null),
-                initialize: built =>
-                {
-                    built.Holder = CreationHolder();
-                    built.Initialize(SpellId, playerIndex: PlayerId.FromOriginal((byte)PlayerIdExtensions.ToOriginal(source.Player)), sourceId: source.UnitId, mana: GetCastingManaWithOriginalSlip());
-                    eventValueControl = GetEngine().StrategicMap.TokenManager.GetTokenControl(source.Player);
-                });
-            RefCountedInitialization.HandOffAndRelease(eventValue, handOff: () => eventValueControl.AddEvent(eventValue));
+            SpellTokenEvent eventValue = new(null) { Holder = CreationHolder() };
+            eventValue.Initialize(SpellId, playerIndex: PlayerId.FromOriginal((byte)PlayerIdExtensions.ToOriginal(source.Player)), sourceId: source.UnitId, mana: GetCastingManaWithOriginalSlip());
+            TokenControl eventValueControl = GetEngine().StrategicMap.TokenManager.GetTokenControl(source.Player);
+            eventValueControl.AddEvent(eventValue);
             return true;
         }
         else

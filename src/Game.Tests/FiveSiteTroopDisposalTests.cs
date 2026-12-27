@@ -104,8 +104,8 @@ public sealed class FiveSiteTroopDisposalTests
             Assert.Equal(0, destroyedNotifications);
             Assert.False(casterArmy.IsDisposed);
 
-            // Releasing the event disposes _targetUnits (UnitUserList.Clear), which disposes target once.
-            _ = spellEvent.Release();
+            // The end of the event disposes _targetUnits (UnitUserList.Clear), which disposes target once.
+            spellEvent.Dispose();
 
             Assert.True(target.IsDisposed);
             Assert.Equal(1, destroyedNotifications);
@@ -524,7 +524,6 @@ public sealed class FiveSiteTroopDisposalTests
         finally
         {
             world.Map.UnitDestroyed -= OnUnitDestroyed;
-            _ = action.Release();
         }
 
         battle.Dispose();
@@ -1459,7 +1458,6 @@ public sealed class FiveSiteTroopDisposalTests
         Assert.False(summonedSource.IsDisposed);
 
         action.Execute(battle);
-        _ = action.Release();
 
         Assert.Equal(experienceBefore, summonedSource.GetExperience());
         Assert.Equal(targetPlayerBefore, targetUnit.CombatPlayer);
@@ -1519,7 +1517,6 @@ public sealed class FiveSiteTroopDisposalTests
         Assert.True(summonedTarget.RemoveAbility(AbilityId.Summoned));
 
         action.Execute(battle);
-        _ = action.Release();
 
         Assert.Equal(experienceBefore, summonedSource.GetExperience());
         Assert.False(summonedTarget.GetAbilityEnabled(AbilityId.Decay));
@@ -1604,7 +1601,6 @@ public sealed class FiveSiteTroopDisposalTests
         finally
         {
             world.Map.UnitDestroyed -= OnUnitDestroyed;
-            _ = action.Release();
         }
 
         battle.Dispose();
@@ -1684,7 +1680,6 @@ public sealed class FiveSiteTroopDisposalTests
         finally
         {
             world.Map.UnitDestroyed -= OnUnitDestroyed;
-            _ = action.Release();
         }
 
         battle.Dispose();
@@ -1788,15 +1783,6 @@ public sealed class FiveSiteTroopDisposalTests
         Assert.False(summonedTarget.GetAbilityEnabled(AbilityId.Panicked));
         Assert.Equal(2, summonedTarget.GetHitPoints());
 
-        _ = entangle.Release();
-        _ = entangleSpell.Release();
-        _ = slow.Release();
-        _ = web.Release();
-        _ = turnUndead.Release();
-        _ = turnUndeadSpell.Release();
-        _ = tacticalPrayer.Release();
-        _ = tacticalTerror.Release();
-
         battle.UpdateStatus();
         battle.Finalize();
         battle.Dispose();
@@ -1879,9 +1865,6 @@ public sealed class FiveSiteTroopDisposalTests
         Assert.True(liveEnemy.GetAbilityEnabled(AbilityId.Panicked));
         Assert.False(summonedEnemy.GetAbilityEnabled(AbilityId.Panicked));
 
-        _ = prayer.Release();
-        _ = terror.Release();
-
         battle.Deactivate();
         battle.UpdateStatus();
         battle.Finalize();
@@ -1944,9 +1927,6 @@ public sealed class FiveSiteTroopDisposalTests
         Assert.False(summonedTarget.GetAbilityEnabled(AbilityId.Stunned));
         Assert.False(summonedTarget.GetAbilityEnabled(AbilityId.Panicked));
         Assert.False(summonedTarget.GetAbilityEnabled(AbilityId.Entangled));
-
-        _ = damageAction.Release();
-        _ = strikeAction.Release();
 
         battle.UpdateStatus();
         battle.Finalize();
@@ -2039,11 +2019,6 @@ public sealed class FiveSiteTroopDisposalTests
         Assert.Equal(50, world.Map.Players[PlayerId.Player1].MagicControl.Mana);
         Assert.Equal(1, woundedAlly.GetHitPoints());
         Assert.Same(enemy, enemyUnit.Troop);
-
-        _ = dispelAbility.Release();
-        _ = healAction.Release();
-        _ = dispelSpell.Release();
-        _ = animateDead.Release();
 
         battle.UpdateStatus();
         battle.Finalize();
@@ -2226,16 +2201,6 @@ public sealed class FiveSiteTroopDisposalTests
         Assert.Equal(1, summonedTarget.GetHitPoints());
         Assert.Same(summonedTarget, targetUnit.Troop);
 
-        _ = entangleSpell.Release();
-        _ = combatSpell.Release();
-        _ = tacticalTerror.Release();
-        _ = unitSpell.Release();
-        _ = dispelSpell.Release();
-        _ = animateDead.Release();
-        _ = healAction.Release();
-        _ = dispelAbility.Release();
-        _ = selfDestruct.Release();
-
         battle.UpdateStatus();
         battle.Finalize();
         battle.Dispose();
@@ -2293,12 +2258,10 @@ public sealed class FiveSiteTroopDisposalTests
         EntangleCombatAction skippedEntangle = new(null!) { Holder = EngineFixture.Engine };
         skippedEntangle.Initialize(sourceId: healerId, targetId: summonedId, successful: true);
         battle.ExecuteCombatAction(skippedEntangle);
-        _ = skippedEntangle.Release();
 
         HealingCombatAction skippedHeal = new(null!) { Holder = EngineFixture.Engine };
         skippedHeal.Initialize(sourceId: healerId, targetId: summonedId);
         battle.ExecuteCombatAction(skippedHeal);
-        _ = skippedHeal.Release();
 
         SelfDestructCombatAction skippedTargetSelfDestruct = new(null!)
         {
@@ -2308,18 +2271,15 @@ public sealed class FiveSiteTroopDisposalTests
             Damage = 10,
         };
         battle.ExecuteCombatAction(skippedTargetSelfDestruct);
-        _ = skippedTargetSelfDestruct.Release();
 
         // Action with a retired source is cancelled before logging and never enters Logbook.Actions.
         EntangleCombatAction cancelledAction = new(null!) { Holder = EngineFixture.Engine };
         cancelledAction.Initialize(sourceId: summonedId, targetId: healerId, successful: true);
         battle.ExecuteCombatAction(cancelledAction);
-        _ = cancelledAction.Release();
 
         // Trailing marker so CombatViewer.SetPosition(Actions.Count) replays all 3 preceding actions.
         NewCombatRoundCombatAction trailingRound = new(null!) { Holder = EngineFixture.Engine };
         battle.ExecuteCombatAction(trailingRound);
-        _ = trailingRound.Release();
 
         // Live battle expectations.
         Assert.Equal(4, battle.Logbook!.Actions.Count);
@@ -2399,12 +2359,10 @@ public sealed class FiveSiteTroopDisposalTests
             };
             secondDispel.EnchantmentIds.Add(enchantmentId);
             secondDispel.Execute(capturedBattle!);
-            _ = secondDispel.Release();
 
             EntangleCombatAction nestedEntangle = new(null!) { Holder = EngineFixture.Engine };
             nestedEntangle.Initialize(sourceId: capturedSource.Id, targetId: destroyedUnit.Id, successful: true);
             nestedEntangle.Execute(capturedBattle!);
-            _ = nestedEntangle.Release();
         });
         EngineFixture.Engine.GamePack.AbilityControl.RegisterAbility(probeAbility);
         EngineFixture.GiveAbility(summonedDefender, abilityId: probeAbility.AbilityId);
@@ -2440,7 +2398,6 @@ public sealed class FiveSiteTroopDisposalTests
         action.EnchantmentIds.Add(enchantmentId);
 
         action.Execute(battle);
-        _ = action.Release();
 
         Assert.True(callbackRan);
         Assert.False(enabledInCallback);
@@ -2502,17 +2459,14 @@ public sealed class FiveSiteTroopDisposalTests
         prayer.Generate(casterUnit);
         Assert.Contains(casterUnit.Id, collection: prayer.TargetIds);
         Assert.DoesNotContain(retiredAllyUnit.Id, collection: prayer.TargetIds);
-        _ = prayer.Release();
 
         FastBattleTerrorCombatAction terror = new(null!) { Holder = EngineFixture.Engine };
         terror.Generate(casterUnit);
         Assert.DoesNotContain(retiredEnemyUnit.Id, collection: terror.TargetIds);
-        _ = terror.Release();
 
         HealingCombatAction heal = new(null!) { Holder = EngineFixture.Engine };
         heal.Initialize(sourceId: casterUnit.Id, targetId: retiredAllyUnit.Id);
         heal.Execute(battle);
-        _ = heal.Release();
         Assert.Equal(1, retiredAlly.GetHitPoints());
 
         battle.Deactivate();
@@ -2883,7 +2837,6 @@ public sealed class FiveSiteTroopDisposalTests
         finally
         {
             world.Map.UnitDestroyed -= OnUnitDestroyed;
-            _ = tokenEvent.Release();
         }
 
         AssertDisposedTroopThrowsOnUse(summonedTarget, army: casterArmy);
@@ -2993,7 +2946,6 @@ public sealed class FiveSiteTroopDisposalTests
         finally
         {
             world.Map.UnitDestroyed -= OnUnitDestroyed;
-            _ = tokenEvent.Release();
         }
 
         AssertDisposedTroopThrowsOnUse(summoned, army: army);
@@ -3146,7 +3098,7 @@ public sealed class FiveSiteTroopDisposalTests
     public void ArmyViewHeroAndLeaderCopiesRetireAndDisposeOnClearWhileLiveHeroesStayAlive()
     {
         // Package 3 (Hero.SetOwner): ArmyView.Setup creates unregistered Hero and Leader copies
-        // inside ArmyInfoEventLog and ArmyEventLog. Disposing those logs retires and disposes each
+        // inside ArmyInfoEventLog and ArmyEventLog. Disposing such a view retires and disposes each
         // unregistered copy once (deferring while a holder pin exists), keeps live registered heroes
         // intact, and rejects post-dispose use with ObjectDisposedException.
         using DisposalWorld world = new();
@@ -3201,10 +3153,10 @@ public sealed class FiveSiteTroopDisposalTests
         world.Map.UnitDestroyed += OnUnitDestroyed;
         try
         {
-            infoLog.Dispose();
-            eventLog.Dispose();
+            infoLog.ArmyView.Dispose();
+            eventLog.ArmyView.Dispose();
 
-            // Unpinned copies disposed once with RefCount untouched (explicit Dispose, not zero).
+            // Unpinned copies are disposed once.
             Assert.True(infoLeaderCopy.IsRetired);
             Assert.True(infoLeaderCopy.IsDisposed);
             Assert.Equal(1, infoLeaderDestroyed);
@@ -3321,8 +3273,6 @@ public sealed class FiveSiteTroopDisposalTests
         Assert.True(unitList.AddUnit(predUnit));
         Assert.True(unitList.AddUnit(unregisteredHero));
         Assert.True(unitList.AddUnit(unregisteredLeader));
-        _ = unregisteredHero.Release();
-        _ = unregisteredLeader.Release();
 
         int heroDestroyed = 0;
         int leaderDestroyed = 0;
@@ -3426,7 +3376,6 @@ public sealed class FiveSiteTroopDisposalTests
         using Army unactivatedArmy = new(null) { Holder = EngineFixture.Engine };
         Hero ownedUnregistered = new(null) { Holder = EngineFixture.Engine, Player = PlayerId.Player1 };
         Assert.True(unactivatedArmy.AddUnit(ownedUnregistered));
-        _ = ownedUnregistered.Release();
 
         int unregisteredDestroyed = 0;
         void OnUnitDestroyed(object? sender, TroopEventArgs e)
@@ -3515,7 +3464,6 @@ public sealed class FiveSiteTroopDisposalTests
         // Set Race to 99 (no player on the map has race 99, so RaceToPlayer returns -1 -> null).
         _ = typeof(Hero).GetProperty(nameof(Hero.Race))!.GetSetMethod(nonPublic: true)!.Invoke(directLeader, parameters: [99]);
         Assert.True(unactivatedArmy.AddUnit(directLeader));
-        _ = directLeader.Release();
 
         // Case 2: Activate triggered inside Army.AddChild -> Troop.SetOwner -> Hero.SetOwner pins.
         (Army activatedArmy, _) = world.PlaceUnitArmy(x: 2, y: 2, player: PlayerId.Independent);
@@ -3585,7 +3533,6 @@ public sealed class FiveSiteTroopDisposalTests
         using Army unactivatedArmy = new(null) { Holder = EngineFixture.Engine, Player = PlayerId.Player1 };
         Leader ownedUnregistered = new(null) { Holder = EngineFixture.Engine, Player = PlayerId.Player1 };
         Assert.True(unactivatedArmy.AddUnit(ownedUnregistered));
-        _ = ownedUnregistered.Release();
 
         int destroyed = 0;
         void OnUnitDestroyed(object? sender, TroopEventArgs e)
@@ -3630,7 +3577,6 @@ public sealed class FiveSiteTroopDisposalTests
         leader.SetHeroResourceIndex(0);
         _ = typeof(Hero).GetProperty(nameof(Hero.Race))!.GetSetMethod(nonPublic: true)!.Invoke(leader, parameters: [99]);
         Assert.True(unactivatedArmy.AddUnit(leader));
-        _ = leader.Release();
 
         HeroControl heroControl = world.Map.HeroControl!;
         void OnChanged(object? sender, EventArgs e)
@@ -3675,7 +3621,6 @@ public sealed class FiveSiteTroopDisposalTests
         leader.SetHeroResourceIndex(0);
         _ = typeof(Hero).GetProperty(nameof(Hero.Race))!.GetSetMethod(nonPublic: true)!.Invoke(leader, parameters: [99]);
         Assert.True(army.AddUnit(leader));
-        _ = leader.Release();
         army.Status |= ArmyStatuses.Activated;
         int thrown = 0;
         army.SetUpdateHandler(_ =>
@@ -3724,7 +3669,6 @@ public sealed class FiveSiteTroopDisposalTests
         leader.SetHeroResourceIndex(0);
         _ = typeof(Hero).GetProperty(nameof(Hero.Race))!.GetSetMethod(nonPublic: true)!.Invoke(leader, parameters: [99]);
         Assert.True(army.AddUnit(leader));
-        _ = leader.Release();
         CombatUnit battleUnit = new(null) { Holder = EngineFixture.Engine };
         battleUnit.SetUnit(leader);
         Assert.True(leader.IsHeldByBattle);
@@ -3773,7 +3717,6 @@ public sealed class FiveSiteTroopDisposalTests
         leader.SetHeroResourceIndex(0);
         _ = typeof(Hero).GetProperty(nameof(Hero.Race))!.GetSetMethod(nonPublic: true)!.Invoke(leader, parameters: [99]);
         Assert.True(army.AddUnit(leader));
-        _ = leader.Release();
         using UnitUserList hold = new(null) { Holder = EngineFixture.Engine };
         Assert.True(hold.AddUnit(leader));
         HeroControl heroControl = world.Map.HeroControl!;
@@ -3824,7 +3767,6 @@ public sealed class FiveSiteTroopDisposalTests
         _ = typeof(Hero).GetProperty(nameof(Hero.Race))!.GetSetMethod(nonPublic: true)!.Invoke(leader, parameters: [99]);
         HeroControl heroControl = world.Map.HeroControl!;
         Assert.True(heroControl.RegisterHero(leader));
-        _ = leader.Release();
         Assert.True(leader.Registered);
         Assert.Null(leader.Owner);
 
@@ -3900,7 +3842,6 @@ public sealed class FiveSiteTroopDisposalTests
             Damage = 10,
         };
         battle.ExecuteCombatAction(strike);
-        _ = strike.Release();
 
         CombatObjectTurnDoneCombatAction turnDone = new(null!)
         {
@@ -3908,12 +3849,10 @@ public sealed class FiveSiteTroopDisposalTests
             CombatObjectId = heroId,
         };
         battle.ExecuteCombatAction(turnDone);
-        _ = turnDone.Release();
 
         // SetPosition(Actions.Count) replays every action except the last one.
         NewCombatRoundCombatAction trailingRound = new(null!) { Holder = EngineFixture.Engine };
         battle.ExecuteCombatAction(trailingRound);
-        _ = trailingRound.Release();
 
         Assert.True(heroUnit.Status.Contains(CombatObjectStatuses.Destroyed));
         Assert.False(hero.IsRetired);
@@ -4242,7 +4181,6 @@ public sealed class FiveSiteTroopDisposalTests
         try
         {
             corpseUnit.SetUnit(risen);
-            _ = risen.Release();
         }
         finally
         {
@@ -4305,7 +4243,6 @@ public sealed class FiveSiteTroopDisposalTests
         finally
         {
             world.Map.UnitDestroyed -= OnUnitDestroyed;
-            _ = action.Release();
         }
 
         Assert.True(oldUnit.IsRetired);
@@ -4355,10 +4292,8 @@ public sealed class FiveSiteTroopDisposalTests
             Damage = 10,
         };
         battle.ExecuteCombatAction(strike);
-        _ = strike.Release();
         NewCombatRoundCombatAction trailingRound = new(null!) { Holder = EngineFixture.Engine };
         battle.ExecuteCombatAction(trailingRound);
-        _ = trailingRound.Release();
         Assert.True(heroUnit.Status.Contains(CombatObjectStatuses.Destroyed));
 
         using CombatViewer viewer = new(EngineFixture.Engine);
@@ -4905,7 +4840,6 @@ public sealed class FiveSiteTroopDisposalTests
         Hero hero = NewUnregisteredHero(unitId: 8_010);
         HeroControl control = world.Map.HeroControl;
         Assert.True(control.RegisterHero(hero));
-        _ = hero.Release();
         Assert.Null(hero.Owner);
         Assert.True(hero.Registered);
         int destroyed = 0;
@@ -5058,7 +4992,6 @@ public sealed class FiveSiteTroopDisposalTests
         finally
         {
             world.Map.UnitDestroyed -= OnUnitDestroyed;
-            _ = spell.Release();
         }
 
         Assert.NotNull(summoned);
@@ -5114,7 +5047,6 @@ public sealed class FiveSiteTroopDisposalTests
         finally
         {
             world.Map.UnitDestroyed -= OnUnitDestroyed;
-            _ = spell.Release();
         }
 
         Assert.NotNull(summoned);
@@ -5166,17 +5098,10 @@ public sealed class FiveSiteTroopDisposalTests
             Player = PlayerId.Independent,
         };
 
-        try
-        {
-            ExecuteResult result = world.Map.TokenManager.TokenExecutor.ExecuteTokenEvent(tokenEvent);
-            Assert.Equal(ExecuteResult.Done, result);
-            Assert.True(independent.IsRetired);
-            Assert.False(independent.IsDisposed);
-        }
-        finally
-        {
-            _ = tokenEvent.Release();
-        }
+        ExecuteResult result = world.Map.TokenManager.TokenExecutor.ExecuteTokenEvent(tokenEvent);
+        Assert.Equal(ExecuteResult.Done, result);
+        Assert.True(independent.IsRetired);
+        Assert.False(independent.IsDisposed);
 
         hold.Clear();
         Assert.True(independent.IsDisposed);
@@ -5206,15 +5131,8 @@ public sealed class FiveSiteTroopDisposalTests
             Player = PlayerId.Player1,
         };
 
-        try
-        {
-            ExecuteResult result = world.Map.TokenManager.TokenExecutor.ExecuteTokenEvent(tokenEvent);
-            Assert.Equal(ExecuteResult.Done, result);
-        }
-        finally
-        {
-            _ = tokenEvent.Release();
-        }
+        ExecuteResult result = world.Map.TokenManager.TokenExecutor.ExecuteTokenEvent(tokenEvent);
+        Assert.Equal(ExecuteResult.Done, result);
 
         Assert.False(unit.IsRetired);
         Assert.False(unit.IsDisposed);
@@ -5616,7 +5534,6 @@ public sealed class FiveSiteTroopDisposalTests
         leader.SetHeroResourceIndex(0);
         _ = typeof(Hero).GetProperty(nameof(Hero.Race))!.GetSetMethod(nonPublic: true)!.Invoke(leader, parameters: [99]);
         Assert.True(throwArmy.AddUnit(leader));
-        _ = leader.Release();
         HeroControl heroControl = world.Map.HeroControl!;
         void OnChanged(object? sender, EventArgs e)
         {
@@ -5750,7 +5667,7 @@ public sealed class FiveSiteTroopDisposalTests
     {
         // Watch list item 3: a world torn down with an executing battle finalizes the battle first,
         // while the map content still exists. Survivors return to map armies on the counted path.
-        // Only the battle death and the logbook copies retire.
+        // Only the battle death retires. The logbook copies never entered play.
         DisposalWorld world = new();
         try
         {
@@ -5775,8 +5692,6 @@ public sealed class FiveSiteTroopDisposalTests
             battle.AddAdjacentArmies();
             battle.Initialize();
             battle.Activate();
-            List<Troop> copies = BattleTroops(battle.Logbook!.InitialData);
-            Assert.Equal(3, copies.Count);
             // While the battle is active, every troop belongs to its party army, not to its map army.
             foreach (Unit alive in (Unit[])[attacker, survivor])
             {
@@ -5791,12 +5706,6 @@ public sealed class FiveSiteTroopDisposalTests
 
             Assert.True(killed.IsRetired);
             Assert.True(killed.IsDisposed);
-            foreach (Troop copy in copies)
-            {
-                Assert.True(copy.IsRetired);
-                Assert.True(copy.IsDisposed);
-            }
-
             // The battle placed the survivors back on map armies before the map content went, so
             // they never left play at a battle unit and stay on the counted path.
             foreach (Unit alive in (Unit[])[attacker, survivor])
@@ -5879,7 +5788,6 @@ public sealed class FiveSiteTroopDisposalTests
         finally
         {
             world.Map.UnitDestroyed -= OnUnitDestroyed;
-            _ = action.Release();
         }
 
         Assert.Equal(1, corpseDestroyed);
@@ -5915,7 +5823,6 @@ public sealed class FiveSiteTroopDisposalTests
         PossessCombatAction possession = new(null!) { Holder = EngineFixture.Engine };
         possession.Initialize(sourceId: sourceUnit.Id, targetId: targetUnit.Id, successful: true);
         possession.Execute(battle);
-        _ = possession.Release();
         Assert.Same(possessed, sourceUnit.Troop);
         Assert.True(possessed.GetAbilityEnabled(AbilityId.Possessed));
         Assert.True(possessed.ExpandAbility(AbilityId.Decay));
@@ -6343,7 +6250,6 @@ public sealed class FiveSiteTroopDisposalTests
         unit.SetHitPoints(5);
         unit.SetMovePoints(16);
         Assert.True(defenders.AddUnit(unit));
-        _ = unit.Release();
         return unit;
     }
 
@@ -6576,8 +6482,6 @@ public sealed class FiveSiteTroopDisposalTests
         _ = Assert.Throws<ObjectDisposedException>(disposed.Changed);
         _ = Assert.Throws<ObjectDisposedException>(disposed.Activate);
         _ = Assert.Throws<ObjectDisposedException>(disposed.Deactivate);
-        _ = Assert.Throws<ObjectDisposedException>(() => disposed.AddRef());
-        _ = Assert.Throws<ObjectDisposedException>(() => disposed.Release());
         _ = Assert.Throws<ObjectDisposedException>(() => disposed.GetStrength(DamageType.Physical));
         _ = Assert.Throws<ObjectDisposedException>(() => disposed.Place(1, 1, L: 0, player: PlayerId.Player1, mode: UnitPlaceModes.None));
         _ = Assert.Throws<ObjectDisposedException>(() =>
@@ -6884,7 +6788,6 @@ public sealed class FiveSiteTroopDisposalTests
             troop.SetOwnerWithoutNotify(army);
             army.Status = previous;
             // The army owns the troop. Release does not end it.
-            _ = troop.Release();
             troop.UnitStatus |= UnitStatuses.Registered | UnitStatuses.Activated;
             Map.UnitControl.UnitTable.Add(troop.UnitId, value: troop);
             Map.UnitControl.Units.Add(troop);

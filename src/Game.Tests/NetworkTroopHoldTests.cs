@@ -111,7 +111,6 @@ public sealed class NetworkTroopHoldTests
 
             ExecuteResult result = world.Map.TokenManager.TokenExecutor.ExecuteTokenEvent(terminate);
             Assert.Equal(ExecuteResult.Done, result);
-            _ = terminate.Release();
         }
         finally
         {
@@ -232,7 +231,6 @@ public sealed class NetworkTroopHoldTests
                 ExitMode = ExitGameMode.Exit,
             };
             Assert.Equal(ExecuteResult.Done, world.Map.TokenManager.TokenExecutor.ExecuteTokenEvent(terminate));
-            _ = terminate.Release();
 
             // Handing the seat to AI ended leaving's Turn-mode turn. Advance naturally through the
             // remaining seats so leaving enters its first full AI turn cleanly.
@@ -250,7 +248,6 @@ public sealed class NetworkTroopHoldTests
                     Day = world.Map.Day,
                 };
                 Assert.Equal(ExecuteResult.Done, world.Map.TokenManager.TokenExecutor.ExecuteTokenEvent(endTurn));
-                _ = endTurn.Release();
                 for (int drain = 0; drain < 10; drain++)
                 {
                     world.Map.TokenManager.Process();
@@ -336,7 +333,6 @@ public sealed class NetworkTroopHoldTests
         UnitSpellTokenEvent queuedSpell = new(null) { Holder = EngineFixture.Engine };
         queuedSpell.TargetUnitIds.Add(attackerFirst.UnitId);
         defenderControl.AddEvent(queuedSpell);
-        _ = queuedSpell.Release();
         Assert.Equal(1, defenderControl.GetCount());
 
         Assert.Empty(InvariantChecks.Check(world.Invariants));
@@ -376,7 +372,6 @@ public sealed class NetworkTroopHoldTests
             Assert.Equal(ExecuteResult.Done, result);
 
             // Release the old move before driving Choose callback to prove request and recreated move stay valid (item 4).
-            _ = move.Release();
 
             if (resolveMode == GameSettings.CombatResolveMode.Choose)
             {
@@ -435,7 +430,6 @@ public sealed class NetworkTroopHoldTests
         UnitSpellTokenEvent queuedSpell = new(null) { Holder = EngineFixture.Engine };
         queuedSpell.TargetUnitIds.Add(defenderUnit.UnitId);
         control.AddEvent(queuedSpell);
-        _ = queuedSpell.Release();
         Assert.Equal(1, control.GetCount());
 
         Assert.Empty(InvariantChecks.Check(world.Invariants));
@@ -485,8 +479,6 @@ public sealed class NetworkTroopHoldTests
                 capturedRequest.Select(expectedCombatType);
                 capturedDone(capturedRequest);
             }
-
-            _ = move.Release();
         }
         finally
         {
@@ -502,7 +494,7 @@ public sealed class NetworkTroopHoldTests
         Assert.Equal(expectedCombatType, (CombatType)MemberNames.Field(typeof(ArmyCombatMoveTokenEvent), name: "_combatType")!.GetValue(recreated)!);
         Assert.Same(world.Field(2, 2).GetArmyHexSprite(), recreated.ArmyHexSprite);
 
-        // Both split and full selections leave every troop on its live army with its original ref count.
+        // Both split and full selections leave every troop on its live army with the holds it had.
         Assert.False(attackerArmy.IsDisposed);
         Assert.False(defenderArmy.IsDisposed);
         Assert.Same(attackerArmy, world.Field(2, 2).GetArmyHexSprite()?.Army);
@@ -550,7 +542,6 @@ public sealed class NetworkTroopHoldTests
             }
 
             Assert.Equal(ExecuteResult.Done, result);
-            _ = move.Release();
         }
         finally
         {
@@ -579,7 +570,6 @@ public sealed class NetworkTroopHoldTests
         // Advance TokenCounter to 1 so a package with TokenCounter 0 exercises the stale-discard branch.
         TokenEvent advance = new(null) { Holder = EngineFixture.Engine };
         world.Map.TokenManager.TokenExecutor.AddSystemEvent(advance);
-        _ = advance.Release();
         _ = world.Map.TokenManager.TokenExecutor.ProcessSystemTokenEvents();
         Assert.Equal(1, world.Map.TokenManager.TokenExecutor.TokenCounter);
 
@@ -591,20 +581,16 @@ public sealed class NetworkTroopHoldTests
 
         DisbandUnitTokenEvent staleDisband = new(null) { Holder = EngineFixture.Engine, UnitId = secondUnit.UnitId, TokenCounter = 0 };
         outgoing.TokenEvents.Add(staleDisband);
-        _ = staleDisband.Release();
 
         DisbandUnitTokenEvent disband = new(null) { Holder = EngineFixture.Engine, UnitId = secondUnit.UnitId, TokenCounter = 1 };
         outgoing.TokenEvents.Add(disband);
-        _ = disband.Release();
 
         UnitSpellTokenEvent spell = new(null) { Holder = EngineFixture.Engine, TokenCounter = 2 };
         spell.TargetUnitIds.Add(firstUnit.UnitId);
         outgoing.TokenEvents.Add(spell);
-        _ = spell.Release();
 
         TerminatePlayerTokenEvent terminate = new(null) { Holder = EngineFixture.Engine, Player = PlayerId.Player2, TokenCounter = 3 };
         outgoing.TokenEvents.Add(terminate);
-        _ = terminate.Release();
 
         using MemoryStream wire = new();
         _ = EngineFixture.Engine.StoreEngineObject(wire, objectValue: outgoing, progress: null);
@@ -659,7 +645,7 @@ public sealed class NetworkTroopHoldTests
     }
 
     [Fact]
-    public void ValidatedUnitSpellClearReleasesTargetUnitHold()
+    public void AValidatedUnitSpellHoldsItsTargetUntilItEnds()
     {
         using NetworkWorld world = new(playMode: PlayMode.Turn, seatedPlayer: PlayerId.Player1);
         (Army casterArmy, _) = world.PlaceArmy(x: 1, y: 1, player: PlayerId.Player1);
@@ -689,15 +675,7 @@ public sealed class NetworkTroopHoldTests
             Assert.True(validatedSpell.Validate(caster));
             Assert.Equal(pinsBefore + 1, HolderPins(targetUnit));
 
-            // Queueing and clearing disposes the event and releases the UnitUserList target hold.
-            TokenControl control = world.Map.TokenManager.GetTokenControl(PlayerId.Player1);
-            control.AddEvent(validatedSpell);
-            _ = validatedSpell.Release();
-            Assert.Equal(1, control.GetCount());
-            Assert.Equal(pinsBefore + 1, HolderPins(targetUnit));
-
-            control.ClearEvents();
-            Assert.Equal(0, control.GetCount());
+            validatedSpell.Dispose();
             Assert.Equal(pinsBefore, HolderPins(targetUnit));
         }
         finally
@@ -929,12 +907,11 @@ public sealed class NetworkTroopHoldTests
         }
     }
 
-    // Issue 559: the token control of the sending player is remote, so TokenControl.AddEvent throws
-    // before it stores the event. The handoff then ends the creator reference and the built event
-    // is back at refcount 0. The map's own communicator keeps the sender local, so GetBusy lets
-    // Send build the event, and only the token distributor's communicator names the sender remote.
+    // The token control of the sending player is remote, so TokenControl.AddEvent throws before it
+    // stores the event. The map's own communicator keeps the sender local, so GetBusy lets Send
+    // build the event, and only the token distributor's communicator names the sender remote.
     [Fact]
-    public void Fold559DiplomaticSendToARemoteControlReleasesTheEvent()
+    public void ADiplomaticSendToARemoteControlStoresNoEvent()
     {
         using NetworkWorld world = new(playMode: PlayMode.Turn, seatedPlayer: PlayerId.Player1, currentPlayer: PlayerId.Player1);
         TokenPackageDistributor distributor = world.Map.TokenManager.TokenPackageDistributor;
@@ -958,41 +935,16 @@ public sealed class NetworkTroopHoldTests
             Target = PlayerId.Player2,
             Proposal = new SendMessage(),
         };
-        DiplomaticActionTokenEvent? built = null;
         try
         {
-            using (RefCountedInitialization.Observe(value => built ??= value as DiplomaticActionTokenEvent))
-            {
-                _ = Assert.Throws<InvalidOperationException>(() => action.Send().IsAllowed);
-            }
+            _ = Assert.Throws<InvalidOperationException>(() => action.Send().IsAllowed);
         }
         finally
         {
             distributor.SetPC(previous);
         }
 
-        Assert.NotNull(built);
-        Assert.Equal(0, built.RefCount);
         Assert.Equal(0, world.Map.TokenManager.TokenControls[PlayerId.Player1].GetCount());
-    }
-
-    // Issue 559: EventLogbook.AddEvent asserts that the map is synchronized before it stores the
-    // event (EventLogbook.cs:126). NewDay outside a synchronized step makes that assert throw, and the
-    // handoff then ends the creator reference of the built day event, which is back at refcount 0.
-    [Fact]
-    public void Fold559NewDayLogbookAddThatThrowsReleasesTheEvent()
-    {
-        using NetworkWorld world = new(playMode: PlayMode.Turn, seatedPlayer: PlayerId.Player1, currentPlayer: PlayerId.Player1);
-        Assert.False(world.Map.Synchronized);
-        NewDayEventLog? built = null;
-        using (RefCountedInitialization.Observe(value => built ??= value as NewDayEventLog))
-        {
-            _ = Assert.Throws<AssertionFailedException>(world.Map.PlayerControl.NewDay);
-        }
-
-        Assert.NotNull(built);
-        Assert.Equal(0, built.RefCount);
-        Assert.Equal(0, world.Map.Players[1].EventLogbook.GetCount());
     }
 
     private readonly struct TroopSnapshot(Troop troop, Army holder, PlayerId? player, int unitId)

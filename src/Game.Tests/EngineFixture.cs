@@ -19,7 +19,7 @@ public sealed partial class EngineFixture : IDisposable
     private static RecordingHost s_services = null!;
 
     // The input the fixture engine asks. It records each call with the caster kind and ids, then
-    // releases the caster the call handed it, as the local input does after a dialog opens.
+    // disposes the caster of a strategic spell, as an input that opens no dialog does.
     internal sealed class RecordingPlayerInput : IPlayerInput
     {
         internal List<string> SpellCalls { get; } = [];
@@ -34,14 +34,11 @@ public sealed partial class EngineFixture : IDisposable
         public void ChooseSpellTargets(SpellCaster caster)
         {
             SpellCalls.Add($"{caster.GetType().Name}:{caster.CasterSpellId}:{caster.CasterSourceId}:{caster.InputView.Name}");
-            _ = caster.Release();
+            caster.Dispose();
         }
 
         public void ChooseCombatSpellTarget(CombatSpellCaster caster)
-        {
-            CombatCalls.Add($"{caster.GetType().Name}:{caster.CombatCasterSpellId}:{caster.CombatCasterSourceId}");
-            _ = caster.Release();
-        }
+            => CombatCalls.Add($"{caster.GetType().Name}:{caster.CombatCasterSpellId}:{caster.CombatCasterSourceId}");
     }
 
     internal static RecordingPlayerInput PlayerInput { get; } = new();

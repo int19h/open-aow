@@ -69,17 +69,6 @@ public sealed class NegotiateTransactionTests
         public sbyte? GetIndependentRelation(MapFieldVisit visit) => null;
     }
 
-    private sealed class CountingMoveTokenEvent(CustomNode? owner) : MoveArmyTokenEvent(owner)
-    {
-        public int ReleaseCount { get; private set; }
-
-        public override int Release()
-        {
-            ReleaseCount++;
-            return base.Release();
-        }
-    }
-
     private sealed class TargetFixture : IDisposable
     {
         private readonly IDisposable _scope;
@@ -290,79 +279,42 @@ public sealed class NegotiateTransactionTests
     }
 
     [Fact]
-    public void AcceptWithoutPaymentReleasesPreparedMove()
+    public void AcceptWithoutPaymentDropsThePreparedMove()
     {
         using TargetFixture fixture = new(cityTarget: false, reject: false, movePoints: 0, buyerGems: 1_000, offeredGold: 40);
-        CountingMoveTokenEvent move = PrepareCountedAcceptMove(fixture.Token);
+        _ = PrepareAcceptMove(fixture.Token);
         fixture.Map.Players[PlayerId.Player1].SetGems(10);
+        SetExecuting(fixture.Executor);
 
         fixture.Token.Accept();
 
         Assert.Equal(10, fixture.Map.Players[PlayerId.Player1].Gems);
-        Assert.Equal(1, move.ReleaseCount);
-        Assert.Null(s_acceptMoveField.GetValue(fixture.Token));
+        Assert.Equal(0, fixture.Executor.Events.Count);
     }
 
     [Fact]
-    public void TargetWithoutAnAnswerReleasesPreparedMove()
+    public void TargetWithoutAnAnswerDropsThePreparedMove()
     {
         using TargetFixture fixture = new(cityTarget: false, reject: false, movePoints: 0);
-        CountingMoveTokenEvent? move = null;
-        fixture.Probe.Answer = offer =>
-        {
-            move = ReplaceAcceptMoveWithCounter(offer);
-            return true;
-        };
+        SetExecuting(fixture.Executor);
+        fixture.Probe.Answer = static offer => s_acceptMoveField.GetValue(offer) is not null;
 
         _ = ExecuteThroughExecutor(fixture, fixture.Token);
 
-        Assert.NotNull(move);
-        Assert.Equal(1, move.ReleaseCount);
-        Assert.Null(s_acceptMoveField.GetValue(fixture.Token));
+        Assert.Equal(1, fixture.Probe.Offers);
+        Assert.Equal(0, fixture.Executor.Events.Count);
     }
 
     [Fact]
-    public void TargetExceptionReleasesPreparedMove()
-    {
-        using TargetFixture fixture = new(cityTarget: false, reject: false, movePoints: 0);
-        CountingMoveTokenEvent? move = null;
-        fixture.Probe.Answer = offer =>
-        {
-            move = ReplaceAcceptMoveWithCounter(offer);
-            throw new InvalidOperationException("target failed");
-        };
-
-        _ = Assert.Throws<InvalidOperationException>(() => fixture.Token.Execute(fixture.Executor));
-
-        Assert.NotNull(move);
-        Assert.Equal(1, move.ReleaseCount);
-        Assert.Null(s_acceptMoveField.GetValue(fixture.Token));
-    }
-
-    [Fact]
-    public void DisposeBeforeExecutionReleasesPreparedMove()
-    {
-        using TargetFixture fixture = new(cityTarget: false, reject: false, movePoints: 0);
-        CountingMoveTokenEvent move = PrepareCountedAcceptMove(fixture.Token);
-
-        fixture.Token.Dispose();
-
-        Assert.Equal(1, move.ReleaseCount);
-        Assert.Null(s_acceptMoveField.GetValue(fixture.Token));
-    }
-
-    [Fact]
-    public void HandoffGivesUpTokenOwnershipBeforeDispose()
+    public void AcceptHandsThePreparedMoveToTheExecutor()
     {
         using TargetFixture fixture = new(cityTarget: false, reject: false, movePoints: 0, offeredGold: 40);
-        CountingMoveTokenEvent move = PrepareCountedAcceptMove(fixture.Token);
+        MoveArmyTokenEvent move = PrepareAcceptMove(fixture.Token);
         SetExecuting(fixture.Executor);
 
         fixture.Token.Accept();
-        fixture.Token.Dispose();
 
         Assert.Equal(960, fixture.Map.Players[PlayerId.Player1].Gems);
-        Assert.Equal(1, move.ReleaseCount);
         Assert.Null(s_acceptMoveField.GetValue(fixture.Token));
         Assert.Same(move, fixture.Executor.Events[0]);
     }
@@ -370,23 +322,13 @@ public sealed class NegotiateTransactionTests
     private static readonly FieldInfo s_acceptMoveField = typeof(NegotiateTokenEvent).GetField("_acceptMove", bindingAttr: BindingFlags.Instance | BindingFlags.NonPublic)
         ?? throw new InvalidOperationException("Missing prepared accept move field");
 
-    private static CountingMoveTokenEvent PrepareCountedAcceptMove(NegotiateTokenEvent token)
+    private static MoveArmyTokenEvent PrepareAcceptMove(NegotiateTokenEvent token)
     {
         Assert.True(token.Validate());
         MethodInfo prepare = typeof(NegotiateTokenEvent).GetMethod("PrepareAnswer", bindingAttr: BindingFlags.Instance | BindingFlags.NonPublic)
             ?? throw new InvalidOperationException("Missing answer preparation");
         Assert.True((bool)prepare.Invoke(obj: token, parameters: null)!);
-        return ReplaceAcceptMoveWithCounter(token);
-    }
-
-    private static CountingMoveTokenEvent ReplaceAcceptMoveWithCounter(NegotiateTokenEvent token)
-    {
-        MoveArmyTokenEvent? prepared = (MoveArmyTokenEvent?)s_acceptMoveField.GetValue(token);
-        Assert.NotNull(prepared);
-        _ = prepared.Release();
-        CountingMoveTokenEvent counted = new(null) { Holder = EngineFixture.Engine };
-        s_acceptMoveField.SetValue(token, value: counted);
-        return counted;
+        return Assert.IsType<MoveArmyTokenEvent>(s_acceptMoveField.GetValue(token), exactMatch: false);
     }
 
     private static void SetExecuting(TokenExecutor executor)

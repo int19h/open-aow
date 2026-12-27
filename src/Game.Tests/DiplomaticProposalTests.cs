@@ -186,14 +186,9 @@ public sealed class DiplomaticProposalTests
 
             DiplomaticAction action = Action(c);
             Assert.Equal(c.Alone, Write(engine, value: action));
-            _ = action.Release();
 
-            DiplomaticActionTokenEvent tokenEvent = new(null) { Holder = EngineFixture.Engine, Operation = 1 };
-            action = Action(c);
-            tokenEvent.SetDiplomaticAction(action);
-            _ = action.Release();
+            DiplomaticActionTokenEvent tokenEvent = new(null) { Holder = EngineFixture.Engine, Operation = 1, Action = Action(c) };
             Assert.Equal(c.Token, Write(engine, value: tokenEvent));
-            tokenEvent.Dispose();
 
             DiplomaticActionEventLog log = new(null, holder: EngineFixture.Engine) { Day = 5, Action = Action(c) };
             Assert.Equal(c.Logged, Write(engine, value: log));
@@ -202,7 +197,6 @@ public sealed class DiplomaticProposalTests
             DiplomaticAction loaded = Read<DiplomaticAction>(engine, hex: c.Alone);
             AssertCase(c, action: loaded);
             Assert.Equal(c.Alone, Write(engine, value: loaded));
-            _ = loaded.Release();
 
             DiplomaticActionTokenEvent loadedEvent = Read<DiplomaticActionTokenEvent>(engine, hex: c.Token);
             AssertCase(c, loadedEvent.Action!);
@@ -306,8 +300,6 @@ public sealed class DiplomaticProposalTests
         DiplomaticAction message = new(null) { Holder = EngineFixture.Engine, Proposal = new SendMessage() };
         message.Proposal = message.Proposal.WithOffer(120, mana: 30);
         Assert.Equal(new SendMessage(), message.Proposal);
-        _ = action.Release();
-        _ = message.Release();
     }
 
     // AoWRelations.pas:811 ASelectClick and E3EventDialogs.pas:194 ShowDiplomaticEvent: the arm each kind took.

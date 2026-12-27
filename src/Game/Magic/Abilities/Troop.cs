@@ -46,10 +46,8 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
 
     void IOwnedSink<TroopOwner>.SetOwner(TroopOwner owner) => SetOwner(owner.Node);
 
-    // AddRef and Release do not decide the end of a troop. A counted troop ends at RetireForLeavePlay
-    // or at an explicit Dispose. A temporary ends at DiscardScope, at production detach, or with its
-    // predictor slot. AddRef and Release return 1. They do not return -1. ReferenceNode.AddChild
-    // throws when AddRef returns -1.
+    // A counted troop ends at RetireForLeavePlay or at an explicit Dispose. A temporary ends at
+    // DiscardScope, at production detach, or with its predictor slot.
     // A marked troop was never activated or placed. A mark is one-way.
     // Whoever discards a scope troop goes last. A borrower lets go while the troop is still alive.
     private enum TroopUse : byte
@@ -114,7 +112,7 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
 
     // Guards operational entry points after disposal while allowing this troop's own Dispose
     // teardown to run SetOwner(null) and Deactivate.
-    protected void ThrowIfDisposed()
+    internal void ThrowIfDisposed()
         => ObjectDisposedException.ThrowIf(IsDisposed && !ReferenceEquals(this, s_disposingTroop), instance: this);
 
     // Guards re-entry and resurrection paths while pins defer disposal of a retired troop.
@@ -295,11 +293,11 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
         return false;
     }
 
-    internal bool ReleaseHolderPin()
+    internal void ReleaseHolderPin()
     {
         if (_use is not (TroopUse.Counted or TroopUse.Retired))
         {
-            return false;
+            return;
         }
 
         if (_operationPins <= 0 || _holderPins <= 0)
@@ -312,10 +310,7 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
         if (_operationPins == 0 && _use == TroopUse.Retired && !IsDisposed)
         {
             Dispose();
-            return true;
         }
-
-        return false;
     }
 
     // Clears one leftover holder pin during cleanup of a troop disposed outside its holder.
@@ -354,23 +349,19 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
     }
 
     // Gives back a battle unit's pin. The holder pin goes back first, so an underflow of the
-    // battle count throws only after the unit's own pin is released. Returns true when the troop
-    // is disposed, before or by this release, so the unit skips Release.
-    internal bool ReleaseBattlePin(bool holdsPin)
+    // battle count throws only after the unit's own pin is released.
+    internal void ReleaseBattlePin(bool holdsPin)
     {
-        bool isDisposed;
-        if (IsDisposed)
+        if (holdsPin)
         {
-            if (holdsPin)
+            if (IsDisposed)
             {
                 DropDisposedHolderPin();
             }
-
-            isDisposed = true;
-        }
-        else
-        {
-            isDisposed = holdsPin && ReleaseHolderPin();
+            else
+            {
+                ReleaseHolderPin();
+            }
         }
 
         if (_battlePins <= 0)
@@ -379,7 +370,6 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
         }
 
         _battlePins -= 1;
-        return isDisposed;
     }
 
     internal void Retire()
@@ -419,19 +409,12 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
         Retire();
     }
 
-    // The creator's initial hold. Release no longer ends the troop, so each creator calls this
-    // where it used to release that hold. A troop that still has an owner, a battle hold, or a
+    // The creator is done with the troop. A troop that still has an owner, a battle hold, or a
     // holder pin stays. CanRetire keeps a scope temporary, a prototype, a predictor, and a
     // registered hero.
     internal void EndCreationHold()
     {
-        if (IsDisposed)
-        {
-            return;
-        }
-
-        _ = Release();
-        if (IsRetired || Owner is not null || IsHeldByBattle || HasHolderPin)
+        if (IsDisposed || IsRetired || Owner is not null || IsHeldByBattle || HasHolderPin)
         {
             return;
         }
@@ -553,10 +536,9 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
     }
 
     // Unit.PAS:518
-    // When the new owner's AddChild returns -1, the owner is cleared. Release does not end the troop.
+    // When the new owner's AddChild returns -1, the owner is cleared.
     // A leave-play caller retires it through RetireForLeavePlay. A temporary stays alive with no owner
-    // until its holder discards it. UnitList.AddChild can return -1. ReferenceNode.AddChild throws
-    // when AddRef returns -1, and AddRef does not return -1.
+    // until its holder discards it. UnitList.AddChild can return -1.
     public override void SetOwner(CustomNode? owner)
     {
         ThrowIfDisposed();
@@ -568,7 +550,6 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
         if (owner != Owner)
         {
             using OperationPin pin = PinOperation();
-            _ = AddRef();
             CustomNode? previousOwner = Owner;
             ExceptionDispatchInfo? failure = null;
             try
@@ -613,7 +594,6 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
                 }
             }
 
-            _ = Release();
             failure?.Throw();
         }
     }
@@ -660,22 +640,6 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
             // { Original retains the obsolete object loaded for behavior conversion. }
             LegacyGroupBehavior = 0;
         }
-    }
-
-    // Unit.PAS:127
-    // The count is gone. AddRef only rejects use after Dispose.
-    public override int AddRef()
-    {
-        ThrowIfDisposed();
-        return 1;
-    }
-
-    // Unit.PAS:132
-    // The count is gone. Release only rejects use after Dispose. It does not dispose the troop.
-    public override int Release()
-    {
-        ThrowIfDisposed();
-        return 1;
     }
 
     internal void MarkScopeTemporary() => Mark(TroopUse.Scope);
@@ -1096,7 +1060,6 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
         if (player != Player)
         {
             using OperationPin pin = PinOperation();
-            _ = AddRef();
             ResetLifeMasteryBlessing();
             ResetLifeMasteryFear();
             ResetEarthMasteryStoneSkin();
@@ -1105,7 +1068,6 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
             _ = (list?.DeleteUnit(this));
 
             Player = player;
-            _ = Release();
         }
     }
 
@@ -1608,7 +1570,6 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
     {
         ThrowIfDisposed();
         using OperationPin pin = PinOperation();
-        _ = AddRef();
         AbilityTypeList list = GetEngine().GamePack.AbilityControl.AbilitiesByType[4];
         for (int i = list.Count - 1; i >= 0; i--)
         {
@@ -1618,8 +1579,6 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
                 _ = RemoveAbility(ability.AbilityId);
             }
         }
-
-        _ = Release();
     }
 
     // Unit.PAS:391
@@ -1627,11 +1586,9 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
     {
         ThrowIfDisposed();
         using OperationPin pin = PinOperation();
-        _ = AddRef();
         _ = RemoveAbility(AbilityId.Cursed);
         _ = RemoveAbility(AbilityId.Vertigo);
         _ = RemoveAbility(AbilityId.HolyFear);
-        _ = Release();
     }
 
     // Unit.PAS:403
@@ -2677,18 +2634,14 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
     {
         if (CanDisband().IsAllowed && !GetEngine().StrategicMap.Players.GetPlayers(Player).GetBusy())
         {
-            // The initializer below sets it.
-            TokenControl eventValueControl = null!;
-            DisbandUnitTokenEvent eventValue = RefCountedInitialization.Run(
-                () => new DisbandUnitTokenEvent(null),
-                initialize: built =>
-                {
-                    built.Holder = CreationHolder();
-                    built.UnitId = UnitId;
-                    built.Player = Player;
-                    eventValueControl = GetEngine().StrategicMap.TokenManager.GetTokenControl(Player);
-                });
-            RefCountedInitialization.HandOffAndRelease(eventValue, handOff: () => eventValueControl.AddEvent(eventValue));
+            DisbandUnitTokenEvent eventValue = new(null)
+            {
+                Holder = CreationHolder(),
+                UnitId = UnitId,
+                Player = Player,
+            };
+            TokenControl eventValueControl = GetEngine().StrategicMap.TokenManager.GetTokenControl(Player);
+            eventValueControl.AddEvent(eventValue);
             return true;
         }
         else
@@ -2713,10 +2666,7 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
     {
         ThrowIfDisposed();
         using OperationPin pin = PinOperation();
-        _ = AddRef();
-        bool result = base.RemoveAbility(ability);
-        _ = Release();
-        return result;
+        return base.RemoveAbility(ability);
     }
 
     // Unit.PAS:713. TP2AbilityCalls is a layout view, not an instance type.

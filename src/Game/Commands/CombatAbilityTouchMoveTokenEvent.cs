@@ -41,9 +41,6 @@ public class CombatAbilityTouchMoveTokenEvent(CustomNode? owner) : CombatMoveTok
     {
         MoveStatus result = MoveStatus.Moving;
         bool reported = false;
-        CombatAction? touchAction = null;
-        bool touchReleased = false;
-        bool strikeReleased = false;
         bool activationSpent = false;
         bool selectionCleared = false;
         try
@@ -255,7 +252,6 @@ public class CombatAbilityTouchMoveTokenEvent(CustomNode? owner) : CombatMoveTok
                                                     else
                                                     {
                                                         GetEngine().Random.Seed = GetEngine().StrategicMap.Random(16777215);
-                                                        strikeReleased = false;
                                                         Strike = CombatObject.CreateStrikeCombatAction(Unit, target: hexSprite.Unit, defensive: true);
                                                         if (Strike.Damage > 0)
                                                         {
@@ -268,8 +264,6 @@ public class CombatAbilityTouchMoveTokenEvent(CustomNode? owner) : CombatMoveTok
                                                         {
                                                             Unit.UnitHexSprite.SetAction(TacticalBattleUnitHexSprite.SpriteAction.RoundAttack);
                                                         }
-
-                                                        ReleaseStrike(failureEnd: false);
                                                     }
                                                 }
                                             }
@@ -292,16 +286,14 @@ public class CombatAbilityTouchMoveTokenEvent(CustomNode? owner) : CombatMoveTok
                                 else
                                 {
                                     // GetAbility asserts on a negative id. The touch switch did nothing for one, so a negative id stays off that lookup.
-                                    touchAction = AbilityId is { } abilityId && abilityId.Value >= 0
+                                    CombatAction? touchAction = AbilityId is { } abilityId && abilityId.Value >= 0
                                         ? GetEngine().GamePack.AbilityControl.FindAbility(abilityId)?.CreateTouchMoveCombatAction(Unit, target: PreviousUnit)
                                         : null;
                                     if (touchAction is not null)
                                     {
-                                        CombatAction created = touchAction;
-                                        _successful = created.TouchSucceeded;
-                                        GetEngine().CombatMap.Combat.ExecuteCombatAction(created);
-                                        ReleaseTouch(failureEnd: false);
-                                        if (created is PossessCombatAction)
+                                        _successful = touchAction.TouchSucceeded;
+                                        GetEngine().CombatMap.Combat.ExecuteCombatAction(touchAction);
+                                        if (touchAction is PossessCombatAction)
                                         {
                                             int unitGraphicsResourceIndex = Unit.Troop.UnitGraphicsResourceIndex;
                                             Unit.UnitHexSprite.SetUnitGraphicsResourceIndex(unitGraphicsResourceIndex);
@@ -336,7 +328,6 @@ public class CombatAbilityTouchMoveTokenEvent(CustomNode? owner) : CombatMoveTok
                                     if (!_successful && PreviousUnitOrNull is not null && PreviousUnit.GetEnabled() && !PreviousUnit.GetLocked() && CombatObject.MeleeDamageTypes(PreviousUnit) != DamageTypes.None && PreviousUnit.Side != Unit.Side)
                                     {
                                         GetEngine().Random.Seed = GetEngine().StrategicMap.Random(16777215);
-                                        strikeReleased = false;
                                         Strike = CombatObject.CreateStrikeCombatAction(PreviousUnit, target: Unit, defensive: true);
                                         if (Strike.Damage == 0)
                                         {
@@ -504,35 +495,8 @@ public class CombatAbilityTouchMoveTokenEvent(CustomNode? owner) : CombatMoveTok
             }
         }
 
-        void ReleaseTouch(bool failureEnd)
-        {
-            RunStep(failureEnd, isDone: ref touchReleased, body: () =>
-            {
-                CombatAction? held = touchAction;
-                touchAction = null;
-                if (held is not null)
-                {
-                    _ = held.Release();
-                }
-            });
-        }
-
-        void ReleaseStrike(bool failureEnd)
-        {
-            RunStep(failureEnd, isDone: ref strikeReleased, body: () =>
-            {
-                StrikeCombatAction? held = StrikeOrNull;
-                Strike = null;
-                if (held is not null)
-                {
-                    _ = held.Release();
-                }
-            });
-        }
-
         void FinishDone(bool failureEnd)
         {
-            ReleaseStrike(failureEnd);
             RunStep(failureEnd, isDone: ref selectionCleared, body: () =>
             {
                 if (TacticalArithmetic.ReadEnabled(Unit, failureEnd))
@@ -572,7 +536,6 @@ public class CombatAbilityTouchMoveTokenEvent(CustomNode? owner) : CombatMoveTok
             }
 
             RunStep(failureEnd: true, isDone: ref activationSpent, body: () => Unit?.MovePoints = 0);
-            ReleaseTouch(failureEnd: true);
             FinishDone(failureEnd: true);
         }
     }

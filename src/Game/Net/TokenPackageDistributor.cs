@@ -1,7 +1,6 @@
 // Translated from NetworkE.pas.
 
 using System.Diagnostics.CodeAnalysis;
-using Aow.Game.Combat;
 using Aow.Game.Commands;
 using Aow.Game.Session;
 
@@ -57,14 +56,9 @@ public sealed class TokenPackageDistributor(TokenManager? manager)
     // NetworkE.pas:1157
     public void SendTokenEvents(int playerNumber, int receiver, TokenEventList events)
     {
-        TokenPackage package = RefCountedInitialization.Run(
-            () => new TokenPackage(null),
-            initialize: built => built.Holder = Pc);
-        RefCountedInitialization.HandOffAndRelease(package, handOff: () =>
-        {
-            package.TokenEvents.Assign(events, engine: null);
-            _ = Pc.SendDataPackage(package, sender: PlayerId.FromOriginal(playerNumber), receiver);
-        });
+        TokenPackage package = new(null) { Holder = Pc };
+        package.TokenEvents.Assign(events, engine: null);
+        _ = Pc.SendDataPackage(package, sender: PlayerId.FromOriginal(playerNumber), receiver);
     }
 
     // NetworkE.pas:1119

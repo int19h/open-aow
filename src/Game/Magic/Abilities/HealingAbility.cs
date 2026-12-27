@@ -85,7 +85,7 @@ public class HealingAbility : TouchAbility
         CombatObject target = command.Target!;
         FastBattleValidateMoveOutsideWall(source, target);
         HealingCombatAction action = CreateHealingCombatAction(source, target);
-        RefCountedInitialization.HandOffAndRelease(action, handOff: () => source.Combat.ExecuteCombatAction(action));
+        source.Combat.ExecuteCombatAction(action);
         return true;
     }
 
@@ -105,39 +105,37 @@ public class HealingAbility : TouchAbility
         if (verdict.IsAllowed)
         {
             Troop? troop = owner as Troop;
-            UnitSelectionActivation info = RefCountedInitialization.Run(
-                () => new UnitSelectionActivation(null),
-                initialize: built =>
-                {
-                    built.Holder = CreationHolder();
-                    built.AbilityId = AbilityId;
-                    built.UnitId = troop is not null ? troop.UnitId : 0;
-                });
-            RefCountedInitialization.HandOffAndRelease(info, handOff: () =>
+            string healing = AbilityRules.TranslateResourceString(GetEngine(), S: s_healingText);
+            HealingUnitSelector selector = new(this)
             {
-                HealingUnitSelector selector = RefCountedInitialization.Run(
-                    () => new HealingUnitSelector(this),
-                    initialize: built =>
-                    {
-                        string healing = AbilityRules.TranslateResourceString(GetEngine(), S: s_healingText);
-                        built.Caption = AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), S: GameText.SelectUnitFormat), arguments: [healing]);
-                        if (troop is not null)
-                        {
-                            if (troop.Owner is IHeroHolder)
-                            {
-                                using UnitUserList empty = new(null) { Holder = CreationHolder() };
-                                built.Setup(troop, empty.Units);
-                            }
-                            else
-                            {
-                                built.Setup(troop, units: troop.OwnerUnits);
-                            }
-                        }
-                    });
-                // { Original omits Selector.Release here. The port ends the creator reference after the handoff. }
-                RefCountedInitialization.HandOffAndRelease(selector, handOff: () => info.SetUnitSelector(selector));
-                GetEngine().StrategicMap.OnAbilityActivated(info);
-            });
+                Caption = AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), S: GameText.SelectUnitFormat), arguments: [healing]),
+            };
+            UnitSelectionActivation activation = new(null)
+            {
+                Holder = CreationHolder(),
+                AbilityId = AbilityId,
+                UnitId = troop is not null ? troop.UnitId : 0,
+                UnitSelector = selector,
+            };
+            try
+            {
+                if (troop is { Owner: IHeroHolder })
+                {
+                    using UnitUserList empty = new(null) { Holder = CreationHolder() };
+                    selector.Setup(troop, empty.Units);
+                }
+                else if (troop is not null)
+                {
+                    selector.Setup(troop, units: troop.OwnerUnits);
+                }
+            }
+            catch
+            {
+                activation.Dispose();
+                throw;
+            }
+
+            GetEngine().StrategicMap.OnAbilityActivated(activation);
         }
 
         return verdict;
@@ -269,12 +267,10 @@ public class HealingAbility : TouchAbility
 
     public HealingCombatAction CreateHealingCombatAction(CombatObject source, CombatObject target)
     {
-        HealingCombatAction result = new(null);
-        return RefCountedInitialization.Run(result, initialize: () =>
-        {
-            result.Holder = CreationHolder();
-            result.Initialize(source.Id, targetId: target.Id);
-        });
+        HealingCombatAction result = new(null) { Holder = CreationHolder() };
+        result.Initialize(source.Id, targetId: target.Id);
+
+        return result;
     }
 
     // AoWAb.PAS:3760

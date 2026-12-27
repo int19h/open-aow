@@ -2,7 +2,6 @@
 using Aow.Engine.Nodes;
 using Aow.Formats.Tree;
 using Aow.Game.Audio;
-using Aow.Game.Combat;
 using Aow.Game.Commands;
 using Aow.Game.Draw;
 using Aow.Game.Draw.Animations;
@@ -188,7 +187,7 @@ public partial class Teleport(CustomNode? owner) : Structure(owner)
                             TokenEvent? tokenEvent = ArmyHexSprite.CreateArmyMoveTokenEvent(armyHexSprite, selection: 255, path, action: MoveAction.Attack, mode: ArmyMoveModes.None);
                             if (tokenEvent is not null)
                             {
-                                RefCountedInitialization.HandOffAndRelease(tokenEvent, handOff: () => GetEngine().StrategicMap.TokenManager.GetTokenControl(armyHexSprite.Army.Player).AddEvent(tokenEvent));
+                                GetEngine().StrategicMap.TokenManager.GetTokenControl(armyHexSprite.Army.Player).AddEvent(tokenEvent);
                                 result = true;
                             }
                             else

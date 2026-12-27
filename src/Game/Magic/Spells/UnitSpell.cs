@@ -73,19 +73,12 @@ public class UnitSpell : Spell
                 }
                 else if (AIRetrieveOptimalTargetUnit(source, targets: source.OwnerUnits) is { } best)
                 {
-                    // The initialize step below sets it.
-                    TokenControl tokenControl = null!;
-                    UnitSpellTokenEvent tokenEvent = RefCountedInitialization.Run(
-                        () => new UnitSpellTokenEvent(null),
-                        initialize: built =>
-                        {
-                            built.Holder = CreationHolder();
-                            built.Initialize(SpellId, source, targets: null, mana: GetCastingManaWithOriginalSlip());
-                            built.TargetPlayer = PlayerId.FromOriginal((byte)PlayerIdExtensions.ToOriginal(source.Player));
-                            built.TargetUnitIds.Add(best.Troop.UnitId);
-                            tokenControl = GetEngine().StrategicMap.TokenManager.GetTokenControl(source.Player);
-                        });
-                    RefCountedInitialization.HandOffAndRelease(tokenEvent, handOff: () => tokenControl.AddEvent(tokenEvent));
+                    UnitSpellTokenEvent tokenEvent = new(null) { Holder = CreationHolder() };
+                    tokenEvent.Initialize(SpellId, source, targets: null, mana: GetCastingManaWithOriginalSlip());
+                    tokenEvent.TargetPlayer = PlayerId.FromOriginal((byte)PlayerIdExtensions.ToOriginal(source.Player));
+                    tokenEvent.TargetUnitIds.Add(best.Troop.UnitId);
+                    TokenControl tokenControl = GetEngine().StrategicMap.TokenManager.GetTokenControl(source.Player);
+                    tokenControl.AddEvent(tokenEvent);
                     return true;
                 }
                 else
@@ -120,22 +113,15 @@ public class UnitSpell : Spell
         {
             if (TargetRange == 0)
             {
-                UnitSpellCaster caster = RefCountedInitialization.Run(
-                    () => new UnitSpellCaster(null),
-                    initialize: built =>
-                    {
-                        built.Holder = CreationHolder();
-                        if (source.Owner is IHeroHolder)
-                        {
-                            using UnitUserList empty = new(null) { Holder = CreationHolder() };
-                            SetupUnitSelectionControl(built, source, targets: empty.Units);
-                        }
-                        else
-                        {
-                            SetupUnitSelectionControl(built, source, targets: source.OwnerUnits);
-                        }
-                    });
-                GetEngine().LocalInput.ChooseSpellTargets(caster);
+                if (source.Owner is IHeroHolder)
+                {
+                    using UnitUserList empty = new(null) { Holder = CreationHolder() };
+                    GetEngine().LocalInput.ChooseSpellTargets(CreateCaster(source, targets: empty.Units));
+                }
+                else
+                {
+                    GetEngine().LocalInput.ChooseSpellTargets(CreateCaster(source, targets: source.OwnerUnits));
+                }
             }
             else
             {
@@ -160,18 +146,13 @@ public class UnitSpell : Spell
     {
         if (SpellControlTypes.Contains(SpellControlTypes.Combat))
         {
-            UnitSpellCombatAction action = new(null);
-            return RefCountedInitialization.Run(action, initialize: () =>
+            UnitSpellCombatAction action = new(null) { Holder = CreationHolder(), SpellId = SpellId, SourceId = source.Id, TargetId = target.Id };
+            if (chargeMana)
             {
-                action.Holder = CreationHolder();
-                action.SpellId = SpellId;
-                action.SourceId = source.Id;
-                action.TargetId = target.Id;
-                if (chargeMana)
-                {
-                    action.Mana = GetCastingManaWithOriginalSlip();
-                }
-            });
+                action.Mana = GetCastingManaWithOriginalSlip();
+            }
+
+            return action;
         }
         else
         {
@@ -240,17 +221,10 @@ public class UnitSpell : Spell
         StrategicMap strategicMap = GetEngine().StrategicMap;
         if (!strategicMap.Players.GetPlayers(source.Player).GetBusy())
         {
-            // The initialize step below sets it.
-            TokenControl tokenControl = null!;
-            UnitSpellTokenEvent tokenEvent = RefCountedInitialization.Run(
-                () => new UnitSpellTokenEvent(null),
-                initialize: built =>
-                {
-                    built.Holder = CreationHolder();
-                    built.Initialize(mana: source.CastingMana(this), spellId: SpellId, source: source, targets: targets);
-                    tokenControl = strategicMap.TokenManager.GetTokenControl(source.Player);
-                });
-            RefCountedInitialization.HandOffAndRelease(tokenEvent, handOff: () => tokenControl.AddEvent(tokenEvent));
+            UnitSpellTokenEvent tokenEvent = new(null) { Holder = CreationHolder() };
+            tokenEvent.Initialize(mana: source.CastingMana(this), spellId: SpellId, source: source, targets: targets);
+            TokenControl tokenControl = strategicMap.TokenManager.GetTokenControl(source.Player);
+            tokenControl.AddEvent(tokenEvent);
             return true;
         }
         else
@@ -266,14 +240,22 @@ public class UnitSpell : Spell
     public virtual void TargetPartySelected(Troop source, ArmyHexSprite party)
     {
         IPlayerInput input = GetEngine().LocalInput;
-        UnitSpellCaster caster = RefCountedInitialization.Run(
-            () => new UnitSpellCaster(null),
-            initialize: built =>
-            {
-                built.Holder = CreationHolder();
-                SetupUnitSelectionControl(built, source, targets: party.Army.Units);
-            });
-        input.ChooseSpellTargets(caster);
+        input.ChooseSpellTargets(CreateCaster(source, targets: party.Army.Units));
+    }
+
+    private UnitSpellCaster CreateCaster(Troop source, UnitCollection targets)
+    {
+        UnitSpellCaster caster = new(null) { Holder = CreationHolder() };
+        try
+        {
+            SetupUnitSelectionControl(caster, source, targets: targets);
+            return caster;
+        }
+        catch
+        {
+            caster.Dispose();
+            throw;
+        }
     }
 
     // Spells.PAS:1224
@@ -287,14 +269,9 @@ public class UnitSpell : Spell
             return null;
         }
 
-        UnitSpellCombatAction action = new(null);
-        return RefCountedInitialization.Run(action, initialize: () =>
-        {
-            action.Holder = CreationHolder();
-            action.SpellId = SpellId;
-            action.SourceId = source.Id;
-            action.TargetId = target.Id;
-        });
+        UnitSpellCombatAction action = new(null) { Holder = CreationHolder(), SpellId = SpellId, SourceId = source.Id, TargetId = target.Id };
+
+        return action;
     }
 
     // Spells.PAS:1411

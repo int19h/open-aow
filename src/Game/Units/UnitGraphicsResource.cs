@@ -95,7 +95,7 @@ public sealed class UnitGraphicsResource : EngineResource, IEngineAttachment
     }
 
     // UnitHS.PAS:66
-    public override int AddRef()
+    public int AddRef()
     {
         if (_refCount == 0)
         {
@@ -107,7 +107,7 @@ public sealed class UnitGraphicsResource : EngineResource, IEngineAttachment
     }
 
     // UnitHS.PAS:72
-    public override int Release()
+    public int Release()
     {
         _refCount -= 1;
         if (_refCount == 0 && !GetEngine().GamePack.Status.Contains(HexSpriteSetStatuses.Editting) && (GetEngine().StrategicMapOrNull is null || !GetEngine().StrategicMap.Status.Contains(HexSpriteMapStatuses.Editting)))

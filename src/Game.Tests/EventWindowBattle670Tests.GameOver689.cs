@@ -49,22 +49,19 @@ public sealed partial class EventWindowBattle670Tests
     public Task AFailingDefeatScreenEndsThatPlayersTurnInHotSeat() => RunAlone(PlayHotSeatDefeat);
 
     [InstalledCreateFact]
-    public Task ASecondShowGameOverReleasesTheFirstReference() => RunAlone(PlaySecondShow);
+    public Task ASecondShowGameOverReplacesTheFirst() => RunAlone(PlaySecondShow);
 
     [InstalledCreateFact]
-    public Task AClearOfTheEventQueueRunsEveryCallbackAndReleasesEveryLog() => RunAlone(PlayClear);
+    public Task AClearOfTheEventQueueRunsEveryCallback() => RunAlone(PlayClear);
 
     [InstalledCreateFact]
-    public Task AFailingFastBattleReturnsTheOverlayAndTheReference() => RunAlone(PlayFastBattle);
+    public Task AFailingFastBattleReturnsTheOverlay() => RunAlone(PlayFastBattle);
 
     [InstalledCreateFact]
     public Task EmulationKeepsAFailingDefeatScreen() => RunAlone(PlayDefeatEmulation);
 
     [InstalledCreateFact]
     public Task EmulationKeepsAnUnguardedEventQueueClear() => RunAlone(PlayClearEmulation);
-
-    [InstalledCreateFact]
-    public Task EmulationKeepsTheFirstGameOverReference() => RunAlone(PlaySecondShowEmulation);
 
     private enum WayOut
     {
@@ -303,13 +300,12 @@ public sealed partial class EventWindowBattle670Tests
         GameOverEventLog second = NewDefeat(map, player: human);
         ui.PyreScreen.ShowGameOver(first, _ => firstDone++);
         ui.PyreScreen.ShowGameOver(second, static _ => { });
-        Note(failures, label: "a different log", isRight: first.RefCount == 1 && second.RefCount == 2 && ReferenceEquals(ui.PyreScreen.GameOverEvent, second) && firstDone == 0, text: $"first={first.RefCount} second={second.RefCount} held={ui.PyreScreen.GameOverEvent == first} done={firstDone}");
+        Note(failures, label: "a different log", isRight: ReferenceEquals(ui.PyreScreen.GameOverEvent, second) && firstDone == 0, text: $"held={ui.PyreScreen.GameOverEvent == first} done={firstDone}");
 
         GameOverEventLog only = NewDefeat(map, player: human);
         ui.PyreScreen.ShowGameOver(only, static _ => { });
-        _ = only.Release();
         Exception? error = Record.Exception(() => ui.PyreScreen.ShowGameOver(only, static _ => { }));
-        Note(failures, label: "the same log", isRight: error is null && only.RefCount == 1 && ReferenceEquals(ui.PyreScreen.GameOverEvent, only), text: $"error={error?.GetType().Name} refs={only.RefCount} held={ReferenceEquals(ui.PyreScreen.GameOverEvent, only)}");
+        Note(failures, label: "the same log", isRight: error is null && ReferenceEquals(ui.PyreScreen.GameOverEvent, only), text: $"error={error?.GetType().Name} held={ReferenceEquals(ui.PyreScreen.GameOverEvent, only)}");
         Finish(report, failures: failures);
     }
 
@@ -322,29 +318,14 @@ public sealed partial class EventWindowBattle670Tests
         MessageEventLog first = new(null, holder: map);
         MessageEventLog second = new(null, holder: map);
         map.TriggerExecuteEventLog(first, immediate: false, done: static _ => throw new InvalidOperationException(FirstCallback));
-        _ = first.Release();
         map.TriggerExecuteEventLog(second, immediate: false, done: _ =>
         {
             secondRan++;
             throw new InvalidOperationException(SecondCallback);
         });
-        _ = second.Release();
         (Exception? error, string[] logged) = Capture(map.ClearExecuteEventLogBuffer);
-        Note(failures, label: "two callbacks", isRight: error is null && secondRan == 1 && logged.SequenceEqual([FirstCallback, SecondCallback]) && first.RefCount == 0 && second.RefCount == 0 && !map.HasPendingEventLogs, text: $"leaving={error?.Message} secondRan={secondRan} logged=[{string.Join(", ", values: logged)}] refs={first.RefCount},{second.RefCount} queued={map.HasPendingEventLogs}");
+        Note(failures, label: "two callbacks", isRight: error is null && secondRan == 1 && logged.SequenceEqual([FirstCallback, SecondCallback]) && !map.HasPendingEventLogs, text: $"leaving={error?.Message} secondRan={secondRan} logged=[{string.Join(", ", values: logged)}] queued={map.HasPendingEventLogs}");
 
-        int releaseRan = 0;
-        ReleaseFailsAtOne callbackAndRelease = new(map);
-        MessageEventLog after = new(null, holder: map);
-        map.TriggerExecuteEventLog(callbackAndRelease, immediate: false, done: _ =>
-        {
-            releaseRan++;
-            throw new InvalidOperationException(FirstCallback);
-        });
-        _ = callbackAndRelease.Release();
-        map.TriggerExecuteEventLog(after, immediate: false, done: static _ => { });
-        _ = after.Release();
-        (Exception? both, string[] bothLogged) = Capture(map.ClearExecuteEventLogBuffer);
-        Note(failures, label: "a callback and a release", isRight: both is null && releaseRan == 1 && bothLogged.SequenceEqual([FirstCallback, ReleaseFailure]) && !map.HasPendingEventLogs && after.RefCount == 0, text: $"leaving={both?.Message} ran={releaseRan} logged=[{string.Join(", ", values: bothLogged)}] queued={map.HasPendingEventLogs} next={after.RefCount}");
         Finish(report, failures: failures);
     }
 
@@ -363,7 +344,6 @@ public sealed partial class EventWindowBattle670Tests
             reported.Add("Fails");
             throw new InvalidOperationException(FirstCallback);
         });
-        _ = failing.Release();
         QueueMessage(map, text: "Last", reported: reported);
         Run(form, count: 5);
         Assert.Equal([MessageWindow], OpenWindows(ui));
@@ -512,7 +492,6 @@ public sealed partial class EventWindowBattle670Tests
         int tokens = map.TokenManager.TokenControls[second].GetCount();
         Run(form, count: 8);
         Note(failures, label: "hot seat", isRight: map.CurrentPlayer == second && tokens == terminated && map.Players.GetPlayers(second).Status == PlayerStatus.Playing, text: $"current={map.CurrentPlayer} second={second} tokens={terminated}->{tokens}");
-        _ = log.Release();
 
         map = Restart(form, file: file);
         human = map.SeatedPlayer!.Value;
@@ -544,12 +523,10 @@ public sealed partial class EventWindowBattle670Tests
         // Another window is open, and the log that fails leaves it alone. Its overlay stays with it.
         CombatTypeRequestEventLog open = NewQuestion((sbyte)PlayerIdExtensions.ToOriginal(human));
         map.TriggerExecuteEventLog(open, immediate: false, done: static _ => { });
-        _ = open.Release();
         Run(form, count: 5);
         string before = OverlayText(ui);
         FailingLog other = new(map);
         map.TriggerExecuteEventLog(other, immediate: true, done: static _ => { });
-        _ = other.Release();
         Run(form, count: 3);
         Note(failures, label: "another window", isRight: OverlayText(ui) == before && before == "49/49" && OpenWindows(ui).Count == 1, text: $"overlay={before} -> {OverlayText(ui)} open=[{string.Join(", ", values: OpenWindows(ui))}]");
         Finish(report, failures: failures);
@@ -562,14 +539,12 @@ public sealed partial class EventWindowBattle670Tests
         {
             EventLog shown = first();
             map.TriggerExecuteEventLog(shown, immediate: false, done: static _ => { });
-            _ = shown.Release();
             Run(form, count: 5);
             Assert.False(OverlayIsClear(ui));
             prepare();
             EventLog failing = second();
             int before = MessageCount(report);
             map.TriggerExecuteEventLog(failing, immediate: true, done: static _ => { });
-            _ = failing.Release();
             repair();
             Run(form, count: 5);
             Note(failures, label: label, isRight: MessageCount(report) - before == 1 && OverlayIsClear(ui) && OpenWindows(ui).Count == 0, text: $"messages={MessageCount(report) - before} overlay={OverlayText(ui)} open=[{string.Join(", ", values: OpenWindows(ui))}]");
@@ -614,26 +589,22 @@ public sealed partial class EventWindowBattle670Tests
         List<string> reported = [];
         int before = ExecuteMessageCount(report);
         map.TriggerExecuteEventLog(log, immediate: false, done: _ => reported.Add("done"));
-        _ = log.Release();
         Run(form, count: 5);
         EventLog? held = (EventLog?)typeof(FastBattleWindow).GetField("_event", bindingAttr: BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(ui.FastBattleWindow);
         int messages = ExecuteMessageCount(report) - before;
         List<string> failures = [];
-        Note(failures, label: "fast battle", isRight: reported.SequenceEqual(["done"]) && messages == 1 && OverlayIsClear(ui) && held is null && log.RefCount == 0 && !ui.FastBattleWindow.MainWindow.Visible && map.AILockCount == 0, text: $"reported=[{string.Join(", ", values: reported)}] messages={messages} overlay={OverlayText(ui)} held={held is not null} refs={log.RefCount} window={ui.FastBattleWindow.MainWindow.Visible} locks={map.AILockCount}");
+        Note(failures, label: "fast battle", isRight: reported.SequenceEqual(["done"]) && messages == 1 && OverlayIsClear(ui) && held is null && !ui.FastBattleWindow.MainWindow.Visible && map.AILockCount == 0, text: $"reported=[{string.Join(", ", values: reported)}] messages={messages} overlay={OverlayText(ui)} held={held is not null} window={ui.FastBattleWindow.MainWindow.Visible} locks={map.AILockCount}");
 
         // The fast battle of an earlier log is open. The next one closes it and fails, so its overlay is gone too.
         CombatEventLog earlier = new(null, holder: map);
         CombatEventLog failing = new(null, holder: map);
         typeof(FastBattleWindow).GetField("_event", bindingAttr: BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(ui.FastBattleWindow, value: earlier);
-        _ = earlier.AddRef();
         ui.General.Manager.OverlayPriority = 49;
         Run(form, count: 2);
         Assert.Equal("49/49", actual: OverlayText(ui));
         Exception? error = Record.Exception(() => FastBattleWindow.ShowCombatEvent(ui.FastBattleWindow, eventValue: failing, done: static _ => { }));
         Run(form, count: 2);
-        Note(failures, label: "second fast battle", isRight: error is not null && OverlayIsClear(ui) && earlier.RefCount == 1 && failing.RefCount == 1, text: $"error={error?.GetType().Name} overlay={OverlayText(ui)} refs={earlier.RefCount},{failing.RefCount}");
-        _ = earlier.Release();
-        _ = failing.Release();
+        Note(failures, label: "second fast battle", isRight: error is not null && OverlayIsClear(ui), text: $"error={error?.GetType().Name} overlay={OverlayText(ui)}");
         Finish(report, failures: failures);
     }
 
@@ -663,34 +634,12 @@ public sealed partial class EventWindowBattle670Tests
         MessageEventLog first = new(null, holder: map);
         MessageEventLog second = new(null, holder: map);
         map.TriggerExecuteEventLog(first, immediate: false, done: static _ => throw new InvalidOperationException(FirstCallback));
-        _ = first.Release();
         map.TriggerExecuteEventLog(second, immediate: false, done: _ => secondRan++);
-        _ = second.Release();
         Exception? error = Record.Exception(map.ClearExecuteEventLogBuffer);
-        _ = report.AppendLine($"emulated clear: leaving={error?.Message} secondRan={secondRan} refs={first.RefCount},{second.RefCount} queued={map.HasPendingEventLogs}");
+        _ = report.AppendLine($"emulated clear: leaving={error?.Message} secondRan={secondRan} queued={map.HasPendingEventLogs}");
         Assert.Equal(FirstCallback, actual: error?.Message);
         Assert.Equal(0, actual: secondRan);
-        Assert.Equal(1, actual: first.RefCount);
-        Assert.Equal(1, actual: second.RefCount);
         Assert.True(map.HasPendingEventLogs);
-    }
-
-    private static void PlaySecondShowEmulation(MainForm form, StringBuilder report)
-    {
-        UIContext ui = form.UI;
-        StrategicMap map = ui.Engine.StrategicMap;
-        PlayerId human = map.SeatedPlayer!.Value;
-        Emulate();
-        GameOverEventLog first = NewDefeat(map, player: human);
-        GameOverEventLog second = NewDefeat(map, player: human);
-        ui.PyreScreen.ShowGameOver(first, static _ => { });
-        ui.PyreScreen.ShowGameOver(second, static _ => { });
-        _ = report.AppendLine($"emulated second show: first={first.RefCount} second={second.RefCount}");
-        Assert.Equal(2, actual: first.RefCount);
-        Assert.Equal(2, actual: second.RefCount);
-        _ = second.Release();
-        ui.PyreScreen.ShowGameOver(second, static _ => { });
-        Assert.Equal(2, actual: second.RefCount);
     }
 
     private static PlayerId SeatSecondHuman(StrategicMap map)
@@ -769,12 +718,5 @@ public sealed partial class EventWindowBattle670Tests
     {
         _ = report.AppendLine(string.Join(Environment.NewLine, values: failures));
         Assert.Empty(failures);
-    }
-
-    // Release throws when the queue's reference is the last one.
-    private sealed class ReleaseFailsAtOne(StrategicMap map) : MessageEventLog(null, holder: map)
-    {
-        public override int Release()
-            => RefCount == 1 ? throw new InvalidOperationException(ReleaseFailure) : base.Release();
     }
 }

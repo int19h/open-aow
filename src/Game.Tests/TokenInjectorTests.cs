@@ -303,7 +303,6 @@ public sealed class TokenInjectorTests
 
         TokenEvent systemEvent = new SyncTokenEvent(null) { Holder = EngineFixture.Engine, SyncValue = 1 };
         executor.AddSystemEvent(systemEvent);
-        _ = systemEvent.Release();
         replay.Add(PlayerId.Player1, tokenEvent: new SyncTokenEvent(null) { Holder = EngineFixture.Engine, SyncValue = 2 });
         replay.Add(PlayerId.Player1, tokenEvent: new SyncTokenEvent(null) { Holder = EngineFixture.Engine, SyncValue = 3 });
 
@@ -369,7 +368,6 @@ public sealed class TokenInjectorTests
         {
             TokenEvent systemEvent = new SyncTokenEvent(null) { Holder = EngineFixture.Engine, SyncValue = 10 };
             executor.AddSystemEvent(systemEvent);
-            _ = systemEvent.Release();
             replay.Add(PlayerId.Player1, tokenEvent: new SyncTokenEvent(null) { Holder = EngineFixture.Engine, SyncValue = 20 });
             executor.ReportValidated(new SyncTokenEvent(null) { Holder = EngineFixture.Engine }, isValid: true);
             replay.Drain();
@@ -616,7 +614,6 @@ public sealed class TokenInjectorTests
                     derivedAdded += 1;
                     TokenEvent derived = new SyncTokenEvent(null) { Holder = EngineFixture.Engine, SyncValue = 99 };
                     executor.AddSystemEvent(derived);
-                    _ = derived.Release();
                 })
                 : new SyncTokenEvent(null) { Holder = EngineFixture.Engine, SyncValue = (int)input.AddIndex + 1 },
             stallFrames: 10);
@@ -1949,11 +1946,7 @@ public sealed class TokenInjectorTests
             IEngineAttachment.WalkAttachToEngine(level, engine: EngineFixture.Engine);
         }
 
-        internal void Add(PlayerId player, TokenEvent tokenEvent)
-        {
-            Map.TokenManager.GetTokenControl(player).AddEvent(tokenEvent);
-            _ = tokenEvent.Release();
-        }
+        internal void Add(PlayerId player, TokenEvent tokenEvent) => Map.TokenManager.GetTokenControl(player).AddEvent(tokenEvent);
 
         internal void Drain()
         {

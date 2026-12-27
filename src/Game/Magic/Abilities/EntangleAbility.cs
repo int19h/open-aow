@@ -27,18 +27,16 @@ public class EntangleAbility : TouchAbility
         CombatObject target = command.Target!;
         FastBattleValidateMoveOutsideWall(source, target);
         EntangleCombatAction action = CreateEntangleCombatAction(source, target);
-        RefCountedInitialization.HandOffAndRelease(action, handOff: () =>
+        source.Combat.ExecuteCombatAction(action);
+        if (!action.Successful)
         {
-            source.Combat.ExecuteCombatAction(action);
-            if (!action.Successful)
+            StrikeCombatAction? strike = CombatObject.CreateStrikeCombatAction(target, target: source, defensive: true);
+            if (strike is not null)
             {
-                StrikeCombatAction? strike = CombatObject.CreateStrikeCombatAction(target, target: source, defensive: true);
-                if (strike is not null)
-                {
-                    RefCountedInitialization.HandOffAndRelease(strike, handOff: () => source.Combat.ExecuteCombatAction(strike));
-                }
+                source.Combat.ExecuteCombatAction(strike);
             }
-        });
+        }
+
         return true;
     }
 
@@ -117,11 +115,9 @@ public class EntangleAbility : TouchAbility
 
     public EntangleCombatAction CreateEntangleCombatAction(CombatObject source, CombatObject target)
     {
-        EntangleCombatAction result = new(null);
-        return RefCountedInitialization.Run(result, initialize: () =>
-        {
-            result.Holder = CreationHolder();
-            result.Initialize(successful: source is CombatUnit sourceUnit && CombatTouchRole(sourceUnit, target), sourceId: source.Id, targetId: target.Id);
-        });
+        EntangleCombatAction result = new(null) { Holder = CreationHolder() };
+        result.Initialize(successful: source is CombatUnit sourceUnit && CombatTouchRole(sourceUnit, target), sourceId: source.Id, targetId: target.Id);
+
+        return result;
     }
 }

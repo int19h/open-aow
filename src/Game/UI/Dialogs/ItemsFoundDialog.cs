@@ -1,6 +1,5 @@
 // Translated from AoWItemsFoundDlg.pas.
 using System.Diagnostics.CodeAnalysis;
-using Aow.Game.Combat;
 using Aow.Game.Draw;
 
 using Aow.Game.Events;
@@ -63,8 +62,6 @@ public sealed partial class ItemsFoundDialog(UIContext ui) : UIModule(ui)
         Event = null;
         // The Show method sets the callback and the log together.
         done?.Invoke(eventValue!);
-
-        _ = (eventValue?.Release());
     }
 
     // AoWItemsFoundDlg.pas:62
@@ -107,22 +104,17 @@ public sealed partial class ItemsFoundDialog(UIContext ui) : UIModule(ui)
             UI.UnitWindow.UnitTabs.Selected = 2;
             if (UI.Engine.StrategicMap.GameType == GameType.Tutorial)
             {
-                TutorialMessageEventLog eventValue = RefCountedInitialization.Run(
-                    () => new TutorialMessageEventLog(null, holder: UI.Engine),
-                    initialize: built =>
-                    {
-                        built.HelpFileName = UI.Engine.TranslateResourceString(GameText.TutorialText);
-                    });
-                RefCountedInitialization.HandOffAndRelease(eventValue, handOff: () =>
+                TutorialMessageEventLog eventValue = new(null, holder: UI.Engine)
                 {
-                    if (UI.Engine.StrategicMap.TextControl.FindId(55) is not null)
-                    {
-                        // The test above found the text.
-                        TextControlItem id = UI.Engine.StrategicMap.TextControl.FindId(55)!;
-                        eventValue.Message.Assign(id.Text);
-                        UI.Engine.StrategicMap.TriggerExecuteEventLog(eventValue, immediate: true, done: null);
-                    }
-                });
+                    HelpFileName = UI.Engine.TranslateResourceString(GameText.TutorialText),
+                };
+                if (UI.Engine.StrategicMap.TextControl.FindId(55) is not null)
+                {
+                    // The test above found the text.
+                    TextControlItem id = UI.Engine.StrategicMap.TextControl.FindId(55)!;
+                    eventValue.Message.Assign(id.Text);
+                    UI.Engine.StrategicMap.TriggerExecuteEventLog(eventValue, immediate: true, done: null);
+                }
             }
         }
 
@@ -183,7 +175,6 @@ public sealed partial class ItemsFoundDialog(UIContext ui) : UIModule(ui)
         EventWindows.CloseForNextLog(dialog.Window, holdsLog: () => dialog.EventOrNull is not null, finish: dialog.Finish);
         dialog.Reset();
         dialog._done = done;
-        _ = eventValue.AddRef();
         dialog.Event = eventValue;
         ItemExplorationSiteEventLog log = dialog.Event;
         dialog.TitleLabel.Text = log.Title;

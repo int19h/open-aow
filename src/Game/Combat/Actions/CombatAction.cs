@@ -5,8 +5,7 @@ using Aow.Rtl;
 
 namespace Aow.Game.Combat.Actions;
 
-// RefCount
-public class CombatAction(CustomNode? owner) : EngineObject(owner), IOwned<CombatActionList>, IOwnedSink<CombatActionList>, IRefCounted
+public class CombatAction(CustomNode? owner) : EngineObject(owner), IOwned<CombatActionList>, IOwnedSink<CombatActionList>
 {
     // A reference list holds the action and owns it only while the list saves or loads it, and
     // nothing else owns it. AcceptsOwner admits only that list, so the cast never fails.
@@ -15,29 +14,6 @@ public class CombatAction(CustomNode? owner) : EngineObject(owner), IOwned<Comba
     protected sealed override bool AcceptsOwner(CustomNode owner) => owner is CombatActionList;
 
     void IOwnedSink<CombatActionList>.SetOwner(CombatActionList owner) => SetOwner(owner);
-
-    public int RefCount { get; private set; } = 1;
-
-    // Combat2.pas:701
-    public override int AddRef()
-    {
-        RefCount += 1;
-        return RefCount;
-    }
-
-    // Combat2.pas:704
-    public override int Release()
-    {
-        RefCount -= 1;
-        int refCount = RefCount;
-        int result = refCount;
-        if (refCount == 0)
-        {
-            Dispose();
-        }
-
-        return result;
-    }
 
     // A touch move reads this after it builds the action. Healing always succeeds. The other touch
     // actions report the result they stored. A combat action that is not a touch action is not asked.

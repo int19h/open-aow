@@ -1,7 +1,6 @@
 // Translated from AoWE.pas.
 using System.Diagnostics.CodeAnalysis;
 using Aow.Engine.Nodes;
-using Aow.Game.Combat;
 using Aow.Game.Commands;
 using Aow.Game.Draw;
 using Aow.Game.Magic.Abilities;
@@ -316,41 +315,29 @@ public sealed class AIMoveExecutor : EngineObject
         {
             if (Moves.Count > 1 && Mode.Contains(AIMoveExecutorModes.Simultaneous))
             {
-                // The initialize step below sets it.
-                TokenControl multiMoveControl = null!;
-                MultiMoveTokenEvent multiMove = RefCountedInitialization.Run(
-                    () => new MultiMoveTokenEvent(null),
-                    initialize: built =>
+                MultiMoveTokenEvent multiMove = new(null) { Holder = CreationHolder(), Simultaneous = false };
+                for (int i = Moves.Count - 1; i >= 0; i--)
+                {
+                    if (Moves.GetMoves(i).RetrieveArmy() is ({ } army, int selection))
                     {
-                        built.Holder = CreationHolder();
-                        built.Simultaneous = false;
-                        for (int i = Moves.Count - 1; i >= 0; i--)
+                        ArmyDefaultMoveTokenEvent move = new(null) { Holder = CreationHolder() };
+                        AIMoveExecutorMove moves = Moves.GetMoves(i);
+                        if (!move.Setup(army, selection, moves.Path, mode: ArmyMoveModes.None))
                         {
-                            if (Moves.GetMoves(i).RetrieveArmy() is ({ } army, int selection))
-                            {
-                                ArmyDefaultMoveTokenEvent move = RefCountedInitialization.Run(
-                                    () => new ArmyDefaultMoveTokenEvent(null),
-                                    initialize: moveBuilt =>
-                                    {
-                                        moveBuilt.Holder = CreationHolder();
-                                        AIMoveExecutorMove moves = Moves.GetMoves(i);
-                                        if (!moveBuilt.Setup(army, selection, moves.Path, mode: ArmyMoveModes.None))
-                                        {
-                                            throw new InvalidOperationException("FAILURE: TAIMoveExecuter.ExecuteMoves");
-                                        }
-
-                                        Moves.GetMoves(i).SetUnitStatus(AIMoveExecutorUnitStatus.Moving);
-                                    });
-                                RefCountedInitialization.HandOffAndRelease(move, handOff: () => built.Events.Add(move));
-                            }
-                            else if (!GateSwitches.EmulateOriginalBugs)
-                            {
-                                Moves.GetMoves(i).SetUnitStatus(AIMoveExecutorUnitStatus.Failed);
-                            }
+                            throw new InvalidOperationException("FAILURE: TAIMoveExecuter.ExecuteMoves");
                         }
-                        multiMoveControl = GetEngine().StrategicMap.TokenManager.GetTokenControl(_player);
-                    });
-                RefCountedInitialization.HandOffAndRelease(multiMove, handOff: () => multiMoveControl.AddEvent(multiMove));
+
+                        Moves.GetMoves(i).SetUnitStatus(AIMoveExecutorUnitStatus.Moving);
+                        multiMove.Events.Add(move);
+                    }
+                    else if (!GateSwitches.EmulateOriginalBugs)
+                    {
+                        Moves.GetMoves(i).SetUnitStatus(AIMoveExecutorUnitStatus.Failed);
+                    }
+                }
+
+                TokenControl multiMoveControl = GetEngine().StrategicMap.TokenManager.GetTokenControl(_player);
+                multiMoveControl.AddEvent(multiMove);
                 Moves.Clear();
             }
             else

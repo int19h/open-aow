@@ -210,7 +210,6 @@ public sealed class TemporaryTroopTests
         UnitList list = new(null) { Holder = engine };
         Unit kept = new(null) { Holder = engine };
         _ = list.AddUnit(kept);
-        _ = kept.Release();
         Unit? scratch = null;
         UnitIndexList indexes = new();
         int filled = RandomUnits.FillWithRandomUnits(indexes, units: list.Units, level: 1, value: 0, types: UnitTypes.None, scratchEnded: unit => scratch = unit);
@@ -224,7 +223,6 @@ public sealed class TemporaryTroopTests
 
         Unit extra = new(null) { Holder = engine };
         _ = list.AddUnit(extra);
-        _ = extra.Release();
         extra.MarkScopeTemporary();
         Assert.True(list.DeleteUnit(extra));
 
@@ -254,15 +252,10 @@ public sealed class TemporaryTroopTests
     }
 
     [Fact]
-    public void CountedTroopEndsAtDisposeNotAtRelease()
+    public void AnEndedTroopRefusesATemporaryMark()
     {
         GameEngine engine = EngineFixture.Engine;
         Unit unit = new(null) { Holder = engine };
-        Assert.Equal(1, unit.AddRef());
-        Assert.Equal(1, unit.Release());
-        Assert.False(unit.IsDisposed);
-        Assert.Equal(1, unit.Release());
-        Assert.False(unit.IsDisposed);
         unit.Dispose();
         Assert.True(unit.IsDisposed);
         _ = Assert.Throws<InvalidOperationException>(unit.MarkScopeTemporary);

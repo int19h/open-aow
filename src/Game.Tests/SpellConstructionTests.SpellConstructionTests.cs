@@ -362,7 +362,6 @@ public sealed partial class SpellConstructionTests
         {
             EngineObject value = Create(type, owner, route);
             Assert.IsType(type, @object: value);
-            Assert.Equal(1, ((CombatAction)value).RefCount);
             Assert.True(EngineFixture.Forwards(value.Owner, recorder: owner));
             value.Dispose();
         }
@@ -376,7 +375,6 @@ public sealed partial class SpellConstructionTests
         {
             NewCombatRoundCombatAction value = (NewCombatRoundCombatAction)Create(typeof(NewCombatRoundCombatAction), owner: null!, route);
             _ = Assert.IsType<NewCombatRoundCombatAction>(value);
-            Assert.Equal(1, value.RefCount);
             value.Dispose();
         }
     }

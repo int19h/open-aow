@@ -68,14 +68,8 @@ public class StrikeAbility : AdjustableAbility
             fastUnit.State |= FastBattleUnitStates.Vulnerable;
             if (source.FastBattleBehindWall() && source.FastBattleWallInBetween(target.Position) && !target.WallCombatFeatures().Contains(WallCombatFeatures.WallPassing))
             {
-                MoveWallCombatAction moveCombatAction = new(null);
-                _ = RefCountedInitialization.Run(moveCombatAction, initialize: () =>
-                {
-                    moveCombatAction.Holder = CreationHolder();
-                    moveCombatAction.CombatObjectId = source.Id;
-                    moveCombatAction.InsideWall = 0;
-                });
-                RefCountedInitialization.HandOffAndRelease(moveCombatAction, handOff: () => source.Combat.ExecuteCombatAction(moveCombatAction));
+                MoveWallCombatAction moveCombatAction = new(null) { Holder = CreationHolder(), CombatObjectId = source.Id, InsideWall = 0 };
+                source.Combat.ExecuteCombatAction(moveCombatAction);
             }
         }
 
@@ -84,23 +78,20 @@ public class StrikeAbility : AdjustableAbility
             CombatAction? action = round.CreateStrikeCombatAction(strikeIndex);
             if (action is not null)
             {
-                RefCountedInitialization.HandOffAndRelease(action, handOff: () =>
+                source.Combat.ExecuteCombatAction(action);
+                MeleeRound.Strike strike = round.GetMeleeStrike(strikeIndex);
+                switch (strike.Side)
                 {
-                    source.Combat.ExecuteCombatAction(action);
-                    MeleeRound.Strike strike = round.GetMeleeStrike(strikeIndex);
-                    switch (strike.Side)
-                    {
-                        case CombatSideIndex.Attacker:
-                            isStopped = !target.GetEnabled();
-                            break;
-                        case CombatSideIndex.Defender:
-                            isStopped = !source.GetEnabled();
-                            break;
-                        case CombatSideIndex.Neutral:
-                        default:
-                            break;
-                    }
-                });
+                    case CombatSideIndex.Attacker:
+                        isStopped = !target.GetEnabled();
+                        break;
+                    case CombatSideIndex.Defender:
+                        isStopped = !source.GetEnabled();
+                        break;
+                    case CombatSideIndex.Neutral:
+                    default:
+                        break;
+                }
             }
 
             strikeIndex += 1;

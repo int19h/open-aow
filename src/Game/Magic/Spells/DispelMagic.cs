@@ -30,23 +30,18 @@ public class DispelMagic : UnitSpell
     // UnitSpells.pas:1023
     public override CombatAction CreateCombatAction(CombatObject source, CombatObject target, bool chargeMana)
     {
-        DispelMagicSpellCombatAction action = new(null);
-        return RefCountedInitialization.Run(action, initialize: () =>
+        DispelMagicSpellCombatAction action = new(null) { Holder = CreationHolder(), SpellId = SpellId, SourceId = source.Id, TargetId = target.Id };
+        if (source is CombatUnit sourceUnit)
         {
-            action.Holder = CreationHolder();
-            action.SpellId = SpellId;
-            action.SourceId = source.Id;
-            action.TargetId = target.Id;
-            if (source is CombatUnit sourceUnit)
-            {
-                action.Generate(source, target, dispelMana: GetDispelMana(sourceUnit.Troop));
-            }
+            action.Generate(source, target, dispelMana: GetDispelMana(sourceUnit.Troop));
+        }
 
-            if (chargeMana)
-            {
-                action.ManaCost = GetCastingManaWithOriginalSlip();
-            }
-        });
+        if (chargeMana)
+        {
+            action.ManaCost = GetCastingManaWithOriginalSlip();
+        }
+
+        return action;
     }
 
     // UnitSpells.pas:1074
