@@ -13,7 +13,6 @@ public sealed partial class TitleScene : ILayoutModule
     {
         session.Begin(this);
         Name = "TitleScene";
-        _hasLayout = true;
         TitleSceneImages = new ImageLibrary(this);
         session.BeginRead(TitleSceneImages);
         TitleSceneImages.Name = "TitleSceneIL";

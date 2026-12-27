@@ -189,6 +189,12 @@ public sealed class CombatMapControl : Component
             LinkToHexSpriteMap((CombatMap)e.Map, world: e.Map.GetEngine().StrategicMap);
             HexSpriteMapLoaded?.Invoke(this, e: EventArgs.Empty);
         }
+        else if (e.Map != _linkedWorld)
+        {
+            // A load out of a battle closes the world without the event that ends the battle. The links go
+            // here, so the control does not hold the closed world until the next battle.
+            ReleaseHexSpriteMap();
+        }
     }
 
     // CMapCtrl.pas:189

@@ -496,8 +496,11 @@ as written and probe `lists` checks it on arrays with many equal keys.
 
 `DelphiList<EngineClass>` is the base of the engine's `EngineObjectClassList` (Delphi
 `TEObjectClassList`). The engine's `EngineObjectList` (Delphi `TEObjectList`), the child slots of
-a node, is a `DelphiList<EngineObject>`: the same storage, spare slot and sorts, typed to engine
-objects. `Sort<TItem>` and `SortStable<TItem>` take a comparer of a class derived from `T`, for a
+a node, is a `DelphiList<EngineObject>`: the same storage and sorts, typed to engine
+objects. `TList.Delete` leaves the removed object in the slot behind the new end. `DelphiList<T>` empties
+that slot in `Delete`, in `Pack` and for a smaller `Count`, as `List<T>` does, so an ended list holds no
+object. A walk that goes down by index steps with `Math.Min(i, children.Count) - 1`, because a visit can
+take several children out. `Sort<TItem>` and `SortStable<TItem>` take a comparer of a class derived from `T`, for a
 list whose owner admits only that class, so a typed child list (`SortChildren<Troop>` on a unit
 list) sorts with a comparer of its child type and the same quicksort. `DelphiList<T>.TraceSort`
 sees each sort of a list of that element type with the comparer it was given, and the headless

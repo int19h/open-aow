@@ -28,6 +28,15 @@ public class MoveSelector : IDisposable
     public MoveControlSettings MoveControlSettings { get; }
     public MoveSettingsList MoveSettingsList { get; }
     public int CurrentMove { get; protected set; }
+
+    // The entry of the current move, or null when no move is current. Every reader of that entry asks here,
+    // because CurrentMove can name the place behind the last entry while DeleteMoveObject chooses the next move.
+    // The original reads the removed entry from the spare slot there. The list keeps none, so _leavingMove does.
+    protected MoveSettings? CurrentMoveSettings
+        => CurrentMove == -1 ? null : CurrentMove < MoveSettingsList.Count ? MoveSettingsList[CurrentMove] : _leavingMove;
+
+    private MoveSettings? _leavingMove;
+
     // Activate sets the map and Deactivate clears it. The mouse and the path calculation of an active
     // selector read it. Another reader asks MapOrNull.
     [AllowNull]
@@ -107,7 +116,7 @@ public class MoveSelector : IDisposable
         // Off-map y == -1 skips GetField (docs/specs/deviations.md section 80).
         if (CurrentMove != -1 && x != -1 && y != -1)
         {
-            MoveSettings moveSettings = MoveSettingsList.GetMoveSettings(CurrentMove);
+            MoveSettings moveSettings = CurrentMoveSettings!;
             if (moveSettings.Path.Count != 0 && moveSettings.Path[0].Location.X == x && moveSettings.Path[0].Location.Y == y && moveSettings.Path[0].Location.MapLevel == mapLevel)
             {
                 ExecuteMove();
@@ -375,11 +384,20 @@ public class MoveSelector : IDisposable
     // Structur.PAS:4167
     public void DeleteMoveObject(int index)
     {
-        object? objectValue = CurrentMove != -1 ? MoveSettingsList.GetMoveSettings(CurrentMove).MoveObject : null;
+        MoveSettings? currentMove = CurrentMoveSettings;
+        // The entry can be gone already, and the slot is empty then.
         (MoveSettingsList[index] as IDisposable)?.Dispose();
-        if (objectValue is not null)
+        if (currentMove?.MoveObject is not { } moveObject)
         {
-            index = MoveSettingsList.IndexOfMoveObject(objectValue);
+            return;
+        }
+
+        // The deselect event is for the current entry also when that entry was the last one of the list.
+        MoveSettings? outerMove = _leavingMove;
+        _leavingMove = currentMove;
+        try
+        {
+            index = MoveSettingsList.IndexOfMoveObject(moveObject);
             if (index == -1)
             {
                 SetCurrentMove(MoveSettingsList.Count - 1);
@@ -388,6 +406,10 @@ public class MoveSelector : IDisposable
             {
                 SetCurrentMove(index);
             }
+        }
+        finally
+        {
+            _leavingMove = outerMove;
         }
     }
 

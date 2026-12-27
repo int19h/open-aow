@@ -779,7 +779,7 @@ public sealed class InvariantRuleTests
     }
 
     [Fact]
-    public void ADisposedStructureControlReportsPlayerStructuresWithoutThrowing()
+    public void AStructureControlWithoutAPlayerStructureReportsPlayerStructures()
     {
         using World world = new();
         _ = world.PlaceArmy(x: 0, y: 0, player: PlayerId.Player1);
@@ -789,7 +789,11 @@ public sealed class InvariantRuleTests
         _ = world.Map.Players[PlayerId.Player1].Structures.AddChild(structure);
         Assert.Empty(InvariantChecks.Check(world.Invariants));
 
+        // The end of the control leaves its list alone, so nothing is missing and no rule throws.
         world.Map.StructureControl.Dispose();
+        Assert.Empty(InvariantChecks.Check(world.Invariants));
+
+        world.Map.StructureControl.Unregister(structure);
 
         AssertBroken(world, rule: "player-structures");
     }

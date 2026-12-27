@@ -1,5 +1,4 @@
 // Translated from AoWTC.pas.
-using System.Diagnostics.CodeAnalysis;
 using Aow.Engine.Nodes;
 using Aow.Game.Draw;
 using Aow.Game.World.Map;
@@ -7,7 +6,7 @@ using Aow.Game.World.Map;
 namespace Aow.Game.Combat;
 
 // Positions: the unit positions, eight per army position, each with the direction the unit faces
-public sealed class UnitPositionControl : EngineObject, IEditorDropTarget
+public sealed class UnitPositionControl(CustomNode? owner) : EngineObject(owner), IEditorDropTarget
 {
     // AoWTC.pas:4990. The border test reads the stored terrain number, and -1 is not the border.
     public void EditDropAfterChildren(EditorDrop drop)
@@ -17,37 +16,18 @@ public sealed class UnitPositionControl : EngineObject, IEditorDropTarget
         CombatMap combatMap = GetEngine().CombatMap;
         if (combatMap.MapContainer.GetField(x, y, mapLevel).TerrainNumber != TerrainType.Border.ToOriginal())
         {
-            UnitPositionHexSprite? hexSprite = combatMap.MapContainer.GetField(x, y, mapLevel).FindOwnedChild<UnitPositionHexSprite>(UnitPositionHexSprite.ClassId);
-            if (hexSprite is null)
+            if (combatMap.MapContainer.GetField(x, y, mapLevel).FindOwnedChild<UnitPositionHexSprite>(UnitPositionHexSprite.ClassId) is null)
             {
-                hexSprite = new UnitPositionHexSprite(null) { Holder = CreationHolder() };
+                UnitPositionHexSprite hexSprite = new(null) { Holder = CreationHolder() };
                 if (!combatMap.PlaceHex(hexSprite, x, y, mapLevel: mapLevel))
                 {
                     hexSprite.Dispose();
-                    hexSprite = null;
                 }
-            }
-
-            if (hexSprite is not null)
-            {
             }
         }
     }
 
-    // The constructor makes it. Only a disposed control has none, and Dispose asks the nullable twin.
-    [AllowNull]
-    public DefaultItemList<UnitPosition> Positions { get; private set; }
-    public DefaultItemList<UnitPosition>? PositionsOrNull => Positions;
-
-    // AoWTC.pas:4943
-    public override void Dispose()
-    {
-        Positions = null;
-        base.Dispose();
-    }
-
-    // AoWTC.pas:4936
-    public UnitPositionControl(CustomNode? owner) : base(owner) => Positions = new DefaultItemList<UnitPosition> { Default = UnitPosition.None };
+    public DefaultItemList<UnitPosition> Positions { get; } = new() { Default = UnitPosition.None };
 
     // AoWTC.pas:4950
     public UnitPosition GetUnitPosition(int position, int index)

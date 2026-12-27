@@ -13,13 +13,6 @@ public sealed class PadControl : ControlStyleObject
     public List<MapObjectResource?> PadResources { get; }
     public SortedSet<TerrainType> TerrainTypes { get; }
 
-    // MoveT.PAS:3622
-    public override void Dispose()
-    {
-        PadResources.Clear();
-        base.Dispose();
-    }
-
     // MoveT.PAS:3614
     public PadControl(CustomNode? owner) : base(owner)
     {

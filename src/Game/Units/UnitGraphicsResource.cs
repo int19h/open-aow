@@ -57,17 +57,6 @@ public sealed class UnitGraphicsResource : EngineResource, IEngineAttachment
 
     public SfxLibrary[] SfxLibraries { get; } = new SfxLibrary[5];
 
-    // UnitHS.PAS:12
-    public override void Dispose()
-    {
-        SfxLibraries[0].Dispose();
-        SfxLibraries[1].Dispose();
-        SfxLibraries[2].Dispose();
-        SfxLibraries[3].Dispose();
-        SfxLibraries[4].Dispose();
-        base.Dispose();
-    }
-
     // UnitHS.PAS:116
     public override void PersistFields(IPersister persister)
     {

@@ -27,13 +27,6 @@ public class SortedNode(CustomNode? owner) : CustomNode(owner)
         }
     }
 
-    // Engine.pas:1472
-    public override void Dispose()
-    {
-        base.Dispose();
-        Resize(0);
-    }
-
     // Engine.pas:1483
     public override void QuickClear() => Resize(0);
 
@@ -72,6 +65,8 @@ public class SortedNode(CustomNode? owner) : CustomNode(owner)
             {
                 Array.Copy(Items, sourceIndex: result + 1, destinationArray: Items, destinationIndex: result, length: StoredCount - result);
             }
+
+            Items[StoredCount] = default;
         }
 
         return result;

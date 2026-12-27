@@ -25,18 +25,6 @@ public class FloodEnchantment : GlobalEnchantment, ITurnCycle
 
     public FloodControl FloodControl { get; }
 
-    // GlobalEnchantmentSpells.pas:1234
-    public override void Dispose()
-    {
-        if (IsDisposed)
-        {
-            return;
-        }
-
-        FloodControl.Dispose();
-        base.Dispose();
-    }
-
     // GlobalEnchantmentSpells.pas:1250
     public override void PersistFields(IPersister persister)
     {

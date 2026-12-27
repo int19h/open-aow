@@ -34,14 +34,6 @@ public sealed class WorldMapCampaignScenario : CampaignScenario
 
     public int MapKind { get; private set; }
 
-    // AoWVideoDlg.pas:295
-    public override void Dispose()
-    {
-        IntroPages.Dispose();
-        OutroPages.Dispose();
-        base.Dispose();
-    }
-
     // AoWVideoDlg.pas:308
     public override void PersistFields(IPersister persister)
     {

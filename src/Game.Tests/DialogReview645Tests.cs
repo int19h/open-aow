@@ -188,7 +188,6 @@ public sealed class DialogReview645Tests
         }
         finally
         {
-            book.SpellBookDestroy();
             if (registered)
             {
                 catalog.UnregisterSpell(flood);

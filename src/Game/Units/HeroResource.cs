@@ -45,13 +45,6 @@ public class HeroResource : TroopResource, IStableOrdered<CatalogKey>
 
     public int FaceIndex { get; private set; }
 
-    // Hero.PAS:2320
-    public override void Dispose()
-    {
-        Abilities.Dispose();
-        base.Dispose();
-    }
-
     // Hero.PAS:2341
     public override void PersistFields(IPersister persister)
     {

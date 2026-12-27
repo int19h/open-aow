@@ -14,7 +14,6 @@ public partial class RelationWindow : ILayoutModule
     {
         session.Begin(this);
         Name = "RelWindow";
-        _hasLayout = true;
         MainWindow = new Window(this);
         session.BeginRead(MainWindow);
         MainWindow.Name = "RelWin";

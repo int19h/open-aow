@@ -19296,6 +19296,7 @@
               }
             },
             "MoveSelector.Status": 0,
+            "MoveSelector._leavingMove": null,
             "SelectedArmy.IgnoreMouseDown": false,
             "SelectedArmy._mode": 0,
             "SelectedArmy._roadBuilderId": 0
@@ -20754,7 +20755,8 @@
             "DelphiList\u00601._items": "$ref:$.MoveSelector.MoveControlSettings.MoveControlSettings.SubMoves.OwningNode._children.DelphiList\u00601._items"
           }
         },
-        "MoveSelector.Status": 0
+        "MoveSelector.Status": 0,
+        "MoveSelector._leavingMove": null
       }
     }
   },
@@ -24643,6 +24645,7 @@
           }
         },
         "MoveSelector.Status": 0,
+        "MoveSelector._leavingMove": null,
         "SelectedArmy.IgnoreMouseDown": false,
         "SelectedArmy._mode": 0,
         "SelectedArmy._roadBuilderId": 0

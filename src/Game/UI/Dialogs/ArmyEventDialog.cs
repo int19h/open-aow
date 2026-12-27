@@ -118,10 +118,6 @@ public sealed partial class ArmyEventDialog(UIContext ui) : UIModule(ui)
     // AoWArmyEventDlg.pas:171
     public void ArmyEventDialogCreate() => _units = [];
 
-    // AoWArmyEventDlg.pas:176
-    // TByteList.Destroy cleared the list. A session without create events never made it.
-    public void ArmyEventDialogDestroy() => _units?.Clear();
-
     // AoWArmyEventDlg.pas:181
     public void CloseClick()
     {

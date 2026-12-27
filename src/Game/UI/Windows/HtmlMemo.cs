@@ -49,18 +49,6 @@ public sealed partial class HtmlMemo : BaseWindow
         _images = new InterfaceImageLibrary(this);
     }
 
-    // AoWHTMLMemo.pas:105
-    public override void Dispose()
-    {
-        for (int i = 0, last = Changes.Count - 1; i <= last; i++)
-        {
-        }
-
-        _fonts.Clear();
-        Changes.Clear();
-        base.Dispose();
-    }
-
     // AoWHTMLMemo.pas:174
     public override void OnChangeText(object sender)
     {
@@ -238,10 +226,6 @@ public sealed partial class HtmlMemo : BaseWindow
             _ = _lines.Add("");
             contentHeight = BorderHeight * 2;
             _images.Clear();
-            for (int i = 0, last = Changes.Count - 1; i <= last; i++)
-            {
-            }
-
             Changes.Clear();
             currentChange = new ChangeInfo
             {

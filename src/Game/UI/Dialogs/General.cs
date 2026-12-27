@@ -513,9 +513,6 @@ public sealed partial class General(UIContext ui) : UIModule(ui)
         Abilities = [];
     }
 
-    // AoWWinMan.pas:223
-    public void GeneralDestroy() => Abilities.Clear();
-
     // AoWWinMan.pas:231
     public void ResetLayout()
     {

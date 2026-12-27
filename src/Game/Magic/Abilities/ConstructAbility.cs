@@ -23,13 +23,6 @@ public class ConstructAbility : AdjustableAbility
 
     public ConstructionControlList ConstructionControls { get; }
 
-    // AoWAb.PAS:5548
-    public override void Dispose()
-    {
-        ConstructionControls.Dispose();
-        base.Dispose();
-    }
-
     // AoWAb.PAS:5553
     public override AbilityControlTypes GetControlType(AbilityOwner owner) => AbilityControlTypes.Action;
 

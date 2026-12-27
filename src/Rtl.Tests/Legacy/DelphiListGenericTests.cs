@@ -145,7 +145,7 @@ public sealed class DelphiListGenericTests
     }
 
     [Fact]
-    public void RemoveReturnsTheIndexAndLeavesTheSpareSlot()
+    public void RemoveReturnsTheIndexAndClearsTheSlotBehindTheEnd()
     {
         object first = new();
         object second = new();
@@ -155,7 +155,7 @@ public sealed class DelphiListGenericTests
         _ = list.Add(second);
         _ = list.Add(third);
         Assert.Equal(1, list.Remove(second));
-        Assert.Same(third, list.List[list.Count]);
+        Assert.Null(list.List[list.Count]);
         _ = list.Add(null);
         Assert.Equal(2, list.Remove(null));
         Assert.Equal(-1, list.Remove(second));
@@ -193,7 +193,7 @@ public sealed class DelphiListGenericTests
         Assert.Equal(0, boxes.IndexOf(sameAlias));
         Assert.Equal(-1, boxes.IndexOf(other));
         Assert.Equal(0, boxes.Remove(sameAlias));
-        Assert.Same(alias, boxes.List[0]);
+        Assert.Null(boxes.List[0]);
 
         DelphiList<object> empty = [];
         Assert.Equal("List index out of bounds (0)", Assert.Throws<ArgumentOutOfRangeException>(() => empty.Delete(0)).Message);
@@ -205,5 +205,30 @@ public sealed class DelphiListGenericTests
         empty.Exchange(0, second: 0);
         empty.Move(0, target: 2);
         Assert.Equal([null, null, first], empty.List.Take(3));
+    }
+
+    [Fact]
+    public void AShorterListHoldsNoItemBehindItsEnd()
+    {
+        object item = new();
+        DelphiList<object> list = [];
+        for (int i = 0; i < 6; i++)
+        {
+            _ = list.Add(i % 2 == 0 ? item : null);
+        }
+
+        list.Pack();
+        Assert.Equal(3, list.Count);
+        Assert.All(list.List.Skip(3), action: Assert.Null);
+        int capacity = list.Capacity;
+        list.Count = 1;
+        Assert.Equal(capacity, list.Capacity);
+        Assert.All(list.List.Skip(1), action: Assert.Null);
+        list.Move(0, target: 0);
+        list.Delete(0);
+        Assert.All(list.List, action: Assert.Null);
+        _ = list.Add(item);
+        list.Clear();
+        Assert.Empty(list.List);
     }
 }

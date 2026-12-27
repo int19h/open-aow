@@ -77,18 +77,6 @@ public class UnitResource : TroopResource, IStableOrdered<CatalogKey>
     public UnitSize UnitSize { get; private set; }
     public BloodType BloodType { get; private set; }
 
-    // UnitRes.PAS:92
-    public override void Dispose()
-    {
-        for (int rankOrdinal = (int)Unit.Rank.None; rankOrdinal <= (int)Unit.Rank.Gold; rankOrdinal++)
-        {
-            Unit.Rank rank = (Unit.Rank)rankOrdinal;
-            Abilities[(int)rank].Dispose();
-        }
-
-        base.Dispose();
-    }
-
     // UnitRes.PAS:156
     public override void PersistFields(IPersister persister)
     {

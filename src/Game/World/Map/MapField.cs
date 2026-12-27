@@ -33,8 +33,7 @@ public partial class MapField : CustomNode, IOwned<MapLevel>, IOwnedSink<MapLeve
         Resize(3);
     }
 
-    // The slots below StoredCount hold sprites. A walk whose visit removes sprites reads them, and its
-    // visit fails on an empty one.
+    // The slots below StoredCount hold sprites, and the slots behind them are empty.
     private HexSprite[] _hexSpriteList = [];
 
     internal int StoredCount { get; set; }
@@ -264,7 +263,7 @@ public partial class MapField : CustomNode, IOwned<MapLevel>, IOwnedSink<MapLeve
     // HSEngine.pas:2369
     public void Activate()
     {
-        for (int i = StoredCount - 1; i >= 0; i--)
+        for (int i = StoredCount - 1; i >= 0; i = NextBelow(i))
         {
             if (_hexSpriteList[i].Owner == this)
             {
@@ -328,7 +327,7 @@ public partial class MapField : CustomNode, IOwned<MapLevel>, IOwnedSink<MapLeve
     {
         if (!notice.OwnedOnly)
         {
-            for (int i = Count - 1; i >= 0; i--)
+            for (int i = Count - 1; i >= 0; i = NextBelow(i))
             {
                 HexSprite sprite = _hexSpriteList[i];
                 visit(sprite);

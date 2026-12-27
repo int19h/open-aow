@@ -423,7 +423,6 @@ public sealed class OriginalDialogBugTests
         }
 
         Assert.False(dialog.Book.Visible);
-        dialog.SpellBookDestroy();
     }
 
     [Theory]

@@ -21,19 +21,6 @@ public sealed class FloodControl(CustomNode? owner) : EngineObject(owner)
 
     public sbyte[] OriginalTerrain { get; internal set; } = [];
 
-    // GlobalEnchantmentSpells.pas:1072
-    public override void Dispose()
-    {
-        if (OriginalTerrain.Length != 0)
-        {
-            sbyte[] originalTerrain = OriginalTerrain;
-            Array.Resize(ref originalTerrain, newSize: 0);
-            OriginalTerrain = originalTerrain;
-        }
-
-        base.Dispose();
-    }
-
     // GlobalEnchantmentSpells.pas:1078
     public override void PersistFields(IPersister persister)
     {
