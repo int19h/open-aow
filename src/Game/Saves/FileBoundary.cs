@@ -325,7 +325,7 @@ public static class FileBoundary
     /// The CRC forms of in-scope files (own-formats.md 4.1). When the file has an engine image, the
     /// input is that image, so an original and its own document give one CRC. When the document has
     /// no engine image, the input is the canonical document bytes from <c>GameFiles.Write</c> of the
-    /// validated document. A refused file gives 0, which matches no stored CRC, and is logged. A
+    /// validated document. A refused file has no CRC, so it matches no stored one, and is logged. A
     /// transfer of a document with no image is refused, so this value is never compared with a
     /// received image.
     /// </summary>
