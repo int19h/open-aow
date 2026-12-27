@@ -102,7 +102,7 @@ public sealed class MappingTable
     private static int IndexColumn(string[] header)
     {
         int result = -1;
-        foreach (string name in new[] { "slot", "libraryId", "textId", "resourceId" })
+        foreach (string name in new[] { "slot", "libraryId", "textId", "resourceId", "original_index" })
         {
             int column = Array.IndexOf(header, value: name);
             if (column >= 0)

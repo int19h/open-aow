@@ -1,5 +1,6 @@
 // Translated from AoWE.pas.
 using Aow.Engine;
+using Aow.Engine.Collections;
 using Aow.Engine.Nodes;
 using Aow.Formats.Tree;
 
@@ -9,6 +10,7 @@ using Aow.Game.Draw;
 
 using Aow.Game.Draw.Images;
 
+using Aow.Game.Magic;
 using Aow.Game.World.Map;
 using Aow.Rtl;
 
@@ -19,7 +21,7 @@ namespace Aow.Game.Units;
 // { Interface declaration run owned by P2. }
 // Name. FaceIndex. FaceImageLibrary. FaceImageLibraryName. Sequences. RefCount. flags.
 // SfxLibraries
-public sealed class UnitGraphicsResource : EngineResource, IEngineAttachment
+public sealed class UnitGraphicsResource : EngineResource, IEngineAttachment, IStableOrdered<CatalogKey>
 {
     public new const int ClassId = 131_600;
 
@@ -41,6 +43,10 @@ public sealed class UnitGraphicsResource : EngineResource, IEngineAttachment
     }
 
     public string Name { get; set; } = "";
+
+    public CatalogKey StableKey => Owner is UnitGFXResourceList catalog
+        ? catalog.KeyOf(this)
+        : throw new InvalidOperationException("A unit graphic must have its place in the unit graphics catalog before its key is read.");
 
     private string SoundName(string role) => (Name.Length == 0 ? "unit" : Name) + " " + role;
 

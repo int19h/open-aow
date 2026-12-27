@@ -110,6 +110,9 @@ public sealed class MappingTableTests
         Assert.Equal(50, CatalogMaps.HeroLibrary.Rows.Count);
         Assert.Equal(91, CatalogMaps.Text.Rows.Count);
         Assert.Equal(1_020, CatalogMaps.MapObjects.Rows.Count);
+        Assert.Equal(89, CatalogMaps.Faces.Rows.Count);
+        Assert.Equal(182, CatalogMaps.UnitGraphics.Rows.Count);
+        Assert.Equal(123, CatalogMaps.ItemGraphics.Rows.Count);
         Assert.Equal(0, CatalogMaps.Units.OriginalIndexOf("Human.Archer"));
         Assert.Equal("Yeti", CatalogMaps.Units.NameOf(41));
         Assert.Equal("HighMen.Hero", CatalogMaps.Heroes.NameOf(7));
@@ -121,6 +124,15 @@ public sealed class MappingTableTests
         Assert.Equal("Surface.Hex.Water.1", CatalogMaps.MapObjects.NameOf(37_864_491, library: "scenario"));
         Assert.Equal("Surface.Hex.Water.10", CatalogMaps.MapObjects.NameOf(601_072, library: "scenario"));
         Assert.Equal("Combat.Crypt.Wall.1", CatalogMaps.MapObjects.NameOf(63_300_780, library: "combat"));
+        Assert.Equal("HumanLeader", CatalogMaps.Faces.NameOf(0));
+        Assert.Equal("VnNih", CatalogMaps.Faces.NameOf(36));
+        Assert.Equal("HoodedSilhouette", CatalogMaps.Faces.NameOf(360));
+        Assert.Equal("YakaAvatar", CatalogMaps.UnitGraphics.NameOf(22));
+        Assert.Equal("FrostlingHeroLeader", CatalogMaps.UnitGraphics.NameOf(49));
+        Assert.Equal("Syron", CatalogMaps.UnitGraphics.NameOf(221));
+        Assert.Equal("RedSword", CatalogMaps.ItemGraphics.NameOf(2));
+        Assert.Equal("IvyRing", CatalogMaps.ItemGraphics.NameOf(259));
+        Assert.Equal("SpellScroll3", CatalogMaps.ItemGraphics.NameOf(319));
         Assert.Equal("DarkElf", CatalogName.Slug("DARK ELF"));
         Assert.Equal("Ai", CatalogName.Slug("AI"));
         Assert.Equal("G", CatalogName.Slug("G"));
@@ -147,7 +159,8 @@ public sealed class MappingTableTests
         [
             CatalogMaps.Abilities, CatalogMaps.Spells, CatalogMaps.CityEnchantments, CatalogMaps.ProductionOrders,
             CatalogMaps.ConstructionControls, CatalogMaps.DiplomaticProposals, CatalogMaps.Units, CatalogMaps.Races,
-            CatalogMaps.Items, CatalogMaps.Heroes, CatalogMaps.HeroLibrary, CatalogMaps.Text,
+            CatalogMaps.Items, CatalogMaps.Heroes, CatalogMaps.HeroLibrary, CatalogMaps.Text, CatalogMaps.Faces, CatalogMaps.UnitGraphics,
+            CatalogMaps.ItemGraphics,
         ];
         foreach (MappingTable table in tables)
         {
@@ -267,6 +280,9 @@ public sealed class MappingTableTests
 
         AssertMapObjectKeys(pack.MapObjectResourceList, expectedCount: 439, list: "scenario");
         AssertMapObjectKeys(pack.CombatResources, expectedCount: 581, list: "combat");
+        AssertFaceKeys(pack.FaceResources, expectedCount: 89);
+        AssertUnitGraphicsKeys(pack.UnitGraphicsResources, expectedCount: 182);
+        AssertItemGraphicsKeys(pack.ItemGraphicsResources, expectedCount: 123);
 
         CatalogKey raceKey = races[0].StableKey;
         RenameStoredName(races[0], value: "Localized race");
@@ -300,6 +316,20 @@ public sealed class MappingTableTests
         Assert.Equal(scenarioObjectKey, scenarioObject.StableKey);
         Assert.Same(scenarioObject, pack.MapObjectResourceList.Find(scenarioObjectKey));
         Assert.Null(pack.CombatResources.Find(scenarioObjectKey));
+
+        FaceResource face = pack.FaceResources[0];
+        Assert.Equal(CatalogMaps.Faces.NameOf(0), face.StableKey.Name);
+        Assert.Same(face, pack.FaceResources.Find(face.StableKey));
+
+        UnitGraphicsResource unitGraphics = pack.UnitGraphicsResources[0];
+        CatalogKey unitGraphicsKey = unitGraphics.StableKey;
+        unitGraphics.Name = "Localized unit graphic";
+        Assert.Equal(unitGraphicsKey, unitGraphics.StableKey);
+        Assert.Same(unitGraphics, pack.UnitGraphicsResources.Find(unitGraphicsKey));
+
+        ItemGraphics itemGraphics = pack.ItemGraphicsResources[0];
+        Assert.Equal(CatalogMaps.ItemGraphics.NameOf(0), itemGraphics.StableKey.Name);
+        Assert.Same(itemGraphics, pack.ItemGraphicsResources.Find(itemGraphics.StableKey));
     }
 
     [Fact]
@@ -523,6 +553,82 @@ public sealed class MappingTableTests
     }
 
     [Fact]
+    public void ItemGraphicKeysUseFixedSlotsAndResolveCommittedAndOutsideNames()
+    {
+        using ItemGFXList catalog = new(null) { Holder = EngineFixture.Engine };
+        using ItemGraphics first = new(catalog) { Holder = EngineFixture.Engine };
+        using ItemGraphics second = new(catalog) { Holder = EngineFixture.Engine };
+        using ItemGraphics third = new(catalog) { Holder = EngineFixture.Engine };
+        Assert.Equal("EnchantedSword", first.StableKey.Name);
+        CatalogKey thirdKey = third.StableKey;
+        Assert.Equal("RedSword", thirdKey.Name);
+        Assert.Same(first, catalog.Find(first.StableKey));
+
+        _ = catalog.RemoveChild(second);
+        Assert.Equal(thirdKey, third.StableKey);
+        Assert.Same(third, catalog.Find(thirdKey));
+
+        using ItemGraphics custom = new(null) { Holder = EngineFixture.Engine, ItemType = ItemType.Scroll };
+        custom.SetArrayOwner(catalog, index: 320);
+        Assert.Equal("Scroll.320", custom.StableKey.Name);
+        Assert.Same(custom, catalog.Find(custom.StableKey));
+        Assert.Null(catalog.Find(new CatalogKey("other", Name: custom.StableKey.Name)));
+    }
+
+    [Fact]
+    public void UnitGraphicKeysUseFixedSlotsAndResolveCommittedAndOutsideNames()
+    {
+        using UnitGFXResourceList catalog = new(null) { Holder = EngineFixture.Engine };
+        using UnitGraphicsResource first = new(catalog) { Holder = EngineFixture.Engine };
+        using UnitGraphicsResource second = new(catalog) { Holder = EngineFixture.Engine };
+        using UnitGraphicsResource third = new(catalog) { Holder = EngineFixture.Engine };
+        Assert.Equal("HumanArcher", first.StableKey.Name);
+        CatalogKey thirdKey = third.StableKey;
+        Assert.Equal("HumanRider", thirdKey.Name);
+        Assert.Same(first, catalog.Find(first.StableKey));
+
+        _ = catalog.RemoveChild(second);
+        Assert.Equal(thirdKey, third.StableKey);
+        Assert.Same(third, catalog.Find(thirdKey));
+
+        using UnitGraphicsResource custom = new(null) { Holder = EngineFixture.Engine, Name = "Custom Figure" };
+        custom.SetArrayOwner(catalog, index: 262);
+        Assert.Equal("CustomFigure.262", custom.StableKey.Name);
+        Assert.Same(custom, catalog.Find(custom.StableKey));
+        Assert.Null(catalog.Find(new CatalogKey("other", Name: custom.StableKey.Name)));
+    }
+
+    [Fact]
+    public void FaceKeysUseFixedSlotsAndResolveCommittedAndOutsideNames()
+    {
+        using FaceResourceList catalog = new(null) { Holder = EngineFixture.Engine };
+        using FaceResource first = new(catalog) { Holder = EngineFixture.Engine };
+        using FaceResource second = new(catalog) { Holder = EngineFixture.Engine };
+        using FaceResource third = new(catalog) { Holder = EngineFixture.Engine };
+        Assert.Equal("HumanLeader", first.StableKey.Name);
+        CatalogKey thirdKey = third.StableKey;
+        Assert.Equal("CrownedHumanLeader", thirdKey.Name);
+        Assert.Same(first, catalog.Find(first.StableKey));
+
+        _ = catalog.RemoveChild(second);
+        Assert.Equal(thirdKey, third.StableKey);
+        Assert.Same(third, catalog.Find(thirdKey));
+
+        using FaceResource custom = new(null) { Holder = EngineFixture.Engine };
+        custom.SetArrayOwner(catalog, index: 89);
+        Assert.Equal("Face.89", custom.StableKey.Name);
+        Assert.Same(custom, catalog.Find(custom.StableKey));
+        Assert.Null(catalog.Find(new CatalogKey("other", Name: custom.StableKey.Name)));
+    }
+
+    [Fact]
+    public void AssetTableRejectsRepeatedOriginalIndices()
+    {
+        _ = Assert.Throws<InvalidDataException>(() => new MappingTable("duplicate-asset.csv",
+            contents: "original_index,name\n0,One\n0,Two\n"));
+    }
+
+    [Fact]
     public void DerivedHeroResourceNamesUseTheirSlotsOnCollisions()
     {
         using HeroResourceList catalog = new(null) { Holder = EngineFixture.Engine };
@@ -544,11 +650,17 @@ public sealed class MappingTableTests
         using HeroResource hero = new(null) { Holder = EngineFixture.Engine };
         using TextControlItem text = new(null) { Holder = EngineFixture.Engine };
         using MapObjectResource mapObject = new(null) { Holder = EngineFixture.Engine };
+        using FaceResource face = new(null) { Holder = EngineFixture.Engine };
+        using UnitGraphicsResource unitGraphics = new(null) { Holder = EngineFixture.Engine };
+        using ItemGraphics itemGraphics = new(null) { Holder = EngineFixture.Engine };
         Assert.Contains("place", Assert.Throws<InvalidOperationException>(() => unit.StableKey).Message);
         Assert.Contains("place", Assert.Throws<InvalidOperationException>(() => race.StableKey).Message);
         Assert.Contains("place", Assert.Throws<InvalidOperationException>(() => hero.StableKey).Message);
         Assert.Contains("place", Assert.Throws<InvalidOperationException>(() => text.StableKey).Message);
         Assert.Contains("place", Assert.Throws<InvalidOperationException>(() => mapObject.StableKey).Message);
+        Assert.Contains("place", Assert.Throws<InvalidOperationException>(() => face.StableKey).Message);
+        Assert.Contains("place", Assert.Throws<InvalidOperationException>(() => unitGraphics.StableKey).Message);
+        Assert.Contains("place", Assert.Throws<InvalidOperationException>(() => itemGraphics.StableKey).Message);
     }
 
     private static CatalogKey BaseKey(string name) => new(CatalogKey.BaseModId, Name: name);
@@ -600,6 +712,69 @@ public sealed class MappingTableTests
             Assert.Same(resource, resources.Find(key));
             Assert.Equal(committedName, CatalogMaps.MapObjects.NameOf(resource.ResourceId, library: list));
         }
+    }
+
+    private static void AssertItemGraphicsKeys(ItemGFXList resources, int expectedCount)
+    {
+        Assert.Equal(expectedCount, CatalogMaps.ItemGraphics.Rows.Count);
+        int actualCount = 0;
+        for (int slot = 0; slot < resources.Count; slot++)
+        {
+            if (resources[slot] is not { } resource)
+            {
+                continue;
+            }
+
+            actualCount++;
+            string committedName = CatalogMaps.ItemGraphics.NameOf(slot)!;
+            CatalogKey key = new(CatalogKey.BaseModId, Name: committedName);
+            Assert.Equal(key, resource.StableKey);
+            Assert.Same(resource, resources.Find(key));
+        }
+
+        Assert.Equal(expectedCount, actualCount);
+    }
+
+    private static void AssertUnitGraphicsKeys(UnitGFXResourceList resources, int expectedCount)
+    {
+        Assert.Equal(expectedCount, CatalogMaps.UnitGraphics.Rows.Count);
+        int actualCount = 0;
+        for (int slot = 0; slot < resources.Count; slot++)
+        {
+            if (resources[slot] is not { } resource)
+            {
+                continue;
+            }
+
+            actualCount++;
+            string committedName = CatalogMaps.UnitGraphics.NameOf(slot)!;
+            CatalogKey key = new(CatalogKey.BaseModId, Name: committedName);
+            Assert.Equal(key, resource.StableKey);
+            Assert.Same(resource, resources.Find(key));
+        }
+
+        Assert.Equal(expectedCount, actualCount);
+    }
+
+    private static void AssertFaceKeys(FaceResourceList resources, int expectedCount)
+    {
+        Assert.Equal(expectedCount, CatalogMaps.Faces.Rows.Count);
+        int actualCount = 0;
+        for (int slot = 0; slot < resources.Count; slot++)
+        {
+            if (resources[slot] is not { } resource)
+            {
+                continue;
+            }
+
+            actualCount++;
+            string committedName = CatalogMaps.Faces.NameOf(slot)!;
+            CatalogKey key = new(CatalogKey.BaseModId, Name: committedName);
+            Assert.Equal(key, resource.StableKey);
+            Assert.Same(resource, resources.Find(key));
+        }
+
+        Assert.Equal(expectedCount, actualCount);
     }
 
     private static void AssertInstalledRows(

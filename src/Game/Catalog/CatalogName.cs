@@ -40,6 +40,14 @@ public static class CatalogName
             : name.Length != 0 ? name : nickname.Length != 0 ? nickname : ClassStem(resource.GetType());
     }
 
+    public static string ForFace(FaceResource resource) => ClassStem(resource.GetType());
+
+    public static string ForUnitGraphics(UnitGraphicsResource resource)
+        => NonEmpty(Slug(resource.Name), type: resource.GetType());
+
+    public static string ForItemGraphics(ItemGraphics resource)
+        => NonEmpty(Slug(resource.ItemType.ToString()), type: resource.GetType());
+
     public static string ForRace(RaceResource resource)
         => NonEmpty(Slug(resource.Name), type: resource.GetType());
 

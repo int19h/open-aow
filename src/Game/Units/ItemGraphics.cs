@@ -1,23 +1,29 @@
 // Translated from AoWE.pas.
 using Aow.Engine;
+using Aow.Engine.Collections;
 using Aow.Engine.Nodes;
 
 using Aow.Formats.Tree;
 
 using Aow.Game.Draw.Images;
+using Aow.Game.Magic;
 
 using static Aow.Rtl.DelphiStrings;
 
 namespace Aow.Game.Units;
 
 // library name, image index, item type, library, references, hidden
-public sealed class ItemGraphics(CustomNode? owner) : EngineResource(owner)
+public sealed class ItemGraphics(CustomNode? owner) : EngineResource(owner), IStableOrdered<CatalogKey>
 {
     public new const int ClassId = 131_689;
 
     public string ImageLibraryName { get; set; } = "";
     public int ImageIndex { get; set; }
     public ItemType ItemType { get; set; }
+
+    public CatalogKey StableKey => Owner is ItemGFXList catalog
+        ? catalog.KeyOf(this)
+        : throw new InvalidOperationException("An item graphic must have its place in the item graphics catalog before its key is read.");
 
     private CustomImageLibrary? _imageLibrary;
     private int _refCount;

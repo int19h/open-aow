@@ -1,16 +1,18 @@
 // Translated from AoWE.pas.
 using Aow.Engine;
+using Aow.Engine.Collections;
 using Aow.Engine.Nodes;
 using Aow.Formats.Tree;
 
 using Aow.Game.Draw.Images;
+using Aow.Game.Magic;
 
 using static Aow.Rtl.DelphiStrings;
 
 namespace Aow.Game.Units;
 
 // { Interface declaration run owned by P1. }
-public sealed class FaceResource(CustomNode? owner) : EngineResource(owner)
+public sealed class FaceResource(CustomNode? owner) : EngineResource(owner), IStableOrdered<CatalogKey>
 {
     public new const int ClassId = 131_696;
     private string _imageLibraryName = "";
@@ -19,6 +21,10 @@ public sealed class FaceResource(CustomNode? owner) : EngineResource(owner)
     private int _references;
 
     public bool DeveloperOnly { get; private set; }
+
+    public CatalogKey StableKey => Owner is FaceResourceList catalog
+        ? catalog.KeyOf(this)
+        : throw new InvalidOperationException("A face resource must have its place in the face catalog before its key is read.");
 
     // Ability.PAS:512
     public override void PersistFields(IPersister persister)
