@@ -388,6 +388,7 @@
             "AIGroupDefendTargetSelector._pathStep": 0,
             "AIGroupDefendTargetSelector._selector": {
               "$type": "Aow.Game.AI.Groups.AIMoveTargetSelector",
+              "AIMoveTargetSelector.IsDisposed": false,
               "AIMoveTargetSelector.IsDone": false,
               "AIMoveTargetSelector.Mode": 0,
               "AIMoveTargetSelector.MovePointTable": [
@@ -718,7 +719,6 @@
                 }
               },
               "AIMoveTargetSelector._control": null,
-              "AIMoveTargetSelector.IsDisposed": false,
               "AIMoveTargetSelector._holdsTransporterPin": false,
               "AIMoveTargetSelector._settings": {
                 "$type": "Aow.Game.World.Movement.MoveControlSettings",
@@ -1461,6 +1461,7 @@
             "AIGroupDefendTargetSelector._pathStep": 0,
             "AIGroupDefendTargetSelector._selector": {
               "$type": "Aow.Game.AI.Groups.AIMoveTargetSelector",
+              "AIMoveTargetSelector.IsDisposed": false,
               "AIMoveTargetSelector.IsDone": false,
               "AIMoveTargetSelector.Mode": 0,
               "AIMoveTargetSelector.MovePointTable": [
@@ -1791,7 +1792,6 @@
                 }
               },
               "AIMoveTargetSelector._control": null,
-              "AIMoveTargetSelector.IsDisposed": false,
               "AIMoveTargetSelector._holdsTransporterPin": false,
               "AIMoveTargetSelector._settings": {
                 "$type": "Aow.Game.World.Movement.MoveControlSettings",
@@ -36808,7 +36808,7 @@
             "LeaderSetupControl.Leader": {
               "$type": "Aow.Game.Magic.Abilities.Leader",
               "AbilityOwner.AbilityData": null,
-              "CustomAbilityList.OwnAbilities": {
+              "AbilityOwner.OwnAbilities": {
                 "$type": "Aow.Game.Magic.Abilities.AbilitySet",
                 "AbilitySet._abilities": {
                   "$type": "Aow.Engine.Collections.ImmutableOrderedSet\u00602[[Aow.Game.Magic.Abilities.Ability, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null],[Aow.Game.Magic.CatalogPosition, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
@@ -36918,7 +36918,7 @@
             "LeaderSetupControl.OriginalLeader": {
               "$type": "Aow.Game.Magic.Abilities.Leader",
               "AbilityOwner.AbilityData": null,
-              "CustomAbilityList.OwnAbilities": "$ref:$.LeaderSetupControl.Leader.CustomAbilityList.OwnAbilities",
+              "AbilityOwner.OwnAbilities": "$ref:$.LeaderSetupControl.Leader.AbilityOwner.OwnAbilities",
               "EngineObject.ConstructionHolder": null,
               "EngineObject._owner": null,
               "Hero.CastingManaValue": 0,
@@ -37049,7 +37049,7 @@
             "LeaderSetupControl.Leader": {
               "$type": "Aow.Game.Magic.Abilities.Leader",
               "AbilityOwner.AbilityData": null,
-              "CustomAbilityList.OwnAbilities": {
+              "AbilityOwner.OwnAbilities": {
                 "$type": "Aow.Game.Magic.Abilities.AbilitySet",
                 "AbilitySet._abilities": {
                   "$type": "Aow.Engine.Collections.ImmutableOrderedSet\u00602[[Aow.Game.Magic.Abilities.Ability, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null],[Aow.Game.Magic.CatalogPosition, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
@@ -37159,7 +37159,7 @@
             "LeaderSetupControl.OriginalLeader": {
               "$type": "Aow.Game.Magic.Abilities.Leader",
               "AbilityOwner.AbilityData": null,
-              "CustomAbilityList.OwnAbilities": "$ref:$.LeaderSetupControl.Leader.CustomAbilityList.OwnAbilities",
+              "AbilityOwner.OwnAbilities": "$ref:$.LeaderSetupControl.Leader.AbilityOwner.OwnAbilities",
               "EngineObject.ConstructionHolder": null,
               "EngineObject._owner": null,
               "Hero.CastingManaValue": 0,
@@ -37313,7 +37313,7 @@
             "PlayerSetupSettings.Leader": {
               "$type": "Aow.Game.Magic.Abilities.Leader",
               "AbilityOwner.AbilityData": null,
-              "CustomAbilityList.OwnAbilities": {
+              "AbilityOwner.OwnAbilities": {
                 "$type": "Aow.Game.Magic.Abilities.AbilitySet",
                 "AbilitySet._abilities": {
                   "$type": "Aow.Engine.Collections.ImmutableOrderedSet\u00602[[Aow.Game.Magic.Abilities.Ability, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null],[Aow.Game.Magic.CatalogPosition, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
@@ -37461,7 +37461,7 @@
             "PlayerSetupSettings.Leader": {
               "$type": "Aow.Game.Magic.Abilities.Leader",
               "AbilityOwner.AbilityData": null,
-              "CustomAbilityList.OwnAbilities": {
+              "AbilityOwner.OwnAbilities": {
                 "$type": "Aow.Game.Magic.Abilities.AbilitySet",
                 "AbilitySet._abilities": {
                   "$type": "Aow.Engine.Collections.ImmutableOrderedSet\u00602[[Aow.Game.Magic.Abilities.Ability, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null],[Aow.Game.Magic.CatalogPosition, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",

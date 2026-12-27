@@ -184,7 +184,7 @@ public sealed class AbilityControl : EngineObject
     }
 
     // An ability id in play names a registered ability: a load clears the bits of the others
-    // (CustomAbilityList.PersistFields). An id that no ability registers still reads as null, and a
+    // (AbilityOwner.PersistFields). An id that no ability registers still reads as null, and a
     // reader that asks whether an ability is registered asks FindAbility.
     public Ability this[AbilityId index]
     {

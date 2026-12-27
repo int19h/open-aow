@@ -39,7 +39,7 @@ public sealed class HostileOriginalTests : FormatsTest
         FormatLimits limits = new() { CollectionItems = 1_000 };
         DecodeContext context = new(withBits, schema: FormatSchema.Current, engine: "game", profile: "world-hsm", file: "bits.hsm", limits);
         Assert.Equal(Codes.Limit, Assert.Throws<ConversionException>(() => ImageTree.Read(
-            context, start: 0, end: withBits.Length, classValue: FormatSchema.Current.Get("CustomAbilityList"))).Diagnostic.Code);
+            context, start: 0, end: withBits.Length, classValue: FormatSchema.Current.Get("AbilityOwner"))).Diagnostic.Code);
     }
 
     [Fact]

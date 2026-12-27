@@ -83,7 +83,6 @@ internal static class ClassRegistry
         _ = EngineClass.Register(CombatPlayer.ClassId, static owner => new CombatPlayer(owner));
         _ = EngineClass.Register(EngineObject.ClassId, static owner => new CombatSpellCaster(owner));
         _ = EngineClass.Register(EngineObject.ClassId, static owner => new ConstructionControl(owner));
-        _ = EngineClass.Register(EngineObject.ClassId, static owner => new CustomAbilityList(owner));
         _ = EngineClass.Register(DiplomaticAction.ClassId, static owner => new DiplomaticAction(owner));
         _ = EngineClass.Register(DiplomaticRelationHistoryItem.ClassId, static owner => new DiplomaticRelationHistoryItem(owner));
         _ = EngineClass.Register(EmailGame.ClassId, static owner => new EmailGame(owner));
