@@ -385,9 +385,6 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
         return result;
     }
 
-    // Army.PAS:1836
-    public virtual bool CanDeleteUnit(Troop troop) => IndexOfTransporter(255) == -1 || !troop.GetTransporter() || UnitsInTransporter() == 0;
-
     // Army.PAS:1868
     public bool AddUnit(Troop troop)
     {
