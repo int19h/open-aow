@@ -487,7 +487,10 @@ internal sealed class DirectedInputs(StrategicMap map, bool items, SpellId? spel
             };
             caster.SetEnchantmentId(target.EnchantmentId);
             caster.SetDispelChance(75);
-            dispelMana = caster.GetMana();
+            if (caster.GetMana() is { } mana)
+            {
+                dispelMana = mana;
+            }
             verdict = caster.CanCast();
             canCast = verdict.IsAllowed;
             if (canCast)

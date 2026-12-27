@@ -69,7 +69,7 @@ public partial class CombatEventLog(CustomNode? owner, EngineObject holder) : Ev
     }
 
     // Combat2.pas:440
-    public override int LeftIcon
+    public override int? LeftIcon
     {
         get
         {
@@ -87,10 +87,10 @@ public partial class CombatEventLog(CustomNode? owner, EngineObject holder) : Ev
     }
 
     // Combat2.pas:449
-    public override int MiddleIcon => 13;
+    public override int? MiddleIcon => 13;
 
     // Combat2.pas:452
-    public override int RightIcon
+    public override int? RightIcon
     {
         get
         {

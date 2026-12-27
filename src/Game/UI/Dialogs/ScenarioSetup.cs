@@ -567,9 +567,9 @@ public sealed partial class ScenarioSetup(UIContext ui) : UIModule(ui)
             {
                 RemotePlayer player = control.Settings.RemotePlayers.GetPlayers(i);
                 _ = setup.PlayerList.Items.AddObject(player.Name, item: IntToObject(player.RemoteId));
-                if (player.PreferredRace != 255)
+                if (player.PreferredRace is { } race)
                 {
-                    string raceNamesPlural = setup.UI.Engine.TranslateResourceString(GameTables.RaceNamesPluralTexts[(sbyte)player.PreferredRace]);
+                    string raceNamesPlural = setup.UI.Engine.TranslateResourceString(GameTables.RaceNamesPluralTexts[(sbyte)race]);
                     _ = setup.PreferredRaceList.Items.Add(raceNamesPlural);
                 }
                 else
@@ -630,7 +630,8 @@ public sealed partial class ScenarioSetup(UIContext ui) : UIModule(ui)
                 ComboBox comboBox = setup.PreferredRaceComboBox;
                 comboBox.NumberVisible = 5;
                 comboBox.Sized = false;
-                comboBox.Selected = comboBox.Items.IndexOfObject(IntToObject((sbyte)setup.SetupControl.RemotePlayer.PreferredRace));
+                int comboRace = setup.SetupControl.RemotePlayer.PreferredRace ?? -1;
+                comboBox.Selected = comboBox.Items.IndexOfObject(IntToObject((sbyte)comboRace));
             }
 
             int indexOfRace = control.Settings.IndexOfRace(0);
@@ -761,7 +762,7 @@ public sealed partial class ScenarioSetup(UIContext ui) : UIModule(ui)
                         if (i != -1)
                         {
                             // { Original compares race bytes, including the FF sentinel. }
-                            info.Text = setup.SetupControl.Settings.RemotePlayers.GetPlayers(i).PreferredRace == (byte)settings.Race
+                            info.Text = setup.SetupControl.Settings.RemotePlayers.GetPlayers(i).PreferredRace == settings.Race
                                 ? setup.UI.Engine.TranslateResourceString(GameText.TakenText)
                                 : setup.UI.Engine.TranslateResourceString(GameText.ForcedText);
                         }

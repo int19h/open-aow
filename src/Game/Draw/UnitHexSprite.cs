@@ -34,7 +34,8 @@ public partial class UnitHexSprite(CustomNode? owner) : HexSprite(owner), IClear
 
     public int Direction { get; set; } = 3;
 
-    public int MoveStep { get; set; } = -1;
+    /// <summary>The frame of a move in progress. Null when the sprite is not moving.</summary>
+    public int? MoveStep { get; set; }
     // -1 when idle
     public byte FlagId { get; protected set; }
 
@@ -346,7 +347,7 @@ public partial class UnitHexSprite(CustomNode? owner) : HexSprite(owner), IClear
     // UnitHS.PAS:910
     public virtual int MoveFirst(int direction, bool instant)
     {
-        if (MoveStep != -1)
+        if (MoveStep is not null)
         {
             CancelMove();
         }
@@ -450,15 +451,15 @@ public partial class UnitHexSprite(CustomNode? owner) : HexSprite(owner), IClear
     }
 
     // UnitHS.PAS:920
-    public int GetMoveStatus()
+    public int? GetMoveStatus()
     {
-        if (MoveStep >= 0)
+        if (MoveStep is { } step)
         {
             int moveSteps = GetMoveSteps();
-            if (MoveStep < moveSteps)
+            if (step < moveSteps)
             {
                 int moveSteps2 = GetMoveSteps();
-                return Round((double)(MoveStep * 100) / moveSteps2).TruncateToSByte();
+                return Round((double)(step * 100) / moveSteps2).TruncateToSByte();
             }
             else
             {
@@ -467,41 +468,38 @@ public partial class UnitHexSprite(CustomNode? owner) : HexSprite(owner), IClear
         }
         else
         {
-            return -1;
+            return null;
         }
     }
 
-    // UnitHS.PAS:929
+    // UnitHS.PAS:929. A status below 0 clears the step. Callers still pass that clear as -1.
     public void SetMoveStatus(int moveStatus)
     {
         if (moveStatus >= 0)
         {
-            MoveStep = (((GetMoveSteps() * moveStatus) + 50) / 100).TruncateToSByte();
+            int step = (((GetMoveSteps() * moveStatus) + 50) / 100).TruncateToSByte();
             int moveSteps = GetMoveSteps();
-            if (MoveStep > moveSteps)
-            {
-                MoveStep = GetMoveSteps().TruncateToSByte();
-                return;
-            }
+            MoveStep = step > moveSteps ? GetMoveSteps().TruncateToSByte() : step;
         }
         else
         {
-            MoveStep = -1;
+            MoveStep = null;
         }
     }
 
-    // UnitHS.PAS:940
-    public sbyte MoveNext()
+    // UnitHS.PAS:940. A sprite that is not moving has no next status.
+    public sbyte? MoveNext()
     {
-        if (MoveStep >= 0)
+        if (MoveStep is { } step)
         {
             Status &= 0b1111_0111;
             int moveSteps = GetMoveSteps();
-            if (MoveStep < moveSteps)
+            if (step < moveSteps)
             {
-                MoveStep = (MoveStep + 1).TruncateToSByte();
+                int next = (step + 1).TruncateToSByte();
+                MoveStep = next;
                 int moveSteps2 = GetMoveSteps();
-                return (sbyte)Round((double)(MoveStep * 100) / moveSteps2);
+                return (sbyte)Round((double)(next * 100) / moveSteps2);
             }
             else
             {
@@ -510,12 +508,12 @@ public partial class UnitHexSprite(CustomNode? owner) : HexSprite(owner), IClear
         }
         else
         {
-            return -1;
+            return null;
         }
     }
 
     // UnitHS.PAS:956
-    public bool Moving() => MoveStep != -1;
+    public bool Moving() => MoveStep is not null;
 
     // UnitHS.PAS:960
     public void PauseMove() => Status |= 0b1000;
@@ -523,9 +521,9 @@ public partial class UnitHexSprite(CustomNode? owner) : HexSprite(owner), IClear
     // UnitHS.PAS:964
     public void CancelMove()
     {
-        if (MoveStep != -1)
+        if (MoveStep is not null)
         {
-            MoveStep = -1;
+            MoveStep = null;
             Status &= 0b1110_0111;
         }
     }

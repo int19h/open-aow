@@ -72,10 +72,9 @@ public sealed partial class ArenaDialog(UIContext ui) : UIModule(ui)
             }
 
             lockedSurface.ClipRectangle = saveRectangle;
-            if (((Event.Trainable >>> index) & 1) != 0)
+            if (((Event.Trainable >>> index) & 1) != 0 && Event.Arena.UnitTrainCost(unit) is { } unitTrainCost)
             {
                 UI.Fonts.Age8.Color = Color.Black;
-                int unitTrainCost = Event.Arena.UnitTrainCost(unit);
                 UI.Fonts.Age8.SetTextCentered(x + 25, y + 62, text: unitTrainCost.ToString(CultureInfo.InvariantCulture), lockedSurface);
             }
         }

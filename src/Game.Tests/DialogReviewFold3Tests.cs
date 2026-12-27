@@ -200,7 +200,7 @@ public sealed class DialogReviewFold3Tests
         AssertClosed(game, playStarted: true);
         Assert.Equal(8, campaign.State);
         Assert.True(campaign.ScenarioStarted);
-        Assert.Equal(-1, campaign.NextScenarioId);
+        Assert.Null(campaign.NextScenarioId);
         Assert.Same(campaign, game.Engine.Campaign);
         Assert.Equal(1, game.Probe.FadeCount);
     }

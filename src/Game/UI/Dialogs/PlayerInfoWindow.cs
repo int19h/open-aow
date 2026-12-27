@@ -102,34 +102,34 @@ public sealed partial class PlayerInfoWindow(UIContext ui) : UIModule(ui)
     {
         object? objectValue = EventList.Items.Objects[drawItem];
         StrategicMap strategicMap = UI.Engine.StrategicMap;
-        int leftIcon = strategicMap.Players.GetPlayers(strategicMap.SeatedPlayer).EventLogbook[ObjectToInt(objectValue)].LeftIcon;
+        int? leftIcon = strategicMap.Players.GetPlayers(strategicMap.SeatedPlayer).EventLogbook[ObjectToInt(objectValue)].LeftIcon;
         object? middleEventObject = EventList.Items.Objects[drawItem];
         StrategicMap engineStrategicMap = UI.Engine.StrategicMap;
-        int middleIcon = engineStrategicMap.Players.GetPlayers(engineStrategicMap.SeatedPlayer).EventLogbook[ObjectToInt(middleEventObject)].MiddleIcon;
+        int? middleIcon = engineStrategicMap.Players.GetPlayers(engineStrategicMap.SeatedPlayer).EventLogbook[ObjectToInt(middleEventObject)].MiddleIcon;
         object? rightEventObject = EventList.Items.Objects[drawItem];
         StrategicMap getPlayersStrategicMap = UI.Engine.StrategicMap;
-        int rightIcon = getPlayersStrategicMap.Players.GetPlayers(getPlayersStrategicMap.SeatedPlayer).EventLogbook[ObjectToInt(rightEventObject)].RightIcon;
-        if (leftIcon > -1)
+        int? rightIcon = getPlayersStrategicMap.Players.GetPlayers(getPlayersStrategicMap.SeatedPlayer).EventLogbook[ObjectToInt(rightEventObject)].RightIcon;
+        if (leftIcon is { } left)
         {
-            if (middleIcon == -1)
+            if (middleIcon is null)
             {
-                LibraryImage eventIcon = ImageDraw.Required(UI.Graphics.EventIcons, index: leftIcon);
+                LibraryImage eventIcon = ImageDraw.Required(UI.Graphics.EventIcons, index: left);
                 eventIcon.ShowClipped(drawRectangle.Left + ((36 - eventIcon.Width) / 2), drawRectangle.Top + 1, lockedSurface);
             }
             else
             {
-                ImageDraw.Required(UI.Graphics.EventIcons, index: leftIcon).ShowClipped(drawRectangle.Left, drawRectangle.Top + 1, lockedSurface);
+                ImageDraw.Required(UI.Graphics.EventIcons, index: left).ShowClipped(drawRectangle.Left, drawRectangle.Top + 1, lockedSurface);
             }
         }
 
-        if (middleIcon > -1)
+        if (middleIcon is { } middle)
         {
-            ImageDraw.Required(UI.Graphics.EventIcons, index: middleIcon).ShowClipped(drawRectangle.Left + 12, drawRectangle.Top + 1, lockedSurface);
+            ImageDraw.Required(UI.Graphics.EventIcons, index: middle).ShowClipped(drawRectangle.Left + 12, drawRectangle.Top + 1, lockedSurface);
         }
 
-        if (rightIcon > -1)
+        if (rightIcon is { } right)
         {
-            ImageDraw.Required(UI.Graphics.EventIcons, index: rightIcon).ShowClipped(drawRectangle.Left + 24, drawRectangle.Top + 1, lockedSurface);
+            ImageDraw.Required(UI.Graphics.EventIcons, index: right).ShowClipped(drawRectangle.Left + 24, drawRectangle.Top + 1, lockedSurface);
         }
     }
 

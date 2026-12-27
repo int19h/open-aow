@@ -26,12 +26,12 @@ public partial class ArmyHexSprite
             pixelXSurface = pixelX - pixelXSurface;
             pixelYSurface = pixelY - pixelYSurface;
             ImageSequence? sequence;
-            if (MoveStep != -1)
+            if (MoveStep is { } step)
             {
                 (int deltaX, int deltaY) = HexGeometry.HexNumberToPixel(Direction);
                 if ((Status & 0b0001_0000) == 0)
                 {
-                    double part = (double)MoveStep / MoveSteps;
+                    double part = (double)step / MoveSteps;
                     pixelXSurface += Round((double)part * deltaX);
                     pixelYSurface += Round((double)part * deltaY);
                 }
@@ -181,13 +181,13 @@ public partial class ArmyHexSprite
             (int pixelX, int pixelY) = HexGeometry.HexToPixel(Owner.HexX, Owner.HexY);
             x = pixelX - x;
             y = pixelY - y;
-            if (MoveStep != -1)
+            if (MoveStep is { } step)
             {
                 (int deltaX, int deltaY) = HexGeometry.HexNumberToPixel(Direction);
                 if ((Status & 0b0001_0000) == 0)
                 {
                     int moveSteps = GetMoveSteps();
-                    float part = (float)((double)MoveStep / moveSteps);
+                    float part = (float)((double)step / moveSteps);
                     x += Round((double)part * deltaX);
                     y += Round((double)part * deltaY);
                 }
@@ -208,7 +208,7 @@ public partial class ArmyHexSprite
 
     public void PlayMoveSfx()
     {
-        if (MoveStep != -1 && (Status & 0b1000) == 0)
+        if (MoveStep is not null && (Status & 0b1000) == 0)
         {
             ImageSequence? sequence = Direction == 0 ? UnitGraphicsResource.Sequences.List[9] : UnitGraphicsResource.Sequences.List[Direction + 5];
 

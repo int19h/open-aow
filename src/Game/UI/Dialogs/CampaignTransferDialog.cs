@@ -683,7 +683,8 @@ public sealed partial class CampaignTransferDialog(UIContext ui) : UIModule(ui)
     {
         // The player picked a scenario of the campaign on the world map.
         Campaign campaign = UI.Engine.Campaign!;
-        string scenarioFile = FileBoundary.ReadName($"{UI.Engine.StartupDirectory}Scenario\\Campaign\\{campaign.Scenarios.GetScenario(campaign.NextScenarioId)!.FileName}");
+        CampaignScenario? nextScenario = campaign.NextScenarioId is { } nextId ? campaign.Scenarios.GetScenario(nextId) : null;
+        string scenarioFile = FileBoundary.ReadName($"{UI.Engine.StartupDirectory}Scenario\\Campaign\\{nextScenario!.FileName}");
         FileLogRecord? previousFailure = FileBoundary.LastFailure;
         if (!campaign.TransferSettings.SetupSelection(scenarioFile))
         {

@@ -244,7 +244,8 @@ public sealed partial class FactionSelectionWindow(UIContext ui) : UIModule(ui)
             return false;
         }
 
-        int id = WorldMapCampaign.GetCampaignScenario(campaign, index: 0).GetPath(0);
+        int? path = WorldMapCampaign.GetCampaignScenario(campaign, index: 0).GetPath(0);
+        int id = path is { } pathId ? pathId : -1;
         WorldMapCampaignScenario campaignScenario = WorldMapCampaign.GetCampaignScenario(index: campaign.Scenarios.IndexOfId(id), campaign: dialog.UI.WorldMap.Campaign);
         string previewName = FileBoundary.ReadName($"{dialog.UI.Engine.StartupDirectory}Scenario\\Campaign\\{campaignScenario.FileName}");
         FileLogRecord? previousPreview = FileBoundary.LastFailure;

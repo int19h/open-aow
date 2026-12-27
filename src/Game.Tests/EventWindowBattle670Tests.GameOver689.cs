@@ -392,7 +392,7 @@ public sealed partial class EventWindowBattle670Tests
         {
             StartMission();
             WorldMapCampaign campaign = ui.WorldMap.Campaign;
-            int mission = campaign.CurrentScenarioId;
+            int mission = campaign.CurrentScenarioId ?? -1;
             BreakCampaignMap(isMapBroken);
             int before = MessageCount(report);
             EndGame(form, status: status, isResults: isResults);
@@ -446,7 +446,8 @@ public sealed partial class EventWindowBattle670Tests
             string name = FileBoundary.ReadName($"{ui.Engine.StartupDirectory}Scenario\\Campaign\\Keepers.cam");
             ui.Engine.LoadCampaign(name);
             WorldMapCampaign campaign = ui.WorldMap.Campaign;
-            campaign.CurrentScenarioId = campaign.Scenarios.IndexOfId(WorldMapCampaign.GetCampaignScenario(campaign, index: 0).GetPath(0));
+            int? path = WorldMapCampaign.GetCampaignScenario(campaign, index: 0).GetPath(0);
+            campaign.CurrentScenarioId = path is { } pathId ? campaign.Scenarios.IndexOfId(pathId) : -1;
             campaign.ScenarioStarted = true;
         }
     }

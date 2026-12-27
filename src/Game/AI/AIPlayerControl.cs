@@ -331,7 +331,7 @@ public sealed partial class AIPlayerControl : EngineObject, IMapRelease
                         {
                             if (relation == DiplomaticRelation.Unknown)
                             {
-                                if (Player.GetFirstDaySeen(PlayerId.FromOriginal((sbyte)playerNumber)) != -1)
+                                if (Player.GetFirstDaySeen(PlayerId.FromOriginal((sbyte)playerNumber)) is not null)
                                 {
                                     unknown.Add(playerNumber.TruncateToByte());
                                 }

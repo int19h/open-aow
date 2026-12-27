@@ -21,7 +21,7 @@ public class GlobalEnchantmentEventLog(CustomNode? owner, EngineObject holder) :
     }
 
     // Spells.PAS:2665
-    public override int LeftIcon
+    public override int? LeftIcon
     {
         get
         {

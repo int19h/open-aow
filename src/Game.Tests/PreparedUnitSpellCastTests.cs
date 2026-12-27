@@ -275,8 +275,8 @@ public sealed class PreparedUnitSpellCastTests
                     "selectionCount=" + caster.GetSelectionCount().ToString(CultureInfo.InvariantCulture),
                     "baseManaCost=" + costSpell.BaseManaCost.ToString(CultureInfo.InvariantCulture),
                     "castingMana=" + Hero.CastingMana(costSpell).ToString(CultureInfo.InvariantCulture),
-                    "requiredMana=" + caster.GetRequiredMana().ToString(CultureInfo.InvariantCulture),
-                    "gate=" + (caster.GetRequiredMana() - Hero.CastingMana(costSpell)).ToString(CultureInfo.InvariantCulture),
+                    "requiredMana=" + caster.GetRequiredMana()?.ToString(CultureInfo.InvariantCulture),
+                    "gate=" + (caster.GetRequiredMana() - Hero.CastingMana(costSpell))?.ToString(CultureInfo.InvariantCulture),
                     "castingPoints=" + Hero.GetCastingPoints().ToString(CultureInfo.InvariantCulture),
                     "castingPointsMax=" + Hero.GetCastingPointsMax().ToString(CultureInfo.InvariantCulture),
                     "playerMana=" + Human.MagicControl.Mana.ToString(CultureInfo.InvariantCulture),
@@ -801,7 +801,9 @@ public sealed class PreparedUnitSpellCastTests
     private static int GateAmount(PreparedCast prepared, UnitSpellCaster caster)
     {
         Spell costSpell = prepared.Pack.SpellControl[caster.CasterSpellId] ?? throw new InvalidOperationException("The caster spell is not registered.");
-        return caster.GetRequiredMana() - prepared.Hero.CastingMana(costSpell);
+        return caster.GetRequiredMana() is { } required
+            ? required - prepared.Hero.CastingMana(costSpell)
+            : throw new InvalidOperationException("The caster has no mana cost.");
     }
 
     private static void AssertProcessed(PreparedCast prepared, UnitSpellCaster caster, int mana, int points, string log)
@@ -876,7 +878,7 @@ public sealed class PreparedUnitSpellCastTests
             Verdict verdict = caster.CanCast();
             bool allowed = verdict.IsAllowed;
             string reason = verdict.Text ?? "";
-            int required = caster.GetRequiredMana();
+            int required = caster.GetRequiredMana() ?? throw new InvalidOperationException("The caster has no mana cost.");
             string text = dialog.SelectionInfoLabel.Text;
             Color color = dialog.SelectionInfoLabel.TextColor;
             string described = prepared.Describe(caster, allowed: allowed, reason: reason);

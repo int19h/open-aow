@@ -122,7 +122,7 @@ public partial class DiplomaticActionEventLog(CustomNode? owner, EngineObject ho
     }
 
     // Diplomacy.pas:1333
-    public override int LeftIcon
+    public override int? LeftIcon
     {
         get
         {
@@ -136,7 +136,7 @@ public partial class DiplomaticActionEventLog(CustomNode? owner, EngineObject ho
                     isPlayerValid = PlayerIdExtensions.ToOriginal(action.Source) < count;
                 }
 
-                return isPlayerValid ? GetEngine().StrategicMap.Players.GetPlayers(action.Source).PlayerRace : -1;
+                return isPlayerValid ? GetEngine().StrategicMap.Players.GetPlayers(action.Source).PlayerRace : null;
             }
             else
             {
@@ -147,13 +147,13 @@ public partial class DiplomaticActionEventLog(CustomNode? owner, EngineObject ho
                     isPlayerValid = PlayerIdExtensions.ToOriginal(action.OtherPlayer) < count;
                 }
 
-                return isPlayerValid ? GetEngine().StrategicMap.Players.GetPlayers(action.OtherPlayer).PlayerRace : -1;
+                return isPlayerValid ? GetEngine().StrategicMap.Players.GetPlayers(action.OtherPlayer).PlayerRace : null;
             }
         }
     }
 
     // Diplomacy.pas:1379
-    public override int RightIcon
+    public override int? RightIcon
     {
         get
         {
@@ -165,7 +165,7 @@ public partial class DiplomaticActionEventLog(CustomNode? owner, EngineObject ho
                 isPlayerValid = PlayerIdExtensions.ToOriginal(action.Target) < count;
             }
 
-            return isPlayerValid ? GetEngine().StrategicMap.Players.GetPlayers(action.Target).PlayerRace : -1;
+            return isPlayerValid ? GetEngine().StrategicMap.Players.GetPlayers(action.Target).PlayerRace : null;
         }
     }
 
@@ -224,7 +224,7 @@ public partial class DiplomaticActionEventLog(CustomNode? owner, EngineObject ho
         }
     }
 
-    public override int MiddleIcon => Action.Proposal.MiddleIcon(Action);
+    public override int? MiddleIcon => Action.Proposal.MiddleIcon(Action);
 
     private static readonly ImmutableArray<Color> RaceColors = [new(48, 52, 224), new(255, 164, 102), new(44, 203, 175), new(135, 218, 254), new(65, 239, 96), new(253, 253, 21), new(228, 193, 165), new(253, 255, 247), new(188, 112, 179), new(233, 80, 80), new(187, 102, 66), new(152, 120, 121), new(168, 168, 168)];
 }

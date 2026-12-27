@@ -47,9 +47,9 @@ public sealed partial class TitleScene
     {
         _mouseX = x;
         _mouseY = y;
-        if (HitTest() == _pressedButton)
+        if (HitTest() == _pressedButton && _pressedButton is { } pressed)
         {
-            _selectedButton = _pressedButton;
+            _selectedButton = pressed;
             switch (_selectedButton)
             {
                 case 0:
@@ -109,6 +109,6 @@ public sealed partial class TitleScene
                     break;
             }
         }
-        _pressedButton = -1;
+        _pressedButton = null;
     }
 }

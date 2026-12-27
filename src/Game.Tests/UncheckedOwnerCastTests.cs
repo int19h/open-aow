@@ -125,10 +125,10 @@ public sealed class UncheckedOwnerCastTests
         Troop troop = new(null) { Holder = EngineFixture.Engine, UnitId = 42 };
         scope.Map.UnitControl.RegisterUnit(troop);
         UnitSpellCaster caster = new(null) { Holder = EngineFixture.Engine, CasterSourceId = 42 };
-        Assert.Equal(-1, caster.GetRequiredMana());
+        Assert.Null(caster.GetRequiredMana());
         Assert.True(caster.Valid());
         caster.CasterSourceId = 99;
-        Assert.Equal(-1, caster.GetRequiredMana());
+        Assert.Null(caster.GetRequiredMana());
         Assert.False(caster.Valid());
     }
 
