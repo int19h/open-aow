@@ -48,9 +48,7 @@ public sealed class BattleAIOverflowShapeTests
     {
         using Arena arena = new();
         TacticalBattleUnit mover = arena.PlaceMover(strength: 2_000_000, hitPoints: 100);
-        int x = 0;
-        int y = 0;
-        (x, y) = HexGeometry.CenterHexNumberToHex(8, 8, hexNumber: 1);
+        (int x, int y) = HexGeometry.CenterHexNumberToHex(8, 8, hexNumber: 1);
         arena.PlaceEnemy(x, y, attack: 80, damage: 80);
         List<LoggedLine> warnings = [];
         using ILoggerFactory factory = LoggerFactory.Create(builder => builder.AddProvider(new WarningList(warnings)));
@@ -88,9 +86,7 @@ public sealed class BattleAIOverflowShapeTests
         {
             for (int hexNumber = 1; hexNumber <= 6; hexNumber++)
             {
-                int neighborX = 0;
-                int neighborY = 0;
-                (neighborX, neighborY) = HexGeometry.CenterHexNumberToHex(centerX, centerY, hexNumber: hexNumber);
+                (int neighborX, int neighborY) = HexGeometry.CenterHexNumberToHex(centerX, centerY, hexNumber: hexNumber);
                 arena.PlaceEnemy(neighborX, neighborY, attack: 80, damage: 80);
             }
         }
@@ -179,9 +175,7 @@ public sealed class BattleAIOverflowShapeTests
         TacticalBattleUnit enemy = arena.PlaceUnit(enemyTroop, strength: 1);
         enemy.SetCombatPlayer(1);
 
-        int destinationX = 0;
-        int destinationY = 0;
-        (destinationX, destinationY) = HexGeometry.CenterHexNumberToHex(8, 8, hexNumber: 1);
+        (int destinationX, int destinationY) = HexGeometry.CenterHexNumberToHex(8, 8, hexNumber: 1);
         CombatMoveControlSettings settings = arena.Settings;
         settings.SetupMovePointData(width: 20, height: 20, levelCount: 1);
         settings.SetupLevel(0);

@@ -132,11 +132,10 @@ public sealed class ImageDecodeTests(ITestOutputHelper output)
         DataSurface s8 = new(w, h, pixelFormatId: PixelFormat.Pal8, palette);
         DataSurface s24 = new(w, h, pixelFormatId: PixelFormat.Rgb24, palette: null);
         Fnv hash = new();
-        LockedSurface d555 = default, d565 = default, d8 = default, d24 = default;
-        _ = s555.Lock(ref d555);
-        _ = s565.Lock(ref d565);
-        _ = s8.Lock(ref d8);
-        _ = s24.Lock(ref d24);
+        LockedSurface d555 = s555.Lock().SurfaceOrDefault;
+        LockedSurface d565 = s565.Lock().SurfaceOrDefault;
+        LockedSurface d8 = s8.Lock().SurfaceOrDefault;
+        LockedSurface d24 = s24.Lock().SurfaceOrDefault;
         Span<ushort> words = System.Runtime.InteropServices.MemoryMarshal.Cast<byte, ushort>(d555.Data.AsSpan(d555.DataIndex, length: d555.Pitch * h));
         words.Fill(Magenta555);
         try
@@ -280,8 +279,7 @@ public sealed class ImageDecodeTests(ITestOutputHelper output)
                     Fnv hash = new();
                     try
                     {
-                        LockedSurface lockedSurface = default;
-                        _ = surface.Lock(ref lockedSurface);
+                        LockedSurface lockedSurface = surface.Lock().SurfaceOrDefault;
                         Span<byte> bytes = lockedSurface.Data.AsSpan(lockedSurface.DataIndex, length: lockedSurface.Pitch * h);
                         for (int i = 0; i < bytes.Length; i++)
                         {
@@ -541,8 +539,9 @@ public sealed class ImageDecodeTests(ITestOutputHelper output)
         int w = Math.Max(1, image.Width + 6), h = Math.Max(1, image.Height + 4);
         DataSurface surface = new(palette: new Palette(), width: w, height: h, pixelFormatId: format);
         Fnv hash = new();
-        LockedSurface lockedSurface = default;
-        Assert.Equal(GraphicsResult.Ok, surface.Lock(ref lockedSurface));
+        SurfaceLock surfaceLock = surface.Lock();
+        Assert.Equal(GraphicsResult.Ok, surfaceLock.Result);
+        LockedSurface lockedSurface = surfaceLock.SurfaceOrDefault;
         Span<byte> pixels = lockedSurface.Data.AsSpan(lockedSurface.DataIndex, length: lockedSurface.Pitch * h);
         for (int i = 0; i < pixels.Length; i++)
         {

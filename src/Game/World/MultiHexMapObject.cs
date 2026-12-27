@@ -267,7 +267,7 @@ public class MultiHexMapObject(CustomNode? owner) : MapObject(owner)
             if ((terrainList.GetTerrain(walk.HexNumber).Value is not null || GetOverlay(walk.HexNumber).Value is not null) && walk.X >= 0 && walk.Y >= 0 && walk.X < mapLevel.Width && walk.Y < mapLevel.Height)
             {
                 // A field without a terrain yet does not count (MAPOBJ.PAS:1146 skips the -1).
-                if (mapLevel.GetField(walk.X, walk.Y).TryGetTerrain(out TerrainType fieldTerrain))
+                if (mapLevel.GetField(walk.X, walk.Y).TryGetTerrain() is TerrainType fieldTerrain)
                 {
                     int terrainType = fieldTerrain.ToOriginal();
                     counts[terrainType] = (byte)(counts[terrainType] + 1);

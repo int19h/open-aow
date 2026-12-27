@@ -34,9 +34,7 @@ public sealed class BreathOwnHexTests
     {
         using Arena arena = new();
         TacticalBattleUnit unit = arena.PlaceUnit(x: 10, y: 10);
-        int x = 0;
-        int y = 0;
-        (x, y) = HexGeometry.CenterHexNumberToHex(10, 10, hexNumber: 61);
+        (int x, int y) = HexGeometry.CenterHexNumberToHex(10, 10, hexNumber: 61);
         Exception? error = Record.Exception(() => arena.BattleAI.EvalBreath(0, ignore: null!, ability: AbilityId.FlameThrowing, spell: null, sourceX: 10, sourceY: 10, targetX: x, targetY: y, unit: unit));
         Assert.Null(error);
     }
@@ -51,9 +49,7 @@ public sealed class BreathOwnHexTests
         (int ownScore, int own) = arena.BattleAI.EvalBreath(40, ignore: null!, ability: AbilityId.SpellCasting, spell: SpellId.FromInt32(10_000), sourceX: 10, sourceY: 10, targetX: 10, targetY: 10, unit: unit);
         Assert.Equal(0, ownScore);
         Assert.Equal(40, own);
-        int x = 0;
-        int y = 0;
-        (x, y) = HexGeometry.CenterHexNumberToHex(10, 10, hexNumber: 61);
+        (int x, int y) = HexGeometry.CenterHexNumberToHex(10, 10, hexNumber: 61);
         (int pastScore, int past) = arena.BattleAI.EvalBreath(40, ignore: null!, ability: AbilityId.SpellCasting, spell: SpellId.FromInt32(10_000), sourceX: 10, sourceY: 10, targetX: x, targetY: y, unit: unit);
         Assert.Equal(0, pastScore);
         Assert.Equal(40, past);

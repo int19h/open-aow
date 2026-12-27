@@ -47,6 +47,14 @@ public sealed class HeldCountTests
             public void UnlockFrame() { }
             public void Work() { }
 
+            public sealed class SurfaceLock
+            {
+            }
+
+            public SurfaceLock LockPixels() => throw new NotSupportedException();
+
+            public void UnlockPixels() { }
+
         """;
 
     [Theory]
@@ -129,6 +137,8 @@ public sealed class HeldCountTests
     [InlineData("_position++; Work(); _position--;")]
     // A lock with arguments, such as the lock of a surface, is no count.
     [InlineData("Lock(1); Work(); Unlock(1);")]
+    // Surface.Lock returns the pixel description and raises no count. The ref argument moved into that result (issue 327).
+    [InlineData("LockPixels(); Work(); UnlockPixels();")]
     // The lambda runs later, as the release of a holder does.
     [InlineData("Lock(); Action release = () => Unlock();")]
     // The way that raises the count leaves before the lower.

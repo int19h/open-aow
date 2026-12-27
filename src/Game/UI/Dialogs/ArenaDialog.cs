@@ -194,7 +194,7 @@ public sealed partial class ArenaDialog(UIContext ui) : UIModule(ui)
         UI.Engine.StrategicMap.UpdateStaticScene();
         UI.Engine.StrategicMap.UpdateDynamicScene();
         UI.Engine.StrategicMap.DrawStaticScene(in mapSurfaceDescription);
-        UI.Engine.StrategicMap.DrawDynamicScene(ref mapSurfaceDescription);
+        UI.Engine.StrategicMap.DrawDynamicScene(mapSurfaceDescription);
     }
 
     // AoWArenaDlg.pas:224

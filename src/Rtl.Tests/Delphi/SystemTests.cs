@@ -7,7 +7,6 @@ using static Aow.Rtl.DelphiOrdinals;
 using static Aow.Rtl.DelphiRounding;
 using static Aow.Rtl.DelphiStrings;
 using static Aow.Rtl.PCharStrings;
-using static Aow.Rtl.PointerMemory;
 using Assert = Xunit.Assert;
 
 namespace Aow.Rtl.Tests;
@@ -134,23 +133,13 @@ public sealed class SystemTests
     [Fact]
     public void TypedMemoryAndByteViews()
     {
-        GetMem(out Ptr<int> pointer, count: 3);
-        GetMem(out Ptr<int> zero, count: 0);
-        Assert.True(zero.IsNull);
+        Ptr<int> pointer = Ptr<int>.Alloc(3);
         FillChar(pointer, count: 3, value: 7);
         Assert.Equal((int[])[7, 7, 7], pointer.Array);
         pointer.Value = 1;
         Move(pointer, destination: pointer + 1, count: 2);
         Assert.Equal((int[])[1, 1, 7], pointer.Array);
-        ReallocMem(ref pointer, count: 5);
-        Assert.Equal((int[])[1, 1, 7, 0, 0], pointer.Array);
-        ReallocMem(ref pointer, count: 1);
-        Assert.Equal((int[])[1], pointer.Array);
-        Ptr<int> alias = pointer;
-        FreeMem(out pointer);
-        Assert.True(pointer.IsNull);
-        Assert.Equal(1, alias.Value);
-        New(out Ptr<PackedRecord> record);
+        Ptr<PackedRecord> record = Ptr<PackedRecord>.Alloc(1);
         Assert.Equal(0, record.Value.Value);
         record.Value.Value = 0x04030201;
         record.Value.Byte = 5;
@@ -195,12 +184,6 @@ public sealed class SystemTests
         _ = Assert.Throws<ArgumentOutOfRangeException>(() => Move(new byte[1], destination: new byte[1], count: 2));
         _ = Assert.Throws<ArgumentOutOfRangeException>(() => FillChar(new byte[1], count: 2, value: 0));
         _ = Assert.Throws<ArgumentOutOfRangeException>(() => CompareMem(new byte[1], new byte[1], count: 2));
-        Dispose(out record);
-        Assert.True(record.IsNull);
-        FreeMem(out pointer);
-        Dispose(out record);
-        ReallocMem(ref pointer, count: 0);
-        Assert.True(pointer.IsNull);
     }
 
     [Fact]

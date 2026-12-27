@@ -569,8 +569,8 @@ public class DelphiStringList : DelphiStringCollection
     // CLASSES.PAS TStringList.Add.
     public override int Add(string value)
     {
-        int index = _count;
-        if (Sorted && Find(value, index: out index))
+        (bool found, int index) = Sorted ? Find(value) : (Found: false, Index: _count);
+        if (found)
         {
             if (Duplicates == Duplicates.Ignore)
             {
@@ -636,9 +636,9 @@ public class DelphiStringList : DelphiStringCollection
     }
 
     // CLASSES.PAS TStringList.Find. dupAccept keeps searching to the left.
-    public bool Find(string value, out int index)
+    public (bool Found, int Index) Find(string value)
     {
-        bool result = false;
+        bool found = false;
         int low = 0, high = _count - 1;
         while (low <= high)
         {
@@ -652,7 +652,7 @@ public class DelphiStringList : DelphiStringCollection
                 high = middle - 1;
                 if (comparison == 0)
                 {
-                    result = true;
+                    found = true;
                     if (Duplicates != Duplicates.Accept)
                     {
                         low = middle;
@@ -660,12 +660,21 @@ public class DelphiStringList : DelphiStringCollection
                 }
             }
         }
-        index = low;
-        return result;
+
+        return (Found: found, Index: low);
     }
 
     // CLASSES.PAS TStringList.IndexOf.
-    public override int IndexOf(string value) => !Sorted ? base.IndexOf(value) : Find(value, out int index) ? index : -1;
+    public override int IndexOf(string value)
+    {
+        if (!Sorted)
+        {
+            return base.IndexOf(value);
+        }
+
+        (bool found, int index) = Find(value);
+        return found ? index : -1;
+    }
 
     // CLASSES.PAS TStringList.Sort and QuickSort.
     public void Sort()

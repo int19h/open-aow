@@ -33,25 +33,30 @@ public partial class Menu : GenericWindow
     [Published]
     public event EventHandler<DrawItemEventArgs>? ItemDrawn;
 
-    protected void RaiseDrawItem(in Rect drawRectangle, int drawItem, ref LockedSurface lockedSurface)
+    protected LockedSurface RaiseDrawItem(in Rect drawRectangle, int drawItem, in LockedSurface lockedSurface)
     {
-        if (ItemDrawn is not null)
+        if (ItemDrawn is null)
         {
-            DrawItemEventArgs e = new()
-            {
-                Rectangle = drawRectangle,
-                Item = drawItem,
-                Surface = lockedSurface
-            };
-            try
-            {
-                ItemDrawn(this, e);
-            }
-            finally
-            {
-                lockedSurface = e.Surface;
-            }
+            return lockedSurface;
         }
+
+        DrawItemEventArgs e = new()
+        {
+            Rectangle = drawRectangle,
+            Item = drawItem,
+            Surface = lockedSurface
+        };
+        LockedSurface drawnSurface = lockedSurface;
+        try
+        {
+            ItemDrawn(this, e);
+        }
+        finally
+        {
+            drawnSurface = e.Surface;
+        }
+
+        return drawnSurface;
     }
 
     private MenuBar? _ownerMenuBar;

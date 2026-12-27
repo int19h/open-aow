@@ -178,7 +178,7 @@ public sealed partial class UnitWindow(UIContext ui) : UIModule(ui)
     }
 
     // AoWUnitWindow.pas:472
-    public void PreDrawAbilityItem(UIComponent sender, in Rect drawRectangle, int drawItem, ref LockedSurface lockedSurface)
+    public void PreDrawAbilityItem(UIComponent sender, in Rect drawRectangle, int drawItem, in LockedSurface lockedSurface)
     {
         object? objectValue = AbilityAbilityList.Items.Objects[drawItem];
         Ability? ability = UI.Engine.GamePack.AbilityControl.FindAbility(AbilityId.FromInt32(ObjectToInt(objectValue)));

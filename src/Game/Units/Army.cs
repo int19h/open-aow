@@ -120,11 +120,9 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
             }
         }
 
-        _hasPendingIndependentRelation = persister.PortInt32(
-            "IndependentRelation",
-            live: IndependentRelation,
-            loaded: out _pendingIndependentRelation,
-            storeWhen: IndependentRelation != -1);
+        int? storedRelation = persister.PortInt32("IndependentRelation", live: IndependentRelation, storeWhen: IndependentRelation != -1);
+        _pendingIndependentRelation = storedRelation ?? 0;
+        _hasPendingIndependentRelation = storedRelation is not null;
     }
 
     internal void ForgetStoredMove() => _wasMovingWhenStored = false;

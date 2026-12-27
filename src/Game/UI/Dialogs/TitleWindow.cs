@@ -69,9 +69,8 @@ public sealed partial class TitleWindow(UIContext ui) : UIModule(ui)
     {
         if (UI.FactionSelectionWindow.FactionPanel.Visible && UI.FactionSelectionWindow.Fade >= 0)
         {
-            LockedSurface lockedSurface = default;
             // The window passes the display's surface.
-            _ = surface!.Lock(ref lockedSurface);
+            LockedSurface lockedSurface = surface!.Lock().SurfaceOrDefault;
             if (UI.FactionSelectionWindow.FadeDirection == 0)
             {
                 ImageDraw.Required(UI.Graphics.FactionWindow, index: UI.FactionSelectionWindow.FadeImage).ShowBlended(UI.FactionSelectionWindow.FactionPanel.AbsoluteLeft, UI.FactionSelectionWindow.FactionPanel.AbsoluteTop, lockedSurface, table: GraphicsState.AlphaBlendTable.LookupTables[100 - UI.FactionSelectionWindow.Fade]);

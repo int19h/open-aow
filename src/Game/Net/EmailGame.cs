@@ -32,10 +32,10 @@ public sealed class EmailGame(CustomNode? owner) : EngineObject(owner)
         SecurityId = persister.Int32("SecurityId", value: SecurityId);
         // A day of 0 is the fallback and is left out. The emulation switch leaves every day out and
         // skips a day that is present (deviations.md section 191).
-        bool hasLastDay = persister.PortInt32("LastDay", live: LastDay, loaded: out int lastDay, storeWhen: LastDay != 0);
+        int? lastDay = persister.PortInt32("LastDay", live: LastDay, storeWhen: LastDay != 0);
         if (persister.Loading)
         {
-            LastDay = hasLastDay ? lastDay : 0;
+            LastDay = lastDay ?? 0;
         }
     }
 }

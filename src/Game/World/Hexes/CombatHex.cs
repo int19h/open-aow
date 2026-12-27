@@ -18,7 +18,7 @@ public class CombatHex(CustomNode? owner) : AbstractHexagon(owner)
     // CombatHex.pas:174. The test at CombatHex.pas:176 is `in [0, 6, 14]`, and an empty notice (-1) falls outside it.
     public override void TerrainChanged(in HexSpriteTerrainInfo message)
     {
-        if (message.TryGetTerrain(out TerrainType terrain) && (terrain is TerrainType.Water or TerrainType.Ice or TerrainType.Coast))
+        if (message.TryGetTerrain() is TerrainType terrain && terrain is TerrainType.Water or TerrainType.Ice or TerrainType.Coast)
         {
             if (terrain != TerrainType.Coast)
             {

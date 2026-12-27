@@ -104,8 +104,9 @@ public sealed class PanelCoordinatesTests
         list.Valid = false;
 
         DataSurface surface = new(640, 480, pixelFormatId: PixelFormat.Rgb555, palette: null);
-        LockedSurface lockedSurface = default;
-        Assert.Equal(GraphicsResult.Ok, surface.Lock(ref lockedSurface));
+        SurfaceLock surfaceLock = surface.Lock();
+        Assert.Equal(GraphicsResult.Ok, surfaceLock.Result);
+        LockedSurface lockedSurface = surfaceLock.SurfaceOrDefault;
         try
         {
             lockedSurface.ClipRectangle = new Rect(0, 0, 640, 480);

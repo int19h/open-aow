@@ -259,9 +259,9 @@ public class CombatMap : GameMap
     }
 
     // AoWTC.pas:2338
-    public override void DrawDynamicScene(ref LockedSurface lockedSurface)
+    public override void DrawDynamicScene(in LockedSurface lockedSurface)
     {
-        base.DrawDynamicScene(ref lockedSurface);
+        base.DrawDynamicScene(lockedSurface);
         if (FindEngine()?.StrategicMapOrNull is not null)
         {
             DrawFog(lockedSurface);

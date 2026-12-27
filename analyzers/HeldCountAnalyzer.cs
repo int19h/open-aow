@@ -136,8 +136,15 @@ public sealed class HeldCountAnalyzer : DiagnosticAnalyzer
 
     // The counterpart is a member of the same type or of a base of it. SynchronizeBegin and SynchronizeEnd carry
     // the word at the end of the name, LockBusy and UnlockBusy at the start.
+    // A method that returns SurfaceLock describes pixels and raises no count. Surface.Lock lost the ref
+    // argument that kept it out of this check and returns the description instead (issue 327).
     private static CountChange? OfMethod(IOperation operation, IMethodSymbol method, Compilation compilation)
     {
+        if (method.ReturnType.Name == "SurfaceLock")
+        {
+            return null;
+        }
+
         foreach ((string raise, string lower) in s_pairs)
         {
             foreach ((string word, string counterpart, bool isRaise) in new[] { (raise, lower, true), (lower, raise, false) })

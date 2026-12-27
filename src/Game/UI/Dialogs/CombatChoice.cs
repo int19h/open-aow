@@ -121,7 +121,7 @@ public sealed partial class CombatChoice(UIContext ui) : UIModule(ui)
         UI.Engine.StrategicMap.UpdateStaticScene();
         UI.Engine.StrategicMap.UpdateDynamicScene();
         UI.Engine.StrategicMap.DrawStaticScene(in viewSurfaceDescription);
-        UI.Engine.StrategicMap.DrawDynamicScene(ref viewSurfaceDescription);
+        UI.Engine.StrategicMap.DrawDynamicScene(viewSurfaceDescription);
     }
 
     // TCFCDlg.pas:113

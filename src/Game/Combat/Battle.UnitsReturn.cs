@@ -242,7 +242,7 @@ public partial class Battle
     // A unit that fails when it is asked for its ground stands on any ground inside the map.
     private static bool IsGroundFor(Troop troop, MapField field)
     {
-        if (!field.TryGetTerrain(out TerrainType terrain) || terrain == TerrainType.Border)
+        if (field.TryGetTerrain() is null or TerrainType.Border)
         {
             return false;
         }

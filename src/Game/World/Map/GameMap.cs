@@ -773,7 +773,7 @@ public partial class GameMap : OwningNode, IEngineAttachment
     }
 
     // HSMAP.PAS:739
-    public virtual void DrawDynamicScene(ref LockedSurface lockedSurface)
+    public virtual void DrawDynamicScene(in LockedSurface lockedSurface)
     {
         DrawDynamicHexSprite(in lockedSurface);
         DrawDynamicExtras(in lockedSurface);

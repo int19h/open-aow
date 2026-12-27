@@ -339,7 +339,7 @@ public class RleSprite16(CustomImageLibrary? owner) : Image16(owner), ILibraryIm
                 grabRectangle.Right = width;
                 int height = surface.Height;
                 grabRectangle.Bottom = height;
-                _ = surface.Lock(ref grabSurface);
+                grabSurface = surface.Lock().SurfaceOrDefault;
                 if (LockedSurface.RemapSurfacePart(width: surface.Width, height: surface.Height, source: lockedSurface, sourceX: rectangle.Left, sourceY: rectangle.Top, destination: grabSurface, destinationX: 0, destinationY: 0) != 0)
                 {
                     throw new ArgumentException("Invalid PixelFormat");

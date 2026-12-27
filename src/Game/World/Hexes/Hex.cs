@@ -64,7 +64,7 @@ public class Hex(CustomNode? owner) : AbstractHexagon(owner)
     // AoWHex.pas:139. The test at AoWHex.pas:141 is `in [0, 6, 14]`, and an empty notice (-1) falls outside it.
     public override void TerrainChanged(in HexSpriteTerrainInfo message)
     {
-        if (message.TryGetTerrain(out TerrainType terrain) && (terrain is TerrainType.Water or TerrainType.Ice or TerrainType.Coast))
+        if (message.TryGetTerrain() is TerrainType terrain && terrain is TerrainType.Water or TerrainType.Ice or TerrainType.Coast)
         {
             if (terrain != TerrainType.Coast)
             {
@@ -121,7 +121,7 @@ public class Hex(CustomNode? owner) : AbstractHexagon(owner)
         {
             // A neighbour without a terrain yet reads -1, as in the original, so the test below skips it
             // while the map is set up (AoWHex.pas:150).
-            int neighbourTerrain = mapLevel.GetField(nHexX, nHexY).TryGetTerrain(out TerrainType neighbour) ? neighbour.ToOriginal() : -1;
+            int neighbourTerrain = mapLevel.GetField(nHexX, nHexY).TerrainNumber;
             int ownTerrain = GetTerrain(0).ToOriginal();
             if (ownTerrain != neighbourTerrain && ownTerrain >= 0 && neighbourTerrain is >= 0 and not 8 and not 7 and not 15 && ownTerrain != 15)
             {

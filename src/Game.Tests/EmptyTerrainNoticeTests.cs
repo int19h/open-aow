@@ -73,7 +73,7 @@ public sealed class EmptyTerrainNoticeTests
             // The brush stores no terrain and sends the notice. Both phases carry no terrain.
             Assert.Equal(1, gameMap.ChangeTerrain(mapObject: null, X: 0, Y: 0, L: 0, radius: 0, terrainType: -1));
 
-            Assert.False(field.TryGetTerrain(out _));
+            Assert.Null(field.TryGetTerrain());
             Assert.Same(sprite, field.FindOwnedHexSprite(sprite.GetType()));
             Assert.Same(resource, sprite.Resource);
         }
@@ -109,7 +109,7 @@ public sealed class EmptyTerrainNoticeTests
             // The re-read skips the sprite's Keep, so both phases of the notice carry no terrain.
             gameMap.Remove(terrain);
 
-            Assert.False(field.TryGetTerrain(out _));
+            Assert.Null(field.TryGetTerrain());
             Assert.Same(sprite, field.FindOwnedHexSprite(sprite.GetType()));
             Assert.Same(resource, sprite.Resource);
         }
@@ -146,7 +146,7 @@ public sealed class EmptyTerrainNoticeTests
 
             Assert.Equal(1, gameMap.ChangeTerrain(mapObject: null, X: 0, Y: 0, L: 0, radius: 0, terrainType: -1));
 
-            Assert.False(field.TryGetTerrain(out _));
+            Assert.Null(field.TryGetTerrain());
             Assert.Null(field.GetArmyHexSprite());
             Assert.Same(sprite, field.FindOwnedHexSprite(sprite.GetType()));
             Assert.Same(resource, sprite.Resource);
@@ -195,7 +195,7 @@ public sealed class EmptyTerrainNoticeTests
         // crush (Army.PAS:737), and Validate finds no unit at 0 hit points (Army.PAS:781, 798).
         map.Remove(terrain);
 
-        Assert.False(field.TryGetTerrain(out _));
+        Assert.Null(field.TryGetTerrain());
         Assert.Same(army, field.GetArmyHexSprite());
         Assert.Same(unit, army.Army.Units[0]);
         Assert.Equal(10, unit.GetHitPoints());
@@ -212,7 +212,7 @@ public sealed class EmptyTerrainNoticeTests
             MapContainer container = CreateOneFieldContainer(map);
             GameMap gameMap = map;
             MapField field = container.GetField(0, 0, level: 0);
-            Assert.False(field.TryGetTerrain(out _));
+            Assert.Null(field.TryGetTerrain());
             sbyte seenTerrain = 0;
             sbyte seenOverlay = 0;
 
@@ -234,7 +234,7 @@ public sealed class EmptyTerrainNoticeTests
             Assert.Equal((sbyte)-1, seenTerrain);
             Assert.Equal((sbyte)-1, seenOverlay);
             Assert.Equal(1, changed);
-            Assert.False(field.TryGetTerrain(out _));
+            Assert.Null(field.TryGetTerrain());
         }
         finally
         {
@@ -347,7 +347,7 @@ public sealed class EmptyTerrainNoticeTests
             MapContainer container = CreateOneFieldContainer(map);
             GameMap gameMap = map;
             MapField field = container.GetField(0, 0, level: 0);
-            Assert.False(field.TryGetTerrain(out _));
+            Assert.Null(field.TryGetTerrain());
             FreezeWaterTokenEvent tokenEvent = new(null) { Holder = EngineFixture.Engine };
 
             // The change leaves -1. Freeze Water's callback tests the stored number
@@ -362,7 +362,7 @@ public sealed class EmptyTerrainNoticeTests
                 terrainChangedProc: tokenEvent.TerrainChanged);
 
             Assert.Equal(1, changed);
-            Assert.False(field.TryGetTerrain(out _));
+            Assert.Null(field.TryGetTerrain());
             Assert.Null(field.FindOwnedHexSprite<FrozenWaterHexSprite>());
         }
         finally
@@ -385,7 +385,7 @@ public sealed class EmptyTerrainNoticeTests
             border.EditMode = true;
             Assert.True(gameMap.PlaceHex(border, hexX: 0, hexY: 0, L: 0));
             MapField field = container.GetField(0, 0, level: 0);
-            Assert.False(field.TryGetTerrain(out _));
+            Assert.Null(field.TryGetTerrain());
             IceStorm storm = new(null) { Holder = EngineFixture.Engine };
 
             // The change answers snow. The border refuses at hex 0 (BorderHx.pas:95), the field returns
@@ -400,7 +400,7 @@ public sealed class EmptyTerrainNoticeTests
                 terrainChangedProc: storm.StormTerrainChanged);
 
             Assert.Equal(0, changed);
-            Assert.False(field.TryGetTerrain(out _));
+            Assert.Null(field.TryGetTerrain());
             Assert.Null(field.FindOwnedHexSprite<FrozenWaterHexSprite>());
             Assert.Same(border, field.FindOwnedHexSprite<BorderHex>());
         }

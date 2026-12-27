@@ -170,11 +170,7 @@ public static class HexGeometry
     }
 
     internal static (int HAxis, int VAxis) HexToHV(int hexX, int hexY)
-    {
-        int hAxis = HexToH(hexX, hexY);
-        int vAxis = HexToV(hexX, hexY);
-        return (hAxis, vAxis);
-    }
+        => (HexToH(hexX, hexY), HexToV(hexX, hexY));
 
     internal static int HexToHexNumber(int hexX, int hexY)
     {

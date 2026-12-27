@@ -304,12 +304,8 @@ public partial class MapField : CustomNode, IOwned<MapLevel>, IOwnedSink<MapLeve
     // The terrain of the field. Reading it before a sprite gives the field a terrain throws.
     public TerrainType Terrain => TerrainType ?? throw new InvalidOperationException("The field has no terrain yet.");
 
-    // The terrain of the field, or false while no sprite gives the field a terrain yet.
-    public bool TryGetTerrain(out TerrainType terrain)
-    {
-        terrain = TerrainType.GetValueOrDefault();
-        return TerrainType is not null;
-    }
+    // The terrain of the field, or null while no sprite gives the field a terrain yet.
+    public TerrainType? TryGetTerrain() => TerrainType;
 
     // The original terrain number, -1 while the field has no terrain yet, as the original reads it.
     public sbyte TerrainNumber => TerrainType.ToOriginal();

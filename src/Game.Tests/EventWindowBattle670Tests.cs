@@ -742,7 +742,7 @@ public sealed partial class EventWindowBattle670Tests(ITestOutputHelper output)
         bool IsFree(int x, int y)
         {
             MapField field = level.GetField(x, y);
-            return !map.FoggedForPlayer(x, y, L: 0, player: human) && field.TryGetTerrain(out TerrainType terrain) && terrain == TerrainType.Grass && field.GetArmyHexSprite() is null && field.FindNoneTransparentHexSprite<Structure>() is null;
+            return !map.FoggedForPlayer(x, y, L: 0, player: human) && field.TryGetTerrain() is TerrainType.Grass && field.GetArmyHexSprite() is null && field.FindNoneTransparentHexSprite<Structure>() is null;
         }
 
         ArmyHexSprite Raise(PlayerId player)

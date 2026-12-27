@@ -16,9 +16,7 @@ public class TowerConstructionControl(CustomNode? owner) : StructureConstruction
     {
         string tower = AbilityRules.TranslateResourceString(GetEngine(), S: GameText.TowerText);
         string text = DelphiFormat.Format(AbilityRules.TranslateResourceString(GetEngine(), S: GameText.BuildFormat), args: [tower]);
-        int gold = 50;
-        int days = 2;
-        return (text, gold, days);
+        return (text, Gold: 50, Days: 2);
     }
 
     // Tower.pas:146

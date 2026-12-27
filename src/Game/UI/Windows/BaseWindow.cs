@@ -181,11 +181,27 @@ public class BaseWindow(Component? owner) : WindowControl(owner)
                         SetWinLeftWithoutInvalidate(0);
                         SetWinTopWithoutInvalidate(0);
                         // VerifyBackSurface has made the back surface, and the caller passes the display's surface.
-                        locked = BackSurface!.Lock(ref lockedSurface) == 0;
+                        if (BackSurface!.Lock() is { IsReady: true, Surface: var backSurface })
+                        {
+                            lockedSurface = backSurface;
+                            locked = true;
+                        }
+                        else
+                        {
+                            locked = false;
+                        }
                     }
                     else
                     {
-                        locked = surface!.Lock(ref lockedSurface) == 0;
+                        if (surface!.Lock() is { IsReady: true, Surface: var drawnSurface })
+                        {
+                            lockedSurface = drawnSurface;
+                            locked = true;
+                        }
+                        else
+                        {
+                            locked = false;
+                        }
                     }
                 }
                 catch (Exception error)
@@ -437,13 +453,22 @@ public class BaseWindow(Component? owner) : WindowControl(owner)
                         _ = BackSurface.Clear(MaskColor);
                     }
 
-                    ok = BackSurface.Lock(ref lockedSurface) >= 0;
+                    if (BackSurface.Lock() is { IsReady: true, Surface: var backSurface })
+                    {
+                        lockedSurface = backSurface;
+                        ok = true;
+                    }
+                    else
+                    {
+                        ok = false;
+                    }
                 }
                 else
                 {
-                    ok = BackSurface.Lock(ref lockedSurface) >= 0;
-                    if (ok)
+                    if (BackSurface.Lock() is { IsReady: true, Surface: var backSurface })
                     {
+                        lockedSurface = backSurface;
+                        ok = true;
                         if (lockedSurface.PixelFormatId != destinationSurfaceDescription.PixelFormatId)
                         {
                             _ = BackSurface.Unlock();
@@ -453,8 +478,20 @@ public class BaseWindow(Component? owner) : WindowControl(owner)
                                 _ = BackSurface.Clear(MaskColor);
                             }
 
-                            ok = BackSurface.Lock(ref lockedSurface) >= 0;
+                            if (BackSurface.Lock() is { IsReady: true, Surface: var resizedSurface })
+                            {
+                                lockedSurface = resizedSurface;
+                                ok = true;
+                            }
+                            else
+                            {
+                                ok = false;
+                            }
                         }
+                    }
+                    else
+                    {
+                        ok = false;
                     }
                 }
 

@@ -385,8 +385,7 @@ public sealed class MainForm : IGameHost, IDisplayEvents, IDisposable
 
                 if (haveRectangle)
                 {
-                    LockedSurface descriptor = default;
-                    if (cursorX != -1 && back.Lock(ref descriptor) >= 0)
+                    if (cursorX != -1 && back.Lock() is { IsReady: true, Surface: var descriptor })
                     {
                         try
                         {

@@ -874,8 +874,9 @@ public sealed class TitleSceneSizeTests(ITestOutputHelper output)
         int imageHeight = image.Height;
         Surface surface = form.WinDisplayController.GetSurface(1) ?? throw new InvalidOperationException("The title back surface is missing.");
         Assert.True(imageWidth > 0 && imageHeight > 0, userMessage: $"title image {imageWidth}x{imageHeight}");
-        LockedSurface lockedSurface = default;
-        Assert.Equal(GraphicsResult.Ok, surface.Lock(ref lockedSurface));
+        SurfaceLock surfaceLock = surface.Lock();
+        Assert.Equal(GraphicsResult.Ok, surfaceLock.Result);
+        LockedSurface lockedSurface = surfaceLock.SurfaceOrDefault;
         try
         {
             int sceneTop = (lockedSurface.Height / 2) - 240;

@@ -5,12 +5,8 @@ namespace Aow.Game.World.Map;
 // { THexagonSprite.ChangeTerrain, TerrainChanged, NeighbourTerrainChanged (12 bytes) }
 public struct HexSpriteTerrainInfo
 {
-    // The terrain of the field, or false while the field has no terrain yet.
-    public readonly bool TryGetTerrain(out TerrainType terrain)
-    {
-        terrain = TerrainType.GetValueOrDefault();
-        return TerrainType is not null;
-    }
+    // The terrain of the field, or null while the field has no terrain yet.
+    public readonly TerrainType? TryGetTerrain() => TerrainType;
 
     // The original terrain number, -1 while the field has no terrain yet.
     public readonly sbyte TerrainNumber => TerrainType.ToOriginal();

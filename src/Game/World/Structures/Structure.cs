@@ -1188,8 +1188,7 @@ public partial class Structure(CustomNode? owner) : FixedImageLibraryTerrainMapO
             try
             {
                 Rect borderRectangle = new(0, 0, width, height);
-                LockedSurface lockedSurface = default;
-                _ = surface.Lock(ref lockedSurface);
+                LockedSurface lockedSurface = surface.Lock().SurfaceOrDefault;
                 result = ShowBorderImage(lockedSurface, rectangle: borderRectangle);
                 _ = surface.Unlock();
                 /* TODO: Implement cell or array backing for this address. */

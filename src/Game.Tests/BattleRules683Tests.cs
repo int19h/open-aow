@@ -928,9 +928,7 @@ public sealed class BattleRules683Tests(ITestOutputHelper output)
             List<MapField> neighbours = [];
             for (int direction = 1; direction <= 6; direction++)
             {
-                int x = 0;
-                int y = 0;
-                (x, y) = HexGeometry.CenterHexNumberToHex(city.MapCoordinate.X, city.MapCoordinate.Y, hexNumber: direction);
+                (int x, int y) = HexGeometry.CenterHexNumberToHex(city.MapCoordinate.X, city.MapCoordinate.Y, hexNumber: direction);
                 neighbours.Add(map.MapContainer.GetField(x, y, city.MapCoordinate.MapLevel));
             }
 

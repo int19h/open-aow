@@ -55,7 +55,7 @@ public sealed class FrozenWaterTerrainLossTests
             gameMap.Remove(terrain);
 
             Assert.Null(field.FindOwnedHexSprite(typeof(FrozenWaterHexSprite)));
-            Assert.False(field.TryGetTerrain(out _));
+            Assert.Null(field.TryGetTerrain());
         }
         finally
         {

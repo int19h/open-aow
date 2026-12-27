@@ -182,7 +182,7 @@ public class PlayerCropStructure : PlayerStructure
             {
                 // A field without a terrain yet takes no crop: the original reads -1 there while a map is torn
                 // down (Crops.pas:440).
-                return field.TryGetTerrain(out TerrainType terrain) && (terrain is (>= Map.TerrainType.Grass and <= Map.TerrainType.Steppe) or Map.TerrainType.Dirt || (terrain == Map.TerrainType.Wasteland && GetRace() == 11));
+                return field.TryGetTerrain() is TerrainType terrain && (terrain is (>= Map.TerrainType.Grass and <= Map.TerrainType.Steppe) or Map.TerrainType.Dirt || (terrain == Map.TerrainType.Wasteland && GetRace() == 11));
             }
         }
         else

@@ -1291,7 +1291,7 @@ internal static partial class SpellSweep
     private static void ReportFooting(StrategicMap map, Hero hero, Army casterArmy, Army enemy)
     {
         MapField field = Container(map).GetField(enemy.Location.X, y: enemy.Location.Y, level: enemy.Location.MapLevel);
-        int terrain = field.TryGetTerrain(out TerrainType terrainType) ? terrainType.ToOriginal() : -1;
+        int terrain = field.TerrainNumber;
         int overlay = field.OverlayType.ToOriginal();
         bool member = false;
         for (int i = 0; i < casterArmy.Units.Count; i++)
@@ -1618,7 +1618,7 @@ internal static partial class SpellSweep
                     continue;
                 }
 
-                if (field.TryGetTerrain(out TerrainType terrain) && terrain == TerrainType.Dirt)
+                if (field.TryGetTerrain() is TerrainType.Dirt)
                 {
                     return new MapCoordinate((sbyte)x, (sbyte)y, origin.MapLevel);
                 }
@@ -2144,7 +2144,7 @@ internal static partial class SpellSweep
         {
             SetTerrain(map, hexX: neighbors[1].X, hexY: neighbors[1].Y, level: neighbors[1].MapLevel, terrain: TerrainType.Water);
             MapField watered = Container(map).GetField(neighbors[1].X, y: neighbors[1].Y, level: neighbors[1].MapLevel);
-            water = watered.TryGetTerrain(out TerrainType terrain) && terrain == TerrainType.Water;
+            water = watered.TryGetTerrain() is TerrainType.Water;
         }
 
         (int nearestDistance, int standingCount, int razedCount) = NearestEnemyCity(map, hero: hero);
@@ -2554,7 +2554,7 @@ internal static partial class SpellSweep
             if (walk.X >= 0 && walk.Y >= 0 && walk.X < mapLevel.Width && walk.Y < mapLevel.Height)
             {
                 MapField field = mapLevel.GetField(walk.X, y: walk.Y);
-                bool border = field.TryGetTerrain(out TerrainType current) && current == TerrainType.Border;
+                bool border = field.TryGetTerrain() is TerrainType.Border;
                 if (!border && field.GetArmyHexSprite() is null && field.FindNoneTransparentHexSprite(typeof(Structure)) is null)
                 {
                     SetTerrain(map, hexX: walk.X, hexY: walk.Y, level: level, terrain: TerrainType.Dirt);
@@ -2578,7 +2578,7 @@ internal static partial class SpellSweep
             if (walk.X >= 0 && walk.Y >= 0 && walk.X < mapLevel.Width && walk.Y < mapLevel.Height)
             {
                 MapField field = mapLevel.GetField(walk.X, y: walk.Y);
-                bool border = field.TryGetTerrain(out TerrainType current) && current == TerrainType.Border;
+                bool border = field.TryGetTerrain() is TerrainType.Border;
                 if (!border && field.GetArmyHexSprite() is null && field.FindNoneTransparentHexSprite(typeof(Structure)) is null)
                 {
                     SetTerrain(map, hexX: walk.X, hexY: walk.Y, level: level, terrain: terrain);
@@ -2611,7 +2611,7 @@ internal static partial class SpellSweep
     }
 
     private static bool WaterTerrain(MapField field)
-        => field.TryGetTerrain(out TerrainType terrain) && terrain is TerrainType.Water or TerrainType.UndergroundWater;
+        => field.TryGetTerrain() is TerrainType.Water or TerrainType.UndergroundWater;
 
     private static bool NonFlyingSwimmer(ArmyHexSprite army)
     {
@@ -2679,7 +2679,7 @@ internal static partial class SpellSweep
             if (walk.X >= 0 && walk.Y >= 0 && walk.X < mapLevel.Width && walk.Y < mapLevel.Height)
             {
                 MapField field = mapLevel.GetField(walk.X, y: walk.Y);
-                bool border = field.TryGetTerrain(out TerrainType current) && current == TerrainType.Border;
+                bool border = field.TryGetTerrain() is TerrainType.Border;
                 if (!border && field.GetArmyHexSprite() is null && field.FindNoneTransparentHexSprite(typeof(Structure)) is null)
                 {
                     SetTerrain(map, walk.X, walk.Y, level: level, terrain: terrain);
@@ -2754,7 +2754,7 @@ internal static partial class SpellSweep
                 && (!caster || HexGeometry.DeltaHexToRadius(walk.X, walk.Y, hexX, hexY) <= 12))
             {
                 MapField field = mapLevel.GetField(walk.X, y: walk.Y);
-                bool border = field.TryGetTerrain(out TerrainType terrain) && terrain == TerrainType.Border;
+                bool border = field.TryGetTerrain() is TerrainType.Border;
                 if (border
                     || field.GetArmyHexSprite() is not null
                     || field.FindNoneTransparentHexSprite(typeof(Structure)) is not null)
@@ -2901,7 +2901,7 @@ internal static partial class SpellSweep
                     }
 
                     MapField field = mapLevel.GetField(x, y: y);
-                    if (field.TryGetTerrain(out TerrainType terrain) && terrain == TerrainType.Border)
+                    if (field.TryGetTerrain() is TerrainType.Border)
                     {
                         continue;
                     }
@@ -2962,7 +2962,7 @@ internal static partial class SpellSweep
                     SetTerrain(map, hexX: walk.X, hexY: walk.Y, level: location.MapLevel, terrain: TerrainType.Water);
                     // UpdateOverlayType copies the overlay from the sprites, so the terrain routine cannot clear one.
                     field.OverlayType = null;
-                    if (field.TryGetTerrain(out TerrainType terrain) && terrain == TerrainType.Water)
+                    if (field.TryGetTerrain() is TerrainType.Water)
                     {
                         return;
                     }
@@ -3275,7 +3275,7 @@ internal static partial class SpellSweep
                 }
 
                 MapField field = Container(map).GetField(candidate.Location.X, y: candidate.Location.Y, level: candidate.Location.MapLevel);
-                int terrainType = field.TryGetTerrain(out TerrainType terrain) ? terrain.ToOriginal() : -1;
+                int terrainType = field.TerrainNumber;
                 if (hero.ValidTerrain(terrainType, overlayType: field.OverlayType.ToOriginal()))
                 {
                     return candidate;
@@ -3980,7 +3980,7 @@ internal static partial class SpellSweep
                 for (int x = 0; x < mapLevel.Width; x++)
                 {
                     MapField field = mapLevel.GetField(x, y: y);
-                    if (field.TryGetTerrain(out TerrainType terrainType))
+                    if (field.TryGetTerrain() is TerrainType terrainType)
                     {
                         terrainHash = unchecked((terrainHash * 31) + (int)terrainType);
                     }

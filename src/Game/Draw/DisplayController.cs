@@ -60,8 +60,6 @@ public partial class DisplayController(Component? owner) : Component(owner)
                         if (unmergedMatrix.GetValue(blockX.TruncateToByte(), blockY.TruncateToByte()) != 0)
                         {
                             (int columnCount, int rowCount, _) = GetInvalidBlockSize(blockX, blockY, matrix: unmergedMatrix);
-                            _ = sourceRectangle.Left;
-                            _ = sourceRectangle.Top;
                             (int sourceLeft, int sourceTop, int blockWidth, int blockHeight) = GetPixelPositionOfBlock(blockX, blockY, rectangle: clipRectangle);
                             sourceRectangle.Left = sourceLeft;
                             sourceRectangle.Top = sourceTop;
@@ -80,8 +78,6 @@ public partial class DisplayController(Component? owner) : Component(owner)
                             }
 
                             Rect primarySurfaceRegion = GetPrimarySurfaceRegion();
-                            _ = destinationRectangle.Left;
-                            _ = destinationRectangle.Top;
                             (int destinationLeft, int destinationTop, blockWidth, blockHeight) = GetPixelPositionOfBlock(blockX, blockY, rectangle: primarySurfaceRegion);
                             destinationRectangle.Left = destinationLeft;
                             destinationRectangle.Top = destinationTop;
@@ -379,11 +375,7 @@ public partial class DisplayController(Component? owner) : Component(owner)
         Matrix matrix = _invalidMatrix!;
         int width = (rectangle.Right - rectangle.Left + matrix.Width - 1) / matrix.Width;
         int height = (rectangle.Bottom - rectangle.Top + matrix.Height - 1) / matrix.Height;
-        int pixelX = width * blockX;
-        int pixelY = height * blockY;
-        int blockWidth = width;
-        int blockHeight = height;
-        return (pixelX, pixelY, blockWidth, blockHeight);
+        return (width * blockX, height * blockY, BlockWidth: width, BlockHeight: height);
     }
 
     // DisplayC.pas:976
@@ -392,9 +384,7 @@ public partial class DisplayController(Component? owner) : Component(owner)
         Matrix matrix = _invalidMatrix!;
         int blockWidth = (rectangle.Right - rectangle.Left + 1 + matrix.Width - 1) / matrix.Width;
         int blockHeight = (rectangle.Bottom - rectangle.Top + 1 + matrix.Height - 1) / matrix.Height;
-        int blockX = (pixelX - rectangle.Left) / blockWidth;
-        int blockY = (pixelY - rectangle.Top) / blockHeight;
-        return (blockX, blockY);
+        return ((pixelX - rectangle.Left) / blockWidth, BlockY: (pixelY - rectangle.Top) / blockHeight);
     }
 
     // DisplayC.pas:988

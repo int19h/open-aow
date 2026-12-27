@@ -9,12 +9,13 @@ public partial class Surface
 
     public virtual GraphicsResult Clear(Color color)
     {
-        LockedSurface lockedSurface = default;
-        GraphicsResult result = Lock(ref lockedSurface);
-        if (result != GraphicsResult.Ok)
+        SurfaceLock locked = Lock();
+        if (!locked.IsReady)
         {
-            return result;
+            return locked.Result;
         }
+
+        LockedSurface lockedSurface = locked.Surface;
 
         try
         {

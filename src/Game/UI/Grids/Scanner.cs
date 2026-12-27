@@ -88,8 +88,7 @@ public sealed class Scanner(Component owner) : Control(owner)
                 _ = _objectSurface!.Resize(WinWidth, WinHeight);
                 _ = _objectSurface.Clear(Color.Lime);
                 _ = _mapSurface.Resize(WinWidth, WinHeight);
-                LockedSurface lockedSurface = default;
-                _ = _mapSurface.Lock(ref lockedSurface);
+                LockedSurface lockedSurface = _mapSurface.Lock().SurfaceOrDefault;
                 LibraryImage fog = ImageDraw.Required(_fogImageLibrary, index: 0);
                 int fogWidth = fog.Width;
                 int fogHeight = fog.Height;
@@ -170,7 +169,7 @@ public sealed class Scanner(Component owner) : Control(owner)
                     _objectSurface = new DataSurface(WinWidth, WinHeight, lockedSurface.PixelFormatId, palette: null);
                     _ = _objectSurface.Clear(Color.Lime);
                     _mapSurface = new DataSurface(WinWidth, WinHeight, lockedSurface.PixelFormatId, palette: null);
-                    _ = _mapSurface.Lock(ref surfaceDescription);
+                    surfaceDescription = _mapSurface.Lock().SurfaceOrDefault;
                     LibraryImage fog = ImageDraw.Required(_fogImageLibrary, index: 0);
                     int fogWidth = fog.Width;
                     int fogHeight = fog.Height;
@@ -204,11 +203,11 @@ public sealed class Scanner(Component owner) : Control(owner)
                 Rect rectangle = new(Window.AbsoluteLeft + WinLeft, Window.AbsoluteTop + WinTop, Window.AbsoluteLeft + WinLeft + WinWidth, Window.AbsoluteTop + WinTop + WinHeight);
                 if (surfaceDescription.TryNarrowClip(rectangle))
                 {
-                    _ = _mapSurface.Lock(ref lockedSurface);
+                    lockedSurface = _mapSurface.Lock().SurfaceOrDefault;
                     _ = LockedSurface.BlitSurfaceDescriptionRectangleClipped(lockedSurface, sourceRectangle: sourceRectangle, destination: surfaceDescription, Window.AbsoluteLeft + WinLeft, Window.AbsoluteTop + WinTop);
                     _ = _mapSurface.Unlock();
                     // Draw makes the two surfaces together.
-                    _ = _objectSurface!.Lock(ref lockedSurface);
+                    lockedSurface = _objectSurface!.Lock().SurfaceOrDefault;
                     _ = LockedSurface.BlitSpriteClipped16(lockedSurface, sourceRectangle: sourceRectangle, destination: surfaceDescription, Window.AbsoluteLeft + WinLeft, Window.AbsoluteTop + WinTop, colorKey: Color.Lime);
                     _ = _objectSurface.Unlock();
                     if (_mapWidth > 0 && _mapHeight > 0)
@@ -546,8 +545,9 @@ public sealed class Scanner(Component owner) : Control(owner)
 
                 int yOffset = x == x / 2 * 2 ? 0 : _halfRowInset;
 
-                if (_mapSurface.Lock(ref lockedSurface) >= 0)
+                if (_mapSurface.Lock() is { IsReady: true } ready)
                 {
+                    lockedSurface = ready.Surface;
                     if (_mapWidth < width + x)
                     {
                         width = _mapWidth - x;
@@ -663,9 +663,9 @@ public sealed class Scanner(Component owner) : Control(owner)
         if (_objectSurface is not null)
         {
             _ = _objectSurface.Clear(Color.Lime);
-            LockedSurface lockedSurface = default;
-            if (_objectSurface.Lock(ref lockedSurface) >= 0)
+            if (_objectSurface.Lock() is { IsReady: true } ready)
             {
+                LockedSurface lockedSurface = ready.Surface;
                 int yOffset = 0;
                 for (int x = 0, last = _mapWidth - 1; x <= last; x++)
                 {

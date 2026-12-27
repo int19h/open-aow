@@ -372,9 +372,8 @@ public sealed partial class TitleScene(UIContext ui) : UIModule(ui)
     {
         try
         {
-            LockedSurface lockedSurface = default;
             // The window passes the display's surface.
-            if (surface!.Lock(ref lockedSurface).IsSuccess())
+            if (surface!.Lock() is { IsReady: true, Surface: var lockedSurface })
             {
                 DrawScene(in lockedSurface);
                 if (UI.Engine.RegisteredVersion() && !_showCredits)
