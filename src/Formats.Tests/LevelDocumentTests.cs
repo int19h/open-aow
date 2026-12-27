@@ -67,7 +67,8 @@ public sealed class LevelDocumentTests
             {
               "$class": "City",
               "At": [0, 0],
-              "Name": "Home"
+              "Name": "Home",
+              "Race": "Random"
             },
             {
               "$class": "MountainMapObject",

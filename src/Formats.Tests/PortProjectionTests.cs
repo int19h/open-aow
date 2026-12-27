@@ -45,7 +45,7 @@ public sealed class PortProjectionTests : FormatsTest
 
     [Fact]
     public void TheArmyRelationDrops()
-        => AssertDrop("Army", member: "IndependentRelation", id: 1_073_741_834, documentValue: new JsonInteger(6), imageValue: new IntegerNode(width: 4, signed: true, value: 6));
+        => AssertDrop("Army", member: "IndependentRelation", id: 1_073_741_834, documentValue: new JsonString("Halfling"), imageValue: new IntegerNode(width: 4, signed: true, value: 6));
 
     [Fact]
     public void TheTriggersOfAnArmyInfoLogDrop()

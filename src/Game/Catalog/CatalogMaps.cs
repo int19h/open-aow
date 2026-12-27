@@ -1,3 +1,5 @@
+using Aow.Formats;
+
 namespace Aow.Game.Catalog;
 
 /// <summary>The committed mappings of the base game. A mod entry has no row in these tables.</summary>
@@ -15,4 +17,20 @@ public static class CatalogMaps
     public static MappingTable Heroes { get; } = MappingTable.Load("heroes.csv");
     public static MappingTable HeroLibrary { get; } = MappingTable.Load("hero-library.csv");
     public static MappingTable Text { get; } = MappingTable.Load("text.csv");
+
+    /// <summary>Gives the names to the document form, which writes them in place of the original indexes.</summary>
+    internal static void RegisterNames()
+    {
+        Register("units", subject: "a unit kind", numberWord: "UnitKind", table: Units);
+        Register("heroes", subject: "a hero kind", numberWord: "HeroKind", table: Heroes);
+        Register("libraryHeroes", subject: "a hero of the library", numberWord: "LibraryHero", table: HeroLibrary);
+        Register("items", subject: "an item kind", numberWord: "ItemKind", table: Items);
+        Register("races", subject: "a race", numberWord: "Race", table: Races);
+        Register("spells", subject: "a spell", numberWord: "Spell", table: Spells);
+        Register("abilities", subject: "an ability", numberWord: "Ability", table: Abilities);
+        Register("constructionControls", subject: "a construction control", numberWord: "ConstructionControl", table: ConstructionControls);
+    }
+
+    private static void Register(string name, string subject, string numberWord, MappingTable table)
+        => CatalogNames.Register(name, catalog: new NameCatalog(subject, numberWord, Entries: [.. table.Rows.Select(static row => (row.Name, row.OriginalIndex))]));
 }

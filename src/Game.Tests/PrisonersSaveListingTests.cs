@@ -365,7 +365,7 @@ public sealed class PrisonersSaveListingTests
             .Add("$class", new JsonString("Item"))
             .Add("Name", new JsonString("Blade"))
             .Add("ItemId", new JsonInteger(7))
-            .Add("LibraryId", new JsonInteger(3));
+            .Add("Kind", new JsonString("ItemKind[3]"));
         JsonObject dungeon = new JsonObject()
             .Add("$class", new JsonString("Dungeon"))
             .Add("ResourceId", new JsonInteger(PackResourceId))

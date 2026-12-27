@@ -378,6 +378,8 @@ internal sealed class GroupedListCodec(int size, string? domain = null) : Proper
 /// </summary>
 internal sealed class BitListCodec(int? usualCount = null) : PropertyCodec
 {
+    internal override bool IsSetOfNumbers => true;
+
     internal override bool AcceptsDocumentArray(int version) => true;
 
     internal override JsonValue? DefaultDocument(Tree.DocumentSite site) => EmptyList;

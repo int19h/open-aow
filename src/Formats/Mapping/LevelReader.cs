@@ -179,7 +179,8 @@ internal sealed class LevelReader
         }
 
         SchemaProperty property = classValue.PropertyByName(CellClass.Kind)!;
-        IntegerNode? number = kind[CellClass.Kind] is { } stated ? (IntegerNode)property.Codec.ReadTree(stated, site: site.For(property, parent: null, ownerClass: classValue))! : null;
+        JsonValue? stated = kind[CellClass.Kind] is { } name && cellClass.KindNames is { } names ? names.Read(name, site.Context, path: site.Path.Member(CellClass.Kind), member: CellClass.Kind) : kind[CellClass.Kind];
+        IntegerNode? number = stated is null ? null : (IntegerNode)property.Codec.ReadTree(stated, site: site.For(property, parent: null, ownerClass: classValue))!;
         return new PlainObject(cellClass, kind: number is { Value: 0 } ? null : number);
     }
 

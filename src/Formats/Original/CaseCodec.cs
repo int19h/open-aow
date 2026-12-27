@@ -1,6 +1,7 @@
 using System.Buffers.Binary;
 using System.Globalization;
 using Aow.Formats.Json;
+using Aow.Formats.Mapping;
 using Aow.Formats.Schema;
 using Aow.Formats.Tree;
 
@@ -136,12 +137,19 @@ internal static class CaseCodec
             _ = used.Add(mapping.Discriminator);
         }
 
-        foreach ((string? field, string? member) in chosen.Fields)
+        foreach (SchemaCaseField caseField in chosen.Fields)
         {
+            (string field, string member) = caseField;
+            NumberNames? names = caseField.Names;
             _ = used.Add(member);
             if (stored.TryGetValue(member, out JsonValue? value))
             {
-                fields.Add(new JsonMember(field, value));
+                fields.Add(new JsonMember(field, names is null ? value : names.NameOf(Number(value))));
+            }
+            else if (names?.NamesZero == true)
+            {
+                // The original leaves out the zero, and here it is an entry of a catalog.
+                fields.Add(new JsonMember(field, names.NameOf(0)));
             }
         }
         foreach (string member in mapping.StoredMembers)
@@ -178,8 +186,7 @@ internal static class CaseCodec
         }
 
         SchemaCase chosen = mapping.Cases.FirstOrDefault(schemaCase => schemaCase.Name == caseName.Value) ?? (mapping.Unknown.Name == caseName.Value ? mapping.Unknown : null)
-            ?? throw context.Fail(Codes.Case, message: $"{mapping.Name} has no case {caseName.Value}.", at: caseName, path: path.Member("$case"), caseName.Value,
-                constraint: string.Join(", ", values: mapping.Cases.Select(schemaCase => schemaCase.Name).Append(mapping.Unknown.Name)));
+            ?? throw context.Fail(Codes.Case, message: $"\"{caseName.Value}\" is not a case of {mapping.Name}.{NearestNames.Sentence(caseName.Value, names: [.. mapping.Cases.Select(static schemaCase => schemaCase.Name), mapping.Unknown.Name])}", at: caseName, path: path.Member("$case"));
         // The unknown case keeps only keys no case registers, so its export reads back the same.
         string keyField = mapping.Unknown.Fields.First(field => field.Member == mapping.Discriminator).Field;
         if (chosen.Key is null && objectValue[keyField] is JsonValue kind)
@@ -193,7 +200,7 @@ internal static class CaseCodec
         }
 
         JsonObject flat = new() { Span = objectValue.Span };
-        Dictionary<string, string> fieldMembers = chosen.Fields.ToDictionary(field => field.Field, elementSelector: field => field.Member, comparer: StringComparer.Ordinal);
+        Dictionary<string, SchemaCaseField> fields = chosen.Fields.ToDictionary(field => field.Field, comparer: StringComparer.Ordinal);
         Dictionary<string, long> numbers = [with(StringComparer.Ordinal)];
         foreach (JsonMember objectMember in objectValue.Members)
         {
@@ -202,15 +209,21 @@ internal static class CaseCodec
                 continue;
             }
 
-            if (fieldMembers.TryGetValue(objectMember.Name, out string? member))
+            if (fields.TryGetValue(objectMember.Name, out SchemaCaseField? caseField))
             {
-                flat.Members.Add(new JsonMember(member, objectMember.Value) { NameSpan = objectMember.NameSpan });
-                numbers[member] = NumberField(objectMember.Name, value: objectMember.Value);
+                JsonValue value = caseField.Names?.Read(objectMember.Value, context, path: path.Member(objectMember.Name), member: objectMember.Name) ?? objectMember.Value;
+                long number = NumberField(objectMember.Name, value);
+                if (number != 0 || caseField.Names?.NamesZero != true)
+                {
+                    flat.Members.Add(new JsonMember(caseField.Member, value) { NameSpan = objectMember.NameSpan });
+                }
+
+                numbers[caseField.Member] = number;
                 continue;
             }
             if (mapping.StoredMembers.Contains(objectMember.Name))
             {
-                throw context.Fail(Codes.UnknownMember, message: $"Case {chosen.Name} has no field \"{objectMember.Name}\".", at: objectMember.Value, path: path.Member(objectMember.Name), value: objectMember.Name);
+                throw context.Fail(Codes.UnknownMember, message: $"Case {chosen.Name} has no field \"{objectMember.Name}\".{NearestNames.Sentence(objectMember.Name, names: fields.Keys)}", at: objectMember.Value, path: path.Member(objectMember.Name), value: objectMember.Name);
             }
 
             flat.Members.Add(objectMember);

@@ -1,5 +1,6 @@
 using System.Buffers.Binary;
 using Aow.Formats.Json;
+using Aow.Formats.Mapping;
 using Aow.Formats.Tree;
 
 namespace Aow.Formats.Original;
@@ -67,7 +68,7 @@ internal sealed partial class EnumCodec(string typeName, int width, bool signed)
         {
             if (!type.TryNumber(text.Value, out number))
             {
-                throw context.Fail(Codes.Type, message: $"{name} is not a value of {TypeName}.", at: value, path, text.Value);
+                throw context.Fail(Codes.UnknownName, message: $"\"{text.Value}\" is not a value of {name}.{NearestNames.Sentence(text.Value, names: [.. type.ByValue.Values])}", at: value, path);
             }
         }
         else
@@ -183,7 +184,7 @@ internal sealed partial class SetCodec(string typeName, int width) : PropertyCod
             {
                 if (!type.TryNumber(text.Value, number: out ordinal))
                 {
-                    throw context.Fail(Codes.Type, message: $"{name} is not a value of {TypeName}.", at: item, path: at, text.Value);
+                    throw context.Fail(Codes.UnknownName, message: $"\"{text.Value}\" is not a value of {name}.{NearestNames.Sentence(text.Value, names: [.. type.ByValue.Values])}", at: item, path: at);
                 }
             }
             else

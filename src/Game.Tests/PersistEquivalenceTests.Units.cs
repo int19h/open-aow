@@ -32,16 +32,16 @@ public sealed partial class PersistEquivalenceTests
     [Fact]
     public void AUnitWithoutAResourceStoresMinusOneAndBothLoadsRefuseIt()
     {
-        using Unit unit = new(null!) { Holder = EngineFixture.Engine };
+        using Unit unit = new(null) { Holder = EngineFixture.Engine };
         SchemaClass classValue = s_schema.Get("Unit");
         byte[] image = Image(unit);
         ObjectNode tree = TreeWriter.Write(unit, Factory);
         EqualBytes(image, OriginalBackend.Write(tree, classValue, s_schema, engine: "game"), label: "Unit original");
         JsonObject document = DocumentBackend.Write(tree, classValue, s_schema, engine: "game");
-        Assert.Equal(-1, ((JsonInteger)document["UnitResourceIndex"]!).Value);
+        Assert.Null(document["Kind"]);
         EqualJson(PilotImage.Decode(image, className: "Unit"), document, label: "Unit write");
-        using Unit viaReadWrite = new(null!) { Holder = EngineFixture.Engine };
-        using Unit viaPersist = new(null!) { Holder = EngineFixture.Engine };
+        using Unit viaReadWrite = new(null) { Holder = EngineFixture.Engine };
+        using Unit viaPersist = new(null) { Holder = EngineFixture.Engine };
         KeyNotFoundException streamError = Assert.Throws<KeyNotFoundException>(() => Load(viaReadWrite, image));
         KeyNotFoundException treeError = Assert.Throws<KeyNotFoundException>(() => TreeReader.Read(OriginalBackend.Read(image, classValue, s_schema, engine: "game"), objectValue: viaPersist, Factory));
         Assert.Equal("unit resource missing (-1)", streamError.Message);

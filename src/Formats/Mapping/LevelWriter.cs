@@ -183,7 +183,8 @@ internal sealed class LevelWriter
         foreach (LegendEntry entry in entries)
         {
             JsonObject kind = new JsonObject().Add("$class", new JsonString(entry.Class.Name));
-            _ = legend.Add(entry.Code, entry.ResourceId == 0 ? kind : kind.Add(CellClass.Kind, new JsonInteger(entry.ResourceId)));
+            JsonValue? number = entry.Class.KindNames is { } names ? names.NameOf(entry.ResourceId) : entry.ResourceId == 0 ? null : new JsonInteger(entry.ResourceId);
+            _ = legend.Add(entry.Code, number is null ? kind : kind.Add(CellClass.Kind, number));
         }
 
         // The codes stand below each other, so the rows show the map.

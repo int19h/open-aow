@@ -61,6 +61,9 @@ public abstract class PropertyCodec
     internal virtual Tree.TreeValue ReadPairImage(DecodeContext context, (int Start, int End)? first, (int Start, int End)? second, ImageFrame frame)
         => throw new InvalidOperationException($"{GetType().Name} stores one entry.");
 
+    /// <summary>Whether the document value is a list of numbers whose order means nothing.</summary>
+    internal virtual bool IsSetOfNumbers => false;
+
     /// <summary>True when one member is several original entries, as a coordinate is.</summary>
     internal virtual bool GroupsEntries => false;
 

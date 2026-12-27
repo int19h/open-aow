@@ -1259,7 +1259,7 @@ public sealed partial class PersistEquivalenceTests
             Assert.All(loaded, owner =>
             {
                 Assert.Same(walking, Assert.Single(owner.OwnAbilities));
-                Assert.Equal("""{"AbilityBits":[0]}""", JsonWriter.ToMinimalText(DocumentBackend.Write(TreeWriter.Write(owner, Factory), classValue, s_schema, engine: "game")));
+                Assert.Equal("""{"Abilities":["Walking"]}""", JsonWriter.ToMinimalText(DocumentBackend.Write(TreeWriter.Write(owner, Factory), classValue, s_schema, engine: "game")));
             });
         }
         finally
@@ -1518,7 +1518,7 @@ public sealed partial class PersistEquivalenceTests
         SchemaClass classValue = s_schema.Get("CustomAbilityList");
         JsonObject document = new JsonObject()
             .Add("AbilityCount", new JsonInteger(1))
-            .Add("AbilityBits", new JsonArray().Add(new JsonInteger(AbilityId.Walking.Value)).Add(new JsonInteger(AbilityId.FireImmunity.Value)));
+            .Add("Abilities", new JsonArray().Add(new JsonString("Walking")).Add(new JsonString("FireImmunity")));
         using CustomAbilityList loaded = new(null) { Holder = EngineFixture.Engine };
         TreeReader.Read(DocumentBackend.Read(document, classValue, s_schema, engine: "game"), objectValue: loaded, Factory);
 

@@ -120,7 +120,7 @@ public sealed class ListShapeTests : FormatsTest
 
     [Fact]
     public void AnUnknownEnumNameIsRefused()
-        => Refused("PlayerDiplomaticRelations", property: "Relations", json: """["Friendly"]""", code: Codes.Type, path: "root.Relations[0]");
+        => Refused("PlayerDiplomaticRelations", property: "Relations", json: """["Friendly"]""", code: Codes.UnknownName, path: "root.Relations[0]");
 
     [Theory]
     [InlineData("StructureResource", "Defenders", -1, new long[] { 198, 201, 199, -1, -1, -1, -1, -1, 203, 200, 200, -1, -1, -1, -1, -1, -1, -1, -1 }, "[[198,201,199],[203,200,200],[]]", """{"count":19}""")]

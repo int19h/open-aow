@@ -136,13 +136,17 @@ public static class DocumentBackend
         JsonValue? defaultValue = classValue.DefaultOf(prop, site);
         if (value is null)
         {
-            if (defaultValue is not null && !prop.IsDynamic && prop.StoresDefault(site))
+            if (defaultValue is not null && prop.HoldsEntryZeroWhenAbsent)
+            {
+                _ = json.Add(name, prop.Names!.NameOf(0));
+            }
+            else if (defaultValue is not null && !prop.IsDynamic && prop.StoresDefault(site))
             {
                 residue.AddAbsent(prop.Name);
             }
             else if (prop.IsWritten && defaultValue is not null)
             {
-                _ = json.Add(name, defaultValue);
+                _ = json.Add(name, prop.Names is null ? defaultValue : prop.Names.Write(defaultValue, site));
             }
 
             return;
@@ -169,12 +173,6 @@ public static class DocumentBackend
             return;
         }
 
-        if (prop.Names is { } names)
-        {
-            written = names.Write(written, site);
-            defaultValue = names.Write(defaultValue!, site);
-        }
-
         JsonValue? original = prop.Codec.WriteResidue(value, site);
         bool isDefault = defaultValue is not null && JsonComparison.Same(written, defaultValue);
         if (isDefault && !prop.StoresDefault(site))
@@ -187,6 +185,10 @@ public static class DocumentBackend
         {
             original = isDefault ? null : written;
         }
+        else if (written is JsonInteger { Value: 0 } && prop.HoldsEntryZeroWhenAbsent)
+        {
+            original ??= written;
+        }
 
         if (original is not null)
         {
@@ -195,7 +197,7 @@ public static class DocumentBackend
 
         if (!prop.IsClassFact && (!isDefault || prop.IsWritten))
         {
-            _ = json.Add(name, written);
+            _ = json.Add(name, prop.Names is null ? written : prop.Names.Write(written, site));
         }
     }
 
@@ -330,7 +332,7 @@ public static class DocumentBackend
     private static void RejectStated(SchemaProperty prop, ComputedRule rule, JsonObject document, SchemaClass classValue, DocumentSite site)
     {
         string name = classValue.DocumentName(prop);
-        if (document[name] is { } stated && !rule.IsOwnValue(stated, document))
+        if (document[name] is { } stated && !rule.IsOwnValue(stated, document, classValue))
         {
             throw site.ForName(name).Fail(Codes.Computed, message: $"{name} of {classValue.Name} is not stated here. The value comes from {rule.Source}.", at: stated, value: JsonWriter.ToMinimalText(stated));
         }
@@ -349,7 +351,7 @@ public static class DocumentBackend
         }
 
         JsonValue? defaultValue = site.OwnerClass!.DefaultOf(prop, site);
-        value = prop.IsClassFact ? site.Original : value is not null && prop.Names is { } names ? names.Read(value, site) : value;
+        value = prop.IsClassFact ? site.Original : value is not null && prop.Names is { } names ? names.Read(value, site.Context, site.Path, member: site.OwnerClass.DocumentName(prop)) : value;
         if (defaultValue is not null && (value is null || JsonComparison.Same(value, defaultValue)))
         {
             // The residue says how the original stores a default. A value that is not the default
@@ -357,6 +359,10 @@ public static class DocumentBackend
             value = prop.StoresDefault(site)
                 ? value is null && residue.IsAbsent(prop.Name) ? null : defaultValue
                 : site.Original is null ? null : defaultValue;
+        }
+        else if (value is JsonInteger { Value: 0 } && prop.HoldsEntryZeroWhenAbsent && site.Original is null)
+        {
+            return null;
         }
 
         return value is null ? null
@@ -370,7 +376,7 @@ public static class DocumentBackend
 
     internal static SchemaClass RequireClass(DocumentSite site, string name, string? family, JsonValue? at)
     {
-        SchemaClass classValue = site.Schema.Find(name) ?? throw site.Fail(Codes.UnknownClass, message: $"Unknown class {name}.", at, value: name);
+        SchemaClass classValue = site.Schema.Find(name) ?? throw site.Fail(Codes.UnknownClass, message: $"Unknown class {name}.{NearestNames.Sentence(name, names: [.. site.Schema.Classes.Select(static known => known.Name)])}", at, value: name);
         return site.Schema.Version == 1 && (classValue.Id is not int id || site.Schema.Resolve(site.Engine, classId: id) != classValue)
             ? throw site.Fail(Codes.UnknownClass, message: $"Class {classValue.Name} is not in the {site.Engine} engine table.", at, value: classValue.Name)
             : family is not null && !classValue.InheritsFrom(family)

@@ -65,13 +65,13 @@ public sealed class SymbolicTests : FormatsTest
         FormatSchema schema = Sample;
         SchemaClass classValue = schema.Get("TSampleHolder");
         ConversionException unknown = Assert.Throws<ConversionException>(() => Pilot(classValue, schema, document: new JsonObject().Add("Rank", new JsonString("missing"))));
-        Assert.Equal(Codes.Type, unknown.Diagnostic.Code);
+        Assert.Equal(Codes.UnknownName, unknown.Diagnostic.Code);
         Assert.Equal("root.Rank", unknown.Diagnostic.Path);
-        Assert.Equal("missing", unknown.Diagnostic.Value);
+        Assert.Contains("\"missing\" is not a value of Rank. The names are \"", unknown.Diagnostic.Message, comparisonType: StringComparison.Ordinal);
         ConversionException wrong = Assert.Throws<ConversionException>(() => Pilot(classValue, schema, document: new JsonObject().Add("Rank", new JsonString("orLow"))));
-        Assert.Equal(Codes.Type, wrong.Diagnostic.Code);
+        Assert.Equal(Codes.UnknownName, wrong.Diagnostic.Code);
         Assert.Equal("root.Rank", wrong.Diagnostic.Path);
-        Assert.Equal("orLow", wrong.Diagnostic.Value);
+        Assert.Contains("\"orLow\"", wrong.Diagnostic.Message, comparisonType: StringComparison.Ordinal);
         ConversionException set = Assert.Throws<ConversionException>(() => Pilot(classValue, schema, document: new JsonObject().Add("Marks", new JsonArray().Add(new JsonString("orLow")))));
         Assert.Equal("root.Marks[0]", set.Diagnostic.Path);
     }
@@ -150,7 +150,7 @@ public sealed class SymbolicTests : FormatsTest
         SchemaClass classValue = schema.Get("TProductionItem");
         ObjectNode node = Production(kind: 1, parameter: 5, groupId: 3);
         JsonObject document = DocumentBackend.Write(node, classValue, schema, engine: "game");
-        AssertMembers(document, ("$case", "ProduceUnit"), ("Index", 5L), ("GroupId", 3L));
+        AssertMembers(document, ("$case", "ProduceUnit"), ("Unit", "Human.Charlatan"), ("GroupId", 3L));
         byte[] image = OriginalBackend.Write(node, classValue, schema, engine: "game");
         Assert.Equal(image, OriginalBackend.Write(OriginalBackend.Read(image, classValue, schema, engine: "game"), classValue: classValue, schema: schema, engine: "game"));
         Assert.Equal(image, OriginalBackend.Write(DocumentBackend.Read(document, classValue, schema, engine: "game"), classValue: classValue, schema: schema, engine: "game"));
@@ -162,14 +162,14 @@ public sealed class SymbolicTests : FormatsTest
             OriginalBackend.Write(DocumentBackend.Read(unknown, classValue, schema, engine: "game"), classValue, schema, engine: "game"));
 
         // A case field the case does not keep is refused with its path.
-        JsonObject wrong = new JsonObject().Add("$case", new JsonString("ResearchSpell")).Add("Index", new JsonInteger(4)).Add("GroupId", new JsonInteger(1));
+        JsonObject wrong = new JsonObject().Add("$case", new JsonString("ResearchSpell")).Add("Spell", new JsonString("IceStorm")).Add("GroupId", new JsonInteger(1));
         ConversionException error = Assert.Throws<ConversionException>(() => DocumentBackend.Read(wrong, classValue, schema, engine: "game"));
         Assert.Equal(Codes.UnknownMember, error.Diagnostic.Code);
         Assert.Equal("root.GroupId", error.Diagnostic.Path);
     }
 
     [Theory]
-    [InlineData("ProduceUnit", "Index")]
+    [InlineData("ProduceUnit", "GroupId")]
     [InlineData("Unknown", "Kind")]
     public void AMappedCaseFieldRefusesNonHexTextWithItsPathAndValue(string storedCase, string member)
     {

@@ -86,6 +86,7 @@ public static class Codes
     public const string Kind = "E_KIND";
     public const string Profile = "E_PROFILE";
     public const string UnknownMember = "E_UNKNOWN_MEMBER";
+    public const string UnknownName = "E_UNKNOWN_NAME";
     public const string ReservedMember = "E_RESERVED_MEMBER";
     public const string MissingMember = "E_MISSING_MEMBER";
     public const string Type = "E_TYPE";

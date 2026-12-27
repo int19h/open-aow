@@ -43,16 +43,16 @@ public static partial class Fixtures
         });
     }
 
-    private const string ProductionCases = "ProduceUnit{Index=3,GroupId=5} ResearchSpell{Index=2} Upgrade{} Fortify{} Migrate{Race=4} Unknown{Kind=99,Parameter=7,GroupId=1}";
+    private const string ProductionCases = "ProduceUnit{Unit=\"Human.Swordsman\",GroupId=5} ResearchSpell{Spell=\"BirdsView\"} Upgrade{} Fortify{} Migrate{Race=\"Elf\"} Unknown{Kind=99,Parameter=7,GroupId=1}";
     private const string DiplomacyCases = "DeclareWar{} OfferPeace{Gold=100,Mana=20} Unknown{Kind=\"0c\",Gold=5}";
 
     private static JsonObject[] ProductionItems
     => [
-        Item(kind: "ProduceUnit", fields: [("Index", new JsonInteger(3)), ("GroupId", new JsonInteger(5))]),
-        Item(kind: "ResearchSpell", fields: [("Index", new JsonInteger(2))]),
+        Item(kind: "ProduceUnit", fields: [("Unit", new JsonString("Human.Swordsman")), ("GroupId", new JsonInteger(5))]),
+        Item(kind: "ResearchSpell", fields: [("Spell", new JsonString("BirdsView"))]),
         Item(kind: "Upgrade", fields: []),
         Item(kind: "Fortify", fields: []),
-        Item(kind: "Migrate", fields: [("Race", new JsonInteger(4))]),
+        Item(kind: "Migrate", fields: [("Race", new JsonString("Elf"))]),
         Item(kind: "Unknown", fields: [("Kind", new JsonInteger(99)), ("Parameter", new JsonInteger(7)), ("GroupId", new JsonInteger(1))]),
     ];
 

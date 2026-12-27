@@ -236,19 +236,19 @@ public static partial class Fixtures
         {
             JsonObject document = MapDocument();
             JsonArray children = TwoAbilities(document);
-            long expected = AbilityNumber(children.Items[1]);
+            string expected = AbilityName(children.Items[1]);
             children.Items.RemoveAt(0);
             return OwnRoundTrip(document, (normalized, _) =>
             {
-                long[] slots = [.. AbilityList(normalized).Items.Select(AbilityNumber)];
-                return slots is [long slot] && slot == expected ? null : $"slots were renumbered: {string.Join(",", values: slots)}";
+                string[] slots = [.. AbilityList(normalized).Items.Select(AbilityName)];
+                return slots is [string slot] && slot == expected ? null : $"slots were renumbered: {string.Join(",", values: slots)}";
             });
         });
         yield return new("identity", Name: "duplicate child slot", () =>
         {
             JsonObject document = MapDocument();
             JsonArray children = TwoAbilities(document);
-            Set(Object(children.Items[1]), "Ability", new JsonInteger(AbilityNumber(children.Items[0])));
+            Set(Object(children.Items[1]), "Ability", new JsonString(AbilityName(children.Items[0])));
             return Expect(Codes.Slot, action: () => GameFiles.Export(Parse(GameFiles.Write(document))), inspect: Located);
         });
         yield return new("identity", Name: "incompatible class family", () =>

@@ -45,11 +45,11 @@ public sealed class SignedMappingTests
         ObjectNode unit = new(className: null, slot: null);
         unit.Add("UnitResourceIndex", new IntegerNode(2, signed: true, value: 40_000, mapping: IntegerMapping.TwosComplement));
         JsonObject document = DocumentBackend.Write(unit, classValue: Schema("Unit"), schema: FormatSchema.Current, engine: "game");
-        Assert.Equal(40_000, ((JsonInteger)document["UnitResourceIndex"]!).Value);
+        Assert.Equal("UnitKind[40000]", ((JsonString)document["Kind"]!).Value);
         Assert.Equal(40_000, Integer(DocumentBackend.Read(document, classValue: Schema("Unit"), schema: FormatSchema.Current, engine: "game"), name: "UnitResourceIndex"));
         ConversionException error = Assert.Throws<ConversionException>(() => OriginalBackend.Write(unit, classValue: Schema("Unit"), schema: FormatSchema.Current, engine: "game"));
         Assert.Equal(Codes.Unrepresentable, error.Diagnostic.Code);
-        Assert.Contains("UnitResourceIndex", error.Diagnostic.Path, comparisonType: StringComparison.Ordinal);
+        Assert.Contains("Kind", error.Diagnostic.Path, comparisonType: StringComparison.Ordinal);
 
         ObjectNode level = new(className: null, slot: null);
         level.Add("Width", new IntegerNode(1, signed: false, value: 300));

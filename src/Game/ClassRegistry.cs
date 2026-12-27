@@ -7,6 +7,7 @@ using Aow.Formats.Tree;
 using Aow.Game.AI;
 using Aow.Game.AI.Groups;
 using Aow.Game.Audio;
+using Aow.Game.Catalog;
 using Aow.Game.Combat;
 using Aow.Game.Combat.Actions;
 using Aow.Game.Commands;
@@ -1101,6 +1102,7 @@ internal static class ClassRegistry
         FormatMapping.Register("RaisedMountain", new StoredCountRule("Duration", field: "Duration", minimum: CountDomain.SignedDurationMinimum, maximum: CountDomain.SignedDurationMaximum, fallback: "RaisedMountain"));
         FormatMapping.Register("UnholyGround", new StoredCountRule("Duration", field: "Duration", minimum: CountDomain.SignedDurationMinimum, maximum: CountDomain.SignedDurationMaximum, fallback: "UnholyGround"));
         FormatMapping.Register("UnitEnchantmentAbilityData", new StoredCountRule("EnchantmentDuration", field: "EnchantmentDuration", minimum: CountDomain.SignedDurationMinimum, maximum: CountDomain.SignedDurationMaximum, fallback: "UnitEnchantmentAbilityData"));
+        CatalogMaps.RegisterNames();
         EnumCatalog.RegisterReflection(typeof(ClassRegistry).Assembly);
         RecordCatalog.RegisterReflection(typeof(ClassRegistry).Assembly);
         RecordCatalog.RegisterReflection(typeof(Rect).Assembly);

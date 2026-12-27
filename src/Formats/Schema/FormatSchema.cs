@@ -593,6 +593,9 @@ public sealed class SchemaClass
     /// <summary>The property that a member of the document names.</summary>
     internal SchemaProperty? PropertyByDocumentName(string name) => _byDocumentName.GetValueOrDefault(name);
 
+    /// <summary>The names of the members in the document.</summary>
+    internal IReadOnlyCollection<string> DocumentNames => _byDocumentName.Keys;
+
     /// <summary>The name of a member in the document. The children of a node take the name that the class gives its list.</summary>
     internal string DocumentName(SchemaProperty property) => property.DocumentName ?? (property.IsChildrenPhase ? ListName : property.Name);
 
@@ -661,7 +664,7 @@ public sealed class SchemaProperty
         IsClassFact = source["classFact"] is JsonBoolean { Value: true };
         Slots = SlotForm.Parse(source["slots"], path: $"{owner.Name}.{Name}");
         Computed = ComputedRule.Parse(source["computed"], path: $"{owner.Name}.{Name}");
-        Names = source["names"] is JsonArray names ? new NumberNames([.. names.Items.Cast<JsonString>().Select(static name => name.Value)]) : null;
+        Names = NumberNames.Parse(source["names"], path: $"{owner.Name}.{Name}", isSet: Codec.IsSetOfNumbers);
         Place = source["place"] is JsonBoolean { Value: true } && Codec is IntegerCodec packed
             ? new PackedPlace(packed, absent: source["none"] is JsonInteger none ? none.Value : PackedPlace.None)
             : Codec is CoordinateCodec coordinates ? new CoordinatePlace(coordinates, cornerIsDefault: Default is not null) : null;
@@ -735,10 +738,16 @@ public sealed class SchemaProperty
     internal bool IsStored { get; }
 
     /// <summary>Whether neither the document nor the original says anything about the member when it is at its default.</summary>
-    internal bool IsSilentAtDefault => Place is null && !IsWritten && !IsClassFact && (IsUnstored || Codec.LeavesDefaultOut);
+    internal bool IsSilentAtDefault => Place is null && !IsWritten && !IsStored && !IsClassFact && (IsUnstored || Codec.LeavesDefaultOut);
 
     /// <summary>Whether the original stores the member at its default. The other case is residue.</summary>
     internal bool StoresDefault(DocumentSite site) => IsStored || (!IsUnstored && Codec.StoresDefault(site));
+
+    /// <summary>
+    /// Whether an original without the member holds the entry 0 of a catalog. The original leaves
+    /// out the zero, and a document without the member says that there is no entry.
+    /// </summary>
+    internal bool HoldsEntryZeroWhenAbsent => IsStored && Codec.LeavesDefaultOut && Names?.NamesZero == true;
 
     /// <summary>
     /// Whether the game does something else when the original does not store the member, so an empty
@@ -782,8 +791,11 @@ public sealed class SchemaMapping
         StoredMembers = [.. Cases.Append(Unknown).SelectMany(schemaCase => schemaCase.Fields.Select(field => field.Member)).Append(Discriminator).Distinct()];
     }
 
-    private static (string Field, string Member)[] Fields(JsonObject caseObject)
-        => [.. ((JsonArray)caseObject["fields"]!).Items.Cast<JsonArray>().Select(pair => (((JsonString)pair.Items[0]).Value, ((JsonString)pair.Items[1]).Value))];
+    private static SchemaCaseField[] Fields(JsonObject caseObject)
+        => [.. ((JsonArray)caseObject["fields"]!).Items.Cast<JsonArray>().Select(static field => new SchemaCaseField(((JsonString)field.Items[0]).Value, Member: ((JsonString)field.Items[1]).Value)
+        {
+            Names = NumberNames.Parse(field.Items.Count > 2 ? field.Items[2] : null, path: ((JsonString)field.Items[0]).Value),
+        })];
 
     private static HashSet<string> Refused(JsonObject caseObject)
         => caseObject["refuse"] is JsonArray list
@@ -804,9 +816,19 @@ public sealed class SchemaMapping
 }
 
 /// <summary>One case: its key (null for the unknown case), its name, its fields and the unused stored members refused when nonzero.</summary>
-public sealed record SchemaCase(long? Key, string Name, IReadOnlyList<(string Field, string Member)> Fields, IReadOnlySet<string> Refused)
+public sealed record SchemaCase(long? Key, string Name, IReadOnlyList<SchemaCaseField> Fields, IReadOnlySet<string> Refused)
 {
     // The synthesized hash takes the identity hash of the record's EqualityContract type, and game code takes no identity hash (issue 417).
     public override int GetHashCode()
         => throw new NotSupportedException("SchemaCase does not support identity hashing on the game thread (issue 417).");
+}
+
+/// <summary>A field of a case and the stored member it holds. The document has the names of its numbers when the field declares them.</summary>
+public sealed record SchemaCaseField(string Field, string Member)
+{
+    internal NumberNames? Names { get; init; }
+
+    // The synthesized hash takes the identity hash of the record's EqualityContract type, and game code takes no identity hash (issue 417).
+    public override int GetHashCode()
+        => throw new NotSupportedException("SchemaCaseField does not support identity hashing on the game thread (issue 417).");
 }

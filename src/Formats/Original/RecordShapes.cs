@@ -202,11 +202,17 @@ internal sealed class BitArrayCodec(string countName) : PropertyCodec
 
     internal override bool AcceptsDocumentArray(int version) => version >= 3;
 
+    internal override bool IsSetOfNumbers => true;
+
     internal override JsonValue? DefaultDocument(DocumentSite site) => EmptyList;
 
     // The bits have the length that the count gives, and a length of zero is not stored.
     internal override bool StoresDefault(DocumentSite site)
-        => (site.Owner is not null ? DocumentCount(site, indices: site.Owner[site.Property!.Name]) : site.Parent?.Find(CountName) is IntegerNode count ? count.Value : 0) > 0;
+    {
+        return site.Owner is { } document
+            ? document[site.OwnerClass?.DocumentName(site.Property!) ?? site.Property!.Name] is JsonArray { Items.Count: > 0 } || DocumentCount(site, indices: null) > 0
+            : site.Parent?.Find(CountName) is IntegerNode { Value: > 0 };
+    }
 
     internal override bool StoresImage(TreeValue value) => value is not BitArrayNode node || ((node.Count + 7) >> 3) != 0;
 

@@ -23,8 +23,8 @@ public sealed class ComputedMemberTests
             "Surface": {"Things": [{"$class": "City", "At": [1, 1]}]},
             "Underground": {"Things": [
               {"$class": "ArmyHexSprite", "At": [0, 1], "Army": {"Player": 1, "Units": [
-                {"$class": "Troop", "UnitId": 7, "AbilityBits": [3, 12], "AbilityData": [
-                  {"$class": "UnitEnchantmentAbilityData", "Ability": 12, "Enchantment": {"$class": "UnitEnchantment"}}]}]}},
+                {"$class": "Troop", "UnitId": 7, "Abilities": ["Forestry", "HolyImmunity"], "AbilityData": [
+                  {"$class": "UnitEnchantmentAbilityData", "Ability": "HolyImmunity", "Enchantment": {"$class": "UnitEnchantment"}}]}]}},
               {"$class": "ArmyHexSprite", "At": [1, 1], "Army": {"Units": [{"$class": "Troop", "UnitId": 8}]}}]}}}
         }
         """;
@@ -184,9 +184,9 @@ public sealed class ComputedMemberTests
     [InlineData("""{"$class":"City",""", """{"$class":"City","HexX":1,""", "root.Map.Levels.Surface.Things[0].HexX")]
     [InlineData("\"Army\": {\"Player\": 1,", "\"Army\": {\"Location\": [0, 1], \"Player\": 1,", "root.Map.Levels.Underground.Things[0].Army.Location")]
     [InlineData("\"UnitId\": 8", "\"Player\": 0, \"UnitId\": 8", "root.Map.Levels.Underground.Things[1].Army.Units[0].Player")]
-    [InlineData("\"AbilityBits\": [3, 12]", "\"AbilityCount\": 13, \"AbilityBits\": [3, 12]", "root.Map.Levels.Underground.Things[0].Army.Units[0].AbilityCount")]
-    [InlineData("\"AbilityBits\": [3, 12]", "\"AbilityDataIds\": [12], \"AbilityBits\": [3, 12]", "root.Map.Levels.Underground.Things[0].Army.Units[0].AbilityDataIds")]
-    [InlineData("\"Ability\": 12,", "\"Ability\": 12, \"EnchantmentAbilityId\": 12,", "root.Map.Levels.Underground.Things[0].Army.Units[0].AbilityData[0].EnchantmentAbilityId")]
+    [InlineData("\"Abilities\": [\"Forestry\", \"HolyImmunity\"]", "\"AbilityCount\": 13, \"Abilities\": [\"Forestry\", \"HolyImmunity\"]", "root.Map.Levels.Underground.Things[0].Army.Units[0].AbilityCount")]
+    [InlineData("\"Abilities\": [\"Forestry\", \"HolyImmunity\"]", "\"AbilityDataIds\": [12], \"Abilities\": [\"Forestry\", \"HolyImmunity\"]", "root.Map.Levels.Underground.Things[0].Army.Units[0].AbilityDataIds")]
+    [InlineData("\"Ability\": \"HolyImmunity\",", "\"Ability\": \"HolyImmunity\", \"EnchantmentAbilityId\": 12,", "root.Map.Levels.Underground.Things[0].Army.Units[0].AbilityData[0].EnchantmentAbilityId")]
     [InlineData("\"HeroControl\":", "\"HeroControlCopy\": {}, \"HeroControl\":", "root.HeroControlCopy")]
     [InlineData("\"HeroControl\":", "\"StructureControl\": {\"CityCount\": 1}, \"HeroControl\":", "root.StructureControl.CityCount")]
     [InlineData("\"Height\": 2,", "\"Height\": 2, \"LevelCount\": 2,", "root.Map.LevelCount")]
@@ -211,10 +211,10 @@ public sealed class ComputedMemberTests
     // A longer list of abilities is residue. The bits past a shorter one are state, so the document
     // states its count.
     [Theory]
-    [InlineData("""{"AbilityBits":[0,3]}""", 4)]
-    [InlineData("""{"AbilityBits":[0,3],"$original":{"AbilityCount":170}}""", 170)]
+    [InlineData("""{"Abilities":["Walking","Forestry"]}""", 4)]
+    [InlineData("""{"Abilities":["Walking","Forestry"],"$original":{"AbilityCount":170}}""", 170)]
     [InlineData("""{"$original":{"AbilityCount":9}}""", 9)]
-    [InlineData("""{"AbilityCount":1,"AbilityBits":[0,7]}""", 1)]
+    [InlineData("""{"AbilityCount":1,"Abilities":["Walking","FireImmunity"]}""", 1)]
     public void TheCountOfAnAbilityListIsKept(string json, long count)
     {
         ObjectNode list = Read("CustomAbilityList", document: Parse(json));
@@ -227,8 +227,8 @@ public sealed class ComputedMemberTests
     }
 
     [Theory]
-    [InlineData("""{"AbilityCount":4,"AbilityBits":[0,3]}""")]
-    [InlineData("""{"AbilityCount":5,"AbilityBits":[0,3]}""")]
+    [InlineData("""{"AbilityCount":4,"Abilities":["Walking","Forestry"]}""")]
+    [InlineData("""{"AbilityCount":5,"Abilities":["Walking","Forestry"]}""")]
     [InlineData("""{"AbilityCount":2}""")]
     public void ACountThatTheBitsGiveIsRefused(string json)
         => Assert.Equal(Codes.Computed, Assert.Throws<ConversionException>(() => Read("CustomAbilityList", document: Parse(json))).Diagnostic.Code);
@@ -273,7 +273,7 @@ public sealed class ComputedMemberTests
 
     [Theory]
     [InlineData("\"Loot\":5", Codes.Type)]
-    [InlineData("\"Loot\":\"FourItems\"", Codes.Type)]
+    [InlineData("\"Loot\":\"FourItems\"", Codes.UnknownName)]
     [InlineData("\"ItemCount\":1", Codes.UnknownMember)]
     public void AnotherNumberOfItemsIsRefused(string member, string code)
         => Assert.Equal(code, Assert.Throws<ConversionException>(() => Read("Ruin", document: Parse($$"""{{{member}}}"""))).Diagnostic.Code);

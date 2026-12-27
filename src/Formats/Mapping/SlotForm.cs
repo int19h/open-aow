@@ -31,7 +31,7 @@ internal abstract class SlotForm
         string kind = Text("kind");
         return kind is "position" or "unread" ? Position
             : kind == "member" ? new MemberSlots(Text("member"))
-            : kind == "number" ? new NumberedSlots(Text("name"), first: Number("first"), count: facts["count"] is null ? null : Number("count"))
+            : kind == "number" ? new NumberedSlots(Text("name"), first: Number("first"), count: facts["count"] is null ? null : Number("count"), names: NumberNames.Parse(facts["names"], path))
             : kind == "name" ? new NamedSlots([.. ((JsonArray)facts["names"]!).Items.Cast<JsonString>().Select(static name => name.Value)], isDense: facts["dense"] is JsonBoolean { Value: true })
             : kind == "fixed" ? new FixedSlot(Number("slot"))
             : throw new InvalidOperationException($"{path} has the unknown slot kind {kind}.");
@@ -140,23 +140,26 @@ internal sealed class MemberSlots(string member) : SlotForm
         };
 }
 
-/// <summary>The slot is a number that the document names, such as the place in a bag. The class of the item has no such member.</summary>
-internal sealed class NumberedSlots(string name, int first, int? count) : SlotForm
+/// <summary>
+/// The slot is a number that the document states, such as the place in a bag, or the entry of a
+/// catalog, such as an ability. The class of the item has no such member.
+/// </summary>
+internal sealed class NumberedSlots(string name, int first, int? count, NumberNames? names) : SlotForm
 {
     internal override string? KeyName => name;
 
     internal override (JsonMember? Key, int? Original) Mark(ObjectNode? item, int slot, int position, DocumentSite site)
         => count is int limit && slot >= limit
             ? throw site.Fail(Codes.Range, message: $"Slot {slot.ToString(CultureInfo.InvariantCulture)} is outside the list.", constraint: Range(limit))
-            : (new JsonMember(name, new JsonInteger((long)slot + first)), null);
+            : (new JsonMember(name, names?.NameOf((long)slot + first) ?? new JsonInteger((long)slot + first)), null);
 
     private protected override int? Stated(JsonObject item, DocumentSite site)
     {
-        if (item[name] is not JsonInteger number)
+        JsonValue value = item[name] ?? throw site.Fail(Codes.MissingMember, message: $"An item of {site.Property?.Name ?? "the list"} needs {name}.", at: item);
+        value = names?.Read(value, site.Context, path: site.Path.Member(name), member: name) ?? value;
+        if (value is not JsonInteger number)
         {
-            throw item[name] is { } value
-                ? site.ForName(name).Mismatch($"{name} is an integer.", at: value)
-                : site.Fail(Codes.MissingMember, message: $"An item of {site.Property?.Name ?? "the list"} needs {name}.", at: item);
+            throw site.ForName(name).Mismatch($"{name} is an integer.", at: value);
         }
 
         long slot = number.Value - first;

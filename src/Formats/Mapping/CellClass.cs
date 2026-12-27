@@ -26,6 +26,7 @@ internal sealed class CellClass
     internal CellClass(string name, SchemaClass? classValue, IReadOnlyList<string> layers)
     {
         Name = name;
+        KindNames = classValue?.PropertyByName(Kind)?.Names;
         Marks = classValue?.MoveMarks;
         Layer = classValue?.Layer is { } layer ? ((List<string>)[.. layers]).IndexOf(layer) : NoLayer;
         if (Layer != NoLayer)
@@ -37,6 +38,9 @@ internal sealed class CellClass
     }
 
     internal string Name { get; }
+
+    /// <summary>The names of the kinds, or null when the document holds the numbers.</summary>
+    internal NumberNames? KindNames { get; }
 
     /// <summary>The layer of the objects of the class, counted from the bottom.</summary>
     internal int Layer { get; }

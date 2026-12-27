@@ -54,7 +54,7 @@ public sealed class DocumentFormTests
     // A raw integer, a child, a created child, a fixed array and a list. The original stores each of
     // them at its default.
     [Theory]
-    [InlineData("PassiveAIGroup", "IndependentRelation", """{"IndependentRelation":0NOTE}""")]
+    [InlineData("PassiveAIGroup", "IndependentRelation", """{"IndependentRelation":"Human"NOTE}""")]
     [InlineData("Hero", "HeroItems", """{"Worn":{}NOTE}""")]
     [InlineData("CombatUnit", "Troop", """{"Troop":nullNOTE}""")]
     [InlineData("ArmyView", "MoraleValues", """{"MoraleValues":[]NOTE}""")]
@@ -187,7 +187,7 @@ public sealed class DocumentFormTests
         Assert.Equal("""{"$original":{"$absent":["IndependentRelation"]}}""", Write("PassiveAIGroup", node: absent));
 
         // A person sets the member. The note about the original then no longer holds.
-        Assert.Equal("""{"IndependentRelation":3}""", Again("PassiveAIGroup", json: """{"IndependentRelation":3,"$original":{"$absent":["IndependentRelation"]}}"""));
+        Assert.Equal("""{"IndependentRelation":"Frostling"}""", Again("PassiveAIGroup", json: """{"IndependentRelation":"Frostling","$original":{"$absent":["IndependentRelation"]}}"""));
     }
 
     // A level gives its number to the places below it.

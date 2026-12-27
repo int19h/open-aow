@@ -177,7 +177,7 @@ public sealed class ResourceShapeTests : FormatsTest
     [InlineData("""[[{"Mode":"FrameTable"}]]""", Codes.MissingMember, "root.ImageSequenceList[0][0]")]
     [InlineData("""[[]]""", Codes.Type, "root.ImageSequenceList[0]")]
     [InlineData("""[[{"Layer":256}]]""", Codes.Range, "root.ImageSequenceList[0][0].Layer")]
-    [InlineData("""[[{"Mode":"Sideways"}]]""", Codes.Type, "root.ImageSequenceList[0][0].Mode")]
+    [InlineData("""[[{"Mode":"Sideways"}]]""", Codes.UnknownName, "root.ImageSequenceList[0][0].Mode")]
     [InlineData("""[[{"Speed":1,"Image":3}]]""", Codes.UnknownMember, "root.ImageSequenceList[0][0].Image")]
     [InlineData("""[[{"Mode":"RandomFrameTable","Frames":["a"]}]]""", Codes.Type, "root.ImageSequenceList[0][0].Frames[0]")]
     [InlineData("""[5]""", Codes.Type, "root.ImageSequenceList[0]")]
@@ -238,7 +238,7 @@ public sealed class ResourceShapeTests : FormatsTest
         ObjectNode resource = new(null, slot: null);
         resource.Add("Defenders", new DefaultListNode(4, defaultValue: -1, items: [198, 201, 199, -1, -1, -1, -1, -1, 203, 200]));
         JsonObject document = BothBackends("StructureResource", node: resource);
-        Assert.Equal("[[198,201,199],[203,200]]", Compact(document["Defenders"]!));
+        Assert.Equal("""[["Undead.Archer","Undead.Swordsman","Undead.DoomPriest"],["Undead.Reaper","Undead.Knight"]]""", Compact(document["Defenders"]!));
         Assert.Equal("""{"count":10}""", Compact(((JsonObject)document["$original"]!)["Defenders"]!));
         ObjectNode bytes = new(null, slot: null);
         bytes.Add("Defenders", new DefaultListNode(1, defaultValue: 0, items: []));
@@ -254,8 +254,8 @@ public sealed class ResourceShapeTests : FormatsTest
         holder.Abilities[0].SkillPointCost = 5;
         holder.Abilities[3].SkillPointCost = -1;
         JsonObject document = BothBackends(node: TreeWriter.Write(holder, s_factory), className: "AbilityControl");
-        Assert.Equal([(0, 5), (3, -1)], ((JsonArray)document["Abilities"]!).Items.Cast<JsonObject>()
-            .Select(static ability => (((JsonInteger)ability["Ability"]!).Value, ((JsonInteger)ability["SkillPointCost"]!).Value)));
+        Assert.Equal([("Walking", 5), ("Forestry", -1)], ((JsonArray)document["Abilities"]!).Items.Cast<JsonObject>()
+            .Select(static ability => (((JsonString)ability["Ability"]!).Value, ((JsonInteger)ability["SkillPointCost"]!).Value)));
 
         // A slot no object asks for stays unread, and an object whose slot is absent keeps its state.
         AbilitySlots loaded = new(slots: [3, 7]);
@@ -271,7 +271,7 @@ public sealed class ResourceShapeTests : FormatsTest
         list.Add(2, value: spell);
         spells.Add("RegisteredSpells", list);
         JsonObject written = (JsonObject)Assert.Single(((JsonArray)BothBackends("SpellControl", node: spells)["RegisteredSpells"]!).Items);
-        Assert.Equal((2, 30), (((JsonInteger)written["Spell"]!).Value, ((JsonInteger)written["BaseManaCost"]!).Value));
+        Assert.Equal(("BirdsView", 30), (((JsonString)written["Spell"]!).Value, ((JsonInteger)written["BaseManaCost"]!).Value));
     }
 
     [Fact]
@@ -282,12 +282,12 @@ public sealed class ResourceShapeTests : FormatsTest
         ConversionException missing = Assert.Throws<ConversionException>(() => PilotImage.Encode(Root("""[{"SkillPointCost":1}]"""), className: "AbilityControl"));
         Assert.Equal(Codes.MissingMember, missing.Diagnostic.Code);
         Assert.Equal("root.Abilities[0]", missing.Diagnostic.Path);
-        ConversionException twice = Assert.Throws<ConversionException>(() => PilotImage.Encode(Root("""[{"Ability":1},{"Ability":1}]"""), className: "AbilityControl"));
+        ConversionException twice = Assert.Throws<ConversionException>(() => PilotImage.Encode(Root("""[{"Ability":"Flying"},{"Ability":"Flying"}]"""), className: "AbilityControl"));
         Assert.Equal(Codes.Slot, twice.Diagnostic.Code);
-        ConversionException negative = Assert.Throws<ConversionException>(() => DocumentBackend.Read(Root("""[{"Ability":-1}]"""), classValue, s_schema, engine: "game"));
+        ConversionException negative = Assert.Throws<ConversionException>(() => DocumentBackend.Read(Root("""[{"Ability":"Ability[-1]"}]"""), classValue, s_schema, engine: "game"));
         Assert.Equal(Codes.Range, negative.Diagnostic.Code);
         Assert.Equal("root.Abilities[0].Ability", negative.Diagnostic.Path);
-        ConversionException classed = Assert.Throws<ConversionException>(() => DocumentBackend.Read(Root("""[{"Ability":0,"$class":"Ability"}]"""), classValue, s_schema, engine: "game"));
+        ConversionException classed = Assert.Throws<ConversionException>(() => DocumentBackend.Read(Root("""[{"Ability":"Walking","$class":"Ability"}]"""), classValue, s_schema, engine: "game"));
         Assert.Equal(Codes.ReservedMember, classed.Diagnostic.Code);
     }
 
