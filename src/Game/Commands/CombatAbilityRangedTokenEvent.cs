@@ -1068,18 +1068,7 @@ public class CombatAbilityRangedTokenEvent(CustomNode? owner) : TokenEvent(owner
                 });
             }
 
-            bool Held(CombatAction action)
-            {
-                for (int index = 0; index < held.Count; index++)
-                {
-                    if (ReferenceEquals(held[index], action))
-                    {
-                        return true;
-                    }
-                }
-
-                return false;
-            }
+            bool Held(CombatAction action) => held.Any(heldAction => ReferenceEquals(heldAction, action));
         }
     }
 

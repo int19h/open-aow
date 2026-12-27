@@ -1,5 +1,6 @@
 // Translated from HSEngine.pas.
 using Aow.Game.World.Movement;
+using Aow.Rtl;
 
 namespace Aow.Game.World.Map;
 
@@ -15,27 +16,12 @@ public sealed class MapCoordinateList : DefaultItemList<MapCoordinate>
 
     // HSEngine.pas:1698
     public int IndexOfXY(int x, int y)
-    {
-        int result = 0;
-        while (result < Count && (List[result].X != x || List[result].Y != y))
-        {
-            result += 1;
-        }
-
-        return result == Count ? -1 : result;
-    }
+        => this.FindIndex((x, y), match: static (sought, location) => location.X == sought.x && location.Y == sought.y);
 
     // HSEngine.pas:1709
     public int IndexOfMapCoordinate(int x, int y, int mapLevel)
-    {
-        int result = 0;
-        while (result < Count && (List[result].X != x || List[result].Y != y || List[result].MapLevel != mapLevel))
-        {
-            result += 1;
-        }
-
-        return result == Count ? -1 : result;
-    }
+        => this.FindIndex((x, y, mapLevel), match: static (sought, location) =>
+            location.X == sought.x && location.Y == sought.y && location.MapLevel == sought.mapLevel);
 
     // Delphi marked the reached locations in the flag byte of a working list. The marks are a
     // separate array beside it, so the locations keep their order and the result is the same.
@@ -84,14 +70,7 @@ public sealed class MapCoordinateList : DefaultItemList<MapCoordinate>
             {
                 reached[0] = true;
                 Connect(locations[0]);
-                result = true;
-                for (int i = 0, last = locations.Count - 1; i <= last; i++)
-                {
-                    if (!reached[i])
-                    {
-                        result = false;
-                    }
-                }
+                result = reached.All(static visited => visited);
             }
             else
             {

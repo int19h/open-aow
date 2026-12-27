@@ -1,5 +1,6 @@
 // Translated from NetworkE.pas.
 using Aow.Engine.Nodes;
+using Aow.Rtl;
 
 namespace Aow.Game.Net;
 
@@ -108,19 +109,9 @@ public class PlayerCommunicationControl : IDisposable
 
     // NetworkE.pas:537
     public int IndexOfSystemId(int systemId)
-    {
-        int result = GetCount();
-        while (result != 0)
-        {
-            result -= 1;
-            if (PlayerCommunicationSettingsList.Players[result].SystemId == systemId)
-            {
-                return result;
-            }
-        }
-
-        return -1;
-    }
+        => PlayerCommunicationSettingsList.FindLastIndex(
+            systemId,
+            match: static (sought, settings) => settings.SystemId == sought);
 
     public int Count => GetCount();
 

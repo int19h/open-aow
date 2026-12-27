@@ -46,30 +46,14 @@ public partial class EnterArenaEventLog(CustomNode? owner, EngineObject holder) 
     // Arena.pas:284
     public Verdict Train()
     {
-        List<int> unitIds = [];
-        for (int index = 0, last = UnitIds.Count - 1; index <= last; index++)
-        {
-            if (((1 << index) & Selection) != 0)
-            {
-                unitIds.Add(UnitIds[index]);
-            }
-        }
-
+        List<int> unitIds = [.. UnitIds.Where((_, index) => ((1 << index) & Selection) != 0)];
         return Arena.TrainUnits(GetEngine().StrategicMap.SeatedPlayer, units: unitIds);
     }
 
     // Arena.pas:294
     public Verdict CanTrain()
     {
-        List<int> unitIds = [];
-        for (int index = 0, last = UnitIds.Count - 1; index <= last; index++)
-        {
-            if (((1 << index) & Selection) != 0)
-            {
-                unitIds.Add(UnitIds[index]);
-            }
-        }
-
+        List<int> unitIds = [.. UnitIds.Where((_, index) => ((1 << index) & Selection) != 0)];
         return Arena.CanTrainUnits(GetEngine().StrategicMap.SeatedPlayer, unitIds: unitIds);
     }
 

@@ -182,17 +182,7 @@ public class MapObjectResource : EngineResource, IEngineAttachment, IEditorDropT
 
         if (image is null && ImageSequenceList is not null)
         {
-            index = 0;
-            ImageSequence? sequence = null;
-            while (index != ImageSequenceList.Count && sequence is null)
-            {
-                sequence = ImageSequenceList.GetImageSequence(index);
-                if (sequence is null)
-                {
-                    index += 1;
-                }
-            }
-
+            ImageSequence? sequence = ImageSequenceList.FirstOrDefault(static item => item is not null);
             BlitImageSequence(canvas, sequence, frame: 0, rectangle, mode, scaleX, scaleY, backgroundColor, color, selected: false, in drawRectangle);
         }
         else

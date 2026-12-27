@@ -93,22 +93,14 @@ public partial class Menu : GenericWindow
     //   submenus }
     public override void Dispose()
     {
-        int index = 0;
-        Menu listedMenu;
         if (_ownerMenu is not null)
         {
             try
             {
-                while (index < _ownerMenu.SubMenus.Count)
+                int found = _ownerMenu.SubMenus.FindIndex(this, match: static (menu, listed) => listed == menu);
+                if (found >= 0)
                 {
-                    listedMenu = _ownerMenu.SubMenus[index];
-                    if (listedMenu == this)
-                    {
-                        _ownerMenu.SubMenus.RemoveAt(index);
-                        index = _ownerMenu.SubMenus.Count;
-                    }
-
-                    index += 1;
+                    _ownerMenu.SubMenus.RemoveAt(found);
                 }
             }
             catch (Exception error)
@@ -117,21 +109,14 @@ public partial class Menu : GenericWindow
             }
         }
 
-        index = 0;
         if (_ownerMenuBar is not null)
         {
             try
             {
-                while (index < _ownerMenuBar.Menus.Count)
+                int found = _ownerMenuBar.Menus.FindIndex(this, match: static (menu, listed) => listed == menu);
+                if (found >= 0)
                 {
-                    listedMenu = _ownerMenuBar.Menus[index];
-                    if (listedMenu == this)
-                    {
-                        _ownerMenuBar.Menus.RemoveAt(index);
-                        index = _ownerMenuBar.Menus.Count;
-                    }
-
-                    index += 1;
+                    _ownerMenuBar.Menus.RemoveAt(found);
                 }
             }
             catch (Exception error)
@@ -776,40 +761,19 @@ public partial class Menu : GenericWindow
     {
         if (value != _ownerMenu)
         {
-            int index;
-            Menu listedMenu;
             if (_ownerMenu is not null)
             {
-                index = 0;
-                while (index < _ownerMenu.SubMenus.Count)
+                int found = _ownerMenu.SubMenus.FindIndex(this, match: static (menu, listed) => listed == menu);
+                if (found >= 0)
                 {
-                    listedMenu = _ownerMenu.SubMenus[index];
-                    if (listedMenu == this)
-                    {
-                        _ownerMenu.SubMenus.RemoveAt(index);
-                        index = _ownerMenu.SubMenus.Count;
-                    }
-
-                    index += 1;
+                    _ownerMenu.SubMenus.RemoveAt(found);
                 }
             }
 
             _ownerMenu = value;
             if (_ownerMenu != this && _ownerMenu is not null)
             {
-                index = 0;
-                int newIndex = -1;
-                while (index < _ownerMenu.SubMenus.Count)
-                {
-                    listedMenu = _ownerMenu.SubMenus[index];
-                    if (listedMenu.Priority > Priority)
-                    {
-                        newIndex = index;
-                        index = _ownerMenu.SubMenus.Count;
-                    }
-
-                    index += 1;
-                }
+                int newIndex = _ownerMenu.SubMenus.FindIndex(this, match: static (menu, listed) => listed.Priority > menu.Priority);
 
                 if (newIndex == -1)
                 {
@@ -829,40 +793,19 @@ public partial class Menu : GenericWindow
     {
         if (value != _ownerMenuBar)
         {
-            int index;
-            Menu listedMenu;
             if (_ownerMenuBar is not null)
             {
-                index = 0;
-                while (index < _ownerMenuBar.Menus.Count)
+                int found = _ownerMenuBar.Menus.FindIndex(this, match: static (menu, listed) => listed == menu);
+                if (found >= 0)
                 {
-                    listedMenu = _ownerMenuBar.Menus[index];
-                    if (listedMenu == this)
-                    {
-                        _ownerMenuBar.Menus.RemoveAt(index);
-                        index = _ownerMenuBar.Menus.Count;
-                    }
-
-                    index += 1;
+                    _ownerMenuBar.Menus.RemoveAt(found);
                 }
             }
 
             _ownerMenuBar = value;
             if (_ownerMenuBar is not null)
             {
-                index = 0;
-                int newIndex = -1;
-                while (index < _ownerMenuBar.Menus.Count)
-                {
-                    listedMenu = _ownerMenuBar.Menus[index];
-                    if (listedMenu.Priority > Priority)
-                    {
-                        newIndex = index;
-                        index = _ownerMenuBar.Menus.Count;
-                    }
-
-                    index += 1;
-                }
+                int newIndex = _ownerMenuBar.Menus.FindIndex(this, match: static (menu, listed) => listed.Priority > menu.Priority);
 
                 if (newIndex == -1)
                 {

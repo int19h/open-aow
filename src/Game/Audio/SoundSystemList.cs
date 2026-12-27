@@ -8,15 +8,7 @@ namespace Aow.Game.Audio;
 public sealed class SoundSystemList : DelphiList<SoundSystemClass>
 {
     // Sound.pas:1293
+    // Only classes are registered, so every slot below the count holds one.
     public SoundSystemClass? Find(string name)
-    {
-        int index = 0;
-        // Only classes are registered, so every slot below the count holds one.
-        while (index != Count && CompareText(name, List[index]!.Name) != 0)
-        {
-            index += 1;
-        }
-
-        return index != Count ? List[index] : null;
-    }
+        => this.FirstOrDefault(soundSystem => CompareText(name, b: soundSystem!.Name) == 0);
 }
