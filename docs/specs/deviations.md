@@ -3442,3 +3442,15 @@ The search is for a step in a window that needs a living player and fails when t
 | product tests | `GameContentStartTests.APartialZipLeavesThePresentCopy`, `AZipWithACutReleaseLeavesThePresentCopy`, `AMissingFileOfEachClassRefusesTheStartAndNamesItself` and `MobileImportTests.AnUnreadableReleaseFileIsRefused`. The iOS project is not in the solution, so the scroll is not in this run |
 | oracle, scenarios, frames | unaffected |
 | persistence | unaffected |
+
+## 325. A short window gives the press to the smaller control that moved onto a larger one (issue 735)
+
+**Original.** `CheckMouseDown` walks children from the last to the first. A panel claims every point inside its rectangle (`AoWPanel.pas`). On a short screen `SetSize` reduces the window height. A bottom-aligned control moves up. A top-aligned panel stays. The later control takes the press. At a desktop size the same pairs already overlap in the layout, and the press stays with the control drawn on top.
+
+**Port.** The first layout of a window remembers its height and the rectangle of each control. While the window is shorter than that height, mouse down, mouse up and mouse move pass over a control when a smaller control that takes a press contains the same point and the two rectangles did not overlap in the remembered layout. A control that takes a press here is a button, a check box, a scroll bar, a gauge, an edit, a list, a memo, a menu bar, a tab, a scanner or a label. A cover that is one of those yields only when it kept the remembered rectangle and the smaller control moved. A panel, an image or a frame yields at that point even when its own rectangle moved. Draw order stays the child order. Where the remembered rectangles already overlap, the walk stays the original walk. A control whose center is outside the screen is left where it is.
+
+| layer | handling |
+|---|---|
+| product tests | `PressHitTests.APressOnAVisibleControlReachesThatControl` |
+| oracle, scenarios, frames | unaffected. The desktop frames keep the child order |
+| persistence | unaffected |

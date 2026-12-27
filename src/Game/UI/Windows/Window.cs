@@ -23,6 +23,8 @@ public partial class Window : GenericWindow
     //   windows }
     public override void SetSize()
     {
+        // The height before the screen clamp. A later SetSize keeps the first one.
+        ShortScreenHits.RememberOrigin(this);
         switch (WindowStyle)
         {
             case Style.Normal:
@@ -352,10 +354,11 @@ public partial class Window : GenericWindow
 
             for (int i = Children.Count - 1; i >= 0; i--)
             {
-                UIComponent? child = Children[i];
+                UIComponent child = Children[i]!;
                 // No slot of the child list is empty.
-                child!.Handled = false;
-                if ((!Handled || child.Redraw) && child.Visible && child.CaptureInput)
+                child.Handled = false;
+                if ((!Handled || child.Redraw) && child.Visible && child.CaptureInput
+                    && !ShortScreenHits.YieldsToSmallerAction(parent: this, child: child, childIndex: i, x: X, y: Y))
                 {
                     child.CheckMouseDown(button, shift, X, Y);
                 }
@@ -491,10 +494,11 @@ public partial class Window : GenericWindow
             Dragging = 0;
             for (int i = Children.Count - 1; i >= 0; i--)
             {
-                UIComponent? child = Children[i];
+                UIComponent child = Children[i]!;
                 // No slot of the child list is empty.
-                child!.Handled = false;
-                if ((!Handled || child.Redraw) && child.Visible && child.CaptureInput)
+                child.Handled = false;
+                if ((!Handled || child.Redraw) && child.Visible && child.CaptureInput
+                    && !ShortScreenHits.YieldsToSmallerAction(parent: this, child: child, childIndex: i, x: x, y: y))
                 {
                     child.CheckMouseUp(button, shift, x, y);
                 }
@@ -705,10 +709,11 @@ public partial class Window : GenericWindow
             i = Children.Count - 1;
             for (; i >= 0; i -= 1)
             {
-                UIComponent? child = Children[i];
+                UIComponent child = Children[i]!;
                 // No slot of the child list is empty.
-                child!.Handled = false;
-                if ((!Handled || child.Redraw || child.ToolTipCount > 0) && child.Visible && child.CaptureInput)
+                child.Handled = false;
+                if ((!Handled || child.Redraw || child.ToolTipCount > 0) && child.Visible && child.CaptureInput
+                    && !ShortScreenHits.YieldsToSmallerAction(parent: this, child: child, childIndex: i, x: x, y: y))
                 {
                     child.CheckMouseMove(shift, x, y);
                 }

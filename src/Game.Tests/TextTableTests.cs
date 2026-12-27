@@ -127,6 +127,7 @@ public sealed partial class TextTableTests
         Add(shapes, reason: notice, type: "Aow.Game.Session.ITurnCycle", "StartDayNotice", "StartTurnNotice", "CompleteTurnStartNotice", "EndTurnNotice", "StartCombatTurnNotice");
         Add(shapes, reason: viewKey, type: "Aow.Game.Session.ProposalView", "None", "Notice", "Threat", "Offer", "Message");
         Add(shapes, reason: live, type: "Aow.Game.UI.Controls.UIComponent", "s_wheelLinks");
+        Add(shapes, reason: live, type: "Aow.Game.UI.Controls.ShortScreenHits", "s_designs");
         Add(shapes, reason: catalog, type: "Aow.Game.UI.Dialogs.InfoWindow", "StructurePanels", "StructureButtons");
         Add(shapes, reason: catalog, type: "Aow.Game.UI.Dialogs.MapEvents", "StructureScreens", "SpellCasterScreens", "EventRenderers");
         Add(shapes, reason: "The answer that allows an order and carries no text. It is not a table.", type: "Aow.Game.Verdict", "Allow");

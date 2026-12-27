@@ -334,7 +334,11 @@ public partial class UIComponent(Rtl.Component? owner) : Rtl.Component(owner)
                 {
                     if (!Sized)
                     {
+                        // The position before SetSize, and the size after it. A short window reads these
+                        // when a press falls on a control that the layout did not stack (issue 735).
+                        ShortScreenHits.RememberOrigin(this);
                         SetSize();
+                        ShortScreenHits.RememberSize(this);
                     }
                 }
                 catch (Exception error)
