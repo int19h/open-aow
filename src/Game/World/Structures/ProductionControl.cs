@@ -290,17 +290,8 @@ public partial class ProductionControl : EngineObject
 
     // Structur.PAS:282
     public virtual bool GetQueueLocked()
-    {
-        int index = Queue.Count;
-        bool result = index >= QueueSizeMax;
-        while (!result && index != 0)
-        {
-            index -= 1;
-            result = LockQueueProduction(Queue.GetItem(index));
-        }
-
-        return result;
-    }
+        => Queue.Count >= QueueSizeMax
+            || Queue.FindLastIndex(this, match: static (control, item) => control.LockQueueProduction(item)) >= 0;
 
     // Structur.PAS:837
     public virtual bool LoopableProduction(ProductionItem item) => item.Order.Loopable(this);
@@ -791,12 +782,9 @@ public partial class ProductionControl : EngineObject
         if (productions.Count != 0)
         {
             productions.SortDelphiDescending(key: candidate => candidate.Priority);
-            int result = 0;
             int minimum = Round(productions[0].Priority * 0.8);
-            while (result + 1 < productions.Count && productions[result + 1].Priority >= minimum)
-            {
-                result += 1;
-            }
+            int below = productions.FindIndex(minimum, match: static (floor, candidate) => candidate.Priority < floor);
+            int result = below < 0 ? productions.Count - 1 : below - 1;
 
             result = GetEngine().StrategicMap.Random(2) == 1 ? 0 : GetEngine().StrategicMap.Random(result + 1);
 

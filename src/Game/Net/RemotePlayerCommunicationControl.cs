@@ -21,27 +21,7 @@ public sealed class RemotePlayerCommunicationControl(EngineObject creator, Func<
     // NetworkE.pas:782
     // { The number of different system IDs among the players }
     public override int GetSystemCount()
-    {
-        int result = 0;
-        for (int index = 0, last = PlayerCommunicationSettingsList.Count - 1; index <= last; index++)
-        {
-            int systemId = PlayerCommunicationSettingsList.Players[index].SystemId;
-            bool isUnique = true;
-            int otherIndex = 0;
-            while (otherIndex != index && isUnique)
-            {
-                isUnique = systemId != PlayerCommunicationSettingsList.Players[otherIndex].SystemId;
-                otherIndex += 1;
-            }
-
-            if (isUnique)
-            {
-                result += 1;
-            }
-        }
-
-        return result;
-    }
+        => PlayerCommunicationSettingsList.Select(static settings => settings.SystemId).Distinct().Count();
 
     // NetworkE.pas:776
     public override string Name() => "Remote";

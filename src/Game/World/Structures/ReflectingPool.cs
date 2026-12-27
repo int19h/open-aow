@@ -250,17 +250,11 @@ public partial class ReflectingPool(CustomNode? owner) : PlayerStructure(owner)
     {
         StrategicMap strategicMap = GetEngine().StrategicMap;
         bool result = strategicMap.Players.GetPlayers(player).KnownStructures.Count != 0;
-        if (!result)
-        {
-            int playerNumber = strategicMap.Players.Count;
-            while (playerNumber > 1 && !result)
-            {
-                playerNumber -= 1;
-                result = strategicMap.Players.GetPlayers(playerNumber).KnownStructures.Count != 0 && strategicMap.Players.GetPlayers(playerNumber).DiplomaticRelations.GetDiplomaticRelation(player) == DiplomaticRelation.Alliance;
-            }
-        }
-
-        return result;
+        // The scan starts at the last player and stops before slot 0.
+        int otherPlayers = strategicMap.Players.Count - 1;
+        return result || (otherPlayers >= 1 && Enumerable.Range(1, count: otherPlayers).Reverse().Any(index =>
+            strategicMap.Players.GetPlayers(index).KnownStructures.Count != 0
+            && strategicMap.Players.GetPlayers(index).DiplomaticRelations.GetDiplomaticRelation(player) == DiplomaticRelation.Alliance));
     }
 
     // ReflectingPool.pas:233

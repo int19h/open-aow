@@ -1129,18 +1129,7 @@ public partial class RelationWindow(UIContext ui) : UIModule(ui)
     }
 
     private Button? ReplyButton()
-    {
-        Panel panel = ReceivedMessagePanel;
-        for (int i = 0; i < panel.Children.Count; i++)
-        {
-            if (panel.Children[i] is Button button && button.Name == "RMReplyBtn")
-            {
-                return button;
-            }
-        }
-
-        return null;
-    }
+        => ReceivedMessagePanel.Children.OfType<Button>().FirstOrDefault(static button => button.Name == "RMReplyBtn");
 
     internal static void ShowDiplomaticEvent(RelationWindow dialog, DiplomaticActionEventLog eventValue, ExecuteDoneEvent? done)
     {

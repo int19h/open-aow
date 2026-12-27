@@ -44,20 +44,12 @@ public sealed class TokenEventList : EngineObject
     }
 
     // NetworkE.pas:1012
-    public int IndexOfTokenCounter(int tokenCounter) => List.Events.FindLastIndex(tokenEvent => tokenEvent.TokenCounter == tokenCounter);
+    public int IndexOfTokenCounter(int tokenCounter)
+        => List.Events.FindLastIndex(tokenCounter, match: static (sought, tokenEvent) => tokenEvent.TokenCounter == sought);
 
     // NetworkE.pas:1024
     public int FindTokenEvent(int classId)
-    {
-        int result = 0;
-        int count = List.Events.Count;
-        while (result != count && List.Events[result].EngineClass.ClassId != classId)
-        {
-            result += 1;
-        }
-
-        return result == count ? -1 : result;
-    }
+        => List.Events.FindIndex(classId, match: static (sought, tokenEvent) => tokenEvent.EngineClass.ClassId == sought);
 
     // NetworkE.pas:1036
     public TokenEvent GetEvent(int index) => List.Events[index];

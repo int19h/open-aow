@@ -689,11 +689,7 @@ public sealed partial class UnitWindow(UIContext ui) : UIModule(ui)
                 slotIndex -= 1;
                 if (slotIndex < 0)
                 {
-                    slotIndex = 7;
-                    while (UI.General.SelectedUnits[slotIndex] == -1)
-                    {
-                        slotIndex -= 1;
-                    }
+                    slotIndex = UI.General.SelectedUnits.FindLastIndex(static unit => unit != -1);
                 }
 
                 Troop? troop = UI.General.UnitList.Units.GetUnit(UI.General.SelectedUnits[slotIndex]);

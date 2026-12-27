@@ -496,14 +496,8 @@ public class MoveArmyTokenEvent(CustomNode? owner) : MoveTokenEvent(owner)
             TargetPlayer = GetMapField(path[0].Location).GetPlayer();
             Target = new MapCoordinate(path[0].Location.X, path[0].Location.Y, path[0].Location.MapLevel);
             Selection = armyHexSprite.Army.ValidateSelection(selection);
-            for (int unitIndex = 0, last = armyHexSprite.Army.Units.Count - 1; unitIndex <= last; unitIndex++)
-            {
-                if (((1 << unitIndex) & selection) != 0)
-                {
-                    Troop? troop = armyHexSprite.Army.Units.GetUnit(unitIndex);
-                    _unitIds.Add(troop.UnitId);
-                }
-            }
+            _unitIds.AddRange(
+                armyHexSprite.Army.Units.Where((troop, index) => ((1 << index) & selection) != 0).Select(static troop => troop.UnitId));
 
             Destination = new MapCoordinate(ArmyHexSprite.Army.Destination.X, ArmyHexSprite.Army.Destination.Y, ArmyHexSprite.Army.Destination.MapLevel);
             return true;

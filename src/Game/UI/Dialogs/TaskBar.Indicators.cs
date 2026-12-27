@@ -7,15 +7,8 @@ public sealed partial class TaskBar
     // Original writes Alignment.RightOffset and FAligned
     public void UpdatePlayerIndicator()
     {
-        int count = 0;
         World.Map.StrategicMap strategicMap = UI.Engine.StrategicMap;
-        for (int i = 0; i < strategicMap.Players.GetCount(); i++)
-        {
-            if (strategicMap.Players.GetPlayers(i).Status == PlayerStatus.Playing)
-            {
-                count++;
-            }
-        }
+        int count = strategicMap.Players.Count(static player => player.Status == PlayerStatus.Playing);
 
         PlayerIndicatorFrame.WinWidth = (count * 5) + 4;
         PlayerIndicatorFrame.Aligned = false;

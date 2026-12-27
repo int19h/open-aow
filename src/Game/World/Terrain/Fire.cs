@@ -294,18 +294,7 @@ public class Fire(CustomNode? owner) : ImageLibraryTerrainMapObject(owner), IArm
 
     // Structur.PAS:3549
     public bool CanDoDamage(UnitUserList units)
-    {
-        bool result = false;
-        int i = units.GetCount();
-        while (!result && i != 0)
-        {
-            i -= 1;
-            Troop? troop = units.GetUnit(i);
-            result = !troop.GetImmunityTypes().Contains(DamageTypes.Fire);
-        }
-
-        return result;
-    }
+        => units.FindLastIndex(static troop => !troop.GetImmunityTypes().Contains(DamageTypes.Fire)) >= 0;
 
     // Structur.PAS:3584
     public void ArmyPlaced(ArmyHexSprite armyHexSprite)
