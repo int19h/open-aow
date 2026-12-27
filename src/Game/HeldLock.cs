@@ -17,8 +17,12 @@ public class HeldLock : IDisposable
         _release = release;
     }
 
+    /// <summary>Whether Dispose has run. <see cref="KeepRaised"/> alone leaves it false.</summary>
+    public bool IsDisposed { get; private set; }
+
     public void Dispose()
     {
+        IsDisposed = true;
         Action? release = _release;
         if (release is null)
         {

@@ -56,9 +56,12 @@ public sealed partial class CombatPredictorUnit : IDisposable
     public int HitPoints { get; set; }
     public CombatPredictorUnitStatuses Status { get; private set; }
 
+    public bool IsDisposed { get; private set; }
+
     // CombatPredictor.pas:4
     public void Dispose()
     {
+        IsDisposed = true;
         Targets = null;
         WallTargets = null;
 

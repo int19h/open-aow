@@ -14,8 +14,6 @@ public class GlobalEnchantment(CustomNode? owner) : EngineObject(owner)
 {
     public int EnchantmentId { get; set; }
 
-    public bool IsDisposed { get; private set; }
-
     public GlobalEnchantmentStatuses EnchantmentStatus { get; private set; }
     public GlobalEnchantmentModes EnchantmentMode { get; protected init; } = GlobalEnchantmentModes.TrueGlobal | GlobalEnchantmentModes.Owned;
 
@@ -45,7 +43,8 @@ public class GlobalEnchantment(CustomNode? owner) : EngineObject(owner)
             return;
         }
 
-        IsDisposed = true;
+        // A second call returns, also when this one throws.
+        MarkDisposed();
         base.Dispose();
     }
 

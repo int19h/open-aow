@@ -75666,26 +75666,6 @@
         "DestroyFrames": []
       },
       {
-        "Call": "throw",
-        "Argument": "System.IO.FileNotFoundException: Missing IL Resource: Flags.ILB",
-        "DestroyFrames": []
-      },
-      {
-        "Call": "throw",
-        "Argument": "System.IO.FileNotFoundException: Missing IL Resource: GENERAL.ILB",
-        "DestroyFrames": []
-      },
-      {
-        "Call": "throw",
-        "Argument": "System.IO.FileNotFoundException: Missing IL Resource: CURSORS.ILB",
-        "DestroyFrames": []
-      },
-      {
-        "Call": "throw",
-        "Argument": "System.IO.FileNotFoundException: Missing IL Resource: COMBAT.ILB",
-        "DestroyFrames": []
-      },
-      {
         "Call": "FileExists",
         "Argument": "$root/EmailIn/egames.pfs",
         "DestroyFrames": []
@@ -76963,26 +76943,6 @@
       {
         "Call": "ExpandPath",
         "Argument": "$root/SFX/",
-        "DestroyFrames": []
-      },
-      {
-        "Call": "throw",
-        "Argument": "System.IO.FileNotFoundException: Missing IL Resource: Flags.ILB",
-        "DestroyFrames": []
-      },
-      {
-        "Call": "throw",
-        "Argument": "System.IO.FileNotFoundException: Missing IL Resource: GENERAL.ILB",
-        "DestroyFrames": []
-      },
-      {
-        "Call": "throw",
-        "Argument": "System.IO.FileNotFoundException: Missing IL Resource: CURSORS.ILB",
-        "DestroyFrames": []
-      },
-      {
-        "Call": "throw",
-        "Argument": "System.IO.FileNotFoundException: Missing IL Resource: COMBAT.ILB",
         "DestroyFrames": []
       },
       {

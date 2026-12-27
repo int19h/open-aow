@@ -6,9 +6,12 @@ namespace Aow.Game.Audio;
 // every Sample (ProcessSound updates them)
 public sealed class SampleList : DelphiList<Sample>
 {
+    public bool IsDisposed { get; private set; }
+
     // Sound.pas:710
     public override void Dispose()
     {
+        IsDisposed = true;
         Clear();
         base.Dispose();
     }

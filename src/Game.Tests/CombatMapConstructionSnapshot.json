@@ -463,6 +463,7 @@
       "CombatMap.UnitChanged": null,
       "CombatMap.UnitPositions": {
         "$type": "Aow.Game.Combat.UnitPositionControl",
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": null,
         "UnitPositionControl.Positions": {
           "$type": "Aow.Game.World.Map.DefaultItemList\u00601[[Aow.Game.Combat.UnitPosition, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
@@ -495,6 +496,7 @@
         },
         "CombatUnitSelectionControl.RangedPathHexSprite": {
           "$type": "Aow.Game.Draw.RangedPathHexSprite",
+          "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
           "FixedVisibleHexSprite._status": 0,
           "RangedPathHexSprite.Range": 0,
@@ -505,6 +507,7 @@
           "RangedPathHexSprite._targetImages": {
             "$type": "Aow.Game.Draw.Images.ImageLibrary",
             "Component.ComponentState": 0,
+            "Component.IsDisposed": false,
             "Component.Name": "",
             "Component.Owner": null,
             "Component.Tag": 0,
@@ -531,6 +534,7 @@
         "CombatUnitSelectionControl._combatMoveSettings": {
           "$type": "Aow.Game.Combat.CombatMoveControlSettings",
           "CombatMoveControlSettings.MoveFlags": 0,
+          "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
           "MoveControlSettings.ArmyHexSprite": null,
           "MoveControlSettings.Destination": {
@@ -549,7 +553,6 @@
             0,
             0
           ],
-          "MoveControlSettings.IsDisposed": false,
           "MoveControlSettings.Mode": 0,
           "MoveControlSettings.MovePointTable": [
             [
@@ -886,6 +889,7 @@
           "MoveControlSettings.SubMoveIndex": 0,
           "MoveControlSettings.SubMoves": {
             "$type": "Aow.Game.World.Movement.SubMoveList",
+            "EngineObject.IsDisposed": false,
             "EngineObject._owner": null,
             "OwningNode._children": {
               "$type": "Aow.Engine.Nodes.EngineObjectList",
@@ -896,6 +900,7 @@
           "MoveControlSettings.TransporterArmy": null,
           "MoveControlSettings.Units": {
             "$type": "Aow.Game.Units.UnitUserList",
+            "EngineObject.IsDisposed": false,
             "EngineObject._owner": null,
             "ObservableNode.CollectionChanged": null,
             "ObservableNode.UpdateCount": 0,
@@ -923,6 +928,7 @@
         "MoveSelector.MoveControlSettings": "$ref:$.CombatMap.UnitSelection.CombatUnitSelectionControl._combatMoveSettings",
         "MoveSelector.MoveSettingsList": {
           "$type": "Aow.Game.World.Movement.MoveSettingsList",
+          "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
           "OwningNode._children": {
             "$type": "Aow.Engine.Nodes.EngineObjectList",
@@ -935,6 +941,7 @@
       "CombatMap.Walls": [],
       "CombatMap._playerChanged": null,
       "CombatMap.SeatedPlayerChanged": null,
+      "EngineObject.IsDisposed": false,
       "EngineObject._owner": null,
       "GameMap.CurrentPlayer": 0,
       "GameMap.DestroyEventsStore": {
@@ -945,6 +952,7 @@
       "GameMap.DynamicFixedVisibleHexSprite": {
         "$type": "Aow.Game.World.Map.VisibilityList",
         "ControlStyleInverseSortedNode._controlStyle": 2,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "SortedNode.Capacity": 0,
         "SortedNode.Items": [],
@@ -955,6 +963,7 @@
       "GameMap.DynamicVisibleHexSprite": {
         "$type": "Aow.Game.World.Map.VisibilityList",
         "ControlStyleInverseSortedNode._controlStyle": 2,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "SortedNode.Capacity": 0,
         "SortedNode.Items": "$ref:$.GameMap.DynamicFixedVisibleHexSprite.SortedNode.Items",
@@ -1018,6 +1027,7 @@
       "GameMap.Selection": {
         "$type": "Aow.Game.World.Map.HexSpriteSelection",
         "ControlStyleNode._controlStyle": 2,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "HexSpriteSelection.EventHexSprite": null,
         "HexSpriteSelection.LocationHexSprite": [],
@@ -1037,6 +1047,7 @@
       "GameMap.StaticFixedVisibleHexSprite": {
         "$type": "Aow.Game.World.Map.VisibilityList",
         "ControlStyleInverseSortedNode._controlStyle": 2,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "SortedNode.Capacity": 0,
         "SortedNode.Items": "$ref:$.GameMap.DynamicFixedVisibleHexSprite.SortedNode.Items",
@@ -1047,6 +1058,7 @@
       "GameMap.StaticVisibleHexSprite": {
         "$type": "Aow.Game.World.Map.VisibilityList",
         "ControlStyleInverseSortedNode._controlStyle": 2,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "SortedNode.Capacity": 0,
         "SortedNode.Items": "$ref:$.GameMap.DynamicFixedVisibleHexSprite.SortedNode.Items",
@@ -1072,6 +1084,7 @@
           "Aow.Game.World.Map.GameMap.ShowBackHexSelector"
         ],
         "CustomFixedVisibleHexSprite._showPriority": 0,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": null,
         "FixedVisibleHexSprite._status": 0
       },
@@ -1081,6 +1094,7 @@
           "Aow.Game.World.Map.GameMap.ShowFrontHexSelector"
         ],
         "CustomFixedVisibleHexSprite._showPriority": 0,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": null,
         "FixedVisibleHexSprite._status": 0
       },
@@ -1574,6 +1588,7 @@
       "CombatMap.UnitChanged": null,
       "CombatMap.UnitPositions": {
         "$type": "Aow.Game.Combat.UnitPositionControl",
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": null,
         "UnitPositionControl.Positions": {
           "$type": "Aow.Game.World.Map.DefaultItemList\u00601[[Aow.Game.Combat.UnitPosition, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
@@ -1606,6 +1621,7 @@
         },
         "CombatUnitSelectionControl.RangedPathHexSprite": {
           "$type": "Aow.Game.Draw.RangedPathHexSprite",
+          "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
           "FixedVisibleHexSprite._status": 0,
           "RangedPathHexSprite.Range": 0,
@@ -1616,6 +1632,7 @@
           "RangedPathHexSprite._targetImages": {
             "$type": "Aow.Game.Draw.Images.ImageLibrary",
             "Component.ComponentState": 0,
+            "Component.IsDisposed": false,
             "Component.Name": "",
             "Component.Owner": null,
             "Component.Tag": 0,
@@ -1642,6 +1659,7 @@
         "CombatUnitSelectionControl._combatMoveSettings": {
           "$type": "Aow.Game.Combat.CombatMoveControlSettings",
           "CombatMoveControlSettings.MoveFlags": 0,
+          "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
           "MoveControlSettings.ArmyHexSprite": null,
           "MoveControlSettings.Destination": {
@@ -1660,7 +1678,6 @@
             0,
             0
           ],
-          "MoveControlSettings.IsDisposed": false,
           "MoveControlSettings.Mode": 0,
           "MoveControlSettings.MovePointTable": [
             [
@@ -1997,6 +2014,7 @@
           "MoveControlSettings.SubMoveIndex": 0,
           "MoveControlSettings.SubMoves": {
             "$type": "Aow.Game.World.Movement.SubMoveList",
+            "EngineObject.IsDisposed": false,
             "EngineObject._owner": null,
             "OwningNode._children": {
               "$type": "Aow.Engine.Nodes.EngineObjectList",
@@ -2007,6 +2025,7 @@
           "MoveControlSettings.TransporterArmy": null,
           "MoveControlSettings.Units": {
             "$type": "Aow.Game.Units.UnitUserList",
+            "EngineObject.IsDisposed": false,
             "EngineObject._owner": null,
             "ObservableNode.CollectionChanged": null,
             "ObservableNode.UpdateCount": 0,
@@ -2034,6 +2053,7 @@
         "MoveSelector.MoveControlSettings": "$ref:$.CombatMap.UnitSelection.CombatUnitSelectionControl._combatMoveSettings",
         "MoveSelector.MoveSettingsList": {
           "$type": "Aow.Game.World.Movement.MoveSettingsList",
+          "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
           "OwningNode._children": {
             "$type": "Aow.Engine.Nodes.EngineObjectList",
@@ -2046,6 +2066,7 @@
       "CombatMap.Walls": [],
       "CombatMap._playerChanged": null,
       "CombatMap.SeatedPlayerChanged": null,
+      "EngineObject.IsDisposed": false,
       "EngineObject._owner": null,
       "GameMap.CurrentPlayer": 0,
       "GameMap.DestroyEventsStore": {
@@ -2056,6 +2077,7 @@
       "GameMap.DynamicFixedVisibleHexSprite": {
         "$type": "Aow.Game.World.Map.VisibilityList",
         "ControlStyleInverseSortedNode._controlStyle": 2,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "SortedNode.Capacity": 0,
         "SortedNode.Items": [],
@@ -2066,6 +2088,7 @@
       "GameMap.DynamicVisibleHexSprite": {
         "$type": "Aow.Game.World.Map.VisibilityList",
         "ControlStyleInverseSortedNode._controlStyle": 2,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "SortedNode.Capacity": 0,
         "SortedNode.Items": "$ref:$.GameMap.DynamicFixedVisibleHexSprite.SortedNode.Items",
@@ -2129,6 +2152,7 @@
       "GameMap.Selection": {
         "$type": "Aow.Game.World.Map.HexSpriteSelection",
         "ControlStyleNode._controlStyle": 2,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "HexSpriteSelection.EventHexSprite": null,
         "HexSpriteSelection.LocationHexSprite": [],
@@ -2148,6 +2172,7 @@
       "GameMap.StaticFixedVisibleHexSprite": {
         "$type": "Aow.Game.World.Map.VisibilityList",
         "ControlStyleInverseSortedNode._controlStyle": 2,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "SortedNode.Capacity": 0,
         "SortedNode.Items": "$ref:$.GameMap.DynamicFixedVisibleHexSprite.SortedNode.Items",
@@ -2158,6 +2183,7 @@
       "GameMap.StaticVisibleHexSprite": {
         "$type": "Aow.Game.World.Map.VisibilityList",
         "ControlStyleInverseSortedNode._controlStyle": 2,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "SortedNode.Capacity": 0,
         "SortedNode.Items": "$ref:$.GameMap.DynamicFixedVisibleHexSprite.SortedNode.Items",
@@ -2183,6 +2209,7 @@
           "Aow.Game.World.Map.GameMap.ShowBackHexSelector"
         ],
         "CustomFixedVisibleHexSprite._showPriority": 0,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": null,
         "FixedVisibleHexSprite._status": 0
       },
@@ -2192,6 +2219,7 @@
           "Aow.Game.World.Map.GameMap.ShowFrontHexSelector"
         ],
         "CustomFixedVisibleHexSprite._showPriority": 0,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": null,
         "FixedVisibleHexSprite._status": 0
       },
@@ -2685,6 +2713,7 @@
       "CombatMap.UnitChanged": null,
       "CombatMap.UnitPositions": {
         "$type": "Aow.Game.Combat.UnitPositionControl",
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": null,
         "UnitPositionControl.Positions": {
           "$type": "Aow.Game.World.Map.DefaultItemList\u00601[[Aow.Game.Combat.UnitPosition, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
@@ -2717,6 +2746,7 @@
         },
         "CombatUnitSelectionControl.RangedPathHexSprite": {
           "$type": "Aow.Game.Draw.RangedPathHexSprite",
+          "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
           "FixedVisibleHexSprite._status": 0,
           "RangedPathHexSprite.Range": 0,
@@ -2727,6 +2757,7 @@
           "RangedPathHexSprite._targetImages": {
             "$type": "Aow.Game.Draw.Images.ImageLibrary",
             "Component.ComponentState": 0,
+            "Component.IsDisposed": false,
             "Component.Name": "",
             "Component.Owner": null,
             "Component.Tag": 0,
@@ -2753,6 +2784,7 @@
         "CombatUnitSelectionControl._combatMoveSettings": {
           "$type": "Aow.Game.Combat.CombatMoveControlSettings",
           "CombatMoveControlSettings.MoveFlags": 0,
+          "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
           "MoveControlSettings.ArmyHexSprite": null,
           "MoveControlSettings.Destination": {
@@ -2771,7 +2803,6 @@
             0,
             0
           ],
-          "MoveControlSettings.IsDisposed": false,
           "MoveControlSettings.Mode": 0,
           "MoveControlSettings.MovePointTable": [
             [
@@ -3108,6 +3139,7 @@
           "MoveControlSettings.SubMoveIndex": 0,
           "MoveControlSettings.SubMoves": {
             "$type": "Aow.Game.World.Movement.SubMoveList",
+            "EngineObject.IsDisposed": false,
             "EngineObject._owner": null,
             "OwningNode._children": {
               "$type": "Aow.Engine.Nodes.EngineObjectList",
@@ -3118,6 +3150,7 @@
           "MoveControlSettings.TransporterArmy": null,
           "MoveControlSettings.Units": {
             "$type": "Aow.Game.Units.UnitUserList",
+            "EngineObject.IsDisposed": false,
             "EngineObject._owner": null,
             "ObservableNode.CollectionChanged": null,
             "ObservableNode.UpdateCount": 0,
@@ -3145,6 +3178,7 @@
         "MoveSelector.MoveControlSettings": "$ref:$.CombatMap.UnitSelection.CombatUnitSelectionControl._combatMoveSettings",
         "MoveSelector.MoveSettingsList": {
           "$type": "Aow.Game.World.Movement.MoveSettingsList",
+          "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
           "OwningNode._children": {
             "$type": "Aow.Engine.Nodes.EngineObjectList",
@@ -3157,6 +3191,7 @@
       "CombatMap.Walls": [],
       "CombatMap._playerChanged": null,
       "CombatMap.SeatedPlayerChanged": null,
+      "EngineObject.IsDisposed": false,
       "EngineObject._owner": null,
       "GameMap.CurrentPlayer": 0,
       "GameMap.DestroyEventsStore": {
@@ -3167,6 +3202,7 @@
       "GameMap.DynamicFixedVisibleHexSprite": {
         "$type": "Aow.Game.World.Map.VisibilityList",
         "ControlStyleInverseSortedNode._controlStyle": 2,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "SortedNode.Capacity": 0,
         "SortedNode.Items": [],
@@ -3177,6 +3213,7 @@
       "GameMap.DynamicVisibleHexSprite": {
         "$type": "Aow.Game.World.Map.VisibilityList",
         "ControlStyleInverseSortedNode._controlStyle": 2,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "SortedNode.Capacity": 0,
         "SortedNode.Items": "$ref:$.GameMap.DynamicFixedVisibleHexSprite.SortedNode.Items",
@@ -3240,6 +3277,7 @@
       "GameMap.Selection": {
         "$type": "Aow.Game.World.Map.HexSpriteSelection",
         "ControlStyleNode._controlStyle": 2,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "HexSpriteSelection.EventHexSprite": null,
         "HexSpriteSelection.LocationHexSprite": [],
@@ -3259,6 +3297,7 @@
       "GameMap.StaticFixedVisibleHexSprite": {
         "$type": "Aow.Game.World.Map.VisibilityList",
         "ControlStyleInverseSortedNode._controlStyle": 2,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "SortedNode.Capacity": 0,
         "SortedNode.Items": "$ref:$.GameMap.DynamicFixedVisibleHexSprite.SortedNode.Items",
@@ -3269,6 +3308,7 @@
       "GameMap.StaticVisibleHexSprite": {
         "$type": "Aow.Game.World.Map.VisibilityList",
         "ControlStyleInverseSortedNode._controlStyle": 2,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "SortedNode.Capacity": 0,
         "SortedNode.Items": "$ref:$.GameMap.DynamicFixedVisibleHexSprite.SortedNode.Items",
@@ -3294,6 +3334,7 @@
           "Aow.Game.World.Map.GameMap.ShowBackHexSelector"
         ],
         "CustomFixedVisibleHexSprite._showPriority": 0,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": null,
         "FixedVisibleHexSprite._status": 0
       },
@@ -3303,6 +3344,7 @@
           "Aow.Game.World.Map.GameMap.ShowFrontHexSelector"
         ],
         "CustomFixedVisibleHexSprite._showPriority": 0,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": null,
         "FixedVisibleHexSprite._status": 0
       },
@@ -3796,6 +3838,7 @@
       "CombatMap.UnitChanged": null,
       "CombatMap.UnitPositions": {
         "$type": "Aow.Game.Combat.UnitPositionControl",
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": null,
         "UnitPositionControl.Positions": {
           "$type": "Aow.Game.World.Map.DefaultItemList\u00601[[Aow.Game.Combat.UnitPosition, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
@@ -3828,6 +3871,7 @@
         },
         "CombatUnitSelectionControl.RangedPathHexSprite": {
           "$type": "Aow.Game.Draw.RangedPathHexSprite",
+          "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
           "FixedVisibleHexSprite._status": 0,
           "RangedPathHexSprite.Range": 0,
@@ -3838,6 +3882,7 @@
           "RangedPathHexSprite._targetImages": {
             "$type": "Aow.Game.Draw.Images.ImageLibrary",
             "Component.ComponentState": 0,
+            "Component.IsDisposed": false,
             "Component.Name": "",
             "Component.Owner": null,
             "Component.Tag": 0,
@@ -3864,6 +3909,7 @@
         "CombatUnitSelectionControl._combatMoveSettings": {
           "$type": "Aow.Game.Combat.CombatMoveControlSettings",
           "CombatMoveControlSettings.MoveFlags": 0,
+          "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
           "MoveControlSettings.ArmyHexSprite": null,
           "MoveControlSettings.Destination": {
@@ -3882,7 +3928,6 @@
             0,
             0
           ],
-          "MoveControlSettings.IsDisposed": false,
           "MoveControlSettings.Mode": 0,
           "MoveControlSettings.MovePointTable": [
             [
@@ -4219,6 +4264,7 @@
           "MoveControlSettings.SubMoveIndex": 0,
           "MoveControlSettings.SubMoves": {
             "$type": "Aow.Game.World.Movement.SubMoveList",
+            "EngineObject.IsDisposed": false,
             "EngineObject._owner": null,
             "OwningNode._children": {
               "$type": "Aow.Engine.Nodes.EngineObjectList",
@@ -4229,6 +4275,7 @@
           "MoveControlSettings.TransporterArmy": null,
           "MoveControlSettings.Units": {
             "$type": "Aow.Game.Units.UnitUserList",
+            "EngineObject.IsDisposed": false,
             "EngineObject._owner": null,
             "ObservableNode.CollectionChanged": null,
             "ObservableNode.UpdateCount": 0,
@@ -4256,6 +4303,7 @@
         "MoveSelector.MoveControlSettings": "$ref:$.CombatMap.UnitSelection.CombatUnitSelectionControl._combatMoveSettings",
         "MoveSelector.MoveSettingsList": {
           "$type": "Aow.Game.World.Movement.MoveSettingsList",
+          "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
           "OwningNode._children": {
             "$type": "Aow.Engine.Nodes.EngineObjectList",
@@ -4268,6 +4316,7 @@
       "CombatMap.Walls": [],
       "CombatMap._playerChanged": null,
       "CombatMap.SeatedPlayerChanged": null,
+      "EngineObject.IsDisposed": false,
       "EngineObject._owner": null,
       "GameMap.CurrentPlayer": 0,
       "GameMap.DestroyEventsStore": {
@@ -4278,6 +4327,7 @@
       "GameMap.DynamicFixedVisibleHexSprite": {
         "$type": "Aow.Game.World.Map.VisibilityList",
         "ControlStyleInverseSortedNode._controlStyle": 2,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "SortedNode.Capacity": 0,
         "SortedNode.Items": [],
@@ -4288,6 +4338,7 @@
       "GameMap.DynamicVisibleHexSprite": {
         "$type": "Aow.Game.World.Map.VisibilityList",
         "ControlStyleInverseSortedNode._controlStyle": 2,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "SortedNode.Capacity": 0,
         "SortedNode.Items": "$ref:$.GameMap.DynamicFixedVisibleHexSprite.SortedNode.Items",
@@ -4351,6 +4402,7 @@
       "GameMap.Selection": {
         "$type": "Aow.Game.World.Map.HexSpriteSelection",
         "ControlStyleNode._controlStyle": 2,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "HexSpriteSelection.EventHexSprite": null,
         "HexSpriteSelection.LocationHexSprite": [],
@@ -4370,6 +4422,7 @@
       "GameMap.StaticFixedVisibleHexSprite": {
         "$type": "Aow.Game.World.Map.VisibilityList",
         "ControlStyleInverseSortedNode._controlStyle": 2,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "SortedNode.Capacity": 0,
         "SortedNode.Items": "$ref:$.GameMap.DynamicFixedVisibleHexSprite.SortedNode.Items",
@@ -4380,6 +4433,7 @@
       "GameMap.StaticVisibleHexSprite": {
         "$type": "Aow.Game.World.Map.VisibilityList",
         "ControlStyleInverseSortedNode._controlStyle": 2,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "SortedNode.Capacity": 0,
         "SortedNode.Items": "$ref:$.GameMap.DynamicFixedVisibleHexSprite.SortedNode.Items",
@@ -4405,6 +4459,7 @@
           "Aow.Game.World.Map.GameMap.ShowBackHexSelector"
         ],
         "CustomFixedVisibleHexSprite._showPriority": 0,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": null,
         "FixedVisibleHexSprite._status": 0
       },
@@ -4414,6 +4469,7 @@
           "Aow.Game.World.Map.GameMap.ShowFrontHexSelector"
         ],
         "CustomFixedVisibleHexSprite._showPriority": 0,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": null,
         "FixedVisibleHexSprite._status": 0
       },
@@ -4909,6 +4965,7 @@
       "CombatMap.UnitChanged": null,
       "CombatMap.UnitPositions": {
         "$type": "Aow.Game.Combat.UnitPositionControl",
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": null,
         "UnitPositionControl.Positions": {
           "$type": "Aow.Game.World.Map.DefaultItemList\u00601[[Aow.Game.Combat.UnitPosition, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
@@ -4941,6 +4998,7 @@
         },
         "CombatUnitSelectionControl.RangedPathHexSprite": {
           "$type": "Aow.Game.Draw.RangedPathHexSprite",
+          "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
           "FixedVisibleHexSprite._status": 0,
           "RangedPathHexSprite.Range": 0,
@@ -4951,6 +5009,7 @@
           "RangedPathHexSprite._targetImages": {
             "$type": "Aow.Game.Draw.Images.ImageLibrary",
             "Component.ComponentState": 0,
+            "Component.IsDisposed": false,
             "Component.Name": "",
             "Component.Owner": null,
             "Component.Tag": 0,
@@ -4977,6 +5036,7 @@
         "CombatUnitSelectionControl._combatMoveSettings": {
           "$type": "Aow.Game.Combat.CombatMoveControlSettings",
           "CombatMoveControlSettings.MoveFlags": 0,
+          "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
           "MoveControlSettings.ArmyHexSprite": null,
           "MoveControlSettings.Destination": {
@@ -4995,7 +5055,6 @@
             0,
             0
           ],
-          "MoveControlSettings.IsDisposed": false,
           "MoveControlSettings.Mode": 0,
           "MoveControlSettings.MovePointTable": [
             [
@@ -5332,6 +5391,7 @@
           "MoveControlSettings.SubMoveIndex": 0,
           "MoveControlSettings.SubMoves": {
             "$type": "Aow.Game.World.Movement.SubMoveList",
+            "EngineObject.IsDisposed": false,
             "EngineObject._owner": null,
             "OwningNode._children": {
               "$type": "Aow.Engine.Nodes.EngineObjectList",
@@ -5342,6 +5402,7 @@
           "MoveControlSettings.TransporterArmy": null,
           "MoveControlSettings.Units": {
             "$type": "Aow.Game.Units.UnitUserList",
+            "EngineObject.IsDisposed": false,
             "EngineObject._owner": null,
             "ObservableNode.CollectionChanged": null,
             "ObservableNode.UpdateCount": 0,
@@ -5369,6 +5430,7 @@
         "MoveSelector.MoveControlSettings": "$ref:$.CombatMap.UnitSelection.CombatUnitSelectionControl._combatMoveSettings",
         "MoveSelector.MoveSettingsList": {
           "$type": "Aow.Game.World.Movement.MoveSettingsList",
+          "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
           "OwningNode._children": {
             "$type": "Aow.Engine.Nodes.EngineObjectList",
@@ -5381,6 +5443,7 @@
       "CombatMap.Walls": [],
       "CombatMap._playerChanged": null,
       "CombatMap.SeatedPlayerChanged": null,
+      "EngineObject.IsDisposed": false,
       "EngineObject._owner": "$owner",
       "GameMap.CurrentPlayer": 0,
       "GameMap.DestroyEventsStore": {
@@ -5391,6 +5454,7 @@
       "GameMap.DynamicFixedVisibleHexSprite": {
         "$type": "Aow.Game.World.Map.VisibilityList",
         "ControlStyleInverseSortedNode._controlStyle": 2,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "SortedNode.Capacity": 0,
         "SortedNode.Items": [],
@@ -5401,6 +5465,7 @@
       "GameMap.DynamicVisibleHexSprite": {
         "$type": "Aow.Game.World.Map.VisibilityList",
         "ControlStyleInverseSortedNode._controlStyle": 2,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "SortedNode.Capacity": 0,
         "SortedNode.Items": "$ref:$.GameMap.DynamicFixedVisibleHexSprite.SortedNode.Items",
@@ -5464,6 +5529,7 @@
       "GameMap.Selection": {
         "$type": "Aow.Game.World.Map.HexSpriteSelection",
         "ControlStyleNode._controlStyle": 2,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "HexSpriteSelection.EventHexSprite": null,
         "HexSpriteSelection.LocationHexSprite": [],
@@ -5483,6 +5549,7 @@
       "GameMap.StaticFixedVisibleHexSprite": {
         "$type": "Aow.Game.World.Map.VisibilityList",
         "ControlStyleInverseSortedNode._controlStyle": 2,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "SortedNode.Capacity": 0,
         "SortedNode.Items": "$ref:$.GameMap.DynamicFixedVisibleHexSprite.SortedNode.Items",
@@ -5493,6 +5560,7 @@
       "GameMap.StaticVisibleHexSprite": {
         "$type": "Aow.Game.World.Map.VisibilityList",
         "ControlStyleInverseSortedNode._controlStyle": 2,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "SortedNode.Capacity": 0,
         "SortedNode.Items": "$ref:$.GameMap.DynamicFixedVisibleHexSprite.SortedNode.Items",
@@ -5518,6 +5586,7 @@
           "Aow.Game.World.Map.GameMap.ShowBackHexSelector"
         ],
         "CustomFixedVisibleHexSprite._showPriority": 0,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": null,
         "FixedVisibleHexSprite._status": 0
       },
@@ -5527,6 +5596,7 @@
           "Aow.Game.World.Map.GameMap.ShowFrontHexSelector"
         ],
         "CustomFixedVisibleHexSprite._showPriority": 0,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": null,
         "FixedVisibleHexSprite._status": 0
       },
@@ -6022,6 +6092,7 @@
       "CombatMap.UnitChanged": null,
       "CombatMap.UnitPositions": {
         "$type": "Aow.Game.Combat.UnitPositionControl",
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": null,
         "UnitPositionControl.Positions": {
           "$type": "Aow.Game.World.Map.DefaultItemList\u00601[[Aow.Game.Combat.UnitPosition, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
@@ -6054,6 +6125,7 @@
         },
         "CombatUnitSelectionControl.RangedPathHexSprite": {
           "$type": "Aow.Game.Draw.RangedPathHexSprite",
+          "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
           "FixedVisibleHexSprite._status": 0,
           "RangedPathHexSprite.Range": 0,
@@ -6064,6 +6136,7 @@
           "RangedPathHexSprite._targetImages": {
             "$type": "Aow.Game.Draw.Images.ImageLibrary",
             "Component.ComponentState": 0,
+            "Component.IsDisposed": false,
             "Component.Name": "",
             "Component.Owner": null,
             "Component.Tag": 0,
@@ -6090,6 +6163,7 @@
         "CombatUnitSelectionControl._combatMoveSettings": {
           "$type": "Aow.Game.Combat.CombatMoveControlSettings",
           "CombatMoveControlSettings.MoveFlags": 0,
+          "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
           "MoveControlSettings.ArmyHexSprite": null,
           "MoveControlSettings.Destination": {
@@ -6108,7 +6182,6 @@
             0,
             0
           ],
-          "MoveControlSettings.IsDisposed": false,
           "MoveControlSettings.Mode": 0,
           "MoveControlSettings.MovePointTable": [
             [
@@ -6445,6 +6518,7 @@
           "MoveControlSettings.SubMoveIndex": 0,
           "MoveControlSettings.SubMoves": {
             "$type": "Aow.Game.World.Movement.SubMoveList",
+            "EngineObject.IsDisposed": false,
             "EngineObject._owner": null,
             "OwningNode._children": {
               "$type": "Aow.Engine.Nodes.EngineObjectList",
@@ -6455,6 +6529,7 @@
           "MoveControlSettings.TransporterArmy": null,
           "MoveControlSettings.Units": {
             "$type": "Aow.Game.Units.UnitUserList",
+            "EngineObject.IsDisposed": false,
             "EngineObject._owner": null,
             "ObservableNode.CollectionChanged": null,
             "ObservableNode.UpdateCount": 0,
@@ -6482,6 +6557,7 @@
         "MoveSelector.MoveControlSettings": "$ref:$.CombatMap.UnitSelection.CombatUnitSelectionControl._combatMoveSettings",
         "MoveSelector.MoveSettingsList": {
           "$type": "Aow.Game.World.Movement.MoveSettingsList",
+          "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
           "OwningNode._children": {
             "$type": "Aow.Engine.Nodes.EngineObjectList",
@@ -6494,6 +6570,7 @@
       "CombatMap.Walls": [],
       "CombatMap._playerChanged": null,
       "CombatMap.SeatedPlayerChanged": null,
+      "EngineObject.IsDisposed": false,
       "EngineObject._owner": "$owner",
       "GameMap.CurrentPlayer": 0,
       "GameMap.DestroyEventsStore": {
@@ -6504,6 +6581,7 @@
       "GameMap.DynamicFixedVisibleHexSprite": {
         "$type": "Aow.Game.World.Map.VisibilityList",
         "ControlStyleInverseSortedNode._controlStyle": 2,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "SortedNode.Capacity": 0,
         "SortedNode.Items": [],
@@ -6514,6 +6592,7 @@
       "GameMap.DynamicVisibleHexSprite": {
         "$type": "Aow.Game.World.Map.VisibilityList",
         "ControlStyleInverseSortedNode._controlStyle": 2,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "SortedNode.Capacity": 0,
         "SortedNode.Items": "$ref:$.GameMap.DynamicFixedVisibleHexSprite.SortedNode.Items",
@@ -6577,6 +6656,7 @@
       "GameMap.Selection": {
         "$type": "Aow.Game.World.Map.HexSpriteSelection",
         "ControlStyleNode._controlStyle": 2,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "HexSpriteSelection.EventHexSprite": null,
         "HexSpriteSelection.LocationHexSprite": [],
@@ -6596,6 +6676,7 @@
       "GameMap.StaticFixedVisibleHexSprite": {
         "$type": "Aow.Game.World.Map.VisibilityList",
         "ControlStyleInverseSortedNode._controlStyle": 2,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "SortedNode.Capacity": 0,
         "SortedNode.Items": "$ref:$.GameMap.DynamicFixedVisibleHexSprite.SortedNode.Items",
@@ -6606,6 +6687,7 @@
       "GameMap.StaticVisibleHexSprite": {
         "$type": "Aow.Game.World.Map.VisibilityList",
         "ControlStyleInverseSortedNode._controlStyle": 2,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "SortedNode.Capacity": 0,
         "SortedNode.Items": "$ref:$.GameMap.DynamicFixedVisibleHexSprite.SortedNode.Items",
@@ -6631,6 +6713,7 @@
           "Aow.Game.World.Map.GameMap.ShowBackHexSelector"
         ],
         "CustomFixedVisibleHexSprite._showPriority": 0,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": null,
         "FixedVisibleHexSprite._status": 0
       },
@@ -6640,6 +6723,7 @@
           "Aow.Game.World.Map.GameMap.ShowFrontHexSelector"
         ],
         "CustomFixedVisibleHexSprite._showPriority": 0,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": null,
         "FixedVisibleHexSprite._status": 0
       },
@@ -7135,6 +7219,7 @@
       "CombatMap.UnitChanged": null,
       "CombatMap.UnitPositions": {
         "$type": "Aow.Game.Combat.UnitPositionControl",
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": null,
         "UnitPositionControl.Positions": {
           "$type": "Aow.Game.World.Map.DefaultItemList\u00601[[Aow.Game.Combat.UnitPosition, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
@@ -7167,6 +7252,7 @@
         },
         "CombatUnitSelectionControl.RangedPathHexSprite": {
           "$type": "Aow.Game.Draw.RangedPathHexSprite",
+          "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
           "FixedVisibleHexSprite._status": 0,
           "RangedPathHexSprite.Range": 0,
@@ -7177,6 +7263,7 @@
           "RangedPathHexSprite._targetImages": {
             "$type": "Aow.Game.Draw.Images.ImageLibrary",
             "Component.ComponentState": 0,
+            "Component.IsDisposed": false,
             "Component.Name": "",
             "Component.Owner": null,
             "Component.Tag": 0,
@@ -7203,6 +7290,7 @@
         "CombatUnitSelectionControl._combatMoveSettings": {
           "$type": "Aow.Game.Combat.CombatMoveControlSettings",
           "CombatMoveControlSettings.MoveFlags": 0,
+          "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
           "MoveControlSettings.ArmyHexSprite": null,
           "MoveControlSettings.Destination": {
@@ -7221,7 +7309,6 @@
             0,
             0
           ],
-          "MoveControlSettings.IsDisposed": false,
           "MoveControlSettings.Mode": 0,
           "MoveControlSettings.MovePointTable": [
             [
@@ -7558,6 +7645,7 @@
           "MoveControlSettings.SubMoveIndex": 0,
           "MoveControlSettings.SubMoves": {
             "$type": "Aow.Game.World.Movement.SubMoveList",
+            "EngineObject.IsDisposed": false,
             "EngineObject._owner": null,
             "OwningNode._children": {
               "$type": "Aow.Engine.Nodes.EngineObjectList",
@@ -7568,6 +7656,7 @@
           "MoveControlSettings.TransporterArmy": null,
           "MoveControlSettings.Units": {
             "$type": "Aow.Game.Units.UnitUserList",
+            "EngineObject.IsDisposed": false,
             "EngineObject._owner": null,
             "ObservableNode.CollectionChanged": null,
             "ObservableNode.UpdateCount": 0,
@@ -7595,6 +7684,7 @@
         "MoveSelector.MoveControlSettings": "$ref:$.CombatMap.UnitSelection.CombatUnitSelectionControl._combatMoveSettings",
         "MoveSelector.MoveSettingsList": {
           "$type": "Aow.Game.World.Movement.MoveSettingsList",
+          "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
           "OwningNode._children": {
             "$type": "Aow.Engine.Nodes.EngineObjectList",
@@ -7607,6 +7697,7 @@
       "CombatMap.Walls": [],
       "CombatMap._playerChanged": null,
       "CombatMap.SeatedPlayerChanged": null,
+      "EngineObject.IsDisposed": false,
       "EngineObject._owner": "$owner",
       "GameMap.CurrentPlayer": 0,
       "GameMap.DestroyEventsStore": {
@@ -7617,6 +7708,7 @@
       "GameMap.DynamicFixedVisibleHexSprite": {
         "$type": "Aow.Game.World.Map.VisibilityList",
         "ControlStyleInverseSortedNode._controlStyle": 2,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "SortedNode.Capacity": 0,
         "SortedNode.Items": [],
@@ -7627,6 +7719,7 @@
       "GameMap.DynamicVisibleHexSprite": {
         "$type": "Aow.Game.World.Map.VisibilityList",
         "ControlStyleInverseSortedNode._controlStyle": 2,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "SortedNode.Capacity": 0,
         "SortedNode.Items": "$ref:$.GameMap.DynamicFixedVisibleHexSprite.SortedNode.Items",
@@ -7690,6 +7783,7 @@
       "GameMap.Selection": {
         "$type": "Aow.Game.World.Map.HexSpriteSelection",
         "ControlStyleNode._controlStyle": 2,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "HexSpriteSelection.EventHexSprite": null,
         "HexSpriteSelection.LocationHexSprite": [],
@@ -7709,6 +7803,7 @@
       "GameMap.StaticFixedVisibleHexSprite": {
         "$type": "Aow.Game.World.Map.VisibilityList",
         "ControlStyleInverseSortedNode._controlStyle": 2,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "SortedNode.Capacity": 0,
         "SortedNode.Items": "$ref:$.GameMap.DynamicFixedVisibleHexSprite.SortedNode.Items",
@@ -7719,6 +7814,7 @@
       "GameMap.StaticVisibleHexSprite": {
         "$type": "Aow.Game.World.Map.VisibilityList",
         "ControlStyleInverseSortedNode._controlStyle": 2,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "SortedNode.Capacity": 0,
         "SortedNode.Items": "$ref:$.GameMap.DynamicFixedVisibleHexSprite.SortedNode.Items",
@@ -7744,6 +7840,7 @@
           "Aow.Game.World.Map.GameMap.ShowBackHexSelector"
         ],
         "CustomFixedVisibleHexSprite._showPriority": 0,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": null,
         "FixedVisibleHexSprite._status": 0
       },
@@ -7753,6 +7850,7 @@
           "Aow.Game.World.Map.GameMap.ShowFrontHexSelector"
         ],
         "CustomFixedVisibleHexSprite._showPriority": 0,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": null,
         "FixedVisibleHexSprite._status": 0
       },
@@ -8248,6 +8346,7 @@
       "CombatMap.UnitChanged": null,
       "CombatMap.UnitPositions": {
         "$type": "Aow.Game.Combat.UnitPositionControl",
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": null,
         "UnitPositionControl.Positions": {
           "$type": "Aow.Game.World.Map.DefaultItemList\u00601[[Aow.Game.Combat.UnitPosition, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
@@ -8280,6 +8379,7 @@
         },
         "CombatUnitSelectionControl.RangedPathHexSprite": {
           "$type": "Aow.Game.Draw.RangedPathHexSprite",
+          "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
           "FixedVisibleHexSprite._status": 0,
           "RangedPathHexSprite.Range": 0,
@@ -8290,6 +8390,7 @@
           "RangedPathHexSprite._targetImages": {
             "$type": "Aow.Game.Draw.Images.ImageLibrary",
             "Component.ComponentState": 0,
+            "Component.IsDisposed": false,
             "Component.Name": "",
             "Component.Owner": null,
             "Component.Tag": 0,
@@ -8316,6 +8417,7 @@
         "CombatUnitSelectionControl._combatMoveSettings": {
           "$type": "Aow.Game.Combat.CombatMoveControlSettings",
           "CombatMoveControlSettings.MoveFlags": 0,
+          "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
           "MoveControlSettings.ArmyHexSprite": null,
           "MoveControlSettings.Destination": {
@@ -8334,7 +8436,6 @@
             0,
             0
           ],
-          "MoveControlSettings.IsDisposed": false,
           "MoveControlSettings.Mode": 0,
           "MoveControlSettings.MovePointTable": [
             [
@@ -8671,6 +8772,7 @@
           "MoveControlSettings.SubMoveIndex": 0,
           "MoveControlSettings.SubMoves": {
             "$type": "Aow.Game.World.Movement.SubMoveList",
+            "EngineObject.IsDisposed": false,
             "EngineObject._owner": null,
             "OwningNode._children": {
               "$type": "Aow.Engine.Nodes.EngineObjectList",
@@ -8681,6 +8783,7 @@
           "MoveControlSettings.TransporterArmy": null,
           "MoveControlSettings.Units": {
             "$type": "Aow.Game.Units.UnitUserList",
+            "EngineObject.IsDisposed": false,
             "EngineObject._owner": null,
             "ObservableNode.CollectionChanged": null,
             "ObservableNode.UpdateCount": 0,
@@ -8708,6 +8811,7 @@
         "MoveSelector.MoveControlSettings": "$ref:$.CombatMap.UnitSelection.CombatUnitSelectionControl._combatMoveSettings",
         "MoveSelector.MoveSettingsList": {
           "$type": "Aow.Game.World.Movement.MoveSettingsList",
+          "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
           "OwningNode._children": {
             "$type": "Aow.Engine.Nodes.EngineObjectList",
@@ -8720,6 +8824,7 @@
       "CombatMap.Walls": [],
       "CombatMap._playerChanged": null,
       "CombatMap.SeatedPlayerChanged": null,
+      "EngineObject.IsDisposed": false,
       "EngineObject._owner": "$owner",
       "GameMap.CurrentPlayer": 0,
       "GameMap.DestroyEventsStore": {
@@ -8730,6 +8835,7 @@
       "GameMap.DynamicFixedVisibleHexSprite": {
         "$type": "Aow.Game.World.Map.VisibilityList",
         "ControlStyleInverseSortedNode._controlStyle": 2,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "SortedNode.Capacity": 0,
         "SortedNode.Items": [],
@@ -8740,6 +8846,7 @@
       "GameMap.DynamicVisibleHexSprite": {
         "$type": "Aow.Game.World.Map.VisibilityList",
         "ControlStyleInverseSortedNode._controlStyle": 2,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "SortedNode.Capacity": 0,
         "SortedNode.Items": "$ref:$.GameMap.DynamicFixedVisibleHexSprite.SortedNode.Items",
@@ -8803,6 +8910,7 @@
       "GameMap.Selection": {
         "$type": "Aow.Game.World.Map.HexSpriteSelection",
         "ControlStyleNode._controlStyle": 2,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "HexSpriteSelection.EventHexSprite": null,
         "HexSpriteSelection.LocationHexSprite": [],
@@ -8822,6 +8930,7 @@
       "GameMap.StaticFixedVisibleHexSprite": {
         "$type": "Aow.Game.World.Map.VisibilityList",
         "ControlStyleInverseSortedNode._controlStyle": 2,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "SortedNode.Capacity": 0,
         "SortedNode.Items": "$ref:$.GameMap.DynamicFixedVisibleHexSprite.SortedNode.Items",
@@ -8832,6 +8941,7 @@
       "GameMap.StaticVisibleHexSprite": {
         "$type": "Aow.Game.World.Map.VisibilityList",
         "ControlStyleInverseSortedNode._controlStyle": 2,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "SortedNode.Capacity": 0,
         "SortedNode.Items": "$ref:$.GameMap.DynamicFixedVisibleHexSprite.SortedNode.Items",
@@ -8857,6 +8967,7 @@
           "Aow.Game.World.Map.GameMap.ShowBackHexSelector"
         ],
         "CustomFixedVisibleHexSprite._showPriority": 0,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": null,
         "FixedVisibleHexSprite._status": 0
       },
@@ -8866,6 +8977,7 @@
           "Aow.Game.World.Map.GameMap.ShowFrontHexSelector"
         ],
         "CustomFixedVisibleHexSprite._showPriority": 0,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": null,
         "FixedVisibleHexSprite._status": 0
       },

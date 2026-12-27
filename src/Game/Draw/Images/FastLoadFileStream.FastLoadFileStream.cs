@@ -6,6 +6,8 @@ public sealed partial class FastLoadFileStream(string name)
 {
     private Stream? _source = DelphiStreams.OpenFile(name, mode: FileOpenMode.Read | FileOpenMode.ShareDenyWrite);
 
+    public bool IsDisposed => _source is null;
+
     public override bool CanRead => true;
 
     public override bool CanSeek => true;

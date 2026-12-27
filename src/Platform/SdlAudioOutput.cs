@@ -113,8 +113,11 @@ public sealed unsafe class SdlAudioOutput : IDisposable
         }
     }
 
+    public bool IsDisposed { get; private set; }
+
     public void Dispose()
     {
+        IsDisposed = true;
         if (_stream is not null)
         {
             SDL_DestroyAudioStream(_stream);

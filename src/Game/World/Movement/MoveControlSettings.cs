@@ -55,14 +55,11 @@ public partial class MoveControlSettings : EngineObject
     // AddUnitsEx
     public MovePointTable MovePointTable { get; internal set; }
 
-    public bool IsDisposed { get; private set; }
-
     // MoveT.PAS:84
     // The creator of the settings disposes them, which gives back the holds of Units on its troops. A search
     // borrows the settings for one call.
     public override void Dispose()
     {
-        IsDisposed = true;
         Units.Dispose();
         base.Dispose();
     }

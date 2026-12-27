@@ -15,10 +15,8 @@ public class ObservableNode(CustomNode? owner) : CustomNode(owner)
 
     // The child slots. Every write of a child goes through AddChild, SetChild or the members
     // below, so the child check in CheckChild sees each child that enters. Dispose nulls the
-    // list. IsDisposed is the read of that state. Every other read runs on a live node and uses !.
+    // list right after IsDisposed turns true. Every read runs on a live node and uses !.
     private EngineObjectList? _children = [];
-
-    internal bool IsDisposed => _children is null;
 
     // Engine.pas:7212
     public override void Dispose()
@@ -26,7 +24,6 @@ public class ObservableNode(CustomNode? owner) : CustomNode(owner)
         BeginUpdate().KeepRaised();
         base.Dispose();
         _children!.Dispose();
-        // The mark that IsDisposed reads.
         _children = null;
     }
 

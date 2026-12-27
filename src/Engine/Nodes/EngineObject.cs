@@ -303,8 +303,19 @@ public class EngineObject : IDisposable, IPersistable, IOwned, IAddressed
         RememberEngine();
     }
 
+    /// <summary>Whether this object has ended. It never turns false again.</summary>
+    public bool IsDisposed { get; private set; }
+
+    // The Dispose below marks the end as its last step, when the object has left its owner. A type that something
+    // reads or enters again before that calls this method at its own moment. A second call changes nothing.
+    protected void MarkDisposed() => IsDisposed = true;
+
     // Engine.pas:2436
-    public virtual void Dispose() => SetOwner(null);
+    public virtual void Dispose()
+    {
+        SetOwner(null);
+        MarkDisposed();
+    }
 
     // Engine.pas:2543
     // A new object of this class loads the tree of this one, as Assign loads it.

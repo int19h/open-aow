@@ -202,10 +202,13 @@ public sealed class AudioMixer : IDisposable
         }
     }
 
+    public bool IsDisposed { get; private set; }
+
     public void Dispose()
     {
         lock (Sync)
         {
+            IsDisposed = true;
             ReplaceSong(null);
             StopVoices();
             _streams.Clear();

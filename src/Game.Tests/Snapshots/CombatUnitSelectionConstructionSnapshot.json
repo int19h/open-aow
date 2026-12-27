@@ -16,6 +16,7 @@
           },
           "CombatUnitSelectionControl.RangedPathHexSprite": {
             "$type": "Aow.Game.Draw.RangedPathHexSprite",
+            "EngineObject.IsDisposed": false,
             "EngineObject._owner": null,
             "FixedVisibleHexSprite._status": 0,
             "RangedPathHexSprite.Range": 0,
@@ -26,6 +27,7 @@
             "RangedPathHexSprite._targetImages": {
               "$type": "Aow.Game.Draw.Images.ImageLibrary",
               "Component.ComponentState": 0,
+              "Component.IsDisposed": false,
               "Component.Name": "",
               "Component.Owner": null,
               "Component.Tag": 0,
@@ -52,6 +54,7 @@
           "CombatUnitSelectionControl._combatMoveSettings": {
             "$type": "Aow.Game.Combat.CombatMoveControlSettings",
             "CombatMoveControlSettings.MoveFlags": 0,
+            "EngineObject.IsDisposed": false,
             "EngineObject._owner": null,
             "MoveControlSettings.ArmyHexSprite": null,
             "MoveControlSettings.Destination": {
@@ -70,7 +73,6 @@
               0,
               0
             ],
-            "MoveControlSettings.IsDisposed": false,
             "MoveControlSettings.Mode": 0,
             "MoveControlSettings.MovePointTable": [
               [
@@ -407,6 +409,7 @@
             "MoveControlSettings.SubMoveIndex": 0,
             "MoveControlSettings.SubMoves": {
               "$type": "Aow.Game.World.Movement.SubMoveList",
+              "EngineObject.IsDisposed": false,
               "EngineObject._owner": null,
               "OwningNode._children": {
                 "$type": "Aow.Engine.Nodes.EngineObjectList",
@@ -417,6 +420,7 @@
             "MoveControlSettings.TransporterArmy": null,
             "MoveControlSettings.Units": {
               "$type": "Aow.Game.Units.UnitUserList",
+              "EngineObject.IsDisposed": false,
               "EngineObject._owner": null,
               "ObservableNode.CollectionChanged": null,
               "ObservableNode.UpdateCount": 0,
@@ -444,6 +448,7 @@
           "MoveSelector.MoveControlSettings": "$ref:$.CombatUnitSelectionControl._combatMoveSettings",
           "MoveSelector.MoveSettingsList": {
             "$type": "Aow.Game.World.Movement.MoveSettingsList",
+            "EngineObject.IsDisposed": false,
             "EngineObject._owner": null,
             "OwningNode._children": {
               "$type": "Aow.Engine.Nodes.EngineObjectList",
