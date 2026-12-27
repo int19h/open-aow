@@ -1333,7 +1333,7 @@
             }
           },
           "AIMoveTargetSelector._control": null,
-          "AIMoveTargetSelector._disposed": false,
+          "AIMoveTargetSelector.IsDisposed": false,
           "AIMoveTargetSelector._holdsTransporterPin": false,
           "AIMoveTargetSelector._settings": {
             "$type": "Aow.Game.World.Movement.MoveControlSettings",
@@ -1356,6 +1356,7 @@
               0,
               0
             ],
+            "MoveControlSettings.IsDisposed": false,
             "MoveControlSettings.Mode": 0,
             "MoveControlSettings.MovePointTable": [
               [
@@ -1717,7 +1718,6 @@
             "MoveControlSettings._levelCount": 0,
             "MoveControlSettings._levelData": [],
             "MoveControlSettings._movePointsClear": false,
-            "MoveControlSettings._refCount": 1,
             "MoveControlSettings._rowOffsets": [],
             "MoveControlSettings._width": 0
           },
@@ -2350,6 +2350,7 @@
     "$value": {
       "$jsonText": {
         "$type": "Aow.Game.AI.Groups.AIMoveControl",
+        "AIMoveControl.IsDisposed": false,
         "AIMoveControl.Settings": null,
         "AIMoveControl.Status": 0,
         "AIMoveControl._mode": 0,
@@ -2665,6 +2666,7 @@
             0,
             0
           ],
+          "MoveControlSettings.IsDisposed": false,
           "MoveControlSettings.Mode": 4,
           "MoveControlSettings.MovePointTable": [
             [
@@ -3026,7 +3028,6 @@
           "MoveControlSettings._levelCount": 0,
           "MoveControlSettings._levelData": [],
           "MoveControlSettings._movePointsClear": false,
-          "MoveControlSettings._refCount": 1,
           "MoveControlSettings._rowOffsets": [],
           "MoveControlSettings._width": 0
         },
@@ -3817,6 +3818,7 @@
         "AIMoveExecutorControl.IsDone": false,
         "AIMoveExecutorControl.MoveControl": {
           "$type": "Aow.Game.AI.Groups.AIMoveControl",
+          "AIMoveControl.IsDisposed": false,
           "AIMoveControl.Settings": null,
           "AIMoveControl.Status": 0,
           "AIMoveControl._mode": 0,
@@ -4132,6 +4134,7 @@
               0,
               0
             ],
+            "MoveControlSettings.IsDisposed": false,
             "MoveControlSettings.Mode": 4,
             "MoveControlSettings.MovePointTable": [
               [
@@ -4493,7 +4496,6 @@
             "MoveControlSettings._levelCount": 0,
             "MoveControlSettings._levelData": [],
             "MoveControlSettings._movePointsClear": false,
-            "MoveControlSettings._refCount": 1,
             "MoveControlSettings._rowOffsets": [],
             "MoveControlSettings._width": 0
           },
@@ -5269,7 +5271,7 @@
           }
         },
         "AIMoveTargetSelector._control": null,
-        "AIMoveTargetSelector._disposed": false,
+        "AIMoveTargetSelector.IsDisposed": false,
         "AIMoveTargetSelector._holdsTransporterPin": false,
         "AIMoveTargetSelector._settings": {
           "$type": "Aow.Game.World.Movement.MoveControlSettings",
@@ -5292,6 +5294,7 @@
             0,
             0
           ],
+          "MoveControlSettings.IsDisposed": false,
           "MoveControlSettings.Mode": 0,
           "MoveControlSettings.MovePointTable": [
             [
@@ -5653,7 +5656,6 @@
           "MoveControlSettings._levelCount": 0,
           "MoveControlSettings._levelData": [],
           "MoveControlSettings._movePointsClear": false,
-          "MoveControlSettings._refCount": 1,
           "MoveControlSettings._rowOffsets": [],
           "MoveControlSettings._width": 0
         },
@@ -6418,7 +6420,7 @@
             }
           },
           "AIMoveTargetSelector._control": null,
-          "AIMoveTargetSelector._disposed": false,
+          "AIMoveTargetSelector.IsDisposed": false,
           "AIMoveTargetSelector._holdsTransporterPin": false,
           "AIMoveTargetSelector._settings": {
             "$type": "Aow.Game.World.Movement.MoveControlSettings",
@@ -6441,6 +6443,7 @@
               0,
               0
             ],
+            "MoveControlSettings.IsDisposed": false,
             "MoveControlSettings.Mode": 0,
             "MoveControlSettings.MovePointTable": [
               [
@@ -6802,7 +6805,6 @@
             "MoveControlSettings._levelCount": 0,
             "MoveControlSettings._levelData": [],
             "MoveControlSettings._movePointsClear": false,
-            "MoveControlSettings._refCount": 1,
             "MoveControlSettings._rowOffsets": [],
             "MoveControlSettings._width": 0
           },
@@ -7487,7 +7489,7 @@
             }
           },
           "AIMoveTargetSelector._control": null,
-          "AIMoveTargetSelector._disposed": false,
+          "AIMoveTargetSelector.IsDisposed": false,
           "AIMoveTargetSelector._holdsTransporterPin": false,
           "AIMoveTargetSelector._settings": {
             "$type": "Aow.Game.World.Movement.MoveControlSettings",
@@ -7510,6 +7512,7 @@
               0,
               0
             ],
+            "MoveControlSettings.IsDisposed": false,
             "MoveControlSettings.Mode": 0,
             "MoveControlSettings.MovePointTable": [
               [
@@ -7871,7 +7874,6 @@
             "MoveControlSettings._levelCount": 0,
             "MoveControlSettings._levelData": [],
             "MoveControlSettings._movePointsClear": false,
-            "MoveControlSettings._refCount": 1,
             "MoveControlSettings._rowOffsets": [],
             "MoveControlSettings._width": 0
           },
@@ -8255,7 +8257,6 @@
         "$type": "Aow.Game.Magic.Abilities.AbilityActivation",
         "AbilityActivation.AbilityId": 0,
         "AbilityActivation.UnitId": 0,
-        "AbilityActivation._references": 1,
         "EngineObject.ConstructionHolder": null,
         "EngineObject._owner": "$owner"
       }
@@ -8397,6 +8398,7 @@
         "AIMoveExecutorControl.IsDone": false,
         "AIMoveExecutorControl.MoveControl": {
           "$type": "Aow.Game.AI.Groups.AIMoveControl",
+          "AIMoveControl.IsDisposed": false,
           "AIMoveControl.Settings": null,
           "AIMoveControl.Status": 0,
           "AIMoveControl._mode": 0,
@@ -8712,6 +8714,7 @@
               0,
               0
             ],
+            "MoveControlSettings.IsDisposed": false,
             "MoveControlSettings.Mode": 4,
             "MoveControlSettings.MovePointTable": [
               [
@@ -9073,7 +9076,6 @@
             "MoveControlSettings._levelCount": 0,
             "MoveControlSettings._levelData": [],
             "MoveControlSettings._movePointsClear": false,
-            "MoveControlSettings._refCount": 1,
             "MoveControlSettings._rowOffsets": [],
             "MoveControlSettings._width": 0
           },
@@ -9817,7 +9819,6 @@
             "EngineObject._owner": null
           },
           "CombatLogbook.PlayerEliminated": false,
-          "CombatLogbook._refCount": 1,
           "EngineObject.ConstructionHolder": null,
           "EngineObject._owner": null
         },
@@ -10289,7 +10290,6 @@
     "$value": {
       "$jsonText": {
         "$type": "Aow.Game.Combat.Actions.CombatAction",
-        "CombatAction.RefCount": 1,
         "CombatAction._recordedGate": 0,
         "EngineObject.ConstructionHolder": null,
         "EngineObject._owner": "$owner"
@@ -10533,7 +10533,6 @@
           "EngineObject._owner": null
         },
         "CombatLogbook.PlayerEliminated": false,
-        "CombatLogbook._refCount": 1,
         "EngineObject.ConstructionHolder": null,
         "EngineObject._owner": "$owner"
       }
@@ -10584,7 +10583,6 @@
     "$value": {
       "$jsonText": {
         "$type": "Aow.Game.Combat.Actions.CombatObjectTurnDoneCombatAction",
-        "CombatAction.RefCount": 1,
         "CombatAction._recordedGate": 0,
         "CombatObjectTurnDoneCombatAction.CombatObjectId": 0,
         "EngineObject.ConstructionHolder": null,
@@ -10861,7 +10859,6 @@
         "$type": "Aow.Game.Combat.CombatSpellCaster",
         "CombatSpellCaster.CombatCasterSourceId": 0,
         "CombatSpellCaster.CombatCasterSpellId": 0,
-        "CombatSpellCaster._combatCasterRefCount": 1,
         "EngineObject.ConstructionHolder": null,
         "EngineObject._owner": "$owner"
       }
@@ -11128,7 +11125,6 @@
               "EngineObject._owner": null
             },
             "CombatLogbook.PlayerEliminated": false,
-            "CombatLogbook._refCount": 1,
             "EngineObject.ConstructionHolder": null,
             "EngineObject._owner": null
           },
@@ -11234,7 +11230,6 @@
     "$value": {
       "$jsonText": {
         "$type": "Aow.Game.Combat.Actions.CommandCombatAction",
-        "CombatAction.RefCount": 1,
         "CombatAction._recordedGate": 0,
         "CommandCombatAction.AbilityId": 0,
         "CommandCombatAction.Successful": false,
@@ -11559,7 +11554,6 @@
     "$value": {
       "$jsonText": {
         "$type": "Aow.Game.Combat.Actions.DamageCombatAction",
-        "CombatAction.RefCount": 1,
         "CombatAction._recordedGate": 0,
         "DamageCombatAction.Damage": 0,
         "DamageCombatAction.DamageDone": 0,
@@ -11582,6 +11576,7 @@
         "AIMoveExecutorControl.IsDone": false,
         "AIMoveExecutorControl.MoveControl": {
           "$type": "Aow.Game.AI.Groups.AIMoveControl",
+          "AIMoveControl.IsDisposed": false,
           "AIMoveControl.Settings": null,
           "AIMoveControl.Status": 0,
           "AIMoveControl._mode": 0,
@@ -11897,6 +11892,7 @@
               0,
               0
             ],
+            "MoveControlSettings.IsDisposed": false,
             "MoveControlSettings.Mode": 4,
             "MoveControlSettings.MovePointTable": [
               [
@@ -12258,7 +12254,6 @@
             "MoveControlSettings._levelCount": 0,
             "MoveControlSettings._levelData": [],
             "MoveControlSettings._movePointsClear": false,
-            "MoveControlSettings._refCount": 1,
             "MoveControlSettings._rowOffsets": [],
             "MoveControlSettings._width": 0
           },
@@ -12593,7 +12588,6 @@
         "DiplomaticAction.Reaction": 0,
         "DiplomaticAction.Source": 0,
         "DiplomaticAction.Target": 0,
-        "DiplomaticAction._refCount": 1,
         "DiplomaticAction._sent": false,
         "EngineObject.ConstructionHolder": null,
         "EngineObject._owner": "$owner"
@@ -12752,7 +12746,6 @@
     "$value": {
       "$jsonText": {
         "$type": "Aow.Game.Combat.Actions.DispelMagicAbilityCombatAction",
-        "CombatAction.RefCount": 1,
         "CombatAction._recordedGate": 0,
         "DispelMagicCombatAction.EnchantmentIds": [],
         "DispelMagicCombatAction.EnchantmentIdsDefault": 0,
@@ -12785,6 +12778,7 @@
         "UnitSelector.Canceled": null,
         "UnitSelector.Caption": "",
         "UnitSelector.IsCanceled": false,
+        "UnitSelector.IsDisposed": false,
         "UnitSelector.Player": 0,
         "UnitSelector.Selectable": 0,
         "UnitSelector.Selected": null,
@@ -12801,8 +12795,7 @@
             "DelphiList\u00601._count": 0,
             "DelphiList\u00601._items": []
           }
-        },
-        "UnitSelector._references": 1
+        }
       }
     }
   },
@@ -12811,7 +12804,6 @@
     "$value": {
       "$jsonText": {
         "$type": "Aow.Game.Combat.Actions.DispelMagicCombatAction",
-        "CombatAction.RefCount": 1,
         "CombatAction._recordedGate": 0,
         "DispelMagicCombatAction.EnchantmentIds": [],
         "DispelMagicCombatAction.EnchantmentIdsDefault": 0,
@@ -13251,7 +13243,6 @@
     "$value": {
       "$jsonText": {
         "$type": "Aow.Game.Combat.Actions.EntangleCombatAction",
-        "CombatAction.RefCount": 1,
         "CombatAction._recordedGate": 0,
         "EngineObject.ConstructionHolder": null,
         "EngineObject._owner": "$owner",
@@ -13559,7 +13550,6 @@
             "EngineObject._owner": null
           },
           "CombatLogbook.PlayerEliminated": false,
-          "CombatLogbook._refCount": 1,
           "EngineObject.ConstructionHolder": null,
           "EngineObject._owner": null
         },
@@ -13847,7 +13837,6 @@
               "EngineObject._owner": null
             },
             "CombatLogbook.PlayerEliminated": false,
-            "CombatLogbook._refCount": 0,
             "EngineObject.ConstructionHolder": null,
             "EngineObject._owner": null
           },
@@ -14095,7 +14084,6 @@
     "$value": {
       "$jsonText": {
         "$type": "Aow.Game.Combat.Actions.FleeCombatAction",
-        "CombatAction.RefCount": 1,
         "CombatAction._recordedGate": 0,
         "EngineObject.ConstructionHolder": null,
         "EngineObject._owner": "$owner",
@@ -14358,7 +14346,6 @@
     "$value": {
       "$jsonText": {
         "$type": "Aow.Game.Combat.Actions.HealingCombatAction",
-        "CombatAction.RefCount": 1,
         "CombatAction._recordedGate": 0,
         "EngineObject.ConstructionHolder": null,
         "EngineObject._owner": "$owner",
@@ -14376,6 +14363,7 @@
         "UnitSelector.Canceled": null,
         "UnitSelector.Caption": "",
         "UnitSelector.IsCanceled": false,
+        "UnitSelector.IsDisposed": false,
         "UnitSelector.Player": 0,
         "UnitSelector.Selectable": 0,
         "UnitSelector.Selected": null,
@@ -14392,8 +14380,7 @@
             "DelphiList\u00601._count": 0,
             "DelphiList\u00601._items": []
           }
-        },
-        "UnitSelector._references": 1
+        }
       }
     }
   },
@@ -15297,7 +15284,6 @@
     "$value": {
       "$jsonText": {
         "$type": "Aow.Game.Combat.Actions.InvokeDeathCombatAction",
-        "CombatAction.RefCount": 1,
         "CombatAction._recordedGate": 0,
         "EngineObject.ConstructionHolder": null,
         "EngineObject._owner": "$owner",
@@ -15747,8 +15733,7 @@
           "Troop._use": 0
         },
         "LeaderSetupControl.Status": 0,
-        "LeaderSetupControl._done": null,
-        "LeaderSetupControl._refCount": 1
+        "LeaderSetupControl._done": null
       }
     }
   },
@@ -18488,6 +18473,7 @@
           "StrategicMap.SelectedArmy": {
             "$type": "Aow.Game.Units.SelectedArmy",
             "MoveSelector.CurrentMove": -1,
+            "MoveSelector.IsDisposed": false,
             "MoveSelector.Map": null,
             "MoveSelector.MoveControlSettings": {
               "$type": "Aow.Game.World.Movement.MoveControlSettings",
@@ -18510,6 +18496,7 @@
                 0,
                 0
               ],
+              "MoveControlSettings.IsDisposed": false,
               "MoveControlSettings.Mode": 0,
               "MoveControlSettings.MovePointTable": [
                 [
@@ -18871,7 +18858,6 @@
               "MoveControlSettings._levelCount": 0,
               "MoveControlSettings._levelData": [],
               "MoveControlSettings._movePointsClear": false,
-              "MoveControlSettings._refCount": 1,
               "MoveControlSettings._rowOffsets": [],
               "MoveControlSettings._width": 0
             },
@@ -19024,6 +19010,7 @@
               "TokenExecutor.ExecuteCount": 0,
               "TokenExecutor.Executing": false,
               "TokenExecutor.HoldTokenControl": false,
+              "TokenExecutor.IsDisposed": false,
               "TokenExecutor.PrefetchTokenControl": null,
               "TokenExecutor.Round": 0,
               "TokenExecutor.State": 0,
@@ -19556,6 +19543,7 @@
           0,
           0
         ],
+        "MoveControlSettings.IsDisposed": false,
         "MoveControlSettings.Mode": 0,
         "MoveControlSettings.MovePointTable": [
           [
@@ -19917,7 +19905,6 @@
         "MoveControlSettings._levelCount": 0,
         "MoveControlSettings._levelData": [],
         "MoveControlSettings._movePointsClear": false,
-        "MoveControlSettings._refCount": 1,
         "MoveControlSettings._rowOffsets": [],
         "MoveControlSettings._width": 0
       }
@@ -19929,6 +19916,7 @@
       "$jsonText": {
         "$type": "Aow.Game.World.Movement.MoveSelector",
         "MoveSelector.CurrentMove": -1,
+        "MoveSelector.IsDisposed": false,
         "MoveSelector.Map": null,
         "MoveSelector.MoveControlSettings": {
           "$type": "Aow.Game.World.Movement.MoveControlSettings",
@@ -19951,6 +19939,7 @@
             0,
             0
           ],
+          "MoveControlSettings.IsDisposed": false,
           "MoveControlSettings.Mode": 0,
           "MoveControlSettings.MovePointTable": [
             [
@@ -20312,7 +20301,6 @@
           "MoveControlSettings._levelCount": 0,
           "MoveControlSettings._levelData": [],
           "MoveControlSettings._movePointsClear": false,
-          "MoveControlSettings._refCount": 1,
           "MoveControlSettings._rowOffsets": [],
           "MoveControlSettings._width": 0
         },
@@ -20400,8 +20388,7 @@
         },
         "MoveTarget.MovePath": null,
         "MoveTarget.MovePoints": 0,
-        "MoveTarget.TransporterId": 0,
-        "MoveTarget._refCount": 1
+        "MoveTarget.TransporterId": 0
       }
     }
   },
@@ -20425,7 +20412,6 @@
     "$value": {
       "$jsonText": {
         "$type": "Aow.Game.Combat.Actions.MoveWallCombatAction",
-        "CombatAction.RefCount": 1,
         "CombatAction._recordedGate": 0,
         "EngineObject.ConstructionHolder": null,
         "EngineObject._owner": "$owner",
@@ -20452,7 +20438,6 @@
     "$value": {
       "$jsonText": {
         "$type": "Aow.Game.Combat.Actions.NewCombatRoundCombatAction",
-        "CombatAction.RefCount": 1,
         "CombatAction._recordedGate": 0,
         "EngineObject.ConstructionHolder": null,
         "EngineObject._owner": "$owner"
@@ -20464,7 +20449,6 @@
     "$value": {
       "$jsonText": {
         "$type": "Aow.Game.Combat.Actions.NewCombatTurnCombatAction",
-        "CombatAction.RefCount": 1,
         "CombatAction._recordedGate": 0,
         "EngineObject.ConstructionHolder": null,
         "EngineObject._owner": "$owner",
@@ -22856,7 +22840,6 @@
     "$value": {
       "$jsonText": {
         "$type": "Aow.Game.Combat.Actions.PossessCombatAction",
-        "CombatAction.RefCount": 1,
         "CombatAction._recordedGate": 0,
         "EngineObject.ConstructionHolder": null,
         "EngineObject._owner": "$owner",
@@ -23304,7 +23287,6 @@
     "$value": {
       "$jsonText": {
         "$type": "Aow.Game.Combat.Actions.RangedAttackCombatAction",
-        "CombatAction.RefCount": 1,
         "CombatAction._recordedGate": 0,
         "DamageCombatAction.Damage": 0,
         "DamageCombatAction.DamageDone": 0,
@@ -23663,6 +23645,7 @@
       "$jsonText": {
         "$type": "Aow.Game.Units.SelectedArmy",
         "MoveSelector.CurrentMove": -1,
+        "MoveSelector.IsDisposed": false,
         "MoveSelector.Map": null,
         "MoveSelector.MoveControlSettings": {
           "$type": "Aow.Game.World.Movement.MoveControlSettings",
@@ -23685,6 +23668,7 @@
             0,
             0
           ],
+          "MoveControlSettings.IsDisposed": false,
           "MoveControlSettings.Mode": 0,
           "MoveControlSettings.MovePointTable": [
             [
@@ -24046,7 +24030,6 @@
           "MoveControlSettings._levelCount": 0,
           "MoveControlSettings._levelData": [],
           "MoveControlSettings._movePointsClear": false,
-          "MoveControlSettings._refCount": 1,
           "MoveControlSettings._rowOffsets": [],
           "MoveControlSettings._width": 0
         },
@@ -24178,7 +24161,6 @@
     "$value": {
       "$jsonText": {
         "$type": "Aow.Game.Combat.Actions.SelfDestructCombatAction",
-        "CombatAction.RefCount": 1,
         "CombatAction._recordedGate": 0,
         "DamageCombatAction.Damage": 0,
         "DamageCombatAction.DamageDone": 0,
@@ -24211,7 +24193,6 @@
     "$value": {
       "$jsonText": {
         "$type": "Aow.Game.Combat.Actions.SingleTargetCombatAction",
-        "CombatAction.RefCount": 1,
         "CombatAction._recordedGate": 0,
         "EngineObject.ConstructionHolder": null,
         "EngineObject._owner": "$owner",
@@ -24229,8 +24210,7 @@
         "EngineObject.ConstructionHolder": null,
         "EngineObject._owner": "$owner",
         "SpellCaster.CasterSourceId": 0,
-        "SpellCaster.CasterSpellId": 0,
-        "SpellCaster._casterRefCount": 1
+        "SpellCaster.CasterSpellId": 0
       }
     }
   },
@@ -24498,7 +24478,6 @@
     "$value": {
       "$jsonText": {
         "$type": "Aow.Game.Combat.Actions.StrikeCombatAction",
-        "CombatAction.RefCount": 1,
         "CombatAction._recordedGate": 0,
         "DamageCombatAction.Damage": 0,
         "DamageCombatAction.DamageDone": 0,
@@ -24801,6 +24780,7 @@
         "AIMoveExecutorControl.IsDone": false,
         "AIMoveExecutorControl.MoveControl": {
           "$type": "Aow.Game.AI.Groups.AIMoveControl",
+          "AIMoveControl.IsDisposed": false,
           "AIMoveControl.Settings": null,
           "AIMoveControl.Status": 0,
           "AIMoveControl._mode": 0,
@@ -25116,6 +25096,7 @@
               0,
               0
             ],
+            "MoveControlSettings.IsDisposed": false,
             "MoveControlSettings.Mode": 4,
             "MoveControlSettings.MovePointTable": [
               [
@@ -25477,7 +25458,6 @@
             "MoveControlSettings._levelCount": 0,
             "MoveControlSettings._levelData": [],
             "MoveControlSettings._movePointsClear": false,
-            "MoveControlSettings._refCount": 1,
             "MoveControlSettings._rowOffsets": [],
             "MoveControlSettings._width": 0
           },
@@ -25984,7 +25964,6 @@
     "$value": {
       "$jsonText": {
         "$type": "Aow.Game.Combat.Actions.TurnUndeadCombatAction",
-        "CombatAction.RefCount": 1,
         "CombatAction._recordedGate": 0,
         "DamageCombatAction.Damage": 0,
         "DamageCombatAction.DamageDone": 0,
@@ -26458,9 +26437,9 @@
         "$type": "Aow.Game.Units.UnitSelectionActivation",
         "AbilityActivation.AbilityId": 0,
         "AbilityActivation.UnitId": 0,
-        "AbilityActivation._references": 1,
         "EngineObject.ConstructionHolder": null,
         "EngineObject._owner": "$owner",
+        "UnitSelectionActivation.IsDisposed": false,
         "UnitSelectionActivation.UnitSelector": null
       }
     }
@@ -26473,6 +26452,7 @@
         "UnitSelector.Canceled": null,
         "UnitSelector.Caption": "",
         "UnitSelector.IsCanceled": false,
+        "UnitSelector.IsDisposed": false,
         "UnitSelector.Player": 0,
         "UnitSelector.Selectable": 0,
         "UnitSelector.Selected": null,
@@ -26489,8 +26469,7 @@
             "DelphiList\u00601._count": 0,
             "DelphiList\u00601._items": []
           }
-        },
-        "UnitSelector._references": 1
+        }
       }
     }
   },
@@ -26503,8 +26482,8 @@
         "EngineObject._owner": "$owner",
         "SpellCaster.CasterSourceId": 0,
         "SpellCaster.CasterSpellId": 0,
-        "SpellCaster._casterRefCount": 1,
         "UnitSpellCaster.AllowMultipleTargets": false,
+        "UnitSpellCaster.IsDisposed": false,
         "UnitSpellCaster.SelectionMask": 0,
         "UnitSpellCaster.TargetUnits": {
           "$type": "Aow.Game.Units.UnitUserList",
@@ -26527,7 +26506,6 @@
     "$value": {
       "$jsonText": {
         "$type": "Aow.Game.Combat.Actions.UnitSpellCombatAction",
-        "CombatAction.RefCount": 1,
         "CombatAction._recordedGate": 0,
         "EngineObject.ConstructionHolder": null,
         "EngineObject._owner": "$owner",
@@ -26564,7 +26542,6 @@
     "$value": {
       "$jsonText": {
         "$type": "Aow.Game.Combat.Actions.UpdateHeaderCombatAction",
-        "CombatAction.RefCount": 1,
         "CombatAction._recordedGate": 0,
         "EngineObject.ConstructionHolder": null,
         "EngineObject._owner": "$owner",
@@ -26787,7 +26764,6 @@
     "$value": {
       "$jsonText": {
         "$type": "Aow.Game.Combat.Actions.WebCombatAction",
-        "CombatAction.RefCount": 1,
         "CombatAction._recordedGate": 0,
         "EngineObject.ConstructionHolder": null,
         "EngineObject._owner": "$owner",

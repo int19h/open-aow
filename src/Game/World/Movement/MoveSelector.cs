@@ -35,11 +35,14 @@ public class MoveSelector : IDisposable
     public GameMap? MapOrNull => Map;
     public MoveSelectorStatuses Status { get; private set; }
 
+    public bool IsDisposed { get; private set; }
+
     // Structur.PAS:4118
     public virtual void Dispose()
     {
+        IsDisposed = true;
         Clear();
-        _ = MoveControlSettings.Release();
+        MoveControlSettings.Dispose();
         MoveSettingsList.Dispose();
     }
 

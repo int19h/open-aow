@@ -1,4 +1,3 @@
-using Aow.Game.Combat;
 using Aow.Game.Magic.Abilities;
 
 using Aow.Game.World.Map;
@@ -95,10 +94,7 @@ public sealed record OfferPeace(int Gold = 0, int Mana = 0) : OfferProposal(Gold
             DiplomaticAction? warDeclaration = action.GetEngine().StrategicMap.Players.GetPlayers(action.Source).CreateDiplomaticAction(new DeclareWar(), action.Target, other: null);
             if (warDeclaration is not null)
             {
-                RefCountedInitialization.HandOffAndRelease(warDeclaration, handOff: () =>
-                {
-                    _ = warDeclaration.Send();
-                });
+                _ = warDeclaration.Send();
             }
         }
     }

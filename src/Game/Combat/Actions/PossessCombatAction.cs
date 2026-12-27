@@ -58,7 +58,6 @@ public class PossessCombatAction(CustomNode? owner) : SingleTargetCombatAction(o
             Troop? newUnit = target.Troop;
             using Troop.OperationPin newUnitPin = newUnit.PinOperation();
             using Troop.LeavePlaySuspension newUnitStay = newUnit.SuspendLeavePlay();
-            _ = newUnit.AddRef();
             target.SetUnit(null);
             target.DestroyObject();
             Troop? oldUnit = source.Troop;
@@ -98,8 +97,6 @@ public class PossessCombatAction(CustomNode? owner) : SingleTargetCombatAction(o
 
             data = GetEngine().GamePack.AbilityControl.GetAbility<PossessedAbility>(AbilityId.Possessed).GetData(source.Troop);
             data?.SourceExperience = source.Troop.UnitLevel + experience;
-
-            _ = newUnit.Release();
         }
     }
 

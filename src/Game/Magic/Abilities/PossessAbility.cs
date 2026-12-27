@@ -30,18 +30,16 @@ public class PossessAbility : TouchAbility
         CombatObject target = command.Target!;
         FastBattleValidateMoveOutsideWall(source, target);
         PossessCombatAction action = CreatePossessCombatAction(source, target);
-        RefCountedInitialization.HandOffAndRelease(action, handOff: () =>
+        source.Combat.ExecuteCombatAction(action);
+        if (!action.Successful)
         {
-            source.Combat.ExecuteCombatAction(action);
-            if (!action.Successful)
+            StrikeCombatAction? strike = CombatObject.CreateStrikeCombatAction(target, target: source, defensive: true);
+            if (strike is not null)
             {
-                StrikeCombatAction? strike = CombatObject.CreateStrikeCombatAction(target, target: source, defensive: true);
-                if (strike is not null)
-                {
-                    RefCountedInitialization.HandOffAndRelease(strike, handOff: () => source.Combat.ExecuteCombatAction(strike));
-                }
+                source.Combat.ExecuteCombatAction(strike);
             }
-        });
+        }
+
         return true;
     }
 
@@ -128,12 +126,10 @@ public class PossessAbility : TouchAbility
 
     public PossessCombatAction CreatePossessCombatAction(CombatObject source, CombatObject target)
     {
-        PossessCombatAction result = new(null);
-        return RefCountedInitialization.Run(result, initialize: () =>
-        {
-            result.Holder = CreationHolder();
-            result.Initialize(successful: source is CombatUnit sourceUnit && CombatTouchRole(sourceUnit, target), sourceId: source.Id, targetId: target.Id);
-        });
+        PossessCombatAction result = new(null) { Holder = CreationHolder() };
+        result.Initialize(successful: source is CombatUnit sourceUnit && CombatTouchRole(sourceUnit, target), sourceId: source.Id, targetId: target.Id);
+
+        return result;
     }
 
     private static readonly string s_possessText = "Possess";

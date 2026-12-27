@@ -126,7 +126,6 @@ public sealed class DialogReview645Tests
             show(dialog, log, _ => finished++);
             Assert.False(dialog.Window.Visible);
             Assert.Equal(1, finished);
-            Assert.Equal(0, log.Release());
         }
     }
 
@@ -190,7 +189,6 @@ public sealed class DialogReview645Tests
         finally
         {
             book.SpellBookDestroy();
-            Assert.Equal(0, activation.Release());
             if (registered)
             {
                 catalog.UnregisterSpell(flood);
@@ -390,7 +388,6 @@ public sealed class DialogReview645Tests
 
         Assert.Equal(1, finished);
         Assert.False(dialog.Window.Visible);
-        Assert.Equal(0, log.Release());
     }
 
     private static PlayerSpellPages BookPages(SpellBook book)

@@ -186,7 +186,6 @@ public sealed class MapNetSoundConstructionTests
                 Assert.Equal(0, EventHandlers.Count(player, eventName: nameof(PlayerCommunicator.Processed)));
                 break;
             case TokenEvent token:
-                Assert.Equal(1, token.RefCount);
                 Assert.Equal(-1, token.TokenCounter);
                 break;
             case TokenEventList events:
@@ -194,7 +193,6 @@ public sealed class MapNetSoundConstructionTests
                 Assert.NotNull(events.List);
                 break;
             case DataPackage package:
-                Assert.Equal(1, package.RefCount);
                 if (package is TokenPackage tokens)
                 {
                     Assert.Equal(0, tokens.TokenEvents.Count);

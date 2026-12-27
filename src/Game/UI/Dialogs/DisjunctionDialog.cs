@@ -44,7 +44,6 @@ public sealed partial class DisjunctionDialog(UIContext ui) : UIModule(ui)
     public void ClearCaster()
     {
         UI.General.Manager.OverlayPriority = 0;
-        _ = (CasterOrNull?.Release());
         Caster = null;
     }
 
@@ -160,9 +159,6 @@ public sealed partial class DisjunctionDialog(UIContext ui) : UIModule(ui)
     // AoWDisjunctionDlg.pas:262
     public void Execute(DisjunctionSpellCaster caster)
     {
-        _ = (CasterOrNull?.Release());
-
-        _ = caster.AddRef();
         Caster = caster;
         UpdateEnchantments();
         SelectEnchantment(0);

@@ -45,13 +45,15 @@ public sealed class PlayerInputTests
     public void UnattendedInputThrows()
     {
         UnitSpellCaster caster = new(null) { Holder = EngineFixture.Engine };
+        Troop target = new(null) { Holder = EngineFixture.Engine };
+        Assert.True(caster.TargetUnits.AddUnit(target));
+        Assert.True(target.HasHolderPin);
         _ = Assert.Throws<InvalidOperationException>(() => PlayerInput.Unattended.ChooseSpellTargets(caster));
-        // The refused call released the handed caster, so this release lands below zero.
-        Assert.Equal(-1, caster.Release());
+        // The refused call ended the handed caster, which gave the target back.
+        Assert.False(target.HasHolderPin);
 
         CombatSpellCaster combatCaster = new(null) { Holder = EngineFixture.Engine };
         _ = Assert.Throws<InvalidOperationException>(() => PlayerInput.Unattended.ChooseCombatSpellTarget(combatCaster));
-        Assert.Equal(-1, combatCaster.Release());
     }
 
     // The headless host input of a directed run: the cast stays accepted, no dialog opens and
@@ -139,18 +141,11 @@ public sealed class PlayerInputTests
         Assert.False(MapEventsCatalogHasNone());
         foreach (EngineClass? engineClass in EngineFixture.Engine.GetDescendantClasses(typeof(SpellCaster)))
         {
-            SpellCaster caster = (SpellCaster)engineClass!.CreateInstance(null, holder: EngineFixture.Engine)!;
-            try
-            {
-                bool hasScreen = UI.Dialogs.MapEvents.SpellCasterScreens.TryGet(caster.InputView, out UI.Dialogs.MapEvents.SpellCasterScreen? screen);
-                Assert.True(caster.InputView == SpellCasterView.None
-                    || (hasScreen && screen!.CasterType.IsAssignableFrom(caster.GetType())),
-                    userMessage: $"{caster.GetType().Name} view {caster.InputView.Name} has no screen for its kind");
-            }
-            finally
-            {
-                _ = caster.Release();
-            }
+            using SpellCaster caster = (SpellCaster)engineClass!.CreateInstance(null, holder: EngineFixture.Engine)!;
+            bool hasScreen = UI.Dialogs.MapEvents.SpellCasterScreens.TryGet(caster.InputView, out UI.Dialogs.MapEvents.SpellCasterScreen? screen);
+            Assert.True(caster.InputView == SpellCasterView.None
+                || (hasScreen && screen!.CasterType.IsAssignableFrom(caster.GetType())),
+                userMessage: $"{caster.GetType().Name} view {caster.InputView.Name} has no screen for its kind");
         }
     }
 

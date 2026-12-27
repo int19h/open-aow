@@ -248,15 +248,6 @@ public sealed class ItemLifetimeTests
     }
 
     [Fact]
-    public void AddRefAndReleaseThrowNotSupported()
-    {
-        Item item = NewItem(ItemType.Ring, name: "Counted");
-        _ = Assert.Throws<NotSupportedException>(() => item.AddRef());
-        _ = Assert.Throws<NotSupportedException>(() => item.Release());
-        item.Dispose();
-    }
-
-    [Fact]
     public void ExecuteSelectionMissingLibraryLeftoverEndsAndCreatesNoBag()
     {
         using MapScope scope = new();

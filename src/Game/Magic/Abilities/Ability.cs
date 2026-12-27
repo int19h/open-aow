@@ -209,15 +209,13 @@ public class Ability(AbilityId abilityId, CustomNode? owner) : EngineObject(owne
         Verdict verdict = CanActivate(owner);
         if (verdict.IsAllowed)
         {
-            AbilityActivation info = RefCountedInitialization.Run(
-                () => new AbilityActivation(null),
-                initialize: built =>
-                {
-                    built.Holder = CreationHolder();
-                    built.AbilityId = AbilityId;
-                    built.UnitId = owner is Troop troop ? troop.UnitId : 0;
-                });
-            RefCountedInitialization.HandOffAndRelease(info, handOff: () => GetEngine().StrategicMap.OnAbilityActivated(info));
+            AbilityActivation info = new(null)
+            {
+                Holder = CreationHolder(),
+                AbilityId = AbilityId,
+                UnitId = owner is Troop troop ? troop.UnitId : 0,
+            };
+            GetEngine().StrategicMap.OnAbilityActivated(info);
         }
 
         return verdict;
@@ -233,16 +231,14 @@ public class Ability(AbilityId abilityId, CustomNode? owner) : EngineObject(owne
         Verdict verdict = CanActivateCombat(owner);
         if (verdict.IsAllowed)
         {
-            AbilityActivation info = RefCountedInitialization.Run(
-                () => new AbilityActivation(null),
-                initialize: built =>
-                {
-                    built.Holder = CreationHolder();
-                    built.AbilityId = AbilityId;
-                    built.UnitId = owner is Troop troop ? troop.UnitId : 0;
-                });
+            AbilityActivation info = new(null)
+            {
+                Holder = CreationHolder(),
+                AbilityId = AbilityId,
+                UnitId = owner is Troop troop ? troop.UnitId : 0,
+            };
             // A combat activation comes from the battle map.
-            RefCountedInitialization.HandOffAndRelease(info, handOff: () => GetEngine().StrategicMap.CombatMap!.OnAbilityActivated(info));
+            GetEngine().StrategicMap.CombatMap!.OnAbilityActivated(info);
         }
 
         return verdict;

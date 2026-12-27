@@ -75,7 +75,6 @@ public sealed class InvariantFlowTests
         HeroJoinEventLog? joinLog = offer.CreateHeroJoinEventLog();
         Assert.NotNull(joinLog);
         Verdict verdict = joinLog.Accept();
-        _ = joinLog.Release();
         Assert.True(verdict.IsAllowed, userMessage: verdict.Text);
 
         session.DrainPlayer(buyerId);
@@ -313,7 +312,6 @@ public sealed class InvariantFlowTests
             UnitId = unitId,
         };
         map.TokenManager.GetTokenControl(player).AddEvent(tokenEvent);
-        _ = tokenEvent.Release();
     }
 
     private static void EnqueueEndTurn(GameEngine engine, StrategicMap map, PlayerId player, int day, EndTurnTokenEventMode mode)
@@ -326,7 +324,6 @@ public sealed class InvariantFlowTests
             Mode = mode,
         };
         map.TokenManager.GetTokenControl(player).AddEvent(tokenEvent);
-        _ = tokenEvent.Release();
     }
 
     private static HeroEmergeEventLog? FindHeroEmergeLog(Player player)
@@ -468,7 +465,7 @@ public sealed class InvariantFlowTests
                             continue;
                         }
 
-                        MoveControlSettings settings = new(null) { Holder = sprite };
+                        using MoveControlSettings settings = new(null) { Holder = sprite };
                         settings.SetSourcePosition(sprite.HexX, sprite.HexY, sprite.HexLevel);
                         settings.Player = army.Player;
                         settings.ArmyHexSprite = sprite;
@@ -476,9 +473,7 @@ public sealed class InvariantFlowTests
                         settings.SetDestinationPosition(neighborX, neighborY, army.Location.MapLevel);
                         settings.MovePointTable = army.CreateMovePointTable(selection);
                         map.MoveControl.ProcessMove(settings);
-                        bool isPathFound = settings.Path.Count == 2;
-                        _ = settings.Release();
-                        if (isPathFound)
+                        if (settings.Path.Count == 2)
                         {
                             return (sprite, unitIndex, new MapCoordinate((sbyte)neighborX, (sbyte)neighborY, army.Location.MapLevel));
                         }

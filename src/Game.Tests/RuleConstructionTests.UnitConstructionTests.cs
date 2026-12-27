@@ -110,7 +110,7 @@ public sealed partial class RuleConstructionTests
 
     [Theory]
     [MemberData(nameof(UnitClasses))]
-    public void BinarySavedClassIdLoadsTheExactUnitWithOneReference(string name)
+    public void BinarySavedClassIdLoadsTheExactUnit(string name)
     {
         IDisposable previousMapScope = EngineFixture.UseMap(EngineFixture.Engine.StrategicMapOrNull);
         IDisposable previousSetScope = EngineFixture.UsePack(EngineFixture.Engine.GamePackOrNull);
@@ -180,58 +180,20 @@ public sealed partial class RuleConstructionTests
         }
     }
 
-    private static UnitOwner? s_refcountOwner;
-
-    private sealed class ObservedUnit(CustomNode owner) : Troop(owner)
-    {
-        public override int AddRef()
-        {
-            int result = base.AddRef();
-            s_refcountOwner!.Events.Add($"add:{result}");
-            return result;
-        }
-
-        public override int Release()
-        {
-            int result = base.Release();
-            s_refcountOwner!.Events.Add($"release:{result}");
-            return result;
-        }
-    }
-
-    private sealed class ObservedHero(CustomNode owner) : Hero(owner)
-    {
-        public override int AddRef()
-        {
-            int result = base.AddRef();
-            s_refcountOwner!.Events.Add($"add:{result}");
-            return result;
-        }
-
-        public override int Release()
-        {
-            int result = base.Release();
-            s_refcountOwner!.Events.Add($"release:{result}");
-            return result;
-        }
-    }
-
     [Theory]
     [InlineData(false, false)]
     [InlineData(false, true)]
     [InlineData(true, false)]
     [InlineData(true, true)]
-    public void UnitReferenceCountsKeepThePreBaseSequence(bool hero, bool reject)
+    public void ANewTroopJoinsItsOwnerOnce(bool hero, bool reject)
     {
         IDisposable previousScope = EngineFixture.UseMap(EngineFixture.Engine.StrategicMapOrNull);
         EngineFixture.SetMap(null);
         UnitOwner owner = new(reject);
-        s_refcountOwner = owner;
         try
         {
-            Troop value = hero ? new ObservedHero(owner) : new ObservedUnit(owner);
-            Assert.Equal(hero ? new[] { "add:1", "add:1", "insert:0:0", "release:1", "release:1" }
-                : ["add:1", "insert:0:0", "release:1"], owner.Events);
+            Troop value = hero ? new Hero(owner) : new Troop(owner);
+            Assert.Equal(["insert:0:0"], owner.Events);
             Assert.False(value.IsDisposed);
             Assert.Same(reject ? null : owner, value.Owner);
             value.Dispose();
@@ -239,7 +201,6 @@ public sealed partial class RuleConstructionTests
         }
         finally
         {
-            s_refcountOwner = null;
             previousScope.Dispose();
         }
     }

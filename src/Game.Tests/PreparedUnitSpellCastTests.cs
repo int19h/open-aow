@@ -48,23 +48,16 @@ public sealed class PreparedUnitSpellCastTests
         public override int GetHitPoints() => 1;
     }
 
-    // The local input releases the caster after the dialog takes its own reference. This one keeps that reference.
+    // This input keeps the caster, as the dialog does while it is open.
     private sealed class HoldingPlayerInput : IPlayerInput
     {
         public UnitSpellCaster? Caster { get; private set; }
 
-        public void ChooseSpellTargets(SpellCaster caster)
+        public void ChooseSpellTargets(SpellCaster caster) => Caster = (UnitSpellCaster)caster;
+
+        public void ChooseCombatSpellTarget(CombatSpellCaster caster)
         {
-            if (caster is UnitSpellCaster unitCaster)
-            {
-                _ = unitCaster.AddRef();
-                Caster = unitCaster;
-            }
-
-            _ = caster.Release();
         }
-
-        public void ChooseCombatSpellTarget(CombatSpellCaster caster) => _ = caster.Release();
     }
 
     private sealed class PreparedCast : IDisposable
@@ -296,7 +289,7 @@ public sealed class PreparedUnitSpellCastTests
             }
 
             _disposed = true;
-            _ = Caster?.Release();
+            Caster?.Dispose();
             _localInputField.SetValue(EngineFixture.Engine, value: _previousInput);
             HeroResource?.Dispose();
             Map.Dispose();

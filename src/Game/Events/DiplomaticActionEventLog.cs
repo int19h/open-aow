@@ -20,24 +20,11 @@ public partial class DiplomaticActionEventLog(CustomNode? owner, EngineObject ho
     // Diplomacy.pas:1199
     public new const int ClassId = 131_347;
 
-    // SetDiplomaticAction files it when the log is created, and a stored log loads its own. Before that and
-    // after Dispose it is null, and a reader that asks for that state reads the nullable twin.
+    // SetDiplomaticAction files it when the log is created, and a stored log loads its own. Before
+    // that it is null, and a reader that asks for that state reads the nullable twin.
     [AllowNull]
     public DiplomaticAction Action { get; set; }
     public DiplomaticAction? ActionOrNull => Action;
-
-    // Diplomacy.pas:1170
-    public override void Dispose()
-    {
-        DiplomaticAction? action = ActionOrNull;
-        if (action is not null)
-        {
-            _ = action.Release();
-            Action = null;
-        }
-
-        base.Dispose();
-    }
 
     // Diplomacy.pas:1202
     public override void PersistFields(IPersister persister)
@@ -218,8 +205,6 @@ public partial class DiplomaticActionEventLog(CustomNode? owner, EngineObject ho
         DiplomaticAction? previousAction = ActionOrNull;
         if (previousAction != action)
         {
-            _ = (previousAction?.Release());
-
             Action = action?.Copy<DiplomaticAction>(GetEngine());
         }
     }

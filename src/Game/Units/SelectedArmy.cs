@@ -925,67 +925,52 @@ public sealed class SelectedArmy(EngineObject creator) : MoveSelector(creator)
         if (canMove)
         {
             MovePath movePath = [];
-            MultiMoveTokenEvent multiMoveTokenEvent = RefCountedInitialization.Run(
-                () => new MultiMoveTokenEvent(null)
-                {
-                    Simultaneous = false
-                },
-                initialize: built => built.Holder = moves);
-            RefCountedInitialization.HandOffAndRelease(multiMoveTokenEvent, handOff: () =>
+            MultiMoveTokenEvent multiMoveTokenEvent = new(null) { Holder = moves, Simultaneous = false };
+            moves.CalculateMovePositions(ValidateMultiArmyMove);
+            int moveIndex = 0;
+            for (int lastMoveIndex = moves.Count - 1; moveIndex <= lastMoveIndex; moveIndex++)
             {
-                moves.CalculateMovePositions(ValidateMultiArmyMove);
-                int moveIndex = 0;
-                for (int lastMoveIndex = moves.Count - 1; moveIndex <= lastMoveIndex; moveIndex++)
+                MoveSettings moveSettingsLocal = moves.GetMoveSettings(moveIndex);
+                if (moveSettingsLocal.MovePosition < moveSettingsLocal.Path.Count - 1)
                 {
-                    MoveSettings moveSettingsLocal = moves.GetMoveSettings(moveIndex);
-                    if (moveSettingsLocal.MovePosition < moveSettingsLocal.Path.Count - 1)
+                    movePath.Clear();
+                    int stepIndex = moveSettingsLocal.MovePosition;
+                    for (int lastStepIndex = moveSettingsLocal.Path.Count - 1; stepIndex <= lastStepIndex; stepIndex++)
                     {
-                        movePath.Clear();
-                        int stepIndex = moveSettingsLocal.MovePosition;
-                        for (int lastStepIndex = moveSettingsLocal.Path.Count - 1; stepIndex <= lastStepIndex; stepIndex++)
-                        {
-                            _ = movePath.Add(moveSettingsLocal.Path[stepIndex]);
-                        }
-                        bool isArmyMoveReady = false;
-                        ArmyDefaultMoveTokenEvent armyDefaultMoveTokenEvent = RefCountedInitialization.Run(
-                            () => new ArmyDefaultMoveTokenEvent(null),
-                            initialize: built =>
-                            {
-                                built.Holder = moves;
-                                MapCoordinate locationForX = movePath[0].Location;
-                                MapCoordinate locationForY = movePath[0].Location;
-                                MapCoordinate locationForLevel = movePath[0].Location;
-                                moves.GetEngine().OutputDebugString(string.Concat(new string[6]
-                                {
-                                "Moving to: ",
-                                locationForX.X.ToString(CultureInfo.InvariantCulture),
-                                ",",
-                                locationForY.Y.ToString(CultureInfo.InvariantCulture),
-                                ",",
-                                locationForLevel.MapLevel.ToString(CultureInfo.InvariantCulture)
-                                }));
-                                isArmyMoveReady = built.Setup((ArmyHexSprite)moveSettingsLocal.MoveObject!, selection: moveSettingsLocal.Selection.TruncateToByte(), path: movePath, mode: ArmyMoveModes.None);
-                            });
-                        RefCountedInitialization.HandOffAndRelease(armyDefaultMoveTokenEvent, handOff: () =>
-                        {
-                            if (isArmyMoveReady)
-                            {
-                                multiMoveTokenEvent.Events.Add(armyDefaultMoveTokenEvent);
-                            }
-                        });
+                        _ = movePath.Add(moveSettingsLocal.Path[stepIndex]);
+                    }
+
+                    ArmyDefaultMoveTokenEvent armyDefaultMoveTokenEvent = new(null) { Holder = moves };
+                    MapCoordinate locationForX = movePath[0].Location;
+                    MapCoordinate locationForY = movePath[0].Location;
+                    MapCoordinate locationForLevel = movePath[0].Location;
+                    moves.GetEngine().OutputDebugString(string.Concat(new string[6]
+                    {
+                    "Moving to: ",
+                    locationForX.X.ToString(CultureInfo.InvariantCulture),
+                    ",",
+                    locationForY.Y.ToString(CultureInfo.InvariantCulture),
+                    ",",
+                    locationForLevel.MapLevel.ToString(CultureInfo.InvariantCulture)
+                    }));
+                    bool isArmyMoveReady = armyDefaultMoveTokenEvent.Setup((ArmyHexSprite)moveSettingsLocal.MoveObject!, selection: moveSettingsLocal.Selection.TruncateToByte(), path: movePath, mode: ArmyMoveModes.None);
+                    if (isArmyMoveReady)
+                    {
+                        multiMoveTokenEvent.Events.Add(armyDefaultMoveTokenEvent);
                     }
                 }
-                if (multiMoveTokenEvent.Events.Count != 0)
-                {
-                    MoveSettings firstMoveSettings = moves.GetMoveSettings(0);
-                    moves.GetEngine().StrategicMap.TokenManager.GetTokenControl(((ArmyHexSprite)firstMoveSettings.MoveObject!).Army.Player).AddEvent(multiMoveTokenEvent);
-                    isStarted = true;
-                }
-                else
-                {
-                    isStarted = false;
-                }
-            });
+            }
+            if (multiMoveTokenEvent.Events.Count != 0)
+            {
+                MoveSettings firstMoveSettings = moves.GetMoveSettings(0);
+                moves.GetEngine().StrategicMap.TokenManager.GetTokenControl(((ArmyHexSprite)firstMoveSettings.MoveObject!).Army.Player).AddEvent(multiMoveTokenEvent);
+                isStarted = true;
+            }
+            else
+            {
+                isStarted = false;
+            }
+
             movePath.Dispose();
         }
         else

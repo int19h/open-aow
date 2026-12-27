@@ -2,7 +2,6 @@
 using Aow.Engine;
 using Aow.Engine.Nodes;
 using Aow.Formats.Tree;
-using Aow.Game.Combat;
 using Aow.Game.Magic.Abilities;
 using Aow.Game.Magic.Spells;
 using Aow.Game.Session;
@@ -31,8 +30,7 @@ public class UnitSpellTokenEvent : SpellTokenEvent
     // Spells.PAS:1126
     public override void Dispose()
     {
-        // Null when the constructor failed before it was created.
-        _targetUnits?.Dispose();
+        _targetUnits.Dispose();
         base.Dispose();
     }
 
@@ -48,16 +46,8 @@ public class UnitSpellTokenEvent : SpellTokenEvent
     // Spells.PAS:1120
     public UnitSpellTokenEvent(CustomNode? owner) : base(owner)
     {
-        try
-        {
-            TargetUnitIds = [];
-            _targetUnits = new UnitUserList(null) { Holder = CreationHolder() };
-        }
-        catch
-        {
-            RefCountedInitialization.ReleaseOnFailure(this);
-            throw;
-        }
+        TargetUnitIds = [];
+        _targetUnits = new UnitUserList(null) { Holder = CreationHolder() };
     }
 
     // Spells.PAS:1159
@@ -116,14 +106,11 @@ public class UnitSpellTokenEvent : SpellTokenEvent
             {
                 Troop? target = _targetUnits.GetUnit(i);
                 using Troop.OperationPin pin = target.PinOperation();
-                _ = target.AddRef();
                 if (GetEngine().GamePack.SpellControl.GetSpell<UnitSpell>(SpellId.FromInt32(SpellIdExtensions.ToOriginal(EventSpellId))).ExecuteSpell(source, target, mana: EventMana, data: SpellData))
                 {
                     GetEngine().GamePack.SpellControl[SpellId.FromInt32(SpellIdExtensions.ToOriginal(EventSpellId))].CastingDone(source, mana: EventMana);
                     target.Changed();
                 }
-
-                _ = target.Release();
             }
         }
 

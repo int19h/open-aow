@@ -211,7 +211,6 @@ public sealed partial class PopupWindows(UIContext ui) : UIModule(ui)
     {
         dialog.CloseBookForNextLog();
         dialog.SetBookClosedHandler(DelegateRoutines.RebindDelegate<NotifyEvent<object>>(done));
-        _ = (eventValue?.AddRef());
         dialog.BookContext = eventValue;
         dialog.LeftPageLabel.Text = dialog.UI.Engine.StrategicMap.MapName;
         dialog.LeftPageMemo.Items.Clear();

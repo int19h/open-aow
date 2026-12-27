@@ -1,6 +1,5 @@
 // Translated from AoWE.pas.
 using Aow.Engine.Nodes;
-using Aow.Game.Combat;
 using Aow.Game.Draw;
 using Aow.Game.Session;
 using Aow.Game.Units;
@@ -9,29 +8,18 @@ using Aow.Rtl;
 
 namespace Aow.Game.World.Movement;
 
-public partial class MoveControlSettings : EngineObject, IRefCounted
+public partial class MoveControlSettings : EngineObject
 {
 
     // MoveT.PAS:73
     public MoveControlSettings(CustomNode? owner) : base(owner)
     {
-        _refCount = 1;
-        try
-        {
-            ProcessedMapFields = [];
-            Path = [];
-            SubMoves = new SubMoveList(null) { Holder = CreationHolder() };
-            Units = new UnitUserList(null) { Holder = CreationHolder() };
-            Reset();
-        }
-        catch
-        {
-            RefCountedInitialization.ReleaseOnFailure(this);
-            throw;
-        }
+        ProcessedMapFields = [];
+        Path = [];
+        SubMoves = new SubMoveList(null) { Holder = CreationHolder() };
+        Units = new UnitUserList(null) { Holder = CreationHolder() };
+        Reset();
     }
-
-    private int _refCount;
 
     public int MovePointsLimit { get; set; }
     public SubMoveList SubMoves { get; }
@@ -67,35 +55,16 @@ public partial class MoveControlSettings : EngineObject, IRefCounted
     // AddUnitsEx
     public MovePointTable MovePointTable { get; internal set; }
 
+    public bool IsDisposed { get; private set; }
+
     // MoveT.PAS:84
+    // The creator of the settings disposes them, which gives back the holds of Units on its troops. A search
+    // borrows the settings for one call.
     public override void Dispose()
     {
-        Clear();
-        // A construction that failed releases the settings half built, so these tests are live.
-        SubMoves?.Dispose();
-        Path?.Dispose();
-        Units?.Dispose();
+        IsDisposed = true;
+        Units.Dispose();
         base.Dispose();
-    }
-
-    // MoveT.PAS:107
-    public override int AddRef()
-    {
-        _refCount += 1;
-        return _refCount;
-    }
-
-    // MoveT.PAS:113
-    public override int Release()
-    {
-        _refCount -= 1;
-        int result = _refCount;
-        if (_refCount == 0)
-        {
-            Dispose();
-        }
-
-        return result;
     }
 
     // MoveT.PAS:94

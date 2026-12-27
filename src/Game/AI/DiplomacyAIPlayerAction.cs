@@ -2,8 +2,6 @@
 using Aow.Engine.Collections;
 using Aow.Engine.Nodes;
 
-using Aow.Game.Combat;
-
 using Aow.Game.Session;
 
 using Aow.Game.World.Map;
@@ -212,11 +210,9 @@ public class DiplomacyAIPlayerAction(CustomNode? owner) : AIPlayerAction(owner),
 
         if (action is not null)
         {
-            RefCountedInitialization.HandOffAndRelease(action, handOff: () =>
-            {
-                _ = action.Send();
-            });
+            _ = action.Send();
         }
+
         return false;
     }
 

@@ -6,21 +6,18 @@ using Aow.Rtl;
 
 namespace Aow.Game.Units;
 
-public class UnitSelector : IDisposable, IRefCounted
+public class UnitSelector : IDisposable
 {
     // Ability.PAS:575
     public UnitSelector(EngineObject creator)
     {
         Creator = creator;
         Units = new UnitUserList(null) { Holder = Creator.CreationHolder() };
-        _references = 1;
         IsCanceled = false;
     }
 
     // The node that created this selector. It and the nodes it creates reach the engine through it.
     public EngineObject Creator { get; }
-
-    private int _references;
 
     public PlayerId? Player { get; private set; } = PlayerId.Independent;
     public string Caption { get; set; } = "";
@@ -33,8 +30,15 @@ public class UnitSelector : IDisposable, IRefCounted
     private event EventHandler? Selected;
     private event EventHandler? Canceled;
 
+    public bool IsDisposed { get; private set; }
+
     // Ability.PAS:583
-    public virtual void Dispose() => Units.Dispose();
+    // The activation that carries the selector disposes it. That gives back the holds of Units on its troops.
+    public void Dispose()
+    {
+        Units.Dispose();
+        IsDisposed = true;
+    }
 
     // Ability.PAS:605
     public virtual void SetSelection(int selection) => Selection = selection & Selectable;
@@ -73,27 +77,6 @@ public class UnitSelector : IDisposable, IRefCounted
 
     // Ability.PAS:651
     public virtual void OnCancel() => Canceled?.Invoke(this, e: EventArgs.Empty);
-
-    // Ability.PAS:589
-    public int AddRef()
-    {
-        _references += 1;
-        return _references;
-    }
-
-    // Ability.PAS:595
-    public int Release()
-    {
-        _references -= 1;
-        int count = _references;
-        int result = count;
-        if (count == 0)
-        {
-            Dispose();
-        }
-
-        return result;
-    }
 
     // Ability.PAS:633
     public virtual bool Select()

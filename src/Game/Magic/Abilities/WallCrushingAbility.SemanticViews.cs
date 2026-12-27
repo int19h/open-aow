@@ -14,8 +14,9 @@ public partial class WallCrushingAbility
         if (target.GetEnabled())
         {
             DamageCombatAction action = CreateDamageCombatAction(source, target, attack: 6, damage: 6, damageTypes: DamageTypes.Wall);
-            RefCountedInitialization.HandOffAndRelease(action, handOff: () => source.Combat.ExecuteCombatAction(action));
+            source.Combat.ExecuteCombatAction(action);
         }
+
         return true;
     }
 }

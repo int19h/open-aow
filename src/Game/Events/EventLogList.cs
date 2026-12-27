@@ -27,28 +27,25 @@ public class EventLogList(CustomNode? owner) : OwningNode(owner), IChildList<Eve
     public override void MainPersist(IPersister persister)
     {
         // The translate visit does not load, so the original main visit does not clear around the visit
-        // with BeginUpdate and EndUpdate there too, and releases no log.
+        // with BeginUpdate and EndUpdate there too.
         bool isTranslating = persister.Translating();
         using HeldLock? update = persister.Loading || isTranslating ? BeginUpdate() : null;
         base.MainPersist(persister);
-        if (persister.Loading)
-        {
-            for (int i = 0, last = Count - 1; i <= last; i++)
-            {
-                _ = this[i].Release();
-            }
-        }
     }
 
     // EventLog.pas:471
     public override void Clear()
     {
-        for (int i = GetCount() - 1; i >= 0; i--)
+        if (GetCount() == 0)
         {
-            _ = this[i].Release();
+            return;
         }
 
-        ClearChildren();
+        using HeldLock update = BeginUpdate();
+        for (int i = GetCount() - 1; i >= 0; i--)
+        {
+            _ = RemoveChild(this[i]);
+        }
     }
 
     // EventLog.pas:478
@@ -62,7 +59,6 @@ public class EventLogList(CustomNode? owner) : OwningNode(owner), IChildList<Eve
         {
             // The list held it, so it is a log.
             child!.SetOwner(null);
-            _ = child.Release();
             OnChanged();
         }
 
@@ -72,16 +68,6 @@ public class EventLogList(CustomNode? owner) : OwningNode(owner), IChildList<Eve
     // EventLog.pas:456
     public override int AddChild(EngineObject? child)
     {
-        // The list takes its reference before it stores the event, so a stored event always holds
-        // it. The original stored first. The check runs before the reference, and after the
-        // reference only the store runs, whose check repeats this one.
-        CheckChild(child);
-        // As in the original a null fails here.
-        if (child!.AddRef() == -1)
-        {
-            throw new NotSupportedException("EObject doesn't support ReferenceCounting");
-        }
-
         _ = AppendChild(child);
         int result = Count - 1;
         OnChanged();

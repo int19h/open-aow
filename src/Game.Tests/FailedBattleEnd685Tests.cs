@@ -375,10 +375,6 @@ public sealed class FailedBattleEnd685Tests(ITestOutputHelper output)
         {
             return $"{error.GetType().Name}: {error.Message}";
         }
-        finally
-        {
-            _ = move.Release();
-        }
     }
 
     private static List<string> RunMapBattle(OneArmyPerHex682Tests.Board board, FailurePlan plan)

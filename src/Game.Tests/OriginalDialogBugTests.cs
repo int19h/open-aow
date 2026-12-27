@@ -181,8 +181,7 @@ public sealed class OriginalDialogBugTests
 
             Assert.False(dialog.Window.Visible);
             Assert.Null(dialog.CasterOrNull);
-            Assert.Equal(1, caster.ReleaseCount);
-            Assert.Equal(0, caster.Release());
+            Assert.Equal(1, caster.DisposeCount);
         }
         finally
         {
@@ -194,7 +193,7 @@ public sealed class OriginalDialogBugTests
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
-    public void HeroUpgradeCompletesAndReleasesWhenTheHeroIsGone(bool visible)
+    public void HeroUpgradeCompletesWhenTheHeroIsGone(bool visible)
     {
         using UnitMapScope scope = new();
         using UIContext ui = new(EngineFixture.Engine);
@@ -203,21 +202,19 @@ public sealed class OriginalDialogBugTests
         DialogControls.Fill(dialog, owner);
         dialog.Window.Hidden += (_, _) => dialog.DlgHide();
         dialog.Window.Visible = visible;
-        CountingHeroUpgradeEventLog eventValue = new(null!) { UnitId = 99 };
+        HeroUpgradeEventLog eventValue = new(null, holder: EngineFixture.Engine) { UnitId = 99 };
         int completions = 0;
 
         HeroUpgradeDialog.ShowHeroUpgrade(dialog, eventValue: eventValue, completed: _ => completions++);
 
         Assert.False(dialog.Window.Visible);
         Assert.Equal(1, completions);
-        Assert.Equal(1, eventValue.ReleaseCount);
-        Assert.Equal(0, eventValue.Release());
     }
 
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
-    public void CityNegotiationCompletesAndReleasesWhenTheCityIsGone(bool visible)
+    public void CityNegotiationCompletesWhenTheCityIsGone(bool visible)
     {
         using UnitMapScope scope = new();
         using MapContainer container = AttachContainer(scope.Map);
@@ -227,21 +224,19 @@ public sealed class OriginalDialogBugTests
         DialogControls.Fill(dialog, owner);
         dialog.Window.Hidden += (_, _) => dialog.DlgHide();
         dialog.Window.Visible = visible;
-        CountingNegotiateRequestEventLog eventValue = new(null) { Hex = new MapCoordinate(0, 0, 0) };
+        NegotiateRequestEventLog eventValue = new(null, holder: EngineFixture.Engine) { Hex = new MapCoordinate(0, 0, 0) };
         int completions = 0;
 
         CityJoinDialog.ShowCityNegotiation(dialog, eventValue: eventValue, done: _ => completions++);
 
         Assert.False(dialog.Window.Visible);
         Assert.Equal(1, completions);
-        Assert.Equal(1, eventValue.ReleaseCount);
-        Assert.Equal(0, eventValue.Release());
     }
 
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
-    public void CosmagicSurgeryReleasesEachCasterOnceAcrossReplacementAndHide(bool visible)
+    public void CosmagicSurgeryClosesWhenTheReplacingTargetIsGone(bool visible)
     {
         using UnitMapScope scope = new();
         using Troop troop = new(null) { Holder = EngineFixture.Engine, UnitId = 42 };
@@ -260,12 +255,12 @@ public sealed class OriginalDialogBugTests
             CosmagicSurgeryDialog dialog = ui.Load(session, module: new CosmagicSurgeryDialog(ui));
             Frame faceFrame = dialog.Window.Children.OfType<Frame>().Single(frame => frame.Name == "FaceFrame");
             Button castButton = dialog.Window.Children.OfType<Button>().Single(button => button.Name == "CastBtn");
-            CountingCosmagicSurgerySpellCaster first = new(null)
+            CosmagicSurgerySpellCaster first = new(null)
             {
                 Holder = EngineFixture.Engine,
                 TargetUnitId = troop.UnitId,
             };
-            CountingCosmagicSurgerySpellCaster second = new(null)
+            CosmagicSurgerySpellCaster second = new(null)
             {
                 Holder = EngineFixture.Engine,
                 TargetUnitId = 99,
@@ -293,10 +288,6 @@ public sealed class OriginalDialogBugTests
             Assert.Null(drawError);
             Assert.Null(castError);
             Assert.False(dialog.Window.Visible);
-            Assert.Equal(1, first.ReleaseCount);
-            Assert.Equal(1, second.ReleaseCount);
-            Assert.Equal(0, first.Release());
-            Assert.Equal(0, second.Release());
         }
         finally
         {
@@ -309,7 +300,7 @@ public sealed class OriginalDialogBugTests
     [Theory]
     [InlineData(false, 1)]
     [InlineData(true, 0)]
-    public void WizardsTowerReleasesTheReplacedEvent(bool emulate, int replacedCompletions)
+    public void WizardsTowerCompletesTheReplacedEvent(bool emulate, int replacedCompletions)
     {
         using EmulatedOriginalBugs emulation = new(emulate);
         using UnitMapScope scope = new();
@@ -320,25 +311,20 @@ public sealed class OriginalDialogBugTests
         using WizardsTower secondTower = new(null) { Holder = EngineFixture.Engine };
         DialogControls.Fill(dialog, owner);
         dialog.Window.Hidden += (_, _) => dialog.DlgHide();
-        CountingEnterWizardsTowerEventLog first = new(null) { Tower = firstTower };
-        CountingEnterWizardsTowerEventLog second = new(null) { Tower = secondTower };
+        EnterWizardsTowerEventLog first = new(null, holder: EngineFixture.Engine) { Tower = firstTower };
+        EnterWizardsTowerEventLog second = new(null, holder: EngineFixture.Engine) { Tower = secondTower };
         int firstCompletions = 0;
         int secondCompletions = 0;
         WizardsTowerDialog.ShowTower(dialog, eventValue: first, done: _ => firstCompletions++);
 
         WizardsTowerDialog.ShowTower(dialog, eventValue: second, done: _ => secondCompletions++);
 
-        Assert.Equal(1, first.ReleaseCount);
-        Assert.Equal(0, second.ReleaseCount);
         Assert.Equal(replacedCompletions, firstCompletions);
         Assert.Equal(0, secondCompletions);
         Assert.True(dialog.Window.Visible);
         dialog.Window.Visible = false;
-        Assert.Equal(1, second.ReleaseCount);
         Assert.Equal(replacedCompletions, firstCompletions);
         Assert.Equal(1, secondCompletions);
-        Assert.Equal(0, first.Release());
-        Assert.Equal(0, second.Release());
     }
 
     // Issue 661, deviations.md section 156: the window of the tower shows the doubled price too.
@@ -367,7 +353,7 @@ public sealed class OriginalDialogBugTests
         try
         {
             MemberNames.Field(typeof(WizardsTower), name: "SpellId")!.SetValue(tower, value: spellId);
-            CountingEnterWizardsTowerEventLog visit = new(null) { Tower = tower };
+            EnterWizardsTowerEventLog visit = new(null, holder: EngineFixture.Engine) { Tower = tower };
             Spell spell = spellControl[spellId]!;
             EngineFixture.Engine.StrategicMap.GlobalMagicControl.IncrementDoubleSphereManaCount(spell.MagicSphere);
 
@@ -377,7 +363,6 @@ public sealed class OriginalDialogBugTests
             Assert.EndsWith("gold" + mark, actualString: dialog.PriceLabel.Text, comparisonType: StringComparison.Ordinal);
             Assert.StartsWith("For ", actualString: dialog.PriceLabel.Text, comparisonType: StringComparison.Ordinal);
             dialog.Window.Visible = false;
-            Assert.Equal(0, visit.Release());
         }
         finally
         {
@@ -404,7 +389,6 @@ public sealed class OriginalDialogBugTests
         HeroJoinDialog.ShowHeroJoin(dialog, eventValue, done: static _ => { });
 
         Assert.False(dialog.Window.Visible);
-        Assert.Equal(0, eventValue.Release());
         dialog.HeroJoinDialogDestroy();
     }
 
@@ -439,7 +423,6 @@ public sealed class OriginalDialogBugTests
         }
 
         Assert.False(dialog.Book.Visible);
-        Assert.Equal(0, activation.Release());
         dialog.SpellBookDestroy();
     }
 
@@ -539,8 +522,6 @@ public sealed class OriginalDialogBugTests
         dialog.Execute(second);
 
         Assert.False(dialog.Window.Visible);
-        Assert.Equal(0, first.Release());
-        Assert.Equal(0, second.Release());
     }
 
     [Theory]
@@ -580,7 +561,6 @@ public sealed class OriginalDialogBugTests
         }
 
         Assert.False(dialog.Window.Visible);
-        Assert.Equal(0, request.Release());
     }
 
     private static MapContainer AttachContainer(GameMap map)
@@ -624,56 +604,12 @@ public sealed class OriginalDialogBugTests
 
     private sealed class CountingUnitSpellCaster(CustomNode? owner) : UnitSpellCaster(owner)
     {
-        internal int ReleaseCount { get; private set; }
+        internal int DisposeCount { get; private set; }
 
-        public override int Release()
+        public override void Dispose()
         {
-            ReleaseCount++;
-            return base.Release();
-        }
-    }
-
-    private sealed class CountingCosmagicSurgerySpellCaster(CustomNode? owner) : CosmagicSurgerySpellCaster(owner)
-    {
-        internal int ReleaseCount { get; private set; }
-
-        public override int Release()
-        {
-            ReleaseCount++;
-            return base.Release();
-        }
-    }
-
-    private sealed class CountingHeroUpgradeEventLog(CustomNode owner) : HeroUpgradeEventLog(owner, holder: EngineFixture.Engine)
-    {
-        internal int ReleaseCount { get; private set; }
-
-        public override int Release()
-        {
-            ReleaseCount++;
-            return base.Release();
-        }
-    }
-
-    private sealed class CountingNegotiateRequestEventLog(CustomNode? owner) : NegotiateRequestEventLog(owner, holder: EngineFixture.Engine)
-    {
-        internal int ReleaseCount { get; private set; }
-
-        public override int Release()
-        {
-            ReleaseCount++;
-            return base.Release();
-        }
-    }
-
-    private sealed class CountingEnterWizardsTowerEventLog(CustomNode? owner) : EnterWizardsTowerEventLog(owner, holder: EngineFixture.Engine)
-    {
-        internal int ReleaseCount { get; private set; }
-
-        public override int Release()
-        {
-            ReleaseCount++;
-            return base.Release();
+            DisposeCount += 1;
+            base.Dispose();
         }
     }
 

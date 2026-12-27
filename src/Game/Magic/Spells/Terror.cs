@@ -29,16 +29,14 @@ public class Terror : CombatSpell
     // CombatSpells.pas:1775
     public override CombatAction CreateCombatAction(CombatObject source, CombatObject target, bool chargeMana)
     {
-        TacticalBattleTerrorCombatAction action = new(null);
-        return RefCountedInitialization.Run(action, initialize: () =>
+        TacticalBattleTerrorCombatAction action = new(null) { Holder = CreationHolder() };
+        action.Generate(source, target);
+        if (chargeMana && source is CombatUnit sourceUnit)
         {
-            action.Holder = CreationHolder();
-            action.Generate(source, target);
-            if (chargeMana && source is CombatUnit sourceUnit)
-            {
-                action.ManaCost = sourceUnit.Troop.CastingMana(this);
-            }
-        });
+            action.ManaCost = sourceUnit.Troop.CastingMana(this);
+        }
+
+        return action;
     }
 
     // CombatSpells.pas:1862
@@ -81,17 +79,14 @@ public class Terror : CombatSpell
     // CombatSpells.pas:1815
     public override bool FastBattleExecuteCombatCommand(FastBattleUnit source, FastBattleCommand command)
     {
-        FastBattleTerrorCombatAction action = new(null);
-        _ = RefCountedInitialization.Run(action, initialize: () =>
+        FastBattleTerrorCombatAction action = new(null) { Holder = CreationHolder() };
+        action.Generate(source);
+        if (source is CombatUnit sourceUnit)
         {
-            action.Holder = CreationHolder();
-            action.Generate(source);
-            if (source is CombatUnit sourceUnit)
-            {
-                action.ManaCost = sourceUnit.Troop.CastingMana(this);
-            }
-        });
-        RefCountedInitialization.HandOffAndRelease(action, handOff: () => source.Combat.ExecuteCombatAction(action));
+            action.ManaCost = sourceUnit.Troop.CastingMana(this);
+        }
+
+        source.Combat.ExecuteCombatAction(action);
         return true;
     }
 

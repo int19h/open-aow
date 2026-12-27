@@ -23,7 +23,7 @@ public sealed class HeroLibrary(CustomNode? owner) : Engine.Nodes.ReferenceNode(
 
     int IChildSink<Hero>.AddChild(Hero child) => AddChild(child);
 
-    // Templates end with the library. Release no longer disposes them.
+    // Templates end with the library.
     public override void Clear()
     {
         while (Count > 0)
@@ -36,8 +36,7 @@ public sealed class HeroLibrary(CustomNode? owner) : Engine.Nodes.ReferenceNode(
 
             if (Count > 0 && ReferenceEquals(GetChild(Count - 1), child))
             {
-                // A disposed hero stays on this library. Release rejects a disposed troop.
-                _ = child is Hero { IsDisposed: true } ? DropChild(child) : RemoveChild(child);
+                _ = RemoveChild(child);
             }
         }
     }
@@ -67,15 +66,8 @@ public sealed class HeroLibrary(CustomNode? owner) : Engine.Nodes.ReferenceNode(
             hero.LibraryId = CreateUniqueLibraryId();
         }
 
-        // The library takes its reference before it stores the hero, so a stored hero always holds
-        // it. The original stored first. After the reference only the store runs, and its check
-        // repeats the one above.
-        if (child!.AddRef() == -1)
-        {
-            throw new NotSupportedException("EObject doesn't support ReferenceCounting");
-        }
-
-        _ = AppendChild(child);
+        hero.ThrowIfDisposed();
+        _ = AppendChild(hero);
         return Heroes.Count - 1;
     }
 

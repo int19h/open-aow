@@ -86,7 +86,7 @@ public sealed class RaceResource(CustomNode? owner) : EngineResource(owner), IEn
     }
 
     // PlayerC.PAS:1798
-    public override int AddRef()
+    public int AddRef()
     {
         if (_references == 0)
         {
@@ -98,7 +98,7 @@ public sealed class RaceResource(CustomNode? owner) : EngineResource(owner), IEn
     }
 
     // PlayerC.PAS:1805
-    public override int Release()
+    public int Release()
     {
         _references -= 1;
         if (_references == 0)

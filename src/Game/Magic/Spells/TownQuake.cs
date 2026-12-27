@@ -88,51 +88,45 @@ public class TownQuake : CityTargetSpell
     // CitySpells.pas:773
     public void TriggerArmyDamage(Troop source, ArmyHexSprite armyHexSprite)
     {
-        ArmyEventLog log = RefCountedInitialization.Run(
-            () => new ArmyEventLog(null, holder: CreationHolder()),
-            initialize: built =>
-            {
-                built.ArmyText = AbilityRules.TranslateResourceString(GetEngine(), S: s_townQuakeDamageText);
-                built.Player = source.Player;
-            });
-        RefCountedInitialization.HandOffAndRelease(log, handOff: releaseLog =>
+        ArmyEventLog log = new(null, holder: CreationHolder())
         {
-            string townQuake = AbilityRules.TranslateResourceString(GetEngine(), S: s_townQuakeText);
-            _ = log.ArmyMessages.Add(townQuake);
-            log.ArmyIcon = 2;
-            log.ArmyView.Setup(armyHexSprite.Army, selection: 255);
-            using (armyHexSprite.Army.BeginUpdate())
+            ArmyText = AbilityRules.TranslateResourceString(GetEngine(), S: s_townQuakeDamageText),
+            Player = source.Player,
+        };
+        string townQuake = AbilityRules.TranslateResourceString(GetEngine(), S: s_townQuakeText);
+        _ = log.ArmyMessages.Add(townQuake);
+        log.ArmyIcon = 2;
+        log.ArmyView.Setup(armyHexSprite.Army, selection: 255);
+        using (armyHexSprite.Army.BeginUpdate())
+        {
+            bool isDamaged = false;
+            for (int i = 0, last = armyHexSprite.Army.Units.Count - 1; i <= last; i++)
             {
-                bool isDamaged = false;
-                for (int i = 0, last = armyHexSprite.Army.Units.Count - 1; i <= last; i++)
+                Troop? troop = armyHexSprite.Army.Units.GetUnit(i);
+                int damage = troop.ExecuteDamageRole(7, damage: 5, damageTypes: DamageTypes.Physical);
+                if (damage > troop.GetHitPoints())
                 {
-                    Troop? troop = armyHexSprite.Army.Units.GetUnit(i);
-                    int damage = troop.ExecuteDamageRole(7, damage: 5, damageTypes: DamageTypes.Physical);
-                    if (damage > troop.GetHitPoints())
-                    {
-                        damage = troop.GetHitPoints();
-                    }
-
-                    if (damage > 0)
-                    {
-                        troop.SetHitPoints((sbyte)(troop.GetHitPoints() - damage));
-                        isDamaged = true;
-                    }
-
-                    log.DamageValues.Add(damage.TruncateToByte());
-                    log.DamageTypes.Add(7);
+                    damage = troop.GetHitPoints();
                 }
 
-                if (isDamaged)
+                if (damage > 0)
                 {
-                    log.ValidateGameOver();
-                    EventLog.DistributeLocationEventLog(y: armyHexSprite.HexY, level: armyHexSprite.HexLevel, x: armyHexSprite.HexX, log: log, player: armyHexSprite.Army.Player, execute: true);
+                    troop.SetHitPoints((sbyte)(troop.GetHitPoints() - damage));
+                    isDamaged = true;
                 }
 
-                releaseLog();
-                armyHexSprite.Army.Validate();
+                log.DamageValues.Add(damage.TruncateToByte());
+                log.DamageTypes.Add(7);
             }
-        });
+
+            if (isDamaged)
+            {
+                log.ValidateGameOver();
+                EventLog.DistributeLocationEventLog(y: armyHexSprite.HexY, level: armyHexSprite.HexLevel, x: armyHexSprite.HexX, log: log, player: armyHexSprite.Army.Player, execute: true);
+            }
+
+            armyHexSprite.Army.Validate();
+        }
     }
 
     private static readonly string s_townQuakeDamageText = "Town Quake Damage";

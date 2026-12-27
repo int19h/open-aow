@@ -231,18 +231,12 @@ public partial class Altar(CustomNode? owner) : PlayerStructure(owner)
     {
         if (CanTarget().IsAllowed && !GetEngine().StrategicMap.Players.GetPlayers(Player).GetBusy())
         {
-            // The initialization below sets it.
-            TokenControl? eventControl = null;
-            StructureTokenEvent tokenEvent = RefCountedInitialization.Run(
-                CreateTokenEvent,
-                initialize: built =>
-                {
-                    SetupTokenEvent(built);
-                    built.Param = x + (y << 8) + (mapLevel << 16);
-                    built.Action = 0;
-                    eventControl = GetEngine().StrategicMap.TokenManager.GetTokenControl(Player);
-                });
-            RefCountedInitialization.HandOffAndRelease(tokenEvent, handOff: () => eventControl!.AddEvent(tokenEvent));
+            StructureTokenEvent tokenEvent = CreateTokenEvent();
+            SetupTokenEvent(tokenEvent);
+            tokenEvent.Param = x + (y << 8) + (mapLevel << 16);
+            tokenEvent.Action = 0;
+            TokenControl eventControl = GetEngine().StrategicMap.TokenManager.GetTokenControl(Player);
+            eventControl.AddEvent(tokenEvent);
             return true;
         }
         else

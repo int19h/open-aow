@@ -5,7 +5,6 @@ using Aow.Engine.Nodes;
 using Aow.Formats.Tree;
 using Aow.Game.Audio;
 using Aow.Game.Catalog;
-using Aow.Game.Combat;
 using Aow.Game.Commands;
 using Aow.Game.Draw;
 using Aow.Game.Draw.Images;
@@ -287,18 +286,14 @@ public sealed class Item : AbilityOwner, IOwned<ItemOwner>, IOwnedSink<ItemOwner
         ThrowIfDisposed();
         if (CanUse(hero).IsAllowed && !GetEngine().StrategicMap.Players.GetPlayers(hero.Player).GetBusy())
         {
-            // The initializer below sets it.
-            TokenControl eventValueControl = null!;
-            ItemTokenEvent eventValue = RefCountedInitialization.Run(
-                () => new ItemTokenEvent(null),
-                initialize: built =>
-                {
-                    built.Holder = CreationHolder();
-                    built.ItemId = ItemId;
-                    built.HeroId = hero.UnitId;
-                    eventValueControl = GetEngine().StrategicMap.TokenManager.GetTokenControl(hero.Player);
-                });
-            RefCountedInitialization.HandOffAndRelease(eventValue, handOff: () => eventValueControl.AddEvent(eventValue));
+            ItemTokenEvent eventValue = new(null)
+            {
+                Holder = CreationHolder(),
+                ItemId = ItemId,
+                HeroId = hero.UnitId,
+            };
+            TokenControl eventValueControl = GetEngine().StrategicMap.TokenManager.GetTokenControl(hero.Player);
+            eventValueControl.AddEvent(eventValue);
             return true;
         }
         else

@@ -10,13 +10,6 @@ using Aow.Rtl.Host;
 
 namespace Aow.Game.Combat;
 
-// The melee token holds a strike the moment it is built, so a throw inside damage generation
-// still has an action the failure end can release.
-internal interface IMeleeStrikeHolder
-{
-    void HoldStrike(StrikeCombatAction action);
-}
-
 // count, capacity, strikes, combat objects, cached damage values, units, strike counts,
 // attacker/defender damage types
 public sealed class MeleeRound(EngineObject creator) : IDisposable
@@ -386,24 +379,14 @@ public sealed class MeleeRound(EngineObject creator) : IDisposable
                     // The round has strikes, so its calculation set both objects.
                     if (!_attacker!.GetLocked())
                     {
-                        result = new StrikeCombatAction(null);
-                        _ = RefCountedInitialization.Run(result, initialize: hold =>
+                        result = new StrikeCombatAction(null) { Holder = Creator.CreationHolder() };
+                        int damage = _attacker.GetDamage();
+                        int attack = _attacker.GetAttack();
+                        result.Generate(_attacker, target: _defender!, attack: (attack + _strikes[index].AttackBonus).TruncateToSByte(), damage: (damage + _strikes[index].DamageBonus).TruncateToSByte(), damageTypes: AttackerDamageTypes);
+                        if (_attacker.GetAbilityEnabled(AbilityId.LifeStealing))
                         {
-                            result.Holder = Creator.CreationHolder();
-                            if (Creator is IMeleeStrikeHolder holder)
-                            {
-                                holder.HoldStrike(result);
-                                hold.HandOff();
-                            }
-
-                            int damage = _attacker.GetDamage();
-                            int attack = _attacker.GetAttack();
-                            result.Generate(_attacker, target: _defender!, attack: (attack + _strikes[index].AttackBonus).TruncateToSByte(), damage: (damage + _strikes[index].DamageBonus).TruncateToSByte(), damageTypes: AttackerDamageTypes);
-                            if (_attacker.GetAbilityEnabled(AbilityId.LifeStealing))
-                            {
-                                result.StrikeMode |= StrikeModes.LifeStealing;
-                            }
-                        });
+                            result.StrikeMode |= StrikeModes.LifeStealing;
+                        }
                     }
 
                     break;
@@ -411,21 +394,11 @@ public sealed class MeleeRound(EngineObject creator) : IDisposable
                     // The round has strikes, so its calculation set both objects.
                     if (!_defender!.GetLocked())
                     {
-                        result = new StrikeCombatAction(null);
-                        _ = RefCountedInitialization.Run(result, initialize: hold =>
-                        {
-                            result.Holder = Creator.CreationHolder();
-                            if (Creator is IMeleeStrikeHolder holder)
-                            {
-                                holder.HoldStrike(result);
-                                hold.HandOff();
-                            }
-
-                            result.SetDefensive(true);
-                            int damage = _defender.GetDamage();
-                            int attack = _defender.GetAttack();
-                            result.Generate(_defender, target: _attacker!, attack: (attack + _strikes[index].AttackBonus).TruncateToSByte(), damage: (damage + _strikes[index].DamageBonus).TruncateToSByte(), damageTypes: _defenderDamageTypes);
-                        });
+                        result = new StrikeCombatAction(null) { Holder = Creator.CreationHolder() };
+                        result.SetDefensive(true);
+                        int damage = _defender.GetDamage();
+                        int attack = _defender.GetAttack();
+                        result.Generate(_defender, target: _attacker!, attack: (attack + _strikes[index].AttackBonus).TruncateToSByte(), damage: (damage + _strikes[index].DamageBonus).TruncateToSByte(), damageTypes: _defenderDamageTypes);
                     }
 
                     break;

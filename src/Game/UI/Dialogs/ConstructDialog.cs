@@ -27,9 +27,6 @@ public sealed partial class ConstructDialog(UIContext ui) : UIModule(ui)
     // AoWConstructDlg.pas:117
     public void Execute(AbilityActivation request)
     {
-        _ = (RequestOrNull?.Release());
-
-        _ = request.AddRef();
         Request = request;
         if (UI.Engine.StrategicMap.UnitControl.FindUnitInPlay(Request.UnitId) is null)
         {
@@ -44,11 +41,7 @@ public sealed partial class ConstructDialog(UIContext ui) : UIModule(ui)
     }
 
     // AoWConstructDlg.pas:108
-    public void Finish()
-    {
-        _ = (RequestOrNull?.Release());
-        Request = null;
-    }
+    public void Finish() => Request = null;
 
     // AoWConstructDlg.pas:142
     public void UpdateConstructions()

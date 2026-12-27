@@ -257,7 +257,7 @@ public sealed class OwnershipUnionTests
     }
 
     [Fact]
-    public void InsertedTokenEventKeepsItsPlaceAndTakesAReference()
+    public void AnInsertedTokenEventKeepsItsPlace()
     {
         TokenEventList events = new(null) { Holder = EngineFixture.Engine };
         TokenEvent first = new(null) { Holder = EngineFixture.Engine };
@@ -267,7 +267,6 @@ public sealed class OwnershipUnionTests
         events.Add(second);
         events.Insert(1, tokenEvent: inserted);
         Assert.Equal(new[] { first, inserted, second }, Enumerable.Range(0, events.Count).Select(index => events[index]));
-        Assert.Equal(2, inserted.RefCount);
         AIBudgetList budgets = new(null) { Holder = EngineFixture.Engine };
         OwningNode stranger = new(null) { Holder = EngineFixture.Engine };
         _ = Assert.Throws<ArgumentException>(() => budgets.InsertChild(0, child: stranger));
