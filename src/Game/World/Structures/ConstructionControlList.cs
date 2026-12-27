@@ -1,5 +1,6 @@
 // Translated from AoWE.pas.
 using Aow.Engine.Nodes;
+using Aow.Rtl;
 
 namespace Aow.Game.World.Structures;
 
@@ -19,19 +20,9 @@ public sealed class ConstructionControlList(CustomNode? owner) : OwningNode(owne
     // AoWAb.PAS:5523
     public ConstructionControl? FindId(int id)
     {
-        ConstructionControl? result = null;
-        int index = GetCount();
-        while (result is null && index != 0)
-        {
-            index -= 1;
-            // { Read the list again after the virtual ID call. }
-            if (this[index].Id() == id)
-            {
-                result = this[index];
-            }
-        }
-
-        return result;
+        // Id is virtual. The list is read again after that call, as the loop read it.
+        int index = this.FindLastIndex(id, match: static (sought, control) => control.Id() == sought);
+        return index >= 0 ? this[index] : null;
     }
 
     // The caller names the control registered at the id. Another class throws. A missing id returns

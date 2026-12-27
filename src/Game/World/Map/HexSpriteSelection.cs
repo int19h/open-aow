@@ -111,23 +111,7 @@ public sealed partial class HexSpriteSelection(CustomNode? owner) : ControlStyle
     }
 
     // HSEngine.pas:3740
-    public HexSprite? FindClass(Type spriteClass)
-    {
-        HexSprite? result = null;
-        int index = 0;
-        while (index != Count && result is null)
-        {
-            HexSprite hexSprite = this[index];
-            if (spriteClass.IsInstanceOfType(hexSprite))
-            {
-                result = this[index];
-            }
-
-            index += 1;
-        }
-
-        return result;
-    }
+    public HexSprite? FindClass(Type spriteClass) => this.FirstOrDefault(spriteClass.IsInstanceOfType);
 
     // HSEngine.pas:3756
     public HexSprite GetHexSprite(int index) => this[index];

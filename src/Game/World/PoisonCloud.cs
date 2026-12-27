@@ -178,18 +178,8 @@ public class PoisonCloud(CustomNode? owner) : MultiHexMapObject(owner), IArmyPre
 
     // PoisonC.pas:129
     public bool CanDoDamage(UnitUserList units)
-    {
-        bool result = false;
-        int index = units.GetCount();
-        while (!result && index != 0)
-        {
-            index -= 1;
-            Troop? troop = units.GetUnit(index);
-            result = !troop.GetImmunityTypes().Contains(DamageTypes.Poison) && !troop.GetAbilityEnabled(AbilityId.Flying);
-        }
-
-        return result;
-    }
+        => units.FindLastIndex(static troop =>
+            !troop.GetImmunityTypes().Contains(DamageTypes.Poison) && !troop.GetAbilityEnabled(AbilityId.Flying)) >= 0;
 
     // PoisonC.pas:142
     public void ArmyPlaced(ArmyHexSprite armyHexSprite)

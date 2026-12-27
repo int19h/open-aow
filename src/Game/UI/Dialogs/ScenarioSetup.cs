@@ -236,13 +236,10 @@ public sealed partial class ScenarioSetup(UIContext ui) : UIModule(ui)
                 if (SetupControl.GetHost())
                 {
                     SetupSettings settings = SetupControl.Settings;
-                    int remotePlayerIndex = 0;
-                    while (remotePlayerIndex != settings.RemotePlayers.Count && settings.RemotePlayers.GetPlayers(remotePlayerIndex).RemoteId == settings.HostRemoteId)
-                    {
-                        remotePlayerIndex++;
-                    }
-
-                    if (remotePlayerIndex != settings.RemotePlayers.Count)
+                    int remotePlayerIndex = settings.RemotePlayers.FindIndex(
+                        settings.HostRemoteId,
+                        match: static (sought, player) => player.RemoteId != sought);
+                    if (remotePlayerIndex >= 0)
                     {
                         SetupControl.SetHostRemoteId(settings.RemotePlayers.GetPlayers(remotePlayerIndex).RemoteId);
                     }

@@ -127,18 +127,8 @@ public class PoisonPlant(CustomNode? owner) : ImageLibraryTerrainMapObject(owner
 
     // PoisonP.pas:105
     public bool CanDoDamage(UnitUserList units)
-    {
-        bool result = false;
-        int i = units.Count;
-        while (!result && i != 0)
-        {
-            i -= 1;
-            Troop? u = units.GetUnit(i);
-            result = !u.GetImmunityTypes().Contains(DamageTypes.Poison) && !u.GetAbilityEnabled(AbilityId.Flying);
-        }
-
-        return result;
-    }
+        => units.FindLastIndex(static troop =>
+            !troop.GetImmunityTypes().Contains(DamageTypes.Poison) && !troop.GetAbilityEnabled(AbilityId.Flying)) >= 0;
 
     // PoisonP.pas:120
     public void TriggerArmyDamage(ArmyHexSprite armyHexSprite)

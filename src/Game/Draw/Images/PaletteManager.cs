@@ -77,14 +77,8 @@ public sealed class PaletteManager : IDisposable
     // ImageLib.pas:7039
     public LibraryImagePalette RegisterPalette(Palette palette)
     {
-        int index = Palettes.Count;
-        bool found = false;
-        while (index != 0 && !found)
-        {
-            index -= 1;
-            found = palette.Compare(Palettes[index].Palette);
-        }
-        if (!found)
+        int index = Palettes.FindLastIndex(palette, match: static (sought, stored) => sought.Compare(stored.Palette));
+        if (index < 0)
         {
             LibraryImagePalette newPalette = new();
             newPalette.Palette.Assign(palette);

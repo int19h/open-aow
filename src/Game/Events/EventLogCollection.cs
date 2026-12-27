@@ -1,4 +1,5 @@
 using System.Collections;
+using Aow.Rtl;
 
 namespace Aow.Game.Events;
 
@@ -35,21 +36,7 @@ public readonly struct EventLogCollection : IReadOnlyList<EventLog>
     public EventLog GetEvents(int index) => this[index];
 
     // EventLog.pas:514
-    public EventLog? FindId(int id)
-    {
-        int index = Count;
-        EventLog? result = null;
-        while (index != 0 && result is null)
-        {
-            index -= 1;
-            if (this[index].Id == id)
-            {
-                return this[index];
-            }
-        }
-
-        return result;
-    }
+    public EventLog? FindId(int id) => this.FindLast(log => log.Id == id);
 
     // Equals and GetHashCode throw so a hash of this value cannot take an identity hash on the game thread (issue 417).
     public override bool Equals(object? obj)
