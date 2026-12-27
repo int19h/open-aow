@@ -1,7 +1,5 @@
 // Translated from AoWE.pas.
 using Aow.Engine.Nodes;
-using Aow.Game.Catalog;
-using Aow.Game.Magic;
 
 using Aow.Rtl;
 
@@ -29,36 +27,6 @@ public sealed class UnitGFXResourceList : ResourceCollection, IChildList<UnitGra
 
     /// <summary>The resource under the index, or null when the game set has none.</summary>
     public UnitGraphicsResource? GetUnitGraphicsResourceOrNull(int index) => GetUnitGraphicsResource(index);
-
-    public CatalogKey KeyOf(UnitGraphicsResource resource)
-    {
-        int slot = FindChildIndex(resource);
-        if (!ReferenceEquals(resource.Owner, this) || slot < 0)
-        {
-            throw new InvalidOperationException("A unit graphic must have its place in the unit graphics catalog before its key is read.");
-        }
-
-        string name = CatalogName.ForRow(CatalogMaps.UnitGraphics, position: slot, derivedName: CatalogName.ForUnitGraphics(resource));
-        return new(CatalogKey.BaseModId, Name: name);
-    }
-
-    public UnitGraphicsResource? Find(CatalogKey key)
-    {
-        if (key.ModId == CatalogKey.BaseModId && CatalogMaps.UnitGraphics.FindName(key.Name) is { } row)
-        {
-            return GetUnitGraphicsResourceOrNull(row.OriginalIndex);
-        }
-
-        for (int slot = 0; slot < Count; slot++)
-        {
-            if (this[slot] is { } resource && resource.StableKey == key)
-            {
-                return resource;
-            }
-        }
-
-        return null;
-    }
 
     // UnitHS.PAS:144
     public void CreateUnitGraphicsSelectionList(DelphiStringCollection list)

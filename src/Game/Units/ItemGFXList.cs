@@ -1,7 +1,5 @@
 // Translated from AoWE.pas.
 using Aow.Engine.Nodes;
-using Aow.Game.Catalog;
-using Aow.Game.Magic;
 
 using Aow.Rtl;
 
@@ -23,36 +21,6 @@ public sealed class ItemGFXList : ResourceCollection, IChildList<ItemGraphics>
 
     // Army.PAS:5182
     public ItemGraphics? GetItemGraphics(int index) => index >= 0 && index < Count ? this[index] : null;
-
-    public CatalogKey KeyOf(ItemGraphics resource)
-    {
-        int slot = FindChildIndex(resource);
-        if (!ReferenceEquals(resource.Owner, this) || slot < 0)
-        {
-            throw new InvalidOperationException("An item graphic must have its place in the item graphics catalog before its key is read.");
-        }
-
-        string name = CatalogName.ForRow(CatalogMaps.ItemGraphics, position: slot, derivedName: CatalogName.ForItemGraphics(resource));
-        return new(CatalogKey.BaseModId, Name: name);
-    }
-
-    public ItemGraphics? Find(CatalogKey key)
-    {
-        if (key.ModId == CatalogKey.BaseModId && CatalogMaps.ItemGraphics.FindName(key.Name) is { } row)
-        {
-            return GetItemGraphics(row.OriginalIndex);
-        }
-
-        for (int slot = 0; slot < Count; slot++)
-        {
-            if (this[slot] is { } resource && resource.StableKey == key)
-            {
-                return resource;
-            }
-        }
-
-        return null;
-    }
 
     // Army.PAS:5189
     public int FindItemTypeGraphics(ItemType itemType)

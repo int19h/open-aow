@@ -1,7 +1,5 @@
 // Translated from AoWE.pas.
 using Aow.Engine.Nodes;
-using Aow.Game.Catalog;
-using Aow.Game.Magic;
 
 namespace Aow.Game.Units;
 
@@ -20,36 +18,6 @@ public sealed class FaceResourceList : ResourceCollection, IChildList<FaceResour
 
     // Ability.PAS:540
     public FaceResource? GetFaceResource(int index) => index < Count && index >= 0 ? this[index] : null;
-
-    public CatalogKey KeyOf(FaceResource resource)
-    {
-        int slot = FindChildIndex(resource);
-        if (!ReferenceEquals(resource.Owner, this) || slot < 0)
-        {
-            throw new InvalidOperationException("A face resource must have its place in the face catalog before its key is read.");
-        }
-
-        string name = CatalogName.ForRow(CatalogMaps.Faces, position: slot, derivedName: CatalogName.ForFace(resource));
-        return new(CatalogKey.BaseModId, Name: name);
-    }
-
-    public FaceResource? Find(CatalogKey key)
-    {
-        if (key.ModId == CatalogKey.BaseModId && CatalogMaps.Faces.FindName(key.Name) is { } row)
-        {
-            return GetFaceResource(row.OriginalIndex);
-        }
-
-        for (int slot = 0; slot < Count; slot++)
-        {
-            if (this[slot] is { } resource && resource.StableKey == key)
-            {
-                return resource;
-            }
-        }
-
-        return null;
-    }
 
     // Ability.PAS:547
     public int PreviousFace(int index)
