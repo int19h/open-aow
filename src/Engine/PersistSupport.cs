@@ -303,7 +303,8 @@ public static class PersistSupport
     }
 
     /// <summary>
-    /// A port-only integer. A save with the emulation switch off stores <paramref name="live"/>.
+    /// A port-only integer. A save with the emulation switch off stores <paramref name="live"/>, a zero
+    /// included.
     /// A load with the switch off returns the stored value and leaves the live field alone. A load
     /// with the switch on skips a present member. An absent member returns null. <paramref name="storeWhen"/>
     /// is the value-level presence rule, and a false value omits the member.
@@ -323,12 +324,13 @@ public static class PersistSupport
                 return null;
             }
 
-            return persister.Int32(name, value: 0);
+            return persister.RawInt32(name, value: 0);
         }
 
         if (storeWhen && !persister.EmulatesOriginalBugs())
         {
-            _ = persister.Int32(name, value: live);
+            // The plain integer leaves a zero out, and an absent member says something else here.
+            _ = persister.RawInt32(name, value: live);
         }
 
         return null;

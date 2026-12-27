@@ -102,11 +102,11 @@ public sealed class GamePackDocumentBackingTests
             JsonObject hero = (JsonObject)((JsonArray)library["Heroes"]!).Items[0];
             if (hero.Find("Player") is { } player)
             {
-                player.Value = new JsonInteger(300);
+                player.Value = new JsonString("Player[300]");
             }
             else
             {
-                _ = hero.Add("Player", new JsonInteger(300));
+                _ = hero.Add("Player", new JsonString("Player[300]"));
             }
             File.WriteAllBytes(fileName, bytes: GameFiles.Write(document));
 

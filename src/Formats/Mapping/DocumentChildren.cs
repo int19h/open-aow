@@ -21,7 +21,7 @@ public static class DocumentChildren
         DocumentNodePath list = path.Member(name);
         IEnumerable<(JsonValue Value, DocumentNodePath Path)> children = node[name] switch
         {
-            JsonObject table when classValue!.Slots is NamedSlots => table.Members.Select(member => (member.Value, list.Member(member.Name))),
+            JsonObject table when classValue!.Slots.IsTable => table.Members.Select(member => (member.Value, list.Member(member.Name))),
             JsonObject only => [(only, list)],
             JsonArray items => items.Items.Select((item, index) => (item, list.Item(index))),
             _ => [],

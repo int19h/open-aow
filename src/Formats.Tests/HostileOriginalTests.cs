@@ -186,7 +186,7 @@ public sealed class HostileOriginalTests : FormatsTest
         Assert.Equal(Codes.Range, sequence.Diagnostic.Code);
         Assert.Equal("root.ImageSequences[0][0].Mode", sequence.Diagnostic.Path);
 
-        JsonObject document = new JsonObject().Add("Behavior", new JsonInteger(9));
+        JsonObject document = new JsonObject().Add("Race", new JsonString("Human")).Add("LeaderSetup", new JsonObject().Add("Kind", new JsonString("Human.Leader"))).Add("Behavior", new JsonInteger(9));
         ObjectNode own = DocumentBackend.Read(document, classValue: FormatSchema.Current.Get("Player"), schema: FormatSchema.Current, engine: "game");
         Assert.Equal(9, ((EnumNode)own.Find("Behavior")!).Value);
     }

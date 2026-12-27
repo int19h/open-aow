@@ -61,6 +61,9 @@ public abstract class PropertyCodec
     internal virtual Tree.TreeValue ReadPairImage(DecodeContext context, (int Start, int End)? first, (int Start, int End)? second, ImageFrame frame)
         => throw new InvalidOperationException($"{GetType().Name} stores one entry.");
 
+    /// <summary>Whether the document value is a list of numbers whose order means nothing.</summary>
+    internal virtual bool IsSetOfNumbers => false;
+
     /// <summary>True when one member is several original entries, as a coordinate is.</summary>
     internal virtual bool GroupsEntries => false;
 
@@ -235,11 +238,11 @@ public abstract class PropertyCodec
 
     /// <summary>Writes a tree value as its document value. Null means the member is omitted.</summary>
     internal virtual JsonValue? WriteTree(Tree.TreeValue value, Tree.DocumentSite site)
-        => throw site.Mismatch($"{site.Property?.Name ?? "The value"} does not store this value.");
+        => throw site.Mismatch($"{site.MemberName ?? "The value"} does not store this value.");
 
     /// <summary>Reads a document value into a tree value. Null means the member is absent.</summary>
     internal virtual Tree.TreeValue? ReadTree(JsonValue value, Tree.DocumentSite site)
-        => throw site.Mismatch($"{site.Property?.Name ?? "The value"} does not store this value.", at: value);
+        => throw site.Mismatch($"{site.MemberName ?? "The value"} does not store this value.", at: value);
 
     private protected static ConversionException Mismatch(DecodeContext context, int start, DocumentNodePath path, string message)
         => context.Fail(Codes.Corrupt, message, offset: start, path);
@@ -484,7 +487,7 @@ internal sealed partial class DataCodec(int? size) : PropertyCodec
     internal static byte[] HexValue(EncodeContext context, JsonValue value, Tree.DocumentSite site)
     {
         return value is not JsonString hexText || !HexText.IsLowerHex(hexText.Value)
-            ? throw context.Fail(Codes.Type, message: $"{site.Property?.Name ?? "The value"} is lowercase hexadecimal bytes.", at: value, site.Path, value: value.KindName)
+            ? throw context.Fail(Codes.Type, message: $"{site.MemberName ?? "The value"} is lowercase hexadecimal bytes.", at: value, site.Path, value: value.KindName)
             : hexText.Value.Length / 2 > context.Limits.DecompressedBytes
             ? throw context.Fail(Codes.Limit, message: "A payload is too large.", at: value, site.Path)
             : HexText.Decode(hexText.Value);

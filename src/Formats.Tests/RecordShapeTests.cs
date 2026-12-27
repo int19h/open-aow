@@ -396,7 +396,7 @@ public sealed class RecordShapeTests : FormatsTest
         list.Add("AbilityCount", new IntegerNode(4, signed: true, value: 1));
         list.Add("AbilityBits", new BitArrayNode(1, indices: [7]));
         JsonObject listDocument = RoundTrip(schema.Get("TCustomAbilityList"), schema, node: list);
-        Assert.Equal([7L], Items(listDocument["AbilityBits"]!));
+        Assert.Equal(["FireImmunity"], Items(listDocument["Abilities"]!));
 
         ObjectNode champion = new(null, slot: null);
         champion.Add("Champion", new IntegerNode(1, signed: false, value: 2));

@@ -1,6 +1,7 @@
 using System.Buffers.Binary;
 using System.Globalization;
 using Aow.Formats.Json;
+using Aow.Formats.Mapping;
 using Aow.Formats.Schema;
 using Aow.Formats.Tree;
 
@@ -31,6 +32,7 @@ internal static class CaseCodec
     private static long TreeNumber(TreeValue value) => value switch
     {
         IntegerNode integer => integer.Value,
+        EnumNode enumerated => enumerated.Value,
         BytesNode { Data.Length: > 0 and <= 8 } bytes =>
             (long)BinaryPrimitives.ReadUInt64LittleEndian([.. bytes.Data, .. new byte[8 - bytes.Data.Length]]),
         _ => 0,
@@ -45,8 +47,12 @@ internal static class CaseCodec
             BinaryPrimitives.WriteInt64LittleEndian(bytes, value: key);
             return new JsonString(HexText.Encode(bytes.AsSpan(0, length: size)));
         }
-        return new JsonInteger(key);
+        return codec is EnumCodec enumerated ? enumerated.MemberText(key, file: null, path: member) : new JsonInteger(key);
     }
+
+    // The value of an enum has a name, and each other discriminator is a number.
+    private static long Key(SchemaClass classValue, SchemaMapping mapping, JsonValue stored, DocumentSite site)
+        => classValue.PropertyByName(mapping.Discriminator)!.Codec is EnumCodec enumerated ? enumerated.Parse(site.Context, value: stored, site.Path, name: mapping.Discriminator) : Number(stored);
 
     private static void InsertReserved(JsonObject objectValue, JsonMember member)
     {
@@ -60,15 +66,18 @@ internal static class CaseCodec
         objectValue.Members.Insert(at, item: member);
     }
 
-    /// <summary>Turns the stored members of a mapped object into its case.</summary>
-    public static void ToDocument(SchemaClass classValue, SchemaMapping mapping, JsonObject target, DocumentSite site)
+    /// <summary>
+    /// Turns the stored members of a mapped object into its case. The original leaves out a zero, so a
+    /// stored zero that has a name is residue.
+    /// </summary>
+    public static void ToDocument(SchemaClass classValue, SchemaMapping mapping, JsonObject target, Residue residue, DocumentSite site)
     {
         if (CaseMappings.Find(classValue.Name) is null)
         {
             throw Missing(classValue, mapping, file: site.Context.File, offset: 0, site.Path);
         }
 
-        Choose(mapping, target, (chosen, member, value) => site.At(site.Path.Member(member), element: false).Fail(Codes.Range,
+        Choose(mapping, target, residue, keyOf: stored => Key(classValue, mapping, stored, site), refuse: (chosen, member, value) => site.At(site.Path.Member(member), element: false).Fail(Codes.Range,
             message: $"Case {chosen.Name} does not accept a nonzero {member}.", value: Number(value).ToString(CultureInfo.InvariantCulture), constraint: "0"));
     }
 
@@ -96,7 +105,7 @@ internal static class CaseCodec
         }
     }
 
-    private static void Choose(SchemaMapping mapping, JsonObject target, Func<SchemaCase, string, JsonValue, ConversionException> refuse)
+    private static void Choose(SchemaMapping mapping, JsonObject target, Residue residue, Func<JsonValue, long> keyOf, Func<SchemaCase, string, JsonValue, ConversionException> refuse)
     {
         Dictionary<string, JsonValue> stored = [with(StringComparer.Ordinal)];
         int first = -1;
@@ -126,7 +135,7 @@ internal static class CaseCodec
         SchemaCase chosen = mapping.Unknown;
         if (stored.TryGetValue(mapping.Discriminator, out JsonValue? discriminator))
         {
-            long key = Number(discriminator);
+            long key = keyOf(discriminator);
             chosen = mapping.Cases.FirstOrDefault(schemaCase => schemaCase.Key == key) ?? mapping.Unknown;
         }
         List<JsonMember> fields = [];
@@ -136,12 +145,23 @@ internal static class CaseCodec
             _ = used.Add(mapping.Discriminator);
         }
 
-        foreach ((string? field, string? member) in chosen.Fields)
+        foreach (SchemaCaseField caseField in chosen.Fields)
         {
+            (string field, string member) = caseField;
+            NumberNames? names = caseField.Names;
             _ = used.Add(member);
             if (stored.TryGetValue(member, out JsonValue? value))
             {
-                fields.Add(new JsonMember(field, value));
+                fields.Add(new JsonMember(field, names is null ? value : names.NameOf(Number(value))));
+                if (names?.NamesZero == true && Number(value) == 0)
+                {
+                    residue.Add(member, value);
+                }
+            }
+            else if (names?.NamesZero == true)
+            {
+                // The original leaves out the zero, and here it is an entry of a catalog.
+                fields.Add(new JsonMember(field, names.NameOf(0)));
             }
         }
         foreach (string member in mapping.StoredMembers)
@@ -178,8 +198,7 @@ internal static class CaseCodec
         }
 
         SchemaCase chosen = mapping.Cases.FirstOrDefault(schemaCase => schemaCase.Name == caseName.Value) ?? (mapping.Unknown.Name == caseName.Value ? mapping.Unknown : null)
-            ?? throw context.Fail(Codes.Case, message: $"{mapping.Name} has no case {caseName.Value}.", at: caseName, path: path.Member("$case"), caseName.Value,
-                constraint: string.Join(", ", values: mapping.Cases.Select(schemaCase => schemaCase.Name).Append(mapping.Unknown.Name)));
+            ?? throw context.Fail(Codes.Case, message: $"\"{caseName.Value}\" is not a case of {mapping.Name}.{NearestNames.Sentence(caseName.Value, names: [.. mapping.Cases.Select(static schemaCase => schemaCase.Name), mapping.Unknown.Name])}", at: caseName, path: path.Member("$case"));
         // The unknown case keeps only keys no case registers, so its export reads back the same.
         string keyField = mapping.Unknown.Fields.First(field => field.Member == mapping.Discriminator).Field;
         if (chosen.Key is null && objectValue[keyField] is JsonValue kind)
@@ -193,7 +212,7 @@ internal static class CaseCodec
         }
 
         JsonObject flat = new() { Span = objectValue.Span };
-        Dictionary<string, string> fieldMembers = chosen.Fields.ToDictionary(field => field.Field, elementSelector: field => field.Member, comparer: StringComparer.Ordinal);
+        Dictionary<string, SchemaCaseField> fields = chosen.Fields.ToDictionary(field => field.Field, comparer: StringComparer.Ordinal);
         Dictionary<string, long> numbers = [with(StringComparer.Ordinal)];
         foreach (JsonMember objectMember in objectValue.Members)
         {
@@ -202,19 +221,31 @@ internal static class CaseCodec
                 continue;
             }
 
-            if (fieldMembers.TryGetValue(objectMember.Name, out string? member))
+            if (fields.TryGetValue(objectMember.Name, out SchemaCaseField? caseField))
             {
-                flat.Members.Add(new JsonMember(member, objectMember.Value) { NameSpan = objectMember.NameSpan });
-                numbers[member] = NumberField(objectMember.Name, value: objectMember.Value);
+                JsonValue value = caseField.Names?.Read(objectMember.Value, context, path: path.Member(objectMember.Name), member: objectMember.Name) ?? objectMember.Value;
+                long number = NumberField(objectMember.Name, value);
+                if (number != 0 || caseField.Names?.NamesZero != true || (objectValue[Residue.Member] as JsonObject)?[caseField.Member] is not null)
+                {
+                    flat.Members.Add(new JsonMember(caseField.Member, value) { NameSpan = objectMember.NameSpan });
+                }
+
+                numbers[caseField.Member] = number;
                 continue;
             }
             if (mapping.StoredMembers.Contains(objectMember.Name))
             {
-                throw context.Fail(Codes.UnknownMember, message: $"Case {chosen.Name} has no field \"{objectMember.Name}\".", at: objectMember.Value, path: path.Member(objectMember.Name), value: objectMember.Name);
+                throw context.Fail(Codes.UnknownMember, message: $"Case {chosen.Name} has no field \"{objectMember.Name}\".{NearestNames.Sentence(objectMember.Name, names: fields.Keys)}", at: objectMember.Value, path: path.Member(objectMember.Name), value: objectMember.Name);
             }
 
             flat.Members.Add(objectMember);
         }
+        // The number 0 has a name, so a field that is not there does not say which entry it means.
+        if (chosen.Fields.FirstOrDefault(field => field.Names?.NamesZero == true && objectValue[field.Field] is null) is { } missing)
+        {
+            throw context.Fail(Codes.MissingMember, message: $"Case {chosen.Name} needs {missing.Field}.", at: objectValue, path);
+        }
+
         if (chosen.Key is long key)
         {
             flat.Members.Add(new JsonMember(mapping.Discriminator, Stored(classValue, member: mapping.Discriminator, key)) { NameSpan = caseName.Span });

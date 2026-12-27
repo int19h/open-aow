@@ -364,11 +364,11 @@ public sealed class PrisonersSaveListingTests
         JsonObject blade = new JsonObject()
             .Add("$class", new JsonString("Item"))
             .Add("Name", new JsonString("Blade"))
-            .Add("ItemId", new JsonInteger(7))
-            .Add("LibraryId", new JsonInteger(3));
+            .Add("Id", new JsonString("Item[7]"))
+            .Add("Kind", new JsonString("ItemKind[3]"));
         JsonObject dungeon = new JsonObject()
             .Add("$class", new JsonString("Dungeon"))
-            .Add("ResourceId", new JsonInteger(PackResourceId))
+            .Add("Kind", new JsonString($"MapObject[{PackResourceId}]"))
             .Add("Prisoners", new JsonObject().Add("Items", new JsonArray().Add(blade)));
         JsonObject level = new JsonObject()
             .Add("$class", new JsonString("MapLevel"))
@@ -381,9 +381,9 @@ public sealed class PrisonersSaveListingTests
         // A load clears the player list the constructor built. The independent player and one
         // ruler are what the load dialog counts, and an army leaves the independent player's list
         // when the map closes.
-        JsonArray players = new JsonArray()
-            .Add(new JsonObject().Add("$class", new JsonString("Player")))
-            .Add(new JsonObject().Add("$class", new JsonString("Player")));
+        JsonObject players = new JsonObject()
+            .Add("Player[0]", new JsonObject().Add("Race", new JsonString("Human")).Add("LeaderSetup", new JsonObject().Add("Kind", new JsonString("Human.Leader"))))
+            .Add("Player[1]", new JsonObject().Add("Race", new JsonString("Human")).Add("LeaderSetup", new JsonObject().Add("Kind", new JsonString("Human.Leader"))));
         JsonObject root = new JsonObject()
             .Add("$class", new JsonString("StrategicMap"))
             .Add("Day", new JsonInteger(4))

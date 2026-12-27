@@ -7,6 +7,7 @@ using Aow.Formats.Tree;
 using Aow.Game.AI;
 using Aow.Game.AI.Groups;
 using Aow.Game.Audio;
+using Aow.Game.Catalog;
 using Aow.Game.Combat;
 using Aow.Game.Combat.Actions;
 using Aow.Game.Commands;
@@ -379,6 +380,7 @@ internal static class ClassRegistry
         _ = EngineClass.Register(OwningNode.ClassId, static owner => new ConstructionControlList(owner));
         _ = EngineClass.Register(CosmagicSurgeryEnchantment.ClassId, static owner => new CosmagicSurgeryEnchantment(owner));
         _ = EngineClass.Register(DamageCombatAction.ClassId, static owner => new DamageCombatAction(owner));
+        _ = EngineClass.Register(OwningNode.ClassId, static owner => new DiplomaticRelationHistory(owner));
         _ = EngineClass.Register(DiplomaticRelationHistoryList.ClassId, static owner => new DiplomaticRelationHistoryList(owner));
         _ = EngineClass.Register(EngineObject.ClassId, static owner => new DispelMagicCombatAction(owner));
         _ = EngineClass.Register(EngineObject.ClassId, static (owner, holder) => RefuseWithoutCatalogId<DurationAbility>());
@@ -1084,6 +1086,7 @@ internal static class ClassRegistry
         FormatMapping.Register("MapContainer", new MapDimensionsRule());
         FormatMapping.Register("ProductionItem", new ProductionOrderCases());
         FormatMapping.Register("DiplomaticAction", new DiplomaticProposalCases());
+        FormatMapping.Register("HeroUpdateTokenEvent", new HeroUpdateCases());
         FormatMapping.Register("UnitResource", new BoundedLevelRule("Level", field: "Level", fallback: "UnitResource"));
         FormatMapping.Register("Spell", new BoundedLevelRule("SpellLevel", field: "SpellLevel", fallback: "a spell"));
         FormatMapping.Register("Resource", new CitySizeRule());
@@ -1101,6 +1104,7 @@ internal static class ClassRegistry
         FormatMapping.Register("RaisedMountain", new StoredCountRule("Duration", field: "Duration", minimum: CountDomain.SignedDurationMinimum, maximum: CountDomain.SignedDurationMaximum, fallback: "RaisedMountain"));
         FormatMapping.Register("UnholyGround", new StoredCountRule("Duration", field: "Duration", minimum: CountDomain.SignedDurationMinimum, maximum: CountDomain.SignedDurationMaximum, fallback: "UnholyGround"));
         FormatMapping.Register("UnitEnchantmentAbilityData", new StoredCountRule("EnchantmentDuration", field: "EnchantmentDuration", minimum: CountDomain.SignedDurationMinimum, maximum: CountDomain.SignedDurationMaximum, fallback: "UnitEnchantmentAbilityData"));
+        CatalogMaps.RegisterNames();
         EnumCatalog.RegisterReflection(typeof(ClassRegistry).Assembly);
         RecordCatalog.RegisterReflection(typeof(ClassRegistry).Assembly);
         RecordCatalog.RegisterReflection(typeof(Rect).Assembly);

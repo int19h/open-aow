@@ -389,7 +389,7 @@ public sealed partial class PersistEquivalenceTests
                     JsonObject sprite = new JsonObject()
                         .Add("$class", new JsonString("FrozenWaterHexSprite"))
                         .Add("DaysRemaining", new JsonInteger(k + 1))
-                        .Add("CasterPlayer", new JsonInteger(x - y));
+                        .Add("Caster", new JsonString(x - y == -1 ? "None" : $"Player[{x - y}]"));
                     _ = isTactical ? sprites.Add(sprite) : things.Add(sprite.Add("At", new JsonArray().Add(new JsonInteger(x)).Add(new JsonInteger(y))));
                 }
 
@@ -739,7 +739,7 @@ public sealed partial class PersistEquivalenceTests
         UnitIndexProbe source = new();
         source.Units.Items.AddRange([4, -1, -1]);
         JsonObject expected = new JsonObject()
-            .Add("ItemIds", new JsonArray().Add(new JsonInteger(4)).Add(new JsonInteger(-1)).Add(new JsonInteger(-1)))
+            .Add("Items", new JsonArray().Add(new JsonString("Item[4]")).Add(new JsonString("Item[-1]")).Add(new JsonString("Item[-1]")))
             .Add("$original", new JsonObject().Add("ItemIds", new JsonObject().Add("default", new JsonInteger(-1))));
         byte[] image = OriginalBackend.Write(TreeWriter.Write(source, Factory), classValue, s_schema, engine: "game");
         EqualBytes(PilotImage.Encode(expected, className: "ItemExplorationSiteEventLog"), image, label: "unit index list original");
@@ -1259,7 +1259,7 @@ public sealed partial class PersistEquivalenceTests
             Assert.All(loaded, owner =>
             {
                 Assert.Same(walking, Assert.Single(owner.OwnAbilities));
-                Assert.Equal("""{"AbilityBits":[0]}""", JsonWriter.ToMinimalText(DocumentBackend.Write(TreeWriter.Write(owner, Factory), classValue, s_schema, engine: "game")));
+                Assert.Equal("""{"Abilities":["Walking"]}""", JsonWriter.ToMinimalText(DocumentBackend.Write(TreeWriter.Write(owner, Factory), classValue, s_schema, engine: "game")));
             });
         }
         finally
@@ -1518,7 +1518,7 @@ public sealed partial class PersistEquivalenceTests
         SchemaClass classValue = s_schema.Get("CustomAbilityList");
         JsonObject document = new JsonObject()
             .Add("AbilityCount", new JsonInteger(1))
-            .Add("AbilityBits", new JsonArray().Add(new JsonInteger(AbilityId.Walking.Value)).Add(new JsonInteger(AbilityId.FireImmunity.Value)));
+            .Add("Abilities", new JsonArray().Add(new JsonString("Walking")).Add(new JsonString("FireImmunity")));
         using CustomAbilityList loaded = new(null) { Holder = EngineFixture.Engine };
         TreeReader.Read(DocumentBackend.Read(document, classValue, s_schema, engine: "game"), objectValue: loaded, Factory);
 

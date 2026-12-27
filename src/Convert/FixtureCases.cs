@@ -213,11 +213,11 @@ public static partial class Fixtures
             yield return new("floats", Name: $"$bits {bits}", () =>
             {
                 JsonObject document = MapDocument();
-                JsonObject player = Object(Arr(Root(document)["Players"]).Items[1]);
+                JsonObject player = Object(Object(Root(document)["Players"])["Player[1]"]);
                 Set(Member(player, name: "AIControl"), "DefenseStrengthMultiplier", new JsonObject().Add("$bits", new JsonString(bits)));
                 return OwnRoundTrip(document, (normalized, _) =>
                 {
-                    JsonValue? stored = Object(Object(Arr(Root(normalized)["Players"]).Items[1])["AIControl"])["DefenseStrengthMultiplier"];
+                    JsonValue? stored = Object(Object(Object(Root(normalized)["Players"])["Player[1]"])["AIControl"])["DefenseStrengthMultiplier"];
                     string? text = stored switch
                     {
                         JsonInteger integer => integer.Value.ToString(System.Globalization.CultureInfo.InvariantCulture),
@@ -236,19 +236,19 @@ public static partial class Fixtures
         {
             JsonObject document = MapDocument();
             JsonArray children = TwoAbilities(document);
-            long expected = AbilityNumber(children.Items[1]);
+            string expected = AbilityName(children.Items[1]);
             children.Items.RemoveAt(0);
             return OwnRoundTrip(document, (normalized, _) =>
             {
-                long[] slots = [.. AbilityList(normalized).Items.Select(AbilityNumber)];
-                return slots is [long slot] && slot == expected ? null : $"slots were renumbered: {string.Join(",", values: slots)}";
+                string[] slots = [.. AbilityList(normalized).Items.Select(AbilityName)];
+                return slots is [string slot] && slot == expected ? null : $"slots were renumbered: {string.Join(",", values: slots)}";
             });
         });
         yield return new("identity", Name: "duplicate child slot", () =>
         {
             JsonObject document = MapDocument();
             JsonArray children = TwoAbilities(document);
-            Set(Object(children.Items[1]), "Ability", new JsonInteger(AbilityNumber(children.Items[0])));
+            Set(Object(children.Items[1]), "Ability", new JsonString(AbilityName(children.Items[0])));
             return Expect(Codes.Slot, action: () => GameFiles.Export(Parse(GameFiles.Write(document))), inspect: Located);
         });
         yield return new("identity", Name: "incompatible class family", () =>
@@ -294,7 +294,7 @@ public static partial class Fixtures
             JsonArray things = Arr(Surface(document)["Things"]);
             foreach ((string className, int number) in new[] { ("Road", 1), ("Hex", 5), ("Terrain", 2) })
             {
-                _ = things.Add(new JsonObject().Add("$class", new JsonString(className)).Add("At", Cell(x: 7, y: 5)).Add("ResourceId", new JsonInteger(number)));
+                _ = things.Add(new JsonObject().Add("$class", new JsonString(className)).Add("At", Cell(x: 7, y: 5)).Add("Kind", new JsonString($"MapObject[{number}]")));
             }
 
             // The road is the first object and so it is in its layer. The other two lie above it.
@@ -303,9 +303,9 @@ public static partial class Fixtures
         yield return new("levels", Name: "a number without a resource is a kind", () =>
         {
             JsonObject document = MapDocument();
-            _ = Object(Ground(document)["Legend"]).Add("lost", new JsonObject().Add("$class", new JsonString("Hex")).Add("ResourceId", new JsonInteger(987_654_321)));
+            _ = Object(Ground(document)["Legend"]).Add("lost", new JsonObject().Add("$class", new JsonString("Hex")).Add("Kind", new JsonString("MapObject[987654321]")));
             EditGround(document, y: 5, static codes => [.. codes[..7], "lost", .. codes[8..]]);
-            return OwnRoundTrip(document, (normalized, _) => Object(Ground(normalized)["Legend"])[Code(normalized, layer: "Ground", x: 7, y: 5)] is JsonObject kind && kind["ResourceId"] is JsonInteger { Value: 987_654_321 } ? null : "the kind is lost");
+            return OwnRoundTrip(document, (normalized, _) => Object(Ground(normalized)["Legend"])[Code(normalized, layer: "Ground", x: 7, y: 5)] is JsonObject kind && kind["Kind"] is JsonString { Value: "MapObject[987654321]" } ? null : "the kind is lost");
         });
         yield return new("levels", Name: "a cell with nothing on it", () =>
         {
