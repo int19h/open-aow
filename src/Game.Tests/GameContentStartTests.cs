@@ -476,7 +476,7 @@ public sealed class GameContentStartTests
         string sourceRoot = ConfiguredPaths.ConfiguredFullGameRoot ?? throw new InvalidOperationException("AOW_GAME_ROOT is not set.");
         string? targhex = GameContent.Located(sourceRoot, relative: "Images/TargHex.ILB");
         Assert.NotNull(targhex);
-        File.Copy(targhex, destFileName: Path.Combine(copy.Folder, "Images", "TargHex.ILB"), overwrite: false);
+        CopyForWriting(targhex, target: Path.Combine(copy.Folder, "Images", "TargHex.ILB"), overwrite: false);
         Half(copy, relative: "Images/TargHex.ILB");
         string user = Path.Combine(copy.Root, "user");
         string savedDirectory = Directory.GetCurrentDirectory();
@@ -574,6 +574,13 @@ public sealed class GameContentStartTests
         Restore(copy, relative: relative);
     }
 
+    // On Linux and macOS the copy of a read-only file is read-only, and these tests cut their copies.
+    private static void CopyForWriting(string source, string target, bool overwrite)
+    {
+        File.Copy(source, destFileName: target, overwrite: overwrite);
+        File.SetAttributes(target, fileAttributes: FileAttributes.Normal);
+    }
+
     private static void Cut(CopyHold copy, string relative)
     {
         string path = Path.Combine(copy.Folder, relative.Replace('/', Path.DirectorySeparatorChar));
@@ -594,7 +601,7 @@ public sealed class GameContentStartTests
         string? source = GameContent.Located(sourceRoot, relative: relative);
         Assert.NotNull(source);
         string path = Path.Combine(copy.Folder, relative.Replace('/', Path.DirectorySeparatorChar));
-        File.Copy(source, destFileName: path, overwrite: true);
+        CopyForWriting(source, target: path, overwrite: true);
     }
 
     private static IEnumerable<string> CopiedNames() => GameContent.Required.Concat(GameContent.CampaignMaps);
@@ -684,7 +691,7 @@ public sealed class GameContentStartTests
 
                 string target = Path.Combine(folder, relative.Replace('/', Path.DirectorySeparatorChar));
                 _ = Directory.CreateDirectory(Path.GetDirectoryName(target)!);
-                File.Copy(located, destFileName: target, overwrite: false);
+                CopyForWriting(located, target, overwrite: false);
             }
 
             return new CopyHold(root, folder);
