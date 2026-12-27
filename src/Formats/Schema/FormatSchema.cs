@@ -277,6 +277,7 @@ public sealed class SchemaClass
         OwnListName = (source["list"] as JsonString)?.Value;
         OwnChildClass = (source["childClass"] as JsonString)?.Value;
         OwnHoldsCopies = source["copies"] is JsonBoolean { Value: true };
+        OwnIsLibrary = source["library"] is JsonBoolean { Value: true };
         OwnLayers = source["layers"] is JsonArray layers ? [.. layers.Items.Select(static layer => ((JsonString)layer).Value)] : null;
         OwnLayer = (source["layer"] as JsonString)?.Value;
         OwnMoveMarks = MoveMarks.Parse(source["moveMarks"], path: Name);
@@ -334,6 +335,11 @@ public sealed class SchemaClass
 
     /// <summary>The objects in an object of this class are copies of objects that live elsewhere in the game.</summary>
     internal bool HoldsCopies => OwnHoldsCopies || Parent?.HoldsCopies == true;
+
+    private bool OwnIsLibrary { get; }
+
+    /// <summary>The objects in an object of this class are entries of a library. The game finds them by the number that they have there.</summary>
+    internal bool IsLibrary => OwnIsLibrary || Parent?.IsLibrary == true;
 
     private IReadOnlyList<string>? OwnLayers { get; }
 
@@ -656,6 +662,9 @@ internal enum IdentityForm
     /// <summary>The object is a copy, and the number is the one of the object that it shows.</summary>
     Copy,
 
+    /// <summary>The object is an entry of a library. No map has it, so the number says nothing.</summary>
+    Listed,
+
     /// <summary>The object is an item on the way to the next map of a campaign, and the number is the one of the hero who carries it.</summary>
     Carried,
 }
@@ -760,13 +769,22 @@ public sealed class SchemaProperty
     internal JsonValue? Default { get; }
 
     /// <summary>The writer keeps the member at its default, so that a document reads without the schema.</summary>
-    internal bool IsWritten { get; }
+    private bool IsWritten { get; }
+
+    /// <summary>
+    /// Whether the writer keeps the member at its default in an object of <paramref name="form"/>. An
+    /// identity stands for the object only where it is the number of the object.
+    /// </summary>
+    internal bool IsWrittenIn(IdentityForm form) => IsWritten && (!IsIdentity || form is IdentityForm.Own or IdentityForm.Copy);
 
     /// <summary>
     /// Whether a document without the member is refused. The game always has a value here, and none
     /// ends in an error after the load. The writer states the member, a none included.
     /// </summary>
-    internal bool IsRequired { get; }
+    private bool IsRequired { get; }
+
+    /// <summary>Whether an object of <paramref name="form"/> without the member is refused.</summary>
+    internal bool IsRequiredIn(IdentityForm form) => IsRequired && IsWrittenIn(form);
 
     /// <summary>Whether the original leaves out this member at its default, although it stores the default of other members of the kind.</summary>
     internal bool IsUnstored { get; }
@@ -775,7 +793,7 @@ public sealed class SchemaProperty
     internal bool IsStored { get; }
 
     /// <summary>Whether neither the document nor the original says anything about the member when it is at its default.</summary>
-    internal bool IsSilentAtDefault => Place is null && !IsWritten && !IsStored && !IsClassFact && (IsUnstored || Codec.LeavesDefaultOut);
+    internal bool IsSilentAtDefault(IdentityForm form) => Place is null && !IsWrittenIn(form) && !IsStored && !IsClassFact && (IsUnstored || Codec.LeavesDefaultOut);
 
     /// <summary>Whether the original stores the member at its default. The other case is residue.</summary>
     internal bool StoresDefault(DocumentSite site) => IsStored || (!IsUnstored && Codec.StoresDefault(site));
@@ -828,7 +846,7 @@ public sealed class SchemaProperty
 
     internal string IdentityName(IdentityForm form) => form switch
     {
-        IdentityForm.Own => DocumentName ?? Name,
+        IdentityForm.Own or IdentityForm.Listed => DocumentName ?? Name,
         IdentityForm.Copy => CopyName,
         IdentityForm.Carried => OwnerName ?? CopyName,
         _ => throw new ArgumentOutOfRangeException(nameof(form), actualValue: form, message: "The form of an identity is not known."),

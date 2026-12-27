@@ -19,6 +19,7 @@ namespace Aow.Formats.Mapping;
 /// <item><c>engines</c>: another catalog for the files of an engine. The map of a battle has other objects than the world.</item>
 /// <item><c>id</c>: the kind of a numbered object, such as <c>Unit</c>. Each number stands in brackets
 /// behind the kind, such as <c>Unit[508]</c>.</item>
+/// <item><c>zero</c>: an object of the kind can have the number 0. So 0 never says that there is none.</item>
 /// <item><c>mask</c>: the number is a set of bits, and the document has a list with the name of each bit.
 /// The value is the number of the lowest bit.</item>
 /// <item><c>library</c>: the member of the object with the name of a library. The catalog names the
@@ -65,7 +66,7 @@ internal sealed class NumberNames
         JsonObject facts = source as JsonObject ?? throw new InvalidOperationException($"{path} names is a list or an object.");
         foreach (JsonMember member in facts.Members)
         {
-            if (member.Name is not ("catalog" or "enum" or "also" or "flag" or "library" or "engines" or "id" or "mask"))
+            if (member.Name is not ("catalog" or "enum" or "also" or "flag" or "library" or "engines" or "id" or "zero" or "mask"))
             {
                 throw new InvalidOperationException($"{path} names has the unknown member {member.Name}.");
             }
@@ -81,7 +82,7 @@ internal sealed class NumberNames
         if (kind is not null)
         {
             string subject = $"{(kind[0] is 'A' or 'I' ? "an" : "a")} {kind}";
-            return new NumberNames(() => new NameSource(also, subject, numberWord: kind, acceptsNumber: false) { IsId = true }, isSet, library: null, engines: [], firstBit: facts["mask"] is JsonInteger first ? (int)first.Value : null) { Kind = kind };
+            return new NumberNames(() => new NameSource(also, subject, numberWord: kind, acceptsNumber: false) { IsId = true }, isSet, library: null, engines: [], firstBit: facts["mask"] is JsonInteger first ? (int)first.Value : null) { Kind = kind, CountsZero = facts["zero"] is JsonBoolean { Value: true } };
         }
 
         return new NumberNames(() => isFlag ? new NameSource([], subject: null, numberWord: null, acceptsNumber: true) { IsFlag = true } : Create(catalog, enumName, also), isSet, library: (facts["library"] as JsonString)?.Value, engines);
@@ -120,8 +121,11 @@ internal sealed class NumberNames
     /// <summary>The kind of the numbered object that the member names, or null.</summary>
     internal string? Kind { get; private init; }
 
-    /// <summary>Whether the number 0 is an entry with a name. It is none for the number of an object.</summary>
-    internal bool NamesZero => !Source.IsId && Source.Find(0) is not null;
+    /// <summary>Whether an object of <see cref="Kind"/> can have the number 0.</summary>
+    private bool CountsZero { get; init; }
+
+    /// <summary>Whether the number 0 is an entry with a name, or an object like any other.</summary>
+    internal bool NamesZero => CountsZero || (!Source.IsId && Source.Find(0) is not null);
 
     /// <summary>The document value of a number. The value is shared and nothing changes it.</summary>
     internal JsonValue NameOf(long number) => Source.NameOf(number);

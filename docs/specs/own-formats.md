@@ -237,8 +237,9 @@ the document says it, and `names` gives the names of the values of a number (2.3
 number). Since version 17 `keys` makes a table of a list of values, and the `slots` of the kind
 `key` make one of a list of objects (2.3, tables). `identity` marks the number by which the game
 finds an object, and `owner` gives its other name for an item in a member that is marked with
-`carried`. `copies` marks a class or a member that holds copies of objects, and `pool` marks
-a member whose object stands in the pool of the root. A class can also list
+`carried`. `copies` marks a class or a member that holds copies of objects, `library` a class whose
+objects are entries of a library, and `pool`
+a member whose object stands in the pool of the root. `zero` in the `names` of a number says that an object of the kind can have the number 0. A class can also list
 legacy ids under `skippedIds` (`StrategicMap` lists `[57]`): binary readers ignore those ids and
 never write them, while every other undeclared id is refused. Version 1 annotates no reference
 domain in the schema. The unit validators of 2.7 name the one domain the game checks
@@ -247,7 +248,7 @@ case tables (2.3). `legacyShapes` holds the one named legacy rule, `LEGACY_VALLE
 (section 9).
 
 `src/Formats/versions.json` pins the current version (17) with the schema's SHA-256
-`3abe73b9d03878bac405f215613b434f7e60124134aed4f5b4dd3c031e9b896d`, the codec contracts of that
+`a93ffe61e72497a3779dd73599c6f9f61a424b14d97348ca3a5d417abad09d8c`, the codec contracts of that
 version (`property-table-2`, `cfs-1`, `hsm-header-2`, `hss-header-2`, `stored-object-1`, `written-object-1`, `cp1252-frozen-1`, `enum-1`, `set-1`, `int-array-1`, `record-2`, `bit-array-3`, `raw-1`, `list-element-2`, `grouped-list-2`, `bit-list-3`, `single-1`, `terrain-list-1`, `terrain-grid-1`, `ilb-2`, `image-sequences-2`, `fixed-slot-2`, `coordinate-2`) and the mapping
 contracts `DiplomaticProposal-2`, `HeroUpdate-1` and `ProductionOrder-3`. `unitMappings` names the persisted
 classes whose game load needs a unit mapping (`Altar`, `City`, `DiplomaticAction`, `Fire`, `GamePack`, `Hero`, `HeroUpdateTokenEvent`, `HolyGround`, `MapContainer`,
@@ -406,10 +407,17 @@ These rules hold since version 13. The table below them names the value of each 
     `"Leader": "None"`. An enchantment that comes from a mastery of magic and from no player has
     `"Source": "Mastery"`.
     The number in the brackets has one form, so `Unit[+5]` and `Unit[05]` are refused.
+  - An object that no player owns has no `Player`. It belongs to the independents, who are `Player[0]` in the table
+    of the players.
   - A battle always names its parties, and the first one is `CombatPlayer[0]`. So the `Attacker` and the
     `Defender` of a battle, the `CombatPlayer` of an object, of a list of its armies and of the start of a turn, and
     the `OriginalCombatPlayer` of a commanded unit are always written, and a document without one is
     refused with `E_MISSING_MEMBER`. An enchantment of a unit without its `CombatPlayer` has none.
+  - The first item of a map has the number 0, and the game finds it by that number. So the number of an item
+    is always written, `Item[0]` included: in its `Id`, in the `Of` of a copy and in each member that names an
+    item. No number of an item means "none", and a document without the number is refused with
+    `E_MISSING_MEMBER`. An entry of an item library or of a hero library is no item of a map. The game finds it by
+    its number in the library, and it needs no `Id`.
   - A set of players is a list of their names, as in `"TriggerPlayers": ["Player[1]", "Player[3]"]`.
     A number in its place is refused.
 
@@ -448,8 +456,8 @@ These rules hold since version 13. The table below them names the value of each 
   first unit, item or structure that the load activates keeps the number, and each reference names
   this one. The later one gets a free number, and nothing names it. An item that nobody
   has (`ItemControl.Items`) and that is equal to the later one makes room for it and leaves the game. Two groups both keep the number. Each unit and each order
-  of a city that names it joins the last of them, and the others stay without units. An object without a number
-  (`None`, 0 or below) is no double. No file of the original and no save has such a double.
+  of a city that names it joins the last of them, and the others stay without units. A unit, a group or a structure without
+  a number (`None`, 0 or below) is no double, and neither is an entry of a library. `Item[0]` is a number like each other. No file of the original and no save has such a double.
   A report of a battle, the view of an army in an event, the settings that a campaign
   carries to the next map, a token event and the `LeaderSetup` of a player hold copies of
   objects. A copy has `Of` in place of `Id`: `"Of": "Unit[508]"` names the object that the copy shows, and that object

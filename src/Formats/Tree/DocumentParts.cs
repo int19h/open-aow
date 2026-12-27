@@ -44,12 +44,12 @@ internal sealed class DocumentParts
     /// <summary>
     /// Keeps the place of an object that lives in the game, and warns about a second one of the kind
     /// with the same number. The game repairs such a file as it loads: a later unit, item or structure
-    /// takes a free number, and each reference finds the first one. The number 0 and one below it are
-    /// no numbers.
+    /// takes a free number, and each reference finds the first one. A number below 0 is none, and so
+    /// is 0 for each kind but the ones with <paramref name="countsZero"/>.
     /// </summary>
-    internal void AddPlace(string kind, long number, DocumentSite site)
+    internal void AddPlace(string kind, long number, bool countsZero, DocumentSite site)
     {
-        if (number > 0 && !_places.TryAdd((kind, number), site.Path))
+        if (number >= (countsZero ? 0 : 1) && !_places.TryAdd((kind, number), site.Path))
         {
             string file = site.Context.File is null ? "" : $"{site.Context.File}: ";
             HostLog.Warning(RtlHost.Logger, text: string.Create(CultureInfo.InvariantCulture, handler: $"{file}{kind}[{number}] stands twice, at {_places[(kind, number)]} and at {site.Path}."));

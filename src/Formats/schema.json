@@ -3607,6 +3607,7 @@
       "parent": "HeroList",
       "id": 256,
       "list": "Heroes",
+      "library": true,
       "properties": [
         {"name": "LibraryName", "id": 20, "codec": "string"},
         {"name": "NextLibraryId", "id": 21, "codec": "i32"}
@@ -3682,8 +3683,8 @@
         "name": "HeroUpdate",
         "discriminator": "Mode",
         "cases": [
-          {"key": 0, "case": "PlaceItem", "fields": [["Item", "ItemId", {"id": "Item"}], ["Position", "Parameter", {"also": {"Attack": 0, "Head": 1, "Defense": 2, "LeftRing": 3, "Torso": 4, "RightRing": 5, "Inventory1": 6, "Inventory2": 7, "Inventory3": 8, "Inventory4": 9, "Inventory5": 10, "Inventory6": 11, "Inventory7": 12, "Inventory8": 13, "Ground": 14, "None": 15}}]]},
-          {"key": 1, "case": "SwapItem", "fields": [["Item", "ItemId", {"id": "Item"}], ["OtherItem", "Parameter", {"id": "Item"}]]},
+          {"key": 0, "case": "PlaceItem", "fields": [["Item", "ItemId", {"id": "Item", "zero": true}], ["Position", "Parameter", {"also": {"Attack": 0, "Head": 1, "Defense": 2, "LeftRing": 3, "Torso": 4, "RightRing": 5, "Inventory1": 6, "Inventory2": 7, "Inventory3": 8, "Inventory4": 9, "Inventory5": 10, "Inventory6": 11, "Inventory7": 12, "Inventory8": 13, "Ground": 14, "None": 15}}]]},
+          {"key": 1, "case": "SwapItem", "fields": [["Item", "ItemId", {"id": "Item", "zero": true}], ["OtherItem", "Parameter", {"id": "Item", "zero": true}]]},
           {"key": 2, "case": "StartCasting", "fields": [["Spell", "ItemId", {"catalog": "spells"}]]},
           {"key": 3, "case": "CancelCasting", "fields": []}
         ],
@@ -3975,7 +3976,7 @@
         {"name": "Resistance", "id": 14, "codec": "u8", "mapping": "twos-complement"},
         {"name": "ItemType", "id": 15, "codec": "enum", "enum": "ItemType", "width": 1, "signed": false},
         {"name": "Hidden", "id": 16, "codec": "bool"},
-        {"name": "ItemId", "id": 17, "codec": "i32", "document": "Id", "identity": true, "names": {"id": "Item"}, "owner": {"document": "Owner", "names": {"id": "Unit", "also": {"None": -1}}}},
+        {"name": "ItemId", "id": 17, "codec": "i32", "document": "Id", "identity": true, "required": true, "names": {"id": "Item", "zero": true}, "owner": {"document": "Owner", "names": {"id": "Unit", "also": {"None": -1}}}},
         {"name": "Description", "id": 18, "codec": "strings"},
         {"name": "ObtainValue", "id": 19, "codec": "i32"},
         {"name": "SpellId", "id": 20, "codec": "i32", "document": "Spell", "names": {"catalog": "spells"}},
@@ -4007,7 +4008,7 @@
       "id": 132085,
       "engines": ["game", "tactical", "campaign"],
       "properties": [
-        {"name": "ItemIds", "id": 20, "codec": "int-list", "domain": "item-id", "document": "Items", "names": {"id": "Item"}},
+        {"name": "ItemIds", "id": 20, "codec": "int-list", "domain": "item-id", "document": "Items", "names": {"id": "Item", "zero": true}},
         {"name": "Messages", "id": 21, "codec": "strings"},
         {"name": "Title", "id": 22, "codec": "string"}
       ]
@@ -4058,6 +4059,7 @@
       "parent": "ItemList",
       "id": 265,
       "list": "Items",
+      "library": true,
       "properties": [
         {"name": "Name", "id": 20, "codec": "string"},
         {"name": "LastId", "id": 21, "codec": "i32"}
@@ -4083,7 +4085,7 @@
       "id": 131698,
       "engines": ["game", "tactical", "campaign"],
       "properties": [
-        {"name": "ItemId", "id": 20, "codec": "i32", "document": "Item", "names": {"id": "Item"}},
+        {"name": "ItemId", "id": 20, "codec": "i32", "document": "Item", "required": true, "names": {"id": "Item", "zero": true}},
         {"name": "Action", "id": 21, "codec": "u8", "raw": true},
         {"name": "HeroId", "id": 22, "codec": "i32", "document": "Hero", "names": {"id": "Unit", "also": {"None": 0}}}
       ]

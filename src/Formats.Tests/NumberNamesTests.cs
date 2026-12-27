@@ -46,7 +46,7 @@ public sealed class NumberNamesTests
     {
         SchemaClass known = Class(className);
         string document = known.DocumentName(known.PropertyByName(member)!);
-        string kind = className switch { "Hero" => "\"Kind\":\"Human.Hero\",", "City" => "\"Kind\":\"Surface.City.1\",", _ => "" };
+        string kind = className switch { "Hero" => "\"Kind\":\"Human.Hero\",", "City" => "\"Kind\":\"Surface.City.1\",", "Item" => "\"Id\":\"Item[0]\",", _ => "" };
         ObjectNode node = Read(className, json: $$"""{{{kind}}"{{document}}":"{{name}}"}""");
         Assert.Equal(number, ((IntegerNode)node.Find(member)!).Value);
         Assert.Contains($"\"{document}\":\"{name}\"", Write(className, node), comparisonType: StringComparison.Ordinal);
@@ -106,7 +106,7 @@ public sealed class NumberNamesTests
     /// <summary>An entry of another library has no name, and the name of an entry of the system library means another one.</summary>
     [Theory]
     [InlineData("Hero", """{"Kind":"Human.Hero","LibraryHero":"Conan","LibraryName":"Mine"}""", "root.LibraryHero", "LibraryHero[1]")]
-    [InlineData("Item", """{"LibraryName":"Mine","Kind":"HelmOfGlory"}""", "root.Kind", "ItemKind[1]")]
+    [InlineData("Item", """{"Id":"Item[3]","LibraryName":"Mine","Kind":"HelmOfGlory"}""", "root.Kind", "ItemKind[1]")]
     public void ANameOfTheSystemLibraryIsRefusedWithAnotherLibrary(string className, string json, string path, string form)
     {
         FormatDiagnostic refusal = Refusal(className, json);
@@ -148,10 +148,10 @@ public sealed class NumberNamesTests
     [Fact]
     public void AnotherLibraryHasNumbers()
     {
-        ObjectNode item = Read("Item", json: """{"LibraryName":"Mine","Kind":"ItemKind[98]"}""");
+        ObjectNode item = Read("Item", json: """{"Id":"Item[3]","LibraryName":"Mine","Kind":"ItemKind[98]"}""");
         Assert.Contains("\"Kind\":\"ItemKind[98]\"", Write("Item", node: item), comparisonType: StringComparison.Ordinal);
-        ObjectNode system = Read("Item", json: """{"Kind":"ItemKind[98]"}""");
-        Assert.Equal("""{"Kind":"BlackDagger"}""", Write("Item", node: system));
+        ObjectNode system = Read("Item", json: """{"Id":"Item[3]","Kind":"ItemKind[98]"}""");
+        Assert.Equal("""{"Id":"Item[3]","Kind":"BlackDagger"}""", Write("Item", node: system));
     }
 
     [Fact]

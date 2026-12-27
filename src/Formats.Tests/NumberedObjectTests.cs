@@ -43,6 +43,12 @@ public sealed class NumberedObjectTests
     [InlineData("HeroUpdateTokenEvent", """{"$case":"PlaceItem","Unit":"Unit[5]","Item":"Item[8]","Position":"Attack"}""")]
     [InlineData("HeroUpdateTokenEvent", """{"$case":"PlaceItem","Unit":"Unit[5]","Item":"Item[8]","Position":"Ground"}""")]
     [InlineData("HeroUpdateTokenEvent", """{"$case":"SwapItem","Unit":"Unit[5]","Item":"Item[8]","OtherItem":"Item[2]"}""")]
+    [InlineData("HeroUpdateTokenEvent", """{"$case":"PlaceItem","Unit":"Unit[5]","Item":"Item[0]","Position":"Inventory1"}""")]
+    [InlineData("HeroUpdateTokenEvent", """{"$case":"SwapItem","Unit":"Unit[5]","Item":"Item[0]","OtherItem":"Item[2]"}""")]
+    [InlineData("HeroUpdateTokenEvent", """{"$case":"SwapItem","Unit":"Unit[5]","Item":"Item[8]","OtherItem":"Item[0]"}""")]
+    [InlineData("ItemTokenEvent", """{"Item":"Item[0]","Hero":"Unit[5]"}""")]
+    [InlineData("ItemExplorationSiteEventLog", """{"Items":["Item[0]","Item[4]"]}""")]
+    [InlineData("ArmyView", """{"Units":[{"$class":"Hero","Kind":"Human.Hero","Of":"Unit[3]","Inventory":[{"$class":"Item","Place":1,"Of":"Item[0]"}]}]}""")]
     [InlineData("HeroUpdateTokenEvent", """{"$case":"StartCasting","Unit":"Unit[5]","Spell":"BirdsView"}""")]
     [InlineData("HeroUpdateTokenEvent", """{"$case":"CancelCasting","Unit":"Unit[5]"}""")]
     [InlineData("HeroUpdateTokenEvent", """{"$case":"Unknown","Unit":"Unit[5]","Mode":9,"ItemId":3,"Parameter":2}""")]
@@ -84,6 +90,11 @@ public sealed class NumberedObjectTests
     [InlineData("ArmyView", """{"ConcealedForPlayers":["Player[33]"]}""", Codes.Range, "root.ConcealedForPlayers[0]")]
     [InlineData("ArmyView", """{"UnitConcealment":[[],3,[],[],[],[],[],[]]}""", Codes.Type, "root.UnitConcealment[0]")]
     [InlineData("CombatParty", "{}", Codes.MissingMember, "root.CombatPlayer")]
+    [InlineData("ItemTokenEvent", """{"Hero":"Unit[5]"}""", Codes.MissingMember, "root.Item")]
+    [InlineData("HeroUpdateTokenEvent", """{"$case":"PlaceItem","Position":"Attack"}""", Codes.MissingMember, "root")]
+    [InlineData("HeroUpdateTokenEvent", """{"$case":"SwapItem","Item":"Item[8]"}""", Codes.MissingMember, "root")]
+    [InlineData("ItemControl", """{"Items":[{"$class":"Item"}]}""", Codes.MissingMember, "root.Items[0].Id")]
+    [InlineData("ArmyView", """{"Units":[{"$class":"Hero","Kind":"Human.Hero","Of":"Unit[3]","Inventory":[{"Place":1,"$class":"Item"}]}]}""", Codes.MissingMember, "root.Units[0].Inventory[0].Of")]
     [InlineData("NewCombatTurnCombatAction", "{}", Codes.MissingMember, "root.CombatPlayer")]
     [InlineData("HeroUpdateTokenEvent", """{"$case":"PlaceItem","Item":"Item[8]"}""", Codes.MissingMember, "root")]
     [InlineData("HeroUpdateTokenEvent", """{"$case":"StartCasting","Item":"Item[8]","Spell":"BirdsView"}""", Codes.UnknownMember, "root.Item")]
@@ -166,5 +177,43 @@ public sealed class NumberedObjectTests
     {
         const string units = """{"Units":[{"$class":"Unit","Id":"Unit[0]","Kind":"Human.Archer"},{"$class":"Unit","Id":"Unit[0]","Kind":"Human.Archer"},{"$class":"Unit","Kind":"Human.Archer"},{"$class":"Unit","Kind":"Human.Archer"}]}""";
         Assert.Equal(units, Write("Army", node: Read("Army", json: units)));
+    }
+
+    /// <summary>The first item of a map has the number 0. The original leaves the zero out, and the document has it as each other number.</summary>
+    [Fact]
+    public void TheItemWithTheNumber0StandsAsEachOther()
+    {
+        const string items = """{"Items":[{"$class":"Item","Id":"Item[0]"},{"$class":"Item","Id":"Item[ID]"}]}""";
+        ObjectNode control = Read("ItemControl", json: items.Replace("[ID]", "[2]"));
+        Assert.Equal(items.Replace("[ID]", "[2]"), Write("ItemControl", node: control));
+        using CollectingLoggerFactory logs = new();
+        using (RtlHost.IsolateLoggerFactory(logs))
+        {
+            _ = Read("ItemControl", json: items.Replace("[ID]", "[2]"));
+            Assert.Empty(logs.Entries);
+            _ = Read("ItemControl", json: items.Replace("[ID]", "[0]"));
+        }
+
+        Assert.Equal("Item[0] stands twice, at root.Items[0].Id and at root.Items[1].Id.", Assert.Single(logs.Entries).Text);
+
+        ObjectNode use = Read("ItemTokenEvent", json: """{"Item":"Item[0]"}""");
+        Assert.Null(use.Find("ItemId"));
+        ObjectNode swap = Read("HeroUpdateTokenEvent", json: """{"$case":"SwapItem","Item":"Item[0]","OtherItem":"Item[0]"}""");
+        Assert.Equal((null, null), (swap.Find("ItemId"), swap.Find("Parameter")));
+    }
+
+    /// <summary>The game finds an entry of a library by its number there, so the entries need no number of a map and share one.</summary>
+    [Theory]
+    [InlineData("ItemLibrary", """{"Name":"Mine","Items":[{"$class":"Item","Name":"Sword"},{"$class":"Item","Name":"Shield"},{"$class":"Item","Name":"Ring","Id":"Item[7]"},{"$class":"Item","Name":"Boots","Id":"Item[7]"}]}""")]
+    [InlineData("HeroLibrary", """{"LibraryName":"Mine","Heroes":[{"$class":"Hero","Kind":"Human.Hero","Worn":{"Attack":{"$class":"Item"},"Head":{"$class":"Item"}}}]}""")]
+    public void AnEntryOfALibraryNeedsNoNumber(string className, string json)
+    {
+        using CollectingLoggerFactory logs = new();
+        using (RtlHost.IsolateLoggerFactory(logs))
+        {
+            Assert.Equal(json, Write(className, node: Read(className, json)));
+        }
+
+        Assert.Empty(logs.Entries);
     }
 }

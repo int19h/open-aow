@@ -37,11 +37,7 @@ public static class DocumentBackend
             site = site.WithParts(new DocumentParts(root: null, site));
         }
 
-        if (classValue.HoldsCopies && site.Form == IdentityForm.Own)
-        {
-            site = site.AsCopies();
-        }
-
+        site = site.InClass(classValue);
         if (created)
         {
             if (node.ClassName is not string className)
@@ -95,7 +91,7 @@ public static class DocumentBackend
                 continue;
             }
 
-            if (value is null && prop.IsSilentAtDefault)
+            if (value is null && prop.IsSilentAtDefault(site.Form))
             {
                 continue;
             }
@@ -166,7 +162,7 @@ public static class DocumentBackend
             {
                 residue.AddAbsent(prop.Name);
             }
-            else if (prop.IsWritten && defaultValue is not null)
+            else if (prop.IsWrittenIn(site.Form) && defaultValue is not null)
             {
                 _ = json.Add(name, prop.Names is null ? defaultValue : prop.Names.For(site.Engine).Write(defaultValue, site));
             }
@@ -222,7 +218,7 @@ public static class DocumentBackend
             residue.Add(prop.Name, original);
         }
 
-        if (!prop.IsClassFact && (!isDefault || prop.IsWritten))
+        if (!prop.IsClassFact && (!isDefault || prop.IsWrittenIn(site.Form)))
         {
             _ = json.Add(name, prop.NamesIn(site.Form)?.For(site.Engine).Write(written, site) ?? written);
         }
@@ -275,11 +271,7 @@ public static class DocumentBackend
             site = site.WithParts(new DocumentParts(document, site));
         }
 
-        if (classValue.HoldsCopies && site.Form == IdentityForm.Own)
-        {
-            site = site.AsCopies();
-        }
-
+        site = site.InClass(classValue);
         HashSet<string> seen = [with(StringComparer.Ordinal)];
         foreach (JsonMember member in document.Members)
         {
@@ -334,13 +326,13 @@ public static class DocumentBackend
                 CheckIdentity(prop, document, stated, classValue, site);
             }
 
-            if (stated is null && original is null && prop.IsSilentAtDefault)
+            if (stated is null && original is null && prop.IsSilentAtDefault(site.Form))
             {
                 continue;
             }
 
             DocumentSite at = site.For(prop, parent: node, ownerClass: classValue, original: original);
-            if (stated is null && original is null && prop.IsRequired && !residue.IsAbsent(prop.Name))
+            if (stated is null && original is null && prop.IsRequiredIn(site.Form) && !residue.IsAbsent(prop.Name))
             {
                 throw at.Fail(Codes.MissingMember, message: $"Class {classValue.Name} needs {at.MemberName}.", at: document);
             }
@@ -371,7 +363,7 @@ public static class DocumentBackend
         {
             throw site.ForName(wrong).Fail(Codes.UnknownMember, message: site.Form switch
             {
-                IdentityForm.Own => $"Only a copy has {wrong}. Give this object its {name}.",
+                IdentityForm.Own or IdentityForm.Listed => $"Only a copy has {wrong}. Give this object its {name}.",
                 IdentityForm.Copy => $"A copy has {name} in place of {wrong}.",
                 IdentityForm.Carried => $"An item that a campaign carries has {name} in place of {wrong}. It is the unit that the item belongs to.",
                 _ => throw new InvalidOperationException($"The form {site.Form} of an identity is not known."),
@@ -383,7 +375,7 @@ public static class DocumentBackend
             DocumentSite at = site.ForName(name);
             if (names.Read(stated, site.Context, at.Path, member: name) is JsonInteger number)
             {
-                site.Parts!.AddPlace(kind, number: number.Value, site: at);
+                site.Parts!.AddPlace(kind, number: number.Value, countsZero: names.NamesZero, site: at);
             }
         }
     }
