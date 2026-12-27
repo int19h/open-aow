@@ -329,8 +329,8 @@ public class PlayerCropStructure : PlayerStructure
                 locations.AddRange(cropLocations);
             }
             int i = locations.Count - 1;
-            int x = default;
-            int y = default;
+            int x;
+            int y;
             Crop? crop;
             for (; i >= 0; i -= 1)
             {

@@ -25,9 +25,15 @@ public sealed record Fortify : ProductionOrder
     public override Verdict CanExecute(ProductionControl control)
     {
         City? city = control.ProductionCity();
-        return city is null
-            ? base.CanExecute(control)
-            : control.GetEngine().StrategicMap.Players.GetPlayers(control.GetPlayer()).Gems >= city.FortifyCost()
+        if (city is null)
+        {
+            return base.CanExecute(control);
+        }
+
+        // A finished wall has no price. The old -1 compared as enough gold and then paid -1.
+        return city.FortifyCost() is not { } fortifyCost
+            ? new Verdict.Refused()
+            : control.GetEngine().StrategicMap.Players.GetPlayers(control.GetPlayer()).Gems >= fortifyCost
                 ? Verdict.Allow
                 : new Verdict.Refused(AbilityRules.TranslateResourceString(control.GetEngine(), S: GameText.NotEnoughGoldText));
     }
@@ -43,15 +49,23 @@ public sealed record Fortify : ProductionOrder
         control.Settings.TurnsTotal = CountDomain.FitTurn(city.FortifyTime());
         control.Settings.TurnsLeft = control.Settings.TurnsTotal;
         control.Settings.Player = control.GetPlayer();
-        control.Settings.Gold = city.FortifyCost();
         // A wall pays gold and no mana, so it writes 0 mana. The original leaves the stored mana.
         if (!GateSwitches.EmulateOriginalBugs)
         {
             control.Settings.Mana = 0;
         }
-        StrategicMap strategicMap = control.GetEngine().StrategicMap;
-        Player playerGems = strategicMap.Players.GetPlayers(control.GetPlayer());
-        strategicMap.Players.GetPlayers(control.GetPlayer()).SetGems(playerGems.Gems - control.Settings.Gold);
+
+        if (city.FortifyCost() is { } fortifyCost)
+        {
+            control.Settings.Gold = fortifyCost;
+            StrategicMap strategicMap = control.GetEngine().StrategicMap;
+            Player playerGems = strategicMap.Players.GetPlayers(control.GetPlayer());
+            strategicMap.Players.GetPlayers(control.GetPlayer()).SetGems(playerGems.Gems - fortifyCost);
+        }
+        else
+        {
+            control.Settings.Gold = 0;
+        }
         control.Status = ProductionControlStatus.Producing;
     }
 

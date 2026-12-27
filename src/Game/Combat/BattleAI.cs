@@ -397,8 +397,6 @@ public sealed class BattleAI(EngineObject creator) : IDisposable
         {
             if (result != -1)
             {
-                int x = default;
-                int y = default;
                 for (int i = 0, last = path.Count - 1; i <= last; i++)
                 {
                     CombatMap combatMap = Creator.GetEngine().CombatMap;
@@ -409,7 +407,7 @@ public sealed class BattleAI(EngineObject creator) : IDisposable
                         j = 1;
                         for (; j <= 6; j += 1)
                         {
-                            (x, y) = HexGeometry.CenterHexNumberToHex(path.List[i].Location.X, path.List[i].Location.Y, hexNumber: j);
+                            (int x, int y) = HexGeometry.CenterHexNumberToHex(path.List[i].Location.X, path.List[i].Location.Y, hexNumber: j);
                             hexSprite = combatMap.MapContainer.MapLevels[0].Field[x, y].FindOwnedChild<TacticalBattleUnitHexSprite>(TacticalBattleUnitHexSprite.ClassId);
                             if (hexSprite is not null && hexSprite.Unit != ignore && hexSprite.Unit.Side != unit.Side && CombatObject.MeleeDamageTypes(hexSprite.Unit) != DamageTypes.None && !hexSprite.Unit.GetLocked() && hexSprite.Unit.GetAbilityEnabled(AbilityId.Flying) == unit.GetAbilityEnabled(AbilityId.Flying))
                             {
@@ -946,7 +944,6 @@ public sealed class BattleAI(EngineObject creator) : IDisposable
     // AoWTC.pas:1149
     public void CheckUnit(int targetX, int targetY, int hits, int hitPoints, CombatMoveControlSettings settings, TacticalBattleUnit unit, CombatObject target, DelphiList<CombatAbilityRef> abilities, object? wall)
     {
-        AbilityDamageValues values = default;
         MovePath movePath = [];
         MovePath basePath = [];
         MovePath detourPath = [];
@@ -1082,10 +1079,7 @@ public sealed class BattleAI(EngineObject creator) : IDisposable
                 TacticalArithmetic.HandleMessageOnlyCatch(exception, dialogText: () => "Error during Melee Check", caption: () => "Error - TCAI ");
             }
 
-            int hexX = default;
-            int hexY = default;
-            int x = default;
-            int y = default;
+            AbilityDamageValues values = default;
             for (int abilityIndex = 0, last = abilities.Count - 1; abilityIndex <= last; abilityIndex++)
             {
                 movePath.Clear();
@@ -1184,6 +1178,8 @@ public sealed class BattleAI(EngineObject creator) : IDisposable
                                                     cost = value;
                                                     if (distance <= range)
                                                     {
+                                                        int hexX;
+                                                        int hexY;
                                                         switch (SpellIdExtensions.ToOriginal(spell))
                                                         {
                                                             case SpellId.Values.Fireball:
@@ -1260,7 +1256,7 @@ public sealed class BattleAI(EngineObject creator) : IDisposable
                                                                             v = 0;
                                                                             for (; v <= 18; v += 1)
                                                                             {
-                                                                                (x, y) = HexGeometry.CenterHexNumberToHex(hexX, hexY, hexNumber: v);
+                                                                                (int x, int y) = HexGeometry.CenterHexNumberToHex(hexX, hexY, hexNumber: v);
                                                                                 d = EvalHex(target, ability, spell, x, y, moveValue: d, hitWalls: true, friendly: true, unit: unit, ignoreWall: wall);
                                                                             }
 
@@ -2120,8 +2116,8 @@ public sealed class BattleAI(EngineObject creator) : IDisposable
         {
             int i;
             int j;
-            int k = default;
-            int l = default;
+            int k;
+            int l;
             int n;
             int value;
             BattleAIMove move;
@@ -2291,7 +2287,7 @@ public sealed class BattleAI(EngineObject creator) : IDisposable
                                                 {
                                                     GamePack engineGamePack = Creator.GetEngine().GamePack;
                                                     aiInfo = engineGamePack.AbilityControl[AbilityId.FromInt32(l)].GetCombatInfo(target.Troop, info: aiInfo);
-                                                    if ((((byte)aiInfo.TargetTypes) & 2) != 0)
+                                                    if (aiInfo.TargetTypes.Contains(CombatTargetTypes.Enemy))
                                                     {
                                                         n = engineGamePack.AbilityControl[AbilityId.FromInt32(l)].GetCombatMode(target.Troop) == CombatMode.LongRange
                                                             ? 12
@@ -2400,7 +2396,7 @@ public sealed class BattleAI(EngineObject creator) : IDisposable
                                                 if (TacticalTables.AbilityTypes[j] != BattleEffectType.None)
                                                 {
                                                     aiInfo = Creator.GetEngine().GamePack.AbilityControl[AbilityId.FromInt32(j)].GetCombatInfo(unit.Troop, info: aiInfo);
-                                                    if ((((byte)aiInfo.TargetTypes) & 2) != 0)
+                                                    if (aiInfo.TargetTypes.Contains(CombatTargetTypes.Enemy))
                                                     {
                                                         // The lines below fill in the reference that this line adds.
                                                         _ = abilities.Add(new CombatAbilityRef());
@@ -2495,7 +2491,7 @@ public sealed class BattleAI(EngineObject creator) : IDisposable
                                                     if (TacticalTables.AbilityTypes[j] != BattleEffectType.None)
                                                     {
                                                         aiInfo = Creator.GetEngine().GamePack.AbilityControl[AbilityId.FromInt32(j)].GetCombatInfo(unit.Troop, info: aiInfo);
-                                                        if ((((byte)aiInfo.TargetTypes) & 1) != 0)
+                                                        if (aiInfo.TargetTypes.Contains(CombatTargetTypes.Friend))
                                                         {
                                                             // The lines below fill in the reference that this line adds.
                                                             _ = abilities.Add(new CombatAbilityRef());
@@ -3011,7 +3007,7 @@ public sealed class BattleAI(EngineObject creator) : IDisposable
                     try
                     {
                         bool moved = false;
-                        int terrainCost = default;
+                        int terrainCost;
                         while (_moves.Count > 0 && !moved)
                         {
                             move = _moves[0];

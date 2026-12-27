@@ -149,7 +149,6 @@ public sealed class SystemTests
         _ = Assert.Throws<ArgumentOutOfRangeException>(() => Bytes.Of(ref record.Value, count: 9).ToArray());
         _ = Assert.Throws<ArgumentOutOfRangeException>(() => Bytes.Of(ref record.Value, count: -1).ToArray());
         int count = 2;
-        byte value = 0x80;
         if (count > bytes.Length)
         {
             throw new ArgumentOutOfRangeException(paramName: null, message: "FillChar exceeds the buffer");
@@ -157,6 +156,7 @@ public sealed class SystemTests
 
         if (count > 0)
         {
+            byte value = 0x80;
             bytes[..count].Fill(value);
         }
         Assert.Equal(0x04038080, record.Value.Value);
@@ -170,7 +170,6 @@ public sealed class SystemTests
         Move([], destination: [], count: -1);
         Span<byte> destination = [];
         int emptyCount = 0;
-        byte emptyFill = 1;
         if (emptyCount > destination.Length)
         {
             throw new ArgumentOutOfRangeException(paramName: null, message: "FillChar exceeds the buffer");
@@ -178,6 +177,7 @@ public sealed class SystemTests
 
         if (emptyCount > 0)
         {
+            byte emptyFill = 1;
             destination[..emptyCount].Fill(emptyFill);
         }
         Assert.True(CompareMem([], [], count: 0));

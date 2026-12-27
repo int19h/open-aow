@@ -254,12 +254,12 @@ public sealed class LayeredFileSystem : IFileSystem
             {
                 return null;
             }
-            string full;
             bool underExternalCurrent = false;
             if (!OperatingSystem.IsWindows() && host.Length >= 2 && host[1] == ':' && !Same(host[..2], VirtualDrive))
             {
                 return host;
             }
+            string full;
             if (Path.IsPathFullyQualified(host))
             {
                 full = Path.GetFullPath(host);
@@ -1145,7 +1145,7 @@ public sealed class LayeredFileSystem : IFileSystem
             }
         }
 
-        string? overlay = null;
+        string? overlay;
         try
         {
             overlay = UserLocation(relative);

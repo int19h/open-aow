@@ -282,26 +282,7 @@ public class Leader(CustomNode? owner) : Hero(owner)
 
     // Hero.PAS:2800
     public int GetSpherePicks(MagicSphere sphere)
-    {
-        int result;
-        if (sphere != MagicSphere.Cosmos)
-        {
-            result = 0;
-            for (int i = _spheres.Count - 1; i >= 0; i--)
-            {
-                if (_spheres[i] == (byte)sphere)
-                {
-                    result = CountDomain.FitByte(result + 1);
-                }
-            }
-        }
-        else
-        {
-            return 4;
-        }
-
-        return result;
-    }
+        => sphere == MagicSphere.Cosmos ? 4 : CountDomain.FitByte(_spheres.Count(value => value == (byte)sphere));
 
     // Hero.PAS:2812
     public MagicSphere GetSpheres(int index) => (MagicSphere)_spheres[index];

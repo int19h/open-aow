@@ -11,7 +11,7 @@ public class NewDayEventLog(CustomNode? owner, EngineObject holder) : TextEventL
     public new const int ClassId = 131_813;
 
     // EventLog.pas:812
-    public override int LeftIcon => 18;
+    public override int? LeftIcon => 18;
 
     // EventLog.pas:815
     public override void PlayLoggedSfx(EventLogbook logbook)

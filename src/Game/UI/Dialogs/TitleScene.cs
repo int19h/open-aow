@@ -30,8 +30,8 @@ public sealed partial class TitleScene(UIContext ui) : UIModule(ui)
     private int _mouseX;
     private int _mouseY;
     private int _selectedButton;
-    private int _pressedButton;
-    private int _hoverButton;
+    private int? _pressedButton = 0;
+    private int? _hoverButton = 0;
     private Rect _sceneRectangle;
     private bool _redrawBackground;
     private bool _showCredits;
@@ -277,7 +277,7 @@ public sealed partial class TitleScene(UIContext ui) : UIModule(ui)
         x = ((buttonFace.Width + _sceneRectangle.Left + _sceneRectangle.Right) / 2) - 320;
         for (int buttonIndex = 0; buttonIndex <= 4; buttonIndex++)
         {
-            int image = buttonIndex == _pressedButton && buttonIndex == HitTest() ? 2 : _pressedButton == -1 && buttonIndex == _hoverButton ? 1 : 0;
+            int image = buttonIndex == _pressedButton && buttonIndex == HitTest() ? 2 : _pressedButton is null && buttonIndex == _hoverButton ? 1 : 0;
             ImageDraw.Required(TitleSceneImages, index: (buttonIndex * 3) + 10 + image).Show(x + (spacing * buttonIndex), y + 355, lockedSurface: surface);
             if (buttonIndex == HitTest())
             {
@@ -309,7 +309,7 @@ public sealed partial class TitleScene(UIContext ui) : UIModule(ui)
     // AoWTitleScene.pas:266
     public void ResetScene()
     {
-        _hoverButton = -1;
+        _hoverButton = null;
         _frame = 0;
         _totalFrame = 0;
         _showCredits = false;
@@ -338,7 +338,7 @@ public sealed partial class TitleScene(UIContext ui) : UIModule(ui)
     }
 
     // AoWTitleScene.pas:293
-    public int HitTest()
+    public int? HitTest()
     {
         int buttonIndex;
         if (_sceneRectangle.Bottom - 125 < _mouseY && _mouseY < _sceneRectangle.Bottom)
@@ -356,12 +356,12 @@ public sealed partial class TitleScene(UIContext ui) : UIModule(ui)
 
             if (!found)
             {
-                return -1;
+                return null;
             }
         }
         else
         {
-            return -1;
+            return null;
         }
 
         return buttonIndex;
@@ -541,7 +541,7 @@ public sealed partial class TitleScene(UIContext ui) : UIModule(ui)
     {
         _mouseX = x;
         _mouseY = y;
-        if (_hoverButton != -1)
+        if (_hoverButton is not null)
         {
             _redrawBackground = true;
         }

@@ -836,7 +836,7 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
     public override int VisibilityRange()
     {
         int result = 6;
-        return HexLevel != 0 || (PlayerIdExtensions.ToOriginal(Player) > 0 && (((byte)GetEngine().StrategicMap.Players.GetPlayers(Player).MagicControl.EnemyEnchantments) & 8) != 0)
+        return UndergroundOrEnemyWaterMastery()
             ? (result + 1) >>> 1
             : result;
     }
@@ -1464,8 +1464,8 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
         }
     }
 
-    // City.pas:1386
-    public int FortifyCost()
+    // City.pas:1386. A stone wall has no further price.
+    public int? FortifyCost()
     {
         switch (WallType)
         {
@@ -1476,7 +1476,7 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
                 int size2 = Size;
                 return StoneWallPrices[size2 - 1];
             default:
-                return -1;
+                return null;
         }
     }
 
@@ -1582,7 +1582,8 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
     }
 
     // City.pas:1514
-    public int MigrationTime(int race)
+    // A race the city cannot take has no migration time.
+    public int? MigrationTime(int race)
     {
         if (CanMigrate(race).IsAllowed)
         {
@@ -1614,7 +1615,7 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
         }
         else
         {
-            return -1;
+            return null;
         }
     }
 
@@ -1663,12 +1664,12 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
     // City.pas:1577
     public MigrationItem? CreateMigrationItem(int race)
     {
-        return CanMigrate(race).IsAllowed
+        return CanMigrate(race).IsAllowed && MigrationTime(race) is { } time
             ? new MigrationItem(null)
             {
                 Holder = CreationHolder(),
                 Race = race,
-                Time = MigrationTime(race),
+                Time = time,
                 Relation = GetEngine().StrategicMap.Races.GetRace(race).GetPlayerRelation(Player)
             }
             : null;

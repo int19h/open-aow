@@ -17,7 +17,6 @@ public sealed class ErrorMessageTests
         string desktopInput = "The game hit an error and continued. A postmortem save was written to " + saved + ".";
         string phoneInput = "The game hit an error and continued. A postmortem save was written to " + phoneSave + ".";
         string desktopDraw = "The game hit an error while drawing and left that part out. The detail is in " + logPath + ".";
-        string phoneDraw = "The game hit an error while drawing and left that part out.";
 
         using (RtlHost.IsolatePlayerSeesFiles(sees: true))
         {
@@ -33,6 +32,7 @@ public sealed class ErrorMessageTests
             (string shown, string logged) = ShowInput(saved);
             Assert.Equal(phoneInput, shown);
             Assert.Contains(saved, logged, comparisonType: StringComparison.Ordinal);
+            string phoneDraw = "The game hit an error while drawing and left that part out.";
             Assert.Equal(phoneDraw, ShowDraw(logPath));
             Assert.Equal("The game hit an error and continued. The postmortem save failed.", ShowFailedSave());
         }

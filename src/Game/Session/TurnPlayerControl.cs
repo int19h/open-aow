@@ -329,7 +329,7 @@ public partial class TurnPlayerControl(CustomNode? owner) : PlayerControl(owner)
 
             // The initialize step below sets both.
             EventLogbook logbook = null!;
-            StrategicMap addEventStrategicMap = null!;
+            StrategicMap addEventStrategicMap;
             EndTurnEventLog log = RefCountedInitialization.Run(
                 () => new EndTurnEventLog(null, holder: CreationHolder()),
                 initialize: built =>

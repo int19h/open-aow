@@ -176,7 +176,6 @@ public sealed partial class AIPlayerControl
         }
 
         bool done;
-        bool needsEndTurnFallback = false;
         bool trackActions = hooks.AIActionProcessed is not null || hooks.AIActionSeedDrawn is not null;
         bool ranGroupAction = false;
         bool ranStructureAction = false;
@@ -185,6 +184,7 @@ public sealed partial class AIPlayerControl
         {
             case AIPlayerProcessPhase.Main:
                 done = false;
+                bool needsEndTurnFallback = false;
                 while (!done && Actions.Count != 0 && !Player.GetBusy() &&
                     strategicMap.TokenManager.PlayerReady(Player.PlayerIndex))
                 {

@@ -108,18 +108,18 @@ internal static class FrameFixtureChecks
             MapWindow world = new(ui) { MainWindow = mapWindow };
             world.MapWindowUpdate();
             Check(startup.Engine.StrategicMap.FPS == 9, label: "captured FPS reaches the strategic movement input");
-            MovementArmy army = new() { Holder = startup.Engine, MoveStep = -1, UnitGraphicsResource = new(null) { Holder = startup.Engine, MoveAnimationSpeed = 2 } };
+            MovementArmy army = new() { Holder = startup.Engine, MoveStep = null, UnitGraphicsResource = new(null) { Holder = startup.Engine, MoveAnimationSpeed = 2 } };
             _ = (sbyte)army.MoveFirst(1, instant: false);
             Check(army.MoveSteps == 4, label: "native capture advances each eight-step move in four frames");
             foreach (int fps in new[] { 1, 6, 8, 9, 14 })
             {
                 startup.Engine.StrategicMap.UpdateFPS(fps);
-                army.MoveStep = -1;
+                army.MoveStep = null;
                 _ = (sbyte)army.MoveFirst(1, instant: false);
                 Check(army.MoveSteps == 4, label: $"positive FPS below 15 preserves the captured movement tier: {fps}");
             }
             startup.Engine.StrategicMap.UpdateFPS(30);
-            army.MoveStep = -1;
+            army.MoveStep = null;
             _ = (sbyte)army.MoveFirst(1, instant: false);
             Check(army.MoveSteps == 8, label: "normal measured FPS retains the eight-step animation");
         }

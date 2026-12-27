@@ -20,13 +20,13 @@ public partial class UnitHexSprite
         ImageSequence? sequence;
         int index;
         GameEngine engine = GetEngine();
-        if (MoveStep != -1)
+        if (MoveStep is { } step)
         {
             (int deltaX, int deltaY) = HexGeometry.HexNumberToPixel(Direction);
             if ((Status & 0b0001_0000) == 0)
             {
                 int moveSteps = GetMoveSteps();
-                float progress = (float)((double)MoveStep / moveSteps);
+                float progress = (float)((double)step / moveSteps);
                 pixelXSurface += Round((double)deltaX * progress);
                 pixelYSurface += Round((double)deltaY * progress);
             }
@@ -74,11 +74,11 @@ public partial class UnitHexSprite
         (int pixelX, int pixelY) = HexGeometry.HexToPixel(Owner.HexX, Owner.HexY);
         x = pixelX - x;
         y = pixelY - y;
-        if (MoveStep != -1)
+        if (MoveStep is { } step)
         {
             (int deltaX, int deltaY) = HexGeometry.HexNumberToPixel(Direction);
             int moveSteps = GetMoveSteps();
-            float progress = (float)((double)MoveStep / moveSteps);
+            float progress = (float)((double)step / moveSteps);
             x += Round((double)deltaX * progress);
             y += Round((double)deltaY * progress);
         }

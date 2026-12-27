@@ -304,9 +304,9 @@ internal sealed class SegmentStateSnapshot
             MapLevel level = container.GetMapLevel(levelIndex);
             int nonZero = 0;
             ReadOnlySpan<MapField> fields = level.Fields;
-            for (int fieldIndex = 0; fieldIndex < fields.Length; fieldIndex++)
+            foreach (MapField mapField in fields)
             {
-                if (fields[fieldIndex].FogCount != 0)
+                if (mapField.FogCount != 0)
                 {
                     nonZero++;
                 }
@@ -321,13 +321,12 @@ internal sealed class SegmentStateSnapshot
     public JsonObject ToJson()
     {
         JsonArray groupsArray = new();
-        for (int i = 0; i < Groups.Count; i++)
+        foreach (GroupSnapshot group in Groups)
         {
-            GroupSnapshot group = Groups[i];
             JsonArray unitsArray = new();
-            for (int unitIndex = 0; unitIndex < group.UnitIds.Length; unitIndex++)
+            foreach (int unitId in group.UnitIds)
             {
-                _ = unitsArray.Add(new JsonInteger(group.UnitIds[unitIndex]));
+                _ = unitsArray.Add(new JsonInteger(unitId));
             }
 
             _ = groupsArray.Add(new JsonArray()
@@ -343,9 +342,9 @@ internal sealed class SegmentStateSnapshot
         foreach ((int seat, List<int[]> structures) in StructuresBySeat)
         {
             JsonArray list = new();
-            for (int i = 0; i < structures.Count; i++)
+            foreach (int[] structure in structures)
             {
-                _ = list.Add(IntArrayToJson(structures[i]));
+                _ = list.Add(IntArrayToJson(structure));
             }
 
             _ = structuresObject.Add(SeatKey(seat), list);
@@ -433,9 +432,9 @@ internal sealed class SegmentStateSnapshot
         foreach ((int seat, List<int[]> controls) in ProductionStatesBySeat)
         {
             JsonArray controlArray = new();
-            for (int index = 0; index < controls.Count; index++)
+            foreach (int[] control in controls)
             {
-                _ = controlArray.Add(IntArrayToJson(controls[index]));
+                _ = controlArray.Add(IntArrayToJson(control));
             }
 
             _ = productionStatesObject.Add(SeatKey(seat), controlArray);
@@ -511,9 +510,9 @@ internal sealed class SegmentStateSnapshot
     private static JsonArray IntArrayToJson(int[] values)
     {
         JsonArray result = new();
-        for (int i = 0; i < values.Length; i++)
+        foreach (int value in values)
         {
-            _ = result.Add(new JsonInteger(values[i]));
+            _ = result.Add(new JsonInteger(value));
         }
 
         return result;

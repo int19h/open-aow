@@ -24,7 +24,7 @@ public sealed partial class TitleScene
         GameHost.MainForm.Display.SetFrameRate(30);
         GameHost.MainForm.DisplayController.UseVerticalBlank = true;
         _redrawBackground = true;
-        _pressedButton = _hoverButton = -1;
+        _pressedButton = _hoverButton = null;
         _font = _creditsFont = UI.Fonts.Age15WhiteOnGrey;
         Window.WindowManager.ImageLibraryIndexTBack = 4;
         Window.Visible = true;
@@ -47,9 +47,9 @@ public sealed partial class TitleScene
     {
         _mouseX = x;
         _mouseY = y;
-        if (HitTest() == _pressedButton)
+        if (HitTest() == _pressedButton && _pressedButton is { } pressed)
         {
-            _selectedButton = _pressedButton;
+            _selectedButton = pressed;
             switch (_selectedButton)
             {
                 case 0:
@@ -109,6 +109,6 @@ public sealed partial class TitleScene
                     break;
             }
         }
-        _pressedButton = -1;
+        _pressedButton = null;
     }
 }

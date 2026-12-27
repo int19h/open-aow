@@ -135,17 +135,7 @@ public sealed class RecordedStream(IReadOnlyList<RecordedInput> inputs, IReadOnl
     }
 
     private static bool IsBlank(string text)
-    {
-        for (int i = 0; i < text.Length; i++)
-        {
-            if (text[i] is not (' ' or '\t' or '\r' or '\n'))
-            {
-                return false;
-            }
-        }
-
-        return true;
-    }
+        => text.All(static character => character is ' ' or '\t' or '\r' or '\n');
 
     private static RecordedHostAction ParseHostAction(JsonObject entry, int lineNumber, int? step)
     {

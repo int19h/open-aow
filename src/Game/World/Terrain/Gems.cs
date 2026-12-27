@@ -150,7 +150,7 @@ public class Gems(CustomNode? owner) : ImageLibraryTerrainMapObject(owner), IAIT
 
             // The initialize step below sets both.
             EventLogbook logbook = null!;
-            StrategicMap eventLogMap = null!;
+            StrategicMap eventLogMap;
             LocationTextEventLog log = RefCountedInitialization.Run(
                 () => new LocationTextEventLog(null, holder: CreationHolder()),
                 initialize: built =>
