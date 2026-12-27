@@ -5,8 +5,6 @@ namespace Aow.Game.World.Map;
 
 public sealed class TerrainChangedNotification
 {
-    public TerrainChangedInfo Info { get; internal set; }
-
     public struct TerrainChangedInfo
     {
         public Rect Rectangle { get; set; }

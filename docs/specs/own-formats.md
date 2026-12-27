@@ -511,7 +511,10 @@ These rules hold since version 13. The table below them names the value of each 
   edits a file leaves them in place:
   - `default` under a list of numbers, bits or groups: what the game reads past the end of the
     list, where the file has another value than the usual one. Every such list can have it. Among
-    the original files only `WorldMapCampaignScenario.Paths` has it.
+    the original files only `WorldMapCampaignScenario.Paths` has it. The three bit lists
+    `Player.AIValidAttackPlayers`, `PlayerStructure.VictoryLocations` and `Sign.TextSeen` store
+    default byte 0 in every original file and every converted save. The game reads another byte as
+    false, and a save writes 0.
   - `count` under a list of bits or of groups: how many entries the list has. The document ends at
     the last entry that is set. The same residue of a table has no effect on the game. The members are `Player.AIValidAttackPlayers`,
     `PlayerStructure.VictoryLocations`, `Sign.TextSeen`, and in the resources of structures

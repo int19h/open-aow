@@ -6,7 +6,7 @@ using Aow.Rtl;
 namespace Aow.Game.World.Map;
 
 // the mouse of a map. FHSMap, FX, FY (the position in the view port in pixels, Low(Integer)
-// when outside), _button, ButtonUp, ButtonDown, Moved, DoubleClicked, CaptureChanged, _capture
+// when outside), _button, ButtonUp, ButtonDown, Moved, DoubleClicked, CaptureChanged, Capture
 // (the object that gets the mouse events), FStatus, FCursor, FCursorMode, FIgnoreDown, FShift,
 // FCursorVisible (and are used by the game only)
 public class HexSpriteMapMouse : IDisposable
@@ -36,7 +36,8 @@ public class HexSpriteMapMouse : IDisposable
 
     internal event EventHandler? CaptureChanged;
 
-    private object? _capture;
+    public object? Capture { get; private set; }
+
     private Statuses _status;
     private int _cursor;
 
@@ -59,7 +60,7 @@ public class HexSpriteMapMouse : IDisposable
     // HSEngine.pas:3583
     public virtual bool MouseDown()
     {
-        if (_capture is null && HexX != -1)
+        if (Capture is null && HexX != -1)
         {
             if (Button == MouseButton.Left)
             {
@@ -286,12 +287,12 @@ public class HexSpriteMapMouse : IDisposable
     // HSEngine.pas:3570
     public void SetCapture(object? capture)
     {
-        if (!_status.Contains(Statuses.ChangingCapture) && capture != _capture)
+        if (!_status.Contains(Statuses.ChangingCapture) && capture != Capture)
         {
             _status |= Statuses.ChangingCapture;
             try
             {
-                _capture = capture;
+                Capture = capture;
                 if (capture is null)
                 {
                     _cursor = 0;
@@ -315,7 +316,6 @@ public class HexSpriteMapMouse : IDisposable
     public MouseButton Button { get; private set; }
     public ShiftStates Shift { get; private set; }
 
-    public object? Capture { get => _capture; set => SetCapture(value); }
     public int Cursor { get => GetCursor(); set => SetCursor(value); }
     public int CursorMode { get; set; }
     public bool IgnoreDown { get; private set; }

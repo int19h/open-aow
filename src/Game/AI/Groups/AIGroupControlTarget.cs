@@ -15,12 +15,12 @@ public sealed class AIGroupControlTarget(CustomNode? owner) : EngineObject(owner
 
     void IOwnedSink<AIGroupControlTargetList>.SetOwner(AIGroupControlTargetList owner) => SetOwner(owner);
 
-    public AITargetInfo Info { get; set; } = new AITargetInfo();
+    public AITargetInfo Info { get; init; } = new AITargetInfo();
 
     public AITargetData Data { get; internal set; }
-    public MapCoordinate Location { get; internal set; }
+    public MapCoordinate Location { get; internal init; }
 
-    public int MovePoints { get; set; }
+    public int MovePoints { get; init; }
     public int TransporterId { get; set; } = -1;
     public AIGroupTargetFlags Status { get; set; }
     public int PathStrength { get; set; }

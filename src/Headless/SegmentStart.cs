@@ -52,7 +52,7 @@ internal sealed class SegmentStart
 
     public int[]? ViewPixel { get; set; }
 
-    public SegmentStateSnapshot? State { get; set; }
+    public SegmentStateSnapshot? State { get; init; }
 
     public JsonObject ToJson()
     {

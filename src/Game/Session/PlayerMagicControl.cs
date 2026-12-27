@@ -828,14 +828,14 @@ public sealed class PlayerMagicControl : EngineObject, ITurnCycle
 
     public int AIOverrideUpkeep(int priority, int amount)
     {
-        RecordList<UpkeepCandidate> candidates = [];
+        List<UpkeepCandidate> candidates = [];
         for (int i = 0; i < Enchantments.GetCount(); i++)
         {
             Enchantment enchantment = Enchantments.GetEnchantments(i);
             int upkeepPriority = enchantment.AIUpkeepPriority;
             if (upkeepPriority <= priority)
             {
-                _ = candidates.Add(new UpkeepCandidate { Order = upkeepPriority, Upkeep = enchantment.Upkeep, Enchantment = enchantment });
+                candidates.Add(new UpkeepCandidate { Order = upkeepPriority, Upkeep = enchantment.Upkeep, Enchantment = enchantment });
             }
         }
         StrategicMap strategicMap = GetEngine().StrategicMap;
@@ -851,13 +851,13 @@ public sealed class PlayerMagicControl : EngineObject, ITurnCycle
             int upkeepPriority = enchantment.GetAIUpkeepPriority();
             if (upkeepPriority <= priority)
             {
-                _ = candidates.Add(new UpkeepCandidate { Order = upkeepPriority, Upkeep = enchantment.GetUpkeep(), GlobalEnchantment = enchantment });
+                candidates.Add(new UpkeepCandidate { Order = upkeepPriority, Upkeep = enchantment.GetUpkeep(), GlobalEnchantment = enchantment });
             }
         }
         if (candidates.Count != 0)
         {
             int dispelledUpkeep = 0;
-            candidates.Sort(static (in firstCandidate, in secondCandidate) => firstCandidate.Order - secondCandidate.Order);
+            candidates.SortDelphiAscending(candidate => candidate.Order);
             while (dispelledUpkeep < amount && candidates.Count != 0 && Player.GameOverStatus != GameOverStatus.Lost)
             {
                 UpkeepCandidate candidate = candidates[0];
@@ -871,7 +871,7 @@ public sealed class PlayerMagicControl : EngineObject, ITurnCycle
                     GlobalEnchantment enchantment = candidate.GlobalEnchantment;
                     _ = enchantment.Remove(PlayerId.FromOriginal((byte)PlayerIdExtensions.ToOriginal(Player.PlayerIndex)));
                 }
-                candidates.Delete(0);
+                candidates.RemoveAt(0);
             }
         }
         return 0;

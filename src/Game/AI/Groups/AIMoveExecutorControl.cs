@@ -70,7 +70,7 @@ public partial class AIMoveExecutorControl : EngineObject
             settings.SetupArmy(armyHexSprite!, selection: armySelection);
             GetEngine().StrategicMap.MoveControl.ProcessMove(settings);
             MapLevel level = GetEngine().StrategicMap.MapContainer.GetMapLevel(mapLevel);
-            RecordList<SurroundCandidate> candidates = [];
+            List<SurroundCandidate> candidates = [];
             HexNumberWalkData walk = new(x, y, radius: 1);
             while (walk.Radius <= 1)
             {
@@ -82,7 +82,7 @@ public partial class AIMoveExecutorControl : EngineObject
                     {
                         if (CanMoveTo(army, selection, walk.X.TruncateToSByte(), walk.Y.TruncateToSByte(), mapLevel) == selection)
                         {
-                            _ = candidates.Add(new SurroundCandidate(Location: new MapCoordinate((sbyte)walk.X, (sbyte)walk.Y, (sbyte)mapLevel), MovePoints: points));
+                            candidates.Add(new SurroundCandidate(Location: new MapCoordinate((sbyte)walk.X, (sbyte)walk.Y, (sbyte)mapLevel), MovePoints: points));
                         }
                     }
                 }
@@ -92,7 +92,7 @@ public partial class AIMoveExecutorControl : EngineObject
 
             if (candidates.Count != 0)
             {
-                candidates.Sort(static (in first, in second) => first.MovePoints - second.MovePoints);
+                candidates.SortDelphiAscending(candidate => candidate.MovePoints);
                 MapCoordinate location = candidates[0].Location;
                 x = location.X;
                 y = location.Y;
