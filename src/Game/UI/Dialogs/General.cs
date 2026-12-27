@@ -874,10 +874,10 @@ public sealed partial class General(UIContext ui) : UIModule(ui)
         List<(UIComponent Control, bool Visible)> held = [];
         WindowManager manager = controller.Manager;
         UIComponent progress = controller.UI.ProgressDialog.Window;
-        for (int i = 0; i < manager.Children.Count; i++)
+        foreach (UIComponent? slot in manager.Children)
         {
             // A child list holds no empty slot.
-            UIComponent child = manager.Children[i]!;
+            UIComponent child = slot!;
             if (ReferenceEquals(child, progress))
             {
                 continue;
@@ -892,9 +892,8 @@ public sealed partial class General(UIContext ui) : UIModule(ui)
 
     private static void RestoreWindowsAfterLoad(List<(UIComponent Control, bool Visible)> held)
     {
-        for (int i = 0; i < held.Count; i++)
+        foreach ((UIComponent control, bool visible) in held)
         {
-            (UIComponent control, bool visible) = held[i];
             control.SetVisibleWithoutUpdate(visible);
         }
     }

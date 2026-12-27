@@ -47,7 +47,7 @@ public partial class TacticalBattleUnitHexSprite
 
             int flyingOffset = Unit.GetAbilityEnabled(AbilityId.Flying) ? -8 : 0;
 
-            int hexX = default;
+            int hexX;
             if (Unit.GetAbilityEnabled(AbilityId.WallClimbing))
             {
                 CityWall? wall = Owner.FindOwnedChild<CityWall>(CityWall.ClassId) ?? Owner.FindOwnedChild(2_229_510) as CityWall;

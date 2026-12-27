@@ -389,7 +389,6 @@ public class PlayerControl(CustomNode? owner) : EngineObject(owner)
                 }
 
                 _ = getPlayersStrategicMap.PlayerCommunicator.ActivatePlayerCommunicationControl(playerCommunicationControl);
-                playerCommunicationControl.Release();
                 GetEngine().StrategicMap.Players.Update();
             }
         }

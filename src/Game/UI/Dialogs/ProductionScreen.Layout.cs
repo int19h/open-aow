@@ -13,7 +13,6 @@ public sealed partial class ProductionScreen : ILayoutModule
     {
         session.Begin(this);
         Name = "ProductionScreen";
-        _hasLayout = true;
         Window = new Window(this);
         session.BeginRead(Window);
         Window.Name = "Dlg";
@@ -3282,9 +3281,5 @@ public sealed partial class ProductionScreen : ILayoutModule
         NextButton.ImageLibraryButton = UI.Graphics.GenericButtons;
         PreviousButton.Font = UI.Fonts.Age10;
         PreviousButton.ImageLibraryButton = UI.Graphics.GenericButtons;
-        if (session.FireCreateEvents)
-        {
-            ProductionScreenCreate();
-        }
     }
 }

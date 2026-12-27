@@ -91,7 +91,6 @@ public sealed class MapNetSoundDispatchTests
     private sealed class SoundState : IDisposable
     {
         private readonly SampleList? _samples = AudioHost.SampleListOrNull;
-        private readonly SampleDataList? _data = AudioHost.SampleDataListOrNull;
         private readonly SoundSystemList? _systems = AudioHost.SoundSystemsOrNull;
         private readonly SoundSystem? _system = AudioHost.SoundSystem;
         private readonly SongPlayer? _songs = AudioHost.SongPlayerOrNull;
@@ -103,8 +102,6 @@ public sealed class MapNetSoundDispatchTests
             {
                 AudioHost.SampleList = [];
                 _undo.Keep(() => AudioHost.SampleList = _samples);
-                AudioHost.SampleDataList = [];
-                _undo.Keep(() => AudioHost.SampleDataList = _data);
                 AudioHost.SoundSystems = [];
                 _undo.Keep(() => AudioHost.SoundSystems = _systems);
                 AudioHost.SoundSystem = null;
@@ -153,7 +150,7 @@ public sealed class MapNetSoundDispatchTests
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
-    public void SoundDataRoutesKeepTypeCacheAndReferenceCounts(bool memory)
+    public void SoundDataRoutesKeepTypeAndName(bool memory)
     {
         using SoundState state = new();
         SampleDataClass meta = SampleData.Descriptor;
@@ -162,31 +159,18 @@ public sealed class MapNetSoundDispatchTests
         foreach (SampleData? value in new[] { direct, dynamic })
         {
             _ = Assert.IsType<SampleData>(value);
-            Assert.Equal(1, value.RefCount);
             Assert.Equal(memory ? "" : value == direct ? "direct" : "dynamic", value.Name);
-            if (!memory)
-            {
-                Assert.Same(value, AudioHost.SampleDataList.Find(value.Name));
-            }
         }
-        Assert.Equal(memory ? 0 : 2, AudioHost.SampleDataList.Count);
         Sample sample = Sample.Create(direct);
         Sample dynamicSample = Sample.Descriptor.CreateInstance(dynamic);
         _ = Assert.IsType<Sample>(sample);
         _ = Assert.IsType<Sample>(dynamicSample);
-        Assert.Equal(2, direct.RefCount);
-        Assert.Equal(2, dynamic.RefCount);
         Assert.Equal(2, AudioHost.SampleList.Count);
         Assert.Equal(0, sample.Delay);
         Assert.Equal(default, sample.Status);
         sample.Dispose();
         dynamicSample.Dispose();
-        Assert.Equal(1, direct.RefCount);
-        Assert.Equal(1, dynamic.RefCount);
-        direct.Release();
-        dynamic.Release();
         Assert.Empty(AudioHost.SampleList);
-        Assert.Empty(AudioHost.SampleDataList);
     }
 
     [Fact]
@@ -227,8 +211,6 @@ public sealed class MapNetSoundDispatchTests
         SampleDataClass sampleDataMeta = SdlSoundSystem.SampleData;
         SampleData data = sampleDataMeta.CreateInstance(Format, data: new byte[] { 128 }, size: 1);
         Assert.Equal("SdlSampleData", data.GetType().Name);
-        Assert.Equal(1, data.RefCount);
-        Assert.Empty(AudioHost.SampleDataList);
         SampleClass sampleMeta = SdlSoundSystem.Samples;
         Sample sample = sampleMeta.CreateInstance(data);
         Assert.Equal("SdlSample", sample.GetType().Name);
@@ -236,22 +218,18 @@ public sealed class MapNetSoundDispatchTests
         Assert.False(sample.Playing);
         Assert.False(sample.Looped);
         Assert.Equal(SamplePanning.Center, sample.Panning);
-        Assert.Equal(2, data.RefCount);
         _ = Assert.Single(AudioHost.SampleList);
         sample.Dispose();
-        Assert.Equal(1, data.RefCount);
-        data.Release();
         Assert.Empty(AudioHost.SampleList);
     }
 
     [Fact]
-    public void InvalidMemoryWaveLeavesBothListsUnchanged()
+    public void InvalidMemoryWaveLeavesTheListUnchanged()
     {
         using SoundState state = new();
         SampleDataClass meta = SdlSoundSystem.SampleData;
         _ = Assert.Throws<InvalidDataException>(() => meta.CreateInstance(default, data: new byte[1], size: 1));
         Assert.Empty(AudioHost.SampleList);
-        Assert.Empty(AudioHost.SampleDataList);
     }
 
     [Fact]
@@ -266,11 +244,8 @@ public sealed class MapNetSoundDispatchTests
         SampleData data = SampleData.Create("silent");
         Sample sample = NullSoundSystem.Samples.CreateInstance(data);
         Assert.Equal("NullSample", sample.GetType().Name);
-        Assert.Equal(2, data.RefCount);
         Assert.False(sample.Playing);
         sample.Dispose();
-        Assert.Equal(1, data.RefCount);
-        data.Release();
         system.Dispose();
     }
 }

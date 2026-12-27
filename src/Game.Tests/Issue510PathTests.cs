@@ -360,7 +360,6 @@ public sealed class Issue510PathTests
                 }
 
                 _ = Map.PlayerCommunicator.ActivatePlayerCommunicationControl(_communication);
-                _undo.Keep(() => _communication.Release());
                 Map.TokenManager.Initialize(Map.PlayerCommunicator);
                 Map.SetupPlayerControl(playMode, connection: PlayerConnectionType.Local);
             }
@@ -438,8 +437,6 @@ public sealed class Issue510PathTests
             {
                 _communication.SetConnectionMode(mode: ConnectionMode.Remote, index: PlayerId.FromInt32(i));
             }
-
-            _communication.Release();
         }
 
         public void Cycle()

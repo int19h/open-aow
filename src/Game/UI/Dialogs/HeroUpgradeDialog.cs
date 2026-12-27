@@ -193,11 +193,10 @@ public sealed partial class HeroUpgradeDialog(UIContext ui) : UIModule(ui)
     {
         AvailableAbilitiesList.Items.Clear();
         AvailableAbilitiesCostList.Items.Clear();
-        Ability? ability;
         foreach (CatalogSlot<Ability?> abilityRow in CatalogSequence.Range(UI.Engine.GamePack.AbilityControl.Abilities, first: 1, last: UI.Engine.GamePack.AbilityControl.GetCount() - 1))
         {
             int abilityIndex = abilityRow.Slot;
-            ability = UI.Engine.GamePack.AbilityControl[AbilityId.FromInt32(abilityIndex)];
+            Ability? ability = UI.Engine.GamePack.AbilityControl[AbilityId.FromInt32(abilityIndex)];
             if (ability is not null && ability.CanExpand(EditedHero) && ability.SelectionTypes.Contains(AbilitySelectionTypes.HeroUpgrade))
             {
                 string expandName = ability.ExpandName(EditedHero);

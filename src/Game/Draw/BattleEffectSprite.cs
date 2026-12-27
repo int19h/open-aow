@@ -69,7 +69,7 @@ public sealed partial class BattleEffectSprite(CustomNode? owner) : FixedVisible
     public void NewFrame(object? sender, EventArgs e)
     {
         BattleEffectSprite? effect;
-        int j = default;
+        int j;
         void MakeCloud(int count, int radius)
         {
             GameEngine gameEngine = GetEngine();
@@ -151,7 +151,7 @@ public sealed partial class BattleEffectSprite(CustomNode? owner) : FixedVisible
                 int x;
                 int y;
                 ImageSequence? sequence;
-                int k = default;
+                int k;
                 float z;
                 float speed;
                 float vz;

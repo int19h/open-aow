@@ -359,8 +359,8 @@ public sealed class MissingSubject636Tests
     [Fact]
     public void AResourceWithoutALibraryHasNoImage()
     {
-        Assert.Null(new FaceResource(null) { Holder = EngineFixture.Engine }.GetCellImage());
-        Assert.Null(new ItemGraphics(null) { Holder = EngineFixture.Engine }.GetCellImage());
+        Assert.Null(new FaceResource(null) { Holder = EngineFixture.Engine }.FaceImage);
+        Assert.Null(new ItemGraphics(null) { Holder = EngineFixture.Engine }.ItemImage);
     }
 
     [Theory]

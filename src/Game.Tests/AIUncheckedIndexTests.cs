@@ -351,7 +351,6 @@ public sealed class AIUncheckedIndexTests
         Assert.Equal(PlayerId.Player1, map.AIExecutor.Player);
         communication.SetConnectionMode(mode: ConnectionMode.Remote, index: PlayerId.Player1);
         communication.SetConnectionMode(mode: ConnectionMode.Remote, index: PlayerId.Player2);
-        communication.Release();
         Assert.True(map.Players.GetPlayers(PlayerId.Player1).GetBusy());
         Assert.True(map.Players.GetPlayers(PlayerId.Player2).GetBusy());
         map.AIExecutor.CaptureTokenCycles(5);
@@ -389,7 +388,6 @@ public sealed class AIUncheckedIndexTests
                 }
 
                 _ = Map.PlayerCommunicator.ActivatePlayerCommunicationControl(communication);
-                communication.Release();
                 Map.TokenManager.Initialize(Map.PlayerCommunicator);
                 Map.SetupPlayerControl(PlayMode.Turn, connection: PlayerConnectionType.Local);
                 Map.CurrentPlayer = PlayerId.Player1;

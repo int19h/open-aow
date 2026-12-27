@@ -449,12 +449,12 @@ public partial class Hero : Troop, IPlayerListObserver, IEditorDropTarget
         if (!GetAbilityEnabled(AbilityId.CosmagicSurgery))
         {
             FaceResource? resource = GetEngine().GamePack.FaceResources.GetFaceResource(FaceIndex);
-            return resource?.GetCellImage();
+            return resource?.FaceImage;
         }
         else
         {
             int index = ((CosmagicSurgeryEnchantment)GetAbilityData<UnitEnchantmentAbilityData>(AbilityId.CosmagicSurgery).Enchantment).FaceIndex;
-            return GetEngine().GamePack.FaceResources.GetFaceResource(index)?.GetCellImage();
+            return GetEngine().GamePack.FaceResources.GetFaceResource(index)?.FaceImage;
         }
     }
 

@@ -129,8 +129,8 @@ public sealed class ImageLibraryManagerList(ImageLibraryManager owner) : DelphiS
         if (managerObject is not null)
         {
             managerObject.RefCount -= 1;
-            // A face or a flag link lasts for one draw. Dropping the pixels there makes the next
-            // frame open the library again. The editor still drops them with the last link.
+            // In play the pixels stay after the last link, because the next frame can draw them again.
+            // The editor drops them with the last link.
             if (managerObject.RefCount == 0 && _owner.GameEngine?.MapIsEditing == true)
             {
                 // The link that is released here loaded the library.

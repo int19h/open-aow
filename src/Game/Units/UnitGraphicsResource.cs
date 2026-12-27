@@ -9,15 +9,12 @@ using Aow.Game.Draw;
 
 using Aow.Game.Draw.Images;
 
-using Aow.Game.World.Map;
 using Aow.Rtl;
-
-using static Aow.Rtl.DelphiStrings;
 
 namespace Aow.Game.Units;
 
 // { Interface declaration run owned by P2. }
-// Name. FaceIndex. FaceImageLibrary. FaceImageLibraryName. Sequences. RefCount. flags.
+// Name. FaceIndex. FaceImageLibrary. FaceImageLibraryName. Sequences. flags.
 // SfxLibraries
 public sealed class UnitGraphicsResource : EngineResource, IEngineAttachment
 {
@@ -26,8 +23,6 @@ public sealed class UnitGraphicsResource : EngineResource, IEngineAttachment
     // UnitHS.PAS:1
     public UnitGraphicsResource(CustomNode? owner) : base(owner)
     {
-        Sequences = new ImageSequenceList(null, imageLibrary: null);
-        _refCount = 0;
         SfxLibrary sfxLibrary = new(null) { Holder = CreationHolder(), NameSource = () => SoundName("select sound") };
         SfxLibraries[0] = sfxLibrary;
         SfxLibrary sfxLibrary2 = new(null) { Holder = CreationHolder(), NameSource = () => SoundName("move sound") };
@@ -45,12 +40,18 @@ public sealed class UnitGraphicsResource : EngineResource, IEngineAttachment
     private string SoundName(string role) => (Name.Length == 0 ? "unit" : Name) + " " + role;
 
     private int _faceIndex;
-    private CustomImageLibrary? _faceImageLibrary;
-    private string _faceImageLibraryName = "";
+    private readonly NamedImageLibrary _faceImageLibrary = new();
+    private readonly ImageSequenceList _sequences = new(null, imageLibrary: null);
 
-    public ImageSequenceList Sequences { get; }
-
-    private int _refCount;
+    // The first reader opens the libraries of the sequences, and they stay open until the engine ends.
+    public ImageSequenceList Sequences
+    {
+        get
+        {
+            _sequences.LinkToImageLibrary();
+            return _sequences;
+        }
+    }
 
     public int MoveAnimationSpeed { get; set; }
 
@@ -59,12 +60,7 @@ public sealed class UnitGraphicsResource : EngineResource, IEngineAttachment
     // UnitHS.PAS:12
     public override void Dispose()
     {
-        if (_refCount != 0)
-        {
-            ReleaseImageLibrary();
-        }
-
-        Sequences.Dispose();
+        _sequences.Dispose();
         SfxLibraries[0].Dispose();
         SfxLibraries[1].Dispose();
         SfxLibraries[2].Dispose();
@@ -77,11 +73,11 @@ public sealed class UnitGraphicsResource : EngineResource, IEngineAttachment
     public override void PersistFields(IPersister persister)
     {
         base.PersistFields(persister);
-        persister.ImageSequences(name: "Sequences", list: Sequences);
+        persister.ImageSequences(name: "Sequences", list: _sequences);
         // The original leaves both names out under the text-only mode of the translate stream.
         if (!persister.Translating())
         {
-            _faceImageLibraryName = persister.String("FaceImageLibraryName", value: _faceImageLibraryName);
+            _faceImageLibrary.FileName = persister.String("FaceImageLibraryName", value: _faceImageLibrary.FileName);
             Name = persister.String("Name", value: Name);
         }
 
@@ -94,100 +90,18 @@ public sealed class UnitGraphicsResource : EngineResource, IEngineAttachment
         persister.Object("DeathSfxLibrary", objectValue: SfxLibraries[4]);
     }
 
-    // UnitHS.PAS:66
-    public int AddRef()
-    {
-        if (_refCount == 0)
-        {
-            LinkToImageLibrary();
-        }
-
-        _refCount += 1;
-        return _refCount;
-    }
-
-    // UnitHS.PAS:72
-    public int Release()
-    {
-        _refCount -= 1;
-        if (_refCount == 0 && !GetEngine().GamePack.Status.Contains(HexSpriteSetStatuses.Editting) && (GetEngine().StrategicMapOrNull is null || !GetEngine().StrategicMap.Status.Contains(HexSpriteMapStatuses.Editting)))
-        {
-            ReleaseImageLibrary();
-        }
-
-        return _refCount;
-    }
-
     // UnitHS.PAS:31
-    public void AttachToEngineAfterChildren(GameEngine engine) => Sequences.ImageLibraryManager = engine.GamePack.ImageLibraryManager;
+    public void AttachToEngineAfterChildren(GameEngine engine) => _sequences.ImageLibraryManager = engine.GamePack.ImageLibraryManager;
 
     // UnitHS.PAS:88
-    public LibraryImage? GetCellImage()
-    {
-        _ = AddRef();
-        LibraryImage? result = Sequences.GetImageSequence(2)?.GetPreviewImage() ?? Sequences.GetPreviewImage();
-        _ = Release();
-        return result;
-    }
-
-    // UnitHS.PAS:37
-    public void LinkToImageLibrary()
-    {
-        Sequences.LinkToImageLibrary();
-        if (!IsEmpty(_faceImageLibraryName))
-        {
-            _faceImageLibrary = Sequences.ImageLibraryManager!.LinkToImageLibrary(ImageLibraryManagerCategories.Disk, fileName: _faceImageLibraryName);
-            return;
-        }
-
-        _faceImageLibrary = null;
-    }
-
-    // UnitHS.PAS:47
-    public void ReleaseImageLibrary()
-    {
-        Sequences.ReleaseImageLibrary();
-        if (_faceImageLibrary is not null)
-        {
-            if (!IsEmpty(_faceImageLibraryName))
-            {
-                Sequences.ImageLibraryManager!.ReleaseImageLibrary(ImageLibraryManagerCategories.Disk, fileName: _faceImageLibraryName);
-            }
-
-            _faceImageLibrary = null;
-        }
-    }
-
-    // UnitHS.PAS:57
-    public void SetFaceImageLibraryName(string value)
-    {
-        if (!IsEmpty(_faceImageLibraryName))
-        {
-            Sequences.ImageLibraryManager!.ReleaseImageLibrary(ImageLibraryManagerCategories.Disk, fileName: _faceImageLibraryName);
-        }
-
-        _faceImageLibraryName = value;
-        // { Original releases the old library even when no reference is held. }
-        if (!IsEmpty(_faceImageLibraryName) && _refCount != 0)
-        {
-            _faceImageLibrary = Sequences.ImageLibraryManager!.LinkToImageLibrary(ImageLibraryManagerCategories.Disk, fileName: _faceImageLibraryName);
-        }
-    }
+    public LibraryImage? GetCellImage() => Sequences.GetImageSequence(2)?.GetPreviewImage() ?? Sequences.GetPreviewImage();
 
     // UnitHS.PAS:80
-    public LibraryImage? GetFaceImage()
-    {
-        _ = AddRef();
-        LibraryImage? result = _faceImageLibrary?.GetSafe(_faceIndex);
-
-        _ = Release();
-        return result;
-    }
+    public LibraryImage? GetFaceImage() => _faceImageLibrary.Open(this)?.GetSafe(_faceIndex);
 
     // UnitHS.PAS:97
     public void Show(int direction, int X, int Y, in LockedSurface lockedSurface)
     {
-        _ = AddRef();
         ImageSequence? sequence = Sequences.List[direction - 1];
         while (sequence is not null)
         {
@@ -199,8 +113,6 @@ public sealed class UnitGraphicsResource : EngineResource, IEngineAttachment
 
             sequence = sequence.Next;
         }
-
-        _ = Release();
     }
 
     // UnitHS.PAS:112

@@ -44,22 +44,15 @@ public sealed class QueryFold2Tests
     public void SystemCountIsTheNumberOfDifferentIds()
     {
         RemotePlayerCommunicationControl remote = new(EngineFixture.Engine, sendData: (_, _) => false);
-        try
-        {
-            remote.Setup(count: 0, localSystemId: 1);
-            Assert.Equal(0, remote.GetSystemCount());
+        remote.Setup(count: 0, localSystemId: 1);
+        Assert.Equal(0, remote.GetSystemCount());
 
-            remote.Setup(count: 4, localSystemId: 1);
-            remote.SetSystemId(0, systemId: 7);
-            remote.SetSystemId(1, systemId: 7);
-            remote.SetSystemId(2, systemId: 3);
-            remote.SetSystemId(3, systemId: 9);
-            Assert.Equal(3, remote.GetSystemCount());
-        }
-        finally
-        {
-            remote.Release();
-        }
+        remote.Setup(count: 4, localSystemId: 1);
+        remote.SetSystemId(0, systemId: 7);
+        remote.SetSystemId(1, systemId: 7);
+        remote.SetSystemId(2, systemId: 3);
+        remote.SetSystemId(3, systemId: 9);
+        Assert.Equal(3, remote.GetSystemCount());
     }
 
     [Fact]

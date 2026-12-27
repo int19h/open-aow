@@ -1927,7 +1927,6 @@ public sealed class TokenInjectorTests
             }
 
             _ = Map.PlayerCommunicator.ActivatePlayerCommunicationControl(communication);
-            communication.Release();
             Map.TokenManager.Initialize(Map.PlayerCommunicator);
             Map.TokenManager.TokenExecutor.HoldTokenControl = true;
             Map.TokenManager.TokenExecutor.ActivateTokenControl(PlayerId.Player1.Value);

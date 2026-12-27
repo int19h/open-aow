@@ -16,22 +16,14 @@ using Aow.Rtl;
 namespace Aow.Game.Units;
 
 // { Interface declaration run owned by P2. }
-// mode, road builder ID, selected graphics references, ignore next mouse-down
+// mode, road builder ID, ignore next mouse-down
 public sealed class SelectedArmy(EngineObject creator) : MoveSelector(creator)
 {
 
     private SelectedArmyMode _mode;
     private int _roadBuilderId;
-    private readonly List<int> _selectedUnitGraphics = [];
 
     public bool IgnoreMouseDown { get; set; }
-
-    // Army.PAS:3573
-    public override void Dispose()
-    {
-        ResetSelectedUnitGraphics();
-        base.Dispose();
-    }
 
     // Army.PAS:3837
     public override void MouseDownEvent(object? sender, EventArgs e)
@@ -218,8 +210,6 @@ public sealed class SelectedArmy(EngineObject creator) : MoveSelector(creator)
             ArmyHexSprite armyHexSprite = ArmyHexSprite;
             Creator.GetEngine().StrategicMap.Selection.TriggerSelectEvent(armyHexSprite);
         }
-
-        UpdateSelectedUnitGraphics();
     }
 
     // Road building ends when the builder army stops being the one current army. It
@@ -507,36 +497,6 @@ public sealed class SelectedArmy(EngineObject creator) : MoveSelector(creator)
         }
     }
 
-    // Army.PAS:3647
-    public void ResetSelectedUnitGraphics()
-    {
-        for (int i = _selectedUnitGraphics.Count - 1; i >= 0; i--)
-        {
-            int graphicsIndex = _selectedUnitGraphics[i];
-            _ = Creator.GetEngine().GamePack.UnitGraphicsResources.GetUnitGraphicsResource(graphicsIndex).Release();
-            _selectedUnitGraphics.RemoveAt(i);
-        }
-    }
-
-    // Army.PAS:3657
-    public void UpdateSelectedUnitGraphics()
-    {
-        List<int> list = [];
-        if (ArmyHexSprite is not null)
-        {
-            for (int i = 0, last = ArmyHexSprite.Army.Units.Count - 1; i <= last; i++)
-            {
-                int index = ArmyHexSprite.Army.Units.GetUnit(i).UnitGraphicsResourceIndex;
-                list.Add(index);
-                _ = Creator.GetEngine().GamePack.UnitGraphicsResources.GetUnitGraphicsResource(index).AddRef();
-            }
-        }
-
-        ResetSelectedUnitGraphics();
-        _selectedUnitGraphics.Clear();
-        _selectedUnitGraphics.AddRange(list);
-    }
-
     // Army.PAS:3673
     public void OnDestroyArmy(object? sender, ArmyEventArgs e)
     {
@@ -648,7 +608,6 @@ public sealed class SelectedArmy(EngineObject creator) : MoveSelector(creator)
     // Army.PAS:4018
     public void Update()
     {
-        UpdateSelectedUnitGraphics();
         if (ArmyHexSprite is not null)
         {
             int selection = Selection;
@@ -765,7 +724,6 @@ public sealed class SelectedArmy(EngineObject creator) : MoveSelector(creator)
             else
             {
                 DeactivateMoveSelection();
-                ResetSelectedUnitGraphics();
             }
 
             if (ArmyHexSprite is not null && Creator.GetEngine().Registry.GetDebugMode())

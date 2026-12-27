@@ -42,13 +42,6 @@ public sealed class Race(CustomNode? owner) : EngineObject(owner), IOwned<RaceLi
 
     public bool Enabled { get; set; }
 
-    // Ability.PAS:221
-    public override void Dispose()
-    {
-        SetEnabled(false);
-        base.Dispose();
-    }
-
     // Ability.PAS:343
     public override void PersistFields(IPersister persister)
     {
@@ -195,17 +188,9 @@ public sealed class Race(CustomNode? owner) : EngineObject(owner), IOwned<RaceLi
     // Ability.PAS:332
     public void SetEnabled(bool enabled)
     {
-        if (enabled != Enabled)
+        if (enabled != Enabled && GetEngine().GamePack.RaceResources.FindRaceResource(RaceIndex) is not null)
         {
-            GamePack gamePack = GetEngine().GamePack;
-            if (gamePack.RaceResources.FindRaceResource(RaceIndex) is not null)
-            {
-                _ = enabled
-                    ? gamePack.RaceResources.GetRaceResource(RaceIndex).AddRef()
-                    : GetEngine().GamePack.RaceResources.GetRaceResource(RaceIndex).Release();
-
-                Enabled = enabled;
-            }
+            Enabled = enabled;
         }
     }
 

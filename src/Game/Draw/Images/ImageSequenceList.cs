@@ -243,7 +243,6 @@ public sealed class ImageSequenceList(ImageLibraryManager? imageLibraryManager, 
     {
         if (!Linked)
         {
-            Linked = true;
             for (int i = 0, last = Count - 1; i <= last; i++)
             {
                 ImageSequence? sequence = List[i];
@@ -253,6 +252,9 @@ public sealed class ImageSequenceList(ImageLibraryManager? imageLibraryManager, 
                     sequence = sequence.Next;
                 }
             }
+
+            // A link that throws leaves the list open, and the next reader links every sequence again.
+            Linked = true;
         }
     }
 
