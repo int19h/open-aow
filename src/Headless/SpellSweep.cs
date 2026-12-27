@@ -4121,9 +4121,8 @@ internal static partial class SpellSweep
     }
 
     // First-chance fires on every thread. The lock keeps the lists intact.
-    // A file probe is dropped only when a stack frame is a LayeredFileSystem method
-    // or ImageLibraryManager.LinkToImageLibrary. The exception text is not the test.
-    // The same exception types from any other site stay on the list.
+    // A file probe is dropped only when a stack frame is a LayeredFileSystem method.
+    // The exception text is not the test. The same exception types from any other site stay on the list.
     private sealed class CastWatch(Lock gate)
     {
         private readonly List<Exception> _errors = [];
@@ -4212,11 +4211,6 @@ internal static partial class SpellSweep
                 for (Type? type = declaringType; type is not null; type = type.DeclaringType)
                 {
                     if (type.FullName == "Aow.Platform.LayeredFileSystem")
-                    {
-                        return true;
-                    }
-
-                    if (type.FullName == "Aow.Game.Draw.Images.ImageLibraryManager" && method.Name == "LinkToImageLibrary")
                     {
                         return true;
                     }

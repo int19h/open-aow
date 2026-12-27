@@ -14,7 +14,7 @@ using Aow.Rtl;
 using Aow.Rtl.Host;
 namespace Aow.Game.Combat;
 
-// Troop. Party. Disabled. WallCombatFeaturesValue. UnitGraphicsResourceIndex. Inherited: FID.
+// Troop. Party. Disabled. WallCombatFeaturesValue. Inherited: FID.
 // FPosition. FStatus. FControlMode
 public class CombatUnit : CombatObject
 {
@@ -22,11 +22,7 @@ public class CombatUnit : CombatObject
     public new const int ClassId = 131_745;
 
     // Combat.pas:1071
-    public CombatUnit(CustomNode? owner) : base(owner)
-    {
-        ControlMode = CombatObjectControlModes.ConquerObject;
-        _unitGraphicsResourceIndex = -1;
-    }
+    public CombatUnit(CustomNode? owner) : base(owner) => ControlMode = CombatObjectControlModes.ConquerObject;
 
     // The troop the unit fights for. Null before SetUnit and after Dispose, for which a reader asks
     // TroopOrNull.
@@ -41,8 +37,6 @@ public class CombatUnit : CombatObject
     public bool Disabled { get; set; }
 
     public WallCombatFeatures WallCombatFeaturesValue { get; private set; }
-
-    private int _unitGraphicsResourceIndex;
 
     // Combat.pas:1078
     public override void Dispose()
@@ -306,21 +300,13 @@ public class CombatUnit : CombatObject
         base.Activate(combat);
         UpdateParty();
         UpdateWallCombatFeatures();
-        UpdateUnitGraphicsResource();
     }
 
     // Combat.pas:1186
     public override void Deactivate()
     {
         base.Deactivate();
-        try
-        {
-            UpdateParty();
-        }
-        finally
-        {
-            ReleaseUnitGraphicsResource();
-        }
+        UpdateParty();
     }
 
     // Combat.pas:1396
@@ -688,11 +674,6 @@ public class CombatUnit : CombatObject
                 InstallTroop(troop);
             }
         }
-
-        if (Status.Contains(CombatObjectStatuses.Activated))
-        {
-            UpdateUnitGraphicsResource();
-        }
     }
 
     // The install half of SetUnit. The battle pin comes before the party army add, so a retirement
@@ -802,34 +783,6 @@ public class CombatUnit : CombatObject
         }
 
         SetParty(party);
-    }
-
-    // Combat.pas:1331
-    public void UpdateUnitGraphicsResource()
-    {
-        Troop? troop = TroopOrNull;
-        int index = troop is not null ? troop.UnitGraphicsResourceIndex : -1;
-
-        if (index != _unitGraphicsResourceIndex)
-        {
-            ReleaseUnitGraphicsResource();
-            if (index != -1)
-            {
-                _ = GetEngine().GamePack.UnitGraphicsResources.GetUnitGraphicsResource(index).AddRef();
-                _unitGraphicsResourceIndex = index;
-            }
-        }
-    }
-
-    // Combat.pas:1347
-    public void ReleaseUnitGraphicsResource()
-    {
-        int index = _unitGraphicsResourceIndex;
-        if (index != -1)
-        {
-            _ = GetEngine().GamePack.UnitGraphicsResources.GetUnitGraphicsResource(index).Release();
-            _unitGraphicsResourceIndex = -1;
-        }
     }
 
     // Combat.pas:1512

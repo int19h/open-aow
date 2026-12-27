@@ -11,7 +11,7 @@ using static Aow.Rtl.DelphiFormat;
 
 namespace Aow.Game.World.Structures;
 
-// State (bit 0 razed), IncomeSource
+// State (Mode.Razed), IncomeSource
 public partial class Mine : PlayerStructure
 {
     public Mine(CustomNode? owner) : base(owner)
@@ -24,6 +24,14 @@ public partial class Mine : PlayerStructure
     public new const int ClassId = 131_962;
 
     public int State { get; set; }
+
+    // Mine.pas:12 TMineMode. One bit, mmRazed. State stays the raw byte.
+    [Flags]
+    public enum Mode : byte
+    {
+        None = 0,
+        Razed = 1 << 0,
+    }
 
     private readonly PlayerStructureIncomeSource _incomeSource;
 
@@ -68,11 +76,11 @@ public partial class Mine : PlayerStructure
         if (value)
         {
             SetPlayer(null);
-            State |= 1;
+            State |= (int)Mode.Razed;
         }
         else
         {
-            State &= ~1;
+            State &= ~(int)Mode.Razed;
         }
 
         ApplyStoredTerrainImage();
@@ -184,7 +192,7 @@ public partial class Mine : PlayerStructure
     }
 
     // Mine.pas:158
-    public override bool GetRazed() => (State & 1) != 0;
+    public override bool GetRazed() => (State & (int)Mode.Razed) != 0;
 
     private static readonly string s_mineBattleWonText = "Mine captured";
 

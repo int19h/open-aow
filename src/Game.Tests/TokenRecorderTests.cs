@@ -752,7 +752,6 @@ public sealed class TokenRecorderTests
             }
 
             _ = Map.PlayerCommunicator.ActivatePlayerCommunicationControl(communication);
-            communication.Release();
             Map.TokenManager.Initialize(Map.PlayerCommunicator);
             Recorder = sampleHash is not null
                 ? new TokenRecorder(Map, events: _events, trace: _trace, capture: isDefaultCapture ? null : capture ?? NameCapture, site: null, sampleHash: sampleHash)

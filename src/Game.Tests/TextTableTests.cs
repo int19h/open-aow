@@ -94,10 +94,9 @@ public sealed partial class TextTableTests
         Add(shapes, reason: catalog, type: "Aow.Game.AI.AIPlayerActionClass", "s_catalog");
         Add(shapes, reason: catalog, type: "Aow.Game.AI.Groups.AIGroupClass", "s_catalog");
         Add(shapes, reason: live, type: "Aow.Game.Audio.AudioHost", "SoundSystem");
-        Add(shapes, reason: live, type: "Aow.Game.Audio.AudioHost", "SongPlayer", "SoundSystems", "SampleDataList", "SampleList");
+        Add(shapes, reason: live, type: "Aow.Game.Audio.AudioHost", "SongPlayer", "SoundSystems", "SampleList");
         Add(shapes, reason: ViewOver("Aow.Game.Audio.AudioHost.SongPlayer", returned: "that property"), type: "Aow.Game.Audio.AudioHost", "SongPlayerOrNull");
         Add(shapes, reason: ViewOver("Aow.Game.Audio.AudioHost.SoundSystems", returned: "that property"), type: "Aow.Game.Audio.AudioHost", "SoundSystemsOrNull");
-        Add(shapes, reason: ViewOver("Aow.Game.Audio.AudioHost.SampleDataList", returned: "that property"), type: "Aow.Game.Audio.AudioHost", "SampleDataListOrNull");
         Add(shapes, reason: ViewOver("Aow.Game.Audio.AudioHost.SampleList", returned: "that property"), type: "Aow.Game.Audio.AudioHost", "SampleListOrNull");
         Add(shapes, reason: descriptor, type: "Aow.Game.Audio.NullSoundSystem", "Descriptor", "Samples");
         Add(shapes, reason: descriptor, type: "Aow.Game.Audio.Sample", "Descriptor");

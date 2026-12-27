@@ -425,10 +425,8 @@ public sealed class ContentMissTests
     public void UnreadableSoundFileNamesTheFileOnce()
     {
         SoundSystem? previousSystem = AudioHost.SoundSystem;
-        SampleDataList? previousData = AudioHost.SampleDataList;
         try
         {
-            AudioHost.SampleDataList = [];
             AudioHost.SoundSystem = new UnreadableSampleSystem();
             using CollectingLoggerFactory logs = new();
             using IDisposable scope = RtlHost.IsolateLoggerFactory(logs);
@@ -444,7 +442,6 @@ public sealed class ContentMissTests
         finally
         {
             AudioHost.SoundSystem = previousSystem;
-            AudioHost.SampleDataList = previousData;
         }
     }
 

@@ -122,16 +122,6 @@ public sealed partial class ArmyEventDialog(UIContext ui) : UIModule(ui)
     public void ClearEvent()
     {
         UI.General.Manager.OverlayPriority = 0;
-        for (int i = 0, last = _units.Count - 1; i <= last; i++)
-        {
-            byte unit = _units[i];
-            int resource = Event.ArmyView.Units.GetUnit(unit).UnitGraphicsResourceIndex;
-            if (resource != -1)
-            {
-                _ = UI.Engine.GamePack.UnitGraphicsResources.GetUnitGraphicsResource(resource).Release();
-            }
-        }
-
         ExecuteDoneEvent? notify = _close;
         ArmyEventLog? eventValue = EventOrNull;
         _close = null;
@@ -202,11 +192,6 @@ public sealed partial class ArmyEventDialog(UIContext ui) : UIModule(ui)
             if (!army.GetUnitConcealedForPlayer(unitIndex, player: dialog.UI.Engine.StrategicMap.SeatedPlayer) || log.DamageValues.ItemOrDefault(unitIndex, defaultValue: log.DamageValuesDefault) != 0)
             {
                 dialog._units.Add(unitIndex.TruncateToByte());
-                int image = log.ArmyView.Units.GetUnit(unitIndex).UnitGraphicsResourceIndex;
-                if (image != -1)
-                {
-                    _ = dialog.UI.Engine.GamePack.UnitGraphicsResources.GetUnitGraphicsResource(image).AddRef();
-                }
             }
         }
 

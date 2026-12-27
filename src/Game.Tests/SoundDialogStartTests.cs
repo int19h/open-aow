@@ -23,7 +23,6 @@ public sealed class SoundDialogStartTests
         SongPlayer? previousSongs = AudioHost.SongPlayer;
         SoundSystemList? previousSystems = AudioHost.SoundSystems;
         SampleList? previousSamples = AudioHost.SampleList;
-        SampleDataList? previousSampleData = AudioHost.SampleDataList;
         using Component owner = new();
         using UIContext ui = new(EngineFixture.Engine);
         try
@@ -32,7 +31,6 @@ public sealed class SoundDialogStartTests
             AudioHost.SoundSystems = [];
             NullSoundSystem.RegisterSoundSystem(NullSoundSystem.Descriptor);
             AudioHost.SampleList = [];
-            AudioHost.SampleDataList = [];
             AudioHost.SongPlayer = new SongPlayer();
 
             // The list drops a song without a file, and the silent system opens none.
@@ -70,7 +68,6 @@ public sealed class SoundDialogStartTests
             AudioHost.SongPlayer = previousSongs;
             AudioHost.SoundSystems = previousSystems;
             AudioHost.SampleList = previousSamples;
-            AudioHost.SampleDataList = previousSampleData;
         }
     }
 }

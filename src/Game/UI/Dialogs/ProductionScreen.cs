@@ -96,8 +96,6 @@ public sealed partial class ProductionScreen(UIContext ui) : UIModule(ui)
     private int _queueIndex;
     private int _mode;
     private CombatMap? _preview;
-    // ProductionScreenCreate sets it.
-    private List<int> _images = null!;
 
     // AoWProdScreen.pas:590
     public void FreePreview()
@@ -115,27 +113,6 @@ public sealed partial class ProductionScreen(UIContext ui) : UIModule(ui)
         }
     }
 
-    // AoWProdScreen.pas:599
-    public void ReleaseImages()
-    {
-        for (int i = _images.Count - 1; i >= 0; i--)
-        {
-            int image = _images[i];
-            _ = UI.Engine.GamePack.UnitGraphicsResources.GetUnitGraphicsResource(image).Release();
-        }
-
-        _images.Clear();
-    }
-
-    // AoWProdScreen.pas:608
-    public void LoadUnitImages(int index)
-    {
-        GamePack gamePack = UI.Engine.GamePack;
-        int graphics = gamePack.UnitResources.GetUnitResource(index).UnitGraphicsResourceIndex;
-        _ = gamePack.UnitGraphicsResources.GetUnitGraphicsResource(graphics).AddRef();
-        _images.Add(graphics);
-    }
-
     // AoWProdScreen.pas:617
     public void ResetChecks()
     {
@@ -150,7 +127,6 @@ public sealed partial class ProductionScreen(UIContext ui) : UIModule(ui)
     // AoWProdScreen.pas:627
     public void Reset()
     {
-        ReleaseImages();
         _mode = 0;
         InfoPanel.Visible = true;
         InfoPanel2.Visible = true;
@@ -576,11 +552,6 @@ public sealed partial class ProductionScreen(UIContext ui) : UIModule(ui)
         SetMode(0);
         string text = place.Description.Text;
         PlaceInfoMemo.Items.Text = text;
-        for (int i = 0, last = Place.ProductionControl.UnitProductions.GetCount() - 1; i <= last; i++)
-        {
-            LoadUnitImages(Place.ProductionControl.UnitProductions.GetItem(i).UnitIndex);
-        }
-
         FreePreview();
         RandomBattleMapGenerator generator = new(UI.Engine);
         int hexLevel = Place.HexLevel;
@@ -618,12 +589,6 @@ public sealed partial class ProductionScreen(UIContext ui) : UIModule(ui)
         UI.General.Manager.OverlayPriority = 49;
         Window.Visible = true;
     }
-
-    // AoWProdScreen.pas:221
-    public void ProductionScreenCreate() => _images = [];
-
-    // AoWProdScreen.pas:226
-    public void ProductionScreenDestroy() => _images?.Clear();
 
     // AoWProdScreen.pas:231
     public void ActivityChange(CheckBox sender, int slot)

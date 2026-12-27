@@ -332,8 +332,6 @@ public sealed partial class RealmWindow : ILayoutModule
         PartyPanel.WinTop = 45;
         PartyPanel.WinWidth = 424;
         PartyPanel.Masked = true;
-        PartyPanel.Hidden += (_, _) => T4PnlHide();
-        PartyPanel.Shown += (_, _) => T4PnlShow();
         PartyPanel.Alignment.AlignWidth = AlignWidth.Both;
         PartyPanel.Alignment.AlignHeight = AlignHeight.Both;
         PartyPanel.Alignment.HeightPercent = 0;

@@ -422,17 +422,10 @@ public partial class UnitHexSprite(CustomNode? owner) : HexSprite(owner), IClear
     // UnitHS.PAS:594
     public void SetUnitGraphicsResourceIndex(int index)
     {
-        // { This eliminated copy preserves the original saved registers. }
-        UnitGraphicsResource? resource = UnitGraphicsResourceOrNull;
-        if (resource is null || index != resource.Index)
+        if (UnitGraphicsResourceOrNull?.Index != index)
         {
-            UnitGraphicsResource? previousResource = UnitGraphicsResourceOrNull;
-            _ = (previousResource?.Release());
-
             // Dispose passes -1 for a sprite that never reached an engine. It has no resource.
-            resource = FindEngine()?.GamePack.UnitGraphicsResources.GetUnitGraphicsResourceOrNull(index);
-            _ = (resource?.AddRef());
-            UnitGraphicsResource = resource;
+            UnitGraphicsResource = FindEngine()?.GamePack.UnitGraphicsResources.GetUnitGraphicsResourceOrNull(index);
         }
     }
 

@@ -71,7 +71,6 @@ public class Sample : IDisposable
         context.Capture(this);
         _ = AudioHost.SampleList.Add(this);
         SampleData = sampleData;
-        SampleData.AddRef();
     }
 
     // Sound.pas:751
@@ -87,18 +86,27 @@ public class Sample : IDisposable
     // Sound.pas:735
     public virtual void Dispose()
     {
-        // ProcessSound asks every sample of the list again, so the sample leaves it even when its callback throws.
-        TeardownSequence teardown = new();
-        teardown.Step("sample callback", step: () => _callback?.Invoke(this, SampleCallbackMode.Done));
-        teardown.Step("sample data", step: () => SampleData?.Release());
-        SampleData = null;
-        _ = AudioHost.SampleListOrNull?.Remove(this);
-        teardown.Finish();
+        if (IsDisposed)
+        {
+            return;
+        }
+
+        IsDisposed = true;
+        try
+        {
+            _callback?.Invoke(this, SampleCallbackMode.Done);
+        }
+        finally
+        {
+            // ProcessSound asks every sample of the list again, so the sample leaves it even when its callback throws.
+            _ = AudioHost.SampleListOrNull?.Remove(this);
+        }
     }
 
     // Sound.pas:774
     public void Execute()
     {
+        ObjectDisposedException.ThrowIf(IsDisposed, instance: this);
         if (!Status.Contains(Statuses.Running))
         {
             if (Delay == 0)
@@ -110,7 +118,8 @@ public class Sample : IDisposable
         }
     }
 
-    public SampleData? SampleData { get; private set; }
+    public SampleData SampleData { get; }
+    public bool IsDisposed { get; private set; }
     public int Delay { get; set; }
     public Statuses Status { get; private set; }
     public bool Playing => GetPlaying();

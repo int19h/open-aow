@@ -246,7 +246,7 @@ public class Unit(CustomNode? owner) : Troop(owner)
         }
 
         int faceIndex = ((CosmagicSurgeryEnchantment)GetAbilityData<UnitEnchantmentAbilityData>(AbilityId.CosmagicSurgery).Enchantment).FaceIndex;
-        return GetEngine().GamePack.FaceResources.GetFaceResource(faceIndex)?.GetCellImage();
+        return GetEngine().GamePack.FaceResources.GetFaceResource(faceIndex)?.FaceImage;
     }
 
     // Unit.PAS:1917

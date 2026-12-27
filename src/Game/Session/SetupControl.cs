@@ -554,10 +554,9 @@ public sealed class SetupControl : Component
             _host.Synchronize();
         }
 
-        int settingsIndex;
         if (GetRemote())
         {
-            settingsIndex = Settings.IndexOfRemoteId(RemotePlayer.RemoteId);
+            int settingsIndex = Settings.IndexOfRemoteId(RemotePlayer.RemoteId);
             if (GetHost())
             {
                 SetPlayerMapLoaded(PlayerId.FromInt32(settingsIndex));
@@ -815,7 +814,6 @@ public sealed class SetupControl : Component
 
             _ = _engine.StrategicMap.PlayerCommunicator.ActivatePlayerCommunicationControl(remotePlayerCommunicationControl);
             ListPlayerCommunicationControlInfo(remotePlayerCommunicationControl);
-            remotePlayerCommunicationControl.Release();
         }
         else
         {
@@ -836,7 +834,6 @@ public sealed class SetupControl : Component
 
             _ = _engine.StrategicMap.PlayerCommunicator.ActivatePlayerCommunicationControl(localPlayerCommunicationControl);
             ListPlayerCommunicationControlInfo(localPlayerCommunicationControl);
-            localPlayerCommunicationControl.Release();
         }
 
         if (Settings.MapDay == 0)

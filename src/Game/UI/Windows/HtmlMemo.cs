@@ -652,7 +652,7 @@ public sealed partial class HtmlMemo : BaseWindow
                     _backDrawn = false;
                 }
 
-                LockedSurface backSurfaceDescription = default;
+                LockedSurface backSurfaceDescription;
                 if (!_backDrawn)
                 {
                     if (_images.Count <= ImageLibraryIndexTexture)

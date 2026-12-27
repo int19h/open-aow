@@ -15,7 +15,6 @@ public partial class Troop
     {
         int result = 0;
         int resourceIndex = UnitGraphicsResourceIndex;
-        _ = GetEngine().GamePack.UnitGraphicsResources.GetUnitGraphicsResource(resourceIndex).AddRef();
         if (info.Animation != UnitAnimation.None)
         {
             GamePack gamePack = GetEngine().GamePack;
@@ -186,7 +185,6 @@ public partial class Troop
             }
         }
 
-        _ = GetEngine().GamePack.UnitGraphicsResources.GetUnitGraphicsResource(resourceIndex).Release();
         return result;
     }
 }

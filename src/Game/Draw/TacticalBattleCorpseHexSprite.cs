@@ -210,7 +210,6 @@ public sealed class TacticalBattleCorpseHexSprite(CustomNode? owner) : SingleHex
             GetEngine().CombatMap.FrameStarted += NewFrame;
         }
 
-        _ = UnitGraphics.AddRef();
         _sequenceFrame = -1;
     }
 
@@ -219,12 +218,6 @@ public sealed class TacticalBattleCorpseHexSprite(CustomNode? owner) : SingleHex
     {
         // The battle can be over before the corpse goes. Then nothing calls the corpse any more.
         FindEngine()?.CombatMapOrNull?.FrameStarted -= NewFrame;
-        // Activate took the reference, and a second disposal has none to give back.
-        if (Activated())
-        {
-            _ = UnitGraphics.Release();
-        }
-
         base.Deactivate();
     }
 

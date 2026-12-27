@@ -237,7 +237,6 @@ public sealed class OriginalBugs521Tests
         }
 
         _ = map.Map.PlayerCommunicator.ActivatePlayerCommunicationControl(communication);
-        communication.Release();
         map.Map.TokenManager!.Initialize(map.Map.PlayerCommunicator);
         map.Map.CurrentPlayer = PlayerId.Player1;
         Hero hero = new(null) { Holder = EngineFixture.Engine, Player = PlayerId.Player1 };

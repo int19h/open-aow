@@ -82,12 +82,10 @@ public sealed class CombatFire(CustomNode? owner) : SingleHexSprite(owner), ITur
                 int fireHexY = HexY;
                 int fireHexX = HexX;
                 combatMap.MapContainer.GetMapLevel(0).GetField(fireHexX, fireHexY).Visit<ICombatStrikeTarget>(static (target, visit) => target.TakeFireDamage(visit));
-                int neighborHexX = default;
-                int neighborHexY = default;
                 for (int hexNumber = 1; hexNumber <= 6; hexNumber++)
                 {
                     int centerHexY = HexY;
-                    (neighborHexX, neighborHexY) = HexGeometry.CenterHexNumberToHex(HexX, centerHexY, hexNumber: hexNumber);
+                    (int neighborHexX, int neighborHexY) = HexGeometry.CenterHexNumberToHex(HexX, centerHexY, hexNumber: hexNumber);
                     if (neighborHexX > 0 && neighborHexY > 0)
                     {
                         EffectPaths.CreateFire(50, neighborHexX, neighborHexY, engine: engine);

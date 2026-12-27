@@ -1018,7 +1018,6 @@ public sealed class OriginalAIBugTests
             }
 
             _ = Map.PlayerCommunicator.ActivatePlayerCommunicationControl(communication);
-            communication.Release();
             Map.TokenManager.Initialize(Map.PlayerCommunicator);
         }
 

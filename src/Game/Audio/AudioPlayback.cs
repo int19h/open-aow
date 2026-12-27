@@ -9,31 +9,7 @@ namespace Aow.Game.Audio;
 
 public static class AudioPlayback
 {
-    public static void LockSampleData(string name)
-    {
-        if (AudioHost.SoundSystem is not null)
-        {
-            SampleData? sampleData = AudioHost.SampleDataList.Find(name);
-            if (sampleData is null)
-            {
-                _ = AudioHost.SoundSystem.SampleDataClass().CreateInstance(name);
-            }
-            else
-            {
-                sampleData.AddRef();
-            }
-        }
-    }
-
-    public static void UnlockSampleData(string name)
-    {
-        SampleData? sampleData = AudioHost.SampleDataList.Find(name);
-        sampleData?.Release();
-    }
-
     public static int SamplesActive() => AudioHost.SampleList.Count;
-
-    public static int SamplesLoaded() => AudioHost.SampleDataList.Count;
 
     public static bool InitializeSoundSystem(string name, in SoundSettings settings)
     {
@@ -155,6 +131,15 @@ public static class AudioPlayback
 
     internal static bool MusicEnabled => AudioHost.SoundSystem is not null && AudioHost.SoundSystem.MusicEnabled;
 
+    // Samples of the same file that play at the same time share its data. The next one after them reads the file again.
+    private static Sample CreateSample(SoundSystem soundSystem, string name)
+    {
+        // The list holds only live samples.
+        SampleData sampleData = AudioHost.SampleList.FirstOrDefault(sample => CompareText(name, b: sample!.SampleData.Name) == 0)?.SampleData
+            ?? soundSystem.SampleDataClass().CreateInstance(name);
+        return soundSystem.SampleClass().CreateInstance(sampleData);
+    }
+
     internal static Sample? PlaySample(string name)
     {
         Sample result;
@@ -162,18 +147,7 @@ public static class AudioPlayback
         {
             try
             {
-                SampleData? sampleData = AudioHost.SampleDataList.Find(name);
-                if (sampleData is null)
-                {
-                    sampleData = AudioHost.SoundSystem.SampleDataClass().CreateInstance(name);
-                    result = AudioHost.SoundSystem.SampleClass().CreateInstance(sampleData);
-                    sampleData.Release();
-                }
-                else
-                {
-                    result = AudioHost.SoundSystem.SampleClass().CreateInstance(sampleData);
-                }
-
+                result = CreateSample(AudioHost.SoundSystem, name);
                 result.Execute();
             }
             catch
@@ -197,18 +171,7 @@ public static class AudioPlayback
         {
             try
             {
-                SampleData? sampleData = AudioHost.SampleDataList.Find(name);
-                if (sampleData is null)
-                {
-                    sampleData = AudioHost.SoundSystem.SampleDataClass().CreateInstance(name);
-                    result = AudioHost.SoundSystem.SampleClass().CreateInstance(sampleData);
-                    sampleData.Release();
-                }
-                else
-                {
-                    result = AudioHost.SoundSystem.SampleClass().CreateInstance(sampleData);
-                }
-
+                result = CreateSample(AudioHost.SoundSystem, name);
                 result.Looped = looped;
                 result.Delay = delay;
                 result.Panning = panning;

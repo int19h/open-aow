@@ -328,11 +328,10 @@ public class RleSprite16(CustomImageLibrary? owner) : Image16(owner), ILibraryIm
         }
         try
         {
-            DataSurface? surface = null;
-            LockedSurface grabSurface = default;
+            LockedSurface grabSurface;
             if (lockedSurface.BitCount != 16)
             {
-                surface = new DataSurface(rectangle.Right - rectangle.Left, rectangle.Bottom - rectangle.Top, pixelFormatId: PixelFormat.Rgb565, palette: null);
+                DataSurface surface = new(rectangle.Right - rectangle.Left, rectangle.Bottom - rectangle.Top, pixelFormatId: PixelFormat.Rgb565, palette: null);
                 grabRectangle.Left = 0;
                 grabRectangle.Top = 0;
                 int width = surface.Width;

@@ -3545,7 +3545,6 @@
             "CombatUnit.WallCombatFeaturesValue": 0,
             "CombatUnit._holdsBattlePin": false,
             "CombatUnit._party": null,
-            "CombatUnit._unitGraphicsResourceIndex": -1,
             "EngineObject.ConstructionHolder": null,
             "EngineObject._owner": null
           }
@@ -3595,7 +3594,6 @@
             "CombatUnit.WallCombatFeaturesValue": 0,
             "CombatUnit._holdsBattlePin": false,
             "CombatUnit._party": null,
-            "CombatUnit._unitGraphicsResourceIndex": -1,
             "EngineObject.ConstructionHolder": null,
             "EngineObject._owner": "$owner"
           }
@@ -3632,7 +3630,6 @@
               "CombatUnit.WallCombatFeaturesValue": 0,
               "CombatUnit._holdsBattlePin": false,
               "CombatUnit._party": null,
-              "CombatUnit._unitGraphicsResourceIndex": 0,
               "EngineObject.ConstructionHolder": null,
               "EngineObject._owner": "$owner"
             }
@@ -14733,8 +14730,7 @@
               "MoveSelector.Status": 0,
               "SelectedArmy.IgnoreMouseDown": false,
               "SelectedArmy._mode": 0,
-              "SelectedArmy._roadBuilderId": 0,
-              "SelectedArmy._selectedUnitGraphics": []
+              "SelectedArmy._roadBuilderId": 0
             },
             "StrategicMap.ShowAllPlayers": false,
             "StrategicMap.ShowIndependentMoves": false,
@@ -17927,8 +17923,7 @@
               "MoveSelector.Status": 0,
               "SelectedArmy.IgnoreMouseDown": false,
               "SelectedArmy._mode": 0,
-              "SelectedArmy._roadBuilderId": 0,
-              "SelectedArmy._selectedUnitGraphics": []
+              "SelectedArmy._roadBuilderId": 0
             },
             "StrategicMap.ShowAllPlayers": false,
             "StrategicMap.ShowIndependentMoves": false,

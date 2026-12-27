@@ -60,13 +60,6 @@ public sealed class RemotePlayerCommunicationControl(EngineObject creator, Func<
         return result;
     }
 
-    // NetworkE.pas:765
-    public override void Dispose()
-    {
-        PackageDataList.Dispose();
-        base.Dispose();
-    }
-
     // NetworkE.pas:803
     public void SetConnectionMode(int index, ConnectionMode mode) => PlayerCommunicationSettingsList.Players[index].ConnectionMode = mode;
 

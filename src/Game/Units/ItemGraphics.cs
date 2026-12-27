@@ -6,21 +6,18 @@ using Aow.Formats.Tree;
 
 using Aow.Game.Draw.Images;
 
-using static Aow.Rtl.DelphiStrings;
-
 namespace Aow.Game.Units;
 
-// library name, image index, item type, library, references, hidden
+// library name, image index, item type, library, hidden
 public sealed class ItemGraphics(CustomNode? owner) : EngineResource(owner)
 {
     public new const int ClassId = 131_689;
 
-    public string ImageLibraryName { get; set; } = "";
+    private readonly NamedImageLibrary _imageLibrary = new();
+
+    public string ImageLibraryName { get => _imageLibrary.FileName; set => _imageLibrary.FileName = value; }
     public int ImageIndex { get; set; }
     public ItemType ItemType { get; set; }
-
-    private CustomImageLibrary? _imageLibrary;
-    private int _refCount;
 
     public bool Hidden { get; set; }
 
@@ -38,79 +35,7 @@ public sealed class ItemGraphics(CustomNode? owner) : EngineResource(owner)
         Hidden = persister.Boolean("Hidden", value: Hidden);
     }
 
-    // Army.PAS:5138
-    public int AddRef()
-    {
-        if (_refCount == 0)
-        {
-            LinkToImageLibrary();
-        }
-
-        _refCount += 1;
-        return _refCount;
-    }
-
-    // Army.PAS:5145
-    public int Release()
-    {
-        _refCount -= 1;
-        if (_refCount == 0)
-        {
-            ReleaseImageLibrary();
-        }
-
-        return _refCount;
-    }
-
-    // Army.PAS:5152
-    public LibraryImage? GetCellImage()
-    {
-        _ = AddRef();
-        LibraryImage? image = ItemImage;
-        _ = Release();
-        return image;
-    }
-
-    // Army.PAS:5108
-    public void LinkToImageLibrary()
-    {
-        ReleaseImageLibrary();
-        _imageLibrary = !IsEmpty(ImageLibraryName)
-            ? GetEngine().GamePack.ImageLibraryManager.LinkToImageLibrary(ImageLibraryManagerCategories.Disk, fileName: ImageLibraryName)
-            : null;
-    }
-
-    // Army.PAS:5116
-    public void ReleaseImageLibrary()
-    {
-        if (_imageLibrary is not null)
-        {
-            if (!IsEmpty(ImageLibraryName))
-            {
-                GetEngine().GamePack.ImageLibraryManager.ReleaseImageLibrary(ImageLibraryManagerCategories.Disk, fileName: ImageLibraryName);
-            }
-
-            _imageLibrary = null;
-        }
-    }
-
-    // Army.PAS:5126
-    public void SetImageLibraryName(string value)
-    {
-        if (!IsEmpty(ImageLibraryName))
-        {
-            GetEngine().GamePack.ImageLibraryManager.ReleaseImageLibrary(ImageLibraryManagerCategories.Disk, fileName: ImageLibraryName);
-            _imageLibrary = null;
-        }
-
-        ImageLibraryName = value;
-        if (!IsEmpty(ImageLibraryName) && _refCount != 0)
-        {
-            _imageLibrary = GetEngine().GamePack.ImageLibraryManager.LinkToImageLibrary(ImageLibraryManagerCategories.Disk, fileName: ImageLibraryName);
-        }
-    }
-
     // Army.PAS:5161
     // Null for a resource without a library and for an index that the library does not have.
-    public LibraryImage? ItemImage => _imageLibrary?.GetSafe(ImageIndex);
+    public LibraryImage? ItemImage => _imageLibrary.Open(this)?.GetSafe(ImageIndex);
 }
