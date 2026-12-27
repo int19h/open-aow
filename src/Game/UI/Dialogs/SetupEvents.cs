@@ -166,17 +166,16 @@ public sealed partial class SetupEvents(UIContext ui) : UIModule(ui), ISetupHost
         int previousOverlay = UI.General.Manager.PendingOverlayPriority;
         UI.General.Manager.OverlayPriority = 5_000;
 
-        FileLogRecord? previousFailure = FileBoundary.LastFailure;
         bool loaded = false;
         bool fromStream = SetupControl.Stream.Length != 0;
         List<DroppedObject> dropped = [];
-        GameMap? beside = null;
+        (GameMap? Map, FileLogRecord? Record) beside = default;
         try
         {
             beside = General.ReadWhileWindowsAreHeld(UI.General, read: () => fromStream
                 ? UI.Engine.ReadDetachedMap(SetupControl.Stream, dropped: dropped, fileName: fileName, progress: (_, message, progression) => UI.General.MapProgress(message, progression))
                 : UI.Engine.ReadGameBeside(fileName, progress: (_, message, progression) => UI.General.MapProgress(message, progression), profile: GameProfile.WorldMap, dropped: dropped));
-            loaded = beside is not null;
+            loaded = beside.Map is not null;
             if (loaded && !SetupControl.Settings.CustomizeLeaders)
             {
                 _ = AudioHost.SongPlayer.Stop(false);
@@ -184,9 +183,9 @@ public sealed partial class SetupEvents(UIContext ui) : UIModule(ui), ISetupHost
                 _ = (AudioHost.SoundSystem?.FadeMusicVolume(0, speed: 1));
             }
 
-            if (beside is not null)
+            if (beside.Map is not null)
             {
-                UI.Engine.InstallReadMap(beside);
+                UI.Engine.InstallReadMap(beside.Map);
                 if (fromStream)
                 {
                     string saveFileName = ExtractFileName(fileName);
@@ -209,7 +208,7 @@ public sealed partial class SetupEvents(UIContext ui) : UIModule(ui), ISetupHost
         }
         else
         {
-            UI.FileDialogWindow.PresentLoadFailure(fileName, previousFailure: previousFailure);
+            UI.FileDialogWindow.PresentLoadFailure(fileName, recorded: beside.Record);
         }
     }
 

@@ -47,8 +47,8 @@ public sealed class TemporaryMapInstallTests : IDisposable
             {
                 CapturedMap failed = new();
                 failed.Arm(engine);
-                GameMap? read = engine.ReadGameBeside(source, progress: null, profile: GameProfile.TacticalMap);
-                AssertRestored(engine, parked: parked, failed: failed.Map, read: read);
+                (GameMap? Map, FileLogRecord? Record) read = engine.ReadGameBeside(source, progress: null, profile: GameProfile.TacticalMap);
+                AssertRestored(engine, parked: parked, failed: failed.Map, read: read.Map, recorded: read.Record);
             });
         }
         finally
@@ -70,9 +70,9 @@ public sealed class TemporaryMapInstallTests : IDisposable
             {
                 CapturedMap failed = new();
                 failed.Arm(parkedEngine);
-                parkedEngine.LoadCampaignMap(null);
+                (GameMap? Map, FileLogRecord? Record) opened = parkedEngine.LoadCampaignMap(null);
                 // The campaign load returns no map. A failed read leaves the parked map in place.
-                AssertRestored(parkedEngine, parked: parked, failed: failed.Map, read: null);
+                AssertRestored(parkedEngine, parked: parked, failed: failed.Map, read: opened.Map, recorded: opened.Record);
                 Assert.Same(campaign, parkedEngine.Campaign);
                 Assert.NotNull(campaign.Map);
             });
@@ -95,8 +95,8 @@ public sealed class TemporaryMapInstallTests : IDisposable
             byte[] bytes = GameFiles.Write(MapDocument());
             using MemoryStream stream = new(bytes);
             List<DroppedObject> dropped = [];
-            GameMap? read = engine.ReadDetachedMap(stream, dropped: dropped, fileName: "setup.oasg");
-            AssertRestored(engine, parked: parked, failed: failed.Map, read: read);
+            (GameMap? Map, FileLogRecord? Record) read = engine.ReadDetachedMap(stream, dropped: dropped, fileName: "setup.oasg");
+            AssertRestored(engine, parked: parked, failed: failed.Map, read: read.Map, recorded: read.Record);
         });
     }
 
@@ -112,7 +112,7 @@ public sealed class TemporaryMapInstallTests : IDisposable
             };
     }
 
-    private static void AssertRestored(GameEngine engine, CombatMap parked, GameMap? failed, GameMap? read)
+    private static void AssertRestored(GameEngine engine, CombatMap parked, GameMap? failed, GameMap? read, FileLogRecord? recorded)
     {
         Assert.Null(read);
         Assert.Same(parked, engine.HexSpriteMap);
@@ -120,7 +120,7 @@ public sealed class TemporaryMapInstallTests : IDisposable
         Assert.True(failed.Status.Contains(HexSpriteMapStatuses.Destroying));
         Assert.False(parked.Status.Contains(HexSpriteMapStatuses.Destroying));
         Assert.Equal(HexSpriteEngineStatuses.None, engine.Status & HexSpriteEngineStatuses.LoadingHsm);
-        string text = FileBoundary.LastFailure?.ToString() ?? "";
+        string text = recorded?.ToString() ?? "";
         Assert.Contains("activation failed", text);
     }
 

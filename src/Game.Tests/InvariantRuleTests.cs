@@ -1238,22 +1238,59 @@ public sealed class InvariantRuleTests
                 if (type.IsAbstract)
                 {
                     Type? derivedType = null;
-                    foreach (Type candidate in LoadTypes(assembly))
+                    // Nested records of a generic abstract record stay generic definitions even after
+                    // the outer record is closed. Each one closes over the same type arguments.
+                    if (type.IsGenericTypeDefinition)
                     {
-                        if (candidate == type || candidate.IsAbstract || candidate.IsGenericTypeDefinition)
+                        Type closedBase = CloseOverEngineObject(type);
+                        Type[] outerArguments = closedBase.GetGenericArguments();
+                        foreach (Type nested in type.GetNestedTypes(BindingFlags.Public | BindingFlags.NonPublic))
                         {
-                            continue;
-                        }
+                            Type closedNested = nested;
+                            if (nested.IsGenericTypeDefinition)
+                            {
+                                if (nested.GetGenericArguments().Length != outerArguments.Length)
+                                {
+                                    continue;
+                                }
 
-                        if (type.IsAssignableFrom(candidate))
-                        {
-                            derivedType = candidate;
-                            break;
+                                try
+                                {
+                                    closedNested = nested.MakeGenericType(outerArguments);
+                                }
+                                catch (ArgumentException)
+                                {
+                                    continue;
+                                }
+                            }
+
+                            if (!closedNested.IsAbstract && closedBase.IsAssignableFrom(closedNested))
+                            {
+                                derivedType = closedNested;
+                                break;
+                            }
                         }
                     }
 
-                    Assert.NotNull(derivedType);
-                    Type closedDerived = CloseOverEngineObject(derivedType);
+                    if (derivedType is null)
+                    {
+                        foreach (Type candidate in LoadTypes(assembly))
+                        {
+                            if (candidate == type || candidate.IsAbstract || candidate.IsGenericTypeDefinition)
+                            {
+                                continue;
+                            }
+
+                            if (type.IsAssignableFrom(candidate))
+                            {
+                                derivedType = candidate;
+                                break;
+                            }
+                        }
+                    }
+
+                    Type found = derivedType ?? throw new InvalidOperationException($"No concrete derivative of {type}.");
+                    Type closedDerived = CloseOverEngineObject(found);
                     carrier = closedDerived.IsValueType
                         ? Activator.CreateInstance(closedDerived)!
                         : RuntimeHelpers.GetUninitializedObject(closedDerived);

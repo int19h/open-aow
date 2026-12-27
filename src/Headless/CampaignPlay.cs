@@ -47,9 +47,10 @@ internal static class CampaignPlay
         // after changing to the same directory. SetupScenario applies the transfer onto the loaded map.
         string directory = $"{engine.StartupDirectory}Scenario\\Campaign\\";
         string previewName = FileBoundary.ReadName($"{directory}{offer.FileName}");
-        if (!campaign.TransferSettings.SetupSelection(previewName))
+        (bool selected, FileLogRecord? selectionRecord) = campaign.TransferSettings.SetupSelection(previewName);
+        if (!selected)
         {
-            throw new InvalidDataException($"scenario preview failed{(FileBoundary.LastFailure is { } refused ? $": {refused}" : "")}");
+            throw new InvalidDataException(WithRecord("scenario preview failed", recorded: selectionRecord));
         }
 
         campaign.TransferSettings.AutoSelect();
@@ -58,11 +59,11 @@ internal static class CampaignPlay
         {
             throw new InvalidDataException("The campaign folder did not open.");
         }
-        engine.LoadHsm(FileBoundary.ReadName(offer.FileName), edit: false, progress: null, profile: GameProfile.WorldMap, dropped: dropped);
         // A refused load leaves no strategic map. SetupScenario reads that map, so the host stops here.
+        FileLogRecord? loadedRecord = engine.LoadHsm(FileBoundary.ReadName(offer.FileName), edit: false, progress: null, profile: GameProfile.WorldMap, dropped: dropped).Record;
         if (engine.HexSpriteMap is not StrategicMap)
         {
-            throw new InvalidDataException($"engine load failed{(FileBoundary.LastFailure is { } refused ? $": {refused}" : "")}");
+            throw new InvalidDataException(WithRecord("engine load failed", recorded: loadedRecord));
         }
 
         campaign.SetupScenario();
@@ -108,4 +109,7 @@ internal static class CampaignPlay
         map.Players.Update();
         return seat;
     }
+
+    private static string WithRecord(string message, FileLogRecord? recorded)
+        => recorded is null ? message : $"{message}: {recorded}";
 }

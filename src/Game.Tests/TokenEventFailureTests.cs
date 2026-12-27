@@ -707,7 +707,7 @@ public sealed class TokenEventFailureTests
             byte[] bytes = GameFiles.Write(PreviewDocument());
             using MemoryStream stream = new(bytes);
             List<DroppedObject> dropped = [];
-            GameMap? preview = engine.ReadDetachedMap(stream, dropped: dropped, fileName: "preview.oasg");
+            GameMap? preview = engine.ReadDetachedMap(stream, dropped: dropped, fileName: "preview.oasg").Map;
             preview?.Dispose();
             Assert.Same(running, engine.HexSpriteMap);
             control.StrategicMap_MapChanged(sender: null, e: new MapChangedEventArgs(default));
