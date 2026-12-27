@@ -708,7 +708,7 @@ public sealed class DialogReviewFold3Tests
             _ = things.Add(new JsonObject()
                 .Add("$class", new JsonString("Dungeon"))
                 .Add("At", new JsonArray().Add(new JsonInteger(0)).Add(new JsonInteger(0)))
-                .Add("ResourceId", new JsonInteger(424_242)));
+                .Add("Kind", new JsonString("MapObject[424242]")));
         }
 
         JsonObject level = new JsonObject()
@@ -719,14 +719,14 @@ public sealed class DialogReviewFold3Tests
             .Add("Width", new JsonInteger(1))
             .Add("Height", new JsonInteger(1))
             .Add("Levels", new JsonObject().Add("Surface", level));
-        JsonObject player1 = new JsonObject().Add("$class", new JsonString("Player"));
-        JsonArray players = new JsonArray()
-            .Add(new JsonObject().Add("$class", new JsonString("Player")))
-            .Add(player1);
+        JsonObject player1 = new JsonObject().Add("Race", new JsonString("Human")).Add("LeaderSetup", new JsonObject().Add("Kind", new JsonString("Human.Leader")));
+        JsonObject players = new JsonObject()
+            .Add("Player[0]", new JsonObject().Add("Race", new JsonString("Human")).Add("LeaderSetup", new JsonObject().Add("Kind", new JsonString("Human.Leader"))))
+            .Add("Player[1]", player1);
         JsonObject root = new JsonObject()
             .Add("$class", new JsonString("StrategicMap"))
             .Add("Day", new JsonInteger(day))
-            .Add("CurrentPlayer", new JsonInteger(1))
+            .Add("CurrentPlayer", new JsonString("Player[1]"))
             .Add("Players", players)
             .Add("Map", container);
         return new JsonObject()

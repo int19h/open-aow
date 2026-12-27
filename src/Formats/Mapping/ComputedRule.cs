@@ -57,7 +57,7 @@ internal abstract class ComputedRule
     /// Whether a document states this value because the rest of the object does not give it. Such a
     /// value is no copy.
     /// </summary>
-    internal virtual bool IsOwnValue(JsonValue stated, JsonObject document) => false;
+    internal virtual bool IsOwnValue(JsonValue stated, JsonObject document, SchemaClass classValue) => false;
 
     /// <summary>
     /// Checks the stored value of a member and writes to the residue what the rule does not give.
@@ -323,8 +323,11 @@ internal sealed class AbilityCountRule : ComputedRule
 
     internal override string Source => "the highest ability";
 
-    internal override bool IsOwnValue(JsonValue stated, JsonObject document)
-        => stated is JsonInteger { Value: >= 0 } count && document[Bits] is JsonArray { Items: [.., JsonInteger last] } && last.Value >= count.Value;
+    internal override bool IsOwnValue(JsonValue stated, JsonObject document, SchemaClass classValue)
+        => stated is JsonInteger { Value: >= 0 } count
+            && classValue.PropertyByName(Bits) is { Names: { } names } bits
+            && document[classValue.DocumentName(bits)] is JsonArray list
+            && names.Known(list).Any(number => number >= count.Value);
 
     internal override JsonValue? Write(TreeValue? value, Residue residue, DocumentSite at)
         => value is IntegerNode count && Compute(at) is JsonInteger shortest && count.Value < shortest.Value ? new JsonInteger(count.Value) : base.Write(value, residue, at);

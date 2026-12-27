@@ -183,7 +183,7 @@ public sealed class DayOneLeadershipTests
 [EngineState]
 public sealed class EqualPrioritySpriteOrderTests
 {
-    private const string OldOrder = """{"HexSpriteList":[{"$class":"FrozenWaterHexSprite","DaysRemaining":1,"CasterPlayer":-1},{"$class":"FrozenWaterHexSprite","DaysRemaining":2,"CasterPlayer":-1}],"FieldFlags":0}""";
+    private const string OldOrder = """{"HexSpriteList":[{"$class":"FrozenWaterHexSprite","DaysRemaining":1,"Caster":"None"},{"$class":"FrozenWaterHexSprite","DaysRemaining":2,"Caster":"None"}],"FieldFlags":0}""";
 
     [Fact]
     public void OwnDocumentKeepsOrderAndTheImageReversesIt()

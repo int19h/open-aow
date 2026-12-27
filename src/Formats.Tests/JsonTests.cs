@@ -146,8 +146,8 @@ public sealed class JsonTests : FormatsTest
             {
               "Ground": {
                 "Legend": {
-                  "H1": {"$class": "Hex", "ResourceId": 1},
-                  "H2": {"$class": "Hex", "ResourceId": 2}
+                  "H1": {"$class": "Hex", "Kind": "Underground.Hex.Earth"},
+                  "H2": {"$class": "Hex", "Kind": "Underground.Hex.Rock"}
                 },
                 "Rows": [
                   "H1 H2",

@@ -1,4 +1,5 @@
 using Aow.Formats.Json;
+using Aow.Formats.Mapping;
 using Aow.Formats.Schema;
 
 namespace Aow.Formats.Original;
@@ -68,7 +69,7 @@ internal static class ObjectImage
             }
             if (classValue.PropertyByDocumentName(member.Name) is null)
             {
-                throw new ConversionException(new FormatDiagnostic(Codes.UnknownMember, Message: $"Class {classValue.Name} has no member \"{member.Name}\".")
+                throw new ConversionException(new FormatDiagnostic(Codes.UnknownMember, Message: $"Class {classValue.Name} has no member \"{member.Name}\".{NearestNames.Sentence(member.Name, names: classValue.DocumentNames)}")
                 {
                     File = context.File,
                     Span = member.NameSpan,

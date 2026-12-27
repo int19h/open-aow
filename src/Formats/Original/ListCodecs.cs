@@ -105,7 +105,7 @@ internal sealed class RunListCodec(int width, ListElement? element = null, strin
 
         if (value is not JsonArray array)
         {
-            throw site.Mismatch($"{site.Property?.Name ?? "The value"} is a list of values.", at: value);
+            throw site.Mismatch($"{site.MemberName ?? "The value"} is a list of values.", at: value);
         }
 
         if (array.Items.Count > site.Context.Limits.CollectionItems)
@@ -128,7 +128,7 @@ internal sealed class RunListCodec(int width, ListElement? element = null, strin
     private static Tree.DefaultListNode Node(Tree.TreeValue value, int width, Tree.DocumentSite site)
         => value is Tree.DefaultListNode node && node.Width == width
             ? node
-            : throw site.Mismatch($"{site.Property?.Name ?? "The value"} is a list of {width}-byte values.");
+            : throw site.Mismatch($"{site.MemberName ?? "The value"} is a list of {width}-byte values.");
 
     private JsonValue Value(long value, EncodeContext context, DocumentNodePath path)
         => Element is null ? new JsonInteger(value) : Element.Write(value, context, path);
@@ -319,7 +319,7 @@ internal sealed class GroupedListCodec(int size, string? domain = null) : Proper
     {
         if (value is not JsonArray groups)
         {
-            throw site.Mismatch($"{site.Property?.Name ?? "The value"} is a list of groups, [[...], ...].", at: value);
+            throw site.Mismatch($"{site.MemberName ?? "The value"} is a list of groups, [[...], ...].", at: value);
         }
 
         long full = (long)groups.Items.Count * Size;
@@ -353,7 +353,7 @@ internal sealed class GroupedListCodec(int size, string? domain = null) : Proper
     }
 
     private static Tree.DefaultListNode Node(Tree.TreeValue value, Tree.DocumentSite site)
-        => value as Tree.DefaultListNode is { Width: 4 } node ? node : throw site.Mismatch($"{site.Property?.Name ?? "The value"} is a list of 4-byte values.");
+        => value as Tree.DefaultListNode is { Width: 4 } node ? node : throw site.Mismatch($"{site.MemberName ?? "The value"} is a list of 4-byte values.");
 
     private static void CheckRange(long value, Tree.DocumentSite site)
     {
@@ -378,6 +378,8 @@ internal sealed class GroupedListCodec(int size, string? domain = null) : Proper
 /// </summary>
 internal sealed class BitListCodec(int? usualCount = null) : PropertyCodec
 {
+    internal override bool IsSetOfNumbers => true;
+
     internal override bool AcceptsDocumentArray(int version) => true;
 
     internal override JsonValue? DefaultDocument(Tree.DocumentSite site) => EmptyList;
@@ -460,7 +462,7 @@ internal sealed class BitListCodec(int? usualCount = null) : PropertyCodec
 
     internal override Tree.TreeValue? ReadTree(JsonValue value, Tree.DocumentSite site)
     {
-        string name = site.Property?.Name ?? "The value";
+        string name = site.MemberName ?? "The value";
         JsonArray array = value as JsonArray ?? throw site.Mismatch($"{name} is an array of set bit indices.", at: value);
         int[] set = BitArrayCodec.ReadIndices(array, limit: site.Context.Limits.CollectionItems, site.Context, path: site.Path, name);
         JsonObject? residue = site.Original as JsonObject;
@@ -476,7 +478,7 @@ internal sealed class BitListCodec(int? usualCount = null) : PropertyCodec
     }
 
     private static Tree.BitListNode Node(Tree.TreeValue value, Tree.DocumentSite site)
-        => value as Tree.BitListNode ?? throw site.Mismatch($"{site.Property?.Name ?? "The value"} is a bit list.");
+        => value as Tree.BitListNode ?? throw site.Mismatch($"{site.MemberName ?? "The value"} is a bit list.");
 
     private int UsualCount(IReadOnlyList<int> indices)
     {

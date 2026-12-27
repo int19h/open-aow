@@ -15,17 +15,17 @@ public sealed class ComputedMemberTests
     // stand two armies in row 1, and the unit of the army in column 0 has an enchantment.
     private const string Map = """
         {
-          "Players": [
-            {"$class": "Player", "LeaderSetup": {"SpherePicksMax": 2}, "MagicControl": {"ResearchPercentage": 50}},
-            {"$class": "Player", "LeaderSetup": {"SpherePicksMax": 2}, "MagicControl": {"ResearchPercentage": 50}}],
-          "HeroControl": {"Heroes": [{"$class": "Hero", "UnitId": 9, "Player": 1}]},
+          "Players": {
+            "Player[0]": {"Race": "Human", "LeaderSetup": {"Kind": "Human.Hero", "SpherePicksMax": 2}, "MagicControl": {"ResearchPercentage": 50}},
+            "Player[1]": {"Race": "Human", "LeaderSetup": {"Kind": "Human.Hero", "SpherePicksMax": 2}, "MagicControl": {"ResearchPercentage": 50}}},
+          "HeroControl": {"Heroes": [{"$class": "Hero", "Kind": "Human.Hero", "Id": "Unit[9]", "Player": "Player[1]"}]},
           "Map": {"Width": 2, "Height": 2, "Levels": {
-            "Surface": {"Things": [{"$class": "City", "At": [1, 1]}]},
+            "Surface": {"Things": [{"$class": "City", "Kind": "Surface.City.1", "At": [1, 1]}]},
             "Underground": {"Things": [
-              {"$class": "ArmyHexSprite", "At": [0, 1], "Army": {"Player": 1, "Units": [
-                {"$class": "Troop", "UnitId": 7, "AbilityBits": [3, 12], "AbilityData": [
-                  {"$class": "UnitEnchantmentAbilityData", "Ability": 12, "Enchantment": {"$class": "UnitEnchantment"}}]}]}},
-              {"$class": "ArmyHexSprite", "At": [1, 1], "Army": {"Units": [{"$class": "Troop", "UnitId": 8}]}}]}}}
+              {"$class": "ArmyHexSprite", "At": [0, 1], "Army": {"Player": "Player[1]", "Units": [
+                {"$class": "Troop", "Id": "Unit[7]", "Abilities": ["Forestry", "HolyImmunity"], "AbilityData": [
+                  {"$class": "UnitEnchantmentAbilityData", "Ability": "HolyImmunity", "Enchantment": {"$class": "UnitEnchantment"}}]}]}},
+              {"$class": "ArmyHexSprite", "At": [1, 1], "Army": {"Units": [{"$class": "Troop", "Id": "Unit[8]"}]}}]}}}
         }
         """;
 
@@ -120,13 +120,13 @@ public sealed class ComputedMemberTests
     {
         string text = JsonWriter.ToMinimalText(Write("StrategicMap", node: ReadMap()));
         string[] names = [.. Values.Select(static row => ((string)row[0]).Split('.')[1]), "AbilityDataIds", "HeroControlCopy", "Location"];
-        Assert.All(names.Except(["Player", "Width", "Height", "UnitId"]), name => Assert.DoesNotContain($"\"{name}\":", text, comparisonType: StringComparison.Ordinal));
+        Assert.All(names.Except(["Player", "Width", "Height"]), name => Assert.DoesNotContain($"\"{name}\":", text, comparisonType: StringComparison.Ordinal));
         Assert.Equal(1, text.Split("\"Width\":").Length - 1);
         Assert.Equal(1, text.Split("\"Height\":").Length - 1);
 
         // The army and the hero that stands on no map keep their player, and each unit its id.
-        Assert.Equal(3, text.Split("\"UnitId\":").Length - 1);
-        Assert.Equal(2, text.Split("\"Player\":1").Length - 1);
+        Assert.Equal(3, text.Split("\"Id\":").Length - 1);
+        Assert.Equal(2, text.Split("\"Player\":\"Player[1]\"").Length - 1);
         Assert.Equal(text, JsonWriter.ToMinimalText(Write("StrategicMap", node: Read("StrategicMap", document: Parse(text)))));
     }
 
@@ -182,11 +182,11 @@ public sealed class ComputedMemberTests
     /// <summary>A document that states such a member is refused, also with the right value.</summary>
     [Theory]
     [InlineData("""{"$class":"City",""", """{"$class":"City","HexX":1,""", "root.Map.Levels.Surface.Things[0].HexX")]
-    [InlineData("\"Army\": {\"Player\": 1,", "\"Army\": {\"Location\": [0, 1], \"Player\": 1,", "root.Map.Levels.Underground.Things[0].Army.Location")]
-    [InlineData("\"UnitId\": 8", "\"Player\": 0, \"UnitId\": 8", "root.Map.Levels.Underground.Things[1].Army.Units[0].Player")]
-    [InlineData("\"AbilityBits\": [3, 12]", "\"AbilityCount\": 13, \"AbilityBits\": [3, 12]", "root.Map.Levels.Underground.Things[0].Army.Units[0].AbilityCount")]
-    [InlineData("\"AbilityBits\": [3, 12]", "\"AbilityDataIds\": [12], \"AbilityBits\": [3, 12]", "root.Map.Levels.Underground.Things[0].Army.Units[0].AbilityDataIds")]
-    [InlineData("\"Ability\": 12,", "\"Ability\": 12, \"EnchantmentAbilityId\": 12,", "root.Map.Levels.Underground.Things[0].Army.Units[0].AbilityData[0].EnchantmentAbilityId")]
+    [InlineData("\"Army\": {", "\"Army\": {\"Location\": [0, 1], ", "root.Map.Levels.Underground.Things[0].Army.Location")]
+    [InlineData("\"Id\": \"Unit[8]\"", "\"Player\": \"Player[0]\", \"Id\": \"Unit[8]\"", "root.Map.Levels.Underground.Things[1].Army.Units[0].Player")]
+    [InlineData("\"Abilities\": [\"Forestry\", \"HolyImmunity\"]", "\"AbilityCount\": 13, \"Abilities\": [\"Forestry\", \"HolyImmunity\"]", "root.Map.Levels.Underground.Things[0].Army.Units[0].AbilityCount")]
+    [InlineData("\"Abilities\": [\"Forestry\", \"HolyImmunity\"]", "\"AbilityDataIds\": [12], \"Abilities\": [\"Forestry\", \"HolyImmunity\"]", "root.Map.Levels.Underground.Things[0].Army.Units[0].AbilityDataIds")]
+    [InlineData("\"Ability\": \"HolyImmunity\",", "\"Ability\": \"HolyImmunity\", \"EnchantmentAbilityId\": 12,", "root.Map.Levels.Underground.Things[0].Army.Units[0].AbilityData[0].EnchantmentAbilityId")]
     [InlineData("\"HeroControl\":", "\"HeroControlCopy\": {}, \"HeroControl\":", "root.HeroControlCopy")]
     [InlineData("\"HeroControl\":", "\"StructureControl\": {\"CityCount\": 1}, \"HeroControl\":", "root.StructureControl.CityCount")]
     [InlineData("\"Height\": 2,", "\"Height\": 2, \"LevelCount\": 2,", "root.Map.LevelCount")]
@@ -201,7 +201,7 @@ public sealed class ComputedMemberTests
     // A hero in a list of heroes, an army of a battle view and a level alone have nothing around
     // them that says these values.
     [Theory]
-    [InlineData("Hero", """{"Player":3}""")]
+    [InlineData("Hero", """{"Kind":"Human.Hero","Player":"Player[3]"}""")]
     [InlineData("Army", """{"Location":[4,5,"Surface"]}""")]
     [InlineData("MapLevel", """{"Width":1,"Height":1,"HexLevel":2}""")]
     [InlineData("UnitEnchantment", """{"EnchantmentAbilityId":4,"UnitId":6}""")]
@@ -211,10 +211,10 @@ public sealed class ComputedMemberTests
     // A longer list of abilities is residue. The bits past a shorter one are state, so the document
     // states its count.
     [Theory]
-    [InlineData("""{"AbilityBits":[0,3]}""", 4)]
-    [InlineData("""{"AbilityBits":[0,3],"$original":{"AbilityCount":170}}""", 170)]
+    [InlineData("""{"Abilities":["Walking","Forestry"]}""", 4)]
+    [InlineData("""{"Abilities":["Walking","Forestry"],"$original":{"AbilityCount":170}}""", 170)]
     [InlineData("""{"$original":{"AbilityCount":9}}""", 9)]
-    [InlineData("""{"AbilityCount":1,"AbilityBits":[0,7]}""", 1)]
+    [InlineData("""{"AbilityCount":1,"Abilities":["Walking","FireImmunity"]}""", 1)]
     public void TheCountOfAnAbilityListIsKept(string json, long count)
     {
         ObjectNode list = Read("CustomAbilityList", document: Parse(json));
@@ -227,8 +227,8 @@ public sealed class ComputedMemberTests
     }
 
     [Theory]
-    [InlineData("""{"AbilityCount":4,"AbilityBits":[0,3]}""")]
-    [InlineData("""{"AbilityCount":5,"AbilityBits":[0,3]}""")]
+    [InlineData("""{"AbilityCount":4,"Abilities":["Walking","Forestry"]}""")]
+    [InlineData("""{"AbilityCount":5,"Abilities":["Walking","Forestry"]}""")]
     [InlineData("""{"AbilityCount":2}""")]
     public void ACountThatTheBitsGiveIsRefused(string json)
         => Assert.Equal(Codes.Computed, Assert.Throws<ConversionException>(() => Read("CustomAbilityList", document: Parse(json))).Diagnostic.Code);
@@ -262,8 +262,8 @@ public sealed class ComputedMemberTests
     }
 
     [Theory]
-    [InlineData("{}", 0)]
-    [InlineData("""{"Loot":"OneToThreeRandomItems"}""", 4)]
+    [InlineData("""{"Kind":"Surface.Ruin"}""", 0)]
+    [InlineData("""{"Kind":"Surface.Ruin","Loot":"OneToThreeRandomItems"}""", 4)]
     public void TheNumberOfItemsOfARuinHasAName(string json, long number)
     {
         ObjectNode ruin = Read("Ruin", document: Parse(json));
@@ -273,8 +273,8 @@ public sealed class ComputedMemberTests
 
     [Theory]
     [InlineData("\"Loot\":5", Codes.Type)]
-    [InlineData("\"Loot\":\"FourItems\"", Codes.Type)]
+    [InlineData("\"Loot\":\"FourItems\"", Codes.UnknownName)]
     [InlineData("\"ItemCount\":1", Codes.UnknownMember)]
     public void AnotherNumberOfItemsIsRefused(string member, string code)
-        => Assert.Equal(code, Assert.Throws<ConversionException>(() => Read("Ruin", document: Parse($$"""{{{member}}}"""))).Diagnostic.Code);
+        => Assert.Equal(code, Assert.Throws<ConversionException>(() => Read("Ruin", document: Parse($$"""{"Kind":"Surface.Ruin",{{member}}}"""))).Diagnostic.Code);
 }

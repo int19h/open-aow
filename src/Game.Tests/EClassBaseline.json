@@ -619,6 +619,10 @@
     "id": 135432,
     "parent": "Aow.Game.Commands.TokenEvent"
   },
+  "Aow.Game.Session.DiplomaticRelationHistory": {
+    "id": 256,
+    "parent": "Aow.Engine.Nodes.OwningNode"
+  },
   "Aow.Game.Session.DiplomaticRelationHistoryItem": {
     "id": 131354,
     "parent": "Aow.Engine.Nodes.EngineObject"

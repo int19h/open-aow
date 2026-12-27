@@ -16,7 +16,7 @@ public sealed class PlayerDiplomaticRelations : EngineObject, IEngineAttachment
     public PlayerDiplomaticRelations(CustomNode? owner) : base(owner)
     {
         _relations = [];
-        _history = new OwningNode(null) { Holder = CreationHolder() };
+        _history = new DiplomaticRelationHistory(null) { Holder = CreationHolder() };
     }
 
     // The player sets itself in the initializer.
@@ -28,7 +28,7 @@ public sealed class PlayerDiplomaticRelations : EngineObject, IEngineAttachment
     // Unknown after a load. A growing write fills the gap with it.
     private byte _relationsDefault;
 
-    private readonly OwningNode _history;
+    private readonly DiplomaticRelationHistory _history;
 
     // Player.PAS:85
     public override void Dispose()
@@ -109,7 +109,7 @@ public sealed class PlayerDiplomaticRelations : EngineObject, IEngineAttachment
     }
 
     // Player.PAS:114
-    public DiplomaticRelationHistoryList GetHistory(PlayerId? player) => _history.GetChild<DiplomaticRelationHistoryList>(PlayerIdExtensions.ToOriginal(player) - 1);
+    public DiplomaticRelationHistoryList GetHistory(PlayerId? player) => _history[PlayerIdExtensions.ToOriginal(player) - 1];
 
     // Player.PAS:119
     public void ValidateHistory()

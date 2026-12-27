@@ -142,7 +142,7 @@ public sealed class LevelCapTests(ITestOutputHelper output)
             spells.RegisterSpell(spell);
             ObjectNode written = TreeWriter.Write(spells, factory: new EnginePersistableFactory(EngineFixture.Engine));
             SlotListNode slots = Assert.IsType<SlotListNode>(written.Find("RegisteredSpells"));
-            int slot = Assert.Single(slots.Entries).Slot;
+            _ = Assert.Single(slots.Entries);
             ObjectNode pack = new(className: null, slot: null);
             pack.Add(name: "SpellControl", value: written);
             GameFileResult result = GameBoundary.PrepareSave(
@@ -154,7 +154,7 @@ public sealed class LevelCapTests(ITestOutputHelper output)
                 headerName: "probe");
             Assert.Equal(Codes.Range, result.Report.Error?.Code);
             Assert.Contains("SpellLevel", result.Report.Error!.Message);
-            Assert.Contains("spell slot " + slot.ToString(CultureInfo.InvariantCulture), result.Report.Error.Message);
+            Assert.Contains("FireBreath", result.Report.Error.Message);
             Assert.Null(result.Bytes);
         }
         finally
@@ -341,7 +341,7 @@ public sealed class LevelCapTests(ITestOutputHelper output)
                 Assert.Contains("SpellLevel", message);
                 if (fileBoundary)
                 {
-                    Assert.Contains("spell slot 104", message);
+                    Assert.Contains("DiseaseCloud", message);
                     Assert.Contains("RegisteredSpells", diagnostic.Path);
                 }
                 else
@@ -420,7 +420,7 @@ public sealed class LevelCapTests(ITestOutputHelper output)
         JsonObject root = kind switch
         {
             "unit" => new JsonObject().Add("UnitResources", new JsonArray().Add(UnitJson(value).Add("$class", new JsonString("UnitResource")))),
-            "spell" => new JsonObject().Add("SpellControl", new JsonObject().Add("RegisteredSpells", new JsonArray().Add(SpellJson(value).Add("Spell", new JsonInteger(104))))),
+            "spell" => new JsonObject().Add("SpellControl", new JsonObject().Add("RegisteredSpells", new JsonArray().Add(SpellJson(value).Add("Spell", new JsonString("DiseaseCloud"))))),
             "city" => new JsonObject().Add("MapObjectResourceList", new JsonArray().Add(CityJson(value).Add("$class", new JsonString("Resource")))),
             _ => throw new ArgumentException(kind),
         };
@@ -443,7 +443,7 @@ public sealed class LevelCapTests(ITestOutputHelper output)
         => new JsonObject().Add("SpellLevel", new JsonInteger(level));
 
     private static JsonObject HeroJson(int level)
-        => new JsonObject().Add("HeroName", new JsonString("Squire")).Add("Level", new JsonInteger(level));
+        => new JsonObject().Add("Kind", new JsonString("Human.Hero")).Add("HeroName", new JsonString("Squire")).Add("Level", new JsonInteger(level));
 
     private static JsonObject CityJson(int size)
     {
@@ -482,7 +482,7 @@ public sealed class LevelCapTests(ITestOutputHelper output)
         int count = 0;
         foreach (JsonValue pair in pairs.Items)
         {
-            if (pair is JsonArray cells && cells.Items.Count == 2 && cells.Items[0] is JsonInteger terrain && terrain.Value >= 0)
+            if (pair is JsonArray { Items: [JsonString { Value: not ("Keep" or "Outside") } or JsonInteger { Value: >= 0 }, _] })
             {
                 count++;
             }

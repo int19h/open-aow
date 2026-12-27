@@ -66,7 +66,7 @@ internal sealed partial class IntegerCodec
     /// <summary>The tree value of a number of this kind.</summary>
     internal IntegerNode Node(long value) => new(width, signed: LogicalSigned, value, Mapping);
 
-    private static string Name(DocumentSite site) => site.Property?.Name ?? "The value";
+    private static string Name(DocumentSite site) => site.MemberName ?? "The value";
 }
 
 internal sealed partial class BooleanCodec
@@ -76,14 +76,14 @@ internal sealed partial class BooleanCodec
     internal override JsonValue? WriteTree(TreeValue value, DocumentSite site)
     {
         return value is not BooleanNode node
-            ? throw site.Mismatch($"{site.Property?.Name ?? "The value"} is a boolean.")
+            ? throw site.Mismatch($"{site.MemberName ?? "The value"} is a boolean.")
             : !node.Value && !site.Element ? null : (JsonValue)new JsonBoolean(node.Value);
     }
 
     internal override TreeValue? ReadTree(JsonValue value, DocumentSite site)
     {
         return value is not JsonBoolean node
-            ? throw site.Mismatch($"{site.Property?.Name ?? "The value"} is a boolean.", at: value)
+            ? throw site.Mismatch($"{site.MemberName ?? "The value"} is a boolean.", at: value)
             : !node.Value && !site.Element ? null : (TreeValue)new BooleanNode(node.Value);
     }
 }
@@ -94,7 +94,7 @@ internal sealed partial class StringCodec
     {
         if (value is not StringNode node)
         {
-            throw site.Mismatch($"{site.Property?.Name ?? "The value"} is a string.");
+            throw site.Mismatch($"{site.MemberName ?? "The value"} is a string.");
         }
 
         site.RequireText(node.Value);
@@ -105,7 +105,7 @@ internal sealed partial class StringCodec
     {
         if (value is not JsonString text)
         {
-            throw site.Mismatch($"{site.Property?.Name ?? "The value"} is a string.", at: value);
+            throw site.Mismatch($"{site.MemberName ?? "The value"} is a string.", at: value);
         }
 
         site.RequireText(text.Value, at: text);
@@ -121,7 +121,7 @@ internal partial class StringsCodec
     {
         if (value is not LinesNode node)
         {
-            throw site.Mismatch($"{site.Property?.Name ?? "The value"} is lines.");
+            throw site.Mismatch($"{site.MemberName ?? "The value"} is lines.");
         }
 
         string text = node.RawText ?? Join(node.Lines ?? []);
@@ -159,7 +159,7 @@ internal sealed partial class StringsWithValuesCodec
     {
         if (value is not LinesWithValuesNode node)
         {
-            throw site.Mismatch($"{site.Property?.Name ?? "The value"} is lines with objects.");
+            throw site.Mismatch($"{site.MemberName ?? "The value"} is lines with objects.");
         }
 
         string text = node.RawText ?? Join(node.Lines ?? []);
@@ -190,7 +190,7 @@ internal sealed partial class StringsWithValuesCodec
     {
         if (value is not JsonObject objectValue)
         {
-            throw site.Mismatch($"{site.Property?.Name ?? "The value"} is an object with lines or $text, and objects.", at: value);
+            throw site.Mismatch($"{site.MemberName ?? "The value"} is an object with lines or $text, and objects.", at: value);
         }
 
         (string? text, List<int>? ids) = ReadMembers(site.Context, objectValue, site.Path);
@@ -204,9 +204,9 @@ internal sealed partial class DataCodec
     internal override JsonValue? WriteTree(TreeValue value, DocumentSite site)
     {
         return value is not BytesNode node
-            ? throw site.Mismatch($"{site.Property?.Name ?? "The value"} is lowercase hexadecimal bytes.")
+            ? throw site.Mismatch($"{site.MemberName ?? "The value"} is lowercase hexadecimal bytes.")
             : Size is int byteCount && node.Data.Length != byteCount
-            ? throw site.Fail(Codes.Range, message: $"{site.Property?.Name ?? "The value"} holds exactly {byteCount} bytes.", value: Text(node.Data.Length), constraint: $"{byteCount} bytes")
+            ? throw site.Fail(Codes.Range, message: $"{site.MemberName ?? "The value"} holds exactly {byteCount} bytes.", value: Text(node.Data.Length), constraint: $"{byteCount} bytes")
             : node.Data.Length > site.Context.Limits.DecompressedBytes
             ? throw site.Fail(Codes.Limit, message: "A payload is too large.")
             : (JsonValue)new JsonString(HexText.Encode(node.Data));
@@ -216,7 +216,7 @@ internal sealed partial class DataCodec
     {
         if (value is not JsonString text || !HexText.IsLowerHex(text.Value))
         {
-            throw site.Mismatch($"{site.Property?.Name ?? "The value"} is lowercase hexadecimal bytes.", at: value);
+            throw site.Mismatch($"{site.MemberName ?? "The value"} is lowercase hexadecimal bytes.", at: value);
         }
 
         if (text.Value.Length / 2 > site.Context.Limits.DecompressedBytes)
@@ -226,7 +226,7 @@ internal sealed partial class DataCodec
 
         byte[] bytes = HexText.Decode(text.Value);
         return Size is int byteCount && bytes.Length != byteCount
-            ? throw site.Fail(Codes.Range, message: $"{site.Property?.Name ?? "The value"} holds exactly {byteCount} bytes.", at: text, value: Text(bytes.Length), constraint: $"{byteCount} bytes")
+            ? throw site.Fail(Codes.Range, message: $"{site.MemberName ?? "The value"} holds exactly {byteCount} bytes.", at: text, value: Text(bytes.Length), constraint: $"{byteCount} bytes")
             : (TreeValue)new BytesNode(bytes);
     }
 }
@@ -246,7 +246,7 @@ internal sealed partial class FixedObjectCodec
     internal override TreeValue ReadImage(DecodeContext context, int start, int end, ImageFrame frame)
         => ImageTree.ReadBody(context, start, end, classValue: context.Schema.Get(ClassName), frame.Path, className: null, slot: null);
 
-    internal override JsonValue? DefaultDocument(DocumentSite site) => site.Schema.Get(ClassName) is { IsPlainList: true, Slots: not NamedSlots } ? EmptyList : EmptyObject;
+    internal override JsonValue? DefaultDocument(DocumentSite site) => site.Schema.Get(ClassName) is { IsPlainList: true, Slots.IsTable: false } ? EmptyList : EmptyObject;
 
     internal override bool AcceptsDocumentArray(int version) => true;
 
@@ -255,7 +255,7 @@ internal sealed partial class FixedObjectCodec
     {
         if (value is not ObjectNode node)
         {
-            throw site.Mismatch($"{site.Property?.Name ?? "The value"} is an object.");
+            throw site.Mismatch($"{site.MemberName ?? "The value"} is an object.");
         }
 
         SchemaClass classValue = site.Schema.Get(ClassName);
@@ -275,7 +275,7 @@ internal sealed partial class FixedObjectCodec
         }
 
         return value is not JsonObject objectValue
-            ? throw site.Mismatch($"{site.Property?.Name ?? "The value"} is an object.", at: value)
+            ? throw site.Mismatch($"{site.MemberName ?? "The value"} is an object.", at: value)
             : (TreeValue)DocumentBackend.ReadObject(objectValue, classValue, site, created: false);
     }
 
@@ -459,7 +459,7 @@ internal sealed partial class CreatedObjectCodec
 
             if (item is not NullNode)
             {
-                throw at.Mismatch($"An item of {site.Property.Name} is a created object or null at its slot.");
+                throw at.Mismatch($"An item of {site.MemberName} is a created object or null at its slot.");
             }
 
             JsonObject nil = new JsonObject().Add("$class", new JsonNull());
@@ -676,7 +676,7 @@ internal sealed partial class CreatedObjectCodec
         return value is NullNode
             ? new JsonNull()
             : value is not ObjectNode node || node.ClassName is not string name
-            ? throw site.Mismatch($"{site.Property?.Name ?? "The value"} is an object or null.")
+            ? throw site.Mismatch($"{site.MemberName ?? "The value"} is an object or null.")
             : (JsonValue)DocumentBackend.WriteObject(classValue: DocumentBackend.RequireClass(site, name, Family, at: null), node: node, site: site, created: true);
     }
 
@@ -685,7 +685,7 @@ internal sealed partial class CreatedObjectCodec
         return value is JsonNull
             ? NullNode.Instance
             : value is not JsonObject objectValue
-            ? throw site.Mismatch($"{site.Property?.Name ?? "The value"} is an object or null.", at: value)
+            ? throw site.Mismatch($"{site.MemberName ?? "The value"} is an object or null.", at: value)
             : objectValue["$class"] is not JsonString name
             ? throw site.Fail(Codes.MissingMember, message: "A created object needs $class.", at: objectValue)
             : (TreeValue)DocumentBackend.ReadObject(classValue: DocumentBackend.RequireClass(site, name: name.Value, Family, at: name), document: objectValue, site: site, created: true);
@@ -806,7 +806,7 @@ internal sealed partial class ChildrenCodec
     private static DocumentNodePath ItemPath(ImageFrame frame, int position, int slot, int count)
         => (frame.OwnerClass?.Slots ?? SlotForm.Position).ItemPath(frame.Path, position, slot, count);
 
-    internal override JsonValue? DefaultDocument(DocumentSite site) => site.OwnerClass?.Slots is NamedSlots ? EmptyObject : EmptyList;
+    internal override JsonValue? DefaultDocument(DocumentSite site) => site.OwnerClass?.Slots.IsTable == true ? EmptyObject : EmptyList;
 
     private static SlotForm Slots(DocumentSite site) => site.OwnerClass?.Slots ?? SlotForm.Position;
 
@@ -814,7 +814,7 @@ internal sealed partial class ChildrenCodec
     {
         if (value is not ChildListNode node)
         {
-            throw site.Mismatch($"{site.Property?.Name ?? "The value"} is an array.");
+            throw site.Mismatch($"{site.MemberName ?? "The value"} is an array.");
         }
 
         List<SlotEntry> children = [with(node.Children.Count)];
@@ -863,7 +863,7 @@ internal sealed class ListCodec(PropertyCodec element, bool storesList) : Proper
 
         if (value is not ListNode node)
         {
-            throw site.Mismatch($"{site.Property?.Name ?? "The value"} is a list.");
+            throw site.Mismatch($"{site.MemberName ?? "The value"} is a list.");
         }
 
         if (node.Items.Count > site.Context.Limits.CollectionItems)
@@ -889,7 +889,7 @@ internal sealed class ListCodec(PropertyCodec element, bool storesList) : Proper
 
         if (value is not JsonArray array)
         {
-            throw site.Mismatch($"{site.Property?.Name ?? "The value"} is a list.", at: value);
+            throw site.Mismatch($"{site.MemberName ?? "The value"} is a list.", at: value);
         }
 
         if (array.Items.Count > site.Context.Limits.CollectionItems)
@@ -929,7 +929,7 @@ internal sealed class RecordCodec(JsonObject source, FormatSchema schema, string
 
         if (value is not RecordNode node)
         {
-            throw site.Mismatch($"{site.Property?.Name ?? "The value"} is a record.");
+            throw site.Mismatch($"{site.MemberName ?? "The value"} is a record.");
         }
 
         JsonObject json = new();
@@ -970,7 +970,7 @@ internal sealed class RecordCodec(JsonObject source, FormatSchema schema, string
 
         if (value is not JsonObject objectValue)
         {
-            throw site.Mismatch($"{site.Property?.Name ?? "The value"} is a record.", at: value);
+            throw site.Mismatch($"{site.MemberName ?? "The value"} is a record.", at: value);
         }
 
         HashSet<string> known = _fields.Select(field => field.Name).ToHashSet(StringComparer.Ordinal);

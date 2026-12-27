@@ -38,11 +38,11 @@ internal sealed class SingleCodec : PropertyCodec
 
     internal override JsonValue? WriteTree(TreeValue value, DocumentSite site)
         => value is not SingleNode node
-            ? throw site.Mismatch($"{site.Property?.Name ?? "The value"} is a single.")
+            ? throw site.Mismatch($"{site.MemberName ?? "The value"} is a single.")
             : Value(node.Bits);
 
     internal override TreeValue? ReadTree(JsonValue value, DocumentSite site)
-        => new SingleNode(Bits(site.Context, value, site.Path, name: site.Property?.Name ?? "The value"));
+        => new SingleNode(Bits(site.Context, value, site.Path, name: site.MemberName ?? "The value"));
 
     /// <summary>The document value of the bits of a single.</summary>
     internal static JsonValue Value(int bits)
@@ -104,8 +104,10 @@ internal sealed class SingleCodec : PropertyCodec
 
 /// <summary>
 /// A TTerrainList stream (HSEngine.pas 1562 and 1569): a 32-bit count, then the pairs of signed
-/// bytes, terrain type and overlay type, -2 for none. From version 5 the document is the array of
-/// <c>[terrain, overlay]</c> pairs. The tree holds a <see cref="PairListNode"/>.
+/// bytes, terrain type and overlay type. A cell with -1 keeps what the map has there, and a cell
+/// with -2 is outside the object. From version 5 the document is the array of
+/// <c>[terrain, overlay]</c> pairs, and from version 17 a pair has the names of both, with
+/// <c>Keep</c> and <c>Outside</c> for the numbers below 0. The tree holds a <see cref="PairListNode"/>.
 /// </summary>
 internal sealed class TerrainListCodec : PropertyCodec
 {
@@ -134,14 +136,14 @@ internal sealed class TerrainListCodec : PropertyCodec
     internal override JsonValue? WriteTree(TreeValue value, DocumentSite site)
     {
         return value is not PairListNode node
-            ? throw site.Mismatch($"{site.Property?.Name ?? "The value"} is pairs of signed bytes.")
+            ? throw site.Mismatch($"{site.MemberName ?? "The value"} is pairs of signed bytes.")
             : node.Pairs.Count > site.Context.Limits.CollectionItems
             ? throw site.Fail(Codes.Limit, message: "A collection has too many items.", constraint: $"at most {site.Context.Limits.CollectionItems} items")
             : (JsonValue)Document(node.Pairs);
     }
 
     internal override TreeValue? ReadTree(JsonValue value, DocumentSite site)
-        => new PairListNode(Pairs(site.Context, value, site.Path, name: site.Property?.Name ?? "The value"));
+        => new PairListNode(Pairs(site.Context, value, site.Path, name: site.MemberName ?? "The value"));
 
     private static List<(sbyte First, sbyte Second)> Parse(DecodeContext context, int start, int end, DocumentNodePath path)
     {
@@ -177,12 +179,36 @@ internal sealed class TerrainListCodec : PropertyCodec
         }
     }
 
+    private static readonly NumberNames s_cellTerrain = Names("TerrainType", ("Keep", -1), ("Outside", -2));
+    private static readonly NumberNames s_cellOverlay = Names("OverlayType", ("Keep", -1), ("Outside", -2));
+
+    // In the record of a flood the number -1 is a hexagon without terrain or without an overlay.
+    private static readonly NumberNames s_terrain = Names("TerrainType", ("None", -1));
+    private static readonly NumberNames s_overlay = Names("OverlayType", ("None", -1));
+
+    private static NumberNames Names(string enumName, params (string Name, int Number)[] also)
+    {
+        JsonObject words = new();
+        words.Members.AddRange(also.Select(static word => new JsonMember(word.Name, new JsonInteger(word.Number))));
+        return NumberNames.Parse(new JsonObject().Add("enum", new JsonString(enumName)).Add("also", words), path: enumName)!;
+    }
+
+    internal static JsonValue TerrainName(sbyte terrain) => s_terrain.NameOf(terrain);
+
+    internal static JsonValue OverlayName(sbyte overlay) => s_overlay.NameOf(overlay);
+
+    internal static sbyte ReadTerrain(EncodeContext context, JsonValue value, DocumentNodePath path)
+        => SignedByte(context, value: s_terrain.Read(value, context, path, member: "Terrain"), path);
+
+    internal static sbyte ReadOverlay(EncodeContext context, JsonValue value, DocumentNodePath path)
+        => SignedByte(context, value: s_overlay.Read(value, context, path, member: "Overlay"), path);
+
     private static JsonArray Document(IReadOnlyList<(sbyte First, sbyte Second)> pairs)
     {
         JsonArray array = new();
         foreach ((sbyte first, sbyte second) in pairs)
         {
-            _ = array.Add(new JsonArray().Add(new JsonInteger(first)).Add(new JsonInteger(second)));
+            _ = array.Add(new JsonArray().Add(s_cellTerrain.NameOf(first)).Add(s_cellOverlay.NameOf(second)));
         }
 
         return array;
@@ -205,15 +231,21 @@ internal sealed class TerrainListCodec : PropertyCodec
         {
             if (array.Items[index] is not JsonArray { Items.Count: 2 } pair)
             {
-                throw context.Fail(Codes.Type, message: "A terrain pair is an array of two signed bytes.", at: array.Items[index], path: path.Item(index), value: array.Items[index].KindName);
+                throw context.Fail(Codes.Type, message: "A terrain pair is an array of a terrain and an overlay.", at: array.Items[index], path: path.Item(index), value: array.Items[index].KindName);
             }
 
-            pairs.Add((SignedByte(context, value: pair.Items[0], path: path.Item(index).Item(0)), SignedByte(context, value: pair.Items[1], path: path.Item(index).Item(1))));
+            pairs.Add((Read(s_cellTerrain, position: 0, member: "Terrain"), Read(s_cellOverlay, position: 1, member: "Overlay")));
+
+            sbyte Read(NumberNames names, int position, string member)
+            {
+                DocumentNodePath at = path.Item(index).Item(position);
+                return SignedByte(context, value: names.Read(pair.Items[position], context, path: at, member), path: at);
+            }
         }
         return pairs;
     }
 
-    internal static sbyte SignedByte(EncodeContext context, JsonValue value, DocumentNodePath path)
+    private static sbyte SignedByte(EncodeContext context, JsonValue value, DocumentNodePath path)
     {
         return value is not JsonInteger number
             ? throw context.Fail(Codes.Type, message: "A terrain value is an integer.", at: value, path, value: value.KindName)
@@ -262,7 +294,7 @@ internal sealed class TerrainGridCodec(string widthName, string heightName) : Pr
     {
         if (value is not BytesNode node)
         {
-            throw site.Mismatch($"{site.Property?.Name ?? "The value"} is a terrain grid.");
+            throw site.Mismatch($"{site.MemberName ?? "The value"} is a terrain grid.");
         }
 
         (int width, int height) = Dimensions(owner: null, site.Parent, (code, message) => site.Fail(code, message));
@@ -307,8 +339,8 @@ internal sealed class TerrainGridCodec(string widthName, string heightName) : Pr
             _ = array.Add(new JsonObject()
                 .Add("X", new JsonInteger(x))
                 .Add("Y", new JsonInteger(y))
-                .Add("Terrain", new JsonInteger((sbyte)bytes[pairOffset]))
-                .Add("Overlay", new JsonInteger((sbyte)bytes[pairOffset + 1])));
+                .Add("Terrain", TerrainListCodec.TerrainName((sbyte)bytes[pairOffset]))
+                .Add("Overlay", TerrainListCodec.OverlayName((sbyte)bytes[pairOffset + 1])));
         }
         return array;
     }
@@ -347,11 +379,11 @@ internal sealed class TerrainGridCodec(string widthName, string heightName) : Pr
 
             long x = Coordinate(context, hexagon, name: "X", size: width, at);
             long y = Coordinate(context, hexagon, name: "Y", size: height, at);
-            sbyte terrain = TerrainListCodec.SignedByte(context, value: hexagon["Terrain"] ?? throw Missing(context, hexagon, at, name: "Terrain"), path: at.Member("Terrain"));
-            sbyte overlay = TerrainListCodec.SignedByte(context, value: hexagon["Overlay"] ?? throw Missing(context, hexagon, at, name: "Overlay"), path: at.Member("Overlay"));
+            sbyte terrain = TerrainListCodec.ReadTerrain(context, value: hexagon["Terrain"] ?? throw Missing(context, hexagon, at, name: "Terrain"), path: at.Member("Terrain"));
+            sbyte overlay = TerrainListCodec.ReadOverlay(context, value: hexagon["Overlay"] ?? throw Missing(context, hexagon, at, name: "Overlay"), path: at.Member("Overlay"));
             if (terrain == 0 && overlay == 0)
             {
-                throw context.Fail(Codes.Range, message: "A changed hexagon does not hold terrain 0 and overlay 0.", at: hexagon, path: at);
+                throw context.Fail(Codes.Range, message: "A changed hexagon does not hold Water with Mountain. The original has the numbers 0 and 0 for a hexagon without a change.", at: hexagon, path: at);
             }
 
             long index = (y * width) + x;
@@ -428,7 +460,7 @@ internal sealed class ImageLibraryCodec : PropertyCodec
     internal override JsonValue? WriteTree(TreeValue value, DocumentSite site)
     {
         return value is not BytesNode node
-            ? throw site.Mismatch($"{site.Property?.Name ?? "The value"} is an ILB library.")
+            ? throw site.Mismatch($"{site.MemberName ?? "The value"} is an ILB library.")
             : Problem(node.Data) is string problem
             ? throw site.Fail(Codes.Corrupt, message: problem)
             : node.Data.Length > site.Context.Limits.DecompressedBytes
@@ -751,7 +783,7 @@ internal sealed class ImageSequencesCodec : PropertyCodec
     {
         if (value is not ImageSequenceListNode node)
         {
-            throw site.Mismatch($"{site.Property?.Name ?? "The value"} is an image sequence list.");
+            throw site.Mismatch($"{site.MemberName ?? "The value"} is an image sequence list.");
         }
 
         Check(node, fail: (code, message, path) => site.At(path, element: false).Fail(code, message), site.Context, site.Path);
@@ -759,7 +791,7 @@ internal sealed class ImageSequencesCodec : PropertyCodec
     }
 
     internal override TreeValue? ReadTree(JsonValue value, DocumentSite site)
-        => new ImageSequenceListNode(Entries(site.Context, value, site.Path, name: site.Property?.Name ?? "The value"));
+        => new ImageSequenceListNode(Entries(site.Context, value, site.Path, name: site.MemberName ?? "The value"));
 
     private static void Check(ImageSequenceListNode node, Func<string, string, DocumentNodePath, ConversionException> fail, EncodeContext context, DocumentNodePath path)
     {

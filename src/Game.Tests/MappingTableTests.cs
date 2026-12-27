@@ -115,8 +115,8 @@ public sealed class MappingTableTests
         Assert.Equal(123, CatalogMaps.ItemGraphics.Rows.Count);
         Assert.Equal(0, CatalogMaps.Units.OriginalIndexOf("Human.Archer"));
         Assert.Equal("Yeti", CatalogMaps.Units.NameOf(41));
-        Assert.Equal("HighMen.Hero", CatalogMaps.Heroes.NameOf(7));
-        Assert.Equal("Leader.Leader.Elf", CatalogMaps.Heroes.NameOf(22));
+        Assert.Equal("Highman.Hero", CatalogMaps.Heroes.NameOf(7));
+        Assert.Equal("Elf.Leader", CatalogMaps.Heroes.NameOf(22));
         Assert.Equal("Ham", CatalogMaps.HeroLibrary.NameOf(27));
         Assert.Equal("VenemousTrident", CatalogMaps.Items.NameOf(154, library: "SystemLibrary"));
         Assert.Equal("TributeG", CatalogMaps.Text.NameOf(118));
@@ -242,6 +242,11 @@ public sealed class MappingTableTests
             Assert.Equal(unitNames[index], units[index].StableKey.Name);
         }
 
+        // The first part of a name is the race, and the picture of a unit has the name of the unit.
+        // The game calls one unit "Dwarven Balloon" and gives it no race.
+        Assert.Equal(["Dwarf.Balloon: -1"], units.Where(unit => unit.StableKey.Name.Split('.') is [var race, _] && race != CatalogMaps.Races.NameOf(unit.Race)).Select(static unit => $"{unit.StableKey.Name}: {unit.Race}"));
+        Assert.Empty(units.Where(static unit => unit.StableKey.Name.Replace(".", "") != CatalogMaps.UnitGraphics.NameOf(unit.UnitGraphicsResourceIndex)).Select(static unit => $"{unit.StableKey.Name}: {CatalogMaps.UnitGraphics.NameOf(unit.UnitGraphicsResourceIndex)}"));
+
         List<(HeroResource Resource, int Slot)> heroRows = NonNullRows(pack.HeroResources.Count,
             get: index => pack.HeroResources[index]);
 
@@ -253,6 +258,9 @@ public sealed class MappingTableTests
         {
             Assert.Equal(heroNames[index], heroes[index].StableKey.Name);
         }
+
+        Assert.Empty(heroes.Where(static hero => hero.StableKey.Name.Split('.')[0] != CatalogMaps.Races.NameOf(hero.Race)).Select(static hero => $"{hero.StableKey.Name}: {hero.Race}"));
+        Assert.Empty(heroes.Where(static hero => hero.StableKey.Name.Replace(".", "") != CatalogMaps.UnitGraphics.NameOf(hero.UnitGraphicsResourceIndex)).Select(static hero => $"{hero.StableKey.Name}: {CatalogMaps.UnitGraphics.NameOf(hero.UnitGraphicsResourceIndex)}"));
 
         Hero[] libraryHeroes = [.. pack.HeroLibraries.SystemLibrary.Heroes];
         AssertInstalledRows(CatalogMaps.HeroLibrary,

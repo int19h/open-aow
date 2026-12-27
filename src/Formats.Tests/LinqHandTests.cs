@@ -1,5 +1,6 @@
 using System.Text;
 using Aow.Formats.Json;
+using Aow.Formats.Mapping;
 using Aow.Formats.Original;
 using Aow.Formats.Schema;
 using Aow.Formats.Tree;
@@ -84,13 +85,13 @@ public sealed class LinqHandTests : FormatsTest
         target.Members.Add(new JsonMember("Kind", new JsonInteger(11)));
         target.Members.Add(new JsonMember("$class", new JsonString("ProductionItem")));
         target.Members.Add(new JsonMember("$original", new JsonObject()));
-        CaseCodec.ToDocument(classValue, mapping: classValue.Mapping!, target: target, site: site);
+        CaseCodec.ToDocument(classValue, mapping: classValue.Mapping!, target: target, residue: new Residue(), site: site);
         Assert.Equal(["$class", "$case", "$original"], target.Members.Select(member => member.Name));
         Assert.Equal("Upgrade", ((JsonString)target["$case"]!).Value);
 
         JsonObject appended = new();
         appended.Members.Add(new JsonMember("Kind", new JsonInteger(11)));
-        CaseCodec.ToDocument(classValue, mapping: classValue.Mapping!, target: appended, site: site);
+        CaseCodec.ToDocument(classValue, mapping: classValue.Mapping!, target: appended, residue: new Residue(), site: site);
         Assert.Equal(["$case"], appended.Members.Select(member => member.Name));
     }
 

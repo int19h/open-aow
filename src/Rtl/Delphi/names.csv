@@ -76,6 +76,7 @@ type,DictionaryRecordCatalog,Aow.Formats.Tree.DictionaryRecordCatalog
 type,DiplomaticMessageText,Aow.Game.Session.DiplomaticMessageText
 type,DiplomaticProposal,Aow.Game.Session.DiplomaticProposal
 type,DiplomaticProposalCases,Aow.Game.Saves.DiplomaticProposalCases
+type,DiplomaticRelationHistory,Aow.Game.Session.DiplomaticRelationHistory
 type,DirectedInputs,Aow.Headless.DirectedInputs
 type,DisplayDialogs,Aow.Platform.SdlHost.DisplayDialogs
 type,DisplayViewport,Aow.Game.Host.DisplayViewport

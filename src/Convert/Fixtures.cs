@@ -130,17 +130,17 @@ public static partial class Fixtures
     /// <summary>The first list of a document whose items name their ability.</summary>
     private static JsonArray AbilityList(JsonObject document) => Objects(document).Select(static item => item["AbilityData"]).OfType<JsonArray>().First();
 
-    /// <summary>The first ability list of a document, which holds one item, with a copy of it for the next ability but one.</summary>
+    /// <summary>The first ability list of a document, which holds one item, with a copy of it for another ability.</summary>
     private static JsonArray TwoAbilities(JsonObject document)
     {
         JsonArray list = AbilityList(document);
         JsonObject second = Object(JsonReader.Parse(JsonWriter.ToMinimalText(list.Items[0])));
-        Set(second, "Ability", new JsonInteger(AbilityNumber(second) + 2));
+        Set(second, "Ability", new JsonString(AbilityName(second) == "Flying" ? "Walking" : "Flying"));
         list.Items.Add(second);
         return list;
     }
 
-    private static long AbilityNumber(JsonValue item) => ((JsonInteger)Object(item)["Ability"]!).Value;
+    private static string AbilityName(JsonValue item) => ((JsonString)Object(item)["Ability"]!).Value;
 
     private static IEnumerable<JsonObject> Objects(JsonValue value) => value switch
     {
