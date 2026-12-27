@@ -65,6 +65,34 @@ public sealed class NamedImageLibraryTests
         Assert.Null(library.Open(resource));
     }
 
+    // Many items name the same library file, and the log has one line for the file and not one for each item.
+    [Fact]
+    public void ManyResourcesThatNameAMissingFileLogItOnce()
+    {
+        using ImageLibraryManager images = new(owner: null);
+        using IDisposable packScope = EngineFixture.UsePack(EngineFixture.CreateGamePack(images));
+        ItemGraphics resource = new(null) { Holder = EngineFixture.Engine };
+        WarningLogger logs = new();
+        using IDisposable isolated = logs.Isolate();
+        GameReadFailures.Clear();
+        try
+        {
+            foreach (string fileName in (string[])[FileName, "items\\named.ilb", "ITEMS\\OTHER.ILB", FileName])
+            {
+                NamedImageLibrary library = new() { FileName = fileName };
+                Assert.Null(library.Open(resource));
+            }
+
+            Assert.Equal(2, logs.Texts.Count);
+            Assert.Contains("NAMED.ILB", logs.Texts[0], comparisonType: StringComparison.Ordinal);
+            Assert.Contains("OTHER.ILB", logs.Texts[1], comparisonType: StringComparison.Ordinal);
+        }
+        finally
+        {
+            GameReadFailures.Clear();
+        }
+    }
+
     // The sequences of a unit open their libraries at the first read.
     [Fact]
     public void AUnitOpensTheLibraryOfItsSequencesAtTheFirstRead()

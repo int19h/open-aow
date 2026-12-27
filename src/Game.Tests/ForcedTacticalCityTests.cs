@@ -392,7 +392,7 @@ public sealed class ForcedTacticalCityTests
         Assert.Equal(WallType.Wood, battle.PartyWall);
     }
 
-    // Under the gate's emulation switch the original refuses the battle with CannotBreachWall, with no battle map built.
+    // Under the gate's emulation switch the original refuses the battle with CannotBreachWall.
     [Fact]
     public void UnderEmulationARangedOnlyAttackOnAWalledCityCannotBreachTheWall()
     {

@@ -29,7 +29,7 @@ internal sealed class NamedImageLibrary
 
     /// <summary>
     /// The library, from the manager of the engine that <paramref name="resource"/> belongs to. Null when the
-    /// resource names none or the file is missing. A missing file is logged once.
+    /// resource names none or the file is missing. A missing game file is logged once, also when many resources name it.
     /// </summary>
     public CustomImageLibrary? Open(EngineObject resource)
     {

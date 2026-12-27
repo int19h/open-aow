@@ -1274,7 +1274,7 @@ A combat action that throws in its run after the battle log took it stays in the
 
 Three more counts of the original are gone:
 
-- `RaceResource`, `FaceResource`, `ItemGraphics` and `UnitGraphicsResource` count the sprites and windows that show their pictures. The original drops the pixels of a library with its last user. The port opens a library when its first picture is read (`NamedImageLibrary`) and keeps it until the engine ends. All pictures of the four classes take about 21 MB. A picture is good for as long as the engine runs, so `RaceResource.GetFace` hands out no picture of a closed library.
+- `RaceResource`, `FaceResource`, `ItemGraphics` and `UnitGraphicsResource` count the sprites and windows that show their pictures. The original drops the pixels of a library with its last user. The port opens a library when its first picture is read (`NamedImageLibrary`) and keeps it until the engine ends. All pictures of the four classes take about 21 MB. A picture is good for as long as the engine runs, so `RaceResource.GetFace` hands out no picture of a closed library. A race that is not enabled shows its pictures too, such as the picture of its city, its flag and its battle sign. In the original only an enabled race keeps its library linked.
 - `SampleData` counts the samples that play a file. In the port the samples that play the same file at the same time share its data, and the data goes with the last of them. The mixer holds the data of each voice, so no sound loses its data while it plays.
 - `PlayerCommunicationControl` counts the code that uses it. In the port the `PlayerCommunicator` of the map holds the control, and the next control takes its place. The control owns no connection, so nothing ends with it.
 
