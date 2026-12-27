@@ -104,7 +104,7 @@ public sealed class StructureViewTests(ITestOutputHelper output)
         {
             case City city: city.Mode |= City.Modes.Razed; break;
             case Farm farm: farm.Mode |= Farm.Modes.Razed; break;
-            case Mine mine: mine.State |= 1; break;
+            case Mine mine: mine.State |= (int)Mine.Mode.Razed; break;
             case PowerNode node: node.State |= PowerNode.States.Razed; break;
             case ProductionPlace place: place.RazedState = 1; break;
             case Teleport teleport: teleport.State |= Teleport.States.Razed; break;
