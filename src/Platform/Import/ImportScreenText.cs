@@ -1,3 +1,4 @@
+using Aow.Game.Saves;
 using Aow.Rtl;
 using Aow.Rtl.Host;
 
@@ -43,86 +44,62 @@ public static class ImportScreenText
 
     public static string FailedStartMessage() => "The Age of Wonders game files cannot be read.\n\n" + FailedStartEnding;
 
-    /// <summary>
-    /// The message of a start that failed before the first frame. A named game file, or a file the
-    /// recorder holds, blames the game files. Every other failure names the error and still says
-    /// the files can be added again.
-    /// </summary>
-    public static string FailedStartMessage(Exception error, string playerFolder)
-        => GameReadFailures.StartAny || GameDataImporter.NamesGameFile(error, playerFolder: playerFolder)
-            ? FailedStartMessage()
-            : "The game did not start.\n\n" + error.Message + "\n\nThe game files can be added again at the next start if they are the cause.";
+    /// <summary>A start that failed before any file was recorded. The phone still offers the files again.</summary>
+    public static string FailedStartMessage(Exception error)
+        => DidNotStart(error) + "\n\nThe game files can be added again at the next start if they are the cause.";
 
     /// <summary>The desktop sentence after the engine is up and a game file from this start did not read.</summary>
     public static string DamagedFiles()
         => "The game files are damaged or incomplete: " + GameReadFailures.StartText + ".";
 
-    /// <summary>The desktop message, or null when every game file of this start read.</summary>
+    /// <summary>The desktop message when this start recorded a file, or null when it recorded none.</summary>
     public static string? DesktopDamagedFiles()
-        => GameReadFailures.StartAny ? DamagedFiles() : null;
-
-    /// <summary>
-    /// The text of the desktop outer catch, or null when this run is not playing or the start
-    /// recorded no game file. A test calls this and does not open a window.
-    /// </summary>
-    public static string? DesktopOuterMessage(bool playing)
-        => playing ? DesktopDamagedFiles() : null;
-
-    /// <summary>
-    /// One late game file, after the host has asked. Pictures and texts name the kind of file.
-    /// On a phone the same message says the next start offers the files again.
-    /// </summary>
-    public static string LateFile(string fileName, bool offerAgain)
     {
-        string bare = Bare(fileName);
-        string message = Missing(bare) is { Length: > 0 } missing
-            ? $"The game file {bare} is damaged. Its {missing} are missing."
-            : $"The game file {bare} is damaged.";
+        if (!GameReadFailures.StartAny)
+        {
+            return null;
+        }
+
+        string files = GameReadFailures.StartHasGameFile ? DamagedFiles() : "";
+        string player = LateFiles(GameReadFailures.NotedNames(playerFolder: true, startOnly: true), offerAgain: false);
+        return files.Length == 0 ? player : player.Length == 0 ? files : files + "\n\n" + player;
+    }
+
+    public static string? DesktopOuterMessage(bool playing, Exception error)
+        => !playing ? null : GameReadFailures.StartAny ? DesktopDamagedFiles() : DidNotStart(error);
+
+    public static string LateFiles(IReadOnlyList<string> fileNames, bool offerAgain)
+    {
+        if (fileNames.Count == 0)
+        {
+            return "";
+        }
+
+        string kind = Kind(fileNames[0]);
+        for (int i = 1; i < fileNames.Count && kind.Length > 0; i++)
+        {
+            if (Kind(fileNames[i]) != kind)
+            {
+                kind = "";
+            }
+        }
+
+        string names = fileNames.Count == 1 ? Bare(fileNames[0]) : Listed(fileNames);
+        string message = Sentence(names, kind: kind, one: fileNames.Count == 1);
         return offerAgain ? message + "\n\nThe next start offers to add the game files again." : message;
     }
 
-    /// <summary>
-    /// The files that waited for one frame. One file keeps its own sentence. A group of picture
-    /// files lists each name and says that their pictures are missing. Any other group says only
-    /// that the files are damaged. On a phone the same message says the next start offers the files again.
-    /// </summary>
-    public static string LateFiles(IReadOnlyList<string> fileNames, bool offerAgain)
-    {
-        if (fileNames.Count <= 1)
-        {
-            return fileNames.Count == 0 ? "" : LateFile(fileNames[0], offerAgain: offerAgain);
-        }
-
-        string listed = Listed(fileNames);
-        string group = AllPictures(fileNames)
-            ? $"The game files {listed} are damaged. Their pictures are missing."
-            : $"The game files {listed} are damaged.";
-        return offerAgain ? group + "\n\nThe next start offers to add the game files again." : group;
-    }
-
-    /// <summary>
-    /// After the host ask, the game files that wait for a frame are one message. A phone writes
-    /// the reimport mark once for that message. A player file is not a game file and writes no mark.
-    /// </summary>
     public static void WatchLateFiles(string gameFolder, bool offerAgain)
     {
         GameReadFailures.HandOver(names =>
         {
-            List<string> game = [];
-            foreach (string name in names)
-            {
-                if (!GameReadFailures.IsPlayerFile(name))
-                {
-                    game.Add(name);
-                }
-            }
-
-            if (game.Count == 0)
+            if (names.Count == 0)
             {
                 return;
             }
 
-            if (offerAgain)
+            bool gameFile = names.Any(static name => !GameReadFailures.IsPlayerFolder(name));
+            if (offerAgain && gameFile)
             {
                 try
                 {
@@ -134,19 +111,20 @@ public static class ImportScreenText
                 }
             }
 
-            LegacyApplication.ShowMessage(LateFiles(game, offerAgain: offerAgain));
+            LegacyApplication.ShowMessage(LateFiles(names, offerAgain: offerAgain && gameFile));
         });
     }
 
-    /// <summary>
-    /// The phone stop after the engine is up and a game file did not read. The mark asks again on
-    /// the next start. A null result means the start continues into the frame loop.
-    /// </summary>
     public static string? DamagedStart(string gameFolder)
     {
         if (!GameReadFailures.StartAny)
         {
             return null;
+        }
+
+        if (!GameReadFailures.StartHasGameFile)
+        {
+            return LateFiles(GameReadFailures.NotedNames(playerFolder: true, startOnly: true), offerAgain: false);
         }
 
         try
@@ -163,9 +141,32 @@ public static class ImportScreenText
 
     public static string Failure(Exception error) => error is GameImportException ? error.Message : $"The import failed.\n\n{error.Message}";
 
-    private static string Missing(string bare)
-        => bare.EndsWith(".mld", comparisonType: StringComparison.OrdinalIgnoreCase) ? "texts"
-        : bare.EndsWith(".ilb", comparisonType: StringComparison.OrdinalIgnoreCase) ? "pictures" : "";
+    private static string DidNotStart(Exception error)
+    {
+        string detail = error is GameFileErrorException fileError ? FileDetail(fileError) : error.Message;
+        return "The game did not start.\n\n" + detail;
+    }
+
+    private static string FileDetail(GameFileErrorException error)
+    {
+        string sentence = error.Record.Report.Error?.PlayerSentence() ?? "The file was not read.";
+        string bare = Bare(error.Record.Path);
+        return sentence.Contains(bare, comparisonType: StringComparison.OrdinalIgnoreCase) ? sentence : sentence + " " + bare;
+    }
+
+    private static string Kind(string fileName)
+        => GameReadFailures.IsPlayerFolder(fileName) ? "player"
+        : Bare(fileName).EndsWith(".ilb", comparisonType: StringComparison.OrdinalIgnoreCase) ? "pictures"
+        : Bare(fileName).EndsWith(".mld", comparisonType: StringComparison.OrdinalIgnoreCase) ? "texts" : "";
+
+    private static string Sentence(string names, string kind, bool one)
+        => kind switch
+        {
+            "pictures" => one ? $"The game file {names} is damaged. Its pictures are missing." : $"The game files {names} are damaged. Their pictures are missing.",
+            "texts" => one ? $"The game file {names} is damaged. Its texts are missing." : $"The game files {names} are damaged. Their texts are missing.",
+            "player" => one ? $"The file {names} in the player folder is damaged." : $"The files {names} in the player folder are damaged.",
+            _ => one ? $"The game file {names} is damaged." : $"The game files {names} are damaged.",
+        };
 
     private static string Bare(string fileName)
     {
@@ -173,19 +174,6 @@ public static class ImportScreenText
         int slashOther = fileName.LastIndexOf('/');
         int cut = Math.Max(slash, slashOther);
         return cut < 0 ? fileName : fileName[(cut + 1)..];
-    }
-
-    private static bool AllPictures(IReadOnlyList<string> fileNames)
-    {
-        foreach (string name in fileNames)
-        {
-            if (!Bare(name).EndsWith(".ilb", comparisonType: StringComparison.OrdinalIgnoreCase))
-            {
-                return false;
-            }
-        }
-
-        return true;
     }
 
     private static string Listed(IReadOnlyList<string> fileNames)

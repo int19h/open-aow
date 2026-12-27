@@ -95,13 +95,7 @@ public sealed record FormatDiagnostic(string Code, string Message)
     /// </summary>
     public static string WithoutPath(Exception error, string fileName)
     {
-        string text = error.Message;
-        string quoted = Regex.Replace(text, pattern: "( :)? '.*'", replacement: "");
-        if (!string.Equals(quoted, text, comparisonType: StringComparison.Ordinal))
-        {
-            text = quoted;
-        }
-
+        string text = Regex.Replace(error.Message, pattern: "( :)? '.*'", replacement: "");
         text = StripKnown(text, fileName: fileName);
         text = text.Replace("''", newValue: "", comparisonType: StringComparison.Ordinal);
         text = text.Replace("\"\"", newValue: "", comparisonType: StringComparison.Ordinal);

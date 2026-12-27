@@ -508,7 +508,7 @@ public sealed class GameContentStartTests
             CustomImageLibrary? library = engine.GamePack.ImageLibraryManager.LinkToImageLibrary(ImageLibraryManagerCategories.Disk, fileName: "TargHex.ILB");
             Assert.NotNull(library);
             Assert.Empty(shown);
-            _ = GameReadFailures.ShowPending();
+            GameReadFailures.ShowPending();
             string message = Assert.Single(shown);
             Assert.Contains("TARGHEX.ILB", message, comparisonType: StringComparison.OrdinalIgnoreCase);
             Assert.Contains("is damaged", message, comparisonType: StringComparison.Ordinal);
@@ -516,7 +516,7 @@ public sealed class GameContentStartTests
             Assert.Contains("The next start offers to add the game files again.", message, comparisonType: StringComparison.Ordinal);
             Assert.True(File.Exists(copy.Folder + ".reimport"));
             _ = engine.GamePack.ImageLibraryManager.LinkToImageLibrary(ImageLibraryManagerCategories.Disk, fileName: "TargHex.ILB");
-            _ = GameReadFailures.ShowPending();
+            GameReadFailures.ShowPending();
             _ = Assert.Single(shown);
 
             // A missing save still opens a load window, so the library noted before this open is not this load.

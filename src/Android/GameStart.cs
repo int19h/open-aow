@@ -102,7 +102,7 @@ internal static class GameStart
 
             if (GameDataImporter.Next(game, playerFolder: user, failure: error) == MobileStart.ImportDamaged)
             {
-                ShowError(ImportScreenText.FailedStartMessage(error, playerFolder: user));
+                ShowError(ImportScreenText.FailedStartMessage(error));
                 return true;
             }
 

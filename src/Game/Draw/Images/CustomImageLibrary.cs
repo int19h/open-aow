@@ -103,6 +103,7 @@ public partial class CustomImageLibrary : Component
                 }
                 catch (Exception error)
                 {
+                    ReadFailed = true;
                     string fullName = GetFullFileName();
                     if (GameReadFailures.IsPlayerFile(fullName))
                     {
@@ -369,6 +370,7 @@ public partial class CustomImageLibrary : Component
     // ImageLib.pas:10079
     public virtual void LoadFromFile(string fileName)
     {
+        ReadFailed = false;
         Stream stream = new FastLoadFileStream(fileName);
         try
         {
@@ -933,6 +935,8 @@ public partial class CustomImageLibrary : Component
     public bool Reloading { get; private set; }
     public bool LoadOnDemand { get => _loadOnDemand; set => SetLoadOnDemand(value); }
     public string FileName { get => _fileName; set => SetFileName(value); }
+
+    internal bool ReadFailed { get; set; }
 
     internal static int UpdateImage(CustomImageLibrary imageLibrary, LibraryImage image)
     {

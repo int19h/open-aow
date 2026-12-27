@@ -458,7 +458,7 @@ public sealed class MainForm : IGameHost, IDisplayEvents, IDisposable
     /// <summary>Named files come first. A draw message that is still waiting follows them.</summary>
     internal static void ShowPendingMessages()
     {
-        _ = GameReadFailures.ShowPending();
+        GameReadFailures.ShowPending();
         DrawFault.ShowPending();
     }
 

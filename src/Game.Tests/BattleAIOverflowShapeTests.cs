@@ -395,6 +395,53 @@ public sealed class BattleAIOverflowShapeTests
         }
     }
 
+    // A round attack whose pictures are all missing stops at picture 0 and reports the missing picture.
+    // The call is one Show of that frame.
+    [Fact]
+    public void ARoundAttackOnAnEmptyLibraryStops()
+    {
+        GameEngine engine = EngineFixture.Engine;
+        using ImageSequenceList attacks = new(null, imageLibrary: null);
+        ImageSequence attack = new(attacks) { SequenceMode = SequenceMode.FrameTable, SequenceSpeed = 0 };
+        attack.FrameTable.SetCount(1);
+        attack.FrameTable.List[0] = 4;
+        attacks.SetImageSequence(15, sequence: attack);
+        GamePack pack = engine.GamePack;
+        FieldInfo sequences = MemberNames.Field(typeof(GamePack), name: "ImageSequences") ?? throw new MissingFieldException("ImageSequences");
+        ImageSequenceList original = (ImageSequenceList)sequences.GetValue(pack)!;
+        sequences.SetValue(obj: pack, value: attacks);
+        UnitGraphicsResource resource = new(null) { Holder = engine };
+        CustomImageLibrary body = new(null);
+        ImageSequence bodySequence = new(resource.Sequences);
+        SetMember(bodySequence, name: "ImageLibrary", value: body);
+        resource.Sequences.SetImageSequence(11, sequence: bodySequence);
+        MapField field = new(null) { Holder = engine };
+        TacticalBattleUnit unit = new(null) { Holder = engine };
+        TacticalBattleUnitHexSprite sprite = new(field) { Holder = engine, Unit = unit, UnitGraphicsResource = resource, Direction = 0 };
+        try
+        {
+            sprite.SetAction(TacticalBattleUnitHexSprite.SpriteAction.RoundAttack);
+            DrawFault.Reporting = false;
+            SetMember(sprite, name: "ActionFrame", value: 0);
+            System.Diagnostics.Stopwatch watch = System.Diagnostics.Stopwatch.StartNew();
+            MissingPictureException miss = Assert.Throws<MissingPictureException>(() => sprite.Show(0, pixelYSurface: 0, lockedSurface: default));
+            watch.Stop();
+            Assert.Contains("no image at index", miss.Message, comparisonType: StringComparison.Ordinal);
+            Assert.True(watch.ElapsedMilliseconds < 1_000, userMessage: watch.Elapsed.ToString());
+        }
+        finally
+        {
+            sequences.SetValue(obj: pack, value: original);
+            SetMember(sprite, name: "Abilities", value: new List<CombatAbilityRef>());
+            sprite.SetOwner(null);
+            sprite.Dispose();
+            unit.Dispose();
+            resource.Dispose();
+            body.Dispose();
+            field.Dispose();
+        }
+    }
+
     // A seed at the maximum overflows the add of InitialRandomSeed. Y is 1 and X and L are 0, inside the loader range.
     // The add raises before RandSeed is stored, so the seed stays as it was.
     [Fact]

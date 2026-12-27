@@ -49,11 +49,18 @@ public sealed class MldDictionary
     public bool IsOpen { get; private set; }
     public int Language { get; private set; } = 1;
 
+    private static bool IsResStr(string path) => path.EndsWith("ResStr.mld", comparisonType: StringComparison.OrdinalIgnoreCase);
+
     public void Open(string path)
     {
         Close();
         if (!RtlHost.Files.FileExists(path))
         {
+            if (IsResStr(path))
+            {
+                GameReadFailures.NoteGameFile(path, reason: "The file is missing.");
+            }
+
             return;
         }
 

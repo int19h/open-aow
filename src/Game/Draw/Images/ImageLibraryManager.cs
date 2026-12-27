@@ -98,8 +98,7 @@ public sealed class ImageLibraryManager : Component
     }
 
     // ImageLib.pas:8331
-    // { A missing owned library is created empty and added. The exception for a missing library is
-    //   raised and swallowed at once (it only shows in the debugger), as in the original. }
+    // A missing owned library is created empty and added. A missing disk library is logged and noted, and the link returns null.
     public CustomImageLibrary? LinkToImageLibrary(ImageLibraryManagerCategories category, string fileName)
     {
         CustomImageLibrary? result = null;
@@ -128,6 +127,9 @@ public sealed class ImageLibraryManager : Component
             {
                 HostLog.FallbackAtCallSite(Logger, error: error);
             }
+
+            GameReadFailures.NoteGameFile(SearchPath + UpperCase(fileName), reason: "The file is missing.");
+            return null;
         }
 
         return result;

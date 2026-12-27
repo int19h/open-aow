@@ -6,6 +6,7 @@ using Aow.Game.Draw.Images;
 using Aow.Game.Saves;
 using Aow.Platform;
 using Aow.Platform.Import;
+using Aow.Rtl.Localize;
 
 namespace Aow.Game.Tests;
 
@@ -136,7 +137,7 @@ public sealed class MobileImportTests : IDisposable
         Assert.True(GameDataImporter.IsGameDataFailure(disk, playerFolder: player));
         Assert.True(GameDataImporter.IsGameDataFailure(new InvalidDataException("Invalid MLD header"), playerFolder: player));
         Assert.False(GameDataImporter.IsGameDataFailure(new OutOfMemoryException(), playerFolder: player));
-        string text = ImportScreenText.FailedStartMessage(disk, playerFolder: player);
+        string text = ImportScreenText.FailedStartMessage(disk);
         Assert.Contains("The game did not start.", text, comparisonType: StringComparison.Ordinal);
         Assert.Contains("The disk is full.", text, comparisonType: StringComparison.Ordinal);
         Assert.Contains("The game files can be added again at the next start if they are the cause.", text, comparisonType: StringComparison.Ordinal);
@@ -148,14 +149,16 @@ public sealed class MobileImportTests : IDisposable
     [Fact]
     public void ANamedGameFileAndARecordedFileBlameTheGameFiles()
     {
-        string player = Path.Combine(_root, "user");
         string release = Path.Combine(Game, "Release", "Release.hss");
         GameReadFailures.Clear();
         try
         {
-            Assert.Equal(ImportScreenText.FailedStartMessage(), ImportScreenText.FailedStartMessage(FileError(release, layer: "root"), playerFolder: player));
+            string named = ImportScreenText.FailedStartMessage(FileError(release, layer: "root"));
+            Assert.Equal("The game did not start.\n\nrefused Release.hss\n\nThe game files can be added again at the next start if they are the cause.", named);
+            Assert.DoesNotContain(Game, named, comparisonType: StringComparison.OrdinalIgnoreCase);
             GameReadFailures.Note(@"Release\Ability.pfs", reason: "cut");
-            Assert.Equal(ImportScreenText.FailedStartMessage(), ImportScreenText.FailedStartMessage(new IOException("The disk is full."), playerFolder: player));
+            Assert.Contains("The disk is full.", ImportScreenText.FailedStartMessage(new IOException("The disk is full.")), comparisonType: StringComparison.Ordinal);
+            Assert.DoesNotContain("cannot be read", ImportScreenText.FailedStartMessage(new IOException("The disk is full.")), comparisonType: StringComparison.Ordinal);
             Assert.Contains("Ability.pfs", ImportScreenText.DamagedFiles(), comparisonType: StringComparison.OrdinalIgnoreCase);
             string? desktop = ImportScreenText.DesktopDamagedFiles();
             Assert.NotNull(desktop);
@@ -202,16 +205,17 @@ public sealed class MobileImportTests : IDisposable
             GameReadFailures.Note(@"Images\a.ilb", reason: "cut");
             Assert.Contains("A.ILB", GameReadFailures.LoadBlameText, comparisonType: StringComparison.OrdinalIgnoreCase);
             GameReadFailures.HandOver(shown.AddRange);
-            Assert.False(GameReadFailures.ShowPending());
+            GameReadFailures.ShowPending();
+            Assert.Empty(shown);
             GameReadFailures.BeginLoad();
             GameReadFailures.Note(@"Images\B.ILB", reason: "cut");
-            Assert.True(GameReadFailures.ShowPending());
+            GameReadFailures.ShowPending();
             Assert.Equal(@"Images\B.ILB", Assert.Single(shown));
             GameReadFailures.BeginLoad();
             GameReadFailures.Note(@"Images\B.ILB", reason: "cut");
             Assert.Contains("B.ILB", GameReadFailures.LoadBlameText, comparisonType: StringComparison.OrdinalIgnoreCase);
             Assert.DoesNotContain("A.ILB", GameReadFailures.LoadBlameText, comparisonType: StringComparison.OrdinalIgnoreCase);
-            Assert.False(GameReadFailures.ShowPending());
+            GameReadFailures.ShowPending();
             _ = Assert.Single(shown);
         }
         finally
@@ -264,11 +268,10 @@ public sealed class MobileImportTests : IDisposable
         try
         {
             string held = Path.Combine(_root, "Images", "TargHex.ILB");
-            library.FileName = Path.Combine("Images", "TargHex.ILB");
-            Assert.True(library.FileName.Contains("TargHex.ILB", comparisonType: StringComparison.OrdinalIgnoreCase));
+            library.FileName = "";
+            library.ReadFailed = true;
             GameReadFailures.HandOver(names => shown.Add(ImportScreenText.LateFiles(names, offerAgain: false)));
             GameReadFailures.Note(held, reason: "cut");
-            Assert.True(GameReadFailures.Holds(library.FileName));
             RecordMiss(library, itemKind: "Target");
             RecordPlainDraw();
             MainForm.ShowPendingMessages();
@@ -288,7 +291,8 @@ public sealed class MobileImportTests : IDisposable
             MainForm.ShowPendingMessages();
             Assert.Empty(shown);
             MissingPictureException miss = Assert.IsType<MissingPictureException>(Assert.Single(logs.Errors, error => error is MissingPictureException));
-            Assert.Contains("TargHex.ILB", miss.Message, comparisonType: StringComparison.OrdinalIgnoreCase);
+            Assert.True(miss.Noted);
+            Assert.DoesNotContain("TargHex", miss.Message, comparisonType: StringComparison.OrdinalIgnoreCase);
             Assert.Contains("no image at index", miss.Message, comparisonType: StringComparison.Ordinal);
         }
         finally
@@ -311,7 +315,7 @@ public sealed class MobileImportTests : IDisposable
         try
         {
             Assert.Equal(
-                ImportScreenText.LateFile(@"Images\TargHex.ILB", offerAgain: false),
+                "The game file TargHex.ILB is damaged. Its pictures are missing.",
                 ImportScreenText.LateFiles([@"Images\TargHex.ILB"], offerAgain: false));
             Assert.Equal(
                 "The game files ELVWR.ILB, NYMPH.ILB and ELVHE.ILB are damaged. Their pictures are missing.",
@@ -322,7 +326,7 @@ public sealed class MobileImportTests : IDisposable
                 "The game files ELVWR.ILB and ResStr.mld are damaged.",
                 ImportScreenText.LateFiles([@"Images\UNITS\Elv\ELVWR.ILB", @"Dict\ResStr.mld"], offerAgain: false));
             Assert.Equal(
-                "The game files ResStr.mld and Brief.mld are damaged.",
+                "The game files ResStr.mld and Brief.mld are damaged. Their texts are missing.",
                 ImportScreenText.LateFiles([@"Dict\ResStr.mld", @"Dict\Brief.mld"], offerAgain: false));
 
             LegacyApplication.MessageHandler = shown.Add;
@@ -330,18 +334,19 @@ public sealed class MobileImportTests : IDisposable
             GameReadFailures.Note(@"Images\UNITS\Elv\ELVWR.ILB", reason: "cut");
             GameReadFailures.Note(@"Images\UNITS\Elv\NYMPH.ILB", reason: "cut");
             GameReadFailures.Note(@"Images\UNITS\Elv\ELVHE.ILB", reason: "cut");
-            Assert.True(GameReadFailures.ShowPending());
+            GameReadFailures.ShowPending();
             string message = Assert.Single(shown);
             Assert.Equal(
                 "The game files ELVWR.ILB, NYMPH.ILB and ELVHE.ILB are damaged. Their pictures are missing.\n\nThe next start offers to add the game files again.",
                 message);
             Assert.True(File.Exists(Path.TrimEndingDirectorySeparator(Path.GetFullPath(folder)) + ".reimport"));
-            Assert.False(GameReadFailures.ShowPending());
+            GameReadFailures.ShowPending();
+            _ = Assert.Single(shown);
 
             shown.Clear();
             GameReadFailures.Note(@"Dict\ResStr.mld", reason: "cut");
             GameReadFailures.Note(@"Images\UNITS\Elv\ELVSW.ILB", reason: "cut");
-            Assert.True(GameReadFailures.ShowPending());
+            GameReadFailures.ShowPending();
             Assert.Equal(
                 "The game files ResStr.mld and ELVSW.ILB are damaged.\n\nThe next start offers to add the game files again.",
                 Assert.Single(shown));
@@ -349,11 +354,11 @@ public sealed class MobileImportTests : IDisposable
             Assert.DoesNotContain("texts", shown[0], comparisonType: StringComparison.Ordinal);
 
             shown.Clear();
-            GameReadFailures.Note(@"User\face.oail", reason: "cut");
+            GameReadFailures.NoteGameFile(@"User\face.oail", reason: "cut");
             GameReadFailures.Note(@"Images\GENERAL.ILB", reason: "cut");
-            Assert.True(GameReadFailures.ShowPending());
+            GameReadFailures.ShowPending();
             Assert.Equal(
-                ImportScreenText.LateFile(@"Images\GENERAL.ILB", offerAgain: true),
+                "The game file GENERAL.ILB is damaged. Its pictures are missing.\n\nThe next start offers to add the game files again.",
                 Assert.Single(shown));
             Assert.DoesNotContain("face.oail", shown[0], comparisonType: StringComparison.OrdinalIgnoreCase);
         }
@@ -385,18 +390,19 @@ public sealed class MobileImportTests : IDisposable
         try
         {
             _ = Assert.ThrowsAny<Exception>(() => combat.LoadFromFile(full));
+            combat.ReadFailed = true;
             Assert.False(string.IsNullOrEmpty(combat.FileName));
             Assert.EndsWith("COMBAT.ILB", combat.FileName, comparisonType: StringComparison.OrdinalIgnoreCase);
             GameReadFailures.Note(full, reason: "cut");
-            Assert.True(GameReadFailures.Holds(combat.FileName), userMessage: combat.FileName);
             RecordMiss(combat, itemKind: "TacticalBattleUnitHexSprite");
             DrawFault.ShowPending();
             Assert.Empty(shown);
-            Assert.Contains(logs.Errors, error => error is MissingPictureException miss
-                && miss.Message.Contains("COMBAT.ILB", comparisonType: StringComparison.OrdinalIgnoreCase));
+            MissingPictureException combatMiss = Assert.IsType<MissingPictureException>(Assert.Single(logs.Errors, error => error is MissingPictureException));
+            Assert.True(combatMiss.Noted);
+            Assert.Contains("COMBAT.ILB", combatMiss.Message, comparisonType: StringComparison.OrdinalIgnoreCase);
 
             general.FileName = Path.Combine("Images", "GENERAL.ILB");
-            Assert.False(GameReadFailures.Holds(general.FileName));
+            Assert.False(general.ReadFailed);
             RecordMiss(general, itemKind: "General");
             DrawFault.ShowPending();
             string message = Assert.Single(shown);
@@ -444,20 +450,146 @@ public sealed class MobileImportTests : IDisposable
         GameReadFailures.Clear();
         try
         {
-            Assert.Null(ImportScreenText.DesktopOuterMessage(playing: false));
+            IOException disk = new("The disk is full.");
+            Assert.Null(ImportScreenText.DesktopOuterMessage(playing: false, error: disk));
             GameReadFailures.Note(@"Dict\ResStr.mld", reason: "cut");
-            Assert.Null(ImportScreenText.DesktopOuterMessage(playing: false));
-            string text = ImportScreenText.DesktopOuterMessage(playing: true) ?? throw new InvalidOperationException("The start has no text.");
+            Assert.Null(ImportScreenText.DesktopOuterMessage(playing: false, error: disk));
+            string text = ImportScreenText.DesktopOuterMessage(playing: true, error: disk) ?? throw new InvalidOperationException("The start has no text.");
             Assert.Contains("ResStr.mld", text, comparisonType: StringComparison.OrdinalIgnoreCase);
             Assert.Contains("damaged or incomplete", text, comparisonType: StringComparison.Ordinal);
+            Assert.DoesNotContain("The disk is full.", text, comparisonType: StringComparison.Ordinal);
             GameReadFailures.Clear();
             GameReadFailures.HandOver(_ => { });
             GameReadFailures.Note(@"Images\TargHex.ILB", reason: "cut");
-            Assert.Null(ImportScreenText.DesktopOuterMessage(playing: true));
+            string late = ImportScreenText.DesktopOuterMessage(playing: true, error: disk) ?? throw new InvalidOperationException("The start has no text.");
+            Assert.Contains("The game did not start.", late, comparisonType: StringComparison.Ordinal);
+            Assert.Contains("The disk is full.", late, comparisonType: StringComparison.Ordinal);
+            Assert.DoesNotContain("TargHex", late, comparisonType: StringComparison.OrdinalIgnoreCase);
         }
         finally
         {
             GameReadFailures.Clear();
+        }
+    }
+
+    [Fact]
+    public void AChecksumNamesTheFileAndAnyOtherErrorGivesItsMessage()
+    {
+        string release = Path.Combine(_root, path2: "sets", path3: "Release.hss");
+        GameFileErrorException checksum = new(new FileLogRecord(
+            release,
+            layer: "root",
+            report: new GameFileReport
+            {
+                Operation = "open",
+                Profile = GameProfile.WorldMap,
+                Error = new FormatDiagnostic(Codes.Checksum, Message: "The scenario set checksum does not match its contents.") { Value = "ab" },
+            }));
+        Assert.Null(ImportScreenText.DesktopOuterMessage(playing: false, error: checksum));
+        Assert.Equal(
+            "The game did not start.\n\nThe scenario set checksum does not match its contents. Value: ab. Release.hss",
+            ImportScreenText.DesktopOuterMessage(playing: true, error: checksum));
+        string phone = ImportScreenText.FailedStartMessage(checksum);
+        Assert.StartsWith("The game did not start.\n\nThe scenario set checksum does not match its contents. Value: ab. Release.hss", phone, comparisonType: StringComparison.Ordinal);
+        Assert.Contains("The game files can be added again at the next start if they are the cause.", phone, comparisonType: StringComparison.Ordinal);
+        Assert.DoesNotContain(Path.GetDirectoryName(release)!, phone, comparisonType: StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public void AMissingResStrIsNamedAndAnotherDictionaryIsNot()
+    {
+        string root = Path.Combine(_root, "dicts");
+        GameReadFailures.Clear();
+        GameReadFailures.UseGameFolder(root);
+        try
+        {
+            MldDictionary dictionary = new();
+            dictionary.Open(Path.Combine(root, "Dict", "RESSTR.MLD"));
+            Assert.Contains("RESSTR.MLD", GameReadFailures.StartText, comparisonType: StringComparison.OrdinalIgnoreCase);
+            dictionary.Open(Path.Combine(root, "Dict", "Brief.mld"));
+            Assert.DoesNotContain("Brief.mld", GameReadFailures.Text, comparisonType: StringComparison.OrdinalIgnoreCase);
+            string text = ImportScreenText.DesktopDamagedFiles() ?? throw new InvalidOperationException("The start has no text.");
+            Assert.Contains("RESSTR.MLD", text, comparisonType: StringComparison.OrdinalIgnoreCase);
+        }
+        finally
+        {
+            GameReadFailures.Clear();
+            GameReadFailures.UseGameFolder("");
+        }
+    }
+
+    [Fact]
+    public void AFileInThePlayerFolderIsNamedAndWritesNoMark()
+    {
+        string game = Path.Combine(_root, "install");
+        string player = Path.Combine(_root, "documents");
+        _ = Directory.CreateDirectory(Path.Combine(game, "Images"));
+        _ = Directory.CreateDirectory(Path.Combine(player, "Images"));
+        File.WriteAllBytes(Path.Combine(game, "Images", "General.ilb"), bytes: [1, 2, 3, 4]);
+        File.WriteAllBytes(Path.Combine(player, "Images", "General.ilb"), bytes: [3]);
+        IFileSystem saved = RtlHost.Files;
+        Action<string> savedMessage = LegacyApplication.MessageHandler;
+        List<string> shown = [];
+        GameReadFailures.Clear();
+        GameReadFailures.UseGameFolder(game);
+        try
+        {
+            RtlHost.Files = new LayeredFileSystem(game, userDirectory: player);
+            string library = Path.Combine(game, "Images", "General.ilb");
+            GameReadFailures.NoteGameFile(library, reason: "cut");
+            Assert.Equal("The file General.ilb in the player folder is damaged.", ImportScreenText.DamagedStart(game));
+            Assert.False(File.Exists(game + ".reimport"));
+            GameReadFailures.Clear();
+            LegacyApplication.MessageHandler = shown.Add;
+            ImportScreenText.WatchLateFiles(game, offerAgain: true);
+            GameReadFailures.NoteGameFile(library, reason: "cut");
+            GameReadFailures.ShowPending();
+            Assert.Equal("The file General.ilb in the player folder is damaged.", Assert.Single(shown));
+            Assert.False(File.Exists(Path.TrimEndingDirectorySeparator(Path.GetFullPath(game)) + ".reimport"));
+            GameReadFailures.Clear();
+            GameReadFailures.Note(@"Images\A.ILB", reason: "cut", playerFolder: true);
+            GameReadFailures.Note(@"Images\B.ILB", reason: "cut", playerFolder: true);
+            Assert.Equal(
+                "The files A.ILB and B.ILB in the player folder are damaged.",
+                ImportScreenText.LateFiles([@"Images\A.ILB", @"Images\B.ILB"], offerAgain: false));
+        }
+        finally
+        {
+            LegacyApplication.MessageHandler = savedMessage;
+            RtlHost.Files = saved;
+            GameReadFailures.Clear();
+            GameReadFailures.UseGameFolder("");
+        }
+    }
+
+    [Fact]
+    public void ANotedMissAndAPlainMissOfOneKindStayApart()
+    {
+        using IDisposable faults = DrawFault.IsolateForTests();
+        WarningLogger logs = new();
+        using IDisposable logScope = logs.Isolate();
+        DrawFault.Reporting = true;
+        List<string> shown = [];
+        DrawFault.ShowMessage = shown.Add;
+        CustomImageLibrary noted = new(owner: null) { ReadFailed = true, FileName = "" };
+        CustomImageLibrary plain = new(owner: null) { FileName = "GENERAL.ILB" };
+        try
+        {
+            RecordMiss(noted, itemKind: "Target");
+            RecordMiss(plain, itemKind: "Target");
+            DrawFault.ShowPending();
+            Assert.Contains("while drawing", Assert.Single(shown), comparisonType: StringComparison.Ordinal);
+            MissingPictureException[] misses = [.. logs.Errors.OfType<MissingPictureException>()];
+            Assert.Equal(2, misses.Length);
+            Assert.True(misses[0].Noted);
+            Assert.False(misses[1].Noted);
+        }
+        finally
+        {
+            noted.Dispose();
+            plain.Dispose();
+            DrawFault.ShowMessage = null;
+            DrawFault.Reporting = false;
         }
     }
 

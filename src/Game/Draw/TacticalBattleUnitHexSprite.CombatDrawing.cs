@@ -224,7 +224,7 @@ public partial class TacticalBattleUnitHexSprite
                                 if (sequence.Layer == 0)
                                 {
                                     int sum21 = TacticalArithmetic.Add(Direction, right: 11, procedure: "TTacticalCombatUnitHS.Show");
-                                    while (!UnitGraphicsResource.Sequences.ImageSequences[sum21].ImageLibrary.ImageExist(index))
+                                    while (index > 0 && !UnitGraphicsResource.Sequences.ImageSequences[sum21].ImageLibrary.ImageExist(index))
                                     {
                                         TacticalArithmetic.SubtractFrom(ref index, amount: 1, procedure: "TTacticalCombatUnitHS.Show");
                                     }

@@ -114,7 +114,7 @@ internal static unsafe class Program
 
             if (GameDataImporter.Next(gameRoot, playerFolder: playerDirectory, failure: error) == MobileStart.ImportDamaged)
             {
-                HostErrorBox.Show(ImportScreenText.FailedStartMessage(error, playerFolder: playerDirectory));
+                HostErrorBox.Show(ImportScreenText.FailedStartMessage(error));
                 return 1;
             }
 

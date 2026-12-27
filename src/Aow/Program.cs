@@ -138,7 +138,7 @@ internal static class Program
         catch (Exception error)
         {
             HostLog.HostError(loggerFactory.CreateLogger("OpenAoW"), error: error, location: "Program.Main");
-            if (ImportScreenText.DesktopOuterMessage(playing) is { } text)
+            if (ImportScreenText.DesktopOuterMessage(playing, error: error) is { } text)
             {
                 try
                 {

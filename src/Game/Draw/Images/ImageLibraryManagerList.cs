@@ -99,6 +99,7 @@ public sealed class ImageLibraryManagerList(ImageLibraryManager owner) : DelphiS
                 }
                 catch (Exception error)
                 {
+                    managerObject.ImageLibrary.ReadFailed = true;
                     string fullName = _owner.SearchPath + fileName;
                     if (GameReadFailures.IsPlayerFile(fullName))
                     {
