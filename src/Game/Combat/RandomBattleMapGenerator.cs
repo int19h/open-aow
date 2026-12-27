@@ -207,13 +207,13 @@ public sealed class RandomBattleMapGenerator : IDisposable
         }
 
         fileName += ".HSM";
-        FileLogRecord? previousFailure = FileBoundary.LastFailure;
         string fullName = FileBoundary.ReadName(Creator.GetEngine().StartupDirectory + fileName);
         if (combat is null)
         {
-            if (Creator.GetEngine().LoadHsmMap(fullName, edit: false, progress: null, profile: GameProfile.TacticalMap) is null)
+            (GameMap? map, FileLogRecord? record) = Creator.GetEngine().LoadHsmMap(fullName, edit: false, progress: null, profile: GameProfile.TacticalMap);
+            if (map is null)
             {
-                FileDialogWindow.PresentRecordedFailure(fullName, previousFailure: previousFailure);
+                FileDialogWindow.PresentRecordedFailure(fullName, recorded: record);
                 return null;
             }
         }

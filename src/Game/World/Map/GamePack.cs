@@ -448,7 +448,7 @@ public class GamePack : EngineNode, IChildList<GamePackChild>
         string setName = FileBoundary.ReadName($"{path}RELEASE.HSS");
         if (_loadedFromDocument)
         {
-            crCs.Add(FileBoundary.ImageCrc32(setName, profile: GameProfile.ScenarioSet));
+            crCs.Add(FileBoundary.ImageCrc32(setName, profile: GameProfile.ScenarioSet) is FileOutcome<int>.Worked { Value: var crc } ? crc : 0);
         }
         else
         {

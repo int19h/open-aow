@@ -290,11 +290,11 @@ internal sealed class PublishedMapSession : IDisposable
         NullSoundSystem.Install();
         CombatClasses.Register(Engine);
         Engine.Registry.SetAutoSave(false);
-        Engine.InitializeHexSpriteSet($"{Engine.StartupDirectory}RELEASE\\RELEASE.HSS", progress: null);
+        _ = Engine.InitializeHexSpriteSet($"{Engine.StartupDirectory}RELEASE\\RELEASE.HSS", progress: null);
         string staged = Stage(mapName);
         List<DroppedObject> dropped = [];
-        Engine.LoadHsm(staged, edit: false, progress: null, profile: GameProfile.WorldMap, dropped: dropped);
-        RequireLoaded(dropped, loadedPath: staged, firstLoad: true);
+        (GameMap? Map, FileLogRecord? Record) opened = Engine.LoadHsm(staged, edit: false, progress: null, profile: GameProfile.WorldMap, dropped: dropped);
+        RequireLoaded(dropped, loadedPath: staged, firstLoad: true, recorded: opened.Record);
         Map = (StrategicMap)Engine.HexSpriteMap!;
         Map.ExecutingEventLog += OnEvent;
         _logAttached = true;
@@ -309,7 +309,7 @@ internal sealed class PublishedMapSession : IDisposable
         return destination;
     }
 
-    private void RequireLoaded(List<DroppedObject> dropped, string loadedPath, bool firstLoad)
+    private void RequireLoaded(List<DroppedObject> dropped, string loadedPath, bool firstLoad, FileLogRecord? recorded)
     {
         if (PublishedMapUnitGap.IsMap(MapName) && firstLoad)
         {
@@ -321,7 +321,7 @@ internal sealed class PublishedMapSession : IDisposable
             throw new InvalidOperationException($"{MapName} dropped {drop.ClassName} at {drop.Path}: {drop.Message}");
         }
 
-        if (FileBoundary.LastFailure is { } failure && NamesLoad(failure, loadedPath: loadedPath))
+        if (recorded is { } failure && NamesLoad(failure, loadedPath: loadedPath))
         {
             throw new InvalidOperationException($"{MapName} load failed: {failure}");
         }
@@ -333,7 +333,7 @@ internal sealed class PublishedMapSession : IDisposable
 
         if (Engine.HexSpriteMap is not StrategicMap map)
         {
-            throw new InvalidOperationException($"{MapName} did not load a strategic map: {FileBoundary.LastFailure}");
+            throw new InvalidOperationException($"{MapName} did not load a strategic map: {recorded}");
         }
 
         // The edge of every level is closed (deviations.md section 148).
@@ -375,8 +375,8 @@ internal sealed class PublishedMapSession : IDisposable
         string written = FileBoundary.WriteName(request);
         Engine.CloseHsm(progress: null);
         List<DroppedObject> dropped = [];
-        Engine.LoadHsm(written, edit: false, progress: null, profile: GameProfile.WorldMap, dropped: dropped);
-        RequireLoaded(dropped, loadedPath: written, firstLoad: false);
+        (GameMap? Map, FileLogRecord? Record) opened = Engine.LoadHsm(written, edit: false, progress: null, profile: GameProfile.WorldMap, dropped: dropped);
+        RequireLoaded(dropped, loadedPath: written, firstLoad: false, recorded: opened.Record);
         Map = (StrategicMap)Engine.HexSpriteMap!;
         Map.ExecutingEventLog += OnEvent;
         _logAttached = true;

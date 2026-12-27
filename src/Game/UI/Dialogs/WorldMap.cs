@@ -393,8 +393,7 @@ public sealed partial class WorldMap(UIContext ui) : UIModule(ui)
                     WorldMapCampaign campaign27 = Campaign;
                     WorldMapCampaignScenario campaignScenario11 = WorldMapCampaign.GetCampaignScenario(Campaign, index: campaign27.NextScenarioId);
                     string previewFile = FileBoundary.ReadName($"{UI.Engine.StartupDirectory}Scenario\\Campaign\\{campaignScenario11.FileName}");
-                    FileLogRecord? previousPreview = FileBoundary.LastFailure;
-                    StrategicMap? preview = UI.Engine.CreatePreviewHsm<StrategicMap>(previewFile, profile: GameProfile.WorldMap);
+                    (StrategicMap? preview, FileLogRecord? recorded) = UI.Engine.CreatePreviewHsm<StrategicMap>(previewFile, profile: GameProfile.WorldMap);
                     if (preview is not null)
                     {
                         index = preview.Players.IndexOfPlayerType(PlayerType.Human);
@@ -420,7 +419,7 @@ public sealed partial class WorldMap(UIContext ui) : UIModule(ui)
                     }
                     else
                     {
-                        UI.FileDialogWindow.PresentLoadFailure(previewFile, previousFailure: previousPreview);
+                        UI.FileDialogWindow.PresentLoadFailure(previewFile, recorded: recorded);
                         Campaign.ResetNextScenario();
                         Campaign.State = 1;
                         UpdateCampaignState();
@@ -436,9 +435,8 @@ public sealed partial class WorldMap(UIContext ui) : UIModule(ui)
                         if (!RtlHost.Files.SetCurrentDirectory($"{UI.Engine.StartupDirectory}Scenario\\Campaign\\"))
                         {
                             string closed = WorldMapCampaign.GetCampaignScenario(Campaign, index: nextScenario).FileName;
-                            FileLogRecord? closedFailure = FileBoundary.LastFailure;
-                            FileBoundary.RecordLoadFailure(closed, profile: GameProfile.WorldMap, operation: "open", error: new DirectoryNotFoundException("The campaign folder did not open."));
-                            UI.FileDialogWindow.PresentLoadFailure(closed, previousFailure: closedFailure);
+                            FileLogRecord closedFailure = FileBoundary.RecordLoadFailure(closed, profile: GameProfile.WorldMap, operation: "open", error: new DirectoryNotFoundException("The campaign folder did not open."));
+                            UI.FileDialogWindow.PresentLoadFailure(closed, recorded: closedFailure);
                             Campaign.ResetNextScenario();
                             Campaign.State = 1;
                             UpdateCampaignState();
@@ -447,8 +445,8 @@ public sealed partial class WorldMap(UIContext ui) : UIModule(ui)
 
                         WorldMapCampaignScenario campaignScenario = WorldMapCampaign.GetCampaignScenario(Campaign, index: nextScenario);
                         string scenarioFile = FileBoundary.ReadName(campaignScenario.FileName);
-                        FileLogRecord? previousFailure = FileBoundary.LastFailure;
-                        if (General.LoadGame(UI.General, name: scenarioFile))
+                        (bool Loaded, FileLogRecord? Record) loaded = General.LoadGame(UI.General, name: scenarioFile);
+                        if (loaded.Loaded)
                         {
                             campaign2.State += 1;
                             Campaign.StartScenario(nextScenario, progress: null);
@@ -459,7 +457,7 @@ public sealed partial class WorldMap(UIContext ui) : UIModule(ui)
                         }
                         else
                         {
-                            UI.FileDialogWindow.PresentLoadFailure(scenarioFile, previousFailure: previousFailure);
+                            UI.FileDialogWindow.PresentLoadFailure(scenarioFile, recorded: loaded.Record);
                             Campaign.ResetNextScenario();
                             Campaign.State = 1;
                             UpdateCampaignState();

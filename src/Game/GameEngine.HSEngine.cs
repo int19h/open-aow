@@ -71,15 +71,16 @@ public partial class GameEngine : OwningNode
     // event. A player-facing load passes a list for the objects the load goes on without
     // (issue 384). A caller that passes no list still records the first dropped object. The
     // preview uses that same policy, so a file the load accepts is not refused by the preview.
-    public virtual void LoadHsm(string fileName, bool edit, ProgressEvent? progress, GameProfile profile, ICollection<DroppedObject>? dropped = null)
+    public virtual (GameMap? Map, FileLogRecord? Record) LoadHsm(string fileName, bool edit, ProgressEvent? progress, GameProfile profile, ICollection<DroppedObject>? dropped = null)
     {
-        GameMap? map = ReadGameBeside(fileName, progress: progress, profile: profile, dropped: dropped, edit: edit);
-        if (map is null)
+        (GameMap? Map, FileLogRecord? Record) opened = ReadGameBeside(fileName, progress: progress, profile: profile, dropped: dropped, edit: edit);
+        if (opened.Map is null)
         {
-            return;
+            return opened;
         }
 
-        InstallReadMap(map);
+        InstallReadMap(opened.Map);
+        return opened;
     }
 
     // Every load of a map file or of a stored map ends here. A map without a closed edge still plays, and the log says so, because a path
@@ -105,7 +106,7 @@ public partial class GameEngine : OwningNode
 
     // A tree load that returns nothing still leaves a located failure for the dialog
     // (own-formats.md 2.8).
-    private void NoteTreeFailure(string fileName, GameProfile profile, string operation, Exception error)
+    private FileLogRecord NoteTreeFailure(string fileName, GameProfile profile, string operation, Exception error)
         => FileBoundary.RecordLoadFailure(fileName, profile: profile, operation: operation, error: error);
 
     // A failed load disposes the partial map after the load error is recorded. A throw from that
@@ -158,13 +159,10 @@ public partial class GameEngine : OwningNode
 
     // The caller's list owns the player text. A null list is this load's own, and its first entry
     // becomes the located failure while the partial object still returns.
-    private static void RecordOwnedDrop(string fileName, GameProfile profile, string operation, List<DroppedObject>? owned)
-    {
-        if (owned is { Count: > 0 })
-        {
-            FileBoundary.RecordDropped(fileName, profile: profile, operation: operation, dropped: owned[0]);
-        }
-    }
+    private static FileLogRecord? RecordOwnedDrop(string fileName, GameProfile profile, string operation, List<DroppedObject>? owned)
+        => owned is { Count: > 0 }
+            ? FileBoundary.RecordDropped(fileName, profile: profile, operation: operation, dropped: owned[0])
+            : null;
 
     // TAoWHSMap.ReadWrite assigns OnStreamError as the stream's error handler when the map loads
     // for editing. The tree load takes it as the load's handler (persistence-tree.md 7). Another
@@ -180,19 +178,24 @@ public partial class GameEngine : OwningNode
     // The preview records dropped objects with the same policy as the load. A caller that passes
     // a list owns the player text. A caller that passes none still gets the first drop as the
     // located failure, and the partial map still returns.
-    public virtual GameMap? CreatePreviewHsm(string fileName, GameProfile profile, ICollection<DroppedObject>? dropped = null)
+    public virtual (GameMap? Map, FileLogRecord? Record) CreatePreviewHsm(string fileName, GameProfile profile, ICollection<DroppedObject>? dropped = null)
         => PresentationSeedGuard.ProtectPreview(this, preview: () => CreatePreviewHsmCore(fileName, profile: profile, dropped: dropped, heldBytes: null));
 
     // The bytes are already in hand. The preview does not open the file.
-    internal GameMap? CreatePreviewHsm(byte[] bytes, string fileName, GameProfile profile)
+    internal (GameMap? Map, FileLogRecord? Record) CreatePreviewHsm(byte[] bytes, string fileName, GameProfile profile)
         => PresentationSeedGuard.ProtectPreview(this, preview: () => CreatePreviewHsmCore(fileName, profile: profile, dropped: null, heldBytes: bytes));
 
-    internal T? CreatePreviewHsm<T>(byte[] bytes, string fileName, GameProfile profile) where T : GameMap
-        => (T?)CreatePreviewHsm(bytes, fileName: fileName, profile: profile);
+    // A file of another map class throws, and the map is not disposed.
+    internal (T? Value, FileLogRecord? Record) CreatePreviewHsm<T>(byte[] bytes, string fileName, GameProfile profile) where T : GameMap
+    {
+        (GameMap? map, FileLogRecord? record) = CreatePreviewHsm(bytes, fileName: fileName, profile: profile);
+        return ((T?)map, record);
+    }
 
-    private GameMap? CreatePreviewHsmCore(string fileName, GameProfile profile, ICollection<DroppedObject>? dropped, byte[]? heldBytes)
+    private (GameMap? Map, FileLogRecord? Record) CreatePreviewHsmCore(string fileName, GameProfile profile, ICollection<DroppedObject>? dropped, byte[]? heldBytes)
     {
         GameMap? result = null;
+        FileLogRecord? recorded = null;
         Exception? surfaced = null;
         // A refused name is opened as typed, so the preview records the same failure as a refused open.
         string fullName;
@@ -207,12 +210,12 @@ public partial class GameEngine : OwningNode
 
         List<DroppedObject>? owned = null;
         ICollection<DroppedObject> drops = dropped ?? (owned = []);
-        GameFileTree? tree = heldBytes is null
+        FileOutcome<GameFileTree> opened = heldBytes is null
             ? FileBoundary.Open(fullName, profile: profile, operation: "preview")
             : FileBoundary.Open(heldBytes, fileName: fullName, profile: profile, operation: "preview");
-        if (tree == null)
+        if (opened is not FileOutcome<GameFileTree>.Worked { Value: var tree })
         {
-            return null;
+            return (Map: null, Record: opened.Refusal);
         }
 
         try
@@ -224,11 +227,11 @@ public partial class GameEngine : OwningNode
             {
                 ReadTree(tree, objectValue: result, progress: null, preview: true, dropped: drops);
                 FailPreviewRead?.Invoke(result);
-                RecordOwnedDrop(fullName, profile, operation: "preview", owned: owned);
+                recorded = RecordOwnedDrop(fullName, profile, operation: "preview", owned: owned);
             }
             catch (Exception error)
             {
-                NoteTreeFailure(fullName, profile: profile, operation: "preview", error: error);
+                recorded = NoteTreeFailure(fullName, profile: profile, operation: "preview", error: error);
                 DiscardFailedMap(result, installed: false);
                 if (heldBytes is not null)
                 {
@@ -244,7 +247,7 @@ public partial class GameEngine : OwningNode
         }
         catch (Exception error)
         {
-            NoteTreeFailure(fullName, profile: profile, operation: "preview", error: error);
+            recorded = NoteTreeFailure(fullName, profile: profile, operation: "preview", error: error);
             HostLog.FallbackAtCallSite(Logger, error: error);
             if (heldBytes is not null)
             {
@@ -257,13 +260,15 @@ public partial class GameEngine : OwningNode
             ExceptionDispatchInfo.Capture(surfaced).Throw();
         }
 
-        return result;
+        return (result, recorded);
     }
 
-    // The file stores the previewed map. A file that stores another map class throws, the same way
-    // the call site did.
-    public T? CreatePreviewHsm<T>(string fileName, GameProfile profile, ICollection<DroppedObject>? dropped = null) where T : GameMap
-        => (T?)CreatePreviewHsm(fileName, profile: profile, dropped: dropped);
+    // A file of another map class throws, and the map is not disposed.
+    public (T? Value, FileLogRecord? Record) CreatePreviewHsm<T>(string fileName, GameProfile profile, ICollection<DroppedObject>? dropped = null) where T : GameMap
+    {
+        (GameMap? map, FileLogRecord? record) = CreatePreviewHsm(fileName, profile: profile, dropped: dropped);
+        return ((T?)map, record);
+    }
 
     // HSEngine.pas:5291
     // The tree of the map goes to the file boundary, which writes the document, so a failed
@@ -312,9 +317,9 @@ public partial class GameEngine : OwningNode
                 HssHeader header = default;
                 // An own scenario set lists the 52-byte header of its validated image, or the header
                 // taken from the document when that image cannot carry the set (own-formats.md 4.1).
-                FileLogRecord? previousFailure = FileBoundary.LastFailure;
-                byte[] head = FileBoundary.ListingHeader(directory + entry.Name, profile: GameProfile.ScenarioSet, count: 52);
-                if (head.Length != 52 && FileBoundary.LastFailure is { } failure && !ReferenceEquals(previousFailure, failure))
+                FileOutcome<byte[]> listed = FileBoundary.ListingHeader(directory + entry.Name, profile: GameProfile.ScenarioSet, count: 52);
+                byte[] head = listed is FileOutcome<byte[]>.Worked { Value: var value } ? value : [];
+                if (listed is FileOutcome<byte[]>.Refused { Record: var failure })
                 {
                     if (failure.Report.Error is { } diagnostic)
                     {
@@ -359,40 +364,59 @@ public partial class GameEngine : OwningNode
     // HSEngine.pas:5024
     // The preflight raises before the current set is cleared (own-formats.md 2.7). It checked the
     // header and the CRC of an original, so the set loads through the tree of the validated
-    // document.
-    public void LoadHss(string fileName, bool edit, ProgressEvent? progress, GameProfile profile)
+    // document. A caller that shows a record passes stored. This method tells that caller before
+    // a throw leaves: the record a file error carries, or the drop of this set when a later step throws.
+    public FileLogRecord? LoadHss(string fileName, bool edit, ProgressEvent? progress, GameProfile profile, Action<FileLogRecord>? stored = null)
     {
         // The previous set's files drop here. This set records its own as it loads.
         GameReadFailures.ClearSetFiles();
-        GameFileTree tree = FileBoundary.OpenOrRaise(ExpandFileName(fileName), profile: profile);
-        GamePack.Clear();
-        // The name is read through the Delphi path routines, so it keeps the Delphi form
-        // on every platform, as the startup directory does.
-        HssFileName = ExpandFileName(fileName).Replace('/', '\\');
-        Status |= HexSpriteEngineStatuses.LoadingHss;
+        FileLogRecord? recorded = null;
         try
         {
-            List<DroppedObject> owned = [];
+            GameFileTree tree = FileBoundary.OpenOrRaise(ExpandFileName(fileName), profile: profile);
+            GamePack.Clear();
+            // The name is read through the Delphi path routines, so it keeps the Delphi form
+            // on every platform, as the startup directory does.
+            HssFileName = ExpandFileName(fileName).Replace('/', '\\');
+            Status |= HexSpriteEngineStatuses.LoadingHss;
             try
             {
-                ReadTree(tree, objectValue: GamePack, progress: progress, dropped: owned);
+                List<DroppedObject> owned = [];
+                try
+                {
+                    ReadTree(tree, objectValue: GamePack, progress: progress, dropped: owned);
+                }
+                catch (ConversionException error)
+                {
+                    HssFileName = "noname.hss";
+                    throw FileBoundary.TreeFailure(ExpandFileName(fileName), profile, error);
+                }
+
+                recorded = RecordOwnedDrop(ExpandFileName(fileName), profile, operation: "open", owned: owned);
+                ActivateEngineObject(GamePack);
+                IEngineAttachment.WalkRegisterWithControls(GamePack);
+                IEngineAttachment.WalkRegisterWithControls(ControlNode);
+                EventHandler? handlers = HexSpriteSetLoaded;
+                EventChecks.AtMostOneHandler(handlers, owner: this, eventName: nameof(HexSpriteSetLoaded));
+                handlers?.Invoke(this, e: EventArgs.Empty);
             }
-            catch (ConversionException error)
+            finally
             {
-                HssFileName = "noname.hss";
-                throw FileBoundary.TreeFailure(ExpandFileName(fileName), profile, error);
+                Status &= ~HexSpriteEngineStatuses.LoadingHss;
             }
-            RecordOwnedDrop(ExpandFileName(fileName), profile, operation: "open", owned: owned);
-            ActivateEngineObject(GamePack);
-            IEngineAttachment.WalkRegisterWithControls(GamePack);
-            IEngineAttachment.WalkRegisterWithControls(ControlNode);
-            EventHandler? handlers = HexSpriteSetLoaded;
-            EventChecks.AtMostOneHandler(handlers, owner: this, eventName: nameof(HexSpriteSetLoaded));
-            handlers?.Invoke(this, e: EventArgs.Empty);
+
+            return recorded;
         }
-        finally
+        catch (Exception error)
         {
-            Status &= ~HexSpriteEngineStatuses.LoadingHss;
+            // A file error carries its record. A later step leaves the drop of this set.
+            FileLogRecord? heard = error is GameFileErrorException fileError ? fileError.Record : recorded;
+            if (heard is not null)
+            {
+                stored?.Invoke(heard);
+            }
+
+            throw;
         }
     }
 
@@ -429,16 +453,18 @@ public partial class GameEngine : OwningNode
     }
 
     // HSEngine.pas:5171
-    public GameMap? LoadHsmMap(string fileName, bool edit, ProgressEvent? progress, GameProfile profile, ICollection<DroppedObject>? dropped = null)
+    public (GameMap? Map, FileLogRecord? Record) LoadHsmMap(string fileName, bool edit, ProgressEvent? progress, GameProfile profile, ICollection<DroppedObject>? dropped = null)
     {
         GameMap? result = null;
+        FileLogRecord? error = null;
+        FileLogRecord? ownDrop = null;
         string fullName = ExpandFileName(fileName);
         List<DroppedObject>? owned = null;
         ICollection<DroppedObject> drops = dropped ?? (owned = []);
-        GameFileTree? tree = FileBoundary.Open(fullName, profile: profile);
-        if (tree == null)
+        FileOutcome<GameFileTree> opened = FileBoundary.Open(fullName, profile: profile);
+        if (opened is not FileOutcome<GameFileTree>.Worked { Value: var tree })
         {
-            return null;
+            return (Map: null, Record: opened.Refusal);
         }
 
         try
@@ -459,11 +485,11 @@ public partial class GameEngine : OwningNode
                 ActivateEngineObject(result);
                 result.SetProgressHandler(null);
                 RaiseMapLoaded(result);
-                RecordOwnedDrop(fullName, profile, operation: "open", owned: owned);
+                ownDrop = RecordOwnedDrop(fullName, profile, operation: "open", owned: owned);
             }
-            catch (Exception error)
+            catch (Exception caught)
             {
-                NoteTreeFailure(fullName, profile: profile, operation: "open", error: error);
+                error = NoteTreeFailure(fullName, profile: profile, operation: "open", error: caught);
                 DiscardFailedMap(result, installed: false);
                 result = null;
             }
@@ -472,23 +498,27 @@ public partial class GameEngine : OwningNode
                 Status &= ~HexSpriteEngineStatuses.LoadingHsm;
             }
         }
-        catch (Exception error)
+        catch (Exception caught)
         {
-            NoteTreeFailure(fullName, profile: profile, operation: "open", error: error);
-            HostLog.FallbackAtCallSite(Logger, error: error);
+            error = NoteTreeFailure(fullName, profile: profile, operation: "open", error: caught);
+            HostLog.FallbackAtCallSite(Logger, error: caught);
         }
 
-        return result;
+        // The error, else the drop of this file. A drop in the scenario set stays in the log.
+        return (result, Record: error ?? ownDrop);
     }
 
-    // The file stores the map. A file that stores another map class throws, the same way the call site did.
-    public T? LoadHsmMap<T>(string fileName, bool edit, ProgressEvent? progress, GameProfile profile, ICollection<DroppedObject>? dropped = null)
+    // A file of another map class throws, and the map is not disposed.
+    public (T? Value, FileLogRecord? Record) LoadHsmMap<T>(string fileName, bool edit, ProgressEvent? progress, GameProfile profile, ICollection<DroppedObject>? dropped = null)
         where T : GameMap
-        => (T?)LoadHsmMap(fileName, edit: edit, progress: progress, profile: profile, dropped: dropped);
+    {
+        (GameMap? map, FileLogRecord? record) = LoadHsmMap(fileName, edit: edit, progress: progress, profile: profile, dropped: dropped);
+        return ((T?)map, record);
+    }
 
     // Reads and activates a map beside the installed one. A failure disposes only the new map
     // and leaves the installed map in place. The loaded event waits for InstallReadMap.
-    public virtual GameMap? ReadGameBeside(string fileName, ProgressEvent? progress, GameProfile profile, ICollection<DroppedObject>? dropped = null, bool edit = false)
+    public virtual (GameMap? Map, FileLogRecord? Record) ReadGameBeside(string fileName, ProgressEvent? progress, GameProfile profile, ICollection<DroppedObject>? dropped = null, bool edit = false)
     {
         string fullName;
         try
@@ -502,23 +532,19 @@ public partial class GameEngine : OwningNode
 
         List<DroppedObject>? owned = null;
         ICollection<DroppedObject> drops = dropped ?? (owned = []);
-        // The file is opened before the installed map moves. A refusal is already recorded.
-        GameFileTree? tree = FileBoundary.Open(fullName, profile: profile);
-        if (tree == null)
-        {
-            return null;
-        }
-
-        GameFileTree opened = tree;
-        return ReadBesideInstalled(
-            open: () => opened,
-            fileName: fullName,
-            profile: profile,
-            dropped: drops,
-            owned: owned,
-            progress: progress,
-            edit: edit,
-            use: BesideRead.File);
+        // The file is opened before the installed map moves. A refusal comes back with the open.
+        FileOutcome<GameFileTree> opened = FileBoundary.Open(fullName, profile: profile);
+        return opened is FileOutcome<GameFileTree>.Worked { Value: var tree }
+            ? ReadBesideInstalled(
+                open: () => tree,
+                fileName: fullName,
+                profile: profile,
+                dropped: drops,
+                owned: owned,
+                progress: progress,
+                edit: edit,
+                use: BesideRead.File)
+            : (Map: null, Record: opened.Refusal);
     }
 
     // HSEngine.pas:5251
@@ -532,14 +558,16 @@ public partial class GameEngine : OwningNode
         List<DroppedObject>? owned = null;
         ICollection<DroppedObject> drops = dropped ?? (owned = []);
         string streamFile = Campaign != null && Campaign.FileName != null && Campaign.FileName.Length > 0 ? Campaign.FileName : "campaign-map";
-        GameMap? map = ReadDetachedMap(stream, dropped: drops, fileName: streamFile, progress: progress, edit: edit);
+        // A failure is already in the log. This caller hears only whether a map was installed.
+        (GameMap? map, _) = ReadDetachedMap(stream, dropped: drops, fileName: streamFile, progress: progress, edit: edit);
         if (map is null)
         {
             return false;
         }
 
         InstallReadMap(map);
-        RecordOwnedDrop(streamFile, profile: GameProfile.WorldMap, operation: "open", owned: owned);
+        // The caller hears only whether a map was installed. The drop stays in the log.
+        _ = RecordOwnedDrop(streamFile, profile: GameProfile.WorldMap, operation: "open", owned: owned);
         return true;
     }
 
@@ -547,11 +575,11 @@ public partial class GameEngine : OwningNode
     // so sign text-seen bits load, and activation runs there too. The installed map is current
     // again when this returns. A failure disposes only the new object and returns null. A
     // dropped child stays on the caller's list and the partial map returns.
-    public GameMap? ReadDetachedMap(NestedDocumentNode? document, ICollection<DroppedObject> dropped, string fileName, ProgressEvent? progress = null, bool edit = false)
+    public (GameMap? Map, FileLogRecord? Record) ReadDetachedMap(NestedDocumentNode? document, ICollection<DroppedObject> dropped, string fileName, ProgressEvent? progress = null, bool edit = false)
         => ReadDetachedMap(open: () => OpenNestedMap(document), dropped: dropped, fileName: fileName, progress: progress, edit: edit);
 
     // The same read of a map that a stream holds.
-    public GameMap? ReadDetachedMap(Stream stream, ICollection<DroppedObject> dropped, string fileName, ProgressEvent? progress = null, bool edit = false)
+    public (GameMap? Map, FileLogRecord? Record) ReadDetachedMap(Stream stream, ICollection<DroppedObject> dropped, string fileName, ProgressEvent? progress = null, bool edit = false)
         => ReadDetachedMap(open: () => OpenStreamMap(stream), dropped: dropped, fileName: fileName, progress: progress, edit: edit);
 
     private static GameFileTree OpenNestedMap(NestedDocumentNode? document)
@@ -570,7 +598,7 @@ public partial class GameEngine : OwningNode
             : GameBoundary.ReadImageTree(payload, use: GameProfile.WorldMap);
     }
 
-    private GameMap? ReadDetachedMap(Func<GameFileTree> open, ICollection<DroppedObject> dropped, string fileName, ProgressEvent? progress, bool edit)
+    private (GameMap? Map, FileLogRecord? Record) ReadDetachedMap(Func<GameFileTree> open, ICollection<DroppedObject> dropped, string fileName, ProgressEvent? progress, bool edit)
         => ReadBesideInstalled(
             open: open,
             fileName: fileName,
@@ -593,7 +621,7 @@ public partial class GameEngine : OwningNode
     // sign text loads and activation runs. The installed map is put back before this returns,
     // and it is disposed only when the caller installs a map this read returned. Opening a
     // file stays outside this method, so a refused file never moves the installed map.
-    private GameMap? ReadBesideInstalled(
+    private (GameMap? Map, FileLogRecord? Record) ReadBesideInstalled(
         Func<GameFileTree> open,
         string fileName,
         GameProfile profile,
@@ -604,6 +632,8 @@ public partial class GameEngine : OwningNode
         BesideRead use)
     {
         GameMap? result = null;
+        FileLogRecord? error = null;
+        FileLogRecord? ownDrop = null;
         GameMap? previousMap = _hexSpriteMap;
         bool swapped = false;
         bool fileUse = use == BesideRead.File;
@@ -633,12 +663,12 @@ public partial class GameEngine : OwningNode
                 if (fileUse)
                 {
                     result.SetProgressHandler(null);
-                    RecordOwnedDrop(fileName, profile, operation: "open", owned: owned);
+                    ownDrop = RecordOwnedDrop(fileName, profile, operation: "open", owned: owned);
                 }
             }
-            catch (Exception error)
+            catch (Exception caught)
             {
-                NoteTreeFailure(fileName, profile: profile, operation: "open", error: error);
+                error = NoteTreeFailure(fileName, profile: profile, operation: "open", error: caught);
                 result?.SetProgressHandler(null);
                 DiscardFailedMap(result, installed: false);
                 result = null;
@@ -656,9 +686,9 @@ public partial class GameEngine : OwningNode
                 }
             }
         }
-        catch (Exception error)
+        catch (Exception caught)
         {
-            NoteTreeFailure(fileName, profile: profile, operation: "open", error: error);
+            error = NoteTreeFailure(fileName, profile: profile, operation: "open", error: caught);
             if (swapped)
             {
                 RestoreInstalledMap(previousMap);
@@ -668,11 +698,12 @@ public partial class GameEngine : OwningNode
             result = null;
             if (fileUse)
             {
-                HostLog.FallbackAtCallSite(Logger, error: error);
+                HostLog.FallbackAtCallSite(Logger, error: caught);
             }
         }
 
-        return result;
+        // The error, else the drop of this file. A drop in the scenario set stays in the log.
+        return (result, Record: error ?? ownDrop);
     }
 
     // A test points this at a throw so a map read fails after the new map is current and
@@ -726,7 +757,8 @@ public partial class GameEngine : OwningNode
             // The map is already installed. The record names the file and the subscriber error.
             // The frame goes on with that map.
             string recordedFileName = map.FileName is { Length: > 0 } recordedName ? recordedName : "map";
-            FileBoundary.RecordLoadFailure(recordedFileName, profile: GameProfile.WorldMap, operation: "open", error: error);
+            // The map stays installed. The record is logged and is not kept for a later reader.
+            _ = FileBoundary.RecordLoadFailure(recordedFileName, profile: GameProfile.WorldMap, operation: "open", error: error);
         }
     }
 
@@ -767,7 +799,7 @@ public partial class GameEngine : OwningNode
     // HSEngine.pas:5341
     // Every caller derives the name (RELEASE.HSS, the set a map names), so the own sibling opens
     // first (own-formats.md 2.9).
-    public void InitializeHexSpriteSet(string fileName, ProgressEvent? progress)
+    public FileLogRecord? InitializeHexSpriteSet(string fileName, ProgressEvent? progress, Action<FileLogRecord>? stored = null)
     {
         fileName = FileBoundary.ReadName(fileName);
         // The stored name went through ExpandFileName in LoadHss and SaveHss, in the
@@ -777,10 +809,9 @@ public partial class GameEngine : OwningNode
         // file system names its virtual drive) then misses the compare and loads
         // the set again in the middle of a map load.
         string candidate = ExpandFileName(fileName).Replace('/', '\\');
-        if (GamePackOrNull is null || CompareText(candidate, HssFileName) != 0)
-        {
-            LoadHss(fileName, edit: false, progress, profile: GameProfile.ScenarioSet);
-        }
+        return GamePackOrNull is null || CompareText(candidate, HssFileName) != 0
+            ? LoadHss(fileName, edit: false, progress, profile: GameProfile.ScenarioSet, stored: stored)
+            : null;
     }
 
     // HSEngine.pas:5354

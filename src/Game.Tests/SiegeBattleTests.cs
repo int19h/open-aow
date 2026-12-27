@@ -429,10 +429,35 @@ public sealed class SiegeBattleTests(ITestOutputHelper output)
                 // Turn setup sets the hold. Clear it before the move. A refused tactical
                 // file does not set the hold, so the fact checks that it stays clear.
                 Map.TokenManager.TokenExecutor.HoldTokenControl = false;
-                FileLogRecord? previousFailure = FileBoundary.LastFailure;
-                Exception? error = Record.Exception(tokenEvent.ExecuteCombat);
-                // LastFailure is process state. This attack has a failure only when it creates a new record.
-                string failure = FileBoundary.LastFailure is { } record && !ReferenceEquals(record, previousFailure) ? record.Path + " " + record : "";
+                Action<FileLogRecord>? previousLog = FileBoundary.Log;
+                List<FileLogRecord> records = [];
+                FileBoundary.Log = record =>
+                {
+                    previousLog?.Invoke(record);
+                    records.Add(record);
+                };
+                Exception? error;
+                try
+                {
+                    error = Record.Exception(tokenEvent.ExecuteCombat);
+                }
+                finally
+                {
+                    FileBoundary.Log = previousLog;
+                }
+
+                // The attack's refusal is the last record this call logged. An earlier file stays out of it.
+                FileLogRecord? refused = null;
+                for (int i = records.Count - 1; i >= 0; i--)
+                {
+                    if (!records[i].Succeeded)
+                    {
+                        refused = records[i];
+                        break;
+                    }
+                }
+
+                string failure = refused is { } record ? record.Path + " " + record : "";
                 return new RefusedTacticalAttack(
                     error,
                     Hold: Map.TokenManager.TokenExecutor.HoldTokenControl,
@@ -673,18 +698,9 @@ public sealed class SiegeBattleTests(ITestOutputHelper output)
     [InlineData(true)]
     public void ARefusedTacticalFileIgnoresAnEarlierFailure(bool emulatesOriginalBugs)
     {
-        FileLogRecord? previousFailure = FileBoundary.LastFailure;
-        try
-        {
-            string missing = Path.Combine(EngineFixture.Root, "planted-missing.hsm");
-            Assert.Null(FileBoundary.Load(missing, profile: GameProfile.TacticalMap));
-            Assert.NotNull(FileBoundary.LastFailure);
-            ARefusedTacticalFileCancelsTheAttack(emulatesOriginalBugs);
-        }
-        finally
-        {
-            typeof(FileBoundary).GetProperty(nameof(FileBoundary.LastFailure))!.SetValue(null, value: previousFailure);
-        }
+        string missing = Path.Combine(EngineFixture.Root, "planted-missing.hsm");
+        Assert.True(FileBoundary.Load(missing, profile: GameProfile.TacticalMap) is FileOutcome<byte[]?>.Refused);
+        ARefusedTacticalFileCancelsTheAttack(emulatesOriginalBugs);
     }
 
     // A refused tactical file on the installed map. The move does not throw, the hold stays clear,

@@ -685,10 +685,10 @@ public sealed partial class CampaignTransferDialog(UIContext ui) : UIModule(ui)
         Campaign campaign = UI.Engine.Campaign!;
         CampaignScenario? nextScenario = campaign.NextScenarioId is { } nextId ? campaign.Scenarios.GetScenario(nextId) : null;
         string scenarioFile = FileBoundary.ReadName($"{UI.Engine.StartupDirectory}Scenario\\Campaign\\{nextScenario!.FileName}");
-        FileLogRecord? previousFailure = FileBoundary.LastFailure;
-        if (!campaign.TransferSettings.SetupSelection(scenarioFile))
+        (bool Selected, FileLogRecord? Record) selection = campaign.TransferSettings.SetupSelection(scenarioFile);
+        if (!selection.Selected)
         {
-            UI.FileDialogWindow.PresentLoadFailure(scenarioFile, previousFailure: previousFailure);
+            UI.FileDialogWindow.PresentLoadFailure(scenarioFile, recorded: selection.Record);
             return false;
         }
 

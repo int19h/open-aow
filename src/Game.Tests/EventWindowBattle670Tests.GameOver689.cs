@@ -444,7 +444,7 @@ public sealed partial class EventWindowBattle670Tests
             map.RequestCombatType = false;
             typeof(StrategicMap).GetProperty(nameof(StrategicMap.GameType))!.SetValue(map, value: GameType.Campaign);
             string name = FileBoundary.ReadName($"{ui.Engine.StartupDirectory}Scenario\\Campaign\\Keepers.cam");
-            ui.Engine.LoadCampaign(name);
+            _ = ui.Engine.LoadCampaign(name);
             WorldMapCampaign campaign = ui.WorldMap.Campaign;
             int? path = WorldMapCampaign.GetCampaignScenario(campaign, index: 0).GetPath(0);
             campaign.CurrentScenarioId = path is { } pathId ? campaign.Scenarios.IndexOfId(pathId) : -1;

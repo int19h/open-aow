@@ -179,6 +179,7 @@ public sealed class FileDialogPreviewErrorTests
         run.Dialog.OpenbutClick();
         Assert.True(run.Shown.Count > shownBefore);
         AssertNames("bad.asg", code: "E_FORMAT", text: run.Shown[^1]);
+        Assert.Equal("$format is not \"OpenAoW\".\nbad.asg", run.Shown[^1]);
         Assert.NotEqual("bad.asg", run.Shown[^1]);
         Assert.False(map.ExitPending);
         Assert.Equal(0, exitCount);
@@ -186,6 +187,90 @@ public sealed class FileDialogPreviewErrorTests
         Assert.Same(map, EngineFixture.Engine.HexSpriteMap);
         Assert.Same(map, EngineFixture.Engine.StrategicMap);
         Assert.Same(campaign, EngineFixture.Engine.Campaign);
+    }
+
+    // The file dialog, the campaign transfer, the title start and the end-of-turn save each
+    // show the refusal in full. The format refusal and the newer-version refusal are the two
+    // envelope kinds. The save warning names the autosave and nothing else.
+    [Fact]
+    public void EachSurfaceHoldsTheFullRefusalText()
+    {
+        using DialogRun run = new();
+        StrategicMap map = run.InstallGame();
+        string previousStartup = EngineFixture.Engine.StartupDirectory;
+        try
+        {
+            // The layered root's public path is a snapshot. A file written after that snapshot
+            // is visible under the user directory, which is where this startup points.
+            // The game joins names with backslashes and the host file system turns them into
+            // its own separator. The files below are written on that host path.
+            EngineFixture.Engine.StartupDirectory = run.User.TrimEnd('\\', '/') + "\\";
+            run.Write("bad.asg", contents: "{ \"x\": 1 }\n");
+            run.List("bad.asg");
+            int shownBefore = run.Shown.Count;
+            run.Dialog.FileLBChange(run.Dialog.FileList);
+            Assert.Equal(shownBefore, run.Shown.Count);
+            run.Dialog.OpenbutClick();
+            Assert.Equal("$format is not \"OpenAoW\".\nbad.asg", run.Shown[^1]);
+
+            int newer = OwnFormat.CurrentVersion + 1;
+            run.Write("new.oasg", contents: $"{{\"$format\": \"{OwnFormat.FormatName}\", \"$version\": {newer}}}\n");
+            run.List("new.oasg");
+            run.Dialog.FileLBChange(run.Dialog.FileList);
+            int beforeVersion = run.Shown.Count;
+            run.Dialog.OpenbutClick();
+            Assert.Equal(beforeVersion + 1, run.Shown.Count);
+            Assert.Equal($"The document has version {newer}, newer than the supported version {OwnFormat.CurrentVersion}. $version. Value: {newer}.\nnew.oasg", run.Shown[^1]);
+
+            Campaign campaign = EngineFixture.Engine.Campaign!;
+            CampaignScenario scenario = campaign.AddScenario();
+            MethodInfo setFileName = typeof(CampaignScenario).GetProperty(nameof(CampaignScenario.FileName))?.GetSetMethod(nonPublic: true)
+                ?? throw new InvalidOperationException("CampaignScenario.FileName has no setter.");
+            _ = setFileName.Invoke(obj: scenario, parameters: ["next.hsm"]);
+            campaign.SelectNextScenario(0);
+            string scenarioFile = HostPath($"{EngineFixture.Engine.StartupDirectory}Scenario\\Campaign\\next.hsm");
+            _ = Directory.CreateDirectory(Path.GetDirectoryName(scenarioFile)!);
+            File.WriteAllText(scenarioFile, contents: "{ \"x\": 1 }\n");
+            int beforeTransfer = run.Shown.Count;
+            Assert.False(new CampaignTransferDialog(run.Ui).Execute());
+            Assert.Equal(beforeTransfer + 1, run.Shown.Count);
+            Assert.Equal("$format is not \"OpenAoW\".\nnext.hsm", run.Shown[^1]);
+
+            // TitleScene case 2 loads the tutorial and, on a refusal, shows that record.
+            run.PrepareLoadSurface();
+            string tutorial = HostPath($"{EngineFixture.Engine.StartupDirectory}Scenario\\Custom\\TUTORIAL.HSM");
+            _ = Directory.CreateDirectory(Path.GetDirectoryName(tutorial)!);
+            File.WriteAllText(tutorial, contents: "{ \"x\": 1 }\n");
+            TitleScene title = run.Ui.TitleScene;
+            ImageLibrary images = new(run.Owner);
+            LibraryImage buttonFace = new(images) { Width = 80 };
+            images.SetImage(10, image: buttonFace);
+            SetMember(title, nameof(TitleScene.TitleSceneImages), images);
+            FieldInfo scene = typeof(TitleScene).GetField("_sceneRectangle", bindingAttr: BindingFlags.Instance | BindingFlags.NonPublic)
+                ?? throw new InvalidOperationException("The scene rectangle is missing.");
+            scene.SetValue(obj: title, value: new Rect(0, 0, 640, 480));
+            int beforeStart = run.Shown.Count;
+            title.WindowMouseDown(MouseButton.Left, shift: default, x: 300, y: 400);
+            title.WindowMouseUp(MouseButton.Left, shift: default, x: 300, y: 400);
+            Assert.Equal(beforeStart + 1, run.Shown.Count);
+            Assert.Equal("$format is not \"OpenAoW\".\nTUTORIAL.HSM", run.Shown[^1]);
+
+            map.SetupPlayerControl(PlayMode.Simultaneous, connection: PlayerConnectionType.Local);
+            List<string> warnings = [];
+            map.ShowingMessage += (_, args) => warnings.Add(args.Info.Text);
+            string autosave = $"autosave{FileBoundary.WriteExtension(DocumentKind.Save)}";
+            _ = Directory.CreateDirectory(HostPath($"{EngineFixture.Engine.StartupDirectory}Save\\{autosave}"));
+            map.PlayerControl.AutoSave();
+            Assert.Equal($"Could not save {autosave}", Assert.Single(warnings));
+        }
+        finally
+        {
+            EngineFixture.Engine.StartupDirectory = previousStartup;
+        }
+
+        // The game's stored names use backslash. A host write uses the separator of this operating system.
+        static string HostPath(string delphiPath)
+            => delphiPath.Replace('\\', newChar: Path.DirectorySeparatorChar).Replace('/', newChar: Path.DirectorySeparatorChar);
     }
 
     [Fact]
@@ -196,7 +281,7 @@ public sealed class FileDialogPreviewErrorTests
         WorldMapCampaign campaign = EngineFixture.Engine.Campaign!;
         run.WriteDocument("tree.oasg");
         string fullName = Path.Combine(RtlHost.Files.CurrentDirectory, "tree.oasg");
-        Assert.NotNull(FileBoundary.Open(fullName, profile: GameProfile.WorldMap));
+        Assert.True(FileBoundary.Open(fullName, profile: GameProfile.WorldMap) is FileOutcome<GameFileTree>.Worked);
         run.UnregisterMapClass();
         run.List("tree.oasg");
         run.Dialog.SaveFileNameEdit.Text = "tree.oasg";
@@ -232,7 +317,7 @@ public sealed class FileDialogPreviewErrorTests
         GameFileReport report = new() { Operation = "preview", Profile = GameProfile.WorldMap, Validation = "passed" };
         FileBoundary.Previews.Clear();
         FileBoundary.Previews.Add(key, entry: new PreviewEntry([0], report));
-        Assert.Null(FileBoundary.Open(fullName, profile: GameProfile.WorldMap, operation: "preview"));
+        Assert.True(FileBoundary.Open(fullName, profile: GameProfile.WorldMap, operation: "preview") is FileOutcome<GameFileTree>.Refused);
         Assert.True(FileBoundary.Previews.TryGet(key, entry: out PreviewEntry? cachedEntry));
         Assert.Same(report, cachedEntry.Report);
         List<FileLogRecord> records = [];
@@ -240,7 +325,8 @@ public sealed class FileDialogPreviewErrorTests
         FileBoundary.Log = records.Add;
         try
         {
-            Assert.Empty(FileBoundary.ListingHeader(fullName, profile: GameProfile.WorldMap, count: 16));
+            FileOutcome<byte[]> listed = FileBoundary.ListingHeader(fullName, profile: GameProfile.WorldMap, count: 16);
+            Assert.Empty(Assert.IsType<FileOutcome<byte[]>.Worked>(listed).Value);
         }
         finally
         {
@@ -1057,8 +1143,8 @@ public sealed class FileDialogPreviewErrorTests
             byte[] bytes = GameFiles.Write(SaveDocument());
             using MemoryStream stream = new(bytes);
             List<DroppedObject> dropped = [];
-            GameMap? read = engine.ReadDetachedMap(stream, dropped: dropped, fileName: "parked.oasg");
-            Assert.Null(read);
+            (GameMap? Map, FileLogRecord? Record) read = engine.ReadDetachedMap(stream, dropped: dropped, fileName: "parked.oasg");
+            Assert.Null(read.Map);
             Assert.Same(parked, engine.HexSpriteMap);
             Assert.Null(engine.StrategicMap);
             _ = parked.Status;
@@ -1224,10 +1310,10 @@ public sealed class FileDialogPreviewErrorTests
         EngineFixture.Engine.UnregisterEngineClasses([campaignClass]);
         try
         {
-            EngineFixture.Engine.LoadCampaign(@"Save\kept.oacg");
+            FileLogRecord? recorded = EngineFixture.Engine.LoadCampaign(@"Save\kept.oacg");
             Assert.Same(campaign, EngineFixture.Engine.Campaign);
             Assert.Same(map, EngineFixture.Engine.HexSpriteMap);
-            string text = FileBoundary.LastFailure?.ToString() ?? "";
+            string text = recorded?.ToString() ?? "";
             Assert.Contains("Unregistered", text, comparisonType: StringComparison.Ordinal);
             Assert.DoesNotContain("was not read", text, comparisonType: StringComparison.Ordinal);
             Assert.Equal(1, CountOf("Unregistered", text: text));
@@ -1266,10 +1352,35 @@ public sealed class FileDialogPreviewErrorTests
             EngineFixture.Engine.UnregisterEngineClasses([campaignClass]);
             MethodInfo load = typeof(FactionSelectionWindow).GetMethod("LoadWorldCampaign", bindingAttr: BindingFlags.NonPublic | BindingFlags.Static)
                 ?? throw new InvalidOperationException("LoadWorldCampaign is missing.");
-            _ = load.Invoke(obj: null, parameters: [world, "fold.cam"]);
+            List<FileLogRecord> records = [];
+            Action<FileLogRecord>? previousLog = FileBoundary.Log;
+            FileBoundary.Log = record =>
+            {
+                previousLog?.Invoke(record);
+                records.Add(record);
+            };
+            try
+            {
+                _ = load.Invoke(obj: null, parameters: [world, "fold.cam"]);
+            }
+            finally
+            {
+                FileBoundary.Log = previousLog;
+            }
+
             Assert.Same(campaign, EngineFixture.Engine.Campaign);
             Assert.Same(map, EngineFixture.Engine.HexSpriteMap);
-            string text = FileBoundary.LastFailure?.ToString() ?? "";
+            FileLogRecord? recorded = null;
+            for (int i = records.Count - 1; i >= 0; i--)
+            {
+                if (!records[i].Succeeded)
+                {
+                    recorded = records[i];
+                    break;
+                }
+            }
+
+            string text = recorded?.ToString() ?? "";
             Assert.Contains("Unregistered", text, comparisonType: StringComparison.Ordinal);
             Assert.Equal(1, CountOf("Unregistered", text: text));
         }
@@ -1424,12 +1535,11 @@ public sealed class FileDialogPreviewErrorTests
             SetupControl control = run.Ui.SetupEvents.SetupControl;
             control.Settings.HostRemoteId = 4;
             Assert.False(control.GetHost());
-            FileLogRecord? previousFailure = FileBoundary.LastFailure;
-            bool picked = control.PickMap(@"Save\drop.oasg");
-            Assert.False(picked);
-            Assert.False(ReferenceEquals(previousFailure, objB: FileBoundary.LastFailure));
-            Assert.Equal("continued", FileBoundary.LastFailure!.Report.Validation);
-            run.Dialog.PresentIfNewFailure(@"Save\drop.oasg", previousFailure: previousFailure!, picked: picked);
+            run.Dialog.Mode = 2;
+            run.Dialog.FileNameEdit.Text = "drop.oasg";
+            int shownBefore = run.Shown.Count;
+            run.Dialog.OpenbutClick();
+            Assert.True(run.Shown.Count > shownBefore);
             Assert.Contains("could not be read", run.Shown[^1], comparisonType: StringComparison.Ordinal);
             Assert.Contains("Dungeon", run.Shown[^1], comparisonType: StringComparison.Ordinal);
             Assert.DoesNotContain("did not read the file", run.Shown[^1], comparisonType: StringComparison.Ordinal);
@@ -1451,14 +1561,10 @@ public sealed class FileDialogPreviewErrorTests
         {
             previousStartup = PointStartupAtTheSaveParent();
             EngineFixture.Engine.FailPreviewRead = _ => throw new IOException("preview stopped");
-            SetupControl control = run.Ui.SetupEvents.SetupControl;
-            FileLogRecord? previousFailure = FileBoundary.LastFailure;
-            bool picked = control.PickMap(@"Save\drop.oasg");
-            Assert.False(picked);
-            Assert.NotEqual("continued", FileBoundary.LastFailure!.Report.Validation);
-            Assert.Contains("preview stopped", FileBoundary.LastFailure.ToString(), comparisonType: StringComparison.Ordinal);
+            run.Dialog.Mode = 2;
+            run.Dialog.FileNameEdit.Text = "drop.oasg";
             int shownBefore = run.Shown.Count;
-            run.Dialog.PresentIfNewFailure(@"Save\drop.oasg", previousFailure: previousFailure!, picked: picked);
+            run.Dialog.OpenbutClick();
             Assert.True(run.Shown.Count > shownBefore);
             Assert.Contains("preview stopped", run.Shown[^1], comparisonType: StringComparison.Ordinal);
             Assert.DoesNotContain("could not be read", run.Shown[^1], comparisonType: StringComparison.Ordinal);
@@ -1490,19 +1596,10 @@ public sealed class FileDialogPreviewErrorTests
             RtlHost.Files = new SecondOpenFails(previousFiles, name: "crc.oasg", failAfter: 1);
             SetupControl control = run.Ui.SetupEvents.SetupControl;
             Assert.True(control.GetHost());
-            FileLogRecord? previousFailure = FileBoundary.LastFailure;
+            run.Dialog.Mode = 2;
+            run.Dialog.FileNameEdit.Text = "crc.oasg";
             int shownBefore = run.Shown.Count;
-            bool picked = false;
-            try
-            {
-                picked = control.PickMap(@"Save\crc.oasg");
-            }
-            finally
-            {
-                run.Dialog.PresentIfNewFailure(@"Save\crc.oasg", previousFailure: previousFailure, picked: picked);
-            }
-
-            Assert.True(picked);
+            run.Dialog.OpenbutClick();
             Assert.Equal(0, control.Settings.MapCrc);
             Assert.Equal(shownBefore, run.Shown.Count);
         }
@@ -1510,6 +1607,76 @@ public sealed class FileDialogPreviewErrorTests
         {
             RtlHost.Files = previousFiles;
             _ = setName.Invoke(obj: EngineFixture.Engine, parameters: [previousSetFileName]);
+            EngineFixture.Engine.StartupDirectory = previousStartup;
+        }
+    }
+
+    [Theory]
+    [InlineData(false, false)]
+    [InlineData(true, false)]
+    [InlineData(false, true)]
+    [InlineData(true, true)]
+    public void ARefusedScenarioSetIsShownByBothPickers(bool drop, bool pending)
+    {
+        using DialogRun run = new();
+        MultiWindow multi = run.InstallPendingHost();
+        run.WriteJson("set.oasg", document: MissingSetDocument(drop ? DroppedMapDocument() : SaveDocument()));
+        string previousStartup = EngineFixture.Engine.StartupDirectory;
+        try
+        {
+            previousStartup = PointStartupAtTheSaveParent();
+            Exception? error;
+            if (pending)
+            {
+                FieldInfo field = typeof(MultiWindow).GetField("_pendingMap", bindingAttr: BindingFlags.Instance | BindingFlags.NonPublic)
+                    ?? throw new InvalidOperationException("The pending map field is missing.");
+                field.SetValue(obj: multi, value: @"Save\set.oasg");
+                error = Record.Exception(multi.SingleBtnClick);
+            }
+            else
+            {
+                run.Dialog.Mode = 2;
+                run.Dialog.FileNameEdit.Text = "set.oasg";
+                error = Record.Exception(run.Dialog.OpenbutClick);
+            }
+
+            _ = Assert.IsType<GameFileErrorException>(error);
+            string shown = Assert.Single(run.Shown);
+            Assert.Equal("The file cannot be read: The file is not there.\nMine.hss", shown);
+            if (drop)
+            {
+                Assert.DoesNotContain("Dungeon", shown, comparisonType: StringComparison.Ordinal);
+                Assert.DoesNotContain("could not be read", shown, comparisonType: StringComparison.Ordinal);
+            }
+        }
+        finally
+        {
+            EngineFixture.Engine.StartupDirectory = previousStartup;
+        }
+    }
+
+    [Fact]
+    public void AClientWithoutTheMapLogsNothing()
+    {
+        using DialogRun run = new();
+        run.InstallScenarioPick();
+        string previousStartup = EngineFixture.Engine.StartupDirectory;
+        List<FileLogRecord> records = [];
+        Action<FileLogRecord>? previousLog = FileBoundary.Log;
+        try
+        {
+            previousStartup = PointStartupAtTheSaveParent();
+            SetupControl control = run.Ui.SetupEvents.SetupControl;
+            control.Settings.MapName = @"Save\absent.hsm";
+            control.Settings.SetCrc = EngineFixture.Engine.GamePack.HssCrc;
+            FileBoundary.Log = records.Add;
+            control.ValidateMap();
+            Assert.Empty(records);
+            Assert.Equal(MapValidationInfo.InvalidMap, control.RemotePlayer.MapValidation);
+        }
+        finally
+        {
+            FileBoundary.Log = previousLog;
             EngineFixture.Engine.StartupDirectory = previousStartup;
         }
     }
@@ -1748,7 +1915,7 @@ public sealed class FileDialogPreviewErrorTests
             _ = Directory.CreateDirectory(scenarioDirectory);
             File.WriteAllBytes(Path.Combine(scenarioDirectory, "nohuman.ohsm"), bytes: GameFiles.Write(NoHumanDocument()));
             string campaignFile = Path.Combine(scenarioDirectory, "Keepers.ocam");
-            EngineFixture.Engine.LoadCampaign(campaignFile);
+            _ = EngineFixture.Engine.LoadCampaign(campaignFile);
             WorldMapCampaign loaded = EngineFixture.Engine.Campaign!;
             Assert.True(loaded.Scenarios.Count == 2, userMessage: File.ReadAllText(campaignFile));
 
@@ -1803,11 +1970,10 @@ public sealed class FileDialogPreviewErrorTests
             EnsureClass(added, engineClass: EngineClass.Of<CampaignScenarioPage>());
             try
             {
-                EngineFixture.Engine.LoadCampaign(root + @"Scenario\Campaign\Keepers.cam");
+                FileLogRecord? recorded = EngineFixture.Engine.LoadCampaign(root + @"Scenario\Campaign\Keepers.cam");
                 WorldMapCampaign loaded = EngineFixture.Engine.Campaign ?? throw new InvalidOperationException("Keepers did not load.");
-                Assert.True(loaded.Scenarios.Count > 0, userMessage: $"scenarios={loaded.Scenarios.Count} failure={FileBoundary.LastFailure}");
-                int? path = WorldMapCampaign.GetCampaignScenario(loaded, index: 0).GetPath(0);
-                int id = path is { } pathId ? pathId : -1;
+                Assert.True(loaded.Scenarios.Count > 0, userMessage: $"scenarios={loaded.Scenarios.Count} failure={recorded}");
+                int id = WorldMapCampaign.GetCampaignScenario(loaded, index: 0).GetPath(0) ?? throw new InvalidOperationException("The first scenario has no path.");
                 string scenarioFile = WorldMapCampaign.GetCampaignScenario(index: loaded.Scenarios.IndexOfId(id), campaign: loaded).FileName;
                 string scenarioDirectory = Path.Combine(run.User, "Scenario", "Campaign");
                 _ = Directory.CreateDirectory(scenarioDirectory);
@@ -1930,7 +2096,7 @@ public sealed class FileDialogPreviewErrorTests
         LoadOwnScenario(run);
         SetCampaign(EngineFixture.Engine, campaign: null);
         string path = PostmortemSave.Write(EngineFixture.Engine);
-        Assert.NotNull(FileBoundary.Open(path, profile: GameProfile.WorldMap));
+        Assert.True(FileBoundary.Open(path, profile: GameProfile.WorldMap) is FileOutcome<GameFileTree>.Worked);
     }
 
     [Fact]
@@ -1940,7 +2106,7 @@ public sealed class FileDialogPreviewErrorTests
         LoadOwnScenario(run);
         EngineFixture.Engine.NewCampaign(WorldMapCampaign.ClassId);
         string path = PostmortemSave.Write(EngineFixture.Engine);
-        Assert.NotNull(FileBoundary.Open(path, profile: GameProfile.Campaign));
+        Assert.True(FileBoundary.Open(path, profile: GameProfile.Campaign) is FileOutcome<GameFileTree>.Worked);
     }
 
     [Fact]
@@ -1956,8 +2122,8 @@ public sealed class FileDialogPreviewErrorTests
             string first = PostmortemSave.Write(EngineFixture.Engine);
             string second = PostmortemSave.Write(EngineFixture.Engine);
             Assert.Contains("-2", Path.GetFileName(second), comparisonType: StringComparison.Ordinal);
-            Assert.NotNull(FileBoundary.Open(first, profile: GameProfile.WorldMap));
-            Assert.NotNull(FileBoundary.Open(second, profile: GameProfile.WorldMap));
+            Assert.True(FileBoundary.Open(first, profile: GameProfile.WorldMap) is FileOutcome<GameFileTree>.Worked);
+            Assert.True(FileBoundary.Open(second, profile: GameProfile.WorldMap) is FileOutcome<GameFileTree>.Worked);
         }
         finally
         {
@@ -2040,7 +2206,7 @@ public sealed class FileDialogPreviewErrorTests
             Directory.Delete(path);
             EngineFixture.Engine.SaveCampaign(path);
             Assert.NotSame(held, campaign.Map);
-            Assert.NotNull(FileBoundary.Open(path, profile: GameProfile.Campaign));
+            Assert.True(FileBoundary.Open(path, profile: GameProfile.Campaign) is FileOutcome<GameFileTree>.Worked);
         }
     }
 
@@ -2058,7 +2224,7 @@ public sealed class FileDialogPreviewErrorTests
         string path = PostmortemSave.Write(EngineFixture.Engine);
         Assert.True(map.Status.Contains(HexSpriteMapStatuses.Modified));
         Assert.Same(held, campaign.Map);
-        Assert.NotNull(FileBoundary.Open(path, profile: GameProfile.Campaign));
+        Assert.True(FileBoundary.Open(path, profile: GameProfile.Campaign) is FileOutcome<GameFileTree>.Worked);
     }
 
     [Fact]
@@ -2071,7 +2237,7 @@ public sealed class FileDialogPreviewErrorTests
         map.SetModified();
         string path = PostmortemSave.Write(EngineFixture.Engine);
         Assert.True(map.Status.Contains(HexSpriteMapStatuses.Modified));
-        Assert.NotNull(FileBoundary.Open(path, profile: GameProfile.WorldMap));
+        Assert.True(FileBoundary.Open(path, profile: GameProfile.WorldMap) is FileOutcome<GameFileTree>.Worked);
     }
 
     private static void LoadOwnScenario(DialogRun run)
@@ -2505,6 +2671,12 @@ public sealed class FileDialogPreviewErrorTests
             .Add("Kind", new JsonString("Surface.Dungeon"));
         // A map with a second child holds a list of them, the levels first.
         root.Find("Map")!.Value = new JsonArray().Add(root["Map"]!).Add(dungeon);
+        return document;
+    }
+
+    private static JsonObject MissingSetDocument(JsonObject document)
+    {
+        _ = ((JsonObject)document["root"]!).Add("HssFileName", new JsonString("Mods\\Mine.hss"));
         return document;
     }
 
