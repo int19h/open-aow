@@ -130,7 +130,8 @@ public sealed class HeroLibraryManager : EngineObject
             if (_writeRefusals.Contains(library))
             {
                 InvalidDataException error = new($"The hero list {fileName} has dropped objects and was not written over its old file.");
-                FileBoundary.RecordRefusedWrite(fileName, profile: GameProfile.HeroList, error);
+                // The player sees this sentence. The record is the log line.
+                _ = FileBoundary.RecordRefusedWrite(fileName, profile: GameProfile.HeroList, error);
                 LegacyApplication.ShowMessage(error.Message);
                 continue;
             }

@@ -1,6 +1,7 @@
 using Aow.Formats;
 using Aow.Game.Commands;
 using Aow.Game.Net;
+using Aow.Game.Saves;
 using Aow.Game.Session;
 using Aow.Game.UI.Dialogs;
 using Aow.Game.World.Map;
@@ -93,7 +94,9 @@ public sealed class SessionReview524Tests
             SetupEvents events = new(new UIContext(EngineFixture.Engine));
             using SetupControl control = new(events);
 
-            Assert.False(control.PickMap(fileName));
+            // This test asks whether the preview is disposed.
+            bool picked = control.PickMap(fileName, stored: _ => { });
+            Assert.False(picked);
             Assert.Equal(1, disposals);
         }
         finally
@@ -122,8 +125,9 @@ public sealed class SessionReview524Tests
             int localId;
             int uniqueId;
             string address;
-            using (StrategicMap initial = EngineFixture.Engine.CreatePreviewHsm<StrategicMap>(incomingPath, profile: GameProfile.WorldMap)
-                ?? throw new InvalidOperationException("The PBEM fixture did not load."))
+            (StrategicMap? Value, FileLogRecord? Record) openedInitial = EngineFixture.Engine.CreatePreviewHsm<StrategicMap>(incomingPath, profile: GameProfile.WorldMap);
+            using (StrategicMap initial = openedInitial.Value
+                ?? throw new InvalidOperationException(openedInitial.Record?.ToString() ?? "The PBEM fixture did not load."))
             {
                 Player seat = initial.Players.GetPlayers(initial.CurrentPlayer);
                 EmailGame game = seat.PbemSettings.EmailGame;
@@ -197,8 +201,9 @@ public sealed class SessionReview524Tests
             string name;
             int day;
             string address;
-            using (StrategicMap initial = EngineFixture.Engine.CreatePreviewHsm<StrategicMap>(incomingPath, profile: GameProfile.WorldMap)
-                ?? throw new InvalidOperationException("The PBEM fixture did not load."))
+            (StrategicMap? Value, FileLogRecord? Record) openedInitial = EngineFixture.Engine.CreatePreviewHsm<StrategicMap>(incomingPath, profile: GameProfile.WorldMap);
+            using (StrategicMap initial = openedInitial.Value
+                ?? throw new InvalidOperationException(openedInitial.Record?.ToString() ?? "The PBEM fixture did not load."))
             {
                 Player seat = initial.Players.GetPlayers(initial.CurrentPlayer);
                 EmailGame game = seat.PbemSettings.EmailGame;
@@ -275,7 +280,7 @@ public sealed class SessionReview524Tests
             engine.FailPreviewRead = preview => preview.MapDestroying += (_, _) => disposals++;
             CampaignTransferSettings settings = new(null) { Holder = engine };
 
-            _ = Assert.Throws<NullReferenceException>(() => settings.SetupSelection(fileName));
+            _ = Assert.Throws<NullReferenceException>(() => { _ = settings.SetupSelection(fileName); });
             Assert.Equal(1, disposals);
         }
         finally

@@ -3,6 +3,7 @@ using Aow.Game.Audio;
 using Aow.Game.Events;
 using Aow.Game.Magic.Abilities;
 using Aow.Game.Magic.Spells;
+using Aow.Game.Saves;
 using Aow.Game.Session;
 using Aow.Game.UI.Controls;
 using Aow.Game.UI.Dialogs;
@@ -94,9 +95,9 @@ public sealed class DialogReview645Tests
         title.Window.Visible = true;
         string missing = Path.Combine(EngineFixture.Root, $"missing-{Guid.NewGuid():N}.hsm");
 
-        bool loaded = General.LoadGame(general, name: missing);
+        (bool Loaded, FileLogRecord? Record) loaded = General.LoadGame(general, name: missing);
 
-        Assert.False(loaded);
+        Assert.False(loaded.Loaded);
         Assert.Same(scope.Map, EngineFixture.Engine.StrategicMap);
         Assert.False(progress.Window.Visible);
     }

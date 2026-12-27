@@ -27,7 +27,6 @@ public sealed class GamePackDocumentBackingTests
         _ = Directory.CreateDirectory(userRoot);
         IFileSystem previous = RtlHost.Files;
         Action<FileLogRecord>? previousLog = FileBoundary.Log;
-        FileLogRecord? previousFailure = FileBoundary.LastFailure;
         List<FileLogRecord> records = [];
         GamePack? saved = null;
         GamePack? loaded = null;
@@ -52,7 +51,6 @@ public sealed class GamePackDocumentBackingTests
             FileLogRecord refusal = Assert.Single(records, record => record.Path == "UNITRES.PFS");
             Assert.Equal("300", refusal.Report.Error?.Value);
             Assert.Contains("Attack", refusal.Report.Error?.Path, comparisonType: StringComparison.Ordinal);
-            Assert.Same(previousFailure, FileBoundary.LastFailure);
 
             GameFileTree file = FileBoundary.OpenOrRaise("RELEASE.OHSS", profile: GameProfile.ScenarioSet);
             loaded = GamePack.Create(null, holder: EngineFixture.Engine);
@@ -62,7 +60,9 @@ public sealed class GamePackDocumentBackingTests
             Assert.Equal(17, resource.ObtainValue);
             string setDirectory = DelphiPaths.ExtractFilePath(EngineFixture.Engine.HssFileName);
             string setName = FileBoundary.ReadName($"{setDirectory}RELEASE.HSS");
-            int documentCrc = FileBoundary.ImageCrc32(setName, profile: GameProfile.ScenarioSet);
+            int documentCrc = FileBoundary.ImageCrc32(setName, profile: GameProfile.ScenarioSet) is FileOutcome<int>.Worked { Value: var crc }
+                ? crc
+                : throw new InvalidOperationException("The scenario set has no image crc.");
             int expectedCrc = EngineServices.GetCrc32(Bytes.Of(ref documentCrc), size: 4);
             Assert.Equal(expectedCrc, loaded.RetrieveHssCrc());
         }
@@ -111,7 +111,7 @@ public sealed class GamePackDocumentBackingTests
             File.WriteAllBytes(fileName, bytes: GameFiles.Write(document));
 
             GamePack running = EngineFixture.Engine.GamePack;
-            GameFileErrorException error = Assert.Throws<GameFileErrorException>(() => EngineFixture.Engine.LoadHss(fileName, edit: false, progress: null, profile: GameProfile.ScenarioSet));
+            GameFileErrorException error = Assert.Throws<GameFileErrorException>(() => { _ = EngineFixture.Engine.LoadHss(fileName, edit: false, progress: null, profile: GameProfile.ScenarioSet); });
             Assert.Same(running, EngineFixture.Engine.GamePack);
             Assert.Equal("noname.hss", EngineFixture.Engine.HssFileName);
             Assert.Equal(fileName, error.Record.Path);
@@ -120,7 +120,7 @@ public sealed class GamePackDocumentBackingTests
 
             string goodFile = Path.Combine(EngineFixture.Root, "good.ohss");
             File.WriteAllBytes(goodFile, bytes: goodBytes);
-            EngineFixture.Engine.LoadHss(goodFile, edit: false, progress: null, profile: GameProfile.ScenarioSet);
+            _ = EngineFixture.Engine.LoadHss(goodFile, edit: false, progress: null, profile: GameProfile.ScenarioSet);
             // The game keeps its own form of the path, with backslashes on every system.
             Assert.Equal(goodFile, EngineFixture.Engine.HssFileName.Replace('\\', Path.DirectorySeparatorChar));
         }
@@ -158,8 +158,8 @@ public sealed class GamePackDocumentBackingTests
             string[] beforeUser = Inventory(userRoot);
             string[] beforeRelease = Inventory(Path.Combine(gameRoot, "Release"));
 
-            EngineFixture.Engine.LoadHss(firstFile, edit: false, progress: null, profile: GameProfile.ScenarioSet);
-            EngineFixture.Engine.LoadHss(secondFile, edit: false, progress: null, profile: GameProfile.ScenarioSet);
+            _ = EngineFixture.Engine.LoadHss(firstFile, edit: false, progress: null, profile: GameProfile.ScenarioSet);
+            _ = EngineFixture.Engine.LoadHss(secondFile, edit: false, progress: null, profile: GameProfile.ScenarioSet);
 
             Assert.Equal(beforeUser, Inventory(userRoot));
             Assert.Equal(beforeRelease, Inventory(Path.Combine(gameRoot, "Release")));

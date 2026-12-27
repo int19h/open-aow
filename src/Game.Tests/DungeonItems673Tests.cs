@@ -193,7 +193,7 @@ public sealed class DungeonItems673Tests(ITestOutputHelper output)
         // The write lands in the user directory of the session.
         string saved = Path.Combine(InstalledSave.Root, "Save", $"dungeon{FileBoundary.WriteExtension(DocumentKind.Save)}");
         session.Engine.SaveHsm(saved, progress: null, profile: GameProfile.WorldMap);
-        session.Engine.LoadHsm(saved, edit: false, progress: null!, profile: GameProfile.WorldMap);
+        _ = session.Engine.LoadHsm(saved, edit: false, progress: null!, profile: GameProfile.WorldMap);
         StrategicMap opened = (StrategicMap)session.Engine.HexSpriteMap!;
         opened.Activate();
 

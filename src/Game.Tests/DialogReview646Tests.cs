@@ -79,10 +79,10 @@ public sealed class DialogReview646Tests
             string mapFile = Path.Combine(user, "Save", "broken.oasg");
             File.WriteAllBytes(mapFile, bytes: GameFiles.Write(MapDocument()));
 
-            bool loaded = General.LoadGame(general, name: mapFile);
+            (bool Loaded, FileLogRecord? Record) loaded = General.LoadGame(general, name: mapFile);
 
-            Assert.False(loaded);
-            Assert.True(activated, userMessage: FileBoundary.LastFailure?.ToString() ?? "the read never reached activation");
+            Assert.False(loaded.Loaded);
+            Assert.True(activated, userMessage: loaded.Record?.ToString() ?? "the read never reached activation");
             Assert.Same(scope.Map, EngineFixture.Engine.HexSpriteMap);
             Assert.Same(scope.Map, EngineFixture.Engine.StrategicMap);
             Assert.True(mapWindow.MainWindow.Visible);

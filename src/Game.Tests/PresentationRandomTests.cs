@@ -1161,7 +1161,7 @@ public sealed class PresentationRandomTests
 
         private StrategicMap ReadSave()
         {
-            Engine.LoadHsm(InstalledSave.Stage(_userDirectory.FullName), edit: false, progress: null, profile: GameProfile.WorldMap);
+            _ = Engine.LoadHsm(InstalledSave.Stage(_userDirectory.FullName), edit: false, progress: null, profile: GameProfile.WorldMap);
             return Assert.IsType<StrategicMap>(Engine.HexSpriteMap);
         }
 

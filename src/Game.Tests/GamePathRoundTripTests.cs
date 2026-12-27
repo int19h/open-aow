@@ -99,7 +99,7 @@ public sealed class GamePathRoundTripTests : IDisposable
         Engine.SaveHss(file, progress: null, profile: GameProfile.ScenarioSet);
         JsonObject document = GameFiles.Read(ReadBack(file)).Document;
         Assert.Equal("scenario-set", ((JsonString)((JsonObject)document["$container"]!)["profile"]!).Value);
-        Engine.LoadHss(file, edit: false, progress: null, profile: GameProfile.ScenarioSet);
+        _ = Engine.LoadHss(file, edit: false, progress: null, profile: GameProfile.ScenarioSet);
         Assert.Same(set, Engine.GamePack);
         Assert.Equal(before, Image(set));
         SavesTheSameDocumentAgain(file, () => Engine.SaveHss(file, progress: null, profile: GameProfile.ScenarioSet));
@@ -144,7 +144,7 @@ public sealed class GamePathRoundTripTests : IDisposable
         GamePack set = Engine.GamePack;
         string file = Path.Combine(Folder, "Release.ohss");
         Engine.SaveHss(file, progress: null, profile: GameProfile.ScenarioSet);
-        Engine.LoadHss(file, edit: false, progress: null, profile: GameProfile.ScenarioSet);
+        _ = Engine.LoadHss(file, edit: false, progress: null, profile: GameProfile.ScenarioSet);
         string stored = Engine.HssFileName;
         int opens = 0;
         Action<FileLogRecord>? previousLog = FileBoundary.Log;
@@ -157,7 +157,7 @@ public sealed class GamePathRoundTripTests : IDisposable
         };
         try
         {
-            Engine.InitializeHexSpriteSet(file, progress: null);
+            _ = Engine.InitializeHexSpriteSet(file, progress: null);
         }
         finally
         {
@@ -201,13 +201,13 @@ public sealed class GamePathRoundTripTests : IDisposable
         GameMap? previous = Engine.HexSpriteMap;
         try
         {
-            Engine.LoadHsm(source, edit: true, progress: null, profile: GameProfile.TacticalMap);
+            _ = Engine.LoadHsm(source, edit: true, progress: null, profile: GameProfile.TacticalMap);
             CombatMap loaded = Assert.IsType<CombatMap>(Engine.HexSpriteMap);
             Assert.Same(loaded, Engine.CombatMap);
             Assert.Same(loaded, EngineFixture.Engine.CombatMap);
             Engine.SaveHsm(file, progress: null, profile: GameProfile.TacticalMap);
             Assert.Equal(constructed, ReadBack(file));
-            Engine.LoadHsm(file, edit: true, progress: null, profile: GameProfile.TacticalMap);
+            _ = Engine.LoadHsm(file, edit: true, progress: null, profile: GameProfile.TacticalMap);
             SavesTheSameDocumentAgain(file, () => Engine.SaveHsm(file, progress: null, profile: GameProfile.TacticalMap));
         }
         finally
