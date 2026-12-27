@@ -3,6 +3,7 @@ using Aow.Game.Magic;
 using Aow.Game.Magic.Abilities;
 using Aow.Game.Session;
 using Aow.Game.Units;
+using Aow.Game.World;
 using Aow.Game.World.Map;
 
 namespace Aow.Game.Catalog;
@@ -54,6 +55,12 @@ public static class CatalogName
     public static string ForText(TextControlItem item)
         => NonEmpty(Slug(item.Name), type: item.GetType());
 
+    public static string ForMapObject(MapObjectResource resource, bool combat)
+    {
+        string name = NonEmpty(Slug(resource.Name), type: resource.GetType());
+        return combat ? $"Combat.{name}" : name;
+    }
+
     public static string ForRow(MappingTable table, int position, string derivedName)
         => table.NameOf(position) ?? $"{derivedName}.{position}";
 
@@ -84,8 +91,11 @@ public static class CatalogName
     private static string NonEmpty(string name, Type type) => name.Length != 0 ? name : ClassStem(type);
 
     private static string ClassStem(Type type)
+        => ClassStem(type.DeclaringType is null ? type.Name : $"{type.DeclaringType.Name}.{type.Name}");
+
+    private static string ClassStem(string className)
     {
-        string stem = type.Name;
+        string stem = className;
         foreach (string suffix in new[] { ".Resource", "MapObjectResource", "Resource" })
         {
             if (HasSuffix(stem, suffix: suffix) && stem.Length != suffix.Length)
