@@ -22,7 +22,7 @@ public partial class Sign(CustomNode? owner) : Structure(owner)
     public new const int ClassId = 131_330;
 
     public DelphiStringList Text { get; } = [];
-    public BitList TextSeen { get; } = [];
+    public FlagIndexSet TextSeen { get; } = new();
 
     // Sign.pas:105
     public override void PersistFields(IPersister persister)
@@ -51,12 +51,12 @@ public partial class Sign(CustomNode? owner) : Structure(owner)
         StrategicMap strategicMap = GetEngine().StrategicMap;
         if (!strategicMap.Status.Contains(HexSpriteMapStatuses.Editting))
         {
-            TextSeen[PlayerIdExtensions.ToOriginal(strategicMap.SeatedPlayer)] = true;
+            TextSeen.Write(PlayerIdExtensions.ToOriginal(strategicMap.SeatedPlayer), marked: true);
         }
     }
 
     // Sign.pas:113
-    public bool GetTextSeen(PlayerId? player) => TextSeen[PlayerIdExtensions.ToOriginal(player)];
+    public bool GetTextSeen(PlayerId? player) => TextSeen.Read(PlayerIdExtensions.ToOriginal(player));
 
     // Sign.pas:116
     public void SetText(DelphiStringCollection text)

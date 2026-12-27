@@ -241,14 +241,14 @@ public static class PersistSupport
 
     /// <summary>
     /// A TBitList stream. The save writes what <c>SaveToStream</c> writes. A present member loads
-    /// its stored bits. With the emulation switch off, the count stays the stored count. With the
-    /// switch on, the count is raised to the capacity as <c>LoadFromStream</c> raises it, and the
-    /// load takes the bytes past the stored bits (<see cref="BitListImage.ReadPast"/>,
-    /// <see cref="BitListOverRead"/>, deviations.md). An absent member leaves the list as it was.
-    /// A load returns the stored image, for <see cref="BitListOverRead"/>, and null when the member
-    /// is absent.
+    /// its stored bits into <paramref name="list"/>. With the emulation switch off, the count stays
+    /// the stored count. With the switch on, the count is raised to the capacity as
+    /// <c>LoadFromStream</c> raises it, and the load takes the bytes past the stored bits
+    /// (<see cref="BitListImage.ReadPast"/>, <see cref="BitListOverRead"/>, deviations.md). An absent
+    /// member leaves the set as it was. A load returns the stored image, for
+    /// <see cref="BitListOverRead"/>, and null when the member is absent.
     /// </summary>
-    public static BitListImage? BitList(this IPersister persister, string name, BitList list)
+    public static BitListImage? BitList(this IPersister persister, string name, FlagIndexSet list)
     {
         if (persister.BitList(name, value: list.SaveImage()) is not { } stored || !persister.Loading)
         {
@@ -391,7 +391,7 @@ public static class PersistSupport
     /// It emulates a bug of the original, so it runs only on a load that emulates them
     /// (<see cref="EmulatesOriginalBugs"/>, deviations.md).
     /// </summary>
-    public static void BitListOverRead(this IPersister persister, BitList list, BitListImage stored, EngineObject owner, Action<IPersister> following)
+    public static void BitListOverRead(this IPersister persister, FlagIndexSet list, BitListImage stored, EngineObject owner, Action<IPersister> following)
     {
         int extra = ((list.Count + 7) >> 3) - stored.Bits.Length;
         if (!persister.EmulatesOriginalBugs() || extra <= 0 || stored.ReadPast is not null)
@@ -402,10 +402,10 @@ public static class PersistSupport
         ObjectNode node = TreeWriter.Write(new MemberGroup(following), factory: persister.Factory);
         FormatSchema schema = FormatSchema.Current;
         byte[] data = OriginalBackend.WriteData(node, classValue: schema.Get(NameTable.Stored(owner.GetType())), schema: schema, engine: "game");
-        Span<byte> bits = list.List.Span;
-        for (int i = 0; i < extra && i < data.Length; i++)
+        int taken = Math.Min(extra, data.Length);
+        if (taken > 0)
         {
-            bits[stored.Bits.Length + i] = data[i];
+            list.WriteExtraBits(storedByteCount: stored.Bits.Length, extra: data.AsSpan(start: 0, length: taken));
         }
     }
 

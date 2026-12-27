@@ -149,36 +149,37 @@ public sealed class ResourcePayloadTests
     [Fact]
     public void ABitListLoadsTheImageTheStreamLoads()
     {
-        BitList counted = new() { Count = 13 };
-        counted[0] = true;
-        counted[2] = true;
-        counted[12] = true;
+        FlagIndexSet counted = new();
+        counted.Write(0, marked: true);
+        counted.Write(2, marked: true);
+        counted.Write(12, marked: true);
         ObjectNode saved = TreeWriter.Write(new Holder((persister, _) => PersistSupport.BitList(persister, name: "AIValidAttackPlayers", list: counted)), factory: Factory);
         Assert.Equal([0, 13, 0, 0, 0, 0x05, 0x10], Payload("Player", property: "AIValidAttackPlayers", tree: saved));
 
         byte[] payload = [2, 32, 0, 0, 0, 0x05, 0x10, 0x00, 0x80];
-        BitList source = [];
+        FlagIndexSet source = new();
         source.LoadImage(new BitListImage(Default: 2, Count: 32, Bits: [0x05, 0x10, 0x00, 0x80]));
         ObjectNode written = TreeWriter.Write(new Holder((persister, _) => PersistSupport.BitList(persister, name: "AIValidAttackPlayers", list: source)), factory: Factory);
         Assert.Equal(payload, Payload("Player", property: "AIValidAttackPlayers", tree: written));
         foreach (ObjectNode tree in Backends("Player", tree: Stored("Player", property: "AIValidAttackPlayers", payload)))
         {
-            BitList loaded = [];
-            _ = loaded.Add(true);
+            FlagIndexSet loaded = new();
+            loaded.Write(0, marked: true);
             TreeReader.Read(tree, objectValue: new Holder((persister, _) => PersistSupport.BitList(persister, name: "AIValidAttackPlayers", list: loaded)), factory: Factory);
             Assert.Equal(payload, BitImage(loaded));
-            Assert.True(loaded[31]);
-            Assert.False(loaded[30]);
+            Assert.True(loaded.Read(31));
+            Assert.False(loaded.Read(30));
         }
-        BitList untouched = [];
-        _ = untouched.Add(true);
+
+        FlagIndexSet untouched = new();
+        untouched.Write(0, marked: true);
         byte[] before = BitImage(untouched);
         TreeReader.Read(new ObjectNode(null, slot: null), objectValue: new Holder((persister, _) => PersistSupport.BitList(persister, name: "AIValidAttackPlayers", list: untouched)), factory: Factory);
         Assert.Equal(before, BitImage(untouched));
     }
 
     // The bytes TBitList.SaveToStream writes for a list: its default byte, its count and its bits.
-    private static byte[] BitImage(BitList list)
+    private static byte[] BitImage(FlagIndexSet list)
     {
         BitListImage image = list.SaveImage();
         byte[] bytes = new byte[5 + image.Bits.Length];

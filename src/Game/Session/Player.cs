@@ -94,7 +94,7 @@ public sealed class Player : EngineObject, IOwned<PlayerCollection>, IOwnedSink<
         KnownStructures = new PlayerStructureList(null) { Holder = CreationHolder() };
         _messages = [];
         DiplomaticActions = new DiplomaticActionList(null) { Holder = CreationHolder() };
-        AIValidAttackPlayers = [];
+        AIValidAttackPlayers = new FlagIndexSet();
         PbemSettings = new PbemPlayerSettings(null) { Holder = CreationHolder() };
         LegacyRelations = [];
         HeroEmerging = false;
@@ -195,8 +195,8 @@ public sealed class Player : EngineObject, IOwned<PlayerCollection>, IOwnedSink<
     public DiplomaticActionList DiplomaticActions { get; private set; }
     public DiplomaticActionList? DiplomaticActionsOrNull => DiplomaticActions;
     [AllowNull]
-    public BitList AIValidAttackPlayers { get; private set; }
-    public BitList? AIValidAttackPlayersOrNull => AIValidAttackPlayers;
+    public FlagIndexSet AIValidAttackPlayers { get; private set; }
+    public FlagIndexSet? AIValidAttackPlayersOrNull => AIValidAttackPlayers;
 
     /// <summary>The day each player was first seen, by player index. A player not yet seen is -1.</summary>
     public List<int> FirstDaySeen { get; }
@@ -1680,7 +1680,7 @@ public sealed class Player : EngineObject, IOwned<PlayerCollection>, IOwnedSink<
             if (playerNumber != PlayerIdExtensions.ToOriginal(PlayerIndex))
             {
                 DiplomaticRelation diplomaticRelation = DiplomaticRelations.GetDiplomaticRelation(PlayerId.FromOriginal((sbyte)playerNumber));
-                AIValidAttackPlayers[playerNumber] = diplomaticRelation == DiplomaticRelation.War;
+                AIValidAttackPlayers.Write(playerNumber, marked: diplomaticRelation == DiplomaticRelation.War);
             }
         }
     }
@@ -1942,7 +1942,7 @@ public sealed class Player : EngineObject, IOwned<PlayerCollection>, IOwnedSink<
         Assert(PlayerIndex != PlayerId.Independent, message: "", file: "Player.PAS", line: 1390);
         if (PlayerType is (>= PlayerType.Cpu1 and <= PlayerType.Cpu3) or PlayerType.Cpu4 or PlayerType.Cpu5 || UsesCpuAttackTable())
         {
-            return AIValidAttackPlayers[PlayerIdExtensions.ToOriginal(player)];
+            return AIValidAttackPlayers.Read(PlayerIdExtensions.ToOriginal(player));
         }
         else
         {

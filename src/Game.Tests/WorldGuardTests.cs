@@ -96,7 +96,7 @@ public sealed class WorldGuardTests
         StrategicMap map = new(null, holder: EngineFixture.Engine) { ConnectionType = PlayerConnectionType.Local };
         using IDisposable scope = EngineFixture.UseMap(map);
         Sign detachedSign = new(null);
-        detachedSign.TextSeen[0] = true;
+        detachedSign.TextSeen.Write(0, marked: true);
         Assert.Null(detachedSign.GetEngine());
 
         ObjectNode written = TreeWriter.Write(detachedSign, factory: new EnginePersistableFactory(EngineFixture.Engine));

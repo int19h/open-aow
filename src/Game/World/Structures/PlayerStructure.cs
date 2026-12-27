@@ -31,7 +31,7 @@ public partial class PlayerStructure(CustomNode? owner) : Structure(owner), IFie
     public byte ProductionPriority { get; private set; }
 
     private byte _flagId;
-    private readonly BitList _victoryLocations = [];
+    private readonly FlagIndexSet _victoryLocations = new();
 
     public byte UnfogRange { get; protected set; }
 
@@ -110,7 +110,7 @@ public partial class PlayerStructure(CustomNode? owner) : Structure(owner), IFie
                     query.Value += 3_584;
                 }
 
-                if (strategicMap.VictoryCondition == StrategicMapVictoryCondition.CaptureLocations && _victoryLocations[PlayerIdExtensions.ToOriginal(strategicMap.SeatedPlayer)])
+                if (strategicMap.VictoryCondition == StrategicMapVictoryCondition.CaptureLocations && _victoryLocations.Read(PlayerIdExtensions.ToOriginal(strategicMap.SeatedPlayer)))
                 {
                     query.Value |= 0b0001_0000_0000_0000_0000_0000_0000;
                 }
@@ -417,7 +417,7 @@ public partial class PlayerStructure(CustomNode? owner) : Structure(owner), IFie
             {
                 for (int i = 1, last = GetEngine().StrategicMap.Players.Count - 1; i <= last; i++)
                 {
-                    if (_victoryLocations[i])
+                    if (_victoryLocations.Read(i))
                     {
                         if (i == PlayerIdExtensions.ToOriginal(Player) || (GetEngine().StrategicMap.AlliedVictory && GetEngine().StrategicMap.Players.GetDiplomaticRelation(Player, otherPlayer: PlayerId.FromOriginal((sbyte)i)) == DiplomaticRelation.Alliance))
                         {
@@ -637,14 +637,14 @@ public partial class PlayerStructure(CustomNode? owner) : Structure(owner), IFie
     }
 
     // Structur.PAS:1986
-    public bool GetVictoryLocation(PlayerId player) => _victoryLocations[player.Value];
+    public bool GetVictoryLocation(PlayerId player) => _victoryLocations.Read(player.Value);
 
     // Structur.PAS:1991
     public void SetVictoryLocation(PlayerId player, bool value)
     {
-        if (_victoryLocations[player.Value] != value)
+        if (_victoryLocations.Read(player.Value) != value)
         {
-            _victoryLocations[player.Value] = value;
+            _victoryLocations.Write(player.Value, marked: value);
             if (value)
             {
                 GetEngine().StrategicMap.Players.GetPlayers(player).RegisterVictoryLocation(this);
@@ -663,7 +663,7 @@ public partial class PlayerStructure(CustomNode? owner) : Structure(owner), IFie
     {
         for (int i = 1, last = _victoryLocations.Count - 1; i <= last; i++)
         {
-            if (_victoryLocations[i])
+            if (_victoryLocations.Read(i))
             {
                 StrategicMap strategicMap = GetEngine().StrategicMap;
                 if (strategicMap.Players.FindPlayer(i) is not null)
@@ -672,7 +672,7 @@ public partial class PlayerStructure(CustomNode? owner) : Structure(owner), IFie
                 }
                 else
                 {
-                    _victoryLocations[i] = false;
+                    _victoryLocations.Write(i, marked: false);
                 }
             }
         }
@@ -683,7 +683,7 @@ public partial class PlayerStructure(CustomNode? owner) : Structure(owner), IFie
     {
         for (int i = 1, last = _victoryLocations.Count - 1; i <= last; i++)
         {
-            if (_victoryLocations[i] && GetEngine().StrategicMap.Players.FindPlayer(i) is not null)
+            if (_victoryLocations.Read(i) && GetEngine().StrategicMap.Players.FindPlayer(i) is not null)
             {
                 GetEngine().StrategicMap.Players.GetPlayers(i).UnregisterVictoryLocation(this);
             }

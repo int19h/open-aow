@@ -36,7 +36,7 @@ public class UpdateSignTokenEvent(CustomNode? owner) : TokenEvent(owner)
         {
             sign.SetText(Text);
             sign.TextSeen.Clear();
-            sign.TextSeen[PlayerIdExtensions.ToOriginal(GetEngine().StrategicMap.CurrentPlayer)] = true;
+            sign.TextSeen.Write(PlayerIdExtensions.ToOriginal(GetEngine().StrategicMap.CurrentPlayer), marked: true);
             return ExecuteResult.Done;
         }
         else

@@ -90,7 +90,7 @@ public sealed partial class PersistEquivalenceTests
             SchemaClass classValue = s_schema.Get("Player");
             EnginePersistableFactory emulating = new(EngineFixture.Engine) { EmulateOriginalBugs = true };
             using Player source = NewPlayer(index: 1);
-            source.AIValidAttackPlayers[12] = true;
+            source.AIValidAttackPlayers.Write(12, marked: true);
             Assert.Equal(13, source.AIValidAttackPlayers.Count);
             ObjectNode tree = OriginalBackend.Read(Image(source), classValue: classValue, schema: s_schema, engine: "game");
             byte[] readPast = ((BitListNode)tree.Find("AIValidAttackPlayers")!).ReadPast!.Value.ToArray();
@@ -102,12 +102,12 @@ public sealed partial class PersistEquivalenceTests
                 using Player normal = NewPlayer(index: 1);
                 TreeReader.Read(read, objectValue: normal, factory: Factory);
                 Assert.Equal(13, normal.AIValidAttackPlayers.Count);
-                Assert.Equal(32, normal.AIValidAttackPlayers.Capacity);
-                Assert.Equal(new byte[2], normal.AIValidAttackPlayers.List.Span[2..4].ToArray());
+                Assert.True(normal.AIValidAttackPlayers.Read(12));
+                Assert.False(normal.AIValidAttackPlayers.Read(16));
                 using Player emulated = NewPlayer(index: 1);
                 TreeReader.Read(read, objectValue: emulated, factory: emulating);
                 Assert.Equal(32, emulated.AIValidAttackPlayers.Count);
-                Assert.Equal(readPast, emulated.AIValidAttackPlayers.List.Span[2..4].ToArray());
+                Assert.Equal(readPast, emulated.AIValidAttackPlayers.SaveImage().Bits[2..4]);
             }
 
             ObjectNode altered = new(tree.ClassName, slot: tree.Slot);
@@ -120,7 +120,7 @@ public sealed partial class PersistEquivalenceTests
 
             using Player viaAltered = NewPlayer(index: 1);
             TreeReader.Read(altered, objectValue: viaAltered, factory: emulating);
-            Assert.Equal([0xAA, 0xBB], viaAltered.AIValidAttackPlayers.List.Span[2..4].ToArray());
+            Assert.Equal([0xAA, 0xBB], viaAltered.AIValidAttackPlayers.SaveImage().Bits[2..4]);
         });
     }
 

@@ -90,7 +90,7 @@ public sealed class SiegeBattleTests(ITestOutputHelper output)
         public Action<CombatMap>? BeforeFrame { get; init; }
 
         // The terrain the attacked city stands on, or null for the city's own.
-        public TerrainType? CityTerrain { get; set; }
+        public TerrainType? CityTerrain { get; init; }
 
         public void Dispose() => _session.Dispose();
 

@@ -208,10 +208,10 @@ public sealed class CampaignVictoryHookTests
     {
         FieldInfo field = typeof(PlayerStructure).GetField("_victoryLocations", bindingAttr: BindingFlags.Instance | BindingFlags.NonPublic)
             ?? throw new InvalidOperationException("the victory bits are missing");
-        BitList bits = field.GetValue(structure) as BitList
+        FlagIndexSet bits = field.GetValue(structure) as FlagIndexSet
             ?? throw new InvalidOperationException("the victory bits are missing");
         PlayerId id = PlayerId.FromOriginal(player) ?? throw new InvalidOperationException("the player is missing");
-        bits[id.Value] = true;
+        bits.Write(id.Value, marked: true);
     }
 
     private static BareLocation Place(OwningNode list, int id, string label, bool victory, bool endGame = false)

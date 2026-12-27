@@ -409,7 +409,7 @@ public sealed class DroppedObjectReportTests
 
         public EngineClass CampaignClass { get; }
 
-        public string Saved { get; private set; }
+        public string Saved { get; }
 
         public void Dispose()
         {

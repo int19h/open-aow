@@ -1661,6 +1661,7 @@
             ],
             "MoveControlSettings.Path": {
               "$type": "Aow.Game.World.Movement.MovePath",
+              "DefaultItemList\u00601.Capacity": 0,
               "DefaultItemList\u00601.Default": {
                 "$type": "Aow.Game.World.Movement.PathStep",
                 "PathStep.Location": {
@@ -1671,7 +1672,6 @@
                 },
                 "PathStep.MoveCost": 0
               },
-              "DefaultItemList\u00601._capacity": 0,
               "DefaultItemList\u00601._count": 0,
               "DefaultItemList\u00601._list": []
             },
@@ -2970,6 +2970,7 @@
           ],
           "MoveControlSettings.Path": {
             "$type": "Aow.Game.World.Movement.MovePath",
+            "DefaultItemList\u00601.Capacity": 0,
             "DefaultItemList\u00601.Default": {
               "$type": "Aow.Game.World.Movement.PathStep",
               "PathStep.Location": {
@@ -2980,7 +2981,6 @@
               },
               "PathStep.MoveCost": 0
             },
-            "DefaultItemList\u00601._capacity": 0,
             "DefaultItemList\u00601._count": 0,
             "DefaultItemList\u00601._list": []
           },
@@ -3662,6 +3662,7 @@
         },
         "AIMoveControlSettings.TransportPath": {
           "$type": "Aow.Game.World.Movement.MovePath",
+          "DefaultItemList\u00601.Capacity": 0,
           "DefaultItemList\u00601.Default": {
             "$type": "Aow.Game.World.Movement.PathStep",
             "PathStep.Location": {
@@ -3672,7 +3673,6 @@
             },
             "PathStep.MoveCost": 0
           },
-          "DefaultItemList\u00601._capacity": 0,
           "DefaultItemList\u00601._count": 0,
           "DefaultItemList\u00601._list": []
         },
@@ -4437,6 +4437,7 @@
             ],
             "MoveControlSettings.Path": {
               "$type": "Aow.Game.World.Movement.MovePath",
+              "DefaultItemList\u00601.Capacity": 0,
               "DefaultItemList\u00601.Default": {
                 "$type": "Aow.Game.World.Movement.PathStep",
                 "PathStep.Location": {
@@ -4447,7 +4448,6 @@
                 },
                 "PathStep.MoveCost": 0
               },
-              "DefaultItemList\u00601._capacity": 0,
               "DefaultItemList\u00601._count": 0,
               "DefaultItemList\u00601._list": []
             },
@@ -4812,6 +4812,7 @@
         "AIMoveExecutorMove.Moves": 0,
         "AIMoveExecutorMove.Path": {
           "$type": "Aow.Game.World.Movement.MovePath",
+          "DefaultItemList\u00601.Capacity": 0,
           "DefaultItemList\u00601.Default": {
             "$type": "Aow.Game.World.Movement.PathStep",
             "PathStep.Location": {
@@ -4822,7 +4823,6 @@
             },
             "PathStep.MoveCost": 0
           },
-          "DefaultItemList\u00601._capacity": 0,
           "DefaultItemList\u00601._count": 0,
           "DefaultItemList\u00601._list": []
         },
@@ -5597,6 +5597,7 @@
           ],
           "MoveControlSettings.Path": {
             "$type": "Aow.Game.World.Movement.MovePath",
+            "DefaultItemList\u00601.Capacity": 0,
             "DefaultItemList\u00601.Default": {
               "$type": "Aow.Game.World.Movement.PathStep",
               "PathStep.Location": {
@@ -5607,7 +5608,6 @@
               },
               "PathStep.MoveCost": 0
             },
-            "DefaultItemList\u00601._capacity": 0,
             "DefaultItemList\u00601._count": 0,
             "DefaultItemList\u00601._list": []
           },
@@ -6746,6 +6746,7 @@
             ],
             "MoveControlSettings.Path": {
               "$type": "Aow.Game.World.Movement.MovePath",
+              "DefaultItemList\u00601.Capacity": 0,
               "DefaultItemList\u00601.Default": {
                 "$type": "Aow.Game.World.Movement.PathStep",
                 "PathStep.Location": {
@@ -6756,7 +6757,6 @@
                 },
                 "PathStep.MoveCost": 0
               },
-              "DefaultItemList\u00601._capacity": 0,
               "DefaultItemList\u00601._count": 0,
               "DefaultItemList\u00601._list": []
             },
@@ -7815,6 +7815,7 @@
             ],
             "MoveControlSettings.Path": {
               "$type": "Aow.Game.World.Movement.MovePath",
+              "DefaultItemList\u00601.Capacity": 0,
               "DefaultItemList\u00601.Default": {
                 "$type": "Aow.Game.World.Movement.PathStep",
                 "PathStep.Location": {
@@ -7825,7 +7826,6 @@
                 },
                 "PathStep.MoveCost": 0
               },
-              "DefaultItemList\u00601._capacity": 0,
               "DefaultItemList\u00601._count": 0,
               "DefaultItemList\u00601._list": []
             },
@@ -8354,6 +8354,7 @@
         "AdjacentArmy.Moves": 0,
         "AdjacentArmy.Path": {
           "$type": "Aow.Game.World.Movement.MovePath",
+          "DefaultItemList\u00601.Capacity": 0,
           "DefaultItemList\u00601.Default": {
             "$type": "Aow.Game.World.Movement.PathStep",
             "PathStep.Location": {
@@ -8364,7 +8365,6 @@
             },
             "PathStep.MoveCost": 0
           },
-          "DefaultItemList\u00601._capacity": 0,
           "DefaultItemList\u00601._count": 0,
           "DefaultItemList\u00601._list": []
         },
@@ -9017,6 +9017,7 @@
             ],
             "MoveControlSettings.Path": {
               "$type": "Aow.Game.World.Movement.MovePath",
+              "DefaultItemList\u00601.Capacity": 0,
               "DefaultItemList\u00601.Default": {
                 "$type": "Aow.Game.World.Movement.PathStep",
                 "PathStep.Location": {
@@ -9027,7 +9028,6 @@
                 },
                 "PathStep.MoveCost": 0
               },
-              "DefaultItemList\u00601._capacity": 0,
               "DefaultItemList\u00601._count": 0,
               "DefaultItemList\u00601._list": []
             },
@@ -12202,6 +12202,7 @@
             ],
             "MoveControlSettings.Path": {
               "$type": "Aow.Game.World.Movement.MovePath",
+              "DefaultItemList\u00601.Capacity": 0,
               "DefaultItemList\u00601.Default": {
                 "$type": "Aow.Game.World.Movement.PathStep",
                 "PathStep.Location": {
@@ -12212,7 +12213,6 @@
                 },
                 "PathStep.MoveCost": 0
               },
-              "DefaultItemList\u00601._capacity": 0,
               "DefaultItemList\u00601._count": 0,
               "DefaultItemList\u00601._list": []
             },
@@ -15937,25 +15937,25 @@
         },
         "MoveControl.GapEnds": {
           "$type": "Aow.Game.World.Map.MapCoordinateList",
+          "DefaultItemList\u00601.Capacity": 0,
           "DefaultItemList\u00601.Default": {
             "$type": "Aow.Game.World.Map.MapCoordinate",
             "MapCoordinate.MapLevel": -1,
             "MapCoordinate.X": -1,
             "MapCoordinate.Y": -1
           },
-          "DefaultItemList\u00601._capacity": 0,
           "DefaultItemList\u00601._count": 0,
           "DefaultItemList\u00601._list": []
         },
         "MoveControl.GapStarts": {
           "$type": "Aow.Game.World.Map.MapCoordinateList",
+          "DefaultItemList\u00601.Capacity": 0,
           "DefaultItemList\u00601.Default": {
             "$type": "Aow.Game.World.Map.MapCoordinate",
             "MapCoordinate.MapLevel": -1,
             "MapCoordinate.X": -1,
             "MapCoordinate.Y": -1
           },
-          "DefaultItemList\u00601._capacity": 0,
           "DefaultItemList\u00601._count": 0,
           "DefaultItemList\u00601._list": "$ref:$.MoveControl.GapEnds.DefaultItemList\u00601._list"
         },
@@ -15997,6 +15997,7 @@
           "GameMap.FogEnabled": true,
           "GameMap.Frame": 0,
           "GameMap.HexSpriteChanged": null,
+          "GameMap.HssFileName": "",
           "GameMap.MapChanged": null,
           "GameMap.MapChangedLockCount": 0,
           "GameMap.MapContainer": null,
@@ -16014,6 +16015,7 @@
             },
             "HexSpriteMapMouse.Button": 0,
             "HexSpriteMapMouse.ButtonReleased": null,
+            "HexSpriteMapMouse.Capture": null,
             "HexSpriteMapMouse.CaptureChanged": null,
             "HexSpriteMapMouse.CursorMode": 0,
             "HexSpriteMapMouse.CursorVisible": false,
@@ -16031,7 +16033,6 @@
             "HexSpriteMapMouse.Shift": 0,
             "HexSpriteMapMouse.X": -2147483648,
             "HexSpriteMapMouse.Y": -2147483648,
-            "HexSpriteMapMouse._capture": null,
             "HexSpriteMapMouse._cursor": 0,
             "HexSpriteMapMouse._status": 0
           },
@@ -16120,7 +16121,6 @@
             "FixedVisibleHexSprite._status": 0
           },
           "GameMap._hexSelectorVisible": false,
-          "GameMap._hssFileName": "",
           "GameMap._messageFrame": 0,
           "GameMap._messageText": "",
           "GameMap._progress": null,
@@ -16515,25 +16515,25 @@
             },
             "MoveControl.GapEnds": {
               "$type": "Aow.Game.World.Map.MapCoordinateList",
+              "DefaultItemList\u00601.Capacity": 0,
               "DefaultItemList\u00601.Default": {
                 "$type": "Aow.Game.World.Map.MapCoordinate",
                 "MapCoordinate.MapLevel": -1,
                 "MapCoordinate.X": -1,
                 "MapCoordinate.Y": -1
               },
-              "DefaultItemList\u00601._capacity": 0,
               "DefaultItemList\u00601._count": 0,
               "DefaultItemList\u00601._list": "$ref:$.MoveControl.GapEnds.DefaultItemList\u00601._list"
             },
             "MoveControl.GapStarts": {
               "$type": "Aow.Game.World.Map.MapCoordinateList",
+              "DefaultItemList\u00601.Capacity": 0,
               "DefaultItemList\u00601.Default": {
                 "$type": "Aow.Game.World.Map.MapCoordinate",
                 "MapCoordinate.MapLevel": -1,
                 "MapCoordinate.X": -1,
                 "MapCoordinate.Y": -1
               },
-              "DefaultItemList\u00601._capacity": 0,
               "DefaultItemList\u00601._count": 0,
               "DefaultItemList\u00601._list": "$ref:$.MoveControl.GapEnds.DefaultItemList\u00601._list"
             },
@@ -16843,13 +16843,13 @@
             "MoveControl.TransporterArmy": null,
             "MoveControl._directRoute": {
               "$type": "Aow.Game.World.Map.MapCoordinateList",
+              "DefaultItemList\u00601.Capacity": 0,
               "DefaultItemList\u00601.Default": {
                 "$type": "Aow.Game.World.Map.MapCoordinate",
                 "MapCoordinate.MapLevel": -1,
                 "MapCoordinate.X": -1,
                 "MapCoordinate.Y": -1
               },
-              "DefaultItemList\u00601._capacity": 0,
               "DefaultItemList\u00601._count": 0,
               "DefaultItemList\u00601._list": "$ref:$.MoveControl.GapEnds.DefaultItemList\u00601._list"
             },
@@ -17066,16 +17066,10 @@
                     }
                   },
                   "Player.AIValidAttackPlayers": {
-                    "$type": "Aow.Engine.Collections.BitList",
-                    "BitList.List": {
-                      "$type": "System.Memory\u00601[[System.Byte, System.Private.CoreLib, Version=11.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
-                      "Memory\u00601._index": 0,
-                      "Memory\u00601._length": 0,
-                      "Memory\u00601._object": null
-                    },
-                    "BitList._capacity": 0,
-                    "BitList._count": 0,
-                    "BitList._default": 0
+                    "$type": "Aow.Engine.Collections.FlagIndexSet",
+                    "FlagIndexSet.Count": 0,
+                    "FlagIndexSet.Default": 0,
+                    "FlagIndexSet._marked": []
                   },
                   "Player.ArmyUpkeep": 0,
                   "Player.BaseHeroJoinDay": -1,
@@ -17571,16 +17565,10 @@
                     }
                   },
                   "Player.AIValidAttackPlayers": {
-                    "$type": "Aow.Engine.Collections.BitList",
-                    "BitList.List": {
-                      "$type": "System.Memory\u00601[[System.Byte, System.Private.CoreLib, Version=11.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
-                      "Memory\u00601._index": 0,
-                      "Memory\u00601._length": 0,
-                      "Memory\u00601._object": null
-                    },
-                    "BitList._capacity": 0,
-                    "BitList._count": 0,
-                    "BitList._default": 0
+                    "$type": "Aow.Engine.Collections.FlagIndexSet",
+                    "FlagIndexSet.Count": 0,
+                    "FlagIndexSet.Default": 0,
+                    "FlagIndexSet._marked": []
                   },
                   "Player.ArmyUpkeep": 0,
                   "Player.BaseHeroJoinDay": -1,
@@ -18069,16 +18057,10 @@
                     }
                   },
                   "Player.AIValidAttackPlayers": {
-                    "$type": "Aow.Engine.Collections.BitList",
-                    "BitList.List": {
-                      "$type": "System.Memory\u00601[[System.Byte, System.Private.CoreLib, Version=11.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
-                      "Memory\u00601._index": 0,
-                      "Memory\u00601._length": 0,
-                      "Memory\u00601._object": null
-                    },
-                    "BitList._capacity": 0,
-                    "BitList._count": 0,
-                    "BitList._default": 0
+                    "$type": "Aow.Engine.Collections.FlagIndexSet",
+                    "FlagIndexSet.Count": 0,
+                    "FlagIndexSet.Default": 0,
+                    "FlagIndexSet._marked": []
                   },
                   "Player.ArmyUpkeep": 0,
                   "Player.BaseHeroJoinDay": -1,
@@ -18815,6 +18797,7 @@
               ],
               "MoveControlSettings.Path": {
                 "$type": "Aow.Game.World.Movement.MovePath",
+                "DefaultItemList\u00601.Capacity": 0,
                 "DefaultItemList\u00601.Default": {
                   "$type": "Aow.Game.World.Movement.PathStep",
                   "PathStep.Location": {
@@ -18825,7 +18808,6 @@
                   },
                   "PathStep.MoveCost": 0
                 },
-                "DefaultItemList\u00601._capacity": 0,
                 "DefaultItemList\u00601._count": 0,
                 "DefaultItemList\u00601._list": []
               },
@@ -19470,13 +19452,13 @@
         "MoveControl.TransporterArmy": null,
         "MoveControl._directRoute": {
           "$type": "Aow.Game.World.Map.MapCoordinateList",
+          "DefaultItemList\u00601.Capacity": 0,
           "DefaultItemList\u00601.Default": {
             "$type": "Aow.Game.World.Map.MapCoordinate",
             "MapCoordinate.MapLevel": -1,
             "MapCoordinate.X": -1,
             "MapCoordinate.Y": -1
           },
-          "DefaultItemList\u00601._capacity": 0,
           "DefaultItemList\u00601._count": 0,
           "DefaultItemList\u00601._list": "$ref:$.MoveControl.GapEnds.DefaultItemList\u00601._list"
         },
@@ -19861,6 +19843,7 @@
         ],
         "MoveControlSettings.Path": {
           "$type": "Aow.Game.World.Movement.MovePath",
+          "DefaultItemList\u00601.Capacity": 0,
           "DefaultItemList\u00601.Default": {
             "$type": "Aow.Game.World.Movement.PathStep",
             "PathStep.Location": {
@@ -19871,7 +19854,6 @@
             },
             "PathStep.MoveCost": 0
           },
-          "DefaultItemList\u00601._capacity": 0,
           "DefaultItemList\u00601._count": 0,
           "DefaultItemList\u00601._list": []
         },
@@ -20256,6 +20238,7 @@
           ],
           "MoveControlSettings.Path": {
             "$type": "Aow.Game.World.Movement.MovePath",
+            "DefaultItemList\u00601.Capacity": 0,
             "DefaultItemList\u00601.Default": {
               "$type": "Aow.Game.World.Movement.PathStep",
               "PathStep.Location": {
@@ -20266,7 +20249,6 @@
               },
               "PathStep.MoveCost": 0
             },
-            "DefaultItemList\u00601._capacity": 0,
             "DefaultItemList\u00601._count": 0,
             "DefaultItemList\u00601._list": []
           },
@@ -20343,6 +20325,7 @@
         "MoveSettings.Moves": 0,
         "MoveSettings.Path": {
           "$type": "Aow.Game.World.Movement.MovePath",
+          "DefaultItemList\u00601.Capacity": 0,
           "DefaultItemList\u00601.Default": {
             "$type": "Aow.Game.World.Movement.PathStep",
             "PathStep.Location": {
@@ -20353,7 +20336,6 @@
             },
             "PathStep.MoveCost": 0
           },
-          "DefaultItemList\u00601._capacity": 0,
           "DefaultItemList\u00601._count": 0,
           "DefaultItemList\u00601._list": []
         },
@@ -20482,16 +20464,14 @@
         "EngineObject._owner": "$owner",
         "PadControl.PadResources": [],
         "PadControl.TerrainTypes": {
-          "$type": "Aow.Engine.Collections.BitList",
-          "BitList.List": {
-            "$type": "System.Memory\u00601[[System.Byte, System.Private.CoreLib, Version=11.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
-            "Memory\u00601._index": 0,
-            "Memory\u00601._length": 0,
-            "Memory\u00601._object": null
+          "$type": "System.Collections.Generic.SortedSet\u00601[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+          "SortedSet\u00601.comparer": {
+            "$type": "System.Collections.Generic.EnumComparer\u00601[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
           },
-          "BitList._capacity": 0,
-          "BitList._count": 0,
-          "BitList._default": 0
+          "SortedSet\u00601.count": 0,
+          "SortedSet\u00601.root": null,
+          "SortedSet\u00601.siInfo": null,
+          "SortedSet\u00601.version": 0
         }
       }
     }
@@ -20665,16 +20645,10 @@
           }
         },
         "Player.AIValidAttackPlayers": {
-          "$type": "Aow.Engine.Collections.BitList",
-          "BitList.List": {
-            "$type": "System.Memory\u00601[[System.Byte, System.Private.CoreLib, Version=11.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
-            "Memory\u00601._index": 0,
-            "Memory\u00601._length": 0,
-            "Memory\u00601._object": null
-          },
-          "BitList._capacity": 0,
-          "BitList._count": 0,
-          "BitList._default": 0
+          "$type": "Aow.Engine.Collections.FlagIndexSet",
+          "FlagIndexSet.Count": 0,
+          "FlagIndexSet.Default": 0,
+          "FlagIndexSet._marked": []
         },
         "Player.ArmyUpkeep": 0,
         "Player.BaseHeroJoinDay": -1,
@@ -21184,16 +21158,10 @@
                 }
               },
               "Player.AIValidAttackPlayers": {
-                "$type": "Aow.Engine.Collections.BitList",
-                "BitList.List": {
-                  "$type": "System.Memory\u00601[[System.Byte, System.Private.CoreLib, Version=11.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
-                  "Memory\u00601._index": 0,
-                  "Memory\u00601._length": 0,
-                  "Memory\u00601._object": null
-                },
-                "BitList._capacity": 0,
-                "BitList._count": 0,
-                "BitList._default": 0
+                "$type": "Aow.Engine.Collections.FlagIndexSet",
+                "FlagIndexSet.Count": 0,
+                "FlagIndexSet.Default": 0,
+                "FlagIndexSet._marked": []
               },
               "Player.ArmyUpkeep": 0,
               "Player.BaseHeroJoinDay": -1,
@@ -21689,16 +21657,10 @@
                 }
               },
               "Player.AIValidAttackPlayers": {
-                "$type": "Aow.Engine.Collections.BitList",
-                "BitList.List": {
-                  "$type": "System.Memory\u00601[[System.Byte, System.Private.CoreLib, Version=11.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
-                  "Memory\u00601._index": 0,
-                  "Memory\u00601._length": 0,
-                  "Memory\u00601._object": null
-                },
-                "BitList._capacity": 0,
-                "BitList._count": 0,
-                "BitList._default": 0
+                "$type": "Aow.Engine.Collections.FlagIndexSet",
+                "FlagIndexSet.Count": 0,
+                "FlagIndexSet.Default": 0,
+                "FlagIndexSet._marked": []
               },
               "Player.ArmyUpkeep": 0,
               "Player.BaseHeroJoinDay": -1,
@@ -22187,16 +22149,10 @@
                 }
               },
               "Player.AIValidAttackPlayers": {
-                "$type": "Aow.Engine.Collections.BitList",
-                "BitList.List": {
-                  "$type": "System.Memory\u00601[[System.Byte, System.Private.CoreLib, Version=11.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
-                  "Memory\u00601._index": 0,
-                  "Memory\u00601._length": 0,
-                  "Memory\u00601._object": null
-                },
-                "BitList._capacity": 0,
-                "BitList._count": 0,
-                "BitList._default": 0
+                "$type": "Aow.Engine.Collections.FlagIndexSet",
+                "FlagIndexSet.Count": 0,
+                "FlagIndexSet.Default": 0,
+                "FlagIndexSet._marked": []
               },
               "Player.ArmyUpkeep": 0,
               "Player.BaseHeroJoinDay": -1,
@@ -23218,6 +23174,7 @@
                 "EngineResource.ResourceList": null,
                 "RaceResource.Alignments": 0,
                 "RaceResource.ImageLibrary": null,
+                "RaceResource.Name": "",
                 "RaceResource.RaceName": "",
                 "RaceResource.SpecialUnitIndexes": {
                   "$type": "Aow.Game.Units.UnitIndexList",
@@ -23243,7 +23200,6 @@
                 },
                 "RaceResource._heroUnitIndex": 0,
                 "RaceResource._imageLibraryName": "",
-                "RaceResource.Name": "",
                 "RaceResource._references": 0
               }
             }
@@ -23252,6 +23208,7 @@
         },
         "RaceResource.Alignments": 0,
         "RaceResource.ImageLibrary": null,
+        "RaceResource.Name": "",
         "RaceResource.RaceName": "",
         "RaceResource.SpecialUnitIndexes": {
           "$type": "Aow.Game.Units.UnitIndexList",
@@ -23277,7 +23234,6 @@
         },
         "RaceResource._heroUnitIndex": 0,
         "RaceResource._imageLibraryName": "",
-        "RaceResource.Name": "",
         "RaceResource._references": 0
       }
     }
@@ -23990,6 +23946,7 @@
           ],
           "MoveControlSettings.Path": {
             "$type": "Aow.Game.World.Movement.MovePath",
+            "DefaultItemList\u00601.Capacity": 0,
             "DefaultItemList\u00601.Default": {
               "$type": "Aow.Game.World.Movement.PathStep",
               "PathStep.Location": {
@@ -24000,7 +23957,6 @@
               },
               "PathStep.MoveCost": 0
             },
-            "DefaultItemList\u00601._capacity": 0,
             "DefaultItemList\u00601._count": 0,
             "DefaultItemList\u00601._list": []
           },
@@ -25421,6 +25377,7 @@
             ],
             "MoveControlSettings.Path": {
               "$type": "Aow.Game.World.Movement.MovePath",
+              "DefaultItemList\u00601.Capacity": 0,
               "DefaultItemList\u00601.Default": {
                 "$type": "Aow.Game.World.Movement.PathStep",
                 "PathStep.Location": {
@@ -25431,7 +25388,6 @@
                 },
                 "PathStep.MoveCost": 0
               },
-              "DefaultItemList\u00601._capacity": 0,
               "DefaultItemList\u00601._count": 0,
               "DefaultItemList\u00601._list": []
             },
@@ -26338,13 +26294,13 @@
                 "UnitResource.Hits": 0,
                 "UnitResource.Level": 0,
                 "UnitResource.Moves": 0,
+                "UnitResource.Name": "",
+                "UnitResource.Nickname": "",
                 "UnitResource.ObtainValue": 0,
                 "UnitResource.Race": 0,
                 "UnitResource.Resistance": 0,
                 "UnitResource.UnitSize": 0,
                 "UnitResource.UnitType": 0,
-                "UnitResource.Name": "",
-                "UnitResource.Nickname": "",
                 "UnitResource._transportCapacity": 0
               }
             }
@@ -26402,13 +26358,13 @@
         "UnitResource.Hits": 5,
         "UnitResource.Level": 0,
         "UnitResource.Moves": 16,
+        "UnitResource.Name": "",
+        "UnitResource.Nickname": "",
         "UnitResource.ObtainValue": 0,
         "UnitResource.Race": 0,
         "UnitResource.Resistance": 3,
         "UnitResource.UnitSize": 1,
         "UnitResource.UnitType": 0,
-        "UnitResource.Name": "",
-        "UnitResource.Nickname": "",
         "UnitResource._transportCapacity": 0
       }
     }

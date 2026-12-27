@@ -247,7 +247,7 @@ it.
 The original backend's bit list codec always puts the bytes the image stores after the stored
 bits on the node (`BitListNode.ReadPast`), a read-only copy of up to 3 bytes, and
 `IPersister.BitList` returns them in the image (`BitListImage.ReadPast`). `PersistSupport.BitList`
-hands them to `BitList.LoadImage`, and raises the count, only under the switch. The flag on
+hands them to `FlagIndexSet.LoadImage`, and raises the count, only under the switch. The flag on
 `LoadImage` defaults to the raise, so a direct caller that omits it keeps the old count.
 `ReadPast` is load state: no backend
 writes it, and neither `BitListNode.ValueEquals` nor `BitListImage` equality compares it
@@ -780,7 +780,7 @@ bases retired in the first pull request, go with them. Two pairs of payload stre
 their last caller and are deleted: `BitList.LoadFromStream` and `SaveToStream` (the player's valid
 attack players) and `ImageSequenceList.LoadFromStream` and `SaveToStream` (a spell's cast images).
 The tree writes the same bytes through `PersistSupport.BitList` and `PersistSupport.ImageSequences`
-over `BitList.SaveImage` and `LoadImage` and `ImageSequenceList.SaveLayers` and `LoadLayers`. The
+over `FlagIndexSet.SaveImage` and `LoadImage` and `ImageSequenceList.SaveLayers` and `LoadLayers`. The
 chain methods of `ImageSequence` and `FrameTableList` stay, because `ImageSequence.Copy` calls them.
 
 This family holds most of what the packets carry. A setup message stores a setup package with its

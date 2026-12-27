@@ -157,7 +157,7 @@ public sealed class MapFieldWalkTests
 
     private sealed class MutableQuery
     {
-        public int Bits { get; set; }
+        public int Bits { get; }
         public int BestPriority { get; set; }
         public string? Winner { get; set; }
     }

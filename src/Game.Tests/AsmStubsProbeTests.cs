@@ -1,8 +1,6 @@
 using System.Buffers.Binary;
 using System.Globalization;
 using System.Runtime.InteropServices;
-using Aow.Engine.Collections;
-using Aow.Formats.Tree;
 using Aow.Game.Magic.Abilities;
 using Aow.Game.Session;
 using Aow.Game.World.Map;
@@ -57,12 +55,6 @@ public sealed class AsmStubsProbeTests
             : throw new XunitException($"asm-stubs has no Delphi name for {error.GetType().Name}");
 
     [Fact]
-    public void BitListGetAndPut() => Check(0, actual: BitListAccessLines());
-
-    [Fact]
-    public void BitListLoadAndSave() => Check(1, actual: BitListStreamLines());
-
-    [Fact]
     public void MapExplored() => Check(2, actual: ExploredLines());
 
     [Fact]
@@ -88,7 +80,7 @@ public sealed class AsmStubsProbeTests
         {
             if (i == s_lines.Length - 1)
             {
-                Assert.True(s_lines[i] == "end 24750", userMessage: $"asm-stubs.txt line {i + 1} expected <end 24750> actual <{s_lines[i]}>");
+                Assert.True(s_lines[i] == "end 23971", userMessage: $"asm-stubs.txt line {i + 1} expected <end 23971> actual <{s_lines[i]}>");
                 continue;
             }
 
@@ -97,7 +89,7 @@ public sealed class AsmStubsProbeTests
             facts++;
         }
 
-        Assert.Equal(24_750, facts);
+        Assert.Equal(23_971, facts);
     }
 
     private static void Check(int family, List<string> actual)
@@ -149,94 +141,6 @@ public sealed class AsmStubsProbeTests
         }
 
         return best;
-    }
-
-    private static List<string> BitListAccessLines()
-    {
-        List<string> lines = [];
-        BitList bits = [];
-        for (int j = 0; j <= 1; j++)
-        {
-            bits.Clear();
-            bits.Default = j != 0;
-            for (int i = 0; i < s_indices.Length; i++)
-            {
-                AddNumber(lines, label: $"Engine.TBitList.Get_default{Decrement(j)}_index{Decrement(s_indices[i])}", value: bits[s_indices[i]] ? 1 : 0);
-            }
-
-            for (int i = 1; i < s_indices.Length; i++)
-            {
-                bits[s_indices[i]] = (i & 1) != 0;
-                AddNumber(lines, label: $"Engine.TBitList.Put_count_{Decrement(j)}_{Decrement(i)}", value: bits.Count);
-                for (int k = 0; k <= bits.Count; k++)
-                {
-                    AddNumber(lines, label: $"Engine.TBitList.Get_after_{Decrement(j)}_{Decrement(i)}_{Decrement(k)}", value: bits[k] ? 1 : 0);
-                }
-            }
-        }
-
-        bits.Count = 32;
-        byte[] guard = new byte[64];
-        bits.List = guard.AsMemory(32);
-        try
-        {
-            try
-            {
-                bits[-1] = true;
-                AddText(lines, label: "Engine.TBitList.Put_negative", value: "returned");
-            }
-            catch (Exception e)
-            {
-                AddText(lines, label: "Engine.TBitList.Put_negative", value: DelphiName(e));
-            }
-
-            AddHex(lines, label: "Engine.TBitList.Put_negative_guard", value: guard[31]);
-            AddNumber(lines, label: "Engine.TBitList.Put_negative_count", value: bits.Count);
-            bits[-1] = false;
-            AddHex(lines, label: "Engine.TBitList.Put_negative_clear_guard", value: guard[31]);
-            try
-            {
-                bits[-2] = true;
-                AddText(lines, label: "Engine.TBitList.Put_negative_two", value: "returned");
-            }
-            catch (Exception e)
-            {
-                AddText(lines, label: "Engine.TBitList.Put_negative_two", value: DelphiName(e));
-            }
-        }
-        finally
-        {
-            bits.List = Memory<byte>.Empty;
-        }
-
-        return lines;
-    }
-
-    // The original TBitList.LoadFromStream (Engine.pas:4782) and SaveToStream (Engine.pas:4791)
-    // are the load and save of the stored image, which the port keeps as LoadImage and SaveImage
-    // (the stream methods went with the last ReadWrite that called them, issue 185 PE-3-i). The
-    // load reads the bits after SetCapacity has raised the count, so the read ends at the stored
-    // header and the bits of the raised count. The call omits the flag, so that raise stays.
-    private static List<string> BitListStreamLines()
-    {
-        List<string> lines = [];
-        int[] sizes = [1, 3, 13, 31, 32, 33];
-        foreach (int count in sizes)
-        {
-            BitList list = [];
-            byte[] data = new byte[(count + 7) >> 3];
-            data.AsSpan().Fill(0xA5);
-            list.LoadImage(new BitListImage(Default: 0, Count: count, Bits: data));
-            string tag = Decrement(count);
-            AddNumber(lines, label: $"Engine.TBitList.Load_count_{tag}", value: list.Count);
-            AddNumber(lines, label: $"Engine.TBitList.Load_capacity_{tag}", value: list.Capacity);
-            AddNumber(lines, label: $"Engine.TBitList.Load_position_{tag}", value: 5 + ((list.Count + 7) >> 3));
-            BitListImage saved = list.SaveImage();
-            AddNumber(lines, label: $"Engine.TBitList.Save_size_{tag}", value: 5 + saved.Bits.Length);
-            AddNumber(lines, label: $"Engine.TBitList.Save_count_{tag}", value: saved.Count);
-        }
-
-        return lines;
     }
 
     private static List<string> ExploredLines()

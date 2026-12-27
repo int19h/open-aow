@@ -16,12 +16,8 @@ public sealed class PluginControl : EngineObject
     private readonly DelphiStringList _usedPlugins;
 
     // Engine.pas:9284
-    public DelphiStringCollection UsedPlugins
-    {
-        get => _usedPlugins;
-        // Engine.pas:9279
-        set => _usedPlugins.Assign(value);
-    }
+    // Engine.pas:9279. Nothing assigns the property. A plug-in name is added on the list itself.
+    public DelphiStringCollection UsedPlugins => _usedPlugins;
 
     // Engine.pas:9289
     internal void OnChange(object sender) => InitializePlugins();

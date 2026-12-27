@@ -371,7 +371,12 @@ public partial class Structure(CustomNode? owner) : FixedImageLibraryTerrainMapO
     }
 
     // Structur.PAS:1292
-    public override bool ValidTerrainType(int terrainType) => (Resource.TerrainBound && GetEngine().GamePack.PadControl.TerrainTypes[terrainType]) || base.ValidTerrainType(terrainType);
+    public override bool ValidTerrainType(int terrainType)
+        => (Resource.TerrainBound
+            && terrainType is >= 0 and <= 15
+            && Map.TerrainType.FromOriginal(terrainType) is TerrainType enabled
+            && GetEngine().GamePack.PadControl.TerrainTypes.Contains(enabled))
+            || base.ValidTerrainType(terrainType);
 
     // Structur.PAS:1053
     public override int GetTerrainTypeImage(int terrainType)
