@@ -41,15 +41,6 @@ public sealed partial class HexSpriteSelection(CustomNode? owner) : ControlStyle
         remove => OnDeselectStore.Remove(value);
     }
 
-    // HSEngine.pas:3689
-    public override void Dispose()
-    {
-        base.Dispose();
-        LocationHexSprite.Clear();
-        Selected = null;
-        OnDeselectStore.Clear();
-    }
-
     // HSEngine.pas:3761
     public override void Clear()
     {

@@ -303,14 +303,6 @@ public sealed partial class ResultsWindow(UIContext ui) : UIModule(ui)
         ];
     }
 
-    // AoWResultsWin.pas:288
-    public void ResultsWinDestroy()
-    {
-        // TByteList.Destroy cleared the list.
-        Players?.Clear();
-        Controls?.Clear();
-    }
-
     // AoWResultsWin.pas:294
     public void ContinueBtnClick()
     {

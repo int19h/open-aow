@@ -678,15 +678,13 @@ public sealed class CombatUnitSelectionControl : MoveSelector
     }
 
     // AoWTC.pas:2763
-    public TacticalBattleUnitHexSprite? TacticalBattleUnitHexSprite => CurrentMove != -1
-        ? MoveSettingsList.GetMoveSettings(CurrentMove).MoveObject as TacticalBattleUnitHexSprite
-        : null;
+    public TacticalBattleUnitHexSprite? TacticalBattleUnitHexSprite => CurrentMoveSettings?.MoveObject as TacticalBattleUnitHexSprite;
 
     // AoWTC.pas:2770
     public MoveTypes GetMoveTypes()
     {
         return CurrentMove != -1
-            ? ((TacticalBattleUnitHexSprite)MoveSettingsList.GetMoveSettings(CurrentMove).MoveObject!).Unit.Troop.GetMoveTypes()
+            ? ((TacticalBattleUnitHexSprite)CurrentMoveSettings!.MoveObject!).Unit.Troop.GetMoveTypes()
             : MoveTypes.None;
     }
 
@@ -1057,7 +1055,7 @@ public sealed class CombatUnitSelectionControl : MoveSelector
             }
             else
             {
-                MoveSettings moveSettings = MoveSettingsList.GetMoveSettings(CurrentMove);
+                MoveSettings moveSettings = CurrentMoveSettings!;
                 bool isSameX = moveSettings.Path.Count != 0;
                 if (isSameX)
                 {
@@ -1080,9 +1078,9 @@ public sealed class CombatUnitSelectionControl : MoveSelector
                     return;
                 }
 
-                if (((TacticalBattleUnitHexSprite)MoveSettingsList.GetMoveSettings(CurrentMove).MoveObject!).Unit.GetLocked())
+                if (((TacticalBattleUnitHexSprite)CurrentMoveSettings!.MoveObject!).Unit.GetLocked())
                 {
-                    MoveSettingsList.GetMoveSettings(CurrentMove).Path.Clear();
+                    CurrentMoveSettings!.Path.Clear();
                 }
                 else
                 {

@@ -15099,6 +15099,7 @@
                 }
               },
               "MoveSelector.Status": 0,
+              "MoveSelector._leavingMove": null,
               "SelectedArmy.IgnoreMouseDown": false,
               "SelectedArmy._mode": 0,
               "SelectedArmy._roadBuilderId": 0
@@ -18422,6 +18423,7 @@
                 }
               },
               "MoveSelector.Status": 0,
+              "MoveSelector._leavingMove": null,
               "SelectedArmy.IgnoreMouseDown": false,
               "SelectedArmy._mode": 0,
               "SelectedArmy._roadBuilderId": 0

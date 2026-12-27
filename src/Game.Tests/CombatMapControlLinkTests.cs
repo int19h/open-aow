@@ -41,6 +41,28 @@ public sealed class CombatMapControlLinkTests
         Assert.Equal(0, EventHandlers.Count(world, eventName: nameof(StrategicMap.CombatMapDestroyed)));
     }
 
+    // A load out of a battle clears the events of the old world before its battle ends, so the control hears
+    // only that another world is there (issue 334).
+    [Fact]
+    public void AnotherWorldReleasesTheLinksOfABattleThatNeverEnded()
+    {
+        using IDisposable mapScope = EngineFixture.UseMap(EngineFixture.Engine.StrategicMapOrNull);
+        using IDisposable combatScope = EngineFixture.UseCombatMap(EngineFixture.Engine.CombatMapOrNull);
+        using StrategicMap world = new(null, holder: EngineFixture.Engine);
+        world.Players.SetNumberOfPlayers(2);
+        EngineFixture.SetMap(world);
+        using Component owner = new(null);
+        using CombatMapControl control = new(owner);
+        using CombatMap combat = new(null, holder: EngineFixture.Engine);
+        control.LinkToHexSpriteMap(combat, world: world);
+        control.engine_HexSpriteMapLoaded(this, e: new GameMapEventArgs(world));
+        Assert.Equal(1, RelayCount(world));
+        using StrategicMap next = new(null, holder: EngineFixture.Engine);
+        control.engine_HexSpriteMapLoaded(this, e: new GameMapEventArgs(next));
+        Assert.Equal(0, RelayCount(world));
+        Assert.Equal(0, EventHandlers.Count(combat, eventName: nameof(CombatMap.TurnChanged)));
+    }
+
     // The most copies of the combat relays any player event or the event log holds.
     private static int RelayCount(StrategicMap world)
     {

@@ -217,7 +217,8 @@ public class ObservableNode(CustomNode? owner) : CustomNode(owner)
     public override int GetCount() => _children!.Count;
 
     // Engine.pas:7983. Reads _children.List[i] (non-owned) and _children[i] (owned), skipping null
-    // slots only under KeepIndex and throwing NullReferenceException otherwise.
+    // slots only under KeepIndex and throwing NullReferenceException otherwise. A visit can take more than
+    // one child out of the list, and the walk then goes on at the last child that is left.
     protected internal override void ForEachBelow(EngineNotice notice, Action<EngineObject> visit)
     {
         EngineObjectList children = _children!;
@@ -225,7 +226,7 @@ public class ObservableNode(CustomNode? owner) : CustomNode(owner)
         {
             if (!notice.OwnedOnly)
             {
-                for (int i = children.Count - 1; i >= 0; i--)
+                for (int i = children.Count - 1; i >= 0; i = Math.Min(i, children.Count) - 1)
                 {
                     if (children.List[i] is { } node)
                     {
@@ -235,7 +236,7 @@ public class ObservableNode(CustomNode? owner) : CustomNode(owner)
             }
             else
             {
-                for (int i = children.Count - 1; i >= 0; i--)
+                for (int i = children.Count - 1; i >= 0; i = Math.Min(i, children.Count) - 1)
                 {
                     if (children.List[i] is not null)
                     {
@@ -252,7 +253,7 @@ public class ObservableNode(CustomNode? owner) : CustomNode(owner)
         {
             if (!notice.OwnedOnly)
             {
-                for (int i = children.Count - 1; i >= 0; i--)
+                for (int i = children.Count - 1; i >= 0; i = Math.Min(i, children.Count) - 1)
                 {
                     EngineObject node = children.List[i] ?? throw new NullReferenceException();
                     visit(node);
@@ -260,7 +261,7 @@ public class ObservableNode(CustomNode? owner) : CustomNode(owner)
             }
             else
             {
-                for (int i = children.Count - 1; i >= 0; i--)
+                for (int i = children.Count - 1; i >= 0; i = Math.Min(i, children.Count) - 1)
                 {
                     EngineObject node = children[i] ?? throw new NullReferenceException();
                     if (node.Owner == this)

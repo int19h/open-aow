@@ -22,6 +22,10 @@ public partial class MapField
         Capacity = capacity;
     }
 
+    // The next index of a walk from the last sprite down. The sprite of this step can take itself and others
+    // out of the field, and the walk then goes on at the last sprite that is left.
+    private int NextBelow(int index) => Math.Min(index, StoredCount) - 1;
+
     public int AddHexSprite(HexSprite? sprite, int hexNumber)
     {
         try
@@ -90,6 +94,8 @@ public partial class MapField
             Array.Copy(_directions, sourceIndex: index + 1, destinationArray: _directions, destinationIndex: index, length: StoredCount - index);
             Array.Copy(_hexSpriteList, sourceIndex: index + 1, destinationArray: _hexSpriteList, destinationIndex: index, length: StoredCount - index);
         }
+
+        Array.Clear(_hexSpriteList, index: StoredCount, length: 1);
         // The loop above found the sprite in the list.
         if (sprite!.GetShowPriority() >>> 26 <= 15)
         {
@@ -161,7 +167,7 @@ public partial class MapField
     {
         FieldFlags &= ~MoveFlags;
         HexSpriteMapFieldInfo info = new() { MapField = this };
-        for (int i = StoredCount - 1; i >= 0; i--)
+        for (int i = StoredCount - 1; i >= 0; i = NextBelow(i))
         {
             info.HexNumber = (sbyte)_directions[i];
             _hexSpriteList[i].UpdateMapField(info);
@@ -180,7 +186,7 @@ public partial class MapField
         OverlayType = overlay;
         TerrainType = terrain;
         HexSpriteTerrainInfo info = new() { MapField = this, TerrainType = TerrainType, OverlayType = OverlayType };
-        for (int i = StoredCount - 1; i >= 0; i--)
+        for (int i = StoredCount - 1; i >= 0; i = NextBelow(i))
         {
             info.HexNumber = (sbyte)_directions[i];
             _hexSpriteList[i].TerrainChanged(info);
@@ -308,7 +314,7 @@ public partial class MapField
         Status |= MapFieldStatuses.TerrainLocked;
         try
         {
-            for (int i = StoredCount - 1; i >= 0; i--)
+            for (int i = StoredCount - 1; i >= 0; i = NextBelow(i))
             {
                 info.HexNumber = (sbyte)_directions[i];
                 _hexSpriteList[i].ChangeTerrain(info);
@@ -325,7 +331,7 @@ public partial class MapField
 
         info.TerrainType = TerrainType;
         info.OverlayType = OverlayType;
-        for (int i = StoredCount - 1; i >= 0; i--)
+        for (int i = StoredCount - 1; i >= 0; i = NextBelow(i))
         {
             info.HexNumber = (sbyte)_directions[i];
             _hexSpriteList[i].TerrainChanged(info);
@@ -344,7 +350,7 @@ public partial class MapField
 
     public void NeighbourTerrainChanged(ref readonly HexSpriteTerrainInfo info)
     {
-        for (int i = StoredCount - 1; i >= 0; i--)
+        for (int i = StoredCount - 1; i >= 0; i = NextBelow(i))
         {
             _hexSpriteList[i].NeighbourTerrainChanged(_directions[i], info);
         }
@@ -438,7 +444,7 @@ public partial class MapField
     public void MoveExclusive(object sender)
     {
         HexSpriteSenderInfo info = new() { Sender = sender, MapField = this };
-        for (int i = StoredCount - 1; i >= 0; i--)
+        for (int i = StoredCount - 1; i >= 0; i = NextBelow(i))
         {
             info.HexNumber = (sbyte)_directions[i];
             _hexSpriteList[i].MoveExclusive(info);

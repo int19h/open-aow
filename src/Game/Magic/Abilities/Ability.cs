@@ -76,13 +76,6 @@ public class Ability(AbilityId abilityId, CustomNode? owner) : EngineObject(owne
     /// <summary>Creates the damage combat action applied to a tactical battle unit hit by this ability strike.</summary>
     public virtual DamageCombatAction? CreateStrikeCombatAction(CombatObject attacker, CombatUnit target) => null;
 
-    // Ability.PAS:1245
-    public override void Dispose()
-    {
-        SfxLibrary.Dispose();
-        base.Dispose();
-    }
-
     // Ability.PAS:1654
     public override void PersistFields(IPersister persister)
     {

@@ -322,7 +322,7 @@ public sealed class SelectedArmy(EngineObject creator) : MoveSelector(creator)
         EndRoadModeIfBuilderGone();
         if (MoveSettingsList.Count == 1)
         {
-            MoveSettings moveSettings = MoveSettingsList.GetMoveSettings(CurrentMove);
+            MoveSettings moveSettings = CurrentMoveSettings!;
             if (moveSettings.Path.Count > 1 && ArmyHexSprite is not null)
             {
                 ArmyHexSprite armyHexSprite = ArmyHexSprite;
@@ -452,10 +452,10 @@ public sealed class SelectedArmy(EngineObject creator) : MoveSelector(creator)
     }
 
     // Army.PAS:3600
-    public ArmyHexSprite? ArmyHexSprite => CurrentMove != -1 ? MoveSettingsList.GetMoveSettings(CurrentMove).MoveObject as ArmyHexSprite : null;
+    public ArmyHexSprite? ArmyHexSprite => CurrentMoveSettings?.MoveObject as ArmyHexSprite;
 
     // Army.PAS:3607
-    public int Selection => CurrentMove != -1 ? MoveSettingsList.GetMoveSettings(CurrentMove).Selection.TruncateToByte() : 0;
+    public int Selection => CurrentMoveSettings?.Selection.TruncateToByte() ?? 0;
 
     // Army.PAS:3614
     public void SetSelection(int selection)
@@ -471,11 +471,11 @@ public sealed class SelectedArmy(EngineObject creator) : MoveSelector(creator)
 
             if (selection != 0)
             {
-                MoveSettingsList.GetMoveSettings(CurrentMove).Selection = selection;
+                CurrentMoveSettings!.Selection = selection;
                 int points = ArmyHexSprite.Army.MovePoints(selection);
-                MoveSettingsList.GetMoveSettings(CurrentMove).MovePoints = points;
+                CurrentMoveSettings!.MovePoints = points;
                 int moves = ArmyHexSprite.Army.Moves(selection);
-                MoveSettingsList.GetMoveSettings(CurrentMove).Moves = moves;
+                CurrentMoveSettings!.Moves = moves;
             }
 
             // { Store the signed move count directly. }
@@ -488,8 +488,8 @@ public sealed class SelectedArmy(EngineObject creator) : MoveSelector(creator)
     {
         if (CurrentMove != -1)
         {
-            MoveSettings moveSettings = MoveSettingsList.GetMoveSettings(CurrentMove);
-            return ((ArmyHexSprite)MoveSettingsList.GetMoveSettings(CurrentMove).MoveObject!).Army.MoveTypes(moveSettings.Selection.TruncateToByte());
+            MoveSettings moveSettings = CurrentMoveSettings!;
+            return ((ArmyHexSprite)CurrentMoveSettings!.MoveObject!).Army.MoveTypes(moveSettings.Selection.TruncateToByte());
         }
         else
         {

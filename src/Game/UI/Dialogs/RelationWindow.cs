@@ -590,16 +590,6 @@ public partial class RelationWindow(UIContext ui) : UIModule(ui)
         ];
     }
 
-    // AoWRelations.pas:596
-    public void RelationWindowDestroy()
-    {
-        _actions?.Dispose();
-        SlotImages?.Clear();
-        SlotCheckBoxes?.Clear();
-        Players?.Clear();
-        Races?.Clear();
-    }
-
     // AoWRelations.pas:604
     public void ExitClick()
     {

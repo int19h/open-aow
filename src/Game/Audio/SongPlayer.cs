@@ -150,10 +150,6 @@ public sealed class SongPlayer
     {
         if (_pauseCount == 0)
         {
-            if (_backup is not null)
-            {
-            }
-
             _backup = AudioPlayback.BackupSongStatus();
             Status |= Statuses.Paused;
             if (stopMusic)

@@ -64,7 +64,7 @@ public class DelphiList<T> : IReadOnlyList<T?> where T : class
         DelphiListCore.InsertAt(_items, ref _count, index, item);
     }
 
-    // CLASSES.PAS TList.Delete leaves the spare slot intact.
+    // CLASSES.PAS TList.Delete. The slot behind the new end is empty after it.
     public void Delete(int index) => DelphiListCore.Delete(_items, ref _count, index);
 
     // CLASSES.PAS TList.IndexOf compares pointer identity, including IPointerBox aliases.

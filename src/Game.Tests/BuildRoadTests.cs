@@ -428,7 +428,7 @@ public sealed class BuildRoadTests
 
     private static void EnsureRoadLists(GamePack pack)
     {
-        if (pack.RoadControl.ResourcesOrNull is null || pack.RoadControl.Resources.Count == 0)
+        if (pack.RoadControl.Resources.Count == 0)
         {
             IEngineAttachment.WalkAttachToEngine(pack.RoadControl, engine: EngineFixture.Engine);
         }

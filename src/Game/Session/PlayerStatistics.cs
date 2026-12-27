@@ -15,13 +15,6 @@ public sealed class PlayerStatistics : EngineObject
     private int _unitsKilled;
     private int _unitsLost;
 
-    // Player.PAS:188
-    public override void Dispose()
-    {
-        TurnInfo.Dispose();
-        base.Dispose();
-    }
-
     // Player.PAS:194
     public override void PersistFields(IPersister persister)
     {

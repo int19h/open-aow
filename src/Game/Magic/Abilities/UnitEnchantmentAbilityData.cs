@@ -27,15 +27,6 @@ public class UnitEnchantmentAbilityData(CustomNode? owner) : AbilityData(owner)
     public UnitEnchantment Enchantment { get; set; }
     public UnitEnchantment? EnchantmentOrNull => Enchantment;
 
-    // AoWAb.PAS:567
-    public override void Dispose()
-    {
-        UnitEnchantment? enchantment = EnchantmentOrNull;
-        enchantment?.Dispose();
-
-        base.Dispose();
-    }
-
     // AoWAb.PAS:592
     public override void PersistFields(IPersister persister)
     {

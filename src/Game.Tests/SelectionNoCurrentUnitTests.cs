@@ -472,6 +472,27 @@ public sealed class SelectionNoCurrentUnitTests
         Assert.Equal(SelectedArmyMode.Default, ReadMode(selection));
     }
 
+    // The list of moves holds nothing behind its end (issue 334). While the last entry leaves, the selection
+    // still names the army of that entry, so the deselect event and its handlers get it.
+    [Fact]
+    public void TheDeselectEventNamesTheArmyOfTheLastEntry()
+    {
+        using StrategicArena arena = new();
+        ArmyHexSprite sprite = arena.PlaceArmy(x: 8, y: 8);
+        SelectedArmy selection = arena.Map.SelectedArmy;
+        arena.Click(x: 8, y: 8, shift: ShiftStates.None);
+        Assert.Equal(0, selection.CurrentMove);
+        List<(ArmyHexSprite? Sprite, int Selection, int EntryCount)> seen = [];
+        arena.Map.Selection.Deselected += (_, _) => seen.Add((selection.ArmyHexSprite, selection.Selection, selection.MoveSettingsList.Count));
+        selection.DeleteMoves();
+        (ArmyHexSprite? seenSprite, int seenSelection, int entryCount) = Assert.Single(seen);
+        Assert.Same(sprite, seenSprite);
+        Assert.Equal(255, seenSelection);
+        Assert.Equal(0, entryCount);
+        Assert.Null(selection.ArmyHexSprite);
+        Assert.Equal(-1, selection.CurrentMove);
+    }
+
     [Fact]
     public void CombatSelectionEventSequenceMatchesMain()
     {

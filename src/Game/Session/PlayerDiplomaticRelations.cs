@@ -30,13 +30,6 @@ public sealed class PlayerDiplomaticRelations : EngineObject, IEngineAttachment
 
     private readonly DiplomaticRelationHistory _history;
 
-    // Player.PAS:85
-    public override void Dispose()
-    {
-        _history.Dispose();
-        base.Dispose();
-    }
-
     // Player.PAS:92
     // A load resets the default to Unknown after the list, as the original ReadWrite does.
     public override void PersistFields(IPersister persister)
