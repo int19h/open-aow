@@ -114,9 +114,7 @@ public sealed partial class EmailGameSettingsDialog(UIContext ui) : UIModule(ui)
         {
             object? objectValue = EmailAddresses.Objects[addressIndex];
             RaceResource? raceResource = UI.Engine.GamePack.RaceResources.GetRaceResource(ObjectToInt(objectValue));
-            _ = raceResource.AddRef();
             ImageDraw.Required(raceResource.ImageLibrary, index: 38).Show(panel.AbsoluteLeft, panel.AbsoluteTop, lockedSurface);
-            _ = raceResource.Release();
         }
     }
 

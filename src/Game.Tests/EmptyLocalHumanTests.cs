@@ -121,7 +121,6 @@ public sealed class EmptyLocalHumanTests
 
         public void Dispose()
         {
-            Communication.Release();
             _restore.Dispose();
             Map.Dispose();
         }

@@ -1273,11 +1273,15 @@ explicit finish. Both paths complete it once and show no city negotiation conten
 
 A combat action that throws in its run after the battle log took it stays in the battle log, as in the original. `Spell.CreateCombatAction<TAction>` casts the built action, so a wrong class throws `InvalidCastException`.
 
-`RaceResource`, `FaceResource`, `ItemGraphics` and `UnitGraphicsResource` still count, because their count decides when the pictures are in memory.
+Three more counts of the original are gone:
+
+- `RaceResource`, `FaceResource`, `ItemGraphics` and `UnitGraphicsResource` count the sprites and windows that show their pictures. The original drops the pixels of a library with its last user. The port opens a library when its first picture is read (`NamedImageLibrary`) and keeps it until the engine ends. All pictures of the four classes take about 21 MB. A picture is good for as long as the engine runs, so `RaceResource.GetFace` hands out no picture of a closed library.
+- `SampleData` counts the samples that play a file. In the port the samples that play the same file at the same time share its data, and the data goes with the last of them. The mixer holds the data of each voice, so no sound loses its data while it plays.
+- `PlayerCommunicationControl` counts the code that uses it. In the port the `PlayerCommunicator` of the map holds the control, and the next control takes its place. The control owns no connection, so nothing ends with it.
 
 | layer | handling |
 |---|---|
-| product tests | `CombatActionFactoryTests` covers the cast and the action that throws in its run. `NetworkTroopHoldTests.AValidatedUnitSpellHoldsItsTargetUntilItEnds` covers the hold of a spell event. `LocalPlayerInputTests` covers a caster and an activation that no window took. `StormFinish676Tests` covers the sound and the pictures of an event that ends early |
+| product tests | `CombatActionFactoryTests` covers the cast and the action that throws in its run. `NetworkTroopHoldTests.AValidatedUnitSpellHoldsItsTargetUntilItEnds` covers the hold of a spell event. `LocalPlayerInputTests` covers a caster and an activation that no window took. `StormFinish676Tests` covers the sound and the pictures of an event that ends early. `NamedImageLibraryTests` covers the first and the later readers of a library and a missing file. `HeldAudio623Tests` covers the shared sound data, and `MapNetSoundConstructionTests` the control of a map |
 | oracle, scenarios, frames | unaffected. The moments that a compared run sees are the same |
 | persistence | unaffected. No count is stored |
 

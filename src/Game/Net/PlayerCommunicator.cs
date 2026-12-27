@@ -21,27 +21,14 @@ public sealed class PlayerCommunicator(CustomNode? owner) : EngineObject(owner)
     // NetworkE.pas:629
     public bool ActivatePlayerCommunicationControl(PlayerCommunicationControl playerCommunicationControl)
     {
-        PlayerCommunicationControlOrNull?.Release();
-        PlayerCommunicationControl = null;
-
         PlayerCommunicationControl = playerCommunicationControl;
-        bool result;
-        if (PlayerCommunicationControlOrNull is not null)
-        {
-            PlayerCommunicationControl.AddRef();
-            result = PlayerCommunicationControl.Activate(this);
-            if (!result)
-            {
-                PlayerCommunicationControl.Release();
-                PlayerCommunicationControl = null;
-            }
-        }
-        else
+        if (PlayerCommunicationControlOrNull is null || PlayerCommunicationControl.Activate(this))
         {
             return true;
         }
 
-        return result;
+        PlayerCommunicationControl = null;
+        return false;
     }
 
     // NetworkE.pas:651
@@ -63,7 +50,6 @@ public sealed class PlayerCommunicator(CustomNode? owner) : EngineObject(owner)
         SendStream.Dispose();
         ReceiveStream.Dispose();
         Processed = null;
-        PlayerCommunicationControlOrNull?.Release();
         PlayerCommunicationControl = null;
 
         base.Dispose();

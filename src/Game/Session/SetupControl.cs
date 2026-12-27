@@ -815,7 +815,6 @@ public sealed class SetupControl : Component
 
             _ = _engine.StrategicMap.PlayerCommunicator.ActivatePlayerCommunicationControl(remotePlayerCommunicationControl);
             ListPlayerCommunicationControlInfo(remotePlayerCommunicationControl);
-            remotePlayerCommunicationControl.Release();
         }
         else
         {
@@ -836,7 +835,6 @@ public sealed class SetupControl : Component
 
             _ = _engine.StrategicMap.PlayerCommunicator.ActivatePlayerCommunicationControl(localPlayerCommunicationControl);
             ListPlayerCommunicationControlInfo(localPlayerCommunicationControl);
-            localPlayerCommunicationControl.Release();
         }
 
         if (Settings.MapDay == 0)

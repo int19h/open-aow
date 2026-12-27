@@ -492,7 +492,6 @@ public sealed class Issue666WindowTests
         ProductionPlace second = host.PlaceOnGrid(3, 2);
         ProductionPlace third = host.PlaceOnGrid(2, 3);
         ProductionScreen screen = host.Production(first);
-        screen.ProductionScreenCreate();
 
         screen.PNextClick();
         Assert.Same(second, ShownPlace(screen));

@@ -924,7 +924,6 @@ public sealed class NetworkTroopHoldTests
         }
 
         _ = remoteCommunicator.ActivatePlayerCommunicationControl(remoteControl);
-        remoteControl.Release();
         distributor.SetPC(remoteCommunicator);
         DiplomaticAction action = new(null)
         {
@@ -1221,7 +1220,6 @@ public sealed class NetworkTroopHoldTests
                 }
 
                 _ = Map.PlayerCommunicator.ActivatePlayerCommunicationControl(Remote);
-                Remote.Release();
                 Map.TokenManager.Initialize(Map.PlayerCommunicator);
                 Map.SetupPlayerControl(playMode, connection: PlayerConnectionType.Network);
                 Map.Players.Update();

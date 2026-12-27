@@ -592,7 +592,6 @@ public sealed class SelectionNoCurrentUnitTests
             }
 
             _ = strategicMap.PlayerCommunicator.ActivatePlayerCommunicationControl(communication);
-            communication.Release();
             strategicMap.TokenManager?.Initialize(strategicMap.PlayerCommunicator);
             _container = new MapContainer(null) { Holder = EngineFixture.Engine };
             MapLevel level = new(_container);
@@ -701,7 +700,6 @@ public sealed class SelectionNoCurrentUnitTests
             }
 
             _ = Map.PlayerCommunicator.ActivatePlayerCommunicationControl(communication);
-            communication.Release();
             TokenManager tokenManager = Map.TokenManager ?? throw new InvalidOperationException("TokenManager is null.");
             tokenManager.Initialize(Map.PlayerCommunicator);
             _ = container;

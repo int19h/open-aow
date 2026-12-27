@@ -94,9 +94,7 @@ public sealed partial class CosmagicSurgeryDialog(UIContext ui) : UIModule(ui)
         {
             // The index is a face of the list.
             FaceResource resource = UI.Engine.GamePack.FaceResources.GetFaceResource(face)!;
-            _ = resource.AddRef();
             resource.FaceImage?.ShowStretched(faceRectangle, lockedSurface);
-            _ = resource.Release();
         }
     }
 

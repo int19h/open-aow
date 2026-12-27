@@ -127,8 +127,6 @@ public sealed partial class CityScreen(UIContext ui) : UIModule(ui)
     private MigrationList? _migrations;
     private int _migrationSort;
     private int _heldMigrationRace = -1;
-    // CityScreenCreate sets it.
-    private List<int> _images = null!;
 
     // AoWCityScreen.pas:748
     public void FreePreview()
@@ -144,27 +142,6 @@ public sealed partial class CityScreen(UIContext ui) : UIModule(ui)
                 _preview = null;
             }
         }
-    }
-
-    // AoWCityScreen.pas:757
-    public void ReleaseImages()
-    {
-        for (int i = _images.Count - 1; i >= 0; i--)
-        {
-            int image = _images[i];
-            _ = UI.Engine.GamePack.UnitGraphicsResources.GetUnitGraphicsResource(image).Release();
-        }
-
-        _images.Clear();
-    }
-
-    // AoWCityScreen.pas:766
-    public void LoadUnitImages(int index)
-    {
-        GamePack gamePack = UI.Engine.GamePack;
-        int graphics = gamePack.UnitResources.GetUnitResource(index).UnitGraphicsResourceIndex;
-        _ = gamePack.UnitGraphicsResources.GetUnitGraphicsResource(graphics).AddRef();
-        _images.Add(graphics);
     }
 
     // AoWCityScreen.pas:775
@@ -193,7 +170,6 @@ public sealed partial class CityScreen(UIContext ui) : UIModule(ui)
     // AoWCityScreen.pas:797
     public void Reset()
     {
-        ReleaseImages();
         _mode = 0;
         InfoPanel.Visible = true;
         InfoPanel2.Visible = true;
@@ -841,11 +817,6 @@ public sealed partial class CityScreen(UIContext ui) : UIModule(ui)
         UpdateInfo();
         SetMode(0);
         FreePreview();
-        for (int i = 0, last = City.Production.UnitProductions.GetCount() - 1; i <= last; i++)
-        {
-            LoadUnitImages(City.Production.UnitProductions.GetItem(i).UnitIndex);
-        }
-
         RandomBattleMapGenerator generator = new(UI.Engine);
         _preview = generator.BuildGuardedPreview(hexX: City.HexX, hexY: City.HexY, hexLevel: City.HexLevel);
         if (_preview is null)
@@ -893,12 +864,6 @@ public sealed partial class CityScreen(UIContext ui) : UIModule(ui)
         UI.General.Manager.OverlayPriority = 49;
         Window.Visible = true;
     }
-
-    // AoWCityScreen.pas:292
-    public void CityScreenCreate() => _images = [];
-
-    // AoWCityScreen.pas:297
-    public void CityScreenDestroy() => _images?.Clear();
 
     // AoWCityScreen.pas:302
     public void ActivityChange(CheckBox sender, int slot)

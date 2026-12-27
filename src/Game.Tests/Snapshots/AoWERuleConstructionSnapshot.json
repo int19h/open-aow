@@ -10894,7 +10894,6 @@
         "CombatUnit.WallCombatFeaturesValue": 0,
         "CombatUnit._holdsBattlePin": false,
         "CombatUnit._party": null,
-        "CombatUnit._unitGraphicsResourceIndex": -1,
         "EngineObject.ConstructionHolder": null,
         "EngineObject._owner": "$owner"
       }
@@ -13294,9 +13293,12 @@
                 "EngineResource.ResourceList": null,
                 "FaceResource.DeveloperOnly": false,
                 "FaceResource._imageIndex": 0,
-                "FaceResource._imageLibrary": null,
-                "FaceResource._imageLibraryName": "",
-                "FaceResource._references": 0
+                "FaceResource._imageLibrary": {
+                  "$type": "Aow.Game.Draw.Images.NamedImageLibrary",
+                  "NamedImageLibrary.FileName": "",
+                  "NamedImageLibrary._isOpened": false,
+                  "NamedImageLibrary._library": null
+                }
               }
             }
           ],
@@ -13304,9 +13306,12 @@
         },
         "FaceResource.DeveloperOnly": false,
         "FaceResource._imageIndex": 0,
-        "FaceResource._imageLibrary": null,
-        "FaceResource._imageLibraryName": "",
-        "FaceResource._references": 0
+        "FaceResource._imageLibrary": {
+          "$type": "Aow.Game.Draw.Images.NamedImageLibrary",
+          "NamedImageLibrary.FileName": "",
+          "NamedImageLibrary._isOpened": false,
+          "NamedImageLibrary._library": null
+        }
       }
     }
   },
@@ -13952,7 +13957,6 @@
         "CombatUnit.WallCombatFeaturesValue": 0,
         "CombatUnit._holdsBattlePin": false,
         "CombatUnit._party": null,
-        "CombatUnit._unitGraphicsResourceIndex": -1,
         "EngineObject.ConstructionHolder": null,
         "EngineObject._owner": "$owner",
         "FastBattleUnit.RoundDistance": 0,
@@ -15403,10 +15407,13 @@
                 "EngineResource.ResourceList": null,
                 "ItemGraphics.Hidden": false,
                 "ItemGraphics.ImageIndex": 0,
-                "ItemGraphics.ImageLibraryName": "",
                 "ItemGraphics.ItemType": 0,
-                "ItemGraphics._imageLibrary": null,
-                "ItemGraphics._refCount": 0
+                "ItemGraphics._imageLibrary": {
+                  "$type": "Aow.Game.Draw.Images.NamedImageLibrary",
+                  "NamedImageLibrary.FileName": "",
+                  "NamedImageLibrary._isOpened": false,
+                  "NamedImageLibrary._library": null
+                }
               }
             }
           ],
@@ -15414,10 +15421,13 @@
         },
         "ItemGraphics.Hidden": false,
         "ItemGraphics.ImageIndex": 0,
-        "ItemGraphics.ImageLibraryName": "",
         "ItemGraphics.ItemType": 0,
-        "ItemGraphics._imageLibrary": null,
-        "ItemGraphics._refCount": 0
+        "ItemGraphics._imageLibrary": {
+          "$type": "Aow.Game.Draw.Images.NamedImageLibrary",
+          "NamedImageLibrary.FileName": "",
+          "NamedImageLibrary._isOpened": false,
+          "NamedImageLibrary._library": null
+        }
       }
     }
   },
@@ -18874,8 +18884,7 @@
             "MoveSelector.Status": 0,
             "SelectedArmy.IgnoreMouseDown": false,
             "SelectedArmy._mode": 0,
-            "SelectedArmy._roadBuilderId": 0,
-            "SelectedArmy._selectedUnitGraphics": []
+            "SelectedArmy._roadBuilderId": 0
           },
           "StrategicMap.ShowAllPlayers": false,
           "StrategicMap.ShowIndependentMoves": false,
@@ -23200,7 +23209,6 @@
                 "EngineResource.ResourceId": 0,
                 "EngineResource.ResourceList": null,
                 "RaceResource.Alignments": 0,
-                "RaceResource.ImageLibrary": null,
                 "RaceResource.RaceName": "",
                 "RaceResource.SpecialUnitIndexes": {
                   "$type": "Aow.Game.Units.UnitIndexList",
@@ -23213,7 +23221,12 @@
                   "UnitIndexList.Items": []
                 },
                 "RaceResource._description": "",
-                "RaceResource._faceLibrary": null,
+                "RaceResource._faceLibrary": {
+                  "$type": "Aow.Game.Draw.Images.NamedImageLibrary",
+                  "NamedImageLibrary.FileName": "FACES\\R_FACES.ILB",
+                  "NamedImageLibrary._isOpened": false,
+                  "NamedImageLibrary._library": null
+                },
                 "RaceResource._heroNames": {
                   "$type": "Aow.Rtl.DelphiStringList",
                   "DelphiStringCollection.UpdateCount": 0,
@@ -23225,16 +23238,19 @@
                   "DelphiStringList._items": []
                 },
                 "RaceResource._heroUnitIndex": 0,
-                "RaceResource._imageLibraryName": "",
-                "RaceResource.Name": "",
-                "RaceResource._references": 0
+                "RaceResource._imageLibrary": {
+                  "$type": "Aow.Game.Draw.Images.NamedImageLibrary",
+                  "NamedImageLibrary.FileName": "",
+                  "NamedImageLibrary._isOpened": false,
+                  "NamedImageLibrary._library": null
+                },
+                "RaceResource.Name": ""
               }
             }
           ],
           "RuleOwner._reject": false
         },
         "RaceResource.Alignments": 0,
-        "RaceResource.ImageLibrary": null,
         "RaceResource.RaceName": "",
         "RaceResource.SpecialUnitIndexes": {
           "$type": "Aow.Game.Units.UnitIndexList",
@@ -23247,7 +23263,12 @@
           "UnitIndexList.Items": []
         },
         "RaceResource._description": "",
-        "RaceResource._faceLibrary": null,
+        "RaceResource._faceLibrary": {
+          "$type": "Aow.Game.Draw.Images.NamedImageLibrary",
+          "NamedImageLibrary.FileName": "FACES\\R_FACES.ILB",
+          "NamedImageLibrary._isOpened": false,
+          "NamedImageLibrary._library": null
+        },
         "RaceResource._heroNames": {
           "$type": "Aow.Rtl.DelphiStringList",
           "DelphiStringCollection.UpdateCount": 0,
@@ -23259,9 +23280,13 @@
           "DelphiStringList._items": []
         },
         "RaceResource._heroUnitIndex": 0,
-        "RaceResource._imageLibraryName": "",
-        "RaceResource.Name": "",
-        "RaceResource._references": 0
+        "RaceResource._imageLibrary": {
+          "$type": "Aow.Game.Draw.Images.NamedImageLibrary",
+          "NamedImageLibrary.FileName": "",
+          "NamedImageLibrary._isOpened": false,
+          "NamedImageLibrary._library": null
+        },
+        "RaceResource.Name": ""
       }
     }
   },
@@ -24046,8 +24071,7 @@
         "MoveSelector.Status": 0,
         "SelectedArmy.IgnoreMouseDown": false,
         "SelectedArmy._mode": 0,
-        "SelectedArmy._roadBuilderId": 0,
-        "SelectedArmy._selectedUnitGraphics": []
+        "SelectedArmy._roadBuilderId": 0
       }
     }
   },
@@ -26093,7 +26117,6 @@
                 "EngineResource.ResourceList": null,
                 "UnitGraphicsResource.MoveAnimationSpeed": 0,
                 "UnitGraphicsResource.Name": "",
-                "UnitGraphicsResource.Sequences": null,
                 "UnitGraphicsResource.SfxLibraries": [
                   null,
                   null,
@@ -26101,10 +26124,21 @@
                   null,
                   null
                 ],
-                "UnitGraphicsResource._faceImageLibrary": null,
-                "UnitGraphicsResource._faceImageLibraryName": "",
+                "UnitGraphicsResource._faceImageLibrary": {
+                  "$type": "Aow.Game.Draw.Images.NamedImageLibrary",
+                  "NamedImageLibrary.FileName": "",
+                  "NamedImageLibrary._isOpened": false,
+                  "NamedImageLibrary._library": null
+                },
                 "UnitGraphicsResource._faceIndex": 0,
-                "UnitGraphicsResource._refCount": 0
+                "UnitGraphicsResource._sequences": {
+                  "$type": "Aow.Game.Draw.Images.ImageSequenceList",
+                  "DelphiList\u00601._count": 0,
+                  "DelphiList\u00601._items": [],
+                  "ImageSequenceList.ImageLibrary": null,
+                  "ImageSequenceList.ImageLibraryManager": null,
+                  "ImageSequenceList.Linked": false
+                }
               }
             }
           ],
@@ -26112,14 +26146,6 @@
         },
         "UnitGraphicsResource.MoveAnimationSpeed": 0,
         "UnitGraphicsResource.Name": "",
-        "UnitGraphicsResource.Sequences": {
-          "$type": "Aow.Game.Draw.Images.ImageSequenceList",
-          "DelphiList\u00601._count": 0,
-          "DelphiList\u00601._items": [],
-          "ImageSequenceList.ImageLibrary": null,
-          "ImageSequenceList.ImageLibraryManager": null,
-          "ImageSequenceList.Linked": false
-        },
         "UnitGraphicsResource.SfxLibraries": [
           {
             "$type": "Aow.Game.Audio.SfxLibrary",
@@ -26197,10 +26223,21 @@
             "SfxLibrary._reportedIds": null
           }
         ],
-        "UnitGraphicsResource._faceImageLibrary": null,
-        "UnitGraphicsResource._faceImageLibraryName": "",
+        "UnitGraphicsResource._faceImageLibrary": {
+          "$type": "Aow.Game.Draw.Images.NamedImageLibrary",
+          "NamedImageLibrary.FileName": "",
+          "NamedImageLibrary._isOpened": false,
+          "NamedImageLibrary._library": null
+        },
         "UnitGraphicsResource._faceIndex": 0,
-        "UnitGraphicsResource._refCount": 0
+        "UnitGraphicsResource._sequences": {
+          "$type": "Aow.Game.Draw.Images.ImageSequenceList",
+          "DelphiList\u00601._count": 0,
+          "DelphiList\u00601._items": [],
+          "ImageSequenceList.ImageLibrary": null,
+          "ImageSequenceList.ImageLibraryManager": null,
+          "ImageSequenceList.Linked": false
+        }
       }
     }
   },

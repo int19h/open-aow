@@ -883,34 +883,6 @@ public sealed partial class RealmWindow(UIContext ui) : UIModule(ui)
         UI.General.SortLists(lists, order: 2);
     }
 
-    // AoWRealm.pas:916
-    public void T4PnlShow()
-    {
-        for (int i = 0, last = UI.Engine.StrategicMap.Players.GetPlayers(UI.Engine.StrategicMap.SeatedPlayer).Armies.GetCount() - 1; i <= last; i++)
-        {
-            for (int j = 0, lastJ = UI.Engine.StrategicMap.Players.GetPlayers(UI.Engine.StrategicMap.SeatedPlayer).Armies.GetArmy(i).Units.Count - 1; j <= lastJ; j++)
-            {
-                StrategicMap strategicMap = UI.Engine.StrategicMap;
-                int unitGraphicsResourceIndex = strategicMap.Players.GetPlayers(strategicMap.SeatedPlayer).Armies.GetArmy(i).Units.GetUnit(j).UnitGraphicsResourceIndex;
-                _ = UI.Engine.GamePack.UnitGraphicsResources.GetUnitGraphicsResource(unitGraphicsResourceIndex).AddRef();
-            }
-        }
-    }
-
-    // AoWRealm.pas:926
-    public void T4PnlHide()
-    {
-        StrategicMap strategicMap = UI.Engine.StrategicMap;
-        for (int i = 0, last = strategicMap.Players.GetPlayers(strategicMap.SeatedPlayer).Armies.GetCount() - 1; i <= last; i++)
-        {
-            for (int j = 0, lastJ = strategicMap.Players.GetPlayers(strategicMap.SeatedPlayer).Armies.GetArmy(i).Units.Count - 1; j <= lastJ; j++)
-            {
-                int unitGraphicsResourceIndex = strategicMap.Players.GetPlayers(strategicMap.SeatedPlayer).Armies.GetArmy(i).Units.GetUnit(j).UnitGraphicsResourceIndex;
-                _ = UI.Engine.GamePack.UnitGraphicsResources.GetUnitGraphicsResource(unitGraphicsResourceIndex).Release();
-            }
-        }
-    }
-
     // AoWRealm.pas:946
     public void IncomeSBChange() => IncomeValueMemo.ListOffset = IncomeScrollBar.Position;
 

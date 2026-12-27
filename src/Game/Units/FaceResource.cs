@@ -5,18 +5,14 @@ using Aow.Formats.Tree;
 
 using Aow.Game.Draw.Images;
 
-using static Aow.Rtl.DelphiStrings;
-
 namespace Aow.Game.Units;
 
 // { Interface declaration run owned by P1. }
 public sealed class FaceResource(CustomNode? owner) : EngineResource(owner)
 {
     public new const int ClassId = 131_696;
-    private string _imageLibraryName = "";
+    private readonly NamedImageLibrary _imageLibrary = new();
     private int _imageIndex;
-    private CustomImageLibrary? _imageLibrary;
-    private int _references;
 
     public bool DeveloperOnly { get; private set; }
 
@@ -27,85 +23,12 @@ public sealed class FaceResource(CustomNode? owner) : EngineResource(owner)
         // The original leaves the library name out under the text-only mode of the translate stream.
         if (!persister.Translating())
         {
-            _imageLibraryName = persister.String("ImageLibraryName", value: _imageLibraryName);
+            _imageLibrary.FileName = persister.String("ImageLibraryName", value: _imageLibrary.FileName);
         }
         _imageIndex = persister.Int32("ImageIndex", value: _imageIndex);
         DeveloperOnly = persister.Boolean("DeveloperOnly", value: DeveloperOnly);
     }
 
-    // Ability.PAS:482
-    public int AddRef()
-    {
-        if (_references == 0)
-        {
-            LinkToImageLibrary();
-        }
-
-        _references += 1;
-        return _references;
-    }
-
-    // Ability.PAS:489
-    public int Release()
-    {
-        _references -= 1;
-        if (_references == 0)
-        {
-            ReleaseImageLibrary();
-        }
-
-        return _references;
-    }
-
-    // Ability.PAS:496
-    public LibraryImage? GetCellImage()
-    {
-        _ = AddRef();
-        LibraryImage? result = FaceImage;
-        _ = Release();
-        return result;
-    }
-
-    // Ability.PAS:451
-    public void LinkToImageLibrary()
-    {
-        ReleaseImageLibrary();
-        _imageLibrary = !IsEmpty(_imageLibraryName)
-            ? GetEngine().GamePack.ImageLibraryManager.LinkToImageLibrary(ImageLibraryManagerCategories.Disk, fileName: _imageLibraryName)
-            : null;
-    }
-
-    // Ability.PAS:459
-    public void ReleaseImageLibrary()
-    {
-        if (_imageLibrary is not null)
-        {
-            if (!IsEmpty(_imageLibraryName))
-            {
-                GetEngine().GamePack.ImageLibraryManager.ReleaseImageLibrary(ImageLibraryManagerCategories.Disk, fileName: _imageLibraryName);
-            }
-
-            _imageLibrary = null;
-        }
-    }
-
-    // Ability.PAS:469
-    public void SetImageLibraryName(string value)
-    {
-        if (!IsEmpty(_imageLibraryName))
-        {
-            // { Original releases the old name even when this resource has no references. }
-            GetEngine().GamePack.ImageLibraryManager.ReleaseImageLibrary(ImageLibraryManagerCategories.Disk, fileName: _imageLibraryName);
-            _imageLibrary = null;
-        }
-
-        _imageLibraryName = value;
-        if (!IsEmpty(_imageLibraryName) && _references != 0)
-        {
-            _imageLibrary = GetEngine().GamePack.ImageLibraryManager.LinkToImageLibrary(ImageLibraryManagerCategories.Disk, fileName: _imageLibraryName);
-        }
-    }
-
     // Ability.PAS:503. Null for a resource without a library and for an index that the library does not have.
-    public LibraryImage? FaceImage => _imageLibrary?.GetSafe(_imageIndex);
+    public LibraryImage? FaceImage => _imageLibrary.Open(this)?.GetSafe(_imageIndex);
 }

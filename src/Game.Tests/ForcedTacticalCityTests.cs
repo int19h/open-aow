@@ -158,7 +158,6 @@ public sealed class ForcedTacticalCityTests
                 }
 
                 _ = Map.PlayerCommunicator.ActivatePlayerCommunicationControl(communication);
-                communication.Release();
                 Map.Players.GetPlayers(PlayerId.Player1)!.Status = PlayerStatus.Playing;
                 Map.Players.GetPlayers(PlayerId.Player2)!.Status = PlayerStatus.Playing;
                 Map.Players.GetPlayers(PlayerId.Player1)!.DiplomaticRelations.SetDiplomaticRelation(PlayerId.Player2, value: DiplomaticRelation.War);
@@ -271,10 +270,11 @@ public sealed class ForcedTacticalCityTests
         }
     }
 
-    // What the battle held right after its start. A failed battle leaves the map (deviations.md section 213).
+    // What the battle held right after its start. The battle leaves the map when the fixture has no map to load for it
+    // (deviations.md section 213).
     private sealed record StartedBattle(CombatResult Result, WallType Wall, WallType PartyWall);
 
-    private static (Exception Error, StartedBattle Battle) ExecuteToTheFailure(Board board, ArmyCombatMoveTokenEvent move)
+    private static StartedBattle ExecuteAndWatchTheStart(Board board, ArmyCombatMoveTokenEvent move)
     {
         StartedBattle? started = null;
         Action? previous = EngineFixture.Engine.Hooks.TacticalInitialized;
@@ -285,10 +285,10 @@ public sealed class ForcedTacticalCityTests
         };
         try
         {
-            Exception error = Assert.Throws<NullReferenceException>(move.ExecuteCombat);
+            move.ExecuteCombat();
             Assert.Null(board.Map.Combat);
             Assert.NotNull(started);
-            return (error, started);
+            return started;
         }
         finally
         {
@@ -320,12 +320,10 @@ public sealed class ForcedTacticalCityTests
         ArmyCombatMoveTokenEvent move = board.Attack();
 
         // The fixture has no tactical map. Execute starts, the load refuses, and the hold stays clear.
-        // Teardown then stops in the strategic selection. The result is not CannotBreachWall, so the
-        // defended city took the tactical path far enough to ask for a map.
-        (Exception error, StartedBattle battle) = ExecuteToTheFailure(board, move: move);
+        // The result is not CannotBreachWall, so the defended city took the tactical path far enough to
+        // ask for a map.
+        StartedBattle battle = ExecuteAndWatchTheStart(board, move: move);
 
-        Assert.DoesNotContain("RandomBattleMapGenerator", error.ToString(), comparisonType: StringComparison.Ordinal);
-        Assert.Contains("SelectedArmy", error.ToString(), comparisonType: StringComparison.Ordinal);
         Assert.Equal(1, EngineFixture.Engine.Hooks.TacticalSelections);
         Assert.Equal(1, EngineFixture.Engine.Hooks.TacticalExecutions);
         Assert.Equal(PlayerId.Player2, board.City.Player);
@@ -377,16 +375,14 @@ public sealed class ForcedTacticalCityTests
     // Issue 415: a tactical attack on a walled city runs without a unit that breaches or passes the
     // wall. The original refused it with CannotBreachWall (AoWTC.pas:5145 and 5162-5167). This board
     // has no tactical map, so the load refuses after Execute has started. The result is not
-    // CannotBreachWall. Teardown stops in the strategic selection.
+    // CannotBreachWall.
     private static void AssertTheSiegeBattleStarts(Func<Troop> attacker)
     {
         using Board board = Board.Open(defender: true, attacker: attacker);
         ArmyCombatMoveTokenEvent move = board.Attack();
 
-        (Exception error, StartedBattle battle) = ExecuteToTheFailure(board, move: move);
+        StartedBattle battle = ExecuteAndWatchTheStart(board, move: move);
 
-        Assert.DoesNotContain("RandomBattleMapGenerator", error.ToString(), comparisonType: StringComparison.Ordinal);
-        Assert.Contains("SelectedArmy", error.ToString(), comparisonType: StringComparison.Ordinal);
         Assert.NotEqual(CombatResult.CannotBreachWall, battle.Result);
         Assert.Equal(1, EngineFixture.Engine.Hooks.TacticalExecutions);
         TokenManager tokens = board.Map.TokenManager ?? throw new InvalidOperationException("The token manager is missing.");
@@ -396,8 +392,7 @@ public sealed class ForcedTacticalCityTests
         Assert.Equal(WallType.Wood, battle.PartyWall);
     }
 
-    // Under the gate's emulation switch the original refuses the battle with CannotBreachWall. The board's
-    // fast finish then stops in the strategic selection (SelectedArmy), with no battle map built.
+    // Under the gate's emulation switch the original refuses the battle with CannotBreachWall, with no battle map built.
     [Fact]
     public void UnderEmulationARangedOnlyAttackOnAWalledCityCannotBreachTheWall()
     {
@@ -405,9 +400,8 @@ public sealed class ForcedTacticalCityTests
         using EmulatedOriginalBugs emulation = new(isOn: true);
         ArmyCombatMoveTokenEvent move = board.Attack();
 
-        (Exception error, StartedBattle battle) = ExecuteToTheFailure(board, move: move);
+        StartedBattle battle = ExecuteAndWatchTheStart(board, move: move);
 
-        Assert.DoesNotContain("RandomBattleMapGenerator", error.ToString(), comparisonType: StringComparison.Ordinal);
         Assert.Equal(CombatResult.CannotBreachWall, battle.Result);
         Assert.Equal(PlayerId.Player2, board.City.Player);
     }

@@ -1,4 +1,5 @@
 using System.Reflection;
+using System.Runtime.CompilerServices;
 using Aow.Engine.Nodes;
 using Aow.Game.Audio;
 using Aow.Game.Draw.Images;
@@ -842,26 +843,28 @@ public sealed class Issue677RefundTests
 
             RaceResource raceResource = new(null) { Holder = EngineFixture.Engine };
             CustomImageLibrary library = new(null);
-            FieldInfo imageField = typeof(RaceResource).GetField("<ImageLibrary>k__BackingField", bindingAttr: BindingFlags.Instance | BindingFlags.NonPublic)
-                ?? throw new InvalidOperationException("The image library field is missing.");
-            imageField.SetValue(raceResource, value: library);
+            NamedImageLibrary named = ImageLibraryOf(raceResource);
+            LibraryOf(named) = library;
+            IsOpened(named) = true;
             EngineFixture.Engine.GamePack.RaceResources.SetChild(index, child: raceResource);
             added.Add((index, raceResource));
         }
+
+        [UnsafeAccessor(UnsafeAccessorKind.Field, Name = "_imageLibrary")]
+        private static extern ref NamedImageLibrary ImageLibraryOf(RaceResource raceResource);
+
+        [UnsafeAccessor(UnsafeAccessorKind.Field, Name = "_library")]
+        private static extern ref CustomImageLibrary? LibraryOf(NamedImageLibrary named);
+
+        [UnsafeAccessor(UnsafeAccessorKind.Field, Name = "_isOpened")]
+        private static extern ref bool IsOpened(NamedImageLibrary named);
 
         private static void ReleaseRaces(List<(int Index, RaceResource Resource)> added)
         {
             for (int i = added.Count - 1; i >= 0; i--)
             {
                 (int index, RaceResource raceResource) = added[i];
-                FieldInfo imageField = typeof(RaceResource).GetField("<ImageLibrary>k__BackingField", bindingAttr: BindingFlags.Instance | BindingFlags.NonPublic)
-                    ?? throw new InvalidOperationException("The image library field is missing.");
-                if (imageField.GetValue(raceResource) is CustomImageLibrary library)
-                {
-                    imageField.SetValue(raceResource, value: null);
-                    library.Dispose();
-                }
-
+                LibraryOf(ImageLibraryOf(raceResource))?.Dispose();
                 EngineFixture.Engine.GamePack.RaceResources.SetChild(index, child: null);
                 raceResource.Dispose();
             }
