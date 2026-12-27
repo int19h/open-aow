@@ -155,31 +155,6 @@ public static class GameDataImporter
         return true;
     }
 
-    /// <summary>True when <paramref name="error"/> or an inner exception names a game file.</summary>
-    public static bool NamesGameFile(Exception error, string playerFolder)
-    {
-        for (Exception? current = error; current is not null; current = current.InnerException)
-        {
-            if (HasNamedGameFile(current, playerFolder))
-            {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    private static bool HasNamedGameFile(Exception error, string playerFolder)
-    {
-        string? path = error switch
-        {
-            GameFileErrorException named => named.Record.Path,
-            ConversionException conversion => conversion.Diagnostic.File,
-            _ => null,
-        };
-        return path is { Length: > 0 } && !NamesPlayerFile(error, playerFolder);
-    }
-
     private static bool NamesPlayerFile(Exception error, string playerFolder)
     {
         if (error is GameFileErrorException fileError && string.Equals(fileError.Record.Layer, "user", comparisonType: StringComparison.Ordinal))

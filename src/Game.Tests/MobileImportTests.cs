@@ -419,6 +419,18 @@ public sealed class MobileImportTests : IDisposable
         }
     }
 
+    private static void RecordNull(string itemKind)
+    {
+        try
+        {
+            _ = ImageDraw.Required(library: null, index: 1);
+        }
+        catch (Exception error)
+        {
+            Assert.True(DrawFault.Record(error, itemKind: itemKind));
+        }
+    }
+
     private static void RecordMiss(CustomImageLibrary library, string itemKind)
     {
         try
@@ -559,6 +571,37 @@ public sealed class MobileImportTests : IDisposable
             RtlHost.Files = saved;
             GameReadFailures.Clear();
             GameReadFailures.UseGameFolder("");
+        }
+    }
+
+    [Fact]
+    public void AMissingLibraryDrawQueuesNoSecondMessage()
+    {
+        using IDisposable faults = DrawFault.IsolateForTests();
+        WarningLogger logs = new();
+        using IDisposable logScope = logs.Isolate();
+        DrawFault.Reporting = true;
+        List<string> shown = [];
+        DrawFault.ShowMessage = shown.Add;
+        GameReadFailures.Open();
+        GameReadFailures.Clear();
+        try
+        {
+            GameReadFailures.HandOver(names => shown.Add(ImportScreenText.LateFiles(names, offerAgain: false)));
+            GameReadFailures.Note(@"Images\TargHex.ILB", reason: "The file is missing.");
+            RecordNull(itemKind: "Target");
+            MainForm.ShowPendingMessages();
+            string message = Assert.Single(shown);
+            Assert.Contains("TargHex.ILB", message, comparisonType: StringComparison.OrdinalIgnoreCase);
+            Assert.DoesNotContain("while drawing", message, comparisonType: StringComparison.Ordinal);
+            MissingPictureException miss = Assert.IsType<MissingPictureException>(Assert.Single(logs.Errors, error => error is MissingPictureException));
+            Assert.True(miss.Noted);
+        }
+        finally
+        {
+            DrawFault.ShowMessage = null;
+            DrawFault.Reporting = false;
+            GameReadFailures.Clear();
         }
     }
 

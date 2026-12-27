@@ -94,14 +94,15 @@ internal static class ImageDraw
         => image ?? MissingRequired(library: null, index: index, child: true);
 
     // A library that failed to read carries a flag, so the draw recorder leaves that picture out.
+    // A missing library has no object. A null library is that same miss.
     [DoesNotReturn]
     [MethodImpl(MethodImplOptions.NoInlining)]
     private static LibraryImage MissingRequired(CustomImageLibrary? library, int index, bool child)
     {
         string message = Describe(library, index, skipped: false, child: child, needMessage: true);
-        if (library is not null && !child)
+        if (!child)
         {
-            throw new MissingPictureException(message, noted: library.ReadFailed);
+            throw new MissingPictureException(message, noted: library is null || library.ReadFailed);
         }
 
         throw new InvalidOperationException(message);

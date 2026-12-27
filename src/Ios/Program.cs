@@ -62,8 +62,12 @@ internal static unsafe class Program
         RtlHost.LoggerFactory = loggerFactory;
         ILogger logger = loggerFactory.CreateLogger("OpenAoW");
         PlayerFolders.Prepare(playerDirectory, settingsDirectory, logger);
+        bool playing = false;
         try
         {
+            // Set before Create. Cleared once Create has returned, so an error while the program
+            // closes is not a failed start.
+            playing = true;
             MobileStart next = GameDataImporter.Next(gameRoot, playerFolder: playerDirectory);
             if (next is MobileStart.Import or MobileStart.ImportAfterDamage or MobileStart.ImportIncomplete)
             {
@@ -82,6 +86,7 @@ internal static unsafe class Program
                 return 1;
             }
 
+            playing = false;
             ImportScreenText.WatchLateFiles(gameRoot, offerAgain: true);
             try
             {
@@ -98,24 +103,27 @@ internal static unsafe class Program
         catch (Exception error)
         {
             HostLog.HostError(logger, error: error, location: "Ios.RunGame");
-            if (ImportScreenText.DamagedStart(gameRoot) is { } damaged)
+            if (playing)
             {
-                try
+                if (ImportScreenText.DamagedStart(gameRoot) is { } damaged)
                 {
-                    HostErrorBox.Show(damaged);
-                }
-                catch (Exception shown)
-                {
-                    HostLog.HostError(logger, error: shown, location: "Ios.RunGame");
+                    try
+                    {
+                        HostErrorBox.Show(damaged);
+                    }
+                    catch (Exception shown)
+                    {
+                        HostLog.HostError(logger, error: shown, location: "Ios.RunGame");
+                    }
+
+                    return 1;
                 }
 
-                return 1;
-            }
-
-            if (GameDataImporter.Next(gameRoot, playerFolder: playerDirectory, failure: error) == MobileStart.ImportDamaged)
-            {
-                HostErrorBox.Show(ImportScreenText.FailedStartMessage(error));
-                return 1;
+                if (GameDataImporter.Next(gameRoot, playerFolder: playerDirectory, failure: error) == MobileStart.ImportDamaged)
+                {
+                    HostErrorBox.Show(ImportScreenText.FailedStartMessage(error));
+                    return 1;
+                }
             }
 
             HostErrorBox.Show($"OpenAoW stopped.\n\n{error.Message}");

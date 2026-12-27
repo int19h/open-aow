@@ -47,8 +47,12 @@ internal static class GameStart
             return true;
         }
 
+        bool playing = false;
         try
         {
+            // Set before Create. Cleared once Create has returned, so an error while the program
+            // closes is not a failed start.
+            playing = true;
             if (GateSwitches.CultureError("OpenAoW") is { } culture)
             {
                 ShowError(culture);
@@ -70,6 +74,7 @@ internal static class GameStart
                 return true;
             }
 
+            playing = false;
             ImportScreenText.WatchLateFiles(game, offerAgain: true);
             try
             {
@@ -86,24 +91,27 @@ internal static class GameStart
         catch (Exception error)
         {
             HostLog.HostError(loggerFactory.CreateLogger("OpenAoW"), error: error, location: "GameStart.Run");
-            if (ImportScreenText.DamagedStart(game) is { } damaged)
+            if (playing)
             {
-                try
+                if (ImportScreenText.DamagedStart(game) is { } damaged)
                 {
-                    ShowError(damaged);
-                }
-                catch (Exception shown)
-                {
-                    HostLog.HostError(loggerFactory.CreateLogger("OpenAoW"), error: shown, location: "GameStart.Run");
+                    try
+                    {
+                        ShowError(damaged);
+                    }
+                    catch (Exception shown)
+                    {
+                        HostLog.HostError(loggerFactory.CreateLogger("OpenAoW"), error: shown, location: "GameStart.Run");
+                    }
+
+                    return true;
                 }
 
-                return true;
-            }
-
-            if (GameDataImporter.Next(game, playerFolder: user, failure: error) == MobileStart.ImportDamaged)
-            {
-                ShowError(ImportScreenText.FailedStartMessage(error));
-                return true;
+                if (GameDataImporter.Next(game, playerFolder: user, failure: error) == MobileStart.ImportDamaged)
+                {
+                    ShowError(ImportScreenText.FailedStartMessage(error));
+                    return true;
+                }
             }
 
             ShowError($"OpenAoW stopped.\n\n{error.Message}\n\nThe log is in:\n{user}");
