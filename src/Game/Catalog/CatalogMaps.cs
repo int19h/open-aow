@@ -15,4 +15,5 @@ public static class CatalogMaps
     public static MappingTable Heroes { get; } = MappingTable.Load("heroes.csv");
     public static MappingTable HeroLibrary { get; } = MappingTable.Load("hero-library.csv");
     public static MappingTable Text { get; } = MappingTable.Load("text.csv");
+    public static MappingTable MapObjects { get; } = MappingTable.Load("map-objects.csv");
 }

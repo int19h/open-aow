@@ -9,6 +9,7 @@ public sealed class MappingTable
 {
     private readonly Dictionary<string, MappingTableRow> _byName;
     private readonly Dictionary<string, MappingTableRow> _byOriginalIndex;
+    private readonly Dictionary<string, MappingTableRow> _byResourceId;
 
     internal MappingTable(string fileName, string contents)
     {
@@ -22,6 +23,8 @@ public sealed class MappingTable
         string[] header = Header(lines[0]);
         int nameColumn = Array.IndexOf(header, value: "name");
         int libraryColumn = Array.IndexOf(header, value: "library");
+        int listColumn = Array.IndexOf(header, value: "list");
+        int resourceIdColumn = Array.IndexOf(header, value: "resourceId");
         int indexColumn = IndexColumn(header);
         if (nameColumn < 0 || indexColumn < 0)
         {
@@ -31,6 +34,7 @@ public sealed class MappingTable
         List<MappingTableRow> rows = [];
         _byName = [with(OrdinalTextComparer.Instance)];
         _byOriginalIndex = [with(OrdinalTextComparer.Instance)];
+        _byResourceId = [with(OrdinalTextComparer.Instance)];
         for (int lineIndex = 1; lineIndex < lines.Length; lineIndex++)
         {
             string[] columns = lines[lineIndex].TrimEnd('\r').Split(',');
@@ -51,15 +55,24 @@ public sealed class MappingTable
             }
 
             string? library = libraryColumn >= 0 ? columns[libraryColumn] : null;
-            MappingTableRow row = new(name, originalIndex: originalIndex, library: library);
+            string? list = listColumn >= 0 ? columns[listColumn] : null;
+            int? resourceId = resourceIdColumn >= 0
+                ? ParseInteger(columns[resourceIdColumn], fileName: fileName, lineIndex: lineIndex, column: "resource id")
+                : null;
+            MappingTableRow row = new(name, originalIndex: originalIndex, library: library, list: list, resourceId: resourceId);
             if (!_byName.TryAdd(NameKey(name, library: library), value: row))
             {
                 throw new InvalidDataException($"{fileName} repeats name '{name}' in library '{library}'.");
             }
 
-            if (!_byOriginalIndex.TryAdd(OriginalKey(originalIndex, library: library), value: row))
+            if (!_byOriginalIndex.TryAdd(OriginalKey(originalIndex, library: library ?? list), value: row))
             {
-                throw new InvalidDataException($"{fileName} repeats original index {originalIndex} in library '{library}'.");
+                throw new InvalidDataException($"{fileName} repeats original index {originalIndex} in library or list '{library ?? list}'.");
+            }
+
+            if (resourceId is not null && !_byResourceId.TryAdd(OriginalKey(resourceId.Value, library: library ?? list), value: row))
+            {
+                throw new InvalidDataException($"{fileName} repeats resource id {resourceId} in list '{list}'.");
             }
 
             rows.Add(row);
@@ -83,12 +96,18 @@ public sealed class MappingTable
     public MappingTableRow? FindName(string name, string? library = null)
         => _byName.GetValueOrDefault(NameKey(name, library: library));
 
-    public MappingTableRow? FindOriginalIndex(int originalIndex, string? library = null)
-        => _byOriginalIndex.GetValueOrDefault(OriginalKey(originalIndex, library: library));
+    public MappingTableRow? FindOriginalIndex(int originalIndex, string? library = null, string? list = null)
+        => _byOriginalIndex.GetValueOrDefault(OriginalKey(originalIndex, library: library ?? list));
+
+    public MappingTableRow? FindResourceId(int resourceId, string list)
+        => _byResourceId.GetValueOrDefault(OriginalKey(resourceId, library: list));
 
     public int? OriginalIndexOf(string name, string? library = null) => FindName(name, library: library)?.OriginalIndex;
 
-    public string? NameOf(int originalIndex, string? library = null) => FindOriginalIndex(originalIndex, library: library)?.Name;
+    public string? NameOf(int originalIndex, string? library = null, string? list = null)
+        => FindOriginalIndex(originalIndex, library: library, list: list)?.Name;
+
+    public string? NameOfResourceId(int resourceId, string list) => FindResourceId(resourceId, list)?.Name;
 
     private static string[] Header(string line)
     {
@@ -97,6 +116,11 @@ public sealed class MappingTable
             ? header
             : throw new InvalidDataException("A catalog mapping repeats a column name.");
     }
+
+    private static int ParseInteger(string text, string fileName, int lineIndex, string column)
+        => int.TryParse(text, style: NumberStyles.Integer, provider: CultureInfo.InvariantCulture, result: out int value)
+            ? value
+            : throw new InvalidDataException($"{fileName} line {lineIndex + 1} has an invalid {column}.");
 
     private static int IndexColumn(string[] header)
     {

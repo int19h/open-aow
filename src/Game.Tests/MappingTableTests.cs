@@ -1,6 +1,6 @@
-using Aow.Engine;
 using Aow.Formats;
 using Aow.Game.Catalog;
+using Aow.Game.Combat;
 using Aow.Game.Draw.Images;
 using Aow.Game.Magic;
 using Aow.Game.Magic.Abilities;
@@ -109,6 +109,7 @@ public sealed class MappingTableTests
         Assert.Equal(36, CatalogMaps.Heroes.Rows.Count);
         Assert.Equal(50, CatalogMaps.HeroLibrary.Rows.Count);
         Assert.Equal(91, CatalogMaps.Text.Rows.Count);
+        Assert.Equal(1_020, CatalogMaps.MapObjects.Rows.Count);
         Assert.Equal(0, CatalogMaps.Units.OriginalIndexOf("Human.Archer"));
         Assert.Equal("Yeti", CatalogMaps.Units.NameOf(41));
         Assert.Equal("HighMen.Hero", CatalogMaps.Heroes.NameOf(7));
@@ -117,9 +118,26 @@ public sealed class MappingTableTests
         Assert.Equal("VenemousTrident", CatalogMaps.Items.NameOf(154, library: "SystemLibrary"));
         Assert.Equal("TributeG", CatalogMaps.Text.NameOf(118));
         Assert.Equal("HelpTheMagicManagmentFloater", CatalogMaps.Text.NameOf(506));
+        Assert.Equal("Surface.Hex.Water.1", CatalogMaps.MapObjects.NameOf(38, list: "scenario"));
+        Assert.Equal("Surface.Hex.Water.10", CatalogMaps.MapObjects.NameOfResourceId(601_072, list: "scenario"));
+        Assert.Equal("Combat.Crypt.Wall.2", CatalogMaps.MapObjects.NameOf(429, list: "combat"));
         Assert.Equal("DarkElf", CatalogName.Slug("DARK ELF"));
         Assert.Equal("Ai", CatalogName.Slug("AI"));
         Assert.Equal("G", CatalogName.Slug("G"));
+    }
+
+    [Fact]
+    public void MapObjectNamesUseReadableWordsWithoutEditorControlsOrInternalFieldNumbers()
+    {
+        Assert.Equal(439, CatalogMaps.MapObjects.Rows.Count(row => row.List == "scenario"));
+        Assert.Equal(581, CatalogMaps.MapObjects.Rows.Count(row => row.List == "combat"));
+        foreach (MappingTableRow row in CatalogMaps.MapObjects.Rows)
+        {
+            Assert.NotEmpty(row.Name);
+            Assert.DoesNotMatch(
+                @"(?:^|\.)(?:[A-Za-z]*MORu?|CTerrainu|EResourceGrid\d+|HiddenResourceGrid|DeveloperResourceGrid|Level\d+|DecorationType\d+|MapFieldResponse(?:Minus)?\d+|Reserved)(?:\.|$)",
+                row.Name);
+        }
     }
 
     [Fact]
@@ -155,21 +173,20 @@ public sealed class MappingTableTests
         "Release/TEXT.pfs")]
     public void ShippedRowsMatchEveryDataDerivedName()
     {
-        EngineClass[] enlisted = EnlistGameClasses();
         string userDirectory = Path.Combine(Path.GetTempPath(), $"open-aow-k468-{Guid.NewGuid():N}");
         _ = Directory.CreateDirectory(userDirectory);
         IFileSystem previousFiles = RtlHost.Files;
         string previousImages = ImageLibraries.BaseImageLibraryPath;
-        GamePack original = EngineFixture.Engine.GamePack;
-        GamePack loaded = GamePack.Create(EngineFixture.Engine, holder: EngineFixture.Engine);
+        GameEngine engine = Startup.CreateEngine(PlayerInput.Unattended);
+        CombatClasses.Register(engine);
+        GamePack loaded = engine.GamePack;
         try
         {
             LayeredFileSystem files = new(InstalledSave.Root, userDirectory: userDirectory);
             _ = files.SetCurrentDirectory(InstalledSave.Root);
             RtlHost.Files = files;
             ImageLibraries.BaseImageLibraryPath = InstalledSave.Root + Path.DirectorySeparatorChar;
-            EngineFixture.Engine.GamePack = loaded;
-            EngineFixture.Engine.LoadHss(
+            engine.LoadHss(
                 Path.Combine(InstalledSave.Root, "Release", "Release.hss"),
                 edit: false,
                 progress: null,
@@ -178,11 +195,9 @@ public sealed class MappingTableTests
         }
         finally
         {
-            EngineFixture.Engine.GamePack = original;
             RtlHost.Files = previousFiles;
             ImageLibraries.BaseImageLibraryPath = previousImages;
-            loaded.Dispose();
-            EngineFixture.Engine.UnregisterEngineClasses(enlisted);
+            engine.Dispose();
             Directory.Delete(userDirectory, recursive: true);
         }
     }
@@ -247,6 +262,9 @@ public sealed class MappingTableTests
             Assert.Equal(CatalogMaps.Text.NameOf(item.Id), item.StableKey.Name);
         }
 
+        AssertMapObjectKeys(pack.MapObjectResourceList, expectedCount: 439, list: "scenario");
+        AssertMapObjectKeys(pack.CombatResources, expectedCount: 581, list: "combat");
+
         CatalogKey raceKey = races[0].StableKey;
         RenameStoredName(races[0], value: "Localized race");
         Assert.Equal(raceKey, races[0].StableKey);
@@ -272,6 +290,13 @@ public sealed class MappingTableTests
         CatalogKey textKey = texts[0].StableKey;
         texts[0].Name = "Localized text";
         Assert.Equal(textKey, texts[0].StableKey);
+
+        MapObjectResource scenarioObject = pack.MapObjectResourceList[0];
+        CatalogKey scenarioObjectKey = scenarioObject.StableKey;
+        RenameStoredName(scenarioObject, value: "Localized map object");
+        Assert.Equal(scenarioObjectKey, scenarioObject.StableKey);
+        Assert.Same(scenarioObject, pack.MapObjectResourceList.Find(scenarioObjectKey));
+        Assert.Null(pack.CombatResources.Find(scenarioObjectKey));
     }
 
     [Fact]
@@ -417,6 +442,43 @@ public sealed class MappingTableTests
     }
 
     [Fact]
+    public void MapObjectKeysUseTheListAndSlotThenTheResourceIdOutsideTheTable()
+    {
+        using MapObjectResourceList scenario = new(null) { Holder = EngineFixture.Engine };
+        using MapObjectResource published = new(null) { Holder = EngineFixture.Engine };
+        published.SetArrayOwner(scenario, index: 0);
+        CatalogKey publishedKey = published.StableKey;
+        Assert.Equal("Surface.Hex.Desert.1", publishedKey.Name);
+        Assert.Same(published, scenario.Find(publishedKey));
+
+        using MapObjectResource custom = new(null) { Holder = EngineFixture.Engine, ResourceId = 123 };
+        RenameStoredName(custom, value: "Custom Hex");
+        custom.SetArrayOwner(scenario, index: 439);
+        CatalogKey customKey = custom.StableKey;
+        Assert.Equal("CustomHex.123", customKey.Name);
+        Assert.Same(custom, scenario.Find(customKey));
+        Assert.Null(scenario.Find(new CatalogKey("other", Name: customKey.Name)));
+
+        using GamePack pack = GamePack.Create(null, holder: EngineFixture.Engine);
+        using MapObjectResource combat = new(null) { Holder = EngineFixture.Engine, ResourceId = 456 };
+        RenameStoredName(combat, value: "Custom Wall");
+        combat.SetArrayOwner(pack.CombatResources, index: 581);
+        Assert.Equal("Combat.CustomWall.456", combat.StableKey.Name);
+        Assert.Same(combat, pack.CombatResources.Find(combat.StableKey));
+        Assert.Null(scenario.Find(combat.StableKey));
+    }
+
+    [Fact]
+    public void MapObjectTableRejectsRepeatedSlotsAndResourceIdsWithinOneList()
+    {
+        const string header = "list,name,slot,resourceId\n";
+        _ = Assert.Throws<InvalidDataException>(() => new MappingTable("duplicate-slot.csv",
+            contents: header + "scenario,One,0,1\nscenario,Two,0,2\n"));
+        _ = Assert.Throws<InvalidDataException>(() => new MappingTable("duplicate-resource.csv",
+            contents: header + "scenario,One,0,1\nscenario,Two,1,1\n"));
+    }
+
+    [Fact]
     public void DerivedHeroResourceNamesUseTheirSlotsOnCollisions()
     {
         using HeroResourceList catalog = new(null) { Holder = EngineFixture.Engine };
@@ -437,10 +499,12 @@ public sealed class MappingTableTests
         using RaceResource race = new(null) { Holder = EngineFixture.Engine };
         using HeroResource hero = new(null) { Holder = EngineFixture.Engine };
         using TextControlItem text = new(null) { Holder = EngineFixture.Engine };
+        using MapObjectResource mapObject = new(null) { Holder = EngineFixture.Engine };
         Assert.Contains("place", Assert.Throws<InvalidOperationException>(() => unit.StableKey).Message);
         Assert.Contains("place", Assert.Throws<InvalidOperationException>(() => race.StableKey).Message);
         Assert.Contains("place", Assert.Throws<InvalidOperationException>(() => hero.StableKey).Message);
         Assert.Contains("place", Assert.Throws<InvalidOperationException>(() => text.StableKey).Message);
+        Assert.Contains("place", Assert.Throws<InvalidOperationException>(() => mapObject.StableKey).Message);
     }
 
     private static CatalogKey BaseKey(string name) => new(CatalogKey.BaseModId, Name: name);
@@ -480,28 +544,18 @@ public sealed class MappingTableTests
         return rows;
     }
 
-    private static EngineClass[] EnlistGameClasses()
+    private static void AssertMapObjectKeys(MapObjectResourceList resources, int expectedCount, string list)
     {
-        Dictionary<int, EngineClass?> table = EngineFixture.Engine.ClassTable;
-        Dictionary<int, EngineClass> added = [];
-        foreach (EngineClass engineClass in EngineClass.All)
+        Assert.Equal(expectedCount, resources.Count);
+        for (int slot = 0; slot < expectedCount; slot++)
         {
-            if (engineClass.Type.Assembly != typeof(MapObjectResource).Assembly)
-            {
-                continue;
-            }
-
-            if (table.ContainsKey(engineClass.ClassId) || added.ContainsKey(engineClass.ClassId))
-            {
-                continue;
-            }
-
-            added[engineClass.ClassId] = engineClass;
+            MapObjectResource resource = resources[slot];
+            string committedName = CatalogMaps.MapObjects.NameOf(slot, list: list)!;
+            CatalogKey key = new(CatalogKey.BaseModId, Name: committedName);
+            Assert.Equal(key, resource.StableKey);
+            Assert.Same(resource, resources.Find(key));
+            Assert.Equal(committedName, CatalogMaps.MapObjects.NameOfResourceId(resource.ResourceId, list: list));
         }
-
-        EngineClass[] classes = [.. added.Values];
-        EngineFixture.Engine.RegisterEngineClasses(classes);
-        return classes;
     }
 
     private static void AssertInstalledRows(
