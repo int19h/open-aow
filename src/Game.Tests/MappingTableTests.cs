@@ -110,6 +110,9 @@ public sealed class MappingTableTests
         Assert.Equal(50, CatalogMaps.HeroLibrary.Rows.Count);
         Assert.Equal(91, CatalogMaps.Text.Rows.Count);
         Assert.Equal(1_020, CatalogMaps.MapObjects.Rows.Count);
+        Assert.Equal(89, CatalogMaps.Faces.Rows.Count);
+        Assert.Equal(182, CatalogMaps.UnitGraphics.Rows.Count);
+        Assert.Equal(123, CatalogMaps.ItemGraphics.Rows.Count);
         Assert.Equal(0, CatalogMaps.Units.OriginalIndexOf("Human.Archer"));
         Assert.Equal("Yeti", CatalogMaps.Units.NameOf(41));
         Assert.Equal("HighMen.Hero", CatalogMaps.Heroes.NameOf(7));
@@ -121,6 +124,16 @@ public sealed class MappingTableTests
         Assert.Equal("Surface.Hex.Water.1", CatalogMaps.MapObjects.NameOf(37_864_491, library: "scenario"));
         Assert.Equal("Surface.Hex.Water.10", CatalogMaps.MapObjects.NameOf(601_072, library: "scenario"));
         Assert.Equal("Combat.Crypt.Wall.1", CatalogMaps.MapObjects.NameOf(63_300_780, library: "combat"));
+        Assert.Equal("HumanLeader", CatalogMaps.Faces.NameOf(0));
+        Assert.Equal("VnNih", CatalogMaps.Faces.NameOf(36));
+        Assert.Equal("HoodedSilhouette", CatalogMaps.Faces.NameOf(360));
+        Assert.Equal("HumanPriest", CatalogMaps.UnitGraphics.NameOf(1));
+        Assert.Equal("FrostlingHeroLeader", CatalogMaps.UnitGraphics.NameOf(49));
+        Assert.Equal("Syron", CatalogMaps.UnitGraphics.NameOf(221));
+        Assert.Equal("RedSword", CatalogMaps.ItemGraphics.NameOf(2));
+        Assert.Equal("IvyRing", CatalogMaps.ItemGraphics.NameOf(259));
+        Assert.Equal("VenemousTrident", CatalogMaps.ItemGraphics.NameOf(54));
+        Assert.Equal("SmallSpellScroll2", CatalogMaps.ItemGraphics.NameOf(319));
         Assert.Equal("DarkElf", CatalogName.Slug("DARK ELF"));
         Assert.Equal("Ai", CatalogName.Slug("AI"));
         Assert.Equal("G", CatalogName.Slug("G"));
@@ -147,7 +160,8 @@ public sealed class MappingTableTests
         [
             CatalogMaps.Abilities, CatalogMaps.Spells, CatalogMaps.CityEnchantments, CatalogMaps.ProductionOrders,
             CatalogMaps.ConstructionControls, CatalogMaps.DiplomaticProposals, CatalogMaps.Units, CatalogMaps.Races,
-            CatalogMaps.Items, CatalogMaps.Heroes, CatalogMaps.HeroLibrary, CatalogMaps.Text,
+            CatalogMaps.Items, CatalogMaps.Heroes, CatalogMaps.HeroLibrary, CatalogMaps.Text, CatalogMaps.Faces, CatalogMaps.UnitGraphics,
+            CatalogMaps.ItemGraphics,
         ];
         foreach (MappingTable table in tables)
         {
@@ -267,6 +281,12 @@ public sealed class MappingTableTests
 
         AssertMapObjectKeys(pack.MapObjectResourceList, expectedCount: 439, list: "scenario");
         AssertMapObjectKeys(pack.CombatResources, expectedCount: 581, list: "combat");
+        AssertAssetTable(CatalogMaps.Faces, resourceCount: pack.FaceResources.Count,
+            hasRow: slot => pack.FaceResources[slot] is not null);
+        AssertAssetTable(CatalogMaps.UnitGraphics, resourceCount: pack.UnitGraphicsResources.Count,
+            hasRow: slot => pack.UnitGraphicsResources[slot] is not null);
+        AssertAssetTable(CatalogMaps.ItemGraphics, resourceCount: pack.ItemGraphicsResources.Count,
+            hasRow: slot => pack.ItemGraphicsResources[slot] is not null);
 
         CatalogKey raceKey = races[0].StableKey;
         RenameStoredName(races[0], value: "Localized race");
@@ -300,6 +320,7 @@ public sealed class MappingTableTests
         Assert.Equal(scenarioObjectKey, scenarioObject.StableKey);
         Assert.Same(scenarioObject, pack.MapObjectResourceList.Find(scenarioObjectKey));
         Assert.Null(pack.CombatResources.Find(scenarioObjectKey));
+
     }
 
     [Fact]
@@ -600,6 +621,23 @@ public sealed class MappingTableTests
             Assert.Same(resource, resources.Find(key));
             Assert.Equal(committedName, CatalogMaps.MapObjects.NameOf(resource.ResourceId, library: list));
         }
+    }
+
+    private static void AssertAssetTable(MappingTable table, int resourceCount, Func<int, bool> hasRow)
+    {
+        int actualCount = 0;
+        for (int slot = 0; slot < resourceCount; slot++)
+        {
+            if (!hasRow(slot))
+            {
+                continue;
+            }
+
+            actualCount++;
+            Assert.NotNull(table.NameOf(slot));
+        }
+
+        Assert.Equal(table.Rows.Count, actualCount);
     }
 
     private static void AssertInstalledRows(
