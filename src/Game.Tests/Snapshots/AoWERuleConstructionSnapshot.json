@@ -1031,7 +1031,6 @@
         "AIGroupTargetFinder.Range": 0,
         "AIGroupTargetFinder.Selector": {
           "$type": "Aow.Game.AI.Groups.AIMoveTargetSelector",
-          "AIMoveTargetSelector.IsDisposed": false,
           "AIMoveTargetSelector.IsDone": false,
           "AIMoveTargetSelector.Mode": 0,
           "AIMoveTargetSelector.MovePointTable": [
@@ -4997,7 +4996,6 @@
     "$value": {
       "$jsonText": {
         "$type": "Aow.Game.AI.Groups.AIMoveTargetSelector",
-        "AIMoveTargetSelector.IsDisposed": false,
         "AIMoveTargetSelector.IsDone": false,
         "AIMoveTargetSelector.Mode": 0,
         "AIMoveTargetSelector.MovePointTable": [
@@ -6159,7 +6157,6 @@
         "AIGroupTask._processCycles": 0,
         "AIProductionLocationFinder.Selector": {
           "$type": "Aow.Game.AI.Groups.AIMoveTargetSelector",
-          "AIMoveTargetSelector.IsDisposed": false,
           "AIMoveTargetSelector.IsDone": false,
           "AIMoveTargetSelector.Mode": 0,
           "AIMoveTargetSelector.MovePointTable": [
@@ -7235,7 +7232,6 @@
         "AIRecruitmentGroupFinder._range": 0,
         "AIRecruitmentGroupFinder._selector": {
           "$type": "Aow.Game.AI.Groups.AIMoveTargetSelector",
-          "AIMoveTargetSelector.IsDisposed": false,
           "AIMoveTargetSelector.IsDone": false,
           "AIMoveTargetSelector.Mode": 0,
           "AIMoveTargetSelector.MovePointTable": [

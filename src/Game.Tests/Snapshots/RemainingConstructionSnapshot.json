@@ -400,7 +400,6 @@
             "AIGroupDefendTargetSelector._pathStep": 0,
             "AIGroupDefendTargetSelector._selector": {
               "$type": "Aow.Game.AI.Groups.AIMoveTargetSelector",
-              "AIMoveTargetSelector.IsDisposed": false,
               "AIMoveTargetSelector.IsDone": false,
               "AIMoveTargetSelector.Mode": 0,
               "AIMoveTargetSelector.MovePointTable": [
@@ -1480,7 +1479,6 @@
             "AIGroupDefendTargetSelector._pathStep": 0,
             "AIGroupDefendTargetSelector._selector": {
               "$type": "Aow.Game.AI.Groups.AIMoveTargetSelector",
-              "AIMoveTargetSelector.IsDisposed": false,
               "AIMoveTargetSelector.IsDone": false,
               "AIMoveTargetSelector.Mode": 0,
               "AIMoveTargetSelector.MovePointTable": [
