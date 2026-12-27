@@ -1,5 +1,3 @@
-
-using Aow.Game.Combat;
 using Aow.Game.Magic.Abilities;
 
 namespace Aow.Game.Session;
@@ -41,7 +39,7 @@ public sealed record SuggestAllianceBreak(int Gold = 0, int Mana = 0) : OfferPro
             DiplomaticAction? broken = action.GetEngine().StrategicMap.Players.GetPlayers(action.Target).CreateDiplomaticAction(new BreakAlliance(), target: action.OtherPlayer, other: null);
             if (broken is not null)
             {
-                RefCountedInitialization.HandOffAndRelease(broken, handOff: () => Broadcast(broken, excludedPlayer: action.Source, viewer: action.OtherPlayer));
+                Broadcast(broken, excludedPlayer: action.Source, viewer: action.OtherPlayer);
             }
         }
 

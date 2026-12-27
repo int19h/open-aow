@@ -40,8 +40,6 @@ public sealed partial class CombatChoice(UIContext ui) : UIModule(ui)
         Request = null;
         // The Show method sets the callback and the request together.
         done?.Invoke(request!);
-
-        _ = (request?.Release());
     }
 
     // TCFCDlg.pas:57
@@ -171,7 +169,6 @@ public sealed partial class CombatChoice(UIContext ui) : UIModule(ui)
         }
         else
         {
-            _ = eventValue.AddRef();
             dialog.Request = eventValue;
             dialog._done = RebindDelegate<NotifyEvent<object>>(done);
             dialog.UI.General.Manager.OverlayPriority = 49;

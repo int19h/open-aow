@@ -14,8 +14,8 @@ public struct HexNumberWalkData
     public int Radius { get; private set; }
     public int X { get; private set; }
     public int Y { get; private set; }
-    public int CenterX { get; internal set; }
-    public int CenterY { get; internal set; }
+    public int CenterX { get; internal init; }
+    public int CenterY { get; internal init; }
 
     /// <summary>A walk that stands on the first hexagon of the ring <paramref name="radius"/>.</summary>
     internal HexNumberWalkData(int centerX, int centerY, int radius)

@@ -5,7 +5,6 @@ using Aow.Engine;
 using Aow.Engine.Nodes;
 using Aow.Formats;
 using Aow.Formats.Tree;
-using Aow.Game.Combat;
 using Aow.Game.Magic.Abilities;
 using Aow.Game.Net;
 using Aow.Game.Saves;
@@ -617,35 +616,30 @@ public sealed class SetupControl : Component
 
         if (found)
         {
-            CustomizeLeaderControl leaderControl = RefCountedInitialization.Run(
-                () => new CustomizeLeaderControl(null),
-                initialize: built =>
-                {
-                    built.Holder = _engine;
-                    built.SetupControl = this;
-                    built.PlayerIndex = PlayerId.FromOriginal(settingsIndex);
-                });
-            RefCountedInitialization.HandOffAndRelease(leaderControl, handOff: () =>
+            CustomizeLeaderControl leaderControl = new(null)
             {
-                PlayerSetupSettings settingForRace = Settings.GetSettings(settingsIndex);
-                leaderControl.Items.Add(settingForRace.Race);
-                PlayerSetupSettings settingForLeader = Settings.GetSettings(settingsIndex);
-                leaderControl.Leader.Assign(settingForLeader.Leader, _engine);
-                PlayerSetupSettings setting = Settings.GetSettings(settingsIndex);
-                leaderControl.OriginalLeader.Assign(setting.Leader, _engine);
-                if (GetRemote())
-                {
-                    leaderControl.Leader.HeroName = RemotePlayer.Name;
-                    leaderControl.OriginalLeader.HeroName = RemotePlayer.Name;
-                }
+                Holder = _engine,
+                SetupControl = this,
+                PlayerIndex = PlayerId.FromOriginal(settingsIndex),
+            };
+            PlayerSetupSettings settingForRace = Settings.GetSettings(settingsIndex);
+            leaderControl.Items.Add(settingForRace.Race);
+            PlayerSetupSettings settingForLeader = Settings.GetSettings(settingsIndex);
+            leaderControl.Leader.Assign(settingForLeader.Leader, _engine);
+            PlayerSetupSettings setting = Settings.GetSettings(settingsIndex);
+            leaderControl.OriginalLeader.Assign(setting.Leader, _engine);
+            if (GetRemote())
+            {
+                leaderControl.Leader.HeroName = RemotePlayer.Name;
+                leaderControl.OriginalLeader.HeroName = RemotePlayer.Name;
+            }
 
-                if (!Settings.LeadersOnMap)
-                {
-                    leaderControl.Mode = (LeaderSetupModes)(ulong)(leaderControl.Mode & ~LeaderSetupModes.Settings);
-                }
+            if (!Settings.LeadersOnMap)
+            {
+                leaderControl.Mode = (LeaderSetupModes)(ulong)(leaderControl.Mode & ~LeaderSetupModes.Settings);
+            }
 
-                _host.CustomizeLeader(leaderControl);
-            });
+            _host.CustomizeLeader(leaderControl);
         }
         else
         {

@@ -3,7 +3,6 @@ using Aow.Engine;
 using Aow.Engine.Nodes;
 using Aow.Formats.Tree;
 using Aow.Game.Net;
-using Aow.Game.Session;
 using Aow.Game.World.Map;
 using Aow.Game.World.Structures;
 using Aow.Rtl;
@@ -35,8 +34,8 @@ public class UpdateSignTokenEvent(CustomNode? owner) : TokenEvent(owner)
         if (sign is not null)
         {
             sign.SetText(Text);
-            sign.TextSeen.Clear();
-            sign.TextSeen[PlayerIdExtensions.ToOriginal(GetEngine().StrategicMap.CurrentPlayer)] = true;
+            sign.ClearTextSeen();
+            sign.SetTextSeen(GetEngine().StrategicMap.CurrentPlayer, seen: true);
             return ExecuteResult.Done;
         }
         else

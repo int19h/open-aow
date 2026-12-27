@@ -1,6 +1,5 @@
 // Translated from GlobalSpells.pas.
 using Aow.Engine.Nodes;
-using Aow.Game.Combat;
 using Aow.Game.Commands;
 using Aow.Game.Draw;
 using Aow.Game.Events;
@@ -60,19 +59,15 @@ public class ConcealArea : Spell
                             mapField.SetExplored(PlayerId.FromOriginal(playerNumber), value: false);
                             if (log is null)
                             {
-                                // The initialize step below sets it.
-                                EventLogbook logbook = null!;
-                                log = RefCountedInitialization.Run(
-                                    () => new LocationTextEventLog(null, holder: CreationHolder()),
-                                    initialize: built =>
-                                    {
-                                        built.Location = new MapCoordinate((sbyte)walk.X, (sbyte)walk.Y, (sbyte)mapLevel);
-                                        built.Player = source.Player;
-                                        string concealArea = AbilityRules.TranslateResourceString(GetEngine(), S: s_concealAreaText);
-                                        built.Text = DelphiFormat.Format(AbilityRules.TranslateResourceString(GetEngine(), S: GameText.CastFormat), args: [concealArea]);
-                                        logbook = GetEngine().StrategicMap.Players.GetPlayers(playerNumber).EventLogbook;
-                                    });
-                                RefCountedInitialization.HandOffAndRelease(log, handOff: () => logbook.AddEvent(log));
+                                log = new LocationTextEventLog(null, holder: CreationHolder())
+                                {
+                                    Location = new MapCoordinate((sbyte)walk.X, (sbyte)walk.Y, (sbyte)mapLevel),
+                                    Player = source.Player,
+                                };
+                                string concealArea = AbilityRules.TranslateResourceString(GetEngine(), S: s_concealAreaText);
+                                log.Text = DelphiFormat.Format(AbilityRules.TranslateResourceString(GetEngine(), S: GameText.CastFormat), args: [concealArea]);
+                                EventLogbook logbook = GetEngine().StrategicMap.Players.GetPlayers(playerNumber).EventLogbook;
+                                logbook.AddEvent(log);
                             }
                         }
                     }
@@ -84,19 +79,15 @@ public class ConcealArea : Spell
             {
                 if (GetEngine().StrategicMap.VisibleForPlayer(x, y, mapLevel, player: PlayerId.FromOriginal((sbyte)playerNumber)))
                 {
-                    // The initialize step below sets it.
-                    EventLogbook logbook = null!;
-                    log = RefCountedInitialization.Run(
-                        () => new LocationTextEventLog(null, holder: CreationHolder()),
-                        initialize: built =>
-                        {
-                            built.Location = new MapCoordinate((sbyte)x, (sbyte)y, (sbyte)mapLevel);
-                            built.Player = source.Player;
-                            string concealArea = AbilityRules.TranslateResourceString(GetEngine(), S: s_concealAreaText);
-                            built.Text = DelphiFormat.Format(AbilityRules.TranslateResourceString(GetEngine(), S: GameText.CastFormat), args: [concealArea]);
-                            logbook = GetEngine().StrategicMap.Players.GetPlayers(playerNumber).EventLogbook;
-                        });
-                    RefCountedInitialization.HandOffAndRelease(log, handOff: () => logbook.AddEvent(log));
+                    log = new LocationTextEventLog(null, holder: CreationHolder())
+                    {
+                        Location = new MapCoordinate((sbyte)x, (sbyte)y, (sbyte)mapLevel),
+                        Player = source.Player,
+                    };
+                    string concealArea = AbilityRules.TranslateResourceString(GetEngine(), S: s_concealAreaText);
+                    log.Text = DelphiFormat.Format(AbilityRules.TranslateResourceString(GetEngine(), S: GameText.CastFormat), args: [concealArea]);
+                    EventLogbook logbook = GetEngine().StrategicMap.Players.GetPlayers(playerNumber).EventLogbook;
+                    logbook.AddEvent(log);
                 }
             }
         }
@@ -136,17 +127,10 @@ public class ConcealArea : Spell
         _ = base.Activate(source);
         if (CanActivate(source).IsAllowed && !GetEngine().StrategicMap.Players.GetPlayers(source.Player).GetBusy())
         {
-            // The initialize step below sets it.
-            TokenControl tokenControl = null!;
-            SpellTokenEvent tokenEvent = RefCountedInitialization.Run(
-                () => new SpellTokenEvent(null),
-                initialize: built =>
-                {
-                    built.Holder = CreationHolder();
-                    built.Initialize(SpellId, playerIndex: PlayerId.FromOriginal((byte)PlayerIdExtensions.ToOriginal(source.Player)), sourceId: source.UnitId, mana: GetCastingManaWithOriginalSlip());
-                    tokenControl = GetEngine().StrategicMap.TokenManager.GetTokenControl(source.Player);
-                });
-            RefCountedInitialization.HandOffAndRelease(tokenEvent, handOff: () => tokenControl.AddEvent(tokenEvent));
+            SpellTokenEvent tokenEvent = new(null) { Holder = CreationHolder() };
+            tokenEvent.Initialize(SpellId, playerIndex: PlayerId.FromOriginal((byte)PlayerIdExtensions.ToOriginal(source.Player)), sourceId: source.UnitId, mana: GetCastingManaWithOriginalSlip());
+            TokenControl tokenControl = GetEngine().StrategicMap.TokenManager.GetTokenControl(source.Player);
+            tokenControl.AddEvent(tokenEvent);
             return true;
         }
         else

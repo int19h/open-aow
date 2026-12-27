@@ -1,7 +1,6 @@
 // Translated from Cave.pas.
 using Aow.Engine.Nodes;
 using Aow.Formats.Tree;
-using Aow.Game.Combat;
 using Aow.Game.Commands;
 using Aow.Game.Draw;
 using Aow.Game.Draw.Images;
@@ -338,7 +337,7 @@ public partial class Cave(CustomNode? owner) : Structure(owner)
                         TokenEvent? eventValue = ArmyHexSprite.CreateArmyMoveTokenEvent(armyHexSprite, selection, path, action: MoveAction.Attack, mode: ArmyMoveModes.None);
                         if (eventValue is not null)
                         {
-                            RefCountedInitialization.HandOffAndRelease(eventValue, handOff: () => GetEngine().StrategicMap.TokenManager.GetTokenControl(armyHexSprite.Army.Player).AddEvent(eventValue));
+                            GetEngine().StrategicMap.TokenManager.GetTokenControl(armyHexSprite.Army.Player).AddEvent(eventValue);
                             result = true;
                         }
                         else
@@ -397,19 +396,11 @@ public partial class Cave(CustomNode? owner) : Structure(owner)
             ArmyHexSprite armyHexSprite = Owner.GetArmyHexSprite()!;
             if (CanEnterSelection(armyHexSprite.Army.Units) != armyHexSprite.Army.ValidateSelection(255))
             {
-                EnterCaveEventLog log = RefCountedInitialization.Run(
-                    () => new EnterCaveEventLog(null, holder: CreationHolder()),
-                    initialize: built =>
-                    {
-                        built.Cave = this;
-                    });
-                RefCountedInitialization.HandOffAndRelease(log, handOff: () =>
-                {
-                    string splitOnEnterCaveWarning = AbilityRules.TranslateResourceString(GetEngine(), S: s_splitOnEnterCaveWarningText);
-                    log.Message.Text = splitOnEnterCaveWarning;
-                    log.Buttons = MessageEventLogButtons.YesNo;
-                    _ = log.Execute(true, trigger: ExecuteTrigger.User, done: null);
-                });
+                EnterCaveEventLog log = new(null, holder: CreationHolder()) { Cave = this };
+                string splitOnEnterCaveWarning = AbilityRules.TranslateResourceString(GetEngine(), S: s_splitOnEnterCaveWarningText);
+                log.Message.Text = splitOnEnterCaveWarning;
+                log.Buttons = MessageEventLogButtons.YesNo;
+                _ = log.Execute(true, trigger: ExecuteTrigger.User, done: null);
                 return true;
             }
             else

@@ -59,7 +59,6 @@ public sealed partial class MessageDialog(UIContext ui) : UIModule(ui)
             _event = null;
             Window.Visible = false;
             done?.Invoke(log);
-            _ = log.Release();
             if (_event is null && _heldEvent is not null)
             {
                 ShowHeldMessage();
@@ -166,7 +165,6 @@ public sealed partial class MessageDialog(UIContext ui) : UIModule(ui)
         if (dialog.Window.Visible && dialog._event is null && dialog._heldEvent is null && dialog.MessageMemo.Items.Count > 0)
         {
             dialog._heldDone = done;
-            _ = eventValue.AddRef();
             dialog._heldEvent = eventValue;
             return;
         }
@@ -182,7 +180,6 @@ public sealed partial class MessageDialog(UIContext ui) : UIModule(ui)
         _heldEvent = null;
         _heldDone = null;
         PresentMessageEvent(this, eventValue: held, done: heldDone);
-        _ = held.Release();
     }
 
     private static void PresentMessageEvent(MessageDialog dialog, MessageEventLog eventValue, ExecuteDoneEvent? done)
@@ -190,7 +187,6 @@ public sealed partial class MessageDialog(UIContext ui) : UIModule(ui)
         EventWindows.CloseForNextLog(dialog.Window, holdsLog: () => dialog._event is not null, finish: dialog.FinishDialog);
         ResetMessageDialog(dialog);
         dialog._done = done;
-        _ = eventValue.AddRef();
         dialog._event = eventValue;
         MessageEventLog log = dialog._event;
         dialog.TitleLabel.Text = log.Title;

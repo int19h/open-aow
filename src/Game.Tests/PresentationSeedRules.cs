@@ -127,17 +127,13 @@ internal static class PresentationSeedRules
             "CombatFire.NewTurn >virt CombatTerrain.TakeFireDamage",
             "CombatFire.NewTurn runs from CombatMap.NewTurn in TacticalBattleEndTurnTokenEvent. Fire damage is a tactical turn result. TokenManager.TokenExecutor.Executing holds StrategicMap.Synchronized."),
         (
-            "TacticalBattleCorpseHexSprite.EndResurrection",
-            "TacticalBattleCorpseHexSprite.EndResurrection",
-            "CombatAbilityRangedTokenEvent calls EndResurrection while it resolves the resurrection. The method starts the animate or recall combat action. Its reseeds and action draws choose a combat result under token execution."),
+            "SummonSpell.SetupSummonSpellTokenEvent",
+            "SpellBook.InitializeComponent > SpellBook.CastingBtnClick > Hero.CastSpell > Hero.ActivateSpell >virt SummonSpell.Activate > SummonSpell.SetupSummonSpellTokenEvent",
+            "The cast button of the spell book builds the summon token. The draw picks the summoned unit and the token carries it. The draw is a spell result, as in the original."),
         (
-            "TacticalBattleUnitHexSprite.TakeAbilityStrike",
-            "TacticalBattleUnitHexSprite.TakeAbilityStrike",
-            "Ranged and touch combat tokens visit the target and execute the ability's combat action. The draw and the action are strike results under token execution."),
-        (
-            "TacticalBattleUnitHexSprite.TakeSpellStrike",
-            "TacticalBattleUnitHexSprite.TakeSpellStrike",
-            "Ranged combat tokens visit the target and execute the spell's combat action. The draw and the action are strike results under token execution."),
+            "WarpParty.CalculateWarpLocation",
+            "SpellBook.InitializeComponent > SpellBook.CastingBtnClick > Hero.CastSpell > Hero.ActivateSpell >virt WarpParty.Activate > WarpParty.CalculateWarpLocation",
+            "The cast button of the spell book builds the warp token. The draw picks the place of arrival and the token carries it. The draw is a spell result, as in the original."),
         (
             "StrategicMap.PersistFields",
             "CampaignJoinDialog.CustomizeLeader > EngineObject.Assign > TreeReader.ReadObject >virt EngineObject.Aow.Formats.Tree.IPersistable.Persist > EngineObject.MainPersist >virt StrategicMap.PersistFields",

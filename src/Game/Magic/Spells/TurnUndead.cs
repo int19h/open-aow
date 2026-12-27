@@ -31,23 +31,18 @@ public class TurnUndead : CombatSpell
     // CombatSpells.pas:905
     public override CombatAction CreateCombatAction(CombatObject source, CombatObject target, bool chargeMana)
     {
-        TurnUndeadSpellCombatAction action = new(null);
-        return RefCountedInitialization.Run(action, initialize: () =>
+        TurnUndeadSpellCombatAction action = new(null) { Holder = CreationHolder(), SpellId = SpellId, SourceId = source.Id, TargetId = target.Id };
+        if (chargeMana)
         {
-            action.Holder = CreationHolder();
-            action.SpellId = SpellId;
-            action.SourceId = source.Id;
-            action.TargetId = target.Id;
-            if (chargeMana)
-            {
-                action.ManaCost = GetCastingManaWithOriginalSlip();
-            }
+            action.ManaCost = GetCastingManaWithOriginalSlip();
+        }
 
-            if (target is CombatUnit targetUnit && targetUnit.Troop.GetUnitType() is UnitType.Humanoid or UnitType.Creature && (targetUnit.Troop.GetRace() == 11 || targetUnit.Troop.GetAbilityEnabled(AbilityId.Animated)))
-            {
-                action.Generate(source, target, CombatInfo.Attack, CombatInfo.Damage, CombatInfo.DamageTypes, DamageMode);
-            }
-        });
+        if (target is CombatUnit targetUnit && targetUnit.Troop.GetUnitType() is UnitType.Humanoid or UnitType.Creature && (targetUnit.Troop.GetRace() == 11 || targetUnit.Troop.GetAbilityEnabled(AbilityId.Animated)))
+        {
+            action.Generate(source, target, CombatInfo.Attack, CombatInfo.Damage, CombatInfo.DamageTypes, DamageMode);
+        }
+
+        return action;
     }
 
     // CombatSpells.pas:922

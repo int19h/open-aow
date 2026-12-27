@@ -106,30 +106,21 @@ public class GuardAreaAIGroupControl(CustomNode? owner) : AIGroupControl(owner)
                 {
                     if (Army.Moves(Selection) != Army.MovePoints(Selection) || Group.GuardLocation != Location)
                     {
-                        MoveControlSettings settings = RefCountedInitialization.Run(
-                            () => new MoveControlSettings(null),
-                            initialize: built =>
-                            {
-                                built.Player = Army.Player;
-                                built.Holder = CreationHolder();
-                            });
-                        RefCountedInitialization.HandOffAndRelease(settings, handOff: () =>
+                        using MoveControlSettings settings = new(null) { Player = Army.Player, Holder = CreationHolder() };
+                        settings.Mode |= MoveModes.AI;
+                        settings.SetSourcePosition(Army.Location);
+                        settings.MovePointsMax = Army.MovePoints(Selection);
+                        settings.ArmyHexSprite = ArmyHexSprite;
+                        settings.Selection = Selection;
+                        settings.MovePointTable = MovePointTable;
+                        GetEngine().StrategicMap.MoveControl.ProcessMove(settings);
+                        for (int i = Targets.Count - 1; i >= 0; i--)
                         {
-                            settings.Mode |= MoveModes.AI;
-                            settings.SetSourcePosition(Army.Location);
-                            settings.MovePointsMax = Army.MovePoints(Selection);
-                            settings.ArmyHexSprite = ArmyHexSprite;
-                            settings.Selection = Selection;
-                            settings.MovePointTable = MovePointTable;
-                            GetEngine().StrategicMap.MoveControl.ProcessMove(settings);
-                            for (int i = Targets.Count - 1; i >= 0; i--)
+                            if (settings.GetMovePointsMapCoordinate(Targets.GetTargets(i).Location) == 16777215)
                             {
-                                if (settings.GetMovePointsMapCoordinate(Targets.GetTargets(i).Location) == 16777215)
-                                {
-                                    Targets.Delete(i);
-                                }
+                                Targets.Delete(i);
                             }
-                        });
+                        }
                     }
 
                     if (Targets.Count != 0)

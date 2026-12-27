@@ -59,8 +59,6 @@ public sealed class SessionReview524Tests
         ValidationProbe second = new(valid: false) { Holder = EngineFixture.Engine };
         multi.Events.Add(first);
         multi.Events.Add(second);
-        _ = first.Release();
-        _ = second.Release();
         TokenExecutor executor = new TokenManager(EngineFixture.Engine).TokenExecutor;
         List<bool> reports = [];
         void Validated(object? sender, TokenEventValidatedEventArgs args) => reports.Add(args.IsValid);

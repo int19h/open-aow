@@ -175,7 +175,6 @@ public sealed class OneArmyPerHex682Tests(ITestOutputHelper output)
         Assert.Equal(2, board.ArmiesOn(board.Target).Count);
         move.FinishMove();
         board.Map.SynchronizeEnd();
-        _ = move.Release();
         output.WriteLine(board.Describe());
         Army stands = Assert.Single(board.ArmiesOn(board.Target)).Army;
         Assert.Equal(standingPlayer, stands.Player);
@@ -517,14 +516,7 @@ public sealed class OneArmyPerHex682Tests(ITestOutputHelper output)
 
             Map.DefendersSeed = seed;
             ArmyCombatMoveTokenEvent move = ArmyHexSprite.CreateArmyCombatMoveTokenEvent(attacker, selection: 255, path: path, mode: ArmyMoveModes.None)!;
-            try
-            {
-                return $"{Run(move, beforeBattleFrames: beforeBattleFrames)} frames, {Describe()}";
-            }
-            finally
-            {
-                _ = move.Release();
-            }
+            return $"{Run(move, beforeBattleFrames: beforeBattleFrames)} frames, {Describe()}";
         }
 
         // The battle without the test of the order.
@@ -539,7 +531,6 @@ public sealed class OneArmyPerHex682Tests(ITestOutputHelper output)
             Map.SynchronizeBegin();
             move.ExecuteCombat();
             Map.SynchronizeEnd();
-            _ = move.Release();
             return Describe();
         }
 

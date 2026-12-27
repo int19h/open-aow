@@ -3,7 +3,6 @@ using Aow.Engine;
 using Aow.Engine.Nodes;
 using Aow.Formats.Tree;
 using Aow.Game.Audio;
-using Aow.Game.Combat;
 using Aow.Game.Session;
 using Aow.Game.Units;
 using Aow.Game.World.Map;
@@ -17,17 +16,9 @@ public partial class ArmyInfoEventLog : EventLog
     // Army.PAS:255
     public ArmyInfoEventLog(CustomNode? owner, EngineObject holder) : base(owner, holder: holder)
     {
-        try
-        {
-            Messages = new DelphiStringList();
-            ArmyView = new ArmyView(null) { Holder = CreationHolder() };
-            Triggers = DefaultTriggers;
-        }
-        catch
-        {
-            RefCountedInitialization.ReleaseOnFailure(this);
-            throw;
-        }
+        Messages = new DelphiStringList();
+        ArmyView = new ArmyView(null) { Holder = CreationHolder() };
+        Triggers = DefaultTriggers;
     }
 
     public new const int ClassId = 131_817;
@@ -49,14 +40,6 @@ public partial class ArmyInfoEventLog : EventLog
     /// each player's logbook receives and a loaded log opened on every one (deviations.md section 161).
     /// </summary>
     public ExecuteTriggers Triggers { get; set; }
-
-    // Army.PAS:263
-    public override void Dispose()
-    {
-        // A log whose constructor threw is released half built, so this test is live.
-        ArmyView?.Dispose();
-        base.Dispose();
-    }
 
     // Army.PAS:273
     public override void PersistFields(IPersister persister)

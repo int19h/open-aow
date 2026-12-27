@@ -60,7 +60,7 @@
             "MapCoordinate.X": -1,
             "MapCoordinate.Y": -1
           },
-          "DefaultItemList\u00601._capacity": 0,
+          "DefaultItemList\u00601.Capacity": 0,
           "DefaultItemList\u00601._count": 0,
           "DefaultItemList\u00601._list": []
         },
@@ -72,7 +72,7 @@
             "MapCoordinate.X": -1,
             "MapCoordinate.Y": -1
           },
-          "DefaultItemList\u00601._capacity": 0,
+          "DefaultItemList\u00601.Capacity": 0,
           "DefaultItemList\u00601._count": 0,
           "DefaultItemList\u00601._list": "$ref:$.CombatMap.MoveControl.MoveControl.GapEnds.DefaultItemList\u00601._list"
         },
@@ -389,7 +389,7 @@
             "MapCoordinate.X": -1,
             "MapCoordinate.Y": -1
           },
-          "DefaultItemList\u00601._capacity": 0,
+          "DefaultItemList\u00601.Capacity": 0,
           "DefaultItemList\u00601._count": 0,
           "DefaultItemList\u00601._list": "$ref:$.CombatMap.MoveControl.MoveControl.GapEnds.DefaultItemList\u00601._list"
         },
@@ -476,7 +476,7 @@
               "MapCoordinate.Y": -1
             }
           },
-          "DefaultItemList\u00601._capacity": 0,
+          "DefaultItemList\u00601.Capacity": 0,
           "DefaultItemList\u00601._count": 0,
           "DefaultItemList\u00601._list": []
         }
@@ -549,6 +549,7 @@
             0,
             0
           ],
+          "MoveControlSettings.IsDisposed": false,
           "MoveControlSettings.Mode": 0,
           "MoveControlSettings.MovePointTable": [
             [
@@ -864,7 +865,7 @@
               },
               "PathStep.MoveCost": 0
             },
-            "DefaultItemList\u00601._capacity": 0,
+            "DefaultItemList\u00601.Capacity": 0,
             "DefaultItemList\u00601._count": 0,
             "DefaultItemList\u00601._list": []
           },
@@ -908,7 +909,6 @@
           "MoveControlSettings._levelCount": 0,
           "MoveControlSettings._levelData": [],
           "MoveControlSettings._movePointsClear": false,
-          "MoveControlSettings._refCount": 1,
           "MoveControlSettings._rowOffsets": [],
           "MoveControlSettings._width": 0
         },
@@ -918,6 +918,7 @@
         "CombatUnitSelectionControl._targetX": 0,
         "CombatUnitSelectionControl._targetY": 0,
         "MoveSelector.CurrentMove": -1,
+        "MoveSelector.IsDisposed": false,
         "MoveSelector.Map": null,
         "MoveSelector.MoveControlSettings": "$ref:$.CombatMap.UnitSelection.CombatUnitSelectionControl._combatMoveSettings",
         "MoveSelector.MoveSettingsList": {
@@ -1000,7 +1001,7 @@
         "HexSpriteMapMouse.Shift": 0,
         "HexSpriteMapMouse.X": -2147483648,
         "HexSpriteMapMouse.Y": -2147483648,
-        "HexSpriteMapMouse._capture": "$ref:$",
+        "HexSpriteMapMouse.Capture": "$ref:$",
         "HexSpriteMapMouse._cursor": 0,
         "HexSpriteMapMouse._status": 0
       },
@@ -1084,7 +1085,7 @@
         "FixedVisibleHexSprite._status": 0
       },
       "GameMap._hexSelectorVisible": false,
-      "GameMap._hssFileName": "",
+      "GameMap.HssFileName": "",
       "GameMap.MapChanged": null,
       "GameMap._messageFrame": 0,
       "GameMap._messageText": "",
@@ -1170,7 +1171,7 @@
             "MapCoordinate.X": -1,
             "MapCoordinate.Y": -1
           },
-          "DefaultItemList\u00601._capacity": 0,
+          "DefaultItemList\u00601.Capacity": 0,
           "DefaultItemList\u00601._count": 0,
           "DefaultItemList\u00601._list": []
         },
@@ -1182,7 +1183,7 @@
             "MapCoordinate.X": -1,
             "MapCoordinate.Y": -1
           },
-          "DefaultItemList\u00601._capacity": 0,
+          "DefaultItemList\u00601.Capacity": 0,
           "DefaultItemList\u00601._count": 0,
           "DefaultItemList\u00601._list": "$ref:$.CombatMap.MoveControl.MoveControl.GapEnds.DefaultItemList\u00601._list"
         },
@@ -1499,7 +1500,7 @@
             "MapCoordinate.X": -1,
             "MapCoordinate.Y": -1
           },
-          "DefaultItemList\u00601._capacity": 0,
+          "DefaultItemList\u00601.Capacity": 0,
           "DefaultItemList\u00601._count": 0,
           "DefaultItemList\u00601._list": "$ref:$.CombatMap.MoveControl.MoveControl.GapEnds.DefaultItemList\u00601._list"
         },
@@ -1586,7 +1587,7 @@
               "MapCoordinate.Y": -1
             }
           },
-          "DefaultItemList\u00601._capacity": 0,
+          "DefaultItemList\u00601.Capacity": 0,
           "DefaultItemList\u00601._count": 0,
           "DefaultItemList\u00601._list": []
         }
@@ -1659,6 +1660,7 @@
             0,
             0
           ],
+          "MoveControlSettings.IsDisposed": false,
           "MoveControlSettings.Mode": 0,
           "MoveControlSettings.MovePointTable": [
             [
@@ -1974,7 +1976,7 @@
               },
               "PathStep.MoveCost": 0
             },
-            "DefaultItemList\u00601._capacity": 0,
+            "DefaultItemList\u00601.Capacity": 0,
             "DefaultItemList\u00601._count": 0,
             "DefaultItemList\u00601._list": []
           },
@@ -2018,7 +2020,6 @@
           "MoveControlSettings._levelCount": 0,
           "MoveControlSettings._levelData": [],
           "MoveControlSettings._movePointsClear": false,
-          "MoveControlSettings._refCount": 1,
           "MoveControlSettings._rowOffsets": [],
           "MoveControlSettings._width": 0
         },
@@ -2028,6 +2029,7 @@
         "CombatUnitSelectionControl._targetX": 0,
         "CombatUnitSelectionControl._targetY": 0,
         "MoveSelector.CurrentMove": -1,
+        "MoveSelector.IsDisposed": false,
         "MoveSelector.Map": null,
         "MoveSelector.MoveControlSettings": "$ref:$.CombatMap.UnitSelection.CombatUnitSelectionControl._combatMoveSettings",
         "MoveSelector.MoveSettingsList": {
@@ -2110,7 +2112,7 @@
         "HexSpriteMapMouse.Shift": 0,
         "HexSpriteMapMouse.X": -2147483648,
         "HexSpriteMapMouse.Y": -2147483648,
-        "HexSpriteMapMouse._capture": "$ref:$",
+        "HexSpriteMapMouse.Capture": "$ref:$",
         "HexSpriteMapMouse._cursor": 0,
         "HexSpriteMapMouse._status": 0
       },
@@ -2194,7 +2196,7 @@
         "FixedVisibleHexSprite._status": 0
       },
       "GameMap._hexSelectorVisible": false,
-      "GameMap._hssFileName": "",
+      "GameMap.HssFileName": "",
       "GameMap.MapChanged": null,
       "GameMap._messageFrame": 0,
       "GameMap._messageText": "",
@@ -2280,7 +2282,7 @@
             "MapCoordinate.X": -1,
             "MapCoordinate.Y": -1
           },
-          "DefaultItemList\u00601._capacity": 0,
+          "DefaultItemList\u00601.Capacity": 0,
           "DefaultItemList\u00601._count": 0,
           "DefaultItemList\u00601._list": []
         },
@@ -2292,7 +2294,7 @@
             "MapCoordinate.X": -1,
             "MapCoordinate.Y": -1
           },
-          "DefaultItemList\u00601._capacity": 0,
+          "DefaultItemList\u00601.Capacity": 0,
           "DefaultItemList\u00601._count": 0,
           "DefaultItemList\u00601._list": "$ref:$.CombatMap.MoveControl.MoveControl.GapEnds.DefaultItemList\u00601._list"
         },
@@ -2609,7 +2611,7 @@
             "MapCoordinate.X": -1,
             "MapCoordinate.Y": -1
           },
-          "DefaultItemList\u00601._capacity": 0,
+          "DefaultItemList\u00601.Capacity": 0,
           "DefaultItemList\u00601._count": 0,
           "DefaultItemList\u00601._list": "$ref:$.CombatMap.MoveControl.MoveControl.GapEnds.DefaultItemList\u00601._list"
         },
@@ -2696,7 +2698,7 @@
               "MapCoordinate.Y": -1
             }
           },
-          "DefaultItemList\u00601._capacity": 0,
+          "DefaultItemList\u00601.Capacity": 0,
           "DefaultItemList\u00601._count": 0,
           "DefaultItemList\u00601._list": []
         }
@@ -2769,6 +2771,7 @@
             0,
             0
           ],
+          "MoveControlSettings.IsDisposed": false,
           "MoveControlSettings.Mode": 0,
           "MoveControlSettings.MovePointTable": [
             [
@@ -3084,7 +3087,7 @@
               },
               "PathStep.MoveCost": 0
             },
-            "DefaultItemList\u00601._capacity": 0,
+            "DefaultItemList\u00601.Capacity": 0,
             "DefaultItemList\u00601._count": 0,
             "DefaultItemList\u00601._list": []
           },
@@ -3128,7 +3131,6 @@
           "MoveControlSettings._levelCount": 0,
           "MoveControlSettings._levelData": [],
           "MoveControlSettings._movePointsClear": false,
-          "MoveControlSettings._refCount": 1,
           "MoveControlSettings._rowOffsets": [],
           "MoveControlSettings._width": 0
         },
@@ -3138,6 +3140,7 @@
         "CombatUnitSelectionControl._targetX": 0,
         "CombatUnitSelectionControl._targetY": 0,
         "MoveSelector.CurrentMove": -1,
+        "MoveSelector.IsDisposed": false,
         "MoveSelector.Map": null,
         "MoveSelector.MoveControlSettings": "$ref:$.CombatMap.UnitSelection.CombatUnitSelectionControl._combatMoveSettings",
         "MoveSelector.MoveSettingsList": {
@@ -3220,7 +3223,7 @@
         "HexSpriteMapMouse.Shift": 0,
         "HexSpriteMapMouse.X": -2147483648,
         "HexSpriteMapMouse.Y": -2147483648,
-        "HexSpriteMapMouse._capture": "$ref:$",
+        "HexSpriteMapMouse.Capture": "$ref:$",
         "HexSpriteMapMouse._cursor": 0,
         "HexSpriteMapMouse._status": 0
       },
@@ -3304,7 +3307,7 @@
         "FixedVisibleHexSprite._status": 0
       },
       "GameMap._hexSelectorVisible": false,
-      "GameMap._hssFileName": "",
+      "GameMap.HssFileName": "",
       "GameMap.MapChanged": null,
       "GameMap._messageFrame": 0,
       "GameMap._messageText": "",
@@ -3390,7 +3393,7 @@
             "MapCoordinate.X": -1,
             "MapCoordinate.Y": -1
           },
-          "DefaultItemList\u00601._capacity": 0,
+          "DefaultItemList\u00601.Capacity": 0,
           "DefaultItemList\u00601._count": 0,
           "DefaultItemList\u00601._list": []
         },
@@ -3402,7 +3405,7 @@
             "MapCoordinate.X": -1,
             "MapCoordinate.Y": -1
           },
-          "DefaultItemList\u00601._capacity": 0,
+          "DefaultItemList\u00601.Capacity": 0,
           "DefaultItemList\u00601._count": 0,
           "DefaultItemList\u00601._list": "$ref:$.CombatMap.MoveControl.MoveControl.GapEnds.DefaultItemList\u00601._list"
         },
@@ -3719,7 +3722,7 @@
             "MapCoordinate.X": -1,
             "MapCoordinate.Y": -1
           },
-          "DefaultItemList\u00601._capacity": 0,
+          "DefaultItemList\u00601.Capacity": 0,
           "DefaultItemList\u00601._count": 0,
           "DefaultItemList\u00601._list": "$ref:$.CombatMap.MoveControl.MoveControl.GapEnds.DefaultItemList\u00601._list"
         },
@@ -3806,7 +3809,7 @@
               "MapCoordinate.Y": -1
             }
           },
-          "DefaultItemList\u00601._capacity": 0,
+          "DefaultItemList\u00601.Capacity": 0,
           "DefaultItemList\u00601._count": 0,
           "DefaultItemList\u00601._list": []
         }
@@ -3879,6 +3882,7 @@
             0,
             0
           ],
+          "MoveControlSettings.IsDisposed": false,
           "MoveControlSettings.Mode": 0,
           "MoveControlSettings.MovePointTable": [
             [
@@ -4194,7 +4198,7 @@
               },
               "PathStep.MoveCost": 0
             },
-            "DefaultItemList\u00601._capacity": 0,
+            "DefaultItemList\u00601.Capacity": 0,
             "DefaultItemList\u00601._count": 0,
             "DefaultItemList\u00601._list": []
           },
@@ -4238,7 +4242,6 @@
           "MoveControlSettings._levelCount": 0,
           "MoveControlSettings._levelData": [],
           "MoveControlSettings._movePointsClear": false,
-          "MoveControlSettings._refCount": 1,
           "MoveControlSettings._rowOffsets": [],
           "MoveControlSettings._width": 0
         },
@@ -4248,6 +4251,7 @@
         "CombatUnitSelectionControl._targetX": 0,
         "CombatUnitSelectionControl._targetY": 0,
         "MoveSelector.CurrentMove": -1,
+        "MoveSelector.IsDisposed": false,
         "MoveSelector.Map": null,
         "MoveSelector.MoveControlSettings": "$ref:$.CombatMap.UnitSelection.CombatUnitSelectionControl._combatMoveSettings",
         "MoveSelector.MoveSettingsList": {
@@ -4330,7 +4334,7 @@
         "HexSpriteMapMouse.Shift": 0,
         "HexSpriteMapMouse.X": -2147483648,
         "HexSpriteMapMouse.Y": -2147483648,
-        "HexSpriteMapMouse._capture": "$ref:$",
+        "HexSpriteMapMouse.Capture": "$ref:$",
         "HexSpriteMapMouse._cursor": 0,
         "HexSpriteMapMouse._status": 0
       },
@@ -4414,7 +4418,7 @@
         "FixedVisibleHexSprite._status": 0
       },
       "GameMap._hexSelectorVisible": false,
-      "GameMap._hssFileName": "",
+      "GameMap.HssFileName": "",
       "GameMap.MapChanged": null,
       "GameMap._messageFrame": 0,
       "GameMap._messageText": "",
@@ -4502,7 +4506,7 @@
             "MapCoordinate.X": -1,
             "MapCoordinate.Y": -1
           },
-          "DefaultItemList\u00601._capacity": 0,
+          "DefaultItemList\u00601.Capacity": 0,
           "DefaultItemList\u00601._count": 0,
           "DefaultItemList\u00601._list": []
         },
@@ -4514,7 +4518,7 @@
             "MapCoordinate.X": -1,
             "MapCoordinate.Y": -1
           },
-          "DefaultItemList\u00601._capacity": 0,
+          "DefaultItemList\u00601.Capacity": 0,
           "DefaultItemList\u00601._count": 0,
           "DefaultItemList\u00601._list": "$ref:$.CombatMap.MoveControl.MoveControl.GapEnds.DefaultItemList\u00601._list"
         },
@@ -4831,7 +4835,7 @@
             "MapCoordinate.X": -1,
             "MapCoordinate.Y": -1
           },
-          "DefaultItemList\u00601._capacity": 0,
+          "DefaultItemList\u00601.Capacity": 0,
           "DefaultItemList\u00601._count": 0,
           "DefaultItemList\u00601._list": "$ref:$.CombatMap.MoveControl.MoveControl.GapEnds.DefaultItemList\u00601._list"
         },
@@ -4918,7 +4922,7 @@
               "MapCoordinate.Y": -1
             }
           },
-          "DefaultItemList\u00601._capacity": 0,
+          "DefaultItemList\u00601.Capacity": 0,
           "DefaultItemList\u00601._count": 0,
           "DefaultItemList\u00601._list": []
         }
@@ -4991,6 +4995,7 @@
             0,
             0
           ],
+          "MoveControlSettings.IsDisposed": false,
           "MoveControlSettings.Mode": 0,
           "MoveControlSettings.MovePointTable": [
             [
@@ -5306,7 +5311,7 @@
               },
               "PathStep.MoveCost": 0
             },
-            "DefaultItemList\u00601._capacity": 0,
+            "DefaultItemList\u00601.Capacity": 0,
             "DefaultItemList\u00601._count": 0,
             "DefaultItemList\u00601._list": []
           },
@@ -5350,7 +5355,6 @@
           "MoveControlSettings._levelCount": 0,
           "MoveControlSettings._levelData": [],
           "MoveControlSettings._movePointsClear": false,
-          "MoveControlSettings._refCount": 1,
           "MoveControlSettings._rowOffsets": [],
           "MoveControlSettings._width": 0
         },
@@ -5360,6 +5364,7 @@
         "CombatUnitSelectionControl._targetX": 0,
         "CombatUnitSelectionControl._targetY": 0,
         "MoveSelector.CurrentMove": -1,
+        "MoveSelector.IsDisposed": false,
         "MoveSelector.Map": null,
         "MoveSelector.MoveControlSettings": "$ref:$.CombatMap.UnitSelection.CombatUnitSelectionControl._combatMoveSettings",
         "MoveSelector.MoveSettingsList": {
@@ -5442,7 +5447,7 @@
         "HexSpriteMapMouse.Shift": 0,
         "HexSpriteMapMouse.X": -2147483648,
         "HexSpriteMapMouse.Y": -2147483648,
-        "HexSpriteMapMouse._capture": "$ref:$",
+        "HexSpriteMapMouse.Capture": "$ref:$",
         "HexSpriteMapMouse._cursor": 0,
         "HexSpriteMapMouse._status": 0
       },
@@ -5526,7 +5531,7 @@
         "FixedVisibleHexSprite._status": 0
       },
       "GameMap._hexSelectorVisible": false,
-      "GameMap._hssFileName": "",
+      "GameMap.HssFileName": "",
       "GameMap.MapChanged": null,
       "GameMap._messageFrame": 0,
       "GameMap._messageText": "",
@@ -5614,7 +5619,7 @@
             "MapCoordinate.X": -1,
             "MapCoordinate.Y": -1
           },
-          "DefaultItemList\u00601._capacity": 0,
+          "DefaultItemList\u00601.Capacity": 0,
           "DefaultItemList\u00601._count": 0,
           "DefaultItemList\u00601._list": []
         },
@@ -5626,7 +5631,7 @@
             "MapCoordinate.X": -1,
             "MapCoordinate.Y": -1
           },
-          "DefaultItemList\u00601._capacity": 0,
+          "DefaultItemList\u00601.Capacity": 0,
           "DefaultItemList\u00601._count": 0,
           "DefaultItemList\u00601._list": "$ref:$.CombatMap.MoveControl.MoveControl.GapEnds.DefaultItemList\u00601._list"
         },
@@ -5943,7 +5948,7 @@
             "MapCoordinate.X": -1,
             "MapCoordinate.Y": -1
           },
-          "DefaultItemList\u00601._capacity": 0,
+          "DefaultItemList\u00601.Capacity": 0,
           "DefaultItemList\u00601._count": 0,
           "DefaultItemList\u00601._list": "$ref:$.CombatMap.MoveControl.MoveControl.GapEnds.DefaultItemList\u00601._list"
         },
@@ -6030,7 +6035,7 @@
               "MapCoordinate.Y": -1
             }
           },
-          "DefaultItemList\u00601._capacity": 0,
+          "DefaultItemList\u00601.Capacity": 0,
           "DefaultItemList\u00601._count": 0,
           "DefaultItemList\u00601._list": []
         }
@@ -6103,6 +6108,7 @@
             0,
             0
           ],
+          "MoveControlSettings.IsDisposed": false,
           "MoveControlSettings.Mode": 0,
           "MoveControlSettings.MovePointTable": [
             [
@@ -6418,7 +6424,7 @@
               },
               "PathStep.MoveCost": 0
             },
-            "DefaultItemList\u00601._capacity": 0,
+            "DefaultItemList\u00601.Capacity": 0,
             "DefaultItemList\u00601._count": 0,
             "DefaultItemList\u00601._list": []
           },
@@ -6462,7 +6468,6 @@
           "MoveControlSettings._levelCount": 0,
           "MoveControlSettings._levelData": [],
           "MoveControlSettings._movePointsClear": false,
-          "MoveControlSettings._refCount": 1,
           "MoveControlSettings._rowOffsets": [],
           "MoveControlSettings._width": 0
         },
@@ -6472,6 +6477,7 @@
         "CombatUnitSelectionControl._targetX": 0,
         "CombatUnitSelectionControl._targetY": 0,
         "MoveSelector.CurrentMove": -1,
+        "MoveSelector.IsDisposed": false,
         "MoveSelector.Map": null,
         "MoveSelector.MoveControlSettings": "$ref:$.CombatMap.UnitSelection.CombatUnitSelectionControl._combatMoveSettings",
         "MoveSelector.MoveSettingsList": {
@@ -6554,7 +6560,7 @@
         "HexSpriteMapMouse.Shift": 0,
         "HexSpriteMapMouse.X": -2147483648,
         "HexSpriteMapMouse.Y": -2147483648,
-        "HexSpriteMapMouse._capture": "$ref:$",
+        "HexSpriteMapMouse.Capture": "$ref:$",
         "HexSpriteMapMouse._cursor": 0,
         "HexSpriteMapMouse._status": 0
       },
@@ -6638,7 +6644,7 @@
         "FixedVisibleHexSprite._status": 0
       },
       "GameMap._hexSelectorVisible": false,
-      "GameMap._hssFileName": "",
+      "GameMap.HssFileName": "",
       "GameMap.MapChanged": null,
       "GameMap._messageFrame": 0,
       "GameMap._messageText": "",
@@ -6726,7 +6732,7 @@
             "MapCoordinate.X": -1,
             "MapCoordinate.Y": -1
           },
-          "DefaultItemList\u00601._capacity": 0,
+          "DefaultItemList\u00601.Capacity": 0,
           "DefaultItemList\u00601._count": 0,
           "DefaultItemList\u00601._list": []
         },
@@ -6738,7 +6744,7 @@
             "MapCoordinate.X": -1,
             "MapCoordinate.Y": -1
           },
-          "DefaultItemList\u00601._capacity": 0,
+          "DefaultItemList\u00601.Capacity": 0,
           "DefaultItemList\u00601._count": 0,
           "DefaultItemList\u00601._list": "$ref:$.CombatMap.MoveControl.MoveControl.GapEnds.DefaultItemList\u00601._list"
         },
@@ -7055,7 +7061,7 @@
             "MapCoordinate.X": -1,
             "MapCoordinate.Y": -1
           },
-          "DefaultItemList\u00601._capacity": 0,
+          "DefaultItemList\u00601.Capacity": 0,
           "DefaultItemList\u00601._count": 0,
           "DefaultItemList\u00601._list": "$ref:$.CombatMap.MoveControl.MoveControl.GapEnds.DefaultItemList\u00601._list"
         },
@@ -7142,7 +7148,7 @@
               "MapCoordinate.Y": -1
             }
           },
-          "DefaultItemList\u00601._capacity": 0,
+          "DefaultItemList\u00601.Capacity": 0,
           "DefaultItemList\u00601._count": 0,
           "DefaultItemList\u00601._list": []
         }
@@ -7215,6 +7221,7 @@
             0,
             0
           ],
+          "MoveControlSettings.IsDisposed": false,
           "MoveControlSettings.Mode": 0,
           "MoveControlSettings.MovePointTable": [
             [
@@ -7530,7 +7537,7 @@
               },
               "PathStep.MoveCost": 0
             },
-            "DefaultItemList\u00601._capacity": 0,
+            "DefaultItemList\u00601.Capacity": 0,
             "DefaultItemList\u00601._count": 0,
             "DefaultItemList\u00601._list": []
           },
@@ -7574,7 +7581,6 @@
           "MoveControlSettings._levelCount": 0,
           "MoveControlSettings._levelData": [],
           "MoveControlSettings._movePointsClear": false,
-          "MoveControlSettings._refCount": 1,
           "MoveControlSettings._rowOffsets": [],
           "MoveControlSettings._width": 0
         },
@@ -7584,6 +7590,7 @@
         "CombatUnitSelectionControl._targetX": 0,
         "CombatUnitSelectionControl._targetY": 0,
         "MoveSelector.CurrentMove": -1,
+        "MoveSelector.IsDisposed": false,
         "MoveSelector.Map": null,
         "MoveSelector.MoveControlSettings": "$ref:$.CombatMap.UnitSelection.CombatUnitSelectionControl._combatMoveSettings",
         "MoveSelector.MoveSettingsList": {
@@ -7666,7 +7673,7 @@
         "HexSpriteMapMouse.Shift": 0,
         "HexSpriteMapMouse.X": -2147483648,
         "HexSpriteMapMouse.Y": -2147483648,
-        "HexSpriteMapMouse._capture": "$ref:$",
+        "HexSpriteMapMouse.Capture": "$ref:$",
         "HexSpriteMapMouse._cursor": 0,
         "HexSpriteMapMouse._status": 0
       },
@@ -7750,7 +7757,7 @@
         "FixedVisibleHexSprite._status": 0
       },
       "GameMap._hexSelectorVisible": false,
-      "GameMap._hssFileName": "",
+      "GameMap.HssFileName": "",
       "GameMap.MapChanged": null,
       "GameMap._messageFrame": 0,
       "GameMap._messageText": "",
@@ -7838,7 +7845,7 @@
             "MapCoordinate.X": -1,
             "MapCoordinate.Y": -1
           },
-          "DefaultItemList\u00601._capacity": 0,
+          "DefaultItemList\u00601.Capacity": 0,
           "DefaultItemList\u00601._count": 0,
           "DefaultItemList\u00601._list": []
         },
@@ -7850,7 +7857,7 @@
             "MapCoordinate.X": -1,
             "MapCoordinate.Y": -1
           },
-          "DefaultItemList\u00601._capacity": 0,
+          "DefaultItemList\u00601.Capacity": 0,
           "DefaultItemList\u00601._count": 0,
           "DefaultItemList\u00601._list": "$ref:$.CombatMap.MoveControl.MoveControl.GapEnds.DefaultItemList\u00601._list"
         },
@@ -8167,7 +8174,7 @@
             "MapCoordinate.X": -1,
             "MapCoordinate.Y": -1
           },
-          "DefaultItemList\u00601._capacity": 0,
+          "DefaultItemList\u00601.Capacity": 0,
           "DefaultItemList\u00601._count": 0,
           "DefaultItemList\u00601._list": "$ref:$.CombatMap.MoveControl.MoveControl.GapEnds.DefaultItemList\u00601._list"
         },
@@ -8254,7 +8261,7 @@
               "MapCoordinate.Y": -1
             }
           },
-          "DefaultItemList\u00601._capacity": 0,
+          "DefaultItemList\u00601.Capacity": 0,
           "DefaultItemList\u00601._count": 0,
           "DefaultItemList\u00601._list": []
         }
@@ -8327,6 +8334,7 @@
             0,
             0
           ],
+          "MoveControlSettings.IsDisposed": false,
           "MoveControlSettings.Mode": 0,
           "MoveControlSettings.MovePointTable": [
             [
@@ -8642,7 +8650,7 @@
               },
               "PathStep.MoveCost": 0
             },
-            "DefaultItemList\u00601._capacity": 0,
+            "DefaultItemList\u00601.Capacity": 0,
             "DefaultItemList\u00601._count": 0,
             "DefaultItemList\u00601._list": []
           },
@@ -8686,7 +8694,6 @@
           "MoveControlSettings._levelCount": 0,
           "MoveControlSettings._levelData": [],
           "MoveControlSettings._movePointsClear": false,
-          "MoveControlSettings._refCount": 1,
           "MoveControlSettings._rowOffsets": [],
           "MoveControlSettings._width": 0
         },
@@ -8696,6 +8703,7 @@
         "CombatUnitSelectionControl._targetX": 0,
         "CombatUnitSelectionControl._targetY": 0,
         "MoveSelector.CurrentMove": -1,
+        "MoveSelector.IsDisposed": false,
         "MoveSelector.Map": null,
         "MoveSelector.MoveControlSettings": "$ref:$.CombatMap.UnitSelection.CombatUnitSelectionControl._combatMoveSettings",
         "MoveSelector.MoveSettingsList": {
@@ -8778,7 +8786,7 @@
         "HexSpriteMapMouse.Shift": 0,
         "HexSpriteMapMouse.X": -2147483648,
         "HexSpriteMapMouse.Y": -2147483648,
-        "HexSpriteMapMouse._capture": "$ref:$",
+        "HexSpriteMapMouse.Capture": "$ref:$",
         "HexSpriteMapMouse._cursor": 0,
         "HexSpriteMapMouse._status": 0
       },
@@ -8862,7 +8870,7 @@
         "FixedVisibleHexSprite._status": 0
       },
       "GameMap._hexSelectorVisible": false,
-      "GameMap._hssFileName": "",
+      "GameMap.HssFileName": "",
       "GameMap.MapChanged": null,
       "GameMap._messageFrame": 0,
       "GameMap._messageText": "",

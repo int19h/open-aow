@@ -11786,8 +11786,6 @@
             "RelationWindow.BribeHeaderLabel": null,
             "RelationWindow.BribeManaSlider": null,
             "RelationWindow.BribeManaValueLabel": null,
-            "RelationWindow.SlotCheckBoxes": null,
-            "RelationWindow.SlotImages": null,
             "RelationWindow.FaceFrame": null,
             "RelationWindow.FaceShadow": null,
             "RelationWindow.IncomingIcon": null,
@@ -11881,6 +11879,8 @@
             "RelationWindow.SendBribeIcon": null,
             "RelationWindow.SendBribePanel": null,
             "RelationWindow.SendMessageMemo": null,
+            "RelationWindow.SlotCheckBoxes": null,
+            "RelationWindow.SlotImages": null,
             "RelationWindow._action": null,
             "RelationWindow._actions": null,
             "RelationWindow._done": null,
@@ -12944,7 +12944,7 @@
             "UnitSelectionDialog.Unit8CheckBox": null,
             "UnitSelectionDialog.UnitPanel": null,
             "UnitSelectionDialog.Window": null,
-            "UnitSelectionDialog._eventLog": null
+            "UnitSelectionDialog._activation": null
           }
         }
       },
@@ -13594,6 +13594,7 @@
             "Scanner._armies": false,
             "Scanner._buildings": false,
             "Scanner._drawableHeight": 0,
+            "Scanner._engine": null,
             "Scanner._fogImageLibrary": null,
             "Scanner._halfRowInset": 0,
             "Scanner._highlightImageLibrary": null,
@@ -13740,6 +13741,7 @@
             "Scanner._armies": false,
             "Scanner._buildings": false,
             "Scanner._drawableHeight": 0,
+            "Scanner._engine": null,
             "Scanner._fogImageLibrary": null,
             "Scanner._halfRowInset": 0,
             "Scanner._highlightImageLibrary": null,
@@ -13872,6 +13874,7 @@
               "Scanner._armies": false,
               "Scanner._buildings": false,
               "Scanner._drawableHeight": 0,
+              "Scanner._engine": null,
               "Scanner._fogImageLibrary": null,
               "Scanner._halfRowInset": 0,
               "Scanner._highlightImageLibrary": null,

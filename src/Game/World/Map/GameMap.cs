@@ -24,7 +24,7 @@ namespace Aow.Game.World.Map;
 // the map. FMouse, FMapContainer, FEngine, FSelection, FStaticVisibleHS, FDynamicVisibleHS (the
 // sprites in the view port), FStaticFixedVisibleHS, FDynamicFixedVisibleHS (sprites shown
 // wherever the view is), FStaticSceneInvalid, FDynamicSceneInvalid, FVersion,
-// _hssFileName, _status, _frame, TerrainChanged, OnCenterView, OnChangeView,
+// HssFileName, _status, _frame, TerrainChanged, OnCenterView, OnChangeView,
 // OnViewLevel, OnProgress, _terrainChangedLockCounter, FrameStarted,
 // ViewPortChanged, MapDestroying, HexSpriteChanged, _fileName, _viewPixelX, _viewPixelY,
 // FViewL, FViewWidth, FViewHeight (the view port in pixels), FViewXhx, FViewYhx, FViewWidthHX,
@@ -64,7 +64,7 @@ public partial class GameMap : OwningNode, IEngineAttachment
         FPS = 30;
     }
 
-    private string _hssFileName = "";
+    public string HssFileName { get; private set; } = "";
 
     internal event EventHandler<TerrainChangedEventArgs>? TerrainChanged;
 
@@ -185,14 +185,14 @@ public partial class GameMap : OwningNode, IEngineAttachment
         bool translating = persister.Translating();
         if (!translating)
         {
-            _hssFileName = persister.String("HssFileName", value: _hssFileName);
+            HssFileName = persister.String("HssFileName", value: HssFileName);
         }
 
-        if (!persister.Preview && (persister.Loading || translating) && !IsEmpty(_hssFileName))
+        if (!persister.Preview && (persister.Loading || translating) && !IsEmpty(HssFileName))
         {
             GameEngine engine = persister.Engine();
             // PersistFields returns nothing. A drop in the scenario set stays in the log.
-            _ = engine.InitializeHexSpriteSet(engine.StartupDirectory + _hssFileName, progress: persister.Progress());
+            _ = engine.InitializeHexSpriteSet(engine.StartupDirectory + HssFileName, progress: persister.Progress());
         }
 
         Version = persister.UnsignedByte(name: "Version", value: Version);
@@ -540,7 +540,7 @@ public partial class GameMap : OwningNode, IEngineAttachment
         {
             List<sbyte> orgList = [];
             List<sbyte> newList = [];
-            BitList changed = [];
+            HashSet<int> changed = [];
             MapLevel mapLevel = MapContainer.GetMapLevel(L);
             int count = 0;
             // Every callback answers first, and each answer is checked against the contract of
@@ -607,11 +607,11 @@ public partial class GameMap : OwningNode, IEngineAttachment
                     {
                         mapField.SetTerrain(TerrainType.FromOriginal(orgList[walk.HexNumber * 2]));
                         mapField.OverlayType = OverlayType.FromOriginal(orgList[(walk.HexNumber * 2) + 1]);
-                        changed[walk.HexNumber] = false;
+                        _ = changed.Remove(walk.HexNumber);
                     }
                     else
                     {
-                        changed[walk.HexNumber] = true;
+                        _ = changed.Add(walk.HexNumber);
                     }
                 }
 
@@ -623,7 +623,7 @@ public partial class GameMap : OwningNode, IEngineAttachment
             {
                 if (walk.X >= 0 && walk.Y >= 0 && walk.X < mapLevel.Width && walk.Y < mapLevel.Height)
                 {
-                    if (changed[walk.HexNumber])
+                    if (changed.Contains(walk.HexNumber))
                     {
                         int item = newList[walk.HexNumber * 2];
                         mapLevel.GetField(walk.X, walk.Y).SetTerrain(TerrainType.FromOriginal((sbyte)item));
@@ -927,7 +927,7 @@ public partial class GameMap : OwningNode, IEngineAttachment
     {
         string expandFileName = ExpandFileName(fileName);
         // The engine activates a map before anything names its set.
-        _hssFileName = RtlHost.Files.ExtractRelativePath(Engine!.StartupDirectory, destination: expandFileName);
+        HssFileName = RtlHost.Files.ExtractRelativePath(Engine!.StartupDirectory, destination: expandFileName);
     }
 
     // HSMAP.PAS:459
@@ -1105,7 +1105,6 @@ public partial class GameMap : OwningNode, IEngineAttachment
     public bool StaticSceneInvalid { get; set; }
     public bool DynamicSceneInvalid { get; protected set; }
     public int Version { get; private set; }
-    public string HssFileName { get => _hssFileName; set => SetHssFileName(value); }
     public HexSpriteMapStatuses Status { get; set; }
     public int Frame { get; private set; }
 

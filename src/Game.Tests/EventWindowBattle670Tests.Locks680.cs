@@ -137,7 +137,6 @@ public sealed partial class EventWindowBattle670Tests
         _ = twice.Message.Add("twice");
         map.ExecutingEventLog += Keep;
         List<string> reported = [];
-        _ = twice.AddRef();
         Queue(map, log: twice, text: "Twice", reported: reported);
         Run(form, count: 5);
         map.ExecutingEventLog -= Keep;
@@ -159,13 +158,11 @@ public sealed partial class EventWindowBattle670Tests
         CloseAll(form);
         Check("the queue after it", isRight: map.AILockCount == 0 && reported.SequenceEqual(["Twice", "Open", "Waits"]));
         Free(form, human: human);
-        _ = twice.Release();
 
         // An immediate log that asks something gets its answer once when its window fails.
         List<string> answers = [];
         FailingLog question = new(map);
         map.TriggerExecuteEventLog(question, immediate: true, done: _ => answers.Add("answer"));
-        _ = question.Release();
         Run(form, count: 5);
         Check("an immediate log that fails", isRight: answers.SequenceEqual(["answer"]) && map.AILockCount == 0);
         _ = report.AppendLine(string.Join(Environment.NewLine, values: failures));
@@ -212,7 +209,6 @@ public sealed partial class EventWindowBattle670Tests
                     throw new InvalidOperationException("the callback fails");
                 }
             }));
-            _ = log.Release();
             Attempt(() => QueueMessage(map, text: "Next", reported: closed));
             if (isInBattle)
             {
@@ -420,7 +416,6 @@ public sealed partial class EventWindowBattle670Tests
                 state += $"opened=[{string.Join(", ", values: OpenWindows(ui))}]";
                 EventLog second = make();
                 map.TriggerExecuteEventLog(second, immediate: true, done: _ => reported.Add("second"));
-                _ = second.Release();
                 Run(form, count: 5);
                 state += $" after the second=[{string.Join(", ", values: reported)}] open=[{string.Join(", ", values: OpenWindows(ui))}]";
                 CloseAll(form);
@@ -463,7 +458,6 @@ public sealed partial class EventWindowBattle670Tests
         MessageEventLog second = new(null, holder: map);
         _ = second.Message.Add("second");
         map.TriggerExecuteEventLog(second, immediate: true, done: null);
-        _ = second.Release();
         CloseAll(form);
         Assert.Equal(["Fails"], reported);
         Assert.Equal(1, map.AILockCount);

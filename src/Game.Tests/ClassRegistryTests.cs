@@ -10,7 +10,6 @@ using Aow.Game.Combat;
 using Aow.Game.Commands;
 using Aow.Game.Draw;
 using Aow.Game.Draw.Images;
-using Aow.Game.Events;
 using Aow.Game.Saves;
 using Aow.Game.Session;
 using Aow.Game.Units;
@@ -172,9 +171,7 @@ public sealed class ClassRegistryTests
     private static readonly Dictionary<Type, Type> s_incompleteCleanup = new()
     {
         [typeof(Army)] = typeof(NullReferenceException),
-        [typeof(ArmyEventLog)] = typeof(NullReferenceException),
         [typeof(ArmyHexSprite)] = typeof(NullReferenceException),
-        [typeof(ArmyInfoEventLog)] = typeof(NullReferenceException),
         [typeof(ArmyView)] = typeof(NullReferenceException),
         [typeof(CombatParty)] = typeof(NullReferenceException),
         [typeof(TacticalBattleUnitHexSprite)] = typeof(NullReferenceException),

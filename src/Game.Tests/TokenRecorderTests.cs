@@ -63,7 +63,6 @@ public sealed class TokenRecorderTests
         recorded.AddToPlayer(PlayerId.Player1, probe: order);
         ProbeTokenEvent outside = recorded.Probe("outside");
         recorded.Map.TokenManager!.TokenExecutor.AddSystemEvent(outside);
-        _ = outside.Release();
 
         recorded.Drain();
 
@@ -147,7 +146,6 @@ public sealed class TokenRecorderTests
         // A local batch goes to the other players as packets, so its event is one the schema knows.
         SyncTokenEvent sync = new(null) { Holder = EngineFixture.Engine };
         recorded.Map.TokenManager.GetTokenControl(PlayerId.Player1).AddEvent(sync);
-        _ = sync.Release();
 
         recorded.Drain();
 
@@ -399,7 +397,6 @@ public sealed class TokenRecorderTests
         MultiMoveTokenEvent multiMove = new(null) { Holder = EngineFixture.Engine };
         ArmyDefaultMoveTokenEvent inner = new(null) { Holder = EngineFixture.Engine };
         multiMove.Events.Add(inner);
-        _ = inner.Release();
         recorded.Add(PlayerId.Player1, tokenEvent: multiMove);
 
         recorded.Drain();
@@ -638,7 +635,6 @@ public sealed class TokenRecorderTests
         TokenControl control = recorded.Map.TokenManager.GetTokenControl(PlayerId.Player1);
         control.AddEvent(probe);
         control.AddEvent(probe);
-        _ = probe.Release();
         control.ClearEvents();
 
         List<string> lines = recorded.EventLines();
@@ -696,7 +692,6 @@ public sealed class TokenRecorderTests
             stale.Map.TokenManager.TokenExecutor.RestoreCounters(tokenCounter: 5, round: 0, executeCount: 0);
             SyncTokenEvent staleEvent = new(null) { Holder = EngineFixture.Engine, TokenCounter = 1, SyncValue = 33 };
             stale.Map.TokenManager.GetTokenControl(PlayerId.Player1).AddEvent(staleEvent);
-            _ = staleEvent.Release();
             stale.Map.TokenManager.Process();
 
             List<string> staleLines = stale.EventLines();
@@ -716,7 +711,6 @@ public sealed class TokenRecorderTests
             playerControl.Active = false;
             SyncTokenEvent queuedEvent = new(null) { Holder = EngineFixture.Engine, SyncValue = 44 };
             playerControl.AddEvent(queuedEvent);
-            _ = queuedEvent.Release();
             inactive.Map.TokenManager.Process();
 
             List<string> lines = inactive.EventLines();
@@ -772,11 +766,7 @@ public sealed class TokenRecorderTests
             return () => new FormatJson.JsonObject().Add("name", new FormatJson.JsonString(name));
         }
 
-        internal void Add(PlayerId player, TokenEvent tokenEvent)
-        {
-            Map.TokenManager.GetTokenControl(player).AddEvent(tokenEvent);
-            _ = tokenEvent.Release();
-        }
+        internal void Add(PlayerId player, TokenEvent tokenEvent) => Map.TokenManager.GetTokenControl(player).AddEvent(tokenEvent);
 
         // A one-field map, so an event that validates against a field finds one.
         internal void InstallField()
@@ -794,11 +784,7 @@ public sealed class TokenRecorderTests
         internal ProbeTokenEvent Probe(string name, Func<ProbeTokenEvent, TokenExecutor, ExecuteResult>? run = null)
             => new(null!) { Holder = EngineFixture.Engine, Name = name, Run = run };
 
-        internal void AddToPlayer(PlayerId player, ProbeTokenEvent probe)
-        {
-            Map.TokenManager.GetTokenControl(player).AddEvent(probe);
-            _ = probe.Release();
-        }
+        internal void AddToPlayer(PlayerId player, ProbeTokenEvent probe) => Map.TokenManager.GetTokenControl(player).AddEvent(probe);
 
         // Each Process runs the system events or one round of token controls.
         internal void Drain()

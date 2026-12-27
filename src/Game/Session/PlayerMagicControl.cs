@@ -282,23 +282,19 @@ public sealed class PlayerMagicControl : EngineObject, ITurnCycle
             if (cheapestIndex != -1)
             {
                 mana -= Enchantments.GetEnchantments(cheapestIndex).Upkeep;
-                // The initialize step below sets it.
-                EventLogbook logbook = null!;
-                PlayerMagicEventLog log = RefCountedInitialization.Run(
-                    () => new PlayerMagicEventLog(null, holder: CreationHolder()),
-                    initialize: built =>
-                    {
-                        built.Player = Player.PlayerIndex;
-                        built.Mode = PlayerMagicEventLog.EventMode.OutOfMana;
-                        MapCoordinate location = Enchantments.GetEnchantments(cheapestIndex).GetLocation();
-                        int locationX = location.X;
-                        int locationY = location.Y;
-                        int locationMapLevel = location.MapLevel;
-                        built.Location = new MapCoordinate((sbyte)locationX, (sbyte)locationY, (sbyte)locationMapLevel);
-                        built.EnchantmentName = Enchantments.GetEnchantments(cheapestIndex).GetName();
-                        logbook = GetEngine().StrategicMap.Players.GetPlayers(Player.PlayerIndex).EventLogbook;
-                    });
-                RefCountedInitialization.HandOffAndRelease(log, handOff: () => logbook.AddEvent(log));
+                PlayerMagicEventLog log = new(null, holder: CreationHolder())
+                {
+                    Player = Player.PlayerIndex,
+                    Mode = PlayerMagicEventLog.EventMode.OutOfMana,
+                };
+                MapCoordinate location = Enchantments.GetEnchantments(cheapestIndex).GetLocation();
+                int locationX = location.X;
+                int locationY = location.Y;
+                int locationMapLevel = location.MapLevel;
+                log.Location = new MapCoordinate((sbyte)locationX, (sbyte)locationY, (sbyte)locationMapLevel);
+                log.EnchantmentName = Enchantments.GetEnchantments(cheapestIndex).GetName();
+                EventLogbook logbook = GetEngine().StrategicMap.Players.GetPlayers(Player.PlayerIndex).EventLogbook;
+                logbook.AddEvent(log);
                 _ = ExecuteDispelEnchantment(cheapestIndex);
             }
         }
@@ -379,23 +375,18 @@ public sealed class PlayerMagicControl : EngineObject, ITurnCycle
                         Mana += unchecked(-ResearchPointsLeft);
                     }
 
-                    PlayerMagicEventLog log = RefCountedInitialization.Run(
-                        () => new PlayerMagicEventLog(null, holder: CreationHolder()),
-                        initialize: built =>
-                        {
-                            built.Player = Player.PlayerIndex;
-                            built.Mode = PlayerMagicEventLog.EventMode.SpellResearched;
-                            built.SpellId = ResearchSpellId;
-                        });
-                    RefCountedInitialization.HandOffAndRelease(log, handOff: () =>
+                    PlayerMagicEventLog log = new(null, holder: CreationHolder())
                     {
-                        Player.EventLogbook.AddEvent(log);
-                        _ = ExecuteSpellResearched(SpellId.FromInt32(SpellIdExtensions.ToOriginal(ResearchSpellId)));
-                        if (Player.PlayerIndex == GetEngine().StrategicMap.SeatedPlayer && Player.PlayerType == PlayerType.Human)
-                        {
-                            _ = log.Execute(false, trigger: ExecuteTrigger.Event, done: null);
-                        }
-                    });
+                        Player = Player.PlayerIndex,
+                        Mode = PlayerMagicEventLog.EventMode.SpellResearched,
+                        SpellId = ResearchSpellId,
+                    };
+                    Player.EventLogbook.AddEvent(log);
+                    _ = ExecuteSpellResearched(SpellId.FromInt32(SpellIdExtensions.ToOriginal(ResearchSpellId)));
+                    if (Player.PlayerIndex == GetEngine().StrategicMap.SeatedPlayer && Player.PlayerType == PlayerType.Human)
+                    {
+                        _ = log.Execute(false, trigger: ExecuteTrigger.Event, done: null);
+                    }
                 }
             }
             else
@@ -716,13 +707,11 @@ public sealed class PlayerMagicControl : EngineObject, ITurnCycle
 
     // Spells.PAS:2306
     public ChangePlayerMagicTokenEvent CreateChangeMagicTokenEvent()
-        => RefCountedInitialization.Run(
-            () => new ChangePlayerMagicTokenEvent(null),
-            initialize: built =>
-            {
-                built.Holder = CreationHolder();
-                built.PlayerIndex = PlayerId.FromOriginal((byte)PlayerIdExtensions.ToOriginal(Player.PlayerIndex));
-            });
+        => new(null)
+        {
+            Holder = CreationHolder(),
+            PlayerIndex = PlayerId.FromOriginal((byte)PlayerIdExtensions.ToOriginal(Player.PlayerIndex)),
+        };
 
     // Spells.PAS:2311
     public bool ExecuteDispelEnchantment(int index) => index < Enchantments.GetCount() && Enchantments.GetEnchantments(index).Dispel();
@@ -733,17 +722,11 @@ public sealed class PlayerMagicControl : EngineObject, ITurnCycle
         int index = Enchantments.IndexOfChild(enchantment);
         if (!Player.GetBusy() && index != -1)
         {
-            // The initialize step below sets it.
-            TokenControl tokenControl = null!;
-            ChangePlayerMagicTokenEvent tokenEvent = RefCountedInitialization.Run(
-                CreateChangeMagicTokenEvent,
-                initialize: built =>
-                {
-                    built.Mode = ChangePlayerMagicTokenEventMode.DispelEnchantment;
-                    built.Value = index;
-                    tokenControl = GetEngine().StrategicMap.TokenManager.GetTokenControl(Player.PlayerIndex);
-                });
-            RefCountedInitialization.HandOffAndRelease(tokenEvent, handOff: () => tokenControl.AddEvent(tokenEvent));
+            ChangePlayerMagicTokenEvent tokenEvent = CreateChangeMagicTokenEvent();
+            tokenEvent.Mode = ChangePlayerMagicTokenEventMode.DispelEnchantment;
+            tokenEvent.Value = index;
+            TokenControl tokenControl = GetEngine().StrategicMap.TokenManager.GetTokenControl(Player.PlayerIndex);
+            tokenControl.AddEvent(tokenEvent);
             return true;
         }
         else
@@ -767,17 +750,11 @@ public sealed class PlayerMagicControl : EngineObject, ITurnCycle
         {
             if (percentage != ResearchPercentage)
             {
-                // The initialize step below sets it.
-                TokenControl tokenControl = null!;
-                ChangePlayerMagicTokenEvent tokenEvent = RefCountedInitialization.Run(
-                    CreateChangeMagicTokenEvent,
-                    initialize: built =>
-                    {
-                        built.Mode = ChangePlayerMagicTokenEventMode.ChangePowerSettings;
-                        built.Value = percentage;
-                        tokenControl = GetEngine().StrategicMap.TokenManager.GetTokenControl(Player.PlayerIndex);
-                    });
-                RefCountedInitialization.HandOffAndRelease(tokenEvent, handOff: () => tokenControl.AddEvent(tokenEvent));
+                ChangePlayerMagicTokenEvent tokenEvent = CreateChangeMagicTokenEvent();
+                tokenEvent.Mode = ChangePlayerMagicTokenEventMode.ChangePowerSettings;
+                tokenEvent.Value = percentage;
+                TokenControl tokenControl = GetEngine().StrategicMap.TokenManager.GetTokenControl(Player.PlayerIndex);
+                tokenControl.AddEvent(tokenEvent);
             }
 
             return true;
@@ -810,17 +787,11 @@ public sealed class PlayerMagicControl : EngineObject, ITurnCycle
     {
         if (!Player.GetBusy())
         {
-            // The initialize step below sets it.
-            TokenControl tokenControl = null!;
-            ChangePlayerMagicTokenEvent tokenEvent = RefCountedInitialization.Run(
-                CreateChangeMagicTokenEvent,
-                initialize: built =>
-                {
-                    built.Mode = ChangePlayerMagicTokenEventMode.ResearchSpell;
-                    built.Value = SpellIdExtensions.ToOriginal(spellId);
-                    tokenControl = GetEngine().StrategicMap.TokenManager.GetTokenControl(Player.PlayerIndex);
-                });
-            RefCountedInitialization.HandOffAndRelease(tokenEvent, handOff: () => tokenControl.AddEvent(tokenEvent));
+            ChangePlayerMagicTokenEvent tokenEvent = CreateChangeMagicTokenEvent();
+            tokenEvent.Mode = ChangePlayerMagicTokenEventMode.ResearchSpell;
+            tokenEvent.Value = SpellIdExtensions.ToOriginal(spellId);
+            TokenControl tokenControl = GetEngine().StrategicMap.TokenManager.GetTokenControl(Player.PlayerIndex);
+            tokenControl.AddEvent(tokenEvent);
             return true;
         }
         else
@@ -860,14 +831,14 @@ public sealed class PlayerMagicControl : EngineObject, ITurnCycle
 
     public int AIOverrideUpkeep(int priority, int amount)
     {
-        RecordList<UpkeepCandidate> candidates = [];
+        List<UpkeepCandidate> candidates = [];
         for (int i = 0; i < Enchantments.GetCount(); i++)
         {
             Enchantment enchantment = Enchantments.GetEnchantments(i);
             int upkeepPriority = enchantment.AIUpkeepPriority;
             if (upkeepPriority <= priority)
             {
-                _ = candidates.Add(new UpkeepCandidate { Order = upkeepPriority, Upkeep = enchantment.Upkeep, Enchantment = enchantment });
+                candidates.Add(new UpkeepCandidate { Order = upkeepPriority, Upkeep = enchantment.Upkeep, Enchantment = enchantment });
             }
         }
         StrategicMap strategicMap = GetEngine().StrategicMap;
@@ -883,13 +854,13 @@ public sealed class PlayerMagicControl : EngineObject, ITurnCycle
             int upkeepPriority = enchantment.GetAIUpkeepPriority();
             if (upkeepPriority <= priority)
             {
-                _ = candidates.Add(new UpkeepCandidate { Order = upkeepPriority, Upkeep = enchantment.GetUpkeep(), GlobalEnchantment = enchantment });
+                candidates.Add(new UpkeepCandidate { Order = upkeepPriority, Upkeep = enchantment.GetUpkeep(), GlobalEnchantment = enchantment });
             }
         }
         if (candidates.Count != 0)
         {
             int dispelledUpkeep = 0;
-            candidates.Sort(static (in firstCandidate, in secondCandidate) => firstCandidate.Order - secondCandidate.Order);
+            candidates.SortDelphiAscending(candidate => candidate.Order);
             while (dispelledUpkeep < amount && candidates.Count != 0 && Player.GameOverStatus != GameOverStatus.Lost)
             {
                 UpkeepCandidate candidate = candidates[0];
@@ -903,7 +874,7 @@ public sealed class PlayerMagicControl : EngineObject, ITurnCycle
                     GlobalEnchantment enchantment = candidate.GlobalEnchantment;
                     _ = enchantment.Remove(PlayerId.FromOriginal((byte)PlayerIdExtensions.ToOriginal(Player.PlayerIndex)));
                 }
-                candidates.Delete(0);
+                candidates.RemoveAt(0);
             }
         }
         return 0;

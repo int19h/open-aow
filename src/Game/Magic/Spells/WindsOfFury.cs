@@ -29,25 +29,22 @@ public class WindsOfFury : CombatSpell
     // CombatSpells.pas:1904
     public override CombatAction CreateCombatAction(CombatObject source, CombatObject target, bool chargeMana)
     {
-        CombatSpellCombatAction action = new(null);
-        return RefCountedInitialization.Run(action, initialize: () =>
+        CombatSpellCombatAction action = new(null) { Holder = CreationHolder(), SpellId = SpellId };
+        if (target.GetAbilityEnabled(AbilityId.Flying) || target.GetAbilityEnabled(AbilityId.Floating))
         {
-            action.Holder = CreationHolder();
-            action.SpellId = SpellId;
-            if (target.GetAbilityEnabled(AbilityId.Flying) || target.GetAbilityEnabled(AbilityId.Floating))
-            {
-                action.Generate(source, target, attack: (CombatInfo.Attack + 2).TruncateToSByte(), CombatInfo.Damage, CombatInfo.DamageTypes);
-            }
-            else
-            {
-                action.Generate(source, target, CombatInfo.Attack, CombatInfo.Damage, CombatInfo.DamageTypes);
-            }
+            action.Generate(source, target, attack: (CombatInfo.Attack + 2).TruncateToSByte(), CombatInfo.Damage, CombatInfo.DamageTypes);
+        }
+        else
+        {
+            action.Generate(source, target, CombatInfo.Attack, CombatInfo.Damage, CombatInfo.DamageTypes);
+        }
 
-            if (chargeMana && source is CombatUnit sourceUnit)
-            {
-                action.ManaCost = sourceUnit.Troop.CastingMana(this);
-            }
-        });
+        if (chargeMana && source is CombatUnit sourceUnit)
+        {
+            action.ManaCost = sourceUnit.Troop.CastingMana(this);
+        }
+
+        return action;
     }
 
     private static readonly string s_windsOfFuryText = "Winds Of Fury";

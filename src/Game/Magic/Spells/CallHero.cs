@@ -1,7 +1,6 @@
 // Translated from GlobalSpells.pas.
 using Aow.Engine.Collections;
 using Aow.Engine.Nodes;
-using Aow.Game.Combat;
 using Aow.Game.Commands;
 using Aow.Game.Draw;
 using Aow.Game.Draw.Animations;
@@ -164,17 +163,10 @@ public class CallHero : Spell
     {
         if (CanActivate(source).IsAllowed && !GetEngine().StrategicMap.Players.GetPlayers(source.Player).GetBusy())
         {
-            // The initialize step below sets it.
-            TokenControl eventValueControl = null!;
-            SpellTokenEvent eventValue = RefCountedInitialization.Run(
-                () => new SpellTokenEvent(null),
-                initialize: built =>
-                {
-                    built.Holder = CreationHolder();
-                    built.Initialize(SpellId, playerIndex: PlayerId.FromOriginal((byte)PlayerIdExtensions.ToOriginal(source.Player)), sourceId: source.UnitId, mana: GetCastingManaWithOriginalSlip());
-                    eventValueControl = GetEngine().StrategicMap.TokenManager.GetTokenControl(source.Player);
-                });
-            RefCountedInitialization.HandOffAndRelease(eventValue, handOff: () => eventValueControl.AddEvent(eventValue));
+            SpellTokenEvent eventValue = new(null) { Holder = CreationHolder() };
+            eventValue.Initialize(SpellId, playerIndex: PlayerId.FromOriginal((byte)PlayerIdExtensions.ToOriginal(source.Player)), sourceId: source.UnitId, mana: GetCastingManaWithOriginalSlip());
+            TokenControl eventValueControl = GetEngine().StrategicMap.TokenManager.GetTokenControl(source.Player);
+            eventValueControl.AddEvent(eventValue);
             return true;
         }
         else

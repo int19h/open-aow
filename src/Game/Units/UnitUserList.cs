@@ -1,6 +1,5 @@
 // Translated from AoWE.pas.
 using Aow.Engine.Nodes;
-using Aow.Formats.Tree;
 using Aow.Game.AI.Groups;
 using Aow.Game.Combat;
 using Aow.Game.Magic.Abilities;
@@ -26,19 +25,6 @@ public sealed class UnitUserList(CustomNode? owner) : ObservableNode(owner), ICh
     /// <summary>The troops of this list.</summary>
     public UnitCollection Units => new(this);
 
-    // Unit.PAS:2294. The load releases the reference each loaded child took when it was created.
-    public override void MainPersist(IPersister persister)
-    {
-        base.MainPersist(persister);
-        if (persister.Loading)
-        {
-            for (int index = 0, last = Units.Count - 1; index <= last; index++)
-            {
-                _ = Units[index].Release();
-            }
-        }
-    }
-
     // Unit.PAS:2380
     public override void Clear()
     {
@@ -48,20 +34,13 @@ public sealed class UnitUserList(CustomNode? owner) : ObservableNode(owner), ICh
         while (Count > 0)
         {
             int index = Count - 1;
-            EngineObject? child = GetChild(index);
+            Troop troop = this[index];
             DeleteChildAt(index);
-            if (child is Troop troop)
-            {
-                DropHeldTroop(troop);
-            }
-            else if (child is not null)
-            {
-                _ = child.Release();
-            }
+            DropHeldTroop(troop);
         }
     }
 
-    // Raw slot operations bypass holder pins and reference counts, so they are barred on this list.
+    // Raw slot operations bypass holder pins, so they are barred on this list.
     public override void SetChild(int index, EngineObject? child)
         => throw new NotSupportedException("UnitUserList manages troop slots through AddUnit, SetUnit, DeleteUnit, RemoveChild, and Clear.");
 
@@ -72,8 +51,8 @@ public sealed class UnitUserList(CustomNode? owner) : ObservableNode(owner), ICh
         => throw new NotSupportedException("UnitUserList manages troop slots through Clear.");
 
     // A scope troop ends when this list is its holder. A retired troop disposes when its last pin
-    // releases. A counted troop is released once. A scope troop another list owns stays alive.
-    // Clear and SetUnit call this method. RemoveChild stays release-only, because SetOwner moves a
+    // releases. A scope troop another list owns stays alive.
+    // Clear and SetUnit call this method. RemoveChild only gives the pin back, because SetOwner moves a
     // troop through it while the owner is still this list. The owner clear does not call SetOwner,
     // because SetOwner routes through RemoveChild.
     private void DropHeldTroop(Troop troop)
@@ -100,10 +79,16 @@ public sealed class UnitUserList(CustomNode? owner) : ObservableNode(owner), ICh
                 troop.SetOwnerWithoutNotify(null);
             }
 
-            if (!troop.ReleaseHolderPin())
-            {
-                _ = troop.Release();
-            }
+            troop.ReleaseHolderPin();
+        }
+    }
+
+    // The end of the list gives the holds back once. A map whose teardown failed ends its settings a second time.
+    public override void Dispose()
+    {
+        if (!IsDisposed)
+        {
+            base.Dispose();
         }
     }
 
@@ -116,30 +101,22 @@ public sealed class UnitUserList(CustomNode? owner) : ObservableNode(owner), ICh
         int result = base.RemoveChild(child);
         if (result != -1)
         {
-            if (child is Troop troop)
+            // Found in the list, so it is a troop.
+            Troop troop = (Troop)child!;
+            if (troop.IsDisposed)
             {
-                if (troop.IsDisposed)
-                {
-                    troop.DropDisposedHolderPin();
-                    return result;
-                }
-
-                // Release-only. SetOwner moves a troop to a new owner through this path while the
-                // owner is still this list, and the troop lives on with its new owner. A real
-                // removal ends a scope troop through DeleteUnit, Clear or SetUnit instead.
-                if (troop.IsScopeTemporary && troop.Owner is null)
-                {
-                    troop.DiscardScope();
-                }
-                else if (!troop.ReleaseHolderPin())
-                {
-                    _ = troop.Release();
-                }
+                troop.DropDisposedHolderPin();
+            }
+            else if (troop.IsScopeTemporary && troop.Owner is null)
+            {
+                // SetOwner moves a troop to a new owner through this path while the owner is still
+                // this list, and the troop lives on with its new owner. A real removal ends a scope
+                // troop through DeleteUnit, Clear or SetUnit instead.
+                troop.DiscardScope();
             }
             else
             {
-                // Found in the list, so it is not empty.
-                _ = child!.Release();
+                troop.ReleaseHolderPin();
             }
         }
 
@@ -152,50 +129,31 @@ public sealed class UnitUserList(CustomNode? owner) : ObservableNode(owner), ICh
         // The check refuses a child that is not a troop before the troop is read.
         CheckChild(child);
         // A unit user list takes a troop, never an empty slot.
-        if (CanAddUnit((Troop)child!))
+        Troop troop = (Troop)child!;
+        if (CanAddUnit(troop))
         {
-            _ = child!.AddRef();
-            int index;
-            try
-            {
-                index = AppendChild(child);
-            }
-            catch
-            {
-                _ = child.Release();
-                throw;
-            }
-
-            if (child is Troop troop)
-            {
-                _ = troop.AddHolderPin();
-            }
+            troop.ThrowIfDisposed();
+            int index = AppendChild(troop);
+            _ = troop.AddHolderPin();
 
             if (UpdateCount == 0)
             {
                 try
                 {
-                    RaiseChange(ObservableChange.Added(index, item: child));
+                    RaiseChange(ObservableChange.Added(index, item: troop));
                 }
                 catch
                 {
-                    if (IndexOfChild(child) != -1)
+                    if (IndexOfChild(troop) != -1)
                     {
-                        _ = base.DropChild(child);
-                        if (child is Troop pinned)
+                        _ = base.DropChild(troop);
+                        if (troop.IsDisposed)
                         {
-                            if (pinned.IsDisposed)
-                            {
-                                pinned.DropDisposedHolderPin();
-                            }
-                            else if (!pinned.ReleaseHolderPin())
-                            {
-                                _ = pinned.Release();
-                            }
+                            troop.DropDisposedHolderPin();
                         }
                         else
                         {
-                            _ = child.Release();
+                            troop.ReleaseHolderPin();
                         }
                     }
 

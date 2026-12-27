@@ -137,7 +137,6 @@ public sealed partial class PersistEquivalenceTests
         }
         finally
         {
-            _ = move.Release();
             if (added)
             {
                 EngineFixture.Engine.UnregisterEngineClasses([descriptor]);

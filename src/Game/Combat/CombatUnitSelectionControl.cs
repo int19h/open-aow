@@ -617,9 +617,7 @@ public sealed class CombatUnitSelectionControl : MoveSelector
     // AoWTC.pas:2744
     public override MoveControlSettings CreateMoveControlSettings()
     {
-        _combatMoveSettings = RefCountedInitialization.Run(
-            () => new CombatMoveControlSettings(null),
-            initialize: built => built.Holder = Creator.CreationHolder());
+        _combatMoveSettings = new CombatMoveControlSettings(null) { Holder = Creator.CreationHolder() };
         return _combatMoveSettings;
     }
 
@@ -1379,68 +1377,53 @@ public sealed class CombatUnitSelectionControl : MoveSelector
         if (canMove)
         {
             MovePath movePath = [];
-            MultiMoveTokenEvent multiMoveTokenEvent = RefCountedInitialization.Run(
-                () => new MultiMoveTokenEvent(null)
-                {
-                    Simultaneous = false
-                },
-                initialize: built => built.Holder = moves);
-            RefCountedInitialization.HandOffAndRelease(multiMoveTokenEvent, handOff: () =>
+            MultiMoveTokenEvent multiMoveTokenEvent = new(null) { Holder = moves, Simultaneous = false };
+            moves.CalculateMovePositions(ValidateTacticalBattleMovePosition);
+            int laterIndex = 1;
+            for (int lastIndex = moves.Count - 1; laterIndex <= lastIndex; laterIndex++)
             {
-                moves.CalculateMovePositions(ValidateTacticalBattleMovePosition);
-                int laterIndex = 1;
-                for (int lastIndex = moves.Count - 1; laterIndex <= lastIndex; laterIndex++)
+                for (int earlierIndex = 0; earlierIndex <= laterIndex - 1; earlierIndex++)
                 {
-                    for (int earlierIndex = 0; earlierIndex <= laterIndex - 1; earlierIndex++)
+                    MoveSettings earlierSettings = moves.GetMoveSettings(earlierIndex);
+                    MoveSettings laterSettings = moves.GetMoveSettings(laterIndex);
+                    if (earlierSettings.Path.Count > laterSettings.Path.Count)
                     {
-                        MoveSettings earlierSettings = moves.GetMoveSettings(earlierIndex);
-                        MoveSettings laterSettings = moves.GetMoveSettings(laterIndex);
-                        if (earlierSettings.Path.Count > laterSettings.Path.Count)
-                        {
-                            moves.ExchangeChildren(laterIndex, second: earlierIndex);
-                        }
+                        moves.ExchangeChildren(laterIndex, second: earlierIndex);
                     }
                 }
-                int settingsIndex = 0;
-                for (int lastSettingsIndex = moves.Count - 1; settingsIndex <= lastSettingsIndex; settingsIndex++)
+            }
+            int settingsIndex = 0;
+            for (int lastSettingsIndex = moves.Count - 1; settingsIndex <= lastSettingsIndex; settingsIndex++)
+            {
+                MoveSettings currentSettings = moves.GetMoveSettings(settingsIndex);
+                if (currentSettings.MovePosition < currentSettings.Path.Count - 1)
                 {
-                    MoveSettings currentSettings = moves.GetMoveSettings(settingsIndex);
-                    if (currentSettings.MovePosition < currentSettings.Path.Count - 1)
+                    movePath.Clear();
+                    int pathIndex = currentSettings.MovePosition;
+                    for (int lastPathIndex = currentSettings.Path.Count - 1; pathIndex <= lastPathIndex; pathIndex++)
                     {
-                        movePath.Clear();
-                        int pathIndex = currentSettings.MovePosition;
-                        for (int lastPathIndex = currentSettings.Path.Count - 1; pathIndex <= lastPathIndex; pathIndex++)
-                        {
-                            _ = movePath.Add(currentSettings.Path[pathIndex]);
-                        }
-                        bool isMoveReady = false;
-                        CombatMoveTokenEvent combatMoveTokenEvent = RefCountedInitialization.Run(
-                            () => new CombatMoveTokenEvent(null),
-                            initialize: built =>
-                            {
-                                built.Holder = moves;
-                                isMoveReady = built.Setup(((TacticalBattleUnitHexSprite)currentSettings.MoveObject!).Unit, path: movePath);
-                            });
-                        RefCountedInitialization.HandOffAndRelease(combatMoveTokenEvent, handOff: () =>
-                        {
-                            if (isMoveReady)
-                            {
-                                multiMoveTokenEvent.Events.Add(combatMoveTokenEvent);
-                            }
-                        });
+                        _ = movePath.Add(currentSettings.Path[pathIndex]);
+                    }
+
+                    CombatMoveTokenEvent combatMoveTokenEvent = new(null) { Holder = moves };
+                    bool isMoveReady = combatMoveTokenEvent.Setup(((TacticalBattleUnitHexSprite)currentSettings.MoveObject!).Unit, path: movePath);
+                    if (isMoveReady)
+                    {
+                        multiMoveTokenEvent.Events.Add(combatMoveTokenEvent);
                     }
                 }
-                if (multiMoveTokenEvent.Events.Count != 0)
-                {
-                    sbyte tokenPlayerNumber = (sbyte)PlayerIdExtensions.ToOriginal(((TacticalBattleUnitHexSprite)moves.GetMoveSettings(0).MoveObject!).Unit.GetPlayer());
-                    moves.GetEngine().StrategicMap.TokenManager.GetTokenControl(PlayerId.FromOriginal(tokenPlayerNumber)).AddEvent(multiMoveTokenEvent);
-                    isStarted = true;
-                }
-                else
-                {
-                    isStarted = false;
-                }
-            });
+            }
+            if (multiMoveTokenEvent.Events.Count != 0)
+            {
+                sbyte tokenPlayerNumber = (sbyte)PlayerIdExtensions.ToOriginal(((TacticalBattleUnitHexSprite)moves.GetMoveSettings(0).MoveObject!).Unit.GetPlayer());
+                moves.GetEngine().StrategicMap.TokenManager.GetTokenControl(PlayerId.FromOriginal(tokenPlayerNumber)).AddEvent(multiMoveTokenEvent);
+                isStarted = true;
+            }
+            else
+            {
+                isStarted = false;
+            }
+
             movePath.Dispose();
             int clearedIndex = 0;
             CombatMap combatMap = moves.GetEngine().CombatMap;

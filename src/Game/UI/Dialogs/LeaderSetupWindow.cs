@@ -106,9 +106,6 @@ public sealed partial class LeaderSetupWindow(UIContext ui) : UIModule(ui)
     public void Execute(LeaderSetupControl control)
     {
         Reset();
-        _ = (SetupOrNull?.Release());
-
-        _ = control.AddRef();
         Setup = control;
         _selectedSort = 0;
         _availableSort = 0;
@@ -170,7 +167,6 @@ public sealed partial class LeaderSetupWindow(UIContext ui) : UIModule(ui)
         LeaderPanel.Visible = false;
         UI.SetupEvents.UpdatePlayerName(control.OriginalLeader.HeroName);
         _ = control.Done();
-        _ = control.Release();
     }
 
     // AoWLeaderSetup.pas:1097
@@ -182,7 +178,6 @@ public sealed partial class LeaderSetupWindow(UIContext ui) : UIModule(ui)
         Setup = null;
         LeaderPanel.Visible = false;
         _ = control.Done();
-        _ = control.Release();
     }
 
     // AoWLeaderSetup.pas:750

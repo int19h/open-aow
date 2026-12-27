@@ -16,13 +16,6 @@ public partial class MoveTokenEvent(CustomNode? owner) : TokenEvent(owner)
     public MovePath Path { get; } = [];
     public int MoveIndex { get; protected set; }
 
-    // MoveT.PAS:1958
-    public override void Dispose()
-    {
-        Path.Dispose();
-        base.Dispose();
-    }
-
     // MoveT.PAS:1964
     // The path is the integer list of its steps. Each step is the four bytes of its map coordinate.
     public override void PersistFields(IPersister persister)

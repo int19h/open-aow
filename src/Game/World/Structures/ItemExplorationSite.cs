@@ -83,31 +83,26 @@ public class ItemExplorationSite : ExplorationSite
         {
             // The army that searched the site stands on it.
             ArmyHexSprite armyHexSprite = Owner.GetArmyHexSprite()!;
-            ItemExplorationSiteEventLog log = RefCountedInitialization.Run(
-                () => new ItemExplorationSiteEventLog(null, holder: CreationHolder()),
-                initialize: built =>
-                {
-                    built.Player = armyHexSprite.Army.Player;
-                    built.Title = AbilityRules.TranslateResourceString(GetEngine(), S: s_itemsFoundText);
-                    built.Location = new MapCoordinate(X: HexX, Y: HexY, MapLevel: HexLevel);
-                });
-            RefCountedInitialization.HandOffAndRelease(log, handOff: () =>
+            ItemExplorationSiteEventLog log = new(null, holder: CreationHolder())
             {
-                for (int i = _items!.Count - 1; i >= 0; i--)
-                {
-                    // The index counts the filled list.
-                    Item item = _items!.GetItem(i)!;
-                    log.ItemIds.Add(item.ItemId);
-                    _ = item.PlaceOnMap(level: HexLevel, y: HexY, x: HexX, map: GetEngine().StrategicMap);
-                }
+                Player = armyHexSprite.Army.Player,
+                Title = AbilityRules.TranslateResourceString(GetEngine(), S: s_itemsFoundText),
+                Location = new MapCoordinate(X: HexX, Y: HexY, MapLevel: HexLevel),
+            };
+            for (int i = _items!.Count - 1; i >= 0; i--)
+            {
+                // The index counts the filled list.
+                Item item = _items!.GetItem(i)!;
+                log.ItemIds.Add(item.ItemId);
+                _ = item.PlaceOnMap(level: HexLevel, y: HexY, x: HexX, map: GetEngine().StrategicMap);
+            }
 
-                // { Original parses the formatted text as CSV. }
-                string itemsExplored = AbilityRules.TranslateResourceString(GetEngine(), S: s_itemsExploredFormat);
-                string resourceEditName = Resource.ResourceEditName();
-                string format = Format(itemsExplored, args: [resourceEditName]);
-                log.Messages.CommaText = format;
-                _ = log.Execute(false, trigger: ExecuteTrigger.Event, done: null);
-            });
+            // { Original parses the formatted text as CSV. }
+            string itemsExplored = AbilityRules.TranslateResourceString(GetEngine(), S: s_itemsExploredFormat);
+            string resourceEditName = Resource.ResourceEditName();
+            string format = Format(itemsExplored, args: [resourceEditName]);
+            log.Messages.CommaText = format;
+            _ = log.Execute(false, trigger: ExecuteTrigger.Event, done: null);
             Update();
         }
     }

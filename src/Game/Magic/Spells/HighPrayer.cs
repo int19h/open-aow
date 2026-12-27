@@ -29,19 +29,20 @@ public class HighPrayer : CombatSpell
     // CombatSpells.pas:1013
     public override CombatAction CreateCombatAction(CombatObject source, CombatObject target, bool chargeMana)
     {
-        TacticalBattleHighPrayerCombatAction action = new(null);
-        return RefCountedInitialization.Run(action, initialize: () =>
+        TacticalBattleHighPrayerCombatAction action = new(null)
         {
-            action.Holder = CreationHolder();
-            action.Succeeded = true;
-            action.SourceId = source.Id;
-            action.TargetId = target.Id;
-            action.SpellId = SpellId;
-            if (chargeMana)
-            {
-                action.ManaCost = GetCastingManaWithOriginalSlip();
-            }
-        });
+            Holder = CreationHolder(),
+            Succeeded = true,
+            SourceId = source.Id,
+            TargetId = target.Id,
+            SpellId = SpellId,
+        };
+        if (chargeMana)
+        {
+            action.ManaCost = GetCastingManaWithOriginalSlip();
+        }
+
+        return action;
     }
 
     // CombatSpells.pas:1104
@@ -88,17 +89,14 @@ public class HighPrayer : CombatSpell
     // CombatSpells.pas:1054
     public override bool FastBattleExecuteCombatCommand(FastBattleUnit source, FastBattleCommand command)
     {
-        FastBattleHighPrayerCombatAction action = new(null);
-        _ = RefCountedInitialization.Run(action, initialize: () =>
+        FastBattleHighPrayerCombatAction action = new(null) { Holder = CreationHolder() };
+        action.Generate(source);
+        if (source is CombatUnit sourceUnit)
         {
-            action.Holder = CreationHolder();
-            action.Generate(source);
-            if (source is CombatUnit sourceUnit)
-            {
-                action.ManaCost = sourceUnit.Troop.CastingMana(this);
-            }
-        });
-        RefCountedInitialization.HandOffAndRelease(action, handOff: () => source.Combat.ExecuteCombatAction(action));
+            action.ManaCost = sourceUnit.Troop.CastingMana(this);
+        }
+
+        source.Combat.ExecuteCombatAction(action);
         return true;
     }
 

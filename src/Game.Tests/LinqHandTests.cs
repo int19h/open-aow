@@ -1,5 +1,4 @@
 using System.Text;
-using Aow.Engine.Collections;
 using Aow.Engine.Nodes;
 using Aow.Formats;
 using Aow.Formats.Original;
@@ -13,22 +12,6 @@ namespace Aow.Game.Tests;
 // Issue 317 packages 2 and 3. Each fact pins a converted query on duplicates, an empty slot, and an empty list.
 public sealed class LinqHandTests
 {
-    [Fact]
-    public void BitCountsAndSearchesTreatFalseAsTheEmptySlot()
-    {
-        BitList empty = [];
-        Assert.Equal(0, empty.GetBitsSet());
-        Assert.Equal(0, empty.GetBitsCleared());
-
-        // Add grows through Put, which raises the count to the new index. Count assigns three slots.
-        BitList bits = [];
-        bits.Count = 3;
-        bits[0] = true;
-        bits[2] = true;
-        Assert.Equal(2, bits.GetBitsSet());
-        Assert.Equal(1, bits.GetBitsCleared());
-    }
-
     [Fact]
     public void Int32DefaultRunsRoundTripThroughTheCodec()
     {

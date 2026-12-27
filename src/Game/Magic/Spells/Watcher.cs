@@ -33,22 +33,12 @@ public class Watcher : GlobalTargetSpell
         StrategicMap strategicMap = GetEngine().StrategicMap;
         if (!strategicMap.Players.GetPlayers(source.Player).GetBusy())
         {
-            // The initialize step below sets it.
-            TokenControl tokenControl = null!;
-            WatcherTokenEvent tokenEvent = RefCountedInitialization.Run(
-                () => new WatcherTokenEvent(null),
-                initialize: built =>
-                {
-                    built.Holder = CreationHolder();
-                    built.Initialize(SpellId, playerIndex: PlayerId.FromOriginal((byte)PlayerIdExtensions.ToOriginal(source.Player)), sourceId: source.UnitId, mana: GetCastingManaWithOriginalSlip());
-                    built.SetLocation(x.TruncateToSByte(), y.TruncateToSByte(), layer: mapLevel.TruncateToSByte());
-                    tokenControl = strategicMap.TokenManager.GetTokenControl(source.Player);
-                });
-            RefCountedInitialization.HandOffAndRelease(tokenEvent, handOff: () =>
-            {
-                tokenControl.AddEvent(tokenEvent);
-                // Original queues through AddEvent
-            });
+            WatcherTokenEvent tokenEvent = new(null) { Holder = CreationHolder() };
+            tokenEvent.Initialize(SpellId, playerIndex: PlayerId.FromOriginal((byte)PlayerIdExtensions.ToOriginal(source.Player)), sourceId: source.UnitId, mana: GetCastingManaWithOriginalSlip());
+            tokenEvent.SetLocation(x.TruncateToSByte(), y.TruncateToSByte(), layer: mapLevel.TruncateToSByte());
+            TokenControl tokenControl = strategicMap.TokenManager.GetTokenControl(source.Player);
+            tokenControl.AddEvent(tokenEvent);
+            // Original queues through AddEvent
             return true;
         }
         else

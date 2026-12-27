@@ -1,7 +1,6 @@
 // Translated from GlobalEnchantmentSpells.pas.
 using Aow.Engine.Nodes;
 using Aow.Game.AI;
-using Aow.Game.Combat;
 using Aow.Game.Commands;
 using Aow.Game.Magic.Abilities;
 using Aow.Game.Net;
@@ -110,20 +109,13 @@ public class GlobalEnchantmentSpell(CustomNode? owner, EngineObject holder, Spel
     {
         if (CanActivate(source).IsAllowed && !GetEngine().StrategicMap.Players.GetPlayers(source.Player).GetBusy())
         {
-            // The initialize step below sets it.
-            TokenControl tokenControl = null!;
-            GlobalEnchantmentSpellTokenEvent tokenEvent = RefCountedInitialization.Run(
-                () => new GlobalEnchantmentSpellTokenEvent(null),
-                initialize: built =>
-                {
-                    built.Holder = CreationHolder();
-                    built.Initialize(SpellId, playerIndex: PlayerId.FromOriginal((byte)PlayerIdExtensions.ToOriginal(source.Player)), sourceId: source.UnitId, mana: GetCastingManaWithOriginalSlip());
-                    // Each spell of the game creates an enchantment. Only this base class creates none.
-                    built.Enchantment = CreateEnchantment();
-                    SetupEnchantment(source, built.Enchantment!);
-                    tokenControl = GetEngine().StrategicMap.TokenManager.GetTokenControl(source.Player);
-                });
-            RefCountedInitialization.HandOffAndRelease(tokenEvent, handOff: () => tokenControl.AddEvent(tokenEvent));
+            GlobalEnchantmentSpellTokenEvent tokenEvent = new(null) { Holder = CreationHolder() };
+            tokenEvent.Initialize(SpellId, playerIndex: PlayerId.FromOriginal((byte)PlayerIdExtensions.ToOriginal(source.Player)), sourceId: source.UnitId, mana: GetCastingManaWithOriginalSlip());
+            // Each spell of the game creates an enchantment. Only this base class creates none.
+            tokenEvent.Enchantment = CreateEnchantment();
+            SetupEnchantment(source, tokenEvent.Enchantment!);
+            TokenControl tokenControl = GetEngine().StrategicMap.TokenManager.GetTokenControl(source.Player);
+            tokenControl.AddEvent(tokenEvent);
             return true;
         }
         else

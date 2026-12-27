@@ -2,7 +2,6 @@
 using Aow.Engine;
 using Aow.Engine.Nodes;
 using Aow.Formats.Tree;
-using Aow.Game.Combat;
 using Aow.Game.Commands;
 using Aow.Game.Events;
 using Aow.Game.Magic.Abilities;
@@ -14,9 +13,9 @@ using static Aow.Rtl.DelphiAssert;
 
 namespace Aow.Game.Session;
 
-// RefCount, Day, Source, Target, OtherPlayer, Reaction, EscrowGold, EscrowMana, EventLogID and the
+// Day, Source, Target, OtherPlayer, Reaction, EscrowGold, EscrowMana, EventLogID and the
 // proposal (AoWE.DiplomaticProposals.cs), stored as Kind, Gold, Mana and Message
-public partial class DiplomaticAction(CustomNode? owner) : EngineObject(owner), IOwned<DiplomaticActionList>, IOwnedSink<DiplomaticActionList>, ITurnCycle, IRefCounted
+public partial class DiplomaticAction(CustomNode? owner) : EngineObject(owner), IOwned<DiplomaticActionList>, IOwnedSink<DiplomaticActionList>, ITurnCycle
 {
     // A reference list holds the action and owns it only while the list saves or loads it, and
     // nothing else owns it. AcceptsOwner admits only that list, so the cast never fails.
@@ -28,7 +27,6 @@ public partial class DiplomaticAction(CustomNode? owner) : EngineObject(owner), 
 
     // Diplomacy.pas:495
     public new const int ClassId = 131_666;
-    private int _refCount = 1;
     private bool _sent;
 
     public int Day { get; set; }
@@ -76,26 +74,6 @@ public partial class DiplomaticAction(CustomNode? owner) : EngineObject(owner), 
         EscrowMana = persister.Int32("EscrowMana", value: EscrowMana);
         EventLogId = persister.Int32("EventLogId", value: EventLogId);
         Day = persister.Int32("Day", value: Day);
-    }
-
-    // Diplomacy.pas:586
-    public override int AddRef()
-    {
-        _refCount += 1;
-        return _refCount;
-    }
-
-    // Diplomacy.pas:589
-    public override int Release()
-    {
-        _refCount -= 1;
-        int result = _refCount;
-        if (_refCount == 0)
-        {
-            Dispose();
-        }
-
-        return result;
     }
 
     // Diplomacy.pas:613
@@ -237,18 +215,14 @@ public partial class DiplomaticAction(CustomNode? owner) : EngineObject(owner), 
         }
 
         Day = GetEngine().StrategicMap.Day;
-        // The initialize step below sets it.
-        TokenControl tokenEventControl = null!;
-        DiplomaticActionTokenEvent tokenEvent = RefCountedInitialization.Run(
-            () => new DiplomaticActionTokenEvent(null),
-            initialize: built =>
-            {
-                built.Holder = CreationHolder();
-                built.SetDiplomaticAction(this);
-                built.Operation = 0;
-                tokenEventControl = GetEngine().StrategicMap.TokenManager.TokenControls[Source];
-            });
-        RefCountedInitialization.HandOffAndRelease(tokenEvent, handOff: () => tokenEventControl.AddEvent(tokenEvent));
+        DiplomaticActionTokenEvent tokenEvent = new(null)
+        {
+            Holder = CreationHolder(),
+            Action = this,
+            Operation = 0,
+        };
+        TokenControl tokenEventControl = GetEngine().StrategicMap.TokenManager.TokenControls[Source];
+        tokenEventControl.AddEvent(tokenEvent);
         return verdict;
     }
 
@@ -269,18 +243,14 @@ public partial class DiplomaticAction(CustomNode? owner) : EngineObject(owner), 
             return new Verdict.Refused();
         }
 
-        // The initialize step below sets it.
-        TokenControl tokenEventControl = null!;
-        DiplomaticActionTokenEvent tokenEvent = RefCountedInitialization.Run(
-            () => new DiplomaticActionTokenEvent(null),
-            initialize: built =>
-            {
-                built.Holder = CreationHolder();
-                built.SetDiplomaticAction(this);
-                built.Operation = 1;
-                tokenEventControl = GetEngine().StrategicMap.TokenManager.TokenControls[Target];
-            });
-        RefCountedInitialization.HandOffAndRelease(tokenEvent, handOff: () => tokenEventControl.AddEvent(tokenEvent));
+        DiplomaticActionTokenEvent tokenEvent = new(null)
+        {
+            Holder = CreationHolder(),
+            Action = this,
+            Operation = 1,
+        };
+        TokenControl tokenEventControl = GetEngine().StrategicMap.TokenManager.TokenControls[Target];
+        tokenEventControl.AddEvent(tokenEvent);
         return verdict;
     }
 
@@ -301,18 +271,14 @@ public partial class DiplomaticAction(CustomNode? owner) : EngineObject(owner), 
             return new Verdict.Refused();
         }
 
-        // The initialize step below sets it.
-        TokenControl tokenEventControl = null!;
-        DiplomaticActionTokenEvent tokenEvent = RefCountedInitialization.Run(
-            () => new DiplomaticActionTokenEvent(null),
-            initialize: built =>
-            {
-                built.Holder = CreationHolder();
-                built.SetDiplomaticAction(this);
-                built.Operation = 2;
-                tokenEventControl = GetEngine().StrategicMap.TokenManager.TokenControls[Target];
-            });
-        RefCountedInitialization.HandOffAndRelease(tokenEvent, handOff: () => tokenEventControl.AddEvent(tokenEvent));
+        DiplomaticActionTokenEvent tokenEvent = new(null)
+        {
+            Holder = CreationHolder(),
+            Action = this,
+            Operation = 2,
+        };
+        TokenControl tokenEventControl = GetEngine().StrategicMap.TokenManager.TokenControls[Target];
+        tokenEventControl.AddEvent(tokenEvent);
         return verdict;
     }
 
@@ -325,13 +291,10 @@ public partial class DiplomaticAction(CustomNode? owner) : EngineObject(owner), 
     // Diplomacy.pas:707
     public DiplomaticActionEventLog CreateEventLog()
     {
-        return RefCountedInitialization.Run(
-            () => new DiplomaticActionEventLog(null, holder: CreationHolder()),
-            initialize: built =>
-            {
-                built.Day = GetEngine().StrategicMap.Day;
-                built.SetDiplomaticAction(this);
-            });
+        DiplomaticActionEventLog log = new(null, holder: CreationHolder()) { Day = GetEngine().StrategicMap.Day };
+        log.SetDiplomaticAction(this);
+
+        return log;
     }
 
     // Diplomacy.pas:938
@@ -341,11 +304,8 @@ public partial class DiplomaticAction(CustomNode? owner) : EngineObject(owner), 
         if (recordingPlayer.PlayerType is (>= PlayerType.Cpu1 and <= PlayerType.Cpu3) or PlayerType.Cpu4 or PlayerType.Cpu5)
         {
             DiplomaticAction action = Copy<DiplomaticAction>(GetEngine());
-            RefCountedInitialization.HandOffAndRelease(action, handOff: () =>
-            {
-                action.Proposal = action.Proposal with { Message = [] };
-                _ = GetEngine().StrategicMap.Players.GetPlayers(player).DiplomaticActions.AddChild(action);
-            });
+            action.Proposal = action.Proposal with { Message = [] };
+            _ = GetEngine().StrategicMap.Players.GetPlayers(player).DiplomaticActions.AddChild(action);
         }
     }
 

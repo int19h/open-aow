@@ -2673,7 +2673,6 @@
         "$value": {
           "$jsonText": {
             "$type": "Aow.Game.Combat.Actions.CombatAction",
-            "CombatAction.RefCount": 1,
             "CombatAction._recordedGate": 0,
             "EngineObject.ConstructionHolder": null,
             "EngineObject._owner": null
@@ -2699,7 +2698,6 @@
         "$value": {
           "$jsonText": {
             "$type": "Aow.Game.Combat.Actions.CombatAction",
-            "CombatAction.RefCount": 1,
             "CombatAction._recordedGate": 0,
             "EngineObject.ConstructionHolder": null,
             "EngineObject._owner": "$owner"
@@ -2712,7 +2710,6 @@
           {
             "$jsonText": {
               "$type": "Aow.Game.Combat.Actions.CombatAction",
-              "CombatAction.RefCount": 1,
               "CombatAction._recordedGate": 0,
               "EngineObject.ConstructionHolder": null,
               "EngineObject._owner": "$owner"
@@ -2738,7 +2735,6 @@
         "$value": {
           "$jsonText": {
             "$type": "Aow.Game.Combat.Actions.DispelMagicCombatAction",
-            "CombatAction.RefCount": 1,
             "CombatAction._recordedGate": 0,
             "DispelMagicCombatAction.EnchantmentIds": [],
             "DispelMagicCombatAction.EnchantmentIdsDefault": 0,
@@ -2769,7 +2765,6 @@
         "$value": {
           "$jsonText": {
             "$type": "Aow.Game.Combat.Actions.DispelMagicCombatAction",
-            "CombatAction.RefCount": 1,
             "CombatAction._recordedGate": 0,
             "DispelMagicCombatAction.EnchantmentIds": [],
             "DispelMagicCombatAction.EnchantmentIdsDefault": 0,
@@ -2787,7 +2782,6 @@
           {
             "$jsonText": {
               "$type": "Aow.Game.Combat.Actions.DispelMagicCombatAction",
-              "CombatAction.RefCount": 1,
               "CombatAction._recordedGate": 0,
               "DispelMagicCombatAction.EnchantmentIds": [],
               "DispelMagicCombatAction.EnchantmentIdsDefault": 0,
@@ -3036,7 +3030,6 @@
                 "EngineObject._owner": null
               },
               "CombatLogbook.PlayerEliminated": false,
-              "CombatLogbook._refCount": 1,
               "EngineObject.ConstructionHolder": null,
               "EngineObject._owner": null
             },
@@ -3318,7 +3311,6 @@
                 "EngineObject._owner": null
               },
               "CombatLogbook.PlayerEliminated": false,
-              "CombatLogbook._refCount": 1,
               "EngineObject.ConstructionHolder": null,
               "EngineObject._owner": null
             },
@@ -3694,6 +3686,7 @@
             "MoveTokenEvent.MoveIndex": 0,
             "MoveTokenEvent.Path": {
               "$type": "Aow.Game.World.Movement.MovePath",
+              "DefaultItemList\u00601.Capacity": 0,
               "DefaultItemList\u00601.Default": {
                 "$type": "Aow.Game.World.Movement.PathStep",
                 "PathStep.Location": {
@@ -3704,12 +3697,11 @@
                 },
                 "PathStep.MoveCost": 0
               },
-              "DefaultItemList\u00601._capacity": 0,
               "DefaultItemList\u00601._count": 0,
               "DefaultItemList\u00601._list": []
             },
             "MoveTokenEvent._status": 0,
-            "TokenEvent.RefCount": 1,
+            "TokenEvent.IsDisposed": false,
             "TokenEvent.TokenCounter": -1
           }
         }
@@ -3762,6 +3754,7 @@
             "MoveTokenEvent.MoveIndex": 0,
             "MoveTokenEvent.Path": {
               "$type": "Aow.Game.World.Movement.MovePath",
+              "DefaultItemList\u00601.Capacity": 0,
               "DefaultItemList\u00601.Default": {
                 "$type": "Aow.Game.World.Movement.PathStep",
                 "PathStep.Location": {
@@ -3772,12 +3765,11 @@
                 },
                 "PathStep.MoveCost": 0
               },
-              "DefaultItemList\u00601._capacity": 0,
               "DefaultItemList\u00601._count": 0,
               "DefaultItemList\u00601._list": []
             },
             "MoveTokenEvent._status": 0,
-            "TokenEvent.RefCount": 1,
+            "TokenEvent.IsDisposed": false,
             "TokenEvent.TokenCounter": -1
           }
         }
@@ -3817,6 +3809,7 @@
               "MoveTokenEvent.MoveIndex": 0,
               "MoveTokenEvent.Path": {
                 "$type": "Aow.Game.World.Movement.MovePath",
+                "DefaultItemList\u00601.Capacity": 0,
                 "DefaultItemList\u00601.Default": {
                   "$type": "Aow.Game.World.Movement.PathStep",
                   "PathStep.Location": {
@@ -3827,12 +3820,11 @@
                   },
                   "PathStep.MoveCost": 0
                 },
-                "DefaultItemList\u00601._capacity": 0,
                 "DefaultItemList\u00601._count": 0,
                 "DefaultItemList\u00601._list": []
               },
               "MoveTokenEvent._status": 0,
-              "TokenEvent.RefCount": 1,
+              "TokenEvent.IsDisposed": false,
               "TokenEvent.TokenCounter": -1
             }
           }
@@ -3881,6 +3873,7 @@
             "MoveTokenEvent.MoveIndex": 0,
             "MoveTokenEvent.Path": {
               "$type": "Aow.Game.World.Movement.MovePath",
+              "DefaultItemList\u00601.Capacity": 0,
               "DefaultItemList\u00601.Default": {
                 "$type": "Aow.Game.World.Movement.PathStep",
                 "PathStep.Location": {
@@ -3891,12 +3884,11 @@
                 },
                 "PathStep.MoveCost": 0
               },
-              "DefaultItemList\u00601._capacity": 0,
               "DefaultItemList\u00601._count": 0,
               "DefaultItemList\u00601._list": []
             },
             "MoveTokenEvent._status": 0,
-            "TokenEvent.RefCount": 1,
+            "TokenEvent.IsDisposed": false,
             "TokenEvent.TokenCounter": -1
           }
         }
@@ -3945,6 +3937,7 @@
             "MoveTokenEvent.MoveIndex": 0,
             "MoveTokenEvent.Path": {
               "$type": "Aow.Game.World.Movement.MovePath",
+              "DefaultItemList\u00601.Capacity": 0,
               "DefaultItemList\u00601.Default": {
                 "$type": "Aow.Game.World.Movement.PathStep",
                 "PathStep.Location": {
@@ -3955,12 +3948,11 @@
                 },
                 "PathStep.MoveCost": 0
               },
-              "DefaultItemList\u00601._capacity": 0,
               "DefaultItemList\u00601._count": 0,
               "DefaultItemList\u00601._list": []
             },
             "MoveTokenEvent._status": 0,
-            "TokenEvent.RefCount": 1,
+            "TokenEvent.IsDisposed": false,
             "TokenEvent.TokenCounter": -1
           }
         }
@@ -3996,6 +3988,7 @@
               "MoveTokenEvent.MoveIndex": 0,
               "MoveTokenEvent.Path": {
                 "$type": "Aow.Game.World.Movement.MovePath",
+                "DefaultItemList\u00601.Capacity": 0,
                 "DefaultItemList\u00601.Default": {
                   "$type": "Aow.Game.World.Movement.PathStep",
                   "PathStep.Location": {
@@ -4006,12 +3999,11 @@
                   },
                   "PathStep.MoveCost": 0
                 },
-                "DefaultItemList\u00601._capacity": 0,
                 "DefaultItemList\u00601._count": 0,
                 "DefaultItemList\u00601._list": []
               },
               "MoveTokenEvent._status": 0,
-              "TokenEvent.RefCount": 1,
+              "TokenEvent.IsDisposed": false,
               "TokenEvent.TokenCounter": -1
             }
           }
@@ -4060,6 +4052,7 @@
             "MoveTokenEvent.MoveIndex": 0,
             "MoveTokenEvent.Path": {
               "$type": "Aow.Game.World.Movement.MovePath",
+              "DefaultItemList\u00601.Capacity": 0,
               "DefaultItemList\u00601.Default": {
                 "$type": "Aow.Game.World.Movement.PathStep",
                 "PathStep.Location": {
@@ -4070,12 +4063,11 @@
                 },
                 "PathStep.MoveCost": 0
               },
-              "DefaultItemList\u00601._capacity": 0,
               "DefaultItemList\u00601._count": 0,
               "DefaultItemList\u00601._list": []
             },
             "MoveTokenEvent._status": 0,
-            "TokenEvent.RefCount": 1,
+            "TokenEvent.IsDisposed": false,
             "TokenEvent.TokenCounter": -1
           }
         }
@@ -4124,6 +4116,7 @@
             "MoveTokenEvent.MoveIndex": 0,
             "MoveTokenEvent.Path": {
               "$type": "Aow.Game.World.Movement.MovePath",
+              "DefaultItemList\u00601.Capacity": 0,
               "DefaultItemList\u00601.Default": {
                 "$type": "Aow.Game.World.Movement.PathStep",
                 "PathStep.Location": {
@@ -4134,12 +4127,11 @@
                 },
                 "PathStep.MoveCost": 0
               },
-              "DefaultItemList\u00601._capacity": 0,
               "DefaultItemList\u00601._count": 0,
               "DefaultItemList\u00601._list": []
             },
             "MoveTokenEvent._status": 0,
-            "TokenEvent.RefCount": 1,
+            "TokenEvent.IsDisposed": false,
             "TokenEvent.TokenCounter": -1
           }
         }
@@ -4175,6 +4167,7 @@
               "MoveTokenEvent.MoveIndex": 0,
               "MoveTokenEvent.Path": {
                 "$type": "Aow.Game.World.Movement.MovePath",
+                "DefaultItemList\u00601.Capacity": 0,
                 "DefaultItemList\u00601.Default": {
                   "$type": "Aow.Game.World.Movement.PathStep",
                   "PathStep.Location": {
@@ -4185,12 +4178,11 @@
                   },
                   "PathStep.MoveCost": 0
                 },
-                "DefaultItemList\u00601._capacity": 0,
                 "DefaultItemList\u00601._count": 0,
                 "DefaultItemList\u00601._list": []
               },
               "MoveTokenEvent._status": 0,
-              "TokenEvent.RefCount": 1,
+              "TokenEvent.IsDisposed": false,
               "TokenEvent.TokenCounter": -1
             }
           }
@@ -4239,6 +4231,7 @@
             "MoveTokenEvent.MoveIndex": 0,
             "MoveTokenEvent.Path": {
               "$type": "Aow.Game.World.Movement.MovePath",
+              "DefaultItemList\u00601.Capacity": 0,
               "DefaultItemList\u00601.Default": {
                 "$type": "Aow.Game.World.Movement.PathStep",
                 "PathStep.Location": {
@@ -4249,12 +4242,11 @@
                 },
                 "PathStep.MoveCost": 0
               },
-              "DefaultItemList\u00601._capacity": 0,
               "DefaultItemList\u00601._count": 0,
               "DefaultItemList\u00601._list": []
             },
             "MoveTokenEvent._status": 0,
-            "TokenEvent.RefCount": 1,
+            "TokenEvent.IsDisposed": false,
             "TokenEvent.TokenCounter": -1
           }
         }
@@ -4303,6 +4295,7 @@
             "MoveTokenEvent.MoveIndex": 0,
             "MoveTokenEvent.Path": {
               "$type": "Aow.Game.World.Movement.MovePath",
+              "DefaultItemList\u00601.Capacity": 0,
               "DefaultItemList\u00601.Default": {
                 "$type": "Aow.Game.World.Movement.PathStep",
                 "PathStep.Location": {
@@ -4313,12 +4306,11 @@
                 },
                 "PathStep.MoveCost": 0
               },
-              "DefaultItemList\u00601._capacity": 0,
               "DefaultItemList\u00601._count": 0,
               "DefaultItemList\u00601._list": []
             },
             "MoveTokenEvent._status": 0,
-            "TokenEvent.RefCount": 1,
+            "TokenEvent.IsDisposed": false,
             "TokenEvent.TokenCounter": -1
           }
         }
@@ -4354,6 +4346,7 @@
               "MoveTokenEvent.MoveIndex": 0,
               "MoveTokenEvent.Path": {
                 "$type": "Aow.Game.World.Movement.MovePath",
+                "DefaultItemList\u00601.Capacity": 0,
                 "DefaultItemList\u00601.Default": {
                   "$type": "Aow.Game.World.Movement.PathStep",
                   "PathStep.Location": {
@@ -4364,12 +4357,11 @@
                   },
                   "PathStep.MoveCost": 0
                 },
-                "DefaultItemList\u00601._capacity": 0,
                 "DefaultItemList\u00601._count": 0,
                 "DefaultItemList\u00601._list": []
               },
               "MoveTokenEvent._status": 0,
-              "TokenEvent.RefCount": 1,
+              "TokenEvent.IsDisposed": false,
               "TokenEvent.TokenCounter": -1
             }
           }
@@ -4399,7 +4391,7 @@
             "ChangeGlobalMagicTokenEvent.Value": 0,
             "EngineObject.ConstructionHolder": null,
             "EngineObject._owner": null,
-            "TokenEvent.RefCount": 1,
+            "TokenEvent.IsDisposed": false,
             "TokenEvent.TokenCounter": -1
           }
         }
@@ -4429,7 +4421,7 @@
             "ChangeGlobalMagicTokenEvent.Value": 0,
             "EngineObject.ConstructionHolder": null,
             "EngineObject._owner": "$owner",
-            "TokenEvent.RefCount": 1,
+            "TokenEvent.IsDisposed": false,
             "TokenEvent.TokenCounter": -1
           }
         }
@@ -4446,7 +4438,7 @@
               "ChangeGlobalMagicTokenEvent.Value": 0,
               "EngineObject.ConstructionHolder": null,
               "EngineObject._owner": "$owner",
-              "TokenEvent.RefCount": 1,
+              "TokenEvent.IsDisposed": false,
               "TokenEvent.TokenCounter": -1
             }
           }
@@ -4475,7 +4467,7 @@
             "ChangePlayerMagicTokenEvent.Value": 0,
             "EngineObject.ConstructionHolder": null,
             "EngineObject._owner": null,
-            "TokenEvent.RefCount": 1,
+            "TokenEvent.IsDisposed": false,
             "TokenEvent.TokenCounter": -1
           }
         }
@@ -4504,7 +4496,7 @@
             "ChangePlayerMagicTokenEvent.Value": 0,
             "EngineObject.ConstructionHolder": null,
             "EngineObject._owner": "$owner",
-            "TokenEvent.RefCount": 1,
+            "TokenEvent.IsDisposed": false,
             "TokenEvent.TokenCounter": -1
           }
         }
@@ -4520,7 +4512,7 @@
               "ChangePlayerMagicTokenEvent.Value": 0,
               "EngineObject.ConstructionHolder": null,
               "EngineObject._owner": "$owner",
-              "TokenEvent.RefCount": 1,
+              "TokenEvent.IsDisposed": false,
               "TokenEvent.TokenCounter": -1
             }
           }
@@ -4548,7 +4540,7 @@
             "ChangePlayerSettingsTokenEvent.Settings": "",
             "EngineObject.ConstructionHolder": null,
             "EngineObject._owner": null,
-            "TokenEvent.RefCount": 1,
+            "TokenEvent.IsDisposed": false,
             "TokenEvent.TokenCounter": -1
           }
         }
@@ -4576,7 +4568,7 @@
             "ChangePlayerSettingsTokenEvent.Settings": "",
             "EngineObject.ConstructionHolder": null,
             "EngineObject._owner": "$owner",
-            "TokenEvent.RefCount": 1,
+            "TokenEvent.IsDisposed": false,
             "TokenEvent.TokenCounter": -1
           }
         }
@@ -4591,7 +4583,7 @@
               "ChangePlayerSettingsTokenEvent.Settings": "",
               "EngineObject.ConstructionHolder": null,
               "EngineObject._owner": "$owner",
-              "TokenEvent.RefCount": 1,
+              "TokenEvent.IsDisposed": false,
               "TokenEvent.TokenCounter": -1
             }
           }
@@ -4619,7 +4611,7 @@
             "CheatTokenEvent.Player": 0,
             "EngineObject.ConstructionHolder": null,
             "EngineObject._owner": null,
-            "TokenEvent.RefCount": 1,
+            "TokenEvent.IsDisposed": false,
             "TokenEvent.TokenCounter": -1
           }
         }
@@ -4647,7 +4639,7 @@
             "CheatTokenEvent.Player": 0,
             "EngineObject.ConstructionHolder": null,
             "EngineObject._owner": "$owner",
-            "TokenEvent.RefCount": 1,
+            "TokenEvent.IsDisposed": false,
             "TokenEvent.TokenCounter": -1
           }
         }
@@ -4662,7 +4654,7 @@
               "CheatTokenEvent.Player": 0,
               "EngineObject.ConstructionHolder": null,
               "EngineObject._owner": "$owner",
-              "TokenEvent.RefCount": 1,
+              "TokenEvent.IsDisposed": false,
               "TokenEvent.TokenCounter": -1
             }
           }
@@ -4699,7 +4691,7 @@
             "SpellTokenEvent.EventPlayerIndex": 0,
             "SpellTokenEvent.EventSourceId": 0,
             "SpellTokenEvent.EventSpellId": 0,
-            "TokenEvent.RefCount": 1,
+            "TokenEvent.IsDisposed": false,
             "TokenEvent.TokenCounter": -1
           }
         }
@@ -4736,7 +4728,7 @@
             "SpellTokenEvent.EventPlayerIndex": 0,
             "SpellTokenEvent.EventSourceId": 0,
             "SpellTokenEvent.EventSpellId": 0,
-            "TokenEvent.RefCount": 1,
+            "TokenEvent.IsDisposed": false,
             "TokenEvent.TokenCounter": -1
           }
         }
@@ -4760,7 +4752,7 @@
               "SpellTokenEvent.EventPlayerIndex": 0,
               "SpellTokenEvent.EventSourceId": 0,
               "SpellTokenEvent.EventSpellId": 0,
-              "TokenEvent.RefCount": 1,
+              "TokenEvent.IsDisposed": false,
               "TokenEvent.TokenCounter": -1
             }
           }
@@ -4797,7 +4789,7 @@
             "SpellTokenEvent.EventPlayerIndex": 0,
             "SpellTokenEvent.EventSourceId": 0,
             "SpellTokenEvent.EventSpellId": 0,
-            "TokenEvent.RefCount": 1,
+            "TokenEvent.IsDisposed": false,
             "TokenEvent.TokenCounter": -1
           }
         }
@@ -4834,7 +4826,7 @@
             "SpellTokenEvent.EventPlayerIndex": 0,
             "SpellTokenEvent.EventSourceId": 0,
             "SpellTokenEvent.EventSpellId": 0,
-            "TokenEvent.RefCount": 1,
+            "TokenEvent.IsDisposed": false,
             "TokenEvent.TokenCounter": -1
           }
         }
@@ -4858,7 +4850,7 @@
               "SpellTokenEvent.EventPlayerIndex": 0,
               "SpellTokenEvent.EventSourceId": 0,
               "SpellTokenEvent.EventSpellId": 0,
-              "TokenEvent.RefCount": 1,
+              "TokenEvent.IsDisposed": false,
               "TokenEvent.TokenCounter": -1
             }
           }
@@ -4886,7 +4878,7 @@
             "CombatFlowControlTokenEvent.Player": 0,
             "EngineObject.ConstructionHolder": null,
             "EngineObject._owner": null,
-            "TokenEvent.RefCount": 1,
+            "TokenEvent.IsDisposed": false,
             "TokenEvent.TokenCounter": -1
           }
         }
@@ -4914,7 +4906,7 @@
             "CombatFlowControlTokenEvent.Player": 0,
             "EngineObject.ConstructionHolder": null,
             "EngineObject._owner": "$owner",
-            "TokenEvent.RefCount": 1,
+            "TokenEvent.IsDisposed": false,
             "TokenEvent.TokenCounter": -1
           }
         }
@@ -4929,7 +4921,7 @@
               "CombatFlowControlTokenEvent.Player": 0,
               "EngineObject.ConstructionHolder": null,
               "EngineObject._owner": "$owner",
-              "TokenEvent.RefCount": 1,
+              "TokenEvent.IsDisposed": false,
               "TokenEvent.TokenCounter": -1
             }
           }
@@ -4958,7 +4950,7 @@
             "ConstructStructureTokenEvent.UnitId": 0,
             "EngineObject.ConstructionHolder": null,
             "EngineObject._owner": null,
-            "TokenEvent.RefCount": 1,
+            "TokenEvent.IsDisposed": false,
             "TokenEvent.TokenCounter": -1
           }
         }
@@ -4987,7 +4979,7 @@
             "ConstructStructureTokenEvent.UnitId": 0,
             "EngineObject.ConstructionHolder": null,
             "EngineObject._owner": "$owner",
-            "TokenEvent.RefCount": 1,
+            "TokenEvent.IsDisposed": false,
             "TokenEvent.TokenCounter": -1
           }
         }
@@ -5003,7 +4995,7 @@
               "ConstructStructureTokenEvent.UnitId": 0,
               "EngineObject.ConstructionHolder": null,
               "EngineObject._owner": "$owner",
-              "TokenEvent.RefCount": 1,
+              "TokenEvent.IsDisposed": false,
               "TokenEvent.TokenCounter": -1
             }
           }
@@ -5031,7 +5023,7 @@
             "DiplomaticActionTokenEvent.Operation": 0,
             "EngineObject.ConstructionHolder": null,
             "EngineObject._owner": null,
-            "TokenEvent.RefCount": 1,
+            "TokenEvent.IsDisposed": false,
             "TokenEvent.TokenCounter": -1
           }
         }
@@ -5059,7 +5051,7 @@
             "DiplomaticActionTokenEvent.Operation": 0,
             "EngineObject.ConstructionHolder": null,
             "EngineObject._owner": "$owner",
-            "TokenEvent.RefCount": 1,
+            "TokenEvent.IsDisposed": false,
             "TokenEvent.TokenCounter": -1
           }
         }
@@ -5074,7 +5066,7 @@
               "DiplomaticActionTokenEvent.Operation": 0,
               "EngineObject.ConstructionHolder": null,
               "EngineObject._owner": "$owner",
-              "TokenEvent.RefCount": 1,
+              "TokenEvent.IsDisposed": false,
               "TokenEvent.TokenCounter": -1
             }
           }
@@ -5102,7 +5094,7 @@
             "DisbandUnitTokenEvent.UnitId": 0,
             "EngineObject.ConstructionHolder": null,
             "EngineObject._owner": null,
-            "TokenEvent.RefCount": 1,
+            "TokenEvent.IsDisposed": false,
             "TokenEvent.TokenCounter": -1
           }
         }
@@ -5130,7 +5122,7 @@
             "DisbandUnitTokenEvent.UnitId": 0,
             "EngineObject.ConstructionHolder": null,
             "EngineObject._owner": "$owner",
-            "TokenEvent.RefCount": 1,
+            "TokenEvent.IsDisposed": false,
             "TokenEvent.TokenCounter": -1
           }
         }
@@ -5145,7 +5137,7 @@
               "DisbandUnitTokenEvent.UnitId": 0,
               "EngineObject.ConstructionHolder": null,
               "EngineObject._owner": "$owner",
-              "TokenEvent.RefCount": 1,
+              "TokenEvent.IsDisposed": false,
               "TokenEvent.TokenCounter": -1
             }
           }
@@ -5177,7 +5169,7 @@
             "SpellTokenEvent.EventPlayerIndex": 0,
             "SpellTokenEvent.EventSourceId": 0,
             "SpellTokenEvent.EventSpellId": 0,
-            "TokenEvent.RefCount": 1,
+            "TokenEvent.IsDisposed": false,
             "TokenEvent.TokenCounter": -1
           }
         }
@@ -5209,7 +5201,7 @@
             "SpellTokenEvent.EventPlayerIndex": 0,
             "SpellTokenEvent.EventSourceId": 0,
             "SpellTokenEvent.EventSpellId": 0,
-            "TokenEvent.RefCount": 1,
+            "TokenEvent.IsDisposed": false,
             "TokenEvent.TokenCounter": -1
           }
         }
@@ -5228,7 +5220,7 @@
               "SpellTokenEvent.EventPlayerIndex": 0,
               "SpellTokenEvent.EventSourceId": 0,
               "SpellTokenEvent.EventSpellId": 0,
-              "TokenEvent.RefCount": 1,
+              "TokenEvent.IsDisposed": false,
               "TokenEvent.TokenCounter": -1
             }
           }
@@ -5258,7 +5250,7 @@
             "DispelMagicAbilityTokenEvent.TargetPlayer": 0,
             "EngineObject.ConstructionHolder": null,
             "EngineObject._owner": null,
-            "TokenEvent.RefCount": 1,
+            "TokenEvent.IsDisposed": false,
             "TokenEvent.TokenCounter": -1
           }
         }
@@ -5288,7 +5280,7 @@
             "DispelMagicAbilityTokenEvent.TargetPlayer": 0,
             "EngineObject.ConstructionHolder": null,
             "EngineObject._owner": "$owner",
-            "TokenEvent.RefCount": 1,
+            "TokenEvent.IsDisposed": false,
             "TokenEvent.TokenCounter": -1
           }
         }
@@ -5305,7 +5297,7 @@
               "DispelMagicAbilityTokenEvent.TargetPlayer": 0,
               "EngineObject.ConstructionHolder": null,
               "EngineObject._owner": "$owner",
-              "TokenEvent.RefCount": 1,
+              "TokenEvent.IsDisposed": false,
               "TokenEvent.TokenCounter": -1
             }
           }
@@ -5334,7 +5326,7 @@
             "EndTurnTokenEvent.Player": 0,
             "EngineObject.ConstructionHolder": null,
             "EngineObject._owner": null,
-            "TokenEvent.RefCount": 1,
+            "TokenEvent.IsDisposed": false,
             "TokenEvent.TokenCounter": -1
           }
         }
@@ -5363,7 +5355,7 @@
             "EndTurnTokenEvent.Player": 0,
             "EngineObject.ConstructionHolder": null,
             "EngineObject._owner": "$owner",
-            "TokenEvent.RefCount": 1,
+            "TokenEvent.IsDisposed": false,
             "TokenEvent.TokenCounter": -1
           }
         }
@@ -5379,7 +5371,7 @@
               "EndTurnTokenEvent.Player": 0,
               "EngineObject.ConstructionHolder": null,
               "EngineObject._owner": "$owner",
-              "TokenEvent.RefCount": 1,
+              "TokenEvent.IsDisposed": false,
               "TokenEvent.TokenCounter": -1
             }
           }
@@ -5415,7 +5407,7 @@
             "SpellTokenEvent.EventPlayerIndex": 0,
             "SpellTokenEvent.EventSourceId": 0,
             "SpellTokenEvent.EventSpellId": 0,
-            "TokenEvent.RefCount": 1,
+            "TokenEvent.IsDisposed": false,
             "TokenEvent.TokenCounter": -1
           }
         }
@@ -5451,7 +5443,7 @@
             "SpellTokenEvent.EventPlayerIndex": 0,
             "SpellTokenEvent.EventSourceId": 0,
             "SpellTokenEvent.EventSpellId": 0,
-            "TokenEvent.RefCount": 1,
+            "TokenEvent.IsDisposed": false,
             "TokenEvent.TokenCounter": -1
           }
         }
@@ -5474,7 +5466,7 @@
               "SpellTokenEvent.EventPlayerIndex": 0,
               "SpellTokenEvent.EventSourceId": 0,
               "SpellTokenEvent.EventSpellId": 0,
-              "TokenEvent.RefCount": 1,
+              "TokenEvent.IsDisposed": false,
               "TokenEvent.TokenCounter": -1
             }
           }
@@ -5510,7 +5502,7 @@
             "SpellTokenEvent.EventPlayerIndex": 0,
             "SpellTokenEvent.EventSourceId": 0,
             "SpellTokenEvent.EventSpellId": 0,
-            "TokenEvent.RefCount": 1,
+            "TokenEvent.IsDisposed": false,
             "TokenEvent.TokenCounter": -1
           }
         }
@@ -5546,7 +5538,7 @@
             "SpellTokenEvent.EventPlayerIndex": 0,
             "SpellTokenEvent.EventSourceId": 0,
             "SpellTokenEvent.EventSpellId": 0,
-            "TokenEvent.RefCount": 1,
+            "TokenEvent.IsDisposed": false,
             "TokenEvent.TokenCounter": -1
           }
         }
@@ -5569,7 +5561,7 @@
               "SpellTokenEvent.EventPlayerIndex": 0,
               "SpellTokenEvent.EventSourceId": 0,
               "SpellTokenEvent.EventSpellId": 0,
-              "TokenEvent.RefCount": 1,
+              "TokenEvent.IsDisposed": false,
               "TokenEvent.TokenCounter": -1
             }
           }
@@ -5597,7 +5589,7 @@
             "EngineObject._owner": null,
             "GameOverTokenEvent.GameOverStatus": 0,
             "GameOverTokenEvent.Player": 0,
-            "TokenEvent.RefCount": 1,
+            "TokenEvent.IsDisposed": false,
             "TokenEvent.TokenCounter": -1
           }
         }
@@ -5625,7 +5617,7 @@
             "EngineObject._owner": "$owner",
             "GameOverTokenEvent.GameOverStatus": 0,
             "GameOverTokenEvent.Player": 0,
-            "TokenEvent.RefCount": 1,
+            "TokenEvent.IsDisposed": false,
             "TokenEvent.TokenCounter": -1
           }
         }
@@ -5640,7 +5632,7 @@
               "EngineObject._owner": "$owner",
               "GameOverTokenEvent.GameOverStatus": 0,
               "GameOverTokenEvent.Player": 0,
-              "TokenEvent.RefCount": 1,
+              "TokenEvent.IsDisposed": false,
               "TokenEvent.TokenCounter": -1
             }
           }
@@ -5671,7 +5663,7 @@
             "SpellTokenEvent.EventPlayerIndex": 0,
             "SpellTokenEvent.EventSourceId": 0,
             "SpellTokenEvent.EventSpellId": 0,
-            "TokenEvent.RefCount": 1,
+            "TokenEvent.IsDisposed": false,
             "TokenEvent.TokenCounter": -1
           }
         }
@@ -5702,7 +5694,7 @@
             "SpellTokenEvent.EventPlayerIndex": 0,
             "SpellTokenEvent.EventSourceId": 0,
             "SpellTokenEvent.EventSpellId": 0,
-            "TokenEvent.RefCount": 1,
+            "TokenEvent.IsDisposed": false,
             "TokenEvent.TokenCounter": -1
           }
         }
@@ -5720,7 +5712,7 @@
               "SpellTokenEvent.EventPlayerIndex": 0,
               "SpellTokenEvent.EventSourceId": 0,
               "SpellTokenEvent.EventSpellId": 0,
-              "TokenEvent.RefCount": 1,
+              "TokenEvent.IsDisposed": false,
               "TokenEvent.TokenCounter": -1
             }
           }
@@ -5757,7 +5749,7 @@
             "SpellTokenEvent.EventPlayerIndex": 0,
             "SpellTokenEvent.EventSourceId": 0,
             "SpellTokenEvent.EventSpellId": 0,
-            "TokenEvent.RefCount": 1,
+            "TokenEvent.IsDisposed": false,
             "TokenEvent.TokenCounter": -1
           }
         }
@@ -5794,7 +5786,7 @@
             "SpellTokenEvent.EventPlayerIndex": 0,
             "SpellTokenEvent.EventSourceId": 0,
             "SpellTokenEvent.EventSpellId": 0,
-            "TokenEvent.RefCount": 1,
+            "TokenEvent.IsDisposed": false,
             "TokenEvent.TokenCounter": -1
           }
         }
@@ -5818,7 +5810,7 @@
               "SpellTokenEvent.EventPlayerIndex": 0,
               "SpellTokenEvent.EventSourceId": 0,
               "SpellTokenEvent.EventSpellId": 0,
-              "TokenEvent.RefCount": 1,
+              "TokenEvent.IsDisposed": false,
               "TokenEvent.TokenCounter": -1
             }
           }
@@ -5848,7 +5840,7 @@
             "HealingTokenEvent.SourcePlayer": 0,
             "HealingTokenEvent.TargetId": 0,
             "HealingTokenEvent.TargetPlayer": 0,
-            "TokenEvent.RefCount": 1,
+            "TokenEvent.IsDisposed": false,
             "TokenEvent.TokenCounter": -1
           }
         }
@@ -5878,7 +5870,7 @@
             "HealingTokenEvent.SourcePlayer": 0,
             "HealingTokenEvent.TargetId": 0,
             "HealingTokenEvent.TargetPlayer": 0,
-            "TokenEvent.RefCount": 1,
+            "TokenEvent.IsDisposed": false,
             "TokenEvent.TokenCounter": -1
           }
         }
@@ -5895,7 +5887,7 @@
               "HealingTokenEvent.SourcePlayer": 0,
               "HealingTokenEvent.TargetId": 0,
               "HealingTokenEvent.TargetPlayer": 0,
-              "TokenEvent.RefCount": 1,
+              "TokenEvent.IsDisposed": false,
               "TokenEvent.TokenCounter": -1
             }
           }
@@ -5925,7 +5917,7 @@
             "HeroUpdateTokenEvent.Mode": 0,
             "HeroUpdateTokenEvent.Parameter": 0,
             "HeroUpdateTokenEvent.UnitId": 0,
-            "TokenEvent.RefCount": 1,
+            "TokenEvent.IsDisposed": false,
             "TokenEvent.TokenCounter": -1
           }
         }
@@ -5955,7 +5947,7 @@
             "HeroUpdateTokenEvent.Mode": 0,
             "HeroUpdateTokenEvent.Parameter": 0,
             "HeroUpdateTokenEvent.UnitId": 0,
-            "TokenEvent.RefCount": 1,
+            "TokenEvent.IsDisposed": false,
             "TokenEvent.TokenCounter": -1
           }
         }
@@ -5972,7 +5964,7 @@
               "HeroUpdateTokenEvent.Mode": 0,
               "HeroUpdateTokenEvent.Parameter": 0,
               "HeroUpdateTokenEvent.UnitId": 0,
-              "TokenEvent.RefCount": 1,
+              "TokenEvent.IsDisposed": false,
               "TokenEvent.TokenCounter": -1
             }
           }
@@ -6020,7 +6012,7 @@
             "HeroUpgradeTokenEvent.Player": 0,
             "HeroUpgradeTokenEvent.Resistance": 0,
             "HeroUpgradeTokenEvent.UnitId": 0,
-            "TokenEvent.RefCount": 1,
+            "TokenEvent.IsDisposed": false,
             "TokenEvent.TokenCounter": -1
           }
         }
@@ -6068,7 +6060,7 @@
             "HeroUpgradeTokenEvent.Player": 0,
             "HeroUpgradeTokenEvent.Resistance": 0,
             "HeroUpgradeTokenEvent.UnitId": 0,
-            "TokenEvent.RefCount": 1,
+            "TokenEvent.IsDisposed": false,
             "TokenEvent.TokenCounter": -1
           }
         }
@@ -6090,7 +6082,7 @@
               "HeroUpgradeTokenEvent.Player": 0,
               "HeroUpgradeTokenEvent.Resistance": 0,
               "HeroUpgradeTokenEvent.UnitId": 0,
-              "TokenEvent.RefCount": 1,
+              "TokenEvent.IsDisposed": false,
               "TokenEvent.TokenCounter": -1
             }
           }
@@ -6119,7 +6111,7 @@
             "ItemTokenEvent.HeroId": 0,
             "ItemTokenEvent.ItemId": 0,
             "ItemTokenEvent._action": 0,
-            "TokenEvent.RefCount": 1,
+            "TokenEvent.IsDisposed": false,
             "TokenEvent.TokenCounter": -1
           }
         }
@@ -6148,7 +6140,7 @@
             "ItemTokenEvent.HeroId": 0,
             "ItemTokenEvent.ItemId": 0,
             "ItemTokenEvent._action": 0,
-            "TokenEvent.RefCount": 1,
+            "TokenEvent.IsDisposed": false,
             "TokenEvent.TokenCounter": -1
           }
         }
@@ -6164,7 +6156,7 @@
               "ItemTokenEvent.HeroId": 0,
               "ItemTokenEvent.ItemId": 0,
               "ItemTokenEvent._action": 0,
-              "TokenEvent.RefCount": 1,
+              "TokenEvent.IsDisposed": false,
               "TokenEvent.TokenCounter": -1
             }
           }
@@ -6200,7 +6192,7 @@
             "SpellTokenEvent.EventPlayerIndex": 0,
             "SpellTokenEvent.EventSourceId": 0,
             "SpellTokenEvent.EventSpellId": 0,
-            "TokenEvent.RefCount": 1,
+            "TokenEvent.IsDisposed": false,
             "TokenEvent.TokenCounter": -1
           }
         }
@@ -6236,7 +6228,7 @@
             "SpellTokenEvent.EventPlayerIndex": 0,
             "SpellTokenEvent.EventSourceId": 0,
             "SpellTokenEvent.EventSpellId": 0,
-            "TokenEvent.RefCount": 1,
+            "TokenEvent.IsDisposed": false,
             "TokenEvent.TokenCounter": -1
           }
         }
@@ -6259,7 +6251,7 @@
               "SpellTokenEvent.EventPlayerIndex": 0,
               "SpellTokenEvent.EventSourceId": 0,
               "SpellTokenEvent.EventSpellId": 0,
-              "TokenEvent.RefCount": 1,
+              "TokenEvent.IsDisposed": false,
               "TokenEvent.TokenCounter": -1
             }
           }
@@ -6308,6 +6300,7 @@
             "MoveTokenEvent.MoveIndex": 0,
             "MoveTokenEvent.Path": {
               "$type": "Aow.Game.World.Movement.MovePath",
+              "DefaultItemList\u00601.Capacity": 0,
               "DefaultItemList\u00601.Default": {
                 "$type": "Aow.Game.World.Movement.PathStep",
                 "PathStep.Location": {
@@ -6318,12 +6311,11 @@
                 },
                 "PathStep.MoveCost": 0
               },
-              "DefaultItemList\u00601._capacity": 0,
               "DefaultItemList\u00601._count": 0,
               "DefaultItemList\u00601._list": []
             },
             "MoveTokenEvent._status": 0,
-            "TokenEvent.RefCount": 1,
+            "TokenEvent.IsDisposed": false,
             "TokenEvent.TokenCounter": -1
           }
         }
@@ -6372,6 +6364,7 @@
             "MoveTokenEvent.MoveIndex": 0,
             "MoveTokenEvent.Path": {
               "$type": "Aow.Game.World.Movement.MovePath",
+              "DefaultItemList\u00601.Capacity": 0,
               "DefaultItemList\u00601.Default": {
                 "$type": "Aow.Game.World.Movement.PathStep",
                 "PathStep.Location": {
@@ -6382,12 +6375,11 @@
                 },
                 "PathStep.MoveCost": 0
               },
-              "DefaultItemList\u00601._capacity": 0,
               "DefaultItemList\u00601._count": 0,
               "DefaultItemList\u00601._list": []
             },
             "MoveTokenEvent._status": 0,
-            "TokenEvent.RefCount": 1,
+            "TokenEvent.IsDisposed": false,
             "TokenEvent.TokenCounter": -1
           }
         }
@@ -6423,6 +6415,7 @@
               "MoveTokenEvent.MoveIndex": 0,
               "MoveTokenEvent.Path": {
                 "$type": "Aow.Game.World.Movement.MovePath",
+                "DefaultItemList\u00601.Capacity": 0,
                 "DefaultItemList\u00601.Default": {
                   "$type": "Aow.Game.World.Movement.PathStep",
                   "PathStep.Location": {
@@ -6433,12 +6426,11 @@
                   },
                   "PathStep.MoveCost": 0
                 },
-                "DefaultItemList\u00601._capacity": 0,
                 "DefaultItemList\u00601._count": 0,
                 "DefaultItemList\u00601._list": []
               },
               "MoveTokenEvent._status": 0,
-              "TokenEvent.RefCount": 1,
+              "TokenEvent.IsDisposed": false,
               "TokenEvent.TokenCounter": -1
             }
           }
@@ -6467,6 +6459,7 @@
             "MoveTokenEvent.MoveIndex": 0,
             "MoveTokenEvent.Path": {
               "$type": "Aow.Game.World.Movement.MovePath",
+              "DefaultItemList\u00601.Capacity": 0,
               "DefaultItemList\u00601.Default": {
                 "$type": "Aow.Game.World.Movement.PathStep",
                 "PathStep.Location": {
@@ -6477,12 +6470,11 @@
                 },
                 "PathStep.MoveCost": 0
               },
-              "DefaultItemList\u00601._capacity": 0,
               "DefaultItemList\u00601._count": 0,
               "DefaultItemList\u00601._list": []
             },
             "MoveTokenEvent._status": 0,
-            "TokenEvent.RefCount": 1,
+            "TokenEvent.IsDisposed": false,
             "TokenEvent.TokenCounter": -1
           }
         }
@@ -6511,6 +6503,7 @@
             "MoveTokenEvent.MoveIndex": 0,
             "MoveTokenEvent.Path": {
               "$type": "Aow.Game.World.Movement.MovePath",
+              "DefaultItemList\u00601.Capacity": 0,
               "DefaultItemList\u00601.Default": {
                 "$type": "Aow.Game.World.Movement.PathStep",
                 "PathStep.Location": {
@@ -6521,12 +6514,11 @@
                 },
                 "PathStep.MoveCost": 0
               },
-              "DefaultItemList\u00601._capacity": 0,
               "DefaultItemList\u00601._count": 0,
               "DefaultItemList\u00601._list": []
             },
             "MoveTokenEvent._status": 0,
-            "TokenEvent.RefCount": 1,
+            "TokenEvent.IsDisposed": false,
             "TokenEvent.TokenCounter": -1
           }
         }
@@ -6542,6 +6534,7 @@
               "MoveTokenEvent.MoveIndex": 0,
               "MoveTokenEvent.Path": {
                 "$type": "Aow.Game.World.Movement.MovePath",
+                "DefaultItemList\u00601.Capacity": 0,
                 "DefaultItemList\u00601.Default": {
                   "$type": "Aow.Game.World.Movement.PathStep",
                   "PathStep.Location": {
@@ -6552,12 +6545,11 @@
                   },
                   "PathStep.MoveCost": 0
                 },
-                "DefaultItemList\u00601._capacity": 0,
                 "DefaultItemList\u00601._count": 0,
                 "DefaultItemList\u00601._list": []
               },
               "MoveTokenEvent._status": 0,
-              "TokenEvent.RefCount": 1,
+              "TokenEvent.IsDisposed": false,
               "TokenEvent.TokenCounter": -1
             }
           }
@@ -6599,7 +6591,7 @@
               }
             },
             "MultiMoveTokenEvent.Simultaneous": true,
-            "TokenEvent.RefCount": 1,
+            "TokenEvent.IsDisposed": false,
             "TokenEvent.TokenCounter": -1
           }
         }
@@ -6641,7 +6633,7 @@
               }
             },
             "MultiMoveTokenEvent.Simultaneous": true,
-            "TokenEvent.RefCount": 1,
+            "TokenEvent.IsDisposed": false,
             "TokenEvent.TokenCounter": -1
           }
         }
@@ -6656,7 +6648,7 @@
               "EngineObject._owner": "$owner",
               "MultiMoveTokenEvent.Events": null,
               "MultiMoveTokenEvent.Simultaneous": false,
-              "TokenEvent.RefCount": 1,
+              "TokenEvent.IsDisposed": false,
               "TokenEvent.TokenCounter": -1
             }
           }
@@ -6702,7 +6694,7 @@
             "NegotiateTokenEvent._ownerPlayer": 0,
             "NegotiateTokenEvent._rejectMove": null,
             "NegotiateTokenEvent._selection": 0,
-            "TokenEvent.RefCount": 1,
+            "TokenEvent.IsDisposed": false,
             "TokenEvent.TokenCounter": -1
           }
         }
@@ -6748,7 +6740,7 @@
             "NegotiateTokenEvent._ownerPlayer": 0,
             "NegotiateTokenEvent._rejectMove": null,
             "NegotiateTokenEvent._selection": 0,
-            "TokenEvent.RefCount": 1,
+            "TokenEvent.IsDisposed": false,
             "TokenEvent.TokenCounter": -1
           }
         }
@@ -6781,7 +6773,7 @@
               "NegotiateTokenEvent._ownerPlayer": 0,
               "NegotiateTokenEvent._rejectMove": null,
               "NegotiateTokenEvent._selection": 0,
-              "TokenEvent.RefCount": 1,
+              "TokenEvent.IsDisposed": false,
               "TokenEvent.TokenCounter": -1
             }
           }
@@ -6818,7 +6810,7 @@
             },
             "ProductionTokenEvent.Player": 0,
             "ProductionTokenEvent.Queue": false,
-            "TokenEvent.RefCount": 1,
+            "TokenEvent.IsDisposed": false,
             "TokenEvent.TokenCounter": -1
           }
         }
@@ -6855,7 +6847,7 @@
             },
             "ProductionTokenEvent.Player": 0,
             "ProductionTokenEvent.Queue": false,
-            "TokenEvent.RefCount": 1,
+            "TokenEvent.IsDisposed": false,
             "TokenEvent.TokenCounter": -1
           }
         }
@@ -6879,7 +6871,7 @@
               },
               "ProductionTokenEvent.Player": 0,
               "ProductionTokenEvent.Queue": false,
-              "TokenEvent.RefCount": 1,
+              "TokenEvent.IsDisposed": false,
               "TokenEvent.TokenCounter": -1
             }
           }
@@ -6915,7 +6907,7 @@
             "SpellTokenEvent.EventPlayerIndex": 0,
             "SpellTokenEvent.EventSourceId": 0,
             "SpellTokenEvent.EventSpellId": 0,
-            "TokenEvent.RefCount": 1,
+            "TokenEvent.IsDisposed": false,
             "TokenEvent.TokenCounter": -1
           }
         }
@@ -6951,7 +6943,7 @@
             "SpellTokenEvent.EventPlayerIndex": 0,
             "SpellTokenEvent.EventSourceId": 0,
             "SpellTokenEvent.EventSpellId": 0,
-            "TokenEvent.RefCount": 1,
+            "TokenEvent.IsDisposed": false,
             "TokenEvent.TokenCounter": -1
           }
         }
@@ -6974,7 +6966,7 @@
               "SpellTokenEvent.EventPlayerIndex": 0,
               "SpellTokenEvent.EventSourceId": 0,
               "SpellTokenEvent.EventSpellId": 0,
-              "TokenEvent.RefCount": 1,
+              "TokenEvent.IsDisposed": false,
               "TokenEvent.TokenCounter": -1
             }
           }
@@ -7001,7 +6993,7 @@
             "EngineObject.ConstructionHolder": null,
             "EngineObject._owner": null,
             "SaveGameTokenEvent.FileName": "",
-            "TokenEvent.RefCount": 1,
+            "TokenEvent.IsDisposed": false,
             "TokenEvent.TokenCounter": -1
           }
         }
@@ -7028,7 +7020,7 @@
             "EngineObject.ConstructionHolder": null,
             "EngineObject._owner": "$owner",
             "SaveGameTokenEvent.FileName": "",
-            "TokenEvent.RefCount": 1,
+            "TokenEvent.IsDisposed": false,
             "TokenEvent.TokenCounter": -1
           }
         }
@@ -7042,7 +7034,7 @@
               "EngineObject.ConstructionHolder": null,
               "EngineObject._owner": "$owner",
               "SaveGameTokenEvent.FileName": "",
-              "TokenEvent.RefCount": 1,
+              "TokenEvent.IsDisposed": false,
               "TokenEvent.TokenCounter": -1
             }
           }
@@ -7077,7 +7069,7 @@
               "UnitReferenceList.Default": -1,
               "UnitReferenceList.Items": []
             },
-            "TokenEvent.RefCount": 1,
+            "TokenEvent.IsDisposed": false,
             "TokenEvent.TokenCounter": -1
           }
         }
@@ -7112,7 +7104,7 @@
               "UnitReferenceList.Default": -1,
               "UnitReferenceList.Items": []
             },
-            "TokenEvent.RefCount": 1,
+            "TokenEvent.IsDisposed": false,
             "TokenEvent.TokenCounter": -1
           }
         }
@@ -7134,7 +7126,7 @@
                 "UnitReferenceList.Default": -1,
                 "UnitReferenceList.Items": []
               },
-              "TokenEvent.RefCount": 1,
+              "TokenEvent.IsDisposed": false,
               "TokenEvent.TokenCounter": -1
             }
           }
@@ -7163,7 +7155,7 @@
             "TerminatePlayerTokenEvent.ExitCallback": null,
             "TerminatePlayerTokenEvent.ExitMode": 0,
             "TerminatePlayerTokenEvent.Player": 0,
-            "TokenEvent.RefCount": 1,
+            "TokenEvent.IsDisposed": false,
             "TokenEvent.TokenCounter": -1
           }
         }
@@ -7192,7 +7184,7 @@
             "TerminatePlayerTokenEvent.ExitCallback": null,
             "TerminatePlayerTokenEvent.ExitMode": 0,
             "TerminatePlayerTokenEvent.Player": 0,
-            "TokenEvent.RefCount": 1,
+            "TokenEvent.IsDisposed": false,
             "TokenEvent.TokenCounter": -1
           }
         }
@@ -7208,7 +7200,7 @@
               "TerminatePlayerTokenEvent.ExitCallback": null,
               "TerminatePlayerTokenEvent.ExitMode": 0,
               "TerminatePlayerTokenEvent.Player": 0,
-              "TokenEvent.RefCount": 1,
+              "TokenEvent.IsDisposed": false,
               "TokenEvent.TokenCounter": -1
             }
           }
@@ -7234,7 +7226,7 @@
             "$type": "Aow.Game.Commands.TokenEvent",
             "EngineObject.ConstructionHolder": null,
             "EngineObject._owner": null,
-            "TokenEvent.RefCount": 1,
+            "TokenEvent.IsDisposed": false,
             "TokenEvent.TokenCounter": -1
           }
         }
@@ -7260,7 +7252,7 @@
             "$type": "Aow.Game.Commands.TokenEvent",
             "EngineObject.ConstructionHolder": null,
             "EngineObject._owner": "$owner",
-            "TokenEvent.RefCount": 1,
+            "TokenEvent.IsDisposed": false,
             "TokenEvent.TokenCounter": -1
           }
         }
@@ -7273,7 +7265,7 @@
               "$type": "Aow.Game.Commands.TokenEvent",
               "EngineObject.ConstructionHolder": null,
               "EngineObject._owner": "$owner",
-              "TokenEvent.RefCount": 1,
+              "TokenEvent.IsDisposed": false,
               "TokenEvent.TokenCounter": -1
             }
           }
@@ -7309,7 +7301,7 @@
             "SpellTokenEvent.EventPlayerIndex": 0,
             "SpellTokenEvent.EventSourceId": 0,
             "SpellTokenEvent.EventSpellId": 0,
-            "TokenEvent.RefCount": 1,
+            "TokenEvent.IsDisposed": false,
             "TokenEvent.TokenCounter": -1,
             "TornadoTokenEvent.ArmyId": null,
             "TornadoTokenEvent._angle": 0,
@@ -7348,7 +7340,7 @@
             "SpellTokenEvent.EventPlayerIndex": 0,
             "SpellTokenEvent.EventSourceId": 0,
             "SpellTokenEvent.EventSpellId": 0,
-            "TokenEvent.RefCount": 1,
+            "TokenEvent.IsDisposed": false,
             "TokenEvent.TokenCounter": -1,
             "TornadoTokenEvent.ArmyId": null,
             "TornadoTokenEvent._angle": 0,
@@ -7374,7 +7366,7 @@
               "SpellTokenEvent.EventPlayerIndex": 0,
               "SpellTokenEvent.EventSourceId": 0,
               "SpellTokenEvent.EventSpellId": 0,
-              "TokenEvent.RefCount": 1,
+              "TokenEvent.IsDisposed": false,
               "TokenEvent.TokenCounter": -1,
               "TornadoTokenEvent.ArmyId": null,
               "TornadoTokenEvent._angle": 0,
@@ -7414,7 +7406,7 @@
             "SpellTokenEvent.EventPlayerIndex": 0,
             "SpellTokenEvent.EventSourceId": 0,
             "SpellTokenEvent.EventSpellId": 0,
-            "TokenEvent.RefCount": 1,
+            "TokenEvent.IsDisposed": false,
             "TokenEvent.TokenCounter": -1,
             "TownGateTokenEvent.ArmyId": null,
             "TownGateTokenEvent.TeleportLocation": {
@@ -7458,7 +7450,7 @@
             "SpellTokenEvent.EventPlayerIndex": 0,
             "SpellTokenEvent.EventSourceId": 0,
             "SpellTokenEvent.EventSpellId": 0,
-            "TokenEvent.RefCount": 1,
+            "TokenEvent.IsDisposed": false,
             "TokenEvent.TokenCounter": -1,
             "TownGateTokenEvent.ArmyId": null,
             "TownGateTokenEvent.TeleportLocation": {
@@ -7489,7 +7481,7 @@
               "SpellTokenEvent.EventPlayerIndex": 0,
               "SpellTokenEvent.EventSourceId": 0,
               "SpellTokenEvent.EventSpellId": 0,
-              "TokenEvent.RefCount": 1,
+              "TokenEvent.IsDisposed": false,
               "TokenEvent.TokenCounter": -1,
               "TownGateTokenEvent.ArmyId": null,
               "TownGateTokenEvent.TeleportLocation": {
@@ -7526,7 +7518,7 @@
             "SpellTokenEvent.EventPlayerIndex": 0,
             "SpellTokenEvent.EventSourceId": 0,
             "SpellTokenEvent.EventSpellId": 0,
-            "TokenEvent.RefCount": 1,
+            "TokenEvent.IsDisposed": false,
             "TokenEvent.TokenCounter": -1,
             "UnitSpellTokenEvent.SpellData": [
               0,
@@ -7575,7 +7567,7 @@
             "SpellTokenEvent.EventPlayerIndex": 0,
             "SpellTokenEvent.EventSourceId": 0,
             "SpellTokenEvent.EventSpellId": 0,
-            "TokenEvent.RefCount": 1,
+            "TokenEvent.IsDisposed": false,
             "TokenEvent.TokenCounter": -1,
             "UnitSpellTokenEvent.SpellData": [
               0,
@@ -7611,7 +7603,7 @@
               "SpellTokenEvent.EventPlayerIndex": 0,
               "SpellTokenEvent.EventSourceId": 0,
               "SpellTokenEvent.EventSpellId": 0,
-              "TokenEvent.RefCount": 1,
+              "TokenEvent.IsDisposed": false,
               "TokenEvent.TokenCounter": -1,
               "UnitSpellTokenEvent.SpellData": [
                 0,
@@ -7655,7 +7647,7 @@
             "SpellTokenEvent.EventPlayerIndex": 0,
             "SpellTokenEvent.EventSourceId": 0,
             "SpellTokenEvent.EventSpellId": 0,
-            "TokenEvent.RefCount": 1,
+            "TokenEvent.IsDisposed": false,
             "TokenEvent.TokenCounter": -1,
             "VortexTokenEvent.ArmyId": null,
             "VortexTokenEvent._angle": 0,
@@ -7694,7 +7686,7 @@
             "SpellTokenEvent.EventPlayerIndex": 0,
             "SpellTokenEvent.EventSourceId": 0,
             "SpellTokenEvent.EventSpellId": 0,
-            "TokenEvent.RefCount": 1,
+            "TokenEvent.IsDisposed": false,
             "TokenEvent.TokenCounter": -1,
             "VortexTokenEvent.ArmyId": null,
             "VortexTokenEvent._angle": 0,
@@ -7720,7 +7712,7 @@
               "SpellTokenEvent.EventPlayerIndex": 0,
               "SpellTokenEvent.EventSourceId": 0,
               "SpellTokenEvent.EventSpellId": 0,
-              "TokenEvent.RefCount": 1,
+              "TokenEvent.IsDisposed": false,
               "TokenEvent.TokenCounter": -1,
               "VortexTokenEvent.ArmyId": null,
               "VortexTokenEvent._angle": 0,
@@ -7753,7 +7745,7 @@
             "SpellTokenEvent.EventPlayerIndex": 0,
             "SpellTokenEvent.EventSourceId": 0,
             "SpellTokenEvent.EventSpellId": 0,
-            "TokenEvent.RefCount": 1,
+            "TokenEvent.IsDisposed": false,
             "TokenEvent.TokenCounter": -1,
             "WarpPartyTokenEvent.ArmyId": null,
             "WarpPartyTokenEvent.WarpLocation": {
@@ -7790,7 +7782,7 @@
             "SpellTokenEvent.EventPlayerIndex": 0,
             "SpellTokenEvent.EventSourceId": 0,
             "SpellTokenEvent.EventSpellId": 0,
-            "TokenEvent.RefCount": 1,
+            "TokenEvent.IsDisposed": false,
             "TokenEvent.TokenCounter": -1,
             "WarpPartyTokenEvent.ArmyId": null,
             "WarpPartyTokenEvent.WarpLocation": {
@@ -7814,7 +7806,7 @@
               "SpellTokenEvent.EventPlayerIndex": 0,
               "SpellTokenEvent.EventSourceId": 0,
               "SpellTokenEvent.EventSpellId": 0,
-              "TokenEvent.RefCount": 1,
+              "TokenEvent.IsDisposed": false,
               "TokenEvent.TokenCounter": -1,
               "WarpPartyTokenEvent.ArmyId": null,
               "WarpPartyTokenEvent.WarpLocation": {
@@ -7857,7 +7849,7 @@
             "SpellTokenEvent.EventPlayerIndex": 0,
             "SpellTokenEvent.EventSourceId": 0,
             "SpellTokenEvent.EventSpellId": 0,
-            "TokenEvent.RefCount": 1,
+            "TokenEvent.IsDisposed": false,
             "TokenEvent.TokenCounter": -1
           }
         }
@@ -7893,7 +7885,7 @@
             "SpellTokenEvent.EventPlayerIndex": 0,
             "SpellTokenEvent.EventSourceId": 0,
             "SpellTokenEvent.EventSpellId": 0,
-            "TokenEvent.RefCount": 1,
+            "TokenEvent.IsDisposed": false,
             "TokenEvent.TokenCounter": -1
           }
         }
@@ -7916,7 +7908,7 @@
               "SpellTokenEvent.EventPlayerIndex": 0,
               "SpellTokenEvent.EventSourceId": 0,
               "SpellTokenEvent.EventSpellId": 0,
-              "TokenEvent.RefCount": 1,
+              "TokenEvent.IsDisposed": false,
               "TokenEvent.TokenCounter": -1
             }
           }
@@ -8726,8 +8718,7 @@
             "EngineObject.ConstructionHolder": null,
             "EngineObject._owner": null,
             "SpellCaster.CasterSourceId": 0,
-            "SpellCaster.CasterSpellId": 0,
-            "SpellCaster._casterRefCount": 1
+            "SpellCaster.CasterSpellId": 0
           }
         }
       },
@@ -8753,8 +8744,7 @@
             "EngineObject.ConstructionHolder": null,
             "EngineObject._owner": "$owner",
             "SpellCaster.CasterSourceId": 0,
-            "SpellCaster.CasterSpellId": 0,
-            "SpellCaster._casterRefCount": 1
+            "SpellCaster.CasterSpellId": 0
           }
         }
       },
@@ -8767,8 +8757,7 @@
               "EngineObject.ConstructionHolder": null,
               "EngineObject._owner": "$owner",
               "SpellCaster.CasterSourceId": 0,
-              "SpellCaster.CasterSpellId": 0,
-              "SpellCaster._casterRefCount": 1
+              "SpellCaster.CasterSpellId": 0
             }
           }
         ]
@@ -9719,8 +9708,7 @@
               "Troop._use": 0
             },
             "LeaderSetupControl.Status": 0,
-            "LeaderSetupControl._done": null,
-            "LeaderSetupControl._refCount": 1
+            "LeaderSetupControl._done": null
           }
         }
       },
@@ -9959,8 +9947,7 @@
               "Troop._use": 0
             },
             "LeaderSetupControl.Status": 0,
-            "LeaderSetupControl._done": null,
-            "LeaderSetupControl._refCount": 1
+            "LeaderSetupControl._done": null
           }
         }
       },
@@ -9977,8 +9964,7 @@
               "LeaderSetupControl.Mode": 0,
               "LeaderSetupControl.OriginalLeader": null,
               "LeaderSetupControl.Status": 0,
-              "LeaderSetupControl._done": null,
-              "LeaderSetupControl._refCount": 0
+              "LeaderSetupControl._done": null
             }
           }
         ]
@@ -10409,21 +10395,56 @@
               "EngineObject._owner": "$owner",
               "PadControl.PadResources": [],
               "PadControl.TerrainTypes": {
-                "$type": "Aow.Engine.Collections.BitList",
-                "BitList.List": {
-                  "$type": "System.Memory\u00601[[System.Byte, System.Private.CoreLib, Version=11.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
-                  "Memory\u00601._index": 0,
-                  "Memory\u00601._length": 4,
-                  "Memory\u00601._object": [
-                    126,
-                    16,
-                    0,
-                    0
-                  ]
+                "$type": "System.Collections.Generic.SortedSet\u00601[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+                "SortedSet\u00601.comparer": {
+                  "$type": "System.Collections.Generic.EnumComparer\u00601[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
                 },
-                "BitList._capacity": 32,
-                "BitList._count": 13,
-                "BitList._default": 0
+                "SortedSet\u00601.count": 7,
+                "SortedSet\u00601.root": {
+                  "$type": "System.Collections.Generic.SortedSet\u00601\u002BNode[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+                  "Node.Color": 0,
+                  "Node.Item": 2,
+                  "Node.Left": {
+                    "$type": "System.Collections.Generic.SortedSet\u00601\u002BNode[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+                    "Node.Color": 0,
+                    "Node.Item": 1,
+                    "Node.Left": null,
+                    "Node.Right": null
+                  },
+                  "Node.Right": {
+                    "$type": "System.Collections.Generic.SortedSet\u00601\u002BNode[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+                    "Node.Color": 1,
+                    "Node.Item": 4,
+                    "Node.Left": {
+                      "$type": "System.Collections.Generic.SortedSet\u00601\u002BNode[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+                      "Node.Color": 0,
+                      "Node.Item": 3,
+                      "Node.Left": null,
+                      "Node.Right": null
+                    },
+                    "Node.Right": {
+                      "$type": "System.Collections.Generic.SortedSet\u00601\u002BNode[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+                      "Node.Color": 0,
+                      "Node.Item": 6,
+                      "Node.Left": {
+                        "$type": "System.Collections.Generic.SortedSet\u00601\u002BNode[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+                        "Node.Color": 1,
+                        "Node.Item": 5,
+                        "Node.Left": null,
+                        "Node.Right": null
+                      },
+                      "Node.Right": {
+                        "$type": "System.Collections.Generic.SortedSet\u00601\u002BNode[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+                        "Node.Color": 1,
+                        "Node.Item": 12,
+                        "Node.Left": null,
+                        "Node.Right": null
+                      }
+                    }
+                  }
+                },
+                "SortedSet\u00601.siInfo": null,
+                "SortedSet\u00601.version": 7
               }
             },
             "GamePack.PluginControl": {
@@ -11150,21 +11171,56 @@
               "EngineObject._owner": "$owner",
               "PadControl.PadResources": [],
               "PadControl.TerrainTypes": {
-                "$type": "Aow.Engine.Collections.BitList",
-                "BitList.List": {
-                  "$type": "System.Memory\u00601[[System.Byte, System.Private.CoreLib, Version=11.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
-                  "Memory\u00601._index": 0,
-                  "Memory\u00601._length": 4,
-                  "Memory\u00601._object": [
-                    126,
-                    16,
-                    0,
-                    0
-                  ]
+                "$type": "System.Collections.Generic.SortedSet\u00601[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+                "SortedSet\u00601.comparer": {
+                  "$type": "System.Collections.Generic.EnumComparer\u00601[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
                 },
-                "BitList._capacity": 32,
-                "BitList._count": 13,
-                "BitList._default": 0
+                "SortedSet\u00601.count": 7,
+                "SortedSet\u00601.root": {
+                  "$type": "System.Collections.Generic.SortedSet\u00601\u002BNode[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+                  "Node.Color": 0,
+                  "Node.Item": 2,
+                  "Node.Left": {
+                    "$type": "System.Collections.Generic.SortedSet\u00601\u002BNode[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+                    "Node.Color": 0,
+                    "Node.Item": 1,
+                    "Node.Left": null,
+                    "Node.Right": null
+                  },
+                  "Node.Right": {
+                    "$type": "System.Collections.Generic.SortedSet\u00601\u002BNode[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+                    "Node.Color": 1,
+                    "Node.Item": 4,
+                    "Node.Left": {
+                      "$type": "System.Collections.Generic.SortedSet\u00601\u002BNode[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+                      "Node.Color": 0,
+                      "Node.Item": 3,
+                      "Node.Left": null,
+                      "Node.Right": null
+                    },
+                    "Node.Right": {
+                      "$type": "System.Collections.Generic.SortedSet\u00601\u002BNode[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+                      "Node.Color": 0,
+                      "Node.Item": 6,
+                      "Node.Left": {
+                        "$type": "System.Collections.Generic.SortedSet\u00601\u002BNode[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+                        "Node.Color": 1,
+                        "Node.Item": 5,
+                        "Node.Left": null,
+                        "Node.Right": null
+                      },
+                      "Node.Right": {
+                        "$type": "System.Collections.Generic.SortedSet\u00601\u002BNode[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+                        "Node.Color": 1,
+                        "Node.Item": 12,
+                        "Node.Left": null,
+                        "Node.Right": null
+                      }
+                    }
+                  }
+                },
+                "SortedSet\u00601.siInfo": null,
+                "SortedSet\u00601.version": 7
               }
             },
             "GamePack.PluginControl": {
@@ -11818,6 +11874,7 @@
             "GameMap.FogEnabled": true,
             "GameMap.Frame": 0,
             "GameMap.HexSpriteChanged": null,
+            "GameMap.HssFileName": "",
             "GameMap.MapChanged": null,
             "GameMap.MapChangedLockCount": 0,
             "GameMap.MapContainer": null,
@@ -11835,6 +11892,7 @@
               },
               "HexSpriteMapMouse.Button": 0,
               "HexSpriteMapMouse.ButtonReleased": null,
+              "HexSpriteMapMouse.Capture": null,
               "HexSpriteMapMouse.CaptureChanged": null,
               "HexSpriteMapMouse.CursorMode": 0,
               "HexSpriteMapMouse.CursorVisible": false,
@@ -11852,7 +11910,6 @@
               "HexSpriteMapMouse.Shift": 0,
               "HexSpriteMapMouse.X": -2147483648,
               "HexSpriteMapMouse.Y": -2147483648,
-              "HexSpriteMapMouse._capture": null,
               "HexSpriteMapMouse._cursor": 0,
               "HexSpriteMapMouse._status": 0
             },
@@ -11941,7 +11998,6 @@
               "FixedVisibleHexSprite._status": 0
             },
             "GameMap._hexSelectorVisible": false,
-            "GameMap._hssFileName": "",
             "GameMap._messageFrame": 0,
             "GameMap._messageText": "",
             "GameMap._progress": null,
@@ -12336,25 +12392,25 @@
               },
               "MoveControl.GapEnds": {
                 "$type": "Aow.Game.World.Map.MapCoordinateList",
+                "DefaultItemList\u00601.Capacity": 0,
                 "DefaultItemList\u00601.Default": {
                   "$type": "Aow.Game.World.Map.MapCoordinate",
                   "MapCoordinate.MapLevel": -1,
                   "MapCoordinate.X": -1,
                   "MapCoordinate.Y": -1
                 },
-                "DefaultItemList\u00601._capacity": 0,
                 "DefaultItemList\u00601._count": 0,
                 "DefaultItemList\u00601._list": []
               },
               "MoveControl.GapStarts": {
                 "$type": "Aow.Game.World.Map.MapCoordinateList",
+                "DefaultItemList\u00601.Capacity": 0,
                 "DefaultItemList\u00601.Default": {
                   "$type": "Aow.Game.World.Map.MapCoordinate",
                   "MapCoordinate.MapLevel": -1,
                   "MapCoordinate.X": -1,
                   "MapCoordinate.Y": -1
                 },
-                "DefaultItemList\u00601._capacity": 0,
                 "DefaultItemList\u00601._count": 0,
                 "DefaultItemList\u00601._list": "$ref:$.StrategicMap.MoveControl.MoveControl.GapEnds.DefaultItemList\u00601._list"
               },
@@ -12664,13 +12720,13 @@
               "MoveControl.TransporterArmy": null,
               "MoveControl._directRoute": {
                 "$type": "Aow.Game.World.Map.MapCoordinateList",
+                "DefaultItemList\u00601.Capacity": 0,
                 "DefaultItemList\u00601.Default": {
                   "$type": "Aow.Game.World.Map.MapCoordinate",
                   "MapCoordinate.MapLevel": -1,
                   "MapCoordinate.X": -1,
                   "MapCoordinate.Y": -1
                 },
-                "DefaultItemList\u00601._capacity": 0,
                 "DefaultItemList\u00601._count": 0,
                 "DefaultItemList\u00601._list": "$ref:$.StrategicMap.MoveControl.MoveControl.GapEnds.DefaultItemList\u00601._list"
               },
@@ -12885,18 +12941,6 @@
                         "DelphiList\u00601._count": 0,
                         "DelphiList\u00601._items": "$ref:$.StrategicMap.AIGroupManager.OwningNode._children.DelphiList\u00601._items"
                       }
-                    },
-                    "Player.AIValidAttackPlayers": {
-                      "$type": "Aow.Engine.Collections.BitList",
-                      "BitList.List": {
-                        "$type": "System.Memory\u00601[[System.Byte, System.Private.CoreLib, Version=11.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
-                        "Memory\u00601._index": 0,
-                        "Memory\u00601._length": 0,
-                        "Memory\u00601._object": null
-                      },
-                      "BitList._capacity": 0,
-                      "BitList._count": 0,
-                      "BitList._default": 0
                     },
                     "Player.ArmyUpkeep": 0,
                     "Player.BaseHeroJoinDay": -1,
@@ -13222,6 +13266,7 @@
                       "MapCoordinate.X": -1,
                       "MapCoordinate.Y": -1
                     },
+                    "Player._aiValidAttackPlayers": [],
                     "Player._armies": {
                       "$type": "Aow.Game.Units.ArmyList",
                       "ArmyList.Player": "$ref:$.StrategicMap.Players.OwningNode._children.DelphiList\u00601._items[0]",
@@ -13390,18 +13435,6 @@
                         "DelphiList\u00601._count": 0,
                         "DelphiList\u00601._items": "$ref:$.StrategicMap.AIGroupManager.OwningNode._children.DelphiList\u00601._items"
                       }
-                    },
-                    "Player.AIValidAttackPlayers": {
-                      "$type": "Aow.Engine.Collections.BitList",
-                      "BitList.List": {
-                        "$type": "System.Memory\u00601[[System.Byte, System.Private.CoreLib, Version=11.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
-                        "Memory\u00601._index": 0,
-                        "Memory\u00601._length": 0,
-                        "Memory\u00601._object": null
-                      },
-                      "BitList._capacity": 0,
-                      "BitList._count": 0,
-                      "BitList._default": 0
                     },
                     "Player.ArmyUpkeep": 0,
                     "Player.BaseHeroJoinDay": -1,
@@ -13720,6 +13753,7 @@
                       "MapCoordinate.X": -1,
                       "MapCoordinate.Y": -1
                     },
+                    "Player._aiValidAttackPlayers": [],
                     "Player._armies": {
                       "$type": "Aow.Game.Units.ArmyList",
                       "ArmyList.Player": "$ref:$.StrategicMap.Players.OwningNode._children.DelphiList\u00601._items[1]",
@@ -13888,18 +13922,6 @@
                         "DelphiList\u00601._count": 0,
                         "DelphiList\u00601._items": "$ref:$.StrategicMap.AIGroupManager.OwningNode._children.DelphiList\u00601._items"
                       }
-                    },
-                    "Player.AIValidAttackPlayers": {
-                      "$type": "Aow.Engine.Collections.BitList",
-                      "BitList.List": {
-                        "$type": "System.Memory\u00601[[System.Byte, System.Private.CoreLib, Version=11.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
-                        "Memory\u00601._index": 0,
-                        "Memory\u00601._length": 0,
-                        "Memory\u00601._object": null
-                      },
-                      "BitList._capacity": 0,
-                      "BitList._count": 0,
-                      "BitList._default": 0
                     },
                     "Player.ArmyUpkeep": 0,
                     "Player.BaseHeroJoinDay": -1,
@@ -14218,6 +14240,7 @@
                       "MapCoordinate.X": -1,
                       "MapCoordinate.Y": -1
                     },
+                    "Player._aiValidAttackPlayers": [],
                     "Player._armies": {
                       "$type": "Aow.Game.Units.ArmyList",
                       "ArmyList.Player": "$ref:$.StrategicMap.Players.OwningNode._children.DelphiList\u00601._items[2]",
@@ -14309,6 +14332,7 @@
             "StrategicMap.SelectedArmy": {
               "$type": "Aow.Game.Units.SelectedArmy",
               "MoveSelector.CurrentMove": -1,
+              "MoveSelector.IsDisposed": false,
               "MoveSelector.Map": null,
               "MoveSelector.MoveControlSettings": {
                 "$type": "Aow.Game.World.Movement.MoveControlSettings",
@@ -14331,6 +14355,7 @@
                   0,
                   0
                 ],
+                "MoveControlSettings.IsDisposed": false,
                 "MoveControlSettings.Mode": 0,
                 "MoveControlSettings.MovePointTable": [
                   [
@@ -14636,6 +14661,7 @@
                 ],
                 "MoveControlSettings.Path": {
                   "$type": "Aow.Game.World.Movement.MovePath",
+                  "DefaultItemList\u00601.Capacity": 0,
                   "DefaultItemList\u00601.Default": {
                     "$type": "Aow.Game.World.Movement.PathStep",
                     "PathStep.Location": {
@@ -14646,7 +14672,6 @@
                     },
                     "PathStep.MoveCost": 0
                   },
-                  "DefaultItemList\u00601._capacity": 0,
                   "DefaultItemList\u00601._count": 0,
                   "DefaultItemList\u00601._list": []
                 },
@@ -14692,7 +14717,6 @@
                 "MoveControlSettings._levelCount": 0,
                 "MoveControlSettings._levelData": [],
                 "MoveControlSettings._movePointsClear": false,
-                "MoveControlSettings._refCount": 1,
                 "MoveControlSettings._rowOffsets": [],
                 "MoveControlSettings._width": 0
               },
@@ -14845,6 +14869,7 @@
                 "TokenExecutor.ExecuteCount": 0,
                 "TokenExecutor.Executing": false,
                 "TokenExecutor.HoldTokenControl": false,
+                "TokenExecutor.IsDisposed": false,
                 "TokenExecutor.PrefetchTokenControl": null,
                 "TokenExecutor.Round": 0,
                 "TokenExecutor.State": 0,
@@ -15043,6 +15068,7 @@
             "GameMap.FogEnabled": true,
             "GameMap.Frame": 0,
             "GameMap.HexSpriteChanged": null,
+            "GameMap.HssFileName": "",
             "GameMap.MapChanged": null,
             "GameMap.MapChangedLockCount": 0,
             "GameMap.MapContainer": null,
@@ -15060,6 +15086,7 @@
               },
               "HexSpriteMapMouse.Button": 0,
               "HexSpriteMapMouse.ButtonReleased": null,
+              "HexSpriteMapMouse.Capture": null,
               "HexSpriteMapMouse.CaptureChanged": null,
               "HexSpriteMapMouse.CursorMode": 0,
               "HexSpriteMapMouse.CursorVisible": false,
@@ -15077,7 +15104,6 @@
               "HexSpriteMapMouse.Shift": 0,
               "HexSpriteMapMouse.X": -2147483648,
               "HexSpriteMapMouse.Y": -2147483648,
-              "HexSpriteMapMouse._capture": null,
               "HexSpriteMapMouse._cursor": 0,
               "HexSpriteMapMouse._status": 0
             },
@@ -15166,7 +15192,6 @@
               "FixedVisibleHexSprite._status": 0
             },
             "GameMap._hexSelectorVisible": false,
-            "GameMap._hssFileName": "",
             "GameMap._messageFrame": 0,
             "GameMap._messageText": "",
             "GameMap._progress": null,
@@ -15561,25 +15586,25 @@
               },
               "MoveControl.GapEnds": {
                 "$type": "Aow.Game.World.Map.MapCoordinateList",
+                "DefaultItemList\u00601.Capacity": 0,
                 "DefaultItemList\u00601.Default": {
                   "$type": "Aow.Game.World.Map.MapCoordinate",
                   "MapCoordinate.MapLevel": -1,
                   "MapCoordinate.X": -1,
                   "MapCoordinate.Y": -1
                 },
-                "DefaultItemList\u00601._capacity": 0,
                 "DefaultItemList\u00601._count": 0,
                 "DefaultItemList\u00601._list": []
               },
               "MoveControl.GapStarts": {
                 "$type": "Aow.Game.World.Map.MapCoordinateList",
+                "DefaultItemList\u00601.Capacity": 0,
                 "DefaultItemList\u00601.Default": {
                   "$type": "Aow.Game.World.Map.MapCoordinate",
                   "MapCoordinate.MapLevel": -1,
                   "MapCoordinate.X": -1,
                   "MapCoordinate.Y": -1
                 },
-                "DefaultItemList\u00601._capacity": 0,
                 "DefaultItemList\u00601._count": 0,
                 "DefaultItemList\u00601._list": "$ref:$.StrategicMap.MoveControl.MoveControl.GapEnds.DefaultItemList\u00601._list"
               },
@@ -15889,13 +15914,13 @@
               "MoveControl.TransporterArmy": null,
               "MoveControl._directRoute": {
                 "$type": "Aow.Game.World.Map.MapCoordinateList",
+                "DefaultItemList\u00601.Capacity": 0,
                 "DefaultItemList\u00601.Default": {
                   "$type": "Aow.Game.World.Map.MapCoordinate",
                   "MapCoordinate.MapLevel": -1,
                   "MapCoordinate.X": -1,
                   "MapCoordinate.Y": -1
                 },
-                "DefaultItemList\u00601._capacity": 0,
                 "DefaultItemList\u00601._count": 0,
                 "DefaultItemList\u00601._list": "$ref:$.StrategicMap.MoveControl.MoveControl.GapEnds.DefaultItemList\u00601._list"
               },
@@ -16110,18 +16135,6 @@
                         "DelphiList\u00601._count": 0,
                         "DelphiList\u00601._items": "$ref:$.StrategicMap.AIGroupManager.OwningNode._children.DelphiList\u00601._items"
                       }
-                    },
-                    "Player.AIValidAttackPlayers": {
-                      "$type": "Aow.Engine.Collections.BitList",
-                      "BitList.List": {
-                        "$type": "System.Memory\u00601[[System.Byte, System.Private.CoreLib, Version=11.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
-                        "Memory\u00601._index": 0,
-                        "Memory\u00601._length": 0,
-                        "Memory\u00601._object": null
-                      },
-                      "BitList._capacity": 0,
-                      "BitList._count": 0,
-                      "BitList._default": 0
                     },
                     "Player.ArmyUpkeep": 0,
                     "Player.BaseHeroJoinDay": -1,
@@ -16447,6 +16460,7 @@
                       "MapCoordinate.X": -1,
                       "MapCoordinate.Y": -1
                     },
+                    "Player._aiValidAttackPlayers": [],
                     "Player._armies": {
                       "$type": "Aow.Game.Units.ArmyList",
                       "ArmyList.Player": "$ref:$.StrategicMap.Players.OwningNode._children.DelphiList\u00601._items[0]",
@@ -16615,18 +16629,6 @@
                         "DelphiList\u00601._count": 0,
                         "DelphiList\u00601._items": "$ref:$.StrategicMap.AIGroupManager.OwningNode._children.DelphiList\u00601._items"
                       }
-                    },
-                    "Player.AIValidAttackPlayers": {
-                      "$type": "Aow.Engine.Collections.BitList",
-                      "BitList.List": {
-                        "$type": "System.Memory\u00601[[System.Byte, System.Private.CoreLib, Version=11.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
-                        "Memory\u00601._index": 0,
-                        "Memory\u00601._length": 0,
-                        "Memory\u00601._object": null
-                      },
-                      "BitList._capacity": 0,
-                      "BitList._count": 0,
-                      "BitList._default": 0
                     },
                     "Player.ArmyUpkeep": 0,
                     "Player.BaseHeroJoinDay": -1,
@@ -16945,6 +16947,7 @@
                       "MapCoordinate.X": -1,
                       "MapCoordinate.Y": -1
                     },
+                    "Player._aiValidAttackPlayers": [],
                     "Player._armies": {
                       "$type": "Aow.Game.Units.ArmyList",
                       "ArmyList.Player": "$ref:$.StrategicMap.Players.OwningNode._children.DelphiList\u00601._items[1]",
@@ -17113,18 +17116,6 @@
                         "DelphiList\u00601._count": 0,
                         "DelphiList\u00601._items": "$ref:$.StrategicMap.AIGroupManager.OwningNode._children.DelphiList\u00601._items"
                       }
-                    },
-                    "Player.AIValidAttackPlayers": {
-                      "$type": "Aow.Engine.Collections.BitList",
-                      "BitList.List": {
-                        "$type": "System.Memory\u00601[[System.Byte, System.Private.CoreLib, Version=11.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
-                        "Memory\u00601._index": 0,
-                        "Memory\u00601._length": 0,
-                        "Memory\u00601._object": null
-                      },
-                      "BitList._capacity": 0,
-                      "BitList._count": 0,
-                      "BitList._default": 0
                     },
                     "Player.ArmyUpkeep": 0,
                     "Player.BaseHeroJoinDay": -1,
@@ -17443,6 +17434,7 @@
                       "MapCoordinate.X": -1,
                       "MapCoordinate.Y": -1
                     },
+                    "Player._aiValidAttackPlayers": [],
                     "Player._armies": {
                       "$type": "Aow.Game.Units.ArmyList",
                       "ArmyList.Player": "$ref:$.StrategicMap.Players.OwningNode._children.DelphiList\u00601._items[2]",
@@ -17534,6 +17526,7 @@
             "StrategicMap.SelectedArmy": {
               "$type": "Aow.Game.Units.SelectedArmy",
               "MoveSelector.CurrentMove": -1,
+              "MoveSelector.IsDisposed": false,
               "MoveSelector.Map": null,
               "MoveSelector.MoveControlSettings": {
                 "$type": "Aow.Game.World.Movement.MoveControlSettings",
@@ -17556,6 +17549,7 @@
                   0,
                   0
                 ],
+                "MoveControlSettings.IsDisposed": false,
                 "MoveControlSettings.Mode": 0,
                 "MoveControlSettings.MovePointTable": [
                   [
@@ -17861,6 +17855,7 @@
                 ],
                 "MoveControlSettings.Path": {
                   "$type": "Aow.Game.World.Movement.MovePath",
+                  "DefaultItemList\u00601.Capacity": 0,
                   "DefaultItemList\u00601.Default": {
                     "$type": "Aow.Game.World.Movement.PathStep",
                     "PathStep.Location": {
@@ -17871,7 +17866,6 @@
                     },
                     "PathStep.MoveCost": 0
                   },
-                  "DefaultItemList\u00601._capacity": 0,
                   "DefaultItemList\u00601._count": 0,
                   "DefaultItemList\u00601._list": []
                 },
@@ -17917,7 +17911,6 @@
                 "MoveControlSettings._levelCount": 0,
                 "MoveControlSettings._levelData": [],
                 "MoveControlSettings._movePointsClear": false,
-                "MoveControlSettings._refCount": 1,
                 "MoveControlSettings._rowOffsets": [],
                 "MoveControlSettings._width": 0
               },
@@ -18070,6 +18063,7 @@
                 "TokenExecutor.ExecuteCount": 0,
                 "TokenExecutor.Executing": false,
                 "TokenExecutor.HoldTokenControl": false,
+                "TokenExecutor.IsDisposed": false,
                 "TokenExecutor.PrefetchTokenControl": null,
                 "TokenExecutor.Round": 0,
                 "TokenExecutor.State": 0,
@@ -18233,6 +18227,7 @@
               "GameMap.FogEnabled": false,
               "GameMap.Frame": 0,
               "GameMap.HexSpriteChanged": null,
+              "GameMap.HssFileName": "",
               "GameMap.MapChanged": null,
               "GameMap.MapChangedLockCount": 0,
               "GameMap.MapContainer": null,
@@ -18264,7 +18259,6 @@
               "GameMap._changeView": null,
               "GameMap._frontHexSelector": null,
               "GameMap._hexSelectorVisible": false,
-              "GameMap._hssFileName": "",
               "GameMap._messageFrame": 0,
               "GameMap._messageText": "",
               "GameMap._progress": null,
@@ -18596,6 +18590,7 @@
               0,
               0
             ],
+            "MoveControlSettings.IsDisposed": false,
             "MoveControlSettings.Mode": 0,
             "MoveControlSettings.MovePointTable": [
               [
@@ -18901,6 +18896,7 @@
             ],
             "MoveControlSettings.Path": {
               "$type": "Aow.Game.World.Movement.MovePath",
+              "DefaultItemList\u00601.Capacity": 0,
               "DefaultItemList\u00601.Default": {
                 "$type": "Aow.Game.World.Movement.PathStep",
                 "PathStep.Location": {
@@ -18911,7 +18907,6 @@
                 },
                 "PathStep.MoveCost": 0
               },
-              "DefaultItemList\u00601._capacity": 0,
               "DefaultItemList\u00601._count": 0,
               "DefaultItemList\u00601._list": []
             },
@@ -18957,7 +18952,6 @@
             "MoveControlSettings._levelCount": 0,
             "MoveControlSettings._levelData": [],
             "MoveControlSettings._movePointsClear": false,
-            "MoveControlSettings._refCount": 1,
             "MoveControlSettings._rowOffsets": [],
             "MoveControlSettings._width": 0
           }
@@ -19001,6 +18995,7 @@
               0,
               0
             ],
+            "MoveControlSettings.IsDisposed": false,
             "MoveControlSettings.Mode": 0,
             "MoveControlSettings.MovePointTable": [
               [
@@ -19306,6 +19301,7 @@
             ],
             "MoveControlSettings.Path": {
               "$type": "Aow.Game.World.Movement.MovePath",
+              "DefaultItemList\u00601.Capacity": 0,
               "DefaultItemList\u00601.Default": {
                 "$type": "Aow.Game.World.Movement.PathStep",
                 "PathStep.Location": {
@@ -19316,7 +19312,6 @@
                 },
                 "PathStep.MoveCost": 0
               },
-              "DefaultItemList\u00601._capacity": 0,
               "DefaultItemList\u00601._count": 0,
               "DefaultItemList\u00601._list": []
             },
@@ -19362,7 +19357,6 @@
             "MoveControlSettings._levelCount": 0,
             "MoveControlSettings._levelData": [],
             "MoveControlSettings._movePointsClear": false,
-            "MoveControlSettings._refCount": 1,
             "MoveControlSettings._rowOffsets": [],
             "MoveControlSettings._width": 0
           }
@@ -19393,6 +19387,7 @@
                 0,
                 0
               ],
+              "MoveControlSettings.IsDisposed": false,
               "MoveControlSettings.Mode": 0,
               "MoveControlSettings.MovePointTable": [
                 [
@@ -19715,7 +19710,6 @@
               "MoveControlSettings._levelCount": 0,
               "MoveControlSettings._levelData": [],
               "MoveControlSettings._movePointsClear": false,
-              "MoveControlSettings._refCount": 0,
               "MoveControlSettings._rowOffsets": [],
               "MoveControlSettings._width": 0
             }
@@ -19782,8 +19776,8 @@
             "MapObjectResource._level": 26,
             "MultiHexMapObjectResource.ImageOffsetX": 0,
             "MultiHexMapObjectResource.ImageOffsetY": 0,
-            "MultiHexMapObjectResource._mainPointOffsetX": 16,
-            "MultiHexMapObjectResource._mainPointOffsetY": 32
+            "MultiHexMapObjectResource.MainPointOffsetX": 16,
+            "MultiHexMapObjectResource.MainPointOffsetY": 32
           }
         }
       },
@@ -19834,8 +19828,8 @@
                     "MapObjectResource._level": 0,
                     "MultiHexMapObjectResource.ImageOffsetX": 0,
                     "MultiHexMapObjectResource.ImageOffsetY": 0,
-                    "MultiHexMapObjectResource._mainPointOffsetX": 0,
-                    "MultiHexMapObjectResource._mainPointOffsetY": 0
+                    "MultiHexMapObjectResource.MainPointOffsetX": 0,
+                    "MultiHexMapObjectResource.MainPointOffsetY": 0
                   }
                 }
               ],
@@ -19880,8 +19874,8 @@
             "MapObjectResource._level": 26,
             "MultiHexMapObjectResource.ImageOffsetX": 0,
             "MultiHexMapObjectResource.ImageOffsetY": 0,
-            "MultiHexMapObjectResource._mainPointOffsetX": 16,
-            "MultiHexMapObjectResource._mainPointOffsetY": 32
+            "MultiHexMapObjectResource.MainPointOffsetX": 16,
+            "MultiHexMapObjectResource.MainPointOffsetY": 32
           }
         }
       },
@@ -19906,8 +19900,8 @@
               "MapObjectResource._level": 0,
               "MultiHexMapObjectResource.ImageOffsetX": 0,
               "MultiHexMapObjectResource.ImageOffsetY": 0,
-              "MultiHexMapObjectResource._mainPointOffsetX": 0,
-              "MultiHexMapObjectResource._mainPointOffsetY": 0
+              "MultiHexMapObjectResource.MainPointOffsetX": 0,
+              "MultiHexMapObjectResource.MainPointOffsetY": 0
             }
           }
         ]
@@ -20118,8 +20112,8 @@
             "MapObjectResource._level": 26,
             "MultiHexMapObjectResource.ImageOffsetX": 0,
             "MultiHexMapObjectResource.ImageOffsetY": 0,
-            "MultiHexMapObjectResource._mainPointOffsetX": 16,
-            "MultiHexMapObjectResource._mainPointOffsetY": 32,
+            "MultiHexMapObjectResource.MainPointOffsetX": 16,
+            "MultiHexMapObjectResource.MainPointOffsetY": 32,
             "Resource.FireType": 0
           }
         }
@@ -20171,8 +20165,8 @@
                     "MapObjectResource._level": 0,
                     "MultiHexMapObjectResource.ImageOffsetX": 0,
                     "MultiHexMapObjectResource.ImageOffsetY": 0,
-                    "MultiHexMapObjectResource._mainPointOffsetX": 0,
-                    "MultiHexMapObjectResource._mainPointOffsetY": 0,
+                    "MultiHexMapObjectResource.MainPointOffsetX": 0,
+                    "MultiHexMapObjectResource.MainPointOffsetY": 0,
                     "Resource.FireType": 0
                   }
                 }
@@ -20218,8 +20212,8 @@
             "MapObjectResource._level": 26,
             "MultiHexMapObjectResource.ImageOffsetX": 0,
             "MultiHexMapObjectResource.ImageOffsetY": 0,
-            "MultiHexMapObjectResource._mainPointOffsetX": 16,
-            "MultiHexMapObjectResource._mainPointOffsetY": 32,
+            "MultiHexMapObjectResource.MainPointOffsetX": 16,
+            "MultiHexMapObjectResource.MainPointOffsetY": 32,
             "Resource.FireType": 0
           }
         }
@@ -20245,8 +20239,8 @@
               "MapObjectResource._level": 0,
               "MultiHexMapObjectResource.ImageOffsetX": 0,
               "MultiHexMapObjectResource.ImageOffsetY": 0,
-              "MultiHexMapObjectResource._mainPointOffsetX": 0,
-              "MultiHexMapObjectResource._mainPointOffsetY": 0,
+              "MultiHexMapObjectResource.MainPointOffsetX": 0,
+              "MultiHexMapObjectResource.MainPointOffsetY": 0,
               "Resource.FireType": 0
             }
           }

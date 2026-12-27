@@ -348,9 +348,6 @@ public class Unit(CustomNode? owner) : Troop(owner)
             return;
         }
 
-        _ = AddRef();
-        _ = AddRef();
-        _ = AddRef();
         Dispose();
     }
 

@@ -13,7 +13,7 @@ public sealed class SfxLibrary(CustomNode? owner) : OwningNode(owner), IChildLis
     public SfxSequence this[int index] => GetChild<SfxSequence>(index);
 
     // An ability or a spell stores its name. A unit sound reads the name through NameSource. Empty names the type.
-    internal string ListName { get; set; } = "";
+    internal string ListName { get; init; } = "";
 
     internal Func<string>? NameSource { get; init; }
 

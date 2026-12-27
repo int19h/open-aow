@@ -3,7 +3,6 @@
     "State": {
       "$jsonText": {
         "$type": "Aow.Game.Combat.Actions.AnimateDeadCombatAction",
-        "CombatAction.RefCount": 1,
         "CombatAction._recordedGate": 0,
         "EngineObject.ConstructionHolder": null,
         "EngineObject._owner": "$owner",
@@ -17,7 +16,6 @@
     "Observation": {
       "$jsonText": {
         "$type": "Aow.Game.Combat.Actions.AnimateDeadCombatAction",
-        "CombatAction.RefCount": 1,
         "CombatAction._recordedGate": 0,
         "EngineObject.ConstructionHolder": null,
         "EngineObject._owner": "$owner",
@@ -33,7 +31,6 @@
     "State": {
       "$jsonText": {
         "$type": "Aow.Game.Combat.Actions.CombatSpellCombatAction",
-        "CombatAction.RefCount": 1,
         "CombatAction._recordedGate": 0,
         "CombatSpellCombatAction.ManaCost": 0,
         "CombatSpellCombatAction.SpellId": 0,
@@ -51,7 +48,6 @@
     "Observation": {
       "$jsonText": {
         "$type": "Aow.Game.Combat.Actions.CombatSpellCombatAction",
-        "CombatAction.RefCount": 1,
         "CombatAction._recordedGate": 0,
         "CombatSpellCombatAction.ManaCost": 0,
         "CombatSpellCombatAction.SpellId": 0,
@@ -71,7 +67,6 @@
     "State": {
       "$jsonText": {
         "$type": "Aow.Game.Combat.Actions.DispelMagicSpellCombatAction",
-        "CombatAction.RefCount": 1,
         "CombatAction._recordedGate": 0,
         "DispelMagicCombatAction.EnchantmentIds": [],
         "DispelMagicCombatAction.EnchantmentIdsDefault": 0,
@@ -87,7 +82,6 @@
     "Observation": {
       "$jsonText": {
         "$type": "Aow.Game.Combat.Actions.DispelMagicSpellCombatAction",
-        "CombatAction.RefCount": 1,
         "CombatAction._recordedGate": 0,
         "DispelMagicCombatAction.EnchantmentIds": [],
         "DispelMagicCombatAction.EnchantmentIdsDefault": 0,
@@ -105,7 +99,6 @@
     "State": {
       "$jsonText": {
         "$type": "Aow.Game.Combat.Actions.EntangleSpellCombatAction",
-        "CombatAction.RefCount": 1,
         "CombatAction._recordedGate": 0,
         "EngineObject.ConstructionHolder": null,
         "EngineObject._owner": "$owner",
@@ -119,7 +112,6 @@
     "Observation": {
       "$jsonText": {
         "$type": "Aow.Game.Combat.Actions.EntangleSpellCombatAction",
-        "CombatAction.RefCount": 1,
         "CombatAction._recordedGate": 0,
         "EngineObject.ConstructionHolder": null,
         "EngineObject._owner": "$owner",
@@ -135,7 +127,6 @@
     "State": {
       "$jsonText": {
         "$type": "Aow.Game.Combat.Actions.FastBattleHighPrayerCombatAction",
-        "CombatAction.RefCount": 1,
         "CombatAction._recordedGate": 0,
         "EngineObject.ConstructionHolder": null,
         "EngineObject._owner": "$owner",
@@ -150,7 +141,6 @@
     "Observation": {
       "$jsonText": {
         "$type": "Aow.Game.Combat.Actions.FastBattleHighPrayerCombatAction",
-        "CombatAction.RefCount": 1,
         "CombatAction._recordedGate": 0,
         "EngineObject.ConstructionHolder": null,
         "EngineObject._owner": "$owner",
@@ -167,7 +157,6 @@
     "State": {
       "$jsonText": {
         "$type": "Aow.Game.Combat.Actions.FastBattleTerrorCombatAction",
-        "CombatAction.RefCount": 1,
         "CombatAction._recordedGate": 0,
         "EngineObject.ConstructionHolder": null,
         "EngineObject._owner": "$owner",
@@ -182,7 +171,6 @@
     "Observation": {
       "$jsonText": {
         "$type": "Aow.Game.Combat.Actions.FastBattleTerrorCombatAction",
-        "CombatAction.RefCount": 1,
         "CombatAction._recordedGate": 0,
         "EngineObject.ConstructionHolder": null,
         "EngineObject._owner": "$owner",
@@ -199,7 +187,6 @@
     "State": {
       "$jsonText": {
         "$type": "Aow.Game.Combat.Actions.MindDecayCombatAction",
-        "CombatAction.RefCount": 1,
         "CombatAction._recordedGate": 0,
         "EngineObject.ConstructionHolder": null,
         "EngineObject._owner": "$owner",
@@ -213,7 +200,6 @@
     "Observation": {
       "$jsonText": {
         "$type": "Aow.Game.Combat.Actions.MindDecayCombatAction",
-        "CombatAction.RefCount": 1,
         "CombatAction._recordedGate": 0,
         "EngineObject.ConstructionHolder": null,
         "EngineObject._owner": "$owner",
@@ -229,7 +215,6 @@
     "State": {
       "$jsonText": {
         "$type": "Aow.Game.Combat.Actions.MultiTargetCombatSpellCombatAction",
-        "CombatAction.RefCount": 1,
         "CombatAction._recordedGate": 0,
         "EngineObject.ConstructionHolder": null,
         "EngineObject._owner": "$owner",
@@ -244,7 +229,6 @@
     "Observation": {
       "$jsonText": {
         "$type": "Aow.Game.Combat.Actions.MultiTargetCombatSpellCombatAction",
-        "CombatAction.RefCount": 1,
         "CombatAction._recordedGate": 0,
         "EngineObject.ConstructionHolder": null,
         "EngineObject._owner": "$owner",
@@ -261,7 +245,6 @@
     "State": {
       "$jsonText": {
         "$type": "Aow.Game.Combat.Actions.RecallSpiritCombatAction",
-        "CombatAction.RefCount": 1,
         "CombatAction._recordedGate": 0,
         "EngineObject.ConstructionHolder": null,
         "EngineObject._owner": "$owner",
@@ -275,7 +258,6 @@
     "Observation": {
       "$jsonText": {
         "$type": "Aow.Game.Combat.Actions.RecallSpiritCombatAction",
-        "CombatAction.RefCount": 1,
         "CombatAction._recordedGate": 0,
         "EngineObject.ConstructionHolder": null,
         "EngineObject._owner": "$owner",
@@ -291,7 +273,6 @@
     "State": {
       "$jsonText": {
         "$type": "Aow.Game.Combat.Actions.SlowCombatAction",
-        "CombatAction.RefCount": 1,
         "CombatAction._recordedGate": 0,
         "EngineObject.ConstructionHolder": null,
         "EngineObject._owner": "$owner",
@@ -305,7 +286,6 @@
     "Observation": {
       "$jsonText": {
         "$type": "Aow.Game.Combat.Actions.SlowCombatAction",
-        "CombatAction.RefCount": 1,
         "CombatAction._recordedGate": 0,
         "EngineObject.ConstructionHolder": null,
         "EngineObject._owner": "$owner",
@@ -321,7 +301,6 @@
     "State": {
       "$jsonText": {
         "$type": "Aow.Game.Combat.Actions.TacticalBattleHighPrayerCombatAction",
-        "CombatAction.RefCount": 1,
         "CombatAction._recordedGate": 0,
         "EngineObject.ConstructionHolder": null,
         "EngineObject._owner": "$owner",
@@ -335,7 +314,6 @@
     "Observation": {
       "$jsonText": {
         "$type": "Aow.Game.Combat.Actions.TacticalBattleHighPrayerCombatAction",
-        "CombatAction.RefCount": 1,
         "CombatAction._recordedGate": 0,
         "EngineObject.ConstructionHolder": null,
         "EngineObject._owner": "$owner",
@@ -351,7 +329,6 @@
     "State": {
       "$jsonText": {
         "$type": "Aow.Game.Combat.Actions.TacticalBattleTerrorCombatAction",
-        "CombatAction.RefCount": 1,
         "CombatAction._recordedGate": 0,
         "EngineObject.ConstructionHolder": null,
         "EngineObject._owner": "$owner",
@@ -364,7 +341,6 @@
     "Observation": {
       "$jsonText": {
         "$type": "Aow.Game.Combat.Actions.TacticalBattleTerrorCombatAction",
-        "CombatAction.RefCount": 1,
         "CombatAction._recordedGate": 0,
         "EngineObject.ConstructionHolder": null,
         "EngineObject._owner": "$owner",
@@ -379,7 +355,6 @@
     "State": {
       "$jsonText": {
         "$type": "Aow.Game.Combat.Actions.TurnUndeadSpellCombatAction",
-        "CombatAction.RefCount": 1,
         "CombatAction._recordedGate": 0,
         "CombatSpellCombatAction.ManaCost": 0,
         "CombatSpellCombatAction.SpellId": 0,
@@ -397,7 +372,6 @@
     "Observation": {
       "$jsonText": {
         "$type": "Aow.Game.Combat.Actions.TurnUndeadSpellCombatAction",
-        "CombatAction.RefCount": 1,
         "CombatAction._recordedGate": 0,
         "CombatSpellCombatAction.ManaCost": 0,
         "CombatSpellCombatAction.SpellId": 0,
@@ -4208,8 +4182,7 @@
         "EngineObject.ConstructionHolder": null,
         "EngineObject._owner": "$owner",
         "SpellCaster.CasterSourceId": 0,
-        "SpellCaster.CasterSpellId": 0,
-        "SpellCaster._casterRefCount": 1
+        "SpellCaster.CasterSpellId": 0
       }
     },
     "Observation": {
@@ -4220,8 +4193,7 @@
         "EngineObject.ConstructionHolder": null,
         "EngineObject._owner": "$owner",
         "SpellCaster.CasterSourceId": 0,
-        "SpellCaster.CasterSpellId": 0,
-        "SpellCaster._casterRefCount": 1
+        "SpellCaster.CasterSpellId": 0
       }
     }
   },
@@ -4742,8 +4714,7 @@
         "EngineObject.ConstructionHolder": null,
         "EngineObject._owner": "$owner",
         "SpellCaster.CasterSourceId": 0,
-        "SpellCaster.CasterSpellId": 0,
-        "SpellCaster._casterRefCount": 1
+        "SpellCaster.CasterSpellId": 0
       }
     },
     "Observation": {
@@ -4754,8 +4725,7 @@
         "EngineObject.ConstructionHolder": null,
         "EngineObject._owner": "$owner",
         "SpellCaster.CasterSourceId": 0,
-        "SpellCaster.CasterSpellId": 0,
-        "SpellCaster._casterRefCount": 1
+        "SpellCaster.CasterSpellId": 0
       }
     }
   },

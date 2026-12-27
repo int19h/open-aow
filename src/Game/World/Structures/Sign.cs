@@ -3,7 +3,6 @@ using Aow.Engine;
 using Aow.Engine.Collections;
 using Aow.Engine.Nodes;
 using Aow.Formats.Tree;
-using Aow.Game.Combat;
 using Aow.Game.Commands;
 using Aow.Game.Draw;
 using Aow.Game.Draw.Images;
@@ -22,7 +21,9 @@ public partial class Sign(CustomNode? owner) : Structure(owner)
     public new const int ClassId = 131_330;
 
     public DelphiStringList Text { get; } = [];
-    public BitList TextSeen { get; } = [];
+
+    // The players who have read the sign, by player index. A player past the end has not.
+    private readonly List<bool> _textSeen = [];
 
     // Sign.pas:105
     public override void PersistFields(IPersister persister)
@@ -32,7 +33,7 @@ public partial class Sign(CustomNode? owner) : Structure(owner)
         StrategicMap? strategicMap = FindEngine()?.StrategicMapOrNull;
         if (strategicMap is not null && strategicMap.ConnectionType != PlayerConnectionType.Network)
         {
-            _ = persister.BitList(name: "TextSeen", list: TextSeen);
+            _ = persister.BitList(name: "TextSeen", list: _textSeen);
         }
         else
         {
@@ -51,12 +52,19 @@ public partial class Sign(CustomNode? owner) : Structure(owner)
         StrategicMap strategicMap = GetEngine().StrategicMap;
         if (!strategicMap.Status.Contains(HexSpriteMapStatuses.Editting))
         {
-            TextSeen[PlayerIdExtensions.ToOriginal(strategicMap.SeatedPlayer)] = true;
+            SetTextSeen(strategicMap.SeatedPlayer, seen: true);
         }
     }
 
-    // Sign.pas:113
-    public bool GetTextSeen(PlayerId? player) => TextSeen[PlayerIdExtensions.ToOriginal(player)];
+    // Sign.pas:113. A negative index reads false, the list's default.
+    public bool HasSeenText(PlayerId? player)
+        => _textSeen.ItemOrDefault(PlayerIdExtensions.ToOriginal(player), defaultValue: false);
+
+    // Sign.pas:119 writes the seated player. The token event clears the list and then writes the current player.
+    public void SetTextSeen(PlayerId? player, bool seen)
+        => _textSeen.SetGrowing(PlayerIdExtensions.ToOriginal(player), value: seen, fill: false);
+
+    public void ClearTextSeen() => _textSeen.Clear();
 
     // Sign.pas:116
     public void SetText(DelphiStringCollection text)
@@ -77,18 +85,10 @@ public partial class Sign(CustomNode? owner) : Structure(owner)
     {
         if (!GetEngine().StrategicMap.Players.GetPlayers(player).GetBusy() && CanChangeText())
         {
-            // The initialization below sets it.
-            TokenControl? tokenControl = null;
-            UpdateSignTokenEvent tokenEvent = RefCountedInitialization.Run(
-                () => new UpdateSignTokenEvent(null),
-                initialize: built =>
-                {
-                    built.Holder = CreationHolder();
-                    built.Location = new MapCoordinate(HexX, HexY, HexLevel);
-                    built.Text.Assign(text);
-                    tokenControl = GetEngine().StrategicMap.TokenManager.GetTokenControl(player);
-                });
-            RefCountedInitialization.HandOffAndRelease(tokenEvent, handOff: () => tokenControl!.AddEvent(tokenEvent));
+            UpdateSignTokenEvent tokenEvent = new(null) { Holder = CreationHolder(), Location = new MapCoordinate(HexX, HexY, HexLevel) };
+            tokenEvent.Text.Assign(text);
+            TokenControl tokenControl = GetEngine().StrategicMap.TokenManager.GetTokenControl(player);
+            tokenControl.AddEvent(tokenEvent);
             return true;
         }
         else
@@ -120,7 +120,7 @@ public partial class Sign(CustomNode? owner) : Structure(owner)
                 int offset = structure.Owner.HexX + (structure.Owner.HexY * 16);
                 // Show takes every structure. This resource draws a sign, and another kind fails here.
                 StrategicMap strategicMap = GetEngine().StrategicMap;
-                bool isAnimated = PlayerIdExtensions.ToOriginal(strategicMap.SeatedPlayer) < 0 || !((Sign)structure).GetTextSeen(strategicMap.SeatedPlayer);
+                bool isAnimated = PlayerIdExtensions.ToOriginal(strategicMap.SeatedPlayer) < 0 || !((Sign)structure).HasSeenText(strategicMap.SeatedPlayer);
                 ImageSequence? sequence = index < ImageSequenceList.Count ? ImageSequenceList.List[index] : null;
 
                 while (sequence is not null)

@@ -818,14 +818,23 @@ public sealed class MapControl : Component
     }
 
     // MapCtrl.pas:648
+    // The window that the handler opens disposes the activation. Without a handler, or when it throws, no
+    // window took it, so it ends here.
     public void StrategicMap_AbilityActivated(object? sender, AbilityActivationEventArgs e)
     {
         try
         {
-            AbilityActivated?.Invoke(e.Activation);
+            if (AbilityActivated is null)
+            {
+                e.Activation.Dispose();
+                return;
+            }
+
+            AbilityActivated(e.Activation);
         }
         catch (Exception error)
         {
+            TeardownSequence.RunRelease(name: "ability activation", release: e.Activation.Dispose);
             ShowMessageLogged("Exception occurred during OnActivateAbility event (TAoWMapControl)", error: error);
         }
     }

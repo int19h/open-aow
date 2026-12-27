@@ -46,7 +46,6 @@ public sealed partial class SmtpDialog(UIContext ui) : UIModule(ui)
         Event = null;
         // The dialog stores the callback and its event together.
         done?.Invoke(eventValue!);
-        _ = eventValue?.Release();
     }
 
     // AoWSMTPDlg.pas:134
@@ -154,8 +153,6 @@ public sealed partial class SmtpDialog(UIContext ui) : UIModule(ui)
         EventWindows.CloseForNextLog(dialog.Window, holdsLog: () => dialog.EventOrNull is not null, finish: dialog.FinishDialog);
         dialog.ResetProgress();
         dialog._done = done;
-        // The dialog takes its reference before it stores the event. The original stored first.
-        _ = eventValue.AddRef();
         dialog.Event = eventValue;
 
         string format = AbilityRules.Format(dialog.UI.Engine.TranslateResourceString(GameText.RecipientFormat), arguments: [eventValue.ToAddress]);

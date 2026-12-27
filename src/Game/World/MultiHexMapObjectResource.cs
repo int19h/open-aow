@@ -16,35 +16,32 @@ public class MultiHexMapObjectResource : MapObjectResource
         SetMainPointOffsetY(32);
     }
 
-    private int _mainPointOffsetX;
-    private int _mainPointOffsetY;
-
-    // MAPOBJ.PAS:1256
+    // MAPOBJ.PAS:1256. A load stores the offsets and does not recompute the show priority.
     public override void PersistFields(IPersister persister)
     {
         base.PersistFields(persister);
         ImageOffsetX = persister.Int32("ImageOffsetX", value: ImageOffsetX);
         ImageOffsetY = persister.Int32("ImageOffsetY", value: ImageOffsetY);
-        _mainPointOffsetX = persister.Int32("MainPointOffsetX", value: _mainPointOffsetX);
-        _mainPointOffsetY = persister.Int32("MainPointOffsetY", value: _mainPointOffsetY);
+        MainPointOffsetX = persister.Int32("MainPointOffsetX", value: MainPointOffsetX);
+        MainPointOffsetY = persister.Int32("MainPointOffsetY", value: MainPointOffsetY);
     }
 
     // MAPOBJ.PAS:1244
     public virtual void SetMainPointOffsetX(int offsetX)
     {
-        _mainPointOffsetX = offsetX;
-        CalculateShowPriorityOffset(_mainPointOffsetX, _mainPointOffsetY, Level);
+        MainPointOffsetX = offsetX;
+        CalculateShowPriorityOffset(MainPointOffsetX, MainPointOffsetY, Level);
     }
 
     // MAPOBJ.PAS:1250
     public virtual void SetMainPointOffsetY(int offsetY)
     {
-        _mainPointOffsetY = offsetY;
-        CalculateShowPriorityOffset(_mainPointOffsetX, _mainPointOffsetY, Level);
+        MainPointOffsetY = offsetY;
+        CalculateShowPriorityOffset(MainPointOffsetX, MainPointOffsetY, Level);
     }
 
     public int ImageOffsetX { get; private set; }
     public int ImageOffsetY { get; private set; }
-    public int MainPointOffsetX { get => _mainPointOffsetX; set => SetMainPointOffsetX(value); }
-    public int MainPointOffsetY { get => _mainPointOffsetY; set => SetMainPointOffsetY(value); }
+    public int MainPointOffsetX { get; private set; }
+    public int MainPointOffsetY { get; private set; }
 }

@@ -1,6 +1,5 @@
 // Translated from UnitSpells.pas.
 using Aow.Engine.Nodes;
-using Aow.Game.Combat;
 using Aow.Game.Commands;
 using Aow.Game.Magic.Abilities;
 using Aow.Game.Net;
@@ -28,21 +27,14 @@ public class CosmagicSurgerySpellCaster(CustomNode? owner) : SpellCaster(owner)
         Troop? target = strategicMap.UnitControl.FindUnit(TargetUnitId);
         if (source is not null && target is not null && CanCast().IsAllowed && !strategicMap.Players.GetPlayers(source.Player).GetBusy())
         {
-            // The initialize step below sets it.
-            TokenControl eventValueControl = null!;
-            UnitSpellTokenEvent eventValue = RefCountedInitialization.Run(
-                () => new UnitSpellTokenEvent(null),
-                initialize: built =>
-                {
-                    built.Holder = CreationHolder();
-                    Spell? spell = GetEngine().GamePack.SpellControl[SpellId.CosmagicSurgery];
-                    built.Initialize(CasterSpellId, source, targets: null, mana: spell.GetCastingManaWithOriginalSlip());
-                    built.TargetUnitIds.Add(TargetUnitId);
-                    built.SpellData[0] = FaceIndex;
-                    built.TargetPlayer = PlayerId.FromOriginal((byte)PlayerIdExtensions.ToOriginal(target.Player));
-                    eventValueControl = strategicMap.TokenManager.GetTokenControl(source.Player);
-                });
-            RefCountedInitialization.HandOffAndRelease(eventValue, handOff: () => eventValueControl.AddEvent(eventValue));
+            UnitSpellTokenEvent eventValue = new(null) { Holder = CreationHolder() };
+            Spell? spell = GetEngine().GamePack.SpellControl[SpellId.CosmagicSurgery];
+            eventValue.Initialize(CasterSpellId, source, targets: null, mana: spell.GetCastingManaWithOriginalSlip());
+            eventValue.TargetUnitIds.Add(TargetUnitId);
+            eventValue.SpellData[0] = FaceIndex;
+            eventValue.TargetPlayer = PlayerId.FromOriginal((byte)PlayerIdExtensions.ToOriginal(target.Player));
+            TokenControl eventValueControl = strategicMap.TokenManager.GetTokenControl(source.Player);
+            eventValueControl.AddEvent(eventValue);
             return true;
         }
         else

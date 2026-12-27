@@ -1,6 +1,5 @@
 using System.Reflection;
 using Aow.Engine;
-using Aow.Engine.Collections;
 using Aow.Engine.Nodes;
 using Aow.Game.AI.Groups;
 using Aow.Game.Audio;
@@ -339,8 +338,7 @@ public sealed class HeadlessSeatTests
         using SeatMap seats = new();
         Player human = seats.Player(1);
         human.DiplomaticRelations.SetDiplomaticRelation(PlayerId.Player2, value: DiplomaticRelation.Peace);
-        BitList attacks = human.AIValidAttackPlayersOrNull ?? throw new InvalidOperationException("The attack table is missing.");
-        attacks[PlayerIdExtensions.ToOriginal(PlayerId.Player2)] = true;
+        human.SetValidAttackPlayer(PlayerId.Player2, attacks: true);
 
         Assert.False(human.ValidAttackRelation(PlayerId.Player2, independentRelation: 0));
         Assert.Equal(PlayerType.Human, human.PlayerType);
@@ -440,7 +438,6 @@ public sealed class HeadlessSeatTests
             }
 
             recording.Dispose();
-            _ = token.Release();
             sprite.Dispose();
         }
     }
@@ -569,16 +566,9 @@ public sealed class HeadlessSeatTests
 
     private static bool AiPath(ArmyHexSprite sprite)
     {
-        MoveControlSettings settings = new(null) { Holder = EngineFixture.Engine };
-        try
-        {
-            settings.SetupArmy(sprite, selection: 0);
-            return settings.Mode.Contains(MoveModes.AI);
-        }
-        finally
-        {
-            _ = settings.Release();
-        }
+        using MoveControlSettings settings = new(null) { Holder = EngineFixture.Engine };
+        settings.SetupArmy(sprite, selection: 0);
+        return settings.Mode.Contains(MoveModes.AI);
     }
 
     private static TokenEvent LastToken(SeatMap seats, PlayerId? player)

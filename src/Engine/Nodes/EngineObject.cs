@@ -212,12 +212,6 @@ public class EngineObject : IDisposable, IPersistable, IOwned, IAddressed
         PersistFields(persister);
     }
 
-    // Engine.pas:2447
-    public virtual int AddRef() => throw new NotSupportedException("Reference counting not supported");
-
-    // Engine.pas:2452
-    public virtual int Release() => throw new NotSupportedException("Reference counting not supported");
-
     // Engine.pas:2457
     public virtual void Clear()
     {

@@ -71,8 +71,6 @@ public sealed partial class PartyJoinDialog(UIContext ui) : UIModule(ui)
         JoinEvent = null;
         // The dialog stores the callback and its event together.
         done?.Invoke(eventValue!);
-
-        _ = (eventValue?.Release());
     }
 
     // AoWPartyJoin.pas:99
@@ -253,7 +251,6 @@ public sealed partial class PartyJoinDialog(UIContext ui) : UIModule(ui)
         ResetPartyJoin(dialog);
         dialog.Window.HasSubject = () => dialog.JoinEventOrNull is null || dialog.IsOfferValid();
         dialog.Window.Visible = true;
-        _ = eventValue.AddRef();
         dialog.JoinEvent = eventValue;
         dialog._done = done;
         string accept = dialog.UI.Engine.TranslateResourceString(GameText.AcceptText);
@@ -273,7 +270,6 @@ public sealed partial class PartyJoinDialog(UIContext ui) : UIModule(ui)
         dialog.Window.Visible = true;
         string prisonerLiberation = dialog.UI.Engine.TranslateResourceString(Dungeon.PrisonerLiberationText);
         dialog.TitleLabel.Text = prisonerLiberation;
-        _ = eventValue.AddRef();
         dialog.JoinEvent = eventValue;
         dialog._done = done;
         string accept = dialog.UI.Engine.TranslateResourceString(GameText.AcceptText);

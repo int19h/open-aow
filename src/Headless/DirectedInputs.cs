@@ -497,8 +497,6 @@ internal sealed class DirectedInputs(StrategicMap map, bool items, SpellId? spel
             {
                 cast = caster.Cast();
             }
-
-            _ = caster.Release();
         }
 
         if (cast)

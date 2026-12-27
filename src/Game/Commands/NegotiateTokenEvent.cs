@@ -2,7 +2,6 @@
 using Aow.Engine;
 using Aow.Engine.Nodes;
 using Aow.Formats.Tree;
-using Aow.Game.Combat;
 using Aow.Game.Draw;
 using Aow.Game.Events;
 using Aow.Game.Net;
@@ -42,16 +41,6 @@ public class NegotiateTokenEvent(CustomNode? owner) : TokenEvent(owner)
     public NegotiateResult Result { get; set; }
     public int EventLogId { get; set; } = -1;
 
-    // Diplomacy.pas:124
-    public override void Dispose()
-    {
-        ReleasePreparedMoves();
-        ArmyId? id = ArmyId;
-        id?.Dispose();
-
-        base.Dispose();
-    }
-
     // Diplomacy.pas:138
     public override void PersistFields(IPersister persister)
     {
@@ -75,32 +64,26 @@ public class NegotiateTokenEvent(CustomNode? owner) : TokenEvent(owner)
     // Diplomacy.pas:247
     public override ExecuteResult Execute(TokenExecutor executor)
     {
-        try
+        bool isValid = Validate();
+        if (isValid)
         {
-            bool isValid = Validate();
-            if (isValid)
-            {
-                isValid = PrepareAnswer();
-            }
-
-            executor.ReportValidated(this, isValid: isValid);
-            if (isValid)
-            {
-                _ = GetEngine().StrategicMap.MapContainer.GetField(Location.X, Location.Y, Location.MapLevel)
-                    .Ask<INegotiationParty, bool>((party, visit) => party.IncomingNegotiateOffer(this, visit: visit));
-            }
-
-            return ExecuteResult.Done;
+            isValid = PrepareAnswer();
         }
-        finally
+
+        executor.ReportValidated(this, isValid: isValid);
+        if (isValid)
         {
-            ReleasePreparedMoves();
+            _ = GetEngine().StrategicMap.MapContainer.GetField(Location.X, Location.Y, Location.MapLevel)
+                .Ask<INegotiationParty, bool>((party, visit) => party.IncomingNegotiateOffer(this, visit: visit));
         }
+
+        return ExecuteResult.Done;
     }
 
     private bool PrepareAnswer()
     {
-        ReleasePreparedMoves();
+        _acceptMove = null;
+        _rejectMove = null;
         if (Result == NegotiateResult.Accept && !CanPay())
         {
             return false;
@@ -157,66 +140,51 @@ public class NegotiateTokenEvent(CustomNode? owner) : TokenEvent(owner)
     // Diplomacy.pas:192
     public virtual void Accept()
     {
-        try
+        if (!CanPay())
         {
-            if (!CanPay())
+            return;
+        }
+
+        if (ArmyHexSprite is not null && Mode.Contains(NegotiateModes.MoveOnAccept) && _acceptMove is null)
+        {
+            _acceptMove = CreateMove(MoveAction.Combine);
+            if (_acceptMove is null)
             {
                 return;
             }
-
-            if (ArmyHexSprite is not null && Mode.Contains(NegotiateModes.MoveOnAccept) && _acceptMove is null)
-            {
-                _acceptMove = CreateMove(MoveAction.Combine);
-                if (_acceptMove is null)
-                {
-                    return;
-                }
-            }
-
-            StrategicMap strategicMap = GetEngine().StrategicMap;
-            Player? player = strategicMap.Players.GetPlayers(Player);
-            strategicMap.Players.GetPlayers(Player).SetGems(player.Gems - Gold);
-            if (EventLogId != -1)
-            {
-                StrategicMap engineStrategicMap = GetEngine().StrategicMap;
-                EventLog? log = engineStrategicMap.Players.GetPlayers(Player).EventLogbook.FindId(EventLogId);
-                if (log is not null)
-                {
-                    engineStrategicMap.Players.GetPlayers(Player).EventLogbook.RemoveEvent(log);
-                }
-            }
-
-            HandOffPreparedMove(ref _acceptMove);
         }
-        finally
+
+        StrategicMap strategicMap = GetEngine().StrategicMap;
+        Player? player = strategicMap.Players.GetPlayers(Player);
+        strategicMap.Players.GetPlayers(Player).SetGems(player.Gems - Gold);
+        if (EventLogId != -1)
         {
-            ReleasePreparedMoves();
+            StrategicMap engineStrategicMap = GetEngine().StrategicMap;
+            EventLog? log = engineStrategicMap.Players.GetPlayers(Player).EventLogbook.FindId(EventLogId);
+            if (log is not null)
+            {
+                engineStrategicMap.Players.GetPlayers(Player).EventLogbook.RemoveEvent(log);
+            }
         }
+
+        HandOffPreparedMove(ref _acceptMove);
     }
 
     // Diplomacy.pas:226
     public virtual void Reject()
     {
-        try
+        if (Offer == NegotiateOffer.ForceOffer && ArmyHexSprite is not null && Mode.Contains(NegotiateModes.AttackOnReject))
         {
-            if (Offer == NegotiateOffer.ForceOffer && ArmyHexSprite is not null && Mode.Contains(NegotiateModes.AttackOnReject))
+            if (_rejectMove is null)
             {
-                ReleaseMove(ref _acceptMove);
+                _rejectMove = CreateMove(MoveAction.Attack);
                 if (_rejectMove is null)
                 {
-                    _rejectMove = CreateMove(MoveAction.Attack);
-                    if (_rejectMove is null)
-                    {
-                        return;
-                    }
+                    return;
                 }
-
-                HandOffPreparedMove(ref _rejectMove);
             }
-        }
-        finally
-        {
-            ReleasePreparedMoves();
+
+            HandOffPreparedMove(ref _rejectMove);
         }
     }
 
@@ -229,29 +197,7 @@ public class NegotiateTokenEvent(CustomNode? owner) : TokenEvent(owner)
         }
 
         prepared = null;
-        RefCountedInitialization.HandOffAndRelease(move, handOff: () => _ = GetEngine().StrategicMap.TokenManager.TokenExecutor.InsertExecuteEvent(move));
-    }
-
-    private void ReleasePreparedMoves()
-    {
-        try
-        {
-            ReleaseMove(ref _acceptMove);
-        }
-        finally
-        {
-            ReleaseMove(ref _rejectMove);
-        }
-    }
-
-    private static void ReleaseMove(ref MoveArmyTokenEvent? prepared)
-    {
-        MoveArmyTokenEvent? move = prepared;
-        prepared = null;
-        if (move is not null)
-        {
-            _ = move.Release();
-        }
+        _ = GetEngine().StrategicMap.TokenManager.TokenExecutor.InsertExecuteEvent(move);
     }
 
     public enum NegotiateOffer : byte

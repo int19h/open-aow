@@ -347,7 +347,6 @@ public sealed class NetworkCombatRequest624Tests
             }
 
             Assert.Equal(ExecuteResult.Done, result);
-            _ = tokenEvent.Release();
         }
 
         internal void Answer(CombatTypeRequestEventLog request, CombatType answer)
@@ -364,7 +363,7 @@ public sealed class NetworkCombatRequest624Tests
         /// </summary>
         internal void CancelTwice(CombatTypeRequestEventLog request)
         {
-            ArmyCombatMoveTokenEvent move = (ArmyCombatMoveTokenEvent)MemberNames.Field(typeof(CombatTypeRequestEventLog), name: "_tokenEvent")!.GetValue(request)!;
+            ArmyCombatMoveTokenEvent move = (ArmyCombatMoveTokenEvent)request.TokenEvent!;
             request.Select(CombatType.None);
             move.RequestCombatTypeCallback(request);
             move.RequestCombatTypeCallback(request);

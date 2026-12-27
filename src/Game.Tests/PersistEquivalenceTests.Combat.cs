@@ -36,8 +36,8 @@ public sealed partial class PersistEquivalenceTests
         EqualBytes(Image(viaReadWrite), actual: Image(viaPersist), label: "CombatWall read");
     }
 
-    // The original ReadWrite of CombatUnit hands a loaded troop to SetUnit, which takes its own
-    // reference, and releases the one the load made. Both loads end with the troop held once.
+    // The original ReadWrite of CombatUnit hands a loaded troop to SetUnit. Both loads end with the
+    // troop held by its battle unit.
     [Fact]
     public void ACombatUnitTakesItsStoredTroopOnBothLoads()
     {
@@ -45,7 +45,6 @@ public sealed partial class PersistEquivalenceTests
         Hero hero = new(null) { Holder = EngineFixture.Engine, HeroName = "Fighter", Player = PlayerId.Player2 };
         CombatUnit source = new(null) { Holder = EngineFixture.Engine, Id = 3, Position = 1, Disabled = true };
         source.SetUnit(hero);
-        _ = hero.Release();
         byte[] image = Image(source);
         Check("CombatUnit", objectValue: source);
         using CombatUnit viaReadWrite = new(null) { Holder = EngineFixture.Engine };
@@ -55,7 +54,7 @@ public sealed partial class PersistEquivalenceTests
         Hero stream = Assert.IsType<Hero>(viaReadWrite.Troop);
         Hero persisted = Assert.IsType<Hero>(viaPersist.Troop);
         Assert.Equal("Fighter", persisted.HeroName);
-        Assert.Equal(References(stream), References(persisted));
+        Assert.Equal((stream.IsHeldByBattle, stream.HasHolderPin), (persisted.IsHeldByBattle, persisted.HasHolderPin));
         EqualBytes(Image(viaReadWrite), actual: Image(viaPersist), label: "CombatUnit read");
     }
 
@@ -78,7 +77,6 @@ public sealed partial class PersistEquivalenceTests
         Hero hero = new(null) { Holder = EngineFixture.Engine, HeroName = "Archer", Player = PlayerId.Player2 };
         using CombatUnit unit = new(null) { Holder = EngineFixture.Engine, Id = 3 };
         unit.SetUnit(hero);
-        _ = hero.Release();
         unit.Status = CombatObjectStatuses.Activated | CombatObjectStatuses.Destroyed;
         using (DictionaryStream stream = new(dictionary))
         {
@@ -99,7 +97,6 @@ public sealed partial class PersistEquivalenceTests
             Assert.Equal(["Siege", "Ambush"], stream.Visited);
         }
         Assert.Equal(("Belagerung", 4, "Hinterhalt"), (data.Header, data.Round, action.Header));
-        _ = action.Release();
 
         // The settings stand alone, without an owner.
         using ResourceEditSettings settings = new(null!) { Holder = EngineFixture.Engine };
@@ -138,44 +135,29 @@ public sealed partial class PersistEquivalenceTests
             Hero hero = new(null) { Holder = EngineFixture.Engine, HeroName = "Archer", Player = PlayerId.Player2 };
             CombatUnit unit = new(data.CombatObjects) { Holder = EngineFixture.Engine, Id = 3, Position = 1 };
             unit.SetUnit(hero);
-            _ = hero.Release();
             UpdateHeaderCombatAction action = new(null) { Holder = EngineFixture.Engine, Header = "Ambush" };
             _ = logbook.Actions.AddChild(action);
-            _ = action.Release();
             using MemoryStream memory = new();
             _ = EngineFixture.Engine.StoreEngineObject(memory, objectValue: logbook, progress: null);
             byte[] sent = memory.ToArray();
             memory.Position = 0;
             CombatLogbook received = Assert.IsType<CombatLogbook>(EngineFixture.Engine.RetrieveEngineObject(memory, progress: null));
-            try
-            {
-                Assert.True(received.PlayerEliminated);
-                CombatData receivedData = received.InitialData;
-                Assert.Equal(("Siege", 3, 7, 1), (receivedData.Header, receivedData.Round, receivedData.Location.X, receivedData.TurnOrder.Count));
-                Assert.Equal((sbyte)2, receivedData.Players[0].Player);
-                CombatUnit receivedUnit = Assert.IsType<CombatUnit>(receivedData.CombatObjects.GetChild(0));
-                Assert.Equal("Archer", Assert.IsType<Hero>(receivedUnit.Troop).HeroName);
-                Assert.Equal("Ambush", Assert.IsType<UpdateHeaderCombatAction>(received.Actions[0]).Header);
-                Assert.True(logbook.Compare(received, engine: EngineFixture.Engine));
-                using MemoryStream again = new();
-                _ = EngineFixture.Engine.StoreEngineObject(again, objectValue: received, progress: null);
-                EqualBytes(sent, actual: again.ToArray(), label: "combat logbook resent");
-            }
-            finally
-            {
-                _ = received.Release();
-            }
+            Assert.True(received.PlayerEliminated);
+            CombatData receivedData = received.InitialData;
+            Assert.Equal(("Siege", 3, 7, 1), (receivedData.Header, receivedData.Round, receivedData.Location.X, receivedData.TurnOrder.Count));
+            Assert.Equal((sbyte)2, receivedData.Players[0].Player);
+            CombatUnit receivedUnit = Assert.IsType<CombatUnit>(receivedData.CombatObjects.GetChild(0));
+            Assert.Equal("Archer", Assert.IsType<Hero>(receivedUnit.Troop).HeroName);
+            Assert.Equal("Ambush", Assert.IsType<UpdateHeaderCombatAction>(received.Actions[0]).Header);
+            Assert.True(logbook.Compare(received, engine: EngineFixture.Engine));
+            using MemoryStream again = new();
+            _ = EngineFixture.Engine.StoreEngineObject(again, objectValue: received, progress: null);
+            EqualBytes(sent, actual: again.ToArray(), label: "combat logbook resent");
         }
         finally
         {
             EngineFixture.Engine.UnregisterEngineClasses(enlisted);
         }
-    }
-
-    private static int References(Troop troop)
-    {
-        _ = troop.AddRef();
-        return troop.Release();
     }
 
     // Every class of the family on the tree, blank: the tree write matches the converter's

@@ -76,19 +76,13 @@ public sealed partial class PyreScreen(UIContext ui) : UIModule(ui)
 
     // AOWPyreScrn.pas:127
     // A picture or a mode that fails puts the screen back, and the end of the chain runs as after the
-    // continue button. The original leaves the overlay and the reference (docs/specs/deviations.md section 240).
+    // continue button. The original leaves the overlay (docs/specs/deviations.md section 240).
     public void ShowGameOver(GameOverEventLog eventValue, ExecuteDoneEvent? done)
     {
         if (GateSwitches.EmulateOriginalBugs)
         {
-            OpenGameOver(eventValue, done: done, addReference: true);
+            OpenGameOver(eventValue, done: done);
             return;
-        }
-
-        bool same = ReferenceEquals(GameOverEvent, eventValue);
-        if (!same && GameOverEvent is not null)
-        {
-            ReleaseGameOver();
         }
 
         WindowManager manager = UI.General.Manager;
@@ -102,7 +96,7 @@ public sealed partial class PyreScreen(UIContext ui) : UIModule(ui)
         string directory = RtlHost.Files.CurrentDirectory;
         try
         {
-            OpenGameOver(eventValue, done: done, addReference: !same);
+            OpenGameOver(eventValue, done: done);
         }
         catch
         {
@@ -153,21 +147,14 @@ public sealed partial class PyreScreen(UIContext ui) : UIModule(ui)
             else
             {
                 // Another way out closed the game first. The log belongs to that game.
-                ReleaseGameOver();
+                GameOverEvent = null;
+                _done = null;
             }
         }
         catch (Exception error)
         {
             HostLog.Fallback(RtlHost.Logger, error: error, location: "PyreScreen.EndFailedScreen");
         }
-    }
-
-    private void ReleaseGameOver()
-    {
-        GameOverEventLog? log = GameOverEvent;
-        GameOverEvent = null;
-        _done = null;
-        _ = log?.Release();
     }
 
     private void OpenResults()
@@ -178,14 +165,9 @@ public sealed partial class PyreScreen(UIContext ui) : UIModule(ui)
         ShowResults(UI.ResultsWindow);
     }
 
-    private void OpenGameOver(GameOverEventLog eventValue, ExecuteDoneEvent? done, bool addReference)
+    private void OpenGameOver(GameOverEventLog eventValue, ExecuteDoneEvent? done)
     {
         _animationFrame = 0;
-        if (addReference)
-        {
-            _ = eventValue.AddRef();
-        }
-
         GameOverEvent = eventValue;
         _done = done;
         SavedSongStatus = AudioPlayback.BackupSongStatus();

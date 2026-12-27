@@ -3,8 +3,6 @@ using Aow.Engine.Collections;
 using Aow.Engine.Nodes;
 
 using Aow.Formats;
-
-using Aow.Game.Combat;
 using Aow.Game.Events;
 
 using Aow.Game.Magic.Abilities;
@@ -45,14 +43,8 @@ public sealed class PbemPlayerControl(CustomNode? owner) : TurnPlayerControl(own
                 setCurrentPlayerStrategicMap.SetCurrentPlayer(player);
                 Player? players = setCurrentPlayerStrategicMap.Players.GetPlayers(player);
                 setCurrentPlayerStrategicMap.Players.GetPlayers(player).PbemSettings.Status = players.PbemSettings.Status | PbemPlayerStatuses.NewTurn;
-                SendEmailGameEventLog log = RefCountedInitialization.Run(
-                    () => new SendEmailGameEventLog(null, holder: CreationHolder()),
-                    initialize: built =>
-                    {
-                        built.Mode = 2;
-                        built.SendPlayer = player;
-                    });
-                RefCountedInitialization.HandOffAndRelease(log, handOff: () => setCurrentPlayerStrategicMap.TriggerExecuteEventLog(log, immediate: false, done: SendEmailGameCallback));
+                SendEmailGameEventLog log = new(null, holder: CreationHolder()) { Mode = 2, SendPlayer = player };
+                setCurrentPlayerStrategicMap.TriggerExecuteEventLog(log, immediate: false, done: SendEmailGameCallback);
             }
             else
             {
@@ -157,21 +149,16 @@ public sealed class PbemPlayerControl(CustomNode? owner) : TurnPlayerControl(own
             if (DocumentKind.Map.HasExtension(ExtractFileExt(strategicMap.FileName)))
             {
                 StoreExitContinuation(mode, done: done);
-                // The initialize step below sets it.
-                StrategicMap engineStrategicMap = null!;
-                SaveGameEventLog log = RefCountedInitialization.Run(
-                    () => new SaveGameEventLog(null, holder: CreationHolder()),
-                    initialize: built =>
-                    {
-                        engineStrategicMap = GetEngine().StrategicMap;
-                        built.Title = AbilityRules.TranslateResourceString(GetEngine(), S: s_saveEmailGameText);
-                        if (!IsEmpty(engineStrategicMap.Players.GetPlayers(engineStrategicMap.CurrentPlayer).PbemSettings.EmailGame.Name))
-                        {
-                            built.DefaultName = $"{engineStrategicMap.Players.GetPlayers(engineStrategicMap.CurrentPlayer).PbemSettings.EmailGame.Name}.asg";
-                        }
-                        built.Directory = $"{GetEngine().StartupDirectory}EmailIn\\";
-                    });
-                RefCountedInitialization.HandOffAndRelease(log, handOff: () => engineStrategicMap.TriggerTypedExecuteEventLog(log, immediate: false, done: ExitGameSaveAsCallback));
+                SaveGameEventLog log = new(null, holder: CreationHolder());
+                StrategicMap engineStrategicMap = GetEngine().StrategicMap;
+                log.Title = AbilityRules.TranslateResourceString(GetEngine(), S: s_saveEmailGameText);
+                if (!IsEmpty(engineStrategicMap.Players.GetPlayers(engineStrategicMap.CurrentPlayer).PbemSettings.EmailGame.Name))
+                {
+                    log.DefaultName = $"{engineStrategicMap.Players.GetPlayers(engineStrategicMap.CurrentPlayer).PbemSettings.EmailGame.Name}.asg";
+                }
+
+                log.Directory = $"{GetEngine().StartupDirectory}EmailIn\\";
+                engineStrategicMap.TriggerTypedExecuteEventLog(log, immediate: false, done: ExitGameSaveAsCallback);
             }
             else
             {
@@ -211,21 +198,16 @@ public sealed class PbemPlayerControl(CustomNode? owner) : TurnPlayerControl(own
         {
             if (DocumentKind.Map.HasExtension(ExtractFileExt(strategicMap.FileName)))
             {
-                // The initialize step below sets it.
-                StrategicMap engineStrategicMap = null!;
-                SaveGameEventLog saveLog = RefCountedInitialization.Run(
-                    () => new SaveGameEventLog(null, holder: CreationHolder()),
-                    initialize: built =>
-                    {
-                        engineStrategicMap = GetEngine().StrategicMap;
-                        built.Title = AbilityRules.TranslateResourceString(GetEngine(), S: s_saveEmailGameText);
-                        if (!IsEmpty(engineStrategicMap.Players.GetPlayers(player).PbemSettings.EmailGame.Name))
-                        {
-                            built.DefaultName = $"{engineStrategicMap.Players.GetPlayers(player).PbemSettings.EmailGame.Name}.asg";
-                        }
-                        built.Directory = $"{GetEngine().StartupDirectory}EmailIn\\";
-                    });
-                RefCountedInitialization.HandOffAndRelease(saveLog, handOff: () => engineStrategicMap.TriggerTypedExecuteEventLog(saveLog, immediate: false, done: EndTurnGameSavedCallback));
+                SaveGameEventLog saveLog = new(null, holder: CreationHolder());
+                StrategicMap engineStrategicMap = GetEngine().StrategicMap;
+                saveLog.Title = AbilityRules.TranslateResourceString(GetEngine(), S: s_saveEmailGameText);
+                if (!IsEmpty(engineStrategicMap.Players.GetPlayers(player).PbemSettings.EmailGame.Name))
+                {
+                    saveLog.DefaultName = $"{engineStrategicMap.Players.GetPlayers(player).PbemSettings.EmailGame.Name}.asg";
+                }
+
+                saveLog.Directory = $"{GetEngine().StartupDirectory}EmailIn\\";
+                engineStrategicMap.TriggerTypedExecuteEventLog(saveLog, immediate: false, done: EndTurnGameSavedCallback);
             }
             else
             {
@@ -281,14 +263,8 @@ public sealed class PbemPlayerControl(CustomNode? owner) : TurnPlayerControl(own
         if (!log.Success)
         {
             StrategicMap strategicMap = GetEngine().StrategicMap;
-            SendEmailGameEventLog sendLog = RefCountedInitialization.Run(
-                () => new SendEmailGameEventLog(null, holder: CreationHolder()),
-                initialize: built =>
-                {
-                    built.Mode = 1;
-                    built.SendPlayer = strategicMap.CurrentPlayer;
-                });
-            RefCountedInitialization.HandOffAndRelease(sendLog, handOff: () => strategicMap.TriggerExecuteEventLog(sendLog, immediate: false, done: SendEmailGameCallback));
+            SendEmailGameEventLog sendLog = new(null, holder: CreationHolder()) { Mode = 1, SendPlayer = strategicMap.CurrentPlayer };
+            strategicMap.TriggerExecuteEventLog(sendLog, immediate: false, done: SendEmailGameCallback);
         }
         else
         {
@@ -323,25 +299,17 @@ public sealed class PbemPlayerControl(CustomNode? owner) : TurnPlayerControl(own
         MessageEventLog messageLog;
         if (failed)
         {
-            messageLog = RefCountedInitialization.Run(
-                () => new MessageEventLog(null, holder: CreationHolder()),
-                initialize: built =>
-                {
-                    string format = AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), S: GameText.CouldNotSaveFormat) + ".", arguments: [RtlHost.Files.HostPath(log.FileName)]);
-                    built.Message.Text = format;
-                });
-            RefCountedInitialization.HandOffAndRelease(messageLog, handOff: () => GetEngine().StrategicMap.TriggerExecuteEventLog(messageLog, immediate: false, done: TerminateEmailGameCallback));
+            messageLog = new MessageEventLog(null, holder: CreationHolder());
+            string format = AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), S: GameText.CouldNotSaveFormat) + ".", arguments: [RtlHost.Files.HostPath(log.FileName)]);
+            messageLog.Message.Text = format;
+            GetEngine().StrategicMap.TriggerExecuteEventLog(messageLog, immediate: false, done: TerminateEmailGameCallback);
         }
         else
         {
-            messageLog = RefCountedInitialization.Run(
-                () => new MessageEventLog(null, holder: CreationHolder()),
-                initialize: built =>
-                {
-                    string format = AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), S: s_gameSuccessfullySavedText) + ".", arguments: [RtlHost.Files.HostPath(log.FileName)]);
-                    built.Message.Text = format;
-                });
-            RefCountedInitialization.HandOffAndRelease(messageLog, handOff: () => GetEngine().StrategicMap.TriggerExecuteEventLog(messageLog, immediate: false, done: TerminateEmailGameCallback));
+            messageLog = new MessageEventLog(null, holder: CreationHolder());
+            string format = AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), S: s_gameSuccessfullySavedText) + ".", arguments: [RtlHost.Files.HostPath(log.FileName)]);
+            messageLog.Message.Text = format;
+            GetEngine().StrategicMap.TriggerExecuteEventLog(messageLog, immediate: false, done: TerminateEmailGameCallback);
         }
     }
 
@@ -363,7 +331,6 @@ public sealed class PbemPlayerControl(CustomNode? owner) : TurnPlayerControl(own
                     Directory = $"{GetEngine().StartupDirectory}EmailOut\\"
                 };
                 strategicMap.TriggerTypedExecuteEventLog(saveLog, immediate: false, done: SendEmailGameManualCallback);
-                _ = saveLog.Release();
                 break;
             case 0:
                 // The original saves the turn file to the temporary directory and sends it by SMTP.
@@ -380,7 +347,6 @@ public sealed class PbemPlayerControl(CustomNode? owner) : TurnPlayerControl(own
                     SendPlayer = sendStrategicMap.CurrentPlayer
                 };
                 sendStrategicMap.TriggerExecuteEventLog(sendLog, immediate: false, done: SendEmailGameCallback);
-                _ = sendLog.Release();
                 break;
             default:
                 break;
@@ -392,16 +358,11 @@ public sealed class PbemPlayerControl(CustomNode? owner) : TurnPlayerControl(own
     {
         StrategicMap strategicMap = GetEngine().StrategicMap;
         using HeldLock synchronized = strategicMap.Synchronize();
-        RestartGameEventLog log = RefCountedInitialization.Run(
-            () => new RestartGameEventLog(null, holder: CreationHolder()),
-            initialize: built =>
-            {
-                built.Player = player;
-                string name = strategicMap.Players.GetPlayers(player).GetName();
-                string format = AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), S: s_gameRestartEventLogFormat), arguments: [name]);
-                built.Message.Text = format;
-            });
-        RefCountedInitialization.HandOffAndRelease(log, handOff: () => EventLog.DistributeEventLog(log, execute: false));
+        RestartGameEventLog log = new(null, holder: CreationHolder()) { Player = player };
+        string name = strategicMap.Players.GetPlayers(player).GetName();
+        string format = AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), S: s_gameRestartEventLogFormat), arguments: [name]);
+        log.Message.Text = format;
+        EventLog.DistributeEventLog(log, execute: false);
     }
 
     // PlayerC.PAS:1031
@@ -539,19 +500,17 @@ public sealed class PbemPlayerControl(CustomNode? owner) : TurnPlayerControl(own
             if (GetEngine().EmailGames.EmailGameRestarted(fPlayersPlayers.PbemSettings.EmailGame))
             {
                 SetSeatedPlayer(null);
-                log = RefCountedInitialization.Run(
-                    () => new MessageEventLog(null, holder: CreationHolder()),
-                    initialize: built =>
-                    {
-                        built.Buttons = MessageEventLogButtons.YesNo;
-                        built.Title = AbilityRules.TranslateResourceString(GetEngine(), S: GameText.WarningText);
-                        string pbemRestartCheat = AbilityRules.TranslateResourceString(GetEngine(), S: s_pbemRestartCheatText);
-                        built.Message.Text = pbemRestartCheat;
-                        _ = built.Message.Add("");
-                        string translatedText = AbilityRules.TranslateResourceString(GetEngine(), S: s_doYouWantToContinueText);
-                        _ = built.Message.Add(translatedText);
-                    });
-                RefCountedInitialization.HandOffAndRelease(log, handOff: () => GetEngine().StrategicMap.TriggerTypedExecuteEventLog(log, immediate: false, done: ContinueRestartedGameCallback));
+                log = new MessageEventLog(null, holder: CreationHolder())
+                {
+                    Buttons = MessageEventLogButtons.YesNo,
+                    Title = AbilityRules.TranslateResourceString(GetEngine(), S: GameText.WarningText),
+                };
+                string pbemRestartCheat = AbilityRules.TranslateResourceString(GetEngine(), S: s_pbemRestartCheatText);
+                log.Message.Text = pbemRestartCheat;
+                _ = log.Message.Add("");
+                string translatedText = AbilityRules.TranslateResourceString(GetEngine(), S: s_doYouWantToContinueText);
+                _ = log.Message.Add(translatedText);
+                GetEngine().StrategicMap.TriggerTypedExecuteEventLog(log, immediate: false, done: ContinueRestartedGameCallback);
             }
             else
             {
@@ -559,19 +518,17 @@ public sealed class PbemPlayerControl(CustomNode? owner) : TurnPlayerControl(own
                 StrategicMap currentPlayerStrategicMap = GetEngine().StrategicMap;
                 if ((currentPlayerStrategicMap.Players.GetPlayers(currentPlayerStrategicMap.CurrentPlayer).PbemSettings.Status & (PbemPlayerStatuses.NewTurn | PbemPlayerStatuses.TurnDone)) == PbemPlayerStatuses.TurnDone)
                 {
-                    log = RefCountedInitialization.Run(
-                        () => new MessageEventLog(null, holder: CreationHolder()),
-                        initialize: built =>
-                        {
-                            built.Title = AbilityRules.TranslateResourceString(GetEngine(), S: GameText.WarningText);
-                            built.Buttons = MessageEventLogButtons.YesNo;
-                            string pbemGameEnded = AbilityRules.TranslateResourceString(GetEngine(), S: s_pbemGameEndedText);
-                            built.Message.Text = pbemGameEnded;
-                            _ = built.Message.Add("");
-                            string translatedText = AbilityRules.TranslateResourceString(GetEngine(), S: s_doYouWantToContinueText);
-                            _ = built.Message.Add(translatedText);
-                        });
-                    RefCountedInitialization.HandOffAndRelease(log, handOff: () => GetEngine().StrategicMap.TriggerTypedExecuteEventLog(log, immediate: false, done: ContinueTurnDoneGameCallback));
+                    log = new MessageEventLog(null, holder: CreationHolder())
+                    {
+                        Title = AbilityRules.TranslateResourceString(GetEngine(), S: GameText.WarningText),
+                        Buttons = MessageEventLogButtons.YesNo,
+                    };
+                    string pbemGameEnded = AbilityRules.TranslateResourceString(GetEngine(), S: s_pbemGameEndedText);
+                    log.Message.Text = pbemGameEnded;
+                    _ = log.Message.Add("");
+                    string translatedText = AbilityRules.TranslateResourceString(GetEngine(), S: s_doYouWantToContinueText);
+                    _ = log.Message.Add(translatedText);
+                    GetEngine().StrategicMap.TriggerTypedExecuteEventLog(log, immediate: false, done: ContinueTurnDoneGameCallback);
                 }
                 else
                 {

@@ -642,13 +642,4 @@ public sealed class GlobalEnchantmentLifetimeTests
         Assert.True(host.UI.General.UnitVisible);
         Assert.True(host.UI.General.TargetVisible);
     }
-
-    [Fact]
-    public void AddRefAndReleaseThrowNotSupported()
-    {
-        GlobalEnchantment enchantment = new(null) { Holder = EngineFixture.Engine };
-        _ = Assert.Throws<NotSupportedException>(() => enchantment.AddRef());
-        _ = Assert.Throws<NotSupportedException>(() => enchantment.Release());
-        enchantment.Dispose();
-    }
 }

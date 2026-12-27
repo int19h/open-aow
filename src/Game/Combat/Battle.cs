@@ -34,19 +34,8 @@ public partial class Battle : EngineObject
         Sides[(int)CombatSideIndex.Attacker].Opponent = Sides[(int)CombatSideIndex.Defender];
         Sides[(int)CombatSideIndex.Defender].Opponent = Sides[(int)CombatSideIndex.Attacker];
         CombatData = new CombatData(null) { Holder = CreationHolder() };
-        Logbook = RefCountedInitialization.Run(
-            () => new CombatLogbook(null),
-            initialize: logbook => logbook.Holder = CreationHolder());
-        try
-        {
-            Clear();
-        }
-        catch
-        {
-            RefCountedInitialization.ReleaseOnFailure(Logbook);
-            Logbook = null;
-            throw;
-        }
+        Logbook = new CombatLogbook(null) { Holder = CreationHolder() };
+        Clear();
     }
 
     public CombatStatuses Status { get; set; }
@@ -103,7 +92,6 @@ public partial class Battle : EngineObject
         teardown.Step("dispose attacker side", step: Sides[(int)CombatSideIndex.Attacker].Dispose);
         teardown.Step("dispose defender side", step: Sides[(int)CombatSideIndex.Defender].Dispose);
         teardown.Step("dispose combat data", step: CombatData.Dispose);
-        teardown.Step("release logbook", step: () => _ = Logbook.Release());
         teardown.Step("dispose base", step: DisposeBase);
         teardown.Finish();
 
@@ -441,25 +429,16 @@ public partial class Battle : EngineObject
     // Combat.pas:6180
     public virtual void NewTurn(byte combatPlayerIndex)
     {
-        NewCombatTurnCombatAction action = new(null);
-        _ = RefCountedInitialization.Run(action, initialize: () =>
-        {
-            action.Holder = CreationHolder();
-            action.CombatPlayer = combatPlayerIndex;
-        });
-        RefCountedInitialization.HandOffAndRelease(action, handOff: () => ExecuteCombatAction(action));
+        NewCombatTurnCombatAction action = new(null) { Holder = CreationHolder(), CombatPlayer = combatPlayerIndex };
+        ExecuteCombatAction(action);
         UpdateSidesSettings();
     }
 
     // Combat.pas:6169
     public virtual void NewRound()
     {
-        NewCombatRoundCombatAction action = new(null);
-        _ = RefCountedInitialization.Run(action, initialize: () =>
-        {
-            action.Holder = CreationHolder();
-        });
-        RefCountedInitialization.HandOffAndRelease(action, handOff: () => ExecuteCombatAction(action));
+        NewCombatRoundCombatAction action = new(null) { Holder = CreationHolder() };
+        ExecuteCombatAction(action);
     }
 
     // Combat.pas:6094
@@ -603,13 +582,8 @@ public partial class Battle : EngineObject
     // Combat.pas:6236
     public void SetLogbookHeader(string header)
     {
-        UpdateHeaderCombatAction action = new(null);
-        _ = RefCountedInitialization.Run(action, initialize: () =>
-        {
-            action.Holder = CreationHolder();
-            action.Header = header;
-        });
-        RefCountedInitialization.HandOffAndRelease(action, handOff: () => ExecuteCombatAction(action));
+        UpdateHeaderCombatAction action = new(null) { Holder = CreationHolder(), Header = header };
+        ExecuteCombatAction(action);
     }
 
     // Combat.pas:6245

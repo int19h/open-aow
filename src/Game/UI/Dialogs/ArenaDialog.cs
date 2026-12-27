@@ -90,8 +90,6 @@ public sealed partial class ArenaDialog(UIContext ui) : UIModule(ui)
         Event = null;
         // The Show method sets the callback and the log together.
         notify?.Invoke(eventValue!);
-
-        _ = (eventValue?.Release());
     }
 
     // AoWArenaDlg.pas:152
@@ -219,7 +217,6 @@ public sealed partial class ArenaDialog(UIContext ui) : UIModule(ui)
         Assert(dialog.EventOrNull is null, message: "", file: "AoWArenaDlg.pas", line: 94);
         ResetArena(dialog);
         dialog._close = done;
-        _ = eventValue.AddRef();
         dialog.Event = eventValue;
         dialog.UI.General.Manager.OverlayPriority = 49;
         dialog.Window.HasSubject = () => dialog.EventOrNull is null || dialog.Event.HasUnitInPlay();
