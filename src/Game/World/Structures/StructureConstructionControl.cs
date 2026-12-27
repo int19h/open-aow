@@ -82,7 +82,7 @@ public class StructureConstructionControl(CustomNode? owner) : ConstructionContr
 
         return result
             ? Verdict.Allow
-            : new Verdict.Refused(AbilityRules.TranslateResourceString(GetEngine(), S: s_cannotBuildOnCurrentLocationText));
+            : new Verdict.Refused(AbilityRules.TranslateResourceString(GetEngine(), text: s_cannotBuildOnCurrentLocationText));
     }
 
     // Structur.PAS:3158

@@ -16,7 +16,7 @@ public class Vortex : GlobalTargetSpell
     // GlobalTargetSpells.pas:2069
     public Vortex(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, spellId: SpellId.Vortex)
     {
-        SpellName = AbilityRules.TranslateResourceString(GetEngine(), S: GameText.VortexText);
+        SpellName = AbilityRules.TranslateResourceString(GetEngine(), text: GameText.VortexText);
         AboveGroundOnly = false;
     }
 

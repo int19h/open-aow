@@ -112,7 +112,7 @@ public sealed class RecoveredConstantCorrectionsTests
 
         public override int GetHitPoints() => _hitPoints;
 
-        public override void SetHitPoints(sbyte value) => _hitPoints = value;
+        public override void SetHitPoints(sbyte hitPoints) => _hitPoints = hitPoints;
     }
 
     private sealed class LocatedUnitList(MapCoordinate location) : UnitList(null)

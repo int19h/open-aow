@@ -639,11 +639,10 @@ public partial class Menu : GenericWindow
             Redraw = true;
             int oldHighlighted = Highlighted;
             Cursor = -2;
-            int i = Children.Count - 1;
-            for (; i >= 0; i -= 1)
+            for (int childIndex = Children.Count - 1; childIndex >= 0; childIndex -= 1)
             {
                 // No slot of the child list is empty.
-                UIComponent c = Children[i]!;
+                UIComponent c = Children[childIndex]!;
                 if ((!Handled || c.Redraw || c.ToolTipCount > 0) && c.CaptureInput)
                 {
                     c.CheckMouseMove(shift, x, y);
@@ -656,7 +655,7 @@ public partial class Menu : GenericWindow
             }
 
             Handled = true;
-            i = -1;
+            int itemIndex = -1;
             LibraryImage frameCorner = ImageDraw.Required(ImageLibraryFrame, index: ImageLibraryIndexFrame);
             bool condition = x > WinLeft + frameCorner.Width - 1;
             if (condition)
@@ -678,16 +677,16 @@ public partial class Menu : GenericWindow
 
             if (passed)
             {
-                i = (y - WinTop - frameCorner.Height) / ItemHeight;
+                itemIndex = (y - WinTop - frameCorner.Height) / ItemHeight;
                 RaiseMouseMove(shift, x, y);
             }
 
-            if (i > -2 && i < Items.Count)
+            if (itemIndex > -2 && itemIndex < Items.Count)
             {
-                Highlighted = i;
+                Highlighted = itemIndex;
             }
 
-            if (i == -1)
+            if (itemIndex == -1)
             {
                 if (_subMenuItem > -1)
                 {

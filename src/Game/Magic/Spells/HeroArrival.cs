@@ -30,7 +30,7 @@ internal static class HeroArrival
             Hero hero = control[i];
             if (isWanted(hero))
             {
-                if (location != MapCoordinate.None && hero.CanPlaceNear(location.X, location.Y, L: location.MapLevel, player: PlayerId.Independent, mode: PlaceMode))
+                if (location != MapCoordinate.None && hero.CanPlaceNear(location.X, location.Y, mapLevel: location.MapLevel, player: PlayerId.Independent, mode: PlaceMode))
                 {
                     heroes.Add(hero);
                 }
@@ -58,7 +58,7 @@ internal static class HeroArrival
     internal static ArmyHexSprite Place(Hero hero, Troop source)
     {
         MapCoordinate location = source.GetLocation();
-        return hero.Place(location.X, location.Y, L: location.MapLevel, player: PlayerId.Independent, mode: PlaceMode)
+        return hero.Place(location.X, location.Y, mapLevel: location.MapLevel, player: PlayerId.Independent, mode: PlaceMode)
             ?? throw new InvalidOperationException("The free hex near the caster refused the hero.");
     }
 
@@ -76,5 +76,5 @@ internal static class HeroArrival
     }
 
     private static string NoRoomText(Spell spell)
-        => AbilityRules.TranslateResourceString(spell.GetEngine(), S: GameText.NoSummonLocationFoundText);
+        => AbilityRules.TranslateResourceString(spell.GetEngine(), text: GameText.NoSummonLocationFoundText);
 }

@@ -14,7 +14,7 @@ public class Geyser : CombatSpell
     // CombatSpells.pas:1505
     public Geyser(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, spellId: SpellId.Geyser)
     {
-        SpellName = AbilityRules.TranslateResourceString(GetEngine(), S: s_geyserText);
+        SpellName = AbilityRules.TranslateResourceString(GetEngine(), text: s_geyserText);
         CombatInfo = CombatInfo with
         {
             Attack = 9,

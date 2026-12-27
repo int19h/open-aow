@@ -36,10 +36,10 @@ public class Enchantment(CustomNode? owner) : EngineObject(owner)
     }
 
     // Spells.PAS:1700
-    public virtual string GetName() => AbilityRules.TranslateResourceString(GetEngine(), S: GameText.UndefinedText);
+    public virtual string GetName() => AbilityRules.TranslateResourceString(GetEngine(), text: GameText.UndefinedText);
 
     // Spells.PAS:1702
-    public virtual string GetBinding() => AbilityRules.TranslateResourceString(GetEngine(), S: GameText.NoneText);
+    public virtual string GetBinding() => AbilityRules.TranslateResourceString(GetEngine(), text: GameText.NoneText);
 
     // Spells.PAS:1734
     public virtual void SetUpkeep(int value)
@@ -86,22 +86,22 @@ public class Enchantment(CustomNode? owner) : EngineObject(owner)
     // Spells.PAS:1706
     public virtual bool CenterToLocation()
     {
-        MapCoordinate coordinate22 = GetLocation();
-        int x = coordinate22.X;
-        int y = coordinate22.Y;
-        int l = coordinate22.MapLevel;
-        if (coordinate22.IsPlaced)
+        MapCoordinate location = GetLocation();
+        int x = location.X;
+        int y = location.Y;
+        int mapLevel = location.MapLevel;
+        if (location.IsPlaced)
         {
             StrategicMap strategicMap = GetEngine().StrategicMap;
-            if (strategicMap.Visible(x, y, l, radius: 0))
+            if (strategicMap.Visible(x, y, mapLevel, radius: 0))
             {
-                strategicMap.CenterViewTo(x, y, l);
-                GetEngine().StrategicMap.PlayCenterAnimation(x, y, l);
+                strategicMap.CenterViewTo(x, y, mapLevel);
+                GetEngine().StrategicMap.PlayCenterAnimation(x, y, mapLevel);
             }
             else
             {
                 string binding = GetBinding();
-                string format = AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), S: GameText.IsOutOfSightFormat), arguments: [binding]);
+                string format = AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), text: GameText.IsOutOfSightFormat), arguments: [binding]);
                 GetEngine().StrategicMap.ShowMessage(format);
             }
 

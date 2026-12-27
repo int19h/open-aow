@@ -11,7 +11,7 @@ public class EnchantWeapon : UnitSpell
     // UnitSpells.pas:296
     public EnchantWeapon(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, spellId: SpellId.EnchantWeapon)
     {
-        SpellName = AbilityRules.TranslateResourceString(GetEngine(), S: s_enchantWeaponText);
+        SpellName = AbilityRules.TranslateResourceString(GetEngine(), text: s_enchantWeaponText);
         BaseManaCost = 5;
         SpellLevel = 1;
         MagicSphere = MagicSphere.Cosmos;

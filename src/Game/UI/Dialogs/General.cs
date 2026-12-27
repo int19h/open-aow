@@ -173,81 +173,81 @@ public sealed partial class General(UIContext ui) : UIModule(ui)
     {
         // { Read the saved rectangle through the window pointer cell. }
         Rect playerInfoRectangle = new(UI.PlayerInfoWindow.MainWindow.Alignment.RightOffset, UI.PlayerInfoWindow.MainWindow.Alignment.BottomOffset, UI.PlayerInfoWindow.MainWindow.WinWidth, UI.PlayerInfoWindow.MainWindow.WinHeight);
-        UI.Engine.Registry.SetRectangle(0, value: playerInfoRectangle);
+        UI.Engine.Registry.SetRectangle(0, rectangle: playerInfoRectangle);
         Rect controlWindowRectangle = new(UI.ControlWindow.MainWindow.Alignment.RightOffset, UI.ControlWindow.MainWindow.Alignment.TopOffset, UI.ControlWindow.MainWindow.WinWidth, UI.ControlWindow.MainWindow.WinHeight);
-        UI.Engine.Registry.SetRectangle(1, value: controlWindowRectangle);
+        UI.Engine.Registry.SetRectangle(1, rectangle: controlWindowRectangle);
         if (UI.UnitWindow.MainWindow.Alignment.AlignWidth != AlignWidth.Center)
         {
             Rect unitWindowRectangle = new(UI.UnitWindow.MainWindow.Alignment.LeftOffset, UI.UnitWindow.MainWindow.Alignment.TopOffset, UI.UnitWindow.MainWindow.WinWidth, UI.UnitWindow.MainWindow.WinHeight);
-            UI.Engine.Registry.SetRectangle(2, value: unitWindowRectangle);
+            UI.Engine.Registry.SetRectangle(2, rectangle: unitWindowRectangle);
         }
         else
         {
             Rect unitWindowRectangle = new(0, 0, 0, 0);
-            UI.Engine.Registry.SetRectangle(2, value: unitWindowRectangle);
+            UI.Engine.Registry.SetRectangle(2, rectangle: unitWindowRectangle);
         }
 
         if (UI.RealmWindow.Window.Alignment.AlignWidth != AlignWidth.Both)
         {
             Rect realmWindowRectangle = new(UI.RealmWindow.Window.Alignment.LeftOffset, UI.RealmWindow.Window.Alignment.TopOffset, UI.RealmWindow.Window.WinWidth, UI.RealmWindow.Window.WinHeight);
-            UI.Engine.Registry.SetRectangle(5, value: realmWindowRectangle);
+            UI.Engine.Registry.SetRectangle(5, rectangle: realmWindowRectangle);
         }
         else
         {
             Rect realmWindowRectangle = new(0, 0, 0, 0);
-            UI.Engine.Registry.SetRectangle(5, value: realmWindowRectangle);
+            UI.Engine.Registry.SetRectangle(5, rectangle: realmWindowRectangle);
         }
 
         if (UI.MagicWindow.Window.Alignment.AlignWidth != AlignWidth.Both)
         {
             Rect magicWindowRectangle = new(UI.MagicWindow.Window.Alignment.LeftOffset, UI.MagicWindow.Window.Alignment.TopOffset, UI.MagicWindow.Window.WinWidth, UI.MagicWindow.Window.WinHeight);
-            UI.Engine.Registry.SetRectangle(13, value: magicWindowRectangle);
+            UI.Engine.Registry.SetRectangle(13, rectangle: magicWindowRectangle);
         }
         else
         {
             Rect magicWindowRectangle = new(0, 0, 0, 0);
-            UI.Engine.Registry.SetRectangle(13, value: magicWindowRectangle);
+            UI.Engine.Registry.SetRectangle(13, rectangle: magicWindowRectangle);
         }
 
         Rect scannerWindowRectangle = new(UI.ScannerWindow.MainWindow.Alignment.RightOffset, UI.ScannerWindow.MainWindow.Alignment.TopOffset, UI.ScannerWindow.MainWindow.WinWidth, UI.ScannerWindow.MainWindow.WinHeight);
-        UI.Engine.Registry.SetRectangle(6, value: scannerWindowRectangle);
+        UI.Engine.Registry.SetRectangle(6, rectangle: scannerWindowRectangle);
         Rect infoWindowRectangle = new(UI.InfoWindow.MainWindow.Alignment.RightOffset, UI.InfoWindow.MainWindow.Alignment.TopOffset, UI.InfoWindow.MainWindow.WinWidth, UI.InfoWindow.MainWindow.WinHeight);
-        UI.Engine.Registry.SetRectangle(7, value: infoWindowRectangle);
+        UI.Engine.Registry.SetRectangle(7, rectangle: infoWindowRectangle);
         if (UI.ChatWindow.MainWindow.Alignment.AlignWidth != AlignWidth.Both)
         {
             Rect chatWindowRectangle = new(UI.ChatWindow.MainWindow.Alignment.LeftOffset, UI.ChatWindow.MainWindow.Alignment.BottomOffset, UI.ChatWindow.MainWindow.WinWidth, UI.ChatWindow.MainWindow.WinHeight);
-            UI.Engine.Registry.SetRectangle(8, value: chatWindowRectangle);
+            UI.Engine.Registry.SetRectangle(8, rectangle: chatWindowRectangle);
         }
         else
         {
             Rect chatWindowRectangle = new(0, 0, 0, 0);
-            UI.Engine.Registry.SetRectangle(8, value: chatWindowRectangle);
+            UI.Engine.Registry.SetRectangle(8, rectangle: chatWindowRectangle);
         }
 
         if (UI.MapWindow.MainWindow.Alignment.AlignWidth != AlignWidth.Both)
         {
             Rect mapWindowRectangle = new(UI.MapWindow.MainWindow.Alignment.LeftOffset, UI.MapWindow.MainWindow.Alignment.TopOffset, UI.MapWindow.MainWindow.WinWidth, UI.MapWindow.MainWindow.WinHeight);
-            UI.Engine.Registry.SetRectangle(9, value: mapWindowRectangle);
+            UI.Engine.Registry.SetRectangle(9, rectangle: mapWindowRectangle);
         }
         else
         {
             Rect mapWindowRectangle = new(0, 0, 0, 0);
-            UI.Engine.Registry.SetRectangle(9, value: mapWindowRectangle);
+            UI.Engine.Registry.SetRectangle(9, rectangle: mapWindowRectangle);
         }
 
         Rect combatScannerRectangle = new(UI.CombatScanner.CombatScannerWindow.Alignment.RightOffset, UI.CombatScanner.CombatScannerWindow.Alignment.TopOffset, UI.CombatScanner.CombatScannerWindow.WinWidth, UI.CombatScanner.CombatScannerWindow.WinHeight);
-        UI.Engine.Registry.SetRectangle(12, value: combatScannerRectangle);
+        UI.Engine.Registry.SetRectangle(12, rectangle: combatScannerRectangle);
         Rect combatUnitInfoRectangle = new(UI.CombatUnitInfo.MainWindow.Alignment.RightOffset, UI.CombatUnitInfo.MainWindow.Alignment.BottomOffset, UI.CombatUnitInfo.MainWindow.WinWidth, UI.CombatUnitInfo.MainWindow.WinHeight);
-        UI.Engine.Registry.SetRectangle(10, value: combatUnitInfoRectangle);
+        UI.Engine.Registry.SetRectangle(10, rectangle: combatUnitInfoRectangle);
         if (UI.MapWindow.MapAlignWidth != AlignWidth.Both)
         {
             Rect mapViewRectangle = new(UI.MapWindow.MapRectangle.Left, UI.MapWindow.MapRectangle.Top, UI.MapWindow.MapRectangle.Right, UI.MapWindow.MapRectangle.Bottom);
-            UI.Engine.Registry.SetRectangle(11, value: mapViewRectangle);
+            UI.Engine.Registry.SetRectangle(11, rectangle: mapViewRectangle);
         }
         else
         {
             Rect mapViewRectangle = new(0, 0, 0, 0);
-            UI.Engine.Registry.SetRectangle(11, value: mapViewRectangle);
+            UI.Engine.Registry.SetRectangle(11, rectangle: mapViewRectangle);
         }
     }
 
@@ -277,41 +277,41 @@ public sealed partial class General(UIContext ui) : UIModule(ui)
     public void SortLists(DelphiList<ListBox> lists, int order)
     {
         // The caller fills the list with the columns of its page.
-        ListBox l = lists[0]!;
-        for (int itemIndex = 1, last = l.Items.Count - 1; itemIndex <= last; itemIndex++)
+        ListBox sortedColumn = lists[0]!;
+        for (int itemIndex = 1, last = sortedColumn.Items.Count - 1; itemIndex <= last; itemIndex++)
         {
-            int j = itemIndex - 1;
+            int placedIndex = itemIndex - 1;
             int insertAt = -1;
-            while (j > -1)
+            while (placedIndex > -1)
             {
                 int valueI;
                 int valueJ;
                 switch (order)
                 {
                     case 0:
-                        string ascendingItem = l.Items[j];
-                        if (CompareStr(UpperCase(l.Items[itemIndex]), UpperCase(ascendingItem)) < 0)
+                        string ascendingItem = sortedColumn.Items[placedIndex];
+                        if (CompareStr(UpperCase(sortedColumn.Items[itemIndex]), UpperCase(ascendingItem)) < 0)
                         {
-                            insertAt = j;
+                            insertAt = placedIndex;
                         }
 
                         break;
                     case 1:
-                        string descendingItem = l.Items[j];
-                        if (CompareStr(UpperCase(l.Items[itemIndex]), UpperCase(descendingItem)) > 0)
+                        string descendingItem = sortedColumn.Items[placedIndex];
+                        if (CompareStr(UpperCase(sortedColumn.Items[itemIndex]), UpperCase(descendingItem)) > 0)
                         {
-                            insertAt = j;
+                            insertAt = placedIndex;
                         }
 
                         break;
                     case 2:
                         try
                         {
-                            valueI = StrToInt(l.Items[itemIndex]);
-                            valueJ = StrToInt(l.Items[j]);
+                            valueI = StrToInt(sortedColumn.Items[itemIndex]);
+                            valueJ = StrToInt(sortedColumn.Items[placedIndex]);
                             if (valueI > valueJ)
                             {
-                                insertAt = j;
+                                insertAt = placedIndex;
                             }
                         }
                         catch (Exception error)
@@ -323,11 +323,11 @@ public sealed partial class General(UIContext ui) : UIModule(ui)
                     case 3:
                         try
                         {
-                            valueI = StrToInt(l.Items[itemIndex]);
-                            valueJ = StrToInt(l.Items[j]);
+                            valueI = StrToInt(sortedColumn.Items[itemIndex]);
+                            valueJ = StrToInt(sortedColumn.Items[placedIndex]);
                             if (valueI < valueJ)
                             {
-                                insertAt = j;
+                                insertAt = placedIndex;
                             }
                         }
                         catch (Exception error)
@@ -340,26 +340,25 @@ public sealed partial class General(UIContext ui) : UIModule(ui)
                         break;
                 }
 
-                j -= 1;
+                placedIndex -= 1;
             }
 
             if (insertAt > -1)
             {
-                j = 0;
                 int limit = lists.Count - 1;
-                for (; j <= limit; j += 1)
+                for (int columnIndex = 0; columnIndex <= limit; columnIndex += 1)
                 {
-                    lists[j]!.Items.Move(itemIndex, target: insertAt);
+                    lists[columnIndex]!.Items.Move(itemIndex, target: insertAt);
                 }
             }
         }
 
         foreach (ListBox? box in lists)
         {
-            l = box!;
-            l.ListOffset = 0;
-            l.Selected = -1;
-            l.Sized = false;
+            ListBox resetColumn = box!;
+            resetColumn.ListOffset = 0;
+            resetColumn.Selected = -1;
+            resetColumn.Sized = false;
         }
 
         lists.Dispose();
@@ -695,7 +694,6 @@ public sealed partial class General(UIContext ui) : UIModule(ui)
     {
         if (UI.Engine.Debug)
         {
-            string s;
             StrategicMap? strategicMap = UI.Engine.StrategicMapOrNull;
             if (strategicMap is not null && (strategicMap.PlayMode != PlayMode.Simultaneous || strategicMap.Players.HumanPlayers.Count == 1) && (byte)key is >= 49 and <= 57 && UI.Engine.CombatMapOrNull is null && strategicMap.Players.GetCount() > key - 48 && UI.Engine.Registry.GetDebugMode())
             {
@@ -703,8 +701,8 @@ public sealed partial class General(UIContext ui) : UIModule(ui)
                 player.PlayerType = player.PlayerType == PlayerType.Cpu5 ? PlayerType.Human : (PlayerType)((int)player.PlayerType + 1);
 
                 string playerType = UI.Engine.TranslateResourceString(GameTables.PlayerTypeTexts[(int)player.PlayerType]);
-                s = $"Player {(key - 48).ToString(CultureInfo.InvariantCulture)} set to: {playerType}";
-                UI.Engine.StrategicMap.ShowMessage(s);
+                string statusLine = $"Player {(key - 48).ToString(CultureInfo.InvariantCulture)} set to: {playerType}";
+                UI.Engine.StrategicMap.ShowMessage(statusLine);
                 StrategicMap engineStrategicMap = UI.Engine.StrategicMap;
                 engineStrategicMap.Players.Update();
                 engineStrategicMap.RequestCombatType = engineStrategicMap.Players.LocalHumanPlayers.Count > 1;
@@ -713,36 +711,41 @@ public sealed partial class General(UIContext ui) : UIModule(ui)
             switch (key)
             {
                 case 122:
-                    s = ExtractFileDir(LegacyApplication.Application.ExeName);
-                    s += "\\Scenario\\Custom";
-                    _ = RtlHost.Files.SetCurrentDirectory(s);
-                    string crap = FileBoundary.ReadName("Crap.hsm");
-                    (bool Loaded, FileLogRecord? Record) crapLoaded = LoadGame(this, name: crap);
-                    if (crapLoaded.Loaded)
                     {
-                        StartGame(this);
-                    }
-                    else
-                    {
-                        UI.FileDialogWindow.PresentLoadFailure(crap, recorded: crapLoaded.Record);
-                    }
+                        string scenarioDirectory = ExtractFileDir(LegacyApplication.Application.ExeName);
+                        scenarioDirectory += "\\Scenario\\Custom";
+                        _ = RtlHost.Files.SetCurrentDirectory(scenarioDirectory);
+                        string crap = FileBoundary.ReadName("Crap.hsm");
+                        (bool Loaded, FileLogRecord? Record) crapLoaded = LoadGame(this, name: crap);
+                        if (crapLoaded.Loaded)
+                        {
+                            StartGame(this);
+                        }
+                        else
+                        {
+                            UI.FileDialogWindow.PresentLoadFailure(crap, recorded: crapLoaded.Record);
+                        }
 
-                    break;
+                        break;
+                    }
                 case 123:
-                    s = ExtractFileDir(LegacyApplication.Application.ExeName);
-                    s += "\\Scenario\\Custom";
-                    _ = RtlHost.Files.SetCurrentDirectory(s);
-                    string demoMap = FileBoundary.ReadName("demomap.hsm");
-                    (bool Loaded, FileLogRecord? Record) demoLoaded = LoadGame(this, name: demoMap);
-                    if (demoLoaded.Loaded)
                     {
-                        StartGame(this);
+                        string scenarioDirectory = ExtractFileDir(LegacyApplication.Application.ExeName);
+                        scenarioDirectory += "\\Scenario\\Custom";
+                        _ = RtlHost.Files.SetCurrentDirectory(scenarioDirectory);
+                        string demoMap = FileBoundary.ReadName("demomap.hsm");
+                        (bool Loaded, FileLogRecord? Record) demoLoaded = LoadGame(this, name: demoMap);
+                        if (demoLoaded.Loaded)
+                        {
+                            StartGame(this);
+                        }
+                        else
+                        {
+                            UI.FileDialogWindow.PresentLoadFailure(demoMap, recorded: demoLoaded.Record);
+                        }
+
+                        break;
                     }
-                    else
-                    {
-                        UI.FileDialogWindow.PresentLoadFailure(demoMap, recorded: demoLoaded.Record);
-                    }
-                    break;
                 default:
                     break;
             }

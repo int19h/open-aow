@@ -551,7 +551,7 @@ public sealed class SelectionNoCurrentUnitTests
 
         public override int GetHitPoints() => _hitPoints;
 
-        public override void SetHitPoints(sbyte value) => _hitPoints = value;
+        public override void SetHitPoints(sbyte hitPoints) => _hitPoints = hitPoints;
 
         public override int GetHits() => _hitPoints;
 
@@ -717,7 +717,7 @@ public sealed class SelectionNoCurrentUnitTests
             army.SetPlayer(PlayerId.Player1);
             WalkingTroop walkingTroop = new(null) { Holder = EngineFixture.Engine };
             Assert.True(army.AddUnit(walkingTroop));
-            Assert.True(Map.PlaceHex(sprite, x, y, L: 0));
+            Assert.True(Map.PlaceHex(sprite, x, y, mapLevel: 0));
             return (sprite, walkingTroop);
         }
 

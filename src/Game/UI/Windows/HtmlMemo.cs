@@ -375,10 +375,10 @@ public sealed partial class HtmlMemo : BaseWindow
                                     currentChange.Color = 0;
                                     for (int k = 0; k <= 5; k++)
                                     {
-                                        int v = text[tagStart + k];
-                                        v = v < 58 ? v - 48 : v - 55;
+                                        int colorDigit = text[tagStart + k];
+                                        int nibble = colorDigit < 58 ? colorDigit - 48 : colorDigit - 55;
 
-                                        currentChange.Color = (currentChange.Color << 4) + v;
+                                        currentChange.Color = (currentChange.Color << 4) + nibble;
                                     }
 
                                     NewChange();
@@ -810,34 +810,29 @@ public sealed partial class HtmlMemo : BaseWindow
                     for (int i = 0, last = DrawCount - 1; i <= last; i++)
                     {
                         DirtyRectangle entry = DrawList[i];
-                        // The memo lies in its owner.
-                        if (OwnerComponent!.AbsoluteLeft + WinLeft > entry.Rectangle.Left)
+                        // The memo lies in its owner. Each test reads an edge the earlier assignments leave alone.
+                        Rect entryRectangle = entry.Rectangle;
+                        if (OwnerComponent!.AbsoluteLeft + WinLeft > entryRectangle.Left)
                         {
-                            Rect entryRectangleLeft = entry.Rectangle;
-                            entryRectangleLeft.Left = OwnerComponent.AbsoluteLeft + WinLeft;
-                            entry.Rectangle = entryRectangleLeft;
+                            entryRectangle.Left = OwnerComponent.AbsoluteLeft + WinLeft;
                         }
 
-                        if (OwnerComponent.AbsoluteTop + WinTop > entry.Rectangle.Top)
+                        if (OwnerComponent.AbsoluteTop + WinTop > entryRectangle.Top)
                         {
-                            Rect entryRectangleTop = entry.Rectangle;
-                            entryRectangleTop.Top = OwnerComponent.AbsoluteTop + WinTop;
-                            entry.Rectangle = entryRectangleTop;
+                            entryRectangle.Top = OwnerComponent.AbsoluteTop + WinTop;
                         }
 
-                        if (OwnerComponent.AbsoluteLeft + WinLeft + WinWidth < entry.Rectangle.Right)
+                        if (OwnerComponent.AbsoluteLeft + WinLeft + WinWidth < entryRectangle.Right)
                         {
-                            Rect entryRectangleRight = entry.Rectangle;
-                            entryRectangleRight.Right = OwnerComponent.AbsoluteLeft + WinLeft + WinWidth;
-                            entry.Rectangle = entryRectangleRight;
+                            entryRectangle.Right = OwnerComponent.AbsoluteLeft + WinLeft + WinWidth;
                         }
 
-                        if (OwnerComponent.AbsoluteTop + WinTop + WinHeight < entry.Rectangle.Bottom)
+                        if (OwnerComponent.AbsoluteTop + WinTop + WinHeight < entryRectangle.Bottom)
                         {
-                            Rect entryRectangleBottom = entry.Rectangle;
-                            entryRectangleBottom.Bottom = OwnerComponent.AbsoluteTop + WinTop + WinHeight;
-                            entry.Rectangle = entryRectangleBottom;
+                            entryRectangle.Bottom = OwnerComponent.AbsoluteTop + WinTop + WinHeight;
                         }
+
+                        entry.Rectangle = entryRectangle;
 
                         sourceR = new Rect(entry.Rectangle.Left - OwnerComponent.AbsoluteLeft - WinLeft, _topItem + entry.Rectangle.Top - OwnerComponent.AbsoluteTop - WinTop, entry.Rectangle.Right - OwnerComponent.AbsoluteLeft - WinLeft, _topItem + entry.Rectangle.Bottom - OwnerComponent.AbsoluteTop - WinTop);
                         _ = Masked

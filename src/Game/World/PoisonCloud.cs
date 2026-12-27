@@ -300,7 +300,7 @@ public class PoisonCloud(CustomNode? owner) : MultiHexMapObject(owner), IArmyPre
         public override int ResourceUserClassId() => PoisonCloud.ClassId;
 
         // PoisonC.pas:289
-        public override string ResourceEditName() => AbilityRules.TranslateResourceString(GetEngine(), S: s_poisonCloudText);
+        public override string ResourceEditName() => AbilityRules.TranslateResourceString(GetEngine(), text: s_poisonCloudText);
 
         private static readonly string s_poisonCloudText = "Poison Cloud";
 

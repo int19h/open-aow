@@ -275,7 +275,7 @@ public sealed partial class EngineFixture
                 if (Startup.Units[index].Initialize?.Method.DeclaringType is { } owner
                     && Array.IndexOf(s_snapshotTypes, value: owner) >= 0)
                 {
-                    Startup.SetUnitInitialized(index, value: _startupMarks[index]);
+                    Startup.SetUnitInitialized(index, isInitialized: _startupMarks[index]);
                 }
             }
         }

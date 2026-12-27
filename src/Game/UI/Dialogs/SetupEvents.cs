@@ -188,8 +188,7 @@ public sealed partial class SetupEvents(UIContext ui) : UIModule(ui), ISetupHost
                 UI.Engine.InstallReadMap(beside.Map);
                 if (fromStream)
                 {
-                    string saveFileName = ExtractFileName(fileName);
-                    UI.Engine.StrategicMap.FileName = Combine(Combine(UI.Engine.StartupDirectory, name: "Save"), name: saveFileName);
+                    UI.Engine.StrategicMap.FileName = Combine(Combine(UI.Engine.StartupDirectory, name: "Save"), name: fileNameLocal);
                 }
             }
         }
@@ -225,7 +224,7 @@ public sealed partial class SetupEvents(UIContext ui) : UIModule(ui), ISetupHost
     {
         if (SetupControl.Status.Contains(SetupStatuses.Busy))
         {
-            SetupControl.DataReceived(data, size, senderId: fromId);
+            SetupControl.DataReceived(data, byteCount: size, senderId: fromId);
         }
 
         StrategicMap? strategicMap = UI.Engine.StrategicMapOrNull;
@@ -233,7 +232,7 @@ public sealed partial class SetupEvents(UIContext ui) : UIModule(ui), ISetupHost
         {
             if (strategicMap.PlayerCommunicator.PlayerCommunicationControl is RemotePlayerCommunicationControl remote)
             {
-                remote.DataReceived(data, size, systemId: fromId);
+                remote.DataReceived(data, byteCount: size, systemId: fromId);
             }
         }
     }

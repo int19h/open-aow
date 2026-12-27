@@ -95,7 +95,7 @@ public partial class ItemHexSprite : SingleHexSprite, ITurnCycle
     public override bool CanSelect(int pixelX, int pixelY) => Owner.FogCount != 0 || !GetEngine().StrategicMap.FogEnabled;
 
     // Army.PAS:5255
-    public override string EditName() => AbilityRules.TranslateResourceString(GetEngine(), S: GameText.ItemBagText);
+    public override string EditName() => AbilityRules.TranslateResourceString(GetEngine(), text: GameText.ItemBagText);
 
     // Army.PAS:5228
     public void ItemsChanged(object sender)

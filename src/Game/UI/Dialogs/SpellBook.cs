@@ -248,27 +248,27 @@ public sealed partial class SpellBook(UIContext ui) : UIModule(ui)
                     RightHeaderLabel.Text = researchSpell;
                     break;
                 case 0:
-                    _spells.Clear();
-                    UI.Engine.StrategicMap.Players.GetPlayers(UI.Engine.StrategicMap.SeatedPlayer).MagicControl.ListSpells(_spells, spellTypes: _spellType.ToFlag());
-                    _spells.SortOnLevel();
-                    string strategicLeftSpellTypeText = UI.Engine.TranslateResourceString(GameTables.SpellTypeTexts[(int)_spellType]);
-                    string strategicLeftHeader = AbilityRules.Format(UI.Engine.TranslateResourceString(s_castSpellFormat), arguments: [strategicLeftSpellTypeText]);
-                    LeftHeaderLabel.Text = strategicLeftHeader;
-                    string strategicRightSpellTypeText = UI.Engine.TranslateResourceString(GameTables.SpellTypeTexts[(int)_spellType]);
-                    string strategicRightHeader = AbilityRules.Format(UI.Engine.TranslateResourceString(s_castSpellFormat), arguments: [strategicRightSpellTypeText]);
-                    RightHeaderLabel.Text = strategicRightHeader;
-                    break;
+                    {
+                        _spells.Clear();
+                        UI.Engine.StrategicMap.Players.GetPlayers(UI.Engine.StrategicMap.SeatedPlayer).MagicControl.ListSpells(_spells, spellTypes: _spellType.ToFlag());
+                        _spells.SortOnLevel();
+                        string spellTypeText = UI.Engine.TranslateResourceString(GameTables.SpellTypeTexts[(int)_spellType]);
+                        string header = AbilityRules.Format(UI.Engine.TranslateResourceString(s_castSpellFormat), arguments: [spellTypeText]);
+                        LeftHeaderLabel.Text = header;
+                        RightHeaderLabel.Text = header;
+                        break;
+                    }
                 case 1:
-                    _spells.Clear();
-                    UI.Engine.StrategicMap.Players.GetPlayers(UI.Engine.CombatMap.SeatedPlayer).MagicControl.ListSpells(_spells, spellTypes: _spellType.ToFlag());
-                    _spells.SortOnLevel();
-                    string combatLeftSpellTypeText = UI.Engine.TranslateResourceString(GameTables.SpellTypeTexts[(int)_spellType]);
-                    string combatLeftHeader = AbilityRules.Format(UI.Engine.TranslateResourceString(s_castSpellFormat), arguments: [combatLeftSpellTypeText]);
-                    LeftHeaderLabel.Text = combatLeftHeader;
-                    string combatRightSpellTypeText = UI.Engine.TranslateResourceString(GameTables.SpellTypeTexts[(int)_spellType]);
-                    string combatRightHeader = AbilityRules.Format(UI.Engine.TranslateResourceString(s_castSpellFormat), arguments: [combatRightSpellTypeText]);
-                    RightHeaderLabel.Text = combatRightHeader;
-                    break;
+                    {
+                        _spells.Clear();
+                        UI.Engine.StrategicMap.Players.GetPlayers(UI.Engine.CombatMap.SeatedPlayer).MagicControl.ListSpells(_spells, spellTypes: _spellType.ToFlag());
+                        _spells.SortOnLevel();
+                        string spellTypeText = UI.Engine.TranslateResourceString(GameTables.SpellTypeTexts[(int)_spellType]);
+                        string header = AbilityRules.Format(UI.Engine.TranslateResourceString(s_castSpellFormat), arguments: [spellTypeText]);
+                        LeftHeaderLabel.Text = header;
+                        RightHeaderLabel.Text = header;
+                        break;
+                    }
                 default:
                     break;
             }
@@ -513,8 +513,7 @@ public sealed partial class SpellBook(UIContext ui) : UIModule(ui)
                         else
                         {
                             CastingButton.Visible = false;
-                            string turnsLeftText = DurationText.FormatTurnsLeftString(UI.Engine, turns: Hero.CastingTurnsLeft());
-                            CastingStatusLabel.Text = $"({turnsLeftText})";
+                            CastingStatusLabel.Text = $"({formatTurnsLeftString})";
                         }
                     }
                     else

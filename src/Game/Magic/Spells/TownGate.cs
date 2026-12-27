@@ -21,7 +21,7 @@ public class TownGate : CityTargetSpell
     // CitySpells.pas:421
     public TownGate(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, spellId: SpellId.TownGate)
     {
-        SpellName = AbilityRules.TranslateResourceString(GetEngine(), S: s_townGateText);
+        SpellName = AbilityRules.TranslateResourceString(GetEngine(), text: s_townGateText);
         CityTargetMode = CityTargetModes.Own | CityTargetModes.SkipSource;
         BaseManaCost = 5;
         SpellLevel = 3;
@@ -57,7 +57,7 @@ public class TownGate : CityTargetSpell
             {
                 newArmyHexSprite.Army.SetPlayer(armyHexSprite.Army.Player);
                 _ = newArmyHexSprite.Army.AddUnitSelection(armyHexSprite.Army.Units, selection);
-                _ = GetEngine().StrategicMap.PlaceHex(newArmyHexSprite, townGateEvent.TeleportLocation.X, townGateEvent.TeleportLocation.Y, L: townGateEvent.TeleportLocation.MapLevel);
+                _ = GetEngine().StrategicMap.PlaceHex(newArmyHexSprite, townGateEvent.TeleportLocation.X, townGateEvent.TeleportLocation.Y, mapLevel: townGateEvent.TeleportLocation.MapLevel);
             }
             catch
             {
@@ -79,8 +79,8 @@ public class TownGate : CityTargetSpell
         }
 
         StrategicMap engineStrategicMap = GetEngine().StrategicMap;
-        bool showSource = engineStrategicMap.SeatedPlayer == source.Player || engineStrategicMap.Visible(x, y, L: mapLevel, radius: 0);
-        bool showTarget = engineStrategicMap.SeatedPlayer == source.Player || engineStrategicMap.Visible(field.HexX, field.HexY, L: field.HexLevel, radius: 0);
+        bool showSource = engineStrategicMap.SeatedPlayer == source.Player || engineStrategicMap.Visible(x, y, mapLevel: mapLevel, radius: 0);
+        bool showTarget = engineStrategicMap.SeatedPlayer == source.Player || engineStrategicMap.Visible(field.HexX, field.HexY, mapLevel: field.HexLevel, radius: 0);
         ImageSequenceAnimation animation;
         if (showSource)
         {
@@ -89,7 +89,7 @@ public class TownGate : CityTargetSpell
             {
                 animation = new ImageSequenceAnimation(null) { Holder = CreationHolder() };
                 animation.SetImageSequence(gamePack.SpellControl[SpellId].CastImages.ImageSequences[0]);
-                _ = engineStrategicMap.PlaceHex(animation, x, y, L: mapLevel);
+                _ = engineStrategicMap.PlaceHex(animation, x, y, mapLevel: mapLevel);
             }
         }
 
@@ -100,7 +100,7 @@ public class TownGate : CityTargetSpell
             {
                 animation = new ImageSequenceAnimation(null) { Holder = CreationHolder() };
                 animation.SetImageSequence(engineGamePack.SpellControl[SpellId].CastImages.ImageSequences[0]);
-                _ = GetEngine().StrategicMap.PlaceHex(animation, field.HexX, field.HexY, L: field.HexLevel);
+                _ = GetEngine().StrategicMap.PlaceHex(animation, field.HexX, field.HexY, mapLevel: field.HexLevel);
             }
         }
 
@@ -118,7 +118,7 @@ public class TownGate : CityTargetSpell
         }
 
         StrategicMap watchingStrategicMap = GetEngine().StrategicMap;
-        if (watchingStrategicMap.SeatedPlayer == source.Player || watchingStrategicMap.Watching(x, y, L: mapLevel, radius: 0) || watchingStrategicMap.Watching(field.HexX, field.HexY, L: field.HexLevel, radius: 0))
+        if (watchingStrategicMap.SeatedPlayer == source.Player || watchingStrategicMap.Watching(x, y, mapLevel: mapLevel, radius: 0) || watchingStrategicMap.Watching(field.HexX, field.HexY, mapLevel: field.HexLevel, radius: 0))
         {
             _ = GetEngine().GamePack.SpellControl[SpellId].CastSounds.Play(0);
         }

@@ -96,7 +96,7 @@ public class StormSpell : Spell
             int mapLevel = location.MapLevel;
             if (mapLevel != 0)
             {
-                return new Verdict.Refused(AbilityRules.TranslateResourceString(GetEngine(), S: GameText.CannotCastSpellInUndergroundText));
+                return new Verdict.Refused(AbilityRules.TranslateResourceString(GetEngine(), text: GameText.CannotCastSpellInUndergroundText));
             }
         }
 
@@ -123,10 +123,10 @@ public class StormSpell : Spell
             selection.SourceLocation = new MapCoordinate((sbyte)x, (sbyte)y, (sbyte)mapLevel);
             GetEngine().StrategicMap.MakeVisible(x, y, mapLevel, radius: 5);
             string name = _targetStorm.Name();
-            string format = DelphiFormat.Format(AbilityRules.TranslateResourceString(GetEngine(), S: GameText.SelectTargetLocationForOnMapFormat), args: [name]);
+            string format = DelphiFormat.Format(AbilityRules.TranslateResourceString(GetEngine(), text: GameText.SelectTargetLocationForOnMapFormat), args: [name]);
             selection.Text.Text = format;
             selection.Title = SpellName;
-            selection.CancelText = AbilityRules.TranslateResourceString(GetEngine(), S: GameText.CancelText);
+            selection.CancelText = AbilityRules.TranslateResourceString(GetEngine(), text: GameText.CancelText);
             selection.Range = 12;
             selection.Changed += TargetSelection_Changed;
             GamePack gamePack = GetEngine().GamePack;

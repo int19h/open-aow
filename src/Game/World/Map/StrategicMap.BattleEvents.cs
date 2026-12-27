@@ -40,7 +40,7 @@ public sealed partial class StrategicMap
     {
         if (!_isBattleHoldingEventLogs)
         {
-            TriggerExecuteEventLog(log, immediate: false, done: ShowSeatedPlayerCallback);
+            TriggerExecuteEventLog(log, isImmediate: false, done: ShowSeatedPlayerCallback);
             return;
         }
 

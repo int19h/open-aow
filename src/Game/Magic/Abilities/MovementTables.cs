@@ -29,15 +29,15 @@ internal static class MovementTables
         internal static ImmutableArray<MovePointTable> Tables { get; } = CreateMovePointTables(emulatesOriginalBugs: false);
     }
 
-    // Issue 518 (docs/specs/deviations.md section 26): terrain -1 is the row in front of this mask's
+    // Issue 518 (docs/specs/deviations.md section 26): terrainNumber -1 is the row in front of this mask's
     // table. For a mask above 0 that row is terrain 15 of the previous mask, and CreateMovePointTables
     // leaves every terrain 15 entry at -1, impassable. Mask 0 has no previous table. The bytes in front
     // of the global array are not derived, so that index stays the direct read and still throws.
-    // ValidTerrain answers terrain -1 through section 21.
-    internal static sbyte Cost(int mask, int terrain, int overlay)
-        => terrain == -1 && mask > 0
+    // ValidTerrain answers terrainNumber -1 through section 21.
+    internal static sbyte Cost(int mask, int terrainNumber, int overlay)
+        => terrainNumber == -1 && mask > 0
             ? (sbyte)-1
-            : MovePointTables.ItemRef(mask)[terrain][overlay - FirstOverlay];
+            : MovePointTables.ItemRef(mask)[terrainNumber][overlay - FirstOverlay];
 
     private static ReadOnlySpan<byte> MoveBits => [1, 4, 2, 8, 16, 32, 64, 128];
 

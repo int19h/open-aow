@@ -136,7 +136,7 @@ public class Gems(CustomNode? owner) : ImageLibraryTerrainMapObject(owner), IAIT
                 int hexLevel = HexLevel;
                 int hexY = HexY;
                 int hexX = HexX;
-                isWatched = watchMap.Watching(hexX, hexY, L: hexLevel, radius: 0);
+                isWatched = watchMap.Watching(hexX, hexY, mapLevel: hexLevel, radius: 0);
             }
 
             if (isWatched)
@@ -150,7 +150,7 @@ public class Gems(CustomNode? owner) : ImageLibraryTerrainMapObject(owner), IAIT
             LocationTextEventLog log = new(null, holder: CreationHolder());
             StrategicMap eventLogMap = GetEngine().StrategicMap;
             log.Player = armyHexSprite.Army.Player;
-            log.Text = Format(AbilityRules.TranslateResourceString(GetEngine(), S: s_goldFoundFormat), args: [_amount.ToString(CultureInfo.InvariantCulture)]);
+            log.Text = Format(AbilityRules.TranslateResourceString(GetEngine(), text: s_goldFoundFormat), args: [_amount.ToString(CultureInfo.InvariantCulture)]);
             log.SetLocation(level: HexLevel, y: HexY, x: HexX);
             // The log reads the day and player of its creator engine, so it lands on that engine's map too.
             EventLogbook logbook = eventLogMap.Players.GetPlayers(armyHexSprite.Army.Player).EventLogbook;
@@ -171,7 +171,7 @@ public class Gems(CustomNode? owner) : ImageLibraryTerrainMapObject(owner), IAIT
         public override int ResourceUserClassId() => Gems.ClassId;
 
         // Gems.pas:134
-        public override string ResourceEditName() => AbilityRules.TranslateResourceString(GetEngine(), S: s_goldText);
+        public override string ResourceEditName() => AbilityRules.TranslateResourceString(GetEngine(), text: s_goldText);
 
         private static readonly string s_goldText = "Gold";
 

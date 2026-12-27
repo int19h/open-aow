@@ -126,7 +126,7 @@ public class PlayerControl(CustomNode? owner) : EngineObject(owner)
         {
             TextEventLog log = new NewDayEventLog(null, holder: CreationHolder())
             {
-                Text = AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), S: s_newDayFormat), arguments: [GetEngine().StrategicMap.Day]),
+                Text = AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), text: s_newDayFormat), arguments: [GetEngine().StrategicMap.Day]),
             };
             StrategicMap engineStrategicMap = GetEngine().StrategicMap;
             if (engineStrategicMap.DayLimit != 0 && engineStrategicMap.DayLimit - engineStrategicMap.Day <= 10)
@@ -183,13 +183,13 @@ public class PlayerControl(CustomNode? owner) : EngineObject(owner)
         {
             MessageEventLog messageLog = new(null, holder: CreationHolder())
             {
-                Title = AbilityRules.TranslateResourceString(GetEngine(), S: GameText.InfoText),
+                Title = AbilityRules.TranslateResourceString(GetEngine(), text: GameText.InfoText),
                 Buttons = MessageEventLogButtons.Ok,
                 Layout = MessageEventLogLayout.Normal,
             };
-            string turnLimitReached = AbilityRules.TranslateResourceString(GetEngine(), S: s_turnLimitReachedText);
+            string turnLimitReached = AbilityRules.TranslateResourceString(GetEngine(), text: s_turnLimitReachedText);
             messageLog.Message.Text = turnLimitReached;
-            GetEngine().StrategicMap.TriggerExecuteEventLog(messageLog, immediate: false, done: null);
+            GetEngine().StrategicMap.TriggerExecuteEventLog(messageLog, isImmediate: false, done: null);
             StrategicMap gameOverStrategicMap = GetEngine().StrategicMap;
             gameOverStrategicMap.GameOver(gameOverStrategicMap.SeatedPlayer, status: GameOverStatus.Lost);
             for (int playerNumber = 1, last = GetEngine().StrategicMap.Players.Count - 1; playerNumber <= last; playerNumber++)
@@ -261,16 +261,16 @@ public class PlayerControl(CustomNode? owner) : EngineObject(owner)
             Step(player, name: "mana victory", step: () => GetEngine().StrategicMap.Players.GetPlayers(player).MagicControl.CheckManaVictory(), location: nameof(NewTurn));
         }
 
-        StrategicMap saveHsmStrategicMap = GetEngine().StrategicMap;
-        if (saveHsmStrategicMap.DebugSave)
+        StrategicMap debugSaveMap = GetEngine().StrategicMap;
+        if (debugSaveMap.DebugSave)
         {
             try
             {
-                if (saveHsmStrategicMap.PlayMode == PlayMode.Simultaneous)
+                if (debugSaveMap.PlayMode == PlayMode.Simultaneous)
                 {
                     if (player == PlayerId.Independent)
                     {
-                        GetEngine().SaveHsm($"{GetEngine().StartupDirectory}DEBUG\\{saveHsmStrategicMap.MapName}{saveHsmStrategicMap.Day.ToString(CultureInfo.InvariantCulture)}_p{saveHsmStrategicMap.SeatedPlayer.ToOriginal().ToString(CultureInfo.InvariantCulture)}{FileBoundary.WriteExtension(DocumentKind.Save)}", progress: null, profile: GameProfile.WorldMap);
+                        GetEngine().SaveHsm($"{GetEngine().StartupDirectory}DEBUG\\{debugSaveMap.MapName}{debugSaveMap.Day.ToString(CultureInfo.InvariantCulture)}_p{debugSaveMap.SeatedPlayer.ToOriginal().ToString(CultureInfo.InvariantCulture)}{FileBoundary.WriteExtension(DocumentKind.Save)}", progress: null, profile: GameProfile.WorldMap);
                     }
                 }
                 else
@@ -328,7 +328,7 @@ public class PlayerControl(CustomNode? owner) : EngineObject(owner)
             catch (Exception error)
             {
                 HostLog.FallbackAtCallSite(RtlHost.Logger, error: error);
-                string format = AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), S: GameText.CouldNotSaveFormat), arguments: [fileName]);
+                string format = AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), text: GameText.CouldNotSaveFormat), arguments: [fileName]);
                 GetEngine().StrategicMap.ShowWarning(format);
             }
         }
@@ -342,7 +342,7 @@ public class PlayerControl(CustomNode? owner) : EngineObject(owner)
             catch (Exception error)
             {
                 HostLog.FallbackAtCallSite(RtlHost.Logger, error: error);
-                string format = AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), S: GameText.CouldNotSaveFormat), arguments: [fileName]);
+                string format = AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), text: GameText.CouldNotSaveFormat), arguments: [fileName]);
                 GetEngine().StrategicMap.ShowWarning(format);
             }
         }
@@ -526,27 +526,27 @@ public class PlayerControl(CustomNode? owner) : EngineObject(owner)
                     _waitingExit = new WaitingExit(mode, Callback: done, SaveChoice: null);
                     log = new MessageEventLog(null, holder: CreationHolder())
                     {
-                        Title = AbilityRules.TranslateResourceString(GetEngine(), S: s_confirmText),
+                        Title = AbilityRules.TranslateResourceString(GetEngine(), text: s_confirmText),
                         Buttons = MessageEventLogButtons.YesNoCancel,
                         Layout = MessageEventLogLayout.Normal,
                     };
-                    string yourAboutToExitAMultiPlayerGame = AbilityRules.TranslateResourceString(GetEngine(), S: s_yourAboutToExitMultiPlayerGameText);
+                    string yourAboutToExitAMultiPlayerGame = AbilityRules.TranslateResourceString(GetEngine(), text: s_yourAboutToExitMultiPlayerGameText);
                     _ = log.Message.Add(yourAboutToExitAMultiPlayerGame);
-                    string translatedText = AbilityRules.TranslateResourceString(GetEngine(), S: s_doYouWantToContinueExitingText);
+                    string translatedText = AbilityRules.TranslateResourceString(GetEngine(), text: s_doYouWantToContinueExitingText);
                     _ = log.Message.Add(translatedText);
-                    GetEngine().StrategicMap.TriggerTypedExecuteEventLog(log, immediate: false, done: ExitNetworkGameCallback);
+                    GetEngine().StrategicMap.TriggerTypedExecuteEventLog(log, isImmediate: false, done: ExitNetworkGameCallback);
                 }
                 else
                 {
                     log = new MessageEventLog(null, holder: CreationHolder())
                     {
-                        Title = AbilityRules.TranslateResourceString(GetEngine(), S: GameText.MessageText),
+                        Title = AbilityRules.TranslateResourceString(GetEngine(), text: GameText.MessageText),
                         Buttons = MessageEventLogButtons.Ok,
                         Layout = MessageEventLogLayout.Normal,
                     };
-                    string pleaseWaitTillItIsYourTurn = AbilityRules.TranslateResourceString(GetEngine(), S: s_pleaseWaitTillItIsYourTurnText);
+                    string pleaseWaitTillItIsYourTurn = AbilityRules.TranslateResourceString(GetEngine(), text: s_pleaseWaitTillItIsYourTurnText);
                     _ = log.Message.Add(pleaseWaitTillItIsYourTurn);
-                    GetEngine().StrategicMap.TriggerExecuteEventLog(log, immediate: false, done: null);
+                    GetEngine().StrategicMap.TriggerExecuteEventLog(log, isImmediate: false, done: null);
                 }
             }
             else
@@ -566,28 +566,28 @@ public class PlayerControl(CustomNode? owner) : EngineObject(owner)
                             _waitingExit = new WaitingExit(mode, Callback: done, SaveChoice: choice);
                             log = new MessageEventLog(null, holder: CreationHolder())
                             {
-                                Title = AbilityRules.TranslateResourceString(GetEngine(), S: s_confirmText),
+                                Title = AbilityRules.TranslateResourceString(GetEngine(), text: s_confirmText),
                                 Buttons = MessageEventLogButtons.YesNoCancel,
                                 Layout = MessageEventLogLayout.Normal,
                             };
                             if (namedFile is not null)
                             {
                                 // The message names the file the save writes (own-formats.md 4.2).
-                                string format = AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), S: s_saveGameFormat), arguments: [namedFile]);
+                                string format = AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), text: s_saveGameFormat), arguments: [namedFile]);
                                 _ = log.Message.Add(format);
                             }
                             else
                             {
-                                string doYouWantToSaveThisGame = AbilityRules.TranslateResourceString(GetEngine(), S: s_doYouWantToSaveThisGameText);
+                                string doYouWantToSaveThisGame = AbilityRules.TranslateResourceString(GetEngine(), text: s_doYouWantToSaveThisGameText);
                                 _ = log.Message.Add(doYouWantToSaveThisGame);
                             }
 
-                            GetEngine().StrategicMap.TriggerTypedExecuteEventLog(log, immediate: false, done: SaveGameOnExitCallback);
+                            GetEngine().StrategicMap.TriggerTypedExecuteEventLog(log, isImmediate: false, done: SaveGameOnExitCallback);
                         }
                         else
                         {
                             // Reload comes from the load window, which passes a callback.
-                            done!(mode, Exited: true);
+                            done!(mode, hasExited: true);
                         }
                     }
                     else
@@ -606,7 +606,7 @@ public class PlayerControl(CustomNode? owner) : EngineObject(owner)
         }
         else
         {
-            done?.Invoke(mode, Exited: false);
+            done?.Invoke(mode, hasExited: false);
         }
     }
 
@@ -676,7 +676,7 @@ public class PlayerControl(CustomNode? owner) : EngineObject(owner)
                     {
                         PlayerConnectionEventLog log = new(null, holder: CreationHolder());
                         log.Setup(PlayerId.FromOriginal((sbyte)playerNumber), reason: 2);
-                        GetEngine().StrategicMap.TriggerExecuteEventLog(log, immediate: false, done: null);
+                        GetEngine().StrategicMap.TriggerExecuteEventLog(log, isImmediate: false, done: null);
                         _disconnectedPlayers.RemoveAt(i);
                     }
                 }
@@ -693,7 +693,7 @@ public class PlayerControl(CustomNode? owner) : EngineObject(owner)
     {
         PlayerConnectionEventLog log = new(null, holder: CreationHolder());
         log.Setup(null, reason: 2);
-        GetEngine().StrategicMap.TriggerExecuteEventLog(log, immediate: false, done: null);
+        GetEngine().StrategicMap.TriggerExecuteEventLog(log, isImmediate: false, done: null);
     }
 
     // PlayerC.PAS:289
@@ -717,7 +717,7 @@ public class PlayerControl(CustomNode? owner) : EngineObject(owner)
                 PlayerConnectionEventLog log = new(null, holder: CreationHolder());
                 log.Setup(null, reason: 3);
                 StrategicMap strategicMap = GetEngine().StrategicMap;
-                strategicMap.TriggerExecuteEventLog(log, immediate: strategicMap.Combat is not null, done: null);
+                strategicMap.TriggerExecuteEventLog(log, isImmediate: strategicMap.Combat is not null, done: null);
                 _outOfSyncShown = true;
             }
             else
@@ -739,13 +739,13 @@ public class PlayerControl(CustomNode? owner) : EngineObject(owner)
 
         if (mode != ExitGameMode.Terminate)
         {
-            done?.Invoke(mode, Exited: false);
+            done?.Invoke(mode, hasExited: false);
             return true;
         }
 
         bool restore = waiting.SaveChoice is not null;
         _waitingExit = null;
-        waiting.Callback?.Invoke(waiting.Mode, Exited: false);
+        waiting.Callback?.Invoke(waiting.Mode, hasExited: false);
         _waitingExit = new WaitingExit(
             ExitGameMode.Terminate,
             Callback: done,
@@ -763,7 +763,7 @@ public class PlayerControl(CustomNode? owner) : EngineObject(owner)
         _waitingExit = null;
         if (waiting is WaitingExit exit)
         {
-            exit.Callback?.Invoke(exit.Mode, Exited: hasExited);
+            exit.Callback?.Invoke(exit.Mode, hasExited: hasExited);
         }
     }
 
@@ -790,7 +790,7 @@ public class PlayerControl(CustomNode? owner) : EngineObject(owner)
             catch (Exception error)
             {
                 HostLog.FallbackAtCallSite(RtlHost.Logger, error: error);
-                string format = AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), S: GameText.CouldNotSaveFormat), arguments: [RtlHost.Files.HostPath(log.FileName)]);
+                string format = AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), text: GameText.CouldNotSaveFormat), arguments: [RtlHost.Files.HostPath(log.FileName)]);
                 GetEngine().StrategicMap.ShowWarning(format);
             }
         }
@@ -822,7 +822,7 @@ public class PlayerControl(CustomNode? owner) : EngineObject(owner)
                     ? FileDialogWindow.SaveBaseName(fileName, kind: DocumentKind.ForExtension(ExtractFileExt(fileName)), fromFile: true)
                     : strategicMap.MapName;
                 saveLog.Directory = $"{GetEngine().StartupDirectory}Save\\";
-                strategicMap.TriggerTypedExecuteEventLog(saveLog, immediate: false, done: ExitSaveGameCallback);
+                strategicMap.TriggerTypedExecuteEventLog(saveLog, isImmediate: false, done: ExitSaveGameCallback);
             }
             else
             {
@@ -848,7 +848,7 @@ public class PlayerControl(CustomNode? owner) : EngineObject(owner)
                 catch (Exception error)
                 {
                     HostLog.FallbackAtCallSite(RtlHost.Logger, error: error);
-                    string format = AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), S: GameText.CouldNotSaveFormat), arguments: [RtlHost.Files.HostPath(savedName)]);
+                    string format = AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), text: GameText.CouldNotSaveFormat), arguments: [RtlHost.Files.HostPath(savedName)]);
                     engine.StrategicMap.ShowWarning(format);
                 }
 
@@ -901,7 +901,7 @@ public class PlayerControl(CustomNode? owner) : EngineObject(owner)
         if (log.PressedButton == PressedEventLogButton.Yes)
         {
             PasswordEventLog passwordLog = new(null, holder: CreationHolder());
-            GetEngine().StrategicMap.TriggerTypedExecuteEventLog(passwordLog, immediate: false, done: ValidatePasswordCallback);
+            GetEngine().StrategicMap.TriggerTypedExecuteEventLog(passwordLog, isImmediate: false, done: ValidatePasswordCallback);
         }
         else
         {
@@ -917,15 +917,15 @@ public class PlayerControl(CustomNode? owner) : EngineObject(owner)
         {
             MessageEventLog messageLog = new(null, holder: CreationHolder())
             {
-                Title = AbilityRules.TranslateResourceString(GetEngine(), S: GameText.WarningText),
+                Title = AbilityRules.TranslateResourceString(GetEngine(), text: GameText.WarningText),
                 Buttons = MessageEventLogButtons.YesNo,
             };
-            string passwordFailed = AbilityRules.TranslateResourceString(GetEngine(), S: s_passwordFailedText);
+            string passwordFailed = AbilityRules.TranslateResourceString(GetEngine(), text: s_passwordFailedText);
             messageLog.Message.Text = passwordFailed;
             _ = messageLog.Message.Add("");
-            string translatedText = AbilityRules.TranslateResourceString(GetEngine(), S: s_doYouWantToTryAgainText);
+            string translatedText = AbilityRules.TranslateResourceString(GetEngine(), text: s_doYouWantToTryAgainText);
             _ = messageLog.Message.Add(translatedText);
-            GetEngine().StrategicMap.TriggerTypedExecuteEventLog(messageLog, immediate: false, done: PasswordTryAgainCallback);
+            GetEngine().StrategicMap.TriggerTypedExecuteEventLog(messageLog, isImmediate: false, done: PasswordTryAgainCallback);
         }
         else
         {
@@ -943,7 +943,7 @@ public class PlayerControl(CustomNode? owner) : EngineObject(owner)
 
         _password = password;
         PasswordEventLog log = new(null, holder: CreationHolder());
-        GetEngine().StrategicMap.TriggerTypedExecuteEventLog(log, immediate: false, done: ValidatePasswordCallback);
+        GetEngine().StrategicMap.TriggerTypedExecuteEventLog(log, isImmediate: false, done: ValidatePasswordCallback);
     }
 
     // PlayerC.PAS:551

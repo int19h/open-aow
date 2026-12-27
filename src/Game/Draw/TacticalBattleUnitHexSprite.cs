@@ -613,7 +613,7 @@ public partial class TacticalBattleUnitHexSprite(CustomNode? owner) : UnitHexSpr
             {
                 CombatAbilityRef ability2 = Abilities[i];
                 AbilityType abilityType = engine.GamePack.AbilityControl[ability2.Ability].GetAbilityType();
-                _ = types.Add(AbilityRules.TranslateResourceString(engine, S: GameTables.AbilityTypeTexts[(int)abilityType]));
+                _ = types.Add(AbilityRules.TranslateResourceString(engine, text: GameTables.AbilityTypeTexts[(int)abilityType]));
             }
 
             if (sources is not null)

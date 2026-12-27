@@ -29,7 +29,7 @@ public sealed class LayoutValueTests
         Assert.Equal(-2, actual: terrain.GetTerrain(0).ToOriginal());
         Assert.Equal(5, actual: terrain.GetOverlay(0).ToOriginal());
         Assert.True(terrain.GetUsed(0));
-        terrain.SetTerrain(1, value: 3);
+        terrain.SetTerrain(1, terrainNumber: 3);
         Assert.Equal(0xFE03, terrain.GetTandO(1));
         Assert.Equal(0xFEFE, terrain.GetTandO(2));
         terrain.SetTandO(2, terrainAndOverlay: 0x8080);

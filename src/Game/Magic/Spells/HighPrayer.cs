@@ -14,7 +14,7 @@ public class HighPrayer : CombatSpell
     // CombatSpells.pas:996
     public HighPrayer(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, spellId: SpellId.HighPrayer)
     {
-        SpellName = AbilityRules.TranslateResourceString(GetEngine(), S: s_highPrayerText);
+        SpellName = AbilityRules.TranslateResourceString(GetEngine(), text: s_highPrayerText);
         CombatInfo = CombatInfo with
         {
             Attack = 6,

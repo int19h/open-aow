@@ -16,7 +16,7 @@ public class LifeMasteryEnchantment : GlobalEnchantment
     public LifeMasteryEnchantment(CustomNode? owner, EngineObject holder) : base(owner)
     {
         Holder = holder;
-        Name = AbilityRules.TranslateResourceString(GetEngine(), S: GameText.LifeMasteryText);
+        Name = AbilityRules.TranslateResourceString(GetEngine(), text: GameText.LifeMasteryText);
         EnchantmentType = GlobalEnchantmentType.None;
         DispelMana = 175;
     }
@@ -42,7 +42,7 @@ public class LifeMasteryEnchantment : GlobalEnchantment
     {
         Verdict verdict = base.CanActivate(player);
         return verdict.IsAllowed && GetEngine().StrategicMap.Players.GetPlayers(player).MagicControl.ActiveEnchantments.Contains(PlayerEnchantmentTypes.LifeMastery)
-            ? new Verdict.Refused(DelphiFormat.Format(AbilityRules.TranslateResourceString(GetEngine(), S: GameText.IsAlreadyActiveFormat), args: [GetName()]))
+            ? new Verdict.Refused(DelphiFormat.Format(AbilityRules.TranslateResourceString(GetEngine(), text: GameText.IsAlreadyActiveFormat), args: [GetName()]))
             : verdict;
     }
 

@@ -114,7 +114,7 @@ public class JoinEventLog(CustomNode? owner, EngineObject holder) : EventLog(own
     public virtual Verdict Accept()
         => GetEngine().StrategicMap.Players.GetPlayers(Player).Gems >= Gold
             ? Verdict.Allow
-            : new Verdict.Refused(AbilityRules.TranslateResourceString(GetEngine(), S: GameText.NotEnoughGoldText));
+            : new Verdict.Refused(AbilityRules.TranslateResourceString(GetEngine(), text: GameText.NotEnoughGoldText));
 
     // Diplomacy.pas:105
     public virtual bool Cancel() => true;

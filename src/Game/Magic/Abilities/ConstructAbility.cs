@@ -13,7 +13,7 @@ public class ConstructAbility : AdjustableAbility
     // AoWAb.PAS:5537
     public ConstructAbility(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, abilityId: AbilityId.Construct)
     {
-        AbilityName = AbilityRules.TranslateResourceString(GetEngine(), S: s_constructText);
+        AbilityName = AbilityRules.TranslateResourceString(GetEngine(), text: s_constructText);
         AbilityType = AbilityType.Enhancement;
         SelectionTypes = AbilitySelectionTypes.Unit;
         ConstructionControls = new ConstructionControlList(null) { Holder = CreationHolder() };

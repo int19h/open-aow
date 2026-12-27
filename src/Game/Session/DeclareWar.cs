@@ -15,9 +15,9 @@ public sealed record DeclareWar : DiplomaticProposal
 
     public override int Icon => 9;
 
-    public override string Name(DiplomaticAction action) => AbilityRules.TranslateResourceString(action.GetEngine(), S: GameText.DeclareWarText);
+    public override string Name(DiplomaticAction action) => AbilityRules.TranslateResourceString(action.GetEngine(), text: GameText.DeclareWarText);
 
-    public override string LogText(DiplomaticAction action) => AbilityRules.TranslateResourceString(action.GetEngine(), S: GameTables.WarText);
+    public override string LogText(DiplomaticAction action) => AbilityRules.TranslateResourceString(action.GetEngine(), text: GameTables.WarText);
 
     public override int MiddleIcon(DiplomaticAction action) => 0x15;
 
@@ -32,7 +32,7 @@ public sealed record DeclareWar : DiplomaticProposal
         strategicMap.Players.SetDiplomaticRelation(action.Source, otherPlayer: action.Target, relation: DiplomaticRelation.War);
         if (action.Source == action.GetEngine().StrategicMap.SeatedPlayer)
         {
-            string warDeclared = AbilityRules.TranslateResourceString(action.GetEngine(), S: s_warDeclaredText);
+            string warDeclared = AbilityRules.TranslateResourceString(action.GetEngine(), text: s_warDeclaredText);
             action.GetEngine().StrategicMap.ShowMessage(warDeclared);
         }
 

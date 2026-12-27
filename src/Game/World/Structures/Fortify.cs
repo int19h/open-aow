@@ -17,10 +17,10 @@ public sealed record Fortify : ProductionOrder
     public override CityAction CityAction => CityAction.Fortify;
 
     public override string Name(ProductionControl control)
-        => control.ProductionCity() is not null ? AbilityRules.TranslateResourceString(control.GetEngine(), S: GameText.FortifyText) : base.Name(control);
+        => control.ProductionCity() is not null ? AbilityRules.TranslateResourceString(control.GetEngine(), text: GameText.FortifyText) : base.Name(control);
 
     public override string NameProgressive(ProductionControl control)
-        => control.ProductionCity() is not null ? AbilityRules.TranslateResourceString(control.GetEngine(), S: s_fortifyingText) : base.NameProgressive(control);
+        => control.ProductionCity() is not null ? AbilityRules.TranslateResourceString(control.GetEngine(), text: s_fortifyingText) : base.NameProgressive(control);
 
     public override Verdict CanExecute(ProductionControl control)
     {
@@ -35,7 +35,7 @@ public sealed record Fortify : ProductionOrder
             ? new Verdict.Refused()
             : control.GetEngine().StrategicMap.Players.GetPlayers(control.GetPlayer()).Gems >= fortifyCost
                 ? Verdict.Allow
-                : new Verdict.Refused(AbilityRules.TranslateResourceString(control.GetEngine(), S: GameText.NotEnoughGoldText));
+                : new Verdict.Refused(AbilityRules.TranslateResourceString(control.GetEngine(), text: GameText.NotEnoughGoldText));
     }
 
     public override void Executed(ProductionControl control)
@@ -90,7 +90,7 @@ public sealed record Fortify : ProductionOrder
                 break;
         }
 
-        Log(control, city, text: DelphiFormat.Format(AbilityRules.TranslateResourceString(control.GetEngine(), S: s_cityFortifiedFormat), args: [city.GetName()]));
+        Log(control, city, text: DelphiFormat.Format(AbilityRules.TranslateResourceString(control.GetEngine(), text: s_cityFortifiedFormat), args: [city.GetName()]));
         city.UpdateImages();
         ChangeRelation(control, city, change: 5);
         control.ProductionDone();

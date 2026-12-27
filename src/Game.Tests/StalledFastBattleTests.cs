@@ -82,14 +82,14 @@ public sealed class StalledFastBattleTests(ITestOutputHelper output)
                 attackerRelation: 0,
                 attackerX: _attackerField.HexX,
                 attackerY: _attackerField.HexY,
-                attackerL: _attackerField.HexLevel,
-                defenderPlayer: 2,
+                attackerMapLevel: _attackerField.HexLevel,
+                defenderPlayerNumber: 2,
                 defenderRelation: 0,
                 x: _defenderField.HexX,
                 y: _defenderField.HexY,
-                L: _defenderField.HexLevel,
+                mapLevel: _defenderField.HexLevel,
                 logActions: true);
-            battle.InitializeDefaultArmies(attacker.Army, _attackerField.HexX, _attackerField.HexY, L: _attackerField.HexLevel);
+            battle.InitializeDefaultArmies(attacker.Army, _attackerField.HexX, _attackerField.HexY, mapLevel: _attackerField.HexLevel);
             battle.Initialize();
             battle.Activate();
             Map.GetEngine().Random.Seed = seed;

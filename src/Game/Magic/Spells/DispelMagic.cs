@@ -18,7 +18,7 @@ public class DispelMagic : UnitSpell
     // UnitSpells.pas:1000
     public DispelMagic(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, spellId: SpellId.DispelMagic)
     {
-        SpellName = AbilityRules.TranslateResourceString(GetEngine(), S: GameText.DispelMagicText);
+        SpellName = AbilityRules.TranslateResourceString(GetEngine(), text: GameText.DispelMagicText);
         BaseManaCost = 5;
         SpellLevel = 1;
         MagicSphere = MagicSphere.Cosmos;
@@ -85,12 +85,12 @@ public class DispelMagic : UnitSpell
             {
                 if (count > 0)
                 {
-                    string format = Format(AbilityRules.TranslateResourceString(GetEngine(), S: GameText.SpellsSuccessfullyDispelledFormat), args: [count.ToString(CultureInfo.InvariantCulture)]);
+                    string format = Format(AbilityRules.TranslateResourceString(GetEngine(), text: GameText.SpellsSuccessfullyDispelledFormat), args: [count.ToString(CultureInfo.InvariantCulture)]);
                     GetEngine().StrategicMap.ShowMessage(format);
                 }
                 else
                 {
-                    string dispelMagicFailed = AbilityRules.TranslateResourceString(GetEngine(), S: GameText.DispelMagicFailedText);
+                    string dispelMagicFailed = AbilityRules.TranslateResourceString(GetEngine(), text: GameText.DispelMagicFailedText);
                     GetEngine().StrategicMap.ShowMessage(dispelMagicFailed);
                 }
             }

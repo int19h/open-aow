@@ -278,20 +278,20 @@ public partial class GameMap : OwningNode, IEngineAttachment
     }
 
     // HSMAP.PAS:141, then AoWHSMap.PAS:440.
-    public virtual void TriggerTerrainChangedEvent(in Rect R, int L)
+    public virtual void TriggerTerrainChangedEvent(in Rect rectangle, int mapLevel)
     {
         TerrainChangedNotification.TerrainChangedInfo info = default;
-        info.Rectangle = R;
-        info.Level = L;
-        MapLevel mapLevel = MapContainer.GetMapLevel(L);
-        info.MapLevel = mapLevel;
+        info.Rectangle = rectangle;
+        info.Level = mapLevel;
+        MapLevel level = MapContainer.GetMapLevel(mapLevel);
+        info.MapLevel = level;
         EventHandler<TerrainChangedEventArgs>? handlers = TerrainChanged;
         EventChecks.AtMostOneHandler(handlers, owner: this, eventName: nameof(TerrainChanged));
         handlers?.Invoke(this, e: new TerrainChangedEventArgs(info));
 
         if (MapChangedLockCount == 0)
         {
-            TriggerMapChangedEvent(R, L);
+            TriggerMapChangedEvent(rectangle, mapLevel);
         }
     }
 
@@ -350,13 +350,13 @@ public partial class GameMap : OwningNode, IEngineAttachment
     }
 
     // HSMAP.PAS:273
-    public virtual void FillLevelWithResource(int L, MapObjectResource resource)
+    public virtual void FillLevelWithResource(int mapLevel, MapObjectResource resource)
     {
         for (int y = 0, last = MapContainer.Height - 1; y <= last; y++)
         {
             for (int x = 0, lastX = MapContainer.Width - 1; x <= lastX; x++)
             {
-                _ = resource.PlaceResourceUser(this, x.TruncateToSByte(), y.TruncateToSByte(), L.TruncateToSByte());
+                _ = resource.PlaceResourceUser(this, x.TruncateToSByte(), y.TruncateToSByte(), mapLevel.TruncateToSByte());
             }
         }
     }
@@ -459,34 +459,34 @@ public partial class GameMap : OwningNode, IEngineAttachment
     }
 
     // HSMAP.PAS:284
-    public virtual int ChangeTerrain(EngineObject? mapObject, int X, int Y, int L, int radius, int terrainType)
+    public virtual int ChangeTerrain(EngineObject? mapObject, int x, int y, int mapLevel, int radius, int terrainType)
     {
         // The terrain is -1 (no terrain) or 0 to 15, checked here before the lock or any field changes.
         ArgumentOutOfRangeException.ThrowIfLessThan(terrainType, other: -1);
         ArgumentOutOfRangeException.ThrowIfGreaterThan(terrainType, other: 15);
         List<sbyte> list = [];
-        MapLevel mapLevel = MapContainer.GetMapLevel(L);
+        MapLevel level = MapContainer.GetMapLevel(mapLevel);
         // A throw between the walks leaves changed hexes, so it reports them.
         bool isChanged = true;
-        using HeldLock terrainLock = LockTerrainChangedEvent(mapLevel, X, Y, L: L, radius: radius, isChanged: () => isChanged);
+        using HeldLock terrainLock = LockTerrainChangedEvent(level, x, y, mapLevel: mapLevel, radius: radius, isChanged: () => isChanged);
         // The sprites of the hexes before this number have the new terrain. A finished change leaves no hex to restore.
         int unchangedHexNumber = 0;
-        using HeldLock newTerrain = new("terrain of the fields", release: () => RestoreTerrain(mapLevel, X, Y, radius: radius, firstHexNumber: unchangedHexNumber, restore: (field, hexNumber) =>
+        using HeldLock newTerrain = new("terrain of the fields", release: () => RestoreTerrain(level, x, y, radius: radius, firstHexNumber: unchangedHexNumber, restore: (restoredField, hexNumber) =>
         {
             // A rejected hex has its old terrain already.
             if (hexNumber < list.Count && list[hexNumber] != -127)
             {
-                field.SetTerrain(TerrainType.FromOriginal(list[hexNumber]));
+                restoredField.SetTerrain(TerrainType.FromOriginal(list[hexNumber]));
             }
         }));
         int count = 0;
-        HexNumberWalkData walk = new(X, Y, radius: 0);
+        HexNumberWalkData walk = new(x, y, radius: 0);
         MapField mapField;
         while (walk.Radius <= radius)
         {
-            if (walk.X >= 0 && walk.Y >= 0 && walk.X < mapLevel.Width && walk.Y < mapLevel.Height)
+            if (walk.X >= 0 && walk.Y >= 0 && walk.X < level.Width && walk.Y < level.Height)
             {
-                mapField = mapLevel.GetField(walk.X, walk.Y);
+                mapField = level.GetField(walk.X, walk.Y);
                 // HSMAP.PAS:304 keeps the stored number, -1 on a field with no terrain.
                 // A hex number past the stored cells grows the list and the gap stays 0, as TShortIntList.Put does.
                 list.SetGrowing(walk.HexNumber, value: mapField.TerrainNumber, fill: (sbyte)0);
@@ -496,12 +496,12 @@ public partial class GameMap : OwningNode, IEngineAttachment
             walk.Advance();
         }
 
-        walk = new(X, Y, radius: 0);
+        walk = new(x, y, radius: 0);
         while (walk.Radius <= radius)
         {
-            if (walk.X >= 0 && walk.Y >= 0 && walk.X < mapLevel.Width && walk.Y < mapLevel.Height)
+            if (walk.X >= 0 && walk.Y >= 0 && walk.X < level.Width && walk.Y < level.Height)
             {
-                mapField = mapLevel.GetField(walk.X, walk.Y);
+                mapField = level.GetField(walk.X, walk.Y);
                 if (!mapField.CanChangeTerrain(mapObject))
                 {
                     mapField.SetTerrain(TerrainType.FromOriginal(list[walk.HexNumber]));
@@ -513,15 +513,15 @@ public partial class GameMap : OwningNode, IEngineAttachment
             walk.Advance();
         }
 
-        walk = new(X, Y, radius: 0);
+        walk = new(x, y, radius: 0);
         while (walk.Radius <= radius)
         {
             // An out-of-map hex was never stored. The default 0 is not the rejected sentinel, so the bounds test still rejects the hex, as TShortIntList.Get does.
-            if (list.ItemOrDefault(walk.HexNumber, defaultValue: (sbyte)0) != -127 && walk.X >= 0 && walk.Y >= 0 && walk.X < mapLevel.Width && walk.Y < mapLevel.Height)
+            if (list.ItemOrDefault(walk.HexNumber, defaultValue: (sbyte)0) != -127 && walk.X >= 0 && walk.Y >= 0 && walk.X < level.Width && walk.Y < level.Height)
             {
-                mapLevel.GetField(walk.X, walk.Y).SetTerrain(TerrainType.FromOriginal((sbyte)terrainType));
+                level.GetField(walk.X, walk.Y).SetTerrain(TerrainType.FromOriginal((sbyte)terrainType));
                 unchangedHexNumber = walk.HexNumber + 1;
-                mapLevel.GetField(walk.X, walk.Y).TerrainChanged();
+                level.GetField(walk.X, walk.Y).TerrainChanged();
                 count += 1;
             }
 
@@ -534,25 +534,25 @@ public partial class GameMap : OwningNode, IEngineAttachment
     }
 
     // HSMAP.PAS:357
-    public virtual int ChangeTerrain(EngineObject? mapObject, int X, int Y, int L, int radius, ChangeTerrainProc changeTerrainProc, TerrainChangedProc? terrainChangedProc)
+    public virtual int ChangeTerrain(EngineObject? mapObject, int x, int y, int mapLevel, int radius, ChangeTerrainProc changeTerrain, TerrainChangedProc? terrainChanged)
     {
-        if (changeTerrainProc is not null)
+        if (changeTerrain is not null)
         {
             List<sbyte> orgList = [];
             List<sbyte> newList = [];
             HashSet<int> changed = [];
-            MapLevel mapLevel = MapContainer.GetMapLevel(L);
+            MapLevel level = MapContainer.GetMapLevel(mapLevel);
             int count = 0;
             // Every callback answers first, and each answer is checked against the contract of
             // ChangeTerrainProc before the lock is taken or any field changes. A callback reads its own field
             // only, so asking all of them before the fields change keeps their answers.
-            HexNumberWalkData walk = new(X, Y, radius: 0);
+            HexNumberWalkData walk = new(x, y, radius: 0);
             MapField mapField;
             while (walk.Radius <= radius)
             {
-                if (walk.X >= 0 && walk.Y >= 0 && walk.X < mapLevel.Width && walk.Y < mapLevel.Height)
+                if (walk.X >= 0 && walk.Y >= 0 && walk.X < level.Width && walk.Y < level.Height)
                 {
-                    mapField = mapLevel.GetField(walk.X, walk.Y);
+                    mapField = level.GetField(walk.X, walk.Y);
                     // HSMAP.PAS:384 keeps the stored number, -1 on a field with no terrain.
                     sbyte terrainType = mapField.TerrainNumber;
                     sbyte overlayType = mapField.OverlayType.ToOriginal();
@@ -560,7 +560,7 @@ public partial class GameMap : OwningNode, IEngineAttachment
                     orgList.SetGrowing(walk.HexNumber * 2, value: terrainType, fill: (sbyte)0);
                     // The overlay byte is the next slot, and a gap stays 0, as TShortIntList.Put does.
                     orgList.SetGrowing((walk.HexNumber * 2) + 1, value: overlayType, fill: (sbyte)0);
-                    terrainType = changeTerrainProc(mapField, terrainType, overlayType);
+                    terrainType = changeTerrain(mapField, terrainType, overlayType);
                     if (terrainType is < -1 or > 15)
                     {
                         throw new InvalidOperationException($"A terrain change callback answered terrain {terrainType}, outside -1 to 15.");
@@ -577,19 +577,19 @@ public partial class GameMap : OwningNode, IEngineAttachment
 
             // A throw between the walks leaves changed hexes, so it reports them.
             bool isChanged = true;
-            using HeldLock terrainLock = LockTerrainChangedEvent(mapLevel, X, Y, L: L, radius: radius, isChanged: () => isChanged);
+            using HeldLock terrainLock = LockTerrainChangedEvent(level, x, y, mapLevel: mapLevel, radius: radius, isChanged: () => isChanged);
             int unchangedHexNumber = 0;
-            using HeldLock newTerrain = new("terrain of the fields", release: () => RestoreTerrain(mapLevel, X, Y, radius: radius, firstHexNumber: unchangedHexNumber, restore: (field, hexNumber) =>
+            using HeldLock newTerrain = new("terrain of the fields", release: () => RestoreTerrain(level, x, y, radius: radius, firstHexNumber: unchangedHexNumber, restore: (restoredField, hexNumber) =>
             {
-                field.SetTerrain(TerrainType.FromOriginal(orgList[hexNumber * 2]));
-                field.OverlayType = OverlayType.FromOriginal(orgList[(hexNumber * 2) + 1]);
+                restoredField.SetTerrain(TerrainType.FromOriginal(orgList[hexNumber * 2]));
+                restoredField.OverlayType = OverlayType.FromOriginal(orgList[(hexNumber * 2) + 1]);
             }));
-            walk = new(X, Y, radius: 0);
+            walk = new(x, y, radius: 0);
             while (walk.Radius <= radius)
             {
-                if (walk.X >= 0 && walk.Y >= 0 && walk.X < mapLevel.Width && walk.Y < mapLevel.Height)
+                if (walk.X >= 0 && walk.Y >= 0 && walk.X < level.Width && walk.Y < level.Height)
                 {
-                    mapField = mapLevel.GetField(walk.X, walk.Y);
+                    mapField = level.GetField(walk.X, walk.Y);
                     mapField.SetTerrain(TerrainType.FromOriginal(newList[walk.HexNumber * 2]));
                     mapField.OverlayType = OverlayType.FromOriginal(newList[(walk.HexNumber * 2) + 1]);
                 }
@@ -597,12 +597,12 @@ public partial class GameMap : OwningNode, IEngineAttachment
                 walk.Advance();
             }
 
-            walk = new(X, Y, radius: 0);
+            walk = new(x, y, radius: 0);
             while (walk.Radius <= radius)
             {
-                if (walk.X >= 0 && walk.Y >= 0 && walk.X < mapLevel.Width && walk.Y < mapLevel.Height)
+                if (walk.X >= 0 && walk.Y >= 0 && walk.X < level.Width && walk.Y < level.Height)
                 {
-                    mapField = mapLevel.GetField(walk.X, walk.Y);
+                    mapField = level.GetField(walk.X, walk.Y);
                     if (!mapField.CanChangeTerrain(mapObject))
                     {
                         mapField.SetTerrain(TerrainType.FromOriginal(orgList[walk.HexNumber * 2]));
@@ -618,23 +618,23 @@ public partial class GameMap : OwningNode, IEngineAttachment
                 walk.Advance();
             }
 
-            walk = new(X, Y, radius: 0);
+            walk = new(x, y, radius: 0);
             while (walk.Radius <= radius)
             {
-                if (walk.X >= 0 && walk.Y >= 0 && walk.X < mapLevel.Width && walk.Y < mapLevel.Height)
+                if (walk.X >= 0 && walk.Y >= 0 && walk.X < level.Width && walk.Y < level.Height)
                 {
                     if (changed.Contains(walk.HexNumber))
                     {
-                        int item = newList[walk.HexNumber * 2];
-                        mapLevel.GetField(walk.X, walk.Y).SetTerrain(TerrainType.FromOriginal((sbyte)item));
+                        int newTerrainNumber = newList[walk.HexNumber * 2];
+                        level.GetField(walk.X, walk.Y).SetTerrain(TerrainType.FromOriginal((sbyte)newTerrainNumber));
                         int newListItem = newList[(walk.HexNumber * 2) + 1];
-                        mapLevel.GetField(walk.X, walk.Y).OverlayType = OverlayType.FromOriginal((sbyte)newListItem);
+                        level.GetField(walk.X, walk.Y).OverlayType = OverlayType.FromOriginal((sbyte)newListItem);
                         unchangedHexNumber = walk.HexNumber + 1;
-                        mapLevel.GetField(walk.X, walk.Y).TerrainChanged();
+                        level.GetField(walk.X, walk.Y).TerrainChanged();
                         count += 1;
                     }
 
-                    terrainChangedProc?.Invoke(originalOverlayType: orgList[(walk.HexNumber * 2) + 1], originalTerrainType: orgList[walk.HexNumber * 2], mapField: mapLevel.GetField(walk.X, walk.Y));
+                    terrainChanged?.Invoke(originalOverlayType: orgList[(walk.HexNumber * 2) + 1], originalTerrainType: orgList[walk.HexNumber * 2], mapField: level.GetField(walk.X, walk.Y));
                 }
 
                 walk.Advance();
@@ -803,51 +803,51 @@ public partial class GameMap : OwningNode, IEngineAttachment
     public void RemoveMapLevel(int index) => MapContainer.RemoveLevel(index);
 
     // HSMAP.PAS:151
-    public void NotifyTerrainChanged(in Rect R, int L)
+    public void NotifyTerrainChanged(in Rect rectangle, int mapLevel)
     {
         if (_terrainChangedLockCounter == 0)
         {
-            TriggerTerrainChangedEvent(R, L);
+            TriggerTerrainChangedEvent(rectangle, mapLevel);
         }
     }
 
     // HSMAP.PAS:157
-    public void TerrainChangedRadius(int X, int Y, int L, int radius)
+    public void TerrainChangedRadius(int x, int y, int mapLevel, int radius)
     {
-        Rect r = default;
-        MapLevel mapLevel = MapContainer.GetMapLevel(L);
-        r.Left = X - radius;
-        if (r.Left < 0)
+        Rect rectangle = default;
+        MapLevel level = MapContainer.GetMapLevel(mapLevel);
+        rectangle.Left = x - radius;
+        if (rectangle.Left < 0)
         {
-            r.Left = 0;
+            rectangle.Left = 0;
         }
 
-        r.Right = X + radius + 1;
-        if (r.Right > mapLevel.Width)
+        rectangle.Right = x + radius + 1;
+        if (rectangle.Right > level.Width)
         {
-            r.Right = mapLevel.Width;
+            rectangle.Right = level.Width;
         }
 
-        r.Top = Y - radius;
-        if (r.Top < 0)
+        rectangle.Top = y - radius;
+        if (rectangle.Top < 0)
         {
-            r.Top = 0;
+            rectangle.Top = 0;
         }
 
-        r.Bottom = Y + radius + 1;
-        if (r.Bottom > mapLevel.Height)
+        rectangle.Bottom = y + radius + 1;
+        if (rectangle.Bottom > level.Height)
         {
-            r.Bottom = mapLevel.Height;
+            rectangle.Bottom = level.Height;
         }
 
-        NotifyTerrainChanged(r, L);
+        NotifyTerrainChanged(rectangle, mapLevel);
     }
 
     // HSMAP.PAS:178
     private void LockTerrainChangedEvent() => _terrainChangedLockCounter += 1;
 
     // The holder gives the count back and reports the hexes in the radius as changed.
-    private HeldLock LockTerrainChangedEvent(MapLevel mapLevel, int x, int y, int L, int radius, Func<bool> isChanged)
+    private HeldLock LockTerrainChangedEvent(MapLevel level, int x, int y, int mapLevel, int radius, Func<bool> isChanged)
     {
         LockTerrainChangedEvent();
         return new HeldLock("terrain change", release: () =>
@@ -855,7 +855,7 @@ public partial class GameMap : OwningNode, IEngineAttachment
             UnlockTerrainChangedEvent();
             if (isChanged())
             {
-                NotifyTerrainChanged(ChangedRectangle(mapLevel, x, y, radius), L: L.TruncateToSByte());
+                NotifyTerrainChanged(ChangedRectangle(level, x, y, radius), mapLevel: mapLevel.TruncateToSByte());
             }
         });
     }
@@ -931,16 +931,16 @@ public partial class GameMap : OwningNode, IEngineAttachment
     }
 
     // HSMAP.PAS:459
-    public void ClearTerrain(int X, int Y, int L, int radius, int terrainType)
+    public void ClearTerrain(int x, int y, int mapLevel, int radius, int terrainType)
     {
-        MapLevel mapLevel = MapContainer.GetMapLevel(L);
-        using HeldLock terrainLock = LockTerrainChangedEvent(mapLevel, X, Y, L: L, radius: radius, isChanged: static () => true);
-        HexNumberWalkData walk = new(X, Y, radius: 0);
+        MapLevel level = MapContainer.GetMapLevel(mapLevel);
+        using HeldLock terrainLock = LockTerrainChangedEvent(level, x, y, mapLevel: mapLevel, radius: radius, isChanged: static () => true);
+        HexNumberWalkData walk = new(x, y, radius: 0);
         while (walk.Radius <= radius)
         {
-            if (walk.X >= 0 && walk.Y >= 0 && walk.X < mapLevel.Width && walk.Y < mapLevel.Height)
+            if (walk.X >= 0 && walk.Y >= 0 && walk.X < level.Width && walk.Y < level.Height)
             {
-                mapLevel.GetField(walk.X, walk.Y).Visit<IClearableSprite>(static (sprite, visit) => sprite.ClearTerrain(visit));
+                level.GetField(walk.X, walk.Y).Visit<IClearableSprite>(static (sprite, visit) => sprite.ClearTerrain(visit));
             }
 
             walk.Advance();
@@ -948,19 +948,19 @@ public partial class GameMap : OwningNode, IEngineAttachment
 
         if (terrainType != -1)
         {
-            _ = ChangeTerrain(null, X, Y, L, radius, terrainType);
+            _ = ChangeTerrain(null, x, y, mapLevel, radius, terrainType);
         }
     }
 
     // HSMAP.PAS:561
-    public bool PlaceHex(HexSprite hexSprite, int hexX, int hexY, int L)
+    public bool PlaceHex(HexSprite hexSprite, int hexX, int hexY, int mapLevel)
     {
         (int pixelX, int pixelY) = HexGeometry.HexToPixel(hexX, hexY);
-        return hexSprite.MainPlace(MapContainer, pixelX, pixelY, L);
+        return hexSprite.MainPlace(MapContainer, pixelX, pixelY, mapLevel);
     }
 
     // HSMAP.PAS:569
-    public bool Place(HexSprite hexSprite, int pixelX, int pixelY, int L) => hexSprite.MainPlace(MapContainer, pixelX, pixelY, L);
+    public bool Place(HexSprite hexSprite, int pixelX, int pixelY, int mapLevel) => hexSprite.MainPlace(MapContainer, pixelX, pixelY, mapLevel);
 
     // HSMAP.PAS:574
     public void Remove(HexSprite hexSprite) => hexSprite.MainRemove();
@@ -976,32 +976,32 @@ public partial class GameMap : OwningNode, IEngineAttachment
             ViewWidth = width;
             ViewPixelY = pixelY;
             ViewHeight = height;
-            (int x1, int y1) = HexGeometry.PixelToHex(ViewPixelX - 8, vertical: ViewPixelY - 16);
-            (int x2, int y2) = HexGeometry.PixelToHex(ViewPixelX + width - 1 + 8, vertical: ViewPixelY + height - 1 + 16);
-            if (x2 >= MapContainer.Width)
+            (int firstHexX, int firstHexY) = HexGeometry.PixelToHex(ViewPixelX - 8, vertical: ViewPixelY - 16);
+            (int lastHexX, int lastHexY) = HexGeometry.PixelToHex(ViewPixelX + width - 1 + 8, vertical: ViewPixelY + height - 1 + 16);
+            if (lastHexX >= MapContainer.Width)
             {
-                x2 = MapContainer.Width - 1;
+                lastHexX = MapContainer.Width - 1;
             }
 
-            if (y2 >= MapContainer.Height)
+            if (lastHexY >= MapContainer.Height)
             {
-                y2 = MapContainer.Height - 1;
+                lastHexY = MapContainer.Height - 1;
             }
 
-            if (x1 < 0)
+            if (firstHexX < 0)
             {
-                x1 = 0;
+                firstHexX = 0;
             }
 
-            if (y1 < 0)
+            if (firstHexY < 0)
             {
-                y1 = 0;
+                firstHexY = 0;
             }
 
-            ViewWidthHex = x2 - x1 + 1;
-            ViewHeightHex = y2 - y1 + 1;
-            ViewHexX = x1;
-            ViewHexY = y1;
+            ViewWidthHex = lastHexX - firstHexX + 1;
+            ViewHeightHex = lastHexY - firstHexY + 1;
+            ViewHexX = firstHexX;
+            ViewHexY = firstHexY;
             EventHandler? handlers = ViewPortChanged;
             EventChecks.AtMostOneHandler(handlers, owner: this, eventName: nameof(ViewPortChanged));
             handlers?.Invoke(this, e: EventArgs.Empty);
@@ -1237,23 +1237,23 @@ public partial class GameMap : OwningNode, IEngineAttachment
     // AoWHSMap.PAS:871
     public virtual void DropHeroItem(Hero hero, Item item)
     {
-        MapCoordinate coordinate30 = hero.GetLocation();
-        int x = coordinate30.X;
-        int y = coordinate30.Y;
-        int l = coordinate30.MapLevel;
-        _ = item.PlaceOnMap(this, (sbyte)x, (sbyte)y, (sbyte)l);
+        MapCoordinate location = hero.GetLocation();
+        int x = location.X;
+        int y = location.Y;
+        int mapLevel = location.MapLevel;
+        _ = item.PlaceOnMap(this, (sbyte)x, (sbyte)y, (sbyte)mapLevel);
     }
 
     // AoWHSMap.PAS:878
     public virtual ItemList? GetHeroItemsOnGround(Hero hero)
     {
-        MapCoordinate coordinate31 = hero.GetLocation();
-        int x = coordinate31.X;
-        int y = coordinate31.Y;
-        int l = coordinate31.MapLevel;
-        if (coordinate31.IsPlaced)
+        MapCoordinate location = hero.GetLocation();
+        int x = location.X;
+        int y = location.Y;
+        int mapLevel = location.MapLevel;
+        if (location.IsPlaced)
         {
-            ItemHexSprite? items = GetEngine().StrategicMap.MapContainer.GetField(x, y, l).FindOwnedChild<ItemHexSprite>(ItemHexSprite.ClassId);
+            ItemHexSprite? items = GetEngine().StrategicMap.MapContainer.GetField(x, y, mapLevel).FindOwnedChild<ItemHexSprite>(ItemHexSprite.ClassId);
             if (items is not null)
             {
                 return items.Items;
@@ -1314,11 +1314,11 @@ public partial class GameMap : OwningNode, IEngineAttachment
     }
 
     // AoWHSMap.PAS:420
-    public void PlayCenterAnimation(int X, int Y, int L)
+    public void PlayCenterAnimation(int x, int y, int mapLevel)
     {
         ImageSequenceAnimation animation = new(null) { Holder = CreationHolder() };
         animation.SetImageSequence(GetEngine().GamePack.ImageSequences.GetImageSequence(11));
-        _ = PlaceHex(animation, X, Y, L);
+        _ = PlaceHex(animation, x, y, mapLevel);
         _ = AudioPlayback.PlaySample("SFX\\INT\\CENTER.WAV");
     }
 
@@ -1348,122 +1348,122 @@ public partial class GameMap : OwningNode, IEngineAttachment
     }
 
     // AoWHSMap.PAS:445
-    public void NotifyMapChanged(in Rect R, int L)
+    public void NotifyMapChanged(in Rect rectangle, int mapLevel)
     {
         if (MapChangedLockCount == 0 && Status.Contains(HexSpriteMapStatuses.Activated))
         {
-            TriggerTerrainChangedEvent(R, L: L.TruncateToSByte());
+            TriggerTerrainChangedEvent(rectangle, mapLevel: mapLevel.TruncateToSByte());
         }
     }
 
     // AoWHSMap.PAS:451
-    public void MapChangedRadius(int X, int Y, int L, int radius)
+    public void MapChangedRadius(int x, int y, int mapLevel, int radius)
     {
-        Rect r = default;
-        MapLevel level = MapContainer.GetMapLevel(L);
-        r.Left = X - radius;
-        if (r.Left < 0)
+        Rect rectangle = default;
+        MapLevel level = MapContainer.GetMapLevel(mapLevel);
+        rectangle.Left = x - radius;
+        if (rectangle.Left < 0)
         {
-            r.Left = 0;
+            rectangle.Left = 0;
         }
 
-        r.Right = X + radius + 1;
-        if (r.Right > level.Width)
+        rectangle.Right = x + radius + 1;
+        if (rectangle.Right > level.Width)
         {
-            r.Right = level.Width;
+            rectangle.Right = level.Width;
         }
 
-        r.Top = Y - radius;
-        if (r.Top < 0)
+        rectangle.Top = y - radius;
+        if (rectangle.Top < 0)
         {
-            r.Top = 0;
+            rectangle.Top = 0;
         }
 
-        r.Bottom = Y + radius + 1;
-        if (r.Bottom > level.Height)
+        rectangle.Bottom = y + radius + 1;
+        if (rectangle.Bottom > level.Height)
         {
-            r.Bottom = level.Height;
+            rectangle.Bottom = level.Height;
         }
 
-        NotifyTerrainChanged(r, L: L.TruncateToSByte());
+        NotifyTerrainChanged(rectangle, mapLevel: mapLevel.TruncateToSByte());
     }
 
     // AoWHSMap.PAS:468
     public void InvalidateMap()
     {
-        Rect r = default;
-        r.Left = 0;
-        r.Right = MapContainer.Width;
-        r.Top = 0;
-        r.Bottom = MapContainer.Height;
-        for (int i = 0, last = MapContainer.LevelCount - 1; i <= last; i++)
+        Rect rectangle = default;
+        rectangle.Left = 0;
+        rectangle.Right = MapContainer.Width;
+        rectangle.Top = 0;
+        rectangle.Bottom = MapContainer.Height;
+        for (int mapLevel = 0, last = MapContainer.LevelCount - 1; mapLevel <= last; mapLevel++)
         {
-            NotifyMapChanged(r, L: i);
+            NotifyMapChanged(rectangle, mapLevel: mapLevel);
         }
     }
 
     // AoWHSMap.PAS:480
-    public void TriggerMapChangedEvent(in Rect R, int L)
+    public void TriggerMapChangedEvent(in Rect rectangle, int mapLevel)
     {
         MapChangedInfo info = default;
-        info.Bounds = R;
-        info.Level = L;
-        MapLevel mapLevel = MapContainer.GetMapLevel(L);
-        info.MapLevel = mapLevel;
+        info.Bounds = rectangle;
+        info.Level = mapLevel;
+        MapLevel level = MapContainer.GetMapLevel(mapLevel);
+        info.MapLevel = level;
         EventHandler<MapChangedEventArgs>? handlers = MapChanged;
         EventChecks.AtMostOneHandler(handlers, owner: this, eventName: nameof(MapChanged));
         handlers?.Invoke(this, e: new MapChangedEventArgs(info));
     }
 
     // AoWHSMap.PAS:500. LockScannerIconsChangedEvent has no caller in the original, so the notify is not held back.
-    public void NotifyScannerIconsChanged(in Rect R, int L)
+    public void NotifyScannerIconsChanged(in Rect rectangle, int mapLevel)
     {
         if (((HexSpriteMapStatuses.Activated | HexSpriteMapStatuses.Destroying) & Status) == HexSpriteMapStatuses.Activated)
         {
-            TriggerScannerIconsChangedEvent(R, L);
+            TriggerScannerIconsChangedEvent(rectangle, mapLevel);
         }
     }
 
     // AoWHSMap.PAS:506
     public void ScannerIconsChangedRadius(int hexX, int hexY, int hexLevel, int radius)
     {
-        Rect r = default;
+        Rect rectangle = default;
         MapLevel level = MapContainer.GetMapLevel(hexLevel);
-        r.Left = hexX - radius;
-        if (r.Left < 0)
+        rectangle.Left = hexX - radius;
+        if (rectangle.Left < 0)
         {
-            r.Left = 0;
+            rectangle.Left = 0;
         }
 
-        r.Right = hexX + radius + 1;
-        if (r.Right > level.Width)
+        rectangle.Right = hexX + radius + 1;
+        if (rectangle.Right > level.Width)
         {
-            r.Right = level.Width;
+            rectangle.Right = level.Width;
         }
 
-        r.Top = hexY - radius;
-        if (r.Top < 0)
+        rectangle.Top = hexY - radius;
+        if (rectangle.Top < 0)
         {
-            r.Top = 0;
+            rectangle.Top = 0;
         }
 
-        r.Bottom = hexY + radius + 1;
-        if (r.Bottom > level.Height)
+        rectangle.Bottom = hexY + radius + 1;
+        if (rectangle.Bottom > level.Height)
         {
-            r.Bottom = level.Height;
+            rectangle.Bottom = level.Height;
         }
 
-        NotifyScannerIconsChanged(r, L: hexLevel);
+        NotifyScannerIconsChanged(rectangle, mapLevel: hexLevel);
     }
 
     // AoWHSMap.PAS:533
-    public void TriggerScannerIconsChangedEvent(in Rect R, int L)
+    public void TriggerScannerIconsChangedEvent(in Rect rectangle, int mapLevel)
     {
         MapChangedInfo info = default;
-        info.Bounds = R;
-        info.Level = L;
-        MapLevel mapLevel = MapContainer.GetMapLevel(L);
-        info.MapLevel = mapLevel;
+        info.Bounds = rectangle;
+        info.Level = mapLevel;
+        MapLevel level = MapContainer.GetMapLevel(mapLevel);
+        info.MapLevel = level;
         EventHandler<MapChangedEventArgs>? handlers = ScannerIconsChanged;
         EventChecks.AtMostOneHandler(handlers, owner: this, eventName: nameof(ScannerIconsChanged));
         handlers?.Invoke(this, e: new MapChangedEventArgs(info));
@@ -1499,41 +1499,41 @@ public partial class GameMap : OwningNode, IEngineAttachment
     }
 
     // AoWHSMap.PAS:598
-    public bool FogArea(int X, int Y, int level, int range)
+    public bool FogArea(int x, int y, int mapLevel, int range)
     {
         Assert(range <= 15, message: "Invalid Unfog Range", file: "AoWHSMap.PAS", line: 600);
-        bool result = MapContainer.GetMapLevel(level).FogArea(X, Y, radius: range);
+        bool result = MapContainer.GetMapLevel(mapLevel).FogArea(x, y, radius: range);
         if (result && MapChangedLockCount == 0 && FogEnabled)
         {
-            MapChangedRadius(X, Y, L: level, radius: range);
+            MapChangedRadius(x, y, mapLevel: mapLevel, radius: range);
         }
 
         return result;
     }
 
     // AoWHSMap.PAS:605
-    public bool UnFogArea(int X, int Y, int level, int range)
+    public bool UnFogArea(int x, int y, int mapLevel, int range)
     {
         Assert(range <= 15, message: "Invalid Unfog Range", file: "AoWHSMap.PAS", line: 607);
-        bool result = MapContainer.GetMapLevel(level).UnFogArea(X, Y, radius: range);
+        bool result = MapContainer.GetMapLevel(mapLevel).UnFogArea(x, y, radius: range);
         if (result && MapChangedLockCount == 0 && FogEnabled)
         {
-            MapChangedRadius(X, Y, L: level, radius: range);
+            MapChangedRadius(x, y, mapLevel: mapLevel, radius: range);
         }
 
         return result;
     }
 
     // AoWHSMap.PAS:612
-    public bool ExploreArea(int X, int Y, int level, PlayerId? player, int range)
+    public bool ExploreArea(int x, int y, int mapLevel, PlayerId? player, int range)
     {
         bool result;
         if (!Status.Contains(HexSpriteMapStatuses.Editting))
         {
-            result = MapContainer.GetMapLevel(level).ExploreArea(X, Y, player, radius: range);
+            result = MapContainer.GetMapLevel(mapLevel).ExploreArea(x, y, player, radius: range);
             if (result && MapChangedLockCount == 0 && FogEnabled)
             {
-                MapChangedRadius(X, Y, L: level, radius: range);
+                MapChangedRadius(x, y, mapLevel: mapLevel, radius: range);
             }
         }
         else
@@ -1570,18 +1570,18 @@ public partial class GameMap : OwningNode, IEngineAttachment
     }
 
     // AoWHSMap.PAS:867
-    public void UpdateFPS(int fPS) => FPS = fPS;
+    public void UpdateFPS(int framesPerSecond) => FPS = framesPerSecond;
 
     // AoWHSMap.PAS:892
-    public void DrawSelectionRectangle(int pixelXSurface, int pixelYSurface, in Rect R, in LockedSurface lockedSurface)
+    public void DrawSelectionRectangle(int pixelXSurface, int pixelYSurface, in Rect selectionRectangle, in LockedSurface lockedSurface)
     {
-        if (R.Left > 0 && R.Top > 0 && pixelXSurface < R.Right && pixelYSurface < R.Bottom && R.Right < ViewWidth + pixelXSurface && R.Bottom < ViewHeight + pixelYSurface)
+        if (selectionRectangle.Left > 0 && selectionRectangle.Top > 0 && pixelXSurface < selectionRectangle.Right && pixelYSurface < selectionRectangle.Bottom && selectionRectangle.Right < ViewWidth + pixelXSurface && selectionRectangle.Bottom < ViewHeight + pixelYSurface)
         {
             Color color = new(255, 143, 32);
-            DrawLine(R.Left - pixelXSurface, R.Top - pixelYSurface, R.Right - pixelXSurface, R.Top - pixelYSurface, color, lockedSurface);
-            DrawLine(R.Right - pixelXSurface, R.Top - pixelYSurface, R.Right - pixelXSurface, R.Bottom - pixelYSurface, color, lockedSurface);
-            DrawLine(R.Right - pixelXSurface, R.Bottom - pixelYSurface, R.Left - pixelXSurface, R.Bottom - pixelYSurface, color, lockedSurface);
-            DrawLine(R.Left - pixelXSurface, R.Bottom - pixelYSurface, R.Left - pixelXSurface, R.Top - pixelYSurface, color, lockedSurface);
+            DrawLine(selectionRectangle.Left - pixelXSurface, selectionRectangle.Top - pixelYSurface, selectionRectangle.Right - pixelXSurface, selectionRectangle.Top - pixelYSurface, color, lockedSurface);
+            DrawLine(selectionRectangle.Right - pixelXSurface, selectionRectangle.Top - pixelYSurface, selectionRectangle.Right - pixelXSurface, selectionRectangle.Bottom - pixelYSurface, color, lockedSurface);
+            DrawLine(selectionRectangle.Right - pixelXSurface, selectionRectangle.Bottom - pixelYSurface, selectionRectangle.Left - pixelXSurface, selectionRectangle.Bottom - pixelYSurface, color, lockedSurface);
+            DrawLine(selectionRectangle.Left - pixelXSurface, selectionRectangle.Bottom - pixelYSurface, selectionRectangle.Left - pixelXSurface, selectionRectangle.Top - pixelYSurface, color, lockedSurface);
         }
     }
 
@@ -1636,15 +1636,15 @@ public partial class GameMap : OwningNode, IEngineAttachment
         }
     }
 
-    private static void DrawLine(int x1, int y1, int x2, int y2, Color color, in LockedSurface lockedSurface)
+    private static void DrawLine(int startX, int startY, int endX, int endY, Color color, in LockedSurface lockedSurface)
     {
         PixelFormat pixelFormatId = lockedSurface.PixelFormatId;
         if (pixelFormatId is PixelFormat.Rgb555 or PixelFormat.Argb1555 or PixelFormat.Rgb565)
         {
-            int number2 = PixelFormats.Color2PixelInfo(color, lockedSurface.PixelFormatId, palette: null);
-            DrawLine16(x1, y1, x2, y2, skip: 0, color: (ushort)number2, in lockedSurface);
+            int colorPixel = PixelFormats.Color2PixelInfo(color, lockedSurface.PixelFormatId, palette: null);
+            DrawLine16(startX, startY, endX, endY, skip: 0, color: (ushort)colorPixel, in lockedSurface);
         }
     }
 
-    private static void DrawLine16(int x1, int y1, int x2, int y2, int skip, ushort color, in LockedSurface lockedSurface) => Blit.DrawLine16(x1, y1, x2, y2, skip, color, destination: lockedSurface.View());
+    private static void DrawLine16(int startX, int startY, int endX, int endY, int skip, ushort color, in LockedSurface lockedSurface) => Blit.DrawLine16(startX, startY, endX, endY, skip, color, destination: lockedSurface.View());
 }

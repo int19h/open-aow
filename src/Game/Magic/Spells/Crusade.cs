@@ -20,7 +20,7 @@ public class Crusade : Spell
     // GlobalSpells.pas:1302
     public Crusade(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, spellId: SpellId.Crusade)
     {
-        SpellName = AbilityRules.TranslateResourceString(GetEngine(), S: s_crusadeText);
+        SpellName = AbilityRules.TranslateResourceString(GetEngine(), text: s_crusadeText);
         SpellType = SpellType.Global;
         BaseManaCost = 0;
         SpellLevel = 4;
@@ -28,7 +28,7 @@ public class Crusade : Spell
     }
 
     // GlobalSpells.pas:1340
-    public override bool ExecuteTokenEvent(SpellTokenEvent eventValue, Troop source, int executeCount)
+    public override bool ExecuteTokenEvent(SpellTokenEvent tokenEvent, Troop source, int executeCount)
     {
         if (executeCount == 0)
         {
@@ -115,7 +115,7 @@ public class Crusade : Spell
                 }
             }
 
-            GetEngine().GamePack.SpellControl[SpellId].CastingDone(source, mana: eventValue.EventMana);
+            GetEngine().GamePack.SpellControl[SpellId].CastingDone(source, mana: tokenEvent.EventMana);
             _ = GetEngine().GamePack.SpellControl[SpellId].CastSounds.Play(0);
         }
 
@@ -157,7 +157,7 @@ public class Crusade : Spell
             int hexY = party.HexY;
             int hexX = party.HexX;
             StrategicMap strategicMap = GetEngine().StrategicMap;
-            if (strategicMap.Watching(hexX, hexY, L: hexLevel, radius: 0))
+            if (strategicMap.Watching(hexX, hexY, mapLevel: hexLevel, radius: 0))
             {
                 GamePack gamePack = GetEngine().GamePack;
                 if (gamePack.SpellControl[SpellId.WarpParty].CastImages.GetImageSequence(0) is not null)
@@ -169,7 +169,7 @@ public class Crusade : Spell
                     int partyHexLevel = party.HexLevel;
                     int partyHexY = party.HexY;
                     int partyHexX = party.HexX;
-                    _ = strategicMap.PlaceHex(animation, partyHexX, partyHexY, L: partyHexLevel);
+                    _ = strategicMap.PlaceHex(animation, partyHexX, partyHexY, mapLevel: partyHexLevel);
                 }
             }
 

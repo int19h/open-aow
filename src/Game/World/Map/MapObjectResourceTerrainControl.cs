@@ -83,7 +83,7 @@ public class MapObjectResourceTerrainControl(CustomNode? owner) : EngineObject(o
     }
 
     // HSEngine.pas:4604
-    public virtual MapObject? Place(MapContainer container, int x, int y, int L, int terrainType)
+    public virtual MapObject? Place(MapContainer container, int x, int y, int mapLevel, int terrainType)
     {
         if (terrainType < 0)
         {
@@ -95,7 +95,7 @@ public class MapObjectResourceTerrainControl(CustomNode? owner) : EngineObject(o
         if (list.Count != 0)
         {
             MapObjectResource? resource = null;
-            MapField mapField = container.GetField(x, y, L);
+            MapField mapField = container.GetField(x, y, mapLevel);
             MapObject? mapObject = mapField.FindOwnedHexSprite<MapObject>(MapObjectClass);
             if (mapObject is not null)
             {
@@ -114,7 +114,7 @@ public class MapObjectResourceTerrainControl(CustomNode? owner) : EngineObject(o
                 resource = list.List[random];
                 if (resource is not null)
                 {
-                    return resource.PlaceResourceUser(container.Map, x, y, L);
+                    return resource.PlaceResourceUser(container.Map, x, y, mapLevel);
                 }
             }
         }
@@ -173,9 +173,9 @@ public class MapObjectResourceTerrainControl(CustomNode? owner) : EngineObject(o
         if (list.Count != 0)
         {
             DelphiRandomGenerator generator = GetEngine().Random;
-            int i = 0;
+            int attempt = 0;
             result = null;
-            while (i != Tries && result is null)
+            while (attempt != Tries && result is null)
             {
                 int random = generator.Next(list.Count);
                 // RegisterResource adds no empty entry.
@@ -185,7 +185,7 @@ public class MapObjectResourceTerrainControl(CustomNode? owner) : EngineObject(o
                     result = null;
                 }
 
-                i += 1;
+                attempt += 1;
             }
 
             result ??= list.Find(classId, match: static (sought, resource) => resource!.EngineClass.ClassId == sought);

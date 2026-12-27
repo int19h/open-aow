@@ -70,7 +70,7 @@ public partial class WaterHex : LowerIsometricHex
         public override int ResourceUserClassId() => WaterHex.ClassId;
 
         // AoWHex.pas:455
-        public override string ResourceEditName() => AbilityRules.TranslateResourceString(GetEngine(), S: s_waterHexText);
+        public override string ResourceEditName() => AbilityRules.TranslateResourceString(GetEngine(), text: s_waterHexText);
 
         private static readonly string s_waterHexText = "Water/Ice Hexagon";
 

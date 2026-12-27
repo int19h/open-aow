@@ -15,7 +15,7 @@ public class InvokeDeathAbility : TouchAbility
     // AoWAb.PAS:3437
     public InvokeDeathAbility(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, abilityId: AbilityId.InvokeDeath)
     {
-        AbilityName = AbilityRules.TranslateResourceString(GetEngine(), S: s_invokeDeathText);
+        AbilityName = AbilityRules.TranslateResourceString(GetEngine(), text: s_invokeDeathText);
         SelectionTypes = AbilitySelectionTypes.Unit | AbilitySelectionTypes.UseItem;
     }
 

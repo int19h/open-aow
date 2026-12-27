@@ -15,13 +15,13 @@ public sealed record SuggestWarDeclaration(int Gold = 0, int Mana = 0) : OfferPr
     public override string Name(DiplomaticAction action)
     {
         string name = action.GetEngine().StrategicMap.Players.GetPlayers(action.OtherPlayer).GetName();
-        return AbilityRules.Format(AbilityRules.TranslateResourceString(action.GetEngine(), S: s_suggestWarFormat), arguments: [name]);
+        return AbilityRules.Format(AbilityRules.TranslateResourceString(action.GetEngine(), text: s_suggestWarFormat), arguments: [name]);
     }
 
     public override string LogText(DiplomaticAction action)
     {
-        string subject = AbilityRules.TranslateResourceString(action.GetEngine(), S: GameText.DeclareWarText);
-        return Outcome(action, proposed: AbilityRules.TranslateResourceString(action.GetEngine(), S: DeclareWarSuggestionText), subject, accepted: AcceptedLine(subject, engine: action.GetEngine()), otherwise: "");
+        string subject = AbilityRules.TranslateResourceString(action.GetEngine(), text: GameText.DeclareWarText);
+        return Outcome(action, proposed: AbilityRules.TranslateResourceString(action.GetEngine(), text: DeclareWarSuggestionText), subject, accepted: AcceptedLine(subject, engine: action.GetEngine()), otherwise: "");
     }
 
     public override int MiddleIcon(DiplomaticAction action)

@@ -202,7 +202,7 @@ public sealed class SdlStartAnalyzer : DiagnosticAnalyzer
     private static Diagnostic? DecideImport(AuthoredImport import, ISymbol? owner)
     {
         bool allowed = IsInAllowedHost(owner)
-            || IsAllowedImport(import.Library, import.EntryPoint, exactSpelling: import.ExactSpelling);
+            || IsAllowedImport(import.Library, entry: import.EntryPoint, exactSpelling: import.ExactSpelling);
         return ContainsSdl(import.Library) || !allowed
             ? Diagnostic.Create(Rule, location: import.Location, import.EntryPoint)
             : null;

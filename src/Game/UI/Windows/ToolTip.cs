@@ -142,9 +142,8 @@ public sealed class ToolTip : GenericWindow
                         _ = _lines.Add(Copy(line, index: lineLength.Length, count: 1));
                     }
 
-                    string lineForLength = _lines[lineIndex];
-                    string lineForText = _lines[lineIndex];
-                    _lines[lineIndex] = Copy(lineForText, index: 1, count: lineForLength.Length - 1);
+                    string lineToTrim = _lines[lineIndex];
+                    _lines[lineIndex] = Copy(lineToTrim, index: 1, count: lineToTrim.Length - 1);
                     moved = true;
                     string lineForSpace = _lines[lineIndex];
                     if (Copy(_lines[lineIndex], index: lineForSpace.Length, count: 1) == " ")

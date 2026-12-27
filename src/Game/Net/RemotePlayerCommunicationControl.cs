@@ -74,7 +74,7 @@ public sealed class RemotePlayerCommunicationControl(EngineObject creator, Func<
     }
 
     // NetworkE.pas:837
-    public void DataReceived(object buffer, int size, int systemId) => PackageDataList.AddData(buffer, byteCount: size);
+    public void DataReceived(object buffer, int byteCount, int systemId) => PackageDataList.AddData(buffer, byteCount: byteCount);
 
     // NetworkE.pas:842
     public bool SendData(object buffer, int byteCount, int systemId) => _sendData(new ReadOnlyMemory<byte>((byte[])buffer, start: 0, length: byteCount), systemId);

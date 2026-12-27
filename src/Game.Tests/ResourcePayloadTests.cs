@@ -84,9 +84,9 @@ public sealed class ResourcePayloadTests
     public void ATerrainListStoresAndLoadsThePackedPairs()
     {
         TerrainList source = new();
-        source.SetTerrain(0, value: 1);
+        source.SetTerrain(0, terrainNumber: 1);
         source.SetOverlay(1, overlayNumber: 4);
-        source.SetTerrain(3, value: -2);
+        source.SetTerrain(3, terrainNumber: -2);
         ObjectNode written = TreeWriter.Write(new Holder((persister, _) => GamePersistence.TerrainList(persister, name: "TerrainList", list: source)), factory: Factory);
         byte[] payload = [2, 0, 0, 0, 1, 0xFE, 0xFE, 4];
         Assert.Equal(2, source.Count);
@@ -94,7 +94,7 @@ public sealed class ResourcePayloadTests
         foreach (ObjectNode tree in Backends("MapObjectResource", tree: Stored("MapObjectResource", property: "TerrainList", payload)))
         {
             TerrainList loaded = new();
-            loaded.SetTerrain(5, value: 9);
+            loaded.SetTerrain(5, terrainNumber: 9);
             TreeReader.Read(tree, objectValue: new Holder((persister, _) => GamePersistence.TerrainList(persister, name: "TerrainList", list: loaded)), factory: Factory);
             Assert.Equal(2, loaded.Count);
             Assert.Equal([1, -2], new[] { loaded.GetTerrain(0).ToOriginal(), loaded.GetTerrain(1).ToOriginal() });

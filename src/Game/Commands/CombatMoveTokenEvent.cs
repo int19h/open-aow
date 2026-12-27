@@ -456,7 +456,7 @@ public class CombatMoveTokenEvent(CustomNode? owner) : MoveTokenEvent(owner)
             PathStep path = Path[MoveIndex];
             Unit.MovedTo(oldField, newField, path.MoveCost);
             Rect oldFieldRectangle = new(oldField.HexX, oldField.HexY, oldField.HexX + 1, oldField.HexY + 1);
-            GetEngine().CombatMap.TriggerMapChangedEvent(oldFieldRectangle, L: 0);
+            GetEngine().CombatMap.TriggerMapChangedEvent(oldFieldRectangle, mapLevel: 0);
             if (MoveIndex == 0 && newField.FindChild(World.FleeLocation.ClassId) is not null && World.FleeLocation.IsExitOf(Unit))
             {
                 Unit.SetStatus(CombatObjectStatuses.Fled);
@@ -468,7 +468,7 @@ public class CombatMoveTokenEvent(CustomNode? owner) : MoveTokenEvent(owner)
                 try
                 {
                     Unit.UnitHexSpriteOrNull?.Dispose();
-                    GetEngine().CombatMap.TriggerMapChangedEvent(unitRectangle, L: 0);
+                    GetEngine().CombatMap.TriggerMapChangedEvent(unitRectangle, mapLevel: 0);
                 }
                 finally
                 {
@@ -490,7 +490,7 @@ public class CombatMoveTokenEvent(CustomNode? owner) : MoveTokenEvent(owner)
                     int unitVisibilityRange = Unit.GetVisibilityRange();
                     int unitHexY = Unit.UnitHexSprite.HexY;
                     int unitHexX = Unit.UnitHexSprite.HexX;
-                    GetEngine().CombatMap.MapChangedRadius(unitHexX, unitHexY, L: 0, radius: unitVisibilityRange + 1);
+                    GetEngine().CombatMap.MapChangedRadius(unitHexX, unitHexY, mapLevel: 0, radius: unitVisibilityRange + 1);
                 }
                 else
                 {
@@ -498,7 +498,7 @@ public class CombatMoveTokenEvent(CustomNode? owner) : MoveTokenEvent(owner)
                     int hexX = Unit.UnitHexSprite.HexX;
                     int unitHexY = Unit.UnitHexSprite.HexY;
                     Rect unitRectangle = new(Unit.UnitHexSprite.HexX, unitHexY, hexX + 1, hexY + 1);
-                    GetEngine().CombatMap.TriggerMapChangedEvent(unitRectangle, L: 0);
+                    GetEngine().CombatMap.TriggerMapChangedEvent(unitRectangle, mapLevel: 0);
                 }
 
                 sbyte unitPlayerNumber = (sbyte)PlayerIdExtensions.ToOriginal(Unit.GetPlayer());

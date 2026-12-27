@@ -15,7 +15,7 @@ public class SpellCastingAbility : MultiLevelAbility
     // AoWAb.PAS:4439
     public SpellCastingAbility(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, abilityId: AbilityId.SpellCasting)
     {
-        AbilityName = AbilityRules.TranslateResourceString(GetEngine(), S: s_spellCastingText);
+        AbilityName = AbilityRules.TranslateResourceString(GetEngine(), text: s_spellCastingText);
         AbilityType = AbilityType.Enhancement;
         MaxLevel = 5;
         // Level 0 has no cost. The first write grows the list and fills level 0 with 0, as TIntegerList.Put does.
@@ -182,12 +182,12 @@ public class SpellCastingAbility : MultiLevelAbility
     {
         return level switch
         {
-            0 => AbilityRules.TranslateResourceString(GetEngine(), S: s_spellCastingText),
-            1 => $"{AbilityRules.TranslateResourceString(GetEngine(), S: s_spellCastingText)} I",
-            2 => $"{AbilityRules.TranslateResourceString(GetEngine(), S: s_spellCastingText)} II",
-            3 => $"{AbilityRules.TranslateResourceString(GetEngine(), S: s_spellCastingText)} III",
-            4 => $"{AbilityRules.TranslateResourceString(GetEngine(), S: s_spellCastingText)} IV",
-            5 => $"{AbilityRules.TranslateResourceString(GetEngine(), S: s_spellCastingText)} V",
+            0 => AbilityRules.TranslateResourceString(GetEngine(), text: s_spellCastingText),
+            1 => $"{AbilityRules.TranslateResourceString(GetEngine(), text: s_spellCastingText)} I",
+            2 => $"{AbilityRules.TranslateResourceString(GetEngine(), text: s_spellCastingText)} II",
+            3 => $"{AbilityRules.TranslateResourceString(GetEngine(), text: s_spellCastingText)} III",
+            4 => $"{AbilityRules.TranslateResourceString(GetEngine(), text: s_spellCastingText)} IV",
+            5 => $"{AbilityRules.TranslateResourceString(GetEngine(), text: s_spellCastingText)} V",
             _ => "",
         };
     }

@@ -160,7 +160,7 @@ public sealed class Issue677ProductionLogTests
                 map.SynchronizeBegin();
 
                 Resource resource = new(null) { Holder = EngineFixture.Engine };
-                resource.TerrainList.SetTerrain(0, value: (int)TerrainType.Grass);
+                resource.TerrainList.SetTerrain(0, terrainNumber: (int)TerrainType.Grass);
                 IEngineAttachment.WalkAttachToEngine(resource, engine: EngineFixture.Engine);
                 City city = new(null, holder: EngineFixture.Engine);
                 city.SetResource(resource);

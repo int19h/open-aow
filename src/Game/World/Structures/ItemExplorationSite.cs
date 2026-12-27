@@ -70,9 +70,9 @@ public class ItemExplorationSite : ExplorationSite
     public override bool Explored => _items!.Count == 0;
 
     // ItemExpS.pas:146
-    public override void SetupCombat(Battle combat, ArmyHexSprite army)
+    public override void SetupCombat(Battle combat, ArmyHexSprite armyHexSprite)
     {
-        base.SetupCombat(combat, army);
+        base.SetupCombat(combat, armyHexSprite);
         combat.Items = _items;
     }
 
@@ -86,7 +86,7 @@ public class ItemExplorationSite : ExplorationSite
             ItemExplorationSiteEventLog log = new(null, holder: CreationHolder())
             {
                 Player = armyHexSprite.Army.Player,
-                Title = AbilityRules.TranslateResourceString(GetEngine(), S: s_itemsFoundText),
+                Title = AbilityRules.TranslateResourceString(GetEngine(), text: s_itemsFoundText),
                 Location = new MapCoordinate(X: HexX, Y: HexY, MapLevel: HexLevel),
             };
             for (int i = _items!.Count - 1; i >= 0; i--)
@@ -98,7 +98,7 @@ public class ItemExplorationSite : ExplorationSite
             }
 
             // { Original parses the formatted text as CSV. }
-            string itemsExplored = AbilityRules.TranslateResourceString(GetEngine(), S: s_itemsExploredFormat);
+            string itemsExplored = AbilityRules.TranslateResourceString(GetEngine(), text: s_itemsExploredFormat);
             string resourceEditName = Resource.ResourceEditName();
             string format = Format(itemsExplored, args: [resourceEditName]);
             log.Messages.CommaText = format;

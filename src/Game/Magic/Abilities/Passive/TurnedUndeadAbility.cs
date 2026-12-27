@@ -10,7 +10,7 @@ public class TurnedUndeadAbility : UnitEnchantmentAbility
     // PassiveAb.pas:679
     public TurnedUndeadAbility(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, abilityId: AbilityId.TurnedUndead)
     {
-        AbilityName = AbilityRules.TranslateResourceString(GetEngine(), S: s_turnedUndeadText);
+        AbilityName = AbilityRules.TranslateResourceString(GetEngine(), text: s_turnedUndeadText);
         SelectionTypes = AbilitySelectionTypes.None;
     }
 

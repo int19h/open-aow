@@ -15,8 +15,8 @@ public class ShipyardConstructionControl(CustomNode? owner) : StructureConstruct
     // Shipyard.pas:93
     public override (string Text, int Gold, int Days) GetInfo(Troop troop)
     {
-        string shipyard = AbilityRules.TranslateResourceString(GetEngine(), S: GameText.ShipyardText);
-        string text = DelphiFormat.Format(AbilityRules.TranslateResourceString(GetEngine(), S: GameText.BuildFormat), args: [shipyard]);
+        string shipyard = AbilityRules.TranslateResourceString(GetEngine(), text: GameText.ShipyardText);
+        string text = DelphiFormat.Format(AbilityRules.TranslateResourceString(GetEngine(), text: GameText.BuildFormat), args: [shipyard]);
         return (text, Gold: 50, Days: 2);
     }
 
@@ -49,7 +49,7 @@ public class ShipyardConstructionControl(CustomNode? owner) : StructureConstruct
 
         return isNextToWater
             ? verdict
-            : new Verdict.Refused(AbilityRules.TranslateResourceString(GetEngine(), S: s_canOnlyBuildNextToWaterText));
+            : new Verdict.Refused(AbilityRules.TranslateResourceString(GetEngine(), text: s_canOnlyBuildNextToWaterText));
     }
 
     // Shipyard.pas:81

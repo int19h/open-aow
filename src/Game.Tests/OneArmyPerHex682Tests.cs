@@ -234,8 +234,8 @@ public sealed class OneArmyPerHex682Tests(ITestOutputHelper output)
         // Beside the armies, so that only the calls below hurt them. The spell clears the hex first too.
         Assert.Contains(board.FieldsBeside(board.Target).Where(place => place != board.From), place =>
         {
-            board.Map.ClearTerrain(place.X, place.Y, L: place.MapLevel, radius: 0, terrainType: -1);
-            return board.Map.PlaceHex(ground, place.X, place.Y, L: place.MapLevel);
+            board.Map.ClearTerrain(place.X, place.Y, mapLevel: place.MapLevel, radius: 0, terrainType: -1);
+            return board.Map.PlaceHex(ground, place.X, place.Y, mapLevel: place.MapLevel);
         });
         _ = Assert.Single(board.ArmiesOn(board.From)).MoveTo(board.Field(board.Target), moveCost: 0);
         Assert.Equal(2, board.ArmiesOn(board.Target).Count);
@@ -588,7 +588,7 @@ public sealed class OneArmyPerHex682Tests(ITestOutputHelper output)
                 unit.SetMovePoints(unit.Moves);
             }
 
-            Assert.True(Map.PlaceHex(sprite, location.X, location.Y, L: location.MapLevel));
+            Assert.True(Map.PlaceHex(sprite, location.X, location.Y, mapLevel: location.MapLevel));
             return sprite;
         }
 

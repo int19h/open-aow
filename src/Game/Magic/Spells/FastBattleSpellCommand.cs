@@ -19,7 +19,7 @@ public sealed record class FastBattleSpellCommand : FastBattleCommand
     public override string GetName(GameEngine engine)
     {
         Spell spell = engine.GamePack.SpellControl[SpellId];
-        string result = AbilityRules.Format(AbilityRules.TranslateResourceString(engine, S: s_castFormat), arguments: [spell.SpellName]);
+        string result = AbilityRules.Format(AbilityRules.TranslateResourceString(engine, text: s_castFormat), arguments: [spell.SpellName]);
         return Target is not null ? $"{result} on {Target.IdString()}" : result;
     }
 

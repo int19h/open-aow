@@ -157,7 +157,7 @@ public sealed class DialogReviewFold3Tests
         WorldMapCampaign campaign = game.Engine.Campaign ?? throw new InvalidOperationException("The campaign is missing.");
         WorldMapCampaignScenario current = Scenario(campaign, id: 10);
         WorldMapCampaignScenario next = Scenario(campaign, id: 11);
-        current.SetPath(0, value: next.Id);
+        current.SetPath(0, path: next.Id);
         SetFileName(next, value: "next.hsm");
         campaign.CurrentScenarioId = 0;
         campaign.SelectNextScenario(1);

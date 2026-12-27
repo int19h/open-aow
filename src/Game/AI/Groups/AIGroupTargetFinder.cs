@@ -90,12 +90,12 @@ public class AIGroupTargetFinder : AIGroupTask
         AITargetInfo targetInfo = Selector.TargetInfo;
         targetInfo.Player = control.Group.Player;
         Selector.TargetInfo = targetInfo;
-        AITargetInfo targetInfo2 = Selector.TargetInfo;
-        targetInfo2.IndependentRelation = (sbyte)control.Group.IndependentRelation;
-        Selector.TargetInfo = targetInfo2;
-        AITargetInfo targetInfo3 = Selector.TargetInfo;
-        targetInfo3.Mode = AITargetMode.Attack;
-        Selector.TargetInfo = targetInfo3;
+        AITargetInfo targetInfoForRelation = Selector.TargetInfo;
+        targetInfoForRelation.IndependentRelation = (sbyte)control.Group.IndependentRelation;
+        Selector.TargetInfo = targetInfoForRelation;
+        AITargetInfo targetInfoForAttack = Selector.TargetInfo;
+        targetInfoForAttack.Mode = AITargetMode.Attack;
+        Selector.TargetInfo = targetInfoForAttack;
         _ = Selector.Units.AddUnits(control.Group.Units);
         Mode |= AIGroupTargetFinderModes.CalculateMovePathBfs;
         return true;

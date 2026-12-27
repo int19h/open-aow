@@ -25,7 +25,7 @@ public class WatcherTokenEvent(CustomNode? owner) : GlobalTargetSpellTokenEvent(
         watcherSprite.Enchantment.PlayerIndex = source.Player;
         Spell? watcherSpell = GetEngine().GamePack.SpellControl[SpellId.Watcher];
         watcherSprite.Enchantment.EnchantmentManaUpkeep = watcherSpell.ManaUpkeep;
-        _ = GetEngine().StrategicMap.PlaceHex(watcherSprite, Location.X, Location.Y, L: Location.MapLevel);
+        _ = GetEngine().StrategicMap.PlaceHex(watcherSprite, Location.X, Location.Y, mapLevel: Location.MapLevel);
         if ((byte)PlayerIdExtensions.ToOriginal(GetEngine().StrategicMap.SeatedPlayer) == (byte)PlayerIdExtensions.ToOriginal(EventPlayerIndex))
         {
             watcherSprite.StartAnimation(Location.X, Location.Y, layer: Location.MapLevel);

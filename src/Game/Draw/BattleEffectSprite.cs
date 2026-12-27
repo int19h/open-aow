@@ -419,272 +419,276 @@ public sealed partial class BattleEffectSprite(CustomNode? owner) : FixedVisible
 
                         break;
                     case BattleEffectType.FrostBeam:
-                        switch (Frame)
                         {
-                            case >= 0 and <= 999:
-                                {
-                                    int heldFrame = Frame;
-                                    Frame = heldFrame + 1;
-                                    _ = TacticalArithmetic.Add(heldFrame, right: 1, procedure: "TfxHS.NewFrame");
-                                }
-
-                                int count7 = Path.Count;
-                                int difference21 = TacticalArithmetic.Subtract(count7, right: 1, procedure: "TfxHS.NewFrame");
-                                if (Frame >= difference21)
-                                {
-                                    Frame = 999;
-                                }
-
-                                int sum3 = TacticalArithmetic.Add(engine.Random.Next(5), right: 5, procedure: "TfxHS.NewFrame");
-                                j = sum3;
-                                (k, x) = HexGeometry.HexToPixel(TargetX, TargetY);
-                                {
-                                    i = 0;
-                                    int last = j;
-                                    for (; i <= last; i += 1)
+                            int pixelX;
+                            int pixelY;
+                            switch (Frame)
+                            {
+                                case >= 0 and <= 999:
                                     {
-                                        effect = engine.CombatMap.AddEffect(BattleEffectType.GeyserWater);
-                                        effect.AbilityIndex = AbilityIndex;
-                                        effect.SpellIndex = SpellIndex;
-                                        int random = engine.Random.Next(100);
-                                        int random2 = engine.Random.Next(5);
-                                        int random3 = engine.Random.Next(100);
-                                        Point3DList path18 = effect.Path;
-                                        int sum5 = TacticalArithmetic.Add(random, right: x, procedure: "TfxHS.NewFrame");
-                                        int difference25 = TacticalArithmetic.Subtract(sum5, right: 50, procedure: "TfxHS.NewFrame");
-                                        int sum6 = TacticalArithmetic.Add(random2, right: 5, procedure: "TfxHS.NewFrame");
-                                        int sum4 = TacticalArithmetic.Add(random3, right: k, procedure: "TfxHS.NewFrame");
-                                        int difference24 = TacticalArithmetic.Subtract(sum4, right: 50, procedure: "TfxHS.NewFrame");
-                                        int difference23 = TacticalArithmetic.Subtract(x, right: 200, procedure: "TfxHS.NewFrame");
-                                        int difference22 = TacticalArithmetic.Subtract(k, right: 200, procedure: "TfxHS.NewFrame");
-                                        EffectPaths.MakeArcPathXY(difference22.TruncateToInt16(), difference23.TruncateToInt16(), difference24.TruncateToInt16(), difference25.TruncateToInt16(), stepSize: sum6.TruncateToInt16(), height: 100, list: path18);
-                                        effect.Path = path18;
+                                        int heldFrame = Frame;
+                                        Frame = heldFrame + 1;
+                                        _ = TacticalArithmetic.Add(heldFrame, right: 1, procedure: "TfxHS.NewFrame");
                                     }
-                                }
 
-                                int sum7 = TacticalArithmetic.Add(engine.Random.Next(10), right: 10, procedure: "TfxHS.NewFrame");
-                                j = sum7;
-                                {
-                                    i = 0;
-                                    int last = j;
-                                    for (; i <= last; i += 1)
+                                    int count7 = Path.Count;
+                                    int difference21 = TacticalArithmetic.Subtract(count7, right: 1, procedure: "TfxHS.NewFrame");
+                                    if (Frame >= difference21)
                                     {
-                                        effect = engine.CombatMap.AddEffect(BattleEffectType.GeyserWater);
-                                        effect.AbilityIndex = AbilityIndex;
-                                        effect.SpellIndex = SpellIndex;
-                                        int sum8 = TacticalArithmetic.Add(PresentationRandom.Draw(50), right: 20, procedure: "TfxHS.NewFrame");
-                                        speed = (float)((double)sum8 / 10);
-                                        gravity = (float)0.5;
-                                        vz = (float)((double)engine.Random.Next(10) / 10);
-                                        z = 100;
-                                        Point3DList path19 = effect.Path;
-                                        int difference27 = TacticalArithmetic.Subtract(x, right: 100, procedure: "TfxHS.NewFrame");
-                                        int difference26 = TacticalArithmetic.Subtract(k, right: 200, procedure: "TfxHS.NewFrame");
-                                        EffectPaths.MakeArcPath(angle: PresentationRandom.Draw(360), x: difference26, y: difference27, z: z, speed: speed, verticalSpeed: vz, gravity: gravity, list: path19);
-                                        effect.Path = path19;
+                                        Frame = 999;
                                     }
-                                }
 
-                                break;
-                            case >= 1_000 and <= 1_029:
-                                (k, x) = HexGeometry.HexToPixel(TargetX, TargetY);
-                                int sum9 = TacticalArithmetic.Add(engine.Random.Next(5), right: 5, procedure: "TfxHS.NewFrame");
-                                j = sum9;
-                                {
-                                    i = 0;
-                                    int last = j;
-                                    for (; i <= last; i += 1)
+                                    int sum3 = TacticalArithmetic.Add(engine.Random.Next(5), right: 5, procedure: "TfxHS.NewFrame");
+                                    j = sum3;
+                                    (pixelX, pixelY) = HexGeometry.HexToPixel(TargetX, TargetY);
                                     {
-                                        effect = engine.CombatMap.AddEffect(BattleEffectType.GeyserWater);
-                                        effect.AbilityIndex = AbilityIndex;
-                                        effect.SpellIndex = SpellIndex;
-                                        int random = engine.Random.Next(100);
-                                        int random2 = engine.Random.Next(5);
-                                        int random3 = engine.Random.Next(100);
-                                        Point3DList path20 = effect.Path;
-                                        int sum11 = TacticalArithmetic.Add(random, right: x, procedure: "TfxHS.NewFrame");
-                                        int difference31 = TacticalArithmetic.Subtract(sum11, right: 50, procedure: "TfxHS.NewFrame");
-                                        int sum12 = TacticalArithmetic.Add(random2, right: 5, procedure: "TfxHS.NewFrame");
-                                        int sum10 = TacticalArithmetic.Add(random3, right: k, procedure: "TfxHS.NewFrame");
-                                        int difference30 = TacticalArithmetic.Subtract(sum10, right: 50, procedure: "TfxHS.NewFrame");
-                                        int difference29 = TacticalArithmetic.Subtract(x, right: 200, procedure: "TfxHS.NewFrame");
-                                        int difference28 = TacticalArithmetic.Subtract(k, right: 200, procedure: "TfxHS.NewFrame");
-                                        EffectPaths.MakeArcPathXY(difference28.TruncateToInt16(), difference29.TruncateToInt16(), difference30.TruncateToInt16(), difference31.TruncateToInt16(), stepSize: sum12.TruncateToInt16(), height: 100, list: path20);
-                                        effect.Path = path20;
+                                        i = 0;
+                                        int last = j;
+                                        for (; i <= last; i += 1)
+                                        {
+                                            effect = engine.CombatMap.AddEffect(BattleEffectType.GeyserWater);
+                                            effect.AbilityIndex = AbilityIndex;
+                                            effect.SpellIndex = SpellIndex;
+                                            int random = engine.Random.Next(100);
+                                            int random2 = engine.Random.Next(5);
+                                            int random3 = engine.Random.Next(100);
+                                            Point3DList path18 = effect.Path;
+                                            int sum5 = TacticalArithmetic.Add(random, right: pixelY, procedure: "TfxHS.NewFrame");
+                                            int difference25 = TacticalArithmetic.Subtract(sum5, right: 50, procedure: "TfxHS.NewFrame");
+                                            int sum6 = TacticalArithmetic.Add(random2, right: 5, procedure: "TfxHS.NewFrame");
+                                            int sum4 = TacticalArithmetic.Add(random3, right: pixelX, procedure: "TfxHS.NewFrame");
+                                            int difference24 = TacticalArithmetic.Subtract(sum4, right: 50, procedure: "TfxHS.NewFrame");
+                                            int difference23 = TacticalArithmetic.Subtract(pixelY, right: 200, procedure: "TfxHS.NewFrame");
+                                            int difference22 = TacticalArithmetic.Subtract(pixelX, right: 200, procedure: "TfxHS.NewFrame");
+                                            EffectPaths.MakeArcPathXY(difference22.TruncateToInt16(), difference23.TruncateToInt16(), difference24.TruncateToInt16(), difference25.TruncateToInt16(), stepSize: sum6.TruncateToInt16(), height: 100, list: path18);
+                                            effect.Path = path18;
+                                        }
                                     }
-                                }
 
-                                int sum13 = TacticalArithmetic.Add(engine.Random.Next(10), right: 10, procedure: "TfxHS.NewFrame");
-                                j = sum13;
-                                {
-                                    i = 0;
-                                    int last = j;
-                                    for (; i <= last; i += 1)
+                                    int sum7 = TacticalArithmetic.Add(engine.Random.Next(10), right: 10, procedure: "TfxHS.NewFrame");
+                                    j = sum7;
                                     {
-                                        effect = engine.CombatMap.AddEffect(BattleEffectType.GeyserWater);
-                                        effect.AbilityIndex = AbilityIndex;
-                                        effect.SpellIndex = SpellIndex;
-                                        int sum14 = TacticalArithmetic.Add(PresentationRandom.Draw(50), right: 20, procedure: "TfxHS.NewFrame");
-                                        speed = (float)((double)sum14 / 10);
-                                        gravity = (float)0.5;
-                                        vz = (float)((double)engine.Random.Next(10) / 10);
-                                        z = 100;
-                                        Point3DList path21 = effect.Path;
-                                        int difference33 = TacticalArithmetic.Subtract(x, right: 100, procedure: "TfxHS.NewFrame");
-                                        int difference32 = TacticalArithmetic.Subtract(k, right: 200, procedure: "TfxHS.NewFrame");
-                                        EffectPaths.MakeArcPath(angle: PresentationRandom.Draw(360), x: difference32, y: difference33, z: z, speed: speed, verticalSpeed: vz, gravity: gravity, list: path21);
-                                        effect.Path = path21;
+                                        i = 0;
+                                        int last = j;
+                                        for (; i <= last; i += 1)
+                                        {
+                                            effect = engine.CombatMap.AddEffect(BattleEffectType.GeyserWater);
+                                            effect.AbilityIndex = AbilityIndex;
+                                            effect.SpellIndex = SpellIndex;
+                                            int sum8 = TacticalArithmetic.Add(PresentationRandom.Draw(50), right: 20, procedure: "TfxHS.NewFrame");
+                                            speed = (float)((double)sum8 / 10);
+                                            gravity = (float)0.5;
+                                            vz = (float)((double)engine.Random.Next(10) / 10);
+                                            z = 100;
+                                            Point3DList path19 = effect.Path;
+                                            int difference27 = TacticalArithmetic.Subtract(pixelY, right: 100, procedure: "TfxHS.NewFrame");
+                                            int difference26 = TacticalArithmetic.Subtract(pixelX, right: 200, procedure: "TfxHS.NewFrame");
+                                            EffectPaths.MakeArcPath(angle: PresentationRandom.Draw(360), x: difference26, y: difference27, z: z, speed: speed, verticalSpeed: vz, gravity: gravity, list: path19);
+                                            effect.Path = path19;
+                                        }
                                     }
-                                }
 
-                                int sum15 = TacticalArithmetic.Add(engine.Random.Next(5), right: 5, procedure: "TfxHS.NewFrame");
-                                j = sum15;
-                                {
-                                    i = 0;
-                                    int last = j;
-                                    for (; i <= last; i += 1)
+                                    break;
+                                case >= 1_000 and <= 1_029:
+                                    (pixelX, pixelY) = HexGeometry.HexToPixel(TargetX, TargetY);
+                                    int sum9 = TacticalArithmetic.Add(engine.Random.Next(5), right: 5, procedure: "TfxHS.NewFrame");
+                                    j = sum9;
                                     {
-                                        effect = engine.CombatMap.AddEffect(BattleEffectType.GeyserWater);
-                                        effect.AbilityIndex = AbilityIndex;
-                                        effect.SpellIndex = SpellIndex;
-                                        int sum16 = TacticalArithmetic.Add(PresentationRandom.Draw(20), right: 20, procedure: "TfxHS.NewFrame");
-                                        speed = (float)((double)sum16 / 10);
-                                        gravity = (float)0.5;
-                                        int sum17 = TacticalArithmetic.Add(engine.Random.Next(50), right: 20, procedure: "TfxHS.NewFrame");
-                                        vz = (float)((double)sum17 / 10);
-                                        z = 0;
-                                        int count8 = Path.Count;
-                                        int difference34 = TacticalArithmetic.Subtract(count8, right: 1, procedure: "TfxHS.NewFrame");
-                                        Point3D? path = Path[difference34];
-                                        int count9 = Path.Count;
-                                        int difference35 = TacticalArithmetic.Subtract(count9, right: 1, procedure: "TfxHS.NewFrame");
-                                        Point3D? pathZ = Path[difference35];
-                                        Point3DList path22 = effect.Path;
-                                        int difference37 = TacticalArithmetic.Subtract(path.Y, right: pathZ.Z, procedure: "TfxHS.NewFrame");
-                                        int difference36 = TacticalArithmetic.Subtract(Path.Count, right: 1, procedure: "TfxHS.NewFrame");
-                                        EffectPaths.MakeArcPath(angle: PresentationRandom.Draw(360), x: Path[difference36].X, y: difference37, z: z, speed: speed, verticalSpeed: vz, gravity: gravity, list: path22);
-                                        effect.Path = path22;
+                                        i = 0;
+                                        int last = j;
+                                        for (; i <= last; i += 1)
+                                        {
+                                            effect = engine.CombatMap.AddEffect(BattleEffectType.GeyserWater);
+                                            effect.AbilityIndex = AbilityIndex;
+                                            effect.SpellIndex = SpellIndex;
+                                            int random = engine.Random.Next(100);
+                                            int random2 = engine.Random.Next(5);
+                                            int random3 = engine.Random.Next(100);
+                                            Point3DList path20 = effect.Path;
+                                            int sum11 = TacticalArithmetic.Add(random, right: pixelY, procedure: "TfxHS.NewFrame");
+                                            int difference31 = TacticalArithmetic.Subtract(sum11, right: 50, procedure: "TfxHS.NewFrame");
+                                            int sum12 = TacticalArithmetic.Add(random2, right: 5, procedure: "TfxHS.NewFrame");
+                                            int sum10 = TacticalArithmetic.Add(random3, right: pixelX, procedure: "TfxHS.NewFrame");
+                                            int difference30 = TacticalArithmetic.Subtract(sum10, right: 50, procedure: "TfxHS.NewFrame");
+                                            int difference29 = TacticalArithmetic.Subtract(pixelY, right: 200, procedure: "TfxHS.NewFrame");
+                                            int difference28 = TacticalArithmetic.Subtract(pixelX, right: 200, procedure: "TfxHS.NewFrame");
+                                            EffectPaths.MakeArcPathXY(difference28.TruncateToInt16(), difference29.TruncateToInt16(), difference30.TruncateToInt16(), difference31.TruncateToInt16(), stepSize: sum12.TruncateToInt16(), height: 100, list: path20);
+                                            effect.Path = path20;
+                                        }
                                     }
-                                }
 
-                                break;
-                            case 1_030:
-                                Frame = 1_999;
-                                break;
-                            case >= 2_000 and <= 2_999:
-                                {
-                                    int heldFrame = Frame;
-                                    Frame = heldFrame + 1;
-                                    _ = TacticalArithmetic.Add(heldFrame, right: 1, procedure: "TfxHS.NewFrame");
-                                }
-
-                                int count11 = Path.Count;
-                                int sum18 = TacticalArithmetic.Add(count11, right: 2_000, procedure: "TfxHS.NewFrame");
-                                int difference38 = TacticalArithmetic.Subtract(sum18, right: 1, procedure: "TfxHS.NewFrame");
-                                if (Frame >= difference38)
-                                {
-                                    Frame = 2_999;
-                                }
-
-                                int sum19 = TacticalArithmetic.Add(engine.Random.Next(5), right: 5, procedure: "TfxHS.NewFrame");
-                                j = sum19;
-                                {
-                                    i = 0;
-                                    int last = j;
-                                    for (; i <= last; i += 1)
+                                    int sum13 = TacticalArithmetic.Add(engine.Random.Next(10), right: 10, procedure: "TfxHS.NewFrame");
+                                    j = sum13;
                                     {
-                                        effect = engine.CombatMap.AddEffect(BattleEffectType.GeyserWater);
-                                        effect.AbilityIndex = AbilityIndex;
-                                        effect.SpellIndex = SpellIndex;
-                                        int sum20 = TacticalArithmetic.Add(PresentationRandom.Draw(20), right: 20, procedure: "TfxHS.NewFrame");
-                                        speed = (float)((double)sum20 / 10);
-                                        gravity = (float)0.5;
-                                        int sum21 = TacticalArithmetic.Add(engine.Random.Next(50), right: 20, procedure: "TfxHS.NewFrame");
-                                        vz = (float)((double)sum21 / 10);
-                                        z = 0;
-                                        int count8 = Path.Count;
-                                        int difference39 = TacticalArithmetic.Subtract(count8, right: 1, procedure: "TfxHS.NewFrame");
-                                        Point3D? path = Path[difference39];
-                                        int count9 = Path.Count;
-                                        int difference40 = TacticalArithmetic.Subtract(count9, right: 1, procedure: "TfxHS.NewFrame");
-                                        Point3D? pathZ = Path[difference40];
-                                        Point3DList path23 = effect.Path;
-                                        int difference42 = TacticalArithmetic.Subtract(path.Y, right: pathZ.Z, procedure: "TfxHS.NewFrame");
-                                        int difference41 = TacticalArithmetic.Subtract(Path.Count, right: 1, procedure: "TfxHS.NewFrame");
-                                        EffectPaths.MakeArcPath(angle: PresentationRandom.Draw(360), x: Path[difference41].X, y: difference42, z: z, speed: speed, verticalSpeed: vz, gravity: gravity, list: path23);
-                                        effect.Path = path23;
+                                        i = 0;
+                                        int last = j;
+                                        for (; i <= last; i += 1)
+                                        {
+                                            effect = engine.CombatMap.AddEffect(BattleEffectType.GeyserWater);
+                                            effect.AbilityIndex = AbilityIndex;
+                                            effect.SpellIndex = SpellIndex;
+                                            int sum14 = TacticalArithmetic.Add(PresentationRandom.Draw(50), right: 20, procedure: "TfxHS.NewFrame");
+                                            speed = (float)((double)sum14 / 10);
+                                            gravity = (float)0.5;
+                                            vz = (float)((double)engine.Random.Next(10) / 10);
+                                            z = 100;
+                                            Point3DList path21 = effect.Path;
+                                            int difference33 = TacticalArithmetic.Subtract(pixelY, right: 100, procedure: "TfxHS.NewFrame");
+                                            int difference32 = TacticalArithmetic.Subtract(pixelX, right: 200, procedure: "TfxHS.NewFrame");
+                                            EffectPaths.MakeArcPath(angle: PresentationRandom.Draw(360), x: difference32, y: difference33, z: z, speed: speed, verticalSpeed: vz, gravity: gravity, list: path21);
+                                            effect.Path = path21;
+                                        }
                                     }
-                                }
 
-                                break;
-                            case 3_000:
-                                if (engine.CombatMap.PlaySounds)
-                                {
-                                    _ = (AbilityIndex == AbilityId.SpellCasting ? engine.GamePack.SpellControl[SpellId.FromRawOrNull(SpellIndex)].CastSounds : engine.GamePack.AbilityControl[AbilityIndex].SfxLibrary).Play(1);
-                                }
-
-                                {
-                                    i = 0;
-                                    int difference43 = TacticalArithmetic.Subtract(Path.Count, right: 1, procedure: "TfxHS.NewFrame");
-                                    int last = difference43;
-                                    for (; i <= last; i += 1)
+                                    int sum15 = TacticalArithmetic.Add(engine.Random.Next(5), right: 5, procedure: "TfxHS.NewFrame");
+                                    j = sum15;
                                     {
-                                        effect = engine.CombatMap.AddEffect(BattleEffectType.Frost);
-                                        effect.AbilityIndex = AbilityIndex;
-                                        effect.SpellIndex = SpellIndex;
-                                        int sum22 = TacticalArithmetic.Add(PresentationRandom.Draw(25), right: 25, procedure: "TfxHS.NewFrame");
-                                        speed = (float)((double)sum22 / 10);
-                                        gravity = (float)0.5;
-                                        int sum23 = TacticalArithmetic.Add(engine.Random.Next(50), right: 40, procedure: "TfxHS.NewFrame");
-                                        vz = (float)((double)sum23 / 10);
-                                        z = 0;
-                                        Point3D? pathY = Path[i];
-                                        Point3D? pathZ = Path[i];
-                                        Point3DList path24 = effect.Path;
-                                        int difference44 = TacticalArithmetic.Subtract(pathY.Y, right: pathZ.Z, procedure: "TfxHS.NewFrame");
-                                        EffectPaths.MakeArcPath(angle: PresentationRandom.Draw(360), x: Path[i].X, y: difference44, z: z, speed: speed, verticalSpeed: vz, gravity: gravity, list: path24);
-                                        effect.Path = path24;
+                                        i = 0;
+                                        int last = j;
+                                        for (; i <= last; i += 1)
+                                        {
+                                            effect = engine.CombatMap.AddEffect(BattleEffectType.GeyserWater);
+                                            effect.AbilityIndex = AbilityIndex;
+                                            effect.SpellIndex = SpellIndex;
+                                            int sum16 = TacticalArithmetic.Add(PresentationRandom.Draw(20), right: 20, procedure: "TfxHS.NewFrame");
+                                            speed = (float)((double)sum16 / 10);
+                                            gravity = (float)0.5;
+                                            int sum17 = TacticalArithmetic.Add(engine.Random.Next(50), right: 20, procedure: "TfxHS.NewFrame");
+                                            vz = (float)((double)sum17 / 10);
+                                            z = 0;
+                                            int count8 = Path.Count;
+                                            int difference34 = TacticalArithmetic.Subtract(count8, right: 1, procedure: "TfxHS.NewFrame");
+                                            Point3D? path = Path[difference34];
+                                            int count9 = Path.Count;
+                                            int difference35 = TacticalArithmetic.Subtract(count9, right: 1, procedure: "TfxHS.NewFrame");
+                                            Point3D? pathZ = Path[difference35];
+                                            Point3DList path22 = effect.Path;
+                                            int difference37 = TacticalArithmetic.Subtract(path.Y, right: pathZ.Z, procedure: "TfxHS.NewFrame");
+                                            int difference36 = TacticalArithmetic.Subtract(Path.Count, right: 1, procedure: "TfxHS.NewFrame");
+                                            EffectPaths.MakeArcPath(angle: PresentationRandom.Draw(360), x: Path[difference36].X, y: difference37, z: z, speed: speed, verticalSpeed: vz, gravity: gravity, list: path22);
+                                            effect.Path = path22;
+                                        }
                                     }
-                                }
 
-                                int sum24 = TacticalArithmetic.Add(engine.Random.Next(10), right: 100, procedure: "TfxHS.NewFrame");
-                                j = sum24;
-                                {
-                                    i = 0;
-                                    int last = j;
-                                    for (; i <= last; i += 1)
+                                    break;
+                                case 1_030:
+                                    Frame = 1_999;
+                                    break;
+                                case >= 2_000 and <= 2_999:
                                     {
-                                        effect = engine.CombatMap.AddEffect(BattleEffectType.Frost);
-                                        effect.AbilityIndex = AbilityIndex;
-                                        effect.SpellIndex = SpellIndex;
-                                        int sum25 = TacticalArithmetic.Add(PresentationRandom.Draw(50), right: 50, procedure: "TfxHS.NewFrame");
-                                        speed = (float)((double)sum25 / 10);
-                                        gravity = (float)0.1;
-                                        int sum26 = TacticalArithmetic.Add(engine.Random.Next(5), right: 5, procedure: "TfxHS.NewFrame");
-                                        vz = (float)((double)sum26 / 10);
-                                        z = 0;
-                                        int count8 = Path.Count;
-                                        int difference45 = TacticalArithmetic.Subtract(count8, right: 1, procedure: "TfxHS.NewFrame");
-                                        Point3D? path = Path[difference45];
-                                        int count9 = Path.Count;
-                                        int difference46 = TacticalArithmetic.Subtract(count9, right: 1, procedure: "TfxHS.NewFrame");
-                                        Point3D? pathZ = Path[difference46];
-                                        Point3DList path25 = effect.Path;
-                                        int difference48 = TacticalArithmetic.Subtract(path.Y, right: pathZ.Z, procedure: "TfxHS.NewFrame");
-                                        int difference47 = TacticalArithmetic.Subtract(Path.Count, right: 1, procedure: "TfxHS.NewFrame");
-                                        EffectPaths.MakeArcPath(angle: PresentationRandom.Draw(360), x: Path[difference47].X, y: difference48, z: z, speed: speed, verticalSpeed: vz, gravity: gravity, list: path25);
-                                        effect.Path = path25;
+                                        int heldFrame = Frame;
+                                        Frame = heldFrame + 1;
+                                        _ = TacticalArithmetic.Add(heldFrame, right: 1, procedure: "TfxHS.NewFrame");
                                     }
-                                }
 
-                                Done = true;
-                                Target = null;
-                                break;
-                            default:
-                                break;
+                                    int count11 = Path.Count;
+                                    int sum18 = TacticalArithmetic.Add(count11, right: 2_000, procedure: "TfxHS.NewFrame");
+                                    int difference38 = TacticalArithmetic.Subtract(sum18, right: 1, procedure: "TfxHS.NewFrame");
+                                    if (Frame >= difference38)
+                                    {
+                                        Frame = 2_999;
+                                    }
+
+                                    int sum19 = TacticalArithmetic.Add(engine.Random.Next(5), right: 5, procedure: "TfxHS.NewFrame");
+                                    j = sum19;
+                                    {
+                                        i = 0;
+                                        int last = j;
+                                        for (; i <= last; i += 1)
+                                        {
+                                            effect = engine.CombatMap.AddEffect(BattleEffectType.GeyserWater);
+                                            effect.AbilityIndex = AbilityIndex;
+                                            effect.SpellIndex = SpellIndex;
+                                            int sum20 = TacticalArithmetic.Add(PresentationRandom.Draw(20), right: 20, procedure: "TfxHS.NewFrame");
+                                            speed = (float)((double)sum20 / 10);
+                                            gravity = (float)0.5;
+                                            int sum21 = TacticalArithmetic.Add(engine.Random.Next(50), right: 20, procedure: "TfxHS.NewFrame");
+                                            vz = (float)((double)sum21 / 10);
+                                            z = 0;
+                                            int count8 = Path.Count;
+                                            int difference39 = TacticalArithmetic.Subtract(count8, right: 1, procedure: "TfxHS.NewFrame");
+                                            Point3D? path = Path[difference39];
+                                            int count9 = Path.Count;
+                                            int difference40 = TacticalArithmetic.Subtract(count9, right: 1, procedure: "TfxHS.NewFrame");
+                                            Point3D? pathZ = Path[difference40];
+                                            Point3DList path23 = effect.Path;
+                                            int difference42 = TacticalArithmetic.Subtract(path.Y, right: pathZ.Z, procedure: "TfxHS.NewFrame");
+                                            int difference41 = TacticalArithmetic.Subtract(Path.Count, right: 1, procedure: "TfxHS.NewFrame");
+                                            EffectPaths.MakeArcPath(angle: PresentationRandom.Draw(360), x: Path[difference41].X, y: difference42, z: z, speed: speed, verticalSpeed: vz, gravity: gravity, list: path23);
+                                            effect.Path = path23;
+                                        }
+                                    }
+
+                                    break;
+                                case 3_000:
+                                    if (engine.CombatMap.PlaySounds)
+                                    {
+                                        _ = (AbilityIndex == AbilityId.SpellCasting ? engine.GamePack.SpellControl[SpellId.FromRawOrNull(SpellIndex)].CastSounds : engine.GamePack.AbilityControl[AbilityIndex].SfxLibrary).Play(1);
+                                    }
+
+                                    {
+                                        i = 0;
+                                        int difference43 = TacticalArithmetic.Subtract(Path.Count, right: 1, procedure: "TfxHS.NewFrame");
+                                        int last = difference43;
+                                        for (; i <= last; i += 1)
+                                        {
+                                            effect = engine.CombatMap.AddEffect(BattleEffectType.Frost);
+                                            effect.AbilityIndex = AbilityIndex;
+                                            effect.SpellIndex = SpellIndex;
+                                            int sum22 = TacticalArithmetic.Add(PresentationRandom.Draw(25), right: 25, procedure: "TfxHS.NewFrame");
+                                            speed = (float)((double)sum22 / 10);
+                                            gravity = (float)0.5;
+                                            int sum23 = TacticalArithmetic.Add(engine.Random.Next(50), right: 40, procedure: "TfxHS.NewFrame");
+                                            vz = (float)((double)sum23 / 10);
+                                            z = 0;
+                                            Point3D? pathY = Path[i];
+                                            Point3D? pathZ = Path[i];
+                                            Point3DList path24 = effect.Path;
+                                            int difference44 = TacticalArithmetic.Subtract(pathY.Y, right: pathZ.Z, procedure: "TfxHS.NewFrame");
+                                            EffectPaths.MakeArcPath(angle: PresentationRandom.Draw(360), x: Path[i].X, y: difference44, z: z, speed: speed, verticalSpeed: vz, gravity: gravity, list: path24);
+                                            effect.Path = path24;
+                                        }
+                                    }
+
+                                    int sum24 = TacticalArithmetic.Add(engine.Random.Next(10), right: 100, procedure: "TfxHS.NewFrame");
+                                    j = sum24;
+                                    {
+                                        i = 0;
+                                        int last = j;
+                                        for (; i <= last; i += 1)
+                                        {
+                                            effect = engine.CombatMap.AddEffect(BattleEffectType.Frost);
+                                            effect.AbilityIndex = AbilityIndex;
+                                            effect.SpellIndex = SpellIndex;
+                                            int sum25 = TacticalArithmetic.Add(PresentationRandom.Draw(50), right: 50, procedure: "TfxHS.NewFrame");
+                                            speed = (float)((double)sum25 / 10);
+                                            gravity = (float)0.1;
+                                            int sum26 = TacticalArithmetic.Add(engine.Random.Next(5), right: 5, procedure: "TfxHS.NewFrame");
+                                            vz = (float)((double)sum26 / 10);
+                                            z = 0;
+                                            int count8 = Path.Count;
+                                            int difference45 = TacticalArithmetic.Subtract(count8, right: 1, procedure: "TfxHS.NewFrame");
+                                            Point3D? path = Path[difference45];
+                                            int count9 = Path.Count;
+                                            int difference46 = TacticalArithmetic.Subtract(count9, right: 1, procedure: "TfxHS.NewFrame");
+                                            Point3D? pathZ = Path[difference46];
+                                            Point3DList path25 = effect.Path;
+                                            int difference48 = TacticalArithmetic.Subtract(path.Y, right: pathZ.Z, procedure: "TfxHS.NewFrame");
+                                            int difference47 = TacticalArithmetic.Subtract(Path.Count, right: 1, procedure: "TfxHS.NewFrame");
+                                            EffectPaths.MakeArcPath(angle: PresentationRandom.Draw(360), x: Path[difference47].X, y: difference48, z: z, speed: speed, verticalSpeed: vz, gravity: gravity, list: path25);
+                                            effect.Path = path25;
+                                        }
+                                    }
+
+                                    Done = true;
+                                    Target = null;
+                                    break;
+                                default:
+                                    break;
+                            }
+
+                            break;
                         }
-
-                        break;
                     case BattleEffectType.ShockWave:
                         switch (Frame)
                         {
@@ -1042,7 +1046,7 @@ public sealed partial class BattleEffectSprite(CustomNode? owner) : FixedVisible
                                 j = sum51;
                                 // The flame burns on its target.
                                 int hexY = Target!.UnitHexSprite.HexY;
-                                (k, x) = HexGeometry.HexToPixel(Target.UnitHexSprite.HexX, hexY);
+                                (int pixelX, int pixelY) = HexGeometry.HexToPixel(Target.UnitHexSprite.HexX, hexY);
                                 {
                                     i = 1;
                                     int difference68 = TacticalArithmetic.Subtract(j, right: 1, procedure: "TfxHS.NewFrame");
@@ -1060,8 +1064,8 @@ public sealed partial class BattleEffectSprite(CustomNode? owner) : FixedVisible
                                         z = 0;
                                         Point3DList path33 = effect.Path;
                                         int product6 = TacticalArithmetic.Multiply(i, right: 360, procedure: "TfxHS.NewFrame");
-                                        int sum55 = TacticalArithmetic.Add(x, right: 16, procedure: "TfxHS.NewFrame");
-                                        int sum54 = TacticalArithmetic.Add(k, right: 16, procedure: "TfxHS.NewFrame");
+                                        int sum55 = TacticalArithmetic.Add(pixelY, right: 16, procedure: "TfxHS.NewFrame");
+                                        int sum54 = TacticalArithmetic.Add(pixelX, right: 16, procedure: "TfxHS.NewFrame");
                                         EffectPaths.MakeArcPath(sum54, sum55, angle: product6 / j, z, speed, verticalSpeed: vz, gravity, list: path33);
                                         effect.Path = path33;
                                     }
@@ -1101,8 +1105,8 @@ public sealed partial class BattleEffectSprite(CustomNode? owner) : FixedVisible
                                                 vz = (float)((double)sum58 / 10);
                                                 z = 0;
                                                 Point3DList path34 = effect.Path;
-                                                int sum60 = TacticalArithmetic.Add(x, right: 16, procedure: "TfxHS.NewFrame");
-                                                int sum59 = TacticalArithmetic.Add(k, right: 16, procedure: "TfxHS.NewFrame");
+                                                int sum60 = TacticalArithmetic.Add(pixelY, right: 16, procedure: "TfxHS.NewFrame");
+                                                int sum59 = TacticalArithmetic.Add(pixelX, right: 16, procedure: "TfxHS.NewFrame");
                                                 EffectPaths.MakeArcPath(angle: PresentationRandom.Draw(360), x: sum59, y: sum60, z: z, speed: speed, verticalSpeed: vz, gravity: gravity, list: path34);
                                                 effect.Path = path34;
                                             }
@@ -1134,12 +1138,12 @@ public sealed partial class BattleEffectSprite(CustomNode? owner) : FixedVisible
                                 int random2 = PresentationRandom.Draw(160);
                                 int sum62 = TacticalArithmetic.Add(pathX.X, right: random2, procedure: "TfxHS.NewFrame");
                                 int difference70 = TacticalArithmetic.Subtract(sum62, right: 80, procedure: "TfxHS.NewFrame");
-                                k = difference70;
+                                int arcStartX = difference70;
                                 Point3D? pathY = Path[0];
                                 int random3 = PresentationRandom.Draw(80);
                                 int sum63 = TacticalArithmetic.Add(pathY.Y, right: random3, procedure: "TfxHS.NewFrame");
                                 int difference71 = TacticalArithmetic.Subtract(sum63, right: 40, procedure: "TfxHS.NewFrame");
-                                x = difference71;
+                                int arcStartY = difference71;
                                 {
                                     i = 1;
                                     int difference72 = TacticalArithmetic.Subtract(j, right: 1, procedure: "TfxHS.NewFrame");
@@ -1157,7 +1161,7 @@ public sealed partial class BattleEffectSprite(CustomNode? owner) : FixedVisible
                                         z = 0;
                                         Point3DList path35 = effect.Path;
                                         int product7 = TacticalArithmetic.Multiply(i, right: 360, procedure: "TfxHS.NewFrame");
-                                        EffectPaths.MakeArcPath(k, x, angle: product7 / j, z, speed, verticalSpeed: vz, gravity, list: path35);
+                                        EffectPaths.MakeArcPath(arcStartX, arcStartY, angle: product7 / j, z, speed, verticalSpeed: vz, gravity, list: path35);
                                         effect.Path = path35;
                                     }
                                 }
@@ -1179,7 +1183,7 @@ public sealed partial class BattleEffectSprite(CustomNode? owner) : FixedVisible
                                         vz = (float)((double)sum68 / 10);
                                         z = 0;
                                         Point3DList path36 = effect.Path;
-                                        EffectPaths.MakeArcPath(angle: PresentationRandom.Draw(360), x: k, y: x, z: z, speed: speed, verticalSpeed: vz, gravity: gravity, list: path36);
+                                        EffectPaths.MakeArcPath(angle: PresentationRandom.Draw(360), x: arcStartX, y: arcStartY, z: z, speed: speed, verticalSpeed: vz, gravity: gravity, list: path36);
                                         effect.Path = path36;
                                     }
                                 }

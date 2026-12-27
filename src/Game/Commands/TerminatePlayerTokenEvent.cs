@@ -50,17 +50,17 @@ public class TerminatePlayerTokenEvent(CustomNode? owner) : TokenEvent(owner)
         {
             MessageEventLog log = new(null, holder: CreationHolder()) { Buttons = MessageEventLogButtons.Ok, Layout = MessageEventLogLayout.Normal };
             string name = GetEngine().StrategicMap.Players.GetPlayers(Player).GetName();
-            string format = AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), S: s_leftGameFormat), arguments: [name]);
+            string format = AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), text: s_leftGameFormat), arguments: [name]);
             _ = log.Message.Add(format);
             // { Append the departure message, as in the original. }
-            GetEngine().StrategicMap.TriggerExecuteEventLog(log, immediate: false, done: null);
+            GetEngine().StrategicMap.TriggerExecuteEventLog(log, isImmediate: false, done: null);
         }
         else
         {
             ExitGameCallBack? callback = ExitCallback;
             ExitCallback = null;
             GetEngine().StrategicMap.ExecuteExitGame();
-            callback?.Invoke(ExitMode, Exited: true);
+            callback?.Invoke(ExitMode, hasExited: true);
         }
 
         return ExecuteResult.Done;

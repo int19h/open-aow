@@ -133,10 +133,10 @@ public partial class MapContainer(CustomNode? owner) : OwningNode(owner), IChild
         {
             // The container takes its engine before the map creates its levels, and the class of the levels is registered.
             EngineClass levelClass = _engine!.GetEngineClass(settings.MapLevelClassId)!;
-            for (int i = 0, last = settings.Levels - 1; i <= last; i++)
+            for (int mapLevel = 0, last = settings.Levels - 1; mapLevel <= last; mapLevel++)
             {
                 MapLevel level = levelClass.Create<MapLevel>(this, holder: CreationHolder());
-                level.HexLevel = i;
+                level.HexLevel = mapLevel;
                 _engine.ActivateEngineObject(level);
                 level.New(settings);
             }

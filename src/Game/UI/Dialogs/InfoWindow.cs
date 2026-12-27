@@ -131,7 +131,7 @@ public sealed partial class InfoWindow(UIContext ui) : UIModule(ui)
 
             int fItemBagHexY = ItemBag.HexY;
             int fItemBagHexX = ItemBag.HexX;
-            UI.Engine.StrategicMap.PlayCenterAnimation(fItemBagHexX, fItemBagHexY, L: ItemBag.HexLevel);
+            UI.Engine.StrategicMap.PlayCenterAnimation(fItemBagHexX, fItemBagHexY, mapLevel: ItemBag.HexLevel);
         }
         else
         {
@@ -141,7 +141,7 @@ public sealed partial class InfoWindow(UIContext ui) : UIModule(ui)
             UI.Engine.StrategicMap.CenterViewTo(hexX, hexY, UI.General.Structure.HexLevel);
             int fStructureHexY = UI.General.Structure.HexY;
             int fStructureHexX = UI.General.Structure.HexX;
-            UI.Engine.StrategicMap.PlayCenterAnimation(fStructureHexX, fStructureHexY, L: UI.General.Structure.HexLevel);
+            UI.Engine.StrategicMap.PlayCenterAnimation(fStructureHexX, fStructureHexY, mapLevel: UI.General.Structure.HexLevel);
         }
     }
 

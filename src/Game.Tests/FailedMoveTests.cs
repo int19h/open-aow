@@ -105,7 +105,7 @@ public sealed class FailedMoveTests
         AssertThrowsAndIsFree(settings => moveControl.CanMove(settings, mode: CanMoveModes.Fast));
         AssertThrowsAndIsFree(settings => moveControl.CanMove(settings, mode: CanMoveModes.Exact));
         // The path starts at a field that no search reached.
-        AssertThrowsAndIsFree(settings => moveControl.CalculatePath(settings, path: [], X: -5, Y: -5, L: 0), isPlanted: false);
+        AssertThrowsAndIsFree(settings => moveControl.CalculatePath(settings, path: [], x: -5, y: -5, mapLevel: 0), isPlanted: false);
         // The level of the source is not on the map.
         AssertThrowsAndIsFree(settings => moveControl.Activate(settings), from: source with { MapLevel = 50 }, isPlanted: false);
         // The target finder drives the path finder over several frames.

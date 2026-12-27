@@ -13,7 +13,7 @@ public class HolyChampion : UnitSpell
     // UnitSpells.pas:497
     public HolyChampion(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, spellId: SpellId.HolyChampion)
     {
-        SpellName = AbilityRules.TranslateResourceString(GetEngine(), S: GameText.HolyChampionText);
+        SpellName = AbilityRules.TranslateResourceString(GetEngine(), text: GameText.HolyChampionText);
         BaseManaCost = 5;
         SpellLevel = 2;
         MagicSphere = MagicSphere.Life;

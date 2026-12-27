@@ -94,9 +94,9 @@ public class CombatAbilityTouchMoveTokenEvent(CustomNode? owner) : CombatMoveTok
                             {
                                 Unit.UnitHexSprite.SetAction(TacticalBattleUnitHexSprite.SpriteAction.StepUp);
                                 PathStep path = Path[0];
-                                PathStep path2 = Path[0];
+                                PathStep firstStepForX = Path[0];
                                 CombatMap engineCombatMap = GetEngine().CombatMap;
-                                hexSprite = engineCombatMap.MapContainer.MapLevels[0].GetField(path2.Location.X, path.Location.Y).FindOwnedChild<TacticalBattleUnitHexSprite>(TacticalBattleUnitHexSprite.ClassId);
+                                hexSprite = engineCombatMap.MapContainer.MapLevels[0].GetField(firstStepForX.Location.X, path.Location.Y).FindOwnedChild<TacticalBattleUnitHexSprite>(TacticalBattleUnitHexSprite.ClassId);
                                 PreviousUnit = hexSprite?.Unit;
 
                                 if (PreviousUnitOrNull is not null && AbilityId != Magic.Abilities.AbilityId.WallCrushing)
@@ -111,14 +111,14 @@ public class CombatAbilityTouchMoveTokenEvent(CustomNode? owner) : CombatMoveTok
                                 {
                                     if (AbilityId == Magic.Abilities.AbilityId.WallCrushing)
                                     {
-                                        PathStep path3 = Path[0];
-                                        PathStep path4 = Path[0];
-                                        _wall = engineCombatMap.MapContainer.MapLevels[0].GetField(path4.Location.X, path3.Location.Y).FindOwnedChild<CityWall>(CityWall.ClassId);
+                                        PathStep wallStepForY = Path[0];
+                                        PathStep wallStepForX = Path[0];
+                                        _wall = engineCombatMap.MapContainer.MapLevels[0].GetField(wallStepForX.Location.X, wallStepForY.Location.Y).FindOwnedChild<CityWall>(CityWall.ClassId);
                                         if (_wall is null)
                                         {
-                                            PathStep path5 = Path[0];
-                                            PathStep path6 = Path[0];
-                                            _wall = engineCombatMap.MapContainer.MapLevels[0].GetField(path6.Location.X, path5.Location.Y).FindOwnedChild(2_229_510) as CityWall;
+                                            PathStep otherWallStepForY = Path[0];
+                                            PathStep otherWallStepForX = Path[0];
+                                            _wall = engineCombatMap.MapContainer.MapLevels[0].GetField(otherWallStepForX.Location.X, otherWallStepForY.Location.Y).FindOwnedChild(2_229_510) as CityWall;
                                         }
 
                                         if (_wall is null && AbilityId == Magic.Abilities.AbilityId.WallCrushing)
@@ -397,15 +397,15 @@ public class CombatAbilityTouchMoveTokenEvent(CustomNode? owner) : CombatMoveTok
                             }
 
                             int hexY = Unit.UnitHexSprite.HexY;
-                            (i, x) = HexGeometry.HexToPixel(Unit.UnitHexSprite.HexX, hexY);
+                            (int pixelX, int pixelY) = HexGeometry.HexToPixel(Unit.UnitHexSprite.HexX, hexY);
                             if ((Strike.DamageTypes & ~Strike.Effects) != DamageTypes.None)
                             {
-                                CombatEvents.MakeDamageEffectHexSpriteList(i + Unit.UnitHexSprite.OffsetX, x + Unit.UnitHexSprite.OffsetY, damageTypes: Strike.DamageTypes & ~Strike.Effects, isResisted: false, engine: GetEngine());
+                                CombatEvents.MakeDamageEffectHexSpriteList(pixelX + Unit.UnitHexSprite.OffsetX, pixelY + Unit.UnitHexSprite.OffsetY, damageTypes: Strike.DamageTypes & ~Strike.Effects, isResisted: false, engine: GetEngine());
                             }
 
                             if (Strike.Effects != DamageTypes.None)
                             {
-                                CombatEvents.MakeDamageEffectHexSpriteList(i + Unit.UnitHexSprite.OffsetX, x + Unit.UnitHexSprite.OffsetY, damageTypes: Strike.Effects, isResisted: true, engine: GetEngine());
+                                CombatEvents.MakeDamageEffectHexSpriteList(pixelX + Unit.UnitHexSprite.OffsetX, pixelY + Unit.UnitHexSprite.OffsetY, damageTypes: Strike.Effects, isResisted: true, engine: GetEngine());
                             }
 
                             Step = TokenStep.ExecuteEndStrike;

@@ -26,7 +26,7 @@ public static class AbilityRules
 
     // The original reads the engine global and returns the text unchanged while it is nil. A bare
     // engine (no dictionary) returns it unchanged too, as GameEngine.TranslateText does.
-    internal static string TranslateResourceString(GameEngine? engine, string S) => engine?.DictionaryOrNull is not null ? engine.TranslateResourceString(S) : S;
+    internal static string TranslateResourceString(GameEngine? engine, string text) => engine?.DictionaryOrNull is not null ? engine.TranslateResourceString(text) : text;
 
     internal static int ExpectedDamageCapped(int damage, int attackDefense, int maximum)
     {
@@ -258,27 +258,27 @@ public static class AbilityRules
         return Troop.Morale.Ok;
     }
 
-    internal static int PlaceRandomUnits(int x, int y, int L, PlayerId? player, UnitIndexList units, int level, int value, UnitTypes types, GameEngine engine)
+    internal static int PlaceRandomUnits(int x, int y, int mapLevel, PlayerId? player, UnitIndexList unitIndexes, int level, int budget, UnitTypes types, GameEngine engine)
     {
         int result = 0;
-        if (units.Count != 0)
+        if (unitIndexes.Count != 0)
         {
             int tries = 50;
-            while (result < value && tries != 0)
+            while (result < budget && tries != 0)
             {
                 tries -= 1;
-                int index = units.Items[engine.Random.Next(units.Count)];
-                if (index != -1 && types.Contains(engine.GamePack.UnitResources.GetUnitResource(index).UnitType.ToFlag()) && engine.GamePack.UnitResources.GetUnitResource(index).GetObtainValue() + result > value && engine.GamePack.UnitResources.GetUnitResource(index).Level <= level)
+                int index = unitIndexes.Items[engine.Random.Next(unitIndexes.Count)];
+                if (index != -1 && types.Contains(engine.GamePack.UnitResources.GetUnitResource(index).UnitType.ToFlag()) && engine.GamePack.UnitResources.GetUnitResource(index).GetObtainValue() + result > budget && engine.GamePack.UnitResources.GetUnitResource(index).Level <= level)
                 {
                     int bestIndex = index;
                     int attemptsLeft = 20;
-                    int bestDifference = Math.Abs(engine.GamePack.UnitResources.GetUnitResource(index).GetObtainValue() - (value - result));
+                    int bestDifference = Math.Abs(engine.GamePack.UnitResources.GetUnitResource(index).GetObtainValue() - (budget - result));
                     do
                     {
-                        index = units.Items[engine.Random.Next(units.Count)];
+                        index = unitIndexes.Items[engine.Random.Next(unitIndexes.Count)];
                         if (index != -1 && types.Contains(engine.GamePack.UnitResources.GetUnitResource(index).UnitType.ToFlag()))
                         {
-                            int difference = Math.Abs(engine.GamePack.UnitResources.GetUnitResource(index).GetObtainValue() - (value - result));
+                            int difference = Math.Abs(engine.GamePack.UnitResources.GetUnitResource(index).GetObtainValue() - (budget - result));
                             if (difference < bestDifference)
                             {
                                 bestDifference = difference;
@@ -296,7 +296,7 @@ public static class AbilityRules
                 {
                     Unit unit = new(null) { Holder = engine };
                     unit.SetUnitResource(engine.GamePack.UnitResources.GetUnitResource(index));
-                    if (unit.Place(x, y, L, player, mode: UnitPlaceModes.None) is not null)
+                    if (unit.Place(x, y, mapLevel, player, mode: UnitPlaceModes.None) is not null)
                     {
                         result += unit.GetObtainValue();
                         tries = 50;
@@ -361,13 +361,13 @@ public static class AbilityRules
         }
     }
 
-    internal static bool ValidAttackRelation(PlayerId? player, int independentRelation, PlayerId? targetPlayer, int targetRace, GameEngine engine)
+    internal static bool ValidAttackRelation(PlayerId? player, int independentRelation, PlayerId? targetPlayer, int targetIndependentRelation, GameEngine engine)
     {
         if (player == PlayerId.Independent)
         {
             if (targetPlayer != PlayerId.Independent)
             {
-                DiplomaticRelation relation = DiplomaticRelation(player, independentRelation, otherPlayer: targetPlayer, otherIndependentRelation: targetRace, engine: engine);
+                DiplomaticRelation relation = DiplomaticRelation(player, independentRelation, otherPlayer: targetPlayer, otherIndependentRelation: targetIndependentRelation, engine: engine);
                 return relation is Session.DiplomaticRelation.War or Session.DiplomaticRelation.Unknown;
             }
             else
@@ -377,7 +377,7 @@ public static class AbilityRules
         }
         else
         {
-            return engine.StrategicMap.Players.GetPlayers(player).ValidAttackRelation(targetPlayer, independentRelation: targetRace);
+            return engine.StrategicMap.Players.GetPlayers(player).ValidAttackRelation(targetPlayer, independentRelation: targetIndependentRelation);
         }
     }
 
@@ -390,9 +390,9 @@ public static class AbilityRules
     internal static string Encode(string text)
     {
         string result = "";
-        for (int i = 1; i <= text.Length; i++)
+        for (int characterNumber = 1; characterNumber <= text.Length; characterNumber++)
         {
-            result += Cp1252.Text((byte)(Cp1252.Byte(text[i - 1]) ^ ((text.Length + i + 5) & 0xFF)));
+            result += Cp1252.Text((byte)(Cp1252.Byte(text[characterNumber - 1]) ^ ((text.Length + characterNumber + 5) & 0xFF)));
         }
 
         return result;

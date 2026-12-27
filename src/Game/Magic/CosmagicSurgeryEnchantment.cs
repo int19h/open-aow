@@ -29,6 +29,6 @@ public class CosmagicSurgeryEnchantment(CustomNode? owner) : UnitEnchantment(own
         Troop? source = GetEngine().StrategicMap.UnitControl.FindUnit(UnitId);
         // { Original supplies an argument to the unformatted 'Cosmagic Surgery' text. }
         string name = source?.GetName() ?? "";
-        return AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), S: GameText.CosmagicSurgeryText), arguments: [name]);
+        return AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), text: GameText.CosmagicSurgeryText), arguments: [name]);
     }
 }

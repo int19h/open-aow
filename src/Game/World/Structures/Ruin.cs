@@ -21,7 +21,7 @@ public partial class Ruin(CustomNode? owner) : ItemExplorationSite(owner)
         public override int ResourceUserClassId() => Ruin.ClassId;
 
         // Ruin.pas:37
-        public override string ResourceEditName() => AbilityRules.TranslateResourceString(GetEngine(), S: s_castleRuinText);
+        public override string ResourceEditName() => AbilityRules.TranslateResourceString(GetEngine(), text: s_castleRuinText);
 
         private static readonly string s_castleRuinText = "Castle Ruin";
 

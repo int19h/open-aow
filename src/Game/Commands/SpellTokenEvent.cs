@@ -49,14 +49,14 @@ public class SpellTokenEvent(CustomNode? owner) : TokenEvent(owner)
 
     public virtual bool Process(Troop source, int executeCount) => GetEngine().GamePack.SpellControl[SpellId.FromInt32(SpellIdExtensions.ToOriginal(EventSpellId))].ExecuteTokenEvent(this, source, executeCount: executeCount);
 
-    public virtual void PlayDefaultCastEffects(int unused1, int unused2)
+    public virtual void PlayDefaultCastEffects(int unusedX, int unusedY)
     {
         MapCoordinate location = Source.GetLocation();
         int x = location.X;
         int y = location.Y;
         int mapLevel = location.MapLevel;
         Spell spell = GetEngine().GamePack.SpellControl[SpellId.FromInt32(SpellIdExtensions.ToOriginal(EventSpellId))];
-        spell.PlayDefaultCastEffects(Source.Player, x, y, layer: mapLevel.TruncateToSByte());
+        spell.PlayDefaultCastEffects(Source.Player, x, y, mapLevel: mapLevel.TruncateToSByte());
     }
 
     public override ExecuteResult Execute(TokenExecutor executor)

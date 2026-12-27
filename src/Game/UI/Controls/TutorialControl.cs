@@ -42,7 +42,7 @@ public sealed class TutorialControl(CustomNode? owner) : EngineObject(owner)
             // The method tests the message number before it makes the log.
             log.Message.Assign(idLocal!.Text);
             log.ShowsDuringBattle = showsDuringBattle;
-            GetEngine().StrategicMap.TriggerExecuteEventLog(log, immediate, done: null);
+            GetEngine().StrategicMap.TriggerExecuteEventLog(log, isImmediate: immediate, done: null);
             _shownMessages.Add(id);
         }
     }

@@ -96,5 +96,5 @@ public sealed class WorldMapCampaignScenario : CampaignScenario
     /// fills the gap with <see cref="PathsDefault"/>, as <c>TIntegerList.Put</c> does.
     /// A missing path writes <see cref="NoPath"/>.
     /// </summary>
-    public void SetPath(int index, int? value) => Paths.SetGrowing(index, value: value ?? NoPath, fill: PathsDefault);
+    public void SetPath(int index, int? path) => Paths.SetGrowing(index, value: path ?? NoPath, fill: PathsDefault);
 }

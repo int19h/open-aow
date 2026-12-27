@@ -18,10 +18,10 @@ public sealed record ImpersonatedMessage : DiplomaticProposal
     public override string Name(DiplomaticAction action)
     {
         string name = action.GetEngine().StrategicMap.Players.GetPlayers(action.OtherPlayer).GetName();
-        return AbilityRules.Format(AbilityRules.TranslateResourceString(action.GetEngine(), S: s_sendMessageFormat), arguments: [name]);
+        return AbilityRules.Format(AbilityRules.TranslateResourceString(action.GetEngine(), text: s_sendMessageFormat), arguments: [name]);
     }
 
-    public override string LogText(DiplomaticAction action) => AbilityRules.TranslateResourceString(action.GetEngine(), S: GameText.MessageText);
+    public override string LogText(DiplomaticAction action) => AbilityRules.TranslateResourceString(action.GetEngine(), text: GameText.MessageText);
 
     public override void Sent(DiplomaticAction action) => Deliver(action);
 

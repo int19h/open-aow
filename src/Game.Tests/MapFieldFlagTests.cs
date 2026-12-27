@@ -48,7 +48,7 @@ public sealed class MapFieldFlagTests
         for (int player = 1; player <= 12; player++)
         {
             MapField field = new(null) { Holder = EngineFixture.Engine };
-            field.SetExplored(PlayerId.FromOriginal(player), value: true);
+            field.SetExplored(PlayerId.FromOriginal(player), isExplored: true);
             Assert.Equal(MapField.ExploredFlag(PlayerId.FromOriginal(player)), field.FieldFlags);
             Assert.Equal(field.FieldFlags, field.FieldFlags & MapField.ExploredFlags);
         }

@@ -17,7 +17,7 @@ public class ConstructionControl(CustomNode? owner) : EngineObject(owner)
     {
         int gold = GetInfo(troop).Gold;
         return GetEngine().StrategicMap.Players.GetPlayers(troop.Player).Gems < gold
-            ? new Verdict.Refused(AbilityRules.TranslateResourceString(GetEngine(), S: GameText.NotEnoughGoldText))
+            ? new Verdict.Refused(AbilityRules.TranslateResourceString(GetEngine(), text: GameText.NotEnoughGoldText))
             : Verdict.Allow;
     }
 

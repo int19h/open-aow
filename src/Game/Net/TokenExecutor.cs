@@ -332,8 +332,8 @@ public sealed class TokenExecutor : IDisposable
                 SystemEvents[0].TokenCounter = TokenCounter;
             }
 
-            ExecuteResult result = ExecuteTokenEvent(SystemEvents[0]);
-            if (result is ExecuteResult.Done or ExecuteResult.DoneHalt)
+            ExecuteResult executeResult = ExecuteTokenEvent(SystemEvents[0]);
+            if (executeResult is ExecuteResult.Done or ExecuteResult.DoneHalt)
             {
                 EndFirst(SystemEvents);
                 TokenCounter += 1;
@@ -375,8 +375,8 @@ public sealed class TokenExecutor : IDisposable
         {
             int processedCount = 0;
             bool isPrefetched = true;
-            ExecuteResult result = ExecuteResult.Done;
-            while (_lockCount == 0 && isPrefetched && result == ExecuteResult.Done && processedCount < TokenControls.Count)
+            ExecuteResult executeResult = ExecuteResult.Done;
+            while (_lockCount == 0 && isPrefetched && executeResult == ExecuteResult.Done && processedCount < TokenControls.Count)
             {
                 if (!State.Contains(TokenExecutorStates.Executing))
                 {
@@ -401,10 +401,10 @@ public sealed class TokenExecutor : IDisposable
 
                 if (State.Contains(TokenExecutorStates.Executing))
                 {
-                    while (result == ExecuteResult.Done && Events.Count != 0)
+                    while (executeResult == ExecuteResult.Done && Events.Count != 0)
                     {
-                        result = ExecuteTokenEvent(Events[0]);
-                        if (result is ExecuteResult.Done or ExecuteResult.DoneHalt)
+                        executeResult = ExecuteTokenEvent(Events[0]);
+                        if (executeResult is ExecuteResult.Done or ExecuteResult.DoneHalt)
                         {
                             EndFirst(Events);
                             TokenCounter += 1;

@@ -91,7 +91,7 @@ public sealed class MeleeRound(EngineObject creator) : IDisposable
         int attackerCount = 0;
         int defenderCount = 0;
         SetCount(_attackerStrikes + _defenderStrikes);
-        for (int i = 0, last = Count - 1; i <= last; i++)
+        for (int strikeIndex = 0, last = Count - 1; strikeIndex <= last; strikeIndex++)
         {
             Troop source;
             Troop target;
@@ -106,11 +106,11 @@ public sealed class MeleeRound(EngineObject creator) : IDisposable
                 target = _attackerUnit!;
             }
 
-            ref Strike strike = ref _strikes[i];
+            ref Strike strike = ref _strikes[strikeIndex];
             strike.Side = side;
-            if (i == 0 || (i == 1 && side != firstSide))
+            if (strikeIndex == 0 || (strikeIndex == 1 && side != firstSide))
             {
-                if (side == CombatSideIndex.Attacker && i == 0 && source.GetAbilityEnabled(AbilityId.Charge))
+                if (side == CombatSideIndex.Attacker && strikeIndex == 0 && source.GetAbilityEnabled(AbilityId.Charge))
                 {
                     strike.DamageBonus += 2;
                 }
@@ -240,7 +240,7 @@ public sealed class MeleeRound(EngineObject creator) : IDisposable
         int attackerCount = 0;
         int defenderCount = 0;
         SetCount(_attackerStrikes + _defenderStrikes);
-        for (int i = 0, last = Count - 1; i <= last; i++)
+        for (int strikeIndex = 0, last = Count - 1; strikeIndex <= last; strikeIndex++)
         {
             CombatObject source;
             CombatObject target;
@@ -255,11 +255,11 @@ public sealed class MeleeRound(EngineObject creator) : IDisposable
                 target = _attacker!;
             }
 
-            ref Strike strike = ref _strikes[i];
+            ref Strike strike = ref _strikes[strikeIndex];
             strike.Side = side;
-            if (i == 0 || (i == 1 && side != firstSide))
+            if (strikeIndex == 0 || (strikeIndex == 1 && side != firstSide))
             {
-                if (side == CombatSideIndex.Attacker && i == 0 && source.GetAbilityEnabled(AbilityId.Charge))
+                if (side == CombatSideIndex.Attacker && strikeIndex == 0 && source.GetAbilityEnabled(AbilityId.Charge))
                 {
                     strike.DamageBonus += 2;
                 }

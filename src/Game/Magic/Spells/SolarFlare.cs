@@ -13,7 +13,7 @@ public class SolarFlare : CombatSpell
     // CombatSpells.pas:845
     public SolarFlare(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, spellId: SpellId.SolarFlare)
     {
-        SpellName = AbilityRules.TranslateResourceString(GetEngine(), S: s_solarFlareText);
+        SpellName = AbilityRules.TranslateResourceString(GetEngine(), text: s_solarFlareText);
         CombatInfo = CombatInfo with
         {
             Attack = 8,

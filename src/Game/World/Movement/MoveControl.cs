@@ -98,7 +98,7 @@ public partial class MoveControl(GameMap owner) : IDisposable
             Assert(false, message: "Invalid settings (TMoveControl)", file: "D:\\AoWDev\\AoWE\\inc\\MoveT.PAS", line: 32187);
         }
 
-        if ((Settings.Source.X != Settings.Destination.X || Settings.Source.Y != Settings.Destination.Y || Settings.Source.MapLevel != Settings.Destination.MapLevel) && (!Destination.IsPlaced || ValidLocation(Destination.X, Destination.Y, L: Destination.MapLevel)))
+        if ((Settings.Source.X != Settings.Destination.X || Settings.Source.Y != Settings.Destination.Y || Settings.Source.MapLevel != Settings.Destination.MapLevel) && (!Destination.IsPlaced || ValidLocation(Destination.X, Destination.Y, mapLevel: Destination.MapLevel)))
         {
             Settings.SetupLevel(Settings.Source.MapLevel);
             if (Settings.Destination.MapLevel != -1)
@@ -117,7 +117,7 @@ public partial class MoveControl(GameMap owner) : IDisposable
                 Map.GetEngine().StrategicMap.AIExecutor.UseProcessTime(MovePointsLimit);
             }
 
-            Settings.SetMovePoints(Source.X, Source.Y, Source.MapLevel, value: 0);
+            Settings.SetMovePoints(Source.X, Source.Y, Source.MapLevel, movePoints: 0);
             MapField field = MapLevel.GetField(Source.X, Source.Y);
             if (Mode.Contains(MoveModes.LogProcessedMapFields))
             {
@@ -136,7 +136,7 @@ public partial class MoveControl(GameMap owner) : IDisposable
         else
         {
             Settings.SetupLevel(Settings.Source.MapLevel);
-            Settings.SetMovePoints(Source.X, Source.Y, Source.MapLevel, value: 0);
+            Settings.SetMovePoints(Source.X, Source.Y, Source.MapLevel, movePoints: 0);
             Settings.Status = MoveControlSettingsStatus.Processed;
         }
 
@@ -221,9 +221,9 @@ public partial class MoveControl(GameMap owner) : IDisposable
     }
 
     // MoveT.PAS:430
-    public bool ValidLocation(int X, int Y, int L)
+    public bool ValidLocation(int x, int y, int mapLevel)
     {
-        MapField field = Map.MapContainer.GetField(X, Y, L);
+        MapField field = Map.MapContainer.GetField(x, y, mapLevel);
         return _movePoint(field, 1) >= 0;
     }
 
@@ -259,7 +259,7 @@ public partial class MoveControl(GameMap owner) : IDisposable
                     _ = _processedMapFields.Add(target);
                 }
 
-                Settings.SetMovePoints(target.HexX, target.HexY, target.HexLevel, value: points);
+                Settings.SetMovePoints(target.HexX, target.HexY, target.HexLevel, movePoints: points);
                 if (target.HexX == Destination.X && target.HexY == Destination.Y && target.HexLevel == Destination.MapLevel)
                 {
                     MovePointsLimit = points;
@@ -406,12 +406,12 @@ public partial class MoveControl(GameMap owner) : IDisposable
     }
 
     // MoveT.PAS:1436
-    public void CalculatePath(MoveControlSettings settings, MovePath path, int X, int Y, int L)
+    public void CalculatePath(MoveControlSettings settings, MovePath path, int x, int y, int mapLevel)
     {
         _ = Activate(settings);
         try
         {
-            CalculatePath(path, X, Y, L);
+            CalculatePath(path, x, y, mapLevel);
         }
         finally
         {
@@ -466,7 +466,7 @@ public partial class MoveControl(GameMap owner) : IDisposable
                 points = MovePoints.Impassable;
                 try
                 {
-                    if (!Destination.IsPlaced || ValidLocation(Destination.X, Destination.Y, L: Destination.MapLevel))
+                    if (!Destination.IsPlaced || ValidLocation(Destination.X, Destination.Y, mapLevel: Destination.MapLevel))
                     {
                         if (Source.MapLevel == Destination.MapLevel && mode.Contains(CanMoveModes.Fast))
                         {
@@ -516,9 +516,9 @@ public partial class MoveControl(GameMap owner) : IDisposable
         while (i > 0 && valid)
         {
             points += path[i].MoveCost;
-            PathStep item = path[i];
+            PathStep stepForLevel = path[i];
             PathStep pathItem = path[i];
-            valid = points == settings.GetMovePoints(path[i].Location.X, pathItem.Location.Y, item.Location.MapLevel);
+            valid = points == settings.GetMovePoints(path[i].Location.X, pathItem.Location.Y, stepForLevel.Location.MapLevel);
             i -= 1;
         }
 
@@ -686,16 +686,16 @@ public partial class MoveControl(GameMap owner) : IDisposable
             int cost = _directRoute[i].MapLevel;
             if (cost < 0)
             {
-                MapCoordinate item = _directRoute[i - 1];
+                MapCoordinate routeCoordinateForY = _directRoute[i - 1];
                 MapCoordinate fDirectRouteItem = _directRoute[i - 1];
-                int gapIndex = GapStarts.IndexOfXY(fDirectRouteItem.X, item.Y);
+                int gapIndex = GapStarts.IndexOfXY(fDirectRouteItem.X, routeCoordinateForY.Y);
                 (cost, gapIndex) = CalculateTurnAroundMovePoints(gapIndex);
                 if (cost != MovePoints.Impassable)
                 {
                     points += cost;
                     MapCoordinate fGapEndsItem = GapEnds[gapIndex];
-                    MapCoordinate item2 = GapEnds[gapIndex];
-                    i = _directRoute.IndexOfXY(item2.X, fGapEndsItem.Y);
+                    MapCoordinate gapEndForX = GapEnds[gapIndex];
+                    i = _directRoute.IndexOfXY(gapEndForX.X, fGapEndsItem.Y);
                 }
                 else
                 {

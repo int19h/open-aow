@@ -70,7 +70,7 @@ public class RaisedMountain(CustomNode? owner) : ImageLibraryTerrainMapObject(ow
         Dispose();
         if (overlay > 0)
         {
-            GetEngine().StrategicMap.PlaceTerrain(field.HexX, field.HexY, L: field.HexLevel, terrainType: field.TerrainNumber, overlayType: overlay);
+            GetEngine().StrategicMap.PlaceTerrain(field.HexX, field.HexY, mapLevel: field.HexLevel, terrainType: field.TerrainNumber, overlayType: overlay);
         }
     }
 
@@ -104,7 +104,7 @@ public class RaisedMountain(CustomNode? owner) : ImageLibraryTerrainMapObject(ow
                 int hexLevel2 = HexLevel;
                 int hexY2 = HexY;
                 int hexX2 = HexX;
-                isWatched = strategicMap.WatchingTerrain(hexX2, hexY2, L: hexLevel2, radius: 0);
+                isWatched = strategicMap.WatchingTerrain(hexX2, hexY2, mapLevel: hexLevel2, radius: 0);
             }
 
             if (isWatched)
@@ -137,7 +137,7 @@ public class RaisedMountain(CustomNode? owner) : ImageLibraryTerrainMapObject(ow
         public override int ResourceUserClassId() => RaisedMountain.ClassId;
 
         // Mountain.pas:252
-        public override string ResourceEditName() => AbilityRules.TranslateResourceString(GetEngine(), S: s_raisedMountainText);
+        public override string ResourceEditName() => AbilityRules.TranslateResourceString(GetEngine(), text: s_raisedMountainText);
 
         private static readonly string s_raisedMountainText = "Raised Mountain";
 

@@ -175,10 +175,10 @@ public partial class ProductionControl : EngineObject
     }
 
     // Structur.PAS:450
-    public virtual void ExecuteAddProduction(ProductionItem item)
+    public virtual void ExecuteAddProduction(ProductionItem sourceItem)
     {
         using HeldLock update = BeginUpdate();
-        ProductionItem newItem = item.Copy<ProductionItem>(GetEngine());
+        ProductionItem newItem = sourceItem.Copy<ProductionItem>(GetEngine());
         newItem.SetOwner(Queue);
         if (Queue.Count == 1)
         {
@@ -471,12 +471,12 @@ public partial class ProductionControl : EngineObject
     }
 
     // Structur.PAS:604
-    public virtual Verdict CanProduceUnit(int index, bool queue) => Verdict.Allow;
+    public virtual Verdict CanProduceUnit(int index, bool isQueued) => Verdict.Allow;
 
     // Structur.PAS:607
-    public virtual bool ProduceUnit(int index, int groupId, bool queue)
+    public virtual bool ProduceUnit(int index, int groupId, bool isQueued)
     {
-        bool canProduce = CanProduceUnit(index, queue).IsAllowed;
+        bool canProduce = CanProduceUnit(index, isQueued).IsAllowed;
         if (canProduce)
         {
             sbyte playerNumber = (sbyte)PlayerIdExtensions.ToOriginal(GetPlayer());
@@ -486,7 +486,7 @@ public partial class ProductionControl : EngineObject
         {
             ProductionTokenEvent tokenEvent = CreateProductionTokenEvent();
             tokenEvent.Command = 0;
-            tokenEvent.Queue = queue;
+            tokenEvent.Queue = isQueued;
             tokenEvent.Item = new ProductionItem(null)
             {
                 Holder = CreationHolder(),             // { explicit item receiver }
@@ -504,7 +504,7 @@ public partial class ProductionControl : EngineObject
     }
 
     // Structur.PAS:631
-    public virtual bool ProduceUnit(int index, bool queue) => ProduceUnit(index, groupId: 0, queue);
+    public virtual bool ProduceUnit(int index, bool isQueued) => ProduceUnit(index, groupId: 0, isQueued);
 
     // Structur.PAS:641
     public virtual int UnitResearchGold(int index)
@@ -524,15 +524,15 @@ public partial class ProductionControl : EngineObject
     }
 
     // Structur.PAS:660
-    public virtual Verdict CanResearchUnit(int index, bool queue)
-        => !queue || Queue.IndexOf(new ResearchSpell(index)) == -1
+    public virtual Verdict CanResearchUnit(int index, bool isQueued)
+        => !isQueued || Queue.IndexOf(new ResearchSpell(index)) == -1
             ? Verdict.Allow
-            : new Verdict.Refused(AbilityRules.TranslateResourceString(GetEngine(), S: s_actionAlreadyQueuedText));
+            : new Verdict.Refused(AbilityRules.TranslateResourceString(GetEngine(), text: s_actionAlreadyQueuedText));
 
     // Structur.PAS:670
-    public virtual bool ResearchUnit(int index, bool queue)
+    public virtual bool ResearchUnit(int index, bool isQueued)
     {
-        bool canResearch = CanResearchUnit(index, queue).IsAllowed;
+        bool canResearch = CanResearchUnit(index, isQueued).IsAllowed;
         if (canResearch)
         {
             sbyte playerNumber = (sbyte)PlayerIdExtensions.ToOriginal(GetPlayer());
@@ -542,7 +542,7 @@ public partial class ProductionControl : EngineObject
         {
             ProductionTokenEvent tokenEvent = CreateProductionTokenEvent();
             tokenEvent.Command = 0;
-            tokenEvent.Queue = queue;
+            tokenEvent.Queue = isQueued;
             tokenEvent.Item = new ProductionItem(null)
             {
                 Holder = CreationHolder(),             // { explicit item receiver }
@@ -610,14 +610,14 @@ public partial class ProductionControl : EngineObject
     }
 
     // Structur.PAS:693
-    public bool Produce(ProductionItem item, bool queue)
+    public bool Produce(ProductionItem item, bool isQueued)
     {
         sbyte playerNumber = (sbyte)PlayerIdExtensions.ToOriginal(GetPlayer());
         if (!GetEngine().StrategicMap.Players.GetPlayers(playerNumber).GetBusy())
         {
             ProductionTokenEvent tokenEvent = CreateProductionTokenEvent();
             tokenEvent.Command = 0;
-            tokenEvent.Queue = queue;
+            tokenEvent.Queue = isQueued;
             tokenEvent.Item = item.Copy<ProductionItem>(GetEngine());
             sbyte playerNumberForEvent = (sbyte)PlayerIdExtensions.ToOriginal(GetPlayer());
             GetEngine().StrategicMap.TokenManager.GetTokenControl(PlayerId.FromOriginal(playerNumberForEvent)).AddEvent(tokenEvent);
@@ -728,15 +728,15 @@ public partial class ProductionControl : EngineObject
             Holder = CreationHolder()
         };
         List<ResearchProduction> productions = [];
-        for (int i = UnitProductions.Count - 1; i >= 0; i--)
+        for (int productionIndex = UnitProductions.Count - 1; productionIndex >= 0; productionIndex--)
         {
-            if (!UnitProductions.GetItem(i).Researched)
+            if (!UnitProductions.GetItem(productionIndex).Researched)
             {
-                bool isIncluded = UnitResearchGold(i) <= gold;
+                bool isIncluded = UnitResearchGold(productionIndex) <= gold;
                 int priority;
                 if (predictor is not null)
                 {
-                    UnitProduction? unitProduction = UnitProductions.GetItem(i);
+                    UnitProduction? unitProduction = UnitProductions.GetItem(productionIndex);
                     unit.SetUnitResource(GetEngine().GamePack.UnitResources.GetUnitResource(unitProduction.UnitIndex));
                     priority = predictor.Usefullness(unit);
                     // { Original replaces the affordability check here. }
@@ -744,12 +744,12 @@ public partial class ProductionControl : EngineObject
                 }
                 else
                 {
-                    priority = RosterTables.GetUnitIndexAIPriority(UnitProductions.GetItem(i).UnitIndex, player: player.PlayerIndex, relation: 0, engine: GetEngine());
+                    priority = RosterTables.GetUnitIndexAIPriority(UnitProductions.GetItem(productionIndex).UnitIndex, player: player.PlayerIndex, relation: 0, engine: GetEngine());
                 }
 
                 if (isIncluded)
                 {
-                    productions.Add(new ResearchProduction(i, Priority: priority));
+                    productions.Add(new ResearchProduction(productionIndex, Priority: priority));
                 }
             }
         }
@@ -760,11 +760,11 @@ public partial class ProductionControl : EngineObject
             productions.SortDelphiDescending(key: candidate => candidate.Priority);
             int minimum = Round(productions[0].Priority * 0.8);
             int below = productions.FindIndex(minimum, match: static (floor, candidate) => candidate.Priority < floor);
-            int result = below < 0 ? productions.Count - 1 : below - 1;
+            int candidateIndex = below < 0 ? productions.Count - 1 : below - 1;
 
-            result = GetEngine().StrategicMap.Random(2) == 1 ? 0 : GetEngine().StrategicMap.Random(result + 1);
+            candidateIndex = GetEngine().StrategicMap.Random(2) == 1 ? 0 : GetEngine().StrategicMap.Random(candidateIndex + 1);
 
-            production = productions[result].ProductionIndex;
+            production = productions[candidateIndex].ProductionIndex;
         }
         unit.Dispose();
         return production;

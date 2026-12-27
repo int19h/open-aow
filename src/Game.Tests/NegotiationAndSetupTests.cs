@@ -45,7 +45,7 @@ public sealed class NegotiationAndSetupTests
 
         public PlayerId? GetFieldPlayer(MapFieldVisit visit) => PlayerId.Independent;
 
-        public PlayerId? GetPlayerSeen(MapFieldVisit visit, bool seenAlways) => PlayerId.Independent;
+        public PlayerId? GetPlayerSeen(MapFieldVisit visit, bool isSeenAlways) => PlayerId.Independent;
     }
 
     private sealed class NegotiationFixture : IDisposable

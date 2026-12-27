@@ -15,23 +15,23 @@ public sealed class ProductionControlList : IDisposable
     // Structur.PAS:929
     public ProductionControl this[int index] => _items[index];
 
-    public int Add(ProductionControl item)
+    public int Add(ProductionControl control)
     {
-        int existing = IndexOf(item);
+        int existing = IndexOf(control);
         if (!GateSwitches.EmulateOriginalBugs && existing >= 0)
         {
             return existing;
         }
 
-        _items.Add(item);
+        _items.Add(control);
         return _items.Count - 1;
     }
 
-    public int IndexOf(ProductionControl item) => _items.IndexOf(item);
+    public int IndexOf(ProductionControl control) => _items.IndexOf(control);
 
-    public int Remove(ProductionControl item)
+    public int Remove(ProductionControl control)
     {
-        int first = IndexOf(item);
+        int first = IndexOf(control);
         if (GateSwitches.EmulateOriginalBugs)
         {
             if (first >= 0)
@@ -44,7 +44,7 @@ public sealed class ProductionControlList : IDisposable
 
         for (int index = _items.Count - 1; index >= 0; index--)
         {
-            if (ReferenceEquals(_items[index], item))
+            if (ReferenceEquals(_items[index], control))
             {
                 _items.RemoveAt(index);
             }
@@ -53,13 +53,13 @@ public sealed class ProductionControlList : IDisposable
         return first;
     }
 
-    // Removes the control at current and inserts it at target. A move toward the front uses the
+    // Removes the control at currentIndex and inserts it at newIndex. A move toward the front uses the
     // index after the removal, which is the same index the caller passed.
-    public void Move(int current, int target)
+    public void Move(int currentIndex, int newIndex)
     {
-        ProductionControl item = _items[current];
-        _items.RemoveAt(current);
-        _items.Insert(index: target, item: item);
+        ProductionControl control = _items[currentIndex];
+        _items.RemoveAt(currentIndex);
+        _items.Insert(index: newIndex, item: control);
     }
 
     public void Dispose() => _items.Clear();

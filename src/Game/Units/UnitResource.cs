@@ -160,7 +160,7 @@ public class UnitResource : TroopResource, IStableOrdered<CatalogKey>
 
         Unit unit = new(null) { Holder = CreationHolder() };
         unit.SetUnitResource(this);
-        bool result = unit.Place(hexX, hexY, L: hexLevel, player, mode: UnitPlaceModes.None) is not null;
+        bool result = unit.Place(hexX, hexY, mapLevel: hexLevel, player, mode: UnitPlaceModes.None) is not null;
         unit.EndCreationHold();
         return result;
     }

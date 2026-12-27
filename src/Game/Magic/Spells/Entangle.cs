@@ -15,7 +15,7 @@ public class Entangle : CombatSpell
     // CombatSpells.pas:1352
     public Entangle(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, spellId: SpellId.Entangle)
     {
-        SpellName = AbilityRules.TranslateResourceString(GetEngine(), S: GameText.EntangleText);
+        SpellName = AbilityRules.TranslateResourceString(GetEngine(), text: GameText.EntangleText);
         CombatInfo = CombatInfo with
         {
             Attack = 7,

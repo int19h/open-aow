@@ -723,7 +723,7 @@ public sealed class Player : EngineObject, IOwned<PlayerCollection>, IOwnedSink<
 
             if (foundIndex != place)
             {
-                ProductionControls.Move(current: foundIndex, target: place);
+                ProductionControls.Move(currentIndex: foundIndex, newIndex: place);
             }
 
             place++;
@@ -921,16 +921,16 @@ public sealed class Player : EngineObject, IOwned<PlayerCollection>, IOwnedSink<
             GameOverEventLog eventLog = new(null, holder: CreationHolder()) { Player = PlayerIndex };
             if (status == GameOverStatus.Lost)
             {
-                string raceNamesPlural = AbilityRules.TranslateResourceString(GetEngine(), S: GameTables.RaceNamesPluralTexts[PlayerRace]);
+                string raceNamesPlural = AbilityRules.TranslateResourceString(GetEngine(), text: GameTables.RaceNamesPluralTexts[PlayerRace]);
                 string name = GetName();
-                string format = AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), S: s_gameOverDefeatMessageFormat), arguments: [GetEngine().StrategicMap.Day.ToString(CultureInfo.InvariantCulture), raceNamesPlural, name]);
+                string format = AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), text: s_gameOverDefeatMessageFormat), arguments: [GetEngine().StrategicMap.Day.ToString(CultureInfo.InvariantCulture), raceNamesPlural, name]);
                 eventLog.Message.Text = format;
             }
             else
             {
-                string raceNamesPluralText = AbilityRules.TranslateResourceString(GetEngine(), S: GameTables.RaceNamesPluralTexts[PlayerRace]);
+                string raceNamesPluralText = AbilityRules.TranslateResourceString(GetEngine(), text: GameTables.RaceNamesPluralTexts[PlayerRace]);
                 string name = GetName();
-                string format = AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), S: s_gameOverVictoryMessageFormat), arguments: [GetEngine().StrategicMap.Day.ToString(CultureInfo.InvariantCulture), raceNamesPluralText, name]);
+                string format = AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), text: s_gameOverVictoryMessageFormat), arguments: [GetEngine().StrategicMap.Day.ToString(CultureInfo.InvariantCulture), raceNamesPluralText, name]);
                 eventLog.Message.Text = format;
             }
 
@@ -975,27 +975,27 @@ public sealed class Player : EngineObject, IOwned<PlayerCollection>, IOwnedSink<
             // ValidateLeader gives every player of the edited map a leader.
             if (Leader!.SphereCount != GetEngine().StrategicMap.SphereCount)
             {
-                string raceNames = AbilityRules.TranslateResourceString(GetEngine(), S: GameTables.RaceNames[PlayerRace]);
+                string raceNames = AbilityRules.TranslateResourceString(GetEngine(), text: GameTables.RaceNames[PlayerRace]);
                 leaderName = AbilityRules.Format(s_leaderFormat, arguments: [raceNames]);
-                message = $"{leaderName}: {AbilityRules.TranslateResourceString(GetEngine(), S: s_notAllSpheresAssignedText)}";
+                message = $"{leaderName}: {AbilityRules.TranslateResourceString(GetEngine(), text: s_notAllSpheresAssignedText)}";
                 _ = errors.Add(message);
                 result = false;
             }
 
             if (Leader.Owner is null)
             {
-                string raceNamesText = AbilityRules.TranslateResourceString(GetEngine(), S: GameTables.RaceNames[PlayerRace]);
+                string raceNamesText = AbilityRules.TranslateResourceString(GetEngine(), text: GameTables.RaceNames[PlayerRace]);
                 leaderName = AbilityRules.Format(s_leaderFormat, arguments: [raceNamesText]);
-                message = $"{leaderName}: {AbilityRules.TranslateResourceString(GetEngine(), S: s_notPlacedOnMapText)}";
+                message = $"{leaderName}: {AbilityRules.TranslateResourceString(GetEngine(), text: s_notPlacedOnMapText)}";
                 _ = errors.Add(message);
                 result = false;
             }
 
             if (Leader.GetSkillPoints() != 0)
             {
-                string translatedText = AbilityRules.TranslateResourceString(GetEngine(), S: GameTables.RaceNames[PlayerRace]);
+                string translatedText = AbilityRules.TranslateResourceString(GetEngine(), text: GameTables.RaceNames[PlayerRace]);
                 leaderName = AbilityRules.Format(s_leaderFormat, arguments: [translatedText]);
-                message = $"{leaderName}: {AbilityRules.TranslateResourceString(GetEngine(), S: s_notAllSkillPointsAssignedText)}";
+                message = $"{leaderName}: {AbilityRules.TranslateResourceString(GetEngine(), text: s_notAllSkillPointsAssignedText)}";
                 _ = errors.Add(message);
                 // The original reports this error and still accepts the map (deviations.md section 105).
                 if (!GateSwitches.EmulateOriginalBugs)
@@ -1224,12 +1224,12 @@ public sealed class Player : EngineObject, IOwned<PlayerCollection>, IOwnedSink<
 
             if (IsEmpty(result))
             {
-                return $"{AbilityRules.TranslateResourceString(GetEngine(), S: s_playerText)} {PlayerIndex.ToOriginal().ToString(CultureInfo.InvariantCulture)}";
+                return $"{AbilityRules.TranslateResourceString(GetEngine(), text: s_playerText)} {PlayerIndex.ToOriginal().ToString(CultureInfo.InvariantCulture)}";
             }
         }
         else
         {
-            return AbilityRules.TranslateResourceString(GetEngine(), S: GameText.IndependentsText);
+            return AbilityRules.TranslateResourceString(GetEngine(), text: GameText.IndependentsText);
         }
 
         return result;
@@ -1241,8 +1241,8 @@ public sealed class Player : EngineObject, IOwned<PlayerCollection>, IOwnedSink<
         if (PlayerIndex != PlayerId.Independent)
         {
             string name = GetName();
-            string raceNamesPlural = AbilityRules.TranslateResourceString(GetEngine(), S: GameTables.RaceNamesPluralTexts[PlayerRace]);
-            return AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), S: s_playerNameWithRaceFormat), arguments: [name, raceNamesPlural]);
+            string raceNamesPlural = AbilityRules.TranslateResourceString(GetEngine(), text: GameTables.RaceNamesPluralTexts[PlayerRace]);
+            return AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), text: s_playerNameWithRaceFormat), arguments: [name, raceNamesPlural]);
         }
         else
         {
@@ -1406,7 +1406,7 @@ public sealed class Player : EngineObject, IOwned<PlayerCollection>, IOwnedSink<
                 hero.UpdateSettings();
                 MapCoordinate location = locations[index];
                 MapCoordinate locationForY = locations[index];
-                _ = hero.Place(locations[index].X, locationForY.Y, L: location.MapLevel, player: PlayerId.Independent, mode: UnitPlaceModes.ScanArea | UnitPlaceModes.CreateNewArmy);
+                _ = hero.Place(locations[index].X, locationForY.Y, mapLevel: location.MapLevel, player: PlayerId.Independent, mode: UnitPlaceModes.ScanArea | UnitPlaceModes.CreateNewArmy);
                 if (GetEngine().Hooks.HeroEmerged is { } heroEmerged)
                 {
                     try
@@ -1426,7 +1426,7 @@ public sealed class Player : EngineObject, IOwned<PlayerCollection>, IOwnedSink<
                 log.Setup(hero, player: PlayerIndex, mode: HeroEmergeEventLog.HeroJoinMode.Emerged);
                 log.LocationName = structure is not null
                     ? structure.GetName()
-                    : AbilityRules.TranslateResourceString(GetEngine(), S: GameTables.UnknownText);
+                    : AbilityRules.TranslateResourceString(GetEngine(), text: GameTables.UnknownText);
                 EventLogbook.AddEvent(log);
                 StrategicMap getPlayersStrategicMap = GetEngine().StrategicMap;
                 if (PlayerIndex == getPlayersStrategicMap.SeatedPlayer && getPlayersStrategicMap.Players.GetPlayers(PlayerIndex).PlayerType == PlayerType.Human)

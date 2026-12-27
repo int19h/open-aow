@@ -14,12 +14,12 @@ public sealed record OfferPeace(int Gold = 0, int Mana = 0) : OfferProposal(Gold
 
     public override int Icon => 8;
 
-    public override string Name(DiplomaticAction action) => AbilityRules.TranslateResourceString(action.GetEngine(), S: OfferPeaceText);
+    public override string Name(DiplomaticAction action) => AbilityRules.TranslateResourceString(action.GetEngine(), text: OfferPeaceText);
 
     public override string LogText(DiplomaticAction action)
     {
-        string subject = AbilityRules.TranslateResourceString(action.GetEngine(), S: PeaceOfferText);
-        return Outcome(accepted: action.Source == action.GetEngine().StrategicMap.SeatedPlayer ? AcceptedLine(subject, engine: action.GetEngine()) : AbilityRules.TranslateResourceString(action.GetEngine(), S: GameTables.PeaceText), action: action, proposed: subject, subject: subject, otherwise: "");
+        string subject = AbilityRules.TranslateResourceString(action.GetEngine(), text: PeaceOfferText);
+        return Outcome(accepted: action.Source == action.GetEngine().StrategicMap.SeatedPlayer ? AcceptedLine(subject, engine: action.GetEngine()) : AbilityRules.TranslateResourceString(action.GetEngine(), text: GameTables.PeaceText), action: action, proposed: subject, subject: subject, otherwise: "");
     }
 
     public override string LoggedSample => "SFX\\EVENTS\\MESSAGE2.WAV";

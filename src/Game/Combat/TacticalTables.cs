@@ -226,9 +226,9 @@ internal static class TacticalTables
         lastX = lastX + 13 + offsetX;
         lastY = lastY + 13 + offsetY;
         int pathIndex = 0;
-        int a = Math.Abs(targetX - sourceX);
-        int b = Math.Abs(targetY - sourceY);
-        int steps = (a + b) * 100 / speed;
+        int hexSpanX = Math.Abs(targetX - sourceX);
+        int hexSpanY = Math.Abs(targetY - sourceY);
+        int steps = (hexSpanX + hexSpanY) * 100 / speed;
         if (steps < 2)
         {
             steps = 2;
@@ -241,8 +241,8 @@ internal static class TacticalTables
             path.Add(point);
             point.X = ((lastX - x) * pathIndex / steps) + x;
             point.Y = ((lastY - y) * pathIndex / steps) + y;
-            b = steps / 2;
-            a = pathIndex > b ? steps - pathIndex + 1 : pathIndex == b ? pathIndex : pathIndex + 1;
+            int midpoint = steps / 2;
+            int rise = pathIndex > midpoint ? steps - pathIndex + 1 : pathIndex == midpoint ? pathIndex : pathIndex + 1;
 
             if (arc == 0)
             {
@@ -250,7 +250,7 @@ internal static class TacticalTables
             }
             else
             {
-                float height = a * steps * arc / 10;
+                float height = rise * steps * arc / 10;
                 point.Z = Round(Math.Sqrt(height)) - (steps * 10 / arc);
             }
 
@@ -272,6 +272,7 @@ internal static class TacticalTables
             (x, y) = HexGeometry.PixelToHex(point.X, vertical: point.Y);
             if ((x != startX || y != startY) && (x != endX || y != endY))
             {
+                int distanceFromStart = 0;
                 steps = 0;
                 CombatMap combatMap = engine.CombatMap;
                 if (combatMap.MapContainer.MapLevels[0].Field[x, y].TerrainNumber == TerrainType.Border.ToOriginal())
@@ -286,7 +287,7 @@ internal static class TacticalTables
                     }
                     else
                     {
-                        a = HexGeometry.DeltaHexToRadius(x, y, startX, startY);
+                        distanceFromStart = HexGeometry.DeltaHexToRadius(x, y, startX, startY);
                         TacticalBattleUnitHexSprite? unitHexSprite = !includeUnits
                             ? null
                             : combatMap.MapContainer.MapLevels[0].Field[x, y].FindOwnedChild<TacticalBattleUnitHexSprite>(TacticalBattleUnitHexSprite.ClassId);
@@ -297,7 +298,7 @@ internal static class TacticalTables
                             wall = combatMap.MapContainer.MapLevels[0].Field[x, y].FindOwnedChild(2_229_510) as CityWall;
                         }
 
-                        if (a == 1)
+                        if (distanceFromStart == 1)
                         {
                             if (unitHexSprite is not null && unitHexSprite.Unit.Side != side)
                             {
@@ -311,7 +312,7 @@ internal static class TacticalTables
                         }
                         else
                         {
-                            if (a > 1)
+                            if (distanceFromStart > 1)
                             {
                                 if (unitHexSprite is not null)
                                 {
@@ -329,19 +330,19 @@ internal static class TacticalTables
                                 {
                                     if (wall.HitPoints > 0)
                                     {
-                                        if (a > 2)
+                                        if (distanceFromStart > 2)
                                         {
                                             steps = 2;
                                         }
                                         else
                                         {
                                             wall = null;
-                                            b = 1;
-                                            while (wall is null && b < 7)
+                                            int neighborHexNumber = 1;
+                                            while (wall is null && neighborHexNumber < 7)
                                             {
-                                                (int hexX, int hexY) = HexGeometry.CenterHexNumberToHex(startX, startY, hexNumber: b);
+                                                (int hexX, int hexY) = HexGeometry.CenterHexNumberToHex(startX, startY, hexNumber: neighborHexNumber);
                                                 wall = combatMap.MapContainer.MapLevels[0].Field[hexX, hexY].FindOwnedChild<CityWall>(CityWall.ClassId) ?? combatMap.MapContainer.MapLevels[0].Field[hexX, hexY].FindOwnedChild(2_229_510) as CityWall;
-                                                b += 1;
+                                                neighborHexNumber += 1;
                                             }
 
                                             if (wall is null)
@@ -358,38 +359,40 @@ internal static class TacticalTables
 
                 if (steps > 0)
                 {
+                    int chance;
                     switch (steps)
                     {
                         case 1:
-                            (a, b) = HexGeometry.HexToPixel(x, y);
-                            a = point.X + 11 - a;
-                            if (a > 23)
+                            (int pixelX, int pixelY) = HexGeometry.HexToPixel(x, y);
+                            int alongX = point.X + 11 - pixelX;
+                            if (alongX > 23)
                             {
-                                a = 47 - a;
+                                alongX = 47 - alongX;
                             }
 
-                            b = point.Y + 3 - b;
-                            if (b > 15)
+                            int alongY = point.Y + 3 - pixelY;
+                            if (alongY > 15)
                             {
-                                b = 31 - b;
+                                alongY = 31 - alongY;
                             }
 
-                            a = (a + b - point.Z) * 2;
+                            chance = (alongX + alongY - point.Z) * 2;
                             break;
                         case 2:
-                            a = 200 - (point.Z * 3);
+                            chance = 200 - (point.Z * 3);
                             break;
                         case 3:
-                            a = 100;
+                            chance = 100;
                             break;
                         case 4:
-                            a = 50;
+                            chance = 50;
                             break;
                         default:
+                            chance = distanceFromStart;
                             break;
                     }
 
-                    if (a > 0)
+                    if (chance > 0)
                     {
                         RangedObstacle? obstacle;
                         if (x != lastX || y != lastY)
@@ -407,15 +410,15 @@ internal static class TacticalTables
                         {
                             // The list is not empty here, and it has no empty slot.
                             obstacle = obstacles[^1]!;
-                            if (steps == 2 && obstacle.Chance < a)
+                            if (steps == 2 && obstacle.Chance < chance)
                             {
-                                obstacle.Chance = a;
+                                obstacle.Chance = chance;
                             }
                         }
 
                         if (steps is not 2 and not 4)
                         {
-                            obstacle.Chance += a;
+                            obstacle.Chance += chance;
                         }
 
                         if (obstacle.Chance > 100)

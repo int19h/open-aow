@@ -17,7 +17,7 @@ public class DeathMastery : GlobalEnchantmentSpell
     public DeathMastery(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, spellId: SpellId.DeathMastery)
     {
         SpellType = SpellType.Global;
-        SpellName = AbilityRules.TranslateResourceString(GetEngine(), S: GameText.DeathMasteryText);
+        SpellName = AbilityRules.TranslateResourceString(GetEngine(), text: GameText.DeathMasteryText);
         BaseManaCost = 1;
         SpellLevel = 4;
         // A default, as in the original. Release/Spells.pfs replaces it with Death when the game pack loads.
@@ -27,15 +27,15 @@ public class DeathMastery : GlobalEnchantmentSpell
     }
 
     // GlobalEnchantmentSpells.pas:1618
-    public override bool ExecuteTokenEvent(SpellTokenEvent eventValue, Troop source, int executeCount)
+    public override bool ExecuteTokenEvent(SpellTokenEvent tokenEvent, Troop source, int executeCount)
     {
-        _ = base.ExecuteTokenEvent(eventValue, source, executeCount);
+        _ = base.ExecuteTokenEvent(tokenEvent, source, executeCount);
         SpellTargets.NotifySpellSphere(source.Player, sphere: MagicSphere.Death, engine: GetEngine());
-        MapCoordinate coordinate63 = source.GetLocation();
-        int x = coordinate63.X;
-        int y = coordinate63.Y;
-        int l = coordinate63.MapLevel;
-        _ = GetEngine().StrategicMap.ValidateObservation(source.Player, x, y, l, radius: 0);
+        MapCoordinate location = source.GetLocation();
+        int x = location.X;
+        int y = location.Y;
+        int mapLevel = location.MapLevel;
+        _ = GetEngine().StrategicMap.ValidateObservation(source.Player, x, y, mapLevel, radius: 0);
         StrategicMap strategicMap = GetEngine().StrategicMap;
         Animation animation = new(null, show: ShowAnimation)
         {
@@ -48,7 +48,7 @@ public class DeathMastery : GlobalEnchantmentSpell
         animation.Activate();
 
         _ = CastSounds.Play(0);
-        CastingDone(source, mana: eventValue.EventMana);
+        CastingDone(source, mana: tokenEvent.EventMana);
         return false;
     }
 
@@ -72,9 +72,9 @@ public class DeathMastery : GlobalEnchantmentSpell
             int speed = PresentationRandom.Draw(15) + 5;
             int image = PresentationRandom.Draw(3);
             // { Preserve the original image/displacement register lifetimes. }
-            int d = (animation.FrameCounter - 45) * speed;
-            x -= d * 2;
-            y += d;
+            int displacement = (animation.FrameCounter - 45) * speed;
+            x -= displacement * 2;
+            y += displacement;
             _ = CastImages.Show(image, lockedSurface.ClipRectangle.Left + x, lockedSurface.ClipRectangle.Top + y, frame: 0, lockedSurface);
         }
 

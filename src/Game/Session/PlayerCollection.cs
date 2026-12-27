@@ -131,22 +131,22 @@ public partial class PlayerCollection : ControlStyleNode, IChildList<Player>, IC
         {
             if (relation == DiplomaticRelation.Alliance)
             {
-                for (int i = 1, last = Count - 1; i <= last; i++)
+                for (int otherPlayerNumber = 1, last = Count - 1; otherPlayerNumber <= last; otherPlayerNumber++)
                 {
-                    if (GetPlayers(player).GetFirstDaySeen(PlayerId.FromOriginal((sbyte)i)) is null && GetPlayers(otherPlayer).GetFirstDaySeen(PlayerId.FromOriginal((sbyte)i)) is not null)
+                    if (GetPlayers(player).GetFirstDaySeen(PlayerId.FromOriginal((sbyte)otherPlayerNumber)) is null && GetPlayers(otherPlayer).GetFirstDaySeen(PlayerId.FromOriginal((sbyte)otherPlayerNumber)) is not null)
                     {
-                        GetPlayers(player).PlayerSeen(PlayerId.FromOriginal((sbyte)i));
+                        GetPlayers(player).PlayerSeen(PlayerId.FromOriginal((sbyte)otherPlayerNumber));
                     }
 
-                    if (GetPlayers(otherPlayer).GetFirstDaySeen(PlayerId.FromOriginal((sbyte)i)) is null && GetPlayers(player).GetFirstDaySeen(PlayerId.FromOriginal((sbyte)i)) is not null)
+                    if (GetPlayers(otherPlayer).GetFirstDaySeen(PlayerId.FromOriginal((sbyte)otherPlayerNumber)) is null && GetPlayers(player).GetFirstDaySeen(PlayerId.FromOriginal((sbyte)otherPlayerNumber)) is not null)
                     {
-                        GetPlayers(otherPlayer).PlayerSeen(PlayerId.FromOriginal((sbyte)i));
+                        GetPlayers(otherPlayer).PlayerSeen(PlayerId.FromOriginal((sbyte)otherPlayerNumber));
                     }
                 }
             }
 
-            this[PlayerIdExtensions.ToOriginal(player)].DiplomaticRelations.SetDiplomaticRelation(otherPlayer, value: relation);
-            this[PlayerIdExtensions.ToOriginal(otherPlayer)].DiplomaticRelations.SetDiplomaticRelation(player, value: relation);
+            this[PlayerIdExtensions.ToOriginal(player)].DiplomaticRelations.SetDiplomaticRelation(otherPlayer, relation: relation);
+            this[PlayerIdExtensions.ToOriginal(otherPlayer)].DiplomaticRelations.SetDiplomaticRelation(player, relation: relation);
             if (relation == DiplomaticRelation.War)
             {
                 this[PlayerIdExtensions.ToOriginal(player)].SetValidAttackPlayer(otherPlayer, attacks: true);

@@ -36,7 +36,7 @@ public sealed class RandomUnitsTests
             Assert.Same(resource, resourceList.GetUnitResource(defaultIndex));
             Assert.Equal(UnitType.Humanoid, actual: resource.UnitType);
 
-            int filledValue = RandomUnits.FillWithRandomUnits(indexes, units: list.Units, level: level, value: budget, types: UnitTypes.Humanoid | UnitTypes.Creature);
+            int filledValue = RandomUnits.FillWithRandomUnits(indexes, units: list.Units, level: level, budget: budget, types: UnitTypes.Humanoid | UnitTypes.Creature);
 
             Assert.Empty(indexes.Items);
             Assert.Equal(budget + 15, actual: filledValue);

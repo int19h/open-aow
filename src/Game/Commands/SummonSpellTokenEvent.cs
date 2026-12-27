@@ -44,7 +44,7 @@ public class SummonSpellTokenEvent(CustomNode? owner) : SpellTokenEvent(owner)
             unit.SetUnitResource(unitRow.Entry.Resolve(GetEngine().GamePack.UnitResources).Resource);
             using (unit.PinOperation())
             {
-                ArmyHexSprite? armyHexSprite = unit.Place(x, y, L: mapLevel, source.Player, mode: UnitPlaceModes.ScanArea);
+                ArmyHexSprite? armyHexSprite = unit.Place(x, y, mapLevel: mapLevel, source.Player, mode: UnitPlaceModes.ScanArea);
                 if (armyHexSprite is not null)
                 {
                     int hexY = armyHexSprite.HexY;
@@ -88,18 +88,18 @@ public class SummonSpellTokenEvent(CustomNode? owner) : SpellTokenEvent(owner)
 
             _ = GetEngine().StrategicMap.ValidateObservation(source.Player, x, y, mapLevel, radius: 0);
             StrategicMap engineStrategicMap = GetEngine().StrategicMap;
-            if (engineStrategicMap.Visible(x, y, L: mapLevel, radius: 0))
+            if (engineStrategicMap.Visible(x, y, mapLevel: mapLevel, radius: 0))
             {
                 GamePack gamePack = GetEngine().GamePack;
                 if (gamePack.SpellControl[SpellId.FromInt32(SpellIdExtensions.ToOriginal(EventSpellId))].CastImages.GetImageSequence(0) is not null)
                 {
                     ImageSequenceAnimation animation = new(null) { Holder = CreationHolder() };
                     animation.SetImageSequence(gamePack.SpellControl[SpellId.FromInt32(SpellIdExtensions.ToOriginal(EventSpellId))].CastImages.ImageSequences[0]);
-                    _ = engineStrategicMap.PlaceHex(animation, x, y, L: mapLevel);
+                    _ = engineStrategicMap.PlaceHex(animation, x, y, mapLevel: mapLevel);
                 }
 
                 StrategicMap watchingStrategicMap = GetEngine().StrategicMap;
-                if (source.Player == watchingStrategicMap.SeatedPlayer || watchingStrategicMap.Watching(x, y, L: mapLevel, radius: 0))
+                if (source.Player == watchingStrategicMap.SeatedPlayer || watchingStrategicMap.Watching(x, y, mapLevel: mapLevel, radius: 0))
                 {
                     _ = GetEngine().GamePack.SpellControl[SpellId.FromInt32(SpellIdExtensions.ToOriginal(EventSpellId))].CastSounds.Play(0);
                 }
@@ -112,7 +112,7 @@ public class SummonSpellTokenEvent(CustomNode? owner) : SpellTokenEvent(owner)
         {
             if (source.Player == GetEngine().StrategicMap.SeatedPlayer)
             {
-                string noSummonLocationFound = AbilityRules.TranslateResourceString(GetEngine(), S: GameText.NoSummonLocationFoundText);
+                string noSummonLocationFound = AbilityRules.TranslateResourceString(GetEngine(), text: GameText.NoSummonLocationFoundText);
                 GetEngine().StrategicMap.ShowMessage(noSummonLocationFound);
             }
         }

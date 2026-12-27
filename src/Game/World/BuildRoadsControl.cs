@@ -15,7 +15,7 @@ public class BuildRoadsControl(CustomNode? owner) : ConstructionControl(owner)
     // AoWAb.PAS:5458
     public override (string Text, int Gold, int Days) GetInfo(Troop troop)
     {
-        string text = AbilityRules.TranslateResourceString(GetEngine(), S: s_buildRoadText);
+        string text = AbilityRules.TranslateResourceString(GetEngine(), text: s_buildRoadText);
         return (text, Gold: 0, Days: 0);
     }
 
@@ -32,8 +32,8 @@ public class BuildRoadsControl(CustomNode? owner) : ConstructionControl(owner)
         }
         else
         {
-            string roads = AbilityRules.TranslateResourceString(GetEngine(), S: s_roadsText);
-            return new Verdict.Refused(AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), S: GameText.CannotBuildUndergroundFormat), arguments: [roads]));
+            string roads = AbilityRules.TranslateResourceString(GetEngine(), text: s_roadsText);
+            return new Verdict.Refused(AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), text: GameText.CannotBuildUndergroundFormat), arguments: [roads]));
         }
     }
 

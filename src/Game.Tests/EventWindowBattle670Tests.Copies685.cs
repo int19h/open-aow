@@ -52,7 +52,7 @@ public sealed partial class EventWindowBattle670Tests
                     // The player opens the battle again from the logbook.
                     CombatEventLog log = new(null, holder: map);
                     log.SetCombatLogbook(logbook);
-                    map.TriggerExecuteEventLog(log, immediate: false, done: null);
+                    map.TriggerExecuteEventLog(log, isImmediate: false, done: null);
                     Run(form, count: 5);
                 }
 

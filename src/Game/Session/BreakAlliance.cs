@@ -14,9 +14,9 @@ public sealed record BreakAlliance : DiplomaticProposal
 
     public override int Icon => 8;
 
-    public override string Name(DiplomaticAction action) => AbilityRules.TranslateResourceString(action.GetEngine(), S: GameText.BreakAllianceText);
+    public override string Name(DiplomaticAction action) => AbilityRules.TranslateResourceString(action.GetEngine(), text: GameText.BreakAllianceText);
 
-    public override string LogText(DiplomaticAction action) => AbilityRules.TranslateResourceString(action.GetEngine(), S: AllianceBrokenText);
+    public override string LogText(DiplomaticAction action) => AbilityRules.TranslateResourceString(action.GetEngine(), text: AllianceBrokenText);
 
     public override void DefaultMessage(DiplomaticMessageText text, DiplomaticActionReaction reaction, DiplomaticRelation relation)
         => text.Proposing(109);
@@ -27,7 +27,7 @@ public sealed record BreakAlliance : DiplomaticProposal
         action.GetEngine().StrategicMap.Players.SetDiplomaticRelation(action.Source, otherPlayer: action.Target, relation: DiplomaticRelation.Peace);
         if (action.Source == action.GetEngine().StrategicMap.SeatedPlayer)
         {
-            string allianceBroken = AbilityRules.TranslateResourceString(action.GetEngine(), S: AllianceBrokenText);
+            string allianceBroken = AbilityRules.TranslateResourceString(action.GetEngine(), text: AllianceBrokenText);
             action.GetEngine().StrategicMap.ShowMessage(allianceBroken);
         }
 

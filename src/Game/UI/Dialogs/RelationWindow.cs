@@ -348,8 +348,7 @@ public partial class RelationWindow(UIContext ui) : UIModule(ui)
             PlayerTypeIcon.Visible = false;
         }
 
-        Player? playerForType = UI.Engine.StrategicMap.Players.GetPlayers(player);
-        string playerType = UI.Engine.TranslateResourceString(GameTables.PlayerTypeTexts[(int)playerForType.PlayerType]);
+        string playerType = UI.Engine.TranslateResourceString(GameTables.PlayerTypeTexts[(int)playerPlayerType.PlayerType]);
         PlayerTypeLabel.Text = playerType;
     }
 
@@ -396,11 +395,9 @@ public partial class RelationWindow(UIContext ui) : UIModule(ui)
                             int playerLocal = Players[playerSlot];
                             if (strategicMap.Players.GetPlayers(strategicMap.SeatedPlayer).GetFirstDaySeen(PlayerId.FromOriginal((sbyte)playerLocal)) is not null)
                             {
-                                int seenPlayerIndex = Players[playerSlot];
-                                if (strategicMap.Players.GetPlayers(SelectedPlayer).GetFirstDaySeen(PlayerId.FromOriginal((sbyte)seenPlayerIndex)) is not null)
+                                if (strategicMap.Players.GetPlayers(SelectedPlayer).GetFirstDaySeen(PlayerId.FromOriginal((sbyte)playerLocal)) is not null)
                                 {
-                                    int relationPlayerIndex = Players[playerSlot];
-                                    DiplomaticRelation diplomaticRelation = strategicMap.Players.GetDiplomaticRelation(SelectedPlayer, otherPlayer: PlayerId.FromOriginal((sbyte)relationPlayerIndex));
+                                    DiplomaticRelation diplomaticRelation = strategicMap.Players.GetDiplomaticRelation(SelectedPlayer, otherPlayer: PlayerId.FromOriginal((sbyte)playerLocal));
                                     _ = image.ToolTipText.Add(UI.Engine.TranslateResourceString(GameTables.DiplomaticRelationTexts[(int)diplomaticRelation]));
                                 }
                             }
@@ -431,8 +428,7 @@ public partial class RelationWindow(UIContext ui) : UIModule(ui)
                             int race = Races[raceSlot];
                             Status playerRelation = engineStrategicMap.Races.GetRace(race).GetPlayerRelation(SelectedPlayer);
                             string status = UI.Engine.TranslateResourceString(GameTables.StatusTexts[(int)playerRelation]);
-                            int raceIndexForValue = Races[raceSlot];
-                            int playerRelationValue = UI.Engine.StrategicMap.Races.GetRace(raceIndexForValue).GetPlayerRelationValue(SelectedPlayer);
+                            int playerRelationValue = UI.Engine.StrategicMap.Races.GetRace(race).GetPlayerRelationValue(SelectedPlayer);
                             _ = image.ToolTipText.Add($"{status} ({playerRelationValue.ToString(CultureInfo.InvariantCulture)}%)");
                         }
                     }
@@ -459,8 +455,7 @@ public partial class RelationWindow(UIContext ui) : UIModule(ui)
         StrategicMap strategicMap = UI.Engine.StrategicMap;
         Status playerRelation = strategicMap.Races.GetRace((sbyte)race).GetPlayerRelation(strategicMap.SeatedPlayer);
         RaceRelationIcon.CurrentImage = (int)playerRelation + 11;
-        Status statusForLabel = strategicMap.Races.GetRace((sbyte)race).GetPlayerRelation(strategicMap.SeatedPlayer);
-        string status = UI.Engine.TranslateResourceString(GameTables.StatusTexts[(int)statusForLabel]);
+        string status = UI.Engine.TranslateResourceString(GameTables.StatusTexts[(int)playerRelation]);
         RaceRelationValueLabel.Text = status;
         string raceNamesPlural = UI.Engine.TranslateResourceString(GameTables.RaceNamesPluralTexts[(sbyte)race]);
         RaceNameLabel.Text = raceNamesPlural;
@@ -513,11 +508,9 @@ public partial class RelationWindow(UIContext ui) : UIModule(ui)
                     int player = Players[playerSlot];
                     if (UI.Engine.StrategicMap.Players.GetPlayers(UI.Engine.StrategicMap.SeatedPlayer).GetFirstDaySeen(PlayerId.FromOriginal((sbyte)player)) is not null)
                     {
-                        int seenPlayerIndex = Players[playerSlot];
-                        Status playerRelation = UI.Engine.StrategicMap.Races.GetRace(SelectedRace).GetPlayerRelation(PlayerId.FromOriginal((sbyte)seenPlayerIndex));
+                        Status playerRelation = UI.Engine.StrategicMap.Races.GetRace(SelectedRace).GetPlayerRelation(PlayerId.FromOriginal((sbyte)player));
                         string status = UI.Engine.TranslateResourceString(GameTables.StatusTexts[(int)playerRelation]);
-                        int relationPlayerIndex = Players[playerSlot];
-                        int playerRelationValue = UI.Engine.StrategicMap.Races.GetRace(SelectedRace).GetPlayerRelationValue(PlayerId.FromOriginal((sbyte)relationPlayerIndex));
+                        int playerRelationValue = UI.Engine.StrategicMap.Races.GetRace(SelectedRace).GetPlayerRelationValue(PlayerId.FromOriginal((sbyte)player));
                         _ = image.ToolTipText.Add($"{status} ({playerRelationValue.ToString(CultureInfo.InvariantCulture)}%)");
                     }
 
@@ -709,7 +702,7 @@ public partial class RelationWindow(UIContext ui) : UIModule(ui)
 
             if (action is not null)
             {
-                int modifier = action.GetRelationModifier(UI.Engine.StrategicMap.SeatedPlayer, race);
+                int modifier = action.GetRelationModifier(UI.Engine.StrategicMap.SeatedPlayer, raceIndex: race);
                 if (modifier != 0)
                 {
                     UI.Fonts.Age10.Color = Color.White;

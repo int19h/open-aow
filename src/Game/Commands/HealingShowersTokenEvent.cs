@@ -37,9 +37,9 @@ public class HealingShowersTokenEvent(CustomNode? owner) : GlobalTargetSpellToke
         _ = base.Process(source, executeCount);
         if (executeCount == 0)
         {
-            _ = GetEngine().StrategicMap.ValidateTerrainObservation(source.Player, Location.X, Location.Y, L: Location.MapLevel, radius: 2);
+            _ = GetEngine().StrategicMap.ValidateTerrainObservation(source.Player, Location.X, Location.Y, mapLevel: Location.MapLevel, radius: 2);
             StrategicMap strategicMap = GetEngine().StrategicMap;
-            if (source.Player == strategicMap.SeatedPlayer || strategicMap.WatchingTerrain(Location.X, Location.Y, L: Location.MapLevel, radius: 2))
+            if (source.Player == strategicMap.SeatedPlayer || strategicMap.WatchingTerrain(Location.X, Location.Y, mapLevel: Location.MapLevel, radius: 2))
             {
                 _ = GetEngine().GamePack.SpellControl[SpellId.HealingShowers].CastSounds.Play(0);
             }
@@ -61,7 +61,7 @@ public class HealingShowersTokenEvent(CustomNode? owner) : GlobalTargetSpellToke
         if (executeCount == 50)
         {
             bool playSound = false;
-            _ = GetEngine().StrategicMap.ChangeTerrain(null, Location.X, Location.Y, L: Location.MapLevel, radius: 1, changeTerrainProc: ChangeTerrain, terrainChangedProc: null);
+            _ = GetEngine().StrategicMap.ChangeTerrain(null, Location.X, Location.Y, mapLevel: Location.MapLevel, radius: 1, changeTerrain: ChangeTerrain, terrainChanged: null);
             MapLevel level = GetEngine().StrategicMap.MapContainer.MapLevels[Location.MapLevel];
             HexNumberWalkData walk = new(Location.X, Location.Y, radius: 0);
             while (walk.Radius <= 1)
@@ -102,7 +102,7 @@ public class HealingShowersTokenEvent(CustomNode? owner) : GlobalTargetSpellToke
                                     bool shouldPlaySound = playSound || (byte)PlayerIdExtensions.ToOriginal(armyHexSprite.Army.Player) == (byte)PlayerIdExtensions.ToOriginal(GetEngine().StrategicMap.SeatedPlayer);
                                     if (!shouldPlaySound)
                                     {
-                                        shouldPlaySound = GetEngine().StrategicMap.Watching(hexX, hexY, L: armyHexSprite.HexLevel, radius: 1);
+                                        shouldPlaySound = GetEngine().StrategicMap.Watching(hexX, hexY, mapLevel: armyHexSprite.HexLevel, radius: 1);
                                     }
 
                                     playSound = shouldPlaySound;
@@ -118,7 +118,7 @@ public class HealingShowersTokenEvent(CustomNode? owner) : GlobalTargetSpellToke
                                     animation.AnimationLevel = 27;
                                     int armyHexY = armyHexSprite.HexY;
                                     int armyHexX = armyHexSprite.HexX;
-                                    _ = GetEngine().StrategicMap.PlaceHex(animation, armyHexX, armyHexY, L: armyHexSprite.HexLevel);
+                                    _ = GetEngine().StrategicMap.PlaceHex(animation, armyHexX, armyHexY, mapLevel: armyHexSprite.HexLevel);
                                 }
                             }
                         }

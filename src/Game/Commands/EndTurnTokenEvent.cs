@@ -43,8 +43,8 @@ public class EndTurnTokenEvent(CustomNode? owner) : TokenEvent(owner)
                 if (engineStrategicMap.PlayMode == PlayMode.Simultaneous && engineStrategicMap.Players.GetPlayers(Player).PlayerRace != -1)
                 {
                     Player player = engineStrategicMap.Players.GetPlayers(Player);
-                    string raceNamesPlural = AbilityRules.TranslateResourceString(GetEngine(), S: GameTables.RaceNamesPluralTexts[player.PlayerRace]);
-                    string translatedText = AbilityRules.TranslateResourceString(GetEngine(), S: s_finishedTheirTurnText);
+                    string raceNamesPlural = AbilityRules.TranslateResourceString(GetEngine(), text: GameTables.RaceNamesPluralTexts[player.PlayerRace]);
+                    string translatedText = AbilityRules.TranslateResourceString(GetEngine(), text: s_finishedTheirTurnText);
                     GetEngine().StrategicMap.ShowMessage($"{raceNamesPlural} {translatedText}");
                 }
             }

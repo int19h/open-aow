@@ -265,7 +265,7 @@ public partial class ReflectingPool(CustomNode? owner) : PlayerStructure(owner)
             if (PoolVisionPlayer(PlayerId.FromOriginal((sbyte)playerNumber)))
             {
                 int trueVisionRange = TrueVisionRange();
-                GetEngine().StrategicMap.UpdatePlayerSeen(PlayerId.FromOriginal(playerNumber), mapField.HexX, mapField.HexY, L: mapField.HexLevel, sightRadius: distance, radius: trueVisionRange);
+                GetEngine().StrategicMap.UpdatePlayerSeen(PlayerId.FromOriginal(playerNumber), mapField.HexX, mapField.HexY, mapLevel: mapField.HexLevel, sightRadius: distance, radius: trueVisionRange);
             }
         }
     }
@@ -291,7 +291,7 @@ public partial class ReflectingPool(CustomNode? owner) : PlayerStructure(owner)
         public override int ResourceUserClassId() => ReflectingPool.ClassId;
 
         // ReflectingPool.pas:263
-        public override string ResourceEditName() => AbilityRules.TranslateResourceString(GetEngine(), S: s_reflectingPoolText);
+        public override string ResourceEditName() => AbilityRules.TranslateResourceString(GetEngine(), text: s_reflectingPoolText);
 
         private static readonly string s_reflectingPoolText = "Reflecting Pool";
 

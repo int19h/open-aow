@@ -19,7 +19,7 @@ public interface IFieldOwner
 
     /// <summary>
     /// Returns the player seen on <paramref name="visit"/>, or null to continue the walk.
-    /// When <paramref name="seenAlways"/> is true, concealed armies report their player.
+    /// When <paramref name="isSeenAlways"/> is true, concealed armies report their player.
     /// </summary>
-    PlayerId? GetPlayerSeen(MapFieldVisit visit, bool seenAlways) => null;
+    PlayerId? GetPlayerSeen(MapFieldVisit visit, bool isSeenAlways) => null;
 }

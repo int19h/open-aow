@@ -152,9 +152,9 @@ public readonly struct UnitCollection : IReadOnlyList<Troop>
             }
         }
 
-        Troop troop2 = rightTroop;
-        int rightRank = troop2.UnitLevel;
-        if (troop2.GetTransporter())
+        Troop rightTroopForRank = rightTroop;
+        int rightRank = rightTroopForRank.UnitLevel;
+        if (rightTroopForRank.GetTransporter())
         {
             rightRank += 500;
         }

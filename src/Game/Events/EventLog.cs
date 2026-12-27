@@ -120,11 +120,11 @@ public partial class EventLog : EngineObject, IOwned<EventLogList>, IOwnedSink<E
     }
 
     // EventLog.pas:403
-    public virtual bool Execute(bool immediate, ExecuteTrigger trigger, ExecuteDoneEvent? done)
+    public virtual bool Execute(bool isImmediate, ExecuteTrigger trigger, ExecuteDoneEvent? done)
     {
         if (trigger == ExecuteTrigger.User || ((trigger == ExecuteTrigger.Event || (trigger == ExecuteTrigger.NewTurn && GetEngine().StrategicMap.RequestCombatType)) && GetEngine().StrategicMap.SeatedPlayer == Player))
         {
-            GetEngine().StrategicMap.TriggerExecuteEventLog(this, immediate: immediate, done);
+            GetEngine().StrategicMap.TriggerExecuteEventLog(this, isImmediate: isImmediate, done);
             return true;
         }
         else
@@ -156,7 +156,7 @@ public partial class EventLog : EngineObject, IOwned<EventLogList>, IOwnedSink<E
         if (location.IsPlaced)
         {
             GetEngine().StrategicMap.CenterViewTo(x, y, mapLevel);
-            GetEngine().StrategicMap.PlayCenterAnimation(x, y, L: mapLevel);
+            GetEngine().StrategicMap.PlayCenterAnimation(x, y, mapLevel: mapLevel);
         }
     }
 
@@ -164,7 +164,7 @@ public partial class EventLog : EngineObject, IOwned<EventLogList>, IOwnedSink<E
     public void CenterViewTo(int x, int y, int mapLevel)
     {
         GetEngine().StrategicMap.CenterViewTo(x, y, mapLevel);
-        GetEngine().StrategicMap.PlayCenterAnimation(x, y, L: mapLevel);
+        GetEngine().StrategicMap.PlayCenterAnimation(x, y, mapLevel: mapLevel);
     }
 
     internal static void DistributeEventLog(EventLog log, bool execute)
@@ -184,13 +184,13 @@ public partial class EventLog : EngineObject, IOwned<EventLogList>, IOwnedSink<E
         }
     }
 
-    internal static void DistributeLocationEventLog(EventLog log, PlayerId? player, int x, int y, sbyte level, bool execute)
+    internal static void DistributeLocationEventLog(EventLog log, PlayerId? player, int x, int y, sbyte mapLevel, bool execute)
     {
         for (int playerNumber = 0, last = log.GetEngine().StrategicMap.Players.GetCount() - 1; playerNumber <= last; playerNumber++)
         {
             StrategicMap strategicMap = log.GetEngine().StrategicMap;
             Player? targetPlayer = strategicMap.Players.GetPlayers(playerNumber);
-            if (targetPlayer.Status == PlayerStatus.Playing && (playerNumber == PlayerIdExtensions.ToOriginal(player) || !strategicMap.FoggedForPlayer(x, y, L: level, player: PlayerId.FromOriginal((sbyte)playerNumber))))
+            if (targetPlayer.Status == PlayerStatus.Playing && (playerNumber == PlayerIdExtensions.ToOriginal(player) || !strategicMap.FoggedForPlayer(x, y, mapLevel: mapLevel, player: PlayerId.FromOriginal((sbyte)playerNumber))))
             {
                 EventLog copyLog = log.Copy<EventLog>(log.GetEngine());
                 targetPlayer.EventLogbook.AddEvent(copyLog);

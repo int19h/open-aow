@@ -54,7 +54,7 @@ public sealed class CityEnchantmentDispelManaTests
         try
         {
             using Resource resource = new(null!) { Holder = EngineFixture.Engine };
-            resource.TerrainList.SetTerrain(0, value: 1);
+            resource.TerrainList.SetTerrain(0, terrainNumber: 1);
             IEngineAttachment.WalkAttachToEngine(resource, engine: EngineFixture.Engine);
 
             City targetCity = new(null!, holder: EngineFixture.Engine);

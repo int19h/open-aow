@@ -28,7 +28,7 @@ public class AbstractRoadResource(CustomNode? owner) : MapObjectResource(owner)
         (int pixelX, int pixelY) = HexGeometry.HexToPixel(hexX, hexY);
         pixelX += 16;
         pixelY += 16;
-        if (!hexSpriteMap.Place(result, pixelX, pixelY, L: hexLevel))
+        if (!hexSpriteMap.Place(result, pixelX, pixelY, mapLevel: hexLevel))
         {
             result.Dispose();
             return null;

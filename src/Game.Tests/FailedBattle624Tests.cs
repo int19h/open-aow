@@ -75,8 +75,8 @@ public sealed class FailedBattle624Tests
     {
         StrategicMap map = world.Map;
         map.VictoryMode = 2;
-        map.Players[PlayerId.Player1].DiplomaticRelations.SetDiplomaticRelation(PlayerId.Player2, value: DiplomaticRelation.War);
-        map.Players[PlayerId.Player2].DiplomaticRelations.SetDiplomaticRelation(PlayerId.Player1, value: DiplomaticRelation.War);
+        map.Players[PlayerId.Player1].DiplomaticRelations.SetDiplomaticRelation(PlayerId.Player2, relation: DiplomaticRelation.War);
+        map.Players[PlayerId.Player2].DiplomaticRelations.SetDiplomaticRelation(PlayerId.Player1, relation: DiplomaticRelation.War);
         (Army attacker, Unit attackingUnit) = world.PlaceArmy(x: 2, y: 2, player: PlayerId.Player1);
         (Army defender, _) = world.PlaceArmy(x: 3, y: 2, player: PlayerId.Player2);
         Army failing = isAttackerFailing ? attacker : defender;

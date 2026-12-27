@@ -16,7 +16,7 @@ public class HolyGroundSpell : GlobalTargetSpell
 {
     public HolyGroundSpell(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, spellId: SpellId.HolyWoods)
     {
-        SpellName = AbilityRules.TranslateResourceString(GetEngine(), S: s_holyGroundsText);
+        SpellName = AbilityRules.TranslateResourceString(GetEngine(), text: s_holyGroundsText);
         BaseManaCost = 5;
         SpellLevel = 2;
         MagicSphere = MagicSphere.Life;

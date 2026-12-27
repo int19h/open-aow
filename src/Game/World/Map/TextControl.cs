@@ -50,7 +50,7 @@ public sealed class TextControl(CustomNode? owner) : OwningNode(owner), IChildLi
     // Structur.PAS:4436
     public TextControlItem? FindId(int id)
     {
-        int i = Count;
+        int childCount = Count;
         return this.FindLast(item => item.Id == id);
     }
 
@@ -93,13 +93,13 @@ public sealed class TextControl(CustomNode? owner) : OwningNode(owner), IChildLi
                 : "TextControl";
     }
 
-    public static int CompareTextControlItems(TextControlItem item1, TextControlItem item2)
+    public static int CompareTextControlItems(TextControlItem leftItem, TextControlItem rightItem)
     {
-        int number = item1.Id - item2.Id;
-        if (number == 0)
+        int comparison = leftItem.Id - rightItem.Id;
+        if (comparison == 0)
         {
-            number = item1.Text.Count - item2.Text.Count;
+            comparison = leftItem.Text.Count - rightItem.Text.Count;
         }
-        return number;
+        return comparison;
     }
 }

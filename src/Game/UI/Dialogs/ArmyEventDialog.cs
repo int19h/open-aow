@@ -58,29 +58,24 @@ public sealed partial class ArmyEventDialog(UIContext ui) : UIModule(ui)
         if (eventValue.DamageValues.ItemOrDefault(unit, defaultValue: eventValue.DamageValuesDefault) != 0)
         {
             // { The original staggers animation by bits of the unit object's address. }
-            byte unit2 = _units[index];
-            Troop? fArmyViewUnit = eventValue.ArmyView.Units.GetUnit(unit2);
+            Troop? fArmyViewUnit = eventValue.ArmyView.Units.GetUnit(unit);
             int frame = _frame - FrameFixtureInputs.ArmyStagger(fArmyViewUnit);
             info = default;
             info.Frame = (frame >>> 1) - 1;
             info.Direction = 3;
             info.Animation = UnitAnimation.Hit;
-            byte unit3 = _units[index];
-            _ = eventValue.ArmyView.Units.GetUnit(unit3).Show(x, y, lockedSurface, info);
+            _ = eventValue.ArmyView.Units.GetUnit(unit).Show(x, y, lockedSurface, info);
             if (frame == 5)
             {
-                byte unit4 = _units[index];
-                if (eventValue.ArmyView.Units.GetUnit(unit4).GetHitPoints() != 0)
+                if (eventValue.ArmyView.Units.GetUnit(unit).GetHitPoints() != 0)
                 {
-                    byte unit5 = _units[index];
-                    int unitGraphicsResourceIndex = eventValue.ArmyView.Units.GetUnit(unit5).UnitGraphicsResourceIndex;
+                    int unitGraphicsResourceIndex = eventValue.ArmyView.Units.GetUnit(unit).UnitGraphicsResourceIndex;
                     UnitGraphicsResource? unitGraphicsResource = UI.Engine.GamePack.UnitGraphicsResources.GetUnitGraphicsResource(unitGraphicsResourceIndex);
                     _ = unitGraphicsResource.SfxLibraries[3].Play(0);
                 }
                 else
                 {
-                    byte unit5 = _units[index];
-                    int unitGraphicsResourceIndex = eventValue.ArmyView.Units.GetUnit(unit5).UnitGraphicsResourceIndex;
+                    int unitGraphicsResourceIndex = eventValue.ArmyView.Units.GetUnit(unit).UnitGraphicsResourceIndex;
                     UnitGraphicsResource? unitGraphicsResource = UI.Engine.GamePack.UnitGraphicsResources.GetUnitGraphicsResource(unitGraphicsResourceIndex);
                     _ = unitGraphicsResource.SfxLibraries[4].Play(0);
                 }
@@ -88,33 +83,23 @@ public sealed partial class ArmyEventDialog(UIContext ui) : UIModule(ui)
 
             if (frame > 5)
             {
-                byte unit4 = _units[index];
                 // A log with fewer damage values than units (the tornado log stores none) reads the stored default, as TByteList.Get does.
-                int damageValue = eventValue.DamageValues.ItemOrDefault(unit4, defaultValue: eventValue.DamageValuesDefault);
-                byte unit5 = _units[index];
+                int damageValue = eventValue.DamageValues.ItemOrDefault(unit, defaultValue: eventValue.DamageValuesDefault);
                 // A log with fewer damage types than units (the tornado log stores none) reads the stored default, as TByteList.Get does.
-                int damageType = eventValue.DamageTypes.ItemOrDefault(unit5, defaultValue: eventValue.DamageTypesDefault);
+                int damageType = eventValue.DamageTypes.ItemOrDefault(unit, defaultValue: eventValue.DamageTypesDefault);
                 AbilityRules.ShowDamageIcon(UI.Engine, x, y + 8, surface: lockedSurface, damage: damageValue, damageType: (DamageType)damageType);
-                byte unit6 = _units[index];
-                int hitPoints = eventValue.ArmyView.Units.GetUnit(unit6).GetHitPoints();
-                byte unit7 = _units[index];
-                // A log with fewer damage values than units (the tornado log stores none) reads the stored default, as TByteList.Get does.
-                int damageValue2 = eventValue.DamageValues.ItemOrDefault(unit7, defaultValue: eventValue.DamageValuesDefault);
-                byte unit8 = _units[index];
-                HitChance.ShowHitPercent(percent: HitChance.HitPointsToHitPercent((hitPoints - damageValue2).TruncateToSByte(), hits: eventValue.ArmyView.Units.GetUnit(unit8).GetHits()), x: x, y: y, surface: lockedSurface, engine: UI.Engine);
+                int hitPoints = eventValue.ArmyView.Units.GetUnit(unit).GetHitPoints();
+                HitChance.ShowHitPercent(percent: HitChance.HitPointsToHitPercent((hitPoints - damageValue).TruncateToSByte(), hits: eventValue.ArmyView.Units.GetUnit(unit).GetHits()), x: x, y: y, surface: lockedSurface, engine: UI.Engine);
             }
             else
             {
-                byte unit4 = _units[index];
-                int hits = eventValue.ArmyView.Units.GetUnit(unit4).GetHits();
-                byte unit5 = _units[index];
-                HitChance.ShowHitPercent(percent: HitChance.HitPointsToHitPercent(eventValue.ArmyView.Units.GetUnit(unit5).GetHitPoints(), hits), x: x, y: y, surface: lockedSurface, engine: UI.Engine);
+                int hits = eventValue.ArmyView.Units.GetUnit(unit).GetHits();
+                HitChance.ShowHitPercent(percent: HitChance.HitPointsToHitPercent(eventValue.ArmyView.Units.GetUnit(unit).GetHitPoints(), hits), x: x, y: y, surface: lockedSurface, engine: UI.Engine);
             }
         }
         else
         {
-            byte unit2 = _units[index];
-            eventValue.ArmyView.Units.GetUnit(unit2).Show(x, y, lockedSurface);
+            eventValue.ArmyView.Units.GetUnit(unit).Show(x, y, lockedSurface);
         }
     }
 

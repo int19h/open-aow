@@ -12,11 +12,11 @@ public sealed record MakeTribute(int Gold = 0, int Mana = 0) : OfferProposal(Gol
 
     public override int Icon => 48;
 
-    public override string Name(DiplomaticAction action) => AbilityRules.TranslateResourceString(action.GetEngine(), S: MakeTributeText);
+    public override string Name(DiplomaticAction action) => AbilityRules.TranslateResourceString(action.GetEngine(), text: MakeTributeText);
 
     public override string LogText(DiplomaticAction action)
     {
-        string subject = AbilityRules.TranslateResourceString(action.GetEngine(), S: TributeText);
+        string subject = AbilityRules.TranslateResourceString(action.GetEngine(), text: TributeText);
         return Outcome(action, proposed: subject, subject, accepted: AcceptedLine(subject, engine: action.GetEngine()), otherwise: "");
     }
 
@@ -27,7 +27,7 @@ public sealed record MakeTribute(int Gold = 0, int Mana = 0) : OfferProposal(Gol
 
     public override Verdict CanSend(DiplomaticAction action)
         => Gold == 0 && Mana == 0
-            ? new Verdict.Refused(AbilityRules.TranslateResourceString(action.GetEngine(), S: NoGoldManaSpecifiedText))
+            ? new Verdict.Refused(AbilityRules.TranslateResourceString(action.GetEngine(), text: NoGoldManaSpecifiedText))
             : Verdict.Allow;
 
     public override void Sent(DiplomaticAction action) => Deliver(action);

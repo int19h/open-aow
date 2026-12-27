@@ -33,14 +33,14 @@ public class SaveGameTokenEvent(CustomNode? owner) : TokenEvent(owner)
             if (executor.ExecuteCount == 0)
             {
                 string fileName = ExtractFileName(FileName);
-                string format = AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), S: s_savingGameFormat), arguments: [fileName]);
+                string format = AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), text: s_savingGameFormat), arguments: [fileName]);
                 GetEngine().StrategicMap.ShowMessage(format);
                 return ExecuteResult.Retry;
             }
             else
             {
                 string fileName = ExtractFileName(FileName);
-                string format = AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), S: GameText.GameSavedFormat), arguments: [fileName]);
+                string format = AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), text: GameText.GameSavedFormat), arguments: [fileName]);
                 GetEngine().StrategicMap.ShowMessage(format);
                 try
                 {
@@ -60,7 +60,7 @@ public class SaveGameTokenEvent(CustomNode? owner) : TokenEvent(owner)
                 catch (Exception error)
                 {
                     HostLog.FallbackAtCallSite(RtlHost.Logger, error: error);
-                    string formattedText = AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), S: s_errorSavingFormat), arguments: [RtlHost.Files.HostPath(FileName)]);
+                    string formattedText = AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), text: s_errorSavingFormat), arguments: [RtlHost.Files.HostPath(FileName)]);
                     GetEngine().StrategicMap.ShowMessage(formattedText);
                 }
                 finally

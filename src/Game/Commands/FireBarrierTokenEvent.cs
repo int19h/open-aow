@@ -40,7 +40,7 @@ public class FireBarrierTokenEvent(CustomNode? owner) : GlobalTargetSpellTokenEv
                 GamePack gamePack = GetEngine().GamePack;
                 if (((GlobalTargetSpell)(object)gamePack.SpellControl[SpellId.FireBarrier]).ValidTargetMapField(mapField) && mapField.GetArmyHexSprite() is null)
                 {
-                    Fire? fire = gamePack.FireControl.PlaceFire(walk.X, walk.Y, L: Location.MapLevel, fireType: FireType.Large);
+                    Fire? fire = gamePack.FireControl.PlaceFire(walk.X, walk.Y, mapLevel: Location.MapLevel, fireType: FireType.Large);
                     if (fire is not null)
                     {
                         fire.SetupExplosion(PresentationRandom.Draw(35));

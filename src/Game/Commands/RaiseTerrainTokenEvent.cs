@@ -27,7 +27,7 @@ public class RaiseTerrainTokenEvent(CustomNode? owner) : GlobalTargetSpellTokenE
     {
         _ = base.Process(source, executeCount);
         RaiseTerrain(source);
-        _ = GetEngine().StrategicMap.ValidateTerrainObservation(source.Player, Location.X, Location.Y, L: Location.MapLevel, radius: 1);
+        _ = GetEngine().StrategicMap.ValidateTerrainObservation(source.Player, Location.X, Location.Y, mapLevel: Location.MapLevel, radius: 1);
         GetEngine().GamePack.SpellControl[SpellId.FromInt32(SpellIdExtensions.ToOriginal(EventSpellId))].CastingDone(source, mana: EventMana);
         return false;
     }
@@ -63,14 +63,14 @@ public class RaiseTerrainTokenEvent(CustomNode? owner) : GlobalTargetSpellTokenE
                         mountain.Duration = CountDomain.FitSignedDuration(((GetEngine().StrategicMap.Random(11) - 5) / 5) + 3);
                         mountain.Player = caster.Player;
                         mountain.OriginalOverlay = field.OverlayType.ToOriginal();
-                        GetEngine().StrategicMap.ClearTerrain(walk.X, walk.Y, L: Location.MapLevel, radius: 0, terrainType: -1);
-                        if (GetEngine().StrategicMap.PlaceHex(mountain, walk.X, walk.Y, L: Location.MapLevel))
+                        GetEngine().StrategicMap.ClearTerrain(walk.X, walk.Y, mapLevel: Location.MapLevel, radius: 0, terrainType: -1);
+                        if (GetEngine().StrategicMap.PlaceHex(mountain, walk.X, walk.Y, mapLevel: Location.MapLevel))
                         {
                             mountain.Mode |= RaisedMountainModes.Raising;
                             ImageSequenceAnimation animation = new(null, show: mountain.ShowRaiseTerrainAnimation, newFrame: mountain.NewFrameRaiseTerrainAnimation) { Holder = CreationHolder() };
                             animation.SetImageSequence(GetEngine().GamePack.SpellControl[SpellId.RaiseTerrain].CastImages.ImageSequences[0]);
                             animation.FrameCounter = -GetEngine().StrategicMap.Random(15);
-                            _ = GetEngine().StrategicMap.PlaceHex(animation, walk.X, walk.Y, L: Location.MapLevel);
+                            _ = GetEngine().StrategicMap.PlaceHex(animation, walk.X, walk.Y, mapLevel: Location.MapLevel);
                         }
                     }
                 }

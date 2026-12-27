@@ -37,13 +37,13 @@ public partial class HeroEmergeEventLog(CustomNode? owner, EngineObject holder) 
     public override string GetText() => _text;
 
     // Hero.PAS:254
-    public override bool Execute(bool immediate, ExecuteTrigger trigger, ExecuteDoneEvent? done)
+    public override bool Execute(bool isImmediate, ExecuteTrigger trigger, ExecuteDoneEvent? done)
     {
         HeroJoinEventLog? log = CreateHeroJoinEventLog();
         bool result = false;
         if (log is not null)
         {
-            result = log.Execute(immediate, trigger, done);
+            result = log.Execute(isImmediate, trigger, done);
         }
         else
         {
@@ -52,12 +52,12 @@ public partial class HeroEmergeEventLog(CustomNode? owner, EngineObject holder) 
             {
                 if (hero.Player == Player)
                 {
-                    string format = AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), S: s_alreadyJoinedFormat), arguments: [hero.HeroName]);
+                    string format = AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), text: s_alreadyJoinedFormat), arguments: [hero.HeroName]);
                     GetEngine().StrategicMap.ShowWarning(format);
                 }
                 else
                 {
-                    string format = AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), S: s_doesNotWantToJoinAnymoreFormat), arguments: [hero.HeroName]);
+                    string format = AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), text: s_doesNotWantToJoinAnymoreFormat), arguments: [hero.HeroName]);
                     GetEngine().StrategicMap.ShowWarning(format);
                 }
             }
@@ -99,7 +99,7 @@ public partial class HeroEmergeEventLog(CustomNode? owner, EngineObject holder) 
         }
 
         // { Original builds Name but formats the message from FHeroName instead. }
-        _text = AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), S: s_offersToJoinFormat), arguments: [hero.HeroName]);
+        _text = AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), text: s_offersToJoinFormat), arguments: [hero.HeroName]);
     }
 
     // Hero.PAS:214
@@ -115,13 +115,13 @@ public partial class HeroEmergeEventLog(CustomNode? owner, EngineObject holder) 
                 case HeroJoinMode.Emerged:
                     result.SetupJoinArmy(army, Player, result.JoinMode);
                     result.FirstUnitId = hero.UnitId;
-                    string format = AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), S: s_heroEmergedOfferFormat), arguments: [hero.HeroName, LocationName, result.Gold]);
+                    string format = AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), text: s_heroEmergedOfferFormat), arguments: [hero.HeroName, LocationName, result.Gold]);
                     result.JoinMessage.Text = format;
                     break;
                 case HeroJoinMode.Resurrected:
                     result.SetupJoinArmy(army, Player, result.JoinMode);
                     result.FirstUnitId = hero.UnitId;
-                    string formattedText = AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), S: s_heroResurrectedOfferFormat), arguments: [hero.HeroName, result.Gold]);
+                    string formattedText = AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), text: s_heroResurrectedOfferFormat), arguments: [hero.HeroName, result.Gold]);
                     result.JoinMessage.Text = formattedText;
                     break;
                 default:

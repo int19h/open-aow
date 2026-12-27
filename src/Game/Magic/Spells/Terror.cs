@@ -15,7 +15,7 @@ public class Terror : CombatSpell
     // CombatSpells.pas:1759
     public Terror(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, spellId: SpellId.Terror)
     {
-        SpellName = AbilityRules.TranslateResourceString(GetEngine(), S: s_terrorText);
+        SpellName = AbilityRules.TranslateResourceString(GetEngine(), text: s_terrorText);
         CombatInfo = CombatInfo with
         {
             Attack = 6,

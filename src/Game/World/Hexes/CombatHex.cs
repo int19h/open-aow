@@ -25,14 +25,14 @@ public class CombatHex(CustomNode? owner) : AbstractHexagon(owner)
                 int hexLevel = HexLevel;
                 int hexY = HexY;
                 int hexX = HexX;
-                _ = base.Resource.Engine.GamePack.CombatHexes.Place(GetEngine().CombatMap.MapContainer, hexX, hexY, L: hexLevel, terrainType: message.TerrainNumber);
+                _ = base.Resource.Engine.GamePack.CombatHexes.Place(GetEngine().CombatMap.MapContainer, hexX, hexY, mapLevel: hexLevel, terrainType: message.TerrainNumber);
             }
             else
             {
                 int hexLevel = HexLevel;
                 int hexY = HexY;
                 int hexX = HexX;
-                _ = base.Resource.Engine.GamePack.CombatHexes.Place(GetEngine().CombatMap.MapContainer, hexX, hexY, L: hexLevel, terrainType: 0);
+                _ = base.Resource.Engine.GamePack.CombatHexes.Place(GetEngine().CombatMap.MapContainer, hexX, hexY, mapLevel: hexLevel, terrainType: 0);
             }
         }
     }
@@ -65,21 +65,21 @@ public class CombatHex(CustomNode? owner) : AbstractHexagon(owner)
         if (Owner.OverlayType != OverlayType.Road)
         {
             (int pixelX, int pixelY) = HexGeometry.HexToPixel(Owner.HexX, Owner.HexY);
-            int difference = TacticalArithmetic.Subtract(pixelX, right: pixelXSurface, procedure: "TCombatHexagon.Show");
-            int difference2 = TacticalArithmetic.Subtract(difference, right: 8, procedure: "TCombatHexagon.Show");
-            pixelX = difference2;
+            int surfaceX = TacticalArithmetic.Subtract(pixelX, right: pixelXSurface, procedure: "TCombatHexagon.Show");
+            int imageX = TacticalArithmetic.Subtract(surfaceX, right: 8, procedure: "TCombatHexagon.Show");
+            pixelX = imageX;
             TacticalArithmetic.SubtractFrom(ref pixelY, amount: pixelYSurface, procedure: "TCombatHexagon.Show");
             // The hexagon resources of the game set all have image sequences, and the first slot holds one.
-            CustomImageLibrary? images = base.Resource.ImageSequenceList!.GetImageSequence(0)!.ImageLibrary;
-            ImageDraw.Required(images, index: _imageVariant).Show(pixelX, pixelY, lockedSurface);
-            images = GetResource<Resource>().TransitionLibrary;
+            CustomImageLibrary? imageLibrary = base.Resource.ImageSequenceList!.GetImageSequence(0)!.ImageLibrary;
+            ImageDraw.Required(imageLibrary, index: _imageVariant).Show(pixelX, pixelY, lockedSurface);
+            imageLibrary = GetResource<Resource>().TransitionLibrary;
             for (int side = 1; side <= 3; side++)
             {
                 if (_transitions[side - 1] != NoTransition)
                 {
-                    int difference4 = TacticalArithmetic.Subtract(pixelY, right: 16, procedure: "TCombatHexagon.Show");
-                    int difference3 = TacticalArithmetic.Subtract(pixelX, right: 8, procedure: "TCombatHexagon.Show");
-                    ImageDraw.Required(images, index: _transitions[side - 1]).Show(difference3, difference4, lockedSurface);
+                    int transitionY = TacticalArithmetic.Subtract(pixelY, right: 16, procedure: "TCombatHexagon.Show");
+                    int transitionX = TacticalArithmetic.Subtract(pixelX, right: 8, procedure: "TCombatHexagon.Show");
+                    ImageDraw.Required(imageLibrary, index: _transitions[side - 1]).Show(transitionX, transitionY, lockedSurface);
                 }
             }
         }
@@ -111,20 +111,20 @@ public class CombatHex(CustomNode? owner) : AbstractHexagon(owner)
         (int x, int y) = HexGeometry.CenterHexNumberToHex(Owner.HexX, Owner.HexY, hexNumber: TransitionNeighbours[side - 1]);
         if (x >= 0 && y >= 0 && x < mapLevel.Width && y < mapLevel.Height)
         {
-            int neighbourTerrain = mapLevel.GetField(x, y).TerrainNumber;
+            int neighbourTerrainNumber = mapLevel.GetField(x, y).TerrainNumber;
             int terrainType = base.Resource.TerrainList.GetTerrain(0).ToOriginal();
             int? transition = null;
-            if (neighbourTerrain != terrainType && neighbourTerrain != 7)
+            if (neighbourTerrainNumber != terrainType && neighbourTerrainNumber != 7)
             {
                 if (terrainType == 0)
                 {
-                    transition = neighbourTerrain == 6 ? 10 : neighbourTerrain + 4;
+                    transition = neighbourTerrainNumber == 6 ? 10 : neighbourTerrainNumber + 4;
                 }
                 else
                 {
                     if (terrainType == 6)
                     {
-                        transition = neighbourTerrain == 0 ? 16 : neighbourTerrain + 10;
+                        transition = neighbourTerrainNumber == 0 ? 16 : neighbourTerrainNumber + 10;
                     }
                     else
                     {
@@ -136,19 +136,19 @@ public class CombatHex(CustomNode? owner) : AbstractHexagon(owner)
                         {
                             if (terrainType == 10)
                             {
-                                if (neighbourTerrain == 12)
+                                if (neighbourTerrainNumber == 12)
                                 {
                                     transition = 18;
                                 }
                                 else
                                 {
-                                    if (neighbourTerrain == 13)
+                                    if (neighbourTerrainNumber == 13)
                                     {
                                         transition = 19;
                                     }
                                     else
                                     {
-                                        if (neighbourTerrain == 9)
+                                        if (neighbourTerrainNumber == 9)
                                         {
                                             transition = 20;
                                         }
@@ -159,19 +159,19 @@ public class CombatHex(CustomNode? owner) : AbstractHexagon(owner)
                             {
                                 if (terrainType == 13)
                                 {
-                                    if (neighbourTerrain == 12)
+                                    if (neighbourTerrainNumber == 12)
                                     {
                                         transition = 21;
                                     }
                                     else
                                     {
-                                        if (neighbourTerrain == 10)
+                                        if (neighbourTerrainNumber == 10)
                                         {
                                             transition = 22;
                                         }
                                         else
                                         {
-                                            if (neighbourTerrain == 9)
+                                            if (neighbourTerrainNumber == 9)
                                             {
                                                 transition = 23;
                                             }
@@ -180,7 +180,7 @@ public class CombatHex(CustomNode? owner) : AbstractHexagon(owner)
                                 }
                                 else
                                 {
-                                    transition = terrainType == 9 ? neighbourTerrain == 12 ? 24 : 25 : terrainType - 1;
+                                    transition = terrainType == 9 ? neighbourTerrainNumber == 12 ? 24 : 25 : terrainType - 1;
                                 }
                             }
                         }
@@ -242,8 +242,8 @@ public class CombatHex(CustomNode? owner) : AbstractHexagon(owner)
 
         private bool IsUnregisteredTerrain()
         {
-            int terrain = TerrainList.GetTerrain(0).ToOriginal();
-            return (byte)terrain is 0 or 6;
+            int terrainNumber = TerrainList.GetTerrain(0).ToOriginal();
+            return (byte)terrainNumber is 0 or 6;
         }
 
         // CombatHex.pas:207

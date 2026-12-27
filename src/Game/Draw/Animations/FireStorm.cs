@@ -64,7 +64,7 @@ public class FireStorm(CustomNode? owner) : Storm(owner)
         SetDimensions(dimensions);
         GameEngine engine = GetEngine();
         StrategicMap strategicMap = engine.StrategicMap;
-        _ = strategicMap.ValidateTerrainObservation(strategicMap.CurrentPlayer, x, y, L: mapLevel, radius: 2);
+        _ = strategicMap.ValidateTerrainObservation(strategicMap.CurrentPlayer, x, y, mapLevel: mapLevel, radius: 2);
         _ = PlaceHex(engine.StrategicMap.MapContainer, x, y, mapLevel);
     }
 
@@ -79,7 +79,7 @@ public class FireStorm(CustomNode? owner) : Storm(owner)
             int hexLevel = HexLevel;
             int hexY = HexY;
             int hexX = HexX;
-            _ = engine.StrategicMap.ChangeTerrain(this, hexX, hexY, L: hexLevel, radius: 2, changeTerrainProc: ChangeStormTerrain, terrainChangedProc: null);
+            _ = engine.StrategicMap.ChangeTerrain(this, hexX, hexY, mapLevel: hexLevel, radius: 2, changeTerrain: ChangeStormTerrain, terrainChanged: null);
         }
 
         ImageSequence? sequence = engine.GamePack.ImageSequences.GetImageSequence(0);
@@ -99,7 +99,7 @@ public class FireStorm(CustomNode? owner) : Storm(owner)
                 int hexLevel = HexLevel;
                 int hexY = HexY;
                 int hexX = HexX;
-                isVisible = strategicMap.TerrainVisible(hexX, hexY, L: hexLevel, radius: 2);
+                isVisible = strategicMap.TerrainVisible(hexX, hexY, mapLevel: hexLevel, radius: 2);
             }
 
             if (isVisible)
@@ -118,5 +118,5 @@ public class FireStorm(CustomNode? owner) : Storm(owner)
         => terrainType == 6 ? (sbyte)0 : terrainType;
 
     // Storms.pas:522
-    public override string Name() => AbilityRules.TranslateResourceString(GetEngine(), S: GameTables.FireStormText);
+    public override string Name() => AbilityRules.TranslateResourceString(GetEngine(), text: GameTables.FireStormText);
 }

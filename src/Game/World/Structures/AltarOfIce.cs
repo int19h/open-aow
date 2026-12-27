@@ -24,7 +24,7 @@ public class AltarOfIce(CustomNode? owner) : Altar(owner)
         public override int ResourceUserClassId() => AltarOfIce.ClassId;
 
         // AltIce.pas:49
-        public override string ResourceEditName() => AbilityRules.TranslateResourceString(GetEngine(), S: s_altarOfIceText);
+        public override string ResourceEditName() => AbilityRules.TranslateResourceString(GetEngine(), text: s_altarOfIceText);
 
         private static readonly string s_altarOfIceText = "Altar of Ice";
 

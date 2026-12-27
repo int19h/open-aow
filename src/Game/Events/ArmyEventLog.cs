@@ -76,12 +76,12 @@ public partial class ArmyEventLog : EventLog
     public override int? LeftIcon => PlayerIdExtensions.ToOriginal(ArmyView.Player) > 0 ? GetEngine().StrategicMap.Players.GetPlayers(ArmyView.Player).PlayerRace : 12;
 
     // Army.PAS:218
-    public override bool Execute(bool immediate, ExecuteTrigger trigger, ExecuteDoneEvent? done)
+    public override bool Execute(bool isImmediate, ExecuteTrigger trigger, ExecuteDoneEvent? done)
     {
         switch (trigger)
         {
             case ExecuteTrigger.User:
-                GetEngine().StrategicMap.TriggerExecuteEventLog(this, immediate: false, done);
+                GetEngine().StrategicMap.TriggerExecuteEventLog(this, isImmediate: false, done);
                 return true;
             case ExecuteTrigger.Event:
             case ExecuteTrigger.NewTurn:
@@ -95,7 +95,7 @@ public partial class ArmyEventLog : EventLog
                 showEvent = showEvent || _gameOver;
                 if (showEvent)
                 {
-                    GetEngine().StrategicMap.TriggerExecuteEventLog(this, immediate: false, done);
+                    GetEngine().StrategicMap.TriggerExecuteEventLog(this, isImmediate: false, done);
                     return true;
                 }
 

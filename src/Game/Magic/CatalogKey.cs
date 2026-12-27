@@ -42,7 +42,7 @@ public readonly record struct CatalogKey(string ModId, string Name) : IComparabl
     /// <summary>Ordinal on <see cref="ModId"/>, then <see cref="Name"/>. Zero only when <see cref="Equals(CatalogKey)"/> is true.</summary>
     public int CompareTo(CatalogKey other)
     {
-        int modIdComparison = string.CompareOrdinal(ModId, strB: other.ModId);
-        return modIdComparison != 0 ? modIdComparison : string.CompareOrdinal(Name, strB: other.Name);
+        int libraryComparison = string.CompareOrdinal(ModId, strB: other.ModId);
+        return libraryComparison != 0 ? libraryComparison : string.CompareOrdinal(Name, strB: other.Name);
     }
 }

@@ -24,7 +24,7 @@ public class PoisonPlantSpellTokenEvent(CustomNode? owner) : GlobalTargetSpellTo
     {
         _ = base.Process(source, executeCount);
         CreatePoisonPlant(source);
-        _ = GetEngine().StrategicMap.ValidateTerrainObservation(source.Player, Location.X, Location.Y, L: Location.MapLevel, radius: 1);
+        _ = GetEngine().StrategicMap.ValidateTerrainObservation(source.Player, Location.X, Location.Y, mapLevel: Location.MapLevel, radius: 1);
         GetEngine().GamePack.SpellControl[SpellId.FromInt32(SpellIdExtensions.ToOriginal(EventSpellId))].CastingDone(source, mana: EventMana);
         return false;
     }
@@ -48,18 +48,18 @@ public class PoisonPlantSpellTokenEvent(CustomNode? owner) : GlobalTargetSpellTo
                     plant.DaysRemaining = CountDomain.FitSignedDuration(3 + ((GetEngine().StrategicMap.Random(11) - 5) / 5));
                     plant.CasterPlayer = source.Player;
                     plant.OriginalOverlay = mapField.OverlayType.ToOriginal();
-                    GetEngine().StrategicMap.ClearTerrain(walk.X, walk.Y, L: Location.MapLevel, radius: 0, terrainType: -1);
-                    if (GetEngine().StrategicMap.PlaceHex(plant, walk.X, walk.Y, L: Location.MapLevel))
+                    GetEngine().StrategicMap.ClearTerrain(walk.X, walk.Y, mapLevel: Location.MapLevel, radius: 0, terrainType: -1);
+                    if (GetEngine().StrategicMap.PlaceHex(plant, walk.X, walk.Y, mapLevel: Location.MapLevel))
                     {
                         plant.PlantStatus = PoisonPlantStatuses.Summoning;
                         ImageSequenceAnimation animation = new(null, show: plant.ShowSummonAnimation, newFrame: plant.NewFrameSummonAnimation) { Holder = CreationHolder() };
                         animation.SetImageSequence(GetEngine().GamePack.SpellControl[SpellId.PoisonPlants].CastImages.ImageSequences[0]);
                         animation.FrameCounter = -GetEngine().StrategicMap.Random(15);
                         animation.AnimationLevel = 27;
-                        _ = GetEngine().StrategicMap.PlaceHex(animation, walk.X, walk.Y, L: Location.MapLevel);
+                        _ = GetEngine().StrategicMap.PlaceHex(animation, walk.X, walk.Y, mapLevel: Location.MapLevel);
                         TwinkleAnimation twinkle = new(null) { Holder = CreationHolder() };
                         twinkle.Setup(GetEngine().GamePack.SpellControl[SpellId.BirdsView].CastImages.ImageSequences[0], mode: TwinkleModes.None, count: 2, radius: 6, duration: Math.Abs(animation.FrameCounter + 5), startDelay: Math.Abs(animation.FrameCounter + 5) / 2);
-                        _ = GetEngine().StrategicMap.PlaceHex(twinkle, walk.X, walk.Y, L: Location.MapLevel);
+                        _ = GetEngine().StrategicMap.PlaceHex(twinkle, walk.X, walk.Y, mapLevel: Location.MapLevel);
                     }
                     else
                     {

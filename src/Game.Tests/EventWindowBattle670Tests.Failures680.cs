@@ -44,7 +44,7 @@ public sealed partial class EventWindowBattle670Tests
             Exception? error;
             using (RtlHost.IsolateLoggerFactory(factory))
             {
-                error = Record.Exception(() => map.TriggerExecuteEventLog(log, immediate, done: static _ => throw new InvalidOperationException(CallbackFailure)));
+                error = Record.Exception(() => map.TriggerExecuteEventLog(log, isImmediate: immediate, done: static _ => throw new InvalidOperationException(CallbackFailure)));
             }
 
             string[] messages = [.. errors.Entries.Where(static entry => entry.Error is not null).Select(static entry => entry.Error!.Message)];

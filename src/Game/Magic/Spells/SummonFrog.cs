@@ -10,7 +10,7 @@ public class SummonFrog : SummonSpell
     // SummonSpells.pas:341
     public SummonFrog(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, spellId: SpellId.SummonFrog)
     {
-        SpellName = AbilityRules.TranslateResourceString(GetEngine(), S: s_summonFrogText);
+        SpellName = AbilityRules.TranslateResourceString(GetEngine(), text: s_summonFrogText);
         BaseManaCost = 5;
         SpellLevel = 1;
         MagicSphere = MagicSphere.Water;

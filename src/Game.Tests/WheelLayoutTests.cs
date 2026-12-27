@@ -213,7 +213,7 @@ public sealed class WheelLayoutTests(WheelLayoutTests.Host host) : IClassFixture
         List<LibraryImageClass> previous = ImageLibraries.LibraryImageClasses;
         try
         {
-            Startup.SetUnitInitialized(1, value: false);
+            Startup.SetUnitInitialized(1, isInitialized: false);
             Startup.InitializeSelected(["ImageLib"]);
             List<LibraryImageClass> shared = ImageLibraries.LibraryImageClasses;
             Assert.NotNull(shared);
@@ -228,7 +228,7 @@ public sealed class WheelLayoutTests(WheelLayoutTests.Host host) : IClassFixture
         finally
         {
             ImageLibraries.LibraryImageClasses = previous;
-            Startup.SetUnitInitialized(1, value: mark);
+            Startup.SetUnitInitialized(1, isInitialized: mark);
         }
     }
 

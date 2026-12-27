@@ -237,10 +237,10 @@ public partial class Cave(CustomNode? owner) : Structure(owner)
     }
 
     // Cave.pas:412
-    public override void ArmyPlaced(ArmyHexSprite placedArmy)
+    public override void ArmyPlaced(ArmyHexSprite placedArmySprite)
     {
-        base.ArmyPlaced(placedArmy);
-        ArmyHexSprite? armyHexSprite = placedArmy;
+        base.ArmyPlaced(placedArmySprite);
+        ArmyHexSprite? armyHexSprite = placedArmySprite;
         if (armyHexSprite is not null && DestinationLevel(Entrance) is { } destination)
         {
             int visibilityRange = armyHexSprite.Army.VisibilityRange();
@@ -271,12 +271,12 @@ public partial class Cave(CustomNode? owner) : Structure(owner)
         }
 
         int result = 0;
-        for (int i = 0, last = units.Count - 1; i <= last; i++)
+        for (int unitIndex = 0, last = units.Count - 1; unitIndex <= last; unitIndex++)
         {
-            Troop? troop = units.GetUnit(i);
+            Troop? troop = units.GetUnit(unitIndex);
             if (troop.MovePointCost(terrainType: field.TerrainNumber, overlayType: field.OverlayType.ToOriginal()) <= troop.GetMovePoints())
             {
-                result = (result + (1 << i)).TruncateToByte();
+                result = (result + (1 << unitIndex)).TruncateToByte();
             }
         }
 
@@ -298,27 +298,27 @@ public partial class Cave(CustomNode? owner) : Structure(owner)
         if (armyHexSprite is not null && CanEnter(armyHexSprite.Army.Player))
         {
             int selection = CanEnterSelection(armyHexSprite.Army.Units);
-            int l = 0;
+            int destinationMapLevel = 0;
             MovePath path = [];
             switch (Entrance)
             {
                 case CaveEntrance.Down:
-                    l = (HexLevel + 1).TruncateToSByte();
+                    destinationMapLevel = (HexLevel + 1).TruncateToSByte();
                     break;
                 case CaveEntrance.Up:
-                    l = (HexLevel - 1).TruncateToSByte();
+                    destinationMapLevel = (HexLevel - 1).TruncateToSByte();
                     break;
                 case CaveEntrance.Idle:
                 default:
                     break;
             }
-            _ = path.AddMapCoordinate(y: HexY, x: HexX, mapLevel: l);
+            _ = path.AddMapCoordinate(y: HexY, x: HexX, mapLevel: destinationMapLevel);
             int enterMovePoints = EnterMovePoints(armyHexSprite.Army, selection);
             path.List[0] = path.List[0] with { MoveCost = (sbyte)enterMovePoints };
             _ = path.AddMapCoordinate(mapLevel: HexLevel, y: HexY, x: HexX);
             int hexY3 = HexY;
             int hexX = HexX;
-            MapField field = GetEngine().StrategicMap.MapContainer.GetField(hexX, hexY3, l);
+            MapField field = GetEngine().StrategicMap.MapContainer.GetField(hexX, hexY3, destinationMapLevel);
             bool condition = field.GetMoveAction(armyHexSprite.Army.Player) != MoveAction.Attack || PlayerIdExtensions.ToOriginal(field.GetPlayer()) <= 0;
             if (!condition)
             {
@@ -357,7 +357,7 @@ public partial class Cave(CustomNode? owner) : Structure(owner)
 
                 if (result && (byte)PlayerIdExtensions.ToOriginal(GetEngine().StrategicMap.SeatedPlayer) == (byte)PlayerIdExtensions.ToOriginal(armyHexSprite.Army.Player))
                 {
-                    GetEngine().StrategicMap.ViewLevel(l);
+                    GetEngine().StrategicMap.ViewLevel(destinationMapLevel);
                     GetEngine().StrategicMap.SelectedArmy.Select(armyHexSprite);
                 }
             }
@@ -368,8 +368,8 @@ public partial class Cave(CustomNode? owner) : Structure(owner)
                 {
                     sbyte player = (sbyte)PlayerIdExtensions.ToOriginal(field.GetPlayer());
                     Player? playerPlayerRace = GetEngine().StrategicMap.Players.GetPlayers(player);
-                    string raceNamesPlural = AbilityRules.TranslateResourceString(GetEngine(), S: GameTables.RaceNamesPluralTexts[playerPlayerRace.PlayerRace]);
-                    string messageText = DelphiFormat.Format(AbilityRules.TranslateResourceString(GetEngine(), S: GameText.NoWarDeclaredFormat), args: [raceNamesPlural]);
+                    string raceNamesPlural = AbilityRules.TranslateResourceString(GetEngine(), text: GameTables.RaceNamesPluralTexts[playerPlayerRace.PlayerRace]);
+                    string messageText = DelphiFormat.Format(AbilityRules.TranslateResourceString(GetEngine(), text: GameText.NoWarDeclaredFormat), args: [raceNamesPlural]);
                     GetEngine().StrategicMap.ShowMessage(messageText);
                 }
 
@@ -397,7 +397,7 @@ public partial class Cave(CustomNode? owner) : Structure(owner)
             if (CanEnterSelection(armyHexSprite.Army.Units) != armyHexSprite.Army.ValidateSelection(255))
             {
                 EnterCaveEventLog log = new(null, holder: CreationHolder()) { Cave = this };
-                string splitOnEnterCaveWarning = AbilityRules.TranslateResourceString(GetEngine(), S: s_splitOnEnterCaveWarningText);
+                string splitOnEnterCaveWarning = AbilityRules.TranslateResourceString(GetEngine(), text: s_splitOnEnterCaveWarningText);
                 log.Message.Text = splitOnEnterCaveWarning;
                 log.Buttons = MessageEventLogButtons.YesNo;
                 _ = log.Execute(true, trigger: ExecuteTrigger.User, done: null);
@@ -431,7 +431,7 @@ public partial class Cave(CustomNode? owner) : Structure(owner)
         public override int ResourceUserClassId() => Cave.ClassId;
 
         // Cave.pas:433
-        public override string ResourceEditName() => AbilityRules.TranslateResourceString(GetEngine(), S: s_caveText);
+        public override string ResourceEditName() => AbilityRules.TranslateResourceString(GetEngine(), text: s_caveText);
 
         private static readonly string s_caveText = "Cave";
 

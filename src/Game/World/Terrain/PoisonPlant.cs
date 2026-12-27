@@ -137,31 +137,31 @@ public class PoisonPlant(CustomNode? owner) : ImageLibraryTerrainMapObject(owner
         GetEngine().Random.Seed = GetEngine().StrategicMap.Random(16777215);
         ArmyEventLog log = new(null, holder: CreationHolder())
         {
-            ArmyText = AbilityRules.TranslateResourceString(GetEngine(), S: s_poisonPlantDamageText),
+            ArmyText = AbilityRules.TranslateResourceString(GetEngine(), text: s_poisonPlantDamageText),
             Player = armyHexSprite.Army.Player,
         };
-        string poisonPlantDamage = AbilityRules.TranslateResourceString(GetEngine(), S: s_poisonPlantDamageText);
+        string poisonPlantDamage = AbilityRules.TranslateResourceString(GetEngine(), text: s_poisonPlantDamageText);
         _ = log.ArmyMessages.Add(poisonPlantDamage);
         log.ArmyIcon = 1;
         log.ArmyView.Setup(armyHexSprite.Army, selection: 255);
         UnitCollection units = armyHexSprite.Army.Units;
         for (int i = 0, last = units.Count - 1; i <= last; i++)
         {
-            Troop? u = units.GetUnit(i);
-            if (!u.GetImmunityTypes().Contains(DamageTypes.Poison) && !u.GetAbilityEnabled(AbilityId.Flying))
+            Troop? troop = units.GetUnit(i);
+            if (!troop.GetImmunityTypes().Contains(DamageTypes.Poison) && !troop.GetAbilityEnabled(AbilityId.Flying))
             {
-                int damage = u.ExecuteDamageRole(4, damage: 3, damageTypes: DamageTypes.Poison);
-                if (damage > u.GetHitPoints())
+                int damage = troop.ExecuteDamageRole(4, damage: 3, damageTypes: DamageTypes.Poison);
+                if (damage > troop.GetHitPoints())
                 {
-                    damage = u.GetHitPoints();
+                    damage = troop.GetHitPoints();
                 }
 
                 if (damage != 0)
                 {
-                    u.SetHitPoints((sbyte)(u.GetHitPoints() - damage));
-                    if (u.GetHitPoints() != 0)
+                    troop.SetHitPoints((sbyte)(troop.GetHitPoints() - damage));
+                    if (troop.GetHitPoints() != 0)
                     {
-                        _ = u.ExecuteDamageEffects(DamageTypes.Poison);
+                        _ = troop.ExecuteDamageEffects(DamageTypes.Poison);
                     }
 
                     count += 1;
@@ -180,7 +180,7 @@ public class PoisonPlant(CustomNode? owner) : ImageLibraryTerrainMapObject(owner
         log.ValidateGameOver();
         if (count != 0)
         {
-            EventLog.DistributeLocationEventLog(y: HexY, level: HexLevel, x: HexX, log: log, player: log.Player, execute: true);
+            EventLog.DistributeLocationEventLog(y: HexY, mapLevel: HexLevel, x: HexX, log: log, player: log.Player, execute: true);
         }
 
         armyHexSprite.Army.Validate();
@@ -203,7 +203,7 @@ public class PoisonPlant(CustomNode? owner) : ImageLibraryTerrainMapObject(owner
         Dispose();
         if (originalOverlay > 0)
         {
-            GetEngine().StrategicMap.PlaceTerrain(mapField.HexX, mapField.HexY, L: mapField.HexLevel, terrainType: mapField.TerrainNumber, overlayType: originalOverlay);
+            GetEngine().StrategicMap.PlaceTerrain(mapField.HexX, mapField.HexY, mapLevel: mapField.HexLevel, terrainType: mapField.TerrainNumber, overlayType: originalOverlay);
         }
     }
 
@@ -245,7 +245,7 @@ public class PoisonPlant(CustomNode? owner) : ImageLibraryTerrainMapObject(owner
                 int hexLevel2 = HexLevel;
                 int hexY2 = HexY;
                 int hexX2 = HexX;
-                condition = strategicMap.WatchingTerrain(hexX2, hexY2, L: hexLevel2, radius: 0);
+                condition = strategicMap.WatchingTerrain(hexX2, hexY2, mapLevel: hexLevel2, radius: 0);
             }
 
             if (condition)
@@ -280,7 +280,7 @@ public class PoisonPlant(CustomNode? owner) : ImageLibraryTerrainMapObject(owner
         public override int ResourceUserClassId() => PoisonPlant.ClassId;
 
         // PoisonP.pas:288
-        public override string ResourceEditName() => AbilityRules.TranslateResourceString(GetEngine(), S: s_poisonPlantText);
+        public override string ResourceEditName() => AbilityRules.TranslateResourceString(GetEngine(), text: s_poisonPlantText);
 
         private static readonly string s_poisonPlantText = "Poison Plant";
 

@@ -81,7 +81,7 @@ public class LeadershipAbility : MultiLevelAbility
     }
 
     // AoWAb.PAS:1311
-    public override string GetLevelName(int level) => AbilityRules.TranslateResourceString(GetEngine(), S: s_leadershipText);
+    public override string GetLevelName(int level) => AbilityRules.TranslateResourceString(GetEngine(), text: s_leadershipText);
 
     // AoWAb.PAS:1238
     public void SetExternalSource(AbilityOwner owner, int level, string sourceName)

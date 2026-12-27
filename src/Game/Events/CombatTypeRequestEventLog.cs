@@ -29,12 +29,12 @@ public partial class CombatTypeRequestEventLog(CustomNode? owner, EngineObject h
     public void Select(CombatType combatType) => CombatType = combatType;
 
     // Combat2.pas:30
-    public void SetCenterLocation(int x, int y, int L)
+    public void SetCenterLocation(int x, int y, int mapLevel)
     {
         {
             Location = Location with { X = (sbyte)x };
             Location = Location with { Y = (sbyte)y };
         }
-        Location = Location with { MapLevel = (sbyte)L };
+        Location = Location with { MapLevel = (sbyte)mapLevel };
     }
 }

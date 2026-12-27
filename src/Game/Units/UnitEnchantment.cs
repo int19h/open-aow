@@ -95,7 +95,7 @@ public class UnitEnchantment : Enchantment
         if (location.IsPlaced)
         {
             StrategicMap strategicMap = GetEngine().StrategicMap;
-            if (strategicMap.Visible(hexX, hexY, L: hexLevel, radius: 0))
+            if (strategicMap.Visible(hexX, hexY, mapLevel: hexLevel, radius: 0))
             {
                 ArmyHexSprite? armyHexSprite = strategicMap.MapContainer.GetField(hexX, hexY, hexLevel).GetArmyHexSprite();
                 if (armyHexSprite is not null)
@@ -106,7 +106,7 @@ public class UnitEnchantment : Enchantment
             else
             {
                 string binding = GetBinding();
-                string format = AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), S: GameText.IsOutOfSightFormat), arguments: [binding]);
+                string format = AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), text: GameText.IsOutOfSightFormat), arguments: [binding]);
                 GetEngine().StrategicMap.ShowMessage(format);
             }
         }

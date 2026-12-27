@@ -211,7 +211,7 @@ public sealed class UncheckedOwnerCastTests
         DisjunctionSpellCaster caster = new(null) { Holder = EngineFixture.Engine, CasterSourceId = 42, EnchantmentId = 7 };
         Verdict verdict = caster.CanCast();
         Assert.False(verdict.IsAllowed);
-        Assert.Equal(AbilityRules.TranslateResourceString(EngineFixture.Engine, S: DisjunctionSpellCaster.CannotDispelWhenSpellWardIsActiveText), verdict.Text);
+        Assert.Equal(AbilityRules.TranslateResourceString(EngineFixture.Engine, text: DisjunctionSpellCaster.CannotDispelWhenSpellWardIsActiveText), verdict.Text);
 
         scope.Map.GlobalMagicControl.ActiveEnchantments = GlobalEnchantmentTypes.None;
         Assert.True(caster.CanCast().IsAllowed);

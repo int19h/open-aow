@@ -421,13 +421,11 @@ public sealed partial class ResultsWindow(UIContext ui) : UIModule(ui)
             byte player = Players[slot];
             if (UI.Engine.StrategicMap.Players.GetPlayers(player).GetFace() is not null)
             {
-                byte playerNumberForFace = Players[slot];
                 // The face that the test found is the face of the leader.
-                UI.Engine.StrategicMap.Players.GetPlayers(playerNumberForFace).Leader!.ShowFace(faceRectangle, lockedSurface: surface);
+                UI.Engine.StrategicMap.Players.GetPlayers(player).Leader!.ShowFace(faceRectangle, lockedSurface: surface);
             }
 
-            byte playerNumberForShield = Players[slot];
-            Player? playerPlayerRace = UI.Engine.StrategicMap.Players.GetPlayers(playerNumberForShield);
+            Player? playerPlayerRace = UI.Engine.StrategicMap.Players.GetPlayers(player);
             ImageDraw.Required(UI.Graphics.RelationWindow, index: playerPlayerRace.PlayerRace + 16).ShowClipped(component.WinLeft + ResultsPanel.AbsoluteLeft, component.WinTop + ResultsPanel.AbsoluteTop, lockedSurface: surface);
         }
     }

@@ -107,12 +107,12 @@ public sealed class HexSpriteMapKeyboard(CustomNode? owner) : EngineObject(owner
                             GetEngine().StrategicMap.ShowIndependentMoves = !GetEngine().StrategicMap.ShowIndependentMoves;
                             if (GetEngine().StrategicMap.ShowIndependentMoves)
                             {
-                                string observeEnabled = AbilityRules.TranslateResourceString(GetEngine(), S: s_observeEnabledText);
+                                string observeEnabled = AbilityRules.TranslateResourceString(GetEngine(), text: s_observeEnabledText);
                                 GetEngine().StrategicMap.ShowMessage(observeEnabled);
                             }
                             else
                             {
-                                string observeDisabled = AbilityRules.TranslateResourceString(GetEngine(), S: s_observeDisabledText);
+                                string observeDisabled = AbilityRules.TranslateResourceString(GetEngine(), text: s_observeDisabledText);
                                 GetEngine().StrategicMap.ShowMessage(observeDisabled);
                             }
 

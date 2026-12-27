@@ -96,14 +96,14 @@ public sealed class Race(CustomNode? owner) : EngineObject(owner), IOwned<RaceLi
     }
 
     // Ability.PAS:249
-    public void SetPlayerRelationValue(PlayerId? player, int value)
+    public void SetPlayerRelationValue(PlayerId? player, int relationValue)
     {
         if (PlayerIdExtensions.ToOriginal(player) > 0)
         {
             // { Original dereferences AoWHSMap before its nil check, so the check never skips. }
             StrategicMap strategicMap = GetEngine().StrategicMap;
             // The first relation set for a player grows the list, and the gap takes the stored default.
-            _playerRelations.SetGrowing(PlayerIdExtensions.ToOriginal(player) - 1, value: value - strategicMap.Races.RelationOffset, fill: _playerRelationsDefault);
+            _playerRelations.SetGrowing(PlayerIdExtensions.ToOriginal(player) - 1, value: relationValue - strategicMap.Races.RelationOffset, fill: _playerRelationsDefault);
             strategicMap.TriggerRelationsChanged();
         }
     }

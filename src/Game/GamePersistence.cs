@@ -159,7 +159,7 @@ public static class GamePersistence
             list.Count = pairs.Count;
             for (int i = 0; i < pairs.Count; i++)
             {
-                list.SetTerrain(i, value: pairs[i].First);
+                list.SetTerrain(i, terrainNumber: pairs[i].First);
                 list.SetOverlay(i, overlayNumber: pairs[i].Second);
             }
         });

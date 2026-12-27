@@ -74,7 +74,7 @@ public class LightningStorm(CustomNode? owner) : Storm(owner)
         dimensions.Bottom = 32;
         SetDimensions(dimensions);
         StrategicMap strategicMap = engine.StrategicMap;
-        _ = strategicMap.ValidateTerrainObservation(strategicMap.CurrentPlayer, x, y, L: mapLevel, radius: 2);
+        _ = strategicMap.ValidateTerrainObservation(strategicMap.CurrentPlayer, x, y, mapLevel: mapLevel, radius: 2);
         _ = PlaceHex(engine.StrategicMap.MapContainer, x, y, mapLevel);
     }
 
@@ -114,6 +114,6 @@ public class LightningStorm(CustomNode? owner) : Storm(owner)
     }
 
     // Storms.pas:424
-    public override string Name() => AbilityRules.TranslateResourceString(GetEngine(), S: GameTables.LightningStormText);
+    public override string Name() => AbilityRules.TranslateResourceString(GetEngine(), text: GameTables.LightningStormText);
 
 }

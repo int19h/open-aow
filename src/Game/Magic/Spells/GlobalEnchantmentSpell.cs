@@ -15,13 +15,13 @@ public class GlobalEnchantmentSpell(CustomNode? owner, EngineObject holder, Spel
     public int? AIBasePriority { get; protected init; }
 
     // GlobalEnchantmentSpells.pas:429
-    public override bool ExecuteTokenEvent(SpellTokenEvent eventValue, Troop source, int executeCount)
+    public override bool ExecuteTokenEvent(SpellTokenEvent tokenEvent, Troop source, int executeCount)
     {
         if (executeCount == 0)
         {
             // GlobalEnchantmentSpell.Activate constructs the GlobalEnchantmentSpellTokenEvent this spell executes.
             // Activate gives the event its enchantment, and the event keeps it until its disposal.
-            _ = ((GlobalEnchantmentSpellTokenEvent)eventValue).Enchantment!.Cast(source.Player);
+            _ = ((GlobalEnchantmentSpellTokenEvent)tokenEvent).Enchantment!.Cast(source.Player);
         }
 
         return false;
@@ -97,7 +97,7 @@ public class GlobalEnchantmentSpell(CustomNode? owner, EngineObject holder, Spel
             }
             else
             {
-                return new Verdict.Refused(AbilityRules.TranslateResourceString(GetEngine(), S: GameText.CannotCastGlobalEnchantmentWhenSpellWardIsActiveText));
+                return new Verdict.Refused(AbilityRules.TranslateResourceString(GetEngine(), text: GameText.CannotCastGlobalEnchantmentWhenSpellWardIsActiveText));
             }
         }
 

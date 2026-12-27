@@ -18,7 +18,7 @@ public class DispelMagicAbility : TouchAbility
     // AoWAb.PAS:4040
     public DispelMagicAbility(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, abilityId: AbilityId.DispelMagic)
     {
-        AbilityName = AbilityRules.TranslateResourceString(GetEngine(), S: GameText.DispelMagicText);
+        AbilityName = AbilityRules.TranslateResourceString(GetEngine(), text: GameText.DispelMagicText);
         SelectionTypes = AbilitySelectionTypes.Unit | AbilitySelectionTypes.UseItem | AbilitySelectionTypes.Editor;
         AbilityType = AbilityType.Enhancement;
     }
@@ -28,7 +28,7 @@ public class DispelMagicAbility : TouchAbility
     {
         string result = GetLevelName(GetLevel(owner));
         return owner is not null && !GetEnabled(owner)
-            ? $"{result} ({LowerCase(AbilityRules.TranslateResourceString(GetEngine(), S: GameText.UsedText))})"
+            ? $"{result} ({LowerCase(AbilityRules.TranslateResourceString(GetEngine(), text: GameText.UsedText))})"
             : result;
     }
 
@@ -134,10 +134,10 @@ public class DispelMagicAbility : TouchAbility
         if (verdict.IsAllowed)
         {
             Troop? troop = owner as Troop;
-            string dispelMagic = AbilityRules.TranslateResourceString(GetEngine(), S: GameText.DispelMagicText);
+            string dispelMagic = AbilityRules.TranslateResourceString(GetEngine(), text: GameText.DispelMagicText);
             DispelMagicAbilityUnitSelector selector = new(this)
             {
-                Caption = AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), S: GameText.SelectUnitFormat), arguments: [dispelMagic]),
+                Caption = AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), text: GameText.SelectUnitFormat), arguments: [dispelMagic]),
             };
             UnitSelectionActivation activation = new(null)
             {
@@ -327,10 +327,10 @@ public class DispelMagicAbility : TouchAbility
     {
         return level switch
         {
-            0 => AbilityRules.TranslateResourceString(GetEngine(), S: GameText.DispelMagicText),
-            1 => $"{AbilityRules.TranslateResourceString(GetEngine(), S: GameText.DispelMagicText)} I",
-            2 => $"{AbilityRules.TranslateResourceString(GetEngine(), S: GameText.DispelMagicText)} II",
-            3 => $"{AbilityRules.TranslateResourceString(GetEngine(), S: GameText.DispelMagicText)} III",
+            0 => AbilityRules.TranslateResourceString(GetEngine(), text: GameText.DispelMagicText),
+            1 => $"{AbilityRules.TranslateResourceString(GetEngine(), text: GameText.DispelMagicText)} I",
+            2 => $"{AbilityRules.TranslateResourceString(GetEngine(), text: GameText.DispelMagicText)} II",
+            3 => $"{AbilityRules.TranslateResourceString(GetEngine(), text: GameText.DispelMagicText)} III",
             _ => "",
         };
     }

@@ -14,7 +14,7 @@ public class FireAura : UnitSpell
     // UnitSpells.pas:616
     public FireAura(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, spellId: SpellId.FireAura)
     {
-        SpellName = AbilityRules.TranslateResourceString(GetEngine(), S: GameText.FireAuraText);
+        SpellName = AbilityRules.TranslateResourceString(GetEngine(), text: GameText.FireAuraText);
         BaseManaCost = 5;
         SpellLevel = 2;
         MagicSphere = MagicSphere.Fire;
@@ -24,11 +24,11 @@ public class FireAura : UnitSpell
     }
 
     // UnitSpells.pas:629
-    public override void PlayDefaultCastEffects(PlayerId? player, int X, int Y, int layer)
+    public override void PlayDefaultCastEffects(PlayerId? player, int x, int y, int mapLevel)
     {
-        base.PlayDefaultCastEffects(player, X, Y, layer);
+        base.PlayDefaultCastEffects(player, x, y, mapLevel);
         StrategicMap strategicMap = GetEngine().StrategicMap;
-        if (player == strategicMap.SeatedPlayer || strategicMap.Watching(X, Y, L: layer, radius: 0))
+        if (player == strategicMap.SeatedPlayer || strategicMap.Watching(x, y, mapLevel: mapLevel, radius: 0))
         {
             _ = GetEngine().GamePack.SpellControl[SpellId].CastSounds.Play(1);
         }

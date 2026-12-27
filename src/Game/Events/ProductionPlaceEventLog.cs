@@ -11,7 +11,7 @@ public partial class ProductionPlaceEventLog(CustomNode? owner, EngineObject hol
     public new const int ClassId = 131_835;
 
     // PrdPlace.pas:744
-    public override bool Execute(bool immediate, ExecuteTrigger trigger, ExecuteDoneEvent? done)
+    public override bool Execute(bool isImmediate, ExecuteTrigger trigger, ExecuteDoneEvent? done)
     {
         if (trigger == ExecuteTrigger.User)
         {
@@ -19,7 +19,7 @@ public partial class ProductionPlaceEventLog(CustomNode? owner, EngineObject hol
             if (place is not null && GetEngine().StrategicMap.SeatedPlayer == place.Player)
             {
                 GetEngine().StrategicMap.CenterViewTo(Location.X, Location.Y, Location.MapLevel);
-                GetEngine().StrategicMap.TriggerExecuteEventLog(this, immediate: true, done);
+                GetEngine().StrategicMap.TriggerExecuteEventLog(this, isImmediate: true, done);
             }
         }
 

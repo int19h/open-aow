@@ -12,10 +12,10 @@ public class RestartGameEventLog(CustomNode? owner, EngineObject holder) : Messa
     public new const int ClassId = 131_831;
 
     // Diplomacy.pas:2453
-    public override string GetText() => AbilityRules.TranslateResourceString(GetEngine(), S: s_gameRestartedText);
+    public override string GetText() => AbilityRules.TranslateResourceString(GetEngine(), text: s_gameRestartedText);
 
     // Diplomacy.pas:2456
-    public override bool Execute(bool immediate, ExecuteTrigger trigger, ExecuteDoneEvent? done) => trigger != ExecuteTrigger.NewTurn && base.Execute(immediate, trigger, done);
+    public override bool Execute(bool isImmediate, ExecuteTrigger trigger, ExecuteDoneEvent? done) => trigger != ExecuteTrigger.NewTurn && base.Execute(isImmediate, trigger, done);
 
     private static readonly string s_gameRestartedText = "Game Restarted";
 
