@@ -368,11 +368,10 @@ public partial class TacticalBattleUnitHexSprite(CustomNode? owner) : UnitHexSpr
     // AoWTC.pas:3357
     public override int GetMoveSteps()
     {
-        int result;
         switch (GetEngine().Registry.GetMovementSpeed())
         {
             case GameSettings.MovementSpeed.Fast:
-                result = base.GetMoveSteps();
+                int result = base.GetMoveSteps();
                 return result > 8 ? result - 4 : 4;
             case GameSettings.MovementSpeed.Turbo:
                 return 2;

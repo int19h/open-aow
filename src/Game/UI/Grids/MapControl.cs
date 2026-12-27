@@ -793,7 +793,7 @@ public sealed class MapControl : Component
         {
             TargetSelectionControl control = (TargetSelectionControl)sender!;
             // The event comes from the engine that the control listens to.
-            if (TargetSelectionChanged is not null && control is not null && (((int)_engine!.StrategicMap.TargetSelection.TargetMode) & 8) != 0)
+            if (TargetSelectionChanged is not null && control is not null && _engine!.StrategicMap.TargetSelection.TargetMode.Contains(TargetSelectionModes.ExternalFloater))
             {
                 TargetSelectionChanged(control, selectionChange: e.Change);
             }

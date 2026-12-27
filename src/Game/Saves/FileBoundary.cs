@@ -596,7 +596,7 @@ public static class FileBoundary
             throw TooLarge(fileName);
         }
         using MemoryStream memory = new();
-        byte[] buffer = new byte[81920];
+        byte[] buffer = new byte[81_920];
         int read;
         while ((read = stream.Read(buffer, offset: 0, count: buffer.Length)) > 0)
         {

@@ -57,15 +57,15 @@ public sealed class ImageLibraryManager : Component
     {
         void SearchDirectory(string subDirectory)
         {
-            foreach (RtlFileEntry entry in Files.FindEntries($"{SearchPath}{subDirectory}*.ilb", attributes: 63 - 16))
+            foreach (RtlFileEntry entry in Files.FindEntries($"{SearchPath}{subDirectory}*.ilb", attributes: DelphiFiles.FileAttributeAnyFile - DelphiFiles.FileAttributeDirectory))
             {
                 _ = DiskList.AddImageLibraryFile(subDirectory + UpperCase(entry.Name));
             }
 
             DelphiStringList list = [];
-            foreach (RtlFileEntry entry in Files.FindEntries($"{subDirectory}*.*", attributes: 16))
+            foreach (RtlFileEntry entry in Files.FindEntries($"{subDirectory}*.*", attributes: DelphiFiles.FileAttributeDirectory))
             {
-                if ((entry.Attribute & 0b0001_0000) != 0 && entry.Name != "." && entry.Name != "..")
+                if ((entry.Attribute & DelphiFiles.FileAttributeDirectory) != 0 && entry.Name != "." && entry.Name != "..")
                 {
                     _ = list.Add($"{subDirectory}{UpperCase(entry.Name)}\\");
                 }

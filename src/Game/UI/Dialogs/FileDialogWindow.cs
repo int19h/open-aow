@@ -674,11 +674,11 @@ public sealed partial class FileDialogWindow(UIContext ui) : UIModule(ui)
             directory = Copy(directory, index: 1, count: directory.Length - 1);
         }
 
-        foreach (RtlFileEntry entry in RtlHost.Files.FindEntries($"{directory}\\**", attributes: 16))
+        foreach (RtlFileEntry entry in RtlHost.Files.FindEntries($"{directory}\\**", attributes: DelphiFiles.FileAttributeDirectory))
         {
             if (entry.Name is not "." and not "..")
             {
-                if ((entry.Attribute & 0b0001_0000) == 0b0001_0000)
+                if ((entry.Attribute & DelphiFiles.FileAttributeDirectory) == DelphiFiles.FileAttributeDirectory)
                 {
                     _ = Directories.Add(entry.Name);
                 }
