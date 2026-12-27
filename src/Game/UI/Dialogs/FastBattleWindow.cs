@@ -312,8 +312,6 @@ public sealed partial class FastBattleWindow(UIContext ui) : UIModule(ui)
         _event = null;
         // The Show method sets the callback and the log together.
         done?.Invoke(log!);
-
-        _ = (log?.Release());
     }
 
     // FastCombatWin.pas:549
@@ -572,8 +570,8 @@ public sealed partial class FastBattleWindow(UIContext ui) : UIModule(ui)
         }
     }
 
-    // A fast battle that fails before the window opens gives the overlay and the reference back.
-    // The original leaves both (docs/specs/deviations.md section 240).
+    // A fast battle that fails before the window opens gives the overlay back.
+    // The original leaves it (docs/specs/deviations.md section 240).
     internal static void ShowCombatEvent(FastBattleWindow dialog, CombatEventLog eventValue, ExecuteDoneEvent? done)
     {
         EventWindows.CloseForNextLog(dialog.MainWindow, holdsLog: () => dialog._event is not null, finish: dialog.FinishDialog);
@@ -592,11 +590,9 @@ public sealed partial class FastBattleWindow(UIContext ui) : UIModule(ui)
             TeardownSequence.RunRelease(name: "fast battle viewer", release: dialog._viewer.Finalize);
             TeardownSequence.RunRelease(name: "fast battle reference", release: () =>
             {
-                EventLog? log = dialog._event;
                 dialog._event = null;
                 dialog._done = null;
                 dialog._logbook = null;
-                _ = log?.Release();
             });
             TeardownSequence.RunRelease(name: "fast battle overlay", release: () => manager.RestoreOverlay(applied, pending: pending));
             throw;
@@ -606,7 +602,6 @@ public sealed partial class FastBattleWindow(UIContext ui) : UIModule(ui)
     private static void OpenCombatEvent(FastBattleWindow dialog, CombatEventLog eventValue, ExecuteDoneEvent? done)
     {
         dialog.UI.General.Manager.OverlayPriority = 49;
-        _ = eventValue.AddRef();
         dialog._event = eventValue;
         dialog._done = done;
         dialog._logbook = eventValue.Logbook;

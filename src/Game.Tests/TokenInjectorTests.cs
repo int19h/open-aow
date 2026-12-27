@@ -303,7 +303,6 @@ public sealed class TokenInjectorTests
 
         TokenEvent systemEvent = new SyncTokenEvent(null) { Holder = EngineFixture.Engine, SyncValue = 1 };
         executor.AddSystemEvent(systemEvent);
-        _ = systemEvent.Release();
         replay.Add(PlayerId.Player1, tokenEvent: new SyncTokenEvent(null) { Holder = EngineFixture.Engine, SyncValue = 2 });
         replay.Add(PlayerId.Player1, tokenEvent: new SyncTokenEvent(null) { Holder = EngineFixture.Engine, SyncValue = 3 });
 
@@ -369,7 +368,6 @@ public sealed class TokenInjectorTests
         {
             TokenEvent systemEvent = new SyncTokenEvent(null) { Holder = EngineFixture.Engine, SyncValue = 10 };
             executor.AddSystemEvent(systemEvent);
-            _ = systemEvent.Release();
             replay.Add(PlayerId.Player1, tokenEvent: new SyncTokenEvent(null) { Holder = EngineFixture.Engine, SyncValue = 20 });
             executor.ReportValidated(new SyncTokenEvent(null) { Holder = EngineFixture.Engine }, isValid: true);
             replay.Drain();
@@ -616,7 +614,6 @@ public sealed class TokenInjectorTests
                     derivedAdded += 1;
                     TokenEvent derived = new SyncTokenEvent(null) { Holder = EngineFixture.Engine, SyncValue = 99 };
                     executor.AddSystemEvent(derived);
-                    _ = derived.Release();
                 })
                 : new SyncTokenEvent(null) { Holder = EngineFixture.Engine, SyncValue = (int)input.AddIndex + 1 },
             stallFrames: 10);
@@ -877,11 +874,11 @@ public sealed class TokenInjectorTests
         // random-draw replay without a prior save. The game-thread #417 hazard is tested separately
         // through --record-hash-samples.
         List<RandomTraceEvent> recordedRandom = [];
-        List<string> recordedTrace;
         string tempEvents = Path.Combine(Path.GetTempPath(), $"openaow-fresh-inject-{Guid.NewGuid():N}.jsonl");
         Action<RandomTraceEvent>? previousTrace = EngineFixture.Engine.Random.Trace;
         try
         {
+            List<string> recordedTrace;
             using (ReplayMap recorded = new())
             {
                 recorded.InstallField();
@@ -908,9 +905,9 @@ public sealed class TokenInjectorTests
             }
 
             List<RandomTraceEvent> replayedRandom = [];
-            List<string> replayedTrace;
             bool previousSuppress = EngineFixture.Engine.Hooks.SuppressAI;
             EngineFixture.Engine.Hooks.SuppressAI = true;
+            List<string> replayedTrace;
             try
             {
                 using ReplayMap replay = new();
@@ -1817,7 +1814,6 @@ public sealed class TokenInjectorTests
         replay.Map.DefendersSeed = 123_456_789;
         bool previousSuppress = EngineFixture.Engine.Hooks.SuppressAI;
         EngineFixture.Engine.Hooks.SuppressAI = true;
-        TokenInjectorSummary summary;
         try
         {
             using StringWriter events = new() { NewLine = "\n" };
@@ -1846,7 +1842,7 @@ public sealed class TokenInjectorTests
             }
 
             replay.Drain();
-            summary = new TokenInjectorSummary(
+            TokenInjectorSummary summary = new(
                 injector.InjectedCount,
                 HostActionsRun: injector.HostActionsRun,
                 IsExhausted: injector.IsExhausted,
@@ -1949,11 +1945,7 @@ public sealed class TokenInjectorTests
             IEngineAttachment.WalkAttachToEngine(level, engine: EngineFixture.Engine);
         }
 
-        internal void Add(PlayerId player, TokenEvent tokenEvent)
-        {
-            Map.TokenManager.GetTokenControl(player).AddEvent(tokenEvent);
-            _ = tokenEvent.Release();
-        }
+        internal void Add(PlayerId player, TokenEvent tokenEvent) => Map.TokenManager.GetTokenControl(player).AddEvent(tokenEvent);
 
         internal void Drain()
         {

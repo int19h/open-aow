@@ -438,7 +438,6 @@ public sealed class HeadlessSeatTests
             }
 
             recording.Dispose();
-            _ = token.Release();
             sprite.Dispose();
         }
     }
@@ -567,16 +566,9 @@ public sealed class HeadlessSeatTests
 
     private static bool AiPath(ArmyHexSprite sprite)
     {
-        MoveControlSettings settings = new(null) { Holder = EngineFixture.Engine };
-        try
-        {
-            settings.SetupArmy(sprite, selection: 0);
-            return settings.Mode.Contains(MoveModes.AI);
-        }
-        finally
-        {
-            _ = settings.Release();
-        }
+        using MoveControlSettings settings = new(null) { Holder = EngineFixture.Engine };
+        settings.SetupArmy(sprite, selection: 0);
+        return settings.Mode.Contains(MoveModes.AI);
     }
 
     private static TokenEvent LastToken(SeatMap seats, PlayerId? player)

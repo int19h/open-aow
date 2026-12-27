@@ -360,7 +360,6 @@ public sealed partial class ResultsWindow(UIContext ui) : UIModule(ui)
             // The pyre screen takes the callback and the log together.
             done?.Invoke(log!);
         });
-        end.Step("reference", step: () => _ = log?.Release());
         if (isClick)
         {
             end.Step("click", step: () => UI.General.PlayButtonSound(0));
@@ -472,7 +471,6 @@ public sealed partial class ResultsWindow(UIContext ui) : UIModule(ui)
         GameOverEventLog fGameOverEvent = dialog.GameOverEvent;
         dialog.GameOverEvent = null;
         fDone?.Invoke(fGameOverEvent);
-        _ = fGameOverEvent.Release();
     }
 
     private static void DrawImageLine(LibraryImage image, int startX, int startY, int endX, int endY, int spacing, in LockedSurface lockedSurface)

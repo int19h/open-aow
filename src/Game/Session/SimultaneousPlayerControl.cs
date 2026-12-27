@@ -1,7 +1,6 @@
 // Translated from AoWE.pas.
 using Aow.Engine.Nodes;
 using Aow.Game.Audio;
-using Aow.Game.Combat;
 using Aow.Game.Events;
 using Aow.Game.Magic.Abilities;
 using Aow.Game.Magic.Spells;
@@ -46,7 +45,7 @@ public sealed class SimultaneousPlayerControl(CustomNode? owner) : PlayerControl
                     if (strategicMap.GameType == GameType.Custom)
                     {
                         ShowBookEventLog log = new(null, holder: CreationHolder());
-                        RefCountedInitialization.HandOffAndRelease(log, handOff: () => strategicMap.TriggerExecuteEventLog(log, immediate: false, done: null));
+                        strategicMap.TriggerExecuteEventLog(log, immediate: false, done: null);
                     }
 
                     StrategicMap engineStrategicMap = GetEngine().StrategicMap;
@@ -56,13 +55,8 @@ public sealed class SimultaneousPlayerControl(CustomNode? owner) : PlayerControl
                         engineStrategicMap.Players.GetPlayers(player).MagicControl.ListResearchSpells(spells, spellTypes: SpellTypes.Combat | SpellTypes.Unit | SpellTypes.Global);
                         if (spells.GetCount() > 0)
                         {
-                            PlayerMagicEventLog research = RefCountedInitialization.Run(
-                                () => new PlayerMagicEventLog(null, holder: CreationHolder()),
-                                initialize: built =>
-                                {
-                                    built.Mode = PlayerMagicEventLog.EventMode.StartResearch;
-                                });
-                            RefCountedInitialization.HandOffAndRelease(research, handOff: () => GetEngine().StrategicMap.TriggerExecuteEventLog(research, immediate: false, done: null));
+                            PlayerMagicEventLog research = new(null, holder: CreationHolder()) { Mode = PlayerMagicEventLog.EventMode.StartResearch };
+                            GetEngine().StrategicMap.TriggerExecuteEventLog(research, immediate: false, done: null);
                         }
                     }
                 }
@@ -131,15 +125,13 @@ public sealed class SimultaneousPlayerControl(CustomNode? owner) : PlayerControl
         GetEngine().StrategicMap.ResetSeatedPlayerView();
         StrategicMap activateTokenControlStrategicMap = GetEngine().StrategicMap;
         activateTokenControlStrategicMap.TokenManager.TokenExecutor.ActivateTokenControl(PlayerIdExtensions.ToOriginal(activateTokenControlStrategicMap.CurrentPlayer));
-        NewTurnEventLog log = RefCountedInitialization.Run(
-            () => new NewTurnEventLog(null, holder: CreationHolder()),
-            initialize: built =>
-            {
-                built.TurnPlayer = GetEngine().StrategicMap.SeatedPlayer;
-                built.Mode = NewTurnEventLogMode.Dialog;
-                built.DialogStyle = NewTurnEventLogDialogStyles.Closeable;
-                built.Text = AbilityRules.TranslateResourceString(GetEngine(), S: s_letGameBeginText);
-            });
+        NewTurnEventLog log = new(null, holder: CreationHolder())
+        {
+            TurnPlayer = GetEngine().StrategicMap.SeatedPlayer,
+            Mode = NewTurnEventLogMode.Dialog,
+            DialogStyle = NewTurnEventLogDialogStyles.Closeable,
+            Text = AbilityRules.TranslateResourceString(GetEngine(), S: s_letGameBeginText),
+        };
         ShowStartWindow(log);
 
         NewDay();
@@ -244,15 +236,9 @@ public sealed class SimultaneousPlayerControl(CustomNode? owner) : PlayerControl
                             getPlayersStrategicMap.AIExecutor.DeactivatePlayer(PlayerId.FromOriginal((sbyte)playerNumber));
                         }
 
-                        // The initialize step below sets it.
-                        EventLogbook logbook = null!;
-                        EndTurnEventLog log = RefCountedInitialization.Run(
-                            () => new EndTurnEventLog(null, holder: CreationHolder()),
-                            initialize: built =>
-                            {
-                                logbook = GetEngine().StrategicMap.Players.GetPlayers(playerNumber).EventLogbook;
-                            });
-                        RefCountedInitialization.HandOffAndRelease(log, handOff: () => logbook.AddEvent(log));
+                        EndTurnEventLog log = new(null, holder: CreationHolder());
+                        EventLogbook logbook = GetEngine().StrategicMap.Players.GetPlayers(playerNumber).EventLogbook;
+                        logbook.AddEvent(log);
                     }
 
                     ITurnCycle.WalkEndTurnBelow(GetEngine().StrategicMap, player: PlayerId.FromInt32(playerNumber));
@@ -285,7 +271,7 @@ public sealed class SimultaneousPlayerControl(CustomNode? owner) : PlayerControl
         bool isShown = false;
         try
         {
-            RefCountedInitialization.HandOffAndRelease(log, handOff: () => strategicMap.TriggerExecuteEventLog(log, immediate: false, done: _ => StartGameCallback(executorLock)));
+            strategicMap.TriggerExecuteEventLog(log, immediate: false, done: _ => StartGameCallback(executorLock));
             isShown = true;
         }
         finally
@@ -333,15 +319,13 @@ public sealed class SimultaneousPlayerControl(CustomNode? owner) : PlayerControl
         }
 
         getPlayersStrategicMap.TokenManager.TokenExecutor.ActivateTokenControl(PlayerIdExtensions.ToOriginal(getPlayersStrategicMap.CurrentPlayer));
-        NewTurnEventLog log = RefCountedInitialization.Run(
-            () => new NewTurnEventLog(null, holder: CreationHolder()),
-            initialize: built =>
-            {
-                built.TurnPlayer = GetEngine().StrategicMap.SeatedPlayer;
-                built.Mode = NewTurnEventLogMode.Dialog;
-                built.DialogStyle = NewTurnEventLogDialogStyles.Closeable;
-                built.Text = AbilityRules.TranslateResourceString(GetEngine(), S: s_gameContinuesText);
-            });
+        NewTurnEventLog log = new(null, holder: CreationHolder())
+        {
+            TurnPlayer = GetEngine().StrategicMap.SeatedPlayer,
+            Mode = NewTurnEventLogMode.Dialog,
+            DialogStyle = NewTurnEventLogDialogStyles.Closeable,
+            Text = AbilityRules.TranslateResourceString(GetEngine(), S: s_gameContinuesText),
+        };
         ShowStartWindow(log);
     }
 

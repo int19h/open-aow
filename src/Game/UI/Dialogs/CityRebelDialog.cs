@@ -32,8 +32,6 @@ public sealed partial class CityRebelDialog(UIContext ui) : UIModule(ui)
         Event = null;
         // The Show method sets the callback and the log together.
         notify?.Invoke(eventValue!);
-
-        _ = (eventValue?.Release());
     }
 
     // AoWCityRebelDlg.pas:60
@@ -67,7 +65,6 @@ public sealed partial class CityRebelDialog(UIContext ui) : UIModule(ui)
     {
         EventWindows.CloseForNextLog(dialog.RebelWindow, holdsLog: () => dialog.EventOrNull is not null, finish: dialog.ClearEvent);
         dialog._close = done;
-        _ = eventValue.AddRef();
         dialog.Event = eventValue;
         dialog.CityNameLabel.Text = dialog.Event.CityName;
         dialog.RebelWindow.Visible = true;

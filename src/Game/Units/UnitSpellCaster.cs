@@ -1,6 +1,5 @@
 // Translated from AoWE.pas.
 using Aow.Engine.Nodes;
-using Aow.Game.Combat;
 using Aow.Game.Magic.Abilities;
 using Aow.Game.Magic.Spells;
 using Aow.Game.World.Map;
@@ -11,18 +10,7 @@ namespace Aow.Game.Units;
 public partial class UnitSpellCaster : SpellCaster
 {
     // Spells.PAS:859
-    public UnitSpellCaster(CustomNode? owner) : base(owner)
-    {
-        try
-        {
-            TargetUnits = new UnitUserList(null) { Holder = CreationHolder() };
-        }
-        catch
-        {
-            RefCountedInitialization.ReleaseOnFailure(this);
-            throw;
-        }
-    }
+    public UnitSpellCaster(CustomNode? owner) : base(owner) => TargetUnits = new UnitUserList(null) { Holder = CreationHolder() };
 
     public override SpellCasterView InputView => SpellCasterView.UnitTargets;
 
@@ -31,11 +19,15 @@ public partial class UnitSpellCaster : SpellCaster
     public bool AllowMultipleTargets { get; set; }
     public int ValidSelection { get; set; }
 
+    public bool IsDisposed { get; private set; }
+
     // Spells.PAS:864
+    // The input that takes the caster disposes it, or the window that it opens does. That gives back the
+    // holds of TargetUnits on its troops.
     public override void Dispose()
     {
-        // A constructor that fails disposes the object before it has set the member.
-        TargetUnits?.Dispose();
+        IsDisposed = true;
+        TargetUnits.Dispose();
         base.Dispose();
     }
 
@@ -58,7 +50,13 @@ public partial class UnitSpellCaster : SpellCaster
             return Verdict.Allow;
         }
 
-        int mana = GetRequiredMana();
+        // FindUnit can miss a hero that FindUnitInPlay already accepted. The old missing
+        // result was -1, and -1 compared as enough mana. Keep that allowance.
+        if (GetRequiredMana() is not { } mana)
+        {
+            return Verdict.Allow;
+        }
+
         if (hero.CastingReady() && hero.CastingSpellId == CasterSpellId)
         {
             // The token charges nothing for the first successful target and one current
@@ -83,7 +81,7 @@ public partial class UnitSpellCaster : SpellCaster
             Troop? source = GetEngine().StrategicMap.UnitControl.FindUnit(CasterSourceId);
             if (source is not null)
             {
-                UnitUserList targets = new(null)
+                using UnitUserList targets = new(null)
                 {
                     Holder = CreationHolder()
                 };
@@ -96,7 +94,6 @@ public partial class UnitSpellCaster : SpellCaster
                 }
 
                 result = GetEngine().GamePack.SpellControl.GetSpell<UnitSpell>(CasterSpellId).CastSpell(source, targets);
-                targets.Dispose();
             }
             else
             {

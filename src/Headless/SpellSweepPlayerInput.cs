@@ -12,7 +12,7 @@ using Aow.Rtl;
 
 namespace Aow.Headless;
 
-// Completes the choice the spell opens, using the spell's own valid bits, then releases the caster.
+// Completes the choice the spell opens, using the spell's own valid bits, then disposes the caster.
 internal sealed class SpellSweepPlayerInput : IPlayerInput
 {
     public string? LastRefusal { get; internal set; }
@@ -47,7 +47,7 @@ internal sealed class SpellSweepPlayerInput : IPlayerInput
         }
         finally
         {
-            _ = caster.Release();
+            caster.Dispose();
         }
     }
 
@@ -58,85 +58,78 @@ internal sealed class SpellSweepPlayerInput : IPlayerInput
     // Outside a token the same call returns 0 and logs the invalid use. This method does not draw it.
     public void ChooseCombatSpellTarget(CombatSpellCaster caster)
     {
-        try
+        LastRefusal = null;
+        GameEngine? engine = caster.GetEngine();
+        StrategicMap? map = engine?.StrategicMap;
+        UnitControl? units = map?.UnitControl;
+        if (engine is null || map is null || units is null || map.Combat is not Battle battle)
         {
-            LastRefusal = null;
-            GameEngine? engine = caster.GetEngine();
-            StrategicMap? map = engine?.StrategicMap;
-            UnitControl? units = map?.UnitControl;
-            if (engine is null || map is null || units is null || map.Combat is not Battle battle)
-            {
-                LastRefusal = "the combat cast has no battle";
-                return;
-            }
+            LastRefusal = "the combat cast has no battle";
+            return;
+        }
 
-            Troop? source = units.FindUnit(caster.CombatCasterSourceId);
-            Spell? spell = engine.GamePack.SpellControl[caster.CombatCasterSpellId];
-            if (source is null)
-            {
-                LastRefusal = "the combat cast has no source";
-                return;
-            }
+        Troop? source = units.FindUnit(caster.CombatCasterSourceId);
+        Spell? spell = engine.GamePack.SpellControl[caster.CombatCasterSpellId];
+        if (source is null)
+        {
+            LastRefusal = "the combat cast has no source";
+            return;
+        }
 
-            if (spell is null)
-            {
-                LastRefusal = "the combat cast has no spell";
-                return;
-            }
+        if (spell is null)
+        {
+            LastRefusal = "the combat cast has no spell";
+            return;
+        }
 
-            CombatUnit? sourceUnit = FindCombatUnit(battle, troop: source);
-            if (sourceUnit is not TacticalBattleUnit casterUnit || casterUnit.UnitHexSprite is not TacticalBattleUnitHexSprite casterSprite)
-            {
-                LastRefusal = "the caster has no combat hex";
-                return;
-            }
+        CombatUnit? sourceUnit = FindCombatUnit(battle, troop: source);
+        if (sourceUnit is not TacticalBattleUnit casterUnit || casterUnit.UnitHexSprite is not TacticalBattleUnitHexSprite casterSprite)
+        {
+            LastRefusal = "the caster has no combat hex";
+            return;
+        }
 
-            HexPosition targetHex = new(0, 0);
-            // SelectSpell fires these five at hex 0, 0 and does not wait for a target click.
-            // Ooze is a click on open ground. Every other combat spell clicks a living unit or a corpse.
-            if (!FieldCast(spell))
+        HexPosition targetHex = new(0, 0);
+        // SelectSpell fires these five at hex 0, 0 and does not wait for a target click.
+        // Ooze is a click on open ground. Every other combat spell clicks a living unit or a corpse.
+        if (!FieldCast(spell))
+        {
+            if (spell.SpellId == SpellId.Ooze)
             {
-                if (spell.SpellId == SpellId.Ooze)
+                if (FindOpenGround(map, originX: casterSprite.HexX, originY: casterSprite.HexY) is not { } openGround)
                 {
-                    if (FindOpenGround(map, originX: casterSprite.HexX, originY: casterSprite.HexY) is not { } openGround)
-                    {
-                        LastRefusal = "Ooze has no open hex";
-                        return;
-                    }
-
-                    targetHex = openGround;
+                    LastRefusal = "Ooze has no open hex";
+                    return;
                 }
-                else
-                {
-                    CombatObject? target = FindTarget(battle, source: sourceUnit, spell: spell);
-                    if (target is null)
-                    {
-                        LastRefusal = spell is AnimateDead or RecallSpirit
-                            ? "the fixture battle has no corpse"
-                            : "no combat object passed the spell target check";
-                        return;
-                    }
 
-                    if (FindTargetHex(map, target: target) is not { } hexOfTarget)
-                    {
-                        LastRefusal = "the combat target has no hex";
-                        return;
-                    }
-
-                    targetHex = hexOfTarget;
-                }
+                targetHex = openGround;
             }
-
-            casterSprite.SelectedAbility = AbilityIdExtensions.ToOriginal(AbilityId.SpellCasting);
-            casterSprite.SelectedSpell = spell.SpellId.Value;
-            if (!casterSprite.AbilityRangedTacticalBattle(targetHex.X.TruncateToUInt16(), targetHex.Y.TruncateToUInt16()))
+            else
             {
-                LastRefusal = "the ranged token was not queued";
+                CombatObject? target = FindTarget(battle, source: sourceUnit, spell: spell);
+                if (target is null)
+                {
+                    LastRefusal = spell is AnimateDead or RecallSpirit
+                        ? "the fixture battle has no corpse"
+                        : "no combat object passed the spell target check";
+                    return;
+                }
+
+                if (FindTargetHex(map, target: target) is not { } hexOfTarget)
+                {
+                    LastRefusal = "the combat target has no hex";
+                    return;
+                }
+
+                targetHex = hexOfTarget;
             }
         }
-        finally
+
+        casterSprite.SelectedAbility = AbilityIdExtensions.ToOriginal(AbilityId.SpellCasting);
+        casterSprite.SelectedSpell = spell.SpellId.Value;
+        if (!casterSprite.AbilityRangedTacticalBattle(targetHex.X.TruncateToUInt16(), targetHex.Y.TruncateToUInt16()))
         {
-            _ = caster.Release();
+            LastRefusal = "the ranged token was not queued";
         }
     }
 

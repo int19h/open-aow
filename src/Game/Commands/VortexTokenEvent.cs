@@ -40,7 +40,6 @@ public class VortexTokenEvent(CustomNode? owner) : GlobalTargetSpellTokenEvent(o
     public override void Dispose()
     {
         EndPicture(ref _animation);
-        ArmyId?.Dispose();
         base.Dispose();
     }
 
@@ -78,62 +77,56 @@ public class VortexTokenEvent(CustomNode? owner) : GlobalTargetSpellTokenEvent(o
         {
             if (ArmyId?.RetrieveArmy() is ({ } armyHexSprite, _))
             {
-                ArmyEventLog log = RefCountedInitialization.Run(
-                    () => new ArmyEventLog(null, holder: CreationHolder()),
-                    initialize: built =>
-                    {
-                        built.ArmyText = AbilityRules.TranslateResourceString(GetEngine(), S: s_vortexDamageText);
-                        built.Player = source.Player;
-                    });
-                RefCountedInitialization.HandOffAndRelease(log, handOff: releaseLog =>
+                ArmyEventLog log = new(null, holder: CreationHolder())
                 {
-                    string vortex = AbilityRules.TranslateResourceString(GetEngine(), S: GameText.VortexText);
-                    _ = log.ArmyMessages.Add(vortex);
-                    log.ArmyIcon = 2;
-                    log.ArmyView.Setup(armyHexSprite.Army, selection: 255);
-                    using (armyHexSprite.Army.BeginUpdate())
+                    ArmyText = AbilityRules.TranslateResourceString(GetEngine(), S: s_vortexDamageText),
+                    Player = source.Player,
+                };
+                string vortex = AbilityRules.TranslateResourceString(GetEngine(), S: GameText.VortexText);
+                _ = log.ArmyMessages.Add(vortex);
+                log.ArmyIcon = 2;
+                log.ArmyView.Setup(armyHexSprite.Army, selection: 255);
+                using (armyHexSprite.Army.BeginUpdate())
+                {
+                    bool isDamaged = false;
+                    for (int i = 0, last = armyHexSprite.Army.Units.Count - 1; i <= last; i++)
                     {
-                        bool isDamaged = false;
-                        for (int i = 0, last = armyHexSprite.Army.Units.Count - 1; i <= last; i++)
+                        Troop? troopObject = armyHexSprite.Army.Units.GetUnit(i);
+                        int damage;
+                        if (!troopObject.GetMoveTypes().Contains(MoveTypes.Flying))
                         {
-                            Troop? troopObject = armyHexSprite.Army.Units.GetUnit(i);
-                            int damage;
-                            if (!troopObject.GetMoveTypes().Contains(MoveTypes.Flying))
-                            {
-                                damage = troopObject.GetAbilityEnabled(AbilityId.Swimming) ? 7 : troopObject.GetAbilityEnabled(AbilityId.Sailing) ? 10 : 0;
+                            damage = troopObject.GetAbilityEnabled(AbilityId.Swimming) ? 7 : troopObject.GetAbilityEnabled(AbilityId.Sailing) ? 10 : 0;
 
-                                damage = troopObject.ExecuteDamageRole(8, damage, damageTypes: DamageTypes.Physical);
-                                if (damage > troopObject.GetHitPoints())
-                                {
-                                    damage = troopObject.GetHitPoints();
-                                }
-
-                                if (damage > 0)
-                                {
-                                    troopObject.SetHitPoints((sbyte)(troopObject.GetHitPoints() - damage));
-                                    isDamaged = true;
-                                }
-                            }
-                            else
+                            damage = troopObject.ExecuteDamageRole(8, damage, damageTypes: DamageTypes.Physical);
+                            if (damage > troopObject.GetHitPoints())
                             {
-                                damage = 0;
+                                damage = troopObject.GetHitPoints();
                             }
 
-                            log.DamageValues.Add(damage.TruncateToByte());
-                            log.DamageTypes.Add(7);
+                            if (damage > 0)
+                            {
+                                troopObject.SetHitPoints((sbyte)(troopObject.GetHitPoints() - damage));
+                                isDamaged = true;
+                            }
                         }
-
-                        if (isDamaged)
+                        else
                         {
-                            log.ValidateGameOver();
-                            EventLog.DistributeLocationEventLog(y: armyHexSprite.HexY, x: armyHexSprite.HexX, log: log, player: armyHexSprite.Army.Player, level: armyHexSprite.HexLevel, execute: true);
+                            damage = 0;
                         }
 
-                        releaseLog();
-                        armyHexSprite.Army.Validate();
-                        armyHexSprite.Army.ValidateTerrain(terrainType: armyHexSprite.Owner.TerrainNumber, overlayType: armyHexSprite.Owner.OverlayType.ToOriginal(), source.Player);
+                        log.DamageValues.Add(damage.TruncateToByte());
+                        log.DamageTypes.Add(7);
                     }
-                });
+
+                    if (isDamaged)
+                    {
+                        log.ValidateGameOver();
+                        EventLog.DistributeLocationEventLog(y: armyHexSprite.HexY, x: armyHexSprite.HexX, log: log, player: armyHexSprite.Army.Player, level: armyHexSprite.HexLevel, execute: true);
+                    }
+
+                    armyHexSprite.Army.Validate();
+                    armyHexSprite.Army.ValidateTerrain(terrainType: armyHexSprite.Owner.TerrainNumber, overlayType: armyHexSprite.Owner.OverlayType.ToOriginal(), source.Player);
+                }
             }
 
             EndPicture(ref _animation);

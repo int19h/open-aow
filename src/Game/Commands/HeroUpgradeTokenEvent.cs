@@ -2,7 +2,6 @@
 using Aow.Engine;
 using Aow.Engine.Nodes;
 using Aow.Formats.Tree;
-using Aow.Game.Combat;
 using Aow.Game.Magic.Abilities;
 using Aow.Game.Net;
 using Aow.Game.Session;
@@ -26,14 +25,6 @@ public class HeroUpgradeTokenEvent : TokenEvent
 
     public AbilityOwner Abilities { get; }
 
-    // Hero.PAS:7
-    public override void Dispose()
-    {
-        // Null when the constructor failed before it was created.
-        Abilities?.Dispose();
-        base.Dispose();
-    }
-
     // Hero.PAS:13
     public override void PersistFields(IPersister persister)
     {
@@ -50,18 +41,7 @@ public class HeroUpgradeTokenEvent : TokenEvent
     }
 
     // Hero.PAS:1
-    public HeroUpgradeTokenEvent(CustomNode? owner) : base(owner)
-    {
-        try
-        {
-            Abilities = new AbilityOwner(null) { Holder = CreationHolder() };
-        }
-        catch
-        {
-            RefCountedInitialization.ReleaseOnFailure(this);
-            throw;
-        }
-    }
+    public HeroUpgradeTokenEvent(CustomNode? owner) : base(owner) => Abilities = new AbilityOwner(null) { Holder = CreationHolder() };
 
     // Hero.PAS:30
     public override ExecuteResult Execute(TokenExecutor executor)

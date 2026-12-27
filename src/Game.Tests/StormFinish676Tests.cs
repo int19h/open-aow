@@ -1047,7 +1047,7 @@ public sealed class StormFinish676Tests(ITestOutputHelper output)
         CombatAbilityRangedTokenEvent tokenEvent = new(null) { Holder = form.UI.Engine.StrategicMap };
         Sound(tokenEvent) = sound;
         Assert.Contains(sound, collection: AudioHost.SampleList);
-        _ = tokenEvent.Release();
+        tokenEvent.Dispose();
         bool isPlaying = AudioHost.SampleList.Contains(sound);
         _ = report.AppendLine($"sound after the event: {isPlaying}");
         Assert.False(isPlaying);
@@ -1076,7 +1076,7 @@ public sealed class StormFinish676Tests(ITestOutputHelper output)
             tokenEvent.SetLocation(location);
             Assert.True(tokenEvent.Process(caster, executeCount: 0));
             Assert.True(map.DynamicFixedVisibleHexSprite.Count > countBefore);
-            _ = tokenEvent.Release();
+            tokenEvent.Dispose();
             _ = report.AppendLine($"{spellId}: pictures {countBefore} before, {map.DynamicFixedVisibleHexSprite.Count} after");
         }
 
@@ -1373,7 +1373,6 @@ public sealed class StormFinish676Tests(ITestOutputHelper output)
         log.DamageValues.Add(1);
         log.DamageTypes.Add(7);
         _ = log.Execute(immediate: false, trigger: ExecuteTrigger.User, done: _ => reported());
-        _ = log.Release();
     }
 
     private static void CloseWindows(MainForm form)

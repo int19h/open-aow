@@ -129,14 +129,10 @@ public class AutoProduceAIPlayerAction(CustomNode? owner) : AIPlayerAction(owner
 
                     if (FindEngine()?.Hooks.LoadProbe is { } productionProbe)
                     {
-                        List<string> candidates = [];
-                        for (int candidateIndex = 0; candidateIndex < _productions.Count; candidateIndex++)
-                        {
-                            AutoProduction candidate = _productions[candidateIndex];
-                            candidates.Add($"{candidate.ProductionIndex}:{candidate.Priority}:{candidate.Control.Settings.Unit?.UnitId ?? 0}");
-                        }
-
-                        productionProbe($"auto-produce day={GetEngine().StrategicMap.Day} seat={PlayerIdExtensions.ToOriginal(Control.Player.PlayerIndex)} threshold={priority} range={index + 1} candidates={string.Join(",", values: candidates)}");
+                        string candidates = string.Join(
+                            separator: ",",
+                            values: _productions.Select(candidate => $"{candidate.ProductionIndex}:{candidate.Priority}:{candidate.Control.Settings.Unit?.UnitId ?? 0}"));
+                        productionProbe($"auto-produce day={GetEngine().StrategicMap.Day} seat={PlayerIdExtensions.ToOriginal(Control.Player.PlayerIndex)} threshold={priority} range={index + 1} candidates={candidates}");
                     }
 
                     index = GetEngine().StrategicMap.Random(index + 1);

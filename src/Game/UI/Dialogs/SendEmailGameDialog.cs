@@ -40,8 +40,6 @@ public sealed partial class SendEmailGameDialog(UIContext ui) : UIModule(ui)
         SendEvent = null;
         // The dialog stores the callback and its event together.
         done?.Invoke(eventValue!);
-
-        _ = (eventValue?.Release());
     }
 
     // AoWSendEmailGameDlg.pas:77
@@ -49,7 +47,6 @@ public sealed partial class SendEmailGameDialog(UIContext ui) : UIModule(ui)
     {
         EventWindows.CloseForNextLog(Window, holdsLog: () => SendEventOrNull is not null, finish: FinishDialog);
         _done = done;
-        _ = eventValue.AddRef();
         SendEvent = eventValue;
         SendEmailGameEventLog sendEmailGameEventLog = SendEvent;
         StrategicMap strategicMap = UI.Engine.StrategicMap;

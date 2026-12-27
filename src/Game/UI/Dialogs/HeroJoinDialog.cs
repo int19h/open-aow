@@ -74,8 +74,6 @@ public sealed partial class HeroJoinDialog(UIContext ui) : UIModule(ui)
         JoinEvent = null;
         // The Show method sets the callback and the log together.
         done?.Invoke(eventValue!);
-
-        _ = (eventValue?.Release());
     }
 
     // AoWHeroJoinDlg.pas:94
@@ -256,7 +254,6 @@ public sealed partial class HeroJoinDialog(UIContext ui) : UIModule(ui)
     internal static void ShowHeroJoin(HeroJoinDialog dialog, HeroJoinEventLog eventValue, ExecuteDoneEvent? done)
     {
         ResetHeroJoin(dialog);
-        _ = eventValue.AddRef();
         dialog.JoinEvent = eventValue;
         dialog._done = done;
         string accept = dialog.UI.Engine.TranslateResourceString(GameText.AcceptText);
@@ -270,7 +267,6 @@ public sealed partial class HeroJoinDialog(UIContext ui) : UIModule(ui)
     internal static void ShowHeroNegotiation(HeroJoinDialog dialog, NegotiateRequestEventLog eventValue, ExecuteDoneEvent? done)
     {
         ResetHeroJoin(dialog);
-        _ = eventValue.AddRef();
         dialog.JoinEvent = eventValue;
         dialog._done = done;
         string accept = dialog.UI.Engine.TranslateResourceString(GameText.AcceptText);
@@ -293,7 +289,6 @@ public sealed partial class HeroJoinDialog(UIContext ui) : UIModule(ui)
     internal static void ShowPrisonerHero(HeroJoinDialog dialog, PrisonersJoinEventLog eventValue, ExecuteDoneEvent? done)
     {
         ResetHeroJoin(dialog);
-        _ = eventValue.AddRef();
         dialog.JoinEvent = eventValue;
         dialog._done = done;
         string accept = dialog.UI.Engine.TranslateResourceString(GameText.AcceptText);

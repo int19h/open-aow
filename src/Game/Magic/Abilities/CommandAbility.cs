@@ -62,18 +62,15 @@ public class CommandAbility : TouchAbility
         if (source is CombatUnit sourceUnit && target is CombatUnit targetUnit)
         {
             CommandCombatAction action = CreateCommandCombatAction(sourceUnit, target: targetUnit);
-            RefCountedInitialization.HandOffAndRelease(action, handOff: () =>
+            source.Combat.ExecuteCombatAction(action);
+            if (!action.Successful)
             {
-                source.Combat.ExecuteCombatAction(action);
-                if (!action.Successful)
+                StrikeCombatAction? strike = CombatObject.CreateStrikeCombatAction(target, target: source, defensive: true);
+                if (strike is not null)
                 {
-                    StrikeCombatAction? strike = CombatObject.CreateStrikeCombatAction(target, target: source, defensive: true);
-                    if (strike is not null)
-                    {
-                        RefCountedInitialization.HandOffAndRelease(strike, handOff: () => source.Combat.ExecuteCombatAction(strike));
-                    }
+                    source.Combat.ExecuteCombatAction(strike);
                 }
-            });
+            }
         }
 
         return true;
@@ -232,13 +229,11 @@ public class CommandAbility : TouchAbility
 
     public virtual CommandCombatAction CreateCommandCombatAction(CombatUnit source, CombatUnit target)
     {
-        CommandCombatAction result = new(null);
-        return RefCountedInitialization.Run(result, initialize: () =>
-        {
-            result.Holder = CreationHolder();
-            result.Initialize(successful: target.Troop is not Leader && CombatTouchRole(source, target), sourceId: source.Id, targetId: target.Id);
-            result.AbilityId = AbilityId;
-        });
+        CommandCombatAction result = new(null) { Holder = CreationHolder() };
+        result.Initialize(successful: target.Troop is not Leader && CombatTouchRole(source, target), sourceId: source.Id, targetId: target.Id);
+        result.AbilityId = AbilityId;
+
+        return result;
     }
 
     // AoWAb.PAS:5157

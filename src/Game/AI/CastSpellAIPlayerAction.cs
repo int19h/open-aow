@@ -7,6 +7,8 @@ using Aow.Game.Magic.Spells;
 
 using Aow.Game.Session;
 
+using Aow.Game.Units;
+
 namespace Aow.Game.AI;
 
 public class CastSpellAIPlayerAction : AIPlayerAction, IAIPlayerActionClass
@@ -118,7 +120,7 @@ public class CastSpellAIPlayerAction : AIPlayerAction, IAIPlayerActionClass
                     done = false;
                     int heroId = _pendingHeroes[0];
                     hero = GetEngine().StrategicMap.UnitControl.FindUnit<Hero>(heroId);
-                    if (hero is not null && hero.Owner is not null && (((byte)hero.UnitStatus) & 16) == 0)
+                    if (hero is not null && hero.Owner is not null && !hero.UnitStatus.Contains(UnitStatuses.Killed))
                     {
                         if (hero.CastingSpellId is not null)
                         {
@@ -161,7 +163,7 @@ public class CastSpellAIPlayerAction : AIPlayerAction, IAIPlayerActionClass
                 {
                     int heroId = _pendingHeroes[0];
                     hero = GetEngine().StrategicMap.UnitControl.FindUnit<Hero>(heroId);
-                    if (hero is not null && (((byte)hero.UnitStatus) & 16) == 0)
+                    if (hero is not null && !hero.UnitStatus.Contains(UnitStatuses.Killed))
                     {
                         PrefetchCastSpellActions(hero);
                     }
@@ -203,7 +205,7 @@ public class CastSpellAIPlayerAction : AIPlayerAction, IAIPlayerActionClass
                         int index = GetEngine().StrategicMap.Random(candidateCount);
                         AICastSpellAction chosenAction = _castSpellActions.GetCastSpellActions(index);
                         hero = GetEngine().StrategicMap.UnitControl.FindUnit<Hero>(chosenAction.SourceUnitId);
-                        if (hero is not null && (((byte)hero.UnitStatus) & 16) == 0)
+                        if (hero is not null && !hero.UnitStatus.Contains(UnitStatuses.Killed))
                         {
                             AICastSpellAction action = _castSpellActions.GetCastSpellActions(index);
                             if (GetEngine().GamePack.SpellControl[action.SpellId].AIExecuteCastSpellAction(hero))

@@ -438,18 +438,12 @@ public partial class Structure(CustomNode? owner) : FixedImageLibraryTerrainMapO
     {
         if (CanRaze(player).IsAllowed && !GetEngine().StrategicMap.Players.GetPlayers(player).GetBusy())
         {
-            // The initialization below sets it.
-            TokenControl? eventControl = null;
-            StructureTokenEvent tokenEvent = RefCountedInitialization.Run(
-                CreateTokenEvent,
-                initialize: built =>
-                {
-                    SetupTokenEvent(built);
-                    built.Action = StructureTokenEvent.RazeAction;
-                    built.Param = PlayerIdExtensions.ToOriginal(player);
-                    eventControl = GetEngine().StrategicMap.TokenManager.GetTokenControl(player);
-                });
-            RefCountedInitialization.HandOffAndRelease(tokenEvent, handOff: () => eventControl!.AddEvent(tokenEvent));
+            StructureTokenEvent tokenEvent = CreateTokenEvent();
+            SetupTokenEvent(tokenEvent);
+            tokenEvent.Action = StructureTokenEvent.RazeAction;
+            tokenEvent.Param = PlayerIdExtensions.ToOriginal(player);
+            TokenControl eventControl = GetEngine().StrategicMap.TokenManager.GetTokenControl(player);
+            eventControl.AddEvent(tokenEvent);
             return true;
         }
         else
@@ -470,9 +464,7 @@ public partial class Structure(CustomNode? owner) : FixedImageLibraryTerrainMapO
 
     // Structur.PAS:1130
     public virtual StructureTokenEvent CreateTokenEvent()
-        => RefCountedInitialization.Run(
-            () => new StructureTokenEvent(null),
-            initialize: built => built.Holder = CreationHolder());
+        => new(null) { Holder = CreationHolder() };
 
     // Structur.PAS:1135
     public virtual void SetupTokenEvent(StructureTokenEvent tokenEvent) => tokenEvent.Initialize(mapLevel: HexLevel, y: HexY, x: HexX, classId: EngineClass.ClassId);
@@ -610,24 +602,20 @@ public partial class Structure(CustomNode? owner) : FixedImageLibraryTerrainMapO
     // Structur.PAS:1414
     public virtual void BuildingDone()
     {
-        LocationTextEventLog log = RefCountedInitialization.Run(
-            () => new LocationTextEventLog(null, holder: CreationHolder()),
-            initialize: built =>
-            {
-                built.Player = BuildingPlayer;
-                if (GetRazed())
-                {
-                    string editName = EditName();
-                    built.Text = AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), S: s_structureRebuiltFormat), arguments: [editName]);
-                }
-                else
-                {
-                    string editName = EditName();
-                    built.Text = AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), S: s_structureBuiltFormat), arguments: [editName]);
-                }
-                built.SetLocation(level: HexLevel, y: HexY, x: HexX);
-            });
-        RefCountedInitialization.HandOffAndRelease(log, handOff: () => EventLog.DistributeLocationEventLog(y: HexY, level: HexLevel, x: HexX, log: log, player: BuildingPlayer, execute: false));
+        LocationTextEventLog log = new(null, holder: CreationHolder()) { Player = BuildingPlayer };
+        if (GetRazed())
+        {
+            string editName = EditName();
+            log.Text = AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), S: s_structureRebuiltFormat), arguments: [editName]);
+        }
+        else
+        {
+            string editName = EditName();
+            log.Text = AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), S: s_structureBuiltFormat), arguments: [editName]);
+        }
+
+        log.SetLocation(level: HexLevel, y: HexY, x: HexX);
+        EventLog.DistributeLocationEventLog(y: HexY, level: HexLevel, x: HexX, log: log, player: BuildingPlayer, execute: false);
         SetRazed(false);
         BuildingPlayer = null;
         ApplyStoredTerrainImage();
@@ -734,16 +722,11 @@ public partial class Structure(CustomNode? owner) : FixedImageLibraryTerrainMapO
         if (CanRaze(player).IsAllowed)
         {
             using HeldLock update = BeginUpdate();
-            LocationTextEventLog log = RefCountedInitialization.Run(
-                () => new LocationTextEventLog(null, holder: CreationHolder()),
-                initialize: built =>
-                {
-                    built.Player = player;
-                    string editName = EditName();
-                    built.Text = AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), S: s_structureRazedFormat), arguments: [editName]);
-                    built.SetLocation(level: HexLevel, y: HexY, x: HexX);
-                });
-            RefCountedInitialization.HandOffAndRelease(log, handOff: () => EventLog.DistributeLocationEventLog(y: HexY, level: HexLevel, log: log, player: player, x: HexX, execute: false));
+            LocationTextEventLog log = new(null, holder: CreationHolder()) { Player = player };
+            string editName = EditName();
+            log.Text = AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), S: s_structureRazedFormat), arguments: [editName]);
+            log.SetLocation(level: HexLevel, y: HexY, x: HexX);
+            EventLog.DistributeLocationEventLog(y: HexY, level: HexLevel, log: log, player: player, x: HexX, execute: false);
             ImageSequenceAnimation animation;
             // A structure that can be razed has a resource with sequences.
             if (Resource.ImageSequenceList!.GetImageSequence(20) is not null)
@@ -940,18 +923,12 @@ public partial class Structure(CustomNode? owner) : FixedImageLibraryTerrainMapO
     {
         if (CanRebuild(troop).IsAllowed && !GetEngine().StrategicMap.Players.GetPlayers(troop.Player).GetBusy())
         {
-            // The initialization below sets it.
-            TokenControl? eventControl = null;
-            StructureTokenEvent tokenEvent = RefCountedInitialization.Run(
-                CreateTokenEvent,
-                initialize: built =>
-                {
-                    SetupTokenEvent(built);
-                    built.Action = StructureTokenEvent.RebuildAction;
-                    built.Param = troop.UnitId;
-                    eventControl = GetEngine().StrategicMap.TokenManager.GetTokenControl(troop.Player);
-                });
-            RefCountedInitialization.HandOffAndRelease(tokenEvent, handOff: () => eventControl!.AddEvent(tokenEvent));
+            StructureTokenEvent tokenEvent = CreateTokenEvent();
+            SetupTokenEvent(tokenEvent);
+            tokenEvent.Action = StructureTokenEvent.RebuildAction;
+            tokenEvent.Param = troop.UnitId;
+            TokenControl eventControl = GetEngine().StrategicMap.TokenManager.GetTokenControl(troop.Player);
+            eventControl.AddEvent(tokenEvent);
             return true;
         }
         else
@@ -967,22 +944,17 @@ public partial class Structure(CustomNode? owner) : FixedImageLibraryTerrainMapO
         {
             if (GetEngine().StrategicMap.Players.GetPlayers(player).PlayerType == PlayerType.Human)
             {
-                RazeStructureEventLog log = RefCountedInitialization.Run(
-                    () => new RazeStructureEventLog(null, holder: CreationHolder()),
-                    initialize: built =>
-                    {
-                        built.Structure = this;
-                        built.Buttons = MessageEventLogButtons.YesNo;
-                        built.Title = AbilityRules.TranslateResourceString(GetEngine(), S: GameText.WarningText);
-                    });
-                RefCountedInitialization.HandOffAndRelease(log, handOff: () =>
+                RazeStructureEventLog log = new(null, holder: CreationHolder())
                 {
-                    string razeStructureWarning = AbilityRules.TranslateResourceString(GetEngine(), S: s_razeStructureWarningText);
-                    _ = log.Message.Add(razeStructureWarning);
-                    string translatedText = AbilityRules.TranslateResourceString(GetEngine(), S: s_doYouWishToContinueText);
-                    _ = log.Message.Add(translatedText);
-                    _ = log.Execute(true, trigger: ExecuteTrigger.User, done: null);
-                });
+                    Structure = this,
+                    Buttons = MessageEventLogButtons.YesNo,
+                    Title = AbilityRules.TranslateResourceString(GetEngine(), S: GameText.WarningText),
+                };
+                string razeStructureWarning = AbilityRules.TranslateResourceString(GetEngine(), S: s_razeStructureWarningText);
+                _ = log.Message.Add(razeStructureWarning);
+                string translatedText = AbilityRules.TranslateResourceString(GetEngine(), S: s_doYouWishToContinueText);
+                _ = log.Message.Add(translatedText);
+                _ = log.Execute(true, trigger: ExecuteTrigger.User, done: null);
                 return true;
             }
             else
@@ -1062,9 +1034,8 @@ public partial class Structure(CustomNode? owner) : FixedImageLibraryTerrainMapO
     {
         MapLevel level = mapField.Owner;
         List<ushort> table = Resource.TerrainList.CreateSurroundingHexNumberTable();
-        for (int i = 0, last = table.Count - 1; i <= last; i++)
+        foreach (ushort hexNumber in table)
         {
-            int hexNumber = table[i];
             (int x, int y) = HexGeometry.CenterHexNumberToHex(mapField.HexX, mapField.HexY, hexNumber: hexNumber);
             if (x >= 0 && y >= 0 && x < level.Width && y < level.Height)
             {

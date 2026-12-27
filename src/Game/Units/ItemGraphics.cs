@@ -39,7 +39,7 @@ public sealed class ItemGraphics(CustomNode? owner) : EngineResource(owner)
     }
 
     // Army.PAS:5138
-    public override int AddRef()
+    public int AddRef()
     {
         if (_refCount == 0)
         {
@@ -51,7 +51,7 @@ public sealed class ItemGraphics(CustomNode? owner) : EngineResource(owner)
     }
 
     // Army.PAS:5145
-    public override int Release()
+    public int Release()
     {
         _refCount -= 1;
         if (_refCount == 0)

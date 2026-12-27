@@ -177,14 +177,14 @@ public sealed class TacticalBattleCorpseHexSprite(CustomNode? owner) : SingleHex
                 engine.Random.Seed = engine.StrategicMap.Random(16_777_215);
                 // Animate Dead has an action for every corpse.
                 CombatAction animateAction = engine.GamePack.SpellControl[SpellId.AnimateDead].CreateCombatAction(caster, target: Unit, chargeMana: false)!;
-                RefCountedInitialization.HandOffAndRelease(animateAction, handOff: () => GetEngine().CombatMap.Combat.ExecuteCombatAction(animateAction));
+                GetEngine().CombatMap.Combat.ExecuteCombatAction(animateAction);
             }
             else if (spellId == SpellId.RecallSpirits)
             {
                 engine.Random.Seed = engine.StrategicMap.Random(16_777_215);
                 // Recall Spirits has an action for every corpse.
                 CombatAction raiseAction = engine.GamePack.SpellControl[SpellId.RecallSpirits].CreateCombatAction(caster, target: Unit, chargeMana: false)!;
-                RefCountedInitialization.HandOffAndRelease(raiseAction, handOff: () => GetEngine().CombatMap.Combat.ExecuteCombatAction(raiseAction));
+                GetEngine().CombatMap.Combat.ExecuteCombatAction(raiseAction);
             }
 
             if (Unit.GetEnabled())

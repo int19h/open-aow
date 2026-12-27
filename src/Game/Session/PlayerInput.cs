@@ -14,16 +14,13 @@ public sealed class PlayerInput : IPlayerInput
     // asks by mistake stops instead of waiting for an answer that never arrives.
     public static PlayerInput Unattended { get; } = new();
 
-    // The call hands the caster to this input, so a refused call releases it before it throws.
+    // The call hands the caster to this input, so a refused call disposes it before it throws.
     public void ChooseSpellTargets(SpellCaster caster)
     {
-        _ = caster.Release();
+        caster.Dispose();
         throw new InvalidOperationException("No player input is installed for a strategic spell choice.");
     }
 
     public void ChooseCombatSpellTarget(CombatSpellCaster caster)
-    {
-        _ = caster.Release();
-        throw new InvalidOperationException("No player input is installed for a combat spell choice.");
-    }
+        => throw new InvalidOperationException("No player input is installed for a combat spell choice.");
 }

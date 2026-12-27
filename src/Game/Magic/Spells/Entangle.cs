@@ -29,24 +29,19 @@ public class Entangle : CombatSpell
     // CombatSpells.pas:1368
     public override CombatAction CreateCombatAction(CombatObject source, CombatObject target, bool chargeMana)
     {
-        EntangleSpellCombatAction action = new(null);
-        return RefCountedInitialization.Run(action, initialize: () =>
+        EntangleSpellCombatAction action = new(null) { Holder = CreationHolder(), SourceId = source.Id, TargetId = target.Id, SpellId = SpellId };
+        if (chargeMana)
         {
-            action.Holder = CreationHolder();
-            action.SourceId = source.Id;
-            action.TargetId = target.Id;
-            action.SpellId = SpellId;
-            if (chargeMana)
-            {
-                action.ManaCost = GetCastingManaWithOriginalSlip();
-            }
+            action.ManaCost = GetCastingManaWithOriginalSlip();
+        }
 
-            if (!target.GetAbilityEnabled(AbilityId.Flying) && !target.GetAbilityEnabled(AbilityId.Entangled))
-            {
-                int resistance = target.GetResistance();
-                action.Succeeded = HitChance.HitRole(CombatInfo.Attack - resistance, engine: GetEngine());
-            }
-        });
+        if (!target.GetAbilityEnabled(AbilityId.Flying) && !target.GetAbilityEnabled(AbilityId.Entangled))
+        {
+            int resistance = target.GetResistance();
+            action.Succeeded = HitChance.HitRole(CombatInfo.Attack - resistance, engine: GetEngine());
+        }
+
+        return action;
     }
 
     // CombatSpells.pas:1383

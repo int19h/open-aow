@@ -38,7 +38,8 @@ public sealed partial class UnitSelectionDialog(UIContext ui) : UIModule(ui)
 
     public UnitSelector? EventOrNull => Event;
 
-    private UnitSelectionActivation? _eventLog;
+    // The activation of the open window. It carries the selector and ends it.
+    private UnitSelectionActivation? _activation;
 
     // AoWUnitSelDlg.pas:66
     public void DrawUnit(int index, int x, int y, ref LockedSurface lockedSurface)
@@ -79,10 +80,7 @@ public sealed partial class UnitSelectionDialog(UIContext ui) : UIModule(ui)
     // AoWUnitSelDlg.pas:177
     public void ResetSelection()
     {
-        _ = (EventOrNull?.Release());
-        Event = null;
-        _ = (_eventLog?.Release());
-        _eventLog = null;
+        ClearEvent();
 
         Unit1CheckBox.Checked = false;
         Unit2CheckBox.Checked = false;
@@ -95,17 +93,28 @@ public sealed partial class UnitSelectionDialog(UIContext ui) : UIModule(ui)
         SelectionInfoLabel.Text = "";
     }
 
-    // AoWUnitSelDlg.pas:186
+    // An open that throws leaves no window and no activation behind.
     public void Execute(UnitSelectionActivation request)
     {
+        try
+        {
+            Open(request);
+        }
+        catch
+        {
+            TeardownSequence.RunRelease(name: "ability activation", release: ClearEvent);
+            TeardownSequence.RunRelease(name: "half open window", release: () => Window.Visible = false);
+            throw;
+        }
+    }
+
+    // AoWUnitSelDlg.pas:186
+    private void Open(UnitSelectionActivation request)
+    {
         ResetSelection();
-        _ = request.AddRef();
-        _eventLog = request;
-        // The dialog takes its reference on the selector before it stores it. The original stored first.
-        // SetUnitSelector gives the request its selector before the dialog opens.
-        UnitSelector selector = request.UnitSelector!;
-        _ = selector.AddRef();
-        Event = selector;
+        _activation = request;
+        // The ability gives the request its selector before the dialog opens.
+        Event = request.UnitSelector;
         Troop? sourceUnit = UI.Engine.StrategicMap.UnitControl.FindUnitInPlay(Event.SourceUnitId);
         if (sourceUnit is not null)
         {
@@ -126,10 +135,9 @@ public sealed partial class UnitSelectionDialog(UIContext ui) : UIModule(ui)
     // AoWUnitSelDlg.pas:95
     public void ClearEvent()
     {
-        _ = (EventOrNull?.Release());
+        _activation?.Dispose();
+        _activation = null;
         Event = null;
-        _ = (_eventLog?.Release());
-        _eventLog = null;
     }
 
     // AoWUnitSelDlg.pas:101

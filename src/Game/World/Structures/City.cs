@@ -836,7 +836,7 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
     public override int VisibilityRange()
     {
         int result = 6;
-        return HexLevel != 0 || (PlayerIdExtensions.ToOriginal(Player) > 0 && (((byte)GetEngine().StrategicMap.Players.GetPlayers(Player).MagicControl.EnemyEnchantments) & 8) != 0)
+        return UndergroundOrEnemyWaterMastery()
             ? (result + 1) >>> 1
             : result;
     }
@@ -892,16 +892,11 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
     {
         if (!GetRazed() && !Building && oldPlayer == PlayerId.Independent && !GetEngine().StrategicMap.Status.Contains(HexSpriteMapStatuses.Editting) && Status.Contains(MapObjectStatuses.Activated) && !base.Resource.Claimed)
         {
-            CityProductionEventLog log = RefCountedInitialization.Run(
-                () => new CityProductionEventLog(null, holder: CreationHolder()),
-                initialize: built =>
-                {
-                    built.Player = newPlayer;
-                    string editName = EditName();
-                    built.Text = Format(AbilityRules.TranslateResourceString(GetEngine(), S: GameText.StructureCapturedFormat), args: [editName]);
-                    built.Location = new MapCoordinate(HexX, HexY, HexLevel);
-                });
-            RefCountedInitialization.HandOffAndRelease(log, handOff: () => EventLog.DistributeLocationEventLog(y: HexY, level: HexLevel, x: HexX, log: log, player: Player, execute: false));
+            CityProductionEventLog log = new(null, holder: CreationHolder()) { Player = newPlayer };
+            string editName = EditName();
+            log.Text = Format(AbilityRules.TranslateResourceString(GetEngine(), S: GameText.StructureCapturedFormat), args: [editName]);
+            log.Location = new MapCoordinate(HexX, HexY, HexLevel);
+            EventLog.DistributeLocationEventLog(y: HexY, level: HexLevel, x: HexX, log: log, player: Player, execute: false);
         }
     }
 
@@ -1464,8 +1459,8 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
         }
     }
 
-    // City.pas:1386
-    public int FortifyCost()
+    // City.pas:1386. A stone wall has no further price.
+    public int? FortifyCost()
     {
         switch (WallType)
         {
@@ -1476,7 +1471,7 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
                 int size2 = Size;
                 return StoneWallPrices[size2 - 1];
             default:
-                return -1;
+                return null;
         }
     }
 
@@ -1582,7 +1577,8 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
     }
 
     // City.pas:1514
-    public int MigrationTime(int race)
+    // A race the city cannot take has no migration time.
+    public int? MigrationTime(int race)
     {
         if (CanMigrate(race).IsAllowed)
         {
@@ -1614,7 +1610,7 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
         }
         else
         {
-            return -1;
+            return null;
         }
     }
 
@@ -1663,12 +1659,12 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
     // City.pas:1577
     public MigrationItem? CreateMigrationItem(int race)
     {
-        return CanMigrate(race).IsAllowed
+        return CanMigrate(race).IsAllowed && MigrationTime(race) is { } time
             ? new MigrationItem(null)
             {
                 Holder = CreationHolder(),
                 Race = race,
-                Time = MigrationTime(race),
+                Time = time,
                 Relation = GetEngine().StrategicMap.Races.GetRace(race).GetPlayerRelation(Player)
             }
             : null;
@@ -1710,15 +1706,13 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
                 if (chance >= GetEngine().StrategicMap.Random(100))
                 {
                     _ = MoveArmiesOutOfCity(MoveOutOfCitySelections.None);
-                    CityRebellionEventLog log = RefCountedInitialization.Run(
-                        () => new CityRebellionEventLog(null, holder: CreationHolder()),
-                        initialize: built =>
-                        {
-                            built.Player = Player;
-                            built.CityName = GetName();
-                            built.Location = new MapCoordinate(HexX, HexY, HexLevel);
-                        });
-                    RefCountedInitialization.HandOffAndRelease(log, handOff: () => EventLog.DistributeLocationEventLog(y: HexY, level: HexLevel, x: HexX, log: log, player: Player, execute: false));
+                    CityRebellionEventLog log = new(null, holder: CreationHolder())
+                    {
+                        Player = Player,
+                        CityName = GetName(),
+                        Location = new MapCoordinate(HexX, HexY, HexLevel),
+                    };
+                    EventLog.DistributeLocationEventLog(y: HexY, level: HexLevel, x: HexX, log: log, player: Player, execute: false);
                     SetPlayer(PlayerId.Independent);
                     UnitList units = new(null)
                     {
@@ -2216,16 +2210,11 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
                     }
 
                     armies.Dispose();
-                    LocationTextEventLog log = RefCountedInitialization.Run(
-                        () => new LocationTextEventLog(null, holder: CreationHolder()),
-                        initialize: built =>
-                        {
-                            built.Player = Player;
-                            string name = GetName();
-                            built.Text = Format(AbilityRules.TranslateResourceString(GetEngine(), S: s_overthrownFormat), args: [name]);
-                            built.SetLocation(level: HexLevel, y: HexY, x: HexX);
-                        });
-                    RefCountedInitialization.HandOffAndRelease(log, handOff: () => EventLog.DistributeLocationEventLog(y: HexY, level: HexLevel, x: HexX, log: log, player: Player, execute: false));
+                    LocationTextEventLog log = new(null, holder: CreationHolder()) { Player = Player };
+                    string name = GetName();
+                    log.Text = Format(AbilityRules.TranslateResourceString(GetEngine(), S: s_overthrownFormat), args: [name]);
+                    log.SetLocation(level: HexLevel, y: HexY, x: HexX);
+                    EventLog.DistributeLocationEventLog(y: HexY, level: HexLevel, x: HexX, log: log, player: Player, execute: false);
                     offer.Accept();
                 }
                 else

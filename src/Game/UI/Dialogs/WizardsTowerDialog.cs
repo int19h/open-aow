@@ -45,8 +45,6 @@ public sealed partial class WizardsTowerDialog(UIContext ui) : UIModule(ui)
         // The dialog stores the callback and its event together.
         notify?.Invoke(eventValue!);
 
-        _ = (eventValue?.Release());
-
         UI.Engine.StrategicMap.TutorialControl.ShowMessage(69, immediate: true, onceOnly: true);
     }
 
@@ -101,14 +99,11 @@ public sealed partial class WizardsTowerDialog(UIContext ui) : UIModule(ui)
     internal static void ShowTower(WizardsTowerDialog dialog, EnterWizardsTowerEventLog eventValue, ExecuteDoneEvent? done)
     {
         EventWindows.CloseForNextLog(dialog.Window, holdsLog: () => dialog.EventOrNull is not null, finish: dialog.ClearEvent);
-        _ = (dialog.EventOrNull?.Release());
         dialog._close = done;
-        _ = eventValue.AddRef();
         dialog.Event = eventValue;
         WizardsTower tower = dialog.Event.Tower;
-        if (tower.SpellId is not null)
+        if (tower.SpellId is not null && dialog.Event.Tower.BuyCost() is { } buyCost)
         {
-            int buyCost = dialog.Event.Tower.BuyCost();
             string format = AbilityRules.Format(dialog.UI.Engine.TranslateResourceString(GameText.ForGoldFormat), arguments: [buyCost.ToString(CultureInfo.InvariantCulture)]);
             // The shipped game ends this price with a comma. That is a slip. The port uses a full stop unless the original-bug switch is on (deviations.md section 117).
             dialog.PriceLabel.Text = GateSwitches.EmulateOriginalBugs ? $"{format}," : $"{format}.";

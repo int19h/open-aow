@@ -8,32 +8,17 @@ namespace Aow.Game.Units;
 public sealed class UnitSelectionActivation(CustomNode? owner) : AbilityActivation(owner)
 {
 
-    public UnitSelector? UnitSelector { get; private set; }
+    // The ability gives the activation its selector. An activation of the class registry has none.
+    public UnitSelector? UnitSelector { get; init; }
+
+    public bool IsDisposed { get; private set; }
 
     // Ability.PAS:696
+    // The window that shows the activation disposes it.
     public override void Dispose()
     {
-        UnitSelector? selector = UnitSelector;
-        if (selector is not null)
-        {
-            _ = selector.Release();
-            UnitSelector = null;
-        }
-
+        IsDisposed = true;
+        UnitSelector?.Dispose();
         base.Dispose();
-    }
-
-    // Ability.PAS:709
-    public void SetUnitSelector(UnitSelector unitSelector)
-    {
-        UnitSelector? old = UnitSelector;
-        if (old != unitSelector)
-        {
-            _ = (old?.Release());
-
-            old = unitSelector;
-            _ = old.AddRef();
-            UnitSelector = old;
-        }
     }
 }

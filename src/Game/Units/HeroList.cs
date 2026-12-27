@@ -12,7 +12,15 @@ public sealed class HeroList(CustomNode? owner) : ReferenceNode(owner), IChildLi
 
     protected sealed override bool AcceptsChild(EngineObject child) => child is Hero;
 
-    // A hero with no live holder ends with the list. Release no longer disposes it.
+    public override int AddChild(EngineObject? child)
+    {
+        CheckChild(child);
+        // CheckChild refuses a child that is not a hero, and the list takes no empty slot.
+        ((Hero)child!).ThrowIfDisposed();
+        return base.AddChild(child);
+    }
+
+    // A hero with no live holder ends with the list.
     // An army, a battle, a holder pin, or another hero list that still uses the hero keeps it.
     // This list is not a holder. An open operation pin defers the dispose until that pin ends.
     public override void Clear()
@@ -41,8 +49,7 @@ public sealed class HeroList(CustomNode? owner) : ReferenceNode(owner), IChildLi
 
             if (Count > 0 && ReferenceEquals(GetChild(Count - 1), child))
             {
-                // A disposed hero stays on this list. Release rejects a disposed troop.
-                _ = child is Hero { IsDisposed: true } ? DropChild(child) : RemoveChild(child);
+                _ = RemoveChild(child);
             }
         }
     }

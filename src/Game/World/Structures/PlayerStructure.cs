@@ -447,6 +447,11 @@ public partial class PlayerStructure(CustomNode? owner) : Structure(owner), IFie
             : (byte)63;
     }
 
+    // Underground, or an owner above zero under an enemy Water Mastery.
+    protected bool UndergroundOrEnemyWaterMastery() => HexLevel != 0
+        || (PlayerIdExtensions.ToOriginal(Player) > 0
+            && GetEngine().StrategicMap.Players.GetPlayers(Player).MagicControl.EnemyEnchantments.Contains(PlayerEnchantmentTypes.WaterMastery));
+
     // Structur.PAS:2208
     public virtual int VisibilityRange()
     {
@@ -454,7 +459,7 @@ public partial class PlayerStructure(CustomNode? owner) : Structure(owner), IFie
         if (!Building)
         {
             result = 6;
-            if (HexLevel != 0 || (PlayerIdExtensions.ToOriginal(Player) > 0 && (((byte)GetEngine().StrategicMap.Players.GetPlayers(Player).MagicControl.EnemyEnchantments) & 8) != 0))
+            if (UndergroundOrEnemyWaterMastery())
             {
                 return (result + 1) >>> 1;
             }
@@ -568,16 +573,11 @@ public partial class PlayerStructure(CustomNode? owner) : Structure(owner), IFie
     {
         if (!GetRazed() && !Building && oldPlayer == PlayerId.Independent && !GetEngine().StrategicMap.Status.Contains(HexSpriteMapStatuses.Editting) && Status.Contains(MapObjectStatuses.Activated) && !Resource.Claimed)
         {
-            LocationTextEventLog log = RefCountedInitialization.Run(
-                () => new LocationTextEventLog(null, holder: CreationHolder()),
-                initialize: built => built.Player = newPlayer);
-            RefCountedInitialization.HandOffAndRelease(log, handOff: () =>
-            {
-                string editName = EditName();
-                log.Text = AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), S: GameText.StructureCapturedFormat), arguments: [editName]);
-                log.Location = new MapCoordinate(HexX, HexY, HexLevel);
-                EventLog.DistributeLocationEventLog(y: HexY, level: HexLevel, x: HexX, log: log, player: Player, execute: false);
-            });
+            LocationTextEventLog log = new(null, holder: CreationHolder()) { Player = newPlayer };
+            string editName = EditName();
+            log.Text = AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), S: GameText.StructureCapturedFormat), arguments: [editName]);
+            log.Location = new MapCoordinate(HexX, HexY, HexLevel);
+            EventLog.DistributeLocationEventLog(y: HexY, level: HexLevel, x: HexX, log: log, player: Player, execute: false);
         }
     }
 

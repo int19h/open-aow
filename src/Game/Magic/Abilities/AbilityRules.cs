@@ -549,16 +549,14 @@ public static class AbilityRules
     internal static bool EndPlayerTurn(PlayerId? player, GameEngine engine)
     {
         StrategicMap strategicMap = engine.StrategicMap;
-        EndTurnTokenEvent tokenEvent = RefCountedInitialization.Run(
-            () => new EndTurnTokenEvent(null),
-            initialize: built =>
-            {
-                built.Holder = engine;
-                built.Player = player;
-                built.Day = strategicMap.Day;
-                built.Mode = EndTurnTokenEventMode.EndTurn;
-            });
-        RefCountedInitialization.HandOffAndRelease(tokenEvent, handOff: () => strategicMap.TokenManager.TokenControls[player].AddEvent(tokenEvent));
+        EndTurnTokenEvent tokenEvent = new(null)
+        {
+            Holder = engine,
+            Player = player,
+            Day = strategicMap.Day,
+            Mode = EndTurnTokenEventMode.EndTurn,
+        };
+        strategicMap.TokenManager.TokenControls[player].AddEvent(tokenEvent);
         return true;
     }
 

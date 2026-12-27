@@ -133,12 +133,12 @@ public partial class PlayerCollection : ControlStyleNode, IChildList<Player>, IC
             {
                 for (int i = 1, last = Count - 1; i <= last; i++)
                 {
-                    if (GetPlayers(player).GetFirstDaySeen(PlayerId.FromOriginal((sbyte)i)) == Player.NeverSeen && GetPlayers(otherPlayer).GetFirstDaySeen(PlayerId.FromOriginal((sbyte)i)) != Player.NeverSeen)
+                    if (GetPlayers(player).GetFirstDaySeen(PlayerId.FromOriginal((sbyte)i)) is null && GetPlayers(otherPlayer).GetFirstDaySeen(PlayerId.FromOriginal((sbyte)i)) is not null)
                     {
                         GetPlayers(player).PlayerSeen(PlayerId.FromOriginal((sbyte)i));
                     }
 
-                    if (GetPlayers(otherPlayer).GetFirstDaySeen(PlayerId.FromOriginal((sbyte)i)) == Player.NeverSeen && GetPlayers(player).GetFirstDaySeen(PlayerId.FromOriginal((sbyte)i)) != Player.NeverSeen)
+                    if (GetPlayers(otherPlayer).GetFirstDaySeen(PlayerId.FromOriginal((sbyte)i)) is null && GetPlayers(player).GetFirstDaySeen(PlayerId.FromOriginal((sbyte)i)) is not null)
                     {
                         GetPlayers(otherPlayer).PlayerSeen(PlayerId.FromOriginal((sbyte)i));
                     }

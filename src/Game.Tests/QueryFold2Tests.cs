@@ -184,7 +184,6 @@ public sealed class QueryFold2Tests
         dialog.FaceFramePreDraw(default);
         Assert.Equal(0, first.FaceReads);
         Assert.Equal(1, second.FaceReads);
-        _ = log.Release();
     }
 
     [Fact]
@@ -215,7 +214,6 @@ public sealed class QueryFold2Tests
         dialog.FaceFramePreDraw(default);
         Assert.Equal(1, troop.FaceReads);
         Assert.Equal(3, hero.FaceReads);
-        _ = log.Release();
     }
 
     private static string GameLine(EmailGame game)

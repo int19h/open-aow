@@ -44,7 +44,6 @@ public sealed partial class DisjunctionDialog(UIContext ui) : UIModule(ui)
     public void ClearCaster()
     {
         UI.General.Manager.OverlayPriority = 0;
-        _ = (CasterOrNull?.Release());
         Caster = null;
     }
 
@@ -107,14 +106,15 @@ public sealed partial class DisjunctionDialog(UIContext ui) : UIModule(ui)
         DisjunctionManaLabel.TextColor = Caster.GetEnoughMana() ? Color.Silver : Color.Red;
 
         Spell? spell = UI.Engine.GamePack.SpellControl[SpellId.Disjunction];
-        int mana = Caster.GetMana();
-        Spell? fSpellControlSpell = UI.Engine.GamePack.SpellControl[SpellId.Disjunction];
-        int fCasterMana = Caster.GetMana();
+        int? mana = Caster.GetMana();
         int spellMana = spell.GetCastingManaWithOriginalSlip();
-        // A missing enchantment has mana -1. The line shows the spell cost alone (deviations.md section 160).
+        // A missing enchantment has no mana. The line shows the spell cost alone (deviations.md section 160).
+        // The original-bug switch still draws the old "-1" total, which is the spell cost minus one.
+        int total = mana is { } present ? spellMana + present : spellMana - 1;
+        string manaText = mana is { } shown ? shown.ToString(CultureInfo.InvariantCulture) : "-1";
         DisjunctionManaLabel.Text = Caster.SelectedEnchantment() is null && !GateSwitches.EmulateOriginalBugs
             ? spellMana.ToString(CultureInfo.InvariantCulture)
-            : $"{spellMana.ToString(CultureInfo.InvariantCulture)} + {mana.ToString(CultureInfo.InvariantCulture)} = {(fSpellControlSpell.GetCastingManaWithOriginalSlip() + fCasterMana).ToString(CultureInfo.InvariantCulture)}";
+            : $"{spellMana.ToString(CultureInfo.InvariantCulture)} + {manaText} = {total.ToString(CultureInfo.InvariantCulture)}";
         DisjunctionChanceLabel.Text = $"{Caster.DispelChance.ToString(CultureInfo.InvariantCulture)}%";
         int dispelChanceMax = Caster.DispelChanceMax;
         ChanceSlider.Max = dispelChanceMax;
@@ -159,9 +159,6 @@ public sealed partial class DisjunctionDialog(UIContext ui) : UIModule(ui)
     // AoWDisjunctionDlg.pas:262
     public void Execute(DisjunctionSpellCaster caster)
     {
-        _ = (CasterOrNull?.Release());
-
-        _ = caster.AddRef();
         Caster = caster;
         UpdateEnchantments();
         SelectEnchantment(0);

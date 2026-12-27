@@ -60,6 +60,10 @@ public sealed class WorldMapCampaign(CustomNode? owner) : Campaign(owner)
 
     private static readonly string s_wonText = "Won";
 
-    // The windows ask for the scenarios that the campaign names. As in the original an index out of range fails at the reader.
-    internal static WorldMapCampaignScenario GetCampaignScenario(WorldMapCampaign campaign, int index) => campaign.Scenarios.GetScenario<WorldMapCampaignScenario>(index)!;
+    // The windows ask for the scenarios that the campaign names. A missing index is a broken campaign.
+    // It is not turned into a search for scenario -1.
+    internal static WorldMapCampaignScenario GetCampaignScenario(WorldMapCampaign campaign, int? index)
+        => index is >= 0 and int id && campaign.Scenarios.GetScenario<WorldMapCampaignScenario>(id) is { } scenario
+            ? scenario
+            : throw new InvalidOperationException("The campaign has no scenario at this index.");
 }

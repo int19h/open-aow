@@ -1,5 +1,4 @@
 using System.Globalization;
-using Aow.Game.Combat;
 using Aow.Game.Draw;
 using Aow.Game.Events;
 using Aow.Game.Magic.Abilities;
@@ -51,15 +50,13 @@ public sealed record Loot : ProductionOrder
             control.Settings.Mana = 0;
         }
         ChangeRelation(control, city, change: -30);
-        LocationTextEventLog log = RefCountedInitialization.Run(
-            () => new LocationTextEventLog(null, holder: control),
-            initialize: built =>
-            {
-                built.Player = control.GetPlayer();
-                built.Text = Format(AbilityRules.TranslateResourceString(control.GetEngine(), S: s_cityLootingFormat), args: [city.GetName()]);
-                built.SetLocation(level: city.HexLevel, y: city.HexY, x: city.HexX);
-            });
-        RefCountedInitialization.HandOffAndRelease(log, handOff: () => EventLog.DistributeLocationEventLog(y: city.HexY, level: city.HexLevel, x: city.HexX, log: log, player: control.GetPlayer(), execute: false));
+        LocationTextEventLog log = new(null, holder: control)
+        {
+            Player = control.GetPlayer(),
+            Text = Format(AbilityRules.TranslateResourceString(control.GetEngine(), S: s_cityLootingFormat), args: [city.GetName()]),
+        };
+        log.SetLocation(level: city.HexLevel, y: city.HexY, x: city.HexX);
+        EventLog.DistributeLocationEventLog(y: city.HexY, level: city.HexLevel, x: city.HexX, log: log, player: control.GetPlayer(), execute: false);
         city.Overlay.SetMode(CityOverlayHexSprite.OverlayMode.Looting);
         control.Status = ProductionControlStatus.Producing;
     }

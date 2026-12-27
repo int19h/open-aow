@@ -509,14 +509,13 @@ public sealed class MapFieldWalkTests
         // loop index i and the walk skips that index before reaching the bottom sprite.
         MapField field = CreateField();
         List<string> log = [];
-        BaseReceiverSprite? middle = null;
         BaseReceiverSprite? top = null;
 
         BaseReceiverSprite bottom = new("bottom", priority: 2_130_706_432)
         {
             OnVisit = _ => log.Add("bottom"),
         };
-        middle = new BaseReceiverSprite("middle", priority: 2_130_706_436)
+        BaseReceiverSprite? middle = new("middle", priority: 2_130_706_436)
         {
             OnVisit = _ => log.Add("middle"),
         };

@@ -131,16 +131,14 @@ public sealed partial class HeroInventory : ObservableNode, IChildList<Item>, II
     // Hero.PAS:331
     public bool GetAbilityEnabled(AbilityId abilityId)
     {
-        bool result = false;
-        result = Items.Any(item => item is not null && item.ItemType == ItemType.Use && item.GetOwnAbilityEnabled(abilityId));
+        bool result = Items.Any(item => item is not null && item.ItemType == ItemType.Use && item.GetOwnAbilityEnabled(abilityId));
         return result;
     }
 
     // Hero.PAS:344
     public bool HasAbility(AbilityId abilityId)
     {
-        bool result = false;
-        result = Items.Any(item => item is not null && item.ItemType == ItemType.Use && item.HasOwnAbility(abilityId));
+        bool result = Items.Any(item => item is not null && item.ItemType == ItemType.Use && item.HasOwnAbility(abilityId));
         return result;
     }
 

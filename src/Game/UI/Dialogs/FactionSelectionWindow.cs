@@ -244,8 +244,19 @@ public sealed partial class FactionSelectionWindow(UIContext ui) : UIModule(ui)
             return false;
         }
 
-        int id = WorldMapCampaign.GetCampaignScenario(campaign, index: 0).GetPath(0);
-        WorldMapCampaignScenario campaignScenario = WorldMapCampaign.GetCampaignScenario(index: campaign.Scenarios.IndexOfId(id), campaign: dialog.UI.WorldMap.Campaign);
+        int? path = WorldMapCampaign.GetCampaignScenario(campaign, index: 0).GetPath(0);
+        if (path is not { } pathId)
+        {
+            throw new InvalidOperationException("The first campaign scenario has no first path.");
+        }
+
+        int found = campaign.Scenarios.IndexOfId(pathId);
+        if (found < 0)
+        {
+            throw new InvalidOperationException("The first path is not a scenario of the campaign.");
+        }
+
+        WorldMapCampaignScenario campaignScenario = WorldMapCampaign.GetCampaignScenario(index: found, campaign: dialog.UI.WorldMap.Campaign);
         string previewName = FileBoundary.ReadName($"{dialog.UI.Engine.StartupDirectory}Scenario\\Campaign\\{campaignScenario.FileName}");
         (StrategicMap? hexSpriteMap, FileLogRecord? openedRecord) = dialog.UI.Engine.CreatePreviewHsm<StrategicMap>(previewName, profile: GameProfile.WorldMap);
         if (hexSpriteMap is null)

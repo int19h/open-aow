@@ -105,14 +105,12 @@ public sealed class SmallImageDrawTests
             ArmyInfoEventLog log = NewArmyInfo(form, army);
             ArmyInfoDialog.ShowArmyInfo(form.UI.ArmyInfoDialog, eventValue: log, done: static _ => { });
             Draw(form, window: form.UI.ArmyInfoDialog.Window);
-            _ = log.Release();
         },
         static (form, army, unitIds) =>
         {
             ArmyInfoEventLog log = NewArmyInfo(form, army);
             HeroInfoDialog.ShowHeroInfo(form.UI.HeroInfoDialog, eventValue: log, done: static _ => { });
             Draw(form, window: form.UI.HeroInfoDialog.Window);
-            _ = log.Release();
         },
         static (form, army, unitIds) =>
         {
@@ -123,7 +121,6 @@ public sealed class SmallImageDrawTests
             log.UnitIds.AddRange(unitIds);
             ArenaDialog.ShowArena(form.UI.ArenaDialog, eventValue: log, done: static _ => { });
             Draw(form, window: form.UI.ArenaDialog.Window);
-            _ = log.Release();
         },
         static (form, army, unitIds) =>
         {
@@ -131,7 +128,6 @@ public sealed class SmallImageDrawTests
             log.UnitIds.AddRange(unitIds);
             HeroJoinDialog.ShowHeroJoin(form.UI.HeroJoinDialog, eventValue: log, done: static _ => { });
             Draw(form, window: form.UI.HeroJoinDialog.Window);
-            _ = log.Release();
         },
         static (form, army, unitIds) =>
         {
@@ -139,14 +135,12 @@ public sealed class SmallImageDrawTests
             log.UnitIds.AddRange(unitIds);
             PartyJoinDialog.ShowPartyJoin(form.UI.PartyJoinDialog, eventValue: log, done: static _ => { });
             Draw(form, window: form.UI.PartyJoinDialog.Window);
-            _ = log.Release();
         },
         static (form, army, unitIds) =>
         {
             HealingUnitSelector selector = new(form.UI.Engine);
             selector.Setup(army.Units.GetUnit(0), units: army.Units);
-            UnitSelectionActivation request = new(null) { Holder = form.UI.Engine, UnitId = unitIds[0] };
-            request.SetUnitSelector(selector);
+            UnitSelectionActivation request = new(null) { Holder = form.UI.Engine, UnitId = unitIds[0], UnitSelector = selector };
             form.UI.UnitSelectionDialog.Execute(request);
             Draw(form, window: form.UI.UnitSelectionDialog.Window);
         },
@@ -160,7 +154,6 @@ public sealed class SmallImageDrawTests
 
             MapEvents.ShowUnitSpellCaster(form.UI.CastUnitSpellDialog, caster: caster);
             Draw(form, window: form.UI.CastUnitSpellDialog.Window);
-            _ = caster.Release();
         },
         static (form, army, unitIds) =>
         {

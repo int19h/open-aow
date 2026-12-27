@@ -28,8 +28,6 @@ public sealed partial class MessageReceiveDialog(UIContext ui) : UIModule(ui)
         _event = null;
         // The dialog stores the callback and its event together.
         done?.Invoke(log!);
-
-        _ = (log?.Release());
     }
 
     // AoWMsgReceiveDlg.pas:40
@@ -45,7 +43,6 @@ public sealed partial class MessageReceiveDialog(UIContext ui) : UIModule(ui)
     internal static void ShowReceivedMessage(MessageReceiveDialog dialog, GameOverEventLog eventValue, ExecuteDoneEvent? done)
     {
         EventWindows.CloseForNextLog(dialog.Window, holdsLog: () => dialog._event is not null, finish: dialog.FinishDialog);
-        _ = eventValue.AddRef();
         dialog._event = eventValue;
         dialog._done = done;
         string text = eventValue.GetText();

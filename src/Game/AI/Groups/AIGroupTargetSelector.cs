@@ -1059,10 +1059,9 @@ public class AIGroupTargetSelector : AIGroupTask
     // AIGroup.pas:3406
     public bool ValidMultiTarget(UnitUserList units, AIGroupControlTarget target, UnitUserList required, UnitUserList optional)
     {
-        bool result;
         if (!TargetOverlapFound(_nextTarget!, ignoreGroup: null) && (_target!.Location.MapLevel != target.Location.MapLevel || HexGeometry.DeltaHexToRadius(_target.Location.X, _target.Location.Y, target.Location.X, target.Location.Y) > 1))
         {
-            result = ValidateTargetRequirements(_spareUnits.Units, target: _nextTarget!, required, optional, MinimumStrength);
+            bool result = ValidateTargetRequirements(_spareUnits.Units, target: _nextTarget!, required, optional, MinimumStrength);
             bool isValid = result;
             if (isValid)
             {

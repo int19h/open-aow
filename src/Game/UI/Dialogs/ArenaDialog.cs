@@ -72,10 +72,9 @@ public sealed partial class ArenaDialog(UIContext ui) : UIModule(ui)
             }
 
             lockedSurface.ClipRectangle = saveRectangle;
-            if (((Event.Trainable >>> index) & 1) != 0)
+            if (((Event.Trainable >>> index) & 1) != 0 && Event.Arena.UnitTrainCost(unit) is { } unitTrainCost)
             {
                 UI.Fonts.Age8.Color = Color.Black;
-                int unitTrainCost = Event.Arena.UnitTrainCost(unit);
                 UI.Fonts.Age8.SetTextCentered(x + 25, y + 62, text: unitTrainCost.ToString(CultureInfo.InvariantCulture), lockedSurface);
             }
         }
@@ -91,8 +90,6 @@ public sealed partial class ArenaDialog(UIContext ui) : UIModule(ui)
         Event = null;
         // The Show method sets the callback and the log together.
         notify?.Invoke(eventValue!);
-
-        _ = (eventValue?.Release());
     }
 
     // AoWArenaDlg.pas:152
@@ -220,7 +217,6 @@ public sealed partial class ArenaDialog(UIContext ui) : UIModule(ui)
         Assert(dialog.EventOrNull is null, message: "", file: "AoWArenaDlg.pas", line: 94);
         ResetArena(dialog);
         dialog._close = done;
-        _ = eventValue.AddRef();
         dialog.Event = eventValue;
         dialog.UI.General.Manager.OverlayPriority = 49;
         dialog.Window.HasSubject = () => dialog.EventOrNull is null || dialog.Event.HasUnitInPlay();

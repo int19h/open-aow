@@ -45,7 +45,7 @@ public sealed partial class CastUnitSpellDialog(UIContext ui) : UIModule(ui)
     // AoWCastUnitSpellDlg.pas:79
     public void ClearCaster()
     {
-        _ = (CasterOrNull?.Release());
+        CasterOrNull?.Dispose();
         Caster = null;
     }
 
@@ -194,7 +194,9 @@ public sealed partial class CastUnitSpellDialog(UIContext ui) : UIModule(ui)
         }
         SelectionInfoLabel.TextColor = Caster.CanCast().IsAllowed ? Color.Black : new Color(149, 0, 0);
         // AoW.exe loads the two-byte separator
-        SelectionInfoLabel.Text = $"{UI.Engine.TranslateResourceString(s_requiredManaText)}: {Caster.GetRequiredMana().ToString(CultureInfo.InvariantCulture)}";
+        int? requiredMana = Caster.GetRequiredMana();
+        string requiredText = requiredMana is { } mana ? mana.ToString(CultureInfo.InvariantCulture) : "-1";
+        SelectionInfoLabel.Text = $"{UI.Engine.TranslateResourceString(s_requiredManaText)}: {requiredText}";
     }
 
     // AoWCastUnitSpellDlg.pas:183

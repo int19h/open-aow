@@ -476,7 +476,7 @@ internal sealed class DirectedInputs(StrategicMap map, bool items, SpellId? spel
         bool canCast = false;
         bool cast = false;
         bool busy = player.GetBusy();
-        int dispelMana = -1;
+        int? dispelMana = null;
         if (canActivate)
         {
             DisjunctionSpellCaster caster = new(null)
@@ -487,15 +487,16 @@ internal sealed class DirectedInputs(StrategicMap map, bool items, SpellId? spel
             };
             caster.SetEnchantmentId(target.EnchantmentId);
             caster.SetDispelChance(75);
-            dispelMana = caster.GetMana();
+            if (caster.GetMana() is { } mana)
+            {
+                dispelMana = mana;
+            }
             verdict = caster.CanCast();
             canCast = verdict.IsAllowed;
             if (canCast)
             {
                 cast = caster.Cast();
             }
-
-            _ = caster.Release();
         }
 
         if (cast)
@@ -505,7 +506,8 @@ internal sealed class DirectedInputs(StrategicMap map, bool items, SpellId? spel
             _watchMana = true;
             _watchPlayer = _dispeller;
             _manaBefore = manaBefore;
-            _manaDrop = dispelMana + (channelReady ? 0 : spellObject.BaseManaCost);
+            int extra = channelReady ? 0 : spellObject.BaseManaCost;
+            _manaDrop = dispelMana is { } paid ? paid + extra : extra - 1;
             ArmDispelManaSample();
             _watchEnchantment = target.EnchantmentId;
             _castDay = map.Day;

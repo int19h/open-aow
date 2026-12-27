@@ -130,7 +130,6 @@ public sealed partial class PersistEquivalenceTests
                 Hero hero = new(null) { Holder = EngineFixture.Engine, HeroName = "Fighter", Player = PlayerId.Player1 };
                 CombatUnit unit = new(null) { Holder = EngineFixture.Engine, Id = 3, Position = 1 };
                 unit.SetUnit(hero);
-                _ = hero.Release();
                 unit.SetOwner(data.CombatObjects);
                 CombatLogbook logbook = new(null) { Holder = EngineFixture.Engine };
                 logbook.SetInitialData(data);

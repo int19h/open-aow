@@ -404,8 +404,10 @@ public class CityAIPlayerAction(CustomNode? owner) : AIPlayerAction(owner), IAIP
         {
             city = cities[0].City;
             city.Production.ExecuteDeleteProductions();
-            int fortifyCost = city.FortifyCost();
-            _ = player.AIBudget.BudgetExpenseMade(fortifyCost, mana: 0, budget, mode: AIBudgetManager.ExpenseMode.Budget);
+            if (city.FortifyCost() is { } fortifyCost)
+            {
+                _ = player.AIBudget.BudgetExpenseMade(fortifyCost, mana: 0, budget, mode: AIBudgetManager.ExpenseMode.Budget);
+            }
             ProductionItem production = new(null)
             {
                 Holder = CreationHolder(),

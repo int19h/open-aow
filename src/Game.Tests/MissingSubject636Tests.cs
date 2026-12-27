@@ -193,13 +193,13 @@ public sealed class MissingSubject636Tests
         HealingUnitSelector selector = new(EngineFixture.Engine);
         UnitUserList none = new(null) { Holder = EngineFixture.Engine };
         selector.Setup(caster, units: none.Units);
-        UnitSelectionActivation request = new(null) { Holder = EngineFixture.Engine, UnitId = CasterId };
-        request.SetUnitSelector(selector);
+        UnitSelectionActivation request = new(null) { Holder = EngineFixture.Engine, UnitId = CasterId, UnitSelector = selector };
         dialog.Execute(request);
         SetProperty<UnitSelector>(selector, name: nameof(UnitSelector.Selection), value: 1);
 
         ClosesWhenGone(dialog.Window, endSubject: () => EndUnit(scope, troop: caster, staysListed: staysListed), click: clicks ? dialog.SelectBtnClick : null);
         Assert.Null(dialog.EventOrNull);
+        Assert.True(selector.IsDisposed);
     }
 
     private static void ClosesWhenGone(BaseWindow window, Action endSubject, Action? click)

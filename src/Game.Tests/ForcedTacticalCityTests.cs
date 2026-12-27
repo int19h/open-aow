@@ -365,7 +365,7 @@ public sealed class ForcedTacticalCityTests
 
         for (int i = events.GetCount() - 1; i >= 0; i--)
         {
-            if (events[i] is CombatEventLog { LogbookOrNull: { } combatLogbook })
+            if (events[i] is CombatEventLog { Logbook: { } combatLogbook })
             {
                 return (CombatResult)combatLogbook.FinalData.CombatResult;
             }

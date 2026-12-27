@@ -8,6 +8,7 @@ using Aow.Game.Draw;
 using Aow.Game.Draw.Images;
 using Aow.Game.Magic.Abilities;
 using Aow.Game.Net;
+using Aow.Game.Session;
 using Aow.Game.Units;
 using Aow.Game.World.Map;
 using Aow.Game.World.Movement;
@@ -444,9 +445,9 @@ public sealed class BattleAIOverflowShapeTests
         using RandomBattleMapGenerator generator = new(EngineFixture.Engine);
         int seed = EngineFixture.Engine.Random.Seed;
         MapCoordinate battleLocation = EngineFixture.Engine.BattleLocation;
-        Exception? caught = null;
         try
         {
+            Exception? caught = null;
             try
             {
                 _ = generator.RandomMap(null, x: 0, y: 1, mapLevel: 0);
@@ -626,6 +627,51 @@ public sealed class BattleAIOverflowShapeTests
             map.SetOwner(null);
             map.Dispose();
         }
+    }
+
+    // The defender is current, so the enemy ability scan runs. An attacker marks ignore-walls and skips that scan.
+    // Case 1 then reads the own unit's enemy target and friend target. A defender with no wall also passes the wall phase, so the counter lands on 3.
+    [Fact]
+    public void AbilityTargetReadsRunForAnArrowOnEachSide()
+    {
+        using Arena arena = new(registerArrow: true);
+        using StrategicMap map = new(null, holder: EngineFixture.Engine);
+        using IDisposable mapScope = EngineFixture.UseMap(map);
+        map.TokenManager.CreatePlayer(PlayerId.Independent);
+        EngineFixture.Engine.CombatMap.ExplorationEnabled = false;
+        arena.Combat.CombatData.CurrentPlayer = 1;
+        Assert.True(map.TokenManager.PlayerReady(EngineFixture.Engine.CombatMap.CurrentPlayer));
+
+        ArrowTroop ownTroop = new() { Holder = EngineFixture.Engine };
+        TacticalBattleUnit own = arena.PlaceUnit(ownTroop, strength: 1);
+        own.Id = 1;
+        own.Position = 1;
+        arena.Combat.CombatData.AddObject(own);
+        arena.PlaceOnMap(own, x: 2, y: 2);
+
+        ArrowTroop enemyTroop = new() { Holder = EngineFixture.Engine };
+        TacticalBattleUnit enemy = new(null) { Holder = EngineFixture.Engine, Combat = arena.Combat };
+        enemy.SetUnit(enemyTroop);
+        enemy.SetCombatPlayer(1);
+        enemy.Id = 2;
+        enemy.Position = 2;
+        arena.Combat.CombatData.AddObject(enemy);
+        arena.PlaceOnMap(enemy, x: 4, y: 2);
+
+        if (RtlHost.Dialogs is not EngineFixture.RecordingHost host)
+        {
+            throw new InvalidOperationException("The engine host records no dialogs.");
+        }
+
+        int recorded = host.Events.Count;
+        arena.BattleAI.ContinueTurn();
+        Assert.Equal(1, Field<int>(arena.BattleAI, name: "_currentMove"));
+        _ = Assert.Single(Field<List<TacticalBattleUnit>>(arena.BattleAI, name: "_units"));
+        _ = Assert.Single(Field<List<TacticalBattleUnit>>(arena.BattleAI, name: "_enemies"));
+
+        arena.BattleAI.ContinueTurn();
+        Assert.Equal(3, Field<int>(arena.BattleAI, name: "_currentMove"));
+        Assert.DoesNotContain(host.Events.Skip(recorded), filter: static entry => entry.Call == "Dialog");
     }
 
     private static void AssertActionFrameSignedAdd(TacticalBattleUnitHexSprite.SpriteAction action, int sequenceIndex, bool useGamePack)
@@ -855,17 +901,33 @@ public sealed class BattleAIOverflowShapeTests
         public override bool GetAbilityEnabled(AbilityId abilityId) => false;
     }
 
+    // Ability 22 is Arrow in the tactical table, so the enemy scan and the friend scan both read it.
+    private sealed class ArrowTroop : Troop
+    {
+        public ArrowTroop() : base(null)
+        {
+        }
+
+        public override bool GetAbilityEnabled(AbilityId abilityId) => abilityId.Value == 22;
+
+        public override MoveTypes GetMoveTypes() => MoveTypes.Walking;
+    }
+
     private sealed class Arena : IDisposable
     {
         private readonly IDisposable _packScope;
         private readonly IDisposable _combatScope;
         private readonly MapContainer _container;
 
-        public Arena()
+        public Arena(bool registerArrow = false)
         {
             GamePack pack = EngineFixture.CreateGamePack(new ImageLibraryManager(null));
             pack.AbilityControl.RegisterAbility(new StrikeAbility(null, holder: EngineFixture.Engine));
             _packScope = EngineFixture.UsePack(pack);
+            if (registerArrow)
+            {
+                pack.AbilityControl.RegisterAbility(new Ability(null, holder: EngineFixture.Engine, abilityId: AbilityId.FromInt32(22)));
+            }
             CombatMap map = new(null, holder: EngineFixture.Engine);
             _combatScope = EngineFixture.UseCombatMap(map);
             _container = new MapContainer(null) { Holder = EngineFixture.Engine };

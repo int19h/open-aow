@@ -1,7 +1,6 @@
 // Translated from Arena.pas.
 using System.Globalization;
 using Aow.Engine.Nodes;
-using Aow.Game.Combat;
 using Aow.Game.Commands;
 using Aow.Game.Draw;
 using Aow.Game.Events;
@@ -23,9 +22,7 @@ public partial class Arena(CustomNode? owner) : Structure(owner)
 
     // Arena.pas:212
     public override ArenaTokenEvent CreateTokenEvent()
-        => RefCountedInitialization.Run(
-            () => new ArenaTokenEvent(null),
-            initialize: built => built.Holder = CreationHolder());
+        => new(null) { Holder = CreationHolder() };
 
     // Arena.pas:135
     public override ExecuteResult ExecuteTokenEvent(StructureTokenEvent tokenEvent, TokenExecutor executor)
@@ -42,10 +39,9 @@ public partial class Arena(CustomNode? owner) : Structure(owner)
                     int unitId = arenaTokenEvent.UnitIds[i];
                     StrategicMap strategicMap = GetEngine().StrategicMap;
                     Troop? troop = strategicMap.UnitControl.FindUnitInPlay(unitId);
-                    if (troop is not null)
+                    if (troop is not null && UnitTrainCost(troop) is { } unitTrainCost)
                     {
                         Player? player = strategicMap.Players.GetPlayers(tokenEvent.Param);
-                        int unitTrainCost = UnitTrainCost(troop);
                         strategicMap.Players.GetPlayers(tokenEvent.Param).SetGems(player.Gems - unitTrainCost);
                         ExecuteTrainUnit(troop);
                     }
@@ -73,19 +69,16 @@ public partial class Arena(CustomNode? owner) : Structure(owner)
     // Arena.pas:98
     public override bool CanDoubleClick() => CanEnter(GetEngine().StrategicMap.SeatedPlayer);
 
-    /// <summary>The training cost of a unit that the arena does not train.</summary>
-    public const int NotTrainable = -1;
-
-    // Arena.pas:101
-    public int UnitTrainCost(Troop? troop)
+    // Arena.pas:101. A hero, a gold-rank unit and a missing troop have no training price.
+    public int? UnitTrainCost(Troop? troop)
     {
         if (troop is Hero)
         {
             // { The original rejects heroes, although ExecuteTrainUnit supports them. }
-            return NotTrainable;
+            return null;
         }
 
-        return troop is Unit unitLocal && unitLocal.GetRank() != Unit.Rank.Gold ? (unitLocal.GetNextLevelExperience() - troop.GetExperience()) * 5 : NotTrainable;
+        return troop is Unit unitLocal && unitLocal.GetRank() != Unit.Rank.Gold ? (unitLocal.GetNextLevelExperience() - troop.GetExperience()) * 5 : null;
     }
 
     // Arena.pas:116
@@ -123,8 +116,7 @@ public partial class Arena(CustomNode? owner) : Structure(owner)
                 Troop? troop = GetEngine().StrategicMap.UnitControl.FindUnitInPlay(unitId);
                 if (troop is not null)
                 {
-                    int cost = UnitTrainCost(troop);
-                    if (cost != NotTrainable)
+                    if (UnitTrainCost(troop) is { } cost)
                     {
                         totalCost += cost;
                     }
@@ -165,20 +157,14 @@ public partial class Arena(CustomNode? owner) : Structure(owner)
             return new Verdict.Refused();
         }
 
-        // The initialization below sets it.
-        TokenControl? eventControl = null;
-        ArenaTokenEvent tokenEvent = RefCountedInitialization.Run(
-            CreateTokenEvent,
-            initialize: built =>
-            {
-                SetupTokenEvent(built);
-                built.UnitIds.Clear();
-                built.UnitIds.AddRange(units);
-                built.Param = PlayerIdExtensions.ToOriginal(player);
-                built.Action = 1;
-                eventControl = GetEngine().StrategicMap.TokenManager.GetTokenControl(player);
-            });
-        RefCountedInitialization.HandOffAndRelease(tokenEvent, handOff: () => eventControl!.AddEvent(tokenEvent));
+        ArenaTokenEvent tokenEvent = CreateTokenEvent();
+        SetupTokenEvent(tokenEvent);
+        tokenEvent.UnitIds.Clear();
+        tokenEvent.UnitIds.AddRange(units);
+        tokenEvent.Param = PlayerIdExtensions.ToOriginal(player);
+        tokenEvent.Action = 1;
+        TokenControl eventControl = GetEngine().StrategicMap.TokenManager.GetTokenControl(player);
+        eventControl.AddEvent(tokenEvent);
         return verdict;
     }
 
@@ -194,28 +180,20 @@ public partial class Arena(CustomNode? owner) : Structure(owner)
     {
         if (CanEnter(GetEngine().StrategicMap.SeatedPlayer))
         {
-            EnterArenaEventLog log = RefCountedInitialization.Run(
-                () => new EnterArenaEventLog(null, holder: CreationHolder()),
-                initialize: built =>
-                {
-                    built.Arena = this;
-                });
-            RefCountedInitialization.HandOffAndRelease(log, handOff: () =>
+            EnterArenaEventLog log = new(null, holder: CreationHolder()) { Arena = this };
+            // CanEnter has found the army.
+            ArmyHexSprite armyHexSprite = Owner.GetArmyHexSprite()!;
+            for (int i = 0, last = armyHexSprite.Army.Units.Count - 1; i <= last; i++)
             {
-                // CanEnter has found the army.
-                ArmyHexSprite armyHexSprite = Owner.GetArmyHexSprite()!;
-                for (int i = 0, last = armyHexSprite.Army.Units.Count - 1; i <= last; i++)
+                Troop? troop = armyHexSprite.Army.Units.GetUnit(i);
+                log.UnitIds.Add(troop.UnitId);
+                if (UnitTrainCost(armyHexSprite.Army.Units.GetUnit(i)) is not null)
                 {
-                    Troop? troop = armyHexSprite.Army.Units.GetUnit(i);
-                    log.UnitIds.Add(troop.UnitId);
-                    if (UnitTrainCost(armyHexSprite.Army.Units.GetUnit(i)) != NotTrainable)
-                    {
-                        log.Trainable = (log.Trainable | (1 << i)).TruncateToByte();
-                    }
+                    log.Trainable = (log.Trainable | (1 << i)).TruncateToByte();
                 }
+            }
 
-                _ = log.Execute(true, trigger: ExecuteTrigger.User, done: null);
-            });
+            _ = log.Execute(true, trigger: ExecuteTrigger.User, done: null);
             return true;
         }
         else

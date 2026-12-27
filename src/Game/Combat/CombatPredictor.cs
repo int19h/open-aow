@@ -860,7 +860,6 @@ public sealed class CombatPredictor : IDisposable
         unit.Setup(troop, predictor: (CombatPredictor)(object)this, side: 0);
         CombatPredictorUnit? wall = _wall;
         int result;
-        int index;
         bool isUseful;
         if (wall is not null && wall.HitPoints > 0)
         {
@@ -878,7 +877,7 @@ public sealed class CombatPredictor : IDisposable
             // This call makes the list that the lines below read.
             unit.UpdateTargets();
             result = unit.CombatValue;
-            index = Sides[0].Count;
+            int index = Sides[0].Count;
             bool areAllDead = true;
             while (index != 0 && areAllDead)
             {

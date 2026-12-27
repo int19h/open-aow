@@ -1,6 +1,5 @@
 // Translated from GlobalSpells.pas.
 using Aow.Engine.Nodes;
-using Aow.Game.Combat;
 using Aow.Game.Commands;
 using Aow.Game.Magic.Abilities;
 using Aow.Game.Net;
@@ -48,8 +47,10 @@ public class DisjunctionSpellCaster(CustomNode? owner) : SpellCaster(owner)
         }
 
         Spell? spell = GetEngine().GamePack.SpellControl[SpellId.Disjunction];
-        int mana = GetMana();
-        return GetEngine().StrategicMap.Players.GetPlayers(source.Player).MagicControl.Mana + hero.CastingProgress >= spell.GetCastingManaWithOriginalSlip() + mana
+        int spellCost = spell.GetCastingManaWithOriginalSlip();
+        // A gone enchantment used to subtract one from the spell cost. Keep that total.
+        int needed = GetMana() is { } mana ? spellCost + mana : spellCost - 1;
+        return GetEngine().StrategicMap.Players.GetPlayers(source.Player).MagicControl.Mana + hero.CastingProgress >= needed
             ? verdict
             : new Verdict.Refused(AbilityRules.TranslateResourceString(GetEngine(), S: GameText.NotEnoughManaText));
     }
@@ -65,20 +66,13 @@ public class DisjunctionSpellCaster(CustomNode? owner) : SpellCaster(owner)
             Troop source = strategicMap.UnitControl.FindUnit(CasterSourceId)!;
             if (!strategicMap.Players.GetPlayers(source.Player).GetBusy())
             {
-                // The initialize step below sets it.
-                TokenControl eventValueControl = null!;
-                DisjunctionTokenEvent eventValue = RefCountedInitialization.Run(
-                    () => new DisjunctionTokenEvent(null),
-                    initialize: built =>
-                    {
-                        built.Holder = CreationHolder();
-                        Spell? spell = GetEngine().GamePack.SpellControl[SpellId.Disjunction];
-                        built.Initialize(CasterSpellId, playerIndex: PlayerId.FromOriginal((byte)PlayerIdExtensions.ToOriginal(source.Player)), sourceId: source.UnitId, mana: spell.GetCastingManaWithOriginalSlip());
-                        built.EnchantmentId = EnchantmentId;
-                        built.DispelChance = DispelChance;
-                        eventValueControl = strategicMap.TokenManager.GetTokenControl(source.Player);
-                    });
-                RefCountedInitialization.HandOffAndRelease(eventValue, handOff: () => eventValueControl.AddEvent(eventValue));
+                DisjunctionTokenEvent eventValue = new(null) { Holder = CreationHolder() };
+                Spell? spell = GetEngine().GamePack.SpellControl[SpellId.Disjunction];
+                eventValue.Initialize(CasterSpellId, playerIndex: PlayerId.FromOriginal((byte)PlayerIdExtensions.ToOriginal(source.Player)), sourceId: source.UnitId, mana: spell.GetCastingManaWithOriginalSlip());
+                eventValue.EnchantmentId = EnchantmentId;
+                eventValue.DispelChance = DispelChance;
+                TokenControl eventValueControl = strategicMap.TokenManager.GetTokenControl(source.Player);
+                eventValueControl.AddEvent(eventValue);
                 return true;
             }
             else
@@ -104,14 +98,11 @@ public class DisjunctionSpellCaster(CustomNode? owner) : SpellCaster(owner)
         return index != -1 ? GetEngine().StrategicMap.GlobalMagicControl.Enchantments.GetEnchantments(index) : null;
     }
 
-    /// <summary>The mana of a disjunction whose enchantment is gone.</summary>
-    public const int NoEnchantmentMana = -1;
-
-    // GlobalSpells.pas:828
-    public int GetMana()
+    // GlobalSpells.pas:828. A gone enchantment has no dispel mana.
+    public int? GetMana()
     {
         GlobalEnchantment? enchantment = SelectedEnchantment();
-        return enchantment is not null ? Round((double)(enchantment.DispelMana * 0.02) * DispelChance) : NoEnchantmentMana;
+        return enchantment is not null ? Round((double)(enchantment.DispelMana * 0.02) * DispelChance) : null;
     }
 
     // GlobalSpells.pas:839
@@ -146,8 +137,9 @@ public class DisjunctionSpellCaster(CustomNode? owner) : SpellCaster(owner)
                 {
                     int mana2 = strategicMap.Players.GetPlayers(source.Player).MagicControl.Mana + hero.CastingProgress;
                     Spell? spell = GetEngine().GamePack.SpellControl[SpellId.Disjunction];
-                    int mana = GetMana();
-                    if (mana2 >= spell.GetCastingManaWithOriginalSlip() + mana)
+                    int spellCost = spell.GetCastingManaWithOriginalSlip();
+                    int needed = GetMana() is { } mana ? spellCost + mana : spellCost - 1;
+                    if (mana2 >= needed)
                     {
                         return true;
                     }

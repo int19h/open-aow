@@ -29,25 +29,22 @@ public class Geyser : CombatSpell
     // CombatSpells.pas:1522
     public override CombatAction CreateCombatAction(CombatObject source, CombatObject target, bool chargeMana)
     {
-        CombatSpellCombatAction action = new(null);
-        return RefCountedInitialization.Run(action, initialize: () =>
+        CombatSpellCombatAction action = new(null) { Holder = CreationHolder(), SpellId = SpellId };
+        if (target.GetAbilityEnabled(AbilityId.Flying) || target.GetAbilityEnabled(AbilityId.Floating))
         {
-            action.Holder = CreationHolder();
-            action.SpellId = SpellId;
-            if (target.GetAbilityEnabled(AbilityId.Flying) || target.GetAbilityEnabled(AbilityId.Floating))
-            {
-                action.Generate(source, target, CombatInfo.Attack, damage: CombatInfo.Damage / 2, CombatInfo.DamageTypes);
-            }
-            else
-            {
-                action.Generate(source, target, CombatInfo.Attack, CombatInfo.Damage, CombatInfo.DamageTypes);
-            }
+            action.Generate(source, target, CombatInfo.Attack, damage: CombatInfo.Damage / 2, CombatInfo.DamageTypes);
+        }
+        else
+        {
+            action.Generate(source, target, CombatInfo.Attack, CombatInfo.Damage, CombatInfo.DamageTypes);
+        }
 
-            if (chargeMana && source is CombatUnit sourceUnit)
-            {
-                action.ManaCost = sourceUnit.Troop.CastingMana(this);
-            }
-        });
+        if (chargeMana && source is CombatUnit sourceUnit)
+        {
+            action.ManaCost = sourceUnit.Troop.CastingMana(this);
+        }
+
+        return action;
     }
 
     private static readonly string s_geyserText = "Geyser";

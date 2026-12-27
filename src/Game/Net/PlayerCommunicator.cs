@@ -85,7 +85,6 @@ public sealed class PlayerCommunicator(CustomNode? owner) : EngineObject(owner)
                     EventHandler? handlers = Received;
                     EventChecks.AtMostOneHandler(handlers, owner: this, eventName: nameof(Received));
                     handlers?.Invoke(this, e: EventArgs.Empty);
-                    _ = ReceivedPackage.Release();
                 }
                 else
                 {

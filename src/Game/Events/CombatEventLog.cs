@@ -23,24 +23,10 @@ public partial class CombatEventLog(CustomNode? owner, EngineObject holder) : Ev
     // Combat2.pas:413
     public new const int ClassId = 131_810;
 
-    // SetCombatLogbook files it when the log is created, and a stored log loads its own. Before that and
-    // after Dispose it is null, and a reader that asks for that state reads the nullable twin.
+    // SetCombatLogbook files it when the log is created, and a stored log loads its own. Before
+    // that it is null.
     [AllowNull]
     public CombatLogbook Logbook { get; private set; }
-    public CombatLogbook? LogbookOrNull => Logbook;
-
-    // Combat2.pas:405
-    public override void Dispose()
-    {
-        CombatLogbook? logbook = LogbookOrNull;
-        if (logbook is not null)
-        {
-            _ = logbook.Release();
-            Logbook = null;
-        }
-
-        base.Dispose();
-    }
 
     // Combat2.pas:428
     public override void PersistFields(IPersister persister)
@@ -69,7 +55,7 @@ public partial class CombatEventLog(CustomNode? owner, EngineObject holder) : Ev
     }
 
     // Combat2.pas:440
-    public override int LeftIcon
+    public override int? LeftIcon
     {
         get
         {
@@ -87,10 +73,10 @@ public partial class CombatEventLog(CustomNode? owner, EngineObject holder) : Ev
     }
 
     // Combat2.pas:449
-    public override int MiddleIcon => 13;
+    public override int? MiddleIcon => 13;
 
     // Combat2.pas:452
-    public override int RightIcon
+    public override int? RightIcon
     {
         get
         {
@@ -155,17 +141,7 @@ public partial class CombatEventLog(CustomNode? owner, EngineObject holder) : Ev
     }
 
     // Combat2.pas:416
-    public void SetCombatLogbook(CombatLogbook? logbook)
-    {
-        CombatLogbook? previousLogbook = LogbookOrNull;
-        if (previousLogbook != logbook)
-        {
-            _ = (previousLogbook?.Release());
-
-            _ = (logbook?.AddRef());
-            Logbook = logbook;
-        }
-    }
+    public void SetCombatLogbook(CombatLogbook? logbook) => Logbook = logbook;
 
     public override void ViewLocation()
     {

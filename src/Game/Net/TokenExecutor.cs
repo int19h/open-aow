@@ -160,12 +160,30 @@ public sealed class TokenExecutor : IDisposable
     // NetworkE.pas:1361
     public void Dispose()
     {
+        IsDisposed = true;
         Reset();
-        Events.Dispose();
+        EndAll(Events);
         TokenControls.Clear();
         EventsExecuted = null;
         TokenControlActivating = null;
-        SystemEvents.Dispose();
+        EndAll(SystemEvents);
+    }
+
+    private static void EndFirst(TokenEventList events)
+    {
+        TokenEvent tokenEvent = events[0];
+        events.Delete(0);
+        tokenEvent.Dispose();
+    }
+
+    private static void EndAll(TokenEventList events)
+    {
+        for (int i = events.Count - 1; i >= 0; i--)
+        {
+            events[i].Dispose();
+        }
+
+        events.Clear();
     }
 
     // NetworkE.pas:1372
@@ -317,7 +335,7 @@ public sealed class TokenExecutor : IDisposable
             ExecuteResult result = ExecuteTokenEvent(SystemEvents[0]);
             if (result is ExecuteResult.Done or ExecuteResult.DoneHalt)
             {
-                SystemEvents.Delete(0);
+                EndFirst(SystemEvents);
                 TokenCounter += 1;
                 ExecuteCount = 0;
             }
@@ -331,8 +349,10 @@ public sealed class TokenExecutor : IDisposable
     }
 
     // NetworkE.pas:1543
+    // Nothing ends an event that enters after the end of the executor. The other queue refuses it by its state.
     public void AddSystemEvent(TokenEvent tokenEvent)
     {
+        ObjectDisposedException.ThrowIf(IsDisposed, instance: this);
         SystemEvents.Add(tokenEvent);
         ReportAdded(tokenEvent, queue: TokenEventQueue.System, player: null);
     }
@@ -361,7 +381,7 @@ public sealed class TokenExecutor : IDisposable
                 if (!State.Contains(TokenExecutorStates.Executing))
                 {
                     State |= TokenExecutorStates.Prefetching;
-                    Events.Clear();
+                    EndAll(Events);
                     try
                     {
                         isPrefetched = ActiveTokenControl.PrefetchTokenEvents(this);
@@ -386,7 +406,7 @@ public sealed class TokenExecutor : IDisposable
                         result = ExecuteTokenEvent(Events[0]);
                         if (result is ExecuteResult.Done or ExecuteResult.DoneHalt)
                         {
-                            Events.Delete(0);
+                            EndFirst(Events);
                             TokenCounter += 1;
                             ExecuteCount = 0;
                         }
@@ -430,6 +450,7 @@ public sealed class TokenExecutor : IDisposable
     public TokenExecutorStates State { get; private set; }
     public bool HoldTokenControl { get; set; }
     public bool Executing { get; private set; }
+    public bool IsDisposed { get; private set; }
 
     public delegate int GetSyncValueEvent();
 }

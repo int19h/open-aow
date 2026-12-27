@@ -2,8 +2,6 @@
 using Aow.Engine.Collections;
 using Aow.Engine.Nodes;
 
-using Aow.Game.Combat;
-
 using Aow.Game.Session;
 
 using Aow.Game.World.Map;
@@ -44,7 +42,7 @@ public class DiplomacyAIPlayerAction(CustomNode? owner) : AIPlayerAction(owner),
                 while (true)
                 {
                     int playerCount = strategicMap.Players.Count;
-                    if (!(PlayerIdExtensions.ToOriginal(_nextPlayer) < playerCount && (Control.Player.GetFirstDaySeen(PlayerId.FromOriginal((sbyte)(byte)PlayerIdExtensions.ToOriginal(_nextPlayer))) == -1 || Control.Player.PlayerIndex == _nextPlayer)))
+                    if (!(PlayerIdExtensions.ToOriginal(_nextPlayer) < playerCount && (Control.Player.GetFirstDaySeen(PlayerId.FromOriginal((sbyte)(byte)PlayerIdExtensions.ToOriginal(_nextPlayer))) is null || Control.Player.PlayerIndex == _nextPlayer)))
                     {
                         break;
                     }
@@ -212,11 +210,9 @@ public class DiplomacyAIPlayerAction(CustomNode? owner) : AIPlayerAction(owner),
 
         if (action is not null)
         {
-            RefCountedInitialization.HandOffAndRelease(action, handOff: () =>
-            {
-                _ = action.Send();
-            });
+            _ = action.Send();
         }
+
         return false;
     }
 

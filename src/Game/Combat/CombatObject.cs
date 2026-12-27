@@ -525,13 +525,8 @@ public class CombatObject(CustomNode? owner) : EngineObject(owner)
     // Combat.pas:5663
     public virtual void TurnDone()
     {
-        CombatObjectTurnDoneCombatAction action = new(null);
-        _ = RefCountedInitialization.Run(action, initialize: () =>
-        {
-            action.Holder = CreationHolder();
-            action.CombatObjectId = Id;
-        });
-        RefCountedInitialization.HandOffAndRelease(action, handOff: () => Combat.ExecuteCombatAction(action));
+        CombatObjectTurnDoneCombatAction action = new(null) { Holder = CreationHolder(), CombatObjectId = Id };
+        Combat.ExecuteCombatAction(action);
     }
 
     // Combat.pas:5776
@@ -772,13 +767,9 @@ public class CombatObject(CustomNode? owner) : EngineObject(owner)
                 damage = (damage + 3).TruncateToSByte();
             }
 
-            result = new StrikeCombatAction(null);
-            _ = RefCountedInitialization.Run(result, initialize: () =>
-            {
-                result.Holder = source;
-                result.Generate(source, target, attack, damage, damageTypes: types);
-                result.SetDefensive(defensive);
-            });
+            result = new StrikeCombatAction(null) { Holder = source };
+            result.Generate(source, target, attack, damage, damageTypes: types);
+            result.SetDefensive(defensive);
         }
         else
         {

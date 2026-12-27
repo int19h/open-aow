@@ -27,15 +27,12 @@ public sealed partial class HelpWindow(UIContext ui) : UIModule(ui)
         _helpEvent = null;
         // The Show method sets the callback and the log together.
         done?.Invoke(eventValue!);
-
-        _ = (eventValue?.Release());
     }
 
     // aowHelpWin.pas:66
     public void ShowHelpEvent(HelpMessageEventLog eventValue, bool unused, ExecuteDoneEvent? done)
     {
         FinishDialog();
-        _ = eventValue.AddRef();
         _helpEvent = eventValue;
         HeaderMemo.Items.Clear();
         if (eventValue.Message.Count > 0)

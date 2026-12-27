@@ -6,8 +6,8 @@ namespace Aow.Engine.Nodes;
 /// The children of a reference list (Delphi <c>TEReferenceNode</c>), in stored order. A child with
 /// no owner or with the list as its owner is stored, the set the stream write stores after it makes
 /// the list the owner of every child without one. The tree write leaves every owner as it is. The
-/// load attaches and places a child as a node's children are placed, so the list takes its
-/// reference through <see cref="ReferenceNode.AddChild"/>.
+/// load attaches and places a child as a node's children are placed, through
+/// <see cref="ReferenceNode.AddChild"/>.
 /// </summary>
 public sealed class ReferenceChildren(ReferenceNode list) : IChildCollection
 {

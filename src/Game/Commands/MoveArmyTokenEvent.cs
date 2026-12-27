@@ -4,7 +4,6 @@ using Aow.Engine;
 using Aow.Engine.Nodes;
 using Aow.Formats.Tree;
 using Aow.Game.AI.Groups;
-using Aow.Game.Combat;
 using Aow.Game.Draw;
 using Aow.Game.Magic.Abilities;
 using Aow.Game.Net;
@@ -117,37 +116,32 @@ public class MoveArmyTokenEvent(CustomNode? owner) : MoveTokenEvent(owner)
                     result = ArmyHexSprite.Army.Units.IndexOfId(unitIdForResult) != -1;
                 }
 
-                MoveControlSettings settings = RefCountedInitialization.Run(
-                    () => new MoveControlSettings(null),
-                    initialize: built => built.Holder = CreationHolder());
-                RefCountedInitialization.HandOffAndRelease(settings, handOff: () =>
+                using MoveControlSettings settings = new(null) { Holder = CreationHolder() };
+                settings.SetupArmy(ArmyHexSprite, Selection);
+                settings.Mode |= MoveModes.AI;
+                // A human move is checked on explored terrain only. A CPU move is not. A driven
+                // human is checked the way a CPU seat is.
+                StrategicMap strategicMap = GetEngine().StrategicMap;
+                if (!GetEngine().Hooks.HandSeatToAI(strategicMap.Players.GetPlayers(ArmyHexSprite.Army.Player).PlayerType) && strategicMap.ExplorationEnabled)
                 {
-                    settings.SetupArmy(ArmyHexSprite, Selection);
-                    settings.Mode |= MoveModes.AI;
-                    // A human move is checked on explored terrain only. A CPU move is not. A driven
-                    // human is checked the way a CPU seat is.
-                    StrategicMap strategicMap = GetEngine().StrategicMap;
-                    if (!GetEngine().Hooks.HandSeatToAI(strategicMap.Players.GetPlayers(ArmyHexSprite.Army.Player).PlayerType) && strategicMap.ExplorationEnabled)
+                    settings.Mode |= MoveModes.ExploredTerrainOnly;
+                }
+
+                result = result && strategicMap.MoveControl.ValidPath(settings, Path);
+                result = result && ArmyHexSprite.Army.Player == _player;
+                sbyte targetPlayerNumber = (sbyte)PlayerIdExtensions.ToOriginal(GetEngine().StrategicMap.MapContainer.GetField(Target.X, Target.Y, Target.MapLevel).GetPlayer());
+                result = result && (targetPlayerNumber == PlayerIdExtensions.ToOriginal(TargetPlayer) || targetPlayerNumber == PlayerIdExtensions.ToOriginal(ArmyHexSprite.Army.Player));
+                if (Mode.Contains(ArmyMoveModes.BuildRoads))
+                {
+                    bool isAffordable = result;
+                    if (isAffordable)
                     {
-                        settings.Mode |= MoveModes.ExploredTerrainOnly;
+                        int movePoints = ArmyHexSprite.Army.MovePoints(Selection);
+                        isAffordable = AbilityRules.RoadConstructionCost(_player, Path, movePoints, engine: GetEngine()) <= GetEngine().StrategicMap.Players.GetPlayers(_player).Gems;
                     }
 
-                    result = result && strategicMap.MoveControl.ValidPath(settings, Path);
-                    result = result && ArmyHexSprite.Army.Player == _player;
-                    sbyte targetPlayerNumber = (sbyte)PlayerIdExtensions.ToOriginal(GetEngine().StrategicMap.MapContainer.GetField(Target.X, Target.Y, Target.MapLevel).GetPlayer());
-                    result = result && (targetPlayerNumber == PlayerIdExtensions.ToOriginal(TargetPlayer) || targetPlayerNumber == PlayerIdExtensions.ToOriginal(ArmyHexSprite.Army.Player));
-                    if (Mode.Contains(ArmyMoveModes.BuildRoads))
-                    {
-                        bool isAffordable = result;
-                        if (isAffordable)
-                        {
-                            int movePoints = ArmyHexSprite.Army.MovePoints(Selection);
-                            isAffordable = AbilityRules.RoadConstructionCost(_player, Path, movePoints, engine: GetEngine()) <= GetEngine().StrategicMap.Players.GetPlayers(_player).Gems;
-                        }
-
-                        result = isAffordable;
-                    }
-                });
+                    result = isAffordable;
+                }
             }
         }
 
@@ -362,7 +356,7 @@ public class MoveArmyTokenEvent(CustomNode? owner) : MoveTokenEvent(owner)
     }
 
     // MoveT.PAS:2304
-    public virtual bool Animating() => ArmyHexSprite.GetMoveStatus() is < 100 and not -1;
+    public virtual bool Animating() => ArmyHexSprite.GetMoveStatus() is { } status && status < 100;
 
     // MoveT.PAS:2309
     public virtual void UpdateAnimation() => ArmyHexSprite.MoveNext();

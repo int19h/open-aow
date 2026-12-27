@@ -28,8 +28,6 @@ public sealed partial class TutorialWindow(UIContext ui) : UIModule(ui)
         _event = null;
         // The dialog stores the callback and its event together.
         done?.Invoke(log!);
-
-        _ = (log?.Release());
     }
 
     // AoWTutorialWin.pas:38
@@ -51,7 +49,6 @@ public sealed partial class TutorialWindow(UIContext ui) : UIModule(ui)
     {
         dialog.AbilityScrollBar.Position = 0;
         dialog.FinishDialog();
-        _ = eventValue.AddRef();
         dialog._event = eventValue;
         dialog._done = done;
         dialog.HeaderMemo.Items.Clear();
@@ -81,7 +78,6 @@ public sealed partial class TutorialWindow(UIContext ui) : UIModule(ui)
     {
         dialog.AbilityScrollBar.Position = 0;
         dialog.FinishDialog();
-        _ = eventValue.AddRef();
         dialog._event = eventValue;
         dialog._done = done;
         dialog.HeaderMemo.Items.Clear();

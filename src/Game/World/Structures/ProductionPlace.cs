@@ -4,7 +4,6 @@ using Aow.Engine.Nodes;
 using Aow.Formats.Tree;
 using Aow.Game.AI;
 using Aow.Game.AI.Groups;
-using Aow.Game.Combat;
 using Aow.Game.Draw;
 using Aow.Game.Draw.Animations;
 
@@ -347,13 +346,12 @@ public partial class ProductionPlace : PlayerStructure, IMasteryWatcher
     // PrdPlace.pas:358
     public override int GetPower()
     {
-        int result;
         // { The original tests msCosmos, rather than msNone, here. }
         if (PlayerIdExtensions.ToOriginal(Player) > 0 && GetMagicSphere() != MagicSphere.Cosmos && !GetRazed() && !Building)
         {
             MagicSphere magicSphere = GetMagicSphere();
             // Every player above the independents has a leader.
-            result = GetEngine().StrategicMap.Players.GetPlayers(Player).Leader!.GetSpherePicks(magicSphere);
+            int result = GetEngine().StrategicMap.Players.GetPlayers(Player).Leader!.GetSpherePicks(magicSphere);
             return result != 0 ? (result * PowerPerSpherePick) + BaseNodePower : 0;
         }
         else
@@ -367,19 +365,11 @@ public partial class ProductionPlace : PlayerStructure, IMasteryWatcher
     {
         if (!GetRazed() && !Building && oldPlayer == PlayerId.Independent && !GetEngine().StrategicMap.Status.Contains(HexSpriteMapStatuses.Editting) && Status.Contains(MapObjectStatuses.Activated) && !Resource.Claimed)
         {
-            ProductionPlaceEventLog log = RefCountedInitialization.Run(
-                () => new ProductionPlaceEventLog(null, holder: CreationHolder()),
-                initialize: built =>
-                {
-                    built.Player = newPlayer;
-                });
-            RefCountedInitialization.HandOffAndRelease(log, handOff: () =>
-            {
-                string editName = EditName();
-                log.Text = Format(AbilityRules.TranslateResourceString(GetEngine(), S: GameText.StructureCapturedFormat), args: [editName]);
-                log.Location = new MapCoordinate(HexX, HexY, HexLevel);
-                EventLog.DistributeLocationEventLog(y: HexY, x: HexX, log: log, player: Player, level: HexLevel, execute: false);
-            });
+            ProductionPlaceEventLog log = new(null, holder: CreationHolder()) { Player = newPlayer };
+            string editName = EditName();
+            log.Text = Format(AbilityRules.TranslateResourceString(GetEngine(), S: GameText.StructureCapturedFormat), args: [editName]);
+            log.Location = new MapCoordinate(HexX, HexY, HexLevel);
+            EventLog.DistributeLocationEventLog(y: HexY, x: HexX, log: log, player: Player, level: HexLevel, execute: false);
         }
     }
 

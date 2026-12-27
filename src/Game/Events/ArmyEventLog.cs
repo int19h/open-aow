@@ -3,7 +3,6 @@ using Aow.Engine;
 using Aow.Engine.Collections;
 using Aow.Engine.Nodes;
 using Aow.Formats.Tree;
-using Aow.Game.Combat;
 
 using Aow.Game.Magic.Abilities;
 
@@ -22,18 +21,10 @@ public partial class ArmyEventLog : EventLog
     // Army.PAS:141
     public ArmyEventLog(CustomNode? owner, EngineObject holder) : base(owner, holder: holder)
     {
-        try
-        {
-            ArmyMessages = new DelphiStringList();
-            ArmyView = new ArmyView(null) { Holder = CreationHolder() };
-            DamageValues = [];
-            DamageTypes = [];
-        }
-        catch
-        {
-            RefCountedInitialization.ReleaseOnFailure(this);
-            throw;
-        }
+        ArmyMessages = new DelphiStringList();
+        ArmyView = new ArmyView(null) { Holder = CreationHolder() };
+        DamageValues = [];
+        DamageTypes = [];
     }
 
     public new const int ClassId = 131_608;
@@ -65,14 +56,6 @@ public partial class ArmyEventLog : EventLog
 
     private bool _gameOver;
 
-    // Army.PAS:150
-    public override void Dispose()
-    {
-        // A log whose constructor threw is released half built, so this test is live.
-        ArmyView?.Dispose();
-        base.Dispose();
-    }
-
     // Army.PAS:162
     public override void PersistFields(IPersister persister)
     {
@@ -90,7 +73,7 @@ public partial class ArmyEventLog : EventLog
     public override string GetText() => ArmyText;
 
     // Army.PAS:174
-    public override int LeftIcon => PlayerIdExtensions.ToOriginal(ArmyView.Player) > 0 ? GetEngine().StrategicMap.Players.GetPlayers(ArmyView.Player).PlayerRace : 12;
+    public override int? LeftIcon => PlayerIdExtensions.ToOriginal(ArmyView.Player) > 0 ? GetEngine().StrategicMap.Players.GetPlayers(ArmyView.Player).PlayerRace : 12;
 
     // Army.PAS:218
     public override bool Execute(bool immediate, ExecuteTrigger trigger, ExecuteDoneEvent? done)

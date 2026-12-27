@@ -44,15 +44,14 @@ public sealed class OverviewUnitHexSprite(CustomNode? owner) : UnitHexSprite(own
                     outgoing.DropDisposedHolderPin();
                 }
             }
-            else if (!hadPin || !outgoing.ReleaseHolderPin())
+            else if (hadPin)
             {
-                _ = outgoing.Release();
+                outgoing.ReleaseHolderPin();
             }
         }
 
         if (troop is not null)
         {
-            _ = troop.AddRef();
             _troop = troop;
             try
             {
@@ -71,9 +70,9 @@ public sealed class OverviewUnitHexSprite(CustomNode? owner) : UnitHexSprite(own
                         troop.DropDisposedHolderPin();
                     }
                 }
-                else if (!hadPin || !troop.ReleaseHolderPin())
+                else if (hadPin)
                 {
-                    _ = troop.Release();
+                    troop.ReleaseHolderPin();
                 }
 
                 throw;

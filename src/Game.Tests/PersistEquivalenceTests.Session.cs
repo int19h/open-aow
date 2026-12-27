@@ -251,7 +251,6 @@ public sealed partial class PersistEquivalenceTests
         CampaignTransferSettings settings = new(null) { Holder = EngineFixture.Engine };
         Leader leader = new(null) { Holder = EngineFixture.Engine, HeroName = "Carried" };
         settings.SetLeader(leader);
-        _ = leader.Release();
         Check("CampaignTransferSettings", objectValue: settings);
     }
 

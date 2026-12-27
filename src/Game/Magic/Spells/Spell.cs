@@ -175,14 +175,12 @@ public class Spell(SpellId spellId, CustomNode? owner) : EngineObject(owner), IS
         if (CanActivateCombat(source).IsAllowed)
         {
             IPlayerInput input = GetEngine().LocalInput;
-            CombatSpellCaster caster = RefCountedInitialization.Run(
-                () => new CombatSpellCaster(null),
-                initialize: built =>
-                {
-                    built.Holder = CreationHolder();
-                    built.CombatCasterSpellId = SpellId;
-                    built.CombatCasterSourceId = source.UnitId;
-                });
+            CombatSpellCaster caster = new(null)
+            {
+                Holder = CreationHolder(),
+                CombatCasterSpellId = SpellId,
+                CombatCasterSourceId = source.UnitId,
+            };
             input.ChooseCombatSpellTarget(caster);
             return true;
         }
@@ -196,23 +194,11 @@ public class Spell(SpellId spellId, CustomNode? owner) : EngineObject(owner), IS
     public virtual CombatAction? CreateCombatAction(CombatObject source, CombatObject target, bool chargeMana) => default;
 
     // The caller names the action this spell builds. Another action class throws. Null stays null.
-    // A failed cast releases the built action and throws the same invalid cast the language cast throws.
     public TAction CreateCombatAction<TAction>(CombatObject source, CombatObject target, bool chargeMana) where TAction : CombatAction
     {
         CombatAction? built = CreateCombatAction(source, target: target, chargeMana: chargeMana);
-        if (built is null)
-        {
-            // The caller asks for the action of a spell that builds one, so it reads on.
-            return default!;
-        }
-
-        if (built is TAction action)
-        {
-            return action;
-        }
-
-        RefCountedInitialization.ReleaseOnFailure(built);
-        throw new InvalidCastException($"Unable to cast object of type '{built.GetType()}' to type '{typeof(TAction)}'.");
+        // The caller asks for the action of a spell that builds one, so it reads on without a null test.
+        return (TAction)built!;
     }
 
     // Spells.PAS:178

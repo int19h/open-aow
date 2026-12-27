@@ -65,7 +65,6 @@ public class CombatUnit : CombatObject
             Troop? troop = default;
             troop = persister.Created("Troop", objectValue: troop);
             SetUnit(troop);
-            _ = (troop?.Release());
         }
         else
         {
@@ -681,27 +680,7 @@ public class CombatUnit : CombatObject
                 bool holdsPin = _holdsBattlePin;
                 _holdsBattlePin = false;
                 Troop = null;
-                bool isDisposed;
-                try
-                {
-                    isDisposed = previousTroop.ReleaseBattlePin(holdsPin);
-                }
-                catch
-                {
-                    // A battle count underflow throws after the holder pin is back. The count
-                    // goes back too, so this unit keeps nothing of a troop it let go.
-                    if (!previousTroop.IsDisposed)
-                    {
-                        _ = previousTroop.Release();
-                    }
-
-                    throw;
-                }
-
-                if (!isDisposed)
-                {
-                    _ = previousTroop.Release();
-                }
+                previousTroop.ReleaseBattlePin(holdsPin);
             }
 
             if (troop is not null)
@@ -716,18 +695,14 @@ public class CombatUnit : CombatObject
         }
     }
 
-    // The install half of SetUnit. The battle pin comes right after the count and before the party
-    // army add, so a retirement while the troop joins the party army waits for this unit. A throw
-    // gives the battle pin back before the count.
+    // The install half of SetUnit. The battle pin comes before the party army add, so a retirement
+    // while the troop joins the party army waits for this unit. A throw gives the battle pin back.
     private void InstallTroop(Troop troop)
     {
-        _ = troop.AddRef();
+        _holdsBattlePin = troop.AddBattlePin();
         Troop = troop;
-        bool isPinned = false;
         try
         {
-            _holdsBattlePin = troop.AddBattlePin();
-            isPinned = true;
             CombatParty? party = _party;
             if (party is not null && !Status.Contains(CombatObjectStatuses.Destroyed) && !troop.IsRetired)
             {
@@ -739,12 +714,7 @@ public class CombatUnit : CombatObject
             bool holdsPin = _holdsBattlePin;
             _holdsBattlePin = false;
             Troop = null;
-            bool isDisposed = isPinned ? troop.ReleaseBattlePin(holdsPin) : troop.IsDisposed;
-            if (!isDisposed)
-            {
-                _ = troop.Release();
-            }
-
+            troop.ReleaseBattlePin(holdsPin);
             throw;
         }
     }

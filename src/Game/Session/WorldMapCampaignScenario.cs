@@ -78,15 +78,23 @@ public sealed class WorldMapCampaignScenario : CampaignScenario
         Paths = [];
     }
 
+    /// <summary>A stored path below 0 is no path. The list still keeps <see cref="PathsDefault"/>.</summary>
+    private const int NoPath = -1;
+
     /// <summary>
     /// The path at <paramref name="index"/>. A scenario that stores fewer paths reads
-    /// <see cref="PathsDefault"/> past them, as <c>TIntegerList.Get</c> does.
+    /// <see cref="PathsDefault"/> past them, as <c>TIntegerList.Get</c> does. A stored path below 0 is none.
     /// </summary>
-    public int GetPath(int index) => Paths.ItemOrDefault(index, defaultValue: PathsDefault);
+    public int? GetPath(int index)
+    {
+        int stored = Paths.ItemOrDefault(index, defaultValue: PathsDefault);
+        return stored >= 0 ? stored : null;
+    }
 
     /// <summary>
     /// Sets the path at <paramref name="index"/>. A write past the stored paths grows the list and
     /// fills the gap with <see cref="PathsDefault"/>, as <c>TIntegerList.Put</c> does.
+    /// A missing path writes <see cref="NoPath"/>.
     /// </summary>
-    public void SetPath(int index, int value) => Paths.SetGrowing(index, value: value, fill: PathsDefault);
+    public void SetPath(int index, int? value) => Paths.SetGrowing(index, value: value ?? NoPath, fill: PathsDefault);
 }

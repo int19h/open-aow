@@ -334,14 +334,8 @@ public sealed class FastBattle(CustomNode? owner) : Battle(owner)
         }
 
         string rounds = string.Create(CultureInfo.InvariantCulture, handler: $"{firstRound + 1} - {endRound}");
-        UpdateHeaderCombatAction header = RefCountedInitialization.Run(
-            () => new UpdateHeaderCombatAction(null),
-            initialize: built =>
-            {
-                built.Holder = CreationHolder();
-                built.Header = FormatRound(rounds);
-            });
-        RefCountedInitialization.HandOffAndRelease(header, handOff: () => actions.Replace(roundStarts[firstRound], count: roundStarts[endRound] - roundStarts[firstRound], replacement: header));
+        UpdateHeaderCombatAction header = new(null) { Holder = CreationHolder(), Header = FormatRound(rounds) };
+        actions.Replace(roundStarts[firstRound], count: roundStarts[endRound] - roundStarts[firstRound], replacement: header);
     }
 
     private string FormatRound(string round) => AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), S: s_roundFormat), arguments: [round]);

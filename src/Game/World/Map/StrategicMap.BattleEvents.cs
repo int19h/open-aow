@@ -50,7 +50,6 @@ public sealed partial class StrategicMap
             return;
         }
 
-        _ = log.AddRef();
         _executeEventLogCallBacks.InsertFirst(new ExecuteEventLogInfo { Log = log, Done = ShowSeatedPlayerCallback, Seat = SeatedPlayer, WasSeatPlaying = IsPlaying(SeatedPlayer) });
     }
 

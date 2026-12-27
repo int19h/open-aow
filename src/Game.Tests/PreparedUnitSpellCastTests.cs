@@ -48,23 +48,16 @@ public sealed class PreparedUnitSpellCastTests
         public override int GetHitPoints() => 1;
     }
 
-    // The local input releases the caster after the dialog takes its own reference. This one keeps that reference.
+    // This input keeps the caster, as the dialog does while it is open.
     private sealed class HoldingPlayerInput : IPlayerInput
     {
         public UnitSpellCaster? Caster { get; private set; }
 
-        public void ChooseSpellTargets(SpellCaster caster)
+        public void ChooseSpellTargets(SpellCaster caster) => Caster = (UnitSpellCaster)caster;
+
+        public void ChooseCombatSpellTarget(CombatSpellCaster caster)
         {
-            if (caster is UnitSpellCaster unitCaster)
-            {
-                _ = unitCaster.AddRef();
-                Caster = unitCaster;
-            }
-
-            _ = caster.Release();
         }
-
-        public void ChooseCombatSpellTarget(CombatSpellCaster caster) => _ = caster.Release();
     }
 
     private sealed class PreparedCast : IDisposable
@@ -275,8 +268,8 @@ public sealed class PreparedUnitSpellCastTests
                     "selectionCount=" + caster.GetSelectionCount().ToString(CultureInfo.InvariantCulture),
                     "baseManaCost=" + costSpell.BaseManaCost.ToString(CultureInfo.InvariantCulture),
                     "castingMana=" + Hero.CastingMana(costSpell).ToString(CultureInfo.InvariantCulture),
-                    "requiredMana=" + caster.GetRequiredMana().ToString(CultureInfo.InvariantCulture),
-                    "gate=" + (caster.GetRequiredMana() - Hero.CastingMana(costSpell)).ToString(CultureInfo.InvariantCulture),
+                    "requiredMana=" + caster.GetRequiredMana()?.ToString(CultureInfo.InvariantCulture),
+                    "gate=" + (caster.GetRequiredMana() - Hero.CastingMana(costSpell))?.ToString(CultureInfo.InvariantCulture),
                     "castingPoints=" + Hero.GetCastingPoints().ToString(CultureInfo.InvariantCulture),
                     "castingPointsMax=" + Hero.GetCastingPointsMax().ToString(CultureInfo.InvariantCulture),
                     "playerMana=" + Human.MagicControl.Mana.ToString(CultureInfo.InvariantCulture),
@@ -296,7 +289,7 @@ public sealed class PreparedUnitSpellCastTests
             }
 
             _disposed = true;
-            _ = Caster?.Release();
+            Caster?.Dispose();
             _localInputField.SetValue(EngineFixture.Engine, value: _previousInput);
             HeroResource?.Dispose();
             Map.Dispose();
@@ -801,7 +794,9 @@ public sealed class PreparedUnitSpellCastTests
     private static int GateAmount(PreparedCast prepared, UnitSpellCaster caster)
     {
         Spell costSpell = prepared.Pack.SpellControl[caster.CasterSpellId] ?? throw new InvalidOperationException("The caster spell is not registered.");
-        return caster.GetRequiredMana() - prepared.Hero.CastingMana(costSpell);
+        return caster.GetRequiredMana() is { } required
+            ? required - prepared.Hero.CastingMana(costSpell)
+            : throw new InvalidOperationException("The caster has no mana cost.");
     }
 
     private static void AssertProcessed(PreparedCast prepared, UnitSpellCaster caster, int mana, int points, string log)
@@ -876,7 +871,7 @@ public sealed class PreparedUnitSpellCastTests
             Verdict verdict = caster.CanCast();
             bool allowed = verdict.IsAllowed;
             string reason = verdict.Text ?? "";
-            int required = caster.GetRequiredMana();
+            int required = caster.GetRequiredMana() ?? throw new InvalidOperationException("The caster has no mana cost.");
             string text = dialog.SelectionInfoLabel.Text;
             Color color = dialog.SelectionInfoLabel.TextColor;
             string described = prepared.Describe(caster, allowed: allowed, reason: reason);

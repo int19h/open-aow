@@ -688,6 +688,10 @@ public sealed partial class MapEvents(UIContext ui) : UIModule(ui)
         {
             screen.Open(this, caster);
         }
+        else
+        {
+            caster.Dispose();
+        }
     }
 
     // aowMapEvents.pas:507
@@ -898,10 +902,24 @@ public sealed partial class MapEvents(UIContext ui) : UIModule(ui)
         }
     }
 
+    // An open that throws leaves no window and no caster behind.
     internal static void ShowUnitSpellCaster(CastUnitSpellDialog dialog, UnitSpellCaster caster)
     {
-        _ = (dialog.CasterOrNull?.Release());
-        _ = caster.AddRef();
+        try
+        {
+            OpenUnitSpellCaster(dialog, caster);
+        }
+        catch
+        {
+            TeardownSequence.RunRelease(name: "spell caster", release: dialog.ClearCaster);
+            TeardownSequence.RunRelease(name: "half open window", release: () => dialog.Window.Visible = false);
+            throw;
+        }
+    }
+
+    private static void OpenUnitSpellCaster(CastUnitSpellDialog dialog, UnitSpellCaster caster)
+    {
+        dialog.ClearCaster();
         dialog.Caster = caster;
         Hero? hero = dialog.UI.Engine.StrategicMap.UnitControl.FindUnitInPlay<Hero>(dialog.Caster.CasterSourceId);
         if (hero is null)

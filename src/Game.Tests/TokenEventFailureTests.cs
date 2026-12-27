@@ -112,6 +112,31 @@ public sealed class TokenEventFailureTests
     }
 
     [Fact]
+    public void AnEventEndsOnceAfterItsLastRunOrWithItsExecutor()
+    {
+        TokenExecutor executor = new(null);
+        TwoRunToken executedToken = new();
+        TwoRunToken waitingToken = new();
+        executor.AddSystemEvent(executedToken);
+        executor.AddSystemEvent(waitingToken);
+
+        _ = executor.ProcessSystemTokenEvents();
+        Assert.Equal(0, executedToken.EndCount);
+
+        _ = executor.ProcessSystemTokenEvents();
+        Assert.Equal(1, executedToken.EndCount);
+        Assert.Equal(0, waitingToken.EndCount);
+
+        executor.Dispose();
+        Assert.Equal(1, executedToken.EndCount);
+        Assert.Equal(1, waitingToken.EndCount);
+        Assert.True(executedToken.IsDisposed);
+        Assert.True(waitingToken.IsDisposed);
+        Assert.True(executor.IsDisposed);
+        _ = Assert.Throws<ObjectDisposedException>(() => executor.AddSystemEvent(new TwoRunToken()));
+    }
+
+    [Fact]
     public void AThrowingMapChangedSubscriberIsLoggedWithTheDialog()
     {
         HostLog.ResetCaughtFailureSites();
@@ -137,9 +162,8 @@ public sealed class TokenEventFailureTests
     }
 
     // ExecuteStrike runs from FirstStrike with no inner try. A throw there is the outer catch.
-    // The strike is stored before damage generation, and the failure end releases it.
     [Fact]
-    public void AMeleeOuterCatchSpendsTheActivationAndReleasesTheStrike()
+    public void AMeleeOuterCatchSpendsTheActivation()
     {
         using MeleeArena arena = new();
         using StrategicMap strategicMap = new(null, holder: EngineFixture.Engine);
@@ -173,9 +197,6 @@ public sealed class TokenEventFailureTests
             Assert.Contains("TCMeleeToken", actualString: shown.Caption, comparisonType: StringComparison.Ordinal);
             Assert.Contains(errors.Entries, filter: entry => entry.Level == LogLevel.Error && entry.EventId == 35_521 && entry.Error is InvalidOperationException);
             Assert.Equal(0, attacker.MovePoints);
-            Assert.Null(token.Held);
-            Assert.NotNull(token.Recorded);
-            Assert.Equal(0, token.Recorded.RefCount);
             MeleeRound round = (MeleeRound)RequireField(typeof(TacticalBattleMeleeMoveTokenEvent), name: "_meleeRound").GetValue(token)!;
             Assert.Equal(0, round.Count);
         }
@@ -300,8 +321,8 @@ public sealed class TokenEventFailureTests
         }
     }
 
-    // The strike is executed and the combat logbook takes a reference. GetEnabled then throws.
-    // One logbook reference remains, so the logged action is still live.
+    // The strike is executed and the combat logbook takes it. GetEnabled then throws.
+    // The logged action stays in the logbook.
     [Fact]
     public void AnExecutedMeleeStrikeStaysInTheLogbookWhenALaterCallThrows()
     {
@@ -358,8 +379,7 @@ public sealed class TokenEventFailureTests
             DialogRequest shown = Assert.Single(dialogs.Requests);
             Assert.Equal("Error during Token ExeStrike", shown.Text);
             Assert.Contains(errors.Entries, filter: entry => entry.Level == LogLevel.Error && entry.EventId == 35_521 && entry.Error is InvalidOperationException);
-            Assert.True(LogbookHolds(arena.Combat, action: strike), userMessage: $"log {arena.Combat.Logbook.Actions.GetCount()} flag {arena.Combat.LogCombatActions} ref {strike.RefCount}");
-            Assert.Equal(1, strike.RefCount);
+            Assert.True(LogbookHolds(arena.Combat, action: strike), userMessage: $"log {arena.Combat.Logbook.Actions.GetCount()} flag {arena.Combat.LogCombatActions}");
             Assert.Equal(0, attacker.MovePoints);
         }
         finally
@@ -368,7 +388,7 @@ public sealed class TokenEventFailureTests
         }
     }
 
-    // The same executed strike reaches the normal end. FinishDone releases it, then Unselect throws.
+    // The same executed strike reaches the normal end, and Unselect throws there.
     [Fact]
     public void AnExecutedMeleeStrikeStaysInTheLogbookWhenUnselectThrows()
     {
@@ -407,7 +427,7 @@ public sealed class TokenEventFailureTests
         using IDisposable loggerScope = RtlHost.IsolateLoggerFactory(factory);
         try
         {
-            for (int attempt = 0; attempt < 48 && token.Held is not { RefCount: 2 }; attempt++)
+            for (int attempt = 0; attempt < 48 && (token.Held is null || !LogbookHolds(arena.Combat, action: token.Held)); attempt++)
             {
                 SetActionDone(attacker.UnitHexSprite);
                 SetActionDone(defender.UnitHexSprite);
@@ -416,7 +436,6 @@ public sealed class TokenEventFailureTests
 
             StrikeCombatAction strike = token.Held!;
             Assert.True(strike.Damage > 0);
-            Assert.True(strike.RefCount == 2, userMessage: $"ref {strike.RefCount} damage {strike.Damage} log {arena.Combat.Logbook!.Actions.GetCount()} flag {arena.Combat.LogCombatActions} points {attacker.MovePoints}");
             token.JumpTo(CombatMoveTokenEvent.TokenStep.End);
             sprite.Arm = true;
             SetActionDone(attacker.UnitHexSprite);
@@ -426,7 +445,6 @@ public sealed class TokenEventFailureTests
             DialogRequest shown = Assert.Single(dialogs.Requests);
             Assert.Equal("Error during Token", shown.Text);
             Assert.Contains(errors.Entries, filter: entry => entry.Level == LogLevel.Error && entry.EventId == 35_521 && entry.Error is InvalidOperationException);
-            Assert.Equal(1, strike.RefCount);
             Assert.True(LogbookHolds(arena.Combat, action: strike));
             Assert.Equal(0, attacker.MovePoints);
         }
@@ -436,9 +454,9 @@ public sealed class TokenEventFailureTests
         }
     }
 
-    // The touch action exists, then TouchSucceeded throws. The failure end releases that action.
+    // The touch action exists, then TouchSucceeded throws.
     [Fact]
-    public void ATouchFailureAfterTheActionIsCreatedReleasesIt()
+    public void ATouchFailureAfterTheActionIsCreatedEndsTheMove()
     {
         using MeleeArena arena = new();
         using StrategicMap strategicMap = new(null, holder: EngineFixture.Engine);
@@ -480,7 +498,6 @@ public sealed class TokenEventFailureTests
             DialogRequest shown = Assert.Single(dialogs.Requests);
             Assert.Equal("Error during Token ExeStrike", shown.Text);
             Assert.Contains(errors.Entries, filter: entry => entry.Level == LogLevel.Error && entry.EventId == 35_521 && entry.Error is InvalidOperationException);
-            Assert.Equal(0, ability.Created.RefCount);
             Assert.Equal(0, attacker.MovePoints);
         }
         finally
@@ -975,6 +992,21 @@ public sealed class TokenEventFailureTests
         return field;
     }
 
+    private sealed class TwoRunToken() : TokenEvent(null)
+    {
+        private int _runCount;
+
+        public int EndCount { get; private set; }
+
+        public override ExecuteResult Execute(TokenExecutor executor) => ++_runCount == 2 ? ExecuteResult.Done : ExecuteResult.Retry;
+
+        public override void Dispose()
+        {
+            EndCount++;
+            base.Dispose();
+        }
+    }
+
     private sealed class ThrowingToken() : TokenEvent(null!)
     {
         public override ExecuteResult Execute(TokenExecutor executor)
@@ -1165,20 +1197,11 @@ public sealed class TokenEventFailureTests
         }
     }
 
-    private sealed class ReadableMelee(CustomNode? owner) : TacticalBattleMeleeMoveTokenEvent(owner), IMeleeStrikeHolder
+    private sealed class ReadableMelee(CustomNode? owner) : TacticalBattleMeleeMoveTokenEvent(owner)
     {
         public StrikeCombatAction? Held => Strike;
 
-        public StrikeCombatAction? Recorded { get; private set; }
-
         public void JumpTo(TokenStep step) => Step = step;
-
-        // The failure end clears Strike. This copy stays so the test can read the released action.
-        void IMeleeStrikeHolder.HoldStrike(StrikeCombatAction action)
-        {
-            Recorded = action;
-            Strike = action;
-        }
     }
 
     // The damage role always hits. ExecuteDamage marks the unit, and the next enabled read throws.
@@ -1238,7 +1261,7 @@ public sealed class TokenEventFailureTests
         }
     }
 
-    private sealed class ReleasedTouchAction(CustomNode? owner) : CombatAction(owner!)
+    private sealed class ThrowingTouchAction(CustomNode? owner) : CombatAction(owner!)
     {
         public override bool TouchSucceeded => throw new InvalidOperationException("touch");
     }
@@ -1250,13 +1273,13 @@ public sealed class TokenEventFailureTests
         {
         }
 
-        public ReleasedTouchAction? Created { get; private set; }
+        public ThrowingTouchAction? Created { get; private set; }
 
         public override CombatAction? CreateTouchMoveCombatAction(CombatUnit source, CombatUnit? target)
         {
             _ = source;
             _ = target;
-            ReleasedTouchAction created = new(null) { Holder = CreationHolder() };
+            ThrowingTouchAction created = new(null) { Holder = CreationHolder() };
             Created = created;
             return created;
         }

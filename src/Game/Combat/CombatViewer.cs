@@ -69,15 +69,12 @@ public sealed class CombatViewer : IDisposable
         }
 
         _replayStarted = false;
-        bool held = false;
         bool active = false;
         try
         {
             PresentationSeedGuard.ProtectCombatReplay(Engine, replaySeed: ref _replaySeed, replayStarted: ref _replayStarted, replay: () =>
             {
                 Status = CombatViewerStatuses.Initialized;
-                _ = logbook.AddRef();
-                held = true;
                 Logbook = logbook;
                 Position = 0;
                 Time = -1;
@@ -98,14 +95,7 @@ public sealed class CombatViewer : IDisposable
                     Combat.Clear();
                 }
             });
-            TeardownSequence.RunRelease(name: "combat viewer log", release: () =>
-            {
-                if (held)
-                {
-                    _ = Logbook.Release();
-                    Logbook = null;
-                }
-            });
+            Logbook = null;
             TeardownSequence.RunRelease(name: "combat viewer status", release: () => Status &= ~CombatViewerStatuses.Initialized);
             throw;
         }
@@ -130,7 +120,6 @@ public sealed class CombatViewer : IDisposable
         {
             Combat.Deactivate();
             Combat.Clear();
-            _ = Logbook.Release();
             Logbook = null;
             Status &= ~CombatViewerStatuses.Initialized;
         }

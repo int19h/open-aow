@@ -25,8 +25,7 @@ public class HuntAIGroupControl(CustomNode? owner) : AIGroupControl(owner)
             if (army is not null)
             {
                 HuntAIGroup group = Group;
-                bool found = false;
-                found = group.TargetUnitIds.Any(unitId => army.Army.Units.IndexOfId(unitId) != -1);
+                bool found = group.TargetUnitIds.Any(unitId => army.Army.Units.IndexOfId(unitId) != -1);
                 if (found)
                 {
                     SetupCP(target);
