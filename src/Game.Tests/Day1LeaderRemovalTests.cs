@@ -187,7 +187,7 @@ public sealed class Day1LeaderRemovalTests
             // The write lands in the user directory of the session.
             string saved = Path.Combine(InstalledSave.Root, "Save", $"day1{FileBoundary.WriteExtension(DocumentKind.Save)}");
             session.Engine.SaveHsm(saved, progress: null, profile: GameProfile.WorldMap);
-            session.Engine.LoadHsm(saved, edit: false, progress: null!, profile: GameProfile.WorldMap);
+            _ = session.Engine.LoadHsm(saved, edit: false, progress: null!, profile: GameProfile.WorldMap);
             map = (StrategicMap)session.Engine.HexSpriteMap!;
             map.Activate();
             Assert.Equal((1, gameType), actual: (map.Day, map.GameType));

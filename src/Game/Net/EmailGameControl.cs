@@ -167,11 +167,11 @@ public sealed class EmailGameControl : EngineObject
         => ValidateIncomingGame(fileName, destination: destination, onFailure: null).Destination;
 
     internal IncomingMail ValidateIncomingGame(string fileName, string destination, Action<Exception>? onFailure)
-        => ValidateIncoming(destination, onFailure: onFailure, loadIncoming: () => GetEngine().CreatePreviewHsm<StrategicMap>(fileName, profile: GameProfile.WorldMap));
+        => ValidateIncoming(destination, onFailure: onFailure, loadIncoming: () => GetEngine().CreatePreviewHsm<StrategicMap>(fileName, profile: GameProfile.WorldMap).Value);
 
     // The bytes were already read. The preview does not open fileName.
     internal IncomingMail ValidateIncomingGame(byte[] bytes, string fileName, string destination, Action<Exception>? onFailure)
-        => ValidateIncoming(destination, onFailure: onFailure, loadIncoming: () => GetEngine().CreatePreviewHsm<StrategicMap>(bytes, fileName: fileName, profile: GameProfile.WorldMap));
+        => ValidateIncoming(destination, onFailure: onFailure, loadIncoming: () => GetEngine().CreatePreviewHsm<StrategicMap>(bytes, fileName: fileName, profile: GameProfile.WorldMap).Value);
 
     private IncomingMail ValidateIncoming(string destination, Action<Exception>? onFailure, Func<StrategicMap?> loadIncoming)
     {
@@ -206,7 +206,7 @@ public sealed class EmailGameControl : EngineObject
                             name = incomingMap.Players.GetPlayers(incomingMap.CurrentPlayer).PbemSettings.EmailGame.Name;
                             if (RtlHost.Files.FileExists($"{GetEngine().StartupDirectory}EmailIn\\{name}.asg"))
                             {
-                                previousMap = GetEngine().CreatePreviewHsm<StrategicMap>($"{GetEngine().StartupDirectory}EmailIn\\{name}.asg", profile: GameProfile.WorldMap);
+                                previousMap = GetEngine().CreatePreviewHsm<StrategicMap>($"{GetEngine().StartupDirectory}EmailIn\\{name}.asg", profile: GameProfile.WorldMap).Value;
                                 if (previousMap is not null)
                                 {
                                     // The previous map has its own player count (deviations.md section 100).

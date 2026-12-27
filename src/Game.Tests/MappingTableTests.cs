@@ -203,7 +203,7 @@ public sealed class MappingTableTests
             _ = files.SetCurrentDirectory(InstalledSave.Root);
             RtlHost.Files = files;
             ImageLibraries.BaseImageLibraryPath = InstalledSave.Root + Path.DirectorySeparatorChar;
-            engine.LoadHss(
+            _ = engine.LoadHss(
                 Path.Combine(InstalledSave.Root, "Release", "Release.hss"),
                 edit: false,
                 progress: null,

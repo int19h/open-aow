@@ -133,7 +133,7 @@ public sealed class BlankTerrainIndexTests
         using BattleEngine battle = new();
         using RandomBattleMapGenerator generator = new(battle.Engine);
         CombatMap? generated = generator.RandomMap(null, x: 32, y: 32, mapLevel: 0);
-        Assert.True(generated is not null, userMessage: FileBoundary.LastFailure?.ToJson() ?? "The tactical map load returned null.");
+        Assert.True(generated is not null, userMessage: "The tactical map load returned null.");
         sbyte[] samples = (sbyte[])MemberNames.Field(typeof(RandomBattleMapGenerator), name: "_terrain")!.GetValue(generator)!;
         Assert.Equal((sbyte)TerrainType.Grass, samples[0]);
         for (int neighbour = 1; neighbour <= 6; neighbour++)
@@ -152,7 +152,7 @@ public sealed class BlankTerrainIndexTests
         using BattleEngine battle = new(grassCentre: false);
         using RandomBattleMapGenerator generator = new(battle.Engine);
         CombatMap? generated = generator.RandomMap(null, x: 32, y: 32, mapLevel: 0);
-        Assert.True(generated is not null, userMessage: FileBoundary.LastFailure?.ToJson() ?? "The tactical map load returned null.");
+        Assert.True(generated is not null, userMessage: "The tactical map load returned null.");
         sbyte[] samples = (sbyte[])MemberNames.Field(typeof(RandomBattleMapGenerator), name: "_terrain")!.GetValue(generator)!;
         for (int sample = 0; sample <= 6; sample++)
         {
@@ -161,7 +161,7 @@ public sealed class BlankTerrainIndexTests
 
         int[] painted = PlayableTerrains(battle.Engine);
         string fullName = FileBoundary.ReadName(battle.Engine.StartupDirectory + "TCMaps\\Blank000.HSM");
-        Assert.NotNull(battle.Engine.LoadHsmMap(fullName, edit: false, progress: null, profile: GameProfile.TacticalMap));
+        Assert.NotNull(battle.Engine.LoadHsmMap(fullName, edit: false, progress: null, profile: GameProfile.TacticalMap).Map);
         Assert.Equal(PlayableTerrains(battle.Engine), painted);
         battle.Guard.Verify();
     }
@@ -180,7 +180,7 @@ public sealed class BlankTerrainIndexTests
 
         using RandomBattleMapGenerator generator = new(battle.Engine);
         CombatMap? generated = generator.RandomMap(null, x: 32, y: 32, mapLevel: 0);
-        Assert.True(generated is not null, userMessage: FileBoundary.LastFailure?.ToJson() ?? "The tactical map load returned null.");
+        Assert.True(generated is not null, userMessage: "The tactical map load returned null.");
         sbyte[] samples = (sbyte[])MemberNames.Field(typeof(RandomBattleMapGenerator), name: "_terrain")!.GetValue(generator)!;
         Assert.Equal((sbyte)TerrainType.Grass, samples[0]);
         for (int neighbour = 1; neighbour <= 6; neighbour++)

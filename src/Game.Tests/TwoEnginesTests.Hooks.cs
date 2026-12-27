@@ -104,27 +104,23 @@ public sealed partial class TwoEnginesTests
         }
     }
 
-    // A game on another thread reads its own refusals.
+    // Each refusal comes back from the call that recorded it. Another thread's refusal is another record.
     [Fact]
     public void ARefusedFileIsNotSeenByAnotherThread()
     {
-        FileBoundary.RecordLoadFailure("first.asg", profile: GameProfile.WorldMap, operation: "open", error: new InvalidDataException("The first game is broken."));
-        FileLogRecord? failure = FileBoundary.LastFailure;
-        FileLogRecord? failureAtStart = failure;
+        FileLogRecord failure = FileBoundary.RecordLoadFailure("first.asg", profile: GameProfile.WorldMap, operation: "open", error: new InvalidDataException("The first game is broken."));
         FileLogRecord? otherFailure = null;
         Thread otherThread = new(() =>
         {
-            failureAtStart = FileBoundary.LastFailure;
-            FileBoundary.RecordLoadFailure("second.asg", profile: GameProfile.WorldMap, operation: "open", error: new InvalidDataException("The second game is broken."));
-            otherFailure = FileBoundary.LastFailure;
+            otherFailure = FileBoundary.RecordLoadFailure("second.asg", profile: GameProfile.WorldMap, operation: "open", error: new InvalidDataException("The second game is broken."));
         });
         otherThread.Start();
         otherThread.Join();
 
-        Assert.NotNull(failure);
-        Assert.Null(failureAtStart);
+        Assert.Equal("first.asg", failure.Path);
         Assert.NotNull(otherFailure);
-        Assert.Same(failure, FileBoundary.LastFailure);
+        Assert.Equal("second.asg", otherFailure.Path);
+        Assert.NotSame(failure, otherFailure);
     }
 
     private static void AddSprite(MapField field, Action loaded)

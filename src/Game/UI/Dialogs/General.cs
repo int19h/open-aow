@@ -717,14 +717,14 @@ public sealed partial class General(UIContext ui) : UIModule(ui)
                     s += "\\Scenario\\Custom";
                     _ = RtlHost.Files.SetCurrentDirectory(s);
                     string crap = FileBoundary.ReadName("Crap.hsm");
-                    FileLogRecord? crapFailure = FileBoundary.LastFailure;
-                    if (LoadGame(this, name: crap))
+                    (bool Loaded, FileLogRecord? Record) crapLoaded = LoadGame(this, name: crap);
+                    if (crapLoaded.Loaded)
                     {
                         StartGame(this);
                     }
                     else
                     {
-                        UI.FileDialogWindow.PresentLoadFailure(crap, previousFailure: crapFailure);
+                        UI.FileDialogWindow.PresentLoadFailure(crap, recorded: crapLoaded.Record);
                     }
 
                     break;
@@ -733,14 +733,14 @@ public sealed partial class General(UIContext ui) : UIModule(ui)
                     s += "\\Scenario\\Custom";
                     _ = RtlHost.Files.SetCurrentDirectory(s);
                     string demoMap = FileBoundary.ReadName("demomap.hsm");
-                    FileLogRecord? demoFailure = FileBoundary.LastFailure;
-                    if (LoadGame(this, name: demoMap))
+                    (bool Loaded, FileLogRecord? Record) demoLoaded = LoadGame(this, name: demoMap);
+                    if (demoLoaded.Loaded)
                     {
                         StartGame(this);
                     }
                     else
                     {
-                        UI.FileDialogWindow.PresentLoadFailure(demoMap, previousFailure: demoFailure);
+                        UI.FileDialogWindow.PresentLoadFailure(demoMap, recorded: demoLoaded.Record);
                     }
                     break;
                 default:
@@ -769,7 +769,7 @@ public sealed partial class General(UIContext ui) : UIModule(ui)
     internal static bool HasModalWindow(General controller) => controller.Manager.Children.Reverse().Any(item => item is WindowControl window &&
                                                                             window != controller.UI.MapWindow.MainWindow && window.Modal && window.Visible);
 
-    internal static bool LoadGame(General controller, string name)
+    internal static (bool Loaded, FileLogRecord? Record) LoadGame(General controller, string name)
     {
         // The map is read beside the installed one. While that read runs, the other windows are
         // hidden, so a draw shows the map being read and not the old windows. They come back
@@ -781,11 +781,11 @@ public sealed partial class General(UIContext ui) : UIModule(ui)
         GameEngine engine = controller.UI.Engine;
         int previousOverlay = controller.Manager.PendingOverlayPriority;
         ShowLoadProgress(controller, name: name);
-        GameMap? map = null;
+        (GameMap? Map, FileLogRecord? Record) opened = default;
         List<DroppedObject> dropped = [];
         try
         {
-            map = ReadWhileWindowsAreHeld(controller, read: () => engine.ReadGameBeside(
+            opened = ReadWhileWindowsAreHeld(controller, read: () => engine.ReadGameBeside(
                 name,
                 progress: (_, message, progression) => controller.MapProgress(message, progression),
                 profile: GameProfile.WorldMap,
@@ -796,18 +796,18 @@ public sealed partial class General(UIContext ui) : UIModule(ui)
             HideLoadProgress(controller, overlay: previousOverlay);
         }
 
-        if (map is null)
+        if (opened.Map is null)
         {
             ShowDeferredUserMessages(controller);
             ReportDroppedObjects(controller, name: name, dropped: dropped);
             engine.StrategicMapOrNull?.RecallExit();
-            return false;
+            return (false, opened.Record);
         }
 
         _ = AudioHost.SongPlayer.Stop(false);
         AudioHost.SongPlayer.Songs.Clear();
         _ = (AudioHost.SoundSystem?.FadeMusicVolume(0, speed: 1));
-        engine.InstallReadMap(map);
+        engine.InstallReadMap(opened.Map);
         ShowDeferredUserMessages(controller);
         ReportDroppedObjects(controller, name: name, dropped: dropped);
         if (engine.Demo && engine.StrategicMapOrNull is not null && !engine.StrategicMap.ShowAllPlayers)
@@ -816,13 +816,14 @@ public sealed partial class General(UIContext ui) : UIModule(ui)
         }
 
         controller.Manager.OverlayPriority = 0;
-        return engine.StrategicMapOrNull is not null;
+        bool loaded = engine.StrategicMapOrNull is not null;
+        return (loaded, Record: loaded ? null : opened.Record);
     }
 
     // Holds the running game's windows, runs the read and puts the windows back.
     // The read shows no window. The caller shows a message or an error after this returns.
     // In a load that installs, the install runs before that message, so the close does not hide it.
-    internal static GameMap? ReadWhileWindowsAreHeld(General controller, Func<GameMap?> read)
+    internal static (GameMap? Map, FileLogRecord? Record) ReadWhileWindowsAreHeld(General controller, Func<(GameMap? Map, FileLogRecord? Record)> read)
     {
         List<(UIComponent Control, bool Visible)> held = controller.UI.Engine.StrategicMapOrNull is not null
             ? HoldWindowsForLoad(controller)

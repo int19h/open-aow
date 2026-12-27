@@ -49,12 +49,19 @@ public sealed class PreviewCacheTests : IDisposable
     private static string Name(byte[] image)
         => ((JsonString)((JsonObject)GameFiles.ImportImage(image, GameProfile.HeroList.Profile, kind: "hero-list").Document["root"]!)["LibraryName"]!).Value;
 
+    private static byte[] Image(FileOutcome<byte[]?> outcome)
+        => outcome is FileOutcome<byte[]?>.Worked { Value: byte[] image }
+            ? image
+            : throw new InvalidOperationException(outcome.Refusal?.ToString() ?? "The preview returned no image.");
+
     [Fact]
     public void SecondPreviewOfTheSameBytesComesFromTheCache()
     {
         File.WriteAllBytes(Shipped("a.ahl"), bytes: HeroList("Alpha"));
         Install();
-        Assert.Equal(FileBoundary.Load(Shipped("a.ahl"), profile: GameProfile.HeroList, operation: "preview"), actual: FileBoundary.Load(Shipped("a.ahl"), profile: GameProfile.HeroList, operation: "preview"));
+        Assert.Equal(
+            Image(FileBoundary.Load(Shipped("a.ahl"), profile: GameProfile.HeroList, operation: "preview")),
+            Image(FileBoundary.Load(Shipped("a.ahl"), profile: GameProfile.HeroList, operation: "preview")));
         Assert.Equal([false, true], _log.Select(r => r.Cached));
         Assert.Equal("root", _log[1].Layer);
     }
@@ -75,11 +82,11 @@ public sealed class PreviewCacheTests : IDisposable
     {
         File.WriteAllBytes(Shipped("a.ahl"), bytes: HeroList("Alpha"));
         Install();
-        Assert.Equal("Alpha", Name(FileBoundary.Load(Shipped("a.ahl"), profile: GameProfile.HeroList, operation: "preview")!));
+        Assert.Equal("Alpha", Name(Image(FileBoundary.Load(Shipped("a.ahl"), profile: GameProfile.HeroList, operation: "preview"))));
         DateTime time = File.GetLastWriteTimeUtc(Shipped("a.ahl"));
         File.WriteAllBytes(Shipped("a.ahl"), bytes: HeroList("Alphb"));
         File.SetLastWriteTimeUtc(Shipped("a.ahl"), lastWriteTimeUtc: time);
-        Assert.Equal("Alphb", Name(FileBoundary.Load(Shipped("a.ahl"), profile: GameProfile.HeroList, operation: "preview")!));
+        Assert.Equal("Alphb", Name(Image(FileBoundary.Load(Shipped("a.ahl"), profile: GameProfile.HeroList, operation: "preview"))));
         Assert.All(_log, r => Assert.False(r.Cached));
     }
 
@@ -88,11 +95,11 @@ public sealed class PreviewCacheTests : IDisposable
     {
         File.WriteAllBytes(Shipped("a.ahl"), bytes: HeroList("Alpha"));
         Install();
-        Assert.Equal("Alpha", Name(FileBoundary.Load(Shipped("a.ahl"), profile: GameProfile.HeroList, operation: "preview")!));
+        Assert.Equal("Alpha", Name(Image(FileBoundary.Load(Shipped("a.ahl"), profile: GameProfile.HeroList, operation: "preview"))));
         _ = Directory.CreateDirectory(Path.GetDirectoryName(UserCopy("a.ahl"))!);
         File.WriteAllBytes(UserCopy("a.ahl"), bytes: HeroList("Alpha"));
         Install();
-        Assert.Equal("Alpha", Name(FileBoundary.Load(Shipped("a.ahl"), profile: GameProfile.HeroList, operation: "preview")!));
+        Assert.Equal("Alpha", Name(Image(FileBoundary.Load(Shipped("a.ahl"), profile: GameProfile.HeroList, operation: "preview"))));
         Assert.Equal(["root", "user"], _log.Select(r => r.Layer));
         Assert.All(_log, r => Assert.False(r.Cached));
     }
@@ -110,12 +117,12 @@ public sealed class PreviewCacheTests : IDisposable
         Install();
         foreach (string? name in names)
         {
-            Assert.NotNull(FileBoundary.Load(Shipped(name), profile: GameProfile.HeroList, operation: "preview"));
+            _ = Image(FileBoundary.Load(Shipped(name), profile: GameProfile.HeroList, operation: "preview"));
         }
 
         foreach (string? name in names)
         {
-            Assert.NotNull(FileBoundary.Load(Shipped(name), profile: GameProfile.HeroList, operation: "preview"));
+            _ = Image(FileBoundary.Load(Shipped(name), profile: GameProfile.HeroList, operation: "preview"));
         }
 
         Assert.Equal(40, _log.Take(40).Count(r => !r.Cached));
@@ -149,9 +156,10 @@ public sealed class PreviewCacheTests : IDisposable
         _ = FileBoundary.Load(Shipped("a.ahl"), profile: GameProfile.HeroList, operation: "preview");
         _ = FileBoundary.Load(Shipped("b.ahl"), profile: GameProfile.HeroList, operation: "preview");
         File.WriteAllBytes(Shipped("b.ahl"), bytes: "{\"$format\": \"OpenAoW\""u8.ToArray());
-        Assert.Null(FileBoundary.Load(Shipped("b.ahl"), profile: GameProfile.HeroList, operation: "preview"));
-        Assert.Equal(Shipped("b.ahl"), FileBoundary.LastFailure!.Path);
-        Assert.Equal("Alpha", Name(FileBoundary.Load(Shipped("a.ahl"), profile: GameProfile.HeroList, operation: "preview")!));
+        FileOutcome<byte[]?> refused = FileBoundary.Load(Shipped("b.ahl"), profile: GameProfile.HeroList, operation: "preview");
+        Assert.True(refused is FileOutcome<byte[]?>.Refused);
+        Assert.Equal(Shipped("b.ahl"), refused.Refusal!.Path);
+        Assert.Equal("Alpha", Name(Image(FileBoundary.Load(Shipped("a.ahl"), profile: GameProfile.HeroList, operation: "preview"))));
         Assert.True(_log[^1].Cached);
     }
 }

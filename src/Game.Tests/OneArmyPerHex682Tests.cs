@@ -569,7 +569,7 @@ public sealed class OneArmyPerHex682Tests(ITestOutputHelper output)
             GameEngine engine = Map.GetEngine();
             string saved = Path.Combine(InstalledSave.Root, "Save", $"hex682{FileBoundary.WriteExtension(DocumentKind.Save)}");
             engine.SaveHsm(saved, progress: null, profile: GameProfile.WorldMap);
-            engine.LoadHsm(saved, edit: false, progress: null!, profile: GameProfile.WorldMap);
+            _ = engine.LoadHsm(saved, edit: false, progress: null!, profile: GameProfile.WorldMap);
             Map = (StrategicMap)engine.HexSpriteMap!;
             Map.Activate();
         }
