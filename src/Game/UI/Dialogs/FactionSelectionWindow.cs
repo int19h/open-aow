@@ -247,11 +247,10 @@ public sealed partial class FactionSelectionWindow(UIContext ui) : UIModule(ui)
         int id = WorldMapCampaign.GetCampaignScenario(campaign, index: 0).GetPath(0);
         WorldMapCampaignScenario campaignScenario = WorldMapCampaign.GetCampaignScenario(index: campaign.Scenarios.IndexOfId(id), campaign: dialog.UI.WorldMap.Campaign);
         string previewName = FileBoundary.ReadName($"{dialog.UI.Engine.StartupDirectory}Scenario\\Campaign\\{campaignScenario.FileName}");
-        FileLogRecord? previousPreview = FileBoundary.LastFailure;
-        StrategicMap? hexSpriteMap = dialog.UI.Engine.CreatePreviewHsm<StrategicMap>(previewName, profile: GameProfile.WorldMap);
-        if (hexSpriteMap is null)
+        Opened<StrategicMap> preview = dialog.UI.Engine.CreatePreviewHsm<StrategicMap>(previewName, profile: GameProfile.WorldMap);
+        if (preview.Value is not StrategicMap hexSpriteMap)
         {
-            dialog.UI.FileDialogWindow.PresentLoadFailure(previewName, previousFailure: previousPreview);
+            dialog.UI.FileDialogWindow.PresentLoadFailure(previewName, recorded: preview.Recorded);
             return false;
         }
 
@@ -263,8 +262,8 @@ public sealed partial class FactionSelectionWindow(UIContext ui) : UIModule(ui)
         if (players is null)
         {
             InvalidOperationException error = new("The first campaign scenario has no human player.");
-            FileBoundary.RecordLoadFailure(previewName, profile: GameProfile.WorldMap, operation: "preview", error: error);
-            dialog.UI.FileDialogWindow.PresentLoadFailure(previewName, previousFailure: previousPreview);
+            FileLogRecord recorded = FileBoundary.RecordLoadFailure(previewName, profile: GameProfile.WorldMap, operation: "preview", error: error);
+            dialog.UI.FileDialogWindow.PresentLoadFailure(previewName, recorded: recorded);
             hexSpriteMap.Dispose();
             return false;
         }
@@ -290,22 +289,22 @@ public sealed partial class FactionSelectionWindow(UIContext ui) : UIModule(ui)
     private static bool LoadWorldCampaign(WorldMap dialog, string name)
     {
         string fileName = FileBoundary.ReadName($"{dialog.UI.Engine.StartupDirectory}Scenario\\Campaign\\{name}");
-        FileLogRecord? previousFailure = FileBoundary.LastFailure;
         WorldMapCampaign? before = dialog.UI.Engine.Campaign;
+        FileLogRecord? recorded = null;
         try
         {
-            _ = DroppedObjectReport.Load(dialog.UI, fileName: fileName, load: dropped => dialog.UI.Engine.LoadCampaign(fileName, dropped: dropped));
+            _ = DroppedObjectReport.Load(dialog.UI, fileName: fileName, load: dropped => { recorded = dialog.UI.Engine.LoadCampaign(fileName, dropped: dropped); });
         }
-        catch (GameFileErrorException)
+        catch (GameFileErrorException error)
         {
-            dialog.UI.FileDialogWindow.PresentLoadFailure(fileName, previousFailure: previousFailure);
+            dialog.UI.FileDialogWindow.PresentLoadFailure(fileName, recorded: error.Record);
             return false;
         }
 
         WorldMapCampaign? after = dialog.UI.Engine.Campaign;
         if (after is null || ReferenceEquals(after, objB: before))
         {
-            dialog.UI.FileDialogWindow.PresentLoadFailure(fileName, previousFailure: previousFailure);
+            dialog.UI.FileDialogWindow.PresentLoadFailure(fileName, recorded: recorded);
             return false;
         }
 

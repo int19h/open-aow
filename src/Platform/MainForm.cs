@@ -121,7 +121,7 @@ public sealed class MainForm : IGameHost, IDisplayEvents, IDisposable
     private void FormCreate()
     {
         CombatClasses.Register(UI.Engine);
-        UI.Engine.InitializeHexSpriteSet($"{UI.Engine.StartupDirectory}RELEASE\\RELEASE.HSS", progress: null);
+        _ = UI.Engine.InitializeHexSpriteSet($"{UI.Engine.StartupDirectory}RELEASE\\RELEASE.HSS", progress: null);
         _windowState = UI.Engine.Registry.GetMainWindowState();
         UI.SoundDialog.MusicVolumeSlider.Position = UI.Engine.Registry.GetMusicVolume();
         UI.SoundDialog.EffectsVolumeSlider.Position = UI.Engine.Registry.GetSfxVolume();

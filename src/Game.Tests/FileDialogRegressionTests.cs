@@ -603,8 +603,7 @@ public sealed class FileDialogRegressionTests : IDisposable
     {
         GameEngine engine = EngineFixture.Engine;
         string source = WriteSave("running.oasg");
-        GameFileTree? tree = FileBoundary.Open(source, profile: GameProfile.WorldMap);
-        Assert.NotNull(tree);
+        GameFileTree tree = Assert.IsType<FileOutcome<GameFileTree>.Worked>(FileBoundary.Open(source, profile: GameProfile.WorldMap)).Value;
         StrategicMap map = (StrategicMap)engine.CreateEngineObject(tree.ClassId, owner: engine);
         engine.ReadTree(tree, objectValue: map, progress: null, preview: false);
         engine.HexSpriteMap = map;

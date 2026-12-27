@@ -478,8 +478,9 @@ public sealed class PbemCheckEmailTests
     {
         using CheckEmail check = new(localAddress: "nobody@example.invalid");
         string seat;
-        using (StrategicMap map = check.Dialog.UI.Engine.CreatePreviewHsm<StrategicMap>(check.Attachment, profile: GameProfile.WorldMap)
-            ?? throw new InvalidOperationException("The turn file does not load."))
+        Opened<StrategicMap> openedTurn = check.Dialog.UI.Engine.CreatePreviewHsm<StrategicMap>(check.Attachment, profile: GameProfile.WorldMap);
+        using (StrategicMap map = openedTurn.Value
+            ?? throw new InvalidOperationException(openedTurn.Recorded?.ToString() ?? "The turn file does not load."))
         {
             Player seatPlayer = map.Players.GetPlayers(map.CurrentPlayer);
             EmailGame incomingGame = seatPlayer.PbemSettings.EmailGame;
@@ -530,8 +531,9 @@ public sealed class PbemCheckEmailTests
             engine.StoreInFile(check.Attachment, objectValue: loaded, progress: null, profile: GameProfile.WorldMap);
         }
 
-        using (StrategicMap saved = engine.CreatePreviewHsm<StrategicMap>(check.Attachment, profile: GameProfile.WorldMap)
-            ?? throw new InvalidOperationException("The written turn does not load."))
+        Opened<StrategicMap> openedSaved = engine.CreatePreviewHsm<StrategicMap>(check.Attachment, profile: GameProfile.WorldMap);
+        using (StrategicMap saved = openedSaved.Value
+            ?? throw new InvalidOperationException(openedSaved.Recorded?.ToString() ?? "The written turn does not load."))
         {
             Player seatPlayer = saved.Players.GetPlayers(saved.CurrentPlayer);
             EmailGame incoming = seatPlayer.PbemSettings.EmailGame;
@@ -1035,8 +1037,9 @@ public sealed class PbemCheckEmailTests
             Attachment = Path.Combine(folder, AttachmentName);
             File.Copy(PbemSendHostTests.PbemTurnFactAttribute.TurnFile, destFileName: Attachment);
             GameEngine engine = _session.Engine;
-            StrategicMap map = engine.CreatePreviewHsm<StrategicMap>(Attachment, profile: GameProfile.WorldMap)
-                ?? throw new InvalidOperationException($"The turn file does not load: {FileBoundary.LastFailure}");
+            Opened<StrategicMap> openedTurn = engine.CreatePreviewHsm<StrategicMap>(Attachment, profile: GameProfile.WorldMap);
+            StrategicMap map = openedTurn.Value
+                ?? throw new InvalidOperationException($"The turn file does not load: {openedTurn.Recorded}");
             Player seat = map.Players.GetPlayers(map.CurrentPlayer)!;
             EmailGame game = seat.PbemSettings!.EmailGame!;
             GameName = game.Name;

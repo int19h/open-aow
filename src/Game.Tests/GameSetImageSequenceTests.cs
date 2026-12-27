@@ -45,7 +45,7 @@ public sealed class GameSetImageSequenceTests
             RtlHost.Files = files;
             ImageLibraries.BaseImageLibraryPath = InstalledSave.Root + Path.DirectorySeparatorChar;
             EngineFixture.Engine.GamePack = loaded;
-            EngineFixture.Engine.LoadHss(
+            _ = EngineFixture.Engine.LoadHss(
                 Path.Combine(InstalledSave.Root, "Release", "Release.hss"),
                 edit: false,
                 progress: null,

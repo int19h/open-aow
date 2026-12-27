@@ -443,7 +443,7 @@ public partial class GameEngine : OwningNode
         }
         if (owned is { Count: > 0 })
         {
-            FileBoundary.RecordDropped(fileName, profile: profile, operation: "open", dropped: owned[0]);
+            _ = FileBoundary.RecordDropped(fileName, profile: profile, operation: "open", dropped: owned[0]);
         }
     }
 

@@ -365,6 +365,7 @@
               "$type": "Aow.Game.Session.SetupHost"
             },
             "SetupControl._phase": 0,
+            "SetupControl._pickRecord": null,
             "SetupControl._transport": {
               "$type": "Aow.Game.Net.SetupTransport"
             },
@@ -466,6 +467,7 @@
               "$type": "Aow.Game.Session.SetupHost"
             },
             "SetupControl._phase": 0,
+            "SetupControl._pickRecord": null,
             "SetupControl._transport": {
               "$type": "Aow.Game.Net.SetupTransport"
             },
@@ -496,6 +498,7 @@
               "SetupControl._engine": null,
               "SetupControl._host": null,
               "SetupControl._phase": 0,
+              "SetupControl._pickRecord": null,
               "SetupControl._transport": null,
               "SetupControl._updateCount": 0
             }

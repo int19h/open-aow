@@ -1306,8 +1306,7 @@ public sealed partial class StrategicMap : GameMap, IPlayerListObserver
         }
         catch (Exception error) when (error is ArgumentException or UnauthorizedAccessException or NotSupportedException or PathTooLongException)
         {
-            FileBoundary.RecordRefusedWrite(fileName, profile: GameProfile.WorldMap, error: error);
-            throw new GameFileErrorException(FileBoundary.LastFailure!);
+            throw new GameFileErrorException(FileBoundary.RecordRefusedWrite(fileName, profile: GameProfile.WorldMap, error: error));
         }
 
         // The initialize step below sets it.
@@ -2448,12 +2447,11 @@ public sealed partial class StrategicMap : GameMap, IPlayerListObserver
             return true;
         }
 
-        FileLogRecord? previousFailure = FileBoundary.LastFailure;
         string fullName = FileBoundary.ReadName(GetEngine().StartupDirectory + fileName);
-        CombatMap? loaded = GetEngine().LoadHsmMap<CombatMap>(fullName, edit: false, progress: null, profile: GameProfile.TacticalMap);
-        if (loaded is null)
+        Opened<CombatMap> opened = GetEngine().LoadHsmMap<CombatMap>(fullName, edit: false, progress: null, profile: GameProfile.TacticalMap);
+        if (opened.Value is not CombatMap loaded)
         {
-            FileDialogWindow.PresentRecordedFailure(fullName, previousFailure: previousFailure);
+            FileDialogWindow.PresentRecordedFailure(fullName, recorded: opened.Recorded);
             return false;
         }
 

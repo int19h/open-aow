@@ -47,9 +47,10 @@ internal static class CampaignPlay
         // after changing to the same directory. SetupScenario applies the transfer onto the loaded map.
         string directory = $"{engine.StartupDirectory}Scenario\\Campaign\\";
         string previewName = FileBoundary.ReadName($"{directory}{offer.FileName}");
-        if (!campaign.TransferSettings.SetupSelection(previewName))
+        SetupSelectionResult selection = campaign.TransferSettings.SetupSelection(previewName);
+        if (!selection.Selected)
         {
-            throw new InvalidDataException($"scenario preview failed{(FileBoundary.LastFailure is { } refused ? $": {refused}" : "")}");
+            throw new InvalidDataException(WithRecord("scenario preview failed", selection.Recorded));
         }
 
         campaign.TransferSettings.AutoSelect();
@@ -58,11 +59,11 @@ internal static class CampaignPlay
         {
             throw new InvalidDataException("The campaign folder did not open.");
         }
-        engine.LoadHsm(FileBoundary.ReadName(offer.FileName), edit: false, progress: null, profile: GameProfile.WorldMap, dropped: dropped);
+        OpenedMap loaded = engine.LoadHsm(FileBoundary.ReadName(offer.FileName), edit: false, progress: null, profile: GameProfile.WorldMap, dropped: dropped);
         // A refused load leaves no strategic map. SetupScenario reads that map, so the host stops here.
         if (engine.HexSpriteMap is not StrategicMap)
         {
-            throw new InvalidDataException($"engine load failed{(FileBoundary.LastFailure is { } refused ? $": {refused}" : "")}");
+            throw new InvalidDataException(WithRecord("engine load failed", loaded.Recorded));
         }
 
         campaign.SetupScenario();
@@ -108,4 +109,7 @@ internal static class CampaignPlay
         map.Players.Update();
         return seat;
     }
+
+    private static string WithRecord(string message, FileLogRecord? recorded)
+        => recorded is null ? message : $"{message}: {recorded}";
 }

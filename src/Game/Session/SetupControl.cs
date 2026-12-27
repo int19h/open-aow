@@ -26,6 +26,17 @@ public sealed class SetupControl : Component
     // The dialog that owns the control gives the engine. A construction test passes no dialog, and its control
     // runs nothing that reads the engine.
     private readonly GameEngine _engine;
+
+    // PickMap cannot return a record when the host branch throws. The caller reads this in its finally.
+    private FileLogRecord? _pickRecord;
+
+    internal FileLogRecord? TakePickRecord()
+    {
+        FileLogRecord? recorded = _pickRecord;
+        _pickRecord = null;
+        return recorded;
+    }
+
     private readonly ISetupHost _host;
     private readonly ISetupTransport _transport;
 
@@ -289,8 +300,9 @@ public sealed class SetupControl : Component
             {
                 // The client looks up the host's map by name, its own document first (own-formats.md 2.9).
                 string fileName = FileBoundary.ReadName(_engine.StartupDirectory + Settings.MapName);
+                int fileCrc = FileBoundary.ImageCrc32(fileName, profile: GameProfile.WorldMap) is FileOutcome<int>.Worked { Value: var crc } ? crc : 0;
                 validation = RtlHost.Files.FileExists(fileName)
-                    ? FileBoundary.ImageCrc32(fileName, profile: GameProfile.WorldMap) == Settings.MapCrc
+                    ? fileCrc == Settings.MapCrc
                         ? MapValidationInfo.Valid
                         : MapValidationInfo.InvalidMap
                     : MapValidationInfo.InvalidMap;
@@ -1410,24 +1422,34 @@ public sealed class SetupControl : Component
     }
 
     // AoWSetup.pas:1209
-    public bool PickMap(string fileName)
+    public MapPick PickMap(string fileName)
     {
         List<DroppedObject> dropped = [];
         string fullName = _engine.StartupDirectory + fileName;
-        FileLogRecord? previousFailure = FileBoundary.LastFailure;
-        StrategicMap? preview = _engine.CreatePreviewHsm<StrategicMap>(fullName, profile: GameProfile.WorldMap, dropped: dropped);
+        Opened<StrategicMap> opened = _engine.CreatePreviewHsm<StrategicMap>(fullName, profile: GameProfile.WorldMap, dropped: dropped);
+        StrategicMap? preview = opened.Value;
+        FileLogRecord? recorded = opened.Recorded;
+        // A throw in the host branch returns no pick. The caller still shows this record.
+        _pickRecord = recorded;
         try
         {
             // A drop is recorded when the preview exists, or when the read stored nothing. A throw
             // that already recorded a refusal keeps that record.
-            if (dropped.Count > 0 && (preview is not null || ReferenceEquals(FileBoundary.LastFailure, objB: previousFailure)))
+            if (dropped.Count > 0 && (preview is not null || recorded is null))
             {
-                FileBoundary.RecordDropped(fullName, profile: GameProfile.WorldMap, operation: "preview", dropped: dropped[0]);
+                recorded = FileBoundary.RecordDropped(fullName, profile: GameProfile.WorldMap, operation: "preview", dropped: dropped[0]);
+                _pickRecord = recorded;
             }
 
             if (GetHost() && preview is not null && (!_engine.Demo || preview.ShowAllPlayers) && preview.ConnectionType != PlayerConnectionType.Email)
             {
-                _engine.InitializeHexSpriteSet(_engine.StartupDirectory + preview.HssFileName, progress: null);
+                FileLogRecord? setRecord = _engine.InitializeHexSpriteSet(_engine.StartupDirectory + preview.HssFileName, progress: null);
+                _ = _engine.TakeNestedFileRecord();
+                if (setRecord is not null)
+                {
+                    recorded = setRecord;
+                    _pickRecord = setRecord;
+                }
                 _engine.Random.Randomize();
                 Settings.Clear();
                 Settings.MapName = fileName;
@@ -1435,7 +1457,14 @@ public sealed class SetupControl : Component
                 Settings.FileName = preview.MapName;
                 // The map CRC covers the engine image, so an own copy and its original agree (own-formats.md 4.1).
                 // A document with no image uses the canonical document bytes, as ImageCrc32 states.
-                int fileCrc = FileBoundary.ImageCrc32(_engine.StartupDirectory + fileName, profile: GameProfile.WorldMap);
+                FileOutcome<int> crcOutcome = FileBoundary.ImageCrc32(_engine.StartupDirectory + fileName, profile: GameProfile.WorldMap);
+                int fileCrc = crcOutcome is FileOutcome<int>.Worked { Value: var crc } ? crc : 0;
+                if (crcOutcome.Refusal is { } refused)
+                {
+                    recorded = refused;
+                    _pickRecord = refused;
+                }
+
                 Settings.MapCrc = fileCrc;
                 Settings.SetCrc = _engine.GamePack.HssCrc;
                 Settings.RandomSeed = _engine.Random.Seed;
@@ -1501,12 +1530,10 @@ public sealed class SetupControl : Component
                 }
 
                 UpdateSettings();
-                return true;
+                return new MapPick(true, recorded);
             }
-            else
-            {
-                return false;
-            }
+
+            return new MapPick(false, recorded);
         }
         finally
         {

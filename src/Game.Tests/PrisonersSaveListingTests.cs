@@ -64,11 +64,11 @@ public sealed class PrisonersSaveListingTests
             RtlHost.Files = physical;
             _ = resources.AddChild(resource);
             File.WriteAllBytes(source, bytes: GameFiles.Write(Document()));
-            engine.LoadHsm(source, edit: false, progress: null, profile: GameProfile.WorldMap);
+            OpenedMap sourceOpen = engine.LoadHsm(source, edit: false, progress: null, profile: GameProfile.WorldMap);
             StrategicMap? live = engine.HexSpriteMap as StrategicMap;
             if (live is null)
             {
-                Surface(engine, file: source);
+                Surface(engine, file: source, recorded: sourceOpen.Recorded);
             }
 
             Assert.NotNull(live);
@@ -93,11 +93,11 @@ public sealed class PrisonersSaveListingTests
             Assert.Equal(towns, listedTowns);
             Assert.Equal(day, listedDay);
 
-            engine.LoadHsm(saved, edit: false, progress: null, profile: GameProfile.WorldMap);
+            OpenedMap loadedMap = engine.LoadHsm(saved, edit: false, progress: null, profile: GameProfile.WorldMap);
             StrategicMap? opened = engine.HexSpriteMap as StrategicMap;
             if (opened is null)
             {
-                Surface(engine, file: saved);
+                Surface(engine, file: saved, recorded: loadedMap.Recorded);
             }
 
             Item item = PrisonerItem(opened!);
@@ -106,7 +106,7 @@ public sealed class PrisonersSaveListingTests
             Assert.Equal(-2, item.Attack);
             Assert.Equal(3, item.LibraryId);
 
-            Assert.Null(FileBoundary.Load(saved, profile: GameProfile.WorldMap));
+            Assert.True(FileBoundary.Load(saved, profile: GameProfile.WorldMap) is FileOutcome<byte[]?>.Worked { Value: null });
             GameFileResult prepared = GameBoundary.PrepareLoad(fileBytes, fileName: saved, use: GameProfile.WorldMap, FormatMapping.Validators);
             Assert.True(prepared.Succeeded, userMessage: prepared.Report.Error?.ToString());
             Assert.False(prepared.HasImage);
@@ -117,7 +117,10 @@ public sealed class PrisonersSaveListingTests
             Assert.Equal("1073741829", prepared.ImageRefusal.Value);
             Assert.Contains("Player.HeroesOrder", prepared.ImageRefusal.Message);
             byte[] canonical = GameFiles.Write(prepared.Document!);
-            Assert.Equal(EngineServices.GetCrc32(canonical, size: canonical.Length), FileBoundary.ImageCrc32(saved, profile: GameProfile.WorldMap));
+            int imageCrc = FileBoundary.ImageCrc32(saved, profile: GameProfile.WorldMap) is FileOutcome<int>.Worked { Value: var crc }
+                ? crc
+                : throw new InvalidOperationException("The save has no image crc.");
+            Assert.Equal(EngineServices.GetCrc32(canonical, size: canonical.Length), imageCrc);
             ConversionException refused = Assert.Throws<ConversionException>(() => FileBoundary.LoadOrRaise(saved, profile: GameProfile.WorldMap));
             Assert.Equal(Codes.Unrepresentable, refused.Diagnostic.Code);
             Assert.EndsWith(".HeroesOrder", refused.Diagnostic.Path);
@@ -205,11 +208,11 @@ public sealed class PrisonersSaveListingTests
             RtlHost.Files = physical;
             _ = resources.AddChild(resource);
             File.WriteAllBytes(source, bytes: GameFiles.Write(Document()));
-            engine.LoadHsm(source, edit: false, progress: null, profile: GameProfile.WorldMap);
+            OpenedMap sourceOpen = engine.LoadHsm(source, edit: false, progress: null, profile: GameProfile.WorldMap);
             StrategicMap? live = engine.HexSpriteMap as StrategicMap;
             if (live is null)
             {
-                Surface(engine, file: source);
+                Surface(engine, file: source, recorded: sourceOpen.Recorded);
             }
 
             Item planted = PrisonerItem(live!);
@@ -236,9 +239,9 @@ public sealed class PrisonersSaveListingTests
             Assert.Equal("1073741824", items.Diagnostic.Value);
             Assert.Contains("PrisonersArmy.Items", items.Diagnostic.Message);
 
-            engine.LoadCampaign(saved);
+            _ = engine.LoadCampaign(saved);
             Assert.True(engine.Campaign!.Map?.Own);
-            engine.LoadCampaignMap(null);
+            _ = engine.LoadCampaignMap(null);
             StrategicMap? opened = engine.HexSpriteMap as StrategicMap;
             Assert.NotNull(opened);
             Item item = PrisonerItem(opened);
@@ -291,10 +294,11 @@ public sealed class PrisonersSaveListingTests
     // count minus the independent player, the size letter of the width, the city count and the day.
     private static (int Players, int Width, int Towns, int Day) ListLikeTheLoadDialog(GameEngine engine, string file)
     {
-        StrategicMap? map = engine.CreatePreviewHsm(file, profile: GameProfile.WorldMap) as StrategicMap;
+        OpenedMap opened = engine.CreatePreviewHsm(file, profile: GameProfile.WorldMap);
+        StrategicMap? map = opened.Map as StrategicMap;
         if (map is null)
         {
-            Surface(engine, file);
+            Surface(engine, file, recorded: opened.Recorded);
         }
 
         try
@@ -308,7 +312,7 @@ public sealed class PrisonersSaveListingTests
         }
     }
 
-    private static void Surface(GameEngine engine, string file)
+    private static void Surface(GameEngine engine, string file, FileLogRecord? recorded)
     {
         GameFileTree tree = FileBoundary.OpenOrRaise(file, profile: GameProfile.WorldMap);
         StrategicMap map = (StrategicMap)engine.CreateEngineObject(tree.ClassId, owner: engine);
@@ -336,7 +340,7 @@ public sealed class PrisonersSaveListingTests
             }
             previousScope.Dispose();
         }
-        Assert.Fail(caught?.ToString() ?? FileBoundary.LastFailure?.ToString() ?? "the map load returned null");
+        Assert.Fail(caught?.ToString() ?? recorded?.ToString() ?? "the map load returned null");
     }
 
     // A hex sprite accepts only a field as its owner, so the dungeon stands on the one field.

@@ -191,7 +191,7 @@ public partial class GameMap : OwningNode, IEngineAttachment
         if (!persister.Preview && (persister.Loading || translating) && !IsEmpty(_hssFileName))
         {
             GameEngine engine = persister.Engine();
-            engine.InitializeHexSpriteSet(engine.StartupDirectory + _hssFileName, progress: persister.Progress());
+            _ = engine.InitializeHexSpriteSet(engine.StartupDirectory + _hssFileName, progress: persister.Progress());
         }
 
         Version = persister.UnsignedByte(name: "Version", value: Version);
@@ -426,7 +426,7 @@ public partial class GameMap : OwningNode, IEngineAttachment
         {
             SetHssFileName(settings.HssFileName);
             // The engine activates a map before anything creates its levels.
-            Engine!.InitializeHexSpriteSet(settings.HssFileName, progress: null);
+            _ = Engine!.InitializeHexSpriteSet(settings.HssFileName, progress: null);
             MapContainer = Engine.CreateEngineObject<MapContainer>(settings.MapContainerClassId, owner: this);
             Engine.ActivateEngineObject(MapContainer);
             MapContainer.New(settings);

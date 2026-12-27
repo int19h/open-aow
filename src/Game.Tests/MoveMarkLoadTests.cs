@@ -52,7 +52,7 @@ public sealed class MoveMarkLoadTests
             stream.Write(GameFiles.Write(document));
         }
 
-        session.Engine.LoadHsm(saved, edit: false, progress: null!, profile: GameProfile.WorldMap);
+        _ = session.Engine.LoadHsm(saved, edit: false, progress: null!, profile: GameProfile.WorldMap);
         MapContainer.MapLevelsAccessor loaded = session.Engine.HexSpriteMap!.MapContainer!.MapLevels;
         for (int level = 0; level < levels.Length; level++)
         {

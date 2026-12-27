@@ -202,9 +202,10 @@ public sealed class Issue677EmailTests
         string stored = string.Join(separator: ",", values: StatusOfPlayer(document, playerIndex: 1));
         Assert.Equal(expected: "TurnDone", actual: stored);
 
-        if (turn.Engine.CreatePreviewHsm<StrategicMap>(fileName, profile: GameProfile.WorldMap) is not StrategicMap preview)
+        Opened<StrategicMap> openedPreview = turn.Engine.CreatePreviewHsm<StrategicMap>(fileName, profile: GameProfile.WorldMap);
+        if (openedPreview.Value is not StrategicMap preview)
         {
-            throw new InvalidOperationException(FileBoundary.LastFailure?.ToString() ?? "The written file did not preview.");
+            throw new InvalidOperationException(openedPreview.Recorded?.ToString() ?? "The written file did not preview.");
         }
         try
         {
@@ -350,8 +351,8 @@ public sealed class Issue677EmailTests
                 AudioHost.SoundSystem = null;
                 engine.Registry.SetAutoSave(false);
                 File.WriteAllBytes(source, bytes: GameFiles.Write(Document()));
-                engine.LoadHsm(source, edit: false, progress: null, profile: GameProfile.WorldMap);
-                StrategicMap map = engine.HexSpriteMap as StrategicMap ?? throw new InvalidOperationException(FileBoundary.LastFailure?.ToString() ?? "The e-mail map did not load.");
+                OpenedMap loadedMap = engine.LoadHsm(source, edit: false, progress: null, profile: GameProfile.WorldMap);
+                StrategicMap map = engine.HexSpriteMap as StrategicMap ?? throw new InvalidOperationException(loadedMap.Recorded?.ToString() ?? "The e-mail map did not load.");
                 map.Day = 2;
                 map.RequestCombatType = false;
                 map.CurrentPlayer = PlayerId.Player1;

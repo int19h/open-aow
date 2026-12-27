@@ -491,12 +491,12 @@ public sealed class CampaignTransferSettings : EngineObject
 
     // Diplomacy.pas:2044
     // A refused preview leaves the selection as it was and returns false. The caller shows the file.
-    public bool SetupSelection(string fileName)
+    public SetupSelectionResult SetupSelection(string fileName)
     {
-        StrategicMap? map = GetEngine().CreatePreviewHsm<StrategicMap>(fileName, profile: GameProfile.WorldMap);
-        if (map is null)
+        Opened<StrategicMap> opened = GetEngine().CreatePreviewHsm<StrategicMap>(fileName, profile: GameProfile.WorldMap);
+        if (opened.Value is not StrategicMap map)
         {
-            return false;
+            return new SetupSelectionResult(false, opened.Recorded);
         }
 
         ClearSelection();
@@ -517,7 +517,7 @@ public sealed class CampaignTransferSettings : EngineObject
             TransferGoldMax = map.CampaignSettings.TransferGoldMax;
             TransferManaMax = map.CampaignSettings.TransferManaMax;
             TransferPointsLeft = TransferPointsMax;
-            return true;
+            return new SetupSelectionResult(true, Recorded: null);
         }
         finally
         {

@@ -93,7 +93,9 @@ public sealed class SessionReview524Tests
             SetupEvents events = new(new UIContext(EngineFixture.Engine));
             using SetupControl control = new(events);
 
-            Assert.False(control.PickMap(fileName));
+            MapPick pick = control.PickMap(fileName);
+            _ = control.TakePickRecord();
+            Assert.False(pick.Picked);
             Assert.Equal(1, disposals);
         }
         finally
@@ -122,8 +124,9 @@ public sealed class SessionReview524Tests
             int localId;
             int uniqueId;
             string address;
-            using (StrategicMap initial = EngineFixture.Engine.CreatePreviewHsm<StrategicMap>(incomingPath, profile: GameProfile.WorldMap)
-                ?? throw new InvalidOperationException("The PBEM fixture did not load."))
+            Opened<StrategicMap> openedInitial = EngineFixture.Engine.CreatePreviewHsm<StrategicMap>(incomingPath, profile: GameProfile.WorldMap);
+            using (StrategicMap initial = openedInitial.Value
+                ?? throw new InvalidOperationException(openedInitial.Recorded?.ToString() ?? "The PBEM fixture did not load."))
             {
                 Player seat = initial.Players.GetPlayers(initial.CurrentPlayer);
                 EmailGame game = seat.PbemSettings.EmailGame;
@@ -197,8 +200,9 @@ public sealed class SessionReview524Tests
             string name;
             int day;
             string address;
-            using (StrategicMap initial = EngineFixture.Engine.CreatePreviewHsm<StrategicMap>(incomingPath, profile: GameProfile.WorldMap)
-                ?? throw new InvalidOperationException("The PBEM fixture did not load."))
+            Opened<StrategicMap> openedInitial = EngineFixture.Engine.CreatePreviewHsm<StrategicMap>(incomingPath, profile: GameProfile.WorldMap);
+            using (StrategicMap initial = openedInitial.Value
+                ?? throw new InvalidOperationException(openedInitial.Recorded?.ToString() ?? "The PBEM fixture did not load."))
             {
                 Player seat = initial.Players.GetPlayers(initial.CurrentPlayer);
                 EmailGame game = seat.PbemSettings.EmailGame;
@@ -275,7 +279,7 @@ public sealed class SessionReview524Tests
             engine.FailPreviewRead = preview => preview.MapDestroying += (_, _) => disposals++;
             CampaignTransferSettings settings = new(null) { Holder = engine };
 
-            _ = Assert.Throws<NullReferenceException>(() => settings.SetupSelection(fileName));
+            _ = Assert.Throws<NullReferenceException>(() => { _ = settings.SetupSelection(fileName); });
             Assert.Equal(1, disposals);
         }
         finally

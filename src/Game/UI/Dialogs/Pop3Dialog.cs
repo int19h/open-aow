@@ -479,14 +479,14 @@ public sealed partial class Pop3Dialog(UIContext ui) : UIModule(ui)
         {
             string item = FoundEmailGamesList.Items[FoundEmailGamesList.Selected];
             string name = $"{UI.Engine.StartupDirectory}EmailIn\\{item}";
-            FileLogRecord? previousFailure = FileBoundary.LastFailure;
-            if (General.LoadGame(UI.General, name))
+            LoadedGame loaded = General.LoadGame(UI.General, name);
+            if (loaded.Loaded)
             {
                 General.StartGame(UI.General);
             }
             else
             {
-                UI.FileDialogWindow.PresentLoadFailure(name, previousFailure: previousFailure);
+                UI.FileDialogWindow.PresentLoadFailure(name, recorded: loaded.Recorded);
             }
         }
     }

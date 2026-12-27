@@ -69,10 +69,10 @@ public sealed class MapSlotTeardownTests : IDisposable
         try
         {
             combat = RegisterCombat();
-            Engine.LoadHsm(source, edit: true, progress: null, profile: GameProfile.TacticalMap);
+            _ = Engine.LoadHsm(source, edit: true, progress: null, profile: GameProfile.TacticalMap);
             thrown = Engine.HexSpriteMap ?? throw new InvalidOperationException("The first load installed no map.");
             FailOnDispose(thrown);
-            RequireEmptySlotThenLoad(thrown, message: "exception occurred during CloseHSM", next: next, release: () => Engine.LoadHsm(next, edit: true, progress: null, profile: GameProfile.TacticalMap));
+            RequireEmptySlotThenLoad(thrown, message: "exception occurred during CloseHSM", next: next, release: () => { _ = Engine.LoadHsm(next, edit: true, progress: null, profile: GameProfile.TacticalMap); });
         }
         finally
         {
@@ -94,7 +94,7 @@ public sealed class MapSlotTeardownTests : IDisposable
         try
         {
             combat = RegisterCombat();
-            Engine.LoadHsm(source, edit: true, progress: null, profile: GameProfile.TacticalMap);
+            _ = Engine.LoadHsm(source, edit: true, progress: null, profile: GameProfile.TacticalMap);
             thrown = Engine.HexSpriteMap ?? throw new InvalidOperationException("The first load installed no map.");
             FailOnDispose(thrown);
             // The spare constructor writes the combat pointers. Put them back on the thrown map so
@@ -123,7 +123,7 @@ public sealed class MapSlotTeardownTests : IDisposable
         try
         {
             combat = RegisterCombat();
-            Engine.LoadHsm(source, edit: true, progress: null, profile: GameProfile.TacticalMap);
+            _ = Engine.LoadHsm(source, edit: true, progress: null, profile: GameProfile.TacticalMap);
             thrown = Engine.HexSpriteMap ?? throw new InvalidOperationException("The first load installed no map.");
             FailOnDispose(thrown);
             RequireEmptySlotThenLoad(thrown, message: "dispose failed", next: next, release: () => _ = Engine.NewHsm(CombatMap.ClassId));
@@ -147,7 +147,7 @@ public sealed class MapSlotTeardownTests : IDisposable
         try
         {
             combat = RegisterCombat();
-            Engine.LoadHsm(source, edit: true, progress: null, profile: GameProfile.TacticalMap);
+            _ = Engine.LoadHsm(source, edit: true, progress: null, profile: GameProfile.TacticalMap);
             thrown = Engine.HexSpriteMap ?? throw new InvalidOperationException("The first load installed no map.");
             FailOnDispose(thrown);
             RequireEmptySlotThenLoad(thrown, message: "exception occurred during CloseHSM", next: next, release: () => Engine.CloseHsm(null));
@@ -553,7 +553,7 @@ public sealed class MapSlotTeardownTests : IDisposable
         Assert.Null(Engine.HexSpriteMap);
         Assert.Null(Engine.CombatMap);
         Assert.Null(thrown.Owner);
-        Engine.LoadHsm(next, edit: true, progress: null, profile: GameProfile.TacticalMap);
+        _ = Engine.LoadHsm(next, edit: true, progress: null, profile: GameProfile.TacticalMap);
         Assert.NotSame(thrown, Engine.HexSpriteMap);
         Assert.Contains("next.ohsm", Engine.HexSpriteMap?.FileName ?? "", comparisonType: StringComparison.OrdinalIgnoreCase);
     }

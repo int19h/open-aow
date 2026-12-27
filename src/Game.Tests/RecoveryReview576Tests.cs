@@ -381,8 +381,8 @@ public sealed class RecoveryReview576Tests
             base.Dispose();
         }
 
-        public override GameMap ReadGameBeside(string fileName, ProgressEvent? progress, GameProfile profile, ICollection<DroppedObject>? dropped = null, bool edit = false)
-            => new StrategicMap(null, holder: this);
+        public override OpenedMap ReadGameBeside(string fileName, ProgressEvent? progress, GameProfile profile, ICollection<DroppedObject>? dropped = null, bool edit = false)
+            => new(new StrategicMap(null, holder: this), Recorded: null);
     }
 
     // LoadGame reads the file before it changes the screen. This engine installs a map and does not read these bytes.

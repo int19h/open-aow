@@ -28,53 +28,53 @@ public static class FileBoundary
     public static Action<FileLogRecord>? Log { get; set; }
 
     /// <summary>
-    /// The last refused open or write of this thread. The caller that got the refusal reads it right
-    /// after the call, so another engine on another thread never sees it.
+    /// The engine image of a validated file. A refusal is <see cref="FileOutcome{T}.Refused"/>.
+    /// A document the original image cannot carry has no image, and the worked value is null
+    /// rather than the file bytes. The current game and the file stay untouched.
     /// </summary>
-    [field: ThreadStatic]
-    public static FileLogRecord? LastFailure { get; private set; }
-
-    /// <summary>
-    /// The engine image of a validated file. A refusal returns null. A document the original
-    /// image cannot carry has no image, and this returns null rather than the file bytes. The
-    /// current game and the file stay untouched.
-    /// </summary>
-    public static byte[]? Load(string fileName, GameProfile profile, string operation = "open")
+    public static FileOutcome<byte[]?> Load(string fileName, GameProfile profile, string operation = "open")
     {
         GameReadFailures.BeginLoad();
-        return Prepare(fileName, profile: profile, operation: operation) is { Image: { } image } ? image : null;
+        return FromPrepared(Prepare(fileName, profile: profile, operation: operation), value => new FileOutcome<byte[]?>.Worked(value.Image));
     }
 
     /// <summary>
     /// Reads a file and prepares the tree the engine loads (own-formats.md 4.1, persistence-tree.md
     /// 6): an own document through the document backend, an original through the original backend
-    /// over the image its G1 check passed. A refusal returns null, is logged and leaves the current
-    /// game and the file untouched.
+    /// over the image its G1 check passed. A refusal is logged and leaves the current game and
+    /// the file untouched.
     /// </summary>
-    public static GameFileTree? Open(string fileName, GameProfile profile, string operation = "open")
+    public static FileOutcome<GameFileTree> Open(string fileName, GameProfile profile, string operation = "open")
     {
         GameReadFailures.BeginLoad();
-        return Prepare(fileName, profile: profile, operation: operation) is { } prepared
-            ? Tree(prepared, fileName: fileName, profile: profile)
-            : null;
+        return FromPrepared(Prepare(fileName, profile: profile, operation: operation), value => Tree(value, fileName: fileName, profile: profile));
     }
 
     // The bytes are already in hand, so this does not open the file.
-    internal static GameFileTree? Open(byte[] bytes, string fileName, GameProfile profile, string operation)
+    internal static FileOutcome<GameFileTree> Open(byte[] bytes, string fileName, GameProfile profile, string operation)
     {
         GameReadFailures.BeginLoad();
-        return Prepare(bytes, fileName: fileName, profile: profile, operation: operation) is { } prepared
-            ? Tree(prepared, fileName: fileName, profile: profile)
-            : null;
+        return FromPrepared(Prepare(bytes, fileName: fileName, profile: profile, operation: operation), value => Tree(value, fileName: fileName, profile: profile));
     }
 
-    private static GameFileTree? Tree(Prepared prepared, string fileName, GameProfile profile)
+    private static FileOutcome<T> FromPrepared<T>(FileOutcome<Prepared> prepared, Func<Prepared, FileOutcome<T>> worked)
+        => prepared is FileOutcome<Prepared>.Worked { Value: var value }
+            ? worked(value)
+            : new FileOutcome<T>.Refused(prepared.Refusal!);
+
+    private static FileOutcome<GameFileTree> Tree(Prepared prepared, string fileName, GameProfile profile)
     {
         try
         {
-            return prepared.Result is { } result
-                ? GameBoundary.ReadTree(result, use: profile)
-                : prepared.Image is { } image ? GameBoundary.ReadImageTree(image, use: profile) : null;
+            if (prepared.Result is { } result)
+            {
+                return new FileOutcome<GameFileTree>.Worked(GameBoundary.ReadTree(result, use: profile));
+            }
+
+            if (prepared.Image is { } image)
+            {
+                return new FileOutcome<GameFileTree>.Worked(GameBoundary.ReadImageTree(image, use: profile));
+            }
         }
         catch (Exception error) when (error is not OutOfMemoryException)
         {
@@ -92,9 +92,11 @@ public static class FileBoundary
                 Validation = "refused",
                 Error = diagnostic,
             };
-            Record(RtlHost.Files, fileName: fileName, report: report);
-            return null;
+            return new FileOutcome<GameFileTree>.Refused(Record(RtlHost.Files, fileName: fileName, report: report));
         }
+
+        // A prepared file has an image or a document. Reaching neither is a broken preflight.
+        throw new InvalidOperationException("A prepared file has neither a document nor an engine image.");
     }
 
     /// <summary>
@@ -102,7 +104,12 @@ public static class FileBoundary
     /// EGameFileError after it is logged, before the caller changes anything.
     /// </summary>
     public static GameFileTree OpenOrRaise(string fileName, GameProfile profile)
-        => Open(fileName, profile) ?? throw new GameFileErrorException(LastFailure!);
+    {
+        FileOutcome<GameFileTree> opened = Open(fileName, profile);
+        return opened is FileOutcome<GameFileTree>.Worked { Value: var tree }
+            ? tree
+            : throw new GameFileErrorException(opened.Refusal!);
+    }
 
     // One preflight. Image is the engine image, or null when the validated document has none.
     // It is never the own document's file bytes. A cached preview has an image and no result.
@@ -116,7 +123,7 @@ public static class FileBoundary
             => throw new NotSupportedException("Prepared does not support identity hashing on the game thread (issue 417).");
     }
 
-    private static Prepared? Prepare(string fileName, GameProfile profile, string operation)
+    private static FileOutcome<Prepared> Prepare(string fileName, GameProfile profile, string operation)
     {
         IFileSystem files = RtlHost.Files;
         byte[] bytes;
@@ -126,19 +133,19 @@ public static class FileBoundary
         }
         catch (ConversionException error)
         {
-            Record(report: new GameFileReport { Operation = operation, Profile = profile, Error = error.Diagnostic }, files: files, fileName: fileName);
-            return null;
+            FileLogRecord recorded = Record(report: new GameFileReport { Operation = operation, Profile = profile, Error = error.Diagnostic }, files: files, fileName: fileName);
+            return new FileOutcome<Prepared>.Refused(recorded);
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or ArgumentException)
         {
-            Record(report: new GameFileReport { Operation = operation, Profile = profile, Error = new FormatDiagnostic(Codes.Output, Message: $"The file cannot be read: {FormatDiagnostic.WithoutPath(e, fileName: fileName)}") { File = fileName } }, files: files, fileName: fileName);
-            return null;
+            FileLogRecord recorded = Record(report: new GameFileReport { Operation = operation, Profile = profile, Error = new FormatDiagnostic(Codes.Output, Message: $"The file cannot be read: {FormatDiagnostic.WithoutPath(e, fileName: fileName)}") { File = fileName } }, files: files, fileName: fileName);
+            return new FileOutcome<Prepared>.Refused(recorded);
         }
 
         return Prepare(bytes, fileName: fileName, profile: profile, operation: operation);
     }
 
-    private static Prepared? Prepare(byte[] bytes, string fileName, GameProfile profile, string operation)
+    private static FileOutcome<Prepared> Prepare(byte[] bytes, string fileName, GameProfile profile, string operation)
     {
         IFileSystem files = RtlHost.Files;
         string layer = LayerOf(files, fileName);
@@ -149,14 +156,14 @@ public static class FileBoundary
         PreviewKey key = preview ? new PreviewKey(layer, Path: fileName, Profile: profile.Name, Version: OwnFormat.CurrentVersion, Sha256: Convert.ToHexStringLower(SHA256.HashData(bytes))) : default;
         if (preview && Previews.TryGet(key, entry: out PreviewEntry? cached))
         {
-            Record(new FileLogRecord(fileName, layer, cached.Report, cached: true));
-            return new Prepared(cached.Image, Report: cached.Report, Result: null);
+            _ = Record(new FileLogRecord(fileName, layer, cached.Report, cached: true));
+            return new FileOutcome<Prepared>.Worked(new Prepared(cached.Image, Report: cached.Report, Result: null));
         }
         GameFileResult result = GameBoundary.PrepareLoad(bytes, fileName, use: profile, FormatMapping.Validators, operation);
-        Record(new FileLogRecord(fileName, layer, result.Report));
+        FileLogRecord logged = Record(new FileLogRecord(fileName, layer, result.Report));
         if (!result.Succeeded)
         {
-            return null;
+            return new FileOutcome<Prepared>.Refused(logged);
         }
         // HasImage is the only way Bytes is an engine image. A save's document bytes and a
         // port-only load never land in Image.
@@ -166,7 +173,7 @@ public static class FileBoundary
             Previews.Add(key, entry: new PreviewEntry(image, result.Report));
         }
 
-        return new Prepared(image, Report: result.Report, Result: result);
+        return new FileOutcome<Prepared>.Worked(new Prepared(image, Report: result.Report, Result: result));
     }
 
     /// <summary>The session preview cache. Only successful preflights enter it.</summary>
@@ -180,17 +187,18 @@ public static class FileBoundary
     public static byte[] LoadOrRaise(string fileName, GameProfile profile)
     {
         GameReadFailures.BeginLoad();
-        if (Prepare(fileName, profile: profile, operation: "open") is not { } prepared)
+        FileOutcome<Prepared> prepared = Prepare(fileName, profile: profile, operation: "open");
+        if (prepared is not FileOutcome<Prepared>.Worked { Value: var value })
         {
-            throw new GameFileErrorException(LastFailure!);
+            throw new GameFileErrorException(prepared.Refusal!);
         }
 
-        if (prepared.Image is { } image)
+        if (value.Image is { } image)
         {
             return image;
         }
 
-        RefuseThroughPacket(prepared, profile);
+        RefuseThroughPacket(value, profile);
         throw new InvalidOperationException("A document without an engine image produced a packet.");
     }
 
@@ -230,8 +238,7 @@ public static class FileBoundary
 
             if (result.Bytes is null)
             {
-                Record(files, fileName, result.Report);
-                throw new GameFileErrorException(LastFailure!);
+                throw new GameFileErrorException(Record(files, fileName, result.Report));
             }
 
             try
@@ -241,11 +248,10 @@ public static class FileBoundary
             catch (Exception e) when (e is IOException or UnauthorizedAccessException or ArgumentException)
             {
                 result.Report.Error = new FormatDiagnostic(Codes.Output, Message: $"The file cannot be written: {FormatDiagnostic.WithoutPath(e, fileName: fileName)}") { File = fileName };
-                Record(files, fileName, result.Report);
-                throw new GameFileErrorException(LastFailure!);
+                throw new GameFileErrorException(Record(files, fileName, result.Report));
             }
 
-            Record(files, fileName, result.Report);
+            _ = Record(files, fileName, result.Report);
         }
         finally
         {
@@ -259,7 +265,7 @@ public static class FileBoundary
     /// document with an image lists that image's header. A document the image cannot carry
     /// lists the header taken from the validated document. A file that fails lists nothing.
     /// </summary>
-    public static byte[] ListingHeader(string fileName, GameProfile profile, int count)
+    public static FileOutcome<byte[]> ListingHeader(string fileName, GameProfile profile, int count)
     {
         IFileSystem files = RtlHost.Files;
         byte[] head;
@@ -277,13 +283,13 @@ public static class FileBoundary
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or ArgumentException)
         {
-            return [];
+            return new FileOutcome<byte[]>.Worked([]);
         }
         if (!GameFiles.IsGzip(head) && !GameFiles.IsJsonCandidate(head))
         {
             // An original lists its leading bytes without a preflight. The open is logged like
             // every other one.
-            Record(files, fileName, report: new GameFileReport
+            _ = Record(files, fileName, report: new GameFileReport
             {
                 Operation = "list",
                 Profile = profile,
@@ -291,25 +297,27 @@ public static class FileBoundary
                 OriginalRoundTrip = "not applicable: header listing",
                 Validation = "not applicable: header listing",
             });
-            return head.Length == count ? head : [];
-        }
-        if (Prepare(fileName, profile: profile, operation: "list") is not { } prepared)
-        {
-            return [];
+            return new FileOutcome<byte[]>.Worked(head.Length == count ? head : []);
         }
 
-        if (prepared.Image is { } image)
+        FileOutcome<Prepared> prepared = Prepare(fileName, profile: profile, operation: "list");
+        if (prepared is not FileOutcome<Prepared>.Worked { Value: var value })
         {
-            return image.Length >= count ? image[..count] : [];
+            return new FileOutcome<byte[]>.Refused(prepared.Refusal!);
         }
 
-        if (prepared.Result?.Document is not JsonObject document)
+        if (value.Image is { } image)
         {
-            return [];
+            return new FileOutcome<byte[]>.Worked(image.Length >= count ? image[..count] : []);
+        }
+
+        if (value.Result?.Document is not JsonObject document)
+        {
+            return new FileOutcome<byte[]>.Worked([]);
         }
 
         byte[] header = ListingHeaderFromDocument(document, profile);
-        return header.Length >= count ? header[..count] : [];
+        return new FileOutcome<byte[]>.Worked(header.Length >= count ? header[..count] : []);
     }
 
     /// <summary>
@@ -320,26 +328,22 @@ public static class FileBoundary
     /// transfer of a document with no image is refused, so this value is never compared with a
     /// received image.
     /// </summary>
-    public static int ImageCrc32(string fileName, GameProfile profile)
-    {
-        if (Prepare(fileName, profile: profile, operation: "crc") is not { } prepared)
+    public static FileOutcome<int> ImageCrc32(string fileName, GameProfile profile)
+        => FromPrepared(Prepare(fileName, profile: profile, operation: "crc"), static value =>
         {
-            return 0;
-        }
+            if (value.Image is { } image)
+            {
+                return new FileOutcome<int>.Worked(EngineServices.GetCrc32(image, size: image.Length));
+            }
 
-        if (prepared.Image is { } image)
-        {
-            return EngineServices.GetCrc32(image, size: image.Length);
-        }
+            if (value.Result?.Document is not JsonObject document)
+            {
+                return new FileOutcome<int>.Worked(0);
+            }
 
-        if (prepared.Result?.Document is not JsonObject document)
-        {
-            return 0;
-        }
-
-        byte[] text = GameFiles.Write(document);
-        return EngineServices.GetCrc32(text, size: text.Length);
-    }
+            byte[] text = GameFiles.Write(document);
+            return new FileOutcome<int>.Worked(EngineServices.GetCrc32(text, size: text.Length));
+        });
 
     /// <summary>
     /// The four bytes at the end of the engine image, the stored CRC of a scenario set that
@@ -349,10 +353,12 @@ public static class FileBoundary
     /// </summary>
     public static int ImageTailInt32(string fileName, GameProfile profile)
     {
-        Prepared prepared = Prepare(fileName, profile: profile, operation: "crc") ?? throw new GameFileErrorException(LastFailure!);
-        return prepared.Image is { } image
-            ? BinaryPrimitives.ReadInt32LittleEndian(image.AsSpan(image.Length - 4))
-            : ImageCrc32(fileName, profile);
+        FileOutcome<Prepared> prepared = Prepare(fileName, profile: profile, operation: "crc");
+        return prepared is FileOutcome<Prepared>.Worked { Value: var value }
+            ? value.Image is { } image
+                ? BinaryPrimitives.ReadInt32LittleEndian(image.AsSpan(image.Length - 4))
+                : ImageCrc32(fileName, profile) is FileOutcome<int>.Worked { Value: var crc } ? crc : 0
+            : throw new GameFileErrorException(prepared.Refusal!);
     }
 
     // The packet profile names the member a transfer cannot carry. WritePacket throws, and the
@@ -617,32 +623,26 @@ public static class FileBoundary
         }
     }
 
-    private static void Record(IFileSystem files, string fileName, GameFileReport report)
+    private static FileLogRecord Record(IFileSystem files, string fileName, GameFileReport report)
         => Record(new FileLogRecord(fileName, layer: LayerOf(files, fileName), report));
 
-    private static void Record(FileLogRecord record)
+    private static FileLogRecord Record(FileLogRecord record)
     {
-        if (!record.Succeeded)
-        {
-            LastFailure = record;
-        }
-
         Log?.Invoke(record);
+        return record;
     }
 
     /// <summary>
     /// A name the expansion refuses is the same output failure a write records. The caller shows that record.
     /// </summary>
-    public static void RecordRefusedWrite(string fileName, GameProfile profile, Exception error)
-    {
-        Record(RtlHost.Files, fileName: fileName, report: new GameFileReport
+    public static FileLogRecord RecordRefusedWrite(string fileName, GameProfile profile, Exception error)
+        => Record(RtlHost.Files, fileName: fileName, report: new GameFileReport
         {
             Operation = "write",
             Profile = profile,
             Kind = profile.WriteKind,
             Error = new FormatDiagnostic(Codes.Output, Message: $"The file cannot be written: {FormatDiagnostic.WithoutPath(error, fileName: fileName)}") { File = fileName },
         });
-    }
 
     public static void RecordOriginalWriteFailure(string fileName, GameProfile profile, string operation, ConversionException error)
     {
@@ -657,13 +657,13 @@ public static class FileBoundary
     }
 
     /// <summary>
-    /// A load that swallowed its failure. The dialog reads <see cref="LastFailure"/>, so the
-    /// record names the file, the operation and the located reason (own-formats.md 2.8).
+    /// A load that swallowed its failure. The caller shows the returned record, which names the
+    /// file, the operation and the located reason (own-formats.md 2.8).
     /// </summary>
-    public static void RecordLoadFailure(string fileName, GameProfile profile, string operation, Exception error)
+    public static FileLogRecord RecordLoadFailure(string fileName, GameProfile profile, string operation, Exception error)
     {
         FormatDiagnostic diagnostic = GameBoundary.LoadDiagnostic(error, fileName, operation);
-        Record(RtlHost.Files, fileName: fileName, report: new GameFileReport
+        return Record(RtlHost.Files, fileName: fileName, report: new GameFileReport
         {
             Operation = operation,
             Profile = profile,
@@ -673,16 +673,13 @@ public static class FileBoundary
     }
 
     public static GameFileErrorException TreeFailure(string fileName, GameProfile profile, Exception error)
-    {
-        RecordLoadFailure(fileName, profile, operation: "open", error: error);
-        return new GameFileErrorException(LastFailure!);
-    }
+        => new(RecordLoadFailure(fileName, profile, operation: "open", error: error));
 
     /// <summary>
     /// The first object a tree read went on without. The message is the class, the path and the
     /// object's own message, so a caller that has no dropped report can show that reason once.
     /// </summary>
-    public static void RecordDropped(string fileName, GameProfile profile, string operation, DroppedObject dropped)
+    public static FileLogRecord RecordDropped(string fileName, GameProfile profile, string operation, DroppedObject dropped)
     {
         string reason = dropped.Error is ConversionException conversion ? conversion.Diagnostic.Message : dropped.Message;
         string sentence = dropped.ClassName.Length > 0 && DelphiStrings.Pos(dropped.ClassName, haystack: reason) == 0
@@ -695,7 +692,7 @@ public static class FileBoundary
                 File = fileName,
                 Path = dropped.Path,
             };
-        Record(RtlHost.Files, fileName: fileName, report: new GameFileReport
+        return Record(RtlHost.Files, fileName: fileName, report: new GameFileReport
         {
             Operation = operation,
             Profile = profile,

@@ -237,7 +237,7 @@ internal static class Program
             CombatClasses.Register(engine);
             // FormCreate loads the release set before any campaign or map load. The transfer list
             // resolves unit indices against that set, and a later map load of the same file keeps it.
-            engine.InitializeHexSpriteSet($"{engine.StartupDirectory}RELEASE\\RELEASE.HSS", progress: null);
+            _ = engine.InitializeHexSpriteSet($"{engine.StartupDirectory}RELEASE\\RELEASE.HSS", progress: null);
             gameplay = true;
             void CheckTodos() => exceptionDiagnostics.Check();
 
@@ -275,20 +275,24 @@ internal static class Program
             }
 
             bool play = true;
+            FileLogRecord? loadRecord = null;
+            static string WithRecord(string message, FileLogRecord? recorded)
+                => recorded is null ? message : $"{message}: {recorded}";
             if (kind == SaveKind.Campaign)
             {
                 CampaignPlay.Register(engine);
-                engine.LoadCampaign(input, dropped: dropped);
+                FileLogRecord? campaignRecord = engine.LoadCampaign(input, dropped: dropped);
                 AcceptLoad();
                 if (engine.Campaign is not Campaign campaign)
                 {
-                    throw new InvalidDataException($"engine load failed{(FileBoundary.LastFailure is { } refused ? $": {refused}" : "")}");
+                    throw new InvalidDataException(WithRecord("engine load failed", recorded: campaignRecord));
                 }
 
                 switch (CampaignPlay.Choose(campaign.ScenarioStarted, nextScenario: nextScenario))
                 {
                     case CampaignStep.PlayEmbeddedMap:
-                        engine.LoadCampaignMap(null, dropped: dropped);
+                        OpenedMap embedded = engine.LoadCampaignMap(null, dropped: dropped);
+                        loadRecord = embedded.Recorded;
                         AcceptLoad();
                         if (campaignVictoryRequested)
                         {
@@ -322,7 +326,8 @@ internal static class Program
             }
             else
             {
-                engine.LoadHsm(input, edit: false, progress: null, profile: GameProfile.WorldMap, dropped: dropped);
+                OpenedMap loadedMap = engine.LoadHsm(input, edit: false, progress: null, profile: GameProfile.WorldMap, dropped: dropped);
+                loadRecord = loadedMap.Recorded;
                 AcceptLoad();
             }
 
@@ -330,7 +335,7 @@ internal static class Program
             {
                 if (engine.HexSpriteMap is not StrategicMap map)
                 {
-                    throw new InvalidDataException($"engine load failed{(FileBoundary.LastFailure is { } refused ? $": {refused}" : "")}");
+                    throw new InvalidDataException(WithRecord("engine load failed", recorded: loadRecord));
                 }
 
                 playedMap = map;

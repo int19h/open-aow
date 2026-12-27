@@ -173,12 +173,12 @@ public sealed class GameSwitchTests
         engine.SetHexSpriteMapWithoutCurrentMap(live);
         try
         {
-            engine.LoadHsm(file, edit: false, progress: null!, profile: GameProfile.WorldMap);
+            OpenedMap opened = engine.LoadHsm(file, edit: false, progress: null!, profile: GameProfile.WorldMap);
             Assert.Same(live, engine.HexSpriteMap);
             Assert.Equal(7, live.Day);
             Assert.Equal("live", live.MapName);
             Assert.Equal(bytes, File.ReadAllBytes(file));
-            FileLogRecord? failure = FileBoundary.LastFailure;
+            FileLogRecord? failure = opened.Recorded;
             Assert.NotNull(failure);
             Assert.Equal(file, failure.Path);
             Assert.Equal(code, failure.Report.Error!.Code);
@@ -382,8 +382,10 @@ public sealed class GameSwitchTests
                 File.WriteAllBytes(originalPath, bytes: original);
                 ImportResult imported = GameFiles.Import(original, profile.Profile, kind: profile.Kinds.First(k => GameFiles.KindForExtension(Path.GetExtension(source)) == k), fileName: source);
                 File.WriteAllBytes(ownPath, bytes: GameFiles.Write(imported.Document));
-                Assert.NotEqual(0, FileBoundary.ImageCrc32(originalPath, profile));
-                Assert.Equal(FileBoundary.ImageCrc32(originalPath, profile), FileBoundary.ImageCrc32(ownPath, profile));
+                static int Crc(string path, GameProfile crcProfile)
+                    => FileBoundary.ImageCrc32(path, profile: crcProfile) is FileOutcome<int>.Worked { Value: var crc } ? crc : 0;
+                Assert.NotEqual(0, Crc(originalPath, crcProfile: profile));
+                Assert.Equal(Crc(originalPath, crcProfile: profile), Crc(ownPath, crcProfile: profile));
                 if (profile == GameProfile.ScenarioSet)
                 {
                     int originalTail = FileBoundary.ImageTailInt32(originalPath, profile);

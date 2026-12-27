@@ -158,16 +158,16 @@ public sealed partial class MultiWindow(UIContext ui) : UIModule(ui)
             return;
         }
 
-        FileLogRecord? previousFailure = FileBoundary.LastFailure;
-        bool picked = false;
+        MapPick pick = default;
         try
         {
-            picked = UI.SetupEvents.SetupControl.PickMap(_pendingMap);
+            pick = UI.SetupEvents.SetupControl.PickMap(_pendingMap);
         }
         finally
         {
             // The drop is recorded before the host branch. A throw in that branch still shows it.
-            UI.FileDialogWindow.PresentIfNewFailure(_pendingMap, previousFailure: previousFailure, picked: picked);
+            FileLogRecord? recorded = pick.Recorded ?? UI.SetupEvents.SetupControl.TakePickRecord();
+            UI.FileDialogWindow.PresentIfNewFailure(_pendingMap, recorded: recorded, picked: pick.Picked);
         }
     }
 

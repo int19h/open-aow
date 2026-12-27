@@ -440,7 +440,7 @@ public sealed class TranslateTextStreamTests
                 _engine.Registry.SetLanguage(GameSettings.Language.Italian);
                 _engine.Registry.SetAutoSave(false);
                 string hss = scenarioSet ?? Path.Combine(InstalledSave.Root, "Release", "Release.hss");
-                _engine.LoadHss(hss, edit: false, progress: null, profile: GameProfile.ScenarioSet);
+                _ = _engine.LoadHss(hss, edit: false, progress: null, profile: GameProfile.ScenarioSet);
             }
             catch
             {
