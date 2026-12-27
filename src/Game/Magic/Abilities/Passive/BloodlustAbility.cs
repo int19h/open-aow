@@ -9,7 +9,7 @@ public class BloodlustAbility : DurationAbility
     // PassiveAb.pas:546
     public BloodlustAbility(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, abilityId: AbilityId.Bloodlust)
     {
-        AbilityName = AbilityRules.TranslateResourceString(GetEngine(), S: s_bloodlustText);
+        AbilityName = AbilityRules.TranslateResourceString(GetEngine(), text: s_bloodlustText);
         AbilityType = AbilityType.Enchantment;
         SelectionTypes = AbilitySelectionTypes.None;
         DurationMode = DurationMode.Day;

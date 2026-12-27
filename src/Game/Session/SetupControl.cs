@@ -93,7 +93,7 @@ public sealed class SetupControl : Component
             }
             _ = _transport.SendData(new ReadOnlyMemory<byte>(stream.GetBuffer(), start: 0, length: (int)stream.Length), recipient: PlayerId.FromInt32(recipient));
             int byteCount = (int)stream.Length;
-            _engine.OutputDebugMessage(DebugChannel.NetworkEngine, S: $"SetupPackage Send (ID:{package.MessageId.ToString(CultureInfo.InvariantCulture)}/Size:{byteCount.ToString(CultureInfo.InvariantCulture)}) to {recipient.ToString(CultureInfo.InvariantCulture)}");
+            _engine.OutputDebugMessage(DebugChannel.NetworkEngine, text: $"SetupPackage Send (ID:{package.MessageId.ToString(CultureInfo.InvariantCulture)}/Size:{byteCount.ToString(CultureInfo.InvariantCulture)}) to {recipient.ToString(CultureInfo.InvariantCulture)}");
         }
         finally
         {
@@ -154,11 +154,11 @@ public sealed class SetupControl : Component
     }
 
     // AoWSetup.pas:509
-    public void DataReceived(object buffer, int size, int senderId)
+    public void DataReceived(object buffer, int byteCount, int senderId)
     {
         MemoryStream stream = new();
-        stream.SetLength(size);
-        Move(BufferBytes(buffer)[..size], destination: stream.GetBuffer().AsSpan(0, length: size), count: size);
+        stream.SetLength(byteCount);
+        Move(BufferBytes(buffer)[..byteCount], destination: stream.GetBuffer().AsSpan(0, length: byteCount), count: byteCount);
         stream.Position = 0;
         try
         {
@@ -166,7 +166,7 @@ public sealed class SetupControl : Component
             if (objectValue is SetupPackage package)
             {
                 int streamByteCount = (int)stream.Length;
-                _engine.OutputDebugMessage(DebugChannel.NetworkEngine, S: $"SetupPackage Received (ID:{package.MessageId.ToString(CultureInfo.InvariantCulture)}/Size:{streamByteCount.ToString(CultureInfo.InvariantCulture)}) from {senderId.ToString(CultureInfo.InvariantCulture)}");
+                _engine.OutputDebugMessage(DebugChannel.NetworkEngine, text: $"SetupPackage Received (ID:{package.MessageId.ToString(CultureInfo.InvariantCulture)}/Size:{streamByteCount.ToString(CultureInfo.InvariantCulture)}) from {senderId.ToString(CultureInfo.InvariantCulture)}");
                 PackageReceived(package, senderId);
             }
 
@@ -694,7 +694,7 @@ public sealed class SetupControl : Component
                     break;
             }
 
-            _engine.OutputDebugMessage(DebugChannel.NetworkEngine, S: message);
+            _engine.OutputDebugMessage(DebugChannel.NetworkEngine, text: message);
         }
     }
 
@@ -1233,11 +1233,11 @@ public sealed class SetupControl : Component
     }
 
     // AoWSetup.pas:1085
-    public void SetPlayerBehavior(int index, byte value)
+    public void SetPlayerBehavior(int index, byte behaviorMode)
     {
-        if (GetHost() && value != Settings.GetSettings(index).BehaviorMode)
+        if (GetHost() && behaviorMode != Settings.GetSettings(index).BehaviorMode)
         {
-            Settings.GetSettings(index).BehaviorMode = value;
+            Settings.GetSettings(index).BehaviorMode = behaviorMode;
             UpdateSettings();
         }
     }
@@ -1323,7 +1323,7 @@ public sealed class SetupControl : Component
     }
 
     // AoWSetup.pas:1157
-    public void SetPlayerId(int index, in SetupPlayerBehavior behavior, bool forced)
+    public void SetPlayerId(int index, in SetupPlayerBehavior behavior, bool isForced)
     {
         if (GetHost())
         {
@@ -1363,7 +1363,7 @@ public sealed class SetupControl : Component
 
             ResetPlayerSettings(PlayerId.FromInt32(playerIndex));
             Settings.GetSettings(playerIndex).Behavior = behavior;
-            if (forced && behavior.PlayerType != 5)
+            if (isForced && behavior.PlayerType != 5)
             {
                 PlayerSetupSettings setting = Settings.GetSettings(playerIndex);
                 Settings.GetSettings(playerIndex).Status = setting.Status | PlayerSetupStatuses.Forced;

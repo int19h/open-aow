@@ -19,10 +19,10 @@ public sealed record Loot : ProductionOrder
     public override CityAction CityAction => CityAction.Loot;
 
     public override string Name(ProductionControl control)
-        => control.ProductionCity() is not null ? AbilityRules.TranslateResourceString(control.GetEngine(), S: GameText.LootText) : base.Name(control);
+        => control.ProductionCity() is not null ? AbilityRules.TranslateResourceString(control.GetEngine(), text: GameText.LootText) : base.Name(control);
 
     public override string NameProgressive(ProductionControl control)
-        => control.ProductionCity() is not null ? AbilityRules.TranslateResourceString(control.GetEngine(), S: s_lootingText) : base.NameProgressive(control);
+        => control.ProductionCity() is not null ? AbilityRules.TranslateResourceString(control.GetEngine(), text: s_lootingText) : base.NameProgressive(control);
 
     public override Verdict CanExecute(ProductionControl control)
     {
@@ -53,10 +53,10 @@ public sealed record Loot : ProductionOrder
         LocationTextEventLog log = new(null, holder: control)
         {
             Player = control.GetPlayer(),
-            Text = Format(AbilityRules.TranslateResourceString(control.GetEngine(), S: s_cityLootingFormat), args: [city.GetName()]),
+            Text = Format(AbilityRules.TranslateResourceString(control.GetEngine(), text: s_cityLootingFormat), args: [city.GetName()]),
         };
         log.SetLocation(level: city.HexLevel, y: city.HexY, x: city.HexX);
-        EventLog.DistributeLocationEventLog(y: city.HexY, level: city.HexLevel, x: city.HexX, log: log, player: control.GetPlayer(), execute: false);
+        EventLog.DistributeLocationEventLog(y: city.HexY, mapLevel: city.HexLevel, x: city.HexX, log: log, player: control.GetPlayer(), execute: false);
         city.Overlay.SetMode(CityOverlayHexSprite.OverlayMode.Looting);
         control.Status = ProductionControlStatus.Producing;
     }
@@ -70,7 +70,7 @@ public sealed record Loot : ProductionOrder
         }
 
         using HeldLock update = control.BeginUpdate();
-        Log(control, city, text: Format(AbilityRules.TranslateResourceString(control.GetEngine(), S: s_cityLootedFormat), args: [city.GetName(), (city.Income * 3).ToString(CultureInfo.InvariantCulture)]));
+        Log(control, city, text: Format(AbilityRules.TranslateResourceString(control.GetEngine(), text: s_cityLootedFormat), args: [city.GetName(), (city.Income * 3).ToString(CultureInfo.InvariantCulture)]));
         StrategicMap strategicMap = control.GetEngine().StrategicMap;
         Player? playerGems = strategicMap.Players.GetPlayers(control.GetPlayer());
         strategicMap.Players.GetPlayers(control.GetPlayer()).SetGems(playerGems.Gems + (city.Income * 3));

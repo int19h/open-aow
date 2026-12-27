@@ -40,12 +40,12 @@ public partial class HeroUpgradeEventLog(CustomNode? owner, EngineObject holder)
             if (NewLevel - OldLevel == 1)
             {
                 string name = hero.GetName();
-                return AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), S: GameText.MadeLevelFormat), arguments: [name]);
+                return AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), text: GameText.MadeLevelFormat), arguments: [name]);
             }
             else
             {
                 string name = hero.GetName();
-                return AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), S: GameText.MadeLevelsFormat), arguments: [name, (NewLevel - OldLevel)]);
+                return AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), text: GameText.MadeLevelsFormat), arguments: [name, (NewLevel - OldLevel)]);
             }
         }
 
@@ -53,7 +53,7 @@ public partial class HeroUpgradeEventLog(CustomNode? owner, EngineObject holder)
     }
 
     // Hero.PAS:76
-    public override bool Execute(bool immediate, ExecuteTrigger trigger, ExecuteDoneEvent? done)
+    public override bool Execute(bool isImmediate, ExecuteTrigger trigger, ExecuteDoneEvent? done)
     {
         StrategicMap strategicMap = GetEngine().StrategicMap;
         UnitControl unitControl = strategicMap.UnitControl;
@@ -65,18 +65,18 @@ public partial class HeroUpgradeEventLog(CustomNode? owner, EngineObject holder)
                 bool executeNow = trigger == ExecuteTrigger.User;
                 executeNow = executeNow || (strategicMap.PlayMode == PlayMode.Turn && GetEngine().Registry.GetClassicWindowPopupEvents().Contains(WindowPopupEvents.HeroUpgrade));
                 executeNow = executeNow || (strategicMap.PlayMode == PlayMode.Simultaneous && GetEngine().Registry.GetSimultaneousWindowPopupEvents().Contains(WindowPopupEvents.HeroUpgrade));
-                return executeNow && base.Execute(immediate, trigger, done);
+                return executeNow && base.Execute(isImmediate, trigger, done);
             }
             else
             {
                 if (GetEngine().StrategicMap.Players.GetPlayers(hero.Player).Day == UpgradeDay)
                 {
-                    string canOnlyUpgradeHeroOnce = AbilityRules.TranslateResourceString(GetEngine(), S: s_canOnlyUpgradeHeroOnceText);
+                    string canOnlyUpgradeHeroOnce = AbilityRules.TranslateResourceString(GetEngine(), text: s_canOnlyUpgradeHeroOnceText);
                     GetEngine().StrategicMap.ShowWarning(canOnlyUpgradeHeroOnce);
                 }
                 else
                 {
-                    string canOnlyUpgradeOnTheDayALevelIsMade = AbilityRules.TranslateResourceString(GetEngine(), S: s_canOnlyUpgradeOnDayLevelIsMadeText);
+                    string canOnlyUpgradeOnTheDayALevelIsMade = AbilityRules.TranslateResourceString(GetEngine(), text: s_canOnlyUpgradeOnDayLevelIsMadeText);
                     GetEngine().StrategicMap.ShowWarning(canOnlyUpgradeOnTheDayALevelIsMade);
                 }
 

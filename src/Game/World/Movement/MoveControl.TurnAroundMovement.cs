@@ -43,12 +43,12 @@ public partial class MoveControl
 
         WayRound Step(bool isRight, WayRound way, bool isOtherActive)
         {
-            (MapField field, int direction, int total, int over, bool isActive, bool found) = way;
+            (MapField currentField, int direction, int total, int over, bool isActive, bool found) = way;
             int attempts = 0, points, nextOver;
             MapField next;
             do
             {
-                next = NeighborField(field, direction);
+                next = NeighborField(currentField, direction);
                 points = _movePoint(next, over);
                 nextOver = 1;
                 if (points >= 0 && (next.FieldFlags & MapField.MoveOverFlag) != 0 &&
@@ -86,10 +86,10 @@ public partial class MoveControl
 
             over = nextOver == 2 ? 2 : 1;
             total += points;
-            field = next;
+            currentField = next;
             if ((isRight ? total <= MovePointsLimit : total < MovePointsLimit) && points >= 0)
             {
-                int end = GapEnds.IndexOfXY(field.HexX, field.HexY);
+                int end = GapEnds.IndexOfXY(currentField.HexX, currentField.HexY);
                 if (end != -1 && end >= index)
                 {
                     index = end;
@@ -97,7 +97,7 @@ public partial class MoveControl
                     done = true;
                     isActive = false;
                 }
-                if (field.HexX == start.X && field.HexY == start.Y)
+                if (currentField.HexX == start.X && currentField.HexY == start.Y)
                 {
                     isActive = false;
                     if (!isOtherActive)
@@ -115,7 +115,7 @@ public partial class MoveControl
                 }
             }
 
-            return new WayRound(field, direction, Points: total, over, isActive, IsFound: found);
+            return new WayRound(currentField, direction, Points: total, over, isActive, IsFound: found);
         }
     }
 }

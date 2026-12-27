@@ -24,21 +24,21 @@ public sealed class HealingUnitSelector(EngineObject creator) : UnitSelector(cre
         Troop? source = Creator.GetEngine().StrategicMap.UnitControl.FindUnitInPlay(SourceUnitId);
         if (source is not null && CanSelect().IsAllowed && !Creator.GetEngine().StrategicMap.Players.GetPlayers(source.Player).GetBusy())
         {
-            int i = 0;
+            int unitIndex = 0;
             Troop? target = null;
-            while (target is null && i != Units.GetCount())
+            while (target is null && unitIndex != Units.GetCount())
             {
-                if ((Selection & (1 << i)) != 0)
+                if ((Selection & (1 << unitIndex)) != 0)
                 {
-                    target = Units.GetUnit(i);
+                    target = Units.GetUnit(unitIndex);
                 }
 
-                i += 1;
+                unitIndex += 1;
             }
 
             if (target is not null)
             {
-                HealingTokenEvent eventValue = new(null)
+                HealingTokenEvent tokenEvent = new(null)
                 {
                     Holder = Creator.CreationHolder(),
                     SourceId = source.UnitId,
@@ -46,8 +46,8 @@ public sealed class HealingUnitSelector(EngineObject creator) : UnitSelector(cre
                     TargetId = target.UnitId,
                     TargetPlayer = PlayerId.FromOriginal((byte)PlayerIdExtensions.ToOriginal(target.Player)),
                 };
-                TokenControl eventValueControl = Creator.GetEngine().StrategicMap.TokenManager.GetTokenControl(source.Player);
-                eventValueControl.AddEvent(eventValue);
+                TokenControl tokenControl = Creator.GetEngine().StrategicMap.TokenManager.GetTokenControl(source.Player);
+                tokenControl.AddEvent(tokenEvent);
                 return true;
             }
             else

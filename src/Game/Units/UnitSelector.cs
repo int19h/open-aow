@@ -72,7 +72,7 @@ public class UnitSelector : IDisposable
     // Ability.PAS:623
     public virtual Verdict CanSelect()
         => Selection == 0
-            ? new Verdict.Refused(AbilityRules.TranslateResourceString(Creator.GetEngine(), S: GameText.NoUnitSelectedText))
+            ? new Verdict.Refused(AbilityRules.TranslateResourceString(Creator.GetEngine(), text: GameText.NoUnitSelectedText))
             : Verdict.Allow;
 
     // Ability.PAS:651

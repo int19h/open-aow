@@ -111,7 +111,7 @@ public sealed class ItemLibrary(CustomNode? owner) : ObservableNode(owner), IChi
     public string GetName()
     {
         string result = Name;
-        return IsEmpty(result) ? AbilityRules.TranslateResourceString(GetEngine(), S: GameText.SystemText) : result;
+        return IsEmpty(result) ? AbilityRules.TranslateResourceString(GetEngine(), text: GameText.SystemText) : result;
     }
 
     // Army.PAS:4897

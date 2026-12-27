@@ -334,7 +334,7 @@ public class Campaign : EngineObject
         catch (Exception error)
         {
             HostLog.FallbackAtCallSite(RtlHost.Logger, error: error);
-            string format = AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), S: GameText.CouldNotSaveFormat), arguments: [fileName]);
+            string format = AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), text: GameText.CouldNotSaveFormat), arguments: [fileName]);
             GetEngine().StrategicMap.ShowWarning(format);
         }
     }

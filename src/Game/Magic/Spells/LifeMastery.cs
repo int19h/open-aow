@@ -17,7 +17,7 @@ public class LifeMastery : GlobalEnchantmentSpell
     public LifeMastery(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, spellId: SpellId.LifeMastery)
     {
         SpellType = SpellType.Global;
-        SpellName = AbilityRules.TranslateResourceString(GetEngine(), S: GameText.LifeMasteryText);
+        SpellName = AbilityRules.TranslateResourceString(GetEngine(), text: GameText.LifeMasteryText);
         BaseManaCost = 1;
         SpellLevel = 4;
         // A default, as in the original. Release/Spells.pfs replaces it with Life when the game pack loads.
@@ -27,21 +27,21 @@ public class LifeMastery : GlobalEnchantmentSpell
     }
 
     // GlobalEnchantmentSpells.pas:1457
-    public override bool ExecuteTokenEvent(SpellTokenEvent eventValue, Troop source, int executeCount)
+    public override bool ExecuteTokenEvent(SpellTokenEvent tokenEvent, Troop source, int executeCount)
     {
-        _ = base.ExecuteTokenEvent(eventValue, source, executeCount);
+        _ = base.ExecuteTokenEvent(tokenEvent, source, executeCount);
         SpellTargets.NotifySpellSphere(source.Player, sphere: MagicSphere.Life, engine: GetEngine());
-        MapCoordinate coordinate73 = source.GetLocation();
-        int x = coordinate73.X;
-        int y = coordinate73.Y;
-        int l = coordinate73.MapLevel;
-        _ = GetEngine().StrategicMap.ValidateObservation(source.Player, x, y, l, radius: 0);
+        MapCoordinate location = source.GetLocation();
+        int x = location.X;
+        int y = location.Y;
+        int mapLevel = location.MapLevel;
+        _ = GetEngine().StrategicMap.ValidateObservation(source.Player, x, y, mapLevel, radius: 0);
         TwinkleAnimation twinkle = new(null) { Holder = CreationHolder() };
         // GlobalEnchantmentSpells.pas:1468. AoWEPACK.dpl 0x557F22FC holds 0x08 (Implode).
         twinkle.Setup(GetEngine().GamePack.SpellControl[SpellId.LifeMastery].CastImages.ImageSequences[0], mode: TwinkleModes.Implode, count: 100, radius: 64, duration: 50, startDelay: 30);
-        _ = GetEngine().StrategicMap.PlaceHex(twinkle, x, y, l);
+        _ = GetEngine().StrategicMap.PlaceHex(twinkle, x, y, mapLevel);
         _ = CastSounds.Play(0);
-        CastingDone(source, mana: eventValue.EventMana);
+        CastingDone(source, mana: tokenEvent.EventMana);
         return false;
     }
 

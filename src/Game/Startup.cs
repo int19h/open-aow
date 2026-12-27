@@ -26,7 +26,7 @@ public static class Startup
 
     internal static bool IsUnitInitialized(int index) => s_initialized[index];
 
-    internal static void SetUnitInitialized(int index, bool value) => s_initialized[index] = value;
+    internal static void SetUnitInitialized(int index, bool isInitialized) => s_initialized[index] = isInitialized;
 
     internal static bool[] SnapshotInitialized() => (bool[])s_initialized.Clone();
 

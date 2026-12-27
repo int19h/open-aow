@@ -10,7 +10,7 @@ public class EntangledAbility : UnitEnchantmentAbility
     // PassiveAb.pas:620
     public EntangledAbility(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, abilityId: AbilityId.Entangled)
     {
-        AbilityName = AbilityRules.TranslateResourceString(GetEngine(), S: s_entangledText);
+        AbilityName = AbilityRules.TranslateResourceString(GetEngine(), text: s_entangledText);
         SelectionTypes = AbilitySelectionTypes.None;
     }
 

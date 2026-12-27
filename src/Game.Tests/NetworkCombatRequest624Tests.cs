@@ -292,8 +292,8 @@ public sealed class NetworkCombatRequest624Tests
 
         private void SetRelation(DiplomaticRelation relation)
         {
-            Map.Players[PlayerId.Player1].DiplomaticRelations.SetDiplomaticRelation(PlayerId.Player2, value: relation);
-            Map.Players[PlayerId.Player2].DiplomaticRelations.SetDiplomaticRelation(PlayerId.Player1, value: relation);
+            Map.Players[PlayerId.Player1].DiplomaticRelations.SetDiplomaticRelation(PlayerId.Player2, relation: relation);
+            Map.Players[PlayerId.Player2].DiplomaticRelations.SetDiplomaticRelation(PlayerId.Player1, relation: relation);
         }
 
         private void OpenWindow(object? sender, ExecuteEventLogEventArgs e)

@@ -37,14 +37,14 @@ public sealed class ForcedTacticalCityTests
         // stands in for a unit record that the other boards never damage.
         public override int GetHitPoints() => storesHitPoints ? _hitPoints : 16;
 
-        public override void SetHitPoints(sbyte value)
+        public override void SetHitPoints(sbyte hitPoints)
         {
             if (storesHitPoints)
             {
-                _hitPoints = value;
+                _hitPoints = hitPoints;
             }
 
-            base.SetHitPoints(value);
+            base.SetHitPoints(hitPoints);
         }
 
         public override int GetHits() => 16;
@@ -161,8 +161,8 @@ public sealed class ForcedTacticalCityTests
                 communication.Release();
                 Map.Players.GetPlayers(PlayerId.Player1)!.Status = PlayerStatus.Playing;
                 Map.Players.GetPlayers(PlayerId.Player2)!.Status = PlayerStatus.Playing;
-                Map.Players.GetPlayers(PlayerId.Player1)!.DiplomaticRelations.SetDiplomaticRelation(PlayerId.Player2, value: DiplomaticRelation.War);
-                Map.Players.GetPlayers(PlayerId.Player2)!.DiplomaticRelations.SetDiplomaticRelation(PlayerId.Player1, value: DiplomaticRelation.War);
+                Map.Players.GetPlayers(PlayerId.Player1)!.DiplomaticRelations.SetDiplomaticRelation(PlayerId.Player2, relation: DiplomaticRelation.War);
+                Map.Players.GetPlayers(PlayerId.Player2)!.DiplomaticRelations.SetDiplomaticRelation(PlayerId.Player1, relation: DiplomaticRelation.War);
 
                 MapContainer container = new(null) { Holder = EngineFixture.Engine, Map = Map };
                 MapLevel level = new(container);
@@ -181,7 +181,7 @@ public sealed class ForcedTacticalCityTests
                 }
 
                 Resource resource = new(null!) { Holder = EngineFixture.Engine };
-                resource.TerrainList.SetTerrain(0, value: 1);
+                resource.TerrainList.SetTerrain(0, terrainNumber: 1);
                 IEngineAttachment.WalkAttachToEngine(resource, engine: EngineFixture.Engine);
                 City = new City(null!, holder: EngineFixture.Engine);
                 City.SetResource(resource);

@@ -20,7 +20,7 @@ public class AirMasteryEnchantment : GlobalEnchantment
     public AirMasteryEnchantment(CustomNode? owner, EngineObject holder) : base(owner)
     {
         Holder = holder;
-        Name = AbilityRules.TranslateResourceString(GetEngine(), S: GameText.AirMasteryText);
+        Name = AbilityRules.TranslateResourceString(GetEngine(), text: GameText.AirMasteryText);
         EnchantmentType = GlobalEnchantmentType.None;
         DispelMana = 175;
     }
@@ -45,7 +45,7 @@ public class AirMasteryEnchantment : GlobalEnchantment
     {
         Verdict verdict = base.CanActivate(player);
         return verdict.IsAllowed && GetEngine().StrategicMap.Players.GetPlayers(player).MagicControl.ActiveEnchantments.Contains(PlayerEnchantmentTypes.AirMastery)
-            ? new Verdict.Refused(DelphiFormat.Format(AbilityRules.TranslateResourceString(GetEngine(), S: GameText.IsAlreadyActiveFormat), args: [GetName()]))
+            ? new Verdict.Refused(DelphiFormat.Format(AbilityRules.TranslateResourceString(GetEngine(), text: GameText.IsAlreadyActiveFormat), args: [GetName()]))
             : verdict;
     }
 

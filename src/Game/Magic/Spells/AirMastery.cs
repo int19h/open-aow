@@ -16,7 +16,7 @@ public class AirMastery : GlobalEnchantmentSpell
     // GlobalEnchantmentSpells.pas:688
     public AirMastery(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, spellId: SpellId.AirMastery)
     {
-        SpellName = AbilityRules.TranslateResourceString(GetEngine(), S: GameText.AirMasteryText);
+        SpellName = AbilityRules.TranslateResourceString(GetEngine(), text: GameText.AirMasteryText);
         SpellType = SpellType.Global;
         BaseManaCost = 1;
         SpellLevel = 3;
@@ -27,15 +27,15 @@ public class AirMastery : GlobalEnchantmentSpell
     }
 
     // GlobalEnchantmentSpells.pas:727
-    public override bool ExecuteTokenEvent(SpellTokenEvent eventValue, Troop source, int executeCount)
+    public override bool ExecuteTokenEvent(SpellTokenEvent tokenEvent, Troop source, int executeCount)
     {
-        _ = base.ExecuteTokenEvent(eventValue, source, executeCount);
+        _ = base.ExecuteTokenEvent(tokenEvent, source, executeCount);
         SpellTargets.NotifySpellSphere(source.Player, sphere: MagicSphere.Air, engine: GetEngine());
-        MapCoordinate coordinate50 = source.GetLocation();
-        int x = coordinate50.X;
-        int y = coordinate50.Y;
-        int l = coordinate50.MapLevel;
-        _ = GetEngine().StrategicMap.ValidateObservation(source.Player, x, y, l, radius: 0);
+        MapCoordinate location = source.GetLocation();
+        int x = location.X;
+        int y = location.Y;
+        int mapLevel = location.MapLevel;
+        _ = GetEngine().StrategicMap.ValidateObservation(source.Player, x, y, mapLevel, radius: 0);
         StrategicMap strategicMap = GetEngine().StrategicMap;
         Animation animation = new(null, show: ShowAnimation)
         {
@@ -47,7 +47,7 @@ public class AirMastery : GlobalEnchantmentSpell
         };
         animation.Activate();
         _ = GetEngine().GamePack.SpellControl[SpellId.AirMastery].CastSounds.Play(0);
-        CastingDone(source, mana: eventValue.EventMana);
+        CastingDone(source, mana: tokenEvent.EventMana);
         return false;
     }
 

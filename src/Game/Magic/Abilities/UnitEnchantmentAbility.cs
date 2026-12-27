@@ -30,11 +30,11 @@ public class UnitEnchantmentAbility : AdjustableAbility
                 case DurationMode.CombatTurn:
                     int duration2 = GetDuration(owner);
                     int totalDuration2 = TotalDuration;
-                    string formattedText = AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), S: GameText.DurationCombatTurnFormat), arguments: [duration2.ToString(CultureInfo.InvariantCulture), totalDuration2.ToString(CultureInfo.InvariantCulture)]);
+                    string formattedText = AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), text: GameText.DurationCombatTurnFormat), arguments: [duration2.ToString(CultureInfo.InvariantCulture), totalDuration2.ToString(CultureInfo.InvariantCulture)]);
                     return $"{base.GetName(owner)} {formattedText}";
                 case DurationMode.EntireCombat:
                     string name = base.GetName(owner);
-                    string durationEntireCombat = AbilityRules.TranslateResourceString(GetEngine(), S: GameText.DurationEntireCombatText);
+                    string durationEntireCombat = AbilityRules.TranslateResourceString(GetEngine(), text: GameText.DurationEntireCombatText);
                     return $"{name} {durationEntireCombat}";
                 case DurationMode.None:
                 case DurationMode.Day:
@@ -58,16 +58,16 @@ public class UnitEnchantmentAbility : AdjustableAbility
             Troop? source = strategicMap.UnitControl.FindUnit(data.Enchantment.UnitId);
             // { Original also reports player zero as unknown. }
             return data.Enchantment.Source <= 0
-                ? AbilityRules.TranslateResourceString(GetEngine(), S: GameTables.UnknownText)
+                ? AbilityRules.TranslateResourceString(GetEngine(), text: GameTables.UnknownText)
                 : source is not null && PlayerIdExtensions.ToOriginal(source.Player) == data.Enchantment.Source
-                    ? AbilityRules.TranslateResourceString(GetEngine(), S: GameText.ManaText)
+                    ? AbilityRules.TranslateResourceString(GetEngine(), text: GameText.ManaText)
                     // A map with fixed leaders can have a player without one (deviations.md section 142).
                     : strategicMap.Players.GetPlayers(data.Enchantment.Source).Leader?.HeroName
-                        ?? AbilityRules.TranslateResourceString(GetEngine(), S: GameTables.UnknownText);
+                        ?? AbilityRules.TranslateResourceString(GetEngine(), text: GameTables.UnknownText);
         }
         else
         {
-            return AbilityRules.TranslateResourceString(GetEngine(), S: GameTables.UnknownText);
+            return AbilityRules.TranslateResourceString(GetEngine(), text: GameTables.UnknownText);
         }
     }
 

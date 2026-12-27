@@ -43,7 +43,7 @@ public sealed partial class CityProductionControl(CustomNode? owner) : Productio
             if (city.Resource.TerrainList.Terrain[walk.HexNumber].Value is not null && walk.X >= 0 && walk.Y >= 0 && walk.X < level.Width && walk.Y < level.Height)
             {
                 int hexLevel = city.HexLevel;
-                isPlaced = Settings.Unit!.Place(walk.X, walk.Y, L: hexLevel, city.Player, mode: UnitPlaceModes.None) is not null;
+                isPlaced = Settings.Unit!.Place(walk.X, walk.Y, mapLevel: hexLevel, city.Player, mode: UnitPlaceModes.None) is not null;
             }
 
             walk.Advance();
@@ -54,7 +54,7 @@ public sealed partial class CityProductionControl(CustomNode? owner) : Productio
             int hexLevel = city.HexLevel;
             int cityHexY = city.HexY;
             int cityHexX = city.HexX;
-            isPlaced = Settings.Unit!.Place(cityHexX, cityHexY, L: hexLevel, city.Player, mode: UnitPlaceModes.ScanArea) is not null;
+            isPlaced = Settings.Unit!.Place(cityHexX, cityHexY, mapLevel: hexLevel, city.Player, mode: UnitPlaceModes.ScanArea) is not null;
         }
 
         // The line names the unit that was placed. The original writes it when nothing was placed too.
@@ -65,7 +65,7 @@ public sealed partial class CityProductionControl(CustomNode? owner) : Productio
             log.Player = city.Player;
             string unitName = Settings.Unit!.GetName();
             string cityName = City.GetName();
-            log.Text = DelphiFormat.Format(AbilityRules.TranslateResourceString(GetEngine(), S: GameText.ProducedFormat), args: [unitName, cityName]);
+            log.Text = DelphiFormat.Format(AbilityRules.TranslateResourceString(GetEngine(), text: GameText.ProducedFormat), args: [unitName, cityName]);
             log.SetLocation(level: city.HexLevel, y: city.HexY, x: city.HexX);
             // The log reads the day and player of its creator engine, so it lands on that engine's map too.
             EventLogbook logbook = strategicMap.Players.GetPlayers(log.Player).EventLogbook;
@@ -86,7 +86,7 @@ public sealed partial class CityProductionControl(CustomNode? owner) : Productio
         UnitProduction? unitProduction = UnitProductions.GetItem(Settings.UnitProductionIndex);
         string unitName = GetEngine().GamePack.UnitResources.GetUnitResource(unitProduction.UnitIndex).GetUnitName();
         string cityName = City.GetName();
-        log.Text = DelphiFormat.Format(AbilityRules.TranslateResourceString(GetEngine(), S: GameText.InstalledFormat), args: [unitName, cityName]);
+        log.Text = DelphiFormat.Format(AbilityRules.TranslateResourceString(GetEngine(), text: GameText.InstalledFormat), args: [unitName, cityName]);
         log.SetLocation(level: city.HexLevel, y: city.HexY, x: city.HexX);
         // The log reads the day and player of its creator engine, so it lands on that engine's map too.
         EventLogbook logbook = strategicMap.Players.GetPlayers(log.Player).EventLogbook;

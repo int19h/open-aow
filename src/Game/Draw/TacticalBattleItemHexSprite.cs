@@ -43,7 +43,7 @@ public sealed class TacticalBattleItemHexSprite(CustomNode? owner) : ItemHexSpri
             if (itemHexSprite is null)
             {
                 itemHexSprite = new ItemHexSprite(null) { Holder = CreationHolder() };
-                _ = engine.StrategicMap.PlaceHex(itemHexSprite, location.X, location.Y, L: location.MapLevel);
+                _ = engine.StrategicMap.PlaceHex(itemHexSprite, location.X, location.Y, mapLevel: location.MapLevel);
             }
 
             for (int i = Items.GetCount() - 1; i >= 0; i--)

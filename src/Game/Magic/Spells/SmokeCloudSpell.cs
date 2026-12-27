@@ -16,21 +16,21 @@ public class SmokeCloudSpell : GlobalTargetSpell
     // GlobalTargetSpells.pas:2325
     public SmokeCloudSpell(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, spellId: SpellId.SmokeCloud)
     {
-        SpellName = AbilityRules.TranslateResourceString(GetEngine(), S: GameText.SmokeCloudText);
+        SpellName = AbilityRules.TranslateResourceString(GetEngine(), text: GameText.SmokeCloudText);
         BaseManaCost = 5;
         SpellLevel = 3;
         MagicSphere = MagicSphere.Fire;
     }
 
     // GlobalTargetSpells.pas:2373
-    public override bool ExecuteTokenEvent(SpellTokenEvent eventValue, Troop source, int executeCount)
+    public override bool ExecuteTokenEvent(SpellTokenEvent tokenEvent, Troop source, int executeCount)
     {
         // SmokeCloudSpell.TargetSelected constructs the GlobalTargetSpellTokenEvent this spell executes.
-        GlobalTargetSpellTokenEvent targetEvent = (GlobalTargetSpellTokenEvent)eventValue;
+        GlobalTargetSpellTokenEvent targetEvent = (GlobalTargetSpellTokenEvent)tokenEvent;
         Troop sourceLocal = targetEvent.Source;
         _ = GetEngine().StrategicMap.ValidateObservation(sourceLocal.Player, targetEvent.Location.X, targetEvent.Location.Y, targetEvent.Location.MapLevel, radius: 2);
         StrategicMap strategicMap = GetEngine().StrategicMap;
-        if (targetEvent.Source.Player == strategicMap.SeatedPlayer || strategicMap.Watching(targetEvent.Location.X, targetEvent.Location.Y, L: targetEvent.Location.MapLevel, radius: 2))
+        if (targetEvent.Source.Player == strategicMap.SeatedPlayer || strategicMap.Watching(targetEvent.Location.X, targetEvent.Location.Y, mapLevel: targetEvent.Location.MapLevel, radius: 2))
         {
             _ = GetEngine().GamePack.SpellControl[SpellId.FromInt32(SpellIdExtensions.ToOriginal(targetEvent.EventSpellId))].CastSounds.Play(0);
         }
@@ -44,7 +44,7 @@ public class SmokeCloudSpell : GlobalTargetSpell
             cloud.Enchantment.PlayerIndex = source.Player;
             cloud.Enchantment.EnchantmentManaUpkeep = ManaUpkeep;
             cloud.Drifting = false;
-            if (!GetEngine().StrategicMap.PlaceHex(cloud, targetEvent.Location.X, targetEvent.Location.Y, L: targetEvent.Location.MapLevel))
+            if (!GetEngine().StrategicMap.PlaceHex(cloud, targetEvent.Location.X, targetEvent.Location.Y, mapLevel: targetEvent.Location.MapLevel))
             {
                 cloud.Dispose();
             }

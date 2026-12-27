@@ -32,9 +32,9 @@ public class WallCombatant(CustomNode? owner) : Troop(owner)
     {
         return _wallType switch
         {
-            WallType.Wood => AbilityRules.TranslateResourceString(GetEngine(), S: GameText.WoodenWallText),
-            WallType.Stone => AbilityRules.TranslateResourceString(GetEngine(), S: GameText.StoneWallText),
-            WallType.None => AbilityRules.TranslateResourceString(GetEngine(), S: GameText.UndefinedText),
+            WallType.Wood => AbilityRules.TranslateResourceString(GetEngine(), text: GameText.WoodenWallText),
+            WallType.Stone => AbilityRules.TranslateResourceString(GetEngine(), text: GameText.StoneWallText),
+            WallType.None => AbilityRules.TranslateResourceString(GetEngine(), text: GameText.UndefinedText),
             _ => "",
         };
     }

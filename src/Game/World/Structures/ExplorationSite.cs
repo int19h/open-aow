@@ -125,21 +125,21 @@ public partial class ExplorationSite : Structure
     public virtual bool Explored => true;
 
     // ExploreS.pas:138
-    public virtual void SetupCombat(Battle combat, ArmyHexSprite army)
+    public virtual void SetupCombat(Battle combat, ArmyHexSprite armyHexSprite)
     {
         combat.SetExecutedHandler(CombatExecuted);
-        int hexY = army.HexY;
-        int hexLevel = army.HexLevel;
+        int hexY = armyHexSprite.HexY;
+        int hexLevel = armyHexSprite.HexLevel;
         int hexX = HexX;
         int hexY2 = HexY;
         int hexLevel2 = HexLevel;
-        int armyHexX = army.HexX;
-        _ = combat.Setup((byte)PlayerIdExtensions.ToOriginal(army.Army.Player), attackerRelation: ((sbyte)army.Army.IndependentRelation).TruncateToByte(), armyHexX, hexY, attackerL: hexLevel, defenderPlayer: (byte)PlayerIdExtensions.ToOriginal(_defenders.Player), defenderRelation: _defenders.IndependentRelation.TruncateToByte(), hexX, hexY2, L: hexLevel2, logActions: true);
+        int armyHexX = armyHexSprite.HexX;
+        _ = combat.Setup((byte)PlayerIdExtensions.ToOriginal(armyHexSprite.Army.Player), attackerRelation: ((sbyte)armyHexSprite.Army.IndependentRelation).TruncateToByte(), armyHexX, hexY, attackerMapLevel: hexLevel, defenderPlayerNumber: (byte)PlayerIdExtensions.ToOriginal(_defenders.Player), defenderRelation: _defenders.IndependentRelation.TruncateToByte(), hexX, hexY2, mapLevel: hexLevel2, logActions: true);
         int hexY3 = HexY;
         int hexLevel3 = HexLevel;
         int hexX2 = HexX;
-        _ = combat.AddArmy(army.Army, side: CombatSideIndex.Attacker, hexX2, hexY3, L: hexLevel3);
-        _ = combat.AddArmy(_defenders, side: CombatSideIndex.Defender, -1, -1, L: -1, position: 1);
+        _ = combat.AddArmy(armyHexSprite.Army, side: CombatSideIndex.Attacker, hexX2, hexY3, mapLevel: hexLevel3);
+        _ = combat.AddArmy(_defenders, side: CombatSideIndex.Defender, -1, -1, mapLevel: -1, position: 1);
         combat.ExplorationSite = 1;
     }
 
@@ -171,7 +171,7 @@ public partial class ExplorationSite : Structure
                         combat = combatStartMap.CreateCombat(FastBattle.ClassId);
                         try
                         {
-                            SetupCombat(combat, army: armyHexSprite);
+                            SetupCombat(combat, armyHexSprite: armyHexSprite);
                             combat.LockExecuted();
                             try
                             {
@@ -213,7 +213,7 @@ public partial class ExplorationSite : Structure
                     combat = GetEngine().StrategicMap.CreateCombat(TacticalBattle.ClassId);
                     try
                     {
-                        SetupCombat(combat, army: armyHexSprite);
+                        SetupCombat(combat, armyHexSprite: armyHexSprite);
                         combat.Initialize();
                         combat.Activate();
                         if (combat.Execute() != CombatResult.Busy)
@@ -266,10 +266,10 @@ public partial class ExplorationSite : Structure
                 CombatTypeRequestEventLog request = new(null, holder: CreationHolder());
                 int hexLevel = HexLevel;
                 int hexY = HexY;
-                request.SetCenterLocation(HexX.TruncateToByte(), hexY.TruncateToByte(), L: hexLevel);
+                request.SetCenterLocation(HexX.TruncateToByte(), hexY.TruncateToByte(), mapLevel: hexLevel);
                 request.AttackerPlayer = (sbyte)PlayerIdExtensions.ToOriginal(armyHexSprite.Army.Player);
                 request.DefenderPlayer = 0;
-                strategicMap.TriggerTypedExecuteEventLog(request, immediate: true, done: RequestCombatTypeCallback);
+                strategicMap.TriggerTypedExecuteEventLog(request, isImmediate: true, done: RequestCombatTypeCallback);
                 return true;
             }
             else
@@ -412,7 +412,7 @@ public partial class ExplorationSite : Structure
 
             try
             {
-                _ = RandomUnits.FillWithRandomUnits(list, _defenders.Units, level: 4, value: (int)_defendersMode * 50, types: UnitTypes.Humanoid | UnitTypes.Creature | UnitTypes.Machine);
+                _ = RandomUnits.FillWithRandomUnits(list, _defenders.Units, level: 4, budget: (int)_defendersMode * 50, types: UnitTypes.Humanoid | UnitTypes.Creature | UnitTypes.Machine);
             }
             catch (Exception error)
             {

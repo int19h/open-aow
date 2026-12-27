@@ -13,7 +13,7 @@ public class ChainLightning : CombatSpell
     // CombatSpells.pas:1224
     public ChainLightning(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, spellId: SpellId.ChainLightning)
     {
-        SpellName = AbilityRules.TranslateResourceString(GetEngine(), S: s_chainLightningText);
+        SpellName = AbilityRules.TranslateResourceString(GetEngine(), text: s_chainLightningText);
         CombatInfo = CombatInfo with
         {
             Attack = 6,

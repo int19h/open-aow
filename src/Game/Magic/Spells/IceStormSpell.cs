@@ -12,7 +12,7 @@ public class IceStormSpell : StormSpell
     // Storms.pas:984
     public IceStormSpell(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, spellId: SpellId.IceStorm)
     {
-        SpellName = AbilityRules.TranslateResourceString(GetEngine(), S: GameTables.IceStormText);
+        SpellName = AbilityRules.TranslateResourceString(GetEngine(), text: GameTables.IceStormText);
         BaseManaCost = 5;
         SpellLevel = 4;
         MagicSphere = MagicSphere.Air;

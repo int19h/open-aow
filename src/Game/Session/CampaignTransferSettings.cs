@@ -589,10 +589,10 @@ public sealed class CampaignTransferSettings : EngineObject
                 fPlayersPlayers.MagicControl.ExternalMana += SelectedTransferMana;
                 Leader? leader = strategicMap.Players.GetPlayers(player).Leader;
                 // ValidateLeader gave the player a leader when the map started.
-                MapCoordinate coordinate23 = leader!.GetLocation();
-                int x = coordinate23.X;
-                int y = coordinate23.Y;
-                int l = coordinate23.MapLevel;
+                MapCoordinate leaderLocation = leader!.GetLocation();
+                int x = leaderLocation.X;
+                int y = leaderLocation.Y;
+                int mapLevel = leaderLocation.MapLevel;
                 Item? itemItem;
                 if (Leader is not null)
                 {
@@ -631,7 +631,7 @@ public sealed class CampaignTransferSettings : EngineObject
                     int item = SelectedUnits[i];
                     Troop troop = Units.GetUnit(item).Copy<Troop>(GetEngine());
                     troop.UnitId = -1;
-                    _ = troop.Place(x, y, l, player: PlayerId.FromOriginal(player), mode: UnitPlaceModes.ScanArea);
+                    _ = troop.Place(x, y, mapLevel, player: PlayerId.FromOriginal(player), mode: UnitPlaceModes.ScanArea);
                     troop.EndCreationHold();
                 }
 
@@ -660,7 +660,7 @@ public sealed class CampaignTransferSettings : EngineObject
                     hero.Mode |= HeroModes.SkipLibraryUpdate;
                     try
                     {
-                        _ = hero.Place(x, y, l, player: PlayerId.FromOriginal(player), mode: UnitPlaceModes.ScanArea);
+                        _ = hero.Place(x, y, mapLevel, player: PlayerId.FromOriginal(player), mode: UnitPlaceModes.ScanArea);
                     }
                     finally
                     {
@@ -677,7 +677,7 @@ public sealed class CampaignTransferSettings : EngineObject
                     GetEngine().StrategicMap.ItemControl.RegisterItem(itemItem);
                     if (!itemItem.IsDisposed)
                     {
-                        _ = itemItem.PlaceOnMap(GetEngine().StrategicMap, (sbyte)x, (sbyte)y, (sbyte)l);
+                        _ = itemItem.PlaceOnMap(GetEngine().StrategicMap, (sbyte)x, (sbyte)y, (sbyte)mapLevel);
                     }
 
                     itemItem.DisposeIfUnheld();

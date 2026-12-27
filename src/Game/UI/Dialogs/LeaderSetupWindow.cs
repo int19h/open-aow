@@ -120,8 +120,7 @@ public sealed partial class LeaderSetupWindow(UIContext ui) : UIModule(ui)
             {
                 int raceIndex = Setup.Items[i];
                 string raceNames = UI.Engine.TranslateResourceString(GameTables.RaceNames[raceIndex]);
-                int raceIndexForRow = Setup.Items[i];
-                _ = RaceComboBox.Items.AddObject(raceNames, item: IntToObject(raceIndexForRow));
+                _ = RaceComboBox.Items.AddObject(raceNames, item: IntToObject(raceIndex));
             }
 
             int indexOf = Setup.Items.IndexOf(Setup.OriginalLeader.Race);

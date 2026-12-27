@@ -128,7 +128,7 @@ public partial class MapLevel(CustomNode? owner) : CustomNode(owner), IOwned<Map
 
     public sealed class FieldAccessor(MapLevel target)
     {
-        public MapField this[int X, int Y] => target.GetField(X, Y);
+        public MapField this[int x, int y] => target.GetField(x, y);
     }
 
     public FieldAccessor Field => new(this);

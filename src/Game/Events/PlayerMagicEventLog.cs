@@ -46,11 +46,11 @@ public partial class PlayerMagicEventLog(CustomNode? owner, EngineObject holder)
         {
             case EventMode.SpellResearched:
                 Spell spell = GetEngine().GamePack.SpellControl[Magic.Spells.SpellId.FromInt32(SpellIdExtensions.ToOriginal(SpellId))];
-                return AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), S: GameText.ResearchedFormat), arguments: [spell.SpellName]);
+                return AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), text: GameText.ResearchedFormat), arguments: [spell.SpellName]);
             case EventMode.OutOfMana:
                 return GetEngine().StrategicMap.SeatedPlayer == Player
-                    ? AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), S: s_removedOutOfManaFormat), arguments: [EnchantmentName])
-                    : AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), S: GameText.RemovedFormat), arguments: [EnchantmentName]);
+                    ? AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), text: s_removedOutOfManaFormat), arguments: [EnchantmentName])
+                    : AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), text: GameText.RemovedFormat), arguments: [EnchantmentName]);
             case EventMode.StartResearch:
             default:
                 break;
@@ -60,7 +60,7 @@ public partial class PlayerMagicEventLog(CustomNode? owner, EngineObject holder)
     }
 
     // Spells.PAS:1874
-    public override bool Execute(bool immediate, ExecuteTrigger trigger, ExecuteDoneEvent? done)
+    public override bool Execute(bool isImmediate, ExecuteTrigger trigger, ExecuteDoneEvent? done)
     {
         bool show = Mode switch
         {
@@ -71,7 +71,7 @@ public partial class PlayerMagicEventLog(CustomNode? owner, EngineObject holder)
             EventMode.StartResearch => true,
             _ => false,
         };
-        return show && base.Execute(immediate, trigger, done);
+        return show && base.Execute(isImmediate, trigger, done);
     }
 
     // Spells.PAS:1863
@@ -80,7 +80,7 @@ public partial class PlayerMagicEventLog(CustomNode? owner, EngineObject holder)
         if (Location.IsPlaced)
         {
             GetEngine().StrategicMap.CenterViewTo(Location.X, Location.Y, Location.MapLevel);
-            GetEngine().StrategicMap.PlayCenterAnimation(Location.X, Location.Y, L: Location.MapLevel);
+            GetEngine().StrategicMap.PlayCenterAnimation(Location.X, Location.Y, mapLevel: Location.MapLevel);
         }
     }
 

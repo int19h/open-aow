@@ -50,15 +50,15 @@ public class DiplomacyAIPlayerAction(CustomNode? owner) : AIPlayerAction(owner),
                     _nextPlayer = PlayerId.FromOriginal((sbyte)(PlayerIdExtensions.ToOriginal(_nextPlayer) + 1));
                 }
 
-                int count2 = strategicMap.Players.Count;
-                if (PlayerIdExtensions.ToOriginal(_nextPlayer) < count2)
+                int playerCountBeforeDiplomacy = strategicMap.Players.Count;
+                if (PlayerIdExtensions.ToOriginal(_nextPlayer) < playerCountBeforeDiplomacy)
                 {
                     _ = ExecuteDiplomacy(_nextPlayer);
                 }
             }
 
-            int count3 = GetEngine().StrategicMap.Players.Count;
-            return PlayerIdExtensions.ToOriginal(_nextPlayer) < count3;
+            int playerCountAfterDiplomacy = GetEngine().StrategicMap.Players.Count;
+            return PlayerIdExtensions.ToOriginal(_nextPlayer) < playerCountAfterDiplomacy;
         }
         else
         {

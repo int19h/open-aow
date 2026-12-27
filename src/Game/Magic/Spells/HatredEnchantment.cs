@@ -26,7 +26,7 @@ public class HatredEnchantment : GlobalEnchantment, ITurnCycle
     public HatredEnchantment(CustomNode? owner, EngineObject holder) : base(owner)
     {
         Holder = holder;
-        Name = AbilityRules.TranslateResourceString(GetEngine(), S: GameText.HatredText);
+        Name = AbilityRules.TranslateResourceString(GetEngine(), text: GameText.HatredText);
         EnchantmentType = GlobalEnchantmentType.Hatred;
         DispelMana = 50;
     }

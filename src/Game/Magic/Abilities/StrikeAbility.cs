@@ -14,7 +14,7 @@ public class StrikeAbility : AdjustableAbility
     {
         SelectionTypes = AbilitySelectionTypes.Unit | AbilitySelectionTypes.AttackItem;
         AbilityType = AbilityType.Combat;
-        AbilityName = AbilityRules.TranslateResourceString(GetEngine(), S: s_strikeText);
+        AbilityName = AbilityRules.TranslateResourceString(GetEngine(), text: s_strikeText);
         MeleeRound = new MeleeRound(this);
     }
 

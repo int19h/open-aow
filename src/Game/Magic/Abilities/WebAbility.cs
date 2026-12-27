@@ -13,7 +13,7 @@ public class WebAbility : TouchAbility
     // AoWAb.PAS:2806
     public WebAbility(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, abilityId: AbilityId.Web)
     {
-        AbilityName = AbilityRules.TranslateResourceString(GetEngine(), S: s_webText);
+        AbilityName = AbilityRules.TranslateResourceString(GetEngine(), text: s_webText);
         // AoWAb.PAS:2811. AoWEPACK.dpl 0x5576A208 holds 0x0041 (Unit | UseItem).
         SelectionTypes = AbilitySelectionTypes.Unit | AbilitySelectionTypes.UseItem;
     }

@@ -37,10 +37,10 @@ public abstract record ProductionOrder
     public virtual int? UnitProductionIndex => null;
 
     // The queue line (Structur.PAS:840).
-    public virtual string Name(ProductionControl control) => AbilityRules.TranslateResourceString(control.GetEngine(), S: GameTables.UnknownText);
+    public virtual string Name(ProductionControl control) => AbilityRules.TranslateResourceString(control.GetEngine(), text: GameTables.UnknownText);
 
     // The line of the running order (Structur.PAS:865).
-    public virtual string NameProgressive(ProductionControl control) => AbilityRules.TranslateResourceString(control.GetEngine(), S: GameTables.UnknownText);
+    public virtual string NameProgressive(ProductionControl control) => AbilityRules.TranslateResourceString(control.GetEngine(), text: GameTables.UnknownText);
 
     // Whether Control can start the order now, with the reason when it cannot (Structur.PAS:361).
     public virtual Verdict CanExecute(ProductionControl control) => new Verdict.Refused(WaitingNote(control));
@@ -99,7 +99,7 @@ public abstract record ProductionOrder
     // first and continues with the costs, so an order that can start keeps it and a missing cost replaces it.
     private static string? WaitingNote(ProductionControl control)
         => control.Status == ProductionControlStatus.Waiting
-            ? $"({LowerCase(AbilityRules.TranslateResourceString(control.GetEngine(), S: s_waitingText))})"
+            ? $"({LowerCase(AbilityRules.TranslateResourceString(control.GetEngine(), text: s_waitingText))})"
             : null;
 
     // The answer for an order that Control can pay.
@@ -111,7 +111,7 @@ public abstract record ProductionOrder
     {
         StrategicMap strategicMap = control.GetEngine().StrategicMap;
         int playerRelationValue = strategicMap.Races.GetRace(city.Race).GetPlayerRelationValue(control.GetPlayer());
-        strategicMap.Races.GetRace(city.Race).SetPlayerRelationValue(control.GetPlayer(), value: playerRelationValue + change);
+        strategicMap.Races.GetRace(city.Race).SetPlayerRelationValue(control.GetPlayer(), relationValue: playerRelationValue + change);
     }
 
     // Adds Text at City to the logbook of the control's player.

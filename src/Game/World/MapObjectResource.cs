@@ -192,9 +192,9 @@ public class MapObjectResource : EngineResource, IEngineAttachment, IEditorDropT
     }
 
     // MAPOBJ.PAS:550
-    public virtual void SetLevel(int value)
+    public virtual void SetLevel(int level)
     {
-        _level = value;
+        _level = level;
         CalculateShowPriorityOffset(16, 32, _level);
     }
 
@@ -211,7 +211,7 @@ public class MapObjectResource : EngineResource, IEngineAttachment, IEditorDropT
         (int pixelX, int pixelY) = HexGeometry.HexToPixel(hexX, hexY);
         pixelX += 16;
         pixelY += 16;
-        if (!hexSpriteMap.Place(result, pixelX, pixelY, L: hexLevel))
+        if (!hexSpriteMap.Place(result, pixelX, pixelY, mapLevel: hexLevel))
         {
             result.Dispose();
             return null;
@@ -271,7 +271,7 @@ public class MapObjectResource : EngineResource, IEngineAttachment, IEditorDropT
             {
                 (int hexX, int hexY) = HexGeometry.CenterHexNumberToHex(centerHexX, centerHexY, hexNumber: hexNumber);
                 // The editor clears the terrain of the map that the engine runs.
-                Engine.HexSpriteMap!.ClearTerrain(hexX, hexY, L: hexLevel, radius: 0, terrainType: -1);
+                Engine.HexSpriteMap!.ClearTerrain(hexX, hexY, mapLevel: hexLevel, radius: 0, terrainType: -1);
             }
         }
     }

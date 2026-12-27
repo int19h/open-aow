@@ -20,7 +20,7 @@ public class TownQuake : CityTargetSpell
     // CitySpells.pas:764
     public TownQuake(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, spellId: SpellId.TownQuake)
     {
-        SpellName = AbilityRules.TranslateResourceString(GetEngine(), S: s_townQuakeText);
+        SpellName = AbilityRules.TranslateResourceString(GetEngine(), text: s_townQuakeText);
         CityTargetMode = CityTargetModes.Enemy;
     }
 
@@ -90,10 +90,10 @@ public class TownQuake : CityTargetSpell
     {
         ArmyEventLog log = new(null, holder: CreationHolder())
         {
-            ArmyText = AbilityRules.TranslateResourceString(GetEngine(), S: s_townQuakeDamageText),
+            ArmyText = AbilityRules.TranslateResourceString(GetEngine(), text: s_townQuakeDamageText),
             Player = source.Player,
         };
-        string townQuake = AbilityRules.TranslateResourceString(GetEngine(), S: s_townQuakeText);
+        string townQuake = AbilityRules.TranslateResourceString(GetEngine(), text: s_townQuakeText);
         _ = log.ArmyMessages.Add(townQuake);
         log.ArmyIcon = 2;
         log.ArmyView.Setup(armyHexSprite.Army, selection: 255);
@@ -122,7 +122,7 @@ public class TownQuake : CityTargetSpell
             if (isDamaged)
             {
                 log.ValidateGameOver();
-                EventLog.DistributeLocationEventLog(y: armyHexSprite.HexY, level: armyHexSprite.HexLevel, x: armyHexSprite.HexX, log: log, player: armyHexSprite.Army.Player, execute: true);
+                EventLog.DistributeLocationEventLog(y: armyHexSprite.HexY, mapLevel: armyHexSprite.HexLevel, x: armyHexSprite.HexX, log: log, player: armyHexSprite.Army.Player, execute: true);
             }
 
             armyHexSprite.Army.Validate();

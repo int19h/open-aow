@@ -20,7 +20,7 @@ public class WaterMasteryEnchantment : GlobalEnchantment
     public WaterMasteryEnchantment(CustomNode? owner, EngineObject holder) : base(owner)
     {
         Holder = holder;
-        Name = AbilityRules.TranslateResourceString(GetEngine(), S: GameText.WaterMasteryText);
+        Name = AbilityRules.TranslateResourceString(GetEngine(), text: GameText.WaterMasteryText);
         EnchantmentType = GlobalEnchantmentType.None;
         DispelMana = 175;
     }
@@ -46,7 +46,7 @@ public class WaterMasteryEnchantment : GlobalEnchantment
     {
         Verdict verdict = base.CanActivate(player);
         return verdict.IsAllowed && GetEngine().StrategicMap.Players.GetPlayers(player).MagicControl.ActiveEnchantments.Contains(PlayerEnchantmentTypes.WaterMastery)
-            ? new Verdict.Refused(DelphiFormat.Format(AbilityRules.TranslateResourceString(GetEngine(), S: GameText.IsAlreadyActiveFormat), args: [GetName()]))
+            ? new Verdict.Refused(DelphiFormat.Format(AbilityRules.TranslateResourceString(GetEngine(), text: GameText.IsAlreadyActiveFormat), args: [GetName()]))
             : verdict;
     }
 

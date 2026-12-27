@@ -136,9 +136,9 @@ public static class FileBoundary
             FileLogRecord recorded = Record(report: new GameFileReport { Operation = operation, Profile = profile, Error = error.Diagnostic }, files: files, fileName: fileName);
             return new FileOutcome<Prepared>.Refused(recorded);
         }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException or ArgumentException)
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or ArgumentException)
         {
-            FileLogRecord recorded = Record(report: new GameFileReport { Operation = operation, Profile = profile, Error = new FormatDiagnostic(Codes.Output, Message: $"The file cannot be read: {FormatDiagnostic.WithoutPath(e, fileName: fileName)}") { File = fileName } }, files: files, fileName: fileName);
+            FileLogRecord recorded = Record(report: new GameFileReport { Operation = operation, Profile = profile, Error = new FormatDiagnostic(Codes.Output, Message: $"The file cannot be read: {FormatDiagnostic.WithoutPath(exception, fileName: fileName)}") { File = fileName } }, files: files, fileName: fileName);
             return new FileOutcome<Prepared>.Refused(recorded);
         }
 
@@ -245,9 +245,9 @@ public static class FileBoundary
             {
                 Replace(files, fileName, result.Bytes);
             }
-            catch (Exception e) when (e is IOException or UnauthorizedAccessException or ArgumentException)
+            catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or ArgumentException)
             {
-                result.Report.Error = new FormatDiagnostic(Codes.Output, Message: $"The file cannot be written: {FormatDiagnostic.WithoutPath(e, fileName: fileName)}") { File = fileName };
+                result.Report.Error = new FormatDiagnostic(Codes.Output, Message: $"The file cannot be written: {FormatDiagnostic.WithoutPath(exception, fileName: fileName)}") { File = fileName };
                 throw new GameFileErrorException(Record(files, fileName, result.Report));
             }
 
@@ -281,7 +281,7 @@ public static class FileBoundary
 
             head = head[..total];
         }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException or ArgumentException)
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or ArgumentException)
         {
             // An unreadable file lists nothing and logs nothing, as before.
             return new FileOutcome<byte[]>.Worked([]);
@@ -519,7 +519,7 @@ public static class FileBoundary
         foreach (string name in originals)
         {
             string own = DelphiPaths.ChangeFileExt(name, extension: kind.OwnExtension);
-            int index = owns.FindIndex(o => DelphiTextCompare.CompareText(o, own) == 0);
+            int index = owns.FindIndex(ownName => DelphiTextCompare.CompareText(ownName, own) == 0);
             if (index < 0)
             {
                 result.Add(name);
@@ -618,7 +618,7 @@ public static class FileBoundary
         {
             return files.Layer(fileName);
         }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException or ArgumentException)
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or ArgumentException)
         {
             return "unresolved";
         }

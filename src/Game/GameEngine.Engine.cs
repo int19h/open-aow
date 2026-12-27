@@ -200,8 +200,8 @@ public partial class GameEngine : OwningNode
     // Engine.pas:8887
     public virtual EngineObject CreateEngineObject(int classId, CustomNode? owner)
     {
-        EngineClass c = GetEngineClass(classId);
-        return c.CreateInstance(owner, holder: this);
+        EngineClass engineClass = GetEngineClass(classId);
+        return engineClass.CreateInstance(owner, holder: this);
     }
 
     // The class id selects the object. An object of another class throws, the same way the call site did.
@@ -216,32 +216,32 @@ public partial class GameEngine : OwningNode
     }
 
     // Engine.pas:8796
-    public void OutputDebugString(string S)
+    public void OutputDebugString(string text)
     {
         ILogger logger = RtlHost.LoggerFor("OpenAoW.Engine");
         if (logger.IsEnabled(LogLevel.Debug))
         {
-            HostLog.DebugChannel(logger, channel: nameof(DebugChannel.User), text: S);
+            HostLog.DebugChannel(logger, channel: nameof(DebugChannel.User), text: text);
         }
         EngineDebugNotification.DebugInfo info = default;
         info.Channel = DebugChannel.User;
-        info.Text = S;
+        info.Text = text;
         EventHandler<DebugMessageEventArgs>? handlers = DebugMessageWritten;
         EventChecks.AtMostOneHandler(handlers, owner: this, eventName: nameof(DebugMessageWritten));
         handlers?.Invoke(this, e: new DebugMessageEventArgs(info));
     }
 
     // Engine.pas:8805
-    public void OutputDebugMessage(DebugChannel channel, string S)
+    public void OutputDebugMessage(DebugChannel channel, string text)
     {
         ILogger logger = RtlHost.LoggerFor("OpenAoW.Engine");
         if (logger.IsEnabled(LogLevel.Debug))
         {
-            HostLog.DebugChannel(logger, channel: channel.ToString(), text: S);
+            HostLog.DebugChannel(logger, channel: channel.ToString(), text: text);
         }
         EngineDebugNotification.DebugInfo info = default;
         info.Channel = channel;
-        info.Text = S;
+        info.Text = text;
         EventHandler<DebugMessageEventArgs>? handlers = DebugMessageWritten;
         EventChecks.AtMostOneHandler(handlers, owner: this, eventName: nameof(DebugMessageWritten));
         handlers?.Invoke(this, e: new DebugMessageEventArgs(info));
@@ -287,16 +287,16 @@ public partial class GameEngine : OwningNode
     // Engine.pas:8867
     public EngineObjectClassList GetDescendantClasses(Type classValue)
     {
-        EngineObjectClassList l = [];
+        EngineObjectClassList descendantClasses = [];
         for (int i = 0, last = EngineClasses.Count - 1; i <= last; i++)
         {
             if (classValue.IsAssignableFrom(EngineClasses[i].Type))
             {
-                _ = l.Add(EngineClasses[i]);
+                _ = descendantClasses.Add(EngineClasses[i]);
             }
         }
 
-        return l;
+        return descendantClasses;
     }
 
     // Engine.pas:8878
@@ -416,10 +416,10 @@ public partial class GameEngine : OwningNode
     // An engine image in a memory stream at position 0, for the routines that read it.
     public static MemoryStream ImageStream(byte[] image)
     {
-        MemoryStream m = new();
-        m.WriteBuffer(image);
-        m.Position = 0;
-        return m;
+        MemoryStream memoryStream = new();
+        memoryStream.WriteBuffer(image);
+        memoryStream.Position = 0;
+        return memoryStream;
     }
 
     // The in-scope form of WriteToFile for the hero and item lists (own-formats.md 4.1). The
@@ -464,14 +464,14 @@ public partial class GameEngine : OwningNode
             FileBoundary.RecordOriginalWriteFailure(fileName, profile: GameProfile.WorldMap, operation: "write", error);
             return false;
         }
-        Stream f = OpenFile(fileName, mode: FileOpenMode.Create);
+        Stream fileStream = OpenFile(fileName, mode: FileOpenMode.Create);
         try
         {
-            f.Write(image);
+            fileStream.Write(image);
         }
         finally
         {
-            f.Dispose();
+            fileStream.Dispose();
         }
 
         return true;
@@ -480,22 +480,22 @@ public partial class GameEngine : OwningNode
     // Engine.pas:9017
     public void ReadFromFile(string fileName, EngineObject objectValue, ProgressEvent? progress)
     {
-        MemoryStream m = new();
-        Stream f = OpenFile(fileName, mode: FileOpenMode.Read | FileOpenMode.ShareDenyWrite);
+        MemoryStream memoryStream = new();
+        Stream fileStream = OpenFile(fileName, mode: FileOpenMode.Read | FileOpenMode.ShareDenyWrite);
         try
         {
-            m.LoadFromStream(f);
+            memoryStream.LoadFromStream(fileStream);
         }
         finally
         {
-            f.Dispose();
+            fileStream.Dispose();
         }
 
         try
         {
             try
             {
-                ReadObjectImage(m.ToArray(), objectValue: objectValue, progress: progress, classTable: "game");
+                ReadObjectImage(memoryStream.ToArray(), objectValue: objectValue, progress: progress, classTable: "game");
             }
             catch (Exception error) when (error is not OutOfMemoryException)
             {
@@ -505,7 +505,7 @@ public partial class GameEngine : OwningNode
         }
         finally
         {
-            m.Dispose();
+            memoryStream.Dispose();
         }
     }
 
@@ -515,35 +515,35 @@ public partial class GameEngine : OwningNode
     public bool WriteToFileCrc(string fileName, EngineObject? objectValue, ProgressEvent? progress, string classTable = "game")
     {
         ArgumentNullException.ThrowIfNull(objectValue);
-        MemoryStream m = new();
+        MemoryStream memoryStream = new();
         try
         {
             try
             {
-                m.Write(WriteObjectImage(objectValue, progress: progress, classTable: classTable));
+                memoryStream.Write(WriteObjectImage(objectValue, progress: progress, classTable: classTable));
             }
             catch (ConversionException error) when (error.Diagnostic.Code == Codes.Unrepresentable)
             {
                 FileBoundary.RecordOriginalWriteFailure(fileName, profile: GameProfile.WorldMap, operation: "write", error);
                 return false;
             }
-            int crc1 = EngineServices.GetCrc32(size: (int)m.Length, buffer: m.GetBuffer());
-            m.Write(Bytes.Of(ref crc1));
-            int crc2 = EngineServices.GetCrc32(size: (int)m.Length, buffer: m.GetBuffer());
-            Stream f = OpenFile(fileName, mode: FileOpenMode.Create);
+            int imageCrc = EngineServices.GetCrc32(size: (int)memoryStream.Length, buffer: memoryStream.GetBuffer());
+            memoryStream.Write(Bytes.Of(ref imageCrc));
+            int fileCrc = EngineServices.GetCrc32(size: (int)memoryStream.Length, buffer: memoryStream.GetBuffer());
+            Stream fileStream = OpenFile(fileName, mode: FileOpenMode.Create);
             try
             {
-                f.Write(Bytes.Of(ref crc2));
-                f.Write(m.GetBuffer().AsSpan(length: (int)m.Length, start: 0));
+                fileStream.Write(Bytes.Of(ref fileCrc));
+                fileStream.Write(memoryStream.GetBuffer().AsSpan(length: (int)memoryStream.Length, start: 0));
             }
             finally
             {
-                f.Dispose();
+                fileStream.Dispose();
             }
         }
         finally
         {
-            m.Dispose();
+            memoryStream.Dispose();
         }
 
         return true;
@@ -552,36 +552,36 @@ public partial class GameEngine : OwningNode
     // Engine.pas:9061
     public bool ReadFromFileCrc(string fileName, EngineObject objectValue, ProgressEvent? progress, string classTable = "game")
     {
-        MemoryStream m = new();
-        Stream f = OpenFile(fileName, mode: FileOpenMode.Read | FileOpenMode.ShareDenyWrite);
+        MemoryStream memoryStream = new();
+        Stream fileStream = OpenFile(fileName, mode: FileOpenMode.Read | FileOpenMode.ShareDenyWrite);
         try
         {
-            m.LoadFromStream(f);
-            m.Position = 0;
-            if (m.Length > 8)
+            memoryStream.LoadFromStream(fileStream);
+            memoryStream.Position = 0;
+            if (memoryStream.Length > 8)
             {
-                int crc1 = MemoryMarshal.Read<int>(m.GetBuffer().AsSpan(0, length: 4));
-                int size = (int)m.Length;
-                int crc2 = MemoryMarshal.Read<int>(m.GetBuffer().AsSpan(size - 4, length: 4));
-                int mSize = (int)m.Length;
-                bool condition = crc1 == EngineServices.GetCrc32(m.GetBuffer().AsSpan(4), size: mSize - 4);
+                int fileCrc = MemoryMarshal.Read<int>(memoryStream.GetBuffer().AsSpan(0, length: 4));
+                int size = (int)memoryStream.Length;
+                int imageCrc = MemoryMarshal.Read<int>(memoryStream.GetBuffer().AsSpan(size - 4, length: 4));
+                int mSize = (int)memoryStream.Length;
+                bool condition = fileCrc == EngineServices.GetCrc32(memoryStream.GetBuffer().AsSpan(4), size: mSize - 4);
                 if (condition)
                 {
-                    int size2 = (int)m.Length;
-                    condition = crc2 == EngineServices.GetCrc32(m.GetBuffer().AsSpan(4), size: size2 - 8);
+                    int streamLength = (int)memoryStream.Length;
+                    condition = imageCrc == EngineServices.GetCrc32(memoryStream.GetBuffer().AsSpan(4), size: streamLength - 8);
                 }
 
                 if (condition)
                 {
-                    ReadObjectImage(m.GetBuffer().AsSpan(length: (int)m.Length - 8, start: 4).ToArray(), objectValue: objectValue, progress: progress, classTable: classTable);
+                    ReadObjectImage(memoryStream.GetBuffer().AsSpan(length: (int)memoryStream.Length - 8, start: 4).ToArray(), objectValue: objectValue, progress: progress, classTable: classTable);
                     return true;
                 }
             }
         }
         finally
         {
-            f.Dispose();
-            m.Dispose();
+            fileStream.Dispose();
+            memoryStream.Dispose();
         }
 
         return false;

@@ -26,7 +26,7 @@ public class HarmonyEnchantment : GlobalEnchantment, ITurnCycle
     public HarmonyEnchantment(CustomNode? owner, EngineObject holder) : base(owner)
     {
         Holder = holder;
-        Name = AbilityRules.TranslateResourceString(GetEngine(), S: GameText.HarmonyText);
+        Name = AbilityRules.TranslateResourceString(GetEngine(), text: GameText.HarmonyText);
         EnchantmentType = GlobalEnchantmentType.Harmony;
         DispelMana = 50;
     }

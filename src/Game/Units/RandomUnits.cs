@@ -9,10 +9,10 @@ namespace Aow.Game.Units;
 internal static class RandomUnits
 {
     // PlayerC.PAS:2263
-    internal static int FillWithRandomUnits(UnitIndexList indexes, UnitCollection units, int level, int value, UnitTypes types) => FillWithRandomUnits(indexes, units, level, value: value, types, scratchEnded: null);
+    internal static int FillWithRandomUnits(UnitIndexList indexes, UnitCollection units, int level, int budget, UnitTypes types) => FillWithRandomUnits(indexes, units, level, budget: budget, types, scratchEnded: null);
 
     // scratchEnded observes the roster scratch this fill creates and discards. Production passes null.
-    internal static int FillWithRandomUnits(UnitIndexList indexes, UnitCollection units, int level, int value, UnitTypes types, Action<Unit>? scratchEnded)
+    internal static int FillWithRandomUnits(UnitIndexList indexes, UnitCollection units, int level, int budget, UnitTypes types, Action<Unit>? scratchEnded)
     {
         bool CanUse(Unit unit)
         {
@@ -35,7 +35,7 @@ internal static class RandomUnits
         {
             DelphiRandomGenerator generator = units.Holder.GetEngine().Random;
             int tries = 50;
-            while (result < value && tries != 0)
+            while (result < budget && tries != 0)
             {
                 tries -= 1;
                 // An empty list draws Random(0), which is 0, and reads the list default past the end, -1 unless a load stored another.
@@ -45,11 +45,11 @@ internal static class RandomUnits
                     testUnit.SetUnitResource(gamePack.UnitResources.GetUnitResource(index));
                     if (CanUse(testUnit))
                     {
-                        if (testUnit.GetObtainValue() + result > value)
+                        if (testUnit.GetObtainValue() + result > budget)
                         {
                             int bestIndex = index;
                             int attemptsLeft = 20;
-                            int bestDifference = Math.Abs(testUnit.GetObtainValue() - (value - result));
+                            int bestDifference = Math.Abs(testUnit.GetObtainValue() - (budget - result));
                             do
                             {
                                 // The original reads both draws through TIntegerList.Get, so an empty list reads the stored default here too.
@@ -59,7 +59,7 @@ internal static class RandomUnits
                                     testUnit.SetUnitResource(gamePack.UnitResources.GetUnitResource(index));
                                     if (CanUse(testUnit))
                                     {
-                                        int difference = Math.Abs(testUnit.GetObtainValue() - (value - result));
+                                        int difference = Math.Abs(testUnit.GetObtainValue() - (budget - result));
                                         if (difference < bestDifference)
                                         {
                                             bestIndex = index;

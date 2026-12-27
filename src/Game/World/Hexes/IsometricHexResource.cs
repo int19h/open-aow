@@ -46,7 +46,7 @@ public class IsometricHexResource(CustomNode? owner) : AbstractHexagonResource(o
         {
             // Every hexagon resource has a user class.
             result = CreateResourceUser()!;
-            if (!map.PlaceHex(result, hexX, hexY, L: hexLevel))
+            if (!map.PlaceHex(result, hexX, hexY, mapLevel: hexLevel))
             {
                 result.Dispose();
                 return null;

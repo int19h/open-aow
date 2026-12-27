@@ -16,7 +16,7 @@ public partial class MessageEventLog : EventLog
     public MessageEventLog(CustomNode? owner, EngineObject holder) : base(owner, holder: holder)
     {
         Message = new DelphiStringList();
-        Title = AbilityRules.TranslateResourceString(GetEngine(), S: GameText.MessageText);
+        Title = AbilityRules.TranslateResourceString(GetEngine(), text: GameText.MessageText);
         Buttons = MessageEventLogButtons.Ok;
         PressedButton = PressedEventLogButton.None;
         Layout = MessageEventLogLayout.Normal;

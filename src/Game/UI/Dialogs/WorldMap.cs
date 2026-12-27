@@ -95,37 +95,22 @@ public sealed partial class WorldMap(UIContext ui) : UIModule(ui)
                     bool condition = !IsEmpty(GetCampaignPage(WorldMapCampaign.GetCampaignScenario(Campaign, index: campaign.CurrentScenarioId).OutroPages, index: 0).ImageLibrary);
                     if (!condition)
                     {
-                        WorldMapCampaign campaign2 = Campaign;
-                        condition = GetCampaignPage(WorldMapCampaign.GetCampaignScenario(Campaign, index: campaign2.CurrentScenarioId).OutroPages, index: 0).Text.Count > 0;
+                        condition = GetCampaignPage(WorldMapCampaign.GetCampaignScenario(Campaign, index: campaign.CurrentScenarioId).OutroPages, index: 0).Text.Count > 0;
                     }
 
                     if (condition)
                     {
                         _ = RtlHost.Files.SetCurrentDirectory($"{UI.Engine.StartupDirectory}\\Int\\Scenes");
-                        WorldMapCampaign campaign2 = Campaign;
-                        WorldMapCampaignScenario campaignScenario = WorldMapCampaign.GetCampaignScenario(Campaign, index: campaign2.CurrentScenarioId);
-                        WorldMapCampaign campaign3 = Campaign;
-                        CampaignScenarioPage campaignPage = GetCampaignPage(campaignScenario.OutroPages, index: campaign3.Page);
+                        WorldMapCampaignScenario campaignScenario = WorldMapCampaign.GetCampaignScenario(Campaign, index: campaign.CurrentScenarioId);
+                        CampaignScenarioPage campaignPage = GetCampaignPage(campaignScenario.OutroPages, index: campaign.Page);
                         LeftPageLabel.Text = campaignPage.Heading;
-                        WorldMapCampaign campaign4 = Campaign;
-                        WorldMapCampaignScenario campaignScenario2 = WorldMapCampaign.GetCampaignScenario(Campaign, index: campaign4.CurrentScenarioId);
-                        WorldMapCampaign campaign5 = Campaign;
-                        CampaignScenarioPage worldMapCampaignPage = GetCampaignPage(campaignScenario2.OutroPages, index: campaign5.Page + 1);
+                        CampaignScenarioPage worldMapCampaignPage = GetCampaignPage(campaignScenario.OutroPages, index: campaign.Page + 1);
                         RightPageLabel.Text = worldMapCampaignPage.Heading;
-                        WorldMapCampaign campaign6 = Campaign;
-                        WorldMapCampaignScenario campaignScenario3 = WorldMapCampaign.GetCampaignScenario(Campaign, index: campaign6.CurrentScenarioId);
-                        WorldMapCampaign campaign7 = Campaign;
-                        CampaignScenarioPage campaignPage2 = GetCampaignPage(campaignScenario3.OutroPages, index: campaign7.Page);
-                        LeftPageMemo.Items.Assign(campaignPage2.Text);
-                        WorldMapCampaign campaign8 = Campaign;
-                        WorldMapCampaignScenario campaignScenario4 = WorldMapCampaign.GetCampaignScenario(Campaign, index: campaign8.CurrentScenarioId);
-                        WorldMapCampaign campaign9 = Campaign;
-                        CampaignScenarioPage campaignPage3 = GetCampaignPage(campaignScenario4.OutroPages, index: campaign9.Page + 1);
-                        RightPageMemo.Items.Assign(campaignPage3.Text);
+                        LeftPageMemo.Items.Assign(campaignPage.Text);
+                        RightPageMemo.Items.Assign(worldMapCampaignPage.Text);
                         _starIntensity = 50;
                         _starStep = 1;
-                        WorldMapCampaign campaign10 = Campaign;
-                        switch (WorldMapCampaign.GetCampaignScenario(Campaign, index: campaign10.CurrentScenarioId).MapKind)
+                        switch (campaignScenario.MapKind)
                         {
                             case 0:
                                 WorldPanel.ImageLibraryIndexTexture = 0;
@@ -143,76 +128,49 @@ public sealed partial class WorldMap(UIContext ui) : UIModule(ui)
                                 break;
                         }
 
-                        WorldMapCampaign campaign11 = Campaign;
-                        WorldMapCampaignScenario campaignScenario5 = WorldMapCampaign.GetCampaignScenario(Campaign, index: campaign11.CurrentScenarioId);
-                        WorldMapCampaign campaign12 = Campaign;
-                        if (IsEmpty(GetCampaignPage(campaignScenario5.OutroPages, index: campaign12.Page).ImageLibrary))
+                        if (IsEmpty(GetCampaignPage(campaignScenario.OutroPages, index: campaign.Page).ImageLibrary))
                         {
                             // Without a library the picture shows nothing.
                             LeftPagePicture.ImageLibrary = null;
                         }
                         else
                         {
-                            WorldMapCampaign campaign13 = Campaign;
-                            WorldMapCampaignScenario campaignScenario6 = WorldMapCampaign.GetCampaignScenario(Campaign, index: campaign13.CurrentScenarioId);
-                            WorldMapCampaign campaign14 = Campaign;
-                            CampaignScenarioPage campaignPage4 = GetCampaignPage(campaignScenario6.OutroPages, index: campaign14.Page);
+                            CampaignScenarioPage campaignPage4 = GetCampaignPage(campaignScenario.OutroPages, index: campaign.Page);
                             UI.Graphics.BookLeftPage.LoadFromFile(campaignPage4.ImageLibrary);
                             LeftPagePicture.ImageLibrary = UI.Graphics.BookLeftPage;
-                            WorldMapCampaign campaign15 = Campaign;
-                            WorldMapCampaignScenario campaignScenario7 = WorldMapCampaign.GetCampaignScenario(Campaign, index: campaign15.CurrentScenarioId);
-                            WorldMapCampaign campaign16 = Campaign;
-                            CampaignScenarioPage campaignPage5 = GetCampaignPage(campaignScenario7.OutroPages, index: campaign16.Page);
-                            LeftPagePicture.CurrentImage = campaignPage5.ImageIndex;
+                            LeftPagePicture.CurrentImage = campaignPage4.ImageIndex;
                             LeftPagePicture.WinWidth = 0;
                             LeftPagePicture.WinHeight = 0;
                             LeftPagePicture.Visible = true;
                         }
 
-                        WorldMapCampaign campaign17 = Campaign;
-                        WorldMapCampaignScenario campaignScenario8 = WorldMapCampaign.GetCampaignScenario(Campaign, index: campaign17.CurrentScenarioId);
-                        WorldMapCampaign campaign18 = Campaign;
-                        if (IsEmpty(GetCampaignPage(campaignScenario8.OutroPages, index: campaign18.Page + 1).ImageLibrary))
+                        if (IsEmpty(GetCampaignPage(campaignScenario.OutroPages, index: campaign.Page + 1).ImageLibrary))
                         {
                             // Without a library the picture shows nothing.
                             RightPagePicture.ImageLibrary = null;
                         }
                         else
                         {
-                            WorldMapCampaign campaign13 = Campaign;
-                            WorldMapCampaignScenario campaignScenario6 = WorldMapCampaign.GetCampaignScenario(Campaign, index: campaign13.CurrentScenarioId);
-                            WorldMapCampaign campaign14 = Campaign;
-                            CampaignScenarioPage campaignPage4 = GetCampaignPage(campaignScenario6.OutroPages, index: campaign14.Page + 1);
-                            UI.Graphics.BookRightPage.LoadFromFile(campaignPage4.ImageLibrary);
+                            CampaignScenarioPage rightPicturePage = GetCampaignPage(campaignScenario.OutroPages, index: campaign.Page + 1);
+                            UI.Graphics.BookRightPage.LoadFromFile(rightPicturePage.ImageLibrary);
                             RightPagePicture.ImageLibrary = UI.Graphics.BookRightPage;
-                            WorldMapCampaign campaign15 = Campaign;
-                            WorldMapCampaignScenario campaignScenario7 = WorldMapCampaign.GetCampaignScenario(Campaign, index: campaign15.CurrentScenarioId);
-                            WorldMapCampaign campaign16 = Campaign;
-                            CampaignScenarioPage campaignPage5 = GetCampaignPage(campaignScenario7.OutroPages, index: campaign16.Page + 1);
-                            RightPagePicture.CurrentImage = campaignPage5.ImageIndex;
+                            RightPagePicture.CurrentImage = rightPicturePage.ImageIndex;
                             RightPagePicture.WinWidth = 0;
                             RightPagePicture.WinHeight = 0;
                             RightPagePicture.Visible = true;
                         }
 
-                        WorldMapCampaign campaign19 = Campaign;
-                        BackButton.Visible = campaign19.Page > 0;
+                        BackButton.Visible = campaign.Page > 0;
                         if (Campaign.Page == 8)
                         {
                             NextButton.Visible = false;
                         }
                         else
                         {
-                            WorldMapCampaign campaign13 = Campaign;
-                            WorldMapCampaignScenario campaignScenario6 = WorldMapCampaign.GetCampaignScenario(Campaign, index: campaign13.CurrentScenarioId);
-                            WorldMapCampaign campaign14 = Campaign;
-                            bool test = !IsEmpty(GetCampaignPage(campaignScenario6.OutroPages, index: campaign14.Page + 2).ImageLibrary);
+                            bool test = !IsEmpty(GetCampaignPage(campaignScenario.OutroPages, index: campaign.Page + 2).ImageLibrary);
                             if (!test)
                             {
-                                WorldMapCampaign campaign15 = Campaign;
-                                WorldMapCampaignScenario campaignScenario7 = WorldMapCampaign.GetCampaignScenario(Campaign, index: campaign15.CurrentScenarioId);
-                                WorldMapCampaign campaign16 = Campaign;
-                                test = GetCampaignPage(campaignScenario7.OutroPages, index: campaign16.Page + 2).Text.Count > 0;
+                                test = GetCampaignPage(campaignScenario.OutroPages, index: campaign.Page + 2).Text.Count > 0;
                             }
 
                             NextButton.Visible = test;
@@ -236,8 +194,7 @@ public sealed partial class WorldMap(UIContext ui) : UIModule(ui)
                     }
                     else
                     {
-                        WorldMapCampaign campaign2 = Campaign;
-                        campaign2.State += 1;
+                        campaign.State += 1;
                         UpdateCampaignState();
                     }
 
@@ -252,17 +209,13 @@ public sealed partial class WorldMap(UIContext ui) : UIModule(ui)
                     WorldMapCampaign campaign20 = Campaign;
                     WorldMapCampaignScenario campaignScenario9 = WorldMapCampaign.GetCampaignScenario(Campaign, index: campaign20.CurrentScenarioId);
                     PlayerPawnImage.WinLeft = campaignScenario9.MapX - 25;
-                    WorldMapCampaign campaign21 = Campaign;
-                    WorldMapCampaignScenario campaignScenario10 = WorldMapCampaign.GetCampaignScenario(Campaign, index: campaign21.CurrentScenarioId);
-                    PlayerPawnImage.WinTop = campaignScenario10.MapY - 65;
-                    WorldMapCampaign campaign22 = Campaign;
-                    int? path = WorldMapCampaign.GetCampaignScenario(Campaign, index: campaign22.CurrentScenarioId).GetPath(3);
+                    PlayerPawnImage.WinTop = campaignScenario9.MapY - 65;
+                    int? path = campaignScenario9.GetPath(3);
                     if (IndexOfScenario(Campaign, pathId: path) is { } enemyIndex)
                     {
                         WorldMapCampaignScenario campaignScenario = WorldMapCampaign.GetCampaignScenario(Campaign, index: enemyIndex);
                         EnemyPawnImage.WinLeft = campaignScenario.MapX - 25;
-                        WorldMapCampaignScenario campaignScenario2 = WorldMapCampaign.GetCampaignScenario(Campaign, index: enemyIndex);
-                        EnemyPawnImage.WinTop = campaignScenario2.MapY - 65;
+                        EnemyPawnImage.WinTop = campaignScenario.MapY - 65;
                     }
 
                     {
@@ -278,51 +231,42 @@ public sealed partial class WorldMap(UIContext ui) : UIModule(ui)
                         }
                     }
 
-                    WorldMapCampaign campaign23 = Campaign;
-                    if (WorldMapCampaign.GetCampaignScenario(Campaign, index: campaign23.CurrentScenarioId).GetPath(0) is { } firstPathId)
+                    if (campaignScenario9.GetPath(0) is { } firstPathId)
                     {
                         Path1Image.Visible = true;
-                        WorldMapCampaign campaign2 = Campaign;
-                        Path1Image.CurrentImage = (campaign2.Faction * 3) + _pathFrame + 2;
+                        Path1Image.CurrentImage = (campaign20.Faction * 3) + _pathFrame + 2;
                         index = Campaign.Scenarios.IndexOfId(firstPathId);
                         WorldMapCampaignScenario campaignScenario = WorldMapCampaign.GetCampaignScenario(Campaign, index);
                         Path1Image.WinLeft = campaignScenario.MapX;
-                        WorldMapCampaignScenario campaignScenario2 = WorldMapCampaign.GetCampaignScenario(Campaign, index);
-                        Path1Image.WinTop = campaignScenario2.MapY;
+                        Path1Image.WinTop = campaignScenario.MapY;
                     }
                     else
                     {
                         Path1Image.Visible = false;
                     }
 
-                    WorldMapCampaign campaign24 = Campaign;
-                    if (WorldMapCampaign.GetCampaignScenario(Campaign, index: campaign24.CurrentScenarioId).GetPath(1) is { } secondPathId)
+                    if (campaignScenario9.GetPath(1) is { } secondPathId)
                     {
                         Path2Image.Visible = true;
-                        WorldMapCampaign campaign2 = Campaign;
-                        Path2Image.CurrentImage = (campaign2.Faction * 3) + _pathFrame + 2;
+                        Path2Image.CurrentImage = (campaign20.Faction * 3) + _pathFrame + 2;
                         index = Campaign.Scenarios.IndexOfId(secondPathId);
                         WorldMapCampaignScenario campaignScenario = WorldMapCampaign.GetCampaignScenario(Campaign, index);
                         Path2Image.WinLeft = campaignScenario.MapX;
-                        WorldMapCampaignScenario campaignScenario2 = WorldMapCampaign.GetCampaignScenario(Campaign, index);
-                        Path2Image.WinTop = campaignScenario2.MapY;
+                        Path2Image.WinTop = campaignScenario.MapY;
                     }
                     else
                     {
                         Path2Image.Visible = false;
                     }
 
-                    WorldMapCampaign campaign25 = Campaign;
-                    if (WorldMapCampaign.GetCampaignScenario(Campaign, index: campaign25.CurrentScenarioId).GetPath(2) is { } thirdPathId)
+                    if (campaignScenario9.GetPath(2) is { } thirdPathId)
                     {
                         Path3Image.Visible = true;
-                        WorldMapCampaign campaign2 = Campaign;
-                        Path3Image.CurrentImage = (campaign2.Faction * 3) + _pathFrame + 2;
+                        Path3Image.CurrentImage = (campaign20.Faction * 3) + _pathFrame + 2;
                         index = Campaign.Scenarios.IndexOfId(thirdPathId);
                         WorldMapCampaignScenario campaignScenario = WorldMapCampaign.GetCampaignScenario(Campaign, index);
                         Path3Image.WinLeft = campaignScenario.MapX;
-                        WorldMapCampaignScenario campaignScenario2 = WorldMapCampaign.GetCampaignScenario(Campaign, index);
-                        Path3Image.WinTop = campaignScenario2.MapY;
+                        Path3Image.WinTop = campaignScenario.MapY;
                     }
                     else
                     {
@@ -348,8 +292,7 @@ public sealed partial class WorldMap(UIContext ui) : UIModule(ui)
                     bool passed = !IsEmpty(GetCampaignPage(WorldMapCampaign.GetCampaignScenario(Campaign, index: campaign26.NextScenarioId).IntroPages, index: 0).ImageLibrary);
                     if (!passed)
                     {
-                        WorldMapCampaign campaign2 = Campaign;
-                        passed = GetCampaignPage(WorldMapCampaign.GetCampaignScenario(Campaign, index: campaign2.NextScenarioId).IntroPages, index: 0).Text.Count > 0;
+                        passed = GetCampaignPage(WorldMapCampaign.GetCampaignScenario(Campaign, index: campaign26.NextScenarioId).IntroPages, index: 0).Text.Count > 0;
                     }
 
                     if (passed)
@@ -366,8 +309,7 @@ public sealed partial class WorldMap(UIContext ui) : UIModule(ui)
                         SetButton.Visible = false;
                         ShowButton.Visible = false;
                         QuitButton.Visible = false;
-                        WorldMapCampaign campaign2 = Campaign;
-                        campaign2.State += 1;
+                        campaign26.State += 1;
                         UpdateCampaignState();
                     }
 
@@ -409,8 +351,7 @@ public sealed partial class WorldMap(UIContext ui) : UIModule(ui)
                         }
                         else
                         {
-                            WorldMapCampaign campaign2 = Campaign;
-                            campaign2.State += 1;
+                            campaign27.State += 1;
                         }
 
                         preview.Dispose();
@@ -428,8 +369,7 @@ public sealed partial class WorldMap(UIContext ui) : UIModule(ui)
                     WorldMapCampaign campaign28 = Campaign;
                     if (!IsEmpty(WorldMapCampaign.GetCampaignScenario(Campaign, index: campaign28.NextScenarioId).FileName))
                     {
-                        WorldMapCampaign campaign2 = Campaign;
-                        int? nextScenario = campaign2.NextScenarioId;
+                        int? nextScenario = campaign28.NextScenarioId;
                         if (!RtlHost.Files.SetCurrentDirectory($"{UI.Engine.StartupDirectory}Scenario\\Campaign\\"))
                         {
                             string closed = WorldMapCampaign.GetCampaignScenario(Campaign, index: nextScenario).FileName;
@@ -446,7 +386,7 @@ public sealed partial class WorldMap(UIContext ui) : UIModule(ui)
                         (bool Loaded, FileLogRecord? Record) loaded = General.LoadGame(UI.General, name: scenarioFile);
                         if (loaded.Loaded)
                         {
-                            campaign2.State += 1;
+                            campaign28.State += 1;
                             Campaign.StartScenario(nextScenario, progress: null);
                             UI.TitleWindow.TitlePanel.Visible = true;
                             WorldPanel.Visible = false;
@@ -488,82 +428,54 @@ public sealed partial class WorldMap(UIContext ui) : UIModule(ui)
         WorldMapCampaign campaign = Campaign;
         CampaignScenarioPage campaignPage = GetCampaignPage(campaignScenario.IntroPages, index: campaign.Page);
         LeftPageLabel.Text = campaignPage.Heading;
-        WorldMapCampaignScenario campaignScenario2 = WorldMapCampaign.GetCampaignScenario(Campaign, index);
-        WorldMapCampaign campaign2 = Campaign;
-        CampaignScenarioPage worldMapCampaignPage = GetCampaignPage(campaignScenario2.IntroPages, index: campaign2.Page + 1);
+        CampaignScenarioPage worldMapCampaignPage = GetCampaignPage(campaignScenario.IntroPages, index: campaign.Page + 1);
         RightPageLabel.Text = worldMapCampaignPage.Heading;
-        WorldMapCampaignScenario campaignScenario3 = WorldMapCampaign.GetCampaignScenario(Campaign, index);
-        WorldMapCampaign campaign3 = Campaign;
-        CampaignScenarioPage campaignPage2 = GetCampaignPage(campaignScenario3.IntroPages, index: campaign3.Page);
-        LeftPageMemo.Items.Assign(campaignPage2.Text);
-        WorldMapCampaignScenario campaignScenario4 = WorldMapCampaign.GetCampaignScenario(Campaign, index);
-        WorldMapCampaign campaign4 = Campaign;
-        CampaignScenarioPage campaignPage3 = GetCampaignPage(campaignScenario4.IntroPages, index: campaign4.Page + 1);
-        RightPageMemo.Items.Assign(campaignPage3.Text);
+        LeftPageMemo.Items.Assign(campaignPage.Text);
+        RightPageMemo.Items.Assign(worldMapCampaignPage.Text);
         LeftPageScrollBar.Position = 0;
         RightPageScrollBar.Position = 0;
-        WorldMapCampaignScenario campaignScenario5 = WorldMapCampaign.GetCampaignScenario(Campaign, index);
-        WorldMapCampaign campaign5 = Campaign;
-        if (IsEmpty(GetCampaignPage(campaignScenario5.IntroPages, index: campaign5.Page).ImageLibrary))
+        if (IsEmpty(campaignPage.ImageLibrary))
         {
             // Without a library the picture shows nothing.
             LeftPagePicture.ImageLibrary = null;
         }
         else
         {
-            WorldMapCampaignScenario campaignScenario6 = WorldMapCampaign.GetCampaignScenario(Campaign, index);
-            WorldMapCampaign campaign6 = Campaign;
-            CampaignScenarioPage campaignPage4 = GetCampaignPage(campaignScenario6.IntroPages, index: campaign6.Page);
-            UI.Graphics.BookLeftPage.LoadFromFile(campaignPage4.ImageLibrary);
+            UI.Graphics.BookLeftPage.LoadFromFile(campaignPage.ImageLibrary);
             LeftPagePicture.ImageLibrary = UI.Graphics.BookLeftPage;
-            WorldMapCampaignScenario campaignScenario7 = WorldMapCampaign.GetCampaignScenario(Campaign, index);
-            WorldMapCampaign campaign7 = Campaign;
-            CampaignScenarioPage campaignPage5 = GetCampaignPage(campaignScenario7.IntroPages, index: campaign7.Page);
-            LeftPagePicture.CurrentImage = campaignPage5.ImageIndex;
+            LeftPagePicture.CurrentImage = campaignPage.ImageIndex;
             LeftPagePicture.WinWidth = 0;
             LeftPagePicture.WinHeight = 0;
             LeftPagePicture.Visible = true;
         }
 
-        WorldMapCampaignScenario campaignScenario8 = WorldMapCampaign.GetCampaignScenario(Campaign, index);
-        WorldMapCampaign campaign8 = Campaign;
-        if (IsEmpty(GetCampaignPage(campaignScenario8.IntroPages, index: campaign8.Page + 1).ImageLibrary))
+        if (IsEmpty(worldMapCampaignPage.ImageLibrary))
         {
             // Without a library the picture shows nothing.
             RightPagePicture.ImageLibrary = null;
         }
         else
         {
-            WorldMapCampaignScenario campaignScenario6 = WorldMapCampaign.GetCampaignScenario(Campaign, index);
-            WorldMapCampaign campaign6 = Campaign;
-            CampaignScenarioPage campaignPage4 = GetCampaignPage(campaignScenario6.IntroPages, index: campaign6.Page + 1);
-            UI.Graphics.BookRightPage.LoadFromFile(campaignPage4.ImageLibrary);
+            UI.Graphics.BookRightPage.LoadFromFile(worldMapCampaignPage.ImageLibrary);
             RightPagePicture.ImageLibrary = UI.Graphics.BookRightPage;
-            WorldMapCampaignScenario campaignScenario7 = WorldMapCampaign.GetCampaignScenario(Campaign, index);
-            WorldMapCampaign campaign7 = Campaign;
-            CampaignScenarioPage campaignPage5 = GetCampaignPage(campaignScenario7.IntroPages, index: campaign7.Page + 1);
-            RightPagePicture.CurrentImage = campaignPage5.ImageIndex;
+            RightPagePicture.CurrentImage = worldMapCampaignPage.ImageIndex;
             RightPagePicture.WinWidth = 0;
             RightPagePicture.WinHeight = 0;
             RightPagePicture.Visible = true;
         }
 
-        WorldMapCampaign campaign9 = Campaign;
-        BackButton.Visible = campaign9.Page > 0;
-        if (Campaign.Page == 8)
+        BackButton.Visible = campaign.Page > 0;
+        if (campaign.Page == 8)
         {
             NextButton.Visible = false;
         }
         else
         {
-            WorldMapCampaignScenario campaignScenario6 = WorldMapCampaign.GetCampaignScenario(Campaign, index);
-            WorldMapCampaign campaign6 = Campaign;
-            bool condition = !IsEmpty(GetCampaignPage(campaignScenario6.IntroPages, index: campaign6.Page + 2).ImageLibrary);
+            CampaignScenarioPage nextPage = GetCampaignPage(campaignScenario.IntroPages, index: campaign.Page + 2);
+            bool condition = !IsEmpty(nextPage.ImageLibrary);
             if (!condition)
             {
-                WorldMapCampaignScenario campaignScenario7 = WorldMapCampaign.GetCampaignScenario(Campaign, index);
-                WorldMapCampaign campaign7 = Campaign;
-                condition = GetCampaignPage(campaignScenario7.IntroPages, index: campaign7.Page + 2).Text.Count > 0;
+                condition = nextPage.Text.Count > 0;
             }
 
             NextButton.Visible = condition;
@@ -663,12 +575,10 @@ public sealed partial class WorldMap(UIContext ui) : UIModule(ui)
             bool condition = scenario.IntroPages.Count > Campaign.Page + 2;
             if (condition)
             {
-                WorldMapCampaign campaign2 = Campaign;
-                bool test = !IsEmpty(GetCampaignPage(scenario.IntroPages, index: campaign2.Page + 2).ImageLibrary);
+                bool test = !IsEmpty(GetCampaignPage(scenario.IntroPages, index: campaign.Page + 2).ImageLibrary);
                 if (!test)
                 {
-                    WorldMapCampaign campaign3 = Campaign;
-                    test = GetCampaignPage(scenario.IntroPages, index: campaign3.Page + 2).Text.Count > 0;
+                    test = GetCampaignPage(scenario.IntroPages, index: campaign.Page + 2).Text.Count > 0;
                 }
 
                 condition = test;
@@ -679,8 +589,7 @@ public sealed partial class WorldMap(UIContext ui) : UIModule(ui)
                 break;
             }
 
-            WorldMapCampaign campaign4 = Campaign;
-            campaign4.Page += 2;
+            campaign.Page += 2;
         }
 
         ShowIntroPages(Campaign.CurrentScenarioId);
@@ -733,10 +642,8 @@ public sealed partial class WorldMap(UIContext ui) : UIModule(ui)
                 _pathFrame = frame;
                 WorldMapCampaign campaign = Campaign;
                 Path1Image.CurrentImage = (campaign.Faction * 3) + frame + 2;
-                WorldMapCampaign campaign2 = Campaign;
-                Path2Image.CurrentImage = (campaign2.Faction * 3) + _pathFrame + 2;
-                WorldMapCampaign campaign3 = Campaign;
-                Path3Image.CurrentImage = (campaign3.Faction * 3) + _pathFrame + 2;
+                Path2Image.CurrentImage = (campaign.Faction * 3) + _pathFrame + 2;
+                Path3Image.CurrentImage = (campaign.Faction * 3) + _pathFrame + 2;
             }
 
             if (Campaign.State == 5)
@@ -744,19 +651,10 @@ public sealed partial class WorldMap(UIContext ui) : UIModule(ui)
                 if (_pawnTicks > 0)
                 {
                     WorldMapCampaign campaign = Campaign;
-                    WorldMapCampaignScenario campaignScenario = WorldMapCampaign.GetCampaignScenario(Campaign, index: campaign.NextScenarioId);
-                    WorldMapCampaign campaign2 = Campaign;
-                    WorldMapCampaignScenario campaignScenario2 = WorldMapCampaign.GetCampaignScenario(Campaign, index: campaign2.CurrentScenarioId);
-                    WorldMapCampaign campaign3 = Campaign;
-                    WorldMapCampaignScenario campaignScenario3 = WorldMapCampaign.GetCampaignScenario(Campaign, index: campaign3.CurrentScenarioId);
-                    PlayerPawnImage.WinLeft = ((campaignScenario.MapX - campaignScenario2.MapX) * (20 - _pawnTicks) / 19) + campaignScenario3.MapX - 25;
-                    WorldMapCampaign campaign4 = Campaign;
-                    WorldMapCampaignScenario campaignScenario4 = WorldMapCampaign.GetCampaignScenario(Campaign, index: campaign4.NextScenarioId);
-                    WorldMapCampaign campaign5 = Campaign;
-                    WorldMapCampaignScenario campaignScenario5 = WorldMapCampaign.GetCampaignScenario(Campaign, index: campaign5.CurrentScenarioId);
-                    WorldMapCampaign campaign6 = Campaign;
-                    WorldMapCampaignScenario campaignScenario6 = WorldMapCampaign.GetCampaignScenario(Campaign, index: campaign6.CurrentScenarioId);
-                    PlayerPawnImage.WinTop = ((campaignScenario4.MapY - campaignScenario5.MapY) * (20 - _pawnTicks) / 19) + campaignScenario6.MapY - 65;
+                    WorldMapCampaignScenario nextScenario = WorldMapCampaign.GetCampaignScenario(Campaign, index: campaign.NextScenarioId);
+                    WorldMapCampaignScenario currentScenario = WorldMapCampaign.GetCampaignScenario(Campaign, index: campaign.CurrentScenarioId);
+                    PlayerPawnImage.WinLeft = ((nextScenario.MapX - currentScenario.MapX) * (20 - _pawnTicks) / 19) + currentScenario.MapX - 25;
+                    PlayerPawnImage.WinTop = ((nextScenario.MapY - currentScenario.MapY) * (20 - _pawnTicks) / 19) + currentScenario.MapY - 65;
                     if (PlayerPawnImage.WinTop > EnemyPawnImage.WinTop)
                     {
                         PlayerPawnImage.Priority = 10;
@@ -774,13 +672,10 @@ public sealed partial class WorldMap(UIContext ui) : UIModule(ui)
                     _enemyDelay = 30;
                     WorldMapCampaign campaign = Campaign;
                     campaign.State += 1;
-                    WorldMapCampaign campaign2 = Campaign;
-                    WorldMapCampaignScenario campaignScenario = WorldMapCampaign.GetCampaignScenario(Campaign, index: campaign2.NextScenarioId);
+                    WorldMapCampaignScenario campaignScenario = WorldMapCampaign.GetCampaignScenario(Campaign, index: campaign.NextScenarioId);
                     if (DescriptionLabel.Text != campaignScenario.Description)
                     {
-                        WorldMapCampaign campaign3 = Campaign;
-                        WorldMapCampaignScenario campaignScenario2 = WorldMapCampaign.GetCampaignScenario(Campaign, index: campaign3.NextScenarioId);
-                        DescriptionLabel.Text = campaignScenario2.Description;
+                        DescriptionLabel.Text = campaignScenario.Description;
                         DescriptionLabel.WinTop = 460 - DescriptionLabel.WinHeight;
 
                         _descriptionHandled = true;
@@ -797,18 +692,13 @@ public sealed partial class WorldMap(UIContext ui) : UIModule(ui)
                     _descriptionHandled = true;
                     WorldMapCampaign campaign = Campaign;
                     int? path = WorldMapCampaign.GetCampaignScenario(Campaign, index: campaign.CurrentScenarioId).GetPath(3);
-                    WorldMapCampaign campaign2 = Campaign;
-                    int? nextPath = WorldMapCampaign.GetCampaignScenario(Campaign, index: campaign2.NextScenarioId).GetPath(3);
+                    int? nextPath = WorldMapCampaign.GetCampaignScenario(Campaign, index: campaign.NextScenarioId).GetPath(3);
                     if (IndexOfScenario(Campaign, pathId: path) is { } startIndex && IndexOfScenario(Campaign, pathId: nextPath) is { } endIndex)
                     {
-                        WorldMapCampaignScenario campaignScenario = WorldMapCampaign.GetCampaignScenario(Campaign, index: endIndex);
-                        WorldMapCampaignScenario campaignScenario2 = WorldMapCampaign.GetCampaignScenario(Campaign, index: startIndex);
-                        WorldMapCampaignScenario campaignScenario3 = WorldMapCampaign.GetCampaignScenario(Campaign, index: startIndex);
-                        EnemyPawnImage.WinLeft = ((campaignScenario.MapX - campaignScenario2.MapX) * (20 - _pawnTicks) / 19) + campaignScenario3.MapX - 25;
-                        WorldMapCampaignScenario campaignScenario4 = WorldMapCampaign.GetCampaignScenario(Campaign, index: endIndex);
-                        WorldMapCampaignScenario campaignScenario5 = WorldMapCampaign.GetCampaignScenario(Campaign, index: startIndex);
-                        WorldMapCampaignScenario campaignScenario6 = WorldMapCampaign.GetCampaignScenario(Campaign, index: startIndex);
-                        EnemyPawnImage.WinTop = ((campaignScenario4.MapY - campaignScenario5.MapY) * (20 - _pawnTicks) / 19) + campaignScenario6.MapY - 65;
+                        WorldMapCampaignScenario endScenario = WorldMapCampaign.GetCampaignScenario(Campaign, index: endIndex);
+                        WorldMapCampaignScenario startScenario = WorldMapCampaign.GetCampaignScenario(Campaign, index: startIndex);
+                        EnemyPawnImage.WinLeft = ((endScenario.MapX - startScenario.MapX) * (20 - _pawnTicks) / 19) + startScenario.MapX - 25;
+                        EnemyPawnImage.WinTop = ((endScenario.MapY - startScenario.MapY) * (20 - _pawnTicks) / 19) + startScenario.MapY - 65;
                         if (PlayerPawnImage.WinTop > EnemyPawnImage.WinTop)
                         {
                             PlayerPawnImage.Priority = 10;
@@ -1245,7 +1135,7 @@ public sealed partial class WorldMap(UIContext ui) : UIModule(ui)
             if (WorldMapCampaign.GetCampaignScenario(campaign, index: campaign.NextScenarioId).GetPath(3) is null)
             {
                 int? enemyPathId = WorldMapCampaign.GetCampaignScenario(campaign, index: campaign.CurrentScenarioId).GetPath(3);
-                WorldMapCampaign.GetCampaignScenario(campaign, index: campaign.NextScenarioId).SetPath(3, value: enemyPathId);
+                WorldMapCampaign.GetCampaignScenario(campaign, index: campaign.NextScenarioId).SetPath(3, path: enemyPathId);
             }
         }
     }
@@ -1297,10 +1187,9 @@ public sealed partial class WorldMap(UIContext ui) : UIModule(ui)
         _ = AudioHost.SongPlayer.Stop(false);
         _ = RtlHost.Files.SetCurrentDirectory(dialog.UI.Engine.StartupDirectory);
         dialog.PlayCampaignSong();
-        WorldMapCampaign playerPawnCampaign = dialog.Campaign;
-        dialog.PlayerPawnImage.CurrentImage = playerPawnCampaign.Faction + 7;
-        WorldMapCampaign enemyPawnCampaign = dialog.Campaign;
-        dialog.EnemyPawnImage.CurrentImage = 8 - enemyPawnCampaign.Faction;
+        WorldMapCampaign campaign = dialog.Campaign;
+        dialog.PlayerPawnImage.CurrentImage = campaign.Faction + 7;
+        dialog.EnemyPawnImage.CurrentImage = 8 - campaign.Faction;
         dialog.UpdateCampaignState();
     }
 }

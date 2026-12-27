@@ -29,41 +29,41 @@ public sealed class PadControl : ControlStyleObject
     }
 
     // MoveT.PAS:3629
-    public MapObjectResource? GetPadResource(int padSize) => padSize < PadResources.Count ? PadResources[padSize] : null;
+    public MapObjectResource? GetPadResource(int padIndex) => padIndex < PadResources.Count ? PadResources[padIndex] : null;
 
     // MoveT.PAS:3635
-    public void SetPadResource(int padSize, MapObjectResource? resource)
+    public void SetPadResource(int padIndex, MapObjectResource? resource)
     {
-        while (PadResources.Count <= padSize)
+        while (PadResources.Count <= padIndex)
         {
             PadResources.Add(null);
         }
 
-        PadResources[padSize] = resource;
+        PadResources[padIndex] = resource;
     }
 
     // MoveT.PAS:3641
-    public void RegisterPadResource(MapObjectResource resource, int padSize)
+    public void RegisterPadResource(MapObjectResource resource, int padIndex)
     {
-        if (GetPadResource(padSize) is null)
+        if (GetPadResource(padIndex) is null)
         {
-            SetPadResource(padSize, resource);
+            SetPadResource(padIndex, resource);
         }
     }
 
     // MoveT.PAS:3646
-    public void UnregisterPadResource(MapObjectResource resource, int padSize)
+    public void UnregisterPadResource(MapObjectResource resource, int padIndex)
     {
-        if (resource == GetPadResource(padSize))
+        if (resource == GetPadResource(padIndex))
         {
-            SetPadResource(padSize, resource: null);
+            SetPadResource(padIndex, resource: null);
         }
     }
 
     // MoveT.PAS:3651
-    public bool CanPlacePad(int x, int y, int mapLevel, int padSize)
+    public bool CanPlacePad(int x, int y, int mapLevel, int padIndex)
     {
-        MapObjectResource? resource = GetPadResource(padSize);
+        MapObjectResource? resource = GetPadResource(padIndex);
         bool result;
         if (resource is not null)
         {
@@ -80,9 +80,9 @@ public sealed class PadControl : ControlStyleObject
     }
 
     // MoveT.PAS:3666
-    public ImageLibraryTerrainMapObject? PlacePad(int x, int y, int mapLevel, int padSize)
+    public ImageLibraryTerrainMapObject? PlacePad(int x, int y, int mapLevel, int padIndex)
     {
-        MapObjectResource? resource = GetPadResource(padSize);
+        MapObjectResource? resource = GetPadResource(padIndex);
         return resource?.PlaceResourceUser<ImageLibraryTerrainMapObject>(GetEngine().StrategicMap, x, y, mapLevel);
     }
 }

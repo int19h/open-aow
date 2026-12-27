@@ -213,8 +213,8 @@ public sealed class NetworkTroopHoldTests
         _ = world.PlaceMine(x: 3, y: 1, player: leaving);
         (_, Unit mineUnit) = world.PlaceArmy(x: 3, y: 1, player: leaving);
         (_, Unit otherUnit) = world.PlaceArmy(x: 1, y: 3, player: PlayerId.Player1);
-        world.Map.Players[leaving].DiplomaticRelations.SetDiplomaticRelation(PlayerId.Player1, value: DiplomaticRelation.Peace);
-        world.Map.Players[PlayerId.Player1].DiplomaticRelations.SetDiplomaticRelation(leaving, value: DiplomaticRelation.Peace);
+        world.Map.Players[leaving].DiplomaticRelations.SetDiplomaticRelation(PlayerId.Player1, relation: DiplomaticRelation.Peace);
+        world.Map.Players[PlayerId.Player1].DiplomaticRelations.SetDiplomaticRelation(leaving, relation: DiplomaticRelation.Peace);
 
         Assert.Empty(InvariantChecks.Check(world.Invariants));
         List<TroopSnapshot> before = Snapshot(mapUnit, mapHero, mapLeader, cityUnit, mineUnit, otherUnit);
@@ -321,8 +321,8 @@ public sealed class NetworkTroopHoldTests
         world.Remote.SetConnectionMode(1, mode: ConnectionMode.Global);
         world.Remote.SetSystemId(1, systemId: 0);
         world.Map.Players.Update();
-        world.Map.Players[PlayerId.Player1].DiplomaticRelations.SetDiplomaticRelation(PlayerId.Player2, value: DiplomaticRelation.War);
-        world.Map.Players[PlayerId.Player2].DiplomaticRelations.SetDiplomaticRelation(PlayerId.Player1, value: DiplomaticRelation.War);
+        world.Map.Players[PlayerId.Player1].DiplomaticRelations.SetDiplomaticRelation(PlayerId.Player2, relation: DiplomaticRelation.War);
+        world.Map.Players[PlayerId.Player2].DiplomaticRelations.SetDiplomaticRelation(PlayerId.Player1, relation: DiplomaticRelation.War);
 
         (Army attackerArmy, Unit attackerFirst) = world.PlaceArmy(x: 2, y: 2, player: PlayerId.Player1);
         Unit attackerSecond = world.NewWalkingUnit(PlayerId.Player1);
@@ -413,8 +413,8 @@ public sealed class NetworkTroopHoldTests
         using NetworkWorld world = new(playMode: PlayMode.Turn, seatedPlayer: PlayerId.Player1);
         world.SetCombatResolveMode(resolveMode);
         world.Map.VictoryMode = 2;
-        world.Map.Players[PlayerId.Player1].DiplomaticRelations.SetDiplomaticRelation(PlayerId.Player2, value: DiplomaticRelation.War);
-        world.Map.Players[PlayerId.Player2].DiplomaticRelations.SetDiplomaticRelation(PlayerId.Player1, value: DiplomaticRelation.War);
+        world.Map.Players[PlayerId.Player1].DiplomaticRelations.SetDiplomaticRelation(PlayerId.Player2, relation: DiplomaticRelation.War);
+        world.Map.Players[PlayerId.Player2].DiplomaticRelations.SetDiplomaticRelation(PlayerId.Player1, relation: DiplomaticRelation.War);
 
         (Army attackerArmy, Unit attackerFirst) = world.PlaceArmy(x: 2, y: 2, player: PlayerId.Player1);
         Unit attackerSecond = world.NewWalkingUnit(PlayerId.Player1);
@@ -510,8 +510,8 @@ public sealed class NetworkTroopHoldTests
         // or creating a CombatTypeRequestEventLog.
         using NetworkWorld world = new(playMode: PlayMode.Turn, seatedPlayer: PlayerId.Player2);
         world.Map.VictoryMode = 2;
-        world.Map.Players[PlayerId.Player1].DiplomaticRelations.SetDiplomaticRelation(PlayerId.Player2, value: DiplomaticRelation.War);
-        world.Map.Players[PlayerId.Player2].DiplomaticRelations.SetDiplomaticRelation(PlayerId.Player1, value: DiplomaticRelation.War);
+        world.Map.Players[PlayerId.Player1].DiplomaticRelations.SetDiplomaticRelation(PlayerId.Player2, relation: DiplomaticRelation.War);
+        world.Map.Players[PlayerId.Player2].DiplomaticRelations.SetDiplomaticRelation(PlayerId.Player1, relation: DiplomaticRelation.War);
 
         (Army attackerArmy, Unit attackerFirst) = world.PlaceArmy(x: 2, y: 2, player: PlayerId.Player1);
         Unit attackerSecond = world.NewWalkingUnit(PlayerId.Player1);
@@ -596,8 +596,8 @@ public sealed class NetworkTroopHoldTests
 
         // Deliver the packet once (counter 0 discarded as already executed, counters 1..3 accepted)
         // and a second time (counters 1..3 discarded as duplicates by TokenPackageDistributor).
-        world.Remote.DataReceived(bytes, size: bytes.Length, systemId: NetworkWorld.RemoteSystemId);
-        world.Remote.DataReceived(bytes, size: bytes.Length, systemId: NetworkWorld.RemoteSystemId);
+        world.Remote.DataReceived(bytes, byteCount: bytes.Length, systemId: NetworkWorld.RemoteSystemId);
+        world.Remote.DataReceived(bytes, byteCount: bytes.Length, systemId: NetworkWorld.RemoteSystemId);
         world.Map.PlayerCommunicator.Process();
 
         TokenControl remoteControl = world.Map.TokenManager.GetTokenControl(PlayerId.Player2);
@@ -762,7 +762,7 @@ public sealed class NetworkTroopHoldTests
             _ = EngineFixture.Engine.StoreEngineObject(wire, objectValue: outgoing, progress: null);
             byte[] bytes = wire.ToArray();
 
-            host.DataReceived(bytes, size: bytes.Length, senderId: 20);
+            host.DataReceived(bytes, byteCount: bytes.Length, senderId: 20);
 
             Assert.Equal("NetLeader", host.Settings.GetSettings(0).Leader.HeroName);
             Assert.Equal(registeredHeroesBefore, world.Map.HeroControl.GetCount());
@@ -857,7 +857,7 @@ public sealed class NetworkTroopHoldTests
 
             bool mapSetUpCalled = false;
             client.MapSetUp += (_, _) => mapSetUpCalled = true;
-            client.DataReceived(bytes, size: bytes.Length, senderId: 10);
+            client.DataReceived(bytes, byteCount: bytes.Length, senderId: 10);
             Assert.True(mapSetUpCalled);
 
             // 1. Started leader keeps its object identity and receives the customized values.
@@ -1413,7 +1413,7 @@ public sealed class NetworkTroopHoldTests
 
         private static void InitializeResource(StructureResource resource)
         {
-            resource.TerrainList.SetTerrain(0, value: 1);
+            resource.TerrainList.SetTerrain(0, terrainNumber: 1);
             IEngineAttachment.WalkAttachToEngine(resource, engine: EngineFixture.Engine);
         }
     }

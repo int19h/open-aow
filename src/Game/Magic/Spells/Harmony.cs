@@ -15,7 +15,7 @@ public class Harmony : GlobalEnchantmentSpell
     // GlobalEnchantmentSpells.pas:969
     public Harmony(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, spellId: SpellId.Harmony)
     {
-        SpellName = AbilityRules.TranslateResourceString(GetEngine(), S: GameText.HarmonyText);
+        SpellName = AbilityRules.TranslateResourceString(GetEngine(), text: GameText.HarmonyText);
         SpellType = SpellType.Global;
         BaseManaCost = 15;
         SpellLevel = 4;
@@ -23,9 +23,9 @@ public class Harmony : GlobalEnchantmentSpell
     }
 
     // GlobalEnchantmentSpells.pas:980
-    public override bool ExecuteTokenEvent(SpellTokenEvent eventValue, Troop source, int executeCount)
+    public override bool ExecuteTokenEvent(SpellTokenEvent tokenEvent, Troop source, int executeCount)
     {
-        _ = base.ExecuteTokenEvent(eventValue, source, executeCount);
+        _ = base.ExecuteTokenEvent(tokenEvent, source, executeCount);
         MapCoordinate location = source.GetLocation();
         int x = location.X;
         int y = location.Y;
@@ -33,7 +33,7 @@ public class Harmony : GlobalEnchantmentSpell
         _ = GetEngine().StrategicMap.ValidateObservation(source.Player, x, y, mapLevel, radius: 0);
         _ = GetEngine().StrategicMap.AddEffect(WorldEffectType.Tranquility);
         _ = CastSounds.Play(0);
-        CastingDone(source, mana: eventValue.EventMana);
+        CastingDone(source, mana: tokenEvent.EventMana);
         return false;
     }
 

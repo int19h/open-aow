@@ -15,7 +15,7 @@ public class Hatred : GlobalEnchantmentSpell
     // GlobalEnchantmentSpells.pas:889
     public Hatred(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, spellId: SpellId.Hatred)
     {
-        SpellName = AbilityRules.TranslateResourceString(GetEngine(), S: GameText.HatredText);
+        SpellName = AbilityRules.TranslateResourceString(GetEngine(), text: GameText.HatredText);
         SpellType = SpellType.Global;
         BaseManaCost = 20;
         SpellLevel = 4;
@@ -23,9 +23,9 @@ public class Hatred : GlobalEnchantmentSpell
     }
 
     // GlobalEnchantmentSpells.pas:900
-    public override bool ExecuteTokenEvent(SpellTokenEvent eventValue, Troop source, int executeCount)
+    public override bool ExecuteTokenEvent(SpellTokenEvent tokenEvent, Troop source, int executeCount)
     {
-        _ = base.ExecuteTokenEvent(eventValue, source, executeCount);
+        _ = base.ExecuteTokenEvent(tokenEvent, source, executeCount);
         MapCoordinate location = source.GetLocation();
         int x = location.X;
         int y = location.Y;
@@ -33,7 +33,7 @@ public class Hatred : GlobalEnchantmentSpell
         _ = GetEngine().StrategicMap.ValidateObservation(source.Player, x, y, mapLevel, radius: 0);
         _ = GetEngine().StrategicMap.AddEffect(WorldEffectType.Hatred);
         _ = CastSounds.Play(0);
-        CastingDone(source, mana: eventValue.EventMana);
+        CastingDone(source, mana: tokenEvent.EventMana);
         return false;
     }
 

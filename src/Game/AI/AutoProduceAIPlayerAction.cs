@@ -190,7 +190,7 @@ public class AutoProduceAIPlayerAction(CustomNode? owner) : AIPlayerAction(owner
             {
                 if (Control.Player.AIBudget.RequestProductionExpense(gold, goldUpkeep, mana, manaUpkeep))
                 {
-                    if (control.ProduceUnit(index, groupId: 0, queue: false))
+                    if (control.ProduceUnit(index, groupId: 0, isQueued: false))
                     {
                         int unitProductionManaUpkeep = control.UnitProductionManaUpkeep(index);
                         int unitProductionMana = control.UnitProductionMana(index);
@@ -217,7 +217,7 @@ public class AutoProduceAIPlayerAction(CustomNode? owner) : AIPlayerAction(owner
             int mana = GateSwitches.EmulateOriginalBugs ? control.UnitProductionMana(index) : control.UnitResearchMana(index);
             if (Control.Player.AIBudget.RequestProductionExpense(gold, goldUpkeep: 0, mana, manaUpkeep: 0))
             {
-                if (control.ResearchUnit(index, queue: false))
+                if (control.ResearchUnit(index, isQueued: false))
                 {
                     int unitResearchMana = control.UnitResearchMana(index);
                     int unitResearchGold = control.UnitResearchGold(index);

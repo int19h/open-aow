@@ -103,9 +103,9 @@ public sealed class ScreensNothingTests
     {
         WorldMapCampaignScenario scenario = new(null) { Holder = EngineFixture.Engine };
         Assert.Null(scenario.GetPath(0));
-        scenario.SetPath(0, value: 0);
+        scenario.SetPath(0, path: 0);
         Assert.Equal(0, scenario.GetPath(0));
-        scenario.SetPath(1, value: null);
+        scenario.SetPath(1, path: null);
         Assert.Null(scenario.GetPath(1));
     }
 

@@ -11,7 +11,7 @@ public class FreeMovement : UnitSpell
     // UnitSpells.pas:386
     public FreeMovement(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, spellId: SpellId.FreeMovement)
     {
-        SpellName = AbilityRules.TranslateResourceString(GetEngine(), S: GameText.FreeMovementText);
+        SpellName = AbilityRules.TranslateResourceString(GetEngine(), text: GameText.FreeMovementText);
         BaseManaCost = 5;
         SpellLevel = 2;
         MagicSphere = MagicSphere.Earth;

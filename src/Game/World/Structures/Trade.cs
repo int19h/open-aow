@@ -17,12 +17,12 @@ public sealed record Trade(int TurnsTotal) : ProductionOrder
     public override CityAction CityAction => CityAction.Trade;
 
     public override string Name(ProductionControl control) => control.MagicSphere() != MagicSphere.None
-        ? AbilityRules.TranslateResourceString(control.GetEngine(), S: GenerateExtraPowerText)
-        : AbilityRules.TranslateResourceString(control.GetEngine(), S: GameText.ProduceMerchandiseText);
+        ? AbilityRules.TranslateResourceString(control.GetEngine(), text: GenerateExtraPowerText)
+        : AbilityRules.TranslateResourceString(control.GetEngine(), text: GameText.ProduceMerchandiseText);
 
     public override string NameProgressive(ProductionControl control) => control.MagicSphere() != MagicSphere.None
-        ? AbilityRules.TranslateResourceString(control.GetEngine(), S: GameText.GeneratingExtraPowerText)
-        : AbilityRules.TranslateResourceString(control.GetEngine(), S: GameText.ProducingMerchandiseText);
+        ? AbilityRules.TranslateResourceString(control.GetEngine(), text: GameText.GeneratingExtraPowerText)
+        : AbilityRules.TranslateResourceString(control.GetEngine(), text: GameText.ProducingMerchandiseText);
 
     public override Verdict CanExecute(ProductionControl control) => Verdict.Allow;
 

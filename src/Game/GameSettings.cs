@@ -161,11 +161,11 @@ public sealed partial class GameSettings : DelphiRegistry
     }
 
     // AoWReg.pas:260
-    public void SetRectangle(int index, Rect value)
+    public void SetRectangle(int index, Rect rectangle)
     {
         if (index >= 0)
         {
-            Rectangle("General\\rectangles", name: index.ToString(CultureInfo.InvariantCulture), rectangle: ref value, mode: ReadWriteMode.Write);
+            Rectangle("General\\rectangles", name: index.ToString(CultureInfo.InvariantCulture), rectangle: ref rectangle, mode: ReadWriteMode.Write);
         }
     }
 
@@ -643,9 +643,9 @@ public sealed partial class GameSettings : DelphiRegistry
     private static string TransformPassword(string password)
     {
         string text = "";
-        for (int i = 1; i <= password.Length; i++)
+        for (int characterNumber = 1; characterNumber <= password.Length; characterNumber++)
         {
-            text += Cp1252.Text((byte)(((password.Length + i + 5) & 0xFF) ^ Cp1252.Byte(password[i - 1])));
+            text += Cp1252.Text((byte)(((password.Length + characterNumber + 5) & 0xFF) ^ Cp1252.Byte(password[characterNumber - 1])));
         }
         return text;
     }
@@ -658,11 +658,11 @@ public sealed partial class GameSettings : DelphiRegistry
         {
             digitCount = 8;
         }
-        for (int i = 0; i <= digitCount - 1; i++)
+        for (int digitIndex = 0; digitIndex <= digitCount - 1; digitIndex++)
         {
-            int character = Cp1252.Byte(hexText[digitCount - i - 1]);
+            int character = Cp1252.Byte(hexText[digitCount - digitIndex - 1]);
             int digitValue = (character is not (>= 48 and <= 57)) ? ((character is not (>= 65 and <= 70)) ? (character is >= 97 and <= 102 ? (character - 97 + 10) : 0) : (character - 65 + 10)) : (character - 48);
-            result |= digitValue << (i * 4);
+            result |= digitValue << (digitIndex * 4);
         }
         return result;
     }

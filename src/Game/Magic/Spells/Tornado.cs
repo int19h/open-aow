@@ -17,7 +17,7 @@ public class Tornado : GlobalTargetSpell
     // GlobalTargetSpells.pas:1798
     public Tornado(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, spellId: SpellId.Tornado)
     {
-        SpellName = AbilityRules.TranslateResourceString(GetEngine(), S: GameText.TornadoText);
+        SpellName = AbilityRules.TranslateResourceString(GetEngine(), text: GameText.TornadoText);
         AboveGroundOnly = true;
     }
 

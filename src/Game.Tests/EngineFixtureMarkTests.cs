@@ -38,7 +38,7 @@ public sealed class EngineFixtureMarkTests
                 inSnapshot[index] = snapshotTypes.Contains(owner);
                 if (inSnapshot[index])
                 {
-                    Startup.SetUnitInitialized(index, value: false);
+                    Startup.SetUnitInitialized(index, isInitialized: false);
                 }
             }
 
@@ -52,7 +52,7 @@ public sealed class EngineFixtureMarkTests
                     {
                         // A unit that was already initialized before the scope stays true through
                         // InitializeAll. Flipping it here verifies whether Dispose restores it.
-                        Startup.SetUnitInitialized(index, value: !before[index]);
+                        Startup.SetUnitInitialized(index, isInitialized: !before[index]);
                     }
 
                     Assert.Equal(!before[index], actual: Startup.IsUnitInitialized(index));
@@ -83,7 +83,7 @@ public sealed class EngineFixtureMarkTests
             SetClasses(value: savedClasses);
             for (int index = 0; index < savedMarks.Length && index < Startup.Units.Length; index++)
             {
-                Startup.SetUnitInitialized(index, value: savedMarks[index]);
+                Startup.SetUnitInitialized(index, isInitialized: savedMarks[index]);
             }
         }
     }

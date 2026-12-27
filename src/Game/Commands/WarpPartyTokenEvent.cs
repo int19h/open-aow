@@ -67,14 +67,14 @@ public class WarpPartyTokenEvent(CustomNode? owner) : SpellTokenEvent(owner)
         {
             animation = new ImageSequenceAnimation(null) { Holder = CreationHolder() };
             animation.SetImageSequence(GetEngine().GamePack.SpellControl[SpellId.FromInt32(SpellIdExtensions.ToOriginal(EventSpellId))].CastImages.ImageSequences[0]);
-            _ = GetEngine().StrategicMap.PlaceHex(animation, x, y, L: mapLevel);
+            _ = GetEngine().StrategicMap.PlaceHex(animation, x, y, mapLevel: mapLevel);
         }
 
         if (showTarget && GetEngine().GamePack.SpellControl[SpellId.FromInt32(SpellIdExtensions.ToOriginal(EventSpellId))].CastImages.GetImageSequence(0) is not null)
         {
             animation = new ImageSequenceAnimation(null) { Holder = CreationHolder() };
             animation.SetImageSequence(GetEngine().GamePack.SpellControl[SpellId.FromInt32(SpellIdExtensions.ToOriginal(EventSpellId))].CastImages.ImageSequences[0]);
-            _ = GetEngine().StrategicMap.PlaceHex(animation, field.HexX, field.HexY, L: field.HexLevel);
+            _ = GetEngine().StrategicMap.PlaceHex(animation, field.HexX, field.HexY, mapLevel: field.HexLevel);
         }
 
         StrategicMap centerViewToStrategicMap = GetEngine().StrategicMap;
@@ -88,7 +88,7 @@ public class WarpPartyTokenEvent(CustomNode? owner) : SpellTokenEvent(owner)
         }
 
         StrategicMap watchingStrategicMap = GetEngine().StrategicMap;
-        if (source.Player == watchingStrategicMap.SeatedPlayer || watchingStrategicMap.Watching(x, y, L: mapLevel, radius: 0) || watchingStrategicMap.Watching(field.HexX, field.HexY, L: field.HexLevel, radius: 0))
+        if (source.Player == watchingStrategicMap.SeatedPlayer || watchingStrategicMap.Watching(x, y, mapLevel: mapLevel, radius: 0) || watchingStrategicMap.Watching(field.HexX, field.HexY, mapLevel: field.HexLevel, radius: 0))
         {
             _ = GetEngine().GamePack.SpellControl[SpellId.FromInt32(SpellIdExtensions.ToOriginal(EventSpellId))].CastSounds.Play(0);
         }

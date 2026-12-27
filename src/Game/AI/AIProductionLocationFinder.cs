@@ -78,12 +78,12 @@ public class AIProductionLocationFinder : AIGroupTask
         AITargetInfo targetInfo = Selector.TargetInfo;
         targetInfo.Player = control.Group.Player;
         Selector.TargetInfo = targetInfo;
-        AITargetInfo targetInfo2 = Selector.TargetInfo;
-        targetInfo2.IndependentRelation = (sbyte)control.Group.IndependentRelation;
-        Selector.TargetInfo = targetInfo2;
-        AITargetInfo targetInfo3 = Selector.TargetInfo;
-        targetInfo3.Mode = AITargetMode.Produce;
-        Selector.TargetInfo = targetInfo3;
+        AITargetInfo targetInfoForRelation = Selector.TargetInfo;
+        targetInfoForRelation.IndependentRelation = (sbyte)control.Group.IndependentRelation;
+        Selector.TargetInfo = targetInfoForRelation;
+        AITargetInfo targetInfoForProduce = Selector.TargetInfo;
+        targetInfoForProduce.Mode = AITargetMode.Produce;
+        Selector.TargetInfo = targetInfoForProduce;
         Selector.MovePointsMax = 75;
         _mode |= Modes.CalculateMovePathBfs;
         return true;

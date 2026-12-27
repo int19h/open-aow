@@ -34,10 +34,10 @@ public partial class GameOverEventLog(CustomNode? owner, EngineObject holder) : 
         {
             case GameOverStatus.Lost:
                 string loserName = strategicMap.Players.GetPlayers(Player).GetName();
-                return DelphiFormat.Format(AbilityRules.TranslateResourceString(GetEngine(), S: s_gameOverDefeatEventLogFormat), args: [loserName]);
+                return DelphiFormat.Format(AbilityRules.TranslateResourceString(GetEngine(), text: s_gameOverDefeatEventLogFormat), args: [loserName]);
             case GameOverStatus.Won:
                 string winnerName = GetEngine().StrategicMap.Players.GetPlayers(Player).GetName();
-                return DelphiFormat.Format(AbilityRules.TranslateResourceString(GetEngine(), S: s_gameOverVictoryEventLogFormat), args: [winnerName]);
+                return DelphiFormat.Format(AbilityRules.TranslateResourceString(GetEngine(), text: s_gameOverVictoryEventLogFormat), args: [winnerName]);
             case GameOverStatus.None:
             default:
                 break;
@@ -47,14 +47,14 @@ public partial class GameOverEventLog(CustomNode? owner, EngineObject holder) : 
     }
 
     // EventLog.pas:794
-    public override bool Execute(bool immediate, ExecuteTrigger trigger, ExecuteDoneEvent? done)
+    public override bool Execute(bool isImmediate, ExecuteTrigger trigger, ExecuteDoneEvent? done)
     {
         switch (trigger)
         {
             case ExecuteTrigger.User:
                 if (GetEngine().StrategicMap.SeatedPlayer != Player)
                 {
-                    GetEngine().StrategicMap.TriggerExecuteEventLog(this, immediate: immediate, done);
+                    GetEngine().StrategicMap.TriggerExecuteEventLog(this, isImmediate: isImmediate, done);
                     return true;
                 }
                 else
@@ -62,10 +62,10 @@ public partial class GameOverEventLog(CustomNode? owner, EngineObject holder) : 
                     return false;
                 }
             case ExecuteTrigger.Event:
-                GetEngine().StrategicMap.TriggerExecuteEventLog(this, immediate: immediate, done);
+                GetEngine().StrategicMap.TriggerExecuteEventLog(this, isImmediate: isImmediate, done);
                 return true;
             case ExecuteTrigger.NewTurn:
-                GetEngine().StrategicMap.TriggerExecuteEventLog(this, immediate: immediate, done);
+                GetEngine().StrategicMap.TriggerExecuteEventLog(this, isImmediate: isImmediate, done);
                 return true;
             default:
                 return false;

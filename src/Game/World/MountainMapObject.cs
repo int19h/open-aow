@@ -45,7 +45,7 @@ public class MountainMapObject(CustomNode? owner) : Hexes.Terrain(owner)
             hexNumber += 1;
         }
 
-        return isValid && mapContainer.Map.CanChangeTerrain(this, hexX, hexY, hexLevel, terrain: ((MapObject)this).Resource.TerrainList);
+        return isValid && mapContainer.Map.CanChangeTerrain(this, hexX, hexY, hexLevel, terrainList: ((MapObject)this).Resource.TerrainList);
     }
 
     // Mountain.pas:113. The original casts each child to TMapObject, then compares the virtual

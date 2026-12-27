@@ -212,7 +212,7 @@ public class SmokeCloud : MultiHexMapObject, IFieldViewer, ITurnCycle, ISeatedPl
         int hexY = HexY;
         int hexX = HexX;
         StrategicMap strategicMap = GetEngine().StrategicMap;
-        bool isVisible = strategicMap.Visible(hexX, hexY, L: hexLevel, radius: 3) || Enchantment.PlayerIndex == strategicMap.SeatedPlayer;
+        bool isVisible = strategicMap.Visible(hexX, hexY, mapLevel: hexLevel, radius: 3) || Enchantment.PlayerIndex == strategicMap.SeatedPlayer;
         if (_visibleForSeatedPlayer ^ isVisible)
         {
             _visibleForSeatedPlayer = isVisible;
@@ -304,7 +304,7 @@ public class SmokeCloud : MultiHexMapObject, IFieldViewer, ITurnCycle, ISeatedPl
         public override int ResourceUserClassId() => SmokeCloud.ClassId;
 
         // SmokeCloud.pas:388
-        public override string ResourceEditName() => AbilityRules.TranslateResourceString(GetEngine(), S: GameText.SmokeCloudText);
+        public override string ResourceEditName() => AbilityRules.TranslateResourceString(GetEngine(), text: GameText.SmokeCloudText);
 
     }
 }

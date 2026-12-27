@@ -15,14 +15,14 @@ public partial class HeroJoinEventLog(CustomNode? owner, EngineObject holder) : 
     public new const int ClassId = 131_828;
 
     // Hero.PAS:116
-    public override bool Execute(bool immediate, ExecuteTrigger trigger, ExecuteDoneEvent? done)
+    public override bool Execute(bool isImmediate, ExecuteTrigger trigger, ExecuteDoneEvent? done)
     {
         if (IsOfferOpen())
         {
             bool executeNow = trigger == ExecuteTrigger.User;
             executeNow = executeNow || (GetEngine().StrategicMap.PlayMode == PlayMode.Turn && GetEngine().Registry.GetClassicWindowPopupEvents().Contains(WindowPopupEvents.HeroJoin));
             executeNow = executeNow || (GetEngine().StrategicMap.PlayMode == PlayMode.Simultaneous && GetEngine().Registry.GetSimultaneousWindowPopupEvents().Contains(WindowPopupEvents.HeroJoin));
-            return executeNow && base.Execute(immediate, trigger, done);
+            return executeNow && base.Execute(isImmediate, trigger, done);
         }
         else
         {

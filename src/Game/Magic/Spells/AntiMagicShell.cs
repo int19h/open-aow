@@ -16,7 +16,7 @@ public class AntiMagicShell : CityEnchantmentSpell
     // CitySpells.pas:727
     public AntiMagicShell(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, spellId: SpellId.AntiMagicShell)
     {
-        SpellName = AbilityRules.TranslateResourceString(GetEngine(), S: GameText.AntiMagicShellText);
+        SpellName = AbilityRules.TranslateResourceString(GetEngine(), text: GameText.AntiMagicShellText);
         CityTargetMode = CityTargetModes.Own;
         BaseManaCost = 1;
         SpellLevel = 4;
@@ -39,7 +39,7 @@ public class AntiMagicShell : CityEnchantmentSpell
             int hexLevel = targetCity.HexLevel;
             int hexY = targetCity.HexY;
             int hexX = targetCity.HexX;
-            isWatched = strategicMap.WatchingTerrain(hexX, hexY, L: hexLevel, radius: 1);
+            isWatched = strategicMap.WatchingTerrain(hexX, hexY, mapLevel: hexLevel, radius: 1);
         }
 
         if (isWatched)

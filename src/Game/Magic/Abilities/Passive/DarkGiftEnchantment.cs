@@ -7,7 +7,7 @@ namespace Aow.Game.Magic.Abilities.Passive;
 public class DarkGiftEnchantment : UnitEnchantmentAbility
 {
     // PassiveAb.pas:1249
-    public DarkGiftEnchantment(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, abilityId: AbilityId.DarkGift) => AbilityName = AbilityRules.TranslateResourceString(GetEngine(), S: GameText.DarkGiftText);
+    public DarkGiftEnchantment(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, abilityId: AbilityId.DarkGift) => AbilityName = AbilityRules.TranslateResourceString(GetEngine(), text: GameText.DarkGiftText);
 
     // PassiveAb.pas:1256
     public override int GetDamage(AbilityOwner? owner) => 1;

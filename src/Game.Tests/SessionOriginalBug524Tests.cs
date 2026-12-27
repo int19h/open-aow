@@ -51,9 +51,9 @@ public sealed class SessionOriginalBug524Tests
         map.Day = 0;
         Player source = map.Players[PlayerId.Player1];
         Player target = map.Players[PlayerId.Player2];
-        source.DiplomaticRelations.SetDiplomaticRelation(PlayerId.Player2, value: DiplomaticRelation.War);
-        source.DiplomaticRelations.SetDiplomaticRelation(PlayerId.Player3, value: DiplomaticRelation.War);
-        target.DiplomaticRelations.SetDiplomaticRelation(PlayerId.Player1, value: DiplomaticRelation.Unknown);
+        source.DiplomaticRelations.SetDiplomaticRelation(PlayerId.Player2, relation: DiplomaticRelation.War);
+        source.DiplomaticRelations.SetDiplomaticRelation(PlayerId.Player3, relation: DiplomaticRelation.War);
+        target.DiplomaticRelations.SetDiplomaticRelation(PlayerId.Player1, relation: DiplomaticRelation.Unknown);
         target.PlayerType = PlayerType.Cpu1;
         for (int index = 1; index < map.Players.Count; index++)
         {

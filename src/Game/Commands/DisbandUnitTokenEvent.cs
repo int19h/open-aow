@@ -59,7 +59,7 @@ public class DisbandUnitTokenEvent(CustomNode? owner) : TokenEvent(owner)
                         y = locationForPlace.Y;
                         mapLevel = locationForPlace.MapLevel;
                         troop.SetOwner(null);
-                        armyHexSprite = troop.Place(x, y, L: mapLevel, player: PlayerId.Independent, mode: UnitPlaceModes.ScanArea);
+                        armyHexSprite = troop.Place(x, y, mapLevel: mapLevel, player: PlayerId.Independent, mode: UnitPlaceModes.ScanArea);
                     }
                     else
                     {

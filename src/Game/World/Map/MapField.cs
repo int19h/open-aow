@@ -247,13 +247,13 @@ public partial class MapField : CustomNode, IOwned<MapLevel>, IOwnedSink<MapLeve
     // HSEngine.pas:2360
     public void DestroyHexSprite()
     {
-        for (int i = StoredCount - 1; i >= 0; i--)
+        for (int spriteIndex = StoredCount - 1; spriteIndex >= 0; spriteIndex--)
         {
-            if (i <= StoredCount - 1)
+            if (spriteIndex <= StoredCount - 1)
             {
-                if (_hexSpriteList[i].Owner == this)
+                if (_hexSpriteList[spriteIndex].Owner == this)
                 {
-                    _hexSpriteList[i].Dispose();
+                    _hexSpriteList[spriteIndex].Dispose();
                 }
             }
         }
@@ -570,7 +570,7 @@ public partial class MapField : CustomNode, IOwned<MapLevel>, IOwnedSink<MapLeve
         return count == 0 || ((uint)FieldFlags & (1u << (count - 1))) != 0;
     }
 
-    public void SetExplored(PlayerId? player, bool value) => SetExploredRaw(player, exploredValue: value ? 1 : 0);
+    public void SetExplored(PlayerId? player, bool isExplored) => SetExploredRaw(player, exploredValue: isExplored ? 1 : 0);
 
     // The original tests ECX, including the bits above the Boolean byte.
     public void SetExploredRaw(PlayerId? player, int exploredValue)

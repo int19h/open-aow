@@ -731,20 +731,20 @@ public sealed class MapSlotTeardownTests : IDisposable
 
         public override string GetName() => "site";
 
-        public override void SetupCombat(Battle combat, ArmyHexSprite army)
+        public override void SetupCombat(Battle combat, ArmyHexSprite armyHexSprite)
         {
-            Army party = army.Army ?? throw new InvalidOperationException("The army is missing.");
+            Army party = armyHexSprite.Army ?? throw new InvalidOperationException("The army is missing.");
             _ = combat.Setup(
                 (byte)PlayerIdExtensions.ToOriginal(party.Player),
                 attackerRelation: 0,
-                army.HexX,
-                army.HexY,
-                attackerL: army.HexLevel,
-                defenderPlayer: (byte)PlayerIdExtensions.ToOriginal(PlayerId.Player2),
+                armyHexSprite.HexX,
+                armyHexSprite.HexY,
+                attackerMapLevel: armyHexSprite.HexLevel,
+                defenderPlayerNumber: (byte)PlayerIdExtensions.ToOriginal(PlayerId.Player2),
                 defenderRelation: 0,
                 HexX,
                 HexY,
-                L: HexLevel,
+                mapLevel: HexLevel,
                 logActions: true);
             if (IsFailing)
             {
@@ -868,7 +868,7 @@ public sealed class MapSlotTeardownTests : IDisposable
         internal void LoseLastCity(PlayerId player)
         {
             Resource resource = new(owner: null) { Holder = Engine };
-            resource.TerrainList.SetTerrain(0, value: 1);
+            resource.TerrainList.SetTerrain(0, terrainNumber: 1);
             IEngineAttachment.WalkAttachToEngine(resource, engine: Engine);
             City city = new(owner: null, holder: Engine);
             city.SetResource(resource);

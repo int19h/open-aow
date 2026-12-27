@@ -138,7 +138,7 @@ internal static partial class SpellSweep
         }
 
         ArmyHexSprite? placed = null;
-        InSynchronizedPlay(map, () => placed = hero.Place(home.X, Y: home.Y, L: home.MapLevel, player: player ?? hero.Player, mode: UnitPlaceModes.ScanArea));
+        InSynchronizedPlay(map, () => placed = hero.Place(home.X, y: home.Y, mapLevel: home.MapLevel, player: player ?? hero.Player, mode: UnitPlaceModes.ScanArea));
         return placed is null ? "the caster has no army" : null;
     }
 
@@ -494,7 +494,7 @@ internal static partial class SpellSweep
                     continue;
                 }
 
-                if (combatMap.PlaceHex(sprite, hexX: x, hexY: y, L: 0))
+                if (combatMap.PlaceHex(sprite, hexX: x, hexY: y, mapLevel: 0))
                 {
                     return caster.UnitHexSprite is null ? "the caster has no combat hex" : null;
                 }
@@ -582,7 +582,7 @@ internal static partial class SpellSweep
 
         TacticalBattleUnitHexSprite sprite = new(null) { Holder = Engine(map) };
         sprite.Initialize(unit);
-        if (!combatMap.PlaceHex(sprite, hexX: hexX, hexY: hexY, L: 0))
+        if (!combatMap.PlaceHex(sprite, hexX: hexX, hexY: hexY, mapLevel: 0))
         {
             unit.UnitHexSprite = null;
             return null;

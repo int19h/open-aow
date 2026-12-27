@@ -154,9 +154,9 @@ public sealed class AsmStubsProbeTests
             {
                 string label = $"{Decrement(j)}_{Decrement(i)}";
                 AddNumber(lines, label: $"AoWE.TAoWMapField.GetExplored_{label}", value: field.GetExplored(PlayerId.FromOriginal(i)) ? 1 : 0);
-                field.SetExplored(PlayerId.FromOriginal(i), value: false);
+                field.SetExplored(PlayerId.FromOriginal(i), isExplored: false);
                 AddHex(lines, label: $"AoWE.TAoWMapField.SetExplored_clear_{label}", value: field.FieldFlags);
-                field.SetExplored(PlayerId.FromOriginal(i), value: true);
+                field.SetExplored(PlayerId.FromOriginal(i), isExplored: true);
                 AddHex(lines, label: $"AoWE.TAoWMapField.SetExplored_set_{label}", value: field.FieldFlags);
             }
         }

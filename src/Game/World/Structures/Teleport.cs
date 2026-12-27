@@ -94,9 +94,9 @@ public partial class Teleport(CustomNode? owner) : Structure(owner)
     }
 
     // Teleport.pas:115
-    public override void SetRazed(bool value)
+    public override void SetRazed(bool isRazed)
     {
-        State = value ? State | States.Razed : State & ~States.Razed;
+        State = isRazed ? State | States.Razed : State & ~States.Razed;
 
         ApplyStoredTerrainImage();
     }
@@ -106,7 +106,7 @@ public partial class Teleport(CustomNode? owner) : Structure(owner)
     {
         if (Destination.X == 0 || Destination.Y == 0)
         {
-            _ = messages.Add($"{AbilityRules.TranslateResourceString(GetEngine(), S: GameText.WarningText)}: {AbilityRules.TranslateResourceString(GetEngine(), S: s_invalidLocationSpecifiedText)}");
+            _ = messages.Add($"{AbilityRules.TranslateResourceString(GetEngine(), text: GameText.WarningText)}: {AbilityRules.TranslateResourceString(GetEngine(), text: s_invalidLocationSpecifiedText)}");
             return false;
         }
         else
@@ -123,10 +123,10 @@ public partial class Teleport(CustomNode? owner) : Structure(owner)
         int hexLevel = HexLevel;
         int hexY = HexY;
         int hexX = HexX;
-        _ = GetEngine().StrategicMap.PlaceHex(animation, hexX, hexY, L: hexLevel);
+        _ = GetEngine().StrategicMap.PlaceHex(animation, hexX, hexY, mapLevel: hexLevel);
         animation = new ImageSequenceAnimation(null) { Holder = CreationHolder() };
         animation.SetImageSequence(GetEngine().GamePack.ImageSequences.ImageSequences[12]);
-        _ = GetEngine().StrategicMap.PlaceHex(animation, Destination.X, Destination.Y, L: Destination.MapLevel);
+        _ = GetEngine().StrategicMap.PlaceHex(animation, Destination.X, Destination.Y, mapLevel: Destination.MapLevel);
     }
 
     // Teleport.pas:185
@@ -215,8 +215,8 @@ public partial class Teleport(CustomNode? owner) : Structure(owner)
                 {
                     sbyte fieldPlayerNumber = (sbyte)PlayerIdExtensions.ToOriginal(field.GetPlayer());
                     Player? fieldPlayer = GetEngine().StrategicMap.Players.GetPlayers(fieldPlayerNumber);
-                    string raceNamesPlural = AbilityRules.TranslateResourceString(GetEngine(), S: GameTables.RaceNamesPluralTexts[fieldPlayer.PlayerRace]);
-                    string messageText = DelphiFormat.Format(AbilityRules.TranslateResourceString(GetEngine(), S: GameText.NoWarDeclaredFormat), args: [raceNamesPlural]);
+                    string raceNamesPlural = AbilityRules.TranslateResourceString(GetEngine(), text: GameTables.RaceNamesPluralTexts[fieldPlayer.PlayerRace]);
+                    string messageText = DelphiFormat.Format(AbilityRules.TranslateResourceString(GetEngine(), text: GameText.NoWarDeclaredFormat), args: [raceNamesPlural]);
                     GetEngine().StrategicMap.ShowMessage(messageText);
                     result = false;
                 }
@@ -273,7 +273,7 @@ public partial class Teleport(CustomNode? owner) : Structure(owner)
         public override int ResourceUserClassId() => Teleport.ClassId;
 
         // Teleport.pas:302
-        public override string ResourceEditName() => AbilityRules.TranslateResourceString(GetEngine(), S: TeleportText);
+        public override string ResourceEditName() => AbilityRules.TranslateResourceString(GetEngine(), text: TeleportText);
 
         internal static string TeleportText { get; } = "Teleport";
 

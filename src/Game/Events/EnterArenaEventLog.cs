@@ -74,7 +74,7 @@ public partial class EnterArenaEventLog(CustomNode? owner, EngineObject holder) 
             }
         }
 
-        return totalCost != 0 ? Format(AbilityRules.TranslateResourceString(GetEngine(), S: s_totalCostFormat), args: [totalCost.ToString(CultureInfo.InvariantCulture)]) : "";
+        return totalCost != 0 ? Format(AbilityRules.TranslateResourceString(GetEngine(), text: s_totalCostFormat), args: [totalCost.ToString(CultureInfo.InvariantCulture)]) : "";
     }
 
     private static readonly string s_totalCostFormat = "Total Cost: %s";

@@ -190,9 +190,9 @@ public class HexBridge(CustomNode? owner) : AbstractRoad(owner)
         _terrain = mapField.TerrainNumber;
         // { Original bug: refresh the old owner's owner as a map field. }
         // FOwner lives on TEObject, so the old owner has it. A nil owner or a non-field owner is undefined in the original, so skip it.
-        if (previous?.Owner is MapField field)
+        if (previous?.Owner is MapField previousField)
         {
-            field.UpdateOverlayType();
+            previousField.UpdateOverlayType();
         }
 
         mapField.UpdateOverlayType();

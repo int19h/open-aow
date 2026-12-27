@@ -41,15 +41,15 @@ public class ArmyCombineMoveTokenEvent(CustomNode? owner) : MoveArmyTokenEvent(o
         switch (reason)
         {
             case AddUnitsResult.InvalidMoveType:
-                string cannotCombineArmies = AbilityRules.TranslateResourceString(GetEngine(), S: s_cannotCombineArmiesText);
+                string cannotCombineArmies = AbilityRules.TranslateResourceString(GetEngine(), text: s_cannotCombineArmiesText);
                 GetEngine().StrategicMap.ShowMessage(cannotCombineArmies);
                 break;
             case AddUnitsResult.TooManyUnits:
-                string translatedText = AbilityRules.TranslateResourceString(GetEngine(), S: s_cannotCombineArmiesText);
+                string translatedText = AbilityRules.TranslateResourceString(GetEngine(), text: s_cannotCombineArmiesText);
                 GetEngine().StrategicMap.ShowMessage(translatedText);
                 break;
             case AddUnitsResult.MultipleTransporters:
-                string cannotCombineTransporters = AbilityRules.TranslateResourceString(GetEngine(), S: s_cannotCombineTransportersText);
+                string cannotCombineTransporters = AbilityRules.TranslateResourceString(GetEngine(), text: s_cannotCombineTransportersText);
                 GetEngine().StrategicMap.ShowMessage(cannotCombineTransporters);
                 break;
             case AddUnitsResult.Ok:

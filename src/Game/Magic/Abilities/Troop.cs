@@ -227,14 +227,14 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
             return false;
         }
 
-        for (int i = active.Count - 1; i >= 0; i--)
+        for (int pinIndex = active.Count - 1; pinIndex >= 0; pinIndex--)
         {
-            if (active[i] == id)
+            if (active[pinIndex] == id)
             {
                 int last = active.Count - 1;
-                if (i != last)
+                if (pinIndex != last)
                 {
-                    active[i] = active[last];
+                    active[pinIndex] = active[last];
                 }
 
                 active.RemoveAt(last);
@@ -760,7 +760,7 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
     public virtual void ValidateDeathMasteryAfterChildren() => ValidateDeathMastery();
 
     // Unit.PAS:590
-    public override string GetOwnerName() => AbilityRules.TranslateResourceString(GetEngine(), S: GameText.InherentText);
+    public override string GetOwnerName() => AbilityRules.TranslateResourceString(GetEngine(), text: GameText.InherentText);
 
     // Unit.PAS:171
     public override AbilitySelectionTypes GetAbilitySelectionTypes() => TroopConstants.DefaultAbilitySelectionTypes;
@@ -850,7 +850,7 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
     public virtual int GetHitPoints() => 0;
 
     // Unit.PAS:827
-    public virtual void SetHitPoints(sbyte value) => UpdateDefensiveStrength();
+    public virtual void SetHitPoints(sbyte hitPoints) => UpdateDefensiveStrength();
 
     // Unit.PAS:973
     public virtual MoveTypes GetMoveTypes() => GetAbilityMoveTypesAll();
@@ -1077,11 +1077,11 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
             morale = GetRelationValue(player, independentRelation);
             if (race != -1)
             {
-                MapCoordinate coordinate45 = GetLocation();
-                int hexX = coordinate45.X;
-                int hexY = coordinate45.Y;
-                int hexLevel = coordinate45.MapLevel;
-                if (coordinate45.IsPlaced)
+                MapCoordinate location = GetLocation();
+                int hexX = location.X;
+                int hexY = location.Y;
+                int hexLevel = location.MapLevel;
+                if (location.IsPlaced)
                 {
                     int rawTerrain = GetEngine().StrategicMap.MapContainer.GetField(hexX, hexY, hexLevel).TerrainNumber.TruncateToByte();
                     int raceIndex = race;
@@ -1204,7 +1204,7 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
 
         if (newField.TerrainNumber == TerrainType.Earth.ToOriginal())
         {
-            _ = strategicMap.ChangeTerrain(null, newField.HexX, newField.HexY, L: newField.HexLevel, radius: 0, terrainType: (int)TerrainType.Dirt);
+            _ = strategicMap.ChangeTerrain(null, newField.HexX, newField.HexY, mapLevel: newField.HexLevel, radius: 0, terrainType: (int)TerrainType.Dirt);
         }
 
         if (oldField is not null)
@@ -1217,20 +1217,20 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
                 {
                     if (GetAbilityEnabled(AbilityId.PathOfLife))
                     {
-                        _ = GetEngine().StrategicMap.ChangeTerrain(null, oldField.HexX, oldField.HexY, L: oldField.HexLevel, radius: 1, changeTerrainProc: PathOfLifeTerrainChange, terrainChangedProc: null);
+                        _ = GetEngine().StrategicMap.ChangeTerrain(null, oldField.HexX, oldField.HexY, mapLevel: oldField.HexLevel, radius: 1, changeTerrain: PathOfLifeTerrainChange, terrainChanged: null);
                     }
                     else
                     {
                         if (GetAbilityEnabled(AbilityId.PathOfDecay))
                         {
-                            _ = GetEngine().StrategicMap.ChangeTerrain(null, oldField.HexX, oldField.HexY, L: oldField.HexLevel, radius: 1, changeTerrainProc: PathOfDecayTerrainChange, terrainChangedProc: null);
+                            _ = GetEngine().StrategicMap.ChangeTerrain(null, oldField.HexX, oldField.HexY, mapLevel: oldField.HexLevel, radius: 1, changeTerrain: PathOfDecayTerrainChange, terrainChanged: null);
                         }
                     }
                 }
 
                 if (GetAbilityEnabled(AbilityId.PathOfFrost))
                 {
-                    _ = GetEngine().StrategicMap.ChangeTerrain(null, oldField.HexX, oldField.HexY, L: oldField.HexLevel, radius: 1, changeTerrainProc: PathOfFrostTerrainChange, terrainChangedProc: PathOfFrostTerrainChanged);
+                    _ = GetEngine().StrategicMap.ChangeTerrain(null, oldField.HexX, oldField.HexY, mapLevel: oldField.HexLevel, radius: 1, changeTerrain: PathOfFrostTerrainChange, terrainChanged: PathOfFrostTerrainChanged);
                 }
             }
 
@@ -1244,9 +1244,9 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
     // Unit.PAS:1890
     public virtual Verdict CanDisband()
     {
-        bool result = GetEngine().StrategicMap.SeatedPlayer == Player;
+        bool isSeatedPlayer = GetEngine().StrategicMap.SeatedPlayer == Player;
         // ArmyOwner is Owner as an army, which the condition tests.
-        bool isAllowed = result && GetTransporter() && Owner is Army ? ArmyOwner!.UnitsInTransporter() == 0 : result;
+        bool isAllowed = isSeatedPlayer && GetTransporter() && Owner is Army ? ArmyOwner!.UnitsInTransporter() == 0 : isSeatedPlayer;
         return isAllowed ? Verdict.Allow : new Verdict.Refused();
     }
 
@@ -1275,16 +1275,16 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
                     if (relation == DiplomaticRelation.Unknown && this is Unit unit)
                     {
                         result = false;
-                        int i = strategicMap.Races.Count;
-                        while (!result && i != 0)
+                        int raceNumber = strategicMap.Races.Count;
+                        while (!result && raceNumber != 0)
                         {
-                            i -= 1;
-                            bool test = GetEngine().StrategicMap.Races.GetRace(i).GetPlayerRelation(player) >= Status.Polite;
+                            raceNumber -= 1;
+                            bool test = GetEngine().StrategicMap.Races.GetRace(raceNumber).GetPlayerRelation(player) >= Status.Polite;
                             if (test)
                             {
                                 int unitResourceIndex = unit.UnitResource.UnitResourceIndex();
                                 test = false;
-                                foreach (CatalogSlot<int> unitRow in CatalogSequence.Forward(GetEngine().GamePack.RaceResources.GetRaceResource(i).UnitIndexes.Items))
+                                foreach (CatalogSlot<int> unitRow in CatalogSequence.Forward(GetEngine().GamePack.RaceResources.GetRaceResource(raceNumber).UnitIndexes.Items))
                                 {
                                     if (unitRow.Entry == unitResourceIndex)
                                     {
@@ -1374,11 +1374,11 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
                 AIGroup? group = Group;
                 messages.Text = group is not null && group.GroupClass.Behavior == GroupBehavior.Refuge && amount == 0
                     ? count == 0
-                        ? AbilityRules.TranslateResourceString(GetEngine(), S: GameText.RefugeJoinText)
-                        : AbilityRules.TranslateResourceString(GetEngine(), S: GameText.RefugeesJoinText)
+                        ? AbilityRules.TranslateResourceString(GetEngine(), text: GameText.RefugeJoinText)
+                        : AbilityRules.TranslateResourceString(GetEngine(), text: GameText.RefugeesJoinText)
                     : count == 0
-                        ? AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), S: GameText.BribeUnitJoinFormat), arguments: [amount.ToString(CultureInfo.InvariantCulture)])
-                        : AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), S: GameText.BribeUnitsJoinFormat), arguments: [amount.ToString(CultureInfo.InvariantCulture)]);
+                        ? AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), text: GameText.BribeUnitJoinFormat), arguments: [amount.ToString(CultureInfo.InvariantCulture)])
+                        : AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), text: GameText.BribeUnitsJoinFormat), arguments: [amount.ToString(CultureInfo.InvariantCulture)]);
 
                 break;
             default:
@@ -1775,11 +1775,11 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
     // Unit.PAS:831
     public bool GetTransporting()
     {
-        MapCoordinate coordinate46 = GetLocation();
-        int hexX = coordinate46.X;
-        int hexY = coordinate46.Y;
-        int hexLevel = coordinate46.MapLevel;
-        if (coordinate46.IsPlaced)
+        MapCoordinate location = GetLocation();
+        int hexX = location.X;
+        int hexY = location.Y;
+        int hexLevel = location.MapLevel;
+        if (location.IsPlaced)
         {
             MapField mapField = GetEngine().StrategicMap.MapContainer.GetField(hexX, hexY, hexLevel);
             return !ValidTerrain(terrainType: mapField.TerrainNumber, overlayType: mapField.OverlayType.ToOriginal());
@@ -1926,7 +1926,7 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
                     {
                         if (player != PlayerIdExtensions.ToOriginal(Player) && GetEngine().StrategicMap.Players.GetPlayers(Player).DiplomaticRelations.GetDiplomaticRelation(PlayerId.FromOriginal((sbyte)player)) == DiplomaticRelation.War && field.GetExplored(PlayerId.FromOriginal(player)) && !GetEngine().StrategicMap.VisibleForPlayer(walk.X, walk.Y, mapField.HexLevel, player: PlayerId.FromOriginal((sbyte)player)))
                         {
-                            field.SetExplored(PlayerId.FromOriginal(player), value: false);
+                            field.SetExplored(PlayerId.FromOriginal(player), isExplored: false);
                         }
                     }
                 }
@@ -1935,7 +1935,7 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
             walk.Advance();
         }
 
-        GetEngine().StrategicMap.MapChangedRadius(mapField.HexX, mapField.HexY, L: mapField.HexLevel, radius: 1);
+        GetEngine().StrategicMap.MapChangedRadius(mapField.HexX, mapField.HexY, mapLevel: mapField.HexLevel, radius: 1);
     }
 
     // Unit.PAS:1038
@@ -1985,7 +1985,7 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
             if (ice is null)
             {
                 ice = new FrozenWaterHexSprite(null) { Holder = CreationHolder() };
-                _ = GetEngine().StrategicMap.PlaceHex(ice, mapField.HexX, mapField.HexY, L: mapField.HexLevel);
+                _ = GetEngine().StrategicMap.PlaceHex(ice, mapField.HexX, mapField.HexY, mapLevel: mapField.HexLevel);
             }
 
             ice.DaysRemaining = 2;
@@ -1996,11 +1996,11 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
     // Unit.PAS:1082
     public void UpdatePathOfFrost()
     {
-        MapCoordinate coordinate47 = GetLocation();
-        int hexX = coordinate47.X;
-        int hexY = coordinate47.Y;
-        int hexLevel = coordinate47.MapLevel;
-        if (coordinate47.IsPlaced)
+        MapCoordinate location = GetLocation();
+        int hexX = location.X;
+        int hexY = location.Y;
+        int hexLevel = location.MapLevel;
+        if (location.IsPlaced)
         {
             MapField field = GetEngine().StrategicMap.MapContainer.GetField(hexX, hexY, hexLevel);
             if (field.TerrainNumber is (sbyte)TerrainType.Ice or (sbyte)TerrainType.UndergroundIce)
@@ -2064,18 +2064,18 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
         bool doubleDamage = GetAbilityEnabled(AbilityId.Sailing);
         if (!doubleDamage && moves.Contains(MoveTypes.Flying))
         {
-            MapCoordinate coordinate48 = GetLocation();
-            int hexX = coordinate48.X;
-            int hexY = coordinate48.Y;
-            int hexLevel = coordinate48.MapLevel;
-            if (coordinate48.IsPlaced)
+            MapCoordinate location = GetLocation();
+            int hexX = location.X;
+            int hexY = location.Y;
+            int hexLevel = location.MapLevel;
+            if (location.IsPlaced)
             {
                 MapField field = GetEngine().StrategicMap.MapContainer.GetField(hexX, hexY, hexLevel);
                 int terrain = field.TerrainNumber;
                 int overlay = field.OverlayType.ToOriginal();
                 moves &= ~MoveTypes.Flying;
                 int moveTypesToInt32 = (byte)moves;
-                doubleDamage = MovementTables.Cost(moveTypesToInt32, terrain: terrain, overlay: overlay) == 0;
+                doubleDamage = MovementTables.Cost(moveTypesToInt32, terrainNumber: terrain, overlay: overlay) == 0;
             }
         }
 
@@ -2320,10 +2320,10 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
         int level = GetAbilityLevel(AbilityId.Vision);
         int result = level != 0 ? (level * 2) + 4 : 4;
 
-        MapCoordinate coordinate49 = GetLocation();
-        _ = coordinate49.X;
-        _ = coordinate49.Y;
-        int hexLevel = coordinate49.MapLevel;
+        MapCoordinate location = GetLocation();
+        _ = location.X;
+        _ = location.Y;
+        int hexLevel = location.MapLevel;
         return (hexLevel != 0 && !GetAbilityEnabled(AbilityId.NightVision)) || (hexLevel == 0 && PlayerIdExtensions.ToOriginal(Player) > 0 && GetEngine().StrategicMap.Players.GetPlayers(Player).MagicControl.EnemyEnchantments.Contains(PlayerEnchantmentTypes.WaterMastery))
             ? (result + 1) >>> 1
             : result;
@@ -2333,17 +2333,17 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
     public int TrueVisionRange() => GetAbilityEnabled(AbilityId.TrueVision) ? VisibilityRange() : 1;
 
     // Unit.PAS:1428
-    public bool CanPlace(int X, int Y, int L, PlayerId? player, UnitPlaceModes mode)
+    public bool CanPlace(int x, int y, int mapLevel, PlayerId? player, UnitPlaceModes mode)
     {
-        if (X >= 0 && Y >= 0 && X < GetEngine().StrategicMap.MapContainer.Width && Y < GetEngine().StrategicMap.MapContainer.Height)
+        if (x >= 0 && y >= 0 && x < GetEngine().StrategicMap.MapContainer.Width && y < GetEngine().StrategicMap.MapContainer.Height)
         {
             // A field without a terrain yet passes -1 to the terrain test, as the original does (Unit.PAS:1428):
             // city defenders are placed on such fields in play.
-            MapField field = GetEngine().StrategicMap.MapContainer.GetField(X, Y, L);
+            MapField field = GetEngine().StrategicMap.MapContainer.GetField(x, y, mapLevel);
             PlayerId? fieldPlayer = field.GetPlayer();
             if (mode.Contains(UnitPlaceModes.NeglectEmptyPlayerLocation) || fieldPlayer == player || fieldPlayer is null || player is null)
             {
-                ArmyHexSprite? armyHexSprite = GetEngine().StrategicMap.MapContainer.GetField(X, Y, L).GetArmyHexSprite();
+                ArmyHexSprite? armyHexSprite = GetEngine().StrategicMap.MapContainer.GetField(x, y, mapLevel).GetArmyHexSprite();
                 return armyHexSprite is not null
                     ? !mode.Contains(UnitPlaceModes.CreateNewArmy) && (player is null || armyHexSprite.Army.Player == player) && armyHexSprite.Army.CanAddUnit(this)
                     : ValidTerrain(terrainType: field.TerrainNumber, overlayType: field.OverlayType.ToOriginal());
@@ -2360,12 +2360,12 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
     }
 
     /// <summary>Whether a hex that <see cref="Place"/> scans in this mode can take the unit.</summary>
-    public bool CanPlaceNear(int X, int Y, int L, PlayerId? player, UnitPlaceModes mode)
+    public bool CanPlaceNear(int x, int y, int mapLevel, PlayerId? player, UnitPlaceModes mode)
     {
-        HexNumberWalkData walk = new(X, Y, radius: 0);
+        HexNumberWalkData walk = new(x, y, radius: 0);
         while ((walk.Radius == 0 || mode.Contains(UnitPlaceModes.ScanArea)) && walk.Radius < PlaceScanRadius)
         {
-            if (CanPlace(walk.X, walk.Y, L, player, mode))
+            if (CanPlace(walk.X, walk.Y, mapLevel, player, mode))
             {
                 return true;
             }
@@ -2379,17 +2379,17 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
     private const int PlaceScanRadius = 30;
 
     // Unit.PAS:1454
-    public ArmyHexSprite? Place(int X, int Y, int L, PlayerId? player, UnitPlaceModes mode)
+    public ArmyHexSprite? Place(int x, int y, int mapLevel, PlayerId? player, UnitPlaceModes mode)
     {
         ThrowIfDisposed();
         ThrowIfRetired();
         ArmyHexSprite? result = null;
-        HexNumberWalkData walk = new(X, Y, radius: 0);
+        HexNumberWalkData walk = new(x, y, radius: 0);
         while (result is null && (walk.Radius == 0 || mode.Contains(UnitPlaceModes.ScanArea)) && walk.Radius < PlaceScanRadius)
         {
-            if (CanPlace(walk.X, walk.Y, L, player, mode))
+            if (CanPlace(walk.X, walk.Y, mapLevel, player, mode))
             {
-                ArmyHexSprite? armyHexSprite = GetEngine().StrategicMap.MapContainer.GetField(walk.X, walk.Y, L).GetArmyHexSprite();
+                ArmyHexSprite? armyHexSprite = GetEngine().StrategicMap.MapContainer.GetField(walk.X, walk.Y, mapLevel).GetArmyHexSprite();
                 if (armyHexSprite is null)
                 {
                     armyHexSprite = new ArmyHexSprite(null) { Holder = CreationHolder() };
@@ -2398,7 +2398,7 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
                         armyHexSprite.Army.SetPlayer(player);
                     }
 
-                    if (!JoinNewArmy(armyHexSprite) || !GetEngine().StrategicMap.PlaceHex(armyHexSprite, walk.X, walk.Y, L))
+                    if (!JoinNewArmy(armyHexSprite) || !GetEngine().StrategicMap.PlaceHex(armyHexSprite, walk.X, walk.Y, mapLevel))
                     {
                         // Detach before the sprite dispose. Army.Clear would otherwise retire the
                         // troop being placed, and a later scan hex could not take it.
@@ -2471,7 +2471,7 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
     }
 
     // Unit.PAS:1504
-    public void Show(int X, int Y, in LockedSurface lockedSurface)
+    public void Show(int x, int y, in LockedSurface lockedSurface)
     {
         UnitShowInfo info = default;
         info.Direction = 3;
@@ -2479,20 +2479,20 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
         info.Animation = UnitAnimation.StandStill;
         info.Frame = 0;
         info.Looped = false;
-        _ = Show(X, Y, lockedSurface, info);
+        _ = Show(x, y, lockedSurface, info);
     }
 
     // Unit.PAS:1610
-    public void ShowFace(in Rect R, in LockedSurface lockedSurface)
+    public void ShowFace(in Rect rectangle, in LockedSurface lockedSurface)
     {
         LibraryImage? image = GetFace();
-        image?.ShowStretched(R, lockedSurface);
+        image?.ShowStretched(rectangle, lockedSurface);
 
         if (GetAbilityEnabled(AbilityId.Animated))
         {
             if (FindEngine()?.StrategicMapOrNull is not null)
             {
-                ImageDraw.Optional(GetEngine().GamePack.GeneralImages, index: 45)?.ShowStretched(R, lockedSurface);
+                ImageDraw.Optional(GetEngine().GamePack.GeneralImages, index: 45)?.ShowStretched(rectangle, lockedSurface);
             }
         }
     }
@@ -2621,14 +2621,14 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
     {
         if (CanDisband().IsAllowed && !GetEngine().StrategicMap.Players.GetPlayers(Player).GetBusy())
         {
-            DisbandUnitTokenEvent eventValue = new(null)
+            DisbandUnitTokenEvent tokenEvent = new(null)
             {
                 Holder = CreationHolder(),
                 UnitId = UnitId,
                 Player = Player,
             };
-            TokenControl eventValueControl = GetEngine().StrategicMap.TokenManager.GetTokenControl(Player);
-            eventValueControl.AddEvent(eventValue);
+            TokenControl tokenControl = GetEngine().StrategicMap.TokenManager.GetTokenControl(Player);
+            tokenControl.AddEvent(tokenEvent);
             return true;
         }
         else
@@ -2672,7 +2672,7 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
                 _ = names.AddObject(name, item: row);
             }
 
-            _ = (types?.AddObject(AbilityRules.TranslateResourceString(GetEngine(), S: GameTables.AbilityTypeTexts[(int)ability.GetAbilityType()]), item: row));
+            _ = (types?.AddObject(AbilityRules.TranslateResourceString(GetEngine(), text: GameTables.AbilityTypeTexts[(int)ability.GetAbilityType()]), item: row));
             string source = ability.GetSourceName(owner);
             _ = (sources?.AddObject(source, item: row));
         }

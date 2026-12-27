@@ -12,7 +12,7 @@ public class SelfDestructAbility : TouchAbility
     public SelfDestructAbility(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, abilityId: AbilityId.SelfDestruct)
     {
         AbilityType = AbilityType.Combat;
-        AbilityName = AbilityRules.TranslateResourceString(GetEngine(), S: s_selfDestructText);
+        AbilityName = AbilityRules.TranslateResourceString(GetEngine(), text: s_selfDestructText);
         SelectionTypes = AbilitySelectionTypes.Unit;
     }
 

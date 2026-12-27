@@ -130,9 +130,9 @@ public sealed class OriginalRules638Tests
         MapLevel level = NewLevel(scope.Map, width: 5, height: 5, edge: TerrainType.Border);
         typeof(StrategicMap).GetProperty(nameof(StrategicMap.ExplorationEnabled))!.SetValue(scope.Map, value: explorationEnabled);
         scope.Map.SeatedPlayer = PlayerId.Player1;
-        level.GetField(2, 2).SetExplored(PlayerId.Player1, value: isExplored);
+        level.GetField(2, 2).SetExplored(PlayerId.Player1, isExplored: isExplored);
 
-        Assert.Equal(expected, actual: scope.Map.TerrainVisible(2, 2, L: 0, radius: 0));
+        Assert.Equal(expected, actual: scope.Map.TerrainVisible(2, 2, mapLevel: 0, radius: 0));
     }
 
     [Theory]

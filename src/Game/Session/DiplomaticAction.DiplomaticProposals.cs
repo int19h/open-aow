@@ -21,11 +21,11 @@ public partial class DiplomaticAction
         for (int raceIndex = 0, last = GetEngine().StrategicMap.Races.Count - 1; raceIndex <= last; raceIndex++)
         {
             int sourceRelationValue = GetEngine().StrategicMap.Races.GetRace(raceIndex).GetPlayerRelationValue(Source);
-            int sourceRelationModifier = GetRelationModifier(Source, race: raceIndex.TruncateToSByte());
-            GetEngine().StrategicMap.Races.GetRace(raceIndex).SetPlayerRelationValue(Source, value: sourceRelationModifier + sourceRelationValue);
+            int sourceRelationModifier = GetRelationModifier(Source, raceIndex: raceIndex.TruncateToSByte());
+            GetEngine().StrategicMap.Races.GetRace(raceIndex).SetPlayerRelationValue(Source, relationValue: sourceRelationModifier + sourceRelationValue);
             int targetRelationValue = GetEngine().StrategicMap.Races.GetRace(raceIndex).GetPlayerRelationValue(Target);
-            int targetRelationModifier = GetRelationModifier(Target, race: raceIndex.TruncateToSByte());
-            GetEngine().StrategicMap.Races.GetRace(raceIndex).SetPlayerRelationValue(Target, value: targetRelationModifier + targetRelationValue);
+            int targetRelationModifier = GetRelationModifier(Target, raceIndex: raceIndex.TruncateToSByte());
+            GetEngine().StrategicMap.Races.GetRace(raceIndex).SetPlayerRelationValue(Target, relationValue: targetRelationModifier + targetRelationValue);
         }
     }
 }

@@ -102,7 +102,7 @@ public sealed class HeroLibrary(CustomNode? owner) : Engine.Nodes.ReferenceNode(
     public string GetName()
     {
         string result = LibraryName;
-        return IsEmpty(result) ? AbilityRules.TranslateResourceString(GetEngine(), S: GameText.SystemText) : result;
+        return IsEmpty(result) ? AbilityRules.TranslateResourceString(GetEngine(), text: GameText.SystemText) : result;
     }
 
     // Hero.PAS:2620

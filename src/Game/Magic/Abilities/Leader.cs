@@ -87,7 +87,7 @@ public class Leader(CustomNode? owner) : Hero(owner)
         MapContainer map = drop.Map;
         int mapLevel = drop.Level;
         (int x, int y) = HexGeometry.PixelToHex(drop.PixelX, vertical: drop.PixelY);
-        bool isPlaced = x >= 0 && y >= 0 && x < map.Width && y < map.Height && Place(x, y, L: mapLevel, Player, mode: UnitPlaceModes.None) is not null;
+        bool isPlaced = x >= 0 && y >= 0 && x < map.Width && y < map.Height && Place(x, y, mapLevel: mapLevel, Player, mode: UnitPlaceModes.None) is not null;
 
         drop.IsPlaced = isPlaced;
     }
@@ -253,19 +253,19 @@ public class Leader(CustomNode? owner) : Hero(owner)
     }
 
     // Hero.PAS:2795
-    public override void SetNickname(string value)
+    public override void SetNickname(string nickname)
     {
         StrategicMap? strategicMap = FindEngine()?.StrategicMapOrNull;
         if (strategicMap is not null && strategicMap.GameType == GameType.Campaign)
         {
-            base.SetNickname(value);
+            base.SetNickname(nickname);
         }
     }
 
     // Hero.PAS:2901
-    public override void SetHeroResourceIndex(int value)
+    public override void SetHeroResourceIndex(int heroResourceIndex)
     {
-        base.SetHeroResourceIndex(value);
+        base.SetHeroResourceIndex(heroResourceIndex);
         if (HeroResourceOrNull is not null && FindEngine()?.StrategicMapOrNull is not null && GetEngine().StrategicMap.Status.Contains(HexSpriteMapStatuses.Editting))
         {
             HeroName = HeroResource.Name;

@@ -169,7 +169,7 @@ public abstract record DiplomaticProposal
         strategicMap.Players.GetPlayers(action.Target).PlayerSeen(PlayerId.FromOriginal((sbyte)(byte)PlayerIdExtensions.ToOriginal(action.Source)));
         if (action.Source == strategicMap.SeatedPlayer)
         {
-            string messageSent = AbilityRules.TranslateResourceString(action.GetEngine(), S: s_messageSentText);
+            string messageSent = AbilityRules.TranslateResourceString(action.GetEngine(), text: s_messageSentText);
             action.GetEngine().StrategicMap.ShowMessage(messageSent);
         }
 
@@ -200,14 +200,14 @@ public abstract record DiplomaticProposal
     protected static string Outcome(DiplomaticAction action, string proposed, string subject, string accepted, string otherwise) => action.Reaction switch
     {
         DiplomaticActionReaction.None => proposed,
-        DiplomaticActionReaction.Reject => AbilityRules.Format(AbilityRules.TranslateResourceString(action.GetEngine(), S: RejectedFormat), arguments: [subject]),
+        DiplomaticActionReaction.Reject => AbilityRules.Format(AbilityRules.TranslateResourceString(action.GetEngine(), text: RejectedFormat), arguments: [subject]),
         DiplomaticActionReaction.Accept => accepted,
-        DiplomaticActionReaction.Ignore => AbilityRules.Format(AbilityRules.TranslateResourceString(action.GetEngine(), S: IgnoredFormat), arguments: [subject]),
+        DiplomaticActionReaction.Ignore => AbilityRules.Format(AbilityRules.TranslateResourceString(action.GetEngine(), text: IgnoredFormat), arguments: [subject]),
         _ => otherwise,
     };
 
     // The accepted line about Subject.
-    protected static string AcceptedLine(string subject, GameEngine? engine) => AbilityRules.Format(AbilityRules.TranslateResourceString(engine, S: AcceptedFormat), arguments: [subject]);
+    protected static string AcceptedLine(string subject, GameEngine? engine) => AbilityRules.Format(AbilityRules.TranslateResourceString(engine, text: AcceptedFormat), arguments: [subject]);
 
     private static readonly string s_messageSentText = "Message sent";
 

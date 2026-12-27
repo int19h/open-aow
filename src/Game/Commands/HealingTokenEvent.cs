@@ -50,15 +50,15 @@ public class HealingTokenEvent(CustomNode? owner) : TokenEvent(owner)
                 int mapLevel = location.MapLevel;
                 _ = GetEngine().StrategicMap.ValidateObservation(PlayerId.FromOriginal((sbyte)PlayerIdExtensions.ToOriginal(SourcePlayer)), x, y, mapLevel, radius: 0);
                 StrategicMap engineStrategicMap = GetEngine().StrategicMap;
-                if (engineStrategicMap.Visible(x, y, L: mapLevel, radius: 0))
+                if (engineStrategicMap.Visible(x, y, mapLevel: mapLevel, radius: 0))
                 {
                     ImageSequenceAnimation animation = new(null) { Holder = CreationHolder() };
                     animation.SetImageSequence(ability.ImageSequences.GetImageSequence(0));
-                    _ = engineStrategicMap.PlaceHex(animation, x, y, L: mapLevel);
+                    _ = engineStrategicMap.PlaceHex(animation, x, y, mapLevel: mapLevel);
                 }
 
                 StrategicMap toOriginalStrategicMap = GetEngine().StrategicMap;
-                if ((byte)PlayerIdExtensions.ToOriginal(toOriginalStrategicMap.SeatedPlayer) == (byte)PlayerIdExtensions.ToOriginal(SourcePlayer) || toOriginalStrategicMap.Watching(x, y, L: mapLevel, radius: 0))
+                if ((byte)PlayerIdExtensions.ToOriginal(toOriginalStrategicMap.SeatedPlayer) == (byte)PlayerIdExtensions.ToOriginal(SourcePlayer) || toOriginalStrategicMap.Watching(x, y, mapLevel: mapLevel, radius: 0))
                 {
                     _ = ability.SfxLibrary.Play(0);
                 }

@@ -109,5 +109,5 @@ public partial class NegotiateRequestEventLog(CustomNode? owner, EngineObject ho
         return tokenEvent;
     }
 
-    public override bool Execute(bool immediate, ExecuteTrigger trigger, ExecuteDoneEvent? done) => trigger == 0 && GetEngine().StrategicMap.SeatedPlayer == Player && base.Execute(immediate, trigger, done);
+    public override bool Execute(bool isImmediate, ExecuteTrigger trigger, ExecuteDoneEvent? done) => trigger == 0 && GetEngine().StrategicMap.SeatedPlayer == Player && base.Execute(isImmediate, trigger, done);
 }

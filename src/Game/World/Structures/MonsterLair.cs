@@ -21,7 +21,7 @@ public partial class MonsterLair(CustomNode? owner) : ItemExplorationSite(owner)
         public override int ResourceUserClassId() => MonsterLair.ClassId;
 
         // MonsterL.pas:37
-        public override string ResourceEditName() => AbilityRules.TranslateResourceString(GetEngine(), S: s_monsterLairText);
+        public override string ResourceEditName() => AbilityRules.TranslateResourceString(GetEngine(), text: s_monsterLairText);
 
         private static readonly string s_monsterLairText = "Monster Lair";
 

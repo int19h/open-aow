@@ -54,7 +54,7 @@ public sealed partial class GamePlayDialog(UIContext ui) : UIModule(ui)
                     Title = UI.Engine.TranslateResourceString(s_passwordConfirmationText),
                     Prompt = UI.Engine.TranslateResourceString(s_reenterNewPasswordText),
                 };
-                UI.Engine.StrategicMap.TriggerTypedExecuteEventLog(password, immediate: true, done: PasswordConfirmed);
+                UI.Engine.StrategicMap.TriggerTypedExecuteEventLog(password, isImmediate: true, done: PasswordConfirmed);
             }
             else
             {
@@ -153,7 +153,7 @@ public sealed partial class GamePlayDialog(UIContext ui) : UIModule(ui)
         if (strategicMap.PlayMode != PlayMode.Turn || strategicMap.ConnectionType != PlayerConnectionType.Network || strategicMap.CurrentPlayer == strategicMap.SeatedPlayer)
         {
             PasswordEventLog log = new(null, holder: UI.Engine) { Prompt = UI.Engine.TranslateResourceString(s_enterNewPasswordText) };
-            UI.Engine.StrategicMap.TriggerTypedExecuteEventLog(log, immediate: true, done: PasswordEntered);
+            UI.Engine.StrategicMap.TriggerTypedExecuteEventLog(log, isImmediate: true, done: PasswordEntered);
         }
     }
 

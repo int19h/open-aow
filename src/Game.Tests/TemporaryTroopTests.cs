@@ -212,7 +212,7 @@ public sealed class TemporaryTroopTests
         _ = list.AddUnit(kept);
         Unit? scratch = null;
         UnitIndexList indexes = new();
-        int filled = RandomUnits.FillWithRandomUnits(indexes, units: list.Units, level: 1, value: 0, types: UnitTypes.None, scratchEnded: unit => scratch = unit);
+        int filled = RandomUnits.FillWithRandomUnits(indexes, units: list.Units, level: 1, budget: 0, types: UnitTypes.None, scratchEnded: unit => scratch = unit);
 
         Assert.Equal(0, filled);
         Assert.NotNull(scratch);
@@ -286,7 +286,7 @@ public sealed class TemporaryTroopTests
     {
         GameEngine engine = EngineFixture.Engine;
         ProductionControl control = new(null) { Holder = engine };
-        control.UnitProductions.Add(unitIndex: 0, researched: true);
+        control.UnitProductions.Add(unitIndex: 0, isResearched: true);
         Unit? drawn = control.CreateUnitProduction(0);
 
         Assert.NotNull(drawn);

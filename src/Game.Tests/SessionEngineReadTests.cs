@@ -78,8 +78,8 @@ public sealed class SessionEngineReadTests
         Player source = map.Players.GetPlayers(PlayerId.Player1);
         Player target = map.Players.GetPlayers(PlayerId.Player2);
         target.PlayerRace = source.PlayerRace;
-        map.Players[1].DiplomaticRelations.SetDiplomaticRelation(PlayerId.Player2, value: DiplomaticRelation.Alliance);
-        map.Players[2].DiplomaticRelations.SetDiplomaticRelation(PlayerId.Player1, value: DiplomaticRelation.Alliance);
+        map.Players[1].DiplomaticRelations.SetDiplomaticRelation(PlayerId.Player2, relation: DiplomaticRelation.Alliance);
+        map.Players[2].DiplomaticRelations.SetDiplomaticRelation(PlayerId.Player1, relation: DiplomaticRelation.Alliance);
         DiplomaticAction created = new(null)
         {
             Holder = source.CreationHolder(),

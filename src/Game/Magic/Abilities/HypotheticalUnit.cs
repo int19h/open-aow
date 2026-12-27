@@ -39,7 +39,7 @@ public class HypotheticalUnit : Troop
     public override int GetHitPoints() => _hitPoints;
 
     // Unit.PAS:2601
-    public override void SetHitPoints(sbyte value) => _hitPoints = value;
+    public override void SetHitPoints(sbyte hitPoints) => _hitPoints = hitPoints;
 
     // Unit.PAS:2605
     public override DamageTypes GetImmunityTypes() => _immunityTypes;

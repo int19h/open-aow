@@ -13,7 +13,7 @@ public class GreatHail : CombatSpell
     // CombatSpells.pas:1472
     public GreatHail(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, spellId: SpellId.GreatHail)
     {
-        SpellName = AbilityRules.TranslateResourceString(GetEngine(), S: s_greatHailText);
+        SpellName = AbilityRules.TranslateResourceString(GetEngine(), text: s_greatHailText);
         CombatInfo = CombatInfo with
         {
             Attack = 5,

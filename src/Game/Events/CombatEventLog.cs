@@ -97,12 +97,12 @@ public partial class CombatEventLog(CustomNode? owner, EngineObject holder) : Ev
     public override void PlayLoggedSfx(EventLogbook logbook) => _ = AudioPlayback.PlaySample(Logbook.InitialData.Players.IndexOfPlayer((byte)PlayerIdExtensions.ToOriginal(GetEngine().StrategicMap.SeatedPlayer)) != -1 ? "SFX\\EVENTS\\ROLL.WAV" : "SFX\\EVENTS\\NEWEVENT.WAV");
 
     // Combat2.pas:474
-    public override bool Execute(bool immediate, ExecuteTrigger trigger, ExecuteDoneEvent? done)
+    public override bool Execute(bool isImmediate, ExecuteTrigger trigger, ExecuteDoneEvent? done)
     {
         switch (trigger)
         {
             case ExecuteTrigger.User:
-                GetEngine().StrategicMap.TriggerExecuteEventLog(this, immediate: false, done);
+                GetEngine().StrategicMap.TriggerExecuteEventLog(this, isImmediate: false, done);
                 return true;
             case ExecuteTrigger.Event:
             case ExecuteTrigger.NewTurn:
@@ -126,7 +126,7 @@ public partial class CombatEventLog(CustomNode? owner, EngineObject holder) : Ev
                 showCombat = showCombat || Logbook.PlayerEliminated;
                 if (showCombat)
                 {
-                    GetEngine().StrategicMap.TriggerExecuteEventLog(this, immediate: false, done);
+                    GetEngine().StrategicMap.TriggerExecuteEventLog(this, isImmediate: false, done);
                     return true;
                 }
                 else

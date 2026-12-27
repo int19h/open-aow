@@ -17,7 +17,7 @@ public class DeathMasteryEnchantment : GlobalEnchantment, ITurnCycle
     public DeathMasteryEnchantment(CustomNode? owner, EngineObject holder) : base(owner)
     {
         Holder = holder;
-        Name = AbilityRules.TranslateResourceString(GetEngine(), S: GameText.DeathMasteryText);
+        Name = AbilityRules.TranslateResourceString(GetEngine(), text: GameText.DeathMasteryText);
         EnchantmentType = GlobalEnchantmentType.None;
         DispelMana = 175;
     }
@@ -56,7 +56,7 @@ public class DeathMasteryEnchantment : GlobalEnchantment, ITurnCycle
     {
         Verdict verdict = base.CanActivate(player);
         return verdict.IsAllowed && GetEngine().StrategicMap.Players.GetPlayers(player).MagicControl.ActiveEnchantments.Contains(PlayerEnchantmentTypes.DeathMastery)
-            ? new Verdict.Refused(DelphiFormat.Format(AbilityRules.TranslateResourceString(GetEngine(), S: GameText.IsAlreadyActiveFormat), args: [GetName()]))
+            ? new Verdict.Refused(DelphiFormat.Format(AbilityRules.TranslateResourceString(GetEngine(), text: GameText.IsAlreadyActiveFormat), args: [GetName()]))
             : verdict;
     }
 
@@ -119,7 +119,7 @@ public class DeathMasteryEnchantment : GlobalEnchantment, ITurnCycle
                 {
                     if (flags[index] != 0)
                     {
-                        level.GetField(x, y).SetExplored(player, value: false);
+                        level.GetField(x, y).SetExplored(player, isExplored: false);
                     }
 
                     index += 1;

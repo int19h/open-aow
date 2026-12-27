@@ -84,7 +84,7 @@ public sealed class FrozenBridge655Tests : IClassFixture<PublishedMapInstallGuar
         using PublishedMapSession session = new(MapName);
         session.Map.Activate();
         // The save of the owner: the ice stands under the bridge and has no timer.
-        _ = session.Map.ChangeTerrain(null, s_ownersBridge.X, s_ownersBridge.Y, L: Underground, radius: 0, terrainType: TerrainType.UndergroundIce.ToOriginal());
+        _ = session.Map.ChangeTerrain(null, s_ownersBridge.X, s_ownersBridge.Y, mapLevel: Underground, radius: 0, terrainType: TerrainType.UndergroundIce.ToOriginal());
         session.SaveAndReload();
         MapField bridge = FieldAt(session, location: s_ownersBridge);
         Assert.Equal((TerrainType.UndergroundIce, OverlayType.Bridge), (bridge.Terrain, bridge.OverlayType));
@@ -205,7 +205,7 @@ public sealed class FrozenBridge655Tests : IClassFixture<PublishedMapInstallGuar
         RequireBridge(session, location: location, isIce: true, hasTimer: !emulatesOriginalBugs);
 
         FireStorm storm = new(null) { Holder = session.Engine };
-        _ = session.Map.ChangeTerrain(storm, location.X, location.Y, L: location.MapLevel, radius: 0, changeTerrainProc: storm.ChangeStormTerrain, terrainChangedProc: null);
+        _ = session.Map.ChangeTerrain(storm, location.X, location.Y, mapLevel: location.MapLevel, radius: 0, changeTerrain: storm.ChangeStormTerrain, terrainChanged: null);
         storm.Dispose();
 
         RequireBridge(session, location: location, isIce: emulatesOriginalBugs, hasTimer: false);
@@ -331,7 +331,7 @@ public sealed class FrozenBridge655Tests : IClassFixture<PublishedMapInstallGuar
     private static bool IsInPlay(Unit unit) => !unit.IsDisposed && !unit.IsRetired && unit.GetHitPoints() > 0;
 
     private static int Cost(int mask, TerrainType terrain, OverlayType? overlay)
-        => MovementTables.Cost(mask, terrain: terrain.ToOriginal(), overlay: overlay.ToOriginal());
+        => MovementTables.Cost(mask, terrainNumber: terrain.ToOriginal(), overlay: overlay.ToOriginal());
 
     private static bool IsIce(TerrainType? terrain) => terrain is TerrainType.Ice or TerrainType.UndergroundIce;
 
@@ -404,7 +404,7 @@ public sealed class FrozenBridge655Tests : IClassFixture<PublishedMapInstallGuar
             Frost.IceStorm => IceStorm(session),
             _ => throw new ArgumentOutOfRangeException(nameof(frost), actualValue: frost, message: "The frost is one of the three."),
         };
-        Assert.NotEqual(0, session.Map.ChangeTerrain(null, location.X, location.Y, L: location.MapLevel, radius: 1, changeTerrainProc: change, terrainChangedProc: changed));
+        Assert.NotEqual(0, session.Map.ChangeTerrain(null, location.X, location.Y, mapLevel: location.MapLevel, radius: 1, changeTerrain: change, terrainChanged: changed));
     }
 
     private static (ChangeTerrainProc Change, TerrainChangedProc Changed) PathOfFrost(PublishedMapSession session)
@@ -501,7 +501,7 @@ public sealed class FrozenBridge655Tests : IClassFixture<PublishedMapInstallGuar
                 unit.SetMovePoints(unit.Moves);
             }
 
-            Assert.True(session.Map.PlaceHex(army, at.X, at.Y, L: at.MapLevel));
+            Assert.True(session.Map.PlaceHex(army, at.X, at.Y, mapLevel: at.MapLevel));
             return army;
 
             Unit NewUnit()

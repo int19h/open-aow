@@ -14,7 +14,7 @@ public class ExternalPowerSource(CustomNode? owner) : PowerSource(owner)
     public PlayerMagicControl ExternalPowerControl { get; set; } = null!;
 
     // Spells.PAS:1835
-    public override string Name() => AbilityRules.TranslateResourceString(GetEngine(), S: s_externalPowerText);
+    public override string Name() => AbilityRules.TranslateResourceString(GetEngine(), text: s_externalPowerText);
 
     // Spells.PAS:1839
     public override int Power() => ExternalPowerControl.ExternalPower;

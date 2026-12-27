@@ -107,22 +107,22 @@ public class Spell(SpellId spellId, CustomNode? owner) : EngineObject(owner), IS
     }
 
     // Spells.PAS:224
-    public virtual void PlayDefaultCastEffects(PlayerId? player, int X, int Y, int layer)
+    public virtual void PlayDefaultCastEffects(PlayerId? player, int x, int y, int mapLevel)
     {
         StrategicMap strategicMap = GetEngine().StrategicMap;
-        if (strategicMap.Visible(X, Y, L: layer, radius: 0))
+        if (strategicMap.Visible(x, y, mapLevel: mapLevel, radius: 0))
         {
-            _ = strategicMap.ValidateObservation(player, X, Y, layer, radius: 0);
+            _ = strategicMap.ValidateObservation(player, x, y, mapLevel, radius: 0);
             GamePack gamePack = GetEngine().GamePack;
             if (gamePack.SpellControl[SpellId].CastImages.GetImageSequence(0) is not null)
             {
                 ImageSequenceAnimation animation = new(null) { Holder = CreationHolder() };
                 animation.SetImageSequence(gamePack.SpellControl[SpellId].CastImages.GetImageSequence(0));
-                _ = GetEngine().StrategicMap.PlaceHex(animation, X, Y, L: layer);
+                _ = GetEngine().StrategicMap.PlaceHex(animation, x, y, mapLevel: mapLevel);
             }
 
             StrategicMap engineStrategicMap = GetEngine().StrategicMap;
-            if (engineStrategicMap.SeatedPlayer == player || engineStrategicMap.Watching(X, Y, L: layer, radius: 0))
+            if (engineStrategicMap.SeatedPlayer == player || engineStrategicMap.Watching(x, y, mapLevel: mapLevel, radius: 0))
             {
                 _ = GetEngine().GamePack.SpellControl[SpellId].CastSounds.Play(0);
             }
@@ -130,7 +130,7 @@ public class Spell(SpellId spellId, CustomNode? owner) : EngineObject(owner), IS
     }
 
     // Spells.PAS:312
-    public virtual bool ExecuteTokenEvent(SpellTokenEvent eventValue, Troop source, int executeCount) => false;
+    public virtual bool ExecuteTokenEvent(SpellTokenEvent tokenEvent, Troop source, int executeCount) => false;
 
     // Spells.PAS:413
     public virtual void AIPrefetchCastSpellActions(Troop source, AICastSpellActionList actions)
@@ -146,7 +146,7 @@ public class Spell(SpellId spellId, CustomNode? owner) : EngineObject(owner), IS
     // Spells.PAS:43
     public virtual Verdict CanActivate(Troop source)
         => SpellType == SpellType.Global && GetEngine().StrategicMap.GlobalMagicControl.ActiveEnchantments.Contains(GlobalEnchantmentTypes.SpellWard)
-            ? new Verdict.Refused(AbilityRules.TranslateResourceString(GetEngine(), S: GameText.CannotCastGlobalEnchantmentWhenSpellWardIsActiveText))
+            ? new Verdict.Refused(AbilityRules.TranslateResourceString(GetEngine(), text: GameText.CannotCastGlobalEnchantmentWhenSpellWardIsActiveText))
             : Verdict.Allow;
 
     // Spells.PAS:54
@@ -155,13 +155,13 @@ public class Spell(SpellId spellId, CustomNode? owner) : EngineObject(owner), IS
         StrategicMap strategicMap = GetEngine().StrategicMap;
         if (strategicMap.SeatedPlayer == source.Player)
         {
-            MapCoordinate coordinate77 = source.GetLocation();
-            int x = coordinate77.X;
-            int y = coordinate77.Y;
-            int l = coordinate77.MapLevel;
-            if (coordinate77.IsPlaced)
+            MapCoordinate location = source.GetLocation();
+            int x = location.X;
+            int y = location.Y;
+            int mapLevel = location.MapLevel;
+            if (location.IsPlaced)
             {
-                strategicMap.MakeVisible(x, y, l, radius: 3);
+                strategicMap.MakeVisible(x, y, mapLevel, radius: 3);
             }
         }
 

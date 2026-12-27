@@ -250,7 +250,7 @@ public class PlayerCropStructure : PlayerStructure
             StrategicMap strategicMap = GetEngine().StrategicMap;
             int raceIndex = strategicMap.Players.GetPlayers(Player).PlayerRace;
             int playerRelationValue = strategicMap.Races.GetRace(raceIndex).GetPlayerRelationValue(player);
-            strategicMap.Races.GetRace(raceIndex).SetPlayerRelationValue(player, value: playerRelationValue - -5);
+            strategicMap.Races.GetRace(raceIndex).SetPlayerRelationValue(player, relationValue: playerRelationValue - -5);
         }
     }
 
@@ -364,7 +364,7 @@ public class PlayerCropStructure : PlayerStructure
                     {
                         i = GetEngine().StrategicMap.Random(locations.Count);
                         (x, y) = HexGeometry.CenterHexNumberToHex(StoredHexX, StoredHexY, hexNumber: locations[i]);
-                        crop = resource.PlaceCrop(x.TruncateToSByte(), y.TruncateToSByte(), L: mapLevel.HexLevel.TruncateToSByte(), cropOwner: this);
+                        crop = resource.PlaceCrop(x.TruncateToSByte(), y.TruncateToSByte(), mapLevel: mapLevel.HexLevel.TruncateToSByte(), cropOwner: this);
                         if (crop is not null)
                         {
                             _ = crops.Add(crop);

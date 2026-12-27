@@ -34,7 +34,7 @@ public sealed class SeatedFogLoadTests
             continuousCorner = continuous.Field(0, 0).FogCount;
             Assert.True(continuousCenter > 0);
             Assert.Equal(0, continuousCorner);
-            Assert.False(continuous.Map.FoggedForPlayer(8, 8, L: 0, player: PlayerId.Player2));
+            Assert.False(continuous.Map.FoggedForPlayer(8, 8, mapLevel: 0, player: PlayerId.Player2));
             image = EngineFixture.Engine.WriteObjectImage(continuous.Map, progress: null, classTable: "game");
         }
 
@@ -56,8 +56,8 @@ public sealed class SeatedFogLoadTests
 
         Assert.Equal(continuousCenter, loaded.Field(8, 8).FogCount);
         Assert.Equal(continuousCorner, loaded.Field(0, 0).FogCount);
-        Assert.False(loaded.Map.FoggedForPlayer(8, 8, L: 0, player: PlayerId.Player2));
-        Assert.True(loaded.Map.FoggedForPlayer(0, 0, L: 0, player: PlayerId.Player2));
+        Assert.False(loaded.Map.FoggedForPlayer(8, 8, mapLevel: 0, player: PlayerId.Player2));
+        Assert.True(loaded.Map.FoggedForPlayer(0, 0, mapLevel: 0, player: PlayerId.Player2));
     }
 
     [Fact]
@@ -115,7 +115,7 @@ public sealed class SeatedFogLoadTests
             ?? throw new InvalidOperationException("The loaded sprite has no army.");
         loadedArmy.Status |= ArmyStatuses.Activated;
         loaded.SeatTheLocalHuman();
-        loaded.Field(8, 8).SetExplored(PlayerId.Player2, value: false);
+        loaded.Field(8, 8).SetExplored(PlayerId.Player2, isExplored: false);
 
         loaded.Map.RebuildSeatedFog();
 

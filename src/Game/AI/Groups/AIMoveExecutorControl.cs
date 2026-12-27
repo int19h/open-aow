@@ -97,7 +97,7 @@ public partial class AIMoveExecutorControl : EngineObject
                 x = location.X;
                 y = location.Y;
                 mapLevel = location.MapLevel;
-                GetEngine().StrategicMap.MoveControl.CalculatePath(settings, settings.Path, x, y, L: mapLevel);
+                GetEngine().StrategicMap.MoveControl.CalculatePath(settings, settings.Path, x, y, mapLevel: mapLevel);
             }
         }
         else

@@ -14,7 +14,7 @@ public class RecallSpirit : CombatSpell
     // CombatSpells.pas:1975
     public RecallSpirit(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, spellId: SpellId.RecallSpirits)
     {
-        SpellName = AbilityRules.TranslateResourceString(GetEngine(), S: s_recallSpiritText);
+        SpellName = AbilityRules.TranslateResourceString(GetEngine(), text: s_recallSpiritText);
         CombatInfo = CombatInfo with
         {
             Attack = 0,

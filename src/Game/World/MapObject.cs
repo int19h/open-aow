@@ -44,7 +44,7 @@ public partial class MapObject(CustomNode? owner) : HexSprite(owner), IClearable
     }
 
     // MAPOBJ.PAS:145
-    public override void SetTerrain(int index, int terrainNumber) => _resource.TerrainList.SetTerrain(index, value: terrainNumber);
+    public override void SetTerrain(int index, int terrainNumber) => _resource.TerrainList.SetTerrain(index, terrainNumber: terrainNumber);
 
     // MAPOBJ.PAS:150
     public override int TerrainCount => _resource.TerrainList.Count;
@@ -177,7 +177,7 @@ public partial class MapObject(CustomNode? owner) : HexSprite(owner), IClearable
         if (!EditMode)
         {
             MapField? mapField = Owner;
-            mapField.Owner.Map.TerrainChangedRadius(mapField.HexX, mapField.HexY, L: mapField.HexLevel, radius: 0);
+            mapField.Owner.Map.TerrainChangedRadius(mapField.HexX, mapField.HexY, mapLevel: mapField.HexLevel, radius: 0);
         }
 
         return true;
@@ -207,7 +207,7 @@ public partial class MapObject(CustomNode? owner) : HexSprite(owner), IClearable
 
                 if (!EditMode)
                 {
-                    mapField.Owner.Map.TerrainChangedRadius(mapField.HexX, mapField.HexY, L: mapField.HexLevel, radius: 0);
+                    mapField.Owner.Map.TerrainChangedRadius(mapField.HexX, mapField.HexY, mapLevel: mapField.HexLevel, radius: 0);
                 }
             }
 

@@ -668,12 +668,12 @@ public sealed partial class PersistEquivalenceTests
         WithDestroyingMap(_ =>
         {
             using PlayerDiplomaticRelations fresh = new(null) { Holder = EngineFixture.Engine };
-            fresh.SetDiplomaticRelation(PlayerId.Player3, value: DiplomaticRelation.War);
+            fresh.SetDiplomaticRelation(PlayerId.Player3, relation: DiplomaticRelation.War);
             Assert.Equal(DiplomaticRelation.Peace, actual: fresh.GetDiplomaticRelation(PlayerId.Player1));
             Assert.Equal(DiplomaticRelation.Unknown, actual: fresh.GetDiplomaticRelation(PlayerId.Player5));
             using PlayerDiplomaticRelations loaded = new(null) { Holder = EngineFixture.Engine };
             Load(loaded, image: Image(fresh));
-            loaded.SetDiplomaticRelation(PlayerId.Player5, value: DiplomaticRelation.Alliance);
+            loaded.SetDiplomaticRelation(PlayerId.Player5, relation: DiplomaticRelation.Alliance);
             Assert.Equal(DiplomaticRelation.Peace, actual: loaded.GetDiplomaticRelation(PlayerId.Player1));
             Assert.Equal(DiplomaticRelation.Unknown, actual: loaded.GetDiplomaticRelation(PlayerId.Player4));
             Assert.Equal(DiplomaticRelation.Alliance, actual: loaded.GetDiplomaticRelation(PlayerId.Player5));
@@ -694,8 +694,8 @@ public sealed partial class PersistEquivalenceTests
         WithDestroyingMap(_ =>
         {
             PlayerDiplomaticRelations relations = new(null) { Holder = EngineFixture.Engine };
-            relations.SetDiplomaticRelation(PlayerId.Player3, value: DiplomaticRelation.War);
-            relations.SetDiplomaticRelation(PlayerId.Player1, value: DiplomaticRelation.Alliance);
+            relations.SetDiplomaticRelation(PlayerId.Player3, relation: DiplomaticRelation.War);
+            relations.SetDiplomaticRelation(PlayerId.Player1, relation: DiplomaticRelation.Alliance);
             Check("PlayerDiplomaticRelations", relations, converterRead: false);
         });
     }

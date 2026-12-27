@@ -141,13 +141,13 @@ public sealed partial class EventWindowBattle670Tests(ITestOutputHelper output)
             Run(form, count: 5);
 
             // The start of the next turn in hot seat replays the logbook.
-            Assert.Equal(requestsCombatType && isOn, actual: filed.Execute(immediate: false, trigger: ExecuteTrigger.NewTurn, done: null));
+            Assert.Equal(requestsCombatType && isOn, actual: filed.Execute(isImmediate: false, trigger: ExecuteTrigger.NewTurn, done: null));
             Run(form, count: 5);
             ui.ArmyInfoDialog.Window.Visible = false;
             Run(form, count: 5);
 
             // A click in the logbook opens the window in every case.
-            Assert.True(filed.Execute(immediate: false, trigger: ExecuteTrigger.User, done: null));
+            Assert.True(filed.Execute(isImmediate: false, trigger: ExecuteTrigger.User, done: null));
             Run(form, count: 5);
             Assert.True(ui.ArmyInfoDialog.Window.Visible);
             ui.ArmyInfoDialog.Window.Visible = false;
@@ -487,7 +487,7 @@ public sealed partial class EventWindowBattle670Tests(ITestOutputHelper output)
         Assert.False(map.HasPendingEventLogs);
         Assert.Equal(0, map.AILockCount);
         map.SetSeatedPlayer(human);
-        Assert.True(damage.Execute(immediate: false, trigger: ExecuteTrigger.NewTurn, done: null));
+        Assert.True(damage.Execute(isImmediate: false, trigger: ExecuteTrigger.NewTurn, done: null));
         Run(form, count: 5);
         Assert.True(ui.ArmyEventDialog.ArmyEventWindow.Visible);
     }
@@ -602,7 +602,7 @@ public sealed partial class EventWindowBattle670Tests(ITestOutputHelper output)
     }
 
     private static void Queue(StrategicMap map, EventLog log, string text, List<string> reported)
-        => map.TriggerExecuteEventLog(log, immediate: false, done: _ => reported.Add(text));
+        => map.TriggerExecuteEventLog(log, isImmediate: false, done: _ => reported.Add(text));
 
     private static void QueueMessage(StrategicMap map, string text, List<string> reported)
     {
@@ -724,8 +724,8 @@ public sealed partial class EventWindowBattle670Tests(ITestOutputHelper output)
                 (int nextX, int nextY) = HexGeometry.CenterHexNumberToHex(x, y, hexNumber: 1);
                 if (IsFree(x, y) && IsFree(nextX, nextY) && defender.Army.CanPlace(x, y, mapLevel: 0) && attacker.Army.CanPlace(nextX, nextY, mapLevel: 0))
                 {
-                    Assert.True(map.PlaceHex(defender, x, y, L: 0));
-                    Assert.True(map.PlaceHex(attacker, nextX, nextY, L: 0));
+                    Assert.True(map.PlaceHex(defender, x, y, mapLevel: 0));
+                    Assert.True(map.PlaceHex(attacker, nextX, nextY, mapLevel: 0));
                     return (defender, attacker);
                 }
             }
@@ -736,7 +736,7 @@ public sealed partial class EventWindowBattle670Tests(ITestOutputHelper output)
         bool IsFree(int x, int y)
         {
             MapField field = level.GetField(x, y);
-            return !map.FoggedForPlayer(x, y, L: 0, player: human) && field.TryGetTerrain() is TerrainType.Grass && field.GetArmyHexSprite() is null && field.FindNoneTransparentHexSprite<Structure>() is null;
+            return !map.FoggedForPlayer(x, y, mapLevel: 0, player: human) && field.TryGetTerrain() is TerrainType.Grass && field.GetArmyHexSprite() is null && field.FindNoneTransparentHexSprite<Structure>() is null;
         }
 
         ArmyHexSprite Raise(PlayerId player)

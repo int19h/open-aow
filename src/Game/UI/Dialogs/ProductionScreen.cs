@@ -720,17 +720,17 @@ public sealed partial class ProductionScreen(UIContext ui) : UIModule(ui)
                     case >= 0 and <= 3:
                         if (Place.ProductionControl.UnitProductions.GetItem(_productionIndex).Researched)
                         {
-                            if (UI.Engine.StrategicMap.WarnUnlessAllowed(Place.CanProduce(_productionIndex, queue: false)))
+                            if (UI.Engine.StrategicMap.WarnUnlessAllowed(Place.CanProduce(_productionIndex, isQueued: false)))
                             {
-                                _ = Place.Produce(_productionIndex, queue: false);
+                                _ = Place.Produce(_productionIndex, isQueued: false);
                                 SetMode(0);
                             }
                         }
                         else
                         {
-                            if (UI.Engine.StrategicMap.WarnUnlessAllowed(Place.CanResearch(_productionIndex, queue: false)))
+                            if (UI.Engine.StrategicMap.WarnUnlessAllowed(Place.CanResearch(_productionIndex, isQueued: false)))
                             {
-                                _ = Place.Research(_productionIndex, queue: false);
+                                _ = Place.Research(_productionIndex, isQueued: false);
                                 SetMode(0);
                             }
                         }
@@ -780,16 +780,16 @@ public sealed partial class ProductionScreen(UIContext ui) : UIModule(ui)
                     case >= 0 and <= 3:
                         if (Place.ProductionControl.UnitProductions.GetItem(_productionIndex).Researched)
                         {
-                            if (UI.Engine.StrategicMap.WarnUnlessAllowed(Place.CanProduce(_productionIndex, queue: true)))
+                            if (UI.Engine.StrategicMap.WarnUnlessAllowed(Place.CanProduce(_productionIndex, isQueued: true)))
                             {
-                                _ = Place.Produce(_productionIndex, queue: true);
+                                _ = Place.Produce(_productionIndex, isQueued: true);
                             }
                         }
                         else
                         {
-                            if (UI.Engine.StrategicMap.WarnUnlessAllowed(Place.CanResearch(_productionIndex, queue: true)))
+                            if (UI.Engine.StrategicMap.WarnUnlessAllowed(Place.CanResearch(_productionIndex, isQueued: true)))
                             {
-                                _ = Place.Research(_productionIndex, queue: true);
+                                _ = Place.Research(_productionIndex, isQueued: true);
                             }
                         }
 

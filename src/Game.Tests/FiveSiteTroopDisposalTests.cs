@@ -424,8 +424,8 @@ public sealed class FiveSiteTroopDisposalTests
         // lethal combat damage, sets Destroyed, and awards experience to sourceUnit, while CombatUnit's
         // battle pin keeps the retired troop undisposed until Battle.Finalize drops it via SetUnit(null).
         using DisposalWorld world = new();
-        world.Map.Players[PlayerId.Player1].DiplomaticRelations.SetDiplomaticRelation(PlayerId.Player2, value: DiplomaticRelation.War);
-        world.Map.Players[PlayerId.Player2].DiplomaticRelations.SetDiplomaticRelation(PlayerId.Player1, value: DiplomaticRelation.War);
+        world.Map.Players[PlayerId.Player1].DiplomaticRelations.SetDiplomaticRelation(PlayerId.Player2, relation: DiplomaticRelation.War);
+        world.Map.Players[PlayerId.Player2].DiplomaticRelations.SetDiplomaticRelation(PlayerId.Player1, relation: DiplomaticRelation.War);
         (_, Unit attacker) = world.PlaceUnitArmy(x: 1, y: 1, player: PlayerId.Player1);
         (_, Unit summonedDefender) = world.PlaceUnitArmy(x: 2, y: 1, player: PlayerId.Player2);
         Assert.True(summonedDefender.ExpandAbility(AbilityId.Summoned));
@@ -442,12 +442,12 @@ public sealed class FiveSiteTroopDisposalTests
             attackerRelation: 0,
             attackerX: 1,
             attackerY: 1,
-            attackerL: 0,
-            defenderPlayer: (byte)PlayerIdExtensions.ToOriginal(PlayerId.Player2),
+            attackerMapLevel: 0,
+            defenderPlayerNumber: (byte)PlayerIdExtensions.ToOriginal(PlayerId.Player2),
             defenderRelation: 0,
             x: 2,
             y: 1,
-            L: 0,
+            mapLevel: 0,
             logActions: false));
         battle.AddAdjacentArmies();
         battle.Initialize();
@@ -1023,7 +1023,7 @@ public sealed class FiveSiteTroopDisposalTests
             Assert.False(unit.IsDisposed);
 
             _ = Assert.Throws<InvalidOperationException>(() => unit.SetOwner(targetArmy));
-            _ = Assert.Throws<InvalidOperationException>(() => unit.Place(3, 3, L: 0, player: PlayerId.Player1, mode: UnitPlaceModes.None));
+            _ = Assert.Throws<InvalidOperationException>(() => unit.Place(3, 3, mapLevel: 0, player: PlayerId.Player1, mode: UnitPlaceModes.None));
             _ = Assert.Throws<InvalidOperationException>(unit.Activate);
             _ = Assert.Throws<InvalidOperationException>(unit.Resurrect);
             _ = Assert.Throws<InvalidOperationException>(unit.Animate);
@@ -1092,8 +1092,8 @@ public sealed class FiveSiteTroopDisposalTests
     private static void RunNonLethalMidBattleRetirementTest(bool useTacticalBattle)
     {
         using DisposalWorld world = new();
-        world.Map.Players[PlayerId.Player1].DiplomaticRelations.SetDiplomaticRelation(PlayerId.Player2, value: DiplomaticRelation.War);
-        world.Map.Players[PlayerId.Player2].DiplomaticRelations.SetDiplomaticRelation(PlayerId.Player1, value: DiplomaticRelation.War);
+        world.Map.Players[PlayerId.Player1].DiplomaticRelations.SetDiplomaticRelation(PlayerId.Player2, relation: DiplomaticRelation.War);
+        world.Map.Players[PlayerId.Player2].DiplomaticRelations.SetDiplomaticRelation(PlayerId.Player1, relation: DiplomaticRelation.War);
 
         (_, Unit attackerSurvivor) = world.PlaceUnitArmy(x: 1, y: 1, player: PlayerId.Player1);
         (Army defenderArmy, Unit defenderSurvivor) = world.PlaceUnitArmy(x: 2, y: 1, player: PlayerId.Player2);
@@ -1108,12 +1108,12 @@ public sealed class FiveSiteTroopDisposalTests
             attackerRelation: 0,
             attackerX: 1,
             attackerY: 1,
-            attackerL: 0,
-            defenderPlayer: (byte)PlayerIdExtensions.ToOriginal(PlayerId.Player2),
+            attackerMapLevel: 0,
+            defenderPlayerNumber: (byte)PlayerIdExtensions.ToOriginal(PlayerId.Player2),
             defenderRelation: 0,
             x: 2,
             y: 1,
-            L: 0,
+            mapLevel: 0,
             logActions: false));
         battle.AddAdjacentArmies();
         battle.Initialize();
@@ -1284,8 +1284,8 @@ public sealed class FiveSiteTroopDisposalTests
         // retired troop alive through battle deactivation and finalize, where it disposes once while
         // all surviving units return to the strategic map.
         using DisposalWorld world = new();
-        world.Map.Players[PlayerId.Player1].DiplomaticRelations.SetDiplomaticRelation(PlayerId.Player2, value: DiplomaticRelation.War);
-        world.Map.Players[PlayerId.Player2].DiplomaticRelations.SetDiplomaticRelation(PlayerId.Player1, value: DiplomaticRelation.War);
+        world.Map.Players[PlayerId.Player1].DiplomaticRelations.SetDiplomaticRelation(PlayerId.Player2, relation: DiplomaticRelation.War);
+        world.Map.Players[PlayerId.Player2].DiplomaticRelations.SetDiplomaticRelation(PlayerId.Player1, relation: DiplomaticRelation.War);
 
         (_, Unit attackerSurvivor) = world.PlaceUnitArmy(x: 1, y: 1, player: PlayerId.Player1);
         (Army defenderArmy, Unit defenderSurvivor) = world.PlaceUnitArmy(x: 2, y: 1, player: PlayerId.Player2);
@@ -1303,12 +1303,12 @@ public sealed class FiveSiteTroopDisposalTests
             attackerRelation: 0,
             attackerX: 1,
             attackerY: 1,
-            attackerL: 0,
-            defenderPlayer: (byte)PlayerIdExtensions.ToOriginal(PlayerId.Player2),
+            attackerMapLevel: 0,
+            defenderPlayerNumber: (byte)PlayerIdExtensions.ToOriginal(PlayerId.Player2),
             defenderRelation: 0,
             x: 2,
             y: 1,
-            L: 0,
+            mapLevel: 0,
             logActions: false));
         battle.AddAdjacentArmies();
         battle.Initialize();
@@ -1368,8 +1368,8 @@ public sealed class FiveSiteTroopDisposalTests
     {
         // Design section 7 item 1: CombatUnit.NewTurn skips TriggerNewCombatTurn for a retired troop.
         using DisposalWorld world = new();
-        world.Map.Players[PlayerId.Player1].DiplomaticRelations.SetDiplomaticRelation(PlayerId.Player2, value: DiplomaticRelation.War);
-        world.Map.Players[PlayerId.Player2].DiplomaticRelations.SetDiplomaticRelation(PlayerId.Player1, value: DiplomaticRelation.War);
+        world.Map.Players[PlayerId.Player1].DiplomaticRelations.SetDiplomaticRelation(PlayerId.Player2, relation: DiplomaticRelation.War);
+        world.Map.Players[PlayerId.Player2].DiplomaticRelations.SetDiplomaticRelation(PlayerId.Player1, relation: DiplomaticRelation.War);
         (_, Unit attacker) = world.PlaceUnitArmy(x: 1, y: 1, player: PlayerId.Player1);
         (_, Unit summonedDefender) = world.PlaceUnitArmy(x: 2, y: 1, player: PlayerId.Player2);
         Assert.True(summonedDefender.ExpandAbility(AbilityId.Summoned));
@@ -1384,12 +1384,12 @@ public sealed class FiveSiteTroopDisposalTests
             attackerRelation: 0,
             attackerX: 1,
             attackerY: 1,
-            attackerL: 0,
-            defenderPlayer: (byte)PlayerIdExtensions.ToOriginal(PlayerId.Player2),
+            attackerMapLevel: 0,
+            defenderPlayerNumber: (byte)PlayerIdExtensions.ToOriginal(PlayerId.Player2),
             defenderRelation: 0,
             x: 2,
             y: 1,
-            L: 0,
+            mapLevel: 0,
             logActions: false));
         battle.AddAdjacentArmies();
         battle.Initialize();
@@ -1421,8 +1421,8 @@ public sealed class FiveSiteTroopDisposalTests
         // Design section 7 item 1: a queued CommandCombatAction whose source retired after queuing
         // leaves the retired source's experience unchanged and does not command the target.
         using DisposalWorld world = new();
-        world.Map.Players[PlayerId.Player1].DiplomaticRelations.SetDiplomaticRelation(PlayerId.Player2, value: DiplomaticRelation.War);
-        world.Map.Players[PlayerId.Player2].DiplomaticRelations.SetDiplomaticRelation(PlayerId.Player1, value: DiplomaticRelation.War);
+        world.Map.Players[PlayerId.Player1].DiplomaticRelations.SetDiplomaticRelation(PlayerId.Player2, relation: DiplomaticRelation.War);
+        world.Map.Players[PlayerId.Player2].DiplomaticRelations.SetDiplomaticRelation(PlayerId.Player1, relation: DiplomaticRelation.War);
         (_, Unit summonedSource) = world.PlaceUnitArmy(x: 1, y: 1, player: PlayerId.Player1);
         (_, Unit defender) = world.PlaceUnitArmy(x: 2, y: 1, player: PlayerId.Player2);
         Assert.True(summonedSource.ExpandAbility(AbilityId.Summoned));
@@ -1434,12 +1434,12 @@ public sealed class FiveSiteTroopDisposalTests
             attackerRelation: 0,
             attackerX: 1,
             attackerY: 1,
-            attackerL: 0,
-            defenderPlayer: (byte)PlayerIdExtensions.ToOriginal(PlayerId.Player2),
+            attackerMapLevel: 0,
+            defenderPlayerNumber: (byte)PlayerIdExtensions.ToOriginal(PlayerId.Player2),
             defenderRelation: 0,
             x: 2,
             y: 1,
-            L: 0,
+            mapLevel: 0,
             logActions: false));
         battle.AddAdjacentArmies();
         battle.Initialize();
@@ -1477,8 +1477,8 @@ public sealed class FiveSiteTroopDisposalTests
         // Design section 7 item 1: a queued MindDecayCombatAction skips experience on a retired
         // source and skips expanding Decay onto a retired target.
         using DisposalWorld world = new();
-        world.Map.Players[PlayerId.Player1].DiplomaticRelations.SetDiplomaticRelation(PlayerId.Player2, value: DiplomaticRelation.War);
-        world.Map.Players[PlayerId.Player2].DiplomaticRelations.SetDiplomaticRelation(PlayerId.Player1, value: DiplomaticRelation.War);
+        world.Map.Players[PlayerId.Player1].DiplomaticRelations.SetDiplomaticRelation(PlayerId.Player2, relation: DiplomaticRelation.War);
+        world.Map.Players[PlayerId.Player2].DiplomaticRelations.SetDiplomaticRelation(PlayerId.Player1, relation: DiplomaticRelation.War);
         (_, Unit summonedSource) = world.PlaceUnitArmy(x: 1, y: 1, player: PlayerId.Player1);
         (_, Unit summonedTarget) = world.PlaceUnitArmy(x: 2, y: 1, player: PlayerId.Player2);
         Assert.True(summonedSource.ExpandAbility(AbilityId.Summoned));
@@ -1490,12 +1490,12 @@ public sealed class FiveSiteTroopDisposalTests
             attackerRelation: 0,
             attackerX: 1,
             attackerY: 1,
-            attackerL: 0,
-            defenderPlayer: (byte)PlayerIdExtensions.ToOriginal(PlayerId.Player2),
+            attackerMapLevel: 0,
+            defenderPlayerNumber: (byte)PlayerIdExtensions.ToOriginal(PlayerId.Player2),
             defenderRelation: 0,
             x: 2,
             y: 1,
-            L: 0,
+            mapLevel: 0,
             logActions: false));
         battle.AddAdjacentArmies();
         battle.Initialize();
@@ -1536,8 +1536,8 @@ public sealed class FiveSiteTroopDisposalTests
         // is skipped by CombatAction.Execute, leaving both units untouched until Battle.Finalize
         // disposes the retired source once.
         using DisposalWorld world = new();
-        world.Map.Players[PlayerId.Player1].DiplomaticRelations.SetDiplomaticRelation(PlayerId.Player2, value: DiplomaticRelation.War);
-        world.Map.Players[PlayerId.Player2].DiplomaticRelations.SetDiplomaticRelation(PlayerId.Player1, value: DiplomaticRelation.War);
+        world.Map.Players[PlayerId.Player1].DiplomaticRelations.SetDiplomaticRelation(PlayerId.Player2, relation: DiplomaticRelation.War);
+        world.Map.Players[PlayerId.Player2].DiplomaticRelations.SetDiplomaticRelation(PlayerId.Player1, relation: DiplomaticRelation.War);
         (_, Unit oldUnit) = world.PlaceUnitArmy(x: 1, y: 1, player: PlayerId.Player1);
         (_, Unit newUnit) = world.PlaceUnitArmy(x: 2, y: 1, player: PlayerId.Player2);
         Assert.True(oldUnit.ExpandAbility(AbilityId.Summoned));
@@ -1550,12 +1550,12 @@ public sealed class FiveSiteTroopDisposalTests
             attackerRelation: 0,
             attackerX: 1,
             attackerY: 1,
-            attackerL: 0,
-            defenderPlayer: (byte)PlayerIdExtensions.ToOriginal(PlayerId.Player2),
+            attackerMapLevel: 0,
+            defenderPlayerNumber: (byte)PlayerIdExtensions.ToOriginal(PlayerId.Player2),
             defenderRelation: 0,
             x: 2,
             y: 1,
-            L: 0,
+            mapLevel: 0,
             logActions: false));
         battle.AddAdjacentArmies();
         battle.Initialize();
@@ -1618,8 +1618,8 @@ public sealed class FiveSiteTroopDisposalTests
         // skips execution so live oldUnit does not take over a retired troop, and Battle.Finalize
         // disposes newUnit once.
         using DisposalWorld world = new();
-        world.Map.Players[PlayerId.Player1].DiplomaticRelations.SetDiplomaticRelation(PlayerId.Player2, value: DiplomaticRelation.War);
-        world.Map.Players[PlayerId.Player2].DiplomaticRelations.SetDiplomaticRelation(PlayerId.Player1, value: DiplomaticRelation.War);
+        world.Map.Players[PlayerId.Player1].DiplomaticRelations.SetDiplomaticRelation(PlayerId.Player2, relation: DiplomaticRelation.War);
+        world.Map.Players[PlayerId.Player2].DiplomaticRelations.SetDiplomaticRelation(PlayerId.Player1, relation: DiplomaticRelation.War);
         (_, Unit oldUnit) = world.PlaceUnitArmy(x: 1, y: 1, player: PlayerId.Player1);
         (_, Unit newUnit) = world.PlaceUnitArmy(x: 2, y: 1, player: PlayerId.Player2);
         Assert.True(oldUnit.ExpandAbility(AbilityId.Possess));
@@ -1631,12 +1631,12 @@ public sealed class FiveSiteTroopDisposalTests
             attackerRelation: 0,
             attackerX: 1,
             attackerY: 1,
-            attackerL: 0,
-            defenderPlayer: (byte)PlayerIdExtensions.ToOriginal(PlayerId.Player2),
+            attackerMapLevel: 0,
+            defenderPlayerNumber: (byte)PlayerIdExtensions.ToOriginal(PlayerId.Player2),
             defenderRelation: 0,
             x: 2,
             y: 1,
-            L: 0,
+            mapLevel: 0,
             logActions: false));
         battle.AddAdjacentArmies();
         battle.Initialize();
@@ -1696,8 +1696,8 @@ public sealed class FiveSiteTroopDisposalTests
         // TurnUndead, TurnUndeadSpell, TacticalBattleHighPrayer, TacticalBattleTerror) skip execution
         // through the CombatAction gate when their target retired after queuing.
         using DisposalWorld world = new();
-        world.Map.Players[PlayerId.Player1].DiplomaticRelations.SetDiplomaticRelation(PlayerId.Player2, value: DiplomaticRelation.War);
-        world.Map.Players[PlayerId.Player2].DiplomaticRelations.SetDiplomaticRelation(PlayerId.Player1, value: DiplomaticRelation.War);
+        world.Map.Players[PlayerId.Player1].DiplomaticRelations.SetDiplomaticRelation(PlayerId.Player2, relation: DiplomaticRelation.War);
+        world.Map.Players[PlayerId.Player2].DiplomaticRelations.SetDiplomaticRelation(PlayerId.Player1, relation: DiplomaticRelation.War);
         (_, Unit attacker) = world.PlaceUnitArmy(x: 1, y: 1, player: PlayerId.Player1);
         (_, Unit summonedTarget) = world.PlaceUnitArmy(x: 2, y: 1, player: PlayerId.Player2);
         Assert.True(summonedTarget.ExpandAbility(AbilityId.Summoned));
@@ -1709,12 +1709,12 @@ public sealed class FiveSiteTroopDisposalTests
             attackerRelation: 0,
             attackerX: 1,
             attackerY: 1,
-            attackerL: 0,
-            defenderPlayer: (byte)PlayerIdExtensions.ToOriginal(PlayerId.Player2),
+            attackerMapLevel: 0,
+            defenderPlayerNumber: (byte)PlayerIdExtensions.ToOriginal(PlayerId.Player2),
             defenderRelation: 0,
             x: 2,
             y: 1,
-            L: 0,
+            mapLevel: 0,
             logActions: false));
         battle.AddAdjacentArmies();
         battle.Initialize();
@@ -1797,8 +1797,8 @@ public sealed class FiveSiteTroopDisposalTests
         // Finding 1 shape 2: multi-target actions generated before a target retires filter retired
         // entries out of TargetIds at Execute time while still applying to live targets.
         using DisposalWorld world = new();
-        world.Map.Players[PlayerId.Player1].DiplomaticRelations.SetDiplomaticRelation(PlayerId.Player2, value: DiplomaticRelation.War);
-        world.Map.Players[PlayerId.Player2].DiplomaticRelations.SetDiplomaticRelation(PlayerId.Player1, value: DiplomaticRelation.War);
+        world.Map.Players[PlayerId.Player1].DiplomaticRelations.SetDiplomaticRelation(PlayerId.Player2, relation: DiplomaticRelation.War);
+        world.Map.Players[PlayerId.Player2].DiplomaticRelations.SetDiplomaticRelation(PlayerId.Player1, relation: DiplomaticRelation.War);
         (Army attackerArmy, Unit liveAlly) = world.PlaceUnitArmy(x: 1, y: 1, player: PlayerId.Player1);
         Unit summonedAlly = world.AddUnitToArmy(attackerArmy, player: PlayerId.Player1);
         (Army defenderArmy, Unit liveEnemy) = world.PlaceUnitArmy(x: 2, y: 1, player: PlayerId.Player2);
@@ -1815,12 +1815,12 @@ public sealed class FiveSiteTroopDisposalTests
             attackerRelation: 0,
             attackerX: 1,
             attackerY: 1,
-            attackerL: 0,
-            defenderPlayer: (byte)PlayerIdExtensions.ToOriginal(PlayerId.Player2),
+            attackerMapLevel: 0,
+            defenderPlayerNumber: (byte)PlayerIdExtensions.ToOriginal(PlayerId.Player2),
             defenderRelation: 0,
             x: 2,
             y: 1,
-            L: 0,
+            mapLevel: 0,
             logActions: false));
         battle.AddAdjacentArmies();
         battle.Initialize();
@@ -1883,8 +1883,8 @@ public sealed class FiveSiteTroopDisposalTests
         // retired troop, and queued Damage and Strike actions do not expand fire, lightning, fear, or
         // entangle effects onto a retired target.
         using DisposalWorld world = new();
-        world.Map.Players[PlayerId.Player1].DiplomaticRelations.SetDiplomaticRelation(PlayerId.Player2, value: DiplomaticRelation.War);
-        world.Map.Players[PlayerId.Player2].DiplomaticRelations.SetDiplomaticRelation(PlayerId.Player1, value: DiplomaticRelation.War);
+        world.Map.Players[PlayerId.Player1].DiplomaticRelations.SetDiplomaticRelation(PlayerId.Player2, relation: DiplomaticRelation.War);
+        world.Map.Players[PlayerId.Player2].DiplomaticRelations.SetDiplomaticRelation(PlayerId.Player1, relation: DiplomaticRelation.War);
         (_, Unit attacker) = world.PlaceUnitArmy(x: 1, y: 1, player: PlayerId.Player1);
         (_, Unit summonedTarget) = world.PlaceUnitArmy(x: 2, y: 1, player: PlayerId.Player2);
         Assert.True(summonedTarget.ExpandAbility(AbilityId.Summoned));
@@ -1895,12 +1895,12 @@ public sealed class FiveSiteTroopDisposalTests
             attackerRelation: 0,
             attackerX: 1,
             attackerY: 1,
-            attackerL: 0,
-            defenderPlayer: (byte)PlayerIdExtensions.ToOriginal(PlayerId.Player2),
+            attackerMapLevel: 0,
+            defenderPlayerNumber: (byte)PlayerIdExtensions.ToOriginal(PlayerId.Player2),
             defenderRelation: 0,
             x: 2,
             y: 1,
-            L: 0,
+            mapLevel: 0,
             logActions: false));
         battle.AddAdjacentArmies();
         battle.Initialize();
@@ -1943,8 +1943,8 @@ public sealed class FiveSiteTroopDisposalTests
         // HealingCombatAction, DispelMagicSpellCombatAction, and AnimateDeadCombatAction skip
         // execution so SetEnabled, CastingDone, and source.Troop.Player reads never run.
         using DisposalWorld world = new();
-        world.Map.Players[PlayerId.Player1].DiplomaticRelations.SetDiplomaticRelation(PlayerId.Player2, value: DiplomaticRelation.War);
-        world.Map.Players[PlayerId.Player2].DiplomaticRelations.SetDiplomaticRelation(PlayerId.Player1, value: DiplomaticRelation.War);
+        world.Map.Players[PlayerId.Player1].DiplomaticRelations.SetDiplomaticRelation(PlayerId.Player2, relation: DiplomaticRelation.War);
+        world.Map.Players[PlayerId.Player2].DiplomaticRelations.SetDiplomaticRelation(PlayerId.Player1, relation: DiplomaticRelation.War);
         (Army attackerArmy, Unit summonedCaster) = world.PlaceUnitArmy(x: 1, y: 1, player: PlayerId.Player1);
         Unit woundedAlly = world.AddUnitToArmy(attackerArmy, player: PlayerId.Player1);
         (_, Unit enemy) = world.PlaceUnitArmy(x: 2, y: 1, player: PlayerId.Player2);
@@ -1962,12 +1962,12 @@ public sealed class FiveSiteTroopDisposalTests
             attackerRelation: 0,
             attackerX: 1,
             attackerY: 1,
-            attackerL: 0,
-            defenderPlayer: (byte)PlayerIdExtensions.ToOriginal(PlayerId.Player2),
+            attackerMapLevel: 0,
+            defenderPlayerNumber: (byte)PlayerIdExtensions.ToOriginal(PlayerId.Player2),
             defenderRelation: 0,
             x: 2,
             y: 1,
-            L: 0,
+            mapLevel: 0,
             logActions: false));
         battle.AddAdjacentArmies();
         battle.Initialize();
@@ -2056,8 +2056,8 @@ public sealed class FiveSiteTroopDisposalTests
         // non-destroyed AnimateDead rejection, one-shot Healing and DispelMagicAbility consumption,
         // and SelfDestruct destroying its live source.
         using DisposalWorld world = new();
-        world.Map.Players[PlayerId.Player1].DiplomaticRelations.SetDiplomaticRelation(PlayerId.Player2, value: DiplomaticRelation.War);
-        world.Map.Players[PlayerId.Player2].DiplomaticRelations.SetDiplomaticRelation(PlayerId.Player1, value: DiplomaticRelation.War);
+        world.Map.Players[PlayerId.Player1].DiplomaticRelations.SetDiplomaticRelation(PlayerId.Player2, relation: DiplomaticRelation.War);
+        world.Map.Players[PlayerId.Player2].DiplomaticRelations.SetDiplomaticRelation(PlayerId.Player1, relation: DiplomaticRelation.War);
         using RegisteredSpell registeredEntangle = RegisteredSpell.OnSharedEngine(new Entangle(null, holder: EngineFixture.Engine));
         using RegisteredSpell registeredTerror = RegisteredSpell.OnSharedEngine(new Terror(null, holder: EngineFixture.Engine));
         using RegisteredSpell registeredBless = RegisteredSpell.OnSharedEngine(new Bless(null!, holder: EngineFixture.Engine));
@@ -2087,12 +2087,12 @@ public sealed class FiveSiteTroopDisposalTests
             attackerRelation: 0,
             attackerX: 1,
             attackerY: 1,
-            attackerL: 0,
-            defenderPlayer: (byte)PlayerIdExtensions.ToOriginal(PlayerId.Player2),
+            attackerMapLevel: 0,
+            defenderPlayerNumber: (byte)PlayerIdExtensions.ToOriginal(PlayerId.Player2),
             defenderRelation: 0,
             x: 2,
             y: 1,
-            L: 0,
+            mapLevel: 0,
             logActions: false));
         battle.AddAdjacentArmies();
         battle.Initialize();
@@ -2217,8 +2217,8 @@ public sealed class FiveSiteTroopDisposalTests
         // actions, so CombatViewer.SetPosition replaying on fresh unretired copies matches the live
         // battle result for both skipped targets and source-side effects.
         using DisposalWorld world = new();
-        world.Map.Players[PlayerId.Player1].DiplomaticRelations.SetDiplomaticRelation(PlayerId.Player2, value: DiplomaticRelation.War);
-        world.Map.Players[PlayerId.Player2].DiplomaticRelations.SetDiplomaticRelation(PlayerId.Player1, value: DiplomaticRelation.War);
+        world.Map.Players[PlayerId.Player1].DiplomaticRelations.SetDiplomaticRelation(PlayerId.Player2, relation: DiplomaticRelation.War);
+        world.Map.Players[PlayerId.Player2].DiplomaticRelations.SetDiplomaticRelation(PlayerId.Player1, relation: DiplomaticRelation.War);
         (Army attackerArmy, Unit healerAttacker) = world.PlaceUnitArmy(x: 1, y: 1, player: PlayerId.Player1);
         Unit bomberAttacker = world.AddUnitToArmy(attackerArmy, player: PlayerId.Player1);
         (Army defenderArmy, Unit summonedDefender) = world.PlaceUnitArmy(x: 2, y: 1, player: PlayerId.Player2);
@@ -2234,12 +2234,12 @@ public sealed class FiveSiteTroopDisposalTests
             attackerRelation: 0,
             attackerX: 1,
             attackerY: 1,
-            attackerL: 0,
-            defenderPlayer: (byte)PlayerIdExtensions.ToOriginal(PlayerId.Player2),
+            attackerMapLevel: 0,
+            defenderPlayerNumber: (byte)PlayerIdExtensions.ToOriginal(PlayerId.Player2),
             defenderRelation: 0,
             x: 2,
             y: 1,
-            L: 0,
+            mapLevel: 0,
             logActions: true));
         battle.AddAdjacentArmies();
         battle.Initialize();
@@ -2326,8 +2326,8 @@ public sealed class FiveSiteTroopDisposalTests
         // call, and queued action fired inside CombatObjectDestroyed all treat the retired unit as
         // gone and perform no second action or second experience award.
         using DisposalWorld world = new();
-        world.Map.Players[PlayerId.Player1].DiplomaticRelations.SetDiplomaticRelation(PlayerId.Player2, value: DiplomaticRelation.War);
-        world.Map.Players[PlayerId.Player2].DiplomaticRelations.SetDiplomaticRelation(PlayerId.Player1, value: DiplomaticRelation.War);
+        world.Map.Players[PlayerId.Player1].DiplomaticRelations.SetDiplomaticRelation(PlayerId.Player2, relation: DiplomaticRelation.War);
+        world.Map.Players[PlayerId.Player2].DiplomaticRelations.SetDiplomaticRelation(PlayerId.Player1, relation: DiplomaticRelation.War);
         (_, Unit attacker) = world.PlaceUnitArmy(x: 1, y: 1, player: PlayerId.Player1);
         (_, Unit summonedDefender) = world.PlaceUnitArmy(x: 2, y: 1, player: PlayerId.Player2);
         Assert.True(summonedDefender.ExpandAbility(AbilityId.Summoned));
@@ -2373,12 +2373,12 @@ public sealed class FiveSiteTroopDisposalTests
             attackerRelation: 0,
             attackerX: 1,
             attackerY: 1,
-            attackerL: 0,
-            defenderPlayer: (byte)PlayerIdExtensions.ToOriginal(PlayerId.Player2),
+            attackerMapLevel: 0,
+            defenderPlayerNumber: (byte)PlayerIdExtensions.ToOriginal(PlayerId.Player2),
             defenderRelation: 0,
             x: 2,
             y: 1,
-            L: 0,
+            mapLevel: 0,
             logActions: false));
         battle.AddAdjacentArmies();
         battle.Initialize();
@@ -2421,8 +2421,8 @@ public sealed class FiveSiteTroopDisposalTests
         // FastBattleTerrorCombatAction.Generate exclude retired non-destroyed troops, and
         // HealingCombatAction.Execute skips healing a retired target.
         using DisposalWorld world = new();
-        world.Map.Players[PlayerId.Player1].DiplomaticRelations.SetDiplomaticRelation(PlayerId.Player2, value: DiplomaticRelation.War);
-        world.Map.Players[PlayerId.Player2].DiplomaticRelations.SetDiplomaticRelation(PlayerId.Player1, value: DiplomaticRelation.War);
+        world.Map.Players[PlayerId.Player1].DiplomaticRelations.SetDiplomaticRelation(PlayerId.Player2, relation: DiplomaticRelation.War);
+        world.Map.Players[PlayerId.Player2].DiplomaticRelations.SetDiplomaticRelation(PlayerId.Player1, relation: DiplomaticRelation.War);
         (Army attackerArmy, Unit caster) = world.PlaceUnitArmy(x: 1, y: 1, player: PlayerId.Player1);
         Unit retiredAlly = world.AddUnitToArmy(attackerArmy, player: PlayerId.Player1);
         (_, Unit retiredEnemy) = world.PlaceUnitArmy(x: 2, y: 1, player: PlayerId.Player2);
@@ -2437,12 +2437,12 @@ public sealed class FiveSiteTroopDisposalTests
             attackerRelation: 0,
             attackerX: 1,
             attackerY: 1,
-            attackerL: 0,
-            defenderPlayer: (byte)PlayerIdExtensions.ToOriginal(PlayerId.Player2),
+            attackerMapLevel: 0,
+            defenderPlayerNumber: (byte)PlayerIdExtensions.ToOriginal(PlayerId.Player2),
             defenderRelation: 0,
             x: 2,
             y: 1,
-            L: 0,
+            mapLevel: 0,
             logActions: false));
         battle.AddAdjacentArmies();
         battle.Initialize();
@@ -2642,8 +2642,8 @@ public sealed class FiveSiteTroopDisposalTests
         // CombatLogbook.SetFinalData while a troop retired mid-battle through RemoveAbility waits
         // on CombatUnit's battle pin before Battle.Finalize.
         using DisposalWorld world = new();
-        world.Map.Players[PlayerId.Player1].DiplomaticRelations.SetDiplomaticRelation(PlayerId.Player2, value: DiplomaticRelation.War);
-        world.Map.Players[PlayerId.Player2].DiplomaticRelations.SetDiplomaticRelation(PlayerId.Player1, value: DiplomaticRelation.War);
+        world.Map.Players[PlayerId.Player1].DiplomaticRelations.SetDiplomaticRelation(PlayerId.Player2, relation: DiplomaticRelation.War);
+        world.Map.Players[PlayerId.Player2].DiplomaticRelations.SetDiplomaticRelation(PlayerId.Player1, relation: DiplomaticRelation.War);
         (_, Unit attacker) = world.PlaceUnitArmy(x: 1, y: 1, player: PlayerId.Player1);
         (_, Unit summonedDefender) = world.PlaceUnitArmy(x: 2, y: 1, player: PlayerId.Player2);
         Assert.True(summonedDefender.ExpandAbility(AbilityId.Summoned));
@@ -2654,12 +2654,12 @@ public sealed class FiveSiteTroopDisposalTests
             attackerRelation: 0,
             attackerX: 1,
             attackerY: 1,
-            attackerL: 0,
-            defenderPlayer: (byte)PlayerIdExtensions.ToOriginal(PlayerId.Player2),
+            attackerMapLevel: 0,
+            defenderPlayerNumber: (byte)PlayerIdExtensions.ToOriginal(PlayerId.Player2),
             defenderRelation: 0,
             x: 2,
             y: 1,
-            L: 0,
+            mapLevel: 0,
             logActions: false));
         battle.AddAdjacentArmies();
         battle.Initialize();
@@ -3369,7 +3369,7 @@ public sealed class FiveSiteTroopDisposalTests
 
         registeredHero.Resurrect();
         Assert.False(registeredHero.HeroStatus.Contains(HeroStatuses.Died));
-        Assert.NotNull(registeredHero.Place(1, 1, L: 0, player: PlayerId.Player1, mode: UnitPlaceModes.None));
+        Assert.NotNull(registeredHero.Place(1, 1, mapLevel: 0, player: PlayerId.Player1, mode: UnitPlaceModes.None));
         Assert.False(registeredHero.IsDisposed);
 
         // Owned unregistered non-temporary hero killed via Hero.Killed retires and disposes once.
@@ -3804,8 +3804,8 @@ public sealed class FiveSiteTroopDisposalTests
         // logs for that hero. Hero.Killed does not retire a copy a CombatUnit still holds, so the
         // replay gate stays equal to the live gate.
         using DisposalWorld world = new();
-        world.Map.Players[PlayerId.Player1].DiplomaticRelations.SetDiplomaticRelation(PlayerId.Player2, value: DiplomaticRelation.War);
-        world.Map.Players[PlayerId.Player2].DiplomaticRelations.SetDiplomaticRelation(PlayerId.Player1, value: DiplomaticRelation.War);
+        world.Map.Players[PlayerId.Player1].DiplomaticRelations.SetDiplomaticRelation(PlayerId.Player2, relation: DiplomaticRelation.War);
+        world.Map.Players[PlayerId.Player2].DiplomaticRelations.SetDiplomaticRelation(PlayerId.Player1, relation: DiplomaticRelation.War);
         (_, Unit attacker) = world.PlaceUnitArmy(x: 1, y: 1, player: PlayerId.Player1);
         (_, Hero hero) = world.PlaceHeroArmy(x: 2, y: 1, player: PlayerId.Player2);
         Assert.True(hero.ExpandAbility(AbilityId.Walking));
@@ -3818,12 +3818,12 @@ public sealed class FiveSiteTroopDisposalTests
             attackerRelation: 0,
             attackerX: 1,
             attackerY: 1,
-            attackerL: 0,
-            defenderPlayer: (byte)PlayerIdExtensions.ToOriginal(PlayerId.Player2),
+            attackerMapLevel: 0,
+            defenderPlayerNumber: (byte)PlayerIdExtensions.ToOriginal(PlayerId.Player2),
             defenderRelation: 0,
             x: 2,
             y: 1,
-            L: 0,
+            mapLevel: 0,
             logActions: true));
         battle.AddAdjacentArmies();
         battle.Initialize();
@@ -5159,7 +5159,7 @@ public sealed class FiveSiteTroopDisposalTests
         unit.SetHitPoints(5);
         unit.SetMovePoints(16);
 
-        ArmyHexSprite? sprite = unit.Place(2, 2, L: 0, player: PlayerId.Player1, mode: UnitPlaceModes.ScanArea);
+        ArmyHexSprite? sprite = unit.Place(2, 2, mapLevel: 0, player: PlayerId.Player1, mode: UnitPlaceModes.ScanArea);
 
         Assert.NotNull(sprite);
         Assert.False(unit.IsDisposed);
@@ -5682,12 +5682,12 @@ public sealed class FiveSiteTroopDisposalTests
                 attackerRelation: 0,
                 attackerX: 1,
                 attackerY: 1,
-                attackerL: 0,
-                defenderPlayer: (byte)PlayerIdExtensions.ToOriginal(PlayerId.Player2),
+                attackerMapLevel: 0,
+                defenderPlayerNumber: (byte)PlayerIdExtensions.ToOriginal(PlayerId.Player2),
                 defenderRelation: 0,
                 x: 2,
                 y: 1,
-                L: 0,
+                mapLevel: 0,
                 logActions: true));
             battle.AddAdjacentArmies();
             battle.Initialize();
@@ -5890,7 +5890,7 @@ public sealed class FiveSiteTroopDisposalTests
         Assert.Equal(2, defenders.Units.Count);
 
         using FastBattle battle = new(null!) { Holder = EngineFixture.Engine };
-        site.SetupCombat(battle, army: attackerSprite);
+        site.SetupCombat(battle, armyHexSprite: attackerSprite);
         battle.LockExecuted();
         battle.Initialize();
         battle.Activate();
@@ -5959,7 +5959,7 @@ public sealed class FiveSiteTroopDisposalTests
         Unit refused = AddIndependentDefender(defenders, unitId: 42);
 
         using FastBattle battle = new(null!) { Holder = EngineFixture.Engine };
-        site.SetupCombat(battle, army: attackerSprite);
+        site.SetupCombat(battle, armyHexSprite: attackerSprite);
         battle.LockExecuted();
         battle.Initialize();
         battle.Activate();
@@ -6287,8 +6287,8 @@ public sealed class FiveSiteTroopDisposalTests
 
     private static void DeclareWar(DisposalWorld world)
     {
-        world.Map.Players[PlayerId.Player1].DiplomaticRelations.SetDiplomaticRelation(PlayerId.Player2, value: DiplomaticRelation.War);
-        world.Map.Players[PlayerId.Player2].DiplomaticRelations.SetDiplomaticRelation(PlayerId.Player1, value: DiplomaticRelation.War);
+        world.Map.Players[PlayerId.Player1].DiplomaticRelations.SetDiplomaticRelation(PlayerId.Player2, relation: DiplomaticRelation.War);
+        world.Map.Players[PlayerId.Player2].DiplomaticRelations.SetDiplomaticRelation(PlayerId.Player1, relation: DiplomaticRelation.War);
     }
 
     // A fast battle at (2, 1) with Player1 attacking from (1, 1), and every adjacent army added.
@@ -6300,12 +6300,12 @@ public sealed class FiveSiteTroopDisposalTests
             attackerRelation: 0,
             attackerX: 1,
             attackerY: 1,
-            attackerL: 0,
-            defenderPlayer: (byte)PlayerIdExtensions.ToOriginal(PlayerId.Player2),
+            attackerMapLevel: 0,
+            defenderPlayerNumber: (byte)PlayerIdExtensions.ToOriginal(PlayerId.Player2),
             defenderRelation: 0,
             x: 2,
             y: 1,
-            L: 0,
+            mapLevel: 0,
             logActions: logActions));
         battle.AddAdjacentArmies();
         return battle;
@@ -6483,7 +6483,7 @@ public sealed class FiveSiteTroopDisposalTests
         _ = Assert.Throws<ObjectDisposedException>(disposed.Activate);
         _ = Assert.Throws<ObjectDisposedException>(disposed.Deactivate);
         _ = Assert.Throws<ObjectDisposedException>(() => disposed.GetStrength(DamageType.Physical));
-        _ = Assert.Throws<ObjectDisposedException>(() => disposed.Place(1, 1, L: 0, player: PlayerId.Player1, mode: UnitPlaceModes.None));
+        _ = Assert.Throws<ObjectDisposedException>(() => disposed.Place(1, 1, mapLevel: 0, player: PlayerId.Player1, mode: UnitPlaceModes.None));
         _ = Assert.Throws<ObjectDisposedException>(() =>
         {
             EngineWalk.Walk<ITurnCycle>(

@@ -63,9 +63,9 @@ public partial class Mine : PlayerStructure
     }
 
     // Mine.pas:161
-    public override void SetRazed(bool value)
+    public override void SetRazed(bool isRazed)
     {
-        if (value)
+        if (isRazed)
         {
             SetPlayer(null);
             State |= 1;
@@ -82,7 +82,7 @@ public partial class Mine : PlayerStructure
     public override string GetCurrentActivityText()
     {
         int income = GetIncome();
-        return Format(AbilityRules.TranslateResourceString(GetEngine(), S: GameText.ProducingIncomeFormat), args: [income.ToString(CultureInfo.InvariantCulture)]);
+        return Format(AbilityRules.TranslateResourceString(GetEngine(), text: GameText.ProducingIncomeFormat), args: [income.ToString(CultureInfo.InvariantCulture)]);
     }
 
     // Mine.pas:99
@@ -102,7 +102,7 @@ public partial class Mine : PlayerStructure
                         }
                         else
                         {
-                            if (AbilityRules.ValidAttackRelation(info.Player, info.IndependentRelation, targetPlayer: PlayerId.FromOriginal((sbyte)(byte)PlayerIdExtensions.ToOriginal(Player)), targetRace: 0, engine: GetEngine()))
+                            if (AbilityRules.ValidAttackRelation(info.Player, info.IndependentRelation, targetPlayer: PlayerId.FromOriginal((sbyte)(byte)PlayerIdExtensions.ToOriginal(Player)), targetIndependentRelation: 0, engine: GetEngine()))
                             {
                                 candidatePriority = 50 - (GetEngine().StrategicMap.Players.GetPlayers(info.Player).Income / 2);
                                 if (candidatePriority < 25)
@@ -179,7 +179,7 @@ public partial class Mine : PlayerStructure
     public override string GetCombatEventText(Battle combat)
     {
         return combat.CombatResult is CombatResult.Victory or CombatResult.NoDefenders
-            ? AbilityRules.TranslateResourceString(GetEngine(), S: s_mineBattleWonText)
+            ? AbilityRules.TranslateResourceString(GetEngine(), text: s_mineBattleWonText)
             : "";
     }
 
@@ -207,7 +207,7 @@ public partial class Mine : PlayerStructure
         public override int ResourceUserClassId() => Mine.ClassId;
 
         // Mine.pas:197
-        public override string ResourceEditName() => AbilityRules.TranslateResourceString(GetEngine(), S: s_mineText);
+        public override string ResourceEditName() => AbilityRules.TranslateResourceString(GetEngine(), text: s_mineText);
 
         private static readonly string s_mineText = "Mine";
 

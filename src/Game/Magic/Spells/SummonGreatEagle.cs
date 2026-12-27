@@ -10,7 +10,7 @@ public class SummonGreatEagle : SummonSpell
     // SummonSpells.pas:444
     public SummonGreatEagle(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, spellId: SpellId.SummonGreatEagle)
     {
-        SpellName = AbilityRules.TranslateResourceString(GetEngine(), S: s_summonGreatEagleText);
+        SpellName = AbilityRules.TranslateResourceString(GetEngine(), text: s_summonGreatEagleText);
         BaseManaCost = 5;
         SpellLevel = 2;
         MagicSphere = MagicSphere.Air;

@@ -70,11 +70,11 @@ public sealed class UnitControl(CustomNode? owner) : EngineObject(owner)
             storedIds: order);
     }
 
-    private void MoveUnit(int current, int target)
+    private void MoveUnit(int currentIndex, int newIndex)
     {
-        Troop troop = Units[current];
-        Units.RemoveAt(current);
-        Units.Insert(index: target, item: troop);
+        Troop troop = Units[currentIndex];
+        Units.RemoveAt(currentIndex);
+        Units.Insert(index: newIndex, item: troop);
     }
 
     // Unit.PAS:20

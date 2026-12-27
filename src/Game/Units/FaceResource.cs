@@ -90,7 +90,7 @@ public sealed class FaceResource(CustomNode? owner) : EngineResource(owner)
     }
 
     // Ability.PAS:469
-    public void SetImageLibraryName(string value)
+    public void SetImageLibraryName(string libraryName)
     {
         if (!IsEmpty(_imageLibraryName))
         {
@@ -99,7 +99,7 @@ public sealed class FaceResource(CustomNode? owner) : EngineResource(owner)
             _imageLibrary = null;
         }
 
-        _imageLibraryName = value;
+        _imageLibraryName = libraryName;
         if (!IsEmpty(_imageLibraryName) && _references != 0)
         {
             _imageLibrary = GetEngine().GamePack.ImageLibraryManager.LinkToImageLibrary(ImageLibraryManagerCategories.Disk, fileName: _imageLibraryName);

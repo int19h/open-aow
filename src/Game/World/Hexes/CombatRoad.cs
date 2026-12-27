@@ -30,20 +30,20 @@ public class CombatRoad(CustomNode? owner) : AbstractRoad(owner)
     public override void Show(int pixelXSurface, int pixelYSurface, in LockedSurface lockedSurface)
     {
         (int x, int y) = HexGeometry.HexToPixel(Owner.HexX, Owner.HexY);
-        int difference = TacticalArithmetic.Subtract(x, right: pixelXSurface, procedure: "TCombatRoad.Show");
-        int difference2 = TacticalArithmetic.Subtract(difference, right: 8, procedure: "TCombatRoad.Show");
-        x = difference2;
+        int surfaceX = TacticalArithmetic.Subtract(x, right: pixelXSurface, procedure: "TCombatRoad.Show");
+        int imageX = TacticalArithmetic.Subtract(surfaceX, right: 8, procedure: "TCombatRoad.Show");
+        x = imageX;
         TacticalArithmetic.SubtractFrom(ref y, amount: pixelYSurface, procedure: "TCombatRoad.Show");
         // The road resources of the game set all have image sequences, and the first slot holds one.
-        CustomImageLibrary? images = base.Resource.ImageSequenceList!.GetImageSequence(0)!.ImageLibrary;
-        ImageDraw.Required(images, index: _images[0]).Show(x, y, lockedSurface);
+        CustomImageLibrary? imageLibrary = base.Resource.ImageSequenceList!.GetImageSequence(0)!.ImageLibrary;
+        ImageDraw.Required(imageLibrary, index: _images[0]).Show(x, y, lockedSurface);
         for (int i = 1; i <= 6; i++)
         {
             if (_images[i] != NoTransition)
             {
-                int difference4 = TacticalArithmetic.Subtract(y, right: 16, procedure: "TCombatRoad.Show");
-                int difference3 = TacticalArithmetic.Subtract(x, right: 8, procedure: "TCombatRoad.Show");
-                ImageDraw.Required(images, index: _images[i]).Show(difference3, difference4, lockedSurface);
+                int transitionY = TacticalArithmetic.Subtract(y, right: 16, procedure: "TCombatRoad.Show");
+                int transitionX = TacticalArithmetic.Subtract(x, right: 8, procedure: "TCombatRoad.Show");
+                ImageDraw.Required(imageLibrary, index: _images[i]).Show(transitionX, transitionY, lockedSurface);
             }
         }
     }
@@ -75,9 +75,9 @@ public class CombatRoad(CustomNode? owner) : AbstractRoad(owner)
     // CombatRoad.pas:101
     public override void UpdateTransitions()
     {
-        for (int i = 1; i <= 6; i++)
+        for (int hexNumber = 1; hexNumber <= 6; hexNumber++)
         {
-            UpdateTransition(i.TruncateToByte());
+            UpdateTransition(hexNumber.TruncateToByte());
         }
     }
 
@@ -94,12 +94,12 @@ public class CombatRoad(CustomNode? owner) : AbstractRoad(owner)
                 switch (hexNumber)
                 {
                     case 1:
-                        int random = PresentationRandom.Draw(2);
-                        _images[hexNumber] = (byte)((random * 3) + 1);
+                        int northVariant = PresentationRandom.Draw(2);
+                        _images[hexNumber] = (byte)((northVariant * 3) + 1);
                         break;
                     case 2:
-                        int random2 = PresentationRandom.Draw(2);
-                        _images[hexNumber] = (byte)((random2 * 3) + 2);
+                        int northeastVariant = PresentationRandom.Draw(2);
+                        _images[hexNumber] = (byte)((northeastVariant * 3) + 2);
                         break;
                     case 3:
                         _images[hexNumber] = 6;
@@ -111,8 +111,8 @@ public class CombatRoad(CustomNode? owner) : AbstractRoad(owner)
                         _images[hexNumber] = 8;
                         break;
                     case 6:
-                        int random3 = PresentationRandom.Draw(2);
-                        _images[hexNumber] = (byte)(random3 * 3);
+                        int northwestVariant = PresentationRandom.Draw(2);
+                        _images[hexNumber] = (byte)(northwestVariant * 3);
                         break;
                     default:
                         break;

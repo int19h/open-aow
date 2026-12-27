@@ -230,7 +230,7 @@ public sealed class RelationBandTests
         seated.FirstDaySeen.SetGrowing(2, value: 0, fill: -1);
         Race race = scope.Map.Races.FindRace(0) ?? new Race(scope.Map.Races);
         race.RaceIndex = 0;
-        race.SetPlayerRelationValue(PlayerId.Player2, value: 10);
+        race.SetPlayerRelationValue(PlayerId.Player2, relationValue: 10);
         Status relation = race.GetPlayerRelation(PlayerId.Player2);
         int relationValue = race.GetPlayerRelationValue(PlayerId.Player2);
         string status = dialogs.UI.Engine.TranslateResourceString(GameTables.StatusTexts[(int)relation]);
@@ -426,8 +426,8 @@ public sealed class RelationBandTests
         other.Status = PlayerStatus.Playing;
         seated.FirstDaySeen.SetGrowing(2, value: 0, fill: -1);
         other.FirstDaySeen.SetGrowing(1, value: 0, fill: -1);
-        seated.DiplomaticRelations.SetDiplomaticRelation(PlayerId.Player2, value: DiplomaticRelation.War);
-        other.DiplomaticRelations.SetDiplomaticRelation(PlayerId.Player1, value: DiplomaticRelation.War);
+        seated.DiplomaticRelations.SetDiplomaticRelation(PlayerId.Player2, relation: DiplomaticRelation.War);
+        other.DiplomaticRelations.SetDiplomaticRelation(PlayerId.Player1, relation: DiplomaticRelation.War);
         window.Players.Add(1);
         window.Players.Add(2);
 

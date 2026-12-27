@@ -18,7 +18,7 @@ public class TurnUndeadAbility : TouchAbility
     public TurnUndeadAbility(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, abilityId: AbilityId.TurnUndead)
     {
         SelectionTypes = AbilitySelectionTypes.Unit | AbilitySelectionTypes.HeadItem | AbilitySelectionTypes.TorsoItem | AbilitySelectionTypes.DefenseItem | AbilitySelectionTypes.RingItem | AbilitySelectionTypes.UseItem | AbilitySelectionTypes.Editor;
-        AbilityName = AbilityRules.TranslateResourceString(GetEngine(), S: GameText.TurnUndeadText);
+        AbilityName = AbilityRules.TranslateResourceString(GetEngine(), text: GameText.TurnUndeadText);
         AbilityType = AbilityType.Combat;
     }
 
@@ -263,11 +263,11 @@ public class TurnUndeadAbility : TouchAbility
     {
         return level switch
         {
-            0 => AbilityRules.TranslateResourceString(GetEngine(), S: GameText.TurnUndeadText),
-            1 => $"{AbilityRules.TranslateResourceString(GetEngine(), S: GameText.TurnUndeadText)} I",
-            2 => $"{AbilityRules.TranslateResourceString(GetEngine(), S: GameText.TurnUndeadText)} II",
-            3 => $"{AbilityRules.TranslateResourceString(GetEngine(), S: GameText.TurnUndeadText)} III",
-            4 => $"{AbilityRules.TranslateResourceString(GetEngine(), S: GameText.TurnUndeadText)} IV",
+            0 => AbilityRules.TranslateResourceString(GetEngine(), text: GameText.TurnUndeadText),
+            1 => $"{AbilityRules.TranslateResourceString(GetEngine(), text: GameText.TurnUndeadText)} I",
+            2 => $"{AbilityRules.TranslateResourceString(GetEngine(), text: GameText.TurnUndeadText)} II",
+            3 => $"{AbilityRules.TranslateResourceString(GetEngine(), text: GameText.TurnUndeadText)} III",
+            4 => $"{AbilityRules.TranslateResourceString(GetEngine(), text: GameText.TurnUndeadText)} IV",
             _ => "",
         };
     }

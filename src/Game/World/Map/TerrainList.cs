@@ -25,14 +25,14 @@ public sealed class TerrainList : IDisposable
     public FootprintCell<TerrainType> GetTerrain(int index) => index < _count ? FootprintCell<TerrainType>.FromOriginal(_list[index].Terrain) : FootprintCell<TerrainType>.Outside;
 
     // HSEngine.pas:1431
-    public void SetTerrain(int index, int value)
+    public void SetTerrain(int index, int terrainNumber)
     {
         if (index >= _count)
         {
             SetCount(index + 1);
         }
 
-        _list[index].Terrain = (sbyte)value;
+        _list[index].Terrain = (sbyte)terrainNumber;
     }
 
     // HSEngine.pas:1437

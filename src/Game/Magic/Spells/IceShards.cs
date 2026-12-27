@@ -13,7 +13,7 @@ public class IceShards : CombatSpell
     // CombatSpells.pas:1537
     public IceShards(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, spellId: SpellId.IceShards)
     {
-        SpellName = AbilityRules.TranslateResourceString(GetEngine(), S: s_iceShardsText);
+        SpellName = AbilityRules.TranslateResourceString(GetEngine(), text: s_iceShardsText);
         CombatInfo = CombatInfo with
         {
             Attack = 6,

@@ -16,7 +16,7 @@ public class PoisonPlantSpell : GlobalTargetSpell
 {
     public PoisonPlantSpell(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, spellId: SpellId.PoisonPlants)
     {
-        SpellName = AbilityRules.TranslateResourceString(GetEngine(), S: s_poisonPlantsText);
+        SpellName = AbilityRules.TranslateResourceString(GetEngine(), text: s_poisonPlantsText);
         BaseManaCost = 5;
         SpellLevel = 2;
         MagicSphere = MagicSphere.Earth;

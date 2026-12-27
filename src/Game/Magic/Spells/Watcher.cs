@@ -15,7 +15,7 @@ public class Watcher : GlobalTargetSpell
     // GlobalTargetSpells.pas:1498
     public Watcher(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, spellId: SpellId.Watcher)
     {
-        SpellName = AbilityRules.TranslateResourceString(GetEngine(), S: s_watcherText);
+        SpellName = AbilityRules.TranslateResourceString(GetEngine(), text: s_watcherText);
         AboveGroundOnly = false;
     }
 

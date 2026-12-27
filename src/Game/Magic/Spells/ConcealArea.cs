@@ -18,7 +18,7 @@ public class ConcealArea : Spell
     // GlobalSpells.pas:286
     public ConcealArea(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, spellId: SpellId.ConcealArea)
     {
-        SpellName = AbilityRules.TranslateResourceString(GetEngine(), S: s_concealAreaText);
+        SpellName = AbilityRules.TranslateResourceString(GetEngine(), text: s_concealAreaText);
         SpellType = SpellType.Global;
         BaseManaCost = 5;
         SpellLevel = 1;
@@ -26,10 +26,10 @@ public class ConcealArea : Spell
     }
 
     // GlobalSpells.pas:302
-    public override bool ExecuteTokenEvent(SpellTokenEvent eventValue, Troop source, int executeCount)
+    public override bool ExecuteTokenEvent(SpellTokenEvent tokenEvent, Troop source, int executeCount)
     {
-        _ = base.ExecuteTokenEvent(eventValue, source, executeCount);
-        CastingDone(source, mana: eventValue.EventMana);
+        _ = base.ExecuteTokenEvent(tokenEvent, source, executeCount);
+        CastingDone(source, mana: tokenEvent.EventMana);
         MapCoordinate location = source.GetLocation();
         int x = location.X;
         int y = location.Y;
@@ -56,7 +56,7 @@ public class ConcealArea : Spell
                         MapField mapField = level.GetField(walk.X, walk.Y);
                         if (mapField.GetExplored(PlayerId.FromOriginal(playerNumber)) && !GetEngine().StrategicMap.VisibleForPlayer(walk.X, walk.Y, mapLevel, player: PlayerId.FromOriginal((sbyte)playerNumber)))
                         {
-                            mapField.SetExplored(PlayerId.FromOriginal(playerNumber), value: false);
+                            mapField.SetExplored(PlayerId.FromOriginal(playerNumber), isExplored: false);
                             if (log is null)
                             {
                                 log = new LocationTextEventLog(null, holder: CreationHolder())
@@ -64,8 +64,8 @@ public class ConcealArea : Spell
                                     Location = new MapCoordinate((sbyte)walk.X, (sbyte)walk.Y, (sbyte)mapLevel),
                                     Player = source.Player,
                                 };
-                                string concealArea = AbilityRules.TranslateResourceString(GetEngine(), S: s_concealAreaText);
-                                log.Text = DelphiFormat.Format(AbilityRules.TranslateResourceString(GetEngine(), S: GameText.CastFormat), args: [concealArea]);
+                                string concealArea = AbilityRules.TranslateResourceString(GetEngine(), text: s_concealAreaText);
+                                log.Text = DelphiFormat.Format(AbilityRules.TranslateResourceString(GetEngine(), text: GameText.CastFormat), args: [concealArea]);
                                 EventLogbook logbook = GetEngine().StrategicMap.Players.GetPlayers(playerNumber).EventLogbook;
                                 logbook.AddEvent(log);
                             }
@@ -84,8 +84,8 @@ public class ConcealArea : Spell
                         Location = new MapCoordinate((sbyte)x, (sbyte)y, (sbyte)mapLevel),
                         Player = source.Player,
                     };
-                    string concealArea = AbilityRules.TranslateResourceString(GetEngine(), S: s_concealAreaText);
-                    log.Text = DelphiFormat.Format(AbilityRules.TranslateResourceString(GetEngine(), S: GameText.CastFormat), args: [concealArea]);
+                    string concealArea = AbilityRules.TranslateResourceString(GetEngine(), text: s_concealAreaText);
+                    log.Text = DelphiFormat.Format(AbilityRules.TranslateResourceString(GetEngine(), text: GameText.CastFormat), args: [concealArea]);
                     EventLogbook logbook = GetEngine().StrategicMap.Players.GetPlayers(playerNumber).EventLogbook;
                     logbook.AddEvent(log);
                 }
@@ -113,8 +113,8 @@ public class ConcealArea : Spell
 
             if (!isAtWar)
             {
-                string concealArea = AbilityRules.TranslateResourceString(GetEngine(), S: s_concealAreaText);
-                return new Verdict.Refused(DelphiFormat.Format(AbilityRules.TranslateResourceString(GetEngine(), S: s_warRelationIsRequiredFormat), args: [concealArea]));
+                string concealArea = AbilityRules.TranslateResourceString(GetEngine(), text: s_concealAreaText);
+                return new Verdict.Refused(DelphiFormat.Format(AbilityRules.TranslateResourceString(GetEngine(), text: s_warRelationIsRequiredFormat), args: [concealArea]));
             }
         }
 

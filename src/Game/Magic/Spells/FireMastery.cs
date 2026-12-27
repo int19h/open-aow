@@ -18,7 +18,7 @@ public class FireMastery : GlobalEnchantmentSpell
     public FireMastery(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, spellId: SpellId.FireMastery)
     {
         SpellType = SpellType.Global;
-        SpellName = AbilityRules.TranslateResourceString(GetEngine(), S: GameText.FireMasteryText);
+        SpellName = AbilityRules.TranslateResourceString(GetEngine(), text: GameText.FireMasteryText);
         BaseManaCost = 1;
         SpellLevel = 4;
         MagicSphere = MagicSphere.Fire;
@@ -27,7 +27,7 @@ public class FireMastery : GlobalEnchantmentSpell
     }
 
     // GlobalEnchantmentSpells.pas:1792
-    public override bool ExecuteTokenEvent(SpellTokenEvent eventValue, Troop source, int executeCount)
+    public override bool ExecuteTokenEvent(SpellTokenEvent tokenEvent, Troop source, int executeCount)
     {
         if (executeCount == 0)
         {
@@ -49,11 +49,11 @@ public class FireMastery : GlobalEnchantmentSpell
             animation.Activate();
 
             _ = CastSounds.Play(0);
-            CastingDone(source, mana: eventValue.EventMana);
+            CastingDone(source, mana: tokenEvent.EventMana);
         }
         if (executeCount == 20)
         {
-            _ = base.ExecuteTokenEvent(eventValue, source, executeCount: 0);
+            _ = base.ExecuteTokenEvent(tokenEvent, source, executeCount: 0);
             return false;
         }
         else

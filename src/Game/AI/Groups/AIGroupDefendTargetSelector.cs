@@ -193,9 +193,9 @@ public class AIGroupDefendTargetSelector : AIGroupTask
         AITargetInfo targetInfo = _selector.TargetInfo;
         targetInfo.Player = control.Group.Player;
         _selector.TargetInfo = targetInfo;
-        AITargetInfo targetInfo2 = _selector.TargetInfo;
-        targetInfo2.IndependentRelation = (sbyte)control.Group.IndependentRelation;
-        _selector.TargetInfo = targetInfo2;
+        AITargetInfo targetInfoForRelation = _selector.TargetInfo;
+        targetInfoForRelation.IndependentRelation = (sbyte)control.Group.IndependentRelation;
+        _selector.TargetInfo = targetInfoForRelation;
         switch (GetEngine().StrategicMap.Players.GetPlayers(control.Group.Player).PlayerType)
         {
             case PlayerType.Cpu2:

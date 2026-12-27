@@ -221,19 +221,19 @@ public class Unit(CustomNode? owner) : Troop(owner)
     public override int GetHitPoints() => _hitPoints;
 
     // Unit.PAS:1945
-    public override void SetHitPoints(sbyte value)
+    public override void SetHitPoints(sbyte hitPoints)
     {
-        if (value > GetHits())
+        if (hitPoints > GetHits())
         {
-            value = (sbyte)GetHits();
+            hitPoints = (sbyte)GetHits();
         }
 
-        if (value < 0)
+        if (hitPoints < 0)
         {
-            value = 0;
+            hitPoints = 0;
         }
 
-        _hitPoints = value;
+        _hitPoints = hitPoints;
         UpdateDefensiveStrength();
     }
 
@@ -352,18 +352,18 @@ public class Unit(CustomNode? owner) : Troop(owner)
     }
 
     // Unit.PAS:1919
-    public override int Show(int X, int Y, in LockedSurface lockedSurface, in UnitShowInfo info)
+    public override int Show(int x, int y, in LockedSurface lockedSurface, in UnitShowInfo info)
     {
-        int result = base.Show(X, Y, lockedSurface, info);
+        int result = base.Show(x, y, lockedSurface, info);
         if (info.Overlays.Contains(UnitOverlayModes.Rank))
         {
             switch (GetRank())
             {
                 case Rank.Silver:
-                    ImageDraw.Required(GetEngine().GamePack.CombatImages, index: 5).Show(X + 33, Y + 12, lockedSurface);
+                    ImageDraw.Required(GetEngine().GamePack.CombatImages, index: 5).Show(x + 33, y + 12, lockedSurface);
                     break;
                 case Rank.Gold:
-                    ImageDraw.Required(GetEngine().GamePack.CombatImages, index: 6).Show(X + 33, Y + 12, lockedSurface);
+                    ImageDraw.Required(GetEngine().GamePack.CombatImages, index: 6).Show(x + 33, y + 12, lockedSurface);
                     break;
                 case Rank.None:
                 default:

@@ -16,7 +16,7 @@ public class UnholyGroundSpell : GlobalTargetSpell
 {
     public UnholyGroundSpell(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, spellId: SpellId.EvilWoods)
     {
-        SpellName = AbilityRules.TranslateResourceString(GetEngine(), S: s_unholyGroundsText);
+        SpellName = AbilityRules.TranslateResourceString(GetEngine(), text: s_unholyGroundsText);
         BaseManaCost = 5;
         SpellLevel = 2;
         MagicSphere = MagicSphere.Death;

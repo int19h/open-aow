@@ -214,7 +214,7 @@ internal static class EffectPaths
                     if (canBurn)
                     {
                         CombatFire fire = new(null) { Holder = engine };
-                        if (!engine.CombatMap.PlaceHex(fire, hexX, hexY, L: 0))
+                        if (!engine.CombatMap.PlaceHex(fire, hexX, hexY, mapLevel: 0))
                         {
                             fire.Dispose();
                         }

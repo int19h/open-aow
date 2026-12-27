@@ -225,7 +225,7 @@ public class CombatMap : GameMap
         {
             for (int y = 6, lastY = MapContainer.Height - 7; y <= lastY; y++)
             {
-                _ = GetEngine().GamePack.CombatHexes.Place(MapContainer, x.TruncateToSByte(), y.TruncateToSByte(), L: 0, terrainType: 1);
+                _ = GetEngine().GamePack.CombatHexes.Place(MapContainer, x.TruncateToSByte(), y.TruncateToSByte(), mapLevel: 0, terrainType: 1);
             }
         }
 
@@ -235,12 +235,12 @@ public class CombatMap : GameMap
         {
             for (int y = 0; y <= 5; y++)
             {
-                _ = control.Place(MapContainer, x.TruncateToSByte(), y.TruncateToSByte(), L: 0, terrainType: 15);
+                _ = control.Place(MapContainer, x.TruncateToSByte(), y.TruncateToSByte(), mapLevel: 0, terrainType: 15);
             }
 
             for (int y = MapContainer.Height - 6, lastY = MapContainer.Height - 1; y <= lastY; y++)
             {
-                _ = control.Place(MapContainer, x.TruncateToSByte(), y.TruncateToSByte(), L: 0, terrainType: 15);
+                _ = control.Place(MapContainer, x.TruncateToSByte(), y.TruncateToSByte(), mapLevel: 0, terrainType: 15);
             }
         }
 
@@ -248,12 +248,12 @@ public class CombatMap : GameMap
         {
             for (int x = 0; x <= 5; x++)
             {
-                _ = control.Place(MapContainer, x.TruncateToSByte(), y.TruncateToSByte(), L: 0, terrainType: 15);
+                _ = control.Place(MapContainer, x.TruncateToSByte(), y.TruncateToSByte(), mapLevel: 0, terrainType: 15);
             }
 
             for (int x = MapContainer.Width - 6, last = MapContainer.Width - 1; x <= last; x++)
             {
-                _ = control.Place(MapContainer, x.TruncateToSByte(), y.TruncateToSByte(), L: 0, terrainType: 15);
+                _ = control.Place(MapContainer, x.TruncateToSByte(), y.TruncateToSByte(), mapLevel: 0, terrainType: 15);
             }
         }
     }
@@ -275,7 +275,7 @@ public class CombatMap : GameMap
         DrawMoveRoute(lockedSurface);
         if (Mouse.SelectionRectangle.Left != -1)
         {
-            DrawSelectionRectangle(ViewPixelX, ViewPixelY, R: Mouse.SelectionRectangle, lockedSurface);
+            DrawSelectionRectangle(ViewPixelX, ViewPixelY, selectionRectangle: Mouse.SelectionRectangle, lockedSurface);
         }
     }
 
@@ -363,7 +363,7 @@ public class CombatMap : GameMap
             {
                 hexSprite = new TacticalBattleItemHexSprite(null) { Holder = CreationHolder() };
                 // { Original bug: a failed placement leaves the new item sprite allocated. }
-                if (GetEngine().CombatMap.PlaceHex(hexSprite, x, y, L: mapLevel))
+                if (GetEngine().CombatMap.PlaceHex(hexSprite, x, y, mapLevel: mapLevel))
                 {
                     item.SetOwner(hexSprite.Items);
                 }
@@ -449,16 +449,16 @@ public class CombatMap : GameMap
         GetEngine().StrategicMap.TokenManager.TokenExecutor.ActivateTokenControl(PlayerIdExtensions.ToOriginal(CurrentPlayer));
         if (Players.GetPlayers(CurrentCombatPlayer).Player == 0)
         {
-            string independentsText = AbilityRules.TranslateResourceString(GetEngine(), S: GameText.IndependentsText);
-            string beginRound = AbilityRules.TranslateResourceString(GetEngine(), S: s_beginRoundText);
+            string independentsText = AbilityRules.TranslateResourceString(GetEngine(), text: GameText.IndependentsText);
+            string beginRound = AbilityRules.TranslateResourceString(GetEngine(), text: s_beginRoundText);
             ShowMessage($"{independentsText} {beginRound}");
         }
         else
         {
             TacticalBattlePlayer combatPlayer = Players.GetPlayers(CurrentCombatPlayer);
             Player? turnPlayer = GetEngine().StrategicMap.Players.GetPlayers(combatPlayer.Player);
-            string raceNamesPlural = AbilityRules.TranslateResourceString(GetEngine(), S: GameTables.RaceNamesPluralTexts[turnPlayer.PlayerRace]);
-            string beginRound = AbilityRules.TranslateResourceString(GetEngine(), S: s_beginRoundText);
+            string raceNamesPlural = AbilityRules.TranslateResourceString(GetEngine(), text: GameTables.RaceNamesPluralTexts[turnPlayer.PlayerRace]);
+            string beginRound = AbilityRules.TranslateResourceString(GetEngine(), text: s_beginRoundText);
             ShowMessage($"{raceNamesPlural} {beginRound}");
         }
 
@@ -481,14 +481,14 @@ public class CombatMap : GameMap
                         Players.GetPlayers(CurrentCombatPlayer).LastY = hexY;
                         if (ExplorationEnabled)
                         {
-                            for (int i = 0, last = Players.GetCount() - 1; i <= last; i++)
+                            for (int playerIndex = 0, last = Players.GetCount() - 1; playerIndex <= last; playerIndex++)
                             {
-                                if (CurrentCombatPlayer != i)
+                                if (CurrentCombatPlayer != playerIndex)
                                 {
                                     int unitHexX = unit.UnitHexSprite.HexX;
-                                    Players.GetPlayers((sbyte)i).LastX = unitHexX;
+                                    Players.GetPlayers((sbyte)playerIndex).LastX = unitHexX;
                                     int unitHexY = unit.UnitHexSprite.HexY;
-                                    Players.GetPlayers((sbyte)i).LastY = unitHexY;
+                                    Players.GetPlayers((sbyte)playerIndex).LastY = unitHexY;
                                 }
                             }
                         }
@@ -505,7 +505,7 @@ public class CombatMap : GameMap
         if (ExplorationEnabled)
         {
             Rect wholeMap = new(0, 0, 65, 58);
-            TriggerMapChangedEvent(wholeMap, L: 0);
+            TriggerMapChangedEvent(wholeMap, mapLevel: 0);
         }
 
         UnitSelection.Unselect();
@@ -759,7 +759,7 @@ public class CombatMap : GameMap
             hexNumber += 1;
         }
         while (!(overlay != 8 && occupant is null));
-        bool placed = map.PlaceHex(hexSprite, x, y, L: 0);
+        bool placed = map.PlaceHex(hexSprite, x, y, mapLevel: 0);
         if (!placed)
         {
             hexSprite.Dispose();

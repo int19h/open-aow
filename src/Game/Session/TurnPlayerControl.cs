@@ -61,9 +61,9 @@ public partial class TurnPlayerControl(CustomNode? owner) : PlayerControl(owner)
                     TurnPlayer = getPlayersStrategicMap.CurrentPlayer,
                     Mode = NewTurnEventLogMode.Dialog,
                     DialogStyle = NewTurnEventLogDialogStyles.Closeable,
-                    Text = AbilityRules.TranslateResourceString(GetEngine(), S: s_itsYourTurnText),
+                    Text = AbilityRules.TranslateResourceString(GetEngine(), text: s_itsYourTurnText),
                 };
-                GetEngine().StrategicMap.TriggerExecuteEventLog(log, immediate: false, done: ShowNewTurnCallback);
+                GetEngine().StrategicMap.TriggerExecuteEventLog(log, isImmediate: false, done: ShowNewTurnCallback);
             }
             else
             {
@@ -75,15 +75,15 @@ public partial class TurnPlayerControl(CustomNode? owner) : PlayerControl(owner)
                 };
                 if (player == PlayerId.Independent)
                 {
-                    log.Text = AbilityRules.TranslateResourceString(GetEngine(), S: GameText.IndependentsAreMovingText);
+                    log.Text = AbilityRules.TranslateResourceString(GetEngine(), text: GameText.IndependentsAreMovingText);
                 }
                 else
                 {
                     string name = GetEngine().StrategicMap.Players.GetPlayers(player).GetName();
-                    log.Text = AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), S: GameText.PlayerIsMovingFormat), arguments: [name]);
+                    log.Text = AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), text: GameText.PlayerIsMovingFormat), arguments: [name]);
                 }
 
-                GetEngine().StrategicMap.TriggerExecuteEventLog(log, immediate: true, done: null);
+                GetEngine().StrategicMap.TriggerExecuteEventLog(log, isImmediate: true, done: null);
             }
         }
         else
@@ -101,9 +101,9 @@ public partial class TurnPlayerControl(CustomNode? owner) : PlayerControl(owner)
                         TurnPlayer = player,
                         Mode = NewTurnEventLogMode.Dialog,
                         DialogStyle = NewTurnEventLogDialogStyles.Closeable,
-                        Text = AbilityRules.TranslateResourceString(GetEngine(), S: s_itsYourTurnText),
+                        Text = AbilityRules.TranslateResourceString(GetEngine(), text: s_itsYourTurnText),
                     };
-                    GetEngine().StrategicMap.TriggerExecuteEventLog(log, immediate: false, done: null);
+                    GetEngine().StrategicMap.TriggerExecuteEventLog(log, isImmediate: false, done: null);
                     ReplayLogbook();
                 }
                 else
@@ -123,15 +123,15 @@ public partial class TurnPlayerControl(CustomNode? owner) : PlayerControl(owner)
             _ = activatePlayerStrategicMap.AIExecutor.ActivatePlayer(player);
             if (player == PlayerId.Independent)
             {
-                string independents = AbilityRules.TranslateResourceString(GetEngine(), S: GameText.IndependentsText);
-                string format = AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), S: s_areMovingFormat), arguments: [independents]);
+                string independents = AbilityRules.TranslateResourceString(GetEngine(), text: GameText.IndependentsText);
+                string format = AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), text: s_areMovingFormat), arguments: [independents]);
                 GetEngine().StrategicMap.ShowMessage(format);
             }
             else
             {
                 Player? turnPlayer = GetEngine().StrategicMap.Players.GetPlayers(player);
-                string raceNamesPlural = AbilityRules.TranslateResourceString(GetEngine(), S: GameTables.RaceNamesPluralTexts[turnPlayer.PlayerRace]);
-                string format = AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), S: s_areMovingFormat), arguments: [raceNamesPlural]);
+                string raceNamesPlural = AbilityRules.TranslateResourceString(GetEngine(), text: GameTables.RaceNamesPluralTexts[turnPlayer.PlayerRace]);
+                string format = AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), text: s_areMovingFormat), arguments: [raceNamesPlural]);
                 GetEngine().StrategicMap.ShowMessage(format);
             }
         }
@@ -151,7 +151,7 @@ public partial class TurnPlayerControl(CustomNode? owner) : PlayerControl(owner)
                 if (triggerExecuteEventLogStrategicMap.GameType is GameType.Custom or GameType.Tutorial)
                 {
                     ShowBookEventLog bookLog = new(null, holder: CreationHolder());
-                    triggerExecuteEventLogStrategicMap.TriggerExecuteEventLog(bookLog, immediate: false, done: null);
+                    triggerExecuteEventLogStrategicMap.TriggerExecuteEventLog(bookLog, isImmediate: false, done: null);
                 }
 
                 StrategicMap listResearchSpellsStrategicMap = GetEngine().StrategicMap;
@@ -162,7 +162,7 @@ public partial class TurnPlayerControl(CustomNode? owner) : PlayerControl(owner)
                     if (spells.GetCount() > 0)
                     {
                         PlayerMagicEventLog magicLog = new(null, holder: CreationHolder()) { Mode = PlayerMagicEventLog.EventMode.StartResearch };
-                        GetEngine().StrategicMap.TriggerExecuteEventLog(magicLog, immediate: false, done: null);
+                        GetEngine().StrategicMap.TriggerExecuteEventLog(magicLog, isImmediate: false, done: null);
                     }
                 }
 
@@ -381,9 +381,9 @@ public partial class TurnPlayerControl(CustomNode? owner) : PlayerControl(owner)
                     TurnPlayer = getPlayersStrategicMap.CurrentPlayer,
                     Mode = NewTurnEventLogMode.Dialog,
                     DialogStyle = NewTurnEventLogDialogStyles.Closeable,
-                    Text = AbilityRules.TranslateResourceString(GetEngine(), S: GameText.YourTurnContinuesText),
+                    Text = AbilityRules.TranslateResourceString(GetEngine(), text: GameText.YourTurnContinuesText),
                 };
-                GetEngine().StrategicMap.TriggerExecuteEventLog(log, immediate: false, done: StartGameCallback);
+                GetEngine().StrategicMap.TriggerExecuteEventLog(log, isImmediate: false, done: StartGameCallback);
             }
             else
             {
@@ -396,16 +396,16 @@ public partial class TurnPlayerControl(CustomNode? owner) : PlayerControl(owner)
                 };
                 if (currentPlayerStrategicMap.CurrentPlayer == PlayerId.Independent)
                 {
-                    log.Text = AbilityRules.TranslateResourceString(GetEngine(), S: GameText.IndependentsAreMovingText);
+                    log.Text = AbilityRules.TranslateResourceString(GetEngine(), text: GameText.IndependentsAreMovingText);
                 }
                 else
                 {
                     StrategicMap getNameStrategicMap = GetEngine().StrategicMap;
                     string name = getNameStrategicMap.Players.GetPlayers(getNameStrategicMap.CurrentPlayer).GetName();
-                    log.Text = AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), S: GameText.PlayerIsMovingFormat), arguments: [name]);
+                    log.Text = AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), text: GameText.PlayerIsMovingFormat), arguments: [name]);
                 }
 
-                GetEngine().StrategicMap.TriggerExecuteEventLog(log, immediate: true, done: null);
+                GetEngine().StrategicMap.TriggerExecuteEventLog(log, isImmediate: true, done: null);
             }
         }
         else
@@ -422,9 +422,9 @@ public partial class TurnPlayerControl(CustomNode? owner) : PlayerControl(owner)
                     TurnPlayer = playersStrategicMap.SeatedPlayer,
                     Mode = NewTurnEventLogMode.Dialog,
                     DialogStyle = NewTurnEventLogDialogStyles.Closeable,
-                    Text = AbilityRules.TranslateResourceString(GetEngine(), S: GameText.YourTurnContinuesText),
+                    Text = AbilityRules.TranslateResourceString(GetEngine(), text: GameText.YourTurnContinuesText),
                 };
-                GetEngine().StrategicMap.TriggerExecuteEventLog(log, immediate: false, done: StartGameCallback);
+                GetEngine().StrategicMap.TriggerExecuteEventLog(log, isImmediate: false, done: StartGameCallback);
             }
         }
 

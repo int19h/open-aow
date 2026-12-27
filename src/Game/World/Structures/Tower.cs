@@ -32,9 +32,9 @@ public partial class Tower(CustomNode? owner) : PlayerStructure(owner)
                 : null;
 
     // Tower.pas:85
-    public override void SetRazed(bool value)
+    public override void SetRazed(bool isRazed)
     {
-        if (value)
+        if (isRazed)
         {
             SetPlayer(null);
             State |= States.Razed;
@@ -130,7 +130,7 @@ public partial class Tower(CustomNode? owner) : PlayerStructure(owner)
         public override int ResourceUserClassId() => Tower.ClassId;
 
         // Tower.pas:121
-        public override string ResourceEditName() => AbilityRules.TranslateResourceString(GetEngine(), S: GameText.TowerText);
+        public override string ResourceEditName() => AbilityRules.TranslateResourceString(GetEngine(), text: GameText.TowerText);
 
     }
 }

@@ -95,7 +95,7 @@ public sealed class ItemGraphics(CustomNode? owner) : EngineResource(owner)
     }
 
     // Army.PAS:5126
-    public void SetImageLibraryName(string value)
+    public void SetImageLibraryName(string libraryName)
     {
         if (!IsEmpty(ImageLibraryName))
         {
@@ -103,7 +103,7 @@ public sealed class ItemGraphics(CustomNode? owner) : EngineResource(owner)
             _imageLibrary = null;
         }
 
-        ImageLibraryName = value;
+        ImageLibraryName = libraryName;
         if (!IsEmpty(ImageLibraryName) && _refCount != 0)
         {
             _imageLibrary = GetEngine().GamePack.ImageLibraryManager.LinkToImageLibrary(ImageLibraryManagerCategories.Disk, fileName: ImageLibraryName);

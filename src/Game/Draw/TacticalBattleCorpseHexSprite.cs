@@ -194,7 +194,7 @@ public sealed class TacticalBattleCorpseHexSprite(CustomNode? owner) : SingleHex
                 unitHexSprite.SetDirection((PresentationRandom.Draw(6) + 1).TruncateToByte());
                 int hexY3 = HexY;
                 int hexX2 = HexX;
-                _ = engine.CombatMap.PlaceHex(unitHexSprite, hexX2, hexY3, L: 0);
+                _ = engine.CombatMap.PlaceHex(unitHexSprite, hexX2, hexY3, mapLevel: 0);
             }
 
             Dispose();

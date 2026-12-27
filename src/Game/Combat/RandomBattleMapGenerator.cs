@@ -314,7 +314,7 @@ public sealed class RandomBattleMapGenerator : IDisposable
                             (k, hexX) = HexGeometry.CenterHexNumberToHex(x, y, hexNumber: j);
                             if (Creator.GetEngine().StrategicMap.MapContainer.MapLevels[mapLevel].Field[k, hexX].FindOwnedChild(World.Terrain.Crop.ClassId) is null)
                             {
-                                Creator.GetEngine().CombatMap.ClearTerrain(column, row, L: 0, radius: 0, terrainType: -1);
+                                Creator.GetEngine().CombatMap.ClearTerrain(column, row, mapLevel: 0, radius: 0, terrainType: -1);
                             }
                         }
                     }
@@ -377,7 +377,7 @@ public sealed class RandomBattleMapGenerator : IDisposable
                             int weightIndex = TacticalArithmetic.Subtract(shape, right: 1, procedure: "TRndTacHsm.RandomMap");
                             if (_tags[tagIndex] != 127 && weights[weightIndex] == 4)
                             {
-                                _ = Creator.GetEngine().GamePack.CombatRoads.Place(Creator.GetEngine().CombatMap.MapContainer, column.TruncateToSByte(), row.TruncateToSByte(), L: 0, terrainType: 1);
+                                _ = Creator.GetEngine().GamePack.CombatRoads.Place(Creator.GetEngine().CombatMap.MapContainer, column.TruncateToSByte(), row.TruncateToSByte(), mapLevel: 0, terrainType: 1);
                                 int cellIndex = TacticalArithmetic.Add(row * 65, right: column, procedure: "TRndTacHsm.RandomMap");
                                 terrainBuffer[cellIndex] = 251;
                             }
@@ -512,24 +512,24 @@ public sealed class RandomBattleMapGenerator : IDisposable
                         {
                             case 14:
                                 (k, hexX) = HexGeometry.CenterHexNumberToHex(column * 2, row, hexNumber: 6);
-                                int sum13 = TacticalArithmetic.Add(hexX * 65, right: k, procedure: "TRndTacHsm.RandomMap");
-                                terrainBuffer[sum13] = 252;
+                                int bufferIndexFor252 = TacticalArithmetic.Add(hexX * 65, right: k, procedure: "TRndTacHsm.RandomMap");
+                                terrainBuffer[bufferIndexFor252] = 252;
                                 break;
                             case 15:
                                 (k, hexX) = HexGeometry.CenterHexNumberToHex(column * 2, row, hexNumber: 6);
-                                int sum14 = TacticalArithmetic.Add(hexX * 65, right: k, procedure: "TRndTacHsm.RandomMap");
-                                terrainBuffer[sum14] = 253;
+                                int bufferIndexFor253 = TacticalArithmetic.Add(hexX * 65, right: k, procedure: "TRndTacHsm.RandomMap");
+                                terrainBuffer[bufferIndexFor253] = 253;
                                 break;
                             case 16:
                                 (k, hexX) = HexGeometry.CenterHexNumberToHex(column * 2, row, hexNumber: 1);
-                                int sum15 = TacticalArithmetic.Add(hexX * 65, right: k, procedure: "TRndTacHsm.RandomMap");
-                                terrainBuffer[sum15] = 254;
+                                int bufferIndexFor254Hex1 = TacticalArithmetic.Add(hexX * 65, right: k, procedure: "TRndTacHsm.RandomMap");
+                                terrainBuffer[bufferIndexFor254Hex1] = 254;
                                 (k, hexX) = HexGeometry.CenterHexNumberToHex(column * 2, row, hexNumber: 2);
-                                int sum16 = TacticalArithmetic.Add(hexX * 65, right: k, procedure: "TRndTacHsm.RandomMap");
-                                terrainBuffer[sum16] = 254;
+                                int bufferIndexFor254Hex2 = TacticalArithmetic.Add(hexX * 65, right: k, procedure: "TRndTacHsm.RandomMap");
+                                terrainBuffer[bufferIndexFor254Hex2] = 254;
                                 (k, hexX) = HexGeometry.CenterHexNumberToHex(column * 2, row, hexNumber: 6);
-                                int sum17 = TacticalArithmetic.Add(hexX * 65, right: k, procedure: "TRndTacHsm.RandomMap");
-                                terrainBuffer[sum17] = 254;
+                                int bufferIndexFor254Hex6 = TacticalArithmetic.Add(hexX * 65, right: k, procedure: "TRndTacHsm.RandomMap");
+                                terrainBuffer[bufferIndexFor254Hex6] = 254;
                                 break;
                             default:
                                 break;
@@ -613,9 +613,9 @@ public sealed class RandomBattleMapGenerator : IDisposable
                         int hexXForBlocked = TacticalArithmetic.Add(column * 2, right: 1, procedure: "TRndTacHsm.RandomMap");
                         if (hasUnit || Blocked(hexXForBlocked, row, first: 0, last: 2))
                         {
-                            int sum27 = TacticalArithmetic.Add(column * 2, right: 1, procedure: "TRndTacHsm.RandomMap");
-                            int sum28 = TacticalArithmetic.Add(column * 2, right: 1, procedure: "TRndTacHsm.RandomMap");
-                            if ((hasUnit || Blocked(sum27, row, first: 4, last: 8)) && (hasUnit || Blocked(sum28, row, first: 9, last: 17)))
+                            int hexXForLowBand = TacticalArithmetic.Add(column * 2, right: 1, procedure: "TRndTacHsm.RandomMap");
+                            int hexXForHighBand = TacticalArithmetic.Add(column * 2, right: 1, procedure: "TRndTacHsm.RandomMap");
+                            if ((hasUnit || Blocked(hexXForLowBand, row, first: 4, last: 8)) && (hasUnit || Blocked(hexXForHighBand, row, first: 9, last: 17)))
                             {
                                 weights[1] = 0;
                                 weights[2] = 0;
@@ -633,9 +633,9 @@ public sealed class RandomBattleMapGenerator : IDisposable
                         }
                         else
                         {
-                            int sum29 = TacticalArithmetic.Add(column * 2, right: 1, procedure: "TRndTacHsm.RandomMap");
-                            int sum30 = TacticalArithmetic.Add(column * 2, right: 1, procedure: "TRndTacHsm.RandomMap");
-                            if ((hasUnit || Blocked(sum29, row, first: 4, last: 8)) && (hasUnit || Blocked(sum30, row, first: 9, last: 17)))
+                            int hexXForLowBand = TacticalArithmetic.Add(column * 2, right: 1, procedure: "TRndTacHsm.RandomMap");
+                            int hexXForHighBand = TacticalArithmetic.Add(column * 2, right: 1, procedure: "TRndTacHsm.RandomMap");
+                            if ((hasUnit || Blocked(hexXForLowBand, row, first: 4, last: 8)) && (hasUnit || Blocked(hexXForHighBand, row, first: 9, last: 17)))
                             {
                                 weights[14] = 0;
                                 weights[15] = 0;
@@ -667,30 +667,30 @@ public sealed class RandomBattleMapGenerator : IDisposable
                         switch (j)
                         {
                             case 14:
-                                int sum31 = TacticalArithmetic.Add(column * 2, right: 1, procedure: "TRndTacHsm.RandomMap");
-                                (k, hexX) = HexGeometry.CenterHexNumberToHex(sum31, row, hexNumber: 6);
-                                int sum32 = TacticalArithmetic.Add(hexX * 65, right: k, procedure: "TRndTacHsm.RandomMap");
-                                terrainBuffer[sum32] = 252;
+                                int hexXForMarker252 = TacticalArithmetic.Add(column * 2, right: 1, procedure: "TRndTacHsm.RandomMap");
+                                (k, hexX) = HexGeometry.CenterHexNumberToHex(hexXForMarker252, row, hexNumber: 6);
+                                int bufferIndexFor252 = TacticalArithmetic.Add(hexX * 65, right: k, procedure: "TRndTacHsm.RandomMap");
+                                terrainBuffer[bufferIndexFor252] = 252;
                                 break;
                             case 15:
-                                int sum33 = TacticalArithmetic.Add(column * 2, right: 1, procedure: "TRndTacHsm.RandomMap");
-                                (k, hexX) = HexGeometry.CenterHexNumberToHex(sum33, row, hexNumber: 6);
-                                int sum34 = TacticalArithmetic.Add(hexX * 65, right: k, procedure: "TRndTacHsm.RandomMap");
-                                terrainBuffer[sum34] = 253;
+                                int hexXForMarker253 = TacticalArithmetic.Add(column * 2, right: 1, procedure: "TRndTacHsm.RandomMap");
+                                (k, hexX) = HexGeometry.CenterHexNumberToHex(hexXForMarker253, row, hexNumber: 6);
+                                int bufferIndexFor253 = TacticalArithmetic.Add(hexX * 65, right: k, procedure: "TRndTacHsm.RandomMap");
+                                terrainBuffer[bufferIndexFor253] = 253;
                                 break;
                             case 16:
-                                int sum35 = TacticalArithmetic.Add(column * 2, right: 1, procedure: "TRndTacHsm.RandomMap");
-                                (k, hexX) = HexGeometry.CenterHexNumberToHex(sum35, row, hexNumber: 1);
-                                int sum36 = TacticalArithmetic.Add(hexX * 65, right: k, procedure: "TRndTacHsm.RandomMap");
-                                terrainBuffer[sum36] = 254;
-                                int sum37 = TacticalArithmetic.Add(column * 2, right: 1, procedure: "TRndTacHsm.RandomMap");
-                                (k, hexX) = HexGeometry.CenterHexNumberToHex(sum37, row, hexNumber: 2);
-                                int sum38 = TacticalArithmetic.Add(hexX * 65, right: k, procedure: "TRndTacHsm.RandomMap");
-                                terrainBuffer[sum38] = 254;
-                                int sum39 = TacticalArithmetic.Add(column * 2, right: 1, procedure: "TRndTacHsm.RandomMap");
-                                (k, hexX) = HexGeometry.CenterHexNumberToHex(sum39, row, hexNumber: 6);
-                                int sum40 = TacticalArithmetic.Add(hexX * 65, right: k, procedure: "TRndTacHsm.RandomMap");
-                                terrainBuffer[sum40] = 254;
+                                int hexXForMarker254Hex1 = TacticalArithmetic.Add(column * 2, right: 1, procedure: "TRndTacHsm.RandomMap");
+                                (k, hexX) = HexGeometry.CenterHexNumberToHex(hexXForMarker254Hex1, row, hexNumber: 1);
+                                int bufferIndexFor254Hex1 = TacticalArithmetic.Add(hexX * 65, right: k, procedure: "TRndTacHsm.RandomMap");
+                                terrainBuffer[bufferIndexFor254Hex1] = 254;
+                                int hexXForMarker254Hex2 = TacticalArithmetic.Add(column * 2, right: 1, procedure: "TRndTacHsm.RandomMap");
+                                (k, hexX) = HexGeometry.CenterHexNumberToHex(hexXForMarker254Hex2, row, hexNumber: 2);
+                                int bufferIndexFor254Hex2 = TacticalArithmetic.Add(hexX * 65, right: k, procedure: "TRndTacHsm.RandomMap");
+                                terrainBuffer[bufferIndexFor254Hex2] = 254;
+                                int hexXForMarker254Hex6 = TacticalArithmetic.Add(column * 2, right: 1, procedure: "TRndTacHsm.RandomMap");
+                                (k, hexX) = HexGeometry.CenterHexNumberToHex(hexXForMarker254Hex6, row, hexNumber: 6);
+                                int bufferIndexFor254Hex6 = TacticalArithmetic.Add(hexX * 65, right: k, procedure: "TRndTacHsm.RandomMap");
+                                terrainBuffer[bufferIndexFor254Hex6] = 254;
                                 break;
                             default:
                                 break;
@@ -729,16 +729,16 @@ public sealed class RandomBattleMapGenerator : IDisposable
                             Creator.GetEngine().CombatMap.MapContainer.MapLevels[0].Field[column, row].SetTerrain(TerrainType.FromOriginal(terrainSample));
                             if (j is > 0 and < 19)
                             {
-                                int difference12 = TacticalArithmetic.Subtract(i, right: 1, procedure: "TRndTacHsm.RandomMap");
-                                int resourceIndex = TacticalArithmetic.Add(_terrain[difference12] * 19, right: j, procedure: "TRndTacHsm.RandomMap");
+                                int terrainIndexForResourceCount = TacticalArithmetic.Subtract(i, right: 1, procedure: "TRndTacHsm.RandomMap");
+                                int resourceIndex = TacticalArithmetic.Add(_terrain[terrainIndexForResourceCount] * 19, right: j, procedure: "TRndTacHsm.RandomMap");
                                 if (_resources[resourceIndex].Count > 0)
                                 {
-                                    int difference13 = TacticalArithmetic.Subtract(i, right: 1, procedure: "TRndTacHsm.RandomMap");
-                                    int sum45 = TacticalArithmetic.Add(_terrain[difference13] * 19, right: j, procedure: "TRndTacHsm.RandomMap");
-                                    int random = generator.Next(_resources[sum45].Count);
-                                    int difference14 = TacticalArithmetic.Subtract(i, right: 1, procedure: "TRndTacHsm.RandomMap");
-                                    int sum46 = TacticalArithmetic.Add(_terrain[difference14] * 19, right: j, procedure: "TRndTacHsm.RandomMap");
-                                    _ = _resources[sum46][random].PlaceResourceUser(Creator.GetEngine().CombatMap, column.TruncateToSByte(), row.TruncateToSByte(), 0);
+                                    int terrainIndexForRoll = TacticalArithmetic.Subtract(i, right: 1, procedure: "TRndTacHsm.RandomMap");
+                                    int resourceIndexForRoll = TacticalArithmetic.Add(_terrain[terrainIndexForRoll] * 19, right: j, procedure: "TRndTacHsm.RandomMap");
+                                    int random = generator.Next(_resources[resourceIndexForRoll].Count);
+                                    int terrainIndexForPlace = TacticalArithmetic.Subtract(i, right: 1, procedure: "TRndTacHsm.RandomMap");
+                                    int resourceIndexForPlace = TacticalArithmetic.Add(_terrain[terrainIndexForPlace] * 19, right: j, procedure: "TRndTacHsm.RandomMap");
+                                    _ = _resources[resourceIndexForPlace][random].PlaceResourceUser(Creator.GetEngine().CombatMap, column.TruncateToSByte(), row.TruncateToSByte(), 0);
                                 }
                             }
                         }
@@ -941,7 +941,7 @@ public sealed class RandomBattleMapGenerator : IDisposable
                 if (itemHexSprite is null)
                 {
                     itemHexSprite = new TacticalBattleItemHexSprite(null) { Holder = Creator.CreationHolder() };
-                    isPlaced = getUnitPositionCombatMap.PlaceHex(itemHexSprite, j, temporary, L: 0);
+                    isPlaced = getUnitPositionCombatMap.PlaceHex(itemHexSprite, j, temporary, mapLevel: 0);
                 }
 
                 if (isPlaced)
@@ -1090,7 +1090,7 @@ public sealed class RandomBattleMapGenerator : IDisposable
             TacticalArithmetic.AddTo(ref hexNumber, amount: 1, procedure: "TRndTacHsm.SetupUnit");
         }
         while (!(slot != 8 && targetHexSprite is null));
-        _ = combatMap.PlaceHex(unitHexSprite, hexX, hexY, L: 0);
+        _ = combatMap.PlaceHex(unitHexSprite, hexX, hexY, mapLevel: 0);
         CombatMap engineCombatMap = Creator.GetEngine().CombatMap;
         if (HexGeometry.DeltaHexToHexNumber(engineCombatMap.Combat.CombatData.Location.X, engineCombatMap.Combat.CombatData.Location.Y, engineCombatMap.Combat.CombatData.AttackerLocation.X, engineCombatMap.Combat.CombatData.AttackerLocation.Y) == position && engineCombatMap.Players.GetPlayers(unitHexSprite.Unit.CombatPlayer).LastX == 0)
         {

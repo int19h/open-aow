@@ -79,12 +79,12 @@ public sealed class Item : AbilityOwner, IOwned<ItemOwner>, IOwnedSink<ItemOwner
             bool systemItem = ownerLibrary is not null
                 ? ReferenceEquals(ownerLibrary, GetEngine().GamePack.ItemLibraries.SystemLibrary)
                 : LibraryName is "" or "SystemLibrary";
-            string modId = ownerLibrary is not null ? ownerLibrary.Name : LibraryName;
+            string libraryName = ownerLibrary is not null ? ownerLibrary.Name : LibraryName;
             // The item that sits in a library is that library's template. Its stored LibraryName can name another library.
             Item? template = ownerLibrary is not null
                 ? this
                 : GetEngine().GamePack.ItemLibraries.FindItem(LibraryName, libraryId: LibraryId);
-            return CatalogName.ForLibraryEntry(CatalogMaps.Items, libraryId: LibraryId, systemLibrary: systemItem, modId: modId,
+            return CatalogName.ForLibraryEntry(CatalogMaps.Items, libraryId: LibraryId, systemLibrary: systemItem, modId: libraryName,
                 derivedName: CatalogName.ForItem(template ?? this), library: "SystemLibrary");
         }
     }
@@ -271,12 +271,12 @@ public sealed class Item : AbilityOwner, IOwned<ItemOwner>, IOwnedSink<ItemOwner
             else
             {
                 Spell spell = GetEngine().GamePack.SpellControl[SpellId.FromInt32(SpellIdExtensions.ToOriginal(_spellId))];
-                return new Verdict.Refused(AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), S: s_itemSpellAlreadyResearchedFormat), arguments: [spell.SpellName]));
+                return new Verdict.Refused(AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), text: s_itemSpellAlreadyResearchedFormat), arguments: [spell.SpellName]));
             }
         }
         else
         {
-            return new Verdict.Refused(AbilityRules.TranslateResourceString(GetEngine(), S: s_itemNotUsableText));
+            return new Verdict.Refused(AbilityRules.TranslateResourceString(GetEngine(), text: s_itemNotUsableText));
         }
     }
 
@@ -286,14 +286,14 @@ public sealed class Item : AbilityOwner, IOwned<ItemOwner>, IOwnedSink<ItemOwner
         ThrowIfDisposed();
         if (CanUse(hero).IsAllowed && !GetEngine().StrategicMap.Players.GetPlayers(hero.Player).GetBusy())
         {
-            ItemTokenEvent eventValue = new(null)
+            ItemTokenEvent tokenEvent = new(null)
             {
                 Holder = CreationHolder(),
                 ItemId = ItemId,
                 HeroId = hero.UnitId,
             };
-            TokenControl eventValueControl = GetEngine().StrategicMap.TokenManager.GetTokenControl(hero.Player);
-            eventValueControl.AddEvent(eventValue);
+            TokenControl tokenControl = GetEngine().StrategicMap.TokenManager.GetTokenControl(hero.Player);
+            tokenControl.AddEvent(tokenEvent);
             return true;
         }
         else
@@ -317,7 +317,7 @@ public sealed class Item : AbilityOwner, IOwned<ItemOwner>, IOwnedSink<ItemOwner
                     {
                         _ = AudioPlayback.PlaySample("SFX\\ATTACK\\MAGICB01.WAV");
                         Spell spell = GetEngine().GamePack.SpellControl[SpellId.FromInt32(SpellIdExtensions.ToOriginal(_spellId))];
-                        string format = AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), S: GameText.ResearchedFormat), arguments: [spell.SpellName]);
+                        string format = AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), text: GameText.ResearchedFormat), arguments: [spell.SpellName]);
                         GetEngine().StrategicMap.ShowMessage(format);
                     }
 
@@ -339,14 +339,14 @@ public sealed class Item : AbilityOwner, IOwned<ItemOwner>, IOwnedSink<ItemOwner
     }
 
     // Army.PAS:4418
-    public void Show(int X, int Y, in LockedSurface surface)
+    public void Show(int x, int y, in LockedSurface surface)
     {
         ThrowIfDisposed();
         ItemGraphics? graphics = GetEngine().GamePack.ItemGraphicsResources.GetItemGraphics(_itemGraphicsIndex);
         if (graphics is not null)
         {
             _ = graphics.AddRef();
-            graphics.ItemImage?.Show(X, Y, lockedSurface: surface);
+            graphics.ItemImage?.Show(x, y, lockedSurface: surface);
             _ = graphics.Release();
         }
     }
@@ -419,7 +419,7 @@ public sealed class Item : AbilityOwner, IOwned<ItemOwner>, IOwnedSink<ItemOwner
             result = LibraryName;
             if (IsEmpty(result))
             {
-                return AbilityRules.TranslateResourceString(GetEngine(), S: GameText.SystemText);
+                return AbilityRules.TranslateResourceString(GetEngine(), text: GameText.SystemText);
             }
         }
 
@@ -489,7 +489,7 @@ public sealed class Item : AbilityOwner, IOwned<ItemOwner>, IOwnedSink<ItemOwner
             if (hexSprite is null)
             {
                 hexSprite = new ItemHexSprite(null) { Holder = CreationHolder() };
-                if (!map.PlaceHex(hexSprite, x, y, L: level))
+                if (!map.PlaceHex(hexSprite, x, y, mapLevel: level))
                 {
                     hexSprite.Dispose();
                     hexSprite = null;

@@ -8,28 +8,28 @@ namespace Aow.Game.World.Movement;
 
 public partial class MoveControl
 {
-    public void CalculatePath(MovePath path, int x, int y, int level)
+    public void CalculatePath(MovePath path, int x, int y, int mapLevel)
     {
         DelphiAssert.Assert(_status.Contains(Statuses.Activated), message: "Assertion failure", file: @"D:\AoWDev\AoWE\inc\MoveT.PAS", line: 0x7e4f);
         path.Clear();
-        if (level >= Map.MapContainer.LevelCount)
+        if (mapLevel >= Map.MapContainer.LevelCount)
         {
             return;
         }
 
-        SetMapL(Map.MapContainer.GetMapLevel(level));
-        MapField? field = MapLevel.GetField(x, y);
-        int points = Settings.GetMovePoints(field.HexX, field.HexY, field.HexLevel);
+        SetMapL(Map.MapContainer.GetMapLevel(mapLevel));
+        MapField? currentField = MapLevel.GetField(x, y);
+        int points = Settings.GetMovePoints(currentField.HexX, currentField.HexY, currentField.HexLevel);
         bool hasFailed = points == 0xffffff;
         MapField? neighbor = null;
-        while (field is not null && (field.HexX != Source.X || field.HexY != Source.Y || field.HexLevel != Source.MapLevel) && !hasFailed)
+        while (currentField is not null && (currentField.HexX != Source.X || currentField.HexY != Source.Y || currentField.HexLevel != Source.MapLevel) && !hasFailed)
         {
-            _ = path.AddMapCoordinate(field.HexX, field.HexY, field.HexLevel);
-            int cost = _movePoint(field, 1);
+            _ = path.AddMapCoordinate(currentField.HexX, currentField.HexY, currentField.HexLevel);
+            int cost = _movePoint(currentField, 1);
             bool found = false;
             for (int direction = 1; !found && direction <= 6; direction++)
             {
-                neighbor = NeighborField(field, direction);
+                neighbor = NeighborField(currentField, direction);
                 if (Settings.GetMovePoints(neighbor.HexX, neighbor.HexY, neighbor.HexLevel) != points - cost)
                 {
                     continue;
@@ -37,7 +37,7 @@ public partial class MoveControl
 
                 bool isSource = neighbor.HexX == Source.X && neighbor.HexY == Source.Y && neighbor.HexLevel == Source.MapLevel;
                 int over = isSource || (neighbor.FieldFlags & MapField.MoveOverFlag) == 0 ? 1 : neighbor.CanMoveOver(this);
-                found = over != 0 && ((field.FieldFlags & MapField.MoveOnFlag) == 0 || field.CanMoveOn(this, defaultCode: cost, moveOverCode: over) != MovePoints.Impassable);
+                found = over != 0 && ((currentField.FieldFlags & MapField.MoveOnFlag) == 0 || currentField.CanMoveOn(this, defaultCode: cost, moveOverCode: over) != MovePoints.Impassable);
             }
             MapField? previous;
             if (found)
@@ -48,7 +48,7 @@ public partial class MoveControl
             }
             else
             {
-                previous = FindSubMoveOrigin(field);
+                previous = FindSubMoveOrigin(currentField);
                 if (previous is not null && path.IndexOfMapCoordinate(previous.HexX, previous.HexY, mapLevel: previous.HexLevel) == -1)
                 {
                     points = Settings.GetMovePoints(previous.HexX, previous.HexY, previous.HexLevel);
@@ -58,19 +58,19 @@ public partial class MoveControl
             }
             if (previous is not null && found)
             {
-                path.List[path.Count - 1] = path.List[path.Count - 1] with { MoveCost = (sbyte)(Settings.GetMovePoints(field.HexX, field.HexY, field.HexLevel) - points) };
+                path.List[path.Count - 1] = path.List[path.Count - 1] with { MoveCost = (sbyte)(Settings.GetMovePoints(currentField.HexX, currentField.HexY, currentField.HexLevel) - points) };
             }
 
-            field = previous;
+            currentField = previous;
             hasFailed = !found;
         }
         if (hasFailed)
         {
             path.Clear();
         }
-        else if (field is not null && points == 0)
+        else if (currentField is not null && points == 0)
         {
-            _ = path.AddMapCoordinate(field.HexX, field.HexY, field.HexLevel);
+            _ = path.AddMapCoordinate(currentField.HexX, currentField.HexY, currentField.HexLevel);
         }
 
         StrategicMap strategicMap = Map.GetEngine().StrategicMap;
@@ -90,19 +90,19 @@ public partial class MoveControl
     {
         int initialOverCode = moveOverCode;
         int count = 0, points = Settings.GetMovePoints(origin.HexX, origin.HexY, origin.HexLevel);
-        MapField field = origin;
+        MapField currentField = origin;
         bool canContinue = true;
         while (canContinue)
         {
-            field = NeighborField(field, direction);
-            int cost = _movePoint(field, moveOverCode);
+            currentField = NeighborField(currentField, direction);
+            int cost = _movePoint(currentField, moveOverCode);
             if (cost < 0)
             {
                 break;
             }
 
             points += cost;
-            int oldPoints = Settings.GetMovePoints(field.HexX, field.HexY, field.HexLevel);
+            int oldPoints = Settings.GetMovePoints(currentField.HexX, currentField.HexY, currentField.HexLevel);
             if (oldPoints <= points || points > MovePointsLimit)
             {
                 break;
@@ -110,16 +110,16 @@ public partial class MoveControl
 
             if (Mode.Contains(MoveModes.LogProcessedMapFields) && oldPoints == 0xff_ff_ff)
             {
-                _ = _processedMapFields.Add(field);
+                _ = _processedMapFields.Add(currentField);
             }
 
-            if (field.HexX == Destination.X && field.HexY == Destination.Y && field.HexLevel == Destination.MapLevel)
+            if (currentField.HexX == Destination.X && currentField.HexY == Destination.Y && currentField.HexLevel == Destination.MapLevel)
             {
                 MovePointsLimit = points;
             }
 
-            Settings.SetMovePoints(field.HexX, field.HexY, field.HexLevel, value: points);
-            moveOverCode = (field.FieldFlags & MapField.MoveOverFlag) == 0 ? 1 : field.CanMoveOver(this);
+            Settings.SetMovePoints(currentField.HexX, currentField.HexY, currentField.HexLevel, movePoints: points);
+            moveOverCode = (currentField.FieldFlags & MapField.MoveOverFlag) == 0 ? 1 : currentField.CanMoveOver(this);
 
             canContinue = moveOverCode != 0;
             if (canContinue)

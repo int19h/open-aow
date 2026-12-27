@@ -54,7 +54,7 @@ public class TornadoTokenEvent(CustomNode? owner) : GlobalTargetSpellTokenEvent(
             gamePack.SpellControl[SpellId.FromInt32(SpellIdExtensions.ToOriginal(EventSpellId))].CastingDone(source, mana: EventMana);
             _ = GetEngine().StrategicMap.ValidateObservation(source.Player, Location.X, Location.Y, Location.MapLevel, radius: 2);
             StrategicMap strategicMap = GetEngine().StrategicMap;
-            if (source.Player == strategicMap.SeatedPlayer || strategicMap.Watching(Location.X, Location.Y, L: Location.MapLevel, radius: 2))
+            if (source.Player == strategicMap.SeatedPlayer || strategicMap.Watching(Location.X, Location.Y, mapLevel: Location.MapLevel, radius: 2))
             {
                 _ = GetEngine().GamePack.SpellControl[SpellId.FromInt32(SpellIdExtensions.ToOriginal(EventSpellId))].CastSounds.Play(0);
             }
@@ -113,18 +113,18 @@ public class TornadoTokenEvent(CustomNode? owner) : GlobalTargetSpellTokenEvent(
                 if (selection != 0)
                 {
                     ArmyEventLog log = new(null, holder: CreationHolder()) { Player = source.Player };
-                    string tornado = AbilityRules.TranslateResourceString(GetEngine(), S: GameText.TornadoText);
-                    log.ArmyText = Format(AbilityRules.TranslateResourceString(GetEngine(), S: GameText.CastFormat), args: [tornado]);
-                    string tornadoText = AbilityRules.TranslateResourceString(GetEngine(), S: GameText.TornadoText);
+                    string tornado = AbilityRules.TranslateResourceString(GetEngine(), text: GameText.TornadoText);
+                    log.ArmyText = Format(AbilityRules.TranslateResourceString(GetEngine(), text: GameText.CastFormat), args: [tornado]);
+                    string tornadoText = AbilityRules.TranslateResourceString(GetEngine(), text: GameText.TornadoText);
                     _ = log.ArmyMessages.Add(tornadoText);
                     log.ArmyIcon = 2;
                     log.ArmyView.Setup(armyHexSprite.Army, selection);
-                    EventLog.DistributeLocationEventLog(y: armyHexSprite.HexY, x: armyHexSprite.HexX, log: log, player: PlayerId.FromOriginal((sbyte)PlayerIdExtensions.ToOriginal(EventPlayerIndex)), level: armyHexSprite.HexLevel, execute: true);
+                    EventLog.DistributeLocationEventLog(y: armyHexSprite.HexY, x: armyHexSprite.HexX, log: log, player: PlayerId.FromOriginal((sbyte)PlayerIdExtensions.ToOriginal(EventPlayerIndex)), mapLevel: armyHexSprite.HexLevel, execute: true);
                     MapCoordinate location = GetEngine().GamePack.SpellControl.GetSpell<Tornado>(SpellId.Tornado).CalculateWarpLocation(armyHexSprite, selection);
                     if (location != MapCoordinate.None)
                     {
                         StrategicMap watchingStrategicMap = GetEngine().StrategicMap;
-                        if (source.Player == watchingStrategicMap.SeatedPlayer || watchingStrategicMap.Watching(Location.X, Location.Y, L: Location.MapLevel, radius: 2))
+                        if (source.Player == watchingStrategicMap.SeatedPlayer || watchingStrategicMap.Watching(Location.X, Location.Y, mapLevel: Location.MapLevel, radius: 2))
                         {
                             _ = GetEngine().GamePack.SpellControl[SpellId.FromInt32(SpellIdExtensions.ToOriginal(EventSpellId))].CastSounds.Play(1);
                         }
@@ -138,7 +138,7 @@ public class TornadoTokenEvent(CustomNode? owner) : GlobalTargetSpellTokenEvent(
                             {
                                 animation = new ImageSequenceAnimation(null) { Holder = CreationHolder() };
                                 animation.SetImageSequence(engineGamePack.SpellControl[SpellId.FromInt32(SpellIdExtensions.ToOriginal(EventSpellId))].CastImages.ImageSequences[1]);
-                                _ = GetEngine().StrategicMap.PlaceHex(animation, Location.X, Location.Y, L: Location.MapLevel);
+                                _ = GetEngine().StrategicMap.PlaceHex(animation, Location.X, Location.Y, mapLevel: Location.MapLevel);
                             }
                         }
 
@@ -150,7 +150,7 @@ public class TornadoTokenEvent(CustomNode? owner) : GlobalTargetSpellTokenEvent(
                             {
                                 animation = new ImageSequenceAnimation(null) { Holder = CreationHolder() };
                                 animation.SetImageSequence(setImageSequenceGamePack.SpellControl[SpellId.FromInt32(SpellIdExtensions.ToOriginal(EventSpellId))].CastImages.ImageSequences[1]);
-                                _ = GetEngine().StrategicMap.PlaceHex(animation, location.X, location.Y, L: location.MapLevel);
+                                _ = GetEngine().StrategicMap.PlaceHex(animation, location.X, location.Y, mapLevel: location.MapLevel);
                             }
                         }
 
@@ -168,7 +168,7 @@ public class TornadoTokenEvent(CustomNode? owner) : GlobalTargetSpellTokenEvent(
                                 {
                                     troopObject = armyHexSprite.Army.Units.GetUnit(unitIndex);
                                     _ = movedUnits.AddUnit(troopObject);
-                                    ArmyHexSprite? placed = troopObject.Place(location.X, location.Y, L: location.MapLevel, player: PlayerId.FromOriginal((sbyte)(byte)PlayerIdExtensions.ToOriginal(armyHexSprite.Army.Player)), mode: UnitPlaceModes.None);
+                                    ArmyHexSprite? placed = troopObject.Place(location.X, location.Y, mapLevel: location.MapLevel, player: PlayerId.FromOriginal((sbyte)(byte)PlayerIdExtensions.ToOriginal(armyHexSprite.Army.Player)), mode: UnitPlaceModes.None);
                                     placed?.Army.UpdateExploration();
                                 }
                             }

@@ -135,15 +135,15 @@ public class ImageLibraryTerrainMapObject(CustomNode? owner) : MultiHexMapObject
         {
             TerrainList terrainList = new();
             terrainList.Assign(Resource.TerrainList);
-            for (int i = 0, last = terrainList.Count - 1; i <= last; i++)
+            for (int terrainIndex = 0, last = terrainList.Count - 1; terrainIndex <= last; terrainIndex++)
             {
-                if (terrainList.GetTerrain(i).Value is not null)
+                if (terrainList.GetTerrain(terrainIndex).Value is not null)
                 {
-                    terrainList.SetTerrain(i, value: TerrainType);
+                    terrainList.SetTerrain(terrainIndex, terrainNumber: TerrainType);
                 }
             }
 
-            canPlaceHere = canPlaceHere && mapContainer.Map.CanChangeTerrain(this, hexX, hexY, hexLevel, terrain: terrainList);
+            canPlaceHere = canPlaceHere && mapContainer.Map.CanChangeTerrain(this, hexX, hexY, hexLevel, terrainList: terrainList);
         }
 
         return canPlaceHere;

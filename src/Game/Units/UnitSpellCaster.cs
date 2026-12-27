@@ -42,7 +42,7 @@ public partial class UnitSpellCaster : SpellCaster
 
         if (SelectionMask == 0)
         {
-            return new Verdict.Refused(AbilityRules.TranslateResourceString(GetEngine(), S: GameText.NoUnitSelectedText));
+            return new Verdict.Refused(AbilityRules.TranslateResourceString(GetEngine(), text: GameText.NoUnitSelectedText));
         }
 
         if (strategicMap.Players.GetPlayers(hero.Player).MagicControl.GetCheatEnabled())
@@ -66,10 +66,10 @@ public partial class UnitSpellCaster : SpellCaster
         }
 
         return mana > hero.GetCastingPoints()
-            ? new Verdict.Refused(AbilityRules.TranslateResourceString(GetEngine(), S: GameText.NotEnoughChannelingPointsText))
+            ? new Verdict.Refused(AbilityRules.TranslateResourceString(GetEngine(), text: GameText.NotEnoughChannelingPointsText))
             : mana <= strategicMap.Players.GetPlayers(hero.Player).MagicControl.Mana
                 ? Verdict.Allow
-                : new Verdict.Refused(AbilityRules.TranslateResourceString(GetEngine(), S: GameText.NotEnoughManaText));
+                : new Verdict.Refused(AbilityRules.TranslateResourceString(GetEngine(), text: GameText.NotEnoughManaText));
     }
 
     // Spells.PAS:981
@@ -129,9 +129,9 @@ public partial class UnitSpellCaster : SpellCaster
     // Spells.PAS:869
     public void SetSelection(int selection)
     {
-        int value = selection;
+        int validSelection = selection;
         Troop? source = GetEngine().StrategicMap.UnitControl.FindUnit(CasterSourceId);
-        value = GetEngine().GamePack.SpellControl.GetSpell<UnitSpell>(CasterSpellId).ValidateUnitSelection(source, targets: TargetUnits, selection: value);
-        SelectionMask = value;
+        validSelection = GetEngine().GamePack.SpellControl.GetSpell<UnitSpell>(CasterSpellId).ValidateUnitSelection(source, targets: TargetUnits, selection: validSelection);
+        SelectionMask = validSelection;
     }
 }

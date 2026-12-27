@@ -70,9 +70,9 @@ public class BlastStorm(CustomNode? owner) : Storm(owner)
         dimensions.Bottom = stormImage.Height >>> 1;
         SetDimensions(dimensions);
         StrategicMap strategicMap = engine.StrategicMap;
-        _ = strategicMap.ValidateTerrainObservation(strategicMap.CurrentPlayer, x, y, L: mapLevel, radius: 4);
+        _ = strategicMap.ValidateTerrainObservation(strategicMap.CurrentPlayer, x, y, mapLevel: mapLevel, radius: 4);
         StrategicMap engineStrategicMap = engine.StrategicMap;
-        if (engineStrategicMap.CurrentPlayer == engineStrategicMap.SeatedPlayer || engineStrategicMap.TerrainVisible(x, y, L: mapLevel, radius: 4))
+        if (engineStrategicMap.CurrentPlayer == engineStrategicMap.SeatedPlayer || engineStrategicMap.TerrainVisible(x, y, mapLevel: mapLevel, radius: 4))
         {
             _ = AudioPlayback.PlaySample("SFX\\ATTACK\\STORMBIG.WAV");
         }
@@ -90,7 +90,7 @@ public class BlastStorm(CustomNode? owner) : Storm(owner)
             int hexLevel = HexLevel;
             int hexY = HexY;
             int hexX = HexX;
-            _ = engine.StrategicMap.ChangeTerrain(null, hexX, hexY, L: hexLevel, radius: 1, changeTerrainProc: ChangeStormTerrain, terrainChangedProc: StormTerrainChanged);
+            _ = engine.StrategicMap.ChangeTerrain(null, hexX, hexY, mapLevel: hexLevel, radius: 1, changeTerrain: ChangeStormTerrain, terrainChanged: StormTerrainChanged);
         }
         else
         {
@@ -99,7 +99,7 @@ public class BlastStorm(CustomNode? owner) : Storm(owner)
                 int hexLevel = HexLevel;
                 int hexY = HexY;
                 int hexX = HexX;
-                _ = engine.StrategicMap.ChangeTerrain(null, hexX, hexY, L: hexLevel, radius: 2, changeTerrainProc: ChangeStormTerrain, terrainChangedProc: StormTerrainChanged);
+                _ = engine.StrategicMap.ChangeTerrain(null, hexX, hexY, mapLevel: hexLevel, radius: 2, changeTerrain: ChangeStormTerrain, terrainChanged: StormTerrainChanged);
             }
             else
             {
@@ -108,7 +108,7 @@ public class BlastStorm(CustomNode? owner) : Storm(owner)
                     int hexLevel = HexLevel;
                     int hexY = HexY;
                     int hexX = HexX;
-                    _ = engine.StrategicMap.ChangeTerrain(null, hexX, hexY, L: hexLevel, radius: 3, changeTerrainProc: ChangeStormTerrain, terrainChangedProc: StormTerrainChanged);
+                    _ = engine.StrategicMap.ChangeTerrain(null, hexX, hexY, mapLevel: hexLevel, radius: 3, changeTerrain: ChangeStormTerrain, terrainChanged: StormTerrainChanged);
                 }
                 else
                 {
@@ -117,7 +117,7 @@ public class BlastStorm(CustomNode? owner) : Storm(owner)
                         int hexLevel = HexLevel;
                         int hexY = HexY;
                         int hexX = HexX;
-                        _ = engine.StrategicMap.ChangeTerrain(null, hexX, hexY, L: hexLevel, radius: 4, changeTerrainProc: ChangeStormTerrain, terrainChangedProc: StormTerrainChanged);
+                        _ = engine.StrategicMap.ChangeTerrain(null, hexX, hexY, mapLevel: hexLevel, radius: 4, changeTerrain: ChangeStormTerrain, terrainChanged: StormTerrainChanged);
                     }
                 }
             }

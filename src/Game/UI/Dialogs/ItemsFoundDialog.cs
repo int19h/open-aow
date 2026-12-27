@@ -113,7 +113,7 @@ public sealed partial class ItemsFoundDialog(UIContext ui) : UIModule(ui)
                     // The test above found the text.
                     TextControlItem id = UI.Engine.StrategicMap.TextControl.FindId(55)!;
                     eventValue.Message.Assign(id.Text);
-                    UI.Engine.StrategicMap.TriggerExecuteEventLog(eventValue, immediate: true, done: null);
+                    UI.Engine.StrategicMap.TriggerExecuteEventLog(eventValue, isImmediate: true, done: null);
                 }
             }
         }

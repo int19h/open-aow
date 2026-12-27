@@ -956,7 +956,7 @@ public sealed class BattleAI(EngineObject creator) : IDisposable
         int pathCost;
         if (unit.MovePoints > 0)
         {
-            Creator.GetEngine().CombatMap.MoveControl.CalculatePath(settings, path: basePath, targetX.TruncateToSByte(), targetY.TruncateToSByte(), L: 0);
+            Creator.GetEngine().CombatMap.MoveControl.CalculatePath(settings, path: basePath, targetX.TruncateToSByte(), targetY.TruncateToSByte(), mapLevel: 0);
             (pathCost, terrainValue) = MakeTerrainPath(settings, path: basePath, unit, ignore: target, freeStrikes: true, findWalls: target is TacticalBattleUnit && _side == CombatSideIndex.Attacker, cost: 1);
             i = 0;
             int last = basePath.Count - 1;

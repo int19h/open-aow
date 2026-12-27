@@ -44,7 +44,7 @@ public sealed class PortReview578Tests
 
         public override int GetHitPoints() => _hitPoints;
 
-        public override void SetHitPoints(sbyte value) => _hitPoints = value;
+        public override void SetHitPoints(sbyte hitPoints) => _hitPoints = hitPoints;
 
         public override int GetHits() => 10;
 
@@ -187,17 +187,17 @@ public sealed class PortReview578Tests
         blankField.OverlayType = null;
 
         AbstractRoadResource roadResource = new(null) { Holder = EngineFixture.Engine };
-        roadResource.TerrainList.SetTerrain(0, value: (int)TerrainType.Grass);
+        roadResource.TerrainList.SetTerrain(0, terrainNumber: (int)TerrainType.Grass);
         roadResource.TerrainList.SetOverlay(0, overlayNumber: (int)OverlayType.Road);
         AbstractRoad road = new(null) { Holder = EngineFixture.Engine };
         road.SetResource(roadResource);
-        Assert.True(map.PlaceHex(road, hexX: 2, hexY: 1, L: 0));
+        Assert.True(map.PlaceHex(road, hexX: 2, hexY: 1, mapLevel: 0));
         blankField.UpdateTerrain();
         Assert.Equal((sbyte)TerrainType.Grass, blankField.TerrainNumber);
         Assert.Equal(OverlayType.Road, blankField.OverlayType);
 
         // All three MapObjectResourceTerrainControl entries return null for terrain -1.
-        Assert.Null(pack.RoadControl.Place(container, 2, 1, L: 0, terrainType: -1));
+        Assert.Null(pack.RoadControl.Place(container, 2, 1, mapLevel: 0, terrainType: -1));
         Assert.Null(pack.RoadControl.PlaceClass(container, 2, 1, mapLevel: 0, terrainType: -1, classId: roadResource.EngineClass.ClassId));
         Assert.Null(pack.RoadControl.CreateMapObject(-1));
 
@@ -533,8 +533,8 @@ public sealed class PortReview578Tests
 
         _ = CreateGrid(map, width: 5, height: 5, terrain: TerrainType.Grass);
 
-        AssertionFailedException fogError = Assert.Throws<AssertionFailedException>(() => map.FogArea(2, 2, level: 0, range: 16));
-        AssertionFailedException unfogError = Assert.Throws<AssertionFailedException>(() => map.UnFogArea(2, 2, level: 0, range: 16));
+        AssertionFailedException fogError = Assert.Throws<AssertionFailedException>(() => map.FogArea(2, 2, mapLevel: 0, range: 16));
+        AssertionFailedException unfogError = Assert.Throws<AssertionFailedException>(() => map.UnFogArea(2, 2, mapLevel: 0, range: 16));
 
         Assert.Contains("Invalid Unfog Range", fogError.Message, comparisonType: StringComparison.Ordinal);
         Assert.Contains("Invalid Unfog Range", unfogError.Message, comparisonType: StringComparison.Ordinal);
@@ -570,18 +570,18 @@ public sealed class PortReview578Tests
             hiddenArmy.Army.SetPlayer(PlayerId.Player2);
             WoundedUnit hiddenUnit = new(null) { Holder = EngineFixture.Engine };
             Assert.True(hiddenArmy.Army.AddUnit(hiddenUnit));
-            Assert.True(map.PlaceHex(hiddenArmy, hexX: 2, hexY: 2, L: 0));
+            Assert.True(map.PlaceHex(hiddenArmy, hexX: 2, hexY: 2, mapLevel: 0));
             hiddenArmy.Army.Update();
 
             ArmyHexSprite visibleArmy = new(null) { Holder = EngineFixture.Engine };
             visibleArmy.Army.SetPlayer(PlayerId.Player1);
             WoundedUnit visibleUnit = new(null) { Holder = EngineFixture.Engine };
             Assert.True(visibleArmy.Army.AddUnit(visibleUnit));
-            Assert.True(map.PlaceHex(visibleArmy, hexX: 16, hexY: 2, L: 0));
+            Assert.True(map.PlaceHex(visibleArmy, hexX: 16, hexY: 2, mapLevel: 0));
             visibleArmy.Army.Update();
 
-            Assert.False(map.VisibleForPlayer(2, 2, level: 0, player: PlayerId.Player1));
-            Assert.True(map.VisibleForPlayer(16, 2, level: 0, player: PlayerId.Player1));
+            Assert.False(map.VisibleForPlayer(2, 2, mapLevel: 0, player: PlayerId.Player1));
+            Assert.True(map.VisibleForPlayer(16, 2, mapLevel: 0, player: PlayerId.Player1));
 
             using HealingShowersTokenEvent hiddenCast = new(null) { Holder = EngineFixture.Engine };
             hiddenCast.Initialize(SpellId.HealingShowers, playerIndex: PlayerId.Player1, sourceId: 0, mana: 0);

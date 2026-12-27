@@ -202,7 +202,7 @@ public sealed class BattleRules681Tests(ITestOutputHelper output)
         Unit unit = OneArmyPerHex682Tests.NewUnit(map, name: "Human Swordsman");
         Assert.True(attacker.Army.AddUnit(unit));
         unit.SetMovePoints(unit.Moves);
-        Assert.True(map.PlaceHex(attacker, from.X, from.Y, L: from.MapLevel));
+        Assert.True(map.PlaceHex(attacker, from.X, from.Y, mapLevel: from.MapLevel));
         MovePath path = [];
         _ = path.AddMapCoordinate(city.MapCoordinate.X, city.MapCoordinate.Y, mapLevel: city.MapCoordinate.MapLevel);
         _ = path.AddMapCoordinate(from.X, from.Y, mapLevel: from.MapLevel);
@@ -227,7 +227,7 @@ public sealed class BattleRules681Tests(ITestOutputHelper output)
             {
                 map.RequestCombatType = asks;
                 map.ConnectionType = connection;
-                bool opensWindow = log.Execute(immediate: false, trigger: ExecuteTrigger.NewTurn, done: null);
+                bool opensWindow = log.Execute(isImmediate: false, trigger: ExecuteTrigger.NewTurn, done: null);
                 output.WriteLine($"ask {asks}, {connection}: window {opensWindow}");
                 Assert.Equal(emulatesOriginalBugs && asks && connection == PlayerConnectionType.Email, actual: opensWindow);
             }
@@ -251,7 +251,7 @@ public sealed class BattleRules681Tests(ITestOutputHelper output)
         for (int direction = 1; direction <= 6; direction++)
         {
             (int x, int y) = HexGeometry.CenterHexNumberToHex(city.MapCoordinate.X, city.MapCoordinate.Y, hexNumber: direction);
-            if (map.PlaceHex(sprite, x, y, L: city.MapCoordinate.MapLevel))
+            if (map.PlaceHex(sprite, x, y, mapLevel: city.MapCoordinate.MapLevel))
             {
                 return;
             }

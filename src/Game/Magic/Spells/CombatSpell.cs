@@ -128,11 +128,11 @@ public class CombatSpell : Spell
         // The prefetch gives every spell command its target.
         CombatObject target = command.Target!;
         CombatAction? action;
-        for (int i = 0, last = CombatInfo.RepeatCount - 1; i <= last; i++)
+        for (int repeatIndex = 0, last = CombatInfo.RepeatCount - 1; repeatIndex <= last; repeatIndex++)
         {
             if (!target.Status.Contains(CombatObjectStatuses.Destroyed))
             {
-                action = CreateCombatAction(source, target, chargeMana: i == 0);
+                action = CreateCombatAction(source, target, chargeMana: repeatIndex == 0);
                 source.Combat.ExecuteCombatAction(action);
             }
         }
@@ -162,10 +162,10 @@ public class CombatSpell : Spell
             }
 
             CombatObject other;
-            for (int i = combat.Sides[(int)target.Side].GetCount() - 1; i >= 0; i--)
+            for (int repeatIndex = combat.Sides[(int)target.Side].GetCount() - 1; repeatIndex >= 0; repeatIndex--)
             {
                 CombatSideIndex side = target.Side;
-                other = combat.Sides[(int)side].GetObjects(i);
+                other = combat.Sides[(int)side].GetObjects(repeatIndex);
                 bool isAffected = other != target && other.GetEnabled() && other.Position >>> 4 == target.Position >>> 4 && distance >= other.FastBattleRoundDistance();
                 if (isAffected)
                 {
