@@ -2938,7 +2938,7 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
         int enemyValue = 0;
         int friendlyDamage = 0;
         int enemyDamage = 0;
-        DiplomaticRelations relation = AbilityRules.DiplomaticRelation(info.Player, info.IndependentRelation, otherPlayer: Player, otherIndependentRelation: IndependentRelation, engine: GetEngine()).ToFlag();
+        DiplomaticRelations relation = AbilityRules.DiplomaticRelation(info.Player, independentRelation: 0, otherPlayer: Player, otherIndependentRelation: IndependentRelation, engine: GetEngine()).ToFlag();
         if (info.FriendlyRelations.Contains(relation) || info.EnemyRelations.Contains(relation))
         {
             int attack;

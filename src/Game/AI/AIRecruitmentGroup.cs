@@ -16,11 +16,11 @@ public sealed class AIRecruitmentGroup(CustomNode? owner) : EngineObject(owner),
 
     void IOwnedSink<AIRecruitmentGroupList>.SetOwner(AIRecruitmentGroupList owner) => SetOwner(owner);
 
-    public MapCoordinate Location { get; set; }
+    public MapCoordinate Location { get; init; }
     // The finder sets it. Each list that has this entry holds the group.
     public AIGroup Group { get; init; } = null!;
-    public int MovePoints { get; set; }
-    public int TransporterId { get; set; }
+    public int MovePoints { get; init; }
+    public int TransporterId { get; init; }
     public int PathStrength { get; set; }
 
     // AIGroup.pas:788

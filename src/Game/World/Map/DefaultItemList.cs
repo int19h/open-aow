@@ -12,7 +12,6 @@ public class DefaultItemList<TItem> : Persistent, IReadOnlyList<TItem> where TIt
 {
     private TItem[] _list = [];
     private int _count;
-    private int _capacity;
 
     // HSEngine.pas:1673
     internal TItem Get(int index) => index < 0 || index >= _count ? Default : _list[index];
@@ -41,10 +40,10 @@ public class DefaultItemList<TItem> : Persistent, IReadOnlyList<TItem> where TIt
             Error("List capacity out of bounds (%d)", value: newCapacity);
         }
 
-        if (newCapacity != _capacity)
+        if (newCapacity != Capacity)
         {
             Array.Resize(ref _list, newSize: newCapacity);
-            _capacity = newCapacity;
+            Capacity = newCapacity;
         }
     }
 
@@ -56,7 +55,7 @@ public class DefaultItemList<TItem> : Persistent, IReadOnlyList<TItem> where TIt
             Error("List count out of bounds (%d)", value: newCount);
         }
 
-        if (newCount > _capacity)
+        if (newCount > Capacity)
         {
             SetCapacity(newCount);
         }
@@ -72,8 +71,8 @@ public class DefaultItemList<TItem> : Persistent, IReadOnlyList<TItem> where TIt
     // HSEngine.pas:1681
     protected internal virtual void Grow()
     {
-        int delta = _capacity > 64 ? _capacity / 4 : _capacity > 8 ? 16 : 4;
-        SetCapacity(_capacity + delta);
+        int delta = Capacity > 64 ? Capacity / 4 : Capacity > 8 ? 16 : 4;
+        SetCapacity(Capacity + delta);
     }
 
     // HSEngine.pas:1587
@@ -85,7 +84,7 @@ public class DefaultItemList<TItem> : Persistent, IReadOnlyList<TItem> where TIt
         if (source is DefaultItemList<TItem> list)
         {
             _count = list._count;
-            SetCapacity(list._capacity);
+            SetCapacity(list.Capacity);
             Array.Copy(list._list, sourceIndex: 0, destinationArray: _list, destinationIndex: 0, length: _count);
             Default = list.Default;
         }
@@ -99,7 +98,7 @@ public class DefaultItemList<TItem> : Persistent, IReadOnlyList<TItem> where TIt
     public int Add(TItem item)
     {
         int result = _count;
-        if (result == _capacity)
+        if (result == Capacity)
         {
             Grow();
         }
@@ -134,7 +133,7 @@ public class DefaultItemList<TItem> : Persistent, IReadOnlyList<TItem> where TIt
     // HSEngine.pas:1691
     public int IndexOf(TItem item) => this.FindIndex(item, match: static (sought, stored) => stored.Equals(sought));
 
-    public int Capacity { get => _capacity; set => SetCapacity(value); }
+    public int Capacity { get; private set; }
     public int Count { get => _count; set => SetCount(value); }
 
     // The item that new and out-of-range positions read.
