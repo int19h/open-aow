@@ -149,14 +149,14 @@ public partial class PlayerCollection : ControlStyleNode, IChildList<Player>, IC
             this[PlayerIdExtensions.ToOriginal(otherPlayer)].DiplomaticRelations.SetDiplomaticRelation(player, value: relation);
             if (relation == DiplomaticRelation.War)
             {
-                this[PlayerIdExtensions.ToOriginal(player)].AIValidAttackPlayers.Write(PlayerIdExtensions.ToOriginal(otherPlayer), marked: true);
-                this[PlayerIdExtensions.ToOriginal(otherPlayer)].AIValidAttackPlayers.Write(PlayerIdExtensions.ToOriginal(player), marked: true);
+                this[PlayerIdExtensions.ToOriginal(player)].SetValidAttackPlayer(otherPlayer, attacks: true);
+                this[PlayerIdExtensions.ToOriginal(otherPlayer)].SetValidAttackPlayer(player, attacks: true);
             }
 
             if (relation is DiplomaticRelation.Peace or DiplomaticRelation.Alliance)
             {
-                this[PlayerIdExtensions.ToOriginal(player)].AIValidAttackPlayers.Write(PlayerIdExtensions.ToOriginal(otherPlayer), marked: false);
-                this[PlayerIdExtensions.ToOriginal(otherPlayer)].AIValidAttackPlayers.Write(PlayerIdExtensions.ToOriginal(player), marked: false);
+                this[PlayerIdExtensions.ToOriginal(player)].SetValidAttackPlayer(otherPlayer, attacks: false);
+                this[PlayerIdExtensions.ToOriginal(otherPlayer)].SetValidAttackPlayer(player, attacks: false);
             }
 
             GetEngine().StrategicMap.OnDiplomaticRelationsChanged(this);

@@ -90,8 +90,8 @@ public sealed partial class PersistEquivalenceTests
             SchemaClass classValue = s_schema.Get("Player");
             EnginePersistableFactory emulating = new(EngineFixture.Engine) { EmulateOriginalBugs = true };
             using Player source = NewPlayer(index: 1);
-            source.AIValidAttackPlayers.Write(12, marked: true);
-            Assert.Equal(13, source.AIValidAttackPlayers.Count);
+            source.SetValidAttackPlayer(PlayerId.FromOriginal(12), attacks: true);
+            Assert.Equal(13, source.AIValidAttackPlayersCount);
             ObjectNode tree = OriginalBackend.Read(Image(source), classValue: classValue, schema: s_schema, engine: "game");
             byte[] readPast = ((BitListNode)tree.Find("AIValidAttackPlayers")!).ReadPast!.Value.ToArray();
             Assert.Equal(2, readPast.Length);
@@ -101,13 +101,15 @@ public sealed partial class PersistEquivalenceTests
             {
                 using Player normal = NewPlayer(index: 1);
                 TreeReader.Read(read, objectValue: normal, factory: Factory);
-                Assert.Equal(13, normal.AIValidAttackPlayers.Count);
-                Assert.True(normal.AIValidAttackPlayers.Read(12));
-                Assert.False(normal.AIValidAttackPlayers.Read(16));
+                BitListNode normalBits = AttackPlayers(normal);
+                Assert.Equal(13, normalBits.Count);
+                Assert.Contains(12, collection: normalBits.Indices);
+                Assert.DoesNotContain(16, collection: normalBits.Indices);
                 using Player emulated = NewPlayer(index: 1);
                 TreeReader.Read(read, objectValue: emulated, factory: emulating);
-                Assert.Equal(32, emulated.AIValidAttackPlayers.Count);
-                Assert.Equal(readPast, emulated.AIValidAttackPlayers.SaveImage().Bits[2..4]);
+                BitListNode emulatedBits = AttackPlayers(emulated);
+                Assert.Equal(32, emulatedBits.Count);
+                Assert.Equal(readPast, TailBytes(emulatedBits));
             }
 
             ObjectNode altered = new(tree.ClassName, slot: tree.Slot);
@@ -120,8 +122,27 @@ public sealed partial class PersistEquivalenceTests
 
             using Player viaAltered = NewPlayer(index: 1);
             TreeReader.Read(altered, objectValue: viaAltered, factory: emulating);
-            Assert.Equal([0xAA, 0xBB], viaAltered.AIValidAttackPlayers.SaveImage().Bits[2..4]);
+            Assert.Equal([0xAA, 0xBB], TailBytes(AttackPlayers(viaAltered)));
         });
+    }
+
+    // The attack list a save of this player writes. The live list stays inside the player.
+    private static BitListNode AttackPlayers(Player player)
+        => (BitListNode)TreeWriter.Write(player, factory: Factory).Find("AIValidAttackPlayers")!;
+
+    // Bits 16 to 31, the two bytes past a stored count of 13.
+    private static byte[] TailBytes(BitListNode node)
+    {
+        byte[] tail = new byte[2];
+        foreach (int index in node.Indices)
+        {
+            if (index is >= 16 and < 32)
+            {
+                tail[(index - 16) >> 3] |= (byte)(1 << (index & 7));
+            }
+        }
+
+        return tail;
     }
 
     // The original Player.ReadWrite stores the leader setup only for a player other than 0. A

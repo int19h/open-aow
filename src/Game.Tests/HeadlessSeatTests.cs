@@ -1,6 +1,5 @@
 using System.Reflection;
 using Aow.Engine;
-using Aow.Engine.Collections;
 using Aow.Engine.Nodes;
 using Aow.Game.AI.Groups;
 using Aow.Game.Audio;
@@ -339,8 +338,7 @@ public sealed class HeadlessSeatTests
         using SeatMap seats = new();
         Player human = seats.Player(1);
         human.DiplomaticRelations.SetDiplomaticRelation(PlayerId.Player2, value: DiplomaticRelation.Peace);
-        FlagIndexSet attacks = human.AIValidAttackPlayersOrNull ?? throw new InvalidOperationException("The attack table is missing.");
-        attacks.Write(PlayerIdExtensions.ToOriginal(PlayerId.Player2), marked: true);
+        human.SetValidAttackPlayer(PlayerId.Player2, attacks: true);
 
         Assert.False(human.ValidAttackRelation(PlayerId.Player2, independentRelation: 0));
         Assert.Equal(PlayerType.Human, human.PlayerType);

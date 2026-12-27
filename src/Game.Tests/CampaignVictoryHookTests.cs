@@ -1,5 +1,4 @@
 using System.Reflection;
-using Aow.Engine.Collections;
 using Aow.Engine.Nodes;
 using Aow.Game.AI;
 using Aow.Game.Session;
@@ -206,12 +205,8 @@ public sealed class CampaignVictoryHookTests
 
     private static void MarkVictory(PlayerStructure structure, int player)
     {
-        FieldInfo field = typeof(PlayerStructure).GetField("_victoryLocations", bindingAttr: BindingFlags.Instance | BindingFlags.NonPublic)
-            ?? throw new InvalidOperationException("the victory bits are missing");
-        FlagIndexSet bits = field.GetValue(structure) as FlagIndexSet
-            ?? throw new InvalidOperationException("the victory bits are missing");
         PlayerId id = PlayerId.FromOriginal(player) ?? throw new InvalidOperationException("the player is missing");
-        bits.Write(id.Value, marked: true);
+        structure.SetVictoryLocation(id, value: true);
     }
 
     private static BareLocation Place(OwningNode list, int id, string label, bool victory, bool endGame = false)

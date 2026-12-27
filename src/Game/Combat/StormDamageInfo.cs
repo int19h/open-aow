@@ -9,7 +9,6 @@ namespace Aow.Game.Combat;
 public readonly struct StormDamageInfo
 {
     public PlayerId Player { get; internal init; }
-    public sbyte IndependentRelation { get; }
 
     public readonly DiplomaticRelations FriendlyRelations { get; init; }
 

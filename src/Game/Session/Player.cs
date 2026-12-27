@@ -94,7 +94,7 @@ public sealed class Player : EngineObject, IOwned<PlayerCollection>, IOwnedSink<
         KnownStructures = new PlayerStructureList(null) { Holder = CreationHolder() };
         _messages = [];
         DiplomaticActions = new DiplomaticActionList(null) { Holder = CreationHolder() };
-        AIValidAttackPlayers = new FlagIndexSet();
+        _aiValidAttackPlayers = [];
         PbemSettings = new PbemPlayerSettings(null) { Holder = CreationHolder() };
         LegacyRelations = [];
         HeroEmerging = false;
@@ -189,14 +189,21 @@ public sealed class Player : EngineObject, IOwned<PlayerCollection>, IOwnedSink<
     public AIPlayerControl AIControl { get; }
     public AIBudgetManager AIBudget { get; }
 
-    // The constructor sets the two members below. Only a disposed player has none, and a reader that asks for
+    // The constructor sets the member below. Only a disposed player has none, and a reader that asks for
     // that state reads the nullable twin.
     [AllowNull]
     public DiplomaticActionList DiplomaticActions { get; private set; }
     public DiplomaticActionList? DiplomaticActionsOrNull => DiplomaticActions;
-    [AllowNull]
-    public FlagIndexSet AIValidAttackPlayers { get; private set; }
-    public FlagIndexSet? AIValidAttackPlayersOrNull => AIValidAttackPlayers;
+
+    // The constructor sets the list. Only a disposed player has none. The length is the stored count.
+    private List<bool>? _aiValidAttackPlayers;
+
+    /// <summary>The stored length of the attack table. A disposed player has none, and the length is then 0.</summary>
+    internal int AIValidAttackPlayersCount => _aiValidAttackPlayers?.Count ?? 0;
+
+    /// <summary>Writes one player's attack bit. A negative index throws before the list changes.</summary>
+    public void SetValidAttackPlayer(PlayerId? player, bool attacks)
+        => _aiValidAttackPlayers!.SetGrowing(PlayerIdExtensions.ToOriginal(player), value: attacks, fill: false);
 
     /// <summary>The day each player was first seen, by player index. A player not yet seen is -1.</summary>
     public List<int> FirstDaySeen { get; }
@@ -303,7 +310,7 @@ public sealed class Player : EngineObject, IOwned<PlayerCollection>, IOwnedSink<
             }
 
             DiplomaticActions = null;
-            AIValidAttackPlayers = null;
+            _aiValidAttackPlayers = null;
             try
             {
                 LogbookChanged = null;
@@ -525,7 +532,7 @@ public sealed class Player : EngineObject, IOwned<PlayerCollection>, IOwnedSink<
         EmergingHeroId = persister.Int32("EmergingHeroId", value: EmergingHeroId);
         persister.Object("AIBudget", objectValue: AIBudget);
         persister.Object("DiplomaticActions", objectValue: DiplomaticActions);
-        BitListImage? attackPlayers = persister.BitList(name: "AIValidAttackPlayers", list: AIValidAttackPlayers);
+        BitListImage? attackPlayers = persister.BitList(name: "AIValidAttackPlayers", list: _aiValidAttackPlayers!);
         persister.Object("PbemSettings", objectValue: PbemSettings);
         HeroEmerging = persister.Boolean("HeroEmerging", value: HeroEmerging);
         if (persister.Loading || isTranslating || GetEngine().StrategicMap.ConnectionType != PlayerConnectionType.Network)
@@ -539,7 +546,7 @@ public sealed class Player : EngineObject, IOwned<PlayerCollection>, IOwnedSink<
         // port fixes that bug, and only a load that emulates it rebuilds those bytes (deviations.md).
         if (attackPlayers != null)
         {
-            persister.BitListOverRead(list: AIValidAttackPlayers, stored: attackPlayers, owner: this, following: tail =>
+            persister.BitListOverRead(list: _aiValidAttackPlayers!, stored: attackPlayers, owner: this, following: tail =>
             {
                 tail.Object("PbemSettings", objectValue: PbemSettings);
                 _ = tail.Boolean("HeroEmerging", value: HeroEmerging);
@@ -1680,7 +1687,7 @@ public sealed class Player : EngineObject, IOwned<PlayerCollection>, IOwnedSink<
             if (playerNumber != PlayerIdExtensions.ToOriginal(PlayerIndex))
             {
                 DiplomaticRelation diplomaticRelation = DiplomaticRelations.GetDiplomaticRelation(PlayerId.FromOriginal((sbyte)playerNumber));
-                AIValidAttackPlayers.Write(playerNumber, marked: diplomaticRelation == DiplomaticRelation.War);
+                SetValidAttackPlayer(PlayerId.FromOriginal(playerNumber), attacks: diplomaticRelation == DiplomaticRelation.War);
             }
         }
     }
@@ -1936,13 +1943,13 @@ public sealed class Player : EngineObject, IOwned<PlayerCollection>, IOwnedSink<
 
     // Player.PAS:1348
     // A driven human keeps its type. While the host drives that seat, this check reads the CPU
-    // attack table, the same read a CPU seat makes. A negative index hits the table default.
+    // attack table, the same read a CPU seat makes. A negative index reads false.
     public bool ValidAttackRelation(PlayerId? player, int independentRelation)
     {
         Assert(PlayerIndex != PlayerId.Independent, message: "", file: "Player.PAS", line: 1390);
         if (PlayerType is (>= PlayerType.Cpu1 and <= PlayerType.Cpu3) or PlayerType.Cpu4 or PlayerType.Cpu5 || UsesCpuAttackTable())
         {
-            return AIValidAttackPlayers.Read(PlayerIdExtensions.ToOriginal(player));
+            return _aiValidAttackPlayers!.ItemOrDefault(PlayerIdExtensions.ToOriginal(player), defaultValue: false);
         }
         else
         {

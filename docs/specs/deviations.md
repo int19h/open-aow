@@ -28,17 +28,16 @@ outside the owner. The three stored bit lists are `Sign.TextSeen`, `PlayerStruct
 and `Player.AIValidAttackPlayers`. A spurious attack bit changes later AI decisions. A spurious
 seen bit changes the sign animation of the seated player.
 
-**Port.** A load takes the stored bits and keeps the stored count. `FlagIndexSet.LoadImage` takes a
-flag that defaults to the capacity raise a direct call still does, so a caller that omits it
-keeps that raise. The game's load passes the emulation flag from `PersistSupport.BitList`. With
-the switch off, the count stays the stored count. The bytes after the stored bits stay the next
-member's data. They are not bits and they are not part of the count. `Write` past the end
-still grows the count in play. With the switch on, the load raises the count to the
-capacity and takes the bytes the original takes: from the image on an image load
-(`BitListNode.ReadPast`), and from the owner's following members for
-`Player.AIValidAttackPlayers` on a document load (`PersistSupport.BitListOverRead`). The three
-lists share this load. The own format stores the count and the bits a list holds
-(`own-formats.md`, `persistence-tree.md`).
+**Port.** The live value is a `List<bool>`. A load takes the stored bits and keeps the stored count.
+`PersistSupport.BitList` packs the list on save and reads it on load. With the switch off, the count
+stays the stored count. The bytes after the stored bits stay the next member's data. They are not
+bits and they are not part of the count. A write past the end still grows the count in play. With
+the switch on, the load raises the count to the capacity and takes the bytes the original takes:
+from the image on an image load (`BitListNode.ReadPast`), and from the owner's following members for
+`Player.AIValidAttackPlayers` on a document load (`PersistSupport.BitListOverRead`). The three lists
+share this load. Each stores default byte 0 in the original files and in the converted saves, so the
+list has no default field. A stored default other than 0 is read as false, and a save writes 0. The
+own format stores the count and the bits a list holds (`own-formats.md`, `persistence-tree.md`).
 
 **Census (2026-11-26).** Short lists are in 3 saves of the installed game (13 attack lists in
 `Save/After the Fall.asg`, one sign in each of `Save/After the Fall 1.asg` and `2.asg`), in the

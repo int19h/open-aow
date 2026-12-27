@@ -116,7 +116,7 @@ internal sealed class SegmentStateSnapshot
                 continue;
             }
 
-            attackPlayersBitCounts[playerIndex] = player.AIValidAttackPlayersOrNull?.Count ?? 0;
+            attackPlayersBitCounts[playerIndex] = player.AIValidAttackPlayersCount;
             TokenControl? tokenControl = map.TokenManager?.GetTokenControl(PlayerId.FromOriginal(playerIndex));
             string connectionMode = tokenControl is null
                 ? "none"

@@ -12956,12 +12956,6 @@
                         "DelphiList\u00601._items": "$ref:$.StrategicMap.AIGroupManager.OwningNode._children.DelphiList\u00601._items"
                       }
                     },
-                    "Player.AIValidAttackPlayers": {
-                      "$type": "Aow.Engine.Collections.FlagIndexSet",
-                      "FlagIndexSet.Count": 0,
-                      "FlagIndexSet.Default": 0,
-                      "FlagIndexSet._marked": []
-                    },
                     "Player.ArmyUpkeep": 0,
                     "Player.BaseHeroJoinDay": -1,
                     "Player.BaseHeroJoinLevel": 0,
@@ -13286,6 +13280,7 @@
                       "MapCoordinate.X": -1,
                       "MapCoordinate.Y": -1
                     },
+                    "Player._aiValidAttackPlayers": [],
                     "Player._armies": {
                       "$type": "Aow.Game.Units.ArmyList",
                       "ArmyList.Player": "$ref:$.StrategicMap.Players.OwningNode._children.DelphiList\u00601._items[0]",
@@ -13454,12 +13449,6 @@
                         "DelphiList\u00601._count": 0,
                         "DelphiList\u00601._items": "$ref:$.StrategicMap.AIGroupManager.OwningNode._children.DelphiList\u00601._items"
                       }
-                    },
-                    "Player.AIValidAttackPlayers": {
-                      "$type": "Aow.Engine.Collections.FlagIndexSet",
-                      "FlagIndexSet.Count": 0,
-                      "FlagIndexSet.Default": 0,
-                      "FlagIndexSet._marked": []
                     },
                     "Player.ArmyUpkeep": 0,
                     "Player.BaseHeroJoinDay": -1,
@@ -13778,6 +13767,7 @@
                       "MapCoordinate.X": -1,
                       "MapCoordinate.Y": -1
                     },
+                    "Player._aiValidAttackPlayers": [],
                     "Player._armies": {
                       "$type": "Aow.Game.Units.ArmyList",
                       "ArmyList.Player": "$ref:$.StrategicMap.Players.OwningNode._children.DelphiList\u00601._items[1]",
@@ -13946,12 +13936,6 @@
                         "DelphiList\u00601._count": 0,
                         "DelphiList\u00601._items": "$ref:$.StrategicMap.AIGroupManager.OwningNode._children.DelphiList\u00601._items"
                       }
-                    },
-                    "Player.AIValidAttackPlayers": {
-                      "$type": "Aow.Engine.Collections.FlagIndexSet",
-                      "FlagIndexSet.Count": 0,
-                      "FlagIndexSet.Default": 0,
-                      "FlagIndexSet._marked": []
                     },
                     "Player.ArmyUpkeep": 0,
                     "Player.BaseHeroJoinDay": -1,
@@ -14270,6 +14254,7 @@
                       "MapCoordinate.X": -1,
                       "MapCoordinate.Y": -1
                     },
+                    "Player._aiValidAttackPlayers": [],
                     "Player._armies": {
                       "$type": "Aow.Game.Units.ArmyList",
                       "ArmyList.Player": "$ref:$.StrategicMap.Players.OwningNode._children.DelphiList\u00601._items[2]",
@@ -16163,12 +16148,6 @@
                         "DelphiList\u00601._items": "$ref:$.StrategicMap.AIGroupManager.OwningNode._children.DelphiList\u00601._items"
                       }
                     },
-                    "Player.AIValidAttackPlayers": {
-                      "$type": "Aow.Engine.Collections.FlagIndexSet",
-                      "FlagIndexSet.Count": 0,
-                      "FlagIndexSet.Default": 0,
-                      "FlagIndexSet._marked": []
-                    },
                     "Player.ArmyUpkeep": 0,
                     "Player.BaseHeroJoinDay": -1,
                     "Player.BaseHeroJoinLevel": 0,
@@ -16493,6 +16472,7 @@
                       "MapCoordinate.X": -1,
                       "MapCoordinate.Y": -1
                     },
+                    "Player._aiValidAttackPlayers": [],
                     "Player._armies": {
                       "$type": "Aow.Game.Units.ArmyList",
                       "ArmyList.Player": "$ref:$.StrategicMap.Players.OwningNode._children.DelphiList\u00601._items[0]",
@@ -16661,12 +16641,6 @@
                         "DelphiList\u00601._count": 0,
                         "DelphiList\u00601._items": "$ref:$.StrategicMap.AIGroupManager.OwningNode._children.DelphiList\u00601._items"
                       }
-                    },
-                    "Player.AIValidAttackPlayers": {
-                      "$type": "Aow.Engine.Collections.FlagIndexSet",
-                      "FlagIndexSet.Count": 0,
-                      "FlagIndexSet.Default": 0,
-                      "FlagIndexSet._marked": []
                     },
                     "Player.ArmyUpkeep": 0,
                     "Player.BaseHeroJoinDay": -1,
@@ -16985,6 +16959,7 @@
                       "MapCoordinate.X": -1,
                       "MapCoordinate.Y": -1
                     },
+                    "Player._aiValidAttackPlayers": [],
                     "Player._armies": {
                       "$type": "Aow.Game.Units.ArmyList",
                       "ArmyList.Player": "$ref:$.StrategicMap.Players.OwningNode._children.DelphiList\u00601._items[1]",
@@ -17153,12 +17128,6 @@
                         "DelphiList\u00601._count": 0,
                         "DelphiList\u00601._items": "$ref:$.StrategicMap.AIGroupManager.OwningNode._children.DelphiList\u00601._items"
                       }
-                    },
-                    "Player.AIValidAttackPlayers": {
-                      "$type": "Aow.Engine.Collections.FlagIndexSet",
-                      "FlagIndexSet.Count": 0,
-                      "FlagIndexSet.Default": 0,
-                      "FlagIndexSet._marked": []
                     },
                     "Player.ArmyUpkeep": 0,
                     "Player.BaseHeroJoinDay": -1,
@@ -17477,6 +17446,7 @@
                       "MapCoordinate.X": -1,
                       "MapCoordinate.Y": -1
                     },
+                    "Player._aiValidAttackPlayers": [],
                     "Player._armies": {
                       "$type": "Aow.Game.Units.ArmyList",
                       "ArmyList.Player": "$ref:$.StrategicMap.Players.OwningNode._children.DelphiList\u00601._items[2]",

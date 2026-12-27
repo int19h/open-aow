@@ -13265,12 +13265,7 @@
             "PlayerStructure.ProductionPriority": 0,
             "PlayerStructure.UnfogRange": 0,
             "PlayerStructure._flagId": 0,
-            "PlayerStructure._victoryLocations": {
-              "$type": "Aow.Engine.Collections.FlagIndexSet",
-              "FlagIndexSet.Count": 0,
-              "FlagIndexSet.Default": 0,
-              "FlagIndexSet._marked": []
-            },
+            "PlayerStructure._victoryLocations": [],
             "ProductionPlace.ProductionControl": {
               "$type": "Aow.Game.World.Structures.ProductionPlaceControl",
               "EngineObject.ConstructionHolder": null,
@@ -13358,12 +13353,7 @@
             "PlayerStructure.ProductionPriority": 0,
             "PlayerStructure.UnfogRange": 0,
             "PlayerStructure._flagId": 0,
-            "PlayerStructure._victoryLocations": {
-              "$type": "Aow.Engine.Collections.FlagIndexSet",
-              "FlagIndexSet.Count": 0,
-              "FlagIndexSet.Default": 0,
-              "FlagIndexSet._marked": []
-            },
+            "PlayerStructure._victoryLocations": [],
             "ProductionPlace.ProductionControl": {
               "$type": "Aow.Game.World.Structures.ProductionPlaceControl",
               "EngineObject.ConstructionHolder": null,
@@ -13447,12 +13437,7 @@
               "PlayerStructure.ProductionPriority": 0,
               "PlayerStructure.UnfogRange": 0,
               "PlayerStructure._flagId": 0,
-              "PlayerStructure._victoryLocations": {
-                "$type": "Aow.Engine.Collections.FlagIndexSet",
-                "FlagIndexSet.Count": 0,
-                "FlagIndexSet.Default": 0,
-                "FlagIndexSet._marked": []
-              },
+              "PlayerStructure._victoryLocations": [],
               "ProductionPlace.ProductionControl": null,
               "ProductionPlace.RazedState": 0,
               "ProductionPlace._defenderLevel": 0,
@@ -13494,12 +13479,7 @@
             "PlayerStructure.ProductionPriority": 0,
             "PlayerStructure.UnfogRange": 0,
             "PlayerStructure._flagId": 0,
-            "PlayerStructure._victoryLocations": {
-              "$type": "Aow.Engine.Collections.FlagIndexSet",
-              "FlagIndexSet.Count": 0,
-              "FlagIndexSet.Default": 0,
-              "FlagIndexSet._marked": []
-            },
+            "PlayerStructure._victoryLocations": [],
             "Structure.BuildingDays": 0,
             "Structure.BuildingPlayer": -1,
             "Structure.Fogged": true,
@@ -13536,12 +13516,7 @@
             "PlayerStructure.ProductionPriority": 0,
             "PlayerStructure.UnfogRange": 0,
             "PlayerStructure._flagId": 0,
-            "PlayerStructure._victoryLocations": {
-              "$type": "Aow.Engine.Collections.FlagIndexSet",
-              "FlagIndexSet.Count": 0,
-              "FlagIndexSet.Default": 0,
-              "FlagIndexSet._marked": []
-            },
+            "PlayerStructure._victoryLocations": [],
             "Structure.BuildingDays": 0,
             "Structure.BuildingPlayer": -1,
             "Structure.Fogged": true,
@@ -13574,12 +13549,7 @@
               "PlayerStructure.ProductionPriority": 0,
               "PlayerStructure.UnfogRange": 0,
               "PlayerStructure._flagId": 0,
-              "PlayerStructure._victoryLocations": {
-                "$type": "Aow.Engine.Collections.FlagIndexSet",
-                "FlagIndexSet.Count": 0,
-                "FlagIndexSet.Default": 0,
-                "FlagIndexSet._marked": []
-              },
+              "PlayerStructure._victoryLocations": [],
               "Structure.BuildingDays": 0,
               "Structure.BuildingPlayer": -1,
               "Structure.Fogged": true,
@@ -13890,12 +13860,7 @@
             "PlayerStructure.ProductionPriority": 0,
             "PlayerStructure.UnfogRange": 0,
             "PlayerStructure._flagId": 0,
-            "PlayerStructure._victoryLocations": {
-              "$type": "Aow.Engine.Collections.FlagIndexSet",
-              "FlagIndexSet.Count": 0,
-              "FlagIndexSet.Default": 0,
-              "FlagIndexSet._marked": []
-            },
+            "PlayerStructure._victoryLocations": [],
             "Structure.BuildingDays": 0,
             "Structure.BuildingPlayer": -1,
             "Structure.Fogged": true,
@@ -13932,12 +13897,7 @@
             "PlayerStructure.ProductionPriority": 0,
             "PlayerStructure.UnfogRange": 0,
             "PlayerStructure._flagId": 0,
-            "PlayerStructure._victoryLocations": {
-              "$type": "Aow.Engine.Collections.FlagIndexSet",
-              "FlagIndexSet.Count": 0,
-              "FlagIndexSet.Default": 0,
-              "FlagIndexSet._marked": []
-            },
+            "PlayerStructure._victoryLocations": [],
             "Structure.BuildingDays": 0,
             "Structure.BuildingPlayer": -1,
             "Structure.Fogged": true,
@@ -13970,12 +13930,7 @@
               "PlayerStructure.ProductionPriority": 0,
               "PlayerStructure.UnfogRange": 0,
               "PlayerStructure._flagId": 0,
-              "PlayerStructure._victoryLocations": {
-                "$type": "Aow.Engine.Collections.FlagIndexSet",
-                "FlagIndexSet.Count": 0,
-                "FlagIndexSet.Default": 0,
-                "FlagIndexSet._marked": []
-              },
+              "PlayerStructure._victoryLocations": [],
               "Structure.BuildingDays": 0,
               "Structure.BuildingPlayer": -1,
               "Structure.Fogged": true,
@@ -14286,12 +14241,7 @@
             "PlayerStructure.ProductionPriority": 0,
             "PlayerStructure.UnfogRange": 0,
             "PlayerStructure._flagId": 0,
-            "PlayerStructure._victoryLocations": {
-              "$type": "Aow.Engine.Collections.FlagIndexSet",
-              "FlagIndexSet.Count": 0,
-              "FlagIndexSet.Default": 0,
-              "FlagIndexSet._marked": []
-            },
+            "PlayerStructure._victoryLocations": [],
             "Structure.BuildingDays": 0,
             "Structure.BuildingPlayer": -1,
             "Structure.Fogged": true,
@@ -14328,12 +14278,7 @@
             "PlayerStructure.ProductionPriority": 0,
             "PlayerStructure.UnfogRange": 0,
             "PlayerStructure._flagId": 0,
-            "PlayerStructure._victoryLocations": {
-              "$type": "Aow.Engine.Collections.FlagIndexSet",
-              "FlagIndexSet.Count": 0,
-              "FlagIndexSet.Default": 0,
-              "FlagIndexSet._marked": []
-            },
+            "PlayerStructure._victoryLocations": [],
             "Structure.BuildingDays": 0,
             "Structure.BuildingPlayer": -1,
             "Structure.Fogged": true,
@@ -14366,12 +14311,7 @@
               "PlayerStructure.ProductionPriority": 0,
               "PlayerStructure.UnfogRange": 0,
               "PlayerStructure._flagId": 0,
-              "PlayerStructure._victoryLocations": {
-                "$type": "Aow.Engine.Collections.FlagIndexSet",
-                "FlagIndexSet.Count": 0,
-                "FlagIndexSet.Default": 0,
-                "FlagIndexSet._marked": []
-              },
+              "PlayerStructure._victoryLocations": [],
               "Structure.BuildingDays": 0,
               "Structure.BuildingPlayer": -1,
               "Structure.Fogged": true,
@@ -14682,12 +14622,7 @@
             "PlayerStructure.ProductionPriority": 0,
             "PlayerStructure.UnfogRange": 0,
             "PlayerStructure._flagId": 0,
-            "PlayerStructure._victoryLocations": {
-              "$type": "Aow.Engine.Collections.FlagIndexSet",
-              "FlagIndexSet.Count": 0,
-              "FlagIndexSet.Default": 0,
-              "FlagIndexSet._marked": []
-            },
+            "PlayerStructure._victoryLocations": [],
             "Structure.BuildingDays": 0,
             "Structure.BuildingPlayer": -1,
             "Structure.Fogged": true,
@@ -14724,12 +14659,7 @@
             "PlayerStructure.ProductionPriority": 0,
             "PlayerStructure.UnfogRange": 0,
             "PlayerStructure._flagId": 0,
-            "PlayerStructure._victoryLocations": {
-              "$type": "Aow.Engine.Collections.FlagIndexSet",
-              "FlagIndexSet.Count": 0,
-              "FlagIndexSet.Default": 0,
-              "FlagIndexSet._marked": []
-            },
+            "PlayerStructure._victoryLocations": [],
             "Structure.BuildingDays": 0,
             "Structure.BuildingPlayer": -1,
             "Structure.Fogged": true,
@@ -14762,12 +14692,7 @@
               "PlayerStructure.ProductionPriority": 0,
               "PlayerStructure.UnfogRange": 0,
               "PlayerStructure._flagId": 0,
-              "PlayerStructure._victoryLocations": {
-                "$type": "Aow.Engine.Collections.FlagIndexSet",
-                "FlagIndexSet.Count": 0,
-                "FlagIndexSet.Default": 0,
-                "FlagIndexSet._marked": []
-              },
+              "PlayerStructure._victoryLocations": [],
               "Structure.BuildingDays": 0,
               "Structure.BuildingPlayer": -1,
               "Structure.Fogged": true,
@@ -15078,12 +15003,7 @@
             "PlayerStructure.ProductionPriority": 0,
             "PlayerStructure.UnfogRange": 0,
             "PlayerStructure._flagId": 0,
-            "PlayerStructure._victoryLocations": {
-              "$type": "Aow.Engine.Collections.FlagIndexSet",
-              "FlagIndexSet.Count": 0,
-              "FlagIndexSet.Default": 0,
-              "FlagIndexSet._marked": []
-            },
+            "PlayerStructure._victoryLocations": [],
             "Structure.BuildingDays": 0,
             "Structure.BuildingPlayer": -1,
             "Structure.Fogged": true,
@@ -15120,12 +15040,7 @@
             "PlayerStructure.ProductionPriority": 0,
             "PlayerStructure.UnfogRange": 0,
             "PlayerStructure._flagId": 0,
-            "PlayerStructure._victoryLocations": {
-              "$type": "Aow.Engine.Collections.FlagIndexSet",
-              "FlagIndexSet.Count": 0,
-              "FlagIndexSet.Default": 0,
-              "FlagIndexSet._marked": []
-            },
+            "PlayerStructure._victoryLocations": [],
             "Structure.BuildingDays": 0,
             "Structure.BuildingPlayer": -1,
             "Structure.Fogged": true,
@@ -15158,12 +15073,7 @@
               "PlayerStructure.ProductionPriority": 0,
               "PlayerStructure.UnfogRange": 0,
               "PlayerStructure._flagId": 0,
-              "PlayerStructure._victoryLocations": {
-                "$type": "Aow.Engine.Collections.FlagIndexSet",
-                "FlagIndexSet.Count": 0,
-                "FlagIndexSet.Default": 0,
-                "FlagIndexSet._marked": []
-              },
+              "PlayerStructure._victoryLocations": [],
               "Structure.BuildingDays": 0,
               "Structure.BuildingPlayer": -1,
               "Structure.Fogged": true,
@@ -15474,12 +15384,7 @@
             "PlayerStructure.ProductionPriority": 0,
             "PlayerStructure.UnfogRange": 0,
             "PlayerStructure._flagId": 0,
-            "PlayerStructure._victoryLocations": {
-              "$type": "Aow.Engine.Collections.FlagIndexSet",
-              "FlagIndexSet.Count": 0,
-              "FlagIndexSet.Default": 0,
-              "FlagIndexSet._marked": []
-            },
+            "PlayerStructure._victoryLocations": [],
             "Structure.BuildingDays": 0,
             "Structure.BuildingPlayer": -1,
             "Structure.Fogged": true,
@@ -15516,12 +15421,7 @@
             "PlayerStructure.ProductionPriority": 0,
             "PlayerStructure.UnfogRange": 0,
             "PlayerStructure._flagId": 0,
-            "PlayerStructure._victoryLocations": {
-              "$type": "Aow.Engine.Collections.FlagIndexSet",
-              "FlagIndexSet.Count": 0,
-              "FlagIndexSet.Default": 0,
-              "FlagIndexSet._marked": []
-            },
+            "PlayerStructure._victoryLocations": [],
             "Structure.BuildingDays": 0,
             "Structure.BuildingPlayer": -1,
             "Structure.Fogged": true,
@@ -15554,12 +15454,7 @@
               "PlayerStructure.ProductionPriority": 0,
               "PlayerStructure.UnfogRange": 0,
               "PlayerStructure._flagId": 0,
-              "PlayerStructure._victoryLocations": {
-                "$type": "Aow.Engine.Collections.FlagIndexSet",
-                "FlagIndexSet.Count": 0,
-                "FlagIndexSet.Default": 0,
-                "FlagIndexSet._marked": []
-              },
+              "PlayerStructure._victoryLocations": [],
               "Structure.BuildingDays": 0,
               "Structure.BuildingPlayer": -1,
               "Structure.Fogged": true,
@@ -15870,12 +15765,7 @@
             "PlayerStructure.ProductionPriority": 0,
             "PlayerStructure.UnfogRange": 0,
             "PlayerStructure._flagId": 0,
-            "PlayerStructure._victoryLocations": {
-              "$type": "Aow.Engine.Collections.FlagIndexSet",
-              "FlagIndexSet.Count": 0,
-              "FlagIndexSet.Default": 0,
-              "FlagIndexSet._marked": []
-            },
+            "PlayerStructure._victoryLocations": [],
             "Structure.BuildingDays": 0,
             "Structure.BuildingPlayer": -1,
             "Structure.Fogged": true,
@@ -15912,12 +15802,7 @@
             "PlayerStructure.ProductionPriority": 0,
             "PlayerStructure.UnfogRange": 0,
             "PlayerStructure._flagId": 0,
-            "PlayerStructure._victoryLocations": {
-              "$type": "Aow.Engine.Collections.FlagIndexSet",
-              "FlagIndexSet.Count": 0,
-              "FlagIndexSet.Default": 0,
-              "FlagIndexSet._marked": []
-            },
+            "PlayerStructure._victoryLocations": [],
             "Structure.BuildingDays": 0,
             "Structure.BuildingPlayer": -1,
             "Structure.Fogged": true,
@@ -15950,12 +15835,7 @@
               "PlayerStructure.ProductionPriority": 0,
               "PlayerStructure.UnfogRange": 0,
               "PlayerStructure._flagId": 0,
-              "PlayerStructure._victoryLocations": {
-                "$type": "Aow.Engine.Collections.FlagIndexSet",
-                "FlagIndexSet.Count": 0,
-                "FlagIndexSet.Default": 0,
-                "FlagIndexSet._marked": []
-              },
+              "PlayerStructure._victoryLocations": [],
               "Structure.BuildingDays": 0,
               "Structure.BuildingPlayer": -1,
               "Structure.Fogged": true,
@@ -17224,12 +17104,7 @@
             "PlayerStructure.ProductionPriority": 0,
             "PlayerStructure.UnfogRange": 0,
             "PlayerStructure._flagId": 0,
-            "PlayerStructure._victoryLocations": {
-              "$type": "Aow.Engine.Collections.FlagIndexSet",
-              "FlagIndexSet.Count": 0,
-              "FlagIndexSet.Default": 0,
-              "FlagIndexSet._marked": []
-            },
+            "PlayerStructure._victoryLocations": [],
             "ProductionPlace.ProductionControl": {
               "$type": "Aow.Game.World.Structures.ProductionPlaceControl",
               "EngineObject.ConstructionHolder": null,
@@ -17317,12 +17192,7 @@
             "PlayerStructure.ProductionPriority": 0,
             "PlayerStructure.UnfogRange": 0,
             "PlayerStructure._flagId": 0,
-            "PlayerStructure._victoryLocations": {
-              "$type": "Aow.Engine.Collections.FlagIndexSet",
-              "FlagIndexSet.Count": 0,
-              "FlagIndexSet.Default": 0,
-              "FlagIndexSet._marked": []
-            },
+            "PlayerStructure._victoryLocations": [],
             "ProductionPlace.ProductionControl": {
               "$type": "Aow.Game.World.Structures.ProductionPlaceControl",
               "EngineObject.ConstructionHolder": null,
@@ -17406,12 +17276,7 @@
               "PlayerStructure.ProductionPriority": 0,
               "PlayerStructure.UnfogRange": 0,
               "PlayerStructure._flagId": 0,
-              "PlayerStructure._victoryLocations": {
-                "$type": "Aow.Engine.Collections.FlagIndexSet",
-                "FlagIndexSet.Count": 0,
-                "FlagIndexSet.Default": 0,
-                "FlagIndexSet._marked": []
-              },
+              "PlayerStructure._victoryLocations": [],
               "ProductionPlace.ProductionControl": null,
               "ProductionPlace.RazedState": 0,
               "ProductionPlace._defenderLevel": 0,
@@ -17876,12 +17741,7 @@
             "PlayerStructure.ProductionPriority": 0,
             "PlayerStructure.UnfogRange": 0,
             "PlayerStructure._flagId": 0,
-            "PlayerStructure._victoryLocations": {
-              "$type": "Aow.Engine.Collections.FlagIndexSet",
-              "FlagIndexSet.Count": 0,
-              "FlagIndexSet.Default": 0,
-              "FlagIndexSet._marked": []
-            },
+            "PlayerStructure._victoryLocations": [],
             "Structure.BuildingDays": 0,
             "Structure.BuildingPlayer": -1,
             "Structure.Fogged": true,
@@ -18000,12 +17860,7 @@
             "PlayerStructure.ProductionPriority": 0,
             "PlayerStructure.UnfogRange": 0,
             "PlayerStructure._flagId": 0,
-            "PlayerStructure._victoryLocations": {
-              "$type": "Aow.Engine.Collections.FlagIndexSet",
-              "FlagIndexSet.Count": 0,
-              "FlagIndexSet.Default": 0,
-              "FlagIndexSet._marked": []
-            },
+            "PlayerStructure._victoryLocations": [],
             "Structure.BuildingDays": 0,
             "Structure.BuildingPlayer": -1,
             "Structure.Fogged": true,
@@ -18052,12 +17907,7 @@
               "PlayerStructure.ProductionPriority": 0,
               "PlayerStructure.UnfogRange": 0,
               "PlayerStructure._flagId": 0,
-              "PlayerStructure._victoryLocations": {
-                "$type": "Aow.Engine.Collections.FlagIndexSet",
-                "FlagIndexSet.Count": 0,
-                "FlagIndexSet.Default": 0,
-                "FlagIndexSet._marked": []
-              },
+              "PlayerStructure._victoryLocations": [],
               "Structure.BuildingDays": 0,
               "Structure.BuildingPlayer": -1,
               "Structure.Fogged": true,
@@ -18846,12 +18696,7 @@
             "PlayerStructure.ProductionPriority": 0,
             "PlayerStructure.UnfogRange": 0,
             "PlayerStructure._flagId": 0,
-            "PlayerStructure._victoryLocations": {
-              "$type": "Aow.Engine.Collections.FlagIndexSet",
-              "FlagIndexSet.Count": 0,
-              "FlagIndexSet.Default": 0,
-              "FlagIndexSet._marked": []
-            },
+            "PlayerStructure._victoryLocations": [],
             "ProductionPlace.ProductionControl": {
               "$type": "Aow.Game.World.Structures.ProductionPlaceControl",
               "EngineObject.ConstructionHolder": null,
@@ -18939,12 +18784,7 @@
             "PlayerStructure.ProductionPriority": 0,
             "PlayerStructure.UnfogRange": 0,
             "PlayerStructure._flagId": 0,
-            "PlayerStructure._victoryLocations": {
-              "$type": "Aow.Engine.Collections.FlagIndexSet",
-              "FlagIndexSet.Count": 0,
-              "FlagIndexSet.Default": 0,
-              "FlagIndexSet._marked": []
-            },
+            "PlayerStructure._victoryLocations": [],
             "ProductionPlace.ProductionControl": {
               "$type": "Aow.Game.World.Structures.ProductionPlaceControl",
               "EngineObject.ConstructionHolder": null,
@@ -19028,12 +18868,7 @@
               "PlayerStructure.ProductionPriority": 0,
               "PlayerStructure.UnfogRange": 0,
               "PlayerStructure._flagId": 0,
-              "PlayerStructure._victoryLocations": {
-                "$type": "Aow.Engine.Collections.FlagIndexSet",
-                "FlagIndexSet.Count": 0,
-                "FlagIndexSet.Default": 0,
-                "FlagIndexSet._marked": []
-              },
+              "PlayerStructure._victoryLocations": [],
               "ProductionPlace.ProductionControl": null,
               "ProductionPlace.RazedState": 0,
               "ProductionPlace._defenderLevel": 0,
@@ -19939,12 +19774,7 @@
             "PlayerStructure.ProductionPriority": 0,
             "PlayerStructure.UnfogRange": 0,
             "PlayerStructure._flagId": 0,
-            "PlayerStructure._victoryLocations": {
-              "$type": "Aow.Engine.Collections.FlagIndexSet",
-              "FlagIndexSet.Count": 0,
-              "FlagIndexSet.Default": 0,
-              "FlagIndexSet._marked": []
-            },
+            "PlayerStructure._victoryLocations": [],
             "ProductionPlace.ProductionControl": {
               "$type": "Aow.Game.World.Structures.ProductionPlaceControl",
               "EngineObject.ConstructionHolder": null,
@@ -20032,12 +19862,7 @@
             "PlayerStructure.ProductionPriority": 0,
             "PlayerStructure.UnfogRange": 0,
             "PlayerStructure._flagId": 0,
-            "PlayerStructure._victoryLocations": {
-              "$type": "Aow.Engine.Collections.FlagIndexSet",
-              "FlagIndexSet.Count": 0,
-              "FlagIndexSet.Default": 0,
-              "FlagIndexSet._marked": []
-            },
+            "PlayerStructure._victoryLocations": [],
             "ProductionPlace.ProductionControl": {
               "$type": "Aow.Game.World.Structures.ProductionPlaceControl",
               "EngineObject.ConstructionHolder": null,
@@ -20121,12 +19946,7 @@
               "PlayerStructure.ProductionPriority": 0,
               "PlayerStructure.UnfogRange": 0,
               "PlayerStructure._flagId": 0,
-              "PlayerStructure._victoryLocations": {
-                "$type": "Aow.Engine.Collections.FlagIndexSet",
-                "FlagIndexSet.Count": 0,
-                "FlagIndexSet.Default": 0,
-                "FlagIndexSet._marked": []
-              },
+              "PlayerStructure._victoryLocations": [],
               "ProductionPlace.ProductionControl": null,
               "ProductionPlace.RazedState": 0,
               "ProductionPlace._defenderLevel": 0,
@@ -20891,12 +20711,7 @@
             "PlayerStructure.ProductionPriority": 0,
             "PlayerStructure.UnfogRange": 0,
             "PlayerStructure._flagId": 0,
-            "PlayerStructure._victoryLocations": {
-              "$type": "Aow.Engine.Collections.FlagIndexSet",
-              "FlagIndexSet.Count": 0,
-              "FlagIndexSet.Default": 0,
-              "FlagIndexSet._marked": []
-            },
+            "PlayerStructure._victoryLocations": [],
             "Structure.BuildingDays": 0,
             "Structure.BuildingPlayer": -1,
             "Structure.Fogged": true,
@@ -20938,12 +20753,7 @@
             "PlayerStructure.ProductionPriority": 0,
             "PlayerStructure.UnfogRange": 0,
             "PlayerStructure._flagId": 0,
-            "PlayerStructure._victoryLocations": {
-              "$type": "Aow.Engine.Collections.FlagIndexSet",
-              "FlagIndexSet.Count": 0,
-              "FlagIndexSet.Default": 0,
-              "FlagIndexSet._marked": []
-            },
+            "PlayerStructure._victoryLocations": [],
             "Structure.BuildingDays": 0,
             "Structure.BuildingPlayer": -1,
             "Structure.Fogged": true,
@@ -20976,12 +20786,7 @@
               "PlayerStructure.ProductionPriority": 0,
               "PlayerStructure.UnfogRange": 0,
               "PlayerStructure._flagId": 0,
-              "PlayerStructure._victoryLocations": {
-                "$type": "Aow.Engine.Collections.FlagIndexSet",
-                "FlagIndexSet.Count": 0,
-                "FlagIndexSet.Default": 0,
-                "FlagIndexSet._marked": []
-              },
+              "PlayerStructure._victoryLocations": [],
               "Structure.BuildingDays": 0,
               "Structure.BuildingPlayer": -1,
               "Structure.Fogged": true,
@@ -21300,12 +21105,7 @@
             "PlayerStructure.ProductionPriority": 0,
             "PlayerStructure.UnfogRange": 0,
             "PlayerStructure._flagId": 0,
-            "PlayerStructure._victoryLocations": {
-              "$type": "Aow.Engine.Collections.FlagIndexSet",
-              "FlagIndexSet.Count": 0,
-              "FlagIndexSet.Default": 0,
-              "FlagIndexSet._marked": []
-            },
+            "PlayerStructure._victoryLocations": [],
             "ProductionPlace.ProductionControl": {
               "$type": "Aow.Game.World.Structures.ProductionPlaceControl",
               "EngineObject.ConstructionHolder": null,
@@ -21393,12 +21193,7 @@
             "PlayerStructure.ProductionPriority": 0,
             "PlayerStructure.UnfogRange": 0,
             "PlayerStructure._flagId": 0,
-            "PlayerStructure._victoryLocations": {
-              "$type": "Aow.Engine.Collections.FlagIndexSet",
-              "FlagIndexSet.Count": 0,
-              "FlagIndexSet.Default": 0,
-              "FlagIndexSet._marked": []
-            },
+            "PlayerStructure._victoryLocations": [],
             "ProductionPlace.ProductionControl": {
               "$type": "Aow.Game.World.Structures.ProductionPlaceControl",
               "EngineObject.ConstructionHolder": null,
@@ -21482,12 +21277,7 @@
               "PlayerStructure.ProductionPriority": 0,
               "PlayerStructure.UnfogRange": 0,
               "PlayerStructure._flagId": 0,
-              "PlayerStructure._victoryLocations": {
-                "$type": "Aow.Engine.Collections.FlagIndexSet",
-                "FlagIndexSet.Count": 0,
-                "FlagIndexSet.Default": 0,
-                "FlagIndexSet._marked": []
-              },
+              "PlayerStructure._victoryLocations": [],
               "ProductionPlace.ProductionControl": null,
               "ProductionPlace.RazedState": 0,
               "ProductionPlace._defenderLevel": 0,
@@ -22281,12 +22071,7 @@
             "PlayerStructure.ProductionPriority": 0,
             "PlayerStructure.UnfogRange": 0,
             "PlayerStructure._flagId": 0,
-            "PlayerStructure._victoryLocations": {
-              "$type": "Aow.Engine.Collections.FlagIndexSet",
-              "FlagIndexSet.Count": 0,
-              "FlagIndexSet.Default": 0,
-              "FlagIndexSet._marked": []
-            },
+            "PlayerStructure._victoryLocations": [],
             "ProductionPlace.ProductionControl": {
               "$type": "Aow.Game.World.Structures.ProductionPlaceControl",
               "EngineObject.ConstructionHolder": null,
@@ -22374,12 +22159,7 @@
             "PlayerStructure.ProductionPriority": 0,
             "PlayerStructure.UnfogRange": 0,
             "PlayerStructure._flagId": 0,
-            "PlayerStructure._victoryLocations": {
-              "$type": "Aow.Engine.Collections.FlagIndexSet",
-              "FlagIndexSet.Count": 0,
-              "FlagIndexSet.Default": 0,
-              "FlagIndexSet._marked": []
-            },
+            "PlayerStructure._victoryLocations": [],
             "ProductionPlace.ProductionControl": {
               "$type": "Aow.Game.World.Structures.ProductionPlaceControl",
               "EngineObject.ConstructionHolder": null,
@@ -22463,12 +22243,7 @@
               "PlayerStructure.ProductionPriority": 0,
               "PlayerStructure.UnfogRange": 0,
               "PlayerStructure._flagId": 0,
-              "PlayerStructure._victoryLocations": {
-                "$type": "Aow.Engine.Collections.FlagIndexSet",
-                "FlagIndexSet.Count": 0,
-                "FlagIndexSet.Default": 0,
-                "FlagIndexSet._marked": []
-              },
+              "PlayerStructure._victoryLocations": [],
               "ProductionPlace.ProductionControl": null,
               "ProductionPlace.RazedState": 0,
               "ProductionPlace._defenderLevel": 0,
@@ -23144,12 +22919,7 @@
             "PlayerStructure.ProductionPriority": 0,
             "PlayerStructure.UnfogRange": 0,
             "PlayerStructure._flagId": 0,
-            "PlayerStructure._victoryLocations": {
-              "$type": "Aow.Engine.Collections.FlagIndexSet",
-              "FlagIndexSet.Count": 0,
-              "FlagIndexSet.Default": 0,
-              "FlagIndexSet._marked": []
-            },
+            "PlayerStructure._victoryLocations": [],
             "Structure.BuildingDays": 0,
             "Structure.BuildingPlayer": -1,
             "Structure.Fogged": true,
@@ -23189,12 +22959,7 @@
             "PlayerStructure.ProductionPriority": 0,
             "PlayerStructure.UnfogRange": 0,
             "PlayerStructure._flagId": 0,
-            "PlayerStructure._victoryLocations": {
-              "$type": "Aow.Engine.Collections.FlagIndexSet",
-              "FlagIndexSet.Count": 0,
-              "FlagIndexSet.Default": 0,
-              "FlagIndexSet._marked": []
-            },
+            "PlayerStructure._victoryLocations": [],
             "Structure.BuildingDays": 0,
             "Structure.BuildingPlayer": -1,
             "Structure.Fogged": true,
@@ -23225,12 +22990,7 @@
               "PlayerStructure.ProductionPriority": 0,
               "PlayerStructure.UnfogRange": 0,
               "PlayerStructure._flagId": 0,
-              "PlayerStructure._victoryLocations": {
-                "$type": "Aow.Engine.Collections.FlagIndexSet",
-                "FlagIndexSet.Count": 0,
-                "FlagIndexSet.Default": 0,
-                "FlagIndexSet._marked": []
-              },
+              "PlayerStructure._victoryLocations": [],
               "Structure.BuildingDays": 0,
               "Structure.BuildingPlayer": -1,
               "Structure.Fogged": true,
@@ -23741,12 +23501,7 @@
             "PlayerStructure.ProductionPriority": 0,
             "PlayerStructure.UnfogRange": 0,
             "PlayerStructure._flagId": 0,
-            "PlayerStructure._victoryLocations": {
-              "$type": "Aow.Engine.Collections.FlagIndexSet",
-              "FlagIndexSet.Count": 0,
-              "FlagIndexSet.Default": 0,
-              "FlagIndexSet._marked": []
-            },
+            "PlayerStructure._victoryLocations": [],
             "Structure.BuildingDays": 0,
             "Structure.BuildingPlayer": -1,
             "Structure.Fogged": true,
@@ -23787,12 +23542,7 @@
             "PlayerStructure.ProductionPriority": 0,
             "PlayerStructure.UnfogRange": 0,
             "PlayerStructure._flagId": 0,
-            "PlayerStructure._victoryLocations": {
-              "$type": "Aow.Engine.Collections.FlagIndexSet",
-              "FlagIndexSet.Count": 0,
-              "FlagIndexSet.Default": 0,
-              "FlagIndexSet._marked": []
-            },
+            "PlayerStructure._victoryLocations": [],
             "Structure.BuildingDays": 0,
             "Structure.BuildingPlayer": -1,
             "Structure.Fogged": true,
@@ -23824,12 +23574,7 @@
               "PlayerStructure.ProductionPriority": 0,
               "PlayerStructure.UnfogRange": 0,
               "PlayerStructure._flagId": 0,
-              "PlayerStructure._victoryLocations": {
-                "$type": "Aow.Engine.Collections.FlagIndexSet",
-                "FlagIndexSet.Count": 0,
-                "FlagIndexSet.Default": 0,
-                "FlagIndexSet._marked": []
-              },
+              "PlayerStructure._victoryLocations": [],
               "Structure.BuildingDays": 0,
               "Structure.BuildingPlayer": -1,
               "Structure.Fogged": true,
@@ -24140,12 +23885,7 @@
             "PlayerStructure.ProductionPriority": 0,
             "PlayerStructure.UnfogRange": 0,
             "PlayerStructure._flagId": 0,
-            "PlayerStructure._victoryLocations": {
-              "$type": "Aow.Engine.Collections.FlagIndexSet",
-              "FlagIndexSet.Count": 0,
-              "FlagIndexSet.Default": 0,
-              "FlagIndexSet._marked": []
-            },
+            "PlayerStructure._victoryLocations": [],
             "Structure.BuildingDays": 0,
             "Structure.BuildingPlayer": -1,
             "Structure.Fogged": true,
@@ -24178,12 +23918,7 @@
             "PlayerStructure.ProductionPriority": 0,
             "PlayerStructure.UnfogRange": 0,
             "PlayerStructure._flagId": 0,
-            "PlayerStructure._victoryLocations": {
-              "$type": "Aow.Engine.Collections.FlagIndexSet",
-              "FlagIndexSet.Count": 0,
-              "FlagIndexSet.Default": 0,
-              "FlagIndexSet._marked": []
-            },
+            "PlayerStructure._victoryLocations": [],
             "Structure.BuildingDays": 0,
             "Structure.BuildingPlayer": -1,
             "Structure.Fogged": true,
@@ -24212,12 +23947,7 @@
               "PlayerStructure.ProductionPriority": 0,
               "PlayerStructure.UnfogRange": 0,
               "PlayerStructure._flagId": 0,
-              "PlayerStructure._victoryLocations": {
-                "$type": "Aow.Engine.Collections.FlagIndexSet",
-                "FlagIndexSet.Count": 0,
-                "FlagIndexSet.Default": 0,
-                "FlagIndexSet._marked": []
-              },
+              "PlayerStructure._victoryLocations": [],
               "Structure.BuildingDays": 0,
               "Structure.BuildingPlayer": -1,
               "Structure.Fogged": true,
@@ -24798,12 +24528,7 @@
             "PlayerStructure.ProductionPriority": 0,
             "PlayerStructure.UnfogRange": 0,
             "PlayerStructure._flagId": 0,
-            "PlayerStructure._victoryLocations": {
-              "$type": "Aow.Engine.Collections.FlagIndexSet",
-              "FlagIndexSet.Count": 0,
-              "FlagIndexSet.Default": 0,
-              "FlagIndexSet._marked": []
-            },
+            "PlayerStructure._victoryLocations": [],
             "PowerNode.State": 0,
             "PowerNode._powerSource": {
               "$type": "Aow.Game.Session.PlayerStructurePowerSource",
@@ -24843,12 +24568,7 @@
             "PlayerStructure.ProductionPriority": 0,
             "PlayerStructure.UnfogRange": 0,
             "PlayerStructure._flagId": 0,
-            "PlayerStructure._victoryLocations": {
-              "$type": "Aow.Engine.Collections.FlagIndexSet",
-              "FlagIndexSet.Count": 0,
-              "FlagIndexSet.Default": 0,
-              "FlagIndexSet._marked": []
-            },
+            "PlayerStructure._victoryLocations": [],
             "PowerNode.State": 0,
             "PowerNode._powerSource": {
               "$type": "Aow.Game.Session.PlayerStructurePowerSource",
@@ -24884,12 +24604,7 @@
               "PlayerStructure.ProductionPriority": 0,
               "PlayerStructure.UnfogRange": 0,
               "PlayerStructure._flagId": 0,
-              "PlayerStructure._victoryLocations": {
-                "$type": "Aow.Engine.Collections.FlagIndexSet",
-                "FlagIndexSet.Count": 0,
-                "FlagIndexSet.Default": 0,
-                "FlagIndexSet._marked": []
-              },
+              "PlayerStructure._victoryLocations": [],
               "PowerNode.State": 0,
               "PowerNode._powerSource": null,
               "Structure.BuildingDays": 0,
@@ -24924,12 +24639,7 @@
             "PlayerStructure.ProductionPriority": 0,
             "PlayerStructure.UnfogRange": 0,
             "PlayerStructure._flagId": 0,
-            "PlayerStructure._victoryLocations": {
-              "$type": "Aow.Engine.Collections.FlagIndexSet",
-              "FlagIndexSet.Count": 0,
-              "FlagIndexSet.Default": 0,
-              "FlagIndexSet._marked": []
-            },
+            "PlayerStructure._victoryLocations": [],
             "ProductionPlace.ProductionControl": {
               "$type": "Aow.Game.World.Structures.ProductionPlaceControl",
               "EngineObject.ConstructionHolder": null,
@@ -25017,12 +24727,7 @@
             "PlayerStructure.ProductionPriority": 0,
             "PlayerStructure.UnfogRange": 0,
             "PlayerStructure._flagId": 0,
-            "PlayerStructure._victoryLocations": {
-              "$type": "Aow.Engine.Collections.FlagIndexSet",
-              "FlagIndexSet.Count": 0,
-              "FlagIndexSet.Default": 0,
-              "FlagIndexSet._marked": []
-            },
+            "PlayerStructure._victoryLocations": [],
             "ProductionPlace.ProductionControl": {
               "$type": "Aow.Game.World.Structures.ProductionPlaceControl",
               "EngineObject.ConstructionHolder": null,
@@ -25106,12 +24811,7 @@
               "PlayerStructure.ProductionPriority": 0,
               "PlayerStructure.UnfogRange": 0,
               "PlayerStructure._flagId": 0,
-              "PlayerStructure._victoryLocations": {
-                "$type": "Aow.Engine.Collections.FlagIndexSet",
-                "FlagIndexSet.Count": 0,
-                "FlagIndexSet.Default": 0,
-                "FlagIndexSet._marked": []
-              },
+              "PlayerStructure._victoryLocations": [],
               "ProductionPlace.ProductionControl": null,
               "ProductionPlace.RazedState": 0,
               "ProductionPlace._defenderLevel": 0,
@@ -26179,12 +25879,7 @@
             "PlayerStructure.ProductionPriority": 0,
             "PlayerStructure.UnfogRange": 0,
             "PlayerStructure._flagId": 0,
-            "PlayerStructure._victoryLocations": {
-              "$type": "Aow.Engine.Collections.FlagIndexSet",
-              "FlagIndexSet.Count": 0,
-              "FlagIndexSet.Default": 0,
-              "FlagIndexSet._marked": []
-            },
+            "PlayerStructure._victoryLocations": [],
             "ReflectingPool._centerFrame": null,
             "Structure.BuildingDays": 0,
             "Structure.BuildingPlayer": -1,
@@ -26218,12 +25913,7 @@
             "PlayerStructure.ProductionPriority": 0,
             "PlayerStructure.UnfogRange": 0,
             "PlayerStructure._flagId": 0,
-            "PlayerStructure._victoryLocations": {
-              "$type": "Aow.Engine.Collections.FlagIndexSet",
-              "FlagIndexSet.Count": 0,
-              "FlagIndexSet.Default": 0,
-              "FlagIndexSet._marked": []
-            },
+            "PlayerStructure._victoryLocations": [],
             "ReflectingPool._centerFrame": null,
             "Structure.BuildingDays": 0,
             "Structure.BuildingPlayer": -1,
@@ -26253,12 +25943,7 @@
               "PlayerStructure.ProductionPriority": 0,
               "PlayerStructure.UnfogRange": 0,
               "PlayerStructure._flagId": 0,
-              "PlayerStructure._victoryLocations": {
-                "$type": "Aow.Engine.Collections.FlagIndexSet",
-                "FlagIndexSet.Count": 0,
-                "FlagIndexSet.Default": 0,
-                "FlagIndexSet._marked": []
-              },
+              "PlayerStructure._victoryLocations": [],
               "ReflectingPool._centerFrame": null,
               "Structure.BuildingDays": 0,
               "Structure.BuildingPlayer": -1,
@@ -27330,12 +27015,7 @@
             "PlayerStructure.ProductionPriority": 0,
             "PlayerStructure.UnfogRange": 0,
             "PlayerStructure._flagId": 0,
-            "PlayerStructure._victoryLocations": {
-              "$type": "Aow.Engine.Collections.FlagIndexSet",
-              "FlagIndexSet.Count": 0,
-              "FlagIndexSet.Default": 0,
-              "FlagIndexSet._marked": []
-            },
+            "PlayerStructure._victoryLocations": [],
             "ProductionPlace.ProductionControl": {
               "$type": "Aow.Game.World.Structures.ProductionPlaceControl",
               "EngineObject.ConstructionHolder": null,
@@ -27423,12 +27103,7 @@
             "PlayerStructure.ProductionPriority": 0,
             "PlayerStructure.UnfogRange": 0,
             "PlayerStructure._flagId": 0,
-            "PlayerStructure._victoryLocations": {
-              "$type": "Aow.Engine.Collections.FlagIndexSet",
-              "FlagIndexSet.Count": 0,
-              "FlagIndexSet.Default": 0,
-              "FlagIndexSet._marked": []
-            },
+            "PlayerStructure._victoryLocations": [],
             "ProductionPlace.ProductionControl": {
               "$type": "Aow.Game.World.Structures.ProductionPlaceControl",
               "EngineObject.ConstructionHolder": null,
@@ -27512,12 +27187,7 @@
               "PlayerStructure.ProductionPriority": 0,
               "PlayerStructure.UnfogRange": 0,
               "PlayerStructure._flagId": 0,
-              "PlayerStructure._victoryLocations": {
-                "$type": "Aow.Engine.Collections.FlagIndexSet",
-                "FlagIndexSet.Count": 0,
-                "FlagIndexSet.Default": 0,
-                "FlagIndexSet._marked": []
-              },
+              "PlayerStructure._victoryLocations": [],
               "ProductionPlace.ProductionControl": null,
               "ProductionPlace.RazedState": 0,
               "ProductionPlace._defenderLevel": 0,
@@ -27819,12 +27489,7 @@
               "DelphiStringList._count": 0,
               "DelphiStringList._items": []
             },
-            "Sign.TextSeen": {
-              "$type": "Aow.Engine.Collections.FlagIndexSet",
-              "FlagIndexSet.Count": 0,
-              "FlagIndexSet.Default": 0,
-              "FlagIndexSet._marked": []
-            },
+            "Sign._textSeen": [],
             "Structure.BuildingDays": 0,
             "Structure.BuildingPlayer": -1,
             "Structure.Fogged": true,
@@ -27863,12 +27528,7 @@
               "DelphiStringList._count": 0,
               "DelphiStringList._items": []
             },
-            "Sign.TextSeen": {
-              "$type": "Aow.Engine.Collections.FlagIndexSet",
-              "FlagIndexSet.Count": 0,
-              "FlagIndexSet.Default": 0,
-              "FlagIndexSet._marked": []
-            },
+            "Sign._textSeen": [],
             "Structure.BuildingDays": 0,
             "Structure.BuildingPlayer": -1,
             "Structure.Fogged": true,
@@ -27903,12 +27563,7 @@
                 "DelphiStringList._count": 0,
                 "DelphiStringList._items": []
               },
-              "Sign.TextSeen": {
-                "$type": "Aow.Engine.Collections.FlagIndexSet",
-                "FlagIndexSet.Count": 0,
-                "FlagIndexSet.Default": 0,
-                "FlagIndexSet._marked": []
-              },
+              "Sign._textSeen": [],
               "Structure.BuildingDays": 0,
               "Structure.BuildingPlayer": -1,
               "Structure.Fogged": true,
@@ -29250,12 +28905,7 @@
             "PlayerStructure.ProductionPriority": 0,
             "PlayerStructure.UnfogRange": 0,
             "PlayerStructure._flagId": 0,
-            "PlayerStructure._victoryLocations": {
-              "$type": "Aow.Engine.Collections.FlagIndexSet",
-              "FlagIndexSet.Count": 0,
-              "FlagIndexSet.Default": 0,
-              "FlagIndexSet._marked": []
-            },
+            "PlayerStructure._victoryLocations": [],
             "Structure.BuildingDays": 0,
             "Structure.BuildingPlayer": -1,
             "Structure.Fogged": true,
@@ -29289,12 +28939,7 @@
             "PlayerStructure.ProductionPriority": 0,
             "PlayerStructure.UnfogRange": 0,
             "PlayerStructure._flagId": 0,
-            "PlayerStructure._victoryLocations": {
-              "$type": "Aow.Engine.Collections.FlagIndexSet",
-              "FlagIndexSet.Count": 0,
-              "FlagIndexSet.Default": 0,
-              "FlagIndexSet._marked": []
-            },
+            "PlayerStructure._victoryLocations": [],
             "Structure.BuildingDays": 0,
             "Structure.BuildingPlayer": -1,
             "Structure.Fogged": true,
@@ -29324,12 +28969,7 @@
               "PlayerStructure.ProductionPriority": 0,
               "PlayerStructure.UnfogRange": 0,
               "PlayerStructure._flagId": 0,
-              "PlayerStructure._victoryLocations": {
-                "$type": "Aow.Engine.Collections.FlagIndexSet",
-                "FlagIndexSet.Count": 0,
-                "FlagIndexSet.Default": 0,
-                "FlagIndexSet._marked": []
-              },
+              "PlayerStructure._victoryLocations": [],
               "Structure.BuildingDays": 0,
               "Structure.BuildingPlayer": -1,
               "Structure.Fogged": true,
@@ -29649,12 +29289,7 @@
             "PlayerStructure.ProductionPriority": 0,
             "PlayerStructure.UnfogRange": 0,
             "PlayerStructure._flagId": 0,
-            "PlayerStructure._victoryLocations": {
-              "$type": "Aow.Engine.Collections.FlagIndexSet",
-              "FlagIndexSet.Count": 0,
-              "FlagIndexSet.Default": 0,
-              "FlagIndexSet._marked": []
-            },
+            "PlayerStructure._victoryLocations": [],
             "ProductionPlace.ProductionControl": {
               "$type": "Aow.Game.World.Structures.ProductionPlaceControl",
               "EngineObject.ConstructionHolder": null,
@@ -29742,12 +29377,7 @@
             "PlayerStructure.ProductionPriority": 0,
             "PlayerStructure.UnfogRange": 0,
             "PlayerStructure._flagId": 0,
-            "PlayerStructure._victoryLocations": {
-              "$type": "Aow.Engine.Collections.FlagIndexSet",
-              "FlagIndexSet.Count": 0,
-              "FlagIndexSet.Default": 0,
-              "FlagIndexSet._marked": []
-            },
+            "PlayerStructure._victoryLocations": [],
             "ProductionPlace.ProductionControl": {
               "$type": "Aow.Game.World.Structures.ProductionPlaceControl",
               "EngineObject.ConstructionHolder": null,
@@ -29831,12 +29461,7 @@
               "PlayerStructure.ProductionPriority": 0,
               "PlayerStructure.UnfogRange": 0,
               "PlayerStructure._flagId": 0,
-              "PlayerStructure._victoryLocations": {
-                "$type": "Aow.Engine.Collections.FlagIndexSet",
-                "FlagIndexSet.Count": 0,
-                "FlagIndexSet.Default": 0,
-                "FlagIndexSet._marked": []
-              },
+              "PlayerStructure._victoryLocations": [],
               "ProductionPlace.ProductionControl": null,
               "ProductionPlace.RazedState": 0,
               "ProductionPlace._defenderLevel": 0,

@@ -129,7 +129,7 @@ public sealed partial class PersistEquivalenceTests
             SchemaClass classValue = s_schema.Get("Sign");
             using Sign source = new(null) { Holder = EngineFixture.Engine };
             _ = source.Text.Add("Welcome");
-            source.TextSeen.Write(2, marked: true);
+            source.SetTextSeen(PlayerId.FromOriginal(2), seen: true);
             byte[] local = Image(source);
             Assert.NotNull(DocumentBackend.Write(TreeWriter.Write(source, Factory), classValue, s_schema, engine: "game").Find("TextSeen"));
             map.ConnectionType = PlayerConnectionType.Network;
@@ -140,8 +140,8 @@ public sealed partial class PersistEquivalenceTests
             using Sign viaReadWrite = new(null) { Holder = EngineFixture.Engine };
             using Sign viaPersist = new(null) { Holder = EngineFixture.Engine };
             _ = AlikeOutcome(() => Load(viaReadWrite, image: local), viaPersist: () => TreeReader.Read(OriginalBackend.Read(local, classValue, s_schema, engine: "game"), objectValue: viaPersist, Factory), label: "Sign network load");
-            Assert.False(viaPersist.TextSeen.Read(2));
-            Assert.Equal(viaReadWrite.TextSeen.Read(2), actual: viaPersist.TextSeen.Read(2));
+            Assert.False(viaPersist.HasSeenText(PlayerId.FromOriginal(2)));
+            Assert.Equal(viaReadWrite.HasSeenText(PlayerId.FromOriginal(2)), actual: viaPersist.HasSeenText(PlayerId.FromOriginal(2)));
         });
     }
 
@@ -158,7 +158,7 @@ public sealed partial class PersistEquivalenceTests
     {
         SchemaClass classValue = s_schema.Get(className);
         BitListProbe source = new(member);
-        source.List.Write(1, marked: true);
+        source.List.SetGrowing(1, value: true, fill: false);
         Assert.Equal(2, source.List.Count);
         byte[] stored = OriginalBackend.Write(TreeWriter.Write(source, Factory), classValue, s_schema, engine: "game");
         ObjectNode tree = ReadPrefix([.. stored, 0x03, 0x00, 0x1F, 0x00], end: stored.Length, classValue: classValue);
@@ -167,7 +167,7 @@ public sealed partial class PersistEquivalenceTests
         TreeReader.Read(tree, objectValue: fromImage, Factory);
         Assert.Equal(2, fromImage.List.Count);
         Assert.Equal([1], SetBits(fromImage.List));
-        fromImage.List.Write(31, marked: true);
+        fromImage.List.SetGrowing(31, value: true, fill: false);
         Assert.Equal(32, fromImage.List.Count);
         BitListProbe fromDocument = new(member);
         TreeReader.Read(DocumentBackend.Read(DocumentBackend.Write(tree, classValue, s_schema, engine: "game"), classValue, s_schema, engine: "game"), objectValue: fromDocument, Factory);
@@ -194,7 +194,7 @@ public sealed partial class PersistEquivalenceTests
     {
         SchemaClass classValue = s_schema.Get("Sign");
         TextSeenProbe source = new();
-        source.TextSeen.Write(1, marked: true);
+        source.TextSeen.SetGrowing(1, value: true, fill: false);
         Assert.Equal(2, source.TextSeen.Count);
         byte[] sign = OriginalBackend.Write(TreeWriter.Write(source, Factory), classValue, s_schema, engine: "game");
         byte[] image = [.. sign, 0x03, 0x00, 0x1F, 0x00];
@@ -241,8 +241,8 @@ public sealed partial class PersistEquivalenceTests
     {
         SchemaClass classValue = s_schema.Get("Sign");
         TextSeenProbe source = new();
-        source.TextSeen.Write(1, marked: true);
-        source.TextSeen.Write(31, marked: false);
+        source.TextSeen.SetGrowing(1, value: true, fill: false);
+        source.TextSeen.SetGrowing(31, value: false, fill: false);
         byte[] sign = OriginalBackend.Write(TreeWriter.Write(source, Factory), classValue, s_schema, engine: "game");
         ObjectNode tree = ReadPrefix([.. sign, 0x03, 0x00, 0x1F, 0x00], end: sign.Length, classValue: classValue);
         Assert.True(((BitListNode)tree.Find("TextSeen")!).ReadPast!.Value.IsEmpty);
@@ -252,13 +252,29 @@ public sealed partial class PersistEquivalenceTests
         Assert.Equal([1], SetBits(loaded.TextSeen));
     }
 
+    // A stored default other than 0 is read as false. The tail bits of that byte stay in the image,
+    // and the bits the capacity raise adds past the stored bytes stay false. A save writes 0.
+    [Fact]
+    public void AStoredDefaultOtherThanZeroIsReadAsFalse()
+    {
+        ObjectNode tree = new(className: null, slot: null);
+        tree.Add("TextSeen", new BitListNode(defaultValue: 1, count: 2, indices: [1]));
+        BitListProbe loaded = new(name: "TextSeen");
+        TreeReader.Read(tree, objectValue: loaded, factory: EmulatingFactory);
+        Assert.Equal(32, loaded.List.Count);
+        Assert.Equal([1, 2, 3, 4, 5, 6, 7], SetBits(loaded.List));
+        BitListNode saved = (BitListNode)TreeWriter.Write(loaded, Factory).Find("TextSeen")!;
+        Assert.Equal(0, saved.Default);
+        Assert.Equal(32, saved.Count);
+    }
+
     // A load that emulates the original's bugs, as the hosts that compare with the original run.
     private static EnginePersistableFactory EmulatingFactory => field ??= new(EngineFixture.Engine) { EmulateOriginalBugs = true };
 
     // One stored bit list, as its owner's PersistFields moves it.
     private sealed class BitListProbe(string name) : IPersistable
     {
-        public FlagIndexSet List { get; } = new();
+        public List<bool> List { get; } = [];
 
         public void Persist(IPersister persister) => _ = PersistSupport.BitList(persister, name: name, list: List);
     }
@@ -266,12 +282,24 @@ public sealed partial class PersistEquivalenceTests
     // The sign's TextSeen as Sign.PersistFields moves it.
     private sealed class TextSeenProbe : IPersistable
     {
-        public FlagIndexSet TextSeen { get; } = new();
+        public List<bool> TextSeen { get; } = [];
 
         public void Persist(IPersister persister) => _ = PersistSupport.BitList(persister, name: "TextSeen", list: TextSeen);
     }
 
-    private static List<int> SetBits(FlagIndexSet list) => [.. list.Marked];
+    private static List<int> SetBits(List<bool> list)
+    {
+        List<int> indices = [];
+        for (int index = 0; index < list.Count; index++)
+        {
+            if (list[index])
+            {
+                indices.Add(index);
+            }
+        }
+
+        return indices;
+    }
 
     // The object image that ends at an offset of a longer image, as a load reads it from a stream.
     private static ObjectNode ReadPrefix(byte[] image, int end, SchemaClass classValue)
