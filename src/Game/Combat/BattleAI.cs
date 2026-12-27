@@ -825,8 +825,7 @@ public sealed class BattleAI(EngineObject creator) : IDisposable
                         Point3D? pointForY = path[obstacleForY.PathIndex];
                         RangedObstacle obstacleForX = obstacles[i]!;
                         (int x, int y) = HexGeometry.PixelToHex(path[obstacleForX.PathIndex].X, vertical: pointForY.Y);
-                        int hexValue = 0;
-                        hexValue = EvalHex(ignore, ability, spell, x, y, moveValue: hexValue, hitWalls, friendly: true, unit, ignoreWall);
+                        int hexValue = EvalHex(ignore, ability, spell, x, y, moveValue: 0, hitWalls, friendly: true, unit, ignoreWall);
                         try
                         {
                             RangedObstacle chanceObstacle = obstacles[i]!;
@@ -928,9 +927,8 @@ public sealed class BattleAI(EngineObject creator) : IDisposable
 
         for (int i = 0; i <= 11; i++)
         {
-            int hexValue = 0;
             (int x, int y) = HexGeometry.CenterHexNumberToHex(sourceX, sourceY, hexNumber: TacticalTables.BreathHexNumber[(aim * 12) + i - 12]);
-            hexValue = EvalHex(ignore, ability, spell, x, y, moveValue: hexValue, hitWalls: true, friendly: true, unit, ignoreWall: null);
+            int hexValue = EvalHex(ignore, ability, spell, x, y, moveValue: 0, hitWalls: true, friendly: true, unit, ignoreWall: null);
             if (hexValue != 0)
             {
                 int unitHexXForPath = unit.UnitHexSprite.HexX;

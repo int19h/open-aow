@@ -394,11 +394,9 @@ public sealed class SiegeBattleTests(ITestOutputHelper output)
             city.WallType = (int)WallType.Wood;
             MapCoordinate location = city.MapCoordinate;
             MapField cityField = Map.MapContainer!.GetField(location.X, location.Y, location.MapLevel);
-            int neighborX = 0;
-            int neighborY = 0;
             CombatMapSite site = new(false, randomTerrain: true, neighborHolds: (direction, kind) =>
             {
-                (neighborX, neighborY) = HexGeometry.CenterHexNumberToHex(location.X, location.Y, hexNumber: direction);
+                (int neighborX, int neighborY) = HexGeometry.CenterHexNumberToHex(location.X, location.Y, hexNumber: direction);
                 return Map.MapContainer!.GetField(neighborX, neighborY, location.MapLevel).FindNoneTransparentHexSprite(kind) is not null;
             });
             string stem = city.CombatMapName(site);

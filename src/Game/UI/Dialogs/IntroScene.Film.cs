@@ -53,9 +53,8 @@ public sealed partial class IntroScene
     // AoWIntroScene.pas:154. The film keeps its size and lies in the middle of the surface.
     public void WindowDrawSurfaceEx(Surface? surface)
     {
-        LockedSurface target = default;
         // A window that plays the film has its surface.
-        if (_film is { } film && surface!.Lock(ref target).IsSuccess())
+        if (_film is { } film && surface!.Lock() is { IsReady: true, Surface: var target })
         {
             film.Update();
             film.Show((target.Width - film.Width) / 2, (target.Height - film.Height) / 2, surface: target);

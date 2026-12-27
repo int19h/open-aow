@@ -339,7 +339,6 @@ public sealed partial class FastBattleWindow(UIContext ui) : UIModule(ui)
     // FastCombatWin.pas:405
     public void FCWinDrawSurface(Surface? surface, int left, int top)
     {
-        LockedSurface lockedSurface = default;
         try
         {
             if (!_viewer.Status.Contains(CombatViewerStatuses.Paused))
@@ -353,7 +352,7 @@ public sealed partial class FastBattleWindow(UIContext ui) : UIModule(ui)
             }
 
             // The caller passes the surface of the display.
-            if (surface!.Lock(ref lockedSurface) >= 0)
+            if (surface!.Lock() is { IsReady: true, Surface: var lockedSurface })
             {
                 if (SequencePositionSlider.Position != _viewer.Position)
                 {

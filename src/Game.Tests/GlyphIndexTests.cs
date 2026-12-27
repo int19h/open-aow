@@ -116,8 +116,7 @@ public sealed class GlyphIndexTests
     {
         Dib16Surface surface = new(width, height, pixelFormatId: PixelFormat.Rgb555);
         _ = surface.Clear(Color.Black);
-        LockedSurface lockedSurface = default;
-        _ = surface.Lock(ref lockedSurface);
+        LockedSurface lockedSurface = surface.Lock().SurfaceOrDefault;
         try
         {
             draw(lockedSurface);

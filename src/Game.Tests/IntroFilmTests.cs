@@ -138,9 +138,10 @@ public sealed class IntroFilmTests(ITestOutputHelper output)
 
     private static int LitPixels(MainForm form, Rect area)
     {
-        LockedSurface surface = default;
         Surface back = Assert.IsAssignableFrom<Surface>(form.DisplayController.GetSurface(1));
-        Assert.True(back.Lock(ref surface).IsSuccess());
+        SurfaceLock surfaceLock = back.Lock();
+        Assert.True(surfaceLock.Result.IsSuccess());
+        LockedSurface surface = surfaceLock.SurfaceOrDefault;
         int count = 0;
         for (int y = area.Top; y < area.Bottom; y++)
         {

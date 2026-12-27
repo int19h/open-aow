@@ -17,9 +17,7 @@ public class ShipyardConstructionControl(CustomNode? owner) : StructureConstruct
     {
         string shipyard = AbilityRules.TranslateResourceString(GetEngine(), S: GameText.ShipyardText);
         string text = DelphiFormat.Format(AbilityRules.TranslateResourceString(GetEngine(), S: GameText.BuildFormat), args: [shipyard]);
-        int gold = 50;
-        int days = 2;
-        return (text, gold, days);
+        return (text, Gold: 50, Days: 2);
     }
 
     // Shipyard.pas:100

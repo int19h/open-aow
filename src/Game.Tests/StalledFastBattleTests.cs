@@ -152,7 +152,7 @@ public sealed class StalledFastBattleTests(ITestOutputHelper output)
                         for (int dx = -3; dx <= 3 && isOpen; dx++)
                         {
                             MapField field = level.GetField(x + dx, y + dy);
-                            isOpen = field.GetArmyHexSprite() is null && field.GetPlayer() is null && field.TryGetTerrain(out TerrainType terrain) && terrain == TerrainType.Grass;
+                            isOpen = field.GetArmyHexSprite() is null && field.GetPlayer() is null && field.TryGetTerrain() is TerrainType.Grass;
                         }
                     }
 

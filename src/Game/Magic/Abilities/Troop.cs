@@ -2402,7 +2402,7 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
                 ArmyHexSprite? armyHexSprite = GetEngine().StrategicMap.MapContainer.GetField(X, Y, L).GetArmyHexSprite();
                 return armyHexSprite is not null
                     ? !mode.Contains(UnitPlaceModes.CreateNewArmy) && (player is null || armyHexSprite.Army.Player == player) && armyHexSprite.Army.CanAddUnit(this)
-                    : ValidTerrain(terrainType: field.TryGetTerrain(out TerrainType terrain) ? terrain.ToOriginal() : -1, overlayType: field.OverlayType.ToOriginal());
+                    : ValidTerrain(terrainType: field.TerrainNumber, overlayType: field.OverlayType.ToOriginal());
             }
             else
             {

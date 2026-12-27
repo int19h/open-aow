@@ -41,7 +41,7 @@ public class FrozenWaterHexSprite(CustomNode? owner) : SingleHexSprite(owner), I
     public override void TerrainChanged(in HexSpriteTerrainInfo info)
     {
         base.TerrainChanged(info);
-        if (info.HexNumber == 0 && !(info.TryGetTerrain(out TerrainType terrain) && (terrain is TerrainType.Ice or TerrainType.UndergroundIce)))
+        if (info.HexNumber == 0 && info.TryGetTerrain() is not (TerrainType.Ice or TerrainType.UndergroundIce))
         {
             Dispose();
         }

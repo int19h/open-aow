@@ -338,7 +338,7 @@ public sealed class FiveSiteTroopDisposalTests
             world.Map.SynchronizeEnd();
         }
 
-        Assert.False(world.Field(2, 2).TryGetTerrain(out _));
+        Assert.Null(world.Field(2, 2).TryGetTerrain());
         Assert.True(unit.UnitStatus.Contains(UnitStatuses.Killed));
         Assert.True(unit.IsRetired);
         Assert.True(army.IsDisposed);
@@ -376,7 +376,7 @@ public sealed class FiveSiteTroopDisposalTests
             EngineFixture.Engine.SetHexSpriteMapWithoutCurrentMap(previousMap);
         }
 
-        Assert.False(world.Field(2, 2).TryGetTerrain(out _));
+        Assert.Null(world.Field(2, 2).TryGetTerrain());
         Assert.True(hero.HeroStatus.Contains(HeroStatuses.Died));
         ItemHexSprite? sprite = world.Field(2, 2).FindOwnedChild<ItemHexSprite>(ItemHexSprite.ClassId);
         Assert.NotNull(sprite);

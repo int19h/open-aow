@@ -615,7 +615,7 @@ public sealed class OneArmyPerHex682Tests(ITestOutputHelper output)
                         for (int dx = -3; dx <= 3 && isOpen; dx++)
                         {
                             MapField field = level.GetField(x + dx, y + dy);
-                            isOpen = field.GetArmyHexSprite() is null && field.GetPlayer() is null && field.TryGetTerrain(out TerrainType terrain) && terrain == ground && field.FindNoneTransparentHexSprite<Structure>() is null;
+                            isOpen = field.GetArmyHexSprite() is null && field.GetPlayer() is null && field.TryGetTerrain() == ground && field.FindNoneTransparentHexSprite<Structure>() is null;
                         }
                     }
 

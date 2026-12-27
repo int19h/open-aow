@@ -659,11 +659,11 @@ public sealed partial class HtmlMemo : BaseWindow
                     {
                         _ = BackSurface.Clear(Masked ? MaskColor : Color.Black);
 
-                        _ = BackSurface.Lock(ref backSurfaceDescription);
+                        backSurfaceDescription = BackSurface.Lock().SurfaceOrDefault;
                     }
                     else
                     {
-                        _ = BackSurface.Lock(ref backSurfaceDescription);
+                        backSurfaceDescription = BackSurface.Lock().SurfaceOrDefault;
                         SizedRectangle rectangle = new(0, 0, _textWidth, _textHeight);
                         _images.DrawTiled(ImageLibraryIndexTexture, area: rectangle, lockedSurface: ref backSurfaceDescription);
                     }
@@ -803,7 +803,7 @@ public sealed partial class HtmlMemo : BaseWindow
                 SetWinTopWithoutInvalidate(oldTop);
                 RaisePreDraw(lockedSurface: lockedSurface);
 
-                _ = BackSurface.Lock(ref backSurfaceDescription);
+                backSurfaceDescription = BackSurface.Lock().SurfaceOrDefault;
                 Rect sourceR;
                 if (SurfaceValid)
                 {

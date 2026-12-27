@@ -21,7 +21,7 @@ public partial class IsometricHex
                 MapField neighbour = level.GetField(walk.X, walk.Y);
                 // A neighbour without a terrain yet reads -1, as the original reads it, in play too (a dead tree
                 // regrowing changes the terrain beside such a field).
-                int neighbourTerrainNumber = neighbour.TryGetTerrain(out TerrainType terrain) ? terrain.ToOriginal() : -1;
+                int neighbourTerrainNumber = neighbour.TerrainNumber;
                 HexSprite? sprite = neighbour.FindOwnedHexSprite(peer);
                 bool hasPeer = sprite is not null;
                 sprite ??= neighbour.FindOwnedHexSprite(typeof(BorderHex));

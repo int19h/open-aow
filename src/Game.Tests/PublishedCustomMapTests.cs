@@ -404,17 +404,17 @@ internal sealed class PublishedMapSession : IDisposable
             _ = Map.SetViewPort(originX, pixelY: originY, mapLevel: level, width: ViewWidth, height: ViewHeight);
             Map.UpdateStaticScene();
             Map.UpdateDynamicScene();
-            LockedSurface locked = default;
-            GraphicsResult result = surface.Lock(ref locked);
-            if (result != GraphicsResult.Ok)
+            SurfaceLock surfaceLock = surface.Lock();
+            if (surfaceLock.Result != GraphicsResult.Ok)
             {
-                throw new InvalidOperationException(string.Create(CultureInfo.InvariantCulture, handler: $"Lock returned {result}."));
+                throw new InvalidOperationException(string.Create(CultureInfo.InvariantCulture, handler: $"Lock returned {surfaceLock.Result}."));
             }
 
+            LockedSurface locked = surfaceLock.SurfaceOrDefault;
             try
             {
                 Map.DrawStaticScene(in locked);
-                Map.DrawDynamicScene(ref locked);
+                Map.DrawDynamicScene(locked);
             }
             finally
             {

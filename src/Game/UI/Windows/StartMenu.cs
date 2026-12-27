@@ -118,7 +118,7 @@ public sealed class StartMenu(Component? owner) : Menu(owner)
                             int drawItem = itemIndex;
                             LibraryImage frameTop = ImageDraw.Required(ImageLibraryFrame, index: ImageLibraryIndexFrame + 1);
                             Rect drawItemRectangle = new(WinLeft + frameLeft.Width, WinTop + frameTop.Height + (ItemHeight * itemIndex), WinLeft + WinWidth, WinTop + frameTop.Height + ((itemIndex + 1) * ItemHeight));
-                            RaiseDrawItem(drawRectangle: drawItemRectangle, drawItem: drawItem, lockedSurface: ref lockedSurface);
+                            lockedSurface = RaiseDrawItem(drawRectangle: drawItemRectangle, drawItem: drawItem, lockedSurface: lockedSurface);
 
                             lockedSurface.ClipRectangle = oldClip;
                         }

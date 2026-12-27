@@ -11,8 +11,7 @@ public partial class Surface : IDisposable
     // GFXE.pas:11964
     public virtual Color? GetColor(int x, int y)
     {
-        LockedSurface lockedSurface = default;
-        if (Lock(ref lockedSurface).IsSuccess())
+        if (Lock() is { IsReady: true, Surface: var lockedSurface })
         {
             try
             {
@@ -63,8 +62,7 @@ public partial class Surface : IDisposable
     // { The original unit was longer: the line numbers compiled into the Assert calls (11932 for the next Assert below) prove that 737 more lines preceded this point. Their content is unknown; the blank lines below keep the Assert line numbers identical. }
     public virtual int GetPixelInfo(int x, int y)
     {
-        LockedSurface lockedSurface = default;
-        if (Lock(ref lockedSurface).IsSuccess())
+        if (Lock() is { IsReady: true, Surface: var lockedSurface })
         {
             try
             {
@@ -114,8 +112,7 @@ public partial class Surface : IDisposable
     public virtual PixelFormat GetPixelFormatId()
     {
         PixelFormat result;
-        LockedSurface lockedSurface = default;
-        if (Lock(ref lockedSurface).IsSuccess())
+        if (Lock() is { IsReady: true, Surface: var lockedSurface })
         {
             result = lockedSurface.PixelFormatId;
             _ = Unlock();
@@ -135,11 +132,9 @@ public partial class Surface : IDisposable
         Rect wholeRectangle = default;
         if (destination.PixelFormatId == PixelFormatId)
         {
-            LockedSurface destinationSurface = default;
-            if (destination.Lock(ref destinationSurface).IsSuccess())
+            if (destination.Lock() is { IsReady: true, Surface: var destinationSurface })
             {
-                LockedSurface sourceSurface = default;
-                if (Lock(ref sourceSurface).IsSuccess())
+                if (Lock() is { IsReady: true, Surface: var sourceSurface })
                 {
                     if (sourceRectangle is null)
                     {
@@ -261,11 +256,9 @@ public partial class Surface : IDisposable
         Rect wholeRectangle = default;
         if (destination.PixelFormatId == PixelFormatId && PixelFormatId.BitCount() == 16)
         {
-            LockedSurface destinationSurface = default;
-            if (destination.Lock(ref destinationSurface).IsSuccess())
+            if (destination.Lock() is { IsReady: true, Surface: var destinationSurface })
             {
-                LockedSurface sourceSurface = default;
-                if (Lock(ref sourceSurface).IsSuccess())
+                if (Lock() is { IsReady: true, Surface: var sourceSurface })
                 {
                     if (sourceRectangle is null)
                     {
@@ -413,13 +406,13 @@ public partial class Surface : IDisposable
     }
 
     // GFXE.pas:12225
-    public virtual GraphicsResult Lock(ref LockedSurface lockedSurface) => GraphicsResult.NotSupported;
+    public virtual SurfaceLock Lock() => SurfaceLock.NotSupported;
 
     // GFXE.pas:12248
     public virtual GraphicsResult Unlock() => GraphicsResult.NotSupported;
 
     // GFXE.pas:12230
-    public virtual GraphicsResult Lock(ref LockedSurface lockedSurface, in Rect rectangle)
+    public virtual SurfaceLock Lock(in Rect rectangle)
     {
         bool fitsVertically = rectangle.Left >= 0 && rectangle.Top >= 0;
         if (fitsVertically)
@@ -435,29 +428,28 @@ public partial class Surface : IDisposable
             isInside = rectangle.Right <= width;
         }
 
-        GraphicsResult result;
-        if (isInside)
+        if (!isInside)
         {
-            result = Lock(ref lockedSurface);
-            if (result.IsSuccess())
-            {
-                lockedSurface.DataIndex = lockedSurface.DataIndex + ((rectangle.Left * lockedSurface.BitCount) >>> 3) + (rectangle.Top * lockedSurface.Pitch);
-                lockedSurface.Width = rectangle.Right - rectangle.Left;
-                lockedSurface.Height = rectangle.Bottom - rectangle.Top;
-                Rect clipRectangle = lockedSurface.ClipRectangle;
-                clipRectangle.Right = lockedSurface.Width;
-                lockedSurface.ClipRectangle = clipRectangle;
-                Rect clipRectangle2 = lockedSurface.ClipRectangle;
-                clipRectangle2.Bottom = lockedSurface.Height;
-                lockedSurface.ClipRectangle = clipRectangle2;
-            }
-        }
-        else
-        {
-            return GraphicsResult.Error;
+            return SurfaceLock.Failed(GraphicsResult.Error);
         }
 
-        return result;
+        SurfaceLock locked = Lock();
+        if (!locked.IsReady)
+        {
+            return locked;
+        }
+
+        LockedSurface lockedSurface = locked.Surface;
+        lockedSurface.DataIndex = lockedSurface.DataIndex + ((rectangle.Left * lockedSurface.BitCount) >>> 3) + (rectangle.Top * lockedSurface.Pitch);
+        lockedSurface.Width = rectangle.Right - rectangle.Left;
+        lockedSurface.Height = rectangle.Bottom - rectangle.Top;
+        Rect clipRectangle = lockedSurface.ClipRectangle;
+        clipRectangle.Right = lockedSurface.Width;
+        lockedSurface.ClipRectangle = clipRectangle;
+        Rect clipRectangle2 = lockedSurface.ClipRectangle;
+        clipRectangle2.Bottom = lockedSurface.Height;
+        lockedSurface.ClipRectangle = clipRectangle2;
+        return SurfaceLock.Ready(lockedSurface);
     }
 
     // GFXE.pas:12253

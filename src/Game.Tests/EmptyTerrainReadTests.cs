@@ -254,7 +254,7 @@ public sealed class EmptyTerrainReadTests
             MapField field = AttachContainer(map, width: 1, height: 1).GetField(0, 0, level: 0);
             token.SetLocation(0, y: 0, layer: 0);
             token.LevelTerrain();
-            Assert.False(field.TryGetTerrain(out _));
+            Assert.Null(field.TryGetTerrain());
         }
         finally
         {
@@ -329,8 +329,9 @@ public sealed class EmptyTerrainReadTests
 
     private static void DrawGrid(GameMap map, Dib16Surface surface)
     {
-        LockedSurface locked = default;
-        Assert.Equal(GraphicsResult.Ok, surface.Lock(ref locked));
+        SurfaceLock surfaceLock = surface.Lock();
+        Assert.Equal(GraphicsResult.Ok, surfaceLock.Result);
+        LockedSurface locked = surfaceLock.SurfaceOrDefault;
         try
         {
             map.DrawGrid(locked);

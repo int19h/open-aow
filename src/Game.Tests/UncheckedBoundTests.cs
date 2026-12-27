@@ -158,9 +158,7 @@ public sealed class UncheckedBoundTests
         List<int> pastArray = [];
         for (int hexNumber = 0; hexNumber < hexCount; hexNumber++)
         {
-            int x = 0;
-            int y = 0;
-            (x, y) = HexGeometry.CenterHexNumberToHex(cursorX, cursorY, hexNumber);
+            (int x, int y) = HexGeometry.CenterHexNumberToHex(cursorX, cursorY, hexNumber);
             bool acceptedByInclusiveTest = x >= 0 && y >= 0 && x <= width && y <= height;
             long index = ((long)y * width) + x;
             bool pastTheArray = index is < 0 or >= (long)width * height;
@@ -199,9 +197,7 @@ public sealed class UncheckedBoundTests
         List<int> atWidth = [];
         for (int hexNumber = 0; hexNumber < hexCount; hexNumber++)
         {
-            int x = 0;
-            int y = 0;
-            (x, y) = HexGeometry.CenterHexNumberToHex(cursorX, cursorY, hexNumber);
+            (int x, int y) = HexGeometry.CenterHexNumberToHex(cursorX, cursorY, hexNumber);
             if (x == width && y >= 0 && y < height - 1)
             {
                 atWidth.Add(hexNumber);
@@ -278,7 +274,7 @@ public sealed class UncheckedBoundTests
     {
         (StrategicMap map, MapContainer container, _) = CreateMap(width: 4, height: 4);
         using IDisposable mapScope = EngineFixture.UseMap(map);
-        Assert.False(container.GetField(1, 1, level: 0).TryGetTerrain(out _));
+        Assert.Null(container.GetField(1, 1, level: 0).TryGetTerrain());
         PlacedArmy army = new(new MapCoordinate(1, Y: 1, MapLevel: 0)) { Holder = EngineFixture.Engine };
         FlyingWalkingTroop troop = new(army) { Holder = EngineFixture.Engine };
 
@@ -332,7 +328,7 @@ public sealed class UncheckedBoundTests
         bool placed = unit.CanPlace(1, 1, L: 0, player: null, mode: UnitPlaceModes.NeglectEmptyPlayerLocation);
 
         Assert.False(placed);
-        Assert.False(container.GetField(1, 1, level: 0).TryGetTerrain(out _));
+        Assert.Null(container.GetField(1, 1, level: 0).TryGetTerrain());
     }
 
     private static (StrategicMap Map, MapContainer Container, MapLevel Level) CreateMap(int width, int height)

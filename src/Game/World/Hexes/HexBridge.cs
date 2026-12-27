@@ -187,7 +187,7 @@ public class HexBridge(CustomNode? owner) : AbstractRoad(owner)
         Owner = mapField;
         Status |= MapObjectStatuses.PlacedOnMap;
         // A field without a terrain yet gives -1, as the original reads it (HxBridge.pas:209).
-        _terrain = mapField.TryGetTerrain(out TerrainType terrain) ? terrain.ToOriginal() : -1;
+        _terrain = mapField.TerrainNumber;
         // { Original bug: refresh the old owner's owner as a map field. }
         // FOwner lives on TEObject, so the old owner has it. A nil owner or a non-field owner is undefined in the original, so skip it.
         if (previous?.Owner is MapField field)
@@ -360,7 +360,7 @@ public class HexBridge(CustomNode? owner) : AbstractRoad(owner)
 
     // The land test of a field. A field without a terrain yet reads -1, which counts as land, as in the
     // original (HxBridge.pas:229): a bridge beside such a field in play stays valid.
-    private static bool Land(MapField field) => Land(field.TryGetTerrain(out TerrainType terrain) ? terrain.ToOriginal() : -1);
+    private static bool Land(MapField field) => Land(field.TerrainNumber);
 
     public new class Resource : AbstractRoadResource
     {

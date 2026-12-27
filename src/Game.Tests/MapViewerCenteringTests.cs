@@ -23,7 +23,7 @@ public sealed class MapViewerCenteringTests
         public override void UpdateStaticScene() => StaticSceneInvalid = false;
         public override void UpdateDynamicScene() => DynamicSceneInvalid = false;
 
-        public override void DrawDynamicScene(ref LockedSurface lockedSurface)
+        public override void DrawDynamicScene(in LockedSurface lockedSurface)
         {
         }
 
@@ -49,8 +49,9 @@ public sealed class MapViewerCenteringTests
             Viewer.SceneWidth = sceneWidth;
             Viewer.SceneHeight = sceneHeight;
             Viewer.ChangeScene(100, 30, mapLevel: 0);
-            LockedSurface lockedSurface = default;
-            Assert.Equal(GraphicsResult.Ok, _target.Lock(ref lockedSurface));
+            SurfaceLock surfaceLock = _target.Lock();
+            Assert.Equal(GraphicsResult.Ok, surfaceLock.Result);
+            LockedSurface lockedSurface = surfaceLock.SurfaceOrDefault;
             _ = PixelFormats.ColorFillSurfaceDescription(new Rect(0, 0, lockedSurface.Width, lockedSurface.Height), color: Color.Lime, lockedSurface);
             _ = _target.Unlock();
             Viewer.ShowScene(SceneLeft, SceneTop, surface: _target);
@@ -58,8 +59,7 @@ public sealed class MapViewerCenteringTests
 
         public int Pixel(int x, int y)
         {
-            LockedSurface lockedSurface = default;
-            _ = _target.Lock(ref lockedSurface);
+            LockedSurface lockedSurface = _target.Lock().SurfaceOrDefault;
             byte[] data = lockedSurface.Data!;
             int at = lockedSurface.DataIndex + (y * lockedSurface.Pitch) + (x * 2);
             int value = data[at] | (data[at + 1] << 8);

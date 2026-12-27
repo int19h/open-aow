@@ -260,8 +260,9 @@ public sealed partial class WindowManager : UIComponent
             if (!IsDrawn)
             {
                 // The caller passes the surface of the display.
-                if (surface!.Lock(ref lockedSurface) >= 0)
+                if (surface!.Lock() is { IsReady: true } ready)
                 {
+                    lockedSurface = ready.Surface;
                     Draw(lockedSurface);
                     if (DrawOverlay && _overlayPriority > 0)
                     {
@@ -276,8 +277,9 @@ public sealed partial class WindowManager : UIComponent
             else
             {
                 // The caller passes the surface of the display.
-                if (surface!.Lock(ref lockedSurface) >= 0)
+                if (surface!.Lock() is { IsReady: true } ready)
                 {
+                    lockedSurface = ready.Surface;
                     for (int j = 0, last = DrawCount - 1; j <= last; j++)
                     {
                         entry = DrawList[j];
@@ -374,8 +376,9 @@ public sealed partial class WindowManager : UIComponent
                     if (DrawOverlay && window.Priority < _overlayPriority)
                     {
                         // The caller passes the surface of the display.
-                        if (surface!.Lock(ref lockedSurface) >= 0)
+                        if (surface!.Lock() is { IsReady: true } ready)
                         {
+                            lockedSurface = ready.Surface;
                             for (int j = 0, lastJ = BlitCount - 1; j <= lastJ; j++)
                             {
                                 entry = BlitList[j];

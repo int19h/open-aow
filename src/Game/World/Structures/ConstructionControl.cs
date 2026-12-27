@@ -10,12 +10,7 @@ public class ConstructionControl(CustomNode? owner) : EngineObject(owner)
 
     // AoWAb.PAS:5494
     public virtual (string Text, int Gold, int Days) GetInfo(Troop troop)
-    {
-        string text = "";
-        int gold = 0;
-        int days = 0;
-        return (text, gold, days);
-    }
+        => ("", Gold: 0, Days: 0);
 
     // AoWAb.PAS:5500
     public virtual Verdict CanConstruct(Troop troop)

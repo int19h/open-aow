@@ -288,10 +288,8 @@ public partial class CustomDisplay : Component
 
     private static GraphicsResult RemapSurface(Surface source, Surface destination)
     {
-        LockedSurface lockedSource = default;
-        LockedSurface lockedDestination = default;
-        _ = source.Lock(ref lockedSource);
-        _ = destination.Lock(ref lockedDestination);
+        LockedSurface lockedSource = source.Lock().SurfaceOrDefault;
+        LockedSurface lockedDestination = destination.Lock().SurfaceOrDefault;
         GraphicsResult result = LockedSurface.RemapSurfacePart(in lockedSource, 0, 0, lockedSource.Width, lockedSource.Height, destination: in lockedDestination, 0, 0);
         _ = source.Unlock();
         _ = destination.Unlock();

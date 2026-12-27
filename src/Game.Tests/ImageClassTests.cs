@@ -138,14 +138,15 @@ public sealed class ImageClassTests
     {
         ImageLibrary library = new(null);
         DataSurface surface = new(2, 3, pixelFormatId: PixelFormat.Rgb555, palette: null);
-        LockedSurface lockedSurface = default;
         GrabInfo grab = new() { FileName = "grab.bmp", FindRectangles = false };
         try
         {
             using (ImageClassListRestore.Replace([]))
             {
                 ImageLibraries.RegisterLibraryImageClasses([LibraryImageClass.Of<Picture16>()]);
-                Assert.Equal(GraphicsResult.Ok, surface.Lock(ref lockedSurface));
+                SurfaceLock surfaceLock = surface.Lock();
+                Assert.Equal(GraphicsResult.Ok, surfaceLock.Result);
+                LockedSurface lockedSurface = surfaceLock.SurfaceOrDefault;
                 Assert.Equal(GraphicsResult.Ok, LibraryImageClass.Of<Picture16>().GrabImages(lockedSurface, grabInfo: grab, imageLibrary: library, onProgress: null));
                 Picture16 image = Assert.IsType<Picture16>(library[0]);
                 Assert.Equal(2, image.Width);

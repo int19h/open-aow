@@ -88,11 +88,7 @@ public class CombatObject(CustomNode? owner) : EngineObject(owner)
 
     // Combat.pas:5524
     public virtual (int CombatValue, int DamageValue) GetTargetCombatValueDamageValue(CombatObject target)
-    {
-        int combatValue = 0;
-        int damageValue = 0;
-        return (combatValue, damageValue);
-    }
+        => (CombatValue: 0, DamageValue: 0);
 
     // Combat.pas:5527
     public virtual int GetTargetWallCombatValue(CombatObject target) => 0;

@@ -135,7 +135,8 @@ public sealed class ListsProbeTests
         }
         void Lookup(string tag, string text)
         {
-            probe.Fact($"{tag}_found", value: sl.Find(text, index: out int at) ? 1 : 0);
+            (bool found, int at) = sl.Find(text);
+            probe.Fact($"{tag}_found", value: found ? 1 : 0);
             probe.Fact($"{tag}_insertion_index", value: at);
             probe.Fact($"{tag}_indexof", value: sl.IndexOf(text));
         }
@@ -171,8 +172,9 @@ public sealed class ListsProbeTests
             probe.Fact($"sorted_{duplicatesMode}_insert_error", value: probe.Thrown(() => sl.Insert(0, value: "illegal")));
         }
         sl.Clear();
-        probe.Fact("empty_find", value: sl.Find("absent", out int index) ? 1 : 0);
-        probe.Fact("empty_find_index", value: index);
+        (bool emptyFound, int emptyIndex) = sl.Find("absent");
+        probe.Fact("empty_find", value: emptyFound ? 1 : 0);
+        probe.Fact("empty_find_index", value: emptyIndex);
         probe.Fact("empty_indexof", value: sl.IndexOf("absent"));
         probe.End();
     }

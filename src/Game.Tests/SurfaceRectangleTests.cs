@@ -15,8 +15,9 @@ public sealed class SurfaceRectangleTests
     private static DataSurface MakeSource()
     {
         DataSurface surface = new(SourceWidth, SourceHeight, pixelFormatId: PixelFormat.Rgb555, palette: null);
-        LockedSurface lockedSurface = default;
-        Assert.Equal(GraphicsResult.Ok, surface.Lock(ref lockedSurface));
+        SurfaceLock surfaceLock = surface.Lock();
+        Assert.Equal(GraphicsResult.Ok, surfaceLock.Result);
+        LockedSurface lockedSurface = surfaceLock.SurfaceOrDefault;
         for (int y = 0; y < SourceHeight; y++)
         {
             for (int x = 0; x < SourceWidth; x++)
@@ -178,11 +179,14 @@ public sealed class SurfaceRectangleTests
     public void SubDescriptorsMoveTheFirstPixel()
     {
         DataSurface source = MakeSource();
-        LockedSurface full = default, part = default;
-        Assert.Equal(GraphicsResult.Ok, source.Lock(ref full));
+        SurfaceLock fullLock = source.Lock();
+        Assert.Equal(GraphicsResult.Ok, fullLock.Result);
+        LockedSurface full = fullLock.SurfaceOrDefault;
         _ = source.Unlock();
         Assert.Equal(0, full.DataIndex);
-        Assert.Equal(GraphicsResult.Ok, source.Lock(ref part, rectangle: new Rect(1, 1, 4, 3)));
+        SurfaceLock partLock = source.Lock(new Rect(1, 1, 4, 3));
+        Assert.Equal(GraphicsResult.Ok, partLock.Result);
+        LockedSurface part = partLock.SurfaceOrDefault;
         _ = source.Unlock(part);
         Assert.Same(full.Data, part.Data);
         Assert.Equal(full.Pitch + 2, part.DataIndex);
@@ -194,7 +198,7 @@ public sealed class SurfaceRectangleTests
         Assert.Equal(full.Pitch + 4, sub.DataIndex);
         Assert.Equal(new Rect(0, 0, 2, 2), sub.ClipRectangle);
         Assert.Equal(Source(2, 1), sub.View().UInt16(0));
-        Assert.Equal(GraphicsResult.Error, source.Lock(ref part, rectangle: new Rect(1, 1, 5, 3)));
+        Assert.Equal(GraphicsResult.Error, source.Lock(new Rect(1, 1, 5, 3)).Result);
     }
 
     // GetPrimarySurfaceRgn returns @FPrimarySurfaceRgn in the original: never nil, the rectangle

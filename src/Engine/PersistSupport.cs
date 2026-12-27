@@ -272,28 +272,26 @@ public static class PersistSupport
     /// <summary>
     /// A port-only set. A save with the emulation switch off stores <paramref name="live"/>, including
     /// the empty set. A save with the switch on stores nothing. A load with the switch off returns the
-    /// stored set through <paramref name="loaded"/> and leaves the live field alone. A load with the
-    /// switch on skips a present member. An absent member returns false. <paramref name="storeWhen"/>
-    /// is the value-level presence rule, and a false value omits the member.
+    /// stored set and leaves the live field alone. A load with the switch on skips a present member.
+    /// An absent member returns null. <paramref name="storeWhen"/> is the value-level presence rule,
+    /// and a false value omits the member.
     /// </summary>
-    public static bool PortSet<F>(this IPersister persister, string name, F live, out F loaded, bool storeWhen = true) where F : unmanaged, Enum
+    public static F? PortSet<F>(this IPersister persister, string name, F live, bool storeWhen = true) where F : unmanaged, Enum
     {
-        loaded = default;
         if (persister.Loading)
         {
             if (!persister.Has(name))
             {
-                return false;
+                return null;
             }
 
             if (persister.EmulatesOriginalBugs())
             {
                 persister.Skip(name);
-                return false;
+                return null;
             }
 
-            loaded = persister.Set(name, value: default(F));
-            return true;
+            return persister.Set(name, value: default(F));
         }
 
         if (storeWhen && !persister.EmulatesOriginalBugs())
@@ -301,33 +299,31 @@ public static class PersistSupport
             _ = persister.Set(name, value: live);
         }
 
-        return false;
+        return null;
     }
 
     /// <summary>
     /// A port-only integer. A save with the emulation switch off stores <paramref name="live"/>.
     /// A load with the switch off returns the stored value and leaves the live field alone. A load
-    /// with the switch on skips a present member. An absent member returns false. <paramref name="storeWhen"/>
+    /// with the switch on skips a present member. An absent member returns null. <paramref name="storeWhen"/>
     /// is the value-level presence rule, and a false value omits the member.
     /// </summary>
-    public static bool PortInt32(this IPersister persister, string name, int live, out int loaded, bool storeWhen = true)
+    public static int? PortInt32(this IPersister persister, string name, int live, bool storeWhen = true)
     {
-        loaded = 0;
         if (persister.Loading)
         {
             if (!persister.Has(name))
             {
-                return false;
+                return null;
             }
 
             if (persister.EmulatesOriginalBugs())
             {
                 persister.Skip(name);
-                return false;
+                return null;
             }
 
-            loaded = persister.Int32(name, value: 0);
-            return true;
+            return persister.Int32(name, value: 0);
         }
 
         if (storeWhen && !persister.EmulatesOriginalBugs())
@@ -335,7 +331,7 @@ public static class PersistSupport
             _ = persister.Int32(name, value: live);
         }
 
-        return false;
+        return null;
     }
 
     /// <summary>

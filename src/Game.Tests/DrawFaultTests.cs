@@ -117,8 +117,7 @@ public sealed class DrawFaultTests
             WinWidth = 8,
             WinHeight = 8,
         };
-        LockedSurface locked = default;
-        _ = surface.Lock(ref locked);
+        LockedSurface locked = surface.Lock().SurfaceOrDefault;
         try
         {
             scanner.Draw(locked);

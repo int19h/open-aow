@@ -1045,9 +1045,9 @@ public sealed partial class StrategicMap : GameMap, IPlayerListObserver
     }
 
     // AoWHSMap.PAS:2983
-    public override void DrawDynamicScene(ref LockedSurface lockedSurface)
+    public override void DrawDynamicScene(in LockedSurface lockedSurface)
     {
-        base.DrawDynamicScene(ref lockedSurface);
+        base.DrawDynamicScene(lockedSurface);
         DrawFog(lockedSurface);
         if (ShowGrid)
         {
@@ -2197,8 +2197,7 @@ public sealed partial class StrategicMap : GameMap, IPlayerListObserver
             }
             else
             {
-                (int locationX, int locationY, int locationMapLevel) = player.GetLeaderLocation();
-                location = new MapCoordinate((sbyte)locationX, (sbyte)locationY, (sbyte)locationMapLevel);
+                location = player.GetLeaderLocation();
                 if (!location.IsPlaced)
                 {
                     if (player.Armies.Count == 0)

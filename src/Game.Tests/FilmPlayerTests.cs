@@ -41,8 +41,9 @@ public sealed class FilmPlayerTests
         film.Play(soundSystem: null);
         using DataSurface surface = new(24, 20, pixelFormatId: PixelFormat.Rgb555, palette: null);
         MemoryMarshal.Cast<byte, ushort>(surface.Data).Fill(0b0111_1100_0000_0000);
-        LockedSurface target = default;
-        Assert.True(surface.Lock(ref target).IsSuccess());
+        SurfaceLock surfaceLock = surface.Lock();
+        Assert.True(surfaceLock.Result.IsSuccess());
+        LockedSurface target = surfaceLock.SurfaceOrDefault;
         // The picture is black before the first frame.
         film.Update();
         film.Show(4, 2, surface: target);

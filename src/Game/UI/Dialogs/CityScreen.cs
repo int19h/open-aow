@@ -1381,7 +1381,7 @@ public sealed partial class CityScreen(UIContext ui) : UIModule(ui)
             _preview.UpdateStaticScene();
             _preview.UpdateDynamicScene();
             _preview.DrawStaticScene(in viewSurfaceDescription);
-            _preview.DrawDynamicScene(ref viewSurfaceDescription);
+            _preview.DrawDynamicScene(viewSurfaceDescription);
         }
     }
 

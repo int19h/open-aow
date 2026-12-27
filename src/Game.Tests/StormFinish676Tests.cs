@@ -770,7 +770,7 @@ public sealed class StormFinish676Tests(ITestOutputHelper output)
             }
 
             MapField field = level.GetField(x, y);
-            if (field.GetArmyHexSprite() is null && field.FindNoneTransparentHexSprite<Structure>() is null && field.TryGetTerrain(out TerrainType terrain) && terrain is TerrainType.Grass or TerrainType.Dirt or TerrainType.Steppe or TerrainType.Desert or TerrainType.Snow or TerrainType.Wasteland or TerrainType.Earth)
+            if (field.GetArmyHexSprite() is null && field.FindNoneTransparentHexSprite<Structure>() is null && field.TryGetTerrain() is TerrainType.Grass or TerrainType.Dirt or TerrainType.Steppe or TerrainType.Desert or TerrainType.Snow or TerrainType.Wasteland or TerrainType.Earth)
             {
                 found.Add(new MapCoordinate(x, y, center.MapLevel));
             }
@@ -1461,7 +1461,7 @@ public sealed class StormFinish676Tests(ITestOutputHelper output)
                 {
                     (int nextX, int nextY) = HexGeometry.CenterHexNumberToHex(x, y, hexNumber: hexNumber);
                     MapField field = level.GetField(nextX, nextY);
-                    isFree = field.TryGetTerrain(out TerrainType terrain) && terrain == TerrainType.Grass && field.GetArmyHexSprite() is null && field.FindNoneTransparentHexSprite<Structure>() is null;
+                    isFree = field.TryGetTerrain() is TerrainType.Grass && field.GetArmyHexSprite() is null && field.FindNoneTransparentHexSprite<Structure>() is null;
                 }
 
                 if (isFree)

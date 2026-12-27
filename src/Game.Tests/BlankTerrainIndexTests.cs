@@ -174,10 +174,8 @@ public sealed class BlankTerrainIndexTests
         MapLevel level = battle.Map.MapContainer!.MapLevels[0];
         for (int neighbour = 1; neighbour <= 6; neighbour++)
         {
-            int x = 0;
-            int y = 0;
-            (x, y) = HexGeometry.CenterHexNumberToHex(32, 32, hexNumber: neighbour);
-            Assert.False(level.Field[x, y].TryGetTerrain(out _));
+            (int x, int y) = HexGeometry.CenterHexNumberToHex(32, 32, hexNumber: neighbour);
+            Assert.Null(level.Field[x, y].TryGetTerrain());
         }
 
         using RandomBattleMapGenerator generator = new(battle.Engine);

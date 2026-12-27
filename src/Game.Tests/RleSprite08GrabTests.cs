@@ -16,8 +16,9 @@ public sealed class RleSprite08GrabTests
         DataSurface surface = new(palette: new Palette { PixelFormatId = PixelFormat.Bgr24 }, width: w, height: h, pixelFormatId: PixelFormat.Pal8);
         RleSprite08 image = new(null);
         GrabInfo grab = image.CreateGrabInfo();
-        LockedSurface lockedSurface = default;
-        Assert.Equal(GraphicsResult.Ok, surface.Lock(ref lockedSurface));
+        SurfaceLock surfaceLock = surface.Lock();
+        Assert.Equal(GraphicsResult.Ok, surfaceLock.Result);
+        LockedSurface lockedSurface = surfaceLock.SurfaceOrDefault;
         for (int y = 0; y < h; y++)
         {
             for (int x = 0; x < w; x++)
@@ -122,8 +123,7 @@ public sealed class RleSprite08GrabTests
         GrabInfo grab = image.CreateGrabInfo();
         try
         {
-            LockedSurface lockedSurface = default;
-            _ = surface.Lock(ref lockedSurface);
+            LockedSurface lockedSurface = surface.Lock().SurfaceOrDefault;
             Assert.False(image.GrabImage(lockedSurface, rectangle: new Rect(0, 0, 2, 2), grabInfo: grab));
             _ = surface.Unlock();
         }
@@ -167,8 +167,9 @@ public sealed class RleSprite08GrabTests
     private static byte[,] Draw(RleSprite08 image, int w, int h)
     {
         DataSurface surface = new(palette: new Palette { PixelFormatId = PixelFormat.Bgr24 }, width: w, height: h, pixelFormatId: PixelFormat.Pal8);
-        LockedSurface lockedSurface = default;
-        Assert.Equal(GraphicsResult.Ok, surface.Lock(ref lockedSurface));
+        SurfaceLock surfaceLock = surface.Lock();
+        Assert.Equal(GraphicsResult.Ok, surfaceLock.Result);
+        LockedSurface lockedSurface = surfaceLock.SurfaceOrDefault;
         for (int y = 0; y < h; y++)
         {
             lockedSurface.View().Bytes(y * lockedSurface.Pitch, count: w).Fill(0x55);

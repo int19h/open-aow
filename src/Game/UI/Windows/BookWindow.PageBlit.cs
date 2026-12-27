@@ -39,10 +39,9 @@ public sealed partial class BookWindow
             }
             _firstAnimationFrame = false;
         }
-        LockedSurface destination = default, source = default, oldPage = default;
-        _ = surface!.Lock(ref destination);
-        _ = BackSurface!.Lock(ref source);
-        _ = _pageSurface.Lock(ref oldPage);
+        LockedSurface destination = surface!.Lock().SurfaceOrDefault;
+        LockedSurface source = BackSurface!.Lock().SurfaceOrDefault;
+        LockedSurface oldPage = _pageSurface.Lock().SurfaceOrDefault;
         area = PageTurn.RenderScene(WinLeft + BorderWidth, WinTop + BorderHeight, destination,
             firstSourceX: BorderWidth, firstSourceY: BorderHeight, firstSource: oldPage,
             secondSourceX: BorderWidth, secondSourceY: BorderHeight, secondSource: source);

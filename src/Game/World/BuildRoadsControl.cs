@@ -16,9 +16,7 @@ public class BuildRoadsControl(CustomNode? owner) : ConstructionControl(owner)
     public override (string Text, int Gold, int Days) GetInfo(Troop troop)
     {
         string text = AbilityRules.TranslateResourceString(GetEngine(), S: s_buildRoadText);
-        int gold = 0;
-        int days = 0;
-        return (text, gold, days);
+        return (text, Gold: 0, Days: 0);
     }
 
     // AoWAb.PAS:5464

@@ -59,12 +59,13 @@ public sealed class SdlDisplayController(IDisplayHost host, Component? owner = n
             return DisplayControllerError.Failed;
         }
 
-        LockedSurface descriptor = default;
-        GraphicsResult result = surface.Lock(ref descriptor);
-        if (result != GraphicsResult.Ok)
+        SurfaceLock locked = surface.Lock();
+        if (!locked.IsReady)
         {
-            return (DisplayControllerError)result;
+            return (DisplayControllerError)locked.Result;
         }
+
+        LockedSurface descriptor = locked.Surface;
 
         try
         {
@@ -123,6 +124,6 @@ public sealed class SdlDisplayController(IDisplayHost host, Component? owner = n
         public override int Height => host.ClientSize.Height;
 
         public override PixelFormat GetPixelFormatId() => PixelFormat.Rgb555;
-        public override GraphicsResult Lock(ref LockedSurface descriptor) => GraphicsResult.NotSupported;
+        public override SurfaceLock Lock() => SurfaceLock.NotSupported;
     }
 }

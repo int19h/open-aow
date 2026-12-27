@@ -40,11 +40,10 @@ public sealed partial class Dib16Surface
         return GraphicsResult.Ok;
     }
 
-    public override GraphicsResult Lock(ref LockedSurface lockedSurface)
+    public override SurfaceLock Lock()
     {
         _memoryLocked = true;
-        lockedSurface = MemorySurfaces.Describe(_width, height: _height, _pitch, format: _pixelFormatId, _bits, palette: null);
-        return GraphicsResult.Ok;
+        return SurfaceLock.Ready(MemorySurfaces.Describe(_width, height: _height, _pitch, format: _pixelFormatId, _bits, palette: null));
     }
 
     public override GraphicsResult Unlock() => GraphicsResult.Ok;

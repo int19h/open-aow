@@ -2138,8 +2138,7 @@ public sealed class FileDialogPreviewErrorTests
         try
         {
             _ = surface.Clear(Color.Black);
-            LockedSurface locked = default;
-            _ = surface.Lock(ref locked);
+            LockedSurface locked = surface.Lock().SurfaceOrDefault;
             IFileSystem hostFiles = RtlHost.Files;
             RtlHost.Files = new PhysicalFileSystem();
             try

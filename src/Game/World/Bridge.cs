@@ -62,7 +62,7 @@ public class Bridge(CustomNode? owner) : AbstractRoad(owner)
             {
                 MapField mapField = level.GetField(hexX, hexY);
                 // A neighbour without a terrain yet reads -1, as in the original, while the map is set up.
-                int terrainType = mapField.TryGetTerrain(out TerrainType terrain) ? terrain.ToOriginal() : -1;
+                int terrainType = mapField.TerrainNumber;
                 bool hasRoad = mapField.FindHexSprite(typeof(AbstractRoad)) is not null;
                 bool isShore = terrainType != 0 && base.Resource.TerrainList.GetTerrain(0).ToOriginal() != terrainType && mapField.FindHexSprite(typeof(BorderHex)) is null;
                 if (hasRoad)

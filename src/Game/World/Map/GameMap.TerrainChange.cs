@@ -20,7 +20,7 @@ public partial class GameMap
                 // The field values before the footprint applies, as the original number pair: a field
                 // without a terrain yet saves -1 and gets it back below.
                 MapField field = mapLevel.GetField(walk.X, walk.Y);
-                sbyte oldTerrainNumber = field.TryGetTerrain(out TerrainType currentTerrain) ? currentTerrain.ToOriginal() : (sbyte)-1;
+                sbyte oldTerrainNumber = field.TerrainNumber;
                 savedTerrainList.SetTandO(walk.HexNumber, terrainAndOverlay: (byte)oldTerrainNumber | ((byte)field.OverlayType.ToOriginal() << 8));
                 if (terrain.GetTerrain(walk.HexNumber).Value is { } newTerrain)
                 {
