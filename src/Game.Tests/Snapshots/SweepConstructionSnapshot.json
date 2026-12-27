@@ -4098,7 +4098,7 @@
             "EngineObject.ConstructionHolder": null,
             "EngineObject._owner": null,
             "MagicSanctuaryOverlayHexSprite.Structure": null,
-            "MagicSanctuaryOverlayHexSprite._fadeEndFrame": -1,
+            "MagicSanctuaryOverlayHexSprite._fadeEndFrame": null,
             "SingleHexSprite._status": 0
           }
         }
@@ -4116,7 +4116,7 @@
             "EngineObject.ConstructionHolder": null,
             "EngineObject._owner": "$owner",
             "MagicSanctuaryOverlayHexSprite.Structure": null,
-            "MagicSanctuaryOverlayHexSprite._fadeEndFrame": -1,
+            "MagicSanctuaryOverlayHexSprite._fadeEndFrame": null,
             "SingleHexSprite._status": 0
           }
         }
@@ -4130,7 +4130,7 @@
               "EngineObject.ConstructionHolder": null,
               "EngineObject._owner": "$owner",
               "MagicSanctuaryOverlayHexSprite.Structure": null,
-              "MagicSanctuaryOverlayHexSprite._fadeEndFrame": -1,
+              "MagicSanctuaryOverlayHexSprite._fadeEndFrame": null,
               "SingleHexSprite._status": 0
             }
           }
@@ -23030,7 +23030,7 @@
               "EngineObject.ConstructionHolder": null,
               "EngineObject._owner": null,
               "MagicSanctuaryOverlayHexSprite.Structure": "$ref:$",
-              "MagicSanctuaryOverlayHexSprite._fadeEndFrame": -1,
+              "MagicSanctuaryOverlayHexSprite._fadeEndFrame": null,
               "SingleHexSprite._status": 0
             },
             "MapObject.Status": 0,
@@ -23067,7 +23067,7 @@
               "EngineObject.ConstructionHolder": null,
               "EngineObject._owner": null,
               "MagicSanctuaryOverlayHexSprite.Structure": "$ref:$",
-              "MagicSanctuaryOverlayHexSprite._fadeEndFrame": -1,
+              "MagicSanctuaryOverlayHexSprite._fadeEndFrame": null,
               "SingleHexSprite._status": 0
             },
             "MapObject.Status": 0,

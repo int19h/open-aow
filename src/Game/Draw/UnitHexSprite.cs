@@ -473,13 +473,18 @@ public partial class UnitHexSprite(CustomNode? owner) : HexSprite(owner), IClear
     }
 
     // UnitHS.PAS:929. A status below 0 clears the step. Callers still pass that clear as -1.
+    // The step is stored before the limit is read, because an army's GetMoveSteps uses MoveSteps only while the sprite is moving.
     public void SetMoveStatus(int moveStatus)
     {
         if (moveStatus >= 0)
         {
             int step = (((GetMoveSteps() * moveStatus) + 50) / 100).TruncateToSByte();
+            MoveStep = step;
             int moveSteps = GetMoveSteps();
-            MoveStep = step > moveSteps ? GetMoveSteps().TruncateToSByte() : step;
+            if (step > moveSteps)
+            {
+                MoveStep = GetMoveSteps().TruncateToSByte();
+            }
         }
         else
         {

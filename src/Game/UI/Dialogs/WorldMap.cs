@@ -258,12 +258,11 @@ public sealed partial class WorldMap(UIContext ui) : UIModule(ui)
                     PlayerPawnImage.WinTop = campaignScenario10.MapY - 65;
                     WorldMapCampaign campaign22 = Campaign;
                     int? path = WorldMapCampaign.GetCampaignScenario(Campaign, index: campaign22.CurrentScenarioId).GetPath(3);
-                    index = path is { } pathId ? Campaign.Scenarios.IndexOfId(pathId) : -1;
-                    if (index != -1)
+                    if (IndexOfScenario(Campaign, pathId: path) is { } enemyIndex)
                     {
-                        WorldMapCampaignScenario campaignScenario = WorldMapCampaign.GetCampaignScenario(Campaign, index);
+                        WorldMapCampaignScenario campaignScenario = WorldMapCampaign.GetCampaignScenario(Campaign, index: enemyIndex);
                         EnemyPawnImage.WinLeft = campaignScenario.MapX - 25;
-                        WorldMapCampaignScenario campaignScenario2 = WorldMapCampaign.GetCampaignScenario(Campaign, index);
+                        WorldMapCampaignScenario campaignScenario2 = WorldMapCampaign.GetCampaignScenario(Campaign, index: enemyIndex);
                         EnemyPawnImage.WinTop = campaignScenario2.MapY - 65;
                     }
 
@@ -809,11 +808,9 @@ public sealed partial class WorldMap(UIContext ui) : UIModule(ui)
                     _descriptionHandled = true;
                     WorldMapCampaign campaign = Campaign;
                     int? path = WorldMapCampaign.GetCampaignScenario(Campaign, index: campaign.CurrentScenarioId).GetPath(3);
-                    int startIndex = path is { } pathId ? Campaign.Scenarios.IndexOfId(pathId) : -1;
                     WorldMapCampaign campaign2 = Campaign;
                     int? nextPath = WorldMapCampaign.GetCampaignScenario(Campaign, index: campaign2.NextScenarioId).GetPath(3);
-                    int endIndex = nextPath is { } nextPathId ? Campaign.Scenarios.IndexOfId(nextPathId) : -1;
-                    if (startIndex != -1 && endIndex != -1)
+                    if (IndexOfScenario(Campaign, pathId: path) is { } startIndex && IndexOfScenario(Campaign, pathId: nextPath) is { } endIndex)
                     {
                         WorldMapCampaignScenario campaignScenario = WorldMapCampaign.GetCampaignScenario(Campaign, index: endIndex);
                         WorldMapCampaignScenario campaignScenario2 = WorldMapCampaign.GetCampaignScenario(Campaign, index: startIndex);
@@ -979,13 +976,14 @@ public sealed partial class WorldMap(UIContext ui) : UIModule(ui)
         {
             WorldMapCampaign campaign = Campaign;
             int? path = WorldMapCampaign.GetCampaignScenario(Campaign, index: campaign.CurrentScenarioId).GetPath(0);
-            int index = path is { } pathId ? Campaign.Scenarios.IndexOfId(pathId) : -1;
-            WorldMapCampaignScenario campaignScenario = WorldMapCampaign.GetCampaignScenario(Campaign, index);
-            if (DescriptionLabel.Text != campaignScenario.PathDescription)
+            if (IndexOfScenario(Campaign, pathId: path) is { } index)
             {
-                WorldMapCampaignScenario campaignScenario2 = WorldMapCampaign.GetCampaignScenario(Campaign, index);
-                DescriptionLabel.Text = campaignScenario2.PathDescription;
-                DescriptionLabel.WinTop = 460 - DescriptionLabel.WinHeight;
+                WorldMapCampaignScenario campaignScenario = WorldMapCampaign.GetCampaignScenario(Campaign, index);
+                if (DescriptionLabel.Text != campaignScenario.PathDescription)
+                {
+                    DescriptionLabel.Text = campaignScenario.PathDescription;
+                    DescriptionLabel.WinTop = 460 - DescriptionLabel.WinHeight;
+                }
             }
         }
 
@@ -999,13 +997,14 @@ public sealed partial class WorldMap(UIContext ui) : UIModule(ui)
         {
             WorldMapCampaign campaign = Campaign;
             int? path = WorldMapCampaign.GetCampaignScenario(Campaign, index: campaign.CurrentScenarioId).GetPath(1);
-            int index = path is { } pathId ? Campaign.Scenarios.IndexOfId(pathId) : -1;
-            WorldMapCampaignScenario campaignScenario = WorldMapCampaign.GetCampaignScenario(Campaign, index);
-            if (DescriptionLabel.Text != campaignScenario.PathDescription)
+            if (IndexOfScenario(Campaign, pathId: path) is { } index)
             {
-                WorldMapCampaignScenario campaignScenario2 = WorldMapCampaign.GetCampaignScenario(Campaign, index);
-                DescriptionLabel.Text = campaignScenario2.PathDescription;
-                DescriptionLabel.WinTop = 460 - DescriptionLabel.WinHeight;
+                WorldMapCampaignScenario campaignScenario = WorldMapCampaign.GetCampaignScenario(Campaign, index);
+                if (DescriptionLabel.Text != campaignScenario.PathDescription)
+                {
+                    DescriptionLabel.Text = campaignScenario.PathDescription;
+                    DescriptionLabel.WinTop = 460 - DescriptionLabel.WinHeight;
+                }
             }
         }
 
@@ -1019,13 +1018,14 @@ public sealed partial class WorldMap(UIContext ui) : UIModule(ui)
         {
             WorldMapCampaign campaign = Campaign;
             int? path = WorldMapCampaign.GetCampaignScenario(Campaign, index: campaign.CurrentScenarioId).GetPath(2);
-            int index = path is { } pathId ? Campaign.Scenarios.IndexOfId(pathId) : -1;
-            WorldMapCampaignScenario campaignScenario = WorldMapCampaign.GetCampaignScenario(Campaign, index);
-            if (DescriptionLabel.Text != campaignScenario.PathDescription)
+            if (IndexOfScenario(Campaign, pathId: path) is { } index)
             {
-                WorldMapCampaignScenario campaignScenario2 = WorldMapCampaign.GetCampaignScenario(Campaign, index);
-                DescriptionLabel.Text = campaignScenario2.PathDescription;
-                DescriptionLabel.WinTop = 460 - DescriptionLabel.WinHeight;
+                WorldMapCampaignScenario campaignScenario = WorldMapCampaign.GetCampaignScenario(Campaign, index);
+                if (DescriptionLabel.Text != campaignScenario.PathDescription)
+                {
+                    DescriptionLabel.Text = campaignScenario.PathDescription;
+                    DescriptionLabel.WinTop = 460 - DescriptionLabel.WinHeight;
+                }
             }
         }
 
@@ -1234,6 +1234,10 @@ public sealed partial class WorldMap(UIContext ui) : UIModule(ui)
 
     private bool _bookStartVisible;
 
+    // A path id that is not a scenario is absent. The search result -1 is not stored.
+    private static int? IndexOfScenario(WorldMapCampaign campaign, int? pathId)
+        => pathId is { } id && campaign.Scenarios.IndexOfId(id) is >= 0 and int index ? index : null;
+
     private static void SelectCampaignPath(WorldMapCampaign campaign, int index)
     {
         if (index is >= 0 and < 3)
@@ -1241,7 +1245,14 @@ public sealed partial class WorldMap(UIContext ui) : UIModule(ui)
             campaign.State = 2;
             campaign.Page = 0;
             int? path = WorldMapCampaign.GetCampaignScenario(campaign, index: campaign.CurrentScenarioId).GetPath(index);
-            campaign.SelectNextScenario(path is { } pathId ? campaign.Scenarios.IndexOfId(pathId) : -1);
+            if (IndexOfScenario(campaign, pathId: path) is { } found)
+            {
+                campaign.SelectNextScenario(found);
+            }
+            else
+            {
+                campaign.ResetNextScenario();
+            }
             if (WorldMapCampaign.GetCampaignScenario(campaign, index: campaign.NextScenarioId).GetPath(3) is null)
             {
                 int? enemyPathId = WorldMapCampaign.GetCampaignScenario(campaign, index: campaign.CurrentScenarioId).GetPath(3);

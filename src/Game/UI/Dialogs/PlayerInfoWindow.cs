@@ -109,7 +109,7 @@ public sealed partial class PlayerInfoWindow(UIContext ui) : UIModule(ui)
         object? rightEventObject = EventList.Items.Objects[drawItem];
         StrategicMap getPlayersStrategicMap = UI.Engine.StrategicMap;
         int? rightIcon = getPlayersStrategicMap.Players.GetPlayers(getPlayersStrategicMap.SeatedPlayer).EventLogbook[ObjectToInt(rightEventObject)].RightIcon;
-        if (leftIcon is { } left)
+        if (leftIcon is >= 0 and int left)
         {
             if (middleIcon is null)
             {
@@ -122,12 +122,12 @@ public sealed partial class PlayerInfoWindow(UIContext ui) : UIModule(ui)
             }
         }
 
-        if (middleIcon is { } middle)
+        if (middleIcon is >= 0 and int middle)
         {
             ImageDraw.Required(UI.Graphics.EventIcons, index: middle).ShowClipped(drawRectangle.Left + 12, drawRectangle.Top + 1, lockedSurface);
         }
 
-        if (rightIcon is { } right)
+        if (rightIcon is >= 0 and int right)
         {
             ImageDraw.Required(UI.Graphics.EventIcons, index: right).ShowClipped(drawRectangle.Left + 24, drawRectangle.Top + 1, lockedSurface);
         }

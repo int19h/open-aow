@@ -630,8 +630,10 @@ public sealed partial class ScenarioSetup(UIContext ui) : UIModule(ui)
                 ComboBox comboBox = setup.PreferredRaceComboBox;
                 comboBox.NumberVisible = 5;
                 comboBox.Sized = false;
-                int comboRace = setup.SetupControl.RemotePlayer.PreferredRace ?? -1;
-                comboBox.Selected = comboBox.Items.IndexOfObject(IntToObject((sbyte)comboRace));
+                int? preferredRace = setup.SetupControl.RemotePlayer.PreferredRace;
+                comboBox.Selected = preferredRace is { } race
+                    ? comboBox.Items.IndexOfObject(IntToObject((sbyte)race))
+                    : 0;
             }
 
             int indexOfRace = control.Settings.IndexOfRace(0);
@@ -761,7 +763,7 @@ public sealed partial class ScenarioSetup(UIContext ui) : UIModule(ui)
                         i = setup.SetupControl.Settings.RemotePlayers.IndexOfRemoteId(settings.Behavior.Flags);
                         if (i != -1)
                         {
-                            // { Original compares race bytes, including the FF sentinel. }
+                            // Any race is null and is not this row's race.
                             info.Text = setup.SetupControl.Settings.RemotePlayers.GetPlayers(i).PreferredRace == settings.Race
                                 ? setup.UI.Engine.TranslateResourceString(GameText.TakenText)
                                 : setup.UI.Engine.TranslateResourceString(GameText.ForcedText);

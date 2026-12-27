@@ -682,9 +682,16 @@ public sealed partial class CampaignTransferDialog(UIContext ui) : UIModule(ui)
     public bool Execute()
     {
         // The player picked a scenario of the campaign on the world map.
+        // A campaign that reaches Execute names its next scenario. A missing one is broken.
         Campaign campaign = UI.Engine.Campaign!;
-        CampaignScenario? nextScenario = campaign.NextScenarioId is { } nextId ? campaign.Scenarios.GetScenario(nextId) : null;
-        string scenarioFile = FileBoundary.ReadName($"{UI.Engine.StartupDirectory}Scenario\\Campaign\\{nextScenario!.FileName}");
+        if (campaign.NextScenarioId is not { } nextId)
+        {
+            throw new InvalidOperationException("The campaign has no next scenario.");
+        }
+
+        CampaignScenario nextScenario = campaign.Scenarios.GetScenario(nextId)
+            ?? throw new InvalidOperationException("The campaign's next scenario is not in the list.");
+        string scenarioFile = FileBoundary.ReadName($"{UI.Engine.StartupDirectory}Scenario\\Campaign\\{nextScenario.FileName}");
         (bool Selected, FileLogRecord? Record) selection = campaign.TransferSettings.SetupSelection(scenarioFile);
         if (!selection.Selected)
         {

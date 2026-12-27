@@ -392,7 +392,7 @@ public sealed partial class EventWindowBattle670Tests
         {
             StartMission();
             WorldMapCampaign campaign = ui.WorldMap.Campaign;
-            int mission = campaign.CurrentScenarioId ?? -1;
+            int? mission = campaign.CurrentScenarioId;
             BreakCampaignMap(isMapBroken);
             int before = MessageCount(report);
             EndGame(form, status: status, isResults: isResults);
@@ -401,7 +401,8 @@ public sealed partial class EventWindowBattle670Tests
             BreakCampaignMap(isBroken: false);
             if (!isMapBroken)
             {
-                Note(failures, label: label, isRight: campaign.CompletedScenarios.Contains(mission) == (status == GameOverStatus.Won), text: $"completed=[{string.Join(", ", values: campaign.CompletedScenarios)}] mission={mission}");
+                bool completed = mission is { } id && campaign.CompletedScenarios.Contains(id);
+                Note(failures, label: label, isRight: completed == (status == GameOverStatus.Won), text: $"completed=[{string.Join(", ", values: campaign.CompletedScenarios)}] mission={mission}");
             }
         }
 
@@ -447,7 +448,7 @@ public sealed partial class EventWindowBattle670Tests
             _ = ui.Engine.LoadCampaign(name);
             WorldMapCampaign campaign = ui.WorldMap.Campaign;
             int? path = WorldMapCampaign.GetCampaignScenario(campaign, index: 0).GetPath(0);
-            campaign.CurrentScenarioId = path is { } pathId ? campaign.Scenarios.IndexOfId(pathId) : -1;
+            campaign.CurrentScenarioId = path is { } pathId && campaign.Scenarios.IndexOfId(pathId) is >= 0 and int found ? found : null;
             campaign.ScenarioStarted = true;
         }
     }

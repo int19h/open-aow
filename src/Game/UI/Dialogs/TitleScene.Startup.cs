@@ -24,7 +24,7 @@ public sealed partial class TitleScene
         GameHost.MainForm.Display.SetFrameRate(30);
         GameHost.MainForm.DisplayController.UseVerticalBlank = true;
         _redrawBackground = true;
-        _pressedButton = _hoverButton = -1;
+        _pressedButton = _hoverButton = null;
         _font = _creditsFont = UI.Fonts.Age15WhiteOnGrey;
         Window.WindowManager.ImageLibraryIndexTBack = 4;
         Window.Visible = true;
