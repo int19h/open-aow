@@ -131,7 +131,7 @@ public class HealingAbility : TouchAbility
             }
             catch
             {
-                activation.Dispose();
+                TeardownSequence.RunRelease(name: "ability activation", release: activation.Dispose);
                 throw;
             }
 

@@ -160,7 +160,7 @@ public class DispelMagicAbility : TouchAbility
             }
             catch
             {
-                activation.Dispose();
+                TeardownSequence.RunRelease(name: "ability activation", release: activation.Dispose);
                 throw;
             }
 

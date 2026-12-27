@@ -2350,6 +2350,7 @@
     "$value": {
       "$jsonText": {
         "$type": "Aow.Game.AI.Groups.AIMoveControl",
+        "AIMoveControl.IsDisposed": false,
         "AIMoveControl.Settings": null,
         "AIMoveControl.Status": 0,
         "AIMoveControl._mode": 0,
@@ -3817,6 +3818,7 @@
         "AIMoveExecutorControl.IsDone": false,
         "AIMoveExecutorControl.MoveControl": {
           "$type": "Aow.Game.AI.Groups.AIMoveControl",
+          "AIMoveControl.IsDisposed": false,
           "AIMoveControl.Settings": null,
           "AIMoveControl.Status": 0,
           "AIMoveControl._mode": 0,
@@ -8396,6 +8398,7 @@
         "AIMoveExecutorControl.IsDone": false,
         "AIMoveExecutorControl.MoveControl": {
           "$type": "Aow.Game.AI.Groups.AIMoveControl",
+          "AIMoveControl.IsDisposed": false,
           "AIMoveControl.Settings": null,
           "AIMoveControl.Status": 0,
           "AIMoveControl._mode": 0,
@@ -11573,6 +11576,7 @@
         "AIMoveExecutorControl.IsDone": false,
         "AIMoveExecutorControl.MoveControl": {
           "$type": "Aow.Game.AI.Groups.AIMoveControl",
+          "AIMoveControl.IsDisposed": false,
           "AIMoveControl.Settings": null,
           "AIMoveControl.Status": 0,
           "AIMoveControl._mode": 0,
@@ -24776,6 +24780,7 @@
         "AIMoveExecutorControl.IsDone": false,
         "AIMoveExecutorControl.MoveControl": {
           "$type": "Aow.Game.AI.Groups.AIMoveControl",
+          "AIMoveControl.IsDisposed": false,
           "AIMoveControl.Settings": null,
           "AIMoveControl.Status": 0,
           "AIMoveControl._mode": 0,

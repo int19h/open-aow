@@ -911,8 +911,8 @@ public sealed partial class MapEvents(UIContext ui) : UIModule(ui)
         }
         catch
         {
-            dialog.ClearCaster();
-            dialog.Window.Visible = false;
+            TeardownSequence.RunRelease(name: "spell caster", release: dialog.ClearCaster);
+            TeardownSequence.RunRelease(name: "half open window", release: () => dialog.Window.Visible = false);
             throw;
         }
     }

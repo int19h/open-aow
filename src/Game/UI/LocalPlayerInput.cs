@@ -39,7 +39,7 @@ public sealed class LocalPlayerInput(Func<UIContext?> ui) : IPlayerInput
         }
         catch
         {
-            caster.Dispose();
+            TeardownSequence.RunRelease(name: "spell caster", release: caster.Dispose);
             throw;
         }
 
@@ -49,7 +49,7 @@ public sealed class LocalPlayerInput(Func<UIContext?> ui) : IPlayerInput
         }
         catch (Exception error)
         {
-            caster.Dispose();
+            TeardownSequence.RunRelease(name: "spell caster", release: caster.Dispose);
             ShowMessageLogged("Exception occurred during OnCastSpell event (TAoWMapControl)", error: error);
         }
     }

@@ -156,6 +156,77 @@ public sealed class LocalPlayerInputTests
         Assert.False(target.HasHolderPin);
     }
 
+    // The end of the object throws too. The error of the open or of the handler is the one that goes on.
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void AFailedEndOfTheCasterDoesNotHideTheErrorOfTheDialog(bool isOpen)
+    {
+        using UIContext ui = new(EngineFixture.Engine);
+        CastUnitSpellDialog dialog = LoadDialog(ui, dialog: new CastUnitSpellDialog(ui));
+        dialog.Window.Visible = isOpen;
+        FailingEndCaster caster = new();
+
+        Exception? error = Record.Exception(() => MapEvents.ShowUnitSpellCaster(dialog, caster));
+
+        Assert.NotNull(error);
+        Assert.NotEqual("end", error.Message);
+        Assert.True(caster.EndCount > 0);
+        Assert.False(dialog.Window.Visible);
+    }
+
+    [Fact]
+    public void AFailedEndOfTheCasterDoesNotHideTheMessageOfTheInput()
+    {
+        using ShownMessages messages = new();
+        UIContext ui = MinimalUi();
+
+        new LocalPlayerInput(() => ui).ChooseSpellTargets(new FailingEndCaster());
+
+        Assert.Equal(["Exception occurred during OnCastSpell event (TAoWMapControl)"], messages.Texts);
+    }
+
+    [Fact]
+    public void AFailedEndOfTheActivationDoesNotHideTheErrorOfTheHandler()
+    {
+        using ShownMessages messages = new();
+        using StrategicMap map = new(null, holder: EngineFixture.Engine);
+        map.AbilityActivated += static (_, _) => throw new InvalidOperationException("handler");
+        using MapControl control = new(null!);
+        control.AbilityActivated += static _ => throw new InvalidOperationException("handler");
+
+        Exception error = Assert.Throws<InvalidOperationException>(() => map.OnAbilityActivated(new FailingEndActivation()));
+        control.StrategicMap_AbilityActivated(sender: null, e: new AbilityActivationEventArgs(new FailingEndActivation()));
+
+        Assert.Equal("handler", actual: error.Message);
+        Assert.Equal(["Exception occurred during OnActivateAbility event (TAoWMapControl)"], messages.Texts);
+    }
+
+    private sealed class FailingEndCaster : UnitSpellCaster
+    {
+        public FailingEndCaster() : base(owner: null) => Holder = EngineFixture.Engine;
+
+        internal int EndCount { get; private set; }
+
+        public override void Dispose()
+        {
+            EndCount += 1;
+            base.Dispose();
+            // The hide of the window ends the caster again, as the guarded lists allow.
+            if (EndCount == 1)
+            {
+                throw new InvalidOperationException("end");
+            }
+        }
+    }
+
+    private sealed class FailingEndActivation : AbilityActivation
+    {
+        public FailingEndActivation() : base(owner: null) => Holder = EngineFixture.Engine;
+
+        public override void Dispose() => throw new InvalidOperationException("end");
+    }
+
     private static (UnitSpellCaster Caster, Troop Target) HoldingCaster()
     {
         UnitSpellCaster caster = new(null) { Holder = EngineFixture.Engine, CasterSpellId = SpellId.ConcealArea, CasterSourceId = 11 };

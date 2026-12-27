@@ -102,8 +102,8 @@ public sealed partial class UnitSelectionDialog(UIContext ui) : UIModule(ui)
         }
         catch
         {
-            ClearEvent();
-            Window.Visible = false;
+            TeardownSequence.RunRelease(name: "ability activation", release: ClearEvent);
+            TeardownSequence.RunRelease(name: "half open window", release: () => Window.Visible = false);
             throw;
         }
     }

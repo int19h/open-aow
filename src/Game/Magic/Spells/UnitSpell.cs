@@ -253,7 +253,7 @@ public class UnitSpell : Spell
         }
         catch
         {
-            caster.Dispose();
+            TeardownSequence.RunRelease(name: "spell caster", release: caster.Dispose);
             throw;
         }
     }

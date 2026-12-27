@@ -221,7 +221,7 @@ public sealed partial class StrategicMap : GameMap, IPlayerListObserver
         }
         catch
         {
-            abilityActivation.Dispose();
+            TeardownSequence.RunRelease(name: "ability activation", release: abilityActivation.Dispose);
             throw;
         }
     }

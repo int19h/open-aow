@@ -834,7 +834,7 @@ public sealed class MapControl : Component
         }
         catch (Exception error)
         {
-            e.Activation.Dispose();
+            TeardownSequence.RunRelease(name: "ability activation", release: e.Activation.Dispose);
             ShowMessageLogged("Exception occurred during OnActivateAbility event (TAoWMapControl)", error: error);
         }
     }
