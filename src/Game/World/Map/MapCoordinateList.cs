@@ -81,8 +81,6 @@ public sealed class MapCoordinateList : DefaultItemList<MapCoordinate>
         {
             result = false;
         }
-
-        locations.Dispose();
         return result;
     }
 }

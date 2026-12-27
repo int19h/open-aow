@@ -142,8 +142,6 @@ public partial class DisplayController(Component? owner) : Component(owner)
         {
             _ = Deactivate();
         }
-
-        _invalidMatrix?.Dispose();
         _invalidMatrix = null;
 
         base.Dispose();
@@ -276,12 +274,7 @@ public partial class DisplayController(Component? owner) : Component(owner)
     public virtual Palette? GetPalette() => null;
 
     // DisplayC.pas:873
-    public virtual void InitializeInvalidMatrix(int width, int height)
-    {
-        _invalidMatrix?.Dispose();
-
-        _invalidMatrix = new Matrix(width, height);
-    }
+    public virtual void InitializeInvalidMatrix(int width, int height) => _invalidMatrix = new Matrix(width, height);
 
     // DisplayC.pas:880
     public virtual void InvalidateAll()

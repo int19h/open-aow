@@ -31,7 +31,7 @@ public sealed class OriginalDialogBugTests
     public void HeroScrollMovesTheThreeHeroColumnsAndLeavesThePlaceColumn()
     {
         using UnitMapScope scope = new();
-        using UIContext ui = new(EngineFixture.Engine);
+        UIContext ui = new(EngineFixture.Engine);
         using Component owner = new();
         using RealmWindow dialog = ui.Add(new RealmWindow(ui));
         List<ArmyHexSprite> sprites = [];
@@ -78,7 +78,7 @@ public sealed class OriginalDialogBugTests
     [Fact]
     public void GlobalEnchantmentOwnerAndUpkeepButtonsSortTheirOwnColumns()
     {
-        using UIContext ui = new(EngineFixture.Engine);
+        UIContext ui = new(EngineFixture.Engine);
         using Component owner = new();
         using General general = ui.Add(new General(ui));
         using MagicWindow dialog = ui.Add(new MagicWindow(ui));
@@ -125,7 +125,7 @@ public sealed class OriginalDialogBugTests
     public void StrengthGraphLabelsTheStrengthMaximum()
     {
         using UnitMapScope scope = new();
-        using UIContext ui = new(EngineFixture.Engine);
+        UIContext ui = new(EngineFixture.Engine);
         using Component owner = new();
         using UIGraphics graphics = ui.Add(new UIGraphics());
         using ResultsWindow dialog = ui.Add(new ResultsWindow(ui));
@@ -162,7 +162,7 @@ public sealed class OriginalDialogBugTests
         {
             LegacyApplication.MessageHandler = static _ => { };
             ImageLibraries.BaseImageLibraryPath = EngineFixture.Root + Path.DirectorySeparatorChar;
-            using UIContext ui = new(EngineFixture.Engine);
+            UIContext ui = new(EngineFixture.Engine);
             LayoutSession session = new();
             _ = ui.Load(session, module: new UIGraphics());
             _ = ui.Load(session, module: new UIFonts());
@@ -196,7 +196,7 @@ public sealed class OriginalDialogBugTests
     public void HeroUpgradeCompletesWhenTheHeroIsGone(bool visible)
     {
         using UnitMapScope scope = new();
-        using UIContext ui = new(EngineFixture.Engine);
+        UIContext ui = new(EngineFixture.Engine);
         using Component owner = new();
         using HeroUpgradeDialog dialog = ui.Add(new HeroUpgradeDialog(ui));
         DialogControls.Fill(dialog, owner);
@@ -218,7 +218,7 @@ public sealed class OriginalDialogBugTests
     {
         using UnitMapScope scope = new();
         using MapContainer container = AttachContainer(scope.Map);
-        using UIContext ui = new(EngineFixture.Engine);
+        UIContext ui = new(EngineFixture.Engine);
         using Component owner = new();
         using CityJoinDialog dialog = ui.Add(new CityJoinDialog(ui));
         DialogControls.Fill(dialog, owner);
@@ -247,7 +247,7 @@ public sealed class OriginalDialogBugTests
         {
             LegacyApplication.MessageHandler = static _ => { };
             ImageLibraries.BaseImageLibraryPath = EngineFixture.Root + Path.DirectorySeparatorChar;
-            using UIContext ui = new(EngineFixture.Engine);
+            UIContext ui = new(EngineFixture.Engine);
             LayoutSession session = new();
             _ = ui.Load(session, module: new UIGraphics());
             _ = ui.Load(session, module: new UIFonts());
@@ -304,7 +304,7 @@ public sealed class OriginalDialogBugTests
     {
         using EmulatedOriginalBugs emulation = new(emulate);
         using UnitMapScope scope = new();
-        using UIContext ui = new(EngineFixture.Engine);
+        UIContext ui = new(EngineFixture.Engine);
         using Component owner = new();
         using WizardsTowerDialog dialog = ui.Add(new WizardsTowerDialog(ui));
         using WizardsTower firstTower = new(null) { Holder = EngineFixture.Engine };
@@ -335,7 +335,7 @@ public sealed class OriginalDialogBugTests
     {
         using EmulatedOriginalBugs emulation = new(emulate);
         using UnitMapScope scope = new();
-        using UIContext ui = new(EngineFixture.Engine);
+        UIContext ui = new(EngineFixture.Engine);
         using Component owner = new();
         using WizardsTowerDialog dialog = ui.Add(new WizardsTowerDialog(ui));
         using WizardsTower tower = new(null!) { Holder = EngineFixture.Engine };
@@ -377,7 +377,7 @@ public sealed class OriginalDialogBugTests
     public void HeroJoinDoesNotShowAClearedEventAfterAFailedReplacementLookup()
     {
         using UnitMapScope scope = new();
-        using UIContext ui = new(EngineFixture.Engine);
+        UIContext ui = new(EngineFixture.Engine);
         using Component owner = new();
         using HeroJoinDialog dialog = ui.Add(new HeroJoinDialog(ui));
         DialogControls.Fill(dialog, owner);
@@ -400,7 +400,7 @@ public sealed class OriginalDialogBugTests
     public void SpellBookClosesWhenTheCastingHeroIsGone(bool combat, bool visible)
     {
         using UnitMapScope scope = new();
-        using UIContext ui = new(EngineFixture.Engine);
+        UIContext ui = new(EngineFixture.Engine);
         using Component owner = new();
         using SpellBook dialog = ui.Add(new SpellBook(ui));
         DialogControls.Fill(dialog, owner);
@@ -432,7 +432,7 @@ public sealed class OriginalDialogBugTests
     public void SelectedUnitBackgroundGuardReadsTheSortedUnit(int unsortedAlignment, int sortedAlignment, int expectedBackgroundDraws)
     {
         using UnitMapScope scope = new();
-        using UIContext ui = new(EngineFixture.Engine);
+        UIContext ui = new(EngineFixture.Engine);
         using General general = ui.Add(new General(ui));
         using UIGraphics graphics = ui.Add(new UIGraphics());
         using ControlWindow dialog = ui.Add(new ControlWindow(ui));
@@ -465,7 +465,7 @@ public sealed class OriginalDialogBugTests
         using IDisposable previousCombat = EngineFixture.UseCombatMap(EngineFixture.Engine.CombatMapOrNull);
         using CombatMap combat = new(null, holder: EngineFixture.Engine);
         using MapContainer container = AttachContainer(combat);
-        using UIContext ui = new(EngineFixture.Engine);
+        UIContext ui = new(EngineFixture.Engine);
         using Component owner = new();
         using MapWindow dialog = ui.Add(new MapWindow(ui));
         dialog.MainWindow = new Window(owner);
@@ -497,7 +497,7 @@ public sealed class OriginalDialogBugTests
         using LocatedUnitList location = new(new MapCoordinate(0, 0, 0)) { Holder = EngineFixture.Engine };
         using Troop troop = new(location) { Holder = EngineFixture.Engine, UnitId = 42 };
         _ = scope.Register(troop);
-        using UIContext ui = new(EngineFixture.Engine);
+        UIContext ui = new(EngineFixture.Engine);
         using Component owner = new();
         using General general = ui.Add(new General(ui));
         using ConstructDialog dialog = ui.Add(new ConstructDialog(ui));
@@ -534,7 +534,7 @@ public sealed class OriginalDialogBugTests
         using LocatedUnitList location = new(new MapCoordinate(0, 0, 0)) { Holder = EngineFixture.Engine };
         using Troop troop = new(location) { Holder = EngineFixture.Engine, UnitId = 42 };
         _ = scope.Register(troop);
-        using UIContext ui = new(EngineFixture.Engine);
+        UIContext ui = new(EngineFixture.Engine);
         using Component owner = new();
         using General general = ui.Add(new General(ui));
         using ConstructDialog dialog = ui.Add(new ConstructDialog(ui));
@@ -648,9 +648,5 @@ public sealed class OriginalDialogBugTests
         internal int Draws { get; private set; }
 
         public override void Show(int x, int y, in LockedSurface lockedSurface) => Draws++;
-
-        public override void Dispose()
-        {
-        }
     }
 }

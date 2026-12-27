@@ -21,15 +21,6 @@ public sealed partial class BookWindow(Component? owner) : Window(owner)
     private Surface? _pageSurface;
     private PageTurnMode _pageTurnMode;
 
-    // AoWBookWindow.pas:50
-    public override void Dispose()
-    {
-        Surface? pageSurface = _pageSurface;
-        pageSurface?.Dispose();
-
-        base.Dispose();
-    }
-
     // AoWBookWindow.pas:78
     public override void Update()
     {
@@ -54,12 +45,7 @@ public sealed partial class BookWindow(Component? owner) : Window(owner)
             Animating = false;
             if (FreeSurfaceOnHide)
             {
-                Surface? pageSurface = _pageSurface;
-                if (pageSurface is not null)
-                {
-                    pageSurface.Dispose();
-                    _pageSurface = null;
-                }
+                _pageSurface = null;
             }
         }
 

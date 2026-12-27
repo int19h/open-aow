@@ -196,9 +196,6 @@ public sealed partial class SoundDialog(UIContext ui) : UIModule(ui)
     // AoWSoundDlg.pas:218
     public void SoundDialogCreate() => _songFiles = [];
 
-    // AoWSoundDlg.pas:223
-    public void SoundDialogDestroy() => _songFiles?.Dispose();
-
     // AoWSoundDlg.pas:228
     public void PlayLBChange()
     {

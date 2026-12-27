@@ -22,13 +22,13 @@ namespace Aow.Game.Combat;
 // Structur.PAS:3785
 // images, HNs, status, mode, callbacks, range, source coordinates, source, change events,
 // change, target, text, title, cancel text, images
-public sealed class TargetSelectionControl(EngineObject creator) : IDisposable
+public sealed class TargetSelectionControl(EngineObject creator)
 {
     // The strategic map that owns this control. Its engine holds the map and the pack the control reads.
     public EngineObject Creator { get; } = creator;
 
     public CustomImageLibrary? ImageLibrary { get; private set; }
-    public List<sbyte> HexNumbers { get; private set; } = [];
+    public List<sbyte> HexNumbers { get; } = [];
     public TargetSelectionStatuses Status { get; set; }
     public TargetSelectionModes TargetMode { get; set; }
 
@@ -56,20 +56,6 @@ public sealed class TargetSelectionControl(EngineObject creator) : IDisposable
     public LibraryImage? SourceImage { get; set; }
     public LibraryImage? ValidTargetImage { get; set; }
     public LibraryImage? InvalidTargetImage { get; set; }
-
-    // Structur.PAS:3793
-    public void Dispose()
-    {
-        Changed = null;
-        // Nothing reads the hexes of a disposed control.
-        HexNumbers = null!;
-        if (ImageLibrary is not null)
-        {
-            // { Original links the image library again when destroying the control. }
-            _ = Creator.GetEngine().GamePack.ImageLibraryManager.LinkToImageLibrary(ImageLibraryManagerCategories.Disk, fileName: "TARGHEX.ILB");
-            ImageLibrary = null;
-        }
-    }
 
     // Structur.PAS:3809
     public void TriggerOnChangeEvent(TargetSelectionChange change) => Changed?.Invoke(this, new TargetSelectionChangedEventArgs { Change = change });

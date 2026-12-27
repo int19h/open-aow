@@ -29,7 +29,7 @@ public sealed class DialogReview646Tests
     public void AFailedActivationLeavesTheGameItsWindowAndTheMusic()
     {
         using UnitMapScope scope = new();
-        using UIContext ui = new(EngineFixture.Engine);
+        UIContext ui = new(EngineFixture.Engine);
         using Component owner = new();
         SoundSystem? previousSound = AudioHost.SoundSystem;
         SongPlayer? previousSongs = AudioHost.SongPlayer;
@@ -109,7 +109,7 @@ public sealed class DialogReview646Tests
     public void AFailedSetupLoadLeavesTheGameAndTheMusic()
     {
         using UnitMapScope scope = new();
-        using UIContext ui = new(EngineFixture.Engine);
+        UIContext ui = new(EngineFixture.Engine);
         using Component owner = new();
         SoundSystem? previousSound = AudioHost.SoundSystem;
         SongPlayer? previousSongs = AudioHost.SongPlayer;
@@ -181,7 +181,7 @@ public sealed class DialogReview646Tests
         using UnitMapScope scope = new();
         scope.Map.Players.SetNumberOfPlayers(2);
         scope.Map.SeatedPlayer = null;
-        using UIContext ui = new(EngineFixture.Engine);
+        UIContext ui = new(EngineFixture.Engine);
         using Component owner = new();
         SoundSystem? previousSound = AudioHost.SoundSystem;
         AudioHost.SoundSystem = null;
@@ -223,7 +223,7 @@ public sealed class DialogReview646Tests
     {
         using UnitMapScope scope = new();
         scope.Map.Players.SetNumberOfPlayers(2);
-        using UIContext ui = new(EngineFixture.Engine);
+        UIContext ui = new(EngineFixture.Engine);
         using Component owner = new();
         General general = ui.Add(new General(ui));
         general.Manager = new WindowManager(owner);

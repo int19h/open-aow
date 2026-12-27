@@ -928,8 +928,6 @@ public sealed class SelectedArmy(EngineObject creator) : MoveSelector(creator)
             {
                 isStarted = false;
             }
-
-            movePath.Dispose();
         }
         else
         {

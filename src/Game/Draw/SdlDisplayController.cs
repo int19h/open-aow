@@ -45,7 +45,6 @@ public sealed class SdlDisplayController(IDisplayHost host, Component? owner = n
     {
         for (int i = 0; i < _surfaces.Length; i++)
         {
-            _surfaces[i]?.Dispose();
             _surfaces[i] = null;
         }
         return base.Deactivate();

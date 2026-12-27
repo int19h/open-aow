@@ -375,9 +375,6 @@ public partial class Cave(CustomNode? owner) : Structure(owner)
 
                 result = false;
             }
-
-            // { Original frees the path only on normal completion. }
-            path.Dispose();
         }
         else
         {

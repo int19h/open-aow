@@ -1,6 +1,6 @@
 namespace Aow.Rtl;
 
-public class Persistent : IDisposable
+public class Persistent
 {
     // CLASSES.PAS TPersistent.Assign, AssignTo and AssignError.
     public virtual void Assign(Persistent? source)
@@ -29,10 +29,6 @@ public class Persistent : IDisposable
 
     // CLASSES.PAS TPersistent.DefineProperties.
     public virtual void DefineProperties(Filer? filer) { }
-
-    public virtual void Dispose()
-    {
-    }
 }
 
 [Flags]
@@ -51,7 +47,7 @@ public enum ComponentStates : byte
 
 public delegate void NotifyEvent<in TSender>(TSender sender);
 
-public class Component : Persistent
+public class Component : Persistent, IDisposable
 {
     private readonly List<Component> _children = [];
     private List<Component>? _freeNotifies;
@@ -215,7 +211,7 @@ public class Component : Persistent
     }
 
     // CLASSES.PAS TComponent.Destroy delivers free notifications before Destroying.
-    public override void Dispose()
+    public virtual void Dispose()
     {
         if (_freeNotifies is not null)
         {
@@ -229,7 +225,6 @@ public class Component : Persistent
         Destroying();
         DestroyComponents();
         Owner?.RemoveComponent(this);
-        base.Dispose();
         IsDisposed = true;
     }
 

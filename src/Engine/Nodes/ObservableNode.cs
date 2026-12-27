@@ -23,7 +23,6 @@ public class ObservableNode(CustomNode? owner) : CustomNode(owner)
     {
         BeginUpdate().KeepRaised();
         base.Dispose();
-        _children!.Dispose();
         _children = null;
     }
 

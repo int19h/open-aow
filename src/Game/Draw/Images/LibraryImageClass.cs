@@ -73,10 +73,6 @@ public sealed class LibraryImageClass
                 {
                     imageLibrary.Add(image);
                 }
-                else
-                {
-                    image.Dispose();
-                }
             }
 
             result = GraphicsResult.Ok;
@@ -113,12 +109,7 @@ public sealed class LibraryImageClass
                 onProgress(null, DelphiRounding.Round(y * 100 / (double)(lockedSurface.Height - 1)), 0);
             }
         }
-        if (rectangleList.Count == 0)
-        {
-            rectangleList.Dispose();
-            return null;
-        }
-        return rectangleList;
+        return rectangleList.Count == 0 ? null : rectangleList;
         Rectangle? FindRectangle(int x, int y)
         {
             int width = 1;

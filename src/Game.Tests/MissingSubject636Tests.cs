@@ -184,7 +184,7 @@ public sealed class MissingSubject636Tests
     {
         using UnitMapScope scope = new();
         Hero caster = NewHero(scope, id: CasterId);
-        using UIContext ui = new(EngineFixture.Engine);
+        UIContext ui = new(EngineFixture.Engine);
         using Component owner = new();
         using General general = ui.Add(new General(ui));
         UnitSelectionDialog dialog = ui.Add(new UnitSelectionDialog(ui));
@@ -228,7 +228,7 @@ public sealed class MissingSubject636Tests
         GlobalEnchantment enchantment = new(null) { Holder = EngineFixture.Engine, EnchantmentId = 7, EnchantmentType = GlobalEnchantmentType.Flood };
         _ = scope.Map.GlobalMagicControl.Enchantments.AddChild(enchantment);
         DisjunctionSpellCaster spellCaster = new(null) { Holder = EngineFixture.Engine, CasterSourceId = CasterId, EnchantmentId = 7 };
-        using UIContext ui = new(EngineFixture.Engine);
+        UIContext ui = new(EngineFixture.Engine);
         using Component owner = new();
         General general = ui.Add(new General(ui));
         general.Manager = new WindowManager(owner);
@@ -270,7 +270,7 @@ public sealed class MissingSubject636Tests
         Hero caster = NewHero(scope, id: CasterId);
         Hero target = NewHero(scope, id: TargetId);
         CosmagicSurgerySpellCaster spellCaster = new(null) { Holder = EngineFixture.Engine, CasterSourceId = CasterId, TargetUnitId = TargetId };
-        using UIContext ui = new(EngineFixture.Engine);
+        UIContext ui = new(EngineFixture.Engine);
         using Component owner = new();
         using General general = ui.Add(new General(ui));
         CosmagicSurgeryDialog dialog = ui.Add(new CosmagicSurgeryDialog(ui));
@@ -287,7 +287,7 @@ public sealed class MissingSubject636Tests
     {
         using UnitMapScope scope = new();
         Hero hero = NewHero(scope, id: CasterId);
-        using UIContext ui = new(EngineFixture.Engine);
+        UIContext ui = new(EngineFixture.Engine);
         using Component owner = new();
         using General general = ui.Add(new General(ui));
         UnitWindow dialog = ui.Add(new UnitWindow(ui));

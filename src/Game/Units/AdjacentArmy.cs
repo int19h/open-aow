@@ -16,13 +16,6 @@ public sealed class AdjacentArmy(CustomNode? owner) : EngineObject(owner)
     public int MovePoints { get; set; }
     public MovePath Path { get; } = [];
 
-    // AIGroup.pas:5051
-    public override void Dispose()
-    {
-        Path?.Dispose();
-        base.Dispose();
-    }
-
     // AIGroup.pas:5057
     public float GetMovementDays()
     {

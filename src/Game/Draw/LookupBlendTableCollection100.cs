@@ -3,7 +3,7 @@
 namespace Aow.Game.Draw;
 
 // FTables, Lookup (101 tables, indexed by percentage)
-public sealed class LookupBlendTableCollection100 : IDisposable
+public sealed class LookupBlendTableCollection100
 {
 
     // { ImageLib's blitters read Lookup directly; adding lines here moves the Asserts below }
@@ -14,9 +14,6 @@ public sealed class LookupBlendTableCollection100 : IDisposable
 
     // GFXE.pas:9674
     public LookupBlendTableCollection100() => Tables = new BlendTableList();
-
-    // GFXE.pas:9680
-    public void Dispose() => Clear();
 
     // GFXE.pas:9692
     public void Clear()

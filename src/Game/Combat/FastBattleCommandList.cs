@@ -4,7 +4,7 @@ using Aow.Rtl;
 namespace Aow.Game.Combat;
 
 // source, source side, target side, combat, command list
-public sealed class FastBattleCommandList : IDisposable
+public sealed class FastBattleCommandList
 {
     // AIGroup.pas:6716
     public FastBattleCommandList(CombatObject source, FastBattle combat, CombatSide side)
@@ -23,19 +23,8 @@ public sealed class FastBattleCommandList : IDisposable
 
     private readonly DelphiList<FastBattleCommand> _commands;
 
-    // AIGroup.pas:6727
-    public void Dispose() => Clear();
-
     // AIGroup.pas:6734
-    public void Clear()
-    {
-        for (int i = _commands.Count - 1; i >= 0; i--)
-        {
-            (_commands.List[i] as IDisposable)?.Dispose();
-        }
-
-        _commands.Clear();
-    }
+    public void Clear() => _commands.Clear();
 
     // AIGroup.pas:6742
     // Only a new command is added, so every slot below the count holds one.
@@ -48,11 +37,7 @@ public sealed class FastBattleCommandList : IDisposable
     public void Add(FastBattleCommand command) => _commands.Add(command);
 
     // AIGroup.pas:6757
-    public void Delete(int index)
-    {
-        (_commands.List[index] as IDisposable)?.Dispose();
-        _commands.Delete(index);
-    }
+    public void Delete(int index) => _commands.Delete(index);
 
     // AIGroup.pas:6768
     public void Sort() => _commands.Sort(CompareFastBattleCommands);

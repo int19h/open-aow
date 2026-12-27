@@ -295,7 +295,6 @@ public sealed class PreparedUnitSpellCastTests
             Map.Dispose();
             _mapScope.Dispose();
             _packScope.Dispose();
-            _images.Dispose();
         }
 
         private TokenControl TokenControlOrThrow()
@@ -752,7 +751,7 @@ public sealed class PreparedUnitSpellCastTests
     {
         Action<string> previousMessage = LegacyApplication.MessageHandler;
         string previousImagePath = ImageLibraries.BaseImageLibraryPath;
-        using UIContext ui = new(EngineFixture.Engine);
+        UIContext ui = new(EngineFixture.Engine);
         try
         {
             LegacyApplication.MessageHandler = static _ => { };
@@ -839,7 +838,7 @@ public sealed class PreparedUnitSpellCastTests
             prepared.Hero.NewTurn(PlayerId.Player1);
         }
 
-        using UIContext ui = new(EngineFixture.Engine);
+        UIContext ui = new(EngineFixture.Engine);
         CastUnitSpellDialog? dialog = null;
         try
         {

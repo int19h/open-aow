@@ -56,36 +56,29 @@ public sealed class ContentSurveyTests(ITestOutputHelper output)
             }
 
             ImageLibraryFont font = new(null);
-            try
+            font.LoadFromFile(path);
+            int present = 0;
+            for (int code = 0; code < 256; code++)
             {
-                font.LoadFromFile(path);
-                int present = 0;
-                for (int code = 0; code < 256; code++)
+                if (font.GetSafe(code) is not null)
                 {
-                    if (font.GetSafe(code) is not null)
-                    {
-                        present++;
-                    }
+                    present++;
                 }
-
-                bool space = font.GetSafe(32) is not null;
-                string missingAscii = "";
-                for (int code = 32; code <= 126; code++)
-                {
-                    if (font.GetSafe(code) is null)
-                    {
-                        missingAscii += " " + code.ToString(System.Globalization.CultureInfo.InvariantCulture);
-                    }
-                }
-
-                string line = $"{Path.GetFileName(path)} glyphs {present} space {(space ? "present" : "absent")} missing-ascii{missingAscii}";
-                output.WriteLine(line);
-                ContentSurveyLog.Line(line);
             }
-            finally
+
+            bool space = font.GetSafe(32) is not null;
+            string missingAscii = "";
+            for (int code = 32; code <= 126; code++)
             {
-                font.Dispose();
+                if (font.GetSafe(code) is null)
+                {
+                    missingAscii += " " + code.ToString(System.Globalization.CultureInfo.InvariantCulture);
+                }
             }
+
+            string line = $"{Path.GetFileName(path)} glyphs {present} space {(space ? "present" : "absent")} missing-ascii{missingAscii}";
+            output.WriteLine(line);
+            ContentSurveyLog.Line(line);
         }
     }
 
@@ -95,84 +88,76 @@ public sealed class ContentSurveyTests(ITestOutputHelper output)
         string age8 = Path.Combine(root, "Int", "Fonts", "Age8.ILB");
         ImageLibraryFont body = new(null);
         ImageLibraryFont small = new(null);
-        try
+        body.LoadFromFile(age10);
+        if (File.Exists(age8))
         {
-            body.LoadFromFile(age10);
-            if (File.Exists(age8))
+            small.LoadFromFile(age8);
+        }
+
+        Dictionary<string, int> counts = [with(StringComparer.Ordinal)];
+        Dictionary<string, string> places = [with(StringComparer.Ordinal)];
+        string[] relatives = ["Dict/AoW.mld", "Dict/AoWEd.mld", "Dict/Campaign.mld", "Dict/CampMaps.mld", "Dict/CustMaps.mld", "Dict/ResStr.mld"];
+        foreach (string relative in relatives)
+        {
+            string path = Path.Combine(root, relative.Replace('/', Path.DirectorySeparatorChar));
+            if (!File.Exists(path))
             {
-                small.LoadFromFile(age8);
-            }
-
-            Dictionary<string, int> counts = [with(StringComparer.Ordinal)];
-            Dictionary<string, string> places = [with(StringComparer.Ordinal)];
-            string[] relatives = ["Dict/AoW.mld", "Dict/AoWEd.mld", "Dict/Campaign.mld", "Dict/CampMaps.mld", "Dict/CustMaps.mld", "Dict/ResStr.mld"];
-            foreach (string relative in relatives)
-            {
-                string path = Path.Combine(root, relative.Replace('/', Path.DirectorySeparatorChar));
-                if (!File.Exists(path))
-                {
-                    if (report)
-                    {
-                        output.WriteLine("mld absent " + relative);
-                        ContentSurveyLog.Line("mld absent " + relative);
-                    }
-
-                    continue;
-                }
-
-                MldDictionary dictionary = new();
-                dictionary.Open(path);
                 if (report)
                 {
-                    for (int i = 0; i < dictionary.Languages.Count; i++)
-                    {
-                        MldLanguage language = dictionary.Languages[i];
-                        string languageLine = $"{Path.GetFileName(path)} language {i + 1} {language.IsoLanguage} {language.EnglishName}";
-                        output.WriteLine(languageLine);
-                        ContentSurveyLog.Line(languageLine);
-                    }
+                    output.WriteLine("mld absent " + relative);
+                    ContentSurveyLog.Line("mld absent " + relative);
                 }
 
-                foreach (MldEntry entry in dictionary.Entries)
-                {
-                    Note(body, fontName: "Age10.ILB", text: entry.Native, place: Place(path, language: "source", entry.Native), counts: counts, places: places);
-                    if (small.Count != 0)
-                    {
-                        Note(small, fontName: "Age8.ILB", text: entry.Native, place: Place(path, language: "source", entry.Native), counts: counts, places: places);
-                    }
-
-                    for (int i = 0; i < entry.Translations.Count; i++)
-                    {
-                        string language = (i + 1).ToString(System.Globalization.CultureInfo.InvariantCulture);
-                        Note(body, fontName: "Age10.ILB", text: entry.Translations[i], place: Place(path, language: language, entry.Native), counts: counts, places: places);
-                        if (small.Count != 0)
-                        {
-                            Note(small, fontName: "Age8.ILB", text: entry.Translations[i], place: Place(path, language: language, entry.Native), counts: counts, places: places);
-                        }
-                    }
-                }
+                continue;
             }
 
-            string[] lines = [.. counts.Keys.Order(StringComparer.Ordinal).Select(key => key + " " + counts[key] + " " + places[key])];
+            MldDictionary dictionary = new();
+            dictionary.Open(path);
             if (report)
             {
-                string summary = lines.Length == 0 ? "no missing glyphs in the surveyed text" : "missing glyphs " + lines.Length.ToString(System.Globalization.CultureInfo.InvariantCulture);
-                output.WriteLine(summary);
-                ContentSurveyLog.Line(summary);
-                foreach (string line in lines)
+                for (int i = 0; i < dictionary.Languages.Count; i++)
                 {
-                    output.WriteLine(line);
-                    ContentSurveyLog.Line(line);
+                    MldLanguage language = dictionary.Languages[i];
+                    string languageLine = $"{Path.GetFileName(path)} language {i + 1} {language.IsoLanguage} {language.EnglishName}";
+                    output.WriteLine(languageLine);
+                    ContentSurveyLog.Line(languageLine);
                 }
             }
 
-            return lines;
+            foreach (MldEntry entry in dictionary.Entries)
+            {
+                Note(body, fontName: "Age10.ILB", text: entry.Native, place: Place(path, language: "source", entry.Native), counts: counts, places: places);
+                if (small.Count != 0)
+                {
+                    Note(small, fontName: "Age8.ILB", text: entry.Native, place: Place(path, language: "source", entry.Native), counts: counts, places: places);
+                }
+
+                for (int i = 0; i < entry.Translations.Count; i++)
+                {
+                    string language = (i + 1).ToString(System.Globalization.CultureInfo.InvariantCulture);
+                    Note(body, fontName: "Age10.ILB", text: entry.Translations[i], place: Place(path, language: language, entry.Native), counts: counts, places: places);
+                    if (small.Count != 0)
+                    {
+                        Note(small, fontName: "Age8.ILB", text: entry.Translations[i], place: Place(path, language: language, entry.Native), counts: counts, places: places);
+                    }
+                }
+            }
         }
-        finally
+
+        string[] lines = [.. counts.Keys.Order(StringComparer.Ordinal).Select(key => key + " " + counts[key] + " " + places[key])];
+        if (report)
         {
-            body.Dispose();
-            small.Dispose();
+            string summary = lines.Length == 0 ? "no missing glyphs in the surveyed text" : "missing glyphs " + lines.Length.ToString(System.Globalization.CultureInfo.InvariantCulture);
+            output.WriteLine(summary);
+            ContentSurveyLog.Line(summary);
+            foreach (string line in lines)
+            {
+                output.WriteLine(line);
+                ContentSurveyLog.Line(line);
+            }
         }
+
+        return lines;
     }
 
     private static void Note(ImageLibraryFont font, string fontName, string text, string place, Dictionary<string, int> counts, Dictionary<string, string> places)

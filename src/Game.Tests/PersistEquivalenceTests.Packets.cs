@@ -64,16 +64,9 @@ public sealed partial class PersistEquivalenceTests
             path.LoadFromStream(input);
         }
 
-        try
-        {
-            MoveArmyTokenEvent move = new(null) { Holder = EngineFixture.Engine };
-            move.Path.Assign(path);
-            Alike("MoveArmyTokenEvent", objectValue: move);
-        }
-        finally
-        {
-            path.Dispose();
-        }
+        MoveArmyTokenEvent move = new(null) { Holder = EngineFixture.Engine };
+        move.Path.Assign(path);
+        Alike("MoveArmyTokenEvent", objectValue: move);
     }
 
     [Fact]

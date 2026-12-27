@@ -233,8 +233,8 @@ public sealed class ControlsReview533Tests
 
         scanner.ResetSurfaces(PixelFormat.Rgb565);
 
-        Assert.Null(map.Data);
-        Assert.Null(objects.Data);
+        Assert.Null(GetField<Surface?>(scanner, name: "_mapSurface"));
+        Assert.Null(GetField<Surface?>(scanner, name: "_objectSurface"));
     }
 
     [Theory]

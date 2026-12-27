@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 using Aow.Game.Combat;
 using Aow.Game.Draw;
 using Aow.Game.Draw.Images;
@@ -11,8 +12,6 @@ namespace Aow.Game.Tests;
 [EngineState]
 public sealed partial class TwoEnginesTests
 {
-    private const int ReferenceCount = 2;
-
     // The parts of one engine that the tests look at.
     private sealed record World(GameEngine Engine, StrategicMap Map, ImageLibraryManagerObject Library, CombatMap CombatMap);
 
@@ -32,18 +31,19 @@ public sealed partial class TwoEnginesTests
     }
 
     [Fact]
-    public void EachSpriteReleasesTheImagesOfItsOwnPack()
+    public void EachSpriteReadsTheImagesOfItsOwnPack()
     {
         World first = CreateWorld();
         World second = CreateWorld();
         RangedPathHexSprite firstSprite = new(null) { Holder = first.Engine };
         RangedPathHexSprite secondSprite = new(null) { Holder = second.Engine };
 
-        firstSprite.Deactivate();
-        Assert.Equal((ReferenceCount - 1, ReferenceCount), (first.Library.RefCount, second.Library.RefCount));
+        firstSprite.Activate();
+        secondSprite.Activate();
 
-        secondSprite.Deactivate();
-        Assert.Equal((ReferenceCount - 1, ReferenceCount - 1), (first.Library.RefCount, second.Library.RefCount));
+        Assert.NotSame(first.Library.ImageLibrary, second.Library.ImageLibrary);
+        Assert.Same(first.Library.ImageLibrary, ImagesOf(firstSprite));
+        Assert.Same(second.Library.ImageLibrary, ImagesOf(secondSprite));
     }
 
     [Fact]
@@ -77,6 +77,20 @@ public sealed partial class TwoEnginesTests
         Assert.Same(second.CombatMap, second.Engine.CombatMapOrNull);
     }
 
+    [Fact]
+    public void AMapOfAnEngineWithoutAPackEnds()
+    {
+        GameEngine engine = new(null) { Registry = EngineFixture.Engine.Registry, Dictionary = EngineFixture.Engine.Dictionary };
+        StrategicMap map = new(null, holder: engine);
+
+        map.Dispose();
+
+        Assert.True(map.IsDisposed);
+    }
+
+    [UnsafeAccessor(UnsafeAccessorKind.Field, Name = "_miscellaneousImages")]
+    private static extern ref readonly CustomImageLibrary? ImagesOf(RangedPathHexSprite sprite);
+
     private static World CreateWorld()
     {
         GameEngine engine = new(null) { Registry = EngineFixture.Engine.Registry, Dictionary = EngineFixture.Engine.Dictionary };
@@ -88,7 +102,6 @@ public sealed partial class TwoEnginesTests
         _ = AddLibrary(engine, fileName: "TargHex.ILB");
         // The constructor puts the battle map into the engine.
         CombatMap combatMap = new(null, holder: engine);
-        library.RefCount = ReferenceCount;
         return new World(engine, map, library, combatMap);
     }
 

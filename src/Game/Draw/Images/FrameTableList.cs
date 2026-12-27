@@ -89,9 +89,6 @@ public class FrameTableList : Persistent
         _count = newCount;
     }
 
-    // ImageLib.pas:9360
-    public override void Dispose() => Clear();
-
     // ImageLib.pas:9365
     public override void Assign(Persistent? source)
     {

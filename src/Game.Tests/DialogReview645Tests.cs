@@ -44,7 +44,7 @@ public sealed class DialogReview645Tests
             LegacyApplication.MessageHandler = static _ => { };
             AudioHost.SoundSystem = null;
 
-            using UIContext ui = new(EngineFixture.Engine);
+            UIContext ui = new(EngineFixture.Engine);
             using Component owner = new();
             _ = ui.Add(new General(ui));
             _ = ui.Add(new WorldMap(ui));
@@ -82,7 +82,7 @@ public sealed class DialogReview645Tests
     public void ARefusedGameLoadLeavesTheInstalledMap()
     {
         using UnitMapScope scope = new();
-        using UIContext ui = new(EngineFixture.Engine);
+        UIContext ui = new(EngineFixture.Engine);
         using Component owner = new();
         General general = ui.Add(new General(ui));
         general.Manager = new WindowManager(owner);
@@ -107,7 +107,7 @@ public sealed class DialogReview645Tests
     {
         using UnitMapScope scope = new();
         Assert.Same(scope.Map, EngineFixture.Engine.StrategicMap);
-        using UIContext ui = new(EngineFixture.Engine);
+        UIContext ui = new(EngineFixture.Engine);
         using Component owner = new();
         using HeroJoinDialog dialog = ui.Add(new HeroJoinDialog(ui));
         DialogControls.Fill(dialog, owner);
@@ -152,7 +152,7 @@ public sealed class DialogReview645Tests
         bool registered = false;
         SoundSystem? previousSound = AudioHost.SoundSystem;
         AudioHost.SoundSystem = null;
-        using UIContext ui = new(EngineFixture.Engine);
+        UIContext ui = new(EngineFixture.Engine);
         using Component owner = new();
         General general = ui.Add(new General(ui));
         general.Manager = new WindowManager(owner);
@@ -211,7 +211,7 @@ public sealed class DialogReview645Tests
     {
         using UnitMapScope scope = new();
         scope.Map.SeatedPlayer = PlayerId.Player1;
-        using UIContext ui = new(EngineFixture.Engine);
+        UIContext ui = new(EngineFixture.Engine);
         using Component owner = new();
         General general = ui.Add(new General(ui));
         ControlWindow control = ui.Add(new ControlWindow(ui));
@@ -252,7 +252,7 @@ public sealed class DialogReview645Tests
     {
         using UnitMapScope scope = new();
         scope.Map.SeatedPlayer = PlayerId.Player1;
-        using UIContext ui = new(EngineFixture.Engine);
+        UIContext ui = new(EngineFixture.Engine);
         using Component owner = new();
         General general = ui.Add(new General(ui));
         UnitWindow unit = ui.Add(new UnitWindow(ui));
@@ -276,7 +276,7 @@ public sealed class DialogReview645Tests
     {
         using UnitMapScope scope = new();
         scope.Map.SeatedPlayer = PlayerId.Player1;
-        using UIContext ui = new(EngineFixture.Engine);
+        UIContext ui = new(EngineFixture.Engine);
         using Component owner = new();
         General general = ui.Add(new General(ui));
         UnitWindow unit = ui.Add(new UnitWindow(ui));
@@ -301,7 +301,7 @@ public sealed class DialogReview645Tests
     {
         using UnitMapScope scope = new();
         scope.Map.SeatedPlayer = PlayerId.Player1;
-        using UIContext ui = new(EngineFixture.Engine);
+        UIContext ui = new(EngineFixture.Engine);
         using Component owner = new();
         General general = ui.Add(new General(ui));
         ControlWindow control = ui.Add(new ControlWindow(ui));
@@ -353,7 +353,7 @@ public sealed class DialogReview645Tests
     [Fact]
     public void ANoticeWithoutAnEventStaysUntilItIsDismissed()
     {
-        using UIContext ui = new(EngineFixture.Engine);
+        UIContext ui = new(EngineFixture.Engine);
         using Component owner = new();
         using MessageDialog dialog = ui.Add(new MessageDialog(ui));
         DialogControls.Fill(dialog, owner);

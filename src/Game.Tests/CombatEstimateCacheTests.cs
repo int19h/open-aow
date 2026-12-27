@@ -133,7 +133,7 @@ public sealed class CombatEstimateCacheTests
     {
         using EmulatedOriginalBugs emulation = new(emulatesOriginalBugs);
         StrikeAbility strike = EngineFixture.Engine.GamePack.AbilityControl.GetAbility<StrikeAbility>(AbilityId.Strike);
-        using MeleeRound round = new(strike);
+        MeleeRound round = new(strike);
         using MeleeTroop attacker = MeleeTroop.Create(DamageTypes.Physical, AbilityId.Strike, AbilityId.FireStrike);
         using MeleeTroop defender = MeleeTroop.Create(DamageTypes.None, AbilityId.Strike);
         if (useCombatObjects)

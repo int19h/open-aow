@@ -11,7 +11,6 @@ using Aow.Game.Audio;
 using Aow.Game.Combat;
 using Aow.Game.Commands;
 using Aow.Game.Draw;
-using Aow.Game.Draw.Images;
 using Aow.Game.Events;
 using Aow.Game.Magic;
 using Aow.Game.Magic.Abilities;
@@ -310,8 +309,6 @@ public sealed partial class StrategicMap : GameMap, IPlayerListObserver
         teardown.Step("token event logging", step: StopTokenEventLogging);
         SetViewLevelHandler(null);
         SetCenterViewHandler(null);
-        ReleaseImageLibraries(ref teardown);
-        teardown.Step("move control", step: () => MoveControl?.Dispose());
         DisposeEffects(ref teardown);
         teardown.Step("tutorial control", step: () => TutorialControl?.Dispose());
         teardown.Step("players update", step: () => Players.BeginUpdate().KeepRaised());
@@ -394,7 +391,6 @@ public sealed partial class StrategicMap : GameMap, IPlayerListObserver
         PlayerTerminated = null;
         GameEnded = null;
         _gameTerminated = null;
-        teardown.Step("target selection", step: () => TargetSelection?.Dispose());
         CombatMapCreated = null;
         CombatMapDestroyed = null;
         DiplomaticRelationsChanged = null;
@@ -402,18 +398,6 @@ public sealed partial class StrategicMap : GameMap, IPlayerListObserver
         VisibilityUpdated = null;
         _tokenControlActivated = null;
         teardown.Finish();
-    }
-
-    // The libraries go back to the pack of this map's engine (issue 335, second-engine
-    // ownership). An engine with no pack has none to release.
-    // The pack outlives the map, so each reference goes back in a step of its own.
-    private void ReleaseImageLibraries(ref TeardownSequence teardown)
-    {
-        ImageLibraryManager? imageLibraryManager = FindEngine()?.GamePackOrNull?.ImageLibraryManagerOrNull;
-        foreach (string fileName in (ReadOnlySpan<string>)["GENERAL.ILB", "CURSORS.ILB", "COMBAT.ILB"])
-        {
-            teardown.Step(fileName, step: () => imageLibraryManager?.ReleaseImageLibrary(ImageLibraryManagerCategories.Disk, fileName: fileName));
-        }
     }
 
     private void DisposeEffects(ref TeardownSequence teardown)

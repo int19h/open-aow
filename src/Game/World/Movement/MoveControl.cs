@@ -19,7 +19,7 @@ namespace Aow.Game.World.Movement;
 // map, status, player, mode, source, destination, map level, processed count, move limit, move
 // table, processed fields, army, selection, move data, callback, field offsets, point offsets,
 // gap endpoints, direct route, exploration mask, settings
-public partial class MoveControl(GameMap owner) : IDisposable
+public partial class MoveControl(GameMap owner)
 {
     public GameMap Map { get; init; } = owner;
 
@@ -68,14 +68,6 @@ public partial class MoveControl(GameMap owner) : IDisposable
     // Activate takes them and Deactivate gives them back. Every step of a move runs in between.
     [AllowNull]
     public MoveControlSettings Settings { get; set; }
-
-    // MoveT.PAS:266
-    public virtual void Dispose()
-    {
-        GapStarts.Dispose();
-        GapEnds.Dispose();
-        _directRoute.Dispose();
-    }
 
     // MoveT.PAS:474
     public virtual bool SetupMove()

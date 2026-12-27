@@ -10,13 +10,6 @@ namespace Aow.Game.Audio;
 // subdirectories) relative to the search path
 public sealed class SfxManager(Component? owner) : Component(owner)
 {
-    // Sound.pas:413
-    public override void Dispose()
-    {
-        Clear();
-        base.Dispose();
-    }
-
     // Sound.pas:420
     public void Clear() => Sfx.Clear();
 

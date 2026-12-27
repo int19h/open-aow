@@ -52,13 +52,6 @@ public class StructureResource : FixedImageLibraryTerrainMapObjectResource
     public UnitIndexListCollection Defenders { get; }
     public int RazeDefenderBudget { get; protected init; }
 
-    // Structur.PAS:1904
-    public override void Dispose()
-    {
-        Defenders.Dispose();
-        base.Dispose();
-    }
-
     // Structur.PAS:1929
     public override void PersistFields(IPersister persister)
     {

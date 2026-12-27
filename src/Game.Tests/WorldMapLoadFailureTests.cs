@@ -47,9 +47,8 @@ public sealed class WorldMapLoadFailureTests : IDisposable
     [InlineData(7)]
     public void AFailedScenarioLoadRestoresTheWorldControls(int state)
     {
-        (WorldMap world, WorldMapCampaign campaign, Component owner, UIContext ui) = Prepare(state);
+        (WorldMap world, WorldMapCampaign campaign, Component owner, _) = Prepare(state);
         using (owner)
-        using (ui)
         {
             world.UpdateCampaignState();
 
@@ -66,9 +65,8 @@ public sealed class WorldMapLoadFailureTests : IDisposable
     [Fact]
     public void AClosedCampaignFolderShowsItsMessage()
     {
-        (WorldMap world, _, Component owner, UIContext ui) = Prepare(state: 7);
+        (WorldMap world, _, Component owner, _) = Prepare(state: 7);
         using (owner)
-        using (ui)
         {
             Directory.Delete(Path.Combine(_directory, "root", "Scenario", "Campaign"));
             string? shown = null;
@@ -86,7 +84,6 @@ public sealed class WorldMapLoadFailureTests : IDisposable
     {
         (WorldMap world, WorldMapCampaign campaign, Component owner, UIContext ui) = Prepare(state: 3);
         using (owner)
-        using (ui)
         {
             _ = ui.Add(new CampaignTransferDialog(ui));
             campaign.TransferSettings.SelectedHeroes.Add(7);
@@ -110,9 +107,8 @@ public sealed class WorldMapLoadFailureTests : IDisposable
     [InlineData(7)]
     public void FailedLoadsKeepTheCampaignMap(int state)
     {
-        (WorldMap world, WorldMapCampaign campaign, Component owner, UIContext ui) = Prepare(state);
+        (WorldMap world, WorldMapCampaign campaign, Component owner, _) = Prepare(state);
         using (owner)
-        using (ui)
         {
             RecordingSoundSystem sound = (RecordingSoundSystem)AudioHost.SoundSystem!;
             NestedDocumentNode held = NestedMaps.FromDocument(MapDocument());

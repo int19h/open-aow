@@ -13,7 +13,6 @@ public sealed partial class EmailGameSettingsDialog : ILayoutModule
     {
         session.Begin(this);
         Name = "EmailGameSettingsDlg";
-        _hasLayout = true;
         Button okBtn = new(this);
         session.BeginRead(okBtn);
         okBtn.Name = "OKBtn";

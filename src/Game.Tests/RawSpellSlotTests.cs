@@ -79,7 +79,7 @@ public sealed class RawSpellSlotTests
     [Fact]
     public void SpellControlLookupThroughFromRawOrNullSkipsSentinelsAndSlotZero()
     {
-        using ImageLibraryManager imageLibraryManager = new(null);
+        ImageLibraryManager imageLibraryManager = new(null);
         GamePack pack = EngineFixture.CreateGamePack(imageLibraryManager);
         using IDisposable packScope = EngineFixture.UsePack(pack);
 
@@ -138,7 +138,7 @@ public sealed class RawSpellSlotTests
     [Fact]
     public void MakeAbilityPathWithSpellCastingDifferentiatesSentinelsAndRealSpells()
     {
-        using Point3DList humanPath = new();
+        Point3DList humanPath = new();
         DelphiList<RangedObstacle> humanObstacles = [];
         TacticalTables.MakeAbilityPath(
             CombatSideIndex.Attacker,
@@ -152,7 +152,7 @@ public sealed class RawSpellSlotTests
             obstacles: humanObstacles,
             engine: EngineFixture.Engine);
 
-        using Point3DList aiPath = new();
+        Point3DList aiPath = new();
         DelphiList<RangedObstacle> aiObstacles = [];
         TacticalTables.MakeAbilityPath(
             CombatSideIndex.Attacker,
@@ -175,7 +175,7 @@ public sealed class RawSpellSlotTests
             Assert.Equal(humanPath[i].Z, aiPath[i].Z);
         }
 
-        using Point3DList tremorsPath = new();
+        Point3DList tremorsPath = new();
         DelphiList<RangedObstacle> tremorsObstacles = [];
         TacticalTables.MakeAbilityPath(
             CombatSideIndex.Attacker,
@@ -194,7 +194,7 @@ public sealed class RawSpellSlotTests
         Assert.Equal(expectedX + 12, tremorsPath[0].X);
         Assert.Equal(expectedY + 12, tremorsPath[0].Y);
 
-        using Point3DList deathRayPath = new();
+        Point3DList deathRayPath = new();
         DelphiList<RangedObstacle> deathRayObstacles = [];
         TacticalTables.MakeAbilityPath(
             CombatSideIndex.Attacker,

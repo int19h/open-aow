@@ -98,12 +98,11 @@ public sealed class ControlStyleConstructionTests
     }
 
     [Fact]
-    public void NullFlagOwnerFailsBeforeAnUnacquiredLinkIsReleased()
+    public void NullFlagOwnerFails()
     {
         using FlagFixture fixture = new(loaded: true);
         _ = Assert.Throws<NullReferenceException>(() => FlagControl.Create(null));
         _ = Assert.Throws<NullReferenceException>(() => EngineClass.Of<FlagControl>().CreateInstance(null, holder: EngineFixture.Engine));
-        Assert.Equal(0, fixture.Entry.RefCount);
         Assert.Empty(fixture.Owner.Members);
     }
 
@@ -203,14 +202,7 @@ public sealed class ControlStyleConstructionTests
             finally
             {
                 _previousScope.Dispose();
-                try
-                {
-                    _manager.Dispose();
-                }
-                finally
-                {
-                    RestoreFiles();
-                }
+                RestoreFiles();
             }
         }
 
@@ -299,18 +291,15 @@ public sealed class ControlStyleConstructionTests
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
-    public void FlagLinkCountAndOwnerMatchTheLegacyFactory(bool throughMeta)
+    public void FlagLibraryAndOwnerMatchTheLegacyFactory(bool throughMeta)
     {
         using FlagFixture fixture = new(loaded: true);
-        Assert.Equal(0, fixture.Entry.RefCount);
         FlagControl control = CreateFlag(fixture.Owner, throughMeta);
         _ = Assert.IsType<FlagControl>(control);
         Assert.Same(fixture.Owner, control.Owner);
         Assert.Same(fixture.Entry.ImageLibrary, control.Flags);
-        Assert.Equal(1, fixture.Entry.RefCount);
         Assert.Same(control, Assert.Single(fixture.Owner.Members));
         control.Dispose();
-        Assert.Equal(0, fixture.Entry.RefCount);
         Assert.Null(control.Owner);
         Assert.Empty(fixture.Owner.Members);
     }
@@ -318,11 +307,10 @@ public sealed class ControlStyleConstructionTests
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
-    public void ADamagedFlagLibraryStaysLinkedUntilDispose(bool throughMeta)
+    public void ADamagedFlagLibraryIsStillTheLibraryOfTheFlags(bool throughMeta)
     {
         GameReadFailures.Clear();
         using FlagFixture fixture = new(loaded: false);
-        Assert.Equal(0, fixture.Entry.RefCount);
         List<string> shown = [];
         Action<string> previous = LegacyApplication.MessageHandler;
         LegacyApplication.MessageHandler = shown.Add;
@@ -331,11 +319,10 @@ public sealed class ControlStyleConstructionTests
             FlagControl control = CreateFlag(fixture.Owner, throughMeta);
             Assert.Empty(shown);
             Assert.Contains("FLAGS.ILB", GameReadFailures.Text, comparisonType: StringComparison.OrdinalIgnoreCase);
-            Assert.Equal(1, fixture.Entry.RefCount);
             Assert.Same(control, Assert.Single(fixture.Owner.Members));
             Assert.NotNull(fixture.Entry.ImageLibrary);
+            Assert.Same(fixture.Entry.ImageLibrary, control.Flags);
             control.Dispose();
-            Assert.Equal(0, fixture.Entry.RefCount);
             Assert.Empty(fixture.Owner.Members);
         }
         finally
@@ -362,10 +349,8 @@ public sealed class ControlStyleConstructionTests
             using (ImageClassListRestore.Replace(classes))
             using (FlagFixture fixture = new(loaded: false, directory))
             {
-                using (ImageLibrary library = new(null))
-                {
-                    _ = Assert.Throws<EndOfStreamException>(() => library.LoadFromFile(path));
-                }
+                ImageLibrary library = new(null);
+                _ = Assert.Throws<EndOfStreamException>(() => library.LoadFromFile(path));
 
                 fixture.Files.OpenedPaths.Clear();
                 GameReadFailures.Clear();
@@ -379,9 +364,7 @@ public sealed class ControlStyleConstructionTests
                     Assert.Contains("FLAGS.ILB", GameReadFailures.Text, comparisonType: StringComparison.OrdinalIgnoreCase);
                     Assert.Equal(path.ToUpperInvariant(), Assert.Single(fixture.Files.OpenedPaths).ToUpperInvariant());
                     Assert.Contains(fixture.Files.EnumeratedDirectories, entry => entry.Equals(directory, comparisonType: StringComparison.OrdinalIgnoreCase));
-                    Assert.Equal(1, fixture.Entry.RefCount);
                     control.Dispose();
-                    Assert.Equal(0, fixture.Entry.RefCount);
                     Assert.Empty(fixture.Owner.Members);
                 }
                 finally

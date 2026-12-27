@@ -6,7 +6,7 @@ using Aow.Rtl;
 
 namespace Aow.Engine;
 
-public sealed class PropertyTable : IDisposable
+public sealed class PropertyTable
 {
     private Item[] _items = [];
     private int _capacity;
@@ -33,13 +33,6 @@ public sealed class PropertyTable : IDisposable
                 Count = _capacity;
             }
         }
-    }
-
-    // Engine.pas:2253
-    public void Dispose()
-    {
-        SetCapacity(0);
-        Array.Resize(ref _stack, newSize: 0);
     }
 
     // Engine.pas:2273

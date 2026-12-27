@@ -148,15 +148,8 @@ public sealed class GlobalEnchantmentLifetimeTests
             }
 
             IsDisposed = true;
-            try
-            {
-                UI.Dispose();
-            }
-            finally
-            {
-                ImageLibraries.BaseImageLibraryPath = _previousImagePath;
-                LegacyApplication.MessageHandler = _previousMessage;
-            }
+            ImageLibraries.BaseImageLibraryPath = _previousImagePath;
+            LegacyApplication.MessageHandler = _previousMessage;
         }
     }
 

@@ -103,7 +103,6 @@ public sealed class CombatMapConstructionTests
                             value.SetOwner(null!);
                             value.Dispose();
                             Assert.Null(mapEngine.CombatMapOrNull);
-                            Assert.Equal(0, entry.RefCount);
                         }
                         else
                         {

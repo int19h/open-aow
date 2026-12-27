@@ -61,7 +61,7 @@ public sealed class StreamReadTests
     [Fact]
     public void ShortImageDataThrows()
     {
-        using LibraryImage image = new(null);
+        LibraryImage image = new(null);
         using MemoryStream stream = new();
         _ = Assert.Throws<EndOfStreamException>(() => image.ReadImageData(stream));
     }

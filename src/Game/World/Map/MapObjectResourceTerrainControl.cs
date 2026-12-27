@@ -30,7 +30,6 @@ public class MapObjectResourceTerrainControl(CustomNode? owner) : EngineObject(o
     public override void Dispose()
     {
         Clear();
-        ResourcesOrNull?.Clear();
         Resources = null;
         base.Dispose();
     }
@@ -39,17 +38,7 @@ public class MapObjectResourceTerrainControl(CustomNode? owner) : EngineObject(o
     public override ControlStyles GetControlStyle() => EngineServices.Shared;
 
     // HSEngine.pas:4510
-    public override void Clear()
-    {
-        if (ResourcesOrNull is not null)
-        {
-            for (int i = Resources.Count - 1; i >= 0; i--)
-            {
-                (Resources[i] as IDisposable)?.Dispose();
-                Resources.RemoveAt(i);
-            }
-        }
-    }
+    public override void Clear() => ResourcesOrNull?.Clear();
 
     // HSEngine.pas:4531
     public virtual void AttachToEngineAfterChildren(GameEngine engine)

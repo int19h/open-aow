@@ -456,14 +456,12 @@ public sealed partial class PersistEquivalenceTests
             player.Settings = "Easy";
             player.View = player.View with { X = 7 };
             typeof(Player).GetField("_description", bindingAttr: BindingFlags.NonPublic | BindingFlags.Instance)!.SetValue(player, value: "Lord");
-            using (DictionaryStream stream = new(dictionary))
-            {
-                stream.Object(player, id: 0);
-                Assert.Contains("Lord", collection: stream.Visited);
-                Assert.DoesNotContain("Easy", collection: stream.Visited);
-                Assert.Contains("EventLogbook", collection: stream.Objects);
-                Assert.Contains("DiplomaticActionList", collection: stream.Objects);
-            }
+            DictionaryStream stream = new(dictionary);
+            stream.Object(player, id: 0);
+            Assert.Contains("Lord", collection: stream.Visited);
+            Assert.DoesNotContain("Easy", collection: stream.Visited);
+            Assert.Contains("EventLogbook", collection: stream.Objects);
+            Assert.Contains("DiplomaticActionList", collection: stream.Objects);
             Assert.Equal("Easy", player.Settings);
             Assert.Equal(7, unchecked((byte)player.View.X));
 
@@ -472,33 +470,27 @@ public sealed partial class PersistEquivalenceTests
             log.SetOwner(list);
             int changes = 0;
             list.Changed += (_, _) => changes++;
-            using (DictionaryStream stream = new(dictionary))
-            {
-                stream.Object(list, id: 0);
-                Assert.Equal(["First"], stream.Visited);
-                Assert.Equal(["EventLogList", "TextEventLog"], stream.Objects);
-            }
+            stream = new(dictionary);
+            stream.Object(list, id: 0);
+            Assert.Equal(["First"], stream.Visited);
+            Assert.Equal(["EventLogList", "TextEventLog"], stream.Objects);
             Assert.Equal("Erste", log.Text);
             Assert.Same(log, list.GetChild(0));
             Assert.Equal(1, changes);
 
             using DiplomaticAction action = new(null) { Holder = EngineFixture.Engine, Proposal = DiplomaticProposal.FromFields(1, gold: 100, mana: 20) with { Message = ["Hail"] } };
-            using (DictionaryStream stream = new(dictionary))
-            {
-                stream.Object(action, id: 0);
-                Assert.Equal(["lines 1"], stream.Visited);
-            }
+            stream = new(dictionary);
+            stream.Object(action, id: 0);
+            Assert.Equal(["lines 1"], stream.Visited);
             Assert.Equal(DiplomaticProposal.FromFields(1, gold: 100, mana: 20) with { Message = ["Heil"] }, action.Proposal);
 
             using CampaignScenarioPage page = new(null) { Holder = EngineFixture.Engine };
             _ = page.Text.Add("Once upon a time");
             typeof(CampaignScenarioPage).GetProperty(nameof(CampaignScenarioPage.Heading))!.SetValue(page, value: "Intro");
             typeof(CampaignScenarioPage).GetProperty(nameof(CampaignScenarioPage.ImageLibrary))!.SetValue(page, value: "pages.ilb");
-            using (DictionaryStream stream = new(dictionary))
-            {
-                stream.Object(page, id: 0);
-                Assert.Equal(["lines 1", "Intro"], stream.Visited);
-            }
+            stream = new(dictionary);
+            stream.Object(page, id: 0);
+            Assert.Equal(["lines 1", "Intro"], stream.Visited);
             Assert.Equal("Es war einmal", page.Text[0]);
             Assert.Equal("Einleitung", page.Heading);
             Assert.Equal("pages.ilb", page.ImageLibrary);
@@ -507,12 +499,10 @@ public sealed partial class PersistEquivalenceTests
             Sfx sound = new(null) { Holder = EngineFixture.Engine };
             MemberNames.Field(typeof(Sfx), name: "FileName")!.SetValue(sound, value: "bell.wav");
             sound.SetOwner(sequence);
-            using (DictionaryStream stream = new(dictionary))
-            {
-                stream.Object(sequence, id: 0);
-                Assert.Empty(stream.Visited);
-                Assert.Equal(["SfxSequence", "Sfx"], stream.Objects);
-            }
+            stream = new(dictionary);
+            stream.Object(sequence, id: 0);
+            Assert.Empty(stream.Visited);
+            Assert.Equal(["SfxSequence", "Sfx"], stream.Objects);
             Assert.Equal("bell.wav", MemberNames.Field(typeof(Sfx), name: "FileName")!.GetValue(sound));
         });
     }

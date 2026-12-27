@@ -155,7 +155,6 @@ public partial class GameMap : OwningNode, IEngineAttachment
         teardown.Step("clear terrain changed", step: () => TerrainChanged = null);
         teardown.Step("clear view port changed", step: () => ViewPortChanged = null);
         teardown.Step("clear new frame events after dispose", step: () => NewFrameEventsStore?.Clear());
-        teardown.Step("dispose mouse", step: () => Mouse?.Dispose());
         teardown.Step("clear destroy events", step: () => DestroyEventsStore?.Clear());
         teardown.Step("unlock terrain", step: UnlockTerrainChangedEvent);
         teardown.Step("clear showing message after dispose", step: () => ShowingMessage = null);

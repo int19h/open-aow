@@ -12,7 +12,7 @@ namespace Aow.Game.Draw.Images;
 // image - 1), FSequenceMode, FFrameTable (the image indices of smFrameTable and
 // smRndFrameTable), FImageIndex (the image of smNone, the random start of smRandom and
 // smRndFrameTable), _offsetX, _offsetY, _lastFrame, _speedCount, _frameCounter
-public sealed class ImageSequence(ImageSequenceList? owner) : IDisposable
+public sealed class ImageSequence(ImageSequenceList? owner)
 {
     private byte _layer;
     private string _imageLibraryName = "";
@@ -27,7 +27,7 @@ public sealed class ImageSequence(ImageSequenceList? owner) : IDisposable
     // ImageLib.pas:8606
     internal void SetImageLibraryName(string name)
     {
-        ReleaseImageLibrary();
+        ImageLibrary = null;
         _imageLibraryName = name;
         if (Owner.Linked)
         {
@@ -44,13 +44,6 @@ public sealed class ImageSequence(ImageSequenceList? owner) : IDisposable
         }
 
         _sequenceMode = mode;
-    }
-
-    // ImageLib.pas:8559
-    public void Dispose()
-    {
-        ReleaseImageLibrary();
-        Next?.Dispose();
     }
 
     // ImageLib.pas:8567
@@ -327,29 +320,10 @@ public sealed class ImageSequence(ImageSequenceList? owner) : IDisposable
     // ImageLib.pas:8803
     public void LinkToImageLibrary()
     {
-        if (ImageLibraryOrNull is not null)
-        {
-            ReleaseImageLibrary();
-        }
-
         ImageLibrary = !IsEmpty(_imageLibraryName)
             // A list whose sequences name a library has the manager of its game set.
             ? Owner.ImageLibraryManager!.LinkToImageLibrary(ImageLibraryManagerCategories.Disk, fileName: _imageLibraryName)
             : Owner.ImageLibrary;
-    }
-
-    // ImageLib.pas:8812
-    public void ReleaseImageLibrary()
-    {
-        if (ImageLibraryOrNull is not null)
-        {
-            if (!IsEmpty(_imageLibraryName))
-            {
-                Owner.ImageLibraryManager!.ReleaseImageLibrary(ImageLibraryManagerCategories.Disk, fileName: _imageLibraryName);
-            }
-
-            ImageLibrary = null;
-        }
     }
 
     // ImageLib.pas:8822
@@ -376,7 +350,7 @@ public sealed class ImageSequence(ImageSequenceList? owner) : IDisposable
     public void LoadFromStream(Stream stream)
     {
         bool hasNext = default;
-        ReleaseImageLibrary();
+        ImageLibrary = null;
         _imageLibraryName = LibraryDrawing.ReadStringFromStream(stream);
         stream.ReadExactly(Bytes.Of(ref _layer));
         stream.ReadExactly(Bytes.Of(ref _sequenceSpeed));
@@ -439,7 +413,7 @@ public sealed class ImageSequence(ImageSequenceList? owner) : IDisposable
     internal void LoadLayers(IReadOnlyList<SequenceLayer> layers, int index)
     {
         SequenceLayer stored = layers[index];
-        ReleaseImageLibrary();
+        ImageLibrary = null;
         _imageLibraryName = stored.Library;
         _layer = stored.Layer;
         _sequenceSpeed = stored.Speed;
@@ -480,7 +454,7 @@ public sealed class ImageSequence(ImageSequenceList? owner) : IDisposable
     public ImageSequenceList Owner { get; } = owner!;
     public byte Layer { get => _layer; set => _layer = value; }
     public ImageSequence? Next { get; set; }
-    // LinkToImageLibrary sets it and ReleaseImageLibrary clears it. The game links the sequences of its set
+    // LinkToImageLibrary sets it, and a new library name clears it. The game links the sequences of its set
     // before it draws one. A reader that runs for a sequence that is not linked asks ImageLibraryOrNull.
     [AllowNull]
     public CustomImageLibrary ImageLibrary { get; private set; }

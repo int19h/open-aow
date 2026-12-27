@@ -21,22 +21,6 @@ public sealed class ImageLibraryManager : Component
         OwnedList = new ImageLibraryManagerList(this);
     }
 
-    // ImageLib.pas:8267
-    public override void Dispose()
-    {
-        Clear();
-        DiskList.Dispose();
-        OwnedList.Dispose();
-        base.Dispose();
-    }
-
-    // ImageLib.pas:8275
-    public void Clear()
-    {
-        DiskList.Clear();
-        OwnedList.Clear();
-    }
-
     // ImageLib.pas:8281
     public void UnloadImageLibrary(ImageLibraryManagerCategories category)
     {
@@ -134,21 +118,6 @@ public sealed class ImageLibraryManager : Component
         }
 
         return result;
-    }
-
-    // ImageLib.pas:8352
-    public void ReleaseImageLibrary(ImageLibraryManagerCategories category, string fileName)
-    {
-        bool released = false;
-        if (category.Contains(ImageLibraryManagerCategories.Disk))
-        {
-            released = DiskList.ReleaseImageLibrary(fileName);
-        }
-
-        if (category.Contains(ImageLibraryManagerCategories.Owned) && !released)
-        {
-            _ = OwnedList.ReleaseImageLibrary(fileName);
-        }
     }
 
     public ImageLibraryManagerList DiskList { get; }

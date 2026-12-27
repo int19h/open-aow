@@ -22,7 +22,6 @@ public class TacticalBattleMeleeMoveTokenEvent(CustomNode? owner) : CombatMoveTo
     {
         MoveStatus result = MoveStatus.Moving;
         bool reported = false;
-        bool roundDisposed = false;
         bool activationSpent = false;
         bool selectionCleared = false;
         try
@@ -275,7 +274,6 @@ public class TacticalBattleMeleeMoveTokenEvent(CustomNode? owner) : CombatMoveTo
 
         void FinishDone(bool failureEnd)
         {
-            RunStep(failureEnd, isDone: ref roundDisposed, body: () => _meleeRound?.Dispose());
             RunStep(failureEnd, isDone: ref selectionCleared, body: () =>
             {
                 if (TacticalArithmetic.ReadEnabled(Unit, failureEnd))

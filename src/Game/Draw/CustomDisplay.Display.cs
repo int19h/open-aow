@@ -241,11 +241,6 @@ public partial class CustomDisplay
         }
         finally
         {
-            foreach (DataSurface? surface in saved)
-            {
-                surface?.Dispose();
-            }
-
             ResumeFrameUpdateLoop();
         }
     }

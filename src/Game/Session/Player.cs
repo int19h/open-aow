@@ -1434,8 +1434,6 @@ public sealed class Player : EngineObject, IOwned<PlayerCollection>, IOwnedSink<
                     _ = log.Execute(false, trigger: ExecuteTrigger.Event, done: null);
                 }
             }
-
-            locations.Dispose();
         }
     }
 

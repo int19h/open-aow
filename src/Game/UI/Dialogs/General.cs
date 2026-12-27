@@ -360,8 +360,6 @@ public sealed partial class General(UIContext ui) : UIModule(ui)
             resetColumn.Selected = -1;
             resetColumn.Sized = false;
         }
-
-        lists.Dispose();
     }
 
     // AoWWinMan.pas:152
@@ -417,10 +415,6 @@ public sealed partial class General(UIContext ui) : UIModule(ui)
     public void BuildAbilities()
     {
         ActiveAbilityCount = 0;
-        for (int i = 0, last = Abilities.Count - 1; i <= last; i++)
-        {
-            (Abilities[i] as IDisposable)?.Dispose();
-        }
 
         Abilities.Clear();
         foreach (CatalogSlot<Ability?> abilityRow in CatalogSequence.Range(UI.Engine.GamePack.AbilityControl.Abilities, first: 0, last: 169))
@@ -520,15 +514,7 @@ public sealed partial class General(UIContext ui) : UIModule(ui)
     }
 
     // AoWWinMan.pas:223
-    public void GeneralDestroy()
-    {
-        for (int i = 0, last = Abilities.Count - 1; i <= last; i++)
-        {
-            (Abilities[i] as IDisposable)?.Dispose();
-        }
-
-        Abilities.Clear();
-    }
+    public void GeneralDestroy() => Abilities.Clear();
 
     // AoWWinMan.pas:231
     public void ResetLayout()

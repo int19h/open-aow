@@ -186,7 +186,7 @@ public sealed class OriginalBugs521Tests
         using GrassMap map = new(width: 3, height: 3, levels: 2);
         MapField field = map.Field(1, 1, level: level);
         Cave cave = PlaceCave(field, entrance);
-        using MoveControl control = new(map.Map);
+        MoveControl control = new(map.Map);
         MapCoordinate destination = new(2, 2, 1);
         control.Destination = destination;
 
@@ -336,7 +336,7 @@ public sealed class OriginalBugs521Tests
     public void AFireSpreadsIntoRowZero(bool emulatesOriginalBugs)
     {
         using EmulatedOriginalBugs emulation = new(emulatesOriginalBugs);
-        using ImageLibraryManager images = new(null);
+        ImageLibraryManager images = new(null);
         using IDisposable packScope = EngineFixture.UsePack(EngineFixture.CreateGamePack(images));
         using GrassMap map = new(width: 3, height: 3);
         for (int x = 0; x < 3; x++)
@@ -401,7 +401,7 @@ public sealed class OriginalBugs521Tests
     {
         using EmulatedOriginalBugs emulation = new(emulatesOriginalBugs);
         using GrassMap map = new(width: 3, height: 6);
-        using MoveControl control = new(map.Map);
+        MoveControl control = new(map.Map);
         MoveControlSettings settings = new(null) { Holder = EngineFixture.Engine, MovePointsMax = 10 };
         MapCoordinate start = new(1, 4, 0);
         settings.SetSourcePosition(start);

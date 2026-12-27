@@ -297,7 +297,6 @@ public sealed class MobileImportTests : IDisposable
         }
         finally
         {
-            library.Dispose();
             DrawFault.ShowMessage = null;
             DrawFault.Reporting = false;
             GameReadFailures.Clear();
@@ -410,8 +409,6 @@ public sealed class MobileImportTests : IDisposable
         }
         finally
         {
-            combat.Dispose();
-            general.Dispose();
             ImageLibraries.BaseImageLibraryPath = savedBase;
             DrawFault.ShowMessage = null;
             DrawFault.Reporting = false;
@@ -629,8 +626,6 @@ public sealed class MobileImportTests : IDisposable
         }
         finally
         {
-            noted.Dispose();
-            plain.Dispose();
             DrawFault.ShowMessage = null;
             DrawFault.Reporting = false;
         }

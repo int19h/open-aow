@@ -316,7 +316,7 @@ public sealed class DialogReviewFold3Tests
                 game.Progress.Window.Sized = true;
                 game.Progress.Window.Aligned = true;
                 game.Progress.Window.IsDrawn = true;
-                using DataSurface surface = new(width: 80, height: 40, pixelFormatId: PixelFormat.Rgb555, palette: null);
+                DataSurface surface = new(width: 80, height: 40, pixelFormatId: PixelFormat.Rgb555, palette: null);
                 game.General.Manager.DrawSurface(surface);
                 drew = true;
             }
@@ -403,7 +403,7 @@ public sealed class DialogReviewFold3Tests
     [Fact]
     public void GamePlaySettingsSaveWithoutASeat()
     {
-        using UIContext ui = new(EngineFixture.Engine);
+        UIContext ui = new(EngineFixture.Engine);
         using Component owner = new();
         SoundSystem? previousSound = AudioHost.SoundSystem;
         AudioHost.SoundSystem = null;
@@ -463,7 +463,7 @@ public sealed class DialogReviewFold3Tests
     [Fact]
     public void FinishDialogShowsTheHeldEvent()
     {
-        using UIContext ui = new(EngineFixture.Engine);
+        UIContext ui = new(EngineFixture.Engine);
         using Component owner = new();
         MessageDialog dialog = ui.Add(new MessageDialog(ui));
         FillControls(dialog, owner);

@@ -46,7 +46,7 @@ public static class AudioHost
         SampleList = null;
         teardown.Step("sound system", step: static () => SoundSystem?.Dispose());
         SoundSystem = null;
-        teardown.Step("sound systems", step: static () => SoundSystemsOrNull?.Dispose());
+        teardown.Step("sound systems", step: static () => SoundSystemsOrNull?.Clear());
         teardown.Finish();
     }
 }

@@ -172,7 +172,6 @@ public sealed class SmallImageDrawTests
             realm.DrawArmyUnit(0, drawRectangle: new Rect(4, 70, 56, 122), drawItem: row, ref lockedSurface);
             Assert.Equal(new Rect(0, 0, 64, 64), lockedSurface.ClipRectangle);
             _ = surface.Unlock();
-            surface.Dispose();
         },
         static (form, army, unitIds) =>
         {

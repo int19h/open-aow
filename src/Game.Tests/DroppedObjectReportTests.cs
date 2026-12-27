@@ -224,7 +224,7 @@ public sealed class DroppedObjectReportTests
         report.Dropped.Add(Dropped(index: 5));
         using CollectingLoggerFactory logs = new();
         using DialogHost host = new();
-        using UIContext bare = new(EngineFixture.Engine);
+        UIContext bare = new(EngineFixture.Engine);
         using (RtlHost.IsolateLoggerFactory(logs))
         {
             Assert.False(report.Report(bare));
@@ -318,7 +318,6 @@ public sealed class DroppedObjectReportTests
         {
             UI.Find<MessageDialog>()?.Dispose();
             UI.Find<General>()?.Dispose();
-            UI.Dispose();
         }
     }
 

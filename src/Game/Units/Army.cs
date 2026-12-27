@@ -2844,8 +2844,6 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
                                     }
                                 }
                             }
-
-                            locations.Dispose();
                         }
                         else
                         {

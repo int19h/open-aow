@@ -52,15 +52,7 @@ public sealed class CombatUnitSelectionControl : MoveSelector
     // AoWTC.pas:2733
     public override void Dispose()
     {
-        for (int i = 0, last = Obstacles.Count - 1; i <= last; i++)
-        {
-            (Obstacles[i] as IDisposable)?.Dispose();
-        }
-
-        Obstacles.Dispose();
-        RangedPath.Dispose();
         RangedPathHexSprite.Dispose();
-        Creator.GetEngine().GamePack.ImageLibraryManager.ReleaseImageLibrary(ImageLibraryManagerCategories.Disk, fileName: "TargHex.ILB");
         base.Dispose();
     }
 
@@ -755,13 +747,6 @@ public sealed class CombatUnitSelectionControl : MoveSelector
     public void CalculateRangedPath(int x, int y)
     {
         RangedPath.Clear();
-        int direction = 0;
-        int last = Obstacles.Count - 1;
-        for (; direction <= last; direction += 1)
-        {
-            (Obstacles[direction] as IDisposable)?.Dispose();
-        }
-
         Obstacles.Clear();
         TacticalBattleUnitHexSprite? unitHexSprite = TacticalBattleUnitHexSprite;
         if (unitHexSprite is null)
@@ -809,7 +794,7 @@ public sealed class CombatUnitSelectionControl : MoveSelector
                 _targetX = x;
                 _targetY = y;
                 int unitHexY = unitHexSprite.HexY;
-                direction = HexGeometry.DeltaHexToHexNumber(unitHexSprite.HexX, unitHexY, x, y);
+                int direction = HexGeometry.DeltaHexToHexNumber(unitHexSprite.HexX, unitHexY, x, y);
                 int hexX = x;
                 int hexY = y;
                 // The test at the start of the method found the current unit, and it stays the current one.
@@ -1423,8 +1408,6 @@ public sealed class CombatUnitSelectionControl : MoveSelector
             {
                 isStarted = false;
             }
-
-            movePath.Dispose();
             int clearedIndex = 0;
             CombatMap combatMap = moves.GetEngine().CombatMap;
             for (int lastClearedIndex = combatMap.UnitSelection.MoveSettingsList.Count - 1; clearedIndex <= lastClearedIndex; clearedIndex++)

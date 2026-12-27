@@ -85,7 +85,6 @@ public sealed class MapNetSoundDispatchTests
         Assert.Equal(0, EventHandlers.Count(mouse, eventName: nameof(HexSpriteMapMouse.CaptureChanged)));
         Assert.Equal(int.MinValue, mouse.X);
         Assert.Equal(int.MinValue, mouse.Y);
-        mouse.Dispose();
     }
 
     private sealed class SoundState : IDisposable

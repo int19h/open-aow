@@ -2433,52 +2433,45 @@ public sealed class FileDialogPreviewErrorTests
         const int height = 480;
         const int left = 165;
         Dib16Surface surface = new(width, height, pixelFormatId: PixelFormat.Rgb555);
+        _ = surface.Clear(Color.Black);
+        LockedSurface locked = surface.Lock().SurfaceOrDefault;
+        IFileSystem hostFiles = RtlHost.Files;
+        RtlHost.Files = new PhysicalFileSystem();
         try
         {
-            _ = surface.Clear(Color.Black);
-            LockedSurface locked = surface.Lock().SurfaceOrDefault;
-            IFileSystem hostFiles = RtlHost.Files;
-            RtlHost.Files = new PhysicalFileSystem();
-            try
+            font.Color = new(160, 169, 143);
+            int rowHeight = Math.Max(font.Height, 1);
+            for (int i = 0; i < rows.Length; i++)
             {
-                font.Color = new(160, 169, 143);
-                int rowHeight = Math.Max(font.Height, 1);
-                for (int i = 0; i < rows.Length; i++)
-                {
-                    font.ShowText(left, top + (i * rowHeight), text: rows[i], lockedSurface: locked);
-                }
+                font.ShowText(left, top + (i * rowHeight), text: rows[i], lockedSurface: locked);
+            }
 
-                byte[] rgb = new byte[width * height * 3];
-                int ink = 0;
-                for (int y = 0; y < height; y++)
+            byte[] rgb = new byte[width * height * 3];
+            int ink = 0;
+            for (int y = 0; y < height; y++)
+            {
+                int row = locked.DataIndex + (y * locked.Pitch);
+                for (int x = 0; x < width; x++)
                 {
-                    int row = locked.DataIndex + (y * locked.Pitch);
-                    for (int x = 0; x < width; x++)
+                    int pixel = locked.Data![row + (x * 2)] | (locked.Data[row + (x * 2) + 1] << 8);
+                    int index = ((y * width) + x) * 3;
+                    rgb[index] = (byte)(((pixel >> 10) & 31) * 255 / 31);
+                    rgb[index + 1] = (byte)(((pixel >> 5) & 31) * 255 / 31);
+                    rgb[index + 2] = (byte)((pixel & 31) * 255 / 31);
+                    if (pixel != 0)
                     {
-                        int pixel = locked.Data![row + (x * 2)] | (locked.Data[row + (x * 2) + 1] << 8);
-                        int index = ((y * width) + x) * 3;
-                        rgb[index] = (byte)(((pixel >> 10) & 31) * 255 / 31);
-                        rgb[index + 1] = (byte)(((pixel >> 5) & 31) * 255 / 31);
-                        rgb[index + 2] = (byte)((pixel & 31) * 255 / 31);
-                        if (pixel != 0)
-                        {
-                            ink++;
-                        }
+                        ink++;
                     }
                 }
+            }
 
-                Assert.True(ink > 8, userMessage: "The inline rows drew no glyphs.");
-                File.WriteAllBytes(path, bytes: Png(width, height, rgb: rgb));
-            }
-            finally
-            {
-                RtlHost.Files = hostFiles;
-                _ = surface.Unlock();
-            }
+            Assert.True(ink > 8, userMessage: "The inline rows drew no glyphs.");
+            File.WriteAllBytes(path, bytes: Png(width, height, rgb: rgb));
         }
         finally
         {
-            surface.Dispose();
+            RtlHost.Files = hostFiles;
+            _ = surface.Unlock();
         }
     }
 

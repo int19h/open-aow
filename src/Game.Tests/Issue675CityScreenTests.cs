@@ -220,7 +220,6 @@ public sealed class Issue675CityScreenTests
             }
 
             _disposed = true;
-            Ui.Dispose();
             Owner.Dispose();
             Scope.Dispose();
             Map.Dispose();
