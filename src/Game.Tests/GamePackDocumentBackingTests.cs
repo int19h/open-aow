@@ -194,7 +194,7 @@ public sealed class GamePackDocumentBackingTests
             ObjectNode read = DocumentBackend.Read(document, classValue: FormatSchema.Current.Get("GamePack"), schema: FormatSchema.Current, engine: "game");
 
             loaded = GamePack.Create(null, holder: EngineFixture.Engine);
-            TreeReader.Read(read, objectValue: loaded, factory, onError: static (_, out continueLoad) => continueLoad = false);
+            TreeReader.Read(read, objectValue: loaded, factory, onError: static _ => false);
             _ = Assert.IsType<CombatImageLibraryTerrainResource>(loaded.CombatResources.GetChild(0));
         }
         finally

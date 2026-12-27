@@ -46,8 +46,6 @@ public sealed class RangedPathHexSprite(CustomNode? owner) : FixedVisibleHexSpri
 
             int pixelX;
             int pixelY;
-            int hexX = default;
-            int hexY = default;
             if (Range < 100)
             {
                 int ringHexCount = 6;
@@ -64,8 +62,8 @@ public sealed class RangedPathHexSprite(CustomNode? owner) : FixedVisibleHexSpri
                 for (int hexNumber = firstHexNumber; hexNumber <= lastHexNumber; hexNumber++)
                 {
                     int unitHexY = Selection.TacticalBattleUnitHexSprite.HexY;
-                    HexGeometry.CenterHexNumberToHex(Selection.TacticalBattleUnitHexSprite.HexX, unitHexY, hexNumber: hexNumber, ref hexX, ref hexY);
-                    HexGeometry.HexToPixel(hexX, hexY, out pixelX, out pixelY);
+                    (int hexX, int hexY) = HexGeometry.CenterHexNumberToHex(Selection.TacticalBattleUnitHexSprite.HexX, unitHexY, hexNumber: hexNumber);
+                    (pixelX, pixelY) = HexGeometry.HexToPixel(hexX, hexY);
                     int surfaceY = TacticalArithmetic.Subtract(pixelY, right: pixelYSurface, procedure: "TRangedPathHS.Show");
                     int imageY = TacticalArithmetic.Add(surfaceY, right: 2, procedure: "TRangedPathHS.Show");
                     int surfaceX = TacticalArithmetic.Subtract(pixelX, right: pixelXSurface, procedure: "TRangedPathHS.Show");
@@ -110,7 +108,7 @@ public sealed class RangedPathHexSprite(CustomNode? owner) : FixedVisibleHexSpri
                         Point3D? breathPointForY = Selection.RangedPath[breathPointIndexForY];
                         int breathPointCountForX = Selection.RangedPath.Count;
                         int breathPointIndexForX = TacticalArithmetic.Subtract(breathPointCountForX, right: 1, procedure: "TRangedPathHS.Show");
-                        HexGeometry.PixelToHex(Selection.RangedPath[breathPointIndexForX].X, vertical: breathPointForY.Y, out targetHexX, out targetHexY);
+                        (targetHexX, targetHexY) = HexGeometry.PixelToHex(Selection.RangedPath[breathPointIndexForX].X, vertical: breathPointForY.Y);
                         int markerHex = HexGeometry.DeltaHexToHexNumber(Selection.TacticalBattleUnitHexSprite.HexX, Selection.TacticalBattleUnitHexSprite.HexY, targetHexX, targetHexY);
                         if (TacticalTables.TryBreathMarker(markerHex))
                         {
@@ -120,8 +118,8 @@ public sealed class RangedPathHexSprite(CustomNode? owner) : FixedVisibleHexSpri
                                 int rowEnd = TacticalArithmetic.Multiply(markerHex, right: 12, procedure: "TRangedPathHS.Show");
                                 int shiftedIndex = TacticalArithmetic.Add(rowEnd, right: column, procedure: "TRangedPathHS.Show");
                                 int breathIndex = TacticalArithmetic.Subtract(shiftedIndex, right: 12, procedure: "TRangedPathHS.Show");
-                                HexGeometry.CenterHexNumberToHex(Selection.TacticalBattleUnitHexSprite.HexX, unitHexY, hexNumber: TacticalTables.BreathHexNumber[breathIndex], ref hexX, ref hexY);
-                                HexGeometry.HexToPixel(hexX, hexY, out pixelX, out pixelY);
+                                (int hexX, int hexY) = HexGeometry.CenterHexNumberToHex(Selection.TacticalBattleUnitHexSprite.HexX, unitHexY, hexNumber: TacticalTables.BreathHexNumber[breathIndex]);
+                                (pixelX, pixelY) = HexGeometry.HexToPixel(hexX, hexY);
                                 int loweredY = TacticalArithmetic.Add(pixelY, right: 2, procedure: "TRangedPathHS.Show");
                                 int imageY = TacticalArithmetic.Subtract(loweredY, right: pixelYSurface, procedure: "TRangedPathHS.Show");
                                 int shiftedX = TacticalArithmetic.Subtract(pixelX, right: 8, procedure: "TRangedPathHS.Show");
@@ -198,9 +196,9 @@ public sealed class RangedPathHexSprite(CustomNode? owner) : FixedVisibleHexSpri
                                                 Point3D? pointForY = Selection.RangedPath[lastIndexForY];
                                                 int pointCountForX = Selection.RangedPath.Count;
                                                 int lastIndexForX = TacticalArithmetic.Subtract(pointCountForX, right: 1, procedure: "TRangedPathHS.Show");
-                                                HexGeometry.PixelToHex(Selection.RangedPath[lastIndexForX].X, vertical: pointForY.Y, out targetHexX, out targetHexY);
-                                                HexGeometry.CenterHexNumberToHex(targetHexX, targetHexY, hexNumber: hexNumber, ref hexX, ref hexY);
-                                                HexGeometry.HexToPixel(hexX, hexY, out pixelX, out pixelY);
+                                                (targetHexX, targetHexY) = HexGeometry.PixelToHex(Selection.RangedPath[lastIndexForX].X, vertical: pointForY.Y);
+                                                (int hexX, int hexY) = HexGeometry.CenterHexNumberToHex(targetHexX, targetHexY, hexNumber: hexNumber);
+                                                (pixelX, pixelY) = HexGeometry.HexToPixel(hexX, hexY);
                                                 int loweredY = TacticalArithmetic.Add(pixelY, right: 2, procedure: "TRangedPathHS.Show");
                                                 int imageY = TacticalArithmetic.Subtract(loweredY, right: pixelYSurface, procedure: "TRangedPathHS.Show");
                                                 int shiftedX = TacticalArithmetic.Subtract(pixelX, right: 8, procedure: "TRangedPathHS.Show");
@@ -225,9 +223,9 @@ public sealed class RangedPathHexSprite(CustomNode? owner) : FixedVisibleHexSpri
                                                 Point3D? pointForY = Selection.RangedPath[lastIndexForY];
                                                 int pointCountForX = Selection.RangedPath.Count;
                                                 int lastIndexForX = TacticalArithmetic.Subtract(pointCountForX, right: 1, procedure: "TRangedPathHS.Show");
-                                                HexGeometry.PixelToHex(Selection.RangedPath[lastIndexForX].X, vertical: pointForY.Y, out targetHexX, out targetHexY);
-                                                HexGeometry.CenterHexNumberToHex(targetHexX, targetHexY, hexNumber: hexNumber, ref hexX, ref hexY);
-                                                HexGeometry.HexToPixel(hexX, hexY, out pixelX, out pixelY);
+                                                (targetHexX, targetHexY) = HexGeometry.PixelToHex(Selection.RangedPath[lastIndexForX].X, vertical: pointForY.Y);
+                                                (int hexX, int hexY) = HexGeometry.CenterHexNumberToHex(targetHexX, targetHexY, hexNumber: hexNumber);
+                                                (pixelX, pixelY) = HexGeometry.HexToPixel(hexX, hexY);
                                                 int loweredY = TacticalArithmetic.Add(pixelY, right: 2, procedure: "TRangedPathHS.Show");
                                                 int imageY = TacticalArithmetic.Subtract(loweredY, right: pixelYSurface, procedure: "TRangedPathHS.Show");
                                                 int shiftedX = TacticalArithmetic.Subtract(pixelX, right: 8, procedure: "TRangedPathHS.Show");
@@ -303,8 +301,8 @@ public sealed class RangedPathHexSprite(CustomNode? owner) : FixedVisibleHexSpri
                     RangedObstacle obstacleForY = Selection.Obstacles[i]!;
                     Point3D? pointForY = Selection.RangedPath[obstacleForY.PathIndex];
                     RangedObstacle obstacleForX = Selection.Obstacles[i]!;
-                    HexGeometry.PixelToHex(Selection.RangedPath[obstacleForX.PathIndex].X, vertical: pointForY.Y, out hexX, out hexY);
-                    HexGeometry.HexToPixel(hexX, hexY, out pixelX, out pixelY);
+                    (int hexX, int hexY) = HexGeometry.PixelToHex(Selection.RangedPath[obstacleForX.PathIndex].X, vertical: pointForY.Y);
+                    (pixelX, pixelY) = HexGeometry.HexToPixel(hexX, hexY);
                     int loweredY = TacticalArithmetic.Add(pixelY, right: 5, procedure: "TRangedPathHS.Show");
                     int imageY = TacticalArithmetic.Subtract(loweredY, right: pixelYSurface, procedure: "TRangedPathHS.Show");
                     int shiftedX = TacticalArithmetic.Add(pixelX, right: 5, procedure: "TRangedPathHS.Show");

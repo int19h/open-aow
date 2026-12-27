@@ -18,7 +18,7 @@ public class CombatHex(CustomNode? owner) : AbstractHexagon(owner)
     // CombatHex.pas:174. The test at CombatHex.pas:176 is `in [0, 6, 14]`, and an empty notice (-1) falls outside it.
     public override void TerrainChanged(in HexSpriteTerrainInfo message)
     {
-        if (message.TryGetTerrain(out TerrainType terrain) && (terrain is TerrainType.Water or TerrainType.Ice or TerrainType.Coast))
+        if (message.TryGetTerrain() is TerrainType terrain && terrain is TerrainType.Water or TerrainType.Ice or TerrainType.Coast)
         {
             if (terrain != TerrainType.Coast)
             {
@@ -64,7 +64,7 @@ public class CombatHex(CustomNode? owner) : AbstractHexagon(owner)
     {
         if (Owner.OverlayType != OverlayType.Road)
         {
-            HexGeometry.HexToPixel(Owner.HexX, Owner.HexY, out int pixelX, out int pixelY);
+            (int pixelX, int pixelY) = HexGeometry.HexToPixel(Owner.HexX, Owner.HexY);
             int difference = TacticalArithmetic.Subtract(pixelX, right: pixelXSurface, procedure: "TCombatHexagon.Show");
             int difference2 = TacticalArithmetic.Subtract(difference, right: 8, procedure: "TCombatHexagon.Show");
             pixelX = difference2;
@@ -107,10 +107,8 @@ public class CombatHex(CustomNode? owner) : AbstractHexagon(owner)
     // CombatHex.pas:76
     public void UpdateTransition(int side)
     {
-        int x = default;
-        int y = default;
         MapLevel mapLevel = Owner.Owner;
-        HexGeometry.CenterHexNumberToHex(Owner.HexX, Owner.HexY, hexNumber: TransitionNeighbours[side - 1], ref x, ref y);
+        (int x, int y) = HexGeometry.CenterHexNumberToHex(Owner.HexX, Owner.HexY, hexNumber: TransitionNeighbours[side - 1]);
         if (x >= 0 && y >= 0 && x < mapLevel.Width && y < mapLevel.Height)
         {
             int neighbourTerrain = mapLevel.GetField(x, y).TerrainNumber;

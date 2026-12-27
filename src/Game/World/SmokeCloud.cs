@@ -177,7 +177,7 @@ public class SmokeCloud : MultiHexMapObject, IFieldViewer, ITurnCycle, ISeatedPl
         // A sprite is picked on the map that the engine runs.
         if (base.Resource.Engine.HexSpriteMap!.Status.Contains(HexSpriteMapStatuses.Editting))
         {
-            HexGeometry.PixelToHex(pixelX, vertical: pixelY, out int hexX, out int hexY);
+            (int hexX, int hexY) = HexGeometry.PixelToHex(pixelX, vertical: pixelY);
             int hexNumber = HexGeometry.DeltaHexToHexNumber(Owner.HexX, Owner.HexY, hexX, hexY);
             return hexNumber < base.Resource.TerrainList.Count && base.Resource.TerrainList.Terrain[hexNumber].IsCovered;
         }
@@ -191,7 +191,7 @@ public class SmokeCloud : MultiHexMapObject, IFieldViewer, ITurnCycle, ISeatedPl
     public void UpdateConcealment(int hexX, int hexY, int hexLevel)
     {
         MapLevel level = GetEngine().StrategicMap.MapContainer.MapLevels[hexLevel];
-        HexNumberWalkData.InitializeHexNumberWalk(out HexNumberWalkData walk, hexX, hexY, radius: 0);
+        HexNumberWalkData walk = new(hexX, hexY, radius: 0);
         while (base.Resource.TerrainList.Count > walk.HexNumber)
         {
             if (base.Resource.TerrainList.Terrain[walk.HexNumber].IsCovered && walk.X >= 0 && walk.Y >= 0 && walk.X < level.Width && level.Height > walk.Y)
@@ -201,7 +201,7 @@ public class SmokeCloud : MultiHexMapObject, IFieldViewer, ITurnCycle, ISeatedPl
                 armyHexSprite?.Army.Update();
             }
 
-            HexNumberWalkData.WalkToNextHexNumber(ref walk);
+            walk.Advance();
         }
     }
 
@@ -223,12 +223,10 @@ public class SmokeCloud : MultiHexMapObject, IFieldViewer, ITurnCycle, ISeatedPl
     // SmokeCloud.pas:306
     public bool ValidMoveDirection(int direction)
     {
-        int hexX = default;
-        int hexY = default;
         MapLevel level = Owner.Owner;
         int cloudHexY = HexY;
-        HexGeometry.CenterHexNumberToHex(HexX, cloudHexY, hexNumber: direction, ref hexX, ref hexY);
-        HexGeometry.CenterHexNumberToHex(hexX, hexY, hexNumber: direction, ref hexX, ref hexY);
+        (int hexX, int hexY) = HexGeometry.CenterHexNumberToHex(HexX, cloudHexY, hexNumber: direction);
+        (hexX, hexY) = HexGeometry.CenterHexNumberToHex(hexX, hexY, hexNumber: direction);
         return hexX >= 10 && hexY >= 10 && level.Width >= hexX + 10 && level.Height >= hexY + 10;
     }
 
@@ -278,10 +276,8 @@ public class SmokeCloud : MultiHexMapObject, IFieldViewer, ITurnCycle, ISeatedPl
                     _direction = direction.TruncateToByte();
                     int hexLevel = HexLevel;
                     int cloudHexY = HexY;
-                    int hexX = default;
-                    int hexY = default;
-                    HexGeometry.CenterHexNumberToHex(HexX, cloudHexY, hexNumber: direction, ref hexX, ref hexY);
-                    HexGeometry.CenterHexNumberToHex(hexX, hexY, hexNumber: direction, ref hexX, ref hexY);
+                    (int hexX, int hexY) = HexGeometry.CenterHexNumberToHex(HexX, cloudHexY, hexNumber: direction);
+                    (hexX, hexY) = HexGeometry.CenterHexNumberToHex(hexX, hexY, hexNumber: direction);
                     Disconnect();
                     UpdateConcealment(StoredHexX, StoredHexY, hexLevel.TruncateToSByte());
                     StoredHexX = hexX.TruncateToSByte();

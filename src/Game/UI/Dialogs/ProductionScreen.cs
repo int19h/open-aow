@@ -605,7 +605,7 @@ public sealed partial class ProductionScreen(UIContext ui) : UIModule(ui)
         if (center is not null)
         {
             int fCenterViewLocationHexY = center.HexY;
-            HexGeometry.HexToPixel(center.HexX, fCenterViewLocationHexY, out _viewX, out _viewY);
+            (_viewX, _viewY) = HexGeometry.HexToPixel(center.HexX, fCenterViewLocationHexY);
             _viewX = _viewX + 16 - (MapView.WinWidth / 2);
             _viewY = _viewY + 16 - (MapView.WinHeight / 2);
         }
@@ -975,7 +975,7 @@ public sealed partial class ProductionScreen(UIContext ui) : UIModule(ui)
             _preview.UpdateStaticScene();
             _preview.UpdateDynamicScene();
             _preview.DrawStaticScene(in viewSurfaceDescription);
-            _preview.DrawDynamicScene(ref viewSurfaceDescription);
+            _preview.DrawDynamicScene(viewSurfaceDescription);
         }
     }
 

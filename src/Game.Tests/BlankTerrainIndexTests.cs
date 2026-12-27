@@ -174,10 +174,8 @@ public sealed class BlankTerrainIndexTests
         MapLevel level = battle.Map.MapContainer!.MapLevels[0];
         for (int neighbour = 1; neighbour <= 6; neighbour++)
         {
-            int x = 0;
-            int y = 0;
-            HexGeometry.CenterHexNumberToHex(32, 32, hexNumber: neighbour, ref x, ref y);
-            Assert.False(level.Field[x, y].TryGetTerrain(out _));
+            (int x, int y) = HexGeometry.CenterHexNumberToHex(32, 32, hexNumber: neighbour);
+            Assert.Null(level.Field[x, y].TryGetTerrain());
         }
 
         using RandomBattleMapGenerator generator = new(battle.Engine);
@@ -543,7 +541,7 @@ public sealed class BlankTerrainIndexTests
     // The radius 10 ring Tornado and Warp Party walk, counted only where the hex is on the map.
     private static MapField RingField(LevelMap map, ArmyHexSprite army, int skip)
     {
-        HexNumberWalkData.InitializeHexNumberWalk(out HexNumberWalkData walk, army.HexX, army.HexY, radius: 10);
+        HexNumberWalkData walk = new(army.HexX, army.HexY, radius: 10);
         MapLevel level = map.Container.GetMapLevel(army.HexLevel);
         int seen = 0;
         while (walk.Radius < 15)
@@ -558,7 +556,7 @@ public sealed class BlankTerrainIndexTests
                 seen++;
             }
 
-            HexNumberWalkData.WalkToNextHexNumber(ref walk);
+            walk.Advance();
         }
 
         throw new InvalidOperationException("The radius 10 ring does not have that hex.");

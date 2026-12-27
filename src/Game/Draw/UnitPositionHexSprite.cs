@@ -39,7 +39,7 @@ public sealed class UnitPositionHexSprite(CustomNode? owner) : SingleHexSprite(o
     // AoWTC.pas:5074
     public override void Show(int pixelXSurface, int pixelYSurface, in LockedSurface lockedSurface)
     {
-        HexGeometry.HexToPixel(Owner.HexX, Owner.HexY, out int x, out int y);
+        (int x, int y) = HexGeometry.HexToPixel(Owner.HexX, Owner.HexY);
         int surfaceY = TacticalArithmetic.Subtract(y, right: pixelYSurface, procedure: "TUnitPositionHS.Show");
         int imageY = TacticalArithmetic.Subtract(surfaceY, right: 8, procedure: "TUnitPositionHS.Show");
         int surfaceX = TacticalArithmetic.Subtract(x, right: pixelXSurface, procedure: "TUnitPositionHS.Show");
@@ -53,7 +53,7 @@ public sealed class UnitPositionHexSprite(CustomNode? owner) : SingleHexSprite(o
         base.Activate();
         GameEngine engine = GetEngine();
         CombatMap combatMap = engine.CombatMap;
-        if (combatMap.Status.Contains(HexSpriteMapStatuses.Editting) && combatMap.UnitPositions.ValidatePosition(ref _position, ref _index))
+        if (combatMap.Status.Contains(HexSpriteMapStatuses.Editting) && TakeFreePosition(combatMap))
         {
             MapCoordinate packMapCoordinate = HexGeometry.PackMapCoordinate(y: HexY, x: HexX, mapLevel: 0);
             combatMap.UnitPositions.SetUnitPosition(_position, _index, unitPosition: new UnitPosition(Location: packMapCoordinate, Facing: 0));
@@ -102,7 +102,14 @@ public sealed class UnitPositionHexSprite(CustomNode? owner) : SingleHexSprite(o
     }
 
     // AoWTC.pas:5068
-    public override bool CanPlace(MapContainer map, int hexX, int hexY, int hexLevel) => map.GetField(hexX, hexY, hexLevel).FindOwnedChild(ClassId) is null && GetEngine().CombatMap.UnitPositions.ValidatePosition(ref _position, ref _index);
+    public override bool CanPlace(MapContainer map, int hexX, int hexY, int hexLevel) => map.GetField(hexX, hexY, hexLevel).FindOwnedChild(ClassId) is null && TakeFreePosition(GetEngine().CombatMap);
+
+    // The search moves the marker to the place where it ended, also when no place is free.
+    private bool TakeFreePosition(CombatMap combatMap)
+    {
+        (_position, _index, bool isFree) = combatMap.UnitPositions.ValidatePosition(_position, _index);
+        return isFree;
+    }
 
     // AoWTC.pas:5026
     public void UpdateImageIndex() => _imageIndex = (_position * 8) + _index;

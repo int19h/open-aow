@@ -699,7 +699,7 @@ public sealed class MapFieldNotificationTests
         _ = centerField.AddHexSprite(nonZeroHexArmy, hexNumber: 1);
 
         // Measure the single real unshielded army alone first.
-        AbilityRules.RetrieveStormDamageInfo(
+        StormDamageInfo singleInfo = AbilityRules.RetrieveStormDamageInfo(
             PlayerId.Player1,
             storm: StormType.Fire,
             x: 2,
@@ -707,13 +707,12 @@ public sealed class MapFieldNotificationTests
             level: 0,
             innerRadius: 0,
             outerRadius: 0,
-            info: out StormDamageInfo singleInfo,
             engine: EngineFixture.Engine);
         Assert.True(singleInfo.EnemyDamage > 0, userMessage: "Real ArmyHexSprite.GetStormDamage must produce non-zero enemy damage.");
         Assert.True(singleInfo.EnemyValue > 0, userMessage: "Real ArmyHexSprite.GetStormDamage must produce non-zero enemy value.");
 
         // Fold across center (2, 2) with outerRadius 1 covering unshielded (2, 1), shielded (2, 3), and non-zero hex on (2, 2).
-        AbilityRules.RetrieveStormDamageInfo(
+        StormDamageInfo shieldedFoldInfo = AbilityRules.RetrieveStormDamageInfo(
             PlayerId.Player1,
             storm: StormType.Fire,
             x: 2,
@@ -721,7 +720,6 @@ public sealed class MapFieldNotificationTests
             level: 0,
             innerRadius: 0,
             outerRadius: 1,
-            info: out StormDamageInfo shieldedFoldInfo,
             engine: EngineFixture.Engine);
 
         Assert.Equal(PlayerId.Player1, shieldedFoldInfo.Player);
@@ -732,7 +730,7 @@ public sealed class MapFieldNotificationTests
 
         // Removing the magic shield causes the second real army to enter the fold and double the totals.
         _ = shieldedField.RemoveHexSprite(shield);
-        AbilityRules.RetrieveStormDamageInfo(
+        StormDamageInfo unshieldedFoldInfo = AbilityRules.RetrieveStormDamageInfo(
             PlayerId.Player1,
             storm: StormType.Fire,
             x: 2,
@@ -740,7 +738,6 @@ public sealed class MapFieldNotificationTests
             level: 0,
             innerRadius: 0,
             outerRadius: 1,
-            info: out StormDamageInfo unshieldedFoldInfo,
             engine: EngineFixture.Engine);
 
         Assert.Equal(singleInfo.EnemyValue * 2, unshieldedFoldInfo.EnemyValue);

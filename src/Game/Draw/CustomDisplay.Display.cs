@@ -150,8 +150,7 @@ public partial class CustomDisplay
             SurfaceIndex = SurfaceIndex == 1 ? 2 : 1;
         }
 
-        int x = -1, y = -1;
-        GetMousePosition(ref x, ref y);
+        int x = GetMousePosition().X;
         bool leaving = _mouseAboveSurface && x == -1 && MouseButton == 0;
         _mouseAboveSurface = x != -1;
         if (leaving)

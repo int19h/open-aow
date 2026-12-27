@@ -21,7 +21,8 @@ public sealed class ErrorMessageTests
 
         using (RtlHost.IsolatePlayerSeesFiles(sees: true))
         {
-            Assert.Equal(desktopInput, ShowInput(saved, out string logged));
+            (string shown, string logged) = ShowInput(saved);
+            Assert.Equal(desktopInput, shown);
             Assert.Contains(saved, logged, comparisonType: StringComparison.Ordinal);
             Assert.Equal(desktopDraw, ShowDraw(logPath));
             Assert.Equal("The game hit an error and continued. The postmortem save failed.", ShowFailedSave());
@@ -29,7 +30,8 @@ public sealed class ErrorMessageTests
 
         using (RtlHost.IsolatePlayerSeesFiles(sees: false))
         {
-            Assert.Equal(phoneInput, ShowInput(saved, out string logged));
+            (string shown, string logged) = ShowInput(saved);
+            Assert.Equal(phoneInput, shown);
             Assert.Contains(saved, logged, comparisonType: StringComparison.Ordinal);
             Assert.Equal(phoneDraw, ShowDraw(logPath));
             Assert.Equal("The game hit an error and continued. The postmortem save failed.", ShowFailedSave());
@@ -49,7 +51,7 @@ public sealed class ErrorMessageTests
         Assert.DoesNotContain("OperatingSystem.IsAndroid", android, comparisonType: StringComparison.Ordinal);
     }
 
-    private static string ShowInput(string saved, out string logged)
+    private static (string Shown, string Logged) ShowInput(string saved)
     {
         using IDisposable scope = InputFault.IsolateForTests();
         using CollectingLoggerFactory factory = new();
@@ -58,8 +60,7 @@ public sealed class ErrorMessageTests
         InputFault.WritePostmortem = () => saved;
         InputFault.ShowMessage = text => shown = text;
         InputFault.NoteIgnored(new InvalidOperationException("probe"));
-        logged = string.Join('\n', values: factory.Messages);
-        return shown ?? "";
+        return (shown ?? "", string.Join('\n', values: factory.Messages));
     }
 
     private static string ShowFailedSave()

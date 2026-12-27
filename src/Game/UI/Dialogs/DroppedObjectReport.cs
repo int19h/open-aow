@@ -1,4 +1,5 @@
 using System.Collections.Immutable;
+using Aow.Formats;
 using Aow.Formats.Tree;
 using Aow.Rtl;
 using Microsoft.Extensions.Logging;
@@ -102,7 +103,12 @@ public sealed class DroppedObjectReport(string fileName)
         string objectFormat = engine.TranslateResourceString(DroppedObjectFormat);
         foreach (DroppedObject dropped in Dropped.Take(ListedCount))
         {
-            lines.Add(Cp1252.Normalize(Short(DelphiFormat.Format(objectFormat, args: [dropped.ClassName, dropped.Path, FirstLine(dropped.Message)]))));
+            // A conversion already logged its path and its code. The line names the object path, so the
+            // sentence leaves that path out and keeps the refused value.
+            string detail = dropped.Error is ConversionException conversion
+                ? (conversion.Diagnostic with { Path = null }).PlayerSentence()
+                : dropped.Message;
+            lines.Add(Cp1252.Normalize(Short(DelphiFormat.Format(objectFormat, args: [dropped.ClassName, dropped.Path, FirstLine(detail)]))));
         }
 
         if (Dropped.Count > ListedCount)

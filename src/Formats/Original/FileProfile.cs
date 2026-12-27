@@ -206,9 +206,9 @@ public abstract class FileProfile
         }
     }
 
-    internal static string CompressionOf(EncodeContext context, JsonObject container, out int level)
+    internal static (string, int Level) CompressionOf(EncodeContext context, JsonObject container)
     {
-        level = 0;
+        int level = 0;
         string compression = container["compression"] is JsonString compressionText ? compressionText.Value
             : throw context.Fail(Codes.MissingMember, message: "$container needs compression.", at: container, path: DocumentNodePath.Named("$container"));
         JsonValue? levelValue = container["level"];
@@ -233,7 +233,7 @@ public abstract class FileProfile
             throw context.Fail(Codes.Range, message: "compression is cfs or none.", at: compressionText, path: DocumentNodePath.Named("$container.compression"), value: compression);
         }
 
-        return compression;
+        return (compression, level);
     }
 
     public override string ToString() => Name;
@@ -372,7 +372,10 @@ public sealed class HsmProfile(string name, string engine, string[] kinds, strin
     }
 
     internal override byte[] ExportImage(JsonObject container, JsonValue root, EncodeContext context, ObjectNode? tree = null)
-        => ExportPayload(container, root, context, path: DocumentNodePath.Root, tree, compression: out _, level: out _);
+    {
+        (byte[] payload, _, _) = ExportPayload(container, root, context, path: DocumentNodePath.Root, tree);
+        return payload;
+    }
 
     internal override (SchemaClass Class, int Start, int End) RootImage(DecodeContext context)
     {
@@ -450,10 +453,10 @@ public sealed class HsmProfile(string name, string engine, string[] kinds, strin
             : throw context.Fail(Codes.ClassFamily, message: $"Root class {classValue.Name} is not a {RootFamily}.", offset: 12, path: DocumentNodePath.Root, value: classValue.Name, constraint: RootFamily);
     }
 
-    internal byte[] ExportPayload(JsonObject container, JsonValue root, EncodeContext context, DocumentNodePath path, ObjectNode? tree, out string compression, out int level)
+    internal (byte[], string Compression, int Level) ExportPayload(JsonObject container, JsonValue root, EncodeContext context, DocumentNodePath path, ObjectNode? tree)
     {
         CheckContainer(context, container, "profile", "compression", "level");
-        compression = CompressionOf(context, container, out level);
+        (string compression, int level) = CompressionOf(context, container);
         if (root is not JsonObject rootObject)
         {
             throw context.Fail(Codes.Type, message: "root is an object.", at: root, path);
@@ -467,12 +470,12 @@ public sealed class HsmProfile(string name, string engine, string[] kinds, strin
         output.Int32(0);
         output.Int32(classValue.Id!.Value);
         WriteTop(context, root: body, output: output);
-        return output.ToArray();
+        return (output.ToArray(), compression, level);
     }
 
     internal override byte[] Export(JsonObject container, JsonValue root, EncodeContext context, ObjectNode? tree = null)
     {
-        byte[] payload = ExportPayload(container, root, context, path: DocumentNodePath.Root, tree, out string compression, out int level);
+        (byte[] payload, string compression, int level) = ExportPayload(container, root, context, path: DocumentNodePath.Root, tree);
         return compression == "cfs" ? Cfs.Wrap(payload, level) : payload;
     }
 }
@@ -549,7 +552,8 @@ public sealed class ScenarioSetProfile : FileProfile
     internal override byte[] Export(JsonObject container, JsonValue root, EncodeContext context, ObjectNode? tree = null)
     {
         CheckContainer(context, container, "profile", "compression", "header");
-        if (CompressionOf(context, container, level: out _) != "none")
+        (string compression, _) = CompressionOf(context, container);
+        if (compression != "none")
         {
             throw context.Fail(Codes.Range, message: "A scenario set is not compressed.", at: container["compression"], path: DocumentNodePath.Named("$container.compression"));
         }
@@ -634,7 +638,8 @@ public sealed class StoredObjectProfile : FileProfile
     internal override byte[] Export(JsonObject container, JsonValue root, EncodeContext context, ObjectNode? tree = null)
     {
         CheckContainer(context, container, "profile", "compression");
-        if (CompressionOf(context, container, level: out _) != "none")
+        (string compression, _) = CompressionOf(context, container);
+        if (compression != "none")
         {
             throw context.Fail(Codes.Range, message: "A campaign is not compressed.", at: container["compression"], path: DocumentNodePath.Named("$container.compression"));
         }
@@ -688,7 +693,8 @@ public sealed class WrittenObjectProfile(string name, string[] kinds, string roo
     internal override byte[] Export(JsonObject container, JsonValue root, EncodeContext context, ObjectNode? tree = null)
     {
         CheckContainer(context, container, "profile", "compression");
-        if (CompressionOf(context, container, level: out _) != "none")
+        (string compression, _) = CompressionOf(context, container);
+        if (compression != "none")
         {
             throw context.Fail(Codes.Range, message: $"A {Name} is not compressed.", at: container["compression"], path: DocumentNodePath.Named("$container.compression"));
         }

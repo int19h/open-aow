@@ -1,6 +1,7 @@
 using System.Buffers.Binary;
 using System.Collections.ObjectModel;
 using System.Text;
+using Aow.Rtl.Host;
 
 namespace Aow.Rtl.Localize;
 
@@ -48,17 +49,32 @@ public sealed class MldDictionary
     public bool IsOpen { get; private set; }
     public int Language { get; private set; } = 1;
 
+    private static bool IsResStr(string path) => path.EndsWith("ResStr.mld", comparisonType: StringComparison.OrdinalIgnoreCase);
+
     public void Open(string path)
     {
         Close();
         if (!RtlHost.Files.FileExists(path))
         {
+            if (IsResStr(path))
+            {
+                GameReadFailures.NoteGameFile(path, reason: "The file is missing.");
+            }
+
             return;
         }
 
-        using Stream stream = RtlHost.Files.Open(path, mode: FileOpenMode.Read);
-        Read(stream);
-        _fileName = path;
+        try
+        {
+            using Stream stream = RtlHost.Files.Open(path, mode: FileOpenMode.Read);
+            Read(stream);
+            _fileName = path;
+        }
+        catch (Exception error) when (error is not OutOfMemoryException)
+        {
+            GameReadFailures.NoteGameFile(path, reason: error.Message);
+            throw;
+        }
     }
 
     public void Read(Stream stream)

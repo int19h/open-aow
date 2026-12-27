@@ -59,7 +59,7 @@ public sealed class HeldFlag623Tests
         Assert.Equal(TerrainType.Grass.ToOriginal(), field.TerrainNumber);
         Assert.Equal(TerrainType.Grass.ToOriginal(), world.Field(2, 1).TerrainNumber);
 
-        static void ToDesert(MapField mapField, ref sbyte terrainType, in sbyte overlayType) => terrainType = TerrainType.Desert.ToOriginal();
+        static sbyte ToDesert(MapField mapField, sbyte terrainType, sbyte overlayType) => TerrainType.Desert.ToOriginal();
     }
 
     [Fact]

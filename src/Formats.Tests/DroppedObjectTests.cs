@@ -42,7 +42,7 @@ public sealed class DroppedObjectTests : FormatsTest
         ObjectNode tree = TreeWriter.Write(Holder.WithFailures(), factory: new PartFactory());
         List<DroppedObject> dropped = [];
         int callCount = 0;
-        void ContinueOnce(string _, out bool continueLoad) => continueLoad = ++callCount == 1;
+        bool ContinueOnce(string _) => ++callCount == 1;
 
         InvalidOperationException error = Assert.Throws<InvalidOperationException>(() =>
             TreeReader.ReadObject(tree, objectValue: new Holder(), factory: new PartFactory(), onError: ContinueOnce, dropped: dropped));

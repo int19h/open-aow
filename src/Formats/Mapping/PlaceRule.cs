@@ -12,7 +12,7 @@ namespace Aow.Formats.Mapping;
 internal abstract class PlaceRule
 {
     /// <summary>The document value of a stored value, or null when the member is left out. An absent stored value is the corner.</summary>
-    internal abstract JsonValue? Write(TreeValue? value, DocumentSite site, out JsonValue? original);
+    internal abstract (JsonValue?, JsonValue? Original) Write(TreeValue? value, DocumentSite site);
 
     /// <summary>The stored value of a document member and its residue. Null is an absent stored value.</summary>
     internal abstract TreeValue? Read(JsonValue? value, JsonValue? original, DocumentSite site);
@@ -26,14 +26,14 @@ internal sealed class CoordinatePlace(CoordinateCodec codec, bool cornerIsDefaul
 {
     private static readonly (int X, int Y, int Level) s_none = (-1, -1, -1);
 
-    internal override JsonValue? Write(TreeValue? value, DocumentSite site, out JsonValue? original)
+    internal override (JsonValue?, JsonValue? Original) Write(TreeValue? value, DocumentSite site)
     {
         JsonValue? stored = value is null ? null : codec.WriteTree(value, site);
         (int x, int y, int level) = CoordinateCodec.Parts(value as RecordNode);
-        original = value is RecordNode node && CoordinateCodec.HoldsZero(node) ? stored : null;
+        JsonValue? original = value is RecordNode node && CoordinateCodec.HoldsZero(node) ? stored : null;
         if ((x, y, level) == (cornerIsDefault ? default : s_none))
         {
-            return null;
+            return (null, original);
         }
 
         JsonArray? place = PlaceText.Write(x, y, level, holderLevel: site.Level);
@@ -42,7 +42,7 @@ internal sealed class CoordinatePlace(CoordinateCodec codec, bool cornerIsDefaul
             original = stored;
         }
 
-        return place;
+        return (place, original);
     }
 
     internal override TreeValue? Read(JsonValue? value, JsonValue? original, DocumentSite site)
@@ -73,9 +73,9 @@ internal sealed class PackedPlace(IntegerCodec codec, long absent) : PlaceRule
     /// <summary>The number of the game's own "no place".</summary>
     internal const int None = 0xFF_FFFF;
 
-    internal override JsonValue? Write(TreeValue? value, DocumentSite site, out JsonValue? original)
+    internal override (JsonValue?, JsonValue? Original) Write(TreeValue? value, DocumentSite site)
     {
-        original = null;
+        JsonValue? original = null;
         JsonValue? stored = value is null ? null : codec.WriteTree(value, site);
         long number = stored is JsonInteger integer ? integer.Value : 0;
         if (stored is not null && number == 0)
@@ -85,7 +85,7 @@ internal sealed class PackedPlace(IntegerCodec codec, long absent) : PlaceRule
 
         if (number == absent)
         {
-            return null;
+            return (null, original);
         }
 
         JsonArray? place = Text(number, holderLevel: site.Level);
@@ -94,7 +94,7 @@ internal sealed class PackedPlace(IntegerCodec codec, long absent) : PlaceRule
             original = stored;
         }
 
-        return (JsonValue?)place ?? (absent == None ? null : new JsonNull());
+        return ((JsonValue?)place ?? (absent == None ? null : new JsonNull()), original);
     }
 
     internal override TreeValue? Read(JsonValue? value, JsonValue? original, DocumentSite site)

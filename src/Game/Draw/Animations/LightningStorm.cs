@@ -31,7 +31,7 @@ public class LightningStorm(CustomNode? owner) : Storm(owner)
         if (ImageDraw.OptionalSlot(_stormImages, index: frame) is { } stormImage)
         {
             int hexY = HexY;
-            HexGeometry.HexToPixel(HexX, hexY, out int x, out int y);
+            (int x, int y) = HexGeometry.HexToPixel(HexX, hexY);
             x = x - (stormImage.Width >>> 1) + 20;
             y = y - stormImage.Height + 32 + 40;
             stormImage.Show(x - pixelXSurface, y - pixelYSurface, lockedSurface);
@@ -39,11 +39,8 @@ public class LightningStorm(CustomNode? owner) : Storm(owner)
     }
 
     // Storms.pas:487
-    public override StormDamageInfo GetTargetDamageInfo(PlayerId? player, int x, int y, int mapLevel, StormDamageInfo info)
-    {
-        AbilityRules.RetrieveStormDamageInfo(player, storm: StormType.Lightning, x, y, mapLevel, innerRadius: 0, outerRadius: 1, out info, engine: GetEngine());
-        return info;
-    }
+    public override StormDamageInfo GetTargetDamageInfo(PlayerId? player, int x, int y, int mapLevel)
+        => AbilityRules.RetrieveStormDamageInfo(player, storm: StormType.Lightning, x, y, mapLevel, innerRadius: 0, outerRadius: 1, engine: GetEngine());
 
     // Storms.pas:478
     public override void UpdateTargetSelection(TargetSelectionControl selection)

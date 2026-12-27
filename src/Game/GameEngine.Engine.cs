@@ -74,6 +74,9 @@ public partial class GameEngine : OwningNode
 
     private protected GameEngine(ConstructionContext? context, CustomNode? owner, IPlayerInput playerInput) : base(context, owner)
     {
+        // A new engine clears the shared list. Files noted while it is built are the start.
+        // The host asks about those once, then takes over. A later file is reported on its own.
+        GameReadFailures.Clear();
         LocalInput = playerInput ?? throw new ArgumentNullException(nameof(playerInput));
         UpdateStartupDirectory();
         Options = VerifyClasses;
@@ -166,6 +169,7 @@ public partial class GameEngine : OwningNode
         if (RegistryOrNull is null)
         {
             _startupDirectory = ExtractFilePath(LegacyApplication.Application.ExeName);
+            GameReadFailures.UseGameFolder(_startupDirectory);
             return;
         }
 
@@ -186,6 +190,7 @@ public partial class GameEngine : OwningNode
             SetStartupDirectory($"{StartupDirectory}\\");
         }
 
+        GameReadFailures.UseGameFolder(StartupDirectory);
         ImageLibraries.BaseImageLibraryPath = StartupDirectory;
         AudioHost.BaseSoundEnginePath = StartupDirectory;
         Dictionary.FileName = $"{StartupDirectory}Dict\\ResStr.mld";
@@ -487,7 +492,15 @@ public partial class GameEngine : OwningNode
 
         try
         {
-            ReadObjectImage(m.ToArray(), objectValue: objectValue, progress: progress, classTable: "game");
+            try
+            {
+                ReadObjectImage(m.ToArray(), objectValue: objectValue, progress: progress, classTable: "game");
+            }
+            catch (Exception error) when (error is not OutOfMemoryException)
+            {
+                GameReadFailures.NoteGameFile(fileName, reason: error.Message);
+                throw;
+            }
         }
         finally
         {

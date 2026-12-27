@@ -7,6 +7,7 @@ using Aow.Game.Magic.Abilities;
 using Aow.Game.Session;
 using Aow.Game.UI.Controls;
 using Aow.Game.UI.Windows;
+using Aow.Game.World.Map;
 using Aow.Rtl;
 using Aow.Rtl.Host;
 using static Aow.Rtl.DelphiAssert;
@@ -55,42 +56,21 @@ public sealed partial class FastBattleWindow(UIContext ui) : UIModule(ui)
     private EventLog? _event;
 
     // FastCombatWin.pas:231
-    public void GetPartyPosition(int index, ref int x, ref int y)
+    // The panel of a party, and null for a number without one.
+    public PixelPoint? GetPartyPosition(int index)
     {
-        switch (index)
+        Panel? panel = index switch
         {
-            case 0:
-                x = Party1Panel.WinLeft;
-                y = Party1Panel.WinTop;
-                break;
-            case 1:
-            case 7:
-                x = Party2Panel.WinLeft;
-                y = Party2Panel.WinTop;
-                break;
-            case 2:
-                x = Party3Panel.WinLeft;
-                y = Party3Panel.WinTop;
-                break;
-            case 3:
-                x = Party4Panel.WinLeft;
-                y = Party4Panel.WinTop;
-                break;
-            case 4:
-                x = Party5Panel.WinLeft;
-                y = Party5Panel.WinTop;
-                break;
-            case 5:
-                x = Party6Panel.WinLeft;
-                y = Party6Panel.WinTop;
-                break;
-            case 6:
-                x = Party7Panel.WinLeft;
-                y = Party7Panel.WinTop;
-                break;
-            default:
-                break;
-        }
+            0 => Party1Panel,
+            1 or 7 => Party2Panel,
+            2 => Party3Panel,
+            3 => Party4Panel,
+            4 => Party5Panel,
+            5 => Party6Panel,
+            6 => Party7Panel,
+            _ => null
+        };
+        return panel is null ? null : new PixelPoint(panel.WinLeft, panel.WinTop);
     }
 
     // FastCombatWin.pas:244
@@ -106,7 +86,12 @@ public sealed partial class FastBattleWindow(UIContext ui) : UIModule(ui)
                 CombatObject objectValue = combat.CombatData.GetObjects(i);
                 if (objectValue.Position != 128)
                 {
-                    GetPartyPosition(objectValue.Position >>> 4, ref pixelX, ref pixelY);
+                    // A position without a panel goes on from the place of the object before it.
+                    if (GetPartyPosition(objectValue.Position >>> 4) is { } panelPosition)
+                    {
+                        (pixelX, pixelY) = panelPosition;
+                    }
+
                     pixelX = pixelX + originX - 15;
                     pixelY = pixelY + originY - 32;
                     int position = objectValue.Position & 0xF;
@@ -240,8 +225,6 @@ public sealed partial class FastBattleWindow(UIContext ui) : UIModule(ui)
         _viewer.ShowFightingObjects(_animationFrame, originX + 234, originY + 15, surface);
         if (_phase is 2 or 3)
         {
-            int pixelX = default;
-            int pixelY = default;
             for (int partyIndex = 0; partyIndex <= 7; partyIndex++)
             {
                 if (combat.CombatData.Parties.GetParty((byte)partyIndex) is not null)
@@ -253,7 +236,8 @@ public sealed partial class FastBattleWindow(UIContext ui) : UIModule(ui)
                         {
                             int glow = _phaseFrame / 2;
                             glow = Math.Abs(((glow + 7) % 15) - 7);
-                            GetPartyPosition(partyIndex, ref pixelX, ref pixelY);
+                            // The parties have the numbers 0 to 7, and each of them has a panel.
+                            (int pixelX, int pixelY) = GetPartyPosition(partyIndex)!.Value;
                             ImageDraw.Required(UI.Engine.GamePack.CombatImages, index: glow + 100).ShowClipped(pixelX + originX - 10, pixelY + originY - 9, lockedSurface: surface);
                         }
                     }
@@ -355,7 +339,6 @@ public sealed partial class FastBattleWindow(UIContext ui) : UIModule(ui)
     // FastCombatWin.pas:405
     public void FCWinDrawSurface(Surface? surface, int left, int top)
     {
-        LockedSurface lockedSurface = default;
         try
         {
             if (!_viewer.Status.Contains(CombatViewerStatuses.Paused))
@@ -369,7 +352,7 @@ public sealed partial class FastBattleWindow(UIContext ui) : UIModule(ui)
             }
 
             // The caller passes the surface of the display.
-            if (surface!.Lock(ref lockedSurface) >= 0)
+            if (surface!.Lock() is { IsReady: true, Surface: var lockedSurface })
             {
                 if (SequencePositionSlider.Position != _viewer.Position)
                 {

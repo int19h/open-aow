@@ -1,4 +1,5 @@
 // Translated from DisplayC.pas.
+using Aow.Game.World.Map;
 using Aow.Rtl;
 using static Aow.Rtl.DelphiRounding;
 
@@ -44,8 +45,6 @@ public partial class DisplayController(Component? owner) : Component(owner)
             clipRectangle.Right = GetSurface(1)!.Width;
             clipRectangle.Top = 0;
             clipRectangle.Bottom = GetSurface(1)!.Height;
-            int columnCount = default;
-            int rowCount = default;
             for (int blockY = 0, lastBlockY = unmergedMatrix.Height - 1; blockY <= lastBlockY; blockY++)
             {
                 for (int blockX = 0, lastBlockX = unmergedMatrix.Width - 1; blockX <= lastBlockX; blockX++)
@@ -60,17 +59,15 @@ public partial class DisplayController(Component? owner) : Component(owner)
 
                         if (unmergedMatrix.GetValue(blockX.TruncateToByte(), blockY.TruncateToByte()) != 0)
                         {
-                            _ = GetInvalidBlockSize(blockX, blockY, matrix: unmergedMatrix, ref columnCount, ref rowCount);
-                            _ = sourceRectangle.Left;
-                            _ = sourceRectangle.Top;
-                            GetPixelPositionOfBlock(blockX, blockY, rectangle: clipRectangle, out int sourceLeft, out int sourceTop, blockWidth: out int blockWidth, blockHeight: out int blockHeight);
+                            (int columnCount, int rowCount, _) = GetInvalidBlockSize(blockX, blockY, matrix: unmergedMatrix);
+                            (int sourceLeft, int sourceTop, int blockWidth, int blockHeight) = GetPixelPositionOfBlock(blockX, blockY, rectangle: clipRectangle);
                             sourceRectangle.Left = sourceLeft;
                             sourceRectangle.Top = sourceTop;
                             int lastBlockPixelX;
                             int lastBlockPixelY;
                             if (columnCount > 1 || rowCount > 1)
                             {
-                                GetPixelPositionOfBlock(blockX + columnCount - 1, blockY + rowCount - 1, rectangle: clipRectangle, out lastBlockPixelX, out lastBlockPixelY, blockWidth: out blockWidth, blockHeight: out blockHeight);
+                                (lastBlockPixelX, lastBlockPixelY, blockWidth, blockHeight) = GetPixelPositionOfBlock(blockX + columnCount - 1, blockY + rowCount - 1, rectangle: clipRectangle);
                                 sourceRectangle.Right = lastBlockPixelX + blockWidth;
                                 sourceRectangle.Bottom = lastBlockPixelY + blockHeight;
                             }
@@ -81,9 +78,7 @@ public partial class DisplayController(Component? owner) : Component(owner)
                             }
 
                             Rect primarySurfaceRegion = GetPrimarySurfaceRegion();
-                            _ = destinationRectangle.Left;
-                            _ = destinationRectangle.Top;
-                            GetPixelPositionOfBlock(blockX, blockY, rectangle: primarySurfaceRegion, out int destinationLeft, out int destinationTop, blockWidth: out blockWidth, blockHeight: out blockHeight);
+                            (int destinationLeft, int destinationTop, blockWidth, blockHeight) = GetPixelPositionOfBlock(blockX, blockY, rectangle: primarySurfaceRegion);
                             destinationRectangle.Left = destinationLeft;
                             destinationRectangle.Top = destinationTop;
                             Rect primarySurfaceRegion2 = GetPrimarySurfaceRegion();
@@ -93,7 +88,7 @@ public partial class DisplayController(Component? owner) : Component(owner)
                             if (columnCount > 1 || rowCount > 1)
                             {
                                 Rect primarySurfaceRegion4 = GetPrimarySurfaceRegion();
-                                GetPixelPositionOfBlock(blockX + columnCount - 1, blockY + rowCount - 1, rectangle: primarySurfaceRegion4, out lastBlockPixelX, out lastBlockPixelY, blockWidth: out blockWidth, blockHeight: out blockHeight);
+                                (lastBlockPixelX, lastBlockPixelY, blockWidth, blockHeight) = GetPixelPositionOfBlock(blockX + columnCount - 1, blockY + rowCount - 1, rectangle: primarySurfaceRegion4);
                                 Rect primarySurfaceRegion5 = GetPrimarySurfaceRegion();
                                 destinationRectangle.Right = lastBlockPixelX + blockWidth + primarySurfaceRegion5.Left;
                                 Rect primarySurfaceRegion6 = GetPrimarySurfaceRegion();
@@ -259,7 +254,7 @@ public partial class DisplayController(Component? owner) : Component(owner)
     // DisplayC.pas:787
     // { The mouse position in the display, or -1, -1 when the mouse is outside or another window has
     //   captured it. }
-    public virtual void GetMousePosition(ref int x, ref int y)
+    public virtual PixelPoint GetMousePosition()
         /* TODO: Implement Windows.GetCapture in the platform or editor service. */
         => throw new NotImplementedException();
 
@@ -306,8 +301,8 @@ public partial class DisplayController(Component? owner) : Component(owner)
     // DisplayC.pas:894
     // { The size of the largest rectangle of marked blocks with its top left corner at blockX, blockY, grown
     //   first downwards (rows of shrinking width) and then to the right (columns of shrinking
-    //   height); columnCount and rowCount get its size in blocks, the result is its area. }
-    public virtual int GetInvalidBlockSize(int blockX, int blockY, Matrix matrix, ref int columnCount, ref int rowCount)
+    //   height), in blocks. A block without a mark gives zeros. }
+    public virtual (int ColumnCount, int RowCount, int Area) GetInvalidBlockSize(int blockX, int blockY, Matrix matrix)
     {
         // startIndex and index are indexes into Matrix.FData.
         int startIndex = blockX + (matrix.Width * blockY);
@@ -340,8 +335,6 @@ public partial class DisplayController(Component? owner) : Component(owner)
                 }
             }
             while (!(!hasGrown || downHeight + blockY == matrix.Height));
-            rowCount = downHeight;
-            columnCount = downWidth;
             int rightWidth = 0;
             index = startIndex;
             int rightHeight = matrix.Height - blockY;
@@ -368,43 +361,30 @@ public partial class DisplayController(Component? owner) : Component(owner)
                 }
             }
             while (!(!hasGrown || rightWidth + blockX == matrix.Width));
-            if (rightArea > downArea)
-            {
-                columnCount = rightWidth;
-                rowCount = rightHeight;
-                return rightArea;
-            }
-            else
-            {
-                return downArea;
-            }
+            return rightArea > downArea ? (rightWidth, rightHeight, rightArea) : (downWidth, downHeight, downArea);
         }
         else
         {
-            return 0;
+            return default;
         }
     }
 
     // DisplayC.pas:964
-    public virtual void GetPixelPositionOfBlock(int blockX, int blockY, Rect rectangle, out int pixelX, out int pixelY, out int blockWidth, out int blockHeight)
+    public virtual (int PixelX, int PixelY, int BlockWidth, int BlockHeight) GetPixelPositionOfBlock(int blockX, int blockY, Rect rectangle)
     {
         Matrix matrix = _invalidMatrix!;
         int width = (rectangle.Right - rectangle.Left + matrix.Width - 1) / matrix.Width;
         int height = (rectangle.Bottom - rectangle.Top + matrix.Height - 1) / matrix.Height;
-        pixelX = width * blockX;
-        pixelY = height * blockY;
-        blockWidth = width;
-        blockHeight = height;
+        return (width * blockX, height * blockY, BlockWidth: width, BlockHeight: height);
     }
 
     // DisplayC.pas:976
-    public virtual void GetBlockPositionOfPixel(int pixelX, int pixelY, Rect rectangle, out int blockX, out int blockY)
+    public virtual (int BlockX, int BlockY) GetBlockPositionOfPixel(int pixelX, int pixelY, Rect rectangle)
     {
         Matrix matrix = _invalidMatrix!;
         int blockWidth = (rectangle.Right - rectangle.Left + 1 + matrix.Width - 1) / matrix.Width;
         int blockHeight = (rectangle.Bottom - rectangle.Top + 1 + matrix.Height - 1) / matrix.Height;
-        blockX = (pixelX - rectangle.Left) / blockWidth;
-        blockY = (pixelY - rectangle.Top) / blockHeight;
+        return ((pixelX - rectangle.Left) / blockWidth, BlockY: (pixelY - rectangle.Top) / blockHeight);
     }
 
     // DisplayC.pas:988
@@ -420,8 +400,8 @@ public partial class DisplayController(Component? owner) : Component(owner)
             surfaceRectangle.Right = GetSurface(1)!.Width;
             surfaceRectangle.Top = 0;
             surfaceRectangle.Bottom = GetSurface(1)!.Height;
-            GetBlockPositionOfPixel(x, y, rectangle: surfaceRectangle, out int leftBlock, out int topBlock);
-            GetBlockPositionOfPixel(x + width, y + height, rectangle: surfaceRectangle, out int rightBlock, out int bottomBlock);
+            (int leftBlock, int topBlock) = GetBlockPositionOfPixel(x, y, rectangle: surfaceRectangle);
+            (int rightBlock, int bottomBlock) = GetBlockPositionOfPixel(x + width, y + height, rectangle: surfaceRectangle);
             if (matrix.Width > leftBlock && matrix.Height > topBlock && bottomBlock >= 0 && topBlock >= 0)
             {
                 if (leftBlock < 0)

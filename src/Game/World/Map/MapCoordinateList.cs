@@ -45,7 +45,7 @@ public sealed class MapCoordinateList : DefaultItemList<MapCoordinate>
         bool[] reached;
         void Connect(MapCoordinate mapCoordinate)
         {
-            HexNumberWalkData.InitializeHexNumberWalk(out HexNumberWalkData walk, mapCoordinate.X, mapCoordinate.Y, radius: 1);
+            HexNumberWalkData walk = new(mapCoordinate.X, mapCoordinate.Y, radius: 1);
             while (walk.Radius <= 1)
             {
                 for (int i = 0, last = locations.Count - 1; i <= last; i++)
@@ -62,7 +62,7 @@ public sealed class MapCoordinateList : DefaultItemList<MapCoordinate>
                     }
                 }
 
-                HexNumberWalkData.WalkToNextHexNumber(ref walk);
+                walk.Advance();
             }
         }
 

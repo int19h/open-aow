@@ -314,8 +314,6 @@ public sealed class AIMoveExecutor : EngineObject
     {
         if (Moves.Count != 0)
         {
-            int selection;
-            ArmyHexSprite? army;
             if (Moves.Count > 1 && Mode.Contains(AIMoveExecutorModes.Simultaneous))
             {
                 // The initialize step below sets it.
@@ -328,7 +326,7 @@ public sealed class AIMoveExecutor : EngineObject
                         built.Simultaneous = false;
                         for (int i = Moves.Count - 1; i >= 0; i--)
                         {
-                            if (Moves.GetMoves(i).RetrieveArmy(out army, out selection))
+                            if (Moves.GetMoves(i).RetrieveArmy() is ({ } army, int selection))
                             {
                                 ArmyDefaultMoveTokenEvent move = RefCountedInitialization.Run(
                                     () => new ArmyDefaultMoveTokenEvent(null),
@@ -357,7 +355,7 @@ public sealed class AIMoveExecutor : EngineObject
             }
             else
             {
-                if (Moves.GetMoves(0).RetrieveArmy(out army, out selection))
+                if (Moves.GetMoves(0).RetrieveArmy() is ({ } army, int selection))
                 {
                     AIMoveExecutorMove moves = Moves.GetMoves(0);
                     if (!ArmyHexSprite.MoveArmy(army, selection, moves.Path))

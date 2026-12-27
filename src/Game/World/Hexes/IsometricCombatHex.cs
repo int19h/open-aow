@@ -20,7 +20,7 @@ public class IsometricCombatHex(CustomNode? owner) : UpperIsometricHex(owner)
     // IsoCombatHex.pas:46
     public override void ShowDynamic(int pixelXSurface, int pixelYSurface, in LockedSurface lockedSurface)
     {
-        HexGeometry.HexToPixel(Owner.HexX, Owner.HexY, out int pixelX, out int pixelY);
+        (int pixelX, int pixelY) = HexGeometry.HexToPixel(Owner.HexX, Owner.HexY);
         int surfaceX = TacticalArithmetic.Subtract(pixelX, right: pixelXSurface, procedure: "TIsometricCombatHexagon.ShowDynamic");
         int shiftedX = TacticalArithmetic.Subtract(surfaceX, right: 8, procedure: "TIsometricCombatHexagon.ShowDynamic");
         pixelX = shiftedX;

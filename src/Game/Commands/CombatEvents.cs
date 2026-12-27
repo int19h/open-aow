@@ -22,7 +22,7 @@ internal static class CombatEvents
 
                 float height = 0;
                 Point3DList path = effect.Path;
-                EffectPaths.MakeArcPath(pixelX, pixelY, angle: effectIndex * 360 / count, z: ref height, speed, vz: ref verticalSpeed, gravity, list: path);
+                EffectPaths.MakeArcPath(pixelX, pixelY, angle: effectIndex * 360 / count, z: height, speed, verticalSpeed: verticalSpeed, gravity, list: path);
                 effect.Path = path;
             }
         }

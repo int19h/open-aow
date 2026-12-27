@@ -87,7 +87,7 @@ public sealed class CombatFire(CustomNode? owner) : SingleHexSprite(owner), ITur
                 for (int hexNumber = 1; hexNumber <= 6; hexNumber++)
                 {
                     int centerHexY = HexY;
-                    HexGeometry.CenterHexNumberToHex(HexX, centerHexY, hexNumber: hexNumber, ref neighborHexX, ref neighborHexY);
+                    (neighborHexX, neighborHexY) = HexGeometry.CenterHexNumberToHex(HexX, centerHexY, hexNumber: hexNumber);
                     if (neighborHexX > 0 && neighborHexY > 0)
                     {
                         EffectPaths.CreateFire(50, neighborHexX, neighborHexY, engine: engine);
@@ -102,7 +102,7 @@ public sealed class CombatFire(CustomNode? owner) : SingleHexSprite(owner), ITur
     // CombatFire.pas:126
     public override void Show(int pixelXSurface, int pixelYSurface, in LockedSurface lockedSurface)
     {
-        HexGeometry.HexToPixel(Owner.HexX, Owner.HexY, out int pixelX, out int pixelY);
+        (int pixelX, int pixelY) = HexGeometry.HexToPixel(Owner.HexX, Owner.HexY);
         int surfaceX = TacticalArithmetic.Subtract(pixelX, right: pixelXSurface, procedure: "TCombatFire.Show");
         pixelXSurface = surfaceX;
         int surfaceY = TacticalArithmetic.Subtract(pixelY, right: pixelYSurface, procedure: "TCombatFire.Show");

@@ -29,7 +29,7 @@ public class CombatRoad(CustomNode? owner) : AbstractRoad(owner)
     // CombatRoad.pas:113
     public override void Show(int pixelXSurface, int pixelYSurface, in LockedSurface lockedSurface)
     {
-        HexGeometry.HexToPixel(Owner.HexX, Owner.HexY, out int x, out int y);
+        (int x, int y) = HexGeometry.HexToPixel(Owner.HexX, Owner.HexY);
         int difference = TacticalArithmetic.Subtract(x, right: pixelXSurface, procedure: "TCombatRoad.Show");
         int difference2 = TacticalArithmetic.Subtract(difference, right: 8, procedure: "TCombatRoad.Show");
         x = difference2;
@@ -84,10 +84,8 @@ public class CombatRoad(CustomNode? owner) : AbstractRoad(owner)
     // CombatRoad.pas:77
     public void UpdateTransition(int hexNumber)
     {
-        int x = default;
-        int y = default;
         MapLevel mapLevel = Owner.Owner;
-        HexGeometry.CenterHexNumberToHex(Owner.HexX, Owner.HexY, hexNumber, ref x, ref y);
+        (int x, int y) = HexGeometry.CenterHexNumberToHex(Owner.HexX, Owner.HexY, hexNumber);
         if (x >= 0 && y >= 0 && x < mapLevel.Width && y < mapLevel.Height)
         {
             OverlayType? overlay = mapLevel.GetField(x, y).OverlayType;

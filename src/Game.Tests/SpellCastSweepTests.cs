@@ -48,16 +48,14 @@ public sealed class SpellCastSweepTests(ITestOutputHelper output)
         bool done = false;
         while (!done)
         {
-            RunChild(
+            (nextIndex, done) = RunChild(
                 dll,
                 root: root,
                 save: save,
                 folder: folder,
                 fromIndex: nextIndex,
                 lines: lines,
-                problems: problems,
-                nextIndex: ref nextIndex,
-                done: ref done);
+                problems: problems);
         }
 
         sweepWatch.Stop();
@@ -197,19 +195,18 @@ public sealed class SpellCastSweepTests(ITestOutputHelper output)
         Assert.Contains(" already-hit=no", terrorLine, comparisonType: StringComparison.Ordinal);
     }
 
-    private void RunChild(
+    // The index that the next child starts from, and if the sweep is over.
+    private (int NextIndex, bool IsDone) RunChild(
         string dll,
         string root,
         string save,
         string folder,
         int fromIndex,
         List<string> lines,
-        List<string> problems,
-        ref int nextIndex,
-        ref bool done)
+        List<string> problems)
     {
-        // A local function cannot assign a ref parameter, so resumeAt is the copy Accept writes and each return copies it back.
-        int resumeAt = nextIndex;
+        // Accept moves this index past a cast that threw.
+        int resumeAt = fromIndex;
         ProcessStartInfo startInfo = new("dotnet")
         {
             UseShellExecute = false,
@@ -296,14 +293,11 @@ public sealed class SpellCastSweepTests(ITestOutputHelper output)
                     StoreLine(lines, line: "SPELL-SWEEP: " + hungLine);
                     output.WriteLine(hungLine);
                     problems.Add(hungLine);
-                    resumeAt = hung + 1;
-                    nextIndex = resumeAt;
-                    return;
+                    return (hung + 1, false);
                 }
 
                 problems.Add($"the child {process.Id.ToString(CultureInfo.InvariantCulture)} produced no cast before the startup limit");
-                done = true;
-                return;
+                return (resumeAt, true);
             }
 
             string? line = null;
@@ -337,14 +331,11 @@ public sealed class SpellCastSweepTests(ITestOutputHelper output)
                     if (activeIndex is int unfinished)
                     {
                         problems.Add($"throw {unfinished.ToString(CultureInfo.InvariantCulture)} {activeName}: the child exited {process.ExitCode.ToString(CultureInfo.InvariantCulture)}");
-                        resumeAt = unfinished + 1;
-                        nextIndex = resumeAt;
-                        return;
+                        return (unfinished + 1, false);
                     }
 
                     problems.Add($"the child exited {process.ExitCode.ToString(CultureInfo.InvariantCulture)} before it finished");
-                    done = true;
-                    return;
+                    return (resumeAt, true);
                 }
 
                 Thread.Sleep(20);
@@ -354,13 +345,12 @@ public sealed class SpellCastSweepTests(ITestOutputHelper output)
             Accept(line);
             if (restartAtNext)
             {
-                nextIndex = resumeAt;
                 if (!TryStop(process))
                 {
                     problems.Add($"kill failed after throw child {process.Id.ToString(CultureInfo.InvariantCulture)} index {(resumeAt - 1).ToString(CultureInfo.InvariantCulture)}");
                 }
 
-                return;
+                return (resumeAt, false);
             }
         }
 
@@ -380,11 +370,12 @@ public sealed class SpellCastSweepTests(ITestOutputHelper output)
         }
 
         DrainPending();
-        done = sweepDone;
-        if (done && process.HasExited && process.ExitCode != 0)
+        if (sweepDone && process.HasExited && process.ExitCode != 0)
         {
             problems.Add($"exit code {process.ExitCode.ToString(CultureInfo.InvariantCulture)} index={lastIndex.ToString(CultureInfo.InvariantCulture)} name={lastName}");
         }
+
+        return (resumeAt, sweepDone);
 
         void Accept(string line)
         {

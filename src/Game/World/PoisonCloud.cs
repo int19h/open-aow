@@ -150,7 +150,7 @@ public class PoisonCloud(CustomNode? owner) : MultiHexMapObject(owner), IArmyPre
         // A sprite is picked on the map that the engine runs.
         if (base.Resource.Engine.HexSpriteMap!.Status.Contains(HexSpriteMapStatuses.Editting))
         {
-            HexGeometry.PixelToHex(pixelX, vertical: pixelY, out int hexX, out int hexY);
+            (int hexX, int hexY) = HexGeometry.PixelToHex(pixelX, vertical: pixelY);
             int hexNumber = HexGeometry.DeltaHexToHexNumber(Owner.HexX, Owner.HexY, hexX, hexY);
             return hexNumber < base.Resource.TerrainList.Count && base.Resource.TerrainList.Terrain[hexNumber].IsCovered;
         }
@@ -164,7 +164,7 @@ public class PoisonCloud(CustomNode? owner) : MultiHexMapObject(owner), IArmyPre
     public new void UpdateMapFields(MapLevel level, int hexX, int hexY)
     {
         int count = base.Resource.TerrainList.Count;
-        HexNumberWalkData.InitializeHexNumberWalk(out HexNumberWalkData walk, hexX, hexY, radius: 0);
+        HexNumberWalkData walk = new(hexX, hexY, radius: 0);
         while (walk.HexNumber != count)
         {
             if (GetTerrain(walk.HexNumber).IsCovered && walk.X >= 0 && walk.Y >= 0 && walk.X < level.Width && walk.Y < level.Height)
@@ -172,7 +172,7 @@ public class PoisonCloud(CustomNode? owner) : MultiHexMapObject(owner), IArmyPre
                 level.GetField(walk.X, walk.Y).UpdateMapField();
             }
 
-            HexNumberWalkData.WalkToNextHexNumber(ref walk);
+            walk.Advance();
         }
     }
 
@@ -207,8 +207,7 @@ public class PoisonCloud(CustomNode? owner) : MultiHexMapObject(owner), IArmyPre
         MapLevel level = Owner.Owner;
         int hexY = HexY;
         int hexX = HexX;
-        HexNumberWalkData.InitializeHexNumberWalk(out HexNumberWalkData hexNumberWalkData, hexX, hexY, radius: 0);
-        ref HexNumberWalkData walk = ref hexNumberWalkData;
+        HexNumberWalkData walk = new(hexX, hexY, radius: 0);
         while (base.Resource.TerrainList.Count > walk.HexNumber)
         {
             if (base.Resource.TerrainList.GetTerrain(walk.HexNumber).IsCovered && walk.X >= 0 && walk.Y >= 0 && walk.X < level.Width && level.Height > walk.Y)
@@ -218,19 +217,17 @@ public class PoisonCloud(CustomNode? owner) : MultiHexMapObject(owner), IArmyPre
                     target.TakeStorm(StormType.Pestilence, distance: distance, player: normalizedPlayer, visit: visit));
             }
 
-            HexNumberWalkData.WalkToNextHexNumber(ref hexNumberWalkData);
+            walk.Advance();
         }
     }
 
     // PoisonC.pas:204
     public bool ValidMoveDirection(int direction)
     {
-        int hexX = default;
-        int hexY = default;
         MapLevel level = Owner.Owner;
         int cloudHexY = HexY;
-        HexGeometry.CenterHexNumberToHex(HexX, cloudHexY, hexNumber: direction, ref hexX, ref hexY);
-        HexGeometry.CenterHexNumberToHex(hexX, hexY, hexNumber: direction, ref hexX, ref hexY);
+        (int hexX, int hexY) = HexGeometry.CenterHexNumberToHex(HexX, cloudHexY, hexNumber: direction);
+        (hexX, hexY) = HexGeometry.CenterHexNumberToHex(hexX, hexY, hexNumber: direction);
         return hexX >= 10 && hexY >= 10 && hexX + 10 <= level.Width && hexY + 10 <= level.Height;
     }
 
@@ -282,10 +279,8 @@ public class PoisonCloud(CustomNode? owner) : MultiHexMapObject(owner), IArmyPre
                     _direction = direction.TruncateToByte();
                     int hexLevel = HexLevel;
                     int cloudHexY = HexY;
-                    int hexX = default;
-                    int hexY = default;
-                    HexGeometry.CenterHexNumberToHex(HexX, cloudHexY, hexNumber: direction, ref hexX, ref hexY);
-                    HexGeometry.CenterHexNumberToHex(hexX, hexY, hexNumber: direction, ref hexX, ref hexY);
+                    (int hexX, int hexY) = HexGeometry.CenterHexNumberToHex(HexX, cloudHexY, hexNumber: direction);
+                    (hexX, hexY) = HexGeometry.CenterHexNumberToHex(hexX, hexY, hexNumber: direction);
                     Disconnect();
                     StrategicMap strategicMap = GetEngine().StrategicMap;
                     UpdateMapFields(strategicMap.MapContainer.GetMapLevel(hexLevel), oldHexX, oldHexY);

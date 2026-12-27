@@ -147,7 +147,7 @@ public class Crop(CustomNode? owner) : ImageLibraryTerrainMapObject(owner), IFir
     {
         PlayerCropStructure? found = null;
         MapLevel mapLevel = Owner.Owner;
-        HexNumberWalkData.InitializeHexNumberWalk(out HexNumberWalkData walk, StoredHexX, StoredHexY, radius: 1);
+        HexNumberWalkData walk = new(StoredHexX, StoredHexY, radius: 1);
         while (walk.Radius <= 1 && found is null)
         {
             if (walk.X >= 0 && walk.Y >= 0 && walk.X < mapLevel.Width && walk.Y < mapLevel.Height)
@@ -155,7 +155,7 @@ public class Crop(CustomNode? owner) : ImageLibraryTerrainMapObject(owner), IFir
                 found = mapLevel.GetField(walk.X, walk.Y).FindNoneTransparentHexSprite<PlayerCropStructure>();
             }
 
-            HexNumberWalkData.WalkToNextHexNumber(ref walk);
+            walk.Advance();
         }
 
         SetCropOwner(found);

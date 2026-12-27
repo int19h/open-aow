@@ -618,7 +618,7 @@ public partial class Battle : EngineObject
         GameEngine engine = GetEngine();
         CombatData data = CombatData;
         MapLevel level = engine.StrategicMap.MapContainer.GetMapLevel(data.Location.MapLevel);
-        HexNumberWalkData.InitializeHexNumberWalk(out HexNumberWalkData walk, data.Location.X, data.Location.Y, radius: 0);
+        HexNumberWalkData walk = new(data.Location.X, data.Location.Y, radius: 0);
         while (walk.Radius <= 1)
         {
             if (walk.X >= 0 && walk.Y >= 0 && walk.X < level.Width && walk.Y < level.Height)
@@ -654,7 +654,7 @@ public partial class Battle : EngineObject
                 }
             }
 
-            HexNumberWalkData.WalkToNextHexNumber(ref walk);
+            walk.Advance();
         }
     }
 

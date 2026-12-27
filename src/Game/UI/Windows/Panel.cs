@@ -451,7 +451,7 @@ public sealed partial class Panel : BaseWindow
                         // A panel can reach past a surface smaller than its layout (issue 663). Only the part
                         // on the surface is drawn.
                         Rect rectangle = new(entry.Rectangle.Left, entry.Rectangle.Top, entry.Rectangle.Right + 1, entry.Rectangle.Bottom + 1);
-                        if (rectangle.Intersect(lockedSurface.Bounds, result: out Rect drawnRectangle))
+                        if (rectangle.Intersect(lockedSurface.Bounds) is { } drawnRectangle)
                         {
                             lockedSurface.ClipRectangle = drawnRectangle;
                             DrawBack();

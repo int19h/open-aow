@@ -92,9 +92,9 @@ internal static partial class SpellSweep
             List<CastEntry> casts = ListCasts(map);
             PrintCounts(casts);
             ReportCoverage(map, casts: casts);
-            if (!TryPrepare(map, player: out Player? player, hero: out Hero? hero, reason: out string? prepareReason))
+            if (PrepareCaster(map) is not ({ } player, { } hero))
             {
-                Line($"no-target index=-1 id=0 kind=setup name=setup reason={OneLine(prepareReason ?? "the fixture has no caster")}");
+                Line($"no-target index=-1 id=0 kind=setup name=setup reason={OneLine(NoCaster)}");
                 FinishRun(runWatch);
                 return;
             }
@@ -309,22 +309,16 @@ internal static partial class SpellSweep
         int rollCap = CanMiss(entry.Spell) ? CombatRollCap : 1;
         for (int attempt = 1; attempt <= rollCap; attempt++)
         {
-            bool armed = false;
-            int savedRandomSeed = 0;
-            int savedDefenders = 0;
-            bool again = false;
+            CombatRolls rolls = new(map);
+            bool again;
             try
             {
-                again = CastOneBattle(map, player: player, hero: hero, entry: entry, input: input, mana: mana, watch: watch, castWatch: castWatch, home: home, attempt: attempt, rollCap: rollCap, savedRandomSeed: ref savedRandomSeed, savedDefenders: ref savedDefenders, armed: ref armed);
+                again = CastOneBattle(map, player: player, hero: hero, entry: entry, input: input, mana: mana, watch: watch, castWatch: castWatch, home: home, attempt: attempt, rollCap: rollCap, rolls: rolls);
             }
             finally
             {
                 CloseBattle(map);
-                if (armed)
-                {
-                    ApplyCombatRollSeed(map, seed: savedRandomSeed);
-                    map.DefendersSeed = savedDefenders;
-                }
+                rolls.Restore();
             }
 
             if (!again)
@@ -334,7 +328,28 @@ internal static partial class SpellSweep
         }
     }
 
-    private static bool CastOneBattle(StrategicMap map, Player player, Hero hero, CastEntry entry, SpellSweepPlayerInput input, int mana, Stopwatch watch, CastWatch castWatch, MapCoordinate home, int attempt, int rollCap, ref int savedRandomSeed, ref int savedDefenders, ref bool armed)
+    // The seeds of a cast that is tried again. Restore puts back the seeds that Force replaced.
+    private sealed class CombatRolls(StrategicMap map)
+    {
+        private (int Random, int Defenders)? _savedSeeds;
+
+        public void Force(int seed)
+        {
+            _savedSeeds = (map.GetEngine().Random.Seed, map.DefendersSeed);
+            ApplyCombatRollSeed(map, seed: seed);
+        }
+
+        public void Restore()
+        {
+            if (_savedSeeds is (int random, int defenders))
+            {
+                ApplyCombatRollSeed(map, seed: random);
+                map.DefendersSeed = defenders;
+            }
+        }
+    }
+
+    private static bool CastOneBattle(StrategicMap map, Player player, Hero hero, CastEntry entry, SpellSweepPlayerInput input, int mana, Stopwatch watch, CastWatch castWatch, MapCoordinate home, int attempt, int rollCap, CombatRolls rolls)
     {
         PrepareCast(map, player: player, hero: hero);
         Refill(player, hero: hero, mana: mana);
@@ -360,10 +375,10 @@ internal static partial class SpellSweep
         // A battle that kills the leader, or a seat's only army, ends the scenario.
         KeepCasterInPlay(map, hero: hero);
         KeepEnemyInPlay(map, hero: hero);
-        Battle? battle = TryOpenBattle(map, hero: hero, reason: out string? battleReason);
-        if (battle is null || FindCasterUnit(battle, hero: hero) is null)
+        BattleAttempt attemptedBattle = OpenBattle(map, hero: hero);
+        if (attemptedBattle is not Battle battle || FindCasterUnit(battle, hero: hero) is null)
         {
-            FinishRefused(map, hero: hero, entry: entry, watch: watch, castWatch: castWatch, reason: battleReason ?? "the caster has no combat unit", cost: hero.CastingMana(entry.Spell));
+            FinishRefused(map, hero: hero, entry: entry, watch: watch, castWatch: castWatch, reason: attemptedBattle.Reason ?? "the caster has no combat unit", cost: hero.CastingMana(entry.Spell));
             return false;
         }
 
@@ -399,10 +414,7 @@ internal static partial class SpellSweep
         PresentationRandom.Restart();
         if (attempt > 1)
         {
-            savedRandomSeed = map.GetEngine().Random.Seed;
-            savedDefenders = map.DefendersSeed;
-            armed = true;
-            ApplyCombatRollSeed(map, seed: HostRequest.ShippedSeed + attempt);
+            rolls.Force(HostRequest.ShippedSeed + attempt);
         }
 
         int cost = hero.CastingMana(entry.Spell);
@@ -459,9 +471,9 @@ internal static partial class SpellSweep
             return;
         }
 
-        if (TryParkHex(map, hero: hero, hexX: out int hexX, hexY: out int hexY, level: out int level))
+        if (FindParkHex(map, hero: hero) is { } parkHex)
         {
-            _ = PlaceNeighbor(map, at: new MapCoordinate((sbyte)hexX, (sbyte)hexY, MapLevel: (sbyte)level), owner: caster.PlayerIndex);
+            _ = PlaceNeighbor(map, at: parkHex, owner: caster.PlayerIndex);
         }
     }
 
@@ -501,9 +513,9 @@ internal static partial class SpellSweep
             }
         }
 
-        if (TryParkHex(map, hero: hero, hexX: out int hexX, hexY: out int hexY, level: out int level))
+        if (FindParkHex(map, hero: hero) is { } parkHex)
         {
-            _ = PlaceNeighbor(map, at: new MapCoordinate((sbyte)hexX, (sbyte)hexY, MapLevel: (sbyte)level), owner: foreign.PlayerIndex);
+            _ = PlaceNeighbor(map, at: parkHex, owner: foreign.PlayerIndex);
         }
     }
 
@@ -1066,7 +1078,7 @@ internal static partial class SpellSweep
 
         const int width = 1_600;
         const int height = 937;
-        HexGeometry.HexToPixel(32, 29, out int centerX, out int centerY);
+        (int centerX, int centerY) = HexGeometry.HexToPixel(32, 29);
         _ = combatMap.SetViewPort(centerX - (width / 2), pixelY: centerY - (height / 2), mapLevel: 0, width: width, height: height);
     }
 
@@ -1124,30 +1136,30 @@ internal static partial class SpellSweep
 
     private static void ClickHex(StrategicMap map, int x, int y, int level)
     {
-        if (!MouseLands(map, x: x, y: y, level: level, mouseX: out int mouseX, mouseY: out int mouseY))
+        if (PointAtHex(map, x: x, y: y, level: level) is not { } mouse)
         {
             return;
         }
 
-        map.Mouse.Down(MouseButton.Left, shift: ShiftStates.None, viewX: mouseX, viewY: mouseY);
+        map.Mouse.Down(MouseButton.Left, shift: ShiftStates.None, viewX: mouse.X, viewY: mouse.Y);
     }
 
     // ClickHex leaves a hex alone when the mouse hex does not match the pixel. Preparation uses the same test, so the subject sits on the hex the click uses.
-    private static bool MouseLands(StrategicMap map, int x, int y, int level, out int mouseX, out int mouseY)
+    private static PixelPoint? PointAtHex(StrategicMap map, int x, int y, int level)
     {
-        HexGeometry.HexToPixel(x, y, out int pixelX, out int pixelY);
+        (int pixelX, int pixelY) = HexGeometry.HexToPixel(x, y);
         int viewX = Math.Max(0, pixelX - 64);
         int viewY = Math.Max(0, pixelY - 64);
         _ = map.SetViewPort(viewX, viewY, mapLevel: level, width: 1_600, height: 937);
-        mouseX = pixelX - map.ViewPixelX;
-        mouseY = pixelY - map.ViewPixelY;
+        int mouseX = pixelX - map.ViewPixelX;
+        int mouseY = pixelY - map.ViewPixelY;
         if (mouseX < 0 || mouseY < 0)
         {
-            return false;
+            return null;
         }
 
         map.Mouse.Move(ShiftStates.None, viewX: mouseX, viewY: mouseY);
-        return map.Mouse.HexX == x && map.Mouse.HexY == y;
+        return map.Mouse.HexX == x && map.Mouse.HexY == y ? new PixelPoint(mouseX, mouseY) : null;
     }
 
     private static bool SelectionActive(StrategicMap map) => map.TargetSelection.Status.Contains(TargetSelectionStatuses.Activated);
@@ -1160,9 +1172,18 @@ internal static partial class SpellSweep
         }
     }
 
-    private static Battle? TryOpenBattle(StrategicMap map, Hero hero, out string? reason)
+    // The battle that a cast opened, or why there is none.
+    private readonly union BattleAttempt(Battle, Verdict.Refused)
     {
-        reason = null;
+        // The default hash reaches the identity hash of the case object, and game code takes no identity hash (issue 417).
+        public override int GetHashCode()
+            => throw new NotSupportedException("BattleAttempt does not support identity hashing on the game thread (issue 417).");
+
+        public readonly string? Reason => this is Verdict.Refused refusal ? refusal.Reason : null;
+    }
+
+    private static BattleAttempt OpenBattle(StrategicMap map, Hero hero)
+    {
         if (map.Combat is Battle open && FindCasterUnit(open, hero: hero) is not null)
         {
             return open;
@@ -1170,8 +1191,7 @@ internal static partial class SpellSweep
 
         if (hero.ArmyOwner is not Army casterArmy)
         {
-            reason = "the caster has no army";
-            return null;
+            return new Verdict.Refused("the caster has no army");
         }
 
         if (map.Combat is not null)
@@ -1191,8 +1211,7 @@ internal static partial class SpellSweep
         Army? enemy = FootingEnemy(map, casterArmy: casterArmy, hero: hero);
         if (enemy is null)
         {
-            reason = "the fixture has no enemy army next to the caster";
-            return null;
+            return new Verdict.Refused("the fixture has no enemy army next to the caster");
         }
 
         for (int i = 0; i < enemy.Units.Count; i++)
@@ -1222,8 +1241,7 @@ internal static partial class SpellSweep
         if (!ready)
         {
             map.DestroyCombat();
-            reason = "the battle setup was refused";
-            return null;
+            return new Verdict.Refused("the battle setup was refused");
         }
 
         _ = StackAlly(map, army: casterArmy, wound: true);
@@ -1247,8 +1265,7 @@ internal static partial class SpellSweep
         {
             ReportFooting(map, hero: hero, casterArmy: casterArmy, enemy: enemy);
             map.DestroyCombat();
-            reason = "the caster has no combat unit";
-            return null;
+            return new Verdict.Refused("the caster has no combat unit");
         }
 
         battle.Initialize();
@@ -1263,10 +1280,9 @@ internal static partial class SpellSweep
                 map.DestroyCombat();
             }
 
-            reason = combatResult == CombatResult.Idle
+            return new Verdict.Refused(combatResult == CombatResult.Idle
                 ? "the combat map file was refused"
-                : $"the battle start returned {combatResult}";
-            return null;
+                : $"the battle start returned {combatResult}");
         }
 
         return battle;
@@ -1275,7 +1291,7 @@ internal static partial class SpellSweep
     private static void ReportFooting(StrategicMap map, Hero hero, Army casterArmy, Army enemy)
     {
         MapField field = Container(map).GetField(enemy.Location.X, y: enemy.Location.Y, level: enemy.Location.MapLevel);
-        int terrain = field.TryGetTerrain(out TerrainType terrainType) ? terrainType.ToOriginal() : -1;
+        int terrain = field.TerrainNumber;
         int overlay = field.OverlayType.ToOriginal();
         bool member = false;
         for (int i = 0; i < casterArmy.Units.Count; i++)
@@ -1570,9 +1586,9 @@ internal static partial class SpellSweep
 
         for (int i = 0; i < extras.Count; i++)
         {
-            if (TryParkHex(map, hero: hero, hexX: out int hexX, hexY: out int hexY, level: out int level))
+            if (FindParkHex(map, hero: hero) is { } parkHex)
             {
-                InSynchronizedPlay(map, () => _ = extras[i].Place(hexX, Y: hexY, L: level, player: hero.Player, mode: UnitPlaceModes.NeglectEmptyPlayerLocation));
+                InSynchronizedPlay(map, () => _ = extras[i].Place(parkHex.X, Y: parkHex.Y, L: parkHex.MapLevel, player: hero.Player, mode: UnitPlaceModes.NeglectEmptyPlayerLocation));
             }
         }
 
@@ -1582,11 +1598,11 @@ internal static partial class SpellSweep
         hero.UpdateEnchanted();
     }
 
-    private static bool TryParkHex(StrategicMap map, Hero hero, out int hexX, out int hexY, out int level)
+    // A free dirt hex away from the hero, and null when the level has none.
+    private static MapCoordinate? FindParkHex(StrategicMap map, Hero hero)
     {
         MapCoordinate origin = hero.GetLocation();
-        level = origin.MapLevel;
-        MapLevel mapLevel = Container(map).GetMapLevel(level);
+        MapLevel mapLevel = Container(map).GetMapLevel(origin.MapLevel);
         for (int y = 0; y < mapLevel.Height; y++)
         {
             for (int x = 0; x < mapLevel.Width; x++)
@@ -1602,18 +1618,14 @@ internal static partial class SpellSweep
                     continue;
                 }
 
-                if (field.TryGetTerrain(out TerrainType terrain) && terrain == TerrainType.Dirt)
+                if (field.TryGetTerrain() is TerrainType.Dirt)
                 {
-                    hexX = x;
-                    hexY = y;
-                    return true;
+                    return new MapCoordinate((sbyte)x, (sbyte)y, origin.MapLevel);
                 }
             }
         }
 
-        hexX = 0;
-        hexY = 0;
-        return false;
+        return null;
     }
 
     private static void ClearEnchantments(Troop troop)
@@ -1814,7 +1826,7 @@ internal static partial class SpellSweep
             }
         }
 
-        if (!TryCombatNeighbor(combatMap, originX: casterSprite.HexX, originY: casterSprite.HexY, neighborIndex: 0, hexX: out int hexX, hexY: out int hexY))
+        if (FindCombatNeighbor(combatMap, originX: casterSprite.HexX, originY: casterSprite.HexY, neighborIndex: 0) is not ({ } hexX, { } hexY))
         {
             return;
         }
@@ -1931,7 +1943,7 @@ internal static partial class SpellSweep
                 continue;
             }
 
-            if (!TryCombatNeighbor(combatMap, originX: originX, originY: originY, neighborIndex: neighborIndex, hexX: out int hexX, hexY: out int hexY))
+            if (FindCombatNeighbor(combatMap, originX: originX, originY: originY, neighborIndex: neighborIndex) is not ({ } hexX, { } hexY))
             {
                 continue;
             }
@@ -1948,18 +1960,16 @@ internal static partial class SpellSweep
         }
     }
 
-    private static bool TryCombatNeighbor(CombatMap combatMap, int originX, int originY, int neighborIndex, out int hexX, out int hexY)
+    private static HexPosition? FindCombatNeighbor(CombatMap combatMap, int originX, int originY, int neighborIndex)
     {
-        hexX = originX;
-        hexY = originY;
         if (combatMap.MapContainer is not MapContainer container || container.LevelCount == 0)
         {
-            return false;
+            return null;
         }
 
         MapLevel level = container.GetMapLevel(0);
         int seenCount = 0;
-        HexNumberWalkData.InitializeHexNumberWalk(out HexNumberWalkData walk, originX, originY, radius: 0);
+        HexNumberWalkData walk = new(originX, originY, radius: 0);
         while (walk.Radius <= 2)
         {
             if (walk.HexNumber != 0
@@ -1970,18 +1980,16 @@ internal static partial class SpellSweep
             {
                 if (seenCount == neighborIndex)
                 {
-                    hexX = walk.X;
-                    hexY = walk.Y;
-                    return true;
+                    return new HexPosition(walk.X, walk.Y);
                 }
 
                 seenCount++;
             }
 
-            HexNumberWalkData.WalkToNextHexNumber(ref walk);
+            walk.Advance();
         }
 
-        return false;
+        return null;
     }
 
     private static CombatUnit? FindCasterUnit(Battle battle, Hero hero)
@@ -2053,11 +2061,12 @@ internal static partial class SpellSweep
         }
     }
 
-    private static bool TryPrepare(StrategicMap map, [NotNullWhen(true)] out Player? player, [NotNullWhen(true)] out Hero? hero, out string? reason)
+    // Seats the caster and gives the map what the casts need. Null is a map without a caster, see NoCaster.
+    private static (Player Player, Hero Hero)? PrepareCaster(StrategicMap map)
     {
-        if (!TryChooseCaster(map, player: out player, hero: out hero, reason: out reason))
+        if (ChooseCaster(map) is not ({ } player, { } hero))
         {
-            return false;
+            return null;
         }
 
         Seat(map, player: player);
@@ -2099,7 +2108,7 @@ internal static partial class SpellSweep
         CoverCost(hero);
         Refill(player, hero: hero, mana: ManaBudget(map));
         PrepareArena(map, player: player, hero: hero);
-        return true;
+        return (player, hero);
     }
 
     // The sweep asks every spell through its own target check. The arena gives that check
@@ -2135,14 +2144,14 @@ internal static partial class SpellSweep
         {
             SetTerrain(map, hexX: neighbors[1].X, hexY: neighbors[1].Y, level: neighbors[1].MapLevel, terrain: TerrainType.Water);
             MapField watered = Container(map).GetField(neighbors[1].X, y: neighbors[1].Y, level: neighbors[1].MapLevel);
-            water = watered.TryGetTerrain(out TerrainType terrain) && terrain == TerrainType.Water;
+            water = watered.TryGetTerrain() is TerrainType.Water;
         }
 
-        int nearestDistance = NearestEnemyCity(map, hero: hero, standingCount: out int standingCount, razedCount: out int razedCount);
+        (int nearestDistance, int standingCount, int razedCount) = NearestEnemyCity(map, hero: hero);
         if (razedCount == 0 && standingCount >= 2)
         {
             RazeSpareCity(map, hero: hero);
-            nearestDistance = NearestEnemyCity(map, hero: hero, standingCount: out standingCount, razedCount: out razedCount);
+            (nearestDistance, standingCount, razedCount) = NearestEnemyCity(map, hero: hero);
         }
 
         Line($"arena neighbors={neighbors.Count.ToString(CultureInfo.InvariantCulture)} placed={(placed ? "yes" : "no")} water={(water ? "yes" : "no")} standing={standingCount.ToString(CultureInfo.InvariantCulture)} razed={razedCount.ToString(CultureInfo.InvariantCulture)} nearest={nearestDistance.ToString(CultureInfo.InvariantCulture)}");
@@ -2198,7 +2207,7 @@ internal static partial class SpellSweep
         }
 
         int range = spell.SpellId == SpellId.DispelMagic ? 4 : 12;
-        if (!TryFirstRangeHex(map, hero: hero, range: range, hexX: out int hexX, hexY: out int hexY, level: out int level))
+        if (FindFirstRangeHex(map, hero: hero, range: range) is not ({ } hexX, { } hexY, { } level))
         {
             return;
         }
@@ -2287,7 +2296,7 @@ internal static partial class SpellSweep
     private static void PrepareGroundHexes(StrategicMap map, int hexX, int hexY, int level)
     {
         MapLevel mapLevel = Container(map).GetMapLevel(level);
-        HexNumberWalkData.InitializeHexNumberWalk(out HexNumberWalkData walk, hexX, hexY, radius: 0);
+        HexNumberWalkData walk = new(hexX, hexY, radius: 0);
         while (walk.Radius <= 1)
         {
             if (walk.X >= 0 && walk.Y >= 0 && walk.X < mapLevel.Width && walk.Y < mapLevel.Height)
@@ -2301,7 +2310,7 @@ internal static partial class SpellSweep
                 }
             }
 
-            HexNumberWalkData.WalkToNextHexNumber(ref walk);
+            walk.Advance();
         }
     }
 
@@ -2309,7 +2318,7 @@ internal static partial class SpellSweep
     {
         MapLevel mapLevel = Container(map).GetMapLevel(level);
         bool opened = false;
-        HexNumberWalkData.InitializeHexNumberWalk(out HexNumberWalkData walk, hexX, hexY, radius: 0);
+        HexNumberWalkData walk = new(hexX, hexY, radius: 0);
         while (walk.Radius <= 1)
         {
             if (walk.X >= 0 && walk.Y >= 0 && walk.X < mapLevel.Width && walk.Y < mapLevel.Height)
@@ -2323,7 +2332,7 @@ internal static partial class SpellSweep
                 }
             }
 
-            HexNumberWalkData.WalkToNextHexNumber(ref walk);
+            walk.Advance();
         }
 
         if (!opened && hero.GetHits() > 1)
@@ -2342,7 +2351,7 @@ internal static partial class SpellSweep
         }
 
         MapLevel mapLevel = Container(map).GetMapLevel(location.MapLevel);
-        HexNumberWalkData.InitializeHexNumberWalk(out HexNumberWalkData walk, location.X, location.Y, radius: 0);
+        HexNumberWalkData walk = new(location.X, location.Y, radius: 0);
         while (walk.Radius <= ViewDiskRadius)
         {
             if (walk.X >= 0 && walk.Y >= 0 && walk.X < mapLevel.Width && walk.Y < mapLevel.Height)
@@ -2350,7 +2359,7 @@ internal static partial class SpellSweep
                 mapLevel.GetField(walk.X, y: walk.Y).SetExplored(player.PlayerIndex, value: false);
             }
 
-            HexNumberWalkData.WalkToNextHexNumber(ref walk);
+            walk.Advance();
         }
     }
 
@@ -2385,7 +2394,7 @@ internal static partial class SpellSweep
         }
 
         MapLevel mapLevel = Container(map).GetMapLevel(location.MapLevel);
-        HexNumberWalkData.InitializeHexNumberWalk(out HexNumberWalkData walk, location.X, location.Y, radius: 0);
+        HexNumberWalkData walk = new(location.X, location.Y, radius: 0);
         while (walk.Radius <= ViewDiskRadius)
         {
             if (walk.X >= 0 && walk.Y >= 0 && walk.X < mapLevel.Width && walk.Y < mapLevel.Height
@@ -2394,7 +2403,7 @@ internal static partial class SpellSweep
                 mapLevel.GetField(walk.X, y: walk.Y).SetExplored(warPlayer.PlayerIndex, value: true);
             }
 
-            HexNumberWalkData.WalkToNextHexNumber(ref walk);
+            walk.Advance();
         }
     }
 
@@ -2404,7 +2413,7 @@ internal static partial class SpellSweep
         ClearDiskArmies(map, hero: hero, hexX: hexX, hexY: hexY, level: level, radius: RejuvenateRadius);
         ClearDiskSprites(map, hexX: hexX, hexY: hexY, level: level, radius: RejuvenateRadius);
         MapLevel mapLevel = Container(map).GetMapLevel(level);
-        HexNumberWalkData.InitializeHexNumberWalk(out HexNumberWalkData walk, hexX, hexY, radius: 0);
+        HexNumberWalkData walk = new(hexX, hexY, radius: 0);
         while (walk.Radius <= RejuvenateRadius)
         {
             if (walk.X >= 0 && walk.Y >= 0 && walk.X < mapLevel.Width && walk.Y < mapLevel.Height)
@@ -2417,7 +2426,7 @@ internal static partial class SpellSweep
                 }
             }
 
-            HexNumberWalkData.WalkToNextHexNumber(ref walk);
+            walk.Advance();
         }
     }
 
@@ -2539,13 +2548,13 @@ internal static partial class SpellSweep
     {
         ClearDiskArmies(map, hero: hero, hexX: hexX, hexY: hexY, level: level, radius: 1);
         MapLevel mapLevel = Container(map).GetMapLevel(level);
-        HexNumberWalkData.InitializeHexNumberWalk(out HexNumberWalkData walk, hexX, hexY, radius: 0);
+        HexNumberWalkData walk = new(hexX, hexY, radius: 0);
         while (walk.Radius <= 1)
         {
             if (walk.X >= 0 && walk.Y >= 0 && walk.X < mapLevel.Width && walk.Y < mapLevel.Height)
             {
                 MapField field = mapLevel.GetField(walk.X, y: walk.Y);
-                bool border = field.TryGetTerrain(out TerrainType current) && current == TerrainType.Border;
+                bool border = field.TryGetTerrain() is TerrainType.Border;
                 if (!border && field.GetArmyHexSprite() is null && field.FindNoneTransparentHexSprite(typeof(Structure)) is null)
                 {
                     SetTerrain(map, hexX: walk.X, hexY: walk.Y, level: level, terrain: TerrainType.Dirt);
@@ -2553,7 +2562,7 @@ internal static partial class SpellSweep
                 }
             }
 
-            HexNumberWalkData.WalkToNextHexNumber(ref walk);
+            walk.Advance();
         }
     }
 
@@ -2563,13 +2572,13 @@ internal static partial class SpellSweep
         ClearDiskArmies(map, hero: hero, hexX: hexX, hexY: hexY, level: level, radius: radius);
         ClearDiskSprites(map, hexX: hexX, hexY: hexY, level: level, radius: radius);
         MapLevel mapLevel = Container(map).GetMapLevel(level);
-        HexNumberWalkData.InitializeHexNumberWalk(out HexNumberWalkData walk, hexX, hexY, radius: 0);
+        HexNumberWalkData walk = new(hexX, hexY, radius: 0);
         while (walk.Radius <= radius)
         {
             if (walk.X >= 0 && walk.Y >= 0 && walk.X < mapLevel.Width && walk.Y < mapLevel.Height)
             {
                 MapField field = mapLevel.GetField(walk.X, y: walk.Y);
-                bool border = field.TryGetTerrain(out TerrainType current) && current == TerrainType.Border;
+                bool border = field.TryGetTerrain() is TerrainType.Border;
                 if (!border && field.GetArmyHexSprite() is null && field.FindNoneTransparentHexSprite(typeof(Structure)) is null)
                 {
                     SetTerrain(map, hexX: walk.X, hexY: walk.Y, level: level, terrain: terrain);
@@ -2577,7 +2586,7 @@ internal static partial class SpellSweep
                 }
             }
 
-            HexNumberWalkData.WalkToNextHexNumber(ref walk);
+            walk.Advance();
         }
     }
 
@@ -2602,7 +2611,7 @@ internal static partial class SpellSweep
     }
 
     private static bool WaterTerrain(MapField field)
-        => field.TryGetTerrain(out TerrainType terrain) && terrain is TerrainType.Water or TerrainType.UndergroundWater;
+        => field.TryGetTerrain() is TerrainType.Water or TerrainType.UndergroundWater;
 
     private static bool NonFlyingSwimmer(ArmyHexSprite army)
     {
@@ -2664,13 +2673,13 @@ internal static partial class SpellSweep
     private static void SetDiskTerrain(StrategicMap map, int hexX, int hexY, int level, TerrainType terrain)
     {
         MapLevel mapLevel = Container(map).GetMapLevel(level);
-        HexNumberWalkData.InitializeHexNumberWalk(out HexNumberWalkData walk, hexX, hexY, radius: 0);
+        HexNumberWalkData walk = new(hexX, hexY, radius: 0);
         while (walk.Radius <= 1)
         {
             if (walk.X >= 0 && walk.Y >= 0 && walk.X < mapLevel.Width && walk.Y < mapLevel.Height)
             {
                 MapField field = mapLevel.GetField(walk.X, y: walk.Y);
-                bool border = field.TryGetTerrain(out TerrainType current) && current == TerrainType.Border;
+                bool border = field.TryGetTerrain() is TerrainType.Border;
                 if (!border && field.GetArmyHexSprite() is null && field.FindNoneTransparentHexSprite(typeof(Structure)) is null)
                 {
                     SetTerrain(map, walk.X, walk.Y, level: level, terrain: terrain);
@@ -2678,7 +2687,7 @@ internal static partial class SpellSweep
                 }
             }
 
-            HexNumberWalkData.WalkToNextHexNumber(ref walk);
+            walk.Advance();
         }
     }
 
@@ -2686,7 +2695,7 @@ internal static partial class SpellSweep
     {
         MapLevel mapLevel = Container(map).GetMapLevel(level);
         List<HexSprite> sprites = [];
-        HexNumberWalkData.InitializeHexNumberWalk(out HexNumberWalkData walk, hexX, hexY, radius: 0);
+        HexNumberWalkData walk = new(hexX, hexY, radius: 0);
         while (walk.Radius <= radius)
         {
             if (walk.X >= 0 && walk.Y >= 0 && walk.X < mapLevel.Width && walk.Y < mapLevel.Height)
@@ -2701,7 +2710,7 @@ internal static partial class SpellSweep
                 }
             }
 
-            HexNumberWalkData.WalkToNextHexNumber(ref walk);
+            walk.Advance();
         }
 
         for (int i = 0; i < sprites.Count; i++)
@@ -2714,7 +2723,7 @@ internal static partial class SpellSweep
     {
         MapLevel mapLevel = Container(map).GetMapLevel(level);
         List<ArmyHexSprite> armies = [];
-        HexNumberWalkData.InitializeHexNumberWalk(out HexNumberWalkData walk, hexX, hexY, radius: 0);
+        HexNumberWalkData walk = new(hexX, hexY, radius: 0);
         while (walk.Radius <= radius)
         {
             if (walk.X >= 0 && walk.Y >= 0 && walk.X < mapLevel.Width && walk.Y < mapLevel.Height
@@ -2724,7 +2733,7 @@ internal static partial class SpellSweep
                 armies.Add(army);
             }
 
-            HexNumberWalkData.WalkToNextHexNumber(ref walk);
+            walk.Advance();
         }
 
         for (int i = 0; i < armies.Count; i++)
@@ -2737,7 +2746,7 @@ internal static partial class SpellSweep
     {
         bool caster = hero.ArmyOwner?.GetArmyHexSprite() == army;
         MapLevel mapLevel = Container(map).GetMapLevel(level);
-        HexNumberWalkData.InitializeHexNumberWalk(out HexNumberWalkData walk, hexX, hexY, radius: 0);
+        HexNumberWalkData walk = new(hexX, hexY, radius: 0);
         while (walk.Radius <= 30)
         {
             if (walk.Radius > diskRadius
@@ -2745,12 +2754,12 @@ internal static partial class SpellSweep
                 && (!caster || HexGeometry.DeltaHexToRadius(walk.X, walk.Y, hexX, hexY) <= 12))
             {
                 MapField field = mapLevel.GetField(walk.X, y: walk.Y);
-                bool border = field.TryGetTerrain(out TerrainType terrain) && terrain == TerrainType.Border;
+                bool border = field.TryGetTerrain() is TerrainType.Border;
                 if (border
                     || field.GetArmyHexSprite() is not null
                     || field.FindNoneTransparentHexSprite(typeof(Structure)) is not null)
                 {
-                    HexNumberWalkData.WalkToNextHexNumber(ref walk);
+                    walk.Advance();
                     continue;
                 }
 
@@ -2762,7 +2771,7 @@ internal static partial class SpellSweep
                 }
             }
 
-            HexNumberWalkData.WalkToNextHexNumber(ref walk);
+            walk.Advance();
         }
     }
 
@@ -2871,15 +2880,12 @@ internal static partial class SpellSweep
     private static void RazeCity(StrategicMap map, City city)
         => InSynchronizedPlay(map, () => city.SetRazed(value: true));
 
-    private static bool TryFirstRangeHex(StrategicMap map, Hero hero, int range, out int hexX, out int hexY, out int level)
+    private static MapCoordinate? FindFirstRangeHex(StrategicMap map, Hero hero, int range)
     {
-        hexX = 0;
-        hexY = 0;
-        level = 0;
         MapCoordinate origin = hero.GetLocation();
         if (origin.MapLevel < 0)
         {
-            return false;
+            return null;
         }
 
         for (int scanLevel = 0; scanLevel < Container(map).LevelCount; scanLevel++)
@@ -2895,25 +2901,22 @@ internal static partial class SpellSweep
                     }
 
                     MapField field = mapLevel.GetField(x, y: y);
-                    if (field.TryGetTerrain(out TerrainType terrain) && terrain == TerrainType.Border)
+                    if (field.TryGetTerrain() is TerrainType.Border)
                     {
                         continue;
                     }
 
-                    if (!MouseLands(map, x: x, y: y, level: scanLevel, mouseX: out _, mouseY: out _))
+                    if (PointAtHex(map, x: x, y: y, level: scanLevel) is null)
                     {
                         continue;
                     }
 
-                    hexX = x;
-                    hexY = y;
-                    level = scanLevel;
-                    return true;
+                    return new MapCoordinate((sbyte)x, (sbyte)y, (sbyte)scanLevel);
                 }
             }
         }
 
-        return false;
+        return null;
     }
 
     // Remedy and Healing Water need a wound. Every other cast starts from full health so a five-point hit does not remove the caster.
@@ -2946,7 +2949,7 @@ internal static partial class SpellSweep
             return;
         }
 
-        HexNumberWalkData.InitializeHexNumberWalk(out HexNumberWalkData walk, location.X, location.Y, radius: 0);
+        HexNumberWalkData walk = new(location.X, location.Y, radius: 0);
         while (walk.Radius <= 2)
         {
             if (walk.HexNumber != 0
@@ -2959,14 +2962,14 @@ internal static partial class SpellSweep
                     SetTerrain(map, hexX: walk.X, hexY: walk.Y, level: location.MapLevel, terrain: TerrainType.Water);
                     // UpdateOverlayType copies the overlay from the sprites, so the terrain routine cannot clear one.
                     field.OverlayType = null;
-                    if (field.TryGetTerrain(out TerrainType terrain) && terrain == TerrainType.Water)
+                    if (field.TryGetTerrain() is TerrainType.Water)
                     {
                         return;
                     }
                 }
             }
 
-            HexNumberWalkData.WalkToNextHexNumber(ref walk);
+            walk.Advance();
         }
     }
 
@@ -3109,7 +3112,7 @@ internal static partial class SpellSweep
         }
 
         MapLevel level = Container(map).GetMapLevel(city.HexLevel);
-        HexNumberWalkData.InitializeHexNumberWalk(out HexNumberWalkData walk, city.HexX, city.HexY, radius: 0);
+        HexNumberWalkData walk = new(city.HexX, city.HexY, radius: 0);
         while (walk.Radius <= 12)
         {
             if (walk.HexNumber != 0
@@ -3125,7 +3128,7 @@ internal static partial class SpellSweep
                 }
             }
 
-            HexNumberWalkData.WalkToNextHexNumber(ref walk);
+            walk.Advance();
         }
 
         return false;
@@ -3190,7 +3193,7 @@ internal static partial class SpellSweep
 
         MapLevel mapLevel = Container(map).GetMapLevel(origin.MapLevel);
         List<ArmyHexSprite> armies = [];
-        HexNumberWalkData.InitializeHexNumberWalk(out HexNumberWalkData walk, origin.X, origin.Y, radius: 0);
+        HexNumberWalkData walk = new(origin.X, origin.Y, radius: 0);
         while (walk.Radius <= 1)
         {
             if (walk.X >= 0 && walk.Y >= 0 && walk.X < mapLevel.Width && walk.Y < mapLevel.Height
@@ -3202,7 +3205,7 @@ internal static partial class SpellSweep
                 armies.Add(sprite);
             }
 
-            HexNumberWalkData.WalkToNextHexNumber(ref walk);
+            walk.Advance();
         }
 
         for (int i = 0; i < armies.Count; i++)
@@ -3272,7 +3275,7 @@ internal static partial class SpellSweep
                 }
 
                 MapField field = Container(map).GetField(candidate.Location.X, y: candidate.Location.Y, level: candidate.Location.MapLevel);
-                int terrainType = field.TryGetTerrain(out TerrainType terrain) ? terrain.ToOriginal() : -1;
+                int terrainType = field.TerrainNumber;
                 if (hero.ValidTerrain(terrainType, overlayType: field.OverlayType.ToOriginal()))
                 {
                     return candidate;
@@ -3300,7 +3303,7 @@ internal static partial class SpellSweep
     private static List<MapCoordinate> EmptyNeighbors(StrategicMap map, MapCoordinate origin)
     {
         List<MapCoordinate> found = [];
-        HexNumberWalkData.InitializeHexNumberWalk(out HexNumberWalkData walk, origin.X, origin.Y, radius: 0);
+        HexNumberWalkData walk = new(origin.X, origin.Y, radius: 0);
         while (walk.Radius <= 1)
         {
             if (walk.HexNumber != 0
@@ -3314,7 +3317,7 @@ internal static partial class SpellSweep
                 }
             }
 
-            HexNumberWalkData.WalkToNextHexNumber(ref walk);
+            walk.Advance();
         }
 
         return found;
@@ -3352,10 +3355,10 @@ internal static partial class SpellSweep
         return placed;
     }
 
-    private static int NearestEnemyCity(StrategicMap map, Hero hero, out int standingCount, out int razedCount)
+    private static (int, int StandingCount, int RazedCount) NearestEnemyCity(StrategicMap map, Hero hero)
     {
-        standingCount = 0;
-        razedCount = 0;
+        int standingCount = 0;
+        int razedCount = 0;
         int nearestDistance = -1;
         MapCoordinate location = hero.GetLocation();
         List<City> cities = [];
@@ -3391,7 +3394,7 @@ internal static partial class SpellSweep
             }
         }
 
-        return nearestDistance;
+        return (nearestDistance, standingCount, razedCount);
     }
 
     private static void RazeSpareCity(StrategicMap map, Hero hero)
@@ -3447,11 +3450,8 @@ internal static partial class SpellSweep
     // The caster is a living hero already standing in an activated army on the surface.
     // One with an enemy on a neighboring hex can also open the tactical battle.
     // Day 1 of a non-campaign map with unfixed leaders clears Leader.Owner, so the sweep stacks that leader again.
-    private static bool TryChooseCaster(StrategicMap map, [NotNullWhen(true)] out Player? player, [NotNullWhen(true)] out Hero? hero, out string? reason)
+    private static (Player Player, Hero Hero)? ChooseCaster(StrategicMap map)
     {
-        player = null;
-        hero = null;
-        reason = null;
         RestackDetachedLeaders(map);
         // The loaded map keeps its only hero on the independent seat. A cast from that seat
         // explores nothing, so the hero's army moves to a playing seat before the search.
@@ -3460,10 +3460,9 @@ internal static partial class SpellSweep
         // (Player.PAS line 1105). GetExplored rotates by the seat and leaves the carry set
         // when the count is 0 (AoWHSMap.PAS line 34), so ExploreArea writes nothing for that seat.
         Player? current = map.Players.GetPlayers(map.CurrentPlayer);
-        if (current is not null && IsPlayingSeat(current) && TryFindHero(map, player: current, requireEnemy: true, hero: out hero))
+        if (current is not null && IsPlayingSeat(current) && TryFindHero(map, player: current, requireEnemy: true, hero: out Hero? hero))
         {
-            player = current;
-            return true;
+            return (current, hero);
         }
 
         for (int i = 0; i < map.Players.Count; i++)
@@ -3476,15 +3475,13 @@ internal static partial class SpellSweep
 
             if (TryFindHero(map, player: candidate, requireEnemy: true, hero: out hero))
             {
-                player = candidate;
-                return true;
+                return (candidate, hero);
             }
         }
 
         if (current is not null && IsPlayingSeat(current) && TryFindHero(map, player: current, requireEnemy: false, hero: out hero))
         {
-            player = current;
-            return true;
+            return (current, hero);
         }
 
         for (int i = 0; i < map.Players.Count; i++)
@@ -3497,14 +3494,15 @@ internal static partial class SpellSweep
 
             if (TryFindHero(map, player: candidate, requireEnemy: false, hero: out hero))
             {
-                player = candidate;
-                return true;
+                return (candidate, hero);
             }
         }
 
-        reason = "the map has no living hero of a playing seat in an activated army on the surface.";
-        return false;
+        return null;
     }
+
+    // Why PrepareCaster found no caster.
+    private const string NoCaster = "the map has no living hero of a playing seat in an activated army on the surface.";
 
     // Day 1 start leaves the leader out of every army and out of the hero list.
     // A cast needs a location, and the player-heroes rule needs the list, so the leader joins both again.
@@ -3799,8 +3797,6 @@ internal static partial class SpellSweep
     {
         int armyCount = 0;
         int placementHash = 1;
-        int exploredHash = 1;
-        int fogTotal = 0;
         for (int i = 0; i < map.Players.Count; i++)
         {
             Player? player = map.Players.GetPlayers(i);
@@ -3840,13 +3836,10 @@ internal static partial class SpellSweep
             statusHash = unchecked((statusHash * 31) + (int)troop.UnitStatus);
         }
 
-        int terrainHash = 0;
-        int overlayHash = 0;
-        int spriteHash = 1;
-        MixContainerFields(map, container: Container(map), terrainHash: ref terrainHash, overlayHash: ref overlayHash, exploredHash: ref exploredHash, fogTotal: ref fogTotal, spriteHash: ref spriteHash);
+        ContainerDigest digest = MixContainerFields(new ContainerDigest(TerrainHash: 0, OverlayHash: 0, ExploredHash: 1, FogTotal: 0, SpriteHash: 1), map, container: Container(map));
         if (map.CombatMap?.MapContainer is MapContainer combatContainer)
         {
-            MixContainerFields(map, container: combatContainer, terrainHash: ref terrainHash, overlayHash: ref overlayHash, exploredHash: ref exploredHash, fogTotal: ref fogTotal, spriteHash: ref spriteHash);
+            digest = MixContainerFields(digest, map, container: combatContainer);
             if (map.Combat is Battle battle)
             {
                 for (int i = 0; i < battle.CombatData.GetCount(); i++)
@@ -3861,7 +3854,7 @@ internal static partial class SpellSweep
             }
         }
 
-        spriteHash = MixSprites(spriteHash, list: map.DynamicFixedVisibleHexSprite);
+        int spriteHash = MixSprites(digest.SpriteHash, list: map.DynamicFixedVisibleHexSprite);
         spriteHash = MixSprites(spriteHash, list: map.DynamicVisibleHexSprite);
 
         int enchantmentHash = Globals(map).Enchantments.Count;
@@ -3891,11 +3884,11 @@ internal static partial class SpellSweep
             ArmyCount: armyCount,
             PlacementHash: placementHash,
             EnchantmentHash: enchantmentHash,
-            TerrainHash: terrainHash,
-            OverlayHash: overlayHash,
+            TerrainHash: digest.TerrainHash,
+            OverlayHash: digest.OverlayHash,
             AbilityHash: abilityHash,
-            ExploredHash: exploredHash,
-            FogTotal: fogTotal,
+            ExploredHash: digest.ExploredHash,
+            FogTotal: digest.FogTotal,
             CityHash: cityHash,
             SpriteHash: spriteHash,
             StatusHash: statusHash);
@@ -3972,8 +3965,13 @@ internal static partial class SpellSweep
         return names.Count == 0 ? "none" : string.Join(",", values: names);
     }
 
-    private static void MixContainerFields(StrategicMap map, MapContainer container, ref int terrainHash, ref int overlayHash, ref int exploredHash, ref int fogTotal, ref int spriteHash)
+    // The part of the digest that comes from the fields of the map and of the battle.
+    private readonly record struct ContainerDigest(int TerrainHash, int OverlayHash, int ExploredHash, int FogTotal, int SpriteHash);
+
+    // Mixes the fields of one container into the digest.
+    private static ContainerDigest MixContainerFields(ContainerDigest digest, StrategicMap map, MapContainer container)
     {
+        (int terrainHash, int overlayHash, int exploredHash, int fogTotal, int spriteHash) = digest;
         for (int level = 0; level < container.LevelCount; level++)
         {
             MapLevel mapLevel = container.GetMapLevel(level);
@@ -3982,7 +3980,7 @@ internal static partial class SpellSweep
                 for (int x = 0; x < mapLevel.Width; x++)
                 {
                     MapField field = mapLevel.GetField(x, y: y);
-                    if (field.TryGetTerrain(out TerrainType terrainType))
+                    if (field.TryGetTerrain() is TerrainType terrainType)
                     {
                         terrainHash = unchecked((terrainHash * 31) + (int)terrainType);
                     }
@@ -4004,6 +4002,8 @@ internal static partial class SpellSweep
                 }
             }
         }
+
+        return new ContainerDigest(terrainHash, overlayHash, exploredHash, fogTotal, spriteHash);
     }
 
     // A cast image, a twinkle, a projectile and a range highlight are on the map for the screen.

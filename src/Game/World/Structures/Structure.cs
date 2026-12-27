@@ -163,7 +163,7 @@ public partial class Structure(CustomNode? owner) : FixedImageLibraryTerrainMapO
     // Structur.PAS:1647
     public override void Show(int pixelXSurface, int pixelYSurface, in LockedSurface lockedSurface)
     {
-        HexGeometry.HexToPixel(StoredHexX, StoredHexY, out int pixelX, out int pixelY);
+        (int pixelX, int pixelY) = HexGeometry.HexToPixel(StoredHexX, StoredHexY);
         Resource.Show(pixelX - pixelXSurface, pixelY - pixelYSurface, lockedSurface, structure: this);
     }
 
@@ -270,9 +270,8 @@ public partial class Structure(CustomNode? owner) : FixedImageLibraryTerrainMapO
         return null;
     }
 
-    public virtual bool GetDefenseRequirements(PlayerId? player, ref DefenseRequirements requirements, MapFieldVisit visit)
-        => Resource.TerrainList.Terrain[visit.HexNumber].Value is not null
-            && GetDefenseRequirements(player.NormalizeOptional(), requirements: ref requirements);
+    public virtual DefenseRequirements? GetDefenseRequirements(PlayerId? player, MapFieldVisit visit)
+        => Resource.TerrainList.Terrain[visit.HexNumber].Value is not null ? GetDefenseRequirements(player.NormalizeOptional()) : null;
 
     public virtual bool ConnectsRoads(MapFieldVisit visit)
             => Resource.TerrainList.Terrain[visit.HexNumber].Value is not null && Resource.ConnectRoads;
@@ -309,7 +308,7 @@ public partial class Structure(CustomNode? owner) : FixedImageLibraryTerrainMapO
     {
         if (!GetEngine().StrategicMap.FogEnabled || !Fogged)
         {
-            HexGeometry.PixelToHex(pixelX, vertical: pixelY, out int x, out int y);
+            (int x, int y) = HexGeometry.PixelToHex(pixelX, vertical: pixelY);
             int hexNumber = HexGeometry.DeltaHexToHexNumber(Owner.HexX, Owner.HexY, x, y);
             return hexNumber < Resource.TerrainList.Count && (Resource.TerrainList.Terrain[hexNumber].Value is not null || Resource.TerrainList.Overlay[hexNumber].Value is not null);
         }
@@ -509,7 +508,8 @@ public partial class Structure(CustomNode? owner) : FixedImageLibraryTerrainMapO
     }
 
     // Structur.PAS:1505
-    public virtual bool GetDefenseRequirements(PlayerId? player, ref DefenseRequirements requirements) => false;
+    // The strength that the structure needs, and null for a structure that nobody defends.
+    public virtual DefenseRequirements? GetDefenseRequirements(PlayerId? player) => null;
 
     // Structur.PAS:1502
     public virtual DefensePriority GetDefensePriority() => DefensePriority.None;
@@ -603,7 +603,7 @@ public partial class Structure(CustomNode? owner) : FixedImageLibraryTerrainMapO
     // Structur.PAS:1639
     public virtual void ShowShadow(int pixelXSurface, int pixelYSurface, in LockedSurface lockedSurface)
     {
-        HexGeometry.HexToPixel(StoredHexX, StoredHexY, out int pixelX, out int pixelY);
+        (int pixelX, int pixelY) = HexGeometry.HexToPixel(StoredHexX, StoredHexY);
         // Only a resource with sequences casts a shadow.
         _ = Resource.ImageSequenceList!.Show(90, pixelX - pixelXSurface, pixelY - pixelYSurface, frame: 0, lockedSurface);
     }
@@ -832,7 +832,7 @@ public partial class Structure(CustomNode? owner) : FixedImageLibraryTerrainMapO
         bool result = false;
         if (PlayerIdExtensions.ToOriginal(player) >= 0)
         {
-            HexNumberWalkData.InitializeHexNumberWalk(out HexNumberWalkData walk, StoredHexX, StoredHexY, radius: 0);
+            HexNumberWalkData walk = new(StoredHexX, StoredHexY, radius: 0);
             while (true)
             {
                 int terrainCount = TerrainCount;
@@ -847,7 +847,7 @@ public partial class Structure(CustomNode? owner) : FixedImageLibraryTerrainMapO
                     result = GetEngine().StrategicMap.VisibleForPlayer(walk.X, walk.Y, hexLevel, player);
                 }
 
-                HexNumberWalkData.WalkToNextHexNumber(ref walk);
+                walk.Advance();
             }
         }
 
@@ -863,7 +863,7 @@ public partial class Structure(CustomNode? owner) : FixedImageLibraryTerrainMapO
         int result = 0;
         int count = TerrainCount;
         MapLevel level = Owner.Owner;
-        HexNumberWalkData.InitializeHexNumberWalk(out HexNumberWalkData walk, StoredHexX, StoredHexY, radius: 0);
+        HexNumberWalkData walk = new(StoredHexX, StoredHexY, radius: 0);
         while (walk.HexNumber < count)
         {
             if (Resource.TerrainList.Terrain[walk.HexNumber].Value is not null && walk.X >= 0 && walk.Y >= 0 && walk.X < level.Width && walk.Y < level.Height)
@@ -876,7 +876,7 @@ public partial class Structure(CustomNode? owner) : FixedImageLibraryTerrainMapO
                 }
             }
 
-            HexNumberWalkData.WalkToNextHexNumber(ref walk);
+            walk.Advance();
         }
 
         return result;
@@ -891,7 +891,7 @@ public partial class Structure(CustomNode? owner) : FixedImageLibraryTerrainMapO
             result = 0;
             int count = TerrainCount;
             MapLevel level = Owner.Owner;
-            HexNumberWalkData.InitializeHexNumberWalk(out HexNumberWalkData walk, StoredHexX, StoredHexY, radius: 0);
+            HexNumberWalkData walk = new(StoredHexX, StoredHexY, radius: 0);
             while (walk.HexNumber < count)
             {
                 if (Resource.TerrainList.Terrain[walk.HexNumber].Value is not null && walk.X >= 0 && walk.Y >= 0 && walk.X < level.Width && walk.Y < level.Height)
@@ -904,7 +904,7 @@ public partial class Structure(CustomNode? owner) : FixedImageLibraryTerrainMapO
                     }
                 }
 
-                HexNumberWalkData.WalkToNextHexNumber(ref walk);
+                walk.Advance();
             }
         }
         return result;
@@ -1061,14 +1061,12 @@ public partial class Structure(CustomNode? owner) : FixedImageLibraryTerrainMapO
     // Structur.PAS:1066
     public void UpdateRoads(MapField mapField)
     {
-        int x = default;
-        int y = default;
         MapLevel level = mapField.Owner;
         List<ushort> table = Resource.TerrainList.CreateSurroundingHexNumberTable();
         for (int i = 0, last = table.Count - 1; i <= last; i++)
         {
             int hexNumber = table[i];
-            HexGeometry.CenterHexNumberToHex(mapField.HexX, mapField.HexY, hexNumber: hexNumber, ref x, ref y);
+            (int x, int y) = HexGeometry.CenterHexNumberToHex(mapField.HexX, mapField.HexY, hexNumber: hexNumber);
             if (x >= 0 && y >= 0 && x < level.Width && y < level.Height)
             {
                 AbstractRoad? road = level.GetField(x, y).FindHexSprite<AbstractRoad>();
@@ -1088,7 +1086,7 @@ public partial class Structure(CustomNode? owner) : FixedImageLibraryTerrainMapO
         {
             int count = TerrainCount;
             MapLevel level = Owner.Owner;
-            HexNumberWalkData.InitializeHexNumberWalk(out HexNumberWalkData walk, StoredHexX, StoredHexY, radius: 0);
+            HexNumberWalkData walk = new(StoredHexX, StoredHexY, radius: 0);
             while (walk.HexNumber < count && Fogged)
             {
                 if (Resource.TerrainList.Terrain[walk.HexNumber].Value is not null && walk.X >= 0 && walk.Y >= 0 && walk.X < level.Width && walk.Y < level.Height)
@@ -1097,7 +1095,7 @@ public partial class Structure(CustomNode? owner) : FixedImageLibraryTerrainMapO
                     Fogged = field.FogCount == 0;
                 }
 
-                HexNumberWalkData.WalkToNextHexNumber(ref walk);
+                walk.Advance();
             }
         }
     }
@@ -1107,7 +1105,7 @@ public partial class Structure(CustomNode? owner) : FixedImageLibraryTerrainMapO
     {
         bool result = false;
         MapLevel level = Owner.Owner;
-        HexNumberWalkData.InitializeHexNumberWalk(out HexNumberWalkData walk, StoredHexX, StoredHexY, radius: 0);
+        HexNumberWalkData walk = new(StoredHexX, StoredHexY, radius: 0);
         while (true)
         {
             int terrainCount = TerrainCount;
@@ -1122,7 +1120,7 @@ public partial class Structure(CustomNode? owner) : FixedImageLibraryTerrainMapO
                 result = GetEngine().StrategicMap.ValidateObservation(player, walk.X.TruncateToSByte(), walk.Y.TruncateToSByte(), hexLevel, radius: 0);
             }
 
-            HexNumberWalkData.WalkToNextHexNumber(ref walk);
+            walk.Advance();
         }
 
         return result;
@@ -1190,8 +1188,7 @@ public partial class Structure(CustomNode? owner) : FixedImageLibraryTerrainMapO
             try
             {
                 Rect borderRectangle = new(0, 0, width, height);
-                LockedSurface lockedSurface = default;
-                _ = surface.Lock(ref lockedSurface);
+                LockedSurface lockedSurface = surface.Lock().SurfaceOrDefault;
                 result = ShowBorderImage(lockedSurface, rectangle: borderRectangle);
                 _ = surface.Unlock();
                 /* TODO: Implement cell or array backing for this address. */

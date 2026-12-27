@@ -38,7 +38,7 @@ public sealed partial class CityProductionControl(CustomNode? owner) : Productio
         MapLevel level = city.Owner.Owner;
         int hexY = city.HexY;
         int hexX = city.HexX;
-        HexNumberWalkData.InitializeHexNumberWalk(out HexNumberWalkData walk, hexX, hexY, radius: 0);
+        HexNumberWalkData walk = new(hexX, hexY, radius: 0);
         while (walk.HexNumber < count && !isPlaced)
         {
             if (city.Resource.TerrainList.Terrain[walk.HexNumber].Value is not null && walk.X >= 0 && walk.Y >= 0 && walk.X < level.Width && walk.Y < level.Height)
@@ -47,7 +47,7 @@ public sealed partial class CityProductionControl(CustomNode? owner) : Productio
                 isPlaced = Settings.Unit!.Place(walk.X, walk.Y, L: hexLevel, city.Player, mode: UnitPlaceModes.None) is not null;
             }
 
-            HexNumberWalkData.WalkToNextHexNumber(ref walk);
+            walk.Advance();
         }
 
         if (!isPlaced)

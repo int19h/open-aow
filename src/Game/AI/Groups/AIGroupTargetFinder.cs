@@ -102,7 +102,7 @@ public class AIGroupTargetFinder : AIGroupTask
     }
 
     // AIGroup.pas:1901
-    public void TargetFoundEvent(MoveTarget target, ref bool searchDone)
+    public void TargetFoundEvent(MoveTarget target)
     {
         AIGroupControlTarget newTarget = new(null)
         {
@@ -122,6 +122,6 @@ public class AIGroupTargetFinder : AIGroupTask
             newTarget.TransporterId = target.TransporterId;
         }
 
-        _control.TargetFoundEvent(this, target: newTarget, ref searchDone);
+        _control.TargetFoundEvent(this, target: newTarget);
     }
 }

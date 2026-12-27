@@ -339,7 +339,7 @@ public class RleSprite16(CustomImageLibrary? owner) : Image16(owner), ILibraryIm
                 grabRectangle.Right = width;
                 int height = surface.Height;
                 grabRectangle.Bottom = height;
-                _ = surface.Lock(ref grabSurface);
+                grabSurface = surface.Lock().SurfaceOrDefault;
                 if (LockedSurface.RemapSurfacePart(width: surface.Width, height: surface.Height, source: lockedSurface, sourceX: rectangle.Left, sourceY: rectangle.Top, destination: grabSurface, destinationX: 0, destinationY: 0) != 0)
                 {
                     throw new ArgumentException("Invalid PixelFormat");
@@ -366,7 +366,7 @@ public class RleSprite16(CustomImageLibrary? owner) : Image16(owner), ILibraryIm
             PixelFormatId = StoredPixelFormatId;
             position = 0;
             skip = 0;
-            LockedSurface.MinimizeTransparentRectangle(grabSurface, searchRectangle: grabRectangle, transparentColor: _colorKey, opaqueRectangle: out Rect opaqueRectangle);
+            Rect opaqueRectangle = LockedSurface.MinimizeTransparentRectangle(grabSurface, searchRectangle: grabRectangle, transparentColor: _colorKey);
             _spriteX = opaqueRectangle.Left - grabRectangle.Left;
             _spriteY = opaqueRectangle.Top - grabRectangle.Top;
             _spriteWidth = opaqueRectangle.Right - opaqueRectangle.Left;

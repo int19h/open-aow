@@ -34,7 +34,7 @@ public class SingleHexSprite(CustomNode? owner) : HexSprite(owner)
     // HXSPRITE.PAS:713
     public override int GetShowPriority()
     {
-        HexGeometry.HexToPixel(Owner.HexX, Owner.HexY, out int pixelX, out int pixelY);
+        (int pixelX, int pixelY) = HexGeometry.HexToPixel(Owner.HexX, Owner.HexY);
         return (Level << 26) + ((pixelY + 32) << 13) + pixelX + 16;
     }
 
@@ -49,7 +49,7 @@ public class SingleHexSprite(CustomNode? owner) : HexSprite(owner)
     // HXSPRITE.PAS:749
     public override bool Place(MapContainer map, int pixelX, int pixelY, int hexLevel)
     {
-        HexGeometry.PixelToHex(pixelX, vertical: pixelY, out int hexX, out int hexY);
+        (int hexX, int hexY) = HexGeometry.PixelToHex(pixelX, vertical: pixelY);
         return PlaceHex(map, hexX.TruncateToSByte(), hexY.TruncateToSByte(), hexLevel.TruncateToSByte());
     }
 

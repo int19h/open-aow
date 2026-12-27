@@ -37,6 +37,131 @@ namespace Aow.Game.Tests;
 public sealed class FileDialogPreviewErrorTests
 {
     [Fact]
+    public void AnEmptySentenceSaysTheFileWasNotRead()
+    {
+        FormatDiagnostic diagnostic = new(Codes.Corrupt, Message: "") { File = "wide.asg" };
+        Assert.Equal("The file was not read.", diagnostic.PlayerSentence());
+        Assert.Contains("wide.asg", diagnostic.ToString(), comparisonType: StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void APathThatIsTheWholeMessageSaysTheFileIsNotThere()
+    {
+        string path = Path.Combine("Age of Wonders", "it's gone.asg");
+        Assert.Equal("The file is not there.", FormatDiagnostic.WithoutPath(new IOException(path), fileName: path));
+    }
+
+    [Fact]
+    public void AQuotedPathWithAnApostropheLeavesTheReason()
+    {
+        string path = Path.Combine("Age of Wonders", "it's gone.asg");
+        string sentence = FormatDiagnostic.WithoutPath(new IOException("Could not find file '" + path + "'."), fileName: path);
+        Assert.Equal("Could not find file.", sentence);
+        Assert.DoesNotContain("''", sentence, comparisonType: StringComparison.Ordinal);
+        Assert.DoesNotContain("\"\"", sentence, comparisonType: StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void AMissingFileADeniedFileAndAFullDiskLoseThePath()
+    {
+        string root = Directory.CreateTempSubdirectory("aow-sentence-").FullName;
+        string path = Path.Combine(root, "Age of Wonders", "it's gone.asg");
+        try
+        {
+            _ = Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+            Exception missing = Assert.ThrowsAny<IOException>(() => File.ReadAllBytes(path));
+            Assert.Contains(path, missing.Message, comparisonType: StringComparison.OrdinalIgnoreCase);
+            AssertNoKnownPath(FormatDiagnostic.WithoutPath(missing, fileName: path), path: path);
+
+            Exception denied = DeniedRead(path);
+            Assert.Contains(path, denied.Message, comparisonType: StringComparison.OrdinalIgnoreCase);
+            AssertNoKnownPath(FormatDiagnostic.WithoutPath(denied, fileName: path), path: path);
+
+            string reason = new System.ComponentModel.Win32Exception(112).Message;
+            Exception full = new IOException(reason + " " + path);
+            string fullText = FormatDiagnostic.WithoutPath(full, fileName: path);
+            AssertNoKnownPath(fullText, path: path);
+            Assert.Contains(reason, fullText, comparisonType: StringComparison.Ordinal);
+
+            // Double quotes are not the system pattern. The known path still goes.
+            string missed = FormatDiagnostic.WithoutPath(new IOException("Cannot use \"" + path + "\" now"), fileName: path);
+            AssertNoKnownPath(missed, path: path);
+            Assert.Contains("Cannot use", missed, comparisonType: StringComparison.Ordinal);
+            Assert.Contains("now", missed, comparisonType: StringComparison.Ordinal);
+        }
+        finally
+        {
+            if (!OperatingSystem.IsWindows() && File.Exists(path))
+            {
+                File.SetUnixFileMode(path, mode: UnixFileMode.UserRead | UnixFileMode.UserWrite);
+            }
+
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
+    private static Exception DeniedRead(string path)
+    {
+        // The owner of a Windows file can still read it after a deny entry. A directory in the
+        // file's place is refused, and a privileged Unix process can still read a mode of none.
+        if (OperatingSystem.IsWindows() || Environment.IsPrivilegedProcess)
+        {
+            _ = Directory.CreateDirectory(path);
+            return Assert.ThrowsAny<Exception>(() => File.ReadAllBytes(path));
+        }
+
+        File.WriteAllBytes(path, bytes: [1]);
+        File.SetUnixFileMode(path, mode: UnixFileMode.None);
+        return Assert.ThrowsAny<Exception>(() => File.ReadAllBytes(path));
+    }
+
+    private static void AssertNoKnownPath(string text, string path)
+    {
+        Assert.True(text.Length > 0);
+        Assert.DoesNotContain(path, text, comparisonType: StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("Age of Wonders", text, comparisonType: StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("it's gone.asg", text, comparisonType: StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("''", text, comparisonType: StringComparison.Ordinal);
+        Assert.DoesNotContain("\"\"", text, comparisonType: StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void ASentenceKeepsTheMemberPathAndTheValue()
+    {
+        FormatDiagnostic diagnostic = new(Codes.Range, Message: "X is outside -128 to 127.")
+        {
+            File = "narrow.oasg",
+            Path = "root.Army.Destination",
+            Value = "300",
+        };
+        string sentence = diagnostic.PlayerSentence();
+        Assert.Contains("Destination", sentence, comparisonType: StringComparison.Ordinal);
+        Assert.Contains("X is outside -128 to 127.", sentence, comparisonType: StringComparison.Ordinal);
+        Assert.Contains("300", sentence, comparisonType: StringComparison.Ordinal);
+        Assert.DoesNotContain("E_RANGE", sentence, comparisonType: StringComparison.Ordinal);
+        Assert.Equal("X is outside -128 to 127. root.Army.Destination. Value: 300.", sentence);
+    }
+
+    [Fact]
+    public void ARefusedPreviewLogsThePathAndTheCode()
+    {
+        using DialogRun run = new();
+        _ = run.InstallGame();
+        run.Write("logged.asg", contents: "{ \"x\": 1 }\n");
+        run.List("logged.asg");
+        WarningLogger logs = new();
+        using IDisposable scope = logs.Isolate();
+        run.Dialog.FileLBChange(run.Dialog.FileList);
+        string inline = run.Dialog.InlineText(scenario: false);
+        Assert.Contains("logged.asg", inline, comparisonType: StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("E_", inline, comparisonType: StringComparison.Ordinal);
+        string logged = Assert.Single(logs.Texts, text => text.Contains("E_FORMAT", comparisonType: StringComparison.Ordinal));
+        Assert.Contains("logged.asg", logged, comparisonType: StringComparison.OrdinalIgnoreCase);
+        Assert.True(logged.Contains('\\') || logged.Contains('/'), userMessage: logged);
+        Assert.DoesNotContain(logged, inline, comparisonType: StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void ARefusedOpenKeepsTheMapAndTheCampaignAndNamesTheDiagnostic()
     {
         using DialogRun run = new();
@@ -820,7 +945,7 @@ public sealed class FileDialogPreviewErrorTests
         int shownBefore = run.Shown.Count;
         Exception? error = Record.Exception(multi.SingleBtnClick);
         Assert.True(run.Shown.Count > shownBefore);
-        Assert.Contains("E_", run.Shown[^1], comparisonType: StringComparison.Ordinal);
+        Assert.DoesNotContain("E_", run.Shown[^1], comparisonType: StringComparison.Ordinal);
         Assert.Contains("missing.hsm", run.Shown[^1], comparisonType: StringComparison.OrdinalIgnoreCase);
         if (error is not null)
         {
@@ -841,7 +966,8 @@ public sealed class FileDialogPreviewErrorTests
         run.Dialog.OpenbutClick();
         Assert.Empty(run.Shown);
         Assert.Contains("memo.asg", messages.MessageMemo.Items.Text, comparisonType: StringComparison.OrdinalIgnoreCase);
-        Assert.Contains("E_FORMAT", messages.MessageMemo.Items.Text, comparisonType: StringComparison.Ordinal);
+        Assert.DoesNotContain("E_FORMAT", messages.MessageMemo.Items.Text, comparisonType: StringComparison.Ordinal);
+        Assert.StartsWith("$format", messages.MessageMemo.Items[0], comparisonType: StringComparison.Ordinal);
         Assert.True(messages.Window.Visible);
         Assert.Same(map, EngineFixture.Engine.HexSpriteMap);
         Assert.False(map.ExitPending);
@@ -1029,10 +1155,10 @@ public sealed class FileDialogPreviewErrorTests
             MethodInfo wrap = typeof(FileDialogWindow).GetMethod("WrapInline", bindingAttr: BindingFlags.NonPublic | BindingFlags.Static)
                 ?? throw new InvalidOperationException("WrapInline is missing.");
             string longName = new string('p', count: 120) + ".oasg";
-            string longCode = "E_FORMAT root.children.item " + new string('N', count: 80);
-            string[] longRows = Assert.IsType<string[]>(wrap.Invoke(obj: null, parameters: [longName, longCode, "The open did not read the file.", font, 306, 60]));
+            string longMessage = "The open did not read the file. " + new string('N', count: 80);
+            string[] longRows = Assert.IsType<string[]>(wrap.Invoke(obj: null, parameters: [longMessage, longName, font, 306, 60]));
             AssertReadableRows(font, rows: longRows, fileName: "pppppppp");
-            Assert.Contains("...", longRows[0], comparisonType: StringComparison.Ordinal);
+            Assert.Contains("...", string.Join(separator: "", values: longRows), comparisonType: StringComparison.Ordinal);
         }
         finally
         {
@@ -1047,8 +1173,10 @@ public sealed class FileDialogPreviewErrorTests
     private static void AssertReadableRows(ImageLibraryFont font, string[] rows, string fileName)
     {
         Assert.NotEmpty(rows);
-        Assert.Contains(fileName, rows[0], comparisonType: StringComparison.OrdinalIgnoreCase);
-        Assert.Contains("E_", string.Join(separator: " ", values: rows), comparisonType: StringComparison.Ordinal);
+        string joined = string.Join(separator: " ", values: rows);
+        Assert.Contains(fileName, joined, comparisonType: StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain(fileName, rows[0], comparisonType: StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("E_", joined, comparisonType: StringComparison.Ordinal);
         for (int i = 0; i < rows.Length; i++)
         {
             int drawn = font.GetTextWidth(rows[i]);
@@ -1064,7 +1192,10 @@ public sealed class FileDialogPreviewErrorTests
     private static void AssertNames(string fileName, string code, string text)
     {
         Assert.Contains(fileName, text, comparisonType: StringComparison.OrdinalIgnoreCase);
-        Assert.Contains(code, text, comparisonType: StringComparison.Ordinal);
+        Assert.DoesNotContain(code, text, comparisonType: StringComparison.Ordinal);
+        int newline = text.IndexOf('\n');
+        Assert.True(newline > 0, userMessage: text);
+        Assert.DoesNotContain(fileName, text[..newline], comparisonType: StringComparison.OrdinalIgnoreCase);
     }
 
     private static void AssertInline(DialogRun run, string fileName, string code)
@@ -1073,10 +1204,10 @@ public sealed class FileDialogPreviewErrorTests
         string[] rows = run.Dialog.InlineRows(scenario);
         string text = run.Dialog.InlineText(scenario);
         Assert.NotEmpty(rows);
-        Assert.Contains(fileName, rows[0], comparisonType: StringComparison.OrdinalIgnoreCase);
-        Assert.Contains(code, text, comparisonType: StringComparison.Ordinal);
+        Assert.Contains(fileName, text, comparisonType: StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain(code, text, comparisonType: StringComparison.Ordinal);
+        Assert.DoesNotContain(fileName, rows[0], comparisonType: StringComparison.OrdinalIgnoreCase);
         Assert.DoesNotContain("\n", text, comparisonType: StringComparison.Ordinal);
-        Assert.DoesNotContain(code, rows[0], comparisonType: StringComparison.Ordinal);
         Assert.False(scenario ? run.Dialog.ScenarioPlayersLabel.Visible : run.Dialog.SavedPlayersLabel.Visible);
     }
 
@@ -2138,8 +2269,7 @@ public sealed class FileDialogPreviewErrorTests
         try
         {
             _ = surface.Clear(Color.Black);
-            LockedSurface locked = default;
-            _ = surface.Lock(ref locked);
+            LockedSurface locked = surface.Lock().SurfaceOrDefault;
             IFileSystem hostFiles = RtlHost.Files;
             RtlHost.Files = new PhysicalFileSystem();
             try

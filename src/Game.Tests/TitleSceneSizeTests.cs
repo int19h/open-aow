@@ -1,6 +1,7 @@
 using Aow.Game.Draw;
 using Aow.Game.Draw.Images;
 using Aow.Game.UI.Dialogs;
+using Aow.Game.World.Map;
 using Aow.Platform;
 using Microsoft.Extensions.Logging;
 using Xunit.Abstractions;
@@ -104,9 +105,7 @@ public sealed class TitleSceneSizeTests(ITestOutputHelper output)
                 displayHost.CursorShown = false;
                 Step(form);
                 Assert.Equal(default, actual: form.FLastCursorRectangle);
-                int x = -1, y = -1;
-                form.Display.GetMousePosition(ref x, ref y);
-                Assert.Equal((100, 100), (x, y));
+                Assert.Equal(new PixelPoint(100, 100), actual: form.Display.GetMousePosition());
                 displayHost.CursorShown = true;
                 Step(form);
                 Assert.NotEqual(default, actual: form.FLastCursorRectangle);
@@ -875,8 +874,9 @@ public sealed class TitleSceneSizeTests(ITestOutputHelper output)
         int imageHeight = image.Height;
         Surface surface = form.WinDisplayController.GetSurface(1) ?? throw new InvalidOperationException("The title back surface is missing.");
         Assert.True(imageWidth > 0 && imageHeight > 0, userMessage: $"title image {imageWidth}x{imageHeight}");
-        LockedSurface lockedSurface = default;
-        Assert.Equal(GraphicsResult.Ok, surface.Lock(ref lockedSurface));
+        SurfaceLock surfaceLock = surface.Lock();
+        Assert.Equal(GraphicsResult.Ok, surfaceLock.Result);
+        LockedSurface lockedSurface = surfaceLock.SurfaceOrDefault;
         try
         {
             int sceneTop = (lockedSurface.Height / 2) - 240;

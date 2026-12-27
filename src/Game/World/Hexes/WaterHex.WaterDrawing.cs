@@ -11,7 +11,7 @@ public partial class WaterHex
 {
     public override void ShowDynamic(int pixelXSurface, int pixelYSurface, in LockedSurface lockedSurface)
     {
-        HexGeometry.HexToPixel(Owner.HexX, Owner.HexY, out int pixelX, out int pixelY);
+        (int pixelX, int pixelY) = HexGeometry.HexToPixel(Owner.HexX, Owner.HexY);
         pixelX = pixelX - pixelXSurface - 8;
         pixelY -= pixelYSurface;
         // { Original uses the shared engine settings and the Flood enchantment. }

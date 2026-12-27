@@ -19,9 +19,9 @@ internal static partial class SpellSweep
     public static void RunTerror(StrategicMap map)
     {
         Engine(map).Hooks.SuppressAI = true;
-        if (!TryPrepare(map, player: out Player? player, hero: out Hero? hero, reason: out string? prepareReason))
+        if (PrepareCaster(map) is not ({ } player, { } hero))
         {
-            Line($"terror throw seat=setup tries=0 reason={OneLine(prepareReason ?? "the fixture has no caster")}");
+            Line($"terror throw seat=setup tries=0 reason={OneLine(NoCaster)}");
             return;
         }
 
@@ -54,17 +54,17 @@ internal static partial class SpellSweep
                     Drain(map, player: player);
                 }
 
-                string? opened = OpenTerrorBattle(map, hero: hero, home: home, player: player.PlayerIndex, battle: out Battle? battle);
-                if (opened is not null || battle is null)
+                BattleAttempt opened = OpenTerrorBattle(map, hero: hero, home: home, player: player.PlayerIndex);
+                if (opened is not Battle battle)
                 {
-                    Line($"terror throw seat={seat} tries={attempt.ToString(CultureInfo.InvariantCulture)} reason={OneLine(opened ?? "the battle did not open")}");
+                    Line($"terror throw seat={seat} tries={attempt.ToString(CultureInfo.InvariantCulture)} reason={OneLine(opened.Reason ?? "the battle did not open")}");
                     return;
                 }
 
-                string? prepared = PrepareTerrorBoard(map, battle: battle, hero: hero, board: out TerrorBoard? board);
-                if (prepared is not null || board is null)
+                BoardAttempt prepared = PrepareTerrorBoard(map, battle: battle, hero: hero);
+                if (prepared is not TerrorBoard board)
                 {
-                    Line($"terror throw seat={seat} tries={attempt.ToString(CultureInfo.InvariantCulture)} reason={OneLine(prepared ?? "the terror board is empty")}");
+                    Line($"terror throw seat={seat} tries={attempt.ToString(CultureInfo.InvariantCulture)} reason={OneLine(prepared.Reason ?? "the terror board is empty")}");
                     return;
                 }
 
@@ -97,23 +97,16 @@ internal static partial class SpellSweep
         }
     }
 
-    private static string? OpenTerrorBattle(StrategicMap map, Hero hero, MapCoordinate home, PlayerId? player, out Battle? battle)
+    private static BattleAttempt OpenTerrorBattle(StrategicMap map, Hero hero, MapCoordinate home, PlayerId? player)
     {
-        battle = null;
         string? army = EnsureCasterArmy(map, hero: hero, home: home, player: player);
         if (army is not null)
         {
-            return army;
+            return new Verdict.Refused(army);
         }
 
-        battle = TryOpenBattle(map, hero: hero, reason: out string? battleReason);
-        if (battle is null || FindCasterUnit(battle, hero: hero) is null)
-        {
-            battle = null;
-            return battleReason ?? "the caster has no combat unit";
-        }
-
-        return null;
+        BattleAttempt attempt = OpenBattle(map, hero: hero);
+        return attempt is Battle battle && FindCasterUnit(battle, hero: hero) is null ? new Verdict.Refused("the caster has no combat unit") : attempt;
     }
 
     // A killed leader has no army. Resurrection puts the caster back on the last live hex, and the next battle can open.
@@ -216,18 +209,27 @@ internal static partial class SpellSweep
         return null;
     }
 
-    private static string? PrepareTerrorBoard(StrategicMap map, Battle battle, Hero hero, out TerrorBoard? board)
+    // The board for the terror casts, or why there is none.
+    private readonly union BoardAttempt(TerrorBoard, Verdict.Refused)
     {
-        board = null;
+        // The default hash reaches the identity hash of the case object, and game code takes no identity hash (issue 417).
+        public override int GetHashCode()
+            => throw new NotSupportedException("BoardAttempt does not support identity hashing on the game thread (issue 417).");
+
+        public readonly string? Reason => this is Verdict.Refused refusal ? refusal.Reason : null;
+    }
+
+    private static BoardAttempt PrepareTerrorBoard(StrategicMap map, Battle battle, Hero hero)
+    {
         if (FindCasterUnit(battle, hero: hero) is not TacticalBattleUnit caster)
         {
-            return "the caster has no combat unit";
+            return new Verdict.Refused("the caster has no combat unit");
         }
 
         string? bodies = EnsureTerrorBodies(map, battle: battle, caster: caster);
         if (bodies is not null)
         {
-            return bodies;
+            return new Verdict.Refused(bodies);
         }
 
         List<TacticalBattleUnit> machines = [];
@@ -266,7 +268,7 @@ internal static partial class SpellSweep
 
         if (eligible is null || fearless is null || death is null || already is null)
         {
-            return "the terror marks did not stick";
+            return new Verdict.Refused("the terror marks did not stick");
         }
 
         TacticalBattleUnit? machine = null;
@@ -279,12 +281,7 @@ internal static partial class SpellSweep
             }
         }
 
-        if (machine is null)
-        {
-            return "the machine mark did not stick";
-        }
-
-        board = new TerrorBoard
+        return machine is null ? new Verdict.Refused("the machine mark did not stick") : new TerrorBoard
         {
             Battle = battle,
             Eligible = eligible,
@@ -293,7 +290,6 @@ internal static partial class SpellSweep
             Machine = machine,
             Already = already,
         };
-        return null;
     }
 
     private static string? EnsureTerrorBodies(StrategicMap map, Battle battle, TacticalBattleUnit caster)
@@ -579,7 +575,7 @@ internal static partial class SpellSweep
             recruit.EndCreationHold();
         }
 
-        if (!TryCombatNeighbor(combatMap, originX: casterSprite.HexX, originY: casterSprite.HexY, neighborIndex: neighborIndex, hexX: out int hexX, hexY: out int hexY))
+        if (FindCombatNeighbor(combatMap, originX: casterSprite.HexX, originY: casterSprite.HexY, neighborIndex: neighborIndex) is not ({ } hexX, { } hexY))
         {
             return null;
         }

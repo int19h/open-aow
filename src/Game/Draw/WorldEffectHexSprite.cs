@@ -367,7 +367,7 @@ public sealed class WorldEffectHexSprite(CustomNode? owner) : FixedVisibleHexSpr
                                     vz = (float)((PresentationRandom.Draw(5) + 5) * 0.1);
                                     z = 0;
                                     Point3DList path4 = effect.Path;
-                                    EffectPaths.MakeArcPath(0, 0, angle: PresentationRandom.Draw(360), ref z, speed, ref vz, gravity, list: path4);
+                                    EffectPaths.MakeArcPath(0, 0, angle: PresentationRandom.Draw(360), z, speed, verticalSpeed: vz, gravity, list: path4);
                                     effect.Path = path4;
                                 }
                             }
@@ -394,7 +394,7 @@ public sealed class WorldEffectHexSprite(CustomNode? owner) : FixedVisibleHexSpr
                                         vz = (float)((PresentationRandom.Draw(50) + (Frame / 2)) * 0.1);
                                         z = 0;
                                         Point3DList path5 = effect.Path;
-                                        EffectPaths.MakeArcPath(0, 0, angle: i * 360 / count2, ref z, speed, ref vz, gravity, list: path5);
+                                        EffectPaths.MakeArcPath(0, 0, angle: i * 360 / count2, z, speed, verticalSpeed: vz, gravity, list: path5);
                                         effect.Path = path5;
                                     }
                                 }
@@ -460,7 +460,7 @@ public sealed class WorldEffectHexSprite(CustomNode? owner) : FixedVisibleHexSpr
                                     vz = (float)((PresentationRandom.Draw(5) + 5) * 0.1);
                                     z = 0;
                                     Point3DList path8 = effect.Path;
-                                    EffectPaths.MakeArcPath(0, -150, angle: PresentationRandom.Draw(360), ref z, speed, ref vz, gravity, list: path8);
+                                    EffectPaths.MakeArcPath(0, -150, angle: PresentationRandom.Draw(360), z, speed, verticalSpeed: vz, gravity, list: path8);
                                     effect.Path = path8;
                                 }
                             }

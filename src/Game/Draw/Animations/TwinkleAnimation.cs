@@ -27,7 +27,7 @@ public sealed class TwinkleAnimation : Animation
     public override void Show(int pixelXSurface, int pixelYSurface, in LockedSurface lockedSurface)
     {
         int oldSeed = PresentationRandom.Seed;
-        HexGeometry.HexToPixel(Location.X, Location.Y, out int x, out int y);
+        (int x, int y) = HexGeometry.HexToPixel(Location.X, Location.Y);
         pixelXSurface = x - pixelXSurface + 16;
         pixelYSurface = y - pixelYSurface + 16;
         int hexX = HexX;
@@ -60,7 +60,7 @@ public sealed class TwinkleAnimation : Animation
                     angle += FrameCounter * 4;
                 }
 
-                AbilityRules.PolarToCartesian(angle, radius, out int deltaX, out int deltaY);
+                (int deltaX, int deltaY) = AbilityRules.PolarToCartesian(angle, radius);
                 ImageSequence? sequence = _imageSequence;
                 while (sequence is not null)
                 {

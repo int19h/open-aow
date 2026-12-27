@@ -27,7 +27,7 @@ public class BlastStorm(CustomNode? owner) : Storm(owner)
 
         int frame = FrameCounter % _stormImages.Count;
         int hexY = HexY;
-        HexGeometry.HexToPixel(HexX, hexY, out int x, out int y);
+        (int x, int y) = HexGeometry.HexToPixel(HexX, hexY);
         LibraryImage stormImage = ImageDraw.Required(_stormImages, index: frame);
         x = x - (stormImage.Width >>> 1) + 10;
         y = y - (stormImage.Height >>> 1) - 42;
@@ -35,11 +35,8 @@ public class BlastStorm(CustomNode? owner) : Storm(owner)
     }
 
     // Storms.pas:358
-    public override StormDamageInfo GetTargetDamageInfo(PlayerId? player, int x, int y, int mapLevel, StormDamageInfo info)
-    {
-        AbilityRules.RetrieveStormDamageInfo(player, storm: StormType(), x, y, mapLevel, innerRadius: 0, outerRadius: 4, out info, engine: GetEngine());
-        return info;
-    }
+    public override StormDamageInfo GetTargetDamageInfo(PlayerId? player, int x, int y, int mapLevel)
+        => AbilityRules.RetrieveStormDamageInfo(player, storm: StormType(), x, y, mapLevel, innerRadius: 0, outerRadius: 4, engine: GetEngine());
 
     // Storms.pas:349
     public override void UpdateTargetSelection(TargetSelectionControl selection)
@@ -153,9 +150,7 @@ public class BlastStorm(CustomNode? owner) : Storm(owner)
     }
 
     // Storms.pas:304
-    public virtual void ChangeStormTerrain(MapField mapField, ref sbyte terrainType, in sbyte overlayType)
-    {
-    }
+    public virtual sbyte ChangeStormTerrain(MapField mapField, sbyte terrainType, sbyte overlayType) => terrainType;
 
     // Storms.pas:308
     public virtual void StormTerrainChanged(MapField mapField, sbyte originalTerrainType, sbyte originalOverlayType)

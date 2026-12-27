@@ -1,5 +1,4 @@
 // Translated from AoWE.pas.
-using System.Diagnostics.CodeAnalysis;
 using Aow.Engine.Nodes;
 using Aow.Game.Draw;
 using Aow.Game.World.Map;
@@ -41,25 +40,22 @@ public sealed class AIMoveExecutorMove(CustomNode? owner) : AIMoveExecutorUnitLi
     }
 
     // AIGroup.pas:4484
-    public bool RetrieveArmy([NotNullWhen(true)] out ArmyHexSprite? army, out int selection)
+    // The army on the source field with the units of this move as a selection, and null for a field without an army.
+    public (ArmyHexSprite Sprite, int Selection)? RetrieveArmy()
     {
-        army = GetEngine().StrategicMap.MapContainer.GetField(Source.X, Source.Y, Source.MapLevel).GetArmyHexSprite();
-        if (army is not null)
+        ArmyHexSprite? sprite = GetEngine().StrategicMap.MapContainer.GetField(Source.X, Source.Y, Source.MapLevel).GetArmyHexSprite();
+        if (sprite is null)
         {
-            selection = 0;
-            foreach (AIMoveExecutorUnit unit in this.Reverse())
-            {
-                int index = army.Army.FindChildIndex(unit.Troop);
-                selection = index != -1 ? (selection | (1 << index)).TruncateToByte() : throw new KeyNotFoundException("Unit missing!");
-            }
+            return null;
+        }
 
-            return true;
-        }
-        else
+        int selection = 0;
+        foreach (AIMoveExecutorUnit unit in this.Reverse())
         {
-            selection = 0;
-            army = null;
-            return false;
+            int index = sprite.Army.FindChildIndex(unit.Troop);
+            selection = index != -1 ? (selection | (1 << index)).TruncateToByte() : throw AIMoveExecutorArmy.MissingUnit();
         }
+
+        return (sprite, selection);
     }
 }

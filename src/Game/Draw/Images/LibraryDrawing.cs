@@ -17,7 +17,7 @@ internal static class LibraryDrawing
         stream.Write(Cp1252.Encode(text).AsSpan()[..byteCount]);
     }
 
-    internal static void ReadStringFromStream(ref string text, Stream stream)
+    internal static string ReadStringFromStream(Stream stream)
     {
         int byteCount = default;
         stream.ReadExactly(Bytes.Of(ref byteCount));
@@ -27,10 +27,7 @@ internal static class LibraryDrawing
         }
 
         byte[] buffer = new byte[byteCount];
-        Cp1252.Encode(text)[..Math.Min(text.Length, byteCount)].CopyTo(buffer);
-        // A failed read leaves the resized value in the destination.
-        text = Cp1252.Decode(buffer);
         stream.ReadExactly(buffer);
-        text = Cp1252.Decode(buffer);
+        return Cp1252.Decode(buffer);
     }
 }

@@ -172,8 +172,9 @@ public sealed class SmallImageDrawTests
             ArmyCollection armies = form.UI.Engine.StrategicMap.Players.GetPlayers(form.UI.Engine.StrategicMap.SeatedPlayer).Armies;
             int row = Enumerable.Range(0, count: armies.Count).First(index => armies.GetArmy(index) == army);
             DataSurface surface = new(64, 64, pixelFormatId: PixelFormat.Rgb555, palette: null);
-            LockedSurface lockedSurface = default;
-            Assert.True(surface.Lock(ref lockedSurface) >= 0);
+            SurfaceLock surfaceLock = surface.Lock();
+            Assert.True(surfaceLock.Result >= 0);
+            LockedSurface lockedSurface = surfaceLock.SurfaceOrDefault;
             realm.DrawArmyUnit(0, drawRectangle: new Rect(4, 40, 56, 92), drawItem: row, ref lockedSurface);
             realm.DrawArmyUnit(0, drawRectangle: new Rect(4, 70, 56, 122), drawItem: row, ref lockedSurface);
             Assert.Equal(new Rect(0, 0, 64, 64), lockedSurface.ClipRectangle);

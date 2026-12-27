@@ -33,7 +33,7 @@ public class HolyGroundSpellTokenEvent(CustomNode? owner) : GlobalTargetSpellTok
     public void CreateHolyGround(Troop caster)
     {
         MapLevel level = GetEngine().StrategicMap.MapContainer.GetMapLevel(Location.MapLevel);
-        HexNumberWalkData.InitializeHexNumberWalk(out HexNumberWalkData walk, Location.X, Location.Y, radius: 0);
+        HexNumberWalkData walk = new(Location.X, Location.Y, radius: 0);
         // The pack of the game holds this resource.
         HolyGround.Resource resource = GetEngine().GamePack.MapObjectResourceList.FindChild<HolyGround.Resource>(HolyGround.Resource.ClassId)!;
         while (walk.Radius <= 1)
@@ -68,7 +68,7 @@ public class HolyGroundSpellTokenEvent(CustomNode? owner) : GlobalTargetSpellTok
                 }
             }
 
-            HexNumberWalkData.WalkToNextHexNumber(ref walk);
+            walk.Advance();
         }
     }
 }

@@ -309,9 +309,7 @@ public sealed class FrozenBridge655Tests : IClassFixture<PublishedMapInstallGuar
     {
         for (int hexNumber = 1; hexNumber <= 6; hexNumber++)
         {
-            int x = 0;
-            int y = 0;
-            HexGeometry.CenterHexNumberToHex(target.UnitHexSprite.HexX, target.UnitHexSprite.HexY, hexNumber: hexNumber, ref x, ref y);
+            (int x, int y) = HexGeometry.CenterHexNumberToHex(target.UnitHexSprite.HexX, target.UnitHexSprite.HexY, hexNumber: hexNumber);
             CombatMoveControlSettings settings = new(null) { Holder = session.Engine, ArmyHexSprite = unit.UnitHexSprite, MoveFlags = CombatMoveModes.Move, Player = unit.GetPlayer(), MovePointsMax = 200 };
             settings.SetSourcePosition(unit.UnitHexSprite.HexX, unit.UnitHexSprite.HexY, 0);
             settings.SetDestinationPosition(x, y, 0);
@@ -471,9 +469,7 @@ public sealed class FrozenBridge655Tests : IClassFixture<PublishedMapInstallGuar
 
     private static MapCoordinate Neighbor(MapCoordinate location, int hexNumber)
     {
-        int x = 0;
-        int y = 0;
-        HexGeometry.CenterHexNumberToHex(location.X, location.Y, hexNumber: hexNumber, ref x, ref y);
+        (int x, int y) = HexGeometry.CenterHexNumberToHex(location.X, location.Y, hexNumber: hexNumber);
         return new MapCoordinate((sbyte)x, (sbyte)y, location.MapLevel);
     }
 

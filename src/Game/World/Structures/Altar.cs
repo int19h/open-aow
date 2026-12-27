@@ -164,7 +164,7 @@ public partial class Altar(CustomNode? owner) : PlayerStructure(owner)
             Storm storm = CreateStorm();
             int hexLevel = HexLevel;
             int hexY = HexY;
-            if (storm.GetBestTarget(player, HexX, hexY, mapLevel: hexLevel, range: 12, out MapCoordinate target, info: out StormDamageInfo damage))
+            if (storm.GetBestTarget(player, HexX, hexY, mapLevel: hexLevel, range: 12) is ({ } target, { } damage))
             {
                 int netDamage = damage.EnemyDamage - damage.FriendlyDamage;
                 if (netDamage > TargetMana() * 0.75)
@@ -174,17 +174,17 @@ public partial class Altar(CustomNode? owner) : PlayerStructure(owner)
                     int targetMana = TargetMana();
                     if (requestMap.Players.GetPlayers(player).AIBudget.RequestBudgetExpense(0, mana: targetMana, budget: budgetPlayer.AIBudget.DefaultBudget, usePool: true))
                     {
-                        BattleFieldInfo.SetupBattleFieldInfo(out BattleFieldInfo friendly, player, relation: 0, requests: BattleFieldInfoRequests.None, damageTypes: AbilityRules.AllDamageTypes & ~DamageTypes.Wall);
+                        BattleFieldInfo friendly = BattleFieldInfo.SetupBattleFieldInfo(player, relation: 0, requests: BattleFieldInfoRequests.None, damageTypes: AbilityRules.AllDamageTypes & ~DamageTypes.Wall);
                         friendly.EnemyRelations = DiplomaticRelations.None;
                         int hexLevel2 = HexLevel;
                         int hexY2 = HexY;
                         int hexX = HexX;
-                        requestMap.RetrieveBattleFieldInfo(hexX, hexY2, hexLevel2, radius: 1, info: ref friendly);
-                        BattleFieldInfo.SetupBattleFieldInfo(out BattleFieldInfo enemy, player, relation: 0, requests: BattleFieldInfoRequests.None, damageTypes: AbilityRules.AllDamageTypes & ~DamageTypes.Wall);
+                        friendly = requestMap.RetrieveBattleFieldInfo(hexX, hexY2, hexLevel2, radius: 1, info: friendly);
+                        BattleFieldInfo enemy = BattleFieldInfo.SetupBattleFieldInfo(player, relation: 0, requests: BattleFieldInfoRequests.None, damageTypes: AbilityRules.AllDamageTypes & ~DamageTypes.Wall);
                         int hexLevel3 = HexLevel;
                         int hexY3 = HexY;
                         int hexX2 = HexX;
-                        GetEngine().StrategicMap.RetrieveBattleFieldInfo(hexX2, hexY3, hexLevel3, radius: 8, info: ref enemy);
+                        enemy = GetEngine().StrategicMap.RetrieveBattleFieldInfo(hexX2, hexY3, hexLevel3, radius: 8, info: enemy);
                         if (friendly.FriendlyStrength < enemy.Strength || netDamage > 100)
                         {
                             if (StormTargetSelected(target.X, target.Y, mapLevel: target.MapLevel))

@@ -128,11 +128,8 @@ public sealed class RecoveredConstantCorrectionsTests
 
         public override DefensePriority? GetDefensePriority(MapFieldVisit visit) => DefensePriority.Low;
 
-        public override bool GetDefenseRequirements(PlayerId? player, ref DefenseRequirements requirements, MapFieldVisit visit)
-        {
-            requirements.Strength = requiredStrength;
-            return true;
-        }
+        public override DefenseRequirements? GetDefenseRequirements(PlayerId? player, MapFieldVisit visit)
+            => new DefenseRequirements { Strength = requiredStrength };
 
         // The probe has no structure resource and no test places an army on its field.
         public override void ArmyPlaced(ArmyHexSprite sprite, MapFieldVisit visit)
@@ -738,7 +735,7 @@ public sealed class RecoveredConstantCorrectionsTests
         Assert.NotEmpty(image.Draws);
 
         // Compute the first drawn coordinate for i = 0 with the binary factor 25.0f versus the old 35.0f.
-        HexGeometry.HexToPixel(4, 4, out int pixelX, out int pixelY);
+        (int pixelX, int pixelY) = HexGeometry.HexToPixel(4, 4);
         int expectedAngleDegrees = 20 + (animation.FrameCounter / 5);
         int firstDirection;
         savedSeed = EngineFixture.Engine.Random.Seed;
@@ -790,7 +787,7 @@ public sealed class RecoveredConstantCorrectionsTests
         BattleEffectSprite firstEffect = decayComets[0];
 
         // Reproduce the exact first arc step for the first decay comet using the binary 0.1 scale.
-        HexGeometry.HexToPixel(2, 2, out int startX, out int startY);
+        (int startX, int startY) = HexGeometry.HexToPixel(2, 2);
         using Point3DList expectedPath = new();
         Point3D expectedStart = new() { X = startX + 16, Y = startY + 8 };
         expectedPath.Add(expectedStart);
@@ -810,13 +807,13 @@ public sealed class RecoveredConstantCorrectionsTests
         float speed = (float)((speedDraw + 50) * binaryScale);
         float verticalSpeed = (float)((verticalDraw + 25) * binaryScale);
         float z = 0;
-        EffectPaths.MakeArcPath(expectedStart.X, expectedStart.Y - expectedStart.Z, angle: angle, z: ref z, speed: speed, vz: ref verticalSpeed, gravity: 1.5f, list: expectedPath);
+        EffectPaths.MakeArcPath(expectedStart.X, expectedStart.Y - expectedStart.Z, angle: angle, z: z, speed: speed, verticalSpeed: verticalSpeed, gravity: 1.5f, list: expectedPath);
 
         float oldSpeed = (float)((speedDraw + 50) * 0.05);
         float oldVerticalSpeed = (float)((verticalDraw + 25) * 0.05);
         int oldAngle = angle;
         float oldZ = 0;
-        EffectPaths.MakeArcPath(oldStart.X, oldStart.Y - oldStart.Z, angle: oldAngle, z: ref oldZ, speed: oldSpeed, vz: ref oldVerticalSpeed, gravity: 1.5f, list: oldPath);
+        EffectPaths.MakeArcPath(oldStart.X, oldStart.Y - oldStart.Z, angle: oldAngle, z: oldZ, speed: oldSpeed, verticalSpeed: oldVerticalSpeed, gravity: 1.5f, list: oldPath);
 
         Assert.True(firstEffect.Path.Count >= expectedPath.Count);
         for (int index = 0; index < expectedPath.Count; index++)
@@ -860,7 +857,7 @@ public sealed class RecoveredConstantCorrectionsTests
         BattleEffectSprite firstEffect = combatMap.Effects[0];
         Assert.Equal(BattleEffectType.GeyserWater, firstEffect.EffectType);
 
-        HexGeometry.HexToPixel(3, 3, out int startX, out int startY);
+        (int startX, int startY) = HexGeometry.HexToPixel(3, 3);
         using Point3DList expectedPath = new();
         using Point3DList oldPath = new();
         EngineFixture.Engine.Random.Seed = gameSeed;
@@ -872,12 +869,12 @@ public sealed class RecoveredConstantCorrectionsTests
         float speed = (float)((speedDraw + 10) * binaryScale);
         float verticalSpeed = (float)((verticalDraw + 50) * binaryScale);
         float z = 0;
-        EffectPaths.MakeArcPath(startX + 16, startY + 16, angle: 360 / particleCount, z: ref z, speed: speed, vz: ref verticalSpeed, gravity: 0.5f, list: expectedPath);
+        EffectPaths.MakeArcPath(startX + 16, startY + 16, angle: 360 / particleCount, z: z, speed: speed, verticalSpeed: verticalSpeed, gravity: 0.5f, list: expectedPath);
 
         float oldSpeed = (float)((speedDraw + 10) * 0.05);
         float oldVerticalSpeed = (float)((verticalDraw + 50) * 0.05);
         float oldZ = 0;
-        EffectPaths.MakeArcPath(startX + 16, startY + 16, angle: 360 / particleCount, z: ref oldZ, speed: oldSpeed, vz: ref oldVerticalSpeed, gravity: 0.5f, list: oldPath);
+        EffectPaths.MakeArcPath(startX + 16, startY + 16, angle: 360 / particleCount, z: oldZ, speed: oldSpeed, verticalSpeed: oldVerticalSpeed, gravity: 0.5f, list: oldPath);
 
         Assert.Equal(expectedPath.Count, firstEffect.Path.Count);
         for (int index = 0; index < expectedPath.Count; index++)
@@ -903,7 +900,7 @@ public sealed class RecoveredConstantCorrectionsTests
         _ = selection.MoveSettingsList.AddChild(new MoveSettings(null) { Holder = EngineFixture.Engine, MoveObject = unitSprite });
         MemberNames.Field(typeof(MoveSelector), name: nameof(MoveSelector.CurrentMove))!.SetValue(selection, value: 0);
 
-        HexGeometry.HexToPixel(5, 5, out int targetX, out int targetY);
+        (int targetX, int targetY) = HexGeometry.HexToPixel(5, 5);
         selection.RangedPath.Add(new Point3D { X = targetX, Y = targetY, Z = 0 });
 
         CustomImageLibrary targetImages = new(null);

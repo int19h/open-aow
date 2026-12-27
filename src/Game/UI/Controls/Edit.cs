@@ -252,7 +252,7 @@ public sealed partial class Edit(Component? owner) : Control(owner)
     }
 
     // AoWEdit.pas:289
-    public override void CheckKeyPress(ref byte key)
+    public override byte CheckKeyPress(byte key)
     {
         Handled = Redraw;
         if (Editable && Redraw && Valid && Visible)
@@ -289,10 +289,12 @@ public sealed partial class Edit(Component? owner) : Control(owner)
 
             _blinkCount = 0;
             IsDrawn = false;
-            RaiseKeyPress(ref key);
+            key = RaiseKeyPress(key);
 
             RaiseChange();
         }
+
+        return key;
     }
 
     // AoWEdit.pas:119
@@ -380,12 +382,12 @@ public sealed partial class Edit(Component? owner) : Control(owner)
     }
 
     // AoWEdit.pas:350
-    public override void CheckKeyDown(ref ushort key, ShiftStates shift)
+    public override ushort CheckKeyDown(ushort key, ShiftStates shift)
     {
         Handled = Redraw;
         if (!Editable || !Redraw || !Valid || !Visible)
         {
-            return;
+            return key;
         }
 
         switch (key)
@@ -438,7 +440,8 @@ public sealed partial class Edit(Component? owner) : Control(owner)
         _cursorShown = true;
         _blinkCount = 0;
         IsDrawn = false;
-        RaiseKeyDown(ref key, shift);
+        key = RaiseKeyDown(key, shift);
         RaiseChange();
+        return key;
     }
 }

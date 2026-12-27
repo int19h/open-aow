@@ -37,6 +37,7 @@ internal static unsafe class Program
 
     private static int Run()
     {
+        GameReadFailures.Open();
         string library = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Library");
         string gameRoot = Path.Combine(library, "Application Support", "GameData");
         string settingsDirectory = Path.Combine(library, "Application Support", "OpenAoW");
@@ -49,7 +50,7 @@ internal static unsafe class Program
         catch (Exception error) when (error is IOException or UnauthorizedAccessException)
         {
             string parent = Path.GetDirectoryName(settingsDirectory) ?? library;
-            _ = SDL_ShowSimpleMessageBox(SDL.SDL_MessageBoxFlags.SDL_MESSAGEBOX_ERROR, title: "OpenAoW", message: $"The game folders cannot be created in {parent}.\n\n{error.Message}", window: null);
+            HostErrorBox.Show($"The game folders cannot be created in {parent}.\n\n{error.Message}");
             return 1;
         }
         _ = SDL_SetHint(SDL_HINT_ORIENTATIONS, value: "LandscapeLeft LandscapeRight");
@@ -61,8 +62,12 @@ internal static unsafe class Program
         RtlHost.LoggerFactory = loggerFactory;
         ILogger logger = loggerFactory.CreateLogger("OpenAoW");
         PlayerFolders.Prepare(playerDirectory, settingsDirectory, logger);
+        bool playing = false;
         try
         {
+            // Set before Create. Cleared once Create has returned, so an error while the program
+            // closes is not a failed start.
+            playing = true;
             MobileStart next = GameDataImporter.Next(gameRoot, playerFolder: playerDirectory);
             if (next is MobileStart.Import or MobileStart.ImportAfterDamage or MobileStart.ImportIncomplete)
             {
@@ -74,19 +79,54 @@ internal static unsafe class Program
             using SdlHost host = SdlHost.ForPlayer(gameRoot, userDirectory: playerDirectory, settingsDirectory: settingsDirectory, scale: scale, fullscreen: false, loggerFactory: loggerFactory, displayModeForced: true, playerSeesFiles: false, minimumImage: (734, 372));
             RtlHost.InstallHost(host);
             using MainForm form = MainForm.Create(host.Display, argument: "", mute: false, audioOutput: true);
-            form.Run();
-            return 0;
+            // Create presents the first frame. A game file that did not read stops here, before the loop.
+            if (ImportScreenText.DamagedStart(gameRoot) is { } damaged)
+            {
+                HostErrorBox.Show(damaged);
+                return 1;
+            }
+
+            playing = false;
+            ImportScreenText.WatchLateFiles(gameRoot, offerAgain: true);
+            try
+            {
+                form.Run();
+                return 0;
+            }
+            catch (Exception error)
+            {
+                HostLog.HostError(logger, error: error, location: "Ios.RunGame");
+                HostErrorBox.Show($"OpenAoW stopped.\n\n{error.Message}");
+                return 1;
+            }
         }
         catch (Exception error)
         {
             HostLog.HostError(logger, error: error, location: "Ios.RunGame");
-            if (GameDataImporter.Next(gameRoot, playerFolder: playerDirectory, failure: error) == MobileStart.ImportDamaged)
+            if (playing)
             {
-                _ = SDL_ShowSimpleMessageBox(SDL.SDL_MessageBoxFlags.SDL_MESSAGEBOX_ERROR, title: "OpenAoW", message: ImportScreenText.FailedStartMessage(), window: null);
-                return 1;
+                if (ImportScreenText.DamagedStart(gameRoot) is { } damaged)
+                {
+                    try
+                    {
+                        HostErrorBox.Show(damaged);
+                    }
+                    catch (Exception shown)
+                    {
+                        HostLog.HostError(logger, error: shown, location: "Ios.RunGame");
+                    }
+
+                    return 1;
+                }
+
+                if (GameDataImporter.Next(gameRoot, playerFolder: playerDirectory, failure: error) == MobileStart.ImportDamaged)
+                {
+                    HostErrorBox.Show(ImportScreenText.FailedStartMessage(error));
+                    return 1;
+                }
             }
 
-            _ = SDL_ShowSimpleMessageBox(SDL.SDL_MessageBoxFlags.SDL_MESSAGEBOX_ERROR, title: "OpenAoW", message: $"OpenAoW stopped.\n\n{error.Message}", window: null);
+            HostErrorBox.Show($"OpenAoW stopped.\n\n{error.Message}");
             return 1;
         }
     }

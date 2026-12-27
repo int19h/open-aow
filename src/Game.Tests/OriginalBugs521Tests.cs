@@ -433,7 +433,7 @@ public sealed class OriginalBugs521Tests
         Assert.Equal(5, map.Map.ChangeTerrain(null, 3, 1, L: 0, radius: 1, terrainType: TerrainType.Desert.ToOriginal()));
         _ = map.Map.ChangeTerrain(
             null, 3, 1, L: 0, radius: 1,
-            changeTerrainProc: static (_, ref terrain, in _) => terrain = TerrainType.Grass.ToOriginal(),
+            changeTerrainProc: static (_, _, _) => TerrainType.Grass.ToOriginal(),
             terrainChangedProc: null);
         map.Map.ClearTerrain(3, 1, L: 0, radius: 1, terrainType: -1);
 

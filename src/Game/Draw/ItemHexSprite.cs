@@ -59,7 +59,7 @@ public partial class ItemHexSprite : SingleHexSprite, ITurnCycle
     // Army.PAS:5240
     public override int GetShowPriority()
     {
-        HexGeometry.HexToPixel(Owner.HexX, Owner.HexY, out int pixelX, out int pixelY);
+        (int pixelX, int pixelY) = HexGeometry.HexToPixel(Owner.HexX, Owner.HexY);
         int result = 1_744_830_464 + ((pixelY + 33) << 13) + pixelX + 16;
         HexSprite? hexSprite = Owner.GetMaxLevelNoneTransparentHexSprite();
         if (hexSprite != this && hexSprite is not null)
@@ -79,7 +79,7 @@ public partial class ItemHexSprite : SingleHexSprite, ITurnCycle
         GameEngine engine = GetEngine();
         if (!GetSelected() || (engine.StrategicMap.Frame & 0b0110) != 0b0110)
         {
-            HexGeometry.HexToPixel(Owner.HexX, Owner.HexY, out int pixelX, out int pixelY);
+            (int pixelX, int pixelY) = HexGeometry.HexToPixel(Owner.HexX, Owner.HexY);
             ImageDraw.Required(engine.GamePack.GeneralImages, index: 0).Show(pixelX - pixelXSurface, pixelY - pixelYSurface, lockedSurface);
         }
     }

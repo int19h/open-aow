@@ -29,7 +29,7 @@ public struct LockedSurface
     /// puts the old clip back.</summary>
     public bool TryNarrowClip(in Rect rectangle)
     {
-        if (!ClipRectangle.Intersect(rectangle, result: out Rect narrowed))
+        if (ClipRectangle.Intersect(rectangle) is not { } narrowed)
         {
             return false;
         }
@@ -189,9 +189,7 @@ public struct LockedSurface
     public static LockedSurface CreateFrom(in LockedSurface source, in Rect region)
     {
         LockedSurface destination = source;
-        _ = destination.ClipRectangle;
-        _ = source.ClipRectangle.Intersect(other: region, result: out Rect clipRectangle);
-        destination.ClipRectangle = clipRectangle;
+        destination.ClipRectangle = source.ClipRectangle.Intersect(region) ?? default;
         destination.DataIndex = source.DataIndex + (region.Top * source.Pitch) + ((source.BitCount >>> 3) * region.Left);
         Rect clipRectangle2 = destination.ClipRectangle;
         clipRectangle2.Left -= region.Left;
@@ -208,7 +206,7 @@ public struct LockedSurface
         return destination;
     }
 
-    internal static void MinimizeTransparentRectangle(in LockedSurface lockedSurface, in Rect searchRectangle, int transparentColor, out Rect opaqueRectangle)
+    internal static Rect MinimizeTransparentRectangle(in LockedSurface lockedSurface, in Rect searchRectangle, int transparentColor)
     {
         LockedSurface surfaceCopy = lockedSurface;
         Rect rectangle;
@@ -291,7 +289,7 @@ public struct LockedSurface
             }
         }
 
-        opaqueRectangle = rectangle;
+        return rectangle;
     }
 
     internal static GraphicsResult RemapSurfacePart(in LockedSurface source, int sourceX, int sourceY, int width, int height, in LockedSurface destination, int destinationX, int destinationY)

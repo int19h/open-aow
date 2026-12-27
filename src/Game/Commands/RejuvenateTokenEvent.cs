@@ -43,11 +43,6 @@ public class RejuvenateTokenEvent(CustomNode? owner) : GlobalTargetSpellTokenEve
     }
 
     // GlobalTargetSpells.pas:1039
-    public void RejuvenateTerrain(MapField mapField, ref sbyte terrainType, in sbyte overlayType)
-    {
-        if (terrainType is >= (sbyte)TerrainType.Desert and <= (sbyte)TerrainType.Wasteland)
-        {
-            terrainType = (int)TerrainType.Grass;
-        }
-    }
+    public sbyte RejuvenateTerrain(MapField mapField, sbyte terrainType, sbyte overlayType)
+        => terrainType is >= (sbyte)TerrainType.Desert and <= (sbyte)TerrainType.Wasteland ? (sbyte)TerrainType.Grass : terrainType;
 }

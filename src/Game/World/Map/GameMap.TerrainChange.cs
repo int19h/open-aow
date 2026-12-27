@@ -11,7 +11,7 @@ public partial class GameMap
         TerrainList savedTerrainList = new();
         savedTerrainList.SetCount(terrain.Count);
         MapLevel mapLevel = MapContainer.GetMapLevel(level);
-        HexNumberWalkData.InitializeHexNumberWalk(out HexNumberWalkData walk, x, y, radius: 0);
+        HexNumberWalkData walk = new(x, y, radius: 0);
         bool InRange() => terrain.GetUsed(walk.HexNumber) && walk.X >= 0 && walk.Y >= 0 && walk.X < mapLevel.Width && walk.Y < mapLevel.Height;
         while (walk.HexNumber < terrain.Count)
         {
@@ -20,7 +20,7 @@ public partial class GameMap
                 // The field values before the footprint applies, as the original number pair: a field
                 // without a terrain yet saves -1 and gets it back below.
                 MapField field = mapLevel.GetField(walk.X, walk.Y);
-                sbyte oldTerrainNumber = field.TryGetTerrain(out TerrainType currentTerrain) ? currentTerrain.ToOriginal() : (sbyte)-1;
+                sbyte oldTerrainNumber = field.TerrainNumber;
                 savedTerrainList.SetTandO(walk.HexNumber, terrainAndOverlay: (byte)oldTerrainNumber | ((byte)field.OverlayType.ToOriginal() << 8));
                 if (terrain.GetTerrain(walk.HexNumber).Value is { } newTerrain)
                 {
@@ -32,9 +32,9 @@ public partial class GameMap
                     field.OverlayType = newOverlay;
                 }
             }
-            HexNumberWalkData.WalkToNextHexNumber(ref walk);
+            walk.Advance();
         }
-        HexNumberWalkData.InitializeHexNumberWalk(out walk, x, y, radius: 0);
+        walk = new(x, y, radius: 0);
         try
         {
             while (walk.HexNumber < terrain.Count && result)
@@ -44,13 +44,13 @@ public partial class GameMap
                     result = mapLevel.GetField(walk.X, walk.Y).CanChangeTerrain(sender);
                 }
 
-                HexNumberWalkData.WalkToNextHexNumber(ref walk);
+                walk.Advance();
             }
         }
         finally
         {
             // The question leaves no answer in the fields, and a sprite that throws leaves none either.
-            HexNumberWalkData.InitializeHexNumberWalk(out walk, x, y, radius: 0);
+            walk = new(x, y, radius: 0);
             while (walk.HexNumber < terrain.Count)
             {
                 if (InRange())
@@ -61,7 +61,7 @@ public partial class GameMap
                     field.OverlayType = OverlayType.FromOriginal((sbyte)(pair >> 8));
                 }
 
-                HexNumberWalkData.WalkToNextHexNumber(ref walk);
+                walk.Advance();
             }
         }
 
@@ -73,7 +73,7 @@ public partial class GameMap
     // back (deviations.md section 274).
     private static void RestoreTerrain(MapLevel mapLevel, int x, int y, int radius, int firstHexNumber, Action<MapField, int> restore)
     {
-        HexNumberWalkData.InitializeHexNumberWalk(out HexNumberWalkData walk, x, y, radius: 0);
+        HexNumberWalkData walk = new(x, y, radius: 0);
         while (walk.Radius <= radius)
         {
             if (walk.HexNumber >= firstHexNumber && walk.X >= 0 && walk.Y >= 0 && walk.X < mapLevel.Width && walk.Y < mapLevel.Height)
@@ -81,7 +81,7 @@ public partial class GameMap
                 restore(mapLevel.GetField(walk.X, walk.Y), arg2: walk.HexNumber);
             }
 
-            HexNumberWalkData.WalkToNextHexNumber(ref walk);
+            walk.Advance();
         }
     }
 }

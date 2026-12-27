@@ -107,9 +107,9 @@ public class MapObjectResource : EngineResource, IEngineAttachment, IEditorDropT
         MapContainer map = drop.Map;
         int hexLevel = drop.Level;
         int radius = drop.BrushRadius;
-        HexGeometry.PixelToHex(drop.PixelX, vertical: drop.PixelY, out int hexX, out int hexY);
+        (int hexX, int hexY) = HexGeometry.PixelToHex(drop.PixelX, vertical: drop.PixelY);
         bool isOverwriting = drop.IsOverwriting;
-        HexNumberWalkData.InitializeHexNumberWalk(out HexNumberWalkData walk, hexX, hexY, radius: 0);
+        HexNumberWalkData walk = new(hexX, hexY, radius: 0);
         while (walk.Radius <= radius)
         {
             if (walk.X >= 0 && walk.Y >= 0 && walk.X < map.Width && walk.Y < map.Height)
@@ -123,7 +123,7 @@ public class MapObjectResource : EngineResource, IEngineAttachment, IEditorDropT
                 isPlaced = isPlaced && PlaceResourceUser(Engine.HexSpriteMap!, walk.X.TruncateToSByte(), walk.Y.TruncateToSByte(), hexLevel.TruncateToSByte()) is not null;
             }
 
-            HexNumberWalkData.WalkToNextHexNumber(ref walk);
+            walk.Advance();
         }
 
         drop.IsPlaced = isPlaced;
@@ -218,7 +218,7 @@ public class MapObjectResource : EngineResource, IEngineAttachment, IEditorDropT
     {
         // A resource that is placed has a user class.
         MapObject result = CreateResourceUser()!;
-        HexGeometry.HexToPixel(hexX, hexY, out int pixelX, out int pixelY);
+        (int pixelX, int pixelY) = HexGeometry.HexToPixel(hexX, hexY);
         pixelX += 16;
         pixelY += 16;
         if (!hexSpriteMap.Place(result, pixelX, pixelY, L: hexLevel))
@@ -275,13 +275,11 @@ public class MapObjectResource : EngineResource, IEngineAttachment, IEditorDropT
     // MAPOBJ.PAS:571
     public void ClearTerrain(int centerHexX, int centerHexY, int hexLevel)
     {
-        int hexX = default;
-        int hexY = default;
         for (int hexNumber = TerrainList.Count - 1; hexNumber >= 0; hexNumber--)
         {
             if (TerrainList.GetTerrain(hexNumber).Value is not null)
             {
-                HexGeometry.CenterHexNumberToHex(centerHexX, centerHexY, hexNumber: hexNumber, ref hexX, ref hexY);
+                (int hexX, int hexY) = HexGeometry.CenterHexNumberToHex(centerHexX, centerHexY, hexNumber: hexNumber);
                 // The editor clears the terrain of the map that the engine runs.
                 Engine.HexSpriteMap!.ClearTerrain(hexX, hexY, L: hexLevel, radius: 0, terrainType: -1);
             }

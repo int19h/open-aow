@@ -189,7 +189,7 @@ public sealed class RawSpellSlotTests
             obstacles: tremorsObstacles,
             engine: EngineFixture.Engine);
 
-        HexGeometry.HexToPixel(11, 10, out int expectedX, out int expectedY);
+        (int expectedX, int expectedY) = HexGeometry.HexToPixel(11, 10);
         Assert.Equal(1, tremorsPath.Count);
         Assert.Equal(expectedX + 12, tremorsPath[0].X);
         Assert.Equal(expectedY + 12, tremorsPath[0].Y);

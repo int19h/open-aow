@@ -80,8 +80,10 @@ public class CombatUnit : CombatObject
     }
 
     // Combat.pas:1408
-    public override void GetTargetCombatValueDamageValue(CombatObject target, out int combatValue, out int damageValue)
+    public override (int CombatValue, int DamageValue) GetTargetCombatValueDamageValue(CombatObject target)
     {
+        int damageValue;
+        int combatValue;
         if (!Status.Contains(CombatObjectStatuses.Destroyed))
         {
             Troop troop = Troop;
@@ -147,6 +149,7 @@ public class CombatUnit : CombatObject
             combatValue = 0;
             damageValue = 0;
         }
+        return (combatValue, damageValue);
     }
 
     // Combat.pas:1450

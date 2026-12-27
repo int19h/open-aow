@@ -121,7 +121,7 @@ public partial class UnitHexSprite(CustomNode? owner) : HexSprite(owner), IClear
         MapField field = Owner;
         _ = field.RemoveChild(this);
         MapLevel level = field.Owner;
-        HexNumberWalkData.InitializeHexNumberWalk(out HexNumberWalkData walk, field.HexX, field.HexY, radius: 0);
+        HexNumberWalkData walk = new(field.HexX, field.HexY, radius: 0);
         while (walk.Radius <= 1)
         {
             if (walk.X >= 0 && walk.X < level.Width && walk.Y >= 0 && walk.Y < level.Height)
@@ -130,7 +130,7 @@ public partial class UnitHexSprite(CustomNode? owner) : HexSprite(owner), IClear
                 level.GetField(walk.X, walk.Y).UpdateMapField();
             }
 
-            HexNumberWalkData.WalkToNextHexNumber(ref walk);
+            walk.Advance();
         }
     }
 
@@ -141,7 +141,7 @@ public partial class UnitHexSprite(CustomNode? owner) : HexSprite(owner), IClear
         {
             MapField field = Owner;
             MapLevel level = field.Owner;
-            HexNumberWalkData.InitializeHexNumberWalk(out HexNumberWalkData walk, field.HexX, field.HexY, radius: 0);
+            HexNumberWalkData walk = new(field.HexX, field.HexY, radius: 0);
             while (walk.Radius <= 1)
             {
                 if (walk.X >= 0 && walk.X < level.Width && walk.Y >= 0 && walk.Y < level.Height)
@@ -150,7 +150,7 @@ public partial class UnitHexSprite(CustomNode? owner) : HexSprite(owner), IClear
                     level.GetField(walk.X, walk.Y).UpdateMapField();
                 }
 
-                HexNumberWalkData.WalkToNextHexNumber(ref walk);
+                walk.Advance();
             }
 
             SetOwner(null);
@@ -192,7 +192,7 @@ public partial class UnitHexSprite(CustomNode? owner) : HexSprite(owner), IClear
     // UnitHS.PAS:809
     public override bool Place(MapContainer map, int pixelX, int pixelY, int hexLevel)
     {
-        HexGeometry.PixelToHex(pixelX, vertical: pixelY, out int x, out int y);
+        (int x, int y) = HexGeometry.PixelToHex(pixelX, vertical: pixelY);
         return PlaceHex(map, x.TruncateToSByte(), y.TruncateToSByte(), hexLevel.TruncateToSByte());
     }
 
@@ -263,7 +263,7 @@ public partial class UnitHexSprite(CustomNode? owner) : HexSprite(owner), IClear
     {
         if (!Moving())
         {
-            HexGeometry.PixelToHex(pixelX, vertical: pixelY, out int x, out int y);
+            (int x, int y) = HexGeometry.PixelToHex(pixelX, vertical: pixelY);
             return Owner.HexX == x && Owner.HexY == y;
         }
         else
@@ -285,18 +285,18 @@ public partial class UnitHexSprite(CustomNode? owner) : HexSprite(owner), IClear
     // UnitHS.PAS:627
     public virtual void CalculateShowPriority()
     {
-        int x = default;
-        int y = default;
+        int x;
+        int y;
         MapField field = Owner;
         if (Moving() && Direction is >= 3 and <= 5)
         {
-            HexGeometry.CenterHexNumberToHex(Owner.HexX, Owner.HexY, hexNumber: Direction, ref x, ref y);
+            (x, y) = HexGeometry.CenterHexNumberToHex(Owner.HexX, Owner.HexY, hexNumber: Direction);
             field = Owner.Owner.GetField(x, y);
-            HexGeometry.HexToPixel(x, y, out x, out y);
+            (x, y) = HexGeometry.HexToPixel(x, y);
         }
         else
         {
-            HexGeometry.HexToPixel(field.HexX, field.HexY, out x, out y);
+            (x, y) = HexGeometry.HexToPixel(field.HexX, field.HexY);
         }
 
         HexSprite? hexSprite = field.GetMaxLevelNoneTransparentHexSprite();
@@ -306,7 +306,7 @@ public partial class UnitHexSprite(CustomNode? owner) : HexSprite(owner), IClear
             _showPriority = hexSprite.GetShowPriority() + 2;
         }
 
-        HexGeometry.HexToPixel(Owner.HexX, Owner.HexY, out x, out y);
+        (x, y) = HexGeometry.HexToPixel(Owner.HexX, Owner.HexY);
         SortMapField(Owner.Owner.Map.MapContainer, x - 18, y - 32, Owner.HexLevel, 64, 64);
     }
 

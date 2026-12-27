@@ -235,7 +235,7 @@ internal static class PersistenceInventory
 
     private static ExposedMember? Exposure(MemberInfo member, Type declaring)
     {
-        return member is MethodInfo method && TryProperty(method, out string name, out Type? type)
+        return member is MethodInfo method && PropertyOf(method) is (string name, Type type)
             ? Kind(name, memberType: type, declaring) is not { } propertyKind
                 ? null
                 : new ExposedMember(declaring.FullName ?? declaring.Name, Member: name, Kind: propertyKind, UsedBy: null)
@@ -540,28 +540,21 @@ internal static class PersistenceInventory
         }
     }
 
-    private static bool TryProperty(MethodInfo method, out string name, out Type type)
+    private static (string Name, Type Type)? PropertyOf(MethodInfo method)
     {
-        name = "";
-        type = typeof(void);
         if (!method.IsSpecialName)
         {
-            return false;
+            return null;
         }
 
         if (method.Name.StartsWith("get_", comparisonType: StringComparison.Ordinal) && method.Name.Length > 4)
         {
-            name = method.Name[4..];
-            type = method.ReturnType;
-            return true;
+            return (method.Name[4..], method.ReturnType);
         }
-        if (method.Name.StartsWith("set_", comparisonType: StringComparison.Ordinal) && method.Name.Length > 4 && method.GetParameters() is { Length: > 0 } parameters)
-        {
-            name = method.Name[4..];
-            type = parameters[^1].ParameterType;
-            return true;
-        }
-        return false;
+
+        return method.Name.StartsWith("set_", comparisonType: StringComparison.Ordinal) && method.Name.Length > 4 && method.GetParameters() is { Length: > 0 } parameters
+            ? (method.Name[4..], parameters[^1].ParameterType)
+            : null;
     }
 
     private static int CompareExposed(ExposedMember left, ExposedMember right)

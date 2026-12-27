@@ -116,7 +116,7 @@ internal static class TacticalTables
             case AbilityId.Values.CallFlames:
             case >= AbilityId.Values.FireBreath and <= AbilityId.Values.GasBreath:
                 path.Add(new Point3D());
-                HexGeometry.HexToPixel(targetX, targetY, out x, out y);
+                (x, y) = HexGeometry.HexToPixel(targetX, targetY);
                 path[0].X = x + 12;
                 path[0].Y = y + 12;
                 obstacles.Clear();
@@ -157,7 +157,7 @@ internal static class TacticalTables
                             case BattleEffectType.SacFlame:
                             case BattleEffectType.Winds:
                                 path.Add(new Point3D());
-                                HexGeometry.HexToPixel(targetX, targetY, out x, out y);
+                                (x, y) = HexGeometry.HexToPixel(targetX, targetY);
                                 path[0].X = x + 12;
                                 path[0].Y = y + 12;
                                 obstacles.Clear();
@@ -217,12 +217,10 @@ internal static class TacticalTables
     [SuppressMessage("Style", "IDE0060:Remove unused parameter", Justification = "The Delphi signature keeps unusedHeight on purpose.")]
     internal static void MakeRangedPath(CombatSideIndex side, int speed, int arc, int unusedHeight, int sourceX, int sourceY, int targetX, int targetY, int offsetX, int offsetY, bool includeUnits, Point3DList path, DelphiList<RangedObstacle> obstacles, GameEngine engine)
     {
-        int hexX = default;
-        int hexY = default;
         path.Clear();
         obstacles.Clear();
-        HexGeometry.HexToPixel(sourceX, sourceY, out int x, out int y);
-        HexGeometry.HexToPixel(targetX, targetY, out int lastX, out int lastY);
+        (int x, int y) = HexGeometry.HexToPixel(sourceX, sourceY);
+        (int lastX, int lastY) = HexGeometry.HexToPixel(targetX, targetY);
         x += 13;
         y += 13;
         lastX = lastX + 13 + offsetX;
@@ -262,16 +260,16 @@ internal static class TacticalTables
         lastX = 0;
         lastY = 0;
         point = path[0];
-        HexGeometry.PixelToHex(point.X, vertical: point.Y, out int startX, out int startY);
+        (int startX, int startY) = HexGeometry.PixelToHex(point.X, vertical: point.Y);
         int count = path.Count;
         point = path[count - 1];
-        HexGeometry.PixelToHex(point.X, vertical: point.Y, out int endX, out int endY);
+        (int endX, int endY) = HexGeometry.PixelToHex(point.X, vertical: point.Y);
         pathIndex = 0;
         int last = path.Count - 1;
         for (; pathIndex <= last; pathIndex += 1)
         {
             point = path[pathIndex];
-            HexGeometry.PixelToHex(point.X, vertical: point.Y, out x, out y);
+            (x, y) = HexGeometry.PixelToHex(point.X, vertical: point.Y);
             if ((x != startX || y != startY) && (x != endX || y != endY))
             {
                 steps = 0;
@@ -341,7 +339,7 @@ internal static class TacticalTables
                                             b = 1;
                                             while (wall is null && b < 7)
                                             {
-                                                HexGeometry.CenterHexNumberToHex(startX, startY, hexNumber: b, ref hexX, ref hexY);
+                                                (int hexX, int hexY) = HexGeometry.CenterHexNumberToHex(startX, startY, hexNumber: b);
                                                 wall = combatMap.MapContainer.MapLevels[0].Field[hexX, hexY].FindOwnedChild<CityWall>(CityWall.ClassId) ?? combatMap.MapContainer.MapLevels[0].Field[hexX, hexY].FindOwnedChild(2_229_510) as CityWall;
                                                 b += 1;
                                             }
@@ -363,7 +361,7 @@ internal static class TacticalTables
                     switch (steps)
                     {
                         case 1:
-                            HexGeometry.HexToPixel(x, y, out a, out b);
+                            (a, b) = HexGeometry.HexToPixel(x, y);
                             a = point.X + 11 - a;
                             if (a > 23)
                             {

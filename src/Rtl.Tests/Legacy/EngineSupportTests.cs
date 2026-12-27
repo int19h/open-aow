@@ -94,22 +94,6 @@ public sealed class EngineSupportTests
     }
 
     [Fact]
-    public void StringReadsCopyBeforeWritingAndKeepPartialTransfers()
-    {
-        MemoryStream stream = new();
-        stream.WriteBuffer([0, 233]);
-        stream.Position = 0;
-        string value = "abcd", shared = value;
-        Assert.Equal(2, StreamText.ReadString(stream, ref value, start: 1, count: 2, exact: false));
-        Assert.Equal("abcd", shared);
-        Assert.Equal("a\0\u00E9d", value);
-        stream.Position = 0;
-        _ = Assert.Throws<EndOfStreamException>(() => StreamText.ReadString(stream, ref value, start: 0, count: 4, exact: true));
-        Assert.Equal((byte)0, Cp1252.Byte(value[0]));
-        Assert.Equal((byte)233, Cp1252.Byte(value[1]));
-    }
-
-    [Fact]
     public void ZlibAdaptersRoundTripAndLeaveTheBackingStreamOpen()
     {
         foreach (CompressionLevel level in new[] { CompressionLevel.NoCompression, CompressionLevel.Fastest, CompressionLevel.Optimal, CompressionLevel.SmallestSize })

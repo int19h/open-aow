@@ -20,15 +20,16 @@ public struct BattleFieldInfo
     public int Strength { get; set; }
 
     [SuppressMessage("Style", "IDE0060:Remove unused parameter", Justification = "The Delphi signature keeps relation and the original ignores it.")]
-    internal static void SetupBattleFieldInfo(out BattleFieldInfo info, PlayerId? player, int relation, BattleFieldInfoRequests requests, DamageTypes damageTypes)
+    internal static BattleFieldInfo SetupBattleFieldInfo(PlayerId? player, int relation, BattleFieldInfoRequests requests, DamageTypes damageTypes)
     {
-        info = default;
+        BattleFieldInfo info = default;
         info.Player = player.GetValueOrDefault();
         // { Original ignores the independent relation parameter. }
         info.Requests = requests;
         info.DamageTypes = damageTypes;
         info.FriendlyRelations = DiplomaticRelations.Alliance;
         info.EnemyRelations = DiplomaticRelations.War | DiplomaticRelations.Unknown;
+        return info;
     }
 
     // Equals and GetHashCode throw so a hash of this value cannot take an identity hash on the game thread (issue 417).

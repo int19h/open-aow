@@ -60,7 +60,7 @@ public sealed class DrawFaultTests
         using DataSurface surface = new(width: 80, height: 40, pixelFormatId: PixelFormat.Rgb555, palette: null);
         ProbeControl bad = new() { FailuresLeft = 1 };
         ProbeControl good = new();
-        WindowManager manager = Frame(bad, good, out ProbeWindow window);
+        (WindowManager manager, ProbeWindow window) = Frame(bad, good);
         manager.DrawSurface(surface);
         for (int frame = 0; frame < 4; frame++)
         {
@@ -105,6 +105,7 @@ public sealed class DrawFaultTests
 
     // Scanner.Draw asks for fog picture 0. The highlight helper is the same ImageDraw.Required call
     // DrawMap makes for picture 1. The two places are two records (deviations.md section 130).
+    // Both libraries are null, so each record is a noted miss and neither queues a message.
     [Fact]
     public void AMissingFogPictureAndAMissingHighlightPictureAreTwoRecords()
     {
@@ -117,8 +118,7 @@ public sealed class DrawFaultTests
             WinWidth = 8,
             WinHeight = 8,
         };
-        LockedSurface locked = default;
-        _ = surface.Lock(ref locked);
+        LockedSurface locked = surface.Lock().SurfaceOrDefault;
         try
         {
             scanner.Draw(locked);
@@ -138,12 +138,12 @@ public sealed class DrawFaultTests
         }
 
         string logged = string.Join('\n', values: watch.Texts);
-        Assert.Contains("Host error in Scanner InvalidOperationException Scanner.Draw", logged, comparisonType: StringComparison.Ordinal);
-        Assert.Contains("Host error in Scanner InvalidOperationException DrawFaultTests.MissingHighlightPicture", logged, comparisonType: StringComparison.Ordinal);
+        Assert.Contains("Host error in Scanner MissingPictureException Scanner.Draw noted", logged, comparisonType: StringComparison.Ordinal);
+        Assert.Contains("Host error in Scanner MissingPictureException DrawFaultTests.MissingHighlightPicture noted", logged, comparisonType: StringComparison.Ordinal);
         Assert.DoesNotContain("ImageDraw", logged, comparisonType: StringComparison.Ordinal);
         Assert.Equal(2, watch.ErrorCount);
         DrawFault.ShowPending();
-        _ = Assert.Single(watch.Shown);
+        Assert.Empty(watch.Shown);
         Assert.False(InputFault.StateUnknown);
     }
 
@@ -331,10 +331,10 @@ public sealed class DrawFaultTests
 
     private static void MissingHighlightPicture() => _ = ImageDraw.Required(null, index: 1);
 
-    private static WindowManager Frame(ProbeControl bad, ProbeControl good, out ProbeWindow window)
+    private static (WindowManager Manager, ProbeWindow Window) Frame(ProbeControl bad, ProbeControl good)
     {
         WindowManager manager = new(owner: null);
-        window = new ProbeWindow();
+        ProbeWindow window = new();
         window.SetOwner(manager);
         window.WinWidth = 80;
         window.WinHeight = 40;
@@ -349,7 +349,7 @@ public sealed class DrawFaultTests
         Ready(window);
         manager.IsDrawn = true;
         Ready(manager);
-        return manager;
+        return (manager, window);
     }
 
     private static void Ready(UIComponent component)

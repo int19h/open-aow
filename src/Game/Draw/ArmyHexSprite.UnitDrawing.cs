@@ -22,15 +22,13 @@ public partial class ArmyHexSprite
                 Assert(false, message: "Invalid Unit Index", file: @"D:\AoWDev\AoWE\inc\Army.PAS", line: 67_561);
             }
 
-            HexGeometry.HexToPixel(Owner.HexX, Owner.HexY, out int pixelX, out int pixelY);
+            (int pixelX, int pixelY) = HexGeometry.HexToPixel(Owner.HexX, Owner.HexY);
             pixelXSurface = pixelX - pixelXSurface;
             pixelYSurface = pixelY - pixelYSurface;
             ImageSequence? sequence;
             if (MoveStep != -1)
             {
-                int deltaX = default;
-                int deltaY = default;
-                HexGeometry.HexNumberToPixel(Direction, ref deltaX, ref deltaY);
+                (int deltaX, int deltaY) = HexGeometry.HexNumberToPixel(Direction);
                 if ((Status & 0b0001_0000) == 0)
                 {
                     double part = (double)MoveStep / MoveSteps;
@@ -180,14 +178,12 @@ public partial class ArmyHexSprite
         GameEngine engine = GetEngine();
         if ((Owner.FogCount != 0 || !engine.StrategicMap.FogEnabled) && !Army.Status.Contains(ArmyStatuses.FullyConcealed))
         {
-            HexGeometry.HexToPixel(Owner.HexX, Owner.HexY, out int pixelX, out int pixelY);
+            (int pixelX, int pixelY) = HexGeometry.HexToPixel(Owner.HexX, Owner.HexY);
             x = pixelX - x;
             y = pixelY - y;
             if (MoveStep != -1)
             {
-                int deltaX = default;
-                int deltaY = default;
-                HexGeometry.HexNumberToPixel(Direction, ref deltaX, ref deltaY);
+                (int deltaX, int deltaY) = HexGeometry.HexNumberToPixel(Direction);
                 if ((Status & 0b0001_0000) == 0)
                 {
                     int moveSteps = GetMoveSteps();

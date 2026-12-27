@@ -44,30 +44,42 @@ public sealed class AIMoveExecutorArmy(CustomNode? owner) : AIMoveExecutorUnitLi
     public bool CanAdd(AIMoveExecutorUnit unitEntry) => Location == unitEntry.Location && _destination == unitEntry.Destination && TransportStatus == unitEntry.TransportStatus && (TransportStatus == AIMoveExecutorTransportStatus.Done || (BoardingPoint == unitEntry.BoardingPoint && ArrivalPoint == unitEntry.ArrivalPoint && TransportSource == unitEntry.TransportSource && TransportDestination == unitEntry.TransportDestination));
 
     // AIGroup.pas:4559
-    public void RetrieveArmy(int selection, out ArmyHexSprite? army, out int armySelection)
+    // The army on this field, and the chosen units as a selection of it. An army without one of them is a failure.
+    public (ArmyHexSprite? Sprite, int Selection) RetrieveArmy(int selection)
     {
-        army = GetEngine().StrategicMap.MapContainer.GetField(Location.X, Location.Y, Location.MapLevel).GetArmyHexSprite();
-        if (army is not null)
+        (ArmyHexSprite? sprite, int armySelection, bool isComplete) = FindArmy(selection);
+        return isComplete ? (sprite, armySelection) : throw MissingUnit();
+    }
+
+    // The search ends at the first chosen unit that the army lacks. IsComplete is false then, and the selection
+    // holds the units before it.
+    internal (ArmyHexSprite? Sprite, int Selection, bool IsComplete) FindArmy(int selection)
+    {
+        int armySelection = 0;
+        ArmyHexSprite? sprite = GetEngine().StrategicMap.MapContainer.GetField(Location.X, Location.Y, Location.MapLevel).GetArmyHexSprite();
+        if (sprite is not null)
         {
-            armySelection = 0;
             foreach (AIMoveExecutorUnit unit in this)
             {
                 if ((selection & 1) != 0)
                 {
-                    AIMoveExecutorUnit soughtUnit = unit;
-                    int index = army.Army.FindChildIndex(soughtUnit.Troop);
-                    armySelection = index != -1 ? (armySelection | (1 << index)).TruncateToByte() : throw new KeyNotFoundException("Unit missing!");
+                    int index = sprite.Army.FindChildIndex(unit.Troop);
+                    if (index == -1)
+                    {
+                        return (sprite, armySelection, IsComplete: false);
+                    }
+
+                    armySelection = (armySelection | (1 << index)).TruncateToByte();
                 }
 
                 selection >>>= 1;
             }
         }
-        else
-        {
-            armySelection = 0;
-            army = null;
-        }
+
+        return (sprite, armySelection, IsComplete: true);
     }
+
+    internal static KeyNotFoundException MissingUnit() => new("Unit missing!");
 
     // AIGroup.pas:4594
     public bool WaitingForTransport() => Location == BoardingPoint;

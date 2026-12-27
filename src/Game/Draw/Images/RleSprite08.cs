@@ -304,7 +304,7 @@ public sealed class RleSprite08(CustomImageLibrary? owner) : Image08(owner), ILi
                     FileIndex = grabInfo.FileIndex;
                     position = 0;
                     count = 0;
-                    LockedSurface.MinimizeTransparentRectangle(lockedSurface, searchRectangle: rectangle, _transparentColor, opaqueRectangle: out Rect minRectangle);
+                    Rect minRectangle = LockedSurface.MinimizeTransparentRectangle(lockedSurface, searchRectangle: rectangle, _transparentColor);
                     int left = minRectangle.Left;
                     RleLeft = left - rectangle.Left;
                     int top = minRectangle.Top;

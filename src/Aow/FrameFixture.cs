@@ -328,7 +328,7 @@ internal sealed class FrameFixture
                         if (click.Hex is int hex && click.Hy is int hy)
                         {
                             MapWindow mapWindow = form.UI.MapWindow;
-                            HexGeometry.HexToPixel(hex, hy, out inputX, out inputY);
+                            (inputX, inputY) = HexGeometry.HexToPixel(hex, hy);
                             inputX += 28 + mapWindow.MainWindow.WinLeft - mapWindow.MapViewer.SceneX;
                             inputY += 28 + mapWindow.MainWindow.WinTop - mapWindow.MapViewer.SceneY;
                             if (!mapWindow.InsideMap(inputX, inputY))
@@ -346,7 +346,7 @@ internal sealed class FrameFixture
                         else if (click.Key is int key)
                         {
                             byte character = (byte)key;
-                            manager.CheckKeyPress(ref character);
+                            _ = manager.CheckKeyPress(character);
                         }
                         else
                         {
@@ -482,7 +482,7 @@ internal sealed class FrameFixture
                 {
                     if (data.GetObjects(i) is TacticalBattleUnit unit && unit.UnitHexSpriteOrNull is { } sprite)
                     {
-                        HexGeometry.HexToPixel(sprite.HexX, sprite.HexY, out int x, out int y);
+                        (int x, int y) = HexGeometry.HexToPixel(sprite.HexX, sprite.HexY);
                         units.Add(new
                         {
                             FID = unit.Id,

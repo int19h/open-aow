@@ -37,7 +37,7 @@ public class House(CustomNode? owner) : CombatStructure(owner)
 
     public override void Show(int pixelXSurface, int pixelYSurface, in LockedSurface lockedSurface)
     {
-        HexGeometry.HexToPixel(Owner.HexX, Owner.HexY, out int pixelX, out int pixelY);
+        (int pixelX, int pixelY) = HexGeometry.HexToPixel(Owner.HexX, Owner.HexY);
         int surfaceX = TacticalArithmetic.Subtract(pixelX, right: pixelXSurface, procedure: "THouse.Show");
         pixelXSurface = surfaceX;
         int surfaceY = TacticalArithmetic.Subtract(pixelY, right: pixelYSurface, procedure: "THouse.Show");
@@ -140,7 +140,7 @@ public class House(CustomNode? owner) : CombatStructure(owner)
     {
         if (HitPoints > 0)
         {
-            HexGeometry.HexToPixel(Owner.HexX, Owner.HexY, out int pixelX, out int pixelY);
+            (int pixelX, int pixelY) = HexGeometry.HexToPixel(Owner.HexX, Owner.HexY);
             int surfaceX = TacticalArithmetic.Subtract(pixelX, right: pixelXSurface, procedure: "THouse.ShowShadow");
             pixelXSurface = surfaceX;
             int surfaceY = TacticalArithmetic.Subtract(pixelY, right: pixelYSurface, procedure: "THouse.ShowShadow");

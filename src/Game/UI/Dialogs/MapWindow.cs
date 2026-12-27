@@ -46,9 +46,9 @@ public sealed partial class MapWindow(UIContext ui) : UIModule(ui)
             X = X - 12 - MainWindow.WinLeft;
             Y = Y - 12 - MainWindow.WinTop;
             // Port extension: a scene larger than the map shows the map centered (THSMapViewer.ShowScene).
-            if (MapViewer.SceneToMapMouse(ref X, ref Y))
+            if (MapViewer.SceneToMapMouse(X, Y) is (int mapX, int mapY))
             {
-                UI.Engine.StrategicMap.Mouse.Down(button, shift, X, Y);
+                UI.Engine.StrategicMap.Mouse.Down(button, shift, mapX, mapY);
             }
         }
     }
@@ -62,12 +62,7 @@ public sealed partial class MapWindow(UIContext ui) : UIModule(ui)
             Window window = MainWindow;
             Y = Y - 12 - window.WinTop;
             // Port extension: the black area around a centered map is outside the map.
-            if (!MapViewer.SceneToMapMouse(ref X, ref Y))
-            {
-                X = -1;
-                Y = -1;
-            }
-
+            (X, Y) = MapViewer.SceneToMapMouse(X, Y) ?? new PixelPoint(-1, -1);
             UI.Engine.StrategicMap.Mouse.Up(button, shift, X, Y);
         }
         else
@@ -85,12 +80,7 @@ public sealed partial class MapWindow(UIContext ui) : UIModule(ui)
             X = X - 12 - MainWindow.WinLeft;
             Y = Y - 12 - window.WinTop;
             // Port extension: the black area around a centered map is outside the map.
-            if (!MapViewer.SceneToMapMouse(ref X, ref Y))
-            {
-                X = -1;
-                Y = -1;
-            }
-
+            (X, Y) = MapViewer.SceneToMapMouse(X, Y) ?? new PixelPoint(-1, -1);
             UI.Engine.StrategicMap.Mouse.Move(shift, X, Y);
             MainWindow.Cursor = 9_999;
         }
@@ -173,7 +163,7 @@ public sealed partial class MapWindow(UIContext ui) : UIModule(ui)
     }
 
     // AOWMWindow.pas:163
-    public void MapWindowKeyDown(UIComponent sender, ref ushort key, ShiftStates shift)
+    public void MapWindowKeyDown(UIComponent sender, ushort key, ShiftStates shift)
     {
         StrategicMap? strategicMap = UI.Engine.StrategicMapOrNull;
         if (strategicMap is not null && UI.Engine.CombatMapOrNull is null)

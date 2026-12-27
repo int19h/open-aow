@@ -405,7 +405,7 @@ public partial class GameMap : OwningNode, IEngineAttachment
     // HSMAP.PAS:579
     public virtual MapCoordinate GetViewCenter()
     {
-        HexGeometry.PixelToHex(ViewPixelX + (ViewWidth >>> 1), vertical: ViewPixelY + (ViewHeight >>> 1), out int hexX, out int hexY);
+        (int hexX, int hexY) = HexGeometry.PixelToHex(ViewPixelX + (ViewWidth >>> 1), vertical: ViewPixelY + (ViewHeight >>> 1));
         return new MapCoordinate(hexX, hexY, ViewMapLevel);
     }
 
@@ -478,7 +478,7 @@ public partial class GameMap : OwningNode, IEngineAttachment
             }
         }));
         int count = 0;
-        HexNumberWalkData.InitializeHexNumberWalk(out HexNumberWalkData walk, X, Y, radius: 0);
+        HexNumberWalkData walk = new(X, Y, radius: 0);
         MapField mapField;
         while (walk.Radius <= radius)
         {
@@ -491,10 +491,10 @@ public partial class GameMap : OwningNode, IEngineAttachment
                 mapField.SetTerrain(TerrainType.FromOriginal((sbyte)terrainType));
             }
 
-            HexNumberWalkData.WalkToNextHexNumber(ref walk);
+            walk.Advance();
         }
 
-        HexNumberWalkData.InitializeHexNumberWalk(out walk, X, Y, radius: 0);
+        walk = new(X, Y, radius: 0);
         while (walk.Radius <= radius)
         {
             if (walk.X >= 0 && walk.Y >= 0 && walk.X < mapLevel.Width && walk.Y < mapLevel.Height)
@@ -508,10 +508,10 @@ public partial class GameMap : OwningNode, IEngineAttachment
                 }
             }
 
-            HexNumberWalkData.WalkToNextHexNumber(ref walk);
+            walk.Advance();
         }
 
-        HexNumberWalkData.InitializeHexNumberWalk(out walk, X, Y, radius: 0);
+        walk = new(X, Y, radius: 0);
         while (walk.Radius <= radius)
         {
             // An out-of-map hex was never stored. The default 0 is not the rejected sentinel, so the bounds test still rejects the hex, as TShortIntList.Get does.
@@ -523,7 +523,7 @@ public partial class GameMap : OwningNode, IEngineAttachment
                 count += 1;
             }
 
-            HexNumberWalkData.WalkToNextHexNumber(ref walk);
+            walk.Advance();
         }
 
         isChanged = count != 0;
@@ -544,7 +544,7 @@ public partial class GameMap : OwningNode, IEngineAttachment
             // Every callback answers first, and each answer is checked against the contract of
             // ChangeTerrainProc before the lock is taken or any field changes. A callback reads its own field
             // only, so asking all of them before the fields change keeps their answers.
-            HexNumberWalkData.InitializeHexNumberWalk(out HexNumberWalkData walk, X, Y, radius: 0);
+            HexNumberWalkData walk = new(X, Y, radius: 0);
             MapField mapField;
             while (walk.Radius <= radius)
             {
@@ -558,7 +558,7 @@ public partial class GameMap : OwningNode, IEngineAttachment
                     orgList.SetGrowing(walk.HexNumber * 2, value: terrainType, fill: (sbyte)0);
                     // The overlay byte is the next slot, and a gap stays 0, as TShortIntList.Put does.
                     orgList.SetGrowing((walk.HexNumber * 2) + 1, value: overlayType, fill: (sbyte)0);
-                    changeTerrainProc(mapField, ref terrainType, overlayType);
+                    terrainType = changeTerrainProc(mapField, terrainType, overlayType);
                     if (terrainType is < -1 or > 15)
                     {
                         throw new InvalidOperationException($"A terrain change callback answered terrain {terrainType}, outside -1 to 15.");
@@ -570,7 +570,7 @@ public partial class GameMap : OwningNode, IEngineAttachment
                     newList.SetGrowing((walk.HexNumber * 2) + 1, value: overlayType, fill: (sbyte)0);
                 }
 
-                HexNumberWalkData.WalkToNextHexNumber(ref walk);
+                walk.Advance();
             }
 
             // A throw between the walks leaves changed hexes, so it reports them.
@@ -582,7 +582,7 @@ public partial class GameMap : OwningNode, IEngineAttachment
                 field.SetTerrain(TerrainType.FromOriginal(orgList[hexNumber * 2]));
                 field.OverlayType = OverlayType.FromOriginal(orgList[(hexNumber * 2) + 1]);
             }));
-            HexNumberWalkData.InitializeHexNumberWalk(out walk, X, Y, radius: 0);
+            walk = new(X, Y, radius: 0);
             while (walk.Radius <= radius)
             {
                 if (walk.X >= 0 && walk.Y >= 0 && walk.X < mapLevel.Width && walk.Y < mapLevel.Height)
@@ -592,10 +592,10 @@ public partial class GameMap : OwningNode, IEngineAttachment
                     mapField.OverlayType = OverlayType.FromOriginal(newList[(walk.HexNumber * 2) + 1]);
                 }
 
-                HexNumberWalkData.WalkToNextHexNumber(ref walk);
+                walk.Advance();
             }
 
-            HexNumberWalkData.InitializeHexNumberWalk(out walk, X, Y, radius: 0);
+            walk = new(X, Y, radius: 0);
             while (walk.Radius <= radius)
             {
                 if (walk.X >= 0 && walk.Y >= 0 && walk.X < mapLevel.Width && walk.Y < mapLevel.Height)
@@ -613,10 +613,10 @@ public partial class GameMap : OwningNode, IEngineAttachment
                     }
                 }
 
-                HexNumberWalkData.WalkToNextHexNumber(ref walk);
+                walk.Advance();
             }
 
-            HexNumberWalkData.InitializeHexNumberWalk(out walk, X, Y, radius: 0);
+            walk = new(X, Y, radius: 0);
             while (walk.Radius <= radius)
             {
                 if (walk.X >= 0 && walk.Y >= 0 && walk.X < mapLevel.Width && walk.Y < mapLevel.Height)
@@ -635,7 +635,7 @@ public partial class GameMap : OwningNode, IEngineAttachment
                     terrainChangedProc?.Invoke(originalOverlayType: orgList[(walk.HexNumber * 2) + 1], originalTerrainType: orgList[walk.HexNumber * 2], mapField: mapLevel.GetField(walk.X, walk.Y));
                 }
 
-                HexNumberWalkData.WalkToNextHexNumber(ref walk);
+                walk.Advance();
             }
 
             isChanged = count != 0;
@@ -773,7 +773,7 @@ public partial class GameMap : OwningNode, IEngineAttachment
     }
 
     // HSMAP.PAS:739
-    public virtual void DrawDynamicScene(ref LockedSurface lockedSurface)
+    public virtual void DrawDynamicScene(in LockedSurface lockedSurface)
     {
         DrawDynamicHexSprite(in lockedSurface);
         DrawDynamicExtras(in lockedSurface);
@@ -893,7 +893,7 @@ public partial class GameMap : OwningNode, IEngineAttachment
     {
         get
         {
-            HexGeometry.HexToPixel(MapContainer.Width - 1, MapContainer.Height - 1, out int x, out _);
+            (int x, _) = HexGeometry.HexToPixel(MapContainer.Width - 1, MapContainer.Height - 1);
 
             x += 40;
             return x;
@@ -908,11 +908,11 @@ public partial class GameMap : OwningNode, IEngineAttachment
             int y;
             if (MapContainer.Height > 1)
             {
-                HexGeometry.HexToPixel(1, MapContainer.Height - 1, out _, out y);
+                (_, y) = HexGeometry.HexToPixel(1, MapContainer.Height - 1);
             }
             else
             {
-                HexGeometry.HexToPixel(0, MapContainer.Height - 1, out _, out y);
+                (_, y) = HexGeometry.HexToPixel(0, MapContainer.Height - 1);
             }
 
             y += 32;
@@ -933,7 +933,7 @@ public partial class GameMap : OwningNode, IEngineAttachment
     {
         MapLevel mapLevel = MapContainer.GetMapLevel(L);
         using HeldLock terrainLock = LockTerrainChangedEvent(mapLevel, X, Y, L: L, radius: radius, isChanged: static () => true);
-        HexNumberWalkData.InitializeHexNumberWalk(out HexNumberWalkData walk, X, Y, radius: 0);
+        HexNumberWalkData walk = new(X, Y, radius: 0);
         while (walk.Radius <= radius)
         {
             if (walk.X >= 0 && walk.Y >= 0 && walk.X < mapLevel.Width && walk.Y < mapLevel.Height)
@@ -941,7 +941,7 @@ public partial class GameMap : OwningNode, IEngineAttachment
                 mapLevel.GetField(walk.X, walk.Y).Visit<IClearableSprite>(static (sprite, visit) => sprite.ClearTerrain(visit));
             }
 
-            HexNumberWalkData.WalkToNextHexNumber(ref walk);
+            walk.Advance();
         }
 
         if (terrainType != -1)
@@ -953,7 +953,7 @@ public partial class GameMap : OwningNode, IEngineAttachment
     // HSMAP.PAS:561
     public bool PlaceHex(HexSprite hexSprite, int hexX, int hexY, int L)
     {
-        HexGeometry.HexToPixel(hexX, hexY, out int pixelX, out int pixelY);
+        (int pixelX, int pixelY) = HexGeometry.HexToPixel(hexX, hexY);
         return hexSprite.MainPlace(MapContainer, pixelX, pixelY, L);
     }
 
@@ -974,8 +974,8 @@ public partial class GameMap : OwningNode, IEngineAttachment
             ViewWidth = width;
             ViewPixelY = pixelY;
             ViewHeight = height;
-            HexGeometry.PixelToHex(ViewPixelX - 8, vertical: ViewPixelY - 16, out int x1, out int y1);
-            HexGeometry.PixelToHex(ViewPixelX + width - 1 + 8, vertical: ViewPixelY + height - 1 + 16, out int x2, out int y2);
+            (int x1, int y1) = HexGeometry.PixelToHex(ViewPixelX - 8, vertical: ViewPixelY - 16);
+            (int x2, int y2) = HexGeometry.PixelToHex(ViewPixelX + width - 1 + 8, vertical: ViewPixelY + height - 1 + 16);
             if (x2 >= MapContainer.Width)
             {
                 x2 = MapContainer.Width - 1;
@@ -1150,7 +1150,7 @@ public partial class GameMap : OwningNode, IEngineAttachment
     {
         if (_selectorX != -1 && _selectorY != -1 && GetEngine().StrategicMap.Mouse.Capture == GetEngine().StrategicMap.SelectedArmy)
         {
-            HexGeometry.HexToPixel(_selectorX, _selectorY, out int pixelX, out int pixelY);
+            (int pixelX, int pixelY) = HexGeometry.HexToPixel(_selectorX, _selectorY);
             pixelX = pixelX - pixelXSurface - 8;
             pixelY = pixelY - pixelYSurface - 32 + 2;
             ImageDraw.Required(GetEngine().GamePack.GeneralImages, index: 7).Show(pixelX, pixelY, lockedSurface);
@@ -1162,7 +1162,7 @@ public partial class GameMap : OwningNode, IEngineAttachment
     {
         if (_selectorX != -1 && _selectorY != -1 && GetEngine().StrategicMap.Mouse.Capture == GetEngine().StrategicMap.SelectedArmy)
         {
-            HexGeometry.HexToPixel(_selectorX, _selectorY, out int pixelX, out int pixelY);
+            (int pixelX, int pixelY) = HexGeometry.HexToPixel(_selectorX, _selectorY);
             pixelX = pixelX - pixelXSurface - 8;
             pixelY = pixelY - pixelYSurface - 32 + 2;
             ImageDraw.Required(GetEngine().GamePack.GeneralImages, index: 6).Show(pixelX, pixelY, lockedSurface);
@@ -1178,7 +1178,7 @@ public partial class GameMap : OwningNode, IEngineAttachment
             _selectorY = Mouse.HexY.TruncateToSByte();
             if (_selectorX != -1 && _selectorY != -1)
             {
-                HexGeometry.HexToPixel(_selectorX, _selectorY, out int pixelX, out int pixelY);
+                (int pixelX, int pixelY) = HexGeometry.HexToPixel(_selectorX, _selectorY);
                 HexSprite? hexSprite = MapContainer.GetField(_selectorX, _selectorY, ViewMapLevel).GetMaxLevelNoneTransparentHexSprite();
                 if (hexSprite is not null)
                 {
@@ -1596,7 +1596,7 @@ public partial class GameMap : OwningNode, IEngineAttachment
         MapLevel level = MapContainer.GetMapLevel(ViewMapLevel);
         for (int x = ViewHexX; x < ViewHexX + ViewWidthHex; x++)
         {
-            HexGeometry.HexToPixel(x, ViewHexY, out int pixelX, out int pixelY);
+            (int pixelX, int pixelY) = HexGeometry.HexToPixel(x, ViewHexY);
             pixelX -= ViewPixelX + 8;
             pixelY -= ViewPixelY + 4;
             for (int y = ViewHexY; y < ViewHexY + ViewHeightHex; y++, pixelY += 32)
@@ -1621,7 +1621,7 @@ public partial class GameMap : OwningNode, IEngineAttachment
         int maxX = ViewHexX + ViewWidthHex - 1, maxY = ViewHexY + ViewHeightHex - 1;
         for (int x = ViewHexX; x <= maxX; x++)
         {
-            HexGeometry.HexToPixel(x, ViewHexY, out int pixelX, out int pixelY);
+            (int pixelX, int pixelY) = HexGeometry.HexToPixel(x, ViewHexY);
             pixelX = pixelX - ViewPixelX - 8;
             pixelY = pixelY - ViewPixelY - 4 + 4;
             for (int y = ViewHexY; y <= maxY; y++, pixelY += 32)

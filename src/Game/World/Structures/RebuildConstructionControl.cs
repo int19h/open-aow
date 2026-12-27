@@ -31,9 +31,12 @@ public class RebuildConstructionControl(CustomNode? owner) : ConstructionControl
     }
 
     // AoWAb.PAS:5413
-    public override void GetInfo(Troop troop, out string text, out int gold, out int days)
+    public override (string Text, int Gold, int Days) GetInfo(Troop troop)
     {
         Structure? structure = GetStructure(troop);
+        int days;
+        int gold;
+        string text;
         if (structure is not null)
         {
             string editName = structure.EditName();
@@ -47,6 +50,7 @@ public class RebuildConstructionControl(CustomNode? owner) : ConstructionControl
             gold = 0;
             days = 0;
         }
+        return (text, gold, days);
     }
 
     // AoWAb.PAS:5430

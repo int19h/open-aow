@@ -192,7 +192,11 @@ public sealed partial class Gauge(Component owner) : Control(owner)
     }
 
     // AOWGauge.pas:274
-    public override void CheckKeyPress(ref byte key) => Handled = false;
+    public override byte CheckKeyPress(byte key)
+    {
+        Handled = false;
+        return key;
+    }
 
     // AOWGauge.pas:141
     public void SetImageLibraryFrame(InterfaceImageLibrary? value)

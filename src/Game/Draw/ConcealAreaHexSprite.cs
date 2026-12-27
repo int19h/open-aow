@@ -35,7 +35,7 @@ public sealed class ConcealAreaHexSprite(CustomNode? owner) : FixedVisibleHexSpr
             bool highDetail = engine.AnimationDetail == 2;
             if (highDetail || !GateSwitches.EmulateOriginalBugs)
             {
-                HexGeometry.HexToPixel(_x, _y, out pixelX, out pixelY);
+                (pixelX, pixelY) = HexGeometry.HexToPixel(_x, _y);
                 pixelX = pixelX - pixelXSurface - 8;
                 pixelY -= pixelYSurface;
             }
@@ -43,11 +43,9 @@ public sealed class ConcealAreaHexSprite(CustomNode? owner) : FixedVisibleHexSpr
             if (highDetail)
             {
                 int intensity = 60 - Math.Abs((_frame * 3) - 60);
-                int imageX = default;
-                int imageY = default;
                 for (int i = _hexes.Count - 1; i >= 0; i--)
                 {
-                    HexGeometry.HexNumberToPixel(_hexes[i], ref imageX, ref imageY);
+                    (int imageX, int imageY) = HexGeometry.HexNumberToPixel(_hexes[i]);
                     imageX += pixelX;
                     imageY += pixelY;
                     ImageDraw.Required(engine.GamePack.GeneralImages, index: 5).ShowBlended(imageX, imageY, lockedSurface, table: GraphicsState.AlphaBlendTable.LookupTables[intensity]);
@@ -63,7 +61,7 @@ public sealed class ConcealAreaHexSprite(CustomNode? owner) : FixedVisibleHexSpr
                 int delay = PresentationRandom.Draw(20);
                 if (_frame - delay >= 0)
                 {
-                    AbilityRules.PolarToCartesian(direction, radius, out int x, out int y);
+                    (int x, int y) = AbilityRules.PolarToCartesian(direction, radius);
                     _ = engine.GamePack.SpellControl[SpellId.Watcher].CastImages.Show(0, pixelX + x, pixelY + y, frame: _frame - delay, lockedSurface);
                 }
             }
@@ -86,7 +84,7 @@ public sealed class ConcealAreaHexSprite(CustomNode? owner) : FixedVisibleHexSpr
         _ = engine.GamePack.SpellControl[SpellId.ConcealArea].CastSounds.Play(0);
         StrategicMap strategicMap = engine.StrategicMap;
         _ = strategicMap.DynamicFixedVisibleHexSprite.AddChild(this);
-        HexNumberWalkData.InitializeHexNumberWalk(out HexNumberWalkData walk, _x, _y, radius: 0);
+        HexNumberWalkData walk = new(_x, _y, radius: 0);
         MapLevel level = strategicMap.MapContainer.MapLevels[_layer];
         while (walk.Radius <= radius)
         {
@@ -98,7 +96,7 @@ public sealed class ConcealAreaHexSprite(CustomNode? owner) : FixedVisibleHexSpr
                 }
             }
 
-            HexNumberWalkData.WalkToNextHexNumber(ref walk);
+            walk.Advance();
         }
     }
 

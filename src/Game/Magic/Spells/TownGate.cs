@@ -159,7 +159,7 @@ public class TownGate : CityTargetSpell
                 ? strategicMap.SelectedArmy.Selection
                 : 255;
 
-            HexNumberWalkData.InitializeHexNumberWalk(out HexNumberWalkData walk, x, y, radius: 0);
+            HexNumberWalkData walk = new(x, y, radius: 0);
             bool found = false;
             MapLevel level = strategicMap.MapContainer.GetMapLevel(mapLevel);
             while (walk.Radius < 4 && !found)
@@ -171,7 +171,7 @@ public class TownGate : CityTargetSpell
 
                 if (!found)
                 {
-                    HexNumberWalkData.WalkToNextHexNumber(ref walk);
+                    walk.Advance();
                 }
             }
 

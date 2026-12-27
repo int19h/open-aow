@@ -153,21 +153,15 @@ public sealed class GraphicsArrayTests
             matrix.SetValue(x.TruncateToByte(), y.TruncateToByte(), value: 1);
         }
 
-        int bw = -1, bh = -1;
-        Assert.Equal(4, displayController.GetInvalidBlockSize(0, 0, matrix, ref bw, ref bh));
-        Assert.Equal((2, 2), (bw, bh));
-        Assert.Equal(4, displayController.GetInvalidBlockSize(1, 1, matrix, ref bw, ref bh));
-        Assert.Equal((2, 2), (bw, bh));
-        bw = bh = -1;
-        Assert.Equal(0, displayController.GetInvalidBlockSize(0, 2, matrix, ref bw, ref bh));
-        Assert.Equal((-1, -1), (bw, bh));
+        Assert.Equal((2, 2, 4), displayController.GetInvalidBlockSize(0, 0, matrix));
+        Assert.Equal((2, 2, 4), displayController.GetInvalidBlockSize(1, 1, matrix));
+        Assert.Equal((0, 0, 0), displayController.GetInvalidBlockSize(0, 2, matrix));
         Matrix column = new(4, 4);
         foreach (int y in new[] { 0, 1, 2 })
         {
             column.SetValue(0, y.TruncateToByte(), value: 1);
         }
 
-        Assert.Equal(3, displayController.GetInvalidBlockSize(0, 0, matrix: column, ref bw, ref bh));
-        Assert.Equal((1, 3), (bw, bh));
+        Assert.Equal((1, 3, 3), displayController.GetInvalidBlockSize(0, 0, matrix: column));
     }
 }

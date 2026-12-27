@@ -155,12 +155,7 @@ public sealed class AIMoveTargetSelector : EngineObject
     {
         if (_targetFound is not null)
         {
-            bool searchDone = false;
-            _targetFound(target, ref searchDone);
-            if (searchDone)
-            {
-                Done();
-            }
+            _targetFound(target);
         }
     }
 
@@ -245,7 +240,6 @@ public sealed class AIMoveTargetSelector : EngineObject
     public bool ProcessStates()
     {
         bool mustYield = false;
-        AITargetData data;
         bool found;
         int fieldIndex;
         MoveControlSettings settings;
@@ -308,7 +302,7 @@ public sealed class AIMoveTargetSelector : EngineObject
                     if (field.HasAITarget)
                     {
                         MapCoordinate mapCoordinate = field.MapCoordinate;
-                        if (_targets.IndexOfMapCoordinate(mapCoordinate) == -1 && field.GetAITarget(_control, info: TargetInfo, out data))
+                        if (_targets.IndexOfMapCoordinate(mapCoordinate) == -1 && field.GetAITarget(_control, info: TargetInfo) is { } data)
                         {
                             bool mustStore = false;
                             target = RefCountedInitialization.Run(
@@ -441,7 +435,7 @@ public sealed class AIMoveTargetSelector : EngineObject
                     if (field.HasAITarget)
                     {
                         MapCoordinate mapCoordinate = field.MapCoordinate;
-                        if (_targets.IndexOfMapCoordinate(mapCoordinate) == -1 && field.GetAITarget(_control, info: TargetInfo, out data) && MovePointTable.CostOf(field.TerrainNumber, overlayIndex: field.OverlayType.ToOriginal() - MovementTables.FirstOverlay) >= 0)
+                        if (_targets.IndexOfMapCoordinate(mapCoordinate) == -1 && field.GetAITarget(_control, info: TargetInfo) is { } data && MovePointTable.CostOf(field.TerrainNumber, overlayIndex: field.OverlayType.ToOriginal() - MovementTables.FirstOverlay) >= 0)
                         {
                             target = RefCountedInitialization.Run(
                                 () => new MoveTarget(null),
@@ -561,7 +555,7 @@ public sealed class AIMoveTargetSelector : EngineObject
         return gapCount;
     }
 
-    public delegate void MoveTargetFoundEvent(MoveTarget target, ref bool searchDone);
+    public delegate void MoveTargetFoundEvent(MoveTarget target);
 
     internal void BeginCollectTransportTargets() => Enter(Step.CollectTransportTargets);
 

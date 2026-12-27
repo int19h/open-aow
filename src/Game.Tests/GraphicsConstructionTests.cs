@@ -181,8 +181,9 @@ public sealed class GraphicsConstructionTests
         Palette palette = new();
         palette[0] = palette[0] with { Red = 29 };
         Surface surface = create(palette);
-        LockedSurface lockedSurface = default;
-        Assert.Equal(GraphicsResult.Ok, surface.Lock(ref lockedSurface));
+        SurfaceLock surfaceLock = surface.Lock();
+        Assert.Equal(GraphicsResult.Ok, surfaceLock.Result);
+        LockedSurface lockedSurface = surfaceLock.SurfaceOrDefault;
         Assert.Equal(7, lockedSurface.Width);
         Assert.Equal(4, lockedSurface.Height);
         Assert.Equal(format, lockedSurface.PixelFormatId);
@@ -208,8 +209,9 @@ public sealed class GraphicsConstructionTests
         Assert.Equal((byte)29, surface.Palette![0].Red);
         Assert.Equal(7, surface.Width);
         Assert.Equal(4, surface.Height);
-        LockedSurface descriptor = default;
-        Assert.Equal(GraphicsResult.Ok, surface.Lock(ref descriptor));
+        SurfaceLock surfaceLock = surface.Lock();
+        Assert.Equal(GraphicsResult.Ok, surfaceLock.Result);
+        LockedSurface descriptor = surfaceLock.SurfaceOrDefault;
         Assert.NotNull(descriptor.Data);
         _ = surface.Unlock();
         Assert.Equal((byte)29, palette[0].Red);
@@ -287,8 +289,7 @@ public sealed class GraphicsConstructionTests
         Dib16Surface source = new(7, 4, pixelFormatId: PixelFormat.Rgb555);
         _ = source.Clear(Color.Red);
         DataSurface copy = new(source, rectangle: default);
-        LockedSurface lockedSurface = default;
-        _ = copy.Lock(ref lockedSurface);
+        LockedSurface lockedSurface = copy.Lock().SurfaceOrDefault;
         Assert.Equal(7, lockedSurface.Width);
         Assert.Equal(4, lockedSurface.Height);
         Assert.Equal(PixelFormat.Rgb555, lockedSurface.PixelFormatId);
@@ -345,11 +346,7 @@ public sealed class GraphicsConstructionTests
         {
             if (operation == Operation.Insert && component is SdlDisplayController controller)
             {
-                int x = X;
-                int y = Y;
-                controller.GetMousePosition(ref x, ref y);
-                X = x;
-                Y = y;
+                (X, Y) = controller.GetMousePosition();
             }
             base.Notification(component, operation);
         }

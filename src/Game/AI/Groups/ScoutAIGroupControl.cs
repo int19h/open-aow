@@ -48,7 +48,7 @@ public class ScoutAIGroupControl(CustomNode? owner) : AIGroupControl(owner)
     }
 
     // IndependentAG.pas:659
-    public override void TargetFoundEvent(AIGroupTargetFinder sender, AIGroupControlTarget target, ref bool searchDone)
+    public override void TargetFoundEvent(AIGroupTargetFinder sender, AIGroupControlTarget target)
     {
         SetupCP(target);
         CombatResult execute = CombatPredictor.Execute();
@@ -58,7 +58,7 @@ public class ScoutAIGroupControl(CustomNode? owner) : AIGroupControl(owner)
             {
                 int efficiency = CombatPredictor.GetEfficiency();
                 target.Data = target.Data with { Priority = efficiency + ((target.Data.Priority * 100) - (target.MovePoints * 5)) };
-                base.TargetFoundEvent(sender, target, ref searchDone);
+                base.TargetFoundEvent(sender, target);
             }
         }
     }

@@ -43,8 +43,8 @@ public class AIGroupRazeControl(CustomNode? owner) : AIGroupTask(owner)
             Structure? structure = strategicMap.MapContainer.GetFieldMapCoordinate(_control.Location).FindNoneTransparentHexSprite<Structure>();
             if (structure is not null && structure.Razeable)
             {
-                BattleFieldInfo.SetupBattleFieldInfo(out BattleFieldInfo info, _control.Group.Player, relation: _control.Group.IndependentRelation, requests: BattleFieldInfoRequests.IgnoreIndependents, _damageTypes);
-                strategicMap.RetrieveBattleFieldInfo(_control.Location.X, _control.Location.Y, _control.Location.MapLevel, radius: 15, ref info);
+                BattleFieldInfo info = BattleFieldInfo.SetupBattleFieldInfo(_control.Group.Player, relation: _control.Group.IndependentRelation, requests: BattleFieldInfoRequests.IgnoreIndependents, _damageTypes);
+                info = strategicMap.RetrieveBattleFieldInfo(_control.Location.X, _control.Location.Y, _control.Location.MapLevel, radius: 15, info);
                 bool canRaze = structure is City city ? ValidateRazeCity(city, info) : ValidateRazeStructure(structure, info);
 
                 if (canRaze)

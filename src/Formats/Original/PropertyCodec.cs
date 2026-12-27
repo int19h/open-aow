@@ -399,8 +399,9 @@ internal partial class StringsCodec : PropertyCodec
         return array;
     }
 
-    internal static string TextOf(EncodeContext context, JsonValue value, DocumentNodePath path, out int lines)
+    internal static (string, int Lines) TextOf(EncodeContext context, JsonValue value, DocumentNodePath path)
     {
+        int lines;
         if (value is JsonArray array)
         {
             string[] parts = new string[array.Items.Count];
@@ -419,12 +420,12 @@ internal partial class StringsCodec : PropertyCodec
                 parts[lineIndex] = line.Value;
             }
             lines = array.Items.Count;
-            return Join(parts);
+            return (Join(parts), lines);
         }
         if (value is JsonObject objectValue && objectValue["$text"] is JsonString text)
         {
             lines = LineCount(text.Value);
-            return text.Value;
+            return (text.Value, lines);
         }
         throw context.Fail(Codes.Type, message: "Text is an array of lines or { \"$text\": ... }.", at: value, path, value: value.KindName);
     }
@@ -453,7 +454,7 @@ internal sealed partial class StringsWithValuesCodec : StringsCodec
         bool hasText = objectValue.Find("$text") is not null;
         CheckOnly(context, objectValue, path, hasText ? "$text" : "lines", "objects");
         JsonValue textValue = hasText ? objectValue : objectValue["lines"] ?? throw context.Fail(Codes.MissingMember, message: "lines or $text is required.", at: objectValue, path);
-        string text = TextOf(context, value: textValue, path: path.Member(hasText ? "$text" : "lines"), out int lines);
+        (string text, int lines) = TextOf(context, value: textValue, path: path.Member(hasText ? "$text" : "lines"));
         JsonArray objects = objectValue["objects"] as JsonArray ?? throw context.Fail(Codes.MissingMember, message: "objects is an array of integers.", at: objectValue, path);
         if (objects.Items.Count != lines)
         {

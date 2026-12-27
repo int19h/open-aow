@@ -168,22 +168,16 @@ public sealed class ProbeTests(ITestOutputHelper output)
             ("start",1,2), ("tail",3,99), ("zero_index",0,2), ("negative_index",-1,2),
             ("past_end",5,2), ("zero_count",2,0), ("negative_count",2,-1) })
         {
-            string edited = source;
-            Delete(ref edited, index, count);
-            Bytes($"delete_{label}", value: edited);
+            Bytes($"delete_{label}", value: Delete(source, index, count));
         }
         foreach ((string? label, int index) in new[] {
             ("start",1), ("middle",3), ("end",5), ("past_end",99), ("zero_index",0), ("negative_index",-1) })
         {
-            string edited = source;
-            Insert("XY", value: ref edited, index);
-            Bytes($"insert_{label}", value: edited);
+            Bytes($"insert_{label}", value: Insert("XY", value: source, index));
         }
         Bytes("insert_empty_source", value: Insert("", value: source, index: 2));
         Bytes("insert_empty_target", value: Insert("XY", value: "", index: 1));
-        string self = source;
-        Insert(self, value: ref self, index: 3);
-        Bytes("insert_self", value: self);
+        Bytes("insert_self", value: Insert(source, value: source, index: 3));
         probe.Fact("pos_start", value: Pos("ab", haystack: source));
         probe.Fact("pos_end", value: Pos("cd", haystack: source));
         probe.Fact("pos_absent", value: Pos("x", haystack: source));
@@ -215,10 +209,10 @@ public sealed class ProbeTests(ITestOutputHelper output)
         Bytes("binary_string", value: source);
         probe.Fact("binary_length", value: RequireString((string?)source).Length);
         alias = source;
-        SetLength(ref alias, length: 3);
+        alias = Resized(alias, length: 3);
         Bytes("setlength_shrink", value: alias);
         Bytes("setlength_alias", value: source);
-        SetLength(ref alias, length: 0);
+        alias = Resized(alias, length: 0);
         Bytes("setlength_empty", value: alias);
 
         SysUtilsProbeTests.StringsRemaining(probe, output);

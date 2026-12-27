@@ -119,7 +119,7 @@ public static class DocumentBackend
         string name = classValue.DocumentName(prop);
         if (prop.Place is { } place)
         {
-            JsonValue? cell = place.Write(value, site, original: out JsonValue? stored);
+            (JsonValue? cell, JsonValue? stored) = place.Write(value, site);
             if (cell is not null)
             {
                 _ = json.Add(name, cell);

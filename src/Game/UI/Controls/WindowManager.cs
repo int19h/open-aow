@@ -260,8 +260,9 @@ public sealed partial class WindowManager : UIComponent
             if (!IsDrawn)
             {
                 // The caller passes the surface of the display.
-                if (surface!.Lock(ref lockedSurface) >= 0)
+                if (surface!.Lock() is { IsReady: true } ready)
                 {
+                    lockedSurface = ready.Surface;
                     Draw(lockedSurface);
                     if (DrawOverlay && _overlayPriority > 0)
                     {
@@ -276,8 +277,9 @@ public sealed partial class WindowManager : UIComponent
             else
             {
                 // The caller passes the surface of the display.
-                if (surface!.Lock(ref lockedSurface) >= 0)
+                if (surface!.Lock() is { IsReady: true } ready)
                 {
+                    lockedSurface = ready.Surface;
                     for (int j = 0, last = DrawCount - 1; j <= last; j++)
                     {
                         entry = DrawList[j];
@@ -374,8 +376,9 @@ public sealed partial class WindowManager : UIComponent
                     if (DrawOverlay && window.Priority < _overlayPriority)
                     {
                         // The caller passes the surface of the display.
-                        if (surface!.Lock(ref lockedSurface) >= 0)
+                        if (surface!.Lock() is { IsReady: true } ready)
                         {
+                            lockedSurface = ready.Surface;
                             for (int j = 0, lastJ = BlitCount - 1; j <= lastJ; j++)
                             {
                                 entry = BlitList[j];
@@ -601,7 +604,7 @@ public sealed partial class WindowManager : UIComponent
     }
 
     // AOWWinManager.pas:558
-    public override void CheckKeyPress(ref byte key)
+    public override byte CheckKeyPress(byte key)
     {
         Handled = false;
         for (int i = Children.Count - 1; i >= 0; i--)
@@ -610,7 +613,7 @@ public sealed partial class WindowManager : UIComponent
             UIComponent child = Children[i]!;
             if (child.Priority >= _overlayPriority)
             {
-                child.CheckKeyPress(ref key);
+                key = child.CheckKeyPress(key);
                 if (child.Handled)
                 {
                     Handled = true;
@@ -618,7 +621,7 @@ public sealed partial class WindowManager : UIComponent
             }
         }
 
-        RaiseKeyPress(ref key);
+        return RaiseKeyPress(key);
     }
 
     /// <summary>The text field that takes the typed characters, or null. A port addition for the on-screen keyboard.</summary>
@@ -666,7 +669,7 @@ public sealed partial class WindowManager : UIComponent
     }
 
     // AOWWinManager.pas:578
-    public override void CheckKeyDown(ref ushort key, ShiftStates shift)
+    public override ushort CheckKeyDown(ushort key, ShiftStates shift)
     {
         Handled = false;
         for (int i = Children.Count - 1; i >= 0; i--)
@@ -675,7 +678,7 @@ public sealed partial class WindowManager : UIComponent
             UIComponent child = Children[i]!;
             if (!Handled && child.Priority >= _overlayPriority && child.Visible)
             {
-                child.CheckKeyDown(ref key, shift);
+                key = child.CheckKeyDown(key, shift);
                 if (child.Handled)
                 {
                     Handled = true;
@@ -685,8 +688,9 @@ public sealed partial class WindowManager : UIComponent
 
         if (!Handled)
         {
-            RaiseKeyDown(ref key, shift);
+            key = RaiseKeyDown(key, shift);
         }
+        return key;
     }
 
     // AOWWinManager.pas:102

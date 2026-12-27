@@ -72,14 +72,18 @@ public class AdjacentMoveExecutorControl : AIMoveExecutorControl
                         ArmyHexSprite? armyHexSprite = default;
                         try
                         {
-                            aiMoveExecutorArmyList.GetArmies(armyIndex).RetrieveArmy(255, army: out armyHexSprite, out armySelection);
+                            (armyHexSprite, armySelection, bool isComplete) = aiMoveExecutorArmyList.GetArmies(armyIndex).FindArmy(255);
+                            if (!isComplete)
+                            {
+                                throw AIMoveExecutorArmy.MissingUnit();
+                            }
                         }
                         catch (Exception error)
                         {
                             HostLog.DebugFallback(RtlHost.Logger, error: error, location: "AdjacentMoveExecutorControl.CalculateMoves");
                         }
 
-                        // { Original suppresses a RetrieveArmy exception. }
+                        // { Original suppresses a RetrieveArmy exception, and goes on with the units found before it. }
                         // { Original uses transporter IDs as visited markers during adjacent moves. }
                         foreach (AIMoveExecutorUnit unit in aiMoveExecutorArmyList.GetArmies(armyIndex).Reverse())
                         {

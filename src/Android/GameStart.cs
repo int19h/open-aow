@@ -4,7 +4,6 @@ using Aow.Platform.Logging;
 using Aow.Rtl;
 using Aow.Rtl.Host;
 using Microsoft.Extensions.Logging;
-using SDL;
 using static SDL.SDL3;
 
 namespace Aow.Mobile;
@@ -17,6 +16,7 @@ internal static class GameStart
 {
     public static bool Run(string root, int scale)
     {
+        GameReadFailures.Open();
         string game = GameFolders.Game(root);
         string user = Path.Combine(root, path2: "user");
         try
@@ -47,8 +47,12 @@ internal static class GameStart
             return true;
         }
 
+        bool playing = false;
         try
         {
+            // Set before Create. Cleared once Create has returned, so an error while the program
+            // closes is not a failed start.
+            playing = true;
             if (GateSwitches.CultureError("OpenAoW") is { } culture)
             {
                 ShowError(culture);
@@ -63,16 +67,51 @@ internal static class GameStart
             using SdlHost host = SdlHost.ForPlayer(game, userDirectory: user, scale: scale, fullscreen: false, loggerFactory: loggerFactory, displayModeForced: true, minimumImage: (640, 320));
             RtlHost.InstallHost(host);
             using MainForm form = MainForm.Create(host.Display, mute: false, audioOutput: true, playIntro: true);
-            form.Run();
-            return true;
+            // Create presents the first frame. A game file that did not read stops here, before the loop.
+            if (ImportScreenText.DamagedStart(game) is { } damaged)
+            {
+                ShowError(damaged);
+                return true;
+            }
+
+            playing = false;
+            ImportScreenText.WatchLateFiles(game, offerAgain: true);
+            try
+            {
+                form.Run();
+                return true;
+            }
+            catch (Exception error)
+            {
+                HostLog.HostError(loggerFactory.CreateLogger("OpenAoW"), error: error, location: "GameStart.Run");
+                ShowError($"OpenAoW stopped.\n\n{error.Message}\n\nThe log is in:\n{user}");
+                return true;
+            }
         }
         catch (Exception error)
         {
             HostLog.HostError(loggerFactory.CreateLogger("OpenAoW"), error: error, location: "GameStart.Run");
-            if (GameDataImporter.Next(game, playerFolder: user, failure: error) == MobileStart.ImportDamaged)
+            if (playing)
             {
-                ShowError(ImportScreenText.FailedStartMessage());
-                return true;
+                if (ImportScreenText.DamagedStart(game) is { } damaged)
+                {
+                    try
+                    {
+                        ShowError(damaged);
+                    }
+                    catch (Exception shown)
+                    {
+                        HostLog.HostError(loggerFactory.CreateLogger("OpenAoW"), error: shown, location: "GameStart.Run");
+                    }
+
+                    return true;
+                }
+
+                if (GameDataImporter.Next(game, playerFolder: user, failure: error) == MobileStart.ImportDamaged)
+                {
+                    ShowError(ImportScreenText.FailedStartMessage(error));
+                    return true;
+                }
             }
 
             ShowError($"OpenAoW stopped.\n\n{error.Message}\n\nThe log is in:\n{user}");
@@ -80,6 +119,5 @@ internal static class GameStart
         }
     }
 
-    private static unsafe void ShowError(string text)
-        => _ = SDL_ShowSimpleMessageBox(SDL_MessageBoxFlags.SDL_MESSAGEBOX_ERROR, title: "OpenAoW", message: text, window: null);
+    private static void ShowError(string text) => HostErrorBox.Show(text);
 }

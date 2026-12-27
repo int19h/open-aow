@@ -25,7 +25,7 @@ public class AbstractRoadResource(CustomNode? owner) : MapObjectResource(owner)
     {
         // Every road resource has a user class.
         MapObject result = CreateResourceUser()!;
-        HexGeometry.HexToPixel(hexX, hexY, out int pixelX, out int pixelY);
+        (int pixelX, int pixelY) = HexGeometry.HexToPixel(hexX, hexY);
         pixelX += 16;
         pixelY += 16;
         if (!hexSpriteMap.Place(result, pixelX, pixelY, L: hexLevel))

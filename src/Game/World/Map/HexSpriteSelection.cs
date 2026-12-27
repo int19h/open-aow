@@ -142,7 +142,7 @@ public sealed partial class HexSpriteSelection(CustomNode? owner) : ControlStyle
     // HSEngine.pas:3829
     public void SelectLocationHex(int hexX, int hexY, int hexLevel)
     {
-        HexGeometry.HexToPixel(hexX, hexY, out int pixelX, out int pixelY);
+        (int pixelX, int pixelY) = HexGeometry.HexToPixel(hexX, hexY);
         SelectLocation(pixelX, pixelY, mapLevel: hexLevel);
     }
 

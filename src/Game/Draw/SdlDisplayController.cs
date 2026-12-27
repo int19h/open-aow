@@ -1,4 +1,5 @@
 using Aow.Game.Host;
+using Aow.Game.World.Map;
 using Aow.Rtl;
 using static Aow.Game.Draw.DisplayControllerStatuses;
 
@@ -58,12 +59,13 @@ public sealed class SdlDisplayController(IDisplayHost host, Component? owner = n
             return DisplayControllerError.Failed;
         }
 
-        LockedSurface descriptor = default;
-        GraphicsResult result = surface.Lock(ref descriptor);
-        if (result != GraphicsResult.Ok)
+        SurfaceLock locked = surface.Lock();
+        if (!locked.IsReady)
         {
-            return (DisplayControllerError)result;
+            return (DisplayControllerError)locked.Result;
         }
+
+        LockedSurface descriptor = locked.Surface;
 
         try
         {
@@ -94,11 +96,12 @@ public sealed class SdlDisplayController(IDisplayHost host, Component? owner = n
         return DisplayControllerError.Ok;
     }
 
-    public override void GetMousePosition(ref int x, ref int y)
+    public override PixelPoint GetMousePosition()
     {
         (int pointerX, int pointerY, bool isInside) = host.PointerPosition();
-        (x, y) = host.HasFocus && isInside ? (pointerX, pointerY) : (-1, -1);
-        host.ShowSystemCursor(x == -1);
+        PixelPoint position = host.HasFocus && isInside ? new PixelPoint(pointerX, pointerY) : new PixelPoint(-1, -1);
+        host.ShowSystemCursor(position.X == -1);
+        return position;
     }
 
     public override DisplayControllerError Hide()
@@ -121,6 +124,6 @@ public sealed class SdlDisplayController(IDisplayHost host, Component? owner = n
         public override int Height => host.ClientSize.Height;
 
         public override PixelFormat GetPixelFormatId() => PixelFormat.Rgb555;
-        public override GraphicsResult Lock(ref LockedSurface descriptor) => GraphicsResult.NotSupported;
+        public override SurfaceLock Lock() => SurfaceLock.NotSupported;
     }
 }

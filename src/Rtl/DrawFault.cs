@@ -6,8 +6,8 @@ namespace Aow.Rtl;
 
 // One record for a draw the game can skip. The key is the item kind, the exception type and the
 // first port frame outside the throw helpers and outside ImageDraw. The playable host logs each
-// key once and tells the player once, after the frame, with InputFault.DrawMessage. A test host
-// leaves Reporting false.
+// key once and tells the player once, after the frame, with InputFault.DrawMessage. A missing
+// picture of a library that failed to read is logged and not queued. The key names that failure. A test host leaves Reporting false.
 public static class DrawFault
 {
     public const int KeyCap = 64;
@@ -25,12 +25,18 @@ public static class DrawFault
         {
             return false;
         }
-        string key = itemKind + " " + error.GetType().Name + " " + PlaceOf(error);
+        bool noted = error is MissingPictureException { Noted: true };
+        string key = itemKind + " " + error.GetType().Name + " " + PlaceOf(error) + (noted ? " noted" : "");
         if (!Current.Remember(key))
         {
             return true;
         }
         HostLog.HostError(RtlHost.Logger, error: error, location: key);
+        if (noted)
+        {
+            return true;
+        }
+
         Current.Queue(InputFault.DrawMessage(LogPath));
         return true;
     }

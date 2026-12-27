@@ -1,5 +1,4 @@
 // Layout translated from recovered Delphi forms.
-using Aow.Game.Draw;
 using Aow.Game.Layout;
 using Aow.Game.UI.Controls;
 using Aow.Game.UI.Windows;
@@ -424,18 +423,7 @@ public sealed partial class UnitWindow : ILayoutModule
         abilityAbilityList.Changed += (_, _) => T1AbilityLBChange(abilityAbilityList);
         AbilityAbilityList.DoubleClicked += (_, _) => UseAbility();
         AbilityAbilityList.Selected = -1;
-        abilityAbilityList.ItemDrawing += (_, e) =>
-        {
-            LockedSurface surface = e.Surface;
-            try
-            {
-                PreDrawAbilityItem(abilityAbilityList, drawRectangle: e.Rectangle, drawItem: e.Item, lockedSurface: ref surface);
-            }
-            finally
-            {
-                e.Surface = surface;
-            }
-        };
+        abilityAbilityList.ItemDrawing += (_, e) => PreDrawAbilityItem(abilityAbilityList, drawRectangle: e.Rectangle, drawItem: e.Item, lockedSurface: e.Surface);
         AbilityAbilityList.TextColor = new Color(255, 254, 223);
         AbilityAbilityList.TextSelectedColor = Color.Black;
         AbilityAbilityList.ImageLibraryIndexFrame = 113;
@@ -676,18 +664,7 @@ public sealed partial class UnitWindow : ILayoutModule
         abilityTypeList.Changed += (_, _) => T1AbilityLBChange(abilityTypeList);
         AbilityTypeList.DoubleClicked += (_, _) => UseAbility();
         AbilityTypeList.Selected = -1;
-        abilityTypeList.ItemDrawing += (_, e) =>
-        {
-            LockedSurface surface = e.Surface;
-            try
-            {
-                PreDrawAbilityItem(abilityTypeList, drawRectangle: e.Rectangle, drawItem: e.Item, lockedSurface: ref surface);
-            }
-            finally
-            {
-                e.Surface = surface;
-            }
-        };
+        abilityTypeList.ItemDrawing += (_, e) => PreDrawAbilityItem(abilityTypeList, drawRectangle: e.Rectangle, drawItem: e.Item, lockedSurface: e.Surface);
         AbilityTypeList.TextColor = new Color(160, 169, 143);
         AbilityTypeList.TextSelectedColor = Color.Black;
         AbilityTypeList.ImageLibraryIndexFrame = 113;
@@ -725,18 +702,7 @@ public sealed partial class UnitWindow : ILayoutModule
         abilitySourceList.Changed += (_, _) => T1AbilityLBChange(abilitySourceList);
         AbilitySourceList.DoubleClicked += (_, _) => UseAbility();
         AbilitySourceList.Selected = -1;
-        abilitySourceList.ItemDrawing += (_, e) =>
-        {
-            LockedSurface surface = e.Surface;
-            try
-            {
-                PreDrawAbilityItem(abilitySourceList, drawRectangle: e.Rectangle, drawItem: e.Item, lockedSurface: ref surface);
-            }
-            finally
-            {
-                e.Surface = surface;
-            }
-        };
+        abilitySourceList.ItemDrawing += (_, e) => PreDrawAbilityItem(abilitySourceList, drawRectangle: e.Rectangle, drawItem: e.Item, lockedSurface: e.Surface);
         AbilitySourceList.TextColor = new Color(160, 169, 143);
         AbilitySourceList.TextSelectedColor = Color.Black;
         AbilitySourceList.ImageLibraryIndexFrame = 113;

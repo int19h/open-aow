@@ -51,7 +51,7 @@ public sealed class TacticalBattleCorpseHexSprite(CustomNode? owner) : SingleHex
     // AoWTC.pas:3985
     public override void Show(int pixelXSurface, int pixelYSurface, in LockedSurface lockedSurface)
     {
-        HexGeometry.HexToPixel(Owner.HexX, Owner.HexY, out int x, out int y);
+        (int x, int y) = HexGeometry.HexToPixel(Owner.HexX, Owner.HexY);
         int surfaceX = TacticalArithmetic.Subtract(x, right: pixelXSurface, procedure: "TCCorpseHS.Show");
         int originX = TacticalArithmetic.Subtract(surfaceX, right: 15, procedure: "TCCorpseHS.Show");
         pixelXSurface = originX;
@@ -112,7 +112,7 @@ public sealed class TacticalBattleCorpseHexSprite(CustomNode? owner) : SingleHex
             int hexX2 = HexX;
             combatMap.MakeVisible(hexX2, hexY2, 0, radius: 5);
             int hexY3 = HexY;
-            HexGeometry.HexToPixel(HexX, hexY3, out int x, out int y);
+            (int x, int y) = HexGeometry.HexToPixel(HexX, hexY3);
             for (int ring = 1; ring <= 3; ring++)
             {
                 int angleOffset = PresentationRandom.Draw(5);
@@ -154,7 +154,7 @@ public sealed class TacticalBattleCorpseHexSprite(CustomNode? owner) : SingleHex
         if (engine.CombatMap.MapContainer.MapLevels[0].Field[hexX, hexY].FindOwnedChild(TacticalBattleUnitHexSprite.ClassId) is null)
         {
             int hexY2 = HexY;
-            HexGeometry.HexToPixel(HexX, hexY2, out int x, out int y);
+            (int x, int y) = HexGeometry.HexToPixel(HexX, hexY2);
             // Spawn count and vertical speed set the arc point count. MakeArcPath stops on height.
             int particleCount = engine.Random.Next(6) + 25;
             for (int particle = 1; particle <= particleCount - 1; particle++)
@@ -168,7 +168,7 @@ public sealed class TacticalBattleCorpseHexSprite(CustomNode? owner) : SingleHex
                 float verticalSpeed = (float)((engine.Random.Next(50) + 50) * 0.1);
                 float height = 0;
                 Point3DList path = effect.Path;
-                EffectPaths.MakeArcPath(x + 16, y + 16, angle: particle * 360 / particleCount, z: ref height, speed, vz: ref verticalSpeed, gravity, list: path);
+                EffectPaths.MakeArcPath(x + 16, y + 16, angle: particle * 360 / particleCount, z: height, speed, verticalSpeed: verticalSpeed, gravity, list: path);
                 effect.Path = path;
             }
 

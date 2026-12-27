@@ -35,7 +35,6 @@ public class LibraryImage : Persistent, ILibraryImageClass
     private int _height;
     private int _xshift;
     private int _yshift;
-    private string _fileName = "";
     private int _fileIndex;
 
     internal ShowInfo ShowInfoValue { get; set; }
@@ -109,7 +108,7 @@ public class LibraryImage : Persistent, ILibraryImageClass
     public virtual void ReadImageData(Stream stream)
     {
         stream.ReadExactly(Bytes.Of(ref _version));
-        LibraryDrawing.ReadStringFromStream(ref _fileName, stream);
+        FileName = LibraryDrawing.ReadStringFromStream(stream);
         stream.ReadExactly(Bytes.Of(ref _dataWidth));
         stream.ReadExactly(Bytes.Of(ref _dataHeight));
         stream.ReadExactly(Bytes.Of(ref _xshift));
@@ -146,7 +145,7 @@ public class LibraryImage : Persistent, ILibraryImageClass
     {
         byte classVersion = ClassVersion();
         stream.Write(Bytes.Of(ref classVersion));
-        LibraryDrawing.WriteStringToStream(_fileName, stream);
+        LibraryDrawing.WriteStringToStream(FileName, stream);
         stream.Write(Bytes.Of(ref _dataWidth));
         stream.Write(Bytes.Of(ref _dataHeight));
         stream.Write(Bytes.Of(ref _xshift));
@@ -664,7 +663,7 @@ public class LibraryImage : Persistent, ILibraryImageClass
 
     public int Xshift { get => _xshift; set => SetXshift(value); }
     public int Yshift { get => _yshift; set => SetYshift(value); }
-    public string FileName { get => _fileName; protected set => _fileName = value; }
+    public string FileName { get; protected set; } = "";
     public int FileIndex { get => _fileIndex; protected set => _fileIndex = value; }
     public ShowInfo ShowInfo { get => ShowInfoValue; internal set => SetDefaultShowInfo(value); }
     public Palette? Palette => GetPalette();

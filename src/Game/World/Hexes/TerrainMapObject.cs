@@ -121,13 +121,11 @@ public partial class TerrainMapObject(CustomNode? owner) : MultiHexMapObject(own
                 TerrainList terrainList = Resource.TerrainList;
                 Dispose();
                 int last = terrainList.Count - 1;
-                int x = default;
-                int y = default;
                 for (int keptHexNumber = 0; keptHexNumber <= last; keptHexNumber += 1)
                 {
                     if (terrainList.GetTerrain(keptHexNumber).Value is not null && keptHexNumber != hexNumber)
                     {
-                        HexGeometry.CenterHexNumberToHex(hexX, hexY, hexNumber: keptHexNumber, ref x, ref y);
+                        (int x, int y) = HexGeometry.CenterHexNumberToHex(hexX, hexY, hexNumber: keptHexNumber);
                         _ = replacement.PlaceResourceUser(map, x.TruncateToSByte(), y.TruncateToSByte(), hexLevel.TruncateToSByte());
                     }
                 }
@@ -179,7 +177,7 @@ public partial class TerrainMapObject(CustomNode? owner) : MultiHexMapObject(own
         bool result = true;
         MapLevel level = Owner.Owner;
         int count = TerrainCount;
-        HexNumberWalkData.InitializeHexNumberWalk(out HexNumberWalkData walk, StoredHexX, StoredHexY, radius: 0);
+        HexNumberWalkData walk = new(StoredHexX, StoredHexY, radius: 0);
         while (walk.HexNumber < count && result)
         {
             if (walk.HexNumber != hexNumber && GetTerrain(walk.HexNumber).Value is not null && walk.X >= 0 && walk.Y >= 0 && walk.X < level.Width && walk.Y < level.Height)
@@ -187,7 +185,7 @@ public partial class TerrainMapObject(CustomNode? owner) : MultiHexMapObject(own
                 result = level.GetField(walk.X, walk.Y).CanChangeTerrain(this);
             }
 
-            HexNumberWalkData.WalkToNextHexNumber(ref walk);
+            walk.Advance();
         }
 
         return result;

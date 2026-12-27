@@ -186,15 +186,9 @@ public class BitMask(CustomImageLibrary? owner) : LibraryImage(owner), ILibraryI
         int transparentColor = grabInfo.TransparentPixel;
         // CreateGrabInfo builds the nested grab info. Another grab info fails. Null stays null.
         GrabInfo maskGrab = (GrabInfo)grabInfo;
-        Rect minRectangle;
-        if (!maskGrab.Inverse)
-        {
-            LockedSurface.MinimizeTransparentRectangle(lockedSurface, searchRectangle: rectangle, transparentColor, opaqueRectangle: out minRectangle);
-        }
-        else
-        {
-            MinimizeInverseTransparentRectangle(lockedSurface, searchRectangle: rectangle, transparentColor, maskRectangle: out minRectangle);
-        }
+        Rect minRectangle = maskGrab.Inverse
+            ? MinimizeInverseTransparentRectangle(lockedSurface, searchRectangle: rectangle, transparentColor)
+            : LockedSurface.MinimizeTransparentRectangle(lockedSurface, searchRectangle: rectangle, transparentColor);
 
         int left = minRectangle.Left;
         MaskLeft = left - rectangle.Left;
@@ -268,7 +262,7 @@ public class BitMask(CustomImageLibrary? owner) : LibraryImage(owner), ILibraryI
         }
     }
 
-    internal static void MinimizeInverseTransparentRectangle(in LockedSurface lockedSurface, in Rect searchRectangle, int transparentColor, out Rect maskRectangle)
+    internal static Rect MinimizeInverseTransparentRectangle(in LockedSurface lockedSurface, in Rect searchRectangle, int transparentColor)
     {
         LockedSurface surfaceCopy = lockedSurface;
         Rect rectangle = searchRectangle;
@@ -328,7 +322,7 @@ public class BitMask(CustomImageLibrary? owner) : LibraryImage(owner), ILibraryI
                 rectangle.Right--;
             }
         }
-        maskRectangle = rectangle;
+        return rectangle;
         int GetPixel(int x, int y)
         {
             SurfaceView view;

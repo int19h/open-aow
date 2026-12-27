@@ -68,14 +68,13 @@ public sealed class TerrainConversionTests
     public void FieldTerrainThrowsUntilSet()
     {
         MapField field = new(owner: null);
-        Assert.False(field.TryGetTerrain(out _));
+        Assert.Null(field.TryGetTerrain());
         _ = Assert.Throws<InvalidOperationException>(() => field.Terrain);
         field.SetTerrain(TerrainType.Grass);
-        Assert.True(field.TryGetTerrain(out TerrainType terrain));
-        Assert.Equal(TerrainType.Grass, terrain);
+        Assert.Equal(TerrainType.Grass, field.TryGetTerrain());
         Assert.Equal(TerrainType.Grass, field.Terrain);
         field.SetTerrain(null);
-        Assert.False(field.TryGetTerrain(out _));
+        Assert.Null(field.TryGetTerrain());
     }
 
     [Fact]

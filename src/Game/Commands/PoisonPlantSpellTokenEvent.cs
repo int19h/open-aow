@@ -32,10 +32,8 @@ public class PoisonPlantSpellTokenEvent(CustomNode? owner) : GlobalTargetSpellTo
     // PoisonP.pas:308
     public void CreatePoisonPlant(Troop source)
     {
-        HexNumberWalkData hexNumberWalkData = default;
-        ref HexNumberWalkData walk = ref hexNumberWalkData;
         MapLevel level = GetEngine().StrategicMap.MapContainer.MapLevels[Location.MapLevel];
-        HexNumberWalkData.InitializeHexNumberWalk(out hexNumberWalkData, Location.X, Location.Y, radius: 0);
+        HexNumberWalkData walk = new(Location.X, Location.Y, radius: 0);
         // The pack of the game holds this resource.
         PoisonPlant.Resource resource = GetEngine().GamePack.MapObjectResourceList.FindChild<PoisonPlant.Resource>(PoisonPlant.Resource.ClassId)!;
         while (walk.Radius <= 1)
@@ -70,7 +68,7 @@ public class PoisonPlantSpellTokenEvent(CustomNode? owner) : GlobalTargetSpellTo
                 }
             }
 
-            HexNumberWalkData.WalkToNextHexNumber(ref hexNumberWalkData);
+            walk.Advance();
         }
     }
 }
