@@ -283,6 +283,7 @@ public static class FileBoundary
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or ArgumentException)
         {
+            // An unreadable file lists nothing and logs nothing, as before.
             return new FileOutcome<byte[]>.Worked([]);
         }
         if (!GameFiles.IsGzip(head) && !GameFiles.IsJsonCandidate(head))

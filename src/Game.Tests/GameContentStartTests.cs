@@ -167,6 +167,8 @@ public sealed class GameContentStartTests
         CombatMap? savedCombat = EngineFixture.Engine.CombatMap;
         Action<string> savedMessage = LegacyApplication.MessageHandler;
         List<string> shown = [];
+        List<FileLogRecord> records = [];
+        Action<FileLogRecord>? previousLog = FileBoundary.Log;
         GameEngine? engine = null;
         try
         {
@@ -180,18 +182,30 @@ public sealed class GameContentStartTests
             NullSoundSystem.Install();
             CombatClasses.Register(engine);
             engine.Registry.SetAutoSave(false);
+            FileBoundary.Log = records.Add;
             _ = engine.InitializeHexSpriteSet($"{engine.StartupDirectory}RELEASE\\RELEASE.HSS", progress: null);
             string staged = InstalledSave.Stage(user);
             List<DroppedObject> dropped = [];
-            (GameMap? Map, FileLogRecord? Record) opened = engine.LoadHsm(staged, edit: false, progress: null, profile: GameProfile.WorldMap, dropped: dropped);
-            string text = opened.Record?.ToString() ?? "";
-            Assert.NotNull(opened.Record);
-            Assert.DoesNotContain("E_CORRUPT", text, comparisonType: StringComparison.Ordinal);
-            Assert.DoesNotContain("corrupt", text, comparisonType: StringComparison.OrdinalIgnoreCase);
-            Assert.Contains("HERORES", text, comparisonType: StringComparison.OrdinalIgnoreCase);
+            _ = engine.LoadHsm(staged, edit: false, progress: null, profile: GameProfile.WorldMap, dropped: dropped);
+            bool namedHeroes = false;
+            foreach (FileLogRecord record in records)
+            {
+                string text = record.ToString();
+                if (!text.Contains("HERORES", comparisonType: StringComparison.OrdinalIgnoreCase))
+                {
+                    continue;
+                }
+
+                namedHeroes = true;
+                Assert.DoesNotContain("E_CORRUPT", text, comparisonType: StringComparison.Ordinal);
+                Assert.DoesNotContain("corrupt", text, comparisonType: StringComparison.OrdinalIgnoreCase);
+            }
+
+            Assert.True(namedHeroes, userMessage: "No log record names HERORES.");
         }
         finally
         {
+            FileBoundary.Log = previousLog;
             try
             {
                 engine?.Dispose();

@@ -191,7 +191,7 @@ public partial class GameMap : OwningNode, IEngineAttachment
         if (!persister.Preview && (persister.Loading || translating) && !IsEmpty(_hssFileName))
         {
             GameEngine engine = persister.Engine();
-            // PersistFields returns nothing. The read takes the set's record when it returns.
+            // PersistFields returns nothing. A drop in the scenario set stays in the log.
             _ = engine.InitializeHexSpriteSet(engine.StartupDirectory + _hssFileName, progress: persister.Progress());
         }
 

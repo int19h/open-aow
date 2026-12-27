@@ -288,10 +288,10 @@ public sealed class SetupControl : Component
             if (_engine.GamePack.HssCrc == Settings.SetCrc)
             {
                 // The client looks up the host's map by name, its own document first (own-formats.md 2.9).
+                // A missing file is an invalid map and is not opened.
                 string fileName = FileBoundary.ReadName(_engine.StartupDirectory + Settings.MapName);
-                int fileCrc = FileBoundary.ImageCrc32(fileName, profile: GameProfile.WorldMap) is FileOutcome<int>.Worked { Value: var crc } ? crc : 0;
                 validation = RtlHost.Files.FileExists(fileName)
-                    ? fileCrc == Settings.MapCrc
+                    ? FileBoundary.ImageCrc32(fileName, profile: GameProfile.WorldMap) is FileOutcome<int>.Worked { Value: var crc } && crc == Settings.MapCrc
                         ? MapValidationInfo.Valid
                         : MapValidationInfo.InvalidMap
                     : MapValidationInfo.InvalidMap;
@@ -1434,7 +1434,8 @@ public sealed class SetupControl : Component
 
             if (GetHost() && preview is not null && (!_engine.Demo || preview.ShowAllPlayers) && preview.ConnectionType != PlayerConnectionType.Email)
             {
-                FileLogRecord? setRecord = _engine.InitializeHexSpriteSet(_engine.StartupDirectory + preview.HssFileName, progress: null);
+                // A throw in the set load tells its record before the throw leaves this pick.
+                FileLogRecord? setRecord = _engine.InitializeHexSpriteSet(_engine.StartupDirectory + preview.HssFileName, progress: null, stored: stored);
                 if (setRecord is not null)
                 {
                     stored(setRecord);

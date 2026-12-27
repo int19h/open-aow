@@ -241,11 +241,17 @@ public sealed class FileDialogPreviewErrorTests
             string tutorial = HostPath($"{EngineFixture.Engine.StartupDirectory}Scenario\\Custom\\TUTORIAL.HSM");
             _ = Directory.CreateDirectory(Path.GetDirectoryName(tutorial)!);
             File.WriteAllText(tutorial, contents: "{ \"x\": 1 }\n");
-            string tutorialName = FileBoundary.ReadName(tutorial);
-            (bool Loaded, FileLogRecord? Record) loaded = General.LoadGame(run.Ui.General, name: tutorialName);
-            Assert.False(loaded.Loaded);
+            TitleScene title = run.Ui.TitleScene;
+            ImageLibrary images = new(run.Owner);
+            LibraryImage buttonFace = new(images) { Width = 80 };
+            images.SetImage(10, image: buttonFace);
+            SetMember(title, nameof(TitleScene.TitleSceneImages), images);
+            FieldInfo scene = typeof(TitleScene).GetField("_sceneRectangle", bindingAttr: BindingFlags.Instance | BindingFlags.NonPublic)
+                ?? throw new InvalidOperationException("The scene rectangle is missing.");
+            scene.SetValue(obj: title, value: new Rect(0, 0, 640, 480));
             int beforeStart = run.Shown.Count;
-            run.Dialog.PresentLoadFailure(tutorialName, recorded: loaded.Record);
+            title.WindowMouseDown(MouseButton.Left, shift: default, x: 300, y: 400);
+            title.WindowMouseUp(MouseButton.Left, shift: default, x: 300, y: 400);
             Assert.Equal(beforeStart + 1, run.Shown.Count);
             Assert.Equal("$format is not \"OpenAoW\".\nTUTORIAL.HSM", run.Shown[^1]);
 
@@ -1529,12 +1535,11 @@ public sealed class FileDialogPreviewErrorTests
             SetupControl control = run.Ui.SetupEvents.SetupControl;
             control.Settings.HostRemoteId = 4;
             Assert.False(control.GetHost());
-            FileLogRecord? recorded = null;
-            bool picked = control.PickMap(@"Save\drop.oasg", stored: seen => recorded = seen);
-            Assert.False(picked);
-            Assert.NotNull(recorded);
-            Assert.Equal("continued", recorded.Report.Validation);
-            run.Dialog.PresentIfNewFailure(@"Save\drop.oasg", recorded: recorded, picked: picked);
+            run.Dialog.Mode = 2;
+            run.Dialog.FileNameEdit.Text = "drop.oasg";
+            int shownBefore = run.Shown.Count;
+            run.Dialog.OpenbutClick();
+            Assert.True(run.Shown.Count > shownBefore);
             Assert.Contains("could not be read", run.Shown[^1], comparisonType: StringComparison.Ordinal);
             Assert.Contains("Dungeon", run.Shown[^1], comparisonType: StringComparison.Ordinal);
             Assert.DoesNotContain("did not read the file", run.Shown[^1], comparisonType: StringComparison.Ordinal);
@@ -1556,15 +1561,10 @@ public sealed class FileDialogPreviewErrorTests
         {
             previousStartup = PointStartupAtTheSaveParent();
             EngineFixture.Engine.FailPreviewRead = _ => throw new IOException("preview stopped");
-            SetupControl control = run.Ui.SetupEvents.SetupControl;
-            FileLogRecord? recorded = null;
-            bool picked = control.PickMap(@"Save\drop.oasg", stored: seen => recorded = seen);
-            Assert.False(picked);
-            Assert.NotNull(recorded);
-            Assert.NotEqual("continued", recorded.Report.Validation);
-            Assert.Contains("preview stopped", recorded.ToString(), comparisonType: StringComparison.Ordinal);
+            run.Dialog.Mode = 2;
+            run.Dialog.FileNameEdit.Text = "drop.oasg";
             int shownBefore = run.Shown.Count;
-            run.Dialog.PresentIfNewFailure(@"Save\drop.oasg", recorded: recorded, picked: picked);
+            run.Dialog.OpenbutClick();
             Assert.True(run.Shown.Count > shownBefore);
             Assert.Contains("preview stopped", run.Shown[^1], comparisonType: StringComparison.Ordinal);
             Assert.DoesNotContain("could not be read", run.Shown[^1], comparisonType: StringComparison.Ordinal);
@@ -1596,19 +1596,10 @@ public sealed class FileDialogPreviewErrorTests
             RtlHost.Files = new SecondOpenFails(previousFiles, name: "crc.oasg", failAfter: 1);
             SetupControl control = run.Ui.SetupEvents.SetupControl;
             Assert.True(control.GetHost());
+            run.Dialog.Mode = 2;
+            run.Dialog.FileNameEdit.Text = "crc.oasg";
             int shownBefore = run.Shown.Count;
-            FileLogRecord? recorded = null;
-            bool picked = false;
-            try
-            {
-                picked = control.PickMap(@"Save\crc.oasg", stored: seen => recorded = seen);
-            }
-            finally
-            {
-                run.Dialog.PresentIfNewFailure(@"Save\crc.oasg", recorded: recorded, picked: picked);
-            }
-
-            Assert.True(picked);
+            run.Dialog.OpenbutClick();
             Assert.Equal(0, control.Settings.MapCrc);
             Assert.Equal(shownBefore, run.Shown.Count);
         }
@@ -1616,6 +1607,76 @@ public sealed class FileDialogPreviewErrorTests
         {
             RtlHost.Files = previousFiles;
             _ = setName.Invoke(obj: EngineFixture.Engine, parameters: [previousSetFileName]);
+            EngineFixture.Engine.StartupDirectory = previousStartup;
+        }
+    }
+
+    [Theory]
+    [InlineData(false, false)]
+    [InlineData(true, false)]
+    [InlineData(false, true)]
+    [InlineData(true, true)]
+    public void ARefusedScenarioSetIsShownByBothPickers(bool drop, bool pending)
+    {
+        using DialogRun run = new();
+        MultiWindow multi = run.InstallPendingHost();
+        run.WriteJson("set.oasg", document: MissingSetDocument(drop ? DroppedMapDocument() : SaveDocument()));
+        string previousStartup = EngineFixture.Engine.StartupDirectory;
+        try
+        {
+            previousStartup = PointStartupAtTheSaveParent();
+            Exception? error;
+            if (pending)
+            {
+                FieldInfo field = typeof(MultiWindow).GetField("_pendingMap", bindingAttr: BindingFlags.Instance | BindingFlags.NonPublic)
+                    ?? throw new InvalidOperationException("The pending map field is missing.");
+                field.SetValue(obj: multi, value: @"Save\set.oasg");
+                error = Record.Exception(multi.SingleBtnClick);
+            }
+            else
+            {
+                run.Dialog.Mode = 2;
+                run.Dialog.FileNameEdit.Text = "set.oasg";
+                error = Record.Exception(run.Dialog.OpenbutClick);
+            }
+
+            _ = Assert.IsType<GameFileErrorException>(error);
+            string shown = Assert.Single(run.Shown);
+            Assert.Equal("The file cannot be read: The file is not there.\nMine.hss", shown);
+            if (drop)
+            {
+                Assert.DoesNotContain("Dungeon", shown, comparisonType: StringComparison.Ordinal);
+                Assert.DoesNotContain("could not be read", shown, comparisonType: StringComparison.Ordinal);
+            }
+        }
+        finally
+        {
+            EngineFixture.Engine.StartupDirectory = previousStartup;
+        }
+    }
+
+    [Fact]
+    public void AClientWithoutTheMapLogsNothing()
+    {
+        using DialogRun run = new();
+        run.InstallScenarioPick();
+        string previousStartup = EngineFixture.Engine.StartupDirectory;
+        List<FileLogRecord> records = [];
+        Action<FileLogRecord>? previousLog = FileBoundary.Log;
+        try
+        {
+            previousStartup = PointStartupAtTheSaveParent();
+            SetupControl control = run.Ui.SetupEvents.SetupControl;
+            control.Settings.MapName = @"Save\absent.hsm";
+            control.Settings.SetCrc = EngineFixture.Engine.GamePack.HssCrc;
+            FileBoundary.Log = records.Add;
+            control.ValidateMap();
+            Assert.Empty(records);
+            Assert.Equal(MapValidationInfo.InvalidMap, control.RemotePlayer.MapValidation);
+        }
+        finally
+        {
+            FileBoundary.Log = previousLog;
             EngineFixture.Engine.StartupDirectory = previousStartup;
         }
     }
@@ -2609,6 +2670,12 @@ public sealed class FileDialogPreviewErrorTests
             .Add("$class", new JsonString("Dungeon"));
         // A map with a second child holds a list of them, the levels first.
         root.Find("Map")!.Value = new JsonArray().Add(root["Map"]!).Add(dungeon);
+        return document;
+    }
+
+    private static JsonObject MissingSetDocument(JsonObject document)
+    {
+        _ = ((JsonObject)document["root"]!).Add("HssFileName", new JsonString("Mods\\Mine.hss"));
         return document;
     }
 

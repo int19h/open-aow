@@ -29,25 +29,6 @@ public partial class GameEngine : OwningNode
 {
     private GameMap? _hexSpriteMap;
 
-    // PersistFields cannot return a value. A scenario-set load during a map read leaves its record
-    // here. LoadHsmMap and ReadBesideInstalled clear it on the way in and take it once at the end.
-    private FileLogRecord? _nestedFileRecord;
-
-    internal void KeepNestedFileRecord(FileLogRecord? recorded)
-    {
-        if (recorded is not null)
-        {
-            _nestedFileRecord = recorded;
-        }
-    }
-
-    internal FileLogRecord? TakeNestedFileRecord()
-    {
-        FileLogRecord? recorded = _nestedFileRecord;
-        _nestedFileRecord = null;
-        return recorded;
-    }
-
     internal event EventHandler<GameMapEventArgs>? HexSpriteMapLoaded;
 
     internal event EventHandler<GameMapEventArgs>? HexSpriteMapClosing;
@@ -383,46 +364,60 @@ public partial class GameEngine : OwningNode
     // HSEngine.pas:5024
     // The preflight raises before the current set is cleared (own-formats.md 2.7). It checked the
     // header and the CRC of an original, so the set loads through the tree of the validated
-    // document.
-    public FileLogRecord? LoadHss(string fileName, bool edit, ProgressEvent? progress, GameProfile profile)
+    // document. A caller that shows a record passes stored. This method tells that caller before
+    // a throw leaves: the record a file error carries, or the drop of this set when a later step throws.
+    public FileLogRecord? LoadHss(string fileName, bool edit, ProgressEvent? progress, GameProfile profile, Action<FileLogRecord>? stored = null)
     {
         // The previous set's files drop here. This set records its own as it loads.
         GameReadFailures.ClearSetFiles();
-        GameFileTree tree = FileBoundary.OpenOrRaise(ExpandFileName(fileName), profile: profile);
-        GamePack.Clear();
-        // The name is read through the Delphi path routines, so it keeps the Delphi form
-        // on every platform, as the startup directory does.
-        HssFileName = ExpandFileName(fileName).Replace('/', '\\');
-        Status |= HexSpriteEngineStatuses.LoadingHss;
         FileLogRecord? recorded = null;
         try
         {
-            List<DroppedObject> owned = [];
+            GameFileTree tree = FileBoundary.OpenOrRaise(ExpandFileName(fileName), profile: profile);
+            GamePack.Clear();
+            // The name is read through the Delphi path routines, so it keeps the Delphi form
+            // on every platform, as the startup directory does.
+            HssFileName = ExpandFileName(fileName).Replace('/', '\\');
+            Status |= HexSpriteEngineStatuses.LoadingHss;
             try
             {
-                ReadTree(tree, objectValue: GamePack, progress: progress, dropped: owned);
+                List<DroppedObject> owned = [];
+                try
+                {
+                    ReadTree(tree, objectValue: GamePack, progress: progress, dropped: owned);
+                }
+                catch (ConversionException error)
+                {
+                    HssFileName = "noname.hss";
+                    throw FileBoundary.TreeFailure(ExpandFileName(fileName), profile, error);
+                }
+
+                recorded = RecordOwnedDrop(ExpandFileName(fileName), profile, operation: "open", owned: owned);
+                ActivateEngineObject(GamePack);
+                IEngineAttachment.WalkRegisterWithControls(GamePack);
+                IEngineAttachment.WalkRegisterWithControls(ControlNode);
+                EventHandler? handlers = HexSpriteSetLoaded;
+                EventChecks.AtMostOneHandler(handlers, owner: this, eventName: nameof(HexSpriteSetLoaded));
+                handlers?.Invoke(this, e: EventArgs.Empty);
             }
-            catch (ConversionException error)
+            finally
             {
-                HssFileName = "noname.hss";
-                throw FileBoundary.TreeFailure(ExpandFileName(fileName), profile, error);
+                Status &= ~HexSpriteEngineStatuses.LoadingHss;
             }
 
-            recorded = RecordOwnedDrop(ExpandFileName(fileName), profile, operation: "open", owned: owned);
-            KeepNestedFileRecord(recorded);
-            ActivateEngineObject(GamePack);
-            IEngineAttachment.WalkRegisterWithControls(GamePack);
-            IEngineAttachment.WalkRegisterWithControls(ControlNode);
-            EventHandler? handlers = HexSpriteSetLoaded;
-            EventChecks.AtMostOneHandler(handlers, owner: this, eventName: nameof(HexSpriteSetLoaded));
-            handlers?.Invoke(this, e: EventArgs.Empty);
+            return recorded;
         }
-        finally
+        catch (Exception error)
         {
-            Status &= ~HexSpriteEngineStatuses.LoadingHss;
-        }
+            // A file error carries its record. A later step leaves the drop of this set.
+            FileLogRecord? heard = error is GameFileErrorException fileError ? fileError.Record : recorded;
+            if (heard is not null)
+            {
+                stored?.Invoke(heard);
+            }
 
-        return recorded;
+            throw;
+        }
     }
 
     // HSEngine.pas:5060
@@ -463,9 +458,6 @@ public partial class GameEngine : OwningNode
         GameMap? result = null;
         FileLogRecord? error = null;
         FileLogRecord? ownDrop = null;
-        FileLogRecord? setRecord = null;
-        // A record left by an earlier set load is not this read.
-        _ = TakeNestedFileRecord();
         string fullName = ExpandFileName(fileName);
         List<DroppedObject>? owned = null;
         ICollection<DroppedObject> drops = dropped ?? (owned = []);
@@ -511,13 +503,9 @@ public partial class GameEngine : OwningNode
             error = NoteTreeFailure(fullName, profile: profile, operation: "open", error: caught);
             HostLog.FallbackAtCallSite(Logger, error: caught);
         }
-        finally
-        {
-            setRecord = TakeNestedFileRecord();
-        }
 
-        // The error, else the drop of this file, else the one of the scenario set.
-        return (result, Record: error ?? ownDrop ?? setRecord);
+        // The error, else the drop of this file. A drop in the scenario set stays in the log.
+        return (result, Record: error ?? ownDrop);
     }
 
     // A file of another map class throws, and the map is not disposed.
@@ -646,9 +634,6 @@ public partial class GameEngine : OwningNode
         GameMap? result = null;
         FileLogRecord? error = null;
         FileLogRecord? ownDrop = null;
-        FileLogRecord? setRecord = null;
-        // A record left by an earlier set load is not this read.
-        _ = TakeNestedFileRecord();
         GameMap? previousMap = _hexSpriteMap;
         bool swapped = false;
         bool fileUse = use == BesideRead.File;
@@ -716,13 +701,9 @@ public partial class GameEngine : OwningNode
                 HostLog.FallbackAtCallSite(Logger, error: caught);
             }
         }
-        finally
-        {
-            setRecord = TakeNestedFileRecord();
-        }
 
-        // The error, else the drop of this file, else the one of the scenario set.
-        return (result, Record: error ?? ownDrop ?? setRecord);
+        // The error, else the drop of this file. A drop in the scenario set stays in the log.
+        return (result, Record: error ?? ownDrop);
     }
 
     // A test points this at a throw so a map read fails after the new map is current and
@@ -818,7 +799,7 @@ public partial class GameEngine : OwningNode
     // HSEngine.pas:5341
     // Every caller derives the name (RELEASE.HSS, the set a map names), so the own sibling opens
     // first (own-formats.md 2.9).
-    public FileLogRecord? InitializeHexSpriteSet(string fileName, ProgressEvent? progress)
+    public FileLogRecord? InitializeHexSpriteSet(string fileName, ProgressEvent? progress, Action<FileLogRecord>? stored = null)
     {
         fileName = FileBoundary.ReadName(fileName);
         // The stored name went through ExpandFileName in LoadHss and SaveHss, in the
@@ -829,7 +810,7 @@ public partial class GameEngine : OwningNode
         // the set again in the middle of a map load.
         string candidate = ExpandFileName(fileName).Replace('/', '\\');
         return GamePackOrNull is null || CompareText(candidate, HssFileName) != 0
-            ? LoadHss(fileName, edit: false, progress, profile: GameProfile.ScenarioSet)
+            ? LoadHss(fileName, edit: false, progress, profile: GameProfile.ScenarioSet, stored: stored)
             : null;
     }
 
