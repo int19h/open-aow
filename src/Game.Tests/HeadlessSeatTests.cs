@@ -212,7 +212,7 @@ public sealed class HeadlessSeatTests
             CampaignPlay.Register(engine);
             Assert.True(engine.ClassTable.ContainsKey(WorldMapCampaign.ClassId));
             WriteCampaign(engine, path: startedPath, started: true, scenarioId: 2);
-            engine.LoadCampaign(startedPath);
+            _ = engine.LoadCampaign(startedPath);
             WorldMapCampaign started = Loaded(engine);
             Assert.True(started.ScenarioStarted);
             Assert.Equal(2, started.CurrentScenarioId);
@@ -221,7 +221,7 @@ public sealed class HeadlessSeatTests
 
             engine.CloseCampaign();
             WriteCampaign(engine, path: finishedPath, started: false, scenarioId: 7);
-            engine.LoadCampaign(finishedPath);
+            _ = engine.LoadCampaign(finishedPath);
             WorldMapCampaign finished = Loaded(engine);
             Assert.False(finished.ScenarioStarted);
             Assert.Equal(7, finished.CurrentScenarioId);
@@ -299,7 +299,7 @@ public sealed class HeadlessSeatTests
                     }
 
                     engine.StartupDirectory = root;
-                    engine.LoadCampaign(root + @"Scenario\Campaign\Keepers.cam");
+                    _ = engine.LoadCampaign(root + @"Scenario\Campaign\Keepers.cam");
                     WorldMapCampaign campaign = engine.Campaign ?? throw new InvalidOperationException("Keepers did not load.");
                     IReadOnlyList<ScenarioOffer> offers = ScenarioOffers.From(campaign);
                     Assert.True(offers.Count > 0, userMessage: $"Keepers offered nothing. Current {campaign.CurrentScenarioId}, scenarios {campaign.Scenarios.Count}.");

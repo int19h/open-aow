@@ -8,6 +8,7 @@ using Aow.Formats.Tree;
 using Aow.Game.Magic;
 using Aow.Game.Magic.Abilities;
 using Aow.Game.Magic.Spells;
+using Aow.Game.Saves;
 using Aow.Game.Units;
 
 using Aow.Game.World.Map;
@@ -491,12 +492,12 @@ public sealed class CampaignTransferSettings : EngineObject
 
     // Diplomacy.pas:2044
     // A refused preview leaves the selection as it was and returns false. The caller shows the file.
-    public bool SetupSelection(string fileName)
+    public (bool Selected, FileLogRecord? Record) SetupSelection(string fileName)
     {
-        StrategicMap? map = GetEngine().CreatePreviewHsm<StrategicMap>(fileName, profile: GameProfile.WorldMap);
+        (StrategicMap? map, FileLogRecord? record) = GetEngine().CreatePreviewHsm<StrategicMap>(fileName, profile: GameProfile.WorldMap);
         if (map is null)
         {
-            return false;
+            return (false, record);
         }
 
         ClearSelection();
@@ -517,7 +518,7 @@ public sealed class CampaignTransferSettings : EngineObject
             TransferGoldMax = map.CampaignSettings.TransferGoldMax;
             TransferManaMax = map.CampaignSettings.TransferManaMax;
             TransferPointsLeft = TransferPointsMax;
-            return true;
+            return (Selected: true, Record: null);
         }
         finally
         {

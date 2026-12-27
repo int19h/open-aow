@@ -32,7 +32,7 @@ public sealed class DroppedObjectReportTests
         using TransferSetup setup = new(name: "dropped");
         setup.Engine.GamePack.UnitResources = setup.Previous;
         List<DroppedObject> dropped = [];
-        setup.Engine.LoadCampaign(setup.Saved, dropped: dropped);
+        _ = setup.Engine.LoadCampaign(setup.Saved, dropped: dropped);
 
         WorldMapCampaign? loaded = setup.Engine.Campaign;
         Assert.NotNull(loaded);
@@ -50,7 +50,7 @@ public sealed class DroppedObjectReportTests
     {
         using TransferSetup setup = new(name: "clean");
         List<DroppedObject> dropped = [];
-        setup.Engine.LoadCampaign(setup.Saved, dropped: dropped);
+        _ = setup.Engine.LoadCampaign(setup.Saved, dropped: dropped);
 
         WorldMapCampaign? loaded = setup.Engine.Campaign;
         Assert.NotNull(loaded);
@@ -81,8 +81,8 @@ public sealed class DroppedObjectReportTests
                 report = DroppedObjectReport.Load(host.UI, fileName: setup.Saved, load: dropped =>
                 {
                     loadCount++;
-                    engine.LoadCampaign(setup.Saved, dropped: dropped);
-                    engine.LoadCampaignMap(null, dropped: dropped);
+                    _ = engine.LoadCampaign(setup.Saved, dropped: dropped);
+                    _ = engine.LoadCampaignMap(null, dropped: dropped);
                 });
             }
 

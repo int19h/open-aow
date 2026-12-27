@@ -167,6 +167,8 @@ public sealed class GameContentStartTests
         CombatMap? savedCombat = EngineFixture.Engine.CombatMap;
         Action<string> savedMessage = LegacyApplication.MessageHandler;
         List<string> shown = [];
+        List<FileLogRecord> records = [];
+        Action<FileLogRecord>? previousLog = FileBoundary.Log;
         GameEngine? engine = null;
         try
         {
@@ -180,19 +182,30 @@ public sealed class GameContentStartTests
             NullSoundSystem.Install();
             CombatClasses.Register(engine);
             engine.Registry.SetAutoSave(false);
-            engine.InitializeHexSpriteSet($"{engine.StartupDirectory}RELEASE\\RELEASE.HSS", progress: null);
+            FileBoundary.Log = records.Add;
+            _ = engine.InitializeHexSpriteSet($"{engine.StartupDirectory}RELEASE\\RELEASE.HSS", progress: null);
             string staged = InstalledSave.Stage(user);
-            FileLogRecord? previous = FileBoundary.LastFailure;
             List<DroppedObject> dropped = [];
-            engine.LoadHsm(staged, edit: false, progress: null, profile: GameProfile.WorldMap, dropped: dropped);
-            string text = FileBoundary.LastFailure?.ToString() ?? "";
-            Assert.False(ReferenceEquals(FileBoundary.LastFailure, previous), userMessage: text + " " + string.Join(" | ", values: shown));
-            Assert.DoesNotContain("E_CORRUPT", text, comparisonType: StringComparison.Ordinal);
-            Assert.DoesNotContain("corrupt", text, comparisonType: StringComparison.OrdinalIgnoreCase);
-            Assert.Contains("HERORES", text, comparisonType: StringComparison.OrdinalIgnoreCase);
+            _ = engine.LoadHsm(staged, edit: false, progress: null, profile: GameProfile.WorldMap, dropped: dropped);
+            bool namedHeroes = false;
+            foreach (FileLogRecord record in records)
+            {
+                string text = record.ToString();
+                if (!text.Contains("HERORES", comparisonType: StringComparison.OrdinalIgnoreCase))
+                {
+                    continue;
+                }
+
+                namedHeroes = true;
+                Assert.DoesNotContain("E_CORRUPT", text, comparisonType: StringComparison.Ordinal);
+                Assert.DoesNotContain("corrupt", text, comparisonType: StringComparison.OrdinalIgnoreCase);
+            }
+
+            Assert.True(namedHeroes, userMessage: "No log record names HERORES.");
         }
         finally
         {
+            FileBoundary.Log = previousLog;
             try
             {
                 engine?.Dispose();
@@ -430,13 +443,13 @@ public sealed class GameContentStartTests
             NullSoundSystem.Install();
             CombatClasses.Register(engine);
             engine.Registry.SetAutoSave(false);
-            engine.InitializeHexSpriteSet($"{engine.StartupDirectory}RELEASE\\RELEASE.HSS", progress: null);
+            _ = engine.InitializeHexSpriteSet($"{engine.StartupDirectory}RELEASE\\RELEASE.HSS", progress: null);
             Assert.DoesNotContain(shown, text => text.Contains("Used unit missing", comparisonType: StringComparison.Ordinal));
             Assert.Contains("UNITRES.PFS", GameReadFailures.Text, comparisonType: StringComparison.OrdinalIgnoreCase);
             Assert.Contains("GENERAL.ILB", GameReadFailures.Text, comparisonType: StringComparison.OrdinalIgnoreCase);
             Restore(copy, relative: "Release/Unitres.pfs");
             shown.Clear();
-            engine.LoadHss($"{engine.StartupDirectory}RELEASE\\RELEASE.HSS", edit: false, progress: null, profile: GameProfile.ScenarioSet);
+            _ = engine.LoadHss($"{engine.StartupDirectory}RELEASE\\RELEASE.HSS", edit: false, progress: null, profile: GameProfile.ScenarioSet);
             Assert.DoesNotContain(shown, text => text.Contains("Used unit missing", comparisonType: StringComparison.Ordinal));
             Assert.Contains("HEROES.PFS", GameReadFailures.Text, comparisonType: StringComparison.OrdinalIgnoreCase);
             Assert.Contains("ITEMS.PFS", GameReadFailures.Text, comparisonType: StringComparison.OrdinalIgnoreCase);
@@ -522,8 +535,7 @@ public sealed class GameContentStartTests
             // A missing save still opens a load window, so the library noted before this open is not this load.
             string save = Path.Combine(user, "Save", "good.asg");
             _ = FileBoundary.Open(save, profile: GameProfile.WorldMap);
-            FileBoundary.RecordLoadFailure(save, profile: GameProfile.WorldMap, operation: "open", error: new InvalidOperationException("The unit list has no member."));
-            FileLogRecord recorded = FileBoundary.LastFailure ?? throw new InvalidOperationException("The load recorded no failure.");
+            FileLogRecord recorded = FileBoundary.RecordLoadFailure(save, profile: GameProfile.WorldMap, operation: "open", error: new InvalidOperationException("The unit list has no member."));
             FormatDiagnostic diagnostic = recorded.Report.Error ?? throw new InvalidOperationException("The load recorded no diagnostic.");
             string sentence = diagnostic.PlayerSentence();
             Assert.Contains("The unit list has no member.", sentence, comparisonType: StringComparison.Ordinal);

@@ -22,6 +22,9 @@ public sealed class OwnExtensionNameTests : IDisposable
     private readonly List<FileLogRecord> _log = [];
     private readonly ConstructionUndo _undo = new();
 
+    private static byte[]? Image(FileOutcome<byte[]?> outcome)
+        => outcome is FileOutcome<byte[]?>.Worked { Value: var image } ? image : null;
+
     // The shipped hosts write own extensions.
     public OwnExtensionNameTests()
         : this(static _ => { })
@@ -220,8 +223,8 @@ public sealed class OwnExtensionNameTests : IDisposable
         File.WriteAllBytes(Root(@"Save\Original.asg"), bytes: original);
         File.WriteAllBytes(Root(@"Save\Json.asg"), bytes: own);
         Install();
-        byte[]? fromOriginal = FileBoundary.Load(Root(@"Save\Original.asg"), profile: GameProfile.WorldMap);
-        byte[]? fromJson = FileBoundary.Load(Root(@"Save\Json.asg"), profile: GameProfile.WorldMap);
+        byte[]? fromOriginal = Image(FileBoundary.Load(Root(@"Save\Original.asg"), profile: GameProfile.WorldMap));
+        byte[]? fromJson = Image(FileBoundary.Load(Root(@"Save\Json.asg"), profile: GameProfile.WorldMap));
         Assert.NotNull(fromOriginal);
         Assert.Equal(fromOriginal, fromJson);
         Assert.Equal([DetectedFormat.Original.ToString(), DetectedFormat.OwnJson.ToString()], _log.Select(r => r.Report.Format));
@@ -230,7 +233,7 @@ public sealed class OwnExtensionNameTests : IDisposable
         Install();
         string derived = FileBoundary.ReadName(Root(@"Save\Original.asg"));
         Assert.Equal(Root(@"Save\Original.oasg"), derived);
-        Assert.Equal(fromOriginal, FileBoundary.Load(derived, profile: GameProfile.WorldMap));
+        Assert.Equal(fromOriginal, Image(FileBoundary.Load(derived, profile: GameProfile.WorldMap)));
         Assert.Equal(DetectedFormat.OwnJson.ToString(), _log[^1].Report.Format);
         Assert.Equal(original, File.ReadAllBytes(Root(@"Save\Original.asg")));
     }

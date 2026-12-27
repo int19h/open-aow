@@ -131,7 +131,8 @@ public sealed class ItemLibraryManager : EngineObject
             if (_writeRefusals.Contains(itemLibrary))
             {
                 InvalidDataException error = new($"The item list {fileName} has dropped objects and was not written over its old file.");
-                FileBoundary.RecordRefusedWrite(fileName, profile: GameProfile.ItemList, error);
+                // The player sees this sentence. The record is the log line.
+                _ = FileBoundary.RecordRefusedWrite(fileName, profile: GameProfile.ItemList, error);
                 LegacyApplication.ShowMessage(error.Message);
                 continue;
             }

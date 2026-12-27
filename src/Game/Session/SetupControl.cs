@@ -288,9 +288,10 @@ public sealed class SetupControl : Component
             if (_engine.GamePack.HssCrc == Settings.SetCrc)
             {
                 // The client looks up the host's map by name, its own document first (own-formats.md 2.9).
+                // A missing file is an invalid map and is not opened.
                 string fileName = FileBoundary.ReadName(_engine.StartupDirectory + Settings.MapName);
                 validation = RtlHost.Files.FileExists(fileName)
-                    ? FileBoundary.ImageCrc32(fileName, profile: GameProfile.WorldMap) == Settings.MapCrc
+                    ? FileBoundary.ImageCrc32(fileName, profile: GameProfile.WorldMap) is FileOutcome<int>.Worked { Value: var crc } && crc == Settings.MapCrc
                         ? MapValidationInfo.Valid
                         : MapValidationInfo.InvalidMap
                     : MapValidationInfo.InvalidMap;
@@ -1410,24 +1411,35 @@ public sealed class SetupControl : Component
     }
 
     // AoWSetup.pas:1209
-    public bool PickMap(string fileName)
+    // Each record this pick stores is told to the caller as it is stored. A throw in the host
+    // branch still leaves the caller holding the last one.
+    public bool PickMap(string fileName, Action<FileLogRecord> stored)
     {
         List<DroppedObject> dropped = [];
         string fullName = _engine.StartupDirectory + fileName;
-        FileLogRecord? previousFailure = FileBoundary.LastFailure;
-        StrategicMap? preview = _engine.CreatePreviewHsm<StrategicMap>(fullName, profile: GameProfile.WorldMap, dropped: dropped);
+        (StrategicMap? preview, FileLogRecord? recorded) = _engine.CreatePreviewHsm<StrategicMap>(fullName, profile: GameProfile.WorldMap, dropped: dropped);
+        if (recorded is not null)
+        {
+            stored(recorded);
+        }
+
         try
         {
             // A drop is recorded when the preview exists, or when the read stored nothing. A throw
             // that already recorded a refusal keeps that record.
-            if (dropped.Count > 0 && (preview is not null || ReferenceEquals(FileBoundary.LastFailure, objB: previousFailure)))
+            if (dropped.Count > 0 && (preview is not null || recorded is null))
             {
-                FileBoundary.RecordDropped(fullName, profile: GameProfile.WorldMap, operation: "preview", dropped: dropped[0]);
+                stored(FileBoundary.RecordDropped(fullName, profile: GameProfile.WorldMap, operation: "preview", dropped: dropped[0]));
             }
 
             if (GetHost() && preview is not null && (!_engine.Demo || preview.ShowAllPlayers) && preview.ConnectionType != PlayerConnectionType.Email)
             {
-                _engine.InitializeHexSpriteSet(_engine.StartupDirectory + preview.HssFileName, progress: null);
+                // A throw in the set load tells its record before the throw leaves this pick.
+                FileLogRecord? setRecord = _engine.InitializeHexSpriteSet(_engine.StartupDirectory + preview.HssFileName, progress: null, stored: stored);
+                if (setRecord is not null)
+                {
+                    stored(setRecord);
+                }
                 _engine.Random.Randomize();
                 Settings.Clear();
                 Settings.MapName = fileName;
@@ -1435,7 +1447,13 @@ public sealed class SetupControl : Component
                 Settings.FileName = preview.MapName;
                 // The map CRC covers the engine image, so an own copy and its original agree (own-formats.md 4.1).
                 // A document with no image uses the canonical document bytes, as ImageCrc32 states.
-                int fileCrc = FileBoundary.ImageCrc32(_engine.StartupDirectory + fileName, profile: GameProfile.WorldMap);
+                FileOutcome<int> crcOutcome = FileBoundary.ImageCrc32(_engine.StartupDirectory + fileName, profile: GameProfile.WorldMap);
+                int fileCrc = crcOutcome is FileOutcome<int>.Worked { Value: var crc } ? crc : 0;
+                if (crcOutcome.Refusal is { } refused)
+                {
+                    stored(refused);
+                }
+
                 Settings.MapCrc = fileCrc;
                 Settings.SetCrc = _engine.GamePack.HssCrc;
                 Settings.RandomSeed = _engine.Random.Seed;
@@ -1503,10 +1521,8 @@ public sealed class SetupControl : Component
                 UpdateSettings();
                 return true;
             }
-            else
-            {
-                return false;
-            }
+
+            return false;
         }
         finally
         {

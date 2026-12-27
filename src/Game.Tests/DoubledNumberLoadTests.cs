@@ -43,7 +43,7 @@ public sealed class DoubledNumberLoadTests
         using (ILoggerFactory factory = LoggerFactory.Create(builder => builder.AddProvider(new WarningList(warnings))))
         using (RtlHost.IsolateLoggerFactory(factory))
         {
-            session.Engine.LoadHsm(saved, edit: false, progress: null!, profile: GameProfile.WorldMap);
+            _ = session.Engine.LoadHsm(saved, edit: false, progress: null!, profile: GameProfile.WorldMap);
         }
 
         Assert.All(doubled.Values, id => Assert.Single(warnings, warning => warning.Contains($"{id} stands twice, at ", comparisonType: StringComparison.Ordinal)));

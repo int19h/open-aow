@@ -534,7 +534,7 @@ public sealed class InvariantFlowTests
                 Engine = Startup.CreateEngine(PlayerInput.Unattended);
                 CombatClasses.Register(Engine);
                 Engine.Registry.SetAutoSave(false);
-                Engine.LoadHsm(InstalledSave.Stage(_userDirectory.FullName), edit: false, progress: null!, profile: GameProfile.WorldMap);
+                _ = Engine.LoadHsm(InstalledSave.Stage(_userDirectory.FullName), edit: false, progress: null!, profile: GameProfile.WorldMap);
                 Map = (StrategicMap)Engine.HexSpriteMap!;
                 Viewer = new HexSpriteMapViewer(null) { HexSpriteMap = Map, SceneWidth = 1024, SceneHeight = 768 };
                 Map.ExecutingEventLog += (_, e) =>

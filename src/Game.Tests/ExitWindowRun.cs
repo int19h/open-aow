@@ -196,8 +196,10 @@ internal sealed class ExitWindowRun : IDisposable
     {
         string path = Path.Combine(SaveDirectory, "running.oasg");
         File.WriteAllBytes(path, bytes: GameFiles.Write(PlayableDocument()));
-        GameFileTree tree = FileBoundary.Open(path, profile: GameProfile.WorldMap)
-            ?? throw new InvalidOperationException(FileBoundary.LastFailure?.ToString() ?? "The playable map did not open.");
+        FileOutcome<GameFileTree> opened = FileBoundary.Open(path, profile: GameProfile.WorldMap);
+        GameFileTree tree = opened is FileOutcome<GameFileTree>.Worked { Value: var value }
+            ? value
+            : throw new InvalidOperationException(opened.Refusal?.ToString() ?? "The playable map did not open.");
         StrategicMap map = (StrategicMap)engine.CreateEngineObject(tree.ClassId, owner: engine);
         engine.ReadTree(tree, objectValue: map, progress: null, preview: false);
         return map;

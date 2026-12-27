@@ -269,7 +269,10 @@ public sealed class PbemCheckEmailTests
         Assert.True(files.OpenCount > opens);
         opens = files.OpenCount;
 
+        DateTime firstWrite = File.GetLastWriteTimeUtc(check.Attachment);
         File.WriteAllBytes(check.Attachment, bytes: replacement);
+        // Two writes in one tick share a last-change time. This write sets its own.
+        File.SetLastWriteTimeUtc(check.Attachment, lastWriteTimeUtc: firstWrite.AddSeconds(1));
         Assert.Equal(0, check.Dialog.CheckAttachments());
         Assert.True(files.OpenCount > opens);
         Assert.Equal(0, files.StagedWriteCount);
@@ -478,8 +481,9 @@ public sealed class PbemCheckEmailTests
     {
         using CheckEmail check = new(localAddress: "nobody@example.invalid");
         string seat;
-        using (StrategicMap map = check.Dialog.UI.Engine.CreatePreviewHsm<StrategicMap>(check.Attachment, profile: GameProfile.WorldMap)
-            ?? throw new InvalidOperationException("The turn file does not load."))
+        (StrategicMap? Value, FileLogRecord? Record) openedTurn = check.Dialog.UI.Engine.CreatePreviewHsm<StrategicMap>(check.Attachment, profile: GameProfile.WorldMap);
+        using (StrategicMap map = openedTurn.Value
+            ?? throw new InvalidOperationException(openedTurn.Record?.ToString() ?? "The turn file does not load."))
         {
             Player seatPlayer = map.Players.GetPlayers(map.CurrentPlayer);
             EmailGame incomingGame = seatPlayer.PbemSettings.EmailGame;
@@ -530,8 +534,9 @@ public sealed class PbemCheckEmailTests
             engine.StoreInFile(check.Attachment, objectValue: loaded, progress: null, profile: GameProfile.WorldMap);
         }
 
-        using (StrategicMap saved = engine.CreatePreviewHsm<StrategicMap>(check.Attachment, profile: GameProfile.WorldMap)
-            ?? throw new InvalidOperationException("The written turn does not load."))
+        (StrategicMap? Value, FileLogRecord? Record) openedSaved = engine.CreatePreviewHsm<StrategicMap>(check.Attachment, profile: GameProfile.WorldMap);
+        using (StrategicMap saved = openedSaved.Value
+            ?? throw new InvalidOperationException(openedSaved.Record?.ToString() ?? "The written turn does not load."))
         {
             Player seatPlayer = saved.Players.GetPlayers(saved.CurrentPlayer);
             EmailGame incoming = seatPlayer.PbemSettings.EmailGame;
@@ -1035,8 +1040,9 @@ public sealed class PbemCheckEmailTests
             Attachment = Path.Combine(folder, AttachmentName);
             File.Copy(PbemSendHostTests.PbemTurnFactAttribute.TurnFile, destFileName: Attachment);
             GameEngine engine = _session.Engine;
-            StrategicMap map = engine.CreatePreviewHsm<StrategicMap>(Attachment, profile: GameProfile.WorldMap)
-                ?? throw new InvalidOperationException($"The turn file does not load: {FileBoundary.LastFailure}");
+            (StrategicMap? Value, FileLogRecord? Record) openedTurn = engine.CreatePreviewHsm<StrategicMap>(Attachment, profile: GameProfile.WorldMap);
+            StrategicMap map = openedTurn.Value
+                ?? throw new InvalidOperationException($"The turn file does not load: {openedTurn.Record}");
             Player seat = map.Players.GetPlayers(map.CurrentPlayer)!;
             EmailGame game = seat.PbemSettings!.EmailGame!;
             GameName = game.Name;
