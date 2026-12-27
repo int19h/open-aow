@@ -6,6 +6,8 @@ using Aow.Rtl;
 namespace Aow.Game.AI.Groups;
 
 // cycles, control, status, state
+// A task ends when its control starts another one, or with the control or task that keeps it in a field. The Dispose
+// of each task gives the units and groups that it still holds back.
 public class AIGroupTask(CustomNode? owner) : EngineObject(owner)
 {
     [SuppressMessage("Style", "IDE0052:Remove unread private members", Justification = "Construction snapshots record this field, and the Delphi field is only written.")]
@@ -24,16 +26,6 @@ public class AIGroupTask(CustomNode? owner) : EngineObject(owner)
     protected internal virtual void Restart() => ClearDone();
 
     protected internal virtual string StepName => IsDone ? "Done" : "Start";
-
-    public bool IsDisposed { get; private set; }
-
-    // A task ends when its control starts another one, or with the control or task that keeps it in a field. Each task
-    // gives the units and groups that it still holds back.
-    public override void Dispose()
-    {
-        IsDisposed = true;
-        base.Dispose();
-    }
 
     // AIGroup.pas:1374
     public virtual void Validate()

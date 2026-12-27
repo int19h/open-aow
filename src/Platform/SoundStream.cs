@@ -116,8 +116,11 @@ public sealed class SoundStream : ISoundStream
         }
     }
 
+    public bool IsDisposed { get; private set; }
+
     public void Dispose()
     {
+        IsDisposed = true;
         lock (_mixer.Sync)
         {
             _mixer.RemoveStream(this);

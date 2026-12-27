@@ -207,100 +207,43 @@ public sealed class MapFieldNotificationTests
 
     private sealed class TrackedMapObject(int priority = 100) : MapObject(null)
     {
-        public bool IsDisposed { get; private set; }
-
         public override int GetShowPriority() => priority;
-
-        public override void Dispose()
-        {
-            IsDisposed = true;
-            base.Dispose();
-        }
     }
 
     private sealed class TrackedAbstractHexagon(int priority = 110) : AbstractHexagon(null!)
     {
-        public bool IsDisposed { get; private set; }
-
         public override int GetShowPriority() => priority;
-
-        public override void Dispose()
-        {
-            IsDisposed = true;
-            base.Dispose();
-        }
     }
 
     private sealed class TrackedUnitHexSprite(int priority = 120) : UnitHexSprite(null)
     {
-        public bool IsDisposed { get; private set; }
-
         public override int GetShowPriority() => priority;
-
-        public override void Dispose()
-        {
-            IsDisposed = true;
-            base.Dispose();
-        }
     }
 
     private sealed class TrackedFire(int priority = 130) : Fire(null!)
     {
-        public bool IsDisposed { get; private set; }
-
         public override int GetShowPriority() => priority;
-
-        public override void Dispose()
-        {
-            IsDisposed = true;
-            base.Dispose();
-        }
     }
 
     private sealed class TrackedCrop(int priority = 140) : Crop(null)
     {
-        public bool IsDisposed { get; private set; }
-
         public override int GetShowPriority() => priority;
-
-        public override void Dispose()
-        {
-            IsDisposed = true;
-            base.Dispose();
-        }
     }
 
     private sealed class TrackedPoisonCloud(int priority = 150) : PoisonCloud(null!)
     {
-        public bool IsDisposed { get; private set; }
-
         public override int GetShowPriority() => priority;
-
-        public override void Dispose()
-        {
-            IsDisposed = true;
-            base.Dispose();
-        }
     }
 
     private sealed class TrackedSmokeCloud(CustomNode owner, int priority = 160) : SmokeCloud(owner)
     {
-        public bool IsDisposed { get; private set; }
-
         public override int GetShowPriority() => priority;
-
-        public override void Dispose()
-        {
-            IsDisposed = true;
-            base.Dispose();
-        }
     }
 
     private sealed class TrackedTerrainMapObject(int priority = 170) : TerrainMapObject(null)
     {
         public int ClearTerrainCalls { get; private set; }
         public int LastClearedHexNumber { get; private set; } = -1;
-        public bool IsDisposed { get; private set; }
 
         public override int GetShowPriority() => priority;
 
@@ -310,38 +253,16 @@ public sealed class MapFieldNotificationTests
             LastClearedHexNumber = hexNumber;
             base.ClearTerrain(mapField, hexNumber);
         }
-
-        public override void Dispose()
-        {
-            IsDisposed = true;
-            base.Dispose();
-        }
     }
 
     private sealed class TrackedHolyGround(int priority = 180) : HolyGround(null)
     {
-        public bool IsDisposed { get; private set; }
-
         public override int GetShowPriority() => priority;
-
-        public override void Dispose()
-        {
-            IsDisposed = true;
-            base.Dispose();
-        }
     }
 
     private sealed class TrackedPoisonPlant(int priority = 190) : PoisonPlant(null)
     {
-        public bool IsDisposed { get; private set; }
-
         public override int GetShowPriority() => priority;
-
-        public override void Dispose()
-        {
-            IsDisposed = true;
-            base.Dispose();
-        }
     }
 
     // M1 0x10 pin (item 7): exercises real TerrainMapObject.ClearTerrain, Crop, PoisonCloud,

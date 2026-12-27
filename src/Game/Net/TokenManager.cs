@@ -28,11 +28,16 @@ public sealed class TokenManager : IDisposable
     public TokenPackageDistributor CreateTokenPackageDistributor() => new(this);
 
     // NetworkE.pas:1652
-    public TokenControl CreateTokenControl(PlayerId? player) => new(this, player);
+    public TokenControl CreateTokenControl(PlayerId? player)
+    {
+        ObjectDisposedException.ThrowIf(IsDisposed, instance: this);
+        return new(this, player);
+    }
 
     // NetworkE.pas:1628
     public void Initialize(PlayerCommunicator communicator)
     {
+        ObjectDisposedException.ThrowIf(IsDisposed, instance: this);
         TokenPackageDistributor.SetPC(communicator);
         if (communicator.PlayerCommunicationControl.GetCount() > 0)
         {
@@ -75,6 +80,7 @@ public sealed class TokenManager : IDisposable
     // NetworkE.pas:1663
     public void CreatePlayer(PlayerId? player)
     {
+        ObjectDisposedException.ThrowIf(IsDisposed, instance: this);
         if (PlayerIdExtensions.ToOriginal(player) >= _tokenControls.Count || _tokenControls[PlayerIdExtensions.ToOriginal(player)] is null)
         {
             while (PlayerIdExtensions.ToOriginal(player) >= _tokenControls.Count)
@@ -101,9 +107,12 @@ public sealed class TokenManager : IDisposable
         }
     }
 
+    public bool IsDisposed { get; private set; }
+
     // NetworkE.pas:1614
     public void Dispose()
     {
+        IsDisposed = true;
         ClearPlayers();
         _tokenControls.Clear();
         TokenExecutor.Dispose();

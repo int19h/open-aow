@@ -14,6 +14,7 @@
             "AbilitySet._filter": 0
           },
           "EngineObject.ConstructionHolder": null,
+          "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
           "Hero.CastingManaValue": 0,
           "Hero.CastingPoints": 0,
@@ -24,6 +25,7 @@
           "Hero.HeroItems": {
             "$type": "Aow.Game.Units.HeroItems",
             "EngineObject.ConstructionHolder": null,
+            "EngineObject.IsDisposed": false,
             "EngineObject._owner": null,
             "HeroItems.Hero": "$ref:$",
             "ObservableNode.CollectionChanged": null,
@@ -42,6 +44,7 @@
           "Hero.Inventory": {
             "$type": "Aow.Game.Units.HeroInventory",
             "EngineObject.ConstructionHolder": null,
+            "EngineObject.IsDisposed": false,
             "EngineObject._owner": null,
             "HeroInventory.Hero": "$ref:$",
             "ObservableNode.CollectionChanged": null,
@@ -60,6 +63,7 @@
           "Hero.PowerSource": {
             "$type": "Aow.Game.Units.HeroPowerSource",
             "EngineObject.ConstructionHolder": null,
+            "EngineObject.IsDisposed": false,
             "EngineObject._owner": null,
             "HeroPowerSource.Hero": "$ref:$"
           },
@@ -80,7 +84,6 @@
           "Hero._usedSkillPoints": 0,
           "Troop.Group": null,
           "Troop.GroupId": 0,
-          "Troop.IsDisposed": false,
           "Troop.LegacyGroupBehavior": 0,
           "Troop.MaxOffensiveStrength": 0,
           "Troop.MoraleValue": 0,
@@ -123,6 +126,7 @@
             "AbilitySet._filter": 0
           },
           "EngineObject.ConstructionHolder": null,
+          "EngineObject.IsDisposed": false,
           "EngineObject._owner": "$owner",
           "Hero.CastingManaValue": 0,
           "Hero.CastingPoints": 0,
@@ -133,6 +137,7 @@
           "Hero.HeroItems": {
             "$type": "Aow.Game.Units.HeroItems",
             "EngineObject.ConstructionHolder": null,
+            "EngineObject.IsDisposed": false,
             "EngineObject._owner": null,
             "HeroItems.Hero": "$ref:$",
             "ObservableNode.CollectionChanged": null,
@@ -151,6 +156,7 @@
           "Hero.Inventory": {
             "$type": "Aow.Game.Units.HeroInventory",
             "EngineObject.ConstructionHolder": null,
+            "EngineObject.IsDisposed": false,
             "EngineObject._owner": null,
             "HeroInventory.Hero": "$ref:$",
             "ObservableNode.CollectionChanged": null,
@@ -169,6 +175,7 @@
           "Hero.PowerSource": {
             "$type": "Aow.Game.Units.HeroPowerSource",
             "EngineObject.ConstructionHolder": null,
+            "EngineObject.IsDisposed": false,
             "EngineObject._owner": null,
             "HeroPowerSource.Hero": "$ref:$"
           },
@@ -189,7 +196,6 @@
           "Hero._usedSkillPoints": 0,
           "Troop.Group": null,
           "Troop.GroupId": 0,
-          "Troop.IsDisposed": false,
           "Troop.LegacyGroupBehavior": 0,
           "Troop.MaxOffensiveStrength": 0,
           "Troop.MoraleValue": 0,
@@ -232,6 +238,7 @@
             "AbilitySet._filter": 0
           },
           "EngineObject.ConstructionHolder": null,
+          "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
           "Hero.CastingManaValue": 0,
           "Hero.CastingPoints": 0,
@@ -242,6 +249,7 @@
           "Hero.HeroItems": {
             "$type": "Aow.Game.Units.HeroItems",
             "EngineObject.ConstructionHolder": null,
+            "EngineObject.IsDisposed": false,
             "EngineObject._owner": null,
             "HeroItems.Hero": "$ref:$",
             "ObservableNode.CollectionChanged": null,
@@ -260,6 +268,7 @@
           "Hero.Inventory": {
             "$type": "Aow.Game.Units.HeroInventory",
             "EngineObject.ConstructionHolder": null,
+            "EngineObject.IsDisposed": false,
             "EngineObject._owner": null,
             "HeroInventory.Hero": "$ref:$",
             "ObservableNode.CollectionChanged": null,
@@ -278,6 +287,7 @@
           "Hero.PowerSource": {
             "$type": "Aow.Game.Units.HeroPowerSource",
             "EngineObject.ConstructionHolder": null,
+            "EngineObject.IsDisposed": false,
             "EngineObject._owner": null,
             "HeroPowerSource.Hero": "$ref:$"
           },
@@ -298,7 +308,6 @@
           "Hero._usedSkillPoints": 0,
           "Troop.Group": null,
           "Troop.GroupId": 0,
-          "Troop.IsDisposed": false,
           "Troop.LegacyGroupBehavior": 0,
           "Troop.MaxOffensiveStrength": 0,
           "Troop.MoraleValue": 0,
@@ -345,6 +354,7 @@
             "AbilitySet._filter": 0
           },
           "EngineObject.ConstructionHolder": null,
+          "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
           "HypotheticalUnit._attack": 4,
           "HypotheticalUnit._damage": 3,
@@ -356,7 +366,6 @@
           "HypotheticalUnit._resistance": 3,
           "Troop.Group": null,
           "Troop.GroupId": 0,
-          "Troop.IsDisposed": false,
           "Troop.LegacyGroupBehavior": 0,
           "Troop.MaxOffensiveStrength": 0,
           "Troop.MoraleValue": 0,
@@ -399,6 +408,7 @@
             "AbilitySet._filter": 0
           },
           "EngineObject.ConstructionHolder": null,
+          "EngineObject.IsDisposed": false,
           "EngineObject._owner": "$owner",
           "HypotheticalUnit._attack": 4,
           "HypotheticalUnit._damage": 3,
@@ -410,7 +420,6 @@
           "HypotheticalUnit._resistance": 3,
           "Troop.Group": null,
           "Troop.GroupId": 0,
-          "Troop.IsDisposed": false,
           "Troop.LegacyGroupBehavior": 0,
           "Troop.MaxOffensiveStrength": 0,
           "Troop.MoraleValue": 0,
@@ -453,6 +462,7 @@
             "AbilitySet._filter": 0
           },
           "EngineObject.ConstructionHolder": null,
+          "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
           "HypotheticalUnit._attack": 4,
           "HypotheticalUnit._damage": 3,
@@ -464,7 +474,6 @@
           "HypotheticalUnit._resistance": 3,
           "Troop.Group": null,
           "Troop.GroupId": 0,
-          "Troop.IsDisposed": false,
           "Troop.LegacyGroupBehavior": 0,
           "Troop.MaxOffensiveStrength": 0,
           "Troop.MoraleValue": 0,
@@ -511,6 +520,7 @@
             "AbilitySet._filter": 0
           },
           "EngineObject.ConstructionHolder": null,
+          "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
           "Hero.CastingManaValue": 0,
           "Hero.CastingPoints": 0,
@@ -521,6 +531,7 @@
           "Hero.HeroItems": {
             "$type": "Aow.Game.Units.HeroItems",
             "EngineObject.ConstructionHolder": null,
+            "EngineObject.IsDisposed": false,
             "EngineObject._owner": null,
             "HeroItems.Hero": "$ref:$",
             "ObservableNode.CollectionChanged": null,
@@ -539,6 +550,7 @@
           "Hero.Inventory": {
             "$type": "Aow.Game.Units.HeroInventory",
             "EngineObject.ConstructionHolder": null,
+            "EngineObject.IsDisposed": false,
             "EngineObject._owner": null,
             "HeroInventory.Hero": "$ref:$",
             "ObservableNode.CollectionChanged": null,
@@ -557,6 +569,7 @@
           "Hero.PowerSource": {
             "$type": "Aow.Game.Units.HeroPowerSource",
             "EngineObject.ConstructionHolder": null,
+            "EngineObject.IsDisposed": false,
             "EngineObject._owner": null,
             "HeroPowerSource.Hero": "$ref:$"
           },
@@ -580,7 +593,6 @@
           "Leader._spheresDefault": 0,
           "Troop.Group": null,
           "Troop.GroupId": 0,
-          "Troop.IsDisposed": false,
           "Troop.LegacyGroupBehavior": 0,
           "Troop.MaxOffensiveStrength": 0,
           "Troop.MoraleValue": 0,
@@ -623,6 +635,7 @@
             "AbilitySet._filter": 0
           },
           "EngineObject.ConstructionHolder": null,
+          "EngineObject.IsDisposed": false,
           "EngineObject._owner": "$owner",
           "Hero.CastingManaValue": 0,
           "Hero.CastingPoints": 0,
@@ -633,6 +646,7 @@
           "Hero.HeroItems": {
             "$type": "Aow.Game.Units.HeroItems",
             "EngineObject.ConstructionHolder": null,
+            "EngineObject.IsDisposed": false,
             "EngineObject._owner": null,
             "HeroItems.Hero": "$ref:$",
             "ObservableNode.CollectionChanged": null,
@@ -651,6 +665,7 @@
           "Hero.Inventory": {
             "$type": "Aow.Game.Units.HeroInventory",
             "EngineObject.ConstructionHolder": null,
+            "EngineObject.IsDisposed": false,
             "EngineObject._owner": null,
             "HeroInventory.Hero": "$ref:$",
             "ObservableNode.CollectionChanged": null,
@@ -669,6 +684,7 @@
           "Hero.PowerSource": {
             "$type": "Aow.Game.Units.HeroPowerSource",
             "EngineObject.ConstructionHolder": null,
+            "EngineObject.IsDisposed": false,
             "EngineObject._owner": null,
             "HeroPowerSource.Hero": "$ref:$"
           },
@@ -692,7 +708,6 @@
           "Leader._spheresDefault": 0,
           "Troop.Group": null,
           "Troop.GroupId": 0,
-          "Troop.IsDisposed": false,
           "Troop.LegacyGroupBehavior": 0,
           "Troop.MaxOffensiveStrength": 0,
           "Troop.MoraleValue": 0,
@@ -735,6 +750,7 @@
             "AbilitySet._filter": 0
           },
           "EngineObject.ConstructionHolder": null,
+          "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
           "Hero.CastingManaValue": 0,
           "Hero.CastingPoints": 0,
@@ -745,6 +761,7 @@
           "Hero.HeroItems": {
             "$type": "Aow.Game.Units.HeroItems",
             "EngineObject.ConstructionHolder": null,
+            "EngineObject.IsDisposed": false,
             "EngineObject._owner": null,
             "HeroItems.Hero": "$ref:$",
             "ObservableNode.CollectionChanged": null,
@@ -763,6 +780,7 @@
           "Hero.Inventory": {
             "$type": "Aow.Game.Units.HeroInventory",
             "EngineObject.ConstructionHolder": null,
+            "EngineObject.IsDisposed": false,
             "EngineObject._owner": null,
             "HeroInventory.Hero": "$ref:$",
             "ObservableNode.CollectionChanged": null,
@@ -781,6 +799,7 @@
           "Hero.PowerSource": {
             "$type": "Aow.Game.Units.HeroPowerSource",
             "EngineObject.ConstructionHolder": null,
+            "EngineObject.IsDisposed": false,
             "EngineObject._owner": null,
             "HeroPowerSource.Hero": "$ref:$"
           },
@@ -804,7 +823,6 @@
           "Leader._spheresDefault": 0,
           "Troop.Group": null,
           "Troop.GroupId": 0,
-          "Troop.IsDisposed": false,
           "Troop.LegacyGroupBehavior": 0,
           "Troop.MaxOffensiveStrength": 0,
           "Troop.MoraleValue": 0,
@@ -851,10 +869,10 @@
             "AbilitySet._filter": 0
           },
           "EngineObject.ConstructionHolder": null,
+          "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
           "Troop.Group": null,
           "Troop.GroupId": 0,
-          "Troop.IsDisposed": false,
           "Troop.LegacyGroupBehavior": 0,
           "Troop.MaxOffensiveStrength": 0,
           "Troop.MoraleValue": 0,
@@ -897,10 +915,10 @@
             "AbilitySet._filter": 0
           },
           "EngineObject.ConstructionHolder": null,
+          "EngineObject.IsDisposed": false,
           "EngineObject._owner": "$owner",
           "Troop.Group": null,
           "Troop.GroupId": 0,
-          "Troop.IsDisposed": false,
           "Troop.LegacyGroupBehavior": 0,
           "Troop.MaxOffensiveStrength": 0,
           "Troop.MoraleValue": 0,
@@ -943,10 +961,10 @@
             "AbilitySet._filter": 0
           },
           "EngineObject.ConstructionHolder": null,
+          "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
           "Troop.Group": null,
           "Troop.GroupId": 0,
-          "Troop.IsDisposed": false,
           "Troop.LegacyGroupBehavior": 0,
           "Troop.MaxOffensiveStrength": 0,
           "Troop.MoraleValue": 0,
@@ -993,10 +1011,10 @@
             "AbilitySet._filter": 0
           },
           "EngineObject.ConstructionHolder": null,
+          "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
           "Troop.Group": null,
           "Troop.GroupId": 0,
-          "Troop.IsDisposed": false,
           "Troop.LegacyGroupBehavior": 0,
           "Troop.MaxOffensiveStrength": 0,
           "Troop.MoraleValue": 0,
@@ -1047,10 +1065,10 @@
             "AbilitySet._filter": 0
           },
           "EngineObject.ConstructionHolder": null,
+          "EngineObject.IsDisposed": false,
           "EngineObject._owner": "$owner",
           "Troop.Group": null,
           "Troop.GroupId": 0,
-          "Troop.IsDisposed": false,
           "Troop.LegacyGroupBehavior": 0,
           "Troop.MaxOffensiveStrength": 0,
           "Troop.MoraleValue": 0,
@@ -1101,10 +1119,10 @@
             "AbilitySet._filter": 0
           },
           "EngineObject.ConstructionHolder": null,
+          "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
           "Troop.Group": null,
           "Troop.GroupId": 0,
-          "Troop.IsDisposed": false,
           "Troop.LegacyGroupBehavior": 0,
           "Troop.MaxOffensiveStrength": 0,
           "Troop.MoraleValue": 0,
@@ -1159,10 +1177,10 @@
             "AbilitySet._filter": 0
           },
           "EngineObject.ConstructionHolder": null,
+          "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
           "Troop.Group": null,
           "Troop.GroupId": 0,
-          "Troop.IsDisposed": false,
           "Troop.LegacyGroupBehavior": 0,
           "Troop.MaxOffensiveStrength": 0,
           "Troop.MoraleValue": 0,
@@ -1208,10 +1226,10 @@
             "AbilitySet._filter": 0
           },
           "EngineObject.ConstructionHolder": null,
+          "EngineObject.IsDisposed": false,
           "EngineObject._owner": "$owner",
           "Troop.Group": null,
           "Troop.GroupId": 0,
-          "Troop.IsDisposed": false,
           "Troop.LegacyGroupBehavior": 0,
           "Troop.MaxOffensiveStrength": 0,
           "Troop.MoraleValue": 0,
@@ -1257,10 +1275,10 @@
             "AbilitySet._filter": 0
           },
           "EngineObject.ConstructionHolder": null,
+          "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
           "Troop.Group": null,
           "Troop.GroupId": 0,
-          "Troop.IsDisposed": false,
           "Troop.LegacyGroupBehavior": 0,
           "Troop.MaxOffensiveStrength": 0,
           "Troop.MoraleValue": 0,

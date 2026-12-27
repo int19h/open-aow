@@ -19,14 +19,11 @@ public partial class UnitSpellCaster : SpellCaster
     public bool AllowMultipleTargets { get; set; }
     public int ValidSelection { get; set; }
 
-    public bool IsDisposed { get; private set; }
-
     // Spells.PAS:864
     // The input that takes the caster disposes it, or the window that it opens does. That gives back the
     // holds of TargetUnits on its troops.
     public override void Dispose()
     {
-        IsDisposed = true;
         TargetUnits.Dispose();
         base.Dispose();
     }

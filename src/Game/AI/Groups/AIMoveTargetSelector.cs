@@ -51,8 +51,6 @@ public sealed class AIMoveTargetSelector : EngineObject
     private bool _holdsTransporterPin;
     private Troop? _transporter;
 
-    public bool IsDisposed { get; private set; }
-
     public UnitUserList Units { get; }
 
     // Search sets it before the task runs.
@@ -67,7 +65,7 @@ public sealed class AIMoveTargetSelector : EngineObject
             return;
         }
 
-        IsDisposed = true;
+        MarkDisposed();
         SetTransporter(null);
         _settings.Dispose();
         _targets.Dispose();
