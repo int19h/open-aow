@@ -5,6 +5,7 @@
         "$type": "Aow.Game.Combat.Actions.AnimateDeadCombatAction",
         "CombatAction._recordedGate": 0,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "ExclusiveCombatSpellCombatAction.ManaCost": 0,
         "ExclusiveCombatSpellCombatAction.SourceId": 0,
@@ -18,6 +19,7 @@
         "$type": "Aow.Game.Combat.Actions.AnimateDeadCombatAction",
         "CombatAction._recordedGate": 0,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "ExclusiveCombatSpellCombatAction.ManaCost": 0,
         "ExclusiveCombatSpellCombatAction.SourceId": 0,
@@ -39,6 +41,7 @@
         "DamageCombatAction.DamageTypes": 0,
         "DamageCombatAction.Effects": 0,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "SingleTargetCombatAction.Mode": 0,
         "SingleTargetCombatAction.SourceId": 0,
@@ -56,6 +59,7 @@
         "DamageCombatAction.DamageTypes": 0,
         "DamageCombatAction.Effects": 0,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "SingleTargetCombatAction.Mode": 0,
         "SingleTargetCombatAction.SourceId": 0,
@@ -73,6 +77,7 @@
         "DispelMagicSpellCombatAction.ManaCost": 0,
         "DispelMagicSpellCombatAction.SpellId": 0,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "SingleTargetCombatAction.Mode": 0,
         "SingleTargetCombatAction.SourceId": 0,
@@ -88,6 +93,7 @@
         "DispelMagicSpellCombatAction.ManaCost": 0,
         "DispelMagicSpellCombatAction.SpellId": 0,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "SingleTargetCombatAction.Mode": 0,
         "SingleTargetCombatAction.SourceId": 0,
@@ -101,6 +107,7 @@
         "$type": "Aow.Game.Combat.Actions.EntangleSpellCombatAction",
         "CombatAction._recordedGate": 0,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "ExclusiveCombatSpellCombatAction.ManaCost": 0,
         "ExclusiveCombatSpellCombatAction.SourceId": 0,
@@ -114,6 +121,7 @@
         "$type": "Aow.Game.Combat.Actions.EntangleSpellCombatAction",
         "CombatAction._recordedGate": 0,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "ExclusiveCombatSpellCombatAction.ManaCost": 0,
         "ExclusiveCombatSpellCombatAction.SourceId": 0,
@@ -129,6 +137,7 @@
         "$type": "Aow.Game.Combat.Actions.FastBattleHighPrayerCombatAction",
         "CombatAction._recordedGate": 0,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "MultiTargetCombatSpellCombatAction.ManaCost": 0,
         "MultiTargetCombatSpellCombatAction.SourceId": 0,
@@ -143,6 +152,7 @@
         "$type": "Aow.Game.Combat.Actions.FastBattleHighPrayerCombatAction",
         "CombatAction._recordedGate": 0,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "MultiTargetCombatSpellCombatAction.ManaCost": 0,
         "MultiTargetCombatSpellCombatAction.SourceId": 0,
@@ -159,6 +169,7 @@
         "$type": "Aow.Game.Combat.Actions.FastBattleTerrorCombatAction",
         "CombatAction._recordedGate": 0,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "MultiTargetCombatSpellCombatAction.ManaCost": 0,
         "MultiTargetCombatSpellCombatAction.SourceId": 0,
@@ -173,6 +184,7 @@
         "$type": "Aow.Game.Combat.Actions.FastBattleTerrorCombatAction",
         "CombatAction._recordedGate": 0,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "MultiTargetCombatSpellCombatAction.ManaCost": 0,
         "MultiTargetCombatSpellCombatAction.SourceId": 0,
@@ -189,6 +201,7 @@
         "$type": "Aow.Game.Combat.Actions.MindDecayCombatAction",
         "CombatAction._recordedGate": 0,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "ExclusiveCombatSpellCombatAction.ManaCost": 0,
         "ExclusiveCombatSpellCombatAction.SourceId": 0,
@@ -202,6 +215,7 @@
         "$type": "Aow.Game.Combat.Actions.MindDecayCombatAction",
         "CombatAction._recordedGate": 0,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "ExclusiveCombatSpellCombatAction.ManaCost": 0,
         "ExclusiveCombatSpellCombatAction.SourceId": 0,
@@ -217,6 +231,7 @@
         "$type": "Aow.Game.Combat.Actions.MultiTargetCombatSpellCombatAction",
         "CombatAction._recordedGate": 0,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "MultiTargetCombatSpellCombatAction.ManaCost": 0,
         "MultiTargetCombatSpellCombatAction.SourceId": 0,
@@ -231,6 +246,7 @@
         "$type": "Aow.Game.Combat.Actions.MultiTargetCombatSpellCombatAction",
         "CombatAction._recordedGate": 0,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "MultiTargetCombatSpellCombatAction.ManaCost": 0,
         "MultiTargetCombatSpellCombatAction.SourceId": 0,
@@ -247,6 +263,7 @@
         "$type": "Aow.Game.Combat.Actions.RecallSpiritCombatAction",
         "CombatAction._recordedGate": 0,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "ExclusiveCombatSpellCombatAction.ManaCost": 0,
         "ExclusiveCombatSpellCombatAction.SourceId": 0,
@@ -260,6 +277,7 @@
         "$type": "Aow.Game.Combat.Actions.RecallSpiritCombatAction",
         "CombatAction._recordedGate": 0,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "ExclusiveCombatSpellCombatAction.ManaCost": 0,
         "ExclusiveCombatSpellCombatAction.SourceId": 0,
@@ -275,6 +293,7 @@
         "$type": "Aow.Game.Combat.Actions.SlowCombatAction",
         "CombatAction._recordedGate": 0,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "ExclusiveCombatSpellCombatAction.ManaCost": 0,
         "ExclusiveCombatSpellCombatAction.SourceId": 0,
@@ -288,6 +307,7 @@
         "$type": "Aow.Game.Combat.Actions.SlowCombatAction",
         "CombatAction._recordedGate": 0,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "ExclusiveCombatSpellCombatAction.ManaCost": 0,
         "ExclusiveCombatSpellCombatAction.SourceId": 0,
@@ -303,6 +323,7 @@
         "$type": "Aow.Game.Combat.Actions.TacticalBattleHighPrayerCombatAction",
         "CombatAction._recordedGate": 0,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "ExclusiveCombatSpellCombatAction.ManaCost": 0,
         "ExclusiveCombatSpellCombatAction.SourceId": 0,
@@ -316,6 +337,7 @@
         "$type": "Aow.Game.Combat.Actions.TacticalBattleHighPrayerCombatAction",
         "CombatAction._recordedGate": 0,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "ExclusiveCombatSpellCombatAction.ManaCost": 0,
         "ExclusiveCombatSpellCombatAction.SourceId": 0,
@@ -331,6 +353,7 @@
         "$type": "Aow.Game.Combat.Actions.TacticalBattleTerrorCombatAction",
         "CombatAction._recordedGate": 0,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "TacticalBattleTerrorCombatAction.ManaCost": 0,
         "TacticalBattleTerrorCombatAction.Succeeded": false,
@@ -343,6 +366,7 @@
         "$type": "Aow.Game.Combat.Actions.TacticalBattleTerrorCombatAction",
         "CombatAction._recordedGate": 0,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "TacticalBattleTerrorCombatAction.ManaCost": 0,
         "TacticalBattleTerrorCombatAction.Succeeded": false,
@@ -363,6 +387,7 @@
         "DamageCombatAction.DamageTypes": 0,
         "DamageCombatAction.Effects": 0,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "SingleTargetCombatAction.Mode": 0,
         "SingleTargetCombatAction.SourceId": 0,
@@ -380,6 +405,7 @@
         "DamageCombatAction.DamageTypes": 0,
         "DamageCombatAction.Effects": 0,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "SingleTargetCombatAction.Mode": 0,
         "SingleTargetCombatAction.SourceId": 0,
@@ -415,6 +441,7 @@
         "Ability.SfxLibrary": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
+          "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
           "OwningNode._children": {
             "$type": "Aow.Engine.Nodes.EngineObjectList",
@@ -428,6 +455,7 @@
         "Ability.SkillPointCost": 0,
         "AdjustableAbility.AbilityType": 1,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner"
       }
     },
@@ -443,6 +471,7 @@
         "Ability.SkillPointCost": 0,
         "AdjustableAbility.AbilityType": 0,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner"
       }
     }
@@ -475,6 +504,7 @@
         "Ability.SfxLibrary": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
+          "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
           "OwningNode._children": {
             "$type": "Aow.Engine.Nodes.EngineObjectList",
@@ -488,6 +518,7 @@
         "Ability.SkillPointCost": 0,
         "AdjustableAbility.AbilityType": 4,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner"
       }
     },
@@ -503,6 +534,7 @@
         "Ability.SkillPointCost": 0,
         "AdjustableAbility.AbilityType": 0,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner"
       }
     }
@@ -535,6 +567,7 @@
         "Ability.SfxLibrary": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
+          "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
           "OwningNode._children": {
             "$type": "Aow.Engine.Nodes.EngineObjectList",
@@ -549,6 +582,7 @@
         "AdjustableAbility.AbilityType": 4,
         "DurationAbility.DurationMode": 1,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner"
       }
     },
@@ -565,6 +599,7 @@
         "AdjustableAbility.AbilityType": 0,
         "DurationAbility.DurationMode": 0,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner"
       }
     }
@@ -597,6 +632,7 @@
         "Ability.SfxLibrary": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
+          "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
           "OwningNode._children": {
             "$type": "Aow.Engine.Nodes.EngineObjectList",
@@ -611,6 +647,7 @@
         "AdjustableAbility.AbilityType": 1,
         "DurationAbility.DurationMode": 2,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner"
       }
     },
@@ -627,6 +664,7 @@
         "AdjustableAbility.AbilityType": 0,
         "DurationAbility.DurationMode": 0,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner"
       }
     }
@@ -659,6 +697,7 @@
         "Ability.SfxLibrary": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
+          "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
           "OwningNode._children": {
             "$type": "Aow.Engine.Nodes.EngineObjectList",
@@ -672,6 +711,7 @@
         "Ability.SkillPointCost": 0,
         "AdjustableAbility.AbilityType": 1,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner"
       }
     },
@@ -687,6 +727,7 @@
         "Ability.SkillPointCost": 0,
         "AdjustableAbility.AbilityType": 0,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner"
       }
     }
@@ -719,6 +760,7 @@
         "Ability.SfxLibrary": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
+          "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
           "OwningNode._children": {
             "$type": "Aow.Engine.Nodes.EngineObjectList",
@@ -732,6 +774,7 @@
         "Ability.SkillPointCost": 0,
         "AdjustableAbility.AbilityType": 4,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner"
       }
     },
@@ -747,6 +790,7 @@
         "Ability.SkillPointCost": 0,
         "AdjustableAbility.AbilityType": 0,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner"
       }
     }
@@ -779,6 +823,7 @@
         "Ability.SfxLibrary": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
+          "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
           "OwningNode._children": {
             "$type": "Aow.Engine.Nodes.EngineObjectList",
@@ -793,6 +838,7 @@
         "AdjustableAbility.AbilityType": 1,
         "DurationAbility.DurationMode": 1,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner"
       }
     },
@@ -809,6 +855,7 @@
         "AdjustableAbility.AbilityType": 0,
         "DurationAbility.DurationMode": 0,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner"
       }
     }
@@ -841,6 +888,7 @@
         "Ability.SfxLibrary": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
+          "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
           "OwningNode._children": {
             "$type": "Aow.Engine.Nodes.EngineObjectList",
@@ -855,6 +903,7 @@
         "AdjustableAbility.AbilityType": 0,
         "DurationAbility.DurationMode": 1,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner"
       }
     },
@@ -871,6 +920,7 @@
         "AdjustableAbility.AbilityType": 0,
         "DurationAbility.DurationMode": 0,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner"
       }
     }
@@ -903,6 +953,7 @@
         "Ability.SfxLibrary": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
+          "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
           "OwningNode._children": {
             "$type": "Aow.Engine.Nodes.EngineObjectList",
@@ -916,6 +967,7 @@
         "Ability.SkillPointCost": 0,
         "AdjustableAbility.AbilityType": 4,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner"
       }
     },
@@ -931,6 +983,7 @@
         "Ability.SkillPointCost": 0,
         "AdjustableAbility.AbilityType": 0,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner"
       }
     }
@@ -963,6 +1016,7 @@
         "Ability.SfxLibrary": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
+          "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
           "OwningNode._children": {
             "$type": "Aow.Engine.Nodes.EngineObjectList",
@@ -977,6 +1031,7 @@
         "AdjustableAbility.AbilityType": 1,
         "DurationAbility.DurationMode": 3,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner"
       }
     },
@@ -993,6 +1048,7 @@
         "AdjustableAbility.AbilityType": 0,
         "DurationAbility.DurationMode": 0,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner"
       }
     }
@@ -1025,6 +1081,7 @@
         "Ability.SfxLibrary": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
+          "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
           "OwningNode._children": {
             "$type": "Aow.Engine.Nodes.EngineObjectList",
@@ -1038,6 +1095,7 @@
         "Ability.SkillPointCost": 0,
         "AdjustableAbility.AbilityType": 4,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner"
       }
     },
@@ -1053,6 +1111,7 @@
         "Ability.SkillPointCost": 0,
         "AdjustableAbility.AbilityType": 0,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner"
       }
     }
@@ -1085,6 +1144,7 @@
         "Ability.SfxLibrary": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
+          "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
           "OwningNode._children": {
             "$type": "Aow.Engine.Nodes.EngineObjectList",
@@ -1098,6 +1158,7 @@
         "Ability.SkillPointCost": 0,
         "AdjustableAbility.AbilityType": 4,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner"
       }
     },
@@ -1113,6 +1174,7 @@
         "Ability.SkillPointCost": 0,
         "AdjustableAbility.AbilityType": 0,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner"
       }
     }
@@ -1145,6 +1207,7 @@
         "Ability.SfxLibrary": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
+          "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
           "OwningNode._children": {
             "$type": "Aow.Engine.Nodes.EngineObjectList",
@@ -1158,6 +1221,7 @@
         "Ability.SkillPointCost": 0,
         "AdjustableAbility.AbilityType": 4,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner"
       }
     },
@@ -1173,6 +1237,7 @@
         "Ability.SkillPointCost": 0,
         "AdjustableAbility.AbilityType": 0,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner"
       }
     }
@@ -1205,6 +1270,7 @@
         "Ability.SfxLibrary": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
+          "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
           "OwningNode._children": {
             "$type": "Aow.Engine.Nodes.EngineObjectList",
@@ -1218,6 +1284,7 @@
         "Ability.SkillPointCost": 0,
         "AdjustableAbility.AbilityType": 4,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner"
       }
     },
@@ -1233,6 +1300,7 @@
         "Ability.SkillPointCost": 0,
         "AdjustableAbility.AbilityType": 0,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner"
       }
     }
@@ -1265,6 +1333,7 @@
         "Ability.SfxLibrary": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
+          "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
           "OwningNode._children": {
             "$type": "Aow.Engine.Nodes.EngineObjectList",
@@ -1278,6 +1347,7 @@
         "Ability.SkillPointCost": 0,
         "AdjustableAbility.AbilityType": 4,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner"
       }
     },
@@ -1293,6 +1363,7 @@
         "Ability.SkillPointCost": 0,
         "AdjustableAbility.AbilityType": 0,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner"
       }
     }
@@ -1325,6 +1396,7 @@
         "Ability.SfxLibrary": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
+          "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
           "OwningNode._children": {
             "$type": "Aow.Engine.Nodes.EngineObjectList",
@@ -1338,6 +1410,7 @@
         "Ability.SkillPointCost": 0,
         "AdjustableAbility.AbilityType": 4,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner"
       }
     },
@@ -1353,6 +1426,7 @@
         "Ability.SkillPointCost": 0,
         "AdjustableAbility.AbilityType": 0,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner"
       }
     }
@@ -1385,6 +1459,7 @@
         "Ability.SfxLibrary": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
+          "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
           "OwningNode._children": {
             "$type": "Aow.Engine.Nodes.EngineObjectList",
@@ -1398,6 +1473,7 @@
         "Ability.SkillPointCost": 0,
         "AdjustableAbility.AbilityType": 4,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner"
       }
     },
@@ -1413,6 +1489,7 @@
         "Ability.SkillPointCost": 0,
         "AdjustableAbility.AbilityType": 0,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner"
       }
     }
@@ -1445,6 +1522,7 @@
         "Ability.SfxLibrary": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
+          "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
           "OwningNode._children": {
             "$type": "Aow.Engine.Nodes.EngineObjectList",
@@ -1458,6 +1536,7 @@
         "Ability.SkillPointCost": 0,
         "AdjustableAbility.AbilityType": 4,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner"
       }
     },
@@ -1473,6 +1552,7 @@
         "Ability.SkillPointCost": 0,
         "AdjustableAbility.AbilityType": 0,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner"
       }
     }
@@ -1505,6 +1585,7 @@
         "Ability.SfxLibrary": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
+          "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
           "OwningNode._children": {
             "$type": "Aow.Engine.Nodes.EngineObjectList",
@@ -1519,6 +1600,7 @@
         "AdjustableAbility.AbilityType": 0,
         "DurationAbility.DurationMode": 3,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner"
       }
     },
@@ -1535,6 +1617,7 @@
         "AdjustableAbility.AbilityType": 0,
         "DurationAbility.DurationMode": 0,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner"
       }
     }
@@ -1567,6 +1650,7 @@
         "Ability.SfxLibrary": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
+          "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
           "OwningNode._children": {
             "$type": "Aow.Engine.Nodes.EngineObjectList",
@@ -1580,6 +1664,7 @@
         "Ability.SkillPointCost": 0,
         "AdjustableAbility.AbilityType": 0,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner"
       }
     },
@@ -1595,6 +1680,7 @@
         "Ability.SkillPointCost": 0,
         "AdjustableAbility.AbilityType": 0,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner"
       }
     }
@@ -1627,6 +1713,7 @@
         "Ability.SfxLibrary": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
+          "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
           "OwningNode._children": {
             "$type": "Aow.Engine.Nodes.EngineObjectList",
@@ -1640,6 +1727,7 @@
         "Ability.SkillPointCost": 0,
         "AdjustableAbility.AbilityType": 4,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner"
       }
     },
@@ -1655,6 +1743,7 @@
         "Ability.SkillPointCost": 0,
         "AdjustableAbility.AbilityType": 0,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner"
       }
     }
@@ -1687,6 +1776,7 @@
         "Ability.SfxLibrary": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
+          "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
           "OwningNode._children": {
             "$type": "Aow.Engine.Nodes.EngineObjectList",
@@ -1701,6 +1791,7 @@
         "AdjustableAbility.AbilityType": 1,
         "DurationAbility.DurationMode": 1,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner"
       }
     },
@@ -1717,6 +1808,7 @@
         "AdjustableAbility.AbilityType": 0,
         "DurationAbility.DurationMode": 0,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner"
       }
     }
@@ -1749,6 +1841,7 @@
         "Ability.SfxLibrary": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
+          "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
           "OwningNode._children": {
             "$type": "Aow.Engine.Nodes.EngineObjectList",
@@ -1762,6 +1855,7 @@
         "Ability.SkillPointCost": 0,
         "AdjustableAbility.AbilityType": 4,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner"
       }
     },
@@ -1777,6 +1871,7 @@
         "Ability.SkillPointCost": 0,
         "AdjustableAbility.AbilityType": 0,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner"
       }
     }
@@ -1809,6 +1904,7 @@
         "Ability.SfxLibrary": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
+          "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
           "OwningNode._children": {
             "$type": "Aow.Engine.Nodes.EngineObjectList",
@@ -1822,6 +1918,7 @@
         "Ability.SkillPointCost": 0,
         "AdjustableAbility.AbilityType": 0,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "MultiLevelAbility.LevelCosts": [
           0,
@@ -1845,6 +1942,7 @@
         "Ability.SkillPointCost": 0,
         "AdjustableAbility.AbilityType": 0,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "MultiLevelAbility.LevelCosts": [],
         "MultiLevelAbility.MaxLevel": 4
@@ -1879,6 +1977,7 @@
         "Ability.SfxLibrary": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
+          "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
           "OwningNode._children": {
             "$type": "Aow.Engine.Nodes.EngineObjectList",
@@ -1893,6 +1992,7 @@
         "AdjustableAbility.AbilityType": 4,
         "DurationAbility.DurationMode": 1,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner"
       }
     },
@@ -1909,6 +2009,7 @@
         "AdjustableAbility.AbilityType": 0,
         "DurationAbility.DurationMode": 0,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner"
       }
     }
@@ -1941,6 +2042,7 @@
         "Ability.SfxLibrary": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
+          "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
           "OwningNode._children": {
             "$type": "Aow.Engine.Nodes.EngineObjectList",
@@ -1955,6 +2057,7 @@
         "AdjustableAbility.AbilityType": 1,
         "DurationAbility.DurationMode": 3,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner"
       }
     },
@@ -1971,6 +2074,7 @@
         "AdjustableAbility.AbilityType": 0,
         "DurationAbility.DurationMode": 0,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner"
       }
     }
@@ -2003,6 +2107,7 @@
         "Ability.SfxLibrary": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
+          "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
           "OwningNode._children": {
             "$type": "Aow.Engine.Nodes.EngineObjectList",
@@ -2016,6 +2121,7 @@
         "Ability.SkillPointCost": 0,
         "AdjustableAbility.AbilityType": 0,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner"
       }
     },
@@ -2031,6 +2137,7 @@
         "Ability.SkillPointCost": 0,
         "AdjustableAbility.AbilityType": 0,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner"
       }
     }
@@ -2063,6 +2170,7 @@
         "Ability.SfxLibrary": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
+          "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
           "OwningNode._children": {
             "$type": "Aow.Engine.Nodes.EngineObjectList",
@@ -2077,6 +2185,7 @@
         "AdjustableAbility.AbilityType": 1,
         "DurationAbility.DurationMode": 1,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner"
       }
     },
@@ -2093,6 +2202,7 @@
         "AdjustableAbility.AbilityType": 0,
         "DurationAbility.DurationMode": 0,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner"
       }
     }
@@ -2125,6 +2235,7 @@
         "Ability.SfxLibrary": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
+          "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
           "OwningNode._children": {
             "$type": "Aow.Engine.Nodes.EngineObjectList",
@@ -2138,6 +2249,7 @@
         "Ability.SkillPointCost": 0,
         "AdjustableAbility.AbilityType": 1,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner"
       }
     },
@@ -2153,6 +2265,7 @@
         "Ability.SkillPointCost": 0,
         "AdjustableAbility.AbilityType": 0,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner"
       }
     }
@@ -2185,6 +2298,7 @@
         "Ability.SfxLibrary": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
+          "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
           "OwningNode._children": {
             "$type": "Aow.Engine.Nodes.EngineObjectList",
@@ -2198,6 +2312,7 @@
         "Ability.SkillPointCost": 0,
         "AdjustableAbility.AbilityType": 4,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner"
       }
     },
@@ -2213,6 +2328,7 @@
         "Ability.SkillPointCost": 0,
         "AdjustableAbility.AbilityType": 0,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner"
       }
     }
@@ -2245,6 +2361,7 @@
         "Ability.SfxLibrary": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
+          "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
           "OwningNode._children": {
             "$type": "Aow.Engine.Nodes.EngineObjectList",
@@ -2258,6 +2375,7 @@
         "Ability.SkillPointCost": 0,
         "AdjustableAbility.AbilityType": 4,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner"
       }
     },
@@ -2273,6 +2391,7 @@
         "Ability.SkillPointCost": 0,
         "AdjustableAbility.AbilityType": 0,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner"
       }
     }
@@ -2305,6 +2424,7 @@
         "Ability.SfxLibrary": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
+          "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
           "OwningNode._children": {
             "$type": "Aow.Engine.Nodes.EngineObjectList",
@@ -2319,6 +2439,7 @@
         "AdjustableAbility.AbilityType": 1,
         "DurationAbility.DurationMode": 2,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner"
       }
     },
@@ -2335,6 +2456,7 @@
         "AdjustableAbility.AbilityType": 0,
         "DurationAbility.DurationMode": 0,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner"
       }
     }
@@ -2367,6 +2489,7 @@
         "Ability.SfxLibrary": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
+          "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
           "OwningNode._children": {
             "$type": "Aow.Engine.Nodes.EngineObjectList",
@@ -2380,6 +2503,7 @@
         "Ability.SkillPointCost": 0,
         "AdjustableAbility.AbilityType": 4,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner"
       }
     },
@@ -2395,6 +2519,7 @@
         "Ability.SkillPointCost": 0,
         "AdjustableAbility.AbilityType": 0,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner"
       }
     }
@@ -2427,6 +2552,7 @@
         "Ability.SfxLibrary": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
+          "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
           "OwningNode._children": {
             "$type": "Aow.Engine.Nodes.EngineObjectList",
@@ -2440,6 +2566,7 @@
         "Ability.SkillPointCost": 0,
         "AdjustableAbility.AbilityType": 4,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner"
       }
     },
@@ -2455,6 +2582,7 @@
         "Ability.SkillPointCost": 0,
         "AdjustableAbility.AbilityType": 0,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner"
       }
     }
@@ -2487,6 +2615,7 @@
         "Ability.SfxLibrary": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
+          "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
           "OwningNode._children": {
             "$type": "Aow.Engine.Nodes.EngineObjectList",
@@ -2500,6 +2629,7 @@
         "Ability.SkillPointCost": 0,
         "AdjustableAbility.AbilityType": 0,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner"
       }
     },
@@ -2515,6 +2645,7 @@
         "Ability.SkillPointCost": 0,
         "AdjustableAbility.AbilityType": 0,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner"
       }
     }
@@ -2547,6 +2678,7 @@
         "Ability.SfxLibrary": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
+          "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
           "OwningNode._children": {
             "$type": "Aow.Engine.Nodes.EngineObjectList",
@@ -2560,6 +2692,7 @@
         "Ability.SkillPointCost": 0,
         "AdjustableAbility.AbilityType": 4,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner"
       }
     },
@@ -2575,6 +2708,7 @@
         "Ability.SkillPointCost": 0,
         "AdjustableAbility.AbilityType": 0,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner"
       }
     }
@@ -2607,6 +2741,7 @@
         "Ability.SfxLibrary": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
+          "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
           "OwningNode._children": {
             "$type": "Aow.Engine.Nodes.EngineObjectList",
@@ -2621,6 +2756,7 @@
         "AdjustableAbility.AbilityType": 1,
         "DurationAbility.DurationMode": 1,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner"
       }
     },
@@ -2637,6 +2773,7 @@
         "AdjustableAbility.AbilityType": 0,
         "DurationAbility.DurationMode": 0,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner"
       }
     }
@@ -2669,6 +2806,7 @@
         "Ability.SfxLibrary": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
+          "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
           "OwningNode._children": {
             "$type": "Aow.Engine.Nodes.EngineObjectList",
@@ -2682,6 +2820,7 @@
         "Ability.SkillPointCost": 0,
         "AdjustableAbility.AbilityType": 0,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "MultiLevelAbility.LevelCosts": [
           0,
@@ -2705,6 +2844,7 @@
         "Ability.SkillPointCost": 0,
         "AdjustableAbility.AbilityType": 0,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "MultiLevelAbility.LevelCosts": [],
         "MultiLevelAbility.MaxLevel": 4
@@ -2739,6 +2879,7 @@
         "Ability.SfxLibrary": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
+          "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
           "OwningNode._children": {
             "$type": "Aow.Engine.Nodes.EngineObjectList",
@@ -2752,6 +2893,7 @@
         "Ability.SkillPointCost": 0,
         "AdjustableAbility.AbilityType": 0,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner"
       }
     },
@@ -2767,6 +2909,7 @@
         "Ability.SkillPointCost": 0,
         "AdjustableAbility.AbilityType": 0,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner"
       }
     }
@@ -2799,6 +2942,7 @@
         "Ability.SfxLibrary": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
+          "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
           "OwningNode._children": {
             "$type": "Aow.Engine.Nodes.EngineObjectList",
@@ -2812,6 +2956,7 @@
         "Ability.SkillPointCost": 0,
         "AdjustableAbility.AbilityType": 4,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner"
       }
     },
@@ -2827,6 +2972,7 @@
         "Ability.SkillPointCost": 0,
         "AdjustableAbility.AbilityType": 0,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner"
       }
     }
@@ -2859,6 +3005,7 @@
         "Ability.SfxLibrary": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
+          "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
           "OwningNode._children": {
             "$type": "Aow.Engine.Nodes.EngineObjectList",
@@ -2873,6 +3020,7 @@
         "AdjustableAbility.AbilityType": 1,
         "DurationAbility.DurationMode": 2,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner"
       }
     },
@@ -2889,6 +3037,7 @@
         "AdjustableAbility.AbilityType": 0,
         "DurationAbility.DurationMode": 0,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner"
       }
     }
@@ -2921,6 +3070,7 @@
         "Ability.SfxLibrary": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
+          "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
           "OwningNode._children": {
             "$type": "Aow.Engine.Nodes.EngineObjectList",
@@ -2934,6 +3084,7 @@
         "Ability.SkillPointCost": 0,
         "AdjustableAbility.AbilityType": 4,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner"
       }
     },
@@ -2949,6 +3100,7 @@
         "Ability.SkillPointCost": 0,
         "AdjustableAbility.AbilityType": 0,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner"
       }
     }
@@ -2958,6 +3110,7 @@
       "$jsonText": {
         "$type": "Aow.Game.Magic.Spells.AirMastery",
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "GlobalEnchantmentSpell.AIBasePriority": 750,
         "Spell.BaseManaCost": 1,
@@ -2973,6 +3126,7 @@
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
+          "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
           "OwningNode._children": {
             "$type": "Aow.Engine.Nodes.EngineObjectList",
@@ -3007,6 +3161,7 @@
       "$jsonText": {
         "$type": "Aow.Game.Magic.Spells.AirMastery",
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "GlobalEnchantmentSpell.AIBasePriority": null,
         "Spell.BaseManaCost": 0,
@@ -3030,6 +3185,7 @@
       "$jsonText": {
         "$type": "Aow.Game.Magic.Spells.AirMasteryEnchantment",
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "GlobalEnchantment.DispelMana": 175,
         "GlobalEnchantment.EnchantmentId": 0,
@@ -3037,7 +3193,6 @@
         "GlobalEnchantment.EnchantmentMode": 3,
         "GlobalEnchantment.EnchantmentStatus": 0,
         "GlobalEnchantment.EnchantmentType": 0,
-        "GlobalEnchantment.IsDisposed": false,
         "GlobalEnchantment.Name": "Air Mastery",
         "GlobalEnchantment.PlayerIndex": 0
       }
@@ -3046,6 +3201,7 @@
       "$jsonText": {
         "$type": "Aow.Game.Magic.Spells.AirMasteryEnchantment",
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "GlobalEnchantment.DispelMana": 0,
         "GlobalEnchantment.EnchantmentId": 0,
@@ -3053,7 +3209,6 @@
         "GlobalEnchantment.EnchantmentMode": 3,
         "GlobalEnchantment.EnchantmentStatus": 0,
         "GlobalEnchantment.EnchantmentType": 0,
-        "GlobalEnchantment.IsDisposed": false,
         "GlobalEnchantment.Name": "",
         "GlobalEnchantment.PlayerIndex": 0
       }
@@ -3066,6 +3221,7 @@
         "CityTargetSpell.CityTargetMode": 2,
         "CityTargetSpell._sourceId": 0,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "Spell.BaseManaCost": 0,
         "Spell.CastDuration": 0,
@@ -3080,6 +3236,7 @@
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
+          "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
           "OwningNode._children": {
             "$type": "Aow.Engine.Nodes.EngineObjectList",
@@ -3116,6 +3273,7 @@
         "CityTargetSpell.CityTargetMode": 0,
         "CityTargetSpell._sourceId": 0,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "Spell.BaseManaCost": 0,
         "Spell.CastDuration": 0,
@@ -3149,6 +3307,7 @@
         },
         "CombatSpell.DamageMode": 0,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "Spell.BaseManaCost": 0,
         "Spell.CastDuration": 5,
@@ -3163,6 +3322,7 @@
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
+          "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
           "OwningNode._children": {
             "$type": "Aow.Engine.Nodes.EngineObjectList",
@@ -3208,6 +3368,7 @@
         },
         "CombatSpell.DamageMode": 0,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "Spell.BaseManaCost": 0,
         "Spell.CastDuration": 0,
@@ -3230,6 +3391,7 @@
       "$jsonText": {
         "$type": "Aow.Game.Magic.Spells.AnimateHero",
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "Spell.BaseManaCost": 0,
         "Spell.CastDuration": 0,
@@ -3244,6 +3406,7 @@
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
+          "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
           "OwningNode._children": {
             "$type": "Aow.Engine.Nodes.EngineObjectList",
@@ -3278,6 +3441,7 @@
       "$jsonText": {
         "$type": "Aow.Game.Magic.Spells.AnimateHero",
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "Spell.BaseManaCost": 0,
         "Spell.CastDuration": 0,
@@ -3302,6 +3466,7 @@
         "CityTargetSpell.CityTargetMode": 10,
         "CityTargetSpell._sourceId": 0,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "Spell.BaseManaCost": 0,
         "Spell.CastDuration": 0,
@@ -3316,6 +3481,7 @@
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
+          "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
           "OwningNode._children": {
             "$type": "Aow.Engine.Nodes.EngineObjectList",
@@ -3352,6 +3518,7 @@
         "CityTargetSpell.CityTargetMode": 0,
         "CityTargetSpell._sourceId": 0,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "Spell.BaseManaCost": 0,
         "Spell.CastDuration": 0,
@@ -3381,6 +3548,7 @@
         "CityTargetSpell.CityTargetMode": 1,
         "CityTargetSpell._sourceId": 0,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "Spell.BaseManaCost": 1,
         "Spell.CastDuration": 40,
@@ -3395,6 +3563,7 @@
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
+          "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
           "OwningNode._children": {
             "$type": "Aow.Engine.Nodes.EngineObjectList",
@@ -3436,6 +3605,7 @@
         "CityTargetSpell.CityTargetMode": 0,
         "CityTargetSpell._sourceId": 0,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "Spell.BaseManaCost": 0,
         "Spell.CastDuration": 0,
@@ -3458,6 +3628,7 @@
       "$jsonText": {
         "$type": "Aow.Game.Magic.Spells.BirdsView",
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "Spell.BaseManaCost": 5,
         "Spell.CastDuration": 0,
@@ -3472,6 +3643,7 @@
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
+          "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
           "OwningNode._children": {
             "$type": "Aow.Engine.Nodes.EngineObjectList",
@@ -3506,6 +3678,7 @@
       "$jsonText": {
         "$type": "Aow.Game.Magic.Spells.BirdsView",
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "Spell.BaseManaCost": 0,
         "Spell.CastDuration": 0,
@@ -3528,6 +3701,7 @@
       "$jsonText": {
         "$type": "Aow.Game.Magic.Spells.Bless",
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "Spell.BaseManaCost": 5,
         "Spell.CastDuration": 5,
@@ -3542,6 +3716,7 @@
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
+          "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
           "OwningNode._children": {
             "$type": "Aow.Engine.Nodes.EngineObjectList",
@@ -3580,6 +3755,7 @@
       "$jsonText": {
         "$type": "Aow.Game.Magic.Spells.Bless",
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "Spell.BaseManaCost": 0,
         "Spell.CastDuration": 0,
@@ -3617,6 +3793,7 @@
         },
         "CombatSpell.DamageMode": 0,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "Spell.BaseManaCost": 0,
         "Spell.CastDuration": 5,
@@ -3631,6 +3808,7 @@
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
+          "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
           "OwningNode._children": {
             "$type": "Aow.Engine.Nodes.EngineObjectList",
@@ -3676,6 +3854,7 @@
         },
         "CombatSpell.DamageMode": 0,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "Spell.BaseManaCost": 0,
         "Spell.CastDuration": 0,
@@ -3698,6 +3877,7 @@
       "$jsonText": {
         "$type": "Aow.Game.Magic.Spells.CallHero",
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "Spell.BaseManaCost": 0,
         "Spell.CastDuration": 0,
@@ -3712,6 +3892,7 @@
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
+          "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
           "OwningNode._children": {
             "$type": "Aow.Engine.Nodes.EngineObjectList",
@@ -3746,6 +3927,7 @@
       "$jsonText": {
         "$type": "Aow.Game.Magic.Spells.CallHero",
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "Spell.BaseManaCost": 0,
         "Spell.CastDuration": 0,
@@ -3779,6 +3961,7 @@
         },
         "CombatSpell.DamageMode": 0,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "Spell.BaseManaCost": 0,
         "Spell.CastDuration": 5,
@@ -3793,6 +3976,7 @@
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
+          "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
           "OwningNode._children": {
             "$type": "Aow.Engine.Nodes.EngineObjectList",
@@ -3838,6 +4022,7 @@
         },
         "CombatSpell.DamageMode": 0,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "Spell.BaseManaCost": 0,
         "Spell.CastDuration": 0,
@@ -3871,6 +4056,7 @@
         },
         "CombatSpell.DamageMode": 0,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "Spell.BaseManaCost": 0,
         "Spell.CastDuration": 5,
@@ -3885,6 +4071,7 @@
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
+          "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
           "OwningNode._children": {
             "$type": "Aow.Engine.Nodes.EngineObjectList",
@@ -3930,6 +4117,7 @@
         },
         "CombatSpell.DamageMode": 0,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "Spell.BaseManaCost": 0,
         "Spell.CastDuration": 0,
@@ -3952,6 +4140,7 @@
       "$jsonText": {
         "$type": "Aow.Game.Magic.Spells.ConcealArea",
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "Spell.BaseManaCost": 5,
         "Spell.CastDuration": 0,
@@ -3966,6 +4155,7 @@
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
+          "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
           "OwningNode._children": {
             "$type": "Aow.Engine.Nodes.EngineObjectList",
@@ -4000,6 +4190,7 @@
       "$jsonText": {
         "$type": "Aow.Game.Magic.Spells.ConcealArea",
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "Spell.BaseManaCost": 0,
         "Spell.CastDuration": 0,
@@ -4022,6 +4213,7 @@
       "$jsonText": {
         "$type": "Aow.Game.Magic.Spells.Concealment",
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "Spell.BaseManaCost": 5,
         "Spell.CastDuration": 0,
@@ -4036,6 +4228,7 @@
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
+          "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
           "OwningNode._children": {
             "$type": "Aow.Engine.Nodes.EngineObjectList",
@@ -4074,6 +4267,7 @@
       "$jsonText": {
         "$type": "Aow.Game.Magic.Spells.Concealment",
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "Spell.BaseManaCost": 0,
         "Spell.CastDuration": 0,
@@ -4100,6 +4294,7 @@
       "$jsonText": {
         "$type": "Aow.Game.Magic.Spells.CosmagicSurgery",
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "Spell.BaseManaCost": 0,
         "Spell.CastDuration": 0,
@@ -4114,6 +4309,7 @@
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
+          "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
           "OwningNode._children": {
             "$type": "Aow.Engine.Nodes.EngineObjectList",
@@ -4152,6 +4348,7 @@
       "$jsonText": {
         "$type": "Aow.Game.Magic.Spells.CosmagicSurgery",
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "Spell.BaseManaCost": 0,
         "Spell.CastDuration": 0,
@@ -4180,6 +4377,7 @@
         "CosmagicSurgerySpellCaster.FaceIndex": 0,
         "CosmagicSurgerySpellCaster.TargetUnitId": 0,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "SpellCaster.CasterSourceId": 0,
         "SpellCaster.CasterSpellId": 0
@@ -4191,6 +4389,7 @@
         "CosmagicSurgerySpellCaster.FaceIndex": 0,
         "CosmagicSurgerySpellCaster.TargetUnitId": 0,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "SpellCaster.CasterSourceId": 0,
         "SpellCaster.CasterSpellId": 0
@@ -4202,6 +4401,7 @@
       "$jsonText": {
         "$type": "Aow.Game.Magic.Spells.Crusade",
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "Spell.BaseManaCost": 0,
         "Spell.CastDuration": 0,
@@ -4216,6 +4416,7 @@
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
+          "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
           "OwningNode._children": {
             "$type": "Aow.Engine.Nodes.EngineObjectList",
@@ -4250,6 +4451,7 @@
       "$jsonText": {
         "$type": "Aow.Game.Magic.Spells.Crusade",
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "Spell.BaseManaCost": 0,
         "Spell.CastDuration": 0,
@@ -4272,6 +4474,7 @@
       "$jsonText": {
         "$type": "Aow.Game.Magic.Spells.DarkGift",
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "Spell.BaseManaCost": 5,
         "Spell.CastDuration": 5,
@@ -4286,6 +4489,7 @@
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
+          "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
           "OwningNode._children": {
             "$type": "Aow.Engine.Nodes.EngineObjectList",
@@ -4324,6 +4528,7 @@
       "$jsonText": {
         "$type": "Aow.Game.Magic.Spells.DarkGift",
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "Spell.BaseManaCost": 0,
         "Spell.CastDuration": 0,
@@ -4350,6 +4555,7 @@
       "$jsonText": {
         "$type": "Aow.Game.Magic.Spells.DeathMastery",
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "GlobalEnchantmentSpell.AIBasePriority": 1000,
         "Spell.BaseManaCost": 1,
@@ -4365,6 +4571,7 @@
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
+          "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
           "OwningNode._children": {
             "$type": "Aow.Engine.Nodes.EngineObjectList",
@@ -4399,6 +4606,7 @@
       "$jsonText": {
         "$type": "Aow.Game.Magic.Spells.DeathMastery",
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "GlobalEnchantmentSpell.AIBasePriority": null,
         "Spell.BaseManaCost": 0,
@@ -4422,6 +4630,7 @@
       "$jsonText": {
         "$type": "Aow.Game.Magic.Spells.DeathMasteryEnchantment",
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "GlobalEnchantment.DispelMana": 175,
         "GlobalEnchantment.EnchantmentId": 0,
@@ -4429,7 +4638,6 @@
         "GlobalEnchantment.EnchantmentMode": 3,
         "GlobalEnchantment.EnchantmentStatus": 0,
         "GlobalEnchantment.EnchantmentType": 0,
-        "GlobalEnchantment.IsDisposed": false,
         "GlobalEnchantment.Name": "Death Mastery",
         "GlobalEnchantment.PlayerIndex": 0
       }
@@ -4438,6 +4646,7 @@
       "$jsonText": {
         "$type": "Aow.Game.Magic.Spells.DeathMasteryEnchantment",
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "GlobalEnchantment.DispelMana": 0,
         "GlobalEnchantment.EnchantmentId": 0,
@@ -4445,7 +4654,6 @@
         "GlobalEnchantment.EnchantmentMode": 3,
         "GlobalEnchantment.EnchantmentStatus": 0,
         "GlobalEnchantment.EnchantmentType": 0,
-        "GlobalEnchantment.IsDisposed": false,
         "GlobalEnchantment.Name": "",
         "GlobalEnchantment.PlayerIndex": 0
       }
@@ -4467,6 +4675,7 @@
         },
         "CombatSpell.DamageMode": 0,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "Spell.BaseManaCost": 0,
         "Spell.CastDuration": 5,
@@ -4481,6 +4690,7 @@
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
+          "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
           "OwningNode._children": {
             "$type": "Aow.Engine.Nodes.EngineObjectList",
@@ -4526,6 +4736,7 @@
         },
         "CombatSpell.DamageMode": 0,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "Spell.BaseManaCost": 0,
         "Spell.CastDuration": 0,
@@ -4559,6 +4770,7 @@
         },
         "CombatSpell.DamageMode": 0,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "Spell.BaseManaCost": 0,
         "Spell.CastDuration": 5,
@@ -4573,6 +4785,7 @@
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
+          "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
           "OwningNode._children": {
             "$type": "Aow.Engine.Nodes.EngineObjectList",
@@ -4618,6 +4831,7 @@
         },
         "CombatSpell.DamageMode": 0,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "Spell.BaseManaCost": 0,
         "Spell.CastDuration": 0,
@@ -4640,6 +4854,7 @@
       "$jsonText": {
         "$type": "Aow.Game.Magic.Spells.Disjunction",
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "Spell.BaseManaCost": 0,
         "Spell.CastDuration": 0,
@@ -4654,6 +4869,7 @@
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
+          "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
           "OwningNode._children": {
             "$type": "Aow.Engine.Nodes.EngineObjectList",
@@ -4688,6 +4904,7 @@
       "$jsonText": {
         "$type": "Aow.Game.Magic.Spells.Disjunction",
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "Spell.BaseManaCost": 0,
         "Spell.CastDuration": 0,
@@ -4712,6 +4929,7 @@
         "DisjunctionSpellCaster.DispelChance": 50,
         "DisjunctionSpellCaster.EnchantmentId": 0,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "SpellCaster.CasterSourceId": 0,
         "SpellCaster.CasterSpellId": 0
@@ -4723,6 +4941,7 @@
         "DisjunctionSpellCaster.DispelChance": 50,
         "DisjunctionSpellCaster.EnchantmentId": 0,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "SpellCaster.CasterSourceId": 0,
         "SpellCaster.CasterSpellId": 0
@@ -4734,6 +4953,7 @@
       "$jsonText": {
         "$type": "Aow.Game.Magic.Spells.DispelMagic",
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "Spell.BaseManaCost": 5,
         "Spell.CastDuration": 0,
@@ -4748,6 +4968,7 @@
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
+          "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
           "OwningNode._children": {
             "$type": "Aow.Engine.Nodes.EngineObjectList",
@@ -4786,6 +5007,7 @@
       "$jsonText": {
         "$type": "Aow.Game.Magic.Spells.DispelMagic",
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "Spell.BaseManaCost": 0,
         "Spell.CastDuration": 0,
@@ -4812,6 +5034,7 @@
       "$jsonText": {
         "$type": "Aow.Game.Magic.Spells.EarthMastery",
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "GlobalEnchantmentSpell.AIBasePriority": 1000,
         "Spell.BaseManaCost": 1,
@@ -4827,6 +5050,7 @@
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
+          "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
           "OwningNode._children": {
             "$type": "Aow.Engine.Nodes.EngineObjectList",
@@ -4861,6 +5085,7 @@
       "$jsonText": {
         "$type": "Aow.Game.Magic.Spells.EarthMastery",
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "GlobalEnchantmentSpell.AIBasePriority": null,
         "Spell.BaseManaCost": 0,
@@ -4884,6 +5109,7 @@
       "$jsonText": {
         "$type": "Aow.Game.Magic.Spells.EarthMasteryEnchantment",
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "GlobalEnchantment.DispelMana": 175,
         "GlobalEnchantment.EnchantmentId": 0,
@@ -4891,7 +5117,6 @@
         "GlobalEnchantment.EnchantmentMode": 3,
         "GlobalEnchantment.EnchantmentStatus": 0,
         "GlobalEnchantment.EnchantmentType": 0,
-        "GlobalEnchantment.IsDisposed": false,
         "GlobalEnchantment.Name": "Earth Mastery",
         "GlobalEnchantment.PlayerIndex": 0
       }
@@ -4900,6 +5125,7 @@
       "$jsonText": {
         "$type": "Aow.Game.Magic.Spells.EarthMasteryEnchantment",
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "GlobalEnchantment.DispelMana": 0,
         "GlobalEnchantment.EnchantmentId": 0,
@@ -4907,7 +5133,6 @@
         "GlobalEnchantment.EnchantmentMode": 3,
         "GlobalEnchantment.EnchantmentStatus": 0,
         "GlobalEnchantment.EnchantmentType": 0,
-        "GlobalEnchantment.IsDisposed": false,
         "GlobalEnchantment.Name": "",
         "GlobalEnchantment.PlayerIndex": 0
       }
@@ -4918,6 +5143,7 @@
       "$jsonText": {
         "$type": "Aow.Game.Magic.Spells.EnchantWeapon",
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "Spell.BaseManaCost": 5,
         "Spell.CastDuration": 5,
@@ -4932,6 +5158,7 @@
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
+          "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
           "OwningNode._children": {
             "$type": "Aow.Engine.Nodes.EngineObjectList",
@@ -4970,6 +5197,7 @@
       "$jsonText": {
         "$type": "Aow.Game.Magic.Spells.EnchantWeapon",
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "Spell.BaseManaCost": 0,
         "Spell.CastDuration": 0,
@@ -4996,6 +5224,7 @@
       "$jsonText": {
         "$type": "Aow.Game.Magic.Spells.EnchantedRoads",
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "GlobalEnchantmentSpell.AIBasePriority": 750,
         "Spell.BaseManaCost": 1,
@@ -5011,6 +5240,7 @@
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
+          "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
           "OwningNode._children": {
             "$type": "Aow.Engine.Nodes.EngineObjectList",
@@ -5045,6 +5275,7 @@
       "$jsonText": {
         "$type": "Aow.Game.Magic.Spells.EnchantedRoads",
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "GlobalEnchantmentSpell.AIBasePriority": null,
         "Spell.BaseManaCost": 0,
@@ -5068,6 +5299,7 @@
       "$jsonText": {
         "$type": "Aow.Game.Magic.Spells.EnchantedRoadsEnchantment",
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "GlobalEnchantment.DispelMana": 50,
         "GlobalEnchantment.EnchantmentId": 0,
@@ -5075,7 +5307,6 @@
         "GlobalEnchantment.EnchantmentMode": 3,
         "GlobalEnchantment.EnchantmentStatus": 0,
         "GlobalEnchantment.EnchantmentType": 0,
-        "GlobalEnchantment.IsDisposed": false,
         "GlobalEnchantment.Name": "Enchanted Roads",
         "GlobalEnchantment.PlayerIndex": 0
       }
@@ -5084,6 +5315,7 @@
       "$jsonText": {
         "$type": "Aow.Game.Magic.Spells.EnchantedRoadsEnchantment",
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "GlobalEnchantment.DispelMana": 0,
         "GlobalEnchantment.EnchantmentId": 0,
@@ -5091,7 +5323,6 @@
         "GlobalEnchantment.EnchantmentMode": 3,
         "GlobalEnchantment.EnchantmentStatus": 0,
         "GlobalEnchantment.EnchantmentType": 0,
-        "GlobalEnchantment.IsDisposed": false,
         "GlobalEnchantment.Name": "",
         "GlobalEnchantment.PlayerIndex": 0
       }
@@ -5113,6 +5344,7 @@
         },
         "CombatSpell.DamageMode": 0,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "Spell.BaseManaCost": 0,
         "Spell.CastDuration": 5,
@@ -5127,6 +5359,7 @@
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
+          "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
           "OwningNode._children": {
             "$type": "Aow.Engine.Nodes.EngineObjectList",
@@ -5172,6 +5405,7 @@
         },
         "CombatSpell.DamageMode": 0,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "Spell.BaseManaCost": 0,
         "Spell.CastDuration": 0,
@@ -5194,6 +5428,7 @@
       "$jsonText": {
         "$type": "Aow.Game.Magic.Spells.FireAura",
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "Spell.BaseManaCost": 5,
         "Spell.CastDuration": 0,
@@ -5208,6 +5443,7 @@
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
+          "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
           "OwningNode._children": {
             "$type": "Aow.Engine.Nodes.EngineObjectList",
@@ -5246,6 +5482,7 @@
       "$jsonText": {
         "$type": "Aow.Game.Magic.Spells.FireAura",
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "Spell.BaseManaCost": 0,
         "Spell.CastDuration": 0,
@@ -5283,6 +5520,7 @@
         },
         "CombatSpell.DamageMode": 0,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "Spell.BaseManaCost": 0,
         "Spell.CastDuration": 5,
@@ -5297,6 +5535,7 @@
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
+          "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
           "OwningNode._children": {
             "$type": "Aow.Engine.Nodes.EngineObjectList",
@@ -5342,6 +5581,7 @@
         },
         "CombatSpell.DamageMode": 0,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "Spell.BaseManaCost": 0,
         "Spell.CastDuration": 0,
@@ -5364,6 +5604,7 @@
       "$jsonText": {
         "$type": "Aow.Game.Magic.Spells.FireBarrier",
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "GlobalTargetSpell.AboveGroundOnly": false,
         "GlobalTargetSpell._casterId": 0,
@@ -5381,6 +5622,7 @@
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
+          "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
           "OwningNode._children": {
             "$type": "Aow.Engine.Nodes.EngineObjectList",
@@ -5415,6 +5657,7 @@
       "$jsonText": {
         "$type": "Aow.Game.Magic.Spells.FireBarrier",
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "GlobalTargetSpell.AboveGroundOnly": false,
         "GlobalTargetSpell._casterId": 0,
@@ -5451,6 +5694,7 @@
         },
         "CombatSpell.DamageMode": 0,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "Spell.BaseManaCost": 0,
         "Spell.CastDuration": 5,
@@ -5465,6 +5709,7 @@
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
+          "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
           "OwningNode._children": {
             "$type": "Aow.Engine.Nodes.EngineObjectList",
@@ -5510,6 +5755,7 @@
         },
         "CombatSpell.DamageMode": 0,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "Spell.BaseManaCost": 0,
         "Spell.CastDuration": 0,
@@ -5532,6 +5778,7 @@
       "$jsonText": {
         "$type": "Aow.Game.Magic.Spells.FireMastery",
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "GlobalEnchantmentSpell.AIBasePriority": 1000,
         "Spell.BaseManaCost": 1,
@@ -5547,6 +5794,7 @@
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
+          "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
           "OwningNode._children": {
             "$type": "Aow.Engine.Nodes.EngineObjectList",
@@ -5581,6 +5829,7 @@
       "$jsonText": {
         "$type": "Aow.Game.Magic.Spells.FireMastery",
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "GlobalEnchantmentSpell.AIBasePriority": null,
         "Spell.BaseManaCost": 0,
@@ -5604,6 +5853,7 @@
       "$jsonText": {
         "$type": "Aow.Game.Magic.Spells.FireMasteryEnchantment",
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "GlobalEnchantment.DispelMana": 175,
         "GlobalEnchantment.EnchantmentId": 0,
@@ -5611,7 +5861,6 @@
         "GlobalEnchantment.EnchantmentMode": 3,
         "GlobalEnchantment.EnchantmentStatus": 0,
         "GlobalEnchantment.EnchantmentType": 5,
-        "GlobalEnchantment.IsDisposed": false,
         "GlobalEnchantment.Name": "Fire Mastery",
         "GlobalEnchantment.PlayerIndex": 0
       }
@@ -5620,6 +5869,7 @@
       "$jsonText": {
         "$type": "Aow.Game.Magic.Spells.FireMasteryEnchantment",
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "GlobalEnchantment.DispelMana": 0,
         "GlobalEnchantment.EnchantmentId": 0,
@@ -5627,7 +5877,6 @@
         "GlobalEnchantment.EnchantmentMode": 3,
         "GlobalEnchantment.EnchantmentStatus": 0,
         "GlobalEnchantment.EnchantmentType": 0,
-        "GlobalEnchantment.IsDisposed": false,
         "GlobalEnchantment.Name": "",
         "GlobalEnchantment.PlayerIndex": 0
       }
@@ -5649,6 +5898,7 @@
         },
         "CombatSpell.DamageMode": 0,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "Spell.BaseManaCost": 0,
         "Spell.CastDuration": 5,
@@ -5663,6 +5913,7 @@
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
+          "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
           "OwningNode._children": {
             "$type": "Aow.Engine.Nodes.EngineObjectList",
@@ -5708,6 +5959,7 @@
         },
         "CombatSpell.DamageMode": 0,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "Spell.BaseManaCost": 0,
         "Spell.CastDuration": 0,
@@ -5730,6 +5982,7 @@
       "$jsonText": {
         "$type": "Aow.Game.Magic.Spells.Flood",
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "GlobalEnchantmentSpell.AIBasePriority": null,
         "Spell.BaseManaCost": 1,
@@ -5745,6 +5998,7 @@
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
+          "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
           "OwningNode._children": {
             "$type": "Aow.Engine.Nodes.EngineObjectList",
@@ -5779,6 +6033,7 @@
       "$jsonText": {
         "$type": "Aow.Game.Magic.Spells.Flood",
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "GlobalEnchantmentSpell.AIBasePriority": null,
         "Spell.BaseManaCost": 0,
@@ -5802,6 +6057,7 @@
       "$jsonText": {
         "$type": "Aow.Game.Magic.Spells.FloodControl",
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "FloodControl.Height": 0,
         "FloodControl.OriginalTerrain": [],
@@ -5812,6 +6068,7 @@
       "$jsonText": {
         "$type": "Aow.Game.Magic.Spells.FloodControl",
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "FloodControl.Height": 0,
         "FloodControl.OriginalTerrain": [],
@@ -5824,11 +6081,13 @@
       "$jsonText": {
         "$type": "Aow.Game.Magic.Spells.FloodEnchantment",
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "FloodEnchantment.DispelPlayer": 0,
         "FloodEnchantment.FloodControl": {
           "$type": "Aow.Game.Magic.Spells.FloodControl",
           "EngineObject.ConstructionHolder": null,
+          "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
           "FloodControl.Height": 0,
           "FloodControl.OriginalTerrain": [],
@@ -5843,7 +6102,6 @@
         "GlobalEnchantment.EnchantmentMode": 3,
         "GlobalEnchantment.EnchantmentStatus": 0,
         "GlobalEnchantment.EnchantmentType": 4,
-        "GlobalEnchantment.IsDisposed": false,
         "GlobalEnchantment.Name": "Flood",
         "GlobalEnchantment.PlayerIndex": 0
       }
@@ -5852,6 +6110,7 @@
       "$jsonText": {
         "$type": "Aow.Game.Magic.Spells.FloodEnchantment",
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "FloodEnchantment.DispelPlayer": 0,
         "FloodEnchantment.FloodControl": null,
@@ -5864,7 +6123,6 @@
         "GlobalEnchantment.EnchantmentMode": 3,
         "GlobalEnchantment.EnchantmentStatus": 0,
         "GlobalEnchantment.EnchantmentType": 0,
-        "GlobalEnchantment.IsDisposed": false,
         "GlobalEnchantment.Name": "",
         "GlobalEnchantment.PlayerIndex": 0
       }
@@ -5882,6 +6140,7 @@
         "CityTargetSpell.CityTargetMode": 1,
         "CityTargetSpell._sourceId": 0,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "Spell.BaseManaCost": 1,
         "Spell.CastDuration": 20,
@@ -5896,6 +6155,7 @@
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
+          "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
           "OwningNode._children": {
             "$type": "Aow.Engine.Nodes.EngineObjectList",
@@ -5937,6 +6197,7 @@
         "CityTargetSpell.CityTargetMode": 0,
         "CityTargetSpell._sourceId": 0,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "Spell.BaseManaCost": 0,
         "Spell.CastDuration": 0,
@@ -5959,6 +6220,7 @@
       "$jsonText": {
         "$type": "Aow.Game.Magic.Spells.FreeMovement",
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "Spell.BaseManaCost": 5,
         "Spell.CastDuration": 0,
@@ -5973,6 +6235,7 @@
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
+          "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
           "OwningNode._children": {
             "$type": "Aow.Engine.Nodes.EngineObjectList",
@@ -6011,6 +6274,7 @@
       "$jsonText": {
         "$type": "Aow.Game.Magic.Spells.FreeMovement",
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "Spell.BaseManaCost": 0,
         "Spell.CastDuration": 0,
@@ -6037,6 +6301,7 @@
       "$jsonText": {
         "$type": "Aow.Game.Magic.Spells.FreezeWater",
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "GlobalTargetSpell.AboveGroundOnly": false,
         "GlobalTargetSpell._casterId": 0,
@@ -6054,6 +6319,7 @@
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
+          "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
           "OwningNode._children": {
             "$type": "Aow.Engine.Nodes.EngineObjectList",
@@ -6088,6 +6354,7 @@
       "$jsonText": {
         "$type": "Aow.Game.Magic.Spells.FreezeWater",
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "GlobalTargetSpell.AboveGroundOnly": false,
         "GlobalTargetSpell._casterId": 0,
@@ -6124,6 +6391,7 @@
         },
         "CombatSpell.DamageMode": 0,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "Spell.BaseManaCost": 0,
         "Spell.CastDuration": 5,
@@ -6138,6 +6406,7 @@
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
+          "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
           "OwningNode._children": {
             "$type": "Aow.Engine.Nodes.EngineObjectList",
@@ -6183,6 +6452,7 @@
         },
         "CombatSpell.DamageMode": 0,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "Spell.BaseManaCost": 0,
         "Spell.CastDuration": 0,
@@ -6205,6 +6475,7 @@
       "$jsonText": {
         "$type": "Aow.Game.Magic.Spells.Fury",
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "Spell.BaseManaCost": 5,
         "Spell.CastDuration": 0,
@@ -6219,6 +6490,7 @@
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
+          "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
           "OwningNode._children": {
             "$type": "Aow.Engine.Nodes.EngineObjectList",
@@ -6257,6 +6529,7 @@
       "$jsonText": {
         "$type": "Aow.Game.Magic.Spells.Fury",
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "Spell.BaseManaCost": 0,
         "Spell.CastDuration": 0,
@@ -6294,6 +6567,7 @@
         },
         "CombatSpell.DamageMode": 0,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "Spell.BaseManaCost": 0,
         "Spell.CastDuration": 5,
@@ -6308,6 +6582,7 @@
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
+          "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
           "OwningNode._children": {
             "$type": "Aow.Engine.Nodes.EngineObjectList",
@@ -6353,6 +6628,7 @@
         },
         "CombatSpell.DamageMode": 0,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "Spell.BaseManaCost": 0,
         "Spell.CastDuration": 0,
@@ -6382,6 +6658,7 @@
         "CityTargetSpell.CityTargetMode": 1,
         "CityTargetSpell._sourceId": 0,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "Spell.BaseManaCost": 1,
         "Spell.CastDuration": 20,
@@ -6396,6 +6673,7 @@
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
+          "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
           "OwningNode._children": {
             "$type": "Aow.Engine.Nodes.EngineObjectList",
@@ -6437,6 +6715,7 @@
         "CityTargetSpell.CityTargetMode": 0,
         "CityTargetSpell._sourceId": 0,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "Spell.BaseManaCost": 0,
         "Spell.CastDuration": 0,
@@ -6470,6 +6749,7 @@
         },
         "CombatSpell.DamageMode": 0,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "Spell.BaseManaCost": 0,
         "Spell.CastDuration": 5,
@@ -6484,6 +6764,7 @@
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
+          "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
           "OwningNode._children": {
             "$type": "Aow.Engine.Nodes.EngineObjectList",
@@ -6529,6 +6810,7 @@
         },
         "CombatSpell.DamageMode": 0,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "Spell.BaseManaCost": 0,
         "Spell.CastDuration": 0,
@@ -6551,6 +6833,7 @@
       "$jsonText": {
         "$type": "Aow.Game.Magic.Spells.Harmony",
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "GlobalEnchantmentSpell.AIBasePriority": null,
         "Spell.BaseManaCost": 15,
@@ -6566,6 +6849,7 @@
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
+          "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
           "OwningNode._children": {
             "$type": "Aow.Engine.Nodes.EngineObjectList",
@@ -6600,6 +6884,7 @@
       "$jsonText": {
         "$type": "Aow.Game.Magic.Spells.Harmony",
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "GlobalEnchantmentSpell.AIBasePriority": null,
         "Spell.BaseManaCost": 0,
@@ -6623,6 +6908,7 @@
       "$jsonText": {
         "$type": "Aow.Game.Magic.Spells.HarmonyEnchantment",
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "GlobalEnchantment.DispelMana": 50,
         "GlobalEnchantment.EnchantmentId": 0,
@@ -6630,7 +6916,6 @@
         "GlobalEnchantment.EnchantmentMode": 3,
         "GlobalEnchantment.EnchantmentStatus": 0,
         "GlobalEnchantment.EnchantmentType": 2,
-        "GlobalEnchantment.IsDisposed": false,
         "GlobalEnchantment.Name": "Tranquility",
         "GlobalEnchantment.PlayerIndex": 0,
         "HarmonyEnchantment.DaysActive": 0
@@ -6640,6 +6925,7 @@
       "$jsonText": {
         "$type": "Aow.Game.Magic.Spells.HarmonyEnchantment",
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "GlobalEnchantment.DispelMana": 0,
         "GlobalEnchantment.EnchantmentId": 0,
@@ -6647,7 +6933,6 @@
         "GlobalEnchantment.EnchantmentMode": 3,
         "GlobalEnchantment.EnchantmentStatus": 0,
         "GlobalEnchantment.EnchantmentType": 0,
-        "GlobalEnchantment.IsDisposed": false,
         "GlobalEnchantment.Name": "",
         "GlobalEnchantment.PlayerIndex": 0,
         "HarmonyEnchantment.DaysActive": 0
@@ -6659,6 +6944,7 @@
       "$jsonText": {
         "$type": "Aow.Game.Magic.Spells.Haste",
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "Spell.BaseManaCost": 5,
         "Spell.CastDuration": 0,
@@ -6673,6 +6959,7 @@
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
+          "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
           "OwningNode._children": {
             "$type": "Aow.Engine.Nodes.EngineObjectList",
@@ -6711,6 +6998,7 @@
       "$jsonText": {
         "$type": "Aow.Game.Magic.Spells.Haste",
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "Spell.BaseManaCost": 0,
         "Spell.CastDuration": 0,
@@ -6737,6 +7025,7 @@
       "$jsonText": {
         "$type": "Aow.Game.Magic.Spells.Hatred",
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "GlobalEnchantmentSpell.AIBasePriority": null,
         "Spell.BaseManaCost": 20,
@@ -6752,6 +7041,7 @@
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
+          "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
           "OwningNode._children": {
             "$type": "Aow.Engine.Nodes.EngineObjectList",
@@ -6786,6 +7076,7 @@
       "$jsonText": {
         "$type": "Aow.Game.Magic.Spells.Hatred",
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "GlobalEnchantmentSpell.AIBasePriority": null,
         "Spell.BaseManaCost": 0,
@@ -6809,6 +7100,7 @@
       "$jsonText": {
         "$type": "Aow.Game.Magic.Spells.HatredEnchantment",
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "GlobalEnchantment.DispelMana": 50,
         "GlobalEnchantment.EnchantmentId": 0,
@@ -6816,7 +7108,6 @@
         "GlobalEnchantment.EnchantmentMode": 3,
         "GlobalEnchantment.EnchantmentStatus": 0,
         "GlobalEnchantment.EnchantmentType": 1,
-        "GlobalEnchantment.IsDisposed": false,
         "GlobalEnchantment.Name": "Hatred",
         "GlobalEnchantment.PlayerIndex": 0,
         "HatredEnchantment.DaysActive": 0
@@ -6826,6 +7117,7 @@
       "$jsonText": {
         "$type": "Aow.Game.Magic.Spells.HatredEnchantment",
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "GlobalEnchantment.DispelMana": 0,
         "GlobalEnchantment.EnchantmentId": 0,
@@ -6833,7 +7125,6 @@
         "GlobalEnchantment.EnchantmentMode": 3,
         "GlobalEnchantment.EnchantmentStatus": 0,
         "GlobalEnchantment.EnchantmentType": 0,
-        "GlobalEnchantment.IsDisposed": false,
         "GlobalEnchantment.Name": "",
         "GlobalEnchantment.PlayerIndex": 0,
         "HatredEnchantment.DaysActive": 0
@@ -6845,6 +7136,7 @@
       "$jsonText": {
         "$type": "Aow.Game.Magic.Spells.HealingShowers",
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "GlobalTargetSpell.AboveGroundOnly": false,
         "GlobalTargetSpell._casterId": 0,
@@ -6862,6 +7154,7 @@
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
+          "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
           "OwningNode._children": {
             "$type": "Aow.Engine.Nodes.EngineObjectList",
@@ -6896,6 +7189,7 @@
       "$jsonText": {
         "$type": "Aow.Game.Magic.Spells.HealingShowers",
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "GlobalTargetSpell.AboveGroundOnly": false,
         "GlobalTargetSpell._casterId": 0,
@@ -6921,6 +7215,7 @@
       "$jsonText": {
         "$type": "Aow.Game.Magic.Spells.HealingWater",
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "Spell.BaseManaCost": 5,
         "Spell.CastDuration": 0,
@@ -6935,6 +7230,7 @@
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
+          "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
           "OwningNode._children": {
             "$type": "Aow.Engine.Nodes.EngineObjectList",
@@ -6973,6 +7269,7 @@
       "$jsonText": {
         "$type": "Aow.Game.Magic.Spells.HealingWater",
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "Spell.BaseManaCost": 0,
         "Spell.CastDuration": 0,
@@ -7010,6 +7307,7 @@
         },
         "CombatSpell.DamageMode": 0,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "Spell.BaseManaCost": 0,
         "Spell.CastDuration": 5,
@@ -7024,6 +7322,7 @@
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
+          "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
           "OwningNode._children": {
             "$type": "Aow.Engine.Nodes.EngineObjectList",
@@ -7069,6 +7368,7 @@
         },
         "CombatSpell.DamageMode": 0,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "Spell.BaseManaCost": 0,
         "Spell.CastDuration": 0,
@@ -7091,6 +7391,7 @@
       "$jsonText": {
         "$type": "Aow.Game.Magic.Spells.HolyChampion",
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "Spell.BaseManaCost": 5,
         "Spell.CastDuration": 0,
@@ -7105,6 +7406,7 @@
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
+          "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
           "OwningNode._children": {
             "$type": "Aow.Engine.Nodes.EngineObjectList",
@@ -7143,6 +7445,7 @@
       "$jsonText": {
         "$type": "Aow.Game.Magic.Spells.HolyChampion",
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "Spell.BaseManaCost": 0,
         "Spell.CastDuration": 0,
@@ -7180,6 +7483,7 @@
         },
         "CombatSpell.DamageMode": 0,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "Spell.BaseManaCost": 0,
         "Spell.CastDuration": 5,
@@ -7194,6 +7498,7 @@
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
+          "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
           "OwningNode._children": {
             "$type": "Aow.Engine.Nodes.EngineObjectList",
@@ -7239,6 +7544,7 @@
         },
         "CombatSpell.DamageMode": 0,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "Spell.BaseManaCost": 0,
         "Spell.CastDuration": 0,
@@ -7261,6 +7567,7 @@
       "$jsonText": {
         "$type": "Aow.Game.Magic.Spells.LevelTerrain",
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "GlobalTargetSpell.AboveGroundOnly": false,
         "GlobalTargetSpell._casterId": 0,
@@ -7278,6 +7585,7 @@
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
+          "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
           "OwningNode._children": {
             "$type": "Aow.Engine.Nodes.EngineObjectList",
@@ -7312,6 +7620,7 @@
       "$jsonText": {
         "$type": "Aow.Game.Magic.Spells.LevelTerrain",
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "GlobalTargetSpell.AboveGroundOnly": false,
         "GlobalTargetSpell._casterId": 0,
@@ -7337,6 +7646,7 @@
       "$jsonText": {
         "$type": "Aow.Game.Magic.Spells.LifeMastery",
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "GlobalEnchantmentSpell.AIBasePriority": 1000,
         "Spell.BaseManaCost": 1,
@@ -7352,6 +7662,7 @@
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
+          "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
           "OwningNode._children": {
             "$type": "Aow.Engine.Nodes.EngineObjectList",
@@ -7386,6 +7697,7 @@
       "$jsonText": {
         "$type": "Aow.Game.Magic.Spells.LifeMastery",
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "GlobalEnchantmentSpell.AIBasePriority": null,
         "Spell.BaseManaCost": 0,
@@ -7409,6 +7721,7 @@
       "$jsonText": {
         "$type": "Aow.Game.Magic.Spells.LifeMasteryEnchantment",
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "GlobalEnchantment.DispelMana": 175,
         "GlobalEnchantment.EnchantmentId": 0,
@@ -7416,7 +7729,6 @@
         "GlobalEnchantment.EnchantmentMode": 3,
         "GlobalEnchantment.EnchantmentStatus": 0,
         "GlobalEnchantment.EnchantmentType": 0,
-        "GlobalEnchantment.IsDisposed": false,
         "GlobalEnchantment.Name": "Life Mastery",
         "GlobalEnchantment.PlayerIndex": 0
       }
@@ -7425,6 +7737,7 @@
       "$jsonText": {
         "$type": "Aow.Game.Magic.Spells.LifeMasteryEnchantment",
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "GlobalEnchantment.DispelMana": 0,
         "GlobalEnchantment.EnchantmentId": 0,
@@ -7432,7 +7745,6 @@
         "GlobalEnchantment.EnchantmentMode": 3,
         "GlobalEnchantment.EnchantmentStatus": 0,
         "GlobalEnchantment.EnchantmentType": 0,
-        "GlobalEnchantment.IsDisposed": false,
         "GlobalEnchantment.Name": "",
         "GlobalEnchantment.PlayerIndex": 0
       }
@@ -7443,6 +7755,7 @@
       "$jsonText": {
         "$type": "Aow.Game.Magic.Spells.LiquidForm",
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "Spell.BaseManaCost": 5,
         "Spell.CastDuration": 0,
@@ -7457,6 +7770,7 @@
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
+          "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
           "OwningNode._children": {
             "$type": "Aow.Engine.Nodes.EngineObjectList",
@@ -7495,6 +7809,7 @@
       "$jsonText": {
         "$type": "Aow.Game.Magic.Spells.LiquidForm",
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "Spell.BaseManaCost": 0,
         "Spell.CastDuration": 0,
@@ -7532,6 +7847,7 @@
         },
         "CombatSpell.DamageMode": 0,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "Spell.BaseManaCost": 0,
         "Spell.CastDuration": 5,
@@ -7546,6 +7862,7 @@
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
+          "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
           "OwningNode._children": {
             "$type": "Aow.Engine.Nodes.EngineObjectList",
@@ -7591,6 +7908,7 @@
         },
         "CombatSpell.DamageMode": 0,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "Spell.BaseManaCost": 0,
         "Spell.CastDuration": 0,
@@ -7624,6 +7942,7 @@
         },
         "CombatSpell.DamageMode": 0,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "Spell.BaseManaCost": 0,
         "Spell.CastDuration": 5,
@@ -7638,6 +7957,7 @@
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
+          "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
           "OwningNode._children": {
             "$type": "Aow.Engine.Nodes.EngineObjectList",
@@ -7683,6 +8003,7 @@
         },
         "CombatSpell.DamageMode": 0,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "Spell.BaseManaCost": 0,
         "Spell.CastDuration": 0,
@@ -7705,6 +8026,7 @@
       "$jsonText": {
         "$type": "Aow.Game.Magic.Spells.PowerLeak",
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "GlobalEnchantmentSpell.AIBasePriority": 750,
         "Spell.BaseManaCost": 1,
@@ -7720,6 +8042,7 @@
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
+          "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
           "OwningNode._children": {
             "$type": "Aow.Engine.Nodes.EngineObjectList",
@@ -7754,6 +8077,7 @@
       "$jsonText": {
         "$type": "Aow.Game.Magic.Spells.PowerLeak",
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "GlobalEnchantmentSpell.AIBasePriority": null,
         "Spell.BaseManaCost": 0,
@@ -7777,6 +8101,7 @@
       "$jsonText": {
         "$type": "Aow.Game.Magic.Spells.PowerLeakEnchantment",
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "GlobalEnchantment.DispelMana": 25,
         "GlobalEnchantment.EnchantmentId": 0,
@@ -7784,7 +8109,6 @@
         "GlobalEnchantment.EnchantmentMode": 3,
         "GlobalEnchantment.EnchantmentStatus": 0,
         "GlobalEnchantment.EnchantmentType": 3,
-        "GlobalEnchantment.IsDisposed": false,
         "GlobalEnchantment.Name": "Power Leak",
         "GlobalEnchantment.PlayerIndex": 0
       }
@@ -7793,6 +8117,7 @@
       "$jsonText": {
         "$type": "Aow.Game.Magic.Spells.PowerLeakEnchantment",
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "GlobalEnchantment.DispelMana": 0,
         "GlobalEnchantment.EnchantmentId": 0,
@@ -7800,7 +8125,6 @@
         "GlobalEnchantment.EnchantmentMode": 3,
         "GlobalEnchantment.EnchantmentStatus": 0,
         "GlobalEnchantment.EnchantmentType": 0,
-        "GlobalEnchantment.IsDisposed": false,
         "GlobalEnchantment.Name": "",
         "GlobalEnchantment.PlayerIndex": 0
       }
@@ -7822,6 +8146,7 @@
         },
         "CombatSpell.DamageMode": 0,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "Spell.BaseManaCost": 0,
         "Spell.CastDuration": 5,
@@ -7836,6 +8161,7 @@
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
+          "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
           "OwningNode._children": {
             "$type": "Aow.Engine.Nodes.EngineObjectList",
@@ -7881,6 +8207,7 @@
         },
         "CombatSpell.DamageMode": 0,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "Spell.BaseManaCost": 0,
         "Spell.CastDuration": 0,
@@ -7903,6 +8230,7 @@
       "$jsonText": {
         "$type": "Aow.Game.Magic.Spells.Rejuvenate",
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "GlobalTargetSpell.AboveGroundOnly": true,
         "GlobalTargetSpell._casterId": 0,
@@ -7920,6 +8248,7 @@
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
+          "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
           "OwningNode._children": {
             "$type": "Aow.Engine.Nodes.EngineObjectList",
@@ -7954,6 +8283,7 @@
       "$jsonText": {
         "$type": "Aow.Game.Magic.Spells.Rejuvenate",
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "GlobalTargetSpell.AboveGroundOnly": false,
         "GlobalTargetSpell._casterId": 0,
@@ -7979,6 +8309,7 @@
       "$jsonText": {
         "$type": "Aow.Game.Magic.Spells.Remedy",
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "Spell.BaseManaCost": 5,
         "Spell.CastDuration": 0,
@@ -7993,6 +8324,7 @@
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
+          "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
           "OwningNode._children": {
             "$type": "Aow.Engine.Nodes.EngineObjectList",
@@ -8031,6 +8363,7 @@
       "$jsonText": {
         "$type": "Aow.Game.Magic.Spells.Remedy",
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "Spell.BaseManaCost": 0,
         "Spell.CastDuration": 0,
@@ -8057,6 +8390,7 @@
       "$jsonText": {
         "$type": "Aow.Game.Magic.Spells.ResurrectHero",
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "Spell.BaseManaCost": 0,
         "Spell.CastDuration": 0,
@@ -8071,6 +8405,7 @@
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
+          "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
           "OwningNode._children": {
             "$type": "Aow.Engine.Nodes.EngineObjectList",
@@ -8105,6 +8440,7 @@
       "$jsonText": {
         "$type": "Aow.Game.Magic.Spells.ResurrectHero",
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "Spell.BaseManaCost": 0,
         "Spell.CastDuration": 0,
@@ -8138,6 +8474,7 @@
         },
         "CombatSpell.DamageMode": 0,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "Spell.BaseManaCost": 0,
         "Spell.CastDuration": 5,
@@ -8152,6 +8489,7 @@
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
+          "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
           "OwningNode._children": {
             "$type": "Aow.Engine.Nodes.EngineObjectList",
@@ -8197,6 +8535,7 @@
         },
         "CombatSpell.DamageMode": 0,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "Spell.BaseManaCost": 0,
         "Spell.CastDuration": 0,
@@ -8230,6 +8569,7 @@
         },
         "CombatSpell.DamageMode": 0,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "Spell.BaseManaCost": 0,
         "Spell.CastDuration": 5,
@@ -8244,6 +8584,7 @@
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
+          "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
           "OwningNode._children": {
             "$type": "Aow.Engine.Nodes.EngineObjectList",
@@ -8289,6 +8630,7 @@
         },
         "CombatSpell.DamageMode": 0,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "Spell.BaseManaCost": 0,
         "Spell.CastDuration": 0,
@@ -8322,6 +8664,7 @@
         },
         "CombatSpell.DamageMode": 0,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "Spell.BaseManaCost": 0,
         "Spell.CastDuration": 5,
@@ -8336,6 +8679,7 @@
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
+          "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
           "OwningNode._children": {
             "$type": "Aow.Engine.Nodes.EngineObjectList",
@@ -8381,6 +8725,7 @@
         },
         "CombatSpell.DamageMode": 0,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "Spell.BaseManaCost": 0,
         "Spell.CastDuration": 0,
@@ -8414,6 +8759,7 @@
         },
         "CombatSpell.DamageMode": 0,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "Spell.BaseManaCost": 0,
         "Spell.CastDuration": 5,
@@ -8428,6 +8774,7 @@
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
+          "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
           "OwningNode._children": {
             "$type": "Aow.Engine.Nodes.EngineObjectList",
@@ -8473,6 +8820,7 @@
         },
         "CombatSpell.DamageMode": 0,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "Spell.BaseManaCost": 0,
         "Spell.CastDuration": 0,
@@ -8495,6 +8843,7 @@
       "$jsonText": {
         "$type": "Aow.Game.Magic.Spells.SmokeCloudSpell",
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "GlobalTargetSpell.AboveGroundOnly": false,
         "GlobalTargetSpell._casterId": 0,
@@ -8512,6 +8861,7 @@
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
+          "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
           "OwningNode._children": {
             "$type": "Aow.Engine.Nodes.EngineObjectList",
@@ -8546,6 +8896,7 @@
       "$jsonText": {
         "$type": "Aow.Game.Magic.Spells.SmokeCloudSpell",
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "GlobalTargetSpell.AboveGroundOnly": false,
         "GlobalTargetSpell._casterId": 0,
@@ -8582,6 +8933,7 @@
         },
         "CombatSpell.DamageMode": 0,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "Spell.BaseManaCost": 0,
         "Spell.CastDuration": 5,
@@ -8596,6 +8948,7 @@
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
+          "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
           "OwningNode._children": {
             "$type": "Aow.Engine.Nodes.EngineObjectList",
@@ -8641,6 +8994,7 @@
         },
         "CombatSpell.DamageMode": 0,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "Spell.BaseManaCost": 0,
         "Spell.CastDuration": 0,
@@ -8663,6 +9017,7 @@
       "$jsonText": {
         "$type": "Aow.Game.Magic.Spells.SpellWard",
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "GlobalEnchantmentSpell.AIBasePriority": null,
         "Spell.BaseManaCost": 1,
@@ -8678,6 +9033,7 @@
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
+          "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
           "OwningNode._children": {
             "$type": "Aow.Engine.Nodes.EngineObjectList",
@@ -8712,6 +9068,7 @@
       "$jsonText": {
         "$type": "Aow.Game.Magic.Spells.SpellWard",
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "GlobalEnchantmentSpell.AIBasePriority": null,
         "Spell.BaseManaCost": 0,
@@ -8735,6 +9092,7 @@
       "$jsonText": {
         "$type": "Aow.Game.Magic.Spells.SpellWardEnchantment",
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "GlobalEnchantment.DispelMana": 50,
         "GlobalEnchantment.EnchantmentId": 0,
@@ -8742,7 +9100,6 @@
         "GlobalEnchantment.EnchantmentMode": 3,
         "GlobalEnchantment.EnchantmentStatus": 0,
         "GlobalEnchantment.EnchantmentType": 6,
-        "GlobalEnchantment.IsDisposed": false,
         "GlobalEnchantment.Name": "Spell Ward",
         "GlobalEnchantment.PlayerIndex": 0
       }
@@ -8751,6 +9108,7 @@
       "$jsonText": {
         "$type": "Aow.Game.Magic.Spells.SpellWardEnchantment",
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "GlobalEnchantment.DispelMana": 0,
         "GlobalEnchantment.EnchantmentId": 0,
@@ -8758,7 +9116,6 @@
         "GlobalEnchantment.EnchantmentMode": 3,
         "GlobalEnchantment.EnchantmentStatus": 0,
         "GlobalEnchantment.EnchantmentType": 0,
-        "GlobalEnchantment.IsDisposed": false,
         "GlobalEnchantment.Name": "",
         "GlobalEnchantment.PlayerIndex": 0
       }
@@ -8769,6 +9126,7 @@
       "$jsonText": {
         "$type": "Aow.Game.Magic.Spells.StoneSkin",
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "Spell.BaseManaCost": 5,
         "Spell.CastDuration": 5,
@@ -8783,6 +9141,7 @@
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
+          "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
           "OwningNode._children": {
             "$type": "Aow.Engine.Nodes.EngineObjectList",
@@ -8821,6 +9180,7 @@
       "$jsonText": {
         "$type": "Aow.Game.Magic.Spells.StoneSkin",
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "Spell.BaseManaCost": 0,
         "Spell.CastDuration": 0,
@@ -8858,6 +9218,7 @@
         },
         "CombatSpell.DamageMode": 0,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "Spell.BaseManaCost": 0,
         "Spell.CastDuration": 5,
@@ -8872,6 +9233,7 @@
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
+          "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
           "OwningNode._children": {
             "$type": "Aow.Engine.Nodes.EngineObjectList",
@@ -8917,6 +9279,7 @@
         },
         "CombatSpell.DamageMode": 0,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "Spell.BaseManaCost": 0,
         "Spell.CastDuration": 0,
@@ -8939,6 +9302,7 @@
       "$jsonText": {
         "$type": "Aow.Game.Magic.Spells.SummonAirElemental",
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "Spell.BaseManaCost": 5,
         "Spell.CastDuration": 40,
@@ -8953,6 +9317,7 @@
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
+          "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
           "OwningNode._children": {
             "$type": "Aow.Engine.Nodes.EngineObjectList",
@@ -9004,6 +9369,7 @@
       "$jsonText": {
         "$type": "Aow.Game.Magic.Spells.SummonAirElemental",
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "Spell.BaseManaCost": 0,
         "Spell.CastDuration": 0,
@@ -9028,6 +9394,7 @@
       "$jsonText": {
         "$type": "Aow.Game.Magic.Spells.SummonBlackDragon",
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "Spell.BaseManaCost": 5,
         "Spell.CastDuration": 40,
@@ -9042,6 +9409,7 @@
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
+          "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
           "OwningNode._children": {
             "$type": "Aow.Engine.Nodes.EngineObjectList",
@@ -9093,6 +9461,7 @@
       "$jsonText": {
         "$type": "Aow.Game.Magic.Spells.SummonBlackDragon",
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "Spell.BaseManaCost": 0,
         "Spell.CastDuration": 0,
@@ -9117,6 +9486,7 @@
       "$jsonText": {
         "$type": "Aow.Game.Magic.Spells.SummonBlackSpider",
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "Spell.BaseManaCost": 5,
         "Spell.CastDuration": 5,
@@ -9131,6 +9501,7 @@
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
+          "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
           "OwningNode._children": {
             "$type": "Aow.Engine.Nodes.EngineObjectList",
@@ -9182,6 +9553,7 @@
       "$jsonText": {
         "$type": "Aow.Game.Magic.Spells.SummonBlackSpider",
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "Spell.BaseManaCost": 0,
         "Spell.CastDuration": 0,
@@ -9206,6 +9578,7 @@
       "$jsonText": {
         "$type": "Aow.Game.Magic.Spells.SummonBoar",
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "Spell.BaseManaCost": 5,
         "Spell.CastDuration": 5,
@@ -9220,6 +9593,7 @@
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
+          "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
           "OwningNode._children": {
             "$type": "Aow.Engine.Nodes.EngineObjectList",
@@ -9271,6 +9645,7 @@
       "$jsonText": {
         "$type": "Aow.Game.Magic.Spells.SummonBoar",
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "Spell.BaseManaCost": 0,
         "Spell.CastDuration": 0,
@@ -9295,6 +9670,7 @@
       "$jsonText": {
         "$type": "Aow.Game.Magic.Spells.SummonEarthElemental",
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "Spell.BaseManaCost": 5,
         "Spell.CastDuration": 40,
@@ -9309,6 +9685,7 @@
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
+          "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
           "OwningNode._children": {
             "$type": "Aow.Engine.Nodes.EngineObjectList",
@@ -9360,6 +9737,7 @@
       "$jsonText": {
         "$type": "Aow.Game.Magic.Spells.SummonEarthElemental",
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "Spell.BaseManaCost": 0,
         "Spell.CastDuration": 0,
@@ -9384,6 +9762,7 @@
       "$jsonText": {
         "$type": "Aow.Game.Magic.Spells.SummonFireElemental",
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "Spell.BaseManaCost": 5,
         "Spell.CastDuration": 40,
@@ -9398,6 +9777,7 @@
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
+          "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
           "OwningNode._children": {
             "$type": "Aow.Engine.Nodes.EngineObjectList",
@@ -9449,6 +9829,7 @@
       "$jsonText": {
         "$type": "Aow.Game.Magic.Spells.SummonFireElemental",
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "Spell.BaseManaCost": 0,
         "Spell.CastDuration": 0,
@@ -9473,6 +9854,7 @@
       "$jsonText": {
         "$type": "Aow.Game.Magic.Spells.SummonFireSprite",
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "Spell.BaseManaCost": 5,
         "Spell.CastDuration": 10,
@@ -9487,6 +9869,7 @@
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
+          "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
           "OwningNode._children": {
             "$type": "Aow.Engine.Nodes.EngineObjectList",
@@ -9538,6 +9921,7 @@
       "$jsonText": {
         "$type": "Aow.Game.Magic.Spells.SummonFireSprite",
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "Spell.BaseManaCost": 0,
         "Spell.CastDuration": 0,
@@ -9562,6 +9946,7 @@
       "$jsonText": {
         "$type": "Aow.Game.Magic.Spells.SummonFrog",
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "Spell.BaseManaCost": 5,
         "Spell.CastDuration": 5,
@@ -9576,6 +9961,7 @@
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
+          "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
           "OwningNode._children": {
             "$type": "Aow.Engine.Nodes.EngineObjectList",
@@ -9627,6 +10013,7 @@
       "$jsonText": {
         "$type": "Aow.Game.Magic.Spells.SummonFrog",
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "Spell.BaseManaCost": 0,
         "Spell.CastDuration": 0,
@@ -9651,6 +10038,7 @@
       "$jsonText": {
         "$type": "Aow.Game.Magic.Spells.SummonGoldDragon",
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "Spell.BaseManaCost": 5,
         "Spell.CastDuration": 40,
@@ -9665,6 +10053,7 @@
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
+          "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
           "OwningNode._children": {
             "$type": "Aow.Engine.Nodes.EngineObjectList",
@@ -9716,6 +10105,7 @@
       "$jsonText": {
         "$type": "Aow.Game.Magic.Spells.SummonGoldDragon",
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "Spell.BaseManaCost": 0,
         "Spell.CastDuration": 0,
@@ -9740,6 +10130,7 @@
       "$jsonText": {
         "$type": "Aow.Game.Magic.Spells.SummonGreatEagle",
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "Spell.BaseManaCost": 5,
         "Spell.CastDuration": 10,
@@ -9754,6 +10145,7 @@
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
+          "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
           "OwningNode._children": {
             "$type": "Aow.Engine.Nodes.EngineObjectList",
@@ -9805,6 +10197,7 @@
       "$jsonText": {
         "$type": "Aow.Game.Magic.Spells.SummonGreatEagle",
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "Spell.BaseManaCost": 0,
         "Spell.CastDuration": 0,
@@ -9829,6 +10222,7 @@
       "$jsonText": {
         "$type": "Aow.Game.Magic.Spells.SummonMermaid",
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "Spell.BaseManaCost": 5,
         "Spell.CastDuration": 5,
@@ -9843,6 +10237,7 @@
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
+          "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
           "OwningNode._children": {
             "$type": "Aow.Engine.Nodes.EngineObjectList",
@@ -9894,6 +10289,7 @@
       "$jsonText": {
         "$type": "Aow.Game.Magic.Spells.SummonMermaid",
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "Spell.BaseManaCost": 0,
         "Spell.CastDuration": 0,
@@ -9918,6 +10314,7 @@
       "$jsonText": {
         "$type": "Aow.Game.Magic.Spells.SummonSyron",
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "Spell.BaseManaCost": 5,
         "Spell.CastDuration": 40,
@@ -9932,6 +10329,7 @@
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
+          "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
           "OwningNode._children": {
             "$type": "Aow.Engine.Nodes.EngineObjectList",
@@ -9983,6 +10381,7 @@
       "$jsonText": {
         "$type": "Aow.Game.Magic.Spells.SummonSyron",
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "Spell.BaseManaCost": 0,
         "Spell.CastDuration": 0,
@@ -10007,6 +10406,7 @@
       "$jsonText": {
         "$type": "Aow.Game.Magic.Spells.SummonWaterElemental",
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "Spell.BaseManaCost": 5,
         "Spell.CastDuration": 40,
@@ -10021,6 +10421,7 @@
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
+          "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
           "OwningNode._children": {
             "$type": "Aow.Engine.Nodes.EngineObjectList",
@@ -10072,6 +10473,7 @@
       "$jsonText": {
         "$type": "Aow.Game.Magic.Spells.SummonWaterElemental",
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "Spell.BaseManaCost": 0,
         "Spell.CastDuration": 0,
@@ -10107,6 +10509,7 @@
         },
         "CombatSpell.DamageMode": 0,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "Spell.BaseManaCost": 0,
         "Spell.CastDuration": 5,
@@ -10121,6 +10524,7 @@
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
+          "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
           "OwningNode._children": {
             "$type": "Aow.Engine.Nodes.EngineObjectList",
@@ -10166,6 +10570,7 @@
         },
         "CombatSpell.DamageMode": 0,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "Spell.BaseManaCost": 0,
         "Spell.CastDuration": 0,
@@ -10199,6 +10604,7 @@
         },
         "CombatSpell.DamageMode": 0,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "Spell.BaseManaCost": 0,
         "Spell.CastDuration": 5,
@@ -10213,6 +10619,7 @@
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
+          "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
           "OwningNode._children": {
             "$type": "Aow.Engine.Nodes.EngineObjectList",
@@ -10258,6 +10665,7 @@
         },
         "CombatSpell.DamageMode": 0,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "Spell.BaseManaCost": 0,
         "Spell.CastDuration": 0,
@@ -10280,6 +10688,7 @@
       "$jsonText": {
         "$type": "Aow.Game.Magic.Spells.Tornado",
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "GlobalTargetSpell.AboveGroundOnly": true,
         "GlobalTargetSpell._casterId": 0,
@@ -10297,6 +10706,7 @@
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
+          "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
           "OwningNode._children": {
             "$type": "Aow.Engine.Nodes.EngineObjectList",
@@ -10331,6 +10741,7 @@
       "$jsonText": {
         "$type": "Aow.Game.Magic.Spells.Tornado",
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "GlobalTargetSpell.AboveGroundOnly": false,
         "GlobalTargetSpell._casterId": 0,
@@ -10358,6 +10769,7 @@
         "CityTargetSpell.CityTargetMode": 5,
         "CityTargetSpell._sourceId": 0,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "Spell.BaseManaCost": 5,
         "Spell.CastDuration": 0,
@@ -10372,6 +10784,7 @@
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
+          "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
           "OwningNode._children": {
             "$type": "Aow.Engine.Nodes.EngineObjectList",
@@ -10408,6 +10821,7 @@
         "CityTargetSpell.CityTargetMode": 0,
         "CityTargetSpell._sourceId": 0,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "Spell.BaseManaCost": 0,
         "Spell.CastDuration": 0,
@@ -10432,6 +10846,7 @@
         "CityTargetSpell.CityTargetMode": 2,
         "CityTargetSpell._sourceId": 0,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "Spell.BaseManaCost": 0,
         "Spell.CastDuration": 0,
@@ -10446,6 +10861,7 @@
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
+          "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
           "OwningNode._children": {
             "$type": "Aow.Engine.Nodes.EngineObjectList",
@@ -10482,6 +10898,7 @@
         "CityTargetSpell.CityTargetMode": 0,
         "CityTargetSpell._sourceId": 0,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "Spell.BaseManaCost": 0,
         "Spell.CastDuration": 0,
@@ -10515,6 +10932,7 @@
         },
         "CombatSpell.DamageMode": 0,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "Spell.BaseManaCost": 0,
         "Spell.CastDuration": 5,
@@ -10529,6 +10947,7 @@
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
+          "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
           "OwningNode._children": {
             "$type": "Aow.Engine.Nodes.EngineObjectList",
@@ -10574,6 +10993,7 @@
         },
         "CombatSpell.DamageMode": 0,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "Spell.BaseManaCost": 0,
         "Spell.CastDuration": 0,
@@ -10607,6 +11027,7 @@
         },
         "CombatSpell.DamageMode": 1,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "Spell.BaseManaCost": 0,
         "Spell.CastDuration": 5,
@@ -10621,6 +11042,7 @@
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
+          "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
           "OwningNode._children": {
             "$type": "Aow.Engine.Nodes.EngineObjectList",
@@ -10666,6 +11088,7 @@
         },
         "CombatSpell.DamageMode": 0,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "Spell.BaseManaCost": 0,
         "Spell.CastDuration": 0,
@@ -10688,6 +11111,7 @@
       "$jsonText": {
         "$type": "Aow.Game.Magic.Spells.UnholyChampion",
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "Spell.BaseManaCost": 5,
         "Spell.CastDuration": 0,
@@ -10702,6 +11126,7 @@
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
+          "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
           "OwningNode._children": {
             "$type": "Aow.Engine.Nodes.EngineObjectList",
@@ -10740,6 +11165,7 @@
       "$jsonText": {
         "$type": "Aow.Game.Magic.Spells.UnholyChampion",
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "Spell.BaseManaCost": 0,
         "Spell.CastDuration": 0,
@@ -10777,6 +11203,7 @@
         },
         "CombatSpell.DamageMode": 1,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "Spell.BaseManaCost": 0,
         "Spell.CastDuration": 5,
@@ -10791,6 +11218,7 @@
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
+          "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
           "OwningNode._children": {
             "$type": "Aow.Engine.Nodes.EngineObjectList",
@@ -10836,6 +11264,7 @@
         },
         "CombatSpell.DamageMode": 0,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "Spell.BaseManaCost": 0,
         "Spell.CastDuration": 0,
@@ -10858,6 +11287,7 @@
       "$jsonText": {
         "$type": "Aow.Game.Magic.Spells.Vortex",
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "GlobalTargetSpell.AboveGroundOnly": false,
         "GlobalTargetSpell._casterId": 0,
@@ -10875,6 +11305,7 @@
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
+          "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
           "OwningNode._children": {
             "$type": "Aow.Engine.Nodes.EngineObjectList",
@@ -10909,6 +11340,7 @@
       "$jsonText": {
         "$type": "Aow.Game.Magic.Spells.Vortex",
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "GlobalTargetSpell.AboveGroundOnly": false,
         "GlobalTargetSpell._casterId": 0,
@@ -10941,6 +11373,7 @@
         "CityTargetSpell.CityTargetMode": 1,
         "CityTargetSpell._sourceId": 0,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "Spell.BaseManaCost": 0,
         "Spell.CastDuration": 30,
@@ -10955,6 +11388,7 @@
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
+          "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
           "OwningNode._children": {
             "$type": "Aow.Engine.Nodes.EngineObjectList",
@@ -10996,6 +11430,7 @@
         "CityTargetSpell.CityTargetMode": 0,
         "CityTargetSpell._sourceId": 0,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "Spell.BaseManaCost": 0,
         "Spell.CastDuration": 0,
@@ -11018,6 +11453,7 @@
       "$jsonText": {
         "$type": "Aow.Game.Magic.Spells.WarpParty",
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "Spell.BaseManaCost": 1,
         "Spell.CastDuration": 0,
@@ -11032,6 +11468,7 @@
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
+          "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
           "OwningNode._children": {
             "$type": "Aow.Engine.Nodes.EngineObjectList",
@@ -11066,6 +11503,7 @@
       "$jsonText": {
         "$type": "Aow.Game.Magic.Spells.WarpParty",
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "Spell.BaseManaCost": 0,
         "Spell.CastDuration": 0,
@@ -11088,6 +11526,7 @@
       "$jsonText": {
         "$type": "Aow.Game.Magic.Spells.Watcher",
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "GlobalTargetSpell.AboveGroundOnly": false,
         "GlobalTargetSpell._casterId": 0,
@@ -11105,6 +11544,7 @@
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
+          "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
           "OwningNode._children": {
             "$type": "Aow.Engine.Nodes.EngineObjectList",
@@ -11139,6 +11579,7 @@
       "$jsonText": {
         "$type": "Aow.Game.Magic.Spells.Watcher",
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "GlobalTargetSpell.AboveGroundOnly": false,
         "GlobalTargetSpell._casterId": 0,
@@ -11164,6 +11605,7 @@
       "$jsonText": {
         "$type": "Aow.Game.Magic.Spells.WatcherEnchantment",
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "GlobalEnchantment.DispelMana": 50,
         "GlobalEnchantment.EnchantmentId": 0,
@@ -11171,7 +11613,6 @@
         "GlobalEnchantment.EnchantmentMode": 0,
         "GlobalEnchantment.EnchantmentStatus": 0,
         "GlobalEnchantment.EnchantmentType": 0,
-        "GlobalEnchantment.IsDisposed": false,
         "GlobalEnchantment.Name": "",
         "GlobalEnchantment.PlayerIndex": 0,
         "WatcherEnchantment.Watcher": null
@@ -11181,6 +11622,7 @@
       "$jsonText": {
         "$type": "Aow.Game.Magic.Spells.WatcherEnchantment",
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "GlobalEnchantment.DispelMana": 0,
         "GlobalEnchantment.EnchantmentId": 0,
@@ -11188,7 +11630,6 @@
         "GlobalEnchantment.EnchantmentMode": 3,
         "GlobalEnchantment.EnchantmentStatus": 0,
         "GlobalEnchantment.EnchantmentType": 0,
-        "GlobalEnchantment.IsDisposed": false,
         "GlobalEnchantment.Name": "",
         "GlobalEnchantment.PlayerIndex": 0,
         "WatcherEnchantment.Watcher": null
@@ -11200,6 +11641,7 @@
       "$jsonText": {
         "$type": "Aow.Game.Magic.Spells.WaterMastery",
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "GlobalEnchantmentSpell.AIBasePriority": 1000,
         "Spell.BaseManaCost": 1,
@@ -11215,6 +11657,7 @@
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
+          "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
           "OwningNode._children": {
             "$type": "Aow.Engine.Nodes.EngineObjectList",
@@ -11249,6 +11692,7 @@
       "$jsonText": {
         "$type": "Aow.Game.Magic.Spells.WaterMastery",
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "GlobalEnchantmentSpell.AIBasePriority": null,
         "Spell.BaseManaCost": 0,
@@ -11272,6 +11716,7 @@
       "$jsonText": {
         "$type": "Aow.Game.Magic.Spells.WaterMasteryEnchantment",
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "GlobalEnchantment.DispelMana": 175,
         "GlobalEnchantment.EnchantmentId": 0,
@@ -11279,7 +11724,6 @@
         "GlobalEnchantment.EnchantmentMode": 3,
         "GlobalEnchantment.EnchantmentStatus": 0,
         "GlobalEnchantment.EnchantmentType": 0,
-        "GlobalEnchantment.IsDisposed": false,
         "GlobalEnchantment.Name": "Water Mastery",
         "GlobalEnchantment.PlayerIndex": 0
       }
@@ -11288,6 +11732,7 @@
       "$jsonText": {
         "$type": "Aow.Game.Magic.Spells.WaterMasteryEnchantment",
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "GlobalEnchantment.DispelMana": 0,
         "GlobalEnchantment.EnchantmentId": 0,
@@ -11295,7 +11740,6 @@
         "GlobalEnchantment.EnchantmentMode": 3,
         "GlobalEnchantment.EnchantmentStatus": 0,
         "GlobalEnchantment.EnchantmentType": 0,
-        "GlobalEnchantment.IsDisposed": false,
         "GlobalEnchantment.Name": "",
         "GlobalEnchantment.PlayerIndex": 0
       }
@@ -11306,6 +11750,7 @@
       "$jsonText": {
         "$type": "Aow.Game.Magic.Spells.WaterWalking",
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "Spell.BaseManaCost": 5,
         "Spell.CastDuration": 0,
@@ -11320,6 +11765,7 @@
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
+          "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
           "OwningNode._children": {
             "$type": "Aow.Engine.Nodes.EngineObjectList",
@@ -11358,6 +11804,7 @@
       "$jsonText": {
         "$type": "Aow.Game.Magic.Spells.WaterWalking",
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "Spell.BaseManaCost": 0,
         "Spell.CastDuration": 0,
@@ -11384,6 +11831,7 @@
       "$jsonText": {
         "$type": "Aow.Game.Magic.Spells.WindWalking",
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "Spell.BaseManaCost": 5,
         "Spell.CastDuration": 0,
@@ -11398,6 +11846,7 @@
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
+          "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
           "OwningNode._children": {
             "$type": "Aow.Engine.Nodes.EngineObjectList",
@@ -11436,6 +11885,7 @@
       "$jsonText": {
         "$type": "Aow.Game.Magic.Spells.WindWalking",
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "Spell.BaseManaCost": 0,
         "Spell.CastDuration": 0,
@@ -11473,6 +11923,7 @@
         },
         "CombatSpell.DamageMode": 0,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "Spell.BaseManaCost": 0,
         "Spell.CastDuration": 5,
@@ -11487,6 +11938,7 @@
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
+          "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
           "OwningNode._children": {
             "$type": "Aow.Engine.Nodes.EngineObjectList",
@@ -11532,6 +11984,7 @@
         },
         "CombatSpell.DamageMode": 0,
         "EngineObject.ConstructionHolder": null,
+        "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "Spell.BaseManaCost": 0,
         "Spell.CastDuration": 0,

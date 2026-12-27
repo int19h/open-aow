@@ -78,6 +78,8 @@ public sealed class SdlHost : IRtlHost, IDisposable
     public string GameRoot { get; }
     public string ExecutableName => ((LayeredFileSystem)Files).ExpandPath(Path.Combine(GameRoot, "AoW.exe"));
 
+    public bool IsDisposed => Display.IsDisposed;
+
     public void Dispose() => Display.Dispose();
 
     /// <summary>The default browser through SDL_OpenURL. The original ignored the result of ShellExecute.</summary>

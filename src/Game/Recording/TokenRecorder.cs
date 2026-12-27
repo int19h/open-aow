@@ -78,7 +78,6 @@ public sealed class TokenRecorder : IDisposable
     private int _placeRound;
     private int _framesAtPlace;
     private bool _isSubscribed;
-    private bool _disposed;
 
     /// <param name="map">The map whose executor the recorder subscribes to.</param>
     /// <param name="events">Receives the input events, one line each.</param>
@@ -648,6 +647,8 @@ public sealed class TokenRecorder : IDisposable
         _ => throw new ArgumentOutOfRangeException(nameof(queue)),
     };
 
+    public bool IsDisposed { get; private set; }
+
     /// <summary>
     /// Stops recording and writes <c>events.jsonl</c>. An event still executing over several frames
     /// gets its trace line with the result <c>unfinished</c>, so a run that ends inside a move still
@@ -655,12 +656,12 @@ public sealed class TokenRecorder : IDisposable
     /// </summary>
     public void Dispose()
     {
-        if (_disposed)
+        if (IsDisposed)
         {
             return;
         }
 
-        _disposed = true;
+        IsDisposed = true;
         bool isFaulted = FaultCount != 0;
         Unsubscribe();
         if (!isFaulted)

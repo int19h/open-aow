@@ -62,7 +62,6 @@ public sealed class TokenInjector : IDisposable
     private int _noProgressFrames;
     private int _idleFrames;
     private int _stalledActiveFrames;
-    private bool _isDisposed;
 
     /// <summary>
     /// Test seam that accepts an in-memory <see cref="RecordedStream"/> and builds its replay
@@ -890,14 +889,16 @@ public sealed class TokenInjector : IDisposable
         return false;
     }
 
+    public bool IsDisposed { get; private set; }
+
     public void Dispose()
     {
-        if (_isDisposed)
+        if (IsDisposed)
         {
             return;
         }
 
-        _isDisposed = true;
+        IsDisposed = true;
         _engine.Hooks.TokenEventAdded -= OnAdded;
         _engine.Hooks.TokenEventExecuted -= OnExecuted;
         _engine.Hooks.ProcessStarting -= OnProcessStarting;

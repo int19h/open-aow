@@ -53,9 +53,12 @@ public sealed class CombatPredictor : IDisposable
     public int Invalid { get; set; }
     public int Work { get; set; }
 
+    public bool IsDisposed { get; private set; }
+
     // CombatPredictor.pas:301
     public void Dispose()
     {
+        IsDisposed = true;
         Reset();
         Sides[0].Dispose();
         Sides[1].Dispose();
@@ -291,6 +294,7 @@ public sealed class CombatPredictor : IDisposable
     // CombatPredictor.pas:440
     public CombatResult Execute()
     {
+        ObjectDisposedException.ThrowIf(IsDisposed, instance: this);
         PruneDepartedUnits();
         if (_wall is not null)
         {
@@ -443,6 +447,7 @@ public sealed class CombatPredictor : IDisposable
     // throws from its strength read.
     public CombatPredictorUnit? AddUnit(Troop troop, int side, int behindWall)
     {
+        ObjectDisposedException.ThrowIf(IsDisposed, instance: this);
         if (troop is { IsRetired: true, IsDisposed: false })
         {
             return null;
@@ -483,6 +488,7 @@ public sealed class CombatPredictor : IDisposable
     // CombatPredictor.pas:524
     public void AddWall(WallType wallType)
     {
+        ObjectDisposedException.ThrowIf(IsDisposed, instance: this);
         if (wallType == WallType.None)
         {
             // { Preserve the original assertion diagnostic. }

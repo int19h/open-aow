@@ -39,9 +39,12 @@ public sealed class CombatViewer : IDisposable
     [AllowNull]
     public CombatLogbook Logbook { get; private set; }
 
+    public bool IsDisposed { get; private set; }
+
     // Combat2.pas:555
     public void Dispose()
     {
+        IsDisposed = true;
         try
         {
             PresentationSeedGuard.ProtectCombatReplay(Engine, replaySeed: ref _replaySeed, replayStarted: ref _replayStarted, replay: () =>
@@ -63,6 +66,7 @@ public sealed class CombatViewer : IDisposable
     // Combat2.pas:562
     public void Initialize(CombatLogbook logbook)
     {
+        ObjectDisposedException.ThrowIf(IsDisposed, instance: this);
         if (Status.Contains(CombatViewerStatuses.Initialized))
         {
             Finalize();
@@ -192,7 +196,11 @@ public sealed class CombatViewer : IDisposable
     }
 
     // Combat2.pas:629
-    public void Play() => Status = (Status | CombatViewerStatuses.Playing) & ~CombatViewerStatuses.Paused;
+    public void Play()
+    {
+        ObjectDisposedException.ThrowIf(IsDisposed, instance: this);
+        Status = (Status | CombatViewerStatuses.Playing) & ~CombatViewerStatuses.Paused;
+    }
 
     // Combat2.pas:632
     public void Pause() => Status |= CombatViewerStatuses.Paused;

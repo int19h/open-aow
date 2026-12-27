@@ -58,13 +58,14 @@ public sealed unsafe class SdlDisplayHost : IDisplayHost, IDisposable
     private readonly InputMapper _input;
     private readonly TouchGestures _touch;
     private readonly ScreenView _view = new();
-    private bool _disposed;
     private bool _isShown;
 
     /// <summary>True when <see cref="Reveal"/> shows the window. The constructor shows immediately when it is not created hidden.</summary>
     internal bool CanRevealWhenAsked { get; init; }
 
     public bool IsClosed { get; private set; }
+
+    public bool IsDisposed { get; private set; }
 
     // On a phone the system sizes and places the one window, and SDL answers a size, a minimum size or
     // a position with an unsupported error. Text input there opens the on-screen keyboard, so it does
@@ -209,7 +210,7 @@ public sealed unsafe class SdlDisplayHost : IDisplayHost, IDisposable
 
     private void OnThread()
     {
-        ObjectDisposedException.ThrowIf(_disposed, instance: this);
+        ObjectDisposedException.ThrowIf(IsDisposed, instance: this);
         if (_thread != Environment.CurrentManagedThreadId)
         {
             throw new InvalidOperationException("SDL calls belong to the window thread.");
@@ -384,7 +385,7 @@ public sealed unsafe class SdlDisplayHost : IDisplayHost, IDisposable
 
     public void Reveal()
     {
-        if (_isShown || !CanRevealWhenAsked || _disposed || _window is null)
+        if (_isShown || !CanRevealWhenAsked || IsDisposed || _window is null)
         {
             return;
         }
@@ -1342,7 +1343,7 @@ public sealed unsafe class SdlDisplayHost : IDisplayHost, IDisposable
 
     public void Dispose()
     {
-        if (_disposed)
+        if (IsDisposed)
         {
             return;
         }
@@ -1373,7 +1374,7 @@ public sealed unsafe class SdlDisplayHost : IDisplayHost, IDisposable
         _window = null;
         _renderer = null;
         _texture = null;
-        _disposed = true;
+        IsDisposed = true;
         _ = Interlocked.Exchange(ref s_owned, value: 0);
     }
 }

@@ -146,7 +146,9 @@ public sealed unsafe class TrackerSong : IDisposable
         return GetError(_module) != 0 ? throw new InvalidDataException("libopenmpt failed while rendering the song.") : count;
     }
 
-    private void Check() => ObjectDisposedException.ThrowIf(_module == 0, instance: this);
+    private void Check() => ObjectDisposedException.ThrowIf(IsDisposed, instance: this);
+
+    public bool IsDisposed => _module == 0;
 
     public void Dispose()
     {
