@@ -98,13 +98,13 @@ public partial class Hero : Troop, IPlayerListObserver, IEditorDropTarget
             bool systemHero = ownerLibrary is not null
                 ? ReferenceEquals(ownerLibrary, GetEngine().GamePack.HeroLibraries.SystemLibrary)
                 : LibraryName is "" or "SystemLibrary";
-            string modId = ownerLibrary is not null ? ownerLibrary.LibraryName : LibraryName;
+            string libraryName = ownerLibrary is not null ? ownerLibrary.LibraryName : LibraryName;
             // The hero that sits in a library is that library's template. Its stored LibraryName can name another library.
             Hero? template = ownerLibrary is not null
                 ? this
                 : GetEngine().GamePack.HeroLibraries.FindHero(LibraryName, libraryId: LibraryId);
             return CatalogName.ForLibraryEntry(CatalogMaps.HeroLibrary, libraryId: LibraryId, systemLibrary: systemHero,
-                modId: modId, derivedName: CatalogName.ForLibraryHero(template ?? this));
+                modId: libraryName, derivedName: CatalogName.ForLibraryHero(template ?? this));
         }
     }
 
@@ -248,17 +248,17 @@ public partial class Hero : Troop, IPlayerListObserver, IEditorDropTarget
     public virtual void EditDrop(EditorDrop drop)
     {
         MapContainer map = drop.Map;
-        int l = drop.Level;
+        int mapLevel = drop.Level;
         (int x, int y) = HexGeometry.PixelToHex(drop.PixelX, vertical: drop.PixelY);
         bool placed;
         if (x >= 0 && y >= 0 && x < map.Width && y < map.Height)
         {
             StrategicMap strategicMap = GetEngine().StrategicMap;
             PlayerId? player = strategicMap.Status.Contains(HexSpriteMapStatuses.Editting)
-                ? strategicMap.MapContainer.GetField(x, y, l).GetPlayer() ?? GetEngine().StrategicMap.EditorPlayer
+                ? strategicMap.MapContainer.GetField(x, y, mapLevel).GetPlayer() ?? GetEngine().StrategicMap.EditorPlayer
                 : null;
 
-            placed = Place(x, y, l, player, mode: UnitPlaceModes.None) is not null;
+            placed = Place(x, y, mapLevel, player, mode: UnitPlaceModes.None) is not null;
         }
         else
         {
@@ -406,19 +406,19 @@ public partial class Hero : Troop, IPlayerListObserver, IEditorDropTarget
     public override int GetHitPoints() => HitPoints;
 
     // Hero.PAS:854
-    public override void SetHitPoints(sbyte value)
+    public override void SetHitPoints(sbyte hitPoints)
     {
-        if (GetHits() < value)
+        if (GetHits() < hitPoints)
         {
-            value = (sbyte)GetHits();
+            hitPoints = (sbyte)GetHits();
         }
 
-        if (value < 0)
+        if (hitPoints < 0)
         {
-            value = 0;
+            hitPoints = 0;
         }
 
-        HitPoints = value;
+        HitPoints = hitPoints;
         UpdateDefensiveStrength();
     }
 
@@ -561,8 +561,8 @@ public partial class Hero : Troop, IPlayerListObserver, IEditorDropTarget
                         UnitId = UnitId,
                         SpellId = CastingSpellId,
                     };
-                    EventLogbook logControl = GetEngine().StrategicMap.Players.GetPlayers(Player).EventLogbook;
-                    logControl.AddEvent(log);
+                    EventLogbook logbook = GetEngine().StrategicMap.Players.GetPlayers(Player).EventLogbook;
+                    logbook.AddEvent(log);
                     StrategicMap strategicMap = GetEngine().StrategicMap;
                     if (strategicMap.SeatedPlayer == Player && strategicMap.Players.GetPlayers(Player).PlayerType == PlayerType.Human)
                     {
@@ -860,14 +860,14 @@ public partial class Hero : Troop, IPlayerListObserver, IEditorDropTarget
     }
 
     // Hero.PAS:706
-    public override int Show(int X, int Y, in LockedSurface lockedSurface, in UnitShowInfo info)
+    public override int Show(int x, int y, in LockedSurface lockedSurface, in UnitShowInfo info)
     {
-        int result = base.Show(X, Y, lockedSurface, info);
+        int result = base.Show(x, y, lockedSurface, info);
         if (info.Overlays.Contains(UnitOverlayModes.Rank))
         {
             GetEngine().CombatFont.Color = Color.White;
             int level = GetLevel();
-            GetEngine().CombatFont.SetTextCentered(X + 43, Y + 12, text: level.ToString(CultureInfo.InvariantCulture), lockedSurface);
+            GetEngine().CombatFont.SetTextCentered(x + 43, y + 12, text: level.ToString(CultureInfo.InvariantCulture), lockedSurface);
         }
 
         return result;
@@ -954,16 +954,16 @@ public partial class Hero : Troop, IPlayerListObserver, IEditorDropTarget
     public virtual string GetNickname() => Nickname;
 
     // Hero.PAS:694
-    public virtual void SetNickname(string value) => Nickname = value;
+    public virtual void SetNickname(string nickname) => Nickname = nickname;
 
     // Hero.PAS:1615
-    public virtual void SetHeroResourceIndex(int value)
+    public virtual void SetHeroResourceIndex(int heroResourceIndex)
     {
         GamePack gamePack = GetEngine().GamePack;
-        if (gamePack.HeroResources.GetHeroResource(value) is not null && value != HeroResourceIndex)
+        if (gamePack.HeroResources.GetHeroResource(heroResourceIndex) is not null && heroResourceIndex != HeroResourceIndex)
         {
-            HeroResourceIndex = value;
-            HeroResource = gamePack.HeroResources.GetHeroResource(value);
+            HeroResourceIndex = heroResourceIndex;
+            HeroResource = gamePack.HeroResources.GetHeroResource(heroResourceIndex);
             ResetResourceSettings();
         }
     }
@@ -972,7 +972,7 @@ public partial class Hero : Troop, IPlayerListObserver, IEditorDropTarget
     public string GetLibraryName()
     {
         string result = LibraryName;
-        return IsEmpty(result) ? AbilityRules.TranslateResourceString(GetEngine(), S: GameText.SystemText) : result;
+        return IsEmpty(result) ? AbilityRules.TranslateResourceString(GetEngine(), text: GameText.SystemText) : result;
     }
 
     // Hero.PAS:656
@@ -1029,14 +1029,14 @@ public partial class Hero : Troop, IPlayerListObserver, IEditorDropTarget
     public PlayerId? EmergedToPlayer()
     {
         StrategicMap strategicMap = GetEngine().StrategicMap;
-        int i = strategicMap.Players.Count;
+        int playerNumber = strategicMap.Players.Count;
         PlayerId? result = null;
-        while (i != 1 && result is null)
+        while (playerNumber != 1 && result is null)
         {
-            i -= 1;
-            if (strategicMap.Players.GetPlayers(i).EmergingHeroId == UnitId)
+            playerNumber -= 1;
+            if (strategicMap.Players.GetPlayers(playerNumber).EmergingHeroId == UnitId)
             {
-                result = PlayerId.FromInt32(i);
+                result = PlayerId.FromInt32(playerNumber);
             }
         }
 
@@ -1044,17 +1044,17 @@ public partial class Hero : Troop, IPlayerListObserver, IEditorDropTarget
     }
 
     // Hero.PAS:875
-    public void DropItemsOnMap(StrategicMap map, int X, int Y, int L)
+    public void DropItemsOnMap(StrategicMap map, int x, int y, int mapLevel)
     {
         for (int i = Inventory.Items.Count - 1; i >= 0; i--)
         {
-            _ = (Inventory.Items.GetItem(i)?.PlaceOnMap(map, (sbyte)X, (sbyte)Y, (sbyte)L));
+            _ = (Inventory.Items.GetItem(i)?.PlaceOnMap(map, (sbyte)x, (sbyte)y, (sbyte)mapLevel));
         }
 
         for (int positionOrdinal = (int)HeroItemPosition.AttackSlot; positionOrdinal <= (int)HeroItemPosition.RightRingSlot; positionOrdinal++)
         {
             HeroItemPosition position = (HeroItemPosition)positionOrdinal;
-            _ = (HeroItems.GetPositionItem(position)?.PlaceOnMap(map, (sbyte)X, (sbyte)Y, (sbyte)L));
+            _ = (HeroItems.GetPositionItem(position)?.PlaceOnMap(map, (sbyte)x, (sbyte)y, (sbyte)mapLevel));
         }
     }
 
@@ -1118,9 +1118,9 @@ public partial class Hero : Troop, IPlayerListObserver, IEditorDropTarget
     public int LevelToExperience(int level)
     {
         int total = 0;
-        for (int i = 1; i <= level - 1; i++)
+        for (int priorLevel = 1; priorLevel <= level - 1; priorLevel++)
         {
-            int quotient = i / 5;
+            int quotient = priorLevel / 5;
             if (quotient <= 5)
             {
                 total += s_heroExperienceTable[quotient].Experience;
@@ -1491,11 +1491,11 @@ public partial class Hero : Troop, IPlayerListObserver, IEditorDropTarget
     // Hero.PAS:1269
     public void ValidateHeroUpgrade()
     {
-        MapCoordinate coordinate42 = GetLocation();
-        int x = coordinate42.X;
-        int y = coordinate42.Y;
-        int l = coordinate42.MapLevel;
-        if (Player != PlayerId.Independent && coordinate42.IsPlaced)
+        MapCoordinate location = GetLocation();
+        int x = location.X;
+        int y = location.Y;
+        int mapLevel = location.MapLevel;
+        if (Player != PlayerId.Independent && location.IsPlaced)
         {
             UpgradePending = false;
             int level = GetLevel();
@@ -1547,7 +1547,7 @@ public partial class Hero : Troop, IPlayerListObserver, IEditorDropTarget
                     Player = Player,
                     UnitId = UnitId,
                 };
-                EventLog.DistributeLocationEventLog(log, Player, x, y, (sbyte)l, execute: true);
+                EventLog.DistributeLocationEventLog(log, Player, x, y, (sbyte)mapLevel, execute: true);
                 if (GetEngine().StrategicMap.Players.GetPlayers(Player).PlayerType != PlayerType.Human)
                 {
                     ExecuteUpgradeHeroAI();
@@ -1701,15 +1701,15 @@ public partial class Hero : Troop, IPlayerListObserver, IEditorDropTarget
         Item? item = strategicMap.ItemControl.FindItem(itemId);
         if (item is not null)
         {
-            MapCoordinate coordinate43 = GetLocation();
-            int x = coordinate43.X;
-            int y = coordinate43.Y;
-            int l = coordinate43.MapLevel;
-            MapCoordinate coordinate44 = item.GetLocation();
-            int ix = coordinate44.X;
-            int iy = coordinate44.Y;
-            int imageLibrary = coordinate44.MapLevel;
-            if (strategicMap.CombatMap is not null || (x == ix && y == iy && l == imageLibrary))
+            MapCoordinate heroLocation = GetLocation();
+            int x = heroLocation.X;
+            int y = heroLocation.Y;
+            int heroMapLevel = heroLocation.MapLevel;
+            MapCoordinate itemLocation = item.GetLocation();
+            int itemX = itemLocation.X;
+            int itemY = itemLocation.Y;
+            int itemMapLevel = itemLocation.MapLevel;
+            if (strategicMap.CombatMap is not null || (x == itemX && y == itemY && heroMapLevel == itemMapLevel))
             {
                 return position is >= HeroItemPosition.AttackSlot and <= HeroItemPosition.RightRingSlot
                     ? HeroItems.CanPlaceItem(item, position)
@@ -1912,9 +1912,9 @@ public partial class Hero : Troop, IPlayerListObserver, IEditorDropTarget
 
         Spell spell = GetEngine().GamePack.SpellControl[spellId];
         StrategicMap strategicMap = GetEngine().StrategicMap;
-        Player players = strategicMap.Players.GetPlayers(Player);
+        Player player = strategicMap.Players.GetPlayers(Player);
         int castingMana = CastingMana(spell);
-        if (players.MagicControl.Mana >= castingMana && CastingMana(spell) > CastingPoints)
+        if (player.MagicControl.Mana >= castingMana && CastingMana(spell) > CastingPoints)
         {
             CastingProgress = CastingMana(spell);
             Player fPlayersPlayers = strategicMap.Players.GetPlayers(Player);
@@ -1923,7 +1923,7 @@ public partial class Hero : Troop, IPlayerListObserver, IEditorDropTarget
             CastingPoints = 0;
             if (GetEngine().StrategicMap.SeatedPlayer == Player)
             {
-                string format = AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), S: s_castingInProgressFormat), arguments: [spell.SpellName]);
+                string format = AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), text: s_castingInProgressFormat), arguments: [spell.SpellName]);
                 GetEngine().StrategicMap.ShowMessage(format);
             }
 
@@ -1961,8 +1961,8 @@ public partial class Hero : Troop, IPlayerListObserver, IEditorDropTarget
                 : (CastingPoints + CastingManaValue).TruncateToSByte();
 
             StrategicMap strategicMap = GetEngine().StrategicMap;
-            Player players = strategicMap.Players.GetPlayers(Player);
-            strategicMap.Players.GetPlayers(Player).MagicControl.SetMana(players.MagicControl.Mana + CastingProgress);
+            Player player = strategicMap.Players.GetPlayers(Player);
+            strategicMap.Players.GetPlayers(Player).MagicControl.SetMana(player.MagicControl.Mana + CastingProgress);
             CastingSpellId = null;
             CastingManaValue = 0;
             CastingProgress = 0;
@@ -1996,8 +1996,8 @@ public partial class Hero : Troop, IPlayerListObserver, IEditorDropTarget
             StrategicMap strategicMap = GetEngine().StrategicMap;
             if (!strategicMap.Players.GetPlayers(Player).MagicControl.GetCheatEnabled())
             {
-                Player players = strategicMap.Players.GetPlayers(Player);
-                strategicMap.Players.GetPlayers(Player).MagicControl.SetMana(players.MagicControl.Mana - mana);
+                Player player = strategicMap.Players.GetPlayers(Player);
+                strategicMap.Players.GetPlayers(Player).MagicControl.SetMana(player.MagicControl.Mana - mana);
                 CastingPoints = (CastingPoints - mana).TruncateToSByte();
             }
         }
@@ -2078,7 +2078,7 @@ public partial class Hero : Troop, IPlayerListObserver, IEditorDropTarget
             ? Verdict.Allow
             : mana <= CastingPoints || (spellId == CastingSpellId && Casting() && CastingReady())
                 ? CanCastSpell(spellId)
-                : new Verdict.Refused(AbilityRules.TranslateResourceString(GetEngine(), S: GameText.NotEnoughChannelingPointsText));
+                : new Verdict.Refused(AbilityRules.TranslateResourceString(GetEngine(), text: GameText.NotEnoughChannelingPointsText));
 
     // Hero.PAS:2149
     public override Verdict CanCastSpell(SpellId spellId)
@@ -2087,18 +2087,18 @@ public partial class Hero : Troop, IPlayerListObserver, IEditorDropTarget
         {
             Spell spell = GetEngine().GamePack.SpellControl[spellId];
             StrategicMap strategicMap = GetEngine().StrategicMap;
-            Player players = strategicMap.Players.GetPlayers(Player);
+            Player player = strategicMap.Players.GetPlayers(Player);
             int castingMana = CastingMana(spell);
-            return players.MagicControl.Mana >= castingMana || strategicMap.Players.GetPlayers(Player).MagicControl.GetCheatEnabled()
+            return player.MagicControl.Mana >= castingMana || strategicMap.Players.GetPlayers(Player).MagicControl.GetCheatEnabled()
                 ? spell.CanActivate(this)
-                : new Verdict.Refused(AbilityRules.TranslateResourceString(GetEngine(), S: GameText.NotEnoughManaText));
+                : new Verdict.Refused(AbilityRules.TranslateResourceString(GetEngine(), text: GameText.NotEnoughManaText));
         }
 
         // A hero that prepares a cast can only finish that one.
         return spellId != CastingSpellId
             ? new Verdict.Refused()
             : GetEngine().GamePack.SpellControl[spellId].SpellType == SpellType.Global && GetEngine().StrategicMap.CombatMap is not null
-                ? new Verdict.Refused(AbilityRules.TranslateResourceString(GetEngine(), S: s_cannotCastSpellInCombatText))
+                ? new Verdict.Refused(AbilityRules.TranslateResourceString(GetEngine(), text: s_cannotCastSpellInCombatText))
                 : Verdict.Allow;
     }
 
@@ -2120,9 +2120,9 @@ public partial class Hero : Troop, IPlayerListObserver, IEditorDropTarget
                     StrategicMap strategicMap = GetEngine().StrategicMap;
                     if (!strategicMap.Players.GetPlayers(Player).GetBusy())
                     {
-                        Player players = strategicMap.Players.GetPlayers(Player);
+                        Player player = strategicMap.Players.GetPlayers(Player);
                         int castingMana = CastingMana(spell);
-                        if (players.MagicControl.Mana >= castingMana)
+                        if (player.MagicControl.Mana >= castingMana)
                         {
                             HeroUpdateTokenEvent tokenEvent = CreateHeroUpdateTokenEvent();
                             tokenEvent.Mode = HeroUpdateTokenEventMode.StartCasting;
@@ -2132,7 +2132,7 @@ public partial class Hero : Troop, IPlayerListObserver, IEditorDropTarget
                         }
                         else
                         {
-                            return new Verdict.Refused(AbilityRules.TranslateResourceString(GetEngine(), S: GameText.NotEnoughManaText));
+                            return new Verdict.Refused(AbilityRules.TranslateResourceString(GetEngine(), text: GameText.NotEnoughManaText));
                         }
                     }
                     else
@@ -2169,15 +2169,15 @@ public partial class Hero : Troop, IPlayerListObserver, IEditorDropTarget
             if (CastingMana(spell) <= CastingPoints || GetEngine().StrategicMap.Players.GetPlayers(Player).MagicControl.GetCheatEnabled())
             {
                 StrategicMap strategicMap = GetEngine().StrategicMap;
-                Player players = strategicMap.Players.GetPlayers(Player);
+                Player player = strategicMap.Players.GetPlayers(Player);
                 int castingMana = CastingMana(spell);
-                return players.MagicControl.Mana >= castingMana || strategicMap.Players.GetPlayers(Player).MagicControl.GetCheatEnabled()
+                return player.MagicControl.Mana >= castingMana || strategicMap.Players.GetPlayers(Player).MagicControl.GetCheatEnabled()
                     ? spell.CanActivateCombat(this)
-                    : new Verdict.Refused(AbilityRules.TranslateResourceString(GetEngine(), S: GameText.NotEnoughManaText));
+                    : new Verdict.Refused(AbilityRules.TranslateResourceString(GetEngine(), text: GameText.NotEnoughManaText));
             }
             else
             {
-                return new Verdict.Refused(AbilityRules.TranslateResourceString(GetEngine(), S: s_notEnoughChannelingPointsText));
+                return new Verdict.Refused(AbilityRules.TranslateResourceString(GetEngine(), text: s_notEnoughChannelingPointsText));
             }
         }
         else

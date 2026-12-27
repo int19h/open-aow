@@ -145,8 +145,8 @@ public partial class MapLevel
         }
     }
 
-    public void DestroyHexSprite() => VisitFields(MapProgressType.Destroying, divisor: 10, increment: 10, action: f => f.DestroyHexSprite(), final: false);
-    public void UpdateTerrain() => VisitFields(MapProgressType.UpdatingTerrain, divisor: 5, increment: 20, action: f => f.Initialize(), final: true);
-    public void Loaded() => VisitFields(MapProgressType.Initializing, divisor: 5, increment: 20, action: f => f.Loaded(), final: true);
-    public void Activate() => VisitFields(MapProgressType.Activating, divisor: 5, increment: 20, action: f => f.Activate(), final: true);
+    public void DestroyHexSprite() => VisitFields(MapProgressType.Destroying, divisor: 10, increment: 10, action: field => field.DestroyHexSprite(), final: false);
+    public void UpdateTerrain() => VisitFields(MapProgressType.UpdatingTerrain, divisor: 5, increment: 20, action: field => field.Initialize(), final: true);
+    public void Loaded() => VisitFields(MapProgressType.Initializing, divisor: 5, increment: 20, action: field => field.Loaded(), final: true);
+    public void Activate() => VisitFields(MapProgressType.Activating, divisor: 5, increment: 20, action: field => field.Activate(), final: true);
 }

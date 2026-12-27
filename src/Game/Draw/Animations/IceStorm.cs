@@ -55,7 +55,7 @@ public class IceStorm(CustomNode? owner) : BlastStorm(owner)
             if (ice is null)
             {
                 ice = new FrozenWaterHexSprite(null) { Holder = CreationHolder() };
-                _ = engine.StrategicMap.PlaceHex(ice, mapField.HexX, mapField.HexY, L: mapField.HexLevel);
+                _ = engine.StrategicMap.PlaceHex(ice, mapField.HexX, mapField.HexY, mapLevel: mapField.HexLevel);
             }
 
             ice.DaysRemaining = CountDomain.FitSignedDuration(3 + ((engine.StrategicMap.Random(11) - 5) / 5));
@@ -70,6 +70,6 @@ public class IceStorm(CustomNode? owner) : BlastStorm(owner)
     public override StormType StormType() => Magic.Spells.StormType.Ice;
 
     // Storms.pas:368
-    public override string Name() => AbilityRules.TranslateResourceString(GetEngine(), S: GameTables.IceStormText);
+    public override string Name() => AbilityRules.TranslateResourceString(GetEngine(), text: GameTables.IceStormText);
 
 }

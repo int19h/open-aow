@@ -33,12 +33,12 @@ public sealed class FrozenWaterTerrainLossTests
             IEngineAttachment.WalkAttachToEngine(level, engine: EngineFixture.Engine);
 
             MapObjectResource resource = new(null) { Holder = EngineFixture.Engine };
-            resource.TerrainList.SetTerrain(0, value: (int)TerrainType.Water);
+            resource.TerrainList.SetTerrain(0, terrainNumber: (int)TerrainType.Water);
             IEngineAttachment.WalkAttachToEngine(resource, engine: EngineFixture.Engine);
             MapObject terrain = new(null) { Holder = EngineFixture.Engine };
             terrain.SetResource(resource);
 
-            Assert.True(map.PlaceHex(terrain, hexX: 1, hexY: 1, L: 0));
+            Assert.True(map.PlaceHex(terrain, hexX: 1, hexY: 1, mapLevel: 0));
             MapField field = container.GetField(1, 1, level: 0);
             Assert.Equal(TerrainType.Water, field.Terrain);
 
@@ -48,7 +48,7 @@ public sealed class FrozenWaterTerrainLossTests
             Assert.Equal(TerrainType.Ice, field.Terrain);
 
             FrozenWaterHexSprite ice = new(null) { Holder = EngineFixture.Engine };
-            Assert.True(map.PlaceHex(ice, hexX: 1, hexY: 1, L: 0));
+            Assert.True(map.PlaceHex(ice, hexX: 1, hexY: 1, mapLevel: 0));
             Assert.NotNull(field.FindOwnedHexSprite(typeof(FrozenWaterHexSprite)));
 
             GameMap gameMap = map;

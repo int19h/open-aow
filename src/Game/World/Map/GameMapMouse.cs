@@ -61,18 +61,18 @@ public class GameMapMouse : HexSpriteMapMouse
     // AoWHSMap.PAS:1063
     public void ResetRectangleSelection()
     {
-        Rect selectionRectangle = SelectionRectangle;
-        selectionRectangle.Left = -1;
-        SelectionRectangle = selectionRectangle;
-        Rect selectionRectangle2 = SelectionRectangle;
-        selectionRectangle2.Top = -1;
-        SelectionRectangle = selectionRectangle2;
-        Rect selectionRectangle3 = SelectionRectangle;
-        selectionRectangle3.Right = -1;
-        SelectionRectangle = selectionRectangle3;
-        Rect selectionRectangle4 = SelectionRectangle;
-        selectionRectangle4.Bottom = -1;
-        SelectionRectangle = selectionRectangle4;
+        Rect rectangleForLeft = SelectionRectangle;
+        rectangleForLeft.Left = -1;
+        SelectionRectangle = rectangleForLeft;
+        Rect rectangleForTop = SelectionRectangle;
+        rectangleForTop.Top = -1;
+        SelectionRectangle = rectangleForTop;
+        Rect rectangleForRight = SelectionRectangle;
+        rectangleForRight.Right = -1;
+        SelectionRectangle = rectangleForRight;
+        Rect rectangleForBottom = SelectionRectangle;
+        rectangleForBottom.Bottom = -1;
+        SelectionRectangle = rectangleForBottom;
     }
 
     // AoWHSMap.PAS:1071
@@ -81,18 +81,18 @@ public class GameMapMouse : HexSpriteMapMouse
     // AoWHSMap.PAS:1079
     public void StartRectangleSelection(int pixelX, int pixelY)
     {
-        Rect selectionRectangle = SelectionRectangle;
-        selectionRectangle.Left = pixelX;
-        SelectionRectangle = selectionRectangle;
-        Rect selectionRectangle2 = SelectionRectangle;
-        selectionRectangle2.Top = pixelY;
-        SelectionRectangle = selectionRectangle2;
-        Rect selectionRectangle3 = SelectionRectangle;
-        selectionRectangle3.Right = pixelX;
-        SelectionRectangle = selectionRectangle3;
-        Rect selectionRectangle4 = SelectionRectangle;
-        selectionRectangle4.Bottom = pixelY;
-        SelectionRectangle = selectionRectangle4;
+        Rect rectangleForLeft = SelectionRectangle;
+        rectangleForLeft.Left = pixelX;
+        SelectionRectangle = rectangleForLeft;
+        Rect rectangleForTop = SelectionRectangle;
+        rectangleForTop.Top = pixelY;
+        SelectionRectangle = rectangleForTop;
+        Rect rectangleForRight = SelectionRectangle;
+        rectangleForRight.Right = pixelX;
+        SelectionRectangle = rectangleForRight;
+        Rect rectangleForBottom = SelectionRectangle;
+        rectangleForBottom.Bottom = pixelY;
+        SelectionRectangle = rectangleForBottom;
     }
 
     // AoWHSMap.PAS:1087
@@ -122,12 +122,12 @@ public class GameMapMouse : HexSpriteMapMouse
                     pixelY = SelectionRectangle.Top + 600;
                 }
 
-                Rect selectionRectangle = SelectionRectangle;
-                selectionRectangle.Right = pixelX;
-                SelectionRectangle = selectionRectangle;
-                Rect selectionRectangle2 = SelectionRectangle;
-                selectionRectangle2.Bottom = pixelY;
-                SelectionRectangle = selectionRectangle2;
+                Rect rectangleForRight = SelectionRectangle;
+                rectangleForRight.Right = pixelX;
+                SelectionRectangle = rectangleForRight;
+                Rect rectangleForBottom = SelectionRectangle;
+                rectangleForBottom.Bottom = pixelY;
+                SelectionRectangle = rectangleForBottom;
             }
         }
         else
@@ -140,12 +140,12 @@ public class GameMapMouse : HexSpriteMapMouse
     public void StopRectangleSelection(int pixelX, int pixelY)
     {
         Rect normalizedRectangle = default;
-        Rect selectionRectangle = SelectionRectangle;
-        selectionRectangle.Right = pixelX;
-        SelectionRectangle = selectionRectangle;
-        Rect selectionRectangle2 = SelectionRectangle;
-        selectionRectangle2.Bottom = pixelY;
-        SelectionRectangle = selectionRectangle2;
+        Rect rectangleForRight = SelectionRectangle;
+        rectangleForRight.Right = pixelX;
+        SelectionRectangle = rectangleForRight;
+        Rect rectangleForBottom = SelectionRectangle;
+        rectangleForBottom.Bottom = pixelY;
+        SelectionRectangle = rectangleForBottom;
         normalizedRectangle.Left = SelectionRectangle.Left < SelectionRectangle.Right ? SelectionRectangle.Left : SelectionRectangle.Right;
 
         normalizedRectangle.Right = SelectionRectangle.Right > SelectionRectangle.Left ? SelectionRectangle.Right : SelectionRectangle.Left;

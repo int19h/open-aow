@@ -11,7 +11,7 @@ public partial class SaveGameEventLog : EventLog
     // EventLog.pas:874
     public SaveGameEventLog(CustomNode? owner, EngineObject holder) : base(owner, holder: holder)
     {
-        Title = AbilityRules.TranslateResourceString(GetEngine(), S: GameText.SaveText);
+        Title = AbilityRules.TranslateResourceString(GetEngine(), text: GameText.SaveText);
         Mode = SaveGameEventLogModes.None;
     }
 

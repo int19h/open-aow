@@ -14,8 +14,8 @@ public class TowerConstructionControl(CustomNode? owner) : StructureConstruction
     // Tower.pas:139
     public override (string Text, int Gold, int Days) GetInfo(Troop troop)
     {
-        string tower = AbilityRules.TranslateResourceString(GetEngine(), S: GameText.TowerText);
-        string text = DelphiFormat.Format(AbilityRules.TranslateResourceString(GetEngine(), S: GameText.BuildFormat), args: [tower]);
+        string tower = AbilityRules.TranslateResourceString(GetEngine(), text: GameText.TowerText);
+        string text = DelphiFormat.Format(AbilityRules.TranslateResourceString(GetEngine(), text: GameText.BuildFormat), args: [tower]);
         return (text, Gold: 50, Days: 2);
     }
 
@@ -32,8 +32,8 @@ public class TowerConstructionControl(CustomNode? owner) : StructureConstruction
         }
         else
         {
-            string tower = AbilityRules.TranslateResourceString(GetEngine(), S: GameText.TowerText);
-            return new Verdict.Refused(DelphiFormat.Format(AbilityRules.TranslateResourceString(GetEngine(), S: GameText.CannotBuildUndergroundFormat), args: [tower]));
+            string tower = AbilityRules.TranslateResourceString(GetEngine(), text: GameText.TowerText);
+            return new Verdict.Refused(DelphiFormat.Format(AbilityRules.TranslateResourceString(GetEngine(), text: GameText.CannotBuildUndergroundFormat), args: [tower]));
         }
     }
 

@@ -26,12 +26,12 @@ public sealed class UnitProductionList(CustomNode? owner) : OwningNode(owner), I
     public UnitProduction? GetItemOrNull(int index) => GetItem(index);
 
     // Structur.PAS:20
-    public void Add(int unitIndex, bool researched)
+    public void Add(int unitIndex, bool isResearched)
     {
         _ = new UnitProduction(this)
         {
             UnitIndex = unitIndex,
-            Researched = researched
+            Researched = isResearched
         };
     }
 

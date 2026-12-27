@@ -18,7 +18,7 @@ public class WarpParty : Spell
     // GlobalSpells.pas:632
     public WarpParty(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, spellId: SpellId.WarpParty)
     {
-        SpellName = AbilityRules.TranslateResourceString(GetEngine(), S: s_warpPartyText);
+        SpellName = AbilityRules.TranslateResourceString(GetEngine(), text: s_warpPartyText);
         SpellType = SpellType.Global;
         BaseManaCost = 1;
         SpellLevel = 2;

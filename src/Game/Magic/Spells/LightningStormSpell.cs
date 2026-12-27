@@ -12,7 +12,7 @@ public class LightningStormSpell : StormSpell
     // Storms.pas:1014
     public LightningStormSpell(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, spellId: SpellId.LightningStorm)
     {
-        SpellName = AbilityRules.TranslateResourceString(GetEngine(), S: GameTables.LightningStormText);
+        SpellName = AbilityRules.TranslateResourceString(GetEngine(), text: GameTables.LightningStormText);
         BaseManaCost = 5;
         SpellLevel = 3;
         MagicSphere = MagicSphere.Air;

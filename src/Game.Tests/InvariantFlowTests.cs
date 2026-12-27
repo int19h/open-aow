@@ -202,7 +202,7 @@ public sealed class InvariantFlowTests
         (Army soloArmy, Troop soloUnit) = PrepareSingleUnitArmyOffStructure(session, player: player, playerId: playerId);
         int race = soloUnit.GetRace();
         Assert.True(race >= 0);
-        map.Races.GetRace(race).SetPlayerRelationValue(playerId, value: 0);
+        map.Races.GetRace(race).SetPlayerRelationValue(playerId, relationValue: 0);
         _ = soloUnit.UpdateMoraleValue();
         Assert.Equal(Army.PartyStatus.Unruly, soloArmy.GetPartyStatus(255));
 

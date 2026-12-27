@@ -715,7 +715,7 @@ public sealed class FileDialogRegressionTests : IDisposable
             _done = done;
         }
 
-        internal void Refuse() => _done?.Invoke(Mode ?? ExitGameMode.Load, Exited: false);
+        internal void Refuse() => _done?.Invoke(Mode ?? ExitGameMode.Load, hasExited: false);
     }
 
     private sealed class DialogFixture : IDisposable

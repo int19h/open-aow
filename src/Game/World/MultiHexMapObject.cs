@@ -131,7 +131,7 @@ public class MultiHexMapObject(CustomNode? owner) : MapObject(owner)
             if (!EditMode)
             {
                 int hexNumberToRadius = HexGeometry.HexNumberToRadius(count);
-                mapLevel.Map.TerrainChangedRadius(StoredHexX, StoredHexY, L: mapLevel.HexLevel.TruncateToSByte(), radius: hexNumberToRadius);
+                mapLevel.Map.TerrainChangedRadius(StoredHexX, StoredHexY, mapLevel: mapLevel.HexLevel.TruncateToSByte(), radius: hexNumberToRadius);
             }
         }
 
@@ -171,7 +171,7 @@ public class MultiHexMapObject(CustomNode? owner) : MapObject(owner)
                 }
 
                 int hexNumberToRadius = HexGeometry.HexNumberToRadius(count);
-                mapLevel.Map.TerrainChangedRadius(StoredHexX, StoredHexY, L: mapLevel.HexLevel.TruncateToSByte(), radius: hexNumberToRadius);
+                mapLevel.Map.TerrainChangedRadius(StoredHexX, StoredHexY, mapLevel: mapLevel.HexLevel.TruncateToSByte(), radius: hexNumberToRadius);
             }
         }
     }
@@ -211,7 +211,7 @@ public class MultiHexMapObject(CustomNode? owner) : MapObject(owner)
             walk.Advance();
         }
 
-        return result && mapContainer.Map.CanChangeTerrain(this, hexX, hexY, hexLevel, terrain: Resource.TerrainList);
+        return result && mapContainer.Map.CanChangeTerrain(this, hexX, hexY, hexLevel, terrainList: Resource.TerrainList);
     }
 
     // MAPOBJ.PAS:1138

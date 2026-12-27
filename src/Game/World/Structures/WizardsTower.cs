@@ -58,7 +58,7 @@ public partial class WizardsTower(CustomNode? owner) : Structure(owner)
             if (PlayerIdExtensions.ToOriginal(GetEngine().StrategicMap.SeatedPlayer) == tokenEvent.Param)
             {
                 Spell? spell = GetEngine().GamePack.SpellControl[Magic.Spells.SpellId.FromInt32(SpellIdExtensions.ToOriginal(SpellId))];
-                string format = DelphiFormat.Format(AbilityRules.TranslateResourceString(GetEngine(), S: s_theyTaughtYouSpellFormat), args: [spell.SpellName]);
+                string format = DelphiFormat.Format(AbilityRules.TranslateResourceString(GetEngine(), text: s_theyTaughtYouSpellFormat), args: [spell.SpellName]);
                 GetEngine().StrategicMap.ShowMessage(format);
             }
         }
@@ -77,15 +77,15 @@ public partial class WizardsTower(CustomNode? owner) : Structure(owner)
     }
 
     // WizardsTower.pas:126
-    public override void ArmyPlaced(ArmyHexSprite placedArmy)
+    public override void ArmyPlaced(ArmyHexSprite placedArmySprite)
     {
-        base.ArmyPlaced(placedArmy);
-        Player? player = GetEngine().StrategicMap.Players.GetPlayers(placedArmy.Army.Player);
-        if (player.PlayerType is (>= PlayerType.Cpu1 and <= PlayerType.Cpu3) or PlayerType.Cpu4 or PlayerType.Cpu5 && ValidAITarget(placedArmy.Army.Player))
+        base.ArmyPlaced(placedArmySprite);
+        Player? player = GetEngine().StrategicMap.Players.GetPlayers(placedArmySprite.Army.Player);
+        if (player.PlayerType is (>= PlayerType.Cpu1 and <= PlayerType.Cpu3) or PlayerType.Cpu4 or PlayerType.Cpu5 && ValidAITarget(placedArmySprite.Army.Player))
         {
             if (BuyCost() is { } cost)
             {
-                Army army = placedArmy.Army;
+                Army army = placedArmySprite.Army;
                 MapCoordinate location = HexGeometry.PackMapCoordinate(mapLevel: HexLevel, y: HexY, x: HexX);
                 AIGroup? group = army.Units
                     .Select(static troop => troop.Group)
@@ -111,7 +111,7 @@ public partial class WizardsTower(CustomNode? owner) : Structure(owner)
             {
                 case AITargetMode.Attack:
                     sbyte fieldPlayerNumber = (sbyte)PlayerIdExtensions.ToOriginal(Owner.GetPlayer());
-                    if (fieldPlayerNumber != PlayerIdExtensions.ToOriginal(info.Player) && (fieldPlayerNumber <= 0 || AbilityRules.ValidAttackRelation(info.Player, independentRelation: 0, targetPlayer: PlayerId.FromOriginal(fieldPlayerNumber), targetRace: 0, engine: GetEngine())) && ValidAITarget(info.Player))
+                    if (fieldPlayerNumber != PlayerIdExtensions.ToOriginal(info.Player) && (fieldPlayerNumber <= 0 || AbilityRules.ValidAttackRelation(info.Player, independentRelation: 0, targetPlayer: PlayerId.FromOriginal(fieldPlayerNumber), targetIndependentRelation: 0, engine: GetEngine())) && ValidAITarget(info.Player))
                     {
                         if (data.Priority < 10)
                         {
@@ -185,10 +185,10 @@ public partial class WizardsTower(CustomNode? owner) : Structure(owner)
 
         Player buyer = GetEngine().StrategicMap.Players.GetPlayers(player);
         return buyer.MagicControl.Spells.IndexOf(SpellIdExtensions.ToOriginal(SpellId)) != -1
-            ? new Verdict.Refused(AbilityRules.TranslateResourceString(GetEngine(), S: s_spellIsAlreadyResearchedText))
+            ? new Verdict.Refused(AbilityRules.TranslateResourceString(GetEngine(), text: s_spellIsAlreadyResearchedText))
             : BuyCost() is { } cost && buyer.Gems >= cost
                 ? Verdict.Allow
-                : new Verdict.Refused(AbilityRules.TranslateResourceString(GetEngine(), S: GameText.NotEnoughGoldText));
+                : new Verdict.Refused(AbilityRules.TranslateResourceString(GetEngine(), text: GameText.NotEnoughGoldText));
     }
 
     // WizardsTower.pas:243
@@ -228,7 +228,7 @@ public partial class WizardsTower(CustomNode? owner) : Structure(owner)
         public override int ResourceUserClassId() => WizardsTower.ClassId;
 
         // WizardsTower.pas:260
-        public override string ResourceEditName() => AbilityRules.TranslateResourceString(GetEngine(), S: s_wizardsTowerText);
+        public override string ResourceEditName() => AbilityRules.TranslateResourceString(GetEngine(), text: s_wizardsTowerText);
 
         private static readonly string s_wizardsTowerText = "Wizards Tower";
 

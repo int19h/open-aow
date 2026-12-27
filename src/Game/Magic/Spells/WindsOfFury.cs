@@ -15,7 +15,7 @@ public class WindsOfFury : CombatSpell
     // CombatSpells.pas:1889
     public WindsOfFury(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, spellId: SpellId.WindsOfFury)
     {
-        SpellName = AbilityRules.TranslateResourceString(GetEngine(), S: s_windsOfFuryText);
+        SpellName = AbilityRules.TranslateResourceString(GetEngine(), text: s_windsOfFuryText);
         CombatInfo = CombatInfo with
         {
             Attack = 8,

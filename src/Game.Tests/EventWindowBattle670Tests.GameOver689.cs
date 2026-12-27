@@ -317,8 +317,8 @@ public sealed partial class EventWindowBattle670Tests
         int secondRan = 0;
         MessageEventLog first = new(null, holder: map);
         MessageEventLog second = new(null, holder: map);
-        map.TriggerExecuteEventLog(first, immediate: false, done: static _ => throw new InvalidOperationException(FirstCallback));
-        map.TriggerExecuteEventLog(second, immediate: false, done: _ =>
+        map.TriggerExecuteEventLog(first, isImmediate: false, done: static _ => throw new InvalidOperationException(FirstCallback));
+        map.TriggerExecuteEventLog(second, isImmediate: false, done: _ =>
         {
             secondRan++;
             throw new InvalidOperationException(SecondCallback);
@@ -339,7 +339,7 @@ public sealed partial class EventWindowBattle670Tests
         List<string> reported = [];
         QueueMessage(map, text: "Open", reported: reported);
         MessageEventLog failing = new(null, holder: map);
-        map.TriggerExecuteEventLog(failing, immediate: false, done: _ =>
+        map.TriggerExecuteEventLog(failing, isImmediate: false, done: _ =>
         {
             reported.Add("Fails");
             throw new InvalidOperationException(FirstCallback);
@@ -524,11 +524,11 @@ public sealed partial class EventWindowBattle670Tests
 
         // Another window is open, and the log that fails leaves it alone. Its overlay stays with it.
         CombatTypeRequestEventLog open = NewQuestion((sbyte)PlayerIdExtensions.ToOriginal(human));
-        map.TriggerExecuteEventLog(open, immediate: false, done: static _ => { });
+        map.TriggerExecuteEventLog(open, isImmediate: false, done: static _ => { });
         Run(form, count: 5);
         string before = OverlayText(ui);
         FailingLog other = new(map);
-        map.TriggerExecuteEventLog(other, immediate: true, done: static _ => { });
+        map.TriggerExecuteEventLog(other, isImmediate: true, done: static _ => { });
         Run(form, count: 3);
         Note(failures, label: "another window", isRight: OverlayText(ui) == before && before == "49/49" && OpenWindows(ui).Count == 1, text: $"overlay={before} -> {OverlayText(ui)} open=[{string.Join(", ", values: OpenWindows(ui))}]");
         Finish(report, failures: failures);
@@ -540,13 +540,13 @@ public sealed partial class EventWindowBattle670Tests
         void Try(string label, Func<EventLog> first, Func<EventLog> second, Action prepare, Action repair)
         {
             EventLog shown = first();
-            map.TriggerExecuteEventLog(shown, immediate: false, done: static _ => { });
+            map.TriggerExecuteEventLog(shown, isImmediate: false, done: static _ => { });
             Run(form, count: 5);
             Assert.False(OverlayIsClear(ui));
             prepare();
             EventLog failing = second();
             int before = MessageCount(report);
-            map.TriggerExecuteEventLog(failing, immediate: true, done: static _ => { });
+            map.TriggerExecuteEventLog(failing, isImmediate: true, done: static _ => { });
             repair();
             Run(form, count: 5);
             Note(failures, label: label, isRight: MessageCount(report) - before == 1 && OverlayIsClear(ui) && OpenWindows(ui).Count == 0, text: $"messages={MessageCount(report) - before} overlay={OverlayText(ui)} open=[{string.Join(", ", values: OpenWindows(ui))}]");
@@ -590,7 +590,7 @@ public sealed partial class EventWindowBattle670Tests
         CombatEventLog log = new(null, holder: map);
         List<string> reported = [];
         int before = ExecuteMessageCount(report);
-        map.TriggerExecuteEventLog(log, immediate: false, done: _ => reported.Add("done"));
+        map.TriggerExecuteEventLog(log, isImmediate: false, done: _ => reported.Add("done"));
         Run(form, count: 5);
         EventLog? held = (EventLog?)typeof(FastBattleWindow).GetField("_event", bindingAttr: BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(ui.FastBattleWindow);
         int messages = ExecuteMessageCount(report) - before;
@@ -635,8 +635,8 @@ public sealed partial class EventWindowBattle670Tests
         int secondRan = 0;
         MessageEventLog first = new(null, holder: map);
         MessageEventLog second = new(null, holder: map);
-        map.TriggerExecuteEventLog(first, immediate: false, done: static _ => throw new InvalidOperationException(FirstCallback));
-        map.TriggerExecuteEventLog(second, immediate: false, done: _ => secondRan++);
+        map.TriggerExecuteEventLog(first, isImmediate: false, done: static _ => throw new InvalidOperationException(FirstCallback));
+        map.TriggerExecuteEventLog(second, isImmediate: false, done: _ => secondRan++);
         Exception? error = Record.Exception(map.ClearExecuteEventLogBuffer);
         _ = report.AppendLine($"emulated clear: leaving={error?.Message} secondRan={secondRan} queued={map.HasPendingEventLogs}");
         Assert.Equal(FirstCallback, actual: error?.Message);

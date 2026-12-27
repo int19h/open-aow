@@ -171,7 +171,7 @@ public partial class DiplomaticActionEventLog(CustomNode? owner, EngineObject ho
     }
 
     // Diplomacy.pas:1414
-    public override bool Execute(bool immediate, ExecuteTrigger trigger, ExecuteDoneEvent? done)
+    public override bool Execute(bool isImmediate, ExecuteTrigger trigger, ExecuteDoneEvent? done)
     {
         bool show = trigger == ExecuteTrigger.User;
         StrategicMap strategicMap = GetEngine().StrategicMap;
@@ -184,7 +184,7 @@ public partial class DiplomaticActionEventLog(CustomNode? owner, EngineObject ho
         show = show && (trigger == ExecuteTrigger.User || Action.Reaction != DiplomaticActionReaction.Ignore);
         if (show)
         {
-            strategicMap.TriggerExecuteEventLog(this, immediate: immediate, done);
+            strategicMap.TriggerExecuteEventLog(this, isImmediate: isImmediate, done);
             return true;
         }
         else

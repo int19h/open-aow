@@ -58,7 +58,7 @@ public class FloodEnchantment : GlobalEnchantment, ITurnCycle
     public FloodEnchantment(CustomNode? owner, EngineObject holder) : base(owner)
     {
         Holder = holder;
-        Name = AbilityRules.TranslateResourceString(GetEngine(), S: GameText.FloodText);
+        Name = AbilityRules.TranslateResourceString(GetEngine(), text: GameText.FloodText);
         EnchantmentType = GlobalEnchantmentType.Flood;
         FloodControl = new FloodControl(null) { Holder = CreationHolder() };
         DispelMana = 100;
@@ -115,7 +115,7 @@ public class FloodEnchantment : GlobalEnchantment, ITurnCycle
     // GlobalEnchantmentSpells.pas:1328
     public override Verdict CanDeactivate(PlayerId? player)
         => Removed
-            ? new Verdict.Refused(Format(AbilityRules.TranslateResourceString(GetEngine(), S: s_alreadyRemovedFormat), args: [Name]))
+            ? new Verdict.Refused(Format(AbilityRules.TranslateResourceString(GetEngine(), text: s_alreadyRemovedFormat), args: [Name]))
             : base.CanDeactivate(player);
 
     // GlobalEnchantmentSpells.pas:1338

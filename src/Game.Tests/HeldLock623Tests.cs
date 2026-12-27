@@ -264,7 +264,7 @@ public sealed class HeldLock623Tests
         Assert.Equal(1, Change(TerrainType.Steppe));
         Assert.Equal(2, reportCount);
 
-        int Change(TerrainType terrain) => map.ChangeTerrain(mapObject: null, X: 2, Y: 2, L: 0, radius: 0, terrainType: terrain.ToOriginal());
+        int Change(TerrainType terrain) => map.ChangeTerrain(mapObject: null, x: 2, y: 2, mapLevel: 0, radius: 0, terrainType: terrain.ToOriginal());
     }
 
     [Fact]

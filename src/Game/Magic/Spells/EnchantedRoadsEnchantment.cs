@@ -20,7 +20,7 @@ public class EnchantedRoadsEnchantment : GlobalEnchantment
     public EnchantedRoadsEnchantment(CustomNode? owner, EngineObject holder) : base(owner)
     {
         Holder = holder;
-        Name = AbilityRules.TranslateResourceString(GetEngine(), S: GameText.EnchantedRoadsText);
+        Name = AbilityRules.TranslateResourceString(GetEngine(), text: GameText.EnchantedRoadsText);
         EnchantmentType = GlobalEnchantmentType.None;
         DispelMana = 50;
     }
@@ -43,7 +43,7 @@ public class EnchantedRoadsEnchantment : GlobalEnchantment
     {
         Verdict verdict = base.CanActivate(player);
         return verdict.IsAllowed && GetEngine().StrategicMap.Players.GetPlayers(player).MagicControl.ActiveEnchantments.Contains(PlayerEnchantmentTypes.EnchantedRoads)
-            ? new Verdict.Refused(DelphiFormat.Format(AbilityRules.TranslateResourceString(GetEngine(), S: GameText.IsAlreadyActiveFormat), args: [GetName()]))
+            ? new Verdict.Refused(DelphiFormat.Format(AbilityRules.TranslateResourceString(GetEngine(), text: GameText.IsAlreadyActiveFormat), args: [GetName()]))
             : verdict;
     }
 

@@ -162,7 +162,7 @@ public sealed partial class EventWindowBattle670Tests
         // An immediate log that asks something gets its answer once when its window fails.
         List<string> answers = [];
         FailingLog question = new(map);
-        map.TriggerExecuteEventLog(question, immediate: true, done: _ => answers.Add("answer"));
+        map.TriggerExecuteEventLog(question, isImmediate: true, done: _ => answers.Add("answer"));
         Run(form, count: 5);
         Check("an immediate log that fails", isRight: answers.SequenceEqual(["answer"]) && map.AILockCount == 0);
         _ = report.AppendLine(string.Join(Environment.NewLine, values: failures));
@@ -201,7 +201,7 @@ public sealed partial class EventWindowBattle670Tests
             }
 
             EventLog log = make();
-            Attempt(() => map.TriggerExecuteEventLog(log, immediate: false, done: _ =>
+            Attempt(() => map.TriggerExecuteEventLog(log, isImmediate: false, done: _ =>
             {
                 closed.Add("Fails");
                 if (callbackFails)
@@ -415,7 +415,7 @@ public sealed partial class EventWindowBattle670Tests
                 Run(form, count: 5);
                 state += $"opened=[{string.Join(", ", values: OpenWindows(ui))}]";
                 EventLog second = make();
-                map.TriggerExecuteEventLog(second, immediate: true, done: _ => reported.Add("second"));
+                map.TriggerExecuteEventLog(second, isImmediate: true, done: _ => reported.Add("second"));
                 Run(form, count: 5);
                 state += $" after the second=[{string.Join(", ", values: reported)}] open=[{string.Join(", ", values: OpenWindows(ui))}]";
                 CloseAll(form);
@@ -457,7 +457,7 @@ public sealed partial class EventWindowBattle670Tests
         Run(form, count: 5);
         MessageEventLog second = new(null, holder: map);
         _ = second.Message.Add("second");
-        map.TriggerExecuteEventLog(second, immediate: true, done: null);
+        map.TriggerExecuteEventLog(second, isImmediate: true, done: null);
         CloseAll(form);
         Assert.Equal(["Fails"], reported);
         Assert.Equal(1, map.AILockCount);

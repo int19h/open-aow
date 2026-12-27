@@ -1213,12 +1213,12 @@ internal static partial class SpellSweep
             attackerRelation: casterArmy.IndependentRelation,
             attackerX: casterArmy.Location.X,
             attackerY: casterArmy.Location.Y,
-            attackerL: casterArmy.Location.MapLevel,
-            defenderPlayer: (byte)PlayerIdExtensions.ToOriginal(enemy.Player),
+            attackerMapLevel: casterArmy.Location.MapLevel,
+            defenderPlayerNumber: (byte)PlayerIdExtensions.ToOriginal(enemy.Player),
             defenderRelation: enemyField.GetIndependentRelation(),
             x: enemy.Location.X,
             y: enemy.Location.Y,
-            L: enemy.Location.MapLevel,
+            mapLevel: enemy.Location.MapLevel,
             logActions: true);
         if (!ready)
         {
@@ -1236,11 +1236,11 @@ internal static partial class SpellSweep
             MarkArmy(map, army: enemy, caster: marker);
         }
 
-        battle.InitializeDefaultArmies(army: casterArmy, x: casterArmy.Location.X, y: casterArmy.Location.Y, L: casterArmy.Location.MapLevel);
+        battle.InitializeDefaultArmies(army: casterArmy, x: casterArmy.Location.X, y: casterArmy.Location.Y, mapLevel: casterArmy.Location.MapLevel);
         if (FindCasterUnit(battle, hero: hero) is null && !ArmyEntered(battle, army: casterArmy))
         {
             // The neighbor scan skips an army whose sprite is not on the hex. Add the caster army itself.
-            _ = battle.AddArmy(casterArmy, side: CombatSideIndex.Attacker, x: casterArmy.Location.X, y: casterArmy.Location.Y, L: casterArmy.Location.MapLevel);
+            _ = battle.AddArmy(casterArmy, side: CombatSideIndex.Attacker, x: casterArmy.Location.X, y: casterArmy.Location.Y, mapLevel: casterArmy.Location.MapLevel);
         }
 
         if (FindCasterUnit(battle, hero: hero) is null)
@@ -1570,7 +1570,7 @@ internal static partial class SpellSweep
         {
             if (FindParkHex(map, hero: hero) is { } parkHex)
             {
-                InSynchronizedPlay(map, () => _ = extras[i].Place(parkHex.X, Y: parkHex.Y, L: parkHex.MapLevel, player: hero.Player, mode: UnitPlaceModes.NeglectEmptyPlayerLocation));
+                InSynchronizedPlay(map, () => _ = extras[i].Place(parkHex.X, y: parkHex.Y, mapLevel: parkHex.MapLevel, player: hero.Player, mode: UnitPlaceModes.NeglectEmptyPlayerLocation));
             }
         }
 
@@ -1815,7 +1815,7 @@ internal static partial class SpellSweep
 
         TacticalBattleUnitHexSprite sprite = new(null) { Holder = Engine(map) };
         sprite.Initialize(unit);
-        if (!combatMap.PlaceHex(sprite, hexX: hexX, hexY: hexY, L: 0))
+        if (!combatMap.PlaceHex(sprite, hexX: hexX, hexY: hexY, mapLevel: 0))
         {
             unit.UnitHexSprite = null;
         }
@@ -1933,9 +1933,9 @@ internal static partial class SpellSweep
             int oldX = sprite.HexX;
             int oldY = sprite.HexY;
             combatMap.Remove(sprite);
-            if (!combatMap.PlaceHex(sprite, hexX: hexX, hexY: hexY, L: 0))
+            if (!combatMap.PlaceHex(sprite, hexX: hexX, hexY: hexY, mapLevel: 0))
             {
-                _ = combatMap.PlaceHex(sprite, oldX, oldY, L: 0);
+                _ = combatMap.PlaceHex(sprite, oldX, oldY, mapLevel: 0);
             }
 
             neighborIndex++;
@@ -2075,7 +2075,7 @@ internal static partial class SpellSweep
             }
             else
             {
-                player.DiplomaticRelations.SetDiplomaticRelation(other.PlayerIndex, value: DiplomaticRelation.War);
+                player.DiplomaticRelations.SetDiplomaticRelation(other.PlayerIndex, relation: DiplomaticRelation.War);
             }
         }
 
@@ -2338,7 +2338,7 @@ internal static partial class SpellSweep
         {
             if (walk.X >= 0 && walk.Y >= 0 && walk.X < mapLevel.Width && walk.Y < mapLevel.Height)
             {
-                mapLevel.GetField(walk.X, y: walk.Y).SetExplored(player.PlayerIndex, value: false);
+                mapLevel.GetField(walk.X, y: walk.Y).SetExplored(player.PlayerIndex, isExplored: false);
             }
 
             walk.Advance();
@@ -2380,9 +2380,9 @@ internal static partial class SpellSweep
         while (walk.Radius <= ViewDiskRadius)
         {
             if (walk.X >= 0 && walk.Y >= 0 && walk.X < mapLevel.Width && walk.Y < mapLevel.Height
-                && !map.VisibleForPlayer(walk.X, Y: walk.Y, level: location.MapLevel, player: warPlayer.PlayerIndex))
+                && !map.VisibleForPlayer(walk.X, y: walk.Y, mapLevel: location.MapLevel, player: warPlayer.PlayerIndex))
             {
-                mapLevel.GetField(walk.X, y: walk.Y).SetExplored(warPlayer.PlayerIndex, value: true);
+                mapLevel.GetField(walk.X, y: walk.Y).SetExplored(warPlayer.PlayerIndex, isExplored: true);
             }
 
             walk.Advance();
@@ -2857,10 +2857,10 @@ internal static partial class SpellSweep
     }
 
     private static void SetTerrain(StrategicMap map, int hexX, int hexY, int level, TerrainType terrain)
-        => InSynchronizedPlay(map, () => _ = map.ChangeTerrain(null, X: hexX, Y: hexY, L: level, radius: 0, terrainType: (int)terrain));
+        => InSynchronizedPlay(map, () => _ = map.ChangeTerrain(null, x: hexX, y: hexY, mapLevel: level, radius: 0, terrainType: (int)terrain));
 
     private static void RazeCity(StrategicMap map, City city)
-        => InSynchronizedPlay(map, () => city.SetRazed(value: true));
+        => InSynchronizedPlay(map, () => city.SetRazed(isRazed: true));
 
     private static MapCoordinate? FindFirstRangeHex(StrategicMap map, Hero hero, int range)
     {
@@ -3312,7 +3312,7 @@ internal static partial class SpellSweep
         using (unit.PinOperation())
         {
             ArmyHexSprite? sprite = null;
-            InSynchronizedPlay(map, () => sprite = unit.Place(at.X, Y: at.Y, L: at.MapLevel, player: owner, mode: UnitPlaceModes.NeglectEmptyPlayerLocation));
+            InSynchronizedPlay(map, () => sprite = unit.Place(at.X, y: at.Y, mapLevel: at.MapLevel, player: owner, mode: UnitPlaceModes.NeglectEmptyPlayerLocation));
             placed = sprite is not null;
             if (!placed)
             {
@@ -3731,7 +3731,7 @@ internal static partial class SpellSweep
                 for (int x = 0; x < mapLevel.Width; x++)
                 {
                     MapField field = mapLevel.GetField(x, y: y);
-                    field.SetExplored(player.PlayerIndex, value: true);
+                    field.SetExplored(player.PlayerIndex, isExplored: true);
                     field.SetFogCount(1);
                 }
             }

@@ -111,12 +111,12 @@ public sealed class GlobalMagicControl : EngineObject
     private int OriginalOutOfManaIndex(PlayerId? player)
     {
         int index = Enchantments.GetCount() - 1;
-        for (int i = index; i >= 0; i--)
+        for (int enchantmentIndex = index; enchantmentIndex >= 0; enchantmentIndex--)
         {
-            GlobalEnchantment enchantment = Enchantments.GetEnchantments(i);
+            GlobalEnchantment enchantment = Enchantments.GetEnchantments(enchantmentIndex);
             if (enchantment.PlayerIndex == player && enchantment.GetUpkeep() < Enchantments.GetEnchantments(index).GetUpkeep())
             {
-                index = i;
+                index = enchantmentIndex;
             }
         }
 
@@ -129,13 +129,13 @@ public sealed class GlobalMagicControl : EngineObject
     {
         int? index = null;
         int lowestUpkeep = 0;
-        for (int i = Enchantments.GetCount() - 1; i >= 0; i--)
+        for (int enchantmentIndex = Enchantments.GetCount() - 1; enchantmentIndex >= 0; enchantmentIndex--)
         {
-            GlobalEnchantment enchantment = Enchantments.GetEnchantments(i);
+            GlobalEnchantment enchantment = Enchantments.GetEnchantments(enchantmentIndex);
             int upkeep = enchantment.GetUpkeep();
             if (enchantment.PlayerIndex == player && upkeep > 0 && (index is null || upkeep < lowestUpkeep))
             {
-                index = i;
+                index = enchantmentIndex;
                 lowestUpkeep = upkeep;
             }
         }
@@ -272,12 +272,12 @@ public sealed class GlobalMagicControl : EngineObject
             Verdict verdict = enchantment.CanRemove(player);
             if (verdict.IsAllowed)
             {
-                ChangeGlobalMagicTokenEvent eventValue = CreateChangeMagicTokenEvent();
-                eventValue.Mode = ChangeGlobalMagicTokenEventMode.RemoveEnchantment;
-                eventValue.EnchantmentId = enchantment.EnchantmentId;
-                eventValue.PlayerIndex = PlayerId.FromOriginal((byte)PlayerIdExtensions.ToOriginal(player));
-                TokenControl eventControl = GetEngine().StrategicMap.TokenManager.GetTokenControl(player);
-                eventControl.AddEvent(eventValue);
+                ChangeGlobalMagicTokenEvent tokenEvent = CreateChangeMagicTokenEvent();
+                tokenEvent.Mode = ChangeGlobalMagicTokenEventMode.RemoveEnchantment;
+                tokenEvent.EnchantmentId = enchantment.EnchantmentId;
+                tokenEvent.PlayerIndex = PlayerId.FromOriginal((byte)PlayerIdExtensions.ToOriginal(player));
+                TokenControl tokenControl = GetEngine().StrategicMap.TokenManager.GetTokenControl(player);
+                tokenControl.AddEvent(tokenEvent);
                 return true;
             }
             else

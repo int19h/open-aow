@@ -27,7 +27,7 @@ public class IncomeSource(CustomNode? owner) : EngineObject(owner)
         if (location.IsPlaced)
         {
             GetEngine().StrategicMap.CenterViewTo(x, y, mapLevel);
-            GetEngine().StrategicMap.PlayCenterAnimation(x, y, L: mapLevel);
+            GetEngine().StrategicMap.PlayCenterAnimation(x, y, mapLevel: mapLevel);
         }
     }
 }

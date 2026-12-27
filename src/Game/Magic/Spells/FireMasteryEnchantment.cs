@@ -18,7 +18,7 @@ public class FireMasteryEnchantment : GlobalEnchantment, ITurnCycle
     public FireMasteryEnchantment(CustomNode? owner, EngineObject holder) : base(owner)
     {
         Holder = holder;
-        Name = AbilityRules.TranslateResourceString(GetEngine(), S: GameText.FireMasteryText);
+        Name = AbilityRules.TranslateResourceString(GetEngine(), text: GameText.FireMasteryText);
         EnchantmentType = GlobalEnchantmentType.FireMastery;
         DispelMana = 175;
     }
@@ -64,7 +64,7 @@ public class FireMasteryEnchantment : GlobalEnchantment, ITurnCycle
     // GlobalEnchantmentSpells.pas:1653
     public override Verdict CanActivate(PlayerId? player)
         => GetEngine().StrategicMap.Players.GetPlayers(player).MagicControl.ActiveEnchantments.Contains(PlayerEnchantmentTypes.FireMastery)
-            ? new Verdict.Refused(Format(AbilityRules.TranslateResourceString(GetEngine(), S: GameText.IsAlreadyActiveFormat), args: [GetName()]))
+            ? new Verdict.Refused(Format(AbilityRules.TranslateResourceString(GetEngine(), text: GameText.IsAlreadyActiveFormat), args: [GetName()]))
             : Verdict.Allow;
 
     // GlobalEnchantmentSpells.pas:1663
@@ -106,7 +106,7 @@ public class FireMasteryEnchantment : GlobalEnchantment, ITurnCycle
                     {
                         if (GetEngine().StrategicMap.Random(10_000) < chance * factor)
                         {
-                            Fire? fire = GetEngine().GamePack.FireControl.PlaceFire(x, y, L: mapLevel, fireType: FireType.Large);
+                            Fire? fire = GetEngine().GamePack.FireControl.PlaceFire(x, y, mapLevel: mapLevel, fireType: FireType.Large);
                             if (fire is not null)
                             {
                                 if (hasExplosions)

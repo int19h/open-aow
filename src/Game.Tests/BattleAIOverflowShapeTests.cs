@@ -180,8 +180,8 @@ public sealed class BattleAIOverflowShapeTests
         CombatMoveControlSettings settings = arena.Settings;
         settings.SetupMovePointData(width: 20, height: 20, levelCount: 1);
         settings.SetupLevel(0);
-        settings.SetMovePoints(x: 8, y: 8, level: 0, value: 0);
-        settings.SetMovePoints(x: destinationX, y: destinationY, level: 0, value: 3);
+        settings.SetMovePoints(x: 8, y: 8, level: 0, movePoints: 0);
+        settings.SetMovePoints(x: destinationX, y: destinationY, level: 0, movePoints: 3);
         settings.SetSourcePosition(x: 8, y: 8, level: 0);
         settings.Status = MoveControlSettingsStatus.Processed;
         SetHeroMoves(arena.BattleAI, value: int.MaxValue);

@@ -33,7 +33,7 @@ public sealed partial class ProductionPlaceControl(CustomNode? owner) : Producti
         ProductionPlace productionPlace = ProductionPlace;
         int hexY = productionPlace.HexY;
         int hexX = productionPlace.HexX;
-        bool result = Settings.Unit!.Place(hexX, hexY, L: productionPlace.HexLevel, productionPlace.Player, mode: UnitPlaceModes.ScanArea) is not null;
+        bool result = Settings.Unit!.Place(hexX, hexY, mapLevel: productionPlace.HexLevel, productionPlace.Player, mode: UnitPlaceModes.ScanArea) is not null;
         if (result && ProductionPlace.GetMagicSphere() != Magic.MagicSphere.None && Settings.Unit!.ExpandAbility(AbilityId.Summoned))
         {
             UnitEnchantment enchantment = Settings.Unit!.GetAbilityData<UnitEnchantmentAbilityData>(AbilityId.Summoned).Enchantment;
@@ -50,7 +50,7 @@ public sealed partial class ProductionPlaceControl(CustomNode? owner) : Producti
             log.Player = productionPlace.Player;
             string unitName = Settings.Unit!.GetName();
             string placeName = ProductionPlace.GetName();
-            log.Text = DelphiFormat.Format(AbilityRules.TranslateResourceString(GetEngine(), S: GameText.ProducedFormat), args: [unitName, placeName]);
+            log.Text = DelphiFormat.Format(AbilityRules.TranslateResourceString(GetEngine(), text: GameText.ProducedFormat), args: [unitName, placeName]);
             log.SetLocation(y: productionPlace.HexY, x: productionPlace.HexX, level: productionPlace.HexLevel);
             // The log reads the day and player of its creator engine, so it lands on that engine's map too.
             EventLogbook logbook = strategicMap.Players.GetPlayers(log.Player).EventLogbook;
@@ -71,7 +71,7 @@ public sealed partial class ProductionPlaceControl(CustomNode? owner) : Producti
         UnitProduction? unitProduction = UnitProductions.GetItem(Settings.UnitProductionIndex);
         string unitName = GetEngine().GamePack.UnitResources.GetUnitResource(unitProduction.UnitIndex).GetUnitName();
         string placeName = ProductionPlace.GetName();
-        log.Text = DelphiFormat.Format(AbilityRules.TranslateResourceString(GetEngine(), S: GameText.InstalledFormat), args: [unitName, placeName]);
+        log.Text = DelphiFormat.Format(AbilityRules.TranslateResourceString(GetEngine(), text: GameText.InstalledFormat), args: [unitName, placeName]);
         log.SetLocation(y: productionPlace.HexY, x: productionPlace.HexX, level: productionPlace.HexLevel);
         // The log reads the day and player of its creator engine, so it lands on that engine's map too.
         EventLogbook logbook = strategicMap.Players.GetPlayers(log.Player).EventLogbook;

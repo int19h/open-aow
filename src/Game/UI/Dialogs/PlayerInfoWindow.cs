@@ -103,12 +103,10 @@ public sealed partial class PlayerInfoWindow(UIContext ui) : UIModule(ui)
         object? objectValue = EventList.Items.Objects[drawItem];
         StrategicMap strategicMap = UI.Engine.StrategicMap;
         int? leftIcon = strategicMap.Players.GetPlayers(strategicMap.SeatedPlayer).EventLogbook[ObjectToInt(objectValue)].LeftIcon;
-        object? middleEventObject = EventList.Items.Objects[drawItem];
         StrategicMap engineStrategicMap = UI.Engine.StrategicMap;
-        int? middleIcon = engineStrategicMap.Players.GetPlayers(engineStrategicMap.SeatedPlayer).EventLogbook[ObjectToInt(middleEventObject)].MiddleIcon;
-        object? rightEventObject = EventList.Items.Objects[drawItem];
+        int? middleIcon = engineStrategicMap.Players.GetPlayers(engineStrategicMap.SeatedPlayer).EventLogbook[ObjectToInt(objectValue)].MiddleIcon;
         StrategicMap getPlayersStrategicMap = UI.Engine.StrategicMap;
-        int? rightIcon = getPlayersStrategicMap.Players.GetPlayers(getPlayersStrategicMap.SeatedPlayer).EventLogbook[ObjectToInt(rightEventObject)].RightIcon;
+        int? rightIcon = getPlayersStrategicMap.Players.GetPlayers(getPlayersStrategicMap.SeatedPlayer).EventLogbook[ObjectToInt(objectValue)].RightIcon;
         if (leftIcon is >= 0 and int left)
         {
             if (middleIcon is null)
@@ -162,7 +160,7 @@ public sealed partial class PlayerInfoWindow(UIContext ui) : UIModule(ui)
             if (x > -1)
             {
                 strategicMap.CenterViewTo(x, y, mapLevel);
-                UI.Engine.StrategicMap.PlayCenterAnimation(x, y, L: mapLevel);
+                UI.Engine.StrategicMap.PlayCenterAnimation(x, y, mapLevel: mapLevel);
             }
         }
     }

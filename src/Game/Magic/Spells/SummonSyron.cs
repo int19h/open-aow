@@ -10,7 +10,7 @@ public class SummonSyron : SummonSpell
     // SummonSpells.pas:328
     public SummonSyron(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, spellId: SpellId.SummonSyron)
     {
-        SpellName = AbilityRules.TranslateResourceString(GetEngine(), S: s_summonSyronText);
+        SpellName = AbilityRules.TranslateResourceString(GetEngine(), text: s_summonSyronText);
         BaseManaCost = 5;
         SpellLevel = 4;
         MagicSphere = MagicSphere.Cosmos;

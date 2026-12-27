@@ -12,7 +12,7 @@ public class Disjunction : Spell
     // GlobalSpells.pas:931
     public Disjunction(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, spellId: SpellId.Disjunction)
     {
-        SpellName = AbilityRules.TranslateResourceString(GetEngine(), S: s_disjunctionText);
+        SpellName = AbilityRules.TranslateResourceString(GetEngine(), text: s_disjunctionText);
         SpellType = SpellType.Global;
         BaseManaCost = 0;
         SpellLevel = 2;
@@ -33,7 +33,7 @@ public class Disjunction : Spell
         }
 
         return count == 0
-            ? new Verdict.Refused(AbilityRules.TranslateResourceString(GetEngine(), S: s_noGlobalOpponentEnchantmentsActiveText))
+            ? new Verdict.Refused(AbilityRules.TranslateResourceString(GetEngine(), text: s_noGlobalOpponentEnchantmentsActiveText))
             : Verdict.Allow;
     }
 

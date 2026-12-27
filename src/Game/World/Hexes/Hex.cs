@@ -44,10 +44,10 @@ public class Hex(CustomNode? owner) : AbstractHexagon(owner)
         if (message.HexNumber == 0 && message.TerrainNumber >= 0 && GetTerrain(0).ToOriginal() != message.TerrainNumber)
         {
             int classId = base.Resource.EngineClass.ClassId;
-            MapObjectResource? r = GetEngine().GamePack.HexControl.GetRandomResource(terrainType: message.TerrainNumber, classId);
-            if (r is not null)
+            MapObjectResource? replacement = GetEngine().GamePack.HexControl.GetRandomResource(terrainType: message.TerrainNumber, classId);
+            if (replacement is not null)
             {
-                SetResource(r);
+                SetResource(replacement);
                 UpdateTransitions();
                 GetEngine().StrategicMap.InvalidateStaticScene(Owner.HexX, Owner.HexY, Owner.HexLevel);
             }
@@ -56,7 +56,7 @@ public class Hex(CustomNode? owner) : AbstractHexagon(owner)
                 int hexLevel = HexLevel;
                 int hexY = HexY;
                 int hexX = HexX;
-                _ = base.Resource.Engine.GamePack.HexControl.Place(GetEngine().StrategicMap.MapContainer, hexX, hexY, L: hexLevel, terrainType: message.TerrainNumber);
+                _ = base.Resource.Engine.GamePack.HexControl.Place(GetEngine().StrategicMap.MapContainer, hexX, hexY, mapLevel: hexLevel, terrainType: message.TerrainNumber);
             }
         }
     }
@@ -71,14 +71,14 @@ public class Hex(CustomNode? owner) : AbstractHexagon(owner)
                 int hexLevel = HexLevel;
                 int hexY = HexY;
                 int hexX = HexX;
-                _ = base.Resource.Engine.GamePack.HexControl.Place(GetEngine().StrategicMap.MapContainer, hexX, hexY, L: hexLevel, terrainType: message.TerrainNumber);
+                _ = base.Resource.Engine.GamePack.HexControl.Place(GetEngine().StrategicMap.MapContainer, hexX, hexY, mapLevel: hexLevel, terrainType: message.TerrainNumber);
             }
             else
             {
                 int hexLevel = HexLevel;
                 int hexY = HexY;
                 int hexX = HexX;
-                _ = base.Resource.Engine.GamePack.HexControl.Place(GetEngine().StrategicMap.MapContainer, hexX, hexY, L: hexLevel, terrainType: 0);
+                _ = base.Resource.Engine.GamePack.HexControl.Place(GetEngine().StrategicMap.MapContainer, hexX, hexY, mapLevel: hexLevel, terrainType: 0);
             }
         }
     }
@@ -111,48 +111,48 @@ public class Hex(CustomNode? owner) : AbstractHexagon(owner)
     // AoWHex.pas:150 (Hexagon.pas:70 is empty)
     public virtual void UpdateTransition(int side)
     {
-        bool shifted = false;
+        bool isShifted = false;
         Transitions[side] = NoTransition;
         TransitionSides &= SideClear[side];
         MapLevel mapLevel = Owner.Owner;
-        (int nHexX, int nHexY) = HexGeometry.HexNumberToHex(SideHexNumber[side]);
-        (nHexX, nHexY) = HexGeometry.TranslateHex(0, 0, Owner.HexX, Owner.HexY, nHexX, nHexY);
-        if (nHexX >= 0 && nHexY >= 0 && mapLevel.Width > nHexX && mapLevel.Height > nHexY)
+        (int neighbourHexX, int neighbourHexY) = HexGeometry.HexNumberToHex(SideHexNumber[side]);
+        (neighbourHexX, neighbourHexY) = HexGeometry.TranslateHex(0, 0, Owner.HexX, Owner.HexY, neighbourHexX, neighbourHexY);
+        if (neighbourHexX >= 0 && neighbourHexY >= 0 && mapLevel.Width > neighbourHexX && mapLevel.Height > neighbourHexY)
         {
             // A neighbour without a terrain yet reads -1, as in the original, so the test below skips it
             // while the map is set up (AoWHex.pas:150).
-            int neighbourTerrain = mapLevel.GetField(nHexX, nHexY).TerrainNumber;
-            int ownTerrain = GetTerrain(0).ToOriginal();
-            if (ownTerrain != neighbourTerrain && ownTerrain >= 0 && neighbourTerrain is >= 0 and not 8 and not 7 and not 15 && ownTerrain != 15)
+            int neighbourTerrainNumber = mapLevel.GetField(neighbourHexX, neighbourHexY).TerrainNumber;
+            int ownTerrainNumber = GetTerrain(0).ToOriginal();
+            if (ownTerrainNumber != neighbourTerrainNumber && ownTerrainNumber >= 0 && neighbourTerrainNumber is >= 0 and not 8 and not 7 and not 15 && ownTerrainNumber != 15)
             {
-                if (ownTerrain == 9)
+                if (ownTerrainNumber == 9)
                 {
-                    if (neighbourTerrain is 10 or 13)
+                    if (neighbourTerrainNumber is 10 or 13)
                     {
                         int random = PresentationRandom.Draw(3);
                         Transitions[side] = (byte)((random * 3) + side + 182);
                     }
                     else
                     {
-                        if (neighbourTerrain is not 8 and not 7)
+                        if (neighbourTerrainNumber is not 8 and not 7)
                         {
                             Transitions[side] = (byte)(side + 147);
-                            shifted = true;
+                            isShifted = true;
                         }
                     }
                 }
                 else
                 {
-                    if (neighbourTerrain == 9)
+                    if (neighbourTerrainNumber == 9)
                     {
-                        if (ownTerrain is 10 or 13)
+                        if (ownTerrainNumber is 10 or 13)
                         {
                             int random = PresentationRandom.Draw(3);
                             Transitions[side] = (byte)((random * 3) + side + 182);
                         }
                         else
                         {
-                            if (ownTerrain is not 8 and not 7)
+                            if (ownTerrainNumber is not 8 and not 7)
                             {
                                 Transitions[side] = (byte)(side + 144);
                             }
@@ -160,26 +160,26 @@ public class Hex(CustomNode? owner) : AbstractHexagon(owner)
                     }
                     else
                     {
-                        if (ownTerrain == 13)
+                        if (ownTerrainNumber == 13)
                         {
-                            if (neighbourTerrain == 10)
+                            if (neighbourTerrainNumber == 10)
                             {
                                 Transitions[side] = (byte)(side + 208);
                             }
                             else
                             {
                                 Transitions[side] = (byte)(side + 217);
-                                shifted = true;
+                                isShifted = true;
                             }
                         }
                         else
                         {
-                            if (neighbourTerrain == 13)
+                            if (neighbourTerrainNumber == 13)
                             {
-                                if (ownTerrain == 10)
+                                if (ownTerrainNumber == 10)
                                 {
                                     Transitions[side] = (byte)(side + 211);
-                                    shifted = true;
+                                    isShifted = true;
                                 }
                                 else
                                 {
@@ -188,45 +188,45 @@ public class Hex(CustomNode? owner) : AbstractHexagon(owner)
                             }
                             else
                             {
-                                if (ownTerrain == 10)
+                                if (ownTerrainNumber == 10)
                                 {
                                     Transitions[side] = (byte)(side + 163);
-                                    shifted = true;
+                                    isShifted = true;
                                 }
                                 else
                                 {
-                                    if (neighbourTerrain == 10)
+                                    if (neighbourTerrainNumber == 10)
                                     {
                                         Transitions[side] = (byte)(side + 160);
                                     }
                                     else
                                     {
-                                        if (neighbourTerrain is not 0 and not 6)
+                                        if (neighbourTerrainNumber is not 0 and not 6)
                                         {
-                                            if (ownTerrain == 6)
+                                            if (ownTerrainNumber == 6)
                                             {
                                                 // { Original unreachable branch retained: the outer condition excludes terrain 0. }
-                                                if (neighbourTerrain == 0)
+                                                if (neighbourTerrainNumber == 0)
                                                 {
                                                     Transitions[side] = (byte)(side + 96);
                                                 }
                                                 else
                                                 {
-                                                    Transitions[side] = (byte)((byte)(neighbourTerrain << 4) + 3 + side);
-                                                    shifted = true;
+                                                    Transitions[side] = (byte)((byte)(neighbourTerrainNumber << 4) + 3 + side);
+                                                    isShifted = true;
                                                 }
                                             }
                                             else
                                             {
-                                                if (ownTerrain == 0)
+                                                if (ownTerrainNumber == 0)
                                                 {
                                                     Transitions[side] = (byte)(side + 3);
-                                                    shifted = true;
+                                                    isShifted = true;
                                                 }
                                                 else
                                                 {
                                                     int random = PresentationRandom.Draw(3);
-                                                    Transitions[side] = (byte)((random * 3) + (byte)(ownTerrain << 4) + side + 6);
+                                                    Transitions[side] = (byte)((random * 3) + (byte)(ownTerrainNumber << 4) + side + 6);
                                                 }
                                             }
                                         }
@@ -245,7 +245,7 @@ public class Hex(CustomNode? owner) : AbstractHexagon(owner)
             if (GetResource<HexagonResource>().TransitionLibrary?.GetSafe(Transitions[side]) is not null)
             {
                 TransitionSides = (TransitionSides + (1 << side)).TruncateToByte();
-                if (shifted)
+                if (isShifted)
                 {
                     TransitionSides = (TransitionSides + (1 << (side + 3))).TruncateToByte();
                 }
@@ -275,8 +275,8 @@ public class Hex(CustomNode? owner) : AbstractHexagon(owner)
 
         private bool IsUnregisteredTerrain()
         {
-            int terrain = TerrainList.Terrain[0].ToOriginal();
-            return (byte)terrain is 0 or 6;
+            int terrainNumber = TerrainList.Terrain[0].ToOriginal();
+            return (byte)terrainNumber is 0 or 6;
         }
     }
 }

@@ -22,11 +22,11 @@ public sealed record ResearchSpell(int Index) : ProductionOrder
         UnitProduction production = control.UnitProductions.GetItem(Index);
         if (production is null)
         {
-            return AbilityRules.TranslateResourceString(control.GetEngine(), S: GameTables.UnknownText);
+            return AbilityRules.TranslateResourceString(control.GetEngine(), text: GameTables.UnknownText);
         }
 
         string unitName = control.GetEngine().GamePack.UnitResources.GetUnitResource(production.UnitIndex).GetUnitName();
-        return AbilityRules.Format(AbilityRules.TranslateResourceString(control.GetEngine(), S: GameText.InstallFormat), arguments: [unitName]);
+        return AbilityRules.Format(AbilityRules.TranslateResourceString(control.GetEngine(), text: GameText.InstallFormat), arguments: [unitName]);
     }
 
     public override string NameProgressive(ProductionControl control)
@@ -34,11 +34,11 @@ public sealed record ResearchSpell(int Index) : ProductionOrder
         UnitProduction production = control.UnitProductions.GetItem(Index);
         if (production is null)
         {
-            return AbilityRules.TranslateResourceString(control.GetEngine(), S: GameTables.UnknownText);
+            return AbilityRules.TranslateResourceString(control.GetEngine(), text: GameTables.UnknownText);
         }
 
         string unitName = control.GetEngine().GamePack.UnitResources.GetUnitResource(production.UnitIndex).GetUnitName();
-        return AbilityRules.Format(AbilityRules.TranslateResourceString(control.GetEngine(), S: s_installingFormat), arguments: [unitName]);
+        return AbilityRules.Format(AbilityRules.TranslateResourceString(control.GetEngine(), text: s_installingFormat), arguments: [unitName]);
     }
 
     public override Verdict CanExecute(ProductionControl control)
@@ -46,7 +46,7 @@ public sealed record ResearchSpell(int Index) : ProductionOrder
         Player player = control.GetEngine().StrategicMap.Players.GetPlayers(control.GetPlayer());
         return control.UnitResearchGold(Index) <= player.Gems
             ? AllowWithWaitingNote(control)
-            : new Verdict.Refused(AbilityRules.TranslateResourceString(control.GetEngine(), S: GameText.NotEnoughGoldText));
+            : new Verdict.Refused(AbilityRules.TranslateResourceString(control.GetEngine(), text: GameText.NotEnoughGoldText));
     }
 
     public override void Execute(ProductionControl control)
@@ -82,7 +82,7 @@ public sealed record ResearchSpell(int Index) : ProductionOrder
     {
         // The screens draw the running order, and its index names a production of the control.
         Unit unit = control.CreateUnitProduction(Index)!;
-        _ = lines.Add(AbilityRules.TranslateResourceString(control.GetEngine(), S: s_installingText));
+        _ = lines.Add(AbilityRules.TranslateResourceString(control.GetEngine(), text: s_installingText));
         _ = lines.Add(unit.GetName());
         unit.Dispose();
     }

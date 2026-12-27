@@ -17,7 +17,7 @@ public class HealingAbility : TouchAbility
     // AoWAb.PAS:3616
     public HealingAbility(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, abilityId: AbilityId.Healing)
     {
-        AbilityName = AbilityRules.TranslateResourceString(GetEngine(), S: s_healingText);
+        AbilityName = AbilityRules.TranslateResourceString(GetEngine(), text: s_healingText);
         SelectionTypes = AbilitySelectionTypes.Unit | AbilitySelectionTypes.UseItem | AbilitySelectionTypes.Editor;
         AbilityType = AbilityType.Enhancement;
     }
@@ -31,7 +31,7 @@ public class HealingAbility : TouchAbility
         }
         else
         {
-            string used = AbilityRules.TranslateResourceString(GetEngine(), S: GameText.UsedText);
+            string used = AbilityRules.TranslateResourceString(GetEngine(), text: GameText.UsedText);
             return $"{AbilityName} ({LowerCase(used)})";
         }
     }
@@ -105,10 +105,10 @@ public class HealingAbility : TouchAbility
         if (verdict.IsAllowed)
         {
             Troop? troop = owner as Troop;
-            string healing = AbilityRules.TranslateResourceString(GetEngine(), S: s_healingText);
+            string healing = AbilityRules.TranslateResourceString(GetEngine(), text: s_healingText);
             HealingUnitSelector selector = new(this)
             {
-                Caption = AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), S: GameText.SelectUnitFormat), arguments: [healing]),
+                Caption = AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), text: GameText.SelectUnitFormat), arguments: [healing]),
             };
             UnitSelectionActivation activation = new(null)
             {

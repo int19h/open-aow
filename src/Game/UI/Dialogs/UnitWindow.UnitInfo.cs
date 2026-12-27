@@ -51,13 +51,10 @@ public sealed partial class UnitWindow
                 string raceNames = UI.Engine.TranslateResourceString(GameTables.RaceNames[race]);
                 UI.UnitWindow.TypeValueLabel.Text = raceNames;
                 UI.UnitWindow.RelationIcon.Visible = true;
-                int uRace = selectedUnit.GetRace();
                 StrategicMap strategicMap = UI.Engine.StrategicMap;
-                Status playerRelation = strategicMap.Races.GetRace(uRace).GetPlayerRelation(strategicMap.SeatedPlayer);
+                Status playerRelation = strategicMap.Races.GetRace(race).GetPlayerRelation(strategicMap.SeatedPlayer);
                 UI.UnitWindow.RelationIcon.CurrentImage = (int)playerRelation + 11;
-                int race2 = selectedUnit.GetRace();
-                Status playerRelation2 = strategicMap.Races.GetRace(race2).GetPlayerRelation(strategicMap.SeatedPlayer);
-                string status = UI.Engine.TranslateResourceString(GameTables.StatusTexts[(int)playerRelation2]);
+                string status = UI.Engine.TranslateResourceString(GameTables.StatusTexts[(int)playerRelation]);
                 UI.UnitWindow.RelationValueLabel.Text = status;
             }
             else

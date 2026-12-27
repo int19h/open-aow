@@ -245,16 +245,16 @@ public sealed class ProductionOrderTests
     // reads no unit production.
     private static string OldName(int id, int parameter, bool city, MagicSphere sphere)
     {
-        string result = AbilityRules.TranslateResourceString(EngineFixture.Engine, S: GameTables.UnknownText);
+        string result = AbilityRules.TranslateResourceString(EngineFixture.Engine, text: GameTables.UnknownText);
         if (city)
         {
             switch (OldCityAction(id))
             {
-                case CityAction.Trade: return AbilityRules.TranslateResourceString(EngineFixture.Engine, S: GameText.ProduceMerchandiseText);
-                case CityAction.Upgrade: return AbilityRules.TranslateResourceString(EngineFixture.Engine, S: GameText.UpgradeText);
-                case CityAction.Migrate: return DelphiFormat.Format(AbilityRules.TranslateResourceString(EngineFixture.Engine, S: Migrate.MigrateFormat), args: [AbilityRules.TranslateResourceString(EngineFixture.Engine, S: GameTables.RaceNamesPluralTexts[parameter])]);
-                case CityAction.Loot: return AbilityRules.TranslateResourceString(EngineFixture.Engine, S: GameText.LootText);
-                case CityAction.Fortify: return AbilityRules.TranslateResourceString(EngineFixture.Engine, S: GameText.FortifyText);
+                case CityAction.Trade: return AbilityRules.TranslateResourceString(EngineFixture.Engine, text: GameText.ProduceMerchandiseText);
+                case CityAction.Upgrade: return AbilityRules.TranslateResourceString(EngineFixture.Engine, text: GameText.UpgradeText);
+                case CityAction.Migrate: return DelphiFormat.Format(AbilityRules.TranslateResourceString(EngineFixture.Engine, text: Migrate.MigrateFormat), args: [AbilityRules.TranslateResourceString(EngineFixture.Engine, text: GameTables.RaceNamesPluralTexts[parameter])]);
+                case CityAction.Loot: return AbilityRules.TranslateResourceString(EngineFixture.Engine, text: GameText.LootText);
+                case CityAction.Fortify: return AbilityRules.TranslateResourceString(EngineFixture.Engine, text: GameText.FortifyText);
                 case CityAction.None:
                     break;
                 case CityAction.Raze:
@@ -269,7 +269,7 @@ public sealed class ProductionOrderTests
         }
         else if (id == 10)
         {
-            return AbilityRules.TranslateResourceString(EngineFixture.Engine, S: sphere != MagicSphere.None ? Trade.GenerateExtraPowerText : GameText.ProduceMerchandiseText);
+            return AbilityRules.TranslateResourceString(EngineFixture.Engine, text: sphere != MagicSphere.None ? Trade.GenerateExtraPowerText : GameText.ProduceMerchandiseText);
         }
         return result;
     }

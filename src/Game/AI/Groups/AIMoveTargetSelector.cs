@@ -303,7 +303,7 @@ public sealed class AIMoveTargetSelector : EngineObject
                             if (Mode.Contains(AIMoveTargetSelectorModes.CreateMovePaths))
                             {
                                 target.MovePath = [];
-                                GetEngine().StrategicMap.MoveControl.CalculatePath(_settings, path: target.MovePath, field.HexX, field.HexY, L: field.HexLevel);
+                                GetEngine().StrategicMap.MoveControl.CalculatePath(_settings, path: target.MovePath, field.HexX, field.HexY, mapLevel: field.HexLevel);
                                 mustStore = target.MovePath.Count != 0;
                             }
 
@@ -425,7 +425,7 @@ public sealed class AIMoveTargetSelector : EngineObject
                                 Data = data,
                                 MovePath = [],
                             };
-                            GetEngine().StrategicMap.MoveControl.CalculatePath(_settings, path: target.MovePath, field.HexX, field.HexY, L: field.HexLevel);
+                            GetEngine().StrategicMap.MoveControl.CalculatePath(_settings, path: target.MovePath, field.HexX, field.HexY, mapLevel: field.HexLevel);
                             _ = _bufferedTargets.AddChild(target);
                             found = true;
                         }

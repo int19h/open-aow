@@ -32,7 +32,6 @@ public partial class Control : UIComponent
     {
         if (Valid)
         {
-            Rect r;
             if (Visible)
             {
                 base.Update();
@@ -99,11 +98,11 @@ public partial class Control : UIComponent
                 if (OldRectangle.Width > 0 && OldRectangle.Height > 0 && (OldRectangle.Left != WinLeft || OldRectangle.Top != WinTop || OldRectangle.Width != WinWidth || OldRectangle.Height != WinHeight))
                 {
                     // The owner is a window or a panel of one, so it has an owner itself.
-                    r = OwnerComponent!.OwnerComponent!.OwnerComponent is null
+                    Rect oldPlace = OwnerComponent!.OwnerComponent!.OwnerComponent is null
                         ? new Rect(OldRectangle.Left, OldRectangle.Top, OldRectangle.Left + OldRectangle.Width - 1, OldRectangle.Top + OldRectangle.Height - 1)
                         : new Rect(OwnerComponent.WindowRelativeLeft + OldRectangle.Left, OwnerComponent.WindowRelativeTop + OldRectangle.Top, OwnerComponent.WindowRelativeLeft + OldRectangle.Left + OldRectangle.Width - 1, OwnerComponent.WindowRelativeTop + OldRectangle.Top + OldRectangle.Height - 1);
 
-                    _ = OwnerComponent.AddDrawRectangle(r, sender: this);
+                    _ = OwnerComponent.AddDrawRectangle(oldPlace, sender: this);
                     IsDrawn = false;
                 }
                 else
@@ -111,23 +110,23 @@ public partial class Control : UIComponent
                     if (Masked && !IsDrawn)
                     {
                         // The owner is a window or a panel of one, so it has an owner itself.
-                        r = OwnerComponent!.OwnerComponent!.OwnerComponent is null
+                        Rect maskedPlace = OwnerComponent!.OwnerComponent!.OwnerComponent is null
                             ? new Rect(WinLeft, WinTop, WinLeft + WinWidth - 1, WinTop + WinHeight - 1)
                             : new Rect(OwnerComponent.WindowRelativeLeft + WinLeft, OwnerComponent.WindowRelativeTop + WinTop, OwnerComponent.WindowRelativeLeft + WinLeft + WinWidth - 1, OwnerComponent.WindowRelativeTop + WinTop + WinHeight - 1);
 
-                        _ = OwnerComponent.AddDrawRectangle(r, sender: this);
+                        _ = OwnerComponent.AddDrawRectangle(maskedPlace, sender: this);
                     }
                 }
 
                 if (!IsDrawn)
                 {
                     // The owner is a window or a panel of one, so it has an owner itself.
-                    r = OwnerComponent!.OwnerComponent!.OwnerComponent is null
+                    Rect undrawnPlace = OwnerComponent!.OwnerComponent!.OwnerComponent is null
                         ? new Rect(WinLeft, WinTop, WinLeft + WinWidth - 1, WinTop + WinHeight - 1)
                         : new Rect(OwnerComponent.WindowRelativeLeft + WinLeft, OwnerComponent.WindowRelativeTop + WinTop, OwnerComponent.WindowRelativeLeft + WinLeft + WinWidth - 1, OwnerComponent.WindowRelativeTop + WinTop + WinHeight - 1);
 
                     int indexOf = OwnerComponent.Children.IndexOf(this);
-                    _ = OwnerComponent.InvalidateRectangle(indexOf, rectangle: r, sender: this);
+                    _ = OwnerComponent.InvalidateRectangle(indexOf, rectangle: undrawnPlace, sender: this);
                 }
 
                 OldRectangle = new SizedRectangle(WinLeft, WinTop, WinWidth, WinHeight);
@@ -137,11 +136,11 @@ public partial class Control : UIComponent
                 if (IsHidden)
                 {
                     // The owner is a window or a panel of one, so it has an owner itself.
-                    r = OwnerComponent!.OwnerComponent!.OwnerComponent is null
+                    Rect hiddenPlace = OwnerComponent!.OwnerComponent!.OwnerComponent is null
                         ? new Rect(WinLeft, WinTop, WinLeft + WinWidth - 1, WinTop + WinHeight - 1)
                         : new Rect(OwnerComponent.WindowRelativeLeft + WinLeft, OwnerComponent.WindowRelativeTop + WinTop, OwnerComponent.WindowRelativeLeft + WinLeft + WinWidth - 1, OwnerComponent.WindowRelativeTop + WinTop + WinHeight - 1);
 
-                    _ = OwnerComponent.AddDrawRectangle(r, sender: this);
+                    _ = OwnerComponent.AddDrawRectangle(hiddenPlace, sender: this);
                     IsHidden = false;
                 }
             }

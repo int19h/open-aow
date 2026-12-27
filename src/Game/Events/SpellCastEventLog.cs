@@ -31,11 +31,11 @@ public class SpellCastEventLog(CustomNode? owner, EngineObject holder) : EventLo
     public override string GetText()
     {
         Spell spell = GetEngine().GamePack.SpellControl[Magic.Spells.SpellId.FromInt32(SpellIdExtensions.ToOriginal(SpellId))];
-        return AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), S: s_castingReadyFormat), arguments: [spell.SpellName]);
+        return AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), text: s_castingReadyFormat), arguments: [spell.SpellName]);
     }
 
     // Spells.PAS:818
-    public override bool Execute(bool immediate, ExecuteTrigger trigger, ExecuteDoneEvent? done)
+    public override bool Execute(bool isImmediate, ExecuteTrigger trigger, ExecuteDoneEvent? done)
     {
         bool show = trigger == ExecuteTrigger.User;
         show = show || (GetEngine().StrategicMap.PlayMode == PlayMode.Turn && GetEngine().Registry.GetClassicWindowPopupEvents().Contains(WindowPopupEvents.SpellReady));

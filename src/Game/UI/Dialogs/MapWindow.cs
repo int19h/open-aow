@@ -43,10 +43,10 @@ public sealed partial class MapWindow(UIContext ui) : UIModule(ui)
     {
         if (InsideMap(X, Y))
         {
-            X = X - 12 - MainWindow.WinLeft;
-            Y = Y - 12 - MainWindow.WinTop;
+            int sceneX = X - 12 - MainWindow.WinLeft;
+            int sceneY = Y - 12 - MainWindow.WinTop;
             // Port extension: a scene larger than the map shows the map centered (THSMapViewer.ShowScene).
-            if (MapViewer.SceneToMapMouse(X, Y) is (int mapX, int mapY))
+            if (MapViewer.SceneToMapMouse(sceneX, sceneY) is (int mapX, int mapY))
             {
                 UI.Engine.StrategicMap.Mouse.Down(button, shift, mapX, mapY);
             }
@@ -58,12 +58,12 @@ public sealed partial class MapWindow(UIContext ui) : UIModule(ui)
     {
         if (InsideMap(X, Y))
         {
-            X = X - 12 - MainWindow.WinLeft;
+            int sceneX = X - 12 - MainWindow.WinLeft;
             Window window = MainWindow;
-            Y = Y - 12 - window.WinTop;
+            int sceneY = Y - 12 - window.WinTop;
             // Port extension: the black area around a centered map is outside the map.
-            (X, Y) = MapViewer.SceneToMapMouse(X, Y) ?? new PixelPoint(-1, -1);
-            UI.Engine.StrategicMap.Mouse.Up(button, shift, X, Y);
+            (int mapX, int mapY) = MapViewer.SceneToMapMouse(sceneX, sceneY) ?? new PixelPoint(-1, -1);
+            UI.Engine.StrategicMap.Mouse.Up(button, shift, mapX, mapY);
         }
         else
         {
@@ -77,11 +77,11 @@ public sealed partial class MapWindow(UIContext ui) : UIModule(ui)
         Window window = MainWindow;
         if (X > window.WinLeft + 11 && X < MainWindow.WinLeft + window.WinWidth - 11 && Y > window.WinTop + 11 && Y < window.WinTop + window.WinHeight - 11)
         {
-            X = X - 12 - MainWindow.WinLeft;
-            Y = Y - 12 - window.WinTop;
+            int sceneX = X - 12 - MainWindow.WinLeft;
+            int sceneY = Y - 12 - window.WinTop;
             // Port extension: the black area around a centered map is outside the map.
-            (X, Y) = MapViewer.SceneToMapMouse(X, Y) ?? new PixelPoint(-1, -1);
-            UI.Engine.StrategicMap.Mouse.Move(shift, X, Y);
+            (int mapX, int mapY) = MapViewer.SceneToMapMouse(sceneX, sceneY) ?? new PixelPoint(-1, -1);
+            UI.Engine.StrategicMap.Mouse.Move(shift, mapX, mapY);
             MainWindow.Cursor = 9_999;
         }
     }

@@ -7,7 +7,7 @@ namespace Aow.Game.Magic.Abilities.Passive;
 public class FireProtectionEnchantment : UnitEnchantmentAbility
 {
     // PassiveAb.pas:1054
-    public FireProtectionEnchantment(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, abilityId: AbilityId.FireProtectionEnchantment) => AbilityName = AbilityRules.TranslateResourceString(GetEngine(), S: FireProtectionText);
+    public FireProtectionEnchantment(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, abilityId: AbilityId.FireProtectionEnchantment) => AbilityName = AbilityRules.TranslateResourceString(GetEngine(), text: FireProtectionText);
 
     // PassiveAb.pas:1062
     public override string GetSourceName(AbilityOwner owner)
@@ -15,7 +15,7 @@ public class FireProtectionEnchantment : UnitEnchantmentAbility
         // { Original assumes the ability data and enchantment exist. }
         UnitEnchantmentAbilityData unitEnchantmentAbilityData = owner.GetAbilityData<UnitEnchantmentAbilityData>(AbilityId);
         return unitEnchantmentAbilityData.Enchantment.Source == Enchantment.MasterySource
-            ? AbilityRules.TranslateResourceString(GetEngine(), S: GameText.FireMasteryText)
+            ? AbilityRules.TranslateResourceString(GetEngine(), text: GameText.FireMasteryText)
             : base.GetSourceName(owner);
     }
 

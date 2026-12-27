@@ -195,7 +195,7 @@ public sealed class WorldMapLoadFailureTests : IDisposable
         WorldMapCampaign campaign = EngineFixture.Engine.Campaign!;
         WorldMapCampaignScenario current = Scenario(campaign, id: 10);
         WorldMapCampaignScenario next = Scenario(campaign, id: 11);
-        current.SetPath(0, value: next.Id);
+        current.SetPath(0, path: next.Id);
         typeof(CampaignScenario).GetField("<FileName>k__BackingField", bindingAttr: BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(next, value: "missing.hsm");
         campaign.CurrentScenarioId = 0;
         campaign.SelectNextScenario(1);

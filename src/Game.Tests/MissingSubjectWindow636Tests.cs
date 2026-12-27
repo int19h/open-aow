@@ -74,7 +74,7 @@ public sealed class MissingSubjectWindow636Tests
         {
             Hero hero = FindFreeHero();
             MapCoordinate location = Leader.GetLocation();
-            Assert.NotNull(hero.Place(location.X, location.Y, L: location.MapLevel, player: PlayerId.Player1, mode: UnitPlaceModes.ScanArea | UnitPlaceModes.CreateNewArmy));
+            Assert.NotNull(hero.Place(location.X, location.Y, mapLevel: location.MapLevel, player: PlayerId.Player1, mode: UnitPlaceModes.ScanArea | UnitPlaceModes.CreateNewArmy));
             return hero;
         }
 
@@ -342,7 +342,7 @@ public sealed class MissingSubjectWindow636Tests
         windows.Map.AbilityActivated += (_, _) => activations++;
 
         log.ViewLocation();
-        _ = log.Execute(immediate: true, trigger: ExecuteTrigger.User, done: null);
+        _ = log.Execute(isImmediate: true, trigger: ExecuteTrigger.User, done: null);
 
         Assert.Equal(isDead ? 0 : 1, actual: centers.Count);
         Assert.Equal(isDead ? 0 : 1, actual: activations);

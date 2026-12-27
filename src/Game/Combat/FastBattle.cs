@@ -81,7 +81,7 @@ public sealed class FastBattle(CustomNode? owner) : Battle(owner)
                 else
                 {
                     CombatResult = CombatResult.CannotInflictDamage;
-                    header = AbilityRules.TranslateResourceString(GetEngine(), S: GameText.CannotInflictDamageText);
+                    header = AbilityRules.TranslateResourceString(GetEngine(), text: GameText.CannotInflictDamageText);
                     SetLogbookHeader(header);
                 }
             }
@@ -92,7 +92,7 @@ public sealed class FastBattle(CustomNode? owner) : Battle(owner)
         }
         else
         {
-            header = AbilityRules.TranslateResourceString(GetEngine(), S: GameText.CannotBreachWallText);
+            header = AbilityRules.TranslateResourceString(GetEngine(), text: GameText.CannotBreachWallText);
             SetLogbookHeader(header);
             CombatResult = CombatResult.CannotBreachWall;
         }
@@ -338,7 +338,7 @@ public sealed class FastBattle(CustomNode? owner) : Battle(owner)
         actions.Replace(roundStarts[firstRound], count: roundStarts[endRound] - roundStarts[firstRound], replacement: header);
     }
 
-    private string FormatRound(string round) => AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), S: s_roundFormat), arguments: [round]);
+    private string FormatRound(string round) => AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), text: s_roundFormat), arguments: [round]);
 
     // AIGroup.pas:7268
     public void ExecuteCombatRound()

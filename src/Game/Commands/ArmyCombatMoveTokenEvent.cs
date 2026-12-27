@@ -263,16 +263,16 @@ public partial class ArmyCombatMoveTokenEvent(CustomNode? owner) : MoveArmyToken
         };
         if (strategicMap.CurrentPlayer == PlayerId.Independent)
         {
-            log.Text = AbilityRules.TranslateResourceString(GetEngine(), S: GameText.IndependentsAreMovingText);
+            log.Text = AbilityRules.TranslateResourceString(GetEngine(), text: GameText.IndependentsAreMovingText);
         }
         else
         {
             StrategicMap engineStrategicMap = GetEngine().StrategicMap;
             string name = engineStrategicMap.Players.GetPlayers(engineStrategicMap.CurrentPlayer).GetName();
-            log.Text = AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), S: GameText.PlayerIsMovingFormat), arguments: [name]);
+            log.Text = AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), text: GameText.PlayerIsMovingFormat), arguments: [name]);
         }
 
-        GetEngine().StrategicMap.TriggerExecuteEventLog(log, immediate: true, done: null);
+        GetEngine().StrategicMap.TriggerExecuteEventLog(log, isImmediate: true, done: null);
     }
 
     // MoveT.PAS:2584. A second call finds the holder gone, so it does not unlock again.
@@ -602,7 +602,7 @@ public partial class ArmyCombatMoveTokenEvent(CustomNode? owner) : MoveArmyToken
 
                         FinishMove();
                         ArmyHexSprite = null;
-                        GetEngine().StrategicMap.TriggerTypedExecuteEventLog(request, immediate: false, done: RequestCombatTypeCallback);
+                        GetEngine().StrategicMap.TriggerTypedExecuteEventLog(request, isImmediate: false, done: RequestCombatTypeCallback);
                     }
                     else
                     {
@@ -644,9 +644,9 @@ public partial class ArmyCombatMoveTokenEvent(CustomNode? owner) : MoveArmyToken
                 TurnPlayer = field.GetPlayer(),
                 Mode = NewTurnEventLogMode.Dialog,
                 DialogStyle = NewTurnEventLogDialogStyles.Closeable,
-                Text = AbilityRules.TranslateResourceString(GetEngine(), S: s_youAreBeingAttackedText),
+                Text = AbilityRules.TranslateResourceString(GetEngine(), text: s_youAreBeingAttackedText),
             };
-            GetEngine().StrategicMap.TriggerTypedExecuteEventLog(log, immediate: false, done: ShowHotSeatPlayerCallback);
+            GetEngine().StrategicMap.TriggerTypedExecuteEventLog(log, isImmediate: false, done: ShowHotSeatPlayerCallback);
         }
         else
         {
@@ -658,9 +658,9 @@ public partial class ArmyCombatMoveTokenEvent(CustomNode? owner) : MoveArmyToken
                     TurnPlayer = field.GetPlayer(),
                     Mode = NewTurnEventLogMode.Dialog,
                     DialogStyle = NewTurnEventLogDialogStyles.Closeable,
-                    Text = AbilityRules.TranslateResourceString(GetEngine(), S: s_youAreBeingAttackedText),
+                    Text = AbilityRules.TranslateResourceString(GetEngine(), text: s_youAreBeingAttackedText),
                 };
-                GetEngine().StrategicMap.TriggerTypedExecuteEventLog(log, immediate: false, done: ShowHotSeatPlayerCallback);
+                GetEngine().StrategicMap.TriggerTypedExecuteEventLog(log, isImmediate: false, done: ShowHotSeatPlayerCallback);
             }
         }
 
@@ -682,7 +682,7 @@ public partial class ArmyCombatMoveTokenEvent(CustomNode? owner) : MoveArmyToken
                 centerViewToStrategicMap.CenterViewTo(hexX, hexY, hexLevel);
             }
 
-            GetEngine().StrategicMap.TriggerTypedExecuteEventLog(request, immediate: false, done: RequestCombatTypeCallback);
+            GetEngine().StrategicMap.TriggerTypedExecuteEventLog(request, isImmediate: false, done: RequestCombatTypeCallback);
         }
     }
 
@@ -706,16 +706,16 @@ public partial class ArmyCombatMoveTokenEvent(CustomNode? owner) : MoveArmyToken
                 attackerRelation: ((sbyte)ArmyHexSprite.Army.IndependentRelation).TruncateToByte(),
                 attackerX: attackerX,
                 attackerY: attackerY,
-                attackerL: attackerMapLevel,
-                defenderPlayer: (byte)defenderPlayerNumber,
+                attackerMapLevel: attackerMapLevel,
+                defenderPlayerNumber: (byte)defenderPlayerNumber,
                 defenderRelation: defenderRelation,
                 x: destination.Location.X,
                 y: destination.Location.Y,
-                L: destination.Location.MapLevel,
+                mapLevel: destination.Location.MapLevel,
                 logActions: false);
             if (field.Ask<City, bool>((city, visit) => city.InitializeCombat(battle, attacker: ArmyHexSprite, visit: visit)) is null)
             {
-                battle.InitializeDefaultArmies(ArmyHexSprite.Army, attackerX, attackerY, L: attackerMapLevel);
+                battle.InitializeDefaultArmies(ArmyHexSprite.Army, attackerX, attackerY, mapLevel: attackerMapLevel);
             }
 
             bool areDefendersAvailable = battle.DefendersAvailable();
@@ -834,7 +834,7 @@ public partial class ArmyCombatMoveTokenEvent(CustomNode? owner) : MoveArmyToken
                 playerLogbook.AddEvent(combatEventLog);
                 if (execute && playerNumber == PlayerIdExtensions.ToOriginal(logbook.GetEngine().StrategicMap.SeatedPlayer) && logbook.GetEngine().StrategicMap.Players.GetPlayers(playerNumber).PlayerType == PlayerType.Human && logbook.FinalData.CombatResult != 6)
                 {
-                    _ = combatEventLog.Execute(immediate: false, trigger: ExecuteTrigger.Event, done: null);
+                    _ = combatEventLog.Execute(isImmediate: false, trigger: ExecuteTrigger.Event, done: null);
                 }
             }
         }

@@ -168,7 +168,7 @@ public sealed partial class CombatUnitInfo(UIContext ui) : UIModule(ui)
         int fCombatUnitHexLevel = UI.General.CombatUnit.HexLevel;
         int fCombatUnitHexY = UI.General.CombatUnit.HexY;
         int fCombatUnitHexX = UI.General.CombatUnit.HexX;
-        UI.Engine.CombatMap.PlayCenterAnimation(fCombatUnitHexX, fCombatUnitHexY, L: fCombatUnitHexLevel);
+        UI.Engine.CombatMap.PlayCenterAnimation(fCombatUnitHexX, fCombatUnitHexY, mapLevel: fCombatUnitHexLevel);
     }
 
     // AoWTCUnit.pas:195

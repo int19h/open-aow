@@ -72,9 +72,9 @@ public class PestilenceStorm(CustomNode? owner) : Storm(owner)
         dimensions.Bottom = 96;
         SetDimensions(dimensions);
         StrategicMap strategicMap = engine.StrategicMap;
-        _ = strategicMap.ValidateTerrainObservation(strategicMap.CurrentPlayer, x, y, L: mapLevel, radius: 2);
+        _ = strategicMap.ValidateTerrainObservation(strategicMap.CurrentPlayer, x, y, mapLevel: mapLevel, radius: 2);
         StrategicMap engineStrategicMap = engine.StrategicMap;
-        if (engineStrategicMap.CurrentPlayer == engineStrategicMap.SeatedPlayer || engineStrategicMap.TerrainVisible(x, y, L: mapLevel, radius: 2))
+        if (engineStrategicMap.CurrentPlayer == engineStrategicMap.SeatedPlayer || engineStrategicMap.TerrainVisible(x, y, mapLevel: mapLevel, radius: 2))
         {
             _ = engine.GamePack.SpellControl[SpellId.Pestilence].CastSounds.Play(0);
         }
@@ -103,7 +103,7 @@ public class PestilenceStorm(CustomNode? owner) : Storm(owner)
             int hexLevel = HexLevel;
             int hexY = HexY;
             int hexX = HexX;
-            if (strategicMap.PlaceHex(cloud, hexX, hexY, L: hexLevel))
+            if (strategicMap.PlaceHex(cloud, hexX, hexY, mapLevel: hexLevel))
             {
                 cloud.TriggerDamage();
             }
@@ -121,5 +121,5 @@ public class PestilenceStorm(CustomNode? owner) : Storm(owner)
     }
 
     // Storms.pas:639
-    public override string Name() => AbilityRules.TranslateResourceString(GetEngine(), S: GameTables.PestilenceStormText);
+    public override string Name() => AbilityRules.TranslateResourceString(GetEngine(), text: GameTables.PestilenceStormText);
 }

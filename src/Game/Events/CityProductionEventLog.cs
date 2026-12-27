@@ -12,7 +12,7 @@ public partial class CityProductionEventLog(CustomNode? owner, EngineObject hold
     public new const int ClassId = 131_834;
 
     // City.pas:3205
-    public override bool Execute(bool immediate, ExecuteTrigger trigger, ExecuteDoneEvent? done)
+    public override bool Execute(bool isImmediate, ExecuteTrigger trigger, ExecuteDoneEvent? done)
     {
         if (trigger == ExecuteTrigger.User)
         {
@@ -20,7 +20,7 @@ public partial class CityProductionEventLog(CustomNode? owner, EngineObject hold
             if (city is not null && GetEngine().StrategicMap.SeatedPlayer == city.Player)
             {
                 GetEngine().StrategicMap.CenterViewTo(Location.X, Location.Y, Location.MapLevel);
-                GetEngine().StrategicMap.TriggerExecuteEventLog(this, immediate: true, done);
+                GetEngine().StrategicMap.TriggerExecuteEventLog(this, isImmediate: true, done);
             }
         }
 

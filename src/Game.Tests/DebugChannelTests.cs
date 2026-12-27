@@ -35,7 +35,7 @@ public sealed class DebugChannelTests
         List<(DebugChannel Channel, string Text)> received = [];
         void Handler(object? sender, DebugMessageEventArgs e) => received.Add((e.Info.Channel, e.Info.Text));
         engine.DebugMessageWritten += Handler;
-        engine.OutputDebugMessage(DebugChannel.Combat, S: "combat");
+        engine.OutputDebugMessage(DebugChannel.Combat, text: "combat");
         engine.OutputDebugString("user");
         engine.DebugMessageWritten -= Handler;
         Assert.Equal([(DebugChannel.Combat, "combat"), (DebugChannel.User, "user")], received);

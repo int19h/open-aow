@@ -225,7 +225,7 @@ public sealed class EmptyTerrainReadTests
         try
         {
             _ = AttachContainer(map, width: 1, height: 1);
-            resource.TerrainList.SetTerrain(0, value: 1);
+            resource.TerrainList.SetTerrain(0, terrainNumber: 1);
             army.SetMapCoordinate(0, y: 0, level: 0);
             Assert.True(army.AddUnit(troop));
             Assert.False(builder.ValidateLocation(troop).IsAllowed);
@@ -388,7 +388,7 @@ public sealed class EmptyTerrainReadTests
 
         public override int GetHitPoints() => _hitPoints;
 
-        public override void SetHitPoints(sbyte value) => _hitPoints = value;
+        public override void SetHitPoints(sbyte hitPoints) => _hitPoints = hitPoints;
 
         public override int GetHits() => 10;
 

@@ -60,7 +60,7 @@ public partial class MapLevel
             return false;
         }
 
-        field.SetExplored(player, value: true);
+        field.SetExplored(player, isExplored: true);
         GameMap map = Map;
         if (map.ExplorationEnabled && map.SeatedPlayer == player)
         {

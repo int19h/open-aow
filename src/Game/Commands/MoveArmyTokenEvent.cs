@@ -232,9 +232,9 @@ public class MoveArmyTokenEvent(CustomNode? owner) : MoveTokenEvent(owner)
 
             if (armyHexSprite is not null)
             {
-                ArmyHexSprite armyHexSprite2 = ArmyHexSprite;
-                armyHexSprite2.Army.UserMode = ArmyHexSprite.Army.UserMode & armyHexSprite.Army.UserMode;
-                ArmyHexSprite = armyHexSprite2;
+                ArmyHexSprite moverSpriteForUserMode = ArmyHexSprite;
+                moverSpriteForUserMode.Army.UserMode = ArmyHexSprite.Army.UserMode & armyHexSprite.Army.UserMode;
+                ArmyHexSprite = moverSpriteForUserMode;
                 armyHexSprite.Army.AssignSettings(ArmyHexSprite.Army);
                 _ = armyHexSprite.Army.AddUnitSelection(ArmyHexSprite.Army.Units, selection: 255);
                 ArmyHexSprite = armyHexSprite;
@@ -245,9 +245,9 @@ public class MoveArmyTokenEvent(CustomNode? owner) : MoveTokenEvent(owner)
                 }
             }
 
-            ArmyHexSprite armyHexSprite3 = ArmyHexSprite;
-            armyHexSprite3.Army.Mode = ArmyHexSprite.Army.Mode & ~ArmyModes.Moving;
-            ArmyHexSprite = armyHexSprite3;
+            ArmyHexSprite moverSpriteForMode = ArmyHexSprite;
+            moverSpriteForMode.Army.Mode = ArmyHexSprite.Army.Mode & ~ArmyModes.Moving;
+            ArmyHexSprite = moverSpriteForMode;
             ArmyHexSprite.CancelMove();
             if (isSelected)
             {
@@ -338,7 +338,7 @@ public class MoveArmyTokenEvent(CustomNode? owner) : MoveTokenEvent(owner)
                     int hexLevel = ArmyHexSprite.HexLevel;
                     int hexY = ArmyHexSprite.HexY;
                     int hexX = ArmyHexSprite.HexX;
-                    isWatched = strategicMap.Watching(hexX, hexY, L: hexLevel, radius: 0);
+                    isWatched = strategicMap.Watching(hexX, hexY, mapLevel: hexLevel, radius: 0);
                 }
 
                 if (isWatched)
@@ -526,7 +526,7 @@ public class MoveArmyTokenEvent(CustomNode? owner) : MoveTokenEvent(owner)
             PathStep stepForLevel = Path[index];
             PathStep stepForY = Path[index];
             PathStep stepForX = Path[index];
-            result = strategicMap.Visible(stepForX.Location.X, stepForY.Location.Y, L: stepForLevel.Location.MapLevel, radius: 0);
+            result = strategicMap.Visible(stepForX.Location.X, stepForY.Location.Y, mapLevel: stepForLevel.Location.MapLevel, radius: 0);
             if (result && ArmyHexSprite.Army.Status.Contains(ArmyStatuses.FullyConcealed))
             {
                 return false;
@@ -568,8 +568,8 @@ public class MoveArmyTokenEvent(CustomNode? owner) : MoveTokenEvent(owner)
 
         GameEngine engine = field.GetEngine();
         StrategicMap map = engine.StrategicMap;
-        map.ClearTerrain(field.HexX, field.HexY, L: field.HexLevel, radius: 0, terrainType: -1);
-        if (engine.GamePack.RoadControl.Place(map.MapContainer, field.HexX, field.HexY, L: field.HexLevel, terrainType: field.TerrainNumber) is null)
+        map.ClearTerrain(field.HexX, field.HexY, mapLevel: field.HexLevel, radius: 0, terrainType: -1);
+        if (engine.GamePack.RoadControl.Place(map.MapContainer, field.HexX, field.HexY, mapLevel: field.HexLevel, terrainType: field.TerrainNumber) is null)
         {
             throw new InvalidOperationException("Build Road Failure");
         }

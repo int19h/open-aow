@@ -62,7 +62,7 @@ public class DisjunctionTokenEvent(CustomNode? owner) : SpellTokenEvent(owner)
         _ = strategicMap.ValidateObservation(source.Player, x, y, mapLevel, radius: 0);
         TwinkleAnimation twinkle = new(null) { Holder = CreationHolder() };
         twinkle.Setup(GetEngine().GamePack.SpellControl[SpellId.Disjunction].CastImages.ImageSequences[0], mode: TwinkleModes.Expand | TwinkleModes.Explode, count: EventMana + 50, radius: 192, duration: 50, startDelay: 30);
-        _ = GetEngine().StrategicMap.PlaceHex(twinkle, x, y, L: mapLevel);
+        _ = GetEngine().StrategicMap.PlaceHex(twinkle, x, y, mapLevel: mapLevel);
         _ = GetEngine().GamePack.SpellControl[SpellId.FromInt32(SpellIdExtensions.ToOriginal(EventSpellId))].CastSounds.Play(0);
         int mana = Round((double)(enchantment.DispelMana * 0.02) * DispelChance);
         StrategicMap engineStrategicMap = GetEngine().StrategicMap;
@@ -73,7 +73,7 @@ public class DisjunctionTokenEvent(CustomNode? owner) : SpellTokenEvent(owner)
             if (GetEngine().StrategicMap.SeatedPlayer == source.Player)
             {
                 string name = enchantment.GetName();
-                string format = Format(AbilityRules.TranslateResourceString(GetEngine(), S: s_successfullyDispelledFormat), args: [name]);
+                string format = Format(AbilityRules.TranslateResourceString(GetEngine(), text: s_successfullyDispelledFormat), args: [name]);
                 GetEngine().StrategicMap.ShowMessage(format);
             }
 
@@ -85,7 +85,7 @@ public class DisjunctionTokenEvent(CustomNode? owner) : SpellTokenEvent(owner)
             {
                 // { Original formats this message with an unused enchantment-name argument. }
                 string name = enchantment.GetName();
-                string format = Format(AbilityRules.TranslateResourceString(GetEngine(), S: GameText.DispelMagicFailedText), args: [name]);
+                string format = Format(AbilityRules.TranslateResourceString(GetEngine(), text: GameText.DispelMagicFailedText), args: [name]);
                 GetEngine().StrategicMap.ShowMessage(format);
             }
         }

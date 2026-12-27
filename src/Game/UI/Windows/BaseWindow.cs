@@ -216,7 +216,6 @@ public class BaseWindow(Component? owner) : WindowControl(owner)
                 if (locked)
                 {
                     DirtyRectangle entry;
-                    Rect r;
                     try
                     {
                         if (!IsDrawn)
@@ -241,7 +240,7 @@ public class BaseWindow(Component? owner) : WindowControl(owner)
                                 for (int j = 0, last = DrawCount - 1; j <= last; j++)
                                 {
                                     entry = DrawList[j];
-                                    r = lockedSurface.ClipRectangle;
+                                    Rect savedClip = lockedSurface.ClipRectangle;
                                     // A child can reach past a window smaller than its layout (issue 663). Only the
                                     // part on the surface is drawn.
                                     Rect rectangle = new(entry.Rectangle.Left, entry.Rectangle.Top, entry.Rectangle.Right + 1, entry.Rectangle.Bottom + 1);
@@ -249,7 +248,7 @@ public class BaseWindow(Component? owner) : WindowControl(owner)
                                     {
                                         lockedSurface.ClipRectangle = drawnRectangle;
                                         Draw(lockedSurface);
-                                        lockedSurface.ClipRectangle = r;
+                                        lockedSurface.ClipRectangle = savedClip;
                                     }
 
                                     entry.Rectangle = InvalidateRectangle(0, entry.Rectangle, sender: null);
@@ -307,13 +306,13 @@ public class BaseWindow(Component? owner) : WindowControl(owner)
                                     {
                                         if (SurfaceValid)
                                         {
-                                            r = new Rect(child.WinLeft, child.WinTop, child.WinLeft + child.WinWidth, child.WinTop + child.WinHeight);
-                                            _ = AddBlitRectangle(r, sender: child);
+                                            Rect childBlitArea = new(child.WinLeft, child.WinTop, child.WinLeft + child.WinWidth, child.WinTop + child.WinHeight);
+                                            _ = AddBlitRectangle(childBlitArea, sender: child);
                                         }
 
                                         child.FirstDraw = child.IsDrawn;
-                                        r = new Rect(WinLeft + child.WinLeft, WinTop + child.WinTop, WinLeft + child.WinLeft + child.WinWidth - 1, WinTop + child.WinTop + child.WinHeight - 1);
-                                        _ = InvalidateRectangle(childIndex + 1, rectangle: r, sender: child);
+                                        Rect childInvalidateArea = new(WinLeft + child.WinLeft, WinTop + child.WinTop, WinLeft + child.WinLeft + child.WinWidth - 1, WinTop + child.WinTop + child.WinHeight - 1);
+                                        _ = InvalidateRectangle(childIndex + 1, rectangle: childInvalidateArea, sender: child);
                                     }
 
                                     child.IsDrawn = true;
@@ -341,19 +340,19 @@ public class BaseWindow(Component? owner) : WindowControl(owner)
                                     for (int j = 0, last = BlitCount - 1; j <= last; j++)
                                     {
                                         entry = BlitList[j];
-                                        r = new Rect(entry.Rectangle.Left, entry.Rectangle.Top, entry.Rectangle.Right + 1, entry.Rectangle.Bottom + 1);
+                                        Rect blitSource = new(entry.Rectangle.Left, entry.Rectangle.Top, entry.Rectangle.Right + 1, entry.Rectangle.Bottom + 1);
                                         if (!Masked)
                                         {
-                                            _ = BackSurface!.BlitAreaClipped(surface!, area: r, entry.Rectangle.Left + oldLeft, entry.Rectangle.Top + oldTop);
+                                            _ = BackSurface!.BlitAreaClipped(surface!, area: blitSource, entry.Rectangle.Left + oldLeft, entry.Rectangle.Top + oldTop);
                                         }
                                         else
                                         {
                                             int color2PixelInfo = PixelFormats.Color2PixelInfo(pixelFormatId: BackSurface!.GetPixelFormatId(), color: MaskColor, palette: null);
-                                            _ = BackSurface.BlitAreaColorKeyClipped(surface!, area: r, entry.Rectangle.Left + oldLeft, entry.Rectangle.Top + oldTop, colorKey: color2PixelInfo);
+                                            _ = BackSurface.BlitAreaColorKeyClipped(surface!, area: blitSource, entry.Rectangle.Left + oldLeft, entry.Rectangle.Top + oldTop, colorKey: color2PixelInfo);
                                         }
 
-                                        r = new Rect(entry.Rectangle.Left + oldLeft, entry.Rectangle.Top + oldTop, entry.Rectangle.Right + oldLeft, entry.Rectangle.Bottom + oldTop);
-                                        _ = WindowManager.AddBlitRectangle(r, sender: this);
+                                        Rect blitDestination = new(entry.Rectangle.Left + oldLeft, entry.Rectangle.Top + oldTop, entry.Rectangle.Right + oldLeft, entry.Rectangle.Bottom + oldTop);
+                                        _ = WindowManager.AddBlitRectangle(blitDestination, sender: this);
                                     }
 
                                     RaiseBlitted(surface, 0, 0);

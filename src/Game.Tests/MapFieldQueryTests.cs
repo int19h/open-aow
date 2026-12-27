@@ -72,7 +72,7 @@ public sealed class MapFieldQueryTests
         public TestCloudResource() : base(null)
         {
             Holder = EngineFixture.Engine;
-            TerrainList.SetTerrain(0, value: 1);
+            TerrainList.SetTerrain(0, terrainNumber: 1);
             EngineFixture.Engine.ActivateEngineObject(this);
         }
     }
@@ -90,7 +90,7 @@ public sealed class MapFieldQueryTests
 
         public MoveAction GetMoveAction(PlayerId? playerArgument, MoveAction currentAction, MapFieldVisit visit) => moveAction;
 
-        public PlayerId? GetPlayerSeen(MapFieldVisit visit, bool seenAlways) => player;
+        public PlayerId? GetPlayerSeen(MapFieldVisit visit, bool isSeenAlways) => player;
     }
 
     private sealed class StubNegotiationSprite(
@@ -189,7 +189,7 @@ public sealed class MapFieldQueryTests
     private static PlayerStructureResource CreateStructureResource(bool claimed = false, bool connectRoads = false)
     {
         TestStructureResource resource = new(claimed: claimed, connectRoads: connectRoads);
-        resource.TerrainList.SetTerrain(0, value: 1);
+        resource.TerrainList.SetTerrain(0, terrainNumber: 1);
         EngineFixture.Engine.ActivateEngineObject(resource);
         return resource;
     }
@@ -255,7 +255,7 @@ public sealed class MapFieldQueryTests
         typeof(Army).GetProperty(nameof(Army.ConcealedUnits))!.SetValue(concealedArmy, value: AbilityRules.ArmySelectionMasks[concealedArmy.Units.Count]);
         farField.FieldFlags |= MapField.OwnerFlag;
 
-        map.UpdatePlayerSeen(PlayerId.Player1, X: 3, Y: 3, L: 0, sightRadius: 3, radius: 1);
+        map.UpdatePlayerSeen(PlayerId.Player1, x: 3, y: 3, mapLevel: 0, sightRadius: 3, radius: 1);
         bool actualSawPlayer2 = map.Players[PlayerId.Player1].GetFirstDaySeen(PlayerId.Player2) == map.Day;
 
         // The original SendMapFieldMessage loop never reset its in-radius flag, so the concealed
@@ -393,9 +393,9 @@ public sealed class MapFieldQueryTests
             PlayerId.Player1,
             armyHexSprite: armySprite,
             selection: 1,
-            X: 2,
-            Y: 1,
-            L: 0,
+            x: 2,
+            y: 1,
+            mapLevel: 0,
             movePoints: 10);
 
         Assert.Equal(1, top.RequestCalls);
@@ -439,7 +439,7 @@ public sealed class MapFieldQueryTests
         Assert.Equal(PlayerId.Player2, field.GetPlayer());
         Assert.Equal(
             PlayerId.Player2,
-            field.Ask<IFieldOwner, PlayerId>(static (owner, visit) => owner.GetPlayerSeen(visit, seenAlways: true)));
+            field.Ask<IFieldOwner, PlayerId>(static (owner, visit) => owner.GetPlayerSeen(visit, isSeenAlways: true)));
 
         ArmyHexSprite minusOneArmy = new(null) { Holder = EngineFixture.Engine };
         minusOneArmy.SetOwner(field);
@@ -449,7 +449,7 @@ public sealed class MapFieldQueryTests
         Assert.Equal(PlayerId.Player2, field.GetPlayer());
         Assert.Equal(
             PlayerId.Player2,
-            field.Ask<IFieldOwner, PlayerId>(static (owner, visit) => owner.GetPlayerSeen(visit, seenAlways: true)));
+            field.Ask<IFieldOwner, PlayerId>(static (owner, visit) => owner.GetPlayerSeen(visit, isSeenAlways: true)));
 
         // Item 6 extension: TacticalBattleUnitHexSprite.GetFieldPlayer maps -1/null to null so walk continues,
         // and answers when the tactical unit belongs to a real player.

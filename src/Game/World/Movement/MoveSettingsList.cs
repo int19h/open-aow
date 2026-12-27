@@ -25,15 +25,15 @@ public sealed class MoveSettingsList(CustomNode? owner) : OwningNode(owner), ICh
     {
         int? result = null;
         int minPriority = 16_777_215;
-        for (int i = GetCount() - 1; i >= 0; i--)
+        for (int moveIndex = GetCount() - 1; moveIndex >= 0; moveIndex--)
         {
-            MoveSettings moveSettings = this[i];
+            MoveSettings moveSettings = this[moveIndex];
             if (!moveSettings.Valid)
             {
                 int priority = moveSettings.GetMovePrio();
                 if (priority <= minPriority)
                 {
-                    result = i;
+                    result = moveIndex;
                     minPriority = priority;
                 }
             }
@@ -81,9 +81,9 @@ public sealed class MoveSettingsList(CustomNode? owner) : OwningNode(owner), ICh
             {
                 MoveSettings moveSettings = GetMoveSettings(index);
                 moveSettings.MovePosition += 1;
-                MoveSettings moveSettings2 = GetMoveSettings(index);
-                MoveSettings moveSettings3 = GetMoveSettings(index);
-                GetMoveSettings(index).Valid = moveSettings2.MovePosition == moveSettings3.Path.Count - 1;
+                MoveSettings settingsForPosition = GetMoveSettings(index);
+                MoveSettings settingsForPath = GetMoveSettings(index);
+                GetMoveSettings(index).Valid = settingsForPosition.MovePosition == settingsForPath.Path.Count - 1;
             }
         }
     }

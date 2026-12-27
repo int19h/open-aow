@@ -95,7 +95,7 @@ public sealed class CitySpellWithoutOwnerTests
             IEngineAttachment.WalkAttachToEngine(level, engine: EngineFixture.Engine);
             _mapScope = EngineFixture.UseMap(Map);
 
-            _resource.TerrainList.SetTerrain(0, value: 1);
+            _resource.TerrainList.SetTerrain(0, terrainNumber: 1);
             _resource.ImageSequenceList = new ImageSequenceList(null, imageLibrary: null);
             IEngineAttachment.WalkAttachToEngine(_resource, engine: EngineFixture.Engine);
             City = new City(null!, holder: EngineFixture.Engine);

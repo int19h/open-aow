@@ -16,7 +16,7 @@ public class BirdsView : Spell
     // GlobalSpells.pas:489
     public BirdsView(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, spellId: SpellId.BirdsView)
     {
-        SpellName = AbilityRules.TranslateResourceString(GetEngine(), S: s_birdsViewText);
+        SpellName = AbilityRules.TranslateResourceString(GetEngine(), text: s_birdsViewText);
         SpellType = SpellType.Global;
         BaseManaCost = 5;
         SpellLevel = 1;
@@ -24,10 +24,10 @@ public class BirdsView : Spell
     }
 
     // GlobalSpells.pas:505
-    public override bool ExecuteTokenEvent(SpellTokenEvent eventValue, Troop source, int executeCount)
+    public override bool ExecuteTokenEvent(SpellTokenEvent tokenEvent, Troop source, int executeCount)
     {
-        _ = base.ExecuteTokenEvent(eventValue, source, executeCount);
-        CastingDone(source, mana: eventValue.EventMana);
+        _ = base.ExecuteTokenEvent(tokenEvent, source, executeCount);
+        CastingDone(source, mana: tokenEvent.EventMana);
         MapCoordinate location = source.GetLocation();
         int x = location.X;
         int y = location.Y;
@@ -57,7 +57,7 @@ public class BirdsView : Spell
             int mapLevel = location.MapLevel;
             if (mapLevel != 0)
             {
-                return new Verdict.Refused(AbilityRules.TranslateResourceString(GetEngine(), S: GameText.CannotCastSpellInUndergroundText));
+                return new Verdict.Refused(AbilityRules.TranslateResourceString(GetEngine(), text: GameText.CannotCastSpellInUndergroundText));
             }
         }
 

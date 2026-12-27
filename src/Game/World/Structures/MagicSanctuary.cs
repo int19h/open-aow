@@ -47,9 +47,9 @@ public class MagicSanctuary : Structure
     }
 
     // MagicSanctuary.pas:143
-    public override void ArmyPlaced(ArmyHexSprite placedArmy)
+    public override void ArmyPlaced(ArmyHexSprite placedArmySprite)
     {
-        base.ArmyPlaced(placedArmy);
+        base.ArmyPlaced(placedArmySprite);
         _overlayHexSprite.FadeUp();
     }
 
@@ -69,7 +69,7 @@ public class MagicSanctuary : Structure
         public override int ResourceUserClassId() => MagicSanctuary.ClassId;
 
         // MagicSanctuary.pas:157
-        public override string ResourceEditName() => AbilityRules.TranslateResourceString(GetEngine(), S: s_magicSanctuaryText);
+        public override string ResourceEditName() => AbilityRules.TranslateResourceString(GetEngine(), text: s_magicSanctuaryText);
 
         private static readonly string s_magicSanctuaryText = "Magic Sanctuary";
 

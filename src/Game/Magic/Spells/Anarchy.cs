@@ -17,7 +17,7 @@ public class Anarchy : CityTargetSpell
     // CitySpells.pas:849
     public Anarchy(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, spellId: SpellId.Anarchy)
     {
-        SpellName = AbilityRules.TranslateResourceString(GetEngine(), S: s_anarchyText);
+        SpellName = AbilityRules.TranslateResourceString(GetEngine(), text: s_anarchyText);
         CityTargetMode = CityTargetModes.Enemy;
     }
 
@@ -31,7 +31,7 @@ public class Anarchy : CityTargetSpell
             LocationTextEventLog log = new(null, holder: CreationHolder())
             {
                 Player = source.Player,
-                Text = Format(AbilityRules.TranslateResourceString(GetEngine(), S: GameText.CastFormat), args: [SpellName]),
+                Text = Format(AbilityRules.TranslateResourceString(GetEngine(), text: GameText.CastFormat), args: [SpellName]),
             };
             log.SetLocation(level: targetCity.HexLevel, y: targetCity.HexY, x: targetCity.HexX);
             EventLogbook logbook = GetEngine().StrategicMap.Players.GetPlayers(targetCity.Player).EventLogbook;
@@ -50,7 +50,7 @@ public class Anarchy : CityTargetSpell
                 int targetCityHexLevel = targetCity.HexLevel;
                 int targetCityHexY = targetCity.HexY;
                 int hexX = targetCity.HexX;
-                _ = GetEngine().StrategicMap.PlaceHex(animation, hexX, targetCityHexY, L: targetCityHexLevel);
+                _ = GetEngine().StrategicMap.PlaceHex(animation, hexX, targetCityHexY, mapLevel: targetCityHexLevel);
             }
 
             return true;

@@ -9,7 +9,7 @@ public class PanickedAbility : DurationAbility
     // PassiveAb.pas:874
     public PanickedAbility(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, abilityId: AbilityId.Panicked)
     {
-        AbilityName = AbilityRules.TranslateResourceString(GetEngine(), S: s_panickedText);
+        AbilityName = AbilityRules.TranslateResourceString(GetEngine(), text: s_panickedText);
         AbilityType = AbilityType.Handicap;
         DurationMode = DurationMode.EntireCombat;
         SelectionTypes = AbilitySelectionTypes.None;

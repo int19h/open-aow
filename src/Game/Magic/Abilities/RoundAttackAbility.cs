@@ -16,7 +16,7 @@ public class RoundAttackAbility : TouchAbility
     public RoundAttackAbility(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, abilityId: AbilityId.RoundAttack)
     {
         AbilityType = AbilityType.Combat;
-        AbilityName = AbilityRules.TranslateResourceString(GetEngine(), S: s_roundAttackText);
+        AbilityName = AbilityRules.TranslateResourceString(GetEngine(), text: s_roundAttackText);
     }
 
     // AoWAb.PAS:2404

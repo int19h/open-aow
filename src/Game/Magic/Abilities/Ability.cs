@@ -331,7 +331,7 @@ public class Ability(AbilityId abilityId, CustomNode? owner) : EngineObject(owne
         }
 
         AbilityType abilityType = GetAbilityType();
-        _ = text.Add($"Type: {AbilityRules.TranslateResourceString(GetEngine(), S: GameTables.AbilityTypeTexts[(int)abilityType])}");
+        _ = text.Add($"Type: {AbilityRules.TranslateResourceString(GetEngine(), text: GameTables.AbilityTypeTexts[(int)abilityType])}");
         if (GetAttack(null) != 0)
         {
             _ = text.Add($"Attack modifier: {GetAttack(null).ToString(CultureInfo.InvariantCulture)}");
@@ -361,7 +361,7 @@ public class Ability(AbilityId abilityId, CustomNode? owner) : EngineObject(owne
         if (GetCombatMode(null) != CombatMode.None)
         {
             CombatMode combatMode = GetCombatMode(null);
-            _ = text.Add($"Combat mode: {AbilityRules.TranslateResourceString(GetEngine(), S: s_combatModeTexts[(int)combatMode])}");
+            _ = text.Add($"Combat mode: {AbilityRules.TranslateResourceString(GetEngine(), text: s_combatModeTexts[(int)combatMode])}");
         }
 
         if (mode.Contains(AbilityInfoModes.Statistics))
@@ -395,7 +395,7 @@ public class Ability(AbilityId abilityId, CustomNode? owner) : EngineObject(owne
                             damageNames += ",";
                         }
 
-                        damageNames += AbilityRules.TranslateResourceString(GetEngine(), S: s_damageTypeTexts[(int)damageType]);
+                        damageNames += AbilityRules.TranslateResourceString(GetEngine(), text: s_damageTypeTexts[(int)damageType]);
                     }
                 }
 

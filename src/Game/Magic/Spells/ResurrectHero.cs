@@ -18,7 +18,7 @@ public class ResurrectHero : Spell
     // GlobalSpells.pas:980
     public ResurrectHero(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, spellId: SpellId.ResurrectHero)
     {
-        SpellName = AbilityRules.TranslateResourceString(GetEngine(), S: s_resurrectHeroText);
+        SpellName = AbilityRules.TranslateResourceString(GetEngine(), text: s_resurrectHeroText);
         SpellType = SpellType.Global;
         BaseManaCost = 0;
         SpellLevel = 2;
@@ -26,20 +26,20 @@ public class ResurrectHero : Spell
     }
 
     // GlobalSpells.pas:991
-    public override bool ExecuteTokenEvent(SpellTokenEvent eventValue, Troop source, int executeCount)
+    public override bool ExecuteTokenEvent(SpellTokenEvent tokenEvent, Troop source, int executeCount)
     {
         if (executeCount == 0)
         {
-            MapCoordinate coordinate75 = source.GetLocation();
-            int x = coordinate75.X;
-            int y = coordinate75.Y;
-            int layer = coordinate75.MapLevel;
-            _ = GetEngine().StrategicMap.ValidateObservation(source.Player, x, y, layer, radius: 0);
+            MapCoordinate location = source.GetLocation();
+            int x = location.X;
+            int y = location.Y;
+            int mapLevel = location.MapLevel;
+            _ = GetEngine().StrategicMap.ValidateObservation(source.Player, x, y, mapLevel, radius: 0);
             TwinkleAnimation animation = new(null) { Holder = CreationHolder() };
             animation.Setup(CastImages.GetImageSequence(0), mode: TwinkleModes.Rotate, count: 50, radius: 64, duration: 50, startDelay: 30);
-            _ = GetEngine().StrategicMap.PlaceHex(animation, x, y, L: layer);
+            _ = GetEngine().StrategicMap.PlaceHex(animation, x, y, mapLevel: mapLevel);
             StrategicMap strategicMap = GetEngine().StrategicMap;
-            if (source.Player == strategicMap.SeatedPlayer || strategicMap.Watching(x, y, L: layer, radius: 0))
+            if (source.Player == strategicMap.SeatedPlayer || strategicMap.Watching(x, y, mapLevel: mapLevel, radius: 0))
             {
                 _ = CastSounds.Play(0);
             }
@@ -58,14 +58,14 @@ public class ResurrectHero : Spell
                 int count = heroes.Count;
                 Hero hero = heroes[GetEngine().StrategicMap.Random(count)];
                 hero.Resurrect();
-                ArmyHexSprite army = HeroArrival.Place(hero, source);
+                ArmyHexSprite armyHexSprite = HeroArrival.Place(hero, source);
                 LocationTextEventLog log = new(null, holder: CreationHolder())
                 {
                     Player = source.Player,
-                    Text = DelphiFormat.Format(AbilityRules.TranslateResourceString(GetEngine(), S: s_resurrectedFormat), args: [hero.HeroName]),
+                    Text = DelphiFormat.Format(AbilityRules.TranslateResourceString(GetEngine(), text: s_resurrectedFormat), args: [hero.HeroName]),
                 };
-                log.SetLocation(level: army.HexLevel, y: army.HexY, x: army.HexX);
-                EventLog.DistributeLocationEventLog(y: army.HexY, level: army.HexLevel, x: army.HexX, log: log, player: source.Player, execute: false);
+                log.SetLocation(level: armyHexSprite.HexLevel, y: armyHexSprite.HexY, x: armyHexSprite.HexX);
+                EventLog.DistributeLocationEventLog(y: armyHexSprite.HexY, mapLevel: armyHexSprite.HexLevel, x: armyHexSprite.HexX, log: log, player: source.Player, execute: false);
                 if (hero.OfferToJoin(source.Player))
                 {
                     HeroEmergeEventLog emergeLog = new(null, holder: CreationHolder());
@@ -75,11 +75,11 @@ public class ResurrectHero : Spell
                 else
                 {
                     ArmyInfoEventLog infoLog = new(null, holder: CreationHolder());
-                    int indexOf = army.Army.Units.IndexOf(hero);
-                    infoLog.ArmyView.Setup(army.Army, selection: (1 << indexOf).TruncateToByte());
+                    int indexOf = armyHexSprite.Army.Units.IndexOf(hero);
+                    infoLog.ArmyView.Setup(armyHexSprite.Army, selection: (1 << indexOf).TruncateToByte());
                     infoLog.Selection = 255;
                     infoLog.Player = source.Player;
-                    string noJoinResurrection = AbilityRules.TranslateResourceString(GetEngine(), S: s_noJoinResurrectionText);
+                    string noJoinResurrection = AbilityRules.TranslateResourceString(GetEngine(), text: s_noJoinResurrectionText);
                     infoLog.Messages.Text = noJoinResurrection;
                     infoLog.Triggers = ExecuteTriggers.Event;
                     _ = infoLog.Execute(true, trigger: ExecuteTrigger.Event, done: null);
@@ -87,11 +87,11 @@ public class ResurrectHero : Spell
             }
             else
             {
-                string noHeroAnswersYourCall = AbilityRules.TranslateResourceString(GetEngine(), S: GameText.NoHeroAnswersYourCallText);
+                string noHeroAnswersYourCall = AbilityRules.TranslateResourceString(GetEngine(), text: GameText.NoHeroAnswersYourCallText);
                 GetEngine().StrategicMap.ShowMessage(noHeroAnswersYourCall);
             }
 
-            CastingDone(source, mana: eventValue.EventMana);
+            CastingDone(source, mana: tokenEvent.EventMana);
             return false;
         }
         else
@@ -110,10 +110,10 @@ public class ResurrectHero : Spell
         _ = base.Activate(source);
         if (CanActivate(source).IsAllowed && !GetEngine().StrategicMap.Players.GetPlayers(source.Player).GetBusy())
         {
-            SpellTokenEvent eventValue = new(null) { Holder = CreationHolder() };
-            eventValue.Initialize(SpellId, playerIndex: PlayerId.FromOriginal((byte)PlayerIdExtensions.ToOriginal(source.Player)), sourceId: source.UnitId, mana: GetCastingManaWithOriginalSlip());
-            TokenControl eventValueControl = GetEngine().StrategicMap.TokenManager.GetTokenControl(source.Player);
-            eventValueControl.AddEvent(eventValue);
+            SpellTokenEvent tokenEvent = new(null) { Holder = CreationHolder() };
+            tokenEvent.Initialize(SpellId, playerIndex: PlayerId.FromOriginal((byte)PlayerIdExtensions.ToOriginal(source.Player)), sourceId: source.UnitId, mana: GetCastingManaWithOriginalSlip());
+            TokenControl tokenControl = GetEngine().StrategicMap.TokenManager.GetTokenControl(source.Player);
+            tokenControl.AddEvent(tokenEvent);
             return true;
         }
         else

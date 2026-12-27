@@ -35,63 +35,63 @@ public sealed partial class TacticalBattle(CustomNode? owner) : Battle(owner)
         CombatData.TurnOrder.Add(CombatData.AttackerPlayer.TruncateToByte());
         HostPlayer = -1;
         StrategicMap strategicMap = GetEngine().StrategicMap;
-        for (int i = 0, last = strategicMap.Players.GetCount() - 1; i <= last; i++)
+        for (int playerIndex = 0, last = strategicMap.Players.GetCount() - 1; playerIndex <= last; playerIndex++)
         {
             if (HostPlayer == -1)
             {
-                if (strategicMap.Players.GetPlayers(i).PlayerType == PlayerType.Human)
+                if (strategicMap.Players.GetPlayers(playerIndex).PlayerType == PlayerType.Human)
                 {
-                    if (strategicMap.Players.GetPlayers(i).Status != PlayerStatus.Terminated)
+                    if (strategicMap.Players.GetPlayers(playerIndex).Status != PlayerStatus.Terminated)
                     {
-                        HostPlayer = (sbyte)i;
+                        HostPlayer = (sbyte)playerIndex;
                     }
                 }
             }
         }
 
-        for (int i = 0, last = CombatData.Players.GetCount() - 1; i <= last; i++)
+        for (int playerIndex = 0, last = CombatData.Players.GetCount() - 1; playerIndex <= last; playerIndex++)
         {
-            if (CombatData.TurnOrder.IndexOf((byte)i) == -1)
+            if (CombatData.TurnOrder.IndexOf((byte)playerIndex) == -1)
             {
-                if (CombatData.Players.GetPlayers((sbyte)i).SideIndex == 0)
+                if (CombatData.Players.GetPlayers((sbyte)playerIndex).SideIndex == 0)
                 {
-                    CombatData.TurnOrder.Add(i.TruncateToByte());
+                    CombatData.TurnOrder.Add(playerIndex.TruncateToByte());
                 }
             }
 
-            CombatPlayer combatPlayer = CombatData.Players.GetPlayers((sbyte)i);
+            CombatPlayer combatPlayer = CombatData.Players.GetPlayers((sbyte)playerIndex);
             StrategicMap engineStrategicMap = GetEngine().StrategicMap;
             if (engineStrategicMap.Players.GetPlayers(combatPlayer.Player).PlayerType != PlayerType.Human)
             {
                 if (engineStrategicMap.PlayerCommunicator.PlayerCommunicationControl is RemotePlayerCommunicationControl remote)
                 {
                     PlayerCommunicationSettings? hostSettings = engineStrategicMap.PlayerCommunicator.PlayerCommunicationControl.GetPlayers(HostPlayer);
-                    CombatPlayer player = CombatData.Players.GetPlayers((sbyte)i);
+                    CombatPlayer player = CombatData.Players.GetPlayers((sbyte)playerIndex);
                     remote.SetConnectionMode(player.Player, mode: hostSettings.ConnectionMode);
                     PlayerCommunicationSettings? hostSettingsForSystemId = engineStrategicMap.PlayerCommunicator.PlayerCommunicationControl.GetPlayers(HostPlayer);
-                    CombatPlayer player2 = CombatData.Players.GetPlayers((sbyte)i);
+                    CombatPlayer player2 = CombatData.Players.GetPlayers((sbyte)playerIndex);
                     remote.SetSystemId(player2.Player, hostSettingsForSystemId.SystemId);
                 }
             }
         }
 
-        for (int i = 0, last = GetEngine().StrategicMap.TokenManager.GetCount() - 1; i <= last; i++)
+        for (int playerIndex = 0, last = GetEngine().StrategicMap.TokenManager.GetCount() - 1; playerIndex <= last; playerIndex++)
         {
             StrategicMap localStrategicMap = GetEngine().StrategicMap;
-            if (localStrategicMap.TokenManager.GetTokenControl(PlayerId.FromOriginal(i)).Local() || localStrategicMap.TokenManager.GetTokenControl(PlayerId.FromOriginal(i)).Global())
+            if (localStrategicMap.TokenManager.GetTokenControl(PlayerId.FromOriginal(playerIndex)).Local() || localStrategicMap.TokenManager.GetTokenControl(PlayerId.FromOriginal(playerIndex)).Global())
             {
-                localStrategicMap.TokenManager.GetTokenControl(PlayerId.FromOriginal(i)).ClearEvents();
+                localStrategicMap.TokenManager.GetTokenControl(PlayerId.FromOriginal(playerIndex)).ClearEvents();
             }
         }
 
         CombatData.TurnOrder.Add(CombatData.DefenderPlayer.TruncateToByte());
-        for (int i = 0, last = CombatData.Players.GetCount() - 1; i <= last; i++)
+        for (int playerIndex = 0, last = CombatData.Players.GetCount() - 1; playerIndex <= last; playerIndex++)
         {
-            if (CombatData.TurnOrder.IndexOf((byte)i) == -1)
+            if (CombatData.TurnOrder.IndexOf((byte)playerIndex) == -1)
             {
-                if (CombatData.Players.GetPlayers((sbyte)i).SideIndex == 1)
+                if (CombatData.Players.GetPlayers((sbyte)playerIndex).SideIndex == 1)
                 {
-                    CombatData.TurnOrder.Add(i.TruncateToByte());
+                    CombatData.TurnOrder.Add(playerIndex.TruncateToByte());
                 }
             }
         }
@@ -145,7 +145,7 @@ public sealed partial class TacticalBattle(CustomNode? owner) : Battle(owner)
         if (GateSwitches.EmulateOriginalBugs && !ValidateWallCombat())
         {
             SetLogCombatActions(1);
-            SetLogbookHeader(AbilityRules.TranslateResourceString(GetEngine(), S: GameText.CannotBreachWallText));
+            SetLogbookHeader(AbilityRules.TranslateResourceString(GetEngine(), text: GameText.CannotBreachWallText));
             CombatResult = CombatResult.CannotBreachWall;
             result = CombatResult;
         }
@@ -154,7 +154,7 @@ public sealed partial class TacticalBattle(CustomNode? owner) : Battle(owner)
             if (Sides[(int)CombatSideIndex.Defender].GetCount() == Sides[(int)CombatSideIndex.Defender].ConquerCount)
             {
                 SetLogCombatActions(1);
-                SetLogbookHeader(AbilityRules.TranslateResourceString(GetEngine(), S: GameText.CannotInflictDamageText));
+                SetLogbookHeader(AbilityRules.TranslateResourceString(GetEngine(), text: GameText.CannotInflictDamageText));
                 CombatResult = CombatResult.CannotInflictDamage;
                 result = CombatResult;
             }
@@ -183,13 +183,13 @@ public sealed partial class TacticalBattle(CustomNode? owner) : Battle(owner)
                         combatMap.PlaySounds = isVisible;
                         if (!combatMap.PlaySounds)
                         {
-                            for (int i = 0, last = CombatData.Players.GetCount() - 1; i <= last; i++)
+                            for (int playerIndex = 0, last = CombatData.Players.GetCount() - 1; playerIndex <= last; playerIndex++)
                             {
-                                CombatPlayer combatPlayer = CombatData.Players.GetPlayers((sbyte)i);
+                                CombatPlayer combatPlayer = CombatData.Players.GetPlayers((sbyte)playerIndex);
                                 StrategicMap engineStrategicMap = GetEngine().StrategicMap;
                                 if (engineStrategicMap.Players.GetPlayers(combatPlayer.Player).PlayerType == PlayerType.Human)
                                 {
-                                    CombatPlayer player = CombatData.Players.GetPlayers((sbyte)i);
+                                    CombatPlayer player = CombatData.Players.GetPlayers((sbyte)playerIndex);
                                     if (engineStrategicMap.Players.GetPlayers(player.Player).GetLocal())
                                     {
                                         combatMap.PlaySounds = true;
@@ -200,21 +200,21 @@ public sealed partial class TacticalBattle(CustomNode? owner) : Battle(owner)
 
                         combatMap.OnBattleStarted(this);
                         int seated = -1;
-                        for (int i = 0, last = CombatData.Players.GetCount() - 1; i <= last; i++)
+                        for (int playerIndex = 0, last = CombatData.Players.GetCount() - 1; playerIndex <= last; playerIndex++)
                         {
                             if (seated == -1)
                             {
-                                CombatPlayer combatPlayer = CombatData.Players.GetPlayers((sbyte)i);
+                                CombatPlayer combatPlayer = CombatData.Players.GetPlayers((sbyte)playerIndex);
                                 StrategicMap getPlayersStrategicMap = GetEngine().StrategicMap;
                                 if (getPlayersStrategicMap.Players.GetPlayers(combatPlayer.Player).PlayerType == PlayerType.Human)
                                 {
-                                    CombatPlayer player = CombatData.Players.GetPlayers((sbyte)i);
+                                    CombatPlayer player = CombatData.Players.GetPlayers((sbyte)playerIndex);
                                     if (getPlayersStrategicMap.PlayerCommunicator.PlayerCommunicationControl.GetPlayers(player.Player).ConnectionMode != ConnectionMode.Remote)
                                     {
-                                        CombatPlayer player2 = CombatData.Players.GetPlayers((sbyte)i);
+                                        CombatPlayer player2 = CombatData.Players.GetPlayers((sbyte)playerIndex);
                                         if (getPlayersStrategicMap.Players.GetPlayers(player2.Player).Status != PlayerStatus.Terminated)
                                         {
-                                            seated = i;
+                                            seated = playerIndex;
                                         }
                                     }
                                 }

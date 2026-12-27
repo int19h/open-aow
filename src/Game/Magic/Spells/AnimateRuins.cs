@@ -22,7 +22,7 @@ public class AnimateRuins : CityTargetSpell
     // CitySpells.pas:915
     public AnimateRuins(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, spellId: SpellId.AnimateRuins)
     {
-        SpellName = AbilityRules.TranslateResourceString(GetEngine(), S: s_animateRuinsText);
+        SpellName = AbilityRules.TranslateResourceString(GetEngine(), text: s_animateRuinsText);
         CityTargetMode = CityTargetModes.Enemy | CityTargetModes.Razed;
     }
 
@@ -34,10 +34,10 @@ public class AnimateRuins : CityTargetSpell
         {
             targetCity = tokenEvent.GetSelectedCity();
             LocationTextEventLog log = new(null, holder: CreationHolder()) { Player = source.Player };
-            string animateRuins = AbilityRules.TranslateResourceString(GetEngine(), S: s_animateRuinsText);
-            log.Text = Format(AbilityRules.TranslateResourceString(GetEngine(), S: GameText.CastFormat), args: [animateRuins]);
+            string animateRuins = AbilityRules.TranslateResourceString(GetEngine(), text: s_animateRuinsText);
+            log.Text = Format(AbilityRules.TranslateResourceString(GetEngine(), text: GameText.CastFormat), args: [animateRuins]);
             log.SetLocation(level: targetCity.HexLevel, y: targetCity.HexY, x: targetCity.HexX);
-            EventLog.DistributeLocationEventLog(y: targetCity.HexY, level: targetCity.HexLevel, x: targetCity.HexX, log: log, player: source.Player, execute: false);
+            EventLog.DistributeLocationEventLog(y: targetCity.HexY, mapLevel: targetCity.HexLevel, x: targetCity.HexX, log: log, player: source.Player, execute: false);
             PlayDefaultCityEffects(source, targetCity);
             _ = targetCity.ValidateObservation(source.Player);
             // The city resources of the game all have image sequences.
@@ -50,7 +50,7 @@ public class AnimateRuins : CityTargetSpell
                 int hexLevel2 = targetCity.HexLevel;
                 int hexY2 = targetCity.HexY;
                 int targetCityHexX = targetCity.HexX;
-                _ = GetEngine().StrategicMap.PlaceHex(animation, targetCityHexX, hexY2, L: hexLevel2);
+                _ = GetEngine().StrategicMap.PlaceHex(animation, targetCityHexX, hexY2, mapLevel: hexLevel2);
             }
 
             return true;
@@ -71,7 +71,7 @@ public class AnimateRuins : CityTargetSpell
                     unit.SetUnitResource(GetEngine().GamePack.UnitResources.GetUnitResource(UndeadUnitResourceIds[random]));
                     int hexLevel = targetCity.HexLevel;
                     int hexY = targetCity.HexY;
-                    _ = unit.Place(targetCity.HexX, hexY, L: hexLevel, source.Player, mode: UnitPlaceModes.ScanArea);
+                    _ = unit.Place(targetCity.HexX, hexY, mapLevel: hexLevel, source.Player, mode: UnitPlaceModes.ScanArea);
                     unit.EndCreationHold();
                 }
 

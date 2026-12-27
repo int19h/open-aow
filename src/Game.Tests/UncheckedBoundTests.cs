@@ -51,7 +51,7 @@ public sealed class UncheckedBoundTests
 
         public override int GetHitPoints() => _hitPoints;
 
-        public override void SetHitPoints(sbyte value) => _hitPoints = value;
+        public override void SetHitPoints(sbyte hitPoints) => _hitPoints = hitPoints;
 
         public override int GetHits() => 20;
 
@@ -89,7 +89,7 @@ public sealed class UncheckedBoundTests
         map.LockExecuteEventLog();
         MessageEventLog log = new(null, holder: EngineFixture.Engine);
         EventLog? seen = null;
-        map.TriggerExecuteEventLog(log, immediate: false, done: stored => seen = stored);
+        map.TriggerExecuteEventLog(log, isImmediate: false, done: stored => seen = stored);
 
         map.ClearExecuteEventLogBuffer();
 
@@ -107,8 +107,8 @@ public sealed class UncheckedBoundTests
         MessageEventLog second = new(null, holder: EngineFixture.Engine);
         EventLog? seenFirst = null;
         EventLog? seenSecond = null;
-        map.TriggerExecuteEventLog(first, immediate: false, done: stored => seenFirst = stored);
-        map.TriggerExecuteEventLog(second, immediate: false, done: stored => seenSecond = stored);
+        map.TriggerExecuteEventLog(first, isImmediate: false, done: stored => seenFirst = stored);
+        map.TriggerExecuteEventLog(second, isImmediate: false, done: stored => seenSecond = stored);
 
         map.ClearExecuteEventLogBuffer();
 
@@ -127,8 +127,8 @@ public sealed class UncheckedBoundTests
         PasswordEventLog password = new(null, holder: EngineFixture.Engine);
         MessageEventLog? seenMessage = null;
         PasswordEventLog? seenPassword = null;
-        map.TriggerTypedExecuteEventLog(message, immediate: false, done: stored => seenMessage = stored);
-        map.TriggerTypedExecuteEventLog(password, immediate: false, done: stored => seenPassword = stored);
+        map.TriggerTypedExecuteEventLog(message, isImmediate: false, done: stored => seenMessage = stored);
+        map.TriggerTypedExecuteEventLog(password, isImmediate: false, done: stored => seenPassword = stored);
 
         map.ClearExecuteEventLogBuffer();
 
@@ -325,7 +325,7 @@ public sealed class UncheckedBoundTests
         using IDisposable mapScope = EngineFixture.UseMap(map);
         WalkingUnit unit = new();
 
-        bool placed = unit.CanPlace(1, 1, L: 0, player: null, mode: UnitPlaceModes.NeglectEmptyPlayerLocation);
+        bool placed = unit.CanPlace(1, 1, mapLevel: 0, player: null, mode: UnitPlaceModes.NeglectEmptyPlayerLocation);
 
         Assert.False(placed);
         Assert.Null(container.GetField(1, 1, level: 0).TryGetTerrain());

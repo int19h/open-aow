@@ -96,7 +96,7 @@ public sealed class StormFinish676Tests(ITestOutputHelper output)
         Hero caster = PlaceCaster(map);
         MapCoordinate place = caster.GetLocation();
         FailingTarget failing = new() { Holder = map };
-        Assert.True(map.PlaceHex(failing, place.X, place.Y, L: 0));
+        Assert.True(map.PlaceHex(failing, place.X, place.Y, mapLevel: 0));
         Cast(map, caster, spellId: SpellId.IceStorm, target: place);
         RunStorm(form, report, caster);
         failing.Dispose();
@@ -337,7 +337,7 @@ public sealed class StormFinish676Tests(ITestOutputHelper output)
         ArmyHexSprite other = new(null) { Holder = map };
         other.Army.SetPlayer(human);
         Assert.True(other.Army.AddUnit(NewWalker(map, player: human)));
-        Assert.True(map.PlaceHex(other, next.X, next.Y, L: 0));
+        Assert.True(map.PlaceHex(other, next.X, next.Y, mapLevel: 0));
         Move(map, army: other, move: new MoveArmyTokenEvent(null) { Holder = map }, start: next, target: start);
         Run(form, count: 60);
         int armyCount = map.MapContainer.GetField(start.X, start.Y, start.MapLevel).HexSpriteList.OfType<ArmyHexSprite>().Distinct().Count();
@@ -500,7 +500,7 @@ public sealed class StormFinish676Tests(ITestOutputHelper output)
                 {
                     foreach (MapCoordinate place in burning)
                     {
-                        Assert.NotNull(map.GetEngine().GamePack.FireControl.PlaceFire(place.X, place.Y, L: place.MapLevel, fireType: FireType.Large));
+                        Assert.NotNull(map.GetEngine().GamePack.FireControl.PlaceFire(place.X, place.Y, mapLevel: place.MapLevel, fireType: FireType.Large));
                     }
 
                     throw new InvalidOperationException("no move");
@@ -900,7 +900,7 @@ public sealed class StormFinish676Tests(ITestOutputHelper output)
         ArmyHexSprite army = new(null) { Holder = map };
         army.Army.SetPlayer(player);
         Assert.True(army.Army.AddUnit(NewWalker(map, player)));
-        Assert.True(map.PlaceHex(army, place.X, place.Y, L: place.MapLevel));
+        Assert.True(map.PlaceHex(army, place.X, place.Y, mapLevel: place.MapLevel));
         return army;
     }
 
@@ -1372,7 +1372,7 @@ public sealed class StormFinish676Tests(ITestOutputHelper output)
         log.ArmyView.Setup(army.Army, selection: 255);
         log.DamageValues.Add(1);
         log.DamageTypes.Add(7);
-        _ = log.Execute(immediate: false, trigger: ExecuteTrigger.User, done: _ => reported());
+        _ = log.Execute(isImmediate: false, trigger: ExecuteTrigger.User, done: _ => reported());
     }
 
     private static void CloseWindows(MainForm form)
@@ -1425,7 +1425,7 @@ public sealed class StormFinish676Tests(ITestOutputHelper output)
         ArmyHexSprite army = new(null) { Holder = map };
         army.Army.SetPlayer(player);
         Assert.True(army.Army.AddUnit(troop ?? NewWalker(map, player)));
-        Assert.True(map.PlaceHex(army, x, y, L: 0));
+        Assert.True(map.PlaceHex(army, x, y, mapLevel: 0));
         return army;
     }
 
@@ -1456,7 +1456,7 @@ public sealed class StormFinish676Tests(ITestOutputHelper output)
         {
             for (int x = 6; x < level.Width - 6; x++)
             {
-                bool isFree = !map.FoggedForPlayer(x, y, L: 0, player: map.SeatedPlayer!.Value) && (near is not { } center || HexGeometry.DeltaHexToRadius(center.X, center.Y, x, y) <= 10);
+                bool isFree = !map.FoggedForPlayer(x, y, mapLevel: 0, player: map.SeatedPlayer!.Value) && (near is not { } center || HexGeometry.DeltaHexToRadius(center.X, center.Y, x, y) <= 10);
                 for (int hexNumber = 0; isFree && hexNumber < 19; hexNumber++)
                 {
                     (int nextX, int nextY) = HexGeometry.CenterHexNumberToHex(x, y, hexNumber: hexNumber);

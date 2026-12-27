@@ -134,7 +134,7 @@ public sealed class Issue675CityScreenTests
             for (int i = 0; i < 3; i++)
             {
                 Race race = new(Map.Races) { Enabled = true };
-                race.SetPlayerRelationValue(PlayerId.Player1, value: 50);
+                race.SetPlayerRelationValue(PlayerId.Player1, relationValue: 50);
                 if (EngineFixture.Engine.GamePack.RaceResources.FindRaceResource(i) is null)
                 {
                     RaceResource raceResource = new(null) { Holder = EngineFixture.Engine };
@@ -197,8 +197,8 @@ public sealed class Issue675CityScreenTests
         internal City CityOnGrid(int x, int y, int race)
         {
             Resource resource = new(null) { Holder = EngineFixture.Engine };
-            resource.TerrainList.SetTerrain(0, value: (int)TerrainType.Grass);
-            resource.TerrainList.SetTerrain(1, value: (int)TerrainType.Grass);
+            resource.TerrainList.SetTerrain(0, terrainNumber: (int)TerrainType.Grass);
+            resource.TerrainList.SetTerrain(1, terrainNumber: (int)TerrainType.Grass);
             IEngineAttachment.WalkAttachToEngine(resource, engine: EngineFixture.Engine);
             City city = new(null, holder: EngineFixture.Engine);
             city.SetResource(resource);

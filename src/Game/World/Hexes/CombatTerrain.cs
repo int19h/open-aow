@@ -212,10 +212,10 @@ public class CombatTerrain(CustomNode? owner) : TerrainMapObject(owner), ICombat
     public void ShowShadow(int pixelXSurface, int pixelYSurface, in LockedSurface lockedSurface)
     {
         (int x, int y) = HexGeometry.HexToPixel(StoredHexX, StoredHexY);
-        int difference = TacticalArithmetic.Subtract(x, right: pixelXSurface, procedure: "TCombatTerrain.ShowShadow");
-        pixelXSurface = difference;
-        int difference2 = TacticalArithmetic.Subtract(y, right: pixelYSurface, procedure: "TCombatTerrain.ShowShadow");
-        pixelYSurface = difference2;
+        int differenceX = TacticalArithmetic.Subtract(x, right: pixelXSurface, procedure: "TCombatTerrain.ShowShadow");
+        pixelXSurface = differenceX;
+        int differenceY = TacticalArithmetic.Subtract(y, right: pixelYSurface, procedure: "TCombatTerrain.ShowShadow");
+        pixelYSurface = differenceY;
         base.Resource.ShowComplexImage(pixelXSurface, pixelYSurface, lockedSurface, index: 40, offset: (uint)(Owner.HexX + (Owner.HexY << 4)));
     }
 

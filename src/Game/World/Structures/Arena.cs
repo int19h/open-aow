@@ -51,12 +51,12 @@ public partial class Arena(CustomNode? owner) : Structure(owner)
                 {
                     if (arenaTokenEvent.UnitIds.Count == 1)
                     {
-                        string oneUnitTrained = AbilityRules.TranslateResourceString(GetEngine(), S: s_oneUnitTrainedText);
+                        string oneUnitTrained = AbilityRules.TranslateResourceString(GetEngine(), text: s_oneUnitTrainedText);
                         GetEngine().StrategicMap.ShowMessage(oneUnitTrained);
                     }
                     else
                     {
-                        string format = Format(AbilityRules.TranslateResourceString(GetEngine(), S: s_unitsTrainedFormat), args: [arenaTokenEvent.UnitIds.Count.ToString(CultureInfo.InvariantCulture)]);
+                        string format = Format(AbilityRules.TranslateResourceString(GetEngine(), text: s_unitsTrainedFormat), args: [arenaTokenEvent.UnitIds.Count.ToString(CultureInfo.InvariantCulture)]);
                         GetEngine().StrategicMap.ShowMessage(format);
                     }
                 }
@@ -135,11 +135,11 @@ public partial class Arena(CustomNode? owner) : Structure(owner)
                 ? new Verdict.Refused()
                 : GetEngine().StrategicMap.Players.GetPlayers(player).Gems >= totalCost
                     ? Verdict.Allow
-                    : new Verdict.Refused(AbilityRules.TranslateResourceString(GetEngine(), S: GameText.NotEnoughGoldText));
+                    : new Verdict.Refused(AbilityRules.TranslateResourceString(GetEngine(), text: GameText.NotEnoughGoldText));
         }
         else
         {
-            return new Verdict.Refused(AbilityRules.TranslateResourceString(GetEngine(), S: GameText.NoUnitSelectedText));
+            return new Verdict.Refused(AbilityRules.TranslateResourceString(GetEngine(), text: GameText.NoUnitSelectedText));
         }
     }
 
@@ -183,13 +183,13 @@ public partial class Arena(CustomNode? owner) : Structure(owner)
             EnterArenaEventLog log = new(null, holder: CreationHolder()) { Arena = this };
             // CanEnter has found the army.
             ArmyHexSprite armyHexSprite = Owner.GetArmyHexSprite()!;
-            for (int i = 0, last = armyHexSprite.Army.Units.Count - 1; i <= last; i++)
+            for (int unitIndex = 0, last = armyHexSprite.Army.Units.Count - 1; unitIndex <= last; unitIndex++)
             {
-                Troop? troop = armyHexSprite.Army.Units.GetUnit(i);
+                Troop? troop = armyHexSprite.Army.Units.GetUnit(unitIndex);
                 log.UnitIds.Add(troop.UnitId);
-                if (UnitTrainCost(armyHexSprite.Army.Units.GetUnit(i)) is not null)
+                if (UnitTrainCost(armyHexSprite.Army.Units.GetUnit(unitIndex)) is not null)
                 {
-                    log.Trainable = (log.Trainable | (1 << i)).TruncateToByte();
+                    log.Trainable = (log.Trainable | (1 << unitIndex)).TruncateToByte();
                 }
             }
 
@@ -216,7 +216,7 @@ public partial class Arena(CustomNode? owner) : Structure(owner)
         public override int ResourceUserClassId() => Arena.ClassId;
 
         // Arena.pas:250
-        public override string ResourceEditName() => AbilityRules.TranslateResourceString(GetEngine(), S: s_arenaText);
+        public override string ResourceEditName() => AbilityRules.TranslateResourceString(GetEngine(), text: s_arenaText);
 
         private static readonly string s_arenaText = "Arena";
 

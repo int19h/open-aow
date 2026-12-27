@@ -9,14 +9,14 @@ public static class WindowActions
 {
     internal static void RestoreWindowLayout(General controller)
     {
-        Rect r = controller.UI.Engine.Registry.GetRectangle(6);
+        Rect scannerRectangle = controller.UI.Engine.Registry.GetRectangle(6);
         Window scanner = controller.UI.ScannerWindow.MainWindow;
-        if (r.Right != 0)
+        if (scannerRectangle.Right != 0)
         {
-            scanner.Alignment.TopOffset = r.Top;
-            scanner.Alignment.RightOffset = r.Left;
-            scanner.WinWidth = r.Right;
-            scanner.WinHeight = r.Bottom;
+            scanner.Alignment.TopOffset = scannerRectangle.Top;
+            scanner.Alignment.RightOffset = scannerRectangle.Left;
+            scanner.WinWidth = scannerRectangle.Right;
+            scanner.WinHeight = scannerRectangle.Bottom;
         }
         else
         {
@@ -26,14 +26,14 @@ public static class WindowActions
             scanner.WinHeight = scanner.MinHeight;
         }
 
-        r = controller.UI.Engine.Registry.GetRectangle(0);
+        Rect playerInfoRectangle = controller.UI.Engine.Registry.GetRectangle(0);
         Window playerInfo = controller.UI.PlayerInfoWindow.MainWindow;
-        if (r.Right != 0)
+        if (playerInfoRectangle.Right != 0)
         {
-            playerInfo.Alignment.BottomOffset = r.Top;
-            playerInfo.Alignment.RightOffset = r.Left;
-            playerInfo.WinWidth = r.Right;
-            playerInfo.WinHeight = r.Bottom;
+            playerInfo.Alignment.BottomOffset = playerInfoRectangle.Top;
+            playerInfo.Alignment.RightOffset = playerInfoRectangle.Left;
+            playerInfo.WinWidth = playerInfoRectangle.Right;
+            playerInfo.WinHeight = playerInfoRectangle.Bottom;
         }
         else
         {
@@ -43,18 +43,18 @@ public static class WindowActions
             playerInfo.WinHeight = playerInfo.MinHeight;
         }
 
-        r = controller.UI.Engine.Registry.GetRectangle(2);
+        Rect unitRectangle = controller.UI.Engine.Registry.GetRectangle(2);
         Window unitWindow = controller.UI.UnitWindow.MainWindow;
-        if (r.Right != 0)
+        if (unitRectangle.Right != 0)
         {
             Alignment alignment = unitWindow.Alignment;
             alignment.AlignWidth = AlignWidth.Left;
             alignment.AlignHeight = AlignHeight.Top;
-            alignment.TopOffset = r.Top;
-            alignment.LeftOffset = r.Left;
+            alignment.TopOffset = unitRectangle.Top;
+            alignment.LeftOffset = unitRectangle.Left;
 
-            unitWindow.WinWidth = r.Right;
-            unitWindow.WinHeight = r.Bottom;
+            unitWindow.WinWidth = unitRectangle.Right;
+            unitWindow.WinHeight = unitRectangle.Bottom;
         }
         else
         {
@@ -68,18 +68,18 @@ public static class WindowActions
 
         _ = controller.UI.Engine.Registry.GetRectangle(3);
         _ = controller.UI.Engine.Registry.GetRectangle(4);
-        r = controller.UI.Engine.Registry.GetRectangle(5);
+        Rect realmRectangle = controller.UI.Engine.Registry.GetRectangle(5);
         Window realm = controller.UI.RealmWindow.Window;
-        if (r.Right != 0)
+        if (realmRectangle.Right != 0)
         {
             Alignment alignment = realm.Alignment;
             alignment.AlignWidth = AlignWidth.Left;
             alignment.AlignHeight = AlignHeight.Top;
-            alignment.TopOffset = r.Top;
-            alignment.LeftOffset = r.Left;
+            alignment.TopOffset = realmRectangle.Top;
+            alignment.LeftOffset = realmRectangle.Left;
 
-            realm.WinWidth = r.Right;
-            realm.WinHeight = r.Bottom;
+            realm.WinWidth = realmRectangle.Right;
+            realm.WinHeight = realmRectangle.Bottom;
         }
         else
         {
@@ -94,18 +94,18 @@ public static class WindowActions
             realm.WinHeight = realm.MinHeight;
         }
 
-        r = controller.UI.Engine.Registry.GetRectangle(13);
+        Rect magicRectangle = controller.UI.Engine.Registry.GetRectangle(13);
         Window magic = controller.UI.MagicWindow.Window;
-        if (r.Right != 0)
+        if (magicRectangle.Right != 0)
         {
             Alignment alignment = magic.Alignment;
             alignment.AlignWidth = AlignWidth.Left;
             alignment.AlignHeight = AlignHeight.Top;
-            alignment.TopOffset = r.Top;
-            alignment.LeftOffset = r.Left;
+            alignment.TopOffset = magicRectangle.Top;
+            alignment.LeftOffset = magicRectangle.Left;
 
-            magic.WinWidth = r.Right;
-            magic.WinHeight = r.Bottom;
+            magic.WinWidth = magicRectangle.Right;
+            magic.WinHeight = magicRectangle.Bottom;
         }
         else
         {
@@ -120,14 +120,14 @@ public static class WindowActions
             magic.WinHeight = magic.MinHeight;
         }
 
-        r = controller.UI.Engine.Registry.GetRectangle(1);
+        Rect controlsRectangle = controller.UI.Engine.Registry.GetRectangle(1);
         Window controls = controller.UI.ControlWindow.MainWindow;
-        if (r.Right != 0)
+        if (controlsRectangle.Right != 0)
         {
-            controls.Alignment.TopOffset = r.Top;
-            controls.Alignment.RightOffset = r.Left;
-            controls.WinWidth = r.Right;
-            controls.WinHeight = r.Bottom;
+            controls.Alignment.TopOffset = controlsRectangle.Top;
+            controls.Alignment.RightOffset = controlsRectangle.Left;
+            controls.WinWidth = controlsRectangle.Right;
+            controls.WinHeight = controlsRectangle.Bottom;
         }
         else
         {
@@ -137,14 +137,14 @@ public static class WindowActions
             controls.WinHeight = controls.MinHeight;
         }
 
-        r = controller.UI.Engine.Registry.GetRectangle(7);
+        Rect infoRectangle = controller.UI.Engine.Registry.GetRectangle(7);
         Window info = controller.UI.InfoWindow.MainWindow;
-        if (r.Right != 0)
+        if (infoRectangle.Right != 0)
         {
-            info.Alignment.TopOffset = r.Top;
-            info.Alignment.RightOffset = r.Left;
-            info.WinWidth = r.Right;
-            info.WinHeight = r.Bottom;
+            info.Alignment.TopOffset = infoRectangle.Top;
+            info.Alignment.RightOffset = infoRectangle.Left;
+            info.WinWidth = infoRectangle.Right;
+            info.WinHeight = infoRectangle.Bottom;
         }
         else
         {
@@ -154,17 +154,17 @@ public static class WindowActions
             info.WinHeight = info.MinHeight;
         }
 
-        r = controller.UI.Engine.Registry.GetRectangle(8);
+        Rect chatRectangle = controller.UI.Engine.Registry.GetRectangle(8);
         Window chat = controller.UI.ChatWindow.MainWindow;
-        if (r.Right != 0)
+        if (chatRectangle.Right != 0)
         {
             Alignment alignment = chat.Alignment;
             alignment.AlignWidth = AlignWidth.Left;
-            alignment.BottomOffset = r.Top;
-            alignment.LeftOffset = r.Left;
+            alignment.BottomOffset = chatRectangle.Top;
+            alignment.LeftOffset = chatRectangle.Left;
 
-            chat.WinWidth = r.Right;
-            chat.WinHeight = r.Bottom;
+            chat.WinWidth = chatRectangle.Right;
+            chat.WinHeight = chatRectangle.Bottom;
         }
         else
         {
@@ -178,14 +178,14 @@ public static class WindowActions
             chat.WinHeight = chat.MinHeight;
         }
 
-        r = controller.UI.Engine.Registry.GetRectangle(12);
+        Rect combatScannerRectangle = controller.UI.Engine.Registry.GetRectangle(12);
         Window tacticalBattleScanner = controller.UI.CombatScanner.CombatScannerWindow;
-        if (r.Right != 0)
+        if (combatScannerRectangle.Right != 0)
         {
-            tacticalBattleScanner.Alignment.TopOffset = r.Top;
-            tacticalBattleScanner.Alignment.RightOffset = r.Left;
-            tacticalBattleScanner.WinWidth = r.Right;
-            tacticalBattleScanner.WinHeight = r.Bottom;
+            tacticalBattleScanner.Alignment.TopOffset = combatScannerRectangle.Top;
+            tacticalBattleScanner.Alignment.RightOffset = combatScannerRectangle.Left;
+            tacticalBattleScanner.WinWidth = combatScannerRectangle.Right;
+            tacticalBattleScanner.WinHeight = combatScannerRectangle.Bottom;
         }
         else
         {
@@ -195,14 +195,14 @@ public static class WindowActions
             tacticalBattleScanner.WinHeight = tacticalBattleScanner.MinHeight;
         }
 
-        r = controller.UI.Engine.Registry.GetRectangle(10);
+        Rect combatUnitRectangle = controller.UI.Engine.Registry.GetRectangle(10);
         Window tacticalBattleUnit = controller.UI.CombatUnitInfo.MainWindow;
-        if (r.Right != 0)
+        if (combatUnitRectangle.Right != 0)
         {
-            tacticalBattleUnit.Alignment.BottomOffset = r.Top;
-            tacticalBattleUnit.Alignment.RightOffset = r.Left;
-            tacticalBattleUnit.WinWidth = r.Right;
-            tacticalBattleUnit.WinHeight = r.Bottom;
+            tacticalBattleUnit.Alignment.BottomOffset = combatUnitRectangle.Top;
+            tacticalBattleUnit.Alignment.RightOffset = combatUnitRectangle.Left;
+            tacticalBattleUnit.WinWidth = combatUnitRectangle.Right;
+            tacticalBattleUnit.WinHeight = combatUnitRectangle.Bottom;
         }
         else
         {
@@ -212,10 +212,10 @@ public static class WindowActions
             tacticalBattleUnit.WinHeight = tacticalBattleUnit.MinHeight;
         }
 
-        r = controller.UI.Engine.Registry.GetRectangle(11);
-        if (r.Right != 0)
+        Rect mapViewRectangle = controller.UI.Engine.Registry.GetRectangle(11);
+        if (mapViewRectangle.Right != 0)
         {
-            controller.UI.MapWindow.MapRectangle = r;
+            controller.UI.MapWindow.MapRectangle = mapViewRectangle;
             controller.UI.MapWindow.MapAlignHeight = AlignHeight.Top;
             controller.UI.MapWindow.MapAlignWidth = AlignWidth.Left;
         }
@@ -227,18 +227,18 @@ public static class WindowActions
             controller.UI.MapWindow.MapRectangle = rectangle;
         }
 
-        r = controller.UI.Engine.Registry.GetRectangle(9);
+        Rect mapWindowRectangle = controller.UI.Engine.Registry.GetRectangle(9);
         Window map = controller.UI.MapWindow.MainWindow;
-        if (r.Right != 0)
+        if (mapWindowRectangle.Right != 0)
         {
             Alignment alignment = map.Alignment;
             alignment.AlignHeight = AlignHeight.Top;
             alignment.AlignWidth = AlignWidth.Left;
-            alignment.TopOffset = r.Top;
-            alignment.LeftOffset = r.Left;
+            alignment.TopOffset = mapWindowRectangle.Top;
+            alignment.LeftOffset = mapWindowRectangle.Left;
 
-            map.WinWidth = r.Right;
-            map.WinHeight = r.Bottom;
+            map.WinWidth = mapWindowRectangle.Right;
+            map.WinHeight = mapWindowRectangle.Bottom;
         }
         else
         {

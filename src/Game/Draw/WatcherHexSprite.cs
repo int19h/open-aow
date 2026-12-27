@@ -81,7 +81,7 @@ public sealed class WatcherHexSprite : SingleHexSprite, IFieldViewer, ISeatedPla
         {
             int hexY = HexY;
             int hexX = HexX;
-            isVisible = strategicMap.Visible(hexX, hexY, L: HexLevel, radius: 0);
+            isVisible = strategicMap.Visible(hexX, hexY, mapLevel: HexLevel, radius: 0);
         }
 
         if (isVisible)
@@ -195,7 +195,7 @@ public sealed class WatcherHexSprite : SingleHexSprite, IFieldViewer, ISeatedPla
     {
         if (VisibilityRange() >= radius)
         {
-            GetEngine().StrategicMap.UpdatePlayerSeen(Enchantment.PlayerIndex, Owner.HexX, Owner.HexY, L: Owner.HexLevel, sightRadius: radius, radius: radius);
+            GetEngine().StrategicMap.UpdatePlayerSeen(Enchantment.PlayerIndex, Owner.HexX, Owner.HexY, mapLevel: Owner.HexLevel, sightRadius: radius, radius: radius);
         }
 
         UpdateVisibleForSeatedPlayer();
@@ -209,12 +209,12 @@ public sealed class WatcherHexSprite : SingleHexSprite, IFieldViewer, ISeatedPla
         _ = Enchantment.Activate(Enchantment.PlayerIndex);
         MapField mapField = Owner;
         GameEngine engine = GetEngine();
-        engine.StrategicMap.NotifyPlayerChanged(mapField.HexX, mapField.HexY, L: mapField.HexLevel);
+        engine.StrategicMap.NotifyPlayerChanged(mapField.HexX, mapField.HexY, mapLevel: mapField.HexLevel);
 
         MapField watcherField = Owner;
         int visibilityRange = VisibilityRange();
         int visibilityRange2 = VisibilityRange();
-        engine.StrategicMap.UpdatePlayerSeen(Enchantment.PlayerIndex, watcherField.HexX, watcherField.HexY, L: watcherField.HexLevel, sightRadius: visibilityRange, radius: visibilityRange2);
+        engine.StrategicMap.UpdatePlayerSeen(Enchantment.PlayerIndex, watcherField.HexX, watcherField.HexY, mapLevel: watcherField.HexLevel, sightRadius: visibilityRange, radius: visibilityRange2);
         UpdateExploration();
         UpdateUnfog();
     }
@@ -232,7 +232,7 @@ public sealed class WatcherHexSprite : SingleHexSprite, IFieldViewer, ISeatedPla
         // The map can be gone before the watcher goes, and a second disposal finds no field.
         if (OwnerOrNull is { } field && FindEngine()?.StrategicMapOrNull is { } strategicMap)
         {
-            strategicMap.NotifyPlayerChanged(field.HexX, field.HexY, L: field.HexLevel);
+            strategicMap.NotifyPlayerChanged(field.HexX, field.HexY, mapLevel: field.HexLevel);
             UpdateUnfog();
         }
     }

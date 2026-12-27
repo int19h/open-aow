@@ -38,7 +38,7 @@ public class FlagMessageEvent(CustomNode? owner) : FlagEvent(owner)
             log.Message.Text = text;
             // The log reads the day and player of its creator engine, so it lands on that engine's map too.
             StrategicMap strategicMap = GetEngine().StrategicMap;
-            strategicMap.TriggerExecuteEventLog(log, immediate: TriggerMode == FlagEventTriggerMode.Instant, done: null);
+            strategicMap.TriggerExecuteEventLog(log, isImmediate: TriggerMode == FlagEventTriggerMode.Instant, done: null);
         }
 
         return true;
@@ -53,7 +53,7 @@ public class FlagMessageEvent(CustomNode? owner) : FlagEvent(owner)
         public override int ResourceUserClassId() => FlagMessageEvent.ClassId;
 
         // FlagEvents.pas:223
-        public override string ResourceEditName() => AbilityRules.TranslateResourceString(GetEngine(), S: s_flagMessageEventText);
+        public override string ResourceEditName() => AbilityRules.TranslateResourceString(GetEngine(), text: s_flagMessageEventText);
 
         private static readonly string s_flagMessageEventText = "Flag Message Event";
     }

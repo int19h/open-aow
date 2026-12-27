@@ -31,15 +31,15 @@ public partial class CityRebellionEventLog(CustomNode? owner, EngineObject holde
     }
 
     // City.pas:2689
-    public override string GetText() => DelphiFormat.Format(AbilityRules.TranslateResourceString(GetEngine(), S: s_cityRebellionFormat), args: [CityName]);
+    public override string GetText() => DelphiFormat.Format(AbilityRules.TranslateResourceString(GetEngine(), text: s_cityRebellionFormat), args: [CityName]);
 
     // City.pas:2699
-    public override bool Execute(bool immediate, ExecuteTrigger trigger, ExecuteDoneEvent? done)
+    public override bool Execute(bool isImmediate, ExecuteTrigger trigger, ExecuteDoneEvent? done)
     {
         bool showEvent = trigger == ExecuteTrigger.User;
         showEvent = showEvent || (GetEngine().StrategicMap.PlayMode == PlayMode.Turn && GetEngine().Registry.GetClassicWindowPopupEvents().Contains(WindowPopupEvents.Rebellion));
         showEvent = showEvent || (GetEngine().StrategicMap.PlayMode == PlayMode.Simultaneous && GetEngine().Registry.GetSimultaneousWindowPopupEvents().Contains(WindowPopupEvents.Rebellion));
-        return showEvent && base.Execute(immediate, trigger, done);
+        return showEvent && base.Execute(isImmediate, trigger, done);
     }
 
     // City.pas:2694

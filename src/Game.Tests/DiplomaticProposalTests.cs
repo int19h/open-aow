@@ -339,7 +339,7 @@ public sealed class DiplomaticProposalTests
     // Diplomacy.pas:1265 GetText.
     private static string OldText(byte kind, DiplomaticActionReaction reaction, bool sourceSeated)
     {
-        static string Translate(string name) => AbilityRules.TranslateResourceString(EngineFixture.Engine, S: name);
+        static string Translate(string name) => AbilityRules.TranslateResourceString(EngineFixture.Engine, text: name);
         static string FormatText(string format, string argument) => AbilityRules.Format(Translate(format), arguments: [argument]);
         string Answer(string none, string subject, string accepted, string otherwise) => reaction switch
         {
@@ -369,13 +369,13 @@ public sealed class DiplomaticProposalTests
     // Diplomacy.pas:505 GetName, for the kinds that name no other player.
     private static string OldName(byte kind) => kind switch
     {
-        0 => AbilityRules.TranslateResourceString(EngineFixture.Engine, S: GameText.DeclareWarText),
-        1 => AbilityRules.TranslateResourceString(EngineFixture.Engine, S: OfferPeace.OfferPeaceText),
-        2 => AbilityRules.TranslateResourceString(EngineFixture.Engine, S: ProposeAlliance.ProposeAllianceText),
-        3 => AbilityRules.TranslateResourceString(EngineFixture.Engine, S: SendMessage.SendMessageText),
-        4 => AbilityRules.TranslateResourceString(EngineFixture.Engine, S: ThreatenToAttack.ThreatenToAttackText),
-        5 => AbilityRules.TranslateResourceString(EngineFixture.Engine, S: MakeTribute.MakeTributeText),
-        6 => AbilityRules.TranslateResourceString(EngineFixture.Engine, S: GameText.BreakAllianceText),
+        0 => AbilityRules.TranslateResourceString(EngineFixture.Engine, text: GameText.DeclareWarText),
+        1 => AbilityRules.TranslateResourceString(EngineFixture.Engine, text: OfferPeace.OfferPeaceText),
+        2 => AbilityRules.TranslateResourceString(EngineFixture.Engine, text: ProposeAlliance.ProposeAllianceText),
+        3 => AbilityRules.TranslateResourceString(EngineFixture.Engine, text: SendMessage.SendMessageText),
+        4 => AbilityRules.TranslateResourceString(EngineFixture.Engine, text: ThreatenToAttack.ThreatenToAttackText),
+        5 => AbilityRules.TranslateResourceString(EngineFixture.Engine, text: MakeTribute.MakeTributeText),
+        6 => AbilityRules.TranslateResourceString(EngineFixture.Engine, text: GameText.BreakAllianceText),
         _ => "",
     };
 
@@ -524,7 +524,7 @@ public sealed class DiplomaticProposalTests
                 }
 
                 checks += 5;
-                Verdict expectedVerdict = kind == 5 ? new Verdict.Refused(AbilityRules.TranslateResourceString(EngineFixture.Engine, S: MakeTribute.NoGoldManaSpecifiedText)) : Verdict.Allow;
+                Verdict expectedVerdict = kind == 5 ? new Verdict.Refused(AbilityRules.TranslateResourceString(EngineFixture.Engine, text: MakeTribute.NoGoldManaSpecifiedText)) : Verdict.Allow;
                 Assert.Equal(expectedVerdict, proposal.CanSend(new DiplomaticAction(null) { Holder = EngineFixture.Engine, Proposal = proposal }));
                 Assert.True(proposal.WithOffer(0, mana: 1).CanSend(new DiplomaticAction(null) { Holder = EngineFixture.Engine }).IsAllowed);
                 checks += 2;

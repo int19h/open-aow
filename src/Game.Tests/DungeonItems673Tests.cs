@@ -327,7 +327,7 @@ public sealed class DungeonItems673Tests(ITestOutputHelper output)
     private static void Drop(CombatMap combatMap, Item item)
     {
         TacticalBattleItemHexSprite sprite = new(null) { Holder = combatMap.GetEngine() };
-        Assert.True(combatMap.PlaceHex(sprite, 32, 29, L: 0));
+        Assert.True(combatMap.PlaceHex(sprite, 32, 29, mapLevel: 0));
         item.SetOwner(sprite.Items);
     }
 

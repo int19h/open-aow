@@ -60,7 +60,7 @@ public class VortexTokenEvent(CustomNode? owner) : GlobalTargetSpellTokenEvent(o
             gamePack.SpellControl[SpellId.FromInt32(SpellIdExtensions.ToOriginal(EventSpellId))].CastingDone(source, mana: EventMana);
             _ = GetEngine().StrategicMap.ValidateObservation(source.Player, Location.X, Location.Y, Location.MapLevel, radius: 2);
             StrategicMap strategicMap = GetEngine().StrategicMap;
-            if (source.Player == strategicMap.SeatedPlayer || strategicMap.Watching(Location.X, Location.Y, L: Location.MapLevel, radius: 2))
+            if (source.Player == strategicMap.SeatedPlayer || strategicMap.Watching(Location.X, Location.Y, mapLevel: Location.MapLevel, radius: 2))
             {
                 _ = GetEngine().GamePack.SpellControl[SpellId.FromInt32(SpellIdExtensions.ToOriginal(EventSpellId))].CastSounds.Play(0);
             }
@@ -79,10 +79,10 @@ public class VortexTokenEvent(CustomNode? owner) : GlobalTargetSpellTokenEvent(o
             {
                 ArmyEventLog log = new(null, holder: CreationHolder())
                 {
-                    ArmyText = AbilityRules.TranslateResourceString(GetEngine(), S: s_vortexDamageText),
+                    ArmyText = AbilityRules.TranslateResourceString(GetEngine(), text: s_vortexDamageText),
                     Player = source.Player,
                 };
-                string vortex = AbilityRules.TranslateResourceString(GetEngine(), S: GameText.VortexText);
+                string vortex = AbilityRules.TranslateResourceString(GetEngine(), text: GameText.VortexText);
                 _ = log.ArmyMessages.Add(vortex);
                 log.ArmyIcon = 2;
                 log.ArmyView.Setup(armyHexSprite.Army, selection: 255);
@@ -121,7 +121,7 @@ public class VortexTokenEvent(CustomNode? owner) : GlobalTargetSpellTokenEvent(o
                     if (isDamaged)
                     {
                         log.ValidateGameOver();
-                        EventLog.DistributeLocationEventLog(y: armyHexSprite.HexY, x: armyHexSprite.HexX, log: log, player: armyHexSprite.Army.Player, level: armyHexSprite.HexLevel, execute: true);
+                        EventLog.DistributeLocationEventLog(y: armyHexSprite.HexY, x: armyHexSprite.HexX, log: log, player: armyHexSprite.Army.Player, mapLevel: armyHexSprite.HexLevel, execute: true);
                     }
 
                     armyHexSprite.Army.Validate();

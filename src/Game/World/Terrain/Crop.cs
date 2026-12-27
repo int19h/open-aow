@@ -103,9 +103,9 @@ public class Crop(CustomNode? owner) : ImageLibraryTerrainMapObject(owner), IFir
     }
 
     // Crops.pas:122
-    public void SetCropOwner(PlayerCropStructure? value)
+    public void SetCropOwner(PlayerCropStructure? cropOwner)
     {
-        CropOwner = value;
+        CropOwner = cropOwner;
         UpdateSettings();
     }
 
@@ -130,13 +130,13 @@ public class Crop(CustomNode? owner) : ImageLibraryTerrainMapObject(owner), IFir
             return;
         }
 
-        ArmyHexSprite? army = Owner.GetArmyHexSprite();
-        sbyte playerIndex = (sbyte)PlayerIdExtensions.ToOriginal(player);
-        if (army is not null && PlayerIdExtensions.ToOriginal(army.Army.Player) == playerIndex && PlayerIdExtensions.ToOriginal(CropOwner.Player) > 0 && playerIndex != PlayerIdExtensions.ToOriginal(CropOwner.Player))
+        ArmyHexSprite? armyHexSprite = Owner.GetArmyHexSprite();
+        sbyte playerNumber = (sbyte)PlayerIdExtensions.ToOriginal(player);
+        if (armyHexSprite is not null && PlayerIdExtensions.ToOriginal(armyHexSprite.Army.Player) == playerNumber && PlayerIdExtensions.ToOriginal(CropOwner.Player) > 0 && playerNumber != PlayerIdExtensions.ToOriginal(CropOwner.Player))
         {
-            if (GetEngine().StrategicMap.Players.GetDiplomaticRelation(CropOwner.Player, otherPlayer: PlayerId.FromOriginal(playerIndex)) == DiplomaticRelation.War)
+            if (GetEngine().StrategicMap.Players.GetDiplomaticRelation(CropOwner.Player, otherPlayer: PlayerId.FromOriginal(playerNumber)) == DiplomaticRelation.War)
             {
-                CropOwner.CropTrampled(PlayerId.FromOriginal(playerIndex));
+                CropOwner.CropTrampled(PlayerId.FromOriginal(playerNumber));
                 Dispose();
             }
         }
@@ -171,16 +171,16 @@ public class Crop(CustomNode? owner) : ImageLibraryTerrainMapObject(owner), IFir
         public override int ResourceUserClassId() => Crop.ClassId;
 
         // Crops.pas:248
-        public override void SetLevel(int value) => base.SetLevel(5);
+        public override void SetLevel(int level) => base.SetLevel(5);
 
         // Crops.pas:257
-        public Crop? PlaceCrop(int X, int Y, int L, PlayerCropStructure cropOwner)
+        public Crop? PlaceCrop(int x, int y, int mapLevel, PlayerCropStructure cropOwner)
         {
             Crop result = new(null) { Holder = CreationHolder() };
             result.SetResource(this);
             result.ResourceLinked = true;
             result.CropOwner = cropOwner;
-            if (!GetEngine().StrategicMap.PlaceHex(result, X, Y, L))
+            if (!GetEngine().StrategicMap.PlaceHex(result, x, y, mapLevel))
             {
                 result.Dispose();
                 return null;
@@ -190,7 +190,7 @@ public class Crop(CustomNode? owner) : ImageLibraryTerrainMapObject(owner), IFir
         }
 
         // Crops.pas:254
-        public override string ResourceEditName() => AbilityRules.TranslateResourceString(GetEngine(), S: s_cropText);
+        public override string ResourceEditName() => AbilityRules.TranslateResourceString(GetEngine(), text: s_cropText);
 
         private static readonly string s_cropText = "Crops";
 

@@ -275,7 +275,7 @@ public sealed class AIBudgetManager : EngineObject, IEngineAttachment
 
         if (gold > 0 || mana > 0)
         {
-            GetEngine().OutputDebugMessage(DebugChannel.Temporary, S: $"RETURNING FROM BUDGETS (GOLD:{gold.ToString(CultureInfo.InvariantCulture)}/MANA:{mana.ToString(CultureInfo.InvariantCulture)})");
+            GetEngine().OutputDebugMessage(DebugChannel.Temporary, text: $"RETURNING FROM BUDGETS (GOLD:{gold.ToString(CultureInfo.InvariantCulture)}/MANA:{mana.ToString(CultureInfo.InvariantCulture)})");
             ReturnFromBudgets(gold, mana);
         }
     }

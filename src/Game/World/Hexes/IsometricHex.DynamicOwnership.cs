@@ -11,9 +11,9 @@ public partial class IsometricHex
     {
         OpenSides = 0;
         Sides &= 0b1100_0000;
-        MapField? field = Owner;
-        MapLevel level = field.Owner;
-        HexNumberWalkData walk = new(field.HexX, field.HexY, radius: 1);
+        MapField? ownerField = Owner;
+        MapLevel level = ownerField.Owner;
+        HexNumberWalkData walk = new(ownerField.HexX, ownerField.HexY, radius: 1);
         while (walk.HexNumber <= 6)
         {
             if (walk.X >= 0 && walk.Y >= 0 && walk.X < level.Width && walk.Y < level.Height)
@@ -50,7 +50,7 @@ public partial class IsometricHex
             ReleaseDynamic();
             Sides = (PresentationRandom.Draw(4) << 6).TruncateToByte();
             // A hexagon changes on the map that the engine runs.
-            Resource.Engine.HexSpriteMap!.InvalidateStaticScene(field.HexX, field.HexY, field.HexLevel);
+            Resource.Engine.HexSpriteMap!.InvalidateStaticScene(ownerField.HexX, ownerField.HexY, ownerField.HexLevel);
         }
     }
 }

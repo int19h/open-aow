@@ -21,7 +21,7 @@ public partial class Pyramid(CustomNode? owner) : ItemExplorationSite(owner)
         public override int ResourceUserClassId() => Pyramid.ClassId;
 
         // Pyramid.pas:37
-        public override string ResourceEditName() => AbilityRules.TranslateResourceString(GetEngine(), S: s_pyramidText);
+        public override string ResourceEditName() => AbilityRules.TranslateResourceString(GetEngine(), text: s_pyramidText);
 
         private static readonly string s_pyramidText = "Pyramid";
 

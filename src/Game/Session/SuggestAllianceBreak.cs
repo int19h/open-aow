@@ -14,13 +14,13 @@ public sealed record SuggestAllianceBreak(int Gold = 0, int Mana = 0) : OfferPro
     public override string Name(DiplomaticAction action)
     {
         string name = action.GetEngine().StrategicMap.Players.GetPlayers(action.OtherPlayer).GetName();
-        return AbilityRules.Format(AbilityRules.TranslateResourceString(action.GetEngine(), S: s_suggestAllianceBreakFormat), arguments: [name]);
+        return AbilityRules.Format(AbilityRules.TranslateResourceString(action.GetEngine(), text: s_suggestAllianceBreakFormat), arguments: [name]);
     }
 
     public override string LogText(DiplomaticAction action)
     {
-        string subject = AbilityRules.TranslateResourceString(action.GetEngine(), S: GameText.BreakAllianceText);
-        return Outcome(action, proposed: AbilityRules.TranslateResourceString(action.GetEngine(), S: BreakAllianceSuggestionText), subject, accepted: AcceptedLine(subject, engine: action.GetEngine()), otherwise: "");
+        string subject = AbilityRules.TranslateResourceString(action.GetEngine(), text: GameText.BreakAllianceText);
+        return Outcome(action, proposed: AbilityRules.TranslateResourceString(action.GetEngine(), text: BreakAllianceSuggestionText), subject, accepted: AcceptedLine(subject, engine: action.GetEngine()), otherwise: "");
     }
 
     public override void DefaultMessage(DiplomaticMessageText text, DiplomaticActionReaction reaction, DiplomaticRelation relation)

@@ -183,7 +183,7 @@ public sealed class MapFieldSightAndBattleTests
         public TestStructureResource() : base(null)
         {
             Holder = EngineFixture.Engine;
-            TerrainList.SetTerrain(0, value: 1);
+            TerrainList.SetTerrain(0, terrainNumber: 1);
             IEngineAttachment.WalkAttachToEngine(this, engine: EngineFixture.Engine);
         }
     }
@@ -195,12 +195,12 @@ public sealed class MapFieldSightAndBattleTests
             Holder = EngineFixture.Engine;
             if (coverHex0)
             {
-                TerrainList.SetTerrain(0, value: 1);
+                TerrainList.SetTerrain(0, terrainNumber: 1);
             }
 
             if (coverHex1)
             {
-                TerrainList.SetTerrain(1, value: 1);
+                TerrainList.SetTerrain(1, terrainNumber: 1);
             }
 
             IEngineAttachment.WalkAttachToEngine(this, engine: EngineFixture.Engine);
@@ -509,7 +509,7 @@ public sealed class MapFieldSightAndBattleTests
             _ = neighborUnflagged.AddHexSprite(unflaggedSprite, hexNumber: 0);
 
             BattleFieldInfo info = default;
-            info = map.RetrieveBattleFieldInfo(2, 2, level: 0, radius: 1, info: info);
+            info = map.RetrieveBattleFieldInfo(2, 2, mapLevel: 0, radius: 1, info: info);
 
             // Center adds (10, 20), negative neighbor is clamped by Math.Max so totals stay (10, 20),
             // and the unflagged neighbor is skipped.
@@ -541,7 +541,7 @@ public sealed class MapFieldSightAndBattleTests
             Assert.True(structure.SeesFor(new PlayerId(1), radius: 0, visit: hex0));
             Assert.True(structure.TrueSightFor(new PlayerId(1), radius: 0, visit: hex0));
             Assert.Null(structure.SeesFor(PlayerId.Independent, radius: 0, visit: hex0));
-            Assert.False(map.VisibleForPlayer(2, 2, level: 0, player: new PlayerId(-1)));
+            Assert.False(map.VisibleForPlayer(2, 2, mapLevel: 0, player: new PlayerId(-1)));
 
             ScannerIconQuery structureQuery = new();
             structure.AddScannerIcon(structureQuery, visit: hex0);

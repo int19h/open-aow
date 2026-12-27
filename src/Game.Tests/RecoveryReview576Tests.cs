@@ -54,7 +54,7 @@ public sealed class RecoveryReview576Tests
 
         public override int GetHitPoints() => _hitPoints;
 
-        public override void SetHitPoints(sbyte value) => _hitPoints = value;
+        public override void SetHitPoints(sbyte hitPoints) => _hitPoints = hitPoints;
 
         public override int GetHits() => 10;
 
@@ -166,7 +166,7 @@ public sealed class RecoveryReview576Tests
             sprite.Army.SetPlayer(null);
             WoundedWalker walker = new(null) { Holder = EngineFixture.Engine };
             Assert.True(sprite.Army.AddUnit(walker));
-            Assert.True(map.PlaceHex(sprite, hexX: 1, hexY: 1, L: 0));
+            Assert.True(map.PlaceHex(sprite, hexX: 1, hexY: 1, mapLevel: 0));
             HealingShowersTokenEvent tokenEvent = new(null) { Holder = EngineFixture.Engine };
             tokenEvent.Initialize(spellId: SpellId.HealingShowers, playerIndex: null, sourceId: 0, mana: 0);
             tokenEvent.SetLocation(x: 1, y: 1, layer: 0);

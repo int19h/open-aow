@@ -25,14 +25,14 @@ public sealed class UnitGraphicsResource : EngineResource, IEngineAttachment
     {
         SfxLibrary sfxLibrary = new(null) { Holder = CreationHolder(), NameSource = () => SoundName("select sound") };
         SfxLibraries[0] = sfxLibrary;
-        SfxLibrary sfxLibrary2 = new(null) { Holder = CreationHolder(), NameSource = () => SoundName("move sound") };
-        SfxLibraries[1] = sfxLibrary2;
-        SfxLibrary sfxLibrary3 = new(null) { Holder = CreationHolder(), NameSource = () => SoundName("melee sound") };
-        SfxLibraries[2] = sfxLibrary3;
-        SfxLibrary sfxLibrary4 = new(null) { Holder = CreationHolder(), NameSource = () => SoundName("hit sound") };
-        SfxLibraries[3] = sfxLibrary4;
-        SfxLibrary sfxLibrary5 = new(null) { Holder = CreationHolder(), NameSource = () => SoundName("death sound") };
-        SfxLibraries[4] = sfxLibrary5;
+        SfxLibrary moveSound = new(null) { Holder = CreationHolder(), NameSource = () => SoundName("move sound") };
+        SfxLibraries[1] = moveSound;
+        SfxLibrary meleeSound = new(null) { Holder = CreationHolder(), NameSource = () => SoundName("melee sound") };
+        SfxLibraries[2] = meleeSound;
+        SfxLibrary hitSound = new(null) { Holder = CreationHolder(), NameSource = () => SoundName("hit sound") };
+        SfxLibraries[3] = hitSound;
+        SfxLibrary deathSound = new(null) { Holder = CreationHolder(), NameSource = () => SoundName("death sound") };
+        SfxLibraries[4] = deathSound;
     }
 
     public string Name { get; set; } = "";
@@ -100,7 +100,7 @@ public sealed class UnitGraphicsResource : EngineResource, IEngineAttachment
     public LibraryImage? GetFaceImage() => _faceImageLibrary.Open(this)?.GetSafe(_faceIndex);
 
     // UnitHS.PAS:97
-    public void Show(int direction, int X, int Y, in LockedSurface lockedSurface)
+    public void Show(int direction, int x, int y, in LockedSurface lockedSurface)
     {
         ImageSequence? sequence = Sequences.List[direction - 1];
         while (sequence is not null)
@@ -108,7 +108,7 @@ public sealed class UnitGraphicsResource : EngineResource, IEngineAttachment
             int index = sequence.GetFrameIndex(1, offset: 0);
             if (index != -1)
             {
-                ImageDraw.Required(sequence.ImageLibrary, index: index).Show(X, Y, lockedSurface);
+                ImageDraw.Required(sequence.ImageLibrary, index: index).Show(x, y, lockedSurface);
             }
 
             sequence = sequence.Next;

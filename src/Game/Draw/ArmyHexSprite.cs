@@ -213,7 +213,7 @@ public partial class ArmyHexSprite : UnitHexSprite, IFieldOwner, INegotiationPar
             if (canSee)
             {
                 int trueVisionRange = Army.TrueVisionRange();
-                GetEngine().StrategicMap.UpdatePlayerSeen(Army.Player, visit.Field.HexX, visit.Field.HexY, L: visit.Field.HexLevel, sightRadius: radius, radius: trueVisionRange);
+                GetEngine().StrategicMap.UpdatePlayerSeen(Army.Player, visit.Field.HexX, visit.Field.HexY, mapLevel: visit.Field.HexLevel, sightRadius: radius, radius: trueVisionRange);
             }
         }
     }
@@ -243,9 +243,9 @@ public partial class ArmyHexSprite : UnitHexSprite, IFieldOwner, INegotiationPar
     public virtual MoveAction GetMoveAction(PlayerId? player, MoveAction currentAction, MapFieldVisit visit)
         => visit.HexNumber == 0 ? Army.GetMoveAction(player.NormalizeOptional()) : currentAction;
 
-    public virtual PlayerId? GetPlayerSeen(MapFieldVisit visit, bool seenAlways)
+    public virtual PlayerId? GetPlayerSeen(MapFieldVisit visit, bool isSeenAlways)
         => visit.HexNumber == 0
-            && (seenAlways || Army.ConcealedUnits != AbilityRules.ArmySelectionMasks[Army.Units.Count])
+            && (isSeenAlways || Army.ConcealedUnits != AbilityRules.ArmySelectionMasks[Army.Units.Count])
             ? Army.Player.NormalizeOptional()
             : null;
 
@@ -424,7 +424,7 @@ public partial class ArmyHexSprite : UnitHexSprite, IFieldOwner, INegotiationPar
     }
 
     // Army.PAS:2679
-    public override string EditName() => AbilityRules.TranslateResourceString(GetEngine(), S: s_armyText);
+    public override string EditName() => AbilityRules.TranslateResourceString(GetEngine(), text: s_armyText);
 
     // Army.PAS:3140
     public override bool MoveTo(MapField field, int moveCost)
@@ -438,12 +438,12 @@ public partial class ArmyHexSprite : UnitHexSprite, IFieldOwner, INegotiationPar
             GameEngine engine = GetEngine();
             if (oldField is not null && (field.HexLevel != oldField.HexLevel || !ConnectingHex(oldField.HexX, oldField.HexY, field.HexX, field.HexY)))
             {
-                engine.StrategicMap.NotifyPlayerChanged(oldField.HexX, oldField.HexY, L: oldField.HexLevel);
-                engine.StrategicMap.NotifyPlayerChanged(field.HexX, field.HexY, L: field.HexLevel);
+                engine.StrategicMap.NotifyPlayerChanged(oldField.HexX, oldField.HexY, mapLevel: oldField.HexLevel);
+                engine.StrategicMap.NotifyPlayerChanged(field.HexX, field.HexY, mapLevel: field.HexLevel);
             }
             else
             {
-                engine.StrategicMap.NotifyPlayerChanged(field.HexX, field.HexY, L: field.HexLevel, radius: 13);
+                engine.StrategicMap.NotifyPlayerChanged(field.HexX, field.HexY, mapLevel: field.HexLevel, radius: 13);
             }
 
             Army.Validate();
@@ -453,7 +453,7 @@ public partial class ArmyHexSprite : UnitHexSprite, IFieldOwner, INegotiationPar
             {
                 int visibilityRange = Army.VisibilityRange();
                 int trueVisionRange = Army.TrueVisionRange();
-                engine.StrategicMap.UpdatePlayerSeen(Army.Player, field.HexX, field.HexY, L: field.HexLevel, sightRadius: visibilityRange, radius: trueVisionRange);
+                engine.StrategicMap.UpdatePlayerSeen(Army.Player, field.HexX, field.HexY, mapLevel: field.HexLevel, sightRadius: visibilityRange, radius: trueVisionRange);
             }
 
             return true;
@@ -553,7 +553,7 @@ public partial class ArmyHexSprite : UnitHexSprite, IFieldOwner, INegotiationPar
                         int hexLevel = HexLevel;
                         int hexY2 = HexY;
                         int hexX = HexX;
-                        _ = strategicMap.PlaceHex(animation, hexX, hexY2, L: hexLevel);
+                        _ = strategicMap.PlaceHex(animation, hexX, hexY2, mapLevel: hexLevel);
                     }
                 }
             }

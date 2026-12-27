@@ -97,14 +97,14 @@ public sealed class PlayerDiplomaticRelations : EngineObject, IEngineAttachment
     public DiplomaticRelation GetDiplomaticRelation(PlayerId? player) => PlayerIdExtensions.ToOriginal(player) < _relations.Count ? (DiplomaticRelation)_relations[PlayerIdExtensions.ToOriginal(player)] : DiplomaticRelation.Unknown;
 
     // Player.PAS:107
-    public void SetDiplomaticRelation(PlayerId? player, DiplomaticRelation value)
+    public void SetDiplomaticRelation(PlayerId? player, DiplomaticRelation relation)
     {
         // The first relation set for a player grows the list, and the gap takes the list default, as TByteList.Put does.
-        _relations.SetGrowing(PlayerIdExtensions.ToOriginal(player), value: (byte)value, fill: _relationsDefault);
+        _relations.SetGrowing(PlayerIdExtensions.ToOriginal(player), value: (byte)relation, fill: _relationsDefault);
         StrategicMap strategicMap = GetEngine().StrategicMap;
         if (!strategicMap.Status.Contains(HexSpriteMapStatuses.Editting) && strategicMap.Day > 0)
         {
-            GetHistory(player).Add(value, strategicMap.Day);
+            GetHistory(player).Add(relation, strategicMap.Day);
         }
     }
 

@@ -24,7 +24,7 @@ public class UnholyGroundSpellTokenEvent(CustomNode? owner) : GlobalTargetSpellT
     {
         _ = base.Process(source, executeCount);
         CreateUnholyGround(source);
-        _ = GetEngine().StrategicMap.ValidateTerrainObservation(source.Player, Location.X, Location.Y, L: Location.MapLevel, radius: 1);
+        _ = GetEngine().StrategicMap.ValidateTerrainObservation(source.Player, Location.X, Location.Y, mapLevel: Location.MapLevel, radius: 1);
         GetEngine().GamePack.SpellControl[SpellId.FromInt32(SpellIdExtensions.ToOriginal(EventSpellId))].CastingDone(source, mana: EventMana);
         return false;
     }
@@ -48,15 +48,15 @@ public class UnholyGroundSpellTokenEvent(CustomNode? owner) : GlobalTargetSpellT
                     ground.Duration = CountDomain.FitSignedDuration(3 + ((GetEngine().StrategicMap.Random(11) - 5) / 5));
                     ground.Player = source.Player;
                     ground.OriginalOverlay = mapField.OverlayType.ToOriginal();
-                    GetEngine().StrategicMap.ClearTerrain(walk.X, walk.Y, L: Location.MapLevel, radius: 0, terrainType: -1);
-                    if (GetEngine().StrategicMap.PlaceHex(ground, walk.X, walk.Y, L: Location.MapLevel))
+                    GetEngine().StrategicMap.ClearTerrain(walk.X, walk.Y, mapLevel: Location.MapLevel, radius: 0, terrainType: -1);
+                    if (GetEngine().StrategicMap.PlaceHex(ground, walk.X, walk.Y, mapLevel: Location.MapLevel))
                     {
                         ground.Mode = UnholySummonings.Summoning;
                         ImageSequenceAnimation animation = new(null, show: ground.ShowSummonAnimation, newFrame: ground.NewFrameSummonAnimation) { Holder = CreationHolder() };
                         animation.SetImageSequence(GetEngine().GamePack.SpellControl[SpellId.EvilWoods].CastImages.ImageSequences[0]);
                         animation.FrameCounter = -GetEngine().StrategicMap.Random(15);
                         animation.Tag = PlayerIdExtensions.ToOriginal(source.Player);
-                        _ = GetEngine().StrategicMap.PlaceHex(animation, walk.X, walk.Y, L: Location.MapLevel);
+                        _ = GetEngine().StrategicMap.PlaceHex(animation, walk.X, walk.Y, mapLevel: Location.MapLevel);
                     }
                     else
                     {

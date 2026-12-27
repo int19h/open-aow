@@ -19,7 +19,7 @@ public class PossessAbility : TouchAbility
 
     public PossessAbility(CustomNode? owner, EngineObject holder, AbilityId abilityId) : base(owner, holder: holder, abilityId: abilityId)
     {
-        AbilityName = AbilityRules.TranslateResourceString(GetEngine(), S: s_possessText);
+        AbilityName = AbilityRules.TranslateResourceString(GetEngine(), text: s_possessText);
         SelectionTypes = AbilitySelectionTypes.Unit;
     }
 

@@ -28,11 +28,11 @@ public partial class MapField
         where TResult : struct
     {
         ArgumentNullException.ThrowIfNull(ask);
-        for (int i = StoredCount; i != 0;)
+        for (int spriteIndex = StoredCount; spriteIndex != 0;)
         {
-            i--;
-            if (i < Count && _hexSpriteList[i] is TSource source
-                && ask(source, new MapFieldVisit(Field: this, HexNumber: _directions[i])) is { } answer)
+            spriteIndex--;
+            if (spriteIndex < Count && _hexSpriteList[spriteIndex] is TSource source
+                && ask(source, new MapFieldVisit(Field: this, HexNumber: _directions[spriteIndex])) is { } answer)
             {
                 return answer;
             }
@@ -56,11 +56,11 @@ public partial class MapField
         where TResult : class
     {
         ArgumentNullException.ThrowIfNull(ask);
-        for (int i = StoredCount; i != 0;)
+        for (int spriteIndex = StoredCount; spriteIndex != 0;)
         {
-            i--;
-            if (i < Count && _hexSpriteList[i] is TSource source
-                && ask(source, new MapFieldVisit(Field: this, HexNumber: _directions[i])) is { } answer)
+            spriteIndex--;
+            if (spriteIndex < Count && _hexSpriteList[spriteIndex] is TSource source
+                && ask(source, new MapFieldVisit(Field: this, HexNumber: _directions[spriteIndex])) is { } answer)
             {
                 return answer;
             }
@@ -82,12 +82,12 @@ public partial class MapField
         where TSource : class
     {
         ArgumentNullException.ThrowIfNull(visit);
-        for (int i = StoredCount; i != 0;)
+        for (int spriteIndex = StoredCount; spriteIndex != 0;)
         {
-            i--;
-            if (i < Count && _hexSpriteList[i] is TSource source)
+            spriteIndex--;
+            if (spriteIndex < Count && _hexSpriteList[spriteIndex] is TSource source)
             {
-                visit(source, new MapFieldVisit(Field: this, HexNumber: _directions[i]));
+                visit(source, new MapFieldVisit(Field: this, HexNumber: _directions[spriteIndex]));
             }
         }
     }
@@ -107,12 +107,12 @@ public partial class MapField
     {
         ArgumentNullException.ThrowIfNull(fold);
         TAccumulate accumulator = seed;
-        for (int i = StoredCount; i != 0;)
+        for (int spriteIndex = StoredCount; spriteIndex != 0;)
         {
-            i--;
-            if (i < Count && _hexSpriteList[i] is TSource source)
+            spriteIndex--;
+            if (spriteIndex < Count && _hexSpriteList[spriteIndex] is TSource source)
             {
-                accumulator = fold(accumulator, source, new MapFieldVisit(Field: this, HexNumber: _directions[i]));
+                accumulator = fold(accumulator, source, new MapFieldVisit(Field: this, HexNumber: _directions[spriteIndex]));
             }
         }
 

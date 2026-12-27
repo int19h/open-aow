@@ -134,9 +134,9 @@ public class UnholyGround(CustomNode? owner) : ImageLibraryTerrainMapObject(owne
         GetEngine().Random.Seed = GetEngine().StrategicMap.Random(16777215);
         ArmyEventLog log = new(null, holder: CreationHolder())
         {
-            ArmyText = AbilityRules.TranslateResourceString(GetEngine(), S: s_unholyGroundDamageText),
+            ArmyText = AbilityRules.TranslateResourceString(GetEngine(), text: s_unholyGroundDamageText),
         };
-        string unholyGroundDamage = AbilityRules.TranslateResourceString(GetEngine(), S: s_unholyGroundDamageText);
+        string unholyGroundDamage = AbilityRules.TranslateResourceString(GetEngine(), text: s_unholyGroundDamageText);
         _ = log.ArmyMessages.Add(unholyGroundDamage);
         log.ArmyIcon = 2;
         Army? armyLocal = army.Army;
@@ -181,7 +181,7 @@ public class UnholyGround(CustomNode? owner) : ImageLibraryTerrainMapObject(owne
         log.ValidateGameOver();
         if (damaged != 0)
         {
-            EventLog.DistributeLocationEventLog(y: HexY, level: HexLevel, x: HexX, log: log, player: log.Player, execute: true);
+            EventLog.DistributeLocationEventLog(y: HexY, mapLevel: HexLevel, x: HexX, log: log, player: log.Player, execute: true);
         }
 
         army.Army.Validate();
@@ -204,7 +204,7 @@ public class UnholyGround(CustomNode? owner) : ImageLibraryTerrainMapObject(owne
         Dispose();
         if (overlay > 0)
         {
-            GetEngine().StrategicMap.PlaceTerrain(field.HexX, field.HexY, L: field.HexLevel, terrainType: field.TerrainNumber, overlayType: overlay);
+            GetEngine().StrategicMap.PlaceTerrain(field.HexX, field.HexY, mapLevel: field.HexLevel, terrainType: field.TerrainNumber, overlayType: overlay);
         }
     }
 
@@ -251,7 +251,7 @@ public class UnholyGround(CustomNode? owner) : ImageLibraryTerrainMapObject(owne
                 int hexLevel2 = HexLevel;
                 int hexY2 = HexY;
                 int hexX2 = HexX;
-                condition = strategicMap.WatchingTerrain(hexX2, hexY2, L: hexLevel2, radius: 0);
+                condition = strategicMap.WatchingTerrain(hexX2, hexY2, mapLevel: hexLevel2, radius: 0);
             }
 
             if (condition)
@@ -286,7 +286,7 @@ public class UnholyGround(CustomNode? owner) : ImageLibraryTerrainMapObject(owne
         public override int ResourceUserClassId() => UnholyGround.ClassId;
 
         // UnHolyG.pas:273
-        public override string ResourceEditName() => AbilityRules.TranslateResourceString(GetEngine(), S: s_unholyGroundText);
+        public override string ResourceEditName() => AbilityRules.TranslateResourceString(GetEngine(), text: s_unholyGroundText);
 
         private static readonly string s_unholyGroundText = "Unholy Ground";
 

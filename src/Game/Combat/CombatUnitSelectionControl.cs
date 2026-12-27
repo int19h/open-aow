@@ -331,13 +331,13 @@ public sealed class CombatUnitSelectionControl : MoveSelector
                         PathStep lastStepForY = MoveSettingsList.GetMoveSettings(i).Path[settingsForY.Path.Count - 1];
                         MoveSettings settingsForX = MoveSettingsList.GetMoveSettings(i);
                         PathStep lastStepForX = MoveSettingsList.GetMoveSettings(i).Path[settingsForX.Path.Count - 1];
-                        _ = Creator.GetEngine().CombatMap.PlaceHex(movement, lastStepForX.Location.X, lastStepForY.Location.Y, L: 0);
+                        _ = Creator.GetEngine().CombatMap.PlaceHex(movement, lastStepForX.Location.X, lastStepForY.Location.Y, mapLevel: 0);
                         movement.Enabled = true;
                         _ = movements.Add(movement);
                         movement = new MovementHexSprite(null) { Holder = Creator.CreationHolder() };
                         PathStep firstStepForY = MoveSettingsList.GetMoveSettings(i).Path[0];
                         PathStep firstStepForX = MoveSettingsList.GetMoveSettings(i).Path[0];
-                        _ = Creator.GetEngine().CombatMap.PlaceHex(movement, firstStepForX.Location.X, firstStepForY.Location.Y, L: 0);
+                        _ = Creator.GetEngine().CombatMap.PlaceHex(movement, firstStepForX.Location.X, firstStepForY.Location.Y, mapLevel: 0);
                         movement.Enabled = false;
                         _ = movements.Add(movement);
                     }
@@ -662,10 +662,10 @@ public sealed class CombatUnitSelectionControl : MoveSelector
 
             if (MoveSettingsList.GetCount() == 1 && MoveSettingsList.GetMoveSettings(0).Path.Count > 1)
             {
-                for (int i = 1; i <= 6; i++)
+                for (int hexNumber = 1; hexNumber <= 6; hexNumber++)
                 {
                     PathStep path = MoveSettingsList.GetMoveSettings(0).Path[1];
-                    (int x, int y) = HexGeometry.CenterHexNumberToHex(MoveSettingsList.GetMoveSettings(0).Path[1].Location.X, path.Location.Y, hexNumber: i);
+                    (int x, int y) = HexGeometry.CenterHexNumberToHex(MoveSettingsList.GetMoveSettings(0).Path[1].Location.X, path.Location.Y, hexNumber: hexNumber);
                     (int pixelX, int pixelY) = HexGeometry.HexToPixel(x, y);
                     CombatMap combatMap = Creator.GetEngine().CombatMap;
                     ImageDraw.Required(TargetImages, index: 0).Show(pixelX - combatMap.ViewPixelX - 8, pixelY - combatMap.ViewPixelY + 2, lockedSurface: surface);

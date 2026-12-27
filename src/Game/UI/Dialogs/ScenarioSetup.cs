@@ -148,10 +148,8 @@ public sealed partial class ScenarioSetup(UIContext ui) : UIModule(ui)
         ChatEdit.Text = "";
         bool remote = SetupControl.GetRemote();
         ChatFogImage.Visible = !remote;
-        bool fSetupControlRemote = SetupControl.GetRemote();
-        ChatMemo.CaptureInput = fSetupControlRemote;
-        bool remoteForChatEdit = SetupControl.GetRemote();
-        ChatEdit.CaptureInput = remoteForChatEdit;
+        ChatMemo.CaptureInput = remote;
+        ChatEdit.CaptureInput = remote;
         if (SetupControl.GetHost() && IsEmpty(SetupControl.Settings.MapName))
         {
             PickMap();
@@ -401,7 +399,7 @@ public sealed partial class ScenarioSetup(UIContext ui) : UIModule(ui)
         if (SetupControl.PlayerNameToPlayerId(item) is { } behavior)
         {
             int indexOfRace = SetupControl.Settings.IndexOfRace(slot.TruncateToByte());
-            SetupControl.SetPlayerId(indexOfRace, behavior, forced: true);
+            SetupControl.SetPlayerId(indexOfRace, behavior, isForced: true);
         }
 
         UI.TitleWindow.MainWindow.IsDrawn = false;
@@ -412,7 +410,7 @@ public sealed partial class ScenarioSetup(UIContext ui) : UIModule(ui)
     {
         ComboBox control = sender;
         int indexOfRace = SetupControl.Settings.IndexOfRace(slot.TruncateToByte());
-        SetupControl.SetPlayerBehavior(indexOfRace, value: (byte)control.Selected);
+        SetupControl.SetPlayerBehavior(indexOfRace, behaviorMode: (byte)control.Selected);
         UI.TitleWindow.MainWindow.IsDrawn = false;
     }
 
@@ -709,7 +707,6 @@ public sealed partial class ScenarioSetup(UIContext ui) : UIModule(ui)
                 playerBox.Visible = visible;
             }
 
-            int i;
             if (playerBox.Visible)
             {
                 playerBox.Items.BeginUpdate();
@@ -722,13 +719,14 @@ public sealed partial class ScenarioSetup(UIContext ui) : UIModule(ui)
                 {
                     playerBox.Items.EndUpdate();
                 }
-                i = playerBox.Items.FindLastIndex(
+
+                int comboIndex = playerBox.Items.FindLastIndex(
                     (control: setup.SetupControl, behavior: settings.Behavior),
                     match: static (sought, item) =>
                         sought.control.PlayerNameToPlayerId(item) is { } behavior
                         && sought.behavior.PlayerType == behavior.PlayerType
                         && sought.behavior.Flags == behavior.Flags);
-                playerBox.Selected = i;
+                playerBox.Selected = comboIndex;
 
                 playerName.Visible = false;
             }
@@ -737,9 +735,9 @@ public sealed partial class ScenarioSetup(UIContext ui) : UIModule(ui)
                 playerName.Visible = true;
                 if (settings.Behavior.PlayerType == 0 && settings.Behavior.Flags != 0)
                 {
-                    i = setup.SetupControl.Settings.RemotePlayers.IndexOfRemoteId(settings.Behavior.Flags);
-                    playerName.Text = i != -1
-                        ? setup.SetupControl.Settings.RemotePlayers.GetPlayers(i).Name
+                    int namePlayerIndex = setup.SetupControl.Settings.RemotePlayers.IndexOfRemoteId(settings.Behavior.Flags);
+                    playerName.Text = namePlayerIndex != -1
+                        ? setup.SetupControl.Settings.RemotePlayers.GetPlayers(namePlayerIndex).Name
                         : setup.UI.Engine.TranslateResourceString(GameTables.HumanText);
                 }
                 else
@@ -760,11 +758,11 @@ public sealed partial class ScenarioSetup(UIContext ui) : UIModule(ui)
                 {
                     if (setup.SetupControl.GetRemote() && settings.Status.Contains(PlayerSetupStatuses.Forced) && settings.Behavior.PlayerType == 0)
                     {
-                        i = setup.SetupControl.Settings.RemotePlayers.IndexOfRemoteId(settings.Behavior.Flags);
-                        if (i != -1)
+                        int takenPlayerIndex = setup.SetupControl.Settings.RemotePlayers.IndexOfRemoteId(settings.Behavior.Flags);
+                        if (takenPlayerIndex != -1)
                         {
                             // Any race is null and is not this row's race.
-                            info.Text = setup.SetupControl.Settings.RemotePlayers.GetPlayers(i).PreferredRace == settings.Race
+                            info.Text = setup.SetupControl.Settings.RemotePlayers.GetPlayers(takenPlayerIndex).PreferredRace == settings.Race
                                 ? setup.UI.Engine.TranslateResourceString(GameText.TakenText)
                                 : setup.UI.Engine.TranslateResourceString(GameText.ForcedText);
                         }

@@ -31,7 +31,7 @@ public partial class EarthNode(CustomNode? owner) : ProductionPlace(owner)
         public override int ResourceUserClassId() => EarthNode.ClassId;
 
         // EarthNode.pas:50
-        public override string ResourceEditName() => AbilityRules.TranslateResourceString(GetEngine(), S: s_earthNodeText);
+        public override string ResourceEditName() => AbilityRules.TranslateResourceString(GetEngine(), text: s_earthNodeText);
 
         private static readonly string s_earthNodeText = "Earth Node";
 

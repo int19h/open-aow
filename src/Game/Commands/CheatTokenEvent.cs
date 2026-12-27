@@ -59,12 +59,12 @@ public class CheatTokenEvent(CustomNode? owner) : TokenEvent(owner)
                 GetEngine().StrategicMap.SetExplorationEnabled(!GetEngine().StrategicMap.ExplorationEnabled);
                 if (GetEngine().StrategicMap.ExplorationEnabled)
                 {
-                    string explorationEnabled = AbilityRules.TranslateResourceString(GetEngine(), S: s_explorationEnabledText);
+                    string explorationEnabled = AbilityRules.TranslateResourceString(GetEngine(), text: s_explorationEnabledText);
                     GetEngine().StrategicMap.ShowMessage(explorationEnabled);
                 }
                 else
                 {
-                    string explorationDisabled = AbilityRules.TranslateResourceString(GetEngine(), S: s_explorationDisabledText);
+                    string explorationDisabled = AbilityRules.TranslateResourceString(GetEngine(), text: s_explorationDisabledText);
                     GetEngine().StrategicMap.ShowMessage(explorationDisabled);
                 }
 
@@ -73,12 +73,12 @@ public class CheatTokenEvent(CustomNode? owner) : TokenEvent(owner)
                 GetEngine().StrategicMap.SetFogEnabled(!GetEngine().StrategicMap.FogEnabled);
                 if (GetEngine().StrategicMap.FogEnabled)
                 {
-                    string fogEnabled = AbilityRules.TranslateResourceString(GetEngine(), S: s_fogEnabledText);
+                    string fogEnabled = AbilityRules.TranslateResourceString(GetEngine(), text: s_fogEnabledText);
                     GetEngine().StrategicMap.ShowMessage(fogEnabled);
                 }
                 else
                 {
-                    string fogDisabled = AbilityRules.TranslateResourceString(GetEngine(), S: s_fogDisabledText);
+                    string fogDisabled = AbilityRules.TranslateResourceString(GetEngine(), text: s_fogDisabledText);
                     GetEngine().StrategicMap.ShowMessage(fogDisabled);
                 }
 
@@ -88,12 +88,12 @@ public class CheatTokenEvent(CustomNode? owner) : TokenEvent(owner)
                 GetEngine().StrategicMap.Players.GetPlayers(Player).MagicControl.CheatEnabled = !wasCheatEnabled;
                 if (GetEngine().StrategicMap.Players.GetPlayers(Player).MagicControl.GetCheatEnabled())
                 {
-                    string spellCheatEnabled = AbilityRules.TranslateResourceString(GetEngine(), S: s_spellCheatEnabledText);
+                    string spellCheatEnabled = AbilityRules.TranslateResourceString(GetEngine(), text: s_spellCheatEnabledText);
                     GetEngine().StrategicMap.ShowMessage(spellCheatEnabled);
                 }
                 else
                 {
-                    string spellCheatDisabled = AbilityRules.TranslateResourceString(GetEngine(), S: s_spellCheatDisabledText);
+                    string spellCheatDisabled = AbilityRules.TranslateResourceString(GetEngine(), text: s_spellCheatDisabledText);
                     GetEngine().StrategicMap.ShowMessage(spellCheatDisabled);
                 }
 
@@ -114,12 +114,12 @@ public class CheatTokenEvent(CustomNode? owner) : TokenEvent(owner)
                 GetEngine().StrategicMap.UnlimitedMoves = !GetEngine().StrategicMap.UnlimitedMoves;
                 if (GetEngine().StrategicMap.UnlimitedMoves)
                 {
-                    string freeMovementEnabled = AbilityRules.TranslateResourceString(GetEngine(), S: s_freeMovementEnabledText);
+                    string freeMovementEnabled = AbilityRules.TranslateResourceString(GetEngine(), text: s_freeMovementEnabledText);
                     GetEngine().StrategicMap.ShowMessage(freeMovementEnabled);
                 }
                 else
                 {
-                    string freeMovementDisabled = AbilityRules.TranslateResourceString(GetEngine(), S: s_freeMovementDisabledText);
+                    string freeMovementDisabled = AbilityRules.TranslateResourceString(GetEngine(), text: s_freeMovementDisabledText);
                     GetEngine().StrategicMap.ShowMessage(freeMovementDisabled);
                 }
 

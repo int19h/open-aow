@@ -433,7 +433,7 @@ public class FastBattleUnit(CustomNode? owner) : CombatUnit(owner)
         if (troop is Hero hero && Combat.Status.Contains(CombatStatuses.Executing))
         {
             CombatData combatData = Combat.CombatData;
-            hero.DropItemsOnMap(GetEngine().StrategicMap, combatData.Location.X, combatData.Location.Y, L: combatData.Location.MapLevel);
+            hero.DropItemsOnMap(GetEngine().StrategicMap, combatData.Location.X, combatData.Location.Y, mapLevel: combatData.Location.MapLevel);
         }
 
         base.KillUnit();

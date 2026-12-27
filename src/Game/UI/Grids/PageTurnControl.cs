@@ -251,8 +251,7 @@ public sealed class PageTurnControl
             _ = LockedSurface.BlitSurfaceDescriptionRectangleClipped(_source2, sourceRectangle: sourceRectangle, destination, x + _width + _position, y);
             double pi = Math.PI;
             int originalLength = Round((double)((double)pi * _radius) * 0.25);
-            double mathPI = Math.PI;
-            int arcLength = Round((double)((double)mathPI * _radius) * 0.25);
+            int arcLength = Round((double)((double)pi * _radius) * 0.25);
             int sourceBase = _width + _position;
             float radiusFactor = (float)((double)(2 / Math.PI) * arcLength);
             int baseX = x + _width + _position;
@@ -285,8 +284,7 @@ public sealed class PageTurnControl
                 column += 1;
             }
 
-            double pi2 = Math.PI;
-            arcLength = Round((double)((double)pi2 * _radius) * 0.25);
+            arcLength = Round((double)((double)pi * _radius) * 0.25);
             sourceBase = (_width * 3) - _position - arcLength;
             radiusFactor = (float)((double)(2 / Math.PI) * arcLength);
             baseX = x + _width + _position;
@@ -308,8 +306,7 @@ public sealed class PageTurnControl
                 column -= 1;
             }
 
-            double pi3 = Math.PI;
-            arcLength = Round((double)((double)((double)pi3 * _radius) * 0.25) * _shade);
+            arcLength = Round((double)((double)((double)pi * _radius) * 0.25) * _shade);
             sourceBase = (_width * 3) - _position - (originalLength * 2) - arcLength;
             span = Round((double)_shadow * _shade);
             baseX = x + _width + _position - span;
@@ -328,9 +325,7 @@ public sealed class PageTurnControl
             while (sourceOffset >= limit && column >= 0)
             {
                 angle = GetInverseCosine(cosine);
-                double pi4 = Math.PI;
-                double pi5 = Math.PI;
-                sourceOffset = Round((double)(arcLength * ((double)angle - ((double)pi4 / 4))) * (4 / pi5));
+                sourceOffset = Round((double)(arcLength * ((double)angle - ((double)pi / 4))) * (4 / pi));
                 offset = Round((double)((double)Math.Sin(angle) * height) - width);
                 if (sourceOffset >= limit)
                 {
@@ -348,9 +343,7 @@ public sealed class PageTurnControl
             {
                 cosine = (float)((double)cosine - step);
                 angle = GetInverseCosine(cosine);
-                double pi4 = Math.PI;
-                double pi5 = Math.PI;
-                sourceOffset = -Round((double)(arcLength * (4 / pi4)) * ((double)angle - ((double)pi5 / 4)));
+                sourceOffset = -Round((double)(arcLength * (4 / pi)) * ((double)angle - ((double)pi / 4)));
                 offset = Round((double)(1 - Math.Sin(angle)) * height);
                 if (sourceOffset >= limit)
                 {

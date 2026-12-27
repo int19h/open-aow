@@ -48,7 +48,7 @@ public class AbstractHexagon(CustomNode? owner) : MapObject(owner)
                     int hexY = HexY;
                     int hexX = HexX;
                     // The test above found the control.
-                    _ = Resource.TerrainControl!.Place(Owner.Owner.Owner, hexX, hexY, L: hexLevel, terrainType: message.TerrainNumber);
+                    _ = Resource.TerrainControl!.Place(Owner.Owner.Owner, hexX, hexY, mapLevel: hexLevel, terrainType: message.TerrainNumber);
                 }
             }
         }

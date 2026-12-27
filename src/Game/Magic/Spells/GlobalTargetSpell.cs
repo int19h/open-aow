@@ -36,7 +36,7 @@ public class GlobalTargetSpell : Spell
             int mapLevel = location.MapLevel;
             if (mapLevel != 0)
             {
-                return new Verdict.Refused(AbilityRules.TranslateResourceString(GetEngine(), S: GameText.CannotCastSpellInUndergroundText));
+                return new Verdict.Refused(AbilityRules.TranslateResourceString(GetEngine(), text: GameText.CannotCastSpellInUndergroundText));
             }
         }
 
@@ -98,10 +98,10 @@ public class GlobalTargetSpell : Spell
         targetSelection.Range = 12;
         targetSelection.Changed += TargetSelection_Changed;
         targetSelection.SetShowHandler(ShowTargetSelection);
-        string format = DelphiFormat.Format(AbilityRules.TranslateResourceString(GetEngine(), S: GameText.SelectTargetLocationForOnMapFormat), args: [SpellName]);
+        string format = DelphiFormat.Format(AbilityRules.TranslateResourceString(GetEngine(), text: GameText.SelectTargetLocationForOnMapFormat), args: [SpellName]);
         targetSelection.Text.Text = format;
         targetSelection.Title = SpellName;
-        targetSelection.CancelText = AbilityRules.TranslateResourceString(GetEngine(), S: GameText.CancelText);
+        targetSelection.CancelText = AbilityRules.TranslateResourceString(GetEngine(), text: GameText.CancelText);
         GamePack gamePack = GetEngine().GamePack;
         targetSelection.SourceImage = gamePack.SpellControl[SpellId].CastImages.ImageSequences[20].GetPreviewImage();
         targetSelection.ValidTargetImage = gamePack.SpellControl[SpellId].CastImages.ImageSequences[21].GetPreviewImage();

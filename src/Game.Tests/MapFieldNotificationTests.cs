@@ -117,7 +117,7 @@ public sealed class MapFieldNotificationTests
         {
             Holder = EngineFixture.Engine;
             DecorationType = decorationType;
-            TerrainList.SetTerrain(0, value: 1);
+            TerrainList.SetTerrain(0, terrainNumber: 1);
             IEngineAttachment.WalkAttachToEngine(this, engine: EngineFixture.Engine);
         }
     }
@@ -127,7 +127,7 @@ public sealed class MapFieldNotificationTests
         public TestImageLibraryResource() : base(null)
         {
             Holder = EngineFixture.Engine;
-            TerrainList.SetTerrain(0, value: 1);
+            TerrainList.SetTerrain(0, terrainNumber: 1);
             IEngineAttachment.WalkAttachToEngine(this, engine: EngineFixture.Engine);
         }
     }
@@ -139,12 +139,12 @@ public sealed class MapFieldNotificationTests
             Holder = EngineFixture.Engine;
             if (setHex0)
             {
-                TerrainList.SetTerrain(0, value: 1);
+                TerrainList.SetTerrain(0, terrainNumber: 1);
             }
 
             if (setHex1)
             {
-                TerrainList.SetTerrain(1, value: 1);
+                TerrainList.SetTerrain(1, terrainNumber: 1);
             }
 
             IEngineAttachment.WalkAttachToEngine(this, engine: EngineFixture.Engine);
@@ -156,7 +156,7 @@ public sealed class MapFieldNotificationTests
         public TestTeleportResource() : base(null)
         {
             Holder = EngineFixture.Engine;
-            TerrainList.SetTerrain(0, value: 1);
+            TerrainList.SetTerrain(0, terrainNumber: 1);
             IEngineAttachment.WalkAttachToEngine(this, engine: EngineFixture.Engine);
         }
     }
@@ -315,7 +315,7 @@ public sealed class MapFieldNotificationTests
         _ = field.AddHexSprite(poisonCloud, hexNumber: 0);
         _ = field.AddHexSprite(smokeCloud, hexNumber: 0);
 
-        map.ClearTerrain(2, 2, L: 0, radius: 0, terrainType: -1);
+        map.ClearTerrain(2, 2, mapLevel: 0, radius: 0, terrainType: -1);
 
         Assert.True(mapObjectHexZeroNoTerrain.IsDisposed);
         Assert.True(mapObjectHexOneWithTerrain.IsDisposed);
@@ -332,7 +332,7 @@ public sealed class MapFieldNotificationTests
 
         // In editor mode, UnitHexSprite, Fire, PoisonCloud, and SmokeCloud clear while AbstractHexagon and Crop stay.
         map.Status |= HexSpriteMapStatuses.Editting;
-        map.ClearTerrain(2, 2, L: 0, radius: 0, terrainType: -1);
+        map.ClearTerrain(2, 2, mapLevel: 0, radius: 0, terrainType: -1);
 
         Assert.False(mapObjectHexOneNoTerrain.IsDisposed);
         Assert.False(hexagon.IsDisposed);
@@ -600,8 +600,8 @@ public sealed class MapFieldNotificationTests
 
         map.Players[PlayerId.Player1].DiplomaticRelations.ValidateHistory();
         map.Players[PlayerId.Player2].DiplomaticRelations.ValidateHistory();
-        map.Players[PlayerId.Player1].DiplomaticRelations.SetDiplomaticRelation(PlayerId.Player2, value: DiplomaticRelation.War);
-        map.Players[PlayerId.Player2].DiplomaticRelations.SetDiplomaticRelation(PlayerId.Player1, value: DiplomaticRelation.War);
+        map.Players[PlayerId.Player1].DiplomaticRelations.SetDiplomaticRelation(PlayerId.Player2, relation: DiplomaticRelation.War);
+        map.Players[PlayerId.Player2].DiplomaticRelations.SetDiplomaticRelation(PlayerId.Player1, relation: DiplomaticRelation.War);
 
         // Real unshielded enemy army on (2, 1) and real shielded enemy army on (2, 3).
         MapField unshieldedField = level.GetField(2, 1);

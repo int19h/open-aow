@@ -173,7 +173,7 @@ public sealed class SelectedArmy(EngineObject creator) : MoveSelector(creator)
                     if (settings.MovePoints < settings.PathMovePoints)
                     {
                         settings.Path.Clear();
-                        string armyNotEnoughMovePoints = AbilityRules.TranslateResourceString(Creator.GetEngine(), S: s_armyNotEnoughMovePointsText);
+                        string armyNotEnoughMovePoints = AbilityRules.TranslateResourceString(Creator.GetEngine(), text: s_armyNotEnoughMovePointsText);
                         Creator.GetEngine().StrategicMap.ShowMessage(armyNotEnoughMovePoints);
                     }
                     else
@@ -181,7 +181,7 @@ public sealed class SelectedArmy(EngineObject creator) : MoveSelector(creator)
                         if (settings.Path.Count != 0)
                         {
                             int roadConstructionCost = AbilityRules.RoadConstructionCost(ArmyHexSprite!.Army.Player, settings.Path, settings.MovePoints, engine: Creator.GetEngine());
-                            string format = AbilityRules.Format(AbilityRules.TranslateResourceString(Creator.GetEngine(), S: s_armyRoadConstructionCostFormat), arguments: [roadConstructionCost.ToString(CultureInfo.InvariantCulture)]);
+                            string format = AbilityRules.Format(AbilityRules.TranslateResourceString(Creator.GetEngine(), text: s_armyRoadConstructionCostFormat), arguments: [roadConstructionCost.ToString(CultureInfo.InvariantCulture)]);
                             Creator.GetEngine().StrategicMap.ShowMessage(format);
                         }
                     }
@@ -359,7 +359,7 @@ public sealed class SelectedArmy(EngineObject creator) : MoveSelector(creator)
                         }
                         else
                         {
-                            string notEnoughGold = AbilityRules.TranslateResourceString(Creator.GetEngine(), S: GameText.NotEnoughGoldText);
+                            string notEnoughGold = AbilityRules.TranslateResourceString(Creator.GetEngine(), text: GameText.NotEnoughGoldText);
                             Creator.GetEngine().StrategicMap.ShowWarning(notEnoughGold);
                         }
                     }
@@ -395,8 +395,8 @@ public sealed class SelectedArmy(EngineObject creator) : MoveSelector(creator)
                     {
                         sbyte fieldPlayerNumber = (sbyte)PlayerIdExtensions.ToOriginal(field.GetPlayer());
                         Player fieldPlayer = Creator.GetEngine().StrategicMap.Players.GetPlayers(fieldPlayerNumber);
-                        string raceNamesPlural = AbilityRules.TranslateResourceString(Creator.GetEngine(), S: GameTables.RaceNamesPluralTexts[fieldPlayer.PlayerRace]);
-                        string format = AbilityRules.Format(AbilityRules.TranslateResourceString(Creator.GetEngine(), S: GameText.NoWarDeclaredFormat), arguments: [raceNamesPlural]);
+                        string raceNamesPlural = AbilityRules.TranslateResourceString(Creator.GetEngine(), text: GameTables.RaceNamesPluralTexts[fieldPlayer.PlayerRace]);
+                        string format = AbilityRules.Format(AbilityRules.TranslateResourceString(Creator.GetEngine(), text: GameText.NoWarDeclaredFormat), arguments: [raceNamesPlural]);
                         Creator.GetEngine().StrategicMap.ShowMessage(format);
                     }
                 }
@@ -767,7 +767,7 @@ public sealed class SelectedArmy(EngineObject creator) : MoveSelector(creator)
             Creator.GetEngine().StrategicMap.Selection.UnselectLocation();
             Creator.GetEngine().StrategicMap.Selection.SelectLocationHexSprite(armyHexSprite);
             Update();
-            string selectRoadConstructionPath = AbilityRules.TranslateResourceString(Creator.GetEngine(), S: s_selectRoadConstructionPathText);
+            string selectRoadConstructionPath = AbilityRules.TranslateResourceString(Creator.GetEngine(), text: s_selectRoadConstructionPathText);
             Creator.GetEngine().StrategicMap.ShowMessage(selectRoadConstructionPath);
             _roadBuilderId = troop.UnitId;
             _mode = SelectedArmyMode.BuildRoads;
@@ -962,8 +962,8 @@ public sealed class SelectedArmy(EngineObject creator) : MoveSelector(creator)
             unitCount = 0;
             transporters = 0;
             capacity = 8;
-            MoveSettings moveSettings2 = moves.GetMoveSettings(index);
-            AddArmy((ArmyHexSprite)moves.GetMoveSettings(index).MoveObject!, selection: moveSettings2.Selection.TruncateToByte());
+            MoveSettings settingsAtIndex = moves.GetMoveSettings(index);
+            AddArmy((ArmyHexSprite)moves.GetMoveSettings(index).MoveObject!, selection: settingsAtIndex.Selection.TruncateToByte());
             MapCoordinate moveLocation = moves.GetMoveSettings(index).MoveLocation;
             MapField mapField = moves.GetEngine().StrategicMap.MapContainer.GetField(moveLocation.X, moveLocation.Y, moveLocation.MapLevel);
             ArmyHexSprite? armyHexSprite = mapField.GetArmyHexSprite();

@@ -61,7 +61,7 @@ public sealed class GlobalEnchantmentLifetimeTests
         public City PlaceCity(MapLevel level, int x, int y, PlayerId player, string name)
         {
             Resource resource = new(null!) { Holder = EngineFixture.Engine };
-            resource.TerrainList.SetTerrain(0, value: 1);
+            resource.TerrainList.SetTerrain(0, terrainNumber: 1);
             IEngineAttachment.WalkAttachToEngine(resource, engine: EngineFixture.Engine);
 
             City city = new(null!, holder: EngineFixture.Engine);
@@ -596,7 +596,7 @@ public sealed class GlobalEnchantmentLifetimeTests
         using MapScope scope = new();
         MapLevel level = scope.AddGrid(3, 3);
         Race race = new(scope.Map.Races) { Holder = EngineFixture.Engine, RaceIndex = 0 };
-        race.SetPlayerRelationValue(PlayerId.Player1, value: 50);
+        race.SetPlayerRelationValue(PlayerId.Player1, relationValue: 50);
         scope.Map.SeatedPlayer = PlayerId.Player1;
         City first = scope.PlaceCity(level, x: 0, y: 0, player: PlayerId.Player1, name: "First");
         City second = scope.PlaceCity(level, x: 2, y: 2, player: PlayerId.Player1, name: "Second");

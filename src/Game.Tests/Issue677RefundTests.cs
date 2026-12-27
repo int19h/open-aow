@@ -807,8 +807,8 @@ public sealed class Issue677RefundTests
 
                 _ = new Race(map.Races) { Enabled = true };
                 _ = new Race(map.Races) { Enabled = true };
-                map.Races.GetRace(0).SetPlayerRelationValue(PlayerId.Player1, value: 50);
-                map.Races.GetRace(1).SetPlayerRelationValue(PlayerId.Player1, value: 50);
+                map.Races.GetRace(0).SetPlayerRelationValue(PlayerId.Player1, relationValue: 50);
+                map.Races.GetRace(1).SetPlayerRelationValue(PlayerId.Player1, relationValue: 50);
 
                 Player player = map.Players.GetPlayers(PlayerId.Player1);
                 player.PlayerType = PlayerType.Human;
@@ -947,7 +947,7 @@ public sealed class Issue677RefundTests
             int listIndex = City.Production.UnitProductions.IndexOf(packIndex);
             if (listIndex < 0)
             {
-                City.Production.UnitProductions.Add(packIndex, researched: true);
+                City.Production.UnitProductions.Add(packIndex, isResearched: true);
                 listIndex = City.Production.UnitProductions.IndexOf(packIndex);
             }
 
@@ -978,8 +978,8 @@ public sealed class Issue677RefundTests
         private static City Place(MapContainer container, int x, int y, Player player, int race)
         {
             Resource resource = new(null) { Holder = EngineFixture.Engine };
-            resource.TerrainList.SetTerrain(0, value: (int)TerrainType.Grass);
-            resource.TerrainList.SetTerrain(1, value: (int)TerrainType.Grass);
+            resource.TerrainList.SetTerrain(0, terrainNumber: (int)TerrainType.Grass);
+            resource.TerrainList.SetTerrain(1, terrainNumber: (int)TerrainType.Grass);
             ImageSequenceList sequences = new(null, imageLibrary: resource.ImageLibrary) { Count = 5 };
             sequences[0] = new ImageSequence(sequences);
             resource.ImageSequenceList = sequences;

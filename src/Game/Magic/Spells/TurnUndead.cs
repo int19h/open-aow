@@ -16,7 +16,7 @@ public class TurnUndead : CombatSpell
     // CombatSpells.pas:888
     public TurnUndead(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, spellId: SpellId.TurnUndead)
     {
-        SpellName = AbilityRules.TranslateResourceString(GetEngine(), S: GameText.TurnUndeadText);
+        SpellName = AbilityRules.TranslateResourceString(GetEngine(), text: GameText.TurnUndeadText);
         DamageMode = 1;
         CombatInfo = CombatInfo with
         {

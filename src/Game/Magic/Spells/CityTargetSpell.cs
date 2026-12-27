@@ -95,7 +95,7 @@ public class CityTargetSpell : Spell
                 if (!isVisible)
                 {
                     int targetCityHexLevel = targetCity.HexLevel;
-                    isVisible = strategicMap.TerrainVisible(walk.X.TruncateToSByte(), walk.Y.TruncateToSByte(), L: targetCityHexLevel, radius: 0);
+                    isVisible = strategicMap.TerrainVisible(walk.X.TruncateToSByte(), walk.Y.TruncateToSByte(), mapLevel: targetCityHexLevel, radius: 0);
                 }
 
                 if (isVisible)
@@ -106,13 +106,13 @@ public class CityTargetSpell : Spell
                     animation.FrameCounter = PresentationRandom.Draw(5);
                     animation.AnimationLevel = 27;
                     int targetCityHexLevel = targetCity.HexLevel;
-                    _ = GetEngine().StrategicMap.PlaceHex(animation, walk.X, walk.Y, L: targetCityHexLevel);
+                    _ = GetEngine().StrategicMap.PlaceHex(animation, walk.X, walk.Y, mapLevel: targetCityHexLevel);
                     StrategicMap engineStrategicMap = GetEngine().StrategicMap;
                     bool isWatched = source.Player == engineStrategicMap.SeatedPlayer;
                     if (!isWatched)
                     {
                         int hexLevel2 = targetCity.HexLevel;
-                        isWatched = engineStrategicMap.WatchingTerrain(walk.X.TruncateToSByte(), walk.Y.TruncateToSByte(), L: hexLevel2, radius: 0);
+                        isWatched = engineStrategicMap.WatchingTerrain(walk.X.TruncateToSByte(), walk.Y.TruncateToSByte(), mapLevel: hexLevel2, radius: 0);
                     }
 
                     if (isWatched)
@@ -136,10 +136,10 @@ public class CityTargetSpell : Spell
     {
         targetSelection.Initialize(source);
         targetSelection.TargetMode |= TargetSelectionModes.ValidateDistance | TargetSelectionModes.ExternalFloater;
-        string format = Format(AbilityRules.TranslateResourceString(GetEngine(), S: s_selectTargetCityForOnMapFormat), args: [SpellName]);
+        string format = Format(AbilityRules.TranslateResourceString(GetEngine(), text: s_selectTargetCityForOnMapFormat), args: [SpellName]);
         targetSelection.Text.Text = format;
         targetSelection.Title = SpellName;
-        targetSelection.CancelText = AbilityRules.TranslateResourceString(GetEngine(), S: GameText.CancelText);
+        targetSelection.CancelText = AbilityRules.TranslateResourceString(GetEngine(), text: GameText.CancelText);
         GamePack gamePack = GetEngine().GamePack;
         targetSelection.SourceImage = gamePack.SpellControl[SpellId].CastImages.ImageSequences[20].GetPreviewImage();
         targetSelection.ValidTargetImage = gamePack.SpellControl[SpellId].CastImages.ImageSequences[21].GetPreviewImage();
@@ -201,8 +201,8 @@ public class CityTargetSpell : Spell
         => new(null) { Holder = CreationHolder() };
 
     // CityTargetSpell.CreateTokenEvent constructs CityTargetSpellTokenEvent.
-    public sealed override bool ExecuteTokenEvent(SpellTokenEvent eventValue, Troop source, int executeCount)
-        => ExecuteTokenEvent((CityTargetSpellTokenEvent)eventValue, source: source, executeCount: executeCount);
+    public sealed override bool ExecuteTokenEvent(SpellTokenEvent tokenEvent, Troop source, int executeCount)
+        => ExecuteTokenEvent((CityTargetSpellTokenEvent)tokenEvent, source: source, executeCount: executeCount);
 
     protected virtual bool ExecuteTokenEvent(CityTargetSpellTokenEvent tokenEvent, Troop source, int executeCount) => false;
 

@@ -27,14 +27,14 @@ public class CosmagicSurgerySpellCaster(CustomNode? owner) : SpellCaster(owner)
         Troop? target = strategicMap.UnitControl.FindUnit(TargetUnitId);
         if (source is not null && target is not null && CanCast().IsAllowed && !strategicMap.Players.GetPlayers(source.Player).GetBusy())
         {
-            UnitSpellTokenEvent eventValue = new(null) { Holder = CreationHolder() };
+            UnitSpellTokenEvent tokenEvent = new(null) { Holder = CreationHolder() };
             Spell? spell = GetEngine().GamePack.SpellControl[SpellId.CosmagicSurgery];
-            eventValue.Initialize(CasterSpellId, source, targets: null, mana: spell.GetCastingManaWithOriginalSlip());
-            eventValue.TargetUnitIds.Add(TargetUnitId);
-            eventValue.SpellData[0] = FaceIndex;
-            eventValue.TargetPlayer = PlayerId.FromOriginal((byte)PlayerIdExtensions.ToOriginal(target.Player));
-            TokenControl eventValueControl = strategicMap.TokenManager.GetTokenControl(source.Player);
-            eventValueControl.AddEvent(eventValue);
+            tokenEvent.Initialize(CasterSpellId, source, targets: null, mana: spell.GetCastingManaWithOriginalSlip());
+            tokenEvent.TargetUnitIds.Add(TargetUnitId);
+            tokenEvent.SpellData[0] = FaceIndex;
+            tokenEvent.TargetPlayer = PlayerId.FromOriginal((byte)PlayerIdExtensions.ToOriginal(target.Player));
+            TokenControl tokenControl = strategicMap.TokenManager.GetTokenControl(source.Player);
+            tokenControl.AddEvent(tokenEvent);
             return true;
         }
         else

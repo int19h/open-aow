@@ -15,7 +15,7 @@ public class PossessedAbility : PossessAbility
     // AoWAb.PAS:2562
     public PossessedAbility(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, abilityId: AbilityId.Possessed)
     {
-        AbilityName = AbilityRules.TranslateResourceString(GetEngine(), S: s_possessedText);
+        AbilityName = AbilityRules.TranslateResourceString(GetEngine(), text: s_possessedText);
         AbilityType = AbilityType.Enchantment;
         SelectionTypes = AbilitySelectionTypes.None;
     }

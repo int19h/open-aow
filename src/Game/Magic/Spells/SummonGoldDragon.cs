@@ -10,7 +10,7 @@ public class SummonGoldDragon : SummonSpell
     // SummonSpells.pas:418
     public SummonGoldDragon(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, spellId: SpellId.SummonGoldDragon)
     {
-        SpellName = AbilityRules.TranslateResourceString(GetEngine(), S: s_summonGoldDragonText);
+        SpellName = AbilityRules.TranslateResourceString(GetEngine(), text: s_summonGoldDragonText);
         BaseManaCost = 5;
         SpellLevel = 4;
         MagicSphere = MagicSphere.Life;

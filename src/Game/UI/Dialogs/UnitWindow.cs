@@ -145,29 +145,25 @@ public sealed partial class UnitWindow(UIContext ui) : UIModule(ui)
                         Ground1CheckBox.Tag = item.ItemId;
                     }
 
-                    int count2 = hero.GetItemsOnGround()!.Count;
-                    if (_groundOffset + 1 < count2)
+                    if (_groundOffset + 1 < count)
                     {
                         Item item = hero.GetItemsOnGround()!.GetItem(_groundOffset + 1)!;
                         Ground2CheckBox.Tag = item.ItemId;
                     }
 
-                    int count3 = hero.GetItemsOnGround()!.Count;
-                    if (_groundOffset + 2 < count3)
+                    if (_groundOffset + 2 < count)
                     {
                         Item item = hero.GetItemsOnGround()!.GetItem(_groundOffset + 2)!;
                         Ground3CheckBox.Tag = item.ItemId;
                     }
 
-                    int count4 = hero.GetItemsOnGround()!.Count;
-                    if (_groundOffset + 3 < count4)
+                    if (_groundOffset + 3 < count)
                     {
                         Item item = hero.GetItemsOnGround()!.GetItem(_groundOffset + 3)!;
                         Ground4CheckBox.Tag = item.ItemId;
                     }
 
-                    int count5 = hero.GetItemsOnGround()!.Count;
-                    if (_groundOffset + 4 < count5)
+                    if (_groundOffset + 4 < count)
                     {
                         Item item = hero.GetItemsOnGround()!.GetItem(_groundOffset + 4)!;
                         Ground5CheckBox.Tag = item.ItemId;
@@ -193,17 +189,15 @@ public sealed partial class UnitWindow(UIContext ui) : UIModule(ui)
             bool condition = ability is not null && UI.General.CombatUnit is not null;
             if (condition)
             {
-                object? listedAbilityObject = AbilityAbilityList.Items.Objects[drawItem];
-                condition = UI.Engine.GamePack.AbilityControl[AbilityId.FromInt32(ObjectToInt(listedAbilityObject))].GetControlType(UI.General.CombatUnit!.Unit.Troop).Contains(AbilityControlTypes.CombatAction);
+                condition = UI.Engine.GamePack.AbilityControl[AbilityId.FromInt32(ObjectToInt(objectValue))].GetControlType(UI.General.CombatUnit!.Unit.Troop).Contains(AbilityControlTypes.CombatAction);
             }
 
             // The condition holds only with a combat unit.
             bool test = condition && UI.General.CombatUnit!.Unit.GetPlayer() == UI.Engine.CombatMap.SeatedPlayer && UI.General.CombatUnit.Unit.MovePoints > 0;
             if (test)
             {
-                object? listedAbilityObject = AbilityAbilityList.Items.Objects[drawItem];
-                CombatMode combatMode = UI.Engine.GamePack.AbilityControl[AbilityId.FromInt32(ObjectToInt(listedAbilityObject))].GetCombatMode(UI.General.CombatUnit!.Unit.Troop);
-                test = !(combatMode is >= CombatMode.ShortRange and <= CombatMode.LongRange || ObjectToInt(AbilityAbilityList.Items.Objects[drawItem]) == 52) || UI.General.CombatUnit.Unit.Troop.Moves == UI.General.CombatUnit.Unit.MovePoints;
+                CombatMode combatMode = UI.Engine.GamePack.AbilityControl[AbilityId.FromInt32(ObjectToInt(objectValue))].GetCombatMode(UI.General.CombatUnit!.Unit.Troop);
+                test = !(combatMode is >= CombatMode.ShortRange and <= CombatMode.LongRange || ObjectToInt(objectValue) == 52) || UI.General.CombatUnit.Unit.Troop.Moves == UI.General.CombatUnit.Unit.MovePoints;
             }
 
             enabled = test;
@@ -245,12 +239,10 @@ public sealed partial class UnitWindow(UIContext ui) : UIModule(ui)
                     }
                     else
                     {
-                        object? combatModeObject = AbilityAbilityList.Items.Objects[AbilityAbilityList.Selected];
-                        bool condition = UI.Engine.GamePack.AbilityControl[AbilityId.FromInt32(ObjectToInt(combatModeObject))].GetCombatMode(UI.General.SelectedUnit) != CombatMode.None;
+                        bool condition = UI.Engine.GamePack.AbilityControl[AbilityId.FromInt32(ObjectToInt(objectValue))].GetCombatMode(UI.General.SelectedUnit) != CombatMode.None;
                         if (condition)
                         {
-                            object? meleeModeObject = AbilityAbilityList.Items.Objects[AbilityAbilityList.Selected];
-                            condition = UI.Engine.GamePack.AbilityControl[AbilityId.FromInt32(ObjectToInt(meleeModeObject))].GetCombatMode(UI.General.SelectedUnit) != CombatMode.Melee;
+                            condition = UI.Engine.GamePack.AbilityControl[AbilityId.FromInt32(ObjectToInt(objectValue))].GetCombatMode(UI.General.SelectedUnit) != CombatMode.Melee;
                         }
 
                         AbilityUseButton.Visible = condition;
@@ -448,8 +440,7 @@ public sealed partial class UnitWindow(UIContext ui) : UIModule(ui)
             {
                 if (UI.General.CombatUnit is not null && UI.General.CombatUnit.Unit.CombatPlayer == UI.Engine.CombatMap.SeatedCombatPlayer)
                 {
-                    object? selectedAbilityObject = AbilityAbilityList.Items.Objects[AbilityAbilityList.Selected];
-                    if (UI.General.CombatUnit.SelectAbility(ObjectToInt(selectedAbilityObject)) > -1)
+                    if (UI.General.CombatUnit.SelectAbility(ObjectToInt(objectValue)) > -1)
                     {
                         MainWindow.Visible = false;
                     }

@@ -370,7 +370,7 @@ public sealed class BlankTerrainIndexTests
             _ = fireField.AddHexSprite(fire, hexNumber: 0);
             settings.SetupMovePointData(width: 5, height: 5, levelCount: 1);
             settings.SetupLevel(0);
-            settings.SetMovePoints(x: 2, y: 2, level: 0, value: 0);
+            settings.SetMovePoints(x: 2, y: 2, level: 0, movePoints: 0);
             MovePointTable table = default;
             table.Fill(1);
             settings.MovePointTable = table;
@@ -732,7 +732,7 @@ public sealed class BlankTerrainIndexTests
 
         public override int GetHitPoints() => _hitPoints;
 
-        public override void SetHitPoints(sbyte value) => _hitPoints = value;
+        public override void SetHitPoints(sbyte hitPoints) => _hitPoints = hitPoints;
 
         public override int GetHits() => 10;
 

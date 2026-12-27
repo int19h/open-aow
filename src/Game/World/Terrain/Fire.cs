@@ -334,7 +334,7 @@ public class Fire(CustomNode? owner) : ImageLibraryTerrainMapObject(owner), IArm
                     {
                         GetEngine().Random.Seed = GetEngine().StrategicMap.Random(16777215);
                         int hexLevel = HexLevel;
-                        Fire? fire = GetEngine().GamePack.FireControl.PlaceFire(walk.X, walk.Y, L: hexLevel, fireType: FireType.Large);
+                        Fire? fire = GetEngine().GamePack.FireControl.PlaceFire(walk.X, walk.Y, mapLevel: hexLevel, fireType: FireType.Large);
                         if (fire is not null)
                         {
                             fire.Player = Player;
@@ -418,7 +418,7 @@ public class Fire(CustomNode? owner) : ImageLibraryTerrainMapObject(owner), IArm
         public override int ResourceUserClassId() => Fire.ClassId;
 
         // Structur.PAS:3692
-        public override string ResourceEditName() => AbilityRules.TranslateResourceString(GetEngine(), S: GameTables.FireText);
+        public override string ResourceEditName() => AbilityRules.TranslateResourceString(GetEngine(), text: GameTables.FireText);
 
     }
 }

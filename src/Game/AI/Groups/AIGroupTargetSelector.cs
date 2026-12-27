@@ -1061,8 +1061,8 @@ public class AIGroupTargetSelector : AIGroupTask
     {
         if (!TargetOverlapFound(_nextTarget!, ignoreGroup: null) && (_target!.Location.MapLevel != target.Location.MapLevel || HexGeometry.DeltaHexToRadius(_target.Location.X, _target.Location.Y, target.Location.X, target.Location.Y) > 1))
         {
-            bool result = ValidateTargetRequirements(_spareUnits.Units, target: _nextTarget!, required, optional, MinimumStrength);
-            bool isValid = result;
+            bool meetsRequirements = ValidateTargetRequirements(_spareUnits.Units, target: _nextTarget!, required, optional, MinimumStrength);
+            bool isValid = meetsRequirements;
             if (isValid)
             {
                 int targetMana = _target.TargetMana;

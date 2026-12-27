@@ -13,7 +13,7 @@ public class EntangleAbility : TouchAbility
     // AoWAb.PAS:2968
     public EntangleAbility(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, abilityId: AbilityId.Entangle)
     {
-        AbilityName = AbilityRules.TranslateResourceString(GetEngine(), S: GameText.EntangleText);
+        AbilityName = AbilityRules.TranslateResourceString(GetEngine(), text: GameText.EntangleText);
         SelectionTypes = AbilitySelectionTypes.Unit | AbilitySelectionTypes.UseItem;
     }
 

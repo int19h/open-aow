@@ -212,7 +212,7 @@ public class TacticalBattleUnit(CustomNode? owner) : CombatUnit(owner)
                     UnitHexSprite = null;
                 }
 
-                GetEngine().CombatMap.TriggerMapChangedEvent(changedRectangle, L: 0);
+                GetEngine().CombatMap.TriggerMapChangedEvent(changedRectangle, mapLevel: 0);
             }
         }
         else

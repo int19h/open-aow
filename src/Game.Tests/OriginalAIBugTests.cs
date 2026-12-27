@@ -221,7 +221,7 @@ public sealed class OriginalAIBugTests
         map.Map.Races.Update();
         map.Map.Races.ResetDefaultRelations();
         map.Map.Races.ResetPlayerRelations();
-        map.Map.Races.GetRace(0).SetPlayerRelationValue(PlayerId.FromInt32(1), value: 100);
+        map.Map.Races.GetRace(0).SetPlayerRelationValue(PlayerId.FromInt32(1), relationValue: 100);
         map.Map.DefendersSeed = 25;
         EngineFixture.Engine.Random.Seed = 25;
         using AIGroupControl groupControl = CreateGroupControl();
@@ -399,7 +399,7 @@ public sealed class OriginalAIBugTests
         map.Map.Races.Update();
         map.Map.Races.ResetDefaultRelations();
         map.Map.Races.ResetPlayerRelations();
-        map.Map.Races.GetRace(0).SetPlayerRelationValue(PlayerId.FromInt32(1), value: 100);
+        map.Map.Races.GetRace(0).SetPlayerRelationValue(PlayerId.FromInt32(1), relationValue: 100);
         map.Map.DefendersSeed = 25;
         EngineFixture.Engine.Random.Seed = 25;
         MapField field = map.Map.MapContainer.GetField(0, 0, level: 0);
@@ -828,7 +828,7 @@ public sealed class OriginalAIBugTests
 
     private static void AddProductionLocation(AIGroupControl groupControl, ProductionControl productionControl, int movePoints)
     {
-        productionControl.UnitProductions.Add(0, researched: true);
+        productionControl.UnitProductions.Add(0, isResearched: true);
         AIGroupProductionLocation location = new(null)
         {
             Holder = EngineFixture.Engine,
@@ -941,8 +941,8 @@ public sealed class OriginalAIBugTests
         {
             settings.SetupMovePointData(24, 24, levelCount: 1);
             settings.SetupLevel(level: 0);
-            settings.SetMovePoints(0, 1, level: 0, value: 1);
-            settings.SetMovePoints(1, 1, level: 0, value: 1);
+            settings.SetMovePoints(0, 1, level: 0, movePoints: 1);
+            settings.SetMovePoints(1, 1, level: 0, movePoints: 1);
         }
     }
 
@@ -984,7 +984,7 @@ public sealed class OriginalAIBugTests
 
         public override int UnitResearchGold(int index) => 20;
 
-        public override bool ResearchUnit(int index, bool queue)
+        public override bool ResearchUnit(int index, bool isQueued)
         {
             ResearchCalls++;
             return true;

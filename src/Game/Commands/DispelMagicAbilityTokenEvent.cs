@@ -73,12 +73,12 @@ public class DispelMagicAbilityTokenEvent(CustomNode? owner) : TokenEvent(owner)
             {
                 if (count > 0)
                 {
-                    string format = AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), S: GameText.SpellsSuccessfullyDispelledFormat), arguments: [count.ToString(CultureInfo.InvariantCulture)]);
+                    string format = AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), text: GameText.SpellsSuccessfullyDispelledFormat), arguments: [count.ToString(CultureInfo.InvariantCulture)]);
                     GetEngine().StrategicMap.ShowMessage(format);
                 }
                 else
                 {
-                    string dispelMagicFailed = AbilityRules.TranslateResourceString(GetEngine(), S: GameText.DispelMagicFailedText);
+                    string dispelMagicFailed = AbilityRules.TranslateResourceString(GetEngine(), text: GameText.DispelMagicFailedText);
                     GetEngine().StrategicMap.ShowMessage(dispelMagicFailed);
                 }
             }
@@ -90,15 +90,15 @@ public class DispelMagicAbilityTokenEvent(CustomNode? owner) : TokenEvent(owner)
             int mapLevel = location.MapLevel;
             _ = GetEngine().StrategicMap.ValidateObservation(PlayerId.FromOriginal((sbyte)PlayerIdExtensions.ToOriginal(SourcePlayer)), x, y, mapLevel, radius: 0);
             StrategicMap engineStrategicMap = GetEngine().StrategicMap;
-            if (engineStrategicMap.Visible(x, y, L: mapLevel, radius: 0))
+            if (engineStrategicMap.Visible(x, y, mapLevel: mapLevel, radius: 0))
             {
                 ImageSequenceAnimation animation = new(null) { Holder = CreationHolder() };
                 animation.SetImageSequence(ability.ImageSequences.GetImageSequence(0));
-                _ = engineStrategicMap.PlaceHex(animation, x, y, L: mapLevel);
+                _ = engineStrategicMap.PlaceHex(animation, x, y, mapLevel: mapLevel);
             }
 
             StrategicMap toOriginalStrategicMap = GetEngine().StrategicMap;
-            if ((byte)PlayerIdExtensions.ToOriginal(toOriginalStrategicMap.SeatedPlayer) == (byte)PlayerIdExtensions.ToOriginal(SourcePlayer) || toOriginalStrategicMap.Watching(x, y, L: mapLevel, radius: 0))
+            if ((byte)PlayerIdExtensions.ToOriginal(toOriginalStrategicMap.SeatedPlayer) == (byte)PlayerIdExtensions.ToOriginal(SourcePlayer) || toOriginalStrategicMap.Watching(x, y, mapLevel: mapLevel, radius: 0))
             {
                 _ = ability.SfxLibrary.Play(0);
             }

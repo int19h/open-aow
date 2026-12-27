@@ -11,7 +11,7 @@ public class Bless : UnitSpell
     // UnitSpells.pas:790
     public Bless(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, spellId: SpellId.Bless)
     {
-        SpellName = AbilityRules.TranslateResourceString(GetEngine(), S: s_blessText);
+        SpellName = AbilityRules.TranslateResourceString(GetEngine(), text: s_blessText);
         BaseManaCost = 5;
         SpellLevel = 3;
         MagicSphere = MagicSphere.Water;

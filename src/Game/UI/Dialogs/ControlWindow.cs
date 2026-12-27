@@ -101,8 +101,7 @@ public sealed partial class ControlWindow(UIContext ui) : UIModule(ui)
 
                 // The test above found the image.
                 LibraryImage? previewImage = UI.General.UnitList.Units.GetUnit(UI.General.SelectedUnits[index]).GetPreviewImage();
-                LibraryImage? previewImageForWidth = UI.General.UnitList.Units.GetUnit(UI.General.SelectedUnits[index]).GetPreviewImage();
-                _ = UI.General.UnitList.Units.GetUnit(UI.General.SelectedUnits[index]).Show(unitRectangle.Left + ((unitRectangle.Right - unitRectangle.Left - previewImageForWidth!.Width) / 2), unitRectangle.Top + ((unitRectangle.Bottom - unitRectangle.Top - previewImage!.Height) / 2), lockedSurface, info: UI.General.UnitShowInfo);
+                _ = UI.General.UnitList.Units.GetUnit(UI.General.SelectedUnits[index]).Show(unitRectangle.Left + ((unitRectangle.Right - unitRectangle.Left - previewImage!.Width) / 2), unitRectangle.Top + ((unitRectangle.Bottom - unitRectangle.Top - previewImage.Height) / 2), lockedSurface, info: UI.General.UnitShowInfo);
             }
         }
     }
@@ -238,11 +237,9 @@ public sealed partial class ControlWindow(UIContext ui) : UIModule(ui)
         MoveTypes partyMove = UI.General.UnitList!.GetPartyMoves(selection);
         int moveIconIndex = UI.General.MoveTypesToInt32(partyMove);
         MoveIcon.CurrentImage = moveIconIndex;
-        int fSelectedArmySelection = strategicMap.SelectedArmy.Selection;
-        int movePoints = UI.General.UnitList.MovePoints(fSelectedArmySelection);
+        int movePoints = UI.General.UnitList.MovePoints(selection);
         MovesLabel.Text = movePoints.ToString(CultureInfo.InvariantCulture);
-        int selectionForStatus = strategicMap.SelectedArmy.Selection;
-        Army.PartyStatus partyStatus = strategicMap.SelectedArmy.ArmyHexSprite!.Army.GetPartyStatus(selectionForStatus);
+        Army.PartyStatus partyStatus = strategicMap.SelectedArmy.ArmyHexSprite!.Army.GetPartyStatus(selection);
         string partyStatusText = UI.Engine.TranslateResourceString(s_partyStatusTexts[(int)partyStatus]);
         PartyStatusLabel.Text = partyStatusText;
     }
@@ -265,9 +262,7 @@ public sealed partial class ControlWindow(UIContext ui) : UIModule(ui)
         // The party window is open only while an army is selected.
         Army army = UI.General.UnitList!;
         UI.Engine.StrategicMap.CenterViewTo(army.Location.X, army.Location.Y, army.Location.MapLevel);
-
-        Army armyForAnimation = UI.General.UnitList!;
-        UI.Engine.StrategicMap.PlayCenterAnimation(armyForAnimation.Location.X, armyForAnimation.Location.Y, L: armyForAnimation.Location.MapLevel);
+        UI.Engine.StrategicMap.PlayCenterAnimation(army.Location.X, army.Location.Y, mapLevel: army.Location.MapLevel);
     }
 
     // AOWControlWin.pas:422

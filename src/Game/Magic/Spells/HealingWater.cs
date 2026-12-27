@@ -9,7 +9,7 @@ public class HealingWater : UnitSpell
     // UnitSpells.pas:467
     public HealingWater(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, spellId: SpellId.HealingWater)
     {
-        SpellName = AbilityRules.TranslateResourceString(GetEngine(), S: s_healingWaterText);
+        SpellName = AbilityRules.TranslateResourceString(GetEngine(), text: s_healingWaterText);
         BaseManaCost = 5;
         SpellLevel = 1;
         MagicSphere = MagicSphere.Cosmos;

@@ -15,7 +15,7 @@ public class SpellWard : GlobalEnchantmentSpell
     // GlobalEnchantmentSpells.pas:1949
     public SpellWard(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, spellId: SpellId.SpellWard)
     {
-        SpellName = AbilityRules.TranslateResourceString(GetEngine(), S: GameText.SpellWardText);
+        SpellName = AbilityRules.TranslateResourceString(GetEngine(), text: GameText.SpellWardText);
         SpellType = SpellType.Global;
         BaseManaCost = 1;
         SpellLevel = 3;
@@ -23,9 +23,9 @@ public class SpellWard : GlobalEnchantmentSpell
     }
 
     // GlobalEnchantmentSpells.pas:1960
-    public override bool ExecuteTokenEvent(SpellTokenEvent eventValue, Troop source, int executeCount)
+    public override bool ExecuteTokenEvent(SpellTokenEvent tokenEvent, Troop source, int executeCount)
     {
-        _ = base.ExecuteTokenEvent(eventValue, source, executeCount);
+        _ = base.ExecuteTokenEvent(tokenEvent, source, executeCount);
         MapCoordinate location = source.GetLocation();
         int x = location.X;
         int y = location.Y;
@@ -33,7 +33,7 @@ public class SpellWard : GlobalEnchantmentSpell
         _ = GetEngine().StrategicMap.ValidateObservation(source.Player, x, y, mapLevel, radius: 0);
         _ = GetEngine().StrategicMap.AddEffect(WorldEffectType.SpellWard);
         _ = CastSounds.Play(0);
-        CastingDone(source, mana: eventValue.EventMana);
+        CastingDone(source, mana: tokenEvent.EventMana);
         return false;
     }
 

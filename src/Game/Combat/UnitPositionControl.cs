@@ -21,7 +21,7 @@ public sealed class UnitPositionControl : EngineObject, IEditorDropTarget
             if (hexSprite is null)
             {
                 hexSprite = new UnitPositionHexSprite(null) { Holder = CreationHolder() };
-                if (!combatMap.PlaceHex(hexSprite, x, y, L: mapLevel))
+                if (!combatMap.PlaceHex(hexSprite, x, y, mapLevel: mapLevel))
                 {
                     hexSprite.Dispose();
                     hexSprite = null;

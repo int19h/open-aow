@@ -134,8 +134,8 @@ public sealed class ComputerTurnStart693Tests
         world.Remote.SetConnectionMode(PlayerIdExtensions.ToOriginal(computer), mode: ConnectionMode.Global);
         world.Remote.SetSystemId(PlayerIdExtensions.ToOriginal(computer), systemId: 0);
         map.Players.Update();
-        map.Players[PlayerId.Player1].DiplomaticRelations.SetDiplomaticRelation(computer, value: DiplomaticRelation.Peace);
-        map.Players[computer].DiplomaticRelations.SetDiplomaticRelation(PlayerId.Player1, value: DiplomaticRelation.Peace);
+        map.Players[PlayerId.Player1].DiplomaticRelations.SetDiplomaticRelation(computer, relation: DiplomaticRelation.Peace);
+        map.Players[computer].DiplomaticRelations.SetDiplomaticRelation(PlayerId.Player1, relation: DiplomaticRelation.Peace);
     }
 
     private sealed class CompleteStartCounter(CustomNode? owner) : EngineObject(owner), ITurnCycle

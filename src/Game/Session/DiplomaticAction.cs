@@ -194,9 +194,9 @@ public partial class DiplomaticAction(CustomNode? owner) : EngineObject(owner), 
 
         StrategicMap strategicMap = GetEngine().StrategicMap;
         return strategicMap.Players.GetPlayers(Source).Gems < gold
-            ? new Verdict.Refused(AbilityRules.TranslateResourceString(GetEngine(), S: GameText.NotEnoughGoldText))
+            ? new Verdict.Refused(AbilityRules.TranslateResourceString(GetEngine(), text: GameText.NotEnoughGoldText))
             : strategicMap.Players.GetPlayers(Source).MagicControl.Mana < mana
-                ? new Verdict.Refused(AbilityRules.TranslateResourceString(GetEngine(), S: GameText.NotEnoughManaText))
+                ? new Verdict.Refused(AbilityRules.TranslateResourceString(GetEngine(), text: GameText.NotEnoughManaText))
                 : Proposal.CanSend(this);
     }
 
@@ -286,7 +286,7 @@ public partial class DiplomaticAction(CustomNode? owner) : EngineObject(owner), 
     public string GetName(PlayerId? player) => Proposal.Name(this);
 
     // Diplomacy.pas:527
-    public int GetRelationModifier(PlayerId? player, int race) => Proposal.RelationModifier(this, player, raceIndex: race);
+    public int GetRelationModifier(PlayerId? player, int raceIndex) => Proposal.RelationModifier(this, player, raceIndex: raceIndex);
 
     // Diplomacy.pas:707
     public DiplomaticActionEventLog CreateEventLog()
@@ -316,14 +316,14 @@ public partial class DiplomaticAction(CustomNode? owner) : EngineObject(owner), 
         StrategicMap strategicMap = engine.StrategicMap;
         DiplomaticRelation diplomaticRelation = strategicMap.Players.GetDiplomaticRelation(source, otherPlayer: target);
         Player? sourcePlayer = strategicMap.Players.GetPlayers(source);
-        string sourceRace = AbilityRules.TranslateResourceString(engine, S: GameTables.RaceNamesPluralTexts[sourcePlayer.PlayerRace]);
+        string sourceRace = AbilityRules.TranslateResourceString(engine, text: GameTables.RaceNamesPluralTexts[sourcePlayer.PlayerRace]);
         Player? targetPlayer = engine.StrategicMap.Players.GetPlayers(target);
-        string targetRace = AbilityRules.TranslateResourceString(engine, S: GameTables.RaceNamesPluralTexts[targetPlayer.PlayerRace]);
+        string targetRace = AbilityRules.TranslateResourceString(engine, text: GameTables.RaceNamesPluralTexts[targetPlayer.PlayerRace]);
         string otherRace;
         if (otherPlayerNumber > 0)
         {
             Player? otherPlayer = engine.StrategicMap.Players.GetPlayers(otherPlayerNumber);
-            otherRace = AbilityRules.TranslateResourceString(engine, S: GameTables.RaceNamesPluralTexts[otherPlayer.PlayerRace]);
+            otherRace = AbilityRules.TranslateResourceString(engine, text: GameTables.RaceNamesPluralTexts[otherPlayer.PlayerRace]);
         }
         else
         {

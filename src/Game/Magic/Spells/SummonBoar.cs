@@ -10,7 +10,7 @@ public class SummonBoar : SummonSpell
     // SummonSpells.pas:354
     public SummonBoar(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, spellId: SpellId.SummonBoar)
     {
-        SpellName = AbilityRules.TranslateResourceString(GetEngine(), S: s_summonBoarText);
+        SpellName = AbilityRules.TranslateResourceString(GetEngine(), text: s_summonBoarText);
         BaseManaCost = 5;
         SpellLevel = 1;
         MagicSphere = MagicSphere.Earth;

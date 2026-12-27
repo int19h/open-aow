@@ -38,9 +38,9 @@ public partial class Farm(CustomNode? owner) : PlayerCropStructure(owner)
     }
 
     // Farm.pas:64
-    public override void SetRazed(bool value)
+    public override void SetRazed(bool isRazed)
     {
-        if (value)
+        if (isRazed)
         {
             SetPlayer(null);
             Mode |= Modes.Razed;
@@ -61,7 +61,7 @@ public partial class Farm(CustomNode? owner) : PlayerCropStructure(owner)
     public override string GetCurrentActivityText()
     {
         int income = GetIncome();
-        return Format(AbilityRules.TranslateResourceString(GetEngine(), S: GameText.ProducingIncomeFormat), args: [income.ToString(CultureInfo.InvariantCulture)]);
+        return Format(AbilityRules.TranslateResourceString(GetEngine(), text: GameText.ProducingIncomeFormat), args: [income.ToString(CultureInfo.InvariantCulture)]);
     }
 
     // Farm.pas:111
@@ -81,7 +81,7 @@ public partial class Farm(CustomNode? owner) : PlayerCropStructure(owner)
                         }
                         else
                         {
-                            if (AbilityRules.ValidAttackRelation(info.Player, info.IndependentRelation, targetPlayer: Player, targetRace: 0, engine: GetEngine()))
+                            if (AbilityRules.ValidAttackRelation(info.Player, info.IndependentRelation, targetPlayer: Player, targetIndependentRelation: 0, engine: GetEngine()))
                             {
                                 priority = 50 - (GetEngine().StrategicMap.Players.GetPlayers(info.Player).Income / 2);
                                 if (priority < 25)
@@ -171,7 +171,7 @@ public partial class Farm(CustomNode? owner) : PlayerCropStructure(owner)
         public override int ResourceUserClassId() => Farm.ClassId;
 
         // Farm.pas:146
-        public override string ResourceEditName() => AbilityRules.TranslateResourceString(GetEngine(), S: s_farmText);
+        public override string ResourceEditName() => AbilityRules.TranslateResourceString(GetEngine(), text: s_farmText);
 
         private static readonly string s_farmText = "Farm";
 

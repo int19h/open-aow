@@ -1903,7 +1903,7 @@ public sealed class FileDialogPreviewErrorTests
             Assert.True(RtlHost.Files.CreateDirectory(@"Scenario\Campaign"));
             WorldMapCampaign campaign = EngineFixture.Engine.Campaign!;
             WorldMapCampaignScenario introduction = new(null) { Holder = EngineFixture.Engine, Id = 1 };
-            introduction.SetPath(0, value: 2);
+            introduction.SetPath(0, path: 2);
             introduction.Owner = campaign.Scenarios;
             WorldMapCampaignScenario first = new(null) { Holder = EngineFixture.Engine, Id = 2 };
             FieldInfo field = typeof(CampaignScenario).GetField("<FileName>k__BackingField", bindingAttr: BindingFlags.Instance | BindingFlags.NonPublic)
@@ -2355,7 +2355,7 @@ public sealed class FileDialogPreviewErrorTests
         {
             RequestedMode = mode;
             map.ExecuteExitGame();
-            done?.Invoke(mode, Exited: true);
+            done?.Invoke(mode, hasExited: true);
             MethodInfo setter = typeof(StrategicMap).GetProperty(nameof(StrategicMap.PlayerControl))?.GetSetMethod(nonPublic: true)
                 ?? throw new InvalidOperationException("PlayerControl has no setter.");
             _ = setter.Invoke(obj: map, parameters: [null]);

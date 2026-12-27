@@ -350,12 +350,12 @@ public class CombatUnit : CombatObject
                         ArmyHexSprite? placed;
                         if (GetEngine().StrategicMap.Players.GetPlayers(playerNumber).GameOverStatus == GameOverStatus.Lost)
                         {
-                            placed = Troop.Place(party.Location.X, party.Location.Y, L: party.Location.MapLevel, player: PlayerId.Independent, mode: UnitPlaceModes.NeglectEmptyPlayerLocation);
+                            placed = Troop.Place(party.Location.X, party.Location.Y, mapLevel: party.Location.MapLevel, player: PlayerId.Independent, mode: UnitPlaceModes.NeglectEmptyPlayerLocation);
                         }
                         else
                         {
                             sbyte placedPlayerNumber = (sbyte)PlayerIdExtensions.ToOriginal(GetPlayer());
-                            placed = Troop.Place(party.Location.X, party.Location.Y, L: party.Location.MapLevel, player: PlayerId.FromOriginal(placedPlayerNumber), mode: UnitPlaceModes.NeglectEmptyPlayerLocation);
+                            placed = Troop.Place(party.Location.X, party.Location.Y, mapLevel: party.Location.MapLevel, player: PlayerId.FromOriginal(placedPlayerNumber), mode: UnitPlaceModes.NeglectEmptyPlayerLocation);
                         }
 
                         if (placed is not null)
@@ -375,12 +375,12 @@ public class CombatUnit : CombatObject
                     ArmyHexSprite? placed;
                     if (GetEngine().StrategicMap.Players.GetPlayers(playerNumber).GameOverStatus == GameOverStatus.Lost)
                     {
-                        placed = Troop.Place(Combat.CombatData.Location.X, Combat.CombatData.Location.Y, L: Combat.CombatData.Location.MapLevel, player: PlayerId.Independent, mode: UnitPlaceModes.ScanArea);
+                        placed = Troop.Place(Combat.CombatData.Location.X, Combat.CombatData.Location.Y, mapLevel: Combat.CombatData.Location.MapLevel, player: PlayerId.Independent, mode: UnitPlaceModes.ScanArea);
                     }
                     else
                     {
                         sbyte placedPlayerNumber = (sbyte)PlayerIdExtensions.ToOriginal(GetPlayer());
-                        placed = Troop.Place(Combat.CombatData.Location.X, Combat.CombatData.Location.Y, L: Combat.CombatData.Location.MapLevel, player: PlayerId.FromOriginal(placedPlayerNumber), mode: UnitPlaceModes.ScanArea);
+                        placed = Troop.Place(Combat.CombatData.Location.X, Combat.CombatData.Location.Y, mapLevel: Combat.CombatData.Location.MapLevel, player: PlayerId.FromOriginal(placedPlayerNumber), mode: UnitPlaceModes.ScanArea);
                     }
 
                     // The original ends a unit that finds no place. The battle returns it then (deviations.md section 260).
@@ -394,7 +394,7 @@ public class CombatUnit : CombatObject
                     if (party is not null && (sbyte)party.PlayerIndex != CombatPlayer)
                     {
                         sbyte playerNumber = (sbyte)PlayerIdExtensions.ToOriginal(GetPlayer());
-                        _ = Troop.Place(Combat.CombatData.Location.X, Combat.CombatData.Location.Y, L: Combat.CombatData.Location.MapLevel, player: PlayerId.FromOriginal(playerNumber), mode: UnitPlaceModes.ScanArea);
+                        _ = Troop.Place(Combat.CombatData.Location.X, Combat.CombatData.Location.Y, mapLevel: Combat.CombatData.Location.MapLevel, player: PlayerId.FromOriginal(playerNumber), mode: UnitPlaceModes.ScanArea);
                     }
                 }
             }

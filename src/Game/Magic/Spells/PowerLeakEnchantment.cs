@@ -15,7 +15,7 @@ public class PowerLeakEnchantment : GlobalEnchantment
     public PowerLeakEnchantment(CustomNode? owner, EngineObject holder) : base(owner)
     {
         Holder = holder;
-        Name = AbilityRules.TranslateResourceString(GetEngine(), S: GameText.PowerLeakText);
+        Name = AbilityRules.TranslateResourceString(GetEngine(), text: GameText.PowerLeakText);
         EnchantmentType = GlobalEnchantmentType.PowerLeak;
         DispelMana = 25;
     }

@@ -14,7 +14,7 @@ public class Slow : CombatSpell
     // CombatSpells.pas:1284
     public Slow(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, spellId: SpellId.Slow)
     {
-        SpellName = AbilityRules.TranslateResourceString(GetEngine(), S: GameText.SlowText);
+        SpellName = AbilityRules.TranslateResourceString(GetEngine(), text: GameText.SlowText);
         CombatInfo = CombatInfo with
         {
             Attack = 9,

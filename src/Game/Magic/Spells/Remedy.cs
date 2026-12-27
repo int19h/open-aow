@@ -9,7 +9,7 @@ public class Remedy : UnitSpell
     // UnitSpells.pas:424
     public Remedy(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, spellId: SpellId.Remedy)
     {
-        SpellName = AbilityRules.TranslateResourceString(GetEngine(), S: s_remedyText);
+        SpellName = AbilityRules.TranslateResourceString(GetEngine(), text: s_remedyText);
         BaseManaCost = 5;
         SpellLevel = 1;
         MagicSphere = MagicSphere.Cosmos;

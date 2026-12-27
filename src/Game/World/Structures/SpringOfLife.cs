@@ -18,12 +18,12 @@ public partial class SpringOfLife(CustomNode? owner) : Structure(owner)
     public new const int ClassId = 131_328;
 
     // Spring.pas:111
-    public override void ArmyPlaced(ArmyHexSprite placedArmy)
+    public override void ArmyPlaced(ArmyHexSprite placedArmySprite)
     {
-        base.ArmyPlaced(placedArmy);
+        base.ArmyPlaced(placedArmySprite);
         if (Owner.TerrainNumber is not ((sbyte)Map.TerrainType.Snow or (sbyte)Map.TerrainType.Wasteland))
         {
-            ExecuteNaturesBlessing(placedArmy);
+            ExecuteNaturesBlessing(placedArmySprite);
         }
     }
 
@@ -53,7 +53,7 @@ public partial class SpringOfLife(CustomNode? owner) : Structure(owner)
             int hexLevel = HexLevel;
             int hexY = HexY;
             int hexX = HexX;
-            isWatched = watchMap.Watching(hexX, hexY, L: hexLevel, radius: 0);
+            isWatched = watchMap.Watching(hexX, hexY, mapLevel: hexLevel, radius: 0);
         }
 
         if (isWatched)
@@ -65,7 +65,7 @@ public partial class SpringOfLife(CustomNode? owner) : Structure(owner)
         int hexY2 = HexY;
         int hexX2 = HexX;
         StrategicMap animationMap = GetEngine().StrategicMap;
-        if (animationMap.Visible(hexX2, hexY2, L: hexLevel2, radius: 0))
+        if (animationMap.Visible(hexX2, hexY2, mapLevel: hexLevel2, radius: 0))
         {
             SpringOfLifeAnimation animation = new(null, show: ShowBlessingAnimation) { Holder = CreationHolder() };
             Rect dimensions = new(-16, -8, 32, 40);
@@ -74,7 +74,7 @@ public partial class SpringOfLife(CustomNode? owner) : Structure(owner)
             int hexLevel = HexLevel;
             int hexY = HexY;
             int hexX = HexX;
-            _ = animationMap.PlaceHex(animation, hexX, hexY, L: hexLevel);
+            _ = animationMap.PlaceHex(animation, hexX, hexY, mapLevel: hexLevel);
         }
     }
 
@@ -89,7 +89,7 @@ public partial class SpringOfLife(CustomNode? owner) : Structure(owner)
         public override int ResourceUserClassId() => SpringOfLife.ClassId;
 
         // Spring.pas:126
-        public override string ResourceEditName() => AbilityRules.TranslateResourceString(GetEngine(), S: s_springOfLifeText);
+        public override string ResourceEditName() => AbilityRules.TranslateResourceString(GetEngine(), text: s_springOfLifeText);
 
         private static readonly string s_springOfLifeText = "Spring of Life";
 

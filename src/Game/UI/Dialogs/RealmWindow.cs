@@ -76,50 +76,49 @@ public sealed partial class RealmWindow(UIContext ui) : UIModule(ui)
         NetIncomeLabel.Text = (playerIncome.Income - upkeep).ToString(CultureInfo.InvariantCulture);
         Player? player = strategicMap.Players.GetPlayers(strategicMap.SeatedPlayer);
         IncomeLabel.Text = player.Income.ToString(CultureInfo.InvariantCulture);
-        int upkeepForLabel = strategicMap.Players.GetPlayers(strategicMap.SeatedPlayer).GetUpkeep();
-        UpkeepLabel.Text = upkeepForLabel.ToString(CultureInfo.InvariantCulture);
+        UpkeepLabel.Text = upkeep.ToString(CultureInfo.InvariantCulture);
         IncomeMemo.Items.Clear();
         IncomeValueMemo.Items.Clear();
         UpkeepValueMemo.Items.Clear();
         StrategicMap engineStrategicMap = UI.Engine.StrategicMap;
-        int value = engineStrategicMap.Players.GetPlayers(engineStrategicMap.SeatedPlayer).BaseIncome;
-        if (value != 0)
+        int baseIncome = engineStrategicMap.Players.GetPlayers(engineStrategicMap.SeatedPlayer).BaseIncome;
+        if (baseIncome != 0)
         {
             string externalIncome = UI.Engine.TranslateResourceString(s_externalIncomeText);
             _ = IncomeMemo.Items.Add(externalIncome);
-            _ = IncomeValueMemo.Items.Add(value.ToString(CultureInfo.InvariantCulture));
+            _ = IncomeValueMemo.Items.Add(baseIncome.ToString(CultureInfo.InvariantCulture));
         }
 
-        value = CityIncome(UI.Engine.StrategicMap.SeatedPlayer);
-        if (value != 0)
+        int cityIncome = CityIncome(UI.Engine.StrategicMap.SeatedPlayer);
+        if (cityIncome != 0)
         {
             string cities = UI.Engine.TranslateResourceString(s_citiesText);
             _ = IncomeMemo.Items.Add(cities);
-            _ = IncomeValueMemo.Items.Add(value.ToString(CultureInfo.InvariantCulture));
+            _ = IncomeValueMemo.Items.Add(cityIncome.ToString(CultureInfo.InvariantCulture));
         }
 
-        value = FarmIncome(UI.Engine.StrategicMap.SeatedPlayer);
-        if (value != 0)
+        int farmIncome = FarmIncome(UI.Engine.StrategicMap.SeatedPlayer);
+        if (farmIncome != 0)
         {
             string farms = UI.Engine.TranslateResourceString(s_farmsText);
             _ = IncomeMemo.Items.Add(farms);
-            _ = IncomeValueMemo.Items.Add(value.ToString(CultureInfo.InvariantCulture));
+            _ = IncomeValueMemo.Items.Add(farmIncome.ToString(CultureInfo.InvariantCulture));
         }
 
-        value = MineIncome(UI.Engine.StrategicMap.SeatedPlayer);
-        if (value != 0)
+        int mineIncome = MineIncome(UI.Engine.StrategicMap.SeatedPlayer);
+        if (mineIncome != 0)
         {
             string mines = UI.Engine.TranslateResourceString(s_minesText);
             _ = IncomeMemo.Items.Add(mines);
-            _ = IncomeValueMemo.Items.Add(value.ToString(CultureInfo.InvariantCulture));
+            _ = IncomeValueMemo.Items.Add(mineIncome.ToString(CultureInfo.InvariantCulture));
         }
 
-        value = BuildersGuildIncome(UI.Engine.StrategicMap.SeatedPlayer);
-        if (value != 0)
+        int builderIncome = BuildersGuildIncome(UI.Engine.StrategicMap.SeatedPlayer);
+        if (builderIncome != 0)
         {
             string buildersGuilds = UI.Engine.TranslateResourceString(s_buildersGuildsText);
             _ = IncomeMemo.Items.Add(buildersGuilds);
-            _ = IncomeValueMemo.Items.Add(value.ToString(CultureInfo.InvariantCulture));
+            _ = IncomeValueMemo.Items.Add(builderIncome.ToString(CultureInfo.InvariantCulture));
         }
 
         StrategicMap getPlayersStrategicMap = UI.Engine.StrategicMap;
@@ -436,7 +435,7 @@ public sealed partial class RealmWindow(UIContext ui) : UIModule(ui)
             int spriteHexLevel = sprite.HexLevel;
             int spriteHexY = sprite.HexY;
             int spriteHexX = sprite.HexX;
-            UI.Engine.StrategicMap.PlayCenterAnimation(spriteHexX, spriteHexY, L: spriteHexLevel);
+            UI.Engine.StrategicMap.PlayCenterAnimation(spriteHexX, spriteHexY, mapLevel: spriteHexLevel);
         }
     }
 
@@ -499,7 +498,7 @@ public sealed partial class RealmWindow(UIContext ui) : UIModule(ui)
             int spriteHexLevel = sprite.HexLevel;
             int spriteHexY = sprite.HexY;
             int spriteHexX = sprite.HexX;
-            UI.Engine.StrategicMap.PlayCenterAnimation(spriteHexX, spriteHexY, L: spriteHexLevel);
+            UI.Engine.StrategicMap.PlayCenterAnimation(spriteHexX, spriteHexY, mapLevel: spriteHexLevel);
         }
     }
 
@@ -541,7 +540,7 @@ public sealed partial class RealmWindow(UIContext ui) : UIModule(ui)
             int spriteHexLevel = sprite.HexLevel;
             int spriteHexY = sprite.HexY;
             int spriteHexX = sprite.HexX;
-            UI.Engine.StrategicMap.PlayCenterAnimation(spriteHexX, spriteHexY, L: spriteHexLevel);
+            UI.Engine.StrategicMap.PlayCenterAnimation(spriteHexX, spriteHexY, mapLevel: spriteHexLevel);
         }
     }
 

@@ -14,7 +14,7 @@ public class LiquidForm : UnitSpell
     // UnitSpells.pas:741
     public LiquidForm(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, spellId: SpellId.LiquidForm)
     {
-        SpellName = AbilityRules.TranslateResourceString(GetEngine(), S: GameText.LiquidFormText);
+        SpellName = AbilityRules.TranslateResourceString(GetEngine(), text: GameText.LiquidFormText);
         BaseManaCost = 5;
         SpellLevel = 3;
         MagicSphere = MagicSphere.Water;
@@ -25,11 +25,11 @@ public class LiquidForm : UnitSpell
     }
 
     // UnitSpells.pas:783
-    public override void PlayDefaultCastEffects(PlayerId? player, int X, int Y, int layer)
+    public override void PlayDefaultCastEffects(PlayerId? player, int x, int y, int mapLevel)
     {
-        base.PlayDefaultCastEffects(player, X, Y, layer);
+        base.PlayDefaultCastEffects(player, x, y, mapLevel);
         StrategicMap strategicMap = GetEngine().StrategicMap;
-        if (player == strategicMap.SeatedPlayer || strategicMap.Watching(X, Y, L: layer, radius: 0))
+        if (player == strategicMap.SeatedPlayer || strategicMap.Watching(x, y, mapLevel: mapLevel, radius: 0))
         {
             _ = GetEngine().GamePack.SpellControl[SpellId].CastSounds.Play(1);
         }

@@ -18,10 +18,10 @@ public class BloodShrine(CustomNode? owner) : Structure(owner)
     public new const int ClassId = 131_376;
 
     // BloodShrine.pas:103
-    public override void ArmyPlaced(ArmyHexSprite placedArmy)
+    public override void ArmyPlaced(ArmyHexSprite placedArmySprite)
     {
-        base.ArmyPlaced(placedArmy);
-        ExecuteBloodlust(placedArmy);
+        base.ArmyPlaced(placedArmySprite);
+        ExecuteBloodlust(placedArmySprite);
     }
 
     // BloodShrine.pas:68
@@ -50,7 +50,7 @@ public class BloodShrine(CustomNode? owner) : Structure(owner)
             int hexLevel = HexLevel;
             int hexY = HexY;
             int hexX = HexX;
-            isWatched = watchMap.Watching(hexX, hexY, L: hexLevel, radius: 0);
+            isWatched = watchMap.Watching(hexX, hexY, mapLevel: hexLevel, radius: 0);
         }
 
         if (isWatched)
@@ -62,7 +62,7 @@ public class BloodShrine(CustomNode? owner) : Structure(owner)
         int hexY2 = HexY;
         int hexX2 = HexX;
         StrategicMap animationMap = GetEngine().StrategicMap;
-        if (animationMap.Visible(hexX2, hexY2, L: hexLevel2, radius: 0))
+        if (animationMap.Visible(hexX2, hexY2, mapLevel: hexLevel2, radius: 0))
         {
             BloodShrineAnimation animation = new(null, show: ShowBlessingAnimation) { Holder = CreationHolder() };
             Rect dimensions = new(-16, -8, 32, 40);
@@ -71,7 +71,7 @@ public class BloodShrine(CustomNode? owner) : Structure(owner)
             int hexLevel = HexLevel;
             int hexY = HexY;
             int hexX = HexX;
-            _ = animationMap.PlaceHex(animation, hexX, hexY, L: hexLevel);
+            _ = animationMap.PlaceHex(animation, hexX, hexY, mapLevel: hexLevel);
         }
     }
 
@@ -90,7 +90,7 @@ public class BloodShrine(CustomNode? owner) : Structure(owner)
         public override int ResourceUserClassId() => BloodShrine.ClassId;
 
         // BloodShrine.pas:119
-        public override string ResourceEditName() => AbilityRules.TranslateResourceString(GetEngine(), S: s_bloodShrineText);
+        public override string ResourceEditName() => AbilityRules.TranslateResourceString(GetEngine(), text: s_bloodShrineText);
 
         private static readonly string s_bloodShrineText = "Blood Shrine";
 

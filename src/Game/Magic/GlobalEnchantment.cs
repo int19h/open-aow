@@ -88,7 +88,7 @@ public class GlobalEnchantment(CustomNode? owner) : EngineObject(owner)
     // Spells.PAS:2536
     public virtual Verdict CanActivate(PlayerId? player)
         => EnchantmentType != GlobalEnchantmentType.None && GetEngine().StrategicMap.GlobalMagicControl.ActiveEnchantments.Contains(EnchantmentType.ToFlag())
-            ? new Verdict.Refused(AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), S: GameText.IsAlreadyActiveFormat), arguments: [Name]))
+            ? new Verdict.Refused(AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), text: GameText.IsAlreadyActiveFormat), arguments: [Name]))
             : Verdict.Allow;
 
     // Spells.PAS:2550
@@ -131,7 +131,7 @@ public class GlobalEnchantment(CustomNode? owner) : EngineObject(owner)
                 {
                     EnchantmentPlayer = player,
                     Player = player,
-                    Text = AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), S: GameText.CastFormat), arguments: [Name]),
+                    Text = AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), text: GameText.CastFormat), arguments: [Name]),
                 };
                 EventLog.DistributeEventLog(log, execute: false);
             }
@@ -165,7 +165,7 @@ public class GlobalEnchantment(CustomNode? owner) : EngineObject(owner)
                     };
                     log.SetLocation(location);
                     string name = GetName();
-                    log.Text = AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), S: s_dispelledFormat), arguments: [name]);
+                    log.Text = AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), text: s_dispelledFormat), arguments: [name]);
                     EventLogbook logbook = GetEngine().StrategicMap.Players.GetPlayers(playerNumber).EventLogbook;
                     logbook.AddEvent(log);
                 }
@@ -204,7 +204,7 @@ public class GlobalEnchantment(CustomNode? owner) : EngineObject(owner)
                     GlobalEnchantmentEventLog log = new(null, holder: CreationHolder()) { Player = PlayerIndex, EnchantmentPlayer = PlayerIndex };
                     log.SetLocation(location);
                     string name = GetName();
-                    log.Text = AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), S: GameText.RemovedFormat), arguments: [name]);
+                    log.Text = AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), text: GameText.RemovedFormat), arguments: [name]);
                     EventLogbook logbook = GetEngine().StrategicMap.Players.GetPlayers(playerNumber).EventLogbook;
                     logbook.AddEvent(log);
                 }
@@ -246,7 +246,7 @@ public class GlobalEnchantment(CustomNode? owner) : EngineObject(owner)
         if (location.IsPlaced)
         {
             GetEngine().StrategicMap.CenterViewTo(location.X, location.Y, location.MapLevel);
-            GetEngine().StrategicMap.PlayCenterAnimation(location.X, location.Y, L: location.MapLevel);
+            GetEngine().StrategicMap.PlayCenterAnimation(location.X, location.Y, mapLevel: location.MapLevel);
         }
     }
 

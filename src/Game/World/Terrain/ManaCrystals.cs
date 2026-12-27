@@ -132,7 +132,7 @@ public class ManaCrystals(CustomNode? owner) : ImageLibraryTerrainMapObject(owne
             int hexLevel = HexLevel;
             int hexY = HexY;
             int hexX = HexX;
-            isWatched = watchMap.Watching(hexX, hexY, L: hexLevel, radius: 0);
+            isWatched = watchMap.Watching(hexX, hexY, mapLevel: hexLevel, radius: 0);
         }
 
         if (isWatched)
@@ -146,7 +146,7 @@ public class ManaCrystals(CustomNode? owner) : ImageLibraryTerrainMapObject(owne
         LocationTextEventLog log = new(null, holder: CreationHolder());
         StrategicMap eventLogMap = GetEngine().StrategicMap;
         log.Player = PlayerId.FromOriginal((sbyte)(byte)PlayerIdExtensions.ToOriginal(armyHexSprite.Army.Player));
-        log.Text = Format(AbilityRules.TranslateResourceString(GetEngine(), S: s_manaCrystalsFoundFormat), args: [_amount.ToString(CultureInfo.InvariantCulture)]);
+        log.Text = Format(AbilityRules.TranslateResourceString(GetEngine(), text: s_manaCrystalsFoundFormat), args: [_amount.ToString(CultureInfo.InvariantCulture)]);
         log.SetLocation(level: HexLevel, y: HexY, x: HexX);
         // The log reads the day and player of its creator engine, so it lands on that engine's map too.
         EventLogbook logbook = eventLogMap.Players.GetPlayers(armyHexSprite.Army.Player).EventLogbook;
@@ -175,7 +175,7 @@ public class ManaCrystals(CustomNode? owner) : ImageLibraryTerrainMapObject(owne
         public override int ResourceUserClassId() => ManaCrystals.ClassId;
 
         // ManaCrystals.pas:165
-        public override string ResourceEditName() => AbilityRules.TranslateResourceString(GetEngine(), S: s_manaCrystalsText);
+        public override string ResourceEditName() => AbilityRules.TranslateResourceString(GetEngine(), text: s_manaCrystalsText);
 
         private static readonly string s_manaCrystalsText = "Mana Crystals";
 

@@ -62,19 +62,19 @@ public partial class ArmyInfoEventLog : EventLog
     public override string GetText() => Text;
 
     // Army.PAS:297
-    public override bool Execute(bool immediate, ExecuteTrigger trigger, ExecuteDoneEvent? done)
+    public override bool Execute(bool isImmediate, ExecuteTrigger trigger, ExecuteDoneEvent? done)
     {
         if (Triggers.Contains(trigger.ToFlag()))
         {
             switch (trigger)
             {
                 case ExecuteTrigger.User:
-                    GetEngine().StrategicMap.TriggerExecuteEventLog(this, immediate: false, done);
+                    GetEngine().StrategicMap.TriggerExecuteEventLog(this, isImmediate: false, done);
                     return true;
                 case ExecuteTrigger.NewTurn:
                     if (GetEngine().StrategicMap.SeatedPlayer == Player || GetEngine().StrategicMap.SeatedPlayer == ArmyView.Player)
                     {
-                        GetEngine().StrategicMap.TriggerExecuteEventLog(this, immediate: false, done);
+                        GetEngine().StrategicMap.TriggerExecuteEventLog(this, isImmediate: false, done);
                         return true;
                     }
 
@@ -82,7 +82,7 @@ public partial class ArmyInfoEventLog : EventLog
                 case ExecuteTrigger.Event:
                     if (GetEngine().StrategicMap.ConnectionType == PlayerConnectionType.Local && (GetEngine().StrategicMap.SeatedPlayer == Player || GetEngine().StrategicMap.SeatedPlayer == ArmyView.Player))
                     {
-                        GetEngine().StrategicMap.TriggerExecuteEventLog(this, immediate: false, done);
+                        GetEngine().StrategicMap.TriggerExecuteEventLog(this, isImmediate: false, done);
                         return true;
                     }
                     else

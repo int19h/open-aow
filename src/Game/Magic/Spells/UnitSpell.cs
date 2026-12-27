@@ -172,14 +172,14 @@ public class UnitSpell : Spell
     {
         int count = targets.GetCount();
         selection &= SelectionMasks[count];
-        for (int i = 0, last = targets.GetCount() - 1; i <= last; i++)
+        for (int unitIndex = 0, last = targets.GetCount() - 1; unitIndex <= last; unitIndex++)
         {
-            if ((selection & (1 << i)) != 0)
+            if ((selection & (1 << unitIndex)) != 0)
             {
                 // A missing caster is passed on. The target check reads it as before.
-                if (!ValidTargetUnit(source!, target: targets.GetUnit(i)))
+                if (!ValidTargetUnit(source!, target: targets.GetUnit(unitIndex)))
                 {
-                    selection &= ~(1 << i);
+                    selection &= ~(1 << unitIndex);
                 }
             }
         }
@@ -191,13 +191,13 @@ public class UnitSpell : Spell
     {
         caster.CasterSourceId = source.UnitId;
         caster.CasterSpellId = SpellId;
-        for (int i = 0, last = targets.Count - 1; i <= last; i++)
+        for (int unitIndex = 0, last = targets.Count - 1; unitIndex <= last; unitIndex++)
         {
             // Concealment lives on an army. Another holder keeps no such record, so none of its
             // troops is concealed.
-            if (targets.Holder is not Army holder || !holder.GetUnitConcealedForPlayer(i, source.Player))
+            if (targets.Holder is not Army holder || !holder.GetUnitConcealedForPlayer(unitIndex, source.Player))
             {
-                Troop? troop = targets.GetUnit(i);
+                Troop? troop = targets.GetUnit(unitIndex);
                 _ = caster.TargetUnits.AddUnit(troop);
             }
         }
@@ -205,11 +205,11 @@ public class UnitSpell : Spell
         caster.TargetUnits.SortUnits();
         caster.AllowMultipleTargets = AllowMultipleTargets;
         caster.ValidSelection = 0;
-        for (int i = caster.TargetUnits.GetCount() - 1; i >= 0; i--)
+        for (int unitIndex = caster.TargetUnits.GetCount() - 1; unitIndex >= 0; unitIndex--)
         {
-            if (ValidTargetUnit(source, target: caster.TargetUnits.GetUnit(i)))
+            if (ValidTargetUnit(source, target: caster.TargetUnits.GetUnit(unitIndex)))
             {
-                caster.ValidSelection = (caster.ValidSelection | (1 << i)).TruncateToByte();
+                caster.ValidSelection = (caster.ValidSelection | (1 << unitIndex)).TruncateToByte();
             }
         }
     }
@@ -340,7 +340,7 @@ public class UnitSpell : Spell
         Troop? source = strategicMap.UnitControl.FindUnitInPlay(control.SourceUnitId);
         if (source is not null)
         {
-            if (strategicMap.Visible(x, y, L: mapLevel, radius: 0))
+            if (strategicMap.Visible(x, y, mapLevel: mapLevel, radius: 0))
             {
                 ArmyHexSprite? party = strategicMap.MapContainer.GetField(x, y, mapLevel).GetArmyHexSprite();
                 return party is not null && (party.Army.Player == source.Player || !strategicMap.MapContainer.GetField(x, y, mapLevel).GetMagicShieldActive()) && ValidTargetParty(source, party);
@@ -419,10 +419,10 @@ public class UnitSpell : Spell
         control.SourceLocation = new MapCoordinate((sbyte)x, (sbyte)y, (sbyte)mapLevel);
         control.Changed += TargetSelection_Changed;
         control.SetValidateTargetHandler(OnValidateTarget);
-        string format = AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), S: s_selectTargetPartyFormat), arguments: [SpellName]);
+        string format = AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), text: s_selectTargetPartyFormat), arguments: [SpellName]);
         control.Text.Text = format;
         control.Title = SpellName;
-        control.CancelText = AbilityRules.TranslateResourceString(GetEngine(), S: GameText.CancelText);
+        control.CancelText = AbilityRules.TranslateResourceString(GetEngine(), text: GameText.CancelText);
         control.SourceUnitId = source.UnitId;
         GamePack gamePack = GetEngine().GamePack;
         control.SourceImage = gamePack.SpellControl[SpellId].CastImages.GetImageSequence(20)!.GetPreviewImage();

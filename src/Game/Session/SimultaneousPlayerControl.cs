@@ -45,7 +45,7 @@ public sealed class SimultaneousPlayerControl(CustomNode? owner) : PlayerControl
                     if (strategicMap.GameType == GameType.Custom)
                     {
                         ShowBookEventLog log = new(null, holder: CreationHolder());
-                        strategicMap.TriggerExecuteEventLog(log, immediate: false, done: null);
+                        strategicMap.TriggerExecuteEventLog(log, isImmediate: false, done: null);
                     }
 
                     StrategicMap engineStrategicMap = GetEngine().StrategicMap;
@@ -56,7 +56,7 @@ public sealed class SimultaneousPlayerControl(CustomNode? owner) : PlayerControl
                         if (spells.GetCount() > 0)
                         {
                             PlayerMagicEventLog research = new(null, holder: CreationHolder()) { Mode = PlayerMagicEventLog.EventMode.StartResearch };
-                            GetEngine().StrategicMap.TriggerExecuteEventLog(research, immediate: false, done: null);
+                            GetEngine().StrategicMap.TriggerExecuteEventLog(research, isImmediate: false, done: null);
                         }
                     }
                 }
@@ -130,7 +130,7 @@ public sealed class SimultaneousPlayerControl(CustomNode? owner) : PlayerControl
             TurnPlayer = GetEngine().StrategicMap.SeatedPlayer,
             Mode = NewTurnEventLogMode.Dialog,
             DialogStyle = NewTurnEventLogDialogStyles.Closeable,
-            Text = AbilityRules.TranslateResourceString(GetEngine(), S: s_letGameBeginText),
+            Text = AbilityRules.TranslateResourceString(GetEngine(), text: s_letGameBeginText),
         };
         ShowStartWindow(log);
 
@@ -271,7 +271,7 @@ public sealed class SimultaneousPlayerControl(CustomNode? owner) : PlayerControl
         bool isShown = false;
         try
         {
-            strategicMap.TriggerExecuteEventLog(log, immediate: false, done: _ => StartGameCallback(executorLock));
+            strategicMap.TriggerExecuteEventLog(log, isImmediate: false, done: _ => StartGameCallback(executorLock));
             isShown = true;
         }
         finally
@@ -324,7 +324,7 @@ public sealed class SimultaneousPlayerControl(CustomNode? owner) : PlayerControl
             TurnPlayer = GetEngine().StrategicMap.SeatedPlayer,
             Mode = NewTurnEventLogMode.Dialog,
             DialogStyle = NewTurnEventLogDialogStyles.Closeable,
-            Text = AbilityRules.TranslateResourceString(GetEngine(), S: s_gameContinuesText),
+            Text = AbilityRules.TranslateResourceString(GetEngine(), text: s_gameContinuesText),
         };
         ShowStartWindow(log);
     }
