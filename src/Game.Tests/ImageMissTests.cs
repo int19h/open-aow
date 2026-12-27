@@ -46,6 +46,37 @@ public sealed class ImageMissTests
         }
     }
 
+    // keepRepeats false drops a second miss of the same image. The first miss still takes the search.
+    [Fact]
+    public void ARepeatedMissIsStoredOnceWhenRepeatsAreDropped()
+    {
+        using ImageMissRecorder recorder = new(keepRepeats: false);
+        CustomImageLibrary library = new(null);
+        try
+        {
+            library.FileName = "image-miss-once.ilb";
+            library.Count = 2;
+            library.SetImage(0, image: new LibraryImage(library));
+            ImageSequenceList list = new(null, imageLibrary: null);
+            ImageSequence sequence = new(list);
+            FieldInfo libraryField = MemberNames.Field(typeof(ImageSequence), name: "ImageLibrary")
+                ?? throw new MissingFieldException(className: nameof(ImageSequence), fieldName: "ImageLibrary");
+            libraryField.SetValue(sequence, value: library);
+            sequence.SequenceMode = SequenceMode.None;
+            sequence.ImageIndex = 1;
+            _ = list.Add(sequence);
+            list.ShowLooped(0, 0, 0, frame: 0, lockedSurface: default);
+            list.ShowLooped(0, 0, 0, frame: 0, lockedSurface: default);
+            RecordedImageMiss stored = Assert.Single(recorder.Misses);
+            Assert.Equal(1, stored.Miss.Index);
+            Assert.Equal("image-miss-once.ilb", stored.Miss.LibraryName);
+        }
+        finally
+        {
+            library.Dispose();
+        }
+    }
+
     // A null child and a null library carry no library identity. Two callers at one index are two misses.
     [Fact]
     public void TwoCallersAtOneIndexRecordBoth()

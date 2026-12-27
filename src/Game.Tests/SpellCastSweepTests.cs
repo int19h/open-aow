@@ -455,7 +455,7 @@ public sealed class SpellCastSweepTests(ITestOutputHelper output)
         {
             while (true)
             {
-                string? queued = null;
+                string? queued;
                 lock (gate)
                 {
                     if (pending.Count == 0)

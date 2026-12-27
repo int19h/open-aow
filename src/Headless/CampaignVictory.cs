@@ -124,14 +124,7 @@ internal sealed class CampaignVictory(GameEngine engine, PlayerType seatType, in
 
     private static object HeroRecord(string name, string nickname, int unitId, int level, int experience, int[] itemIds)
     {
-        int count = 0;
-        for (int index = 0; index < itemIds.Length; index++)
-        {
-            if (itemIds[index] == unitId)
-            {
-                count++;
-            }
-        }
+        int count = itemIds.Count(itemId => itemId == unitId);
 
         int[] heroItemIds = new int[count];
         int filled = 0;

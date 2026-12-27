@@ -219,9 +219,8 @@ public sealed class ItemControl(CustomNode? owner) : EngineObject(owner)
     public Item? GenerateItem(ItemTypes types, int minValue, int maxValue)
     {
         List<ItemOffer> list = [];
-        for (int i = 0, last = GetCount() - 1; i <= last; i++)
+        foreach (Item item in _items)
         {
-            Item item = _items[i];
             if (!item.IsSpawned && types.Contains(item.ItemType.ToFlag()))
             {
                 int itemValue = item.ObtainValue;
@@ -255,9 +254,9 @@ public sealed class ItemControl(CustomNode? owner) : EngineObject(owner)
         if (_status.Contains(Statuses.Activated))
         {
             _status &= ~Statuses.Activated;
-            for (int i = _items.Count - 1; i >= 0; i--)
+            foreach (Item item in Enumerable.Reverse(_items))
             {
-                _items[i].Deactivate();
+                item.Deactivate();
             }
         }
     }

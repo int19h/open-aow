@@ -57,16 +57,16 @@ internal sealed class ImageMissRecorder : IDisposable
     {
         if (!_keepRepeats)
         {
-            for (int i = 0; i < _misses.Count; i++)
-            {
-                ImageMiss stored = _misses[i].Miss;
-                if (stored.Index == miss.Index
-                    && stored.Skipped == miss.Skipped
-                    && string.Equals(stored.Caller, miss.Caller, comparisonType: StringComparison.Ordinal)
-                    && string.Equals(stored.LibraryName, miss.LibraryName, comparisonType: StringComparison.Ordinal))
+            if (_misses.Exists(imageMiss =>
                 {
-                    return;
-                }
+                    ImageMiss stored = imageMiss.Miss;
+                    return stored.Index == miss.Index
+                        && stored.Skipped == miss.Skipped
+                        && string.Equals(stored.Caller, miss.Caller, comparisonType: StringComparison.Ordinal)
+                        && string.Equals(stored.LibraryName, miss.LibraryName, comparisonType: StringComparison.Ordinal);
+                }))
+            {
+                return;
             }
         }
 

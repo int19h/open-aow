@@ -1057,9 +1057,8 @@ public partial class Structure(CustomNode? owner) : FixedImageLibraryTerrainMapO
     {
         MapLevel level = mapField.Owner;
         List<ushort> table = Resource.TerrainList.CreateSurroundingHexNumberTable();
-        for (int i = 0, last = table.Count - 1; i <= last; i++)
+        foreach (ushort hexNumber in table)
         {
-            int hexNumber = table[i];
             (int x, int y) = HexGeometry.CenterHexNumberToHex(mapField.HexX, mapField.HexY, hexNumber: hexNumber);
             if (x >= 0 && y >= 0 && x < level.Width && y < level.Height)
             {

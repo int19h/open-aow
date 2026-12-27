@@ -250,21 +250,21 @@ public partial class GameEngine : OwningNode
     // Engine.pas:8835
     public void RegisterEngineClasses(ReadOnlySpan<EngineClass> classes)
     {
-        for (int i = 0, last = classes.Length - 1; i <= last; i++)
+        foreach (EngineClass engineClass in classes)
         {
             if (Options.Contains(VerifyClasses))
             {
-                _ = VerifyEngineObjectClass(classes[i]);
+                _ = VerifyEngineObjectClass(engineClass);
             }
 
-            int classId = classes[i].ClassId;
+            int classId = engineClass.ClassId;
             if (ClassTable.ContainsKey(classId))
             {
                 throw new InvalidOperationException("EObject Class ID double defined!");
             }
 
-            EngineClasses.Add(classes[i]);
-            HashTables.Add(ClassTable, key: classes[i].ClassId, value: classes[i]);
+            EngineClasses.Add(engineClass);
+            HashTables.Add(ClassTable, key: engineClass.ClassId, value: engineClass);
         }
     }
 
@@ -276,10 +276,10 @@ public partial class GameEngine : OwningNode
             return;
         }
 
-        for (int i = 0, last = classes.Length - 1; i <= last; i++)
+        foreach (EngineClass engineClass in classes)
         {
-            _ = EngineClasses.Remove(classes[i]);
-            int classId = classes[i].ClassId;
+            _ = EngineClasses.Remove(engineClass);
+            int classId = engineClass.ClassId;
             _ = ClassTable.Remove(classId);
         }
     }

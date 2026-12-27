@@ -146,7 +146,7 @@ public class ManaCrystals(CustomNode? owner) : ImageLibraryTerrainMapObject(owne
 
         // The initialize step below sets both.
         EventLogbook logbook = null!;
-        StrategicMap eventLogMap = null!;
+        StrategicMap eventLogMap;
         LocationTextEventLog log = RefCountedInitialization.Run(
             () => new LocationTextEventLog(null, holder: CreationHolder()),
             initialize: built =>

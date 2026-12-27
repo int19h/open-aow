@@ -48,15 +48,13 @@ public class Bridge(CustomNode? owner) : AbstractRoad(owner)
     public override void UpdateTransitions()
     {
         Span<byte> sides = stackalloc byte[6];
-        int hexX = default;
-        int hexY = default;
         int transitions = 0;
         MapLevel level = Owner.Owner;
         int shores = 0;
         bool inShore = false;
         for (int hexNumber = 1; hexNumber <= 6; hexNumber++)
         {
-            (hexX, hexY) = HexGeometry.HexNumberToHex(hexNumber);
+            (int hexX, int hexY) = HexGeometry.HexNumberToHex(hexNumber);
             (hexX, hexY) = HexGeometry.TranslateHex(0, 0, Owner.HexX, Owner.HexY, hexX, hexY);
             if (hexX >= 0 && hexY >= 0 && level.Width > hexX && level.Height > hexY)
             {

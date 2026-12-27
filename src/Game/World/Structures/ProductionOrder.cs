@@ -120,7 +120,7 @@ public abstract record ProductionOrder
     {
         // The initialization below sets it.
         EventLogbook? logbook = null;
-        StrategicMap? strategicMap = null;
+        StrategicMap? strategicMap;
         CityProductionEventLog log = RefCountedInitialization.Run(
             () => new CityProductionEventLog(null, holder: control),
             initialize: built =>

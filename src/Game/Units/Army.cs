@@ -1208,9 +1208,8 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
             troops[index] = Units[index];
         }
 
-        for (int index = 0; index < troops.Length; index++)
+        foreach (Troop troop in troops)
         {
-            Troop troop = troops[index];
             if (!troop.UnitStatus.Contains(UnitStatuses.Activated))
             {
                 activation.Step("activate the unit", step: troop.Activate);
@@ -2148,13 +2147,12 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
         Army? goodArmy;
         Army? evilArmy;
         DelphiList<Army> raceArmies;
-        DelphiList<Troop> units;
         using (BeginUpdate())
         {
             goodArmy = null;
             evilArmy = null;
             raceArmies = [];
-            units = [];
+            DelphiList<Troop> units = [];
             try
             {
                 for (int i = 0, last = Units.Count - 1; i <= last; i++)

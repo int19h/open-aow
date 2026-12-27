@@ -63,7 +63,7 @@ public sealed partial class CityProductionControl(CustomNode? owner) : Productio
         {
             // The initialization below sets it.
             EventLogbook? logbook = null;
-            StrategicMap? strategicMap = null;
+            StrategicMap? strategicMap;
             CityProductionEventLog log = RefCountedInitialization.Run(
                 () => new CityProductionEventLog(null, holder: CreationHolder()),
                 initialize: built =>
@@ -90,7 +90,7 @@ public sealed partial class CityProductionControl(CustomNode? owner) : Productio
         City city = City;
         // The initialization below sets it.
         EventLogbook? logbook = null;
-        StrategicMap? strategicMap = null;
+        StrategicMap? strategicMap;
         CityProductionEventLog log = RefCountedInitialization.Run(
             () => new CityProductionEventLog(null, holder: CreationHolder()),
             initialize: built =>

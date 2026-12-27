@@ -40,6 +40,9 @@ internal sealed class Indeo3Decoder
 
     private const int MaximumDepth = 20;
     private const int FileHeaderLength = 16;
+
+    // The four letters FRMH.
+    private const uint FrameHeaderSignature = 0x4652_4D48;
     private const int PictureHeaderLength = 48;
 
     // One frame decodes into the picture the other one is predicted from, as its header says.
@@ -91,8 +94,7 @@ internal sealed class Indeo3Decoder
         uint reserved = BinaryPrimitives.ReadUInt32LittleEndian(frame[4..]);
         uint checksum = BinaryPrimitives.ReadUInt32LittleEndian(frame[8..]);
         uint length = BinaryPrimitives.ReadUInt32LittleEndian(frame[12..]);
-        // The word is the text FRMH.
-        if ((number ^ reserved ^ length ^ 0x4652_4D48) != checksum)
+        if ((number ^ reserved ^ length ^ FrameHeaderSignature) != checksum)
         {
             throw Damaged("a wrong checksum");
         }

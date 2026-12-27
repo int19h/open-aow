@@ -27,13 +27,14 @@ public class WatcherEnchantment : GlobalEnchantment
 
     public override bool Deactivate(PlayerId? player)
     {
-        if (((ulong)EnchantmentStatus & 1) == 0)
+        if (!EnchantmentStatus.Contains(GlobalEnchantmentStatuses.Activated))
         {
             return false;
         }
 
         bool result = base.Deactivate(player);
-        if ((Watcher.WatcherState & 1) != 0)
+        // WatcherState is an int. The bit is WatcherHexSprite.States.Active. A cast of the int to that enum is forbidden here.
+        if ((Watcher.WatcherState & (int)WatcherHexSprite.States.Active) != 0)
         {
             Watcher.Dispose();
         }

@@ -43,8 +43,8 @@ internal static partial class SpellSweep
     {
         for (int attempt = 1; attempt <= TerrorTryCap; attempt++)
         {
-            bool report = false;
-            TerrorMarks marks = default;
+            bool report;
+            TerrorMarks marks;
             try
             {
                 if (!Tokens(map).PlayerReady(player.PlayerIndex))

@@ -88,7 +88,7 @@ public partial class ReflectingPool(CustomNode? owner) : PlayerStructure(owner)
     public override int VisibilityRange()
     {
         int result = 8;
-        return HexLevel != 0 || (PlayerIdExtensions.ToOriginal(Player) > 0 && (((byte)GetEngine().StrategicMap.Players.GetPlayers(Player).MagicControl.EnemyEnchantments) & 8) != 0)
+        return UndergroundOrEnemyWaterMastery()
             ? (result + 1) >>> 1
             : result;
     }
