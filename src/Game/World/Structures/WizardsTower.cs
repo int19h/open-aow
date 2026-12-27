@@ -83,22 +83,14 @@ public partial class WizardsTower(CustomNode? owner) : Structure(owner)
         if (player.PlayerType is (>= PlayerType.Cpu1 and <= PlayerType.Cpu3) or PlayerType.Cpu4 or PlayerType.Cpu5 && ValidAITarget(placedArmy.Army.Player))
         {
             Army army = placedArmy.Army;
-            AIGroup? group = null;
-            int unitIndex = 0;
             int cost = BuyCost();
-            bool found = false;
             MapCoordinate location = HexGeometry.PackMapCoordinate(mapLevel: HexLevel, y: HexY, x: HexX);
-            while (!found && unitIndex != army.Units.Count)
+            AIGroup? group = army.Units
+                .Select(static troop => troop.Group)
+                .FirstOrDefault(candidate => candidate is not null && candidate.TargetLocation == location && candidate.GoldBudget == cost);
+            if (group is not null && CanBuy(army.Player).IsAllowed)
             {
-                group = army.Units.GetUnit(unitIndex).Group;
-                found = group is not null && group.TargetLocation == location && group.GoldBudget == cost;
-                unitIndex += 1;
-            }
-
-            if (found && CanBuy(army.Player).IsAllowed)
-            {
-                // The loop ended on a group.
-                group!.ReturnTargetExpense();
+                group.ReturnTargetExpense();
                 StrategicMap strategicMap = GetEngine().StrategicMap;
                 Player? playerGems = strategicMap.Players.GetPlayers(army.Player);
                 strategicMap.Players.GetPlayers(army.Player).SetGems(playerGems.Gems - cost);

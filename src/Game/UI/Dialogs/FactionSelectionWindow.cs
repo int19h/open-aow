@@ -254,10 +254,7 @@ public sealed partial class FactionSelectionWindow(UIContext ui) : UIModule(ui)
             return false;
         }
 
-        int playerIndex;
-        for (playerIndex = 0; playerIndex < hexSpriteMap.Players.Count && hexSpriteMap.Players.GetPlayers(playerIndex).PlayerType != PlayerType.Human; playerIndex++)
-        {
-        }
+        int playerIndex = hexSpriteMap.Players.FindIndex(static player => player.PlayerType == PlayerType.Human);
         Player? players = hexSpriteMap.Players.FindPlayer(playerIndex);
         if (players is null)
         {

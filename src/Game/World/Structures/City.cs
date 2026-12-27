@@ -1626,13 +1626,11 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
         {
             StrategicMap strategicMap = GetEngine().StrategicMap;
             result = RaceInCity(race, player: Player, strategicMap: strategicMap);
-            int i = strategicMap.Players.Count;
-            while (i != 1 && !result)
-            {
-                i -= 1;
-                sbyte player = (sbyte)i;
-                result = strategicMap.Players.GetDiplomaticRelation(PlayerId.FromOriginal((sbyte)(player << 0)), otherPlayer: Player) == DiplomaticRelation.Alliance && RaceInCity(race, player: PlayerId.FromOriginal(player), strategicMap: strategicMap);
-            }
+            // The scan starts at the last player and stops before slot 0.
+            int otherPlayers = strategicMap.Players.Count - 1;
+            result = result || (otherPlayers >= 1 && Enumerable.Range(1, count: otherPlayers).Reverse().Any(index =>
+                strategicMap.Players.GetDiplomaticRelation(PlayerId.FromOriginal((sbyte)index), otherPlayer: Player) == DiplomaticRelation.Alliance
+                && RaceInCity(race, player: PlayerId.FromOriginal((sbyte)index), strategicMap: strategicMap)));
         }
         else
         {
@@ -2461,22 +2459,7 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
     private static ReadOnlySpan<byte> StoneWallPrices => [20, 40, 60, 80];
 
     private static bool RaceInCity(int race, PlayerId? player, StrategicMap strategicMap)
-    {
-        bool flag = false;
-        Player? players = strategicMap.Players.GetPlayers(player);
-        for (int i = 0; i != players.Structures.Count; i++)
-        {
-            if (flag)
-            {
-                break;
-            }
-            if (players.Structures.GetStructure(i) is City city)
-            {
-                flag = !city.Building && city.Race == race;
-            }
-        }
-        return flag;
-    }
+        => strategicMap.Players.GetPlayers(player).Structures.OfType<City>().Any(city => !city.Building && city.Race == race);
 
     private static int UnitLevelToCityLevel(int level) => level;
 

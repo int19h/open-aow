@@ -213,13 +213,9 @@ public sealed partial class ResultsWindow(UIContext ui) : UIModule(ui)
     // AoWResultsWin.pas:160
     public void DrawGold(PlayerId player, in Rect graphRectangle, in LockedSurface surface)
     {
-        List<int> values = [];
         StrategicMap strategicMap = UI.Engine.StrategicMap;
         TurnInfo info = strategicMap.Players.GetPlayers(player).Statistics.TurnInfo;
-        for (int i = 0, last = info.GetCount() - 1; i <= last; i++)
-        {
-            values.Add(info.GetTurnInfo(i).Gold);
-        }
+        List<int> values = [.. info.Select(static turn => turn.Gold)];
 
         Player? playerLocal = strategicMap.Players.GetPlayers(player);
         DrawGraph(UI.Graphics.EndScene[playerLocal.PlayerRace + 13], values, turns: _maxTurns, maximum: _maxGold, graphRectangle, surface);
@@ -229,13 +225,9 @@ public sealed partial class ResultsWindow(UIContext ui) : UIModule(ui)
     // AoWResultsWin.pas:175
     public void DrawMana(PlayerId player, in Rect graphRectangle, in LockedSurface surface)
     {
-        List<int> values = [];
         StrategicMap strategicMap = UI.Engine.StrategicMap;
         TurnInfo info = strategicMap.Players.GetPlayers(player).Statistics.TurnInfo;
-        for (int i = 0, last = info.GetCount() - 1; i <= last; i++)
-        {
-            values.Add(info.GetTurnInfo(i).Mana);
-        }
+        List<int> values = [.. info.Select(static turn => turn.Mana)];
 
         Player? playerLocal = strategicMap.Players.GetPlayers(player);
         DrawGraph(UI.Graphics.EndScene[playerLocal.PlayerRace + 13], values, turns: _maxTurns, maximum: _maxMana, graphRectangle, surface);
@@ -245,13 +237,9 @@ public sealed partial class ResultsWindow(UIContext ui) : UIModule(ui)
     // AoWResultsWin.pas:190
     public void DrawHeroes(PlayerId player, in Rect graphRectangle, in LockedSurface surface)
     {
-        List<int> values = [];
         StrategicMap strategicMap = UI.Engine.StrategicMap;
         TurnInfo info = strategicMap.Players.GetPlayers(player).Statistics.TurnInfo;
-        for (int i = 0, last = info.GetCount() - 1; i <= last; i++)
-        {
-            values.Add(info.GetTurnInfo(i).Heroes);
-        }
+        List<int> values = [.. info.Select(static turn => turn.Heroes)];
 
         Player? playerLocal = strategicMap.Players.GetPlayers(player);
         DrawGraph(UI.Graphics.EndScene[playerLocal.PlayerRace + 13], values, turns: _maxTurns, maximum: _maxHeroes, graphRectangle, surface);
@@ -261,13 +249,9 @@ public sealed partial class ResultsWindow(UIContext ui) : UIModule(ui)
     // AoWResultsWin.pas:205
     public void DrawArmies(PlayerId player, in Rect graphRectangle, in LockedSurface surface)
     {
-        List<int> values = [];
         StrategicMap strategicMap = UI.Engine.StrategicMap;
         TurnInfo info = strategicMap.Players.GetPlayers(player).Statistics.TurnInfo;
-        for (int i = 0, last = info.GetCount() - 1; i <= last; i++)
-        {
-            values.Add(info.GetTurnInfo(i).ArmyStrength);
-        }
+        List<int> values = [.. info.Select(static turn => turn.ArmyStrength)];
 
         Player? playerLocal = strategicMap.Players.GetPlayers(player);
         DrawGraph(UI.Graphics.EndScene[playerLocal.PlayerRace + 13], values, turns: _maxTurns, maximum: _maxArmies, graphRectangle, surface);
@@ -277,13 +261,9 @@ public sealed partial class ResultsWindow(UIContext ui) : UIModule(ui)
     // AoWResultsWin.pas:220
     public void DrawStructures(PlayerId player, in Rect graphRectangle, in LockedSurface surface)
     {
-        List<int> values = [];
         StrategicMap strategicMap = UI.Engine.StrategicMap;
         TurnInfo info = strategicMap.Players.GetPlayers(player).Statistics.TurnInfo;
-        for (int i = 0, last = info.GetCount() - 1; i <= last; i++)
-        {
-            values.Add(info.GetTurnInfo(i).Structures);
-        }
+        List<int> values = [.. info.Select(static turn => turn.Structures)];
 
         Player? playerLocal = strategicMap.Players.GetPlayers(player);
         DrawGraph(UI.Graphics.EndScene[playerLocal.PlayerRace + 13], values, turns: _maxTurns, maximum: _maxStructures, graphRectangle, surface);
@@ -293,13 +273,9 @@ public sealed partial class ResultsWindow(UIContext ui) : UIModule(ui)
     // AoWResultsWin.pas:235
     public void DrawStrength(PlayerId player, in Rect graphRectangle, in LockedSurface surface)
     {
-        List<int> values = [];
         StrategicMap strategicMap = UI.Engine.StrategicMap;
         TurnInfo info = strategicMap.Players.GetPlayers(player).Statistics.TurnInfo;
-        for (int i = 0, last = info.GetCount() - 1; i <= last; i++)
-        {
-            values.Add(info.GetTurnInfo(i).Superiority);
-        }
+        List<int> values = [.. info.Select(static turn => turn.Superiority)];
 
         Player? playerLocal = strategicMap.Players.GetPlayers(player);
         DrawGraph(UI.Graphics.EndScene[playerLocal.PlayerRace + 13], values, turns: _maxTurns, maximum: _maxStrength, graphRectangle, surface);

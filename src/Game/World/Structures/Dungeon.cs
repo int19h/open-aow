@@ -145,10 +145,7 @@ public partial class Dungeon : ExplorationSite
                 });
             RefCountedInitialization.HandOffAndRelease(log, handOff: () =>
             {
-                foreach (Troop? troop in Prisoners.Units)
-                {
-                    log.UnitIds.Add(troop.UnitId);
-                }
+                log.UnitIds.AddRange(Prisoners.Units.Select(static troop => troop.UnitId));
 
                 if (Prisoners.Units.Count == 1)
                 {

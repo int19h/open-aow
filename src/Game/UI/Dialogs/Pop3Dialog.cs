@@ -100,28 +100,13 @@ public sealed partial class Pop3Dialog(UIContext ui) : UIModule(ui)
                 }
             }
 
-            List<string> staleNames = [];
-            foreach (string refusedName in _refusedMoves.Keys)
-            {
-                if (!presentNames.Contains(refusedName))
-                {
-                    staleNames.Add(refusedName);
-                }
-            }
-
+            List<string> staleNames = [.. _refusedMoves.Keys.Where(name => !presentNames.Contains(name))];
             foreach (string staleName in staleNames)
             {
                 _ = _refusedMoves.Remove(staleName);
             }
 
-            staleNames.Clear();
-            foreach (string remembered in _notTurns.Keys)
-            {
-                if (!presentKeys.Contains(remembered))
-                {
-                    staleNames.Add(remembered);
-                }
-            }
+            staleNames = [.. _notTurns.Keys.Where(key => !presentKeys.Contains(key))];
 
             foreach (string staleName in staleNames)
             {

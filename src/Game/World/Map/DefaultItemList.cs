@@ -132,16 +132,7 @@ public class DefaultItemList<TItem> : Persistent, IReadOnlyList<TItem> where TIt
     }
 
     // HSEngine.pas:1691
-    public int IndexOf(TItem item)
-    {
-        int result = 0;
-        while (result < _count && !_list[result].Equals(item))
-        {
-            result += 1;
-        }
-
-        return result == _count ? -1 : result;
-    }
+    public int IndexOf(TItem item) => this.FindIndex(item, match: static (sought, stored) => stored.Equals(sought));
 
     public int Capacity { get => _capacity; set => SetCapacity(value); }
     public int Count { get => _count; set => SetCount(value); }

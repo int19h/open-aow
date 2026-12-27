@@ -300,11 +300,10 @@ public sealed class EmailGameControl : EngineObject
     internal string IncomingDecisionKey()
     {
         string address = GetEngine().Registry.GetLocalEmailAddress();
-        List<string> parts = [Field(address)];
-        for (int i = 0; i < _games.Count; i++)
-        {
-            EmailGame game = _games.GetEmailGames(i);
-            parts.Add(string.Join(
+        List<string> parts =
+        [
+            Field(address),
+            .. _games.Select(static game => string.Join(
                 separator: "|",
                 values:
                 [
@@ -314,9 +313,8 @@ public sealed class EmailGameControl : EngineObject
                     game.SecurityId.ToString(CultureInfo.InvariantCulture),
                     Field(game.Name),
                     Field(game.EmailAddress),
-                ]));
-        }
-
+                ])),
+        ];
         return string.Join(separator: "\n", values: parts);
 
         static string Field(string text) => text.Length.ToString(CultureInfo.InvariantCulture) + ":" + text;

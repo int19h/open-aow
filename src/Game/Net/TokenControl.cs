@@ -2,6 +2,7 @@
 using Aow.Game.Combat;
 using Aow.Game.Commands;
 using Aow.Game.Session;
+using Aow.Rtl;
 
 namespace Aow.Game.Net;
 
@@ -17,13 +18,10 @@ public sealed class TokenControl : IDisposable
     {
         if (tokenEvent.TokenCounter != -1)
         {
-            int index = 0;
-            while (index != Events.Count && Events[index].TokenCounter < tokenEvent.TokenCounter)
-            {
-                index += 1;
-            }
-
-            if (index < Events.Count)
+            int index = Events.List.Events.FindIndex(
+                tokenEvent.TokenCounter,
+                match: static (sought, stored) => stored.TokenCounter >= sought);
+            if (index >= 0)
             {
                 if (Events[index].TokenCounter == tokenEvent.TokenCounter)
                 {

@@ -140,11 +140,7 @@ public class UnitSpellTokenEvent : SpellTokenEvent
         if (targets is not null && targets.GetCount() != 0)
         {
             TargetPlayer = PlayerId.FromOriginal((byte)PlayerIdExtensions.ToOriginal(targets.GetUnit(0).Player));
-            for (int i = 0, last = targets.GetCount() - 1; i <= last; i++)
-            {
-                Troop? troop = targets.GetUnit(i);
-                TargetUnitIds.Add(troop.UnitId);
-            }
+            TargetUnitIds.AddRange(targets.Select(static troop => troop.UnitId));
         }
         else
         {

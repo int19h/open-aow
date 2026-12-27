@@ -909,17 +909,7 @@ public sealed partial class HtmlMemo : BaseWindow
     public bool LoadFont(string fileName)
     {
         fileName = ExtractFilePath(LegacyApplication.Application.ExeName) + fileName;
-        ImageLibraryFont? font = null;
-        int fontIndex = 0;
-        while (fontIndex < _fonts.Count && font is null)
-        {
-            if (_fonts[fontIndex].FileName == fileName)
-            {
-                font = _fonts[fontIndex];
-            }
-
-            fontIndex += 1;
-        }
+        ImageLibraryFont? font = _fonts.FirstOrDefault(stored => stored.FileName == fileName);
 
         if (font is null && Files.FileExists(fileName))
         {

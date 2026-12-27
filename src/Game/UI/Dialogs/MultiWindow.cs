@@ -34,20 +34,11 @@ public sealed partial class MultiWindow(UIContext ui) : UIModule(ui)
     // AOWMultiWin.pas:362
     public int ConnectProvider(ConnectionType kind)
     {
-        int connectionIndex = 0;
-        int found = -1;
+        // No slot of the connection list is empty.
+        int found = UI.SetupEvents.DirectPlay.ConnectionItems.FindIndex(
+            kind,
+            match: static (sought, connection) => connection!.FType == sought);
         int connectStatus = 0;
-        while (connectionIndex < UI.SetupEvents.DirectPlay.ConnectionItems.Count)
-        {
-            // No slot of the connection list is empty.
-            if (UI.SetupEvents.DirectPlay.ConnectionItems[connectionIndex]!.FType == kind)
-            {
-                found = connectionIndex;
-                connectionIndex = UI.SetupEvents.DirectPlay.ConnectionItems.Count;
-            }
-
-            connectionIndex++;
-        }
 
         if (found > -1)
         {
