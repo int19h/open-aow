@@ -13,7 +13,7 @@ public sealed class MappingTable
     internal MappingTable(string fileName, string contents)
     {
         FileName = fileName;
-        string[] lines = contents.Split('\n', options: StringSplitOptions.RemoveEmptyEntries);
+        string[] lines = [.. contents.Split('\n', options: StringSplitOptions.RemoveEmptyEntries).Where(line => !line.StartsWith('#'))];
         if (lines.Length < 2)
         {
             throw new InvalidDataException($"{fileName} has no mapping rows.");
@@ -22,6 +22,7 @@ public sealed class MappingTable
         string[] header = Header(lines[0]);
         int nameColumn = Array.IndexOf(header, value: "name");
         int libraryColumn = Array.IndexOf(header, value: "library");
+        int listColumn = Array.IndexOf(header, value: "list");
         int indexColumn = IndexColumn(header);
         if (nameColumn < 0 || indexColumn < 0)
         {
@@ -50,7 +51,7 @@ public sealed class MappingTable
                 throw new InvalidDataException($"{fileName} line {lineIndex + 1} has an invalid original index.");
             }
 
-            string? library = libraryColumn >= 0 ? columns[libraryColumn] : null;
+            string? library = libraryColumn >= 0 ? columns[libraryColumn] : listColumn >= 0 ? columns[listColumn] : null;
             MappingTableRow row = new(name, originalIndex: originalIndex, library: library);
             if (!_byName.TryAdd(NameKey(name, library: library), value: row))
             {
@@ -101,7 +102,7 @@ public sealed class MappingTable
     private static int IndexColumn(string[] header)
     {
         int result = -1;
-        foreach (string name in new[] { "slot", "libraryId", "textId" })
+        foreach (string name in new[] { "slot", "libraryId", "textId", "resourceId" })
         {
             int column = Array.IndexOf(header, value: name);
             if (column >= 0)

@@ -17,6 +17,7 @@ public static class CatalogMaps
     public static MappingTable Heroes { get; } = MappingTable.Load("heroes.csv");
     public static MappingTable HeroLibrary { get; } = MappingTable.Load("hero-library.csv");
     public static MappingTable Text { get; } = MappingTable.Load("text.csv");
+    public static MappingTable MapObjects { get; } = MappingTable.Load("map-objects.csv");
 
     /// <summary>Gives the names to the document form, which writes them in place of the original indexes.</summary>
     internal static void RegisterNames()
