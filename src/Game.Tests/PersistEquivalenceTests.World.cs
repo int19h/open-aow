@@ -47,7 +47,7 @@ public sealed partial class PersistEquivalenceTests
     {
         SchemaClass classValue = s_schema.Get("ProductionItem");
         byte[] image = PilotImage.Encode(new JsonObject().Add("$case", new JsonString("Unknown")).Add("Kind", new JsonInteger(99))
-            .Add("Parameter", new JsonInteger(6)).Add("GroupId", new JsonInteger(3)), className: "ProductionItem");
+            .Add("Parameter", new JsonInteger(6)).Add("Group", new JsonString("AIGroup[3]")), className: "ProductionItem");
         using ProductionItem viaReadWrite = new(null) { Holder = EngineFixture.Engine };
         using ProductionItem viaPersist = new(null) { Holder = EngineFixture.Engine };
         Load(viaReadWrite, image);
@@ -207,7 +207,7 @@ public sealed partial class PersistEquivalenceTests
         Assert.Equal(32, loaded.TextSeen.Count);
         Assert.Equal([1, 8, 9, 24, 25, 26, 27, 28], SetBits(loaded.TextSeen));
         JsonObject document = DocumentBackend.Write(tree, classValue, s_schema, engine: "game");
-        Assert.Equal("""{"Kind":"Surface.Hex.Desert.1","TextSeen":[1],"$original":{"TextSeen":{"count":2}}}""", CompactJson(document));
+        Assert.Equal("""{"Kind":"Surface.Hex.Desert.1","TextSeen":["Player[1]"],"$original":{"TextSeen":{"count":2}}}""", CompactJson(document));
         // A save stores the raised count and the bits the load took, as the original's save does.
         BitListNode saved = (BitListNode)TreeWriter.Write(loaded, Factory).Find("TextSeen")!;
         Assert.Equal(32, saved.Count);

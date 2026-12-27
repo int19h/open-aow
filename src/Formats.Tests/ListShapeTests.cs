@@ -54,7 +54,7 @@ public sealed class ListShapeTests : FormatsTest
         BitListNode node = (BitListNode)tree.Find("VictoryLocations")!;
         Assert.Equal([0x09], node.ReadPast!.Value.ToArray());
         JsonObject document = DocumentBackend.Write(tree, classValue, schema, engine: "game");
-        Assert.Equal("""{"Kind":"Surface.Hex.Desert.1","VictoryLocations":[0,2,12],"ProductionPriority":9,"$original":{"VictoryLocations":{"count":13}}}""", Compact(document));
+        Assert.Equal("""{"Kind":"Surface.Hex.Desert.1","VictoryLocations":["Player[0]","Player[2]","Player[12]"],"ProductionPriority":9,"$original":{"VictoryLocations":{"count":13}}}""", Compact(document));
         Assert.Equal(image, OriginalBackend.Write(tree, classValue, schema, engine: "game"));
         Assert.Null(((BitListNode)DocumentBackend.Read(document, classValue, schema, engine: "game").Find("VictoryLocations")!).ReadPast);
         byte[] longer = [.. image, 0xAA, 0xBB, 0xCC];

@@ -17099,7 +17099,7 @@
                     "EngineObject._owner": null,
                     "PlayerDiplomaticRelations.Player": "$ref:$.MoveControl.Map.StrategicMap.Players.OwningNode._children.DelphiList\u00601._items[0]",
                     "PlayerDiplomaticRelations._history": {
-                      "$type": "Aow.Engine.Nodes.OwningNode",
+                      "$type": "Aow.Game.Session.DiplomaticRelationHistory",
                       "EngineObject.ConstructionHolder": null,
                       "EngineObject._owner": null,
                       "OwningNode._children": {
@@ -17604,7 +17604,7 @@
                     "EngineObject._owner": null,
                     "PlayerDiplomaticRelations.Player": "$ref:$.MoveControl.Map.StrategicMap.Players.OwningNode._children.DelphiList\u00601._items[1]",
                     "PlayerDiplomaticRelations._history": {
-                      "$type": "Aow.Engine.Nodes.OwningNode",
+                      "$type": "Aow.Game.Session.DiplomaticRelationHistory",
                       "EngineObject.ConstructionHolder": null,
                       "EngineObject._owner": null,
                       "OwningNode._children": {
@@ -18102,7 +18102,7 @@
                     "EngineObject._owner": null,
                     "PlayerDiplomaticRelations.Player": "$ref:$.MoveControl.Map.StrategicMap.Players.OwningNode._children.DelphiList\u00601._items[2]",
                     "PlayerDiplomaticRelations._history": {
-                      "$type": "Aow.Engine.Nodes.OwningNode",
+                      "$type": "Aow.Game.Session.DiplomaticRelationHistory",
                       "EngineObject.ConstructionHolder": null,
                       "EngineObject._owner": null,
                       "OwningNode._children": {
@@ -20698,7 +20698,7 @@
           "EngineObject._owner": null,
           "PlayerDiplomaticRelations.Player": "$ref:$",
           "PlayerDiplomaticRelations._history": {
-            "$type": "Aow.Engine.Nodes.OwningNode",
+            "$type": "Aow.Game.Session.DiplomaticRelationHistory",
             "EngineObject.ConstructionHolder": null,
             "EngineObject._owner": null,
             "OwningNode._children": {
@@ -21217,7 +21217,7 @@
                 "EngineObject._owner": null,
                 "PlayerDiplomaticRelations.Player": "$ref:$.OwningNode._children.DelphiList\u00601._items[0]",
                 "PlayerDiplomaticRelations._history": {
-                  "$type": "Aow.Engine.Nodes.OwningNode",
+                  "$type": "Aow.Game.Session.DiplomaticRelationHistory",
                   "EngineObject.ConstructionHolder": null,
                   "EngineObject._owner": null,
                   "OwningNode._children": {
@@ -21722,7 +21722,7 @@
                 "EngineObject._owner": null,
                 "PlayerDiplomaticRelations.Player": "$ref:$.OwningNode._children.DelphiList\u00601._items[1]",
                 "PlayerDiplomaticRelations._history": {
-                  "$type": "Aow.Engine.Nodes.OwningNode",
+                  "$type": "Aow.Game.Session.DiplomaticRelationHistory",
                   "EngineObject.ConstructionHolder": null,
                   "EngineObject._owner": null,
                   "OwningNode._children": {
@@ -22220,7 +22220,7 @@
                 "EngineObject._owner": null,
                 "PlayerDiplomaticRelations.Player": "$ref:$.OwningNode._children.DelphiList\u00601._items[2]",
                 "PlayerDiplomaticRelations._history": {
-                  "$type": "Aow.Engine.Nodes.OwningNode",
+                  "$type": "Aow.Game.Session.DiplomaticRelationHistory",
                   "EngineObject.ConstructionHolder": null,
                   "EngineObject._owner": null,
                   "OwningNode._children": {
@@ -22612,7 +22612,7 @@
         "EngineObject._owner": "$owner",
         "PlayerDiplomaticRelations.Player": null,
         "PlayerDiplomaticRelations._history": {
-          "$type": "Aow.Engine.Nodes.OwningNode",
+          "$type": "Aow.Game.Session.DiplomaticRelationHistory",
           "EngineObject.ConstructionHolder": null,
           "EngineObject._owner": null,
           "OwningNode._children": {

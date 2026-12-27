@@ -226,6 +226,7 @@ single C# member binds, such as an array element (`UnitResource.SilverRankAbilit
 says what it holds. `StoredNameBindingTests` pins the rule. No property keeps an earlier name.
 Since version 13 the schema also states the facts that the document leaves out (2.3): the `default`
 of a member whose default is not zero, `written` for a member that the document always shows,
+`required` for one that it always shows and that a reader refuses to miss,
 `optional` for a member whose absence is not its default, `unstored` for a member that the original
 leaves out at its default although it stores the default of other members of the kind, `stored`
 for one that it stores at its default because it leaves out the zero, `classFact`
@@ -233,7 +234,10 @@ for a member that is a fact of the class, `slots` and `list` for the children of
 for a number that packs a map position, and `fill` and `count` for a list. Since version 14
 `computed` names the rule that gives a member which the document leaves out because the rest of
 the document says it, and `names` gives the names of the values of a number (2.3, names of a
-number). A class can also list
+number). Since version 17 `keys` makes a table of a list of values, and the `slots` of the kind
+`key` make one of a list of objects (2.3, tables). `identity` marks the number by which the game
+finds an object, `copies` marks a class or a member that holds copies of objects, and `pool` marks
+a member whose object stands in the pool of the root. A class can also list
 legacy ids under `skippedIds` (`StrategicMap` lists `[57]`): binary readers ignore those ids and
 never write them, while every other undeclared id is refused. Version 1 annotates no reference
 domain in the schema. The unit validators of 2.7 name the one domain the game checks
@@ -242,7 +246,7 @@ case tables (2.3). `legacyShapes` holds the one named legacy rule, `LEGACY_VALLE
 (section 9).
 
 `src/Formats/versions.json` pins the current version (17) with the schema's SHA-256
-`fad22afa445a72f9aef00ffe49354ba93aedc9b6a8060b77c8ba0f9455ec1439`, the codec contracts of that
+`5c2667d311b1c4b9f94a0411a1435193cdcbf51d9f0c6ff51503120e1698dba8`, the codec contracts of that
 version (`property-table-2`, `cfs-1`, `hsm-header-2`, `hss-header-2`, `stored-object-1`, `written-object-1`, `cp1252-frozen-1`, `enum-1`, `set-1`, `int-array-1`, `record-2`, `bit-array-3`, `raw-1`, `list-element-2`, `grouped-list-2`, `bit-list-3`, `single-1`, `terrain-list-1`, `terrain-grid-1`, `ilb-2`, `image-sequences-2`, `fixed-slot-2`, `coordinate-2`) and the mapping
 contracts `DiplomaticProposal-2` and `ProductionOrder-3`. `unitMappings` names the persisted
 classes whose game load needs a unit mapping (`Altar`, `City`, `DiplomaticAction`, `Fire`, `GamePack`, `Hero`, `HolyGround`, `MapContainer`,
@@ -307,7 +311,9 @@ image are the same as in version 15.
 Version 17 (issue 466) writes a number that names something as its name (2.3, names of a number): a
 kind of unit, hero or item, a race, a spell, an ability, a wall, a direction and others. A member
 whose name says that it holds an index or an id has a new name in the document, such as `Kind` for
-`UnitResourceIndex`. The persistence tree and the original image are the same as in version 16.
+`UnitResourceIndex`. A player, a unit, an army group, an item and a structure have names with their
+number, lists by player are tables, a copy of an object says so, and equal logbooks of a battle
+stand once. The persistence tree and the original image are the same as in version 16.
 
 Class names are the C# names, member names the names of the C# members they bind, and record
 fields and enum members their C# names. A type row of `names.csv` can pin a stored class name
@@ -331,7 +337,14 @@ These rules hold since version 13. The table below them names the value of each 
   text, the first name of an enum, an empty list, `null` or the empty object, or the `default`
   of the schema (such as -1 for `Hero.LibraryHero`). A member that names an entry of a catalog is
   left out where it names none, so its entry 0 is always written, as in `"Race": "Human"`. A
-  production order without its `Unit` or its `Race` is refused. Five members are always written, because
+  production order without its `Unit` or its `Race` is refused with `E_MISSING_MEMBER`. So is an object
+  without a member that the game always has and whose absence ends in an error after the load: the
+  `Race` of a player, the `Kind` of a unit, of a hero, of an object of a map and of a unit that a city
+  offers, the
+  `Ability` of a command action, the `CommandAbility` of a commanded unit, the `Control` of a construction
+  order, the `Troop` of a unit in a battle, the `Enchantment` of an enchanted unit, the `Logbook` of a
+  battle report and the `Action` of a diplomatic report. The independents have no race, so their player
+  says `"Race": "None"`. Five members are always written, because
   their default is a number of the rules of the game and not "nothing": `Leader.SpherePicksMax`,
   `StrategicMap.SphereCount`, `PlayerMagicControl.ResearchPercentage`, `AIGroupManager.NextId`
   and `GlobalMagicControl.NextEnchantmentId`. `City.Race`, the `TerrainType` and the `OverlayType` of a
@@ -343,8 +356,8 @@ These rules hold since version 13. The table below them names the value of each 
   the end returns is a fact of the member (`fill`). A file with another value has it in `$original`.
 - **Children.** The children of a node stand in the member that `list` of the class names, such
   as `Units`, `Levels`, `Groups`, `Races` or `Heroes`, and in `Items` where the class names
-  none. A member whose object holds only children is the list itself, so a map has
-  `"Players": [...]`.
+  none. A member whose object holds only children is the list itself, so an army has
+  `"Units": [...]`.
 - **Class facts.** `ControlStyle` follows from the class. A document that states it is refused.
 - **Computed members.** Some values of the original repeat what the rest of the file says. The
   document leaves them out, and a document that states one is refused with `E_COMPUTED`. So a
@@ -359,19 +372,21 @@ These rules hold since version 13. The table below them names the value of each 
   - An entry of a catalog of the game (`src/Game/Catalog/Maps`) has the name of the catalog:
     `"Kind": "Dwarf.Swordsman"`, `"Race": "Elf"`, `"Abilities": ["Flying", "Strike"]`. The catalogs
     are the kinds of units, heroes and items, the heroes of the library, the races, the spells, the
-    abilities, the construction controls and the objects of a map. The `Kind` of an object in a world map
+    abilities, the construction controls, the faces, the pictures of units and items and the objects of a map. The `Kind` of an object in a world map
     is one of the world, and in a battle map one of the battle, whose names start with `Combat.`. A number that no entry has stands in brackets behind
     the word of the catalog: `UnitKind[64]`, `HeroKind[n]`, `ItemKind[n]`, `LibraryHero[n]`, `Race[n]`,
-    `Spell[n]`, `Ability[n]`, `ConstructionControl[n]` and `MapObject[n]`. A plain number is refused. The entries of an own
+    `Spell[n]`, `Ability[n]`, `ConstructionControl[n]`, `Face[n]`, `UnitGraphics[n]`, `ItemGraphics[n]` and `MapObject[n]`. A plain number is refused. The entries of an own
     library have no names, so a hero or an item with a `LibraryName` other than `SystemLibrary` has its
-    number in brackets.
+    number in brackets. A name there is refused.
   - A small number with a fixed set of meanings has a word for each: the walls, the directions, the
     kinds of damage, terrain and overlay, `CombatResult`, the `Side` of a battle, the `DefenderLevel`,
-    the `Size` of mana crystals, `TacticalBattles` (`Never`, `HumansOnly`, `Always`) and the `Faction`
+    the `Size` of mana crystals, `TacticalBattles` (`Never`, `BetweenHumans`, `Always`) and the `Faction`
     of a campaign. Most of them are enums of the game. A number without a word stays a number.
-  - Some members have words beside the catalog. `City.Race` is also `Random`, and `FirstAlly`,
-    `SecondAlly` or `ThirdAlly` for a race out of the history of the campaign. `IndependentRelation` is also
+  - Some members have words beside the catalog. `City.Race` is also `Random`, and `Ally1`, `Ally2`
+    or `Ally3` for a race out of the history of the campaign. `IndependentRelation` is also
     `Good`, `Neutral` or `Evil`. A list of units has `None` for a place without a unit.
+  - The hexagons that a flood changed and the `TerrainList` of a resource have the words of the terrain and the
+    overlay too, with `None` for -1.
   - `Razed` of a structure is `true`. Another number than 1 is written as it is.
   - A set of names, such as `Abilities`, takes them in any order. The writer sorts them by their
     numbers. A name that stands twice is refused with `E_DUPLICATE`.
@@ -382,13 +397,72 @@ These rules hold since version 13. The table below them names the value of each 
     and gives the names that are close by their spelling, or all of them when they are 12 or
     fewer. The same names stand in the message for an unknown case, class or member.
 
-  The number of a face, an image or a sound, and a number that stands for one object of the running
-  game, such as `UnitId`, stay numbers.
+  - An object of the running game has no name of its own. Its number stands in brackets behind the
+    word of its kind: `Player[1]`, `Unit[508]`, `AIGroup[12]`, `Item[3]` and `Structure[7]`, and inside
+    a battle `CombatPlayer[1]` and `CombatObject[4]`. A battle counts its players and objects from its
+    own start, so the words differ. `None` is the number that means no object, as in
+    `"Leader": "None"`. An enchantment that comes from a mastery of magic and from no player has
+    `"Source": "Mastery"`.
+  - A set of players is a list of their names, as in `"TriggerPlayers": ["Player[1]", "Player[3]"]`.
+    A number below 0 of such a member stays a number.
+
+  These numbers stay numbers: the number of an image in an image library, the ids of events and
+  enchantments, the `SourceId` and `TargetId` of `DispelMagicAbilityTokenEvent` and
+  `HealingTokenEvent`, whose kind the event does not say, and `Source` and `PlayerIndex` of
+  `DurationAbilityData`, which mean different things for different abilities.
+- **Tables.** A list whose positions are players, races or spheres is an object with their names as
+  keys. The order of the keys means nothing. A list of objects has every position, because a
+  position is the number of its object, so a key without the one before it is refused with `E_SLOT`:
+
+```json
+"Players": {
+  "Player[0]": {"Race": "None"},
+  "Player[1]": {"Race": "Elf", "FirstDaySeen": {"Player[2]": 14}}
+},
+"Races": {
+  "Races": {
+    "Human": {"PlayerRelations": {"Player[1]": 5}},
+    "Azrac": {"PlayerRelations": {"Player[1]": -2}}
+  },
+  "RelationOffset": 1
+}
+```
+
+  These lists are tables: `StrategicMap.Players`, `StrategicMap.Races`, `Player.FirstDaySeen`,
+  `Player.LastDaySeen`, `PlayerDiplomaticRelations.Relations` and `History`, `Race.PlayerRelations`,
+  `Race.DefaultRelations` and `GlobalMagicControl.DoubleSphereManaCount`, and the two old lists of
+  relations of a player. `FirstDaySeen`, `LastDaySeen`, `Relations` and `DoubleSphereManaCount`
+  leave out the players and spheres at the usual value, which are -1, -1, `Unknown` and 0. The list then ends
+  with its last key, and another length is the residue `{"count": n}`, which has no effect in the game
+  because a read past the end gives the same value. `PlayerRelations` and `DefaultRelations` have
+  each position, and a table with a gap is refused with `E_MISSING_MEMBER`.
+- **Objects and their copies.** The game finds a unit, an army group, an item and a structure by its
+  number, which is the `Id` of the object. A second object of the kind with the same number is refused with
+  `E_DUPLICATE`, and the message names both places. An object without a number (`None`, 0 or below)
+  is no double. No file of the original and no save has such a double.
+  A report of a battle, the view of an army in an event, the settings that a campaign
+  carries to the next map, a token event and the `LeaderSetup` of a player hold copies of
+  objects. A copy has `Of` in place of `Id`: `"Of": "Unit[508]"` names the object that the copy shows, and that object
+  can be changed or gone. `Id` in a copy and `Of` in another object are refused with
+  `E_UNKNOWN_MEMBER`. The names of the members say the same: `Leader`, `Units` and `Target` name
+  objects, and `Id` is the object itself.
+- **Pool of the battles.** Each player who saw a battle has a report of it in his events, and each
+  report has a logbook with every step. Logbooks with the same content stand once, in
+  `CombatLogbooks` behind the other members of the root, and the report has the name of its own:
+
+```json
+"Events": [
+  {"$class": "CombatEventLog", "Player": "Player[1]", "Logbook": "CombatLogbook[1]"}
+]
+```
+
+  The writer numbers the entries from 1 in the order of the first report that names them. Two
+  logbooks are one entry only when all of their values are the same. The reader makes an object for
+  each report, so two events of the game never share one. A name without an entry is refused with `E_REFERENCE`. A
+  key of another form is refused with `E_UNKNOWN_MEMBER`. An entry that no report names is accepted, and the next save leaves it out. The map inside a campaign has a pool of its own.
 - **Slots.** `slots` of the schema says what the slot of an item means. It is the position in
   the list, or a member of the item (`Position`), or a member of its own
-  (`"Ability": "Blessed"`, `"Spell": "Hatred"`, and `"Place": 3` in the bag of a hero), or a name. A player
-  and a race have the number of their position, so a player that leaves the middle of the list
-  gives the players after it another number. The items that a hero wears are an object of names, and the order of its members means
+  (`"Ability": "Blessed"`, `"Spell": "Hatred"`, and `"Place": 3` in the bag of a hero), or a name, or the key of a table. The items that a hero wears are an object of names, and the order of its members means
   nothing:
 
 ```json
@@ -406,7 +480,7 @@ These rules hold since version 13. The table below them names the value of each 
   had one. `Player.View` is left out at the corner of the first level.
 - **Classes.** An object in a list names its class as `$class`. A schema class can name the usual
   class of its children (`childClass`), and a child of this class leaves it out: `MapContainer` for
-  the map of a game and `MapLevel` for a level. A document that states it is read too.
+  the map of a game, `MapLevel` for a level, `Player`, `Race`, and the lists and the items of the history of the relations. A document that states it is read too.
 - **Residue.** `$original` is the last member of an object. It holds what an exact original
   image needs beside the values: `$slot`, a slot that the rule of the list does not give,
   `$absent`, the names of the members that the original file did not store, and under the name of
@@ -419,19 +493,20 @@ These rules hold since version 13. The table below them names the value of each 
     list, where the file has another value than the usual one. Every such list can have it. Among
     the original files only `WorldMapCampaignScenario.Paths` has it.
   - `count` under a list of bits or of groups: how many entries the list has. The document ends at
-    the last entry that is set. The members are `Player.AIValidAttackPlayers`,
+    the last entry that is set. The same residue of a table has no effect on the game. The members are `Player.AIValidAttackPlayers`,
     `PlayerStructure.VictoryLocations`, `Sign.TextSeen`, and in the resources of structures
     `Defenders`, `DefenderCollections` and `PrisonerCollections`.
   - `$slot`: the number under which the game finds the object, such as the slot of a hero in
     `HeroControl.Heroes`.
   - `$absent` with a member whose value in a new object is not its default. The object keeps that
     value. These members are the `SelectionTypes` of an ability, `AIGroup.IndependentRelation`,
-    the `Path` of a move token, `SummonSpellTokenEvent.Units`, `NegotiateTokenEvent.Mode`,
+    the `Path` of a move token, `SummonSpellTokenEvent.UnitIndices`, `NegotiateTokenEvent.Mode`,
     `CombatLogbook.InitialData` and `FinalData`, `SetupSettings.PlayMode` and
-    `TacticalBattles`, the `ControlStyle` of a list in the editor, and in the classes
+    `TacticalBattleAvailability`, the `ControlStyle` of a list in the editor, and in the classes
     of structures and resources `DefenderLevel`, `DefendersMode`, `PrisonersMode`, `ItemCount`,
     `Size`, `Mode`, `Entrance`, `GenerateMode`, `MagicSpheres`, `Enchantment` and `ImageLibrary`.
-    No original file names one of them in `$absent`.
+    No original file names one of them in `$absent`. `$original` has the C# names of the members, as
+    the list above, where the rest of the document can have another one: `UnitIndices` for `Units`.
 
 **Levels.** `Levels` of a map holds each level under its name: `Surface`, `Underground`, `Depths`. A
 level needs the ones before it. The cells of a level are not one list. Each kind of thing that a
@@ -462,6 +537,7 @@ person looks for has a form of its own:
   "Things": [
     {
       "$class": "City",
+      "Kind": "Surface.City.1",
       "At": [2, 0],
       "Name": "Primas"
     }
@@ -517,14 +593,14 @@ an ordinary member, such as the `Player` of a hero in a list of heroes.
 | `HexX`, `HexY` | an object on a cell | the column and the row of its cell |
 | `Army.Location` | the army of an `ArmyHexSprite` on a level | the cell and the level |
 | `Unit.Player` | a unit in `Units` of an army, and the `LeaderSetup` of a player | the player of the army, the number of the player |
-| `Player.PlayerIndex`, `Race.RaceIndex` | the list of players, the list of races | the position |
+| `Player.PlayerIndex`, `Race.RaceIndex` | the list of players, the list of races | the number of the key |
 | `MapLevel.HexLevel`, `Width`, `Height` | a level in a map | the position, the size of the map |
 | `MapContainer.LevelCount` | everywhere | the number of its levels |
 | `StructureControl.CityCount` | a world map | the number of cities on its cells |
 | `StrategicMap.HeroControlCopy` | everywhere | `HeroControl` |
 | `AbilityOwner.AbilityDataIds` | everywhere | the abilities of `AbilityData`, in their order |
 | `AbilityId`, `LevelAbilityId`, `EnchantmentAbilityId` | the data of an ability | its `Ability` |
-| `UnitEnchantment.EnchantmentAbilityId`, `UnitId` | an enchantment in the data of a unit | the `Ability` of the data, the `UnitId` of the unit |
+| `UnitEnchantment.EnchantmentAbilityId`, `UnitId` | an enchantment in the data of a unit | the `Ability` of the data, the `Id` of the unit |
 | `CustomAbilityList.AbilityCount` | everywhere | the highest number in `Abilities` and one more |
 
 Two of them leave residue that the game does not see. A list of abilities can be longer than its
@@ -580,7 +656,7 @@ and diplomatic cases have an explicit form retaining discriminator, values and
 property presence. They never become known cases by dropping data.
 
 In version 7 every unused stored member of a registered `ProductionItem` or `DiplomaticAction`
-case is constant 0. Delphi never writes `GroupId` for `ResearchSpell` and reads it in
+case is constant 0 (a document has the member `GroupId` as `Group`). Delphi never writes `GroupId` for `ResearchSpell` and reads it in
 `TProductionQueue.IndexOf`, and never writes `Gold` or `Mana` for the five non-bribe diplomatic
 actions (`DeclareWar`, `SendMessage`, `ThreatenToAttack`, `BreakAlliance`, `SendMessageAsY`)
 while reading them in `CanSend` and `ExecuteSend`. Those members are listed under `refuse` on
@@ -604,10 +680,9 @@ residues.
 ### 2.4 Graph identity and canonical order
 
 The stored graph is a tree of owned children, embedded and created objects. Shared
-children retain existing skip rules. Original cross references stay integers,
-annotated with domains (in version 1 by the unit validators of 2.7, not by the
-schema). Instance and class-kind identities differ. A slot that is an identity is a
-member of its item, so deleting an item never renumbers survivors. In every other list the slot
+children retain existing skip rules. Original cross references have the name of
+the object with its number (2.3), and the unit validators of 2.7 check some of them. Instance and class-kind identities differ. A slot that is an identity is a
+member of its item or the key of its table, so deleting an item never renumbers survivors. In every other list the slot
 is the position, and a gap of the original is residue. Duplicate slots and ids fail.
 
 Preserve child and sprite order wherever iteration affects behavior. Do not sort
@@ -825,8 +900,8 @@ name its domain. Gzip locations explicitly refer to decompressed text. Binary
 errors give byte offset and profile, never fabricated line numbers.
 
 ```text
-Save/edited.asg:42:19 E_REFERENCE root.Players[1].LeaderId
-Leader id 17 is absent from root.Leaders. Use an existing id or the documented null value.
+Save/edited.asg:42:19 E_REFERENCE root.CurrentPlayer
+The player-slot 17 is absent from root.Players. Use an existing one.
 ```
 
 That path illustrates the contract, not a fixed member. Game, CLI and logs share

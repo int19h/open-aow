@@ -61,15 +61,18 @@ internal static class CaseCodec
         objectValue.Members.Insert(at, item: member);
     }
 
-    /// <summary>Turns the stored members of a mapped object into its case.</summary>
-    public static void ToDocument(SchemaClass classValue, SchemaMapping mapping, JsonObject target, DocumentSite site)
+    /// <summary>
+    /// Turns the stored members of a mapped object into its case. The original leaves out a zero, so a
+    /// stored zero that has a name is residue.
+    /// </summary>
+    public static void ToDocument(SchemaClass classValue, SchemaMapping mapping, JsonObject target, Residue residue, DocumentSite site)
     {
         if (CaseMappings.Find(classValue.Name) is null)
         {
             throw Missing(classValue, mapping, file: site.Context.File, offset: 0, site.Path);
         }
 
-        Choose(mapping, target, (chosen, member, value) => site.At(site.Path.Member(member), element: false).Fail(Codes.Range,
+        Choose(mapping, target, residue, (chosen, member, value) => site.At(site.Path.Member(member), element: false).Fail(Codes.Range,
             message: $"Case {chosen.Name} does not accept a nonzero {member}.", value: Number(value).ToString(CultureInfo.InvariantCulture), constraint: "0"));
     }
 
@@ -97,7 +100,7 @@ internal static class CaseCodec
         }
     }
 
-    private static void Choose(SchemaMapping mapping, JsonObject target, Func<SchemaCase, string, JsonValue, ConversionException> refuse)
+    private static void Choose(SchemaMapping mapping, JsonObject target, Residue residue, Func<SchemaCase, string, JsonValue, ConversionException> refuse)
     {
         Dictionary<string, JsonValue> stored = [with(StringComparer.Ordinal)];
         int first = -1;
@@ -145,6 +148,10 @@ internal static class CaseCodec
             if (stored.TryGetValue(member, out JsonValue? value))
             {
                 fields.Add(new JsonMember(field, names is null ? value : names.NameOf(Number(value))));
+                if (names?.NamesZero == true && Number(value) == 0)
+                {
+                    residue.Add(member, value);
+                }
             }
             else if (names?.NamesZero == true)
             {
@@ -213,7 +220,7 @@ internal static class CaseCodec
             {
                 JsonValue value = caseField.Names?.Read(objectMember.Value, context, path: path.Member(objectMember.Name), member: objectMember.Name) ?? objectMember.Value;
                 long number = NumberField(objectMember.Name, value);
-                if (number != 0 || caseField.Names?.NamesZero != true)
+                if (number != 0 || caseField.Names?.NamesZero != true || (objectValue[Residue.Member] as JsonObject)?[caseField.Member] is not null)
                 {
                     flat.Members.Add(new JsonMember(caseField.Member, value) { NameSpan = objectMember.NameSpan });
                 }

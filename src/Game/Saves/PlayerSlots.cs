@@ -11,7 +11,8 @@ public sealed class PlayerSlots : ReferenceDomain
 
     public override IReadOnlySet<long> Collect(JsonObject root)
     {
-        JsonValue? players = root["Players"] is JsonObject around ? around["Items"] : root["Players"];
-        return Enumerable.Range(0, count: (players as JsonArray)?.Items.Count ?? 0).Select(static position => (long)position).ToHashSet();
+        // The list stands in an object of its own when the original has a residue for it.
+        JsonValue? players = root["Players"] is JsonObject around && around["Items"] is { } inner ? inner : root["Players"];
+        return Enumerable.Range(0, count: (players as JsonObject)?.Members.Count ?? 0).Select(static position => (long)position).ToHashSet();
     }
 }

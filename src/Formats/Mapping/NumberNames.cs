@@ -17,6 +17,10 @@ namespace Aow.Formats.Mapping;
 /// <item><c>also</c>: names with their numbers.</item>
 /// <item><c>flag</c>: the number 1 is <c>true</c>.</item>
 /// <item><c>engines</c>: another catalog for the files of an engine. The map of a battle has other objects than the world.</item>
+/// <item><c>id</c>: the kind of a numbered object, such as <c>Unit</c>. Each number stands in brackets
+/// behind the kind, such as <c>Unit[508]</c>.</item>
+/// <item><c>mask</c>: the number is a set of bits, and the document has a list with the name of each bit.
+/// The value is the number of the lowest bit.</item>
 /// <item><c>library</c>: the member of the object with the name of a library. The catalog names the
 /// entries of the system library only.</item>
 /// </list>
@@ -27,11 +31,13 @@ internal sealed class NumberNames
     private readonly Func<NameSource> _create;
     private readonly bool _isSet;
     private readonly string? _library;
+    private readonly int? _firstBit;
     private readonly (string Engine, NumberNames Names)[] _engines;
     private volatile NameSource? _source;
 
-    private NumberNames(Func<NameSource> create, bool isSet, string? library, (string Engine, NumberNames Names)[] engines)
+    private NumberNames(Func<NameSource> create, bool isSet, string? library, (string Engine, NumberNames Names)[] engines, int? firstBit = null)
     {
+        _firstBit = firstBit;
         _engines = engines;
         _create = create;
         _isSet = isSet;
@@ -57,7 +63,7 @@ internal sealed class NumberNames
         JsonObject facts = source as JsonObject ?? throw new InvalidOperationException($"{path} names is a list or an object.");
         foreach (JsonMember member in facts.Members)
         {
-            if (member.Name is not ("catalog" or "enum" or "also" or "flag" or "library" or "engines"))
+            if (member.Name is not ("catalog" or "enum" or "also" or "flag" or "library" or "engines" or "id" or "mask"))
             {
                 throw new InvalidOperationException($"{path} names has the unknown member {member.Name}.");
             }
@@ -65,10 +71,17 @@ internal sealed class NumberNames
 
         string? catalog = (facts["catalog"] as JsonString)?.Value;
         string? enumName = (facts["enum"] as JsonString)?.Value;
+        string? kind = (facts["id"] as JsonString)?.Value;
         (string, long)[] also = [.. (facts["also"] as JsonObject)?.Members.Select(static member => (member.Name, ((JsonInteger)member.Value).Value)) ?? []];
         (string, NumberNames)[] engines = [.. (facts["engines"] as JsonObject)?.Members.Select(member
             => (member.Name, new NumberNames(() => Create(((JsonString)member.Value).Value, enumName: null, also), isSet, library: null, engines: []))) ?? []];
         bool isFlag = facts["flag"] is JsonBoolean { Value: true };
+        if (kind is not null)
+        {
+            string subject = $"{(kind[0] is 'A' or 'I' ? "an" : "a")} {kind}";
+            return new NumberNames(() => new NameSource(also, subject, numberWord: kind, acceptsNumber: false) { IsId = true }, isSet, library: null, engines: [], firstBit: facts["mask"] is JsonInteger first ? (int)first.Value : null) { Kind = kind };
+        }
+
         return new NumberNames(() => isFlag ? new NameSource([], subject: null, numberWord: null, acceptsNumber: true) { IsFlag = true } : Create(catalog, enumName, also), isSet, library: (facts["library"] as JsonString)?.Value, engines);
     }
 
@@ -102,8 +115,11 @@ internal sealed class NumberNames
         return this;
     }
 
-    /// <summary>Whether the number 0 is an entry with a name.</summary>
-    internal bool NamesZero => Source.Find(0) is not null;
+    /// <summary>The kind of the numbered object that the member names, or null.</summary>
+    internal string? Kind { get; private init; }
+
+    /// <summary>Whether the number 0 is an entry with a name. It is none for the number of an object.</summary>
+    internal bool NamesZero => !Source.IsId && Source.Find(0) is not null;
 
     /// <summary>The document value of a number. The value is shared and nothing changes it.</summary>
     internal JsonValue NameOf(long number) => Source.NameOf(number);
@@ -113,7 +129,60 @@ internal sealed class NumberNames
     {
         NameSource source = Source;
         bool isNamed = _library is null || IsSystemLibrary((site.Parent?.Find(_library) as StringNode)?.Value);
-        return Write(value, site, source, isNamed);
+        return _firstBit is int first ? WriteMask(value, source, first) : Write(value, site, source, isNamed);
+    }
+
+    // A number below 0 has the highest bit, and no player has one that high. It stays a number.
+    private static JsonValue WriteMask(JsonValue value, NameSource source, int first)
+    {
+        JsonArray names = new();
+        if (value is JsonArray masks)
+        {
+            names.Items.AddRange(masks.Items.Select(mask => WriteMask(mask, source, first)));
+            return names;
+        }
+
+        if (value is not JsonInteger { Value: >= 0 and <= int.MaxValue } number)
+        {
+            return value;
+        }
+
+        for (int bit = 0; bit < 31; bit++)
+        {
+            if (((number.Value >> bit) & 1) != 0)
+            {
+                names.Items.Add(source.NameOf(first + bit));
+            }
+        }
+
+        return names;
+    }
+
+    private static JsonValue ReadMask(JsonValue value, EncodeContext context, DocumentNodePath path, string member, NameSource source, int first)
+    {
+        if (value is not JsonArray list)
+        {
+            return value is JsonInteger ? value : throw context.Fail(Codes.Type, message: $"{member} is a list of names, such as [\"{source.Example}\"].", at: value, path, value: value.KindName);
+        }
+
+        if (list.Items.Count != 0 && list.Items.TrueForAll(static item => item is JsonArray or JsonInteger))
+        {
+            JsonArray masks = new() { Span = list.Span };
+            masks.Items.AddRange(list.Items.Select((item, index) => ReadMask(item, context, path: path.Item(index), member, source, first)));
+            return masks;
+        }
+
+        long mask = 0;
+        for (int index = 0; index < list.Items.Count; index++)
+        {
+            JsonValue item = list.Items[index];
+            long bit = ReadOne(item, context, path: path.Item(index), member, source).Value - first;
+            mask = bit is < 0 or > 30 ? throw context.Fail(Codes.Range, message: $"{member} has no place for {((JsonString)item).Value}.", at: item, path: path.Item(index), constraint: $"{source.NameText(first)} to {source.NameText(first + 30)}")
+                : ((mask >> (int)bit) & 1) != 0 ? throw context.Fail(Codes.Duplicate, message: $"{member} has the same name twice.", at: item, path: path.Item(index))
+                : mask | (1L << (int)bit);
+        }
+
+        return new JsonInteger(mask) { Span = list.Span };
     }
 
     private static JsonValue Write(JsonValue value, DocumentSite site, NameSource source, bool isNamed)
@@ -133,16 +202,29 @@ internal sealed class NumberNames
         return value is not JsonInteger number ? value
             : !isNamed ? source.Unnamed(number.Value)
             : source.AcceptsNumber || source.NumberWord is not null || source.Find(number.Value) is not null ? source.NameOf(number.Value)
-            : throw site.Fail(Codes.Range, message: $"{site.Property?.Name} is a number without a name.", value: Text(number.Value), constraint: $"0 to {source.Names.Count - 1}");
+            : throw site.Fail(Codes.Range, message: $"{site.MemberName} is a number without a name.", value: Text(number.Value), constraint: $"0 to {source.Names.Count - 1}");
     }
 
-    /// <summary>The value of a member with the numbers in place of the names. A list is a new list.</summary>
-    internal JsonValue Read(JsonValue value, EncodeContext context, DocumentNodePath path, string member)
+    /// <summary>
+    /// The value of a member with the numbers in place of the names. A list is a new list.
+    /// <paramref name="owner"/> is the object of the document that holds the member. It names the library
+    /// of an entry.
+    /// </summary>
+    internal JsonValue Read(JsonValue value, EncodeContext context, DocumentNodePath path, string member, JsonObject? owner = null)
     {
         NameSource source = Source;
+        if (_firstBit is int first)
+        {
+            return ReadMask(value, context, path, member, source, first);
+        }
+
         if (value is not JsonArray list)
         {
-            return ReadOne(value, context, path, member, source);
+            return _isSet
+                ? throw context.Fail(Codes.Type, message: $"{member} is a list of names, such as [\"{source.Example}\"].", at: value, path, value: value.KindName)
+                : _library is not null && owner?[_library] is JsonString library && !IsSystemLibrary(library.Value) && value is JsonString name && source.IsEntry(name.Value)
+                ? throw context.Fail(Codes.UnknownName, message: $"The entries of the library \"{library.Value}\" have no names. Give the number of the entry as \"{source.NumberWord}[1]\".", at: value, path, value: name.Value)
+                : ReadOne(value, context, path, member, source);
         }
 
         JsonArray numbers = new() { Span = list.Span };
@@ -150,7 +232,10 @@ internal sealed class NumberNames
         for (int index = 0; index < list.Items.Count; index++)
         {
             JsonValue item = list.Items[index];
-            numbers.Items.Add(item is JsonArray && !_isSet ? Read(item, context, path: path.Item(index), member) : ReadOne(item, context, path: path.Item(index), member, source));
+            JsonValue number = item is JsonArray && !_isSet ? Read(item, context, path: path.Item(index), member) : ReadOne(item, context, path: path.Item(index), member, source);
+            numbers.Items.Add(!_isSet || number is not JsonInteger { Value: < 0 }
+                ? number
+                : throw context.Fail(Codes.Range, message: $"{member} has no number below 0.", at: item, path: path.Item(index)));
         }
 
         if (_isSet)
@@ -161,6 +246,9 @@ internal sealed class NumberNames
         return numbers;
     }
 
+    /// <summary>The number of a name, or null for a name that the source does not have.</summary>
+    internal long? NumberOf(string name) => Source.NumberOf(name);
+
     /// <summary>The numbers of a list of names, without the names that the source does not have. A message about such a name comes from <see cref="Read"/>.</summary>
     internal IEnumerable<long> Known(JsonArray names)
         => names.Items.OfType<JsonString>().Select(name => Source.NumberOf(name.Value)).OfType<long>();
@@ -170,10 +258,10 @@ internal sealed class NumberNames
         return value is JsonString text && !source.IsFlag
             ? source.NumberOf(text.Value) is long number
                 ? new JsonInteger(number) { Span = value.Span }
-                : throw context.Fail(Codes.UnknownName, message: $"\"{text.Value}\" is not {source.Subject ?? $"a value of {member}"}.{NearestNames.Sentence(text.Value, source.Names)}", at: value, path)
+                : throw context.Fail(Codes.UnknownName, message: $"\"{text.Value}\" is not {source.Subject ?? $"a value of {member}"}.{(source.IsId ? $" Write it as \"{source.Example}\"." : NearestNames.Sentence(text.Value, source.Names))}", at: value, path)
             : source.AcceptsNumber && value is JsonInteger plain ? plain
             : source.IsFlag && value is JsonBoolean flag ? new JsonInteger(flag.Value ? 1 : 0) { Span = value.Span }
-            : throw context.Fail(Codes.Type, message: source.IsFlag ? $"{member} is true or false." : $"{member} is the name of {source.Subject ?? "a value"}, such as \"{source.Names.FirstOrDefault()}\".", at: value, path, value: value.KindName);
+            : throw context.Fail(Codes.Type, message: source.IsFlag ? $"{member} is true or false." : $"{member} is the name of {source.Subject ?? "a value"}, such as \"{source.Example}\".", at: value, path, value: value.KindName);
     }
 
     /// <summary>Puts a set into the order of its numbers, which the tree has. The reader takes it in any order.</summary>
@@ -246,6 +334,12 @@ internal sealed class NumberNames
 
         internal IReadOnlyList<string> Names { get; }
 
+        /// <summary>Whether the numbers are those of objects of the game, which have no names of their own.</summary>
+        internal bool IsId { get; init; }
+
+        /// <summary>A value for a message.</summary>
+        internal string? Example => IsId ? NameText(1) : Names.FirstOrDefault();
+
         internal string? Subject { get; }
 
         internal string? NumberWord { get; }
@@ -257,6 +351,11 @@ internal sealed class NumberNames
         internal bool IsFlag { get; init; }
 
         internal JsonValue? Find(long number) => IsFlag && number == 1 ? s_true : _names.GetValueOrDefault(number);
+
+        /// <summary>Whether the text is the name of an entry, and not a number in brackets.</summary>
+        internal bool IsEntry(string name) => _numbers.ContainsKey(name);
+
+        internal string NameText(long number) => NameOf(number) is JsonString name ? name.Value : Text(number);
 
         internal JsonValue NameOf(long number) => Find(number) ?? Unnamed(number);
 

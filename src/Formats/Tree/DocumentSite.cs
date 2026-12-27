@@ -32,9 +32,15 @@ internal sealed class DocumentSite
         Position = other.Position;
         Cell = other.Cell;
         Unfilled = other.Unfilled;
+        Parts = other.Parts;
+        IsCopy = other.IsCopy;
     }
 
     public SchemaProperty? Property { get; init; }
+
+    /// <summary>The name that the document has for the member, or null for a value that is no member.</summary>
+    public string? MemberName => Property is null ? null : PlainList && Property.IsChildrenPhase && Holder?.Property is not null ? Holder.MemberName : OwnerClass?.DocumentName(Property, IsCopy) ?? Property.Name;
+
     public required DocumentNodePath Path { get; init; }
     public required FormatSchema Schema { get; init; }
     public required string Engine { get; init; }
@@ -65,6 +71,15 @@ internal sealed class DocumentSite
     /// <summary>The objects that were read and still need their computed values, in the order of the document.</summary>
     public List<UnfilledObject>? Unfilled { get; init; }
 
+    /// <summary>What the objects of the document share. The first object of a document starts it.</summary>
+    public DocumentParts? Parts { get; init; }
+
+    /// <summary>
+    /// Whether the objects here are copies of objects that live elsewhere in the game, such as the
+    /// units of a battle in an event. A copy names the one that it shows with <c>Of</c> in place of <c>Id</c>.
+    /// </summary>
+    public bool IsCopy { get; init; }
+
     /// <summary>The level of the map that the object stands on, or null when it stands on no level.</summary>
     public int? Level { get; init; }
 
@@ -80,7 +95,7 @@ internal sealed class DocumentSite
     public DocumentSite For(SchemaProperty property, ObjectNode? parent, SchemaClass? ownerClass, JsonValue? original = null) => new()
     {
         Property = property,
-        Path = ownerClass?.MemberPath(Path, property, PlainList) ?? Path.Member(property.Name),
+        Path = ownerClass?.MemberPath(Path, property, PlainList, IsCopy) ?? Path.Member(property.Name),
         Level = Level,
         Original = original,
         Schema = Schema,
@@ -91,6 +106,8 @@ internal sealed class DocumentSite
         OwnerClass = ownerClass,
         Holder = this,
         Unfilled = Unfilled,
+        Parts = Parts,
+        IsCopy = IsCopy || property.HoldsCopies,
     };
 
     public DocumentSite At(DocumentNodePath path, bool element) => new(this) { Path = path, Element = element, Original = null };
@@ -103,6 +120,12 @@ internal sealed class DocumentSite
 
     /// <summary>The site of an object that is read. The first object of a document starts the list of computed values.</summary>
     public DocumentSite WithOwner(JsonObject owner) => new(this) { Owner = owner, Unfilled = Unfilled ?? [] };
+
+    /// <summary>The site of the first object of a document, which starts what the objects share.</summary>
+    public DocumentSite WithParts(DocumentParts parts) => new(this) { Parts = parts };
+
+    /// <summary>The site of an object of a class that holds copies.</summary>
+    public DocumentSite AsCopies() => new(this) { IsCopy = true };
 
     /// <summary>The site of an object whose children stand on a level of the map.</summary>
     public DocumentSite OnLevel(int level) => new(this) { Level = level };

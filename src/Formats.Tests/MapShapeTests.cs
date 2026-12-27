@@ -39,7 +39,7 @@ public sealed class MapShapeTests : FormatsTest
         // are 7, 1007, 2007, 3007, 4007 and 5007, so the third player explored each cell.
         JsonArray? cells = document["Cells"] as JsonArray;
         Assert.Equal(className == "CombatMapLevel", actual: cells is not null);
-        Assert.Equal("""{"$class":"FrozenWaterHexSprite",@"DaysRemaining":1,"CasterPlayer":-1}""".Replace("@", cells is null ? "\"At\":[1,0]," : ""),
+        Assert.Equal("""{"$class":"FrozenWaterHexSprite",@"DaysRemaining":1,"Caster":"None"}""".Replace("@", cells is null ? "\"At\":[1,0]," : ""),
             Compact(cells is null ? ((JsonArray)document["Things"]!).Items[0] : ((JsonArray)((JsonArray)cells.Items[0]).Items[1]).Items[0]));
         Assert.Equal("""["###","###"]""", Compact(((JsonObject)document["Explored"]!)["Player[3]"]!));
         Assert.Equal("""["...","..#"]""", Compact(document["Viewed"]!));
@@ -259,18 +259,7 @@ public sealed class MapShapeTests : FormatsTest
     [Fact]
     public void ADroppedPortMemberIsStoredWithoutThrowingTheImageRefusal()
     {
-        JsonObject player = new JsonObject()
-            .Add("$class", new JsonString("Player"))
-            .Add("StructureOrder", new JsonArray().Add(new JsonInteger(3)));
-        Assert.True(CampaignMapCodec.HoldsDroppedMember(player, Schema));
-        JsonObject alive = new JsonObject().Add("$class", new JsonString("Player")).Add("Status", new JsonString("Alive"));
-        Assert.False(CampaignMapCodec.HoldsDroppedMember(alive, Schema));
-        JsonObject map = new JsonObject()
-            .Add("$class", new JsonString("StrategicMap"))
-            .Add("HeroControl", new JsonObject().Add("HeroOrder", new JsonArray().Add(new JsonInteger(1))));
-        Assert.True(CampaignMapCodec.HoldsDroppedMember(map, Schema));
-
-        string text = """{"Map":{"$container":{"profile":"world-hsm","compression":"none"},"root":{"$class":"StrategicMap","Players":[{"$class":"Player","StructureOrder":[3]}]}}}""";
+        string text = """{"Map":{"$container":{"profile":"world-hsm","compression":"none"},"root":{"$class":"StrategicMap","Players":{"Player[0]":{"StructureOrder":["Structure[3]"]}}}}}""";
         JsonObject document = (JsonObject)JsonReader.Parse(Encoding.UTF8.GetBytes(text), file: "campaign.json");
         int refusals = 0;
         void Watch(object? sender, FirstChanceExceptionEventArgs args)
@@ -371,10 +360,10 @@ public sealed class MapShapeTests : FormatsTest
 
     // A sign is a sprite of a field. Its bit list of the text seen by each player is on the direct path too.
     [Theory]
-    [InlineData("""{"TextSeen":[1,9],"$original":{"TextSeen":{"count":10}}}""")]
-    [InlineData("""{"TextSeen":[1,9],"$original":{"TextSeen":{"default":true,"count":10}}}""")]
-    [InlineData("""{"$original":{"TextSeen":{"default":2}}}""")]
-    [InlineData("""{"TextSeen":[0,15]}""")]
+    [InlineData("""{"Kind":"Surface.Sign","TextSeen":["Player[1]","Player[9]"],"$original":{"TextSeen":{"count":10}}}""")]
+    [InlineData("""{"Kind":"Surface.Sign","TextSeen":["Player[1]","Player[9]"],"$original":{"TextSeen":{"default":true,"count":10}}}""")]
+    [InlineData("""{"Kind":"Surface.Sign","$original":{"TextSeen":{"default":2}}}""")]
+    [InlineData("""{"Kind":"Surface.Sign","TextSeen":["Player[0]","Player[15]"]}""")]
     public void ABitListRoundTripsThroughBothBackends(string text)
     {
         SchemaClass classValue = Schema.Get("Sign");
@@ -387,9 +376,9 @@ public sealed class MapShapeTests : FormatsTest
     }
 
     [Theory]
-    [InlineData("""{"TextSeen":[1000001]}""", Codes.Range, "root.TextSeen[0]")]
-    [InlineData("""{"TextSeen":[3,1]}""", Codes.Range, "root.TextSeen[1]")]
-    [InlineData("""{"TextSeen":{"default":false,"bits":[]}}""", Codes.Type, "root.TextSeen")]
+    [InlineData("""{"Kind":"Surface.Sign","TextSeen":["Player[1000001]"]}""", Codes.Range, "root.TextSeen[0]")]
+    [InlineData("""{"Kind":"Surface.Sign","TextSeen":[3,1]}""", Codes.Type, "root.TextSeen[0]")]
+    [InlineData("""{"Kind":"Surface.Sign","TextSeen":{"default":false,"bits":[]}}""", Codes.Type, "root.TextSeen")]
     [InlineData("""{"Text":1,"$original":3}""", Codes.Type, "root.$original")]
     public void AMalformedBitListIsRefusedWithItsPath(string text, string code, string path)
     {

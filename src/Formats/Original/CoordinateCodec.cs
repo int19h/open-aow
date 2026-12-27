@@ -183,7 +183,7 @@ internal sealed class CoordinateCodec : PropertyCodec
     {
         if (value is not RecordNode node)
         {
-            throw site.Mismatch($"{site.Property?.Name ?? "The value"} is a coordinate.");
+            throw site.Mismatch($"{site.MemberName ?? "The value"} is a coordinate.");
         }
 
         if (node.Members.Count == 0)
@@ -220,7 +220,7 @@ internal sealed class CoordinateCodec : PropertyCodec
     {
         if (value is not JsonObject objectValue)
         {
-            throw site.Mismatch($"{site.Property?.Name ?? "The value"} is a coordinate.", at: value);
+            throw site.Mismatch($"{site.MemberName ?? "The value"} is a coordinate.", at: value);
         }
 
         RejectUnknown(objectValue, (member, code, message) => site.At(site.Path.Member(member.Name), element: false).Fail(code, message, at: member.Value, value: member.Name));

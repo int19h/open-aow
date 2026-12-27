@@ -62,6 +62,12 @@ public sealed class ClassRegistryTests
             {
                 Assert.True(classValue.PropertyByName(member) is not null, userMessage: $"{name} has no member {member}.");
             }
+
+            // A rule that looks for a number does nothing at a name, and no message says so.
+            foreach (ContentRule rule in rules.Where(static rule => rule is not (Reference or ReferenceList)))
+            {
+                Assert.All(rule.Members, member => Assert.True(classValue.PropertyByName(member) is { Names: null, Keys: null }, userMessage: $"The rule {rule.GetType().Name} of {name}.{member} reads numbers, and the document has names."));
+            }
         }
         foreach (string name in FormatVersions.FlatMappings)
         {

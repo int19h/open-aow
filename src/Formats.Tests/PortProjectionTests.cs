@@ -57,6 +57,11 @@ public sealed class PortProjectionTests : FormatsTest
         Assert.Equal(id, property.Id);
         Assert.Equal("drop", property.Projection);
         JsonObject document = new JsonObject().Add(member, documentValue ?? new JsonArray());
+        if (className == "Player")
+        {
+            _ = document.Add("Race", new JsonString("Human")).Add("LeaderSetup", new JsonObject().Add("Kind", new JsonString("Human.Leader")));
+        }
+
         ConversionException refused = Assert.Throws<ConversionException>(() => Export(Strict(), document, className));
         Assert.Contains($"{className}.{member}", refused.Diagnostic.Message);
         List<string> losses = [];

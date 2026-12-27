@@ -380,6 +380,7 @@ internal static class ClassRegistry
         _ = EngineClass.Register(OwningNode.ClassId, static owner => new ConstructionControlList(owner));
         _ = EngineClass.Register(CosmagicSurgeryEnchantment.ClassId, static owner => new CosmagicSurgeryEnchantment(owner));
         _ = EngineClass.Register(DamageCombatAction.ClassId, static owner => new DamageCombatAction(owner));
+        _ = EngineClass.Register(OwningNode.ClassId, static owner => new DiplomaticRelationHistory(owner));
         _ = EngineClass.Register(DiplomaticRelationHistoryList.ClassId, static owner => new DiplomaticRelationHistoryList(owner));
         _ = EngineClass.Register(EngineObject.ClassId, static owner => new DispelMagicCombatAction(owner));
         _ = EngineClass.Register(EngineObject.ClassId, static (owner, holder) => RefuseWithoutCatalogId<DurationAbility>());

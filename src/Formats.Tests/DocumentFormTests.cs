@@ -42,8 +42,8 @@ public sealed class DocumentFormTests
 
     // The original stores no nil object and no empty list of ability data, so nothing says that they are absent.
     [Theory]
-    [InlineData("""{"UnitId":5}""", false)]
-    [InlineData("""{"UnitId":5,"$original":{"AbilityDataIds":[],"LegacyGroup":null}}""", true)]
+    [InlineData("""{"Id":"Unit[5]","Kind":"Human.Archer"}""", false)]
+    [InlineData("""{"Id":"Unit[5]","Kind":"Human.Archer","$original":{"AbilityDataIds":[],"LegacyGroup":null}}""", true)]
     public void ADefaultThatTheOriginalLeavesOutIsResidueOnlyWhenItIsStored(string json, bool stored)
     {
         Assert.Equal(json, Again("Unit", json));
@@ -55,10 +55,10 @@ public sealed class DocumentFormTests
     // them at its default.
     [Theory]
     [InlineData("PassiveAIGroup", "IndependentRelation", """{"IndependentRelation":"Human"NOTE}""")]
-    [InlineData("Hero", "HeroItems", """{"Worn":{}NOTE}""")]
+    [InlineData("Hero", "HeroItems", """{"Kind":"Human.Hero","Worn":{}NOTE}""")]
     [InlineData("CombatUnit", "Troop", """{"Troop":nullNOTE}""")]
     [InlineData("ArmyView", "MoraleValues", """{"MoraleValues":[]NOTE}""")]
-    [InlineData("ArmyId", "UnitIds", """{"UnitIds":[]NOTE}""")]
+    [InlineData("ArmyId", "UnitIds", """{"Units":[]NOTE}""")]
     [InlineData("GlobalMagicControl", "NextEnchantmentId", """{"NextEnchantmentId":1NOTE}""")]
     public void AMemberThatTheDocumentStatesIsNotAbsent(string className, string member, string json)
     {
@@ -69,7 +69,7 @@ public sealed class DocumentFormTests
         Assert.NotNull(stated.Find(member));
         Assert.DoesNotContain("$absent", Write(className, node: stated), comparisonType: StringComparison.Ordinal);
 
-        string documentName = json.Split('"')[1];
+        string documentName = member switch { "HeroItems" => "Worn", "UnitIds" => "Units", _ => member };
         JsonObject left = (JsonObject)JsonReader.Parse(json.Replace("NOTE", note));
         _ = left.Remove(documentName);
         ObjectNode absent = Read(className, json: JsonWriter.ToMinimalText(left));
@@ -82,7 +82,7 @@ public sealed class DocumentFormTests
     [Fact]
     public void AnUnusualDefaultOfAnEmptyListThatTheOriginalLeavesOutIsKept()
     {
-        const string jsonText = """{"$original":{"AbilityDataIds":{"default":7}}}""";
+        const string jsonText = """{"Kind":"Human.Archer","$original":{"AbilityDataIds":{"default":7}}}""";
         Assert.Equal(jsonText, Again("Unit", json: jsonText));
         Assert.Equal(7, ((DefaultListNode)Read("Unit", json: jsonText).Find("AbilityDataIds")!).Default);
     }
@@ -112,9 +112,9 @@ public sealed class DocumentFormTests
     // The bag names a place from 1, the worn items their part of the body, a player has the number
     // of its position, and a map holds its levels without a list around them.
     [Theory]
-    [InlineData("Hero", "Inventory", """[{"$class":"Item","Place":1,"ItemId":3},{"$class":"Item","Place":9,"ItemId":4}]""", new[] { 0, 8 })]
-    [InlineData("Hero", "Worn", """{"Attack":{"$class":"Item","ItemId":3},"RightRing":{"$class":"Item","ItemId":4}}""", new[] { 0, 5 })]
-    [InlineData("StrategicMap", "Players", """[{"$class":"Player","LeaderSetup":{"SpherePicksMax":2},"MagicControl":{"ResearchPercentage":40}},{"$class":"Player","LeaderSetup":{"SpherePicksMax":3},"MagicControl":{"ResearchPercentage":50}}]""", new[] { 0, 1 })]
+    [InlineData("Hero", "Inventory", """[{"$class":"Item","Place":1,"Id":"Item[3]"},{"$class":"Item","Place":9,"Id":"Item[4]"}]""", new[] { 0, 8 })]
+    [InlineData("Hero", "Worn", """{"Attack":{"$class":"Item","Id":"Item[3]"},"RightRing":{"$class":"Item","Id":"Item[4]"}}""", new[] { 0, 5 })]
+    [InlineData("StrategicMap", "Players", """{"Player[0]":{"Race":"Human","LeaderSetup":{"Kind":"Human.Hero","SpherePicksMax":2},"MagicControl":{"ResearchPercentage":40}},"Player[1]":{"Race":"Human","LeaderSetup":{"Kind":"Human.Hero","SpherePicksMax":3},"MagicControl":{"ResearchPercentage":50}}}""", new[] { 0, 1 })]
     [InlineData("StrategicMap", "Map", """{"Width":3}""", new[] { 6 })]
     [InlineData("StrategicMap", "Map", """[{},{}]""", new[] { 6, 7 })]
     [InlineData("StrategicMap", "Map", """[{},{"$original":{"$slot":9}}]""", new[] { 6, 9 })]
@@ -122,7 +122,8 @@ public sealed class DocumentFormTests
     [InlineData("GamePack", "UnitResources", """[{"$class":"UnitResource","$original":{"$slot":2}}]""", new[] { 2 })]
     public void AListNamesItsSlots(string className, string member, string json, int[] slots)
     {
-        string document = $$"""{"{{member}}":{{json}}}""";
+        string kind = className == "Hero" ? "\"Kind\":\"Human.Hero\"," : "";
+        string document = $$"""{{{kind}}"{{member}}":{{json}}}""";
         ObjectNode node = Read(className, json: document);
         string written = Write(className, node);
         Assert.Equal(((JsonObject)JsonReader.Parse(document))[member] is { } expected ? JsonWriter.ToMinimalText(expected) : null,
@@ -136,9 +137,9 @@ public sealed class DocumentFormTests
     [Fact]
     public void TheOrderOfNamedItemsMeansNothing()
     {
-        ObjectNode hero = Read("Hero", json: """{"Worn":{"RightRing":{"$class":"Item","ItemId":4},"Attack":{"$class":"Item","ItemId":3}}}""");
+        ObjectNode hero = Read("Hero", json: """{"Kind":"Human.Hero","Worn":{"RightRing":{"$class":"Item","Id":"Item[4]"},"Attack":{"$class":"Item","Id":"Item[3]"}}}""");
         Assert.Equal([0, 5], ((ChildListNode)((ObjectNode)hero.Find("HeroItems")!).Find("Children")!).Children.Select(static child => child.Slot ?? -1));
-        Assert.Equal("""{"Worn":{"Attack":{"$class":"Item","ItemId":3},"RightRing":{"$class":"Item","ItemId":4}}}""", Write("Hero", node: hero));
+        Assert.Equal("""{"Kind":"Human.Hero","Worn":{"Attack":{"$class":"Item","Id":"Item[3]"},"RightRing":{"$class":"Item","Id":"Item[4]"}}}""", Write("Hero", node: hero));
     }
 
     // A person deletes a place or writes another one, and the stored form of the old place goes with it.
@@ -155,11 +156,11 @@ public sealed class DocumentFormTests
         => Assert.Equal(expected ?? json, Again(className, json));
 
     [Theory]
-    [InlineData("Hero", """{"Inventory":[{"$class":"Item"}]}""", Codes.MissingMember, "root.Inventory[0]")]
-    [InlineData("Hero", """{"Inventory":[{"$class":"Item","Place":0}]}""", Codes.Range, "root.Inventory[0].Place")]
-    [InlineData("Hero", """{"Inventory":[{"$class":"Item","Place":10}]}""", Codes.Range, "root.Inventory[0].Place")]
-    [InlineData("Hero", """{"Inventory":[{"$class":"Item","Place":2},{"$class":"Item","Place":2}]}""", Codes.Slot, "root.Inventory[1]")]
-    [InlineData("StrategicMap", """{"Players":[{"$class":"Player"},{"$class":"Player","PlayerIndex":1}]}""", Codes.Computed, "root.Players[1].PlayerIndex")]
+    [InlineData("Hero", """{"Kind":"Human.Hero","Inventory":[{"$class":"Item"}]}""", Codes.MissingMember, "root.Inventory[0]")]
+    [InlineData("Hero", """{"Kind":"Human.Hero","Inventory":[{"$class":"Item","Place":0}]}""", Codes.Range, "root.Inventory[0].Place")]
+    [InlineData("Hero", """{"Kind":"Human.Hero","Inventory":[{"$class":"Item","Place":10}]}""", Codes.Range, "root.Inventory[0].Place")]
+    [InlineData("Hero", """{"Kind":"Human.Hero","Inventory":[{"$class":"Item","Place":2},{"$class":"Item","Place":2}]}""", Codes.Slot, "root.Inventory[1]")]
+    [InlineData("StrategicMap", """{"Players":{"Player[0]":{"Race":"Human","LeaderSetup":{"Kind":"Human.Hero"}},"Player[1]":{"Race":"Elf","LeaderSetup":{"Kind":"Human.Hero"},"PlayerIndex":1}}}""", Codes.Computed, "root.Players.Player[1].PlayerIndex")]
     [InlineData("GamePack", """{"UnitResources":[{"$class":"UnitResource","$slot":2}]}""", Codes.ReservedMember, "root.UnitResources[0].$slot")]
     [InlineData("GamePack", """{"UnitResources":{"Children":[]}}""", Codes.Type, "root.UnitResources")]
     public void AWrongSlotIsRefusedWithItsPath(string className, string json, string code, string path)
@@ -178,7 +179,7 @@ public sealed class DocumentFormTests
     [Fact]
     public void AMemberAtItsDefaultIsLeftOutAndAnAbsentOneIsNamed()
     {
-        Assert.Equal("{}", Again("PassiveAIGroup", json: """{"GroupId":0,"TransporterId":-1,"Player":0}"""));
+        Assert.Equal("{}", Again("PassiveAIGroup", json: """{"Id":"AIGroup[0]","Transporter":"None","Player":"Player[0]"}"""));
         ObjectNode stored = Read("PassiveAIGroup", json: "{}");
         Assert.Null(stored.Find("TransporterId"));
         ObjectNode absent = Read("PassiveAIGroup", json: """{"$original":{"$absent":["IndependentRelation"]}}""");

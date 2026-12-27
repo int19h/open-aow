@@ -33,6 +33,9 @@ public static class CatalogMaps
         Register("spells", subject: "a spell", numberWord: "Spell", table: Spells);
         Register("abilities", subject: "an ability", numberWord: "Ability", table: Abilities);
         Register("constructionControls", subject: "a construction control", numberWord: "ConstructionControl", table: ConstructionControls);
+        Register("faces", subject: "a face", numberWord: "Face", table: Faces);
+        Register("unitGraphics", subject: "a picture of a unit", numberWord: "UnitGraphics", table: UnitGraphics);
+        Register("itemGraphics", subject: "a picture of an item", numberWord: "ItemGraphics", table: ItemGraphics);
         Register("mapObjects", subject: "an object of the world map", numberWord: "MapObject", table: MapObjects, library: "scenario");
         Register("battleObjects", subject: "an object of a battle map", numberWord: "MapObject", table: MapObjects, library: "combat");
     }

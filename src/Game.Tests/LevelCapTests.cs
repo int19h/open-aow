@@ -443,7 +443,7 @@ public sealed class LevelCapTests(ITestOutputHelper output)
         => new JsonObject().Add("SpellLevel", new JsonInteger(level));
 
     private static JsonObject HeroJson(int level)
-        => new JsonObject().Add("HeroName", new JsonString("Squire")).Add("Level", new JsonInteger(level));
+        => new JsonObject().Add("Kind", new JsonString("Human.Hero")).Add("HeroName", new JsonString("Squire")).Add("Level", new JsonInteger(level));
 
     private static JsonObject CityJson(int size)
     {
@@ -482,7 +482,7 @@ public sealed class LevelCapTests(ITestOutputHelper output)
         int count = 0;
         foreach (JsonValue pair in pairs.Items)
         {
-            if (pair is JsonArray cells && cells.Items.Count == 2 && cells.Items[0] is JsonInteger terrain && terrain.Value >= 0)
+            if (pair is JsonArray { Items: [JsonString { Value: not "None" } or JsonInteger { Value: >= 0 }, _] })
             {
                 count++;
             }

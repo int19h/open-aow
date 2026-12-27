@@ -276,6 +276,7 @@ public sealed class SchemaClass
         Mapping = source["mapping"] is JsonObject mapping ? new SchemaMapping(mapping) : null;
         OwnListName = (source["list"] as JsonString)?.Value;
         OwnChildClass = (source["childClass"] as JsonString)?.Value;
+        OwnHoldsCopies = source["copies"] is JsonBoolean { Value: true };
         OwnLayers = source["layers"] is JsonArray layers ? [.. layers.Items.Select(static layer => ((JsonString)layer).Value)] : null;
         OwnLayer = (source["layer"] as JsonString)?.Value;
         OwnMoveMarks = MoveMarks.Parse(source["moveMarks"], path: Name);
@@ -328,6 +329,11 @@ public sealed class SchemaClass
 
     /// <summary>The class of a child that states none, or null when each child states its class.</summary>
     internal string? ChildClass => OwnChildClass ?? Parent?.ChildClass;
+
+    private bool OwnHoldsCopies { get; }
+
+    /// <summary>The objects in an object of this class are copies of objects that live elsewhere in the game.</summary>
+    internal bool HoldsCopies => OwnHoldsCopies || Parent?.HoldsCopies == true;
 
     private IReadOnlyList<string>? OwnLayers { get; }
 
@@ -528,7 +534,7 @@ public sealed class SchemaClass
                 continue;
             }
 
-            foreach (string name in property.Codec.DocumentMembers(this) ?? [DocumentName(property)])
+            foreach (string name in property.Codec.DocumentMembers(this) ?? (property.IsIdentity ? [DocumentName(property), SchemaProperty.CopyName] : [DocumentName(property)]))
             {
                 if (!_byDocumentName.TryAdd(name, property))
                 {
@@ -597,14 +603,14 @@ public sealed class SchemaClass
     internal IReadOnlyCollection<string> DocumentNames => _byDocumentName.Keys;
 
     /// <summary>The name of a member in the document. The children of a node take the name that the class gives its list.</summary>
-    internal string DocumentName(SchemaProperty property) => property.DocumentName ?? (property.IsChildrenPhase ? ListName : property.Name);
+    internal string DocumentName(SchemaProperty property, bool isCopy = false) => property.IsIdentity && isCopy ? SchemaProperty.CopyName : property.DocumentName ?? (property.IsChildrenPhase ? ListName : property.Name);
 
     /// <summary>
     /// The path of a member in the document. The list of a plain list stands at the path of its
     /// object. The root of a document is always an object.
     /// </summary>
-    internal DocumentNodePath MemberPath(DocumentNodePath path, SchemaProperty property, bool plainList)
-        => plainList && property.IsChildrenPhase && !path.IsRoot ? path : path.Member(DocumentName(property));
+    internal DocumentNodePath MemberPath(DocumentNodePath path, SchemaProperty property, bool plainList, bool isCopy)
+        => plainList && property.IsChildrenPhase && !path.IsRoot ? path : path.Member(DocumentName(property, isCopy));
 
     /// <summary>
     /// The document value of a member that is left out, or null when the member has none and its
@@ -657,12 +663,17 @@ public sealed class SchemaProperty
         ImageIds = ImageIdList(Id, DataId, Codec);
         DocumentName = (source["document"] as JsonString)?.Value;
         Default = source["default"];
-        IsWritten = source["written"] is JsonBoolean { Value: true };
+        IsRequired = source["required"] is JsonBoolean { Value: true };
+        IsWritten = IsRequired || source["written"] is JsonBoolean { Value: true };
         IsUnstored = source["unstored"] is JsonBoolean { Value: true };
         IsStored = source["stored"] is JsonBoolean { Value: true };
         IsOptional = source["optional"] is JsonBoolean { Value: true };
         IsClassFact = source["classFact"] is JsonBoolean { Value: true };
         Slots = SlotForm.Parse(source["slots"], path: $"{owner.Name}.{Name}");
+        Keys = TableKeys.Parse(source["keys"], path: $"{owner.Name}.{Name}");
+        IsIdentity = source["identity"] is JsonBoolean { Value: true };
+        IsPooled = source["pool"] is JsonBoolean { Value: true };
+        HoldsCopies = source["copies"] is JsonBoolean { Value: true };
         Computed = ComputedRule.Parse(source["computed"], path: $"{owner.Name}.{Name}");
         Names = NumberNames.Parse(source["names"], path: $"{owner.Name}.{Name}", isSet: Codec.IsSetOfNumbers);
         Place = source["place"] is JsonBoolean { Value: true } && Codec is IntegerCodec packed
@@ -731,6 +742,12 @@ public sealed class SchemaProperty
     /// <summary>The writer keeps the member at its default, so that a document reads without the schema.</summary>
     internal bool IsWritten { get; }
 
+    /// <summary>
+    /// Whether a document without the member is refused. The game always has a value here, and none
+    /// ends in an error after the load. The writer states the member, a none included.
+    /// </summary>
+    internal bool IsRequired { get; }
+
     /// <summary>Whether the original leaves out this member at its default, although it stores the default of other members of the kind.</summary>
     internal bool IsUnstored { get; }
 
@@ -745,9 +762,9 @@ public sealed class SchemaProperty
 
     /// <summary>
     /// Whether an original without the member holds the entry 0 of a catalog. The original leaves
-    /// out the zero, and a document without the member says that there is no entry.
+    /// out the zero, and a document without the member says that there is no entry, or is refused.
     /// </summary>
-    internal bool HoldsEntryZeroWhenAbsent => IsStored && Codec.LeavesDefaultOut && Names?.NamesZero == true;
+    internal bool HoldsEntryZeroWhenAbsent => IsStored && Codec.LeavesDefaultOut && Names is not null && (IsRequired || Names.NamesZero);
 
     /// <summary>
     /// Whether the game does something else when the original does not store the member, so an empty
@@ -763,6 +780,21 @@ public sealed class SchemaProperty
 
     /// <summary>The rule that gives the value of the member, or null when the document states it.</summary>
     internal ComputedRule? Computed { get; }
+
+    /// <summary>The names of the positions of the member, which is then a table in the document, or null for a plain list.</summary>
+    internal TableKeys? Keys { get; }
+
+    /// <summary>The name of the member in a copy of an object, in place of the name of its identity.</summary>
+    internal const string CopyName = "Of";
+
+    /// <summary>Whether the member is the number by which the game finds the object. A copy has it as <see cref="CopyName"/>.</summary>
+    internal bool IsIdentity { get; }
+
+    /// <summary>Whether the document has the object of the member in the pool of its root, and here its name.</summary>
+    internal bool IsPooled { get; }
+
+    /// <summary>Whether the objects in the member are copies of objects that live elsewhere.</summary>
+    internal bool HoldsCopies { get; }
 
     /// <summary>The names of the numbers of the member, or null when the document holds the number.</summary>
     internal NumberNames? Names { get; }

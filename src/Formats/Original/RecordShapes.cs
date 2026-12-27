@@ -52,7 +52,7 @@ internal sealed partial class CatalogRecordCodec : PropertyCodec
 
         if (value is not RecordNode node)
         {
-            throw site.Mismatch($"{site.Property?.Name ?? TypeName} is a record.");
+            throw site.Mismatch($"{site.MemberName ?? TypeName} is a record.");
         }
 
         JsonObject json = new();
@@ -97,7 +97,7 @@ internal sealed partial class CatalogRecordCodec : PropertyCodec
 
         if (value is not JsonObject objectValue)
         {
-            throw site.Mismatch($"{site.Property?.Name ?? TypeName} is a record.", at: value);
+            throw site.Mismatch($"{site.MemberName ?? TypeName} is a record.", at: value);
         }
 
         CheckNames(objectValue, info, site);
@@ -242,11 +242,11 @@ internal sealed class BitArrayCodec(string countName) : PropertyCodec
 
         if (value is not BitArrayNode node)
         {
-            throw site.Mismatch($"{site.Property?.Name ?? "The value"} is a bit array.");
+            throw site.Mismatch($"{site.MemberName ?? "The value"} is a bit array.");
         }
 
         JsonValue json = Document(node.Indices);
-        _ = Pack(node.Count, value: json, site.Context, site.Path, name: site.Property?.Name ?? "The value");
+        _ = Pack(node.Count, value: json, site.Context, site.Path, name: site.MemberName ?? "The value");
         return json;
     }
 
@@ -258,7 +258,7 @@ internal sealed class BitArrayCodec(string countName) : PropertyCodec
         }
 
         int count = DocumentCount(site, indices: value);
-        byte[] bytes = Pack(count, value, site.Context, site.Path, name: site.Property?.Name ?? "The value");
+        byte[] bytes = Pack(count, value, site.Context, site.Path, name: site.MemberName ?? "The value");
         int[] indices = Unpack(count, bytes, site);
         return new BitArrayNode(count, indices);
     }
@@ -416,9 +416,9 @@ internal sealed partial class RawBooleanCodec : PropertyCodec
             ? new JsonBoolean(bit.Value)
             : value is IntegerNode { Width: 1, Signed: false } number
             ? number.Value is < 0 or > 255
-                ? throw site.Fail(Codes.Range, message: $"{site.Property?.Name ?? "The value"} is outside its storage range.", value: Text(number.Value), constraint: "0 to 255")
+                ? throw site.Fail(Codes.Range, message: $"{site.MemberName ?? "The value"} is outside its storage range.", value: Text(number.Value), constraint: "0 to 255")
                 : (JsonValue)new JsonInteger(number.Value)
-            : throw site.Mismatch($"{site.Property?.Name ?? "The value"} is a boolean.");
+            : throw site.Mismatch($"{site.MemberName ?? "The value"} is a boolean.");
     }
 
     internal override TreeValue? ReadTree(JsonValue value, DocumentSite site)
@@ -427,9 +427,9 @@ internal sealed partial class RawBooleanCodec : PropertyCodec
             ? new BooleanNode(bit.Value)
             : value is JsonInteger number
             ? number.Value is < 0 or > 255
-                ? throw site.Fail(Codes.Range, message: $"{site.Property?.Name ?? "The value"} is outside its storage range.", at: value, value: Text(number.Value), constraint: "0 to 255")
+                ? throw site.Fail(Codes.Range, message: $"{site.MemberName ?? "The value"} is outside its storage range.", at: value, value: Text(number.Value), constraint: "0 to 255")
                 : number.Value is 0 or 1 ? new BooleanNode(number.Value != 0) : new IntegerNode(1, signed: false, number.Value)
-            : throw site.Mismatch($"{site.Property?.Name ?? "The value"} is a boolean.", at: value);
+            : throw site.Mismatch($"{site.MemberName ?? "The value"} is a boolean.", at: value);
     }
 
     /// <summary>The document value of a raw boolean byte: false, true, or the integer of any other byte.</summary>

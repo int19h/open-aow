@@ -61,7 +61,7 @@ public sealed class ResourceShapeTests : FormatsTest
     {
         byte[] bytes = [3, 0, 0, 0, 1, 0xFE, 0xFE, 4, 0x7F, 0x80];
         JsonValue value = Decode("MapObjectResource", property: "TerrainList", bytes);
-        Assert.Equal("[[1,-2],[-2,4],[127,-128]]", Compact(value));
+        Assert.Equal("""[["Grass",-2],[-2,"Road"],[127,-128]]""", Compact(value));
         Assert.Equal(bytes, Encode("MapObjectResource", property: "TerrainList", value));
         Assert.Equal("[]", Compact(Decode("MapObjectResource", property: "TerrainList", bytes: [0, 0, 0, 0])));
     }
@@ -69,7 +69,7 @@ public sealed class ResourceShapeTests : FormatsTest
     [Theory]
     [InlineData("[[1,2,3]]", Codes.Type, "root.TerrainList[0]")]
     [InlineData("[[128,0]]", Codes.Range, "root.TerrainList[0][0]")]
-    [InlineData("[[0,\"a\"]]", Codes.Type, "root.TerrainList[0][1]")]
+    [InlineData("[[0,\"a\"]]", Codes.UnknownName, "root.TerrainList[0][1]")]
     [InlineData("""{"pairs":[]}""", Codes.Type, "root.TerrainList")]
     public void AMalformedTerrainListIsRefused(string json, string code, string path)
         => Refused("MapObjectResource", property: "TerrainList", json, code, path);
@@ -81,7 +81,7 @@ public sealed class ResourceShapeTests : FormatsTest
         byte[] bytes = [0, 0, 0, 0, 5, 0, 0, 0xFF, 0, 0, 0, 0];
         JsonObject owner = Grid(width: 3, height: 2);
         JsonValue value = Decode("FloodControl", property: "OriginalTerrain", bytes, owner);
-        Assert.Equal("""[{"X":2,"Y":0,"Terrain":5,"Overlay":0},{"X":0,"Y":1,"Terrain":0,"Overlay":-1}]""", Compact(value));
+        Assert.Equal("""[{"X":2,"Y":0,"Terrain":"Wasteland","Overlay":"Mountain"},{"X":0,"Y":1,"Terrain":"Water","Overlay":"None"}]""", Compact(value));
         Assert.Equal(bytes, Encode("FloodControl", property: "OriginalTerrain", value, owner));
         Assert.Equal(new byte[12], Encode("FloodControl", property: "OriginalTerrain", value: new JsonArray(), owner));
         ConversionException truncated = Assert.Throws<ConversionException>(() => Decode("FloodControl", property: "OriginalTerrain", bytes: [0, 0], owner));
@@ -193,14 +193,14 @@ public sealed class ResourceShapeTests : FormatsTest
         resource.Add("ImageLibrary", new BytesNode(Library()));
         resource.Add("ImageSequenceList", Node("MapObjectResource", property: "ImageSequenceList", value: Sequences(nil: 1, next: 1)));
         JsonObject document = BothBackends("MapObjectResource", node: resource);
-        Assert.Equal("[[1,-2],[-128,127]]", Compact(document["TerrainList"]!));
+        Assert.Equal("""[["Grass",-2],[-128,127]]""", Compact(document["TerrainList"]!));
         Assert.Equal(SequencesText, Compact(document["ImageSequenceList"]!));
 
         ObjectNode flood = new(null, slot: null);
         flood.Add("Width", new IntegerNode(4, signed: true, value: 2));
         flood.Add("Height", new IntegerNode(4, signed: true, value: 1));
         flood.Add("OriginalTerrain", new BytesNode([0, 0, 3, 0xFE]));
-        Assert.Equal("""[{"X":1,"Y":0,"Terrain":3,"Overlay":-2}]""", Compact(BothBackends("FloodControl", node: flood)["OriginalTerrain"]!));
+        Assert.Equal("""[{"X":1,"Y":0,"Terrain":"Snow","Overlay":-2}]""", Compact(BothBackends("FloodControl", node: flood)["OriginalTerrain"]!));
 
         foreach ((int bits, string? text) in new[] { (0x3DCCCCCD, "0.1"), (int.MinValue, """{"$bits":"00000080"}"""), (0x7FC00001, """{"$bits":"0100c07f"}""") })
         {

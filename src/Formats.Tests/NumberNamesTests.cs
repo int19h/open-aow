@@ -24,14 +24,19 @@ public sealed class NumberNamesTests
     [Theory]
     [InlineData("Hero", "Race", "Elf", 4)]
     [InlineData("Hero", "Race", "Race[77]", 77)]
+    [InlineData("Hero", "FaceIndex", "WhiteBeardedHumanLeader", 1)]
+    [InlineData("Hero", "FaceIndex", "Face[4]", 4)]
+    [InlineData("CosmagicSurgeryEnchantment", "FaceIndex", "WhiteBeardedHumanLeader", 1)]
+    [InlineData("Item", "ItemGraphicsIndex", "SwordOfDarkness", 1)]
+    [InlineData("HeroResource", "UnitGraphicsResourceIndex", "HumanPriest", 1)]
     [InlineData("UnitProduction", "UnitIndex", "Human.Swordsman", 3)]
     [InlineData("UnitProduction", "UnitIndex", "UnitKind[64]", 64)]
     [InlineData("Hero", "CastingSpellId", "Hatred", 46)]
     [InlineData("City", "Race", "Random", -1)]
     [InlineData("City", "Race", "Race[-2]", -2)]
-    [InlineData("City", "Race", "FirstAlly", -3)]
-    [InlineData("City", "Race", "SecondAlly", -4)]
-    [InlineData("City", "Race", "ThirdAlly", -5)]
+    [InlineData("City", "Race", "Ally1", -3)]
+    [InlineData("City", "Race", "Ally2", -4)]
+    [InlineData("City", "Race", "Ally3", -5)]
     [InlineData("PassiveAIGroup", "IndependentRelation", "Evil", -4)]
     [InlineData("CombatPlayer", "IndependentRelation", "Evil", 252)]
     [InlineData("City", "WallType", "Stone", 2)]
@@ -41,7 +46,8 @@ public sealed class NumberNamesTests
     {
         SchemaClass known = Class(className);
         string document = known.DocumentName(known.PropertyByName(member)!);
-        ObjectNode node = Read(className, json: $$"""{"{{document}}":"{{name}}"}""");
+        string kind = className switch { "Hero" => "\"Kind\":\"Human.Hero\",", "City" => "\"Kind\":\"Surface.City.1\",", _ => "" };
+        ObjectNode node = Read(className, json: $$"""{{{kind}}"{{document}}":"{{name}}"}""");
         Assert.Equal(number, ((IntegerNode)node.Find(member)!).Value);
         Assert.Contains($"\"{document}\":\"{name}\"", Write(className, node), comparisonType: StringComparison.Ordinal);
     }
@@ -52,20 +58,89 @@ public sealed class NumberNamesTests
     {
         ObjectNode empty = new(className: null, slot: null);
         Assert.Contains("\"Race\":\"Human\"", Write("Hero", node: empty), comparisonType: StringComparison.Ordinal);
-        ObjectNode human = Read("Hero", json: """{"Race":"Human"}""");
+        ObjectNode human = Read("Hero", json: """{"Kind":"Human.Hero","Race":"Human"}""");
         Assert.Null(human.Find("Race"));
 
-        ObjectNode none = Read("Hero", json: "{}");
+        ObjectNode none = Read("Hero", json: """{"Kind":"Human.Hero"}""");
         Assert.Equal(-1, ((IntegerNode)none.Find("Race")!).Value);
         Assert.DoesNotContain("Race", Write("Hero", node: none), comparisonType: StringComparison.Ordinal);
 
         // An original file that stores the zero gets it back.
-        ObjectNode stored = Read("Hero", json: """{"Race":"Human","$original":{"Race":0}}""");
+        ObjectNode stored = Read("Hero", json: """{"Kind":"Human.Hero","Race":"Human","$original":{"Race":0}}""");
         Assert.Equal(0, ((IntegerNode)stored.Find("Race")!).Value);
         string text = Write("Hero", node: stored);
         Assert.Contains("\"Race\":\"Human\"", text, comparisonType: StringComparison.Ordinal);
         Assert.Contains("$original", text, comparisonType: StringComparison.Ordinal);
         Assert.Equal(0, ((IntegerNode)Read("Hero", json: text).Find("Race")!).Value);
+    }
+
+    /// <summary>The game writes these members always, and a missing one ends in an error after the load.</summary>
+    [Theory]
+    [InlineData("Player", "Race")]
+    [InlineData("Hero", "Kind")]
+    [InlineData("Unit", "Kind")]
+    [InlineData("UnitProduction", "Kind")]
+    [InlineData("CommandCombatAction", "Ability")]
+    [InlineData("CommandedAbilityData", "CommandAbility")]
+    [InlineData("ConstructStructureTokenEvent", "Control")]
+    [InlineData("CombatUnit", "Troop")]
+    [InlineData("UnitEnchantmentAbilityData", "Enchantment")]
+    [InlineData("CombatEventLog", "Logbook")]
+    [InlineData("DiplomaticActionEventLog", "Action")]
+    public void AMemberThatTheGameNeedsIsNotLeftOut(string className, string member)
+    {
+        FormatDiagnostic refusal = Refusal(className, json: "{}");
+        Assert.Equal((Codes.MissingMember, $"root.{member}", $"Class {className} needs {member}."), (refusal.Code, refusal.Path, refusal.Message));
+    }
+
+    /// <summary>The independents have no race, and the document says so.</summary>
+    [Fact]
+    public void ThePlayerOfTheIndependentsHasTheRaceNone()
+    {
+        ObjectNode independents = Read("Player", json: """{"Race":"None","LeaderSetup":{"Kind":"Human.Leader"}}""");
+        Assert.Equal(-1, ((IntegerNode)independents.Find("PlayerRace")!).Value);
+        Assert.Contains("\"Race\":\"None\"", Write("Player", node: independents), comparisonType: StringComparison.Ordinal);
+    }
+
+    /// <summary>An entry of another library has no name, and the name of an entry of the system library means another one.</summary>
+    [Theory]
+    [InlineData("Hero", """{"Kind":"Human.Hero","LibraryHero":"Conan","LibraryName":"Mine"}""", "root.LibraryHero", "LibraryHero[1]")]
+    [InlineData("Item", """{"LibraryName":"Mine","Kind":"HelmOfGlory"}""", "root.Kind", "ItemKind[1]")]
+    public void ANameOfTheSystemLibraryIsRefusedWithAnotherLibrary(string className, string json, string path, string form)
+    {
+        FormatDiagnostic refusal = Refusal(className, json);
+        Assert.Equal((Codes.UnknownName, path, $"The entries of the library \"Mine\" have no names. Give the number of the entry as \"{form}\"."), (refusal.Code, refusal.Path, refusal.Message));
+    }
+
+    [Theory]
+    [InlineData("\"Flying\"", Codes.Type, "root.Abilities", "Abilities is a list of names, such as [\"Walking\"].")]
+    [InlineData("[\"Ability[-1]\"]", Codes.Range, "root.Abilities[0]", "Abilities has no number below 0.")]
+    public void AWrongSetOfNamesIsRefusedWithTheNameOfTheMember(string abilities, string code, string path, string message)
+    {
+        FormatDiagnostic refusal = Refusal("Unit", json: $$"""{"Kind":"Human.Archer","Abilities":{{abilities}}}""");
+        Assert.Equal((code, path, message), (refusal.Code, refusal.Path, refusal.Message));
+    }
+
+    /// <summary>The original leaves out a zero, so a file that stores one keeps it in the residue.</summary>
+    [Fact]
+    public void AStoredZeroOfACaseIsResidue()
+    {
+        const string stored = """{"$case":"ProduceUnit","Unit":"Human.Archer","$original":{"Parameter":0}}""";
+        ObjectNode order = Read("ProductionItem", json: stored);
+        Assert.Equal(0, ((IntegerNode)order.Find("Parameter")!).Value);
+        Assert.Equal(stored, Write("ProductionItem", node: order));
+        Assert.Null(Read("ProductionItem", json: """{"$case":"ProduceUnit","Unit":"Human.Archer"}""").Find("Parameter"));
+        Assert.Equal(1, ((IntegerNode)Read("ProductionItem", json: stored.Replace("Human.Archer", "Human.Priest")).Find("Parameter")!).Value);
+    }
+
+    [Fact]
+    public void AFloodKeepsTheNamesOfTheTerrain()
+    {
+        const string flood = """{"Width":2,"Height":1,"OriginalTerrain":[{"X":0,"Y":0,"Terrain":"Grass","Overlay":"None"},{"X":1,"Y":0,"Terrain":"Dirt","Overlay":"Hill"}]}""";
+        ObjectNode control = Read("FloodControl", json: flood);
+        Assert.Equal([1, 0xFF, 12, 2], ((BytesNode)control.Find("OriginalTerrain")!).Data);
+        Assert.Equal(flood, Write("FloodControl", node: control));
+        Assert.Equal((Codes.UnknownName, "root.OriginalTerrain[1].Overlay"), (Refusal("FloodControl", json: flood.Replace("Hill", "Hil")).Code, Refusal("FloodControl", json: flood.Replace("Hill", "Hil")).Path));
     }
 
     /// <summary>The names of the system library are no names for the numbers of another library.</summary>
@@ -81,29 +156,29 @@ public sealed class NumberNamesTests
     [Fact]
     public void AFlagIsTrueAndAnotherNumberStays()
     {
-        Assert.Equal("""{"Razed":true}""", Write("Mine", node: Read("Mine", json: """{"Razed":true}""")));
-        Assert.Equal("""{"Razed":2}""", Write("Mine", node: Read("Mine", json: """{"Razed":2}""")));
-        Assert.Equal(Codes.Type, Refusal("Mine", json: """{"Razed":"yes"}""").Code);
+        Assert.Equal("""{"Kind":"Surface.Mine","Razed":true}""", Write("Mine", node: Read("Mine", json: """{"Kind":"Surface.Mine","Razed":true}""")));
+        Assert.Equal("""{"Kind":"Surface.Mine","Razed":2}""", Write("Mine", node: Read("Mine", json: """{"Kind":"Surface.Mine","Razed":2}""")));
+        Assert.Equal(Codes.Type, Refusal("Mine", json: """{"Kind":"Surface.Mine","Razed":"yes"}""").Code);
     }
 
     [Fact]
     public void ASetTakesItsNamesInAnyOrder()
     {
-        ObjectNode unit = Read("Unit", json: """{"Abilities":["HolyImmunity","Forestry"]}""");
+        ObjectNode unit = Read("Unit", json: """{"Kind":"Human.Archer","Abilities":["HolyImmunity","Forestry"]}""");
         Assert.Contains("""["Forestry","HolyImmunity"]""", Write("Unit", node: unit), comparisonType: StringComparison.Ordinal);
-        FormatDiagnostic twice = Refusal("Unit", json: """{"Abilities":["Forestry","HolyImmunity","Forestry"]}""");
+        FormatDiagnostic twice = Refusal("Unit", json: """{"Kind":"Human.Archer","Abilities":["Forestry","HolyImmunity","Forestry"]}""");
         Assert.Equal((Codes.Duplicate, "root.Abilities[2]"), (twice.Code, twice.Path));
-        FormatDiagnostic nested = Refusal("Unit", json: """{"Abilities":[["Forestry"]]}""");
+        FormatDiagnostic nested = Refusal("Unit", json: """{"Kind":"Human.Archer","Abilities":[["Forestry"]]}""");
         Assert.Equal((Codes.Type, "root.Abilities[0]"), (nested.Code, nested.Path));
     }
 
     /// <summary>A message says where the name stands and which names are close.</summary>
     [Theory]
     [InlineData("Unit", """{"Kind":"Human.Swordman"}""", "root.Kind", "\"Human.Swordman\" is not a unit kind. Nearest: \"Human.Swordsman\"")]
-    [InlineData("Hero", """{"Race":"elf"}""", "root.Race", "\"elf\" is not a race. The names are \"Human\"")]
-    [InlineData("Hero", """{"CastingSpell":"Hatered"}""", "root.CastingSpell", "\"Hatered\" is not a spell. Nearest: \"Hatred\"")]
-    [InlineData("Hero", """{"Abilities":["Forestri"]}""", "root.Abilities[0]", "Nearest: \"Forestry\"")]
-    [InlineData("City", """{"WallType":"Iron"}""", "root.WallType", "The names are \"None\", \"Wood\", \"Stone\", \"Random\".")]
+    [InlineData("Hero", """{"Kind":"Human.Hero","Race":"elf"}""", "root.Race", "\"elf\" is not a race. The names are \"Human\"")]
+    [InlineData("Hero", """{"Kind":"Human.Hero","CastingSpell":"Hatered"}""", "root.CastingSpell", "\"Hatered\" is not a spell. Nearest: \"Hatred\"")]
+    [InlineData("Hero", """{"Kind":"Human.Hero","Abilities":["Forestri"]}""", "root.Abilities[0]", "Nearest: \"Forestry\"")]
+    [InlineData("City", """{"Kind":"Surface.City.1","WallType":"Iron"}""", "root.WallType", "The names are \"None\", \"Wood\", \"Stone\", \"Random\".")]
     public void AWrongNameIsRefusedWithTheCloseOnes(string className, string json, string path, string text)
     {
         FormatDiagnostic refusal = Refusal(className, json);
@@ -142,7 +217,7 @@ public sealed class NumberNamesTests
     [Fact]
     public void APlainNumberOfACatalogIsRefused()
     {
-        FormatDiagnostic refusal = Refusal("Hero", json: """{"Race":4}""");
+        FormatDiagnostic refusal = Refusal("Hero", json: """{"Kind":"Human.Hero","Race":4}""");
         Assert.Equal((Codes.Type, "root.Race"), (refusal.Code, refusal.Path));
         Assert.Contains("the name of a race", refusal.Message, comparisonType: StringComparison.Ordinal);
     }

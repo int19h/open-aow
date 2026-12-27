@@ -54,7 +54,7 @@ LizardmanHeroLeader,67
 LizardmanHero,68
 ElfArcher,72
 ElfCleric,73
-ElvenScout,74
+ElfScout,74
 ElfSwordsman,75
 Fairy,76
 Nymph,77
@@ -82,7 +82,7 @@ DwarfBoarRider,110
 DwarfAxeman,111
 DwarfBerserker,112
 Giant,113
-DwarvenBalloon,114
+DwarfBalloon,114
 DwarfFirstBorn,115
 DwarfMole,116
 DwarfLeader,120

@@ -707,11 +707,11 @@ public sealed class FileDialogPreviewErrorTests
         _ = transfer.Add("Heroes", new JsonArray().Add(hero));
         if (hero.Find("Player") is { } player)
         {
-            player.Value = new JsonInteger(300);
+            player.Value = new JsonString("Player[300]");
         }
         else
         {
-            _ = hero.Add("Player", new JsonInteger(300));
+            _ = hero.Add("Player", new JsonString("Player[300]"));
         }
         run.WriteJson("narrow.oacg", document);
 
@@ -2324,9 +2324,9 @@ public sealed class FileDialogPreviewErrorTests
             .Add("Width", new JsonInteger(1))
             .Add("Height", new JsonInteger(1))
             .Add("Levels", new JsonObject().Add("Surface", level));
-        JsonArray players = new JsonArray()
-            .Add(new JsonObject().Add("$class", new JsonString("Player")).Add("Race", new JsonString("Human")))
-            .Add(new JsonObject().Add("$class", new JsonString("Player")).Add("Race", new JsonString("Human")));
+        JsonObject players = new JsonObject()
+            .Add("Player[0]", new JsonObject().Add("Race", new JsonString("Human")).Add("LeaderSetup", new JsonObject().Add("Kind", new JsonString("Human.Leader"))))
+            .Add("Player[1]", new JsonObject().Add("Race", new JsonString("Human")).Add("LeaderSetup", new JsonObject().Add("Kind", new JsonString("Human.Leader"))));
         JsonObject root = new JsonObject()
             .Add("$class", new JsonString("StrategicMap"))
             .Add("Day", new JsonInteger(4))
@@ -2344,8 +2344,8 @@ public sealed class FileDialogPreviewErrorTests
     {
         JsonObject document = SaveDocument();
         JsonObject root = (JsonObject)document["root"]!;
-        JsonArray players = (JsonArray)root["Players"]!;
-        foreach (JsonObject player in players.Items.Cast<JsonObject>())
+        JsonObject players = (JsonObject)root["Players"]!;
+        foreach (JsonObject player in players.Members.Select(static member => (JsonObject)member.Value))
         {
             _ = player.Add("PlayerType", new JsonInteger((int)PlayerType.Cpu1));
         }
@@ -2369,7 +2369,8 @@ public sealed class FileDialogPreviewErrorTests
         JsonObject document = SaveDocument();
         JsonObject root = (JsonObject)document["root"]!;
         JsonObject dungeon = new JsonObject()
-            .Add("$class", new JsonString("Dungeon"));
+            .Add("$class", new JsonString("Dungeon"))
+            .Add("Kind", new JsonString("Surface.Dungeon"));
         // A map with a second child holds a list of them, the levels first.
         root.Find("Map")!.Value = new JsonArray().Add(root["Map"]!).Add(dungeon);
         return document;

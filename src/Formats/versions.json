@@ -1,6 +1,6 @@
 {
   "version": 17,
-  "schemaSha256": "fad22afa445a72f9aef00ffe49354ba93aedc9b6a8060b77c8ba0f9455ec1439",
+  "schemaSha256": "5c2667d311b1c4b9f94a0411a1435193cdcbf51d9f0c6ff51503120e1698dba8",
   "codecs": ["property-table-2", "cfs-1", "hsm-header-2", "hss-header-2", "stored-object-1", "written-object-1", "cp1252-frozen-1", "enum-1", "set-1", "int-array-1", "record-2", "bit-array-3", "raw-1", "list-element-2", "grouped-list-2", "bit-list-3", "single-1", "terrain-list-1", "terrain-grid-1", "ilb-2", "image-sequences-2", "fixed-slot-2", "coordinate-2"],
   "mappings": ["DiplomaticProposal-2", "ProductionOrder-3"],
   "unitMappings": ["Altar", "City", "DiplomaticAction", "Fire", "GamePack", "Hero", "HolyGround", "MapContainer", "PoisonPlant", "ProductionItem", "ProductionSettings", "RaisedMountain", "Resource", "Spell", "StrategicMap", "UnholyGround", "UnitEnchantmentAbilityData", "UnitResource"],

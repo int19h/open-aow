@@ -249,7 +249,7 @@ public sealed class QuantityWrapTests
     public void HeroLevelOutside1To30IsRefused(int level)
     {
         using Hero hero = new(null) { Holder = EngineFixture.Engine };
-        JsonObject json = new JsonObject().Add("HeroName", new JsonString("Squire"));
+        JsonObject json = new JsonObject().Add("Kind", new JsonString("Human.Hero")).Add("HeroName", new JsonString("Squire"));
         ConversionException error = Assert.Throws<ConversionException>(() => ReadLevel(json, className: "Hero", member: "Level", level, target: hero));
         Assert.Equal(Codes.Range, error.Diagnostic.Code);
         Assert.Equal(level.ToString(CultureInfo.InvariantCulture), error.Diagnostic.Value);
@@ -260,7 +260,7 @@ public sealed class QuantityWrapTests
     public void HeroLevel5LoadsAndSetLevelClampsAt30()
     {
         using Hero hero = new(null) { Holder = EngineFixture.Engine };
-        Read(new JsonObject().Add("HeroName", new JsonString("Squire")).Add("Level", new JsonInteger(5)), className: "Hero", target: hero);
+        Read(new JsonObject().Add("Kind", new JsonString("Human.Hero")).Add("HeroName", new JsonString("Squire")).Add("Level", new JsonInteger(5)), className: "Hero", target: hero);
         Assert.Equal(5, hero.Level);
         hero.SetLevel(200);
         Assert.Equal(hero.LevelMax, hero.Level);
@@ -520,6 +520,7 @@ public sealed class QuantityWrapTests
     {
         JsonObject hero = new JsonObject()
             .Add("$class", new JsonString("Hero"))
+            .Add("Kind", new JsonString("Human.Hero"))
             .Add("HeroName", new JsonString("Squire"))
             .Add("Level", new JsonInteger(level));
         GameFileResult result = GameBoundary.PrepareLoad(
@@ -540,6 +541,7 @@ public sealed class QuantityWrapTests
     {
         JsonObject city = new JsonObject()
             .Add("$class", new JsonString("City"))
+            .Add("Kind", new JsonString("Surface.City.1"))
             .Add("Name", new JsonString("Valley"))
             .Add("UpgradeLevel", new JsonInteger(level));
         GameFileResult result = GameBoundary.PrepareLoad(

@@ -110,7 +110,7 @@ public sealed class NarrowModelLoadTests
     {
         ImportResult imported = GameFiles.Import(File.ReadAllBytes(InstalledSave.Save), GameProfile.WorldMap.Profile, kind: "save", fileName: "wide.oasg");
         JsonObject root = (JsonObject)imported.Document["root"]!;
-        JsonObject player = (JsonObject)((JsonArray)root["Players"]!).Items[0];
+        JsonObject player = (JsonObject)((JsonObject)root["Players"]!)["Player[0]"]!;
         JsonArray view = new JsonArray().Add(new JsonInteger(200)).Add(new JsonInteger(5)).Add(new JsonString("Surface"));
         if (player.Find("View") is { } storedView)
         {

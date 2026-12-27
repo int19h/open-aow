@@ -383,9 +383,9 @@ internal sealed class RecordBooleanCodec(string name) : PropertyCodec
                 : number.Value == 1
                 ? new JsonBoolean(true)
                 : number.Value is < 0 or > 255
-                ? throw site.Fail(Codes.Range, message: $"{site.Property?.Name ?? name} is outside its storage range.", value: Text(number.Value), constraint: "0 to 255")
+                ? throw site.Fail(Codes.Range, message: $"{site.MemberName ?? name} is outside its storage range.", value: Text(number.Value), constraint: "0 to 255")
                 : (JsonValue)new JsonInteger(number.Value)
-            : throw site.Mismatch($"{site.Property?.Name ?? name} is a boolean.");
+            : throw site.Mismatch($"{site.MemberName ?? name} is a boolean.");
     }
 
     internal override TreeValue? ReadTree(JsonValue value, DocumentSite site)
@@ -394,9 +394,9 @@ internal sealed class RecordBooleanCodec(string name) : PropertyCodec
             ? bit.Value ? new IntegerNode(1, signed: false, value: 1) : null
             : value is JsonInteger number
             ? number.Value is < 0 or > 255
-                ? throw site.Fail(Codes.Range, message: $"{site.Property?.Name ?? name} is outside its storage range.", at: value, value: Text(number.Value), constraint: "0 to 255")
+                ? throw site.Fail(Codes.Range, message: $"{site.MemberName ?? name} is outside its storage range.", at: value, value: Text(number.Value), constraint: "0 to 255")
                 : number.Value == 0 ? null : (TreeValue)new IntegerNode(1, signed: false, number.Value)
-            : throw site.Mismatch($"{site.Property?.Name ?? name} is a boolean.", at: value);
+            : throw site.Mismatch($"{site.MemberName ?? name} is a boolean.", at: value);
     }
 
     internal override void WriteImage(TreeValue value, EncodeContext context, ByteBuffer data, ImageFrame frame) => data.Byte(ImageByte(context, value, frame));

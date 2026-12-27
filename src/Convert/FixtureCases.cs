@@ -213,11 +213,11 @@ public static partial class Fixtures
             yield return new("floats", Name: $"$bits {bits}", () =>
             {
                 JsonObject document = MapDocument();
-                JsonObject player = Object(Arr(Root(document)["Players"]).Items[1]);
+                JsonObject player = Object(Object(Root(document)["Players"])["Player[1]"]);
                 Set(Member(player, name: "AIControl"), "DefenseStrengthMultiplier", new JsonObject().Add("$bits", new JsonString(bits)));
                 return OwnRoundTrip(document, (normalized, _) =>
                 {
-                    JsonValue? stored = Object(Object(Arr(Root(normalized)["Players"]).Items[1])["AIControl"])["DefenseStrengthMultiplier"];
+                    JsonValue? stored = Object(Object(Object(Root(normalized)["Players"])["Player[1]"])["AIControl"])["DefenseStrengthMultiplier"];
                     string? text = stored switch
                     {
                         JsonInteger integer => integer.Value.ToString(System.Globalization.CultureInfo.InvariantCulture),

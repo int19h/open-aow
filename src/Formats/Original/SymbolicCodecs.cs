@@ -122,7 +122,7 @@ internal sealed partial class EnumCodec(string typeName, int width, bool signed)
 
     private static string TextNumber(long number) => number.ToString(System.Globalization.CultureInfo.InvariantCulture);
 
-    private static string Name(DocumentSite site) => site.Property?.Name ?? "The value";
+    private static string Name(DocumentSite site) => site.MemberName ?? "The value";
 }
 
 /// <summary>A set stored in a fixed number of bytes. The document is member names in ascending ordinal order, and integers for bits the enum does not name.</summary>
@@ -140,12 +140,12 @@ internal sealed partial class SetCodec(string typeName, int width) : PropertyCod
     internal override JsonValue? WriteTree(TreeValue value, DocumentSite site)
     {
         return value is not SetNode node || node.TypeName != TypeName || node.Width != Width
-            ? throw site.Mismatch($"{site.Property?.Name ?? "The value"} is a set of {TypeName}.")
+            ? throw site.Mismatch($"{site.MemberName ?? "The value"} is a set of {TypeName}.")
             : (JsonValue)Members(node.Mask, site.Context.File, path: site.Path.ToString());
     }
 
     internal override TreeValue? ReadTree(JsonValue value, DocumentSite site)
-        => new SetNode(TypeName, Width, mask: Parse(site.Context, value, site.Path, name: site.Property?.Name ?? "The value"));
+        => new SetNode(TypeName, Width, mask: Parse(site.Context, value, site.Path, name: site.MemberName ?? "The value"));
 
     internal JsonArray Members(ulong mask, string? file, string path)
     {
@@ -264,7 +264,7 @@ internal sealed partial class FixedArrayCodec(int width, bool signed, int count)
 
         if (value is not ListNode node)
         {
-            throw site.Mismatch($"{site.Property?.Name ?? "The value"} is a list of integers.");
+            throw site.Mismatch($"{site.MemberName ?? "The value"} is a list of integers.");
         }
 
         JsonArray array = new();
@@ -273,7 +273,7 @@ internal sealed partial class FixedArrayCodec(int width, bool signed, int count)
             DocumentSite item = site.At(site.Path.Item(index), element: true);
             if (node.Items[index] is not IntegerNode integer || integer.Width != Width || integer.Signed != Signed)
             {
-                throw item.Mismatch($"{site.Property?.Name ?? "The value"} is an integer.");
+                throw item.Mismatch($"{site.MemberName ?? "The value"} is an integer.");
             }
 
             _ = array.Add(new JsonInteger(integer.Value));
@@ -288,7 +288,7 @@ internal sealed partial class FixedArrayCodec(int width, bool signed, int count)
             throw site.Fail(Codes.Type, message: $"Version {site.Schema.Version} does not store a list.", at: value);
         }
 
-        List<long> numbers = Values(site.Context, value, site.Path, name: site.Property?.Name ?? "The value");
+        List<long> numbers = Values(site.Context, value, site.Path, name: site.MemberName ?? "The value");
         ListNode node = new();
         node.Items.AddRange(numbers.Select(number => new IntegerNode(Width, signed: Signed, value: number)));
 

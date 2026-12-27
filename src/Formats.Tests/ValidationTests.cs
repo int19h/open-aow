@@ -14,17 +14,17 @@ public sealed class ValidationTests : FormatsTest
 
         public IEnumerable<FormatDiagnostic> Validate(ValidationContext context)
         {
-            if (context.Root["CurrentPlayer"] is not JsonInteger current)
+            if (context.Root["CurrentPlayer"] is not JsonString current)
             {
                 yield break;
             }
 
-            JsonArray players = (JsonArray)context.Root["Players"]!;
-            if (current.Value < 0 || current.Value >= players.Items.Count)
+            JsonObject players = (JsonObject)context.Root["Players"]!;
+            if (players[current.Value] is null)
             {
                 yield return context.At(Codes.Reference,
-                    message: $"Player slot {current.Value} is absent from root.Players. Use an existing slot.",
-                    value: current, path: DocumentNodePath.Root.Member("CurrentPlayer"), rejected: current.Value.ToString(System.Globalization.CultureInfo.InvariantCulture), constraint: "domain player-slot");
+                    message: $"{current.Value} is absent from root.Players. Use an existing player.",
+                    value: current, path: DocumentNodePath.Root.Member("CurrentPlayer"), rejected: current.Value, constraint: "domain player-slot");
             }
         }
     }
@@ -42,7 +42,7 @@ public sealed class ValidationTests : FormatsTest
     public void ADanglingReferenceIsLocatedAndNamesItsDomain()
     {
         byte[] text = [.. GameFiles.Write(Map())];
-        string edited = System.Text.Encoding.UTF8.GetString(text).Replace("\"$class\": \"StrategicMap\",", "\"$class\": \"StrategicMap\",\n    \"CurrentPlayer\": 17,", comparisonType: StringComparison.Ordinal);
+        string edited = System.Text.Encoding.UTF8.GetString(text).Replace("\"$class\": \"StrategicMap\",", "\"$class\": \"StrategicMap\",\n    \"CurrentPlayer\": \"Player[17]\",", comparisonType: StringComparison.Ordinal);
         FormatDiagnostic finding = Assert.Single(DocumentValidation.Run(GameFiles.Read(System.Text.Encoding.UTF8.GetBytes(edited), fileName: "edited.hsm").Document, validators: [new PlayerSlotValidator()], file: "edited.hsm"));
         Assert.Equal(Codes.Reference, finding.Code);
         Assert.Equal("root.CurrentPlayer", finding.Path);
@@ -57,9 +57,9 @@ public sealed class ValidationTests : FormatsTest
     {
         JsonObject document = Map();
         JsonObject root = (JsonObject)document["root"]!;
-        root.Members.Insert(1, item: new JsonMember("CurrentPlayer", new JsonInteger(1)));
-        JsonArray players = (JsonArray)root["Players"]!;
-        players.Items.RemoveRange(1, count: players.Items.Count - 1);
+        root.Members.Insert(1, item: new JsonMember("CurrentPlayer", new JsonString("Player[1]")));
+        JsonObject players = (JsonObject)root["Players"]!;
+        players.Members.RemoveRange(1, count: players.Members.Count - 1);
         FormatDiagnostic finding = Assert.Single(DocumentValidation.Run(document, validators: [new PlayerSlotValidator()]));
         Assert.Equal("root.CurrentPlayer", finding.Path);
     }
@@ -83,11 +83,12 @@ public sealed class ValidationTests : FormatsTest
         JsonObject blade = new JsonObject()
             .Add("$class", new JsonString("Item"))
             .Add("Name", new JsonString("Blade"))
-            .Add("ItemId", new JsonInteger(7));
+            .Add("Id", new JsonString("Item[9007]"));
         JsonObject prisoners = new JsonObject().Add("Items", new JsonArray().Add(blade));
         JsonMember map = root.Find("Map")!;
         map.Value = new JsonArray().Add(map.Value).Add(new JsonObject()
             .Add("$class", new JsonString("Dungeon"))
+            .Add("Kind", new JsonString("Surface.Dungeon"))
             .Add("Prisoners", prisoners));
         Assert.Empty(DocumentValidation.Run(document, validators: []));
         ConversionException error = Assert.Throws<ConversionException>(() => GameFiles.Export(document));

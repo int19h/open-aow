@@ -295,7 +295,7 @@ public sealed class LevelDocumentTests
     /// <summary>The picture of the marks is from before a person changed the size of the level. It says nothing about the new cells.</summary>
     [Fact]
     public void MarksOfAnotherSizeAreIgnored()
-        => Assert.Equal("30", Marks(Read(Parse("""{"Width":2,"Height":1,"Things":[{"$class":"Mine","At":[0,0]}],"$original":{"Fields":{"MoveMarks":["01z"]}}}"""))));
+        => Assert.Equal("30", Marks(Read(Parse("""{"Width":2,"Height":1,"Things":[{"$class":"Mine","Kind":"Surface.Mine","At":[0,0]}],"$original":{"Fields":{"MoveMarks":["01z"]}}}"""))));
 
     [Theory]
     [InlineData("""{"Fields":{"MoveMarks":["0x"]}}""", Codes.Legend, "root.$original.Fields.MoveMarks")]
@@ -334,7 +334,7 @@ public sealed class LevelDocumentTests
     [InlineData("""{"Underground":{}}""", Codes.Slot, "root.Levels.Underground")]
     [InlineData("""{"Surface":{},"Depths":{}}""", Codes.Slot, "root.Levels.Depths")]
     [InlineData("""{"Surface":{},"Sky":{}}""", Codes.UnknownMember, "root.Levels.Sky")]
-    [InlineData("""{"Surface":{"$class":"City"}}""", null, null)]
+    [InlineData("""{"Surface":{"$class":"City","Kind":"Surface.City.1"}}""", null, null)]
     [InlineData("""[{}]""", Codes.Type, "root.Levels")]
     public void AnotherListOfLevelsIsRefused(string levels, string? code, string? path)
     {

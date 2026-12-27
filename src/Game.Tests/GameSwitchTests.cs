@@ -20,10 +20,9 @@ public sealed class GameSwitchTests
 
     private static JsonObject Root(JsonObject document) => (JsonObject)document["root"]!;
 
-    private static JsonArray Players(JsonObject root) => (JsonArray)root["Players"]!;
+    private static JsonObject Players(JsonObject root) => (JsonObject)root["Players"]!;
 
-    // The number of a player is its position.
-    private static JsonObject Player(JsonObject document, int number) => (JsonObject)Players(Root(document)).Items[number];
+    private static JsonObject Player(JsonObject document, int number) => (JsonObject)Players(Root(document))[$"Player[{number}]"]!;
 
     // The first object of the document that has the data of two abilities.
     private static JsonArray AbilityData(JsonValue value)
@@ -78,16 +77,16 @@ public sealed class GameSwitchTests
     private static void Edit(JsonObject document, string edit)
     {
         JsonObject root = Root(document);
-        JsonArray players = Players(root);
+        JsonObject players = Players(root);
         switch (edit)
         {
             case "removed-referenced-child":
                 // The last player leaves, and the others keep their numbers.
-                players.Items.RemoveAt(players.Items.Count - 1);
-                Replace(root, member: "CurrentPlayer", replacement: new JsonInteger(players.Items.Count));
+                players.Members.RemoveAt(players.Members.Count - 1);
+                Replace(root, member: "CurrentPlayer", replacement: new JsonString($"Player[{players.Members.Count}]"));
                 break;
             case "unknown-class":
-                Replace(Player(document, number: 2), member: "$class", replacement: new JsonString("TNoSuchPlayer"));
+                Player(document, number: 2).Members.Insert(0, item: new JsonMember("$class", new JsonString("TNoSuchPlayer")));
                 break;
             case "incompatible-class":
                 // A known class of the game table that is not a world map root.
@@ -119,7 +118,7 @@ public sealed class GameSwitchTests
                 Replace(root, member: "Map", replacement: new JsonArray());
                 break;
             case "dangling-turn-order":
-                ((JsonArray)root["TurnOrder"]!).Items.Add(new JsonInteger(40));
+                ((JsonArray)root["TurnOrder"]!).Items.Add(new JsonString("Player[40]"));
                 break;
             case "container-width-zero":
                 Widen(document, width: 0);
@@ -203,10 +202,10 @@ public sealed class GameSwitchTests
         JsonObject campaign = GameFiles.Import(File.ReadAllBytes(Path.Combine(campaignDirectory, "Keepers.CAM")), GameProfile.Campaign.Profile, kind: "campaign").Document;
         JsonObject map = GameFiles.Import(File.ReadAllBytes(Path.Combine(campaignDirectory, "Halfling1.csm")), GameProfile.WorldMap.Profile, kind: "campaign-map").Document;
         JsonObject mapRoot = Root(map);
-        JsonArray items = new JsonArray().Add(new JsonInteger(0)).Add(new JsonInteger(1)).Add(new JsonInteger(2));
+        JsonArray items = new JsonArray().Add(new JsonString("Player[0]")).Add(new JsonString("Player[1]")).Add(new JsonString("Player[2]"));
         _ = mapRoot.Remove("TurnOrder");
         _ = mapRoot.Add("TurnOrder", items);
-        Assert.Equal(3, Players(mapRoot).Items.Count);
+        Assert.Equal(3, Players(mapRoot).Members.Count);
         Root(campaign).Members.Insert(1, item: new JsonMember("Map", new JsonObject().Add("$container", map["$container"]!).Add("root", mapRoot)));
         Replace(campaign, member: "$kind", replacement: new JsonString("campaign-save"));
         byte[] image = GameFiles.ExportImage(GameFiles.Read(GameFiles.Write(campaign)).Document);
@@ -218,7 +217,7 @@ public sealed class GameSwitchTests
         Assert.True(loaded.Succeeded, userMessage: loaded.Report.Error?.ToString());
         Assert.Equal(image, loaded.Bytes);
 
-        _ = items.Add(new JsonInteger(7));
+        _ = items.Add(new JsonString("Player[7]"));
         GameFileResult refused = GameBoundary.PrepareLoad(GameFiles.Write(campaign), fileName: "autosave.acg", use: GameProfile.Campaign, FormatMapping.Validators);
         Assert.Equal(Codes.Reference, refused.Report.Error!.Code);
         Assert.Equal("root.Map.root.TurnOrder[3]", refused.Report.Error.Path);
@@ -245,12 +244,12 @@ public sealed class GameSwitchTests
         // in TurnOrder, so the turn order loses it too.
         JsonObject document = ShippedSave();
         JsonObject root = Root(document);
-        Players(root).Items.RemoveAt(12);
+        Players(root).Members.RemoveAt(12);
         ((JsonArray)root["TurnOrder"]!).Items.RemoveAt(12);
         GameFileResult result = GameBoundary.PrepareLoad(GameFiles.Write(document), fileName: "edited.asg", use: GameProfile.WorldMap, FormatMapping.Validators);
         Assert.True(result.Succeeded, userMessage: result.Report.Error?.ToString());
         JsonObject image = GameFiles.ImportImage(result.Bytes!, GameProfile.WorldMap.Profile, kind: "save").Document;
-        Assert.Equal(12, Players(Root(image)).Items.Count);
+        Assert.Equal(12, Players(Root(image)).Members.Count);
     }
 
     // own-formats.md 2.10 and 5.2: a valid hand edit reaches the engine image, and the image read
@@ -284,7 +283,7 @@ public sealed class GameSwitchTests
     [InlineData("container-width-mismatch", "root.Map.Levels.Surface.Ground.Rows[0]")]
     [InlineData("stated-level-count", "root.Map.LevelCount")]
     [InlineData("stated-level-index", "root.Map.Levels.Surface.HexLevel")]
-    [InlineData("stated-player-index", "root.Players[2].PlayerIndex")]
+    [InlineData("stated-player-index", "root.Players.Player[2].PlayerIndex")]
     [InlineData("stated-hero-copy", "root.HeroControlCopy")]
     public void ARefusalOfAMapNamesTheMember(string edit, string path)
     {

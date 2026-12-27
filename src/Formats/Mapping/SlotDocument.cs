@@ -13,7 +13,7 @@ internal static class SlotDocument
     internal static JsonValue Write(TreeValue value, DocumentSite site, Func<TreeValue, DocumentSite, (JsonMember? Key, int? Original), JsonObject> writeItem)
         => value is SlotListNode node
             ? Write(node.Entries, slots: site.Property!.Slots, site, writeItem)
-            : throw site.Mismatch($"{site.Property?.Name ?? "The value"} is objects at slots.");
+            : throw site.Mismatch($"{site.MemberName ?? "The value"} is objects at slots.");
 
     internal static JsonValue Write(IReadOnlyList<SlotEntry> items, SlotForm slots, DocumentSite site, Func<TreeValue, DocumentSite, (JsonMember? Key, int? Original), JsonObject> writeItem)
     {
@@ -31,7 +31,7 @@ internal static class SlotDocument
             CheckSlot(slot, site: at);
             if (!used.Add(slot))
             {
-                throw at.Fail(Codes.Slot, message: $"Slot {slot.ToString(CultureInfo.InvariantCulture)} of {site.Property?.Name ?? "the list"} is stored twice.");
+                throw at.Fail(Codes.Slot, message: $"Slot {slot.ToString(CultureInfo.InvariantCulture)} of {site.MemberName ?? "the list"} is stored twice.");
             }
 
             if (item is ObjectNode { Slot: int stated } && stated != slot)

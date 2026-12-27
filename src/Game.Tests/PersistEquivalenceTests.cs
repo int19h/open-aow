@@ -389,7 +389,7 @@ public sealed partial class PersistEquivalenceTests
                     JsonObject sprite = new JsonObject()
                         .Add("$class", new JsonString("FrozenWaterHexSprite"))
                         .Add("DaysRemaining", new JsonInteger(k + 1))
-                        .Add("CasterPlayer", new JsonInteger(x - y));
+                        .Add("Caster", new JsonString(x - y == -1 ? "None" : $"Player[{x - y}]"));
                     _ = isTactical ? sprites.Add(sprite) : things.Add(sprite.Add("At", new JsonArray().Add(new JsonInteger(x)).Add(new JsonInteger(y))));
                 }
 
@@ -739,7 +739,7 @@ public sealed partial class PersistEquivalenceTests
         UnitIndexProbe source = new();
         source.Units.Items.AddRange([4, -1, -1]);
         JsonObject expected = new JsonObject()
-            .Add("ItemIds", new JsonArray().Add(new JsonInteger(4)).Add(new JsonInteger(-1)).Add(new JsonInteger(-1)))
+            .Add("Items", new JsonArray().Add(new JsonString("Item[4]")).Add(new JsonString("Item[-1]")).Add(new JsonString("Item[-1]")))
             .Add("$original", new JsonObject().Add("ItemIds", new JsonObject().Add("default", new JsonInteger(-1))));
         byte[] image = OriginalBackend.Write(TreeWriter.Write(source, Factory), classValue, s_schema, engine: "game");
         EqualBytes(PilotImage.Encode(expected, className: "ItemExplorationSiteEventLog"), image, label: "unit index list original");

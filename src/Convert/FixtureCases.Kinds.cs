@@ -33,7 +33,7 @@ public static partial class Fixtures
         yield return new("cases", Name: "nonzero unused Gold on DeclareWar is refused on import", () => Expect(Codes.Range,
             action: () => Import(ExportWithRawMember(Action(kind: "Unknown", fields: [("Kind", new JsonString("0c")), ("Gold", new JsonInteger(0x12345678))]), fromByte: 0x0C, toByte: 0x00), profile: "world-hsm", kind: "save"), inspect: Located));
         yield return new("cases", Name: "nonzero unused GroupId on ResearchSpell is refused on import", () => Expect(Codes.Range,
-            action: () => Import(ExportWithRawProductionKind(Item(kind: "Unknown", fields: [("Kind", new JsonInteger(0x12345678)), ("Parameter", new JsonInteger(2)), ("GroupId", new JsonInteger(5))]), newKind: 2), profile: "world-hsm", kind: "save"), inspect: Located));
+            action: () => Import(ExportWithRawProductionKind(Item(kind: "Unknown", fields: [("Kind", new JsonInteger(0x12345678)), ("Parameter", new JsonInteger(2)), ("Group", new JsonString("AIGroup[5]"))]), newKind: 2), profile: "world-hsm", kind: "save"), inspect: Located));
         yield return new("cases", Name: "nonzero unused Parameter on Upgrade is ignored on import", () =>
         {
             byte[] image = ExportWithRawProductionKind(Item(kind: "Unknown", fields: [("Kind", new JsonInteger(0x12345678)), ("Parameter", new JsonInteger(7))]), newKind: 11);
@@ -43,17 +43,17 @@ public static partial class Fixtures
         });
     }
 
-    private const string ProductionCases = "ProduceUnit{Unit=\"Human.Swordsman\",GroupId=5} ResearchSpell{Spell=\"BirdsView\"} Upgrade{} Fortify{} Migrate{Race=\"Elf\"} Unknown{Kind=99,Parameter=7,GroupId=1}";
+    private const string ProductionCases = "ProduceUnit{Unit=\"Human.Swordsman\",Group=\"AIGroup[5]\"} ResearchSpell{Spell=\"BirdsView\"} Upgrade{} Fortify{} Migrate{Race=\"Elf\"} Unknown{Kind=99,Parameter=7,Group=\"AIGroup[1]\"}";
     private const string DiplomacyCases = "DeclareWar{} OfferPeace{Gold=100,Mana=20} Unknown{Kind=\"0c\",Gold=5}";
 
     private static JsonObject[] ProductionItems
     => [
-        Item(kind: "ProduceUnit", fields: [("Unit", new JsonString("Human.Swordsman")), ("GroupId", new JsonInteger(5))]),
+        Item(kind: "ProduceUnit", fields: [("Unit", new JsonString("Human.Swordsman")), ("Group", new JsonString("AIGroup[5]"))]),
         Item(kind: "ResearchSpell", fields: [("Spell", new JsonString("BirdsView"))]),
         Item(kind: "Upgrade", fields: []),
         Item(kind: "Fortify", fields: []),
         Item(kind: "Migrate", fields: [("Race", new JsonString("Elf"))]),
-        Item(kind: "Unknown", fields: [("Kind", new JsonInteger(99)), ("Parameter", new JsonInteger(7)), ("GroupId", new JsonInteger(1))]),
+        Item(kind: "Unknown", fields: [("Kind", new JsonInteger(99)), ("Parameter", new JsonInteger(7)), ("Group", new JsonString("AIGroup[1]"))]),
     ];
 
     private static JsonObject[] DiplomaticActions
@@ -97,7 +97,7 @@ public static partial class Fixtures
     private static JsonObject Action(string kind, (string, JsonValue)[] fields, JsonObject? residue = null)
     {
         JsonObject action = Mapped("DiplomaticAction", kind, fields, residue);
-        _ = action.Add("Source", new JsonInteger(1)).Add("Target", new JsonInteger(2)).Add("OtherPlayer", new JsonInteger(-1));
+        _ = action.Add("Source", new JsonString("Player[1]")).Add("Target", new JsonString("Player[2]")).Add("OtherPlayer", new JsonString("None"));
         return action;
     }
 
@@ -130,7 +130,7 @@ public static partial class Fixtures
         }
         if (actions.Length > 0)
         {
-            JsonObject player = Object(Arr(Root(document)["Players"]).Items[1]);
+            JsonObject player = Object(Object(Root(document)["Players"])["Player[1]"]);
             JsonArray proposals = new();
             proposals.Items.AddRange([.. player["DiplomaticActions"] is JsonArray known ? known.Items : [], .. actions]);
             Set(player, "DiplomaticActions", proposals);

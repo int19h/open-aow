@@ -112,14 +112,15 @@ public sealed class UserLibraryVersionRefusalTests
         }
 
         string memberName = heroes ? "Player" : "ItemType";
+        JsonValue wide = heroes ? new JsonString("Player[300]") : new JsonInteger(300);
         JsonObject item = (JsonObject)((JsonArray)root[heroes ? "Heroes" : "Items"]!).Items[0];
         if (item.Find(memberName) is { } member)
         {
-            member.Value = new JsonInteger(300);
+            member.Value = wide;
         }
         else
         {
-            _ = item.Add(memberName, new JsonInteger(300));
+            _ = item.Add(memberName, wide);
         }
 
         JsonObject document = new JsonObject()
