@@ -127,7 +127,6 @@ public sealed class OfflineStubTests
         LeaderSetupControl control = new(null) { Holder = EngineFixture.Engine, OriginalLeader = new Leader(null) { Holder = EngineFixture.Engine } };
         bool done = false;
         control.SetDoneHandler(sender => done = ReferenceEquals(sender, control));
-        _ = control.AddRef();
         window.Setup = control;
         window.Leader = new Leader(null) { Holder = EngineFixture.Engine, HeroName = "Gorbag" };
         window.Leader.SetHeroResourceIndex(0);

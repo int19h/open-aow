@@ -1,6 +1,5 @@
 // Translated from AoWE.pas.
 using Aow.Engine.Nodes;
-using Aow.Game.Combat;
 using Aow.Game.Commands;
 using Aow.Game.Magic.Abilities;
 using Aow.Game.Net;
@@ -31,19 +30,15 @@ public class StructureConstructionControl(CustomNode? owner) : ConstructionContr
     {
         if (CanConstruct(troop).IsAllowed && !GetEngine().StrategicMap.Players.GetPlayers(troop.Player).GetBusy())
         {
-            // The initialization below sets it.
-            TokenControl? tokenControl = null;
-            ConstructStructureTokenEvent tokenEvent = RefCountedInitialization.Run(
-                () => new ConstructStructureTokenEvent(null),
-                initialize: built =>
-                {
-                    built.Holder = CreationHolder();
-                    built.UnitId = troop.UnitId;
-                    built.Player = troop.Player;
-                    built.ControlId = Id();
-                    tokenControl = GetEngine().StrategicMap.TokenManager.GetTokenControl(troop.Player);
-                });
-            RefCountedInitialization.HandOffAndRelease(tokenEvent, handOff: () => tokenControl!.AddEvent(tokenEvent));
+            ConstructStructureTokenEvent tokenEvent = new(null)
+            {
+                Holder = CreationHolder(),
+                UnitId = troop.UnitId,
+                Player = troop.Player,
+                ControlId = Id(),
+            };
+            TokenControl tokenControl = GetEngine().StrategicMap.TokenManager.GetTokenControl(troop.Player);
+            tokenControl.AddEvent(tokenEvent);
             return true;
         }
         else

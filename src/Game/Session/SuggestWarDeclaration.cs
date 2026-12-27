@@ -1,5 +1,3 @@
-
-using Aow.Game.Combat;
 using Aow.Game.Magic.Abilities;
 using Aow.Game.World.Map;
 
@@ -47,7 +45,7 @@ public sealed record SuggestWarDeclaration(int Gold = 0, int Mana = 0) : OfferPr
             DiplomaticAction? war = action.GetEngine().StrategicMap.Players.GetPlayers(action.Target).CreateDiplomaticAction(new DeclareWar(), target: action.OtherPlayer, other: null);
             if (war is not null)
             {
-                RefCountedInitialization.HandOffAndRelease(war, handOff: () => Broadcast(war, excludedPlayer: action.Source, viewer: action.OtherPlayer));
+                Broadcast(war, excludedPlayer: action.Source, viewer: action.OtherPlayer);
             }
         }
 

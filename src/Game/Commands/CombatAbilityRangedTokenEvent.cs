@@ -79,7 +79,6 @@ public class CombatAbilityRangedTokenEvent(CustomNode? owner) : TokenEvent(owner
         List<BattleEffectSprite> createdEffects = [];
         List<BattleEffectSprite> ranEffects = [];
         List<BattleEffectSprite> walkedEffects = [];
-        List<CombatAction> pendingActions = [];
         try
         {
             int i;
@@ -355,7 +354,6 @@ public class CombatAbilityRangedTokenEvent(CustomNode? owner) : TokenEvent(owner
                                             // Spell 107 builds a damage action. Another action class fails in the typed create.
                                             DamageCombatAction damage = GetEngine().GamePack.SpellControl[Magic.Spells.SpellId.FromRawOrNull(effect.SpellIndex)].CreateCombatAction<DamageCombatAction>(_unit!, target: hexSprite.Unit, chargeMana: false);
                                             effect.CombatAction = damage;
-                                            pendingActions.Add(damage);
                                             int hexY = hexSprite.HexY;
                                             (i, x) = HexGeometry.HexToPixel(hexSprite.HexX, hexY);
                                             if ((damage.DamageTypes & ~damage.Effects) != DamageTypes.None)
@@ -370,10 +368,7 @@ public class CombatAbilityRangedTokenEvent(CustomNode? owner) : TokenEvent(owner
 
                                             ranEffects.Add(effect);
                                             GetEngine().CombatMap.Combat.ExecuteCombatAction(effect.CombatAction);
-                                            CombatAction chainAction = effect.CombatAction;
                                             effect.CombatAction = null;
-                                            _ = pendingActions.Remove(chainAction);
-                                            _ = chainAction.Release();
                                         }
                                     }
                                 }
@@ -560,15 +555,12 @@ public class CombatAbilityRangedTokenEvent(CustomNode? owner) : TokenEvent(owner
                                                                     CombatAction? action = GetEngine().GamePack.SpellControl[Magic.Spells.SpellId.FromRawOrNull(SpellId)].CreateCombatAction(_unit!, target: combatObject, chargeMana: false);
                                                                     if (action is not null)
                                                                     {
-                                                                        pendingActions.Add(action);
                                                                         if (action is TacticalBattleTerrorCombatAction { Succeeded: true })
                                                                         {
                                                                             GetEngine().CombatMap.Combat.CombatData.GetObjects<TacticalBattleUnit>(i).UnitHexSprite.SetAction(TacticalBattleUnitHexSprite.SpriteAction.Hit);
                                                                         }
 
                                                                         GetEngine().CombatMap.Combat.ExecuteCombatAction(action);
-                                                                        _ = pendingActions.Remove(action);
-                                                                        _ = action.Release();
                                                                     }
                                                                 }
                                                             }
@@ -640,11 +632,6 @@ public class CombatAbilityRangedTokenEvent(CustomNode? owner) : TokenEvent(owner
                                                                         effect.CombatAction = AbilityId == Magic.Abilities.AbilityId.SpellCasting
                                                                             ? GetEngine().GamePack.SpellControl[Magic.Spells.SpellId.FromRawOrNull(SpellId)].CreateCombatAction(_unit!, effect.Target, chargeMana: false)
                                                                             : GetEngine().GamePack.AbilityControl[Magic.Abilities.AbilityId.FromInt32(AbilityIdExtensions.ToOriginal(AbilityId))].CreateRangedCombatAction(_unit!, target: effect.Target);
-                                                                        if (effect.CombatAction is not null)
-                                                                        {
-                                                                            pendingActions.Add(effect.CombatAction);
-                                                                        }
-
                                                                         if (effect.CombatAction is DamageCombatAction damage)
                                                                         {
                                                                             i = damage.Damage;
@@ -693,10 +680,7 @@ public class CombatAbilityRangedTokenEvent(CustomNode? owner) : TokenEvent(owner
                                                                         {
                                                                             ranEffects.Add(effect);
                                                                             GetEngine().CombatMap.Combat.ExecuteCombatAction(effect.CombatAction);
-                                                                            CombatAction executed = effect.CombatAction;
                                                                             effect.CombatAction = null;
-                                                                            _ = pendingActions.Remove(executed);
-                                                                            _ = executed.Release();
                                                                             if (!effect.Target.GetEnabled())
                                                                             {
                                                                                 i = 0;
@@ -1001,52 +985,17 @@ public class CombatAbilityRangedTokenEvent(CustomNode? owner) : TokenEvent(owner
             }
 
             RunStep(failureEnd: true, isDone: ref activationSpent, body: () => _unit?.MovePoints = 0);
-            ReleaseCreated();
+            RemoveCreated();
             FinishDone(failureEnd: true);
         }
 
-        // An action can sit in the pending list and on an effect. Both holds are cleared, then that
-        // action is released once. A walked effect from an earlier call loses its action only when
-        // this call is the one releasing it. Effects created in this call that have not run are removed.
-        void ReleaseCreated()
+        // The effects of the failed call keep no action that a later command runs. An effect that this call created and
+        // that has not run is removed.
+        void RemoveCreated()
         {
-            List<CombatAction> held = [];
-            for (int index = 0; index < pendingActions.Count; index++)
-            {
-                CombatAction action = pendingActions[index];
-                if (!Held(action))
-                {
-                    held.Add(action);
-                }
-            }
-
-            foreach (BattleEffectSprite sprite in createdEffects)
-            {
-                CombatAction? action = sprite.CombatAction;
-                if (action is not null && !Held(action))
-                {
-                    held.Add(action);
-                }
-
-                sprite.CombatAction = null;
-            }
-
             foreach (BattleEffectSprite walked in walkedEffects)
             {
-                if (walked.CombatAction is CombatAction walkedAction && Held(walkedAction))
-                {
-                    walked.CombatAction = null;
-                }
-            }
-
-            pendingActions.Clear();
-            for (int index = 0; index < held.Count; index++)
-            {
-                CombatAction action = held[index];
-                Guard(body: () =>
-                {
-                    _ = action.Release();
-                });
+                walked.CombatAction = null;
             }
 
             for (int index = 0; index < createdEffects.Count; index++)
@@ -1066,8 +1015,6 @@ public class CombatAbilityRangedTokenEvent(CustomNode? owner) : TokenEvent(owner
                     _ = combatMap.Effects.Remove(effect);
                 });
             }
-
-            bool Held(CombatAction action) => held.Any(heldAction => ReferenceEquals(heldAction, action));
         }
     }
 

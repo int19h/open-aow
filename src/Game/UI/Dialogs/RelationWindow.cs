@@ -537,16 +537,7 @@ public partial class RelationWindow(UIContext ui) : UIModule(ui)
     }
 
     // AoWRelations.pas:490
-    public void SetAction(DiplomaticAction? action)
-    {
-        if (action != _action)
-        {
-            _ = (_action?.Release());
-
-            _ = (action?.AddRef());
-            _action = action;
-        }
-    }
+    public void SetAction(DiplomaticAction? action) => _action = action;
 
     // AoWRelations.pas:500
     public void FinishEvent()
@@ -559,8 +550,6 @@ public partial class RelationWindow(UIContext ui) : UIModule(ui)
             _done = null;
             _event = null;
             done?.Invoke(eventValue);
-
-            _ = eventValue.Release();
         }
     }
 
@@ -1143,7 +1132,6 @@ public partial class RelationWindow(UIContext ui) : UIModule(ui)
         }
 
         dialog._done = done;
-        _ = eventValue.AddRef();
         dialog._event = eventValue;
 
         StrategicMap strategicMap = dialog.UI.Engine.StrategicMap;

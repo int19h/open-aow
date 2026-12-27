@@ -28,45 +28,42 @@ public sealed class LocalPlayerInput(Func<UIContext?> ui) : IPlayerInput
         LegacyApplication.ShowMessage(text);
     }
 
-    // The call hands the caster to this input. A dialog that keeps the caster takes its own
-    // reference, and this input releases the handed reference when the dialog opens.
+    // The call hands the caster to this input. The dialog that opens takes the caster over and disposes it.
+    // An open that throws took nothing, so the input ends the caster.
     public void ChooseSpellTargets(SpellCaster caster)
     {
+        UIContext context;
         try
         {
-            UIContext context = UI;
-            try
-            {
-                context.MapEvents.OpenSpellDialog(caster);
-            }
-            catch (Exception error)
-            {
-                ShowMessageLogged("Exception occurred during OnCastSpell event (TAoWMapControl)", error: error);
-            }
+            context = UI;
         }
-        finally
+        catch
         {
-            _ = caster.Release();
+            TeardownSequence.RunRelease(name: "spell caster", release: caster.Dispose);
+            throw;
+        }
+
+        try
+        {
+            context.MapEvents.OpenSpellDialog(caster);
+        }
+        catch (Exception error)
+        {
+            TeardownSequence.RunRelease(name: "spell caster", release: caster.Dispose);
+            ShowMessageLogged("Exception occurred during OnCastSpell event (TAoWMapControl)", error: error);
         }
     }
 
     public void ChooseCombatSpellTarget(CombatSpellCaster caster)
     {
+        UIContext context = UI;
         try
         {
-            UIContext context = UI;
-            try
-            {
-                context.CombatMapEvents.CombatMapCastSpell(caster);
-            }
-            catch (Exception error)
-            {
-                ShowMessageLogged("Exception occurred during OnCastSpell event (TAoWCombatMapControl)", error: error);
-            }
+            context.CombatMapEvents.CombatMapCastSpell(caster);
         }
-        finally
+        catch (Exception error)
         {
-            _ = caster.Release();
+            ShowMessageLogged("Exception occurred during OnCastSpell event (TAoWCombatMapControl)", error: error);
         }
     }
 }

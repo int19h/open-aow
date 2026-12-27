@@ -21,13 +21,6 @@ public class TownGateTokenEvent(CustomNode? owner) : CityTargetSpellTokenEvent(o
 
     public MapCoordinate TeleportLocation { get; internal set; }
 
-    // CitySpells.pas:391
-    public override void Dispose()
-    {
-        ArmyId?.Dispose();
-        base.Dispose();
-    }
-
     // CitySpells.pas:400
     public override void PersistFields(IPersister persister)
     {

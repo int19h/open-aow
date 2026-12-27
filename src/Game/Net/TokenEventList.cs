@@ -35,14 +35,6 @@ public sealed class TokenEventList : EngineObject
         AddEvents((TokenEventList)source);
     }
 
-    // NetworkE.pas:988
-    public override void Dispose()
-    {
-        Clear();
-        List.Dispose();
-        base.Dispose();
-    }
-
     // NetworkE.pas:1012
     public int IndexOfTokenCounter(int tokenCounter)
         => List.Events.FindLastIndex(tokenCounter, match: static (sought, tokenEvent) => tokenEvent.TokenCounter == sought);
@@ -81,12 +73,7 @@ public sealed class TokenEventList : EngineObject
     }
 
     // NetworkE.pas:1080
-    // { Inserts without TEReferenceNode.AddChild, so the reference is taken here }
-    public void Insert(int index, TokenEvent tokenEvent)
-    {
-        _ = tokenEvent.AddRef();
-        List.InsertChild(index, child: tokenEvent);
-    }
+    public void Insert(int index, TokenEvent tokenEvent) => List.InsertChild(index, child: tokenEvent);
 
     public int Count => GetCount();
 

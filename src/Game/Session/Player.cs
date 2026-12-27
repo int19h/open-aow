@@ -911,27 +911,23 @@ public sealed class Player : EngineObject, IOwned<PlayerCollection>, IOwnedSink<
                 GetEngine().StrategicMap.Players.Update();
             }
 
-            GameOverEventLog eventLog = RefCountedInitialization.Run(
-                () => new GameOverEventLog(null, holder: CreationHolder()),
-                initialize: built =>
-                {
-                    built.Player = PlayerIndex;
-                    if (status == GameOverStatus.Lost)
-                    {
-                        string raceNamesPlural = AbilityRules.TranslateResourceString(GetEngine(), S: GameTables.RaceNamesPluralTexts[PlayerRace]);
-                        string name = GetName();
-                        string format = AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), S: s_gameOverDefeatMessageFormat), arguments: [GetEngine().StrategicMap.Day.ToString(CultureInfo.InvariantCulture), raceNamesPlural, name]);
-                        built.Message.Text = format;
-                    }
-                    else
-                    {
-                        string raceNamesPluralText = AbilityRules.TranslateResourceString(GetEngine(), S: GameTables.RaceNamesPluralTexts[PlayerRace]);
-                        string name = GetName();
-                        string format = AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), S: s_gameOverVictoryMessageFormat), arguments: [GetEngine().StrategicMap.Day.ToString(CultureInfo.InvariantCulture), raceNamesPluralText, name]);
-                        built.Message.Text = format;
-                    }
-                });
-            RefCountedInitialization.HandOffAndRelease(eventLog, handOff: () => GetEngine().StrategicMap.ExecuteGameOverEvent(eventLog));
+            GameOverEventLog eventLog = new(null, holder: CreationHolder()) { Player = PlayerIndex };
+            if (status == GameOverStatus.Lost)
+            {
+                string raceNamesPlural = AbilityRules.TranslateResourceString(GetEngine(), S: GameTables.RaceNamesPluralTexts[PlayerRace]);
+                string name = GetName();
+                string format = AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), S: s_gameOverDefeatMessageFormat), arguments: [GetEngine().StrategicMap.Day.ToString(CultureInfo.InvariantCulture), raceNamesPlural, name]);
+                eventLog.Message.Text = format;
+            }
+            else
+            {
+                string raceNamesPluralText = AbilityRules.TranslateResourceString(GetEngine(), S: GameTables.RaceNamesPluralTexts[PlayerRace]);
+                string name = GetName();
+                string format = AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), S: s_gameOverVictoryMessageFormat), arguments: [GetEngine().StrategicMap.Day.ToString(CultureInfo.InvariantCulture), raceNamesPluralText, name]);
+                eventLog.Message.Text = format;
+            }
+
+            GetEngine().StrategicMap.ExecuteGameOverEvent(eventLog);
             if (GameOverStatus == GameOverStatus.Lost)
             {
                 GetEngine().StrategicMap.GlobalMagicControl.RemovePlayerEnchantments(PlayerIndex);
@@ -944,18 +940,14 @@ public sealed class Player : EngineObject, IOwned<PlayerCollection>, IOwnedSink<
     {
         if (!GetBusy() && GameOverStatus == GameOverStatus.None)
         {
-            // The initialize step below sets it.
-            TokenControl tokenEventControl = null!;
-            GameOverTokenEvent tokenEvent = RefCountedInitialization.Run(
-                () => new GameOverTokenEvent(null),
-                initialize: built =>
-                {
-                    built.Holder = CreationHolder();
-                    built.Player = PlayerIndex;
-                    built.GameOverStatus = GameOverStatus.Lost;
-                    tokenEventControl = GetEngine().StrategicMap.TokenManager.GetTokenControl(PlayerIndex);
-                });
-            RefCountedInitialization.HandOffAndRelease(tokenEvent, handOff: () => tokenEventControl.AddEvent(tokenEvent));
+            GameOverTokenEvent tokenEvent = new(null)
+            {
+                Holder = CreationHolder(),
+                Player = PlayerIndex,
+                GameOverStatus = GameOverStatus.Lost,
+            };
+            TokenControl tokenEventControl = GetEngine().StrategicMap.TokenManager.GetTokenControl(PlayerIndex);
+            tokenEventControl.AddEvent(tokenEvent);
             return true;
         }
         else
@@ -1423,24 +1415,17 @@ public sealed class Player : EngineObject, IOwned<PlayerCollection>, IOwnedSink<
                 MapCoordinate structureLocationForY = locations[index];
                 MapCoordinate structureLocationForX = locations[index];
                 structure = GetEngine().StrategicMap.MapContainer.GetField(structureLocationForX.X, structureLocationForY.Y, structureLocationForLevel.MapLevel).FindNoneTransparentHexSprite<Structure>();
-                HeroEmergeEventLog log = RefCountedInitialization.Run(
-                    () => new HeroEmergeEventLog(null, holder: CreationHolder()),
-                    initialize: built =>
-                    {
-                        built.Setup(hero, player: PlayerIndex, mode: HeroEmergeEventLog.HeroJoinMode.Emerged);
-                        built.LocationName = structure is not null
-                        ? structure.GetName()
-                        : AbilityRules.TranslateResourceString(GetEngine(), S: GameTables.UnknownText);
-                    });
-                RefCountedInitialization.HandOffAndRelease(log, handOff: () =>
+                HeroEmergeEventLog log = new(null, holder: CreationHolder());
+                log.Setup(hero, player: PlayerIndex, mode: HeroEmergeEventLog.HeroJoinMode.Emerged);
+                log.LocationName = structure is not null
+                    ? structure.GetName()
+                    : AbilityRules.TranslateResourceString(GetEngine(), S: GameTables.UnknownText);
+                EventLogbook.AddEvent(log);
+                StrategicMap getPlayersStrategicMap = GetEngine().StrategicMap;
+                if (PlayerIndex == getPlayersStrategicMap.SeatedPlayer && getPlayersStrategicMap.Players.GetPlayers(PlayerIndex).PlayerType == PlayerType.Human)
                 {
-                    EventLogbook.AddEvent(log);
-                    StrategicMap getPlayersStrategicMap = GetEngine().StrategicMap;
-                    if (PlayerIndex == getPlayersStrategicMap.SeatedPlayer && getPlayersStrategicMap.Players.GetPlayers(PlayerIndex).PlayerType == PlayerType.Human)
-                    {
-                        _ = log.Execute(false, trigger: ExecuteTrigger.Event, done: null);
-                    }
-                });
+                    _ = log.Execute(false, trigger: ExecuteTrigger.Event, done: null);
+                }
             }
 
             locations.Dispose();
@@ -1760,17 +1745,15 @@ public sealed class Player : EngineObject, IOwned<PlayerCollection>, IOwnedSink<
         DiplomaticAction result;
         if (GetEngine().StrategicMap.Players.GetPlayers(target).Status == PlayerStatus.Playing)
         {
-            result = RefCountedInitialization.Run(
-                () => new DiplomaticAction(null),
-                initialize: built =>
-                {
-                    built.Holder = CreationHolder();
-                    built.Source = PlayerIndex;
-                    built.Target = PlayerId.FromOriginal((sbyte)PlayerIdExtensions.ToOriginal(target));
-                    built.OtherPlayer = PlayerId.FromOriginal((sbyte)PlayerIdExtensions.ToOriginal(other));
-                    built.Proposal = proposal;
-                    built.RetrieveDefaultMessage(PlayerIndex, target: PlayerIdExtensions.ToOriginal(target), other, reaction: DiplomaticActionReaction.None);
-                });
+            result = new DiplomaticAction(null)
+            {
+                Holder = CreationHolder(),
+                Source = PlayerIndex,
+                Target = PlayerId.FromOriginal((sbyte)PlayerIdExtensions.ToOriginal(target)),
+                OtherPlayer = PlayerId.FromOriginal((sbyte)PlayerIdExtensions.ToOriginal(other)),
+                Proposal = proposal,
+            };
+            result.RetrieveDefaultMessage(PlayerIndex, target: PlayerIdExtensions.ToOriginal(target), other, reaction: DiplomaticActionReaction.None);
         }
         else
         {
@@ -1818,7 +1801,7 @@ public sealed class Player : EngineObject, IOwned<PlayerCollection>, IOwnedSink<
                 action = CreateDiplomaticAction(new SendMessage(), target: player, other: null);
                 if (action is not null)
                 {
-                    RefCountedInitialization.HandOffAndRelease(action, handOff: () => _ = actions.AddChild(action));
+                    _ = actions.AddChild(action);
                 }
             }
 
@@ -1827,7 +1810,7 @@ public sealed class Player : EngineObject, IOwned<PlayerCollection>, IOwnedSink<
                 action = CreateDiplomaticAction(new OfferPeace(), target: player, other: null);
                 if (action is not null)
                 {
-                    RefCountedInitialization.HandOffAndRelease(action, handOff: () => _ = actions.AddChild(action));
+                    _ = actions.AddChild(action);
                 }
             }
 
@@ -1836,7 +1819,7 @@ public sealed class Player : EngineObject, IOwned<PlayerCollection>, IOwnedSink<
                 action = CreateDiplomaticAction(new DeclareWar(), target: player, other: null);
                 if (action is not null)
                 {
-                    RefCountedInitialization.HandOffAndRelease(action, handOff: () => _ = actions.AddChild(action));
+                    _ = actions.AddChild(action);
                 }
             }
 
@@ -1845,7 +1828,7 @@ public sealed class Player : EngineObject, IOwned<PlayerCollection>, IOwnedSink<
                 action = CreateDiplomaticAction(new ProposeAlliance(), target: player, other: null);
                 if (action is not null)
                 {
-                    RefCountedInitialization.HandOffAndRelease(action, handOff: () => _ = actions.AddChild(action));
+                    _ = actions.AddChild(action);
                 }
             }
 
@@ -1854,14 +1837,14 @@ public sealed class Player : EngineObject, IOwned<PlayerCollection>, IOwnedSink<
                 action = CreateDiplomaticAction(new ThreatenToAttack(), target: player, other: null);
                 if (action is not null)
                 {
-                    RefCountedInitialization.HandOffAndRelease(action, handOff: () => _ = actions.AddChild(action));
+                    _ = actions.AddChild(action);
                 }
             }
 
             action = CreateDiplomaticAction(new MakeTribute(), target: player, other: null);
             if (action is not null)
             {
-                RefCountedInitialization.HandOffAndRelease(action, handOff: () => _ = actions.AddChild(action));
+                _ = actions.AddChild(action);
             }
 
             if (relation == DiplomaticRelation.Alliance)
@@ -1869,7 +1852,7 @@ public sealed class Player : EngineObject, IOwned<PlayerCollection>, IOwnedSink<
                 action = CreateDiplomaticAction(new BreakAlliance(), target: player, other: null);
                 if (action is not null)
                 {
-                    RefCountedInitialization.HandOffAndRelease(action, handOff: () => _ = actions.AddChild(action));
+                    _ = actions.AddChild(action);
                 }
             }
 
@@ -1889,7 +1872,7 @@ public sealed class Player : EngineObject, IOwned<PlayerCollection>, IOwnedSink<
                         action = CreateDiplomaticAction(new SuggestWarDeclaration(), target: player, other: PlayerId.FromOriginal(otherPlayerNumber.TruncateToSByte()));
                         if (action is not null)
                         {
-                            RefCountedInitialization.HandOffAndRelease(action, handOff: () => _ = actions.AddChild(action));
+                            _ = actions.AddChild(action);
                         }
                     }
                 }
@@ -1904,7 +1887,7 @@ public sealed class Player : EngineObject, IOwned<PlayerCollection>, IOwnedSink<
                         action = CreateDiplomaticAction(new SuggestAllianceBreak(), target: player, other: PlayerId.FromOriginal(otherPlayerNumber.TruncateToSByte()));
                         if (action is not null)
                         {
-                            RefCountedInitialization.HandOffAndRelease(action, handOff: () => _ = actions.AddChild(action));
+                            _ = actions.AddChild(action);
                         }
                     }
                 }
@@ -1922,7 +1905,7 @@ public sealed class Player : EngineObject, IOwned<PlayerCollection>, IOwnedSink<
                             action = CreateDiplomaticAction(new ImpersonatedMessage(), target: player, other: PlayerId.FromOriginal(otherPlayerNumber.TruncateToSByte()));
                             if (action is not null)
                             {
-                                RefCountedInitialization.HandOffAndRelease(action, handOff: () => _ = actions.AddChild(action));
+                                _ = actions.AddChild(action);
                             }
                         }
                     }
@@ -1963,18 +1946,14 @@ public sealed class Player : EngineObject, IOwned<PlayerCollection>, IOwnedSink<
     {
         if (!GetBusy())
         {
-            // The initialize step below sets it.
-            TokenControl tokenControl = null!;
-            ChangePlayerSettingsTokenEvent tokenEvent = RefCountedInitialization.Run(
-                () => new ChangePlayerSettingsTokenEvent(null),
-                initialize: built =>
-                {
-                    built.Holder = CreationHolder();
-                    built.Player = PlayerIndex;
-                    built.Settings = settings;
-                    tokenControl = GetEngine().StrategicMap.TokenManager.GetTokenControl(PlayerIndex);
-                });
-            RefCountedInitialization.HandOffAndRelease(tokenEvent, handOff: () => tokenControl.AddEvent(tokenEvent));
+            ChangePlayerSettingsTokenEvent tokenEvent = new(null)
+            {
+                Holder = CreationHolder(),
+                Player = PlayerIndex,
+                Settings = settings,
+            };
+            TokenControl tokenControl = GetEngine().StrategicMap.TokenManager.GetTokenControl(PlayerIndex);
+            tokenControl.AddEvent(tokenEvent);
             return true;
         }
         else

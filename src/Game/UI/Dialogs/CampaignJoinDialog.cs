@@ -1,5 +1,4 @@
 // Translated from AoWCampaignJoin.pas.
-using Aow.Game.Combat;
 using Aow.Game.Draw;
 using Aow.Game.Magic.Abilities;
 using Aow.Game.UI.Controls;
@@ -35,38 +34,33 @@ public sealed partial class CampaignJoinDialog(UIContext ui) : UIModule(ui)
     {
         Stage = 2;
         CharacterGenerationPanel.Visible = false;
-        LeaderSetupControl control = RefCountedInitialization.Run(
-            () => new LeaderSetupControl(null, done: LeaderCustomized),
-            initialize: built => built.Holder = UI.Engine);
-        RefCountedInitialization.HandOffAndRelease(control, handOff: () =>
+        LeaderSetupControl control = new(null, done: LeaderCustomized) { Holder = UI.Engine };
+        control.Leader.Assign(Leader, UI.Engine);
+        control.OriginalLeader.Assign(Leader, UI.Engine);
+        control.Mode |= LeaderSetupModes.Campaign;
+        switch (Faction)
         {
-            control.Leader.Assign(Leader, UI.Engine);
-            control.OriginalLeader.Assign(Leader, UI.Engine);
-            control.Mode |= LeaderSetupModes.Campaign;
-            switch (Faction)
-            {
-                case 0:
-                    control.Items.Add(4);
-                    control.Items.Add(6);
-                    control.Items.Add(5);
-                    control.Items.Add(2);
-                    control.Items.Add(1);
-                    control.Items.Add(3);
-                    break;
-                case 1:
-                    control.Items.Add(8);
-                    control.Items.Add(9);
-                    control.Items.Add(10);
-                    control.Items.Add(2);
-                    control.Items.Add(1);
-                    control.Items.Add(3);
-                    break;
-                default:
-                    break;
-            }
+            case 0:
+                control.Items.Add(4);
+                control.Items.Add(6);
+                control.Items.Add(5);
+                control.Items.Add(2);
+                control.Items.Add(1);
+                control.Items.Add(3);
+                break;
+            case 1:
+                control.Items.Add(8);
+                control.Items.Add(9);
+                control.Items.Add(10);
+                control.Items.Add(2);
+                control.Items.Add(1);
+                control.Items.Add(3);
+                break;
+            default:
+                break;
+        }
 
-            UI.LeaderSetupWindow.Execute(control);
-        });
+        UI.LeaderSetupWindow.Execute(control);
         UI.LeaderSetupWindow.LeaderPanel.ImageLibraryTexture = UI.Graphics.FactionWindow;
         UI.LeaderSetupWindow.LeaderPanel.ImageLibraryIndexTexture = Faction + 10;
     }
@@ -158,9 +152,8 @@ public sealed partial class CampaignJoinDialog(UIContext ui) : UIModule(ui)
 
     // AoWCampaignJoin.pas:91. The button hands this dialog's leader to the settings and takes a
     // fresh leader, the same construction as CampaignJoinDialogCreate. WorldMap.Campaign returns
-    // UI.Engine.Campaign, so this is the settings object the button uses. The original holds that
-    // one leader from the dialog create (AoWCampaignJoin.pas:59) and again from the settings AddRef
-    // (Diplomacy.pas:1801). Each settings release drops one hold and leaves the dialog's hold.
+    // UI.Engine.Campaign, so this is the settings object the button uses. The original shares
+    // one leader between the dialog (AoWCampaignJoin.pas:59) and the settings (Diplomacy.pas:1801).
     // The port ends a leader at its one owner, so the dialog keeps a new leader for the next join.
     public void DefaultBtnClick()
     {

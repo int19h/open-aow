@@ -55,8 +55,6 @@ public sealed partial class NewTurnDialog(UIContext ui) : UIModule(ui)
         NewTurn = null;
         // The dialog stores the callback and its event together.
         done?.Invoke(eventValue!);
-
-        _ = (eventValue?.Release());
     }
 
     // AoWNewTurnDialog.pas:69
@@ -72,11 +70,7 @@ public sealed partial class NewTurnDialog(UIContext ui) : UIModule(ui)
                 }
 
                 EventWindows.CloseForNextLog(Window, holdsLog: () => _done is not null, finish: FinishDialog);
-                _ = (NewTurnOrNull?.Release());
-                NewTurn = null;
-
                 _done = done;
-                _ = eventValue.AddRef();
                 NewTurn = eventValue;
                 TurnMessageLabel.Text = eventValue.Text;
                 string name = UI.Engine.StrategicMap.Players.GetPlayers(eventValue.TurnPlayer).GetName();

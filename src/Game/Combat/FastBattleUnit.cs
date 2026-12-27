@@ -346,13 +346,8 @@ public class FastBattleUnit(CustomNode? owner) : CombatUnit(owner)
             {
                 if (CombatValue == 0 && IncomingCombatValue != 0 && Side == CombatSideIndex.Attacker && !GetLocked())
                 {
-                    FleeCombatAction action = new(null);
-                    _ = RefCountedInitialization.Run(action, initialize: () =>
-                    {
-                        action.Holder = CreationHolder();
-                        action.ObjectId = Id;
-                    });
-                    RefCountedInitialization.HandOffAndRelease(action, handOff: () => Combat.ExecuteCombatAction(action));
+                    FleeCombatAction action = new(null) { Holder = CreationHolder(), ObjectId = Id };
+                    Combat.ExecuteCombatAction(action);
                     executed = true;
                 }
                 else

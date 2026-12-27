@@ -102,8 +102,6 @@ public sealed partial class FileDialogWindow(UIContext ui) : UIModule(ui)
         _saveEvent = null;
         // The Show method sets the callback and the log together.
         done?.Invoke(eventValue!);
-
-        _ = (eventValue?.Release());
     }
 
     // AoWFileDialog.pas:132
@@ -1572,7 +1570,6 @@ public sealed partial class FileDialogWindow(UIContext ui) : UIModule(ui)
     {
         EventWindows.CloseForNextLog(dialog.Window, holdsLog: () => dialog._saveEvent is not null, finish: dialog.FinishDialog);
         dialog._done = done;
-        _ = eventValue.AddRef();
         dialog._saveEvent = eventValue;
         dialog.Mode = 1;
         dialog.Window.Visible = true;

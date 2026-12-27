@@ -1,7 +1,6 @@
 // Translated from SummonSpells.pas.
 using Aow.Engine.Nodes;
 using Aow.Game.AI;
-using Aow.Game.Combat;
 using Aow.Game.Commands;
 using Aow.Game.Magic.Abilities;
 using Aow.Game.Magic.Abilities.Passive;
@@ -77,18 +76,11 @@ public class SummonSpell : Spell
     {
         if (CanActivate(source).IsAllowed)
         {
-            // The initialize step below sets it.
-            TokenControl tokenControl = null!;
-            SummonSpellTokenEvent tokenEvent = RefCountedInitialization.Run(
-                () => new SummonSpellTokenEvent(null),
-                initialize: built =>
-                {
-                    built.Holder = CreationHolder();
-                    built.Initialize(SpellId, playerIndex: PlayerId.FromOriginal((byte)PlayerIdExtensions.ToOriginal(source.Player)), sourceId: source.UnitId, mana: GetCastingManaWithOriginalSlip());
-                    SetupSummonSpellTokenEvent(built);
-                    tokenControl = GetEngine().StrategicMap.TokenManager.GetTokenControl(source.Player);
-                });
-            RefCountedInitialization.HandOffAndRelease(tokenEvent, handOff: () => tokenControl.AddEvent(tokenEvent));
+            SummonSpellTokenEvent tokenEvent = new(null) { Holder = CreationHolder() };
+            tokenEvent.Initialize(SpellId, playerIndex: PlayerId.FromOriginal((byte)PlayerIdExtensions.ToOriginal(source.Player)), sourceId: source.UnitId, mana: GetCastingManaWithOriginalSlip());
+            SetupSummonSpellTokenEvent(tokenEvent);
+            TokenControl tokenControl = GetEngine().StrategicMap.TokenManager.GetTokenControl(source.Player);
+            tokenControl.AddEvent(tokenEvent);
             return true;
         }
         else

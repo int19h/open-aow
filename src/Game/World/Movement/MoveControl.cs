@@ -450,7 +450,6 @@ public partial class MoveControl(GameMap owner) : IDisposable
                 Settings.MovePointsLimit = MovePointsLimit;
             }
 
-            _ = Settings.Release();
             Settings = null;
         }
     }

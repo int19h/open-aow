@@ -34,7 +34,7 @@ public sealed class FaceResource(CustomNode? owner) : EngineResource(owner)
     }
 
     // Ability.PAS:482
-    public override int AddRef()
+    public int AddRef()
     {
         if (_references == 0)
         {
@@ -46,7 +46,7 @@ public sealed class FaceResource(CustomNode? owner) : EngineResource(owner)
     }
 
     // Ability.PAS:489
-    public override int Release()
+    public int Release()
     {
         _references -= 1;
         if (_references == 0)

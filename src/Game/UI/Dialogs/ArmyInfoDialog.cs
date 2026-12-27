@@ -86,8 +86,6 @@ public sealed partial class ArmyInfoDialog(UIContext ui) : UIModule(ui)
         Event = null;
         // The Show method sets the callback and the log together.
         notify?.Invoke(eventValue!);
-
-        _ = (eventValue?.Release());
     }
 
     // AoWArmyInfoDlg.pas:109
@@ -161,7 +159,6 @@ public sealed partial class ArmyInfoDialog(UIContext ui) : UIModule(ui)
     {
         EventWindows.CloseForNextLog(dialog.Window, holdsLog: () => dialog.EventOrNull is not null, finish: dialog.ClearEvent);
         dialog._close = done;
-        _ = eventValue.AddRef();
         dialog.Event = eventValue;
         string text = eventValue.Messages.Text;
         dialog.MessageMemo.Items.Text = text;

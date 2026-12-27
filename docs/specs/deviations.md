@@ -752,14 +752,11 @@ preview is one such read. Production code does not install a map through the `Ga
 `SetHexSpriteMap` stays public and does not clear the failure log. Tests assign a map through
 the internal setter without clearing the log.
 
-The failure end releases what the token created in this call and has not executed. Each held
-combat action and each held strike is released once, by the code that owns that hold, and the
-hold is cleared at the release. The owner is the only release of that hold. Effects the ranged
-token created in this call that have not run are removed. `ReleaseCreated` also clears
-`CombatAction` on every effect the state 1 walk touched whose action this call is releasing.
-An effect walked by an earlier call keeps its action when this call is not the one releasing
-it. A state 1 failure leaves effects from earlier calls to finish their flight. Damage and mana
-that already applied stay applied.
+The failure end takes back what the token created in this call and has not executed. Each effect
+that the state 1 walk of this call touched loses its `CombatAction`, so no later command runs it.
+Effects the ranged token created in this call that have not run are removed. A state 1
+failure leaves effects from earlier calls to finish their flight. Damage and mana that already
+applied stay applied.
 A ranged state 1 throw in the middle of the walk keeps the strikes already applied and loses
 the rest. A touch round attack keeps a neighbour strike that already applied. A combat move
 free strike keeps the visuals already shown, and damage that `EndStrike` left unapplied is lost.
@@ -771,7 +768,7 @@ right. The emulation switch stays off. The endless dialog is the bug this change
 
 | layer | handling |
 |---|---|
-| product tests | `TokenEventFailureTests.ASpellPastTheTableLeavesTheQueueAfterOneDialog` builds a ranged token with spell id 10000, runs the executor at most four times, and reads an empty queue, one dialog "Error during Token Start", one error log 35521 whose exception is `IndexOutOfRangeException`, move points 0, and an empty effect list. `AMeleeOuterCatchSpendsTheActivationAndReleasesTheStrike` throws from `ExecuteStrike` through the outer catch and reads move points 0, a released strike, and a disposed melee round. `ACombatMoveThrowMidStepClearsMoving` throws on the second step and reads `Moving()` false and move points 0. `ACleanupThrowLogsOnceAndSpendsTheActivation` throws again inside the cleanup and reads one dialog, one error 35521, one debug 35522, and move points 0. `ARepeatedDialogSiteLogsTheFirstErrorAndTheRepeatAtDebug` enters one dialog site twice and reads error 35521 then debug 35522. `AnExecutedMeleeStrikeStaysInTheLogbookWhenALaterCallThrows` and `AnExecutedMeleeStrikeStaysInTheLogbookWhenUnselectThrows` read refcount 1 on a logged strike. `ATouchFailureAfterTheActionIsCreatedReleasesIt` reads a released touch action. `TwoFailedTokensEachLogAtError` records at debug and reads two error logs 35521 and zero debug logs 35522. `AGameLoadLogsTheFirstFailureOfASiteAtErrorAgain` reads error, debug, debug after the map is assigned, then error after a game load. `ARunningGameKeepsTheSiteGuardAcrossADetachedRead` reads error, debug, then debug after a detached read restores the running map. `AMeleeGetEnabledThrowClearsTheSelection`, `ATouchGetEnabledThrowClearsTheSelection`, `ARangedGetEnabledThrowClearsTheSelection` and `ACombatMoveGetEnabledThrowClearsTheSelection` each throw from `GetEnabled` on the failure end and read both selection fields at -1, the last hex stored, and one debug 35522 whose exception is `InvalidOperationException`. `BattleAIOverflowShapeTests.RangedExecuteOverflowWritesTheWarningAndANullUnitReachesTheDialog` reads `Done` for the null unit, an error log for that dialog, and `Retry` for the overflow |
+| product tests | `TokenEventFailureTests.ASpellPastTheTableLeavesTheQueueAfterOneDialog` builds a ranged token with spell id 10000, runs the executor at most four times, and reads an empty queue, one dialog "Error during Token Start", one error log 35521 whose exception is `IndexOutOfRangeException`, move points 0, and an empty effect list. `AMeleeOuterCatchSpendsTheActivation` throws from `ExecuteStrike` through the outer catch and reads move points 0 and an empty melee round. `ACombatMoveThrowMidStepClearsMoving` throws on the second step and reads `Moving()` false and move points 0. `ACleanupThrowLogsOnceAndSpendsTheActivation` throws again inside the cleanup and reads one dialog, one error 35521, one debug 35522, and move points 0. `ARepeatedDialogSiteLogsTheFirstErrorAndTheRepeatAtDebug` enters one dialog site twice and reads error 35521 then debug 35522. `AnExecutedMeleeStrikeStaysInTheLogbookWhenALaterCallThrows` and `AnExecutedMeleeStrikeStaysInTheLogbookWhenUnselectThrows` read the logged strike in the logbook. `ATouchFailureAfterTheActionIsCreatedEndsTheMove` reads one dialog and move points 0. `TwoFailedTokensEachLogAtError` records at debug and reads two error logs 35521 and zero debug logs 35522. `AGameLoadLogsTheFirstFailureOfASiteAtErrorAgain` reads error, debug, debug after the map is assigned, then error after a game load. `ARunningGameKeepsTheSiteGuardAcrossADetachedRead` reads error, debug, then debug after a detached read restores the running map. `AMeleeGetEnabledThrowClearsTheSelection`, `ATouchGetEnabledThrowClearsTheSelection`, `ARangedGetEnabledThrowClearsTheSelection` and `ACombatMoveGetEnabledThrowClearsTheSelection` each throw from `GetEnabled` on the failure end and read both selection fields at -1, the last hex stored, and one debug 35522 whose exception is `InvalidOperationException`. `BattleAIOverflowShapeTests.RangedExecuteOverflowWritesTheWarningAndANullUnitReachesTheDialog` reads `Done` for the null unit, an error log for that dialog, and `Retry` for the overflow |
 | oracle, scenarios, frames | unaffected. A compared run does not throw inside a combat token. A throw in the original repeats the dialog, so a compared run that threw does not finish |
 | persistence | unaffected. The change adds no stored state. The live queue drops an event only when that event throws |
 
@@ -1081,14 +1078,14 @@ failure that names the scenario and the missing human player, presents it throug
 casting cost and player mana (`aowMapEvents.pas` 919 to 934). A missing unit faults. The port's
 typed lookup also returns null when the id names a non-hero unit.
 
-**Port.** `MapEvents.ShowUnitSpellCaster` hides the dialog, releases its retained caster, clears
+**Port.** `MapEvents.ShowUnitSpellCaster` hides the dialog, ends its caster, clears
 it, and returns when the hero lookup fails. `CastUnitSpellDialog.ClearCaster` accepts an already
-clear caster, so the hidden handler and the explicit clear release it exactly once whether the
+clear caster, so the hidden handler and the explicit clear end it exactly once whether the
 window was visible or hidden. The dialog shows no content.
 
 | layer | handling |
 |---|---|
-| product tests | `OriginalDialogBugTests.UnitSpellDialogClosesWithoutACasterWhenTheHeroLookupFails` covers a missing id and an id held by a non-hero unit, with the loaded layout and its hidden handler, once visible and once hidden. It counts one release before the caller releases its own reference |
+| product tests | `OriginalDialogBugTests.UnitSpellDialogClosesWithoutACasterWhenTheHeroLookupFails` covers a missing id and an id held by a non-hero unit, with the loaded layout and its hidden handler, once visible and once hidden. It counts one end of the caster |
 | oracle, scenarios, frames, persistence | unaffected: a compared run that reaches the original difference faults |
 
 ## 51. End turn ignores input with no seated player and leaves the button unchecked (issue 538)
@@ -1157,7 +1154,7 @@ runs, and no path re-shows a dialog whose request was cleared.
 
 | layer | handling |
 |---|---|
-| product tests | `OriginalDialogBugTests.ConstructDialogExecuteClosesWhenTheConstructingUnitIsGone` calls `Execute` with a missing unit from both visibility states and checks one release. `ConstructDialogClosesWhenTheConstructingUnitIsGone` covers the info refresh and Construct click after a live unit leaves play |
+| product tests | `OriginalDialogBugTests.ConstructDialogExecuteClosesWhenTheConstructingUnitIsGone` calls `Execute` with a missing unit from both visibility states and checks the hidden window. `ConstructDialogClosesWhenTheConstructingUnitIsGone` covers the info refresh and Construct click after a live unit leaves play |
 | oracle, scenarios, frames, persistence | unaffected: a compared run that reaches the original difference faults |
 
 ## 56. A terrain notice with no terrain changes nothing (issue 548, issue 578)
@@ -1174,34 +1171,34 @@ The editor clear brush does not reach the body. Edit mode makes `GetTerrain` ret
 | oracle, scenarios, frames | unaffected. No shipped map has a blank field. A notice of terrain 0 to 15 keeps the original replacement |
 | persistence | unaffected. The change adds no stored state |
 
-## 57. Cosmagic surgery releases each caster once (issue 538)
+## 57. Cosmagic surgery drops each caster (issue 538)
 
 **Original.** `TDeformFaceDlg.Execute` overwrites its retained caster without releasing it
 (`AoWDeformFaceDlg.pas` 127 to 140). A failed target lookup calls `Finish` and leaves a visible
 window in place. Its later hide calls `Finish` again and releases the cleared caster.
 
-**Port.** `CosmagicSurgeryDialog.Execute` releases the previous caster before retaining the new
-one. A failed lookup hides the window and runs the guarded `Finish`, so the visible and hidden paths
-each release the new caster exactly once. A later face draw or Cast press has no visible window and
-runs no caster read.
+**Port.** A caster has no reference count (issue 334), so the dialog has nothing to release. A new
+caster replaces the previous one. A failed lookup hides the window and clears the caster on the
+visible path and on the hidden path. A later face draw or Cast press has no visible window and runs
+no caster read.
 
 | layer | handling |
 |---|---|
-| product tests | `OriginalDialogBugTests.CosmagicSurgeryReleasesEachCasterOnceAcrossReplacementAndHide` replaces a caster with one whose target is gone from both visibility states. It dispatches a face draw and Cast press after the failure and counts one dialog release for each caster |
+| product tests | `OriginalDialogBugTests.CosmagicSurgeryClosesWhenTheReplacingTargetIsGone` replaces a caster with one whose target is gone from both visibility states. It dispatches a face draw and Cast press after the failure and reads a closed window |
 | oracle, scenarios, frames, persistence | unaffected: no compared run replaces this dialog's caster and then hides it after a failed lookup |
 
-## 58. The wizards tower releases a replaced event (issue 538)
+## 58. The wizards tower completes a replaced event (issue 538)
 
 **Original.** `ShowTower` overwrites its retained event without releasing it (`aowMapEvents.pas`
 611 to 620). A second entry before a hide loses the dialog reference to the first event.
 
-**Port.** `WizardsTowerDialog.ShowTower` releases the held event before retaining the new one. The
-replacement also completes the first event (section 168), except with
-`GateSwitches.EmulateOriginalBugs`. A later hide completes and releases only the new event.
+**Port.** An event has no reference count (issue 334), so nothing is lost. The replacement completes
+the first event (section 168), except with `GateSwitches.EmulateOriginalBugs`. A later hide completes
+only the new event.
 
 | layer | handling |
 |---|---|
-| product tests | `OriginalDialogBugTests.WizardsTowerReleasesTheReplacedEvent` calls `ShowTower` twice before a hide. It checks one release of the first event, one first completion (none with the emulation), and one completion and release of the second event on hide |
+| product tests | `OriginalDialogBugTests.WizardsTowerCompletesTheReplacedEvent` calls `ShowTower` twice before a hide. It checks one completion of the first event (none with the emulation) and one completion of the second event on hide |
 | oracle, scenarios, frames, persistence | unaffected: no compared run replaces this dialog's event before a hide |
 
 ## 59. The spell book closes when its casting hero is gone (issue 538)
@@ -1212,14 +1209,14 @@ activation and hero. `ValidateHero` then answers true with no activation, and th
 the cleared hero.
 
 **Port.** Both entries hide the book before `Reset` on a failed lookup. The book stays hidden, and
-`Reset` releases the new activation once. No face draw or casting command reads a cleared hero.
+`Reset` clears the new activation. No face draw or casting command reads a cleared hero.
 
 | layer | handling |
 |---|---|
-| product tests | `OriginalDialogBugTests.SpellBookClosesWhenTheCastingHeroIsGone` covers both entries from visible and hidden states. It checks the hidden book and one release of the activation |
+| product tests | `OriginalDialogBugTests.SpellBookClosesWhenTheCastingHeroIsGone` covers both entries from visible and hidden states. It checks the hidden book |
 | oracle, scenarios, frames, persistence | unaffected: a compared run that reaches the original difference faults on a later draw or command |
 
-## 60. A failed hero upgrade lookup completes and releases its event (issue 538)
+## 60. A failed hero upgrade lookup completes its event (issue 538)
 
 **Original.** `ShowHeroUpgrade` retains the event and its completion callback before `ValidateHero`
 (`aowMapEvents.pas` 789 to 809). A failed lookup hides the dialog. The Hidden handler completes and
@@ -1228,12 +1225,12 @@ its callback never runs and its event reference stays held. The queued event-log
 that callback before it pops the next record and unlocks the queue.
 
 **Port.** The failure branch calls guarded `ClearHero` after the hide. The visible path completes
-and releases in the Hidden handler, and the explicit clear is inert. The hidden path completes and
-releases in the explicit clear. Both paths release exactly once and let the event queue advance.
+the event in the Hidden handler, and the explicit clear is inert. The hidden path completes it in the
+explicit clear. Both paths complete it once and let the event queue advance.
 
 | layer | handling |
 |---|---|
-| product tests | `OriginalDialogBugTests.HeroUpgradeCompletesAndReleasesWhenTheHeroIsGone` calls the entry with a missing hero from both visibility states. It checks the hidden window, one completion and one dialog release before the caller releases its own reference |
+| product tests | `OriginalDialogBugTests.HeroUpgradeCompletesWhenTheHeroIsGone` calls the entry with a missing hero from both visibility states. It checks the hidden window, one completion |
 | oracle, scenarios, frames, persistence | unaffected: a compared run that reaches the original difference stalls its event queue |
 
 ## 61. City negotiation closes when its city is gone (issue 538)
@@ -1243,12 +1240,12 @@ the city action images without a nil test (`aowMapEvents.pas` 975 to 996). A hex
 after the event is retained, leaving its completion callback uncalled.
 
 **Port.** A missing city hides the dialog and runs guarded `FinishDialog` before returning. The
-visible path completes and releases in the Hidden handler, and the hidden path does so in the
-explicit finish. Both paths release exactly once and show no city negotiation content.
+visible path completes the event in the Hidden handler, and the hidden path does so in the
+explicit finish. Both paths complete it once and show no city negotiation content.
 
 | layer | handling |
 |---|---|
-| product tests | `OriginalDialogBugTests.CityNegotiationCompletesAndReleasesWhenTheCityIsGone` calls the entry for an empty hex from both visibility states. It checks the hidden window, one completion and one dialog release before the caller releases its own reference |
+| product tests | `OriginalDialogBugTests.CityNegotiationCompletesWhenTheCityIsGone` calls the entry for an empty hex from both visibility states. It checks the hidden window, one completion |
 | oracle, scenarios, frames, persistence | unaffected: a compared run that reaches the original difference faults |
 
 ## 62. A unit level, a spell level and a city size stay inside 1 to 4, and breath skips the attacker's hex (issue 564)
@@ -1263,29 +1260,26 @@ explicit finish. Both paths release exactly once and show no city negotiation co
 | oracle, scenarios, frames | unaffected. Every shipped unit level, spell level and city size is inside 1 to 4. The 50 shipped heroes use the hero level field, from 1 to 6, and no leader is shipped. No oracle trace aims breath at the attacker's hex |
 | persistence | unaffected for a shipped file. A document whose unit level, spell level or city size is outside 1 to 4 is refused by the content rules, including converter check |
 
-## 63. A combat-action factory releases the action it built when initialization throws (issue 559)
+## 63. A command, a report and a spell caster have no reference count (issues 559 and 334)
 
-**Original.** The Delphi factories construct the action, fill it, and return it. A throw during that fill is a fault. The process ends, so the original runs no release on that path.
+**Original.** Commands, combat actions, reports, battle logs, spell casters, unit selectors, ability activations and network packages carry a reference count. Every owner takes a reference and gives it back, and the last one runs the destructor. For most of these classes the destructor only frees memory. A throw while a factory fills such an object is a fault that ends the process, so the original runs no release on that path.
 
-**Port.** `RefCountedInitialization.Run` builds the object and then runs the work that follows. The construct function returns the object before any later call, so a throw inside an object initializer stays outside the helper. The initialize action sets the holder, calls `Initialize`, and reads the lookups the site needs. A throw releases that reference when the work has not handed the object to an owner, and the original exception continues. The return stays outside the helper. A release that itself throws is discarded, and the original exception still continues. `Run` accepts only `IRefCounted`. A type whose `Release` throws `NotSupportedException` cannot reach the helper. No static field keeps a game object after `Run` returns. A test watches the built object through `Observe`, a delegate the test passes in. Nested calls name each object in order.
+**Port.** The counts are gone. An object that only holds memory has no end step, so a factory that throws leaves nothing behind. Where the end of an object is a moment of the game, one owner says it:
 
-A derived constructor runs after the base has set the refcount to 1. Those constructors release `this` when the rest of the body throws. `EventLog` sets the count as its last statement, so a throw before that assignment is not this leak, and that constructor stays as it is. A site that hands the built object to a receiver ends the creator reference through `RefCountedInitialization.HandOffAndRelease`. The handoff runs in its `try` and the creator `Release` in its `finally`, so a throw anywhere in the handoff ends the creator reference too. Each receiver takes its own reference before any later step of the handoff can throw. A stored object keeps the receiver's reference and loses only the creator's, and an object a receiver refused goes back to refcount 0. The original stored first and took the reference after in `ReferenceNode.AddChild`, `EventLogList.AddChild`, `HeroLibrary.AddChild` and the setters that keep an event, a request, a task, settings or a selector. The port takes the reference first in each of them. `EventLog.SetOwner` and `AIGroup.AddUnits` end their own pin in a `finally`. A damage log releases inside the army update and then validates, which is the original order. A throw before that release still releases.
+- `TokenExecutor` ends a token event after its last run, and ends the events that wait when it ends itself. That stops the sound and takes the picture of the event, and a global enchantment that never became active ends there.
+- A `UnitSpellTokenEvent` and a `UnitSpellCaster` hold their target units until they end. The window or the input that shows a caster ends it.
+- A `UnitSelectionActivation` ends its unit selector, and the window that shows the activation ends the activation.
+- A caster or an activation that no window took ends with the caller that handed it over: nothing listens, the handler throws, or the window throws while it opens. Such a window closes.
 
-A built combat action is executed inside `HandOffAndRelease`, and the lookup of the battle runs inside the handoff too. The logbook takes its own reference when combat-action logging is on. On the success path and on a throw after that log line, the creator reference ends once and the logbook reference stays until the logbook clears the action.
+A combat action that throws in its run after the battle log took it stays in the battle log, as in the original. `Spell.CreateCombatAction<TAction>` casts the built action, so a wrong class throws `InvalidCastException`.
 
-`Spell.CreateCombatAction<TAction>` matches the built action with a pattern. A failed match releases the action and throws `InvalidCastException` with the message the direct cast throws. A null action stays null.
-
-`MeleeRound` hands a strike to `IMeleeStrikeHolder` before the calls that throw, and the helper leaves that strike for the holder's failure end. The header builder in `Battle.SetLogbookHeader` is wrapped the same way. Its execute assigns the combat header and has no throwing step a test can reach, so it has no test of its own. Token execution keeps its hold list. The token failure end releases every held action, so those sites do not pass through the helper.
-
-`HealingAbility.Activate` builds a unit selector and hands it to the activation. The original omits the creator `Release` there, so the selector never reaches 0. The port ends the creator reference after the handoff, as `DispelMagicAbility.Activate` does in the original. `UnitSelector` implements `IRefCounted` for these two sites.
-
-`Bless` does not override the combat-action overload, so `BlessCreateCombatActionReachesTheUnitSpellBody` reaches the `UnitSpell` body. That body was already wrapped, so this test passes on the tree from before the fold. The suite does not carry one test per factory. It covers the release shapes. A throwing initialize leaves the refcount at 0. A melee hold leaves the refcount at 1. A wrong-branch cast leaves the refcount at 0 and throws `InvalidCastException`. An execute that throws releases the creator reference once. A nested `Run` names the outer object and then the inner object.
+`RaceResource`, `FaceResource`, `ItemGraphics` and `UnitGraphicsResource` still count, because their count decides when the pictures are in memory.
 
 | layer | handling |
 |---|---|
-| product tests | `CombatActionFactoryReleaseTests` covers the release shapes above. It does not have one test for each wrapped factory. `MeleeRoundHolderKeepsTheStrikeWhenGenerateThrows` leaves the refcount at 1. `BlessCreateCombatActionReachesTheUnitSpellBody` reaches the `UnitSpell` body. `NetworkTroopHoldTests.Fold559DiplomaticSendToARemoteControlReleasesTheEvent` reads refcount 0 on a diplomatic token event that a remote token control refused. `NetworkTroopHoldTests.Fold559NewDayLogbookAddThatThrowsReleasesTheEvent` reads refcount 0 on a day event whose logbook add asserted |
-| oracle, scenarios, frames | unaffected. A compared run does not throw inside these factories |
-| persistence | unaffected. The helper writes no save field |
+| product tests | `CombatActionFactoryTests` covers the cast and the action that throws in its run. `NetworkTroopHoldTests.AValidatedUnitSpellHoldsItsTargetUntilItEnds` covers the hold of a spell event. `LocalPlayerInputTests` covers a caster and an activation that no window took. `StormFinish676Tests` covers the sound and the pictures of an event that ends early |
+| oracle, scenarios, frames | unaffected. The moments that a compared run sees are the same |
+| persistence | unaffected. No count is stored |
 
 ## 64. Day 1 drops the detached leader from the heroes list (issue 343)
 
@@ -1867,11 +1861,11 @@ The level cap bounds the turn totals that come from a unit level, a spell level 
 
 **Original.** `NegotiateTokenEvent.Accept` and `Reject` pass the result of `CreateArmyMoveTokenEvent` to the executor without a nil check (`Diplomacy.pas` 216 to 220 and 238 to 242). A stored move cost above the army's current points passes `Validate`, which has no move-point comparison, but the factory returns null. Accept has already deducted the gold when the null is inserted. Reject inserts the null attack on the same path. The army target also transfers before Accept discovers that the current payer balance is below the offered gold.
 
-**Port.** `NegotiateTokenEvent.Execute` checks the current payer balance and creates the required move before it asks the field or target. A failed check reports validation failure and ends the token without asking the target, so there is no transfer, gold payment, success message, or queued move. The target handlers keep their target-specific pledge checks. Accept and Reject use the prepared move, and a direct call outside Execute keeps guarded gold and factory fallbacks. The token owns each prepared move until executor handoff. Handoff clears the token field before insertion. Every other exit releases the retained move, including a refused accept, no target answer, an exception, and token disposal. `Validate` keeps the original checks and does not compare stored and current move points. No emulation branch exists because emulation never reproduces a crash.
+**Port.** `NegotiateTokenEvent.Execute` checks the current payer balance and creates the required move before it asks the field or target. A failed check reports validation failure and ends the token without asking the target, so there is no transfer, gold payment, success message, or queued move. The target handlers keep their target-specific pledge checks. Accept and Reject use the prepared move, and a direct call outside Execute keeps guarded gold and factory fallbacks. The token keeps each prepared move until it gives it to the executor. After every other end the move never runs. The next check of the token drops it. `Validate` keeps the original checks and does not compare stored and current move points. No emulation branch exists because emulation never reproduces a crash.
 
 | layer | handling |
 |---|---|
-| product tests | `NegotiationAndSetupTests.AcceptWithStoredCostAboveCurrentPointsTakesNoGoldAndQueuesNoMove` and `RejectWithStoredCostAboveCurrentPointsQueuesNoAttackAndDoesNotThrow` cover the token boundary. `NegotiateTransactionTests` drives an independent army and a city with its garrison through accept and reject with too few move points and accept with too little current gold. It checks owners, gold, mana, unit counts, messages, and queued events, and proves the target is not asked. The successful army accept pays once and executes the prepared combine. Release-count tests cover refused accept, no target answer, target exception, disposal before execution, and executor handoff followed by token disposal |
+| product tests | `NegotiationAndSetupTests.AcceptWithStoredCostAboveCurrentPointsTakesNoGoldAndQueuesNoMove` and `RejectWithStoredCostAboveCurrentPointsQueuesNoAttackAndDoesNotThrow` cover the token boundary. `NegotiateTransactionTests` drives an independent army and a city with its garrison through accept and reject with too few move points and accept with too little current gold. It checks owners, gold, mana, unit counts, messages, and queued events, and proves the target is not asked. The successful army accept pays once and executes the prepared combine. `AcceptWithoutPaymentDropsThePreparedMove`, `TargetWithoutAnAnswerDropsThePreparedMove` and `AcceptHandsThePreparedMoveToTheExecutor` cover the end of the prepared move |
 | oracle, scenarios, frames | unaffected. They do not inject move-point loss or gold loss between a queued negotiation and its answer |
 | persistence | unaffected. Stored move points and the negotiation token keep their existing fields |
 
@@ -2577,14 +2571,14 @@ With `GateSwitches.EmulateOriginalBugs` the dialog and the queue do as the origi
 - The map control marks a log whose handler raised an exception. The queue then reports it done: its callback runs and the next entry opens. An immediate log gets the same answer.
 - A log without a renderer is reported done at once.
 - A window that is half open when its handler fails closes, because it cannot draw what it shows (`MapEvents.TheMapExecuteEventLog`). Windows that were open before stay.
-- A callback that raises an exception still releases its log and the lock (`CompleteEventLog`, `ExecuteEventLogDone`). The exception goes on to the caller, and the message appears as before.
-- The first failure is the one that is reported. A callback, a hiding window or a release of the log that fails while an exception is on its way goes to `openaow.log` (`TeardownSequence.RunRelease`).
+- A callback that raises an exception still gives the lock back (`CompleteEventLog`, `ExecuteEventLogDone`). The exception goes on to the caller, and the message appears as before.
+- The first failure is the one that is reported. A callback or a hiding window that fails while an exception is on its way goes to `openaow.log` (`TeardownSequence.RunRelease`).
 
 With `GateSwitches.EmulateOriginalBugs` a failed window reports nothing and each report counts.
 
 | layer | handling |
 |---|---|
-| product tests | `EventWindowBattle670Tests.AWindowThatFailsLetsTheQueueGoOn`: no window, no renderer, a window that is half open, a callback that fails, the same after a battle, three reports, a late report of an old window, an immediate log. `AFailingCallbackDoesNotHideTheFailureBeforeIt`: a window, a callback and a release that fail together |
+| product tests | `EventWindowBattle670Tests.AWindowThatFailsLetsTheQueueGoOn`: no window, no renderer, a window that is half open, a callback that fails, the same after a battle, three reports, a late report of an old window, an immediate log. `AFailingCallbackDoesNotHideTheFailureBeforeIt`: a window and a callback that fail together |
 | oracle, scenarios, frames | emulated. Without a failure the order and the lock count are the same with and without the emulation |
 | persistence | unaffected |
 
@@ -3205,7 +3199,7 @@ An original file with an undeclared enumeration value is refused at load with th
 
 **Original.** `TPyreScreen.ShowGameOver` (`AOWPyreScrn.pas` 127) sets the overlay to 249 and keeps the log, then loads the pictures and switches the video mode. A failure leaves the overlay up. The map gives the mouse and the keys only to windows at or above that overlay, so nothing takes input. The Continue button of the results screen (`AoWResultsWin.pas` 294) is the place that calls `Handled` and then leaves for the title, the campaign map or the next person. A failure before that click leaves out all of it. A campaign map that fails (`AoWWorldMap.pas`) leaves an empty title window, because the game closed before. `ClearExecuteEventLogBuffer` (`AoWHSMap.PAS` 1917) runs each callback and then deletes the entry. A callback that fails leaves that entry at the head, leaves the later entries, releases no log and stops the end of the turn. A second `ShowGameOver` stores the new log over the old one and does not release the old one. A second `Handled` of one player ends the turn of the person who plays then.
 
-**Port, the chain.** The defeat or victory screen, the results screen and the way out are one chain. A screen of the chain that fails puts back what it changed, and then the whole end that Continue runs is run for it (`ResultsWindow.EndGameOver`): the sounds, `Handled`, the overlay, the callback and the reference of the log, the panel, the music, the way out. It runs once. The frame runs it after the map and the windows are done (`PyreScreen.EndFailedScreen`), where a click on Continue runs it too, because the end can close the map and the screen can fail inside a move of that map. The exception of the screen goes on, so the player sees one message. A failure of the end after that message goes to `openaow.log`.
+**Port, the chain.** The defeat or victory screen, the results screen and the way out are one chain. A screen of the chain that fails puts back what it changed, and then the whole end that Continue runs is run for it (`ResultsWindow.EndGameOver`): the sounds, `Handled`, the overlay, the callback, the panel, the music, the way out. It runs once. The frame runs it after the map and the windows are done (`PyreScreen.EndFailedScreen`), where a click on Continue runs it too, because the end can close the map and the screen can fail inside a move of that map. The exception of the screen goes on, so the player sees one message. A failure of the end after that message goes to `openaow.log`.
 
 Every step of the end runs, also after a step that failed. `General.ReturnToTitle` is the last way out. It is taken when the campaign map fails, and when the game did not take the fallen player out, because that person would keep the turn for ever. It runs every step too, so a map that fails to close still ends at the title. A switch of the video mode that fails in a game that goes on leaves the map in play.
 
@@ -3238,42 +3232,41 @@ The title is the end of the chain. When its own pictures do not load, the game h
 - The screen returns to the size it had. A mode that was already applied is applied again with the old values (`VideoDialog.RestoreScene`).
 - The event queue puts both overlay values back to the pair from before the log (`MapEvents.TheMapExecuteEventLog`), after it hides windows that opened during the log. When the show closed a window that was open before (section 168), the overlay goes to 0, as after any close of that window.
 
-A fast battle that fails before its window opens ends its viewer, releases the reference it took and puts the overlay back to the value after the close of an earlier fast battle. The viewer drops the open mark when that open did not finish, so the next battle does not end an open that has no logbook.
+A fast battle that fails before its window opens ends its viewer and puts the overlay back to the value after the close of an earlier fast battle. The viewer drops the open mark when that open did not finish, so the next battle does not end an open that has no logbook.
 
-**Port, the event queue.** `ClearExecuteEventLogBuffer` deletes the entry first, runs the callback, and releases the log in every case. This order also holds without a failure. Each failure goes to `openaow.log` and none leaves, so End Turn ends the turn at the first press.
+**Port, the event queue.** `ClearExecuteEventLogBuffer` deletes the entry first and then runs the callback. This order also holds without a failure. Each failure goes to `openaow.log` and none leaves, so End Turn ends the turn at the first press.
 
-A second `ShowGameOver` of a different log releases the first reference and does not call its callback. The same log a second time takes no extra reference. Section 168 still leaves the pyre out of the close-first rule. This step releases the reference only.
+A second `ShowGameOver` of a different log replaces the first one and does not call its callback. Section 168 still leaves the pyre out of the close-first rule.
 
-The other shows of the queue set the overlay and then show the window, or set the overlay last, after the window is visible. Hiding that window clears the overlay. The queue restore covers a throw before the window counts as visible. A reference those shows keep until the next open is not an input lock.
+The other shows of the queue set the overlay and then show the window, or set the overlay last, after the window is visible. Hiding that window clears the overlay. The queue restore covers a throw before the window counts as visible.
 
-With `GateSwitches.EmulateOriginalBugs` each of these paths stays as the original left it. The original can reach the picture load, the video mode, the unguarded clear, the overwritten reference, a results screen that fails, a campaign map that fails, a fast battle that fails, an overlay a log leaves up, a second `Handled` and a title that stops at its first step that fails. No path in this section stays fixed while the switch is on.
+With `GateSwitches.EmulateOriginalBugs` each of these paths stays as the original left it. The original can reach the picture load, the video mode, the unguarded clear, a results screen that fails, a campaign map that fails, a fast battle that fails, an overlay a log leaves up, a second `Handled` and a title that stops at its first step that fails. No path in this section stays fixed while the switch is on.
 
 | place | left after a throw | fixed or safe | why |
 |---|---|---|---|
-| `PyreScreen.ShowGameOver`, victory and defeat | overlay 249, the reference, fire, song, music volume 0, panels, video scene, screen size | fixed | the show puts them back, the end of Continue runs, and the exception goes on |
-| `PyreScreen.FinishScreen` and the results | overlay 249, the title window without a panel, `Handled` not called, the reference | fixed | the end of Continue runs, way out included, and the exception goes on |
+| `PyreScreen.ShowGameOver`, victory and defeat | overlay 249, fire, song, music volume 0, panels, video scene, screen size | fixed | the show puts them back, the end of Continue runs, and the exception goes on |
+| `PyreScreen.FinishScreen` and the results | overlay 249, the title window without a panel, `Handled` not called | fixed | the end of Continue runs, way out included, and the exception goes on |
 | `ResultsWindow.ContinueBtnClick` | the steps behind the one that failed | fixed | every step runs, and the title is the last way out |
 | `WorldMap.ShowCampaignMap`, after a mission, at the start and after a load | overlay 249, the world panel or an empty title window, the game closed | fixed | the title opens. Each caller has left its own screen by then |
 | `General.ReturnToTitle` | the steps behind the one that failed, the title hidden | fixed | every step runs |
-| `FastBattleWindow.ShowCombatEvent` | overlay 49, the dialog reference, the viewer marked open | fixed | the viewer ends, the reference and the overlay return |
+| `FastBattleWindow.ShowCombatEvent` | overlay 49, the viewer marked open | fixed | the viewer ends and the overlay returns |
 | `MapEvents.TheMapExecuteEventLog` | the overlay of the failed show | fixed | both overlay values return to the pair from before the log, or to 0 when the show closed a window that was open |
-| `ClearExecuteEventLogBuffer` | the failing entry stays, later entries stay, no release, the turn does not end | fixed | every callback runs, every log is released, and each failure goes to the log file |
-| a second `ShowGameOver` | the first reference stays | fixed | a different log is released and its callback is not called |
+| `ClearExecuteEventLogBuffer` | the failing entry stays, later entries stay, the turn does not end | fixed | every callback runs, and each failure goes to the log file |
 | `ArenaDialog.ShowArena` | the overlay, then the window is visible | safe | hide runs `ClearEvent`, which sets the overlay to 0. The queue restore covers a throw before the window is visible |
 | `PopupWindows.ShowInformationBook` | the overlay is the last statement, after the book is visible | safe | closing the book sets the overlay to 0 |
 | `CityScreen.ShowCity`, `ProductionScreen.ShowPlace` | the overlay is the statement before the window. Work that throws is earlier | safe | hide clears the overlay |
-| `NewTurnDialog.ShowNewTurn` | no overlay in the show. A throw after `AddRef` keeps the reference until the next open | safe | there is no input lock. Hide runs `FinishDialog`, which releases the log |
-| `SpellBook.ShowResearchEvent`, `ShowResearchedEvent` | `AddRef`, then the work, then `ShowBook` sets the overlay and shows the book | safe | a throw before the book leaves the overlay down, also when the show closed the book of an earlier log. The next open releases the reference |
-| `CombatChoice.ShowCombatType` | overlay 49, then the work, then the window | safe | hide and the queue restore clear the overlay. A reference taken before the window stays until the next open |
-| `RelationWindow.ShowRelations`, `ShowDiplomaticEvent` | overlay 49, then the work, then the window | safe | the queue restore covers a throw before the window. The reference stays until the next diplomatic open |
+| `NewTurnDialog.ShowNewTurn` | no overlay in the show | safe | there is no input lock. Hide runs `FinishDialog` |
+| `SpellBook.ShowResearchEvent`, `ShowResearchedEvent` | the work, then `ShowBook` sets the overlay and shows the book | safe | a throw before the book leaves the overlay down, also when the show closed the book of an earlier log |
+| `CombatChoice.ShowCombatType` | overlay 49, then the work, then the window | safe | hide and the queue restore clear the overlay |
+| `RelationWindow.ShowRelations`, `ShowDiplomaticEvent` | overlay 49, then the work, then the window | safe | the queue restore covers a throw before the window |
 | message, joins, wizard tower, items, password, mail, tutorial, help, army and hero info, magic | the overlay is set in the show or in the book, and hide clears it | safe | the same hide and the queue restore |
 | target selection, load progress, combat map events, disjunction | outside this item | safe | these are not a queue show at the end of a game, and the battle-end files stay as they are |
 
 | layer | handling |
 |---|---|
-| product tests | `EventWindowBattle670Tests`: `AFailingScreenLeavesAsTheContinueButtonDoes` runs each kind of game of the first table with a first screen and with a results screen that fails, `AFailingScreenOfACampaignKeepsTheCampaignAndItsWins` the campaign, its start and its load, `AnEndThatFailsReturnsToTheTitle`, `ASecondReportOfTheDefeatDoesNothing`, `ATurnEndsWhenAWaitingCallbackFails`, `AFailingShowDropsTheOverlayOfTheWindowThatItClosed`, `AFailingDefeatScreenGivesTheScreenSizeBack`, and the clear, a second show and a fast battle. The defeat, the clear and the second show run with the switch on too. The network rows run without a second machine |
+| product tests | `EventWindowBattle670Tests`: `AFailingScreenLeavesAsTheContinueButtonDoes` runs each kind of game of the first table with a first screen and with a results screen that fails, `AFailingScreenOfACampaignKeepsTheCampaignAndItsWins` the campaign, its start and its load, `AnEndThatFailsReturnsToTheTitle`, `ASecondReportOfTheDefeatDoesNothing`, `ATurnEndsWhenAWaitingCallbackFails`, `AFailingShowDropsTheOverlayOfTheWindowThatItClosed`, `AFailingDefeatScreenGivesTheScreenSizeBack`, and the clear, a second show and a fast battle. The defeat and the clear run with the switch on too. The network rows run without a second machine |
 | oracle, scenarios, frames | emulated. A compared run has no failing picture load and no callback that fails during a clear |
-| persistence | unaffected. The reference count is not stored |
+| persistence | unaffected |
 
 ## 300. A load keeps the file it prepared (issue 715)
 

@@ -1,7 +1,6 @@
 // Translated from CombatTE.pas.
 using Aow.Engine.Nodes;
 using Aow.Game.Combat;
-using Aow.Game.Combat.Actions;
 using Aow.Game.Draw;
 using Aow.Game.World.Map;
 using Aow.Game.World.Movement;
@@ -9,11 +8,9 @@ using Aow.Rtl;
 
 namespace Aow.Game.Commands;
 
-public class TacticalBattleMeleeMoveTokenEvent(CustomNode? owner) : CombatMoveTokenEvent(owner), IMeleeStrikeHolder
+public class TacticalBattleMeleeMoveTokenEvent(CustomNode? owner) : CombatMoveTokenEvent(owner)
 {
     public new const int ClassId = 2_236_417;
-
-    void IMeleeStrikeHolder.HoldStrike(StrikeCombatAction action) => Strike = action;
 
     // The start step creates the round. A move that fails before that has none, and FinishDone tests
     // it. A reader after the start step uses ! because the step created the round.
@@ -26,7 +23,6 @@ public class TacticalBattleMeleeMoveTokenEvent(CustomNode? owner) : CombatMoveTo
         MoveStatus result = MoveStatus.Moving;
         bool reported = false;
         bool roundDisposed = false;
-        bool strikeReleased = false;
         bool activationSpent = false;
         bool selectionCleared = false;
         try
@@ -252,7 +248,7 @@ public class TacticalBattleMeleeMoveTokenEvent(CustomNode? owner) : CombatMoveTo
         return result;
 
         // A step flag is set before the body. The normal end lets a throw leave. The failure end
-        // logs that throw at debug and runs the later steps. FinishDone owns the strike release.
+        // logs that throw at debug and runs the later steps.
         void RunStep(bool failureEnd, ref bool isDone, Action body)
         {
             if (isDone)
@@ -280,15 +276,6 @@ public class TacticalBattleMeleeMoveTokenEvent(CustomNode? owner) : CombatMoveTo
         void FinishDone(bool failureEnd)
         {
             RunStep(failureEnd, isDone: ref roundDisposed, body: () => _meleeRound?.Dispose());
-            RunStep(failureEnd, isDone: ref strikeReleased, body: () =>
-            {
-                StrikeCombatAction? held = StrikeOrNull;
-                Strike = null;
-                if (held is not null)
-                {
-                    _ = held.Release();
-                }
-            });
             RunStep(failureEnd, isDone: ref selectionCleared, body: () =>
             {
                 if (TacticalArithmetic.ReadEnabled(Unit, failureEnd))
@@ -362,14 +349,6 @@ public class TacticalBattleMeleeMoveTokenEvent(CustomNode? owner) : CombatMoveTo
     // CombatTE.pas:602
     public void ExecuteStrike()
     {
-        // Replacing the held strike releases the previous one. This call does not mark the new strike released.
-        StrikeCombatAction? previousStrike = Strike;
-        Strike = null;
-        if (previousStrike is not null)
-        {
-            _ = previousStrike.Release();
-        }
-
         GetEngine().Random.Seed = GetEngine().StrategicMap.Random(16777215);
         Strike = _meleeRound!.CreateStrikeCombatAction(_strikeIndex);
         MeleeRound.Strike strike = _meleeRound!.GetMeleeStrike(_strikeIndex);

@@ -206,7 +206,6 @@ public sealed class StalledFastBattleTests(ITestOutputHelper output)
                 if (battle.Terminated)
                 {
                     logbook = battle.Logbook;
-                    _ = logbook.AddRef();
                 }
             });
 
@@ -238,7 +237,6 @@ public sealed class StalledFastBattleTests(ITestOutputHelper output)
         Assert.True(showsTheLine);
         Assert.Equal(logbook.FinalData.GetCount(), actual: viewer.Combat.CombatData.GetCount());
         viewer.Finalize();
-        _ = logbook.Release();
     }
 
     [InstalledManifestFact(playedSave: true)]

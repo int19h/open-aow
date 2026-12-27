@@ -14,7 +14,6 @@ public sealed partial class EventWindowBattle670Tests
 {
     private const string WindowFailure = "the window fails";
     private const string CallbackFailure = "the callback fails";
-    private const string ReleaseFailure = "the release fails";
 
     [InstalledCreateFact]
     public Task AFailingCallbackDoesNotHideTheFailureBeforeIt() => RunAlone(PlayTwoFailures);
@@ -34,9 +33,6 @@ public sealed partial class EventWindowBattle670Tests
         // The map control catches it. Every window that is half open closes, whatever its callback does.
         Check("half a window", log: NewHalfProposal(), leaving: null, logged: [CallbackFailure, WindowFailure]);
         Check("half a window beside the queue", log: NewHalfProposal(), leaving: null, logged: [CallbackFailure, WindowFailure], immediate: true);
-
-        // The window reports the log done at once. The callback fails, and then the release of the log.
-        Check("a log that fails to release", log: new UnreleasableLog(map), leaving: null, logged: [ReleaseFailure, CallbackFailure]);
         _ = report.AppendLine(string.Join(Environment.NewLine, values: failures));
         Assert.Empty(failures);
 
@@ -101,12 +97,5 @@ public sealed partial class EventWindowBattle670Tests
         }
 
         IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
-    }
-
-    private sealed class UnreleasableLog(StrategicMap map) : MessageEventLog(null, holder: map)
-    {
-        public override EventView View() => EventView.Acknowledge;
-
-        public override int Release() => throw new InvalidOperationException(ReleaseFailure);
     }
 }

@@ -1,7 +1,6 @@
 // Translated from Arena.pas.
 using System.Globalization;
 using Aow.Engine.Nodes;
-using Aow.Game.Combat;
 using Aow.Game.Commands;
 using Aow.Game.Draw;
 using Aow.Game.Events;
@@ -23,9 +22,7 @@ public partial class Arena(CustomNode? owner) : Structure(owner)
 
     // Arena.pas:212
     public override ArenaTokenEvent CreateTokenEvent()
-        => RefCountedInitialization.Run(
-            () => new ArenaTokenEvent(null),
-            initialize: built => built.Holder = CreationHolder());
+        => new(null) { Holder = CreationHolder() };
 
     // Arena.pas:135
     public override ExecuteResult ExecuteTokenEvent(StructureTokenEvent tokenEvent, TokenExecutor executor)
@@ -160,20 +157,14 @@ public partial class Arena(CustomNode? owner) : Structure(owner)
             return new Verdict.Refused();
         }
 
-        // The initialization below sets it.
-        TokenControl? eventControl = null;
-        ArenaTokenEvent tokenEvent = RefCountedInitialization.Run(
-            CreateTokenEvent,
-            initialize: built =>
-            {
-                SetupTokenEvent(built);
-                built.UnitIds.Clear();
-                built.UnitIds.AddRange(units);
-                built.Param = PlayerIdExtensions.ToOriginal(player);
-                built.Action = 1;
-                eventControl = GetEngine().StrategicMap.TokenManager.GetTokenControl(player);
-            });
-        RefCountedInitialization.HandOffAndRelease(tokenEvent, handOff: () => eventControl!.AddEvent(tokenEvent));
+        ArenaTokenEvent tokenEvent = CreateTokenEvent();
+        SetupTokenEvent(tokenEvent);
+        tokenEvent.UnitIds.Clear();
+        tokenEvent.UnitIds.AddRange(units);
+        tokenEvent.Param = PlayerIdExtensions.ToOriginal(player);
+        tokenEvent.Action = 1;
+        TokenControl eventControl = GetEngine().StrategicMap.TokenManager.GetTokenControl(player);
+        eventControl.AddEvent(tokenEvent);
         return verdict;
     }
 
@@ -189,28 +180,20 @@ public partial class Arena(CustomNode? owner) : Structure(owner)
     {
         if (CanEnter(GetEngine().StrategicMap.SeatedPlayer))
         {
-            EnterArenaEventLog log = RefCountedInitialization.Run(
-                () => new EnterArenaEventLog(null, holder: CreationHolder()),
-                initialize: built =>
-                {
-                    built.Arena = this;
-                });
-            RefCountedInitialization.HandOffAndRelease(log, handOff: () =>
+            EnterArenaEventLog log = new(null, holder: CreationHolder()) { Arena = this };
+            // CanEnter has found the army.
+            ArmyHexSprite armyHexSprite = Owner.GetArmyHexSprite()!;
+            for (int i = 0, last = armyHexSprite.Army.Units.Count - 1; i <= last; i++)
             {
-                // CanEnter has found the army.
-                ArmyHexSprite armyHexSprite = Owner.GetArmyHexSprite()!;
-                for (int i = 0, last = armyHexSprite.Army.Units.Count - 1; i <= last; i++)
+                Troop? troop = armyHexSprite.Army.Units.GetUnit(i);
+                log.UnitIds.Add(troop.UnitId);
+                if (UnitTrainCost(armyHexSprite.Army.Units.GetUnit(i)) is not null)
                 {
-                    Troop? troop = armyHexSprite.Army.Units.GetUnit(i);
-                    log.UnitIds.Add(troop.UnitId);
-                    if (UnitTrainCost(armyHexSprite.Army.Units.GetUnit(i)) is not null)
-                    {
-                        log.Trainable = (log.Trainable | (1 << i)).TruncateToByte();
-                    }
+                    log.Trainable = (log.Trainable | (1 << i)).TruncateToByte();
                 }
+            }
 
-                _ = log.Execute(true, trigger: ExecuteTrigger.User, done: null);
-            });
+            _ = log.Execute(true, trigger: ExecuteTrigger.User, done: null);
             return true;
         }
         else

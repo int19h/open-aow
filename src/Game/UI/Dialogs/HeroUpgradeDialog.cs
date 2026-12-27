@@ -2,7 +2,6 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using Aow.Engine.Nodes;
-using Aow.Game.Combat;
 using Aow.Game.Commands;
 using Aow.Game.Draw;
 using Aow.Game.Events;
@@ -86,7 +85,6 @@ public sealed partial class HeroUpgradeDialog(UIContext ui) : UIModule(ui)
         TeardownSequence teardown = new();
         // The Show method sets the callback and the log together.
         teardown.Step("close callback", step: () => onClose?.Invoke(hero!));
-        teardown.Step("hero upgrade event", step: () => _ = hero?.Release());
         teardown.Step("edited hero", step: () => editedHero?.Dispose());
         EditedHero = null;
         teardown.Finish();
@@ -512,24 +510,17 @@ public sealed partial class HeroUpgradeDialog(UIContext ui) : UIModule(ui)
         {
             if (!UI.Engine.StrategicMap.Players.GetPlayers(Hero.Player).GetBusy())
             {
-                // The initialize step below sets it.
-                TokenControl eventValueControl = null!;
-                HeroUpgradeTokenEvent eventValue = RefCountedInitialization.Run(
-                    () => new HeroUpgradeTokenEvent(null),
-                    initialize: built =>
-                    {
-                        built.Holder = UI.Engine;
-                        built.Setup(Hero);
-                        built.Attack = (EditedHero.UnitAttack - Hero.UnitAttack).TruncateToSByte();
-                        built.Defense = (EditedHero.UnitDefense - Hero.UnitDefense).TruncateToSByte();
-                        built.Damage = (EditedHero.UnitDamage - Hero.UnitDamage).TruncateToSByte();
-                        built.Resistance = (EditedHero.UnitResistance - Hero.UnitResistance).TruncateToSByte();
-                        built.Hits = (EditedHero.UnitHits - Hero.UnitHits).TruncateToSByte();
-                        built.Moves = (EditedHero.UnitMoves - Hero.UnitMoves).TruncateToSByte();
-                        built.Abilities.AssignAbility(EditedHero);
-                        eventValueControl = UI.Engine.StrategicMap.TokenManager.GetTokenControl(Hero.Player);
-                    });
-                RefCountedInitialization.HandOffAndRelease(eventValue, handOff: () => eventValueControl.AddEvent(eventValue));
+                HeroUpgradeTokenEvent eventValue = new(null) { Holder = UI.Engine };
+                eventValue.Setup(Hero);
+                eventValue.Attack = (EditedHero.UnitAttack - Hero.UnitAttack).TruncateToSByte();
+                eventValue.Defense = (EditedHero.UnitDefense - Hero.UnitDefense).TruncateToSByte();
+                eventValue.Damage = (EditedHero.UnitDamage - Hero.UnitDamage).TruncateToSByte();
+                eventValue.Resistance = (EditedHero.UnitResistance - Hero.UnitResistance).TruncateToSByte();
+                eventValue.Hits = (EditedHero.UnitHits - Hero.UnitHits).TruncateToSByte();
+                eventValue.Moves = (EditedHero.UnitMoves - Hero.UnitMoves).TruncateToSByte();
+                eventValue.Abilities.AssignAbility(EditedHero);
+                TokenControl eventValueControl = UI.Engine.StrategicMap.TokenManager.GetTokenControl(Hero.Player);
+                eventValueControl.AddEvent(eventValue);
                 Window.Visible = false;
             }
         }
@@ -578,7 +569,6 @@ public sealed partial class HeroUpgradeDialog(UIContext ui) : UIModule(ui)
     internal static void ShowHeroUpgrade(HeroUpgradeDialog dialog, HeroUpgradeEventLog eventValue, ExecuteDoneEvent? completed)
     {
         EventWindows.CloseForNextLog(dialog.Window, holdsLog: () => dialog.ReferencedHeroOrNull is not null, finish: dialog.ClearHero);
-        _ = eventValue.AddRef();
         dialog.ReferencedHero = eventValue;
         dialog._close = completed;
         if (dialog.ValidateHero())

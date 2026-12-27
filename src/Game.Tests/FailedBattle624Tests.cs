@@ -113,7 +113,6 @@ public sealed class FailedBattle624Tests
         }
 
         Assert.NotEqual(ExecuteResult.Retry, result);
-        _ = move.Release();
     }
 
     /// <summary>

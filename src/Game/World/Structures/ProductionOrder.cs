@@ -1,4 +1,3 @@
-using Aow.Game.Combat;
 using Aow.Game.Events;
 using Aow.Game.Magic.Abilities;
 using Aow.Game.Session;
@@ -118,21 +117,14 @@ public abstract record ProductionOrder
     // Adds Text at City to the logbook of the control's player.
     protected static void Log(ProductionControl control, City city, string text)
     {
-        // The initialization below sets it.
-        EventLogbook? logbook = null;
-        StrategicMap? strategicMap;
-        CityProductionEventLog log = RefCountedInitialization.Run(
-            () => new CityProductionEventLog(null, holder: control),
-            initialize: built =>
-            {
-                strategicMap = control.GetEngine().StrategicMap;
-                built.Player = control.GetPlayer();
-                built.Text = text;
-                built.SetLocation(level: city.HexLevel, y: city.HexY, x: city.HexX);
-                // The log reads the day and player of its creator engine, so it lands on that engine's map too.
-                logbook = strategicMap.Players.GetPlayers(built.Player).EventLogbook;
-            });
-        RefCountedInitialization.HandOffAndRelease(log, handOff: () => logbook!.AddEvent(log));
+        CityProductionEventLog log = new(null, holder: control);
+        StrategicMap strategicMap = control.GetEngine().StrategicMap;
+        log.Player = control.GetPlayer();
+        log.Text = text;
+        log.SetLocation(level: city.HexLevel, y: city.HexY, x: city.HexX);
+        // The log reads the day and player of its creator engine, so it lands on that engine's map too.
+        EventLogbook logbook = strategicMap.Players.GetPlayers(log.Player).EventLogbook;
+        logbook.AddEvent(log);
     }
 
     // Charges the settings' costs to the settings' player.

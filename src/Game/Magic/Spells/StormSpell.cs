@@ -152,18 +152,11 @@ public class StormSpell : Spell
         StrategicMap strategicMap = GetEngine().StrategicMap;
         if (!strategicMap.Players.GetPlayers(source.Player).GetBusy())
         {
-            // The initialize step below sets it.
-            TokenControl tokenEventControl = null!;
-            StormSpellTokenEvent tokenEvent = RefCountedInitialization.Run(
-                () => new StormSpellTokenEvent(null),
-                initialize: built =>
-                {
-                    built.Holder = CreationHolder();
-                    built.Initialize(SpellId, playerIndex: PlayerId.FromOriginal((byte)PlayerIdExtensions.ToOriginal(source.Player)), sourceId: source.UnitId, mana: GetCastingManaWithOriginalSlip());
-                    built.Location = new MapCoordinate((sbyte)x, (sbyte)y, (sbyte)mapLevel);
-                    tokenEventControl = strategicMap.TokenManager.GetTokenControl(source.Player);
-                });
-            RefCountedInitialization.HandOffAndRelease(tokenEvent, handOff: () => tokenEventControl.AddEvent(tokenEvent));
+            StormSpellTokenEvent tokenEvent = new(null) { Holder = CreationHolder() };
+            tokenEvent.Initialize(SpellId, playerIndex: PlayerId.FromOriginal((byte)PlayerIdExtensions.ToOriginal(source.Player)), sourceId: source.UnitId, mana: GetCastingManaWithOriginalSlip());
+            tokenEvent.Location = new MapCoordinate((sbyte)x, (sbyte)y, (sbyte)mapLevel);
+            TokenControl tokenEventControl = strategicMap.TokenManager.GetTokenControl(source.Player);
+            tokenEventControl.AddEvent(tokenEvent);
             return true;
         }
         else

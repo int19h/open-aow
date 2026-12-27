@@ -34,13 +34,6 @@ public class JoinEventLog(CustomNode? owner, EngineObject holder) : EventLog(own
     public JoinMode JoinMode { get; set; }
     public string Text { get; set; } = "";
 
-    // Diplomacy.pas:12
-    public override void Dispose()
-    {
-        JoinMessage.Dispose();
-        base.Dispose();
-    }
-
     // Diplomacy.pas:19
     public override void PersistFields(IPersister persister)
     {

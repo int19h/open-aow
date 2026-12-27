@@ -38,7 +38,6 @@ public partial class MoveControl
         }
 
         _status |= Statuses.Activated;
-        _ = settings.AddRef();
         Settings = settings;
         try
         {

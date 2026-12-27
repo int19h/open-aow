@@ -765,14 +765,7 @@ internal static partial class SpellSweep
             Day = map.Day,
             Mode = EndTurnTokenEventMode.EndTurn,
         };
-        try
-        {
-            control.AddEvent(tokenEvent);
-        }
-        finally
-        {
-            _ = tokenEvent.Release();
-        }
+        control.AddEvent(tokenEvent);
 
         return true;
     }

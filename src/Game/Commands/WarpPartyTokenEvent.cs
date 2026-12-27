@@ -22,13 +22,6 @@ public class WarpPartyTokenEvent(CustomNode? owner) : SpellTokenEvent(owner)
 
     public MapCoordinate WarpLocation { get; internal set; }
 
-    // GlobalSpells.pas:558
-    public override void Dispose()
-    {
-        ArmyId?.Dispose();
-        base.Dispose();
-    }
-
     // GlobalSpells.pas:569
     public override void PersistFields(IPersister persister)
     {

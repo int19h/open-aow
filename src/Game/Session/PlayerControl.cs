@@ -2,7 +2,6 @@
 using System.Globalization;
 using Aow.Engine.Nodes;
 using Aow.Formats;
-using Aow.Game.Combat;
 using Aow.Game.Commands;
 using Aow.Game.Events;
 using Aow.Game.Magic.Abilities;
@@ -125,23 +124,20 @@ public class PlayerControl(CustomNode? owner) : EngineObject(owner)
     {
         for (int playerNumber = 1, last = GetEngine().StrategicMap.Players.Count - 1; playerNumber <= last; playerNumber++)
         {
-            // The initialize step below sets it.
-            EventLogbook logbook = null!;
-            TextEventLog log = RefCountedInitialization.Run(
-                () => new NewDayEventLog(null, holder: CreationHolder()),
-                initialize: built =>
-                {
-                    built.Text = AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), S: s_newDayFormat), arguments: [GetEngine().StrategicMap.Day]);
-                    StrategicMap engineStrategicMap = GetEngine().StrategicMap;
-                    if (engineStrategicMap.DayLimit != 0 && engineStrategicMap.DayLimit - engineStrategicMap.Day <= 10)
-                    {
-                        string formatDaysLeftString = DurationText.FormatDaysLeftString(GetEngine(), days: engineStrategicMap.DayLimit - engineStrategicMap.Day);
-                        built.Text = $"{built.Text} ({formatDaysLeftString})";
-                    }
-                    built.Player = PlayerId.FromOriginal((sbyte)playerNumber);
-                    logbook = GetEngine().StrategicMap.Players.GetPlayers(playerNumber).EventLogbook;
-                });
-            RefCountedInitialization.HandOffAndRelease(log, handOff: () => logbook.AddEvent(log));
+            TextEventLog log = new NewDayEventLog(null, holder: CreationHolder())
+            {
+                Text = AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), S: s_newDayFormat), arguments: [GetEngine().StrategicMap.Day]),
+            };
+            StrategicMap engineStrategicMap = GetEngine().StrategicMap;
+            if (engineStrategicMap.DayLimit != 0 && engineStrategicMap.DayLimit - engineStrategicMap.Day <= 10)
+            {
+                string formatDaysLeftString = DurationText.FormatDaysLeftString(GetEngine(), days: engineStrategicMap.DayLimit - engineStrategicMap.Day);
+                log.Text = $"{log.Text} ({formatDaysLeftString})";
+            }
+
+            log.Player = PlayerId.FromOriginal((sbyte)playerNumber);
+            EventLogbook logbook = GetEngine().StrategicMap.Players.GetPlayers(playerNumber).EventLogbook;
+            logbook.AddEvent(log);
         }
 
         StrategicMap generateNewTurnOrderStrategicMap = GetEngine().StrategicMap;
@@ -185,17 +181,15 @@ public class PlayerControl(CustomNode? owner) : EngineObject(owner)
         StrategicMap dayLimitStrategicMap = GetEngine().StrategicMap;
         if (dayLimitStrategicMap.DayLimit == dayLimitStrategicMap.Day)
         {
-            MessageEventLog messageLog = RefCountedInitialization.Run(
-                () => new MessageEventLog(null, holder: CreationHolder()),
-                initialize: built =>
-                {
-                    built.Title = AbilityRules.TranslateResourceString(GetEngine(), S: GameText.InfoText);
-                    built.Buttons = MessageEventLogButtons.Ok;
-                    built.Layout = MessageEventLogLayout.Normal;
-                    string turnLimitReached = AbilityRules.TranslateResourceString(GetEngine(), S: s_turnLimitReachedText);
-                    built.Message.Text = turnLimitReached;
-                });
-            RefCountedInitialization.HandOffAndRelease(messageLog, handOff: () => GetEngine().StrategicMap.TriggerExecuteEventLog(messageLog, immediate: false, done: null));
+            MessageEventLog messageLog = new(null, holder: CreationHolder())
+            {
+                Title = AbilityRules.TranslateResourceString(GetEngine(), S: GameText.InfoText),
+                Buttons = MessageEventLogButtons.Ok,
+                Layout = MessageEventLogLayout.Normal,
+            };
+            string turnLimitReached = AbilityRules.TranslateResourceString(GetEngine(), S: s_turnLimitReachedText);
+            messageLog.Message.Text = turnLimitReached;
+            GetEngine().StrategicMap.TriggerExecuteEventLog(messageLog, immediate: false, done: null);
             StrategicMap gameOverStrategicMap = GetEngine().StrategicMap;
             gameOverStrategicMap.GameOver(gameOverStrategicMap.SeatedPlayer, status: GameOverStatus.Lost);
             for (int playerNumber = 1, last = GetEngine().StrategicMap.Players.Count - 1; playerNumber <= last; playerNumber++)
@@ -531,33 +525,29 @@ public class PlayerControl(CustomNode? owner) : EngineObject(owner)
                     }
 
                     _waitingExit = new WaitingExit(mode, Callback: done, SaveChoice: null);
-                    log = RefCountedInitialization.Run(
-                        () => new MessageEventLog(null, holder: CreationHolder()),
-                        initialize: built =>
-                        {
-                            built.Title = AbilityRules.TranslateResourceString(GetEngine(), S: s_confirmText);
-                            built.Buttons = MessageEventLogButtons.YesNoCancel;
-                            built.Layout = MessageEventLogLayout.Normal;
-                            string yourAboutToExitAMultiPlayerGame = AbilityRules.TranslateResourceString(GetEngine(), S: s_yourAboutToExitMultiPlayerGameText);
-                            _ = built.Message.Add(yourAboutToExitAMultiPlayerGame);
-                            string translatedText = AbilityRules.TranslateResourceString(GetEngine(), S: s_doYouWantToContinueExitingText);
-                            _ = built.Message.Add(translatedText);
-                        });
-                    RefCountedInitialization.HandOffAndRelease(log, handOff: () => GetEngine().StrategicMap.TriggerTypedExecuteEventLog(log, immediate: false, done: ExitNetworkGameCallback));
+                    log = new MessageEventLog(null, holder: CreationHolder())
+                    {
+                        Title = AbilityRules.TranslateResourceString(GetEngine(), S: s_confirmText),
+                        Buttons = MessageEventLogButtons.YesNoCancel,
+                        Layout = MessageEventLogLayout.Normal,
+                    };
+                    string yourAboutToExitAMultiPlayerGame = AbilityRules.TranslateResourceString(GetEngine(), S: s_yourAboutToExitMultiPlayerGameText);
+                    _ = log.Message.Add(yourAboutToExitAMultiPlayerGame);
+                    string translatedText = AbilityRules.TranslateResourceString(GetEngine(), S: s_doYouWantToContinueExitingText);
+                    _ = log.Message.Add(translatedText);
+                    GetEngine().StrategicMap.TriggerTypedExecuteEventLog(log, immediate: false, done: ExitNetworkGameCallback);
                 }
                 else
                 {
-                    log = RefCountedInitialization.Run(
-                        () => new MessageEventLog(null, holder: CreationHolder()),
-                        initialize: built =>
-                        {
-                            built.Title = AbilityRules.TranslateResourceString(GetEngine(), S: GameText.MessageText);
-                            built.Buttons = MessageEventLogButtons.Ok;
-                            built.Layout = MessageEventLogLayout.Normal;
-                            string pleaseWaitTillItIsYourTurn = AbilityRules.TranslateResourceString(GetEngine(), S: s_pleaseWaitTillItIsYourTurnText);
-                            _ = built.Message.Add(pleaseWaitTillItIsYourTurn);
-                        });
-                    RefCountedInitialization.HandOffAndRelease(log, handOff: () => GetEngine().StrategicMap.TriggerExecuteEventLog(log, immediate: false, done: null));
+                    log = new MessageEventLog(null, holder: CreationHolder())
+                    {
+                        Title = AbilityRules.TranslateResourceString(GetEngine(), S: GameText.MessageText),
+                        Buttons = MessageEventLogButtons.Ok,
+                        Layout = MessageEventLogLayout.Normal,
+                    };
+                    string pleaseWaitTillItIsYourTurn = AbilityRules.TranslateResourceString(GetEngine(), S: s_pleaseWaitTillItIsYourTurnText);
+                    _ = log.Message.Add(pleaseWaitTillItIsYourTurn);
+                    GetEngine().StrategicMap.TriggerExecuteEventLog(log, immediate: false, done: null);
                 }
             }
             else
@@ -575,26 +565,25 @@ public class PlayerControl(CustomNode? owner) : EngineObject(owner)
                             // (deviations.md section 103).
                             string? namedFile = choice.AsksForAName ? null : PromptFileName(choice.StoredName);
                             _waitingExit = new WaitingExit(mode, Callback: done, SaveChoice: choice);
-                            log = RefCountedInitialization.Run(
-                                () => new MessageEventLog(null, holder: CreationHolder()),
-                                initialize: built =>
-                                {
-                                    built.Title = AbilityRules.TranslateResourceString(GetEngine(), S: s_confirmText);
-                                    built.Buttons = MessageEventLogButtons.YesNoCancel;
-                                    built.Layout = MessageEventLogLayout.Normal;
-                                    if (namedFile is not null)
-                                    {
-                                        // The message names the file the save writes (own-formats.md 4.2).
-                                        string format = AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), S: s_saveGameFormat), arguments: [namedFile]);
-                                        _ = built.Message.Add(format);
-                                    }
-                                    else
-                                    {
-                                        string doYouWantToSaveThisGame = AbilityRules.TranslateResourceString(GetEngine(), S: s_doYouWantToSaveThisGameText);
-                                        _ = built.Message.Add(doYouWantToSaveThisGame);
-                                    }
-                                });
-                            RefCountedInitialization.HandOffAndRelease(log, handOff: () => GetEngine().StrategicMap.TriggerTypedExecuteEventLog(log, immediate: false, done: SaveGameOnExitCallback));
+                            log = new MessageEventLog(null, holder: CreationHolder())
+                            {
+                                Title = AbilityRules.TranslateResourceString(GetEngine(), S: s_confirmText),
+                                Buttons = MessageEventLogButtons.YesNoCancel,
+                                Layout = MessageEventLogLayout.Normal,
+                            };
+                            if (namedFile is not null)
+                            {
+                                // The message names the file the save writes (own-formats.md 4.2).
+                                string format = AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), S: s_saveGameFormat), arguments: [namedFile]);
+                                _ = log.Message.Add(format);
+                            }
+                            else
+                            {
+                                string doYouWantToSaveThisGame = AbilityRules.TranslateResourceString(GetEngine(), S: s_doYouWantToSaveThisGameText);
+                                _ = log.Message.Add(doYouWantToSaveThisGame);
+                            }
+
+                            GetEngine().StrategicMap.TriggerTypedExecuteEventLog(log, immediate: false, done: SaveGameOnExitCallback);
                         }
                         else
                         {
@@ -686,13 +675,9 @@ public class PlayerControl(CustomNode? owner) : EngineObject(owner)
 
                     if (framesLeft == 0)
                     {
-                        PlayerConnectionEventLog log = RefCountedInitialization.Run(
-                            () => new PlayerConnectionEventLog(null, holder: CreationHolder()),
-                            initialize: built =>
-                            {
-                                built.Setup(PlayerId.FromOriginal((sbyte)playerNumber), reason: 2);
-                            });
-                        RefCountedInitialization.HandOffAndRelease(log, handOff: () => GetEngine().StrategicMap.TriggerExecuteEventLog(log, immediate: false, done: null));
+                        PlayerConnectionEventLog log = new(null, holder: CreationHolder());
+                        log.Setup(PlayerId.FromOriginal((sbyte)playerNumber), reason: 2);
+                        GetEngine().StrategicMap.TriggerExecuteEventLog(log, immediate: false, done: null);
                         _disconnectedPlayers.RemoveAt(i);
                     }
                 }
@@ -707,13 +692,9 @@ public class PlayerControl(CustomNode? owner) : EngineObject(owner)
     // PlayerC.PAS:556
     public virtual void ConnectionLost()
     {
-        PlayerConnectionEventLog log = RefCountedInitialization.Run(
-            () => new PlayerConnectionEventLog(null, holder: CreationHolder()),
-            initialize: built =>
-            {
-                built.Setup(null, reason: 2);
-            });
-        RefCountedInitialization.HandOffAndRelease(log, handOff: () => GetEngine().StrategicMap.TriggerExecuteEventLog(log, immediate: false, done: null));
+        PlayerConnectionEventLog log = new(null, holder: CreationHolder());
+        log.Setup(null, reason: 2);
+        GetEngine().StrategicMap.TriggerExecuteEventLog(log, immediate: false, done: null);
     }
 
     // PlayerC.PAS:289
@@ -734,16 +715,10 @@ public class PlayerControl(CustomNode? owner) : EngineObject(owner)
         {
             if (!_outOfSyncShown)
             {
-                // The initialize step below sets it.
-                StrategicMap strategicMap = null!;
-                PlayerConnectionEventLog log = RefCountedInitialization.Run(
-                    () => new PlayerConnectionEventLog(null, holder: CreationHolder()),
-                    initialize: built =>
-                    {
-                        built.Setup(null, reason: 3);
-                        strategicMap = GetEngine().StrategicMap;
-                    });
-                RefCountedInitialization.HandOffAndRelease(log, handOff: () => strategicMap.TriggerExecuteEventLog(log, immediate: strategicMap.Combat is not null, done: null));
+                PlayerConnectionEventLog log = new(null, holder: CreationHolder());
+                log.Setup(null, reason: 3);
+                StrategicMap strategicMap = GetEngine().StrategicMap;
+                strategicMap.TriggerExecuteEventLog(log, immediate: strategicMap.Combat is not null, done: null);
                 _outOfSyncShown = true;
             }
             else
@@ -837,21 +812,18 @@ public class PlayerControl(CustomNode? owner) : EngineObject(owner)
             if (choice.AsksForAName)
             {
                 StrategicMap strategicMap = GetEngine().StrategicMap;
-                SaveGameEventLog saveLog = RefCountedInitialization.Run(
-                    () => new SaveGameEventLog(null, holder: CreationHolder()),
-                    initialize: built =>
-                    {
-                        string fileName = Path.GetFileName(choice.StoredName.Replace('\\', Path.DirectorySeparatorChar));
-                        if (IsEmpty(fileName))
-                        {
-                            fileName = Path.GetFileName(strategicMap.FileName.Replace('\\', Path.DirectorySeparatorChar));
-                        }
-                        built.DefaultName = !IsEmpty(fileName)
-                            ? FileDialogWindow.SaveBaseName(fileName, kind: DocumentKind.ForExtension(ExtractFileExt(fileName)), fromFile: true)
-                            : strategicMap.MapName;
-                        built.Directory = $"{GetEngine().StartupDirectory}Save\\";
-                    });
-                RefCountedInitialization.HandOffAndRelease(saveLog, handOff: () => strategicMap.TriggerTypedExecuteEventLog(saveLog, immediate: false, done: ExitSaveGameCallback));
+                SaveGameEventLog saveLog = new(null, holder: CreationHolder());
+                string fileName = Path.GetFileName(choice.StoredName.Replace('\\', Path.DirectorySeparatorChar));
+                if (IsEmpty(fileName))
+                {
+                    fileName = Path.GetFileName(strategicMap.FileName.Replace('\\', Path.DirectorySeparatorChar));
+                }
+
+                saveLog.DefaultName = !IsEmpty(fileName)
+                    ? FileDialogWindow.SaveBaseName(fileName, kind: DocumentKind.ForExtension(ExtractFileExt(fileName)), fromFile: true)
+                    : strategicMap.MapName;
+                saveLog.Directory = $"{GetEngine().StartupDirectory}Save\\";
+                strategicMap.TriggerTypedExecuteEventLog(saveLog, immediate: false, done: ExitSaveGameCallback);
             }
             else
             {
@@ -908,19 +880,15 @@ public class PlayerControl(CustomNode? owner) : EngineObject(owner)
             // The token owns the exit from here on. A waiting exit that stays set blocks the next one.
             WaitingExit? waiting = _waitingExit;
             _waitingExit = null;
-            // The initialize step below sets it.
-            TokenControl tokenEventControl = null!;
-            TerminatePlayerTokenEvent tokenEvent = RefCountedInitialization.Run(
-                () => new TerminatePlayerTokenEvent(null),
-                initialize: built =>
-                {
-                    built.Holder = CreationHolder();
-                    built.Player = strategicMap.SeatedPlayer;
-                    built.ExitCallback = waiting?.Callback;
-                    built.ExitMode = waiting?.Mode ?? ExitGameMode.Exit;
-                    tokenEventControl = strategicMap.TokenManager.GetTokenControl(strategicMap.SeatedPlayer);
-                });
-            RefCountedInitialization.HandOffAndRelease(tokenEvent, handOff: () => tokenEventControl.AddEvent(tokenEvent));
+            TerminatePlayerTokenEvent tokenEvent = new(null)
+            {
+                Holder = CreationHolder(),
+                Player = strategicMap.SeatedPlayer,
+                ExitCallback = waiting?.Callback,
+                ExitMode = waiting?.Mode ?? ExitGameMode.Exit,
+            };
+            TokenControl tokenEventControl = strategicMap.TokenManager.GetTokenControl(strategicMap.SeatedPlayer);
+            tokenEventControl.AddEvent(tokenEvent);
         }
         else
         {
@@ -934,7 +902,7 @@ public class PlayerControl(CustomNode? owner) : EngineObject(owner)
         if (log.PressedButton == PressedEventLogButton.Yes)
         {
             PasswordEventLog passwordLog = new(null, holder: CreationHolder());
-            RefCountedInitialization.HandOffAndRelease(passwordLog, handOff: () => GetEngine().StrategicMap.TriggerTypedExecuteEventLog(passwordLog, immediate: false, done: ValidatePasswordCallback));
+            GetEngine().StrategicMap.TriggerTypedExecuteEventLog(passwordLog, immediate: false, done: ValidatePasswordCallback);
         }
         else
         {
@@ -948,19 +916,17 @@ public class PlayerControl(CustomNode? owner) : EngineObject(owner)
         string password = AbilityRules.Encode(log.Password);
         if (log.PressedButton != PressedEventLogButton.Ok || password != _password)
         {
-            MessageEventLog messageLog = RefCountedInitialization.Run(
-                () => new MessageEventLog(null, holder: CreationHolder()),
-                initialize: built =>
-                {
-                    built.Title = AbilityRules.TranslateResourceString(GetEngine(), S: GameText.WarningText);
-                    built.Buttons = MessageEventLogButtons.YesNo;
-                    string passwordFailed = AbilityRules.TranslateResourceString(GetEngine(), S: s_passwordFailedText);
-                    built.Message.Text = passwordFailed;
-                    _ = built.Message.Add("");
-                    string translatedText = AbilityRules.TranslateResourceString(GetEngine(), S: s_doYouWantToTryAgainText);
-                    _ = built.Message.Add(translatedText);
-                });
-            RefCountedInitialization.HandOffAndRelease(messageLog, handOff: () => GetEngine().StrategicMap.TriggerTypedExecuteEventLog(messageLog, immediate: false, done: PasswordTryAgainCallback));
+            MessageEventLog messageLog = new(null, holder: CreationHolder())
+            {
+                Title = AbilityRules.TranslateResourceString(GetEngine(), S: GameText.WarningText),
+                Buttons = MessageEventLogButtons.YesNo,
+            };
+            string passwordFailed = AbilityRules.TranslateResourceString(GetEngine(), S: s_passwordFailedText);
+            messageLog.Message.Text = passwordFailed;
+            _ = messageLog.Message.Add("");
+            string translatedText = AbilityRules.TranslateResourceString(GetEngine(), S: s_doYouWantToTryAgainText);
+            _ = messageLog.Message.Add(translatedText);
+            GetEngine().StrategicMap.TriggerTypedExecuteEventLog(messageLog, immediate: false, done: PasswordTryAgainCallback);
         }
         else
         {
@@ -978,7 +944,7 @@ public class PlayerControl(CustomNode? owner) : EngineObject(owner)
 
         _password = password;
         PasswordEventLog log = new(null, holder: CreationHolder());
-        RefCountedInitialization.HandOffAndRelease(log, handOff: () => GetEngine().StrategicMap.TriggerTypedExecuteEventLog(log, immediate: false, done: ValidatePasswordCallback));
+        GetEngine().StrategicMap.TriggerTypedExecuteEventLog(log, immediate: false, done: ValidatePasswordCallback);
     }
 
     // PlayerC.PAS:551

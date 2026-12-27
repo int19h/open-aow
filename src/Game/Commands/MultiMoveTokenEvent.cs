@@ -1,7 +1,6 @@
 // Translated from AoWE.pas.
 using Aow.Engine.Nodes;
 using Aow.Formats.Tree;
-using Aow.Game.Combat;
 using Aow.Game.Net;
 using Aow.Rtl.Host;
 
@@ -16,14 +15,6 @@ public class MultiMoveTokenEvent : TokenEvent
 
     public bool Simultaneous { get; set; }
 
-    // MoveT.PAS:3293
-    public override void Dispose()
-    {
-        // Null when the constructor failed before it was created.
-        Events?.Dispose();
-        base.Dispose();
-    }
-
     // MoveT.PAS:3302
     public override void PersistFields(IPersister persister)
     {
@@ -35,16 +26,8 @@ public class MultiMoveTokenEvent : TokenEvent
     // MoveT.PAS:3286
     public MultiMoveTokenEvent(CustomNode? owner) : base(owner)
     {
-        try
-        {
-            Events = new TokenEventList(null) { Holder = CreationHolder() };
-            Simultaneous = true;
-        }
-        catch
-        {
-            RefCountedInitialization.ReleaseOnFailure(this);
-            throw;
-        }
+        Events = new TokenEventList(null) { Holder = CreationHolder() };
+        Simultaneous = true;
     }
 
     // MoveT.PAS:3309

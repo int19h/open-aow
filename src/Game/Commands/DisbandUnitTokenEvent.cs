@@ -39,7 +39,6 @@ public class DisbandUnitTokenEvent(CustomNode? owner) : TokenEvent(owner)
         {
             using (troop.PinOperation())
             {
-                _ = troop.AddRef();
                 if (troop.GetRace() == 5 && PlayerIdExtensions.ToOriginal(troop.Player) > 0 && strategicMap.Players.GetPlayers(troop.Player).PlayerRace == 5 && (troop.GetAbilityEnabled(AbilityId.ConcealmentEnchantment) || troop.GetAbilityEnabled(AbilityId.WaterWalking) || troop.GetAbilityEnabled(AbilityId.WindWalking)))
                 {
                     strategicMap.Players.GetPlayers(troop.Player).HeroEmerging = true;

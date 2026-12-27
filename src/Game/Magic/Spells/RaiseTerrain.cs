@@ -37,18 +37,11 @@ public class RaiseTerrain : GlobalTargetSpell
     // Mountain.pas:373
     public override bool TargetSelected(Troop source, int x, int y, int mapLevel)
     {
-        // The initialize step below sets it.
-        TokenControl tokenControl = null!;
-        RaiseTerrainTokenEvent tokenEvent = RefCountedInitialization.Run(
-            () => new RaiseTerrainTokenEvent(null),
-            initialize: built =>
-            {
-                built.Holder = CreationHolder();
-                built.Initialize(SpellId, playerIndex: PlayerId.FromOriginal((byte)PlayerIdExtensions.ToOriginal(source.Player)), sourceId: source.UnitId, mana: GetCastingManaWithOriginalSlip());
-                built.SetLocation(x.TruncateToSByte(), y.TruncateToSByte(), layer: mapLevel.TruncateToSByte());
-                tokenControl = GetEngine().StrategicMap.TokenManager.GetTokenControl(source.Player);
-            });
-        RefCountedInitialization.HandOffAndRelease(tokenEvent, handOff: () => tokenControl.AddEvent(tokenEvent));
+        RaiseTerrainTokenEvent tokenEvent = new(null) { Holder = CreationHolder() };
+        tokenEvent.Initialize(SpellId, playerIndex: PlayerId.FromOriginal((byte)PlayerIdExtensions.ToOriginal(source.Player)), sourceId: source.UnitId, mana: GetCastingManaWithOriginalSlip());
+        tokenEvent.SetLocation(x.TruncateToSByte(), y.TruncateToSByte(), layer: mapLevel.TruncateToSByte());
+        TokenControl tokenControl = GetEngine().StrategicMap.TokenManager.GetTokenControl(source.Player);
+        tokenControl.AddEvent(tokenEvent);
         return true;
     }
 

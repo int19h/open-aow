@@ -43,7 +43,6 @@ public sealed partial class EventWindowBattle670Tests
 
             CombatViewer viewer = (CombatViewer)MemberNames.Field(typeof(FastBattleWindow), name: "_viewer")!.GetValue(dialog)!;
             CombatLogbook logbook = viewer.Logbook;
-            _ = logbook.AddRef();
             string before = BattleWindowCopies685Tests.DescribeMap(map);
             foreach (Way way in new[] { Way.Replay, Way.JumpToTheEnd, Way.JumpAround })
             {
@@ -54,7 +53,6 @@ public sealed partial class EventWindowBattle670Tests
                     CombatEventLog log = new(null, holder: map);
                     log.SetCombatLogbook(logbook);
                     map.TriggerExecuteEventLog(log, immediate: false, done: null);
-                    _ = log.Release();
                     Run(form, count: 5);
                 }
 
@@ -82,8 +80,6 @@ public sealed partial class EventWindowBattle670Tests
                 messages.Clear();
                 Free(form, human: human);
             }
-
-            _ = logbook.Release();
         }
 
         _ = report.AppendLine(string.Join(Environment.NewLine, values: failures));

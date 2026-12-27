@@ -47,7 +47,7 @@ public sealed class EventLogConstructionTests
                     }
                 }
 
-                Observations.Add(JsonSerializer.Serialize(new { Type = child.GetType().FullName, child.Day, Player = PlayerIdExtensions.ToOriginal(child.Player), child.Id, child.RefCount, AddRefReturn = child.RefCount, DescendantReferencesNil = nil, State = OrderingRecording.Snapshot(child) }));
+                Observations.Add(JsonSerializer.Serialize(new { Type = child.GetType().FullName, child.Day, Player = PlayerIdExtensions.ToOriginal(child.Player), child.Id, DescendantReferencesNil = nil, State = OrderingRecording.Snapshot(child) }));
             };
         }
 
@@ -160,18 +160,13 @@ public sealed class EventLogConstructionTests
                             state = $"{error.GetType().FullName}:{error.Message}";
                         }
                         Assert.NotNull(value);
-                        actual.Add($"{name}.map{mapped}.owner{owned}.route{route}.fail0", JsonSerializer.Serialize(new { State = state, owner?.Observations, owner?.Changes, Count = owner?.GetCount(), owner?.DestroyEntries, value.RefCount }));
+                        actual.Add($"{name}.map{mapped}.owner{owned}.route{route}.fail0", JsonSerializer.Serialize(new { State = state, owner?.Observations, owner?.Changes, Count = owner?.GetCount(), owner?.DestroyEntries }));
                         EngineFixture.Engine.Dictionary = fixture.Dictionary;
                         StrategicMap destroying = EngineFixture.Configure(new StrategicMap(null!, holder: EngineFixture.Engine), value => { value.Status = HexSpriteMapStatuses.Destroying; });
                         EngineFixture.SetMap(destroying);
                         // Route 3 builds the log on the fixture's own engine. That engine holds the
                         // same destroying map the global holds, so disposal reads that map.
                         fixture.Engine.StrategicMap = destroying;
-                        if (owner is not null)
-                        {
-                            _ = value.AddRef();
-                        }
-
                         // A log built with no holder still disposes against the fixture map.
                         value.Holder = EngineFixture.Engine;
                         value.Dispose();

@@ -70,6 +70,7 @@
               0,
               0
             ],
+            "MoveControlSettings.IsDisposed": false,
             "MoveControlSettings.Mode": 0,
             "MoveControlSettings.MovePointTable": [
               [
@@ -429,7 +430,6 @@
             "MoveControlSettings._levelCount": 0,
             "MoveControlSettings._levelData": [],
             "MoveControlSettings._movePointsClear": false,
-            "MoveControlSettings._refCount": 1,
             "MoveControlSettings._rowOffsets": [],
             "MoveControlSettings._width": 0
           },
@@ -439,6 +439,7 @@
           "CombatUnitSelectionControl._targetX": 0,
           "CombatUnitSelectionControl._targetY": 0,
           "MoveSelector.CurrentMove": -1,
+          "MoveSelector.IsDisposed": false,
           "MoveSelector.Map": null,
           "MoveSelector.MoveControlSettings": "$ref:$.CombatUnitSelectionControl._combatMoveSettings",
           "MoveSelector.MoveSettingsList": {

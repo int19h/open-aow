@@ -1,7 +1,6 @@
 // Translated from AoWE.pas.
 using Aow.Engine.Collections;
 using Aow.Engine.Nodes;
-using Aow.Game.Combat;
 using Aow.Game.Draw;
 using Aow.Game.Magic.Abilities;
 using Aow.Game.Units;
@@ -63,128 +62,124 @@ public partial class AIMoveExecutorControl : EngineObject
         // The units of the executor stand on the field that their entries name, so the field has their army.
         (ArmyHexSprite? armyHexSprite, int armySelection) = army.RetrieveArmy(selection);
         byte moveResult = 0;
-        MoveControlSettings settings = RefCountedInitialization.Run(
-            () => new MoveControlSettings(null),
-            initialize: built => built.Holder = CreationHolder());
-        RefCountedInitialization.HandOffAndRelease(settings, handOff: () =>
+        using MoveControlSettings settings = new(null) { Holder = CreationHolder() };
+        int points;
+        if (mode.Contains(CreateMoveModes.SurroundNearest))
         {
-            int points;
-            if (mode.Contains(CreateMoveModes.SurroundNearest))
+            settings.MovePointsMax = army.MovePoints(255);
+            settings.SetupArmy(armyHexSprite!, selection: armySelection);
+            GetEngine().StrategicMap.MoveControl.ProcessMove(settings);
+            MapLevel level = GetEngine().StrategicMap.MapContainer.GetMapLevel(mapLevel);
+            RecordList<SurroundCandidate> candidates = [];
+            HexNumberWalkData walk = new(x, y, radius: 1);
+            while (walk.Radius <= 1)
             {
-                settings.MovePointsMax = army.MovePoints(255);
-                settings.SetupArmy(armyHexSprite!, selection: armySelection);
-                GetEngine().StrategicMap.MoveControl.ProcessMove(settings);
-                MapLevel level = GetEngine().StrategicMap.MapContainer.GetMapLevel(mapLevel);
-                RecordList<SurroundCandidate> candidates = [];
-                HexNumberWalkData walk = new(x, y, radius: 1);
-                while (walk.Radius <= 1)
+                if (walk.X >= 0 && walk.Y >= 0 && walk.X < level.Width && walk.Y < level.Height)
                 {
-                    if (walk.X >= 0 && walk.Y >= 0 && walk.X < level.Width && walk.Y < level.Height)
+                    points = settings.GetMovePoints(walk.X, walk.Y, mapLevel);
+                    MapField mapField = GetEngine().StrategicMap.MapContainer.GetField(walk.X, walk.Y, mapLevel);
+                    if (points != 16777215 && (mapField.GetPlayer() is null || mapField.GetPlayer() == army.Player))
                     {
-                        points = settings.GetMovePoints(walk.X, walk.Y, mapLevel);
-                        MapField mapField = GetEngine().StrategicMap.MapContainer.GetField(walk.X, walk.Y, mapLevel);
-                        if (points != 16777215 && (mapField.GetPlayer() is null || mapField.GetPlayer() == army.Player))
+                        if (CanMoveTo(army, selection, walk.X.TruncateToSByte(), walk.Y.TruncateToSByte(), mapLevel) == selection)
                         {
-                            if (CanMoveTo(army, selection, walk.X.TruncateToSByte(), walk.Y.TruncateToSByte(), mapLevel) == selection)
-                            {
-                                _ = candidates.Add(new SurroundCandidate(Location: new MapCoordinate((sbyte)walk.X, (sbyte)walk.Y, (sbyte)mapLevel), MovePoints: points));
-                            }
+                            _ = candidates.Add(new SurroundCandidate(Location: new MapCoordinate((sbyte)walk.X, (sbyte)walk.Y, (sbyte)mapLevel), MovePoints: points));
                         }
                     }
-
-                    walk.Advance();
                 }
 
-                if (candidates.Count != 0)
-                {
-                    candidates.Sort(static (in first, in second) => first.MovePoints - second.MovePoints);
-                    MapCoordinate location = candidates[0].Location;
-                    x = location.X;
-                    y = location.Y;
-                    mapLevel = location.MapLevel;
-                    GetEngine().StrategicMap.MoveControl.CalculatePath(settings, settings.Path, x, y, L: mapLevel);
-                }
+                walk.Advance();
             }
-            else
+
+            if (candidates.Count != 0)
             {
-                settings.MovePointsMax = Executor.MovePointsMax;
-                settings.SetupArmy(armyHexSprite!, selection: armySelection);
-                settings.SetDestinationPosition(x, y, mapLevel);
-                GetEngine().StrategicMap.MoveControl.ProcessMove(settings);
+                candidates.Sort(static (in first, in second) => first.MovePoints - second.MovePoints);
+                MapCoordinate location = candidates[0].Location;
+                x = location.X;
+                y = location.Y;
+                mapLevel = location.MapLevel;
+                GetEngine().StrategicMap.MoveControl.CalculatePath(settings, settings.Path, x, y, L: mapLevel);
             }
-            if (settings.Path.Count != 0)
+        }
+        else
+        {
+            settings.MovePointsMax = Executor.MovePointsMax;
+            settings.SetupArmy(armyHexSprite!, selection: armySelection);
+            settings.SetDestinationPosition(x, y, mapLevel);
+            GetEngine().StrategicMap.MoveControl.ProcessMove(settings);
+        }
+        if (settings.Path.Count != 0)
+        {
+            points = armyHexSprite!.Army.MovePoints(armySelection);
+            int position = settings.Path.MovePointsToPosition(points);
+            if (!mode.Contains(CreateMoveModes.Surround) && settings.Path[position].Location.X == Executor.Destination.X && settings.Path[position].Location.Y == Executor.Destination.Y && settings.Path[position].Location.MapLevel == Executor.Destination.MapLevel)
             {
-                points = armyHexSprite!.Army.MovePoints(armySelection);
-                int position = settings.Path.MovePointsToPosition(points);
-                if (!mode.Contains(CreateMoveModes.Surround) && settings.Path[position].Location.X == Executor.Destination.X && settings.Path[position].Location.Y == Executor.Destination.Y && settings.Path[position].Location.MapLevel == Executor.Destination.MapLevel)
-                {
-                    army.SetMoveResult(selection, moveResult: 2);
-                }
+                army.SetMoveResult(selection, moveResult: 2);
+            }
 
-                moveResult = position == 0 ? (byte)2 : (byte)0;
+            moveResult = position == 0 ? (byte)2 : (byte)0;
 
-                if (mode.Contains(CreateMoveModes.Surround) && position == 0)
+            if (mode.Contains(CreateMoveModes.Surround) && position == 0)
+            {
+                position += 1;
+            }
+
+            if (position < settings.Path.Count - 1)
+            {
+                while (true)
                 {
+                    bool isBlocked = position != settings.Path.Count - 1;
+                    if (isBlocked)
+                    {
+                        PathStep stepForY = settings.Path[position];
+                        PathStep stepForLevel = settings.Path[position];
+                        isBlocked = CanMoveTo(army, selection, settings.Path[position].Location.X, stepForY.Location.Y, stepForLevel.Location.MapLevel) != selection;
+                    }
+
+                    if (!isBlocked)
+                    {
+                        break;
+                    }
+
                     position += 1;
+                    if (moveResult == 2)
+                    {
+                        moveResult = 1;
+                    }
                 }
 
                 if (position < settings.Path.Count - 1)
                 {
-                    while (true)
+                    move = new AIMoveExecutorMove(null) { Holder = CreationHolder() };
+                    move.AddUnits(army, selection);
+                    for (int i = position, last = settings.Path.Count - 1; i <= last; i++)
                     {
-                        bool isBlocked = position != settings.Path.Count - 1;
-                        if (isBlocked)
-                        {
-                            PathStep stepForY = settings.Path[position];
-                            PathStep stepForLevel = settings.Path[position];
-                            isBlocked = CanMoveTo(army, selection, settings.Path[position].Location.X, stepForY.Location.Y, stepForLevel.Location.MapLevel) != selection;
-                        }
-
-                        if (!isBlocked)
-                        {
-                            break;
-                        }
-
-                        position += 1;
-                        if (moveResult == 2)
-                        {
-                            moveResult = 1;
-                        }
+                        PathStep step = settings.Path[i];
+                        _ = move.Path.Add(step);
                     }
 
-                    if (position < settings.Path.Count - 1)
+                    move.MovePoints = points;
+                    move.Moves = armyHexSprite.Army.Moves(armySelection);
+                    move.Source = new MapCoordinate(armyHexSprite.HexX, armyHexSprite.HexY, armyHexSprite.HexLevel);
+                    move.Destination = new MapCoordinate((sbyte)x, (sbyte)y, (sbyte)mapLevel);
+                    if (!mode.Contains(CreateMoveModes.DoNotQueue))
                     {
-                        move = new AIMoveExecutorMove(null) { Holder = CreationHolder() };
-                        move.AddUnits(army, selection);
-                        for (int i = position, last = settings.Path.Count - 1; i <= last; i++)
-                        {
-                            PathStep step = settings.Path[i];
-                            _ = move.Path.Add(step);
-                        }
-
-                        move.MovePoints = points;
-                        move.Moves = armyHexSprite.Army.Moves(armySelection);
-                        move.Source = new MapCoordinate(armyHexSprite.HexX, armyHexSprite.HexY, armyHexSprite.HexLevel);
-                        move.Destination = new MapCoordinate((sbyte)x, (sbyte)y, (sbyte)mapLevel);
-                        if (!mode.Contains(CreateMoveModes.DoNotQueue))
-                        {
-                            move.SetOwner(Executor.Moves);
-                            move.SetUnitStatus(AIMoveExecutorUnitStatus.Queued);
-                        }
+                        move.SetOwner(Executor.Moves);
+                        move.SetUnitStatus(AIMoveExecutorUnitStatus.Queued);
                     }
                 }
             }
-            else
+        }
+        else
+        {
+            moveResult = army.Location.X == x && army.Location.Y == y && army.Location.MapLevel == mapLevel ? (byte)2 : (byte)3;
+
+            if (Executor.Destination.X == settings.Source.X && Executor.Destination.Y == settings.Source.Y && Executor.Destination.MapLevel == settings.Source.MapLevel)
             {
-                moveResult = army.Location.X == x && army.Location.Y == y && army.Location.MapLevel == mapLevel ? (byte)2 : (byte)3;
-
-                if (Executor.Destination.X == settings.Source.X && Executor.Destination.Y == settings.Source.Y && Executor.Destination.MapLevel == settings.Source.MapLevel)
-                {
-                    army.SetMoveResult(selection, moveResult: 2);
-                    army.SetStatus(selection, status: AIMoveExecutorUnitStatus.Done);
-                }
+                army.SetMoveResult(selection, moveResult: 2);
+                army.SetStatus(selection, status: AIMoveExecutorUnitStatus.Done);
             }
-        });
+        }
+
         return (move, moveResult);
     }
 

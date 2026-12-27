@@ -4,7 +4,6 @@ using Aow.Engine.Nodes;
 using Aow.Formats.Tree;
 using Aow.Game.AI;
 using Aow.Game.Audio;
-using Aow.Game.Combat;
 using Aow.Game.Draw;
 using Aow.Game.Events;
 using Aow.Game.Magic.Abilities;
@@ -144,21 +143,14 @@ public class ManaCrystals(CustomNode? owner) : ImageLibraryTerrainMapObject(owne
         Player? player = GetEngine().StrategicMap.Players.GetPlayers(armyHexSprite.Army.Player);
         player.MagicControl.SetMana(player.MagicControl.Mana + _amount);
 
-        // The initialize step below sets both.
-        EventLogbook logbook = null!;
-        StrategicMap eventLogMap;
-        LocationTextEventLog log = RefCountedInitialization.Run(
-            () => new LocationTextEventLog(null, holder: CreationHolder()),
-            initialize: built =>
-            {
-                eventLogMap = GetEngine().StrategicMap;
-                built.Player = PlayerId.FromOriginal((sbyte)(byte)PlayerIdExtensions.ToOriginal(armyHexSprite.Army.Player));
-                built.Text = Format(AbilityRules.TranslateResourceString(GetEngine(), S: s_manaCrystalsFoundFormat), args: [_amount.ToString(CultureInfo.InvariantCulture)]);
-                built.SetLocation(level: HexLevel, y: HexY, x: HexX);
-                // The built reads the day and player of its creator engine, so it lands on that engine's map too.
-                logbook = eventLogMap.Players.GetPlayers(armyHexSprite.Army.Player).EventLogbook;
-            });
-        RefCountedInitialization.HandOffAndRelease(log, handOff: () => logbook.AddEvent(log));
+        LocationTextEventLog log = new(null, holder: CreationHolder());
+        StrategicMap eventLogMap = GetEngine().StrategicMap;
+        log.Player = PlayerId.FromOriginal((sbyte)(byte)PlayerIdExtensions.ToOriginal(armyHexSprite.Army.Player));
+        log.Text = Format(AbilityRules.TranslateResourceString(GetEngine(), S: s_manaCrystalsFoundFormat), args: [_amount.ToString(CultureInfo.InvariantCulture)]);
+        log.SetLocation(level: HexLevel, y: HexY, x: HexX);
+        // The log reads the day and player of its creator engine, so it lands on that engine's map too.
+        EventLogbook logbook = eventLogMap.Players.GetPlayers(armyHexSprite.Army.Player).EventLogbook;
+        logbook.AddEvent(log);
         Dispose();
     }
 

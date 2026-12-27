@@ -138,8 +138,6 @@ public sealed partial class ArmyEventDialog(UIContext ui) : UIModule(ui)
         Event = null;
         // The Show method sets the callback and the log together.
         notify?.Invoke(eventValue!);
-
-        _ = (eventValue?.Release());
     }
 
     // AoWArmyEventDlg.pas:171
@@ -191,7 +189,6 @@ public sealed partial class ArmyEventDialog(UIContext ui) : UIModule(ui)
         EventWindows.CloseForNextLog(dialog.ArmyEventWindow, holdsLog: () => dialog.EventOrNull is not null, finish: dialog.ClearEvent);
         Assert(dialog.EventOrNull is null, message: "", file: "AoWArmyEventDlg.pas", line: 92);
         dialog._close = done;
-        _ = eventValue.AddRef();
         dialog.Event = eventValue;
         ArmyEventLog log = dialog.Event;
         dialog.DamagePicture.CurrentImage = log.ArmyIcon;

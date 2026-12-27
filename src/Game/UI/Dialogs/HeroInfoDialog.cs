@@ -50,8 +50,6 @@ public sealed partial class HeroInfoDialog(UIContext ui) : UIModule(ui)
         ArmyInfo = null;
         // The Show method sets the callback and the log together.
         done?.Invoke(eventValue!);
-
-        _ = (eventValue?.Release());
     }
 
     // AoWHeroInfoDlg.pas:118
@@ -164,7 +162,6 @@ public sealed partial class HeroInfoDialog(UIContext ui) : UIModule(ui)
         EventWindows.CloseForNextLog(dialog.Window, holdsLog: () => dialog.ArmyInfoOrNull is not null, finish: dialog.FinishDialog);
         Assert(dialog.ArmyInfoOrNull is null, message: "", file: "AoWHeroInfoDlg.pas", line: 80);
         dialog._done = done;
-        _ = eventValue.AddRef();
         dialog.ArmyInfo = eventValue;
         string text = eventValue.Messages.Text;
         dialog.MessageMemo.Items.Text = text;

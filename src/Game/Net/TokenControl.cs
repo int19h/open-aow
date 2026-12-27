@@ -1,5 +1,4 @@
 // Translated from NetworkE.pas.
-using Aow.Game.Combat;
 using Aow.Game.Commands;
 using Aow.Game.Session;
 using Aow.Rtl;
@@ -56,20 +55,12 @@ public sealed class TokenControl : IDisposable
                 {
                     if (executor.ChecksSync)
                     {
-                        SyncTokenEvent syncEvent = RefCountedInitialization.Run(
-                            () => new SyncTokenEvent(null),
-                            initialize: built =>
-                            {
-                                built.Holder = _tokenManager!.Owner;
-                                built.SyncValue = executor.GetSyncValue();
-                            });
-                        RefCountedInitialization.HandOffAndRelease(syncEvent, handOff: () => Events.Insert(0, tokenEvent: syncEvent));
+                        SyncTokenEvent syncEvent = new(null) { Holder = _tokenManager!.Owner, SyncValue = executor.GetSyncValue() };
+                        Events.Insert(0, tokenEvent: syncEvent);
                     }
 
-                    TokenEvent tokenEvent = RefCountedInitialization.Run(
-                        () => new PassTokenTokenEvent(null),
-                        initialize: built => built.Holder = _tokenManager!.Owner);
-                    RefCountedInitialization.HandOffAndRelease(tokenEvent, handOff: () => Events.Add(tokenEvent));
+                    TokenEvent tokenEvent = new PassTokenTokenEvent(null) { Holder = _tokenManager!.Owner };
+                    Events.Add(tokenEvent);
                 }
 
                 for (int i = 0, last = Events.Count - 1; i <= last; i++)
@@ -157,12 +148,11 @@ public sealed class TokenControl : IDisposable
     // NetworkE.pas:1180
     public void Dispose()
     {
+        IsDisposed = true;
         if (_tokenManager is not null && _tokenManager.TokenExecutor is not null)
         {
             _tokenManager.TokenExecutor.RemoveTokenControl(this);
         }
-
-        Events.Dispose();
     }
 
     // NetworkE.pas:1223
@@ -223,5 +213,6 @@ public sealed class TokenControl : IDisposable
     public TokenEventList Events { get; }
     public PlayerId? Player { get; } = PlayerId.Independent;
     public bool Active { get; set; }
+    public bool IsDisposed { get; private set; }
     public int Count => GetCount();
 }

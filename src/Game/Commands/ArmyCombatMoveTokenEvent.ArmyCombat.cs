@@ -115,12 +115,7 @@ public partial class ArmyCombatMoveTokenEvent
                         StrategicMap engineStrategicMap = GetEngine().StrategicMap;
                         if (engineStrategicMap.RequestCombatType && PlayerIdExtensions.ToOriginal(engineStrategicMap.SeatedPlayer) == defenderPlayerNumber)
                         {
-                            UserEventLog log = RefCountedInitialization.Run(
-                                () => new UserEventLog(null, holder: CreationHolder()),
-                                initialize: built =>
-                                {
-                                    built.Data = this;
-                                });
+                            UserEventLog log = new(null, holder: CreationHolder()) { Data = this };
                             // MoveT.PAS:2939 does these three after the trigger. deviations.md section 88.
                             StrategicMap lockStrategicMap = GetEngine().StrategicMap;
                             lockStrategicMap.AIExecutor.Lock();
@@ -128,7 +123,7 @@ public partial class ArmyCombatMoveTokenEvent
                             _combatMode = ArmyCombatMoveTokenEventMode.RestoringHotSeat;
                             try
                             {
-                                RefCountedInitialization.HandOffAndRelease(log, handOff: () => engineStrategicMap.TriggerExecuteEventLog(log, immediate: false, done: RestoreHotSeatModeCallback));
+                                engineStrategicMap.TriggerExecuteEventLog(log, immediate: false, done: RestoreHotSeatModeCallback);
                             }
                             catch (Exception)
                             {

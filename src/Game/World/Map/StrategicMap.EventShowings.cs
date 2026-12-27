@@ -71,13 +71,6 @@ public sealed partial class StrategicMap
     {
         ExecuteEventLogInfo info = _executeEventLogCallBacks.GetItem(index);
         _executeEventLogCallBacks.Delete(index);
-        try
-        {
-            info.Done?.Invoke(info.Log);
-        }
-        finally
-        {
-            TeardownSequence.RunRelease(name: "event log release", release: () => _ = info.Log.Release());
-        }
+        info.Done?.Invoke(info.Log);
     }
 }

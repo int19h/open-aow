@@ -26,18 +26,16 @@ public class InvokeDeathAbility : TouchAbility
         CombatObject target = command.Target!;
         FastBattleValidateMoveOutsideWall(source, target);
         InvokeDeathCombatAction action = CreateCombatAction(source, target);
-        RefCountedInitialization.HandOffAndRelease(action, handOff: () =>
+        source.Combat.ExecuteCombatAction(action);
+        if (target.GetEnabled())
         {
-            source.Combat.ExecuteCombatAction(action);
-            if (target.GetEnabled())
+            StrikeCombatAction? strike = CombatObject.CreateStrikeCombatAction(target, target: source, defensive: true);
+            if (strike is not null)
             {
-                StrikeCombatAction? strike = CombatObject.CreateStrikeCombatAction(target, target: source, defensive: true);
-                if (strike is not null)
-                {
-                    RefCountedInitialization.HandOffAndRelease(strike, handOff: () => source.Combat.ExecuteCombatAction(strike));
-                }
+                source.Combat.ExecuteCombatAction(strike);
             }
-        });
+        }
+
         return true;
     }
 
@@ -139,12 +137,10 @@ public class InvokeDeathAbility : TouchAbility
 
     public InvokeDeathCombatAction CreateCombatAction(CombatObject source, CombatObject target)
     {
-        InvokeDeathCombatAction result = new(null);
-        return RefCountedInitialization.Run(result, initialize: () =>
-        {
-            result.Holder = CreationHolder();
-            result.Initialize(successful: source is CombatUnit sourceUnit && CombatTouchRole(sourceUnit, target), sourceId: source.Id, targetId: target.Id);
-        });
+        InvokeDeathCombatAction result = new(null) { Holder = CreationHolder() };
+        result.Initialize(successful: source is CombatUnit sourceUnit && CombatTouchRole(sourceUnit, target), sourceId: source.Id, targetId: target.Id);
+
+        return result;
     }
 
     private static readonly string s_invokeDeathText = "Invoke Death";

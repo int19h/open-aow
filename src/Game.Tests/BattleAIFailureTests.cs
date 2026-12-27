@@ -311,23 +311,16 @@ public sealed class BattleAIFailureTests(ITestOutputHelper output)
     // The last hex before the friend on the hero's path from the given row, as step 4 finds it.
     private static (int X, int Y)? CoverHex(CombatMap combat, TacticalBattleUnit hero, int sourceY, TacticalBattleUnit friend)
     {
-        CombatMoveControlSettings settings = new(null) { Holder = combat.GetEngine() };
-        try
-        {
-            settings.SetSourcePosition(hero.UnitHexSprite.HexX, sourceY, level: 0);
-            settings.SetDestinationPosition(friend.UnitHexSprite.HexX, friend.UnitHexSprite.HexY, level: 0);
-            settings.ArmyHexSprite = hero.UnitHexSprite;
-            settings.MoveFlags = CombatMoveModes.Melee | CombatMoveModes.Move | CombatMoveModes.Wall;
-            MovePointTable table = hero.Troop.CreateMovePointTable();
-            settings.MovePointTable = table;
-            settings.Player = hero.GetPlayer();
-            combat.MoveControl.ProcessMove(settings);
-            return settings.Path.Count > 2 ? (settings.Path[1].Location.X, settings.Path[1].Location.Y) : null;
-        }
-        finally
-        {
-            _ = settings.Release();
-        }
+        using CombatMoveControlSettings settings = new(null) { Holder = combat.GetEngine() };
+        settings.SetSourcePosition(hero.UnitHexSprite.HexX, sourceY, level: 0);
+        settings.SetDestinationPosition(friend.UnitHexSprite.HexX, friend.UnitHexSprite.HexY, level: 0);
+        settings.ArmyHexSprite = hero.UnitHexSprite;
+        settings.MoveFlags = CombatMoveModes.Melee | CombatMoveModes.Move | CombatMoveModes.Wall;
+        MovePointTable table = hero.Troop.CreateMovePointTable();
+        settings.MovePointTable = table;
+        settings.Player = hero.GetPlayer();
+        combat.MoveControl.ProcessMove(settings);
+        return settings.Path.Count > 2 ? (settings.Path[1].Location.X, settings.Path[1].Location.Y) : null;
     }
 
     // A shooter attacks a weak defender behind a wall, and the battle AI plays both sides.

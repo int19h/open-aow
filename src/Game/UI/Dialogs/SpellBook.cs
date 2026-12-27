@@ -166,8 +166,6 @@ public sealed partial class SpellBook(UIContext ui) : UIModule(ui)
         // The dialog stores the callback and its event together.
         done?.Invoke(eventValue!);
 
-        _ = (eventValue?.Release());
-
         UI.General.Manager.OverlayPriority = 0;
         UI.General.Manager.DrawOverlay = true;
         UI.MagicWindow.Window.IsDrawn = false;
@@ -190,7 +188,6 @@ public sealed partial class SpellBook(UIContext ui) : UIModule(ui)
     // AoWSpellBook.pas:427
     public void Reset()
     {
-        _ = (_activation?.Release());
         _activation = null;
 
         _spells.Clear();
@@ -768,7 +765,6 @@ public sealed partial class SpellBook(UIContext ui) : UIModule(ui)
     public void ShowResearchEvent(PlayerMagicEventLog eventValue, ExecuteDoneEvent? done)
     {
         EventWindows.CloseForNextLog(Book, holdsLog: () => _event is not null, finish: FinishDialog);
-        _ = eventValue.AddRef();
         _event = eventValue;
         _done = done;
         StrategicMap strategicMap = UI.Engine.StrategicMap;
@@ -802,7 +798,6 @@ public sealed partial class SpellBook(UIContext ui) : UIModule(ui)
     public void ShowResearchedEvent(PlayerMagicEventLog eventValue, ExecuteDoneEvent? done)
     {
         EventWindows.CloseForNextLog(Book, holdsLog: () => _event is not null, finish: FinishDialog);
-        _ = eventValue.AddRef();
         _event = eventValue;
         _done = done;
         StrategicMap strategicMap = UI.Engine.StrategicMap;
@@ -830,7 +825,6 @@ public sealed partial class SpellBook(UIContext ui) : UIModule(ui)
     public void ShowCasting(AbilityActivation activation)
     {
         Reset();
-        _ = activation.AddRef();
         _activation = activation;
         Book.HasSubject = ValidateHero;
         Mode = 0;
@@ -879,7 +873,6 @@ public sealed partial class SpellBook(UIContext ui) : UIModule(ui)
     public void ShowCombatCasting(AbilityActivation activation)
     {
         Reset();
-        _ = activation.AddRef();
         _activation = activation;
         Book.HasSubject = ValidateHero;
         Mode = 1;
@@ -928,7 +921,6 @@ public sealed partial class SpellBook(UIContext ui) : UIModule(ui)
     // AoWSpellBook.pas:206
     public void SpellBookDestroy()
     {
-        _ = (_activation?.Release());
         _activation = null;
 
         _spells?.Dispose();
