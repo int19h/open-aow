@@ -2448,10 +2448,10 @@ public sealed partial class StrategicMap : GameMap, IPlayerListObserver
         }
 
         string fullName = FileBoundary.ReadName(GetEngine().StartupDirectory + fileName);
-        Opened<CombatMap> opened = GetEngine().LoadHsmMap<CombatMap>(fullName, edit: false, progress: null, profile: GameProfile.TacticalMap);
-        if (opened.Value is not CombatMap loaded)
+        (CombatMap? loaded, FileLogRecord? record) = GetEngine().LoadHsmMap<CombatMap>(fullName, edit: false, progress: null, profile: GameProfile.TacticalMap);
+        if (loaded is null)
         {
-            FileDialogWindow.PresentRecordedFailure(fullName, recorded: opened.Recorded);
+            FileDialogWindow.PresentRecordedFailure(fullName, recorded: record);
             return false;
         }
 

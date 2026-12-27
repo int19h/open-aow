@@ -4,6 +4,7 @@ using Aow.Formats;
 using Aow.Formats.Json;
 using Aow.Game.Audio;
 using Aow.Game.Events;
+using Aow.Game.Saves;
 using Aow.Game.Session;
 using Aow.Game.UI.Controls;
 using Aow.Game.UI.Dialogs;
@@ -78,10 +79,10 @@ public sealed class DialogReview646Tests
             string mapFile = Path.Combine(user, "Save", "broken.oasg");
             File.WriteAllBytes(mapFile, bytes: GameFiles.Write(MapDocument()));
 
-            LoadedGame loaded = General.LoadGame(general, name: mapFile);
+            (bool Loaded, FileLogRecord? Record) loaded = General.LoadGame(general, name: mapFile);
 
             Assert.False(loaded.Loaded);
-            Assert.True(activated, userMessage: loaded.Recorded?.ToString() ?? "the read never reached activation");
+            Assert.True(activated, userMessage: loaded.Record?.ToString() ?? "the read never reached activation");
             Assert.Same(scope.Map, EngineFixture.Engine.HexSpriteMap);
             Assert.Same(scope.Map, EngineFixture.Engine.StrategicMap);
             Assert.True(mapWindow.MainWindow.Visible);

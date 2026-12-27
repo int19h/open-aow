@@ -183,9 +183,9 @@ public sealed class GameContentStartTests
             _ = engine.InitializeHexSpriteSet($"{engine.StartupDirectory}RELEASE\\RELEASE.HSS", progress: null);
             string staged = InstalledSave.Stage(user);
             List<DroppedObject> dropped = [];
-            OpenedMap opened = engine.LoadHsm(staged, edit: false, progress: null, profile: GameProfile.WorldMap, dropped: dropped);
-            string text = opened.Recorded?.ToString() ?? "";
-            Assert.NotNull(opened.Recorded);
+            (GameMap? Map, FileLogRecord? Record) opened = engine.LoadHsm(staged, edit: false, progress: null, profile: GameProfile.WorldMap, dropped: dropped);
+            string text = opened.Record?.ToString() ?? "";
+            Assert.NotNull(opened.Record);
             Assert.DoesNotContain("E_CORRUPT", text, comparisonType: StringComparison.Ordinal);
             Assert.DoesNotContain("corrupt", text, comparisonType: StringComparison.OrdinalIgnoreCase);
             Assert.Contains("HERORES", text, comparisonType: StringComparison.OrdinalIgnoreCase);

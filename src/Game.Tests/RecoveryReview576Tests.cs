@@ -12,6 +12,7 @@ using Aow.Game.Draw.Animations;
 using Aow.Game.Magic;
 using Aow.Game.Magic.Abilities;
 using Aow.Game.Magic.Spells;
+using Aow.Game.Saves;
 using Aow.Game.Session;
 using Aow.Game.UI.Controls;
 using Aow.Game.UI.Dialogs;
@@ -381,8 +382,8 @@ public sealed class RecoveryReview576Tests
             base.Dispose();
         }
 
-        public override OpenedMap ReadGameBeside(string fileName, ProgressEvent? progress, GameProfile profile, ICollection<DroppedObject>? dropped = null, bool edit = false)
-            => new(new StrategicMap(null, holder: this), Recorded: null);
+        public override (GameMap? Map, FileLogRecord? Record) ReadGameBeside(string fileName, ProgressEvent? progress, GameProfile profile, ICollection<DroppedObject>? dropped = null, bool edit = false)
+            => (new StrategicMap(null, holder: this), Record: null);
     }
 
     // LoadGame reads the file before it changes the screen. This engine installs a map and does not read these bytes.

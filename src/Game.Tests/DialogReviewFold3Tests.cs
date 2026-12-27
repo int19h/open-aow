@@ -8,6 +8,7 @@ using Aow.Game.Events;
 using Aow.Game.Host;
 using Aow.Game.Magic.Abilities;
 using Aow.Game.Net;
+using Aow.Game.Saves;
 using Aow.Game.Session;
 using Aow.Game.UI.Controls;
 using Aow.Game.UI.Dialogs;
@@ -35,9 +36,9 @@ public sealed class DialogReviewFold3Tests
         using RunningGame game = RunningGame.Open();
         string mapFile = game.WriteSave("over.oasg");
 
-        LoadedGame loaded = General.LoadGame(game.General, name: mapFile);
+        (bool Loaded, FileLogRecord? Record) loaded = General.LoadGame(game.General, name: mapFile);
 
-        Assert.True(loaded.Loaded, userMessage: loaded.Recorded?.ToString());
+        Assert.True(loaded.Loaded, userMessage: loaded.Record?.ToString());
         AssertClosed(game, playStarted: false);
         Assert.Equal(1, game.Probe.FadeCount);
         Assert.Empty(game.Player.Songs);
@@ -216,8 +217,8 @@ public sealed class DialogReviewFold3Tests
         try
         {
             LegacyApplication.MessageHandler = text => messages.Add((text, game.Magic.Visible, game.Relation.Visible, !ReferenceEquals(game.OldMap, game.Engine.HexSpriteMap)));
-            LoadedGame loadedGame = General.LoadGame(game.General, name: mapFile);
-            Assert.True(loadedGame.Loaded, userMessage: loadedGame.Recorded?.ToString());
+            (bool Loaded, FileLogRecord? Record) loadedGame = General.LoadGame(game.General, name: mapFile);
+            Assert.True(loadedGame.Loaded, userMessage: loadedGame.Record?.ToString());
         }
         finally
         {
@@ -265,8 +266,8 @@ public sealed class DialogReviewFold3Tests
     {
         using RunningGame game = RunningGame.Open();
         string mapFile = game.WriteSave("live.oasg");
-        LoadedGame loadedGame = General.LoadGame(game.General, name: mapFile);
-        Assert.True(loadedGame.Loaded, userMessage: loadedGame.Recorded?.ToString());
+        (bool Loaded, FileLogRecord? Record) loadedGame = General.LoadGame(game.General, name: mapFile);
+        Assert.True(loadedGame.Loaded, userMessage: loadedGame.Record?.ToString());
         ShowMagicAndRelation(game);
         game.EnsureCampaignClass();
         game.Engine.NewCampaign(WorldMapCampaign.ClassId);
@@ -327,9 +328,9 @@ public sealed class DialogReviewFold3Tests
             throw new IOException("activation failed");
         };
 
-        LoadedGame loaded = General.LoadGame(game.General, name: mapFile);
+        (bool Loaded, FileLogRecord? Record) loaded = General.LoadGame(game.General, name: mapFile);
 
-        Assert.True(drew, userMessage: $"{during} draw={drawError} failure={loaded.Recorded}");
+        Assert.True(drew, userMessage: $"{during} draw={drawError} failure={loaded.Record}");
         Assert.False(loaded.Loaded);
         Assert.Same(game.OldMap, game.Engine.HexSpriteMap);
         Assert.True(game.Magic.Visible);
@@ -381,12 +382,12 @@ public sealed class DialogReviewFold3Tests
         Assert.True(NarrowFirstArmyDestination(document["root"]!));
         string mapFile = Path.Combine(game.SaveDirectory, "narrow.oasg");
         File.WriteAllBytes(mapFile, bytes: GameFiles.Write(document));
-        LoadedGame loaded = General.LoadGame(game.General, name: mapFile);
-        Assert.False(loaded.Loaded, userMessage: $"failure={loaded.Recorded}");
-        Assert.Contains("Destination", loaded.Recorded?.ToString(), comparisonType: StringComparison.Ordinal);
-        Assert.Contains("X", loaded.Recorded?.ToString(), comparisonType: StringComparison.Ordinal);
-        Assert.Contains("300", loaded.Recorded?.ToString(), comparisonType: StringComparison.Ordinal);
-        game.FileDialog.PresentLoadFailure(mapFile, recorded: loaded.Recorded);
+        (bool Loaded, FileLogRecord? Record) loaded = General.LoadGame(game.General, name: mapFile);
+        Assert.False(loaded.Loaded, userMessage: $"failure={loaded.Record}");
+        Assert.Contains("Destination", loaded.Record?.ToString(), comparisonType: StringComparison.Ordinal);
+        Assert.Contains("X", loaded.Record?.ToString(), comparisonType: StringComparison.Ordinal);
+        Assert.Contains("300", loaded.Record?.ToString(), comparisonType: StringComparison.Ordinal);
+        game.FileDialog.PresentLoadFailure(mapFile, recorded: loaded.Record);
 
         Assert.Same(game.OldMap, game.Engine.HexSpriteMap);
         Assert.True(game.Magic.Visible);
@@ -525,8 +526,8 @@ public sealed class DialogReviewFold3Tests
     {
         using RunningGame game = RunningGame.Open();
         string mapFile = game.WriteSave("live.oasg");
-        LoadedGame loadedGame = General.LoadGame(game.General, name: mapFile);
-        Assert.True(loadedGame.Loaded, userMessage: loadedGame.Recorded?.ToString());
+        (bool Loaded, FileLogRecord? Record) loadedGame = General.LoadGame(game.General, name: mapFile);
+        Assert.True(loadedGame.Loaded, userMessage: loadedGame.Record?.ToString());
         ShowMagicAndRelation(game);
         game.EnsureCampaignClass();
         game.Engine.NewCampaign(WorldMapCampaign.ClassId);
@@ -917,8 +918,8 @@ public sealed class DialogReviewFold3Tests
         public string InstallScenario(string name, int day)
         {
             string path = WriteSave(name, day: day);
-            LoadedGame loadedGame = General.LoadGame(General, name: path);
-            Assert.True(loadedGame.Loaded, userMessage: loadedGame.Recorded?.ToString());
+            (bool Loaded, FileLogRecord? Record) loadedGame = General.LoadGame(General, name: path);
+            Assert.True(loadedGame.Loaded, userMessage: loadedGame.Record?.ToString());
             return path;
         }
 

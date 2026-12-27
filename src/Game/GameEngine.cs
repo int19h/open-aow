@@ -396,17 +396,17 @@ public partial class GameEngine : OwningNode, IChildList<GameEngineChild>
     // Army.PAS:6059
     // A player-facing load passes a list for the objects the load goes on without (issue 384).
     // The map is read beside the installed one. Close and install run only after that read returns a map.
-    public OpenedMap LoadCampaignMap(ProgressEvent? progress, ICollection<DroppedObject>? dropped = null)
+    public (GameMap? Map, FileLogRecord? Record) LoadCampaignMap(ProgressEvent? progress, ICollection<DroppedObject>? dropped = null)
     {
         if (Campaign is null)
         {
-            return new OpenedMap(null, Recorded: null);
+            return (Map: null, Record: null);
         }
 
         List<DroppedObject>? owned = null;
         ICollection<DroppedObject> drops = dropped ?? (owned = []);
         string fileName = Campaign.FileName is { Length: > 0 } name ? name : "campaign-map";
-        OpenedMap opened = ReadDetachedMap(Campaign.Map, dropped: drops, fileName: fileName, progress: progress);
+        (GameMap? Map, FileLogRecord? Record) opened = ReadDetachedMap(Campaign.Map, dropped: drops, fileName: fileName, progress: progress);
         if (opened.Map is null)
         {
             return opened;
@@ -414,7 +414,7 @@ public partial class GameEngine : OwningNode, IChildList<GameEngineChild>
 
         InstallReadMap(opened.Map);
         FileLogRecord? drop = RecordOwnedDrop(fileName, profile: GameProfile.WorldMap, operation: "open", owned: owned);
-        return new OpenedMap(opened.Map, Recorded: drop ?? opened.Recorded);
+        return (opened.Map, Record: drop ?? opened.Record);
     }
 
     // Army.PAS:6068
@@ -426,19 +426,19 @@ public partial class GameEngine : OwningNode, IChildList<GameEngineChild>
     // installed campaign in place.
     public FileLogRecord? LoadCampaign(string fileName, GameFileTree tree, ICollection<DroppedObject>? dropped = null)
     {
-        ReadCampaign read = TryReadCampaign(fileName, tree, dropped);
+        (WorldMapCampaign? Campaign, FileLogRecord? Record) read = TryReadCampaign(fileName, tree, dropped);
         if (read.Campaign is null)
         {
-            return read.Recorded;
+            return read.Record;
         }
 
         InstallReadCampaign(fileName, campaign: read.Campaign);
-        return read.Recorded;
+        return read.Record;
     }
 
     // The file dialog and LoadCampaign share this read. Nothing is closed here. A null campaign
     // records the first drop, or a generic failure when the read stored nothing.
-    public ReadCampaign TryReadCampaign(string fileName, GameFileTree tree, ICollection<DroppedObject>? dropped)
+    public (WorldMapCampaign? Campaign, FileLogRecord? Record) TryReadCampaign(string fileName, GameFileTree tree, ICollection<DroppedObject>? dropped)
     {
         List<DroppedObject>? owned = null;
         ICollection<DroppedObject> drops = dropped ?? (owned = []);
@@ -449,7 +449,7 @@ public partial class GameEngine : OwningNode, IChildList<GameEngineChild>
         }
         catch (ConversionException error)
         {
-            return new ReadCampaign(null, Recorded: FileBoundary.RecordLoadFailure(fileName, profile: GameProfile.Campaign, operation: "open", error: error));
+            return (Campaign: null, Record: FileBoundary.RecordLoadFailure(fileName, profile: GameProfile.Campaign, operation: "open", error: error));
         }
 
         if (campaign is null)
@@ -458,7 +458,7 @@ public partial class GameEngine : OwningNode, IChildList<GameEngineChild>
             FileLogRecord recorded = first is not null
                 ? FileBoundary.RecordDropped(fileName, profile: GameProfile.Campaign, operation: "open", dropped: first)
                 : FileBoundary.RecordLoadFailure(fileName, profile: GameProfile.Campaign, operation: "open", error: new InvalidDataException("The campaign was not read."));
-            return new ReadCampaign(null, recorded);
+            return (Campaign: null, Record: recorded);
         }
 
         FileLogRecord? recordedDrop = null;
@@ -481,10 +481,10 @@ public partial class GameEngine : OwningNode, IChildList<GameEngineChild>
         catch (Exception error) when (error is not (OutOfMemoryException or AccessViolationException))
         {
             campaign.Dispose();
-            return new ReadCampaign(null, Recorded: FileBoundary.RecordLoadFailure(dictionary, profile: GameProfile.Campaign, operation: "open", error: error));
+            return (Campaign: null, Record: FileBoundary.RecordLoadFailure(dictionary, profile: GameProfile.Campaign, operation: "open", error: error));
         }
 
-        return new ReadCampaign(campaign, Recorded: recordedDrop);
+        return (campaign, Record: recordedDrop);
     }
 
     // Assigns a campaign that was read and translated beside the installed one. The previous

@@ -242,10 +242,10 @@ public sealed class FileDialogPreviewErrorTests
             _ = Directory.CreateDirectory(Path.GetDirectoryName(tutorial)!);
             File.WriteAllText(tutorial, contents: "{ \"x\": 1 }\n");
             string tutorialName = FileBoundary.ReadName(tutorial);
-            LoadedGame loaded = General.LoadGame(run.Ui.General, name: tutorialName);
+            (bool Loaded, FileLogRecord? Record) loaded = General.LoadGame(run.Ui.General, name: tutorialName);
             Assert.False(loaded.Loaded);
             int beforeStart = run.Shown.Count;
-            run.Dialog.PresentLoadFailure(tutorialName, recorded: loaded.Recorded);
+            run.Dialog.PresentLoadFailure(tutorialName, recorded: loaded.Record);
             Assert.Equal(beforeStart + 1, run.Shown.Count);
             Assert.Equal("$format is not \"OpenAoW\".\nTUTORIAL.HSM", run.Shown[^1]);
 
@@ -1137,7 +1137,7 @@ public sealed class FileDialogPreviewErrorTests
             byte[] bytes = GameFiles.Write(SaveDocument());
             using MemoryStream stream = new(bytes);
             List<DroppedObject> dropped = [];
-            OpenedMap read = engine.ReadDetachedMap(stream, dropped: dropped, fileName: "parked.oasg");
+            (GameMap? Map, FileLogRecord? Record) read = engine.ReadDetachedMap(stream, dropped: dropped, fileName: "parked.oasg");
             Assert.Null(read.Map);
             Assert.Same(parked, engine.HexSpriteMap);
             Assert.Null(engine.StrategicMap);
@@ -1529,12 +1529,12 @@ public sealed class FileDialogPreviewErrorTests
             SetupControl control = run.Ui.SetupEvents.SetupControl;
             control.Settings.HostRemoteId = 4;
             Assert.False(control.GetHost());
-            MapPick pick = control.PickMap(@"Save\drop.oasg");
-            _ = control.TakePickRecord();
-            Assert.False(pick.Picked);
-            Assert.NotNull(pick.Recorded);
-            Assert.Equal("continued", pick.Recorded.Report.Validation);
-            run.Dialog.PresentIfNewFailure(@"Save\drop.oasg", recorded: pick.Recorded, picked: pick.Picked);
+            FileLogRecord? recorded = null;
+            bool picked = control.PickMap(@"Save\drop.oasg", stored: seen => recorded = seen);
+            Assert.False(picked);
+            Assert.NotNull(recorded);
+            Assert.Equal("continued", recorded.Report.Validation);
+            run.Dialog.PresentIfNewFailure(@"Save\drop.oasg", recorded: recorded, picked: picked);
             Assert.Contains("could not be read", run.Shown[^1], comparisonType: StringComparison.Ordinal);
             Assert.Contains("Dungeon", run.Shown[^1], comparisonType: StringComparison.Ordinal);
             Assert.DoesNotContain("did not read the file", run.Shown[^1], comparisonType: StringComparison.Ordinal);
@@ -1557,14 +1557,14 @@ public sealed class FileDialogPreviewErrorTests
             previousStartup = PointStartupAtTheSaveParent();
             EngineFixture.Engine.FailPreviewRead = _ => throw new IOException("preview stopped");
             SetupControl control = run.Ui.SetupEvents.SetupControl;
-            MapPick pick = control.PickMap(@"Save\drop.oasg");
-            _ = control.TakePickRecord();
-            Assert.False(pick.Picked);
-            Assert.NotNull(pick.Recorded);
-            Assert.NotEqual("continued", pick.Recorded.Report.Validation);
-            Assert.Contains("preview stopped", pick.Recorded.ToString(), comparisonType: StringComparison.Ordinal);
+            FileLogRecord? recorded = null;
+            bool picked = control.PickMap(@"Save\drop.oasg", stored: seen => recorded = seen);
+            Assert.False(picked);
+            Assert.NotNull(recorded);
+            Assert.NotEqual("continued", recorded.Report.Validation);
+            Assert.Contains("preview stopped", recorded.ToString(), comparisonType: StringComparison.Ordinal);
             int shownBefore = run.Shown.Count;
-            run.Dialog.PresentIfNewFailure(@"Save\drop.oasg", recorded: pick.Recorded, picked: pick.Picked);
+            run.Dialog.PresentIfNewFailure(@"Save\drop.oasg", recorded: recorded, picked: picked);
             Assert.True(run.Shown.Count > shownBefore);
             Assert.Contains("preview stopped", run.Shown[^1], comparisonType: StringComparison.Ordinal);
             Assert.DoesNotContain("could not be read", run.Shown[^1], comparisonType: StringComparison.Ordinal);
@@ -1597,18 +1597,18 @@ public sealed class FileDialogPreviewErrorTests
             SetupControl control = run.Ui.SetupEvents.SetupControl;
             Assert.True(control.GetHost());
             int shownBefore = run.Shown.Count;
-            MapPick pick = default;
+            FileLogRecord? recorded = null;
+            bool picked = false;
             try
             {
-                pick = control.PickMap(@"Save\crc.oasg");
+                picked = control.PickMap(@"Save\crc.oasg", stored: seen => recorded = seen);
             }
             finally
             {
-                FileLogRecord? recorded = pick.Recorded ?? control.TakePickRecord();
-                run.Dialog.PresentIfNewFailure(@"Save\crc.oasg", recorded: recorded, picked: pick.Picked);
+                run.Dialog.PresentIfNewFailure(@"Save\crc.oasg", recorded: recorded, picked: picked);
             }
 
-            Assert.True(pick.Picked);
+            Assert.True(picked);
             Assert.Equal(0, control.Settings.MapCrc);
             Assert.Equal(shownBefore, run.Shown.Count);
         }

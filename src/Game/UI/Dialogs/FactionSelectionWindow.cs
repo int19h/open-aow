@@ -247,10 +247,10 @@ public sealed partial class FactionSelectionWindow(UIContext ui) : UIModule(ui)
         int id = WorldMapCampaign.GetCampaignScenario(campaign, index: 0).GetPath(0);
         WorldMapCampaignScenario campaignScenario = WorldMapCampaign.GetCampaignScenario(index: campaign.Scenarios.IndexOfId(id), campaign: dialog.UI.WorldMap.Campaign);
         string previewName = FileBoundary.ReadName($"{dialog.UI.Engine.StartupDirectory}Scenario\\Campaign\\{campaignScenario.FileName}");
-        Opened<StrategicMap> preview = dialog.UI.Engine.CreatePreviewHsm<StrategicMap>(previewName, profile: GameProfile.WorldMap);
-        if (preview.Value is not StrategicMap hexSpriteMap)
+        (StrategicMap? hexSpriteMap, FileLogRecord? openedRecord) = dialog.UI.Engine.CreatePreviewHsm<StrategicMap>(previewName, profile: GameProfile.WorldMap);
+        if (hexSpriteMap is null)
         {
-            dialog.UI.FileDialogWindow.PresentLoadFailure(previewName, recorded: preview.Recorded);
+            dialog.UI.FileDialogWindow.PresentLoadFailure(previewName, recorded: openedRecord);
             return false;
         }
 
@@ -293,6 +293,7 @@ public sealed partial class FactionSelectionWindow(UIContext ui) : UIModule(ui)
         FileLogRecord? recorded = null;
         try
         {
+            // The report already showed the drops. A refused campaign shows this record.
             _ = DroppedObjectReport.Load(dialog.UI, fileName: fileName, load: dropped => { recorded = dialog.UI.Engine.LoadCampaign(fileName, dropped: dropped); });
         }
         catch (GameFileErrorException error)

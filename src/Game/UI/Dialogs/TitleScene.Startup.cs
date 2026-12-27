@@ -73,7 +73,7 @@ public sealed partial class TitleScene
                 case 2:
                     {
                         string tutorial = FileBoundary.ReadName($"{UI.Engine.StartupDirectory}Scenario\\Custom\\TUTORIAL.HSM");
-                        LoadedGame loaded = General.LoadGame(UI.General, name: tutorial);
+                        (bool Loaded, FileLogRecord? Record) loaded = General.LoadGame(UI.General, name: tutorial);
                         if (loaded.Loaded && UI.Engine.StrategicMapOrNull is { } map)
                         {
                             map.FixedLeaders = true;
@@ -82,7 +82,7 @@ public sealed partial class TitleScene
                         }
                         else
                         {
-                            UI.FileDialogWindow.PresentLoadFailure(tutorial, recorded: loaded.Recorded);
+                            UI.FileDialogWindow.PresentLoadFailure(tutorial, recorded: loaded.Record);
                         }
                     }
 

@@ -131,7 +131,7 @@ public sealed class WorldMapLoadFailureTests : IDisposable
             string saved = Path.Combine(_directory, "user", "after-failure.oacg");
             FileBoundary.Save(saved, profile: GameProfile.Campaign, root: campaign, progress: null);
             GameFileTree tree = FileBoundary.OpenOrRaise(saved, profile: GameProfile.Campaign);
-            ReadCampaign read = EngineFixture.Engine.TryReadCampaign(saved, tree, dropped: null);
+            (WorldMapCampaign? Campaign, FileLogRecord? Record) read = EngineFixture.Engine.TryReadCampaign(saved, tree, dropped: null);
             WorldMapCampaign? loaded = read.Campaign;
             Assert.NotNull(loaded);
             try

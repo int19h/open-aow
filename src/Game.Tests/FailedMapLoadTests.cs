@@ -63,9 +63,9 @@ public sealed class FailedMapLoadTests : IDisposable
         };
         try
         {
-            OpenedMap opened = Engine.LoadHsm(source, edit: true, progress: null, profile: GameProfile.TacticalMap);
+            (GameMap? Map, FileLogRecord? Record) opened = Engine.LoadHsm(source, edit: true, progress: null, profile: GameProfile.TacticalMap);
             Assert.Null(Engine.HexSpriteMap);
-            RequireActivationRecord(opened.Recorded);
+            RequireActivationRecord(opened.Record);
         }
         finally
         {
@@ -94,10 +94,10 @@ public sealed class FailedMapLoadTests : IDisposable
         };
         try
         {
-            OpenedMap loaded = Engine.LoadHsmMap(source, edit: true, progress: null, profile: GameProfile.TacticalMap);
+            (GameMap? Map, FileLogRecord? Record) loaded = Engine.LoadHsmMap(source, edit: true, progress: null, profile: GameProfile.TacticalMap);
             Assert.Null(loaded.Map);
             Assert.Same(previous, Engine.HexSpriteMap);
-            RequireActivationRecord(loaded.Recorded);
+            RequireActivationRecord(loaded.Record);
         }
         finally
         {
@@ -119,9 +119,9 @@ public sealed class FailedMapLoadTests : IDisposable
         };
         try
         {
-            OpenedMap preview = Engine.CreatePreviewHsm(source, profile: GameProfile.TacticalMap);
+            (GameMap? Map, FileLogRecord? Record) preview = Engine.CreatePreviewHsm(source, profile: GameProfile.TacticalMap);
             Assert.Null(preview.Map);
-            RequireActivationRecord(preview.Recorded);
+            RequireActivationRecord(preview.Record);
         }
         finally
         {
@@ -147,10 +147,10 @@ public sealed class FailedMapLoadTests : IDisposable
             byte[] bytes = GameFiles.Write(SaveDocument());
             using MemoryStream stream = new(bytes);
             List<DroppedObject> dropped = [];
-            OpenedMap read = engine.ReadDetachedMap(stream, dropped: dropped, fileName: "parked.oasg");
+            (GameMap? Map, FileLogRecord? Record) read = engine.ReadDetachedMap(stream, dropped: dropped, fileName: "parked.oasg");
             Assert.Null(read.Map);
             Assert.Same(parked, engine.HexSpriteMap);
-            RequireActivationRecord(read.Recorded);
+            RequireActivationRecord(read.Record);
         }
         finally
         {

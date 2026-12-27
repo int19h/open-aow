@@ -1248,8 +1248,8 @@ public sealed class StormFinish676Tests(ITestOutputHelper output)
     // The load of the file dialog.
     private static void Load(UIContext ui, string name)
     {
-        LoadedGame loaded = General.LoadGame(ui.General, name: name);
-        Assert.True(loaded.Loaded, userMessage: loaded.Recorded?.ToString());
+        (bool Loaded, FileLogRecord? Record) loaded = General.LoadGame(ui.General, name: name);
+        Assert.True(loaded.Loaded, userMessage: loaded.Record?.ToString());
         General.StartGame(ui.General);
     }
 

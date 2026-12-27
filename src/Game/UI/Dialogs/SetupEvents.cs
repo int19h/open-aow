@@ -8,6 +8,7 @@ using Aow.Game.Magic.Abilities;
 
 using Aow.Game.Net;
 
+using Aow.Game.Saves;
 using Aow.Game.Session;
 
 using Aow.Game.World.Map;
@@ -168,7 +169,7 @@ public sealed partial class SetupEvents(UIContext ui) : UIModule(ui), ISetupHost
         bool loaded = false;
         bool fromStream = SetupControl.Stream.Length != 0;
         List<DroppedObject> dropped = [];
-        OpenedMap beside = default;
+        (GameMap? Map, FileLogRecord? Record) beside = default;
         try
         {
             beside = General.ReadWhileWindowsAreHeld(UI.General, read: () => fromStream
@@ -207,7 +208,7 @@ public sealed partial class SetupEvents(UIContext ui) : UIModule(ui), ISetupHost
         }
         else
         {
-            UI.FileDialogWindow.PresentLoadFailure(fileName, recorded: beside.Recorded);
+            UI.FileDialogWindow.PresentLoadFailure(fileName, recorded: beside.Record);
         }
     }
 

@@ -30,7 +30,7 @@ public partial class GameEngine : OwningNode
     private GameMap? _hexSpriteMap;
 
     // PersistFields cannot return a value. A scenario-set load during a map read leaves its record
-    // here. The read takes it before returning and clears it on the way in.
+    // here. LoadHsmMap and ReadBesideInstalled clear it on the way in and take it once at the end.
     private FileLogRecord? _nestedFileRecord;
 
     internal void KeepNestedFileRecord(FileLogRecord? recorded)
@@ -90,9 +90,9 @@ public partial class GameEngine : OwningNode
     // event. A player-facing load passes a list for the objects the load goes on without
     // (issue 384). A caller that passes no list still records the first dropped object. The
     // preview uses that same policy, so a file the load accepts is not refused by the preview.
-    public virtual OpenedMap LoadHsm(string fileName, bool edit, ProgressEvent? progress, GameProfile profile, ICollection<DroppedObject>? dropped = null)
+    public virtual (GameMap? Map, FileLogRecord? Record) LoadHsm(string fileName, bool edit, ProgressEvent? progress, GameProfile profile, ICollection<DroppedObject>? dropped = null)
     {
-        OpenedMap opened = ReadGameBeside(fileName, progress: progress, profile: profile, dropped: dropped, edit: edit);
+        (GameMap? Map, FileLogRecord? Record) opened = ReadGameBeside(fileName, progress: progress, profile: profile, dropped: dropped, edit: edit);
         if (opened.Map is null)
         {
             return opened;
@@ -197,20 +197,21 @@ public partial class GameEngine : OwningNode
     // The preview records dropped objects with the same policy as the load. A caller that passes
     // a list owns the player text. A caller that passes none still gets the first drop as the
     // located failure, and the partial map still returns.
-    public virtual OpenedMap CreatePreviewHsm(string fileName, GameProfile profile, ICollection<DroppedObject>? dropped = null)
+    public virtual (GameMap? Map, FileLogRecord? Record) CreatePreviewHsm(string fileName, GameProfile profile, ICollection<DroppedObject>? dropped = null)
         => PresentationSeedGuard.ProtectPreview(this, preview: () => CreatePreviewHsmCore(fileName, profile: profile, dropped: dropped, heldBytes: null));
 
     // The bytes are already in hand. The preview does not open the file.
-    internal OpenedMap CreatePreviewHsm(byte[] bytes, string fileName, GameProfile profile)
+    internal (GameMap? Map, FileLogRecord? Record) CreatePreviewHsm(byte[] bytes, string fileName, GameProfile profile)
         => PresentationSeedGuard.ProtectPreview(this, preview: () => CreatePreviewHsmCore(fileName, profile: profile, dropped: null, heldBytes: bytes));
 
-    internal Opened<T> CreatePreviewHsm<T>(byte[] bytes, string fileName, GameProfile profile) where T : GameMap
+    // A file of another map class throws, and the map is not disposed.
+    internal (T? Value, FileLogRecord? Record) CreatePreviewHsm<T>(byte[] bytes, string fileName, GameProfile profile) where T : GameMap
     {
-        OpenedMap opened = CreatePreviewHsm(bytes, fileName: fileName, profile: profile);
-        return new Opened<T>(opened.Map as T, opened.Recorded);
+        (GameMap? map, FileLogRecord? record) = CreatePreviewHsm(bytes, fileName: fileName, profile: profile);
+        return ((T?)map, record);
     }
 
-    private OpenedMap CreatePreviewHsmCore(string fileName, GameProfile profile, ICollection<DroppedObject>? dropped, byte[]? heldBytes)
+    private (GameMap? Map, FileLogRecord? Record) CreatePreviewHsmCore(string fileName, GameProfile profile, ICollection<DroppedObject>? dropped, byte[]? heldBytes)
     {
         GameMap? result = null;
         FileLogRecord? recorded = null;
@@ -233,7 +234,7 @@ public partial class GameEngine : OwningNode
             : FileBoundary.Open(heldBytes, fileName: fullName, profile: profile, operation: "preview");
         if (opened is not FileOutcome<GameFileTree>.Worked { Value: var tree })
         {
-            return new OpenedMap(null, Recorded: opened.Refusal);
+            return (Map: null, Record: opened.Refusal);
         }
 
         try
@@ -278,15 +279,14 @@ public partial class GameEngine : OwningNode
             ExceptionDispatchInfo.Capture(surfaced).Throw();
         }
 
-        return new OpenedMap(result, recorded);
+        return (result, recorded);
     }
 
-    // The file stores the previewed map. A file that stores another map class throws, the same way
-    // the call site did.
-    public Opened<T> CreatePreviewHsm<T>(string fileName, GameProfile profile, ICollection<DroppedObject>? dropped = null) where T : GameMap
+    // A file of another map class throws, and the map is not disposed.
+    public (T? Value, FileLogRecord? Record) CreatePreviewHsm<T>(string fileName, GameProfile profile, ICollection<DroppedObject>? dropped = null) where T : GameMap
     {
-        OpenedMap opened = CreatePreviewHsm(fileName, profile: profile, dropped: dropped);
-        return new Opened<T>(opened.Map as T, opened.Recorded);
+        (GameMap? map, FileLogRecord? record) = CreatePreviewHsm(fileName, profile: profile, dropped: dropped);
+        return ((T?)map, record);
     }
 
     // HSEngine.pas:5291
@@ -458,17 +458,21 @@ public partial class GameEngine : OwningNode
     }
 
     // HSEngine.pas:5171
-    public OpenedMap LoadHsmMap(string fileName, bool edit, ProgressEvent? progress, GameProfile profile, ICollection<DroppedObject>? dropped = null)
+    public (GameMap? Map, FileLogRecord? Record) LoadHsmMap(string fileName, bool edit, ProgressEvent? progress, GameProfile profile, ICollection<DroppedObject>? dropped = null)
     {
         GameMap? result = null;
-        FileLogRecord? recorded = null;
+        FileLogRecord? error = null;
+        FileLogRecord? ownDrop = null;
+        FileLogRecord? setRecord = null;
+        // A record left by an earlier set load is not this read.
+        _ = TakeNestedFileRecord();
         string fullName = ExpandFileName(fileName);
         List<DroppedObject>? owned = null;
         ICollection<DroppedObject> drops = dropped ?? (owned = []);
         FileOutcome<GameFileTree> opened = FileBoundary.Open(fullName, profile: profile);
         if (opened is not FileOutcome<GameFileTree>.Worked { Value: var tree })
         {
-            return new OpenedMap(null, Recorded: opened.Refusal);
+            return (Map: null, Record: opened.Refusal);
         }
 
         try
@@ -489,14 +493,11 @@ public partial class GameEngine : OwningNode
                 ActivateEngineObject(result);
                 result.SetProgressHandler(null);
                 RaiseMapLoaded(result);
-                FileLogRecord? ownedRecord = RecordOwnedDrop(fullName, profile, operation: "open", owned: owned);
-                FileLogRecord? nested = TakeNestedFileRecord();
-                recorded = ownedRecord ?? nested;
+                ownDrop = RecordOwnedDrop(fullName, profile, operation: "open", owned: owned);
             }
-            catch (Exception error)
+            catch (Exception caught)
             {
-                recorded = NoteTreeFailure(fullName, profile: profile, operation: "open", error: error);
-                _ = TakeNestedFileRecord();
+                error = NoteTreeFailure(fullName, profile: profile, operation: "open", error: caught);
                 DiscardFailedMap(result, installed: false);
                 result = null;
             }
@@ -505,27 +506,31 @@ public partial class GameEngine : OwningNode
                 Status &= ~HexSpriteEngineStatuses.LoadingHsm;
             }
         }
-        catch (Exception error)
+        catch (Exception caught)
         {
-            recorded = NoteTreeFailure(fullName, profile: profile, operation: "open", error: error);
-            _ = TakeNestedFileRecord();
-            HostLog.FallbackAtCallSite(Logger, error: error);
+            error = NoteTreeFailure(fullName, profile: profile, operation: "open", error: caught);
+            HostLog.FallbackAtCallSite(Logger, error: caught);
+        }
+        finally
+        {
+            setRecord = TakeNestedFileRecord();
         }
 
-        return new OpenedMap(result, recorded);
+        // The error, else the drop of this file, else the one of the scenario set.
+        return (result, Record: error ?? ownDrop ?? setRecord);
     }
 
-    // The file stores the map. A file that stores another map class throws, the same way the call site did.
-    public Opened<T> LoadHsmMap<T>(string fileName, bool edit, ProgressEvent? progress, GameProfile profile, ICollection<DroppedObject>? dropped = null)
+    // A file of another map class throws, and the map is not disposed.
+    public (T? Value, FileLogRecord? Record) LoadHsmMap<T>(string fileName, bool edit, ProgressEvent? progress, GameProfile profile, ICollection<DroppedObject>? dropped = null)
         where T : GameMap
     {
-        OpenedMap opened = LoadHsmMap(fileName, edit: edit, progress: progress, profile: profile, dropped: dropped);
-        return new Opened<T>(opened.Map as T, opened.Recorded);
+        (GameMap? map, FileLogRecord? record) = LoadHsmMap(fileName, edit: edit, progress: progress, profile: profile, dropped: dropped);
+        return ((T?)map, record);
     }
 
     // Reads and activates a map beside the installed one. A failure disposes only the new map
     // and leaves the installed map in place. The loaded event waits for InstallReadMap.
-    public virtual OpenedMap ReadGameBeside(string fileName, ProgressEvent? progress, GameProfile profile, ICollection<DroppedObject>? dropped = null, bool edit = false)
+    public virtual (GameMap? Map, FileLogRecord? Record) ReadGameBeside(string fileName, ProgressEvent? progress, GameProfile profile, ICollection<DroppedObject>? dropped = null, bool edit = false)
     {
         string fullName;
         try
@@ -551,7 +556,7 @@ public partial class GameEngine : OwningNode
                 progress: progress,
                 edit: edit,
                 use: BesideRead.File)
-            : new OpenedMap(null, Recorded: opened.Refusal);
+            : (Map: null, Record: opened.Refusal);
     }
 
     // HSEngine.pas:5251
@@ -565,13 +570,15 @@ public partial class GameEngine : OwningNode
         List<DroppedObject>? owned = null;
         ICollection<DroppedObject> drops = dropped ?? (owned = []);
         string streamFile = Campaign != null && Campaign.FileName != null && Campaign.FileName.Length > 0 ? Campaign.FileName : "campaign-map";
-        OpenedMap opened = ReadDetachedMap(stream, dropped: drops, fileName: streamFile, progress: progress, edit: edit);
-        if (opened.Map is null)
+        // A failure is already in the log. This caller hears only whether a map was installed.
+        (GameMap? map, _) = ReadDetachedMap(stream, dropped: drops, fileName: streamFile, progress: progress, edit: edit);
+        if (map is null)
         {
             return false;
         }
 
-        InstallReadMap(opened.Map);
+        InstallReadMap(map);
+        // The caller hears only whether a map was installed. The drop stays in the log.
         _ = RecordOwnedDrop(streamFile, profile: GameProfile.WorldMap, operation: "open", owned: owned);
         return true;
     }
@@ -580,11 +587,11 @@ public partial class GameEngine : OwningNode
     // so sign text-seen bits load, and activation runs there too. The installed map is current
     // again when this returns. A failure disposes only the new object and returns null. A
     // dropped child stays on the caller's list and the partial map returns.
-    public OpenedMap ReadDetachedMap(NestedDocumentNode? document, ICollection<DroppedObject> dropped, string fileName, ProgressEvent? progress = null, bool edit = false)
+    public (GameMap? Map, FileLogRecord? Record) ReadDetachedMap(NestedDocumentNode? document, ICollection<DroppedObject> dropped, string fileName, ProgressEvent? progress = null, bool edit = false)
         => ReadDetachedMap(open: () => OpenNestedMap(document), dropped: dropped, fileName: fileName, progress: progress, edit: edit);
 
     // The same read of a map that a stream holds.
-    public OpenedMap ReadDetachedMap(Stream stream, ICollection<DroppedObject> dropped, string fileName, ProgressEvent? progress = null, bool edit = false)
+    public (GameMap? Map, FileLogRecord? Record) ReadDetachedMap(Stream stream, ICollection<DroppedObject> dropped, string fileName, ProgressEvent? progress = null, bool edit = false)
         => ReadDetachedMap(open: () => OpenStreamMap(stream), dropped: dropped, fileName: fileName, progress: progress, edit: edit);
 
     private static GameFileTree OpenNestedMap(NestedDocumentNode? document)
@@ -603,7 +610,7 @@ public partial class GameEngine : OwningNode
             : GameBoundary.ReadImageTree(payload, use: GameProfile.WorldMap);
     }
 
-    private OpenedMap ReadDetachedMap(Func<GameFileTree> open, ICollection<DroppedObject> dropped, string fileName, ProgressEvent? progress, bool edit)
+    private (GameMap? Map, FileLogRecord? Record) ReadDetachedMap(Func<GameFileTree> open, ICollection<DroppedObject> dropped, string fileName, ProgressEvent? progress, bool edit)
         => ReadBesideInstalled(
             open: open,
             fileName: fileName,
@@ -626,7 +633,7 @@ public partial class GameEngine : OwningNode
     // sign text loads and activation runs. The installed map is put back before this returns,
     // and it is disposed only when the caller installs a map this read returned. Opening a
     // file stays outside this method, so a refused file never moves the installed map.
-    private OpenedMap ReadBesideInstalled(
+    private (GameMap? Map, FileLogRecord? Record) ReadBesideInstalled(
         Func<GameFileTree> open,
         string fileName,
         GameProfile profile,
@@ -637,7 +644,10 @@ public partial class GameEngine : OwningNode
         BesideRead use)
     {
         GameMap? result = null;
-        FileLogRecord? recorded = null;
+        FileLogRecord? error = null;
+        FileLogRecord? ownDrop = null;
+        FileLogRecord? setRecord = null;
+        // A record left by an earlier set load is not this read.
         _ = TakeNestedFileRecord();
         GameMap? previousMap = _hexSpriteMap;
         bool swapped = false;
@@ -668,19 +678,12 @@ public partial class GameEngine : OwningNode
                 if (fileUse)
                 {
                     result.SetProgressHandler(null);
-                    FileLogRecord? ownedRecord = RecordOwnedDrop(fileName, profile, operation: "open", owned: owned);
-                    FileLogRecord? nested = TakeNestedFileRecord();
-                    recorded = ownedRecord ?? nested;
-                }
-                else
-                {
-                    _ = TakeNestedFileRecord();
+                    ownDrop = RecordOwnedDrop(fileName, profile, operation: "open", owned: owned);
                 }
             }
-            catch (Exception error)
+            catch (Exception caught)
             {
-                recorded = NoteTreeFailure(fileName, profile: profile, operation: "open", error: error);
-                _ = TakeNestedFileRecord();
+                error = NoteTreeFailure(fileName, profile: profile, operation: "open", error: caught);
                 result?.SetProgressHandler(null);
                 DiscardFailedMap(result, installed: false);
                 result = null;
@@ -698,10 +701,9 @@ public partial class GameEngine : OwningNode
                 }
             }
         }
-        catch (Exception error)
+        catch (Exception caught)
         {
-            recorded = NoteTreeFailure(fileName, profile: profile, operation: "open", error: error);
-            _ = TakeNestedFileRecord();
+            error = NoteTreeFailure(fileName, profile: profile, operation: "open", error: caught);
             if (swapped)
             {
                 RestoreInstalledMap(previousMap);
@@ -711,11 +713,16 @@ public partial class GameEngine : OwningNode
             result = null;
             if (fileUse)
             {
-                HostLog.FallbackAtCallSite(Logger, error: error);
+                HostLog.FallbackAtCallSite(Logger, error: caught);
             }
         }
+        finally
+        {
+            setRecord = TakeNestedFileRecord();
+        }
 
-        return new OpenedMap(result, recorded);
+        // The error, else the drop of this file, else the one of the scenario set.
+        return (result, Record: error ?? ownDrop ?? setRecord);
     }
 
     // A test points this at a throw so a map read fails after the new map is current and

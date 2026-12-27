@@ -191,6 +191,7 @@ public partial class GameMap : OwningNode, IEngineAttachment
         if (!persister.Preview && (persister.Loading || translating) && !IsEmpty(_hssFileName))
         {
             GameEngine engine = persister.Engine();
+            // PersistFields returns nothing. The read takes the set's record when it returns.
             _ = engine.InitializeHexSpriteSet(engine.StartupDirectory + _hssFileName, progress: persister.Progress());
         }
 
@@ -426,6 +427,7 @@ public partial class GameMap : OwningNode, IEngineAttachment
         {
             SetHssFileName(settings.HssFileName);
             // The engine activates a map before anything creates its levels.
+            // A new map has no dialog. A drop stays in the log.
             _ = Engine!.InitializeHexSpriteSet(settings.HssFileName, progress: null);
             MapContainer = Engine.CreateEngineObject<MapContainer>(settings.MapContainerClassId, owner: this);
             Engine.ActivateEngineObject(MapContainer);

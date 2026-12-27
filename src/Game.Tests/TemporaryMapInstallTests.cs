@@ -47,8 +47,8 @@ public sealed class TemporaryMapInstallTests : IDisposable
             {
                 CapturedMap failed = new();
                 failed.Arm(engine);
-                OpenedMap read = engine.ReadGameBeside(source, progress: null, profile: GameProfile.TacticalMap);
-                AssertRestored(engine, parked: parked, failed: failed.Map, read: read.Map, recorded: read.Recorded);
+                (GameMap? Map, FileLogRecord? Record) read = engine.ReadGameBeside(source, progress: null, profile: GameProfile.TacticalMap);
+                AssertRestored(engine, parked: parked, failed: failed.Map, read: read.Map, recorded: read.Record);
             });
         }
         finally
@@ -70,9 +70,9 @@ public sealed class TemporaryMapInstallTests : IDisposable
             {
                 CapturedMap failed = new();
                 failed.Arm(parkedEngine);
-                OpenedMap opened = parkedEngine.LoadCampaignMap(null);
+                (GameMap? Map, FileLogRecord? Record) opened = parkedEngine.LoadCampaignMap(null);
                 // The campaign load returns no map. A failed read leaves the parked map in place.
-                AssertRestored(parkedEngine, parked: parked, failed: failed.Map, read: opened.Map, recorded: opened.Recorded);
+                AssertRestored(parkedEngine, parked: parked, failed: failed.Map, read: opened.Map, recorded: opened.Record);
                 Assert.Same(campaign, parkedEngine.Campaign);
                 Assert.NotNull(campaign.Map);
             });
@@ -95,8 +95,8 @@ public sealed class TemporaryMapInstallTests : IDisposable
             byte[] bytes = GameFiles.Write(MapDocument());
             using MemoryStream stream = new(bytes);
             List<DroppedObject> dropped = [];
-            OpenedMap read = engine.ReadDetachedMap(stream, dropped: dropped, fileName: "setup.oasg");
-            AssertRestored(engine, parked: parked, failed: failed.Map, read: read.Map, recorded: read.Recorded);
+            (GameMap? Map, FileLogRecord? Record) read = engine.ReadDetachedMap(stream, dropped: dropped, fileName: "setup.oasg");
+            AssertRestored(engine, parked: parked, failed: failed.Map, read: read.Map, recorded: read.Record);
         });
     }
 

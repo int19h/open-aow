@@ -64,11 +64,11 @@ public sealed class PrisonersSaveListingTests
             RtlHost.Files = physical;
             _ = resources.AddChild(resource);
             File.WriteAllBytes(source, bytes: GameFiles.Write(Document()));
-            OpenedMap sourceOpen = engine.LoadHsm(source, edit: false, progress: null, profile: GameProfile.WorldMap);
+            (GameMap? Map, FileLogRecord? Record) sourceOpen = engine.LoadHsm(source, edit: false, progress: null, profile: GameProfile.WorldMap);
             StrategicMap? live = engine.HexSpriteMap as StrategicMap;
             if (live is null)
             {
-                Surface(engine, file: source, recorded: sourceOpen.Recorded);
+                Surface(engine, file: source, recorded: sourceOpen.Record);
             }
 
             Assert.NotNull(live);
@@ -93,11 +93,11 @@ public sealed class PrisonersSaveListingTests
             Assert.Equal(towns, listedTowns);
             Assert.Equal(day, listedDay);
 
-            OpenedMap loadedMap = engine.LoadHsm(saved, edit: false, progress: null, profile: GameProfile.WorldMap);
+            (GameMap? Map, FileLogRecord? Record) loadedMap = engine.LoadHsm(saved, edit: false, progress: null, profile: GameProfile.WorldMap);
             StrategicMap? opened = engine.HexSpriteMap as StrategicMap;
             if (opened is null)
             {
-                Surface(engine, file: saved, recorded: loadedMap.Recorded);
+                Surface(engine, file: saved, recorded: loadedMap.Record);
             }
 
             Item item = PrisonerItem(opened!);
@@ -208,11 +208,11 @@ public sealed class PrisonersSaveListingTests
             RtlHost.Files = physical;
             _ = resources.AddChild(resource);
             File.WriteAllBytes(source, bytes: GameFiles.Write(Document()));
-            OpenedMap sourceOpen = engine.LoadHsm(source, edit: false, progress: null, profile: GameProfile.WorldMap);
+            (GameMap? Map, FileLogRecord? Record) sourceOpen = engine.LoadHsm(source, edit: false, progress: null, profile: GameProfile.WorldMap);
             StrategicMap? live = engine.HexSpriteMap as StrategicMap;
             if (live is null)
             {
-                Surface(engine, file: source, recorded: sourceOpen.Recorded);
+                Surface(engine, file: source, recorded: sourceOpen.Record);
             }
 
             Item planted = PrisonerItem(live!);
@@ -294,11 +294,11 @@ public sealed class PrisonersSaveListingTests
     // count minus the independent player, the size letter of the width, the city count and the day.
     private static (int Players, int Width, int Towns, int Day) ListLikeTheLoadDialog(GameEngine engine, string file)
     {
-        OpenedMap opened = engine.CreatePreviewHsm(file, profile: GameProfile.WorldMap);
+        (GameMap? Map, FileLogRecord? Record) opened = engine.CreatePreviewHsm(file, profile: GameProfile.WorldMap);
         StrategicMap? map = opened.Map as StrategicMap;
         if (map is null)
         {
-            Surface(engine, file, recorded: opened.Recorded);
+            Surface(engine, file, recorded: opened.Record);
         }
 
         try

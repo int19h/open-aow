@@ -237,6 +237,7 @@ internal static class Program
             CombatClasses.Register(engine);
             // FormCreate loads the release set before any campaign or map load. The transfer list
             // resolves unit indices against that set, and a later map load of the same file keeps it.
+            // A drop stays in the log.
             _ = engine.InitializeHexSpriteSet($"{engine.StartupDirectory}RELEASE\\RELEASE.HSS", progress: null);
             gameplay = true;
             void CheckTodos() => exceptionDiagnostics.Check();
@@ -291,8 +292,7 @@ internal static class Program
                 switch (CampaignPlay.Choose(campaign.ScenarioStarted, nextScenario: nextScenario))
                 {
                     case CampaignStep.PlayEmbeddedMap:
-                        OpenedMap embedded = engine.LoadCampaignMap(null, dropped: dropped);
-                        loadRecord = embedded.Recorded;
+                        loadRecord = engine.LoadCampaignMap(null, dropped: dropped).Record;
                         AcceptLoad();
                         if (campaignVictoryRequested)
                         {
@@ -326,8 +326,7 @@ internal static class Program
             }
             else
             {
-                OpenedMap loadedMap = engine.LoadHsm(input, edit: false, progress: null, profile: GameProfile.WorldMap, dropped: dropped);
-                loadRecord = loadedMap.Recorded;
+                loadRecord = engine.LoadHsm(input, edit: false, progress: null, profile: GameProfile.WorldMap, dropped: dropped).Record;
                 AcceptLoad();
             }
 

@@ -399,8 +399,8 @@ public sealed partial class WorldMap(UIContext ui) : UIModule(ui)
                     WorldMapCampaign campaign27 = Campaign;
                     WorldMapCampaignScenario campaignScenario11 = WorldMapCampaign.GetCampaignScenario(Campaign, index: campaign27.NextScenarioId);
                     string previewFile = FileBoundary.ReadName($"{UI.Engine.StartupDirectory}Scenario\\Campaign\\{campaignScenario11.FileName}");
-                    Opened<StrategicMap> opened = UI.Engine.CreatePreviewHsm<StrategicMap>(previewFile, profile: GameProfile.WorldMap);
-                    if (opened.Value is StrategicMap preview)
+                    (StrategicMap? preview, FileLogRecord? recorded) = UI.Engine.CreatePreviewHsm<StrategicMap>(previewFile, profile: GameProfile.WorldMap);
+                    if (preview is not null)
                     {
                         index = preview.Players.IndexOfPlayerType(PlayerType.Human);
                         bool test = index != -1 && Campaign.RaceHistory.Count > 0;
@@ -425,7 +425,7 @@ public sealed partial class WorldMap(UIContext ui) : UIModule(ui)
                     }
                     else
                     {
-                        UI.FileDialogWindow.PresentLoadFailure(previewFile, recorded: opened.Recorded);
+                        UI.FileDialogWindow.PresentLoadFailure(previewFile, recorded: recorded);
                         Campaign.ResetNextScenario();
                         Campaign.State = 1;
                         UpdateCampaignState();
@@ -451,7 +451,7 @@ public sealed partial class WorldMap(UIContext ui) : UIModule(ui)
 
                         WorldMapCampaignScenario campaignScenario = WorldMapCampaign.GetCampaignScenario(Campaign, index: nextScenario);
                         string scenarioFile = FileBoundary.ReadName(campaignScenario.FileName);
-                        LoadedGame loaded = General.LoadGame(UI.General, name: scenarioFile);
+                        (bool Loaded, FileLogRecord? Record) loaded = General.LoadGame(UI.General, name: scenarioFile);
                         if (loaded.Loaded)
                         {
                             campaign2.State += 1;
@@ -463,7 +463,7 @@ public sealed partial class WorldMap(UIContext ui) : UIModule(ui)
                         }
                         else
                         {
-                            UI.FileDialogWindow.PresentLoadFailure(scenarioFile, recorded: loaded.Recorded);
+                            UI.FileDialogWindow.PresentLoadFailure(scenarioFile, recorded: loaded.Record);
                             Campaign.ResetNextScenario();
                             Campaign.State = 1;
                             UpdateCampaignState();

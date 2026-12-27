@@ -210,10 +210,10 @@ public sealed class RandomBattleMapGenerator : IDisposable
         string fullName = FileBoundary.ReadName(Creator.GetEngine().StartupDirectory + fileName);
         if (combat is null)
         {
-            OpenedMap opened = Creator.GetEngine().LoadHsmMap(fullName, edit: false, progress: null, profile: GameProfile.TacticalMap);
-            if (opened.Map is null)
+            (GameMap? map, FileLogRecord? record) = Creator.GetEngine().LoadHsmMap(fullName, edit: false, progress: null, profile: GameProfile.TacticalMap);
+            if (map is null)
             {
-                FileDialogWindow.PresentRecordedFailure(fullName, recorded: opened.Recorded);
+                FileDialogWindow.PresentRecordedFailure(fullName, recorded: record);
                 return null;
             }
         }

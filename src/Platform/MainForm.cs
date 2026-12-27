@@ -121,6 +121,7 @@ public sealed class MainForm : IGameHost, IDisplayEvents, IDisposable
     private void FormCreate()
     {
         CombatClasses.Register(UI.Engine);
+        // A drop of the release set stays in the log. No dialog is open.
         _ = UI.Engine.InitializeHexSpriteSet($"{UI.Engine.StartupDirectory}RELEASE\\RELEASE.HSS", progress: null);
         _windowState = UI.Engine.Registry.GetMainWindowState();
         UI.SoundDialog.MusicVolumeSlider.Position = UI.Engine.Registry.GetMusicVolume();

@@ -443,6 +443,7 @@ public partial class GameEngine : OwningNode
         }
         if (owned is { Count: > 0 })
         {
+            // The caller passed no list. The drop stays in the log.
             _ = FileBoundary.RecordDropped(fileName, profile: profile, operation: "open", dropped: owned[0]);
         }
     }

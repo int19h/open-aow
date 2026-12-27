@@ -293,8 +293,8 @@ internal sealed class PublishedMapSession : IDisposable
         _ = Engine.InitializeHexSpriteSet($"{Engine.StartupDirectory}RELEASE\\RELEASE.HSS", progress: null);
         string staged = Stage(mapName);
         List<DroppedObject> dropped = [];
-        OpenedMap opened = Engine.LoadHsm(staged, edit: false, progress: null, profile: GameProfile.WorldMap, dropped: dropped);
-        RequireLoaded(dropped, loadedPath: staged, firstLoad: true, recorded: opened.Recorded);
+        (GameMap? Map, FileLogRecord? Record) opened = Engine.LoadHsm(staged, edit: false, progress: null, profile: GameProfile.WorldMap, dropped: dropped);
+        RequireLoaded(dropped, loadedPath: staged, firstLoad: true, recorded: opened.Record);
         Map = (StrategicMap)Engine.HexSpriteMap!;
         Map.ExecutingEventLog += OnEvent;
         _logAttached = true;
@@ -375,8 +375,8 @@ internal sealed class PublishedMapSession : IDisposable
         string written = FileBoundary.WriteName(request);
         Engine.CloseHsm(progress: null);
         List<DroppedObject> dropped = [];
-        OpenedMap opened = Engine.LoadHsm(written, edit: false, progress: null, profile: GameProfile.WorldMap, dropped: dropped);
-        RequireLoaded(dropped, loadedPath: written, firstLoad: false, recorded: opened.Recorded);
+        (GameMap? Map, FileLogRecord? Record) opened = Engine.LoadHsm(written, edit: false, progress: null, profile: GameProfile.WorldMap, dropped: dropped);
+        RequireLoaded(dropped, loadedPath: written, firstLoad: false, recorded: opened.Record);
         Map = (StrategicMap)Engine.HexSpriteMap!;
         Map.ExecutingEventLog += OnEvent;
         _logAttached = true;

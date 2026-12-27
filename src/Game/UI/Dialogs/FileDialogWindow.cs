@@ -973,8 +973,8 @@ public sealed partial class FileDialogWindow(UIContext ui) : UIModule(ui)
             if (!DocumentKind.CampaignSave.HasExtension(ExtractFileExt(SaveFileNameEdit.Text)))
             {
                 List<DroppedObject> dropped = [];
-                Opened<StrategicMap> preview = UI.Engine.CreatePreviewHsm<StrategicMap>(SaveFileNameEdit.Text, profile: GameProfile.WorldMap, dropped: dropped);
-                if (preview.Value is StrategicMap map)
+                (StrategicMap? map, FileLogRecord? recorded) = UI.Engine.CreatePreviewHsm<StrategicMap>(SaveFileNameEdit.Text, profile: GameProfile.WorldMap, dropped: dropped);
+                if (map is not null)
                 {
                     int count = map.Players.GetCount();
                     SavedPlayersLabel.Text = (count - 1).ToString(CultureInfo.InvariantCulture);
@@ -1017,7 +1017,7 @@ public sealed partial class FileDialogWindow(UIContext ui) : UIModule(ui)
                 }
                 else
                 {
-                    ShowPreviewError(SaveFileNameEdit.Text, recorded: preview.Recorded);
+                    ShowPreviewError(SaveFileNameEdit.Text, recorded: recorded);
                 }
             }
             else
@@ -1365,10 +1365,10 @@ public sealed partial class FileDialogWindow(UIContext ui) : UIModule(ui)
         }
 
         List<DroppedObject> dropped = [];
-        ReadCampaign read = UI.Engine.TryReadCampaign(name, tree, dropped: dropped);
+        (WorldMapCampaign? Campaign, FileLogRecord? Record) read = UI.Engine.TryReadCampaign(name, tree, dropped: dropped);
         if (read.Campaign is not WorldMapCampaign campaign)
         {
-            PresentFileError(FileErrorText(name, recorded: read.Recorded));
+            PresentFileError(FileErrorText(name, recorded: read.Record));
             return false;
         }
 
@@ -1376,7 +1376,7 @@ public sealed partial class FileDialogWindow(UIContext ui) : UIModule(ui)
         if (campaign.ScenarioStarted)
         {
             bool shown = ShowCampaignProgress(name);
-            OpenedMap startedOpen = default;
+            (GameMap? Map, FileLogRecord? Record) startedOpen = default;
             try
             {
                 startedOpen = General.ReadWhileWindowsAreHeld(UI.General, read: () => shown
@@ -1393,7 +1393,7 @@ public sealed partial class FileDialogWindow(UIContext ui) : UIModule(ui)
             {
                 General.ShowDeferredUserMessages(UI.General);
                 campaign.Dispose();
-                PresentFileError(FileErrorText(name, recorded: startedOpen.Recorded ?? read.Recorded));
+                PresentFileError(FileErrorText(name, recorded: startedOpen.Record ?? read.Record));
                 return false;
             }
         }
@@ -1462,10 +1462,10 @@ public sealed partial class FileDialogWindow(UIContext ui) : UIModule(ui)
     {
         ReleaseAttempt();
         List<DroppedObject> dropped = [];
-        Opened<StrategicMap> preview = UI.Engine.CreatePreviewHsm<StrategicMap>(name, profile: GameProfile.WorldMap, dropped: dropped);
-        if (preview.Value is not StrategicMap map)
+        (StrategicMap? map, FileLogRecord? recorded) = UI.Engine.CreatePreviewHsm<StrategicMap>(name, profile: GameProfile.WorldMap, dropped: dropped);
+        if (map is null)
         {
-            PresentFileError(FileErrorText(name, recorded: preview.Recorded));
+            PresentFileError(FileErrorText(name, recorded: recorded));
             return false;
         }
 
@@ -1486,7 +1486,7 @@ public sealed partial class FileDialogWindow(UIContext ui) : UIModule(ui)
         {
             if (map.ConnectionType != PlayerConnectionType.Network)
             {
-                LoadedGame loaded = General.LoadGame(UI.General, name);
+                (bool Loaded, FileLogRecord? Record) loaded = General.LoadGame(UI.General, name);
                 if (loaded.Loaded)
                 {
                     UI.Engine.CloseCampaign();
@@ -1494,7 +1494,7 @@ public sealed partial class FileDialogWindow(UIContext ui) : UIModule(ui)
                 }
                 else
                 {
-                    PresentFileError(FileErrorText(name, recorded: loaded.Recorded));
+                    PresentFileError(FileErrorText(name, recorded: loaded.Record));
                 }
             }
             else
@@ -1574,15 +1574,15 @@ public sealed partial class FileDialogWindow(UIContext ui) : UIModule(ui)
     {
         string currentDirectory = RtlHost.Files.CurrentDirectory;
         string relative = RtlHost.Files.ExtractRelativePath(dialog.UI.Engine.StartupDirectory, destination: $"{currentDirectory}\\{name}");
-        MapPick pick = default;
+        FileLogRecord? recorded = null;
+        bool picked = false;
         try
         {
-            pick = dialog.SetupControl.PickMap(relative);
+            picked = dialog.SetupControl.PickMap(relative, stored: seen => recorded = seen);
         }
         finally
         {
-            FileLogRecord? recorded = pick.Recorded ?? dialog.SetupControl.TakePickRecord();
-            dialog.UI.FileDialogWindow.PresentIfNewFailure(relative, recorded: recorded, picked: pick.Picked);
+            dialog.UI.FileDialogWindow.PresentIfNewFailure(relative, recorded: recorded, picked: picked);
         }
         dialog.UI.FileDialogWindow.Window.Visible = false;
     }

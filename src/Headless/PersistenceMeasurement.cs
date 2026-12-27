@@ -52,16 +52,16 @@ internal static class PersistenceMeasurement
         string saved = kind == "set"
             ? Path.Combine(host.GameRoot, "Release", $"Release{extension}")
             : Path.Combine(host.GameRoot, "Save", $"measure{extension}");
-        // Each load phase keeps its own dropped-child list. A scenario set load has no list,
-        // so its record leaves the field out.
+        // Each load phase keeps its own dropped-child list. A scenario set has no list.
+        // Its record stays in the log.
         List<DroppedObject> originalDropped = [];
         List<DroppedObject> ownDropped = [];
         Stopwatch watch = Stopwatch.StartNew();
         switch (kind)
         {
             case "map":
-                OpenedMap originalMap = engine.LoadHsm(Path.GetFullPath(file), edit: false, progress: null, profile: GameProfile.WorldMap, dropped: originalDropped);
-                Require(engine.HexSpriteMap is not null, step: "original load", recorded: originalMap.Recorded);
+                FileLogRecord? originalRecord = engine.LoadHsm(Path.GetFullPath(file), edit: false, progress: null, profile: GameProfile.WorldMap, dropped: originalDropped).Record;
+                Require(engine.HexSpriteMap is not null, step: "original load", recorded: originalRecord);
                 break;
             case "set":
                 _ = engine.LoadHss(Path.GetFullPath(file), edit: false, progress: null, profile: GameProfile.ScenarioSet);
@@ -69,8 +69,8 @@ internal static class PersistenceMeasurement
             default:
                 FileLogRecord? originalCampaign = engine.LoadCampaign(Path.GetFullPath(file), dropped: originalDropped);
                 Require(engine.Campaign is not null, step: "original campaign", recorded: originalCampaign);
-                OpenedMap originalCampaignMap = engine.LoadHsm(Path.GetFullPath(map ?? throw new ArgumentException("a campaign needs --map")), edit: false, progress: null, profile: GameProfile.WorldMap, dropped: originalDropped);
-                Require(engine.Campaign is not null && engine.HexSpriteMap is not null, step: "original load", recorded: originalCampaignMap.Recorded);
+                FileLogRecord? originalCampaignRecord = engine.LoadHsm(Path.GetFullPath(map ?? throw new ArgumentException("a campaign needs --map")), edit: false, progress: null, profile: GameProfile.WorldMap, dropped: originalDropped).Record;
+                Require(engine.Campaign is not null && engine.HexSpriteMap is not null, step: "original load", recorded: originalCampaignRecord);
                 break;
         }
         double originalLoad = watch.Elapsed.TotalMilliseconds;
@@ -93,8 +93,8 @@ internal static class PersistenceMeasurement
         switch (kind)
         {
             case "map":
-                OpenedMap ownMap = engine.LoadHsm(saved, edit: false, progress: null, profile: GameProfile.WorldMap, dropped: ownDropped);
-                Require(engine.HexSpriteMap is not null, step: "own load", recorded: ownMap.Recorded);
+                FileLogRecord? ownRecord = engine.LoadHsm(saved, edit: false, progress: null, profile: GameProfile.WorldMap, dropped: ownDropped).Record;
+                Require(engine.HexSpriteMap is not null, step: "own load", recorded: ownRecord);
                 break;
             case "set":
                 _ = engine.LoadHss(saved, edit: false, progress: null, profile: GameProfile.ScenarioSet);
@@ -103,8 +103,8 @@ internal static class PersistenceMeasurement
                 WorldMapCampaign? installedCampaign = engine.Campaign;
                 FileLogRecord? ownCampaign = engine.LoadCampaign(saved, dropped: ownDropped);
                 Require(engine.Campaign is { } loadedCampaign && !ReferenceEquals(loadedCampaign, installedCampaign), step: "own campaign", recorded: ownCampaign);
-                OpenedMap ownCampaignMap = engine.LoadCampaignMap(null, dropped: ownDropped);
-                Require(engine.Campaign is not null && engine.HexSpriteMap is not null, step: "own load", recorded: ownCampaignMap.Recorded);
+                FileLogRecord? ownCampaignRecord = engine.LoadCampaignMap(null, dropped: ownDropped).Record;
+                Require(engine.Campaign is not null && engine.HexSpriteMap is not null, step: "own load", recorded: ownCampaignRecord);
                 break;
         }
         double ownLoad = watch.Elapsed.TotalMilliseconds;

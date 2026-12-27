@@ -173,12 +173,12 @@ public sealed class GameSwitchTests
         engine.SetHexSpriteMapWithoutCurrentMap(live);
         try
         {
-            OpenedMap opened = engine.LoadHsm(file, edit: false, progress: null!, profile: GameProfile.WorldMap);
+            (GameMap? Map, FileLogRecord? Record) opened = engine.LoadHsm(file, edit: false, progress: null!, profile: GameProfile.WorldMap);
             Assert.Same(live, engine.HexSpriteMap);
             Assert.Equal(7, live.Day);
             Assert.Equal("live", live.MapName);
             Assert.Equal(bytes, File.ReadAllBytes(file));
-            FileLogRecord? failure = opened.Recorded;
+            FileLogRecord? failure = opened.Record;
             Assert.NotNull(failure);
             Assert.Equal(file, failure.Path);
             Assert.Equal(code, failure.Report.Error!.Code);
