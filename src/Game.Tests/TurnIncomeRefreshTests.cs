@@ -110,7 +110,6 @@ public sealed class TurnIncomeRefreshTests
                 }
 
                 _ = map.PlayerCommunicator.ActivatePlayerCommunicationControl(communication);
-                communication.Release();
 
                 MapContainer container = new(null) { Holder = EngineFixture.Engine, Map = map };
                 MapLevel level = new(container);

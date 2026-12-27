@@ -587,6 +587,9 @@ public sealed class PlayerMagicControl : EngineObject, ITurnCycle
         }
     }
 
+    // The low 20 bits. The player index is stored above them.
+    private const int EnchantmentCounterMask = 0x000F_FFFF;
+
     // Spells.PAS:2249
     public void ValidateEnchantmentId(Enchantment enchantment)
     {
@@ -615,7 +618,7 @@ public sealed class PlayerMagicControl : EngineObject, ITurnCycle
 
             id = (PlayerIdExtensions.ToOriginal(Player.PlayerIndex) << 24) + _nextEnchantmentId;
             _nextEnchantmentId += 1;
-            if (_nextEnchantmentId > 1048575)
+            if (_nextEnchantmentId > EnchantmentCounterMask)
             {
                 _nextEnchantmentId = 1;
             }
@@ -624,7 +627,7 @@ public sealed class PlayerMagicControl : EngineObject, ITurnCycle
             {
                 id = (PlayerIdExtensions.ToOriginal(Player.PlayerIndex) << 24) + _nextEnchantmentId;
                 _nextEnchantmentId += 1;
-                if (_nextEnchantmentId > 1048575)
+                if (_nextEnchantmentId > EnchantmentCounterMask)
                 {
                     _nextEnchantmentId = 1;
                 }

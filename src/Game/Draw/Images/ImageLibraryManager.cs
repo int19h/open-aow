@@ -57,15 +57,15 @@ public sealed class ImageLibraryManager : Component
     {
         void SearchDirectory(string subDirectory)
         {
-            foreach (RtlFileEntry entry in Files.FindEntries($"{SearchPath}{subDirectory}*.ilb", attributes: 63 - 16))
+            foreach (RtlFileEntry entry in Files.FindEntries($"{SearchPath}{subDirectory}*.ilb", attributes: DelphiFiles.FileAttributeAnyFile - DelphiFiles.FileAttributeDirectory))
             {
                 _ = DiskList.AddImageLibraryFile(subDirectory + UpperCase(entry.Name));
             }
 
             DelphiStringList list = [];
-            foreach (RtlFileEntry entry in Files.FindEntries($"{subDirectory}*.*", attributes: 16))
+            foreach (RtlFileEntry entry in Files.FindEntries($"{subDirectory}*.*", attributes: DelphiFiles.FileAttributeDirectory))
             {
-                if ((entry.Attribute & 0b0001_0000) != 0 && entry.Name != "." && entry.Name != "..")
+                if ((entry.Attribute & DelphiFiles.FileAttributeDirectory) != 0 && entry.Name != "." && entry.Name != "..")
                 {
                     _ = list.Add($"{subDirectory}{UpperCase(entry.Name)}\\");
                 }
@@ -98,7 +98,7 @@ public sealed class ImageLibraryManager : Component
     }
 
     // ImageLib.pas:8331
-    // A missing owned library is created empty and added. A missing disk library is logged and noted, and the link returns null.
+    // A missing owned library is created empty and added. A missing disk library is noted and logged once, and the link returns null.
     public CustomImageLibrary? LinkToImageLibrary(ImageLibraryManagerCategories category, string fileName)
     {
         CustomImageLibrary? result = null;
@@ -119,16 +119,17 @@ public sealed class ImageLibraryManager : Component
 
         if (result is null)
         {
-            try
+            // Many resources name the same file, and the note logs a game file once.
+            string fullName = SearchPath + UpperCase(fileName);
+            if (GameReadFailures.IsPlayerFile(fullName))
             {
-                throw new FileNotFoundException($"Missing IL Resource: {fileName}");
+                HostLog.Warning(Logger, text: $"Missing IL Resource: {fileName}");
             }
-            catch (Exception error)
+            else
             {
-                HostLog.FallbackAtCallSite(Logger, error: error);
+                GameReadFailures.NoteGameFile(fullName, reason: "The file is missing.");
             }
 
-            GameReadFailures.NoteGameFile(SearchPath + UpperCase(fileName), reason: "The file is missing.");
             return null;
         }
 

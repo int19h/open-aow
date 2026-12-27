@@ -6660,7 +6660,6 @@ public sealed class FiveSiteTroopDisposalTests
                 PlayerCommunicationControl localComm = new(EngineFixture.Engine);
                 _ = localComm.Setup(Map.Players.Count);
                 _ = Map.PlayerCommunicator.ActivatePlayerCommunicationControl(localComm);
-                localComm.Release();
                 Map.TokenManager.Initialize(Map.PlayerCommunicator);
                 Map.SetupPlayerControl(PlayMode.Turn, connection: PlayerConnectionType.Local);
                 Map.Players.Update();

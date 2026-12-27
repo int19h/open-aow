@@ -14,7 +14,6 @@ public sealed partial class CityScreen : ILayoutModule
     {
         session.Begin(this);
         Name = "CityScreen";
-        _hasLayout = true;
         Window = new Window(this);
         session.BeginRead(Window);
         Window.Name = "Dlg";
@@ -5117,9 +5116,5 @@ public sealed partial class CityScreen : ILayoutModule
         NextCityButton.ImageLibraryButton = UI.Graphics.GenericButtons;
         PreviousCityButton.Font = UI.Fonts.Age10;
         PreviousCityButton.ImageLibraryButton = UI.Graphics.GenericButtons;
-        if (session.FireCreateEvents)
-        {
-            CityScreenCreate();
-        }
     }
 }

@@ -35,7 +35,6 @@ public sealed class MapNetSoundFailureTests
     {
         private FailingSample(ConstructionContext context, SampleData data) : base(context, sampleData: data)
         {
-            Assert.Equal(2, data.RefCount);
             _ = Assert.Single(AudioHost.SampleList);
             throw new InvalidDataException("sample");
         }
@@ -64,19 +63,6 @@ public sealed class MapNetSoundFailureTests
         {
             _events.Add($"clear:{Count}");
             base.Clear();
-        }
-    }
-
-    private sealed class ObservingFiles(IFileSystem inner, string name) : DelegatingFileSystem(inner)
-    {
-        internal SampleData? Published { get; private set; }
-
-        public override Stream Open(string path, FileOpenMode mode)
-        {
-            Published = AudioHost.SampleDataList.Find(name);
-            Assert.NotNull(Published);
-            Assert.Equal(1, Published.RefCount);
-            return Inner.Open(path, mode: mode);
         }
     }
 
@@ -115,40 +101,30 @@ public sealed class MapNetSoundFailureTests
     }
 
     [Fact]
-    public void FailedSampleRestoresMembershipAndDataReference()
+    public void FailedSampleLeavesTheList()
     {
         SampleList? oldSamples = AudioHost.SampleListOrNull;
-        SampleDataList? oldData = AudioHost.SampleDataListOrNull;
         try
         {
             AudioHost.SampleList = [];
-            AudioHost.SampleDataList = [];
             SampleData data = SampleData.Create("reference");
-            Assert.Equal(1, data.RefCount);
             _ = Assert.Throws<InvalidDataException>(() => new SampleClass("FailingSample", FailingSample.Create).CreateInstance(data));
             Assert.Empty(AudioHost.SampleList.List.Take(AudioHost.SampleList.Count));
-            Assert.Equal(1, data.RefCount);
-            Assert.Same(data, AudioHost.SampleDataList.Find("reference"));
-            data.Release();
-            Assert.Empty(AudioHost.SampleDataList);
         }
         finally
         {
             AudioHost.SampleList = oldSamples;
-            AudioHost.SampleDataList = oldData;
         }
     }
 
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
-    public void MissingAndCorruptSdlWavesLeaveNoCacheEntryOnRetry(bool corrupt)
+    public void MissingAndCorruptSdlWavesFailAgainOnRetry(bool corrupt)
     {
         SampleList? oldSamples = AudioHost.SampleListOrNull;
-        SampleDataList? oldData = AudioHost.SampleDataListOrNull;
         SoundSystemList? oldSystems = AudioHost.SoundSystemsOrNull;
         string oldPath = AudioHost.BaseSoundEnginePath;
-        IFileSystem oldFiles = RtlHost.Files;
         string path = Path.Combine(AppContext.BaseDirectory, "9.3b-8-corrupt.wav");
         if (corrupt)
         {
@@ -159,17 +135,13 @@ public sealed class MapNetSoundFailureTests
             path += ".missing";
         }
 
-        ObservingFiles files = new(oldFiles, name: path);
         try
         {
             AudioHost.SampleList = [];
-            AudioHost.SampleDataList = [];
             AudioHost.SoundSystems = [];
             AudioHost.BaseSoundEnginePath = "";
-            RtlHost.Files = files;
             SdlSoundSystem.Install(mute: true, audioOutput: false);
             SampleDataClass meta = SdlSoundSystem.SampleData;
-            SampleData? previous = null;
             for (int i = 0; i < 2; i++)
             {
                 Exception? error = Record.Exception(() => meta.CreateInstance(path));
@@ -183,13 +155,7 @@ public sealed class MapNetSoundFailureTests
                     _ = Assert.IsType<FileNotFoundException>(error);
                 }
 
-                Assert.Null(AudioHost.SampleDataList.Find(path));
-                Assert.Empty(AudioHost.SampleDataList);
                 Assert.Empty(AudioHost.SampleList);
-                Assert.NotNull(files.Published);
-                Assert.Equal(1, files.Published.RefCount);
-                Assert.NotSame(previous, files.Published);
-                previous = files.Published;
             }
         }
         finally
@@ -200,10 +166,8 @@ public sealed class MapNetSoundFailureTests
             }
 
             AudioHost.SampleList = oldSamples;
-            AudioHost.SampleDataList = oldData;
             AudioHost.SoundSystems = oldSystems;
             AudioHost.BaseSoundEnginePath = oldPath;
-            RtlHost.Files = oldFiles;
         }
     }
 }

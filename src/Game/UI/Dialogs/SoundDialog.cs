@@ -147,7 +147,7 @@ public sealed partial class SoundDialog(UIContext ui) : UIModule(ui)
         }
 
         List<(string FileName, string Title)> songs = [];
-        foreach (RtlFileEntry entry in Files.FindEntries($"{directory}\\*.*", attributes: 16))
+        foreach (RtlFileEntry entry in Files.FindEntries($"{directory}\\*.*", attributes: DelphiFiles.FileAttributeDirectory))
         {
             if (entry.Name is not "." and not "..")
             {

@@ -4,12 +4,10 @@ using Aow.Rtl;
 
 namespace Aow.Game.Net;
 
-// FRefCount, FPlayerCommunicator, FPCSList. The base player communication control: one system,
+// FPlayerCommunicator, FPCSList. The base player communication control: one system,
 // no transport
-public class PlayerCommunicationControl : IDisposable
+public class PlayerCommunicationControl
 {
-    internal int RefCount { get; private set; }
-
     // NetworkE.pas:549
     public virtual int LocalSystemId => 1;
 
@@ -39,45 +37,11 @@ public class PlayerCommunicationControl : IDisposable
     public PlayerCommunicationControl(EngineObject creator)
     {
         Creator = creator;
-        RefCount = 1;
-        try
-        {
-            PlayerCommunicationSettingsList = new PlayerCommunicationSettingsList(null) { Holder = Creator.CreationHolder() };
-        }
-        catch
-        {
-            try
-            {
-                Release();
-            }
-            catch (Exception releaseError)
-            {
-                _ = releaseError;
-            }
-
-            throw;
-        }
+        PlayerCommunicationSettingsList = new PlayerCommunicationSettingsList(null) { Holder = Creator.CreationHolder() };
     }
 
     // The node that created this control. It and the nodes it creates reach the engine through it.
     public EngineObject Creator { get; }
-
-    // NetworkE.pas:475
-    // A control whose constructor threw is released half built, so this test is live.
-    public virtual void Dispose() => PlayerCommunicationSettingsList?.Dispose();
-
-    // NetworkE.pas:481
-    public void AddRef() => RefCount += 1;
-
-    // NetworkE.pas:486
-    public void Release()
-    {
-        RefCount -= 1;
-        if (RefCount == 0)
-        {
-            Dispose();
-        }
-    }
 
     // NetworkE.pas:503
     // Every player of the map has settings. An index out of range still answers null, as in the original,

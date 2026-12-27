@@ -1,5 +1,4 @@
 // Translated from AoWE.pas.
-using System.Diagnostics.CodeAnalysis;
 using Aow.Engine;
 using Aow.Engine.Collections;
 using Aow.Engine.Nodes;
@@ -12,26 +11,21 @@ using Aow.Game.Units;
 
 using Aow.Rtl;
 
-using static Aow.Rtl.DelphiStrings;
-
 namespace Aow.Game.Session;
 
 // { Interface declaration run owned by P1. }
 // face library, city library, library name, name, race name, description, alignments,
-// references, units, hero unit, special units, hero names
+// units, hero unit, special units, hero names
 public sealed class RaceResource(CustomNode? owner) : EngineResource(owner), IEngineAttachment, IStableOrdered<CatalogKey>
 {
 
     public new const int ClassId = 131_585;
-    private CustomImageLibrary? _faceLibrary;
 
-    // The activation of the race links it and Dispose releases it. A race that names no library has
-    // none, and a reader that runs for one asks ImageLibraryOrNull.
-    [AllowNull]
-    public CustomImageLibrary ImageLibrary { get; private set; }
-    public CustomImageLibrary? ImageLibraryOrNull => ImageLibrary;
+    private readonly NamedImageLibrary _faceLibrary = new() { FileName = "FACES\\R_FACES.ILB" };
+    private readonly NamedImageLibrary _imageLibrary = new();
 
-    private string _imageLibraryName = "";
+    // The city, the flags and the signs of the race. Every race of the game set names its library.
+    public CustomImageLibrary ImageLibrary => _imageLibrary.Open(this)!;
 
     public string Name { get; private set; } = "";
 
@@ -45,8 +39,6 @@ public sealed class RaceResource(CustomNode? owner) : EngineResource(owner), IEn
 
     public Alignments Alignments { get; private set; }
 
-    private int _references;
-
     public UnitIndexList UnitIndexes { get; } = new();
 
     private int _heroUnitIndex;
@@ -54,13 +46,6 @@ public sealed class RaceResource(CustomNode? owner) : EngineResource(owner), IEn
     public UnitIndexList SpecialUnitIndexes { get; } = new();
 
     private readonly DelphiStringList _heroNames = [];
-
-    // PlayerC.PAS:1740
-    public override void Dispose()
-    {
-        ReleaseImageLibrary();
-        base.Dispose();
-    }
 
     // PlayerC.PAS:1861
     // A load and a save store the image library name. Only the translate stream sets the text-only
@@ -75,7 +60,7 @@ public sealed class RaceResource(CustomNode? owner) : EngineResource(owner), IEn
         // stream).
         if (!persister.Translating())
         {
-            _imageLibraryName = persister.String("ImageLibraryName", value: _imageLibraryName);
+            _imageLibrary.FileName = persister.String("ImageLibraryName", value: _imageLibrary.FileName);
         }
 
         Alignments = persister.Set("Alignments", value: Alignments);
@@ -85,91 +70,14 @@ public sealed class RaceResource(CustomNode? owner) : EngineResource(owner), IEn
         persister.Lines(name: "HeroNames", lines: _heroNames);
     }
 
-    // PlayerC.PAS:1798
-    public int AddRef()
-    {
-        if (_references == 0)
-        {
-            LinkToImageLibrary();
-        }
-
-        _references += 1;
-        return _references;
-    }
-
-    // PlayerC.PAS:1805
-    public int Release()
-    {
-        _references -= 1;
-        if (_references == 0)
-        {
-            ReleaseImageLibrary();
-        }
-
-        return _references;
-    }
-
     // PlayerC.PAS:1855
     public void AttachToEngineAfterChildren(GameEngine engine) => UnitIndexes.VerifyUnits(true, engine: engine);
 
     // PlayerC.PAS:1752
-    public LibraryImage? GetFace()
-    {
-        _ = AddRef();
-        CustomImageLibrary? library = _faceLibrary;
-        LibraryImage? result = library?.GetSafe(RaceIndex);
-
-        _ = Release();
-        return result;
-    }
+    public LibraryImage? GetFace() => _faceLibrary.Open(this)?.GetSafe(RaceIndex);
 
     // PlayerC.PAS:1763
     public int RaceIndex => EditIndex;
-
-    // PlayerC.PAS:1766
-    public void LinkToImageLibrary()
-    {
-        if (ImageLibraryOrNull is null)
-        {
-            if (!IsEmpty(_imageLibraryName))
-            {
-                ImageLibrary = GetEngine().GamePack.ImageLibraryManager.LinkToImageLibrary(ImageLibraryManagerCategories.Disk, fileName: _imageLibraryName);
-            }
-
-            _faceLibrary = GetEngine().GamePack.ImageLibraryManager.LinkToImageLibrary(ImageLibraryManagerCategories.Disk, fileName: "FACES\\R_FACES.ILB");
-        }
-    }
-
-    // PlayerC.PAS:1776
-    public void ReleaseImageLibrary()
-    {
-        // { Original leaves the face library linked when the city library is nil. }
-        if (ImageLibraryOrNull is not null)
-        {
-            if (!IsEmpty(_imageLibraryName))
-            {
-                GetEngine().GamePack.ImageLibraryManager.ReleaseImageLibrary(ImageLibraryManagerCategories.Disk, fileName: _imageLibraryName);
-            }
-
-            GetEngine().GamePack.ImageLibraryManager.ReleaseImageLibrary(ImageLibraryManagerCategories.Disk, fileName: "FACES\\R_FACES.ILB");
-            _faceLibrary = null;
-            ImageLibrary = null;
-        }
-    }
-
-    // PlayerC.PAS:1788
-    public void SetImageLibraryName(string imageLibraryName)
-    {
-        if (imageLibraryName != _imageLibraryName)
-        {
-            ReleaseImageLibrary();
-            _imageLibraryName = imageLibraryName;
-            if (_references != 0)
-            {
-                LinkToImageLibrary();
-            }
-        }
-    }
 
     // PlayerC.PAS:1839
     public LibraryImage? GetCityImage(int citySize, int terrainNumber, int mapLevel)

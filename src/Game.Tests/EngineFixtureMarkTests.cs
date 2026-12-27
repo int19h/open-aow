@@ -20,7 +20,6 @@ public sealed class EngineFixtureMarkTests
         SoundSystemList? savedSoundSystems = AudioHost.SoundSystems;
         SongPlayer? savedSongPlayer = AudioHost.SongPlayer;
         SampleList? savedSampleList = AudioHost.SampleList;
-        SampleDataList? savedSampleData = AudioHost.SampleDataList;
         object? savedClasses = Classes();
         Dictionary<PropertyInfo, object?> savedGraphics = GraphicsProperties();
         try
@@ -71,7 +70,6 @@ public sealed class EngineFixtureMarkTests
             Assert.Null(AudioHost.SongPlayerOrNull);
             Assert.Null(AudioHost.SampleListOrNull);
             Assert.Null(Classes());
-            Assert.Same(savedSampleData, AudioHost.SampleDataList);
         }
         finally
         {
@@ -79,7 +77,6 @@ public sealed class EngineFixtureMarkTests
             AudioHost.SoundSystems = savedSoundSystems;
             AudioHost.SongPlayer = savedSongPlayer;
             AudioHost.SampleList = savedSampleList;
-            AudioHost.SampleDataList = savedSampleData;
             SetClasses(value: savedClasses);
             for (int index = 0; index < savedMarks.Length && index < Startup.Units.Length; index++)
             {

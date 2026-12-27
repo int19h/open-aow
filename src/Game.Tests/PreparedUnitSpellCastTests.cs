@@ -358,7 +358,6 @@ public sealed class PreparedUnitSpellCastTests
             }
 
             _ = Map.PlayerCommunicator.ActivatePlayerCommunicationControl(communication);
-            communication.Release();
             Map.TokenManager.Initialize(Map.PlayerCommunicator);
 
             if (doubleAir)

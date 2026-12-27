@@ -41,7 +41,6 @@ public sealed class HeldAudio623Tests
         Assert.Null(AudioHost.SoundSystem);
         Assert.True(system.IsDisposed);
         Assert.Equal(0, AudioPlayback.SamplesActive());
-        Assert.Equal(0, AudioPlayback.SamplesLoaded());
         AssertNextSoundPlays(state);
     }
 
@@ -64,8 +63,50 @@ public sealed class HeldAudio623Tests
 
         Assert.Equal(1, callCount);
         Assert.Equal(0, AudioPlayback.SamplesActive());
-        Assert.Equal(0, AudioPlayback.SamplesLoaded());
         AssertNextSoundPlays(state);
+    }
+
+    // Two shots of the same sound use one copy of the file. The data goes with the last sample that plays it.
+    [Fact]
+    public void SamplesThatPlayTheSameFileShareItsData()
+    {
+        using AudioState state = new();
+        _ = state.Register(new ProbeSystem());
+        Assert.True(AudioPlayback.InitializeSoundSystem("Probe", settings: default));
+
+        Sample first = AudioPlayback.PlaySample("shot")!;
+        Sample second = AudioPlayback.PlaySample("SHOT")!;
+        Assert.NotSame(first, second);
+        Assert.Same(first.SampleData, second.SampleData);
+        Assert.NotSame(first.SampleData, AudioPlayback.PlaySample("other")!.SampleData);
+
+        first.Dispose();
+        Assert.Same(second.SampleData, AudioPlayback.PlaySample("shot")!.SampleData);
+        SampleData shared = second.SampleData;
+        AudioPlayback.ProcessSound();
+        Assert.Equal(0, AudioPlayback.SamplesActive());
+        Assert.NotSame(shared, AudioPlayback.PlaySample("shot")!.SampleData);
+        AudioPlayback.ReleaseSoundSystem();
+    }
+
+    [Fact]
+    public void ASampleEndsOnceAndDoesNotPlayAgain()
+    {
+        using AudioState state = new();
+        _ = state.Register(new ProbeSystem());
+        Assert.True(AudioPlayback.InitializeSoundSystem("Probe", settings: default));
+        Sample sample = AudioPlayback.PlaySample("first")!;
+        int callCount = 0;
+        sample.SetCallbackHandler((_, _) => callCount += 1);
+
+        Assert.False(sample.IsDisposed);
+        sample.Dispose();
+        sample.Dispose();
+
+        Assert.Equal(1, callCount);
+        Assert.True(sample.IsDisposed);
+        _ = Assert.Throws<ObjectDisposedException>(sample.Execute);
+        AudioPlayback.ReleaseSoundSystem();
     }
 
     private static void AssertNextSoundPlays(AudioState state)
@@ -86,7 +127,6 @@ public sealed class HeldAudio623Tests
         private readonly SoundSystem? _system = AudioHost.SoundSystem;
         private readonly SoundSystemList? _systems = AudioHost.SoundSystems;
         private readonly SampleList? _samples = AudioHost.SampleList;
-        private readonly SampleDataList? _sampleData = AudioHost.SampleDataList;
         private readonly SongPlayer? _songPlayer = AudioHost.SongPlayer;
 
         public AudioState()
@@ -94,7 +134,6 @@ public sealed class HeldAudio623Tests
             AudioHost.SoundSystem = null;
             AudioHost.SoundSystems = [];
             AudioHost.SampleList = [];
-            AudioHost.SampleDataList = [];
             AudioHost.SongPlayer = null;
         }
 
@@ -111,7 +150,6 @@ public sealed class HeldAudio623Tests
             AudioHost.SoundSystem = _system;
             AudioHost.SoundSystems = _systems;
             AudioHost.SampleList = _samples;
-            AudioHost.SampleDataList = _sampleData;
             AudioHost.SongPlayer = _songPlayer;
         }
     }

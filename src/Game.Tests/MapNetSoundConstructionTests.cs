@@ -33,7 +33,7 @@ public sealed class MapNetSoundConstructionTests
     public void RemoteBroadcastUsesSystemZeroAndQueuesALocalCopy()
     {
         int? recipient = null;
-        using RemotePlayerCommunicationControl remote = new(EngineFixture.Engine, sendData: (_, systemId) =>
+        RemotePlayerCommunicationControl remote = new(EngineFixture.Engine, sendData: (_, systemId) =>
         {
             recipient = systemId;
             return true;
@@ -235,7 +235,6 @@ public sealed class MapNetSoundConstructionTests
     [InlineData(16)]
     [InlineData(17)]
     [InlineData(18)]
-    [InlineData(19)]
     public void HelpersKeepTheirFactoryState(int kind)
     {
         object value = kind switch
@@ -257,8 +256,7 @@ public sealed class MapNetSoundConstructionTests
             14 => new UnitSfxManager(null),
             15 => new SongPlayer(),
             16 => new SampleList(),
-            17 => new SampleDataList(),
-            18 => new SoundSystemList(),
+            17 => new SoundSystemList(),
             _ => new MovePath()
         };
         try
@@ -308,7 +306,6 @@ public sealed class MapNetSoundConstructionTests
                     Assert.Same(manager, manager.TokenPackageDistributor.TokenManager);
                     break;
                 case PlayerCommunicationControl communication:
-                    Assert.Equal(1, communication.RefCount);
                     Assert.Equal(0, communication.Count);
                     if (value is RemotePlayerCommunicationControl remote)
                     {
@@ -333,7 +330,6 @@ public sealed class MapNetSoundConstructionTests
                     break;
                 case DelphiStringList strings: Assert.Equal(0, strings.Count); break;
                 case SampleList samples: Assert.Empty(samples); break;
-                case SampleDataList data: Assert.Empty(data); break;
                 case SoundSystemList list: Assert.Empty(list); break;
                 default:
                     break;

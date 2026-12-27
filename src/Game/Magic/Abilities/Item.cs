@@ -339,17 +339,7 @@ public sealed class Item : AbilityOwner, IOwned<ItemOwner>, IOwnedSink<ItemOwner
     }
 
     // Army.PAS:4418
-    public void Show(int X, int Y, in LockedSurface surface)
-    {
-        ThrowIfDisposed();
-        ItemGraphics? graphics = GetEngine().GamePack.ItemGraphicsResources.GetItemGraphics(_itemGraphicsIndex);
-        if (graphics is not null)
-        {
-            _ = graphics.AddRef();
-            graphics.ItemImage?.Show(X, Y, lockedSurface: surface);
-            _ = graphics.Release();
-        }
-    }
+    public void Show(int X, int Y, in LockedSurface surface) => GetImage()?.Show(X, Y, lockedSurface: surface);
 
     // Army.PAS:4331
     public void Activate()
@@ -391,20 +381,7 @@ public sealed class Item : AbilityOwner, IOwned<ItemOwner>, IOwnedSink<ItemOwner
     public LibraryImage? GetImage()
     {
         ThrowIfDisposed();
-        ItemGraphics? graphics = GetEngine().GamePack.ItemGraphicsResources.GetItemGraphics(_itemGraphicsIndex);
-        LibraryImage? result;
-        if (graphics is not null)
-        {
-            _ = graphics.AddRef();
-            result = graphics.ItemImage;
-            _ = graphics.Release();
-        }
-        else
-        {
-            return null;
-        }
-
-        return result;
+        return GetEngine().GamePack.ItemGraphicsResources.GetItemGraphics(_itemGraphicsIndex)?.ItemImage;
     }
 
     // Army.PAS:4369

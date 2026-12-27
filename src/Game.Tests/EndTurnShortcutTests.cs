@@ -182,7 +182,6 @@ public sealed class EndTurnShortcutTests
             }
 
             _ = Map.PlayerCommunicator.ActivatePlayerCommunicationControl(playerCommunicationControl);
-            playerCommunicationControl.Release();
             Map.TokenManager.Initialize(Map.PlayerCommunicator);
             Window = new MapWindow(UI);
             Window.MainWindow = new Window(null);

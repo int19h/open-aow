@@ -627,10 +627,11 @@ public sealed partial class WindowManager : UIComponent
     /// <summary>The text field that takes the typed characters, or null. A port addition for the on-screen keyboard.</summary>
     public Control? FocusedTextField()
     {
-        for (int i = Children.Count - 1; i >= 0; i--)
+        foreach (UIComponent? slot in Children.Reverse())
         {
             // No slot of the child list is empty.
-            if (Children[i]!.Priority >= _overlayPriority && FocusedTextField(Children[i]!) is { } field)
+            UIComponent child = slot!;
+            if (child.Priority >= _overlayPriority && FocusedTextField(child) is { } field)
             {
                 return field;
             }
@@ -656,10 +657,11 @@ public sealed partial class WindowManager : UIComponent
             return memo;
         }
 
-        for (int i = component.Children.Count - 1; i >= 0; i--)
+        foreach (UIComponent? slot in component.Children.Reverse())
         {
             // No slot of the child list is empty.
-            if (FocusedTextField(component.Children[i]!) is { } field)
+            UIComponent child = slot!;
+            if (FocusedTextField(child) is { } field)
             {
                 return field;
             }

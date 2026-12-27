@@ -386,24 +386,20 @@ public sealed class SdlSoundSystem : SoundSystem
     }
 }
 
-internal class SdlSampleData : SampleData
+internal sealed class SdlSampleData : SampleData
 {
-    public WaveData Wave { get; } = new(44_100, Channels: 1, Samples: []);
+    private SdlSampleData(string name, WaveData wave) : base(name) => Wave = wave;
+
+    public WaveData Wave { get; }
 
     public static new SdlSampleData Create(string name)
-        => ConstructionContext.Create(name, static (context, value) => new SdlSampleData(context, name: value));
-
-    public static new SdlSampleData Create(in WaveFormat format, object data, int size)
-        => ConstructionContext.Create((format, data, size), static (context, value) =>
-            new SdlSampleData(context, value.format, value.data, value.size));
-
-    private protected SdlSampleData(ConstructionContext context, string name) : base(context, name)
     {
         using Stream stream = RtlHost.Files.Open(AudioHost.BaseSoundEnginePath + name, mode: FileOpenMode.Read);
-        Wave = WaveData.Read(stream);
+        return new(name, wave: WaveData.Read(stream));
     }
 
-    private protected SdlSampleData(ConstructionContext context, in WaveFormat format, object data, int size) : base(context, format, data, size) => Wave = WaveData.Decode(format, data: PointerMemory.BufferBytes(data)[..size]);
+    public static new SdlSampleData Create(in WaveFormat format, object data, int size)
+        => new("", wave: WaveData.Decode(format, data: PointerMemory.BufferBytes(data)[..size]));
 }
 
 internal class SdlSample : Sample
@@ -483,10 +479,9 @@ internal class SdlSample : Sample
     {
         lock (_mixer.Sync)
         {
-            // The sample keeps its data until Dispose, which nothing plays after.
             if (_voice?.Playing != true)
             {
-                _voice = _mixer.Play(((SdlSampleData)SampleData!).Wave);
+                _voice = _mixer.Play(((SdlSampleData)SampleData).Wave);
                 Apply();
             }
         }

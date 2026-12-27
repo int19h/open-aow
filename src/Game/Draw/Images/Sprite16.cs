@@ -457,11 +457,10 @@ public sealed class Sprite16(CustomImageLibrary? owner) : Image16(owner), ILibra
         // { Absolute views preserve frame slots and the separate grabRectangle coordinate reads. }
         try
         {
-            DataSurface? surface = null;
-            LockedSurface grabSurface = default;
+            LockedSurface grabSurface;
             if (lockedSurface.BitCount != 16)
             {
-                surface = new DataSurface(rectangle.Right - rectangle.Left, rectangle.Bottom - rectangle.Top, pixelFormatId: PixelFormat.Rgb565, palette: null);
+                DataSurface surface = new(rectangle.Right - rectangle.Left, rectangle.Bottom - rectangle.Top, pixelFormatId: PixelFormat.Rgb565, palette: null);
                 grabRectangle.Left = 0;
                 grabRectangle.Top = 0;
                 int width = surface.Width;

@@ -255,7 +255,6 @@ public sealed class SeatedFogLoadTests
             }
 
             _ = Map.PlayerCommunicator.ActivatePlayerCommunicationControl(communication);
-            communication.Release();
             Map.Players.Update();
         }
 

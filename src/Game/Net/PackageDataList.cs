@@ -5,36 +5,15 @@ using static Aow.Rtl.PointerMemory;
 namespace Aow.Game.Net;
 
 // FList, the memory streams of the packages that wait to be received
-public sealed class PackageDataList : IDisposable
+public sealed class PackageDataList
 {
-    private readonly List<MemoryStream> _list;
-
-    // NetworkE.pas:870
-    public PackageDataList() => _list = [];
-
-    // NetworkE.pas:876
-    public void Dispose()
-    {
-        Clear();
-        _list?.Clear();
-    }
+    private readonly List<MemoryStream> _list = [];
 
     // NetworkE.pas:883
     public int GetCount() => _list.Count;
 
     // NetworkE.pas:888
     public MemoryStream this[int index] => _list[index];
-
-    // NetworkE.pas:893
-    public void Clear()
-    {
-        List<MemoryStream> streams = _list;
-        while (streams.Count != 0)
-        {
-            (streams[^1] as IDisposable)?.Dispose();
-            streams.RemoveAt(streams.Count - 1);
-        }
-    }
 
     // NetworkE.pas:905
     public void Add(MemoryStream stream)
@@ -56,11 +35,7 @@ public sealed class PackageDataList : IDisposable
     }
 
     // NetworkE.pas:935
-    public void Delete(int index)
-    {
-        (_list[index] as IDisposable)?.Dispose();
-        _list.RemoveAt(index);
-    }
+    public void Delete(int index) => _list.RemoveAt(index);
 
     public int Count => GetCount();
 

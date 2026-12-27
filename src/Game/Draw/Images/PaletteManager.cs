@@ -49,9 +49,9 @@ public sealed class PaletteManager : IDisposable
     public void SaveToStream(Stream stream)
     {
         stream.Write(ValueBytes(Palettes.Count, count: 4));
-        for (int i = 0, last = Palettes.Count - 1; i <= last; i++)
+        foreach (LibraryImagePalette palette in Palettes)
         {
-            Palettes[i].SaveToStream(stream);
+            palette.SaveToStream(stream);
         }
     }
 

@@ -642,7 +642,6 @@ public sealed class HeadlessSeatTests
             }
 
             _ = Map.PlayerCommunicator.ActivatePlayerCommunicationControl(communication);
-            communication.Release();
         }
 
         internal Player Player(int index) => Map.Players.GetPlayers(index) ?? throw new InvalidOperationException("The seat is missing.");

@@ -181,7 +181,7 @@ the editor's profiling and the DirectPlay ping (`testing.md` 3.3). The headless 
 ### 5.1 The contract
 
 `Sound.pas` is transpiled: `TSampleData`, `Sample`, `TSoundSystem` (abstract), `TSongPlayer`,
-`SongList` (Delphi `TSonglist`), the sample cache (`LockSampleData`, `CreateSampleData`, `PlaySample`, `PlaySampleEx`)
+`SongList` (Delphi `TSonglist`), the samples (`CreateSampleData`, `PlaySample`, `PlaySampleEx`)
 and the unit routines (`InitializeSoundSystem(Name, Settings)`, `ProcessSound`, `SetMusicVolume`,
 `FadeMusicVolume`, `PlaySong`, `PlaySongEx`, `StopSong`, `BackupSongStatus`, `RestoreSongStatus`
 and the rest). `GalSndS.pas` and `Galaxy.pas` are dropped and `TSdlSoundSystem` registers itself

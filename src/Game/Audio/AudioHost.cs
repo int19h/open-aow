@@ -24,12 +24,6 @@ public static class AudioHost
 
     // Initialize makes it and Finalize drops it.
     [AllowNull]
-    internal static SampleDataList SampleDataList { get; set; }
-
-    internal static SampleDataList? SampleDataListOrNull => SampleDataList;
-
-    // Initialize makes it and Finalize drops it.
-    [AllowNull]
     internal static SampleList SampleList { get; set; }
 
     internal static SampleList? SampleListOrNull => SampleList;
@@ -39,7 +33,6 @@ public static class AudioHost
         BaseSoundEnginePath = ExtractFilePath(Application.ExeName);
 
         SampleList = [];
-        SampleDataList = [];
         SoundSystems ??= [];
 
         SongPlayer = new SongPlayer();
@@ -51,14 +44,6 @@ public static class AudioHost
         TeardownSequence teardown = new();
         teardown.Step("samples", step: static () => SampleListOrNull?.Dispose());
         SampleList = null;
-        teardown.Step("sample data", step: static () =>
-        {
-            if (SampleDataList.Count != 0)
-            {
-                ShowMessage("Inproper use of Sound Engine (SoundData still loaded)!");
-            }
-        });
-        SampleDataList = null;
         teardown.Step("sound system", step: static () => SoundSystem?.Dispose());
         SoundSystem = null;
         teardown.Step("sound systems", step: static () => SoundSystemsOrNull?.Dispose());

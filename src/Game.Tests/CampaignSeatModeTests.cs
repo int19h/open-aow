@@ -188,7 +188,6 @@ public sealed class CampaignSeatModeTests
         control.SetConnectionMode(PlayerId.FromInt32(0), mode: ConnectionMode.Global);
         control.SetConnectionMode(PlayerId.FromInt32(1), mode: ConnectionMode.Global);
         Assert.True(map.PlayerCommunicator.ActivatePlayerCommunicationControl(control));
-        control.Release();
         return control;
     }
 
