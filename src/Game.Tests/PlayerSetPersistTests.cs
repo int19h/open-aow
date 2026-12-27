@@ -65,7 +65,7 @@ public sealed class PlayerSetPersistTests
     }
 
     [Fact]
-    public void APlayerOutsideTheMaskLeavesTheSet()
+    public void APlayerOutsideTheMaskLeavesTheSetUnchanged()
     {
         WithMap(() =>
         {

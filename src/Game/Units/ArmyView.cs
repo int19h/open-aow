@@ -72,13 +72,13 @@ public sealed class ArmyView(CustomNode? owner) : Army(owner)
     // Army.PAS:138
     public override MapCoordinate GetLocation() => Location;
 
-    // Army.PAS:89. A player outside the word owns no bit.
+    // Army.PAS:89
     public override bool GetUnitConcealedForPlayer(int index, PlayerId? player)
-        => PlayerSets.Contains(UnitConcealment[index], player, bitCount: 16);
+        => PlayerSets.Contains(UnitConcealment[index], player);
 
-    // Army.PAS:78. The stored word is 16 bits. A tree value past that word stays in the set.
+    // Army.PAS:78
     public override bool GetConcealedForPlayer(PlayerId? player)
-        => PlayerSets.Contains(ConcealedForPlayers, player, bitCount: 32);
+        => PlayerSets.Contains(ConcealedForPlayers, player);
 
     // Army.PAS:100
     public void Setup(Army army, int selection)
@@ -105,7 +105,7 @@ public sealed class ArmyView(CustomNode? owner) : Army(owner)
         }
     }
 
-    // Army.PAS:92. A player outside the word changes nothing, as Word of the shifted bit is 0.
+    // Army.PAS:92. A player outside the word has no bit.
     public void SetUnitConcealedForPlayer(int index, PlayerId? player, bool value)
         => PlayerSets.Store(UnitConcealment[index], player, included: value, bitCount: 16);
 }

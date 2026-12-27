@@ -31,8 +31,8 @@ internal static class PlayerSets
         }
     }
 
-    internal static bool Contains(SortedSet<PlayerId> players, PlayerId? player, int bitCount)
-        => Seat(player, bitCount) is PlayerId seat && players.Contains(seat);
+    internal static bool Contains(SortedSet<PlayerId> players, PlayerId? player)
+        => player is PlayerId seat && players.Contains(seat);
 
     internal static void Store(SortedSet<PlayerId> players, PlayerId? player, bool included, int bitCount)
     {

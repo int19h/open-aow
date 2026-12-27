@@ -65,7 +65,7 @@ public class FlagEvent(CustomNode? owner) : MapObject(owner), IFieldViewer, ITur
     public virtual bool Trigger(PlayerId? player) => true;
 
     // FlagEvents.pas:115. A player at or below 0 owns no bit, so the answer is false.
-    public bool GetTriggerPlayer(PlayerId? player) => PlayerSets.Contains(_triggerPlayers, player, bitCount: 32);
+    public bool GetTriggerPlayer(PlayerId? player) => PlayerSets.Contains(_triggerPlayers, player);
 
     // FlagEvents.pas:120
     public void SetTriggerPlayer(PlayerId? player, bool isTriggerPlayer)

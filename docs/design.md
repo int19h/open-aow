@@ -478,8 +478,10 @@ mapping tables and at the original-format boundary. They are not part of the id.
 in mod load and declaration order. At run time code holds the catalog object. A live object's id is a string of the
 form `Kind[n]`, with the serial that family allocates.
 
-A live object is compared by reference and is no key of a hashed collection. A set of players is a
-`SortedSet<PlayerId>`. A set of catalog entries is the ordered set.
+A live object is compared by reference and is no key of a hashed collection. New code keeps a set of
+players as a `SortedSet<PlayerId>`, and a set of catalog entries as an `OrderedSet<T, TKey>` or an
+`ImmutableOrderedSet<T, TKey>`. Three lists of bool by seat and the explored bits of `MapField` are
+the exceptions.
 
 `ClassRegistry.cs` registers the original kinds and renderers. Registration from another assembly,
 with the ids the mod loader assigns, is the work of milestone 10 (`milestones.md` section 10).
