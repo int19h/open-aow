@@ -188,20 +188,7 @@ public class MapObjectResourceTerrainControl(CustomNode? owner) : EngineObject(o
                 i += 1;
             }
 
-            if (result is null)
-            {
-                i = 0;
-                while (i != list.Count && result is null)
-                {
-                    result = list.List[i]!;
-                    if (result.EngineClass.ClassId != classId)
-                    {
-                        result = null;
-                    }
-
-                    i += 1;
-                }
-            }
+            result ??= list.Find(classId, match: static (sought, resource) => resource!.EngineClass.ClassId == sought);
         }
         else
         {

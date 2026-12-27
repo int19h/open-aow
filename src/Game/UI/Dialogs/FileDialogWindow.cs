@@ -228,32 +228,7 @@ public sealed partial class FileDialogWindow(UIContext ui) : UIModule(ui)
     internal string[] InlineRows(bool scenario)
     {
         List<Label>? rows = scenario ? _scenarioErrorRows : _saveErrorRows;
-        if (rows is null)
-        {
-            return [];
-        }
-
-        int count = 0;
-        for (int i = 0; i < rows.Count; i++)
-        {
-            if (rows[i].Visible && rows[i].Text.Length > 0)
-            {
-                count++;
-            }
-        }
-
-        string[] texts = new string[count];
-        int index = 0;
-        for (int i = 0; i < rows.Count; i++)
-        {
-            if (rows[i].Visible && rows[i].Text.Length > 0)
-            {
-                texts[index] = rows[i].Text;
-                index++;
-            }
-        }
-
-        return texts;
+        return rows is null ? [] : [.. rows.Where(row => row.Visible && row.Text.Length > 0).Select(row => row.Text)];
     }
 
     internal string InlineText(bool scenario) => string.Join(separator: " ", values: InlineRows(scenario));
@@ -1564,10 +1539,7 @@ public sealed partial class FileDialogWindow(UIContext ui) : UIModule(ui)
         if (drops.Count > 0)
         {
             DroppedObjectReport report = new(name);
-            foreach (DroppedObject dropped in drops)
-            {
-                report.Dropped.Add(dropped);
-            }
+            report.Dropped.AddRange(drops);
 
             _ = report.Report(UI);
         }

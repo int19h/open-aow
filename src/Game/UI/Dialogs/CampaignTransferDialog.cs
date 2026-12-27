@@ -713,31 +713,10 @@ public sealed partial class CampaignTransferDialog(UIContext ui) : UIModule(ui)
         => _candidates ??= TransferSettings.Candidates;
 
     private T? At<T>(int index) where T : CampaignTransferCandidate
-    {
-        foreach (CampaignTransferCandidate candidate in Candidates())
-        {
-            if (candidate is T choice && choice.Index == index)
-            {
-                return choice;
-            }
-        }
-
-        return null;
-    }
+        => Candidates().OfType<T>().FirstOrDefault(choice => choice.Index == index);
 
     private int Selected<T>() where T : CampaignTransferCandidate
-    {
-        int count = 0;
-        foreach (CampaignTransferCandidate candidate in Candidates())
-        {
-            if (candidate is T { State: CampaignTransferState.Selected })
-            {
-                count++;
-            }
-        }
-
-        return count;
-    }
+        => Candidates().Count(candidate => candidate is T { State: CampaignTransferState.Selected });
 
     private CampaignTransferCandidate? Choice(int kind, int index)
         => kind switch

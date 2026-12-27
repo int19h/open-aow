@@ -672,18 +672,7 @@ public sealed class TokenInjector : IDisposable
     }
 
     private static bool CoveredByOutsideAction(long addIndex, List<RecordedHostAction> outsideActions)
-    {
-        for (int i = 0; i < outsideActions.Count; i++)
-        {
-            RecordedHostAction action = outsideActions[i];
-            if (addIndex >= action.AddsAtStart && addIndex < action.AddsAtStart + action.Adds)
-            {
-                return true;
-            }
-        }
-
-        return false;
-    }
+        => outsideActions.Any(action => addIndex >= action.AddsAtStart && addIndex < action.AddsAtStart + action.Adds);
 
     private bool CanRunHostAction(RecordedHostAction action, int framesAtPlace)
         => _map.CombatMap is null

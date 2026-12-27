@@ -169,15 +169,11 @@ public class FrameTableList : Persistent
     // ImageLib.pas:9586
     // { The items separated by commas }
     public string GetItemString()
-    {
-        string result = "";
-        for (int i = 0, last = _count - 1; i <= last; i++)
-        {
-            result = $"{result}{List[i].ToString(CultureInfo.InvariantCulture)},";
-        }
-
-        return !IsEmpty(result) ? Copy(result, index: 1, count: result.Length - 1) : result;
-    }
+        => _count == 0
+            ? ""
+            : string.Join(
+                separator: ",",
+                values: List.Take(_count).Select(static item => item.ToString(CultureInfo.InvariantCulture)));
 
     // ImageLib.pas:9597
     // { Reads items separated by commas; other characters than digits are dropped, an empty item

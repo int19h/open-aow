@@ -14,18 +14,12 @@ public sealed class ImageFileClassList : DelphiList<ImageFileClass>
     // GFXE.pas:949
     public ImageFileClass? FindClass(string extension)
     {
-        int index = 0;
         if (!IsEmpty(extension) && extension[0] == 46)
         {
             extension = Copy(extension, index: 2, count: extension.Length - 1);
         }
 
         // Every entry holds a registered class.
-        while (index != Count && CompareText(List[index]!.Extension, extension) != 0)
-        {
-            index += 1;
-        }
-
-        return index != Count ? List[index] : null;
+        return this.FirstOrDefault(imageClass => CompareText(imageClass!.Extension, b: extension) == 0);
     }
 }

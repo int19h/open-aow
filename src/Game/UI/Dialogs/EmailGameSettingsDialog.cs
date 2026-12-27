@@ -165,17 +165,9 @@ public sealed partial class EmailGameSettingsDialog(UIContext ui) : UIModule(ui)
 
     // AoWEmailGameSettingsDlg.pas:199
     public bool SettingsComplete()
-    {
-        int addressIndex = EmailAddresses.Count;
-        bool fieldsFilled = !IsEmpty(LocalEmailAddressEdit.Text) && !IsEmpty(EmailGameNameEdit.Text);
-        while (fieldsFilled && addressIndex != 0)
-        {
-            addressIndex -= 1;
-            fieldsFilled = !IsEmpty(EmailAddresses[addressIndex]);
-        }
-
-        return fieldsFilled;
-    }
+        => !IsEmpty(LocalEmailAddressEdit.Text)
+            && !IsEmpty(EmailGameNameEdit.Text)
+            && EmailAddresses.FindLastIndex(static address => IsEmpty(address)) < 0;
 
     // AoWEmailGameSettingsDlg.pas:211
     public void ResetSettings()

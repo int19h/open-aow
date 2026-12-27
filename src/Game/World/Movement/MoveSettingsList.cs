@@ -1,6 +1,7 @@
 // Translated from AoWE.pas.
 using Aow.Engine.Nodes;
 using Aow.Game.World.Map;
+using Aow.Rtl;
 
 namespace Aow.Game.World.Movement;
 
@@ -43,19 +44,7 @@ public sealed class MoveSettingsList(CustomNode? owner) : OwningNode(owner), ICh
 
     // Structur.PAS:4064
     public int IndexOfMoveObject(object? moveObject)
-    {
-        int result = GetCount();
-        while (result != 0)
-        {
-            result -= 1;
-            if (moveObject == this[result].MoveObject)
-            {
-                return result;
-            }
-        }
-
-        return -1;
-    }
+        => this.FindLastIndex(moveObject, match: static (sought, settings) => sought == settings.MoveObject);
 
     // Structur.PAS:4075
     public void CalculateMovePositions(Func<MoveSettingsList, int, bool> validate)

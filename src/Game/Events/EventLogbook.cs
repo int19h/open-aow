@@ -97,15 +97,8 @@ public sealed class EventLogbook : EngineObject
 
     // EventLog.pas:587
     public int FindFirstLog(int classId, PlayerId? player, int day)
-    {
-        int result = 0;
-        while (result != _events.Count && (_events[result].Player != player || _events[result].Day != day || _events[result].EngineClass.ClassId != classId))
-        {
-            result += 1;
-        }
-
-        return result == _events.Count ? -1 : result;
-    }
+        => _events.FindIndex((classId, player, day), match: static (sought, log) =>
+            log.Player == sought.player && log.Day == sought.day && log.EngineClass.ClassId == sought.classId);
 
     // EventLog.pas:600
     public void AddEvent(EventLog log)
