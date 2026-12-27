@@ -397,15 +397,15 @@ public class CombatAbilityTouchMoveTokenEvent(CustomNode? owner) : CombatMoveTok
                             }
 
                             int hexY = Unit.UnitHexSprite.HexY;
-                            (i, x) = HexGeometry.HexToPixel(Unit.UnitHexSprite.HexX, hexY);
+                            (int pixelX, int pixelY) = HexGeometry.HexToPixel(Unit.UnitHexSprite.HexX, hexY);
                             if ((Strike.DamageTypes & ~Strike.Effects) != DamageTypes.None)
                             {
-                                CombatEvents.MakeDamageEffectHexSpriteList(i + Unit.UnitHexSprite.OffsetX, x + Unit.UnitHexSprite.OffsetY, damageTypes: Strike.DamageTypes & ~Strike.Effects, isResisted: false, engine: GetEngine());
+                                CombatEvents.MakeDamageEffectHexSpriteList(pixelX + Unit.UnitHexSprite.OffsetX, pixelY + Unit.UnitHexSprite.OffsetY, damageTypes: Strike.DamageTypes & ~Strike.Effects, isResisted: false, engine: GetEngine());
                             }
 
                             if (Strike.Effects != DamageTypes.None)
                             {
-                                CombatEvents.MakeDamageEffectHexSpriteList(i + Unit.UnitHexSprite.OffsetX, x + Unit.UnitHexSprite.OffsetY, damageTypes: Strike.Effects, isResisted: true, engine: GetEngine());
+                                CombatEvents.MakeDamageEffectHexSpriteList(pixelX + Unit.UnitHexSprite.OffsetX, pixelY + Unit.UnitHexSprite.OffsetY, damageTypes: Strike.Effects, isResisted: true, engine: GetEngine());
                             }
 
                             Step = TokenStep.ExecuteEndStrike;

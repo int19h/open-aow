@@ -162,10 +162,10 @@ public class CombatSpell : Spell
             }
 
             CombatObject other;
-            for (int repeatIndex = combat.Sides[(int)target.Side].GetCount() - 1; repeatIndex >= 0; repeatIndex--)
+            for (int objectIndex = combat.Sides[(int)target.Side].GetCount() - 1; objectIndex >= 0; objectIndex--)
             {
                 CombatSideIndex side = target.Side;
-                other = combat.Sides[(int)side].GetObjects(repeatIndex);
+                other = combat.Sides[(int)side].GetObjects(objectIndex);
                 bool isAffected = other != target && other.GetEnabled() && other.Position >>> 4 == target.Position >>> 4 && distance >= other.FastBattleRoundDistance();
                 if (isAffected)
                 {

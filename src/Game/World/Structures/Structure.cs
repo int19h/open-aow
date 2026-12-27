@@ -332,7 +332,7 @@ public partial class Structure(CustomNode? owner) : FixedImageLibraryTerrainMapO
     public override bool CanPlace(MapContainer mapContainer, int hexX, int hexY, int hexLevel)
     {
         return Resource.TerrainBound
-            ? GetEngine().GamePack.PadControl.CanPlacePad(hexX, hexY, mapLevel: hexLevel, padIndex: Resource.FlagType)
+            ? GetEngine().GamePack.PadControl.CanPlacePad(hexX, hexY, mapLevel: hexLevel, padSize: Resource.FlagType)
             : base.CanPlace(mapContainer, hexX, hexY, hexLevel);
     }
 
@@ -343,7 +343,7 @@ public partial class Structure(CustomNode? owner) : FixedImageLibraryTerrainMapO
         {
             if (Resource.TerrainBound)
             {
-                ImageLibraryTerrainMapObject? pad = !EditMode ? GetEngine().GamePack.PadControl.PlacePad(hexX, hexY, mapLevel: hexLevel, padIndex: Resource.FlagType) : null;
+                ImageLibraryTerrainMapObject? pad = !EditMode ? GetEngine().GamePack.PadControl.PlacePad(hexX, hexY, mapLevel: hexLevel, padSize: Resource.FlagType) : null;
 
                 if (pad is not null || EditMode)
                 {

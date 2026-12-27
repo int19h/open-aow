@@ -234,7 +234,6 @@ public sealed class RandomBattleMapGenerator : IDisposable
         {
             shapeBuffer = new byte[3_770];
             terrainBuffer = new byte[3_770];
-            int hexX;
             byte shape;
             for (int row = 6; row <= 52; row++)
             {
@@ -311,8 +310,10 @@ public sealed class RandomBattleMapGenerator : IDisposable
                         };
                         if (j > -1)
                         {
-                            (k, hexX) = HexGeometry.CenterHexNumberToHex(x, y, hexNumber: j);
-                            if (Creator.GetEngine().StrategicMap.MapContainer.MapLevels[mapLevel].Field[k, hexX].FindOwnedChild(World.Terrain.Crop.ClassId) is null)
+                            int markerX;
+                            int markerY;
+                            (markerX, markerY) = HexGeometry.CenterHexNumberToHex(x, y, hexNumber: j);
+                            if (Creator.GetEngine().StrategicMap.MapContainer.MapLevels[mapLevel].Field[markerX, markerY].FindOwnedChild(World.Terrain.Crop.ClassId) is null)
                             {
                                 Creator.GetEngine().CombatMap.ClearTerrain(column, row, mapLevel: 0, radius: 0, terrainType: -1);
                             }
@@ -508,27 +509,29 @@ public sealed class RandomBattleMapGenerator : IDisposable
                             j = 17;
                         }
 
+                        int markerX;
+                        int markerY;
                         switch (j)
                         {
                             case 14:
-                                (k, hexX) = HexGeometry.CenterHexNumberToHex(column * 2, row, hexNumber: 6);
-                                int bufferIndexFor252 = TacticalArithmetic.Add(hexX * 65, right: k, procedure: "TRndTacHsm.RandomMap");
+                                (markerX, markerY) = HexGeometry.CenterHexNumberToHex(column * 2, row, hexNumber: 6);
+                                int bufferIndexFor252 = TacticalArithmetic.Add(markerY * 65, right: markerX, procedure: "TRndTacHsm.RandomMap");
                                 terrainBuffer[bufferIndexFor252] = 252;
                                 break;
                             case 15:
-                                (k, hexX) = HexGeometry.CenterHexNumberToHex(column * 2, row, hexNumber: 6);
-                                int bufferIndexFor253 = TacticalArithmetic.Add(hexX * 65, right: k, procedure: "TRndTacHsm.RandomMap");
+                                (markerX, markerY) = HexGeometry.CenterHexNumberToHex(column * 2, row, hexNumber: 6);
+                                int bufferIndexFor253 = TacticalArithmetic.Add(markerY * 65, right: markerX, procedure: "TRndTacHsm.RandomMap");
                                 terrainBuffer[bufferIndexFor253] = 253;
                                 break;
                             case 16:
-                                (k, hexX) = HexGeometry.CenterHexNumberToHex(column * 2, row, hexNumber: 1);
-                                int bufferIndexFor254Hex1 = TacticalArithmetic.Add(hexX * 65, right: k, procedure: "TRndTacHsm.RandomMap");
+                                (markerX, markerY) = HexGeometry.CenterHexNumberToHex(column * 2, row, hexNumber: 1);
+                                int bufferIndexFor254Hex1 = TacticalArithmetic.Add(markerY * 65, right: markerX, procedure: "TRndTacHsm.RandomMap");
                                 terrainBuffer[bufferIndexFor254Hex1] = 254;
-                                (k, hexX) = HexGeometry.CenterHexNumberToHex(column * 2, row, hexNumber: 2);
-                                int bufferIndexFor254Hex2 = TacticalArithmetic.Add(hexX * 65, right: k, procedure: "TRndTacHsm.RandomMap");
+                                (markerX, markerY) = HexGeometry.CenterHexNumberToHex(column * 2, row, hexNumber: 2);
+                                int bufferIndexFor254Hex2 = TacticalArithmetic.Add(markerY * 65, right: markerX, procedure: "TRndTacHsm.RandomMap");
                                 terrainBuffer[bufferIndexFor254Hex2] = 254;
-                                (k, hexX) = HexGeometry.CenterHexNumberToHex(column * 2, row, hexNumber: 6);
-                                int bufferIndexFor254Hex6 = TacticalArithmetic.Add(hexX * 65, right: k, procedure: "TRndTacHsm.RandomMap");
+                                (markerX, markerY) = HexGeometry.CenterHexNumberToHex(column * 2, row, hexNumber: 6);
+                                int bufferIndexFor254Hex6 = TacticalArithmetic.Add(markerY * 65, right: markerX, procedure: "TRndTacHsm.RandomMap");
                                 terrainBuffer[bufferIndexFor254Hex6] = 254;
                                 break;
                             default:
@@ -664,32 +667,34 @@ public sealed class RandomBattleMapGenerator : IDisposable
                             j = 17;
                         }
 
+                        int markerX;
+                        int markerY;
                         switch (j)
                         {
                             case 14:
                                 int hexXForMarker252 = TacticalArithmetic.Add(column * 2, right: 1, procedure: "TRndTacHsm.RandomMap");
-                                (k, hexX) = HexGeometry.CenterHexNumberToHex(hexXForMarker252, row, hexNumber: 6);
-                                int bufferIndexFor252 = TacticalArithmetic.Add(hexX * 65, right: k, procedure: "TRndTacHsm.RandomMap");
+                                (markerX, markerY) = HexGeometry.CenterHexNumberToHex(hexXForMarker252, row, hexNumber: 6);
+                                int bufferIndexFor252 = TacticalArithmetic.Add(markerY * 65, right: markerX, procedure: "TRndTacHsm.RandomMap");
                                 terrainBuffer[bufferIndexFor252] = 252;
                                 break;
                             case 15:
                                 int hexXForMarker253 = TacticalArithmetic.Add(column * 2, right: 1, procedure: "TRndTacHsm.RandomMap");
-                                (k, hexX) = HexGeometry.CenterHexNumberToHex(hexXForMarker253, row, hexNumber: 6);
-                                int bufferIndexFor253 = TacticalArithmetic.Add(hexX * 65, right: k, procedure: "TRndTacHsm.RandomMap");
+                                (markerX, markerY) = HexGeometry.CenterHexNumberToHex(hexXForMarker253, row, hexNumber: 6);
+                                int bufferIndexFor253 = TacticalArithmetic.Add(markerY * 65, right: markerX, procedure: "TRndTacHsm.RandomMap");
                                 terrainBuffer[bufferIndexFor253] = 253;
                                 break;
                             case 16:
                                 int hexXForMarker254Hex1 = TacticalArithmetic.Add(column * 2, right: 1, procedure: "TRndTacHsm.RandomMap");
-                                (k, hexX) = HexGeometry.CenterHexNumberToHex(hexXForMarker254Hex1, row, hexNumber: 1);
-                                int bufferIndexFor254Hex1 = TacticalArithmetic.Add(hexX * 65, right: k, procedure: "TRndTacHsm.RandomMap");
+                                (markerX, markerY) = HexGeometry.CenterHexNumberToHex(hexXForMarker254Hex1, row, hexNumber: 1);
+                                int bufferIndexFor254Hex1 = TacticalArithmetic.Add(markerY * 65, right: markerX, procedure: "TRndTacHsm.RandomMap");
                                 terrainBuffer[bufferIndexFor254Hex1] = 254;
                                 int hexXForMarker254Hex2 = TacticalArithmetic.Add(column * 2, right: 1, procedure: "TRndTacHsm.RandomMap");
-                                (k, hexX) = HexGeometry.CenterHexNumberToHex(hexXForMarker254Hex2, row, hexNumber: 2);
-                                int bufferIndexFor254Hex2 = TacticalArithmetic.Add(hexX * 65, right: k, procedure: "TRndTacHsm.RandomMap");
+                                (markerX, markerY) = HexGeometry.CenterHexNumberToHex(hexXForMarker254Hex2, row, hexNumber: 2);
+                                int bufferIndexFor254Hex2 = TacticalArithmetic.Add(markerY * 65, right: markerX, procedure: "TRndTacHsm.RandomMap");
                                 terrainBuffer[bufferIndexFor254Hex2] = 254;
                                 int hexXForMarker254Hex6 = TacticalArithmetic.Add(column * 2, right: 1, procedure: "TRndTacHsm.RandomMap");
-                                (k, hexX) = HexGeometry.CenterHexNumberToHex(hexXForMarker254Hex6, row, hexNumber: 6);
-                                int bufferIndexFor254Hex6 = TacticalArithmetic.Add(hexX * 65, right: k, procedure: "TRndTacHsm.RandomMap");
+                                (markerX, markerY) = HexGeometry.CenterHexNumberToHex(hexXForMarker254Hex6, row, hexNumber: 6);
+                                int bufferIndexFor254Hex6 = TacticalArithmetic.Add(markerY * 65, right: markerX, procedure: "TRndTacHsm.RandomMap");
                                 terrainBuffer[bufferIndexFor254Hex6] = 254;
                                 break;
                             default:
