@@ -18,22 +18,23 @@ internal sealed record ScenarioOffer(int Id, int Index, string FileName, string 
 /// </summary>
 internal static class ScenarioOffers
 {
-    public static IReadOnlyList<int> OfferedIds(int first, int second, int third)
+    // A missing path is null. A stored -1 is the same absence. Path 0 is a real id.
+    public static IReadOnlyList<int> OfferedIds(int? first, int? second, int? third)
     {
         List<int> ids = [];
-        if (first > -1)
+        if (first is >= 0)
         {
-            ids.Add(first);
+            ids.Add(first.Value);
         }
 
-        if (second > -1)
+        if (second is >= 0)
         {
-            ids.Add(second);
+            ids.Add(second.Value);
         }
 
-        if (third > -1)
+        if (third is >= 0)
         {
-            ids.Add(third);
+            ids.Add(third.Value);
         }
 
         return ids;
@@ -41,7 +42,9 @@ internal static class ScenarioOffers
 
     public static IReadOnlyList<ScenarioOffer> From(Campaign campaign)
     {
-        WorldMapCampaignScenario? current = campaign.Scenarios.GetScenario<WorldMapCampaignScenario>(campaign.CurrentScenarioId);
+        WorldMapCampaignScenario? current = campaign.CurrentScenarioId is { } scenarioId
+            ? campaign.Scenarios.GetScenario<WorldMapCampaignScenario>(scenarioId)
+            : null;
         if (current is null)
         {
             return [];

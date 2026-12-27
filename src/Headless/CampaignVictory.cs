@@ -116,7 +116,7 @@ internal sealed class CampaignVictory(GameEngine engine, PlayerType seatType, in
             items = itemIds,
             finished_save_written = written,
         };
-        if (written && !campaign.ScenarioStarted && campaign.CompletedScenarios.IndexOf(campaign.CurrentScenarioId) >= 0)
+        if (written && !campaign.ScenarioStarted && campaign.CompletedScenarios.IndexOf(campaign.CurrentScenarioId ?? -1) >= 0)
         {
             FinishedName = DelphiPaths.ExtractFileName(path).ToString();
         }

@@ -15,7 +15,7 @@ public sealed class MagicSanctuaryOverlayHexSprite(CustomNode? owner) : SingleHe
     // The structure that makes the overlay sets it.
     public MagicSanctuary Structure { get; init; } = null!;
 
-    private int _fadeEndFrame = -1;
+    private int? _fadeEndFrame;
 
     // MagicSanctuary.pas:73
     public override int GetShowPriority() => Structure.GetShowPriority() + 134_217_728;
@@ -32,21 +32,21 @@ public sealed class MagicSanctuaryOverlayHexSprite(CustomNode? owner) : SingleHe
         {
             int blend = 50;
             GameEngine engine = GetEngine();
-            if (_fadeEndFrame != -1 && _fadeEndFrame > engine.StrategicMap.Frame)
+            if (_fadeEndFrame is { } end && end > engine.StrategicMap.Frame)
             {
-                int framesLeft = _fadeEndFrame - engine.StrategicMap.Frame;
+                int framesLeft = end - engine.StrategicMap.Frame;
                 if (framesLeft <= 20)
                 {
                     blend += (10 - Math.Abs(framesLeft - 10)) * 3;
                 }
                 else
                 {
-                    _fadeEndFrame = -1;
+                    _fadeEndFrame = null;
                 }
             }
             else
             {
-                _fadeEndFrame = -1;
+                _fadeEndFrame = null;
             }
 
             int frameIndex = sequence.GetFrameIndex(0, offset: 0);

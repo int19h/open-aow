@@ -362,7 +362,7 @@ public class MoveArmyTokenEvent(CustomNode? owner) : MoveTokenEvent(owner)
     }
 
     // MoveT.PAS:2304
-    public virtual bool Animating() => ArmyHexSprite.GetMoveStatus() is < 100 and not -1;
+    public virtual bool Animating() => ArmyHexSprite.GetMoveStatus() is { } status && status < 100;
 
     // MoveT.PAS:2309
     public virtual void UpdateAnimation() => ArmyHexSprite.MoveNext();

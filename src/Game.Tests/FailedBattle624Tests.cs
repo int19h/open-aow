@@ -93,7 +93,7 @@ public sealed class FailedBattle624Tests
         Assert.Same(attacker, world.Field(2, 2).GetArmyHexSprite()?.Army);
         Assert.Same(defender, world.Field(3, 2).GetArmyHexSprite()?.Army);
         Assert.False(attacker.Mode.Contains(ArmyModes.Moving));
-        Assert.Equal(-1, world.Field(2, 2).GetArmyHexSprite()!.GetMoveStatus());
+        Assert.Null(world.Field(2, 2).GetArmyHexSprite()!.GetMoveStatus());
         Assert.Empty(InvariantChecks.Check(world.Invariants));
     }
 

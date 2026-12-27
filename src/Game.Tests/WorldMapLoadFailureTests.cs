@@ -55,7 +55,7 @@ public sealed class WorldMapLoadFailureTests : IDisposable
 
             Assert.Equal(1, campaign.State);
             Assert.Equal(0, campaign.CurrentScenarioId);
-            Assert.Equal(-1, campaign.NextScenarioId);
+            Assert.Null(campaign.NextScenarioId);
             Assert.True(world.SetButton.Visible);
             Assert.True(world.ShowButton.Visible);
             Assert.True(world.QuitButton.Visible);
@@ -97,7 +97,7 @@ public sealed class WorldMapLoadFailureTests : IDisposable
             world.UpdateCampaignState();
 
             Assert.Equal(1, campaign.State);
-            Assert.Equal(-1, campaign.NextScenarioId);
+            Assert.Null(campaign.NextScenarioId);
             Assert.True(world.SetButton.Visible);
             Assert.True(world.ShowButton.Visible);
             Assert.True(world.QuitButton.Visible);
@@ -124,7 +124,7 @@ public sealed class WorldMapLoadFailureTests : IDisposable
                 world.UpdateCampaignState();
                 Assert.Same(held, campaign.Map);
                 Assert.Equal(0, campaign.CurrentScenarioId);
-                Assert.Equal(-1, campaign.NextScenarioId);
+                Assert.Null(campaign.NextScenarioId);
             }
 
             Assert.Empty(sound.SongRequests);

@@ -229,7 +229,7 @@ public abstract record DiplomaticProposal
         {
             StrategicMap strategicMap = log.GetEngine().StrategicMap;
             Player? player = strategicMap.Players.GetPlayers(playerNumber);
-            if (player.Status == PlayerStatus.Playing && playerNumber != excludedPlayer?.Value && (playerNumber == PlayerIdExtensions.ToOriginal(log.Action.Source) || playerNumber == PlayerIdExtensions.ToOriginal(log.Action.Target) || (strategicMap.Players.GetPlayers(playerNumber).GetFirstDaySeen(PlayerId.FromOriginal((sbyte)(byte)PlayerIdExtensions.ToOriginal(log.Action.Source))) != Player.NeverSeen && strategicMap.Players.GetPlayers(playerNumber).GetFirstDaySeen(PlayerId.FromOriginal((sbyte)(byte)PlayerIdExtensions.ToOriginal(log.Action.Target))) != Player.NeverSeen)))
+            if (player.Status == PlayerStatus.Playing && playerNumber != excludedPlayer?.Value && (playerNumber == PlayerIdExtensions.ToOriginal(log.Action.Source) || playerNumber == PlayerIdExtensions.ToOriginal(log.Action.Target) || (strategicMap.Players.GetPlayers(playerNumber).GetFirstDaySeen(PlayerId.FromOriginal((sbyte)(byte)PlayerIdExtensions.ToOriginal(log.Action.Source))) is not null && strategicMap.Players.GetPlayers(playerNumber).GetFirstDaySeen(PlayerId.FromOriginal((sbyte)(byte)PlayerIdExtensions.ToOriginal(log.Action.Target))) is not null)))
             {
                 EventLog eventLog = log.Copy<EventLog>(log.GetEngine());
                 RefCountedInitialization.HandOffAndRelease(eventLog, handOff: () => player.EventLogbook.AddEvent(eventLog));

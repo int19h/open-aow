@@ -44,7 +44,7 @@ public class DiplomacyAIPlayerAction(CustomNode? owner) : AIPlayerAction(owner),
                 while (true)
                 {
                     int playerCount = strategicMap.Players.Count;
-                    if (!(PlayerIdExtensions.ToOriginal(_nextPlayer) < playerCount && (Control.Player.GetFirstDaySeen(PlayerId.FromOriginal((sbyte)(byte)PlayerIdExtensions.ToOriginal(_nextPlayer))) == -1 || Control.Player.PlayerIndex == _nextPlayer)))
+                    if (!(PlayerIdExtensions.ToOriginal(_nextPlayer) < playerCount && (Control.Player.GetFirstDaySeen(PlayerId.FromOriginal((sbyte)(byte)PlayerIdExtensions.ToOriginal(_nextPlayer))) is null || Control.Player.PlayerIndex == _nextPlayer)))
                     {
                         break;
                     }

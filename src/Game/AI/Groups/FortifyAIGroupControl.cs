@@ -392,13 +392,11 @@ public class FortifyAIGroupControl : AIGroupControl
                 {
                     if (city.WallType == 0)
                     {
-                        int fortifyCost = city.FortifyCost();
-                        if (GetEngine().StrategicMap.Players.GetPlayers(Group.Player).AIBudget.RequestExpense(fortifyCost, mana: 0))
+                        if (city.FortifyCost() is { } fortifyCost && GetEngine().StrategicMap.Players.GetPlayers(Group.Player).AIBudget.RequestExpense(fortifyCost, mana: 0))
                         {
-                            if (city.Fortify(false))
+                            if (city.Fortify(false) && city.FortifyCost() is { } paidCost)
                             {
-                                int aCityFortifyCost = city.FortifyCost();
-                                _ = GetEngine().StrategicMap.Players.GetPlayers(Group.Player).AIBudget.ExpenseMade(aCityFortifyCost, mana: 0);
+                                _ = GetEngine().StrategicMap.Players.GetPlayers(Group.Player).AIBudget.ExpenseMade(paidCost, mana: 0);
                             }
                         }
                     }
@@ -406,13 +404,11 @@ public class FortifyAIGroupControl : AIGroupControl
                     {
                         if (city.WallType == 1 && GetEngine().StrategicMap.Day > 29)
                         {
-                            int fortifyCost = city.FortifyCost();
-                            if (GetEngine().StrategicMap.Players.GetPlayers(Group.Player).AIBudget.RequestExpense(fortifyCost, mana: 0))
+                            if (city.FortifyCost() is { } fortifyCost && GetEngine().StrategicMap.Players.GetPlayers(Group.Player).AIBudget.RequestExpense(fortifyCost, mana: 0))
                             {
-                                if (city.Fortify(false))
+                                if (city.Fortify(false) && city.FortifyCost() is { } paidCost)
                                 {
-                                    int aCityFortifyCost = city.FortifyCost();
-                                    _ = GetEngine().StrategicMap.Players.GetPlayers(Group.Player).AIBudget.ExpenseMade(aCityFortifyCost, mana: 0);
+                                    _ = GetEngine().StrategicMap.Players.GetPlayers(Group.Player).AIBudget.ExpenseMade(paidCost, mana: 0);
                                 }
                             }
                         }

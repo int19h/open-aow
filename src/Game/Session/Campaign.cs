@@ -29,8 +29,8 @@ public class Campaign : EngineObject
         Scenarios = new AoWCampaignScenarioList(null) { Holder = CreationHolder() };
         CompletedScenarios = [];
         RaceHistory = [];
-        CurrentScenarioId = NoScenario;
-        NextScenarioId = NoScenario;
+        CurrentScenarioId = null;
+        NextScenarioId = null;
         ScenarioStarted = false;
         PlayMode = PlayMode.Simultaneous;
         DifficultyLevel = CampaignDifficultyLevel.Normal;
@@ -54,12 +54,23 @@ public class Campaign : EngineObject
 
     public CampaignTransferSettings TransferSettings { get; }
 
-    /// <summary>The scenario number of a campaign that plays none, or that has none to play next.</summary>
-    public const int NoScenario = -1;
+    /// <summary>The campaign file stores -1 when no scenario is current.</summary>
+    private const int StoredNoScenario = -1;
 
-    public int CurrentScenarioId { get; set; }
+    /// <summary>The scenario being played. Null when the campaign has not chosen one.</summary>
+    public int? CurrentScenarioId
+    {
+        get;
+        set => field = value is < 0 ? null : value;
+    }
 
-    public int NextScenarioId { get; private set; }
+    /// <summary>The scenario chosen on the world map. Null when the player has not chosen one. It is not stored.</summary>
+    public int? NextScenarioId
+    {
+        get;
+        private set => field = value is < 0 ? null : value;
+    }
+
     public string FileName { get; set; } = "";
 
     public CampaignDifficultyLevel DifficultyLevel { get; set; }
@@ -93,7 +104,7 @@ public class Campaign : EngineObject
         persister.Object("TransferSettings", objectValue: TransferSettings);
         persister.Object("Scenarios", objectValue: Scenarios);
         _name = persister.String("Name", value: _name);
-        CurrentScenarioId = persister.Int32("CurrentScenarioId", value: CurrentScenarioId);
+        CurrentScenarioId = persister.Int32("CurrentScenarioId", value: CurrentScenarioId ?? StoredNoScenario);
         CompletedScenariosDefault = persister.Int32List(name: "CompletedScenarios", list: CompletedScenarios, defaultValue: CompletedScenariosDefault);
         ScenarioStarted = persister.Boolean("ScenarioStarted", value: ScenarioStarted);
         RaceHistoryDefault = persister.ByteList(name: "RaceHistory", list: RaceHistory, defaultValue: RaceHistoryDefault);
@@ -124,7 +135,7 @@ public class Campaign : EngineObject
         Map = null;
         TransferSettings.Clear();
         Scenarios.Clear();
-        CurrentScenarioId = NoScenario;
+        CurrentScenarioId = null;
         CompletedScenarios.Clear();
         RaceHistory.Clear();
     }
@@ -140,13 +151,13 @@ public class Campaign : EngineObject
     public virtual void SelectNextScenario(int id) => NextScenarioId = id;
 
     // Diplomacy.pas:2333
-    public virtual void ResetNextScenario() => NextScenarioId = NoScenario;
+    public virtual void ResetNextScenario() => NextScenarioId = null;
 
     // Diplomacy.pas:2336
-    public virtual void StartScenario(int id, Action<object, int, int>? progress)
+    public virtual void StartScenario(int? id, Action<object, int, int>? progress)
     {
         Map = null;
-        NextScenarioId = NoScenario;
+        NextScenarioId = null;
         CurrentScenarioId = id;
     }
 
@@ -296,7 +307,7 @@ public class Campaign : EngineObject
     public virtual void FinishScenario()
     {
         ScenarioStarted = false;
-        CompletedScenarios.Add(CurrentScenarioId);
+        CompletedScenarios.Add(CurrentScenarioId ?? StoredNoScenario);
         TransferSettings.Retrieve();
         Map = null;
         StrategicMap strategicMap = GetEngine().StrategicMap;

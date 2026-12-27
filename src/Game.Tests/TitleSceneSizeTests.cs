@@ -1,7 +1,9 @@
+using System.Reflection;
 using Aow.Game.Draw;
 using Aow.Game.Draw.Images;
 using Aow.Game.UI.Dialogs;
 using Aow.Game.World.Map;
+using Aow.Graphics;
 using Aow.Platform;
 using Microsoft.Extensions.Logging;
 using Xunit.Abstractions;
@@ -39,6 +41,28 @@ public sealed class TitleSceneSizeTests(ITestOutputHelper output)
         Boot(fullscreen: true, allowSwitches: false, displayWidth: widestWidth, displayHeight: widestHeight, desktopWidth: 3_840, desktopHeight: 2_160, windowWidth: 640, windowHeight: 480,
             body: (form, displayHost) => Exercise(form, displayHost, expectedWidth: widestWidth, expectedHeight: widestHeight, outputWidth: 3_840, outputHeight: 2_160, allowSwitches: false, cover: true));
     }
+
+    [InstalledFact]
+    public void AShownTitleLightsTheButtonUnderTheMouse()
+        => Boot(fullscreen: false, allowSwitches: false, displayWidth: 640, displayHeight: 480, desktopWidth: 1_920, desktopHeight: 1_080, windowWidth: 640, windowHeight: 480, body: (form, _) =>
+        {
+            FieldInfo detail = MemberNames.Field(typeof(GameEngine), name: nameof(GameEngine.AnimationDetail))!;
+            int previousDetail = (int)detail.GetValue(form.UI.Engine)!;
+            detail.SetValue(form.UI.Engine, value: 0);
+            try
+            {
+                Assert.Equal(640, form.Display.BackSurfaceWidth);
+                Assert.Equal(480, form.Display.BackSurfaceHeight);
+                Step(form);
+                form.MouseMove(shift: default, x: 320, y: 420);
+                Step(form);
+                AssertLitButton(form);
+            }
+            finally
+            {
+                detail.SetValue(form.UI.Engine, value: previousDetail);
+            }
+        });
 
     [InstalledFact]
     public void TitleAt640CoversAndPlacesMenus()
@@ -937,6 +961,90 @@ public sealed class TitleSceneSizeTests(ITestOutputHelper output)
         {
             _ = surface.Unlock();
         }
+    }
+
+    private static void AssertLitButton(MainForm form)
+    {
+        TitleScene scene = form.UI.TitleScene;
+        Assert.Equal(2, scene.HitTest());
+        LibraryImage face = scene.TitleSceneImages[10] ?? throw new InvalidOperationException("The title button image is missing.");
+        LibraryImage plain = scene.TitleSceneImages[16] ?? throw new InvalidOperationException("The plain title button is missing.");
+        LibraryImage lit = scene.TitleSceneImages[17] ?? throw new InvalidOperationException("The lit title button is missing.");
+        int sceneTop = (form.Display.BackSurfaceHeight / 2) - 240;
+        int origin = ((face.Width + form.Display.BackSurfaceWidth) / 2) - 320;
+        int drawX = origin + (120 * 2);
+        int drawY = sceneTop + 355;
+        int width = plain.Width;
+        int height = plain.Height;
+        Assert.True(width > 0 && height > 0, userMessage: $"button face {width}x{height}");
+        using Dib16Surface plainSurface = new(width, height, pixelFormatId: PixelFormat.Rgb555);
+        using Dib16Surface litSurface = new(width, height, pixelFormatId: PixelFormat.Rgb555);
+        Assert.Equal(GraphicsResult.Ok, plainSurface.Clear(Color.Black));
+        Assert.Equal(GraphicsResult.Ok, litSurface.Clear(Color.Black));
+        Surface back = form.WinDisplayController.GetSurface(1) ?? throw new InvalidOperationException("The title back surface is missing.");
+        SurfaceLock plainLock = plainSurface.Lock();
+        SurfaceLock litLock = litSurface.Lock();
+        SurfaceLock backLock = back.Lock();
+        Assert.Equal(GraphicsResult.Ok, plainLock.Result);
+        Assert.Equal(GraphicsResult.Ok, litLock.Result);
+        Assert.Equal(GraphicsResult.Ok, backLock.Result);
+        try
+        {
+            plain.Show(0, 0, lockedSurface: plainLock.SurfaceOrDefault);
+            lit.Show(0, 0, lockedSurface: litLock.SurfaceOrDefault);
+            int litMatches = 0;
+            int plainMatches = 0;
+            LockedSurface shown = backLock.SurfaceOrDefault;
+            for (int y = 0; y < height; y++)
+            {
+                int surfaceY = drawY + y;
+                if ((uint)surfaceY >= (uint)shown.Height)
+                {
+                    continue;
+                }
+
+                for (int x = 0; x < width; x++)
+                {
+                    int litPixel = ReadFacePixel(litLock.SurfaceOrDefault, x, y);
+                    int plainPixel = ReadFacePixel(plainLock.SurfaceOrDefault, x, y);
+                    if (litPixel == plainPixel)
+                    {
+                        continue;
+                    }
+
+                    int surfaceX = drawX + x;
+                    if ((uint)surfaceX >= (uint)shown.Width)
+                    {
+                        continue;
+                    }
+
+                    int pixel = ReadFacePixel(shown, surfaceX, surfaceY);
+                    if (pixel == litPixel)
+                    {
+                        litMatches++;
+                    }
+
+                    if (pixel == plainPixel)
+                    {
+                        plainMatches++;
+                    }
+                }
+            }
+
+            Assert.True(litMatches > plainMatches && litMatches > 100, userMessage: $"lit {litMatches} plain {plainMatches} at {drawX},{drawY}");
+        }
+        finally
+        {
+            _ = plainSurface.Unlock();
+            _ = litSurface.Unlock();
+            _ = back.Unlock();
+        }
+    }
+
+    private static int ReadFacePixel(in LockedSurface surface, int x, int y)
+    {
+        int index = surface.DataIndex + (y * surface.Pitch) + (x * 2);
+        return surface.Data![index] | (surface.Data[index + 1] << 8);
     }
 
     private static int Pixel(in LockedSurface surface, int x, int y)

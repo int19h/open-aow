@@ -106,9 +106,8 @@ public sealed partial class WizardsTowerDialog(UIContext ui) : UIModule(ui)
         _ = eventValue.AddRef();
         dialog.Event = eventValue;
         WizardsTower tower = dialog.Event.Tower;
-        if (tower.SpellId is not null)
+        if (tower.SpellId is not null && dialog.Event.Tower.BuyCost() is { } buyCost)
         {
-            int buyCost = dialog.Event.Tower.BuyCost();
             string format = AbilityRules.Format(dialog.UI.Engine.TranslateResourceString(GameText.ForGoldFormat), arguments: [buyCost.ToString(CultureInfo.InvariantCulture)]);
             // The shipped game ends this price with a comma. That is a slip. The port uses a full stop unless the original-bug switch is on (deviations.md section 117).
             dialog.PriceLabel.Text = GateSwitches.EmulateOriginalBugs ? $"{format}," : $"{format}.";
