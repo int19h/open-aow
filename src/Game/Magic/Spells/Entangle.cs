@@ -16,14 +16,14 @@ public class Entangle : CombatSpell
     public Entangle(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, spellId: SpellId.Entangle)
     {
         SpellName = AbilityRules.TranslateResourceString(GetEngine(), S: GameText.EntangleText);
-        SpellCombatInfo spellCombatInfo = CombatInfo;
-        spellCombatInfo.Attack = 7;
-        spellCombatInfo.Damage = 0;
-        spellCombatInfo.DamageTypes = DamageTypes.NonSpecific;
-        spellCombatInfo.RepeatCount = 1;
-        spellCombatInfo.Range = 12;
-
-        CombatInfo = spellCombatInfo;
+        CombatInfo = CombatInfo with
+        {
+            Attack = 7,
+            Damage = 0,
+            DamageTypes = DamageTypes.NonSpecific,
+            RepeatCount = 1,
+            Range = 12
+        };
     }
 
     // CombatSpells.pas:1368
@@ -50,27 +50,23 @@ public class Entangle : CombatSpell
     }
 
     // CombatSpells.pas:1383
-    public override void GetCombatDamageValues(CombatObject source, CombatObject target, ref AbilityDamageValues values)
+    public override AbilityDamageValues GetCombatDamageValues(CombatObject source, CombatObject target)
     {
         if (!target.GetAbilityEnabled(AbilityId.Flying) && !target.GetAbilityEnabled(AbilityId.Entangled))
         {
             int resistance = target.GetResistance();
             float hitRoleProbability = HitChance.HitRoleProbability(CombatInfo.Attack - resistance);
             int hitPoints = target.HitPoints;
-            values.SourceDamage = Round((double)(hitPoints * 100) * hitRoleProbability);
-            int targetHitPoints = target.HitPoints;
-            values.SourceCost = targetHitPoints;
-            values.TargetDamage = 0;
-            values.TargetCost = 0;
-            values.DamageTypes = DamageTypes.NonSpecific;
+            return new AbilityDamageValues(
+                SourceDamage: Round((double)(hitPoints * 100) * hitRoleProbability),
+                SourceCost: target.HitPoints,
+                TargetDamage: 0,
+                TargetCost: 0,
+                DamageTypes: DamageTypes.NonSpecific);
         }
         else
         {
-            values.SourceDamage = 0;
-            values.SourceCost = 0;
-            values.TargetDamage = 0;
-            values.TargetCost = 0;
-            values.DamageTypes = DamageTypes.None;
+            return default;
         }
     }
 }

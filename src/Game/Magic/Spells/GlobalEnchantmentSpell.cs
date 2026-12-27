@@ -57,8 +57,7 @@ public class GlobalEnchantmentSpell(CustomNode? owner, EngineObject holder, Spel
         if (AICanCastSpell(source))
         {
             _ = AICastSpellExpenseMade(upkeep: AIUpkeepPriority(), source: source, budget: GetCastingManaWithOriginalSlip(), mana: ManaUpkeep);
-            string reason = "";
-            if (source.CanCastSpellInstantly(SpellId, mana: GetCastingManaWithOriginalSlip(), ref reason))
+            if (source.CanCastSpellInstantly(SpellId, mana: GetCastingManaWithOriginalSlip()).IsAllowed)
             {
                 return Activate(source);
             }
@@ -82,10 +81,10 @@ public class GlobalEnchantmentSpell(CustomNode? owner, EngineObject holder, Spel
     }
 
     // GlobalEnchantmentSpells.pas:435
-    public override bool CanActivate(Troop source, ref string messageText)
+    public override Verdict CanActivate(Troop source)
     {
-        bool result = base.CanActivate(source, ref messageText);
-        if (result)
+        Verdict verdict = base.CanActivate(source);
+        if (verdict.IsAllowed)
         {
             if (!GetEngine().StrategicMap.GlobalMagicControl.ActiveEnchantments.Contains(GlobalEnchantmentTypes.SpellWard))
             {
@@ -93,25 +92,23 @@ public class GlobalEnchantmentSpell(CustomNode? owner, EngineObject holder, Spel
                 if (enchantment is not null)
                 {
                     SetupEnchantment(source, enchantment);
-                    result = enchantment.CanCast(source.Player, reason: ref messageText);
+                    verdict = enchantment.CanCast(source.Player);
                     enchantment.Dispose();
                 }
             }
             else
             {
-                result = false;
-                messageText = AbilityRules.TranslateResourceString(GetEngine(), S: GameText.CannotCastGlobalEnchantmentWhenSpellWardIsActiveText);
+                return new Verdict.Refused(AbilityRules.TranslateResourceString(GetEngine(), S: GameText.CannotCastGlobalEnchantmentWhenSpellWardIsActiveText));
             }
         }
 
-        return result;
+        return verdict;
     }
 
     // GlobalEnchantmentSpells.pas:458
     public override bool Activate(Troop source)
     {
-        string reason = "";
-        if (CanActivate(source, messageText: ref reason) && !GetEngine().StrategicMap.Players.GetPlayers(source.Player).GetBusy())
+        if (CanActivate(source).IsAllowed && !GetEngine().StrategicMap.Players.GetPlayers(source.Player).GetBusy())
         {
             // The initialize step below sets it.
             TokenControl tokenControl = null!;
@@ -138,9 +135,8 @@ public class GlobalEnchantmentSpell(CustomNode? owner, EngineObject holder, Spel
     // GlobalEnchantmentSpells.pas:476
     public virtual bool AICanCastSpell(Troop source)
     {
-        string reason = "";
-        bool result = AIBasePriority is not null && source.CanCastSpell(SpellId, ref reason);
-        return result && CanActivate(source, messageText: ref reason);
+        bool result = AIBasePriority is not null && source.CanCastSpell(SpellId).IsAllowed;
+        return result && CanActivate(source).IsAllowed;
     }
 
     // GlobalEnchantmentSpells.pas:419

@@ -21,10 +21,9 @@ public sealed class HealingUnitSelector(EngineObject creator) : UnitSelector(cre
     // AoWAb.PAS:3904
     public override bool Select()
     {
-        string error = "";
         // Another player's event can end the caster while the window is open (deviations.md section 141).
         Troop? source = Creator.GetEngine().StrategicMap.UnitControl.FindUnitInPlay(SourceUnitId);
-        if (source is not null && CanSelect(ref error) && !Creator.GetEngine().StrategicMap.Players.GetPlayers(source.Player).GetBusy())
+        if (source is not null && CanSelect().IsAllowed && !Creator.GetEngine().StrategicMap.Players.GetPlayers(source.Player).GetBusy())
         {
             int i = 0;
             Troop? target = null;

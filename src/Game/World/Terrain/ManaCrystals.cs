@@ -49,11 +49,7 @@ public class ManaCrystals(CustomNode? owner) : ImageLibraryTerrainMapObject(owne
         if (base.Resource.TerrainList.Terrain[visit.HexNumber].Value is not null)
         {
             CrystalAIInfo info = new() { Player = query.Info.Player.GetValueOrDefault(), OtherPlayer = query.Info.IndependentRelation, Kind = (byte)query.Info.Mode };
-            AITargetData data = query.Data;
-            int priority = data.Priority;
-            priority = UpdateAITarget(info, priority: priority);
-            data.Priority = priority;
-            query.Data = data;
+            query.Data = query.Data with { Priority = UpdateAITarget(info, priority: query.Data.Priority) };
             AITargetInfo updatedInfo = query.Info;
             updatedInfo.Player = info.Player;
             query.Info = updatedInfo;

@@ -13,15 +13,15 @@ public class Tremors : CombatSpell
     {
         // { Original leaves this spell name untranslated. }
         SpellName = s_tremorsText;
-        SpellCombatInfo spellCombatInfo = CombatInfo;
-        spellCombatInfo.Attack = 6;
-        spellCombatInfo.Damage = 5;
-        spellCombatInfo.DamageTypes = DamageTypes.Physical | DamageTypes.Wall;
-        spellCombatInfo.RepeatCount = 1;
-        spellCombatInfo.Range = SpellCombatInfo.UnlimitedRange;
-        spellCombatInfo.Radius = 5;
-
-        CombatInfo = spellCombatInfo;
+        CombatInfo = CombatInfo with
+        {
+            Attack = 6,
+            Damage = 5,
+            DamageTypes = DamageTypes.Physical | DamageTypes.Wall,
+            RepeatCount = 1,
+            Range = SpellCombatInfo.UnlimitedRange,
+            Radius = 5
+        };
     }
 
     public override StrikeTargets StrikeReach => StrikeTargets.GroundUnits | StrikeTargets.AllWalls | StrikeTargets.Structures | StrikeTargets.Terrain;

@@ -221,14 +221,7 @@ public sealed partial class Panel : BaseWindow
                     ? new Rect(OldRectangle.Left, OldRectangle.Top, OldRectangle.Left + OldRectangle.Width - 1, OldRectangle.Top + OldRectangle.Height - 1)
                     : new Rect(OwnerComponent.WindowRelativeLeft + OldRectangle.Left, OwnerComponent.WindowRelativeTop + OldRectangle.Top, OwnerComponent.WindowRelativeLeft + OldRectangle.Left + OldRectangle.Width - 1, OwnerComponent.WindowRelativeTop + OldRectangle.Top + OldRectangle.Height - 1);
 
-                if (Masked)
-                {
-                    OwnerComponent.AddDrawRectangle(ref redrawRectangle, sender: this);
-                }
-                else
-                {
-                    OwnerComponent.AddBlitRectangle(ref redrawRectangle, sender: this);
-                }
+                _ = Masked ? OwnerComponent.AddDrawRectangle(redrawRectangle, sender: this) : OwnerComponent.AddBlitRectangle(redrawRectangle, sender: this);
             }
 
             OldRectangle = new SizedRectangle(WinLeft, WinTop, WinWidth, WinHeight);
@@ -242,7 +235,7 @@ public sealed partial class Panel : BaseWindow
                     ? new Rect(WinLeft, WinTop, WinLeft + WinWidth - 1, WinTop + WinHeight - 1)
                     : new Rect(OwnerComponent.WindowRelativeLeft + WinLeft, OwnerComponent.WindowRelativeTop + WinTop, OwnerComponent.WindowRelativeLeft + WinLeft + WinWidth - 1, OwnerComponent.WindowRelativeTop + WinTop + WinHeight - 1);
 
-                OwnerComponent.AddDrawRectangle(ref redrawRectangle, sender: this);
+                _ = OwnerComponent.AddDrawRectangle(redrawRectangle, sender: this);
                 IsHidden = false;
             }
         }
@@ -255,11 +248,11 @@ public sealed partial class Panel : BaseWindow
     // AoWPanel.pas:97
     // { InvalidateRect: the controls from Index on that ARect touches are redrawn (windows are asked to
     //   invalidate the rectangle themselves), then the windows above the panel in its owner }
-    public override void InvalidateRectangle(int index, ref Rect rectangle, UIComponent? sender)
+    public override Rect InvalidateRectangle(int index, Rect rectangle, UIComponent? sender)
     {
         if (Valid && Visible && WindowStyle != Style.Blank)
         {
-            AddDrawRectangle(ref rectangle, sender);
+            rectangle = AddDrawRectangle(rectangle, sender);
         }
 
         int absoluteLeft = AbsoluteLeft;
@@ -274,7 +267,7 @@ public sealed partial class Panel : BaseWindow
                 {
                     if (child is BaseWindow)
                     {
-                        child.InvalidateRectangle(0, ref rectangle, sender: this);
+                        rectangle = child.InvalidateRectangle(0, rectangle, sender: this);
                     }
                     else
                     {
@@ -284,7 +277,7 @@ public sealed partial class Panel : BaseWindow
                             if (child.Masked)
                             {
                                 Rect childRectangle = new(absoluteLeft + child.WinLeft, absoluteTop + child.WinTop, absoluteLeft + child.WinLeft + child.WinWidth, absoluteTop + child.WinTop + child.WinHeight);
-                                AddDrawRectangle(ref childRectangle, sender: this);
+                                _ = AddDrawRectangle(childRectangle, sender: this);
                             }
                         }
                     }
@@ -296,27 +289,31 @@ public sealed partial class Panel : BaseWindow
         {
             // A panel lies in its owner.
             int indexOf = OwnerComponent!.Children.IndexOf(this);
-            OwnerComponent.InvalidateRectangle(indexOf + 1, ref rectangle, sender: this);
+            rectangle = OwnerComponent.InvalidateRectangle(indexOf + 1, rectangle, sender: this);
         }
+
+        return rectangle;
     }
 
     // AoWPanel.pas:82
     // A panel lies in its owner.
-    public override void AddBlitRectangle(ref Rect rectangle, UIComponent? sender) => OwnerComponent!.AddBlitRectangle(ref rectangle, sender: this);
+    public override Rect AddBlitRectangle(Rect rectangle, UIComponent? sender) => OwnerComponent!.AddBlitRectangle(rectangle, sender: this);
 
     // AoWPanel.pas:87
-    public override void AddDrawRectangle(ref Rect rectangle, UIComponent? sender)
+    public override Rect AddDrawRectangle(Rect rectangle, UIComponent? sender)
     {
         if (Masked)
         {
             // A panel lies in its owner.
-            OwnerComponent!.AddDrawRectangle(ref rectangle, sender: this);
+            rectangle = OwnerComponent!.AddDrawRectangle(rectangle, sender: this);
         }
 
         if (WindowStyle != Style.Blank)
         {
-            base.AddDrawRectangle(ref rectangle, sender);
+            rectangle = base.AddDrawRectangle(rectangle, sender);
         }
+
+        return rectangle;
     }
 
     // AoWPanel.pas:76
@@ -407,7 +404,7 @@ public sealed partial class Panel : BaseWindow
 
                 blitRectangle = new Rect(lockedSurface.ClipRectangle.Left, lockedSurface.ClipRectangle.Top, lockedSurface.ClipRectangle.Right, lockedSurface.ClipRectangle.Bottom);
                 // A panel lies in its owner.
-                OwnerComponent!.AddBlitRectangle(ref blitRectangle, sender: this);
+                _ = OwnerComponent!.AddBlitRectangle(blitRectangle, sender: this);
             }
         }
 
@@ -461,9 +458,7 @@ public sealed partial class Panel : BaseWindow
                             lockedSurface.ClipRectangle = oldClip;
                         }
 
-                        Rect entryRectangle = entry.Rectangle;
-                        InvalidateRectangle(0, rectangle: ref entryRectangle, sender: entry.Owner);
-                        entry.Rectangle = entryRectangle;
+                        entry.Rectangle = InvalidateRectangle(0, entry.Rectangle, sender: entry.Owner);
                     }
                 }
                 else
@@ -492,9 +487,7 @@ public sealed partial class Panel : BaseWindow
                         for (int j = 0, last = DrawCount - 1; j <= last; j++)
                         {
                             entry = DrawList[j];
-                            Rect entryRectangle = entry.Rectangle;
-                            InvalidateRectangle(childIndex + 1, rectangle: ref entryRectangle, sender: null);
-                            entry.Rectangle = entryRectangle;
+                            entry.Rectangle = InvalidateRectangle(childIndex + 1, entry.Rectangle, sender: null);
                         }
 
                         DrawCount = 0;
@@ -502,9 +495,9 @@ public sealed partial class Panel : BaseWindow
                         {
                             blitRectangle = new Rect(absoluteLeft + child.WinLeft, absoluteTop + child.WinTop, absoluteLeft + child.WinLeft + child.WinWidth, absoluteTop + child.WinTop + child.WinHeight);
                             // A panel lies in its owner.
-                            OwnerComponent!.AddBlitRectangle(ref blitRectangle, sender: this);
+                            _ = OwnerComponent!.AddBlitRectangle(blitRectangle, sender: this);
                             blitRectangle = new Rect(absoluteLeft + child.WinLeft, absoluteTop + child.WinTop, absoluteLeft + child.WinLeft + child.WinWidth - 1, absoluteTop + child.WinTop + child.WinHeight - 1);
-                            InvalidateRectangle(childIndex + 1, rectangle: ref blitRectangle, sender: child);
+                            _ = InvalidateRectangle(childIndex + 1, rectangle: blitRectangle, sender: child);
                         }
                     }
                 }

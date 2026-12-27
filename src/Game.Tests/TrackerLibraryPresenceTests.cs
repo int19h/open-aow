@@ -223,7 +223,7 @@ public sealed class TrackerLibraryPresenceTests
                 .GetMethods(BindingFlags.Instance | BindingFlags.Public | BindingFlags.DeclaredOnly)
                 .Where(method => method.GetCustomAttribute<TrackerLibraryFactAttribute>() is not null),
         ];
-        Assert.Equal(3, methods.Length);
+        Assert.Equal(6, methods.Length);
         foreach (MethodInfo method in methods)
         {
             Assert.NotNull(method.GetCustomAttribute<TrackerLibraryGuardAttribute>());

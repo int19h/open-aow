@@ -14,15 +14,15 @@ public class SacrificialFlame : CombatSpell
     public SacrificialFlame(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, spellId: SpellId.SacrificialFlame)
     {
         SpellName = AbilityRules.TranslateResourceString(GetEngine(), S: s_sacrificialFlameText);
-        SpellCombatInfo spellCombatInfo = CombatInfo;
-        spellCombatInfo.Attack = 8;
-        spellCombatInfo.Damage = 5;
-        spellCombatInfo.DamageTypes = DamageTypes.Fire;
-        spellCombatInfo.RepeatCount = 1;
-        spellCombatInfo.Range = 12;
-        spellCombatInfo.Radius = 3;
-
-        CombatInfo = spellCombatInfo;
+        CombatInfo = CombatInfo with
+        {
+            Attack = 8,
+            Damage = 5,
+            DamageTypes = DamageTypes.Fire,
+            RepeatCount = 1,
+            Range = 12,
+            Radius = 3
+        };
     }
 
     public override StrikeTargets StrikeReach => StrikeTargets.Units | StrikeTargets.WoodenWalls | StrikeTargets.Structures | StrikeTargets.Terrain;

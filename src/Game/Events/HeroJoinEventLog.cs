@@ -37,10 +37,10 @@ public partial class HeroJoinEventLog(CustomNode? owner, EngineObject holder) : 
     public override bool IsDueAfterBattle(PlayerId? seat, bool hasFallen) => base.IsDueAfterBattle(seat, hasFallen) && IsOfferOpen();
 
     // Hero.PAS:148
-    public override bool Accept(ref string errorText)
+    public override Verdict Accept()
     {
-        bool result = base.Accept(ref errorText);
-        if (result && !GetEngine().StrategicMap.Players.GetPlayers(Player).GetBusy())
+        Verdict verdict = base.Accept();
+        if (verdict.IsAllowed && !GetEngine().StrategicMap.Players.GetPlayers(Player).GetBusy())
         {
             StrategicMap strategicMap = GetEngine().StrategicMap;
             // The dialog and ExecuteAI look up the hero before they accept.
@@ -70,7 +70,7 @@ public partial class HeroJoinEventLog(CustomNode? owner, EngineObject holder) : 
             RefCountedInitialization.HandOffAndRelease(tokenEvent, handOff: () => tokenEventControl.AddEvent(tokenEvent));
         }
 
-        return result;
+        return verdict;
     }
 
     // Hero.PAS:132
@@ -85,8 +85,7 @@ public partial class HeroJoinEventLog(CustomNode? owner, EngineObject holder) : 
             Player? ownPlayer = strategicMap.Players.GetPlayers(Player);
             if (strategicMap.Players.GetPlayers(Player).AIBudget.RequestBudgetExpense(Gold, mana: 0, budget: ownPlayer.AIBudget.DefaultBudget, usePool: true))
             {
-                string errorText = "";
-                if (Accept(ref errorText))
+                if (Accept().IsAllowed)
                 {
                     StrategicMap engineStrategicMap = GetEngine().StrategicMap;
                     Player? ownPlayerForExpense = engineStrategicMap.Players.GetPlayers(Player);

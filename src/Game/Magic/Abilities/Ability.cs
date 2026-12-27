@@ -199,17 +199,15 @@ public class Ability(AbilityId abilityId, CustomNode? owner) : EngineObject(owne
     }
 
     // Ability.PAS:1594
-    public virtual bool CanActivate(AbilityOwner owner, ref string reason)
-    {
-        reason = "";
-        return GetControlType(owner).Contains(AbilityControlTypes.Action);
-    }
+    public virtual Verdict CanActivate(AbilityOwner owner)
+        => GetControlType(owner).Contains(AbilityControlTypes.Action) ? Verdict.Allow : new Verdict.Refused();
 
     // Ability.PAS:1606
-    public virtual bool Activate(AbilityOwner owner, ref string reason)
+    public virtual Verdict Activate(AbilityOwner owner)
     {
         // { The original reports successful activation after releasing the notification. }
-        if (CanActivate(owner, ref reason))
+        Verdict verdict = CanActivate(owner);
+        if (verdict.IsAllowed)
         {
             AbilityActivation info = RefCountedInitialization.Run(
                 () => new AbilityActivation(null),
@@ -220,25 +218,20 @@ public class Ability(AbilityId abilityId, CustomNode? owner) : EngineObject(owne
                     built.UnitId = owner is Troop troop ? troop.UnitId : 0;
                 });
             RefCountedInitialization.HandOffAndRelease(info, handOff: () => GetEngine().StrategicMap.OnAbilityActivated(info));
-            return true;
         }
-        else
-        {
-            return false;
-        }
+
+        return verdict;
     }
 
     // Ability.PAS:1624
-    public virtual bool CanActivateCombat(AbilityOwner owner, out string reason)
-    {
-        reason = "";
-        return GetControlType(owner).Contains(AbilityControlTypes.CombatAction);
-    }
+    public virtual Verdict CanActivateCombat(AbilityOwner owner)
+        => GetControlType(owner).Contains(AbilityControlTypes.CombatAction) ? Verdict.Allow : new Verdict.Refused();
 
     // Ability.PAS:1637
-    public virtual bool ActivateCombat(AbilityOwner owner, out string reason)
+    public virtual Verdict ActivateCombat(AbilityOwner owner)
     {
-        if (CanActivateCombat(owner, out reason))
+        Verdict verdict = CanActivateCombat(owner);
+        if (verdict.IsAllowed)
         {
             AbilityActivation info = RefCountedInitialization.Run(
                 () => new AbilityActivation(null),
@@ -250,12 +243,9 @@ public class Ability(AbilityId abilityId, CustomNode? owner) : EngineObject(owne
                 });
             // A combat activation comes from the battle map.
             RefCountedInitialization.HandOffAndRelease(info, handOff: () => GetEngine().StrategicMap.CombatMap!.OnAbilityActivated(info));
-            return true;
         }
-        else
-        {
-            return false;
-        }
+
+        return verdict;
     }
 
     // Ability.PAS:1560
@@ -277,49 +267,47 @@ public class Ability(AbilityId abilityId, CustomNode? owner) : EngineObject(owne
     public virtual int GetDamageValue(Troop attacker, Troop defender) => 0;
 
     // Ability.PAS:1276
-    public virtual void GetDamageValues(Troop attacker, Troop defender, WallSituation wallSituation, ref AbilityDamageValues damageValues)
+    // The damage value families take the values of the call before and return the new ones. An implementation
+    // that sets only a part of them keeps the rest, and the evaluation loops see it.
+    public virtual AbilityDamageValues GetDamageValues(Troop attacker, Troop defender, WallSituation wallSituation, AbilityDamageValues damageValues)
     {
-        damageValues.SourceDamage = 0;
-        damageValues.SourceCost = 0;
-        damageValues.TargetDamage = 0;
-        damageValues.TargetCost = 0;
+        return damageValues with
+        {
+            SourceDamage = 0,
+            SourceCost = 0,
+            TargetDamage = 0,
+            TargetCost = 0
+        };
     }
 
     // Ability.PAS:1487
-    public virtual void GetOffensiveStrength(AbilityOwner? owner, ref int strength, ref DamageTypes types)
-    {
-        strength = 0;
-        types = s_emptyDamageTypes;
-    }
+    // An ability without a strength of its own returns no strength. Some abilities that take their strength
+    // from a unit return the value that came in for an owner that is no unit.
+    public virtual OffensiveStrength GetOffensiveStrength(AbilityOwner? owner, OffensiveStrength strength) => default;
 
     // Ability.PAS:1287
     // { Original leaves the value at offset 16 untouched. }
-    public virtual void FastBattleGetDamageValues(CombatObject attacker, CombatObject defender, WallSituation wallSituation, ref AbilityDamageValues damageValues)
+    public virtual AbilityDamageValues FastBattleGetDamageValues(CombatObject attacker, CombatObject defender, WallSituation wallSituation, AbilityDamageValues damageValues)
     {
-        damageValues.SourceDamage = 0;
-        damageValues.SourceCost = 0;
-        damageValues.TargetDamage = 0;
-        damageValues.TargetCost = 0;
+        return damageValues with
+        {
+            SourceDamage = 0,
+            SourceCost = 0,
+            TargetDamage = 0,
+            TargetCost = 0
+        };
     }
 
     // Ability.PAS:1313
     public virtual int FastBattleGetDamageValue(CombatObject source, CombatObject target, bool defensive)
-    {
-        AbilityDamageValues values = default;
-        FastBattleGetDamageValues(source, defender: target, wallSituation: (WallSituation)(defensive ? 1 : 0), damageValues: ref values);
-        return values.SourceDamage;
-    }
+        => FastBattleGetDamageValues(source, defender: target, wallSituation: (WallSituation)(defensive ? 1 : 0), damageValues: default).SourceDamage;
 
     // Ability.PAS:1320
-    public virtual void TacticalBattleGetDamageValues(CombatObject attacker, CombatObject defender, ref AbilityDamageValues damageValues) => FastBattleGetDamageValues(attacker, defender, wallSituation: WallSituation.None, ref damageValues);
+    public virtual AbilityDamageValues TacticalBattleGetDamageValues(CombatObject attacker, CombatObject defender, AbilityDamageValues damageValues) => FastBattleGetDamageValues(attacker, defender, wallSituation: WallSituation.None, damageValues);
 
     // Ability.PAS:1324
     public virtual int TacticalBattleGetDamageValue(CombatObject source, CombatObject target)
-    {
-        AbilityDamageValues values = default;
-        TacticalBattleGetDamageValues(source, defender: target, damageValues: ref values);
-        return values.SourceDamage;
-    }
+        => TacticalBattleGetDamageValues(source, defender: target, damageValues: default).SourceDamage;
 
     // Ability.PAS:1568
     public virtual void CombatObjectDestroyed(CombatObject combatObject)
@@ -382,8 +370,7 @@ public class Ability(AbilityId abilityId, CustomNode? owner) : EngineObject(owne
 
         if (mode.Contains(AbilityInfoModes.Statistics))
         {
-            AbilityCombatInfo info = default;
-            GetCombatInfo(null, ref info);
+            AbilityCombatInfo info = GetCombatInfo(null, info: default);
             if (info.Attack != AbilityCombatInfo.None)
             {
                 _ = text.Add($"Attack: {((int)info.Attack).ToString(CultureInfo.InvariantCulture)}");
@@ -422,9 +409,7 @@ public class Ability(AbilityId abilityId, CustomNode? owner) : EngineObject(owne
 
         if (mode.Contains(AbilityInfoModes.Strength))
         {
-            DamageTypes types = default;
-            int strength = default;
-            GetOffensiveStrength(null, ref strength, ref types);
+            int strength = GetOffensiveStrength(null, strength: default).Strength;
             if (strength != 0)
             {
                 _ = text.Add($"Strength: {strength.ToString(CultureInfo.InvariantCulture)}");
@@ -433,14 +418,15 @@ public class Ability(AbilityId abilityId, CustomNode? owner) : EngineObject(owne
     }
 
     // Ability.PAS:1331
-    public virtual void GetCombatInfo(AbilityOwner? owner, ref AbilityCombatInfo info)
-    {
-        ref AbilityCombatInfo abilityCombatInfo = ref info;
-        abilityCombatInfo.Attack = AbilityCombatInfo.None;
-        abilityCombatInfo.Damage = AbilityCombatInfo.None;
-        abilityCombatInfo.DamageTypes = DamageTypes.None;
-        abilityCombatInfo.RepeatCount = AbilityCombatInfo.None;
-    }
+    // The target types stay what the caller passed in. The other values do not depend on it.
+    public virtual AbilityCombatInfo GetCombatInfo(AbilityOwner? owner, AbilityCombatInfo info)
+        => info with
+        {
+            Attack = AbilityCombatInfo.None,
+            Damage = AbilityCombatInfo.None,
+            DamageTypes = DamageTypes.None,
+            RepeatCount = AbilityCombatInfo.None
+        };
 
     // Ability.PAS:1445
     public virtual EngineClass? AbilityDataClass() => default;

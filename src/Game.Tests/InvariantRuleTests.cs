@@ -474,7 +474,19 @@ public sealed class InvariantRuleTests
         AssertBroken(world, rule: "own-abilities");
     }
 
+    [Fact]
+    public void MakeDefaultLevelUnitNamesTheMissingAbility()
+    {
+        using GamePack pack = new(null, holder: EngineFixture.Engine);
+        using IDisposable packScope = EngineFixture.UsePack(pack);
+        using HypotheticalUnit unit = new(null) { Holder = EngineFixture.Engine };
+        InvalidOperationException error = Assert.Throws<InvalidOperationException>(() => unit.MakeDefaultLevelUnit(1));
+        Assert.Equal($"No ability is registered for {AbilityId.Strike}.", error.Message);
+    }
+
     // One owner of each kind outside of the unit registry has the foreign ability, and a registered one that is no violation.
+    // The library kinds are the system item list, a player item list, the system hero list and a player hero list.
+    // The system entry and the player entry of each kind share one library id, and both reports come back.
     [Fact]
     public void TheOwnAbilitiesOfEveryKindOfOwnerAreChecked()
     {
@@ -489,8 +501,19 @@ public sealed class InvariantRuleTests
         int unitResourceIndex = pack.UnitResources.AddChild(unitResource);
         HeroResource heroResource = new(null) { Holder = EngineFixture.Engine };
         int heroResourceIndex = pack.HeroResources.AddChild(heroResource);
-        Item libraryItem = new(null) { Holder = EngineFixture.Engine };
+        Item libraryItem = new(null) { Holder = EngineFixture.Engine, LibraryId = 4 };
         _ = pack.ItemLibraries.SystemLibrary.AddChild(libraryItem);
+        Hero systemLibraryHero = new(null) { Holder = EngineFixture.Engine, HeroResource = heroResource, UnitId = 81, LibraryId = 5 };
+        _ = pack.HeroLibraries.SystemLibrary.AddChild(systemLibraryHero);
+        using ItemLibrary playerItemLibrary = new(pack.ItemLibraries.Libraries) { Name = "PlayerRelics" };
+        Item playerLibraryItem = new(null) { Holder = EngineFixture.Engine, LibraryId = 4 };
+        playerLibraryItem.SetOwner(playerItemLibrary);
+        OwningNode heroLibraries = (OwningNode)typeof(HeroLibraryManager).GetField("_libraries", bindingAttr: BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(pack.HeroLibraries)!;
+        using HeroLibrary playerHeroLibrary = new(heroLibraries) { Holder = EngineFixture.Engine, LibraryName = "PlayerHeroes" };
+        Hero playerLibraryHero = new(null) { Holder = EngineFixture.Engine, HeroResource = heroResource, UnitId = 82, LibraryId = 5 };
+        playerLibraryHero.SetOwner(playerHeroLibrary);
+        Assert.Equal(libraryItem.LibraryId, playerLibraryItem.LibraryId);
+        Assert.Equal(systemLibraryHero.LibraryId, playerLibraryHero.LibraryId);
         Item dropped = new(null) { Holder = EngineFixture.Engine };
         world.Map.ItemControl.RegisterItem(dropped);
         Hero hero = new(null) { Holder = EngineFixture.Engine, HeroResource = heroResource, UnitId = 77 };
@@ -504,7 +527,7 @@ public sealed class InvariantRuleTests
         AbilityOwner[] owners =
         [
             unitResource.Abilities[(int)Unit.Rank.None], unitResource.Abilities[(int)Unit.Rank.Silver], unitResource.Abilities[(int)Unit.Rank.Gold],
-            heroResource.Abilities, libraryItem, dropped, hero, setup, worn, carried,
+            heroResource.Abilities, libraryItem, systemLibraryHero, playerLibraryItem, playerLibraryHero, dropped, hero, setup, worn, carried,
         ];
         foreach (AbilityOwner owner in owners)
         {
@@ -520,7 +543,9 @@ public sealed class InvariantRuleTests
         string[] expected =
         [
             $"unit-resource-none{unitResourceIndex}", $"unit-resource-silver{unitResourceIndex}", $"unit-resource-gold{unitResourceIndex}",
-            $"hero-resource{heroResourceIndex}", $"library-item{libraryItem.LibraryId}", $"i{dropped.ItemId}", "h77", "leader-setup1", "leader-setup1:worn2", "leader-setup1:bag3",
+            $"hero-resource{heroResourceIndex}", $"library-item{libraryItem.LibraryId}", $"library-hero{systemLibraryHero.LibraryId}",
+            $"library-item:{playerItemLibrary.Name}{playerLibraryItem.LibraryId}", $"library-hero:{playerHeroLibrary.LibraryName}{playerLibraryHero.LibraryId}",
+            $"i{dropped.ItemId}", "h77", "leader-setup1", "leader-setup1:worn2", "leader-setup1:bag3",
         ];
         Assert.Equal(
             expected.Select(name => $"own-abilities:{name}:a{stranger.AbilityId.Value}").Order(StringComparer.Ordinal),

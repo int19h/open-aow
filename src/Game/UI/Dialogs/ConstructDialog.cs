@@ -130,17 +130,12 @@ public sealed partial class ConstructDialog(UIContext ui) : UIModule(ui)
             // ValidateSubject found the unit, and each row carries its construction.
             Troop unit = UI.Engine.StrategicMap.UnitControl.FindUnitInPlay(Request.UnitId)!;
             ConstructionControl control = ConstructionList.Items.Objects[ConstructionList.Selected]!;
-            string reason = "";
-            if (control.CanConstruct(unit, ref reason))
+            if (UI.Engine.StrategicMap.WarnUnlessAllowed(control.CanConstruct(unit)))
             {
                 if (control.Construct(unit))
                 {
                     Window.Visible = false;
                 }
-            }
-            else
-            {
-                UI.Engine.StrategicMap.ShowWarning(reason);
             }
         }
     }

@@ -14,15 +14,15 @@ public class SacredWrath : CombatSpell
     public SacredWrath(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, spellId: SpellId.SacredWrath)
     {
         SpellName = AbilityRules.TranslateResourceString(GetEngine(), S: s_sacredWrathText);
-        SpellCombatInfo spellCombatInfo = CombatInfo;
-        spellCombatInfo.Attack = 6;
-        spellCombatInfo.Damage = 5;
-        spellCombatInfo.DamageTypes = DamageTypes.Holy;
-        spellCombatInfo.RepeatCount = 1;
-        spellCombatInfo.Range = 8;
-        spellCombatInfo.Radius = 3;
-
-        CombatInfo = spellCombatInfo;
+        CombatInfo = CombatInfo with
+        {
+            Attack = 6,
+            Damage = 5,
+            DamageTypes = DamageTypes.Holy,
+            RepeatCount = 1,
+            Range = 8,
+            Radius = 3
+        };
     }
 
     private static readonly string s_sacredWrathText = "Sacred Wrath";

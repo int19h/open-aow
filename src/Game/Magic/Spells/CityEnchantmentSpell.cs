@@ -66,8 +66,7 @@ public class CityEnchantmentSpell(CustomNode? owner, EngineObject holder, SpellI
             // { Original uses mana upkeep for mana and city priority for upkeep. }
             // Valid from here on says that the city is there.
             canCast = canCast && ValidTargetCity(source, targetCity!);
-            string reason = "";
-            canCast = canCast && source.CanCastSpell(SpellId, ref reason);
+            canCast = canCast && source.CanCastSpell(SpellId).IsAllowed;
             if (canCast)
             {
                 if ((AICastSituation.Contains(CityEnchantmentCastSpellSituations.LeaderInCity) && source is Leader) || (AICastSituation.Contains(CityEnchantmentCastSpellSituations.Hex4City) && targetCity!.Size == 4) || (AICastSituation.Contains(CityEnchantmentCastSpellSituations.Hex3City) && targetCity!.Size == 3))
@@ -84,16 +83,15 @@ public class CityEnchantmentSpell(CustomNode? owner, EngineObject holder, SpellI
     // CitySpells.pas:623
     public override bool AIExecuteCastSpellAction(Troop source)
     {
-        string reason = "";
         MapCoordinate location = source.GetLocation();
         int x = location.X;
         int y = location.Y;
         int mapLevel = location.MapLevel;
         City? targetCity = GetEngine().StrategicMap.MapContainer.GetField(x, y, mapLevel).FindNoneTransparentHexSprite<City>();
-        if (targetCity is not null && ValidTargetCity(source, targetCity) && source.CanCastSpell(SpellId, ref reason))
+        if (targetCity is not null && ValidTargetCity(source, targetCity) && source.CanCastSpell(SpellId).IsAllowed)
         {
             _ = AICastSpellExpenseMade(source, budget: GetCastingManaWithOriginalSlip(), mana: ManaUpkeep, upkeep: AIBudget);
-            if (source.CanCastSpellInstantly(SpellId, mana: GetCastingManaWithOriginalSlip(), ref reason))
+            if (source.CanCastSpellInstantly(SpellId, mana: GetCastingManaWithOriginalSlip()).IsAllowed)
             {
                 return TargetSelected(source, x, y, mapLevel);
             }

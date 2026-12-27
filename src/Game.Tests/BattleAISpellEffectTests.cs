@@ -59,13 +59,13 @@ public sealed class BattleAISpellEffectTests
 
         public void Reset() => CalledGetCombatInfo = false;
 
-        public override void GetCombatInfo(Troop? source, ref SpellCombatInfo info)
+        public override SpellCombatInfo GetCombatInfo(Troop? source)
         {
             CalledGetCombatInfo = true;
-            info = default;
+            return default;
         }
 
-        public override void GetCombatDamageValues(CombatObject? source, CombatObject? target, ref AbilityDamageValues values) => values = default;
+        public override AbilityDamageValues GetCombatDamageValues(CombatObject? source, CombatObject? target) => default;
     }
 
     private sealed class ProbeAbility(CustomNode? owner, EngineObject holder, AbilityId abilityId) : TouchAbility(owner, holder: holder, abilityId: abilityId)
@@ -74,14 +74,14 @@ public sealed class BattleAISpellEffectTests
 
         public void Reset() => RecordedBranch = ExitBranch;
 
-        public override void GetCombatInfo(AbilityOwner? owner, ref AbilityCombatInfo info) => info = default;
+        public override AbilityCombatInfo GetCombatInfo(AbilityOwner? owner, AbilityCombatInfo info) => default;
 
         public override bool CanTouch(CombatObject? source, CombatObject? target) => true;
 
-        public override void TacticalBattleGetDamageValues(CombatObject? attacker, CombatObject? defender, ref AbilityDamageValues damageValues)
+        public override AbilityDamageValues TacticalBattleGetDamageValues(CombatObject? attacker, CombatObject? defender, AbilityDamageValues damageValues)
         {
             RecordedBranch = AbilityTouchBranch;
-            damageValues = default;
+            return default;
         }
 
         public override int TacticalBattleGetDamageValue(CombatObject source, CombatObject? target)

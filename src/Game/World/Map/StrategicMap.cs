@@ -177,16 +177,6 @@ public sealed partial class StrategicMap : GameMap, IPlayerListObserver
 
     public event EventHandler? SeatedPlayerChanged;
 
-    // MapControl subscribes. Nothing in the port raises the event, so the backing field stays.
-    [SuppressMessage("Style", "IDE0052:Remove unread private members", Justification = "MapControl subscribes. Nothing in the port raises CombatTriggered.")]
-    private EventHandler<BattleEventArgs>? _combatTriggered;
-
-    public event EventHandler<BattleEventArgs>? CombatTriggered
-    {
-        add => _combatTriggered += value;
-        remove => _combatTriggered -= value;
-    }
-
     public event EventHandler<PlayerIndexEventArgs>? PlayerTerminated;
 
     public event EventHandler? GameEnded;
@@ -235,8 +225,6 @@ public sealed partial class StrategicMap : GameMap, IPlayerListObserver
 
     private int _updateVisibilityLockCount;
     private bool _visibilityChanged;
-    private readonly int _armyUpdateCount;
-    private readonly int _structureUpdateCount;
     private int _unitUpdateCount;
 
     // Issue 326 keeps the ordered store: TargetSelectionControl.UnitChanged deactivates the target
@@ -368,7 +356,6 @@ public sealed partial class StrategicMap : GameMap, IPlayerListObserver
         LeaderChanged = null;
         teardown.Step("player control", step: () => PlayerControlOrNull?.Dispose());
         teardown.Step("text control", step: () => TextControl?.Dispose());
-        _combatTriggered = null;
         PlayerChanged = null;
         ExecutingEventLog = null;
         AbilityActivated = null;
@@ -928,68 +915,84 @@ public sealed partial class StrategicMap : GameMap, IPlayerListObserver
     // A save can hold more than one army on a hex. When the army the hex shows was moving and
     // another army on it was not, that resting army keeps the hex. Two movers and one army that
     // rested follow the same rule. The count of movers is not part of it. Otherwise the army
-    // that the map shows stays. Each crowded hex is separated once, so the walk order does not
-    // leave an extra army behind (deviations.md sections 220 and 320).
-    private void SeparateArmies()
+    // that the map shows stays. Each field is visited once (deviations.md sections 220 and 320).
+    // An army that finds no free hex stays on the crowded hex, and the map writes one log line
+    // for that army. After every field is separated, the pass forgets the stored move of each
+    // army it saw on a field. A player list is not required.
+    internal void SeparateArmies()
     {
-        List<MapField> separated = [];
-        for (int playerIndex = 0; playerIndex < Players.Count; playerIndex++)
+        List<Army> seen = [];
+        for (int levelIndex = 0; levelIndex < MapContainer.LevelCount; levelIndex++)
         {
-            ArmyCollection armies = Players.GetPlayers(playerIndex).Armies;
-            for (int armyIndex = armies.Count - 1; armyIndex >= 0; armyIndex--)
+            MapLevel level = MapContainer.GetMapLevel(levelIndex);
+            for (int y = 0; y < level.Height; y++)
             {
-                Army army = armies[armyIndex];
-                if (army.GetArmyHexSprite() is not { Owner: { } field } shown || separated.Contains(field))
+                for (int x = 0; x < level.Width; x++)
                 {
-                    continue;
-                }
-
-                List<ArmyHexSprite> occupants = [];
-                foreach (ArmyHexSprite sprite in field.HexSpriteList.OfType<ArmyHexSprite>())
-                {
-                    if (sprite.Owner == field)
+                    MapField field = level.GetField(x, y);
+                    foreach (ArmyHexSprite sprite in field.HexSpriteList.OfType<ArmyHexSprite>())
                     {
-                        occupants.Add(sprite);
+                        if (sprite.Owner == field)
+                        {
+                            seen.Add(sprite.Army);
+                        }
                     }
-                }
 
-                if (occupants.Count < 2)
-                {
-                    continue;
-                }
-
-                separated.Add(field);
-                ArmyHexSprite keeper = shown;
-                ArmyHexSprite? resting = null;
-                foreach (ArmyHexSprite sprite in occupants)
-                {
-                    if (!sprite.Army.HadStoredMove())
-                    {
-                        resting ??= sprite;
-                    }
-                }
-
-                if (resting is not null && shown.Army.HadStoredMove())
-                {
-                    keeper = resting;
-                }
-
-                foreach (ArmyHexSprite sprite in occupants)
-                {
-                    if (sprite != keeper)
-                    {
-                        _ = sprite.Place(field.HexX, field.HexY, field.HexLevel, mode: ArmyPlaceModes.ScanArea | ArmyPlaceModes.EnableOwnPlayerLocation);
-                    }
+                    SeparateCrowdedField(field);
                 }
             }
         }
 
-        for (int playerIndex = 0; playerIndex < Players.Count; playerIndex++)
+        for (int i = 0; i < seen.Count; i++)
         {
-            ArmyCollection armies = Players.GetPlayers(playerIndex).Armies;
-            for (int armyIndex = 0; armyIndex < armies.Count; armyIndex++)
+            seen[i].ForgetStoredMove();
+        }
+    }
+
+    private void SeparateCrowdedField(MapField field)
+    {
+        if (field.GetArmyHexSprite() is not ArmyHexSprite shown)
+        {
+            return;
+        }
+
+        List<ArmyHexSprite> occupants = [];
+        foreach (ArmyHexSprite sprite in field.HexSpriteList.OfType<ArmyHexSprite>())
+        {
+            if (sprite.Owner == field)
             {
-                armies[armyIndex].ForgetStoredMove();
+                occupants.Add(sprite);
+            }
+        }
+
+        if (occupants.Count < 2)
+        {
+            return;
+        }
+
+        ArmyHexSprite keeper = shown;
+        ArmyHexSprite? resting = null;
+        foreach (ArmyHexSprite sprite in occupants)
+        {
+            if (!sprite.Army.HadStoredMove())
+            {
+                resting ??= sprite;
+            }
+        }
+
+        if (resting is not null && shown.Army.HadStoredMove())
+        {
+            keeper = resting;
+        }
+
+        foreach (ArmyHexSprite sprite in occupants)
+        {
+            if (sprite != keeper
+                && !sprite.Place(field.HexX, y: field.HexY, mapLevel: field.HexLevel, mode: ArmyPlaceModes.ScanArea | ArmyPlaceModes.EnableOwnPlayerLocation))
+            {
+                HostLog.Warning(
+                    RtlHost.Logger,
+                    text: $"No free hex for an army at {field.HexX}, {field.HexY} on level {field.HexLevel}.");
             }
         }
     }
@@ -1641,15 +1644,12 @@ public sealed partial class StrategicMap : GameMap, IPlayerListObserver
         }
     }
 
-    // AoWHSMap.PAS:1855
+    // AoWHSMap.PAS:1855. BeginArmyUpdate has no caller in the original, so the notify is not held back.
     public void NotifyArmyChanged(Army? army)
     {
-        if (_armyUpdateCount == 0)
-        {
-            EventHandler<ArmyEventArgs>? handlers = ArmyChanged;
-            EventChecks.AtMostOneHandler(handlers, owner: this, eventName: nameof(ArmyChanged));
-            handlers?.Invoke(this, e: new ArmyEventArgs(army));
-        }
+        EventHandler<ArmyEventArgs>? handlers = ArmyChanged;
+        EventChecks.AtMostOneHandler(handlers, owner: this, eventName: nameof(ArmyChanged));
+        handlers?.Invoke(this, e: new ArmyEventArgs(army));
     }
 
     // AoWHSMap.PAS:1860
@@ -1657,15 +1657,12 @@ public sealed partial class StrategicMap : GameMap, IPlayerListObserver
         // TArmy.Destroy passes its Self pointer
         => ArmyDestroyed?.Invoke(this, e: new ArmyEventArgs(army));
 
-    // AoWHSMap.PAS:1877
+    // AoWHSMap.PAS:1877. BeginStructureUpdate has no caller in the original, so the notify is not held back.
     public void NotifyStructureChanged(Structure? structure)
     {
-        if (_structureUpdateCount == 0)
-        {
-            EventHandler<StructureEventArgs>? handlers = StructureChanged;
-            EventChecks.AtMostOneHandler(handlers, owner: this, eventName: nameof(StructureChanged));
-            handlers?.Invoke(this, e: new StructureEventArgs(structure));
-        }
+        EventHandler<StructureEventArgs>? handlers = StructureChanged;
+        EventChecks.AtMostOneHandler(handlers, owner: this, eventName: nameof(StructureChanged));
+        handlers?.Invoke(this, e: new StructureEventArgs(structure));
     }
 
     // AoWHSMap.PAS:1882

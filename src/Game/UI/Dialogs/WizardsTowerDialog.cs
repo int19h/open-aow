@@ -61,11 +61,7 @@ public sealed partial class WizardsTowerDialog(UIContext ui) : UIModule(ui)
     public void BuyBtnClick()
     {
         UI.General.PlayButtonSound(0);
-        if (!Event.Tower.Buy(UI.Engine.StrategicMap.SeatedPlayer, out string reason))
-        {
-            UI.Engine.StrategicMap.ShowWarning(reason);
-        }
-        else
+        if (UI.Engine.StrategicMap.WarnUnlessAllowed(Event.Tower.Buy(UI.Engine.StrategicMap.SeatedPlayer)))
         {
             Window.Visible = false;
         }

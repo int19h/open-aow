@@ -21,7 +21,7 @@ public class BuildRoadsControl(CustomNode? owner) : ConstructionControl(owner)
     }
 
     // AoWAb.PAS:5464
-    public override bool CanConstruct(Troop troop, ref string reason)
+    public override Verdict CanConstruct(Troop troop)
     {
         MapCoordinate location = troop.GetLocation();
         _ = location.X;
@@ -29,22 +29,19 @@ public class BuildRoadsControl(CustomNode? owner) : ConstructionControl(owner)
         int mapLevel = location.MapLevel;
         if (mapLevel == 0)
         {
-            return base.CanConstruct(troop, ref reason);
+            return base.CanConstruct(troop);
         }
         else
         {
             string roads = AbilityRules.TranslateResourceString(GetEngine(), S: s_roadsText);
-            reason = AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), S: GameText.CannotBuildUndergroundFormat), arguments: [roads]);
+            return new Verdict.Refused(AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), S: GameText.CannotBuildUndergroundFormat), arguments: [roads]));
         }
-
-        return false;
     }
 
     // AoWAb.PAS:5476
     public override bool Construct(Troop troop)
     {
-        string reason = "";
-        if (CanConstruct(troop, ref reason))
+        if (CanConstruct(troop).IsAllowed)
         {
             GetEngine().StrategicMap.SelectedArmy.SelectBuildRoad(troop);
             return true;

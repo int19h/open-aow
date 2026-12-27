@@ -93,21 +93,21 @@ public sealed partial class CastUnitSpellDialog(UIContext ui) : UIModule(ui)
     // AoWCastUnitSpellDlg.pas:117
     public void CastButClick()
     {
-        string reason = "";
         UI.General.PlayButtonSound(0);
         if (!Window.ValidateSubject())
         {
             return;
         }
 
-        if (Caster.CanCast(ref reason))
+        Verdict verdict = Caster.CanCast();
+        if (verdict.IsAllowed)
         {
             _ = Caster.Cast();
             Window.Visible = false;
         }
         else
         {
-            UI.Engine.StrategicMap.ShowMessage(reason);
+            UI.Engine.StrategicMap.ShowMessage(verdict.Text ?? "");
         }
     }
 
@@ -192,8 +192,7 @@ public sealed partial class CastUnitSpellDialog(UIContext ui) : UIModule(ui)
             SelectionInfoLabel.Text = "";
             return;
         }
-        string reason = "";
-        SelectionInfoLabel.TextColor = Caster.CanCast(ref reason) ? Color.Black : new Color(149, 0, 0);
+        SelectionInfoLabel.TextColor = Caster.CanCast().IsAllowed ? Color.Black : new Color(149, 0, 0);
         // AoW.exe loads the two-byte separator
         SelectionInfoLabel.Text = $"{UI.Engine.TranslateResourceString(s_requiredManaText)}: {Caster.GetRequiredMana().ToString(CultureInfo.InvariantCulture)}";
     }

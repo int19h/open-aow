@@ -223,85 +223,97 @@ public partial class DiplomaticAction(CustomNode? owner) : EngineObject(owner), 
     }
 
     // Diplomacy.pas:1081
-    public virtual bool Send(ref string errorText)
+    public virtual Verdict Send()
     {
-        if (CanSend().IsAllowedElse(ref errorText) && !GetEngine().StrategicMap.Players.GetPlayers(Source).GetBusy())
+        Verdict verdict = CanSend();
+        if (!verdict.IsAllowed)
         {
-            Day = GetEngine().StrategicMap.Day;
-            // The initialize step below sets it.
-            TokenControl tokenEventControl = null!;
-            DiplomaticActionTokenEvent tokenEvent = RefCountedInitialization.Run(
-                () => new DiplomaticActionTokenEvent(null),
-                initialize: built =>
-                {
-                    built.Holder = CreationHolder();
-                    built.SetDiplomaticAction(this);
-                    built.Operation = 0;
-                    tokenEventControl = GetEngine().StrategicMap.TokenManager.TokenControls[Source];
-                });
-            RefCountedInitialization.HandOffAndRelease(tokenEvent, handOff: () => tokenEventControl.AddEvent(tokenEvent));
-            return true;
+            return verdict;
         }
-        else
+
+        if (GetEngine().StrategicMap.Players.GetPlayers(Source).GetBusy())
         {
-            return false;
+            return new Verdict.Refused();
         }
+
+        Day = GetEngine().StrategicMap.Day;
+        // The initialize step below sets it.
+        TokenControl tokenEventControl = null!;
+        DiplomaticActionTokenEvent tokenEvent = RefCountedInitialization.Run(
+            () => new DiplomaticActionTokenEvent(null),
+            initialize: built =>
+            {
+                built.Holder = CreationHolder();
+                built.SetDiplomaticAction(this);
+                built.Operation = 0;
+                tokenEventControl = GetEngine().StrategicMap.TokenManager.TokenControls[Source];
+            });
+        RefCountedInitialization.HandOffAndRelease(tokenEvent, handOff: () => tokenEventControl.AddEvent(tokenEvent));
+        return verdict;
     }
 
     // Diplomacy.pas:920
-    public virtual bool CanAccept(string errorText) => Reaction == DiplomaticActionReaction.None;
+    public virtual Verdict CanAccept() => Reaction == DiplomaticActionReaction.None ? Verdict.Allow : new Verdict.Refused();
 
     // Diplomacy.pas:923
-    public virtual bool Accept(string errorText)
+    public virtual Verdict Accept()
     {
-        if (CanAccept(errorText) && !GetEngine().StrategicMap.Players.GetPlayers(Target).GetBusy())
+        Verdict verdict = CanAccept();
+        if (!verdict.IsAllowed)
         {
-            // The initialize step below sets it.
-            TokenControl tokenEventControl = null!;
-            DiplomaticActionTokenEvent tokenEvent = RefCountedInitialization.Run(
-                () => new DiplomaticActionTokenEvent(null),
-                initialize: built =>
-                {
-                    built.Holder = CreationHolder();
-                    built.SetDiplomaticAction(this);
-                    built.Operation = 1;
-                    tokenEventControl = GetEngine().StrategicMap.TokenManager.TokenControls[Target];
-                });
-            RefCountedInitialization.HandOffAndRelease(tokenEvent, handOff: () => tokenEventControl.AddEvent(tokenEvent));
-            return true;
+            return verdict;
         }
-        else
+
+        if (GetEngine().StrategicMap.Players.GetPlayers(Target).GetBusy())
         {
-            return false;
+            return new Verdict.Refused();
         }
+
+        // The initialize step below sets it.
+        TokenControl tokenEventControl = null!;
+        DiplomaticActionTokenEvent tokenEvent = RefCountedInitialization.Run(
+            () => new DiplomaticActionTokenEvent(null),
+            initialize: built =>
+            {
+                built.Holder = CreationHolder();
+                built.SetDiplomaticAction(this);
+                built.Operation = 1;
+                tokenEventControl = GetEngine().StrategicMap.TokenManager.TokenControls[Target];
+            });
+        RefCountedInitialization.HandOffAndRelease(tokenEvent, handOff: () => tokenEventControl.AddEvent(tokenEvent));
+        return verdict;
     }
 
     // Diplomacy.pas:974
-    public virtual bool CanReject(string errorText) => Reaction == DiplomaticActionReaction.None;
+    public virtual Verdict CanReject() => Reaction == DiplomaticActionReaction.None ? Verdict.Allow : new Verdict.Refused();
 
     // Diplomacy.pas:977
-    public virtual bool Reject(string errorText)
+    public virtual Verdict Reject()
     {
-        if (CanReject(errorText) && !GetEngine().StrategicMap.Players.GetPlayers(Target).GetBusy())
+        Verdict verdict = CanReject();
+        if (!verdict.IsAllowed)
         {
-            // The initialize step below sets it.
-            TokenControl tokenEventControl = null!;
-            DiplomaticActionTokenEvent tokenEvent = RefCountedInitialization.Run(
-                () => new DiplomaticActionTokenEvent(null),
-                initialize: built =>
-                {
-                    built.Holder = CreationHolder();
-                    built.SetDiplomaticAction(this);
-                    built.Operation = 2;
-                    tokenEventControl = GetEngine().StrategicMap.TokenManager.TokenControls[Target];
-                });
-            RefCountedInitialization.HandOffAndRelease(tokenEvent, handOff: () => tokenEventControl.AddEvent(tokenEvent));
-            return true;
+            return verdict;
         }
-        else
+
+        if (GetEngine().StrategicMap.Players.GetPlayers(Target).GetBusy())
         {
-            return false;
+            return new Verdict.Refused();
         }
+
+        // The initialize step below sets it.
+        TokenControl tokenEventControl = null!;
+        DiplomaticActionTokenEvent tokenEvent = RefCountedInitialization.Run(
+            () => new DiplomaticActionTokenEvent(null),
+            initialize: built =>
+            {
+                built.Holder = CreationHolder();
+                built.SetDiplomaticAction(this);
+                built.Operation = 2;
+                tokenEventControl = GetEngine().StrategicMap.TokenManager.TokenControls[Target];
+            });
+        RefCountedInitialization.HandOffAndRelease(tokenEvent, handOff: () => tokenEventControl.AddEvent(tokenEvent));
+        return verdict;
     }
 
     // Diplomacy.pas:505

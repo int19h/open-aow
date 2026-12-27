@@ -36,29 +36,24 @@ public sealed class CombatFire(CustomNode? owner) : SingleHexSprite(owner), ITur
     public override int GetShowPriority() => 1_811_939_328;
 
     // CombatFire.pas:146
-    public override void CanMoveOn(in HexSpriteMoveOnInfo info, ref HexSpriteMoveOnResult moveResult)
+    public override HexSpriteMoveOnResult CanMoveOn(in HexSpriteMoveOnInfo info, HexSpriteMoveOnResult moveResult)
     {
         if (info.HexNumber == 0)
         {
             // A negative cost is impassable (docs/specs/deviations.md section 44). The penalty is not added to it.
             if (moveResult.Code < 0)
             {
-                return;
+                return moveResult;
             }
 
             int penalty = ((CombatMoveControl)info.Sender).UnitHexSprite.Unit.GetAbilityEnabled(AbilityId.FireImmunity)
                 ? 0
                 : ((CombatMoveControl)info.Sender).UnitHexSprite.Unit.GetAbilityEnabled(AbilityId.FireProtection) ? 10 : 20;
 
-            if (moveResult.Code > 127 - penalty)
-            {
-                moveResult.Code = 127;
-            }
-            else
-            {
-                moveResult.Code += penalty;
-            }
+            return moveResult with { Code = moveResult.Code > 127 - penalty ? 127 : moveResult.Code + penalty };
         }
+
+        return moveResult;
     }
 
     // CombatFire.pas:89

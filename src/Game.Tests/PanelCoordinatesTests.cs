@@ -179,8 +179,7 @@ public sealed class PanelCoordinatesTests
         nearBox.IsDrawn = true;
         farBox.IsDrawn = true;
 
-        Rect rectangle = new(225, 135, 234, 144);
-        panel.InvalidateRectangle(0, ref rectangle, sender: null);
+        _ = panel.InvalidateRectangle(0, rectangle: new Rect(225, 135, 234, 144), sender: null);
 
         Assert.False(farBox.IsDrawn);
         Assert.True(nearBox.IsDrawn);

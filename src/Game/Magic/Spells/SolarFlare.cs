@@ -14,14 +14,14 @@ public class SolarFlare : CombatSpell
     public SolarFlare(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, spellId: SpellId.SolarFlare)
     {
         SpellName = AbilityRules.TranslateResourceString(GetEngine(), S: s_solarFlareText);
-        SpellCombatInfo spellCombatInfo = CombatInfo;
-        spellCombatInfo.Attack = 8;
-        spellCombatInfo.Damage = 4;
-        spellCombatInfo.DamageTypes = DamageTypes.Holy;
-        spellCombatInfo.RepeatCount = 1;
-        spellCombatInfo.Range = 12;
-
-        CombatInfo = spellCombatInfo;
+        CombatInfo = CombatInfo with
+        {
+            Attack = 8,
+            Damage = 4,
+            DamageTypes = DamageTypes.Holy,
+            RepeatCount = 1,
+            Range = 12
+        };
     }
 
     private static readonly string s_solarFlareText = "Solar Flare";

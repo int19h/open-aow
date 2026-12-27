@@ -971,102 +971,69 @@ public sealed partial class CityScreen(UIContext ui) : UIModule(ui)
                 UI.Engine.StrategicMap.TutorialControl.ShowMessage(57, immediate: true, onceOnly: true);
                 break;
             case 1:
-                string reason = "";
                 switch (_action)
                 {
                     case CityAction.Trade:
-                        (bool canTrade, reason) = City.CanTrade(false);
-                        if (canTrade)
+                        if (UI.Engine.StrategicMap.WarnUnlessAllowed(City.CanTrade(false)))
                         {
                             _ = City.Trade(false);
                             SetMode(0);
                         }
-                        else
-                        {
-                            UI.Engine.StrategicMap.ShowWarning(reason);
-                        }
 
                         break;
                     case CityAction.Loot:
-                        (bool canLoot, reason) = City.CanLoot();
-                        if (canLoot)
+                        if (UI.Engine.StrategicMap.WarnUnlessAllowed(City.CanLoot()))
                         {
                             _ = City.Loot();
                             SetMode(0);
                         }
-                        else
-                        {
-                            UI.Engine.StrategicMap.ShowWarning(reason);
-                        }
 
                         break;
                     case CityAction.Raze:
-                        if (City.CanRaze(UI.Engine.StrategicMap.SeatedPlayer, ref reason))
+                        if (UI.Engine.StrategicMap.WarnUnlessAllowed(City.CanRaze(UI.Engine.StrategicMap.SeatedPlayer)))
                         {
                             _ = City.Raze(UI.Engine.StrategicMap.SeatedPlayer);
                             Window.Visible = false;
                         }
-                        else
-                        {
-                            UI.Engine.StrategicMap.ShowWarning(reason);
-                        }
 
                         break;
                     case CityAction.Upgrade:
-                        if (City.CanUpgrade(false).IsAllowedElse(ref reason))
+                        if (UI.Engine.StrategicMap.WarnUnlessAllowed(City.CanUpgrade(false)))
                         {
                             _ = City.Upgrade(false);
                             SetMode(0);
                         }
-                        else
-                        {
-                            UI.Engine.StrategicMap.ShowWarning(reason);
-                        }
 
                         break;
                     case CityAction.Fortify:
-                        if (City.CanFortify(false).IsAllowedElse(ref reason))
+                        if (UI.Engine.StrategicMap.WarnUnlessAllowed(City.CanFortify(false)))
                         {
                             _ = City.Fortify(false);
                             SetMode(0);
                         }
-                        else
-                        {
-                            UI.Engine.StrategicMap.ShowWarning(reason);
-                        }
 
                         break;
                     case CityAction.Produce:
-                        (bool canProduce, reason) = City.CanProduce(_productionIndex, queue: false);
-                        if (canProduce)
+                        if (UI.Engine.StrategicMap.WarnUnlessAllowed(City.CanProduce(_productionIndex, queue: false)))
                         {
                             UI.Engine.StrategicMap.TutorialControl.ShowMessage(59, immediate: true, onceOnly: true);
                             _ = City.Produce(_productionIndex, queue: false);
                             SetMode(0);
                         }
-                        else
-                        {
-                            UI.Engine.StrategicMap.ShowWarning(reason);
-                        }
 
                         break;
                     case CityAction.Research:
-                        if (City.CanResearch(_productionIndex, queue: false).IsAllowedElse(ref reason))
+                        if (UI.Engine.StrategicMap.WarnUnlessAllowed(City.CanResearch(_productionIndex, queue: false)))
                         {
                             _ = City.Research(_productionIndex, queue: false);
                             SetMode(0);
-                        }
-                        else
-                        {
-                            UI.Engine.StrategicMap.ShowWarning(reason);
                         }
 
                         break;
                     case CityAction.Migrate:
                         // Every row of the list holds its race.
                         int race = MigrationRaceList.Items.Objects[MigrationRaceList.Selected]!.Race;
-                        (bool canMigrate, reason) = City.CanMigrate(race);
-                        if (canMigrate)
+                        if (City.CanMigrate(race).IsAllowed)
                         {
                             UI.Engine.StrategicMap.TutorialControl.ShowMessage(66, immediate: true, onceOnly: true);
                             _ = City.Migrate(race);
@@ -1095,66 +1062,43 @@ public sealed partial class CityScreen(UIContext ui) : UIModule(ui)
     // AoWCityScreen.pas:437
     public void CityBtn2Click()
     {
-        string reason = "";
         switch (_mode)
         {
             case 1:
                 switch (_action)
                 {
                     case CityAction.Trade:
-                        (bool canTrade, reason) = City.CanTrade(true);
-                        if (canTrade)
+                        if (UI.Engine.StrategicMap.WarnUnlessAllowed(City.CanTrade(true)))
                         {
                             _ = City.Trade(true);
-                        }
-                        else
-                        {
-                            UI.Engine.StrategicMap.ShowWarning(reason);
                         }
 
                         break;
                     case CityAction.Upgrade:
-                        if (City.CanUpgrade(true).IsAllowedElse(ref reason))
+                        if (UI.Engine.StrategicMap.WarnUnlessAllowed(City.CanUpgrade(true)))
                         {
                             _ = City.Upgrade(true);
-                        }
-                        else
-                        {
-                            UI.Engine.StrategicMap.ShowWarning(reason);
                         }
 
                         break;
                     case CityAction.Fortify:
-                        if (City.CanFortify(true).IsAllowedElse(ref reason))
+                        if (UI.Engine.StrategicMap.WarnUnlessAllowed(City.CanFortify(true)))
                         {
                             _ = City.Fortify(true);
-                        }
-                        else
-                        {
-                            UI.Engine.StrategicMap.ShowWarning(reason);
                         }
 
                         break;
                     case CityAction.Produce:
-                        (bool canProduce, reason) = City.CanProduce(_productionIndex, queue: true);
-                        if (canProduce)
+                        if (UI.Engine.StrategicMap.WarnUnlessAllowed(City.CanProduce(_productionIndex, queue: true)))
                         {
                             _ = City.Produce(_productionIndex, queue: true);
-                        }
-                        else
-                        {
-                            UI.Engine.StrategicMap.ShowWarning(reason);
                         }
 
                         break;
                     case CityAction.Research:
-                        if (City.CanResearch(_productionIndex, queue: true).IsAllowedElse(ref reason))
+                        if (UI.Engine.StrategicMap.WarnUnlessAllowed(City.CanResearch(_productionIndex, queue: true)))
                         {
                             _ = City.Research(_productionIndex, queue: true);
-                        }
-                        else
-                        {
-                            UI.Engine.StrategicMap.ShowWarning(reason);
                         }
 
                         break;
@@ -1170,13 +1114,9 @@ public sealed partial class CityScreen(UIContext ui) : UIModule(ui)
             case 2:
                 if (_queueIndex == 0)
                 {
-                    if (City.Production.RetryProductionExecution(ref reason))
+                    if (UI.Engine.StrategicMap.WarnUnlessAllowed(City.Production.RetryProductionExecution()))
                     {
                         SetMode(0);
-                    }
-                    else
-                    {
-                        UI.Engine.StrategicMap.ShowWarning(reason);
                     }
                 }
 

@@ -99,8 +99,7 @@ public sealed partial class UnitBanner(UIContext ui) : UIModule(ui)
             if (AbilityList.Selected > -1 && AbilityList.Selected < UI.General.ActiveAbilityCount)
             {
                 CombatAbilityRef ability = UI.General.Abilities[AbilityList.Selected];
-                string reason = "";
-                _ = UI.Engine.GamePack.AbilityControl[ability.Ability].Activate(UI.General.SelectedUnit, ref reason);
+                _ = UI.Engine.GamePack.AbilityControl[ability.Ability].Activate(UI.General.SelectedUnit);
                 BannerMenu.Visible = false;
             }
             else

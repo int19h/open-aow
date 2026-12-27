@@ -33,12 +33,12 @@ public sealed class PlayerInputTests
 
     private sealed class TestSpell(CustomNode? owner, EngineObject holder) : Spell(owner, holder: holder, spellId: SpellId.Terror)
     {
-        public override bool CanActivateCombat(Troop source, ref string reason) => true;
+        public override Verdict CanActivateCombat(Troop source) => Verdict.Allow;
     }
 
     private sealed class TestDisjunction(CustomNode? owner, EngineObject holder) : Disjunction(owner, holder: holder)
     {
-        public override bool CanActivate(Troop source, ref string messageText) => true;
+        public override Verdict CanActivate(Troop source) => Verdict.Allow;
     }
 
     [Fact]

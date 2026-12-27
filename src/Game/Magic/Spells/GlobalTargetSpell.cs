@@ -25,10 +25,10 @@ public class GlobalTargetSpell : Spell
     public GlobalTargetSpell(CustomNode? owner, EngineObject holder, SpellId spellId) : base(owner, holder: holder, spellId: spellId) => SpellType = SpellType.Global;
 
     // GlobalTargetSpells.pas:569
-    public override bool CanActivate(Troop source, ref string messageText)
+    public override Verdict CanActivate(Troop source)
     {
-        bool result = base.CanActivate(source, ref messageText);
-        if (result && AboveGroundOnly)
+        Verdict verdict = base.CanActivate(source);
+        if (verdict.IsAllowed && AboveGroundOnly)
         {
             MapCoordinate location = source.GetLocation();
             _ = location.X;
@@ -36,20 +36,18 @@ public class GlobalTargetSpell : Spell
             int mapLevel = location.MapLevel;
             if (mapLevel != 0)
             {
-                result = false;
-                messageText = AbilityRules.TranslateResourceString(GetEngine(), S: GameText.CannotCastSpellInUndergroundText);
+                return new Verdict.Refused(AbilityRules.TranslateResourceString(GetEngine(), S: GameText.CannotCastSpellInUndergroundText));
             }
         }
 
-        return result;
+        return verdict;
     }
 
     // GlobalTargetSpells.pas:618
     public override bool Activate(Troop source)
     {
-        string messageText = "";
         _ = base.Activate(source);
-        if (CanActivate(source, ref messageText))
+        if (CanActivate(source).IsAllowed)
         {
             _casterId = source.UnitId;
             _casterPlayer = source.Player;

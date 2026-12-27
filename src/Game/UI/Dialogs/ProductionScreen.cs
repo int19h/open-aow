@@ -715,58 +715,40 @@ public sealed partial class ProductionScreen(UIContext ui) : UIModule(ui)
                 SelectDefaultAction();
                 break;
             case 1:
-                string reason = "";
                 switch (_productionIndex)
                 {
                     case >= 0 and <= 3:
                         if (Place.ProductionControl.UnitProductions.GetItem(_productionIndex).Researched)
                         {
-                            (bool canProduce, reason) = Place.CanProduce(_productionIndex, queue: false);
-                            if (canProduce)
+                            if (UI.Engine.StrategicMap.WarnUnlessAllowed(Place.CanProduce(_productionIndex, queue: false)))
                             {
                                 _ = Place.Produce(_productionIndex, queue: false);
                                 SetMode(0);
                             }
-                            else
-                            {
-                                UI.Engine.StrategicMap.ShowWarning(reason);
-                            }
                         }
                         else
                         {
-                            if (Place.CanResearch(_productionIndex, queue: false).IsAllowedElse(ref reason))
+                            if (UI.Engine.StrategicMap.WarnUnlessAllowed(Place.CanResearch(_productionIndex, queue: false)))
                             {
                                 _ = Place.Research(_productionIndex, queue: false);
                                 SetMode(0);
-                            }
-                            else
-                            {
-                                UI.Engine.StrategicMap.ShowWarning(reason);
                             }
                         }
 
                         break;
                     case 4:
-                        if (Place.CanTrade(false).IsAllowedElse(ref reason))
+                        if (UI.Engine.StrategicMap.WarnUnlessAllowed(Place.CanTrade(false)))
                         {
                             _ = Place.Trade(false);
                             SetMode(0);
                         }
-                        else
-                        {
-                            UI.Engine.StrategicMap.ShowWarning(reason);
-                        }
 
                         break;
                     case 5:
-                        if (Place.CanRaze(UI.Engine.StrategicMap.SeatedPlayer, ref reason))
+                        if (UI.Engine.StrategicMap.WarnUnlessAllowed(Place.CanRaze(UI.Engine.StrategicMap.SeatedPlayer)))
                         {
                             _ = Place.Raze(UI.Engine.StrategicMap.SeatedPlayer);
                             Window.Visible = false;
-                        }
-                        else
-                        {
-                            UI.Engine.StrategicMap.ShowWarning(reason);
                         }
 
                         break;
@@ -790,7 +772,6 @@ public sealed partial class ProductionScreen(UIContext ui) : UIModule(ui)
     // AoWProdScreen.pas:347
     public void MainBtn2Click()
     {
-        string reason = "";
         switch (_mode)
         {
             case 1:
@@ -799,37 +780,24 @@ public sealed partial class ProductionScreen(UIContext ui) : UIModule(ui)
                     case >= 0 and <= 3:
                         if (Place.ProductionControl.UnitProductions.GetItem(_productionIndex).Researched)
                         {
-                            (bool canProduce, reason) = Place.CanProduce(_productionIndex, queue: true);
-                            if (canProduce)
+                            if (UI.Engine.StrategicMap.WarnUnlessAllowed(Place.CanProduce(_productionIndex, queue: true)))
                             {
                                 _ = Place.Produce(_productionIndex, queue: true);
-                            }
-                            else
-                            {
-                                UI.Engine.StrategicMap.ShowWarning(reason);
                             }
                         }
                         else
                         {
-                            if (Place.CanResearch(_productionIndex, queue: true).IsAllowedElse(ref reason))
+                            if (UI.Engine.StrategicMap.WarnUnlessAllowed(Place.CanResearch(_productionIndex, queue: true)))
                             {
                                 _ = Place.Research(_productionIndex, queue: true);
-                            }
-                            else
-                            {
-                                UI.Engine.StrategicMap.ShowWarning(reason);
                             }
                         }
 
                         break;
                     case 4:
-                        if (Place.CanTrade(true).IsAllowedElse(ref reason))
+                        if (UI.Engine.StrategicMap.WarnUnlessAllowed(Place.CanTrade(true)))
                         {
                             _ = Place.Trade(true);
-                        }
-                        else
-                        {
-                            UI.Engine.StrategicMap.ShowWarning(reason);
                         }
 
                         break;
@@ -841,13 +809,9 @@ public sealed partial class ProductionScreen(UIContext ui) : UIModule(ui)
             case 2:
                 if (_queueIndex == 0)
                 {
-                    if (Place.ProductionControl.RetryProductionExecution(ref reason))
+                    if (UI.Engine.StrategicMap.WarnUnlessAllowed(Place.ProductionControl.RetryProductionExecution()))
                     {
                         SetMode(0);
-                    }
-                    else
-                    {
-                        UI.Engine.StrategicMap.ShowWarning(reason);
                     }
                 }
 

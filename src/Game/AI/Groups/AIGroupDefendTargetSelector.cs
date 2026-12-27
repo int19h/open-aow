@@ -167,9 +167,7 @@ public class AIGroupDefendTargetSelector : AIGroupTask
             Location = target.Location,
             MovePoints = target.MovePoints
         };
-        AITargetData data = newTarget.Data;
-        data.Priority += Round((double)target.MovePoints * _movePointsFactor);
-        newTarget.Data = data;
+        newTarget.Data = newTarget.Data with { Priority = newTarget.Data.Priority + Round((double)target.MovePoints * _movePointsFactor) };
         if (_mode.Contains(Modes.CalculateMovePathBfs))
         {
             newTarget.PathStrength = GetMovePathBattleFieldStrength(target.MovePath);

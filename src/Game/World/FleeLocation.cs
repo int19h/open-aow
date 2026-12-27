@@ -42,16 +42,18 @@ public class FleeLocation(CustomNode? owner) : MapObject(owner)
         : unit.Side == CombatSideIndex.Attacker;
 
     // FleeLoc.pas:120
-    public override void CanMoveOn(in HexSpriteMoveOnInfo info, ref HexSpriteMoveOnResult moveResult)
+    public override HexSpriteMoveOnResult CanMoveOn(in HexSpriteMoveOnInfo info, HexSpriteMoveOnResult moveResult)
     {
         if (info.HexNumber == 0)
         {
-            moveResult.Code = ((CombatMoveControl)info.Sender).UnitHexSprite.Unit.Side == CombatSideIndex.Attacker
+            int cost = ((CombatMoveControl)info.Sender).UnitHexSprite.Unit.Side == CombatSideIndex.Attacker
                 ? 25
                 : ((MoveControl)info.Sender).MovePointTable.CostOf(info.MapField.TerrainNumber, overlayIndex: info.MapField.OverlayType.ToOriginal() - MovementTables.FirstOverlay);
 
-            moveResult.Done = true;
+            return new HexSpriteMoveOnResult(cost, Done: true);
         }
+
+        return moveResult;
     }
 
     // FleeLoc.pas:111

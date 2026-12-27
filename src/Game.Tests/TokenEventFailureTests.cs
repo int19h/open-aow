@@ -1053,12 +1053,7 @@ public sealed class TokenEventFailureTests
     // Range 8 reaches hex numbers past 60. Shipped Fire Breath stores range 4.
     private sealed class LongFireBreath : FireBreath
     {
-        public LongFireBreath(EngineObject holder) : base(owner: null, holder: holder)
-        {
-            SpellCombatInfo info = CombatInfo;
-            info.Range = 8;
-            CombatInfo = info;
-        }
+        public LongFireBreath(EngineObject holder) : base(owner: null, holder: holder) => CombatInfo = CombatInfo with { Range = 8 };
     }
 
     private sealed class Arena : IDisposable

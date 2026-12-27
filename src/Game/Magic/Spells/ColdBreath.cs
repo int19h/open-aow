@@ -14,14 +14,14 @@ public class ColdBreath : CombatSpell
     public ColdBreath(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, spellId: SpellId.ColdBreath)
     {
         SpellName = AbilityRules.TranslateResourceString(GetEngine(), S: GameText.ColdBreathText);
-        SpellCombatInfo spellCombatInfo = CombatInfo;
-        spellCombatInfo.Attack = 6;
-        spellCombatInfo.Damage = 5;
-        spellCombatInfo.DamageTypes = DamageTypes.Cold;
-        spellCombatInfo.RepeatCount = 1;
-        spellCombatInfo.Range = 4;
-
-        CombatInfo = spellCombatInfo;
+        CombatInfo = CombatInfo with
+        {
+            Attack = 6,
+            Damage = 5,
+            DamageTypes = DamageTypes.Cold,
+            RepeatCount = 1,
+            Range = 4
+        };
     }
 
     public override StrikeTargets StrikeReach => StrikeTargets.Units;

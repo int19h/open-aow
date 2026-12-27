@@ -35,9 +35,7 @@ public class HuntAIGroupControl(CustomNode? owner) : AIGroupControl(owner)
                     {
                         if (CombatPredictor.GetEfficiency() != 0)
                         {
-                            AITargetData data = target.Data;
-                            data.Priority = 1_000 - target.MovePoints;
-                            target.Data = data;
+                            target.Data = target.Data with { Priority = 1_000 - target.MovePoints };
                             base.TargetFoundEvent(sender, target, ref searchDone);
                         }
                     }

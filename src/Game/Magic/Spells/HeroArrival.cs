@@ -63,15 +63,7 @@ internal static class HeroArrival
     }
 
     /// <summary>Gives the reason of a refusal when no hex takes a hero.</summary>
-    internal static bool Allows(Spell spell, List<Hero>? heroes, ref string messageText)
-    {
-        if (heroes is null)
-        {
-            messageText = NoRoomText(spell);
-        }
-
-        return heroes is not null;
-    }
+    internal static Verdict Allows(Spell spell, List<Hero>? heroes) => heroes is null ? new Verdict.Refused(NoRoomText(spell)) : Verdict.Allow;
 
     /// <summary>Tells the caster's player that no hex can take the hero.</summary>
     internal static void ShowNoRoom(Spell spell, Troop source)

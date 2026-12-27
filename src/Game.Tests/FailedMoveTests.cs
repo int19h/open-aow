@@ -20,7 +20,7 @@ public sealed class FailedMoveTests
     // A field that throws whenever a path search asks for its cost.
     private sealed class ThrowingSprite() : HexSprite(null!)
     {
-        public override void CanMoveOn(in HexSpriteMoveOnInfo info, ref HexSpriteMoveOnResult moveResult)
+        public override HexSpriteMoveOnResult CanMoveOn(in HexSpriteMoveOnInfo info, HexSpriteMoveOnResult moveResult)
             => throw new InvalidOperationException("planted");
     }
 

@@ -89,7 +89,7 @@ public partial class PowerNode : PlayerStructure
     }
 
     // PowerNode.pas:96
-    public override void UpdateAITarget(in AITargetInfo info, ref AITargetData data)
+    public override AITargetData UpdateAITarget(in AITargetInfo info, AITargetData data)
     {
         switch (info.Mode)
         {
@@ -120,7 +120,7 @@ public partial class PowerNode : PlayerStructure
 
                     if (data.Priority < priority)
                     {
-                        data.Priority = priority;
+                        data = data with { Priority = priority };
                     }
                 }
 
@@ -136,6 +136,8 @@ public partial class PowerNode : PlayerStructure
             default:
                 break;
         }
+
+        return data;
     }
 
     // PowerNode.pas:117

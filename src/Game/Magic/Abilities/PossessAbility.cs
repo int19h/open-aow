@@ -60,77 +60,48 @@ public class PossessAbility : TouchAbility
     }
 
     // AoWAb.PAS:2686
-    public override void GetDamageValues(Troop attacker, Troop defender, WallSituation wallSituation, ref AbilityDamageValues damageValues)
+    public override AbilityDamageValues GetDamageValues(Troop attacker, Troop defender, WallSituation wallSituation, AbilityDamageValues damageValues)
     {
         if (wallSituation == WallSituation.None && CanTouchUnit(attacker, target: defender) && !defender.GetImmunityTypes().Contains(DamageTypes.NonSpecific))
         {
             float probability = TouchRoleProbability(attacker, target: defender);
             int hitPoints = defender.GetHitPoints();
-            damageValues.SourceDamage = Round((double)((double)hitPoints * probability) * 200);
-            if (attacker.GetAbilityEnabled(AbilityId.Possess))
-            {
-                damageValues.TargetDamage = 0;
-            }
-            else
-            {
-                int attackerHitPoints = attacker.GetHitPoints();
-                damageValues.TargetDamage = Round((double)((double)attackerHitPoints * probability) * 100);
-            }
 
             // { Original leaves both cost fields untouched on success. }
-            damageValues.DamageTypes = DamageTypes.None;
+            return damageValues with
+            {
+                SourceDamage = Round((double)((double)hitPoints * probability) * 200),
+                TargetDamage = attacker.GetAbilityEnabled(AbilityId.Possess) ? 0 : Round((double)((double)attacker.GetHitPoints() * probability) * 100),
+                DamageTypes = DamageTypes.None
+            };
         }
         else
         {
-            damageValues.SourceDamage = 0;
-            damageValues.SourceCost = 0;
-            damageValues.TargetDamage = 0;
-            damageValues.TargetCost = 0;
-            damageValues.DamageTypes = DamageTypes.None;
+            return default;
         }
     }
 
     // AoWAb.PAS:2664
-    public override void GetOffensiveStrength(AbilityOwner? owner, ref int strength, ref DamageTypes types)
-    {
-        if (owner is Troop troop)
-        {
-            strength = Round(troop.GetAttack() * 25 * 0.1);
-            types = DamageTypes.NonSpecific;
-        }
-    }
+    public override OffensiveStrength GetOffensiveStrength(AbilityOwner? owner, OffensiveStrength strength)
+        => owner is Troop troop ? new OffensiveStrength(Round(troop.GetAttack() * 25 * 0.1), DamageTypes: DamageTypes.NonSpecific) : strength;
 
     // AoWAb.PAS:2711
-    public override void FastBattleGetDamageValues(CombatObject attacker, CombatObject defender, WallSituation wallSituation, ref AbilityDamageValues damageValues)
+    public override AbilityDamageValues FastBattleGetDamageValues(CombatObject attacker, CombatObject defender, WallSituation wallSituation, AbilityDamageValues damageValues)
     {
         if (wallSituation == WallSituation.None && CanTouch(attacker, target: defender) && attacker is CombatUnit attackerUnit)
         {
             float probability = CombatTouchRoleProbability(attackerUnit, target: defender);
             int hitPoints = defender.HitPoints;
-            damageValues.SourceDamage = Round((double)((double)hitPoints * probability) * 200);
-            int defenderHitPoints = defender.HitPoints;
-            damageValues.SourceCost = defenderHitPoints * 2;
-            if (attacker.GetAbilityEnabled(AbilityId.Possess))
-            {
-                damageValues.TargetDamage = 0;
-            }
-            else
-            {
-                int attackerHitPoints = attacker.HitPoints;
-                damageValues.TargetDamage = Round((double)((double)attackerHitPoints * probability) * 100);
-            }
-
-            int damage = defender.GetDamage();
-            damageValues.TargetCost = damage;
-            damageValues.DamageTypes = DamageTypes.None;
+            return new AbilityDamageValues(
+                SourceDamage: Round((double)((double)hitPoints * probability) * 200),
+                SourceCost: hitPoints * 2,
+                TargetDamage: attacker.GetAbilityEnabled(AbilityId.Possess) ? 0 : Round((double)((double)attacker.HitPoints * probability) * 100),
+                TargetCost: defender.GetDamage(),
+                DamageTypes: DamageTypes.None);
         }
         else
         {
-            damageValues.SourceDamage = 0;
-            damageValues.SourceCost = 0;
-            damageValues.TargetDamage = 0;
-            damageValues.TargetCost = 0;
-            damageValues.DamageTypes = DamageTypes.None;
+            return default;
         }
     }
 

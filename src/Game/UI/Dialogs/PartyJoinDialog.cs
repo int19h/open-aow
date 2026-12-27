@@ -122,13 +122,8 @@ public sealed partial class PartyJoinDialog(UIContext ui) : UIModule(ui)
         if (ValidateJoin())
         {
             UI.General.PlayButtonSound(0);
-            string reason = "";
             // ValidateJoin read the offer.
-            if (!JoinEvent.Accept(ref reason))
-            {
-                UI.Engine.StrategicMap.ShowWarning(reason);
-            }
-            else
+            if (UI.Engine.StrategicMap.WarnUnlessAllowed(JoinEvent.Accept()))
             {
                 Window.Visible = false;
             }
@@ -141,13 +136,8 @@ public sealed partial class PartyJoinDialog(UIContext ui) : UIModule(ui)
         if (ValidateJoin())
         {
             UI.General.PlayButtonSound(0);
-            string reason = "";
             // ValidateJoin read the offer.
-            if (!JoinEvent.Reject(ref reason))
-            {
-                UI.Engine.StrategicMap.ShowWarning(reason);
-            }
-            else
+            if (UI.Engine.StrategicMap.WarnUnlessAllowed(JoinEvent.Reject()))
             {
                 Window.Visible = false;
             }
