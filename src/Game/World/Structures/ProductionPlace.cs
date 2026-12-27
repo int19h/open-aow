@@ -346,13 +346,12 @@ public partial class ProductionPlace : PlayerStructure, IMasteryWatcher
     // PrdPlace.pas:358
     public override int GetPower()
     {
-        int result;
         // { The original tests msCosmos, rather than msNone, here. }
         if (PlayerIdExtensions.ToOriginal(Player) > 0 && GetMagicSphere() != MagicSphere.Cosmos && !GetRazed() && !Building)
         {
             MagicSphere magicSphere = GetMagicSphere();
             // Every player above the independents has a leader.
-            result = GetEngine().StrategicMap.Players.GetPlayers(Player).Leader!.GetSpherePicks(magicSphere);
+            int result = GetEngine().StrategicMap.Players.GetPlayers(Player).Leader!.GetSpherePicks(magicSphere);
             return result != 0 ? (result * PowerPerSpherePick) + BaseNodePower : 0;
         }
         else

@@ -58,26 +58,20 @@ internal static class Program
         SpellId? globalSpell = null, dispel = null;
         string? endEnchantment = null;
         LeaderAttackTarget? leaderAttack = null;
-        int captureLocations = 0;
         PlayerType? campaignSeatType = null;
         int campaignSeat = -1;
-        bool campaignVictoryRequested = false;
+        bool campaignVictoryRequested;
         CampaignVictory? campaignVictory = null;
         DirectedInputs? directed = null;
-        bool pbem = false;
-        PbemOrder? pbemAttack = null;
-        PbemSendChoice? pbemSend = null;
         PbemTurn? pbemTurn = null;
         int viewportWidth = 1600, viewportHeight = 937, animationFps = 30;
         string? error = null, input = null;
         string movementSpeed = "normal";
         bool cpuHumans = false;
         string? nextScenario = null;
-        string? outcome = null;
         bool betweenMaps = false;
         string[] offeredScenarios = [];
         StrategicMap? playedMap = null;
-        RunEnd? end = null;
         StreamWriter? fileLog = null;
         StreamWriter? loadProbeLog = null;
         RandomTrace? randomTrace = null;
@@ -97,7 +91,6 @@ internal static class Program
         List<int[]> heroEmerges = [];
         bool recordDiagnostics = false;
         object? segmentDiagnostics = null;
-        string? recordingClose = null;
         try
         {
             // --measure-persistence <map|set|campaign> <file> [--map <file>] --out <dir> (own-formats.md 9.3).
@@ -128,7 +121,7 @@ internal static class Program
             dispel = request.Dispel;
             endEnchantment = request.EndEnchantment;
             leaderAttack = request.LeaderAttack;
-            captureLocations = request.CaptureLocations;
+            int captureLocations = request.CaptureLocations;
             campaignSeatType = request.CampaignSeatType;
             campaignVictoryRequested = request.CampaignVictory;
             string? randomTracePath = request.RandomTracePath;
@@ -158,9 +151,9 @@ internal static class Program
             viewportHeight = request.ViewportHeight;
             cpuHumans = request.CpuHumans;
             nextScenario = request.NextScenario;
-            pbem = request.Pbem;
-            pbemAttack = request.PbemAttack;
-            pbemSend = request.PbemSend;
+            bool pbem = request.Pbem;
+            PbemOrder? pbemAttack = request.PbemAttack;
+            PbemSendChoice? pbemSend = request.PbemSend;
             checksInvariants = request.ChecksInvariants;
 
             _ = Directory.CreateDirectory(output);
@@ -1006,14 +999,16 @@ internal static class Program
         }
         finally
         {
-            outcome = RunOutcome.Name(complete, droppedChildren: dropped.Count != 0, betweenMaps: betweenMaps);
+            string? outcome = RunOutcome.Name(complete, droppedChildren: dropped.Count != 0, betweenMaps: betweenMaps);
 
+            RunEnd? end = null;
             if (playedMap is not null)
             {
                 end = RunEnd.Capture(playedMap, ended);
             }
 
             // A recording fault never keeps run.json from being written.
+            string? recordingClose = null;
             try
             {
                 injector?.Dispose();

@@ -1203,11 +1203,11 @@ public sealed class FileDialogPreviewErrorTests
             [
                 run.Dialog.SavedPlayersLabel, run.Dialog.SavedSizeLabel, run.Dialog.SavedTownsLabel, run.Dialog.SavedTurnsLabel,
             ];
-            for (int i = 0; i < saveLabels.Length; i++)
+            foreach (Label label in saveLabels)
             {
                 Panel cell = new(run.Owner) { WinWidth = 77, WinHeight = 39, WinTop = 20, Window = saveStrip };
-                saveLabels[i].Window = cell;
-                saveLabels[i].Font = font;
+                label.Window = cell;
+                label.Font = font;
             }
 
             run.Dialog.SaveFileNameEdit.Window = saveStrip;
@@ -1223,11 +1223,11 @@ public sealed class FileDialogPreviewErrorTests
             [
                 run.Dialog.ScenarioPlayersLabel, run.Dialog.ScenarioSizeLabel, run.Dialog.ScenarioTownsLabel,
             ];
-            for (int i = 0; i < scenarioLabels.Length; i++)
+            foreach (Label label in scenarioLabels)
             {
                 Panel cell = new(run.Owner) { WinWidth = 105, WinHeight = 39, WinTop = 20, Window = scenarioStrip };
-                scenarioLabels[i].Window = cell;
-                scenarioLabels[i].Font = font;
+                label.Window = cell;
+                label.Font = font;
             }
 
             run.Dialog.FileNameEdit.Window = scenarioStrip;
@@ -1973,7 +1973,7 @@ public sealed class FileDialogPreviewErrorTests
                 FileLogRecord? recorded = EngineFixture.Engine.LoadCampaign(root + @"Scenario\Campaign\Keepers.cam");
                 WorldMapCampaign loaded = EngineFixture.Engine.Campaign ?? throw new InvalidOperationException("Keepers did not load.");
                 Assert.True(loaded.Scenarios.Count > 0, userMessage: $"scenarios={loaded.Scenarios.Count} failure={recorded}");
-                int id = WorldMapCampaign.GetCampaignScenario(loaded, index: 0).GetPath(0);
+                int id = WorldMapCampaign.GetCampaignScenario(loaded, index: 0).GetPath(0) ?? throw new InvalidOperationException("The first scenario has no path.");
                 string scenarioFile = WorldMapCampaign.GetCampaignScenario(index: loaded.Scenarios.IndexOfId(id), campaign: loaded).FileName;
                 string scenarioDirectory = Path.Combine(run.User, "Scenario", "Campaign");
                 _ = Directory.CreateDirectory(scenarioDirectory);

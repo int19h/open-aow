@@ -75,7 +75,7 @@ public sealed class SetupControl : Component
         {
             Holder = _engine,
             RemoteId = 0,
-            PreferredRace = RemotePlayer.NoPreferredRace
+            PreferredRace = null
         };
         Stream = new MemoryStream();
     }
@@ -946,7 +946,7 @@ public sealed class SetupControl : Component
         Status = SetupStatuses.None;
         RemotePlayer.Name = "";
         RemotePlayer.MapValidation = MapValidationInfo.Unknown;
-        RemotePlayer.PreferredRace = RemotePlayer.NoPreferredRace;
+        RemotePlayer.PreferredRace = null;
         Settings.Reset();
         Stream.Clear();
     }
@@ -955,14 +955,16 @@ public sealed class SetupControl : Component
     public string PlayerName => RemotePlayer.Name;
 
     // AoWSetup.pas:932
-    public int PreferredRace => RemotePlayer.PreferredRace.TruncateToSByte();
+    public int? PreferredRace => RemotePlayer.PreferredRace;
 
     // AoWSetup.pas:936
     public void SetPreferredRace(int raceIndex)
     {
-        if (raceIndex != RemotePlayer.PreferredRace)
+        // The combo stores any race as -1, and TruncateToByte of that value is the stored 255.
+        int? race = raceIndex is < 0 or 255 ? null : raceIndex;
+        if (race != RemotePlayer.PreferredRace)
         {
-            RemotePlayer.PreferredRace = raceIndex;
+            RemotePlayer.PreferredRace = race;
             SendHostMessage(SetupMessage.UpdatePlayer, objectValue: RemotePlayer, 0, 0);
         }
     }
@@ -1003,9 +1005,9 @@ public sealed class SetupControl : Component
             needsAnotherPass = false;
             for (int i = 0, last = Settings.RemotePlayers.Count - 1; i <= last; i++)
             {
-                int raceIndex = (sbyte)Settings.RemotePlayers.GetPlayers(i).PreferredRace;
+                int? preferredRace = Settings.RemotePlayers.GetPlayers(i).PreferredRace;
                 int oldIndex;
-                if (raceIndex != -1)
+                if (preferredRace is { } raceIndex)
                 {
                     int targetIndex = Settings.IndexOfRace(raceIndex.TruncateToByte());
                     if (targetIndex != -1 && Settings.GetSettings(targetIndex).Behavior.Flags == 0 && (Settings.GetSettings(targetIndex).Status & (PlayerSetupStatuses.Fixed | PlayerSetupStatuses.Forced)) == PlayerSetupStatuses.None)
@@ -1463,11 +1465,11 @@ public sealed class SetupControl : Component
                 }
 
                 bool isFirstHuman = true;
-                RemotePlayer.PreferredRace = RemotePlayer.NoPreferredRace;
+                RemotePlayer.PreferredRace = null;
                 RemotePlayer.MapValidation = MapValidationInfo.Valid;
                 for (int i = 0, last = Settings.RemotePlayers.GetCount() - 1; i <= last; i++)
                 {
-                    Settings.RemotePlayers.GetPlayers(i).PreferredRace = RemotePlayer.NoPreferredRace;
+                    Settings.RemotePlayers.GetPlayers(i).PreferredRace = null;
                     Settings.RemotePlayers.GetPlayers(i).MapValidation = Settings.RemotePlayers.GetPlayers(i).RemoteId == RemotePlayer.RemoteId
                         ? MapValidationInfo.Valid
                         : MapValidationInfo.Unknown;
@@ -1563,7 +1565,7 @@ public sealed class SetupControl : Component
         string validatePlayerName = ValidatePlayerName(name);
         RemotePlayer.Name = validatePlayerName;
         RemotePlayer.RemoteId = remoteId;
-        RemotePlayer.PreferredRace = RemotePlayer.NoPreferredRace;
+        RemotePlayer.PreferredRace = null;
         RemotePlayer.Version = _engine.Version;
 
         Status |= SetupStatuses.Busy;
@@ -1582,7 +1584,7 @@ public sealed class SetupControl : Component
         Reset();
         RemotePlayer.Name = name;
         RemotePlayer.RemoteId = remoteId;
-        RemotePlayer.PreferredRace = RemotePlayer.NoPreferredRace;
+        RemotePlayer.PreferredRace = null;
         RemotePlayer.Version = _engine.Version;
         Status |= SetupStatuses.Busy | SetupStatuses.Remote;
         SendHostMessage(SetupMessage.ConnectPlayer, objectValue: RemotePlayer, 0, 0);

@@ -510,9 +510,8 @@ public sealed partial class CityScreen(UIContext ui) : UIModule(ui)
                 UpgradePanel.Visible = true;
                 UpgradePicture.CurrentImage = City.WallType == 0 ? 21 : 22;
 
-                if (City.FortifyCost() > 0)
+                if (City.FortifyCost() is { } fortifyCost && fortifyCost > 0)
                 {
-                    int fortifyCost = City.FortifyCost();
                     UpgradeCostLabel.Text = fortifyCost.ToString(CultureInfo.InvariantCulture);
                     int fortifyTime = City.FortifyTime();
                     UpgradeTurnsLabel.Text = fortifyTime.ToString(CultureInfo.InvariantCulture);

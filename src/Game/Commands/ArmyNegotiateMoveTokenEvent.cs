@@ -30,13 +30,13 @@ public class ArmyNegotiateMoveTokenEvent(CustomNode? owner) : MoveArmyTokenEvent
     {
         if (MoveIndex == 1)
         {
-            if (ArmyHexSprite.GetMoveStatus() != -1)
+            if (ArmyHexSprite.GetMoveStatus() is { } status)
             {
                 // { Process the negotiate or ordinary move animation. }
                 // { Evaluate the map field directly. }
                 return GetMapField(Path[0].Location).GetMoveAction(ArmyHexSprite.Army.Player) == MoveAction.Negotiate
-                    ? ArmyHexSprite.GetMoveStatus() < 50
-                    : ArmyHexSprite.GetMoveStatus() < 100;
+                    ? status < 50
+                    : status < 100;
             }
             else
             {

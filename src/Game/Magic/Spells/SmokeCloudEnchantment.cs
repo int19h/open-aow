@@ -47,13 +47,13 @@ public class SmokeCloudEnchantment : GlobalEnchantment
 
     public override bool Deactivate(PlayerId? player)
     {
-        if (((ulong)EnchantmentStatus & 1) == 0)
+        if (!EnchantmentStatus.Contains(GlobalEnchantmentStatuses.Activated))
         {
             return false;
         }
 
         bool result = base.Deactivate(player);
-        if (((ulong)Cloud.Status & 0x20) != 0)
+        if (Cloud.Status.Contains(MapObjectStatuses.Activated))
         {
             Cloud.Dispose();
         }

@@ -291,7 +291,7 @@ public partial class ArmyHexSprite : UnitHexSprite, IFieldOwner, INegotiationPar
                 // A move that surrounds its target is the move of an army.
                 if (!(control.Mode.Contains(MoveModes.Surround) && info.MoveOverCode != 1 && Owner.HexX == control.Destination.X && Owner.HexY == control.Destination.Y && Owner.HexLevel == control.Destination.MapLevel && !Army.CanCombine(control.ArmyHexSprite!.Army, selection: control.Selection.TruncateToByte())))
                 {
-                    if (control.ArmyHexSprite is not null && Army.IndexOfTransporter(255) != -1 && control.ArmyHexSprite.Army.Transporter(control.Selection.TruncateToByte()) is null)
+                    if (control.ArmyHexSprite is not null && Army.IndexOfTransporter(255) is not null && control.ArmyHexSprite.Army.Transporter(control.Selection.TruncateToByte()) is null)
                     {
                         return new HexSpriteMoveOnResult(4, Done: true);
                     }
@@ -321,7 +321,7 @@ public partial class ArmyHexSprite : UnitHexSprite, IFieldOwner, INegotiationPar
             ? 1
             : ((MoveControl)info.Sender).Player == Army.Player
             ? !((MoveControl)info.Sender).Mode.Contains(MoveModes.AvoidArmies) || this == ((MoveControl)info.Sender).TransporterArmy
-            ? Army.Player != PlayerId.Independent ? ((MoveControl)info.Sender).Mode.Contains(MoveModes.AI) && Army.IndexOfTransporter(255) != -1
+            ? Army.Player != PlayerId.Independent ? ((MoveControl)info.Sender).Mode.Contains(MoveModes.AI) && Army.IndexOfTransporter(255) is not null
             ? 2
             : ((MoveControl)info.Sender).ArmyHexSprite is { } movingSprite && Army.CanCombine(movingSprite.Army, selection: ((MoveControl)info.Sender).Selection.TruncateToByte())
                             ? 1

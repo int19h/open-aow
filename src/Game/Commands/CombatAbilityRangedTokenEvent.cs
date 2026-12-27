@@ -292,14 +292,14 @@ public class CombatAbilityRangedTokenEvent(CustomNode? owner) : TokenEvent(owner
                     try
                     {
                         int effectIndex = 0;
-                        int x = default;
-                        int y = default;
                         while (effectIndex < GetEngine().CombatMap.Effects.Count)
                         {
-                            int endX;
-                            int endY;
                             BattleEffectSprite effect = GetEngine().CombatMap.Effects[effectIndex];
                             walkedEffects.Add(effect);
+                            int x;
+                            int y;
+                            int endX;
+                            int endY;
                             if (effect.AbilityIndex == Magic.Abilities.AbilityId.SpellCasting && Magic.Spells.SpellId.FromRawOrNull(effect.SpellIndex) == Magic.Spells.SpellId.Fireball)
                             {
                                 if (effect.EffectType == BattleEffectType.Rock)
@@ -1022,8 +1022,6 @@ public class CombatAbilityRangedTokenEvent(CustomNode? owner) : TokenEvent(owner
     public void NextStrike(List<BattleEffectSprite>? created = null)
     {
         DelphiList<TacticalBattleUnit> usedTargets;
-        int deltaX;
-        int deltaY;
         int j = default;
         int k = default;
         TacticalBattleUnit? FindTarget(int x, int y)
@@ -1136,6 +1134,8 @@ public class CombatAbilityRangedTokenEvent(CustomNode? owner) : TokenEvent(owner
         TacticalBattleUnitHexSprite? hexSprite;
         int i;
         Point3D point;
+        int deltaX;
+        int deltaY;
         switch (_effectType)
         {
             case BattleEffectType.Breath:

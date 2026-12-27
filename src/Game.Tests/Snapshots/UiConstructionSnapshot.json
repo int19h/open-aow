@@ -296,7 +296,7 @@
               "EngineObject._owner": null,
               "RemotePlayer.MapValidation": 0,
               "RemotePlayer.Name": "",
-              "RemotePlayer.PreferredRace": 255,
+              "RemotePlayer.PreferredRace": null,
               "RemotePlayer.RemoteId": 0,
               "RemotePlayer.Version": 0
             },
@@ -397,7 +397,7 @@
               "EngineObject._owner": null,
               "RemotePlayer.MapValidation": 0,
               "RemotePlayer.Name": "",
-              "RemotePlayer.PreferredRace": 255,
+              "RemotePlayer.PreferredRace": null,
               "RemotePlayer.RemoteId": 0,
               "RemotePlayer.Version": 0
             },

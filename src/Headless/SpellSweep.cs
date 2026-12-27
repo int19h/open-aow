@@ -1047,18 +1047,7 @@ internal static partial class SpellSweep
     }
 
     private static bool NeedsShownCompletion(CombatMap combatMap)
-    {
-        for (int i = 0; i < combatMap.Effects.Count; i++)
-        {
-            BattleEffectSprite effect = combatMap.Effects[i];
-            if (!effect.Done && effect.EffectType is BattleEffectType.SacredWrath or BattleEffectType.SWComet)
-            {
-                return true;
-            }
-        }
-
-        return false;
-    }
+        => combatMap.Effects.Exists(effect => !effect.Done && effect.EffectType is BattleEffectType.SacredWrath or BattleEffectType.SWComet);
 
     // The headless host has no map viewer, so CenterViewTo leaves the combat view at 0 by 0.
     // Show places the comet path at the center of that view. The host viewport is the one the sweep already uses.
@@ -2969,21 +2958,13 @@ internal static partial class SpellSweep
     private static void EnsureAnarchyCity(StrategicMap map, Player player, Hero hero)
     {
         List<City> cities = Cities(map);
-        bool placed = false;
-        for (int i = 0; i < cities.Count; i++)
-        {
-            if (OwnedEnemy(cities[i], hero: hero) && InSpellRange(hero, city: cities[i]))
-            {
-                placed = true;
-                break;
-            }
-        }
+        bool placed = cities.Exists(city => OwnedEnemy(city, hero: hero) && InSpellRange(hero, city: city));
 
         if (!placed)
         {
-            for (int i = 0; i < cities.Count; i++)
+            foreach (City city in cities)
             {
-                if (OwnedEnemy(cities[i], hero: hero) && MoveNear(map, hero: hero, city: cities[i]))
+                if (OwnedEnemy(city, hero: hero) && MoveNear(map, hero: hero, city: city))
                 {
                     placed = true;
                     break;
@@ -3047,25 +3028,21 @@ internal static partial class SpellSweep
     private static void EnsureRazedCity(StrategicMap map, Hero hero)
     {
         List<City> cities = Cities(map);
-        for (int i = 0; i < cities.Count; i++)
+        if (cities.Exists(city => RazedEnemy(city, hero: hero) && InSpellRange(hero, city: city)))
         {
-            if (RazedEnemy(cities[i], hero: hero) && InSpellRange(hero, city: cities[i]))
+            return;
+        }
+
+        foreach (City city in cities)
+        {
+            if (RazedEnemy(city, hero: hero) && MoveNear(map, hero: hero, city: city))
             {
                 return;
             }
         }
 
-        for (int i = 0; i < cities.Count; i++)
+        foreach (City city in cities)
         {
-            if (RazedEnemy(cities[i], hero: hero) && MoveNear(map, hero: hero, city: cities[i]))
-            {
-                return;
-            }
-        }
-
-        for (int i = 0; i < cities.Count; i++)
-        {
-            City city = cities[i];
             if (city.GetRazed() || city.Player == hero.Player)
             {
                 continue;
@@ -3427,17 +3404,7 @@ internal static partial class SpellSweep
     }
 
     private static bool Listed(List<City> cities, City city)
-    {
-        for (int i = 0; i < cities.Count; i++)
-        {
-            if (ReferenceEquals(cities[i], city))
-            {
-                return true;
-            }
-        }
-
-        return false;
-    }
+        => cities.Exists(listed => ReferenceEquals(listed, city));
 
     // A spell resolves on the turn it is asked only when the hero can pay its cost at once.
     // The caster is a living hero already standing in an activated army on the surface.

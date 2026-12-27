@@ -78,18 +78,14 @@ public sealed class RandomBattleMapGenerator : IDisposable
     public CombatMap? RandomMap(TacticalBattle? combat, int x, int y, int mapLevel)
     {
         byte[]? terrainBuffer = [];
-        int j = default;
-        int k = default;
         byte[] shapeBuffer = [];
         Span<int> weights = stackalloc int[20];
         bool Blocked(int x, int y, int first, int last)
         {
-            int hexX = default;
-            int hexY = default;
             bool result = false;
             for (int checkIndex = first; checkIndex <= last; checkIndex++)
             {
-                (hexX, hexY) = HexGeometry.CenterHexNumberToHex(x, y, hexNumber: ClusterCheckBox[checkIndex]);
+                (int hexX, int hexY) = HexGeometry.CenterHexNumberToHex(x, y, hexNumber: ClusterCheckBox[checkIndex]);
                 int kind = terrainBuffer[(hexY * 65) + hexX];
                 result = result || kind is 1 or 2 or 3 or 5 or 6 or 7 or 11 or 14 or 15 or 16 or 17 or 18 or 252 or 253 or 254;
             }
@@ -112,6 +108,8 @@ public sealed class RandomBattleMapGenerator : IDisposable
         DelphiRandomGenerator generator = Creator.GetEngine().Random;
         generator.Seed = seed;
         int i = 0;
+        int j;
+        int k;
         for (; i <= 6; i += 1)
         {
             (j, k) = HexGeometry.CenterHexNumberToHex(x, y, hexNumber: i);
@@ -236,7 +234,7 @@ public sealed class RandomBattleMapGenerator : IDisposable
         {
             shapeBuffer = new byte[3_770];
             terrainBuffer = new byte[3_770];
-            int hexX = default;
+            int hexX;
             byte shape;
             for (int row = 6; row <= 52; row++)
             {
@@ -765,14 +763,14 @@ public sealed class RandomBattleMapGenerator : IDisposable
     // AoWTC.pas:4519
     public void PlaceCombatUnits()
     {
-        int j = default;
-        int temporary = default;
         Span<bool> used = stackalloc bool[8];
         int direction = 32;
         _homePosition = -1;
         DelphiList<TacticalBattleUnit> units = [];
         int position = 0;
         int i;
+        int j;
+        int temporary;
         for (; position <= 7; position += 1)
         {
             units.Clear();
@@ -962,8 +960,6 @@ public sealed class RandomBattleMapGenerator : IDisposable
     // AoWTC.pas:4610
     public int SetupUnit(CombatSideIndex side, int index, int direction)
     {
-        int hexX;
-        int hexY;
         TacticalBattleUnitHexSprite unitHexSprite = new(null) { Holder = Creator.CreationHolder() };
         CombatMap combatMap = Creator.GetEngine().CombatMap;
         unitHexSprite.Initialize(combatMap.Combat.Sides[(int)side].GetObjects<TacticalBattleUnit>(index));
@@ -1084,6 +1080,8 @@ public sealed class RandomBattleMapGenerator : IDisposable
 
         int hexNumber = 0;
         TacticalBattleUnitHexSprite? targetHexSprite;
+        int hexX;
+        int hexY;
         do
         {
             (hexX, hexY) = HexGeometry.CenterHexNumberToHex(x, y, hexNumber);

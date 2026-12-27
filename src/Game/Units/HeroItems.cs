@@ -210,16 +210,14 @@ public sealed partial class HeroItems : ObservableNode, IChildList<Item>, IItemH
     // Hero.PAS:524
     public bool GetAbilityEnabled(AbilityId abilityId)
     {
-        bool result = false;
-        result = Items.Any(item => item is not null && item.GetOwnAbilityEnabled(abilityId));
+        bool result = Items.Any(item => item is not null && item.GetOwnAbilityEnabled(abilityId));
         return result;
     }
 
     // Hero.PAS:537
     public bool HasAbility(AbilityId abilityId)
     {
-        bool result = false;
-        result = Items.Any(item => item is not null && item.HasOwnAbility(abilityId));
+        bool result = Items.Any(item => item is not null && item.HasOwnAbility(abilityId));
         return result;
     }
 

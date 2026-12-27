@@ -88,10 +88,10 @@ public partial class ArmyCombatMoveTokenEvent(CustomNode? owner) : MoveArmyToken
     {
         if (MoveIndex == 1 && _combatMode != ArmyCombatMoveTokenEventMode.CombatExecuted)
         {
-            if (ArmyHexSprite.GetMoveStatus() != -1)
+            if (ArmyHexSprite.GetMoveStatus() is { } status)
             {
                 MapField field = GetMapField(Path[MoveIndex - 1].Location);
-                return field.GetPlayer() is not null ? ArmyHexSprite.GetMoveStatus() < 50 : ArmyHexSprite.GetMoveStatus() < 100;
+                return field.GetPlayer() is not null ? status < 50 : status < 100;
             }
             else
             {

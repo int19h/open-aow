@@ -637,7 +637,7 @@ public sealed partial class PersistEquivalenceTests
             Assert.Equal([7, 7, 1], loaded.FirstDaySeen);
             Assert.Equal(int.MinValue, loaded.LastDaySeenDefault);
             Assert.Equal(7, loaded.GetFirstDaySeen(null));
-            Assert.Equal(-1, loaded.GetFirstDaySeen(PlayerId.Player9));
+            Assert.Null(loaded.GetFirstDaySeen(PlayerId.Player9));
             using Player again = NewPlayer(index: 1);
             Load(again, image);
             EqualBytes(Image(loaded), Image(again), label: "player day lists");
@@ -1108,7 +1108,7 @@ public sealed partial class PersistEquivalenceTests
             MapValidation = value,
             Name = "Jörg",
             RemoteId = int.MinValue,
-            PreferredRace = 255,
+            PreferredRace = null,
             Version = int.MaxValue,
         }));
     }

@@ -157,7 +157,7 @@ public class Ability(AbilityId abilityId, CustomNode? owner) : EngineObject(owne
         bool value = distance >= target.FastBattleRoundDistance();
         if (value && source is CombatUnit sourceUnit && sourceUnit.Troop is Hero)
         {
-            value = value && ((((byte)source.Status) & 16) != 0 || source.FastBattleRoundDistance() <= source.Combat.RoundDistance + 2);
+            value = value && (source.Status.Contains(CombatObjectStatuses.Damaged) || source.FastBattleRoundDistance() <= source.Combat.RoundDistance + 2);
         }
 
         return value;

@@ -77,12 +77,10 @@ public class CombatMoveTokenEvent(CustomNode? owner) : MoveTokenEvent(owner)
             {
                 mapField = Unit.UnitHexSprite.Owner;
                 int hexNumber = _neighbour + 1;
-                int hexX = default;
-                int hexY = default;
                 while (hexNumber <= 6)
                 {
                     int unitHexY = Unit.UnitHexSprite.HexY;
-                    (hexX, hexY) = HexGeometry.CenterHexNumberToHex(Unit.UnitHexSprite.HexX, unitHexY, hexNumber);
+                    (int hexX, int hexY) = HexGeometry.CenterHexNumberToHex(Unit.UnitHexSprite.HexX, unitHexY, hexNumber);
                     TacticalBattleUnitHexSprite? hexSprite = GetEngine().CombatMap.MapContainer.MapLevels[0].GetField(hexX, hexY).FindOwnedChild<TacticalBattleUnitHexSprite>(TacticalBattleUnitHexSprite.ClassId);
                     // The original passes over a unit that still plays the hit of the last event, and whether it does
                     // differs between the machines of a network game (deviations.md section 230).

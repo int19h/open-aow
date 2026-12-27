@@ -46,7 +46,7 @@ public class CombatAbilityTouchMoveTokenEvent(CustomNode? owner) : CombatMoveTok
         try
         {
             int i;
-            int x = default;
+            int x;
             TacticalBattleUnitHexSprite? hexSprite;
             switch (Step)
             {
@@ -215,7 +215,7 @@ public class CombatAbilityTouchMoveTokenEvent(CustomNode? owner) : CombatMoveTok
                 case TokenStep.ExecuteStrike:
                     try
                     {
-                        int y = default;
+                        int y;
                         if (_effect is null)
                         {
                             if (!Unit.GetEnabled())

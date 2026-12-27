@@ -101,9 +101,9 @@ public sealed class DiplomacySender700Tests(ITestOutputHelper output)
 
     private static Button NamedButton(Panel panel, string name)
     {
-        for (int i = 0; i < panel.Children.Count; i++)
+        foreach (UIComponent? component in panel.Children)
         {
-            if (panel.Children[i] is Button button && button.Name == name)
+            if (component is Button button && button.Name == name)
             {
                 return button;
             }

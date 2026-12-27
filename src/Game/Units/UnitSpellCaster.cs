@@ -50,7 +50,13 @@ public partial class UnitSpellCaster : SpellCaster
             return Verdict.Allow;
         }
 
-        int mana = GetRequiredMana();
+        // FindUnit can miss a hero that FindUnitInPlay already accepted. The old missing
+        // result was -1, and -1 compared as enough mana. Keep that allowance.
+        if (GetRequiredMana() is not { } mana)
+        {
+            return Verdict.Allow;
+        }
+
         if (hero.CastingReady() && hero.CastingSpellId == CasterSpellId)
         {
             // The token charges nothing for the first successful target and one current

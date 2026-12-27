@@ -67,9 +67,9 @@ public partial class EnterArenaEventLog(CustomNode? owner, EngineObject holder) 
             {
                 int unitId = UnitIds[index];
                 Troop? troop = GetEngine().StrategicMap.UnitControl.FindUnitInPlay(unitId);
-                if (troop is not null)
+                if (troop is not null && Arena.UnitTrainCost(troop) is { } cost)
                 {
-                    totalCost += Arena.UnitTrainCost(troop);
+                    totalCost += cost;
                 }
             }
         }

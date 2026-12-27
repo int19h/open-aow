@@ -11,7 +11,7 @@ namespace Aow.Engine.Storage;
 public sealed class CompressStream : MemoryStream
 {
 
-    public const long DefaultLoadLimit = 128L * 1024 * 1024;
+    public const long DefaultLoadLimit = 128L * 1_024 * 1_024;
 
     // Engine.pas:1715
     public void LoadFromStream(Stream stream) => LoadFromStream(stream, byteLimit: DefaultLoadLimit);

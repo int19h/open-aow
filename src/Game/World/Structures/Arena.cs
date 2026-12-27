@@ -39,10 +39,9 @@ public partial class Arena(CustomNode? owner) : Structure(owner)
                     int unitId = arenaTokenEvent.UnitIds[i];
                     StrategicMap strategicMap = GetEngine().StrategicMap;
                     Troop? troop = strategicMap.UnitControl.FindUnitInPlay(unitId);
-                    if (troop is not null)
+                    if (troop is not null && UnitTrainCost(troop) is { } unitTrainCost)
                     {
                         Player? player = strategicMap.Players.GetPlayers(tokenEvent.Param);
-                        int unitTrainCost = UnitTrainCost(troop);
                         strategicMap.Players.GetPlayers(tokenEvent.Param).SetGems(player.Gems - unitTrainCost);
                         ExecuteTrainUnit(troop);
                     }
@@ -70,19 +69,16 @@ public partial class Arena(CustomNode? owner) : Structure(owner)
     // Arena.pas:98
     public override bool CanDoubleClick() => CanEnter(GetEngine().StrategicMap.SeatedPlayer);
 
-    /// <summary>The training cost of a unit that the arena does not train.</summary>
-    public const int NotTrainable = -1;
-
-    // Arena.pas:101
-    public int UnitTrainCost(Troop? troop)
+    // Arena.pas:101. A hero, a gold-rank unit and a missing troop have no training price.
+    public int? UnitTrainCost(Troop? troop)
     {
         if (troop is Hero)
         {
             // { The original rejects heroes, although ExecuteTrainUnit supports them. }
-            return NotTrainable;
+            return null;
         }
 
-        return troop is Unit unitLocal && unitLocal.GetRank() != Unit.Rank.Gold ? (unitLocal.GetNextLevelExperience() - troop.GetExperience()) * 5 : NotTrainable;
+        return troop is Unit unitLocal && unitLocal.GetRank() != Unit.Rank.Gold ? (unitLocal.GetNextLevelExperience() - troop.GetExperience()) * 5 : null;
     }
 
     // Arena.pas:116
@@ -120,8 +116,7 @@ public partial class Arena(CustomNode? owner) : Structure(owner)
                 Troop? troop = GetEngine().StrategicMap.UnitControl.FindUnitInPlay(unitId);
                 if (troop is not null)
                 {
-                    int cost = UnitTrainCost(troop);
-                    if (cost != NotTrainable)
+                    if (UnitTrainCost(troop) is { } cost)
                     {
                         totalCost += cost;
                     }
@@ -192,7 +187,7 @@ public partial class Arena(CustomNode? owner) : Structure(owner)
             {
                 Troop? troop = armyHexSprite.Army.Units.GetUnit(i);
                 log.UnitIds.Add(troop.UnitId);
-                if (UnitTrainCost(armyHexSprite.Army.Units.GetUnit(i)) != NotTrainable)
+                if (UnitTrainCost(armyHexSprite.Army.Units.GetUnit(i)) is not null)
                 {
                     log.Trainable = (log.Trainable | (1 << i)).TruncateToByte();
                 }

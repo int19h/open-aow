@@ -79,7 +79,7 @@ public partial class EventLog : EngineObject, IOwned<EventLogList>, IOwnedSink<E
     }
 
     // EventLog.pas:386
-    public virtual int LeftIcon
+    public virtual int? LeftIcon
     {
         get
         {
@@ -94,14 +94,11 @@ public partial class EventLog : EngineObject, IOwned<EventLogList>, IOwnedSink<E
         }
     }
 
-    /// <summary>The icon number of an entry without that icon.</summary>
-    public const int NoIcon = -1;
+    // EventLog.pas:393. An entry with no middle icon has none.
+    public virtual int? MiddleIcon => null;
 
-    // EventLog.pas:393
-    public virtual int MiddleIcon => NoIcon;
-
-    // EventLog.pas:398
-    public virtual int RightIcon => NoIcon;
+    // EventLog.pas:398. An entry with no right icon has none.
+    public virtual int? RightIcon => null;
 
     // EventLog.pas:366
     public virtual bool Visible => true;

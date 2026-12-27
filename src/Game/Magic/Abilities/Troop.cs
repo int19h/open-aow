@@ -216,20 +216,7 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
     private static bool IsOperationPinActive(long id)
     {
         List<long>? active = s_activeOperationPins;
-        if (active is null)
-        {
-            return false;
-        }
-
-        for (int i = active.Count - 1; i >= 0; i--)
-        {
-            if (active[i] == id)
-            {
-                return true;
-            }
-        }
-
-        return false;
+        return active is not null && active.Contains(id);
     }
 
     private static bool TryConsumeOperationPin(long id)
@@ -1012,12 +999,12 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
                 SetLifeMasteryBlessing();
             }
 
-            if ((((byte)GetEngine().StrategicMap.Players.GetPlayers(Player).MagicControl.EnemyEnchantments) & 16) != 0)
+            if (GetEngine().StrategicMap.Players.GetPlayers(Player).MagicControl.EnemyEnchantments.Contains(PlayerEnchantmentTypes.LifeMastery))
             {
                 ExecuteLifeMasteryFearRole();
             }
 
-            if ((((byte)GetEngine().StrategicMap.Players.GetPlayers(Player).MagicControl.EnemyEnchantments) & 32) != 0)
+            if (GetEngine().StrategicMap.Players.GetPlayers(Player).MagicControl.EnemyEnchantments.Contains(PlayerEnchantmentTypes.DeathMastery))
             {
                 ExecuteDeathMasteryCurseRole();
             }
@@ -1831,7 +1818,7 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
             if (GetAbilityEnabled(AbilityId.Sailing) || GetAbilityEnabled(AbilityId.Flying) || GetAbilityEnabled(AbilityId.WindWalking))
             {
                 bool faster = strategicMap.Players.GetPlayers(Player).MagicControl.ActiveEnchantments.Contains(PlayerEnchantmentTypes.AirMastery);
-                bool slower = (((byte)strategicMap.Players.GetPlayers(Player).MagicControl.EnemyEnchantments) & 4) != 0;
+                bool slower = strategicMap.Players.GetPlayers(Player).MagicControl.EnemyEnchantments.Contains(PlayerEnchantmentTypes.AirMastery);
                 if (faster && !slower)
                 {
                     for (int overlay = -1; overlay <= 11; overlay++)
@@ -2281,7 +2268,7 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
                 ResetLifeMasteryBlessing();
             }
 
-            if ((((byte)GetEngine().StrategicMap.Players.GetPlayers(Player).MagicControl.EnemyEnchantments) & 16) == 0)
+            if (!GetEngine().StrategicMap.Players.GetPlayers(Player).MagicControl.EnemyEnchantments.Contains(PlayerEnchantmentTypes.LifeMastery))
             {
                 ResetLifeMasteryFear();
             }
@@ -2314,7 +2301,7 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
         sbyte player = (sbyte)PlayerIdExtensions.ToOriginal(Player);
         if (player > 0)
         {
-            if ((((byte)GetEngine().StrategicMap.Players.GetPlayers(player).MagicControl.EnemyEnchantments) & 32) == 0)
+            if (!GetEngine().StrategicMap.Players.GetPlayers(player).MagicControl.EnemyEnchantments.Contains(PlayerEnchantmentTypes.DeathMastery))
             {
                 if (GetAbilityEnabled(AbilityId.Cursed))
                 {
@@ -2337,7 +2324,7 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
         _ = coordinate49.X;
         _ = coordinate49.Y;
         int hexLevel = coordinate49.MapLevel;
-        return (hexLevel != 0 && !GetAbilityEnabled(AbilityId.NightVision)) || (hexLevel == 0 && PlayerIdExtensions.ToOriginal(Player) > 0 && (((byte)GetEngine().StrategicMap.Players.GetPlayers(Player).MagicControl.EnemyEnchantments) & 8) != 0)
+        return (hexLevel != 0 && !GetAbilityEnabled(AbilityId.NightVision)) || (hexLevel == 0 && PlayerIdExtensions.ToOriginal(Player) > 0 && GetEngine().StrategicMap.Players.GetPlayers(Player).MagicControl.EnemyEnchantments.Contains(PlayerEnchantmentTypes.WaterMastery))
             ? (result + 1) >>> 1
             : result;
     }

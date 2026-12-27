@@ -28,15 +28,12 @@ public class ResurrectHero : Spell
     // GlobalSpells.pas:991
     public override bool ExecuteTokenEvent(SpellTokenEvent eventValue, Troop source, int executeCount)
     {
-        int x;
-        int y;
-        int layer;
         if (executeCount == 0)
         {
             MapCoordinate coordinate75 = source.GetLocation();
-            x = coordinate75.X;
-            y = coordinate75.Y;
-            layer = coordinate75.MapLevel;
+            int x = coordinate75.X;
+            int y = coordinate75.Y;
+            int layer = coordinate75.MapLevel;
             _ = GetEngine().StrategicMap.ValidateObservation(source.Player, x, y, layer, radius: 0);
             TwinkleAnimation animation = new(null) { Holder = CreationHolder() };
             animation.Setup(CastImages.GetImageSequence(0), mode: TwinkleModes.Rotate, count: 50, radius: 64, duration: 50, startDelay: 30);

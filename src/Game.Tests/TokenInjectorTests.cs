@@ -874,11 +874,11 @@ public sealed class TokenInjectorTests
         // random-draw replay without a prior save. The game-thread #417 hazard is tested separately
         // through --record-hash-samples.
         List<RandomTraceEvent> recordedRandom = [];
-        List<string> recordedTrace;
         string tempEvents = Path.Combine(Path.GetTempPath(), $"openaow-fresh-inject-{Guid.NewGuid():N}.jsonl");
         Action<RandomTraceEvent>? previousTrace = EngineFixture.Engine.Random.Trace;
         try
         {
+            List<string> recordedTrace;
             using (ReplayMap recorded = new())
             {
                 recorded.InstallField();
@@ -905,9 +905,9 @@ public sealed class TokenInjectorTests
             }
 
             List<RandomTraceEvent> replayedRandom = [];
-            List<string> replayedTrace;
             bool previousSuppress = EngineFixture.Engine.Hooks.SuppressAI;
             EngineFixture.Engine.Hooks.SuppressAI = true;
+            List<string> replayedTrace;
             try
             {
                 using ReplayMap replay = new();
@@ -1814,7 +1814,6 @@ public sealed class TokenInjectorTests
         replay.Map.DefendersSeed = 123_456_789;
         bool previousSuppress = EngineFixture.Engine.Hooks.SuppressAI;
         EngineFixture.Engine.Hooks.SuppressAI = true;
-        TokenInjectorSummary summary;
         try
         {
             using StringWriter events = new() { NewLine = "\n" };
@@ -1843,7 +1842,7 @@ public sealed class TokenInjectorTests
             }
 
             replay.Drain();
-            summary = new TokenInjectorSummary(
+            TokenInjectorSummary summary = new(
                 injector.InjectedCount,
                 HostActionsRun: injector.HostActionsRun,
                 IsExhausted: injector.IsExhausted,

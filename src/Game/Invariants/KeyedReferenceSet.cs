@@ -50,12 +50,9 @@ internal sealed class KeyedReferenceSet<[HashKey] TKey, TValue>
             return true;
         }
 
-        for (int i = 0; i < bucket.Count; i++)
+        if (bucket.Exists(entry => ReferenceEquals(entry.Value, value)))
         {
-            if (ReferenceEquals(bucket[i].Value, value))
-            {
-                return false;
-            }
+            return false;
         }
 
         bucket.Add(new Entry(value, isMarked: false));
@@ -64,30 +61,11 @@ internal sealed class KeyedReferenceSet<[HashKey] TKey, TValue>
 
     public bool Contains(TKey key, TValue value)
     {
-        if (!_first.TryGetValue(key, out Entry first))
-        {
-            return false;
-        }
-
-        if (ReferenceEquals(first.Value, value))
-        {
-            return true;
-        }
-
-        if (_overflow is null || !_overflow.TryGetValue(key, out List<Entry>? bucket))
-        {
-            return false;
-        }
-
-        for (int i = 0; i < bucket.Count; i++)
-        {
-            if (ReferenceEquals(bucket[i].Value, value))
-            {
-                return true;
-            }
-        }
-
-        return false;
+        return _first.TryGetValue(key, out Entry first)
+            && (ReferenceEquals(first.Value, value)
+                || (_overflow is not null
+                    && _overflow.TryGetValue(key, out List<Entry>? bucket)
+                    && bucket.Exists(entry => ReferenceEquals(entry.Value, value))));
     }
 
     public bool TryMark(TKey key, TValue value)
@@ -130,30 +108,12 @@ internal sealed class KeyedReferenceSet<[HashKey] TKey, TValue>
 
     public bool IsMarked(TKey key, TValue value)
     {
-        if (!_first.TryGetValue(key, out Entry first))
-        {
-            return false;
-        }
-
-        if (ReferenceEquals(first.Value, value))
-        {
-            return first.IsMarked;
-        }
-
-        if (_overflow is null || !_overflow.TryGetValue(key, out List<Entry>? bucket))
-        {
-            return false;
-        }
-
-        for (int i = 0; i < bucket.Count; i++)
-        {
-            if (ReferenceEquals(bucket[i].Value, value))
-            {
-                return bucket[i].IsMarked;
-            }
-        }
-
-        return false;
+        return _first.TryGetValue(key, out Entry first)
+            && (ReferenceEquals(first.Value, value)
+                ? first.IsMarked
+                : _overflow is not null
+                    && _overflow.TryGetValue(key, out List<Entry>? bucket)
+                    && bucket.Exists(entry => ReferenceEquals(entry.Value, value) && entry.IsMarked));
     }
 }
 

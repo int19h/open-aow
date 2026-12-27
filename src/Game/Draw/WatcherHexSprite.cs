@@ -23,7 +23,7 @@ public sealed class WatcherHexSprite : SingleHexSprite, IFieldViewer, ISeatedPla
 
     public WatcherEnchantment Enchantment { get; }
 
-    private int _animationFrame;
+    private int? _animationFrame;
     private readonly List<int> _unexplored;
     private bool _visibleForSeatedPlayer;
 
@@ -51,7 +51,7 @@ public sealed class WatcherHexSprite : SingleHexSprite, IFieldViewer, ISeatedPla
         };
         _unexplored = [];
         _visibleForSeatedPlayer = false;
-        _animationFrame = -1;
+        _animationFrame = null;
     }
 
     // GlobalTargetSpells.pas:1422
@@ -92,14 +92,15 @@ public sealed class WatcherHexSprite : SingleHexSprite, IFieldViewer, ISeatedPla
             y = y - pixelYSurface + 16;
             engine.GamePack.SpellControl[SpellId.Watcher].CastImages?.ShowLooped(1, x, y, strategicMap.Frame, lockedSurface);
 
-            if (_animationFrame != -1)
+            if (_animationFrame is { } frame)
             {
-                _animationFrame += 1;
+                int advanced = frame + 1;
+                _animationFrame = advanced;
                 // The original reads the shared AoWEngine animation detail. The map engine is
                 // not the global read by this routine.
                 if (engine.AnimationDetail == 2 && engine.StrategicMap.ViewMapLevel == HexLevel)
                 {
-                    int intensity = 100 - _animationFrame;
+                    int intensity = 100 - advanced;
                     int hexY2 = HexY;
                     (x, y) = HexGeometry.HexToPixel(HexX, hexY2);
                     x = x - pixelXSurface - 8;
@@ -120,14 +121,14 @@ public sealed class WatcherHexSprite : SingleHexSprite, IFieldViewer, ISeatedPla
                     int radius = PresentationRandom.Draw(VisibilityRange() << 5);
                     int angle = PresentationRandom.Draw(360);
                     int delay = PresentationRandom.Draw(80);
-                    if (_animationFrame - delay >= 0)
+                    if (advanced - delay >= 0)
                     {
                         (int deltaX, int deltaY) = AbilityRules.PolarToCartesian(angle, radius);
-                        _ = engine.GamePack.SpellControl[SpellId.Watcher].CastImages.Show(0, x + deltaX, y + deltaY, frame: _animationFrame - delay, lockedSurface);
+                        _ = engine.GamePack.SpellControl[SpellId.Watcher].CastImages.Show(0, x + deltaX, y + deltaY, frame: advanced - delay, lockedSurface);
                     }
                 }
 
-                if (_animationFrame == 100)
+                if (advanced == 100)
                 {
                     StopAnimation();
                 }
@@ -284,7 +285,7 @@ public sealed class WatcherHexSprite : SingleHexSprite, IFieldViewer, ISeatedPla
     {
         // The map can be gone before the animation stops.
         _ = FindEngine()?.StrategicMapOrNull?.DynamicFixedVisibleHexSprite.RemoveChild(this);
-        _animationFrame = -1;
+        _animationFrame = null;
         _unexplored.Clear();
     }
 

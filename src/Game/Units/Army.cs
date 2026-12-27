@@ -327,7 +327,7 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
         if (Status.Contains(ArmyStatuses.Activated))
         {
             result = Units.Count < MaxSize() && troop.CanAddToList(Units);
-            bool hasTransporter = IndexOfTransporter(255) != -1;
+            bool hasTransporter = IndexOfTransporter(255) is not null;
             if (result && !hasTransporter && Location.IsPlaced && Location.X != 0 && !Mode.Contains(ArmyModes.DisableTerrainValidation))
             {
                 // { Original skips terrain validation on the zero X column. }
@@ -658,10 +658,9 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
             }
         }
 
-        index = IndexOfTransporter(selection);
-        if (index != -1 && OldAIBehavior == GroupBehavior.None)
+        if (IndexOfTransporter(selection) is { } transporterIndex && OldAIBehavior == GroupBehavior.None)
         {
-            selection &= ~(1 << index);
+            selection &= ~(1 << transporterIndex);
         }
 
         if (selection != 0)
@@ -686,13 +685,12 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
         int selection = GetGroupSelection(0);
         if (selection != 0)
         {
-            int index = IndexOfTransporter(selection);
-            if (index != -1)
+            if (IndexOfTransporter(selection) is { } transporterIndex)
             {
-                selection &= ~(1 << index);
-                if (Units[index].GroupId == 0)
+                selection &= ~(1 << transporterIndex);
+                if (Units[transporterIndex].GroupId == 0)
                 {
-                    SetBehavior((1 << index).TruncateToByte(), behavior: GroupBehavior.Transport);
+                    SetBehavior((1 << transporterIndex).TruncateToByte(), behavior: GroupBehavior.Transport);
                 }
             }
 
@@ -714,7 +712,7 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
 
             if (selection != 0)
             {
-                index = Units.IndexOfBehavior(behavior);
+                int index = Units.IndexOfBehavior(behavior);
                 if (index == -1)
                 {
                     SetBehavior(selection, behavior);
@@ -1165,9 +1163,8 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
             troops[index] = Units[index];
         }
 
-        for (int index = 0; index < troops.Length; index++)
+        foreach (Troop troop in troops)
         {
-            Troop troop = troops[index];
             if (!troop.UnitStatus.Contains(UnitStatuses.Activated))
             {
                 activation.Step("activate the unit", step: troop.Activate);
@@ -1234,7 +1231,7 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
     public int ValidateMoveSelection(int selection)
     {
         int result = ValidateSelection(selection);
-        if (IndexOfTransporter(255) != -1 && (UnitsInTransporter() & ~selection) != 0 && Transporter(selection) is not null)
+        if (IndexOfTransporter(255) is not null && (UnitsInTransporter() & ~selection) != 0 && Transporter(selection) is not null)
         {
             Troop? transporter = Transporter(255);
             return result & ~(1 << IndexOfChild(transporter));
@@ -1755,8 +1752,8 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
         return result;
     }
 
-    // Army.PAS:1623
-    public int IndexOfTransporter(int selection)
+    // Army.PAS:1623. No transporter in the selection is an absence, including slot 0 when it is present.
+    public int? IndexOfTransporter(int selection)
     {
         int result = Units.Count;
         while (result != 0)
@@ -1768,7 +1765,7 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
             }
         }
 
-        return -1;
+        return null;
     }
 
     // Army.PAS:1634
@@ -1895,7 +1892,7 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
     {
         int transportCount = units.Count(static troop => troop.GetTransporter());
 
-        if (IndexOfTransporter(255) != -1)
+        if (IndexOfTransporter(255) is not null)
         {
             transportCount += 1;
         }
@@ -1958,7 +1955,7 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
         // The loop above adds units only, so no entry of the list is empty.
         int transportCount = list.Count(static troop => troop!.GetTransporter());
 
-        if (IndexOfTransporter(255) != -1)
+        if (IndexOfTransporter(255) is not null)
         {
             transportCount += 1;
         }
@@ -2105,13 +2102,12 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
         Army? goodArmy;
         Army? evilArmy;
         DelphiList<Army> raceArmies;
-        DelphiList<Troop> units;
         using (BeginUpdate())
         {
             goodArmy = null;
             evilArmy = null;
             raceArmies = [];
-            units = [];
+            DelphiList<Troop> units = [];
             try
             {
                 for (int i = 0, last = Units.Count - 1; i <= last; i++)
@@ -2675,7 +2671,7 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
                 }
             }
 
-            if (IndexOfTransporter(255) != -1)
+            if (IndexOfTransporter(255) is not null)
             {
                 if (result != ValidateSelection(255))
                 {

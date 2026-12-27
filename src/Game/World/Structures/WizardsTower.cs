@@ -50,8 +50,10 @@ public partial class WizardsTower(CustomNode? owner) : Structure(owner)
         if (tokenEvent.Action == 1 && CanBuy(PlayerId.FromOriginal((sbyte)tokenEvent.Param)).IsAllowed)
         {
             Player? player = GetEngine().StrategicMap.Players.GetPlayers(tokenEvent.Param);
-            int buyCost = BuyCost();
-            player.SetGems(player.Gems - buyCost);
+            if (BuyCost() is { } buyCost)
+            {
+                player.SetGems(player.Gems - buyCost);
+            }
             player.MagicControl.Spells.Add(SpellIdExtensions.ToOriginal(SpellId));
             if (PlayerIdExtensions.ToOriginal(GetEngine().StrategicMap.SeatedPlayer) == tokenEvent.Param)
             {
@@ -81,19 +83,21 @@ public partial class WizardsTower(CustomNode? owner) : Structure(owner)
         Player? player = GetEngine().StrategicMap.Players.GetPlayers(placedArmy.Army.Player);
         if (player.PlayerType is (>= PlayerType.Cpu1 and <= PlayerType.Cpu3) or PlayerType.Cpu4 or PlayerType.Cpu5 && ValidAITarget(placedArmy.Army.Player))
         {
-            Army army = placedArmy.Army;
-            int cost = BuyCost();
-            MapCoordinate location = HexGeometry.PackMapCoordinate(mapLevel: HexLevel, y: HexY, x: HexX);
-            AIGroup? group = army.Units
-                .Select(static troop => troop.Group)
-                .FirstOrDefault(candidate => candidate is not null && candidate.TargetLocation == location && candidate.GoldBudget == cost);
-            if (group is not null && CanBuy(army.Player).IsAllowed)
+            if (BuyCost() is { } cost)
             {
-                group.ReturnTargetExpense();
-                StrategicMap strategicMap = GetEngine().StrategicMap;
-                Player? playerGems = strategicMap.Players.GetPlayers(army.Player);
-                strategicMap.Players.GetPlayers(army.Player).SetGems(playerGems.Gems - cost);
-                GetEngine().StrategicMap.Players.GetPlayers(army.Player).MagicControl.Spells.Add(SpellIdExtensions.ToOriginal(SpellId));
+                Army army = placedArmy.Army;
+                MapCoordinate location = HexGeometry.PackMapCoordinate(mapLevel: HexLevel, y: HexY, x: HexX);
+                AIGroup? group = army.Units
+                    .Select(static troop => troop.Group)
+                    .FirstOrDefault(candidate => candidate is not null && candidate.TargetLocation == location && candidate.GoldBudget == cost);
+                if (group is not null && CanBuy(army.Player).IsAllowed)
+                {
+                    group.ReturnTargetExpense();
+                    StrategicMap strategicMap = GetEngine().StrategicMap;
+                    Player? playerGems = strategicMap.Players.GetPlayers(army.Player);
+                    strategicMap.Players.GetPlayers(army.Player).SetGems(playerGems.Gems - cost);
+                    GetEngine().StrategicMap.Players.GetPlayers(army.Player).MagicControl.Spells.Add(SpellIdExtensions.ToOriginal(SpellId));
+                }
             }
         }
     }
@@ -114,8 +118,10 @@ public partial class WizardsTower(CustomNode? owner) : Structure(owner)
                             data = data with { Priority = 10 };
                         }
 
-                        int buyCost = BuyCost();
-                        data = data with { Cost = buyCost };
+                        if (BuyCost() is { } buyCost)
+                        {
+                            data = data with { Cost = buyCost };
+                        }
                     }
 
                     break;
@@ -166,11 +172,8 @@ public partial class WizardsTower(CustomNode? owner) : Structure(owner)
         }
     }
 
-    /// <summary>The price of a tower that has no spell to sell.</summary>
-    public const int NoSpellCost = -1;
-
-    // WizardsTower.pas:215
-    public int BuyCost() => SpellId is not null ? GetEngine().GamePack.SpellControl[Magic.Spells.SpellId.FromInt32(SpellIdExtensions.ToOriginal(SpellId))].ResearchCost : NoSpellCost;
+    // WizardsTower.pas:215. A tower with no spell has no price.
+    public int? BuyCost() => SpellId is not null ? GetEngine().GamePack.SpellControl[Magic.Spells.SpellId.FromInt32(SpellIdExtensions.ToOriginal(SpellId))].ResearchCost : null;
 
     // WizardsTower.pas:221
     public Verdict CanBuy(PlayerId? player)
@@ -183,7 +186,7 @@ public partial class WizardsTower(CustomNode? owner) : Structure(owner)
         Player buyer = GetEngine().StrategicMap.Players.GetPlayers(player);
         return buyer.MagicControl.Spells.IndexOf(SpellIdExtensions.ToOriginal(SpellId)) != -1
             ? new Verdict.Refused(AbilityRules.TranslateResourceString(GetEngine(), S: s_spellIsAlreadyResearchedText))
-            : buyer.Gems >= BuyCost()
+            : BuyCost() is { } cost && buyer.Gems >= cost
                 ? Verdict.Allow
                 : new Verdict.Refused(AbilityRules.TranslateResourceString(GetEngine(), S: GameText.NotEnoughGoldText));
     }

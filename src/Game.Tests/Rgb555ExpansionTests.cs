@@ -145,9 +145,9 @@ public sealed class Rgb555ExpansionTests
         }
 
         ReadOnlySpan<byte> padding = destination.AsSpan(rowStart + rowBytes, length: destinationPitch - rowBytes);
-        for (int i = 0; i < padding.Length; i++)
+        foreach (byte value in padding)
         {
-            Assert.Equal((byte)0x5A, padding[i]);
+            Assert.Equal((byte)0x5A, value);
         }
     }
 

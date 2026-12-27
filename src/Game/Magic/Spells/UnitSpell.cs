@@ -283,7 +283,7 @@ public class UnitSpell : Spell
         {
             if (ExecuteSpell(sourceUnit.Troop, target: targetUnit.Troop, action.Mana, data: action.SpellData))
             {
-                if (action.Mana != 0 && (((byte)combat.Status) & 1) != 0)
+                if (action.Mana != 0 && combat.Status.Contains(CombatStatuses.Executing))
                 {
                     GetEngine().GamePack.SpellControl[SpellId].CombatCastingDone(source, action.Mana);
                 }
@@ -295,7 +295,7 @@ public class UnitSpell : Spell
     internal void ExecuteCombatCastingDone(Battle combat, UnitSpellCombatAction action)
     {
         CombatObject? source = combat.CombatData.FindId(action.SourceId);
-        if (source is CombatUnit && action.Mana != 0 && (((byte)combat.Status) & 1) != 0)
+        if (source is CombatUnit && action.Mana != 0 && combat.Status.Contains(CombatStatuses.Executing))
         {
             GetEngine().GamePack.SpellControl[SpellId].CombatCastingDone(source, mana: action.Mana);
         }

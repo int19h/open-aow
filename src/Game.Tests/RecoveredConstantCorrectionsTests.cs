@@ -721,10 +721,10 @@ public sealed class RecoveredConstantCorrectionsTests
         Animation animation = new(null) { Holder = EngineFixture.Engine, FrameCounter = 60 };
         vortex.CurrentAnimation = animation;
 
-        LockedSurface surface = default;
         int savedSeed = EngineFixture.Engine.Random.Seed;
         try
         {
+            LockedSurface surface = default;
             vortex.ShowAnimation(animation, pixelXSurface: 0, pixelYSurface: 0, lockedSurface: surface);
         }
         finally
@@ -737,8 +737,8 @@ public sealed class RecoveredConstantCorrectionsTests
         // Compute the first drawn coordinate for i = 0 with the binary factor 25.0f versus the old 35.0f.
         (int pixelX, int pixelY) = HexGeometry.HexToPixel(4, 4);
         int expectedAngleDegrees = 20 + (animation.FrameCounter / 5);
-        int firstDirection;
         savedSeed = EngineFixture.Engine.Random.Seed;
+        int firstDirection;
         try
         {
             EngineFixture.Engine.Random.Seed = map.InitialRandomSeed;
