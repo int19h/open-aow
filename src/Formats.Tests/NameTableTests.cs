@@ -195,8 +195,9 @@ public sealed class NameTableTests : FormatsTest
         Assert.Equal("TacticalBattle", schema.Find("TTacticalCombat")!.Name);
         ObjectNode engine = DocumentBackend.Read(new JsonObject(), classValue: schema.Find("TAoWEngine")!, schema, engine: "game");
         Assert.Empty(DocumentBackend.Write(engine, classValue: schema.Get("GameEngine"), schema, engine: "game").Members);
-        ObjectNode battle = DocumentBackend.Read(new JsonObject(), classValue: schema.Find("TCombat")!, schema, engine: "game");
-        Assert.Empty(DocumentBackend.Write(battle, classValue: schema.Get("Battle"), schema, engine: "game").Members);
+        JsonObject parties = new JsonObject().Add("Attacker", new JsonString("CombatPlayer[1]")).Add("Defender", new JsonString("CombatPlayer[0]"));
+        ObjectNode battle = DocumentBackend.Read(new JsonObject().Add("CombatData", parties), classValue: schema.Find("TCombat")!, schema, engine: "game");
+        Assert.Equal("CombatData", Assert.Single(DocumentBackend.Write(battle, classValue: schema.Get("Battle"), schema, engine: "game").Members).Name);
 
         SchemaClass hero = schema.Get("HeroResource");
         ObjectNode old = DocumentBackend.Read(new JsonObject().Add("Alignment", new JsonString("alGood")), classValue: hero, schema, engine: "game");

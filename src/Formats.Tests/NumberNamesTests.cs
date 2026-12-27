@@ -83,13 +83,14 @@ public sealed class NumberNamesTests
     [InlineData("CommandCombatAction", "Ability")]
     [InlineData("CommandedAbilityData", "CommandAbility")]
     [InlineData("ConstructStructureTokenEvent", "Control")]
-    [InlineData("CombatUnit", "Troop")]
+    [InlineData("CombatUnit", "CombatPlayer")]
+    [InlineData("CombatUnit", "Troop", """{"CombatPlayer":"CombatPlayer[0]"}""")]
     [InlineData("UnitEnchantmentAbilityData", "Enchantment")]
     [InlineData("CombatEventLog", "Logbook")]
     [InlineData("DiplomaticActionEventLog", "Action")]
-    public void AMemberThatTheGameNeedsIsNotLeftOut(string className, string member)
+    public void AMemberThatTheGameNeedsIsNotLeftOut(string className, string member, string json = "{}")
     {
-        FormatDiagnostic refusal = Refusal(className, json: "{}");
+        FormatDiagnostic refusal = Refusal(className, json);
         Assert.Equal((Codes.MissingMember, $"root.{member}", $"Class {className} needs {member}."), (refusal.Code, refusal.Path, refusal.Message));
     }
 

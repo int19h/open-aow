@@ -59,9 +59,9 @@ public sealed class ResourceShapeTests : FormatsTest
     [Fact]
     public void ATerrainListIsPairs()
     {
-        byte[] bytes = [3, 0, 0, 0, 1, 0xFE, 0xFE, 4, 0x7F, 0x80];
+        byte[] bytes = [4, 0, 0, 0, 1, 0xFE, 0xFE, 4, 0x7F, 0x80, 0xFF, 0xFF];
         JsonValue value = Decode("MapObjectResource", property: "TerrainList", bytes);
-        Assert.Equal("""[["Grass",-2],[-2,"Road"],[127,-128]]""", Compact(value));
+        Assert.Equal("""[["Grass","Outside"],["Outside","Road"],[127,-128],["Keep","Keep"]]""", Compact(value));
         Assert.Equal(bytes, Encode("MapObjectResource", property: "TerrainList", value));
         Assert.Equal("[]", Compact(Decode("MapObjectResource", property: "TerrainList", bytes: [0, 0, 0, 0])));
     }
@@ -70,6 +70,7 @@ public sealed class ResourceShapeTests : FormatsTest
     [InlineData("[[1,2,3]]", Codes.Type, "root.TerrainList[0]")]
     [InlineData("[[128,0]]", Codes.Range, "root.TerrainList[0][0]")]
     [InlineData("[[0,\"a\"]]", Codes.UnknownName, "root.TerrainList[0][1]")]
+    [InlineData("[[0,\"None\"]]", Codes.UnknownName, "root.TerrainList[0][1]")]
     [InlineData("""{"pairs":[]}""", Codes.Type, "root.TerrainList")]
     public void AMalformedTerrainListIsRefused(string json, string code, string path)
         => Refused("MapObjectResource", property: "TerrainList", json, code, path);
@@ -193,7 +194,7 @@ public sealed class ResourceShapeTests : FormatsTest
         resource.Add("ImageLibrary", new BytesNode(Library()));
         resource.Add("ImageSequenceList", Node("MapObjectResource", property: "ImageSequenceList", value: Sequences(nil: 1, next: 1)));
         JsonObject document = BothBackends("MapObjectResource", node: resource);
-        Assert.Equal("""[["Grass",-2],[-128,127]]""", Compact(document["TerrainList"]!));
+        Assert.Equal("""[["Grass","Outside"],[-128,127]]""", Compact(document["TerrainList"]!));
         Assert.Equal(SequencesText, Compact(document["ImageSequenceList"]!));
 
         ObjectNode flood = new(null, slot: null);

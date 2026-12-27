@@ -789,7 +789,7 @@
       "id": 80,
       "properties": [
         {"name": "Heroes", "id": 20, "codec": "object", "class": "HeroList"},
-        {"name": "Items", "id": 21, "codec": "object", "class": "ItemList"},
+        {"name": "Items", "id": 21, "codec": "object", "class": "ItemList", "carried": true},
         {"name": "Units", "id": 22, "codec": "object", "class": "UnitList"},
         {"name": "Spells", "id": 23, "codec": "int-list", "domain": "spell-id", "names": {"catalog": "spells"}},
         {"name": "ResearchSpellId", "id": 24, "codec": "i32", "document": "ResearchSpell", "names": {"catalog": "spells"}},
@@ -1623,8 +1623,8 @@
       "properties": [
         {"name": "Location", "id": 10, "codec": "coordinate", "width": 4, "parts": [{"name": "X", "id": 10}, {"name": "Y", "id": 11}, {"name": "MapLevel", "id": 12}] },
         {"name": "ImmunityTypes", "id": 13, "codec": "set", "set": "DamageType", "width": 2},
-        {"name": "AttackerPlayer", "id": 14, "codec": "u8", "mapping": "twos-complement", "document": "Attacker", "names": {"id": "CombatPlayer"}},
-        {"name": "DefenderPlayer", "id": 15, "codec": "u8", "mapping": "twos-complement", "document": "Defender", "names": {"id": "CombatPlayer"}},
+        {"name": "AttackerPlayer", "id": 14, "codec": "u8", "mapping": "twos-complement", "document": "Attacker", "required": true, "names": {"id": "CombatPlayer"}},
+        {"name": "DefenderPlayer", "id": 15, "codec": "u8", "mapping": "twos-complement", "document": "Defender", "required": true, "names": {"id": "CombatPlayer"}},
         {"name": "CombatResult", "id": 16, "codec": "u8", "raw": true, "names": {"enum": "CombatResult"}},
         {"name": "Round", "id": 17, "codec": "i32"},
         {"name": "Players", "id": 18, "codec": "object", "class": "CombatPlayerList"},
@@ -1676,7 +1676,7 @@
       "engines": ["game", "tactical", "campaign"],
       "properties": [
         {"name": "Mode", "id": 30, "codec": "set", "set": "CombatFlowControlModeElement", "width": 1},
-        {"name": "Player", "id": 31, "codec": "i32"}
+        {"name": "Player", "id": 31, "codec": "i32", "names": {"id": "Player", "also": {"None": -1}}}
       ]
     },
     {
@@ -1748,7 +1748,7 @@
       "id": 80,
       "properties": [
         {"name": "Position", "id": 10, "codec": "u8"},
-        {"name": "CombatPlayer", "id": 12, "codec": "u8", "mapping": "twos-complement", "names": {"id": "CombatPlayer"}},
+        {"name": "CombatPlayer", "id": 12, "codec": "u8", "mapping": "twos-complement", "required": true, "names": {"id": "CombatPlayer"}},
         {"name": "Status", "id": 13, "codec": "set", "set": "CombatObjectStatusElement", "width": 1},
         {"name": "Id", "id": 14, "codec": "u8", "raw": true, "names": {"id": "CombatObject"}}
       ]
@@ -1795,7 +1795,7 @@
       "engines": ["game", "tactical", "campaign"],
       "properties": [
         {"name": "Location", "id": 11, "codec": "coordinate", "width": 4, "parts": [{"name": "X", "id": 11}, {"name": "Y", "id": 12}, {"name": "MapLevel", "id": 13}] },
-        {"name": "PlayerIndex", "id": 14, "codec": "u8", "document": "CombatPlayer", "names": {"id": "CombatPlayer"}},
+        {"name": "PlayerIndex", "id": 14, "codec": "u8", "document": "CombatPlayer", "required": true, "names": {"id": "CombatPlayer"}},
         {"name": "Wall", "id": 15, "codec": "u8", "raw": true, "names": {"enum": "WallType"}},
         {"name": "Position", "id": 16, "codec": "u8"}
       ]
@@ -1821,6 +1821,8 @@
     {
       "name": "CombatPlayerList",
       "parent": "ENode",
+      "childClass": "CombatPlayer",
+      "slots": {"kind": "key", "names": {"id": "CombatPlayer"}},
       "id": 256,
       "properties": []
     },
@@ -1977,7 +1979,7 @@
         {"name": "AbilityId", "id": 20, "codec": "i32", "computed": "slot"},
         {"name": "CommandAbilityId", "id": 21, "codec": "i32", "document": "CommandAbility", "default": -1, "stored": true, "required": true, "names": {"catalog": "abilities"}},
         {"name": "SourceId", "id": 22, "codec": "u8", "document": "Source", "names": {"id": "CombatObject"}},
-        {"name": "OriginalCombatPlayer", "id": 23, "codec": "u8", "names": {"id": "CombatPlayer"}}
+        {"name": "OriginalCombatPlayer", "id": 23, "codec": "u8", "required": true, "names": {"id": "CombatPlayer"}}
       ]
     },
     {
@@ -2406,9 +2408,9 @@
       "id": 131827,
       "engines": ["game", "tactical", "campaign"],
       "properties": [
-        {"name": "SourceId", "id": 25, "codec": "i32"},
+        {"name": "SourceId", "id": 25, "codec": "i32", "document": "Source", "names": {"id": "Unit", "also": {"None": 0}}},
         {"name": "SourcePlayer", "id": 26, "codec": "u8", "names": {"id": "Player", "also": {"None": 255}}},
-        {"name": "TargetId", "id": 27, "codec": "i32"},
+        {"name": "TargetId", "id": 27, "codec": "i32", "document": "Target", "names": {"id": "Unit", "also": {"None": 0}}},
         {"name": "TargetPlayer", "id": 28, "codec": "u8", "names": {"id": "Player", "also": {"None": 255}}}
       ]
     },
@@ -3499,9 +3501,9 @@
       "id": 131826,
       "engines": ["game", "tactical", "campaign"],
       "properties": [
-        {"name": "SourceId", "id": 25, "codec": "i32"},
+        {"name": "SourceId", "id": 25, "codec": "i32", "document": "Source", "names": {"id": "Unit", "also": {"None": 0}}},
         {"name": "SourcePlayer", "id": 26, "codec": "u8", "names": {"id": "Player", "also": {"None": 255}}},
-        {"name": "TargetId", "id": 27, "codec": "i32"},
+        {"name": "TargetId", "id": 27, "codec": "i32", "document": "Target", "names": {"id": "Unit", "also": {"None": 0}}},
         {"name": "TargetPlayer", "id": 28, "codec": "u8", "names": {"id": "Player", "also": {"None": 255}}}
       ]
     },
@@ -3673,9 +3675,20 @@
       "properties": [
         {"name": "UnitId", "id": 20, "codec": "i32", "document": "Unit", "names": {"id": "Unit", "also": {"None": 0}}},
         {"name": "Mode", "id": 21, "codec": "enum", "enum": "HeroUpdateTokenEventMode", "width": 1, "signed": false},
-        {"name": "ItemId", "id": 22, "codec": "i32", "document": "Item", "names": {"id": "Item"}},
+        {"name": "ItemId", "id": 22, "codec": "i32"},
         {"name": "Parameter", "id": 23, "codec": "i32"}
-      ]
+      ],
+      "mapping": {
+        "name": "HeroUpdate",
+        "discriminator": "Mode",
+        "cases": [
+          {"key": 0, "case": "PlaceItem", "fields": [["Item", "ItemId", {"id": "Item"}], ["Position", "Parameter", {"also": {"Attack": 0, "Head": 1, "Defense": 2, "LeftRing": 3, "Torso": 4, "RightRing": 5, "Inventory1": 6, "Inventory2": 7, "Inventory3": 8, "Inventory4": 9, "Inventory5": 10, "Inventory6": 11, "Inventory7": 12, "Inventory8": 13, "Ground": 14, "None": 15}}]]},
+          {"key": 1, "case": "SwapItem", "fields": [["Item", "ItemId", {"id": "Item"}], ["OtherItem", "Parameter", {"id": "Item"}]]},
+          {"key": 2, "case": "StartCasting", "fields": [["Spell", "ItemId", {"catalog": "spells"}]]},
+          {"key": 3, "case": "CancelCasting", "fields": []}
+        ],
+        "unknown": {"case": "Unknown", "fields": [["Mode", "Mode"], ["ItemId", "ItemId"], ["Parameter", "Parameter"]]}
+      }
     },
     {
       "name": "HeroUpgradeEventLog",
@@ -3962,7 +3975,7 @@
         {"name": "Resistance", "id": 14, "codec": "u8", "mapping": "twos-complement"},
         {"name": "ItemType", "id": 15, "codec": "enum", "enum": "ItemType", "width": 1, "signed": false},
         {"name": "Hidden", "id": 16, "codec": "bool"},
-        {"name": "ItemId", "id": 17, "codec": "i32", "document": "Id", "identity": true, "names": {"id": "Item"}},
+        {"name": "ItemId", "id": 17, "codec": "i32", "document": "Id", "identity": true, "names": {"id": "Item"}, "owner": {"document": "Owner", "names": {"id": "Unit", "also": {"None": -1}}}},
         {"name": "Description", "id": 18, "codec": "strings"},
         {"name": "ObtainValue", "id": 19, "codec": "i32"},
         {"name": "SpellId", "id": 20, "codec": "i32", "document": "Spell", "names": {"catalog": "spells"}},
@@ -4583,7 +4596,7 @@
       "id": 131770,
       "engines": ["game", "tactical", "campaign"],
       "properties": [
-        {"name": "CombatPlayer", "id": 20, "codec": "u8", "names": {"id": "CombatPlayer"}}
+        {"name": "CombatPlayer", "id": 20, "codec": "u8", "required": true, "names": {"id": "CombatPlayer"}}
       ]
     },
     {

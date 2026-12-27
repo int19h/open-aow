@@ -104,8 +104,10 @@ internal sealed class SingleCodec : PropertyCodec
 
 /// <summary>
 /// A TTerrainList stream (HSEngine.pas 1562 and 1569): a 32-bit count, then the pairs of signed
-/// bytes, terrain type and overlay type, -2 for none. From version 5 the document is the array of
-/// <c>[terrain, overlay]</c> pairs, and from version 17 a pair has the names of both. The tree holds a <see cref="PairListNode"/>.
+/// bytes, terrain type and overlay type. A cell with -1 keeps what the map has there, and a cell
+/// with -2 is outside the object. From version 5 the document is the array of
+/// <c>[terrain, overlay]</c> pairs, and from version 17 a pair has the names of both, with
+/// <c>Keep</c> and <c>Outside</c> for the numbers below 0. The tree holds a <see cref="PairListNode"/>.
 /// </summary>
 internal sealed class TerrainListCodec : PropertyCodec
 {
@@ -177,12 +179,19 @@ internal sealed class TerrainListCodec : PropertyCodec
         }
     }
 
-    private static readonly NumberNames s_terrain = Names("TerrainType");
-    private static readonly NumberNames s_overlay = Names("OverlayType");
+    private static readonly NumberNames s_cellTerrain = Names("TerrainType", ("Keep", -1), ("Outside", -2));
+    private static readonly NumberNames s_cellOverlay = Names("OverlayType", ("Keep", -1), ("Outside", -2));
 
-    // The number -1 is a hexagon without terrain or without an overlay.
-    private static NumberNames Names(string enumName)
-        => NumberNames.Parse(new JsonObject().Add("enum", new JsonString(enumName)).Add("also", new JsonObject().Add("None", new JsonInteger(-1))), path: enumName)!;
+    // In the record of a flood the number -1 is a hexagon without terrain or without an overlay.
+    private static readonly NumberNames s_terrain = Names("TerrainType", ("None", -1));
+    private static readonly NumberNames s_overlay = Names("OverlayType", ("None", -1));
+
+    private static NumberNames Names(string enumName, params (string Name, int Number)[] also)
+    {
+        JsonObject words = new();
+        words.Members.AddRange(also.Select(static word => new JsonMember(word.Name, new JsonInteger(word.Number))));
+        return NumberNames.Parse(new JsonObject().Add("enum", new JsonString(enumName)).Add("also", words), path: enumName)!;
+    }
 
     internal static JsonValue TerrainName(sbyte terrain) => s_terrain.NameOf(terrain);
 
@@ -199,7 +208,7 @@ internal sealed class TerrainListCodec : PropertyCodec
         JsonArray array = new();
         foreach ((sbyte first, sbyte second) in pairs)
         {
-            _ = array.Add(new JsonArray().Add(TerrainName(first)).Add(OverlayName(second)));
+            _ = array.Add(new JsonArray().Add(s_cellTerrain.NameOf(first)).Add(s_cellOverlay.NameOf(second)));
         }
 
         return array;
@@ -225,7 +234,13 @@ internal sealed class TerrainListCodec : PropertyCodec
                 throw context.Fail(Codes.Type, message: "A terrain pair is an array of a terrain and an overlay.", at: array.Items[index], path: path.Item(index), value: array.Items[index].KindName);
             }
 
-            pairs.Add((ReadTerrain(context, value: pair.Items[0], path: path.Item(index).Item(0)), ReadOverlay(context, value: pair.Items[1], path: path.Item(index).Item(1))));
+            pairs.Add((Read(s_cellTerrain, position: 0, member: "Terrain"), Read(s_cellOverlay, position: 1, member: "Overlay")));
+
+            sbyte Read(NumberNames names, int position, string member)
+            {
+                DocumentNodePath at = path.Item(index).Item(position);
+                return SignedByte(context, value: names.Read(pair.Items[position], context, path: at, member), path: at);
+            }
         }
         return pairs;
     }

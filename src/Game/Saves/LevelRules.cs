@@ -30,8 +30,8 @@ public sealed class BoundedLevelRule(string member, string field, string fallbac
 }
 
 /// <summary>
-/// A city resource size is the count of terrain cells, and that count is 1 to 4. A cell without
-/// terrain has the name None or a number below 0.
+/// A city resource size is the count of terrain cells, and that count is 1 to 4. A cell that keeps
+/// the terrain of the map and one outside the city do not count.
 /// </summary>
 public sealed class CitySizeRule : ContentRule
 {
@@ -64,7 +64,7 @@ public sealed class CitySizeRule : ContentRule
         int count = 0;
         foreach (JsonValue pair in pairs.Items)
         {
-            if (pair is JsonArray { Items: [JsonString { Value: not "None" } or JsonInteger { Value: >= 0 }, ..] })
+            if (pair is JsonArray { Items: [JsonString { Value: not ("Keep" or "Outside") } or JsonInteger { Value: >= 0 }, ..] })
             {
                 count++;
             }

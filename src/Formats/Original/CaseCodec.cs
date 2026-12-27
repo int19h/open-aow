@@ -32,6 +32,7 @@ internal static class CaseCodec
     private static long TreeNumber(TreeValue value) => value switch
     {
         IntegerNode integer => integer.Value,
+        EnumNode enumerated => enumerated.Value,
         BytesNode { Data.Length: > 0 and <= 8 } bytes =>
             (long)BinaryPrimitives.ReadUInt64LittleEndian([.. bytes.Data, .. new byte[8 - bytes.Data.Length]]),
         _ => 0,
@@ -46,8 +47,12 @@ internal static class CaseCodec
             BinaryPrimitives.WriteInt64LittleEndian(bytes, value: key);
             return new JsonString(HexText.Encode(bytes.AsSpan(0, length: size)));
         }
-        return new JsonInteger(key);
+        return codec is EnumCodec enumerated ? enumerated.MemberText(key, file: null, path: member) : new JsonInteger(key);
     }
+
+    // The value of an enum has a name, and each other discriminator is a number.
+    private static long Key(SchemaClass classValue, SchemaMapping mapping, JsonValue stored, DocumentSite site)
+        => classValue.PropertyByName(mapping.Discriminator)!.Codec is EnumCodec enumerated ? enumerated.Parse(site.Context, value: stored, site.Path, name: mapping.Discriminator) : Number(stored);
 
     private static void InsertReserved(JsonObject objectValue, JsonMember member)
     {
@@ -72,7 +77,7 @@ internal static class CaseCodec
             throw Missing(classValue, mapping, file: site.Context.File, offset: 0, site.Path);
         }
 
-        Choose(mapping, target, residue, (chosen, member, value) => site.At(site.Path.Member(member), element: false).Fail(Codes.Range,
+        Choose(mapping, target, residue, keyOf: stored => Key(classValue, mapping, stored, site), refuse: (chosen, member, value) => site.At(site.Path.Member(member), element: false).Fail(Codes.Range,
             message: $"Case {chosen.Name} does not accept a nonzero {member}.", value: Number(value).ToString(CultureInfo.InvariantCulture), constraint: "0"));
     }
 
@@ -100,7 +105,7 @@ internal static class CaseCodec
         }
     }
 
-    private static void Choose(SchemaMapping mapping, JsonObject target, Residue residue, Func<SchemaCase, string, JsonValue, ConversionException> refuse)
+    private static void Choose(SchemaMapping mapping, JsonObject target, Residue residue, Func<JsonValue, long> keyOf, Func<SchemaCase, string, JsonValue, ConversionException> refuse)
     {
         Dictionary<string, JsonValue> stored = [with(StringComparer.Ordinal)];
         int first = -1;
@@ -130,7 +135,7 @@ internal static class CaseCodec
         SchemaCase chosen = mapping.Unknown;
         if (stored.TryGetValue(mapping.Discriminator, out JsonValue? discriminator))
         {
-            long key = Number(discriminator);
+            long key = keyOf(discriminator);
             chosen = mapping.Cases.FirstOrDefault(schemaCase => schemaCase.Key == key) ?? mapping.Unknown;
         }
         List<JsonMember> fields = [];

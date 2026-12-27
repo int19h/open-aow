@@ -482,7 +482,7 @@ public sealed class LevelCapTests(ITestOutputHelper output)
         int count = 0;
         foreach (JsonValue pair in pairs.Items)
         {
-            if (pair is JsonArray { Items: [JsonString { Value: not "None" } or JsonInteger { Value: >= 0 }, _] })
+            if (pair is JsonArray { Items: [JsonString { Value: not ("Keep" or "Outside") } or JsonInteger { Value: >= 0 }, _] })
             {
                 count++;
             }

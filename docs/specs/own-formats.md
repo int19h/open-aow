@@ -236,20 +236,21 @@ for a number that packs a map position, and `fill` and `count` for a list. Since
 the document says it, and `names` gives the names of the values of a number (2.3, names of a
 number). Since version 17 `keys` makes a table of a list of values, and the `slots` of the kind
 `key` make one of a list of objects (2.3, tables). `identity` marks the number by which the game
-finds an object, `copies` marks a class or a member that holds copies of objects, and `pool` marks
+finds an object, and `owner` gives its other name for an item in a member that is marked with
+`carried`. `copies` marks a class or a member that holds copies of objects, and `pool` marks
 a member whose object stands in the pool of the root. A class can also list
 legacy ids under `skippedIds` (`StrategicMap` lists `[57]`): binary readers ignore those ids and
 never write them, while every other undeclared id is refused. Version 1 annotates no reference
 domain in the schema. The unit validators of 2.7 name the one domain the game checks
-(`player-slot`), and the census marks the other reference candidates for review. Two classes carry
+(`player-slot`), and the census marks the other reference candidates for review. Three classes carry
 case tables (2.3). `legacyShapes` holds the one named legacy rule, `LEGACY_VALLEY01_SPRITE`
 (section 9).
 
 `src/Formats/versions.json` pins the current version (17) with the schema's SHA-256
-`5c2667d311b1c4b9f94a0411a1435193cdcbf51d9f0c6ff51503120e1698dba8`, the codec contracts of that
+`3abe73b9d03878bac405f215613b434f7e60124134aed4f5b4dd3c031e9b896d`, the codec contracts of that
 version (`property-table-2`, `cfs-1`, `hsm-header-2`, `hss-header-2`, `stored-object-1`, `written-object-1`, `cp1252-frozen-1`, `enum-1`, `set-1`, `int-array-1`, `record-2`, `bit-array-3`, `raw-1`, `list-element-2`, `grouped-list-2`, `bit-list-3`, `single-1`, `terrain-list-1`, `terrain-grid-1`, `ilb-2`, `image-sequences-2`, `fixed-slot-2`, `coordinate-2`) and the mapping
-contracts `DiplomaticProposal-2` and `ProductionOrder-3`. `unitMappings` names the persisted
-classes whose game load needs a unit mapping (`Altar`, `City`, `DiplomaticAction`, `Fire`, `GamePack`, `Hero`, `HolyGround`, `MapContainer`,
+contracts `DiplomaticProposal-2`, `HeroUpdate-1` and `ProductionOrder-3`. `unitMappings` names the persisted
+classes whose game load needs a unit mapping (`Altar`, `City`, `DiplomaticAction`, `Fire`, `GamePack`, `Hero`, `HeroUpdateTokenEvent`, `HolyGround`, `MapContainer`,
 `PoisonPlant`, `ProductionItem`, `ProductionSettings`, `RaisedMountain`, `Resource`, `Spell`, `StrategicMap`, `UnholyGround`, `UnitEnchantmentAbilityData`, `UnitResource`). `flatMappings`, the kind classes that keep a flat mapping, is
 empty. `SchemaTests` fails when the current schema's hash differs from the pinned one. The file
 holds no earlier version: own formats are not stable yet (2.6).
@@ -385,8 +386,9 @@ These rules hold since version 13. The table below them names the value of each 
   - Some members have words beside the catalog. `City.Race` is also `Random`, and `Ally1`, `Ally2`
     or `Ally3` for a race out of the history of the campaign. `IndependentRelation` is also
     `Good`, `Neutral` or `Evil`. A list of units has `None` for a place without a unit.
-  - The hexagons that a flood changed and the `TerrainList` of a resource have the words of the terrain and the
-    overlay too, with `None` for -1.
+  - The hexagons that a flood changed have the words of the terrain and the overlay too, with `None`
+    for a hexagon that has none (-1). In the `TerrainList` of a resource a cell with `Keep` (-1)
+    keeps what the map has there, and a cell with `Outside` (-2) is no part of the object.
   - `Razed` of a structure is `true`. Another number than 1 is written as it is.
   - A set of names, such as `Abilities`, takes them in any order. The writer sorts them by their
     numbers. A name that stands twice is refused with `E_DUPLICATE`.
@@ -403,13 +405,17 @@ These rules hold since version 13. The table below them names the value of each 
     own start, so the words differ. `None` is the number that means no object, as in
     `"Leader": "None"`. An enchantment that comes from a mastery of magic and from no player has
     `"Source": "Mastery"`.
+    The number in the brackets has one form, so `Unit[+5]` and `Unit[05]` are refused.
+  - A battle always names its parties, and the first one is `CombatPlayer[0]`. So the `Attacker` and the
+    `Defender` of a battle, the `CombatPlayer` of an object, of a list of its armies and of the start of a turn, and
+    the `OriginalCombatPlayer` of a commanded unit are always written, and a document without one is
+    refused with `E_MISSING_MEMBER`. An enchantment of a unit without its `CombatPlayer` has none.
   - A set of players is a list of their names, as in `"TriggerPlayers": ["Player[1]", "Player[3]"]`.
-    A number below 0 of such a member stays a number.
+    A number in its place is refused.
 
   These numbers stay numbers: the number of an image in an image library, the ids of events and
-  enchantments, the `SourceId` and `TargetId` of `DispelMagicAbilityTokenEvent` and
-  `HealingTokenEvent`, whose kind the event does not say, and `Source` and `PlayerIndex` of
-  `DurationAbilityData`, which mean different things for different abilities.
+  enchantments, and `Source` and `PlayerIndex` of `DurationAbilityData`, which mean different things
+  for different abilities.
 - **Tables.** A list whose positions are players, races or spheres is an object with their names as
   keys. The order of the keys means nothing. A list of objects has every position, because a
   position is the number of its object, so a key without the one before it is refused with `E_SLOT`:
@@ -428,7 +434,7 @@ These rules hold since version 13. The table below them names the value of each 
 }
 ```
 
-  These lists are tables: `StrategicMap.Players`, `StrategicMap.Races`, `Player.FirstDaySeen`,
+  These lists are tables: `StrategicMap.Players`, `CombatData.Players` with the keys `CombatPlayer[n]`, `StrategicMap.Races`, `Player.FirstDaySeen`,
   `Player.LastDaySeen`, `PlayerDiplomaticRelations.Relations` and `History`, `Race.PlayerRelations`,
   `Race.DefaultRelations` and `GlobalMagicControl.DoubleSphereManaCount`, and the two old lists of
   relations of a player. `FirstDaySeen`, `LastDaySeen`, `Relations` and `DoubleSphereManaCount`
@@ -437,13 +443,19 @@ These rules hold since version 13. The table below them names the value of each 
   because a read past the end gives the same value. `PlayerRelations` and `DefaultRelations` have
   each position, and a table with a gap is refused with `E_MISSING_MEMBER`.
 - **Objects and their copies.** The game finds a unit, an army group, an item and a structure by its
-  number, which is the `Id` of the object. A second object of the kind with the same number is refused with
-  `E_DUPLICATE`, and the message names both places. An object without a number (`None`, 0 or below)
-  is no double. No file of the original and no save has such a double.
+  number, which is the `Id` of the object. The original opens a map in which two objects of a kind have
+  one number, and so does the port. The reader writes a warning with both places into the log. The
+  first unit, item or structure that the load activates keeps the number, and each reference names
+  this one. The later one gets a free number, and nothing names it. An item that nobody
+  has (`ItemControl.Items`) and that is equal to the later one makes room for it and leaves the game. Two groups both keep the number. Each unit and each order
+  of a city that names it joins the last of them, and the others stay without units. An object without a number
+  (`None`, 0 or below) is no double. No file of the original and no save has such a double.
   A report of a battle, the view of an army in an event, the settings that a campaign
   carries to the next map, a token event and the `LeaderSetup` of a player hold copies of
   objects. A copy has `Of` in place of `Id`: `"Of": "Unit[508]"` names the object that the copy shows, and that object
-  can be changed or gone. `Id` in a copy and `Of` in another object are refused with
+  can be changed or gone. An item that a campaign carries to the next map has the number of the unit it
+  belongs to in place of its own. This is its `Owner`: `"Owner": "Unit[260]"`, beside the hero with
+  `"Of": "Unit[260]"`. `Id`, `Of` and `Owner` in an object of another kind are refused with
   `E_UNKNOWN_MEMBER`. The names of the members say the same: `Leader`, `Units` and `Target` name
   objects, and `Id` is the object itself.
 - **Pool of the battles.** Each player who saw a battle has a report of it in his events, and each
@@ -480,7 +492,7 @@ These rules hold since version 13. The table below them names the value of each 
   had one. `Player.View` is left out at the corner of the first level.
 - **Classes.** An object in a list names its class as `$class`. A schema class can name the usual
   class of its children (`childClass`), and a child of this class leaves it out: `MapContainer` for
-  the map of a game, `MapLevel` for a level, `Player`, `Race`, and the lists and the items of the history of the relations. A document that states it is read too.
+  the map of a game, `MapLevel` for a level, `Player`, `CombatPlayer` for a party of a battle, `Race`, and the lists and the items of the history of the relations. A document that states it is read too.
 - **Residue.** `$original` is the last member of an object. It holds what an exact original
   image needs beside the values: `$slot`, a slot that the rule of the list does not give,
   `$absent`, the names of the members that the original file did not store, and under the name of
@@ -627,7 +639,7 @@ storage streams name the same operations by CLR type (`persistence-tree.md` 1): 
 | `rwData` | Named fields with explicit layout, otherwise a classified exact lowercase hex payload. A fixed integer array of zeros is left out. Version 1 stores every value as exact hex. Version 2 stores an enum as the C# member name, or as its integer when the enum declares no such member, a set as member names in ascending ordinal order with unnamed bits as integers, and a fixed integer array as a JSON array of the original length. Version 3 stores a catalog record as a JSON object of its C# field names (a one-field set wrapper as that set's name array) and a primitive `rwData` integer or bool as that integer or boolean, zero and false included. From version 7 a record's declared padding bytes (`[StoredPadding]`) are ignored on read, written as 0 and omitted from the document, and the ability bit array (`CustomAbilityList.Abilities`) stores every set bit of its stored bytes in ascending order, from version 17 by its name, including bits past `AbilityCount`, which the game does not read (`deviations.md` section 280). `DiplomaticAction.ActionType` stays exact hex. `FloodControl.OriginalTerrain` (Delphi `TFloodControl`) is exact hex up to version 4. From version 5 it is the array of the hexagons the flood changed, in row order, each `{"X", "Y", "Terrain", "Overlay"}` with all four members, read from the `Width` by `Height` grid of terrain and overlay pairs where 0 0 marks a hexagon the flood left alone. A hexagon listed twice, out of row order, outside the grid or holding 0 0 is refused. Envelope `$padding` does not occur. A longer list is kept and refused on export with the path. A shorter list fills the rest with zero on export |
 | Floating-point field | `{ "$bits": "..." }` with exact original little-endian bytes at declared width, retaining negative zero, infinities and NaN payloads. Version 1 has one, `AIPlayerControl.DefenseStrengthMultiplier` (Delphi `TAIPlayerControl`). From version 5 that single is a JSON number in the shortest text that reads back to the same bits: an integral value as an integer, any other value as a decimal with a lowercase `e` and no `+` where it needs an exponent. Negative zero, the infinities and NaN keep `$bits`. Any number text reads as the nearest single, `$bits` reads as its exact bits, and a number outside the single range is refused |
 | Overlapping record | One authoritative schema field set. Other views derive from it. Uninterpreted bits stay exact, never independently editable aliases |
-| `rwStreamProc` | Typed arrays or codec-specific objects. A `TIntegerList` or `TByteList` (C# `List<int>` and `List<byte>`) is an array of its items. Its stored default, which a read past the end returns, is `fill` of the member, and another one is the residue `{"default": n}`. `WorldMapCampaignScenario.Paths` has two usual ones: 0 with its four paths (`full`) and -1 otherwise. Since PE-2c-2 the tree and the direct original path store it too, writing the canonical runs. From version 4 an enum list stores the default and each item as the C# member name, or as the integer when the enum declares no such member, and a move path stores each step as a place with its level, followed by its move cost where that is not 0: `[12, 40, "Surface", 4]`. A `TUnitIndexList` is an integer list. A `TUnitIndexListCollection` is `[[...], ...]`, its list cut into groups of 8, each group without its trailing -1 entries. A stored length that is not 8 times the groups is the residue `{"count": n}`. A group of more than 8 values is refused, and a count that does not end inside the last group is ignored. Up to version 3 a bit list keeps `default`, stored `count` and exact hex `bits`, and the list payloads above are exact hex. From version 13 a bit list is the array of the set bit indices in ascending order. Its stored count is the next multiple of 32, or `count` of the member when that is more, and another count or a default bit of true is residue. From version 7 bits past the count in the last byte equal the list's default bit (0 when default is false, 1 when default is nonzero): a mismatch is refused on load, and save writes the default. A bit list stores the count the list holds, a short one included (a count that does not fill 32 bits, such as the count 2 a first `Put` leaves), and never the bytes the original load reads past the stored bits (`persistence-tree.md`, `BitList`): those bytes are the data that follows the list in an image, so a document that stores the image's count and bits stands for the same image. The game's load of a bit list, from a document or an image, takes the stored bits only (issue 396, `deviations.md`). Up to version 4 the resource payloads are exact hex. From version 5 an image sequence list (`TImageSequenceList`) is an array with `null` for a nil entry and otherwise the layers of its chain in stored order, each `{"Library", "Layer", "Speed", "Mode", "ImageIndex", "OffsetX", "OffsetY", "Frames"}` with zero members omitted, `Mode` a `SequenceMode` name or the integer of an undeclared mode, and `Frames`, the list of image indices, exactly on a `FrameTable` or `RandomFrameTable` layer. A frame table stores every item, with no runs. The load of a frame-table layer draws its image index from `Random` and never reads the stored one, which the document keeps for G1. A nil or has-next byte other than 0 or 1 reads as true on import and writes back as 1. An empty chain, `Frames` on another layer and a frame-table layer without `Frames` are refused. A terrain list (`TTerrainList`) is the array of `[terrain, overlay]` pairs of signed bytes, -2 for none. An ILB library (`TImageLibrary`) is `{"$ilb": "<base64>"}` in the standard alphabet with padding, and only that text decodes. Every path checks its 24-byte header: the short string `ILB` and a zero, the single 4 for the version, the header size 24, an index end inside the library and a size equal to the payload. Every path zeroes header bytes 5 to 7 (`TCustomImageLibrary.SaveToStream`, `ImageLib.pas:10044-10070`) and the unused last dword of each 16-bit RLE sprite entry (classes 17 and 18, `TRLESprite16.WriteImageData`, `ImageLib.pas:2945-2971`), so documents carry no uninitialized memory. The rest of the library stays opaque because the ILB pixel, palette and layout asset format is outside this specification. Since PE-2c-5 the tree holds a collection as its flat list, and the tree and the direct original path store the collections and the resource payloads |
+| `rwStreamProc` | Typed arrays or codec-specific objects. A `TIntegerList` or `TByteList` (C# `List<int>` and `List<byte>`) is an array of its items. Its stored default, which a read past the end returns, is `fill` of the member, and another one is the residue `{"default": n}`. `WorldMapCampaignScenario.Paths` has two usual ones: 0 with its four paths (`full`) and -1 otherwise. Since PE-2c-2 the tree and the direct original path store it too, writing the canonical runs. From version 4 an enum list stores the default and each item as the C# member name, or as the integer when the enum declares no such member, and a move path stores each step as a place with its level, followed by its move cost where that is not 0: `[12, 40, "Surface", 4]`. A `TUnitIndexList` is an integer list. A `TUnitIndexListCollection` is `[[...], ...]`, its list cut into groups of 8, each group without its trailing -1 entries. A stored length that is not 8 times the groups is the residue `{"count": n}`. A group of more than 8 values is refused, and a count that does not end inside the last group is ignored. Up to version 3 a bit list keeps `default`, stored `count` and exact hex `bits`, and the list payloads above are exact hex. From version 13 a bit list is the array of the set bit indices in ascending order. Its stored count is the next multiple of 32, or `count` of the member when that is more, and another count or a default bit of true is residue. From version 7 bits past the count in the last byte equal the list's default bit (0 when default is false, 1 when default is nonzero): a mismatch is refused on load, and save writes the default. A bit list stores the count the list holds, a short one included (a count that does not fill 32 bits, such as the count 2 a first `Put` leaves), and never the bytes the original load reads past the stored bits (`persistence-tree.md`, `BitList`): those bytes are the data that follows the list in an image, so a document that stores the image's count and bits stands for the same image. The game's load of a bit list, from a document or an image, takes the stored bits only (issue 396, `deviations.md`). Up to version 4 the resource payloads are exact hex. From version 5 an image sequence list (`TImageSequenceList`) is an array with `null` for a nil entry and otherwise the layers of its chain in stored order, each `{"Library", "Layer", "Speed", "Mode", "ImageIndex", "OffsetX", "OffsetY", "Frames"}` with zero members omitted, `Mode` a `SequenceMode` name or the integer of an undeclared mode, and `Frames`, the list of image indices, exactly on a `FrameTable` or `RandomFrameTable` layer. A frame table stores every item, with no runs. The load of a frame-table layer draws its image index from `Random` and never reads the stored one, which the document keeps for G1. A nil or has-next byte other than 0 or 1 reads as true on import and writes back as 1. An empty chain, `Frames` on another layer and a frame-table layer without `Frames` are refused. A terrain list (`TTerrainList`) is the array of `[terrain, overlay]` pairs of signed bytes, from version 17 with their names (2.3, names of a number). An ILB library (`TImageLibrary`) is `{"$ilb": "<base64>"}` in the standard alphabet with padding, and only that text decodes. Every path checks its 24-byte header: the short string `ILB` and a zero, the single 4 for the version, the header size 24, an index end inside the library and a size equal to the payload. Every path zeroes header bytes 5 to 7 (`TCustomImageLibrary.SaveToStream`, `ImageLib.pas:10044-10070`) and the unused last dword of each 16-bit RLE sprite entry (classes 17 and 18, `TRLESprite16.WriteImageData`, `ImageLib.pas:2945-2971`), so documents carry no uninitialized memory. The rest of the library stays opaque because the ILB pixel, palette and layout asset format is outside this specification. Since PE-2c-5 the tree holds a collection as its flat list, and the tree and the direct original path store the collections and the resource payloads |
 | `rwEObject` | Object with fixed class from schema context, no editable `$class` |
 | `rwCreateEObject` | Object with `$class`, `null` for stored class id 0, absent for absent property |
 | `rwChildren` | The list of the class in semantic traversal order, with the slot rule of the class |
@@ -635,7 +647,7 @@ storage streams name the same operations by CLR type (`persistence-tree.md` 1): 
 | Dynamic sprites | The objects of a cell in original table order. The sprite ids carry no identity. Since PE-2c-4 the tree and the direct original path store them too, at ids 50 and on |
 | Keyed dynamic members | `AbilityOwner.AbilityData` and `ItemControl.Items`: an array of created objects in stored order, each with `$class`. An ability has its number as `Ability`, and the slot of an item is its position. The fixed objects of `AbilityControl.Abilities` and `SpellControl.RegisteredSpells` are an array in stored order with `Ability` and `Spell`, and no `$class`. A stored null is `{"$class": null}`. Since PE-2c-2 and PE-2c-5 the tree and the direct original path store them too |
 | Campaign map stream | `Map`, a nested document with `$container`. Empty and absent states remain distinct under the profile. `Campaign` ids 5 (size) and 6 (bytes) form the one member. Export compresses the payload again at the level the container names. Since PE-2c-4 the tree holds the file's bytes and the direct original path stores them. The direct document path imports and exports the nested document through its profile |
-| Production item and diplomatic action | `$case`, the case name of the registered kind, then that case's fields. Stored members the case does not use are constant 0 (refused on load where the original reader acts on them, ignored elsewhere, written as 0 on export). An unregistered key reads as the case `Unknown`, which keeps the discriminator as `Kind` and every value |
+| Production item, diplomatic action and order for a hero | `$case`, the case name of the registered kind, then that case's fields. Stored members the case does not use are constant 0 (refused on load where the original reader acts on them, ignored elsewhere, written as 0 on export). An unregistered key reads as the case `Unknown`, which keeps the discriminator as `Kind` and every value. `HeroUpdateTokenEvent` has two numbers whose meaning its `Mode` gives: `PlaceItem` has `Item` and `Position` (`Attack`, `Head`, `Defense`, `LeftRing`, `Torso`, `RightRing`, `Inventory1` to `Inventory8` for the places of the bag, `Ground` or `None`), `SwapItem` has `Item` and `OtherItem`, the item that takes its place, `StartCasting` has `Spell`, and `CancelCasting` has nothing. Its case `Unknown` keeps `Mode`, `ItemId` and `Parameter` as numbers |
 | Absent property | Absent member, which reads as its default. Whether the original stored a default is residue where the kind of the value does not say it |
 
 For `rwStrings`, an empty array encodes a zero-length block. A nonempty array
@@ -663,7 +675,8 @@ while reading them in `CanSend` and `ExecuteSend`. Those members are listed unde
 their case in `schema.json` and a nonzero stored value is refused on load with `Codes.Range`.
 Every other unused member (`GroupId` on `Trade` and `Migrate`, `Parameter` and `GroupId` on
 `Upgrade`, `Fortify` and `Loot`) is never written and never read in Delphi, so load ignores a
-nonzero value and export writes 0 (omitted). Neither `$reserved` nor `$residue` exists.
+nonzero value and export writes 0 (omitted). So it is for the numbers that a case of `HeroUpdateTokenEvent`
+does not use, which each writer of the event leaves at 0. Neither `$reserved` nor `$residue` exists.
 
 The 9.6 census found a shared extra value only in the other player of a diplomatic action, which
 the model keeps in the common part of `DiplomaticAction` (`unions-and-kinds.md` 3.7), so no case
@@ -989,7 +1002,7 @@ diff after game load/save. Canonical ordering makes real changes visible.
   schema class requiring a unit mapping. In the code the item object itself carries
   `$case` and the case fields (2.3), and `FormatMapping.Register` in `ClassRegistry`'s third
   block registers `StrategicMap` and `MapContainer` with content rules,
-  `ProductionItem` and `DiplomaticAction` with their case units, `UnitResource`, `Spell`,
+  `ProductionItem`, `DiplomaticAction` and `HeroUpdateTokenEvent` with their case units, `UnitResource`, `Spell`,
   `Resource` and `GamePack` with the level and city-size rules, and `Altar`, `City`, `Fire`, `Hero`, `HolyGround`, `PoisonPlant`, `ProductionSettings`, `RaisedMountain`, `UnholyGround` and `UnitEnchantmentAbilityData` with the stored-count domains. The test checks that the
   registered classes are exactly `unitMappings` of `versions.json`, that every rule names
   members of its schema class, that no `flatMappings` class has a line, and that every class

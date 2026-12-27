@@ -534,7 +534,7 @@ public sealed class SchemaClass
                 continue;
             }
 
-            foreach (string name in property.Codec.DocumentMembers(this) ?? (property.IsIdentity ? [DocumentName(property), SchemaProperty.CopyName] : [DocumentName(property)]))
+            foreach (string name in property.Codec.DocumentMembers(this) ?? (property.IsIdentity ? property.IdentityNames : [DocumentName(property)]))
             {
                 if (!_byDocumentName.TryAdd(name, property))
                 {
@@ -603,14 +603,14 @@ public sealed class SchemaClass
     internal IReadOnlyCollection<string> DocumentNames => _byDocumentName.Keys;
 
     /// <summary>The name of a member in the document. The children of a node take the name that the class gives its list.</summary>
-    internal string DocumentName(SchemaProperty property, bool isCopy = false) => property.IsIdentity && isCopy ? SchemaProperty.CopyName : property.DocumentName ?? (property.IsChildrenPhase ? ListName : property.Name);
+    internal string DocumentName(SchemaProperty property, IdentityForm form = IdentityForm.Own) => property.IsIdentity ? property.IdentityName(form) : property.DocumentName ?? (property.IsChildrenPhase ? ListName : property.Name);
 
     /// <summary>
     /// The path of a member in the document. The list of a plain list stands at the path of its
     /// object. The root of a document is always an object.
     /// </summary>
-    internal DocumentNodePath MemberPath(DocumentNodePath path, SchemaProperty property, bool plainList, bool isCopy)
-        => plainList && property.IsChildrenPhase && !path.IsRoot ? path : path.Member(DocumentName(property, isCopy));
+    internal DocumentNodePath MemberPath(DocumentNodePath path, SchemaProperty property, bool plainList, IdentityForm form = IdentityForm.Own)
+        => plainList && property.IsChildrenPhase && !path.IsRoot ? path : path.Member(DocumentName(property, form));
 
     /// <summary>
     /// The document value of a member that is left out, or null when the member has none and its
@@ -647,6 +647,19 @@ public sealed class SchemaClass
     public override string ToString() => Name;
 }
 
+/// <summary>What the number of an object says, by the place where the object stands.</summary>
+internal enum IdentityForm
+{
+    /// <summary>The object lives in the game, and the number is its own.</summary>
+    Own,
+
+    /// <summary>The object is a copy, and the number is the one of the object that it shows.</summary>
+    Copy,
+
+    /// <summary>The object is an item on the way to the next map of a campaign, and the number is the one of the hero who carries it.</summary>
+    Carried,
+}
+
 public sealed class SchemaProperty
 {
     internal SchemaProperty(JsonObject source, SchemaClass owner, FormatSchema schema)
@@ -674,6 +687,13 @@ public sealed class SchemaProperty
         IsIdentity = source["identity"] is JsonBoolean { Value: true };
         IsPooled = source["pool"] is JsonBoolean { Value: true };
         HoldsCopies = source["copies"] is JsonBoolean { Value: true };
+        HoldsCarried = source["carried"] is JsonBoolean { Value: true };
+        if (source["owner"] is JsonObject itemOwner)
+        {
+            OwnerName = ((JsonString)itemOwner["document"]!).Value;
+            OwnerNames = NumberNames.Parse(itemOwner["names"], path: $"{owner.Name}.{Name}");
+        }
+
         Computed = ComputedRule.Parse(source["computed"], path: $"{owner.Name}.{Name}");
         Names = NumberNames.Parse(source["names"], path: $"{owner.Name}.{Name}", isSet: Codec.IsSetOfNumbers);
         Place = source["place"] is JsonBoolean { Value: true } && Codec is IntegerCodec packed
@@ -795,6 +815,27 @@ public sealed class SchemaProperty
 
     /// <summary>Whether the objects in the member are copies of objects that live elsewhere.</summary>
     internal bool HoldsCopies { get; }
+
+    /// <summary>Whether the items in the member have the number of their owner in place of their own.</summary>
+    internal bool HoldsCarried { get; }
+
+    private string? OwnerName { get; }
+
+    private NumberNames? OwnerNames { get; }
+
+    /// <summary>The names that the identity has in the document, one for each form.</summary>
+    internal IEnumerable<string> IdentityNames => OwnerName is null ? [IdentityName(IdentityForm.Own), CopyName] : [IdentityName(IdentityForm.Own), CopyName, OwnerName];
+
+    internal string IdentityName(IdentityForm form) => form switch
+    {
+        IdentityForm.Own => DocumentName ?? Name,
+        IdentityForm.Copy => CopyName,
+        IdentityForm.Carried => OwnerName ?? CopyName,
+        _ => throw new ArgumentOutOfRangeException(nameof(form), actualValue: form, message: "The form of an identity is not known."),
+    };
+
+    /// <summary>The names of the numbers of the member in an object of <paramref name="form"/>.</summary>
+    internal NumberNames? NamesIn(IdentityForm form) => form == IdentityForm.Carried && OwnerNames is not null ? OwnerNames : Names;
 
     /// <summary>The names of the numbers of the member, or null when the document holds the number.</summary>
     internal NumberNames? Names { get; }

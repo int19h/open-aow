@@ -1,6 +1,7 @@
 using System.Globalization;
 using Aow.Formats.Json;
 using Aow.Formats.Schema;
+using Aow.Rtl;
 
 namespace Aow.Formats.Tree;
 
@@ -41,15 +42,17 @@ internal sealed class DocumentParts
     }
 
     /// <summary>
-    /// Keeps the place of an object that lives in the game. The game finds an object by its number,
-    /// so two of a kind with one number are refused. The number 0 and one below it are no numbers.
+    /// Keeps the place of an object that lives in the game, and warns about a second one of the kind
+    /// with the same number. The game repairs such a file as it loads: a later unit, item or structure
+    /// takes a free number, and each reference finds the first one. The number 0 and one below it are
+    /// no numbers.
     /// </summary>
-    internal void AddPlace(string kind, long number, DocumentSite site, JsonValue at)
+    internal void AddPlace(string kind, long number, DocumentSite site)
     {
         if (number > 0 && !_places.TryAdd((kind, number), site.Path))
         {
-            string name = $"{kind}[{number.ToString(CultureInfo.InvariantCulture)}]";
-            throw site.Fail(Codes.Duplicate, message: $"{name} stands twice. The other one is {_places[(kind, number)]}. Give this one a number that is free.", at, value: name);
+            string file = site.Context.File is null ? "" : $"{site.Context.File}: ";
+            HostLog.Warning(RtlHost.Logger, text: string.Create(CultureInfo.InvariantCulture, handler: $"{file}{kind}[{number}] stands twice, at {_places[(kind, number)]} and at {site.Path}."));
         }
     }
 

@@ -37,7 +37,7 @@ public static class DocumentBackend
             site = site.WithParts(new DocumentParts(root: null, site));
         }
 
-        if (classValue.HoldsCopies && !site.IsCopy)
+        if (classValue.HoldsCopies && site.Form == IdentityForm.Own)
         {
             site = site.AsCopies();
         }
@@ -132,7 +132,7 @@ public static class DocumentBackend
     private static void WriteMember(SchemaProperty prop, TreeValue? value, JsonObject json, Residue residue, DocumentSite site)
     {
         SchemaClass classValue = site.OwnerClass!;
-        string name = classValue.DocumentName(prop, site.IsCopy);
+        string name = classValue.DocumentName(prop, site.Form);
         if (prop.IsPooled && value is ObjectNode pooled)
         {
             _ = json.Add(name, site.Parts!.NameOf(pooled, site));
@@ -224,7 +224,7 @@ public static class DocumentBackend
 
         if (!prop.IsClassFact && (!isDefault || prop.IsWritten))
         {
-            _ = json.Add(name, prop.Names is null ? written : prop.Names.For(site.Engine).Write(written, site));
+            _ = json.Add(name, prop.NamesIn(site.Form)?.For(site.Engine).Write(written, site) ?? written);
         }
     }
 
@@ -275,7 +275,7 @@ public static class DocumentBackend
             site = site.WithParts(new DocumentParts(document, site));
         }
 
-        if (classValue.HoldsCopies && !site.IsCopy)
+        if (classValue.HoldsCopies && site.Form == IdentityForm.Own)
         {
             site = site.AsCopies();
         }
@@ -328,7 +328,7 @@ public static class DocumentBackend
                 continue;
             }
 
-            JsonValue? stated = document[classValue.DocumentName(prop, site.IsCopy)];
+            JsonValue? stated = document[classValue.DocumentName(prop, site.Form)];
             if (prop.IsIdentity)
             {
                 CheckIdentity(prop, document, stated, classValue, site);
@@ -361,22 +361,29 @@ public static class DocumentBackend
 
     /// <summary>
     /// An object that lives in the game has an <c>Id</c>, and no other of its kind has it. A copy has
-    /// <c>Of</c>, which names the object that it shows. That one can be gone.
+    /// <c>Of</c>, which names the object that it shows. That one can be gone. An item that a campaign
+    /// carries has its <c>Owner</c>.
     /// </summary>
     private static void CheckIdentity(SchemaProperty prop, JsonObject document, JsonValue? stated, SchemaClass classValue, DocumentSite site)
     {
-        string other = classValue.DocumentName(prop, isCopy: !site.IsCopy);
-        if (document.Find(other) is { } wrong)
+        string name = classValue.DocumentName(prop, site.Form);
+        if (prop.IdentityNames.FirstOrDefault(other => other != name && document.Find(other) is not null) is { } wrong)
         {
-            throw site.ForName(other).Fail(Codes.UnknownMember, message: site.IsCopy ? $"A copy has {SchemaProperty.CopyName} in place of {other}." : $"Only a copy has {SchemaProperty.CopyName}. Give this object its {classValue.DocumentName(prop)}.", at: wrong.Value, value: other);
+            throw site.ForName(wrong).Fail(Codes.UnknownMember, message: site.Form switch
+            {
+                IdentityForm.Own => $"Only a copy has {wrong}. Give this object its {name}.",
+                IdentityForm.Copy => $"A copy has {name} in place of {wrong}.",
+                IdentityForm.Carried => $"An item that a campaign carries has {name} in place of {wrong}. It is the unit that the item belongs to.",
+                _ => throw new InvalidOperationException($"The form {site.Form} of an identity is not known."),
+            }, at: document[wrong], value: wrong);
         }
 
-        if (!site.IsCopy && stated is JsonString && prop.Names is { Kind: { } kind } names)
+        if (site.Form == IdentityForm.Own && stated is JsonString && prop.Names is { Kind: { } kind } names)
         {
-            DocumentSite at = site.ForName(classValue.DocumentName(prop));
-            if (names.Read(stated, site.Context, at.Path, member: classValue.DocumentName(prop)) is JsonInteger number)
+            DocumentSite at = site.ForName(name);
+            if (names.Read(stated, site.Context, at.Path, member: name) is JsonInteger number)
             {
-                site.Parts!.AddPlace(kind, number: number.Value, site: at, at: stated);
+                site.Parts!.AddPlace(kind, number: number.Value, site: at);
             }
         }
     }
@@ -430,7 +437,7 @@ public static class DocumentBackend
         }
 
         JsonValue? defaultValue = site.OwnerClass!.DefaultOf(prop, site);
-        value = prop.IsClassFact ? site.Original : value is not null && prop.Names is { } names ? names.For(site.Engine).Read(value, site.Context, site.Path, member: site.MemberName!, site.Owner) : value;
+        value = prop.IsClassFact ? site.Original : value is not null && prop.NamesIn(site.Form) is { } names ? names.For(site.Engine).Read(value, site.Context, site.Path, member: site.MemberName!, site.Owner) : value;
         if (defaultValue is not null && (value is null || JsonComparison.Same(value, defaultValue)))
         {
             // The residue says how the original stores a default. A value that is not the default

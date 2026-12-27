@@ -56,7 +56,7 @@ public sealed class DocumentFormTests
     [Theory]
     [InlineData("PassiveAIGroup", "IndependentRelation", """{"IndependentRelation":"Human"NOTE}""")]
     [InlineData("Hero", "HeroItems", """{"Kind":"Human.Hero","Worn":{}NOTE}""")]
-    [InlineData("CombatUnit", "Troop", """{"Troop":nullNOTE}""")]
+    [InlineData("CombatUnit", "Troop", """{"CombatPlayer":"CombatPlayer[0]","Troop":nullNOTE}""")]
     [InlineData("ArmyView", "MoraleValues", """{"MoraleValues":[]NOTE}""")]
     [InlineData("ArmyId", "UnitIds", """{"Units":[]NOTE}""")]
     [InlineData("GlobalMagicControl", "NextEnchantmentId", """{"NextEnchantmentId":1NOTE}""")]

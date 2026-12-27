@@ -1086,6 +1086,7 @@ internal static class ClassRegistry
         FormatMapping.Register("MapContainer", new MapDimensionsRule());
         FormatMapping.Register("ProductionItem", new ProductionOrderCases());
         FormatMapping.Register("DiplomaticAction", new DiplomaticProposalCases());
+        FormatMapping.Register("HeroUpdateTokenEvent", new HeroUpdateCases());
         FormatMapping.Register("UnitResource", new BoundedLevelRule("Level", field: "Level", fallback: "UnitResource"));
         FormatMapping.Register("Spell", new BoundedLevelRule("SpellLevel", field: "SpellLevel", fallback: "a spell"));
         FormatMapping.Register("Resource", new CitySizeRule());

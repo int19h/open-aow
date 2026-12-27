@@ -1,7 +1,6 @@
 using System.Collections.ObjectModel;
 using Aow.Formats.Tree;
 using Aow.Rtl;
-using Microsoft.Extensions.Logging;
 
 namespace Aow.Formats.Tests;
 
@@ -270,35 +269,6 @@ public sealed class DroppedObjectTests : FormatsTest
     private sealed class UnnamingFactory : PartFactory
     {
         public override string ClassName(IPersistable objectValue) => throw new InvalidOperationException("no name");
-    }
-
-    private readonly record struct LogEntry(string Text, Exception? Error);
-
-    private sealed class CollectingLoggerFactory : ILoggerFactory
-    {
-        private readonly List<LogEntry> _entries = [];
-
-        public IReadOnlyList<LogEntry> Entries => _entries;
-
-        public ILogger CreateLogger(string categoryName) => new Collector(this);
-
-        public void AddProvider(ILoggerProvider provider)
-        {
-        }
-
-        public void Dispose()
-        {
-        }
-
-        private sealed class Collector(CollectingLoggerFactory owner) : ILogger
-        {
-            public IDisposable? BeginScope<TState>(TState state) where TState : notnull => null;
-
-            public bool IsEnabled(LogLevel logLevel) => true;
-
-            public void Log<TState>(LogLevel logLevel, EventId eventId, TState state, Exception? exception, Func<TState, Exception?, string> formatter)
-                => owner._entries.Add(new LogEntry(formatter(state, exception), Error: exception));
-        }
     }
 
     private sealed class RefusingList : Collection<DroppedObject>

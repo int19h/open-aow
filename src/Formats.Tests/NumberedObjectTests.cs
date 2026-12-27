@@ -1,6 +1,7 @@
 using Aow.Formats.Json;
 using Aow.Formats.Schema;
 using Aow.Formats.Tree;
+using Aow.Rtl;
 
 namespace Aow.Formats.Tests;
 
@@ -11,7 +12,7 @@ namespace Aow.Formats.Tests;
 public sealed class NumberedObjectTests
 {
     private const string TwoReports = """
-        {"Events":[{"$class":"CombatEventLog","Player":"Player[1]","Logbook":"CombatLogbook[1]"},{"$class":"CombatEventLog","Player":"Player[2]","Logbook":"CombatLogbook[1]"},{"$class":"CombatEventLog","Logbook":"CombatLogbook[2]"}],"CombatLogbooks":{"CombatLogbook[1]":{"InitialData":{"Attacker":"CombatPlayer[1]"}},"CombatLogbook[2]":{"InitialData":{"Attacker":"CombatPlayer[2]"}}}}
+        {"Events":[{"$class":"CombatEventLog","Player":"Player[1]","Logbook":"CombatLogbook[1]"},{"$class":"CombatEventLog","Player":"Player[2]","Logbook":"CombatLogbook[1]"},{"$class":"CombatEventLog","Logbook":"CombatLogbook[2]"}],"CombatLogbooks":{"CombatLogbook[1]":{"InitialData":{"Attacker":"CombatPlayer[1]","Defender":"CombatPlayer[0]"},"FinalData":{"Attacker":"CombatPlayer[0]","Defender":"CombatPlayer[0]"}},"CombatLogbook[2]":{"InitialData":{"Attacker":"CombatPlayer[0]","Defender":"CombatPlayer[2]","Players":{"CombatPlayer[0]":{"Player":"Player[2]"},"CombatPlayer[1]":{"$class":"TacticalBattlePlayer","Player":"Player[1]"}}},"FinalData":{"Attacker":"CombatPlayer[0]","Defender":"CombatPlayer[0]"}}}}
         """;
 
     private static SchemaClass Class(string name) => FormatSchema.Current.Get(name);
@@ -34,8 +35,19 @@ public sealed class NumberedObjectTests
     [InlineData("PassiveAIGroup", """{"Id":"AIGroup[4]","Leader":"Unit[7]","Player":"Player[2]"}""")]
     [InlineData("ArmyId", """{"Units":["Unit[3]","None","Unit[1]"]}""")]
     [InlineData("FlagEvent", """{"Kind":"Surface.Sign","TriggerPlayers":["Player[1]","Player[12]"]}""")]
-    [InlineData("FlagEvent", """{"Kind":"Surface.Sign","TriggerPlayers":-1}""")]
+    [InlineData("FlagEvent", """{"Kind":"Surface.Sign","TriggerPlayers":["Player[1]","Player[31]","Player[32]"]}""")]
     [InlineData("ArmyView", """{"UnitConcealment":[["Player[2]"],[],[],[],[],[],[],[]],"ConcealedForPlayers":["Player[1]","Player[3]"]}""")]
+    [InlineData("HealingTokenEvent", """{"Source":"Unit[4]","Target":"Unit[9]"}""")]
+    [InlineData("DispelMagicAbilityTokenEvent", """{"Source":"Unit[4]"}""")]
+    [InlineData("CombatFlowControlTokenEvent", """{"Player":"Player[3]"}""")]
+    [InlineData("HeroUpdateTokenEvent", """{"$case":"PlaceItem","Unit":"Unit[5]","Item":"Item[8]","Position":"Attack"}""")]
+    [InlineData("HeroUpdateTokenEvent", """{"$case":"PlaceItem","Unit":"Unit[5]","Item":"Item[8]","Position":"Ground"}""")]
+    [InlineData("HeroUpdateTokenEvent", """{"$case":"SwapItem","Unit":"Unit[5]","Item":"Item[8]","OtherItem":"Item[2]"}""")]
+    [InlineData("HeroUpdateTokenEvent", """{"$case":"StartCasting","Unit":"Unit[5]","Spell":"BirdsView"}""")]
+    [InlineData("HeroUpdateTokenEvent", """{"$case":"CancelCasting","Unit":"Unit[5]"}""")]
+    [InlineData("HeroUpdateTokenEvent", """{"$case":"Unknown","Unit":"Unit[5]","Mode":9,"ItemId":3,"Parameter":2}""")]
+    [InlineData("HeroUpdateTokenEvent", """{"$case":"Unknown","Unit":"Unit[5]"}""")]
+    [InlineData("CampaignTransferSettings", """{"Items":[{"$class":"Item","Owner":"Unit[260]"},{"$class":"Item","Owner":"None"}],"Leader":{"$class":"Leader","Kind":"Human.Leader","Of":"Unit[260]","SpherePicksMax":5}}""")]
     [InlineData("Race", """{"PlayerRelations":{"Player[1]":0,"Player[2]":-5}}""")]
     [InlineData("PlayerDiplomaticRelations", """{"Relations":{"Player[2]":"War"},"History":{"Player[1]":{"Items":[{"Day":3}]},"Player[2]":{}}}""")]
     [InlineData("PlayerDiplomaticRelations", """{"Relations":{},"$original":{"Relations":{"count":2}}}""")]
@@ -66,6 +78,19 @@ public sealed class NumberedObjectTests
     [InlineData("PassiveAIGroup", """{"Leader":7}""", Codes.Type, "root.Leader")]
     [InlineData("PassiveAIGroup", """{"Leader":"Unit7"}""", Codes.UnknownName, "root.Leader")]
     [InlineData("PassiveAIGroup", """{"Leader":"Item[7]"}""", Codes.UnknownName, "root.Leader")]
+    [InlineData("PassiveAIGroup", """{"Leader":"Unit[+5]"}""", Codes.UnknownName, "root.Leader")]
+    [InlineData("PassiveAIGroup", """{"Leader":"Unit[05]"}""", Codes.UnknownName, "root.Leader")]
+    [InlineData("FlagEvent", """{"Kind":"Surface.Sign","TriggerPlayers":4095}""", Codes.Type, "root.TriggerPlayers")]
+    [InlineData("ArmyView", """{"ConcealedForPlayers":["Player[33]"]}""", Codes.Range, "root.ConcealedForPlayers[0]")]
+    [InlineData("ArmyView", """{"UnitConcealment":[[],3,[],[],[],[],[],[]]}""", Codes.Type, "root.UnitConcealment[0]")]
+    [InlineData("CombatParty", "{}", Codes.MissingMember, "root.CombatPlayer")]
+    [InlineData("NewCombatTurnCombatAction", "{}", Codes.MissingMember, "root.CombatPlayer")]
+    [InlineData("HeroUpdateTokenEvent", """{"$case":"PlaceItem","Item":"Item[8]"}""", Codes.MissingMember, "root")]
+    [InlineData("HeroUpdateTokenEvent", """{"$case":"StartCasting","Item":"Item[8]","Spell":"BirdsView"}""", Codes.UnknownMember, "root.Item")]
+    [InlineData("HeroUpdateTokenEvent", """{"$case":"Unknown","Mode":1}""", Codes.Case, "root.Mode")]
+    [InlineData("CampaignTransferSettings", """{"Items":[{"$class":"Item","Of":"Item[260]"}]}""", Codes.UnknownMember, "root.Items[0].Of")]
+    [InlineData("CampaignTransferSettings", """{"Items":[{"$class":"Item","Owner":"Item[260]"}]}""", Codes.UnknownName, "root.Items[0].Owner")]
+    [InlineData("ArmyView", """{"Units":[{"$class":"Hero","Kind":"Human.Hero","Of":"Unit[3]","Inventory":[{"Place":1,"$class":"Item","Owner":"Unit[3]"}]}]}""", Codes.UnknownMember, "root.Units[0].Inventory[0].Owner")]
     public void AWrongTableOrIdIsRefusedWithItsPlace(string className, string json, string code, string path)
     {
         FormatDiagnostic refusal = Refusal(className, json);
@@ -109,17 +134,26 @@ public sealed class NumberedObjectTests
         Assert.Equal((Codes.UnknownMember, "root.Events[0].CombatLogbooks"), Refusal("EventLogbook", json: """{"Events":[{"$class":"FlagMessageEventLog","CombatLogbooks":{}}]}""") is var inner ? (inner.Code, inner.Path) : default);
     }
 
-    /// <summary>The game finds an object by its number, so no two of a kind have the same one. A copy names the object that it shows.</summary>
+    /// <summary>
+    /// The original opens a map with a doubled number and gives the later object a free one. So does
+    /// the game, and the reader names both places in the log. A copy names the object that it shows.
+    /// </summary>
     [Fact]
-    public void TwoLivingObjectsWithOneNumberAreRefused()
+    public void TwoLivingObjectsWithOneNumberAreInTheLog()
     {
         const string units = """{"Units":[{"$class":"Unit","Id":"Unit[3]","Kind":"Human.Archer"},{"$class":"Unit","Id":"Unit[ID]","Kind":"Human.Archer"}]}""";
         Assert.Equal(units.Replace("[ID]", "[4]"), Write("Army", node: Read("Army", json: units.Replace("[ID]", "[4]"))));
-        FormatDiagnostic twice = Refusal("Army", json: units.Replace("[ID]", "[3]"));
-        Assert.Equal((Codes.Duplicate, "root.Units[1].Id", "Unit[3] stands twice. The other one is root.Units[0].Id. Give this one a number that is free."), (twice.Code, twice.Path, twice.Message));
-
         string copies = units.Replace("\"Id\"", "\"Of\"").Replace("[ID]", "[3]");
-        Assert.Equal(copies, Write("ArmyView", node: Read("ArmyView", json: copies)));
+        using CollectingLoggerFactory logs = new();
+        using (RtlHost.IsolateLoggerFactory(logs))
+        {
+            Assert.Equal(copies, Write("ArmyView", node: Read("ArmyView", json: copies)));
+            Assert.Empty(logs.Entries);
+            string twice = units.Replace("[ID]", "[3]");
+            Assert.Equal(twice, Write("Army", node: Read("Army", json: twice)));
+        }
+
+        Assert.Equal("Unit[3] stands twice, at root.Units[0].Id and at root.Units[1].Id.", Assert.Single(logs.Entries).Text);
         FormatDiagnostic living = Refusal("Army", json: copies);
         Assert.Equal((Codes.UnknownMember, "root.Units[0].Of", "Only a copy has Of. Give this object its Id."), (living.Code, living.Path, living.Message));
         FormatDiagnostic copy = Refusal("ArmyView", json: units.Replace("[ID]", "[4]"));

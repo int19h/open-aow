@@ -33,13 +33,13 @@ internal sealed class DocumentSite
         Cell = other.Cell;
         Unfilled = other.Unfilled;
         Parts = other.Parts;
-        IsCopy = other.IsCopy;
+        Form = other.Form;
     }
 
     public SchemaProperty? Property { get; init; }
 
     /// <summary>The name that the document has for the member, or null for a value that is no member.</summary>
-    public string? MemberName => Property is null ? null : PlainList && Property.IsChildrenPhase && Holder?.Property is not null ? Holder.MemberName : OwnerClass?.DocumentName(Property, IsCopy) ?? Property.Name;
+    public string? MemberName => Property is null ? null : PlainList && Property.IsChildrenPhase && Holder?.Property is not null ? Holder.MemberName : OwnerClass?.DocumentName(Property, Form) ?? Property.Name;
 
     public required DocumentNodePath Path { get; init; }
     public required FormatSchema Schema { get; init; }
@@ -75,10 +75,11 @@ internal sealed class DocumentSite
     public DocumentParts? Parts { get; init; }
 
     /// <summary>
-    /// Whether the objects here are copies of objects that live elsewhere in the game, such as the
-    /// units of a battle in an event. A copy names the one that it shows with <c>Of</c> in place of <c>Id</c>.
+    /// What the numbers of the objects here say. The units of a battle in an event are copies of
+    /// objects that live elsewhere in the game. A copy names the one that it shows with <c>Of</c> in
+    /// place of <c>Id</c>, and an item that a campaign carries names its owner with <c>Owner</c>.
     /// </summary>
-    public bool IsCopy { get; init; }
+    public IdentityForm Form { get; init; }
 
     /// <summary>The level of the map that the object stands on, or null when it stands on no level.</summary>
     public int? Level { get; init; }
@@ -95,7 +96,7 @@ internal sealed class DocumentSite
     public DocumentSite For(SchemaProperty property, ObjectNode? parent, SchemaClass? ownerClass, JsonValue? original = null) => new()
     {
         Property = property,
-        Path = ownerClass?.MemberPath(Path, property, PlainList, IsCopy) ?? Path.Member(property.Name),
+        Path = ownerClass?.MemberPath(Path, property, PlainList, Form) ?? Path.Member(property.Name),
         Level = Level,
         Original = original,
         Schema = Schema,
@@ -107,7 +108,7 @@ internal sealed class DocumentSite
         Holder = this,
         Unfilled = Unfilled,
         Parts = Parts,
-        IsCopy = IsCopy || property.HoldsCopies,
+        Form = property.HoldsCarried ? IdentityForm.Carried : property.HoldsCopies ? IdentityForm.Copy : Form,
     };
 
     public DocumentSite At(DocumentNodePath path, bool element) => new(this) { Path = path, Element = element, Original = null };
@@ -125,7 +126,7 @@ internal sealed class DocumentSite
     public DocumentSite WithParts(DocumentParts parts) => new(this) { Parts = parts };
 
     /// <summary>The site of an object of a class that holds copies.</summary>
-    public DocumentSite AsCopies() => new(this) { IsCopy = true };
+    public DocumentSite AsCopies() => new(this) { Form = IdentityForm.Copy };
 
     /// <summary>The site of an object whose children stand on a level of the map.</summary>
     public DocumentSite OnLevel(int level) => new(this) { Level = level };

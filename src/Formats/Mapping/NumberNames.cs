@@ -27,6 +27,8 @@ namespace Aow.Formats.Mapping;
 /// </summary>
 internal sealed class NumberNames
 {
+    private const int MaskBitCount = 32;
+
     private readonly Lock _gate = new();
     private readonly Func<NameSource> _create;
     private readonly bool _isSet;
@@ -132,7 +134,7 @@ internal sealed class NumberNames
         return _firstBit is int first ? WriteMask(value, source, first) : Write(value, site, source, isNamed);
     }
 
-    // A number below 0 has the highest bit, and no player has one that high. It stays a number.
+    // Each of the 32 bits has a name, although the game uses the ones of the players only.
     private static JsonValue WriteMask(JsonValue value, NameSource source, int first)
     {
         JsonArray names = new();
@@ -142,14 +144,10 @@ internal sealed class NumberNames
             return names;
         }
 
-        if (value is not JsonInteger { Value: >= 0 and <= int.MaxValue } number)
+        long number = ((JsonInteger)value).Value;
+        for (int bit = 0; bit < MaskBitCount; bit++)
         {
-            return value;
-        }
-
-        for (int bit = 0; bit < 31; bit++)
-        {
-            if (((number.Value >> bit) & 1) != 0)
+            if (((number >> bit) & 1) != 0)
             {
                 names.Items.Add(source.NameOf(first + bit));
             }
@@ -162,10 +160,10 @@ internal sealed class NumberNames
     {
         if (value is not JsonArray list)
         {
-            return value is JsonInteger ? value : throw context.Fail(Codes.Type, message: $"{member} is a list of names, such as [\"{source.Example}\"].", at: value, path, value: value.KindName);
+            throw context.Fail(Codes.Type, message: $"{member} is a list of names, such as [\"{source.Example}\"].", at: value, path, value: value.KindName);
         }
 
-        if (list.Items.Count != 0 && list.Items.TrueForAll(static item => item is JsonArray or JsonInteger))
+        if (list.Items.Count != 0 && list.Items.TrueForAll(static item => item is JsonArray))
         {
             JsonArray masks = new() { Span = list.Span };
             masks.Items.AddRange(list.Items.Select((item, index) => ReadMask(item, context, path: path.Item(index), member, source, first)));
@@ -177,12 +175,12 @@ internal sealed class NumberNames
         {
             JsonValue item = list.Items[index];
             long bit = ReadOne(item, context, path: path.Item(index), member, source).Value - first;
-            mask = bit is < 0 or > 30 ? throw context.Fail(Codes.Range, message: $"{member} has no place for {((JsonString)item).Value}.", at: item, path: path.Item(index), constraint: $"{source.NameText(first)} to {source.NameText(first + 30)}")
+            mask = bit is < 0 or >= MaskBitCount ? throw context.Fail(Codes.Range, message: $"{member} has no place for {((JsonString)item).Value}.", at: item, path: path.Item(index), constraint: $"{source.NameText(first)} to {source.NameText(first + MaskBitCount - 1)}")
                 : ((mask >> (int)bit) & 1) != 0 ? throw context.Fail(Codes.Duplicate, message: $"{member} has the same name twice.", at: item, path: path.Item(index))
                 : mask | (1L << (int)bit);
         }
 
-        return new JsonInteger(mask) { Span = list.Span };
+        return new JsonInteger(unchecked((int)mask)) { Span = list.Span };
     }
 
     private static JsonValue Write(JsonValue value, DocumentSite site, NameSource source, bool isNamed)
@@ -361,7 +359,7 @@ internal sealed class NumberNames
 
         internal JsonValue Unnamed(long number) => NumberWord is null ? new JsonInteger(number) : new JsonString($"{NumberWord}[{Text(number)}]");
 
-        /// <summary>The number of a name, or of a number in brackets behind the word of the catalog.</summary>
+        /// <summary>The number of a name, or of a number in brackets behind the word of the catalog. A number has one form, so <c>Unit[+5]</c> and <c>Unit[05]</c> name nothing.</summary>
         internal long? NumberOf(string name)
             => _numbers.TryGetValue(name, out long number) ? number
                 : NumberWord is not null
@@ -370,6 +368,7 @@ internal sealed class NumberNames
                     && name[NumberWord.Length] == '['
                     && name[^1] == ']'
                     && int.TryParse(name.AsSpan((NumberWord.Length + 1)..^1), style: NumberStyles.AllowLeadingSign, provider: CultureInfo.InvariantCulture, result: out int stated)
+                    && name.AsSpan((NumberWord.Length + 1)..^1).SequenceEqual(Text(stated))
                 ? stated
                 : null;
     }
