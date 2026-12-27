@@ -133,7 +133,7 @@ public sealed partial class EngineFixture : IDisposable
     /// Gives the ability to the owner. The fixture registers a part of the abilities, and one that it
     /// lacks is made for this owner alone.
     /// </summary>
-    internal static void GiveAbility(CustomAbilityList owner, AbilityId abilityId)
+    internal static void GiveAbility(AbilityOwner owner, AbilityId abilityId)
         => owner.AddOwnAbility(Engine.GamePack.AbilityControl.FindAbility(abilityId) ?? new Ability(null, holder: Engine, abilityId: abilityId));
 
     // Observers override insertion around this one membership and removal implementation.

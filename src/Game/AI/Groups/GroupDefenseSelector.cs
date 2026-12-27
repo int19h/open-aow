@@ -33,8 +33,14 @@ public sealed class GroupDefenseSelector : IDisposable
 
     public MapCoordinate DefenseLocation { get; private set; }
 
+    public bool IsDisposed { get; private set; }
+
     // AIGroup.pas:1646
-    public void Dispose() => Defenders.Dispose();
+    public void Dispose()
+    {
+        IsDisposed = true;
+        Defenders.Dispose();
+    }
 
     // AIGroup.pas:1652
     public bool GetDefenders(PlayerId? player, int x, int y, int mapLevel, UnitUserList units)
@@ -103,6 +109,7 @@ public sealed class GroupDefenseSelector : IDisposable
     // AIGroup.pas:1728
     public bool Execute(AIGroup group, int x, int y, int mapLevel, UnitUserList? units)
     {
+        ObjectDisposedException.ThrowIf(IsDisposed, instance: this);
         DefenseRequirements strengths = default;
         Defenders.Clear();
         MapLevel level = Creator.GetEngine().StrategicMap.MapContainer.GetMapLevel(mapLevel);

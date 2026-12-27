@@ -25,12 +25,12 @@ public sealed class MainForm : IGameHost, IDisplayEvents, IDisposable
     public Rect FLastCursorRectangle { get; private set; }
     public bool FCursorChanged { get; private set; }
     public bool IsClosed { get; private set; }
+    public bool IsDisposed { get; private set; }
     public LayoutSession Layouts { get; }
     public UIContext UI { get; }
 
     private readonly IDisplayHost _host;
     private readonly bool _playsIntro;
-    private bool _disposed;
     private bool _created;
     private WindowState _windowState;
 
@@ -731,12 +731,12 @@ public sealed class MainForm : IGameHost, IDisplayEvents, IDisposable
 
     public void Dispose()
     {
-        if (_disposed)
+        if (IsDisposed)
         {
             return;
         }
 
-        _disposed = true;
+        IsDisposed = true;
         Display.Dispose();
         WinDisplayController.Dispose();
         AudioPlayback.ReleaseSoundSystem();

@@ -38,12 +38,9 @@ public sealed class AIMoveControl : EngineObject
     private Step _step;
     private readonly MoveControlSettings _pathSettings;
 
-    public bool IsDisposed { get; private set; }
-
     // AIGroup.pas:3918
     public override void Dispose()
     {
-        IsDisposed = true;
         Clear();
         _pathSettings.Dispose();
         base.Dispose();

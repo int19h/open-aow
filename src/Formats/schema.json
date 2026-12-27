@@ -408,9 +408,11 @@
     },
     {
       "name": "AbilityOwner",
-      "parent": "CustomAbilityList",
+      "parent": "EngineObject",
       "id": 80,
       "properties": [
+        {"name": "AbilityCount", "id": 2, "codec": "i32", "computed": "ability-count"},
+        {"name": "AbilityBits", "id": 3, "codec": "bit-array", "count": "AbilityCount", "document": "Abilities", "names": {"catalog": "abilities"}},
         {"name": "AbilityDataIds", "id": 49, "codec": "int-list", "domain": "ability-id", "unstored": true, "computed": "ability-data-ids"},
         {"name": "AbilityData", "dynamic": 50, "codec": "created", "family": "AbilityData", "slotBase": 50, "slots": {"kind": "number", "name": "Ability", "first": 0, "names": {"catalog": "abilities"}}}
       ]
@@ -2108,16 +2110,6 @@
       "parent": "DurationAbility",
       "id": 80,
       "properties": []
-    },
-    {
-      "name": "CustomAbilityList",
-      "parent": "EngineObject",
-      "id": 80,
-      "inherits": false,
-      "properties": [
-        {"name": "AbilityCount", "id": 2, "codec": "i32", "computed": "ability-count"},
-        {"name": "AbilityBits", "id": 3, "codec": "bit-array", "count": "AbilityCount", "document": "Abilities", "names": {"catalog": "abilities"}}
-      ]
     },
     {
       "name": "CustomFixedVisibleHexSprite",

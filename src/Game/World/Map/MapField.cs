@@ -44,6 +44,8 @@ public partial class MapField : CustomNode, IOwned<MapLevel>, IOwnedSink<MapLeve
     {
         Array.Resize(ref _hexSpriteList, newSize: 0);
         StoredCount = 0;
+        // The original leaves out the inherited destructor, so the field keeps its level and marks its end itself.
+        MarkDisposed();
     }
 
     // HSEngine.pas:1928

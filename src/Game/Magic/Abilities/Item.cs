@@ -53,8 +53,6 @@ public sealed class Item : AbilityOwner, IOwned<ItemOwner>, IOwnedSink<ItemOwner
     // True when a holder besides the registry has the item. Generation reads the opposite as the free pool.
     public bool IsSpawned => Owner is not null;
 
-    internal bool IsDisposed { get; private set; }
-
     private void ThrowIfDisposed()
         => ObjectDisposedException.ThrowIf(IsDisposed && !ReferenceEquals(this, s_disposingItem), instance: this);
 
@@ -118,7 +116,8 @@ public sealed class Item : AbilityOwner, IOwned<ItemOwner>, IOwnedSink<ItemOwner
         s_disposingItem = this;
         try
         {
-            IsDisposed = true;
+            // UnregisterItem ends an item that has not ended yet, so the mark comes first.
+            MarkDisposed();
             if (Status.Contains(ItemStatuses.Activated))
             {
                 Deactivate();

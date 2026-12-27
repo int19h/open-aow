@@ -852,7 +852,8 @@ type,TCrypt,Aow.Game.World.Structures.Crypt
 type,TCryptResource,Aow.Game.World.Structures.Crypt.Resource
 type,TCrystalAIInfo,Aow.Game.World.Terrain.ManaCrystals.CrystalAIInfo
 type,TCursedAbility,Aow.Game.Magic.Abilities.Passive.CursedAbility
-type,TCustomAbilityList,Aow.Game.Magic.Abilities.CustomAbilityList
+# The original level TCustomAbilityList has no C# class. The name resolves to AbilityOwner.
+type,TCustomAbilityList,Aow.Game.Magic.Abilities.AbilityOwner
 type,TCustomDisplay,Aow.Game.Draw.CustomDisplay
 type,TCustomFixedVisibleHS,Aow.Game.Draw.CustomFixedVisibleHexSprite
 type,TCustomImageLibrary,Aow.Game.Draw.Images.CustomImageLibrary

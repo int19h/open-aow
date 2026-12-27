@@ -54,7 +54,6 @@ public sealed class FileLoggerProvider : ILoggerProvider
     private readonly Lock _lock = new();
     private readonly StreamWriter _writer;
     private readonly FileStream? _logLock;
-    private bool _disposed;
 
     private static bool FailLockForTests { get; set; }
 
@@ -95,18 +94,20 @@ public sealed class FileLoggerProvider : ILoggerProvider
 
     public string? StartupError { get; }
 
+    public bool IsDisposed { get; private set; }
+
     public ILogger CreateLogger(string categoryName) => new FileLogger(this, categoryName);
 
     public void Dispose()
     {
         lock (_lock)
         {
-            if (_disposed)
+            if (IsDisposed)
             {
                 return;
             }
 
-            _disposed = true;
+            IsDisposed = true;
             _writer.Dispose();
             _logLock?.Dispose();
         }
@@ -215,7 +216,7 @@ public sealed class FileLoggerProvider : ILoggerProvider
             {
                 lock (provider._lock)
                 {
-                    if (provider._disposed)
+                    if (provider.IsDisposed)
                     {
                         return;
                     }

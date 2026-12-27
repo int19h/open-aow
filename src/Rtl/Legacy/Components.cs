@@ -64,6 +64,9 @@ public class Component : Persistent
     public ComponentStates ComponentState { get; protected internal set; }
     public int ComponentCount => _children.Count;
 
+    /// <summary>Whether this component has ended. Dispose sets it last. ComponentState shows Destroying from the start.</summary>
+    public bool IsDisposed { get; private set; }
+
     // CLASSES.PAS TComponent.GetComponent uses TList's range error.
     public IndexedProperty<int, Component> Components => new(index =>
     {
@@ -227,6 +230,7 @@ public class Component : Persistent
         DestroyComponents();
         Owner?.RemoveComponent(this);
         base.Dispose();
+        IsDisposed = true;
     }
 
     // CLASSES.PAS TComponent.Loaded, GetNamePath, GetOwner and parent hooks.

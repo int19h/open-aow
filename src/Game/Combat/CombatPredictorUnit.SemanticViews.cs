@@ -7,6 +7,7 @@ public sealed partial class CombatPredictorUnit
 {
     public void Setup(Troop troop, CombatPredictor predictor, int side)
     {
+        ObjectDisposedException.ThrowIf(IsDisposed, instance: this);
         if (troop.IsProductionPrototype)
         {
             troop.ProductionPredictorAttached();

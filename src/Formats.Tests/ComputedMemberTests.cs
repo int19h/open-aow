@@ -217,13 +217,13 @@ public sealed class ComputedMemberTests
     [InlineData("""{"AbilityCount":1,"Abilities":["Walking","FireImmunity"]}""", 1)]
     public void TheCountOfAnAbilityListIsKept(string json, long count)
     {
-        ObjectNode list = Read("CustomAbilityList", document: Parse(json));
+        ObjectNode list = Read("AbilityOwner", document: Parse(json));
         Assert.Equal(count, Number(list, name: "AbilityCount"));
         Assert.Equal(count, ((BitArrayNode)list.Find("AbilityBits")!).Count);
-        Assert.Equal(json, JsonWriter.ToMinimalText(Write("CustomAbilityList", node: list)));
-        byte[] image = OriginalBackend.Write(list, classValue: Class("CustomAbilityList"), schema: FormatSchema.Current, engine: "game");
-        ObjectNode stored = OriginalBackend.Read(image, classValue: Class("CustomAbilityList"), schema: FormatSchema.Current, engine: "game");
-        Assert.Equal(json, JsonWriter.ToMinimalText(Write("CustomAbilityList", node: stored)));
+        Assert.Equal(json, JsonWriter.ToMinimalText(Write("AbilityOwner", node: list)));
+        byte[] image = OriginalBackend.Write(list, classValue: Class("AbilityOwner"), schema: FormatSchema.Current, engine: "game");
+        ObjectNode stored = OriginalBackend.Read(image, classValue: Class("AbilityOwner"), schema: FormatSchema.Current, engine: "game");
+        Assert.Equal(json, JsonWriter.ToMinimalText(Write("AbilityOwner", node: stored)));
     }
 
     [Theory]
@@ -231,7 +231,7 @@ public sealed class ComputedMemberTests
     [InlineData("""{"AbilityCount":5,"Abilities":["Walking","Forestry"]}""")]
     [InlineData("""{"AbilityCount":2}""")]
     public void ACountThatTheBitsGiveIsRefused(string json)
-        => Assert.Equal(Codes.Computed, Assert.Throws<ConversionException>(() => Read("CustomAbilityList", document: Parse(json))).Diagnostic.Code);
+        => Assert.Equal(Codes.Computed, Assert.Throws<ConversionException>(() => Read("AbilityOwner", document: Parse(json))).Diagnostic.Code);
 
     // The place of an army in column 0 is none in the original once the game activated it.
     [Fact]

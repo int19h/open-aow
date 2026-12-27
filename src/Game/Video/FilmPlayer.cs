@@ -89,10 +89,13 @@ internal sealed class FilmPlayer : IDisposable
     /// <summary>The frame that belongs to the position, or -1 when there is none.</summary>
     public int CurrentFrame { get; private set; } = -1;
 
+    public bool IsDisposed { get; private set; }
+
     /// <summary>Starts the film from its lead time on.</summary>
     /// <param name="soundSystem">The system that plays the sound, or null for a silent film.</param>
     public void Play(SoundSystem? soundSystem)
     {
+        ObjectDisposedException.ThrowIf(IsDisposed, instance: this);
         _lastUpdate = _clock.ElapsedMilliseconds;
         if (_file.Sound is { } format && _file.SoundLength != 0)
         {
@@ -153,6 +156,7 @@ internal sealed class FilmPlayer : IDisposable
 
     public void Dispose()
     {
+        IsDisposed = true;
         Stop();
         _file.Dispose();
         _picture.Dispose();

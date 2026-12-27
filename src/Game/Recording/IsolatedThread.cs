@@ -20,7 +20,6 @@ internal sealed class IsolatedThread : IDisposable
     private readonly SemaphoreSlim _finished = new(initialCount: 0);
     private Action? _work;
     private bool _isStopping;
-    private bool _isDisposed;
 
     public IsolatedThread(string name)
     {
@@ -28,10 +27,12 @@ internal sealed class IsolatedThread : IDisposable
         _thread.Start();
     }
 
+    public bool IsDisposed { get; private set; }
+
     /// <summary>The work's result, or its error as the exception type and message.</summary>
     public (T? Result, string? Error) Run<T>(Func<T> work)
     {
-        if (_isDisposed)
+        if (IsDisposed)
         {
             return (default, "the isolated thread is stopped");
         }
@@ -72,12 +73,12 @@ internal sealed class IsolatedThread : IDisposable
 
     public void Dispose()
     {
-        if (_isDisposed)
+        if (IsDisposed)
         {
             return;
         }
 
-        _isDisposed = true;
+        IsDisposed = true;
         _isStopping = true;
         _ = _started.Release();
         _thread.Join();

@@ -98,6 +98,7 @@ internal sealed class AviFile : IDisposable
     /// the picture before it.</summary>
     public ReadOnlySpan<byte> ReadFrame(int frame)
     {
+        ObjectDisposedException.ThrowIf(IsDisposed, instance: this);
         (long start, int length, _) = _frames[frame];
         if (_frame.Length < length)
         {
@@ -113,6 +114,7 @@ internal sealed class AviFile : IDisposable
     /// <summary>Reads sound from a byte position and returns how many bytes there were.</summary>
     public int ReadSound(long position, Span<byte> data)
     {
+        ObjectDisposedException.ThrowIf(IsDisposed, instance: this);
         if (_soundPart >= _soundParts.Count || _soundParts[_soundPart].Position > position)
         {
             _soundPart = 0;
@@ -141,7 +143,13 @@ internal sealed class AviFile : IDisposable
         return count;
     }
 
-    public void Dispose() => _stream.Dispose();
+    public bool IsDisposed { get; private set; }
+
+    public void Dispose()
+    {
+        IsDisposed = true;
+        _stream.Dispose();
+    }
 
     /// <summary>The number that stands for a name of four letters in the file.</summary>
     public static uint Id(ReadOnlySpan<byte> name) => BinaryPrimitives.ReadUInt32LittleEndian(name);

@@ -30,8 +30,6 @@ public sealed class AsmStubsProbeTests
 
     private static readonly Family[] s_families =
     [
-        new("bit get and put", Prefixes: ["Engine.TBitList.Get", "Engine.TBitList.Put"]),
-        new("bit load and save", Prefixes: ["Engine.TBitList.Load", "Engine.TBitList.Save"]),
         new("explored flags", Prefixes: ["AoWE.TAoWMapField."]),
         new("razed state", Prefixes: ["Mine.TMine.GetRazed", "Teleport.TTeleport.GetRazed"]),
         new("ability bits", Prefixes: ["AoWE.TCustomAbilityList.", "AoWE.TAbstractUnit.GetAbilitySet"]),
@@ -55,22 +53,22 @@ public sealed class AsmStubsProbeTests
             : throw new XunitException($"asm-stubs has no Delphi name for {error.GetType().Name}");
 
     [Fact]
-    public void MapExplored() => Check(2, actual: ExploredLines());
+    public void MapExplored() => Check(0, actual: ExploredLines());
 
     [Fact]
-    public void Razed() => Check(3, actual: RazedLines());
+    public void Razed() => Check(1, actual: RazedLines());
 
     [Fact]
-    public void AbilityBits() => Check(4, actual: AbilityLines());
+    public void AbilityBits() => Check(2, actual: AbilityLines());
 
     [Fact]
-    public void GraphicsFills() => Check(5, actual: GraphicsLines());
+    public void GraphicsFills() => Check(3, actual: GraphicsLines());
 
     [Fact]
-    public void HexCoordinates() => Check(6, actual: HexLines());
+    public void HexCoordinates() => Check(4, actual: HexLines());
 
     [Fact]
-    public void HexWalk() => Check(7, actual: WalkLines());
+    public void HexWalk() => Check(5, actual: WalkLines());
 
     [Fact]
     public void RecordingClaimsEveryFact()

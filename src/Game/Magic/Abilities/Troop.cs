@@ -88,10 +88,6 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
     private bool _productionHolds;
     private bool _predictorHolds;
 
-    // A temporary sets this at the start of Dispose, before teardown. A counted troop sets it at the end of Dispose, after the re-entry from SetOwner.
-    // The planned Persistent.IsDisposed replaces this member and keeps that timing.
-    internal bool IsDisposed { get; private set; }
-
     internal bool IsScopeTemporary => _use == TroopUse.Scope;
 
     internal bool IsProductionPrototype => _use == TroopUse.Production;
@@ -497,11 +493,12 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
             // The group lets go before teardown. A later group clear then never calls a disposed troop.
             DetachAiGroup();
 
-            // A counted troop still re-enters from SetOwner while this runs. That re-entry is port behavior.
+            // A counted troop still re-enters from SetOwner while this runs. That re-entry is port behavior, so the
+            // root marks its end after SetOwner.
             // The Delphi destructor notifies once (Unit.PAS:108). A temporary or retired troop is disposed once, and a second call returns.
             if (SkipsHolderCount)
             {
-                IsDisposed = true;
+                MarkDisposed();
             }
 
             if (UnitStatus.Contains(UnitStatuses.Activated))
@@ -514,7 +511,6 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
             FindEngine()?.StrategicMapOrNull?.NotifyUnitDestroyed(this);
 
             base.Dispose();
-            IsDisposed = true;
         }
         finally
         {

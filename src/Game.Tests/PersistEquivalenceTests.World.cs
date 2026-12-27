@@ -268,6 +268,86 @@ public sealed partial class PersistEquivalenceTests
         Assert.Equal(32, saved.Count);
     }
 
+    // TBitList.LoadFromStream raises a stored count to the next multiple of 32 and reads that many
+    // bit bytes (Engine.pas SetCapacity and LoadFromStream). The original probe filled 64 bytes with
+    // A5 and recorded the raised count, the capacity and the stream position for 1, 3, 31, 32 and 33
+    // (Engine.TBitList.Load_count, Load_capacity and Load_position). The capacity equals the raised
+    // count. The position is 5 plus the raised byte count, and the save that follows writes that same
+    // size and that count (Save_size and Save_count). Counts 2 and 13 stay in the tests above. The
+    // stored image keeps the default in the tail of its last byte. The bytes past that image are A5.
+    [Theory]
+    [InlineData(1, 32, 9)]
+    [InlineData(3, 32, 9)]
+    [InlineData(31, 32, 9)]
+    [InlineData(32, 32, 9)]
+    [InlineData(33, 64, 13)]
+    public void ABitListLoadRaisesTheCountToTheNext32(int count, int raised, int position)
+    {
+        SchemaClass classValue = s_schema.Get("Sign");
+        TextSeenProbe source = new();
+        for (int index = 0; index < count; index++)
+        {
+            bool set = (0xA5 & (1 << (index & 7))) != 0;
+            if (set || index == count - 1)
+            {
+                source.TextSeen.SetGrowing(index, value: set, fill: false);
+            }
+        }
+
+        Assert.Equal(count, source.TextSeen.Count);
+        byte[] sign = OriginalBackend.Write(TreeWriter.Write(source, Factory), classValue, s_schema, engine: "game");
+        byte[] filler = [0xA5, 0xA5, 0xA5, 0xA5, 0xA5, 0xA5, 0xA5, 0xA5];
+        ObjectNode tree = ReadPrefix([.. sign, .. filler], end: sign.Length, classValue: classValue);
+        int storedBytes = (count + 7) >> 3;
+        int raisedBytes = raised >> 3;
+        Assert.Equal(position, 5 + raisedBytes);
+        byte[] past = ((BitListNode)tree.Find("TextSeen")!).ReadPast!.Value.ToArray();
+        Assert.Equal(raisedBytes - storedBytes, past.Length);
+        Assert.All(past, value => Assert.Equal(0xA5, value));
+        TextSeenProbe loaded = new();
+        TreeReader.Read(tree, objectValue: loaded, factory: EmulatingFactory);
+        Assert.Equal(raised, loaded.TextSeen.Count);
+        Assert.Equal(RaisedA5(count, raised: raised), SetBits(loaded.TextSeen));
+        BitListNode saved = (BitListNode)TreeWriter.Write(loaded, Factory).Find("TextSeen")!;
+        Assert.Equal(raised, saved.Count);
+        Assert.Equal(position, 5 + ((saved.Count + 7) >> 3));
+        Assert.Equal(RaisedA5(count, raised: raised), saved.Indices);
+    }
+
+    // The bits an emulated load keeps from an A5 fill. The tail of the last stored byte stays the
+    // default, and each byte past the stored image is A5.
+    private static List<int> RaisedA5(int count, int raised)
+    {
+        int storedBytes = (count + 7) >> 3;
+        byte[] buffer = new byte[raised >> 3];
+        for (int index = 0; index < storedBytes; index++)
+        {
+            buffer[index] = 0xA5;
+        }
+
+        int used = count & 7;
+        if (used != 0)
+        {
+            buffer[storedBytes - 1] &= (byte)((1 << used) - 1);
+        }
+
+        for (int index = storedBytes; index < buffer.Length; index++)
+        {
+            buffer[index] = 0xA5;
+        }
+
+        List<int> indices = [];
+        for (int index = 0; index < raised; index++)
+        {
+            if ((buffer[index >> 3] & (1 << (index & 7))) != 0)
+            {
+                indices.Add(index);
+            }
+        }
+
+        return indices;
+    }
+
     // A load that emulates the original's bugs, as the hosts that compare with the original run.
     private static EnginePersistableFactory EmulatingFactory => field ??= new(EngineFixture.Engine) { EmulateOriginalBugs = true };
 
