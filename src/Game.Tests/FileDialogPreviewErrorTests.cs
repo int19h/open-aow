@@ -1203,11 +1203,11 @@ public sealed class FileDialogPreviewErrorTests
             [
                 run.Dialog.SavedPlayersLabel, run.Dialog.SavedSizeLabel, run.Dialog.SavedTownsLabel, run.Dialog.SavedTurnsLabel,
             ];
-            for (int i = 0; i < saveLabels.Length; i++)
+            foreach (Label label in saveLabels)
             {
                 Panel cell = new(run.Owner) { WinWidth = 77, WinHeight = 39, WinTop = 20, Window = saveStrip };
-                saveLabels[i].Window = cell;
-                saveLabels[i].Font = font;
+                label.Window = cell;
+                label.Font = font;
             }
 
             run.Dialog.SaveFileNameEdit.Window = saveStrip;
@@ -1223,11 +1223,11 @@ public sealed class FileDialogPreviewErrorTests
             [
                 run.Dialog.ScenarioPlayersLabel, run.Dialog.ScenarioSizeLabel, run.Dialog.ScenarioTownsLabel,
             ];
-            for (int i = 0; i < scenarioLabels.Length; i++)
+            foreach (Label label in scenarioLabels)
             {
                 Panel cell = new(run.Owner) { WinWidth = 105, WinHeight = 39, WinTop = 20, Window = scenarioStrip };
-                scenarioLabels[i].Window = cell;
-                scenarioLabels[i].Font = font;
+                label.Window = cell;
+                label.Font = font;
             }
 
             run.Dialog.FileNameEdit.Window = scenarioStrip;

@@ -836,7 +836,7 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
     public override int VisibilityRange()
     {
         int result = 6;
-        return HexLevel != 0 || (PlayerIdExtensions.ToOriginal(Player) > 0 && (((byte)GetEngine().StrategicMap.Players.GetPlayers(Player).MagicControl.EnemyEnchantments) & 8) != 0)
+        return UndergroundOrEnemyWaterMastery()
             ? (result + 1) >>> 1
             : result;
     }

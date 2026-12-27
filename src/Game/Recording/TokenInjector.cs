@@ -125,13 +125,13 @@ public sealed class TokenInjector : IDisposable
         AddCount = initialAddCount;
         int scheduledInputs = 0;
         int scheduledActions = 0;
-        for (int i = 0; i < _steps.Count; i++)
+        foreach (ScheduledStep step in _steps)
         {
-            if (_steps[i].Input is not null)
+            if (step.Input is not null)
             {
                 scheduledInputs += 1;
             }
-            else if (_steps[i].HostAction is not null)
+            else if (step.HostAction is not null)
             {
                 scheduledActions += 1;
             }
@@ -426,8 +426,8 @@ public sealed class TokenInjector : IDisposable
                     throw new InvalidOperationException($"Recorded outside-stream host action '{action.Action}' (line {action.LineNumber}) has no replay handler.");
                 }
 
-                bool wasRun;
                 _map.SynchronizeBegin();
+                bool wasRun;
                 try
                 {
                     wasRun = _runHostAction(action);

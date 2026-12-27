@@ -409,7 +409,6 @@ public sealed partial class AIPlayerControl : EngineObject, IMapRelease
         }
 
         priorities.SortDelphiDescending(key: playerPriority => playerPriority.Priority);
-        PlayerPriority middlePriority;
         // The first half, in stored order. Add appends into the byte list.
         foreach (PlayerPriority playerPriority in priorities.Take(priorities.Count / 2))
         {
@@ -424,7 +423,7 @@ public sealed partial class AIPlayerControl : EngineObject, IMapRelease
 
         if ((priorities.Count & 1) != 0)
         {
-            middlePriority = priorities[priorities.Count / 2];
+            PlayerPriority middlePriority = priorities[priorities.Count / 2];
             int middlePlayerNumber = middlePriority.PlayerIndex;
             // { The middle player relation is evaluated directly below. }
             StrategicMap engineStrategicMap = GetEngine().StrategicMap;
@@ -455,9 +454,9 @@ public sealed partial class AIPlayerControl : EngineObject, IMapRelease
             int warCount = war.Count;
             int peaceIndex = idealPeace.IndexOf((byte)PlayerIdExtensions.ToOriginal(player));
             int warIndex = idealWar.IndexOf((byte)PlayerIdExtensions.ToOriginal(player));
-            for (int i = 0, last = unknown.Count - 1; i <= last; i++)
+            foreach (byte value in unknown)
             {
-                int index = idealPeace.IndexOf(unknown[i]);
+                int index = idealPeace.IndexOf(value);
                 if (index != -1)
                 {
                     if (peaceIndex == -1 || index < peaceIndex)
@@ -470,7 +469,7 @@ public sealed partial class AIPlayerControl : EngineObject, IMapRelease
                     }
                 }
 
-                index = idealWar.IndexOf(unknown[i]);
+                index = idealWar.IndexOf(value);
                 if (index != -1)
                 {
                     if (warIndex == -1 || index < warIndex)
@@ -525,9 +524,9 @@ public sealed partial class AIPlayerControl : EngineObject, IMapRelease
             int warCount = war.Count;
             int peaceIndex = idealPeace.IndexOf((byte)PlayerIdExtensions.ToOriginal(player));
             int warIndex = idealWar.IndexOf((byte)PlayerIdExtensions.ToOriginal(player));
-            for (int i = 0, last = unknown.Count - 1; i <= last; i++)
+            foreach (byte value in unknown)
             {
-                int index = idealPeace.IndexOf(unknown[i]);
+                int index = idealPeace.IndexOf(value);
                 if (index != -1)
                 {
                     if (peaceIndex == -1 || index < peaceIndex)
@@ -540,7 +539,7 @@ public sealed partial class AIPlayerControl : EngineObject, IMapRelease
                     }
                 }
 
-                index = idealWar.IndexOf(unknown[i]);
+                index = idealWar.IndexOf(value);
                 if (index != -1)
                 {
                     if (warIndex == -1 || index < warIndex)

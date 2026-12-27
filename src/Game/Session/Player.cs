@@ -610,18 +610,7 @@ public sealed class Player : EngineObject, IOwned<PlayerCollection>, IOwnedSink<
         }
     }
 
-    private static bool StoredListNames(int[] stored, int unitId)
-    {
-        for (int index = 0; index < stored.Length; index++)
-        {
-            if (stored[index] == unitId)
-            {
-                return true;
-            }
-        }
-
-        return false;
-    }
+    private static bool StoredListNames(int[] stored, int unitId) => stored.Contains(unitId);
 
     /// <summary>Stages stored orders for a reorder test. A null argument leaves that pending list.</summary>
     internal void StageStoredLoad(int[]? structureOrder = null, int[]? groupOrder = null, int[]? heroesOrder = null, int[]? armyOrder = null)

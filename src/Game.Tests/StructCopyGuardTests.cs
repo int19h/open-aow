@@ -422,7 +422,8 @@ public sealed class StructCopyGuardTests
     // coordinate never changes while a copy lives. Only the MoveCost of a step changes,
     // through a with expression that stores a whole new step back. The catch caption is a
     // lambda, and that closure local and the terrain value shift these indices by two from the census numbers.
-    private const string RuledBattleAiFinding = "Aow.Game.Combat.BattleAI.MakeTerrainPath: struct MapCoordinate copy local 11 from element of local 6 is read after the element is passed by reference";
+    // The joined coordinate declaration in the ring walk moved the slots again. The copy is still that path element.
+    private const string RuledBattleAiFinding = "Aow.Game.Combat.BattleAI.MakeTerrainPath: struct MapCoordinate copy local 9 from element of local 4 is read after the element is passed by reference";
 
     // One Rtl site ruled by reading. Ptr.Reinterpret is a readonly struct method. It
     // builds a view from the pointer value and never changes the source between the
@@ -444,7 +445,9 @@ public sealed class StructCopyGuardTests
     private const string RuledCanMoveOnFinding = "Aow.Game.Draw.TacticalBattleUnitHexSprite.CanMoveOn: struct HexSpriteMoveOnResult copy local 10 from local 19 is read after local 19 is passed by reference";
     private const string RuledEvalHexFinding1 = "Aow.Game.Combat.BattleAI.EvalHex: struct AbilityDamageValues copy local 4 from local 0 is read after local 0 is passed by reference";
     private const string RuledEvalHexFinding2 = "Aow.Game.Combat.BattleAI.EvalHex: struct AbilityDamageValues copy local 0 from local 4 is read after local 4 is passed by reference";
-    private const string RuledCheckUnitFinding = "Aow.Game.Combat.BattleAI.CheckUnit: struct AbilityDamageValues copy local 184 from local 0 is read after local 0 is passed by reference";
+    // CheckUnit still builds the copy with "values = values with". The declarations moved
+    // earlier in that method put the source at local 21. The temporary stays local 184.
+    private const string RuledCheckUnitFinding = "Aow.Game.Combat.BattleAI.CheckUnit: struct AbilityDamageValues copy local 184 from local 21 is read after local 21 is passed by reference";
     private const string RuledDimensionsFinding = "Aow.Game.Draw.Images.ImageSequence.GetDimensions: struct Rect copy local 0 from local 2 is read after local 2 is passed by reference";
 
     private static Assembly[] ProductAssemblies()

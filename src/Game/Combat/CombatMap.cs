@@ -754,8 +754,6 @@ public class CombatMap : GameMap
 
     internal static bool PlaceOverviewUnit(CombatMap map, Troop? unit, int position, int index)
     {
-        int x;
-        int y;
         OverviewUnitHexSprite hexSprite = new(null) { Holder = map };
         hexSprite.SetU(unit);
         MapCoordinate unitLocation = map.UnitPositions.GetUnitPosition(position, index).Location;
@@ -764,6 +762,8 @@ public class CombatMap : GameMap
         int hexNumber = 0;
         int overlay;
         TacticalBattleUnitHexSprite? occupant;
+        int x;
+        int y;
         do
         {
             (x, y) = HexGeometry.CenterHexNumberToHex(startX, startY, hexNumber: hexNumber);

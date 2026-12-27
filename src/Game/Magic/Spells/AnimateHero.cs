@@ -29,15 +29,12 @@ public class AnimateHero : Spell
     // GlobalSpells.pas:1091
     public override bool ExecuteTokenEvent(SpellTokenEvent eventValue, Troop source, int executeCount)
     {
-        int x;
-        int y;
-        int layer;
         if (executeCount == 0)
         {
             MapCoordinate coordinate51 = source.GetLocation();
-            x = coordinate51.X;
-            y = coordinate51.Y;
-            layer = coordinate51.MapLevel;
+            int x = coordinate51.X;
+            int y = coordinate51.Y;
+            int layer = coordinate51.MapLevel;
             _ = GetEngine().StrategicMap.ValidateObservation(source.Player, x, y, layer, radius: 0);
             TwinkleAnimation animation = new(null) { Holder = CreationHolder() };
             animation.Setup(CastImages.GetImageSequence(0), mode: TwinkleModes.Rotate, count: 50, radius: 64, duration: 50, startDelay: 30);

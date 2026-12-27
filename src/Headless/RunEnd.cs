@@ -51,9 +51,9 @@ internal sealed record RunEnd(
         }
 
         List<int> activePlayers = [];
-        for (int i = 0; i < map.Players.ActivePlayers.Count; i++)
+        foreach (byte activePlayer in map.Players.ActivePlayers)
         {
-            activePlayers.Add(map.Players.ActivePlayers[i]);
+            activePlayers.Add(activePlayer);
         }
 
         return new RunEnd(

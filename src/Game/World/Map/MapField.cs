@@ -566,7 +566,7 @@ public partial class MapField : CustomNode, IOwned<MapLevel>, IOwnedSink<MapLeve
 
     public bool GetExplored(PlayerId? player)
     {
-        int count = PlayerIdExtensions.ToOriginal(player) & 31;
+        int count = PlayerIdExtensions.ToOriginal(player) & 0b0001_1111;
         return count == 0 || ((uint)FieldFlags & (1u << (count - 1))) != 0;
     }
 

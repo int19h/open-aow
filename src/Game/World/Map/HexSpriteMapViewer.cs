@@ -225,7 +225,7 @@ public sealed class HexSpriteMapViewer : Component
                 sceneRectangle.Right = _sceneWidth + surfaceX;
                 sceneRectangle.Top = surfaceY;
                 sceneRectangle.Bottom = _sceneHeight + surfaceY;
-                LockedSurface lockedSurface = default;
+                LockedSurface lockedSurface;
                 if (map.StaticSceneInvalid)
                 {
                     map.UpdateStaticScene();

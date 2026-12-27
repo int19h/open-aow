@@ -239,7 +239,7 @@ public partial class Teleport(CustomNode? owner) : Structure(owner)
     }
 
     // Teleport.pas:108
-    public override bool GetRazed() => ((ulong)State & 1) != 0;
+    public override bool GetRazed() => State.Contains(States.Razed);
 
     private static readonly string s_invalidLocationSpecifiedText = "invalid location specified";
 

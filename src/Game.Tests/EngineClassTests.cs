@@ -88,18 +88,7 @@ public sealed class EngineClassTests
     }
 
     private static List<EngineClass> ProductRegistered(GameEngine engine)
-    {
-        List<EngineClass> result = [];
-        for (int i = 0; i < engine.EngineClasses.Count; i++)
-        {
-            EngineClass engineClass = engine.EngineClasses[i];
-            if (engineClass.Type.Assembly == typeof(EngineObject).Assembly)
-            {
-                result.Add(engineClass);
-            }
-        }
-        return result;
-    }
+        => [.. engine.EngineClasses.Where(engineClass => engineClass.Type.Assembly == typeof(EngineObject).Assembly)];
 
     [Fact]
     public void EveryDescriptorWalksToTokenEventObjectThroughTheBaseTypes()

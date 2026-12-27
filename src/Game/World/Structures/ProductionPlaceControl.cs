@@ -48,7 +48,7 @@ public sealed partial class ProductionPlaceControl(CustomNode? owner) : Producti
         {
             // The initialization below sets it.
             EventLogbook? logbook = null;
-            StrategicMap? strategicMap = null;
+            StrategicMap? strategicMap;
             ProductionPlaceEventLog log = RefCountedInitialization.Run(
                 () => new ProductionPlaceEventLog(null, holder: CreationHolder()),
                 initialize: built =>
@@ -75,7 +75,7 @@ public sealed partial class ProductionPlaceControl(CustomNode? owner) : Producti
         ProductionPlace productionPlace = ProductionPlace;
         // The initialization below sets it.
         EventLogbook? logbook = null;
-        StrategicMap? strategicMap = null;
+        StrategicMap? strategicMap;
         ProductionPlaceEventLog log = RefCountedInitialization.Run(
             () => new ProductionPlaceEventLog(null, holder: CreationHolder()),
             initialize: built =>

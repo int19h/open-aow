@@ -112,7 +112,6 @@ public sealed class GroupDefenseSelector : IDisposable
             Holder = Creator.CreationHolder()
         };
         HexNumberWalkData walk = new(x, y, radius: 0);
-        int index;
         while (walk.Radius <= 1 && Defenders.Count != group.Units.Count)
         {
             // The original reads a field off the map beside an edge (deviations.md section 129).
@@ -129,7 +128,7 @@ public sealed class GroupDefenseSelector : IDisposable
                     UpdateDefenseLocation(mapField);
                     _ = GetDefenders(group.Player, walk.X.TruncateToSByte(), walk.Y.TruncateToSByte(), mapLevel, units: candidates);
                     candidates.SortChildren<Troop>((firstTroop, secondTroop) => CompareDefenseUnits(firstTroop, secondTroop, sortedGroupId: group.GroupId, listedUnits: units));
-                    index = 0;
+                    int index = 0;
                     Troop? troop;
                     DamageType damageType;
                     while (candidates.Count != index && candidates.GetUnit(index).GroupId != group.GroupId)

@@ -20,14 +20,14 @@ public sealed class AIPlayerActionManager(CustomNode? owner) : EngineObject(owne
     // AI.pas:63
     public void RegisterClasses(ReadOnlySpan<AIPlayerActionClass> classes)
     {
-        for (int i = 0, last = classes.Length - 1; i <= last; i++)
+        foreach (AIPlayerActionClass actionClass in classes)
         {
-            if (_registeredClasses.IndexOf(classes[i]) != -1)
+            if (_registeredClasses.IndexOf(actionClass) != -1)
             {
                 throw new InvalidOperationException("AIPlayerAction already Registered");
             }
 
-            _ = _registeredClasses.Add(classes[i]);
+            _ = _registeredClasses.Add(actionClass);
         }
 
         _registeredClasses.Sort(CompareAIPlayerActionClasses);

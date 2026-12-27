@@ -447,6 +447,11 @@ public partial class PlayerStructure(CustomNode? owner) : Structure(owner), IFie
             : (byte)63;
     }
 
+    // Underground, or an owner above zero under an enemy Water Mastery.
+    protected bool UndergroundOrEnemyWaterMastery() => HexLevel != 0
+        || (PlayerIdExtensions.ToOriginal(Player) > 0
+            && GetEngine().StrategicMap.Players.GetPlayers(Player).MagicControl.EnemyEnchantments.Contains(PlayerEnchantmentTypes.WaterMastery));
+
     // Structur.PAS:2208
     public virtual int VisibilityRange()
     {
@@ -454,7 +459,7 @@ public partial class PlayerStructure(CustomNode? owner) : Structure(owner), IFie
         if (!Building)
         {
             result = 6;
-            if (HexLevel != 0 || (PlayerIdExtensions.ToOriginal(Player) > 0 && (((byte)GetEngine().StrategicMap.Players.GetPlayers(Player).MagicControl.EnemyEnchantments) & 8) != 0))
+            if (UndergroundOrEnemyWaterMastery())
             {
                 return (result + 1) >>> 1;
             }

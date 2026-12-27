@@ -54,12 +54,12 @@ public sealed class AbilitySetTests : IDisposable
     {
         Ability[] catalog = AllAbilities();
         Ability[] again = AllAbilities();
-        for (int i = 0; i < catalog.Length; i++)
+        foreach (Ability ability in catalog)
         {
-            Assert.Equal(catalog[i].AbilityId.Value, catalog[i].CatalogPosition.Slot);
-            for (int j = 0; j < again.Length; j++)
+            Assert.Equal(ability.AbilityId.Value, ability.CatalogPosition.Slot);
+            foreach (Ability other in again)
             {
-                Assert.Equal(catalog[i].Equals(again[j]), actual: catalog[i].CatalogPosition == again[j].CatalogPosition);
+                Assert.Equal(ability.Equals(other), actual: ability.CatalogPosition == other.CatalogPosition);
             }
         }
     }

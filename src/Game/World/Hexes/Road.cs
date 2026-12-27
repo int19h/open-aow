@@ -133,14 +133,12 @@ public class Road(CustomNode? owner) : AbstractRoad(owner)
     // AoWRoad.pas:35 (Road.pas:74 counts only the neighbours' road sprites)
     public override void UpdateTransitions()
     {
-        int hexX = default;
-        int hexY = default;
         int oldTransitions = Transitions;
         MapLevel level = Owner.Owner;
         Transitions = 0;
         for (int hexNumber = 1; hexNumber <= 6; hexNumber++)
         {
-            (hexX, hexY) = HexGeometry.HexNumberToHex(hexNumber);
+            (int hexX, int hexY) = HexGeometry.HexNumberToHex(hexNumber);
             (hexX, hexY) = HexGeometry.TranslateHex(0, 0, Owner.HexX, Owner.HexY, hexX, hexY);
             if (hexX >= 0 && hexY >= 0 && level.Width > hexX && level.Height > hexY)
             {
