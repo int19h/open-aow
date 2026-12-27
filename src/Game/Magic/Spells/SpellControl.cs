@@ -113,7 +113,6 @@ public sealed class SpellControl(CustomNode? owner) : EngineObject(owner)
 
             if (RegisteredSpells[id] is not null)
             {
-                spell.CastImages.ReleaseImageLibrary();
                 RegisteredSpells[id]?.Dispose();
                 RegisteredSpells[id] = null;
             }

@@ -57,7 +57,6 @@ M:Aow.Game.GameSettings.GetSimultaneousWindowPopupEvents~Aow.Game.WindowPopupEve
 M:Aow.Game.Magic.Abilities.Ability.FastBattleGetDamageValue(Aow.Game.Combat.CombatObject,Aow.Game.Combat.CombatObject,System.Boolean)~System.Int32
 M:Aow.Game.Magic.Abilities.Ability.ListInfo(Aow.Rtl.DelphiStringCollection,Aow.Game.Magic.Abilities.AbilityInfoModes)
 M:Aow.Game.Magic.Abilities.AbilityControl.#ctor(Aow.Engine.Nodes.CustomNode)
-M:Aow.Game.Magic.Abilities.AbilityControl.Dispose
 M:Aow.Game.Magic.Abilities.Hero.DropItemsOnMap(Aow.Game.World.Map.StrategicMap,System.Int32,System.Int32,System.Int32)
 M:Aow.Game.Magic.Abilities.Hero.Killed
 M:Aow.Game.Magic.Abilities.Leader.GetSpheres(System.Int32)~Aow.Game.Magic.MagicSphere

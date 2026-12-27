@@ -102,7 +102,7 @@ public sealed class SoundRandomTests
 
         List<string> found = [];
         List<string> picks = [];
-        foreach ((string site, IReadOnlyList<SoundDrawScan.Callee> callees) in methods)
+        foreach ((_, string site, IReadOnlyList<SoundDrawScan.Callee> callees) in methods)
         {
             SoundDrawScan.Callee[] plays = [.. callees.Where(IsPlay).Distinct()];
             if (plays.Length == 0)

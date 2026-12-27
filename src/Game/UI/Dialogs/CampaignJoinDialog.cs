@@ -127,8 +127,6 @@ public sealed partial class CampaignJoinDialog(UIContext ui) : UIModule(ui)
         {
             Leader.RetireForLeavePlay();
         }
-
-        ScrollText?.Dispose();
     }
 
     // AoWCampaignJoin.pas:71

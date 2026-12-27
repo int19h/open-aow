@@ -227,8 +227,6 @@ public class OwningNode : CustomNode
     public override void Dispose()
     {
         base.Dispose();
-        // A failed construction disposes the half-built node, which has no list when the base constructor failed.
-        _children?.Dispose();
         ChildrenChanged();
     }
 

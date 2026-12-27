@@ -21,7 +21,7 @@ public class LightningStorm(CustomNode? owner) : Storm(owner)
     // Storms.pas:429
     public override void Show(int pixelXSurface, int pixelYSurface, in LockedSurface lockedSurface)
     {
-        // The images are back between the end of the storm and its removal.
+        // The storm has no images between its end and its removal.
         if (_stormImages is null)
         {
             return;
@@ -102,14 +102,8 @@ public class LightningStorm(CustomNode? owner) : Storm(owner)
     // Storms.pas:459
     public override void FinalizeStorm()
     {
-        // A storm that failed at its start has no images yet.
-        if (_stormImages is { } images)
-        {
-            _stormImages = null;
-            images.ReleaseDiscardableImageData();
-            GetEngine().GamePack.ImageLibraryManager.ReleaseImageLibrary(ImageLibraryManagerCategories.Disk, fileName: "EFFECTS\\LIGHTN.ILB");
-        }
-
+        // The storm draws nothing from its end until the map drops it.
+        _stormImages = null;
         base.FinalizeStorm();
     }
 

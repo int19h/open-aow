@@ -108,7 +108,7 @@ public class NegotiateTokenEvent(CustomNode? owner) : TokenEvent(owner)
 
     private MoveArmyTokenEvent? CreateMove(MoveAction action)
     {
-        using MovePath path = [];
+        MovePath path = [];
         _ = path.AddMapCoordinate(Location.X, Location.Y, Location.MapLevel);
         // PrepareAnswer calls this only after it has tested the sprite.
         _ = path.AddMapCoordinate(y: ArmyHexSprite!.HexY, x: ArmyHexSprite!.HexX, mapLevel: ArmyHexSprite!.HexLevel);

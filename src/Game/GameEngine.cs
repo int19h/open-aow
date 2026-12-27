@@ -76,8 +76,7 @@ public partial class GameEngine : OwningNode, IChildList<GameEngineChild>
     public CombatMap CombatMap { get; internal set; }
     public CombatMap? CombatMapOrNull => CombatMap;
 
-    // Play and the title keep the pixels of an image after its draw and after the last link to its
-    // library drops. The editor drops them.
+    // Play and the title keep the pixels of an image after its draw. The editor drops them.
     internal bool MapIsEditing => StrategicMapOrNull?.Status.Contains(HexSpriteMapStatuses.Editting) == true
         || CombatMapOrNull?.Status.Contains(HexSpriteMapStatuses.Editting) == true;
 

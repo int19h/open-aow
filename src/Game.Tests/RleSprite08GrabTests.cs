@@ -46,19 +46,12 @@ public sealed class RleSprite08GrabTests
             { 0, 0, 0, 0, 0 },
         };
         (RleSprite08? image, bool grabbed) = Grab(pixels, rectangle: new Rect(0, 0, 5, 3));
-        try
-        {
-            Assert.True(grabbed);
-            Assert.Equal((5, 3), (image.Width, image.Height));
-            Assert.Equal((1, 1, 4, 1), (image.RleLeft, image.RleTop, image.RleWidth, image.RleHeight));
-            // Row 1 from x = 1: 7, a run of two, 9. The length word counts 8 bytes.
-            Assert.Equal(new byte[] { 8, 0, 0, 0, 7, 0, 2, 9 }, Encoded(image));
-            Assert.Equal(new byte[,] { { 0x55, 0x55, 0x55, 0x55, 0x55 }, { 0x55, 7, 0x55, 0x55, 9 }, { 0x55, 0x55, 0x55, 0x55, 0x55 } }, Draw(image, w: 5, h: 3));
-        }
-        finally
-        {
-            image.Dispose();
-        }
+        Assert.True(grabbed);
+        Assert.Equal((5, 3), (image.Width, image.Height));
+        Assert.Equal((1, 1, 4, 1), (image.RleLeft, image.RleTop, image.RleWidth, image.RleHeight));
+        // Row 1 from x = 1: 7, a run of two, 9. The length word counts 8 bytes.
+        Assert.Equal(new byte[] { 8, 0, 0, 0, 7, 0, 2, 9 }, Encoded(image));
+        Assert.Equal(new byte[,] { { 0x55, 0x55, 0x55, 0x55, 0x55 }, { 0x55, 7, 0x55, 0x55, 9 }, { 0x55, 0x55, 0x55, 0x55, 0x55 } }, Draw(image, w: 5, h: 3));
     }
 
     [Fact]
@@ -69,25 +62,18 @@ public sealed class RleSprite08GrabTests
         pixels[0, 299] = 4;
         pixels[1, 10] = 5;
         (RleSprite08? image, bool grabbed) = Grab(pixels, rectangle: new Rect(0, 0, 300, 2));
-        try
+        Assert.True(grabbed);
+        Assert.Equal((0, 0, 300, 2), (image.RleLeft, image.RleTop, image.RleWidth, image.RleHeight));
+        // Row 0: 3, a run of 298 as 254 and 44, 4. Row 1: a run of 10, 5, a run of 289 as 254
+        // and 35, flushed by EndLine.
+        Assert.Equal(new byte[] { 10, 0, 0, 0, 3, 0, 254, 0, 44, 4, 11, 0, 0, 0, 0, 10, 5, 0, 254, 0, 35 }, Encoded(image));
+        byte[,] drawn = Draw(image, w: 300, h: 2);
+        for (int y = 0; y < 2; y++)
         {
-            Assert.True(grabbed);
-            Assert.Equal((0, 0, 300, 2), (image.RleLeft, image.RleTop, image.RleWidth, image.RleHeight));
-            // Row 0: 3, a run of 298 as 254 and 44, 4. Row 1: a run of 10, 5, a run of 289 as 254
-            // and 35, flushed by EndLine.
-            Assert.Equal(new byte[] { 10, 0, 0, 0, 3, 0, 254, 0, 44, 4, 11, 0, 0, 0, 0, 10, 5, 0, 254, 0, 35 }, Encoded(image));
-            byte[,] drawn = Draw(image, w: 300, h: 2);
-            for (int y = 0; y < 2; y++)
+            for (int x = 0; x < 300; x++)
             {
-                for (int x = 0; x < 300; x++)
-                {
-                    Assert.Equal(pixels[y, x] == 0 ? (byte)0x55 : pixels[y, x], drawn[y, x]);
-                }
+                Assert.Equal(pixels[y, x] == 0 ? (byte)0x55 : pixels[y, x], drawn[y, x]);
             }
-        }
-        finally
-        {
-            image.Dispose();
         }
     }
 
@@ -102,17 +88,10 @@ public sealed class RleSprite08GrabTests
             { 1, 1, 1, 1 },
         };
         (RleSprite08? image, bool grabbed) = Grab(pixels, rectangle: new Rect(1, 1, 3, 3));
-        try
-        {
-            Assert.True(grabbed);
-            Assert.Equal((2, 2), (image.Width, image.Height));
-            Assert.Equal((0, 0, 2, 2), (image.RleLeft, image.RleTop, image.RleWidth, image.RleHeight));
-            Assert.Equal(new byte[] { 7, 0, 0, 0, 0, 1, 6, 6, 0, 0, 0, 6, 6 }, Encoded(image));
-        }
-        finally
-        {
-            image.Dispose();
-        }
+        Assert.True(grabbed);
+        Assert.Equal((2, 2), (image.Width, image.Height));
+        Assert.Equal((0, 0, 2, 2), (image.RleLeft, image.RleTop, image.RleWidth, image.RleHeight));
+        Assert.Equal(new byte[] { 7, 0, 0, 0, 0, 1, 6, 6, 0, 0, 0, 6, 6 }, Encoded(image));
     }
 
     [Fact]
@@ -121,16 +100,9 @@ public sealed class RleSprite08GrabTests
         DataSurface surface = new(2, 2, pixelFormatId: PixelFormat.Rgb555, palette: null);
         RleSprite08 image = new(null);
         GrabInfo grab = image.CreateGrabInfo();
-        try
-        {
-            LockedSurface lockedSurface = surface.Lock().SurfaceOrDefault;
-            Assert.False(image.GrabImage(lockedSurface, rectangle: new Rect(0, 0, 2, 2), grabInfo: grab));
-            _ = surface.Unlock();
-        }
-        finally
-        {
-            image.Dispose();
-        }
+        LockedSurface lockedSurface = surface.Lock().SurfaceOrDefault;
+        Assert.False(image.GrabImage(lockedSurface, rectangle: new Rect(0, 0, 2, 2), grabInfo: grab));
+        _ = surface.Unlock();
     }
 
     [Fact]
@@ -138,29 +110,26 @@ public sealed class RleSprite08GrabTests
     {
         (RleSprite08 writer, bool grabbed) = Grab(new byte[,] { { 7 } }, rectangle: new Rect(0, 0, 1, 1));
         Assert.True(grabbed);
-        using (writer)
-        {
-            using MemoryStream initial = new();
-            writer.WriteImageData(initial);
-            byte[] bytes = initial.ToArray();
-            // The last four bytes are Delphi TRLESprite08.FReserved.
-            bytes[^4] = 0x11;
-            bytes[^3] = 0x22;
-            bytes[^2] = 0x33;
-            bytes[^1] = 0x44;
+        using MemoryStream initial = new();
+        writer.WriteImageData(initial);
+        byte[] bytes = initial.ToArray();
+        // The last four bytes are Delphi TRLESprite08.FReserved.
+        bytes[^4] = 0x11;
+        bytes[^3] = 0x22;
+        bytes[^2] = 0x33;
+        bytes[^1] = 0x44;
 
-            using RleSprite08 reader = new(null);
-            using MemoryStream input = new(bytes);
-            reader.ReadImageData(input);
-            Assert.Equal(bytes.Length, input.Position);
+        RleSprite08 reader = new(null);
+        using MemoryStream input = new(bytes);
+        reader.ReadImageData(input);
+        Assert.Equal(bytes.Length, input.Position);
 
-            using MemoryStream saved = new();
-            reader.WriteImageData(saved);
-            byte[] output = saved.ToArray();
-            Assert.Equal(bytes.Length, output.Length);
-            Assert.Equal(new byte[] { 0, 0, 0, 0 }, output[^4..]);
-            Assert.Equal(bytes[..^4], output[..^4]);
-        }
+        using MemoryStream saved = new();
+        reader.WriteImageData(saved);
+        byte[] output = saved.ToArray();
+        Assert.Equal(bytes.Length, output.Length);
+        Assert.Equal(new byte[] { 0, 0, 0, 0 }, output[^4..]);
+        Assert.Equal(bytes[..^4], output[..^4]);
     }
 
     // Draws the image at (0, 0) on an 8-bit surface filled with $55.

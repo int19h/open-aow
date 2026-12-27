@@ -56,14 +56,8 @@ public sealed partial class HtmlMemo : BaseWindow
         {
         }
 
-        for (int i = 0, last = _fonts.Count - 1; i <= last; i++)
-        {
-            _fonts[i].Dispose();
-        }
-
         _fonts.Clear();
         Changes.Clear();
-        _images.Dispose();
         base.Dispose();
     }
 

@@ -23,7 +23,6 @@ public class Image08(CustomImageLibrary? owner) : LibraryImage(owner), ILibraryI
     public override void Clear()
     {
         UnregisterPalette();
-        _imagePalette?.Dispose();
         _imagePalette = null;
         base.Clear();
     }
@@ -72,9 +71,7 @@ public class Image08(CustomImageLibrary? owner) : LibraryImage(owner), ILibraryI
     {
         if (_ownPalette && _imagePalette is not null && Owner is not null)
         {
-            LibraryImagePalette previousPalette = _imagePalette;
             _imagePalette = Owner.PaletteManager.RegisterPalette(_imagePalette.Palette);
-            previousPalette.Dispose();
             RemapPaletteValue = _imagePalette.Palette;
             _ownPalette = false;
         }
@@ -87,8 +84,6 @@ public class Image08(CustomImageLibrary? owner) : LibraryImage(owner), ILibraryI
         {
             LibraryImagePalette palette = new();
             palette.Assign(_imagePalette);
-            // RegisterPalette shared the palette through the library of the image.
-            Owner!.PaletteManager.UnregisterPalette(_imagePalette.IndexValue);
             _imagePalette = palette;
             RemapPaletteValue = _imagePalette.Palette;
             _ownPalette = true;

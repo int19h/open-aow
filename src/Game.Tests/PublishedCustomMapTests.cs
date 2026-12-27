@@ -215,7 +215,7 @@ internal sealed class PublishedMapSession : IDisposable
 
         int maxX = Map.MaxPixelX;
         int maxY = Map.MaxPixelY;
-        using DataSurface surface = new(ViewWidth, ViewHeight, pixelFormatId: PixelFormat.Rgb555, palette: null);
+        DataSurface surface = new(ViewWidth, ViewHeight, pixelFormatId: PixelFormat.Rgb555, palette: null);
         for (int level = 0; level < levels; level++)
         {
             for (int originY = 0; ; originY += ViewHeight)

@@ -47,13 +47,6 @@ public sealed class ImageNode : LibraryImage, ILibraryImageClass
     // ImageLib.pas:1286
     public ImageNode(CustomImageLibrary? owner) : base(owner) => FileName = "(multi images)";
 
-    // ImageLib.pas:1292
-    public override void Dispose()
-    {
-        Clear();
-        base.Dispose();
-    }
-
     // ImageLib.pas:1308
     public override string Info() => "Image Node";
 
@@ -191,11 +184,6 @@ public sealed class ImageNode : LibraryImage, ILibraryImageClass
     // ImageLib.pas:1449
     public override void Clear()
     {
-        for (int i = Count - 1; i >= 0; i--)
-        {
-            Images[i].Dispose();
-        }
-
         Count = 0;
         SetCapacity(0);
     }

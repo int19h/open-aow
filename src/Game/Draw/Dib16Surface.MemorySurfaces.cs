@@ -49,12 +49,5 @@ public sealed partial class Dib16Surface
     public override GraphicsResult Unlock() => GraphicsResult.Ok;
     public override int BlitDeviceContext(int deviceContext, Rect? sourceRectangle, Rect? destinationRectangle) => throw new NotSupportedException("Native device context");
 
-    public override void Dispose()
-    {
-        _bits = null;
-        _width = _height = _pitch = 0;
-        base.Dispose();
-    }
-
     public int Handle => throw new NotSupportedException("Native surface handle");
 }

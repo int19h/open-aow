@@ -43,7 +43,7 @@ public sealed class SpellBookResearchIconTests
         Action<string> previousMessage = LegacyApplication.MessageHandler;
         string previousImagePath = ImageLibraries.BaseImageLibraryPath;
 
-        using ImageLibraryManager imageLibraryManager = new(null);
+        ImageLibraryManager imageLibraryManager = new(null);
         GamePack pack = EngineFixture.CreateGamePack(imageLibraryManager);
         using IDisposable packScope = EngineFixture.UsePack(pack);
 
@@ -54,9 +54,9 @@ public sealed class SpellBookResearchIconTests
         };
         map.SynchronizeBegin();
         using IDisposable mapScope = EngineFixture.UseMap(map);
-        using UIContext ui = new(EngineFixture.Engine);
-        using ImageLibrary researchedLibrary = new(null);
-        using ImageLibrary sentinelLibrary = new(null);
+        UIContext ui = new(EngineFixture.Engine);
+        ImageLibrary researchedLibrary = new(null);
+        ImageLibrary sentinelLibrary = new(null);
 
         try
         {
@@ -65,7 +65,6 @@ public sealed class SpellBookResearchIconTests
             Flood researchedSpell = new(null, holder: EngineFixture.Engine);
             RecordingLibraryImage researchedImage = new(researchedLibrary);
             researchedLibrary.Add(researchedImage);
-            researchedSpell.CastImages.Dispose();
             researchedSpell.CastImages = new ImageSequenceList(imageLibraryManager, imageLibrary: researchedLibrary);
             ImageSequence researchedSequence = new(researchedSpell.CastImages);
             researchedSpell.CastImages.Add(10, sequence: researchedSequence);
@@ -114,7 +113,6 @@ public sealed class SpellBookResearchIconTests
             Flood slotZeroSentinel = new(null, holder: EngineFixture.Engine);
             RecordingLibraryImage sentinelImage = new(sentinelLibrary);
             sentinelLibrary.Add(sentinelImage);
-            slotZeroSentinel.CastImages.Dispose();
             slotZeroSentinel.CastImages = new ImageSequenceList(imageLibraryManager, imageLibrary: sentinelLibrary);
             ImageSequence sentinelSequence = new(slotZeroSentinel.CastImages);
             slotZeroSentinel.CastImages.Add(10, sequence: sentinelSequence);
@@ -150,7 +148,7 @@ public sealed class SpellBookResearchIconTests
     [Fact]
     public void DispelMagicSpellCombatActionWithNullSpellIdDoesNotIndexSlotZero()
     {
-        using ImageLibraryManager imageLibraryManager = new(null);
+        ImageLibraryManager imageLibraryManager = new(null);
         GamePack pack = EngineFixture.CreateGamePack(imageLibraryManager);
         using IDisposable packScope = EngineFixture.UsePack(pack);
 

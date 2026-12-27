@@ -521,7 +521,7 @@ public sealed class EventLogViewTests(ITestOutputHelper output)
     {
         using EmulatedOriginalBugs emulation = new(emulate);
         using Scene scene = new();
-        using UIContext ui = new(EngineFixture.Engine);
+        UIContext ui = new(EngineFixture.Engine);
         using Component owner = new();
         ui.Add(new General(ui)).Manager = new WindowManager(owner);
         MapEvents screen = new(ui);

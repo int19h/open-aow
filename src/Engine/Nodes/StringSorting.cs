@@ -51,8 +51,6 @@ internal static class StringSorting
                         linked.EndUpdate();
                     }
                 }
-
-                lists.Dispose();
             }
 
             strings.EndUpdate();

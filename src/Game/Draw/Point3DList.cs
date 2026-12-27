@@ -1,23 +1,12 @@
 namespace Aow.Game.Draw;
 
 // FList, the owned points
-public sealed class Point3DList : IDisposable
+public sealed class Point3DList
 {
     private readonly List<Point3D?> _list;
 
     // aowFX.pas:93
     public Point3DList() => _list = [];
-
-    // aowFX.pas:98
-    public void Dispose()
-    {
-        for (int i = 0, last = _list.Count - 1; i <= last; i++)
-        {
-            _ = GetXYZ(i);
-        }
-
-        _list.Clear();
-    }
 
     // aowFX.pas:108
     public void Clear()

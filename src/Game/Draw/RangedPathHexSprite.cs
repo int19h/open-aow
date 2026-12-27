@@ -328,14 +328,4 @@ public sealed class RangedPathHexSprite(CustomNode? owner) : FixedVisibleHexSpri
         _miscellaneousImages = engine.GamePack.ImageLibraryManager.LinkToImageLibrary(ImageLibraryManagerCategories.Disk, fileName: "TCombat\\Misc.ILB");
         _targetImages = engine.GamePack.ImageLibraryManager.LinkToImageLibrary(ImageLibraryManagerCategories.Disk, fileName: "TargHex.ILB");
     }
-
-    // AoWTC.pas:4839
-    public override void Deactivate()
-    {
-        // A sprite that never reached an engine has no images to release.
-        ImageLibraryManager? manager = FindEngine()?.GamePack.ImageLibraryManager;
-        manager?.ReleaseImageLibrary(ImageLibraryManagerCategories.Disk, fileName: "TCombat\\Misc.ILB");
-        manager?.ReleaseImageLibrary(ImageLibraryManagerCategories.Disk, fileName: "TargHex.ILB");
-        base.Deactivate();
-    }
 }

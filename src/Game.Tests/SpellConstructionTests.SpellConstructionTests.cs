@@ -54,11 +54,7 @@ public sealed partial class SpellConstructionTests
             EngineFixture.SetPack(set);
         }
 
-        public void Dispose()
-        {
-            _previousSetScope.Dispose();
-            Manager.Dispose();
-        }
+        public void Dispose() => _previousSetScope.Dispose();
     }
 
     private static object? State(object? value, int depth = 0, Type? declaredType = null)

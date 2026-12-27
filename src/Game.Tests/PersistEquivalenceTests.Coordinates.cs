@@ -285,7 +285,6 @@ public sealed partial class PersistEquivalenceTests
         {
             read?.Dispose();
             move?.Dispose();
-            path.Dispose();
         }
     }
 }

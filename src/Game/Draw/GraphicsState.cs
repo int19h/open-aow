@@ -50,14 +50,4 @@ public static class GraphicsState
         ImageFileClassList = [];
         RegisterImageFileClasses([ImageFileClass.Of<BmpImageFile>()]);
     }
-
-    public static void Finalize()
-    {
-        AlphaBlendTable?.Dispose();
-        IntensityBlendTable?.Dispose();
-        BrightenBlendTable?.Dispose();
-        ShadowBlendTable?.Dispose();
-        LinearAlphaBlendTable?.Dispose();
-        ImageFileClassList?.Dispose();
-    }
 }

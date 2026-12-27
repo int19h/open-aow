@@ -75,9 +75,6 @@ public class DefaultItemList<TItem> : Persistent, IReadOnlyList<TItem> where TIt
         SetCapacity(Capacity + delta);
     }
 
-    // HSEngine.pas:1587
-    public override void Dispose() => Clear();
-
     // HSEngine.pas:1592
     public override void Assign(Persistent? source)
     {

@@ -21,13 +21,6 @@ public sealed class MoveSettings(CustomNode? owner) : EngineObject(owner)
     public int MovePosition { get; set; }
     public bool Valid { get; set; }
 
-    // Structur.PAS:4018
-    public override void Dispose()
-    {
-        Path.Dispose();
-        base.Dispose();
-    }
-
     // Structur.PAS:4024
     public MapCoordinate MoveLocation => Path.Count > MovePosition && MovePosition >= 0 ? Path.List[MovePosition].Location : MapCoordinate.None;
 

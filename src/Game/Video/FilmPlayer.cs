@@ -159,7 +159,6 @@ internal sealed class FilmPlayer : IDisposable
         IsDisposed = true;
         Stop();
         _file.Dispose();
-        _picture.Dispose();
     }
 
     private void Stop()

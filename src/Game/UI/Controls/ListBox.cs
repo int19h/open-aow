@@ -61,13 +61,6 @@ public partial class ListBox : Control
         ItemHeight = 10;
     }
 
-    // AoWListBox.pas:116
-    public override void Dispose()
-    {
-        _items.Dispose();
-        base.Dispose();
-    }
-
     // AoWListBox.pas:124
     // { Validate: a list box needs only its font; without all three image libraries it is drawn as
     //   text only }

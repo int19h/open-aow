@@ -5,12 +5,9 @@ using Aow.Game.Session;
 namespace Aow.Game.Events;
 
 // list of -byte callback records
-public sealed class ExecuteEventLogCallbackList : IDisposable
+public sealed class ExecuteEventLogCallbackList
 {
     private readonly List<ExecuteEventLogInfo> _list = [];
-
-    // EventLog.pas:283
-    public void Dispose() => Clear();
 
     // EventLog.pas:277
     public ExecuteEventLogCallbackList() => _list = [];

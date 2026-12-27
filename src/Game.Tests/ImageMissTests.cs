@@ -16,34 +16,25 @@ public sealed class ImageMissTests
     public void ShowLoopedNamesAMissingImage()
     {
         using ImageMissRecorder recorder = new();
-        CustomImageLibrary library = new(null);
-        try
-        {
-            library.FileName = "image-miss-loop.ilb";
-            library.Count = 2;
-            library.SetImage(0, image: new LibraryImage(library));
-            ImageSequenceList list = new(null, imageLibrary: null);
-            ImageSequence sequence = new(list);
-            FieldInfo libraryField = MemberNames.Field(typeof(ImageSequence), name: "ImageLibrary")
-                ?? throw new MissingFieldException(className: nameof(ImageSequence), fieldName: "ImageLibrary");
-            libraryField.SetValue(sequence, value: library);
-            sequence.SequenceMode = SequenceMode.None;
-            sequence.ImageIndex = 1;
-            _ = list.Add(sequence);
-            list.ShowLooped(0, 0, 0, frame: 0, lockedSurface: default);
-            list.ShowLooped(0, 0, 0, frame: 0, lockedSurface: default);
-            Assert.Equal(2, recorder.Misses.Count);
-            RecordedImageMiss first = recorder.Misses[0];
-            Assert.Equal(first, recorder.Misses[1]);
-            Assert.Contains(expectedSubstring: "ShowLooped", actualString: first.Miss.Caller);
-            Assert.Equal("image-miss-loop.ilb", first.Miss.LibraryName);
-            Assert.Equal(1, first.Miss.Index);
-            Assert.True(first.Miss.Skipped);
-        }
-        finally
-        {
-            library.Dispose();
-        }
+        CustomImageLibrary library = new(null) { FileName = "image-miss-loop.ilb", Count = 2 };
+        library.SetImage(0, image: new LibraryImage(library));
+        ImageSequenceList list = new(null, imageLibrary: null);
+        ImageSequence sequence = new(list);
+        FieldInfo libraryField = MemberNames.Field(typeof(ImageSequence), name: "ImageLibrary")
+            ?? throw new MissingFieldException(className: nameof(ImageSequence), fieldName: "ImageLibrary");
+        libraryField.SetValue(sequence, value: library);
+        sequence.SequenceMode = SequenceMode.None;
+        sequence.ImageIndex = 1;
+        _ = list.Add(sequence);
+        list.ShowLooped(0, 0, 0, frame: 0, lockedSurface: default);
+        list.ShowLooped(0, 0, 0, frame: 0, lockedSurface: default);
+        Assert.Equal(2, recorder.Misses.Count);
+        RecordedImageMiss first = recorder.Misses[0];
+        Assert.Equal(first, recorder.Misses[1]);
+        Assert.Contains(expectedSubstring: "ShowLooped", actualString: first.Miss.Caller);
+        Assert.Equal("image-miss-loop.ilb", first.Miss.LibraryName);
+        Assert.Equal(1, first.Miss.Index);
+        Assert.True(first.Miss.Skipped);
     }
 
     // keepRepeats false drops a second miss of the same image. The first miss still takes the search.
@@ -51,30 +42,21 @@ public sealed class ImageMissTests
     public void ARepeatedMissIsStoredOnceWhenRepeatsAreDropped()
     {
         using ImageMissRecorder recorder = new(keepRepeats: false);
-        CustomImageLibrary library = new(null);
-        try
-        {
-            library.FileName = "image-miss-once.ilb";
-            library.Count = 2;
-            library.SetImage(0, image: new LibraryImage(library));
-            ImageSequenceList list = new(null, imageLibrary: null);
-            ImageSequence sequence = new(list);
-            FieldInfo libraryField = MemberNames.Field(typeof(ImageSequence), name: "ImageLibrary")
-                ?? throw new MissingFieldException(className: nameof(ImageSequence), fieldName: "ImageLibrary");
-            libraryField.SetValue(sequence, value: library);
-            sequence.SequenceMode = SequenceMode.None;
-            sequence.ImageIndex = 1;
-            _ = list.Add(sequence);
-            list.ShowLooped(0, 0, 0, frame: 0, lockedSurface: default);
-            list.ShowLooped(0, 0, 0, frame: 0, lockedSurface: default);
-            RecordedImageMiss stored = Assert.Single(recorder.Misses);
-            Assert.Equal(1, stored.Miss.Index);
-            Assert.Equal("image-miss-once.ilb", stored.Miss.LibraryName);
-        }
-        finally
-        {
-            library.Dispose();
-        }
+        CustomImageLibrary library = new(null) { FileName = "image-miss-once.ilb", Count = 2 };
+        library.SetImage(0, image: new LibraryImage(library));
+        ImageSequenceList list = new(null, imageLibrary: null);
+        ImageSequence sequence = new(list);
+        FieldInfo libraryField = MemberNames.Field(typeof(ImageSequence), name: "ImageLibrary")
+            ?? throw new MissingFieldException(className: nameof(ImageSequence), fieldName: "ImageLibrary");
+        libraryField.SetValue(sequence, value: library);
+        sequence.SequenceMode = SequenceMode.None;
+        sequence.ImageIndex = 1;
+        _ = list.Add(sequence);
+        list.ShowLooped(0, 0, 0, frame: 0, lockedSurface: default);
+        list.ShowLooped(0, 0, 0, frame: 0, lockedSurface: default);
+        RecordedImageMiss stored = Assert.Single(recorder.Misses);
+        Assert.Equal(1, stored.Miss.Index);
+        Assert.Equal("image-miss-once.ilb", stored.Miss.LibraryName);
     }
 
     // A null child and a null library carry no library identity. Two callers at one index are two misses.
@@ -109,24 +91,15 @@ public sealed class ImageMissTests
     public void CorruptReferenceNamesTheMiss()
     {
         using ImageMissRecorder recorder = new();
-        CustomImageLibrary library = new(null);
-        try
-        {
-            library.FileName = "image-miss-border.ilb";
-            library.Count = 1;
-            library.SetImageReference(0, reference: 64);
-            LibraryImage? image = ImageDraw.Optional(library, index: 0);
-            Assert.Null(image);
-            RecordedImageMiss recorded = Assert.Single(recorder.Misses);
-            Assert.Contains(expectedSubstring: "CorruptReferenceNamesTheMiss", actualString: recorded.Miss.Caller);
-            Assert.Equal("image-miss-border.ilb", recorded.Miss.LibraryName);
-            Assert.Equal(0, recorded.Miss.Index);
-            Assert.True(recorded.Miss.Skipped);
-        }
-        finally
-        {
-            library.Dispose();
-        }
+        CustomImageLibrary library = new(null) { FileName = "image-miss-border.ilb", Count = 1 };
+        library.SetImageReference(0, reference: 64);
+        LibraryImage? image = ImageDraw.Optional(library, index: 0);
+        Assert.Null(image);
+        RecordedImageMiss recorded = Assert.Single(recorder.Misses);
+        Assert.Contains(expectedSubstring: "CorruptReferenceNamesTheMiss", actualString: recorded.Miss.Caller);
+        Assert.Equal("image-miss-border.ilb", recorded.Miss.LibraryName);
+        Assert.Equal(0, recorded.Miss.Index);
+        Assert.True(recorded.Miss.Skipped);
     }
 
     // A fog tile with an empty slot names the scanner, the library and the index.
@@ -156,9 +129,6 @@ public sealed class ImageMissTests
         finally
         {
             scanner.Dispose();
-            objects.Dispose();
-            map.Dispose();
-            library.Dispose();
         }
     }
 
@@ -166,31 +136,23 @@ public sealed class ImageMissTests
     [Fact]
     public void PresentDrawAllocatesNothing()
     {
-        CustomImageLibrary library = new(null);
-        try
+        CustomImageLibrary library = new(null) { Count = 2 };
+        library.SetImage(0, image: new LibraryImage(library));
+        library.SetImageReference(1, reference: 0);
+        for (int i = 0; i < 10_000; i++)
         {
-            library.Count = 2;
-            library.SetImage(0, image: new LibraryImage(library));
-            library.SetImageReference(1, reference: 0);
-            for (int i = 0; i < 10_000; i++)
-            {
-                _ = ImageDraw.Required(library, index: 0);
-                _ = ImageDraw.Required(library, index: 1);
-            }
-
-            long before = GC.GetAllocatedBytesForCurrentThread();
-            for (int i = 0; i < 1_000_000; i++)
-            {
-                _ = ImageDraw.Required(library, index: 0);
-                _ = ImageDraw.Required(library, index: 1);
-            }
-
-            Assert.Equal(0, GC.GetAllocatedBytesForCurrentThread() - before);
+            _ = ImageDraw.Required(library, index: 0);
+            _ = ImageDraw.Required(library, index: 1);
         }
-        finally
+
+        long before = GC.GetAllocatedBytesForCurrentThread();
+        for (int i = 0; i < 1_000_000; i++)
         {
-            library.Dispose();
+            _ = ImageDraw.Required(library, index: 0);
+            _ = ImageDraw.Required(library, index: 1);
         }
+
+        Assert.Equal(0, GC.GetAllocatedBytesForCurrentThread() - before);
     }
 
     // A repeat miss with no sink walks no stack and builds no string.
@@ -220,7 +182,6 @@ public sealed class ImageMissTests
         }
         finally
         {
-            library.Dispose();
             ImageDraw.Sink = previous;
         }
     }

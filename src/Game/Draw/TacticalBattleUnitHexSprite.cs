@@ -300,11 +300,6 @@ public partial class TacticalBattleUnitHexSprite(CustomNode? owner) : UnitHexSpr
     {
         FindEngine()?.CombatMapOrNull?.FrameStarted -= NewFrame;
 
-        for (int i = 0, last = Abilities.Count - 1; i <= last; i++)
-        {
-            (Abilities[i] as IDisposable)?.Dispose();
-        }
-
         Abilities.Clear();
         base.Deactivate();
     }
@@ -566,11 +561,6 @@ public partial class TacticalBattleUnitHexSprite(CustomNode? owner) : UnitHexSpr
     // AoWTC.pas:3895
     public void CreateTacticalBattleAbilityList()
     {
-        for (int i = 0, last = Abilities.Count - 1; i <= last; i++)
-        {
-            (Abilities[i] as IDisposable)?.Dispose();
-        }
-
         Abilities.Clear();
         CombatAbilityCount = 0;
         GamePack gamePack = GetEngine().GamePack;

@@ -51,7 +51,6 @@ public sealed class PluginControl : EngineObject
     public override void Dispose()
     {
         _usedPlugins.Clear();
-        _usedPlugins.Dispose();
         base.Dispose();
     }
 

@@ -19,23 +19,16 @@ public sealed class ContentMissTests
         using CollectingLoggerFactory logs = new();
         using IDisposable scope = RtlHost.IsolateLoggerFactory(logs);
         ImageLibraryFont font = Font("glyph-miss-ten.ilb", count: 32);
-        try
+        _ = font.GetTextWidth("ABCDEFGHIJ");
+        _ = font.GetTextWidth("ABCDEFGHIJ");
+        string[] lines = Warnings(logs);
+        Assert.Equal(10, lines.Length);
+        string glyphs = "ABCDEFGHIJ";
+        for (int code = 65; code <= 74; code++)
         {
-            _ = font.GetTextWidth("ABCDEFGHIJ");
-            _ = font.GetTextWidth("ABCDEFGHIJ");
-            string[] lines = Warnings(logs);
-            Assert.Equal(10, lines.Length);
-            string glyphs = "ABCDEFGHIJ";
-            for (int code = 65; code <= 74; code++)
-            {
-                char glyph = glyphs[code - 65];
-                string line = string.Create(System.Globalization.CultureInfo.InvariantCulture, handler: $"glyph-miss-ten.ilb has no glyph for U+{code:X4} '{glyph}' (code {code}) in \"ABCDEFGHIJ\".");
-                Assert.Contains(line, collection: lines);
-            }
-        }
-        finally
-        {
-            font.Dispose();
+            char glyph = glyphs[code - 65];
+            string line = string.Create(System.Globalization.CultureInfo.InvariantCulture, handler: $"glyph-miss-ten.ilb has no glyph for U+{code:X4} '{glyph}' (code {code}) in \"ABCDEFGHIJ\".");
+            Assert.Contains(line, collection: lines);
         }
     }
 
@@ -45,68 +38,47 @@ public sealed class ContentMissTests
         using CollectingLoggerFactory logs = new();
         using IDisposable scope = RtlHost.IsolateLoggerFactory(logs);
         ImageLibraryFont font = Font("glyph-miss-repeat-line.ilb", count: 32);
-        try
-        {
-            _ = font.GetTextWidth("AAAAAAAAAA");
-            string line = Assert.Single(Warnings(logs));
-            Assert.Equal("glyph-miss-repeat-line.ilb has no glyph for U+0041 'A' (code 65) in \"AAAAAAAAAA\".", line);
-        }
-        finally
-        {
-            font.Dispose();
-        }
+        _ = font.GetTextWidth("AAAAAAAAAA");
+        string line = Assert.Single(Warnings(logs));
+        Assert.Equal("glyph-miss-repeat-line.ilb has no glyph for U+0041 'A' (code 65) in \"AAAAAAAAAA\".", line);
     }
 
     [Fact]
     public void PresentGlyphAllocatesNothing()
     {
         ImageLibraryFont font = Font("glyph-miss-present.ilb", count: 80);
-        try
+        font.SetImage(65, image: new LibraryImage(font));
+        for (int i = 0; i < 10_000; i++)
         {
-            font.SetImage(65, image: new LibraryImage(font));
-            for (int i = 0; i < 10_000; i++)
-            {
-                _ = font.GetTextWidth("A");
-            }
-
-            long before = GC.GetAllocatedBytesForCurrentThread();
-            for (int i = 0; i < 1_000_000; i++)
-            {
-                _ = font.GetTextWidth("A");
-            }
-
-            Assert.Equal(0, GC.GetAllocatedBytesForCurrentThread() - before);
+            _ = font.GetTextWidth("A");
         }
-        finally
+
+        long before = GC.GetAllocatedBytesForCurrentThread();
+        for (int i = 0; i < 1_000_000; i++)
         {
-            font.Dispose();
+            _ = font.GetTextWidth("A");
         }
+
+        Assert.Equal(0, GC.GetAllocatedBytesForCurrentThread() - before);
     }
 
     [Fact]
     public void RepeatMissAllocatesNothing()
     {
         ImageLibraryFont font = Font("glyph-miss-alloc.ilb", count: 32);
-        try
+        _ = font.GetTextWidth("A");
+        for (int i = 0; i < 10_000; i++)
         {
-            _ = font.GetTextWidth("A");
-            for (int i = 0; i < 10_000; i++)
-            {
-                _ = font.GetTextWidth("AAAAAAAAAA");
-            }
-
-            long before = GC.GetAllocatedBytesForCurrentThread();
-            for (int i = 0; i < 1_000_000; i++)
-            {
-                _ = font.GetTextWidth("AAAAAAAAAA");
-            }
-
-            Assert.Equal(0, GC.GetAllocatedBytesForCurrentThread() - before);
+            _ = font.GetTextWidth("AAAAAAAAAA");
         }
-        finally
+
+        long before = GC.GetAllocatedBytesForCurrentThread();
+        for (int i = 0; i < 1_000_000; i++)
         {
-            font.Dispose();
+            _ = font.GetTextWidth("AAAAAAAAAA");
         }
+
+        Assert.Equal(0, GC.GetAllocatedBytesForCurrentThread() - before);
     }
 
     [Fact]
@@ -451,52 +423,31 @@ public sealed class ContentMissTests
         using CollectingLoggerFactory logs = new();
         using IDisposable scope = RtlHost.IsolateLoggerFactory(logs);
         ImageLibraryFont font = Font("glyph-miss-sample.ilb", count: 32);
-        try
-        {
-            _ = font.GetTextWidth("Aé\nB");
-            string[] lines = Warnings(logs);
-            Assert.Contains("glyph-miss-sample.ilb has no glyph for U+0041 'A' (code 65) in \"Aé?B\".", collection: lines);
-            Assert.Contains("glyph-miss-sample.ilb has no glyph for U+00E9 (code 233) in \"Aé?B\".", collection: lines);
-            Assert.Contains("glyph-miss-sample.ilb has no glyph for U+000A (code 10) in \"Aé?B\".", collection: lines);
-            Assert.Contains("glyph-miss-sample.ilb has no glyph for U+0042 'B' (code 66) in \"Aé?B\".", collection: lines);
-            Assert.Equal(4, lines.Length);
-        }
-        finally
-        {
-            font.Dispose();
-        }
+        _ = font.GetTextWidth("Aé\nB");
+        string[] lines = Warnings(logs);
+        Assert.Contains("glyph-miss-sample.ilb has no glyph for U+0041 'A' (code 65) in \"Aé?B\".", collection: lines);
+        Assert.Contains("glyph-miss-sample.ilb has no glyph for U+00E9 (code 233) in \"Aé?B\".", collection: lines);
+        Assert.Contains("glyph-miss-sample.ilb has no glyph for U+000A (code 10) in \"Aé?B\".", collection: lines);
+        Assert.Contains("glyph-miss-sample.ilb has no glyph for U+0042 'B' (code 66) in \"Aé?B\".", collection: lines);
+        Assert.Equal(4, lines.Length);
 
         using CollectingLoggerFactory exactLogs = new();
         using IDisposable exactScope = RtlHost.IsolateLoggerFactory(exactLogs);
         ImageLibraryFont exactFont = Font("glyph-miss-exact.ilb", count: 32);
-        try
-        {
-            string forty = new('A', count: 40);
-            _ = exactFont.GetTextWidth(forty);
-            string exact = Assert.Single(Warnings(exactLogs));
-            Assert.Equal($"glyph-miss-exact.ilb has no glyph for U+0041 'A' (code 65) in \"{forty}\".", exact);
-        }
-        finally
-        {
-            exactFont.Dispose();
-        }
+        string forty = new('A', count: 40);
+        _ = exactFont.GetTextWidth(forty);
+        string exact = Assert.Single(Warnings(exactLogs));
+        Assert.Equal($"glyph-miss-exact.ilb has no glyph for U+0041 'A' (code 65) in \"{forty}\".", exact);
 
         using CollectingLoggerFactory cutLogs = new();
         using IDisposable cutScope = RtlHost.IsolateLoggerFactory(cutLogs);
         ImageLibraryFont cut = Font("glyph-miss-cut.ilb", count: 32);
-        try
-        {
-            string longText = new('A', count: 41);
-            _ = cut.GetTextWidth(longText);
-            string cutLine = Assert.Single(Warnings(cutLogs));
-            string prefix = new('A', count: 37);
-            string sample = prefix + "...";
-            Assert.Equal($"glyph-miss-cut.ilb has no glyph for U+0041 'A' (code 65) in \"{sample}\".", cutLine);
-        }
-        finally
-        {
-            cut.Dispose();
-        }
+        string longText = new('A', count: 41);
+        _ = cut.GetTextWidth(longText);
+        string cutLine = Assert.Single(Warnings(cutLogs));
+        string prefix = new('A', count: 37);
+        string sample = prefix + "...";
+        Assert.Equal($"glyph-miss-cut.ilb has no glyph for U+0041 'A' (code 65) in \"{sample}\".", cutLine);
     }
 
     [Fact]
@@ -505,20 +456,13 @@ public sealed class ContentMissTests
         using CollectingLoggerFactory logs = new();
         using IDisposable scope = RtlHost.IsolateLoggerFactory(logs);
         ImageLibraryFont font = Font("glyph-miss-surrogate.ilb", count: 32);
-        try
-        {
-            string text = new string('A', count: 36) + "\uD800\uDC00ZZZZ";
-            _ = font.GetTextWidth(text);
-            string sample = new string('A', count: 36) + "...";
-            string[] lines = Warnings(logs);
-            Assert.NotEmpty(lines);
-            Assert.All(lines, line => Assert.Contains($"in \"{sample}\".", line, comparisonType: StringComparison.Ordinal));
-            Assert.DoesNotContain("\uD800", string.Join(separator: "\n", value: lines), comparisonType: StringComparison.Ordinal);
-        }
-        finally
-        {
-            font.Dispose();
-        }
+        string text = new string('A', count: 36) + "\uD800\uDC00ZZZZ";
+        _ = font.GetTextWidth(text);
+        string sample = new string('A', count: 36) + "...";
+        string[] lines = Warnings(logs);
+        Assert.NotEmpty(lines);
+        Assert.All(lines, line => Assert.Contains($"in \"{sample}\".", line, comparisonType: StringComparison.Ordinal));
+        Assert.DoesNotContain("\uD800", string.Join(separator: "\n", value: lines), comparisonType: StringComparison.Ordinal);
     }
 
     [Fact]
@@ -527,22 +471,15 @@ public sealed class ContentMissTests
         using CollectingLoggerFactory logs = new();
         using IDisposable scope = RtlHost.IsolateLoggerFactory(logs);
         ImageLibraryFont font = Font("glyph-miss-paths.ilb", count: 32);
-        try
-        {
-            _ = font.GetTextHeight("E ");
-            font.ShowText(0, 0, text: "D ", lockedSurface: default);
-            font.SetText(0, 0, text: "F ", lockedSurface: default, mode: SetTextModes.None, showInfo: default);
-            _ = font.GetTextWidth(" ");
-            string[] lines = Warnings(logs);
-            Assert.Contains("glyph-miss-paths.ilb has no glyph for U+0045 'E' (code 69) in \"E \".", collection: lines);
-            Assert.Contains("glyph-miss-paths.ilb has no glyph for U+0044 'D' (code 68) in \"D \".", collection: lines);
-            Assert.Contains("glyph-miss-paths.ilb has no glyph for U+0046 'F' (code 70) in \"F \".", collection: lines);
-            Assert.Equal(3, lines.Length);
-        }
-        finally
-        {
-            font.Dispose();
-        }
+        _ = font.GetTextHeight("E ");
+        font.ShowText(0, 0, text: "D ", lockedSurface: default);
+        font.SetText(0, 0, text: "F ", lockedSurface: default, mode: SetTextModes.None, showInfo: default);
+        _ = font.GetTextWidth(" ");
+        string[] lines = Warnings(logs);
+        Assert.Contains("glyph-miss-paths.ilb has no glyph for U+0045 'E' (code 69) in \"E \".", collection: lines);
+        Assert.Contains("glyph-miss-paths.ilb has no glyph for U+0044 'D' (code 68) in \"D \".", collection: lines);
+        Assert.Contains("glyph-miss-paths.ilb has no glyph for U+0046 'F' (code 70) in \"F \".", collection: lines);
+        Assert.Equal(3, lines.Length);
     }
 
     [Fact]
@@ -551,16 +488,9 @@ public sealed class ContentMissTests
         using CollectingLoggerFactory logs = new();
         using IDisposable scope = RtlHost.IsolateLoggerFactory(logs);
         ImageLibraryFont font = Font("glyph-miss-dot.ilb", count: 32);
-        try
-        {
-            _ = font.GetTextWidth("·");
-            string line = Assert.Single(Warnings(logs));
-            Assert.Equal("glyph-miss-dot.ilb has no glyph for U+00B7 (code 183) in \"·\".", line);
-        }
-        finally
-        {
-            font.Dispose();
-        }
+        _ = font.GetTextWidth("·");
+        string line = Assert.Single(Warnings(logs));
+        Assert.Equal("glyph-miss-dot.ilb has no glyph for U+00B7 (code 183) in \"·\".", line);
     }
 
     private static ImageLibraryFont Font(string fileName, int count)

@@ -258,7 +258,6 @@ public sealed class RecoveryReview576Tests
         {
             combatMap?.Dispose();
             battle?.Dispose();
-            ui.Dispose();
         }
     }
 
@@ -346,8 +345,6 @@ public sealed class RecoveryReview576Tests
             {
                 File.Delete(tutorial);
             }
-
-            ui?.Dispose();
             owner.Dispose();
             engine.Dispose();
             AudioHost.SongPlayer = previousPlayer;

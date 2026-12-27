@@ -9,7 +9,7 @@ namespace Aow.Game.World.Map;
 // when outside), _button, ButtonUp, ButtonDown, Moved, DoubleClicked, CaptureChanged, Capture
 // (the object that gets the mouse events), FStatus, FCursor, FCursorMode, FIgnoreDown, FShift,
 // FCursorVisible (and are used by the game only)
-public class HexSpriteMapMouse : IDisposable
+public class HexSpriteMapMouse
 {
 
     public HexSpriteMapMouse()
@@ -40,16 +40,6 @@ public class HexSpriteMapMouse : IDisposable
 
     private Statuses _status;
     private int _cursor;
-
-    // HSEngine.pas:3486
-    public virtual void Dispose()
-    {
-        ButtonReleased = null;
-        OnDownStore.Clear();
-        Moved = null;
-        DoubleClicked = null;
-        CaptureChanged = null;
-    }
 
     // HSEngine.pas:3505
     public virtual int GetCursor() => _cursor;

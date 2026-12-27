@@ -23,21 +23,13 @@ public sealed class QueryFold2Tests
     {
         FrameTableList empty = new();
         FrameTableList used = new();
-        try
-        {
-            Assert.Equal("", empty.GetItemString());
-            Assert.Equal(0, used.Add(5));
-            Assert.True(used.List.Length > used.Count);
-            Assert.Equal("5", used.GetItemString());
-            _ = used.Add(-2);
-            Assert.Equal("5,-2", used.GetItemString());
-            Assert.DoesNotContain("9", used.GetItemString(), comparisonType: StringComparison.Ordinal);
-        }
-        finally
-        {
-            empty.Dispose();
-            used.Dispose();
-        }
+        Assert.Equal("", empty.GetItemString());
+        Assert.Equal(0, used.Add(5));
+        Assert.True(used.List.Length > used.Count);
+        Assert.Equal("5", used.GetItemString());
+        _ = used.Add(-2);
+        Assert.Equal("5,-2", used.GetItemString());
+        Assert.DoesNotContain("9", used.GetItemString(), comparisonType: StringComparison.Ordinal);
     }
 
     [Fact]
@@ -156,7 +148,7 @@ public sealed class QueryFold2Tests
     [Fact]
     public void ArmyFaceDrawsTheFirstSelectedUnit()
     {
-        using UIContext ui = new(EngineFixture.Engine);
+        UIContext ui = new(EngineFixture.Engine);
         using Component owner = new();
         ArmyInfoDialog dialog = new(ui);
         DialogControls.Fill(dialog, owner);
@@ -182,7 +174,7 @@ public sealed class QueryFold2Tests
     [Fact]
     public void HeroFaceDrawsTheFirstSelectedUnitWhenTheHeroHasNoFace()
     {
-        using UIContext ui = new(EngineFixture.Engine);
+        UIContext ui = new(EngineFixture.Engine);
         using Component owner = new();
         HeroInfoDialog dialog = new(ui);
         DialogControls.Fill(dialog, owner);

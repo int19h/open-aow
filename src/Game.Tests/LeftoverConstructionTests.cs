@@ -59,7 +59,6 @@ public sealed class LeftoverConstructionTests
             _previousSetScope.Dispose();
             _previousMapScope.Dispose();
             _combatResources.Dispose();
-            _manager.Dispose();
         }
     }
 
@@ -404,7 +403,7 @@ public sealed class LeftoverConstructionTests
     [Fact]
     public void MapMouseKeepsItsInheritedInitialization()
     {
-        using AowHexSpriteMapMouse mouse = new();
+        AowHexSpriteMapMouse mouse = new();
         Assert.Equal((-1, -1, -1, -1), (mouse.SelectionRectangle.Left, mouse.SelectionRectangle.Top,
             mouse.SelectionRectangle.Right, mouse.SelectionRectangle.Bottom));
         Assert.Equal(0, EventHandlers.Count(mouse, eventName: nameof(GameMapMouse.RectangleSelected)));

@@ -33,14 +33,6 @@ public sealed partial class DataSurface : Surface
     // GFXE.pas:12396
     public DataSurface(Surface surface, Rect? rectangle) => CaptureSurface(surface, rectangle);
 
-    // GFXE.pas:12402
-    public override void Dispose()
-    {
-        _palette = null;
-        Data = null;
-        base.Dispose();
-    }
-
     // GFXE.pas:12410
     public override PixelFormat GetPixelFormatId() => _pixelFormatId;
 

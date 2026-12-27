@@ -864,7 +864,6 @@ public sealed class Issue677RefundTests
             for (int i = added.Count - 1; i >= 0; i--)
             {
                 (int index, RaceResource raceResource) = added[i];
-                LibraryOf(ImageLibraryOf(raceResource))?.Dispose();
                 EngineFixture.Engine.GamePack.RaceResources.SetChild(index, child: null);
                 raceResource.Dispose();
             }

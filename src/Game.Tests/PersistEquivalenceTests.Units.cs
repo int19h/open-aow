@@ -314,16 +314,12 @@ public sealed partial class PersistEquivalenceTests
                 ["Ring"] = "Reif",
                 ["Mine"] = "Meins",
             };
-            using (DictionaryStream stream = new(dictionary))
-            {
-                stream.Object(army, id: 0);
-                Assert.Equal(["Archer", "the Swift", "Lair", "Sword", "lines 0"], stream.Visited);
-            }
-            using (DictionaryStream stream = new(dictionary))
-            {
-                stream.Object(lair, id: 0);
-                Assert.Equal(["Lair", "Sword", "lines 0"], stream.Visited);
-            }
+            DictionaryStream stream = new(dictionary);
+            stream.Object(army, id: 0);
+            Assert.Equal(["Archer", "the Swift", "Lair", "Sword", "lines 0"], stream.Visited);
+            stream = new(dictionary);
+            stream.Object(lair, id: 0);
+            Assert.Equal(["Lair", "Sword", "lines 0"], stream.Visited);
 
             Assert.Equal("Bogenschütze", hero.HeroName);
             Assert.Equal("der Schnelle", hero.Nickname);

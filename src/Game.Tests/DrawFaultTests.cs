@@ -24,7 +24,7 @@ public sealed class DrawFaultTests
     public void AFailedLowerWindowIsDrawnOnceSoItDoesNotCoverTheWindowAbove()
     {
         using Watch watch = new(reporting: true);
-        using DataSurface surface = new(width: 80, height: 40, pixelFormatId: PixelFormat.Rgb555, palette: null);
+        DataSurface surface = new(width: 80, height: 40, pixelFormatId: PixelFormat.Rgb555, palette: null);
         WindowManager manager = new(owner: null);
         ProbeWindow lower = new() { FailuresLeft = FrameCount };
         ProbeWindow upper = new();
@@ -57,7 +57,7 @@ public sealed class DrawFaultTests
     public void AControlThatFailsOnceIsDrawnAgainAfterItIsInvalidated()
     {
         using Watch watch = new(reporting: true);
-        using DataSurface surface = new(width: 80, height: 40, pixelFormatId: PixelFormat.Rgb555, palette: null);
+        DataSurface surface = new(width: 80, height: 40, pixelFormatId: PixelFormat.Rgb555, palette: null);
         ProbeControl bad = new() { FailuresLeft = 1 };
         ProbeControl good = new();
         (WindowManager manager, ProbeWindow window) = Frame(bad, good);
@@ -110,7 +110,7 @@ public sealed class DrawFaultTests
     public void AMissingFogPictureAndAMissingHighlightPictureAreTwoRecords()
     {
         using Watch watch = new(reporting: true);
-        using DataSurface surface = new(width: 8, height: 8, pixelFormatId: PixelFormat.Rgb555, palette: null);
+        DataSurface surface = new(width: 8, height: 8, pixelFormatId: PixelFormat.Rgb555, palette: null);
         Scanner scanner = new(owner: null!)
         {
             Valid = true,
@@ -282,7 +282,7 @@ public sealed class DrawFaultTests
     public void AScannerStripFailureDoesNotHoldTheLaterStrips()
     {
         using Watch watch = new(reporting: true);
-        using DataSurface surface = new(width: 8, height: 8, pixelFormatId: PixelFormat.Rgb555, palette: null);
+        DataSurface surface = new(width: 8, height: 8, pixelFormatId: PixelFormat.Rgb555, palette: null);
         Scanner scanner = new(owner: null!)
         {
             Valid = true,

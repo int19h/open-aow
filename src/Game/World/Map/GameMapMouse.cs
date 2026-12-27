@@ -14,13 +14,6 @@ public class GameMapMouse : HexSpriteMapMouse
 
     public event EventHandler? RectangleSelected;
 
-    // AoWHSMap.PAS:1057
-    public override void Dispose()
-    {
-        base.Dispose();
-        RectangleSelected = null;
-    }
-
     // AoWHSMap.PAS:1123
     public override void Down(MouseButton button, ShiftStates shift, int viewX, int viewY)
     {

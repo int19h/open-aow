@@ -17,26 +17,24 @@ public sealed class NamedImageLibraryTests
     [Fact]
     public void TheFirstReaderOpensTheLibraryAndItStaysOpen()
     {
-        using ImageLibraryManager images = new(owner: null);
+        ImageLibraryManager images = new(owner: null);
         ImageLibraryManagerObject entry = Add(images, fileName: FileName);
         using IDisposable packScope = EngineFixture.UsePack(EngineFixture.CreateGamePack(images));
-        ItemGraphics graphics = new(null) { Holder = EngineFixture.Engine, ImageLibraryName = FileName };
-        Assert.Equal(0, entry.RefCount);
+        NamedImageLibrary library = new() { FileName = FileName };
+        ItemGraphics resource = new(null) { Holder = EngineFixture.Engine };
+        CustomImageLibrary? opened = entry.ImageLibrary;
+        Assert.NotNull(opened);
+        Assert.Same(opened, library.Open(resource));
 
-        for (int i = 0; i < 3; i++)
-        {
-            Assert.Null(graphics.ItemImage);
-        }
-
-        Assert.Equal(1, entry.RefCount);
-        graphics.Dispose();
-        Assert.Equal(1, entry.RefCount);
+        // The entry gets another library, which proves that the second reader does not ask the manager again.
+        entry.ImageLibrary = new ImageLibrary(null);
+        Assert.Same(opened, library.Open(resource));
     }
 
     [Fact]
     public void AnotherNameOpensAnotherLibrary()
     {
-        using ImageLibraryManager images = new(owner: null);
+        ImageLibraryManager images = new(owner: null);
         ImageLibraryManagerObject first = Add(images, fileName: FileName);
         ImageLibraryManagerObject second = Add(images, fileName: "ITEMS\\OTHER.ILB");
         using IDisposable packScope = EngineFixture.UsePack(EngineFixture.CreateGamePack(images));
@@ -54,7 +52,7 @@ public sealed class NamedImageLibraryTests
     [Fact]
     public void AMissingLibraryIsLookedUpOnce()
     {
-        using ImageLibraryManager images = new(owner: null);
+        ImageLibraryManager images = new(owner: null);
         using IDisposable packScope = EngineFixture.UsePack(EngineFixture.CreateGamePack(images));
         NamedImageLibrary library = new() { FileName = FileName };
         ItemGraphics resource = new(null) { Holder = EngineFixture.Engine };
@@ -69,7 +67,7 @@ public sealed class NamedImageLibraryTests
     [Fact]
     public void ManyResourcesThatNameAMissingFileLogItOnce()
     {
-        using ImageLibraryManager images = new(owner: null);
+        ImageLibraryManager images = new(owner: null);
         using IDisposable packScope = EngineFixture.UsePack(EngineFixture.CreateGamePack(images));
         ItemGraphics resource = new(null) { Holder = EngineFixture.Engine };
         WarningLogger logs = new();
@@ -97,7 +95,7 @@ public sealed class NamedImageLibraryTests
     [Fact]
     public void AUnitOpensTheLibraryOfItsSequencesAtTheFirstRead()
     {
-        using ImageLibraryManager images = new(owner: null);
+        ImageLibraryManager images = new(owner: null);
         ImageLibraryManagerObject entry = Add(images, fileName: "UNITS\\NAMED.ILB");
         using IDisposable packScope = EngineFixture.UsePack(EngineFixture.CreateGamePack(images));
         UnitGraphicsResource graphics = new(null) { Holder = EngineFixture.Engine };
@@ -106,14 +104,12 @@ public sealed class NamedImageLibraryTests
         ImageSequence sequence = new(stored);
         sequence.SetImageLibraryName("UNITS\\NAMED.ILB");
         stored.SetImageSequence(0, sequence: sequence);
-        Assert.Equal(0, entry.RefCount);
+        Assert.Null(sequence.ImageLibrary);
 
         _ = graphics.Sequences;
-        _ = graphics.Sequences;
 
-        Assert.Equal(1, entry.RefCount);
-        graphics.Dispose();
-        Assert.Equal(0, entry.RefCount);
+        Assert.NotNull(sequence.ImageLibrary);
+        Assert.Same(entry.ImageLibrary, sequence.ImageLibrary);
     }
 
     [UnsafeAccessor(UnsafeAccessorKind.Field, Name = "_sequences")]

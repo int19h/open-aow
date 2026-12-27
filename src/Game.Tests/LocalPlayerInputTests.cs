@@ -74,7 +74,7 @@ public sealed class LocalPlayerInputTests
     public void AThrowInTheSpellDialogEndsTheCasterAndClosesTheWindow(bool isOpen)
     {
         using ShownMessages messages = new();
-        using UIContext ui = new(EngineFixture.Engine);
+        UIContext ui = new(EngineFixture.Engine);
         CastUnitSpellDialog dialog = LoadDialog(ui, dialog: new CastUnitSpellDialog(ui));
         (UnitSpellCaster shownCaster, Troop shownTarget) = HoldingCaster();
         dialog.Caster = shownCaster;
@@ -140,7 +140,7 @@ public sealed class LocalPlayerInputTests
     public void AThrowInTheSelectionDialogEndsTheActivationAndClosesTheWindow(bool isOpen)
     {
         using ShownMessages messages = new();
-        using UIContext ui = new(EngineFixture.Engine);
+        UIContext ui = new(EngineFixture.Engine);
         UnitSelectionDialog dialog = LoadDialog(ui, dialog: new UnitSelectionDialog(ui));
         dialog.Window.Visible = isOpen;
         using MapControl control = new(null!);
@@ -162,7 +162,7 @@ public sealed class LocalPlayerInputTests
     [InlineData(true)]
     public void AFailedEndOfTheCasterDoesNotHideTheErrorOfTheDialog(bool isOpen)
     {
-        using UIContext ui = new(EngineFixture.Engine);
+        UIContext ui = new(EngineFixture.Engine);
         CastUnitSpellDialog dialog = LoadDialog(ui, dialog: new CastUnitSpellDialog(ui));
         dialog.Window.Visible = isOpen;
         FailingEndCaster caster = new();

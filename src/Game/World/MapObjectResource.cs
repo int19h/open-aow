@@ -29,15 +29,6 @@ public class MapObjectResource : EngineResource, IEngineAttachment, IEditorDropT
 
     private int _level;
 
-    // MAPOBJ.PAS:391
-    public override void Dispose()
-    {
-        ImageLibrary.Dispose();
-        ImageSequenceList?.Dispose();
-
-        base.Dispose();
-    }
-
     // MAPOBJ.PAS:405
     public override int ClassVersion() => 1;
 
@@ -64,7 +55,6 @@ public class MapObjectResource : EngineResource, IEngineAttachment, IEditorDropT
             }
             else
             {
-                ImageSequenceList?.Dispose();
                 ImageSequenceList = null;
             }
         }

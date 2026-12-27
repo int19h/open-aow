@@ -345,8 +345,6 @@ public class TacticalBattleUnit(CustomNode? owner) : CombatUnit(owner)
                     strategicMap.TokenManager.GetTokenControl(PlayerId.FromOriginal(tokenPlayerNumber)).AddEvent(tokenEvent);
                     result = true;
                 }
-
-                newPath.Dispose();
             }
         }
 

@@ -51,7 +51,6 @@ public sealed class TypedNameRoundTripTests
             loaded?.Dispose();
             source?.Dispose();
             edit.Dispose();
-            font.Dispose();
         }
     }
 

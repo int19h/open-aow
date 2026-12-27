@@ -23,8 +23,8 @@ public sealed class DialogContextIsolationTests
     [Fact]
     public void TwoFileDialogsKeepIndependentLists()
     {
-        using UIContext firstUi = new(EngineFixture.Engine);
-        using UIContext secondUi = new(EngineFixture.Engine);
+        UIContext firstUi = new(EngineFixture.Engine);
+        UIContext secondUi = new(EngineFixture.Engine);
         FileDialogWindow first = firstUi.Add(new FileDialogWindow(firstUi));
         FileDialogWindow second = secondUi.Add(new FileDialogWindow(secondUi));
         first.FileDialogWindowCreate();
@@ -48,8 +48,8 @@ public sealed class DialogContextIsolationTests
     [Fact]
     public void TwoSoundDialogsKeepIndependentSongFiles()
     {
-        using UIContext firstUi = new(EngineFixture.Engine);
-        using UIContext secondUi = new(EngineFixture.Engine);
+        UIContext firstUi = new(EngineFixture.Engine);
+        UIContext secondUi = new(EngineFixture.Engine);
         SoundDialog first = firstUi.Add(new SoundDialog(firstUi));
         SoundDialog second = secondUi.Add(new SoundDialog(secondUi));
         first.SoundDialogCreate();
@@ -73,8 +73,8 @@ public sealed class DialogContextIsolationTests
     [Fact]
     public void TwoUnitWindowsKeepIndependentSelectedItems()
     {
-        using UIContext firstUi = new(EngineFixture.Engine);
-        using UIContext secondUi = new(EngineFixture.Engine);
+        UIContext firstUi = new(EngineFixture.Engine);
+        UIContext secondUi = new(EngineFixture.Engine);
         UnitWindow first = firstUi.Add(new UnitWindow(firstUi));
         UnitWindow second = secondUi.Add(new UnitWindow(secondUi));
         CheckBox selected = new(null);
@@ -88,8 +88,8 @@ public sealed class DialogContextIsolationTests
     [Fact]
     public void TwoWorldMapsKeepIndependentBookVisibility()
     {
-        using UIContext firstUi = new(EngineFixture.Engine);
-        using UIContext secondUi = new(EngineFixture.Engine);
+        UIContext firstUi = new(EngineFixture.Engine);
+        UIContext secondUi = new(EngineFixture.Engine);
         WorldMap first = firstUi.Add(new WorldMap(firstUi));
         WorldMap second = secondUi.Add(new WorldMap(secondUi));
 
@@ -102,8 +102,8 @@ public sealed class DialogContextIsolationTests
     [Fact]
     public void TwoItemBannersKeepIndependentItemIds()
     {
-        using UIContext firstUi = new(EngineFixture.Engine);
-        using UIContext secondUi = new(EngineFixture.Engine);
+        UIContext firstUi = new(EngineFixture.Engine);
+        UIContext secondUi = new(EngineFixture.Engine);
         ItemBanner first = firstUi.Add(new ItemBanner(firstUi));
         ItemBanner second = secondUi.Add(new ItemBanner(secondUi));
 
@@ -116,7 +116,7 @@ public sealed class DialogContextIsolationTests
     [Fact]
     public void UnknownModuleTypesAreRejected()
     {
-        using UIContext ui = new(EngineFixture.Engine);
+        UIContext ui = new(EngineFixture.Engine);
 
         _ = Assert.Throws<InvalidOperationException>(() => ui.Add(new ExtraModule(ui)));
     }

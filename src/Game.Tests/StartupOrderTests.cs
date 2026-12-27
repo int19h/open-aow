@@ -11,11 +11,11 @@ public sealed class StartupOrderTests
 
     private const string Initializations = Names;
 
-    private const string Finalizations = "Sound ImageLib GFXE";
+    private const string Finalizations = "Sound ImageLib";
 
     private static readonly (string Name, string Type, string Init, string Fin)[] s_delegates =
     [
-        ("GFXE", "Aow.Game.Draw.GraphicsState", "Initialize", "Finalize"),
+        ("GFXE", "Aow.Game.Draw.GraphicsState", "Initialize", ""),
         ("ImageLib", "Aow.Game.Draw.Images.ImageLibraries", "Initialize", "Finalize"),
         ("Sound", "Aow.Game.Audio.AudioHost", "Initialize", "Finalize"),
     ];
@@ -94,10 +94,10 @@ public sealed class StartupOrderTests
     public void FailingInitializationStopsTheRun()
     {
         List<string> calls = [];
-        StartupUnit[] units = [new("A", Initialize: () => calls.Add("A"), Finalize: null!), new("B", Initialize: () => throw new InvalidOperationException("B"), Finalize: null!),
-            new("C", Initialize: () => calls.Add("C"), Finalize: null!)];
+        StartupUnit[] units = [new("A", Initialize: () => calls.Add("A"), Finalize: null), new("B", Initialize: () => throw new InvalidOperationException("B"), Finalize: null),
+            new("C", Initialize: () => calls.Add("C"), Finalize: null)];
         bool[] state = new bool[units.Length];
-        _ = Assert.Throws<InvalidOperationException>(() => Startup.InitializeUnits(units, state, selection: null!));
+        _ = Assert.Throws<InvalidOperationException>(() => Startup.InitializeUnits(units, state, selection: null));
         Assert.Equal(["A"], calls);
         Assert.Equal([true, false, false], state);
     }

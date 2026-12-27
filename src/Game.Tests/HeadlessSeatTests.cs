@@ -436,8 +436,6 @@ public sealed class HeadlessSeatTests
             {
                 _ = InstallMoveControl(seats.Map, replacement: previous);
             }
-
-            recording.Dispose();
             sprite.Dispose();
         }
     }

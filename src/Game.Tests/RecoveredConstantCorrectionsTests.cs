@@ -53,11 +53,7 @@ public sealed class RecoveredConstantCorrectionsTests
             EngineFixture.SetPack(Pack);
         }
 
-        public void Dispose()
-        {
-            _previousPack.Dispose();
-            _manager.Dispose();
-        }
+        public void Dispose() => _previousPack.Dispose();
     }
 
     private sealed class RecordingLibraryImage(CustomImageLibrary? owner) : LibraryImage(owner)
@@ -629,7 +625,7 @@ public sealed class RecoveredConstantCorrectionsTests
         combatUnit.SetUnit(troop);
         Assert.Same(troop, combatUnit.Troop);
 
-        using TranslateVisit visit = new(EngineFixture.Engine);
+        TranslateVisit visit = new(EngineFixture.Engine);
         visit.Object(combatUnit, id: 0);
 
         Assert.True(troop.HasBeenVisitedByTranslate);
@@ -647,7 +643,7 @@ public sealed class RecoveredConstantCorrectionsTests
         _ = heroControl.Heroes.AddChild(hero);
         Assert.False(hero.Registered);
 
-        using TranslateVisit visit = new(EngineFixture.Engine);
+        TranslateVisit visit = new(EngineFixture.Engine);
         visit.Object(heroControl, id: 0);
 
         Assert.True(hero.Registered);
@@ -788,10 +784,10 @@ public sealed class RecoveredConstantCorrectionsTests
 
         // Reproduce the exact first arc step for the first decay comet using the binary 0.1 scale.
         (int startX, int startY) = HexGeometry.HexToPixel(2, 2);
-        using Point3DList expectedPath = new();
+        Point3DList expectedPath = new();
         Point3D expectedStart = new() { X = startX + 16, Y = startY + 8 };
         expectedPath.Add(expectedStart);
-        using Point3DList oldPath = new();
+        Point3DList oldPath = new();
         Point3D oldStart = new() { X = startX + 16, Y = startY + 8 };
         oldPath.Add(oldStart);
 
@@ -858,8 +854,8 @@ public sealed class RecoveredConstantCorrectionsTests
         Assert.Equal(BattleEffectType.GeyserWater, firstEffect.EffectType);
 
         (int startX, int startY) = HexGeometry.HexToPixel(3, 3);
-        using Point3DList expectedPath = new();
-        using Point3DList oldPath = new();
+        Point3DList expectedPath = new();
+        Point3DList oldPath = new();
         EngineFixture.Engine.Random.Seed = gameSeed;
         PresentationRandom.SetSeed(pictureSeed, emulate: false);
         int particleCount = EngineFixture.Engine.Random.Next(6) + 25;

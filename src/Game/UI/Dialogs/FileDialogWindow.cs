@@ -648,14 +648,6 @@ public sealed partial class FileDialogWindow(UIContext ui) : UIModule(ui)
     // AoWFileDialog.pas:233
     public void FindFiles()
     {
-        for (int i = 0, last = DateList.Items.Count - 1; i <= last; i++)
-        {
-            if (DateList.Items.Objects[i] != null)
-            {
-                (DateList.Items.Objects[i] as IDisposable)?.Dispose();
-            }
-        }
-
         Directories.Clear();
         Files.Clear();
         ScenarioPlayersLabel.Text = "";
@@ -720,21 +712,7 @@ public sealed partial class FileDialogWindow(UIContext ui) : UIModule(ui)
     }
 
     // AoWFileDialog.pas:305
-    public void FileDialogWindowDestroy()
-    {
-        ReleaseAttempt();
-        for (int i = 0, last = DateList.Items.Count - 1; i <= last; i++)
-        {
-            if (DateList.Items.Objects[i] != null)
-            {
-                (DateList.Items.Objects[i] as IDisposable)?.Dispose();
-            }
-        }
-
-        Drives?.Dispose();
-        Directories?.Dispose();
-        Files?.Dispose();
-    }
+    public void FileDialogWindowDestroy() => ReleaseAttempt();
 
     // AoWFileDialog.pas:316
     public void OpenbutClick()
@@ -1601,14 +1579,6 @@ public sealed partial class FileDialogWindow(UIContext ui) : UIModule(ui)
     // A folder that did not open keeps no names from the directory that was current.
     internal void ShowClosedFolder()
     {
-        for (int i = 0, last = DateList.Items.Count - 1; i <= last; i++)
-        {
-            if (DateList.Items.Objects[i] != null)
-            {
-                (DateList.Items.Objects[i] as IDisposable)?.Dispose();
-            }
-        }
-
         Directories.Clear();
         Files.Clear();
         ScenarioPlayersLabel.Text = "";

@@ -233,27 +233,18 @@ public sealed class PresentationRandomTests
         SetField(scope.Map, "ViewWidthHex", 1);
         SetField(scope.Map, "ViewHeightHex", 1);
         scope.Level.GetField(0, 0).SetTerrain(TerrainType.Grass);
-        FireMastery spell = new(null, holder: EngineFixture.Engine);
-        spell.CastImages?.Dispose();
-        spell.CastImages = CastImages();
+        FireMastery spell = new(null, holder: EngineFixture.Engine) { CastImages = CastImages() };
         Animation animation = new(null) { FrameCounter = 100 };
         const int seed = 9_002;
         EngineFixture.Engine.Random.Seed = seed;
-        try
+        spell.ShowAnimation(animation, pixelXSurface: 0, pixelYSurface: 0, surface: default);
+        if (emulate)
         {
-            spell.ShowAnimation(animation, pixelXSurface: 0, pixelYSurface: 0, surface: default);
-            if (emulate)
-            {
-                Assert.NotEqual(seed, EngineFixture.Engine.Random.Seed);
-            }
-            else
-            {
-                Assert.Equal(seed, EngineFixture.Engine.Random.Seed);
-            }
+            Assert.NotEqual(seed, EngineFixture.Engine.Random.Seed);
         }
-        finally
+        else
         {
-            spell.CastImages?.Dispose();
+            Assert.Equal(seed, EngineFixture.Engine.Random.Seed);
         }
     }
 

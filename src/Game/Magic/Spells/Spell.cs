@@ -83,7 +83,6 @@ public class Spell(SpellId spellId, CustomNode? owner) : EngineObject(owner), IS
     public override void Dispose()
     {
         CastSounds.Dispose();
-        CastImages.Dispose();
         base.Dispose();
     }
 

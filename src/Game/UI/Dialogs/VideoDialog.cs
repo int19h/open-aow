@@ -102,7 +102,6 @@ public sealed partial class VideoDialog(UIContext ui) : UIModule(ui)
 
     private void RebuildDisplayModes()
     {
-        _displayModes?.Dispose();
         _displayModes = new DisplayModeList();
         ListDisplayModes(_displayModes, 0, 0, pixelFormatId: 16);
     }
@@ -135,9 +134,6 @@ public sealed partial class VideoDialog(UIContext ui) : UIModule(ui)
 
     // AoWVideoDlg.pas:195. ShowModes builds the list again from the desktop at the open.
     public void VideoDialogCreate() => RebuildDisplayModes();
-
-    // AoWVideoDlg.pas:201
-    public void VideoDialogDestroy() => _displayModes?.Dispose();
 
     // AoWVideoDlg.pas:206
     public void CloseButClick()

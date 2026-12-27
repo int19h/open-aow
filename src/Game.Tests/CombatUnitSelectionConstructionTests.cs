@@ -26,7 +26,7 @@ public sealed class CombatUnitSelectionConstructionTests
     }
 
     [Fact]
-    public void StateVirtualSettingsLinkCountOffsetsAndFailureMatchBaseCommit()
+    public void StateVirtualSettingsOffsetsAndFailureMatchBaseCommit()
     {
         SortedDictionary<string, string> actual = [with(StringComparer.Ordinal)];
         for (int fail = 0; fail < 2; fail++)
@@ -40,7 +40,6 @@ public sealed class CombatUnitSelectionConstructionTests
                 EngineFixture.SetPack(null);
             }
 
-            int before = entry.RefCount;
             CombatUnitSelectionControl? value = null;
             string state;
             try
@@ -59,9 +58,8 @@ public sealed class CombatUnitSelectionConstructionTests
                 setScope.Dispose();
             }
             Assert.Equal(fail == 0, actual: value is not null);
-            actual.Add($"fail{fail}", JsonSerializer.Serialize(new { State = state, Before = before, After = entry.RefCount }));
+            actual.Add($"fail{fail}", JsonSerializer.Serialize(new { State = state }));
             value?.Dispose();
-            Assert.Equal(before, entry.RefCount);
         }
         OrderingRecording.Check("CombatUnitSelectionConstruction", actual);
     }

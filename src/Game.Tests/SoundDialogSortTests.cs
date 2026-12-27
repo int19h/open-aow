@@ -51,7 +51,7 @@ public sealed class SoundDialogSortTests
             RtlHost.Files = new LayeredFileSystem(root, userDirectory: user);
             EngineFixture.Engine.StartupDirectory = root + Path.DirectorySeparatorChar;
             AudioHost.BaseSoundEnginePath = EngineFixture.Engine.StartupDirectory;
-            using UIContext ui = new(EngineFixture.Engine);
+            UIContext ui = new(EngineFixture.Engine);
             using Component owner = new();
             dialog = ui.Add(new SoundDialog(ui));
             DialogControls.Fill(dialog, owner);
@@ -78,7 +78,6 @@ public sealed class SoundDialogSortTests
         }
         finally
         {
-            dialog?.SoundDialogDestroy();
             dialog?.Dispose();
             RtlHost.Files = previousFiles;
             EngineFixture.Engine.StartupDirectory = previousStartup;

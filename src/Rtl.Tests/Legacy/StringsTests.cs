@@ -132,11 +132,6 @@ public sealed class StringsTests
         list.Sorted = true;
         _ = list.AddObject("A", item: new object());
         Assert.Equal(1, list.Count);
-        events.Clear();
-        list.Dispose();
-        Assert.Empty(events);
-        Assert.Null(list.OnChange);
-        Assert.Null(list.OnChanging);
     }
 
     [Fact]

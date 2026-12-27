@@ -64,16 +64,8 @@ public sealed class SurfaceRectangleTests
     {
         DataSurface source = MakeSource();
         DataSurface destination = new(DestinationWidth, DestinationHeight, pixelFormatId: PixelFormat.Rgb555, palette: null);
-        try
-        {
-            Assert.Equal(result, copy(source, destination));
-            Check(expected, destination);
-        }
-        finally
-        {
-            source.Dispose();
-            destination.Dispose();
-        }
+        Assert.Equal(result, copy(source, destination));
+        Check(expected, destination);
     }
 
     [Fact]
@@ -147,29 +139,22 @@ public sealed class SurfaceRectangleTests
         DataSurface source = MakeSource();
         DataSurface whole = new(source, rectangle: null);
         DataSurface part = new(source, rectangle: new Rect(1, 1, 3, 3));
-        try
+        Assert.Equal((SourceWidth, SourceHeight), (whole.Width, whole.Height));
+        for (int y = 0; y < SourceHeight; y++)
         {
-            Assert.Equal((SourceWidth, SourceHeight), (whole.Width, whole.Height));
-            for (int y = 0; y < SourceHeight; y++)
+            for (int x = 0; x < SourceWidth; x++)
             {
-                for (int x = 0; x < SourceWidth; x++)
-                {
-                    Assert.Equal(Source(x, y), whole.GetPixelInfo(x, y));
-                }
-            }
-
-            Assert.Equal((2, 2, 1, 1), (part.Width, part.Height, part.X, part.Y));
-            for (int y = 0; y < 2; y++)
-            {
-                for (int x = 0; x < 2; x++)
-                {
-                    Assert.Equal(Source(x + 1, y + 1), part.GetPixelInfo(x, y));
-                }
+                Assert.Equal(Source(x, y), whole.GetPixelInfo(x, y));
             }
         }
-        finally
+
+        Assert.Equal((2, 2, 1, 1), (part.Width, part.Height, part.X, part.Y));
+        for (int y = 0; y < 2; y++)
         {
-            source.Dispose();
+            for (int x = 0; x < 2; x++)
+            {
+                Assert.Equal(Source(x + 1, y + 1), part.GetPixelInfo(x, y));
+            }
         }
     }
 

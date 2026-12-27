@@ -15,8 +15,7 @@ public sealed class LayoutValueTests
     {
         // ImageLib.pas:9517 fills new items with FillChar, so each byte of a new item is the low
         // byte of the default.
-        using FrameTableList frames = new() { DefaultValue = 0x1234 };
-        frames.Count = 2;
+        FrameTableList frames = new() { DefaultValue = 0x1234, Count = 2 };
         Assert.Equal(0x34343434, frames[0]);
         Assert.Equal(0x34343434, frames[1]);
     }

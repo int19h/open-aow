@@ -197,8 +197,6 @@ public sealed class TokenEventFailureTests
             Assert.Contains("TCMeleeToken", actualString: shown.Caption, comparisonType: StringComparison.Ordinal);
             Assert.Contains(errors.Entries, filter: entry => entry.Level == LogLevel.Error && entry.EventId == 35_521 && entry.Error is InvalidOperationException);
             Assert.Equal(0, attacker.MovePoints);
-            MeleeRound round = (MeleeRound)RequireField(typeof(TacticalBattleMeleeMoveTokenEvent), name: "_meleeRound").GetValue(token)!;
-            Assert.Equal(0, round.Count);
         }
         finally
         {

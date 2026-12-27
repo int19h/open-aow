@@ -220,9 +220,6 @@ public partial class Teleport(CustomNode? owner) : Structure(owner)
                     GetEngine().StrategicMap.ShowMessage(messageText);
                     result = false;
                 }
-
-                // { Original frees the path only on normal completion. }
-                path.Dispose();
             }
             else
             {

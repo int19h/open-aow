@@ -176,14 +176,6 @@ public partial class CustomImageLibrary : Component
         Clear();
     }
 
-    // ImageLib.pas:9679
-    public override void Dispose()
-    {
-        Clear();
-        PaletteManager.Dispose();
-        base.Dispose();
-    }
-
     // ImageLib.pas:9686
     public virtual bool Modified
     {
@@ -197,11 +189,6 @@ public partial class CustomImageLibrary : Component
     // ImageLib.pas:9826
     public virtual void Clear()
     {
-        for (int i = _count - 1; i >= 0; i--)
-        {
-            Images[i].Image?.Dispose();
-        }
-
         if (!Status.Contains(ImageLibraryStatuses.LoadingFromFile))
         {
             _fileName = "";
@@ -594,8 +581,6 @@ public partial class CustomImageLibrary : Component
 
         if (reference != -1)
         {
-            Images[index].Image?.Dispose();
-
             Images[index].Image = null;
         }
 
@@ -648,8 +633,6 @@ public partial class CustomImageLibrary : Component
     {
         if (index < _count)
         {
-            Images[index].Image?.Dispose();
-
             DeleteItem(index);
             if (_changeLock == 0)
             {
@@ -687,8 +670,6 @@ public partial class CustomImageLibrary : Component
         {
             SetCount(index + 1);
         }
-
-        Images[index].Image?.Dispose();
 
         Images[index].Image = image;
         Images[index].Reference = -1;
@@ -769,7 +750,6 @@ public partial class CustomImageLibrary : Component
                     LibraryImage image = node.GetImage(0);
                     Images[index].Image = image;
                     node.Delete(0);
-                    node.Dispose();
                 }
 
                 Modified = true;
@@ -805,9 +785,6 @@ public partial class CustomImageLibrary : Component
         {
             if (subIndex >= 0 && subIndex < node.Count)
             {
-                previousImage = node.Images[subIndex];
-                previousImage.Dispose();
-
                 node.Images[subIndex] = image;
                 image.SetOwner(this);
                 Modified = true;
@@ -853,13 +830,11 @@ public partial class CustomImageLibrary : Component
         {
             if (node.ImageClass.ClassId != Engine.Nodes.OwningNode.ClassId)
             {
-                node.GetImage(subIndex).Dispose();
                 node.Delete(subIndex);
                 if (node.Count == 1)
                 {
                     Images[index].Image = node.Images[0];
                     node.Delete(0);
-                    node.Dispose();
                 }
 
                 Modified = true;
@@ -868,7 +843,6 @@ public partial class CustomImageLibrary : Component
             {
                 if (subIndex == 0)
                 {
-                    node.Dispose();
                     Images[index].Image = null;
                 }
             }

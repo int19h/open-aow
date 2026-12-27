@@ -122,7 +122,6 @@ public sealed class StormFinish676Tests(ITestOutputHelper output)
         {
             foreach (int frameCount in new[] { -1, 0, 5, 100 })
             {
-                int linkCount = CountAllImageLinks(ui);
                 int lockCount = map.AILockCount;
                 Storm storm = ui.Engine.GamePack.SpellControl.GetSpell<StormSpell>(spellId).CreateStorm();
                 if (frameCount >= 0)
@@ -137,6 +136,8 @@ public sealed class StormFinish676Tests(ITestOutputHelper output)
                     isOver = !storm.UpdateStorm();
                 }
 
+                // A storm of blasts and a storm of lightning hold a library while they run.
+                Assert.Equal(frameCount >= 0 && storm is BlastStorm or LightningStorm, actual: HoldsImages(storm));
                 Assert.Equal(frameCount == 100, actual: isOver);
                 if (isOver)
                 {
@@ -145,9 +146,9 @@ public sealed class StormFinish676Tests(ITestOutputHelper output)
 
                 storm.Dispose();
                 storm.Dispose();
-                _ = report.AppendLine($"{spellId} after {frameCount} frames: locks={map.AILockCount}, links {linkCount} to {CountAllImageLinks(ui)}");
+                _ = report.AppendLine($"{spellId} after {frameCount} frames: locks={map.AILockCount}, images={HoldsImages(storm)}");
                 Assert.Equal(lockCount, actual: map.AILockCount);
-                Assert.Equal(linkCount, actual: CountAllImageLinks(ui));
+                Assert.False(HoldsImages(storm));
                 Assert.Equal(0, actual: CountStorms(map));
                 CloseAllWindows(form);
             }
@@ -164,34 +165,29 @@ public sealed class StormFinish676Tests(ITestOutputHelper output)
         public override string StormFileName() => "EFFECTS\\MISSING.ILB";
     }
 
-    private static int CountAllImageLinks(UIContext ui)
-    {
-        ImageLibraryManagerList libraries = ui.Engine.GamePack.ImageLibraryManager.DiskList;
-        return Enumerable.Range(0, count: libraries.Count).Sum(index => libraries.Objects[index]?.RefCount ?? 0);
-    }
-
     [InstalledCreateFact]
     public Task AMapThatClosesInAStormGivesTheImagesBack() => RunAlone(static (form, report) =>
     {
         UIContext ui = form.UI;
         StrategicMap map = ui.Engine.StrategicMap;
         Hero caster = PlaceCaster(map);
-        int linkCount = CountImageLinks(ui);
         Cast(map, caster, spellId: SpellId.IceStorm, target: caster.GetLocation());
         Run(form, count: 5);
         QueueWindow(map, reported: static () => { });
-        Note(form, report, label: $"in the storm, links {linkCount} to {CountImageLinks(ui)}");
-        Assert.Equal(1, actual: CountStorms(map));
+        Note(form, report, label: "in the storm");
+        Storm storm = Assert.Single(FindStorms(map));
+        Assert.True(HoldsImages(storm));
         Assert.True(map.HasPendingEventLogs);
         map.ExecutingEventLog += (_, _) => report.AppendLine("a window opened");
 
         string name = SaveName(ui);
         ui.Engine.SaveHsm(name, progress: null, profile: GameProfile.WorldMap);
         Load(ui, name: name);
-        Note(form, report, label: $"loaded, links {CountImageLinks(ui)}");
+        Note(form, report, label: "loaded");
         Assert.NotSame(map, ui.Engine.StrategicMap);
         Assert.DoesNotContain("a window opened", report.ToString(), comparisonType: StringComparison.Ordinal);
-        Assert.Equal(linkCount, actual: CountImageLinks(ui));
+        Assert.True(storm.IsDisposed);
+        Assert.False(HoldsImages(storm));
         AssertWindowsOpen(form, report);
     });
 
@@ -1236,12 +1232,19 @@ public sealed class StormFinish676Tests(ITestOutputHelper output)
         map.Mouse.Down(MouseButton.Left, shift: default, viewX, viewY);
     }
 
-    // The storm libraries that a storm links to and gives back.
-    private static int CountImageLinks(UIContext ui)
+    // Reads whether the storm still holds the library that it took at its start.
+    private static bool HoldsImages(Storm storm) => storm switch
     {
-        ImageLibraryManagerList libraries = ui.Engine.GamePack.ImageLibraryManager.DiskList;
-        return libraries.Objects[libraries.IndexOf("EFFECTS\\STORM1.ILB")]!.RefCount;
-    }
+        BlastStorm blastStorm => ImagesOf(blastStorm) is not null,
+        LightningStorm lightningStorm => ImagesOf(lightningStorm) is not null,
+        _ => false,
+    };
+
+    [UnsafeAccessor(UnsafeAccessorKind.Field, Name = "_stormImages")]
+    private static extern ref readonly CustomImageLibrary? ImagesOf(BlastStorm storm);
+
+    [UnsafeAccessor(UnsafeAccessorKind.Field, Name = "_stormImages")]
+    private static extern ref readonly CustomImageLibrary? ImagesOf(LightningStorm storm);
 
     private static string SaveName(UIContext ui) => FileBoundary.WriteName($"{ui.Engine.StartupDirectory}Save\\Storm676.asg");
 
@@ -1339,7 +1342,9 @@ public sealed class StormFinish676Tests(ITestOutputHelper output)
         Assert.True(spell.ExecuteStormSpell(caster, target.X, target.Y, mapLevel: target.MapLevel));
     }
 
-    private static int CountStorms(StrategicMap map)
+    private static int CountStorms(StrategicMap map) => FindStorms(map).Count;
+
+    private static HashSet<Storm> FindStorms(StrategicMap map)
     {
         HashSet<Storm> storms = [];
         for (int mapLevel = 0; mapLevel < map.MapContainer.LevelCount; mapLevel++)
@@ -1355,7 +1360,7 @@ public sealed class StormFinish676Tests(ITestOutputHelper output)
             }
         }
 
-        return storms.Count;
+        return storms;
     }
 
     private static void Note(MainForm form, StringBuilder report, string label)

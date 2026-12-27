@@ -208,7 +208,6 @@ public sealed class BreathOwnHexTests
 
         public void Dispose()
         {
-            BattleAI.Dispose();
             _combatScope.Dispose();
             _packScope.Dispose();
         }

@@ -1149,28 +1149,20 @@ public partial class Structure(CustomNode? owner) : FixedImageLibraryTerrainMapO
     // Structur.PAS:1688
     public bool ShowBorderImageDeviceContext(int deviceContext, Rect rectangle)
     {
-        bool result = false;
         if (GetBottomBorderImage() is not null)
         {
             int width = rectangle.Right - rectangle.Left;
             int height = rectangle.Bottom - rectangle.Top;
             Dib16Surface surface = new(width, height, pixelFormatId: PixelFormat.Rgb565);
-            try
-            {
-                Rect borderRectangle = new(0, 0, width, height);
-                LockedSurface lockedSurface = surface.Lock().SurfaceOrDefault;
-                result = ShowBorderImage(lockedSurface, rectangle: borderRectangle);
-                _ = surface.Unlock();
-                /* TODO: Implement cell or array backing for this address. */
-                throw new NotImplementedException();
-            }
-            finally
-            {
-                surface.Dispose();
-            }
+            Rect borderRectangle = new(0, 0, width, height);
+            LockedSurface lockedSurface = surface.Lock().SurfaceOrDefault;
+            _ = ShowBorderImage(lockedSurface, rectangle: borderRectangle);
+            _ = surface.Unlock();
+            /* TODO: Implement cell or array backing for this address. */
+            throw new NotImplementedException();
         }
 
-        return result;
+        return false;
     }
 
     // Structur.PAS:1795

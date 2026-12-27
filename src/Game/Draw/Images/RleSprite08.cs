@@ -291,60 +291,52 @@ public sealed class RleSprite08(CustomImageLibrary? owner) : Image08(owner), ILi
         {
             try
             {
-                try
+                _transparentColor = grabInfo.TransparentPixel;
+                Clear();
+                DataLoaded = true;
+                DataWidth = rectangle.Right - rectangle.Left;
+                DataHeight = rectangle.Bottom - rectangle.Top;
+                SetWidthWithoutOverrides(DataWidth);
+                SetHeightWithoutOverrides(DataHeight);
+                FileName = ExtractFileName(grabInfo.FileName);
+                FileIndex = grabInfo.FileIndex;
+                position = 0;
+                count = 0;
+                Rect minRectangle = LockedSurface.MinimizeTransparentRectangle(lockedSurface, searchRectangle: rectangle, _transparentColor);
+                int left = minRectangle.Left;
+                RleLeft = left - rectangle.Left;
+                int top = minRectangle.Top;
+                RleTop = top - rectangle.Top;
+                RleWidth = minRectangle.Right - left;
+                int bottom = minRectangle.Bottom;
+                RleHeight = bottom - top;
+                for (int y = top; y <= bottom - 1; y++)
                 {
-                    _transparentColor = grabInfo.TransparentPixel;
-                    Clear();
-                    DataLoaded = true;
-                    DataWidth = rectangle.Right - rectangle.Left;
-                    DataHeight = rectangle.Bottom - rectangle.Top;
-                    SetWidthWithoutOverrides(DataWidth);
-                    SetHeightWithoutOverrides(DataHeight);
-                    FileName = ExtractFileName(grabInfo.FileName);
-                    FileIndex = grabInfo.FileIndex;
-                    position = 0;
-                    count = 0;
-                    Rect minRectangle = LockedSurface.MinimizeTransparentRectangle(lockedSurface, searchRectangle: rectangle, _transparentColor);
-                    int left = minRectangle.Left;
-                    RleLeft = left - rectangle.Left;
-                    int top = minRectangle.Top;
-                    RleTop = top - rectangle.Top;
-                    RleWidth = minRectangle.Right - left;
-                    int bottom = minRectangle.Bottom;
-                    RleHeight = bottom - top;
-                    for (int y = top; y <= bottom - 1; y++)
+                    // Line is the byte index of row Y in the surface's memory.
+                    int line = lockedSurface.DataIndex + (lockedSurface.Pitch * y);
+                    StartLine();
+                    for (int x = minRectangle.Left, last = minRectangle.Right - 1; x <= last; x++)
                     {
-                        // Line is the byte index of row Y in the surface's memory.
-                        int line = lockedSurface.DataIndex + (lockedSurface.Pitch * y);
-                        StartLine();
-                        for (int x = minRectangle.Left, last = minRectangle.Right - 1; x <= last; x++)
+                        // A locked surface has its pixels.
+                        int pixel = lockedSurface.Data![line + x];
+                        if (pixel != _transparentColor)
                         {
-                            // A locked surface has its pixels.
-                            int pixel = lockedSurface.Data![line + x];
-                            if (pixel != _transparentColor)
-                            {
-                                FlushTransparent();
-                                AddByte((byte)pixel);
-                            }
-                            else
-                            {
-                                count += 1;
-                            }
+                            FlushTransparent();
+                            AddByte((byte)pixel);
                         }
-
-                        EndLine();
+                        else
+                        {
+                            count += 1;
+                        }
                     }
 
-                    Data = MemorySurfaces.Reallocate(Data, byteCount: position);
-                    DataSize = position;
-                    // A surface with 8 bits for a pixel has a palette.
-                    CreateLibraryImagePalette(lockedSurface.Palette!);
+                    EndLine();
                 }
-                finally
-                {
-                    object? temporary = null;
-                    (temporary as IDisposable)?.Dispose();
-                }
+
+                Data = MemorySurfaces.Reallocate(Data, byteCount: position);
+                DataSize = position;
+                // A surface with 8 bits for a pixel has a palette.
+                CreateLibraryImagePalette(lockedSurface.Palette!);
             }
             catch
             {

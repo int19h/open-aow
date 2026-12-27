@@ -9,11 +9,11 @@ public sealed class LinqHandWorldTests
     [Fact]
     public void MapCoordinateSearchKeepsTheFirstMatchAndSkipsSpareDefaults()
     {
-        using MapCoordinateList empty = new();
+        MapCoordinateList empty = [];
         Assert.Equal(-1, empty.IndexOfXY(1, 2));
         Assert.Equal(-1, empty.IndexOf(MapCoordinate.None));
 
-        using MapCoordinateList locations = new();
+        MapCoordinateList locations = [];
         _ = locations.Add(new MapCoordinate(X: 1, Y: 2, MapLevel: 0));
         _ = locations.Add(new MapCoordinate(X: 1, Y: 2, MapLevel: 0));
         _ = locations.Add(new MapCoordinate(X: 1, Y: 2, MapLevel: 1));
@@ -26,7 +26,7 @@ public sealed class LinqHandWorldTests
         Assert.Equal(0, locations.IndexOfXY(1, 2));
         Assert.Equal(0, locations.IndexOf(new MapCoordinate(X: 1, Y: 2, MapLevel: 0)));
 
-        using MapCoordinateList withNone = new();
+        MapCoordinateList withNone = [];
         _ = withNone.Add(MapCoordinate.None);
         _ = withNone.Add(new MapCoordinate(X: 4, Y: 5, MapLevel: 0));
         Assert.Equal(0, withNone.IndexOf(MapCoordinate.None));
@@ -36,10 +36,10 @@ public sealed class LinqHandWorldTests
     [Fact]
     public void IndexOfMapCoordinateKeepsTheFirstMatch()
     {
-        using MapCoordinateList empty = new();
+        MapCoordinateList empty = [];
         Assert.Equal(-1, empty.IndexOfMapCoordinate(1, 2, mapLevel: 0));
 
-        using MapCoordinateList locations = new();
+        MapCoordinateList locations = [];
         _ = locations.Add(new MapCoordinate(X: 1, Y: 2, MapLevel: 0));
         _ = locations.Add(new MapCoordinate(X: 1, Y: 2, MapLevel: 0));
         _ = locations.Add(new MapCoordinate(X: 0, Y: 0, MapLevel: 0));
@@ -49,7 +49,7 @@ public sealed class LinqHandWorldTests
         Assert.Equal(2, locations.IndexOfMapCoordinate(0, 0, mapLevel: 0));
         Assert.Equal(3, locations.IndexOfMapCoordinate(1, 2, mapLevel: 1));
 
-        using MapCoordinateList spareOnly = new();
+        MapCoordinateList spareOnly = [];
         _ = spareOnly.Add(new MapCoordinate(X: 1, Y: 2, MapLevel: 0));
         Assert.True(spareOnly.List.Length > spareOnly.Count);
         Assert.Equal(default, spareOnly.List[spareOnly.Count]);
@@ -59,10 +59,10 @@ public sealed class LinqHandWorldTests
     [Fact]
     public void UsedTerrainCountsStoredTerrainAndSkipsUnusedSlots()
     {
-        using TerrainList empty = new();
+        TerrainList empty = new();
         Assert.Equal(0, empty.UsedTerrain());
 
-        using TerrainList terrain = new();
+        TerrainList terrain = new();
         terrain.SetTerrain(0, terrainNumber: 1);
         terrain.SetTerrain(1, terrainNumber: -1);
         terrain.SetTerrain(2, terrainNumber: 1);
@@ -73,10 +73,10 @@ public sealed class LinqHandWorldTests
     [Fact]
     public void SoundSystemFindKeepsTheFirstNameAndThrowsOnAnEmptySlot()
     {
-        using SoundSystemList empty = new();
+        SoundSystemList empty = [];
         Assert.Null(empty.Find("Wave"));
 
-        using SoundSystemList systems = new();
+        SoundSystemList systems = [];
         SoundSystemClass first = new(name: "Wave", create: static () => throw new InvalidOperationException("unused"));
         SoundSystemClass duplicate = new(name: "Wave", create: static () => throw new InvalidOperationException("unused"));
         SoundSystemClass midi = new(name: "Midi", create: static () => throw new InvalidOperationException("unused"));

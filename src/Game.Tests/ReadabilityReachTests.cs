@@ -150,7 +150,7 @@ public sealed class ReadabilityReachTests
     [Fact]
     public void CombatSpellExecutionReadsTheExecutingBit()
     {
-        using ImageLibraryManager manager = new(null);
+        ImageLibraryManager manager = new(null);
         GamePack pack = EngineFixture.CreateGamePack(manager);
         using IDisposable packScope = EngineFixture.UsePack(pack);
         ReportingSpell spell = new(EngineFixture.Engine);
@@ -179,7 +179,7 @@ public sealed class ReadabilityReachTests
     [Fact]
     public void AHeroRoundReadsTheDamagedBit()
     {
-        using ImageLibraryManager manager = new(null);
+        ImageLibraryManager manager = new(null);
         GamePack pack = EngineFixture.CreateGamePack(manager);
         using IDisposable packScope = EngineFixture.UsePack(pack);
         Battle battle = new(null) { Holder = EngineFixture.Engine };

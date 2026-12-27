@@ -65,19 +65,12 @@ public sealed class MainForm : IGameHost, IDisplayEvents, IDisposable
         SdlSoundSystem.Install(mute, audioOutput);
         LayoutSession layouts = new();
         ui = new(engine);
-        try
+        GameLayouts.Initialize(layouts, ui: ui);
+        if (layouts.Modules.Count != 77)
         {
-            GameLayouts.Initialize(layouts, ui: ui);
-            if (layouts.Modules.Count != 77)
-            {
-                throw new InvalidDataException("The startup requires 77 data modules.");
-            }
+            throw new InvalidDataException("The startup requires 77 data modules.");
         }
-        catch
-        {
-            ui.Dispose();
-            throw;
-        }
+
         MainForm form = new(host, layouts: layouts, ui: ui, playsIntro: playIntro);
         try
         {
@@ -763,7 +756,6 @@ public sealed class MainForm : IGameHost, IDisplayEvents, IDisposable
             registry.SetSfxVolume(UI.SoundDialog.EffectsVolumeSlider.Position);
             registry.SetMusicVolume(UI.SoundDialog.MusicVolumeSlider.Position);
         }
-        UI.Dispose();
         if (GameHost.MainForm == this)
         {
             GameHost.MainForm = null;

@@ -48,7 +48,7 @@ public sealed class ClassesTests
         Assert.Same(list, list.Expand());
         Assert.Equal(9, list.Capacity);
         Assert.Equal("problem 7", Assert.Throws<ArgumentOutOfRangeException>(() => DelphiListCore.Error("problem %d", value: 7)).Message);
-        list.Dispose();
+        list.Clear();
         Assert.Empty(list);
         Assert.Empty(list.List);
     }
@@ -68,8 +68,8 @@ public sealed class ClassesTests
     [Fact]
     public void PersistentAssignDispatchAndNamePaths()
     {
-        using         // CLASSES.PAS:1817..1857.
-                Persistent target = new();
+        // CLASSES.PAS:1817..1857.
+        Persistent target = new();
         Assigned source = new();
         target.Assign(source);
         Assert.Same(target, source.Target);

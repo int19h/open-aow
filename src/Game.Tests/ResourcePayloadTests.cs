@@ -37,7 +37,7 @@ public sealed class ResourcePayloadTests
     public void ASequenceListLoadedThroughTheTreeDrawsWhereTheStreamLoadDraws()
     {
         byte[] payload = Sequences();
-        using ImageSequenceList viaStream = new(null, imageLibrary: null);
+        ImageSequenceList viaStream = new(null, imageLibrary: null);
         BeginLoadPath();
         StreamLoad(viaStream, payload: payload);
         int streamSeed = EngineFixture.Engine.Random.Seed;
@@ -52,7 +52,6 @@ public sealed class ResourcePayloadTests
             Assert.Equal(streamPicture, PresentationRandom.GetSeed(emulate: false));
             Assert.Equal(Indices(viaStream), Indices(viaTree.Sequences));
             Assert.Equal(StreamSaved(viaStream), StreamSaved(viaTree.Sequences));
-            viaTree.Dispose();
         }
 
         // The save writes what SaveToStream writes and draws nothing.
@@ -73,7 +72,6 @@ public sealed class ResourcePayloadTests
         Assert.Equal(Seed, EngineFixture.Engine.Random.Seed);
         Assert.Equal(Seed, PresentationRandom.GetSeed(emulate: false));
         Assert.Equal(3, holder.Sequences.Count);
-        holder.Dispose();
     }
 
     // TTerrainList.SaveToStream (HSEngine.pas:1569) packs the trailing pairs of none and writes the
@@ -106,11 +104,11 @@ public sealed class ResourcePayloadTests
     public void AnImageLibraryLoadsThroughItsStreamLoad()
     {
         byte[] payload = Library();
-        using ImageLibrary viaStream = new(null);
+        ImageLibrary viaStream = new(null);
         viaStream.LoadFromStream(new MemoryStream(payload));
         foreach (ObjectNode tree in Backends("MapObjectResource", tree: Stored("MapObjectResource", property: "ImageLibrary", payload)))
         {
-            using ImageLibrary loaded = new(null);
+            ImageLibrary loaded = new(null);
             TreeReader.Read(tree, objectValue: new Holder((persister, _) => GamePersistence.ImageLibrary(persister, name: "ImageLibrary", library: loaded)), factory: Factory);
             Assert.Equal(viaStream.Count, loaded.Count);
         }
@@ -120,7 +118,7 @@ public sealed class ResourcePayloadTests
     public void AUnitIndexListCollectionIsItsFlatList()
     {
         int[] items = [198, 201, 199, -1, -1, -1, -1, -1, 203, 200];
-        using UnitIndexListCollection source = new();
+        UnitIndexListCollection source = new();
         source.Units.Items.AddRange(items);
         ObjectNode written = TreeWriter.Write(new Holder((persister, _) => GamePersistence.UnitIndexListCollection(persister, name: "Defenders", collection: source)), factory: Factory);
         byte[] payload = Flat(-1, items);
@@ -130,7 +128,7 @@ public sealed class ResourcePayloadTests
         Assert.Equal("""{"count": 10}""", Compact(((JsonObject)document["$original"]!)["Defenders"]!));
         foreach (ObjectNode tree in Backends("StructureResource", tree: Stored("StructureResource", property: "Defenders", payload)))
         {
-            using UnitIndexListCollection loaded = new();
+            UnitIndexListCollection loaded = new();
             TreeReader.Read(tree, objectValue: new Holder((persister, _) => GamePersistence.UnitIndexListCollection(persister, name: "Defenders", collection: loaded)), factory: Factory);
             Assert.Equal(items, loaded.Units.Items);
             Assert.Equal(-1, loaded.Units.Default);
@@ -184,7 +182,7 @@ public sealed class ResourcePayloadTests
     {
         using MemoryStream stream = new(payload);
         using BinaryReader reader = new(stream);
-        list.DestroyItems();
+        list.Clear();
         int count = reader.ReadInt32();
         for (int i = 0; i < count; i++)
         {
@@ -383,12 +381,10 @@ public sealed class ResourcePayloadTests
     }
 
     // One object whose persist body is the adapter under test.
-    private sealed class Holder(Action<IPersister, Holder> body) : IPersistable, IDisposable
+    private sealed class Holder(Action<IPersister, Holder> body) : IPersistable
     {
         public ImageSequenceList Sequences { get; } = new(null, imageLibrary: null);
 
         public void Persist(IPersister persister) => body(persister, this);
-
-        public void Dispose() => Sequences.Dispose();
     }
 }

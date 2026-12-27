@@ -146,8 +146,8 @@ public sealed class Scanner(Component owner) : Control(owner)
     {
         if (_mapSurface is not null && _mapSurface.PixelFormatId != pixelFormat)
         {
-            _objectSurface?.Dispose();
-            _mapSurface.Dispose();
+            // Draw makes the two surfaces together.
+            _objectSurface = null;
             _mapSurface = null;
         }
     }

@@ -294,7 +294,7 @@ public sealed class GameContentStartTests
         string? source = GameContent.Located(root, relative: "Int/TitleScr.ILB");
         Assert.NotNull(source);
         byte[] half = HalfOf(File.ReadAllBytes(source));
-        using ImageLibrary library = new(null);
+        ImageLibrary library = new(null);
         using MemoryStream stream = new(half);
         EndOfStreamException error = Assert.Throws<EndOfStreamException>(() => library.LoadFromStream(stream));
         Assert.Contains("shorter than the length", error.Message, comparisonType: StringComparison.Ordinal);
@@ -311,7 +311,7 @@ public sealed class GameContentStartTests
         float version = BitConverter.ToSingle(body, startIndex: 8);
         Assert.True(version < 4f, userMessage: $"ExplSmll.ILB reports version {version}.");
         BitConverter.GetBytes(body.Length + 64).CopyTo(body, index: 20);
-        using ImageLibrary library = new(null);
+        ImageLibrary library = new(null);
         using MemoryStream stream = new(body);
         Exception? error = Record.Exception(() => library.LoadFromStream(stream));
         Assert.Null(error);
@@ -333,7 +333,7 @@ public sealed class GameContentStartTests
         {
             RtlHost.Files = new PhysicalFileSystem();
             GameReadFailures.Clear();
-            using ImageLibrary library = new(null);
+            ImageLibrary library = new(null);
             using (MemoryStream stream = new(half))
             {
                 EndOfStreamException error = Assert.Throws<EndOfStreamException>(() => library.LoadFromStream(stream));

@@ -80,7 +80,6 @@ public sealed class HashTableReplacementTests
         Assert.Same(added, found);
         Assert.False(list.HashTable.ContainsKey("missing.ilb"));
         Assert.Null(list.LinkToImageLibrary("missing.ilb"));
-        Assert.False(list.ReleaseImageLibrary("missing.ilb"));
         InvalidOperationException duplicate = Assert.Throws<InvalidOperationException>(() => list.AddImageLibraryFile("town.ilb"));
         Assert.Equal("ID already in HashTable", duplicate.Message);
         Assert.Same(added, list.HashTable["TOWN.ILB"]);
