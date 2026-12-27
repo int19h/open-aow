@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.IO.Compression;
 using Aow.Formats;
 using Aow.Formats.Original;
+using Aow.Game.Draw.Images;
 using Aow.Game.Saves;
 using Aow.Platform;
 using Aow.Platform.Import;
@@ -200,7 +201,7 @@ public sealed class MobileImportTests : IDisposable
             Assert.DoesNotContain("A.ILB", GameReadFailures.LoadBlameText, comparisonType: StringComparison.OrdinalIgnoreCase);
             GameReadFailures.Note(@"Images\a.ilb", reason: "cut");
             Assert.Contains("A.ILB", GameReadFailures.LoadBlameText, comparisonType: StringComparison.OrdinalIgnoreCase);
-            GameReadFailures.HandOver(shown.Add);
+            GameReadFailures.HandOver(shown.AddRange);
             Assert.False(GameReadFailures.ShowPending());
             GameReadFailures.BeginLoad();
             GameReadFailures.Note(@"Images\B.ILB", reason: "cut");
@@ -249,34 +250,190 @@ public sealed class MobileImportTests : IDisposable
     }
 
     [Fact]
-    public void ANamedPictureFileComesFirstAndTheDrawTextGoes()
+    public void ALaterAimOfADamagedTargetLibraryQueuesNoDrawMessage()
     {
-        using (DrawFault.IsolateForTests())
+        using IDisposable faults = DrawFault.IsolateForTests();
+        WarningLogger logs = new();
+        using IDisposable logScope = logs.Isolate();
+        DrawFault.Reporting = true;
+        List<string> shown = [];
+        DrawFault.ShowMessage = shown.Add;
+        GameReadFailures.Open();
+        GameReadFailures.Clear();
+        CustomImageLibrary library = new(owner: null);
+        try
         {
-            DrawFault.Reporting = true;
-            List<string> shown = [];
-            DrawFault.ShowMessage = shown.Add;
-            GameReadFailures.Open();
+            string held = Path.Combine(_root, "Images", "TargHex.ILB");
+            library.FileName = Path.Combine("Images", "TargHex.ILB");
+            Assert.True(library.FileName.Contains("TargHex.ILB", comparisonType: StringComparison.OrdinalIgnoreCase));
+            GameReadFailures.HandOver(names => shown.Add(ImportScreenText.LateFiles(names, offerAgain: false)));
+            GameReadFailures.Note(held, reason: "cut");
+            Assert.True(GameReadFailures.Holds(library.FileName));
+            RecordMiss(library, itemKind: "Target");
+            RecordPlainDraw();
+            MainForm.ShowPendingMessages();
+            Assert.Equal(2, shown.Count);
+            Assert.Contains("TargHex.ILB", shown[0], comparisonType: StringComparison.OrdinalIgnoreCase);
+            Assert.Contains("pictures", shown[0], comparisonType: StringComparison.Ordinal);
+            Assert.DoesNotContain("while drawing", shown[0], comparisonType: StringComparison.Ordinal);
+            Assert.Contains("while drawing", shown[1], comparisonType: StringComparison.Ordinal);
+            Assert.Contains(logs.Errors, error => error is MissingPictureException);
+
+            shown.Clear();
+            logs.Errors.Clear();
+            DrawFault.ResetForGame();
+            GameReadFailures.BeginLoad();
+            GameReadFailures.Note(held, reason: "cut");
+            RecordMiss(library, itemKind: "Target");
+            MainForm.ShowPendingMessages();
+            Assert.Empty(shown);
+            MissingPictureException miss = Assert.IsType<MissingPictureException>(Assert.Single(logs.Errors, error => error is MissingPictureException));
+            Assert.Contains("TargHex.ILB", miss.Message, comparisonType: StringComparison.OrdinalIgnoreCase);
+            Assert.Contains("no image at index", miss.Message, comparisonType: StringComparison.Ordinal);
+        }
+        finally
+        {
+            library.Dispose();
+            DrawFault.ShowMessage = null;
+            DrawFault.Reporting = false;
             GameReadFailures.Clear();
-            try
-            {
-                GameReadFailures.HandOver(name => shown.Add(ImportScreenText.LateFile(name, offerAgain: false)));
-                GameReadFailures.Note(@"Images\TargHex.ILB", reason: "cut");
-                Assert.True(DrawFault.Record(new InvalidDataException("cut picture"), itemKind: "Target"));
-                MainForm.ShowPendingMessages();
-                string message = Assert.Single(shown);
-                Assert.Contains("TARGHEX.ILB", message, comparisonType: StringComparison.OrdinalIgnoreCase);
-                Assert.Contains("pictures", message, comparisonType: StringComparison.Ordinal);
-                Assert.DoesNotContain("while drawing", message, comparisonType: StringComparison.Ordinal);
-                DrawFault.ShowPending();
-                _ = Assert.Single(shown);
-            }
-            finally
-            {
-                DrawFault.ShowMessage = null;
-                DrawFault.Reporting = false;
-                GameReadFailures.Clear();
-            }
+        }
+    }
+
+    [Fact]
+    public void FilesWaitingInOneFrameShareOneMessage()
+    {
+        GameReadFailures.Open();
+        GameReadFailures.Clear();
+        Action<string> savedMessage = LegacyApplication.MessageHandler;
+        List<string> shown = [];
+        string folder = Path.Combine(_root, "game");
+        try
+        {
+            Assert.Equal(
+                ImportScreenText.LateFile(@"Images\TargHex.ILB", offerAgain: false),
+                ImportScreenText.LateFiles([@"Images\TargHex.ILB"], offerAgain: false));
+            Assert.Equal(
+                "The game files ELVWR.ILB, NYMPH.ILB and ELVHE.ILB are damaged. Their pictures are missing.",
+                ImportScreenText.LateFiles(
+                    [@"Images\UNITS\Elv\ELVWR.ILB", @"Images\UNITS\Elv\NYMPH.ILB", @"Images\UNITS\Elv\ELVHE.ILB"],
+                    offerAgain: false));
+            Assert.Equal(
+                "The game files ELVWR.ILB and ResStr.mld are damaged.",
+                ImportScreenText.LateFiles([@"Images\UNITS\Elv\ELVWR.ILB", @"Dict\ResStr.mld"], offerAgain: false));
+            Assert.Equal(
+                "The game files ResStr.mld and Brief.mld are damaged.",
+                ImportScreenText.LateFiles([@"Dict\ResStr.mld", @"Dict\Brief.mld"], offerAgain: false));
+
+            LegacyApplication.MessageHandler = shown.Add;
+            ImportScreenText.WatchLateFiles(folder, offerAgain: true);
+            GameReadFailures.Note(@"Images\UNITS\Elv\ELVWR.ILB", reason: "cut");
+            GameReadFailures.Note(@"Images\UNITS\Elv\NYMPH.ILB", reason: "cut");
+            GameReadFailures.Note(@"Images\UNITS\Elv\ELVHE.ILB", reason: "cut");
+            Assert.True(GameReadFailures.ShowPending());
+            string message = Assert.Single(shown);
+            Assert.Equal(
+                "The game files ELVWR.ILB, NYMPH.ILB and ELVHE.ILB are damaged. Their pictures are missing.\n\nThe next start offers to add the game files again.",
+                message);
+            Assert.True(File.Exists(Path.TrimEndingDirectorySeparator(Path.GetFullPath(folder)) + ".reimport"));
+            Assert.False(GameReadFailures.ShowPending());
+
+            shown.Clear();
+            GameReadFailures.Note(@"Dict\ResStr.mld", reason: "cut");
+            GameReadFailures.Note(@"Images\UNITS\Elv\ELVSW.ILB", reason: "cut");
+            Assert.True(GameReadFailures.ShowPending());
+            Assert.Equal(
+                "The game files ResStr.mld and ELVSW.ILB are damaged.\n\nThe next start offers to add the game files again.",
+                Assert.Single(shown));
+            Assert.DoesNotContain("pictures", shown[0], comparisonType: StringComparison.Ordinal);
+            Assert.DoesNotContain("texts", shown[0], comparisonType: StringComparison.Ordinal);
+
+            shown.Clear();
+            GameReadFailures.Note(@"User\face.oail", reason: "cut");
+            GameReadFailures.Note(@"Images\GENERAL.ILB", reason: "cut");
+            Assert.True(GameReadFailures.ShowPending());
+            Assert.Equal(
+                ImportScreenText.LateFile(@"Images\GENERAL.ILB", offerAgain: true),
+                Assert.Single(shown));
+            Assert.DoesNotContain("face.oail", shown[0], comparisonType: StringComparison.OrdinalIgnoreCase);
+        }
+        finally
+        {
+            LegacyApplication.MessageHandler = savedMessage;
+            GameReadFailures.Clear();
+        }
+    }
+
+    [Fact]
+    public void ADamagedCombatLibraryLogsTheMissAndQueuesNoDrawMessage()
+    {
+        using IDisposable faults = DrawFault.IsolateForTests();
+        WarningLogger logs = new();
+        using IDisposable logScope = logs.Isolate();
+        DrawFault.Reporting = true;
+        List<string> shown = [];
+        DrawFault.ShowMessage = shown.Add;
+        GameReadFailures.Open();
+        GameReadFailures.Clear();
+        string savedBase = ImageLibraries.BaseImageLibraryPath;
+        ImageLibraries.BaseImageLibraryPath = "";
+        string full = Path.GetFullPath(Path.Combine(_root, "COMBAT.ILB"));
+        // Three bytes, the start of an ILB header, so the load ends on the short read.
+        File.WriteAllBytes(full, bytes: [3, 0x49, 0x4C]);
+        CustomImageLibrary combat = new(owner: null);
+        CustomImageLibrary general = new(owner: null);
+        try
+        {
+            _ = Assert.ThrowsAny<Exception>(() => combat.LoadFromFile(full));
+            Assert.False(string.IsNullOrEmpty(combat.FileName));
+            Assert.EndsWith("COMBAT.ILB", combat.FileName, comparisonType: StringComparison.OrdinalIgnoreCase);
+            GameReadFailures.Note(full, reason: "cut");
+            Assert.True(GameReadFailures.Holds(combat.FileName), userMessage: combat.FileName);
+            RecordMiss(combat, itemKind: "TacticalBattleUnitHexSprite");
+            DrawFault.ShowPending();
+            Assert.Empty(shown);
+            Assert.Contains(logs.Errors, error => error is MissingPictureException miss
+                && miss.Message.Contains("COMBAT.ILB", comparisonType: StringComparison.OrdinalIgnoreCase));
+
+            general.FileName = Path.Combine("Images", "GENERAL.ILB");
+            Assert.False(GameReadFailures.Holds(general.FileName));
+            RecordMiss(general, itemKind: "General");
+            DrawFault.ShowPending();
+            string message = Assert.Single(shown);
+            Assert.Contains("while drawing", message, comparisonType: StringComparison.Ordinal);
+        }
+        finally
+        {
+            combat.Dispose();
+            general.Dispose();
+            ImageLibraries.BaseImageLibraryPath = savedBase;
+            DrawFault.ShowMessage = null;
+            DrawFault.Reporting = false;
+            GameReadFailures.Clear();
+        }
+    }
+
+    private static void RecordMiss(CustomImageLibrary library, string itemKind)
+    {
+        try
+        {
+            _ = ImageDraw.Required(library, index: 1);
+        }
+        catch (Exception error)
+        {
+            Assert.True(DrawFault.Record(error, itemKind: itemKind));
+        }
+    }
+
+    private static void RecordPlainDraw()
+    {
+        try
+        {
+            throw new InvalidOperationException("cursor");
+        }
+        catch (Exception error)
+        {
+            Assert.True(DrawFault.Record(error, itemKind: "Cursor"));
         }
     }
 

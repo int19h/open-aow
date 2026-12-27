@@ -82,14 +82,42 @@ public static class ImportScreenText
     }
 
     /// <summary>
-    /// After the host ask, each new game file is one message at the next frame. A phone writes the
-    /// reimport mark for that file. A player file is not a game file and writes no mark.
+    /// The files that waited for one frame. One file keeps its own sentence. A group of picture
+    /// files lists each name and says that their pictures are missing. Any other group says only
+    /// that the files are damaged. On a phone the same message says the next start offers the files again.
+    /// </summary>
+    public static string LateFiles(IReadOnlyList<string> fileNames, bool offerAgain)
+    {
+        if (fileNames.Count <= 1)
+        {
+            return fileNames.Count == 0 ? "" : LateFile(fileNames[0], offerAgain: offerAgain);
+        }
+
+        string listed = Listed(fileNames);
+        string group = AllPictures(fileNames)
+            ? $"The game files {listed} are damaged. Their pictures are missing."
+            : $"The game files {listed} are damaged.";
+        return offerAgain ? group + "\n\nThe next start offers to add the game files again." : group;
+    }
+
+    /// <summary>
+    /// After the host ask, the game files that wait for a frame are one message. A phone writes
+    /// the reimport mark once for that message. A player file is not a game file and writes no mark.
     /// </summary>
     public static void WatchLateFiles(string gameFolder, bool offerAgain)
     {
-        GameReadFailures.HandOver(name =>
+        GameReadFailures.HandOver(names =>
         {
-            if (GameReadFailures.IsPlayerFile(name))
+            List<string> game = [];
+            foreach (string name in names)
+            {
+                if (!GameReadFailures.IsPlayerFile(name))
+                {
+                    game.Add(name);
+                }
+            }
+
+            if (game.Count == 0)
             {
                 return;
             }
@@ -106,7 +134,7 @@ public static class ImportScreenText
                 }
             }
 
-            LegacyApplication.ShowMessage(LateFile(name, offerAgain: offerAgain));
+            LegacyApplication.ShowMessage(LateFiles(game, offerAgain: offerAgain));
         });
     }
 
@@ -145,6 +173,30 @@ public static class ImportScreenText
         int slashOther = fileName.LastIndexOf('/');
         int cut = Math.Max(slash, slashOther);
         return cut < 0 ? fileName : fileName[(cut + 1)..];
+    }
+
+    private static bool AllPictures(IReadOnlyList<string> fileNames)
+    {
+        foreach (string name in fileNames)
+        {
+            if (!Bare(name).EndsWith(".ilb", comparisonType: StringComparison.OrdinalIgnoreCase))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    private static string Listed(IReadOnlyList<string> fileNames)
+    {
+        string[] bare = new string[fileNames.Count];
+        for (int i = 0; i < fileNames.Count; i++)
+        {
+            bare[i] = Bare(fileNames[i]);
+        }
+
+        return string.Join(", ", values: bare[..^1]) + " and " + bare[^1];
     }
 }
 

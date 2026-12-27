@@ -6,8 +6,9 @@ namespace Aow.Rtl;
 
 // One record for a draw the game can skip. The key is the item kind, the exception type and the
 // first port frame outside the throw helpers and outside ImageDraw. The playable host logs each
-// key once and tells the player once, after the frame, with InputFault.DrawMessage. A test host
-// leaves Reporting false.
+// key once and tells the player once, after the frame, with InputFault.DrawMessage. A missing
+// picture of a library the read-failure list holds is logged and not queued. A test host leaves
+// Reporting false.
 public static class DrawFault
 {
     public const int KeyCap = 64;
@@ -31,6 +32,11 @@ public static class DrawFault
             return true;
         }
         HostLog.HostError(RtlHost.Logger, error: error, location: key);
+        if (error is MissingPictureException missing && GameReadFailures.Holds(missing.LibraryFile))
+        {
+            return true;
+        }
+
         Current.Queue(InputFault.DrawMessage(LogPath));
         return true;
     }
@@ -51,9 +57,6 @@ public static class DrawFault
             HostLog.HostError(RtlHost.Logger, error: shown, location: "DrawFault.ShowPending");
         }
     }
-
-    /// <summary>Drops the waiting draw text of this frame. A later frame can still report a draw.</summary>
-    public static void DropPending() => Current.DropPending();
 
     internal static void ResetForGame() => Current.ClearKeys();
 
@@ -130,17 +133,6 @@ public static class DrawFault
             string? text = _pending;
             _pending = null;
             return text;
-        }
-
-        public void DropPending()
-        {
-            if (_pending is null)
-            {
-                return;
-            }
-
-            _pending = null;
-            _told = false;
         }
 
         public void ClearKeys()

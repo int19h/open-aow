@@ -93,10 +93,19 @@ internal static class ImageDraw
     internal static LibraryImage RequiredChild(LibraryImage? image, int index)
         => image ?? MissingRequired(library: null, index: index, child: true);
 
+    // A library names its file, so the draw recorder can leave out a picture of a file it already holds.
     [DoesNotReturn]
     [MethodImpl(MethodImplOptions.NoInlining)]
     private static LibraryImage MissingRequired(CustomImageLibrary? library, int index, bool child)
-        => throw new InvalidOperationException(Describe(library, index, skipped: false, child: child, needMessage: true));
+    {
+        string message = Describe(library, index, skipped: false, child: child, needMessage: true);
+        if (library is not null && !child)
+        {
+            throw new MissingPictureException(message, libraryFile: library.FileName);
+        }
+
+        throw new InvalidOperationException(message);
+    }
 
     [MethodImpl(MethodImplOptions.NoInlining)]
     private static LibraryImage? MissingOptional(CustomImageLibrary? library, int index)

@@ -455,17 +455,10 @@ public sealed class MainForm : IGameHost, IDisplayEvents, IDisposable
         }
     }
 
-    /// <summary>
-    /// The named file comes first. When a file was told, the waiting draw text of this frame goes.
-    /// </summary>
+    /// <summary>Named files come first. A draw message that is still waiting follows them.</summary>
     internal static void ShowPendingMessages()
     {
-        if (GameReadFailures.ShowPending())
-        {
-            DrawFault.DropPending();
-            return;
-        }
-
+        _ = GameReadFailures.ShowPending();
         DrawFault.ShowPending();
     }
 

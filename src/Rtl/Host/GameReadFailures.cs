@@ -16,8 +16,9 @@ namespace Aow.Rtl.Host;
 /// <see cref="HoldsSetFile"/> is true when a set file of the set loaded now is recorded. The unit check
 /// uses it and shows no box for each missing unit.
 /// After <see cref="HandOver"/>, each new game file is queued once. A known name is not queued again.
-/// <see cref="ShowPending"/> tells the host after the frame and returns whether a file was told.
+/// <see cref="ShowPending"/> delivers every name that waited for the frame, as one list.
 /// The platform owns the words and the reimport mark.
+/// <see cref="Holds"/> is true for a file in the list. A relative library name matches a held path that ends with it.
 /// <see cref="IsPlayerFile"/> reads only the part of the path below <see cref="UseGameFolder"/>.
 /// </remarks>
 public static class GameReadFailures
@@ -50,12 +51,7 @@ public static class GameReadFailures
     public static void Open() => _ = StateNow();
 
     /// <summary>Starts one load. The next call starts another.</summary>
-    public static void BeginLoad()
-    {
-        State state = StateNow();
-        state.Generation++;
-        state.LoadGeneration = state.Generation;
-    }
+    public static void BeginLoad() => StateNow().Generation++;
 
     public static void Clear()
     {
@@ -63,7 +59,6 @@ public static class GameReadFailures
         state.Entries.Clear();
         state.Pending.Clear();
         state.Generation = 0;
-        state.LoadGeneration = 0;
         state.HandedOver = false;
         state.Tell = null;
     }
@@ -88,9 +83,9 @@ public static class GameReadFailures
                 || part.Equals("User", comparisonType: StringComparison.OrdinalIgnoreCase));
 
     /// <summary>
-    /// The host has asked. Later game files are reported once, after the frame, through <paramref name="tell"/>.
+    /// The host has asked. Files noted after this wait for the frame, and <paramref name="tell"/> receives every name that waited.
     /// </summary>
-    public static void HandOver(Action<string> tell)
+    public static void HandOver(Action<IReadOnlyList<string>> tell)
     {
         State state = StateNow();
         state.Tell = tell;
@@ -99,8 +94,8 @@ public static class GameReadFailures
     }
 
     /// <summary>
-    /// Delivers each queued file once. The frame calls this before the draw-fault message.
-    /// Returns whether a file was told.
+    /// Delivers the files that waited for this frame, as one list. The frame calls this before the draw-fault message.
+    /// Returns whether the list was delivered.
     /// </summary>
     public static bool ShowPending()
     {
@@ -110,23 +105,35 @@ public static class GameReadFailures
             return false;
         }
 
-        Failure[] due = [.. state.Pending];
+        string[] names = [.. state.Pending.Select(static entry => entry.Name)];
         state.Pending.Clear();
-        bool told = false;
-        foreach (Failure entry in due)
+        try
         {
-            try
-            {
-                state.Tell(entry.Name);
-                told = true;
-            }
-            catch (Exception shown)
-            {
-                HostLog.HostError(RtlHost.Logger, error: shown, location: "GameReadFailures.ShowPending");
-            }
+            state.Tell(names);
+            return true;
+        }
+        catch (Exception shown)
+        {
+            HostLog.HostError(RtlHost.Logger, error: shown, location: "GameReadFailures.ShowPending");
+            return false;
+        }
+    }
+
+    /// <summary>
+    /// True when <paramref name="fileName"/> is a held file. A relative name matches a held path that ends with it.
+    /// </summary>
+    internal static bool Holds(string fileName)
+    {
+        if (fileName.Length == 0 || s_state.Value is not State state)
+        {
+            return false;
         }
 
-        return told;
+        string asked = fileName.Replace('/', '\\');
+        return state.Entries.Exists(entry =>
+            entry.Name.Equals(asked, comparisonType: StringComparison.OrdinalIgnoreCase)
+            || entry.Name.EndsWith("\\" + asked, comparisonType: StringComparison.OrdinalIgnoreCase)
+            || asked.EndsWith("\\" + entry.Name, comparisonType: StringComparison.OrdinalIgnoreCase));
     }
 
     /// <summary>Records <paramref name="fileName"/> once and writes one log line. A known name takes the generation of now.</summary>
@@ -178,7 +185,7 @@ public static class GameReadFailures
     }
 
     private static bool Blamed(State state, Failure entry)
-        => entry.SetFile || (state.LoadGeneration > 0 && entry.Generation >= state.LoadGeneration);
+        => entry.SetFile || (state.Generation > 0 && entry.Generation >= state.Generation);
 
     private static string Join(IEnumerable<Failure> entries)
         => string.Join(", ", values: entries.Select(entry => entry.Name));
@@ -204,12 +211,10 @@ public static class GameReadFailures
 
         public int Generation { get; set; }
 
-        public int LoadGeneration { get; set; }
-
         public string GameFolder { get; set; } = "";
 
         public bool HandedOver { get; set; }
 
-        public Action<string>? Tell { get; set; }
+        public Action<IReadOnlyList<string>>? Tell { get; set; }
     }
 }
