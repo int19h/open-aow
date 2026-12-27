@@ -1,4 +1,5 @@
 using Aow.Platform;
+using Aow.Platform.Import;
 using Aow.Platform.Logging;
 using Aow.Rtl;
 using Aow.Rtl.Host;
@@ -11,6 +12,7 @@ internal static class Program
     public static int Main(string[] arguments)
     {
         ProcessSafety.Initialize();
+        GameReadFailures.Open();
         DisplayModeRequest requestedMode = DisplayModeRequest.Read(arguments);
         if (requestedMode.Conflict)
         {
@@ -36,6 +38,7 @@ internal static class Program
         }
         GateSwitches.Enter("Game", arguments);
         StreamWriter? fileLog = null;
+        bool playing = false;
         try
         {
             if (Value(arguments, name: "--file-log") is { } fileLogPath)
@@ -104,16 +107,50 @@ internal static class Program
 
             // A mode from the command line, the device's included, applies to this run only.
             bool? fullscreen = requestedSize.Fullscreen(requestedMode.Fullscreen);
+            // Set before Create. A file that fails while the engine starts is still told after the host
+            // is gone. A tool run returns above and stays silent.
+            playing = true;
             using SdlHost host = SdlHost.ForPlayer(root, userDirectory: single ?? Value(arguments, name: "--user-data"), scale, fullscreen: fullscreen, vsync: arguments.Contains("--no-vsync") ? false : null, loggerFactory: loggerFactory, displayModeForced: fullscreen is not null, minimumImage: (requestedSize.MinimumWidth, requestedSize.MinimumHeight));
             RtlHost.InstallHost(host);
             using MainForm form = MainForm.Create(host.Display, argument: arguments.FirstOrDefault(MainForm.IsSaveName) ?? "", mute: arguments.Contains("--mute"), audioOutput: true, playIntro: true);
-            form.Run(frames);
+            // Create presents the first frame. A game file that did not read is one message, then the title.
+            if (ImportScreenText.DesktopDamagedFiles() is { } damaged)
+            {
+                LegacyApplication.ShowMessage(damaged);
+            }
+
+            // Create has returned. An error while the program closes is a log line.
+            playing = false;
+
+            ImportScreenText.WatchLateFiles(root, offerAgain: false);
+            try
+            {
+                form.Run(frames);
+            }
+            catch (Exception error)
+            {
+                HostLog.HostError(loggerFactory.CreateLogger("OpenAoW"), error: error, location: "Program.Main");
+                return 1;
+            }
+
             Console.WriteLine($"Title scene: presented {form.Display.PresentedFrames} frames, mute={arguments.Contains("--mute")}");
             return 0;
         }
         catch (Exception error)
         {
             HostLog.HostError(loggerFactory.CreateLogger("OpenAoW"), error: error, location: "Program.Main");
+            if (ImportScreenText.DesktopOuterMessage(playing, error: error) is { } text)
+            {
+                try
+                {
+                    HostErrorBox.Show(text);
+                }
+                catch (Exception shown)
+                {
+                    HostLog.HostError(loggerFactory.CreateLogger("OpenAoW"), error: shown, location: "Program.Main");
+                }
+            }
+
             return 1;
         }
         finally

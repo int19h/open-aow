@@ -1,4 +1,5 @@
 using System.Text;
+using System.Text.RegularExpressions;
 
 namespace Aow.Formats;
 
@@ -69,6 +70,61 @@ public sealed record FormatDiagnostic(string Code, string Message)
         }
 
         return text.ToString();
+    }
+
+    /// <summary>
+    /// The sentence a player reads. The member path and the refused value stay. The file path is
+    /// left out where the message is made. The log keeps the file path and the code. An empty
+    /// message says the file was not read.
+    /// </summary>
+    public string PlayerSentence()
+    {
+        string sentence = Message.Length > 0 ? Message : "The file was not read.";
+        if (Path is { Length: > 0 } path && !sentence.Contains(path, comparisonType: StringComparison.Ordinal))
+        {
+            sentence = $"{sentence} {path}.";
+        }
+
+        return Value is { Length: > 0 } value ? $"{sentence} Value: {value}." : sentence;
+    }
+
+    /// <summary>
+    /// The text of a system error with the file path left out. A quoted path is left out, and so is
+    /// <paramref name="fileName"/> when that pattern does not match. An empty result says the file
+    /// is not there.
+    /// </summary>
+    public static string WithoutPath(Exception error, string fileName)
+    {
+        string text = Regex.Replace(error.Message, pattern: "( :)? '.*'", replacement: "");
+        text = StripKnown(text, fileName: fileName);
+        text = text.Replace("''", newValue: "", comparisonType: StringComparison.Ordinal);
+        text = text.Replace("\"\"", newValue: "", comparisonType: StringComparison.Ordinal);
+        text = text.Replace(" .", newValue: ".", comparisonType: StringComparison.Ordinal);
+        text = text.Trim().TrimEnd(':').Trim();
+        return text.Length == 0 ? "The file is not there." : text;
+    }
+
+    private static string StripKnown(string text, string fileName)
+    {
+        if (fileName.Length == 0)
+        {
+            return text;
+        }
+
+        text = text.Replace(fileName, newValue: "", comparisonType: StringComparison.OrdinalIgnoreCase);
+        string slashed = fileName.Replace('\\', '/');
+        if (!string.Equals(slashed, fileName, comparisonType: StringComparison.Ordinal))
+        {
+            text = text.Replace(slashed, newValue: "", comparisonType: StringComparison.OrdinalIgnoreCase);
+        }
+
+        string backslashed = fileName.Replace('/', '\\');
+        if (!string.Equals(backslashed, fileName, comparisonType: StringComparison.Ordinal))
+        {
+            text = text.Replace(backslashed, newValue: "", comparisonType: StringComparison.OrdinalIgnoreCase);
+        }
+
+        return text;
     }
 }
 

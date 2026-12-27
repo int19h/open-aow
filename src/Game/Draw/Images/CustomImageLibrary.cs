@@ -1,6 +1,7 @@
 // Translated from ImageLib.pas.
 using System.Diagnostics.CodeAnalysis;
 using Aow.Rtl;
+using Aow.Rtl.Host;
 using static Aow.Rtl.DelphiMemory;
 using static Aow.Rtl.DelphiPaths;
 using static Aow.Rtl.DelphiStreams;
@@ -102,9 +103,19 @@ public partial class CustomImageLibrary : Component
                 }
                 catch (Exception error)
                 {
-                    string text = $"Error loading: {GetFullFileName()}";
-                    HostLog.CaughtFailureAtSite(RtlHost.Logger, error: error, text: text);
-                    ShowMessage(text);
+                    ReadFailed = true;
+                    string fullName = GetFullFileName();
+                    if (GameReadFailures.IsPlayerFile(fullName))
+                    {
+                        string text = $"Error loading: {fullName}";
+                        HostLog.CaughtFailureAtSite(RtlHost.Logger, error: error, text: text);
+                        ShowMessage(text);
+                    }
+                    else
+                    {
+                        GameReadFailures.NoteGameFile(fullName, reason: error.Message);
+                    }
+
                     _fileName = "";
                 }
             }
@@ -220,6 +231,13 @@ public partial class CustomImageLibrary : Component
         Reloading = Status.Contains(ImageLibraryStatuses.LoadingFromFile) && _loadOnDemand;
         int startPosition = (int)stream.Position;
         stream.ReadExactly(Bytes.Of(ref header));
+        // Version 4 stores the file length. Earlier versions leave Size unused, so the check stays on version 4.
+        bool version4 = header.Version is >= 4f and < 5f;
+        if (version4 && stream.CanSeek && header.Size > header.HeaderSize && stream.Length < (long)startPosition + header.Size)
+        {
+            throw new EndOfStreamException("The image library is shorter than the length in its header.");
+        }
+
         _ = stream.Seek(header.HeaderSize + startPosition, origin: SeekOrigin.Begin);
         if ((double)header.Version < 4)
         {
@@ -352,6 +370,7 @@ public partial class CustomImageLibrary : Component
     // ImageLib.pas:10079
     public virtual void LoadFromFile(string fileName)
     {
+        ReadFailed = false;
         Stream stream = new FastLoadFileStream(fileName);
         try
         {
@@ -916,6 +935,8 @@ public partial class CustomImageLibrary : Component
     public bool Reloading { get; private set; }
     public bool LoadOnDemand { get => _loadOnDemand; set => SetLoadOnDemand(value); }
     public string FileName { get => _fileName; set => SetFileName(value); }
+
+    internal bool ReadFailed { get; set; }
 
     internal static int UpdateImage(CustomImageLibrary imageLibrary, LibraryImage image)
     {

@@ -1,7 +1,7 @@
 // Translated from ImageLib.pas.
 using Aow.Engine.Collections;
-
 using Aow.Rtl;
+using Aow.Rtl.Host;
 using static Aow.Rtl.DelphiTextCompare;
 
 namespace Aow.Game.Draw.Images;
@@ -99,9 +99,17 @@ public sealed class ImageLibraryManagerList(ImageLibraryManager owner) : DelphiS
                 }
                 catch (Exception error)
                 {
-                    string text = $"Error loading: {_owner.SearchPath}{fileName}";
-                    HostLog.CaughtFailure(RtlHost.Logger, error: error, text: text);
-                    throw new IOException(text);
+                    managerObject.ImageLibrary.ReadFailed = true;
+                    string fullName = _owner.SearchPath + fileName;
+                    if (GameReadFailures.IsPlayerFile(fullName))
+                    {
+                        string text = $"Error loading: {fullName}";
+                        HostLog.CaughtFailure(RtlHost.Logger, error: error, text: text);
+                        throw new IOException(text);
+                    }
+
+                    // The library object stays empty. A throw here stops the title before the host asks.
+                    GameReadFailures.NoteGameFile(fullName, reason: error.Message);
                 }
             }
 
