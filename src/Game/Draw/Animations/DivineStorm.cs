@@ -15,8 +15,8 @@ public class DivineStorm(CustomNode? owner) : BlastStorm(owner)
     public new const int ClassId = 135_740;
 
     // Storms.pas:618
-    public override sbyte ChangeStormTerrain(MapField mapField, sbyte terrainType, sbyte overlayType)
-        => terrainType is not 6 and not 0 ? (sbyte)1 : terrainType;
+    public override TerrainType? ChangeStormTerrain(MapField mapField, TerrainType? terrainType, OverlayType? overlayType)
+        => terrainType is not (TerrainType.Ice or TerrainType.Water) ? TerrainType.Grass : terrainType;
 
     // Storms.pas:624
     public override string StormFileName() => "EFFECTS\\STORMLGT.ILB";

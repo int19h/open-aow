@@ -200,7 +200,7 @@ public sealed class InvariantFlowTests
 
         // Split one non-leader unit into a solo army so no leader masks its low morale.
         (Army soloArmy, Troop soloUnit) = PrepareSingleUnitArmyOffStructure(session, player: player, playerId: playerId);
-        int race = soloUnit.GetRace();
+        int race = Assert.NotNull(soloUnit.GetRace());
         Assert.True(race >= 0);
         map.Races.GetRace(race).SetPlayerRelationValue(playerId, relationValue: 0);
         _ = soloUnit.UpdateMoraleValue();
@@ -283,7 +283,7 @@ public sealed class InvariantFlowTests
         AssertDetectsBreak(
             map,
             expectedRule: "player-slots",
-            breakState: () => map.TurnOrder.Add(1),
+            breakState: () => map.TurnOrder.Add(PlayerId.Player1),
             restoreState: () => map.TurnOrder.RemoveAt(map.TurnOrder.Count - 1));
     }
 

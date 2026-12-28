@@ -98,13 +98,7 @@ public sealed class Player : EngineObject, IOwned<PlayerCollection>, IOwnedSink<
         PbemSettings = new PbemPlayerSettings(null) { Holder = CreationHolder() };
         LegacyRelations = [];
         HeroEmerging = false;
-        BaseHeroJoinDay = -1;
-        HeroJoinDay = -1;
-        PlayerRace = -1;
-        {
-            View = View with { X = -1 };
-            View = View with { Y = -1 };
-        }
+        View = new(MapCoordinate.None.X, MapCoordinate.None.Y, MapLevel: 0);
     }
 
     private int _updateCount;
@@ -232,7 +226,13 @@ public sealed class Player : EngineObject, IOwned<PlayerCollection>, IOwnedSink<
     public PbemPlayerSettings? PbemSettingsOrNull => PbemSettings;
 
     public bool HeroEmerging { get; set; }
-    public sbyte PlayerRace { get; set; }
+
+    // The number of the race of the player. Null for the independents, and until a player gets one.
+    public int? PlayerRace { get; set; }
+
+    // The race of a player that has one. The names and the colors of the independents come from elsewhere, so a
+    // caller that asks a player without a race made a mistake.
+    public int RequiredRace => PlayerRace ?? throw new InvalidOperationException($"{this} has no race.");
     public PlayerId? PlayerIndex { get; set; } = PlayerId.Independent;
     public PlayerType PlayerType { get; set; }
 
@@ -242,9 +242,15 @@ public sealed class Player : EngineObject, IOwned<PlayerCollection>, IOwnedSink<
     public bool Participating { get; private set; }
     public int InitialGold { get; set; }
     public int BaseIncome { get; private set; }
-    public int BaseHeroJoinDay { get; set; }
 
-    public int HeroJoinDay { get; set; }
+    private const int StoredNoArmy = -1;
+
+    // The place in Armies of the army that the "next army" and "previous army" keys chose last. Null until the
+    // first one.
+    public int? BaseHeroJoinDay { get; set; }
+
+    // The same for the "next hero" key. The save does not hold it.
+    public int? HeroJoinDay { get; set; }
 
     public string Settings { get; set; } = "";
 
@@ -427,7 +433,7 @@ public sealed class Player : EngineObject, IOwned<PlayerCollection>, IOwnedSink<
         // settings there, visits and registers the leader, keeps the view, visits the leader setup
         // and does the work of the read branch.
         bool isTranslating = persister.Translating();
-        PlayerRace = persister.Narrow<sbyte>("PlayerRace", persister.UnsignedByte(name: "PlayerRace", value: PlayerRace));
+        PlayerRace = RaceNumber.FromOriginal(persister.Narrow<sbyte>("PlayerRace", persister.UnsignedByte(name: "PlayerRace", value: RaceNumber.ToOriginal(PlayerRace))));
         PlayerType = persister.Enum("PlayerType", value: PlayerType);
         Participating = persister.Boolean("Participating", value: Participating);
         InitialGold = persister.Int32("InitialGold", value: InitialGold);
@@ -536,7 +542,7 @@ public sealed class Player : EngineObject, IOwned<PlayerCollection>, IOwnedSink<
         HeroEmerging = persister.Boolean("HeroEmerging", value: HeroEmerging);
         if (persister.Loading || isTranslating || GetEngine().StrategicMap.ConnectionType != PlayerConnectionType.Network)
         {
-            BaseHeroJoinDay = persister.Int32("BaseHeroJoinDay", value: BaseHeroJoinDay);
+            BaseHeroJoinDay = persister.Int32("BaseHeroJoinDay", value: BaseHeroJoinDay ?? StoredNoArmy) is not StoredNoArmy and int armyIndex ? armyIndex : null;
         }
 
         persister.Object("DiplomaticRelations", objectValue: DiplomaticRelations);
@@ -549,7 +555,7 @@ public sealed class Player : EngineObject, IOwned<PlayerCollection>, IOwnedSink<
             {
                 tail.Object("PbemSettings", objectValue: PbemSettings);
                 _ = tail.Boolean("HeroEmerging", value: HeroEmerging);
-                _ = tail.Int32("BaseHeroJoinDay", value: BaseHeroJoinDay);
+                _ = tail.Int32("BaseHeroJoinDay", value: BaseHeroJoinDay ?? StoredNoArmy);
                 tail.Object("DiplomaticRelations", objectValue: DiplomaticRelations);
             });
         }
@@ -776,7 +782,7 @@ public sealed class Player : EngineObject, IOwned<PlayerCollection>, IOwnedSink<
             StrategicMap strategicMap = GetEngine().StrategicMap;
             if (strategicMap.Day == 1)
             {
-                View = View with { X = -1 };
+                View = View.Cleared();
                 if (strategicMap.GameType != GameType.Campaign && !strategicMap.FixedLeaders && Leader is not null)
                 {
                     Leader.Owner = null;
@@ -833,7 +839,7 @@ public sealed class Player : EngineObject, IOwned<PlayerCollection>, IOwnedSink<
         bool result = _busyCount != 0 || !GetEngine().StrategicMap.TokenManager.PlayerReady(PlayerIndex);
         result = result || (GetEngine().StrategicMap.Combat is null && GetEngine().StrategicMap.PlayMode == PlayMode.Turn && GetEngine().StrategicMap.CurrentPlayer != PlayerIndex);
         // The first read of the battle tests it, and nothing runs between the reads.
-        result = result || (GetEngine().StrategicMap.Combat is not null && GetEngine().StrategicMap.Combat!.CombatData.Players.GetPlayers((sbyte)GetEngine().StrategicMap.Combat!.CombatData.CurrentPlayer).Player != PlayerIdExtensions.ToOriginal(PlayerIndex));
+        result = result || (GetEngine().StrategicMap.Combat is not null && GetEngine().StrategicMap.Combat!.CombatData.Players.GetPlayers(GetEngine().StrategicMap.Combat!.CombatData.CurrentPlayer).Player != PlayerIndex);
         result = result || GameOverStatus != GameOverStatus.None || !GetLocal();
         return result || (PlayerType == PlayerType.Human && GetEngine().StrategicMap.TurnTimerEnabled && GetEngine().StrategicMap.TurnTimeLeft <= 0);
     }
@@ -920,14 +926,14 @@ public sealed class Player : EngineObject, IOwned<PlayerCollection>, IOwnedSink<
             GameOverEventLog eventLog = new(null, holder: CreationHolder()) { Player = PlayerIndex };
             if (status == GameOverStatus.Lost)
             {
-                string raceNamesPlural = AbilityRules.TranslateResourceString(GetEngine(), text: GameTables.RaceNamesPluralTexts[PlayerRace]);
+                string raceNamesPlural = AbilityRules.TranslateResourceString(GetEngine(), text: GameTables.RaceNamesPluralTexts[RequiredRace]);
                 string name = GetName();
                 string format = AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), text: s_gameOverDefeatMessageFormat), arguments: [GetEngine().StrategicMap.Day.ToString(CultureInfo.InvariantCulture), raceNamesPlural, name]);
                 eventLog.Message.Text = format;
             }
             else
             {
-                string raceNamesPluralText = AbilityRules.TranslateResourceString(GetEngine(), text: GameTables.RaceNamesPluralTexts[PlayerRace]);
+                string raceNamesPluralText = AbilityRules.TranslateResourceString(GetEngine(), text: GameTables.RaceNamesPluralTexts[RequiredRace]);
                 string name = GetName();
                 string format = AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), text: s_gameOverVictoryMessageFormat), arguments: [GetEngine().StrategicMap.Day.ToString(CultureInfo.InvariantCulture), raceNamesPluralText, name]);
                 eventLog.Message.Text = format;
@@ -974,7 +980,7 @@ public sealed class Player : EngineObject, IOwned<PlayerCollection>, IOwnedSink<
             // ValidateLeader gives every player of the edited map a leader.
             if (Leader!.SphereCount != GetEngine().StrategicMap.SphereCount)
             {
-                string raceNames = AbilityRules.TranslateResourceString(GetEngine(), text: GameTables.RaceNames[PlayerRace]);
+                string raceNames = AbilityRules.TranslateResourceString(GetEngine(), text: GameTables.RaceNames[RequiredRace]);
                 leaderName = AbilityRules.Format(s_leaderFormat, arguments: [raceNames]);
                 message = $"{leaderName}: {AbilityRules.TranslateResourceString(GetEngine(), text: s_notAllSpheresAssignedText)}";
                 _ = errors.Add(message);
@@ -983,7 +989,7 @@ public sealed class Player : EngineObject, IOwned<PlayerCollection>, IOwnedSink<
 
             if (Leader.Owner is null)
             {
-                string raceNamesText = AbilityRules.TranslateResourceString(GetEngine(), text: GameTables.RaceNames[PlayerRace]);
+                string raceNamesText = AbilityRules.TranslateResourceString(GetEngine(), text: GameTables.RaceNames[RequiredRace]);
                 leaderName = AbilityRules.Format(s_leaderFormat, arguments: [raceNamesText]);
                 message = $"{leaderName}: {AbilityRules.TranslateResourceString(GetEngine(), text: s_notPlacedOnMapText)}";
                 _ = errors.Add(message);
@@ -992,7 +998,7 @@ public sealed class Player : EngineObject, IOwned<PlayerCollection>, IOwnedSink<
 
             if (Leader.GetSkillPoints() != 0)
             {
-                string translatedText = AbilityRules.TranslateResourceString(GetEngine(), text: GameTables.RaceNames[PlayerRace]);
+                string translatedText = AbilityRules.TranslateResourceString(GetEngine(), text: GameTables.RaceNames[RequiredRace]);
                 leaderName = AbilityRules.Format(s_leaderFormat, arguments: [translatedText]);
                 message = $"{leaderName}: {AbilityRules.TranslateResourceString(GetEngine(), text: s_notAllSkillPointsAssignedText)}";
                 _ = errors.Add(message);
@@ -1240,7 +1246,7 @@ public sealed class Player : EngineObject, IOwned<PlayerCollection>, IOwnedSink<
         if (PlayerIndex != PlayerId.Independent)
         {
             string name = GetName();
-            string raceNamesPlural = AbilityRules.TranslateResourceString(GetEngine(), text: GameTables.RaceNamesPluralTexts[PlayerRace]);
+            string raceNamesPlural = AbilityRules.TranslateResourceString(GetEngine(), text: GameTables.RaceNamesPluralTexts[RequiredRace]);
             return AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), text: s_playerNameWithRaceFormat), arguments: [name, raceNamesPlural]);
         }
         else
@@ -1574,7 +1580,7 @@ public sealed class Player : EngineObject, IOwned<PlayerCollection>, IOwnedSink<
     public void SetLeader(Leader? leader) => Leader = leader;
 
     // Player.PAS:907
-    public void SetRace(int raceIndex) => PlayerRace = (sbyte)raceIndex;
+    public void SetRace(int? raceIndex) => PlayerRace = raceIndex;
 
     // Player.PAS:912
     public void SetEndTurn(bool hasEndedTurn)
@@ -1700,7 +1706,7 @@ public sealed class Player : EngineObject, IOwned<PlayerCollection>, IOwnedSink<
     }
 
     // Player.PAS:1134
-    public MapCoordinate GetLeaderLocation() => Leader?.UnitHolder is { } holder ? holder.GetLocation() : new MapCoordinate(-1, -1, -1);
+    public MapCoordinate GetLeaderLocation() => Leader?.UnitHolder is { } holder ? holder.GetLocation() : MapCoordinate.None;
 
     // Player.PAS:1146
     public bool GetLocal()

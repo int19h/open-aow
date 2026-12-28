@@ -161,7 +161,7 @@ public sealed class ItemLibraryManager : EngineObject
     public int IndexOfLibrary(ItemLibrary itemLibrary) => Libraries.IndexOfChild(itemLibrary);
 
     // Army.PAS:5059. The original address selects a library case-insensitively, then its library id.
-    public Item? FindItem(string libraryName, int libraryId)
+    public Item? FindItem(string libraryName, LibraryId? libraryId)
     {
         int index = IndexOfLibraryName(libraryName);
         return index != -1 ? Libraries.GetChild<ItemLibrary>(index).FindLibraryId(libraryId) : null;

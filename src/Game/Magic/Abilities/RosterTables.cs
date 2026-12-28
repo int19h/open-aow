@@ -9,20 +9,24 @@ namespace Aow.Game.Magic.Abilities;
 
 internal static class RosterTables
 {
+    // The number of the original for a unit that is not worth building. The callers that add or sort the priority
+    // compute with it.
+    internal const int NoPriority = -1;
 
-    internal static int GetUnitIndexAIPriority(int unitIndex, PlayerId? player, int relation, GameEngine engine)
+    // Null when the computer player does not build the unit.
+    internal static int? GetUnitIndexAIPriority(int unitIndex, PlayerId? player, int relation, GameEngine engine)
     {
         GamePack gamePack = engine.GamePack;
         UnitResource? resource = gamePack.UnitResources.GetUnitResourceOrNull(unitIndex);
-        int result;
+        int? result;
         if (resource is not null && resource.GetTransportCapacity() == 0)
         {
             int relationValue;
             if (player != PlayerId.Independent)
             {
-                if (resource.Race != -1)
+                if (resource.Race is { } race)
                 {
-                    relationValue = engine.StrategicMap.Races.GetRace(resource.Race).GetPlayerRelationValue(player);
+                    relationValue = engine.StrategicMap.Races.GetRace(race).GetPlayerRelationValue(player);
                 }
                 else
                 {
@@ -82,7 +86,7 @@ internal static class RosterTables
                 }
                 else
                 {
-                    result = -1;
+                    result = null;
                 }
 
                 defaultUnit.Dispose();
@@ -90,12 +94,12 @@ internal static class RosterTables
             }
             else
             {
-                return -1;
+                return null;
             }
         }
         else
         {
-            return -1;
+            return null;
         }
 
         return result;

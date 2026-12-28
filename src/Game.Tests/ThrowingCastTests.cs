@@ -108,7 +108,7 @@ public sealed class ThrowingCastTests
         scope.Map.AbilityActivated += (_, e) =>
         {
             UnitSelectionActivation info = (UnitSelectionActivation)e.Activation;
-            source = info.UnitSelector!.SourceUnitId;
+            source = info.UnitSelector!.SourceUnit!.UnitId;
             count = info.UnitSelector.Units.GetCount();
         };
         HealingAbility ability = new(null, holder: EngineFixture.Engine);

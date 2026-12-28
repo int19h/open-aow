@@ -50,7 +50,7 @@ public class ConstructStructureTokenEvent(CustomNode? owner) : TokenEvent(owner)
                 {
                     if (walk.X >= 0 && walk.Y >= 0 && level.Width > walk.X && level.Height > walk.Y && resource.TerrainList.GetUsed(walk.HexNumber))
                     {
-                        GetEngine().StrategicMap.ClearTerrain(walk.X, walk.Y, mapLevel: mapLevel, radius: 0, terrainType: -1);
+                        GetEngine().StrategicMap.ClearTerrain(walk.X, walk.Y, mapLevel: mapLevel, radius: 0, terrainType: null);
                     }
 
                     walk.Advance();

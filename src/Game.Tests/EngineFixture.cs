@@ -33,12 +33,12 @@ public sealed partial class EngineFixture : IDisposable
 
         public void ChooseSpellTargets(SpellCaster caster)
         {
-            SpellCalls.Add($"{caster.GetType().Name}:{caster.CasterSpellId}:{caster.CasterSourceId}:{caster.InputView.Name}");
+            SpellCalls.Add($"{caster.GetType().Name}:{caster.CasterSpellId}:{caster.CasterUnit?.UnitId}:{caster.InputView.Name}");
             caster.Dispose();
         }
 
         public void ChooseCombatSpellTarget(CombatSpellCaster caster)
-            => CombatCalls.Add($"{caster.GetType().Name}:{caster.CombatCasterSpellId}:{caster.CombatCasterSourceId}");
+            => CombatCalls.Add($"{caster.GetType().Name}:{caster.CombatCasterSpellId}:{caster.CombatCasterSource?.UnitId}");
     }
 
     internal static RecordingPlayerInput PlayerInput { get; } = new();

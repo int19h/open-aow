@@ -24,7 +24,8 @@ public class PoisonCloud(CustomNode? owner) : MultiHexMapObject(owner), IArmyPre
     public new const int ClassId = 135_743;
 
     public PlayerId? Player { get; set; } = PlayerId.Independent;
-    public int TurnsRemaining { get; set; }
+    // Null stays for ever, and the save holds 0 for it. A number counts down, and the cloud ends at the turn after 1.
+    public int? TurnsRemaining { get; set; }
 
     private bool _drifting;
     private int _direction;
@@ -35,7 +36,7 @@ public class PoisonCloud(CustomNode? owner) : MultiHexMapObject(owner), IArmyPre
     {
         base.PersistFields(persister);
         Player = persister.OptionalPlayer(name: "Player", value: Player, width: IdWidth.UnsignedByte, fallback: 0);
-        TurnsRemaining = persister.Int32("TurnsRemaining", value: TurnsRemaining);
+        TurnsRemaining = persister.Int32("TurnsRemaining", value: TurnsRemaining ?? 0) is not 0 and int turns ? turns : null;
         _drifting = persister.Boolean("Drifting", value: _drifting);
         _direction = persister.Byte("Direction", value: _direction.TruncateToByte());
     }
@@ -227,11 +228,8 @@ public class PoisonCloud(CustomNode? owner) : MultiHexMapObject(owner), IArmyPre
         if (TurnsRemaining != 1)
         {
             _updated = true;
-            if (TurnsRemaining != 0)
-            {
-                TurnsRemaining -= 1;
-            }
-
+            // A cloud without a count has nothing to step.
+            TurnsRemaining -= 1;
             if (_drifting)
             {
                 int direction = 0;

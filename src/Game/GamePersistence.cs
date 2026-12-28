@@ -21,6 +21,19 @@ public static class GamePersistence
         => persister.OptionalId(name, value: value, width, fallback: fallback);
 
     /// <summary>
+    /// The overlay that a ground spell keeps for the field, null for none, stored as a signed byte with -1 for null.
+    /// A load refuses a number that is no overlay.
+    /// </summary>
+    internal static OverlayType? KeptOverlay(this IPersister persister, string name, OverlayType? value, string objectName)
+        => OverlayType.FromOriginal(CountDomain.RequireLoaded(
+            persister,
+            field: name,
+            value: persister.SByte(name, value: value.ToOriginal(), fallback: OverlayType.StoredNone),
+            minimum: OverlayType.StoredNone,
+            maximum: OverlayType.StoredMaximum,
+            objectName: objectName));
+
+    /// <summary>
     /// A map coordinate stored as X, Y and MapLevel. Byte width is an unsigned byte.
     /// Int32 width is a signed 32-bit integer, and a loaded value outside -128 to 127 is refused.
     /// </summary>
@@ -159,8 +172,7 @@ public static class GamePersistence
             list.Count = pairs.Count;
             for (int i = 0; i < pairs.Count; i++)
             {
-                list.SetTerrain(i, terrainNumber: pairs[i].First);
-                list.SetOverlay(i, overlayNumber: pairs[i].Second);
+                list.SetStoredPair(i, pair: pairs[i]);
             }
         });
     }

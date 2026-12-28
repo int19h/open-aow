@@ -37,7 +37,7 @@ public class WebCombatAction(CustomNode? owner) : SingleTargetCombatAction(owner
                 // As Entangle does it. The original leaves the first attacking player there (deviations.md section 231).
                 CombatObject source = combat.CombatData.FindId(SourceId)!;
                 DurationAbilityData? data = target.Troop.FindAbilityData<DurationAbilityData>(AbilityId.Webbed);
-                data?.PlayerIndex = CombatPlayerId.FromInt32(source.CombatPlayer);
+                data?.PlayerIndex = source.CombatPlayer!.Value;
             }
         }
     }

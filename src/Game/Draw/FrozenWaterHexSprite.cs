@@ -69,7 +69,7 @@ public class FrozenWaterHexSprite(CustomNode? owner) : SingleHexSprite(owner), I
         {
             int hexY = HexY;
             int hexX = HexX;
-            _ = engine.StrategicMap.ChangeTerrain(this, hexX, hexY, mapLevel: HexLevel, radius: 0, terrainType: 0);
+            _ = engine.StrategicMap.ChangeTerrain(this, hexX, hexY, mapLevel: HexLevel, radius: 0, terrainType: TerrainType.Water);
         }
         else
         {
@@ -77,7 +77,7 @@ public class FrozenWaterHexSprite(CustomNode? owner) : SingleHexSprite(owner), I
             {
                 int hexY = HexY;
                 int hexX = HexX;
-                _ = engine.StrategicMap.ChangeTerrain(this, hexX, hexY, mapLevel: HexLevel, radius: 0, terrainType: 10);
+                _ = engine.StrategicMap.ChangeTerrain(this, hexX, hexY, mapLevel: HexLevel, radius: 0, terrainType: TerrainType.UndergroundWater);
             }
             else
             {

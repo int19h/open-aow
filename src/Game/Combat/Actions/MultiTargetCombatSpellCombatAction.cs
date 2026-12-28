@@ -13,6 +13,7 @@ public class MultiTargetCombatSpellCombatAction(CustomNode? owner) : CombatActio
 {
     public byte SourceId { get; protected set; }
 
+    /// <summary>The ids of combat objects, because the replay of a battle runs this action on other combat objects.</summary>
     public List<byte> TargetIds { get; } = [];
 
     /// <summary>The stored default of <see cref="TargetIds"/>, 0 from the constructor.</summary>
@@ -84,7 +85,7 @@ public class MultiTargetCombatSpellCombatAction(CustomNode? owner) : CombatActio
     {
         if (combatObject.Id == SourceId)
         {
-            _ = combatObject.ShowAttackAnimation(viewer.Time, direction, x, y, surface);
+            combatObject.ShowAttackAnimation(viewer.Time, direction, x, y, surface);
         }
         else
         {

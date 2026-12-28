@@ -202,7 +202,7 @@ public partial class AIMoveExecutorControl : EngineObject
             for (; position <= last; position += 1)
             {
                 Troop? troop = armyHexSprite.Army.Units.GetUnit(position);
-                int index = Executor.Units.IndexOfUnitId(troop.UnitId);
+                int index = Executor.Units.IndexOfUnit(troop);
                 if (index == -1 || Executor.Units.GetUnits(index).Status != AIMoveExecutorUnitStatus.Queued)
                 {
                     unitCount += 1;

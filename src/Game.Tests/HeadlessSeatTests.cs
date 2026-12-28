@@ -39,8 +39,8 @@ public sealed class HeadlessSeatTests
         Assert.Equal(PlayerType.Human, seats.Player(1).PlayerType);
         Assert.Equal(PlayerType.Human, seats.Player(2).PlayerType);
         Assert.Equal(2, seats.Map.Players.LocalHumanPlayers.Count);
-        Assert.Equal((byte)1, seats.Map.Players.LocalHumanPlayers[0]);
-        Assert.Equal((byte)2, seats.Map.Players.LocalHumanPlayers[1]);
+        Assert.Equal(PlayerId.Player1, seats.Map.Players.LocalHumanPlayers[0]);
+        Assert.Equal(PlayerId.Player2, seats.Map.Players.LocalHumanPlayers[1]);
         Assert.True(seats.Map.RequestCombatType);
         Assert.False(seats.Map.ShowIndependentMoves);
         Assert.True(seats.Map.AIExecutor.Drives(PlayerId.Player1));
@@ -130,7 +130,7 @@ public sealed class HeadlessSeatTests
         Assert.Equal(1, victory.Seat);
         Assert.Equal(PlayerType.Cpu5, seats.Player(1).PlayerType);
         // Only the type changes. The lists keep the seat from activation, so it is seated as the human.
-        Assert.Equal((byte)1, Assert.Single(seats.Map.Players.LocalHumanPlayers));
+        Assert.Equal(PlayerId.Player1, Assert.Single(seats.Map.Players.LocalHumanPlayers));
 
         victory.BeforeSetGameOverStatus(seats.Player(1), status: GameOverStatus.Lost);
         victory.BeforeSetGameOverStatus(seats.Player(2), status: GameOverStatus.Won);
@@ -143,7 +143,7 @@ public sealed class HeadlessSeatTests
 
         Assert.Equal(seats.Map.Day, victory.Day);
         Assert.Equal(PlayerType.Human, seats.Player(1).PlayerType);
-        Assert.Equal((byte)1, Assert.Single(seats.Map.Players.LocalHumanPlayers));
+        Assert.Equal(PlayerId.Player1, Assert.Single(seats.Map.Players.LocalHumanPlayers));
         // No campaign is loaded, so no finished save is recorded.
         victory.Finish();
         Assert.Null(victory.FinishedName);
@@ -493,8 +493,8 @@ public sealed class HeadlessSeatTests
         seats.Map.RequestCombatType = false;
         seats.PlayingHumans();
         seats.Player(2).PlayerType = PlayerType.Cpu1;
-        seats.Map.TurnOrder.Add(1);
-        seats.Map.TurnOrder.Add(2);
+        seats.Map.TurnOrder.Add(PlayerId.Player1);
+        seats.Map.TurnOrder.Add(PlayerId.Player2);
         seats.Map.CurrentPlayer = PlayerId.Player1;
         seats.Map.SynchronizeBegin();
         seats.Map.SetupPlayerControl(PlayMode.Turn, connection: PlayerConnectionType.Local);

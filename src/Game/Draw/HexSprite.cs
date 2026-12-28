@@ -39,7 +39,7 @@ public class HexSprite(CustomNode? owner) : EngineObject(owner), IOwned<MapField
     public virtual FootprintCell<TerrainType> GetTerrain(int hexNumber) => FootprintCell<TerrainType>.Outside;
 
     // HXSPRITE.PAS:121
-    public virtual void SetTerrain(int hexNumber, int terrainNumber)
+    public virtual void SetTerrain(int hexNumber, FootprintCell<TerrainType> terrain)
     {
     }
 
@@ -54,7 +54,7 @@ public class HexSprite(CustomNode? owner) : EngineObject(owner), IOwned<MapField
     public bool Covers(int hexNumber) => GetTerrain(hexNumber).IsCovered || GetOverlay(hexNumber).IsCovered;
 
     // HXSPRITE.PAS:135
-    public virtual void SetOverlay(int hexNumber, int overlay)
+    public virtual void SetOverlay(int hexNumber, FootprintCell<OverlayType> overlay)
     {
     }
 

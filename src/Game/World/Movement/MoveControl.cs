@@ -93,7 +93,7 @@ public partial class MoveControl(GameMap owner)
         if ((Settings.Source.X != Settings.Destination.X || Settings.Source.Y != Settings.Destination.Y || Settings.Source.MapLevel != Settings.Destination.MapLevel) && (!Destination.IsPlaced || ValidLocation(Destination.X, Destination.Y, mapLevel: Destination.MapLevel)))
         {
             Settings.SetupLevel(Settings.Source.MapLevel);
-            if (Settings.Destination.MapLevel != -1)
+            if (Settings.Destination.MapLevel != MapCoordinate.None.MapLevel)
             {
                 Settings.SetupLevel(Settings.Destination.MapLevel);
             }

@@ -2110,7 +2110,7 @@ public sealed class BattleAI(EngineObject creator)
                         _siegeShooters.Clear();
                         CombatMap combatMap = Creator.GetEngine().CombatMap;
                         TacticalBattle? tacticalBattle = combatMap.Combat;
-                        _side = (CombatSideIndex)tacticalBattle.CombatData.Players.GetPlayers((sbyte)tacticalBattle.CombatData.CurrentPlayer).SideIndex;
+                        _side = (CombatSideIndex)tacticalBattle.CombatData.Players.GetPlayers(tacticalBattle.CombatData.CurrentPlayer).SideIndex;
                         _normalUnits = 0;
                         i = 0;
                         int limit = tacticalBattle.CombatData.GetCount() - 1;
@@ -2138,7 +2138,7 @@ public sealed class BattleAI(EngineObject creator)
                                 {
                                     if (tacticalBattle.CombatData.GetObjects(i).Side == _side)
                                     {
-                                        if ((byte)tacticalBattle.CombatData.GetObjects(i).CombatPlayer == tacticalBattle.CombatData.CurrentPlayer)
+                                        if (tacticalBattle.CombatData.GetObjects(i).CombatPlayer == tacticalBattle.CombatData.CurrentPlayer)
                                         {
                                             if (!tacticalBattle.CombatData.GetObjects(i).GetLocked())
                                             {
@@ -2211,7 +2211,7 @@ public sealed class BattleAI(EngineObject creator)
                                                 foreach (CatalogSlot<Spell?> spellRow in CatalogSequence.Range(Creator.GetEngine().GamePack.SpellControl.RegisteredSpells, first: 1, last: 130))
                                                 {
                                                     int spellSlot = spellRow.Slot;
-                                                    bool canCast = PlayerIdExtensions.ToOriginal(target.Troop.Player) > 0 && TacticalTables.SpellTypes[spellSlot] != BattleEffectType.None && Creator.GetEngine().StrategicMap.Players.GetPlayers(target.Troop.Player).MagicControl.Spells.IndexOf(spellSlot) != -1;
+                                                    bool canCast = PlayerIdExtensions.ToOriginal(target.Troop.Player) > 0 && TacticalTables.SpellTypes[spellSlot] != BattleEffectType.None && Creator.GetEngine().StrategicMap.Players.GetPlayers(target.Troop.Player).MagicControl.Spells.IndexOf(SpellId.FromInt32(spellSlot)) != -1;
                                                     if (canCast)
                                                     {
                                                         Spell? spell = Creator.GetEngine().GamePack.SpellControl[SpellId.FromInt32(spellSlot)];
@@ -2338,7 +2338,7 @@ public sealed class BattleAI(EngineObject creator)
                                                 foreach (CatalogSlot<Spell?> spellRow in CatalogSequence.Range(Creator.GetEngine().GamePack.SpellControl.RegisteredSpells, first: 1, last: 130))
                                                 {
                                                     int spellSlot = spellRow.Slot;
-                                                    bool canCast = PlayerIdExtensions.ToOriginal(unit.Troop.Player) > 0 && TacticalTables.SpellTypes[spellSlot] != BattleEffectType.None && Creator.GetEngine().StrategicMap.Players.GetPlayers(unit.Troop.Player).MagicControl.Spells.IndexOf(spellSlot) != -1;
+                                                    bool canCast = PlayerIdExtensions.ToOriginal(unit.Troop.Player) > 0 && TacticalTables.SpellTypes[spellSlot] != BattleEffectType.None && Creator.GetEngine().StrategicMap.Players.GetPlayers(unit.Troop.Player).MagicControl.Spells.IndexOf(SpellId.FromInt32(spellSlot)) != -1;
                                                     if (canCast)
                                                     {
                                                         Spell? spell = Creator.GetEngine().GamePack.SpellControl[SpellId.FromInt32(spellSlot)];
@@ -2422,7 +2422,7 @@ public sealed class BattleAI(EngineObject creator)
                                                 foreach (CatalogSlot<Spell?> spellRow in CatalogSequence.Range(Creator.GetEngine().GamePack.SpellControl.RegisteredSpells, first: 1, last: 130))
                                                 {
                                                     int spellSlot = spellRow.Slot;
-                                                    bool canCast = TacticalTables.SpellTypes[spellSlot] != BattleEffectType.None && Creator.GetEngine().StrategicMap.Players.GetPlayers(unit.Troop.Player).MagicControl.Spells.IndexOf(spellSlot) != -1;
+                                                    bool canCast = TacticalTables.SpellTypes[spellSlot] != BattleEffectType.None && Creator.GetEngine().StrategicMap.Players.GetPlayers(unit.Troop.Player).MagicControl.Spells.IndexOf(SpellId.FromInt32(spellSlot)) != -1;
                                                     if (canCast)
                                                     {
                                                         Spell? spell = Creator.GetEngine().GamePack.SpellControl[SpellId.FromInt32(spellSlot)];
@@ -2587,7 +2587,7 @@ public sealed class BattleAI(EngineObject creator)
                                                 foreach (CatalogSlot<Spell?> spellRow in CatalogSequence.Range(Creator.GetEngine().GamePack.SpellControl.RegisteredSpells, first: 1, last: 130))
                                                 {
                                                     int spellSlot = spellRow.Slot;
-                                                    bool canCast = TacticalTables.SpellTypes[spellSlot] != BattleEffectType.None && Creator.GetEngine().StrategicMap.Players.GetPlayers(unit.Troop.Player).MagicControl.Spells.IndexOf(spellSlot) != -1;
+                                                    bool canCast = TacticalTables.SpellTypes[spellSlot] != BattleEffectType.None && Creator.GetEngine().StrategicMap.Players.GetPlayers(unit.Troop.Player).MagicControl.Spells.IndexOf(SpellId.FromInt32(spellSlot)) != -1;
                                                     if (canCast)
                                                     {
                                                         Spell? spell = Creator.GetEngine().GamePack.SpellControl[SpellId.FromInt32(spellSlot)];

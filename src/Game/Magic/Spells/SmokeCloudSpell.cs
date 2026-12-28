@@ -40,7 +40,7 @@ public class SmokeCloudSpell : GlobalTargetSpell
         {
             SmokeCloud cloud = resource.CreateResourceUser<SmokeCloud>();
             cloud.Player = source.Player;
-            cloud.TurnsRemaining = -1;
+            cloud.TurnsRemaining = SmokeCloud.SpellTurnsRemaining;
             cloud.Enchantment.PlayerIndex = source.Player;
             cloud.Enchantment.EnchantmentManaUpkeep = ManaUpkeep;
             cloud.Drifting = false;

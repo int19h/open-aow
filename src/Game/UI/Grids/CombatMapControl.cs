@@ -283,7 +283,7 @@ public sealed class CombatMapControl : Component
     }
 
     // CMapCtrl.pas:252
-    public void CombatMap_SeatedPlayerChanged(object? sender, PlayerIndexEventArgs e)
+    public void CombatMap_SeatedPlayerChanged(object? sender, CombatPlayerEventArgs e)
     {
         try
         {
@@ -336,7 +336,7 @@ public sealed class CombatMapControl : Component
     }
 
     // CMapCtrl.pas:297
-    public void ChangeTurn(object? sender, PlayerIndexEventArgs e)
+    public void ChangeTurn(object? sender, CombatPlayerEventArgs e)
     {
         try
         {

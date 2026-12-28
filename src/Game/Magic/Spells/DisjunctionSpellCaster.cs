@@ -10,13 +10,18 @@ using static Aow.Rtl.DelphiRounding;
 
 namespace Aow.Game.Magic.Spells;
 
-// enchantment ID, dispel chance. inherited spell ID, source unit ID, references
+// enchantment, dispel chance. inherited spell ID, source unit, references
 public class DisjunctionSpellCaster(CustomNode? owner) : SpellCaster(owner)
 {
 
     public override SpellCasterView InputView => SpellCasterView.Disjunction;
 
-    public int EnchantmentId { get; set; }
+    /// <summary>
+    /// The enchantment that the player chose, or null for none. It can end while the window is open, see
+    /// <see cref="SelectedEnchantment"/>.
+    /// </summary>
+    public GlobalEnchantment? Enchantment { get; set; }
+
     public int DispelChance { get; private set; } = 50;
 
     // GlobalSpells.pas:868
@@ -40,7 +45,7 @@ public class DisjunctionSpellCaster(CustomNode? owner) : SpellCaster(owner)
         }
 
         // The base test found the caster.
-        Troop source = GetEngine().StrategicMap.UnitControl.FindUnit(CasterSourceId)!;
+        Troop source = Source!;
         if (GetEngine().StrategicMap.Players.GetPlayers(source.Player).MagicControl.GetCheatEnabled() || source is not Hero hero)
         {
             return verdict;
@@ -62,14 +67,14 @@ public class DisjunctionSpellCaster(CustomNode? owner) : SpellCaster(owner)
         if (verdict.IsAllowed)
         {
             StrategicMap strategicMap = GetEngine().StrategicMap;
-            // CanCast found the caster.
-            Troop source = strategicMap.UnitControl.FindUnit(CasterSourceId)!;
+            // CanCast found the caster and the enchantment.
+            Troop source = Source!;
             if (!strategicMap.Players.GetPlayers(source.Player).GetBusy())
             {
                 DisjunctionTokenEvent tokenEvent = new(null) { Holder = CreationHolder() };
                 Spell? spell = GetEngine().GamePack.SpellControl[SpellId.Disjunction];
                 tokenEvent.Initialize(CasterSpellId, playerIndex: PlayerId.FromOriginal((byte)PlayerIdExtensions.ToOriginal(source.Player)), sourceId: source.UnitId, mana: spell.GetCastingManaWithOriginalSlip());
-                tokenEvent.EnchantmentId = EnchantmentId;
+                tokenEvent.EnchantmentId = Enchantment!.EnchantmentId;
                 tokenEvent.DispelChance = DispelChance;
                 TokenControl tokenControl = strategicMap.TokenManager.GetTokenControl(source.Player);
                 tokenControl.AddEvent(tokenEvent);
@@ -88,15 +93,9 @@ public class DisjunctionSpellCaster(CustomNode? owner) : SpellCaster(owner)
         return false;
     }
 
-    // GlobalSpells.pas:812
-    public void SetEnchantmentId(int enchantmentId) => EnchantmentId = enchantmentId;
-
-    // GlobalSpells.pas:817
+    // GlobalSpells.pas:817. The original looks the id up again, so an enchantment that ended is no choice any more.
     public GlobalEnchantment? SelectedEnchantment()
-    {
-        int index = GetEngine().StrategicMap.GlobalMagicControl.IndexOfId(EnchantmentId);
-        return index != -1 ? GetEngine().StrategicMap.GlobalMagicControl.Enchantments.GetEnchantments(index) : null;
-    }
+        => Enchantment is not null && GetEngine().StrategicMap.GlobalMagicControl.Enchantments.Contains(Enchantment) ? Enchantment : null;
 
     // GlobalSpells.pas:828. A gone enchantment has no dispel mana.
     public int? GetMana()

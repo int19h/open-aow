@@ -649,11 +649,7 @@ public sealed partial class InfoWindow(UIContext ui) : UIModule(ui)
 
         if (structure.Player is not null)
         {
-            int raceIndex = dialog.UI.Engine.StrategicMap.Players.GetPlayers(structure.Player).PlayerRace;
-            if (raceIndex == -1)
-            {
-                raceIndex = 12;
-            }
+            int raceIndex = dialog.UI.Engine.StrategicMap.Players.GetPlayers(structure.Player).PlayerRace ?? RaceNumber.Independents;
 
             string raceNamesPlural = dialog.UI.Engine.TranslateResourceString(GameTables.RaceNamesPluralTexts[raceIndex]);
             dialog.OwnerRaceLabel.Text = raceNamesPlural;

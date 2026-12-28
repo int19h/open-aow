@@ -10,6 +10,7 @@ using Aow.Game.Events;
 
 using Aow.Game.Magic.Abilities;
 
+using Aow.Game.Session;
 using Aow.Game.Units;
 
 using Aow.Game.World.Structures;
@@ -60,7 +61,7 @@ public class AnimateRuins : CityTargetSpell
             if (executeCount == 50)
             {
                 targetCity = tokenEvent.GetSelectedCity();
-                targetCity.SetRace(GetEngine().StrategicMap.Players.GetPlayers(source.Player).PlayerRace);
+                targetCity.SetRace(RaceNumber.ToOriginal(GetEngine().StrategicMap.Players.GetPlayers(source.Player).PlayerRace));
                 targetCity.SetRazed(false);
                 int citySize = targetCity.Size;
                 int count = GetEngine().StrategicMap.Random(citySize * 2) + 1;

@@ -735,12 +735,12 @@ public sealed class MapSlotTeardownTests : IDisposable
         {
             Army party = armyHexSprite.Army ?? throw new InvalidOperationException("The army is missing.");
             _ = combat.Setup(
-                (byte)PlayerIdExtensions.ToOriginal(party.Player),
+                party.Player,
                 attackerRelation: 0,
                 armyHexSprite.HexX,
                 armyHexSprite.HexY,
                 attackerMapLevel: armyHexSprite.HexLevel,
-                defenderPlayerNumber: (byte)PlayerIdExtensions.ToOriginal(PlayerId.Player2),
+                defenderPlayer: PlayerId.Player2,
                 defenderRelation: 0,
                 HexX,
                 HexY,
@@ -868,7 +868,7 @@ public sealed class MapSlotTeardownTests : IDisposable
         internal void LoseLastCity(PlayerId player)
         {
             Resource resource = new(owner: null) { Holder = Engine };
-            resource.TerrainList.SetTerrain(0, terrainNumber: 1);
+            resource.TerrainList.SetTerrain(0, terrain: TerrainType.Grass);
             IEngineAttachment.WalkAttachToEngine(resource, engine: Engine);
             City city = new(owner: null, holder: Engine);
             city.SetResource(resource);

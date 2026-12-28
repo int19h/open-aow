@@ -183,7 +183,7 @@ public sealed class MapFieldSightAndBattleTests
         public TestStructureResource() : base(null)
         {
             Holder = EngineFixture.Engine;
-            TerrainList.SetTerrain(0, terrainNumber: 1);
+            TerrainList.SetTerrain(0, terrain: TerrainType.Grass);
             IEngineAttachment.WalkAttachToEngine(this, engine: EngineFixture.Engine);
         }
     }
@@ -195,12 +195,12 @@ public sealed class MapFieldSightAndBattleTests
             Holder = EngineFixture.Engine;
             if (coverHex0)
             {
-                TerrainList.SetTerrain(0, terrainNumber: 1);
+                TerrainList.SetTerrain(0, terrain: TerrainType.Grass);
             }
 
             if (coverHex1)
             {
-                TerrainList.SetTerrain(1, terrainNumber: 1);
+                TerrainList.SetTerrain(1, terrain: TerrainType.Grass);
             }
 
             IEngineAttachment.WalkAttachToEngine(this, engine: EngineFixture.Engine);
@@ -471,9 +471,9 @@ public sealed class MapFieldSightAndBattleTests
             Assert.Equal("citadel taken", battle.GetCombatResultText());
 
             // Real Battle.AddEmptyArmy: sends 0x1123 GetWallType and stops at midLastWriter (Wall = 2).
-            battle.CombatData.AttackerPlayer = (sbyte)battle.AddCombatPlayer(1, independentRelation: 0, side: CombatSideIndex.Attacker);
-            battle.CombatData.DefenderPlayer = (sbyte)battle.AddCombatPlayer(0, independentRelation: 0, side: CombatSideIndex.Defender);
-            battle.AddEmptyArmy(playerNumber: 1, independentRelation: 0, 2, 2, mapLevel: 0);
+            battle.CombatData.AttackerPlayer = battle.AddCombatPlayer(PlayerId.Player1, independentRelation: 0, side: CombatSideIndex.Attacker);
+            battle.CombatData.DefenderPlayer = battle.AddCombatPlayer(PlayerId.Independent, independentRelation: 0, side: CombatSideIndex.Defender);
+            battle.AddEmptyArmy(PlayerId.Player1, independentRelation: 0, 2, 2, mapLevel: 0);
             Assert.Equal(2, battle.CombatData.Parties[0].Wall);
             Assert.Equal(1, highFirstWriter.WallTypeCalls);
             Assert.Equal(1, midLastWriter.WallTypeCalls);

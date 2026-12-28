@@ -42,8 +42,8 @@ public sealed class InvariantWorld
     /// <summary>The AI groups of every player.</summary>
     public IReadOnlyList<AIGroup> Groups { get; init; } = [];
 
-    /// <summary>The order in which the players take their turns, by player slot.</summary>
-    public IReadOnlyList<byte> TurnOrder { get; init; } = [];
+    /// <summary>The order in which the players take their turns.</summary>
+    public IReadOnlyList<PlayerId> TurnOrder { get; init; } = [];
 
     /// <summary>Every field of every map level.</summary>
     public IEnumerable<MapField> Fields { get; init; } = [];

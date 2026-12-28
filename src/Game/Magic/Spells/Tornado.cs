@@ -123,7 +123,7 @@ public class Tornado : GlobalTargetSpell
         // local table. A blank field is not a warp candidate. An offset at or above the table still reads 0.
         if (terrainType < 0)
         {
-            return -1;
+            return MovePoints.Impassable;
         }
 
         int offset = 1 + (16 * terrainType) + overlayType;

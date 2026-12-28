@@ -348,7 +348,7 @@ public sealed partial class WorldMap(UIContext ui) : UIModule(ui)
                             if (test)
                             {
                                 Player? player = preview.Players.GetPlayers(index);
-                                test = Campaign.RaceHistory.IndexOf((byte)player.PlayerRace) == -1;
+                                test = Campaign.RaceHistory.IndexOf((byte)RaceNumber.ToOriginal(player.PlayerRace)) == -1;
                             }
 
                             // The join dialog gave the campaign its leader before the first map.

@@ -318,9 +318,9 @@ public static class AbilityRules
         return relation < 0
             ? relation switch
             {
-                -2 => Alignment.Good,
-                -4 => Alignment.Evil,
-                -3 => Alignment.Neutral,
+                RelationCode.Good => Alignment.Good,
+                RelationCode.Evil => Alignment.Evil,
+                RelationCode.Neutral => Alignment.Neutral,
                 _ => Alignment.Neutral,
             }
             : engine.GamePack.RaceResources.GetRaceResource(relation).Alignment;
@@ -330,19 +330,19 @@ public static class AbilityRules
     {
         if (player == PlayerId.Independent || otherPlayer == PlayerId.Independent)
         {
-            int raceIndex = player != PlayerId.Independent ? engine.StrategicMap.Players.GetPlayers(player).PlayerRace
-                : independentRelation >= 0 ? independentRelation : -1;
+            int? raceIndex = player != PlayerId.Independent ? engine.StrategicMap.Players.GetPlayers(player).PlayerRace
+                : independentRelation >= 0 ? independentRelation : null;
 
-            int otherRaceIndex = otherPlayer != PlayerId.Independent ? engine.StrategicMap.Players.GetPlayers(otherPlayer).PlayerRace
-                : otherIndependentRelation >= 0 ? otherIndependentRelation : -1;
+            int? otherRaceIndex = otherPlayer != PlayerId.Independent ? engine.StrategicMap.Players.GetPlayers(otherPlayer).PlayerRace
+                : otherIndependentRelation >= 0 ? otherIndependentRelation : null;
 
-            if (raceIndex == -1 || otherRaceIndex == -1)
+            if (raceIndex is null || otherRaceIndex is null)
             {
-                Alignment alignment = raceIndex != -1
+                Alignment alignment = raceIndex is not null
                     ? engine.GamePack.RaceResources.GetRaceResource(raceIndex).Alignment
                     : IndependentRelationToAlignment(independentRelation, engine: engine);
 
-                Alignment otherAlignment = otherRaceIndex != -1
+                Alignment otherAlignment = otherRaceIndex is not null
                     ? engine.GamePack.RaceResources.GetRaceResource(otherRaceIndex).Alignment
                     : IndependentRelationToAlignment(otherIndependentRelation, engine: engine);
 

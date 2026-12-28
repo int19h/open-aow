@@ -222,16 +222,12 @@ public class Fire(CustomNode? owner) : ImageLibraryTerrainMapObject(owner), IArm
     }
 
     // Structur.PAS:3441
-    public override int GetMostFrequentMapFieldTerrainType(MapLevel mapLevel, int hexX, int hexY, int defaultValue)
+    public override TerrainType GetMostFrequentMapFieldTerrainType(MapLevel mapLevel, int hexX, int hexY, TerrainType? defaultValue)
     {
         Span<byte> counts = stackalloc byte[128];
-        int result = defaultValue;
+        // Without a default the count starts at water, and water is the answer where no field has a terrain.
+        TerrainType result = defaultValue ?? Map.TerrainType.Water;
         TerrainList terrains = base.Resource.TerrainList;
-        if (result < 0)
-        {
-            result = 0;
-        }
-
         counts.Clear();
         HexNumberWalkData walk = new(hexX, hexY, radius: 0);
         while (walk.HexNumber < terrains.Count)
@@ -241,11 +237,11 @@ public class Fire(CustomNode? owner) : ImageLibraryTerrainMapObject(owner), IArm
                 // A field without a terrain yet does not count (MAPOBJ.PAS:1146 skips the -1).
                 if (mapLevel.GetField(walk.X, walk.Y).TryGetTerrain() is TerrainType fieldTerrain)
                 {
-                    int terrainType = fieldTerrain.ToOriginal();
-                    counts[terrainType] = (byte)(counts[terrainType] + 1);
-                    if (counts[terrainType] > counts[result])
+                    int terrainNumber = fieldTerrain.ToOriginal();
+                    counts[terrainNumber] = (byte)(counts[terrainNumber] + 1);
+                    if (counts[terrainNumber] > counts[(int)result])
                     {
-                        result = terrainType;
+                        result = fieldTerrain;
                     }
                 }
             }
@@ -253,11 +249,11 @@ public class Fire(CustomNode? owner) : ImageLibraryTerrainMapObject(owner), IArm
             walk.Advance();
         }
 
-        if (defaultValue >= 0)
+        if (defaultValue is { } preferred)
         {
-            if (counts[result] == counts[defaultValue])
+            if (counts[(int)result] == counts[(int)preferred])
             {
-                return defaultValue;
+                return preferred;
             }
         }
 

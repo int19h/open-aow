@@ -160,7 +160,7 @@ public sealed class Issue677ProductionLogTests
                 map.SynchronizeBegin();
 
                 Resource resource = new(null) { Holder = EngineFixture.Engine };
-                resource.TerrainList.SetTerrain(0, terrainNumber: (int)TerrainType.Grass);
+                resource.TerrainList.SetTerrain(0, terrain: TerrainType.Grass);
                 IEngineAttachment.WalkAttachToEngine(resource, engine: EngineFixture.Engine);
                 City city = new(null, holder: EngineFixture.Engine);
                 city.SetResource(resource);
@@ -252,7 +252,7 @@ public sealed class Issue677ProductionLogTests
 
             public override int GetAbilityLevel(AbilityId abilityId) => 0;
 
-            public override int GetRace() => -1;
+            public override int? GetRace() => null;
 
             public override Alignment GetAlignment() => default;
 

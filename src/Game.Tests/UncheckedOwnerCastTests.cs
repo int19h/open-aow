@@ -95,27 +95,27 @@ public sealed class UncheckedOwnerCastTests
     {
         using MapScope scope = new();
         PlacedUnit unit = new(list: new UnitUserList(null) { Holder = EngineFixture.Engine }, id: 9);
-        int id = -1;
-        int source = -1;
+        Troop? activated = unit;
+        Troop? source = unit;
         bool fired = false;
         scope.Map.AbilityActivated += (_, e) =>
         {
             UnitSelectionActivation info = (UnitSelectionActivation)e.Activation;
             fired = true;
-            id = info.UnitId;
-            source = info.UnitSelector!.SourceUnitId;
+            activated = info.Unit;
+            source = info.UnitSelector!.SourceUnit;
         };
         HealingAbility ability = new(null, holder: EngineFixture.Engine);
         Assert.True(ability.Activate(new Item(null) { Holder = EngineFixture.Engine }).IsAllowed);
         Assert.True(fired);
-        Assert.Equal(0, id);
-        Assert.Equal(0, source);
+        Assert.Null(activated);
+        Assert.Null(source);
 
         fired = false;
         Assert.True(ability.Activate(unit).IsAllowed);
         Assert.True(fired);
-        Assert.Equal(9, id);
-        Assert.Equal(9, source);
+        Assert.Same(unit, activated);
+        Assert.Same(unit, source);
     }
 
     [Fact]
@@ -124,10 +124,10 @@ public sealed class UncheckedOwnerCastTests
         using MapScope scope = new();
         Troop troop = new(null) { Holder = EngineFixture.Engine, UnitId = 42 };
         scope.Map.UnitControl.RegisterUnit(troop);
-        UnitSpellCaster caster = new(null) { Holder = EngineFixture.Engine, CasterSourceId = 42 };
+        UnitSpellCaster caster = new(null) { Holder = EngineFixture.Engine, CasterUnit = troop };
         Assert.Null(caster.GetRequiredMana());
         Assert.True(caster.Valid());
-        caster.CasterSourceId = 99;
+        caster.CasterUnit = new Troop(null) { Holder = EngineFixture.Engine, UnitId = 99 };
         Assert.Null(caster.GetRequiredMana());
         Assert.False(caster.Valid());
     }
@@ -208,7 +208,7 @@ public sealed class UncheckedOwnerCastTests
         };
         _ = scope.Map.GlobalMagicControl.Enchantments.AddChild(enchantment);
         scope.Map.GlobalMagicControl.ActiveEnchantments = GlobalEnchantmentTypes.SpellWard;
-        DisjunctionSpellCaster caster = new(null) { Holder = EngineFixture.Engine, CasterSourceId = 42, EnchantmentId = 7 };
+        DisjunctionSpellCaster caster = new(null) { Holder = EngineFixture.Engine, CasterUnit = troop, Enchantment = enchantment };
         Verdict verdict = caster.CanCast();
         Assert.False(verdict.IsAllowed);
         Assert.Equal(AbilityRules.TranslateResourceString(EngineFixture.Engine, text: DisjunctionSpellCaster.CannotDispelWhenSpellWardIsActiveText), verdict.Text);

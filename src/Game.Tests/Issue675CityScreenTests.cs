@@ -197,8 +197,8 @@ public sealed class Issue675CityScreenTests
         internal City CityOnGrid(int x, int y, int race)
         {
             Resource resource = new(null) { Holder = EngineFixture.Engine };
-            resource.TerrainList.SetTerrain(0, terrainNumber: (int)TerrainType.Grass);
-            resource.TerrainList.SetTerrain(1, terrainNumber: (int)TerrainType.Grass);
+            resource.TerrainList.SetTerrain(0, terrain: TerrainType.Grass);
+            resource.TerrainList.SetTerrain(1, terrain: TerrainType.Grass);
             IEngineAttachment.WalkAttachToEngine(resource, engine: EngineFixture.Engine);
             City city = new(null, holder: EngineFixture.Engine);
             city.SetResource(resource);

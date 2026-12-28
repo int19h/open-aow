@@ -128,7 +128,7 @@ public partial class Structure(CustomNode? owner) : FixedImageLibraryTerrainMapO
     public override FootprintCell<TerrainType> GetTerrain(int index)
     {
         FootprintCell<TerrainType> result = Resource.TerrainList.Terrain[index];
-        return result.Value is not null ? FootprintCell<TerrainType>.FromOriginal(TerrainType) : result;
+        return result.Value is not null ? TerrainType : result;
     }
 
     // Structur.PAS:1275
@@ -150,7 +150,7 @@ public partial class Structure(CustomNode? owner) : FixedImageLibraryTerrainMapO
         {
             if (Resource.TerrainBound)
             {
-                TerrainType = info.TerrainNumber;
+                TerrainType = FootprintCell<TerrainType>.OfOptional(info.TryGetTerrain());
                 ApplyStoredTerrainImage();
             }
             else
@@ -371,23 +371,22 @@ public partial class Structure(CustomNode? owner) : FixedImageLibraryTerrainMapO
     }
 
     // Structur.PAS:1292
-    public override bool ValidTerrainType(int terrainType)
+    public override bool ValidTerrainType(TerrainType? terrainType)
         => (Resource.TerrainBound
-            && terrainType is >= 0 and <= 15
-            && Map.TerrainType.FromOriginal(terrainType) is TerrainType enabled
+            && terrainType is { } enabled
             && GetEngine().GamePack.PadControl.TerrainTypes.Contains(enabled))
             || base.ValidTerrainType(terrainType);
 
     // Structur.PAS:1053
-    public override int GetTerrainTypeImage(int terrainType)
+    public override int GetTerrainTypeImage(TerrainType? terrainType)
     {
         return GetRazed()
-            ? terrainType == 3 ? 23 : terrainType == 5 ? 24 : 22
-            : Building ? terrainType == 3 ? 26 : terrainType == 5 ? 27 : 25 : base.GetTerrainTypeImage(terrainType);
+            ? terrainType is Map.TerrainType.Snow ? 23 : terrainType is Map.TerrainType.Wasteland ? 24 : 22
+            : Building ? terrainType is Map.TerrainType.Snow ? 26 : terrainType is Map.TerrainType.Wasteland ? 27 : 25 : base.GetTerrainTypeImage(terrainType);
     }
 
     // Structur.PAS:1159
-    public override int ForceTerrainType(MapLevel mapLevel, int hexX, int hexY) => mapLevel.HexLevel != 0 ? 12 : -1;
+    public override FootprintCell<TerrainType> ForceTerrainType(MapLevel mapLevel, int hexX, int hexY) => mapLevel.HexLevel != 0 ? Map.TerrainType.Dirt : FootprintCell<TerrainType>.Keep;
 
     // Structur.PAS:1239
     public virtual LibraryImage? GetTopBorderImage()
@@ -458,8 +457,8 @@ public partial class Structure(CustomNode? owner) : FixedImageLibraryTerrainMapO
         int unitsToIndependentRelation = UnitList.UnitsToIndependentRelation(defenders, defaultRelation: 5);
         HuntAIGroup group = GetEngine().StrategicMap.AIGroupManager.CreateGroup<HuntAIGroup>(PlayerId.Independent, relation: unitsToIndependentRelation);
         _ = group.AddUnits(defenders.Units);
-        group.TargetUnitIds.AddRange(
-            attackers.Reverse().Where(static troop => troop.Player != PlayerId.Independent).Select(static troop => troop.UnitId));
+        group.Targets.AddRange(
+            attackers.Reverse().Where(static troop => troop.Player != PlayerId.Independent).Select(static troop => new HuntTarget(troop)));
     }
 
     // Structur.PAS:1130

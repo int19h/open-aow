@@ -36,7 +36,7 @@ public sealed record MakeTribute(int Gold = 0, int Mana = 0) : OfferProposal(Gol
 
     public override void Accepted(DiplomaticAction action) => ReturnToSource(action);
 
-    public override void AnswerAI(DiplomaticAction action, PlayerId? player, DiplomaticRelation relation, List<byte> idealPeace, List<byte> idealWar)
+    public override void AnswerAI(DiplomaticAction action, PlayerId? player, DiplomaticRelation relation, List<PlayerId> idealPeace, List<PlayerId> idealWar)
     {
         _ = relation is DiplomaticRelation.Peace or DiplomaticRelation.Alliance
             ? action.Accept()

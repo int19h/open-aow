@@ -46,7 +46,7 @@ public sealed class TacticalBattleEndTurnTokenEventTests
             battle = new TacticalBattle(null) { Holder = EngineFixture.Engine };
             combatMap.SetCombat(battle);
             CombatUnit createdUnit = new(battle.CombatData.CombatObjects);
-            createdUnit.SetCombatPlayer(2);
+            createdUnit.SetCombatPlayer(new CombatPlayerId(2));
 
             EnginePersistableFactory factory = new(EngineFixture.Engine);
             ObjectNode node = TreeWriter.Write(battle.CombatData, factory: factory);
@@ -55,7 +55,7 @@ public sealed class TacticalBattleEndTurnTokenEventTests
             Assert.Empty(battle.CombatData.TurnOrder);
             Assert.Equal((byte)2, actual: battle.CombatData.TurnOrderDefault);
             CombatUnit loadedUnit = Assert.IsType<CombatUnit>(battle.CombatData.GetObjects(0));
-            Assert.Equal((sbyte)2, actual: loadedUnit.CombatPlayer);
+            Assert.Equal(new CombatPlayerId(2), actual: loadedUnit.CombatPlayer);
             // The loaded unit has no troop, so it is not enabled. A live troop makes the end-turn
             // search stop on combat player 2, which is the stored default.
             Troop troop = new(null) { Holder = EngineFixture.Engine };
@@ -66,12 +66,12 @@ public sealed class TacticalBattleEndTurnTokenEventTests
             _ = new TacticalBattlePlayer(battle.CombatData.Players);
             _ = new TacticalBattlePlayer(battle.CombatData.Players);
 
-            sbyte? startedPlayerIndex = null;
-            combatMap.TurnChanged += (_, args) => startedPlayerIndex = args.PlayerIndex;
+            CombatPlayerId? startedCombatPlayer = null;
+            combatMap.TurnChanged += (_, args) => startedCombatPlayer = args.CombatPlayer;
             using TacticalBattleEndTurnTokenEvent tokenEvent = new(null) { Holder = EngineFixture.Engine };
             Assert.Equal(ExecuteResult.Done, actual: tokenEvent.Execute(manager.TokenExecutor));
-            Assert.Equal((sbyte)2, actual: combatMap.CurrentCombatPlayer);
-            Assert.Equal((sbyte?)2, actual: startedPlayerIndex);
+            Assert.Equal(new CombatPlayerId(2), actual: combatMap.CurrentCombatPlayer);
+            Assert.Equal(new CombatPlayerId(2), actual: startedCombatPlayer);
         }
         finally
         {

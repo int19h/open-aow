@@ -237,7 +237,7 @@ public class PlayerCropStructure : PlayerStructure
     }
 
     // Crops.pas:413
-    public virtual int GetRace() => PlayerIdExtensions.ToOriginal(Player) > 0 ? GetEngine().StrategicMap.Players.GetPlayers(Player).PlayerRace : -1;
+    public virtual int? GetRace() => PlayerIdExtensions.ToOriginal(Player) > 0 ? GetEngine().StrategicMap.Players.GetPlayers(Player).PlayerRace : null;
 
     // Crops.pas:339
     public virtual void CropsChanged() => UpdateIncome();
@@ -248,7 +248,7 @@ public class PlayerCropStructure : PlayerStructure
         if (player != Player && PlayerIdExtensions.ToOriginal(Player) > 0 && PlayerIdExtensions.ToOriginal(player) > 0)
         {
             StrategicMap strategicMap = GetEngine().StrategicMap;
-            int raceIndex = strategicMap.Players.GetPlayers(Player).PlayerRace;
+            int? raceIndex = strategicMap.Players.GetPlayers(Player).PlayerRace;
             int playerRelationValue = strategicMap.Races.GetRace(raceIndex).GetPlayerRelationValue(player);
             strategicMap.Races.GetRace(raceIndex).SetPlayerRelationValue(player, relationValue: playerRelationValue - -5);
         }

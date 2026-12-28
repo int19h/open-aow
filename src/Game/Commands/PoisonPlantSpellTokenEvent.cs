@@ -47,8 +47,8 @@ public class PoisonPlantSpellTokenEvent(CustomNode? owner) : GlobalTargetSpellTo
                     PoisonPlant plant = resource.CreateResourceUser<PoisonPlant>();
                     plant.DaysRemaining = CountDomain.FitSignedDuration(3 + ((GetEngine().StrategicMap.Random(11) - 5) / 5));
                     plant.CasterPlayer = source.Player;
-                    plant.OriginalOverlay = mapField.OverlayType.ToOriginal();
-                    GetEngine().StrategicMap.ClearTerrain(walk.X, walk.Y, mapLevel: Location.MapLevel, radius: 0, terrainType: -1);
+                    plant.OriginalOverlay = mapField.OverlayType;
+                    GetEngine().StrategicMap.ClearTerrain(walk.X, walk.Y, mapLevel: Location.MapLevel, radius: 0, terrainType: null);
                     if (GetEngine().StrategicMap.PlaceHex(plant, walk.X, walk.Y, mapLevel: Location.MapLevel))
                     {
                         plant.PlantStatus = PoisonPlantStatuses.Summoning;

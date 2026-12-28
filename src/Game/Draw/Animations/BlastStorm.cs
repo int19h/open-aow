@@ -143,10 +143,10 @@ public class BlastStorm(CustomNode? owner) : Storm(owner)
     }
 
     // Storms.pas:304
-    public virtual sbyte ChangeStormTerrain(MapField mapField, sbyte terrainType, sbyte overlayType) => terrainType;
+    public virtual TerrainType? ChangeStormTerrain(MapField mapField, TerrainType? terrainType, OverlayType? overlayType) => terrainType;
 
     // Storms.pas:308
-    public virtual void StormTerrainChanged(MapField mapField, sbyte originalTerrainType, sbyte originalOverlayType)
+    public virtual void StormTerrainChanged(MapField mapField, TerrainType? originalTerrainType, OverlayType? originalOverlayType)
     {
     }
 

@@ -17,7 +17,7 @@ public sealed class CombatFire(CustomNode? owner) : SingleHexSprite(owner), ITur
 
     private int _xShift;
     private int _yShift;
-    private int _player;
+    private CombatPlayerId _player;
     private bool _firstTurn;
 
     // CombatFire.pas:119

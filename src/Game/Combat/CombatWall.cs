@@ -112,18 +112,12 @@ public class CombatWall : CombatObject
     }
 
     // Combat.pas:1773
-    public override int ShowAttackAnimation(int frame, int direction, int x, int y, in LockedSurface surface)
-    {
-        Show(frame, direction, x, y, surface);
-        return 0;
-    }
+    public override void ShowAttackAnimation(int frame, int direction, int x, int y, in LockedSurface surface)
+        => Show(frame, direction, x, y, surface);
 
     // Combat.pas:1776
-    public override int ShowHitAnimation(int frame, int direction, int x, int y, in LockedSurface surface)
-    {
-        Show(frame, direction, x, y, surface);
-        return 0;
-    }
+    public override void ShowHitAnimation(int frame, int direction, int x, int y, in LockedSurface surface)
+        => Show(frame, direction, x, y, surface);
 
     // Combat.pas:1758
     public override void DestroyObject()
@@ -136,7 +130,7 @@ public class CombatWall : CombatObject
     public override string IdString() => "Wall";
 
     // Combat.pas:1704
-    public void Setup(byte id, int wallType, byte combatPlayerIndex)
+    public void Setup(byte id, int wallType, CombatPlayerId combatPlayerIndex)
     {
         Id = id;
         _wallType = wallType;

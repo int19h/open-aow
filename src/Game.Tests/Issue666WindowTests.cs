@@ -12,7 +12,6 @@ using Aow.Game.Units;
 using Aow.Game.World;
 using Aow.Game.World.Map;
 using Aow.Game.World.Structures;
-using static Aow.Rtl.IntegerObjects;
 
 namespace Aow.Game.Tests;
 
@@ -55,7 +54,7 @@ public sealed class Issue666WindowTests
         host.Dialog.SortEnchantmentClick();
 
         Assert.Equal("Sanctuary", host.Dialog.EnchantmentList.Items[host.Dialog.EnchantmentList.Selected]);
-        Assert.Equal(host.Anarchy.EnchantmentId, host.Caster.EnchantmentId);
+        Assert.Same(host.Anarchy, host.Caster.Enchantment);
     }
 
     [Fact]
@@ -82,7 +81,7 @@ public sealed class Issue666WindowTests
 
         Assert.Equal(-1, host.Dialog.EnchantmentList.Selected);
         Assert.Equal(-1, host.Dialog.OwnerList.Selected);
-        Assert.Equal(-1, host.Caster.EnchantmentId);
+        Assert.Null(host.Caster.Enchantment);
         Assert.Null(host.Caster.SelectedEnchantment());
         if (host.Spells[SpellId.Disjunction] is not Spell spell)
         {
@@ -178,7 +177,7 @@ public sealed class Issue666WindowTests
         host.AddGrid();
         ProductionPlace place = host.Place(listed: false);
         Resource resource = new(null) { Holder = EngineFixture.Engine };
-        resource.TerrainList.SetTerrain(0, terrainNumber: 1);
+        resource.TerrainList.SetTerrain(0, terrain: TerrainType.Grass);
         IEngineAttachment.WalkAttachToEngine(resource, engine: EngineFixture.Engine);
         place.SetResource(resource);
         place.SetOwnerWithoutNotify(host.Scope.Map.MapContainer.GetMapLevel(0).GetField(0, 0));
@@ -636,11 +635,11 @@ public sealed class Issue666WindowTests
         host.Dialog.RefreshWhileOpen();
         host.Dialog.SelectEnchantment(0);
         ShowFrom(host.Dialog.EnchantmentList, offset: 5, linked: [host.Dialog.OwnerList]);
-        int held = ObjectToInt(host.Dialog.EnchantmentList.Items.Objects[0]);
+        object? held = host.Dialog.EnchantmentList.Items.Objects[0];
 
         host.Dialog.RefreshWhileOpen();
 
-        Assert.Equal(expected: held, actual: ObjectToInt(host.Dialog.EnchantmentList.Items.Objects[host.Dialog.EnchantmentList.Selected]));
+        Assert.Same(expected: held, actual: host.Dialog.EnchantmentList.Items.Objects[host.Dialog.EnchantmentList.Selected]);
         AssertOffset(offset: 5, list: host.Dialog.EnchantmentList, linked: [host.Dialog.OwnerList]);
     }
 
@@ -747,8 +746,8 @@ public sealed class Issue666WindowTests
     {
         int selected = host.Dialog.EnchantmentList.Selected;
         Assert.Equal(name, host.Dialog.EnchantmentList.Items[selected]);
-        Assert.Equal(id, ObjectToInt(host.Dialog.EnchantmentList.Items.Objects[selected]));
-        Assert.Equal(id, host.Caster.EnchantmentId);
+        Assert.Equal(id, host.Caster.Enchantment?.EnchantmentId);
+        Assert.Same(host.Caster.Enchantment, host.Dialog.EnchantmentList.Items.Objects[selected]);
     }
 
     private static void UpdateWindow(BaseWindow window)
@@ -784,20 +783,20 @@ public sealed class Issue666WindowTests
 
             Anarchy = AddEnchantment(Scope.Map, name: "Anarchy", id: 1, player: PlayerId.Player2);
             Sanctuary = AddEnchantment(Scope.Map, name: "Sanctuary", id: 2, player: owners ? PlayerId.Independent : PlayerId.Player2);
-            int source = 42;
+            Hero hero = new(null)
+            {
+                Holder = EngineFixture.Engine,
+                UnitId = 42,
+                Player = PlayerId.Player1,
+                HeroName = "caster",
+                HeroResource = new HeroResource(null) { Holder = EngineFixture.Engine },
+            };
             if (casterInPlay)
             {
-                _ = Scope.Register(new Hero(null)
-                {
-                    Holder = EngineFixture.Engine,
-                    UnitId = source,
-                    Player = PlayerId.Player1,
-                    HeroName = "caster",
-                    HeroResource = new HeroResource(null) { Holder = EngineFixture.Engine },
-                });
+                _ = Scope.Register(hero);
             }
 
-            Caster = new DisjunctionSpellCaster(null) { Holder = EngineFixture.Engine, CasterSourceId = source };
+            Caster = new DisjunctionSpellCaster(null) { Holder = EngineFixture.Engine, CasterUnit = hero };
             Ui = new UIContext(EngineFixture.Engine);
             Owner = new Component();
             General general = Ui.Add(new General(Ui));
@@ -995,7 +994,7 @@ public sealed class Issue666WindowTests
         {
             ProductionPlace place = new(null) { Holder = EngineFixture.Engine, Player = PlayerId.Independent };
             Resource resource = new(null) { Holder = EngineFixture.Engine };
-            resource.TerrainList.SetTerrain(0, terrainNumber: 1);
+            resource.TerrainList.SetTerrain(0, terrain: TerrainType.Grass);
             IEngineAttachment.WalkAttachToEngine(resource, engine: EngineFixture.Engine);
             place.SetResource(resource);
             place.SetOwnerWithoutNotify(Scope.Map.MapContainer.GetMapLevel(0).GetField(x, y));

@@ -97,7 +97,7 @@ public sealed class ForcedTacticalCityTests
         public override int GetUnitMoraleValue(PlayerId? player, int independentRelation) => 0;
 
         // No race record: the relation check falls back to the alignment.
-        public override int GetRace() => -1;
+        public override int? GetRace() => null;
 
         public override Alignment GetAlignment() => Alignment.Neutral;
 
@@ -180,14 +180,14 @@ public sealed class ForcedTacticalCityTests
                 }
 
                 Resource resource = new(null!) { Holder = EngineFixture.Engine };
-                resource.TerrainList.SetTerrain(0, terrainNumber: 1);
+                resource.TerrainList.SetTerrain(0, terrain: TerrainType.Grass);
                 IEngineAttachment.WalkAttachToEngine(resource, engine: EngineFixture.Engine);
                 City = new City(null!, holder: EngineFixture.Engine);
                 City.SetResource(resource);
                 City.WallType = (int)WallType.Wood;
                 // A structure answers its own terrain on the hexes its resource covers (Structur.PAS:1281). The
                 // wall query and the battle's wall find the city only through that answer.
-                typeof(ImageLibraryTerrainMapObject).GetProperty(nameof(ImageLibraryTerrainMapObject.TerrainType))!.SetValue(City, value: (int)TerrainType.Grass);
+                typeof(ImageLibraryTerrainMapObject).GetProperty(nameof(ImageLibraryTerrainMapObject.TerrainType))!.SetValue(City, value: FootprintCell<TerrainType>.Of(TerrainType.Grass));
                 MemberNames.Field(typeof(MultiHexMapObject), name: "StoredHexX")!.SetValue(City, value: 1);
                 MemberNames.Field(typeof(MultiHexMapObject), name: "StoredHexY")!.SetValue(City, value: 1);
                 CityField = container.GetField(1, 1, level: 0);

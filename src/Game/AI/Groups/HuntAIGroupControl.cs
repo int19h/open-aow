@@ -25,7 +25,7 @@ public class HuntAIGroupControl(CustomNode? owner) : AIGroupControl(owner)
             if (army is not null)
             {
                 HuntAIGroup group = Group;
-                bool found = group.TargetUnitIds.Any(unitId => army.Army.Units.IndexOfId(unitId) != -1);
+                bool found = group.Targets.Any(huntTarget => huntTarget.Troop is { } troop && army.Army.Units.IndexOf(troop) != -1);
                 if (found)
                 {
                     SetupCP(target);
@@ -51,18 +51,17 @@ public class HuntAIGroupControl(CustomNode? owner) : AIGroupControl(owner)
             case Step.FindHuntedUnits:
                 HuntAIGroup group = Group;
                 {
-                    for (int i = group.TargetUnitIds.Count - 1; i >= 0; i--)
+                    for (int i = group.Targets.Count - 1; i >= 0; i--)
                     {
-                        int unitId = group.TargetUnitIds[i];
-                        Troop? troop = GetEngine().StrategicMap.UnitControl.FindUnit(unitId);
+                        Troop? troop = group.Targets[i].LiveTroop;
                         if (troop is null || troop.Player == PlayerId.Independent)
                         {
-                            group.TargetUnitIds.RemoveAt(i);
+                            group.Targets.RemoveAt(i);
                         }
                     }
                 }
 
-                if (group.TargetUnitIds.Count != 0)
+                if (group.Targets.Count != 0)
                 {
                     StartPlugin(new AIGroupTargetFinder(null) { Holder = CreationHolder() }, setup: finder =>
                     {

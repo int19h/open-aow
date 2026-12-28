@@ -141,7 +141,7 @@ public sealed class SiegeBattleTests(ITestOutputHelper output)
             {
                 // A structure answers its own terrain (Structur.PAS:1281), and the battle takes the city
                 // hex's terrain (Battle.Setup) and copies it to the city on the battle map.
-                typeof(ImageLibraryTerrainMapObject).GetProperty(nameof(ImageLibraryTerrainMapObject.TerrainType))!.SetValue(city, value: (int)terrain);
+                typeof(ImageLibraryTerrainMapObject).GetProperty(nameof(ImageLibraryTerrainMapObject.TerrainType))!.SetValue(city, value: FootprintCell<TerrainType>.Of(terrain));
                 cityField.SetTerrain(terrain);
                 cityField.UpdateMapField();
                 Assert.Equal((int)terrain, cityField.TerrainNumber);
@@ -310,7 +310,7 @@ public sealed class SiegeBattleTests(ITestOutputHelper output)
                         {
                             PlayerMagicControl magic = Map.Players.GetPlayers(hero.Player).MagicControl;
                             magic.Spells.Clear();
-                            magic.Spells.Add(i);
+                            magic.Spells.Add(SpellId.FromInt32(i));
                             // A cast spends the hero's casting points and the player's mana.
                             magic.SetMana(mana);
                             hero.SetCastingPoints(hero.GetCastingPointsMax());

@@ -977,8 +977,8 @@ public sealed class Issue677RefundTests
         private static City Place(MapContainer container, int x, int y, Player player, int race)
         {
             Resource resource = new(null) { Holder = EngineFixture.Engine };
-            resource.TerrainList.SetTerrain(0, terrainNumber: (int)TerrainType.Grass);
-            resource.TerrainList.SetTerrain(1, terrainNumber: (int)TerrainType.Grass);
+            resource.TerrainList.SetTerrain(0, terrain: TerrainType.Grass);
+            resource.TerrainList.SetTerrain(1, terrain: TerrainType.Grass);
             ImageSequenceList sequences = new(null, imageLibrary: resource.ImageLibrary) { Count = 5 };
             sequences[0] = new ImageSequence(sequences);
             resource.ImageSequenceList = sequences;

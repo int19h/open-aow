@@ -360,9 +360,9 @@ public sealed class InvariantRuleTests
     public void APlayerTwiceInTheTurnOrderBreaksThePlayerSlots()
     {
         using World world = new();
-        world.Map.TurnOrder.Add(0);
-        world.Map.TurnOrder.Add(1);
-        world.Map.TurnOrder.Add(1);
+        world.Map.TurnOrder.Add(PlayerId.Independent);
+        world.Map.TurnOrder.Add(PlayerId.Player1);
+        world.Map.TurnOrder.Add(PlayerId.Player1);
 
         AssertBroken(world, rule: "player-slots");
     }
@@ -371,8 +371,8 @@ public sealed class InvariantRuleTests
     public void ATurnOrderWithoutTheIndependentPlayerFirstBreaksThePlayerSlots()
     {
         using World world = new();
-        world.Map.TurnOrder.Add(1);
-        world.Map.TurnOrder.Add(0);
+        world.Map.TurnOrder.Add(PlayerId.Player1);
+        world.Map.TurnOrder.Add(PlayerId.Independent);
 
         AssertBroken(world, rule: "player-slots");
     }
@@ -501,16 +501,16 @@ public sealed class InvariantRuleTests
         int unitResourceIndex = pack.UnitResources.AddChild(unitResource);
         HeroResource heroResource = new(null) { Holder = EngineFixture.Engine };
         int heroResourceIndex = pack.HeroResources.AddChild(heroResource);
-        Item libraryItem = new(null) { Holder = EngineFixture.Engine, LibraryId = 4 };
+        Item libraryItem = new(null) { Holder = EngineFixture.Engine, LibraryId = new(4) };
         _ = pack.ItemLibraries.SystemLibrary.AddChild(libraryItem);
-        Hero systemLibraryHero = new(null) { Holder = EngineFixture.Engine, HeroResource = heroResource, UnitId = 81, LibraryId = 5 };
+        Hero systemLibraryHero = new(null) { Holder = EngineFixture.Engine, HeroResource = heroResource, UnitId = 81, LibraryId = new(5) };
         _ = pack.HeroLibraries.SystemLibrary.AddChild(systemLibraryHero);
         using ItemLibrary playerItemLibrary = new(pack.ItemLibraries.Libraries) { Name = "PlayerRelics" };
-        Item playerLibraryItem = new(null) { Holder = EngineFixture.Engine, LibraryId = 4 };
+        Item playerLibraryItem = new(null) { Holder = EngineFixture.Engine, LibraryId = new(4) };
         playerLibraryItem.SetOwner(playerItemLibrary);
         OwningNode heroLibraries = (OwningNode)typeof(HeroLibraryManager).GetField("_libraries", bindingAttr: BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(pack.HeroLibraries)!;
         using HeroLibrary playerHeroLibrary = new(heroLibraries) { Holder = EngineFixture.Engine, LibraryName = "PlayerHeroes" };
-        Hero playerLibraryHero = new(null) { Holder = EngineFixture.Engine, HeroResource = heroResource, UnitId = 82, LibraryId = 5 };
+        Hero playerLibraryHero = new(null) { Holder = EngineFixture.Engine, HeroResource = heroResource, UnitId = 82, LibraryId = new(5) };
         playerLibraryHero.SetOwner(playerHeroLibrary);
         Assert.Equal(libraryItem.LibraryId, playerLibraryItem.LibraryId);
         Assert.Equal(systemLibraryHero.LibraryId, playerLibraryHero.LibraryId);
@@ -543,8 +543,8 @@ public sealed class InvariantRuleTests
         string[] expected =
         [
             $"unit-resource-none{unitResourceIndex}", $"unit-resource-silver{unitResourceIndex}", $"unit-resource-gold{unitResourceIndex}",
-            $"hero-resource{heroResourceIndex}", $"library-item{libraryItem.LibraryId}", $"library-hero{systemLibraryHero.LibraryId}",
-            $"library-item:{playerItemLibrary.Name}{playerLibraryItem.LibraryId}", $"library-hero:{playerHeroLibrary.LibraryName}{playerLibraryHero.LibraryId}",
+            $"hero-resource{heroResourceIndex}", $"library-item{libraryItem.LibraryId?.Value}", $"library-hero{systemLibraryHero.LibraryId?.Value}",
+            $"library-item:{playerItemLibrary.Name}{playerLibraryItem.LibraryId?.Value}", $"library-hero:{playerHeroLibrary.LibraryName}{playerLibraryHero.LibraryId?.Value}",
             $"i{dropped.ItemId}", "h77", "leader-setup1", "leader-setup1:worn2", "leader-setup1:bag3",
         ];
         Assert.Equal(

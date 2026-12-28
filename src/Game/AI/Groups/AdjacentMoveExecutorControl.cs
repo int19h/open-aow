@@ -79,10 +79,9 @@ public class AdjacentMoveExecutorControl : AIMoveExecutorControl
                     }
 
                     // { Original suppresses a RetrieveArmy exception, and goes on with the units found before it. }
-                    // { Original uses transporter IDs as visited markers during adjacent moves. }
                     foreach (AIMoveExecutorUnit unit in aiMoveExecutorArmyList.GetArmies(armyIndex).Reverse())
                     {
-                        unit.TransporterId = 0;
+                        unit.IsVisited = false;
                     }
 
                     settings.Reset();
@@ -166,14 +165,14 @@ public class AdjacentMoveExecutorControl : AIMoveExecutorControl
                     CreateMoveModes mode;
                     if (Executor.Moves.Count == 0)
                     {
-                        // GetArmies(index) is the enumerated army. TransporterId is a field.
+                        // GetArmies(index) is the enumerated army.
                         // FindIndex returns -1 where the loop left the count.
-                        int index = aiMoveExecutorArmyList.FindIndex(static army => army.GetUnits(0).TransporterId != 1);
+                        int index = aiMoveExecutorArmyList.FindIndex(static army => !army.GetUnits(0).IsVisited);
                         if (index >= 0)
                         {
                             foreach (AIMoveExecutorUnit unit in aiMoveExecutorArmyList.GetArmies(index).Reverse())
                             {
-                                unit.TransporterId = 1;
+                                unit.IsVisited = true;
                             }
 
                             mode = Executor.Mode.Contains(AIMoveExecutorModes.Attack)

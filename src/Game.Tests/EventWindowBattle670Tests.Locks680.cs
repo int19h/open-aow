@@ -362,7 +362,7 @@ public sealed partial class EventWindowBattle670Tests
         Try("SpellResearched", make: () => new PlayerMagicEventLog(null, holder: map) { Mode = PlayerMagicEventLog.EventMode.SpellResearched });
         Try("OutOfMana", make: () => new PlayerMagicEventLog(null, holder: map) { Mode = PlayerMagicEventLog.EventMode.OutOfMana });
         Try("InformationBook", make: () => new ShowBookEventLog(null, holder: map));
-        Try("CombatType", make: () => new CombatTypeRequestEventLog(null, holder: map) { AttackerPlayer = (sbyte)PlayerIdExtensions.ToOriginal(human), DefenderPlayer = 0, Location = new MapCoordinate(10, 10, 0) });
+        Try("CombatType", make: () => new CombatTypeRequestEventLog(null, holder: map) { AttackerPlayer = human, DefenderPlayer = PlayerId.Independent, Location = new MapCoordinate(10, 10, 0) });
         Try("ItemsFound", make: () => new ItemExplorationSiteEventLog(null, holder: map) { Title = "items", Location = new MapCoordinate(10, 10, 0) });
         Try("WizardsTower", make: () => new EnterWizardsTowerEventLog(null, holder: map) { Tower = new WizardsTower(null) { Holder = map } });
         Try("Arena", make: () =>

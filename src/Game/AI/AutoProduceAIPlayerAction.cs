@@ -166,8 +166,7 @@ public class AutoProduceAIPlayerAction(CustomNode? owner) : AIPlayerAction(owner
                     int unitIndex = control.UnitProductions.GetItem(i).UnitIndex;
                     if (unitIndex != -1)
                     {
-                        int priority = Control.UnitIndexToPriority(unitIndex);
-                        if (priority != -1)
+                        if (Control.UnitIndexToPriority(unitIndex) is { } priority)
                         {
                             _productions.Add(new AutoProduction(control, ProductionIndex: i, Priority: priority + bonus));
                         }
@@ -230,8 +229,8 @@ public class AutoProduceAIPlayerAction(CustomNode? owner) : AIPlayerAction(owner
         return false;
     }
 
-    // AI.pas:1290
-    public int TransporterPriority(int unitIndex)
+    // AI.pas:1290. Null when the unit carries nobody or has no strength.
+    public int? TransporterPriority(int unitIndex)
     {
         UnitResource? resource = GetEngine().GamePack.UnitResources.GetUnitResourceOrNull(unitIndex);
         int result;
@@ -247,12 +246,12 @@ public class AutoProduceAIPlayerAction(CustomNode? owner) : AIPlayerAction(owner
             unit.Dispose();
             if (result <= 0)
             {
-                return -1;
+                return null;
             }
         }
         else
         {
-            return -1;
+            return null;
         }
 
         return result;
@@ -289,8 +288,7 @@ public class AutoProduceAIPlayerAction(CustomNode? owner) : AIPlayerAction(owner
                                     int y = location.Y;
                                     int mapLevel = location.MapLevel;
                                     PlayerStructure? structure = GetEngine().StrategicMap.MapContainer.GetField(x, y, mapLevel).FindNoneTransparentHexSprite<PlayerStructure>();
-                                    int priority = TransporterPriority(control.UnitProductions.GetItem(productionIndex).UnitIndex);
-                                    if (priority != -1)
+                                    if (TransporterPriority(control.UnitProductions.GetItem(productionIndex).UnitIndex) is { } priority)
                                     {
                                         if (structure is not null && structure.ProductionPriority > 0)
                                         {
@@ -368,8 +366,7 @@ public class AutoProduceAIPlayerAction(CustomNode? owner) : AIPlayerAction(owner
                                         int y = location.Y;
                                         int mapLevel = location.MapLevel;
                                         PlayerStructure? structure = GetEngine().StrategicMap.MapContainer.GetField(x, y, mapLevel).FindNoneTransparentHexSprite<PlayerStructure>();
-                                        int priority = TransporterPriority(control.UnitProductions.GetItem(productionIndex).UnitIndex);
-                                        if (priority != -1)
+                                        if (TransporterPriority(control.UnitProductions.GetItem(productionIndex).UnitIndex) is { } priority)
                                         {
                                             if (structure is not null && structure.ProductionPriority > 0)
                                             {

@@ -24,8 +24,8 @@ public sealed class AIUncheckedIndexTests
         Player player = map.Players[PlayerId.Player1];
         player.PlayerType = PlayerType.Cpu1;
         using Resource resource = new(null) { Holder = EngineFixture.Engine };
-        resource.TerrainList.SetTerrain(0, terrainNumber: 1);
-        resource.TerrainList.SetTerrain(1, terrainNumber: 1);
+        resource.TerrainList.SetTerrain(0, terrain: TerrainType.Grass);
+        resource.TerrainList.SetTerrain(1, terrain: TerrainType.Grass);
         resource.ActivateMessage();
         using City city = new(null, holder: EngineFixture.Engine);
         city.SetResource(resource);

@@ -94,7 +94,7 @@ public sealed class Issue510PathTests
         using EmulatedOriginalBugs emulation = new(emulateOriginalBugs);
         using SeatScope scope = new(PlayMode.Turn);
         scope.MakeEveryPlayerCpu();
-        Assert.Equal(-1, scope.PlayerAt(0).PlayerRace);
+        Assert.Null(scope.PlayerAt(0).PlayerRace);
         IFileSystem previous = RtlHost.Files;
         TokenLogFiles files = new(previous);
         try

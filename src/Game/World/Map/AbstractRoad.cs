@@ -21,16 +21,16 @@ public class AbstractRoad(CustomNode? owner) : MapObject(owner)
         return pixelX + (pixelY << 13) + 671_088_640;
     }
 
-    // MAPOBJ.PAS:848. The guard compares original numbers, as MAPOBJ.PAS:852 does: Keep and an empty notice are
-    // both -1, so the body stays idle where the original did. A notice with no terrain is not a replacement
+    // MAPOBJ.PAS:848. At MAPOBJ.PAS:852 of the original Keep and an empty notice are
+    // both -1, so the body stays idle there. A notice with no terrain is not a replacement
     // candidate (issue 548, docs/specs/deviations.md section 56), so a value cell stays and the road is not removed.
     public override void ChangeTerrain(in HexSpriteTerrainInfo message)
     {
-        if (message.HexNumber == 0 && message.TerrainNumber >= 0 && GetTerrain(0).ToOriginal() != message.TerrainNumber)
+        if (message.HexNumber == 0 && message.TryGetTerrain() is { } terrain && GetTerrain(0).Value != terrain)
         {
             int classId = Resource.EngineClass.ClassId;
             // Every road resource has the control of the roads.
-            MapObjectResource? replacement = Resource.TerrainControl!.GetRandomResource(terrainType: message.TerrainNumber, classId);
+            MapObjectResource? replacement = Resource.TerrainControl!.GetRandomResource(terrainType: message.TryGetTerrain(), classId);
             if (replacement is not null)
             {
                 SetResource(replacement);
@@ -46,7 +46,7 @@ public class AbstractRoad(CustomNode? owner) : MapObject(owner)
                 int hexLevel = HexLevel;
                 int hexY = HexY;
                 int hexX = HexX;
-                if (Resource.TerrainControl.Place(Owner.Owner.Owner, hexX, hexY, mapLevel: hexLevel, terrainType: message.TerrainNumber) is null)
+                if (Resource.TerrainControl.Place(Owner.Owner.Owner, hexX, hexY, mapLevel: hexLevel, terrainType: message.TryGetTerrain()) is null)
                 {
                     Dispose();
                 }

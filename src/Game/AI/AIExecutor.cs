@@ -7,7 +7,6 @@ using Aow.Game.Draw;
 using Aow.Game.Session;
 
 using Aow.Game.World.Map;
-using Aow.Rtl;
 using Aow.Rtl.Host;
 
 using static Aow.Rtl.DelphiAssert;
@@ -20,7 +19,7 @@ public sealed partial class AIExecutor(CustomNode? owner) : EngineObject(owner)
 {
     public int ProcessCycles { get; set; }
 
-    private readonly List<byte> _players = [];
+    private readonly List<PlayerId> _players = [];
 
     public PlayerId? Player { get; private set; } = null;
 
@@ -66,16 +65,16 @@ public sealed partial class AIExecutor(CustomNode? owner) : EngineObject(owner)
     };
 
     // The host tests read which seats the executor is driving.
-    internal bool Drives(PlayerId? player) => _players.IndexOf((byte)PlayerIdExtensions.ToOriginal(player)) != -1;
+    internal bool Drives(PlayerId? player) => player is { } driven && _players.Contains(driven);
 
     // AI.pas:617
     public bool ActivatePlayer(PlayerId? player)
     {
-        if (_players.IndexOf((byte)PlayerIdExtensions.ToOriginal(player)) == -1)
+        if (player is { } driven && !_players.Contains(driven))
         {
-            _players.Add(PlayerIdExtensions.ToOriginal(player).TruncateToByte());
+            _players.Add(driven);
             Status |= AIExecutorStatuses.Enabled;
-            GetEngine().StrategicMap.Players.GetPlayers(player).AIControl.Activate(this);
+            GetEngine().StrategicMap.Players.GetPlayers(driven).AIControl.Activate(this);
             Player ??= player;
 
             return true;
@@ -89,10 +88,9 @@ public sealed partial class AIExecutor(CustomNode? owner) : EngineObject(owner)
     // AI.pas:630
     public void DeactivatePlayer(PlayerId? player)
     {
-        if (_players.IndexOf((byte)PlayerIdExtensions.ToOriginal(player)) != -1)
+        if (player is { } driven && _players.Remove(driven))
         {
-            _ = _players.Remove(PlayerIdExtensions.ToOriginal(player).TruncateToByte());
-            GetEngine().StrategicMap.Players.GetPlayers(player).AIControl.Deactivate();
+            GetEngine().StrategicMap.Players.GetPlayers(driven).AIControl.Deactivate();
             if (_players.Count == 0)
             {
                 Player = null;
@@ -198,7 +196,7 @@ public sealed partial class AIExecutor(CustomNode? owner) : EngineObject(owner)
                                 _tokenControlDone = false;
                                 if (!done || GetEngine().StrategicMap.Players.GetPlayers(Player).AIControl.GetProcessCyclesMax() <= _playerProcessCycles)
                                 {
-                                    int index = _players.IndexOf((byte)PlayerIdExtensions.ToOriginal(Player));
+                                    int index = Player is { } current ? _players.IndexOf(current) : -1;
                                     index += 1;
                                     _playerProcessCycles = 0;
                                     // AI.pas:997. After the last driven player the index equals the count.
@@ -210,7 +208,7 @@ public sealed partial class AIExecutor(CustomNode? owner) : EngineObject(owner)
                                     {
                                         if (GateSwitches.EmulateOriginalBugs)
                                         {
-                                            Player = PlayerId.FromOriginal((sbyte)_players.ItemOrDefault(index, defaultValue: (byte)0));
+                                            Player = _players.ItemOrDefault(index, defaultValue: PlayerId.Independent);
                                         }
                                     }
                                     else
@@ -221,10 +219,9 @@ public sealed partial class AIExecutor(CustomNode? owner) : EngineObject(owner)
                                             index = 0;
                                         }
 
-                                        byte nextPlayerNumber = GateSwitches.EmulateOriginalBugs
-                                            ? _players.ItemOrDefault(index, defaultValue: (byte)0)
+                                        Player = GateSwitches.EmulateOriginalBugs
+                                            ? _players.ItemOrDefault(index, defaultValue: PlayerId.Independent)
                                             : _players[index];
-                                        Player = PlayerId.FromOriginal((sbyte)nextPlayerNumber);
                                     }
                                 }
                             }

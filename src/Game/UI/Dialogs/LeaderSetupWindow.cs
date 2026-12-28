@@ -5,6 +5,7 @@ using Aow.Engine.Nodes;
 using Aow.Game.Draw;
 using Aow.Game.Magic;
 using Aow.Game.Magic.Abilities;
+using Aow.Game.Session;
 using Aow.Game.UI.Controls;
 using Aow.Game.UI.Windows;
 using Aow.Game.Units;
@@ -123,14 +124,15 @@ public sealed partial class LeaderSetupWindow(UIContext ui) : UIModule(ui)
                 _ = RaceComboBox.Items.AddObject(raceNames, item: IntToObject(raceIndex));
             }
 
-            int indexOf = Setup.Items.IndexOf(Setup.OriginalLeader.Race);
+            int indexOf = Setup.Items.IndexOf(RaceNumber.ToOriginal(Setup.OriginalLeader.Race));
             RaceComboBox.Selected = indexOf;
         }
 
-        string raceNamesPlural = UI.Engine.TranslateResourceString(GameTables.RaceNamesPluralTexts[Setup.OriginalLeader.Race]);
+        int race = RaceNumber.ToOriginal(Setup.OriginalLeader.Race);
+        string raceNamesPlural = UI.Engine.TranslateResourceString(GameTables.RaceNamesPluralTexts[race]);
         SideNameLabel.Text = raceNamesPlural;
-        LeftShield.CurrentImage = Setup.OriginalLeader.Race + 13;
-        RightShield.CurrentImage = Setup.OriginalLeader.Race + 13;
+        LeftShield.CurrentImage = race + 13;
+        RightShield.CurrentImage = race + 13;
         RightShield.Visible = !Setup.Mode.Contains(LeaderSetupModes.Campaign);
         LoadLeader();
         SaveLeader();
@@ -202,10 +204,11 @@ public sealed partial class LeaderSetupWindow(UIContext ui) : UIModule(ui)
         UnitMovesLabel.Text = moves.ToString(CultureInfo.InvariantCulture);
         UnitAbilitiesList.Items.Clear();
         leader.ListAbilities(UnitAbilitiesList.Items);
-        string raceNamesPlural = UI.Engine.TranslateResourceString(GameTables.RaceNamesPluralTexts[leader.Race]);
+        int race = RaceNumber.ToOriginal(leader.Race);
+        string raceNamesPlural = UI.Engine.TranslateResourceString(GameTables.RaceNamesPluralTexts[race]);
         SideNameLabel.Text = raceNamesPlural;
-        LeftShield.CurrentImage = leader.Race + 13;
-        RightShield.CurrentImage = leader.Race + 13;
+        LeftShield.CurrentImage = race + 13;
+        RightShield.CurrentImage = race + 13;
     }
 
     // AoWLeaderSetup.pas:775

@@ -457,13 +457,11 @@ public partial class GameMap : OwningNode, IEngineAttachment
             Math.Min(y + radius + 1, val2: mapLevel.Height));
     }
 
-    // HSMAP.PAS:284
-    public virtual int ChangeTerrain(EngineObject? mapObject, int x, int y, int mapLevel, int radius, int terrainType)
+    // HSMAP.PAS:284. Null takes the terrain away from the fields.
+    public virtual int ChangeTerrain(EngineObject? mapObject, int x, int y, int mapLevel, int radius, TerrainType? terrainType)
     {
-        // The terrain is -1 (no terrain) or 0 to 15, checked here before the lock or any field changes.
-        ArgumentOutOfRangeException.ThrowIfLessThan(terrainType, other: -1);
-        ArgumentOutOfRangeException.ThrowIfGreaterThan(terrainType, other: 15);
-        List<sbyte> list = [];
+        List<TerrainType?> list = [];
+        HashSet<int> rejected = [];
         MapLevel level = MapContainer.GetMapLevel(mapLevel);
         // A throw between the walks leaves changed hexes, so it reports them.
         bool isChanged = true;
@@ -473,9 +471,9 @@ public partial class GameMap : OwningNode, IEngineAttachment
         using HeldLock newTerrain = new("terrain of the fields", release: () => RestoreTerrain(level, x, y, radius: radius, firstHexNumber: unchangedHexNumber, restore: (restoredField, hexNumber) =>
         {
             // A rejected hex has its old terrain already.
-            if (hexNumber < list.Count && list[hexNumber] != -127)
+            if (hexNumber < list.Count && !rejected.Contains(hexNumber))
             {
-                restoredField.SetTerrain(TerrainType.FromOriginal(list[hexNumber]));
+                restoredField.SetTerrain(list[hexNumber]);
             }
         }));
         int count = 0;
@@ -486,10 +484,9 @@ public partial class GameMap : OwningNode, IEngineAttachment
             if (walk.X >= 0 && walk.Y >= 0 && walk.X < level.Width && walk.Y < level.Height)
             {
                 mapField = level.GetField(walk.X, walk.Y);
-                // HSMAP.PAS:304 keeps the stored number, -1 on a field with no terrain.
-                // A hex number past the stored cells grows the list and the gap stays 0, as TShortIntList.Put does.
-                list.SetGrowing(walk.HexNumber, value: mapField.TerrainNumber, fill: (sbyte)0);
-                mapField.SetTerrain(TerrainType.FromOriginal((sbyte)terrainType));
+                // A hex number past the stored cells grows the list. A hex in the gap is outside the map, and nothing reads it.
+                list.SetGrowing(walk.HexNumber, value: mapField.TryGetTerrain(), fill: null);
+                mapField.SetTerrain(terrainType);
             }
 
             walk.Advance();
@@ -503,9 +500,8 @@ public partial class GameMap : OwningNode, IEngineAttachment
                 mapField = level.GetField(walk.X, walk.Y);
                 if (!mapField.CanChangeTerrain(mapObject))
                 {
-                    mapField.SetTerrain(TerrainType.FromOriginal(list[walk.HexNumber]));
-                    // The first walk stored this slot, so the rejected mark uses the indexer.
-                    list[walk.HexNumber] = -127;
+                    mapField.SetTerrain(list[walk.HexNumber]);
+                    _ = rejected.Add(walk.HexNumber);
                 }
             }
 
@@ -515,10 +511,9 @@ public partial class GameMap : OwningNode, IEngineAttachment
         walk = new(x, y, radius: 0);
         while (walk.Radius <= radius)
         {
-            // An out-of-map hex was never stored. The default 0 is not the rejected sentinel, so the bounds test still rejects the hex, as TShortIntList.Get does.
-            if (list.ItemOrDefault(walk.HexNumber, defaultValue: (sbyte)0) != -127 && walk.X >= 0 && walk.Y >= 0 && walk.X < level.Width && walk.Y < level.Height)
+            if (!rejected.Contains(walk.HexNumber) && walk.X >= 0 && walk.Y >= 0 && walk.X < level.Width && walk.Y < level.Height)
             {
-                level.GetField(walk.X, walk.Y).SetTerrain(TerrainType.FromOriginal((sbyte)terrainType));
+                level.GetField(walk.X, walk.Y).SetTerrain(terrainType);
                 unchangedHexNumber = walk.HexNumber + 1;
                 level.GetField(walk.X, walk.Y).TerrainChanged();
                 count += 1;
@@ -537,14 +532,13 @@ public partial class GameMap : OwningNode, IEngineAttachment
     {
         if (changeTerrain is not null)
         {
-            List<sbyte> orgList = [];
-            List<sbyte> newList = [];
+            List<(TerrainType? Terrain, OverlayType? Overlay)> original = [];
+            List<(TerrainType? Terrain, OverlayType? Overlay)> changes = [];
             HashSet<int> changed = [];
             MapLevel level = MapContainer.GetMapLevel(mapLevel);
             int count = 0;
-            // Every callback answers first, and each answer is checked against the contract of
-            // ChangeTerrainProc before the lock is taken or any field changes. A callback reads its own field
-            // only, so asking all of them before the fields change keeps their answers.
+            // Every callback answers first, before the lock is taken or any field changes. A callback reads its
+            // own field only, so asking all of them before the fields change keeps their answers.
             HexNumberWalkData walk = new(x, y, radius: 0);
             MapField mapField;
             while (walk.Radius <= radius)
@@ -552,23 +546,11 @@ public partial class GameMap : OwningNode, IEngineAttachment
                 if (walk.X >= 0 && walk.Y >= 0 && walk.X < level.Width && walk.Y < level.Height)
                 {
                     mapField = level.GetField(walk.X, walk.Y);
-                    // HSMAP.PAS:384 keeps the stored number, -1 on a field with no terrain.
-                    sbyte terrainType = mapField.TerrainNumber;
-                    sbyte overlayType = mapField.OverlayType.ToOriginal();
-                    // The terrain byte of a hex can sit past the end, and the gap stays 0, as TShortIntList.Put does.
-                    orgList.SetGrowing(walk.HexNumber * 2, value: terrainType, fill: (sbyte)0);
-                    // The overlay byte is the next slot, and a gap stays 0, as TShortIntList.Put does.
-                    orgList.SetGrowing((walk.HexNumber * 2) + 1, value: overlayType, fill: (sbyte)0);
-                    terrainType = changeTerrain(mapField, terrainType, overlayType);
-                    if (terrainType is < -1 or > 15)
-                    {
-                        throw new InvalidOperationException($"A terrain change callback answered terrain {terrainType}, outside -1 to 15.");
-                    }
-
-                    // The new terrain byte grows the same way, and the gap stays 0, as TShortIntList.Put does.
-                    newList.SetGrowing(walk.HexNumber * 2, value: terrainType, fill: (sbyte)0);
-                    // The new overlay byte is the next slot, and a gap stays 0, as TShortIntList.Put does.
-                    newList.SetGrowing((walk.HexNumber * 2) + 1, value: overlayType, fill: (sbyte)0);
+                    TerrainType? terrainType = mapField.TryGetTerrain();
+                    OverlayType? overlayType = mapField.OverlayType;
+                    // A hex number past the end grows the lists. A hex in the gap is outside the map, and nothing reads it.
+                    original.SetGrowing(walk.HexNumber, value: (terrainType, overlayType), fill: default);
+                    changes.SetGrowing(walk.HexNumber, value: (changeTerrain(mapField, terrainType, overlayType), overlayType), fill: default);
                 }
 
                 walk.Advance();
@@ -580,8 +562,8 @@ public partial class GameMap : OwningNode, IEngineAttachment
             int unchangedHexNumber = 0;
             using HeldLock newTerrain = new("terrain of the fields", release: () => RestoreTerrain(level, x, y, radius: radius, firstHexNumber: unchangedHexNumber, restore: (restoredField, hexNumber) =>
             {
-                restoredField.SetTerrain(TerrainType.FromOriginal(orgList[hexNumber * 2]));
-                restoredField.OverlayType = OverlayType.FromOriginal(orgList[(hexNumber * 2) + 1]);
+                restoredField.SetTerrain(original[hexNumber].Terrain);
+                restoredField.OverlayType = original[hexNumber].Overlay;
             }));
             walk = new(x, y, radius: 0);
             while (walk.Radius <= radius)
@@ -589,8 +571,8 @@ public partial class GameMap : OwningNode, IEngineAttachment
                 if (walk.X >= 0 && walk.Y >= 0 && walk.X < level.Width && walk.Y < level.Height)
                 {
                     mapField = level.GetField(walk.X, walk.Y);
-                    mapField.SetTerrain(TerrainType.FromOriginal(newList[walk.HexNumber * 2]));
-                    mapField.OverlayType = OverlayType.FromOriginal(newList[(walk.HexNumber * 2) + 1]);
+                    mapField.SetTerrain(changes[walk.HexNumber].Terrain);
+                    mapField.OverlayType = changes[walk.HexNumber].Overlay;
                 }
 
                 walk.Advance();
@@ -604,8 +586,8 @@ public partial class GameMap : OwningNode, IEngineAttachment
                     mapField = level.GetField(walk.X, walk.Y);
                     if (!mapField.CanChangeTerrain(mapObject))
                     {
-                        mapField.SetTerrain(TerrainType.FromOriginal(orgList[walk.HexNumber * 2]));
-                        mapField.OverlayType = OverlayType.FromOriginal(orgList[(walk.HexNumber * 2) + 1]);
+                        mapField.SetTerrain(original[walk.HexNumber].Terrain);
+                        mapField.OverlayType = original[walk.HexNumber].Overlay;
                         _ = changed.Remove(walk.HexNumber);
                     }
                     else
@@ -624,16 +606,14 @@ public partial class GameMap : OwningNode, IEngineAttachment
                 {
                     if (changed.Contains(walk.HexNumber))
                     {
-                        int newTerrainNumber = newList[walk.HexNumber * 2];
-                        level.GetField(walk.X, walk.Y).SetTerrain(TerrainType.FromOriginal((sbyte)newTerrainNumber));
-                        int newListItem = newList[(walk.HexNumber * 2) + 1];
-                        level.GetField(walk.X, walk.Y).OverlayType = OverlayType.FromOriginal((sbyte)newListItem);
+                        level.GetField(walk.X, walk.Y).SetTerrain(changes[walk.HexNumber].Terrain);
+                        level.GetField(walk.X, walk.Y).OverlayType = changes[walk.HexNumber].Overlay;
                         unchangedHexNumber = walk.HexNumber + 1;
                         level.GetField(walk.X, walk.Y).TerrainChanged();
                         count += 1;
                     }
 
-                    terrainChanged?.Invoke(originalOverlayType: orgList[(walk.HexNumber * 2) + 1], originalTerrainType: orgList[walk.HexNumber * 2], mapField: level.GetField(walk.X, walk.Y));
+                    terrainChanged?.Invoke(originalOverlayType: original[walk.HexNumber].Overlay, originalTerrainType: original[walk.HexNumber].Terrain, mapField: level.GetField(walk.X, walk.Y));
                 }
 
                 walk.Advance();
@@ -929,8 +909,8 @@ public partial class GameMap : OwningNode, IEngineAttachment
         HssFileName = RtlHost.Files.ExtractRelativePath(Engine!.StartupDirectory, destination: expandFileName);
     }
 
-    // HSMAP.PAS:459
-    public void ClearTerrain(int x, int y, int mapLevel, int radius, int terrainType)
+    // HSMAP.PAS:459. Without a terrain the fields keep the one they have.
+    public void ClearTerrain(int x, int y, int mapLevel, int radius, TerrainType? terrainType)
     {
         MapLevel level = MapContainer.GetMapLevel(mapLevel);
         using HeldLock terrainLock = LockTerrainChangedEvent(level, x, y, mapLevel: mapLevel, radius: radius, isChanged: static () => true);
@@ -945,7 +925,7 @@ public partial class GameMap : OwningNode, IEngineAttachment
             walk.Advance();
         }
 
-        if (terrainType != -1)
+        if (terrainType is not null)
         {
             _ = ChangeTerrain(null, x, y, mapLevel, radius, terrainType);
         }
@@ -1141,16 +1121,16 @@ public partial class GameMap : OwningNode, IEngineAttachment
 
     private readonly CustomFixedVisibleHexSprite _backHexSelector;
     private readonly CustomFixedVisibleHexSprite _frontHexSelector;
-    private int _selectorX;
-    private int _selectorY;
+    // The place of the selector. Null when it is on no hexagon.
+    private (int X, int Y)? _selector = (0, 0);
     private bool _hexSelectorVisible;
 
     // AoWHSMap.PAS:759
     public virtual void ShowBackHexSelector(int pixelXSurface, int pixelYSurface, in LockedSurface lockedSurface)
     {
-        if (_selectorX != -1 && _selectorY != -1 && GetEngine().StrategicMap.Mouse.Capture == GetEngine().StrategicMap.SelectedArmy)
+        if (_selector is (int selectorX, int selectorY) && GetEngine().StrategicMap.Mouse.Capture == GetEngine().StrategicMap.SelectedArmy)
         {
-            (int pixelX, int pixelY) = HexGeometry.HexToPixel(_selectorX, _selectorY);
+            (int pixelX, int pixelY) = HexGeometry.HexToPixel(selectorX, selectorY);
             pixelX = pixelX - pixelXSurface - 8;
             pixelY = pixelY - pixelYSurface - 32 + 2;
             ImageDraw.Required(GetEngine().GamePack.GeneralImages, index: 7).Show(pixelX, pixelY, lockedSurface);
@@ -1160,9 +1140,9 @@ public partial class GameMap : OwningNode, IEngineAttachment
     // AoWHSMap.PAS:772
     public virtual void ShowFrontHexSelector(int pixelXSurface, int pixelYSurface, in LockedSurface lockedSurface)
     {
-        if (_selectorX != -1 && _selectorY != -1 && GetEngine().StrategicMap.Mouse.Capture == GetEngine().StrategicMap.SelectedArmy)
+        if (_selector is (int selectorX, int selectorY) && GetEngine().StrategicMap.Mouse.Capture == GetEngine().StrategicMap.SelectedArmy)
         {
-            (int pixelX, int pixelY) = HexGeometry.HexToPixel(_selectorX, _selectorY);
+            (int pixelX, int pixelY) = HexGeometry.HexToPixel(selectorX, selectorY);
             pixelX = pixelX - pixelXSurface - 8;
             pixelY = pixelY - pixelYSurface - 32 + 2;
             ImageDraw.Required(GetEngine().GamePack.GeneralImages, index: 6).Show(pixelX, pixelY, lockedSurface);
@@ -1174,12 +1154,11 @@ public partial class GameMap : OwningNode, IEngineAttachment
     {
         if (_hexSelectorVisible)
         {
-            _selectorX = Mouse.HexX.TruncateToSByte();
-            _selectorY = Mouse.HexY.TruncateToSByte();
-            if (_selectorX != -1 && _selectorY != -1)
+            _selector = Mouse.Hex;
+            if (_selector is (int selectorX, int selectorY))
             {
-                (int pixelX, int pixelY) = HexGeometry.HexToPixel(_selectorX, _selectorY);
-                HexSprite? hexSprite = MapContainer.GetField(_selectorX, _selectorY, ViewMapLevel).GetMaxLevelNoneTransparentHexSprite();
+                (int pixelX, int pixelY) = HexGeometry.HexToPixel(selectorX, selectorY);
+                HexSprite? hexSprite = MapContainer.GetField(selectorX, selectorY, ViewMapLevel).GetMaxLevelNoneTransparentHexSprite();
                 if (hexSprite is not null)
                 {
                     if (hexSprite.GetShowPriority() > 1_744_830_464)
@@ -1202,7 +1181,7 @@ public partial class GameMap : OwningNode, IEngineAttachment
         }
         else
         {
-            _selectorX = -1;
+            _selector = null;
         }
     }
 

@@ -90,7 +90,7 @@ public partial class Cave(CustomNode? owner) : Structure(owner)
             MapField field = destination.GetField(StoredHexX, StoredHexY);
             // Issue 548 (docs/specs/deviations.md section 45): a destination with no terrain is not a candidate.
             // ExecuteExternalMove treats a cost of -1 as the source points, so the call is skipped instead.
-            if (field.TerrainNumber >= 0)
+            if (field.TryGetTerrain() is not null)
             {
                 ((MoveControl)info.Sender).ExecuteExternalMove(info.MapField, target: field, movePoints: ((MoveControl)info.Sender).MovePointTable.AtOffset(1 + (16 * field.TerrainNumber) + field.OverlayType.ToOriginal()));
             }
@@ -204,7 +204,7 @@ public partial class Cave(CustomNode? owner) : Structure(owner)
     }
 
     // Cave.pas:199
-    public override int GetTerrainTypeImage(int terrainType) => Entrance == CaveEntrance.Down ? terrainType : terrainType + 30;
+    public override int GetTerrainTypeImage(TerrainType? terrainType) => Entrance == CaveEntrance.Down ? terrainType.ToOriginal() : terrainType.ToOriginal() + 30;
 
     // Cave.pas:163
     public override LibraryImage? GetTopBorderImage()
@@ -256,7 +256,7 @@ public partial class Cave(CustomNode? owner) : Structure(owner)
         MapField? field = DestinationLevel(Entrance)?.GetField(HexX, HexY);
         // Cave.pas returns the Integer from MoveOnMovePoints. A blank destination is impassable.
         // The original indexes that terrain and reads off the table.
-        return field is null || field.TerrainNumber < 0
+        return field is null || field.TryGetTerrain() is null
             ? -1
             : army.MoveOnMovePoints(selection, terrainType: field.TerrainNumber, overlayType: field.OverlayType.ToOriginal());
     }
@@ -265,7 +265,7 @@ public partial class Cave(CustomNode? owner) : Structure(owner)
     public int CanEnterSelection(UnitCollection units)
     {
         MapField? field = DestinationLevel(Entrance)?.GetField(HexX, HexY);
-        if (field is null || field.TerrainNumber < 0)
+        if (field is null || field.TryGetTerrain() is null)
         {
             return 0;
         }
@@ -368,7 +368,7 @@ public partial class Cave(CustomNode? owner) : Structure(owner)
                 {
                     sbyte player = (sbyte)PlayerIdExtensions.ToOriginal(field.GetPlayer());
                     Player? playerPlayerRace = GetEngine().StrategicMap.Players.GetPlayers(player);
-                    string raceNamesPlural = AbilityRules.TranslateResourceString(GetEngine(), text: GameTables.RaceNamesPluralTexts[playerPlayerRace.PlayerRace]);
+                    string raceNamesPlural = AbilityRules.TranslateResourceString(GetEngine(), text: GameTables.RaceNamesPluralTexts[playerPlayerRace.RequiredRace]);
                     string messageText = DelphiFormat.Format(AbilityRules.TranslateResourceString(GetEngine(), text: GameText.NoWarDeclaredFormat), args: [raceNamesPlural]);
                     GetEngine().StrategicMap.ShowMessage(messageText);
                 }

@@ -84,13 +84,13 @@ public partial class ArmyCombatMoveTokenEvent
             {
                 int hexY = ArmyHexSprite.HexY;
                 int hexLevel = ArmyHexSprite.HexLevel;
-                sbyte defenderPlayerNumberForSetup = (sbyte)PlayerIdExtensions.ToOriginal(field.GetPlayer());
+                PlayerId? defenderPlayer = field.GetPlayer();
                 int independentRelation = field.GetIndependentRelation();
                 PathStep battleStepForX = Path[0];
                 PathStep battleStepForY = Path[0];
                 PathStep battleStepForLevel = Path[0];
                 int hexX = ArmyHexSprite.HexX;
-                _ = combat.Setup((byte)PlayerIdExtensions.ToOriginal(ArmyHexSprite.Army.Player), attackerRelation: ((sbyte)ArmyHexSprite.Army.IndependentRelation).TruncateToByte(), hexX, hexY, attackerMapLevel: hexLevel, defenderPlayerNumber: (byte)defenderPlayerNumberForSetup, defenderRelation: independentRelation, battleStepForX.Location.X, battleStepForY.Location.Y, mapLevel: battleStepForLevel.Location.MapLevel, logActions: _combatType == CombatType.Fast);
+                _ = combat.Setup(ArmyHexSprite.Army.Player, attackerRelation: ((sbyte)ArmyHexSprite.Army.IndependentRelation).TruncateToByte(), hexX, hexY, attackerMapLevel: hexLevel, defenderPlayer: defenderPlayer, defenderRelation: independentRelation, battleStepForX.Location.X, battleStepForY.Location.Y, mapLevel: battleStepForLevel.Location.MapLevel, logActions: _combatType == CombatType.Fast);
                 combat.SetExecutedHandler(CombatExecuted);
                 if (field.Ask<City, bool>((city, visit) => city.InitializeCombat(combat, attacker: ArmyHexSprite, visit: visit)) is null)
                 {

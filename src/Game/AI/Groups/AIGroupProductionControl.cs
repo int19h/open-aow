@@ -54,7 +54,8 @@ public class AIGroupProductionControl : AIGroupTask
     private bool _multiple;
     private int _groupId;
 
-    public int Superiority { get; set; }
+    // The least superiority of the group in percent. Null when only the strength counts.
+    public int? Superiority { get; set; } = 0;
 
     private int _movePointPriority;
     private bool _allowResearch;
@@ -198,10 +199,12 @@ public class AIGroupProductionControl : AIGroupTask
     // AIGroup.pas:2466
     public void SetProduceStrength(DamageType damageType, int strength) => _produceStrengths[(int)damageType] = strength;
 
-    // AIGroup.pas:2476
-    public int UnitProductionPriority(Unit unit)
+    // AIGroup.pas:2476. Null when the group does not want the unit.
+    public int? UnitProductionPriority(Unit unit)
     {
-        int result = -1;
+        // The original starts the sum at -1. A sum that comes back to it means "not wanted" too.
+        const int seed = -1;
+        int result = seed;
         bool isUseful = unit.Moves > _movesMin && (unit.GetMoveTypes() & _moveTypes) != MoveTypes.None;
         isUseful = isUseful && unit.GetUnitMoraleValue(_control.Group.Player, _control.Group.IndependentRelation) >= 50;
         if (isUseful && _control.Group.Player == PlayerId.Independent)
@@ -222,14 +225,14 @@ public class AIGroupProductionControl : AIGroupTask
                     {
                         if (GateSwitches.EmulateOriginalBugs)
                         {
-                            return result;
+                            return null;
                         }
 
                         break;
                     }
                 }
 
-                if (!isUseful && Superiority != -1)
+                if (!isUseful && Superiority is not null)
                 {
                     isUseful = (_control.CombatPredictor.Usefullness(unit) & 0b1000_0000_0000_0000_0000_0000) != 0;
                     if (isUseful)
@@ -242,14 +245,15 @@ public class AIGroupProductionControl : AIGroupTask
 
         if (isUseful)
         {
-            result += RosterTables.GetUnitIndexAIPriority(unit.UnitResource.UnitResourceIndex(), _control.Group.Player, relation: _control.Group.IndependentRelation, engine: GetEngine());
+            // The original adds the -1 of a unit that is not worth building.
+            result += RosterTables.GetUnitIndexAIPriority(unit.UnitResource.UnitResourceIndex(), _control.Group.Player, relation: _control.Group.IndependentRelation, engine: GetEngine()) ?? RosterTables.NoPriority;
         }
         else
         {
-            return -1;
+            return null;
         }
 
-        return result;
+        return result != seed ? result : null;
     }
 
     // AIGroup.pas:2514
@@ -286,7 +290,7 @@ public class AIGroupProductionControl : AIGroupTask
                 }
             }
 
-            if (Superiority != -1)
+            if (Superiority is not null)
             {
                 _ = _control.CombatPredictor.Execute();
                 if (_control.CombatPredictor.GetSuperiority() < Superiority)
@@ -347,7 +351,7 @@ public class AIGroupProductionControl : AIGroupTask
 
         int strengthMax = production.Unit.GetStrengthMax(_damageTypes);
         _remainingStrength -= strengthMax;
-        if (Superiority != -1)
+        if (Superiority is not null)
         {
             _control.CombatPredictor.AddUnit(production.Unit);
         }
@@ -361,7 +365,7 @@ public class AIGroupProductionControl : AIGroupTask
         Productions.Clear();
         Enter(Step.Produce);
         _movesMin = 0;
-        Superiority = -1;
+        Superiority = null;
         // { Original clears the production list twice and leaves the candidate list alone. }
         Productions.Clear();
         _gold = 0;
@@ -399,7 +403,6 @@ public class AIGroupProductionControl : AIGroupTask
                 if (location.ProductionControl.UnitProductions.GetItem(i).UnitIndex != -1)
                 {
                     AIGroupUnitProduction production;
-                    int priority;
                     Unit newUnit;
                     if (location.ProductionControl.UnitProductions.GetItem(i).Researched)
                     {
@@ -411,8 +414,7 @@ public class AIGroupProductionControl : AIGroupTask
                         {
                             UnitProduction? unitProduction = location.ProductionControl.UnitProductions.GetItem(i);
                             testUnit.SetUnitResource(GetEngine().GamePack.UnitResources.GetUnitResource(unitProduction.UnitIndex));
-                            priority = UnitProductionPriority(testUnit);
-                            if (priority != -1)
+                            if (UnitProductionPriority(testUnit) is { } priority)
                             {
                                 newUnit = new Unit(null) { Holder = CreationHolder() };
                                 newUnit.MarkProductionPrototype();
@@ -443,8 +445,7 @@ public class AIGroupProductionControl : AIGroupTask
                             {
                                 UnitProduction? unitProduction = location.ProductionControl.UnitProductions.GetItem(i);
                                 testUnit.SetUnitResource(GetEngine().GamePack.UnitResources.GetUnitResource(unitProduction.UnitIndex));
-                                priority = UnitProductionPriority(testUnit);
-                                if (priority != -1)
+                                if (UnitProductionPriority(testUnit) is { } priority)
                                 {
                                     newUnit = new Unit(null) { Holder = CreationHolder() };
                                     newUnit.MarkProductionPrototype();

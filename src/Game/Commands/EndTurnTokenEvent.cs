@@ -40,10 +40,10 @@ public class EndTurnTokenEvent(CustomNode? owner) : TokenEvent(owner)
             {
                 strategicMap.PlayerControl.EndTurn(Player);
                 StrategicMap engineStrategicMap = GetEngine().StrategicMap;
-                if (engineStrategicMap.PlayMode == PlayMode.Simultaneous && engineStrategicMap.Players.GetPlayers(Player).PlayerRace != -1)
+                if (engineStrategicMap.PlayMode == PlayMode.Simultaneous && engineStrategicMap.Players.GetPlayers(Player).PlayerRace is not null)
                 {
                     Player player = engineStrategicMap.Players.GetPlayers(Player);
-                    string raceNamesPlural = AbilityRules.TranslateResourceString(GetEngine(), text: GameTables.RaceNamesPluralTexts[player.PlayerRace]);
+                    string raceNamesPlural = AbilityRules.TranslateResourceString(GetEngine(), text: GameTables.RaceNamesPluralTexts[player.RequiredRace]);
                     string translatedText = AbilityRules.TranslateResourceString(GetEngine(), text: s_finishedTheirTurnText);
                     GetEngine().StrategicMap.ShowMessage($"{raceNamesPlural} {translatedText}");
                 }

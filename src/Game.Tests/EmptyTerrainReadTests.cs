@@ -218,7 +218,7 @@ public sealed class EmptyTerrainReadTests
         try
         {
             _ = AttachContainer(map, width: 1, height: 1);
-            resource.TerrainList.SetTerrain(0, terrainNumber: 1);
+            resource.TerrainList.SetTerrain(0, terrain: TerrainType.Grass);
             army.SetMapCoordinate(0, y: 0, level: 0);
             Assert.True(army.AddUnit(troop));
             Assert.False(builder.ValidateLocation(troop).IsAllowed);

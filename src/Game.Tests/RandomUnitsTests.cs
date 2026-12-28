@@ -23,7 +23,7 @@ public sealed class RandomUnitsTests
         int defaultIndex = resourceList.Count;
         // A level 1 humanoid whose obtain value is above the budget, as a rebel draw of a size 1
         // city meets it (City.GenerateRebelUnits).
-        UnitResource resource = new(null) { Holder = engine, Level = 1, Race = -1, ObtainValue = budget + 15 };
+        UnitResource resource = new(null) { Holder = engine, Level = 1, Race = null, ObtainValue = budget + 15 };
         resource.SetOwner(resourceList);
         UnitIndexList indexes = new() { Default = defaultIndex };
         UnitList list = new(null) { Holder = engine };

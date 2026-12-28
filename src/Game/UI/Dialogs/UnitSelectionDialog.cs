@@ -2,8 +2,6 @@
 using System.Diagnostics.CodeAnalysis;
 using Aow.Game.Draw;
 using Aow.Game.Draw.Images;
-
-using Aow.Game.Magic.Abilities;
 using Aow.Game.UI.Controls;
 using Aow.Game.UI.Windows;
 using Aow.Game.Units;
@@ -115,8 +113,7 @@ public sealed partial class UnitSelectionDialog(UIContext ui) : UIModule(ui)
         _activation = request;
         // The ability gives the request its selector before the dialog opens.
         Event = request.UnitSelector;
-        Troop? sourceUnit = UI.Engine.StrategicMap.UnitControl.FindUnitInPlay(Event.SourceUnitId);
-        if (sourceUnit is not null)
+        if (Event.SourceUnit is { IsInPlay: true } sourceUnit)
         {
             SourcePanel.Visible = true;
             string name = sourceUnit.GetName();
@@ -128,7 +125,7 @@ public sealed partial class UnitSelectionDialog(UIContext ui) : UIModule(ui)
         }
 
         SelectionLabel.Text = Event.Caption;
-        Window.HasSubject = () => EventOrNull is null || UI.Engine.StrategicMap.UnitControl.FindUnitInPlay(Event.SourceUnitId) is not null;
+        Window.HasSubject = () => EventOrNull is null || Event.SourceUnit is { IsInPlay: true };
         Window.Visible = true;
     }
 
@@ -226,8 +223,7 @@ public sealed partial class UnitSelectionDialog(UIContext ui) : UIModule(ui)
         Rect faceRectangle = default;
         if (EventOrNull is not null)
         {
-            Troop? sourceUnit = UI.Engine.StrategicMap.UnitControl.FindUnitInPlay(Event.SourceUnitId);
-            if (sourceUnit is not null)
+            if (Event.SourceUnit is { IsInPlay: true } sourceUnit)
             {
                 faceRectangle.Left = SourceFace.WinLeft + SourcePanel.AbsoluteLeft;
                 faceRectangle.Right = SourceFace.WinWidth + faceRectangle.Left;

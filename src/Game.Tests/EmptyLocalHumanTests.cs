@@ -41,7 +41,7 @@ public sealed class EmptyLocalHumanTests
         human.Status = PlayerStatus.Playing;
         scope.Communication.SetConnectionMode(mode: ConnectionMode.Local, index: PlayerId.Player2);
         scope.Map.Players.Update();
-        Assert.Equal((byte)2, Assert.Single(scope.Map.Players.LocalHumanPlayers));
+        Assert.Equal(PlayerId.Player2, Assert.Single(scope.Map.Players.LocalHumanPlayers));
 
         scope.Control.SeatFirstLocalHuman();
 

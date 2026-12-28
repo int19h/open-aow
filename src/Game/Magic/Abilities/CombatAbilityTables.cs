@@ -11,22 +11,22 @@ internal static class CombatAbilityTables
 
     internal static ImmutableArray<AbilityId> CommandingStrengthAbilityIds { get; } = [AbilityId.Seduce, AbilityId.Dominate, AbilityId.Charm];
 
-    internal static CombatSideIndex GetCombatSide(int attackerPlayerNumber, int attackerRelation, PlayerId? defender, int defenderRelation, sbyte playerNumber, int relation, GameEngine engine)
+    internal static CombatSideIndex GetCombatSide(PlayerId? attacker, int attackerRelation, PlayerId? defender, int defenderRelation, PlayerId? player, int relation, GameEngine engine)
     {
-        return playerNumber != 0 && attackerPlayerNumber == 0 && defender == PlayerId.Independent ? CombatSideIndex.Neutral
-            : playerNumber == attackerPlayerNumber && (playerNumber != 0 || attackerRelation == relation)
+        return player != PlayerId.Independent && attacker == PlayerId.Independent && defender == PlayerId.Independent ? CombatSideIndex.Neutral
+            : player == attacker && (player != PlayerId.Independent || attackerRelation == relation)
                 ? CombatSideIndex.Attacker
-                : playerNumber == PlayerIdExtensions.ToOriginal(defender) && (playerNumber != 0 || defenderRelation == relation)
+                : player == defender && (player != PlayerId.Independent || defenderRelation == relation)
                     ? CombatSideIndex.Defender
-                    : playerNumber == 0
-                        ? attackerPlayerNumber != 0 && AbilityRules.DiplomaticRelation(PlayerId.FromOriginal((sbyte)attackerPlayerNumber), independentRelation: attackerRelation.TruncateToSByte(), otherPlayer: PlayerId.FromOriginal(playerNumber), otherIndependentRelation: relation, engine: engine) == DiplomaticRelation.Peace && AbilityRules.DiplomaticRelation(PlayerId.FromOriginal((sbyte)PlayerIdExtensions.ToOriginal(defender)), independentRelation: defenderRelation, otherPlayer: PlayerId.FromOriginal(playerNumber), otherIndependentRelation: relation, engine: engine) != DiplomaticRelation.Peace
+                    : player == PlayerId.Independent
+                        ? attacker != PlayerId.Independent && AbilityRules.DiplomaticRelation(attacker, independentRelation: attackerRelation.TruncateToSByte(), otherPlayer: player, otherIndependentRelation: relation, engine: engine) == DiplomaticRelation.Peace && AbilityRules.DiplomaticRelation(defender, independentRelation: defenderRelation, otherPlayer: player, otherIndependentRelation: relation, engine: engine) != DiplomaticRelation.Peace
                             ? CombatSideIndex.Attacker
-                            : defender != PlayerId.Independent && AbilityRules.DiplomaticRelation(PlayerId.FromOriginal((sbyte)PlayerIdExtensions.ToOriginal(defender)), independentRelation: defenderRelation, otherPlayer: PlayerId.FromOriginal(playerNumber), otherIndependentRelation: relation, engine: engine) == DiplomaticRelation.Peace && AbilityRules.DiplomaticRelation(PlayerId.FromOriginal((sbyte)attackerPlayerNumber), independentRelation: attackerRelation.TruncateToSByte(), otherPlayer: PlayerId.FromOriginal(playerNumber), otherIndependentRelation: relation, engine: engine) != DiplomaticRelation.Peace
+                            : defender != PlayerId.Independent && AbilityRules.DiplomaticRelation(defender, independentRelation: defenderRelation, otherPlayer: player, otherIndependentRelation: relation, engine: engine) == DiplomaticRelation.Peace && AbilityRules.DiplomaticRelation(attacker, independentRelation: attackerRelation.TruncateToSByte(), otherPlayer: player, otherIndependentRelation: relation, engine: engine) != DiplomaticRelation.Peace
                                 ? CombatSideIndex.Defender
                                 : CombatSideIndex.Neutral
-                        : attackerPlayerNumber != 0 && AbilityRules.DiplomaticRelation(PlayerId.FromOriginal((sbyte)attackerPlayerNumber), independentRelation: attackerRelation.TruncateToSByte(), otherPlayer: PlayerId.FromOriginal(playerNumber), otherIndependentRelation: relation, engine: engine) == DiplomaticRelation.Alliance && AbilityRules.DiplomaticRelation(PlayerId.FromOriginal((sbyte)PlayerIdExtensions.ToOriginal(defender)), independentRelation: defenderRelation, otherPlayer: PlayerId.FromOriginal(playerNumber), otherIndependentRelation: relation, engine: engine) != DiplomaticRelation.Alliance
+                        : attacker != PlayerId.Independent && AbilityRules.DiplomaticRelation(attacker, independentRelation: attackerRelation.TruncateToSByte(), otherPlayer: player, otherIndependentRelation: relation, engine: engine) == DiplomaticRelation.Alliance && AbilityRules.DiplomaticRelation(defender, independentRelation: defenderRelation, otherPlayer: player, otherIndependentRelation: relation, engine: engine) != DiplomaticRelation.Alliance
                             ? CombatSideIndex.Attacker
-                            : defender != PlayerId.Independent && AbilityRules.DiplomaticRelation(PlayerId.FromOriginal((sbyte)PlayerIdExtensions.ToOriginal(defender)), independentRelation: defenderRelation, otherPlayer: PlayerId.FromOriginal(playerNumber), otherIndependentRelation: relation, engine: engine) == DiplomaticRelation.Alliance && AbilityRules.DiplomaticRelation(PlayerId.FromOriginal((sbyte)attackerPlayerNumber), independentRelation: attackerRelation.TruncateToSByte(), otherPlayer: PlayerId.FromOriginal(playerNumber), otherIndependentRelation: relation, engine: engine) != DiplomaticRelation.Alliance
+                            : defender != PlayerId.Independent && AbilityRules.DiplomaticRelation(defender, independentRelation: defenderRelation, otherPlayer: player, otherIndependentRelation: relation, engine: engine) == DiplomaticRelation.Alliance && AbilityRules.DiplomaticRelation(attacker, independentRelation: attackerRelation.TruncateToSByte(), otherPlayer: player, otherIndependentRelation: relation, engine: engine) != DiplomaticRelation.Alliance
                                 ? CombatSideIndex.Defender
                                 : CombatSideIndex.Neutral;
     }

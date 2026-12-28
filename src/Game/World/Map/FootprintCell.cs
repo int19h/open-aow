@@ -34,6 +34,9 @@ public readonly record struct FootprintCell<T> where T : struct, Enum
     /// <summary>A covered hexagon with a value.</summary>
     public static FootprintCell<T> Of(T value) => new(isCovered: true, value: value);
 
+    /// <summary>A covered hexagon with the value, or <see cref="Keep"/> without one.</summary>
+    public static FootprintCell<T> OfOptional(T? value) => new(isCovered: true, value: value);
+
     /// <summary>
     /// A covered hexagon with a value, as <see cref="Of"/>. <c>default(T)</c> converts to a covered hexagon
     /// with the member of 0 (Water, Mountain), not to <see cref="Outside"/>: the default answer is

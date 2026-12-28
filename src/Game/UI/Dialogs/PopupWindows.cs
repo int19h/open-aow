@@ -1,7 +1,6 @@
 // Translated from AoWPWindows.pas.
 using System.Collections.Immutable;
 using System.Globalization;
-using Aow.Game.Combat;
 using Aow.Game.Events;
 using Aow.Game.Host;
 using Aow.Game.Magic.Abilities;
@@ -101,11 +100,7 @@ public sealed partial class PopupWindows(UIContext ui) : UIModule(ui)
     }
 
     // AOWDialogWin.pas:73, action 6: the seated player gives up the battle.
-    internal void SurrenderCombat()
-    {
-        CombatMap? combatMap = UI.Engine.CombatMapOrNull;
-        combatMap?.Surrender(combatMap.SeatedCombatPlayer);
-    }
+    internal void SurrenderCombat() => UI.Engine.CombatMapOrNull?.Surrender();
 
     // AOWDialogWin.pas:73, action 4: the seated player gives up the game.
     private void SurrenderEmpire()

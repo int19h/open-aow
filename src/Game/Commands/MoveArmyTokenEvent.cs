@@ -568,8 +568,8 @@ public class MoveArmyTokenEvent(CustomNode? owner) : MoveTokenEvent(owner)
 
         GameEngine engine = field.GetEngine();
         StrategicMap map = engine.StrategicMap;
-        map.ClearTerrain(field.HexX, field.HexY, mapLevel: field.HexLevel, radius: 0, terrainType: -1);
-        if (engine.GamePack.RoadControl.Place(map.MapContainer, field.HexX, field.HexY, mapLevel: field.HexLevel, terrainType: field.TerrainNumber) is null)
+        map.ClearTerrain(field.HexX, field.HexY, mapLevel: field.HexLevel, radius: 0, terrainType: null);
+        if (engine.GamePack.RoadControl.Place(map.MapContainer, field.HexX, field.HexY, mapLevel: field.HexLevel, terrainType: field.TryGetTerrain()) is null)
         {
             throw new InvalidOperationException("Build Road Failure");
         }

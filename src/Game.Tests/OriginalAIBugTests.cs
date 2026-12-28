@@ -153,7 +153,7 @@ public sealed class OriginalAIBugTests
         Assert.Equal(emulatesOriginalBugs ? 3 : 0, actual: GetRemainingStrength(cooperation));
         SetRemainingStrength(cooperation, strength: 0);
         cooperation.SetCooperateStrength(DamageType.Fire, strength: 7);
-        cooperation.Superiority = -1;
+        cooperation.Superiority = null;
         _ = cooperation.Activate(groupControl);
         Assert.Equal(expectedComplete, actual: cooperation.Complete);
         Assert.Equal(emulatesOriginalBugs ? 0 : 7, actual: GetRemainingStrength(cooperation));
@@ -266,12 +266,12 @@ public sealed class OriginalAIBugTests
         SetField(production, name: "_control", value: groupControl);
         SetRemainingStrength(production, strength: 1);
         using TestUnit unit = CreateUnit();
-        int rosterPriority = RosterTables.GetUnitIndexAIPriority(unit.UnitResource.UnitResourceIndex(), player: groupControl.Group.Player, relation: groupControl.Group.IndependentRelation, engine: EngineFixture.Engine);
-        Assert.Equal(-1, actual: rosterPriority);
+        int? rosterPriority = RosterTables.GetUnitIndexAIPriority(unit.UnitResource.UnitResourceIndex(), player: groupControl.Group.Player, relation: groupControl.Group.IndependentRelation, engine: EngineFixture.Engine);
+        Assert.Null(rosterPriority);
 
-        int priority = production.UnitProductionPriority(unit);
+        int? priority = production.UnitProductionPriority(unit);
 
-        Assert.Equal(emulatesOriginalBugs ? -1 : rosterPriority - 1, actual: priority);
+        Assert.Equal(emulatesOriginalBugs ? null : RosterTables.NoPriority - 1, actual: priority);
     }
 
     [Theory]
@@ -631,13 +631,13 @@ public sealed class OriginalAIBugTests
         {
             Holder = EngineFixture.Engine,
             Location = new MapCoordinate(0, 0, 0),
-            TransporterId = ShipId,
+            Transporter = ship,
         };
 
         bool fromTarget = group.SetupTarget(target, targetType: AIGroupTargetStatus.Execute, mode: 0);
         MapCoordinate? locationFromTarget = group.TargetLocation;
         Troop? shipFromTarget = group.Transporter;
-        bool fromLocation = group.SetupTarget(target.Location, movePoints: 0, targetType: AIGroupTargetStatus.Execute, mode: 0, transporterId: ShipId, gold: 0, mana: 0);
+        bool fromLocation = group.SetupTarget(target.Location, movePoints: 0, targetType: AIGroupTargetStatus.Execute, mode: 0, targetTransporter: ship, gold: 0, mana: 0);
 
         Assert.Equal(expectedResult, actual: fromTarget);
         Assert.Equal(expectedResult, actual: fromLocation);
@@ -776,21 +776,21 @@ public sealed class OriginalAIBugTests
     {
         _ = map.Map.MapContainer.GetField(0, 0, level: 0).AddHexSprite(new AITargetSprite { Holder = EngineFixture.Engine }, hexNumber: 0);
         AIGroupControl groupControl = CreateGroupControl();
-        AIGroupControlTarget NewTarget(int transporterId)
+        AIGroupControlTarget NewTarget(Troop? transporter)
         {
             AIGroupControlTarget target = new(null)
             {
                 Holder = EngineFixture.Engine,
                 Location = new MapCoordinate(0, 0, 0),
-                TransporterId = transporterId,
+                Transporter = transporter,
                 Status = AIGroupTargetFlags.Valid | AIGroupTargetFlags.Ready,
             };
             groupControl.Targets.Add(target);
             return target;
         }
 
-        AIGroupControlTarget shipTarget = NewTarget(ShipId);
-        AIGroupControlTarget landTarget = NewTarget(-1);
+        AIGroupControlTarget shipTarget = NewTarget(CreateUnit(unitId: ShipId));
+        AIGroupControlTarget landTarget = NewTarget(null);
         AIGroupTargetSelector selector = new(null) { Holder = EngineFixture.Engine };
         selector.Reset();
         SetField(selector, name: "GroupControl", value: groupControl);

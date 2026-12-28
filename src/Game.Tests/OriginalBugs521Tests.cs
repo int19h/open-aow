@@ -126,7 +126,7 @@ public sealed class OriginalBugs521Tests
     private static T PlaceTerrain<T>(T terrain, MapField field) where T : ImageLibraryTerrainMapObject
     {
         ImageLibraryTerrainMapObjectResource resource = new(null) { Holder = EngineFixture.Engine };
-        resource.TerrainList.SetTerrain(0, terrainNumber: 1);
+        resource.TerrainList.SetTerrain(0, terrain: TerrainType.Grass);
         IEngineAttachment.WalkAttachToEngine(resource, engine: EngineFixture.Engine);
         terrain.SetResource(resource);
         terrain.SetOwner(field);
@@ -213,7 +213,7 @@ public sealed class OriginalBugs521Tests
         using EmulatedOriginalBugs emulation = new(emulatesOriginalBugs);
         using GrassMap map = new(width: 3, height: 3, levels: 2);
         Cave.Resource resource = new(null) { Holder = EngineFixture.Engine, ImageSequenceList = AnImageForEveryTerrain() };
-        resource.TerrainList.SetTerrain(0, terrainNumber: 1);
+        resource.TerrainList.SetTerrain(0, terrain: TerrainType.Grass);
         Cave cave = PlaceCave(map.Field(1, 1), entrance);
         cave.SetResourceWithoutOverrides(resource);
 
@@ -353,7 +353,7 @@ public sealed class OriginalBugs521Tests
         north.OverlayType = OverlayType.DenseVegetation;
         Fire.Resource resource = new(null!) { Holder = EngineFixture.Engine, ImageSequenceList = AnImageForEveryTerrain() };
         typeof(Fire.Resource).GetProperty(nameof(Fire.Resource.FireType))!.SetValue(resource, value: FireType.Large);
-        resource.TerrainList.SetTerrain(0, terrainNumber: 1);
+        resource.TerrainList.SetTerrain(0, terrain: TerrainType.Grass);
         IEngineAttachment.WalkAttachToEngine(resource, engine: EngineFixture.Engine);
         Fire fire = PlaceTerrain(new Fire(null!) { Holder = EngineFixture.Engine }, field: map.Field(1, 1));
         fire.Age = 1;
@@ -376,13 +376,13 @@ public sealed class OriginalBugs521Tests
         using EmulatedOriginalBugs emulation = new(emulatesOriginalBugs);
         using GrassMap map = new(width: 3, height: 1);
         HolyGround holyGround = PlaceTerrain(
-            new HolyGround(null) { Holder = EngineFixture.Engine, Player = PlayerId.Independent, Duration = 3, OriginalOverlay = -1 },
+            new HolyGround(null) { Holder = EngineFixture.Engine, Player = PlayerId.Independent, Duration = 3, OriginalOverlay = null },
             field: map.Field(0, 0));
         UnholyGround unholyGround = PlaceTerrain(
-            new UnholyGround(null) { Holder = EngineFixture.Engine, Player = PlayerId.Independent, Duration = 3, OriginalOverlay = -1 },
+            new UnholyGround(null) { Holder = EngineFixture.Engine, Player = PlayerId.Independent, Duration = 3, OriginalOverlay = null },
             field: map.Field(1, 0));
         PoisonPlant poisonPlant = PlaceTerrain(
-            new PoisonPlant(null) { Holder = EngineFixture.Engine, CasterPlayer = PlayerId.Independent, DaysRemaining = 2, OriginalOverlay = -1 },
+            new PoisonPlant(null) { Holder = EngineFixture.Engine, CasterPlayer = PlayerId.Independent, DaysRemaining = 2, OriginalOverlay = null },
             field: map.Field(2, 0));
 
         for (int x = 0; x < 3; x++)
@@ -429,12 +429,12 @@ public sealed class OriginalBugs521Tests
         List<Rect> changes = [];
         map.Map.TerrainChanged += (_, e) => changes.Add(e.Info.Rectangle);
 
-        Assert.Equal(5, map.Map.ChangeTerrain(null, 3, 1, mapLevel: 0, radius: 1, terrainType: TerrainType.Desert.ToOriginal()));
+        Assert.Equal(5, map.Map.ChangeTerrain(null, 3, 1, mapLevel: 0, radius: 1, terrainType: TerrainType.Desert));
         _ = map.Map.ChangeTerrain(
             null, 3, 1, mapLevel: 0, radius: 1,
-            changeTerrain: static (_, _, _) => TerrainType.Grass.ToOriginal(),
+            changeTerrain: static (_, _, _) => TerrainType.Grass,
             terrainChanged: null);
-        map.Map.ClearTerrain(3, 1, mapLevel: 0, radius: 1, terrainType: -1);
+        map.Map.ClearTerrain(3, 1, mapLevel: 0, radius: 1, terrainType: null);
 
         Assert.Equal(3, changes.Count);
         Assert.All(changes, change => Assert.Equal((left, 0, emulatesOriginalBugs ? 5 : 4, 3), (change.Left, change.Top, change.Right, change.Bottom)));
@@ -459,7 +459,7 @@ public sealed class OriginalBugs521Tests
         MultiHexMapObjectResource resource = new(null) { Holder = EngineFixture.Engine };
         for (int hexNumber = 0; hexNumber <= 6; hexNumber++)
         {
-            resource.TerrainList.SetTerrain(hexNumber, terrainNumber: TerrainType.Desert.ToOriginal());
+            resource.TerrainList.SetTerrain(hexNumber, terrain: TerrainType.Desert);
         }
 
         IEngineAttachment.WalkAttachToEngine(resource, engine: EngineFixture.Engine);

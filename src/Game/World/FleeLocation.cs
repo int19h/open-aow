@@ -94,7 +94,7 @@ public class FleeLocation(CustomNode? owner) : MapObject(owner)
             if (oldHex is not null)
             {
                 oldHex.Dispose();
-                _ = GetEngine().GamePack.CombatHexes.Place(GetEngine().CombatMap.MapContainer, hexX, hexY, mapLevel: 0, terrainType: 1);
+                _ = GetEngine().GamePack.CombatHexes.Place(GetEngine().CombatMap.MapContainer, hexX, hexY, mapLevel: 0, terrainType: TerrainType.Grass);
             }
         }
 

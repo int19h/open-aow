@@ -47,7 +47,7 @@ public sealed class CampaignTransferSettings : EngineObject
     public UnitList Units { get; }
 
     private int _researchPercentage;
-    private readonly List<int> _spells;
+    private readonly List<SpellId> _spells;
 
     // The stored default of _spells, 0 from the constructor. A load keeps a different one.
     private int _spellsDefault;
@@ -83,7 +83,7 @@ public sealed class CampaignTransferSettings : EngineObject
         persister.Object("Heroes", objectValue: Heroes);
         persister.Object("Items", objectValue: Items);
         persister.Object("Units", objectValue: Units);
-        _spellsDefault = persister.Int32List(name: "Spells", list: _spells, defaultValue: _spellsDefault);
+        _spellsDefault = persister.IdList(name: "Spells", list: _spells, defaultValue: _spellsDefault);
         _researchSpellId = persister.OptionalId("ResearchSpellId", value: _researchSpellId, width: IdWidth.Int32, fallback: 0);
         _researchPointsLeft = persister.Int32("ResearchPointsLeft", value: _researchPointsLeft);
         _researchPercentage = persister.Int32("ResearchPercentage", value: _researchPercentage);
@@ -221,7 +221,7 @@ public sealed class CampaignTransferSettings : EngineObject
                 Holder = CreationHolder()
             };
             // With no human player the read past the end gives player 0, as TByteList.Get does.
-            sbyte player = (sbyte)strategicMap.Players.HumanPlayers.ItemOrDefault(0, defaultValue: (byte)0);
+            PlayerId player = strategicMap.Players.HumanPlayers.ItemOrDefault(0, defaultValue: PlayerId.Independent);
             // The scenario ends with a leader, because his death loses it.
             Leader = strategicMap.Players.GetPlayers(player).Leader!.Copy<Leader>(GetEngine());
             Leader.MarkScopeTemporary();
@@ -259,7 +259,7 @@ public sealed class CampaignTransferSettings : EngineObject
             for (int i = 0, last = GetEngine().StrategicMap.UnitControl.GetCount() - 1; i <= last; i++)
             {
                 Troop troop = GetEngine().StrategicMap.UnitControl[i];
-                if (PlayerIdExtensions.ToOriginal(troop.Player) == player && troop.GetUnitType() != UnitType.Machine && (troop.GetMoveTypes() & (MoveTypes.Walking | MoveTypes.Flying)) != MoveTypes.None && troop is not Magic.Abilities.Leader && !troop.GetAbilityEnabled(AbilityId.Summoned))
+                if (troop.Player == player && troop.GetUnitType() != UnitType.Machine && (troop.GetMoveTypes() & (MoveTypes.Walking | MoveTypes.Flying)) != MoveTypes.None && troop is not Magic.Abilities.Leader && !troop.GetAbilityEnabled(AbilityId.Summoned))
                 {
                     if (troop is Hero)
                     {
@@ -578,7 +578,7 @@ public sealed class CampaignTransferSettings : EngineObject
 
                 strategicMap.Players.GetPlayers(player).MagicControl.ResearchSpellId = _researchSpellId;
                 strategicMap.Players.GetPlayers(player).MagicControl.ResearchPointsLeft = _researchPointsLeft;
-                List<int> spells = strategicMap.Players.GetPlayers(player).MagicControl.Spells;
+                List<SpellId> spells = strategicMap.Players.GetPlayers(player).MagicControl.Spells;
                 spells.Clear();
                 spells.AddRange(_spells);
                 // Assign copied the stored spell default with the items.

@@ -49,8 +49,8 @@ public class HolyGroundSpellTokenEvent(CustomNode? owner) : GlobalTargetSpellTok
                         HolyGround ground = resource.CreateResourceUser<HolyGround>();
                         ground.Duration = CountDomain.FitSignedDuration(((GetEngine().StrategicMap.Random(11) - 5) / 5) + 3);
                         ground.Player = caster.Player;
-                        ground.OriginalOverlay = field.OverlayType.ToOriginal();
-                        GetEngine().StrategicMap.ClearTerrain(walk.X, walk.Y, mapLevel: Location.MapLevel, radius: 0, terrainType: -1);
+                        ground.OriginalOverlay = field.OverlayType;
+                        GetEngine().StrategicMap.ClearTerrain(walk.X, walk.Y, mapLevel: Location.MapLevel, radius: 0, terrainType: null);
                         if (GetEngine().StrategicMap.PlaceHex(ground, walk.X, walk.Y, mapLevel: Location.MapLevel))
                         {
                             ground.Mode = HolySummonings.Summoning;

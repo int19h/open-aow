@@ -59,7 +59,8 @@ public sealed class PlayerMagicControl : EngineObject, ITurnCycle
 
     public int ResearchPercentage { get; set; }
 
-    public List<int> Spells { get; }
+    /// <summary>The known spells, in the order in which the player learned them. A computer player draws from a walk over them.</summary>
+    public List<SpellId> Spells { get; }
 
     /// <summary>The stored default of <see cref="Spells"/>, 0 from the constructor. A load keeps a different one.</summary>
     public int SpellsDefault { get; set; }
@@ -118,7 +119,7 @@ public sealed class PlayerMagicControl : EngineObject, ITurnCycle
         base.PersistFields(persister);
         Mana = persister.Int32("Mana", value: Mana);
         ResearchPercentage = persister.Int32("ResearchPercentage", value: ResearchPercentage, fallback: 50);
-        SpellsDefault = persister.Int32List(name: "Spells", list: Spells, defaultValue: SpellsDefault);
+        SpellsDefault = persister.IdList(name: "Spells", list: Spells, defaultValue: SpellsDefault);
         ResearchSpellId = persister.OptionalId("ResearchSpellId", value: ResearchSpellId, width: IdWidth.Int32, fallback: 0);
         ResearchPointsLeft = persister.Int32("ResearchPointsLeft", value: ResearchPointsLeft);
         persister.Object("Enchantments", objectValue: Enchantments);
@@ -317,9 +318,9 @@ public sealed class PlayerMagicControl : EngineObject, ITurnCycle
     // Spells.PAS:2064
     public bool ExecuteSpellResearched(SpellId spellId)
     {
-        if (Spells.IndexOf(spellId.Value) == -1)
+        if (Spells.IndexOf(spellId) == -1)
         {
-            Spells.Add(spellId.Value);
+            Spells.Add(spellId);
         }
 
         if (spellId == ResearchSpellId)
@@ -337,15 +338,15 @@ public sealed class PlayerMagicControl : EngineObject, ITurnCycle
         StrategicMap strategicMap = GetEngine().StrategicMap;
         if (strategicMap.Day == 1 && Player.PlayerIndex != PlayerId.Independent && (strategicMap.GameType != GameType.Campaign || Spells.Count == 0))
         {
-            List<int> candidates = [];
+            List<SpellId> candidates = [];
             for (int kindOrdinal = (int)SpellType.Combat; kindOrdinal <= (int)SpellType.Global; kindOrdinal++)
             {
                 SpellType kind = (SpellType)kindOrdinal;
                 candidates.Clear();
                 foreach (CatalogSlot<Spell?> spellRow in CatalogSequence.Forward(GetEngine().GamePack.SpellControl.RegisteredSpells))
                 {
-                    int spellId = spellRow.Slot;
-                    Spell? spell = GetEngine().GamePack.SpellControl[SpellId.FromInt32(spellId)];
+                    SpellId spellId = SpellId.FromInt32(spellRow.Slot);
+                    Spell? spell = GetEngine().GamePack.SpellControl[spellId];
                     // On day 1 the player has the leader that ValidateLeader gave him.
                     if (spell is not null && Spells.IndexOf(spellId) == -1 && spell.SpellType == kind && (spell.MagicSphere == MagicSphere.Cosmos || Player.Leader!.GetSpherePicks(spell.MagicSphere) > 0) && spell.SpellLevel == 1)
                     {
@@ -356,15 +357,14 @@ public sealed class PlayerMagicControl : EngineObject, ITurnCycle
                 if (candidates.Count > 0)
                 {
                     int index = GetEngine().StrategicMap.Random(candidates.Count);
-                    int learnedSpellId = candidates[index];
-                    Spells.Add(learnedSpellId);
+                    Spells.Add(candidates[index]);
                 }
             }
         }
 
-        if (ResearchSpellId is not null)
+        if (ResearchSpellId is { } researchSpellId)
         {
-            if (Spells.IndexOf(SpellIdExtensions.ToOriginal(ResearchSpellId)) == -1)
+            if (Spells.IndexOf(researchSpellId) == -1)
             {
                 int netPowerToResearch = GetNetPowerToResearch();
                 ResearchPointsLeft -= netPowerToResearch;
@@ -382,7 +382,7 @@ public sealed class PlayerMagicControl : EngineObject, ITurnCycle
                         SpellId = ResearchSpellId,
                     };
                     Player.EventLogbook.AddEvent(log);
-                    _ = ExecuteSpellResearched(SpellId.FromInt32(SpellIdExtensions.ToOriginal(ResearchSpellId)));
+                    _ = ExecuteSpellResearched(researchSpellId);
                     if (Player.PlayerIndex == GetEngine().StrategicMap.SeatedPlayer && Player.PlayerType == PlayerType.Human)
                     {
                         _ = log.Execute(false, trigger: ExecuteTrigger.Event, done: null);
@@ -481,13 +481,12 @@ public sealed class PlayerMagicControl : EngineObject, ITurnCycle
     {
         Span<int> counts = stackalloc int[4];
         // ValidateLeader gives the player a leader, and a player whose leader dies is out of the game.
-        if (Player.Leader!.GetSpherePicks(spell.MagicSphere) >= spell.SpellLevel && Spells.IndexOf(spell.SpellId.Value) == -1)
+        if (Player.Leader!.GetSpherePicks(spell.MagicSphere) >= spell.SpellLevel && Spells.IndexOf(spell.SpellId) == -1)
         {
             counts.Clear();
             for (int i = Spells.Count - 1; i >= 0; i--)
             {
-                int knownSpellId = Spells[i];
-                Spell? knownSpell = GetEngine().GamePack.SpellControl[SpellId.FromInt32(knownSpellId)];
+                Spell? knownSpell = GetEngine().GamePack.SpellControl[Spells[i]];
                 if (knownSpell.SpellLevel > 0 && knownSpell.Enabled && spell.MagicSphere == knownSpell.MagicSphere)
                 {
                     counts[knownSpell.SpellLevel - 1] += 1;
@@ -548,8 +547,7 @@ public sealed class PlayerMagicControl : EngineObject, ITurnCycle
         {
             for (int i = 0, last = Spells.Count - 1; i <= last; i++)
             {
-                int spellId = Spells[i];
-                spell = GetEngine().GamePack.SpellControl[SpellId.FromInt32(spellId)];
+                spell = GetEngine().GamePack.SpellControl[Spells[i]];
                 if (spell is not null && spell.Enabled && spellTypes.Contains(spell.SpellType.ToFlag()))
                 {
                     list.Add(spell);
@@ -768,7 +766,7 @@ public sealed class PlayerMagicControl : EngineObject, ITurnCycle
     // Spells.PAS:2357
     public bool ExecuteResearchSpell(SpellId? spellId)
     {
-        if (Spells.IndexOf(SpellIdExtensions.ToOriginal(spellId)) == -1 && spellId != ResearchSpellId)
+        if ((spellId is not { } knownSpellId || Spells.IndexOf(knownSpellId) == -1) && spellId != ResearchSpellId)
         {
             ResearchSpellId = spellId;
             ResearchPointsLeft = spellId is not null ? GetEngine().GamePack.SpellControl[SpellId.FromInt32(SpellIdExtensions.ToOriginal(spellId))].ResearchCost : 0;

@@ -70,7 +70,7 @@ public sealed class BattleAIOverflowShapeTests
         using ScriptedTroop probeTroop = new(attack: 80, damage: 80, hitPoints: 10) { Holder = EngineFixture.Engine };
         using TacticalBattleUnit probe = new(null) { Holder = EngineFixture.Engine, Combat = arena.Combat };
         probe.SetUnit(probeTroop);
-        probe.SetCombatPlayer(1);
+        probe.SetCombatPlayer(new CombatPlayerId(1));
         TacticalBattleUnit sizing = arena.PlaceMover(strength: 1, hitPoints: 100);
         int damageValue = CombatObject.StrikeDamageValue(probe, target: sizing);
         Assert.InRange(damageValue, low: 1, high: 10_000);
@@ -174,7 +174,7 @@ public sealed class BattleAIOverflowShapeTests
         arena.PlaceOnMap(unit, x: 8, y: 8);
         using ScriptedTroop enemyTroop = new(attack: 1, damage: 1, hitPoints: 10) { Holder = EngineFixture.Engine };
         TacticalBattleUnit enemy = arena.PlaceUnit(enemyTroop, strength: 1);
-        enemy.SetCombatPlayer(1);
+        enemy.SetCombatPlayer(new CombatPlayerId(1));
 
         (int destinationX, int destinationY) = HexGeometry.CenterHexNumberToHex(8, 8, hexNumber: 1);
         CombatMoveControlSettings settings = arena.Settings;
@@ -638,7 +638,7 @@ public sealed class BattleAIOverflowShapeTests
         using IDisposable mapScope = EngineFixture.UseMap(map);
         map.TokenManager.CreatePlayer(PlayerId.Independent);
         EngineFixture.Engine.CombatMap.ExplorationEnabled = false;
-        arena.Combat.CombatData.CurrentPlayer = 1;
+        arena.Combat.CombatData.CurrentPlayer = new CombatPlayerId(1);
         Assert.True(map.TokenManager.PlayerReady(EngineFixture.Engine.CombatMap.CurrentPlayer));
 
         ArrowTroop ownTroop = new() { Holder = EngineFixture.Engine };
@@ -651,7 +651,7 @@ public sealed class BattleAIOverflowShapeTests
         ArrowTroop enemyTroop = new() { Holder = EngineFixture.Engine };
         TacticalBattleUnit enemy = new(null) { Holder = EngineFixture.Engine, Combat = arena.Combat };
         enemy.SetUnit(enemyTroop);
-        enemy.SetCombatPlayer(1);
+        enemy.SetCombatPlayer(new CombatPlayerId(1));
         enemy.Id = 2;
         enemy.Position = 2;
         arena.Combat.CombatData.AddObject(enemy);
@@ -972,7 +972,7 @@ public sealed class BattleAIOverflowShapeTests
         {
             TacticalBattleUnit unit = new(null) { Holder = EngineFixture.Engine, Combat = Combat };
             unit.SetUnit(troop);
-            unit.SetCombatPlayer(0);
+            unit.SetCombatPlayer(new CombatPlayerId(0));
             CombatObject anchor = new(null) { Holder = EngineFixture.Engine };
             unit.AddTarget(anchor, combatValue: 0, wallCombatValue: 0, damageValue: strength);
             return unit;
@@ -992,7 +992,7 @@ public sealed class BattleAIOverflowShapeTests
             ScriptedTroop troop = new(attack: attack, damage: damage, hitPoints: 10) { Holder = EngineFixture.Engine };
             TacticalBattleUnit enemy = new(null) { Holder = EngineFixture.Engine, Combat = Combat };
             enemy.SetUnit(troop);
-            enemy.SetCombatPlayer(1);
+            enemy.SetCombatPlayer(new CombatPlayerId(1));
             TacticalBattleUnitHexSprite sprite = new(null) { Holder = EngineFixture.Engine };
             sprite.Initialize(enemy);
             MapField field = _container.MapLevels[0].Field[x, y];

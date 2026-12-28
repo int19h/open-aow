@@ -78,7 +78,7 @@ public sealed partial class NewTurnDialog(UIContext ui) : UIModule(ui)
                 if (eventValue.TurnPlayer != PlayerId.Independent)
                 {
                     Player? player = UI.Engine.StrategicMap.Players.GetPlayers(eventValue.TurnPlayer);
-                    string raceNamesPlural = UI.Engine.TranslateResourceString(GameTables.RaceNamesPluralTexts[player.PlayerRace]);
+                    string raceNamesPlural = UI.Engine.TranslateResourceString(GameTables.RaceNamesPluralTexts[player.RequiredRace]);
                     PlayerRaceLabel.Text = raceNamesPlural;
                 }
                 else
@@ -90,11 +90,7 @@ public sealed partial class NewTurnDialog(UIContext ui) : UIModule(ui)
 
                 string day = UI.Engine.TranslateResourceString(GameText.DayText);
                 TurnLabel.Text = $"{day} {dayNumber.ToString(CultureInfo.InvariantCulture)}";
-                int race = UI.Engine.StrategicMap.Players.GetPlayers(eventValue.TurnPlayer).PlayerRace;
-                if (race == -1)
-                {
-                    race = 12;
-                }
+                int race = UI.Engine.StrategicMap.Players.GetPlayers(eventValue.TurnPlayer).PlayerRace ?? RaceNumber.Independents;
 
                 LeftShield.CurrentImage = race + 26;
                 RightShield.CurrentImage = race + 26;

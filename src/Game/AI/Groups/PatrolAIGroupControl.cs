@@ -87,7 +87,7 @@ public class PatrolAIGroupControl(CustomNode? owner) : AIGroupControl(owner)
                 Enter(Step.PickPatrolEnd);
                 break;
             case Step.PickPatrolEnd:
-                if (Group.PatrolTo.X == -1 || (Group.PatrolTo.MapLevel == Location.MapLevel && HexGeometry.DeltaHexToRadius(Group.PatrolTo.X, Group.PatrolTo.Y, Location.X, Location.Y) <= 2))
+                if (!Group.PatrolTo.IsPlaced || (Group.PatrolTo.MapLevel == Location.MapLevel && HexGeometry.DeltaHexToRadius(Group.PatrolTo.X, Group.PatrolTo.Y, Location.X, Location.Y) <= 2))
                 {
                     _ = ResetPatrolToLocation();
                 }
@@ -145,7 +145,7 @@ public class PatrolAIGroupControl(CustomNode? owner) : AIGroupControl(owner)
 
                 break;
             case Step.WalkTowardPatrolEnd:
-                if (GetEngine().StrategicMap.Random(3) != 0 && Group.PatrolTo.X != -1)
+                if (GetEngine().StrategicMap.Random(3) != 0 && Group.PatrolTo.IsPlaced)
                 {
                     Enter(Step.CheckReturnPath);
                     SetupME();
@@ -197,7 +197,7 @@ public class PatrolAIGroupControl(CustomNode? owner) : AIGroupControl(owner)
     {
         List<PatrolField>[] lists = new List<PatrolField>[HexDirectionSlotCount];
         PatrolAIGroup group = Group;
-        if (group.PatrolFrom.X == -1)
+        if (!group.PatrolFrom.IsPlaced)
         {
             group.PatrolFrom = Location;
         }
@@ -266,7 +266,7 @@ public class PatrolAIGroupControl(CustomNode? owner) : AIGroupControl(owner)
             lists[0].Add(new PatrolField(mapField, MovePoints: 0));
         }
 
-        int lastHeading = group.PatrolTo.X != -1
+        int lastHeading = group.PatrolTo.IsPlaced
             ? HexGeometry.DeltaHexToHexDirection(group.PatrolFrom.X, group.PatrolFrom.Y, group.PatrolTo.X, group.PatrolTo.Y)
             : 0;
 

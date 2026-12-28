@@ -171,7 +171,7 @@ public class Spell(SpellId spellId, CustomNode? owner) : EngineObject(owner), IS
             {
                 Holder = CreationHolder(),
                 CombatCasterSpellId = SpellId,
-                CombatCasterSourceId = source.UnitId,
+                CombatCasterSource = source,
             };
             input.ChooseCombatSpellTarget(caster);
             return true;
@@ -307,7 +307,7 @@ public class Spell(SpellId spellId, CustomNode? owner) : EngineObject(owner), IS
     public virtual void SetupCastSpellAction(Troop source, AICastSpellAction action)
     {
         action.SpellId = SpellId;
-        action.SourceUnitId = source.UnitId;
+        action.Source = source;
     }
 
     // Spells.PAS:215. The casting view aliases the combat unit's hero.

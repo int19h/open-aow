@@ -36,7 +36,8 @@ public class AIGroupCooperationControl : AIGroupTask
     private DamageTypes _damageTypes;
     private readonly int[] _cooperateStrengths = new int[10];
 
-    public int Superiority { get; set; }
+    // The least superiority of the group in percent. Null when only the strength counts.
+    public int? Superiority { get; set; } = 0;
 
     // AIGroup.pas:2845
     public override void Dispose()
@@ -104,7 +105,7 @@ public class AIGroupCooperationControl : AIGroupTask
     }
 
     // AIGroup.pas:2851
-    // GetMovesMin and MovePoints only read. A negative day stays at the seed, which is -1.
+    // GetMovesMin and MovePoints only read. -1 is the floor of the days: no group moves, or none is there.
     public int GetCooperateMoveDays()
     {
         IEnumerable<AIRecruitmentGroup> groups = GateSwitches.EmulateOriginalBugs ? Groups.Skip(1) : Groups;
@@ -140,7 +141,7 @@ public class AIGroupCooperationControl : AIGroupTask
                 }
             }
 
-            if (Superiority != -1)
+            if (Superiority is not null)
             {
                 _ = _control.CombatPredictor.Execute();
                 if (_control.CombatPredictor.GetSuperiority() < Superiority)
@@ -187,7 +188,7 @@ public class AIGroupCooperationControl : AIGroupTask
                 _remainingStrengths[(int)damageType] -= strength;
             }
 
-            if (Superiority != -1)
+            if (Superiority is not null)
             {
                 _control.CombatPredictor.AddUnit(troop);
             }
@@ -202,7 +203,7 @@ public class AIGroupCooperationControl : AIGroupTask
         MapCoordinate[] locationCell = new MapCoordinate[1];
         ref MapCoordinate location = ref locationCell[0];
         // Setup gave the control its target.
-        if (group.Group.TransporterId == -1 && ((group.Group.TargetLocation == _target!.Location && group.Group.TargetType == AIGroupTargetStatus.Setup) || group.Group.TargetType is AIGroupTargetStatus.None or AIGroupTargetStatus.Idle) && group.Group.CooperateWithGroup(_control.Group, _target))
+        if (group.Group.StoredTransporterId == -1 && ((group.Group.TargetLocation == _target!.Location && group.Group.TargetType == AIGroupTargetStatus.Setup) || group.Group.TargetType is AIGroupTargetStatus.None or AIGroupTargetStatus.Idle) && group.Group.CooperateWithGroup(_control.Group, _target))
         {
             if (group.PathStrength != 0)
             {

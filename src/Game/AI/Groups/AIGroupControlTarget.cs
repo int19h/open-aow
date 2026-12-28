@@ -1,5 +1,6 @@
 // Translated from AoWE.pas.
 using Aow.Engine.Nodes;
+using Aow.Game.Magic.Abilities;
 using Aow.Game.World.Map;
 
 namespace Aow.Game.AI.Groups;
@@ -21,7 +22,7 @@ public sealed class AIGroupControlTarget(CustomNode? owner) : EngineObject(owner
     public MapCoordinate Location { get; internal init; }
 
     public int MovePoints { get; init; }
-    public int TransporterId { get; set; } = -1;
+    public Troop? Transporter { get; set; }
     public AIGroupTargetFlags Status { get; set; }
     public int PathStrength { get; set; }
     public int DataA { get; set; }
@@ -29,10 +30,7 @@ public sealed class AIGroupControlTarget(CustomNode? owner) : EngineObject(owner
 
     // AIGroup.pas:655
     public bool Validate(AIGroupControl control)
-    {
-        int x = Location.X;
-        return x != -1 && GetEngine().StrategicMap.MapContainer.GetField(x, Location.Y, Location.MapLevel).GetAITarget(control, Info) is not null;
-    }
+        => Location.IsPlaced && GetEngine().StrategicMap.MapContainer.GetField(Location.X, Location.Y, Location.MapLevel).GetAITarget(control, Info) is not null;
 
     // AIGroup.pas:666
     public int TargetGold => Data.Cost;

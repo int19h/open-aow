@@ -205,7 +205,7 @@ public class Ability(AbilityId abilityId, CustomNode? owner) : EngineObject(owne
             {
                 Holder = CreationHolder(),
                 AbilityId = AbilityId,
-                UnitId = owner is Troop troop ? troop.UnitId : 0,
+                Unit = owner as Troop,
             };
             GetEngine().StrategicMap.OnAbilityActivated(info);
         }
@@ -227,7 +227,7 @@ public class Ability(AbilityId abilityId, CustomNode? owner) : EngineObject(owne
             {
                 Holder = CreationHolder(),
                 AbilityId = AbilityId,
-                UnitId = owner is Troop troop ? troop.UnitId : 0,
+                Unit = owner as Troop,
             };
             // A combat activation comes from the battle map.
             GetEngine().StrategicMap.CombatMap!.OnAbilityActivated(info);

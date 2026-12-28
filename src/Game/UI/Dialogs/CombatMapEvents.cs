@@ -162,15 +162,7 @@ public sealed partial class CombatMapEvents(UIContext ui) : UIModule(ui)
         UI.MapWindow.MainWindow.Visible = UI.Engine.CombatMap.PlaySounds;
         UI.CombatScanner.CombatScannerWindow.Visible = UI.Engine.CombatMap.PlaySounds;
         CombatMap combatMap = UI.Engine.CombatMap;
-        if (combatMap.SeatedCombatPlayer == -1)
-        {
-            UI.TaskBar.AutoCombatCheckBox.Checked = false;
-        }
-        else
-        {
-            TacticalBattlePlayer playerLocal = combatMap.Players.GetPlayers(combatMap.SeatedCombatPlayer);
-            UI.TaskBar.AutoCombatCheckBox.Checked = playerLocal.Auto;
-        }
+        UI.TaskBar.AutoCombatCheckBox.Checked = combatMap.SeatedCombatPlayer is { } seated && combatMap.Players.GetPlayers(seated).Auto;
 
         UI.MapEvents.TheMapGemsChanged(player);
         UI.MapEvents.TheMapIncomeChanged(player);
@@ -224,11 +216,7 @@ public sealed partial class CombatMapEvents(UIContext ui) : UIModule(ui)
     public void CombatMapTurnChanged()
     {
         Player? player = UI.Engine.StrategicMap.Players.GetPlayers(UI.Engine.CombatMap.CurrentPlayer);
-        UI.TaskBar.CombatTurnButton.CurrentPlayer = player.PlayerRace;
-        if (UI.TaskBar.CombatTurnButton.CurrentPlayer == -1)
-        {
-            UI.TaskBar.CombatTurnButton.CurrentPlayer = 12;
-        }
+        UI.TaskBar.CombatTurnButton.CurrentPlayer = player.PlayerRace ?? RaceNumber.Independents;
 
         UI.TaskBar.CombatTurnButton.LastPlayer = -1;
 

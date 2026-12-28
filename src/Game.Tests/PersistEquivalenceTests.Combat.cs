@@ -124,8 +124,8 @@ public sealed partial class PersistEquivalenceTests
             data.Header = "Siege";
             data.Round = 3;
             data.Location = data.Location with { X = 7 };
-            data.TurnOrder.Add(1);
-            _ = new CombatPlayer(data.Players) { Holder = EngineFixture.Engine, Player = 2, IndependentRelation = 1 };
+            data.TurnOrder.Add(new CombatPlayerId(1));
+            _ = new CombatPlayer(data.Players) { Holder = EngineFixture.Engine, Player = PlayerId.Player2, IndependentRelation = 1 };
             Hero hero = new(null) { Holder = EngineFixture.Engine, HeroName = "Archer", Player = PlayerId.Player2 };
             CombatUnit unit = new(data.CombatObjects) { Holder = EngineFixture.Engine, Id = 3, Position = 1 };
             unit.SetUnit(hero);
@@ -139,7 +139,7 @@ public sealed partial class PersistEquivalenceTests
             Assert.True(received.PlayerEliminated);
             CombatData receivedData = received.InitialData;
             Assert.Equal(("Siege", 3, 7, 1), (receivedData.Header, receivedData.Round, receivedData.Location.X, receivedData.TurnOrder.Count));
-            Assert.Equal((sbyte)2, receivedData.Players[0].Player);
+            Assert.Equal(PlayerId.Player2, receivedData.Players[0].Player);
             CombatUnit receivedUnit = Assert.IsType<CombatUnit>(receivedData.CombatObjects.GetChild(0));
             Assert.Equal("Archer", Assert.IsType<Hero>(receivedUnit.Troop).HeroName);
             Assert.Equal("Ambush", Assert.IsType<UpdateHeaderCombatAction>(received.Actions[0]).Header);

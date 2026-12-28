@@ -165,11 +165,11 @@ public partial class DiplomaticAction(CustomNode? owner) : EngineObject(owner), 
         {
             StrategicMap strategicMap = GetEngine().StrategicMap;
             DiplomaticRelation relation = strategicMap.Players.GetDiplomaticRelation(Source, otherPlayer: Target);
-            List<byte> idealPeace = [];
-            List<byte> idealWar = [];
-            List<byte> peace = [];
-            List<byte> war = [];
-            List<byte> unknown = [];
+            List<PlayerId> idealPeace = [];
+            List<PlayerId> idealWar = [];
+            List<PlayerId> peace = [];
+            List<PlayerId> war = [];
+            List<PlayerId> unknown = [];
             strategicMap.Players.GetPlayers(Target).AIControl.ListPeaceWarUnknownPlayers(peace, war, unknown);
             strategicMap.Players.GetPlayers(Target).AIControl.ListIdealPeaceWarPlayers(idealPeace, war: idealWar);
             Proposal.AnswerAI(this, player, relation, idealPeace, idealWar);
@@ -316,14 +316,14 @@ public partial class DiplomaticAction(CustomNode? owner) : EngineObject(owner), 
         StrategicMap strategicMap = engine.StrategicMap;
         DiplomaticRelation diplomaticRelation = strategicMap.Players.GetDiplomaticRelation(source, otherPlayer: target);
         Player? sourcePlayer = strategicMap.Players.GetPlayers(source);
-        string sourceRace = AbilityRules.TranslateResourceString(engine, text: GameTables.RaceNamesPluralTexts[sourcePlayer.PlayerRace]);
+        string sourceRace = AbilityRules.TranslateResourceString(engine, text: GameTables.RaceNamesPluralTexts[sourcePlayer.RequiredRace]);
         Player? targetPlayer = engine.StrategicMap.Players.GetPlayers(target);
-        string targetRace = AbilityRules.TranslateResourceString(engine, text: GameTables.RaceNamesPluralTexts[targetPlayer.PlayerRace]);
+        string targetRace = AbilityRules.TranslateResourceString(engine, text: GameTables.RaceNamesPluralTexts[targetPlayer.RequiredRace]);
         string otherRace;
         if (otherPlayerNumber > 0)
         {
             Player? otherPlayer = engine.StrategicMap.Players.GetPlayers(otherPlayerNumber);
-            otherRace = AbilityRules.TranslateResourceString(engine, text: GameTables.RaceNamesPluralTexts[otherPlayer.PlayerRace]);
+            otherRace = AbilityRules.TranslateResourceString(engine, text: GameTables.RaceNamesPluralTexts[otherPlayer.RequiredRace]);
         }
         else
         {

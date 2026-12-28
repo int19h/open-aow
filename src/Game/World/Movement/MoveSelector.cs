@@ -18,7 +18,6 @@ public class MoveSelector : IDisposable
         Creator = creator;
         MoveControlSettings = CreateMoveControlSettings();
         MoveSettingsList = new MoveSettingsList(null) { Holder = Creator.CreationHolder() };
-        CurrentMove = -1;
         Map = null;
     }
 
@@ -27,13 +26,16 @@ public class MoveSelector : IDisposable
 
     public MoveControlSettings MoveControlSettings { get; }
     public MoveSettingsList MoveSettingsList { get; }
-    public int CurrentMove { get; protected set; }
+
+    // The place in MoveSettingsList of the entry that the player works with. Null when no entry is current, and
+    // the entries of a group then move together.
+    public int? CurrentMove { get; protected set; }
 
     // The entry of the current move, or null when no move is current. Every reader of that entry asks here,
     // because CurrentMove can name the place behind the last entry while DeleteMoveObject chooses the next move.
     // The original reads the removed entry from the spare slot there. The list keeps none, so _leavingMove does.
     protected MoveSettings? CurrentMoveSettings
-        => CurrentMove == -1 ? null : CurrentMove < MoveSettingsList.Count ? MoveSettingsList[CurrentMove] : _leavingMove;
+        => CurrentMove is { } move ? move < MoveSettingsList.Count ? MoveSettingsList[move] : _leavingMove : null;
 
     private MoveSettings? _leavingMove;
 
@@ -92,7 +94,10 @@ public class MoveSelector : IDisposable
     public virtual MoveControlSettings CreateMoveControlSettings() => new(null) { Holder = Creator.CreationHolder() };
 
     // Structur.PAS:4138
-    public virtual void SetCurrentMove(int moveIndex) => CurrentMove = moveIndex;
+    public virtual void SetCurrentMove(int? moveIndex) => CurrentMove = moveIndex;
+
+    // The original sets the number of entries less one, and that is its -1 for an empty list.
+    protected void SelectLastMove() => SetCurrentMove(MoveSettingsList.Count != 0 ? MoveSettingsList.Count - 1 : null);
 
     // One entry is the current one and no entry deactivates the selector, so the mouse
     // capture never stays with a selector that has nothing current. A group keeps the
@@ -114,7 +119,7 @@ public class MoveSelector : IDisposable
     public virtual void SelectPath(int x, int y, int mapLevel)
     {
         // Off-map y == -1 skips GetField (docs/specs/deviations.md section 80).
-        if (CurrentMove != -1 && x != -1 && y != -1)
+        if (CurrentMove is { } move && x != HexSpriteMapMouse.OffMap && y != HexSpriteMapMouse.OffMap)
         {
             MoveSettings moveSettings = CurrentMoveSettings!;
             if (moveSettings.Path.Count != 0 && moveSettings.Path[0].Location.X == x && moveSettings.Path[0].Location.Y == y && moveSettings.Path[0].Location.MapLevel == mapLevel)
@@ -125,7 +130,7 @@ public class MoveSelector : IDisposable
             {
                 if (ValidateSelection(Map.MapContainer.GetField(x, y, mapLevel)))
                 {
-                    CalculateMovePath(CurrentMove, x, y, mapLevel);
+                    CalculateMovePath(move, x, y, mapLevel);
                 }
                 else
                 {
@@ -244,7 +249,7 @@ public class MoveSelector : IDisposable
                                     imageIndex = pointsLeft <= settings.MovePoints ? direction + 34 : direction + 41;
 
                                     (pixelX, pixelY) = HexGeometry.HexToPixel(hexX, hexY);
-                                    if (CurrentMove == moveIndex || CurrentMove == -1)
+                                    if (CurrentMove is null || CurrentMove == moveIndex)
                                     {
                                         ImageDraw.Required(Creator.GetEngine().GamePack.CursorImages, index: imageIndex).Show(pixelX - Map.ViewPixelX - 8, pixelY - Map.ViewPixelY - 8, lockedSurface: surface);
                                     }
@@ -301,7 +306,7 @@ public class MoveSelector : IDisposable
                         if (settings.PathMovePoints <= settings.MovePoints)
                         {
                             imageIndex = 41;
-                            if (CurrentMove == moveIndex || CurrentMove == -1)
+                            if (CurrentMove is null || CurrentMove == moveIndex)
                             {
                                 ImageDraw.Required(Creator.GetEngine().GamePack.CursorImages, index: imageIndex).Show(pixelX, pixelY, lockedSurface: surface);
                             }
@@ -332,7 +337,7 @@ public class MoveSelector : IDisposable
                             pixelX = pixelX - Map.ViewPixelX - 8;
                             pixelY = pixelY - Map.ViewPixelY - 8;
                             imageIndex = 41;
-                            if (CurrentMove == moveIndex || CurrentMove == -1)
+                            if (CurrentMove is null || CurrentMove == moveIndex)
                             {
                                 ImageDraw.Required(Creator.GetEngine().GamePack.CursorImages, index: imageIndex).Show(pixelX, pixelY, lockedSurface: surface);
                             }
@@ -366,7 +371,7 @@ public class MoveSelector : IDisposable
     {
         MoveControlSettings.Clear();
         MoveSettingsList.Clear();
-        CurrentMove = -1;
+        CurrentMove = null;
     }
 
     // Structur.PAS:4157
@@ -400,7 +405,7 @@ public class MoveSelector : IDisposable
             index = MoveSettingsList.IndexOfMoveObject(moveObject);
             if (index == -1)
             {
-                SetCurrentMove(MoveSettingsList.Count - 1);
+                SelectLastMove();
             }
             else
             {

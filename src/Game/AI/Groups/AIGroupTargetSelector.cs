@@ -123,8 +123,7 @@ public class AIGroupTargetSelector : AIGroupTask
     {
         for (int i = GroupControl.Targets.Count - 1; i >= 0; i--)
         {
-            int transporterId = GroupControl.Targets.GetTargets(i).TransporterId;
-            if (transporterId != -1 && GroupControl.Group.FindTargetTransporter(transporterId) is null)
+            if (GroupControl.Targets.GetTargets(i).Transporter is { } transporter && !GroupControl.Group.CanUseTransporter(transporter))
             {
                 GroupControl.Targets.Delete(i);
             }
@@ -546,10 +545,10 @@ public class AIGroupTargetSelector : AIGroupTask
                 case Step.ExecuteChoice:
                     if (_target!.Status.Contains(AIGroupTargetFlags.Ready))
                     {
-                        if (_target!.TransporterId != -1)
+                        if (_target!.Transporter is { } transporter)
                         {
                             // Validate drops a target whose transporter is gone before the states of the frame run.
-                            GroupControl.Group.AddTransporter(GroupControl.Group.FindTargetTransporter(_target!.TransporterId)!);
+                            GroupControl.Group.AddTransporter(transporter);
                         }
                         else
                         {
@@ -648,7 +647,7 @@ public class AIGroupTargetSelector : AIGroupTask
                     // A missing child is -1. The loop then starts at slot 0. FindIndex returns -1
                     // where the loop left the count.
                     targetIndex = GroupControl.Targets.IndexOfChild(_nextTarget);
-                    targetIndex = GroupControl.Targets.FindIndex(startIndex: targetIndex < 0 ? 0 : targetIndex, match: static target => target.TransporterId == -1 && target.Status.Contains(AIGroupTargetFlags.Valid));
+                    targetIndex = GroupControl.Targets.FindIndex(startIndex: targetIndex < 0 ? 0 : targetIndex, match: static target => target.Transporter is null && target.Status.Contains(AIGroupTargetFlags.Valid));
                     if (targetIndex >= 0)
                     {
                         UnitUserList required = new(null)
@@ -838,7 +837,7 @@ public class AIGroupTargetSelector : AIGroupTask
             priority += Round(Priorities.MoveDayPenalty * days);
         }
 
-        if (target.TransporterId != -1)
+        if (target.Transporter is not null)
         {
             priority += Priorities.TransportPenalty;
         }

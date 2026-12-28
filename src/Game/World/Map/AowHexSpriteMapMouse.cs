@@ -87,11 +87,9 @@ public sealed class AowHexSpriteMapMouse : GameMapMouse
             selectStructure = strategicMap.SelectedArmy.ArmyHexSprite is not null && strategicMap.SelectedArmy.MoveSettingsList.Count == 1 && strategicMap.SelectedArmy.ArmyHexSprite.HexX == HexX && strategicMap.SelectedArmy.ArmyHexSprite.HexY == HexY && strategicMap.SelectedArmy.ArmyHexSprite.HexLevel == strategicMap.ViewMapLevel;
         }
 
-        // Off-map HexY == -1 skips GetField (docs/specs/deviations.md section 80).
-        if (selectStructure && HexX != -1 && HexY != -1)
+        // A row off the map skips GetField (docs/specs/deviations.md section 80).
+        if (selectStructure && Hex is (int hexX, int hexY))
         {
-            int hexY = HexY;
-            int hexX = HexX;
             Structure? structure = strategicMap.MapContainer.GetField(hexX, hexY, strategicMap.ViewMapLevel).FindNoneTransparentHexSprite<Structure>();
             if (structure is not null && structure.CanDoubleClick())
             {

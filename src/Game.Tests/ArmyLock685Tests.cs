@@ -155,10 +155,10 @@ public sealed class ArmyLock685Tests
             return MoveTypes.Walking;
         }
 
-        public override int GetRace()
+        public override int? GetRace()
         {
             Ask();
-            return -1;
+            return null;
         }
 
         public override int GetUnitMoraleValue(PlayerId? player, int independentRelation) => 50;

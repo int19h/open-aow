@@ -52,7 +52,6 @@ public sealed class TargetSelectionControl(EngineObject creator)
     public DelphiStringCollection Text { get; } = new DelphiStringList();
     public string Title { get; set; } = "";
     public string CancelText { get; set; } = "";
-    public int SourceUnitId { get; set; }
     public LibraryImage? SourceImage { get; set; }
     public LibraryImage? ValidTargetImage { get; set; }
     public LibraryImage? InvalidTargetImage { get; set; }
@@ -103,7 +102,7 @@ public sealed class TargetSelectionControl(EngineObject creator)
     public bool ValidTarget(int x, int y, int mapLevel)
     {
         bool result;
-        if (x != -1 && y != -1)
+        if (x != HexSpriteMapMouse.OffMap && y != HexSpriteMapMouse.OffMap)
         {
             result = !TargetMode.Contains(TargetSelectionModes.ValidateDistance) || HexGeometry.DeltaHexToRadius(SourceLocation.X, SourceLocation.Y, x, y) <= Range;
 
@@ -155,12 +154,8 @@ public sealed class TargetSelectionControl(EngineObject creator)
         {
             StrategicMap strategicMap = Creator.GetEngine().StrategicMap;
             Target = new MapCoordinate((sbyte)strategicMap.Mouse.HexX, (sbyte)strategicMap.Mouse.HexY, (sbyte)strategicMap.ViewMapLevel);
-            bool isValidTarget = strategicMap.Mouse.HexX != -1 && strategicMap.Mouse.HexY != -1;
-            if (isValidTarget)
-            {
-                int hexY = strategicMap.Mouse.HexY;
-                isValidTarget = ValidTarget(strategicMap.Mouse.HexX.TruncateToSByte(), hexY.TruncateToSByte(), mapLevel: strategicMap.ViewMapLevel.TruncateToSByte());
-            }
+            bool isValidTarget = strategicMap.Mouse.Hex is (int hexX, int hexY)
+                && ValidTarget(hexX.TruncateToSByte(), hexY.TruncateToSByte(), mapLevel: strategicMap.ViewMapLevel.TruncateToSByte());
 
             Status = isValidTarget
                 ? Status | TargetSelectionStatuses.Visible
@@ -171,7 +166,7 @@ public sealed class TargetSelectionControl(EngineObject creator)
     // Structur.PAS:3891
     public void ShowSelection(int pixelXSurface, int pixelYSurface, in LockedSurface lockedSurface)
     {
-        if (Status.Contains(TargetSelectionStatuses.Activated) && Target.X != -1 && Status.Contains(TargetSelectionStatuses.Visible))
+        if (Status.Contains(TargetSelectionStatuses.Activated) && Target.IsPlaced && Status.Contains(TargetSelectionStatuses.Visible))
         {
             (int x, int y) = HexGeometry.HexToPixel(Target.X, Target.Y);
             x -= pixelXSurface;

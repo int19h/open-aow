@@ -33,10 +33,10 @@ public class TacticalBattleUnit(CustomNode? owner) : CombatUnit(owner)
     public TacticalBattleUnitDeathMethod DeathMethod { get; set; }
 
     // AoWTC.pas:2612
-    public override void NewTurn(byte combatPlayerIndex)
+    public override void NewTurn(CombatPlayerId combatPlayerIndex)
     {
         base.NewTurn(combatPlayerIndex);
-        if (combatPlayerIndex == (byte)CombatPlayer && GetEnabled())
+        if (combatPlayerIndex == CombatPlayer && GetEnabled())
         {
             MovePoints = Moves;
         }

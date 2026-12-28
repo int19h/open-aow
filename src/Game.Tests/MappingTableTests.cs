@@ -244,7 +244,7 @@ public sealed class MappingTableTests
 
         // The first part of a name is the race, and the picture of a unit has the name of the unit.
         // The game calls one unit "Dwarven Balloon" and gives it no race.
-        Assert.Equal(["Dwarf.Balloon: -1"], units.Where(unit => unit.StableKey.Name.Split('.') is [var race, _] && race != CatalogMaps.Races.NameOf(unit.Race)).Select(static unit => $"{unit.StableKey.Name}: {unit.Race}"));
+        Assert.Equal(["Dwarf.Balloon: -1"], units.Where(unit => unit.StableKey.Name.Split('.') is [var race, _] && race != CatalogMaps.Races.NameOf(RaceNumber.ToOriginal(unit.Race))).Select(static unit => $"{unit.StableKey.Name}: {RaceNumber.ToOriginal(unit.Race)}"));
         Assert.Empty(units.Where(static unit => unit.StableKey.Name.Replace(".", "") != CatalogMaps.UnitGraphics.NameOf(unit.UnitGraphicsResourceIndex)).Select(static unit => $"{unit.StableKey.Name}: {CatalogMaps.UnitGraphics.NameOf(unit.UnitGraphicsResourceIndex)}"));
 
         List<(HeroResource Resource, int Slot)> heroRows = NonNullRows(pack.HeroResources.Count,
@@ -259,24 +259,24 @@ public sealed class MappingTableTests
             Assert.Equal(heroNames[index], heroes[index].StableKey.Name);
         }
 
-        Assert.Empty(heroes.Where(static hero => hero.StableKey.Name.Split('.')[0] != CatalogMaps.Races.NameOf(hero.Race)).Select(static hero => $"{hero.StableKey.Name}: {hero.Race}"));
+        Assert.Empty(heroes.Where(static hero => hero.StableKey.Name.Split('.')[0] != CatalogMaps.Races.NameOf(RaceNumber.ToOriginal(hero.Race))).Select(static hero => $"{hero.StableKey.Name}: {hero.Race}"));
         Assert.Empty(heroes.Where(static hero => hero.StableKey.Name.Replace(".", "") != CatalogMaps.UnitGraphics.NameOf(hero.UnitGraphicsResourceIndex)).Select(static hero => $"{hero.StableKey.Name}: {CatalogMaps.UnitGraphics.NameOf(hero.UnitGraphicsResourceIndex)}"));
 
         Hero[] libraryHeroes = [.. pack.HeroLibraries.SystemLibrary.Heroes];
         AssertInstalledRows(CatalogMaps.HeroLibrary,
-            expected: libraryHeroes.Select(hero => (CatalogName.ForLibraryHero(hero), hero.LibraryId)).ToArray());
+            expected: libraryHeroes.Select(hero => (CatalogName.ForLibraryHero(hero), hero.LibraryId!.Value.Value)).ToArray());
         foreach (Hero hero in libraryHeroes)
         {
-            Assert.Equal(CatalogMaps.HeroLibrary.NameOf(hero.LibraryId), hero.LibraryKindKey?.Name);
+            Assert.Equal(CatalogMaps.HeroLibrary.NameOf(hero.LibraryId!.Value.Value), hero.LibraryKindKey?.Name);
         }
 
         Item[] items = [.. pack.ItemLibraries.SystemLibrary.Items];
         AssertInstalledRows(CatalogMaps.Items,
-            expected: items.Select(item => (CatalogName.ForItem(item), item.LibraryId)).ToArray(),
+            expected: items.Select(item => (CatalogName.ForItem(item), item.LibraryId!.Value.Value)).ToArray(),
             library: "SystemLibrary");
         foreach (Item item in items)
         {
-            Assert.Equal(CatalogMaps.Items.NameOf(item.LibraryId, library: "SystemLibrary"), item.KindKey?.Name);
+            Assert.Equal(CatalogMaps.Items.NameOf(item.LibraryId!.Value.Value, library: "SystemLibrary"), item.KindKey?.Name);
         }
 
         TextControlItem[] texts = [.. Enumerable.Range(0, pack.TextControl.Count).Select(pack.TextControl.GetItem).Select(item => item!)];

@@ -77,6 +77,9 @@ public sealed class StructureControl : EngineObject
         return -1;
     }
 
+    /// <summary>Whether this control lists <paramref name="structure"/>, from its activation to its deactivation.</summary>
+    public bool Contains(Structure structure) => _structures.IndexOfChild(structure) != -1;
+
     // Structur.PAS:3272
     public Structure? FindId(int id)
     {

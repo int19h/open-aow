@@ -502,7 +502,7 @@ public class CombatMoveTokenEvent(CustomNode? owner) : MoveTokenEvent(owner)
                 }
 
                 sbyte unitPlayerNumber = (sbyte)PlayerIdExtensions.ToOriginal(Unit.GetPlayer());
-                if (GetEngine().StrategicMap.Players.GetPlayers(unitPlayerNumber).PlayerType != PlayerType.Human || GetEngine().CombatMap.Players.GetPlayers(Unit.CombatPlayer).Auto)
+                if (GetEngine().StrategicMap.Players.GetPlayers(unitPlayerNumber).PlayerType != PlayerType.Human || GetEngine().CombatMap.Players.GetPlayers(Unit.CombatPlayer!.Value).Auto)
                 {
                     Unit.MovePoints = 0;
                 }

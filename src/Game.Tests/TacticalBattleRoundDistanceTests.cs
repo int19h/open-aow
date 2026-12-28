@@ -15,7 +15,7 @@ public sealed class TacticalBattleRoundDistanceTests
         TacticalBattle combat = new(null) { Holder = EngineFixture.Engine };
         _ = new CombatPlayer(combat.CombatData.Players) { SideIndex = sideIndex };
         combat.CombatData.Round = round;
-        combat.CombatData.CurrentPlayer = 0;
+        combat.CombatData.CurrentPlayer = new CombatPlayerId(0);
         return combat;
     }
 

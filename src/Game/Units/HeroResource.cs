@@ -4,6 +4,7 @@ using Aow.Engine.Nodes;
 using Aow.Formats.Tree;
 using Aow.Game.Magic;
 using Aow.Game.Magic.Abilities;
+using Aow.Game.Session;
 
 namespace Aow.Game.Units;
 
@@ -30,7 +31,8 @@ public class HeroResource : TroopResource, IStableOrdered<CatalogKey>
         ? catalog.KeyOf(this)
         : throw new InvalidOperationException("A hero resource must have its place in the hero catalog before its key is read.");
 
-    public int Race { get; private set; }
+    // Null in a hero that belongs to no race. A new object starts with race 0, as in the original.
+    public int? Race { get; private set; } = 0;
     public HeroType HeroType { get; set; }
     public Alignment Alignment { get; private set; }
     public bool Hidden { get; private set; }
@@ -50,7 +52,7 @@ public class HeroResource : TroopResource, IStableOrdered<CatalogKey>
     {
         base.PersistFields(persister);
         Name = persister.String("Name", value: Name);
-        Race = persister.UnsignedByte(name: "Race", value: Race);
+        Race = RaceNumber.FromOriginal(persister.UnsignedByte(name: "Race", value: RaceNumber.ToOriginal(Race)));
         HeroType = persister.Enum("HeroType", value: HeroType);
         Alignment = persister.Enum("Alignment", value: Alignment);
         if (Alignment > Alignment.Unaligned)

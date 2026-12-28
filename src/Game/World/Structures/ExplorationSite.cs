@@ -83,17 +83,18 @@ public partial class ExplorationSite : Structure
     }
 
     // ExploreS.pas:96
-    public override int GetTerrainTypeImage(int terrainType)
+    public override int GetTerrainTypeImage(TerrainType? terrainType)
     {
-        if (terrainType < 0 || !Explored || GetEngine().StrategicMap.Day == 0)
+        int terrainNumber = terrainType.ToOriginal();
+        if (terrainType is null || !Explored || GetEngine().StrategicMap.Day == 0)
         {
-            return terrainType;
+            return terrainNumber;
         }
         else
         {
-            int image = terrainType + 100;
+            int image = terrainNumber + 100;
             // The image file of a site holds sequences, and not every terrain has an explored one.
-            return Resource.ImageSequenceList!.GetImageSequence(image << 0) is not null ? image : terrainType;
+            return Resource.ImageSequenceList!.GetImageSequence(image << 0) is not null ? image : terrainNumber;
         }
     }
 
@@ -134,12 +135,12 @@ public partial class ExplorationSite : Structure
         int hexY2 = HexY;
         int hexLevel2 = HexLevel;
         int armyHexX = armyHexSprite.HexX;
-        _ = combat.Setup((byte)PlayerIdExtensions.ToOriginal(armyHexSprite.Army.Player), attackerRelation: ((sbyte)armyHexSprite.Army.IndependentRelation).TruncateToByte(), armyHexX, hexY, attackerMapLevel: hexLevel, defenderPlayerNumber: (byte)PlayerIdExtensions.ToOriginal(_defenders.Player), defenderRelation: _defenders.IndependentRelation.TruncateToByte(), hexX, hexY2, mapLevel: hexLevel2, logActions: true);
+        _ = combat.Setup(armyHexSprite.Army.Player, attackerRelation: ((sbyte)armyHexSprite.Army.IndependentRelation).TruncateToByte(), armyHexX, hexY, attackerMapLevel: hexLevel, defenderPlayer: _defenders.Player, defenderRelation: _defenders.IndependentRelation.TruncateToByte(), hexX, hexY2, mapLevel: hexLevel2, logActions: true);
         int hexY3 = HexY;
         int hexLevel3 = HexLevel;
         int hexX2 = HexX;
         _ = combat.AddArmy(armyHexSprite.Army, side: CombatSideIndex.Attacker, hexX2, hexY3, mapLevel: hexLevel3);
-        _ = combat.AddArmy(_defenders, side: CombatSideIndex.Defender, -1, -1, mapLevel: -1, position: 1);
+        _ = combat.AddArmy(_defenders, side: CombatSideIndex.Defender, MapCoordinate.None.X, MapCoordinate.None.Y, mapLevel: MapCoordinate.None.MapLevel, position: 1);
         combat.ExplorationSite = 1;
     }
 
@@ -267,8 +268,8 @@ public partial class ExplorationSite : Structure
                 int hexLevel = HexLevel;
                 int hexY = HexY;
                 request.SetCenterLocation(HexX.TruncateToByte(), hexY.TruncateToByte(), mapLevel: hexLevel);
-                request.AttackerPlayer = (sbyte)PlayerIdExtensions.ToOriginal(armyHexSprite.Army.Player);
-                request.DefenderPlayer = 0;
+                request.AttackerPlayer = armyHexSprite.Army.Player;
+                request.DefenderPlayer = PlayerId.Independent;
                 strategicMap.TriggerTypedExecuteEventLog(request, isImmediate: true, done: RequestCombatTypeCallback);
                 return true;
             }

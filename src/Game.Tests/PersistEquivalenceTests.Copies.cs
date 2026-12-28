@@ -67,7 +67,7 @@ public sealed partial class PersistEquivalenceTests
     {
         WithDestroyingMap(_ =>
         {
-            Hero hero = new(null) { Holder = EngineFixture.Engine, HeroName = "Source", Player = PlayerId.Player2, LibraryId = 4, GroupId = 3 };
+            Hero hero = new(null) { Holder = EngineFixture.Engine, HeroName = "Source", Player = PlayerId.Player2, LibraryId = new(4), GroupId = 3 };
             PlainItem(itemId: 9, name: "Ring").SetOwner(hero.Inventory);
             Hero other = new(null) { Holder = EngineFixture.Engine, HeroName = "Other", Player = PlayerId.Player5 };
             SameCopies(hero, other);
@@ -124,9 +124,9 @@ public sealed partial class PersistEquivalenceTests
             WithDestroyingMap(destroyingMap =>
             {
                 CombatData data = new(null) { Holder = EngineFixture.Engine, Location = new MapCoordinate(4, 5, 1), Round = 2, Header = "Fight" };
-                data.TurnOrder.Add(1);
-                data.TurnOrder.Add(0);
-                new CombatParty(null) { Holder = EngineFixture.Engine, Location = new MapCoordinate(4, 5, 0), PlayerIndex = 1 }.SetOwner(data.Parties);
+                data.TurnOrder.Add(new CombatPlayerId(1));
+                data.TurnOrder.Add(new CombatPlayerId(0));
+                new CombatParty(null) { Holder = EngineFixture.Engine, Location = new MapCoordinate(4, 5, 0), PlayerIndex = new CombatPlayerId(1) }.SetOwner(data.Parties);
                 Hero hero = new(null) { Holder = EngineFixture.Engine, HeroName = "Fighter", Player = PlayerId.Player1 };
                 CombatUnit unit = new(null) { Holder = EngineFixture.Engine, Id = 3, Position = 1 };
                 unit.SetUnit(hero);

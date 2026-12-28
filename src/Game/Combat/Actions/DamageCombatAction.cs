@@ -94,7 +94,7 @@ public class DamageCombatAction(CustomNode? owner) : SingleTargetCombatAction(ow
     {
         if (combatObject.Id == SourceId)
         {
-            _ = combatObject.ShowAttackAnimation(viewer.Time, direction, x, y, surface);
+            combatObject.ShowAttackAnimation(viewer.Time, direction, x, y, surface);
         }
         else
         {

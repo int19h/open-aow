@@ -1000,12 +1000,7 @@ public sealed partial class General(UIContext ui) : UIModule(ui)
             TurnButton turn = controller.UI.TaskBar.WorldTurnButton;
             if (containsStrategicMap.SeatedPlayer is not null)
             {
-                turn.LastPlayer = containsStrategicMap.Players.GetPlayers(containsStrategicMap.SeatedPlayer).PlayerRace;
-                if (turn.LastPlayer == -1)
-                {
-                    turn.LastPlayer = 12;
-                }
-
+                turn.LastPlayer = containsStrategicMap.Players.GetPlayers(containsStrategicMap.SeatedPlayer).PlayerRace ?? RaceNumber.Independents;
                 turn.CurrentPlayer = turn.LastPlayer;
                 turn.AnimationFrame = turn.CurrentPlayer * 7;
                 controller.UI.TaskBar.CurrentPlayerImage.Visible = containsStrategicMap.PlayMode == PlayMode.Turn;

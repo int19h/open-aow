@@ -1,4 +1,5 @@
 // Translated from AoWE.pas.
+using Aow.Engine;
 using Aow.Engine.Nodes;
 using Aow.Formats.Tree;
 
@@ -11,13 +12,13 @@ public class NewCombatTurnCombatAction(CustomNode? owner) : CombatAction(owner)
     // Combat2.pas:982
     public new const int ClassId = 131_770;
 
-    public byte CombatPlayer { get; set; }
+    public CombatPlayerId CombatPlayer { get; set; }
 
     // Combat2.pas:985
     public override void PersistFields(IPersister persister)
     {
         base.PersistFields(persister);
-        CombatPlayer = persister.Narrow<byte>("CombatPlayer", persister.Byte("CombatPlayer", value: CombatPlayer));
+        CombatPlayer = persister.Id("CombatPlayer", value: CombatPlayer, width: IdWidth.Byte);
     }
 
     // Combat2.pas:991

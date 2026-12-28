@@ -33,10 +33,8 @@ public partial class TurnPlayerControl
 
     private static bool HasPlayingSeat(StrategicMap strategicMap)
     {
-        int turnOrderCount = strategicMap.TurnOrder.Count;
-        for (int i = 0; i < turnOrderCount; i++)
+        foreach (PlayerId candidate in strategicMap.TurnOrder)
         {
-            sbyte candidate = (sbyte)strategicMap.TurnOrder[i];
             if (strategicMap.Players.FindPlayer(candidate) is { Status: PlayerStatus.Playing })
             {
                 return true;
@@ -83,7 +81,7 @@ public partial class TurnPlayerControl
             }
 
             int startIndex = strategicMap.TurnOrder.Count > 1 ? 1 : 0;
-            NewTurn(PlayerId.FromOriginal((sbyte)strategicMap.TurnOrder[startIndex]));
+            NewTurn(strategicMap.TurnOrder[startIndex]);
             return (true, null);
         }
 
@@ -101,12 +99,12 @@ public partial class TurnPlayerControl
         bool found = false;
         while (!found)
         {
-            sbyte nextPlayerNumber = (sbyte)strategicMap.TurnOrder[index];
-            found = strategicMap.Players.FindPlayer(nextPlayerNumber) is { Status: PlayerStatus.Playing };
+            PlayerId nextPlayer = strategicMap.TurnOrder[index];
+            found = strategicMap.Players.FindPlayer(nextPlayer) is { Status: PlayerStatus.Playing };
             if (!found)
             {
-                base.NewTurn(PlayerId.FromOriginal(nextPlayerNumber));
-                base.EndTurn(PlayerId.FromOriginal(nextPlayerNumber));
+                base.NewTurn(nextPlayer);
+                base.EndTurn(nextPlayer);
                 index += 1;
                 if (index == strategicMap.TurnOrder.Count)
                 {
@@ -121,7 +119,7 @@ public partial class TurnPlayerControl
             }
         }
 
-        NewTurn(PlayerId.FromOriginal((sbyte)strategicMap.TurnOrder[index]));
+        NewTurn(strategicMap.TurnOrder[index]);
         return (true, null);
     }
 }

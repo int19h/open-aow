@@ -36,15 +36,15 @@ public class Hex(CustomNode? owner) : AbstractHexagon(owner)
         }
     }
 
-    // AoWHex.pas:119. The guard compares original numbers, as AoWHex.pas:123 does: Keep and an empty notice are
-    // both -1, so the body stays idle where the original did. A notice with no terrain is not a replacement
+    // AoWHex.pas:119. At AoWHex.pas:123 of the original Keep and an empty notice are
+    // both -1, so the body stays idle there. A notice with no terrain is not a replacement
     // candidate (issue 548, docs/specs/deviations.md section 56), so a value cell stays as it is.
     public override void ChangeTerrain(in HexSpriteTerrainInfo message)
     {
-        if (message.HexNumber == 0 && message.TerrainNumber >= 0 && GetTerrain(0).ToOriginal() != message.TerrainNumber)
+        if (message.HexNumber == 0 && message.TryGetTerrain() is { } terrain && GetTerrain(0).Value != terrain)
         {
             int classId = base.Resource.EngineClass.ClassId;
-            MapObjectResource? replacement = GetEngine().GamePack.HexControl.GetRandomResource(terrainType: message.TerrainNumber, classId);
+            MapObjectResource? replacement = GetEngine().GamePack.HexControl.GetRandomResource(terrainType: message.TryGetTerrain(), classId);
             if (replacement is not null)
             {
                 SetResource(replacement);
@@ -56,7 +56,7 @@ public class Hex(CustomNode? owner) : AbstractHexagon(owner)
                 int hexLevel = HexLevel;
                 int hexY = HexY;
                 int hexX = HexX;
-                _ = base.Resource.Engine.GamePack.HexControl.Place(GetEngine().StrategicMap.MapContainer, hexX, hexY, mapLevel: hexLevel, terrainType: message.TerrainNumber);
+                _ = base.Resource.Engine.GamePack.HexControl.Place(GetEngine().StrategicMap.MapContainer, hexX, hexY, mapLevel: hexLevel, terrainType: message.TryGetTerrain());
             }
         }
     }
@@ -71,14 +71,14 @@ public class Hex(CustomNode? owner) : AbstractHexagon(owner)
                 int hexLevel = HexLevel;
                 int hexY = HexY;
                 int hexX = HexX;
-                _ = base.Resource.Engine.GamePack.HexControl.Place(GetEngine().StrategicMap.MapContainer, hexX, hexY, mapLevel: hexLevel, terrainType: message.TerrainNumber);
+                _ = base.Resource.Engine.GamePack.HexControl.Place(GetEngine().StrategicMap.MapContainer, hexX, hexY, mapLevel: hexLevel, terrainType: message.TryGetTerrain());
             }
             else
             {
                 int hexLevel = HexLevel;
                 int hexY = HexY;
                 int hexX = HexX;
-                _ = base.Resource.Engine.GamePack.HexControl.Place(GetEngine().StrategicMap.MapContainer, hexX, hexY, mapLevel: hexLevel, terrainType: 0);
+                _ = base.Resource.Engine.GamePack.HexControl.Place(GetEngine().StrategicMap.MapContainer, hexX, hexY, mapLevel: hexLevel, terrainType: TerrainType.Water);
             }
         }
     }

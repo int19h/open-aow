@@ -32,7 +32,7 @@ public class AnimateDeadCombatAction(CustomNode? owner) : ExclusiveCombatSpellCo
             target.SetUnit(newUnit);
             newUnit.EndCreationHold();
             target.SetStatus(target.Status & ~CombatObjectStatuses.Destroyed);
-            target.SetCombatPlayer((byte)source.CombatPlayer);
+            target.SetCombatPlayer(source.CombatPlayer);
         }
     }
 }

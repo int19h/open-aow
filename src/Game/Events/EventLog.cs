@@ -73,7 +73,7 @@ public partial class EventLog : EngineObject, IOwned<EventLogList>, IOwnedSink<E
             isPlayerValid = PlayerIdExtensions.ToOriginal(Player) < count;
         }
 
-        int index = isPlayerValid ? GetEngine().StrategicMap.Players.GetPlayers(Player).PlayerRace : 12;
+        int index = isPlayerValid ? GetEngine().StrategicMap.Players.GetPlayers(Player).RequiredRace : 12;
 
         return AbilityRules.RaceColors[index];
     }

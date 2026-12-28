@@ -207,7 +207,7 @@ public sealed class ItemLifetimeTests
     public void MissingLibrarySourceEndsAnOwnerlessItemOnce()
     {
         Item item = NewItem(ItemType.Use, name: "Lost");
-        item.LibraryId = 1_000_000;
+        item.LibraryId = new(1_000_000);
         item.LibraryName = "no-such-library";
 
         item.UpdateFromLibrary();
@@ -264,7 +264,7 @@ public sealed class ItemLifetimeTests
 
         using CampaignTransferSettings transfer = new(null) { Holder = EngineFixture.Engine };
         Item source = NewItem(ItemType.Ring, name: "Lost ring");
-        source.LibraryId = 1_000_000;
+        source.LibraryId = new(1_000_000);
         source.LibraryName = "no-such-library";
         source.SetOwner(transfer.Items);
         transfer.SelectedItems.Add(0);

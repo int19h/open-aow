@@ -143,7 +143,7 @@ public sealed class PortReview578Tests
 
         // Adding unchecked(-int.MinValue) to 10 wraps negative and NewTurn clamps negative mana to 0.
         Assert.Equal(0, player.MagicControl.Mana);
-        Assert.Contains(1, collection: player.MagicControl.Spells);
+        Assert.Contains(SpellId.FromInt32(1), collection: player.MagicControl.Spells);
     }
 
     // Item 1 class search: AIBudgetManager.ValidateManaUpkeep with ManaUpkeep == int.MinValue does not throw OverflowException.
@@ -187,8 +187,8 @@ public sealed class PortReview578Tests
         blankField.OverlayType = null;
 
         AbstractRoadResource roadResource = new(null) { Holder = EngineFixture.Engine };
-        roadResource.TerrainList.SetTerrain(0, terrainNumber: (int)TerrainType.Grass);
-        roadResource.TerrainList.SetOverlay(0, overlayNumber: (int)OverlayType.Road);
+        roadResource.TerrainList.SetTerrain(0, terrain: TerrainType.Grass);
+        roadResource.TerrainList.SetOverlay(0, overlay: OverlayType.Road);
         AbstractRoad road = new(null) { Holder = EngineFixture.Engine };
         road.SetResource(roadResource);
         Assert.True(map.PlaceHex(road, hexX: 2, hexY: 1, mapLevel: 0));
@@ -196,10 +196,10 @@ public sealed class PortReview578Tests
         Assert.Equal((sbyte)TerrainType.Grass, blankField.TerrainNumber);
         Assert.Equal(OverlayType.Road, blankField.OverlayType);
 
-        // All three MapObjectResourceTerrainControl entries return null for terrain -1.
-        Assert.Null(pack.RoadControl.Place(container, 2, 1, mapLevel: 0, terrainType: -1));
-        Assert.Null(pack.RoadControl.PlaceClass(container, 2, 1, mapLevel: 0, terrainType: -1, classId: roadResource.EngineClass.ClassId));
-        Assert.Null(pack.RoadControl.CreateMapObject(-1));
+        // All three MapObjectResourceTerrainControl entries return null for no terrain.
+        Assert.Null(pack.RoadControl.Place(container, 2, 1, mapLevel: 0, terrainType: null));
+        Assert.Null(pack.RoadControl.PlaceClass(container, 2, 1, mapLevel: 0, terrainType: null, classId: roadResource.EngineClass.ClassId));
+        Assert.Null(pack.RoadControl.CreateMapObject(null));
 
         using FloodControl flood = new(null) { Holder = EngineFixture.Engine };
         flood.Setup();
@@ -235,25 +235,25 @@ public sealed class PortReview578Tests
             TacticalBattlePlayer combatPlayer = new(null)
             {
                 Holder = EngineFixture.Engine,
-                Player = (sbyte)PlayerIdExtensions.ToOriginal(PlayerId.Player1),
+                Player = PlayerId.Player1,
             };
             combatPlayer.SetAuto(false);
             combatPlayer.SetOwner(combat.CombatData.Players);
             combatMap.SetCombat(combat);
-            combatMap.SetSeatedCombatPlayer(0);
-            MemberNames.Field(typeof(CombatMap), name: "CurrentCombatPlayer")!.SetValue(combatMap, value: (sbyte)0);
+            combatMap.SetSeatedCombatPlayer(new CombatPlayerId(0));
+            MemberNames.Field(typeof(CombatMap), name: "CurrentCombatPlayer")!.SetValue(combatMap, value: new CombatPlayerId(0));
 
             using Troop lockedTroop = new(null) { Holder = EngineFixture.Engine };
             EngineFixture.GiveAbility(lockedTroop, abilityId: AbilityId.Frozen);
             using TacticalBattleUnit lockedUnit = new(null) { Holder = EngineFixture.Engine, MovePoints = 20, Combat = combat };
             lockedUnit.SetUnit(lockedTroop);
-            lockedUnit.SetCombatPlayer(0);
+            lockedUnit.SetCombatPlayer(new CombatPlayerId(0));
             Assert.True(lockedUnit.GetLocked());
 
             using Troop freeTroop = new(null) { Holder = EngineFixture.Engine };
             using TacticalBattleUnit freeUnit = new(null) { Holder = EngineFixture.Engine, MovePoints = 20, Combat = combat };
             freeUnit.SetUnit(freeTroop);
-            freeUnit.SetCombatPlayer(0);
+            freeUnit.SetCombatPlayer(new CombatPlayerId(0));
             Assert.False(freeUnit.GetLocked());
 
             PlacedUnitHexSprite nearLockedSprite = new(null, hexX: 1, hexY: 1) { Holder = EngineFixture.Engine };
@@ -268,7 +268,7 @@ public sealed class PortReview578Tests
             _ = control.AddUnit(nearLockedSprite);
             _ = control.MoveSettingsList.GetMoveSettings(0).Path.AddMapCoordinate(3, 3, mapLevel: 0);
             _ = control.MoveSettingsList.GetMoveSettings(1).Path.AddMapCoordinate(2, 2, mapLevel: 0);
-            control.SetCurrentMove(-1);
+            control.SetCurrentMove(null);
             Assert.Null(control.TacticalBattleUnitHexSprite);
 
             combatMap.Mouse.SetCapture(control);
@@ -306,8 +306,8 @@ public sealed class PortReview578Tests
             combatMap.Selection.SelectLocationHexSprite(marker);
             _ = Assert.Single(combatMap.Selection.LocationHexSprite);
 
-            MemberNames.Field(typeof(CombatMap), name: "SeatedCombatPlayer")!.SetValue(combatMap, value: (sbyte)0);
-            MemberNames.Field(typeof(CombatMap), name: "CurrentCombatPlayer")!.SetValue(combatMap, value: (sbyte)1);
+            MemberNames.Field(typeof(CombatMap), name: "SeatedCombatPlayer")!.SetValue(combatMap, value: new CombatPlayerId(0));
+            MemberNames.Field(typeof(CombatMap), name: "CurrentCombatPlayer")!.SetValue(combatMap, value: new CombatPlayerId(1));
             combatMap.Mouse.SetCapture(combatMap.UnitSelection);
             combatMap.Mouse.Down(MouseButton.Left, shift: ShiftStates.None, viewX: 48, viewY: 4);
             Assert.Equal(1, combatMap.Mouse.HexX);
@@ -378,14 +378,14 @@ public sealed class PortReview578Tests
         using HexSprite secondArmy = new(null) { Holder = EngineFixture.Engine };
         _ = map.SelectedArmy.AddMoveObject(firstArmy);
         _ = map.SelectedArmy.AddMoveObject(secondArmy);
-        map.SelectedArmy.SetCurrentMove(-1);
+        map.SelectedArmy.SetCurrentMove(null);
         map.Mouse.SetCapture(map.SelectedArmy);
 
         map.Mouse.Down(MouseButton.Left, shift: ShiftStates.Shift, viewX: 48, viewY: 4);
         map.SelectedArmy.MouseDownEvent(map.Mouse, e: EventArgs.Empty);
 
         Assert.Equal(2, map.SelectedArmy.MoveSettingsList.Count);
-        Assert.Equal(-1, map.SelectedArmy.CurrentMove);
+        Assert.Null(map.SelectedArmy.CurrentMove);
     }
 
     // Item 3 class search: SelectedArmy Ctrl-click guards HexY == -1 before GetField.
@@ -402,14 +402,14 @@ public sealed class PortReview578Tests
         using HexSprite secondArmy = new(null) { Holder = EngineFixture.Engine };
         _ = map.SelectedArmy.AddMoveObject(firstArmy);
         _ = map.SelectedArmy.AddMoveObject(secondArmy);
-        map.SelectedArmy.SetCurrentMove(-1);
+        map.SelectedArmy.SetCurrentMove(null);
         map.Mouse.SetCapture(map.SelectedArmy);
 
         map.Mouse.Down(MouseButton.Left, shift: ShiftStates.Control, viewX: 48, viewY: 4);
         map.SelectedArmy.MouseDownEvent(map.Mouse, e: EventArgs.Empty);
 
         Assert.Equal(2, map.SelectedArmy.MoveSettingsList.Count);
-        Assert.Equal(-1, map.SelectedArmy.CurrentMove);
+        Assert.Null(map.SelectedArmy.CurrentMove);
     }
 
     // Item 3 class search: SelectedArmy.SelectPath multi-select branch guards HexY == -1 before GetField.
@@ -427,12 +427,12 @@ public sealed class PortReview578Tests
         map.SelectedArmy.Activate(map);
         _ = map.SelectedArmy.AddMoveObject(firstArmy);
         _ = map.SelectedArmy.AddMoveObject(secondArmy);
-        map.SelectedArmy.SetCurrentMove(-1);
+        map.SelectedArmy.SetCurrentMove(null);
 
         map.SelectedArmy.SelectPath(1, -1, mapLevel: 0);
 
         Assert.Equal(2, map.SelectedArmy.MoveSettingsList.Count);
-        Assert.Equal(-1, map.SelectedArmy.CurrentMove);
+        Assert.Null(map.SelectedArmy.CurrentMove);
         map.SelectedArmy.Deactivate();
     }
 

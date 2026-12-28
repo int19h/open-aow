@@ -219,7 +219,7 @@ internal sealed class FrameFixture
             }
 
             // The native capture seats this combat slot after tactical setup (fixture key seated_combat).
-            sbyte seatedCombatPlayer = fixture._values.TryGetValue("seated_combat", out string? seatedText) ? sbyte.Parse(seatedText, provider: CultureInfo.InvariantCulture) : (sbyte)0;
+            CombatPlayerId? seatedCombatPlayer = CombatPlayerId.FromOriginal(fixture._values.TryGetValue("seated_combat", out string? seatedText) ? sbyte.Parse(seatedText, provider: CultureInfo.InvariantCulture) : 0);
             form.UI.Engine.Hooks.TacticalInitialized = () =>
             {
                 if (CurrentMap()?.CombatMap is not CombatMap combat)
@@ -486,7 +486,7 @@ internal sealed class FrameFixture
                         units.Add(new
                         {
                             FID = unit.Id,
-                            FCombatPlayer = unit.CombatPlayer,
+                            FCombatPlayer = unit.CombatPlayer?.Index ?? -1,
                             FMovePoints = unit.MovePoints,
                             status = (ulong)unit.Status,
                             hits = (sbyte)unit.Troop.GetHits(),
@@ -502,8 +502,8 @@ internal sealed class FrameFixture
                 File.WriteAllText(Path.Combine(output, "combat.json"), contents: JsonSerializer.Serialize(new
                 {
                     FRound = combatMap.Round,
-                    FCurrentCombatPlayer = combatMap.CurrentCombatPlayer,
-                    FSeatedCombatPlayer = combatMap.SeatedCombatPlayer,
+                    FCurrentCombatPlayer = combatMap.CurrentCombatPlayer.Index,
+                    FSeatedCombatPlayer = combatMap.SeatedCombatPlayer?.Index ?? -1,
                     units
                 }, options: new JsonSerializerOptions { WriteIndented = true }) + "\n");
             }

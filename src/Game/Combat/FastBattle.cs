@@ -244,7 +244,7 @@ public sealed class FastBattle(CustomNode? owner) : Battle(owner)
         {
             for (int i = 0; i < magic.Spells.Count; i++)
             {
-                Spell? spell = spells[SpellId.FromInt32(magic.Spells[i])];
+                Spell? spell = spells[magic.Spells[i]];
                 if (spell is not null && spell.SpellControlTypes.Contains(SpellControlTypes.Combat)
                     && troop.CanCastSpellInstantly(spell.SpellId, mana: spell.GetCastingManaWithOriginalSlip()).IsAllowed)
                 {
@@ -358,7 +358,7 @@ public sealed class FastBattle(CustomNode? owner) : Battle(owner)
             for (; index >= 0; index -= 1)
             {
                 CombatObject combatObject = CombatData.GetObjects(index);
-                if (combatObject.CombatPlayer == (sbyte)CombatData.CurrentPlayer && combatObject.GetEnabled() && !combatObject.GetLocked() && !combatObject.Status.Contains(CombatObjectStatuses.TurnDone))
+                if (combatObject.CombatPlayer == CombatData.CurrentPlayer && combatObject.GetEnabled() && !combatObject.GetLocked() && !combatObject.Status.Contains(CombatObjectStatuses.TurnDone))
                 {
                     _ = objects.Add(combatObject);
                 }

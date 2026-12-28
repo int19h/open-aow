@@ -38,7 +38,7 @@ public partial class TacticalBattleUnitHexSprite
             if (PlayerIdExtensions.ToOriginal(Unit.GetPlayer()) > 0)
             {
                 sbyte player = (sbyte)PlayerIdExtensions.ToOriginal(Unit.GetPlayer());
-                race = engine.StrategicMap.Players.GetPlayers(player).PlayerRace;
+                race = RaceNumber.ToOriginal(engine.StrategicMap.Players.GetPlayers(player).PlayerRace);
             }
             else
             {

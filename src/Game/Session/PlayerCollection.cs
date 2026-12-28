@@ -57,18 +57,18 @@ public partial class PlayerCollection : ControlStyleNode, IChildList<Player>, IC
         HumanPlayers = [];
     }
 
-    public List<byte> ActivePlayers { get; }
+    public List<PlayerId> ActivePlayers { get; }
 
-    private readonly List<byte> _localControlledPlayers;
+    private readonly List<PlayerId> _localControlledPlayers;
 
-    public List<byte> HumanPlayers { get; }
-    public List<byte> LocalHumanPlayers { get; init; }
+    public List<PlayerId> HumanPlayers { get; }
+    public List<PlayerId> LocalHumanPlayers { get; init; }
 
     // PlayerC.PAS reads LocalHumanPlayers[0] with no range test. An empty list returns 0 from
     // TByteList.Get, and 0 is the independent player. The port treats an empty list as no local
     // human. Under the switch the empty read returns the independent player (deviations.md section 31).
     public PlayerId? FirstLocalHuman() => LocalHumanPlayers.Count > 0
-        ? PlayerId.FromOriginal((sbyte)LocalHumanPlayers[0])
+        ? LocalHumanPlayers[0]
         : GateSwitches.EmulateOriginalBugs ? PlayerId.Independent : null;
 
     public override void MainPersist(IPersister persister)
@@ -222,8 +222,7 @@ public partial class PlayerCollection : ControlStyleNode, IChildList<Player>, IC
                 otherIndex -= 1;
                 if (otherIndex != index)
                 {
-                    byte playerNumber = ActivePlayers[index];
-                    result = GetDiplomaticRelation(PlayerId.FromOriginal((sbyte)ActivePlayers[otherIndex]), otherPlayer: PlayerId.FromOriginal((sbyte)playerNumber)) == DiplomaticRelation.Alliance;
+                    result = GetDiplomaticRelation(ActivePlayers[otherIndex], otherPlayer: ActivePlayers[index]) == DiplomaticRelation.Alliance;
                 }
             }
         }
@@ -282,7 +281,7 @@ public partial class PlayerCollection : ControlStyleNode, IChildList<Player>, IC
     // Player.PAS:1622
     // { Original uses <> Count and assumes at least the independent player exists. }
     // The player of a race, and null when no player has the race.
-    public PlayerId? RaceToPlayer(int raceIndex) => PlayerId.FromOriginal(this.FindIndex(startIndex: 1, match: player => player.PlayerRace == raceIndex));
+    public PlayerId? RaceToPlayer(int? raceIndex) => PlayerId.FromOriginal(this.FindIndex(startIndex: 1, match: player => player.PlayerRace == raceIndex));
 
     // Player.PAS:1636
     public void SetNumberOfPlayers(byte playerCount)
@@ -306,7 +305,8 @@ public partial class PlayerCollection : ControlStyleNode, IChildList<Player>, IC
                 player.PlayerType = PlayerType.Independent;
             }
 
-            player.PlayerRace = (sbyte)(Count - 1);
+            // The independents, who come first, have no race.
+            player.PlayerRace = Count != 0 ? Count - 1 : null;
             player.SetArrayOwner(this, index: Count);
         }
 
@@ -337,7 +337,7 @@ public partial class PlayerCollection : ControlStyleNode, IChildList<Player>, IC
         int limit = Count - 1;
         for (; index <= limit; index += 1)
         {
-            int availableIndex = available.IndexOf(this[index].PlayerRace);
+            int availableIndex = available.IndexOf(RaceNumber.ToOriginal(this[index].PlayerRace));
             if (availableIndex == -1)
             {
                 invalid.Add(index);
@@ -348,7 +348,7 @@ public partial class PlayerCollection : ControlStyleNode, IChildList<Player>, IC
             }
         }
 
-        int defaultRaceIndex = -1;
+        int? defaultRaceIndex = null;
         GamePack gamePack = GetEngine().GamePack;
         foreach (CatalogSlot<RaceResource> raceRow in CatalogSequence.Forward<RaceResource>(gamePack.RaceResources))
         {
@@ -368,12 +368,12 @@ public partial class PlayerCollection : ControlStyleNode, IChildList<Player>, IC
         {
             if (available.Count == 0)
             {
-                this[invalid[index]].SetRace(defaultRaceIndex.TruncateToSByte());
+                this[invalid[index]].SetRace(defaultRaceIndex);
             }
             else
             {
                 int raceIndex = available[0];
-                this[invalid[index]].SetRace(raceIndex.TruncateToSByte());
+                this[invalid[index]].SetRace(raceIndex);
                 available.RemoveAt(0);
             }
         }
@@ -387,7 +387,7 @@ public partial class PlayerCollection : ControlStyleNode, IChildList<Player>, IC
         while (isValid && playerNumber < Count)
         {
             Player player = this[playerNumber];
-            isValid = player.PlayerRace != -1 && races.GetRace(player.PlayerRace).Enabled;
+            isValid = player.PlayerRace is not null && races.GetRace(player.PlayerRace).Enabled;
             if (isValid)
             {
                 int otherPlayerNumber = 1;
@@ -424,30 +424,30 @@ public partial class PlayerCollection : ControlStyleNode, IChildList<Player>, IC
         LocalHumanPlayers.Clear();
         HumanPlayers.Clear();
         ActivePlayers.Clear();
-        for (int playerNumber = 0; playerNumber < Count; playerNumber++)
+        foreach (PlayerId playerId in Ids)
         {
-            Player player = this[playerNumber];
+            Player player = this[playerId];
             if (player.Status != PlayerStatus.Playing)
             {
                 continue;
             }
 
-            if (player.GameOverStatus != GameOverStatus.Lost && playerNumber != 0)
+            if (player.GameOverStatus != GameOverStatus.Lost && playerId != PlayerId.Independent)
             {
-                ActivePlayers.Add(playerNumber.TruncateToByte());
+                ActivePlayers.Add(playerId);
             }
 
             if (player.GetLocal())
             {
-                _localControlledPlayers.Add(playerNumber.TruncateToByte());
+                _localControlledPlayers.Add(playerId);
                 if (player.PlayerType == PlayerType.Human)
                 {
-                    LocalHumanPlayers.Add(playerNumber.TruncateToByte());
+                    LocalHumanPlayers.Add(playerId);
                 }
             }
             if (player.PlayerType == PlayerType.Human)
             {
-                HumanPlayers.Add(playerNumber.TruncateToByte());
+                HumanPlayers.Add(playerId);
             }
         }
     }

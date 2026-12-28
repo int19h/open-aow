@@ -33,10 +33,10 @@ public sealed class RaceResourceList : ResourceCollection, IChildList<RaceResour
     // PlayerC.PAS:1896
     // A caller passes a race of the game set. Another index still reads as null, and a reader that asks
     // for one asks FindRaceResource.
-    public RaceResource GetRaceResource(int index) => (index < GetCount() && index >= 0 ? this[index] : null)!;
+    public RaceResource GetRaceResource(int? race) => (race is >= 0 and int index && index < GetCount() ? this[index] : null)!;
 
     /// <summary>The resource of the race, or null when the game set has none.</summary>
-    public RaceResource? FindRaceResource(int index) => GetRaceResource(index);
+    public RaceResource? FindRaceResource(int? race) => GetRaceResource(race);
 
     System.Collections.IEnumerator System.Collections.IEnumerable.GetEnumerator() => ((IEnumerable<RaceResource>)this).GetEnumerator();
 }

@@ -1,6 +1,7 @@
 // Translated from AoWE.pas.
 using Aow.Engine.Nodes;
 using Aow.Game.AI;
+using Aow.Game.Magic.Abilities;
 using Aow.Game.World.Map;
 
 namespace Aow.Game.World.Movement;
@@ -26,7 +27,7 @@ public class MoveTargetList(CustomNode? owner) : ReferenceNode(owner), IChildLis
     public int IndexOfMapCoordinate(MapCoordinate location) => Targets.IndexOfMapCoordinate(location);
 
     // AIGroup.pas:4256
-    public void AddTarget(MapCoordinate location, int movePoints, int transporterId, in AITargetData data)
+    public void AddTarget(MapCoordinate location, int movePoints, Troop? transporter, in AITargetData data)
     {
         AITargetData targetData = data;
         MoveTarget target = new(null)
@@ -34,7 +35,7 @@ public class MoveTargetList(CustomNode? owner) : ReferenceNode(owner), IChildLis
             Holder = CreationHolder(),
             Location = location,
             MovePoints = movePoints,
-            TransporterId = transporterId,
+            Transporter = transporter,
             Data = targetData,
         };
         _ = AddChild(target);

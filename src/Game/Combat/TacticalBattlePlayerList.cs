@@ -12,6 +12,6 @@ public sealed class TacticalBattlePlayerList
 
     // AoWTC.pas:6431
     // The combat map sets the players with its battle, and only a battle has players to ask for.
-    public TacticalBattlePlayer GetPlayers(sbyte index) => Players!.GetPlayers<TacticalBattlePlayer>(index);
+    public TacticalBattlePlayer GetPlayers(CombatPlayerId id) => Players!.GetPlayers<TacticalBattlePlayer>(id);
 
 }

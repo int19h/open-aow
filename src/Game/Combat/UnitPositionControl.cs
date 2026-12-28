@@ -50,11 +50,11 @@ public sealed class UnitPositionControl(CustomNode? owner) : EngineObject(owner)
     // false when every place is taken, and the place is then the one where the search ended.
     public (sbyte Position, sbyte Index, bool IsFree) ValidatePosition(sbyte position, sbyte index)
     {
-        bool result = Positions[(position * 8) + index].Location.X == -1;
+        bool result = !Positions[(position * 8) + index].Location.IsPlaced;
         if (!result)
         {
             index = 0;
-            while (Positions[(position * 8) + index].Location.X != -1 && index != 8)
+            while (Positions[(position * 8) + index].Location.IsPlaced && index != 8)
             {
                 index = (sbyte)(index + 1);
             }
@@ -67,7 +67,7 @@ public sealed class UnitPositionControl(CustomNode? owner) : EngineObject(owner)
             position = 0;
             while (!result && position < 7)
             {
-                while (Positions[(position * 8) + index].Location.X != -1 && index != 8)
+                while (Positions[(position * 8) + index].Location.IsPlaced && index != 8)
                 {
                     index = (sbyte)(index + 1);
                 }

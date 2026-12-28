@@ -1002,7 +1002,6 @@
             "AIGroup.GroupId": -1,
             "AIGroup.IndependentRelation": -1,
             "AIGroup.Leader": null,
-            "AIGroup.LeaderId": -1,
             "AIGroup.ManaBudget": 0,
             "AIGroup.Player": -1,
             "AIGroup.ProcessPriority": 10,
@@ -1019,6 +1018,8 @@
             },
             "AIGroup.RecruitmentPriority": 10,
             "AIGroup.Status": 0,
+            "AIGroup.StoredLeaderId": -1,
+            "AIGroup.StoredTransporterId": -1,
             "AIGroup.TargetLocation": {
               "$type": "Aow.Game.World.Map.MapCoordinate",
               "MapCoordinate.MapLevel": 0,
@@ -1029,7 +1030,6 @@
             "AIGroup.TargetMovePoints": 0,
             "AIGroup.TargetType": 0,
             "AIGroup.Transporter": null,
-            "AIGroup.TransporterId": -1,
             "AIGroup._hasPendingStatus": false,
             "AIGroup._holdCount": 0,
             "AIGroup._isEnding": false,
@@ -1072,7 +1072,6 @@
             "AIGroup.GroupId": -1,
             "AIGroup.IndependentRelation": -1,
             "AIGroup.Leader": null,
-            "AIGroup.LeaderId": -1,
             "AIGroup.ManaBudget": 0,
             "AIGroup.Player": -1,
             "AIGroup.ProcessPriority": 10,
@@ -1089,6 +1088,8 @@
             },
             "AIGroup.RecruitmentPriority": 10,
             "AIGroup.Status": 0,
+            "AIGroup.StoredLeaderId": -1,
+            "AIGroup.StoredTransporterId": -1,
             "AIGroup.TargetLocation": {
               "$type": "Aow.Game.World.Map.MapCoordinate",
               "MapCoordinate.MapLevel": 0,
@@ -1099,7 +1100,6 @@
             "AIGroup.TargetMovePoints": 0,
             "AIGroup.TargetType": 0,
             "AIGroup.Transporter": null,
-            "AIGroup.TransporterId": -1,
             "AIGroup._hasPendingStatus": false,
             "AIGroup._holdCount": 0,
             "AIGroup._isEnding": false,
@@ -1129,13 +1129,14 @@
               "AIGroup.GroupId": 0,
               "AIGroup.IndependentRelation": 0,
               "AIGroup.Leader": null,
-              "AIGroup.LeaderId": 0,
               "AIGroup.ManaBudget": 0,
               "AIGroup.Player": 0,
               "AIGroup.ProcessPriority": 0,
               "AIGroup.Productions": null,
               "AIGroup.RecruitmentPriority": 0,
               "AIGroup.Status": 0,
+              "AIGroup.StoredLeaderId": -1,
+              "AIGroup.StoredTransporterId": -1,
               "AIGroup.TargetLocation": {
                 "$type": "Aow.Game.World.Map.MapCoordinate",
                 "MapCoordinate.MapLevel": 0,
@@ -1146,7 +1147,6 @@
               "AIGroup.TargetMovePoints": 0,
               "AIGroup.TargetType": 0,
               "AIGroup.Transporter": null,
-              "AIGroup.TransporterId": 0,
               "AIGroup._hasPendingStatus": false,
               "AIGroup._holdCount": 0,
               "AIGroup._isEnding": false,
@@ -3504,7 +3504,7 @@
             "$type": "Aow.Game.Combat.CombatObject",
             "CombatObject.AttackerCount": 0,
             "CombatObject.Combat": null,
-            "CombatObject.CombatPlayer": -1,
+            "CombatObject.CombatPlayer": 255,
             "CombatObject.CombatValue": 0,
             "CombatObject.ControlMode": 0,
             "CombatObject.Id": 0,
@@ -3549,7 +3549,7 @@
             "$type": "Aow.Game.Combat.CombatObject",
             "CombatObject.AttackerCount": 0,
             "CombatObject.Combat": null,
-            "CombatObject.CombatPlayer": -1,
+            "CombatObject.CombatPlayer": 255,
             "CombatObject.CombatValue": 0,
             "CombatObject.ControlMode": 0,
             "CombatObject.Id": 0,
@@ -3581,7 +3581,7 @@
               "$type": "Aow.Game.Combat.CombatObject",
               "CombatObject.AttackerCount": 0,
               "CombatObject.Combat": null,
-              "CombatObject.CombatPlayer": -1,
+              "CombatObject.CombatPlayer": 255,
               "CombatObject.CombatValue": 0,
               "CombatObject.ControlMode": 0,
               "CombatObject.Id": 0,
@@ -3626,7 +3626,7 @@
             "$type": "Aow.Game.Combat.CombatUnit",
             "CombatObject.AttackerCount": 0,
             "CombatObject.Combat": null,
-            "CombatObject.CombatPlayer": -1,
+            "CombatObject.CombatPlayer": 255,
             "CombatObject.CombatValue": 0,
             "CombatObject.ControlMode": 1,
             "CombatObject.Id": 0,
@@ -3676,7 +3676,7 @@
             "$type": "Aow.Game.Combat.CombatUnit",
             "CombatObject.AttackerCount": 0,
             "CombatObject.Combat": null,
-            "CombatObject.CombatPlayer": -1,
+            "CombatObject.CombatPlayer": 255,
             "CombatObject.CombatValue": 0,
             "CombatObject.ControlMode": 1,
             "CombatObject.Id": 0,
@@ -3713,7 +3713,7 @@
               "$type": "Aow.Game.Combat.CombatUnit",
               "CombatObject.AttackerCount": 0,
               "CombatObject.Combat": null,
-              "CombatObject.CombatPlayer": -1,
+              "CombatObject.CombatPlayer": 255,
               "CombatObject.CombatValue": 0,
               "CombatObject.ControlMode": 0,
               "CombatObject.Id": 0,
@@ -8857,8 +8857,8 @@
             "EngineObject.ConstructionHolder": null,
             "EngineObject.IsDisposed": false,
             "EngineObject._owner": null,
-            "SpellCaster.CasterSourceId": 0,
-            "SpellCaster.CasterSpellId": 0
+            "SpellCaster.CasterSpellId": 0,
+            "SpellCaster.CasterUnit": null
           }
         }
       },
@@ -8884,8 +8884,8 @@
             "EngineObject.ConstructionHolder": null,
             "EngineObject.IsDisposed": false,
             "EngineObject._owner": "$owner",
-            "SpellCaster.CasterSourceId": 0,
-            "SpellCaster.CasterSpellId": 0
+            "SpellCaster.CasterSpellId": 0,
+            "SpellCaster.CasterUnit": null
           }
         }
       },
@@ -8898,8 +8898,8 @@
               "EngineObject.ConstructionHolder": null,
               "EngineObject.IsDisposed": false,
               "EngineObject._owner": "$owner",
-              "SpellCaster.CasterSourceId": 0,
-              "SpellCaster.CasterSpellId": 0
+              "SpellCaster.CasterSpellId": 0,
+              "SpellCaster.CasterUnit": null
             }
           }
         ]
@@ -12259,8 +12259,11 @@
             "GameMap._messageFrame": 0,
             "GameMap._messageText": "",
             "GameMap._progress": null,
-            "GameMap._selectorX": 0,
-            "GameMap._selectorY": 0,
+            "GameMap._selector": {
+              "$type": "System.ValueTuple\u00602[[System.Int32, System.Private.CoreLib, Version=11.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e],[System.Int32, System.Private.CoreLib, Version=11.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
+              "ValueTuple\u00602.Item1": 0,
+              "ValueTuple\u00602.Item2": 0
+            },
             "GameMap._terrainChangedLockCounter": 0,
             "GameMap._viewLevel": null,
             "OwningNode._children": {
@@ -13223,7 +13226,7 @@
                       }
                     },
                     "Player.ArmyUpkeep": 0,
-                    "Player.BaseHeroJoinDay": -1,
+                    "Player.BaseHeroJoinDay": null,
                     "Player.BaseHeroJoinLevel": 0,
                     "Player.BaseIncome": 0,
                     "Player.Behavior": 0,
@@ -13289,7 +13292,7 @@
                     "Player.Gems": 0,
                     "Player.GemsChanged": null,
                     "Player.HeroEmerging": false,
-                    "Player.HeroJoinDay": -1,
+                    "Player.HeroJoinDay": null,
                     "Player.Heroes": {
                       "$type": "Aow.Game.Units.HeroList",
                       "EngineObject.ConstructionHolder": null,
@@ -13515,7 +13518,7 @@
                       "PbemPlayerSettings.Status": 0
                     },
                     "Player.PlayerIndex": 0,
-                    "Player.PlayerRace": -1,
+                    "Player.PlayerRace": null,
                     "Player.PlayerType": 4,
                     "Player.ProductionControls": {
                       "$type": "Aow.Game.World.Structures.ProductionControlList",
@@ -13748,7 +13751,7 @@
                       }
                     },
                     "Player.ArmyUpkeep": 0,
-                    "Player.BaseHeroJoinDay": -1,
+                    "Player.BaseHeroJoinDay": null,
                     "Player.BaseHeroJoinLevel": 0,
                     "Player.BaseIncome": 0,
                     "Player.Behavior": 0,
@@ -13814,7 +13817,7 @@
                     "Player.Gems": 0,
                     "Player.GemsChanged": null,
                     "Player.HeroEmerging": false,
-                    "Player.HeroJoinDay": -1,
+                    "Player.HeroJoinDay": null,
                     "Player.Heroes": {
                       "$type": "Aow.Game.Units.HeroList",
                       "EngineObject.ConstructionHolder": null,
@@ -14266,7 +14269,7 @@
                       }
                     },
                     "Player.ArmyUpkeep": 0,
-                    "Player.BaseHeroJoinDay": -1,
+                    "Player.BaseHeroJoinDay": null,
                     "Player.BaseHeroJoinLevel": 0,
                     "Player.BaseIncome": 0,
                     "Player.Behavior": 0,
@@ -14332,7 +14335,7 @@
                     "Player.Gems": 0,
                     "Player.GemsChanged": null,
                     "Player.HeroEmerging": false,
-                    "Player.HeroJoinDay": -1,
+                    "Player.HeroJoinDay": null,
                     "Player.Heroes": {
                       "$type": "Aow.Game.Units.HeroList",
                       "EngineObject.ConstructionHolder": null,
@@ -14696,7 +14699,7 @@
             "StrategicMap.SeatedPlayerChanged": null,
             "StrategicMap.SelectedArmy": {
               "$type": "Aow.Game.Units.SelectedArmy",
-              "MoveSelector.CurrentMove": -1,
+              "MoveSelector.CurrentMove": null,
               "MoveSelector.IsDisposed": false,
               "MoveSelector.Map": null,
               "MoveSelector.MoveControlSettings": {
@@ -15176,7 +15179,6 @@
                 "MapCoordinate.X": 0,
                 "MapCoordinate.Y": 0
               },
-              "TargetSelectionControl.SourceUnitId": 0,
               "TargetSelectionControl.Status": 0,
               "TargetSelectionControl.Target": {
                 "$type": "Aow.Game.World.Map.MapCoordinate",
@@ -15583,8 +15585,11 @@
             "GameMap._messageFrame": 0,
             "GameMap._messageText": "",
             "GameMap._progress": null,
-            "GameMap._selectorX": 0,
-            "GameMap._selectorY": 0,
+            "GameMap._selector": {
+              "$type": "System.ValueTuple\u00602[[System.Int32, System.Private.CoreLib, Version=11.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e],[System.Int32, System.Private.CoreLib, Version=11.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
+              "ValueTuple\u00602.Item1": 0,
+              "ValueTuple\u00602.Item2": 0
+            },
             "GameMap._terrainChangedLockCounter": 0,
             "GameMap._viewLevel": null,
             "OwningNode._children": {
@@ -16547,7 +16552,7 @@
                       }
                     },
                     "Player.ArmyUpkeep": 0,
-                    "Player.BaseHeroJoinDay": -1,
+                    "Player.BaseHeroJoinDay": null,
                     "Player.BaseHeroJoinLevel": 0,
                     "Player.BaseIncome": 0,
                     "Player.Behavior": 0,
@@ -16613,7 +16618,7 @@
                     "Player.Gems": 0,
                     "Player.GemsChanged": null,
                     "Player.HeroEmerging": false,
-                    "Player.HeroJoinDay": -1,
+                    "Player.HeroJoinDay": null,
                     "Player.Heroes": {
                       "$type": "Aow.Game.Units.HeroList",
                       "EngineObject.ConstructionHolder": null,
@@ -16839,7 +16844,7 @@
                       "PbemPlayerSettings.Status": 0
                     },
                     "Player.PlayerIndex": 0,
-                    "Player.PlayerRace": -1,
+                    "Player.PlayerRace": null,
                     "Player.PlayerType": 4,
                     "Player.ProductionControls": {
                       "$type": "Aow.Game.World.Structures.ProductionControlList",
@@ -17072,7 +17077,7 @@
                       }
                     },
                     "Player.ArmyUpkeep": 0,
-                    "Player.BaseHeroJoinDay": -1,
+                    "Player.BaseHeroJoinDay": null,
                     "Player.BaseHeroJoinLevel": 0,
                     "Player.BaseIncome": 0,
                     "Player.Behavior": 0,
@@ -17138,7 +17143,7 @@
                     "Player.Gems": 0,
                     "Player.GemsChanged": null,
                     "Player.HeroEmerging": false,
-                    "Player.HeroJoinDay": -1,
+                    "Player.HeroJoinDay": null,
                     "Player.Heroes": {
                       "$type": "Aow.Game.Units.HeroList",
                       "EngineObject.ConstructionHolder": null,
@@ -17590,7 +17595,7 @@
                       }
                     },
                     "Player.ArmyUpkeep": 0,
-                    "Player.BaseHeroJoinDay": -1,
+                    "Player.BaseHeroJoinDay": null,
                     "Player.BaseHeroJoinLevel": 0,
                     "Player.BaseIncome": 0,
                     "Player.Behavior": 0,
@@ -17656,7 +17661,7 @@
                     "Player.Gems": 0,
                     "Player.GemsChanged": null,
                     "Player.HeroEmerging": false,
-                    "Player.HeroJoinDay": -1,
+                    "Player.HeroJoinDay": null,
                     "Player.Heroes": {
                       "$type": "Aow.Game.Units.HeroList",
                       "EngineObject.ConstructionHolder": null,
@@ -18020,7 +18025,7 @@
             "StrategicMap.SeatedPlayerChanged": null,
             "StrategicMap.SelectedArmy": {
               "$type": "Aow.Game.Units.SelectedArmy",
-              "MoveSelector.CurrentMove": -1,
+              "MoveSelector.CurrentMove": null,
               "MoveSelector.IsDisposed": false,
               "MoveSelector.Map": null,
               "MoveSelector.MoveControlSettings": {
@@ -18500,7 +18505,6 @@
                 "MapCoordinate.X": 0,
                 "MapCoordinate.Y": 0
               },
-              "TargetSelectionControl.SourceUnitId": 0,
               "TargetSelectionControl.Status": 0,
               "TargetSelectionControl.Target": {
                 "$type": "Aow.Game.World.Map.MapCoordinate",
@@ -18773,8 +18777,11 @@
               "GameMap._messageFrame": 0,
               "GameMap._messageText": "",
               "GameMap._progress": null,
-              "GameMap._selectorX": 0,
-              "GameMap._selectorY": 0,
+              "GameMap._selector": {
+                "$type": "System.ValueTuple\u00602[[System.Int32, System.Private.CoreLib, Version=11.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e],[System.Int32, System.Private.CoreLib, Version=11.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
+                "ValueTuple\u00602.Item1": 0,
+                "ValueTuple\u00602.Item2": 0
+              },
               "GameMap._terrainChangedLockCounter": 0,
               "GameMap._viewLevel": null,
               "OwningNode._children": null,
@@ -20819,7 +20826,11 @@
             "Fire._mode": 1,
             "Fire._showPriority": 1744830464,
             "ImageLibraryTerrainMapObject.ImageIndex": 0,
-            "ImageLibraryTerrainMapObject.TerrainType": -1,
+            "ImageLibraryTerrainMapObject.TerrainType": {
+              "$type": "Aow.Game.World.Map.FootprintCell\u00601[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+              "FootprintCell\u00601.IsCovered": true,
+              "FootprintCell\u00601.Value": -1
+            },
             "MapObject.Status": 0,
             "MapObject._resource": null,
             "MapObject._unlinkedResourceId": 0,
@@ -20857,7 +20868,11 @@
             "Fire._mode": 1,
             "Fire._showPriority": 1744830464,
             "ImageLibraryTerrainMapObject.ImageIndex": 0,
-            "ImageLibraryTerrainMapObject.TerrainType": -1,
+            "ImageLibraryTerrainMapObject.TerrainType": {
+              "$type": "Aow.Game.World.Map.FootprintCell\u00601[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+              "FootprintCell\u00601.IsCovered": true,
+              "FootprintCell\u00601.Value": -1
+            },
             "MapObject.Status": 0,
             "MapObject._resource": null,
             "MapObject._unlinkedResourceId": 0,
@@ -20882,7 +20897,11 @@
               "Fire._mode": 1,
               "Fire._showPriority": 1744830464,
               "ImageLibraryTerrainMapObject.ImageIndex": 0,
-              "ImageLibraryTerrainMapObject.TerrainType": -1,
+              "ImageLibraryTerrainMapObject.TerrainType": {
+                "$type": "Aow.Game.World.Map.FootprintCell\u00601[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+                "FootprintCell\u00601.IsCovered": true,
+                "FootprintCell\u00601.Value": -1
+              },
               "MapObject.Status": 0,
               "MapObject._resource": null,
               "MapObject._unlinkedResourceId": 0,
@@ -20914,7 +20933,11 @@
             "EngineObject.IsDisposed": false,
             "EngineObject._owner": null,
             "ImageLibraryTerrainMapObject.ImageIndex": 0,
-            "ImageLibraryTerrainMapObject.TerrainType": -1,
+            "ImageLibraryTerrainMapObject.TerrainType": {
+              "$type": "Aow.Game.World.Map.FootprintCell\u00601[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+              "FootprintCell\u00601.IsCovered": true,
+              "FootprintCell\u00601.Value": -1
+            },
             "MapObject.Status": 0,
             "MapObject._resource": null,
             "MapObject._unlinkedResourceId": 0,
@@ -20946,7 +20969,11 @@
             "EngineObject.IsDisposed": false,
             "EngineObject._owner": "$owner",
             "ImageLibraryTerrainMapObject.ImageIndex": 0,
-            "ImageLibraryTerrainMapObject.TerrainType": -1,
+            "ImageLibraryTerrainMapObject.TerrainType": {
+              "$type": "Aow.Game.World.Map.FootprintCell\u00601[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+              "FootprintCell\u00601.IsCovered": true,
+              "FootprintCell\u00601.Value": -1
+            },
             "MapObject.Status": 0,
             "MapObject._resource": null,
             "MapObject._unlinkedResourceId": 0,
@@ -20965,7 +20992,11 @@
               "EngineObject.IsDisposed": false,
               "EngineObject._owner": "$owner",
               "ImageLibraryTerrainMapObject.ImageIndex": 0,
-              "ImageLibraryTerrainMapObject.TerrainType": -1,
+              "ImageLibraryTerrainMapObject.TerrainType": {
+                "$type": "Aow.Game.World.Map.FootprintCell\u00601[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+                "FootprintCell\u00601.IsCovered": true,
+                "FootprintCell\u00601.Value": -1
+              },
               "MapObject.Status": 0,
               "MapObject._resource": null,
               "MapObject._unlinkedResourceId": 0,

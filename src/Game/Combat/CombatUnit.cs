@@ -9,8 +9,8 @@ using Aow.Game.Magic;
 using Aow.Game.Magic.Abilities;
 using Aow.Game.Session;
 using Aow.Game.Units;
+using Aow.Game.World.Map;
 using Aow.Game.World.Terrain;
-using Aow.Rtl;
 using Aow.Rtl.Host;
 namespace Aow.Game.Combat;
 
@@ -151,7 +151,7 @@ public class CombatUnit : CombatObject
         // A possessed unit leaves an entry without a unit. The original fails on it (deviations.md section 234).
         bool hasNoUnit = TroopOrNull is null && !GateSwitches.EmulateOriginalBugs;
         return !hasNoUnit && target is CombatUnit targetUnit && !target.Status.Contains(CombatObjectStatuses.Destroyed)
-            ? Combat.CombatData.Players.GetPlayers(CombatPlayer).SideIndex == 1
+            ? Combat.CombatData.Players.GetPlayers(CombatPlayer!.Value).SideIndex == 1
                 ? Troop.GetCombatValue(targetUnit.Troop, mode: 1)
                 : Troop.GetCombatValue(targetUnit.Troop, mode: 2)
             : 0;
@@ -329,7 +329,7 @@ public class CombatUnit : CombatObject
         base.Initialize(combat);
         if (Troop is Leader)
         {
-            combat.CombatData.InvolvedLeaders.Add(CombatPlayer.TruncateToByte());
+            combat.CombatData.InvolvedLeaders.Add(CombatPlayer!.Value);
         }
     }
 
@@ -344,7 +344,7 @@ public class CombatUnit : CombatObject
                 if ((Position & 0xF) <= 7)
                 {
                     party = Combat.CombatData.Parties.GetParty((byte)(Position >>> 4));
-                    if (party is not null && (sbyte)party.PlayerIndex == CombatPlayer)
+                    if (party is not null && party.PlayerIndex == CombatPlayer)
                     {
                         sbyte playerNumber = (sbyte)PlayerIdExtensions.ToOriginal(GetPlayer());
                         ArmyHexSprite? placed;
@@ -369,7 +369,7 @@ public class CombatUnit : CombatObject
             {
                 party = (Position & 0xF) <= 7 ? Combat.CombatData.Parties.GetParty((byte)(Position >>> 4)) : null;
 
-                if (party is null || party.Location.X != -1)
+                if (party is null || party.Location.IsPlaced)
                 {
                     sbyte playerNumber = (sbyte)PlayerIdExtensions.ToOriginal(GetPlayer());
                     ArmyHexSprite? placed;
@@ -391,7 +391,7 @@ public class CombatUnit : CombatObject
                 }
                 else
                 {
-                    if (party is not null && (sbyte)party.PlayerIndex != CombatPlayer)
+                    if (party is not null && party.PlayerIndex != CombatPlayer)
                     {
                         sbyte playerNumber = (sbyte)PlayerIdExtensions.ToOriginal(GetPlayer());
                         _ = Troop.Place(Combat.CombatData.Location.X, Combat.CombatData.Location.Y, mapLevel: Combat.CombatData.Location.MapLevel, player: PlayerId.FromOriginal(playerNumber), mode: UnitPlaceModes.ScanArea);
@@ -458,13 +458,13 @@ public class CombatUnit : CombatObject
     }
 
     // Combat.pas:1115
-    public override void NewTurn(byte combatPlayerIndex)
+    public override void NewTurn(CombatPlayerId combatPlayerIndex)
     {
         base.NewTurn(combatPlayerIndex);
         Troop? troop = TroopOrNull;
         if (troop is { IsRetired: false })
         {
-            troop.TriggerNewCombatTurn(this, combatPlayer: CombatPlayerId.FromInt32(combatPlayerIndex));
+            troop.TriggerNewCombatTurn(this, combatPlayer: combatPlayerIndex);
         }
     }
 
@@ -509,7 +509,7 @@ public class CombatUnit : CombatObject
     }
 
     // Combat.pas:1628
-    public override int ShowAttackAnimation(int frame, int direction, int x, int y, in LockedSurface surface)
+    public override void ShowAttackAnimation(int frame, int direction, int x, int y, in LockedSurface surface)
     {
         UnitShowInfo info = default;
         // { Direct field receiver. }
@@ -520,16 +520,12 @@ public class CombatUnit : CombatObject
             info.Animation = UnitAnimation.Attack;
             info.Frame = frame;
             info.Looped = false;
-            return Troop.Show(x, y, lockedSurface: surface, info);
-        }
-        else
-        {
-            return -1;
+            _ = Troop.Show(x, y, lockedSurface: surface, info);
         }
     }
 
     // Combat.pas:1644
-    public override int ShowHitAnimation(int frame, int direction, int x, int y, in LockedSurface surface)
+    public override void ShowHitAnimation(int frame, int direction, int x, int y, in LockedSurface surface)
     {
         UnitShowInfo info = default;
         // { Direct field receiver. }
@@ -540,11 +536,7 @@ public class CombatUnit : CombatObject
             info.Animation = UnitAnimation.Hit;
             info.Frame = frame;
             info.Looped = false;
-            return Troop.Show(x, y, lockedSurface: surface, info);
-        }
-        else
-        {
-            return -1;
+            _ = Troop.Show(x, y, lockedSurface: surface, info);
         }
     }
 
@@ -563,7 +555,7 @@ public class CombatUnit : CombatObject
         ResetTargets();
         if (Troop is Leader)
         {
-            Combat.CombatData.DefeatedLeaders.Add(CombatPlayer.TruncateToByte());
+            Combat.CombatData.DefeatedLeaders.Add(CombatPlayer!.Value);
         }
 
         Combat.ObjectDestroyed(this);
@@ -607,7 +599,7 @@ public class CombatUnit : CombatObject
             ResetTargets();
             if (Troop is Leader)
             {
-                Combat.CombatData.DefeatedLeaders.Add(CombatPlayer.TruncateToByte());
+                Combat.CombatData.DefeatedLeaders.Add(CombatPlayer!.Value);
             }
 
             Combat.ObjectDestroyed(this);
@@ -625,7 +617,7 @@ public class CombatUnit : CombatObject
     // Combat.pas:1486
     public override string IdString()
     {
-        string result = Combat.CombatData.Players.GetPlayers(CombatPlayer).SideIndex == 0 ? "A" : "D";
+        string result = Combat.CombatData.Players.GetPlayers(CombatPlayer!.Value).SideIndex == 0 ? "A" : "D";
         if (TroopOrNull is not null)
         {
             string name = Troop.GetName();
@@ -704,7 +696,7 @@ public class CombatUnit : CombatObject
     public virtual void KillUnit() => Troop.Killed();
 
     // Combat.pas:1087
-    public void Setup(byte id, int side, Troop? troop, byte position, byte combatPlayerIndex)
+    public void Setup(byte id, int side, Troop? troop, byte position, CombatPlayerId combatPlayerIndex)
     {
         Id = id;
         Position = position;
@@ -772,7 +764,7 @@ public class CombatUnit : CombatObject
         {
             // As in the original the party of an active unit is read without a test.
             party = Combat.CombatData.Parties.GetParty((byte)(Position >>> 4));
-            if ((byte)CombatPlayer != party!.PlayerIndex || Status.Contains(CombatObjectStatuses.Destroyed) || TroopOrNull is { IsRetired: true })
+            if (CombatPlayer != party!.PlayerIndex || Status.Contains(CombatObjectStatuses.Destroyed) || TroopOrNull is { IsRetired: true })
             {
                 party = null;
             }

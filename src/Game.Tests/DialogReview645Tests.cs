@@ -160,7 +160,7 @@ public sealed class DialogReview645Tests
         AbilityActivation activation = new(null)
         {
             Holder = EngineFixture.Engine,
-            UnitId = leader.UnitId,
+            Unit = leader,
             AbilityId = AbilityId.SpellCasting,
         };
         try
@@ -174,9 +174,9 @@ public sealed class DialogReview645Tests
             _ = setCost.Invoke(flood, parameters: [0]);
             DialogControls.Fill(book, owner);
             book.SpellBookCreate();
-            player.MagicControl.Spells.Add(SpellId.Flood.Value);
-            player.MagicControl.Spells.Add(SpellId.Flood.Value);
-            player.MagicControl.Spells.Add(SpellId.Flood.Value);
+            player.MagicControl.Spells.Add(SpellId.Flood);
+            player.MagicControl.Spells.Add(SpellId.Flood);
+            player.MagicControl.Spells.Add(SpellId.Flood);
             PlayerSpellPages pages = BookPages(book);
             pages.Remember(PlayerIdExtensions.ToOriginal(scope.Map.SeatedPlayer), spellType: SpellType.Global, page: 1);
 

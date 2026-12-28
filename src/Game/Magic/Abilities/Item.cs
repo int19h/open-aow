@@ -21,12 +21,12 @@ namespace Aow.Game.Magic.Abilities;
 // description, graphics index, hidden, availability, attack, defense, damage, resistance
 public sealed class Item : AbilityOwner, IOwned<ItemOwner>, IOwnedSink<ItemOwner>, IEditorDropTarget
 {
-    [SuppressMessage("Style", "IDE0290", Justification = "LibraryId is stored after the base constructor. AddChild during that constructor reads LibraryId and stamps an id when the id is not positive, and the constructor then stores -1.")]
+    [SuppressMessage("Style", "IDE0290", Justification = "LibraryId is stored after the base constructor. AddChild during that constructor reads LibraryId and stamps an id when there is none, and the constructor then takes it away.")]
     public Item(CustomNode? owner) : base(owner)
     {
         _itemGraphicsIndex = -1;
         _description = [];
-        LibraryId = -1;
+        LibraryId = null;
     }
 
     public new const int ClassId = 131_688;
@@ -65,7 +65,8 @@ public sealed class Item : AbilityOwner, IOwned<ItemOwner>, IOwnedSink<ItemOwner
         }
     }
 
-    public int LibraryId { get; set; }
+    // Null in an item that comes from no library.
+    public LibraryId? LibraryId { get; set; }
     public string LibraryName { get; set; } = "";
 
     /// <summary>The base or library-qualified catalog key, or null when the item has no library.</summary>
@@ -203,7 +204,7 @@ public sealed class Item : AbilityOwner, IOwned<ItemOwner>, IOwnedSink<ItemOwner
         persister.Lines(name: "Description", lines: _description);
         _obtainValue = persister.Int32("ObtainValue", value: _obtainValue);
         _spellId = persister.OptionalId("SpellId", value: _spellId, width: IdWidth.Int32, fallback: 0);
-        LibraryId = persister.Int32("LibraryId", value: LibraryId, fallback: -1);
+        LibraryId = persister.OptionalId("LibraryId", value: LibraryId, width: IdWidth.Int32);
         if (!translating)
         {
             LibraryName = persister.String("LibraryName", value: LibraryName);
@@ -261,15 +262,15 @@ public sealed class Item : AbilityOwner, IOwned<ItemOwner>, IOwnedSink<ItemOwner
     public Verdict CanUse(Hero hero)
     {
         ThrowIfDisposed();
-        if (ItemType == ItemType.Scroll && _spellId is not null)
+        if (ItemType == ItemType.Scroll && _spellId is { } spellId)
         {
-            if (GetEngine().StrategicMap.Players.GetPlayers(hero.Player).MagicControl.Spells.IndexOf(SpellIdExtensions.ToOriginal(_spellId)) == -1)
+            if (GetEngine().StrategicMap.Players.GetPlayers(hero.Player).MagicControl.Spells.IndexOf(spellId) == -1)
             {
                 return Verdict.Allow;
             }
             else
             {
-                Spell spell = GetEngine().GamePack.SpellControl[SpellId.FromInt32(SpellIdExtensions.ToOriginal(_spellId))];
+                Spell spell = GetEngine().GamePack.SpellControl[spellId];
                 return new Verdict.Refused(AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), text: s_itemSpellAlreadyResearchedFormat), arguments: [spell.SpellName]));
             }
         }
@@ -384,13 +385,13 @@ public sealed class Item : AbilityOwner, IOwned<ItemOwner>, IOwnedSink<ItemOwner
     }
 
     // Army.PAS:4369
-    public bool LibraryItem => LibraryId != -1;
+    public bool LibraryItem => LibraryId is not null;
 
     // Army.PAS:4372
     public string GetLibraryName()
     {
         string result = "";
-        if (LibraryId != -1)
+        if (LibraryId is not null)
         {
             result = LibraryName;
             if (IsEmpty(result))
@@ -406,7 +407,7 @@ public sealed class Item : AbilityOwner, IOwned<ItemOwner>, IOwnedSink<ItemOwner
     public void UpdateFromLibrary()
     {
         ThrowIfDisposed();
-        if (LibraryId != -1)
+        if (LibraryId is not null)
         {
             Item? item = GetEngine().GamePack.ItemLibraries.FindItem(LibraryName, libraryId: LibraryId);
             if (item is not null)
@@ -424,7 +425,7 @@ public sealed class Item : AbilityOwner, IOwned<ItemOwner>, IOwnedSink<ItemOwner
                 }
                 else
                 {
-                    LibraryId = -1;
+                    LibraryId = null;
                 }
             }
         }

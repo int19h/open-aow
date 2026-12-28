@@ -17,8 +17,7 @@ public sealed class DispelMagicAbilityUnitSelector(EngineObject creator) : UnitS
     public override bool Select()
     {
         // Another player's event can end the caster while the window is open (deviations.md section 141).
-        Troop? source = Creator.GetEngine().StrategicMap.UnitControl.FindUnitInPlay(SourceUnitId);
-        if (source is not null && CanSelect().IsAllowed && !Creator.GetEngine().StrategicMap.Players.GetPlayers(source.Player).GetBusy())
+        if (SourceUnit is { IsInPlay: true } source && CanSelect().IsAllowed && !Creator.GetEngine().StrategicMap.Players.GetPlayers(source.Player).GetBusy())
         {
             int unitIndex = 0;
             Troop? target = null;

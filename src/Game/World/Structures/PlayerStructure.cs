@@ -98,7 +98,7 @@ public partial class PlayerStructure(CustomNode? owner) : Structure(owner), IFie
                     if (PlayerIdExtensions.ToOriginal(Player) > 0)
                     {
                         Player? players = strategicMap.Players.GetPlayers(Player);
-                        query.Value += (players.PlayerRace + 1) * 256;
+                        query.Value += (RaceNumber.ToOriginal(players.PlayerRace) + 1) * 256;
                     }
                     else
                     {
@@ -442,7 +442,7 @@ public partial class PlayerStructure(CustomNode? owner) : Structure(owner), IFie
     {
         _flagId = !Status.Contains(MapObjectStatuses.EditMode)
             ? PlayerIdExtensions.ToOriginal(Player) > 0
-                ? (byte)GetEngine().StrategicMap.Players.GetPlayers(Player).PlayerRace
+                ? (byte)RaceNumber.ToOriginal(GetEngine().StrategicMap.Players.GetPlayers(Player).PlayerRace)
                 : Resource.Claimed ? (byte)32 : (byte)63
             : (byte)63;
     }
@@ -544,7 +544,7 @@ public partial class PlayerStructure(CustomNode? owner) : Structure(owner), IFie
     {
         if (combat.CombatResult is CombatResult.Victory or CombatResult.NoDefenders)
         {
-            SetPlayer(PlayerId.FromOriginal(combat.CombatData.Players.GetPlayers(combat.CombatData.AttackerPlayer).Player));
+            SetPlayer(combat.CombatData.Players.GetPlayers(combat.CombatData.AttackerPlayer).Player);
         }
     }
 

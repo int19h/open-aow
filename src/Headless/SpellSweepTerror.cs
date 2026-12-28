@@ -383,7 +383,7 @@ internal static partial class SpellSweep
             + " hits=" + hits.ToString(CultureInfo.InvariantCulture)
             + " sprite=" + sprite
             + " type=" + type
-            + " player=" + unit.CombatPlayer.ToString(CultureInfo.InvariantCulture);
+            + " player=" + (unit.CombatPlayer?.Index ?? -1).ToString(CultureInfo.InvariantCulture);
     }
 
     private static void CollectTerrorEnemies(Battle battle, TacticalBattleUnit caster, List<TacticalBattleUnit> machines, List<TacticalBattleUnit> people)
@@ -513,7 +513,7 @@ internal static partial class SpellSweep
                 && !ReferenceEquals(unit, caster)
                 && unit.Side != caster.Side
                 && unit.Side != CombatSideIndex.Neutral
-                && unit.CombatPlayer >= 0)
+                && unit.CombatPlayer is not null)
             {
                 return unit;
             }
@@ -542,7 +542,7 @@ internal static partial class SpellSweep
             return null;
         }
 
-        byte combatPlayerIndex = anchor is not null && anchor.CombatPlayer >= 0 ? (byte)anchor.CombatPlayer : party.PlayerIndex;
+        CombatPlayerId combatPlayerIndex = anchor?.CombatPlayer ?? party.PlayerIndex;
         Unit recruit = new(null) { Holder = Engine(map) };
         recruit.SetUnitResource(resource);
         using (recruit.PinOperation())
@@ -567,9 +567,9 @@ internal static partial class SpellSweep
             }
 
             unit.Disabled = false;
-            if (anchor is not null && anchor.CombatPlayer >= 0 && (unit.Side == caster.Side || unit.Side == CombatSideIndex.Neutral))
+            if (anchor?.CombatPlayer is { } anchorPlayer && (unit.Side == caster.Side || unit.Side == CombatSideIndex.Neutral))
             {
-                unit.SetCombatPlayer((byte)anchor.CombatPlayer);
+                unit.SetCombatPlayer(anchorPlayer);
             }
 
             recruit.EndCreationHold();

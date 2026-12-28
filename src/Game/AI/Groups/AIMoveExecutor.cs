@@ -145,7 +145,7 @@ public sealed class AIMoveExecutor : EngineObject
             }
         }
 
-        if (Units.IndexOfUnitId(troop.UnitId) != -1)
+        if (Units.IndexOfUnit(troop) != -1)
         {
             throw new InvalidOperationException("Unit already exists! (TAIMoveExecuter)");
         }
@@ -169,7 +169,7 @@ public sealed class AIMoveExecutor : EngineObject
             throw new InvalidOperationException("Transporter already exists! (TAIMoveExecuter)");
         }
 
-        int index = Units.IndexOfUnitId(troop.UnitId);
+        int index = Units.IndexOfUnit(troop);
         if (index != -1)
         {
             Units.GetUnits(index).Dispose();
@@ -481,7 +481,7 @@ public sealed class AIMoveExecutor : EngineObject
             troop = army.Army.Units.GetUnit(index);
             if (troop != Transporter.Troop)
             {
-                if (Units.IndexOfUnitId(troop.UnitId) == -1 && !troop.GetTransporting())
+                if (Units.IndexOfUnit(troop) == -1 && !troop.GetTransporting())
                 {
                     unitEntry = AddUnit(troop);
                     unitEntry.TransportStatus = AIMoveExecutorTransportStatus.Guarding;
@@ -498,7 +498,7 @@ public sealed class AIMoveExecutor : EngineObject
             troop = army.Army.Units.GetUnit(index);
             if (troop != Transporter.Troop)
             {
-                if (Units.IndexOfUnitId(troop.UnitId) == -1)
+                if (Units.IndexOfUnit(troop) == -1)
                 {
                     unitEntry = AddUnit(troop);
                     if (capacity > 0)

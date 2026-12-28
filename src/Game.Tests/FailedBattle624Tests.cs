@@ -179,7 +179,7 @@ public sealed class FailedBattle624Tests
             return 0;
         }
 
-        public override int GetRace() => -1;
+        public override int? GetRace() => null;
 
         public override int GetUnitMoraleValue(PlayerId? player, int independentRelation) => 50;
     }

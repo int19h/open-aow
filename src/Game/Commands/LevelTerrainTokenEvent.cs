@@ -38,10 +38,10 @@ public class LevelTerrainTokenEvent(CustomNode? owner) : GlobalTargetSpellTokenE
                 MapField mapField = level.Field[walk.X, walk.Y];
                 if (((GlobalTargetSpell)(object)GetEngine().GamePack.SpellControl[SpellId.LevelTerrain]).ValidTargetMapField(mapField) && mapField.GetArmyHexSprite() is null)
                 {
-                    GetEngine().StrategicMap.ClearTerrain(walk.X, walk.Y, mapLevel: Location.MapLevel, radius: 0, terrainType: -1);
+                    GetEngine().StrategicMap.ClearTerrain(walk.X, walk.Y, mapLevel: Location.MapLevel, radius: 0, terrainType: null);
                     if (mapField.TerrainNumber == TerrainType.Earth.ToOriginal())
                     {
-                        _ = GetEngine().StrategicMap.ChangeTerrain(null, walk.X, walk.Y, mapLevel: Location.MapLevel, radius: 0, terrainType: (int)TerrainType.Dirt);
+                        _ = GetEngine().StrategicMap.ChangeTerrain(null, walk.X, walk.Y, mapLevel: Location.MapLevel, radius: 0, terrainType: TerrainType.Dirt);
                     }
                 }
             }

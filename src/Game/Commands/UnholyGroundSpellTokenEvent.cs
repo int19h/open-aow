@@ -47,8 +47,8 @@ public class UnholyGroundSpellTokenEvent(CustomNode? owner) : GlobalTargetSpellT
                     UnholyGround ground = resource.CreateResourceUser<UnholyGround>();
                     ground.Duration = CountDomain.FitSignedDuration(3 + ((GetEngine().StrategicMap.Random(11) - 5) / 5));
                     ground.Player = source.Player;
-                    ground.OriginalOverlay = mapField.OverlayType.ToOriginal();
-                    GetEngine().StrategicMap.ClearTerrain(walk.X, walk.Y, mapLevel: Location.MapLevel, radius: 0, terrainType: -1);
+                    ground.OriginalOverlay = mapField.OverlayType;
+                    GetEngine().StrategicMap.ClearTerrain(walk.X, walk.Y, mapLevel: Location.MapLevel, radius: 0, terrainType: null);
                     if (GetEngine().StrategicMap.PlaceHex(ground, walk.X, walk.Y, mapLevel: Location.MapLevel))
                     {
                         ground.Mode = UnholySummonings.Summoning;

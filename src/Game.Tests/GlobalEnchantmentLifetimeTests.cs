@@ -61,13 +61,13 @@ public sealed class GlobalEnchantmentLifetimeTests
         public City PlaceCity(MapLevel level, int x, int y, PlayerId player, string name)
         {
             Resource resource = new(null!) { Holder = EngineFixture.Engine };
-            resource.TerrainList.SetTerrain(0, terrainNumber: 1);
+            resource.TerrainList.SetTerrain(0, terrain: TerrainType.Grass);
             IEngineAttachment.WalkAttachToEngine(resource, engine: EngineFixture.Engine);
 
             City city = new(null!, holder: EngineFixture.Engine);
             city.SetResource(resource);
             typeof(City).GetProperty(nameof(City.Race))!.SetValue(city, value: 0);
-            typeof(ImageLibraryTerrainMapObject).GetProperty(nameof(ImageLibraryTerrainMapObject.TerrainType))!.SetValue(city, value: 1);
+            typeof(ImageLibraryTerrainMapObject).GetProperty(nameof(ImageLibraryTerrainMapObject.TerrainType))!.SetValue(city, value: FootprintCell<TerrainType>.Of(TerrainType.Grass));
             MemberNames.Field(typeof(MultiHexMapObject), name: "StoredHexX")!.SetValue(city, value: x);
             MemberNames.Field(typeof(MultiHexMapObject), name: "StoredHexY")!.SetValue(city, value: y);
             MapField field = level.GetField(x, y);

@@ -12,10 +12,10 @@ internal static class AlignmentTables
     {
         return alignment switch
         {
-            Alignment.PureGood or Alignment.Good => -2,
-            Alignment.Evil or Alignment.PureEvil => -4,
-            Alignment.PureNeutral or Alignment.Neutral => -3,
-            Alignment.Unaligned or _ => -1,
+            Alignment.PureGood or Alignment.Good => RelationCode.Good,
+            Alignment.Evil or Alignment.PureEvil => RelationCode.Evil,
+            Alignment.PureNeutral or Alignment.Neutral => RelationCode.Neutral,
+            Alignment.Unaligned or _ => RelationCode.None,
         };
     }
 

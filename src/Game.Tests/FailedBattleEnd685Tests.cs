@@ -394,7 +394,7 @@ public sealed class FailedBattleEnd685Tests(ITestOutputHelper output)
         {
             CombatUnit source = FindUnit(battle, troop: dragon);
             FindUnit(battle, troop: dying).DestroyObject();
-            FindUnit(battle, troop: taken).SetCombatPlayer((byte)source.CombatPlayer);
+            FindUnit(battle, troop: taken).SetCombatPlayer(source.CombatPlayer);
             FindUnit(battle, troop: killed).DestroyObject();
         };
         MapCheck check = new(map, violations: InvariantChecks.Check(InvariantWorld.Of(map)));
@@ -710,7 +710,7 @@ public sealed class FailedBattleEnd685Tests(ITestOutputHelper output)
             return IsRealUnit ? base.GetAbilityEnabled(abilityId) : abilityId == OnlyAbility;
         }
 
-        public override int GetRace() => IsRealUnit ? base.GetRace() : -1;
+        public override int? GetRace() => IsRealUnit ? base.GetRace() : null;
 
         public override int GetUnitMoraleValue(PlayerId? player, int independentRelation) => IsRealUnit ? base.GetUnitMoraleValue(player, independentRelation) : 50;
     }

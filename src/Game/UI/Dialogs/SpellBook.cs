@@ -176,7 +176,7 @@ public sealed partial class SpellBook(UIContext ui) : UIModule(ui)
     {
         if (_activation is not null)
         {
-            Hero = UI.Engine.StrategicMap.UnitControl.FindUnitInPlay<Hero>(_activation.UnitId);
+            Hero = _activation.Unit is Hero { IsInPlay: true } hero ? hero : null;
             return HeroOrNull is not null;
         }
         else
@@ -501,7 +501,8 @@ public sealed partial class SpellBook(UIContext ui) : UIModule(ui)
                         string mana = UI.Engine.TranslateResourceString(GameText.ManaText);
                         CastingCostLabel.Text = $"{castingCost}: {Hero.CastingProgress.ToString(CultureInfo.InvariantCulture)} {mana}";
                         CastingMemo.Items = spell.SpellText;
-                        string formatTurnsLeftString = DurationText.FormatTurnsLeftString(UI.Engine, turns: Hero.CastingTurnsLeft());
+                        // The original prints -1 for a hero without casting points (AoWSpellBook.pas:460).
+                        string formatTurnsLeftString = DurationText.FormatTurnsLeftString(UI.Engine, turns: Hero.CastingTurnsLeft() ?? -1);
                         CastingStatusLabel.Text = $"({formatTurnsLeftString})";
                         CastingPanel.Visible = true;
                         if (Hero.CastingReady())
