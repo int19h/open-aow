@@ -13,7 +13,7 @@ M:Aow.Game.AI.Groups.AIGroupControl.UpdateGroupChanges
 M:Aow.Game.AI.Groups.AIGroupCooperationControl.AddCooperationGroup(Aow.Game.AI.AIRecruitmentGroup)
 M:Aow.Game.AI.Groups.AIGroupCooperationControl.UpdateCompletion
 M:Aow.Game.AI.Groups.AIGroupProductionControl.AddProduction(Aow.Game.AI.Groups.AIGroupUnitProduction)
-M:Aow.Game.AI.Groups.AIGroupProductionControl.UnitProductionPriority(Aow.Game.Units.Unit)~System.Int32
+M:Aow.Game.AI.Groups.AIGroupProductionControl.UnitProductionPriority(Aow.Game.Units.Unit)~System.Nullable{System.Int32}
 M:Aow.Game.AI.Groups.AIGroupProductionControl.UpdateCompletion
 M:Aow.Game.AI.Groups.AIGroupRecruitControl.AddRecruitUnit(Aow.Game.Magic.Abilities.Troop)
 M:Aow.Game.AI.Groups.AIGroupRecruitControl.UpdateCompletion

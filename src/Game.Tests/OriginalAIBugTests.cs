@@ -269,9 +269,9 @@ public sealed class OriginalAIBugTests
         int? rosterPriority = RosterTables.GetUnitIndexAIPriority(unit.UnitResource.UnitResourceIndex(), player: groupControl.Group.Player, relation: groupControl.Group.IndependentRelation, engine: EngineFixture.Engine);
         Assert.Null(rosterPriority);
 
-        int priority = production.UnitProductionPriority(unit);
+        int? priority = production.UnitProductionPriority(unit);
 
-        Assert.Equal(emulatesOriginalBugs ? -1 : RosterTables.NoPriority - 1, actual: priority);
+        Assert.Equal(emulatesOriginalBugs ? null : RosterTables.NoPriority - 1, actual: priority);
     }
 
     [Theory]

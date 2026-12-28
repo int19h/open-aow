@@ -2045,8 +2045,8 @@ public partial class Hero : Troop, IPlayerListObserver, IEditorDropTarget
     // Hero.PAS:2121
     public bool CastingReady() => CastingSpellId is not null && CastingManaValue == CastingProgress;
 
-    // Hero.PAS:2124
-    public int CastingTurnsLeft()
+    // Hero.PAS:2124. Null when the hero prepares no spell or has no casting points.
+    public int? CastingTurnsLeft()
     {
         int result;
         if (CastingSpellId is not null && GetCastingPointsMax() != 0)
@@ -2068,7 +2068,7 @@ public partial class Hero : Troop, IPlayerListObserver, IEditorDropTarget
         }
         else
         {
-            return -1;
+            return null;
         }
 
         return result;

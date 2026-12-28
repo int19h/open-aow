@@ -32,7 +32,7 @@ public sealed class BlankTerrainIndexTests
     {
         MovePointTable table = default;
         table.Fill(1);
-        Assert.Equal(-1, Tornado.SpellTableCost(table, terrainType: -1, overlayType: -1));
+        Assert.Equal(MovePoints.Impassable, Tornado.SpellTableCost(table, terrainType: -1, overlayType: -1));
     }
 
     // GlobalTargetSpells.pas:1823. The walk starts at radius 10, so the first in-bounds hex is a
@@ -433,8 +433,8 @@ public sealed class BlankTerrainIndexTests
         grass.SetTerrain(TerrainType.Grass);
         MovePointTable table = army.Army.CreateMovePointTable(1);
         Assert.Equal((sbyte)TerrainType.Grass, grass.TerrainNumber);
-        Assert.NotEqual(-1, Tornado.SpellTableCost(table, terrainType: grass.TerrainNumber, overlayType: grass.OverlayType.ToOriginal()));
-        Assert.Equal(-1, Tornado.SpellTableCost(table, terrainType: blank.TerrainNumber, overlayType: blank.OverlayType.ToOriginal()));
+        Assert.NotEqual(MovePoints.Impassable, Tornado.SpellTableCost(table, terrainType: grass.TerrainNumber, overlayType: grass.OverlayType.ToOriginal()));
+        Assert.Equal(MovePoints.Impassable, Tornado.SpellTableCost(table, terrainType: blank.TerrainNumber, overlayType: blank.OverlayType.ToOriginal()));
         Assert.True(spell.ValidWarpLocation(army, grass.HexX, grass.HexY, mapLevel: grass.HexLevel.TruncateToSByte()));
         Assert.Equal(grass.Location, spell.CalculateWarpLocation(army, selection: 1));
     }

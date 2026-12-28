@@ -199,10 +199,12 @@ public class AIGroupProductionControl : AIGroupTask
     // AIGroup.pas:2466
     public void SetProduceStrength(DamageType damageType, int strength) => _produceStrengths[(int)damageType] = strength;
 
-    // AIGroup.pas:2476
-    public int UnitProductionPriority(Unit unit)
+    // AIGroup.pas:2476. Null when the group does not want the unit.
+    public int? UnitProductionPriority(Unit unit)
     {
-        int result = -1;
+        // The original starts the sum at -1. A sum that comes back to it means "not wanted" too.
+        const int seed = -1;
+        int result = seed;
         bool isUseful = unit.Moves > _movesMin && (unit.GetMoveTypes() & _moveTypes) != MoveTypes.None;
         isUseful = isUseful && unit.GetUnitMoraleValue(_control.Group.Player, _control.Group.IndependentRelation) >= 50;
         if (isUseful && _control.Group.Player == PlayerId.Independent)
@@ -223,7 +225,7 @@ public class AIGroupProductionControl : AIGroupTask
                     {
                         if (GateSwitches.EmulateOriginalBugs)
                         {
-                            return result;
+                            return null;
                         }
 
                         break;
@@ -248,10 +250,10 @@ public class AIGroupProductionControl : AIGroupTask
         }
         else
         {
-            return -1;
+            return null;
         }
 
-        return result;
+        return result != seed ? result : null;
     }
 
     // AIGroup.pas:2514
@@ -401,7 +403,6 @@ public class AIGroupProductionControl : AIGroupTask
                 if (location.ProductionControl.UnitProductions.GetItem(i).UnitIndex != -1)
                 {
                     AIGroupUnitProduction production;
-                    int priority;
                     Unit newUnit;
                     if (location.ProductionControl.UnitProductions.GetItem(i).Researched)
                     {
@@ -413,8 +414,7 @@ public class AIGroupProductionControl : AIGroupTask
                         {
                             UnitProduction? unitProduction = location.ProductionControl.UnitProductions.GetItem(i);
                             testUnit.SetUnitResource(GetEngine().GamePack.UnitResources.GetUnitResource(unitProduction.UnitIndex));
-                            priority = UnitProductionPriority(testUnit);
-                            if (priority != -1)
+                            if (UnitProductionPriority(testUnit) is { } priority)
                             {
                                 newUnit = new Unit(null) { Holder = CreationHolder() };
                                 newUnit.MarkProductionPrototype();
@@ -445,8 +445,7 @@ public class AIGroupProductionControl : AIGroupTask
                             {
                                 UnitProduction? unitProduction = location.ProductionControl.UnitProductions.GetItem(i);
                                 testUnit.SetUnitResource(GetEngine().GamePack.UnitResources.GetUnitResource(unitProduction.UnitIndex));
-                                priority = UnitProductionPriority(testUnit);
-                                if (priority != -1)
+                                if (UnitProductionPriority(testUnit) is { } priority)
                                 {
                                     newUnit = new Unit(null) { Holder = CreationHolder() };
                                     newUnit.MarkProductionPrototype();

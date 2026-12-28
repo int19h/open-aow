@@ -2,6 +2,7 @@ using Aow.Engine;
 using Aow.Engine.Nodes;
 using Aow.Formats;
 using Aow.Formats.Tree;
+using Aow.Game.AI;
 using Aow.Game.Magic.Abilities;
 using Aow.Game.Magic.Spells;
 using Aow.Game.Session;
@@ -305,6 +306,16 @@ public sealed class AbsentNumber330Tests
         Assert.Null(new Player(null) { Holder = EngineFixture.Engine }.PlayerRace);
         Assert.Null(new Item(null) { Holder = EngineFixture.Engine }.LibraryId);
     }
+
+    // A hero that prepares no spell has no turns left. It is not 0, which means that the spell is ready.
+    [Fact]
+    public void AHeroWithoutASpellHasNoCastingTurnsLeft()
+        => Assert.Null(new Hero(null) { Holder = EngineFixture.Engine }.CastingTurnsLeft());
+
+    // A computer player gives no priority to a unit that is no transporter.
+    [Fact]
+    public void AUnitThatIsNoTransporterHasNoPriority()
+        => Assert.Null(new AutoProduceAIPlayerAction(null) { Holder = EngineFixture.Engine }.TransporterPriority(100_000));
 
     // The schema has a name for the -1 of a city: its race is random. The city answers "no race" for it.
     [Theory]

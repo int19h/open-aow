@@ -76,7 +76,7 @@ public class ExclusiveCombatSpellCombatAction(CustomNode? owner) : CombatAction(
     {
         if (combatObject.Id == SourceId)
         {
-            _ = combatObject.ShowAttackAnimation(viewer.Time, direction, x, y, surface);
+            combatObject.ShowAttackAnimation(viewer.Time, direction, x, y, surface);
         }
         else
         {
